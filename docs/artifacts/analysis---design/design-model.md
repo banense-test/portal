@@ -205,3 +205,198 @@ end
 @enduml
 ```
 
+## Boundary Classes and Navigation Map
+La navegación del portal y los patrones de interfaz que todo rol implementa. Esta sección es el artefacto de coordinación de la capa visual: el Designer detalla las clases contra él, el Implementer construye contra él y el Technical Writer documenta contra él. Un patrón se publica una vez y no se re-publica cada iteración mientras no aparezca uno nuevo.
+
+### Mapa de frontera y navegación
+
+```plantuml
+@startuml
+title Navegacion de la cascara del portal - todas las vistas y la guarda de cada transicion (CON-019, SS-F-02, SS-U-01)
+skinparam shadowing false
+skinparam stateBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> Autenticando : el navegador abre el portal
+Autenticando --> Principal : token valido con nivel «empleado» o «RRHH» (CON-004)
+Autenticando --> Redirigido : token ausente o invalido
+Redirigido --> [*] : el proveedor de identidad pide las credenciales
+
+state "Vistas del nivel «empleado»" as EmpleadoVistas {
+  state "Principal\nfichaje de hoy + destacada" as Principal
+  state "Fichajes\nhistorico del mes en curso" as Fichajes
+  state "Noticias\nlista + filtro por categoria" as Noticias
+  state "Directorio\nbusqueda por nombre, departamento,\noficina y categoria" as Directorio
+}
+
+state "Vistas del nivel «RRHH» - solo con la guarda SS-F-02" as RRHHVistas {
+  state "Publicar noticia\nformulario + destacado" as Publicar
+  state "Informe de fichajes\nmes natural + descarga CSV" as Informe
+  state "Categorias de trabajador\nla misma pantalla del directorio" as Categorias
+}
+
+Principal --> Fichajes : barra lateral
+Principal --> Noticias : barra lateral
+Principal --> Directorio : barra lateral
+Fichajes --> Principal : barra lateral
+Noticias --> Principal : barra lateral
+Directorio --> Principal : barra lateral
+Noticias --> Directorio : barra lateral
+Directorio --> Noticias : barra lateral
+
+Principal --> Informe : barra lateral, seccion «Administrador de RRHH»\n[nivel = RRHH]
+Principal --> Publicar : barra lateral, seccion «Administrador de RRHH»\n[nivel = RRHH]
+Principal --> Categorias : barra lateral, seccion «Administrador de RRHH»\n[nivel = RRHH]
+Informe --> Principal : barra lateral
+Publicar --> Noticias : noticia publicada
+Categorias --> Directorio : categoria guardada o borrada
+
+Principal --> [*] : cierra sesion
+Noticias --> [*] : cierra sesion
+Directorio --> [*] : cierra sesion
+
+note right of RRHHVistas
+  La guarda se comprueba en la pagina y en el page model.
+  Ocultar el enlace sin negar la vista es la mitad de la
+  guarda y el defecto tipico de esta topologia.
+end note
+
+note bottom of EmpleadoVistas
+  El diseno obligatorio dibuja estas cuatro como secciones de una
+  sola pagina con barra lateral de anclas; las tres de RRHH son
+  pantallas propias con su formulario. La topologia es la misma en
+  los dos casos: Razor Pages no admite router de cliente (CON-002).
+end note
+
+note left of Categorias
+  Es la unica vista que comparten dos casos de uso: UC-003 la lee
+  y UC-010 escribe en ella. Comparte pantalla, no actor.
+end note
+@enduml
+```
+
+**Lo que este mapa verifica, y un listado de pantallas no verificaría.** Cada vista tiene camino de entrada desde al menos un estado, las tres de RRHH solo desde la guarda, y los tres estados terminales son explícitos —sesión cerrada, redirección al proveedor—. Una vista sin entrada o una transición a `Publicar` sin guarda son defectos que se leen aquí antes de existir en el código.
+
+### Patrones de interfaz
+
+El contrato que todo rol implementa y ninguno redefine. El diseño a medida manda sobre estos valores (CON-019); lo que estos patrones añaden es la lista de **estados obligatorios**, que el diseño dibuja solo en su camino feliz.
+
+```plantuml
+@startuml
+title Contrato de la capa visual: las tres piezas que todo rol implementa y ningun rol redefine (CON-019, SS-U-01, SS-U-14, SS-U-15)
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam noteBackgroundColor #FFFBE6
+
+package "1 · Tokens - valores, no decisiones" {
+  class "Paleta" as PAL {
+    brand900 #0B3D5C cabecera
+    brand500 #1E7FB5 accion primaria
+    accent #17A398 entrada y confirmacion
+    danger #C0392B salida y error
+    warn #E6A817 destacada
+    ink #1B2733 texto
+    muted #5B6B7A texto secundario
+    line #E2E8EE bordes
+  }
+  class "Tipografia" as TIP {
+    familia Segoe UI, system-ui
+    escala 12 14 16 20 28 px
+    interlineado 1.5
+    pesos 400 y 600
+  }
+  class "Forma y rejilla" as FOR {
+    radio tarjeta 8 px, control 6 px, chip 999 px
+    rejilla 1120 px, canal 24 px
+    objetivo tactil >= 40 px
+  }
+}
+
+package "2 · Componentes - se usan, no se reinventan" {
+  class "CascadaDeNavegacion" as CAS {
+    barra superior con usuario y salir
+    barra lateral con seccion RRHH condicionada
+  }
+  class "TarjetaFichaje" as TAR {
+    un solo boton, texto y color por estado
+  }
+  class "BannerDestacada" as BAN {
+    como mucho uno; ausente cuando no hay bandera
+  }
+  class "FichaEmpleado" as FIC {
+    seis campos de solo lectura + categoria
+  }
+  class "BandaReintento" as REI {
+    estado Pendiente, no un aviso flotante
+  }
+  class "AvisoDeEstadoVacio" as VAC {
+    texto y accion distintos por causa
+  }
+}
+
+package "3 · Estados obligatorios - la lista que se verifica" {
+  class "Enviando" as S1
+  class "Guardado" as S2
+  class "Rechazado con el campo senalado" as S3
+  class "Sin datos por causa de red" as S4
+  class "Sin datos por ausencia real" as S5
+  class "Sin permiso" as S6
+}
+
+PAL --> CAS
+TIP --> CAS
+FOR --> CAS
+CAS --> TAR
+CAS --> BAN
+CAS --> FIC
+CAS --> REI
+CAS --> VAC
+
+TAR --> S1
+TAR --> S4
+BAN --> S5
+FIC --> S4
+FIC --> S5
+VAC --> S4
+VAC --> S5
+S3 --> S6
+
+note right of S4
+  Los dos estados vacios no comparten texto ni
+  accion: uno ofrece reintentar, el otro ofrece
+  cambiar el criterio. Es lo que SS-U-13 exige
+  y lo que AC-003 mide.
+end note
+
+note bottom of PAL
+  Los tokens son del diseno a medida y se copian
+  literalmente. Un color nuevo en una pagina es un
+  defecto de SS-U-01, no una decision de estilo.
+end note
+
+note bottom of S6
+  Sin permiso no es un mensaje de error: la vista de
+  RRHH no se dibuja y la peticion se niega en el
+  page model. Ocultar el enlace es la mitad de la
+  guarda, nunca la guarda entera (SS-F-02).
+end note
+@enduml
+```
+
+| Patrón | Regla que los roles aplican | Origen |
+|---|---|---|
+| Un solo botón en la tarjeta de fichaje | La tarjeta muestra «Fichar Entrada» o «Fichar Salida», nunca los dos. El texto y el color los decide el estado del día servido al renderizar, no el script | FR-001, SS-U-06, CON-019 |
+| Un solo banner de destacada | Como mucho una noticia destacada. Sin bandera, la región del banner no se dibuja — no se dibuja vacía con un borde | FR-008, SS-U-09, SS-F-12 |
+| Cuatro estados vacíos distintos | Red caída, ausencia real, filtro sin coincidencias y falta de permiso tienen texto y acción propios. Dos de ellos jamás comparten apariencia | SS-U-13, SS-R-03 |
+| Ausencia que se muestra ausente | Un atributo que AD devuelve vacío se pinta vacío con una raya; no hay valor por defecto ni se oculta la persona | SS-U-08, R001 |
+| Una sola acción primaria por pantalla | La acción principal de una vista se distingue por color y tamaño; las secundarias son fantasma. Dos botones primarios en la misma pantalla es un defecto de jerarquía | CON-019 |
+| Confirmación en el sitio | El resultado de una acción se ve donde se actuó, no en un mensaje flotante que desaparece. El fichaje confirma en su tarjeta con la hora registrada | AC-001, AC-005 |
+| Terminología fija | Entrada, salida, fichaje, destacada, despublicada, categoría del trabajador, extensión. Un sinónimo nuevo por pantalla rompe la consistencia y la documentación del Technical Writer | CON-023, SS-U-02 |
+| Texto que no promete lo que la regla no da | El texto del diseño se reescribe cuando afirma un comportamiento que la regla declarada no tiene; el diseño conserva su autoridad sobre forma, color, orden y rótulo | SS-U-14, CON-019 |
+| Accesibilidad de las cuatro propiedades | Contraste AA, foco visible, objetivos de al menos 40 px y operación solo con teclado. Sin nivel WCAG declarado más allá de esas cuatro | SS-U-15, CON-011 |
+
+**Las dos reglas de consistencia que el Implementer más rompe.** La primera es dibujar el banner vacío cuando no hay destacada: se lee como un fallo de carga, no como «no hay ninguna». La segunda es reutilizar el mismo texto para el directorio sin red y el directorio sin coincidencias: `SS-U-13` existe porque esa fusión hace fallar `AC-003` por una razón que no está en la pantalla.
+
+**Sin nivel de conformidad WCAG declarado.** El alcance no declara ninguno y este documento no lo inventa: lo que el portal debe son las cuatro propiedades que el diseño obligatorio escribe en su propia cabecera. Un nivel de conformidad nuevo sería `[SCOPE_QUESTION]`, no una decisión de diseño.
+
