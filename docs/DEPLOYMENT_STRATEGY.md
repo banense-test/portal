@@ -29,7 +29,7 @@ ya opera (CON-017) y solo se llega a él desde la red corporativa (CON-010).
 | Modo offline | No existe modo offline que empaquetar. La única tolerancia a la falta de red es el reintento del fichaje, que vive en el navegador (FR-011, CON-022) |
 
 **Por qué el modo se fija en Inception y no más tarde.** El modo determina qué es un «paquete»,
-quin lo instala y qué se puede probar en cada puerta. Un proyecto que descubre en Transition que
+quién lo instala y qué se puede probar en cada puerta. Un proyecto que descubre en Transition que
 debía entregar un instalador ha construido el paquete equivocado durante tres fases.
 
 ## 2. Comunidad de usuarios y entornos
@@ -215,7 +215,7 @@ propiedad de Keycloak o de AD (CON-016).
 | R005 | La hora de una marca desplegada no es la del clic por el reloj del puesto | No hay nada que el despliegue pueda hacer: el instante lo sella el cliente (CON-021). La contingencia es UC-009 con su rastro completo |
 | R006 | Un molde único de auditoría aplicado al esquema deja el rastro sin valor anterior y motivo donde NFR-003 los exige, o los añade donde no tocan | No hay migración que corrija la forma del esquema después (CON-018, una instalación): la Puerta 1 comprueba el esquema aplicado desde cero contra los dos juegos de campos antes de la Puerta 2 |
 | R007 | El informe mensual en CSV escrito en hora local de Europe/Madrid cruza la hora repetida de octubre | El destino debe tener los datos de zona horaria (P9) y la conversión no puede depender de la zona por defecto del servidor. Dónde se resuelve es decisión de Elaboration (sección 10); la Puerta 2 la ejerce sobre el parque real |
-| R008 | EI diseño a medida trae controles que ningún FR declara y llegan al portal desplegado como alcance no declarado | El despliegue no empaqueta nada adicional por él: el diseño se sirve como recurso estático de la aplicación (CON-019). El control que no trace a un FR es defecto de la pantalla, no un elemento del paquete |
+| R008 | El diseño a medida trae controles que ningún FR declara y llegan al portal desplegado como alcance no declarado | El despliegue no empaqueta nada adicional por él: el diseño se sirve como recurso estático de la aplicación (CON-019). El control que no trace a un FR es defecto de la pantalla, no un elemento del paquete |
 
 ## 7. Flujo de despliegue y las dos puertas de aceptación
 
