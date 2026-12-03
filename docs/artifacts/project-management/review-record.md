@@ -329,6 +329,75 @@ end note
 | Change Request | Que el ledger no duplique el estado vivo del SCM y que severidad y prioridad sean ejes independientes | PASS |
 | Use-Case Model | Cobertura de casos de uso: si lo planificado está identificado y si los arquitectónicamente significativos están resueltos | PASS — 10 UC para 12 FR, los tres significativos especificados |
 
+### Review Coordinator lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+**Qué consolida esta lente y qué no.** Consolida el proceso de la revisión: que las tres lentes convocadas ejecutaran, que sus hallazgos estén en el ledger con dueño y remedio, y que la decisión del hito se apoye en datos de ese ledger. No evalúa la calidad de los artefactos — eso es de la lente Reviewer, Business Reviewer y Management Reviewer — y no re-registra ni cierra sus hallazgos.
+
+**Cadencia de revisiones de la fase.** Inception tiene un único evento de revisión: el LCO. Dentro de él se sostienen los dos puntos de revisión que Inception exige — el Project Approval Review, que es la pregunta de aprobación de alcance y viabilidad, y el Project Planning Review, la lente de factibilidad sobre el Development Case y el roadmap del Iteration Plan. Calendarizarlos como eventos separados, o como ítem de trabajo de otro rol, duplicaría el mismo gate.
+
+```plantuml
+@startuml
+title Revisiones de Inception — cadencia de lentes y gate LCO
+
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+
+start
+:LCO — Lifecycle Objectives Review\nunico evento de revision de la fase;
+note right
+  Dentro del LCO se sostienen los dos puntos
+  de revision de Inception: Project Approval
+  Review (alcance y viabilidad frente a
+  Vision y Risk List) y Project Planning
+  Review (Development Case + roadmap del
+  Iteration Plan). No son eventos separados
+  ni items de trabajo de otro rol.
+end note
+fork
+  :Reviewer — lente tecnica;
+  :9 artefactos + evidencia del SCM;
+fork again
+  :BusinessReviewer — lente de negocio;
+  :4 artefactos + clasificacion de disciplina;
+fork again
+  :ManagementReviewer — lente de gestion;
+  :LCO-1 a LCO-5 + sancion del stakeholder;
+end fork
+:ReviewCoordinator — consolidacion del hito;
+:6 hallazgos: 0 Critical, 2 Major, 4 Minor;
+if (Sancion del stakeholder) then (REFUSED)
+  :LCO NO ALCANZADO;
+  :Auto-iteracion\nrework de 2 Major y 4 Minor;
+  :Re-revision y re-sancion;
+  stop
+else (GRANTED)
+  :LCO ALCANZADO;
+  :Elaboration;
+  stop
+endif
+@enduml
+```
+
+**Participación de las lentes — registro de lo que ocurrió, no de lo que se esperaba.**
+
+| Lente | Estado | Qué cubrió | Hallazgos |
+|---|---|---|---|
+| Technical / Reviewer | EXECUTED | Los 9 artefactos más la evidencia del SCM: CI de `main`, pull requests, ramas `ready-for-review`, issues, y los cuatro documentos de repositorio | 1 Major, 3 Minor |
+| Business / BusinessReviewer | EXECUTED | Veredicto de aplicabilidad de Business Modeling contra la clasificación de disciplina y las cuatro fuentes donde la disciplina dejaría rastro | 0 |
+| Management / ManagementReviewer | EXECUTED | Los cinco criterios de salida LCO y la pregunta de sanción al stakeholder | 1 Major, 1 Minor |
+| Ninguna lente inactiva | — | Las tres convocadas ejecutaron | — |
+
+**Conflictos entre lentes: ninguno que arbitrar.** Las tres lentes evaluaron sin solaparse y ninguna contradijo a otra en un juicio sobre un artefacto. Los dos artefactos con hallazgos de dos lentes — ninguno — no existen: el Software Architecture Document es de la lente Reviewer y el Iteration Plan y el Risk List son de la lente Management Reviewer. La lente Management Reviewer registró como evidencia el defecto `SAD#F1` sin re-registrarlo bajo su propia clave, que es el comportamiento correcto: un defecto, una fila en el ledger, cerrado por la lente que lo emitió.
+
+**Un solo solapamiento que sí se resolvió, y cómo.** La lente Reviewer y la lente Management Reviewer registraron por separado la misma clase de defecto sobre dos artefactos distintos: el SAD asigna UC-004 y UC-010 a Elaboration It-2 y el Iteration Plan las asigna a Construction It-1. La lente Management Reviewer declinó registrarlo como hallazgo propio y lo anotó como propiedad de la lente Reviewer bajo `SAD#F3`, porque el artefacto sin autoridad sobre la planificación es el SAD y no el plan. La consolidación respeta esa asignación: un dueño, una clave, un cierre.
+
+**Criterio de entrada aplicado.** Las tres lentes leyeron los artefactos en su estado persistido y no en borrador, la evidencia del SCM se consultó directamente y no por lo que un artefacto afirma de sí mismo, y el stakeholder fue consultado por la única lente autorizada a hacerlo. Ninguna lente evaluó una Iteration Assessment ni declaró alcanzado el hito.
+
 ## Findings
 ### Reviewer lens
 <!-- review: Inception I1 -->
