@@ -479,6 +479,19 @@ Sin hallazgos desde esta lente.
 | La CI del proyecto está en pie y en verde | Pass | Run 47107336896, success, `main`, commit `fb84eae`. Sin esto habría un Major por `exit-criterion-unmet` con independencia de la calidad de los documentos |
 | Issues abiertas que retengan el hito | Ninguna | Tracker vacío |
 
+#### Vision
+
+| Comprobación | Resultado | Evidencia |
+|---|---|---|
+| Ninguna cifra cuantitativa sin fuente o sin marca de supuesto | Pass | BG-001 se declara **no verificable** porque el stakeholder declara el objetivo y declara a la vez que no hay línea base sobre la que medir ese 50 %. Es la respuesta correcta: inventar una línea base habría sido el defecto |
+| El problema y la posición del producto no añaden alcance | Pass | Cada elemento citado trae su identificador; los tres procesos son los tres declarados |
+| Las exclusiones declaradas se respetan y no se tratan como huecos | Pass | «Not in scope» reproduce las exclusiones del alcance y añade las dos operativas (CON-017, CON-020) |
+| La pregunta abierta del ciclo se deja fuera sin convertirla en requisito | Pass | «Fuera de este ciclo, por decisión del stakeholder»: no se decide, no condiciona ningún caso de uso y no se eleva a Change Request |
+| La frontera sitúa los sistemas externos con su topología correcta | Pass | Keycloak interno a la red corporativa (CON-005); AD como sistema de registro de solo lectura (CON-006, CON-013) |
+| No declara una tabla de trazabilidad siendo un artefacto fuera de la cadena | Pass | El documento no declara etiquetas propias; la ausencia de tabla es lo correcto y no un defecto |
+
+Sin hallazgos desde esta lente.
+
 ### Business Reviewer lens
 <!-- review: Inception I1 -->
 
