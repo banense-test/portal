@@ -140,7 +140,6 @@ deactivate P
 | SS-S-06 | Todo el trabajo de construcción y de prueba se hace contra un emisor OIDC de prueba y un directorio de prueba que el equipo controla. El directorio de prueba incluye entradas con puesto y extensión vacíos desde la primera ejecución | CON-014, R001 |
 
 ## Design Constraints
-
 | ID | Restricción | Categoría | Origen |
 |---|---|---|---|
 | SS-D-01 | Backend: .NET 10, API REST | Plataforma | CON-001 |
@@ -153,6 +152,82 @@ deactivate P
 | SS-D-08 | No hay tope de gasto en tokens para el proyecto y el equipo no debe fijar ninguno. El alcance declarado nunca se recorta ni se aplaza para caber en una estimación | Operación | CON-009 |
 
 **Una restricción por ausencia, que conviene escribir.** El portal no implementa PWA, service worker, app instalable ni caché de cliente del directorio o de las noticias. La única tolerancia a la falta de red es el reintento del fichaje de UC-001. Cualquier diseño que introduzca una caché local de otro dato contradice el alcance.
+
+### Restricciones transversales incluidas desde cada caso de uso
+
+Ninguno de los elementos del diagrama siguiente es un caso de uso: son restricciones que cada caso de uso incluye. Un caso de uso llamado «Autenticar» o «Auditar» sería un mecanismo transversal disfrazado de proceso de usuario, y este modelo no lo tiene.
+
+```plantuml
+@startuml
+title Portal del Empleado — restricciones transversales incluidas desde cada caso de uso (Supplementary Specification)
+
+allowmixing
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+package "Restricciones transversales\n(Supplementary Specification)" {
+  class "NFR-003\nTrazabilidad de auditoría" as AUD <<constraint>>
+  class "Autenticación OIDC\nCON-004 · CON-005" as OIDC <<constraint>>
+  class "Dos niveles de permiso\nderivados de grupos de AD" as PERM <<constraint>>
+  class "NFR-001\nCarga < 3 s · fichar < 1 s" as PERF <<constraint>>
+  class "NFR-002\nL-V 7:00-19:00" as AVAIL <<constraint>>
+  class "CON-012\nEl dato del empleado no se copia" as NOCACHE <<constraint>>
+  class "CON-011\nChrome y Edge actuales" as BROWSER <<constraint>>
+}
+
+package "Casos de uso" {
+  usecase "UC-001 Fichar" as UC001
+  usecase "UC-002 Leer Noticias" as UC002
+  usecase "UC-003 Directorio" as UC003
+  usecase "UC-004 Consultar Fichajes" as UC004
+  usecase "UC-005 Publicar Noticia" as UC005
+  usecase "UC-006 Editar Noticia" as UC006
+  usecase "UC-007 Despublicar Noticia" as UC007
+  usecase "UC-008 Informe CSV" as UC008
+  usecase "UC-009 Corregir Fichaje" as UC009
+  usecase "UC-010 Categoría del Trabajador" as UC010
+}
+
+UC001 ..> OIDC : <<include>>
+UC002 ..> OIDC : <<include>>
+UC003 ..> OIDC : <<include>>
+UC004 ..> OIDC : <<include>>
+UC005 ..> OIDC : <<include>>
+UC006 ..> OIDC : <<include>>
+UC007 ..> OIDC : <<include>>
+UC008 ..> OIDC : <<include>>
+UC009 ..> OIDC : <<include>>
+UC010 ..> OIDC : <<include>>
+
+UC005 ..> PERM : <<include>>
+UC006 ..> PERM : <<include>>
+UC007 ..> PERM : <<include>>
+UC008 ..> PERM : <<include>>
+UC009 ..> PERM : <<include>>
+UC010 ..> PERM : <<include>>
+
+UC005 ..> AUD : <<include>>
+UC006 ..> AUD : <<include>>
+UC007 ..> AUD : <<include>>
+UC009 ..> AUD : <<include>>
+UC010 ..> AUD : <<include>>
+
+UC001 ..> PERF : <<include>>
+UC002 ..> PERF : <<include>>
+UC003 ..> PERF : <<include>>
+UC001 ..> AVAIL : <<include>>
+UC003 ..> NOCACHE : <<include>>
+UC002 ..> NOCACHE : <<include>>
+UC001 ..> BROWSER : <<include>>
+UC003 ..> BROWSER : <<include>>
+
+note bottom of PERM
+  Los dos niveles son «empleado» y «RRHH».
+  La categoría del trabajador no es un permiso:
+  ninguna regla del portal la lee para decidir.
+end note
+@enduml
+```
 
 ## Interfaces
 
