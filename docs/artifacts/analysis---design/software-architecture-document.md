@@ -542,7 +542,6 @@ stop
 | Disponibilidad | Ventana L-V 07:00–19:00 (SS-R-01). El parque, PostgreSQL y la red son de Infraestructura (CON-016) | No hay objetivo de recuperación ni redundancia declarada: una cifra aquí sería inventada (SS-R-08) |
 
 ## Deployment View
-
 Todo el camino del login queda dentro de la red corporativa. Keycloak es interno, igual que AD: el redirect OIDC no cruza ninguna frontera y el login funciona sin línea a internet (CON-005).
 
 ```plantuml
@@ -577,7 +576,7 @@ node "Red corporativa de Cuba Corp — unica via de acceso (CON-010)" {
     }
   }
 
-  BROWSER --> PORTAL : HTTPS · paginas del portal\nsolo desde la red interna
+  BROWSER --> PORTAL : HTTPS · certificado de servidor\nde la CA corporativa\nsolo desde la red interna
   PORTAL --> PG : «Persistencia» · TCP
   PORTAL --> KC : SS-I-01 · OIDC\nel redirect no cruza la frontera (CON-005)
   PORTAL --> AD : SS-I-02 · LDAP\nsolo lectura
@@ -594,6 +593,14 @@ note right of KCSRV
   Es el proveedor de identidad interno, junto a AD.
   El portal lo consume como cliente OIDC y no lo
   despliega, no lo aprovisiona y no lo opera (CON-004).
+end note
+
+note bottom of BROWSER
+  HTTPS con certificado emitido por la autoridad
+  de certificacion de la corporacion: decision del
+  stakeholder, registrada. Emitirlo, renovarlo y
+  fijar el nombre de host del portal es de
+  Infraestructura (CON-017), no de este proyecto.
 end note
 
 note bottom of SCM
@@ -621,6 +628,18 @@ end note
 | Proveedor SCM alojado | El equipo de desarrollo | Build y pruebas en la CI | Datos ni credenciales de producción; ningún despliegue (CON-008) |
 
 **Una vista de despliegue que pusiera Keycloak en un nodo en la nube contradiría CON-005.** Este diagrama lo sitúa expresamente dentro del parque interno, junto a AD, porque es el proveedor de identidad interno de la empresa y el login no puede depender de una línea a internet que el alcance no menciona.
+
+### Prerrequisitos del despliegue, quién los cumple y con qué decisión
+
+El enlace puesto de trabajo → servidor de aplicaciones es HTTPS con un certificado de servidor emitido por la autoridad de certificación de la corporación. Es una decisión del stakeholder, no una elección de la arquitectura: el alcance declara el acceso solo desde la red interna (CON-010) y los navegadores (CON-011), pero no la protección del tráfico, de modo que sin ella la topología y el prerrequisito de nombre de host quedarían apoyados en una suposición.
+
+| Prerrequisito | Decisión que lo fija | Quién lo cumple | Qué obliga al portal |
+|---|---|---|---|
+| Tráfico del portal protegido en tránsito | HTTPS con certificado de servidor de la CA corporativa — decidido por el stakeholder | Infraestructura: emisión, renovación y despliegue del certificado (CON-017) | Ninguna: el portal no gestiona el certificado, igual que no opera el parque |
+| Nombre de host del portal resoluble en la red interna | Se deriva de la misma decisión y del acceso solo interno (CON-010) | Infraestructura, al desplegar | El `redirect_uri` del cliente OIDC se registra contra ese nombre: es un valor de configuración, nunca de código (CON-014) |
+| Cliente OIDC y conexión LDAP del entorno real | CON-004 y CON-006 lo dejan fuera del proyecto; CON-014 obliga a construir contra sustitutos | Infraestructura pone los valores reales en el despliegue; el equipo recibe el feedback de la validación humana antes de que cierre Elaboration (CON-015) | Nada contractual hoy: mientras tanto el equipo construye y prueba contra su emisor OIDC de prueba y su directorio de prueba |
+
+**Lo que esta vista no decide.** No fija el algoritmo de TLS, ni la longitud de clave, ni la política de renovación del certificado: son del parque que opera Infraestructura y ninguna restricción declarada los menciona. Tampoco convierte el certificado en un riesgo del proyecto (CON-016): lo que el equipo debe es que el redirect OIDC y el portal funcionen contra su sustituto, con la misma forma de URL que el despliegue real usará.
 
 ## Implementation View
 
