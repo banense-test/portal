@@ -1550,6 +1550,32 @@ end note
 
 **Secuencia de la corrección.** Los dos Major son de lectura del propio documento y no exigen decidir nada nuevo, así que pueden corregirse en paralelo por sus dos dueños. Cuando estén corregidos y su lente los haya cerrado con la evidencia a la vista, esta lente vuelve a evaluar LCO-5 sobre el grafo y re-somete la sanción al stakeholder. Los Minor se corrigen en el mismo paso si se puede: de lo contrario viajan a Elaboration, donde habrá que cerrarlos igualmente.
 
+### Review Coordinator lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+**Cierres materializados en esta revisión: cero.** `read_artifact_findings` devolvió lista vacía de hallazgos previos en los diez artefactos antes de las lentes — esta es la primera revisión del proyecto — y los seis hallazgos que emitieron las lentes en esta misma revisión siguen todos con `resolution` nula. Ningún rework se ha ejecutado todavía: la revisión encontró los defectos, no los corrigió. Un cierre que solo se anuncia en prosa no cierra nada, y esta lente no escribe cierres de otras lentes en cualquier caso.
+
+**La orden del stakeholder, registrada como suya.** Ante la pregunta de si algo debía saber el equipo, respondió que se corrigieran los hallazgos Major para poder avanzar de fase, y los Minor también si se pueden corregir, porque de lo contrario habría que cerrarlos en Elaboration. Se registra como **Stakeholder finding** — es su orden, no una recomendación del equipo: no se reclasifica, no se difiere y no se convierte en prioridad del coordinador. Su efecto es que los cuatro Minor entran en el rework de esta iteración en lugar de viajar a Elaboration.
+
+**Acciones, con dueño y con la condición verificable que cierra cada una.**
+
+| Clave | Sev. | Dueño | Acción | Qué la cierra — verificación, no promesa |
+|---|---|---|---|---|
+| `SAD#F1` | Major | Software Architect | Registrar en la tabla «Traceability» el elemento que realiza NFR-002, o declarar con fila y nota que la ventana 7:00–19:00 es del parque (CON-016) y no de un componente. El texto debe coincidir con la sección «Quality» | La arista existe en el grafo de traza para NFR-002, o la fila con su nota está escrita. Lo verifica la lente Reviewer y lo materializa con `resolve_artifact_finding` |
+| `Iteration Plan#F1` | Major | Project Manager | Reformular la descripción de Elaboration It-1 para distinguir «ejercido» de «retirado»: R001 se ejerce contra el directorio sustituto; R004 y R005 se confrontan por escenario de prueba con causa aceptada; R003 no tiene mitigación del lado del equipo. La selección UC-001, UC-003 y UC-009 no cambia | El plan afirma del riesgo lo mismo que el Risk List. Lo verifica la lente Management Reviewer |
+| `SAD#F2` | Minor | Software Architect | Sustituir «COMP-303» por «COMP-003» y barrer el documento por el mismo patrón de tres dígitos | El identificador inventado no aparece en el documento |
+| `SAD#F3` | Minor | Software Architect | Quitar o alinear la columna «Iteración propuesta» con el Iteration Plan, conservando el orden por significación arquitectónica | El SAD y el Iteration Plan dicen lo mismo sobre UC-004 y UC-010 |
+| `SAD#F4` | Minor | Software Architect | Quitar la escritura de auditoría por fichaje normal del diagrama de secuencia de UC-001, o justificarla como decisión declarada con su efecto sobre SS-P-02 | El diagrama no manda trabajo que NFR-003 no exige, o la decisión consta con su efecto |
+| `Risk List#F1` | Minor | Project Manager | Sustituir la cita al «Development Case §9.10» por la fuente real de la escala. Ninguna banda ni valor numérico cambia | La escala tiene fuente localizable que un auditor puede abrir |
+
+**Orden de ejecución.** Los cuatro hallazgos del Software Architecture Document se corrigen en un solo turno del Software Architect — mismo dueño, mismo documento, y separarlos multiplica el coste de relectura sin añadir nada. Los dos del Project Manager se corrigen en paralelo con ellos. `SAD#F3` y `Iteration Plan#F1` se verifican juntos aunque se corrijan por dueños distintos: si solo se corrige uno, el baseline sigue en desacuerdo consigo mismo sobre el mismo elemento, que es exactamente el defecto.
+
+**Escalamiento: ninguno activado, y por qué.** No hay hallazgo fuera de plazo — la revisión acaba de emitirlos y no ha vencido ningún plazo. No hay non-compliance de procedimiento: las tres lentes convocadas ejecutaron y los diez artefactos estaban en su estado persistido. No hay hallazgo de fallo sistémico que elevar al CCB: cuatro de los seis hallazgos están en un solo documento y tres de esos cuatro son la misma clase de defecto local —identificadores y afirmaciones separados de su dueño real—, lo que es un defecto contenido y no un patrón que cruce iteraciones. Ninguno de los seis abre una Change Request: los seis son corrección de contenido dentro del alcance declarado, y ninguna toca una línea de alcance.
+
+**Lo que esta lente no pide.** No pide producir artefactos OPTIONAL — los seis están evaluados y ninguno disparado, y esta revisión no reabre esa decisión. No pide la Iteration Assessment: su dueño la escribe después de esta revisión y no puede describir una iteración que aún no ha cerrado. No pide recortar alcance para que el hito cierre, que es lo que CON-009 y la condición de aceptación de riesgos prohíben expresamente. No reabre la pregunta que el stakeholder dejó fuera de este ciclo sobre el fichaje sin salida.
+
 ## Disposition
 ### Reviewer lens
 <!-- review: Inception I1 -->
