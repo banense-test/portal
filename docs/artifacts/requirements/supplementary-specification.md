@@ -1,11 +1,12 @@
 ## Document Control
 - **Phase:** Elaboration
-- **Status:** Baseline de Elaboración iteración 1 — las nueve categorías FURPS+ están cubiertas y el documento incorpora las reglas que los casos de uso detallados en esta iteración citan
+- **Status:** Baseline de Elaboración iteración 1 — las nueve categorías FURPS+ están cubiertas y todo umbral que un caso de uso o un criterio de aceptación consume tiene punto de medida o ausencia declarada
 - **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito
-- **Alcance de esta iteración:** las nueve categorías están cubiertas y ninguna queda en blanco: Functionality (seguridad, auditoría, validación del contenido de una noticia, cuántas noticias pueden estar destacadas, estados del fichaje, ausencias declaradas), Usability, Reliability, Performance, Supportability, Design Constraints, Interfaces y Applicable Standards. Lo que se añade en esta iteración es SS-F-09, SS-F-10 a SS-F-13 y la regla de cuántas noticias pueden estar destacadas a la vez, que es lo que UC-002, UC-005, UC-006 y UC-007 citan y que hasta ahora vivía solo en el flujo de esos casos de uso.
-- **Umbrales:** SS-P-01 a SS-P-03 reproducen los valores declarados en NFR-001 y AC-003. SS-P-04 y SS-R-08 son ausencias declaradas como tales, no huecos por rellenar: el stakeholder no fijó esos umbrales y el documento no los inventa.
-- **Regla de auditoría:** SS-F-08 declara la lectura de NFR-003 sobre la que se contrastan los casos de uso y contra la que la arquitectura construye COMP-004 y COMP-006.
-- **Pregunta fuera de ciclo:** qué ve el empleado la mañana siguiente a un fichaje sin salida no se decide aquí y no se convierte en requisito.
+- **Alcance de esta iteración:** las nueve categorías están cubiertas y ninguna queda en blanco. Performance fija el punto de medida de los dos umbrales de NFR-001 (SS-P-05, SS-P-06) y separa los dos regímenes de UC-001, para que el umbral de un segundo no se aplique al reintento que CON-022 ordena. Reliability fija la verificación de AC-005 como cuatro propiedades separadas (SS-R-09), el desenlace del techo agotado (SS-R-10) y el comportamiento de una sesión caducada (SS-R-11). Usability fija cómo se observa cada criterio de aceptación de primer uso (SS-U-10 a SS-U-12) y separa «sin red» de «sin resultados» (SS-U-13)
+- **Umbrales:** SS-P-01 a SS-P-03 reproducen los valores declarados en NFR-001 y AC-003. SS-P-04, SS-P-06 y SS-R-12 son ausencias declaradas como tales, no huecos por rellenar: el stakeholder no fijó esos umbrales y el documento no los inventa. SS-R-09 no inventa un umbral nuevo — hace medible el que AC-005 ya declara
+- **Regla de auditoría:** SS-F-08 declara la lectura de NFR-003 sobre la que se contrastan los casos de uso y contra la que la arquitectura construye COMP-004 y COMP-006
+- **Pregunta fuera de ciclo:** qué ve el empleado la mañana siguiente a un fichaje sin salida no se decide aquí y no se convierte en requisito. SS-R-10 fija solo que el portal no inventa la marca que falta; el estado de la pantalla siguiente no se resuelve en este ciclo
+
 ## Functionality
 ```plantuml
 @startuml
