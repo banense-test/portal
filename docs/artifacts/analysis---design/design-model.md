@@ -400,3 +400,12 @@ end note
 
 **Sin nivel de conformidad WCAG declarado.** El alcance no declara ninguno y este documento no lo inventa: lo que el portal debe son las cuatro propiedades que el diseño obligatorio escribe en su propia cabecera. Un nivel de conformidad nuevo sería `[SCOPE_QUESTION]`, no una decisión de diseño.
 
+## Traceability
+Esta contribución declara elementos de la capa visual y **ninguno de la familia `CLS-NNN`**: los identificadores de clase de diseño los asigna el Designer al detallar las clases de «Design Packages and Classes» en su modelo. Por eso esta sección no abre filas propias, y las que falten se escriben cuando exista el identificador al que apuntar.
+
+| Elemento | Traza desde | Tipo de enlace | Traza hacia |
+|---|---|---|---|
+| — | — | — | — |
+
+**Lo que queda por trazar, y quién lo traza.** Cada página y cada *page model* de «Design Packages and Classes» realiza el caso de uso cuya pantalla sirve —UC-001, UC-002, UC-003, UC-004, UC-005, UC-008, UC-009 y UC-010—, y esta correspondencia está fijada aquí por pantalla y por storyboard, no por identificador. El Designer la convierte en aristas `Realizes` cuando asigne las claves `CLS-NNN`; escribirlas hoy exigiría componer un identificador que ningún árbol de traza reconoce.
+
