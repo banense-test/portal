@@ -1,0 +1,257 @@
+## Document Control
+
+- **Phase:** Inception
+- **Status:** Borrador para revisión de hito
+- **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
+
+## Functionality
+
+### Seguridad y control de acceso
+
+| ID | Requisito | Origen | Volatility |
+|---|---|---|---|
+| SS-F-01 | El portal es cliente OIDC de un Keycloak que corre dentro de la red corporativa. El login consiste en registrar un cliente, redirigir al proveedor, validar el token y leer los roles de sus claims. Nada más | CON-004, CON-005 | Low |
+| SS-F-02 | Existen exactamente dos niveles de permiso, «empleado» y «RRHH», derivados de la pertenencia a grupos de AD según los claims del token. No hay matriz de roles, ni pantalla de administración de permisos, ni un tercer nivel | Alcance (exclusión del modelo de permisos) | Low |
+| SS-F-03 | Ningún requisito ni caso de uso lee la categoría del trabajador para decidir un permiso. La categoría es un atributo que RRHH escribe y todo el mundo lee (FR-010) | Alcance (exclusión del modelo de permisos) | Low |
+| SS-F-04 | El acceso al portal solo es posible desde la red corporativa interna. No hay acceso desde fuera | CON-010 | Low |
+| SS-F-05 | El portal no escribe en Active Directory ni edita campos del empleado en ningún sitio. La única escritura sobre una persona es la categoría del trabajador, y va a la base del portal (UC-010) | CON-013, CON-012 | Low |
+| SS-F-06 | Las credenciales y los valores de conexión —issuer, client id, client secret, host LDAP, cuenta de enlace, base DN— viven en configuración y nunca en código | CON-014 | Low |
+
+### Auditoría
+
+NFR-003 fija qué se audita y con qué campos. La distinción entre los dos grupos es una regla, no una preferencia de diseño, y el Tester la verifica por separado.
+
+| Acción auditada | Casos de uso | Campos obligatorios | Volatility |
+|---|---|---|---|
+| Publicar una noticia | UC-005 | Autor y marca de tiempo | Low |
+| Editar una noticia | UC-006 | Autor y marca de tiempo. Cada edición deja su propio registro: el rastro no puede mostrar solo la versión final de algo que decía otra cosa cuando se leyó | Low |
+| Despublicar una noticia | UC-007 | Autor y marca de tiempo. El registro de la noticia se conserva: despublicar la oculta, nunca la borra | Low |
+| Cambiar la categoría de un trabajador | UC-010 | Autor y marca de tiempo | Low |
+| Corregir o insertar un fichaje | UC-009 | Autor, marca de tiempo del acto, **valor anterior** y **motivo** en texto libre | Low |
+
+Solo la corrección de un fichaje guarda valor anterior y motivo. Añadir esos dos campos a las acciones sobre noticias o a la categoría del trabajador contradice NFR-003.
+
+### Licencias
+
+No aplica. El portal es una aplicación interna construida sobre componentes de código abierto y sobre el parque de Windows Server que ya opera Infraestructura (CON-007). Ningún requisito declarado introduce una licencia nueva que gestionar.
+
+## Usability
+
+| ID | Requisito | Origen |
+|---|---|---|
+| SS-U-01 | La capa visual y la estructura de la UI implementan el diseño a medida `docs/inputs/employee-portal-design.html`. Ese diseño tiene autoridad sobre la capa visual, no solo sobre la estructura: el portal lo implementa, no lo rediseña | CON-019 |
+| SS-U-02 | Todo el texto de interfaz se redacta en español, y el diseño a medida se implementa con su texto en español | CON-023 |
+| SS-U-03 | Un empleado completa un fichaje sin ayuda de RRHH ni del equipo de desarrollo (AC-001) y sin formación previa (AC-004). No hay material de formación en el alcance | AC-001, AC-004 |
+| SS-U-04 | Cualquier empleado encuentra el teléfono o el email de un compañero en menos de 10 segundos | AC-003 |
+| SS-U-05 | Un Administrador de RRHH publica una noticia sin asistencia técnica | AC-002 |
+| SS-U-06 | La página de fichaje muestra un único botón, «Fichar Entrada» o «Fichar Salida», según el estado actual del empleado | FR-001 |
+| SS-U-07 | El directorio y las noticias muestran un aviso de «sin conexión» cuando no hay red. No se copia nada en local: sin PWA, sin service worker, sin app instalable, sin caché de cliente | FR-012 |
+| SS-U-08 | Un campo del empleado que AD devuelve vacío se muestra vacío. El portal no inventa un valor ni oculta al compañero por ello | FR-009, R001 |
+| SS-U-09 | La noticia destacada aparece en un banner en la parte superior. Si RRHH no destaca ninguna, el banner no aparece | FR-004, FR-008 |
+
+## Reliability
+
+| ID | Requisito | Origen | Volatility |
+|---|---|---|---|
+| SS-R-01 | Ventana de servicio: de lunes a viernes, de 7:00 a 19:00. No se exige disponibilidad 24/7 | NFR-002 | Low |
+| SS-R-02 | La disponibilidad, la configuración y la propiedad de Keycloak y de Active Directory son de Infraestructura y no son riesgos de este proyecto. Lo que el portal debe es funcionar correctamente contra los sustitutos | CON-016, CON-014 | Low |
+| SS-R-03 | Si AD no responde, el directorio lo informa como indisponible y no devuelve una lista vacía como si no hubiera compañeros | FR-009 | Low |
+| SS-R-04 | Un reintento del fichaje con la misma clave de idempotencia devuelve la marca ya guardada y nunca crea una segunda. Es una respuesta correcta, no un error | FR-011, AC-005 | Low |
+| SS-R-05 | La marca de tiempo de un fichaje es la hora en que el empleado pulsó el botón, enviada por el cliente, y se conserva a través del reintento. Si el servidor sellara la recepción, el rastro registraría algo que no ocurrió | CON-021 | Low |
+| SS-R-06 | El reintento del fichaje tiene un techo de 5 minutos. Pasado ese plazo el portal deja de reintentar y pide al empleado que comunique el fichaje a RRHH; resolverlo es tarea manual, fuera del portal | CON-022 | Low |
+| SS-R-07 | «Mes natural» en el informe mensual significa de las 00:00 del primer día a las 23:59:59 del último, en Europe/Madrid, con las marcas escritas en hora local de Europe/Madrid | FR-002 | Low |
+
+## Performance
+
+| ID | Requisito | Umbral declarado | Cómo se verifica | Origen |
+|---|---|---|---|---|
+| SS-P-01 | Carga de página en la red corporativa | Menos de 3 segundos | Medición por página contra el sustituto | NFR-001 |
+| SS-P-02 | Operación de fichar | Menos de 1 segundo | Medición de la operación de fichar de extremo a extremo contra el sustituto | NFR-001 |
+| SS-P-03 | Directorio: localizar teléfono o email de un compañero | Menos de 10 segundos, de la apertura del directorio al dato encontrado | Prueba de uso con un empleado, en la prueba de la iteración | AC-003 |
+
+Los tres umbrales son los declarados. Ni el stakeholder ni este documento fijan caudal, número de usuarios concurrentes ni tamaño de página: la escala conocida es de 200 empleados en 3 oficinas, y una cifra de concurrencia no declarada sería inventada.
+
+El diagrama sitúa los dos puntos de medida de NFR-001 en la interacción real, para que el Tester no los confunda con una medición de la API aislada.
+
+```plantuml
+@startuml
+title UC-001 — dónde se mide NFR-001 y dónde se sella CON-021
+
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 150
+
+participant "Empleado" as E
+participant "Página de fichaje\n(Razor Pages + script\nde página)" as P
+participant "API del portal\n(.NET 10)" as A
+participant "PostgreSQL 18" as DB
+
+E -> P : abre la página principal
+activate P
+note right of P
+  NFR-001 — punto de medida 1:
+  carga de página < 3 s
+  en la red corporativa.
+end note
+P -> A : GET estado del día
+A -> DB : último fichaje sin salida
+DB --> A
+A --> P
+P --> E : «Fichar Entrada» o «Fichar Salida»
+
+E -> P : pulsa el botón
+P -> P : sella la hora del cliente\n+ genera clave de idempotencia\n+ guarda en localStorage
+note right of P
+  CON-021 — la hora de la marca
+  es la del clic, sellada aquí.
+end note
+P -> A : POST fichaje (hora_cliente, clave_idempotencia)
+activate A
+note right of A
+  NFR-001 — punto de medida 2:
+  operación de fichar < 1 s.
+end note
+A -> DB : INSERT ... ON CONFLICT (clave_idempotencia) DO NOTHING
+alt clave nueva
+  DB --> A : marca creada
+  A --> P : 201 + hora registrada
+else clave ya registrada
+  DB --> A : conflicto, sin inserción
+  A --> P : 200 + la marca ya guardada
+  note right of A
+    Un reintento devuelve la misma marca.
+    Nunca se crea una segunda (AC-005).
+  end note
+end
+deactivate A
+P --> E : confirmación con la hora registrada
+deactivate P
+@enduml
+```
+
+## Supportability
+
+| ID | Requisito | Origen |
+|---|---|---|
+| SS-S-01 | El portal se despliega sobre el parque de Windows Server interno, sin nube. No se asume una plataforma de tipo nuevo | CON-007 |
+| SS-S-02 | Infraestructura opera el portal en producción una vez entregado —despliegue, monitorización y parcheo—, igual que ya opera AD y Keycloak. El equipo de desarrollo entrega al final de Transition y no lo lleva después | CON-017 |
+| SS-S-03 | La práctica de backup de servidores de Infraestructura cubre la instancia de PostgreSQL de forma restaurable, con prueba de restauración verificada. Ni el diseño, ni las herramientas, ni el procedimiento de restauración son parte del proyecto | CON-020 |
+| SS-S-04 | La build y las pruebas corren en la CI alojada del proveedor SCM. La CI nunca guarda datos ni credenciales de producción y nunca despliega: despliega Infraestructura | CON-008 |
+| SS-S-05 | PostgreSQL 18: la mayor queda fijada y el parche flota. El soporte no depende de una versión menor concreta | CON-003 |
+| SS-S-06 | Todo el trabajo de construcción y de prueba se hace contra un emisor OIDC de prueba y un directorio de prueba que el equipo controla. El directorio de prueba incluye entradas con puesto y extensión vacíos desde la primera ejecución | CON-014, R001 |
+
+## Design Constraints
+
+| ID | Restricción | Categoría | Origen |
+|---|---|---|---|
+| SS-D-01 | Backend: .NET 10, API REST | Plataforma | CON-001 |
+| SS-D-02 | Frontend: Razor Pages, sin framework de cliente y sin router de cliente. Un script a nivel de página sobre una página ya renderizada es Razor Pages ordinario, y la página de fichaje necesita uno para el reintento | Plataforma | CON-002 |
+| SS-D-03 | Base de datos: PostgreSQL 18, instalado por Infraestructura sobre el mismo parque de Windows Server que ya opera | Plataforma | CON-003 |
+| SS-D-04 | Hosting: Windows Server interno, sin nube | Entorno | CON-007 |
+| SS-D-05 | El dato del empleado se lee de AD bajo demanda y nunca se copia a la base del portal. El portal guarda únicamente «id de usuario de AD → categoría del trabajador»; todo lo demás se proyecta desde AD en tiempo de lectura. No hay proceso de sincronización ni nada que reconciliar | Arquitectura | CON-012 |
+| SS-D-06 | El despliegue sitúa Keycloak y AD **dentro** de la red corporativa. El redirect OIDC es una llamada dentro de la red; nada del login cruza la frontera corporativa y el login funciona sin línea a internet. Una vista de despliegue que ponga Keycloak en un nodo en la nube contradice CON-005 | Arquitectura | CON-005 |
+| SS-D-07 | No hay migración de datos: el portal arranca vacío y registra fichajes desde el arranque en adelante. El Excel histórico no se importa | Regla de negocio | CON-018 |
+| SS-D-08 | No hay tope de gasto en tokens para el proyecto y el equipo no debe fijar ninguno. El alcance declarado nunca se recorta ni se aplaza para caber en una estimación | Operación | CON-009 |
+
+**Una restricción por ausencia, que conviene escribir.** El portal no implementa PWA, service worker, app instalable ni caché de cliente del directorio o de las noticias. La única tolerancia a la falta de red es el reintento del fichaje de UC-001. Cualquier diseño que introduzca una caché local de otro dato contradice el alcance.
+
+## Interfaces
+
+| ID | Interfaz | Dirección | Contrato declarado | Origen |
+|---|---|---|---|---|
+| SS-I-01 | Keycloak, protocolo OIDC | Portal → Keycloak | Redirección al login, validación del token, lectura de roles de los claims. Un cliente OIDC ya registrado y sus credenciales en manos del equipo, así que el login se puede probar desde el primer día | CON-004, STK-003 |
+| SS-I-02 | Active Directory, protocolo LDAP | Portal → AD, solo lectura | Puesto, departamento, oficina, email y extensión. Lectura bajo demanda, en tiempo de lectura, sin escritura y sin copia a la base del portal | CON-006, CON-012, CON-013 |
+| SS-I-03 | Navegador corporativo | Empleado/RRHH → Portal | Chrome y Edge actuales. Solo desde la red corporativa | CON-011, CON-010 |
+| SS-I-04 | Descarga del informe mensual | Portal → RRHH | Fichero CSV con las marcas en hora local de Europe/Madrid, cubriendo el mes natural completo | FR-002 |
+| SS-I-05 | Almacenamiento del navegador | Página de fichaje → `localStorage` | Solo la pulsación pendiente de fichaje con su clave de idempotencia y la hora sellada. Ningún otro dato del portal se guarda en el cliente | FR-011, FR-012 |
+
+**Interfaz deliberadamente ausente.** No hay interfaz con el sistema de nóminas: la integración está excluida del alcance. Tampoco hay interfaz de escritura con AD.
+
+## Applicable Standards
+
+| ID | Estándar o convención | Qué obliga en el portal |
+|---|---|---|
+| SS-A-01 | OIDC sobre Keycloak como proveedor de identidad corporativo | Forma del login y origen de los dos niveles de permiso (CON-004, CON-005) |
+| SS-A-02 | LDAP como protocolo de lectura del directorio | Forma de la consulta a AD y de la proyección de atributos (CON-006) |
+| SS-A-03 | RFC 4180 para el CSV del informe mensual | Formato del fichero de UC-008. Un CSV que un Excel o una herramienta de nómina no pueda abrir no cumple FR-002 |
+| SS-A-04 | Zona horaria Europe/Madrid, con su cambio de hora | Ventana y marcas del informe mensual (FR-002, SS-R-07) |
+| SS-A-05 | Español como idioma de artefactos y de interfaz | Todo el texto del portal (CON-023) |
+| SS-A-06 | Diseño a medida `docs/inputs/employee-portal-design.html` | Capa visual y estructura de la UI (CON-019) |
+| SS-A-07 | Razor Pages y .NET 10, sin framework de cliente | Estructura del frontend (CON-002) |
+
+**Una precisión sobre el cambio de hora.** La zona Europe/Madrid tiene dos cambios de hora al año y una hora repetida en octubre. El informe escribe en hora local, así que el portal necesita poder distinguir dos marcas de la misma hora local en la noche del cambio; el mecanismo lo decide el Software Architect, el requisito es que ninguna marca del informe quede ambigua ni duplicada por ello (FR-002, SS-R-07).
+
+## Diagrama de restricciones transversales
+
+Ninguno de los elementos de este diagrama es un caso de uso: son restricciones que cada caso de uso incluye. Un caso de uso llamado «Autenticar» o «Auditar» sería un mecanismo transversal disfrazado de proceso de usuario, y este modelo no lo tiene.
+
+```plantuml
+@startuml
+title Portal del Empleado — restricciones transversales incluidas desde cada caso de uso (Supplementary Specification)
+
+allowmixing
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+package "Restricciones transversales\n(Supplementary Specification)" {
+  class "NFR-003\nTrazabilidad de auditoría" as AUD <<constraint>>
+  class "Autenticación OIDC\nCON-004 · CON-005" as OIDC <<constraint>>
+  class "Dos niveles de permiso\nderivados de grupos de AD" as PERM <<constraint>>
+  class "NFR-001\nCarga < 3 s · fichar < 1 s" as PERF <<constraint>>
+  class "NFR-002\nL-V 7:00-19:00" as AVAIL <<constraint>>
+  class "CON-012\nEl dato del empleado no se copia" as NOCACHE <<constraint>>
+  class "CON-011\nChrome y Edge actuales" as BROWSER <<constraint>>
+}
+
+package "Casos de uso" {
+  usecase "UC-001 Fichar" as UC001
+  usecase "UC-002 Leer Noticias" as UC002
+  usecase "UC-003 Directorio" as UC003
+  usecase "UC-004 Consultar Fichajes" as UC004
+  usecase "UC-005 Publicar Noticia" as UC005
+  usecase "UC-006 Editar Noticia" as UC006
+  usecase "UC-007 Despublicar Noticia" as UC007
+  usecase "UC-008 Informe CSV" as UC008
+  usecase "UC-009 Corregir Fichaje" as UC009
+  usecase "UC-010 Categoría del Trabajador" as UC010
+}
+
+UC001 ..> OIDC : <<include>>
+UC002 ..> OIDC : <<include>>
+UC003 ..> OIDC : <<include>>
+UC004 ..> OIDC : <<include>>
+UC005 ..> OIDC : <<include>>
+UC006 ..> OIDC : <<include>>
+UC007 ..> OIDC : <<include>>
+UC008 ..> OIDC : <<include>>
+UC009 ..> OIDC : <<include>>
+UC010 ..> OIDC : <<include>>
+
+UC005 ..> PERM : <<include>>
+UC006 ..> PERM : <<include>>
+UC007 ..> PERM : <<include>>
+UC008 ..> PERM : <<include>>
+UC009 ..> PERM : <<include>>
+UC010 ..> PERM : <<include>>
+
+UC005 ..> AUD : <<include>>
+UC006 ..> AUD : <<include>>
+UC007 ..> AUD : <<include>>
+UC009 ..> AUD : <<include>>
+UC010 ..> AUD : <<include>>
+
+UC001 ..> PERF : <<include>>
+UC002 ..> PERF : <<include>>
+UC003 ..> PERF : <<include>>
+UC001 ..> AVAIL : <<include>>
+UC003 ..> NOCACHE : <<include>>
+UC002 ..> NOCACHE : <<include>>
+UC001 ..> BROWSER : <<include>>
+UC003 ..> BROWSER : <<include>>
+
+note bottom of PERM
+  Los dos niveles son «empleado» y «RRHH».
+  La categoría del trabajador no es un permiso:
+  ninguna regla del portal la lee para decidir.
+end note
+@enduml
+```
