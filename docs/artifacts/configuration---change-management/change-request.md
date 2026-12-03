@@ -178,17 +178,7 @@ end note
 ```
 
 ## Decisions and Status
-**No hay ningún Change Request abierto.**
-
-Cuando lo haya, cada fila nombra la issue, la sección del artefacto que el cambio toca, el rol que lo tiene y qué cambio se requiere — y esa tabla es la única lista de trabajo pendiente por cambio que cada rol necesita leer.
-
-| Issue | Artefacto § sección | Rol dueño | Cambio requerido |
-|---|---|---|---|
-| — | — | — | Ninguno. El registro está vacío: no hay issues abiertas en el tracker del SCM |
-
-### Estado del registro
-
-**Ningún Change Request abierto. El tracker del SCM no contiene issues, en ningún estado.**
+**Ningún Change Request abierto.** Esta tabla es la única lista de trabajo pendiente por cambio: una fila por issue abierta, con el rol que la tiene.
 
 | Issue | Artefacto § sección | Rol dueño | Cambio requerido |
 |---|---|---|---|
@@ -204,7 +194,7 @@ Los tres hallazgos que la revisión de este hito deja sin cerrar no son Change R
 | `Iteration Plan#F2` | Major | Iteration Plan § Iteration Objectives / Fine-Grained Plan / Agent Profile | Project Manager |
 | `Iteration Plan#F1` | Minor | Iteration Plan § Fine-Grained Plan | Project Manager |
 
-Son defectos de contenido en artefactos que aún no están etiquetados, y su dueño los corrige reescribiendo la sección que el hallazgo nombra. Su estado vive en el ledger de hallazgos del Review Record; este documento no lo duplica ni lo resume como si fuera el suyo. En la primera línea base —al cerrar Elaboration It-1— un cambio sobre contenido etiquetado sí entra por aquí, con su issue, su análisis de impacto y su rol dueño.
+Son defectos de contenido en artefactos que aún no están etiquetados, y su dueño los corrige reescribiendo la sección que el hallazgo nombra. Su estado vive en el ledger de hallazgos del Review Record; este documento no lo duplica. En la primera línea base —al cerrar Elaboration It-1— un cambio sobre contenido etiquetado sí entra por aquí, con su issue, su análisis de impacto y su rol dueño.
 
 ### Cómo entra un cambio en este registro
 
