@@ -219,6 +219,106 @@ El roster de 26 roles y la propiedad de cada CORE son los de la línea base. Del
 - **Ninguna responsabilidad se redistribuye** hacia otro rol mientras esos dos no trabajan: lo que no producen no se produce, no se inventa otro dueño.
 - **Integración de la experiencia de disciplina.** El contenido de directriz que depende de cada disciplina lo aporta su experto y este documento lo integra cuando llega: Software Architect para diseño e implementación, Test Manager para prueba, User Interface Designer para UI, Technical Writer para documentación de usuario, Database Designer para datos. Mientras una convención no esté establecida por su dueño no se escribe aquí ni en `docs/CONTRIBUTING.md`: un rol que la necesite antes la pide. Lo que este documento registra hoy es lo que el alcance declarado y las restricciones ya fijan — no una opinión del Process Engineer sobre trabajo ajeno.
 
+```plantuml
+@startuml
+title Portal — roles que trabajan, artefactos que producen y herramientas que referencian
+
+hide empty members
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+
+package "Disciplinas activas — Inception" {
+
+  package "Environment (High)" {
+    class "Process Engineer" as PE <<rol>>
+    class "Development Case" as DC <<CORE>>
+    class "docs/CONTRIBUTING.md" as CG <<documento de repositorio>>
+  }
+
+  package "Requirements (Critical)" {
+    class "System Analyst" as SA <<rol>>
+    class "Vision" as VIS <<CORE>>
+    class "Use-Case Model" as UCM <<CORE>>
+    class "Supplementary Specification" as SUP <<CORE>>
+  }
+
+  package "Project Management (High)" {
+    class "Project Manager" as PM <<rol>>
+    class "Iteration Plan" as IP <<CORE>>
+    class "Risk List" as RL <<CORE>>
+  }
+
+  package "Analysis & Design (Medium)" {
+    class "Software Architect" as ARQ <<rol>>
+    class "Software Architecture Document" as SAD <<CORE>>
+  }
+
+  package "Implementation (Medium)" {
+    class "Integrator" as INTEG <<rol>>
+    class "Implementation Model" as IM <<CORE>>
+    class ".github/workflows/" as CI <<referencia de herramienta>>
+  }
+
+  package "Test (Low)" {
+    class "Test Manager" as TM <<rol>>
+    class "Test Evaluation Summary" as TES <<CORE>>
+  }
+
+  package "Deployment (Low)" {
+    class "Deployment Manager" as DM <<rol>>
+    class "docs/DEPLOYMENT_STRATEGY.md" as DST <<documento de repositorio>>
+  }
+
+  package "Configuration & Change Management (Medium)" {
+    class "Configuration Manager" as CM <<rol>>
+    class "docs/BRANCHING_STRATEGY.md" as BST <<documento de repositorio>>
+    class "Change Control Manager" as CCM <<rol>>
+    class "Change Request" as CRQ <<CORE>>
+  }
+}
+
+package "Roster sin trabajo en este proyecto" {
+  class "Business Process Analyst" as BPA <<rol sin trabajo>>
+  class "Capsule Designer" as CAP <<rol sin trabajo>>
+}
+
+package "Fuera del proyecto — validación humana (CON-015, CON-016)" {
+  class "Equipo de Infraestructura + RRHH" as INFRA <<stakeholder>>
+}
+
+PE --> DC
+PE --> CG
+SA --> VIS
+SA --> UCM
+SA --> SUP
+PM --> IP
+PM --> RL
+ARQ --> SAD
+INTEG --> IM
+INTEG --> CI : configura
+TM --> TES
+DM --> DST
+CM --> BST
+CCM --> CRQ
+
+BPA ..> DC : business-process-led = false
+CAP ..> DC : real-time-system = false
+INFRA ..> SAD : valida contra Keycloak y AD reales antes del cierre de Elaboration
+
+note right of CI
+  Ruta y propietario solamente.
+  Su estado no se registra aquí.
+end note
+
+note bottom of INFRA
+  Gate de otro dueño: no es una etapa
+  planificada por el equipo (CON-015).
+  Un retraso suyo se resuelve con otra
+  iteración, no con alcance recortado.
+end note
+@enduml
+```
+
 ## Guidelines and Procedures
 ### Política de medición de este proyecto
 
