@@ -494,9 +494,11 @@ end note
 | A1 | No hay conexión con el portal | El portal muestra el aviso de «sin conexión». No se copia nada en local: sin caché, sin PWA, sin service worker (FR-012) |
 | A2 | No hay ninguna noticia publicada | El portal lo dice explícitamente; una lista vacía no es un error |
 | A3 | La categoría elegida no tiene noticias | El portal lo dice con la categoría nombrada, para que el empleado distinga «no hay» de «no cargó» |
-| A4 | La noticia destacada se despublicó | El banner no aparece mientras ninguna otra esté destacada. El portal no promociona la siguiente por su cuenta (FR-008) |
+| A4 | La noticia destacada se despublicó | El banner no aparece: el acto de despublicar retira la marca de destacada junto con la noticia. El portal no promociona la siguiente por su cuenta (FR-008) |
 
 **Reglas de negocio aplicables** — La destacada es siempre una bandera manual de RRHH: ninguna regla del portal promociona una noticia por fecha, por lecturas ni por caducidad (FR-005, FR-008). Para el empleado la lectura es solo lectura: no hay comentarios ni reacciones (FR-004).
+
+**Cuántas noticias pueden estar destacadas a la vez, y por qué la respuesta no es una pregunta abierta.** Como mucho una. La exclusión declarada prohíbe «regla alguna que destaque una noticia por su cuenta», y elegir cuál de dos destacadas ocupa el banner sería exactamente eso: una regla que elige. La única lectura que no exige esa regla es que marcar una noticia como destacada sustituya a la que lo estaba, de modo que el banner siempre muestra la noticia que RRHH marcó en último lugar y ninguna más. Es una consecuencia de una exclusión declarada, no una decisión del equipo, y por eso no se eleva al stakeholder.
 
 ```plantuml
 @startuml
@@ -545,7 +547,7 @@ stop
 | Origen | FR-005, FR-008 |
 | Disparador | RRHH envía el formulario de una noticia nueva |
 | Precondición | El actor tiene el nivel de permiso «RRHH» |
-| Postcondición | Existe una noticia publicada, visible al empleado, con título, cuerpo, fecha y categoría, con su rastro de autoría y marca de tiempo; y si RRHH la marcó, es la noticia destacada del banner |
+| Postcondición | Existe una noticia publicada, visible al empleado, con título, cuerpo, fecha y categoría, con su rastro de autoría y marca de tiempo; y si RRHH la marcó, es la noticia destacada del banner y ninguna otra lo es |
 | Restricciones declaradas | NFR-003, CON-019 |
 
 **Flujo principal**
@@ -562,11 +564,11 @@ stop
 | # | Condición | Curso |
 |---|---|---|
 | A1 | Falta un campo obligatorio o la categoría no está en el catálogo | El portal rechaza el envío, señala el campo y no publica nada. Una noticia a medias no queda visible |
-| A2 | RRHH marca como destacada una noticia y ya había otra destacada | El banner muestra la nueva: el destacado es una bandera manual de RRHH y la última marcada es la que se ve. Ninguna regla del portal elige entre ellas (FR-008) |
+| A2 | RRHH marca como destacada una noticia y ya había otra destacada | Marcar una noticia como destacada sustituye a la que lo estaba: como mucho una noticia está destacada a la vez, y el banner muestra la que RRHH marcó en último lugar. El portal no elige entre dos: la exclusión declarada prohíbe «regla alguna que destaque una noticia por su cuenta», y elegir cuál de dos ocupa el banner sería esa regla (FR-008) |
 | A3 | RRHH no marca ninguna como destacada y no había ninguna | No hay banner. El portal no promociona una noticia por su cuenta (FR-008) |
 | A4 | Un actor con nivel «empleado» intenta publicar | El portal rechaza la operación por permiso. El caso de uso no está disponible para él |
 
-**Reglas de negocio aplicables** — FR-005 y FR-008: el destacado es siempre una bandera manual de RRHH, nunca automática; no hay criterios, ni fechas, ni reglas que promocionen una noticia por su cuenta. El catálogo de categorías —General, RRHH, IT, Eventos— y los campos del formulario los fija el diseño a medida (CON-019, FR-004).
+**Reglas de negocio aplicables** — FR-005 y FR-008: el destacado es siempre una bandera manual de RRHH, nunca automática; no hay criterios, ni fechas, ni reglas que promocionen una noticia por su cuenta, y como mucho una noticia lo lleva a la vez. El catálogo de categorías —General, RRHH, IT, Eventos— y los campos del formulario los fija el diseño a medida (CON-019, FR-004, SS-F-09).
 
 ```plantuml
 @startuml
@@ -595,7 +597,8 @@ endif
 :Registra autor y marca de tiempo\nde la publicación (NFR-003);
 if (¿la marcó como destacada?) then (sí)
   |Portal|
-  :El banner de la página principal\nmuestra esta noticia (FR-008);
+  :Retira el destacado de cualquier otra noticia,\nporque como mucho una lo lleva (FR-008);
+  :El banner muestra esta noticia;
 else (no)
   |Portal|
   :Si ya había una destacada, se mantiene;\nsi no había ninguna, no hay banner;
