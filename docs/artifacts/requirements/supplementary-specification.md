@@ -72,6 +72,9 @@ end note
 | SS-F-04 | El acceso al portal solo es posible desde la red corporativa interna. No hay acceso desde fuera | CON-010 | CON-010 |
 | SS-F-05 | El portal no escribe en Active Directory ni edita campos del empleado en ningún sitio. La única escritura sobre una persona es la categoría del trabajador, y va a la base del portal (UC-010) | CON-013, CON-012 | CON-012, CON-013 |
 | SS-F-06 | Las credenciales y los valores de conexión —issuer, client id, client secret, host LDAP, cuenta de enlace, base DN— viven en configuración y nunca en código | CON-014 | CON-014 |
+| SS-F-07 | El portal se sirve por HTTPS dentro de la red corporativa, con un certificado de servidor emitido por la autoridad de certificación de la corporación. Es la única forma en que el navegador alcanza el portal (SS-I-03) | Decisión del stakeholder, consulta del Deployment Manager en Inception I1 | CON-010 |
+
+**SS-F-07 no abre el portal fuera de la red.** El acceso sigue limitado a la red corporativa (SS-F-04, CON-010) y nada del login cruza la frontera de la corporación (SS-D-06): el certificado lo emite la autoridad de certificación de la corporación, así que el portal no depende de una autoridad pública ni de línea a internet para servir una página. Dónde termina el TLS y cómo se instala y renueva el certificado son operación de Infraestructura (CON-017); este documento declara que el portal se sirve por HTTPS con ese certificado y no fija la topología de terminación, que no es una decisión de requisitos.
 
 ### Auditoría
 
