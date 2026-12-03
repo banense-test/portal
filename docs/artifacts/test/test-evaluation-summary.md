@@ -4,20 +4,6 @@
 - **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
 
 ## Test Scope
-### Misión de Evaluación — Inception, iteración 1
-
-**Propósito.** Determinar si el baseline que esta iteración produce es *evaluable*: si cada requisito declarado se puede verificar contra los sustitutos que el equipo controla, con qué evidencia y en qué iteración. No es una misión de verificación del producto, porque en Inception no hay producto que verificar.
-
-**Enfoque.** La prueba de esta iteración se ejerce sobre lo revisable, no sobre lo ejecutable: el baseline de requisitos, el Risk List y la arquitectura candidata. La única evidencia de ejecución que existe es la de la CI (CON-008).
-
-**Alcance.** Los 12 requisitos declarados, los 3 NFR y los 5 criterios de aceptación, evaluados uno a uno por su verificabilidad. El resultado es la tabla de «Test Summary», y es lo que el hito LCO consume de esta disciplina.
-
-**Recursos.** Sustitutos (emisor OIDC de prueba y directorio de prueba, CON-014) y la CI del proveedor SCM. Un solo entorno; su justificación está en «Recursos» más abajo.
-
-**Monitorización.** El registro de issues del SCM es la fuente autoritativa de defectos y el resultado de la CI la señal de integridad. Este documento no mantiene un recuento paralelo de ninguno de los dos.
-
-**Lo que esta misión NO es.** No es un criterio de aceptación del producto y no sustituye a AC-001 a AC-005: una misión de evaluación cumplida en Inception no declara verificado nada que nadie haya ejecutado.
-
 ### El ciclo de evaluación, iteración a iteración
 
 La misión se reformula en cada iteración sobre el incremento de esa iteración. Lo que no cambia es la forma del ciclo: misión primero, escenarios obligatorios después, veredicto contra la misión y no contra un porcentaje de éxito.
@@ -118,62 +104,6 @@ Cualitativos en esta fase: no se declaran umbrales numéricos, y fijarlos ahora 
 | **No es criterio de salida** | Cero defectos, o un porcentaje de éxito del 100 %. Es el anti-patrón de la perfección: el criterio es la misión cumplida, no la ausencia de hallazgos |
 
 **La entrada a la ejecución de esta iteración no se cumple y no se espera que se cumpla.** No hay caso de uso implementado que ejecutar; la prueba de esta iteración es de lectura del baseline. Los criterios de arriba gobiernan la ejecución a partir de Elaboration It-1 y se enuncian aquí para que la primera iteración con ejecutable no los improvise.
-
-### Misión de Evaluación — Inception, iteración 2
-
-**Propósito.** Determinar si el baseline **corregido** de esta iteración se puede ejecutar como plan de prueba: para cada requisito declarado, qué elemento del baseline responde por él y qué escenario y qué sustituto lo ejercen. En Inception iteración 1 la misión fue responder *si cada requisito es verificable*. Esta iteración baja un nivel: de «verificable, sí o no» a «verificable contra este elemento y este escenario, o no hay objeto de prueba».
-
-**Enfoque.** La prueba se ejerce sobre lo revisable, no sobre lo ejecutable. El incremento de esta iteración es el baseline corregido — requisitos, riesgos clasificados y arquitectura candidata — y no un ejecutable. La única evidencia de ejecución que existe sigue siendo la de la CI (CON-008).
-
-**Alcance.** Los 12 requisitos funcionales y los 3 NFR, cada uno con el elemento que lo realiza o del que deriva, y los 5 criterios de aceptación con su método de evidencia. Nada nuevo: esta iteración no añade alcance y la misión no lo busca.
-
-**Recursos.** Los sustitutos (emisor OIDC de prueba y directorio de prueba, CON-014) y la CI del proveedor SCM. Un solo entorno; su justificación está en «Recursos» más abajo.
-
-**Monitorización.** El registro de issues del SCM es la fuente autoritativa de defectos y el resultado de la CI la señal de integridad. Este documento no mantiene un recuento paralelo de ninguno de los dos.
-
-**Lo que esta misión NO es.** No es un criterio de aceptación del producto y no sustituye a AC-001 a AC-005. Una misión de evaluación cumplida en Inception no declara verificado nada que nadie haya ejecutado, y esta iteración no ejecuta nada del producto.
-
-**Por qué la misión cambia de iteración 1 a iteración 2.** La primera iteración evaluó la verificabilidad leyendo los requisitos y los casos de uso: era lo único que existía. Esta iteración tiene además una tabla de trazabilidad de arquitectura que nombra, requisito por requisito, qué componente lo realiza o de qué restricción deriva. Sin leerla, la prueba de Elaboration It-1 heredaría quince declaraciones de verificabilidad sin objeto: «NFR-001 es verificable» no dice contra qué se mide ni quién responde de su umbral.
-
-```plantuml
-@startuml
-title Mision de evaluacion de Inception iteracion 2 — del baseline corregido al veredicto de testabilidad
-
-skinparam ActivityBackgroundColor #F5F5F5
-skinparam ActivityDiamondBackgroundColor #FDF6E3
-skinparam shadowing false
-
-start
-:Recibir el baseline de la iteracion;
-note right
-  El incremento de esta iteracion no es
-  codigo ejecutable: es el baseline de
-  requisitos, riesgos y arquitectura
-  candidata sobre el que se re-sanciona.
-end note
-:Partir de los 15 requisitos declarados\ny de los 5 criterios de aceptacion;
-while (quedan requisitos por evaluar?) is (si)
-  :Localizar en la tabla de trazabilidad del SAD\nel elemento que lo realiza o del que deriva;
-  if (hay elemento que responde?) then (si)
-    if (hay escenario y sustituto\ndonde ejecutarlo?) then (si)
-      :Listo para ejecutar:\nelemento, escenario y sustituto nombrados;
-    else (no)
-      :Carencia de arnes declarada,\ncon la iteracion que lo aporta;
-    endif
-  else (no)
-    :Defecto de testabilidad:\nel requisito no tiene objeto de prueba;
-  endif
-endwhile (no)
-:Comparar con lo que It-1 declaro verificable\ny registrar solo lo que cambio, con su causa;
-if (la mision se cumple?) then (si)
-  :Veredicto: el baseline es ejecutable como plan de prueba;
-else (no)
-  :Veredicto: no lo es, con el requisito\nsin objeto de prueba nombrado;
-endif
-:Registrar el resultado aqui y los defectos\nen el registro de issues del SCM;
-stop
-@enduml
-```
 
 ### Ciclo de vida de un defecto
 
