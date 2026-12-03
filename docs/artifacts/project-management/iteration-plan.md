@@ -288,27 +288,28 @@ El plan se construye sobre el proceso que el motor ejecuta, adaptado por el Deve
 | Validación contra los sistemas reales (CON-015) | Equipo de Infraestructura (STK-003) con RRHH (STK-001) | Antes del cierre de Elaboration | Acotada en el Risk List como R003: techo de 14 días de cola, sin estimación, sin fecha proyectada. Si se agota el techo, el proceso se suspende y se escala; el remedio es otra iteración |
 | Sanción de hito | Stakeholder, preguntado por el Management Reviewer | En cada revisión de hito — en esta fase, dos veces | No se cuantifica |
 ## Use Cases and Scenarios Addressed
-**En esta iteración no se especifica ni se implementa ningún caso de uso, y es deliberado.** Inception iteración 2 no produce incremento funcional: corrige los seis hallazgos abiertos del hito y vuelve a someter la sanción de avance. La identificación y la especificación de casos de uso que dejó Inception It-1 se preservan íntegras — son la entrada del Software Architect en Elaboration — y el plan no las reabre.
+**En esta iteración no se especifica ni se implementa ningún caso de uso, y es deliberado.** Inception iteración 2 no produce incremento funcional: corrige los hallazgos abiertos del hito y vuelve a someter la sanción de avance. La identificación y la especificación de casos de uso que dejó Inception It-1 se preservan, y el plan no las reabre.
+
+Lo que sí se toca de cuatro de ellos es su **confirmación contra la arquitectura**, y es el trabajo del ítem 2: `Use-Case Model#F1` exige que el System Analyst confirme por escrito, caso por caso, que UC-001, UC-004, UC-008 y UC-009 siguen siendo ciertos contra el COMP-004 que el SAD declara hoy. No se reescribe su flujo, su precondición ni su postcondición: se verifica que la especificación escrita siga describiendo el componente que la realiza, y se retira el marcador de sospecha de las cuatro aristas.
 
 | Caso de uso | Origen | Estado al final de esta iteración | Iteración en que se implementa |
 |---|---|---|---|
-| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | Especificado desde It-1 — arquitectónicamente significativo: obliga a decidir dónde se sella la marca y cómo se rechaza un duplicado (CON-021, AC-005) | Elaboration It-1 |
+| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | Especificado desde It-1 — arquitectónicamente significativo: obliga a decidir dónde se sella la marca y cómo se rechaza un duplicado (CON-021, AC-005). **Confirmado contra COMP-004 en esta iteración** | Elaboration It-1 |
 | UC-002 Leer Noticias | FR-004, FR-012 | Identificado (actor, disparador, resultado); se especifica en Elaboración | Construction It-1 |
 | UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | Especificado desde It-1 — arquitectónicamente significativo: obliga a decidir cómo se proyecta un dato que no se copia y qué se muestra cuando falta (CON-012, R001) | Elaboration It-1 |
-| UC-004 Consultar Fichajes — 2 escenarios | FR-001 | Especificado desde It-1 — es el primero con dos escenarios y el Tester necesita ver escrita su forma antes de que se detalle el resto | Construction It-1 |
+| UC-004 Consultar Fichajes — 2 escenarios | FR-001 | Especificado desde It-1 — es el primero con dos escenarios y el Tester necesita ver escrita su forma antes de que se detalle el resto. **Confirmado contra COMP-004 en esta iteración** | Construction It-1 |
 | UC-005 Publicar Noticia | FR-005, FR-008 | Identificado; se especifica en Elaboración | Construction It-1 |
 | UC-006 Editar Noticia y su Destacado | FR-006, FR-008 | Identificado; se especifica en Elaboración | Construction It-1 |
 | UC-007 Despublicar Noticia | FR-007 | Identificado; se especifica en Elaboración | Construction It-1 |
-| UC-008 Exportar Informe Mensual en CSV | FR-002 | Identificado; se especifica en Elaboración | Construction It-2 |
-| UC-009 Corregir o Insertar un Fichaje | FR-003 | Especificado desde It-1 — arquitectónicamente significativo: obliga a decidir la forma del rastro de auditoría que NFR-003 exige | Elaboration It-1 |
+| UC-008 Exportar Informe Mensual en CSV | FR-002 | Identificado; se especifica en Elaboración. **Confirmado contra COMP-004 en esta iteración** | Construction It-2 |
+| UC-009 Corregir o Insertar un Fichaje | FR-003 | Especificado desde It-1 — arquitectónicamente significativo: obliga a decidir la forma del rastro de auditoría que NFR-003 exige. **Confirmado contra COMP-004 en esta iteración** | Elaboration It-1 |
 | UC-010 Asignar la Categoría de un Trabajador | FR-010 | Identificado; se especifica en Elaboración | Construction It-1 |
 
 **Por qué estos cuatro y no otros.** UC-001, UC-003 y UC-009 son los que deciden la arquitectura: la marca de tiempo del cliente con reintento idempotente, la proyección de AD sin copia y el rastro de auditoría de dos formas distintas. Especificarlos fija lo que el Software Architect no puede cambiar después sin coste. UC-004 se especifica porque tiene dos escenarios sobre un mismo proceso y el Tester necesita su forma escrita antes de que se detalle el resto. Los seis restantes se detallan en Elaboración, cuando la arquitectura y la prueba puedan consumirlos.
 
-**Ningún caso de uso entra ni sale de la selección por causa de los hallazgos del hito.** Los seis hallazgos son de lectura de documentos: ninguno toca un requisito, un flujo, una precondición ni una postcondición de caso de uso alguno, y por tanto ninguno mueve la frontera entre esta iteración y Elaboration.
+**Ningún caso de uso entra ni sale de la selección por causa de los hallazgos del hito.** Los hallazgos abiertos son de lectura de documentos: ninguno toca un requisito, un flujo, una precondición ni una postcondición de caso de uso alguno, y por tanto ninguno mueve la frontera entre esta iteración y Elaboration. Los cuatro cuyo componente cambió se confirman; ninguno se reespecifica.
 
 **Casos de uso que no se planifican, y por qué.** No se planifica ningún caso de uso de autenticación, de auditoría ni de sincronización: son restricciones transversales de la Supplementary Specification, incluidas desde cada caso de uso, y tratarlos como procesos de usuario sería añadir alcance que el stakeholder no declaró. No se planifica ningún caso de uso de arranque, de siembra de datos ni de estado del sistema: el portal arranca vacío (CON-018) y no hay nada que cargar.
-
 ## Evaluation Criteria
 Dos capas, deliberadamente separadas: los criterios de aceptación que el stakeholder declaró y que el proyecto entero debe satisfacer, y los criterios de salida de **esta** iteración.
 
