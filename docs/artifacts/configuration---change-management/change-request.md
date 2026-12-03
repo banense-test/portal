@@ -1,8 +1,7 @@
 ## Document Control
-- **Fase:** Inception
-- **Iteración:** Inception 3
-- **Estado:** Borrador para revisión de hito
-- **Objetivo de hito:** LCO — no alcanzado; este documento no declara cerrado ningún hito
+- **Phase:** Inception
+- **Status:** Borrador para revisión de hito
+- **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
 ## Change Request Log
 Este documento es el **ledger** del control de cambios. La unidad de cambio no es el documento sino la **issue del SCM**: cada Change Request vive en una sola issue, desde `cr:logged` hasta `cr:complete`, y su estado vivo —las etiquetas y el cuerpo— es lo que el SCM guarda. El ledger no duplica ese estado: lista las que siguen abiertas, con el rol que las tiene, para que cada rol encuentre su trabajo leyendo un solo sitio.
 
