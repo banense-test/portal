@@ -68,74 +68,30 @@
 
 ## Review Scope and Criteria
 ### Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-**Lente aplicada.** La del punto de revisión de hito: ¿los artefactos satisfacen colectivamente las condiciones para pasar de fase? No la de completitud de un producto, porque Inception no entrega producto. Cada artefacto se evaluó contra el checklist de su disciplina y contra lo que declara la fase, no contra lo que producirá Elaboration.
+<!-- review: Inception I2 — lente tecnica -->
 
-**Qué se leyó antes de juzgar.** Los nueve artefactos completos, más las cuatro fuentes de evidencia del SCM. La revisión no es una lectura en serie: cada afirmación verificable de un artefacto se trianguló contra su dueño real. La tabla de trazabilidad del Software Architecture Document se contrastó contra el grafo de traza del proyecto (40 raíces, 128 nodos). Las afirmaciones de ejecución del Test Evaluation Summary y del Change Request se contrastaron contra el estado de construcción y el tracker. Las referencias del Development Case a documentos de repositorio se contrastaron leyendo esos documentos.
+**Punto de revisión:** LCO, Inception iteración 2. **Lente:** técnica (Requirements, Design y Architecture Reviewer en una sola pasada). **Alcance:** los ocho artefactos del baseline que esta lente juzga, más el estado real del SCM.
 
-**Checklist por tipo de artefacto.**
+La pregunta de este punto no es de completitud ni de viabilidad de negocio: es si los artefactos satisfacen colectivamente las condiciones de transición de fase, y si lo que dicen es cierto contra el sistema que describen.
 
-| Artefacto | Checklist aplicado | Qué se comprobó |
+| Artefacto | Por qué esta lente lo juzga | Check-list aplicada |
 |---|---|---|
-| Development Case | Conformidad con la línea base IARI + justificación de disparadores | Que declare solo deltas: ni roster reducido, ni propiedad de un CORE reasignada, ni CORE omitido, ni artefacto fuera del universo CORE+OPTIONAL, ni roles fusionados; y que cada uno de los seis disparadores de OPTIONAL se haya evaluado contra su condición §5.2 y no por costumbre |
-| Vision | Forma y fuente de las afirmaciones cuantitativas | Que toda cifra tenga fuente declarada o marca de supuesto, que el problema y la posición del producto no añadan alcance, y que las exclusiones declaradas se respeten |
-| Use-Case Model | Forma de los casos de uso y anclaje al alcance declarado | Que cada caso de uso cite su FR, que ningún mecanismo transversal (autenticación, auditoría, sincronización) aparezca como caso de uso, que varios actores sobre un mismo proceso declarado sean un caso de uso y no varios, y que la tabla de trazabilidad cubra los identificadores que el artefacto declara |
-| Supplementary Specification | Cobertura de FURPS+ sin invención de umbrales | Que cada NFR se desarrolle sin inventar cifras no declaradas, que las ausencias se declaren como ausencias, y que las restricciones transversales se incluyan desde los casos de uso en lugar de modelarse como procesos |
-| Software Architecture Document | Partición en subsistemas + integridad de la vista + trazabilidad de componentes | Que ningún subsistema se llame por capa ni por función; que cada componente realice un caso de uso; que las vistas de despliegue respeten las restricciones de topología; y que todo NFR declarado tenga algo que lo realice en la tabla de trazabilidad |
-| Risk List | Escala, adopción de riesgos declarados y estrategia | Que no defina una escala propia, que R001 y R002 conserven identificador y magnitud declarados, que la aceptación de los Significant y High conste con la concesión del stakeholder, que ningún riesgo de Keycloak o AD se registre por contradecir CON-016, y que toda evitación nombre la etapa que retira la causa |
-| Iteration Plan | Correspondencia con el proceso que el motor ejecuta | Que ninguna etapa o rol planificado sea trabajo que el proceso no corre en esa fase, que el plan nombre un artefacto solo donde su fase lo produce, que ningún ítem lleve tamaño en una unidad que este sistema no mide, y que ninguna fecha se proyecte desde una estimación |
-| Test Evaluation Summary | Verificabilidad declarada frente a evidencia real | Que no declare verificado nada que nadie haya ejecutado, que una tasa de éxito sobre cero ejecuciones no se presente como cero, y que lo que afirma de la CI coincida con la CI |
-| Change Request | Contrato de etiquetas y estado del ledger | Que el ciclo de vida sea una issue por CR con transiciones de etiqueta, que severidad y prioridad sean ejes independientes, y que el estado que declara coincida con el tracker |
+| Development Case | Es la ley que gobierna a todos los demás roles | Conformidad con la línea base IARI: roster, propiedad CORE, universo CORE + OPTIONAL, auditoría de los seis disparadores §5.2 contra su condición |
+| Supplementary Specification | Es la fuente de las restricciones que la arquitectura consume | Forma de los requisitos, ausencias declaradas, mecanismos transversales, umbrales declarados |
+| Use-Case Model | Es la cadena de traza en su nivel de negocio | Alcance declarado, forma del caso de uso, tabla de trazabilidad contra el grafo |
+| Software Architecture Document | Es el artefacto que el ítem 4 del plan corrigió, y la entrada de Elaboration | Partición en subsistemas, coherencia con las restricciones, identificadores, trabajo que ningún requisito pide, trazabilidad completa |
+| Risk List | Sus magnitudes y sus estrategias condicionan el diseño | Escala con fuente, aritmética P × I, evitaciones con etapa nombrada, aceptaciones con concesión del stakeholder |
+| Iteration Plan | Es el dueño de la planificación que la arquitectura cita | Etapas que el proceso ejecuta, ausencia de tamaños y de fechas, criterios de salida verificables, coherencia con los artefactos que cita |
+| Test Evaluation Summary | Es el consumidor que convierte la traza en objetos de prueba | Verificabilidad sin inflación, ausencias declaradas, coincidencia de lo que afirma de la CI con la CI |
+| Change Request | Es el ledger de trabajo pendiente por cambio | Una issue por CR, ejes de severidad y prioridad, estado del ledger contra el tracker |
 
-**Evidencia de ejecución del SCM.** Sin ella la revisión evaluaría lo que se planeó, no lo que ocurrió.
+**Criterio de entrada, verificado antes de empezar.** El baseline está completo y estable: los ocho artefactos existen en estado Borrador, ninguno tiene una sección en marcador de posición, y el entorno de build está en pie y en verde (`scm_get_build_status`: run 47107336896, success, `main`, commit `fb84eae`). Sin lo último la revisión se habría declarado bloqueada, con independencia de la calidad de los documentos.
 
-```plantuml
-@startuml
-title Cobertura de la revision LCO — nueve artefactos y la evidencia del SCM
+**Método.** Para cada artefacto se aplicó su check-list fila a fila y se registró el veredicto con su evidencia, no una impresión. Los defectos se contrastaron contra el artefacto que tiene la autoridad sobre el elemento —el grafo de traza para las aristas, el tracker del SCM para el estado de las issues, el propio documento para sus identificadores— en lugar de contra la prosa del artefacto que los cita. Dos comprobaciones se hicieron contra el sistema y no contra el texto: la cadena de traza completa (`get_trace_chain`, raíz Business) y el estado del repositorio (`scm_list_pull_requests`, `scm_list_issues`, `scm_get_build_status`).
 
-skinparam ActivityBackgroundColor #F5F5F5
-skinparam ActivityDiamondBackgroundColor #FDF6E3
-skinparam shadowing false
-
-start
-:Inventario: 9 artefactos persistidos,\n0 pull request abiertos, 0 issues en el tracker;
-
-partition "Lente Environment" {
-  :Development Case;
-}
-partition "Lente Requirements" {
-  :Vision;
-  :Use-Case Model;
-  :Supplementary Specification;
-}
-partition "Lente Analysis & Design" {
-  :Software Architecture Document;
-}
-partition "Lente Project Management" {
-  :Risk List;
-  :Iteration Plan;
-}
-partition "Lente Test" {
-  :Test Evaluation Summary;
-}
-partition "Lente Configuration & Change Management" {
-  :Change Request;
-}
-partition "Evidencia de ejecucion — SCM" {
-  :CI de main: run 47094234314, success,\ncommit 0a488e8;
-  :Sin ramas ready-for-review pendientes de pull request;
-  :Sin issues abiertas ni cerradas;
-}
-
-:Triangulacion contra el grafo de traza\n(40 raices, 128 nodos);
-:Veredicto por artefacto y por criterio;
-:3 hallazgos, todos sobre el Software Architecture Document;
-stop
-@enduml
-```
-
-**Lo que esta revisión no evalúa, y es deliberado.** No evalúa la Iteration Assessment: la escribe el Project Manager después de esta revisión y no puede describir una iteración que aún no ha cerrado. No evalúa la Project Approval ni la Planning review point como artefactos: las sostiene el Management Reviewer dentro de este mismo hito. Y no evalúa el cumplimiento de los cinco criterios de aceptación: ninguno es verificable en Inception y el Test Evaluation Summary lo declara sin disimulo.
+**Lo que esta lente no juzga.** La viabilidad de negocio y la conformidad del alcance con lo que el stakeholder declaró son de la Business Reviewer; el cumplimiento de los criterios de salida como decisión de gestión y la sanción son del Management Reviewer y del ReviewCoordinator. Esta lente no emite veredicto de hito: emite hallazgos y su distribución.
 
 ### Business Reviewer lens
 <!-- review: Inception I1 -->
