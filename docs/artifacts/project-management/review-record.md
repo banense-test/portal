@@ -1007,45 +1007,48 @@ end note
 
 ## Resolutions and Actions
 ### Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-<!-- review: Inception I2 — lente tecnica -->
+#### Cierres materializados en esta revisión
 
-#### Cierre de los hallazgos de la iteración anterior
+Dos cierres, los dos por esta lente, cada uno verificado contra el contenido persistido del artefacto y contra el grafo de traza.
 
-Los cuatro hallazgos que esta lente tenía abiertos en el Software Architecture Document se cerraron en esta iteración con `resolve_artifact_finding`, cada uno verificado contra el contenido actual del documento.
+[PLAN] artifacts × prior findings of this lens with resolution==null: Use-Case Model: [0], Iteration Plan: [1]. TOTAL: 2.
+[PROGRESS] artifact=Use-Case Model (1/2), finding index=0 (1/2 total), decision=Resolved.
+[PROGRESS] artifact=Iteration Plan (2/2), finding index=1 (2/2 total), decision=Resolved.
+[EXIT] S_RECONCILE complete: closed=2, deferred=0, rejected=0, left-open=0. Total disposed: 2 of 2.
 
-| Hallazgo | Severidad | Criterio | Qué se verificó para cerrarlo | Estado |
-|---|---|---|---|---|
-| `SAD#F1` | Major | `trace-gap` | `NFR-002` pasa a tener dos aristas —COMP-001 y COMP-006, ambas `Derives`— y dos filas en la tabla de traza, más una subsección que reparte las dos mitades del requisito entre el portal y el parque (CON-016, CON-017) | Resuelto |
-| `SAD#F2` | Minor | `contained-defect` | El barrido del documento entero no devuelve ningún identificador de tres dígitos; la frase que citaba `COMP-303` ya no lo cita | Resuelto |
-| `SAD#F3` | Minor | `contained-defect` | La columna «Iteración propuesta» ya no existe; el SAD delega la iteración en el Iteration Plan y conserva el orden por significación, que es su aportación propia | Resuelto |
-| `SAD#F4` | Minor | `contained-defect` | El diagrama de UC-001 no tiene participante AUD; una nota y un párrafo propio declaran que un fichaje normal no escribe en COMP-006, y ADR-004 registra la misma decisión con su efecto sobre SS-P-02 | Resuelto |
-
-La corrección de `SAD#F4` tiene una consecuencia que se registra en el otro sentido: al cambiar lo que COMP-004 hace, puso cuatro aristas `Realizes` en sospecha. Eso es el hallazgo `Use-Case Model#F1` de esta iteración, no un motivo para reabrir el SAD.
+| Clave | Severidad | Qué se verificó | Estado |
+|---|---|---|---|
+| `Use-Case Model#F1` | Major | La sección «Confirmación de las cuatro aristas `Realizes` de COMP-004» contrasta los cuatro casos de uso contra el contrato vigente del componente, anclada a `SS-F-08`; y el grafo devuelve las cuatro aristas sin marca de sospecha, que era la condición de cierre que el propio hallazgo fijó | Resuelto |
+| `Iteration Plan#F1` | Minor | La frase que afirmaba el estado de `SAD#F1` ya no está; E4 enuncia la propiedad como criterio de salida y el ítem 5 la ejecuta como barrido | Resuelto |
 
 #### Trabajo que esta revisión deja abierto, con su dueño
 
-| Hallazgo | Severidad | Artefacto | Dueño del rework | Qué cierra el defecto |
+| Clave | Sev. | Artefacto | Dueño del rework | Qué cierra el defecto |
 |---|---|---|---|---|
-| `Use-Case Model#F1` | Major | Use-Case Model | System Analyst | Confirmar caso por caso que UC-001, UC-004, UC-008 y UC-009 siguen siendo ciertos contra el COMP-004 que el SAD declara hoy, y escribir esa confirmación; retirar entonces el marcador de sospecha |
-| `Iteration Plan#F1` | Minor | Iteration Plan | Project Manager | Sustituir la frase que afirma el estado de `SAD#F1` por la cita del identificador o por una referencia al criterio de salida E1 |
+| `SAD#F5` | Major | Software Architecture Document | Software Architect | La fila «Operación de fichar» de «Size and Performance» describe una sola escritura, la marca, y el argumento de rendimiento es el que ADR-004 sostiene. Comprobación de cierre: ninguna línea del documento atribuye a la ruta de fichar una escritura en COMP-006, y la tabla coincide con ADR-004, con la tabla de mecanismos y con la tabla de Quality |
+| `Iteration Plan#F2` | Major | Iteration Plan | Project Manager | Queda un solo roadmap y un solo plan fino en el documento: el de ocho iteraciones y el de la iteración 3. Comprobación de cierre: ninguna sección titulada «Roadmap grueso» ni «Iteración en curso» aparece dos veces, y ninguna mención de siete iteraciones sobrevive fuera del historial de commits |
+| `Test Evaluation Summary#F1` | Minor | Test Evaluation Summary | Test Manager | La regla del criterio de entrada se enuncia sin dar por pendiente una confirmación ya producida, y la cita de la CI es la vigente o se sustituye por la remisión a la CI del proyecto. No retiene el hito y se corrige después de los Major |
 
-**El Major tiene un solo rework y es pequeño, pero no es opcional.** El marcador de sospecha que el grafo de traza mantiene abierto sobre cuatro aristas es un defecto que se cierra con `trace-gap`, y su propio criterio lo nombra: una arista en sospecha al cierre de fase es un Major. La comprobación que lo cierra ya está hecha y su resultado consta en el hallazgo —ninguno de los cuatro casos de uso contradice el comportamiento nuevo de COMP-004—, de modo que el trabajo que queda es escribirlo en el artefacto y no descubrir nada nuevo.
+**Los dos Major se cierran en el mismo paso y se verifican juntos, pero no se compensan.** Son contradicciones independientes en dos documentos distintos, y cada una la cierra la lente que la emitió. El del SAD es una celda de una tabla que contradice una decisión tomada; el del plan es la coexistencia de dos versiones del mismo documento. Corregir el uno no toca el otro, y ninguna de las dos correcciones mueve una línea de alcance declarado.
 
-**El Minor no retiene nada.** No lo consume ningún rol y no depende de él ningún criterio de salida. Se corrige en el siguiente turno de su dueño, después del Major.
+**Precedencia del rework, y por qué en ese orden.** El `SAD#F5` va primero porque lo consume un rol que ya construyó su criterio contra la versión correcta: el Test Evaluation Summary declara expresamente que un escenario que dé por hecha una segunda escritura mide dos componentes como si fueran uno. El `Iteration Plan#F2` va después porque lo que el stakeholder y el Management Reviewer leen para decidir la sanción es el plan, y hoy reciben dos totales de iteraciones. El Minor va al final porque no lo consume ningún rol.
 
-#### Lo que esta lente no dejó abierto y conviene que el hito vea
+#### Lo que esta lente aprobó y no convirtió en hallazgo
 
-| Artefacto | Lo que se verificó y no se convirtió en hallazgo |
+| Artefacto | Lo que se verificó |
 |---|---|
-| Development Case | Los seis disparadores §5.2 se auditaron uno a uno contra su condición. El de User-Interface Prototype es el que más se habría equivocado por exceso, y no se dispara porque la capa visual ya está fijada por un diseño con autoridad (CON-019) |
-| Vision | BG-001 se declara no verificable porque el stakeholder declara el objetivo y declara a la vez que no hay línea base. Es la respuesta correcta: inventar una línea base habría sido el defecto. Las exclusiones se reproducen sin tratarse como huecos, la pregunta abierta del ciclo se deja fuera sin convertirse en requisito, y Keycloak se sitúa dentro de la red corporativa (CON-005) |
-| Supplementary Specification | SS-P-04 y SS-R-08 son dos ausencias declaradas con su razón. En este proyecto una ausencia declarada es un Pass y no un hueco: el documento no inventó el umbral que no tenía |
-| Risk List | La escala tiene fuente y las ocho magnitudes coinciden con su producto P × I. Ninguna se eligió |
-| Test Evaluation Summary | NFR-002 se declara verificable solo en su mitad del portal, y BG-001 fuera del esfuerzo de prueba porque el stakeholder no declaró línea base. Declararlo así es más correcto que fabricar una cifra |
-| Change Request | El ledger declara el registro vacío y coincide con el tracker |
-| SCM | Sin pull requests abiertas, sin issues abiertas, CI en verde sobre `main` |
+| Use-Case Model | Los diez casos de uso citan un FR declarado y ninguno lleva una cita entre comillas en el hueco de origen; los dos mecanismos transversales siguen fuera del modelo; UC-004 sigue siendo un caso con dos escenarios y no dos casos de uso |
+| Supplementary Specification | `SS-F-08` es una regla declarada y verificable, y es lo que hace comprobable el cierre de `Use-Case Model#F1`; `SS-P-04` y `SS-R-08` son dos ausencias declaradas con su razón, no huecos |
+| Development Case | Los seis disparadores §5.2 auditados uno a uno contra su condición; ninguno disparado, y los que dependen de fase se reevalúan al abrir Elaboration. Ningún disparador injustificado |
+| Risk List | Las ocho filas de trazabilidad contrastadas contra el grafo: coinciden una a una y usan `Traza hacia` solo para `DependsOn` |
+| Change Request | El ledger declara el registro vacío y el tracker lo confirma; ninguno de los tres hallazgos de esta revisión abre una Change Request porque ninguno toca alcance |
+| SCM | Sin pull requests abiertas que disponer, sin código de producción en Inception, y la CI en verde sobre `main` |
+
+#### Lo que esta lente no deja abierto
+
+Ninguna duda consecuente. Ninguno de los tres hallazgos exige una decisión que solo el stakeholder pueda tomar: no tocan alcance, presupuesto, seguridad, frontera de integración ni residencia de datos. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión del stakeholder, y esta lente no la reabre.
 
 ### Business Reviewer lens
 <!-- review: Inception I2 -->
