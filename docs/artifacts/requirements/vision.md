@@ -134,26 +134,24 @@ Tampoco son trabajo de este proyecto, aunque estén dentro de la red corporativa
 El comportamiento del portal la mañana siguiente a un fichaje que quedó sin salida —día nuevo con normalidad, o bloqueo hasta que RRHH resuelva el día anterior— no se decide en este ciclo y no condiciona ningún caso de uso: el día incompleto se resuelve por la vía manual ya declarada (FR-003, CON-022). Vuelve al stakeholder al cierre del ciclo.
 
 ## Features
-
-Cada capacidad del producto es la realización de un requisito declarado. La columna «Necesidad» nombra al stakeholder que la origina; la volatilidad se evalúa en dos ejes —¿cambia para este cliente con el tiempo?, ¿difiere entre clientes ahora?— y alimenta la descomposición del Software Architect.
+Cada capacidad del producto es la realización de un requisito declarado. Los identificadores `UC01`, `UC02` y `UC03` son los que el stakeholder declara dentro de FR-001, FR-004 y FR-009; el resto se numera a continuación. La columna «Necesidad» nombra al stakeholder que la origina; la volatilidad se evalúa en dos ejes —¿cambia para este cliente con el tiempo?, ¿difiere entre clientes ahora?— y alimenta la descomposición del Software Architect.
 
 | Requisito declarado | Capacidad del producto | Caso de uso | Necesidad | Prioridad | Volatility |
 |---|---|---|---|---|---|
-| FR-001 | Fichar entrada/salida con un único botón según el estado actual, con confirmación, histórico del mes en curso y vista de todos los fichajes para RRHH | UC01, UC04 | STK-004, STK-001 | Must | Medium — el estado del botón y el informe mensual son estables; la presentación del histórico puede crecer |
-| FR-002 | Exportar el informe mensual de fichajes en CSV de un mes natural, en hora local de Europe/Madrid | UC05 | STK-001 | Must | Low — formato y ventana temporal están fijados por el negocio |
-| FR-003 | Corregir o insertar un fichaje, solo por RRHH, auditado con autor, momento, valor anterior y motivo en texto libre | UC06 | STK-001 | Must | Low — es el mecanismo que sostiene la auditoría (NFR-003) |
-| FR-004 | Leer las noticias ordenadas por fecha, filtrar por categoría (General, RRHH, IT, Eventos) y ver la destacada en un banner | UC02 | STK-004, STK-001 | Must | Medium — las categorías son una lista cerrada hoy; su crecimiento es el cambio más probable de todo el portal |
-| FR-005 | Publicar una noticia con título, cuerpo, fecha y categoría, y marcarla como destacada al publicar | UC07 | STK-001 | Must | Low |
-| FR-006 | Editar una noticia publicada, auditando cada edición igual que la publicación original | UC08 | STK-001 | Must | Low |
-| FR-007 | Despublicar una noticia: ocultarla sin borrarla, conservando el rastro | UC09 | STK-001 | Must | Low |
-| FR-008 | Destacar manualmente una noticia o quitar el destacado y dejar ninguna, en cuyo caso el banner no aparece | UC10 | STK-001 | Must | Low — el destacado es siempre una bandera manual; no hay regla que lo calcule |
-| FR-009 | Buscar compañeros por nombre, departamento u oficina, mostrando nombre, puesto, departamento, oficina, email, extensión y categoría del trabajador | UC03 | STK-004 | Must | Medium — los atributos son los que declara AD; su relleno irregular en las 3 oficinas es R001 |
-| FR-010 | Asignar la categoría de un trabajador, o dejarla vacía, desde la pantalla del directorio, con auditoría | UC11 | STK-001 | Must | Low — es la única escritura del portal sobre una persona y su valor lo fija RRHH |
-| FR-011 | Reintentar en el navegador el fichaje pulsado durante un corte de red hasta 5 minutos, con marca de tiempo del cliente y rechazo de duplicados en el servidor | UC01 (incluye) | STK-004, STK-001 | Must | Low — umbral y mecanismo están fijados (CON-021, CON-022) |
-| FR-012 | Avisar de «sin conexión» en directorio y noticias, sin copiar nada en local | UC02, UC03 (incluye) | STK-004 | Should | Low |
+| FR-001 | Fichar entrada/salida con un único botón según el estado actual, con confirmación, histórico del mes en curso y vista de todos los fichajes para RRHH | UC-001 (UC01), UC-004 | STK-004, STK-001 | Must | Medium — el estado del botón y el histórico del mes son estables; la presentación del histórico puede crecer |
+| FR-002 | Exportar el informe mensual de fichajes en CSV de un mes natural, en hora local de Europe/Madrid | UC-008 | STK-001 | Must | Low — formato y ventana temporal están fijados por el negocio |
+| FR-003 | Corregir o insertar un fichaje, solo por RRHH, auditado con autor, momento, valor anterior y motivo en texto libre | UC-009 | STK-001 | Must | Low — es el mecanismo que sostiene la auditoría (NFR-003) |
+| FR-004 | Leer las noticias ordenadas por fecha, filtrar por categoría (General, RRHH, IT, Eventos) y ver la destacada en un banner | UC-002 (UC02) | STK-004, STK-001 | Must | High — las categorías son una lista cerrada hoy y su crecimiento es el cambio más probable de todo el portal |
+| FR-005 | Publicar una noticia con título, cuerpo, fecha y categoría, y marcarla como destacada al publicar | UC-005 | STK-001 | Must | Low |
+| FR-006 | Editar una noticia publicada, auditando cada edición igual que la publicación original | UC-006 | STK-001 | Must | Low |
+| FR-007 | Despublicar una noticia: ocultarla sin borrarla, conservando el rastro | UC-007 | STK-001 | Must | Low |
+| FR-008 | Destacar manualmente una noticia o quitar el destacado y dejar ninguna, en cuyo caso el banner no aparece | UC-005, UC-006 | STK-001 | Must | Low — el destacado es siempre una bandera manual; no hay regla que lo calcule |
+| FR-009 | Buscar compañeros por nombre, departamento u oficina, mostrando nombre, puesto, departamento, oficina, email, extensión y categoría del trabajador | UC-003 (UC03) | STK-004 | Must | Medium — los atributos son los que declara AD y su relleno irregular en las 3 oficinas es R001 |
+| FR-010 | Asignar la categoría de un trabajador, o dejarla vacía, desde la pantalla del directorio, con auditoría | UC-010 | STK-001 | Must | Low — es la única escritura del portal sobre una persona y su valor lo fija RRHH |
+| FR-011 | Reintentar en el navegador el fichaje pulsado durante un corte de red hasta 5 minutos, con marca de tiempo del cliente y rechazo de duplicados en el servidor | UC-001 (incluye) | STK-004, STK-001 | Must | Low — umbral y mecanismo están fijados (CON-021, CON-022) |
+| FR-012 | Avisar de «sin conexión» en directorio y noticias, sin copiar nada en local | UC-002, UC-003 (incluye) | STK-004 | Should | Low |
 
-**Criterios de éxito medibles.** BG-002 es medible desde el primer día: ningún fichaje nuevo se registra fuera del portal. AC-001 y AC-004 se verifican con un empleado real por primera vez; AC-003 se mide como tiempo hasta encontrar teléfono o email; AC-005 se verifica provocando el corte de red en la prueba de cada iteración. BG-001 (reducción del 50% del tiempo de gestión) y BG-003 (80% de adopción en 3 meses) no son medibles con este alcance: el stakeholder no declara línea base para el 50% [ASSUMPTION — el valor de partida de BG-001 no está declarado; la medición la hace RRHH después del lanzamiento] y la adopción se observa sobre 200 empleados durante 3 meses.
-
+**Criterios de éxito medibles.** BG-002 es medible desde el primer día: ningún fichaje nuevo se registra fuera del portal. AC-001 y AC-004 se verifican con un empleado real por primera vez; AC-003 se mide como tiempo hasta encontrar teléfono o email; AC-005 se verifica provocando el corte de red en la prueba de cada iteración. BG-003 se observa sobre 200 empleados durante 3 meses. BG-001 (reducción del 50% del tiempo de gestión) no es medible con el alcance declarado: el stakeholder no declara línea base sobre la que medir ese 50% [ASSUMPTION — el valor de partida de BG-001 no está declarado y la medición la hace RRHH después del lanzamiento].
 ## Assumptions and Dependencies
 
 ### Dependencias
