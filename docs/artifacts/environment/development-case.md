@@ -1,7 +1,8 @@
 ## Document Control
 - **Phase:** Inception
-- **Status:** Borrador — adaptación vigente para esta iteración de corrección del hito
+- **Status:** Aprobado — adaptación vigente para esta iteración
 - **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
+
 ## Tailoring Overview
 ### Base y alcance de esta adaptación
 
