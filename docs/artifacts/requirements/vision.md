@@ -38,7 +38,6 @@ El portal arranca vacío: no importa las hojas de Excel históricas (CON-018). E
 **No son stakeholders de este proyecto:** el sistema de nóminas, el proveedor de identidad como plataforma y Active Directory como sistema a administrar. Se consumen o se excluyen; no se les satisface una necesidad (CON-004, CON-013, exclusión de integración con nóminas).
 
 ## Product Overview
-
 ### Frontera del sistema
 
 Dentro del portal: el fichaje de entrada/salida con histórico propio del mes en curso, el reintento del fichaje pulsado durante un corte de red, la corrección e inserción de fichajes por RRHH con su auditoría, el informe mensual de fichajes en CSV, la publicación, edición, despublicación y destacado manual de noticias con lectura y filtro por categoría, y el directorio de empleados con búsqueda y asignación de la categoría del trabajador. La capa visual implementa el diseño a medida de `docs/inputs/employee-portal-design.html` (CON-019).
@@ -57,37 +56,37 @@ actor "Active Directory\n«sistema externo»" as AD
 actor "Keycloak\n«sistema externo»" as KC
 
 rectangle "Portal del Empleado — Cuba Corp\n200 empleados · 3 oficinas · red interna" {
-  usecase "UC01\nFichar Entrada/Salida" as UC01
-  usecase "UC04\nConsultar Fichajes" as UC04
-  usecase "UC02\nLeer Noticias" as UC02
-  usecase "UC07\nPublicar Noticia" as UC07
-  usecase "UC08\nEditar Noticia" as UC08
-  usecase "UC09\nDespublicar Noticia" as UC09
-  usecase "UC10\nDestacar o Quitar el Destacado\nde una Noticia" as UC10
-  usecase "UC05\nExportar Informe Mensual\nde Fichajes en CSV" as UC05
-  usecase "UC06\nCorregir o Insertar\nun Fichaje" as UC06
-  usecase "UC03\nBuscar Compañeros\nen el Directorio" as UC03
-  usecase "UC11\nAsignar la Categoría\nde un Trabajador" as UC11
+  usecase "UC-001\nFichar Entrada/Salida" as UC001
+  usecase "UC-004\nConsultar Fichajes" as UC004
+  usecase "UC-002\nLeer Noticias" as UC002
+  usecase "UC-007\nPublicar Noticia" as UC007
+  usecase "UC-008\nEditar Noticia" as UC008
+  usecase "UC-009\nDespublicar Noticia" as UC009
+  usecase "UC-010\nDestacar o Quitar el\nDestacado de una Noticia" as UC010
+  usecase "UC-005\nExportar Informe Mensual\nde Fichajes en CSV" as UC005
+  usecase "UC-006\nCorregir o Insertar\nun Fichaje" as UC006
+  usecase "UC-003\nBuscar Compañeros\nen el Directorio" as UC003
+  usecase "UC-011\nAsignar la Categoría\nde un Trabajador" as UC011
 }
 
-EMP --> UC01
-EMP --> UC04
-EMP --> UC02
-EMP --> UC03
-RRHH --> UC04
-RRHH --> UC05
-RRHH --> UC06
-RRHH --> UC07
-RRHH --> UC08
-RRHH --> UC09
-RRHH --> UC10
-RRHH --> UC11
+EMP --> UC001
+EMP --> UC004
+EMP --> UC002
+EMP --> UC003
+RRHH --> UC004
+RRHH --> UC005
+RRHH --> UC006
+RRHH --> UC007
+RRHH --> UC008
+RRHH --> UC009
+RRHH --> UC010
+RRHH --> UC011
 
-UC03 --> AD : atributos del empleado,\nbajo demanda
-UC01 --> KC : OIDC
+UC003 --> AD : atributos del empleado,\nbajo demanda
+UC001 --> KC : OIDC
 
 note bottom of KC
-  Autenticación (CON-004, CON-005) y los dos niveles de
+  La autenticación (CON-004, CON-005) y los dos niveles de
   permiso derivados de grupos de AD son restricciones
   transversales de la Supplementary Specification,
   no casos de uso. Se incluyen desde cada UC.
@@ -115,7 +114,7 @@ Fuera del alcance declarado, y por tanto fuera de este producto:
 - App móvil nativa (solo web responsive).
 - notificaciones push.
 - integración con el sistema de nóminas.
-- gestión de vacacianes ni de bajas (sistema aparte).
+- gestión de vacaciones ni de bajas (sistema aparte).
 - fichaje biométrico (solo usuario/contraseña de AD).
 - cualquier trabajo sobre Keycloak (ni diseño de realms, ni scripts de aprovisionamiento de clientes, ni hosting, ni Keycloak en el diagrama de despliegue como algo que instalamos: es un sistema externo que consumimos).
 - escritura de vuelta en Active Directory ni edición de campos del empleado en ningún sitio del portal.
@@ -128,11 +127,11 @@ Fuera del alcance declarado, y por tanto fuera de este producto:
 - migración de datos: el Excel histórico no se importa.
 - diseño, herramientas ni procedimiento de backup o restauración: los cubre Infraestructura.
 
-Los tres sistemas/entregas siguientes tampoco son trabajo de este proyecto, aunque estén dentro de la red: el despliegue, la monitorización y el parcheo del portal (CON-017), y la práctica de backup de la instancia de PostgreSQL (CON-020).
+Tampoco son trabajo de este proyecto, aunque estén dentro de la red corporativa: el despliegue, la monitorización y el parcheo del portal una vez entregado (CON-017), y la práctica de backup de la instancia de PostgreSQL (CON-020).
 
 ### Fuera de este ciclo, por decisión del stakeholder
 
-El comportamiento del portal la mañana siguiente a un fichaje que quedó sin salida —día nuevo con normalidad, o bloqueo hasta que RRHH resuelva el día anterior— no se decide en este ciclo y no condiciona ningún caso de uso: el día incompleto se resuelve por la vía manual ya declarada (FR-003). Vuelve al stakeholder al cierre del ciclo.
+El comportamiento del portal la mañana siguiente a un fichaje que quedó sin salida —día nuevo con normalidad, o bloqueo hasta que RRHH resuelva el día anterior— no se decide en este ciclo y no condiciona ningún caso de uso: el día incompleto se resuelve por la vía manual ya declarada (FR-003, CON-022). Vuelve al stakeholder al cierre del ciclo.
 
 ## Features
 
