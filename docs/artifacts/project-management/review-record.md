@@ -55,7 +55,7 @@
 - **Lentes que ejecutaron esta revisión:** Technical/Reviewer, Business/BusinessReviewer, Management/ManagementReviewer — las tres convocadas ejecutaron y sus hallazgos constan en sus propios bloques
 - **Lentes inactivas:** ninguna de las tres convocadas quedó inactiva
 - **Artefactos revisados:** 11 de 11 persistidos — cobertura 100 %
-- **Hallazgos consolidados de este hito:** 0 Critical, 5 Major, 3 Minor, 0 Info — 6 cerrados en esta iteración, 3 abiertos al cerrar la consolidación
+- **Hallazgos del hito (iteraciones 1 y 2):** 0 Critical, 4 Major, 5 Minor, 0 Info — 9 emitidos, 6 cerrados en esta iteración, 3 abiertos (2 Major, 1 Minor)
 - **Stakeholder sanction: REFUSED**
 - **Stakeholder confirmation: CONFIRMED**
 - **Veredicto de este documento:** LCO NO ALCANZADO — auto-iteración de la fase requerida
