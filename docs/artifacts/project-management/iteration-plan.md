@@ -521,41 +521,44 @@ stop
 ## Resources
 El plan se construye sobre el proceso que el motor ejecuta, adaptado por el Development Case. Lo que sigue es el **perfil de agentes por iteración**: qué rol trabaja en qué iteración y qué produce. Un rol aparece en una iteración sólo si el proceso ejecuta su etapa en la fase de esa iteración y el Development Case no lo ha apagado.
 
-| Rol | Inception It-1 | Inception It-2 | Elaboration It-1 | Elaboration It-2 | Construction It-1 | Construction It-2 | Transition It-1 |
-|---|---|---|---|---|---|---|---|
-| Process Engineer | DC · CONTRIBUTING | DC | DC | DC | DC · CONTRIBUTING | DC | DC · CONTRIBUTING |
-| System Analyst | Vision · UCM · Suppl. Spec | **UCM — `Use-Case Model#F1`: confirmación de UC-001, UC-004, UC-008 y UC-009 contra el COMP-004 declarado** · Vision y Suppl. Spec sostenidos | Use-Case Specification | Use-Case Specification | Use-Case Refinement | Use-Case Refinement | Requirements Closure |
-| Requirements Specifier | — | — | Detalle de UC y umbrales NFR | Detalle de UC y umbrales NFR | Requirements Update | Requirements Update | — |
-| User Interface Designer | — | — | Storyboard de UC | Storyboard de UC | Boundary classes · mapa de navegación | Boundary classes | — |
-| Software Architect | Arquitectura candidata | **`SAD#F1` Major y `SAD#F2` a `SAD#F4`** | Architecture Baseline | Architecture Baseline · gate | Architecture Refinement | Iteration Baseline Review | Design Closure |
-| Designer | — | — | Analysis classes · Design Model | Design Model | Design Model | Design Model | Design Model |
-| Database Designer | — | — | Data Model en el Design Model | Data Model en el Design Model | Data Model en el Design Model | Data Model en el Design Model | Data Model |
-| Capsule Designer | **no trabaja** (`real-time-system = false`) | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja |
-| Implementer | — | — | Executable Architecture | Executable Architecture | Component Implementation | Component Implementation | Defect Resolution |
-| Code Reviewer | — | — | Code Review | Code Review | Code Review | Code Review | Code Review (release) |
-| Integrator | Entorno de build | Entorno de build sostenido | Architecture Build | Architecture Build | Iteration Build | Iteration Build | Release Build |
-| Test Manager | Test Evaluation Summary | Test Evaluation Summary | Test Plan · Test Evaluation Summary | Test Evaluation Summary | Test Evaluation Summary | Test Evaluation Summary | Final Test Evaluation Summary |
-| Test Designer | — | — | Test Cases | Test Cases | Test Cases | Test Cases | Acceptance Test Design |
-| Tester | — | — | Prueba de arquitectura | Prueba de arquitectura | Test Execution | Test Execution | Acceptance Test Execution |
-| Test Analyst | — | — | Coverage Analysis | Coverage Analysis | Test Results Analysis | Test Results Analysis | Final Test Analysis |
-| Deployment Manager | Estrategia de despliegue | Estrategia de despliegue sostenida | Deployment Topology | Deployment Topology | — | — | Production Deployment |
-| Technical Writer | — | — | — | — | User Documentation | User Documentation | User Documentation final |
-| Configuration Manager | Estrategia de ramas | Estrategia de ramas sostenida | Architecture Baseline | Architecture Baseline | Baseline de la iteración | Baseline de la iteración | Release Baseline |
-| Change Control Manager | Change Request | Change Request | Change Control | Change Control | Change Request Management | Change Request Management | Change Request Closure |
-| Project Manager | **Iteration Plan · Risk List** | **Iteration Plan · Risk List · Iteration Assessment** — `Iteration Plan#F1` e `Iteration Plan#F2` | Elaboration Planning | Elaboration Planning | Construction Iteration Planning | Construction Iteration Planning | Transition Planning · Closure |
-| Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | Revisión de hito LCO | Revisión de hito LCO — re-sanción | — | Revisión de hito LCA | — | Revisión de hito IOC | Revisión de hito PR |
-| Business Process Analyst | **no trabaja** (`business-process-led = false`) | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja |
+| Rol | Inception It-1 | Inception It-2 | Inception It-3 | Elaboration It-1 | Elaboration It-2 | Construction It-1 | Construction It-2 | Transition It-1 |
+|---|---|---|---|---|---|---|---|---|
+| Process Engineer | DC · CONTRIBUTING | DC | DC | DC | DC | DC · CONTRIBUTING | DC | DC · CONTRIBUTING |
+| System Analyst | Vision · UCM · Suppl. Spec | UCM — primer rework de traza | **UCM — confirmación escrita, caso por caso, de `UC-001`, `UC-004`, `UC-008` y `UC-009` contra el componente que hoy los realiza** · Vision y Suppl. Spec sostenidos | Use-Case Specification | Use-Case Specification | Use-Case Refinement | Use-Case Refinement | Requirements Closure |
+| Requirements Specifier | — | — | — | Detalle de UC y umbrales NFR | Detalle de UC y umbrales NFR | Requirements Update | Requirements Update | — |
+| User Interface Designer | — | — | — | Storyboard de UC | Storyboard de UC | Boundary classes · mapa de navegación | Boundary classes | — |
+| Software Architect | Arquitectura candidata | Rework de los cuatro defectos del SAD | **SAD sostenido — sin revisión pedida** | Architecture Baseline | Architecture Baseline · gate | Architecture Refinement | Iteration Baseline Review | Design Closure |
+| Designer | — | — | — | Analysis classes · Design Model | Design Model | Design Model | Design Model | Design Model |
+| Database Designer | — | — | — | Data Model en el Design Model | Data Model en el Design Model | Data Model en el Design Model | Data Model en el Design Model | Data Model |
+| Capsule Designer | **no trabaja** (`real-time-system = false`) | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja |
+| Implementer | — | — | — | Executable Architecture | Executable Architecture | Component Implementation | Component Implementation | Defect Resolution |
+| Code Reviewer | — | — | — | Code Review | Code Review | Code Review | Code Review | Code Review (release) |
+| Integrator | Entorno de build | Entorno de build sostenido | Entorno de build sostenido | Architecture Build | Architecture Build | Iteration Build | Iteration Build | Release Build |
+| Test Manager | Test Evaluation Summary | Test Evaluation Summary | Test Evaluation Summary | Test Plan · Test Evaluation Summary | Test Evaluation Summary | Test Evaluation Summary | Test Evaluation Summary | Final Test Evaluation Summary |
+| Test Designer | — | — | — | Test Cases | Test Cases | Test Cases | Test Cases | Acceptance Test Design |
+| Tester | — | — | — | Prueba de arquitectura | Prueba de arquitectura | Test Execution | Test Execution | Acceptance Test Execution |
+| Test Analyst | — | — | — | Coverage Analysis | Coverage Analysis | Test Results Analysis | Test Results Analysis | Final Test Analysis |
+| Deployment Manager | Estrategia de despliegue | Estrategia de despliegue sostenida | Estrategia de despliegue sostenida | Deployment Topology | Deployment Topology | — | — | Production Deployment |
+| Technical Writer | — | — | — | — | — | User Documentation | User Documentation | User Documentation final |
+| Configuration Manager | Estrategia de ramas | Estrategia de ramas sostenida | Estrategia de ramas sostenida | Architecture Baseline | Architecture Baseline | Baseline de la iteración | Baseline de la iteración | Release Baseline |
+| Change Control Manager | Change Request | Change Request | Change Request | Change Control | Change Control | Change Request Management | Change Request Management | Change Request Closure |
+| Project Manager | Iteration Plan · Risk List | Iteration Plan · Risk List · Iteration Assessment | **Iteration Plan · Risk List · Iteration Assessment** — ítem y criterio que cierran `Use-Case Model#F1`, y barrido de toda afirmación de estado ajeno en el plan | Elaboration Planning | Elaboration Planning | Construction Iteration Planning | Construction Iteration Planning | Transition Planning · Closure |
+| Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | Revisión de hito LCO | Revisión de hito LCO | Revisión de hito LCO — tercera solicitud | — | Revisión de hito LCA | — | Revisión de hito IOC | Revisión de hito PR |
+| Business Process Analyst | **no trabaja** (`business-process-led = false`) | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja |
 
 **Lectura del perfil.** El paralelismo se concentra donde no añade coordinación —prueba y despliegue, ramas y control de cambios corren en paralelo dentro de su tramo— y se evita donde la contienda de artefactos lo haría caro: Requirements, Project Management y Analysis & Design van en serie porque cada uno lee entero el artefacto del anterior. Añadir roles en paralelo no adelanta esta iteración: su reloj lo marca la cadena de artefactos, no el número de agentes.
 
-**Por qué Inception It-2 tiene el mismo reparto que It-1 y no uno más estrecho.** Cinco de los nueve roles no tienen defecto que corregir y su paso es de sostenimiento, no de producción: el Design Model no existe todavía y ningún rol de Analysis & Design salvo el Software Architect tiene trabajo. El reparto se mantiene porque la revisión de hito necesita el baseline completo en pie, no porque haya trabajo nuevo que hacer en cada casilla. Lo que sí cambia respecto a It-1 es la fila del System Analyst: en It-1 su producto era el baseline de requisitos completo y en It-2 su trabajo es la confirmación caso por caso que asigna el ítem 2 del plan fino, porque el ledger del hito alcanza el Use-Case Model.
+**Por qué Inception It-3 mantiene el reparto y no lo estrecha.** Nueve de los diez roles no tienen defecto que corregir y su paso es de sostenimiento, no de producción: el Design Model no existe todavía y ningún rol de Analysis & Design salvo el Software Architect tiene trabajo. El reparto se mantiene porque la revisión de hito necesita el baseline completo en pie, no porque haya trabajo nuevo que hacer en cada casilla. Lo que sí cambia respecto a It-2 es la **naturaleza** del paso del System Analyst y de este rol: en It-2 el System Analyst rehacía traza y este rol reescribía su plan; en It-3 el System Analyst cierra el trabajo de traza y este rol enuncia la condición que lo verifica y barre de su plan toda afirmación sobre el estado de elementos ajenos.
+
+**Ningún rol de este perfil declara preservado un artefacto que un defecto abierto alcanza.** La única casilla que en It-2 lo hacía era la del System Analyst, y su producto en It-3 es trabajo sobre el Use-Case Model, no preservación. Las demás casillas de sostenimiento se refieren a artefactos que el ledger del hito no alcanza.
 
 **Puertas humanas, fuera del perfil de agentes.** Ninguna de las dos se planifica como recurso ni se le asigna un tramo:
 
 | Puerta | Quién | Cuándo | Cómo se acota |
 |---|---|---|---|
 | Validación contra los sistemas reales (CON-015) | Equipo de Infraestructura (STK-003) con RRHH (STK-001) | Antes del cierre de Elaboration | Acotada en el Risk List como R003: techo de 14 días de cola, sin estimación, sin fecha proyectada. Si se agota el techo, el proceso se suspende y se escala; el remedio es otra iteración |
-| Sanción de hito | Stakeholder, preguntado por el Management Reviewer | En cada revisión de hito — en esta fase, dos veces | No se cuantifica |
+| Sanción de hito | Stakeholder, preguntado por el Management Reviewer | En cada revisión de hito — en esta fase, tres veces | No se cuantifica |
+
 ## Use Cases and Scenarios Addressed
 **En esta iteración no se especifica ni se implementa ningún caso de uso, y es deliberado.** Inception iteración 2 no produce incremento funcional: corrige los hallazgos abiertos del hito y vuelve a someter la sanción de avance. La identificación y la especificación de casos de uso que dejó Inception It-1 se preservan, y el plan no las reabre.
 
