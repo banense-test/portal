@@ -873,73 +873,7 @@ end note
 
 #### SB-02 · Navegación completa de la cascada
 
-Todas las pantallas del portal con la guarda de cada transición. Si un estado de aquí no tiene camino de entrada, o una transición cruza a una vista de RRHH sin guarda, el defecto está en el diagrama antes de estar en el código.
-
-```plantuml
-@startuml
-title Navegacion de la cascara del portal - todas las vistas del diseno obligatorio y sus guardas (CON-019, SS-F-02, SS-U-01)
-skinparam shadowing false
-skinparam stateBackgroundColor #F5F5F5
-skinparam noteBackgroundColor #FFFBE6
-
-[*] --> Autenticando : el navegador abre el portal
-Autenticando --> Principal : token valido con nivel «empleado» o «RRHH» (CON-004)
-Autenticando --> Redirigido : token ausente o invalido
-Redirigido --> [*] : el proveedor de identidad pide las credenciales
-
-state "Vistas del nivel «empleado»" as EmpleadoVistas {
-  state "Principal\nfichaje de hoy + destacada" as Principal
-  state "Fichajes\nhistorico del mes en curso" as Fichajes
-  state "Noticias\nlista + filtro por categoria" as Noticias
-  state "Directorio\nbusqueda por nombre, departamento,\noficina y categoria" as Directorio
-}
-
-state "Vistas del nivel «RRHH» - solo con la guarda SS-F-02" as RRHHVistas {
-  state "Publicar noticia\nformulario + destacado" as Publicar
-  state "Informe de fichajes\nmes natural + descarga CSV" as Informe
-  state "Categorias de trabajador\nla misma pantalla del directorio" as Categorias
-}
-
-Principal --> Fichajes : barra lateral
-Principal --> Noticias : barra lateral
-Principal --> Directorio : barra lateral
-Fichajes --> Principal : barra lateral
-Noticias --> Principal : barra lateral
-Directorio --> Principal : barra lateral
-Noticias --> Directorio : barra lateral
-Directorio --> Noticias : barra lateral
-
-Principal --> Informe : barra lateral, seccion «Administrador de RRHH»\n[nivel = RRHH]
-Principal --> Publicar : barra lateral, seccion «Administrador de RRHH»\n[nivel = RRHH]
-Principal --> Categorias : barra lateral, seccion «Administrador de RRHH»\n[nivel = RRHH]
-Informe --> Principal : barra lateral
-Publicar --> Noticias : noticia publicada
-Categorias --> Directorio : categoria guardada o borrada
-
-Principal --> [*] : cierra sesion
-Noticias --> [*] : cierra sesion
-Directorio --> [*] : cierra sesion
-
-note right of RRHHVistas
-  Las tres vistas de RRHH no se dibujan para el nivel «empleado»:
-  la guarda es SS-F-02 y se comprueba en la pagina, no solo
-  ocultando el enlace. Ocultar el enlace sin negar la vista es
-  el defecto tipico de esta topologia.
-end note
-
-note bottom of EmpleadoVistas
-  El diseno obligatorio dibuja estas cuatro como secciones de una
-  sola pagina con barra lateral de anclas; las tres de RRHH son
-  pantallas propias con su formulario. La topologia es la misma en
-  los dos casos: Razor Pages no admite router de cliente (CON-002).
-end note
-
-note left of Categorias
-  Es la unica vista que comparten dos casos de uso: UC-003 la lee
-  y UC-010 escribe en ella. Comparte pantalla, no actor.
-end note
-@enduml
-```
+Este storyboard **no se dibuja aquí**: la topología de navegación —todas las pantallas, sus transiciones y la guarda de cada una— es la de la sección «Boundary Classes and Navigation Map» del Design Model, que es su dueño. Reproducirla en dos artefactos la deja divergir en cuanto uno de los dos cambie, y para el stakeholder la pregunta es la misma que ya responde ese mapa. Lo que este storyboard aporta al conjunto es la garantía de que las nueve pantallas de los otros ocho bloques tienen camino de entrada: cada una de ellas aparece en ese mapa.
 
 #### SB-03 · Pantalla principal: fichaje, destacada e histórico
 
@@ -1041,8 +975,8 @@ Cargando --> SinDestacada : hay red y ninguna noticia lleva el destacado
 Cargando --> SinRed : la peticion no alcanza el portal
 Cargando --> SinNoticias : hay red y no hay ninguna noticia publicada
 
-state "Lista ordenada por fecha descendente\nbanner con la destacada arriba" as ConDestacada
-state "Lista ordenada por fecha descendente\nsin banner" as SinDestacada
+state "Lista por fecha descendente\nbanner con la destacada arriba" as ConDestacada
+state "Lista por fecha descendente\nsin banner" as SinDestacada
 state "Aviso de sin conexion\ncon el boton de reintentar" as SinRed
 state "Aviso de que todavia no hay noticias\nsin banner" as SinNoticias
 
@@ -1179,8 +1113,8 @@ end note
 
 note bottom of DirectorioIndisponible
   AD que no responde no se disfraza de lista vacia (SS-R-03).
-  Es el estado que el directorio sustituto con huecos si produce
-  y el que solo aparece probando el corte (R001).
+  El directorio sustituto con huecos no produce este estado: solo
+  aparece probando el corte, y esa prueba es trabajo de esta fase.
 end note
 
 note left of ConResultados
@@ -1352,6 +1286,8 @@ end note
 ```
 
 **`Rechazada` es un estado y no un mensaje.** El diseño exige los cuatro campos y el formulario es el mismo al publicar y al editar, así que la transición de vuelta tiene que existir en las dos rutas: si el rechazo no devuelve al formulario con el campo señalado y lo escrito conservado, RRHH pierde el cuerpo de la noticia y vuelve a escribirlo. Es el comportamiento del que depende AC-002 —publicar sin asistencia técnica— cuando algo falta.
+
+**Las tres transiciones editoriales comparten una pantalla y no una por caso de uso.** Publicar, editar y despublicar se dibujan sobre la lista de noticias y el formulario que ya existen; el portal no añade una pantalla de administración de noticias porque el alcance no la declara y CON-019 no la dibuja.
 
 ### Qué se valida con estos storyboards, y quién
 
