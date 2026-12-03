@@ -702,7 +702,7 @@ AUDN --|> AUD1
 ## Traceability
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
 |---|---|---|---|
-| COMP-001 | CON-019, CON-002, FR-012 | Derives | — |
+| COMP-001 | CON-019, CON-002, FR-012, NFR-002 | Derives | — |
 | COMP-001 | — | DependsOn | COMP-002, COMP-003, COMP-004, COMP-005, COMP-006 |
 | COMP-002 | CON-004, CON-005 | Derives | — |
 | COMP-003 | UC-003, UC-010 | Realizes | — |
@@ -714,7 +714,18 @@ AUDN --|> AUD1
 | COMP-005 | UC-002, UC-005, UC-006, UC-007 | Realizes | — |
 | COMP-005 | — | DependsOn | COMP-002, COMP-006 |
 | COMP-006 | UC-005, UC-006, UC-007, UC-009, UC-010 | Realizes | — |
-| COMP-006 | NFR-003 | Derives | — |
+| COMP-006 | NFR-003, NFR-002 | Derives | — |
 
 Cada subsistema realiza el caso de uso cuyo comportamiento de dominio lleva, y deriva de la restricción declarada que lo justifica. COMP-001 y COMP-002 no realizan ningún caso de uso por sí mismos: presentan y autentican los de los demás subsistemas, y su razón de existir está en las restricciones que citan.
+
+### NFR-002 — qué mitad de la ventana de servicio responde la arquitectura
+
+NFR-002 es el único requisito declarado que no se realiza desde un solo subsistema, y por eso lleva dos aristas y esta nota en lugar de una fila muda.
+
+| Mitad de NFR-002 | Quién responde | Dónde consta |
+|---|---|---|
+| La ventana de servicio L-V 07:00–19:00 y la tolerancia a fallos del parque: servidores, red, PostgreSQL | El Equipo de Infraestructura. No es un componente del portal y no se registra como riesgo de este proyecto (CON-016, CON-017) | SS-R-01, SS-R-08; vista de despliegue |
+| Que una caída del proceso del portal a mitad de una operación no pierda lo confirmado, no duplique un fichaje ni deje un rastro a medias | La arquitectura, en dos propiedades que sí son suyas | COMP-001 y COMP-006, más la idempotencia de COMP-004 (ADR-003) |
+
+**COMP-001** responde por la mitad que se puede observar: el portal es una aplicación sin estado entre peticiones, sin planificador y sin proceso en segundo plano, de modo que un reinicio del servidor de aplicaciones no tiene estado propio que perder y no altera la marca de tiempo de ninguna pulsación pendiente. **COMP-006** responde por la otra: la acción auditada y su rastro se escriben en la misma transacción, así que una caída entre las dos escrituras no puede producir una acción sin rastro ni un rastro sin acción (SS-R-08). Ni una arista ni la otra prometen un objetivo de recuperación ni un nivel de redundancia, porque NFR-002 no los declara y una cifra aquí sería inventada.
 
