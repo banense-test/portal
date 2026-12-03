@@ -857,36 +857,120 @@ No pide corrección de negocio al System Analyst: no hay defecto de negocio que 
 **Por qué un cero sostenido cuatro iteraciones no es una lente que no mira.** Cada iteración ejecutó las siete comprobaciones y cada una podía haber fallado: la clasificación registrada podía contradecir la prosa del Development Case, los diez casos de uso podían no citar `FR-NNN`, alguna de las cinco reglas declaradas podía haber perdido su anclaje al moverse `UC-001`, y el cuarto control del directorio podía no ser derivable de la restricción. Ninguna falló sobre el contenido de hoy.
 
 ### Management Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
 #### Reconciliación de los hallazgos previos de esta lente
 
-[PLAN] artifacts × prior MR findings with resolution==null: Iteration Plan: [2]. TOTAL: 1.
-[PROGRESS] artifact=Iteration Plan (1/1), finding index=2 (1/1 total), decision=leave-open, re-registrado bajo su clave.
-[EXIT] S_RECONCILE complete: closed=0, deferred=0, rejected=0, left-open=1. Total disposed: 1 of 1.
+`[PLAN] artifacts × prior MR findings with resolution==null: Risk List: [1], Iteration Plan: [2]. TOTAL: 2.`
+`[PROGRESS] artifact=Risk List (1/2), finding index=1, decision=Resolved.`
+`[PROGRESS] artifact=Iteration Plan (2/2), finding index=2, decision=Resolved.`
+`[EXIT] S_RECONCILE complete: closed=2, deferred=0, rejected=0, left-open=0. Total disposed: 2 of 2.`
 
 | Clave | Severidad | Decisión | Qué se verificó contra el contenido persistido de hoy |
 |---|---|---|---|
-| `Iteration Plan#F2` (iteración 2) | Major | **Persiste — re-registrado bajo su clave, no cerrado** | El plan ya no declara preservado el Use-Case Model: ese objeto del defecto desapareció. Pero el defecto persiste con otro objeto y la misma forma: O3 enumera el Software Architecture Document entre los artefactos «que ningún defecto del ledger alcanza», el ítem 6 lo produce «sin revisión pedida», y la tabla de cabecera asigna ítem y criterio solo a tres claves de la iteración anterior, ninguna de las tres registrada en esta. El criterio E3 del propio plan exige las dos cosas que el documento incumple. No se cierra un defecto cuya propiedad no se satisface |
+| `Risk List#F2` (iteración 3) | Minor | **Resolved** | La justificación de la escala ya no reproduce el total de iteraciones. «Risk Classification» cierra con «Esta sección no reproduce el número de iteraciones de ninguna fase... remite el total de iteraciones a su dueño, el roadmap del Iteration Plan, donde vive y donde cambia», y la justificación del Impacto 4 describe la banda por lo que mide —calendario de fase frente a contenido del producto— sin citar ningún total. Las ocho bandas no cambiaron, y R001 y R002 conservan identificador y magnitud declarados |
+| `Iteration Plan#F2` (iteración 2) | Major | **Resolved** | El plan asigna ítem de trabajo y criterio de salida a toda clave del ledger y dejó de apoyar la preservación en él. La tabla de cabecera nombra seis claves con su ítem y su criterio; O2 enuncia el objetivo de no apoyar la preservación en el registro y E4 lo convierte en propiedad verificable; O3 e ítem 5 dejan el Software Architecture Document con trabajo asignado en lugar de declararlo preservado; y la discrepancia entre dos versiones del plan que el hallazgo señalaba como agravante ha desaparecido, porque queda una sola sección de roadmap y una sola de plan fino, ambas declaradas como las únicas del documento |
 
-#### Lo que el stakeholder respondió
+**Ninguna clave se re-registra bajo su `findingKey`.** Las dos se cierran por contenido: la propiedad que cada una exigía se cumple en el texto de hoy y se comprobó leyéndolo, no leyendo la corrección anunciada.
 
-Esta lente es la única que pregunta al stakeholder si sanciona avanzar. Su respuesta es el registro.
+#### El veredicto y la sanción
 
-| Pregunta | Respuesta | Qué queda registrado |
-|---|---|---|
-| Revisión del hito LCO, No-Go, con los criterios (4) y (5) no cumplidos, 0 Critical y 2 Major abiertos, 3 Minor: ¿sancionas avanzar más allá del LCO hacia Elaboration? | **No** | **Stakeholder sanction: REFUSED** — no hay sanción de avance. El LCO no se alcanza en esta iteración |
-| ¿Confirmas que tu orden anterior —no avanzar hasta que los Major estén corregidos, y cerrar los menores si se puede— sigue siendo la condición de avance? | **No** | **Registrado literalmente: la respuesta es No.** No se le atribuye a esa respuesta condición, límite ni prohibición alguna que no haya enunciado: esta revisión no formula una condición de avance en su nombre ni deduce de ella qué debe hacer el equipo a continuación |
-
-**Stakeholder confirmation: CONFIRMED** — el alcance y los objetivos quedaron confirmados en la iteración 1, junto con FR-011 y FR-012; esta revisión no los ha reabierto y ningún hallazgo de este hito toca una línea de alcance declarado. Volver a preguntar lo decidido no es diligencia, es reabrir una decisión cerrada.
-
-**Lo que el No a la segunda pregunta no significa.** No retira la orden anterior ni la confirma: es la respuesta a una pregunta que esta lente formuló, y la respuesta es No. Esta revisión no la interpreta en ninguna de las dos direcciones. Lo que sí consta, y no depende de ella, es el veredicto: el LCO no se alcanza porque los criterios de salida (4) y (5) no se cumplen, y esa es una determinación de esta lente sobre la evidencia de los artefactos, no una consecuencia de la postura del stakeholder.
+**Veredicto de esta lente: Go.** Los cinco criterios de salida del hito LCO se cumplen. Ningún Critical y ningún Major quedan abiertos sobre artefacto alguno del baseline; dos Minor permanecen, ambos de lectura de documentos, y ninguno retiene la puerta.
 
 ```plantuml
 @startuml
-title Intercambio de sancion de esta revision — pregunta, respuesta y lo que queda registrado (LCO, Inception iteracion 3)
+title Cumplimiento de los criterios de salida LCO - Inception iteracion 4 (LCO)
+
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Criterio (1) acuerdo de alcance - PASS" {
+  class "Los cuatro STK y los objetivos declarados\nestan confirmados por STK-001" as C1 {
+    evidencia : confirmacion registrada en Inception It-1
+    no_se_reabre : ningun hallazgo de este hito toca una linea de alcance
+  }
+}
+
+package "Criterio (2) viabilidad - PASS" {
+  class "La arquitectura candidata se ejecuta contra\nsustitutos bajo control del equipo" as C2 {
+    evidencia : SAD, vista de despliegue y CON-014
+    no_se_recorta : nada de alcance se recorta ni se aplaza
+  }
+}
+
+package "Criterio (3) riesgos identificados y clasificados - PASS" {
+  class "Ocho riesgos con magnitud derivada de\nprobabilidad x impacto" as C3 {
+    evidencia : Risk List, matriz de exposicion
+    aceptacion : los cuatro Significant, con la concesion de STK-001
+  }
+}
+
+package "Criterio (4) un solo roadmap y un solo plan fino - PASS" {
+  class "Nueve iteraciones, plan fino de It-4 con once\nitems y una sola numeracion" as C4 {
+    evidencia : Iteration Plan, E3 y E4
+    cierra : Iteration Plan F2 de las dos lentes
+  }
+}
+
+package "Criterio (5) arquitectura candidata, traza completa y\ntablas de resumen coherentes - PASS" {
+  class "Todo requisito declarado tiene elemento que\nlo realiza; ninguna arista con marca de sospecha" as C5 {
+    evidencia : matriz de trazabilidad, cobertura 100 por ciento
+    cierra : SAD F5 y Use-Case Model F1
+  }
+  class "Ninguna tabla de resumen contradice la decision\nque resume" as C5b {
+    evidencia : fila de fichar y fila de atomicidad de Quality
+    resto : un recuento de rutas, Minor, no retiene la puerta
+  }
+}
+
+class "VEREDICTO DE ESTA LENTE" as V {
+  criterios_cumplidos : 5 de 5
+  critical : 0
+  major : 0
+  minor : 2 abiertos, ninguno retiene
+  veredicto : Go
+}
+
+C1 --> V
+C2 --> V
+C3 --> V
+C4 --> V
+C5 --> V
+C5b --> V
+
+note bottom of V
+  Go es el veredicto de esta lente sobre los
+  criterios de salida. La sancion de avance no
+  la emite esta lente: se solicita al stakeholder.
+end note
+
+note bottom of C4
+  El criterio exigia la unicidad de roadmap, plan
+  fino y numeracion. El plan la enuncia como
+  propiedad verificable en E3, no como promesa.
+end note
+@enduml
+```
+
+**Lo que el stakeholder respondió.** Esta lente es la que pregunta al stakeholder si sanciona avanzar. Su respuesta es el registro.
+
+| Pregunta | Respuesta | Qué queda registrado |
+|---|---|---|
+| Revisión del hito LCO, veredicto Go, cinco de cinco criterios cumplidos, 0 Critical y 0 Major abiertos, 2 Minor que no retienen la puerta: ¿sancionas avanzar más allá del LCO hacia Elaboration? | **Yes** | **Stakeholder sanction: GRANTED** — la fase puede avanzar a Elaboration. La pregunta enunció los dos Minor abiertos con su defecto literal, de modo que la sanción se concedió con ellos a la vista |
+| ¿Algo que el equipo deba saber antes de que esta puerta se cierre — una decisión, una corrección, una prioridad? | **Sin respuesta** | Nada que registrar. No se le atribuye prioridad, requisito ni condición alguna que no enunciara |
+
+**Stakeholder confirmation: CONFIRMED** — el alcance y los objetivos quedaron confirmados en la iteración 1, junto con FR-011 y FR-012 como requisitos suyos y no como inferencias; ningún hallazgo de este hito ha tocado una línea de alcance declarado y esta revisión no los ha reabierto.
+
+**Stakeholder sanction: GRANTED.** La sanción se pidió con el veredicto y los dos defectos abiertos dentro de la pregunta, y se concedió. No se deduce de ella ninguna condición que el stakeholder no haya enunciado.
+
+```plantuml
+@startuml
+title Intercambio de sancion de esta revision - pregunta, respuesta y lo que queda registrado (LCO, Inception iteracion 4)
 
 hide empty members
 skinparam shadowing false
@@ -894,58 +978,55 @@ skinparam packageStyle rectangle
 skinparam noteBackgroundColor #FFFBE6
 
 package "Lo que pregunto esta lente" {
-  class "P1 Sancion de avance\ncon veredicto No-Go,\n0 Critical / 2 Major / 3 Minor\nenunciados en la pregunta" as Q1
-  class "P2 Si la orden anterior\nsigue siendo la condicion de avance" as Q2
-  class "P3 Algo que el equipo deba saber" as Q3
+  class "P1 Sancion de avance\ncon veredicto Go,\n5 de 5 criterios, 0 Critical / 0 Major /\n2 Minor enunciados en la pregunta" as Q1
+  class "P2 Algo que el equipo deba saber" as Q2
 }
 
 package "Lo que el stakeholder responde" {
-  class "No" as A1
-  class "No" as A2
-  class "sin respuesta" as A3
+  class "Yes" as A1
+  class "sin respuesta" as A2
 }
 
 package "Lo que queda registrado" {
-  class "Stakeholder sanction : REFUSED\nno hay sancion de avance" as R1
-  class "Registrado literalmente : No\nsin condicion, limite ni prohibicion\nque el stakeholder no enuncio" as R2
-  class "Nada que registrar" as R3
+  class "Stakeholder sanction : GRANTED\nla fase puede avanzar a Elaboration" as R1
+  class "Nada que registrar" as R2
+  class "Stakeholder confirmation : CONFIRMED\nno reabierta en esta revision" as R3
 }
 
 Q1 --> A1
 Q2 --> A2
-Q3 --> A3
 A1 --> R1
 A2 --> R2
-A3 --> R3
-
-note bottom of R2
-  Una pregunta sin concesion no se rellena con
-  la suposicion de lo que el solicitante queria
-  oir. El registro dice No porque la respuesta
-  fue No.
-end note
+R1 --> R3
 
 note bottom of R1
-  La sancion se pide y se responde; no se presume.
-  Su negativa no crea trabajo nuevo ni retira
-  ninguno: nombra el estado del hito.
+  La sancion se concede sobre el estado que la
+  pregunta describe: los dos Minor abiertos
+  constaban en ella con su defecto literal.
+  No se le atribuye condicion alguna que no
+  haya enunciado.
+end note
+
+note bottom of R3
+  Confirmar el alcance y sancionar el avance son
+  dos actos distintos: el primero quedo hecho en
+  la iteracion 1 y esta revision no lo reabre.
 end note
 @enduml
 ```
 
-#### Trabajo que esta revisión deja abierto, con su dueño y su comprobación de cierre
+#### Acciones que quedan abiertas, con su dueño y su condición de cierre
 
 | Clave | Sev. | Artefacto | Dueño | Qué cierra el defecto — verificación, no promesa |
 |---|---|---|---|---|
-| `SAD#F5` | Major | Software Architecture Document | Software Architect | La fila «Operación de fichar» de «Size and Performance» describe una sola escritura, la marca. Comprobación: ninguna línea del documento atribuye a la ruta de fichar una escritura en COMP-006, y la tabla coincide con ADR-004, con la tabla de mecanismos y con la tabla de Quality. Lo cierra la lente técnica |
-| `Iteration Plan#F2` (gestión) | Major | Iteration Plan | Project Manager | Toda clave abierta del ledger tiene ítem de trabajo y criterio de salida en la tabla de cabecera, y ninguna afirmación del plan declara preservado un artefacto que un defecto abierto alcanza. Comprobación concreta: `SAD#F5`, `Iteration Plan#F2` de la lente técnica y `Test Evaluation Summary#F1` aparecen con dueño y criterio, y O3 e ítem 6 dejan de declarar el Software Architecture Document preservado. Lo cierra esta lente |
-| `Iteration Plan#F2` (técnica) | Minor | Iteration Plan | Project Manager | Un solo roadmap y un solo plan fino en el documento. Comprobación: ninguna sección «Roadmap grueso» ni «Iteración en curso» aparece dos veces y ninguna mención de siete iteraciones sobrevive. Lo cierra la lente técnica |
-| `Test Evaluation Summary#F1` | Minor | Test Evaluation Summary | Test Manager | La regla del criterio de entrada se enuncia sin dar por pendiente una confirmación ya producida, y la CI se remite al proyecto en lugar de fijar un identificador de ejecución. Lo cierra la lente técnica |
-| `Risk List#F2` | Minor | Risk List | Project Manager | La justificación del Impacto 4 no reproduce un total de iteraciones que el plan pueda cambiar. Lo cierra esta lente |
+| `Software Architecture Document#F1` (esta lente) | Minor | Software Architecture Document | Software Architect | La fila «Atomicidad de acción y rastro» de «Quality» enumera las cinco rutas de NFR-003 y concuerda con el párrafo que sigue a la tabla. Comprobación: ninguna celda de la tabla cuenta rutas o elementos sin coincidir con el requisito que la sostiene |
+| `Test Evaluation Summary#F2` (lente técnica) | Minor | Test Evaluation Summary | Test Manager | El documento deja de contar los hallazgos del ledger en «Defects and Incidents» y de relatar su propia corrección en «La fila que cambió, y por qué» y en «Conclusions», dejando la propiedad que esas secciones enuncian. Ninguna fila de la tabla de objetos de prueba y ningún criterio de entrada cambian |
 
-**Los dos Major no se compensan entre sí.** Son defectos de dos documentos distintos, en lentes distintas, y cada uno lo cierra la lente que lo emitió. Corregir la celda del SAD no hace que el plan asigne trabajo, y corregir el plan no hace que la tabla de rendimiento coincida con el ADR.
+**Ninguno de los dos retiene la puerta y ninguno la retuvo antes de la sanción.** Ambos son corrección de contenido dentro del alcance declarado, con dueño nombrado y remedio escrito en el hallazgo. Su corrección no exige reabrir el hito: se ejecuta en el turno siguiente de su dueño y se verifica releyendo la sección corregida.
 
-**Precedencia del rework, y por qué.** Primero el plan, porque es lo que decide la sanción y porque su fallo deja sin destino los otros tres: mientras no asigne trabajo, ningún defecto de este hito tiene dueño ejecutando esta fase. Después el SAD, que es el Major que retiene el criterio (5) y cuyo consumidor —el Test Evaluation Summary— ya construyó su criterio contra la versión correcta de la decisión. Los tres Minor van al final: ninguno lo consume un rol para construir y de ninguno depende un criterio de salida.
+**Ninguna Change Request se abre por estos dos defectos.** El ledger de Change Request declara el registro vacío y su ausencia sigue siendo la correcta: son corrección de contenido sobre artefactos sin etiquetar y ninguno toca una línea de alcance. Si el stakeholder ordenara corregirlos, esa orden sí entraría por el registro como cualquier otra.
+
+**Lo que esta revisión no pide.** No pide producir un artefacto OPTIONAL: los seis están evaluados por el Development Case, ninguno disparado, y esta revisión no reabre esa decisión. No pide recortar alcance para que el hito cierre, que es lo que CON-009 y la condición de la aceptación de riesgos de STK-001 prohíben expresamente. No pide la Iteration Assessment: su dueño la escribe en el punto de contacto posterior a esta revisión. No reabre la pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida: sigue fuera de este ciclo por decisión del stakeholder.
 
 ### Review Coordinator lens
 <!-- review: Inception I3 -->
