@@ -11,8 +11,8 @@
 | ID | Requisito | Origen | Volatility |
 |---|---|---|---|
 | SS-F-01 | El portal es cliente OIDC de un Keycloak que corre dentro de la red corporativa. El login consiste en registrar un cliente, redirigir al proveedor, validar el token y leer los roles de sus claims. Nada más | CON-004, CON-005 | Low |
-| SS-F-02 | Existen exactamente dos niveles de permiso, «empleado» y «RRHH», derivados de la pertenencia a grupos de AD según los claims del token. No hay matriz de roles, ni pantalla de administración de permisos, ni un tercer nivel | Alcance (exclusión del modelo de permisos) | Low |
-| SS-F-03 | Ningún requisito ni caso de uso lee la categoría del trabajador para decidir un permiso. La categoría es un atributo que RRHH escribe y todo el mundo lee (FR-010) | Alcance (exclusión del modelo de permisos) | Low |
+| SS-F-02 | Existen exactamente dos niveles de permiso, «empleado» y «RRHH», derivados de la pertenencia a grupos de AD según los claims del token. No hay matriz de roles, ni pantalla de administración de permisos, ni un tercer nivel | Alcance — exclusión del modelo de permisos | Low |
+| SS-F-03 | Ningún requisito ni caso de uso lee la categoría del trabajador para decidir un permiso. La categoría es un atributo que RRHH escribe y todo el mundo lee (FR-010) | Alcance — exclusión del modelo de permisos | Low |
 | SS-F-04 | El acceso al portal solo es posible desde la red corporativa interna. No hay acceso desde fuera | CON-010 | Low |
 | SS-F-05 | El portal no escribe en Active Directory ni edita campos del empleado en ningún sitio. La única escritura sobre una persona es la categoría del trabajador, y va a la base del portal (UC-010) | CON-013, CON-012 | Low |
 | SS-F-06 | Las credenciales y los valores de conexión —issuer, client id, client secret, host LDAP, cuenta de enlace, base DN— viven en configuración y nunca en código | CON-014 | Low |
@@ -140,6 +140,7 @@ deactivate P
 | SS-S-06 | Todo el trabajo de construcción y de prueba se hace contra un emisor OIDC de prueba y un directorio de prueba que el equipo controla. El directorio de prueba incluye entradas con puesto y extensión vacíos desde la primera ejecución | CON-014, R001 |
 
 ## Design Constraints
+
 | ID | Restricción | Categoría | Origen |
 |---|---|---|---|
 | SS-D-01 | Backend: .NET 10, API REST | Plataforma | CON-001 |
@@ -235,7 +236,7 @@ end note
 |---|---|---|---|---|
 | SS-I-01 | Keycloak, protocolo OIDC | Portal → Keycloak | Redirección al login, validación del token, lectura de roles de los claims. Un cliente OIDC ya registrado y sus credenciales en manos del equipo, así que el login se puede probar desde el primer día | CON-004, STK-003 |
 | SS-I-02 | Active Directory, protocolo LDAP | Portal → AD, solo lectura | Puesto, departamento, oficina, email y extensión. Lectura bajo demanda, en tiempo de lectura, sin escritura y sin copia a la base del portal | CON-006, CON-012, CON-013 |
-| SS-I-03 | Navegador corporativo | Empleado/RRHH → Portal | Chrome y Edge actuales. Solo desde la red corporativa | CON-011, CON-010 |
+| SS-I-03 | Navegador corporativo | Empleado y RRHH → Portal | Chrome y Edge actuales. Solo desde la red corporativa | CON-011, CON-010 |
 | SS-I-04 | Descarga del informe mensual | Portal → RRHH | Fichero CSV con las marcas en hora local de Europe/Madrid, cubriendo el mes natural completo | FR-002 |
 | SS-I-05 | Almacenamiento del navegador | Página de fichaje → `localStorage` | Solo la pulsación pendiente de fichaje con su clave de idempotencia y la hora sellada. Ningún otro dato del portal se guarda en el cliente | FR-011, FR-012 |
 
@@ -247,13 +248,10 @@ end note
 |---|---|---|
 | SS-A-01 | OIDC sobre Keycloak como proveedor de identidad corporativo | Forma del login y origen de los dos niveles de permiso (CON-004, CON-005) |
 | SS-A-02 | LDAP como protocolo de lectura del directorio | Forma de la consulta a AD y de la proyección de atributos (CON-006) |
-| SS-A-03 | RFC 4180 para el CSV del informe mensual | Formato del fichero de UC-008. Un CSV que un Excel o una herramienta de nómina no pueda abrir no cumple FR-002 |
+| SS-A-03 | RFC 4180 para el CSV del informe mensual | Formato del fichero de UC-008. Un CSV que Excel o una herramienta de nómina no pueda abrir no cumple FR-002 |
 | SS-A-04 | Zona horaria Europe/Madrid, con su cambio de hora | Ventana y marcas del informe mensual (FR-002, SS-R-07) |
 | SS-A-05 | Español como idioma de artefactos y de interfaz | Todo el texto del portal (CON-023) |
 | SS-A-06 | Diseño a medida `docs/inputs/employee-portal-design.html` | Capa visual y estructura de la UI (CON-019) |
 | SS-A-07 | Razor Pages y .NET 10, sin framework de cliente | Estructura del frontend (CON-002) |
 
 **Una precisión sobre el cambio de hora.** La zona Europe/Madrid tiene dos cambios de hora al año y una hora repetida en octubre. El informe escribe en hora local, así que el portal necesita poder distinguir dos marcas de la misma hora local en la noche del cambio; el mecanismo lo decide el Software Architect, el requisito es que ninguna marca del informe quede ambigua ni duplicada por ello (FR-002, SS-R-07).
-
-## Diagrama de restricciones transversales
-
