@@ -457,7 +457,8 @@ Ninguna de las tres está hoy en pie, y por eso la prueba de esta iteración no 
 | Establecer la estrategia de prueba del proyecto | Cumplido | Las cinco reglas de «Estrategia de prueba», cada una derivada de una restricción declarada, de un riesgo del Risk List o de un hecho del baseline |
 | Determinar si cada requisito declarado es verificable | Cumplido en la iteración 1 | 12 de 12 requisitos funcionales verificables; 2 de 3 NFR verificables por completo |
 | Determinar **contra qué elemento** se ejecuta cada requisito | Cumplido | «Objeto de prueba de cada requisito declarado»: 15 filas, cada una con el componente que responde y el escenario que lo ejerce |
-| Comprobar que el escenario sigue siendo válido contra el componente de hoy | Cumplido | Relectura de las 15 filas contra el SAD actual: una cambió (FR-001, por ADR-004) y catorce se sostienen sin cambio |
+| Contrastar el escenario contra la descripción vigente del componente | Cumplido | Relectura de las 15 filas contra el SAD actual: una se aparta de la lectura ingenua (FR-001, por ADR-004) y catorce se sostienen sin cambio |
+| Anclar el criterio de entrada en la propiedad del componente y no en el estado de un registro ajeno | Cumplido | La regla de «Estrategia de prueba» y el criterio de entrada enuncian el anclaje por la propiedad; ningún identificador de ejecución de CI ni confirmación ajena queda fijado en el documento |
 | Declarar las ausencias en lugar de rellenarlas | Cumplido | NFR-002 solo en su mitad del portal; BG-001 fuera del esfuerzo de prueba; ninguna cifra de cobertura ni de éxito |
 | Fijar qué escenarios son obligatorios en toda iteración | Cumplido | AC-005, AC-004 y NFR-001, más la regresión acumulativa |
 | Ejecutar cualquier escenario del producto | **No aplicable en esta iteración** | El incremento es el baseline corregido; ningún ejecutable |
@@ -465,9 +466,9 @@ Ninguna de las tres está hoy en pie, y por eso la prueba de esta iteración no 
 
 ### Qué significa para el hito LCO
 
-La disciplina de prueba **no bloquea** el hito. Ningún hallazgo de hito alguno se ha registrado contra este documento, el registro de issues del SCM está vacío y ninguna comprobación de esta disciplina ha fallado en las tres iteraciones de Inception.
+La disciplina de prueba **no bloquea** el hito con un Major. El registro de issues del SCM está vacío y esta disciplina no tiene ninguna CR abierta de la que sea dueña. El único hallazgo registrado contra este documento es `Test Evaluation Summary#F1`, Minor, y su corrección está en el contenido de hoy: es de anclaje, no de alcance, y no retiene la puerta.
 
-Lo que aporta al hito en esta iteración es concreto: **cada uno de los 15 requisitos declarados tiene un elemento del baseline que responde por él, y ese elemento está releído contra su descripción de hoy.** Un baseline cuyos escenarios se escribieron contra un componente que después cambió de comportamiento produce una prueba que mide lo que el sistema ya no hace, y el defecto aparece en Elaboration disfrazado de fallo de producto. Esa condición ya no se cumple en este esfuerzo de prueba.
+Lo que aporta al hito en esta iteración es concreto: **cada uno de los 15 requisitos declarados tiene un elemento del baseline que responde por él, y el escenario de cada uno se apoya en una propiedad de ese elemento y en la decisión que la fija, no en el estado de un registro.** Un escenario anclado en «esta confirmación sigue pendiente» o en «la CI corrió en tal ejecución» caduca sin que cambie ni el requisito ni el componente, y produce en Elaboration un fallo que no es del producto. Esa condición ya no se cumple en este esfuerzo de prueba.
 
 **Lo que este documento no dice, y no dirá hasta que haya ejecución:** que el producto sea correcto, que cumpla NFR-001, o que AC-001 a AC-005 estén satisfechos. Ninguno de los cinco se ha verificado y ninguno se declara verificado aquí. El hito LCO no se alcanza ni se cierra en este documento; el veredicto lo emite el ReviewCoordinator.
 
@@ -490,8 +491,12 @@ package "Inception It-2 — mision cumplida" {
   class "Objeto de prueba por requisito:\nque elemento responde y que escenario lo ejerce" as M2
 }
 
-package "Inception It-3 — mision de esta iteracion" {
-  class "Escenario releido contra el componente\nde hoy, y el que se movio con su causa" as M25
+package "Inception It-3 — mision cumplida" {
+  class "Escenario releido contra la descripcion\nvigente del componente" as M25
+}
+
+package "Inception It-4 — mision de esta iteracion" {
+  class "La correccion de esta iteracion no mueve\nel objeto de prueba de ningun requisito" as M26
 }
 
 package "Elaboration It-1 — mision siguiente" {
@@ -505,15 +510,16 @@ class "Lo que la prueba no declara en Inception" as NEVER {
 }
 
 M1 --> M2 : estrecha el foco al elemento
-M2 --> M25 : relee el componente, no la memoria
-M25 --> M3 : entrega el mapa de objetos de prueba vigente
+M2 --> M25 : relee el componente
+M25 --> M26 : contrasta la correccion
+M26 --> M3 : entrega el mapa de objetos de prueba vigente
 M3 --> NEVER
 
-note bottom of M25
-  Un requisito puede conservar su verificabilidad
-  y su componente y aun asi tener un escenario
-  obsoleto: lo que cambio fue el comportamiento
-  declarado del componente.
+note bottom of M26
+  Una correccion de contenido puede mover
+  un escenario sin mover un requisito, un
+  componente ni una arista. Se comprueba
+  contra la decision que lo fija.
 end note
 
 note bottom of NEVER
@@ -532,4 +538,5 @@ end note
 5. **La regresión se nombra por escenario, no por caso de uso.** Cuando un escenario deja de ejecutarse, nadie se entera; cuando un caso de uso deja de ejecutarse, todo el mundo se entera de que algo falta.
 6. **NFR-001 se mide en la interacción, no en la API.** Los dos puntos de medida están dibujados en la Supplementary Specification y una medición de la API aislada no responde a NFR-001.
 7. **La mitad de NFR-002 que se prueba es la de COMP-001 y COMP-006, y solo esa.** La ventana de servicio es del parque; incluirla en el plan de prueba fabricaría un criterio que nadie declaró.
+8. **El escenario se ancla en la decisión y en la propiedad del componente, no en el estado de un registro.** Un escenario que dependa de que una confirmación siga pendiente, o de que la CI siga en una ejecución concreta, caduca en la iteración siguiente sin que nada del producto haya cambiado. Es lo que `Test Evaluation Summary#F1` registró contra este documento.
 
