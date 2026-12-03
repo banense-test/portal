@@ -115,7 +115,6 @@ Los diez casos de uso realizan los doce requisitos declarados. La columna «Orig
 **El directorio y las noticias se leen igual para los dos actores.** Solo el nivel «RRHH» alcanza UC-005, UC-006, UC-007, UC-008, UC-009 y UC-010. Sobre UC-002 y UC-003 no hay ninguna diferencia de comportamiento entre empleado y RRHH: ambos leen, ninguno escribe en esas dos desde su rol de lectura.
 
 ## Use-Case Specifications
-
 ### UC-001 (UC01) — Fichar Entrada/Salida
 
 | Campo | Valor |
@@ -335,7 +334,70 @@ stop
 
 ### Casos de uso detallados en Elaboración
 
-UC-002, UC-004, UC-005, UC-006, UC-007, UC-008 y UC-010 quedan identificados con su actor, su disparador, su resultado y su origen declarado. Su flujo de eventos se especifica en Elaboración, cuando la arquitectura y la prueba puedan consumirlos. Detallarlos ahora gastaría esfuerzo en requisitos que la primera arquitectura aún puede mover.
+UC-002, UC-005, UC-006, UC-007, UC-008 y UC-010 quedan identificados con su actor, su disparador, su resultado y su origen declarado. Su flujo de eventos se especifica en Elaboración, cuando la arquitectura y la prueba puedan consumirlos. Detallarlos ahora gastaría esfuerzo en requisitos que la primera arquitectura aún puede mover.
+
+### UC-004 — Consultar Fichajes: dos escenarios
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Empleado («escenario propio») y Administrador de RRHH («escenario de RRHH») |
+| Actores de soporte | Keycloak (autenticación) |
+| Origen | FR-001 |
+| Disparador | El actor abre el histórico de fichajes |
+| Precondición | El actor tiene sesión OIDC válida; el nivel de permiso decide el escenario |
+| Postcondición | El actor ha visto las marcas de fichaje que su nivel de permiso alcanza, en hora local de Europe/Madrid |
+| Volatility | Medium |
+
+Es un solo caso de uso con dos escenarios, no dos casos de uso: el proceso que el sistema realiza es el mismo —consulta de marcas por sujeto y ventana temporal— y lo único que cambia es a quién el nivel de permiso deja elegir como sujeto.
+
+**Escenario 1 — el empleado consulta su mes en curso**
+
+1. El empleado abre el histórico de fichajes.
+2. El portal fija el sujeto en el propio actor y la ventana en el mes en curso, sin ofrecerle elegir otra cosa.
+3. El portal muestra cada día con su marca de entrada, su marca de salida, las horas computadas y su estado.
+
+**Escenario 2 — RRHH consulta los fichajes de cualquier empleado**
+
+1. RRHH abre el histórico de fichajes.
+2. RRHH elige al empleado cuyos fichajes quiere ver.
+3. El portal muestra las marcas de ese empleado con el mismo formato y la misma ventana.
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | El actor no alcanza este caso de uso por su nivel de permiso | El portal lo rechaza. Un empleado nunca ve el histórico de otro |
+| A2 | El sujeto no tiene marcas en la ventana consultada | El portal lo dice explícitamente; un mes vacío no es un error |
+
+**Reglas de negocio aplicables** — «mes en curso» para el empleado lo fija FR-001; las marcas se muestran en hora local de Europe/Madrid (SS-R-07).
+
+```plantuml
+@startuml
+title UC-004 Consultar Fichajes — los dos escenarios de un mismo caso de uso (FR-001, SS-F-02)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Empleado|
+start
+:Abre el histórico de fichajes;
+|Portal|
+:Determina el nivel de permiso del actor\na partir de los claims del token (SS-F-02);
+if (¿nivel «RRHH»?) then (sí)
+  |Administrador de RRHH|
+  :Elige al empleado cuyos fichajes quiere ver;
+  |Portal|
+  :Consulta los fichajes de ese empleado;
+else (no)
+  |Portal|
+  :Fija el sujeto en el propio actor\ny la ventana en el mes en curso;
+  :Consulta sus propios fichajes\ndel mes en curso;
+endif
+|Portal|
+:Muestra las marcas de entrada y de salida\nen hora local de Europe/Madrid (SS-R-07);
+stop
+@enduml
+```
 
 ## Traceability
 
