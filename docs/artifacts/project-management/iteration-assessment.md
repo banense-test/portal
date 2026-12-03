@@ -3,12 +3,11 @@
 - **Status:** Registro de cierre de Inception iteración 2 — emitido con el veredicto de hito ya dictado
 - **Milestone Target:** LCO — no alcanzado; el veredicto es del ReviewCoordinator y este documento lo registra, no lo emite
 ## Iteration Objectives Reached
-
-Cuatro objetivos los fija la fase para esta iteración. Se evalúan contra lo que la revisión de hito encontró, no contra la existencia de los artefactos: un artefacto que existe y no se sostiene no cumple su objetivo.
+Cuatro objetivos los fija la fase para esta iteración. Se evalúan contra lo que la revisión de hito encontró y contra lo que el esfuerzo de prueba declaró, no contra la existencia de los artefactos: un artefacto que existe y no se sostiene no cumple su objetivo.
 
 ```plantuml
 @startuml
-title Objetivos de la fase y su veredicto — plan O1..O6 mapeado sobre los cuatro objetivos (Inception, iteracion 1)
+title Objetivos de la fase y su veredicto — Inception, iteracion 2
 hide empty members
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -16,55 +15,51 @@ skinparam classFontStyle bold
 
 class "OF-1 · Definir el alcance del proyecto" as G1 {
   veredicto : CUMPLIDO
-  plan : O2 — baseline de requisitos
   evidencia : Vision · Use-Case Model · Supplementary Specification
-  confirmacion : alcance y objetivos CONFIRMADOS por el stakeholder
-  hallazgos : 0
+  alcance : los 12 FR refinados en 10 UC
+  confirmacion : el stakeholder confirmo alcance y objetivos
+  hallazgos : Use-Case Model#F1 (Major) sobre la confirmacion de traza, no sobre el alcance
 }
 
 class "OF-2 · Identificar los riesgos criticos" as G2 {
-  veredicto : CUMPLIDO CON UN DEFECTO CONTENIDO
-  plan : O3 — riesgos clasificados
-  evidencia : Risk List — 8 riesgos, exposicion P x I verificada en los 8
-  confirmacion : 4 Significant con la concesion previa de STK-001
-  hallazgos : Risk List#F1 (Minor) — la fuente de la escala citada no existe
+  veredicto : CUMPLIDO
+  evidencia : Risk List — 8 riesgos, exposicion P x I recalculada y coincidente en los 8
+  aceptacion : 4 Significant con la concesion previa de STK-001
+  hallazgos : 0 en esta iteracion
 }
 
 class "OF-3 · Adaptar el proceso de desarrollo" as G3 {
   veredicto : CUMPLIDO
-  plan : O1 — Development Case y contrato de contribucion
   evidencia : Development Case — 6 disparadores OPTIONAL auditados, ninguno disparado
-  confirmacion : lente de negocio — veredicto BR-OK-INACTIVE
+  confirmacion : lente de negocio — la inactividad se comprueba por destino
   hallazgos : 0
 }
 
 class "OF-4 · Establecer la viabilidad" as G4 {
-  veredicto : NO CUMPLIDO EN ESTA ITERACION
-  plan : O4 roadmap · O5 arquitectura candidata · O6 entorno y estrategias
-  evidencia : SAD · Iteration Plan · CI · docs/BRANCHING_STRATEGY.md · docs/DEPLOYMENT_STRATEGY.md
-  confirmacion : LCO-5 retenido; sancion del stakeholder NO concedida
-  hallazgos : SAD#F1 (Major) · Iteration Plan#F1 (Major)
+  veredicto : NO CUMPLIDO
+  evidencia : arquitectura candidata con 6 ADR y sustitutos declarados (CON-014)
+  lo_que_falta : criterio de salida LCO (5) — Use-Case Model#F1 sobre la traza de COMP-004
+  sancion : REFUSED
 }
 
 class "Veredicto del ReviewCoordinator" as RC {
-  criterios_LCO : 3 de 5 cumplidos; LCO-5 retenido
+  veredicto : LCO — iteracion requerida
   sancion_stakeholder : REFUSED
-  veredicto : LCO NO ALCANZADO — iteracion requerida
   autoridad : ReviewCoordinator, no este documento
 }
 
 G1 --> RC : sostiene
-G2 --> RC : sostiene con un defecto contenido
+G2 --> RC : sostiene
 G3 --> RC : sostiene
 G4 --> RC : retiene
 
 note right of G4
   La mitad de viabilidad que si se sostiene:
   sustitutos que eliminan la dependencia externa
-  (CON-014), stack anclado y seis ADR.
-  Lo que falta no es alcance ni plan: es que todo
-  NFR declarado tenga un elemento que lo realice
-  en la tabla de traza del SAD.
+  (CON-014), stack anclado, CI en verde y seis ADR.
+  Lo que falta no es alcance ni plan: es la
+  confirmacion escrita de cuatro especificaciones
+  contra el componente que las realiza.
 end note
 
 note bottom of RC
@@ -77,13 +72,14 @@ end note
 
 | Objetivo de la fase | Veredicto | Qué lo sostiene | Qué lo limita |
 |---|---|---|---|
-| OF-1 Definir el alcance del proyecto | **Cumplido** | 12 FR declarados refinados en 10 UC; Vision con las exclusiones declaradas reproducidas sin añadir ni recuperar ninguna; el stakeholder confirma alcance y objetivos | Nada abierto. Una marca `[DERIVED]` quedó retirada por la respuesta del stakeholder |
-| OF-2 Identificar los riesgos críticos | **Cumplido con un defecto contenido** | 8 riesgos, exposición P × I recalculada y coincidente en los 8; 4 Significant con la concesión previa de STK-001 citada literalmente; cero riesgos de disponibilidad, configuración o propiedad de Keycloak y AD (CON-016) | `Risk List#F1` — la escala se atribuye a una sección del Development Case que no existe. Ninguna banda queda mal clasificada por ello |
-| OF-3 Adaptar el proceso de desarrollo | **Cumplido** | Development Case en vigor que declara solo deltas; los seis disparadores OPTIONAL auditados uno a uno contra su condición, ninguno disparado; la lente de negocio confirma la inactividad fundada de Business Modeling | Nada abierto |
-| OF-4 Establecer la viabilidad | **No cumplido en esta iteración** | El proyecto es viable: los sustitutos eliminan la dependencia de los dos sistemas que el equipo no opera (CON-014), el stack está declarado y anclado, y la arquitectura candidata contiene seis ADR con sus alternativas descartadas | `SAD#F1` — NFR-002 no tiene elemento que lo realice en la tabla de traza, con lo que el criterio LCO-5 queda retenido. `Iteration Plan#F1` — el plan promete una mitigación de R003 que el Risk List declara inexistente. La sanción de avance no se concede |
+| OF-1 Definir el alcance del proyecto | **Cumplido** | Los 12 FR declarados refinados en 10 UC; la Vision reproduce las exclusiones declaradas sin añadir ni recuperar ninguna; el stakeholder confirmó alcance y objetivos en la iteración 1 y esta revisión no los ha reabierto, porque ningún hallazgo del hito toca una línea de alcance | `Use-Case Model#F1` es un defecto de confirmación de traza, no de alcance: la especificación escrita no cambia, lo que falta es la constancia de que sigue describiendo el componente que la realiza |
+| OF-2 Identificar los riesgos críticos | **Cumplido** | 8 riesgos con exposición P × I recalculada y coincidente en los 8; 4 Significant con la concesión previa de STK-001 citada literalmente y con su condición de que el tratamiento nunca recorte ni aplace alcance; cero riesgos de disponibilidad, configuración o propiedad de Keycloak y AD (CON-016). El único hallazgo que esta área tuvo en la iteración anterior —`Risk List#F1`, la fuente de la escala— está cerrado y verificado contra el texto persistido | Nada abierto |
+| OF-3 Adaptar el proceso de desarrollo | **Cumplido** | Development Case en vigor que declara solo deltas; los seis disparadores OPTIONAL auditados uno a uno contra su condición, ninguno disparado; la lente de negocio confirma que la inactividad de Business Modeling se comprueba por destino y no se acepta de la tabla | Nada abierto |
+| OF-4 Establecer la viabilidad | **No cumplido en esta iteración** | La viabilidad del proyecto se sostiene: los sustitutos eliminan la dependencia de los dos sistemas que el equipo no opera (CON-014), el stack está declarado y anclado (CON-001 a CON-003, CON-007), la CI está en verde sobre `main` y la arquitectura candidata contiene seis ADR con sus alternativas descartadas. El esfuerzo de prueba declaró que los 15 requisitos declarados tienen un elemento del baseline que responde por ellos | El criterio de salida LCO (5) queda retenido por `Use-Case Model#F1`: cuatro aristas `Realizes` de COMP-004 siguen marcadas como sospechosas y nadie ha confirmado por escrito que las cuatro especificaciones sigan siendo ciertas contra el componente que el SAD declara hoy. La sanción de avance no se concede |
 
-**Por qué OF-4 no se cumple y el proyecto sigue siendo viable.** Las dos cosas son compatibles y conviene no confundirlas: la viabilidad es un juicio sobre el proyecto —y la lente de gestión lo emite en positivo— mientras que el objetivo de la iteración era demostrarla en el baseline que se somete. Lo que falta no es alcance, ni arquitectura, ni plan: es que un requisito declarado tenga escrito qué elemento lo realiza. Eso se corrige leyendo el propio documento, sin decidir nada nuevo.
+**Por qué OF-4 no se cumple y el proyecto sigue siendo viable.** Las dos cosas son compatibles y conviene no confundirlas: la viabilidad es un juicio sobre el proyecto —y tanto la lente de gestión como el esfuerzo de prueba lo emiten en positivo— mientras que el objetivo de la iteración era demostrarla en el baseline que se somete. Lo que falta no es alcance, ni arquitectura, ni plan: es que cuatro especificaciones declaren por escrito que el componente que las realiza cambió y ellas siguen siendo ciertas. Eso se corrige escribiendo esa confirmación, sin decidir nada nuevo.
 
+**Los dos objetivos que la iteración anterior dejó cortos y esta corrige.** OF-1 y OF-3 llegaron aquí ya cumplidos y no son el motivo de la segunda iteración: lo que la primera no pudo cerrar fue OF-4, y dentro de él los dos criterios que retuvieron el hito. De los seis hallazgos abiertos con que se abrió esta iteración, cuatro se cerraron —`SAD#F1` Major, `SAD#F2`, `SAD#F3`, el `Risk List#F1` Minor— y los otros dos —`SAD#F4` Minor e `Iteration Plan#F1` Major— también, con un efecto que el registro captura: la corrección de `SAD#F4` puso cuatro aristas de traza en sospecha y abrió `Use-Case Model#F1`, y la relectura del plan contra el ledger abrió `Iteration Plan#F2` además de cerrar `Iteration Plan#F1` de la lente de gestión. El rework de una iteración produce defectos vecinos; el ledger los capturó y por eso el hito no se sanciona sobre un baseline del que se sabe que tiene dos Major abiertos.
 ## Adherence to Plan
 
 ### Lo planificado frente a lo ocurrido
