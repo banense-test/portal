@@ -7,7 +7,7 @@
 ## Design Packages and Classes
 Las clases de la capa visual y su frontera con los cinco subsistemas. `COMP-001 Portal Web` es el único elemento que conoce HTML, el diseño a medida y el estado de la pantalla; ningún subsistema depende de él (regla de dependencia 1 del Software Architecture Document). Las páginas son Razor Pages — sin router de cliente y sin framework de cliente (CON-002) —, y solo la cola de reintento del fichaje es un script a nivel de página, que `CON-002` admite expresamente porque la página necesita uno para `FR-011`.
 
-Las claves `CLS-U-01` a `CLS-U-18` son identificadores de esta sección para las clases de UI. No pertenecen a ninguna familia del catálogo de traza y no se trazan; la fila de trazabilidad de esta sección se escribe con las claves `CLS-NNN`, que asigna el Designer al detallar estas clases en su Design Model.
+**Los nombres de clase de esta sección son de trabajo, no identificadores.** La familia `CLS-NNN` la asigna el Designer al detallar estas clases en su Design Model, y esta sección no la anticipa: un identificador compuesto aquí sería una clave que ningún árbol de traza reconoce. Lo que sí es definitivo es el reparto de responsabilidades entre página, *page model*, vista parcial y script, y la frontera con los subsistemas.
 
 ```plantuml
 @startuml
@@ -133,7 +133,7 @@ end note
 
 **La frontera que estas clases respetan.** Una página no habla con la base, no lee claims y no conoce el nombre de un atributo de AD. Habla con su *page model*, y el *page model* con la interfaz del subsistema que posee el dato. La razón no es estética: `COMP-006` escribe el rastro dentro de la transacción del subsistema de dominio, así que una vista que escribiera auditoría por su cuenta abriría una segunda escritura fuera de esa transacción y rompería `SS-R-08` sin que ningún diagrama de dominio lo delatara.
 
-**Por qué `CorreccionPageModel` es una clase aparte de `FichajePageModel`.** Las dos llaman a `«Fichajes»`, pero una es de solo lectura y de nivel «empleado» y la otra es la única escritura sobre el fichaje de otra persona, con motivo obligatorio y nivel «RRHH». La guarda y el formulario se separan para que la comprobación de nivel no dependa de qué acción se invocó.
+**Por qué `CorreccionPageModel` es una clase aparte de `FichajePageModel`.** Las dos llaman a `«Fichajes»`, pero una es de solo lectura y de nivel «empleado», y la otra es la única escritura sobre el fichaje de otra persona, con motivo obligatorio y nivel «RRHH». La guarda y el formulario se separan para que la comprobación de nivel no dependa de qué acción se invocó.
 
 ### El directorio: de una lectura de AD a una raya en pantalla
 
