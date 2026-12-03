@@ -30,7 +30,7 @@ La escala es la de **magnitud de riesgo de la línea base IARI** — la tabla de
 | Minor | 3 – 4 | no |
 | Low | 1 – 2 | no |
 
-El **Impacto 4** de esta escala describe exactamente la situación que la fase atraviesa: la sanción de avance se negó en Inception It-1 y la fase necesita una iteración que no tenía planificada. Por eso el roadmap de siete iteraciones del Iteration Plan no es una desviación del plan, sino la respuesta que la escala prevé.
+**Por qué R003 y R004 llevan Impacto 4 y no otro.** El Impacto 4 describe la fase que necesita una iteración que no tenía planificada, y no un requisito que deja de cumplirse: lo que se pierde es calendario de fase, no contenido del producto. Es la banda que se aplica cuando lo que se retrasa es el hito y el alcance declarado permanece intacto. Ningún riesgo de este registro lleva Impacto 5, porque ninguno pone en peligro un requisito o una restricción declarados, y esa ausencia es una afirmación sobre el contenido del alcance, no sobre el número de iteraciones de ninguna fase.
 
 ```plantuml
 @startuml
