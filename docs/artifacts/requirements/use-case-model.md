@@ -407,20 +407,20 @@ UC-002, UC-005, UC-006, UC-007, UC-008 y UC-010 quedan identificados con su acto
 
 ### Confirmación de las cuatro aristas `Realizes` de COMP-004
 
-COMP-004 Registro de Fichajes tiene hoy un contrato de una única inserción por pulsación y sin registro de auditoría: el rastro solo se produce en la corrección o inserción de RRHH, dentro de la misma transacción que la marca. Las cuatro aristas `Realizes` se contrastan caso por caso contra ese contrato y no contra ningún otro.
+COMP-004 Registro de Fichajes tiene un contrato de una única inserción por pulsación y sin registro de auditoría: el rastro solo se produce en la corrección o inserción de RRHH, dentro de la misma transacción que la marca. La regla está declarada como **SS-F-08** en la Supplementary Specification. Las cuatro aristas `Realizes` se contrastan caso por caso contra ese contrato y no contra ningún otro.
 
 | Caso de uso | Qué exige de COMP-004 | Contraste con el contrato vigente | Veredicto |
 |---|---|---|---|
-| UC-001 Fichar Entrada/Salida | Postcondición: exactamente una marca por acto, con el tipo y la hora en que el empleado pulsó el botón; la marca no se duplica aunque la pulsación se reenvíe. Ni el flujo principal ni los flujos A1 a A4 piden rastro | NFR-003 no enumera el fichaje del empleado entre las acciones auditables, y la marca es ya su propio registro con autor y hora. La inserción única con clave de idempotencia es la postcondición del caso de uso | Se mantiene |
+| UC-001 Fichar Entrada/Salida | Postcondición: exactamente una marca por acto, con el tipo y la hora en que el empleado pulsó el botón; la marca no se duplica aunque la pulsación se reenvíe. Ni el flujo principal ni los flujos A1 a A4 piden rastro | SS-F-08 excluye el fichaje del empleado de las acciones auditadas, y la marca es ya su propio registro con autor y hora. La inserción única con clave de idempotencia es la postcondición del caso de uso | Se mantiene |
 | UC-004 Consultar Fichajes | Los dos escenarios sólo leen marcas: el sujeto y la ventana los fija el nivel de permiso | Leer no produce acto auditable | Se mantiene |
 | UC-008 Exportar Informe Mensual en CSV | Lee las marcas de un mes natural y las escribe en hora local de Europe/Madrid | Leer no produce acto auditable | Se mantiene |
 | UC-009 Corregir o Insertar un Fichaje | Paso 5 y postcondición: el registro lleva autor, marca de tiempo del acto, valor anterior y motivo (NFR-003) | Es la única ruta de auditoría del contrato y la escribe en la misma transacción que la marca | Se mantiene |
 
-Ninguna de las cuatro especificaciones necesita cambiar: el contrato vigente de COMP-004 las realiza a las cuatro. Las cuatro aristas están limpias en el grafo de traza.
+Ninguna de las cuatro especificaciones cambia: el contrato vigente de COMP-004 las realiza a las cuatro.
 
 ```plantuml
 @startuml
-title Confirmacion de las cuatro aristas Realizes de COMP-004 contra el contrato vigente del componente
+title Confirmacion de las cuatro aristas Realizes de COMP-004 contra el contrato vigente del componente (SS-F-08)
 
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -446,8 +446,7 @@ note right of C1
   La postcondicion de UC-001 es una unica marca
   por acto, con el tipo y la hora del clic.
   UC-004 y UC-008 solo leen marcas.
-  Ninguna de las tres pide rastro de auditoria:
-  NFR-003 no las enumera.
+  SS-F-08 excluye el fichaje de la auditoria.
 end note
 
 note right of C2
