@@ -1565,9 +1565,9 @@ La diferencia entre los dos veredictos está en si las condiciones pendientes pu
 **Lo que esta revisión no pide.** No pide producir un artefacto OPTIONAL: los seis están evaluados por el Development Case, ninguno disparado, y esta revisión no reabre esa decisión. No pide recortar alcance para que el hito cierre, que es lo que CON-009 y la condición de la aceptación de riesgos prohíben expresamente. No abre ninguna Change Request: los cinco defectos son corrección de contenido dentro del alcance declarado y ninguno toca una línea de alcance. No pide la Iteration Assessment: su dueño la escribe en el punto de contacto de la iteración, después de esta revisión.
 
 ### Review Coordinator lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
 **Veredicto de este documento: LCO NO ALCANZADO — auto-iteración de la fase requerida.**
 
@@ -1575,99 +1575,129 @@ La diferencia entre los dos veredictos está en si las condiciones pendientes pu
 
 | Condición | Estado | Dato del que sale |
 |---|---|---|
-| Cero hallazgos Critical abiertos | Cumple | 0 en todo el hito |
-| Cero hallazgos Major abiertos | **No cumple** | 2 abiertos: `Use-Case Model#F1` e `Iteration Plan#F2` |
-| Todos los artefactos leídos, ninguno sin leer | Cumple | 11 de 11 |
-| Los objetivos planificados de la iteración, alcanzados | **No cumple** | El objetivo que el plan declara para el baseline de requisitos es falso a la luz del ledger; y el rework que la iteración 1 ordenó queda cerrado pero abre dos Major nuevos |
+| Cero hallazgos Critical abiertos | Cumple | 0 en los 14 registros del hito |
+| Cero hallazgos Major abiertos | **No cumple** | 3 abiertos: `Software Architecture Document#F5`, `Iteration Plan#F2` (gestión), `Iteration Plan#F2` (técnica) |
+| Todos los artefactos leídos, ninguno sin leer | Cumple | 11 de 11 persistidos, cobertura 100 % |
+| Los objetivos planificados de la iteración, alcanzados | **No cumple** | El plan declara preservado el Software Architecture Document que un defecto abierto alcanza, y no asigna ítem ni criterio de salida a ninguna de las tres claves abiertas por este hito |
 | Stakeholder confirmation: CONFIRMED | Cumple | Confirmada en la iteración 1 y no reabierta: ningún hallazgo del hito toca una línea de alcance |
-| Stakeholder sanction: GRANTED | **No cumple** | **Stakeholder sanction: REFUSED** — el stakeholder negó avanzar a Elaboration y ordenó no avanzar hasta corregir los Major |
+| Stakeholder sanction: GRANTED | **No cumple** | **Stakeholder sanction: REFUSED** |
+| Integración del código de la iteración en el baseline con CI verde | No aplica | Inception no produce código de producto: la fase entrega documentación y configuración. La condición pertenece a Construction y Transition |
 
-No se evalúa el estado de integración en baseline porque Inception no produce código de producto: la fase entrega documentación y configuración, y la CI de `main` está en verde sobre el árbol que la fase sí produce. Esa condición pertenece a Construction y Transition y no se aplica aquí.
+**Los tres estados posibles del veredicto y por qué este es el que es.** No es escalamiento Critical: cero hallazgos Critical, así que ninguna decisión queda reservada al stakeholder sin preguntar. No es cierre del hito: tres Major abiertos y la sanción denegada. Es el tercer estado — la fase itera. Grabar `requiresIteration: false` con tres Major abiertos abriría falsamente la puerta de la fase: es el peor error que esta lente puede cometer, y es exactamente lo que esta comprobación existe para impedir.
 
-**Los tres estados posibles del veredicto y por qué este es el que es.** No es escalamiento Critical: cero hallazgos Critical, así que ninguna decisión queda reservada al stakeholder sin preguntar. No es cierre del hito: dos Major abiertos y la sanción denegada. Es el tercer estado — la fase itera. Grabar `requiresIteration: false` con dos Major abiertos y la sanción denegada abriría falsamente la puerta de la fase: es el peor error que esta lente puede cometer, y es exactamente lo que esta comprobación existe para impedir.
-
-```plantuml
-@startuml
-skinparam shadowing false
-skinparam state {
-  BackgroundColor #F5F5F5
-  BorderColor #666666
-}
-skinparam noteBackgroundColor #FFFBE6
-title Estado del hito LCO y la unica transicion disponible (Inception, iteracion 2)
-
-hide empty description
-
-[*] --> Evaluando : 11 artefactos leidos\n9 hallazgos del hito en el ledger
-
-state "Evaluando los cinco criterios LCO" as Evaluando
-Evaluando : LCO-1 alcance acordado — CUMPLIDO
-Evaluando : LCO-2 viabilidad — CUMPLIDO
-Evaluando : LCO-3 riesgos clasificados — CUMPLIDO
-Evaluando : LCO-4 roadmap — CUMPLIDO con Iteration Plan#F2
-Evaluando : LCO-5 arquitectura candidata — CUMPLIDO
-
-state "Sancion solicitada" as Solicitada
-Solicitada : alcance CONFIRMADO desde la iteracion 1
-Solicitada : sancion de avance REFUSED
-
-state "LCO NO ALCANZADO" as NoAlcanzado
-NoAlcanzado : 2 Major abiertos\nsancion no concedida
-
-state "Rework de la fase" as Rework
-Rework : Iteration Plan#F2 — el plan asigna el trabajo
-Rework : Use-Case Model#F1 — el System Analyst lo escribe
-Rework : Iteration Plan#F1 — cita sin afirmar estado
-
-state "Re-revision por las lentes emisoras" as ReRev
-ReRev : cada lente verifica y cierra los suyos
-
-state "Re-sancion del stakeholder" as ReSan
-ReSan : se vuelve a preguntar sobre la evidencia corregida
-
-state "LCO ALCANZADO" as Alcanzado
-Alcanzado : 0 Major abiertos + sancion GRANTED
-
-Evaluando --> Solicitada : la consolidacion de las tres lentes esta completa
-Solicitada --> NoAlcanzado : el stakeholder responde No
-NoAlcanzado --> Rework : auto-iteracion de la fase
-Rework --> ReRev
-ReRev --> ReSan
-ReSan --> Alcanzado : sancion concedida
-ReSan --> NoAlcanzado : sancion negada
-
-note right of NoAlcanzado
-  Estado real de esta iteracion.
-  No es un fallo del proceso: es el
-  proceso funcionando como puerta.
-end note
-
-note bottom of Rework
-  Ninguna correccion toca una linea de
-  alcance declarado. El tratamiento del
-  riesgo no recorta ni aplaza alcance,
-  que es la condicion de la aceptacion
-  concedida por STK-001.
-end note
-@enduml
-```
+**Los criterios de salida LCO, uno a uno, tal como los reportan las lentes que los verificaron.** (1) acuerdo de alcance, (2) viabilidad y (3) riesgos identificados y clasificados se cumplen. (4) roadmap de iteraciones con sus revisiones no se cumple por `Iteration Plan#F2` (técnica). (5) arquitectura candidata y traza de todo requisito no se cumple por `Software Architecture Document#F5`, aunque la mitad de traza del criterio sí se cumple y se verificó en el grafo: las cuatro aristas `Realizes` de COMP-004 sin marca de sospecha y todo requisito declarado con elemento que lo realiza. Un hito no se cierra con tres criterios de cinco.
 
 **Disposición por artefacto desde esta lente de coordinación.**
 
 | Artefacto | Hallazgos abiertos | Disposición |
 |---|---|---|
-| Use-Case Model | 1 Major (`F1`, lente Reviewer) | Cambios requeridos antes de que el test de Elaboration It-1 consuma sus especificaciones |
-| Iteration Plan | 1 Major (`F2`, lente Management Reviewer), 1 Minor (`F1`, lente Reviewer) | Cambios requeridos antes de que la iteración pueda declarar cerrado su baseline |
-| Software Architecture Document | 0 | Aprobado; sus cuatro hallazgos cerrados y verificados contra el contenido actual |
-| Risk List | 0 | Aprobado; su Minor cerrado sin cambiar banda ni valor |
-| Development Case | 0 | Aprobado |
+| Software Architecture Document | 1 Major (`F5`, Reviewer) | Cambios requeridos antes de que un rol dimensione contra su tabla de rendimiento |
+| Iteration Plan | 2 Major (`F2` gestión, `F2` técnica), 0 Minor | Cambios requeridos antes de que el plan pueda declarar cerrado su baseline y antes de la re-sanción |
+| Test Evaluation Summary | 1 Minor (`F1`, Reviewer) | Cambios requeridos; no retiene el hito |
+| Risk List | 1 Minor (`F2`, Management Reviewer) | Cambios requeridos; no retiene el hito |
+| Development Case | 0 defectos, 1 Info (`F1`, Business Reviewer) | Aprobado; el Info no pide rework |
+| Use-Case Model | 0 | Aprobado; su Major cerrado por la lente que lo emitió |
 | Vision | 0 | Aprobado |
 | Supplementary Specification | 0 | Aprobado |
-| Test Evaluation Summary | 0 | Aprobado |
 | Change Request | 0 | Aprobado |
 | Iteration Assessment | 0 | Aprobado; no se le exige describir una iteración que aún no ha cerrado |
 | Review Record | 0 | Este documento; su disposición es la de esta sección |
 
-**Lo que este veredicto no dice, para que no se lea de más.** No dice que el proyecto no sea viable: cuatro de los cinco criterios de salida LCO se cumplen limpios y el quinto se cumple con un defecto de plan que nada tiene que ver con la arquitectura. No dice que el proceso haya fallado: dice que la puerta funciona, y que funciona dos veces seguidas. No dice que el equipo no haya corregido: cerró seis hallazgos en esta iteración, entre ellos dos Major, y esa corrección es la razón por la que el hito está a dos correcciones de lectura de su re-sanción. No dice que falte alcance, arquitectura, plan o riesgos: no falta ninguno, y ningún riesgo nuevo ha aparecido. Dice que dos defectos de lectura de dos documentos, y uno menor del mismo tipo, deben corregirse y ser cerrados por las lentes que los emitieron antes de volver a preguntar al stakeholder.
+**Efectividad del evento, y su lectura.**
 
-**Ninguna duda consecuente abierta desde esta lente.** Los nueve hallazgos del hito y los tres abiertos son de lectura de los propios documentos y ninguno toca alcance declarado, presupuesto, seguridad, frontera de integración ni residencia de datos. Las preguntas que eran del stakeholder quedaron preguntadas y respondidas: el alcance y los objetivos en la iteración 1, FR-011 y FR-012 en la iteración 1, y la sanción de avance en esta, con su orden de rework registrada. No se les vuelve a preguntar. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya y esta revisión no la reabre.
+```plantuml
+@startuml
+skinparam shadowing false
+skinparam classAttributeIcon Size 0
+skinparam classFontStyle bold
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+title Efectividad de la revision del hito LCO — cobertura, ledger y estado de cierre (Inception, iteraciones 1 a 3)
+
+hide empty members
+
+package "Cobertura de este evento de revision" {
+  class "Artefactos persistidos\n11" as ART
+  class "Artefactos revisados\n11" as REV
+  class "Cobertura\n100 %" as COV
+  class "Lentes convocadas\n3 de 3 ejecutadas" as LEN
+}
+
+package "Ledger del hito — 14 claves" {
+  class "Critical\n0" as CR
+  class "Major\n6" as MA
+  class "Minor\n7" as MI
+  class "Info\n1" as INFO
+}
+
+package "Estado al cerrar esta consolidacion" {
+  class "Cerradas por su lente\n8" as CLO
+  class "Abiertas\n6" as OPE
+  class "Retienen la puerta\n3 Major" as HOLD
+}
+
+package "Distribucion por artefacto" {
+  class "Software Architecture Document\n5 — 2 Major, 3 Minor" as A1
+  class "Iteration Plan\n4 — 3 Major, 1 Minor" as A2
+  class "Risk List\n2 Minor" as A3
+  class "Use-Case Model\n1 Major" as A4
+  class "Test Evaluation Summary\n1 Minor" as A5
+  class "Development Case\n1 Info" as A6
+  class "Vision, Supplementary Spec\nChange Request, Iteration Assessment\n0" as A7
+}
+
+package "Rework remanente con su dueno" {
+  class "Project Manager\nIteration Plan F2 x2, Risk List F2" as R1
+  class "Software Architect\nSAD F5" as R2
+  class "Test Manager\nTest Evaluation Summary F1" as R3
+}
+
+ART --> COV
+REV --> COV
+LEN --> COV
+CR -[hidden]- MA
+MA -[hidden]- MI
+MI -[hidden]- INFO
+CLO -[hidden]- OPE
+OPE --> HOLD
+A1 -[hidden]- A2
+A2 -[hidden]- A3
+A3 -[hidden]- A4
+A4 -[hidden]- A5
+A5 -[hidden]- A6
+A6 -[hidden]- A7
+R1 -[hidden]- R2
+R2 -[hidden]- R3
+
+note bottom of COV
+  Numerador y denominador de este evento.
+  El hito no se decide sobre un subconjunto.
+end note
+
+note bottom of HOLD
+  Los tres Major abiertos son contradicciones internas
+  de dos documentos. Ninguno toca alcance, presupuesto,
+  seguridad, frontera de integracion ni residencia
+  de datos.
+end note
+
+note bottom of A2
+  Concentracion, no patologia sistemica: seis de los
+  catorce defectos del hito viven en los dos documentos
+  que mas se reescribieron entre iteraciones.
+end note
+
+note bottom of R1
+  No se reporta esfuerzo de rework en horas ni eficiencia
+  de eliminacion de defectos: la primera unidad no la
+  produce este sistema y la segunda exige prueba de
+  producto que Inception no ejecuta.
+end note
+@enduml
+```
+
+**Lectura de las métricas, que es lo único que las convierte en información.** La cobertura es del 100 % sobre los artefactos persistidos y no es un logro: es la condición de entrada. La distribución dice que el defecto no es sistemático en el baseline sino local a dos documentos —seis de las catorce claves se concentran en el Iteration Plan y el Software Architecture Document, que son los dos que más se reescribieron entre iteraciones—. La correlación que sí importa: tres de las seis claves abiertas son consecuencia de correcciones hechas en este hito o en el anterior, no defectos preexistentes. El rework produce defectos vecinos y el ledger los captura, que es lo que debe ocurrir; lo que se concluye no es que el baseline empeore, sino que reescribir un documento que se lee entero mueve el defecto de sitio, y que corregir una sección exige releer las tablas que la resumen. No se reporta eficiencia de eliminación de defectos ni esfuerzo de rework: la primera exige defectos hallados en prueba frente a defectos hallados en revisión, y en Inception no se ejecuta prueba de producto; el segundo exige horas medidas, unidad que este sistema no produce. Reportarlos con una cifra habría sido inventarlos.
+
+**Lo que este veredicto no dice, para que no se lea de más.** No dice que el proyecto no sea viable: tres criterios de salida LCO se cumplen limpios y el quinto se cumple en su mitad de traza. No dice que el proceso haya fallado: dice que la puerta funciona, y que funciona tres veces seguidas. No dice que el equipo no haya corregido: cerró ocho claves en el hito, entre ellas cuatro Major, y dos de los tres Major abiertos de hoy son la corrección de la iteración anterior vista de cerca. No dice que falte alcance, arquitectura, plan ni riesgos: no falta ninguno, y ningún riesgo nuevo ha aparecido.
+
+**Ninguna duda consecuente abierta desde esta lente.** Los catorce registros del hito y las seis claves abiertas son de lectura de los propios documentos y ninguno toca alcance declarado, presupuesto, seguridad, frontera de integración ni residencia de datos. Las preguntas que eran del stakeholder quedaron preguntadas y respondidas: el alcance y los objetivos en la iteración 1, FR-011 y FR-012 en la iteración 1, y la sanción de avance en esta, con su respuesta registrada. No se le vuelven a preguntar. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya y esta consolidación no la reabre.
