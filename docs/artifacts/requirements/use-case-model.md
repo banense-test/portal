@@ -122,6 +122,8 @@ Los diez casos de uso realizan los doce requisitos declarados. La columna «Orig
 
 **El cuarto criterio del directorio.** FR-009 nombra tres criterios de búsqueda —nombre, departamento y oficina— y el diseño a medida añade un cuarto control, el filtro por categoría del trabajador (CON-019). No es una capacidad nueva: filtra sobre un campo que el propio portal posee (FR-010) en lugar de proyectar de AD, y no añade actor ni resultado observable. Se implementa porque el diseño es obligatorio, y el Tester lo cubre además de los tres criterios que FR-009 enumera. Queda escrito aquí para que el cuarto control llegue al código con su origen a la vista y no como una decisión tomada en la pantalla.
 ## Use-Case Specifications
+Cada caso de uso lleva su ficha de campos, su flujo principal, sus flujos alternativos, las reglas de negocio que lo gobiernan y su diagrama de actividad. Los flujos alternativos se separan del principal: un flujo principal de más de nueve pasos esconde las ramas que el Tester necesita ver por separado.
+
 ### UC-001 (UC01) — Fichar Entrada/Salida
 
 | Campo | Valor |
@@ -462,6 +464,430 @@ note bottom of UC4
   COMP-006 sigue siendo dependencia de COMP-004
   porque UC-009 lo consume, no porque UC-001 lo haga.
 end note
+@enduml
+```
+
+### UC-002 (UC02) — Leer Noticias
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Empleado |
+| Actores de soporte | Keycloak (autenticación) |
+| Origen | FR-004, FR-012 |
+| Disparador | El empleado abre la página principal o elige una categoría |
+| Precondición | El empleado tiene sesión OIDC válida |
+| Postcondición | El empleado ha visto las noticias publicadas ordenadas por fecha descendente, con la destacada en el banner si la hay, y las de la categoría que eligió. No se ha copiado nada al cliente |
+| Restricciones declaradas | CON-004, CON-019 |
+
+**Flujo principal**
+
+1. El empleado abre la página principal.
+2. El portal lee las noticias publicadas —las despublicadas no aparecen— y las ordena por fecha descendente (FR-004).
+3. Si hay una noticia marcada como destacada, el portal la muestra en el banner superior; si no hay ninguna, el banner no aparece (FR-008).
+4. El empleado elige una categoría de las cuatro declaradas —General, RRHH, IT, Eventos— o deja «Todas».
+5. El portal filtra la lista por esa categoría y el empleado lee título, cuerpo, fecha y categoría de la noticia que abre.
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | No hay conexión con el portal | El portal muestra el aviso de «sin conexión». No se copia nada en local: sin caché, sin PWA, sin service worker (FR-012) |
+| A2 | No hay ninguna noticia publicada | El portal lo dice explícitamente; una lista vacía no es un error |
+| A3 | La categoría elegida no tiene noticias | El portal lo dice con la categoría nombrada, para que el empleado distinga «no hay» de «no cargó» |
+| A4 | La noticia destacada se despublicó | El banner no aparece mientras ninguna otra esté destacada. El portal no promociona la siguiente por su cuenta (FR-008) |
+
+**Reglas de negocio aplicables** — La destacada es siempre una bandera manual de RRHH: ninguna regla del portal promociona una noticia por fecha, por lecturas ni por caducidad (FR-005, FR-008). Para el empleado la lectura es solo lectura: no hay comentarios ni reacciones (FR-004).
+
+```plantuml
+@startuml
+title UC-002 Leer Noticias — lista ordenada, banner y filtro por categoría (FR-004, FR-008, FR-012)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Empleado|
+start
+:Abre la página principal, ya autenticado\npor Keycloak (CON-004);
+|Portal|
+:Comprueba la conexión con el portal;
+if (¿hay conexión?) then (no)
+  |Portal|
+  :Muestra el aviso de «sin conexión»\ny no copia nada en local (FR-012);
+  |Empleado|
+  stop
+else (sí)
+endif
+|Portal|
+:Lee las noticias publicadas, sin las despublicadas,\nordenadas por fecha descendente (FR-004);
+if (¿hay una noticia destacada?) then (sí)
+  |Portal|
+  :Muestra el banner con la noticia destacada (FR-008);
+else (no)
+  |Portal|
+  :No muestra banner;
+endif
+|Empleado|
+:Ve la lista y elige una categoría,\no abre una noticia;
+|Portal|
+:Filtra por la categoría elegida\n(General, RRHH, IT, Eventos) (FR-004);
+|Empleado|
+:Lee título, cuerpo, fecha y categoría\nde la noticia;
+stop
+@enduml
+```
+
+### UC-005 — Publicar Noticia
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Administrador de RRHH |
+| Actores de soporte | Keycloak (autenticación y nivel de permiso) |
+| Origen | FR-005, FR-008 |
+| Disparador | RRHH envía el formulario de una noticia nueva |
+| Precondición | El actor tiene el nivel de permiso «RRHH» |
+| Postcondición | Existe una noticia publicada, visible al empleado, con título, cuerpo, fecha y categoría, con su rastro de autoría y marca de tiempo; y si RRHH la marcó, es la noticia destacada del banner |
+| Restricciones declaradas | NFR-003, CON-019 |
+
+**Flujo principal**
+
+1. RRHH abre el formulario de noticia nueva e introduce título, cuerpo, fecha y categoría.
+2. RRHH decide si la marca como destacada al publicar.
+3. El portal valida que título, cuerpo y categoría no están vacíos y que la categoría pertenece al catálogo declarado (SS-F-09).
+4. El portal registra la noticia y la deja visible al empleado (FR-005).
+5. El portal registra autor y marca de tiempo de la publicación (NFR-003).
+6. Si RRHH la marcó, el banner de la página principal muestra esta noticia (FR-008).
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | Falta un campo obligatorio o la categoría no está en el catálogo | El portal rechaza el envío, señala el campo y no publica nada. Una noticia a medias no queda visible |
+| A2 | RRHH marca como destacada una noticia y ya había otra destacada | El banner muestra la nueva: el destacado es una bandera manual de RRHH y la última marcada es la que se ve. Ninguna regla del portal elige entre ellas (FR-008) |
+| A3 | RRHH no marca ninguna como destacada y no había ninguna | No hay banner. El portal no promociona una noticia por su cuenta (FR-008) |
+| A4 | Un actor con nivel «empleado» intenta publicar | El portal rechaza la operación por permiso. El caso de uso no está disponible para él |
+
+**Reglas de negocio aplicables** — FR-005 y FR-008: el destacado es siempre una bandera manual de RRHH, nunca automática; no hay criterios, ni fechas, ni reglas que promocionen una noticia por su cuenta. El catálogo de categorías —General, RRHH, IT, Eventos— y los campos del formulario los fija el diseño a medida (CON-019, FR-004).
+
+```plantuml
+@startuml
+title UC-005 Publicar Noticia — alta, validación y rastro de autoría (FR-005, FR-008, NFR-003)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Administrador de RRHH|
+start
+:Abre el formulario de noticia nueva;
+:Introduce título, cuerpo, fecha\ny categoría;
+:Decide si la marca como destacada;
+|Portal|
+:Valida que título, cuerpo y categoría\nno están vacíos y que la categoría\npertenece al catálogo (SS-F-09);
+if (¿la validación falla?) then (sí)
+  |Portal|
+  :Rechaza el envío y señala el campo;
+  |Administrador de RRHH|
+  :Corrige el formulario;
+  stop
+else (no)
+endif
+|Portal|
+:Registra la noticia con su fecha de noticia\ny la deja visible al empleado (FR-005);
+:Registra autor y marca de tiempo\nde la publicación (NFR-003);
+if (¿la marcó como destacada?) then (sí)
+  |Portal|
+  :El banner de la página principal\nmuestra esta noticia (FR-008);
+else (no)
+  |Portal|
+  :Si ya había una destacada, se mantiene;\nsi no había ninguna, no hay banner;
+endif
+|Empleado|
+:Ve la noticia en la lista ordenada por fecha (UC-002);
+stop
+@enduml
+```
+
+### UC-006 — Editar Noticia y su Destacado
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Administrador de RRHH |
+| Actores de soporte | Keycloak (autenticación y nivel de permiso) |
+| Origen | FR-006, FR-008 |
+| Disparador | RRHH abre una noticia publicada y cambia algo |
+| Precondición | El actor tiene el nivel de permiso «RRHH»; la noticia existe y está publicada |
+| Postcondición | La noticia tiene el contenido nuevo, y esta edición tiene su propio registro con autor y marca de tiempo. El rastro conserva las ediciones anteriores: no muestra solo la versión final |
+| Restricciones declaradas | NFR-003, CON-019 |
+
+**Flujo principal**
+
+1. RRHH abre una noticia publicada y el portal le muestra el contenido vigente y su destacado.
+2. RRHH corrige un campo del contenido, o marca la noticia como destacada, o le quita el destacado.
+3. El portal valida el contenido resultante contra el mismo catálogo que la publicación (SS-F-09).
+4. El portal guarda la versión nueva de la noticia.
+5. El portal registra un rastro propio de esta edición, con autor y marca de tiempo, exactamente igual que la publicación original (FR-006, NFR-003).
+6. Si RRHH quitó el destacado y no queda ninguna noticia destacada, el banner no aparece (FR-008).
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | La validación falla tras la edición | El portal rechaza el cambio, señala el campo y deja la noticia con la versión vigente. Una edición rechazada no produce rastro |
+| A2 | RRHH edita varias veces la misma noticia | Cada edición deja su propio registro. El rastro no colapsa varios actos en uno: si lo hiciera, registraría solo la versión final de algo que decía otra cosa cuando se leyó (FR-006) |
+| A3 | La noticia se despublicó mientras RRHH la editaba | El portal no le permite editarla como noticia publicada; despublicar oculta, no borra, y el registro se conserva (UC-007) |
+| A4 | Un actor con nivel «empleado» intenta editar | El portal rechaza la operación por permiso |
+
+**Reglas de negocio aplicables** — FR-006: cada edición se audita exactamente igual que la publicación original —quién y cuándo—. NFR-003: la edición no guarda valor anterior ni motivo; esos dos campos son exclusivos de la corrección de un fichaje.
+
+```plantuml
+@startuml
+title UC-006 Editar Noticia y su Destacado — cada edición deja su propio rastro (FR-006, FR-008, NFR-003)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Administrador de RRHH|
+start
+:Abre una noticia publicada;
+|Portal|
+:Muestra el contenido vigente y su destacado;
+|Administrador de RRHH|
+fork
+  :Corrige un campo del contenido\n(título, cuerpo, fecha o categoría);
+fork again
+  :Marca la noticia como destacada;
+fork again
+  :Quita el destacado y deja ninguna noticia destacada;
+end fork
+|Portal|
+:Valida el contenido resultante\ncontra el mismo catálogo de publicación (SS-F-09);
+if (¿la validación falla?) then (sí)
+  |Portal|
+  :Rechaza la edición y señala el campo;
+  |Administrador de RRHH|
+  stop
+else (no)
+endif
+|Portal|
+:Guarda la versión nueva de la noticia;
+:Registra un rastro propio de esta edición,\ncon autor y marca de tiempo (NFR-003);
+note right
+  El rastro no muestra solo la versión final:
+  cada edición conserva el suyo (FR-006).
+end note
+if (¿quitó el destacado?) then (sí)
+  |Portal|
+  :El banner no aparece mientras\nninguna noticia esté destacada (FR-008);
+else (no)
+endif
+|Empleado|
+:Ve el contenido nuevo en su siguiente lectura (UC-002);
+stop
+@enduml
+```
+
+### UC-007 — Despublicar Noticia
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Administrador de RRHH |
+| Actores de soporte | Keycloak (autenticación y nivel de permiso) |
+| Origen | FR-007 |
+| Disparador | RRHH indica que una noticia deja de mostrarse |
+| Precondición | El actor tiene el nivel de permiso «RRHH»; la noticia está publicada |
+| Postcondición | La noticia ya no es visible para el empleado y su registro se conserva íntegro con su rastro de auditoría. No se ha borrado nada |
+| Restricciones declaradas | NFR-003, CON-018 |
+
+**Flujo principal**
+
+1. RRHH indica, sobre una noticia publicada, que deja de mostrarse.
+2. El portal la oculta de la lista que el empleado lee (FR-007).
+3. El portal conserva el registro de la noticia y todo su rastro de auditoría: despublicar no borra (NFR-003).
+4. Si la noticia despublicada era la destacada, el banner no aparece mientras ninguna otra esté destacada (FR-008).
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | La noticia ya está despublicada | El portal no tiene nada que despublicar y lo dice; no produce un segundo registro de auditoría por un acto que no ocurrió |
+| A2 | RRHH pide borrar una noticia | El portal no ofrece borrado físico: borrarla destruiría el rastro de auditoría. La única acción es despublicar (FR-007) |
+| A3 | Un actor con nivel «empleado» intenta despublicar | El portal rechaza la operación por permiso |
+
+**Reglas de negocio aplicables** — FR-007: despublicar oculta la noticia y nunca la borra. El portal arranca vacío y no hay migración (CON-018), así que no existe ningún proceso de purga que pueda retirar el registro por otra vía.
+
+```plantuml
+@startuml
+title UC-007 Despublicar Noticia — ocultar sin borrar (FR-007, NFR-003)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Administrador de RRHH|
+start
+:Indica que una noticia deja de mostrarse;
+|Portal|
+:Comprueba que la noticia está publicada;
+if (¿la noticia está publicada?) then (no)
+  |Portal|
+  :No hay nada que despublicar;\nlo dice explícitamente;
+  |Administrador de RRHH|
+  stop
+else (sí)
+endif
+|Portal|
+:Oculta la noticia a la vista del empleado;
+:Conserva el registro de la noticia\ny todo su rastro de auditoría (FR-007);
+note right
+  No hay borrado físico: borrarla destruiría
+  el rastro de auditoría (NFR-003).
+end note
+if (¿la noticia despublicada era la destacada?) then (sí)
+  |Portal|
+  :El banner no aparece mientras\nninguna noticia esté destacada (FR-008);
+else (no)
+endif
+|Empleado|
+:Deja de ver la noticia en la lista (UC-002);
+stop
+@enduml
+```
+
+### UC-008 — Exportar Informe Mensual de Fichajes en CSV
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Administrador de RRHH |
+| Actores de soporte | Keycloak (autenticación y nivel de permiso) |
+| Origen | FR-002 |
+| Disparador | RRHH pide el informe de un mes natural |
+| Precondición | El actor tiene el nivel de permiso «RRHH» |
+| Postcondición | RRHH ha descargado un fichero CSV que cubre el mes natural completo, con las marcas escritas en hora local de Europe/Madrid |
+| Restricciones declaradas | CON-021, CON-018 |
+
+**Flujo principal**
+
+1. RRHH elige el mes natural que quiere exportar.
+2. El portal fija la ventana del mes: de las 00:00 del primer día a las 23:59:59 del último, en Europe/Madrid (SS-R-07).
+3. El portal reúne las marcas del mes, incluidas las que RRHH corrigió o insertó (UC-009).
+4. El portal escribe cada marca en hora local de Europe/Madrid y genera el fichero con formato RFC 4180 (SS-A-03, SS-A-04).
+5. RRHH descarga el CSV y lo abre en su herramienta.
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | El mes no tiene ninguna marca | El portal genera el CSV con su cabecera y sin filas, y lo dice. Un fichero vacío no es un error y no se sustituye por una lista de ceros |
+| A2 | Hay una marca en la hora repetida del cambio de hora de octubre | El portal la escribe de forma que no quede ambigua ni duplicada respecto de la otra marca de la misma hora local (SS-A-04). El mecanismo lo decide el Software Architect; el requisito es que el informe no las confunda |
+| A3 | Un actor con nivel «empleado» intenta exportar | El portal rechaza la operación por permiso. El informe cubre los fichajes de todos los empleados |
+
+**Reglas de negocio aplicables** — FR-002: el informe cubre un mes natural y las marcas se escriben en hora local de Europe/Madrid. La marca que se exporta es la hora en que el empleado pulsó el botón, no la de recepción en el servidor (CON-021). No hay datos anteriores al arranque que exportar (CON-018).
+
+```plantuml
+@startuml
+title UC-008 Exportar Informe Mensual en CSV — mes natural en Europe/Madrid (FR-002, SS-R-07, SS-A-03)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Administrador de RRHH|
+start
+:Elige el mes natural que quiere exportar;
+|Portal|
+:Comprueba el nivel de permiso del actor (SS-F-02);
+if (¿nivel RRHH?) then (no)
+  |Portal|
+  :Rechaza la operación por permiso;
+  |Administrador de RRHH|
+  stop
+else (sí)
+endif
+|Portal|
+:Fija la ventana del mes natural: de las 00:00\ndel primer día a las 23:59:59 del último,\nen Europe/Madrid (SS-R-07);
+:Reúne las marcas del mes, incluidas las\ncorregidas o insertadas por RRHH (UC-009);
+if (¿hay marcas en la ventana?) then (no)
+  |Portal|
+  :Genera el CSV con la cabecera y sin filas,\ny lo dice explícitamente;
+else (sí)
+  |Portal|
+  :Escribe cada marca en hora local\nde Europe/Madrid, sin ambigüedad en\nel cambio de hora (SS-A-04);
+endif
+:Genera el fichero con formato RFC 4180 (SS-A-03);
+|Administrador de RRHH|
+:Descarga el CSV y lo abre en su herramienta;
+stop
+@enduml
+```
+
+### UC-010 — Asignar la Categoría de un Trabajador
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Administrador de RRHH |
+| Actores de soporte | Active Directory (solo para resolver el id de usuario; no se escribe en él) |
+| Origen | FR-010 |
+| Disparador | RRHH elige una categoría, o la deja vacía, en la pantalla del directorio |
+| Precondición | El actor tiene el nivel de permiso «RRHH»; la persona existe en AD y su id de usuario se ha resuelto |
+| Postcondición | La categoría de esa persona queda guardada contra su id de AD en la base del portal, o queda vacía, con su rastro de autoría y marca de tiempo. Nada se ha escrito en AD |
+| Restricciones declaradas | CON-012, CON-013, CON-019, NFR-003 |
+
+**Flujo principal**
+
+1. RRHH abre el directorio (UC-003) y localiza a la persona.
+2. El portal le ofrece el control de categoría porque su nivel de permiso es «RRHH»; un empleado solo lee el directorio (SS-F-03).
+3. RRHH elige una categoría —tiempo completo, tiempo parcial, contratista o becario— o deja el campo vacío.
+4. El portal resuelve el id de usuario de AD de esa persona y guarda la categoría contra él en su propia base, nunca en AD (CON-012, CON-013).
+5. El portal registra autor y marca de tiempo del cambio (NFR-003).
+6. RRHH ve la ficha con la categoría nueva, o vacía si la dejó vacía (SS-U-08).
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | El id de usuario de AD no se ha resuelto | El portal rechaza la escritura y lo dice. El portal solo guarda el par id de AD → categoría, así que sin ese id no hay dónde guardarla (CON-012) |
+| A2 | RRHH deja el campo vacío sobre una persona que tenía categoría | Es una escritura válida: la categoría queda vacía, el cambio se audita y el directorio la muestra vacía. No se interpreta como «no cambiar» |
+| A3 | RRHH intenta cambiar el puesto, el departamento, la oficina, el email o la extensión | El portal no lo ofrece. Esos campos son de solo lectura desde AD y el portal no edita campos del empleado en ningún sitio (CON-013) |
+| A4 | Un actor con nivel «empleado» intenta asignar una categoría | El portal no le ofrece el control y rechaza la operación por permiso |
+
+**Reglas de negocio aplicables** — FR-010: la categoría del trabajador es la única escritura que el portal hace sobre una persona, y se audita. No es un permiso: ninguna regla del portal la lee para decidir nada (SS-F-03). Los cuatro valores del catálogo los fija el diseño a medida y el conjunto no se amplía por iniciativa del equipo (CON-019).
+
+```plantuml
+@startuml
+title UC-010 Asignar la Categoría de un Trabajador — la única escritura sobre una persona (FR-010, CON-012, CON-013, NFR-003)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Administrador de RRHH|
+start
+:Abre el directorio (UC-003) y localiza\na la persona;
+|Portal|
+:Comprueba el nivel de permiso del actor (SS-F-02);
+if (¿nivel RRHH?) then (no)
+  |Portal|
+  :No ofrece el control: un empleado\nsolo lee el directorio (SS-F-03);
+  stop
+else (sí)
+endif
+|Administrador de RRHH|
+:Elige una categoría, o deja el campo vacío;
+note right
+  Valores fijados por el diseño a medida (CON-019):
+  tiempo completo, tiempo parcial, contratista, becario.
+end note
+|Portal|
+:Resuelve el id de usuario de AD de esa persona;
+if (¿el id de AD se ha resuelto?) then (no)
+  |Portal|
+  :Rechaza la escritura: el portal solo guarda\nel par id de AD -> categoría (CON-012);
+  |Administrador de RRHH|
+  stop
+else (sí)
+endif
+|Portal|
+:Guarda la categoría contra el id de AD\nen la base del portal, nunca en AD (CON-013);
+:Registra autor y marca de tiempo\ndel cambio (NFR-003);
+|Administrador de RRHH|
+:Ve la ficha con la categoría nueva,\no vacía si la dejó vacía (SS-U-08);
+stop
 @enduml
 ```
 
