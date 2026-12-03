@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | Portal — Cuba Corp |
-| Fase e iteración | Inception, iteración 1 |
+| Fase e iteración | Inception, iteración 3 |
 | Fecha | 2026-12-03 |
 | Propietario | Deployment Manager |
 | Estado | Publicada como insumo de la revisión de hito LCO. No declara cerrado ningún hito ni ninguna iteración |
@@ -29,7 +29,7 @@ ya opera (CON-017) y solo se llega a él desde la red corporativa (CON-010).
 | Modo offline | No existe modo offline que empaquetar. La única tolerancia a la falta de red es el reintento del fichaje, que vive en el navegador (FR-011, CON-022) |
 
 **Por qué el modo se fija en Inception y no más tarde.** El modo determina qué es un «paquete»,
-quién lo instala y qué se puede probar en cada puerta. Un proyecto que descubre en Transition que
+quin lo instala y qué se puede probar en cada puerta. Un proyecto que descubre en Transition que
 debía entregar un instalador ha construido el paquete equivocado durante tres fases.
 
 ## 2. Comunidad de usuarios y entornos
@@ -140,7 +140,7 @@ end note
 | Nodo | Quién lo opera | Qué despliega este proyecto | Qué **no** despliega este proyecto | Prerrequisito |
 |---|---|---|---|---|
 | Estaciones de trabajo, 3 oficinas | El empleado y RRHH | Nada | Ninguna app instalable, ningún service worker (SS-D-09) | Chrome o Edge actual (CON-011) |
-| Servidor de aplicaciones, Windows Server | Infraestructura (CON-017) | El artefacto de COMP-001 a COMP-006 sobre .NET 10 | Nada de Keycloak ni de AD | Runtime de .NET 10 en el servidor y certificado de servidor — ver sección 4 |
+| Servidor de aplicaciones, Windows Server | Infraestructura (CON-017) | El artefacto de COMP-001 a COMP-006 sobre .NET 10 | Nada de Keycloak ni de AD | Runtime de .NET 10, datos de zona horaria y certificado de servidor — ver sección 4 |
 | Servidor de base de datos | Infraestructura | El esquema del portal, aplicado una vez sobre una base vacía | Ninguna herramienta de backup ni de restauración (CON-020) | PostgreSQL 18 instalado en el mismo parque (CON-003) |
 | Servidor de identidad | Infraestructura | **Nada.** El cliente OIDC del portal ya está registrado y sus credenciales obran en el equipo (STK-003) | Ningún realm, ningún cliente, ningún hosting: CON-004 lo excluye expresamente | El cliente OIDC existente y su issuer |
 | Controladores de dominio | Infraestructura | **Nada** | Ninguna escritura, ninguna extensión de esquema (CON-013) | Una cuenta de enlace de solo lectura y la base DN |
@@ -167,12 +167,18 @@ condiciones que Infraestructura declara cumplidas o que se escalan antes de la P
 | P6 | Rutas de red abiertas: puestos → servidor de aplicaciones; servidor de aplicaciones → PostgreSQL, → Keycloak, → AD. Ninguna ruta desde fuera de la red | Infraestructura | CON-010 |
 | P7 | Copia de seguridad de la instancia de PostgreSQL, con restauración verificada | Infraestructura, por escrito (CON-020) | CON-020 |
 | P8 | Un único destino de despliegue: una instancia, sin balanceo ni réplica declarada | Infraestructura | ADR-001, NFR-002 |
+| P9 | Datos de zona horaria de Europe/Madrid disponibles en el servidor de aplicaciones y en la instancia de PostgreSQL | Ya presentes en el parque que Infraestructura opera; se comprueban antes de la Puerta 2 | R007, FR-002 |
 
 **P2 y P5 son condiciones del destino, no decisiones pendientes.** El stakeholder declaró el hosting
 en Windows Server (CON-007) y el runtime .NET 10 (CON-001), y decidió que el portal se sirva por HTTPS
 con certificado de la corporación; que el runtime y el certificado estén puestos es asunto de
 Infraestructura y se comprueba antes de la Puerta 2. Ninguna de las dos condiciones añade alcance:
 la aplicación no se ejecuta ni se alcanza sin ellas.
+
+**P9 no fija dónde se hace la conversión de hora.** El requisito es que el destino resuelva
+Europe/Madrid de forma inequívoca en el mes de octubre (R007); si la conversión ocurre en código o en
+la base es la decisión de Elaboration registrada en la sección 10. Lo que el despliegue no puede
+descubrir es que el parque no tiene los datos de zona horaria el día de la Puerta 2.
 
 ## 5. Restricciones que gobiernan el despliegue
 
@@ -190,6 +196,7 @@ la aplicación no se ejecuta ni se alcanza sin ellas.
 | CON-018 | No hay migración de datos. El despliegue crea un esquema vacío y no importa el Excel histórico |
 | CON-004 | Nada de Keycloak se despliega, se aprovisiona ni se planifica desde aquí |
 | CON-019, CON-023 | El diseño a medida se sirve como recurso estático de la propia aplicación; el texto va en español. No hay CDN externa ni fuente tipográfica remota |
+| CON-021, FR-002 | La marca se sella en el cliente y se escribe en hora local de Europe/Madrid. El destino debe resolver esa zona sin ambigüedad (P9) |
 | SS-D-09 | No se empaqueta nada que cachee en el cliente: sin PWA, sin service worker, sin caché del directorio ni de las noticias |
 | CON-009 | Este documento no lleva cifra de esfuerzo ni de gasto. El gasto real se mide por iteración |
 
@@ -206,6 +213,9 @@ propiedad de Keycloak o de AD (CON-016).
 | R003 | La Puerta 2 espera a que Infraestructura y RRHH validen contra los sistemas reales | La cola se acota en el Risk List con techo de 14 días, sin estimación y sin fecha proyectada. Si se agota, el remedio es otra iteración y no un hito declarado sin validar |
 | R004 | El despliegue real descubre un nombre de atributo LDAP o una forma de claim distinta de la del sustituto | Los valores viven en configuración (CON-014) y el punto que los lee es único (ADR-002, COMP-002/COMP-003): la corrección es de configuración en el despliegue, no de código. Si obliga a tocar código, entra como Change Request |
 | R005 | La hora de una marca desplegada no es la del clic por el reloj del puesto | No hay nada que el despliegue pueda hacer: el instante lo sella el cliente (CON-021). La contingencia es UC-009 con su rastro completo |
+| R006 | Un molde único de auditoría aplicado al esquema deja el rastro sin valor anterior y motivo donde NFR-003 los exige, o los añade donde no tocan | No hay migración que corrija la forma del esquema después (CON-018, una instalación): la Puerta 1 comprueba el esquema aplicado desde cero contra los dos juegos de campos antes de la Puerta 2 |
+| R007 | El informe mensual en CSV escrito en hora local de Europe/Madrid cruza la hora repetida de octubre | El destino debe tener los datos de zona horaria (P9) y la conversión no puede depender de la zona por defecto del servidor. Dónde se resuelve es decisión de Elaboration (sección 10); la Puerta 2 la ejerce sobre el parque real |
+| R008 | EI diseño a medida trae controles que ningún FR declara y llegan al portal desplegado como alcance no declarado | El despliegue no empaqueta nada adicional por él: el diseño se sirve como recurso estático de la aplicación (CON-019). El control que no trace a un FR es defecto de la pantalla, no un elemento del paquete |
 
 ## 7. Flujo de despliegue y las dos puertas de aceptación
 
@@ -294,6 +304,8 @@ instala.
 | G1.4 | Los cinco criterios declarados se ejercen contra los sustitutos | AC-001 a AC-005 ejecutados |
 | G1.5 | El directorio de prueba incluye entradas con puesto y extensión vacíos y se muestran vacías | Resultado de UC-003 sobre el sustituto (R001, SS-U-08) |
 | G1.6 | El escenario de primer uso sin formación previa se completa | Resultado de SS-U-03 (R002, AC-004) |
+| G1.7 | El esquema aplicado desde cero tiene las dos formas de auditoría que NFR-003 exige, sin un molde único | Inspección del esquema y del rastro de una corrección de fichaje frente a una edición de noticia (R006) |
+| G1.8 | El informe mensual en CSV resuelve Europe/Madrid sobre un mes que contiene la hora repetida de octubre | CSV generado sobre el sustituto (R007, FR-002) |
 
 ### 7.2 Criterios de la Puerta 2 — sitio de instalación
 
@@ -310,8 +322,8 @@ los de la Puerta 1 a propósito.
 | G2.6 | La copia de seguridad de la instancia está verificada antes de la aceptación | Confirmación escrita de CON-020 |
 | G2.7 | Las pruebas de aceptación finales se ejecutan con usuarios reales en el sitio real | AC-001 a AC-005 en producción |
 
-**La Puerta 2 no la cierra el equipo, y por eso no se planifica como trabajo propio.** Su valor está en
-que alguien distinto de quien construyó el sistema compruebe que funciona fuera del entorno de
+**La Puerta 2 no la cierra el equipo, y por eso no se planifica como trabajo propio.** Su valor está
+en que alguien distinto de quien construyó el sistema compruebe que funciona fuera del entorno de
 sustitutos. Un retraso suyo se resuelve con otra iteración (R003), nunca declarando cerrado un hito
 sin la validación.
 
@@ -361,7 +373,8 @@ ejecutándose contra los sustitutos, o en Transition, con el paquete delante:
 |---|---|---|
 | Modelo de alojamiento en el servidor: IIS delante de Kestrel, o Kestrel como servicio de Windows | Elaboration | Cambia el prerrequisito P2 (Hosting Bundle frente a runtime) y el procedimiento de instalación. Elegirlo antes de que la aplicación se ejecute sería elegirlo a ciegas |
 | Cómo se aplica el esquema: script previo aplicado por Infraestructura, o migración al arrancar | Elaboration | Depende de lo que el Design Model fije y de lo que Infraestructura acepte ejecutar |
-| Formato exacto del artefacto entregable | Transition | Depende de la decisión anterior |
+| Dónde se resuelve Europe/Madrid: conversión en código o en la base de datos | Elaboration | Es la decisión que hace inequívoco el mes de octubre (R007). El despliegue solo puede exigir que el destino tenga los datos de zona horaria (P9) |
+| Formato exacto del artefacto entregable | Transition | Depende de la primera decisión |
 | Procedimiento de instalación paso a paso y ventana de ejecución | Transition | Necesita el paquete real y la disponibilidad del parque |
 | Contenido de las notas de entrega | Transition | DC §5.1: entran en Transition y no antes |
 
