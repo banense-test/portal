@@ -201,6 +201,113 @@ end note
 
 **Fuentes leídas antes de emitir el veredicto.** El Development Case completo (decisión 1 y su tabla de disparadores), el Use-Case Model completo (diagrama, actores, inventario, las cuatro especificaciones y su tabla de trazabilidad), la Vision completa (posición del producto, frontera, características, exclusiones) y la Supplementary Specification por sus restricciones transversales. La clasificación §4 se leyó del registro, no de la prosa del Development Case.
 
+### Management Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 / ManagementReviewer -->
+
+**Punto de revisión aplicado.** El de hito: ¿satisfacen los artefactos, colectivamente, las condiciones para pasar de fase? No el de completitud de un producto, porque Inception no entrega producto. Cada afirmación verificable se contrastó contra su dueño real y contra el grafo; ninguna se aceptó por lo que el artefacto dice de sí mismo.
+
+**Procedencia de la autoridad de esta lente.** No es una opinión sobre calidad técnica —esa es la lente del Reviewer, y sus hallazgos se leen, no se duplican—. Es la verificación de que el proyecto puede pasar de fase: que el alcance está acordado, que los riesgos están clasificados con magnitud derivada y no elegida, que el plan no promete lo que el registro de riesgos no sostiene, que la arquitectura candidata existe y está completa en su tabla de traza, y que el stakeholder sanciona. La sanción es la pregunta que esta lente formula y su respuesta es el registro.
+
+**Los cinco criterios de salida LCO, evaluados uno a uno.**
+
+| # | Criterio | Veredicto | Evidencia verificada |
+|---|---|---|---|
+| LCO-1 | Los stakeholders están de acuerdo en el alcance | **Cumplido — confirmado** | El stakeholder confirma el alcance y los objetivos declarados. Los 12 FR se refinan en 10 UC con cobertura de traza del 96 % (67 aristas); «Not in scope» de la Vision reproduce la lista de exclusiones declarada sin añadir ni recuperar ninguna. FR-011 y FR-012, que llegaron marcados `[DERIVED]`, quedan confirmados como requisitos del stakeholder |
+| LCO-2 | El proyecto es viable | **Cumplido** | Los sustitutos eliminan la dependencia de los dos sistemas que el equipo no opera (CON-014), de modo que ninguna etapa espera a un sistema ajeno; el stack está declarado y anclado (.NET 10, Razor Pages, PostgreSQL 18); la arquitectura candidata contiene seis ADR con sus alternativas descartadas por la restricción que las prohíbe |
+| LCO-3 | Los riesgos iniciales están identificados y clasificados | **Cumplido con 1 Minor** | Ocho riesgos registrados. Recalculé P × I en los ocho: R001 9, R002 6, R003 12, R004 12, R005 9, R006 8, R007 6, R008 6 — la banda declarada coincide con la derivada en los ocho, y ninguna magnitud se eligió a mano. Los cuatro Significant llevan la concesión previa de STK-001 citada literalmente. Cero riesgos de disponibilidad, configuración o propiedad de Keycloak y AD (CON-016). Defecto: la escala se atribuye a un «Development Case §9.10» que no existe (MR-F1) |
+| LCO-4 | Existe roadmap de iteraciones con sus revisiones | **Cumplido con 1 Major** | Seis iteraciones y cuatro revisiones de hito, cada una con sus propios criterios de salida; cada uno de los cinco AC tiene iteración y evidencia asignadas; ningún ítem de trabajo lleva tamaño en ninguna unidad y ninguna fecha se proyecta. Defecto: el plan afirma que la mitigación de R003 se ejerce en Elaboration cuando el Risk List declara que R003 no tiene mitigación del lado del equipo (MR-F2, Major) |
+| LCO-5 | Existe arquitectura candidata | **Retenido** | Los tres puntos que deciden el diseño están nombrados —dónde se sella la marca (ADR-003), cómo se proyecta AD sin copia (ADR-002) y qué forma tiene el rastro de auditoría (ADR-004)—. Pero NFR-002 no tiene ninguna arista en el grafo: `model_get_downstream(NFR-002)` devuelve vacío mientras NFR-001 y NFR-003 sí trazan. El Major `SAD#F1` de la lente Reviewer sigue con `resolution` nula, y un criterio retenido impide la sanción aunque los otros cuatro pasen |
+
+**La sanción, y por qué su resultado es el veredicto.** El stakeholder confirma el alcance y confirma FR-011 y FR-012, y **no sanciona avanzar**. Su respuesta no es una reserva negociable ni una respuesta incompleta: el texto de la sanción es afirmativo y su denegación es la decisión del hito. Además ordena el camino de vuelta — corregir los Major para poder avanzar, y los Minor también si se pueden, porque de lo contrario habrá que cerrarlos en Elaboration. Esa orden es un pedido del stakeholder y se registra como tal; no se reclasifica, no se difiere y no se convierte en una recomendación del equipo.
+
+**Cuadro de mando de salud del proyecto — cuatro ejes, ninguno sustituye a otro.**
+
+```plantuml
+@startuml
+title Cuadro de mando de salud del proyecto — cuatro ejes, Inception iteracion 1
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+
+class "ALCANCE" as ALC {
+  estado : VERDE
+  medida : 12 FR -> 10 UC; 23 CON citadas; 5 AC con iteracion
+  cobertura_traza : 96 por ciento (67 aristas)
+  sin_origen : ninguna funcionalidad fuera del alcance declarado
+  nota : FR-011 y FR-012 confirmados por el stakeholder
+}
+
+class "CALENDARIO" as CAL {
+  estado : VERDE
+  fechas_proyectadas : ninguna
+  tamano_por_item : ninguno, en ninguna unidad
+  cola_humana : R003, techo 14 dias, sin estimacion
+  gate_humano_en_plan : no — declarado fuera del trabajo del equipo
+}
+
+class "COSTE" as COS {
+  estado : VERDE por ausencia declarada
+  tope_tokens : CON-009 lo prohibe; el plan no lo fija
+  gasto_medido : no existe — ninguna fase ha cerrado
+  pronostico : ninguno, y no se inventa
+  alcance_recortado_para_caber : no
+}
+
+class "CALIDAD" as QAL {
+  estado : AMBAR — un Major abierto
+  verificado_por_ejecucion : nada, y no se declara
+  CI : success en main
+  hallazgos_major : 1 (SAD#F1, NFR-002 huerfano)
+  hallazgos_minor : 6 (4 SAD, 2 de gestion)
+}
+
+class "SANIDAD DEL HITO" as HIT {
+  criterios_cumplidos : 3 de 5
+  criterios_con_defecto : 2
+  sancion_stakeholder : REFUSED
+  veredicto : LCO NO ALCANZADO
+  salida : corregir Major y re-someter la sancion
+}
+
+ALC --> HIT : sostiene
+CAL --> HIT : sostiene
+COS --> HIT : sostiene
+QAL --> HIT : retiene
+
+note bottom of COS
+  Verde por ausencia, no por margen medido:
+  no hay cifra de gasto porque no hay fase
+  cerrada. Declararlo de otro modo seria
+  inventar una medida.
+end note
+
+note bottom of QAL
+  El ambar no viene de una prueba fallida
+  —no hay pruebas de producto— sino de un
+  requisito declarado sin elemento que lo
+  realice en el modelo.
+end note
+@enduml
+```
+
+**Tres de los cuatro ejes en verde y el hito no se sanciona: eso es deliberado.** El alcance está acotado y trazado, el calendario no proyecta ninguna fecha ni tamaño, y el coste no incurre en el defecto que esta lente persigue —no hay caja de tokens, ni alcance recortado para caber en una estimación—. Lo que retiene el hito no es un eje de gestión: es un requisito declarado sin elemento que lo realice en el modelo, más la denegación de sanción. Un proyecto puede estar en verde en tres ejes y no pasar la puerta; confundir el color del cuadro de mando con el veredicto es exactamente el error que esta lente existe para no cometer.
+
+**Checklist aplicada por artefacto de gestión.**
+
+| Artefacto | Qué se comprobó | Resultado |
+|---|---|---|
+| Vision | Que ninguna cifra cuantitativa carezca de fuente o de marca de supuesto | PASS — BG-001 se declara no verificable por falta de línea base declarada, que es la respuesta correcta: inventar una línea base habría sido el defecto |
+| Risk List | Que la magnitud sea la banda de la exposición y no una elección; que la aceptación de los Significant conste del stakeholder; que ninguna evitación nombre una etapa que solo registre la causa | PASS salvo la cita de la escala (MR-F1) |
+| Iteration Plan | Que ningún ítem lleve tamaño en una unidad que este sistema no mide; que ninguna fecha se proyecte; que el plan no prometa un estado de riesgo que el registro no sostenga | FAIL en lo tercero (MR-F2) |
+| Test Evaluation Summary | Que no declare verificado nada que nadie haya ejecutado y que una tasa sobre cero ejecuciones no se presente como cero | PASS — «una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia», y el registro de defectos vacío se declara como ausencia de pruebas |
+| Development Case | Que declare solo deltas y que la política de medición no fije un tope de gasto | PASS — sin tope (CON-009), dos relojes nunca sumados, ninguna velocidad por iteración, ninguna unidad de persona-semana |
+| Change Request | Que el ledger no duplique el estado vivo del SCM y que severidad y prioridad sean ejes independientes | PASS |
+| Use-Case Model | Cobertura de casos de uso: si lo planificado está identificado y si los arquitectónicamente significativos están resueltos | PASS — 10 UC para 12 FR, los tres significativos especificados |
+
 ## Findings
 ### Reviewer lens
 <!-- review: Inception I1 -->
