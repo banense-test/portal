@@ -208,6 +208,8 @@ Una ausencia sin identificador es la que un diseño entusiasta rompe primero, po
 
 ### Cobertura de las categorías y dónde vive cada regla
 
+El diagrama cierra la categoría: qué regla existe en cada categoría FURPS+ y qué caso de uso cita cada una. Las tres categorías donde un documento de este tipo suele inventar —Performance, Reliability y Supportability— declaran cada una su ausencia con su motivo: SS-P-04 para el tiempo de descarga del CSV, SS-R-08 para el objetivo de recuperación, y la sección Supportability remite a Infraestructura por CON-016, CON-017 y CON-020 en lugar de fijar un objetivo de disponibilidad que el proyecto no posee.
+
 ```plantuml
 @startuml
 title Categorias de FURPS+ cubiertas y donde vive cada regla que un caso de uso cita (Supplementary Specification, Elaboration It-1)
@@ -284,8 +286,6 @@ note bottom of P2
 end note
 @enduml
 ```
-
-**Ninguna categoría queda vacía, y ninguna se rellena con una cifra que nadie declaró.** Las tres categorías donde un documento de este tipo suele inventar —Performance, Reliability y Supportability— declaran cada una su ausencia con su motivo: SS-P-04 para el tiempo de descarga del CSV, SS-R-08 para el objetivo de recuperación, y la sección Supportability remite a Infraestructura por CON-016, CON-017 y CON-020 en lugar de fijar un objetivo de disponibilidad que el proyecto no posee.
 
 ### Cuántas noticias pueden estar destacadas a la vez
 
