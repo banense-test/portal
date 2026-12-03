@@ -3,20 +3,7 @@
 - **Status:** Plan fino vigente de Inception iteración 2, con el ítem de trabajo y el criterio de salida que cierran `Use-Case Model#F1`
 - **Milestone Target:** LCO — no alcanzado; la sanción se solicitó y se negó, y el veredicto de hito lo emite el ReviewCoordinator. Este documento no declara cerrado ningún hito
 ## Iteration Objectives
-**Iteración en curso: Inception, iteración 2.** Es la iteración que cierra el hito que la primera no pudo cerrar: corrige los hallazgos abiertos del baseline y vuelve a someter la sanción de avance al stakeholder. No entrega código ejecutable y no lo pretende — en Inception el incremento verificable es el **baseline de requisitos, la lista de riesgos clasificada y la arquitectura candidata**, corregidos donde la revisión encontró defecto.
-
-Los objetivos, en el orden en que se persiguen:
-
-| # | Objetivo | Por qué en esta iteración y no después |
-|---|---|---|
-| O1 | Cerrar los dos hallazgos Major que retienen el hito: `SAD#F1` (todo requisito declarado con elemento que lo realiza en la tabla de traza) y `Iteration Plan#F2` (que el plan asigne trabajo a todo hallazgo abierto que el hito exige cerrar) | La sanción de avance se negó por ellos. Ningún rol consume la tabla de trazabilidad del SAD ni la selección de casos de uso de Elaboration sobre una promesa que el registro desmiente |
-| O2 | Cerrar el hallazgo Major `Use-Case Model#F1`: la confirmación escrita, caso por caso, de que UC-001, UC-004, UC-008 y UC-009 siguen siendo ciertos contra el COMP-004 que el SAD declara hoy, con el marcador de sospecha retirado | Es el trabajo que `Iteration Plan#F2` asigna. Mientras el marcador siga en el grafo, las cuatro especificaciones que hereda Elaboration It-1 descansan sobre un componente cuya descripción cambió sin contraste |
-| O3 | Cerrar los hallazgos Minor de lectura de sus propios documentos: `Iteration Plan#F1` en esta iteración | No lo consume ningún rol y no depende de él ningún criterio de salida, pero viaja a Elaboration si no se cierra aquí, donde habría que cerrarlo igualmente. El stakeholder ordenó corregirlos en lo posible |
-| O4 | Preservar sin reabrir el baseline que ningún hallazgo alcanza: Development Case, Vision, Supplementary Specification, Test Evaluation Summary, Change Request y Risk List | Reescribir lo que no tiene defecto es retrabajo y contamina el historial. El principio acumulativo de RUP exige evolucionar donde hay hallazgo y preservar donde no lo hay |
-| O5 | Volver a someter la sanción de hito sobre la evidencia corregida | La sanción es afirmativa y no se presume por haber corregido los defectos: se solicita de nuevo y el ReviewCoordinator emite el veredicto |
-| O6 | Sostener el entorno de build y las estrategias de ramas, despliegue y control de cambios sobre el baseline corregido | Un baseline corregido que no compila ni tiene estrategia de integración no es un baseline: la revisión de hito se celebra sobre el repositorio, no sobre los documentos solos |
-
-**Lo que la revisión de esta iteración deja abierto, y por tanto el trabajo que el plan asigna.** El ledger del hito registra tres hallazgos abiertos con su dueño: `Use-Case Model#F1` (Major, `trace-gap`, System Analyst), `Iteration Plan#F2` (Major, `consumed-defect`, Project Manager) e `Iteration Plan#F1` (Minor, `contained-defect`, Project Manager). Los tres tienen ítem de trabajo y criterio de salida en este plan; el estado de cada uno lo sostiene el ledger y no se afirma aquí.
+**Lo que la revisión de esta iteración deja como trabajo, y por tanto lo que el plan asigna.** El ledger del hito nombra los hallazgos con su dueño y es el único registro de su estado; este plan los cita por identificador y les asigna ítem de trabajo y criterio de salida: `Use-Case Model#F1` (Major, System Analyst), `Iteration Plan#F2` (Major, este rol) e `Iteration Plan#F1` (Minor, este rol). Ningún hallazgo que el hito registre sobre un artefacto queda sin ítem de trabajo en este plan.
 
 **No es objetivo de esta iteración** implementar ningún caso de uso, ni medir NFR-001, ni verificar ningún criterio de aceptación con un empleado real, ni añadir alcance. Nada del alcance se construye antes de que la arquitectura candidata quede aprobada, y la iteración no compra alcance nuevo: compra el cierre del hito.
 ## Plan and Milestones
