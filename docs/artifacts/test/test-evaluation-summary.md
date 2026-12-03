@@ -1,0 +1,263 @@
+## Document Control
+
+- **Phase:** Inception
+- **Status:** Borrador para revisión de hito
+- **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
+
+## Test Scope
+
+### Misión de Evaluación — Inception, iteración 1
+
+**Propósito.** Determinar si el baseline que esta iteración produce es *evaluable*: si cada requisito declarado se puede verificar contra los sustitutos que el equipo controla, con qué evidencia y en qué iteración. No es una misión de verificación del producto, porque en Inception no hay producto que verificar.
+
+**Enfoque.** La prueba de esta iteración se ejerce sobre lo revisable, no sobre lo ejecutable: el baseline de requisitos, el Risk List y la arquitectura candidata. La única evidencia de ejecución que existe es la de la CI (CON-008).
+
+**Alcance.** Los 12 requisitos declarados, los 3 NFR y los 5 criterios de aceptación, evaluados uno a uno por su verificabilidad. El resultado es la tabla de «Test Summary», y es lo que el hito LCO consume de esta disciplina.
+
+**Recursos.** Sustitutos (emisor OIDC de prueba y directorio de prueba, CON-014) y la CI del proveedor SCM. Un solo entorno; su justificación está en «Recursos» más abajo.
+
+**Monitorización.** El registro de issues del SCM es la fuente autoritativa de defectos y el resultado de la CI la señal de integridad. Este documento no mantiene un recuento paralelo de ninguno de los dos.
+
+**Lo que esta misión NO es.** No es un criterio de aceptación del producto y no sustituye a AC-001 a AC-005: una misión de evaluación cumplida en Inception no declara verificado nada que nadie haya ejecutado.
+
+### El ciclo de evaluación, iteración a iteración
+
+La misión se reformula en cada iteración sobre el incremento de esa iteración. Lo que no cambia es la forma del ciclo: misión primero, escenarios obligatorios después, veredicto contra la misión y no contra un porcentaje de éxito.
+
+```plantuml
+@startuml
+title Mision de evaluacion — el ciclo de prueba por iteracion y su criterio de salida
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
+
+start
+:Fijar la Mision de Evaluacion del incremento:\nobjetivos, alcance, recursos y monitorizacion;
+note right
+  La mision se acuerda antes de planificar.
+  Sin ella no hay criterio para decidir
+  si la iteracion es aceptable.
+end note
+:Seleccionar los casos de uso del incremento\ny los escenarios que deben pasar;
+:Comprobar que los sustitutos y el arnes\nexisten y responden (CON-014);
+if (¿hay arnes y sustitutos?) then (no)
+  :Declarar la prueba bloqueada\ny escalarlo en el mismo turno;
+  stop
+else (si)
+endif
+:Ejecutar los escenarios obligatorios de la iteracion:\ncorte de red y reintento (AC-005);\nprimer uso sin formacion (AC-004);\numbrales de NFR-001;
+:Registrar el resultado contra la mision,\nno contra un porcentaje de exito;
+if (¿la mision se cumple?) then (si)
+  :Veredicto: incremento aceptable;
+else (no)
+  :Veredicto: incremento no aceptable,\ncon el objetivo incumplido nombrado;
+endif
+:Registrar defectos e incidencias en el SCM\ny alimentar la iteracion siguiente;
+note right
+  Cada iteracion repite los escenarios
+  de las anteriores: sin regresion, la
+  deuda de defectos no descubiertos
+  se acumula.
+end note
+stop
+@enduml
+```
+
+### Estrategia de prueba
+
+Cuatro reglas gobiernan la prueba de todo el proyecto. Ninguna es una preferencia de método: cada una deriva de una restricción declarada o de un riesgo del Risk List.
+
+| Regla | Qué obliga | Origen |
+|---|---|---|
+| Se prueba contra sustitutos, nunca contra los sistemas reales | El emisor OIDC de prueba y el directorio de prueba son el único entorno de prueba que existe. El directorio de prueba lleva puesto y extensión vacíos desde la primera ejecución, para que R001 se manifieste de nuestro lado | CON-014, CON-015, CON-016, R001 |
+| Tres escenarios son obligatorios en toda iteración | Corte de red con reintento hasta 5 minutos sin duplicado (AC-005); primer uso sin formación previa (AC-004); medición de carga de página y de la operación de fichar (NFR-001) | Development Case (Test), `docs/CONTRIBUTING.md` §4, R002, R005 |
+| La regresión es acumulativa | El conjunto de escenarios de una iteración incluye los de las anteriores. Un escenario que dejó de ejecutarse es un defecto que ya no se descubre | AC-005 (se repite en cada iteración según el Iteration Plan) |
+| La prueba no posee la calidad | El veredicto es sobre el incremento; la corrección es del rol que lo construyó. Un defecto se cierra cuando el escenario se reproduce, no cuando alguien lo declara resuelto | RUP, Test Manager |
+
+**Los dos grupos de auditoría se prueban por separado, y esa separación es una prueba en sí misma.** NFR-003 exige autor y marca de tiempo para publicar, editar y despublicar una noticia y para cambiar la categoría de un trabajador, y exige **además** valor anterior y motivo solo para la corrección de un fichaje. Se escriben casos distintos para los dos grupos de modo que rellenar valor anterior donde no toca sea un fallo visible y no una comodidad. Es cómo R006 se detecta en la prueba y no en producción.
+
+```plantuml
+@startuml
+title Ciclo de vida de un defecto — del hallazgo al cierre en el registro SCM
+
+hide empty description
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F5F5F5
+  BorderColor #666666
+}
+
+[*] --> Detectado : el Tester observa una desviacion\nde lo declarado
+Detectado : issue en el SCM con etiqueta\nnature:defect y severidad declarada
+Detectado --> Triado : el Change Control Manager\nla clasifica y le asigna prioridad
+Triado --> EnCurso : etiqueta assigned:<rol>
+Triado --> Rechazado : no es un defecto,\nes alcance no declarado
+Rechazado : issue cerrada con el motivo
+EnCurso --> EnVerificacion : el rol entrega el cambio\ncon la CI en verde
+EnVerificacion --> Cerrado : el Tester reproduce\nel escenario y pasa
+EnVerificacion --> EnCurso : el escenario sigue fallando
+EnVerificacion --> Reabierto : la regresion lo vuelve\na poner en rojo
+Reabierto --> EnCurso : se retoma el mismo issue
+Cerrado --> [*]
+Rechazado --> [*]
+
+note right of Detectado
+  Un defecto sin severidad declarada no
+  llega a ningun rol: la etiqueta es el
+  contrato (docs/CONTRIBUTING.md, seccion 2).
+end note
+
+note bottom of EnVerificacion
+  El cierre lo hace el Tester que reproduce
+  el escenario, no quien implemento el cambio.
+  Una correccion que no se puede reproducir
+  no cierra el defecto.
+end note
+
+note bottom of Reabierto
+  Un defecto cerrado que vuelve a fallar
+  se reabre en el mismo issue: no se abre
+  uno nuevo. La regresion es obligatoria
+  en cada iteracion.
+end note
+@enduml
+```
+
+### Riesgos del Risk List que la prueba tiene que confrontar
+
+Los identificadores y las magnitudes son los del Risk List y no se reenumeran aquí. Esta tabla solo declara **qué escenario los ejerce**: un riesgo cuya mitigación no se ejecuta en la prueba no se ha mitigado.
+
+| Riesgo | Cómo lo confronta la prueba | Iteración en que se ejerce |
+|---|---|---|
+| R001 — huecos de puesto y extensión en AD | El directorio de prueba trae entradas con puesto y extensión vacíos desde la primera ejecución; el escenario exige que el campo se muestre vacío sin ocultar al compañero (SS-U-08) | Elaboration It-1 |
+| R002 — adopción del fichaje (propietario: Test Manager) | Escenario de primer uso sin instrucción previa; si el escenario necesita explicación, el defecto está en la pantalla | Desde Elaboration It-1, en cada iteración |
+| R004 — divergencia entre sustitutos y sistemas reales | Los valores de conexión se leen de configuración, no de código; el escenario de login corre contra el emisor de prueba y el de directorio contra el directorio de prueba, sin ningún valor real | Desde Elaboration It-1 |
+| R005 — hora del fichaje sellada por el cliente | Escenario de reloj de cliente desviado, para que la magnitud del desvío sea un hecho conocido; la hora sellada debe sobrevivir al reintento | Desde Elaboration It-1, en cada iteración |
+| R006 — un molde único para dos juegos de campos | Casos separados para los dos grupos de auditoría; valor anterior o motivo presentes donde NFR-003 no los pide se registra como defecto | Elaboration It-1 (corrección de fichaje) y Construction It-1 (noticias y categoría) |
+| R007 — hora local ambigua en el cambio de hora | Una marca en la hora repetida de octubre, exportada al CSV; dos marcas del mismo empleado no pueden quedar indistinguibles | Construction It-2 |
+
+**Lo que la prueba no puede tocar, y no es un hueco.** La disponibilidad, la configuración y la propiedad de Keycloak y de AD no se prueban: son de Infraestructura y no se registran como riesgos de este proyecto (CON-016). Lo que sí se prueba es que cada caso de uso funcione correctamente contra los sustitutos.
+
+### Recursos
+
+| Recurso | Qué es | Por qué es suficiente | Qué no se aporta, y por qué |
+|---|---|---|---|
+| Emisor OIDC de prueba | Sustituto de Keycloak, que el equipo controla | Es la única forma de probar el login sin esperar al sistema real (CON-014). El cliente OIDC del portal ya está registrado en el Keycloak real, así que la forma del login se puede contrastar cuando llegue la validación de CON-015 | Ningún entorno de identidad adicional: no hay un tercer nivel de permiso que probar (SS-F-02) |
+| Directorio de prueba | Sustituto de AD, con los atributos declarados y entradas con puesto y extensión vacíos | Ejerce R001 del lado del equipo antes de que aparezca con datos reales | Ninguna copia del directorio real: el dato del empleado no se copia a ningún sitio (CON-012) |
+| CI del proveedor SCM | Ejecuta build y pruebas; nunca guarda datos ni credenciales de producción y nunca despliega (CON-008) | Es el único arnés de ejecución que el proyecto necesita y ya está declarado por el Integrator | Ningún entorno de preproducción ni de staging: la CI no despliega y el portal se ejecuta en un único destino |
+| Roles de prueba | Test Designer, Tester y Test Analyst, según el perfil del Iteration Plan | La prueba de Inception es de un solo rol; los otros tres entran con el primer ejecutable en Elaboration | Ningún rol de prueba adicional: `real-time-system = false` apaga al Capsule Designer y no hay prueba de tiempo real |
+
+**No hay cifra de gasto ni de tamaño.** CON-009 no declara presupuesto de tokens y prohíbe al equipo fijar uno; el alcance no se recorta ni se aplaza para caber en una estimación. La intensidad de Test en Inception es Low según el Development Case, y el primer pronóstico de gasto se escribe cuando una fase cierre con gasto medido.
+
+**Un solo entorno, y esa es la justificación.** No hay entorno de integración separado del de prueba porque no hay nada que integrar entre procesos: es una aplicación web única sobre un almacén único (ADR-001, ADR-005). Añadir entornos multiplicaría los sitios donde los sustitutos pueden divergir de los reales, que es exactamente R004.
+
+### Criterios de entrada y de salida del esfuerzo de prueba
+
+Cualitativos en esta iteración: la fase no declara umbrales numéricos, y fijarlos ahora sería inventar cifras que nadie declaró.
+
+| | Criterio |
+|---|---|
+| **Entrada a la ejecución** | Los sustitutos existen y responden, y el build de la CI compila el árbol. Sin lo primero la prueba se declara bloqueada y se escala en el mismo turno |
+| **Entrada a la ejecución** | El caso de uso que se va a probar está especificado: un escenario se ejecuta contra un flujo escrito, no contra una idea del flujo |
+| **Salida aceptable** | La Misión de Evaluación de la iteración se cumple, con los escenarios obligatorios ejecutados y sus resultados registrados |
+| **Salida aceptable** | Ningún defecto `severity:blocker` ni `severity:major` de los escenarios probados queda abierto sobre alcance declarado |
+| **No es criterio de salida** | Cero defectos, o un porcentaje de éxito del 100 %. Es el anti-patrón de la perfección: el criterio es la misión cumplida, no la ausencia de hallazgos |
+
+## Test Summary
+
+### Lo que se ha ejecutado en esta iteración
+
+Nada del producto. Inception no entrega un ejecutable y la misión de esta iteración no lo pide. Ningún caso de uso está implementado, ningún escenario de AC-001 a AC-005 se ha ejecutado y NFR-001 no se ha medido: declarar lo contrario sería declarar verificado lo que nadie ha ejecutado.
+
+Lo que sí existe como evidencia de ejecución es la CI, declarada por el Integrator: la ejecución `ci-run-47084220062` sobre `main` en `baa8b3e6969f6e385dd3585a3d2923fff2532545`, gobernada por `.github/workflows/ci.yml`. Esa pipeline compila el árbol completo de `src/` y `tests/` sin enumerar proyectos, y su paso «Pruebas» sale por la rama que no ejecuta ningún proyecto de prueba mientras `tests/` no contenga uno. El arnés de prueba entra con la selección de paquetes de Elaboration.
+
+**Consecuencia para el veredicto:** no existe todavía ninguna prueba automatizada de la que extraer una tasa de éxito, y por eso este documento no reporta ninguna. Una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia.
+
+### Verificabilidad de cada requisito declarado
+
+El resultado central de esta iteración. Una fila con «Sí» significa que existe un escenario concreto y un sustituto contra el que ejecutarlo; una fila con «No» significa que el requisito no se puede verificar tal como está declarado, y dice por qué.
+
+| Requisito | Caso de uso | ¿Verificable? | Cómo, y contra qué | Primera ejecución |
+|---|---|---|---|---|
+| FR-001 | UC-001, UC-004 | Sí | Recorrido completo de entrada y salida con confirmación e histórico del mes en curso; los dos escenarios de UC-004 (empleado y RRHH). Contra el emisor OIDC de prueba | Elaboration It-1 (UC-001); Construction It-1 (UC-004) |
+| FR-002 | UC-008 | Sí | CSV de un mes natural: cubre de las 00:00 del primer día a las 23:59:59 del último, en hora local de Europe/Madrid, y abre en una herramienta de hoja de cálculo (SS-A-03). Sin umbral de tiempo: SS-P-04 declara la ausencia | Construction It-2 |
+| FR-003 | UC-009 | Sí | Corrección e inserción con autor, marca de tiempo del acto, valor anterior y motivo; y rechazo con motivo vacío o marca duplicada | Elaboration It-1 |
+| FR-004 | UC-002 | Sí | Noticias ordenadas por fecha, filtro por las cuatro categorías y banner de la destacada | Construction It-1 |
+| FR-005 | UC-005 | Sí | Publicación con título, cuerpo, fecha y categoría, con autor y marca de tiempo en el rastro | Construction It-1 |
+| FR-006 | UC-006 | Sí | Cada edición deja su propio registro: el rastro conserva lo que la gente leyó, no solo la versión final | Construction It-1 |
+| FR-007 | UC-007 | Sí | Despublicar oculta y el registro se conserva: la fila no se borra | Construction It-1 |
+| FR-008 | UC-005, UC-006 | Sí | Destacar al publicar y al editar, quitar el destacado y dejar ninguna — el banner no aparece | Construction It-1 |
+| FR-009 | UC-003 | Sí | Búsqueda por nombre, departamento y oficina, más el filtro por categoría que añade el diseño (CON-019); tiempo hasta encontrar teléfono o email (SS-P-03) | Elaboration It-1 |
+| FR-010 | UC-010 | Sí | Asignar, cambiar y dejar vacía la categoría desde el directorio, con autor y marca de tiempo; y que la escritura vaya a la base del portal y no a AD | Construction It-1 |
+| FR-011 | UC-001 (incluye) | Sí | Corte de red provocado, reintento del mismo POST con la misma clave durante un máximo de 5 minutos, misma hora sellada y una sola marca | Elaboration It-1 |
+| FR-012 | UC-002, UC-003 | Sí | Aviso de «sin conexión» en directorio y noticias. Se comprueba además lo contrario: que nada se guarda en el cliente fuera de la pulsación pendiente (SS-D-09) | Elaboration It-1 (directorio); Construction It-1 (noticias) |
+| NFR-001 | — | Sí | Medición de extremo a extremo en la interacción real, no sobre la API aislada: carga de página por página y operación de fichar (SS-P-01, SS-P-02). Los dos umbrales están declarados | Elaboration It-1 |
+| NFR-002 | — | **Parcialmente** | La mitad del portal sí: que un fallo no pierda una marca ya confirmada ni deje una acción auditable sin rastro (SS-R-08). La otra mitad —disponibilidad L-V 7:00–19:00— es del parque y de Infraestructura (CON-016) y no se prueba aquí. Tampoco hay objetivo de recuperación ni nivel de redundancia declarados: nada que medir | Elaboration It-1 (la mitad del portal) |
+| NFR-003 | UC-005, UC-006, UC-007, UC-009, UC-010 | Sí | Dos grupos de campos probados por separado. Valor anterior o motivo presentes donde NFR-003 no los pide es un defecto, no una comodidad | Elaboration It-1 (fichaje); Construction It-1 (noticias y categoría) |
+
+### Los cinco criterios de aceptación y la evidencia que los cierra
+
+La iteración en que cada AC se verifica la fija el Iteration Plan y no se repite aquí. Lo que esta sección añade es **cómo se produce la evidencia y quién la produce**: el método no estaba declarado.
+
+| AC | Método de la evidencia | Quién la produce | Qué la invalida |
+|---|---|---|---|
+| AC-001 | Recorrido de UC-001 de entrada a salida sin intervención de nadie del proyecto, contra los sustitutos | Tester, con el escenario escrito | Cualquier ayuda de RRHH o del equipo durante el recorrido |
+| AC-002 | UC-005 ejecutado de principio a fin sin que ningún rol del proyecto toque la pantalla | Tester, con el actor «RRHH» | Que alguien del equipo complete un campo o explique un paso |
+| AC-003 | Medición de SS-P-03: del acceso al directorio al dato encontrado, cronometrada | Tester; en Transition, con un empleado real | Que la medición se haga conociendo ya la pantalla; un tiempo medido por el equipo no es evidencia de AC-003 |
+| AC-004 | Escenario de primer uso sin instrucción previa, en la prueba de cada iteración (SS-U-03) | Tester | Que el escenario se preceda de una explicación. La formación no está en el alcance |
+| AC-005 | Corte de red provocado hasta 5 minutos; la marca queda con la hora del botón y sin duplicarse | Tester, en la prueba de cada iteración | Un corte provocado deteniendo el proceso del servidor en lugar de la red: no es el mismo fallo |
+
+**AC-004 y AC-005 no se miden una vez: se repiten en cada iteración.** Son los dos únicos criterios cuyo incumplimiento es acumulativo y silencioso —R002 y R005 se degradan sin hacer ruido— y por eso el Development Case los hace obligatorios en toda iteración.
+
+**BG-001 no es verificable y el test effort no lo intenta.** El stakeholder declara el objetivo y declara a la vez que no hay línea base sobre la que medir ese 50 %. Una medición inventada sería peor que su ausencia. BG-002 sí es observable —ningún fichaje nuevo se registra fuera del portal— pero se observa en producción a lo largo del tiempo, no en una prueba. BG-003 se observa sobre 200 empleados durante 3 meses, igualmente fuera de la prueba.
+
+## Defects and Incidents
+
+### Fuente autoritativa
+
+El registro de issues del SCM es la fuente única de defectos, con las etiquetas de `docs/CONTRIBUTING.md` §2 (`nature:defect`, `severity:*`, `priority:*`, `assigned:<rol>`). Este documento no mantiene ningún recuento paralelo: un recuento en dos sitios deja de coincidir el día en que alguien cierra una issue.
+
+### Defectos
+
+**No se ha levantado ninguno, y no es un indicador de calidad.** Ningún escenario se ha ejecutado, así que no ha habido ocasión de observar una desviación. Un registro de defectos vacío sobre cero ejecuciones mide la ausencia de pruebas, no la ausencia de defectos, y este documento no lo presenta como buena noticia.
+
+### Incidencias
+
+**Ninguna incidencia bloqueante del esfuerzo de prueba.** Los dos recursos que podrían bloquearlo están resueltos antes de que la ejecución empiece:
+
+| Recurso | Estado que necesita la prueba | Quién lo resuelve |
+|---|---|---|
+| Emisor OIDC de prueba | Existir y responder antes de Elaboration It-1 | El equipo, contra valores de configuración (CON-014) |
+| Directorio de prueba con huecos de puesto y extensión | Existir con esos huecos desde la primera ejecución | El equipo (CON-014, R001) |
+| Arnés de prueba en `tests/` | Un proyecto de prueba que la CI ejecute | Entra con la selección de paquetes de Elaboration |
+
+Ninguna de las tres está hoy en pie, y por eso la prueba de esta iteración no ha ejecutado nada. Ninguna de las tres es un bloqueo del hito: son trabajo de Elaboration y están declaradas en el Iteration Plan.
+
+## Conclusions
+
+### Veredicto sobre la Misión de Evaluación
+
+**Misión cumplida en su parte de evaluación, sin ejecución que reportar.**
+
+| Objetivo de la misión | Veredicto | Evidencia |
+|---|---|---|
+| Establecer la estrategia de prueba del proyecto | Cumplido | Las cuatro reglas de «Estrategia de prueba», cada una derivada de una restricción declarada o de un riesgo del Risk List |
+| Determinar si cada requisito declarado es verificable | Cumplido | 12 de 12 requisitos funcionales verificables; 2 de 3 NFR verificables por completo y NFR-002 solo en su mitad del portal, con la razón declarada |
+| Fijar qué escenarios son obligatorios en toda iteración | Cumplido | AC-005, AC-004 y NFR-001, más la regresión acumulativa |
+| Ejecutar cualquier escenario del producto | **No aplicable en esta iteración** | Ningún caso de uso implementado; ningún ejecutable |
+| Verificar AC-001 a AC-005 | **No aplicable en esta iteración** | Cada criterio tiene su iteración asignada en el Iteration Plan y su método en «Test Summary» |
+
+### Qué significa para el hito LCO
+
+La disciplina de prueba **no bloquea** el hito. Lo que aporta al hito es la respuesta a una pregunta que ningún otro artefacto responde: si lo declarado se puede llegar a probar. La respuesta son 15 requisitos evaluados uno a uno, con dos ausencias explicitadas y ninguna inventada.
+
+**Lo que este documento no dice, y no dirá hasta que haya ejecución:** que el producto sea correcto, que cumpla NFR-001, o que AC-001 a AC-005 estén satisfechos. Ninguno de los cinco criterios se ha verificado y ninguno se declara verificado aquí. El hito LCO no se alcanza ni se cierra en este documento.
+
+### Para Elaboration It-1
+
+1. **Levantar el arnés antes que los casos de uso.** El emisor OIDC de prueba, el directorio de prueba con sus huecos y un proyecto de prueba en `tests/` son la entrada de la primera ejecución. Sin ellos la prueba se declara bloqueada y se escala, no se finge.
+2. **UC-001, UC-003 y UC-009 son los tres escenarios que ordenan la prueba de Elaboration It-1**, por la misma razón por la que ordenan la arquitectura: son los que atraviesan más de un subsistema y concentran R001, R004, R005 y R006.
+3. **Los dos grupos de auditoría se escriben como casos separados desde el primer día.** Agruparlos para ahorrar escritura es cómo R006 entra en el código.
+4. **La regresión se nombra por escenario, no por caso de uso.** Cuando un escenario deja de ejecutarse, nadie se entera; cuando un caso de uso deja de ejecutarse, todo el mundo se entera de que algo falta.
+5. **NFR-001 se mide en la interacción, no en la API.** Los dos puntos de medida están dibujados en la Supplementary Specification y una medición de la API aislada no responde a NFR-001.
