@@ -231,6 +231,7 @@ state "Vistas del nivel «empleado»" as EmpleadoVistas {
 
 state "Vistas del nivel «RRHH» - solo con la guarda SS-F-02" as RRHHVistas {
   state "Publicar noticia\nformulario + destacado" as Publicar
+  state "Gestion de una noticia publicada\neditar, destacar, despublicar" as Gestion
   state "Informe de fichajes\nmes natural + descarga CSV" as Informe
   state "Categorias de trabajador\nla misma pantalla del directorio" as Categorias
 }
@@ -251,6 +252,10 @@ Informe --> Principal : barra lateral
 Publicar --> Noticias : noticia publicada
 Categorias --> Directorio : categoria guardada o borrada
 
+Noticias --> Gestion : abre una noticia y pide editarla\n[nivel = RRHH]
+Gestion --> Noticias : guarda la edicion, o despublica
+Gestion --> Gestion : cambia el destacado
+
 Principal --> [*] : cierra sesion
 Noticias --> [*] : cierra sesion
 Directorio --> [*] : cierra sesion
@@ -261,11 +266,18 @@ note right of RRHHVistas
   guarda y el defecto tipico de esta topologia.
 end note
 
+note right of Gestion
+  Sin esta transicion, UC-006 y UC-007 no tendrian pantalla
+  alcanzable: RRHH llega a editar y a despublicar desde la
+  misma lista de noticias que lee el empleado. El camino de
+  entrada es lo que la topologia existe para verificar.
+end note
+
 note bottom of EmpleadoVistas
   El diseno obligatorio dibuja estas cuatro como secciones de una
-  sola pagina con barra lateral de anclas; las tres de RRHH son
-  pantallas propias con su formulario. La topologia es la misma en
-  los dos casos: Razor Pages no admite router de cliente (CON-002).
+  sola pagina con barra lateral de anclas; las cuatro de RRHH son
+  pantallas propias o modos con formulario. La topologia es la misma
+  en los dos casos: Razor Pages no admite router de cliente (CON-002).
 end note
 
 note left of Categorias
@@ -275,7 +287,7 @@ end note
 @enduml
 ```
 
-**Lo que este mapa verifica, y un listado de pantallas no verificaría.** Cada vista tiene camino de entrada desde al menos un estado, las tres de RRHH solo desde la guarda, y los tres estados terminales son explícitos —sesión cerrada, redirección al proveedor—. Una vista sin entrada o una transición a `Publicar` sin guarda son defectos que se leen aquí antes de existir en el código.
+**Lo que este mapa verifica, y un listado de pantallas no verificaría.** Cada vista tiene camino de entrada desde al menos un estado, las cuatro de RRHH solo desde la guarda, y los tres estados terminales son explícitos —sesión cerrada, redirección al proveedor—. Una vista sin entrada, o una transición a `Publicar` sin guarda, son defectos que se leen aquí antes de existir en el código.
 
 ### Patrones de interfaz
 
