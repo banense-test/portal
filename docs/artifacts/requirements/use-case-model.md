@@ -211,7 +211,7 @@ stop
 | Disparador | El empleado introduce un nombre, un departamento, una oficina o una categoría |
 | Precondición | El empleado tiene sesión OIDC válida y el portal alcanza AD |
 | Postcondición | El empleado ha visto las entradas que coinciden, cada una con nombre, puesto, departamento, oficina, email, extensión y categoría del trabajador. Nada de ese dato se ha copiado a la base del portal |
-| Volatility | Medium |
+| Restricciones declaradas | CON-006, CON-012, CON-013, CON-019 |
 
 **Flujo principal**
 
