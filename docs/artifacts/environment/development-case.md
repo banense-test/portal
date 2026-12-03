@@ -9,19 +9,6 @@
 
 Este Development Case declara **únicamente los deltas** del proyecto Portal sobre la línea base IARI del Development Case. El roster de 26 roles, los 16 artefactos CORE con su propietario y los 6 OPTIONAL con su condición de disparo son los de la línea base: no se reproducen aquí, no se reasignan y no se omiten. Reasignar la propiedad de un CORE, suprimir un CORE o fusionar dos roles sería una redefinición del proceso, no una adaptación, y este documento no la hace.
 
-### Línea base de la organización (Inception, iteración 1)
-
-Lo que existe hoy en el repositorio `portal`: `README.md`, el diseño a medida `docs/inputs/employee-portal-design.html` que el stakeholder declara subido (CON-019), y la estructura de carpetas para artefactos, código fuente y pruebas. Ningún rol ha producido todavía un artefacto: este Development Case es el primero.
-
-Las cuatro capacidades que el proceso debe aportar a esta organización, y que gobiernan toda la adaptación:
-
-1. **Se trabaja contra sustitutos, nunca contra los sistemas reales.** El emisor OIDC y el directorio se configuran con marcadores y se prueban contra sustitutos que el equipo controla (CON-014). Un proceso que no imponga esa regla deja al equipo bloqueado esperando a sistemas que no opera.
-2. **La capa visual ya está fijada por una entrada con autoridad.** El diseño a medida de `docs/inputs/employee-portal-design.html` es obligatorio y manda sobre la capa visual, no sólo sobre la estructura (CON-019). No hay un hueco de UX que el proceso deba cerrar antes de implementar.
-3. **El vocabulario del dominio no es especializado.** Fichaje, noticia, departamento, oficina y extensión son español de oficina corriente; los dos términos que sí exigen precisión —categoría del trabajador y noticia destacada— quedan fijados por el alcance declarado (FR-010, FR-008).
-4. **La validación contra el Keycloak y el AD reales la hacen personas de fuera del proyecto** —Infraestructura con RRHH— antes del cierre de Elaboration (CON-015). Es un gate de otro dueño: no se planifica como trabajo del equipo.
-
-La brecha que esta adaptación cubre: el proceso que este equipo puede seguir de verdad es **ligero en casi todo** —sin modelado de proceso de negocio, sin sistema de tiempo real, sin migración, sin modelo de datos propio, sin reporte formal de pruebas— y **estricto exactamente en dos puntos**, que son donde el proyecto se juega el resultado: la trazabilidad de auditoría con autor y marca de tiempo (NFR-003) y la marca de tiempo del fichaje enviada por el cliente con su reintento idempotente de hasta cinco minutos (CON-021, CON-022, FR-011, AC-005). Ni un punto más de ceremonia que esos dos.
-
 ### Registro de decisiones de adaptación
 
 | # | Decisión | Delta declarado | Fundamento |
@@ -93,6 +80,23 @@ note right
 end note
 @enduml
 ```
+
+### Línea base de la organización
+
+Lo que esta sección describe es la organización a la que el proceso sirve —roles activos, capacidades y brecha—, no el estado de ningún fichero de herramienta: eso es de su dueño.
+
+**Roster y trabajo real.** De los 26 roles, 24 tienen trabajo posible en este proyecto; el Business Process Analyst y el Capsule Designer no trabajan (decisiones 1 y 2). Cada rol es un agente, y el trabajo se reparte en varias iteraciones por fase.
+
+**Madurez de proceso.** El proyecto parte sin proceso propio: la línea base IARI es lo único definido, y lo que este documento fija es el delta. Un rol que llegue nuevo se orienta por `docs/CONTRIBUTING.md` —que es el contrato de contribución— y por este documento; las convenciones que dependen de la arquitectura llegan en Elaboration de sus dueños.
+
+Las cuatro capacidades que el proceso debe aportar a esta organización, y que gobiernan toda la adaptación:
+
+1. **Se trabaja contra sustitutos, nunca contra los sistemas reales.** El emisor OIDC y el directorio se configuran con marcadores y se prueban contra sustitutos que el equipo controla (CON-014). Un proceso que no imponga esa regla deja al equipo bloqueado esperando a sistemas que no opera.
+2. **La capa visual ya está fijada por una entrada con autoridad.** El diseño a medida de `docs/inputs/employee-portal-design.html` es obligatorio y manda sobre la capa visual, no sólo sobre la estructura (CON-019). No hay un hueco de UX que el proceso deba cerrar antes de implementar.
+3. **El vocabulario del dominio no es especializado.** Fichaje, noticia, departamento, oficina y extensión son español de oficina corriente; los dos términos que sí exigen precisión —categoría del trabajador y noticia destacada— quedan fijados por el alcance declarado (FR-010, FR-008).
+4. **La validación contra el Keycloak y el AD reales la hacen personas de fuera del proyecto** —Infraestructura con RRHH— antes del cierre de Elaboration (CON-015). Es un gate de otro dueño: no se planifica como trabajo del equipo.
+
+La brecha que esta adaptación cubre: el proceso que este equipo puede seguir de verdad es **ligero en casi todo** —sin modelado de proceso de negocio, sin sistema de tiempo real, sin migración, sin modelo de datos propio, sin reporte formal de pruebas— y **estricto exactamente en dos puntos**, que son donde el proyecto se juega el resultado: la trazabilidad de auditoría con autor y marca de tiempo (NFR-003) y la marca de tiempo del fichaje enviada por el cliente con su reintento idempotente de hasta cinco minutos (CON-021, CON-022, FR-011, AC-005). Ni un punto más de ceremonia que esos dos.
 
 ## Disciplines and Intensity
 - **Intensidad: la de la matriz canónica, confirmada sin desviación**, para las ocho disciplinas activas — Requirements, Analysis & Design, Implementation, Test, Deployment, Configuration & Change Management, Project Management y Environment. No se solicita desviación al stakeholder.
