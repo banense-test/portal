@@ -1240,6 +1240,96 @@ end note
 
 **La condición que reabriría la disciplina, escrita para que nadie tenga que deducirla.** Si `business-process-led` pasara a `true`, el Business Process Analyst vuelve a trabajar y esta lente audita sus artefactos con los criterios completos de la disciplina: actores de negocio externos a la organización, casos de uso de negocio completos extremo a extremo, realizaciones con trabajadores y entidades, y el puente de derivación a casos de uso de sistema. Hoy ninguno de esos criterios tiene objeto sobre el que aplicarse, y esa es exactamente la afirmación que esta lente sostiene.
 
+### Management Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 / ManagementReviewer -->
+
+**Hallazgos previos de esta lente.** Ninguno. Primera revisión de esta lente sobre el proyecto: `read_artifact_findings` devolvió lista vacía en Vision, Iteration Plan y Risk List. Cero cierres que materializar con `resolve_artifact_finding` en esta iteración.
+
+#### La consulta al stakeholder, y lo que respondió
+
+Esta lente es la única que pregunta al stakeholder si confirma lo revisado y si sanciona avanzar. Su respuesta es el registro; no se le pide firma a ninguna otra persona ni se anota como documentación ausente.
+
+| Pregunta | Respuesta | Qué queda registrado |
+|---|---|---|
+| ¿Confirmas el alcance y los objetivos declarados del proyecto, con las exclusiones tal como se declararon? | **Sí** | **Stakeholder confirmation: CONFIRMED** — el alcance de LCO-1 queda acordado por quien lo declara |
+| FR-011 y FR-012 llegaron `[DERIVED]`: ¿confirmas que ambos son requisitos tuyos y forman parte del alcance? | **Sí** | Los dos requisitos quedan confirmados como declarados. Retiran su marca de derivación y dejan de estar pendientes de confirmación en cualquier hito |
+| Sabiendo que el veredicto es Go condicional con 1 Major abierto, ¿sancionas avanzar más allá del LCO hacia Elaboration? | **No** | **Stakeholder sanction: REFUSED** — no hay sanción de avance. El LCO no se alcanza en esta iteración |
+| ¿Algo que el equipo deba saber? | «corregid los major findings para poder avanzar fase. Los menores si se pueden corregir mejor también porque sino en elaboración se debe cerrar» | Orden de rework: corregir los Major para poder avanzar de fase, y los Minor en lo posible porque de lo contrario habrá que cerrarlos en Elaboration |
+
+**Lo que la respuesta negativa significa, y lo que no significa.** Significa que el hito no se cierra: la sanción es afirmativa, no se presume por silencio ni por haber cumplido cuatro de cinco criterios. No significa que el proceso haya fallado ni que falte un trámite — significa que la puerta funciona. Los tres artefactos de gestión de esta lente no tienen ningún defecto que exija una decisión del stakeholder y no queda ninguna duda consecuente que escalar: lo que falta es corregir dos defectos de lectura de los propios documentos y volver a preguntar.
+
+**Estado del hito y la única transición disponible.**
+
+```plantuml
+@startuml
+title Estado del hito LCO y la unica transicion disponible (Inception iteracion 1)
+
+hide empty description
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F5F5F5
+  BorderColor #666666
+}
+
+[*] --> Evaluando : los 9 artefactos y la evidencia\ndel SCM estan inspeccionados
+
+state "Evaluando criterios de salida" as Evaluando
+Evaluando : LCO-1 y LCO-2 PASS · LCO-3 y LCO-4 PASS con Minor\nLCO-5 retenido por SAD#F1
+
+state "Consultando al stakeholder" as Consultando
+Consultando : alcance CONFIRMADO\nFR-011 y FR-012 CONFIRMADOS\nsancion de avance REFUSED
+
+state "LCO NO ALCANZADO" as NoAlcanzado
+NoAlcanzado : sancion no concedida\nel hito no cierra en esta iteracion
+
+state "Major corregido y verificado" as Corregido
+Corregido : el dueño del artefacto escribe\nel elemento que realiza NFR-002\nla lente que lo emitio lo verifica
+
+state "Re-someter la sancion" as ReSometer
+ReSometer : se vuelve a preguntar al stakeholder\nsobre la evidencia corregida
+
+state "LCO ALCANZADO" as Alcanzado
+Alcanzado : sancion concedida
+
+Evaluando --> Consultando : la evaluacion esta completa
+Consultando --> NoAlcanzado : el stakeholder responde No
+Consultando --> Alcanzado : el stakeholder responde Si
+NoAlcanzado --> Corregido : el equipo ejecuta la orden\nde rework del stakeholder
+Corregido --> ReSometer
+ReSometer --> Alcanzado : sancion concedida
+ReSometer --> NoAlcanzado : sancion no concedida
+
+note right of NoAlcanzado
+  Estado real de esta iteracion.
+  No es un fallo del proceso: es el
+  proceso funcionando como puerta.
+end note
+
+note bottom of Corregido
+  El cierre del hallazgo lo materializa la
+  lente que lo emitio. Un cambio anunciado
+  en prosa no cierra nada.
+end note
+@enduml
+```
+
+**Las acciones, con dueño y con la condición que cierra cada una.**
+
+| Clave | Criterio | Severidad | Artefacto | Dueño del rework | Qué cierra la acción |
+|---|---|---|---|---|---|
+| SAD#F1 | `trace-gap` | Major | Software Architecture Document | Software Architect | Que la tabla «Traceability» registre qué elemento realiza NFR-002 —o declare con fila y nota que la ventana 7:00–19:00 es del parque (CON-016) y no de un componente—, coincidiendo con lo que la sección «Quality» ya afirma. La verificación es la arista en el grafo, no la frase en el documento |
+| MR-F2 | `consumed-defect` | Major | Iteration Plan | Project Manager | Que la descripción del objetivo de Elaboration It-1 distinga «ejercido» de «retirado» y no afirme una mitigación que el Risk List declara inexistente para R003, y que el tratamiento de R004 y R005 se describa como escenario de prueba sobre causas aceptadas. La selección de UC-001, UC-003 y UC-009 no cambia |
+| MR-F1 | `contained-defect` | Minor | Risk List | Project Manager | Sustituir la cita al «Development Case §9.10» por la fuente real de la escala. Ninguna banda ni ningún valor numérico cambia: la aritmética de los ocho riesgos ya es correcta |
+| SAD#F2 | `contained-defect` | Minor | Software Architecture Document | Software Architect | Sustituir «COMP-303» por «COMP-003». Propiedad de la lente Reviewer |
+| SAD#F3 | `contained-defect` | Minor | Software Architecture Document | Software Architect | Quitar o alinear la columna «Iteración propuesta» con el Iteration Plan. Propiedad de la lente Reviewer |
+| SAD#F4 | `contained-defect` | Minor | Software Architecture Document | Software Architect | Quitar la escritura de auditoría por fichaje normal del diagrama de secuencia de UC-001, o justificarla como decisión con su efecto sobre SS-P-02. Propiedad de la lente Reviewer |
+
+**Qué se pide desde esta lente y qué no se toca.** Esta lente registra dos hallazgos y ninguna corrección suya toca una línea de alcance declarado. No pide producir artefactos OPTIONAL, ni levantar riesgos nuevos, ni recortar alcance para que el hito cierre, ni añadir la Iteration Assessment —su dueño la escribe después de esta revisión y no puede describir una iteración que aún no ha cerrado—. Los hallazgos de las lentes Reviewer y Business Reviewer se leen y no se duplican: los tres defectos marcados `SAD#F2`, `SAD#F3` y `SAD#F4` pertenecen a la lente Reviewer, que es la que los cierra.
+
+**Secuencia de la corrección.** Los dos Major son de lectura del propio documento y no exigen decidir nada nuevo, así que pueden corregirse en paralelo por sus dos dueños. Cuando estén corregidos y su lente los haya cerrado con la evidencia a la vista, esta lente vuelve a evaluar LCO-5 sobre el grafo y re-somete la sanción al stakeholder. Los Minor se corrigen en el mismo paso si se puede: de lo contrario viajan a Elaboration, donde habrá que cerrarlos igualmente.
+
 ## Disposition
 ### Reviewer lens
 <!-- review: Inception I1 -->
