@@ -62,6 +62,47 @@ end note
 @enduml
 ```
 
+### Seguridad y control de acceso
+
+| ID | Requisito | Origen | Volatility |
+|---|---|---|---|
+| SS-F-01 | El portal es cliente OIDC de un Keycloak que corre dentro de la red corporativa. El login consiste en registrar un cliente, redirigir al proveedor, validar el token y leer los roles de sus claims. Nada más | CON-004, CON-005 | Low |
+| SS-F-02 | Existen exactamente dos niveles de permiso, «empleado» y «RRHH», derivados de la pertenencia a grupos de AD según los claims del token. No hay matriz de roles, ni pantalla de administración de permisos, ni un tercer nivel | Alcance — exclusión del modelo de permisos | Low |
+| SS-F-03 | Ningún requisito ni caso de uso lee la categoría del trabajador para decidir un permiso. La categoría es un atributo que RRHH escribe y todo el mundo lee (FR-010) | Alcance — exclusión del modelo de permisos | Low |
+| SS-F-04 | El acceso al portal solo es posible desde la red corporativa interna. No hay acceso desde fuera | CON-010 | Low |
+| SS-F-05 | El portal no escribe en Active Directory ni edita campos del empleado en ningún sitio. La única escritura sobre una persona es la categoría del trabajador, y va a la base del portal (UC-010) | CON-013, CON-012 | Low |
+| SS-F-06 | Las credenciales y los valores de conexión —issuer, client id, client secret, host LDAP, cuenta de enlace, base DN— viven en configuración y nunca en código | CON-014 | Low |
+
+### Auditoría
+
+NFR-003 fija qué se audita y con qué campos. La distinción entre los dos grupos es una regla, no una preferencia de diseño, y el Tester la verifica por separado.
+
+| Acción auditada | Casos de uso | Campos obligatorios | Volatility |
+|---|---|---|---|
+| Publicar una noticia | UC-005 | Autor y marca de tiempo | Low |
+| Editar una noticia | UC-006 | Autor y marca de tiempo. Cada edición deja su propio registro: el rastro no puede mostrar solo la versión final de algo que decía otra cosa cuando se leyó | Low |
+| Despublicar una noticia | UC-007 | Autor y marca de tiempo. El registro de la noticia se conserva: despublicar la oculta, nunca la borra | Low |
+| Cambiar la categoría de un trabajador | UC-010 | Autor y marca de tiempo | Low |
+| Corregir o insertar un fichaje | UC-009 | Autor, marca de tiempo del acto, **valor anterior** y **motivo** en texto libre | Low |
+
+Solo la corrección de un fichaje guarda valor anterior y motivo. Añadir esos dos campos a las acciones sobre noticias o a la categoría del trabajador contradice NFR-003.
+
+### Licencias
+
+No aplica. El portal es una aplicación interna construida sobre componentes de código abierto y sobre el parque de Windows Server que ya opera Infraestructura (CON-007). Ningún requisito declarado introduce una licencia nueva que gestionar.
+
+### Categoría del trabajador
+
+Es el único campo de una persona que el portal posee: todo lo demás se proyecta de AD en tiempo de lectura (CON-012). Vive en la base del portal como «id de usuario de AD → categoría» y RRHH la asigna o la deja vacía desde la pantalla del directorio (FR-010, UC-010). No es un permiso y ninguna regla del portal la lee para decidir nada (SS-F-03).
+
+Los valores del campo los fija el diseño a medida, que tiene autoridad sobre la capa visual (CON-019): **tiempo completo, tiempo parcial, contratista, becario**. El campo admite quedar vacío y el directorio lo muestra vacío, con el mismo criterio que un atributo ausente de AD (SS-U-08). El conjunto de valores no se amplía por iniciativa del equipo: un valor nuevo es un cambio de alcance, no una decisión de diseño.
+
+### Estados del fichaje en el histórico
+
+El histórico del mes en curso (UC-004) presenta cada día del empleado con su marca de entrada, su marca de salida, las horas computadas y un estado. Un día con las dos marcas está completo; el día en curso con la entrada sellada y sin salida está en progreso; un día cuya marca corrigió o insertó RRHH es una marca corregida y conserva su rastro (UC-009, NFR-003).
+
+Un día que quedó sin salida y ya pasó no lo resuelve el portal: RRHH lo corrige o lo inserta a mano (FR-003, CON-022). Qué ve el empleado a la mañana siguiente en esa situación es una decisión del stakeholder que no pertenece a este ciclo, y por eso este documento no la fija ni la convierte en requisito.
+
 ## Usability
 
 | ID | Requisito | Origen |
