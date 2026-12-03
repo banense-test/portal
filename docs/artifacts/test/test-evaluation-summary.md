@@ -433,7 +433,7 @@ El registro de issues del SCM es la fuente única de defectos, con las etiquetas
 
 **No hay ninguno registrado, y no es un indicador de calidad.** Ningún escenario se ha ejecutado, así que no ha habido ocasión de observar una desviación. Un registro de defectos vacío sobre cero ejecuciones mide la ausencia de pruebas, no la ausencia de defectos, y este documento no lo presenta como buena noticia.
 
-Los seis hallazgos que la revisión de hito de la iteración anterior registró contra el baseline no son defectos de este esfuerzo de prueba: son defectos de contenido de los documentos que los contienen, tienen dueño distinto y se cierran en el registro de hallazgos, no aquí. Ninguno se registró contra el Test Evaluation Summary.
+Los hallazgos que las revisiones de hito anteriores registraron contra el baseline no son defectos de este esfuerzo de prueba: son defectos de contenido de los documentos que los contienen, tienen dueño distinto y se cierran en el registro de hallazgos, no aquí. Ninguno se ha registrado nunca contra el Test Evaluation Summary, y el registro de issues del SCM está vacío en esta iteración: no hay ninguna CR de la que sea dueño esta disciplina.
 
 ### Incidencias
 
