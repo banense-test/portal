@@ -391,7 +391,6 @@ Un mecanismo es la solución común a un problema común. Aquí se nombran por l
 **Un mecanismo deliberadamente ausente: la sincronización.** No hay mecanismo de sincronización, de reconciliación ni de resolución de conflictos, y su ausencia es una decisión, no un hueco: CON-012 hace de AD el sistema de registro y el portal no guarda copia. Un mecanismo de sincronización sería el que un diseño entusiasta añadiría primero —«para que el directorio vaya más rápido»— y es exactamente el que el alcance excluye.
 
 ## Process View
-
 El portal es una aplicación web sin estado entre peticiones. No hay planificador, ni proceso en segundo plano, ni servicio que se despierte solo. Lo único que se ejecuta en paralelo a una petición es la cola de reintento del fichaje, y vive en el navegador.
 
 ```plantuml
@@ -447,8 +446,14 @@ if (¿la clave de idempotencia ya existe?) then (si)
   end note
 else (no)
   :Inserta la marca con la hora del cliente;
-  :Registra el acto en COMP-006;
   :Devuelve 201 con la hora registrada;
+  note right
+    La marca es el registro del acto.
+    NFR-003 no pide rastro de un fichaje
+    normal: solo de la correccion o
+    insercion de RRHH, que ocurre en su
+    propia transaccion (UC-009).
+  end note
 endif
 stop
 @enduml
@@ -459,10 +464,11 @@ stop
 | Aspecto | Lo que hay | Lo que no hay, y por qué |
 |---|---|---|
 | Hilos en el servidor | Los que el runtime de .NET 10 da a las peticiones HTTP | Ningún hilo propio del portal: no hay temporizador, ni cola interna, ni trabajo diferido |
-| Estado entre peticiones | Ninguno. La sesión la representa el token, y el nivel de permiso se deriva en cada petición | Nada que invalidar, nada que se quede viejo, nada que sobreviva a un reinicio |
+| Estado entre peticiones | Ninguno. La sesión la representa el token, y el nivel de permiso se deriva en cada petición | Nada que invalidar, nada que se quede viejo. Es también la razón por la que un reinicio del servidor no pierde lo ya confirmado ni toca la hora de una pulsación pendiente (NFR-002) |
 | Exclusión mutua | La de la base de datos sobre el índice único de la clave de idempotencia | Ningún bloqueo en el proceso: dos pulsaciones simultáneas del mismo empleado se resuelven en la base, no en memoria |
 | Condición de carrera real | Dos pulsaciones del mismo empleado en la misma ventana: son dos actos distintos y no colisionan (FR-011) | La carrera que no existe es la del reintento contra la primera pulsación: la clave es la misma y gana la primera inserción |
 | Proceso en segundo plano | Ninguno | El reintento tiene techo de 5 minutos y dueño en el cliente (CON-022). Un proceso que barriera marcas huérfanas sería alcance que nadie declaró |
+| Unidades de trabajo en una petición | Una escritura de la marca en la ruta de fichar; dos —marca y rastro— en la corrección de RRHH, en la misma transacción | Ninguna escritura de rastro en la ruta de fichar: NFR-003 no la pide y añadirla cargaría el único camino con umbral de 1 s (SS-P-02) |
 | Disponibilidad | Ventana L-V 07:00–19:00 (SS-R-01). El parque, PostgreSQL y la red son de Infraestructura (CON-016) | No hay objetivo de recuperación ni redundancia declarada: una cifra aquí sería inventada (SS-R-08) |
 
 ## Deployment View
