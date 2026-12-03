@@ -100,110 +100,93 @@ No se revisan aquí los juicios que pertenecen a otra lente: la clasificación d
 **Calibración por fase.** Inception: no se exigen realizaciones de caso de uso de negocio, trabajadores ni entidades, porque no hay BUC que realizar. Exigirlas sobre una disciplina inactiva sería un defecto de esta lente, no del proyecto. Lo que sí se exige en Inception es que la inactividad esté fundada en los hechos y que ninguna familia de negocio quede sin destino.
 
 ### Management Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-**Punto de revisión:** LCO, Inception iteración 2. **Lente:** de gestión. **Pregunta:** ¿satisfacen los artefactos, colectivamente, las condiciones para pasar de fase?
+**Actividad:** revisión de hito del ciclo de vida — LCO (Lifecycle Objectives). **Pregunta que responde:** ¿se cumplen los criterios de salida de la fase, con evidencia verificable, para sancionar el paso a Elaboration?
 
-La pregunta no es de calidad técnica —esa es la lente Reviewer y sus hallazgos se leen, no se duplican— ni de aplicabilidad de una disciplina —esa es la lente Business Reviewer—. Es la verificación de que el proyecto puede pasar de fase: que el alcance está acordado, que los riesgos están clasificados con magnitud derivada y no elegida, que el plan no promete lo que el registro de riesgos no sostiene ni omite trabajo que el ledger exige, que la arquitectura candidata existe con su tabla de traza completa, y que el stakeholder sanciona. La sanción es la pregunta que esta lente formula y su respuesta es el registro.
+**Artefactos revisados en su contenido persistido de hoy:** Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Change Request, Iteration Assessment. **Sin leer:** ninguno.
 
-**Los cinco criterios de salida LCO, evaluados uno a uno.**
+**Evidencia distinta de los documentos, consultada directamente:** el grafo de traza (`model_query_traces(COMP-004, upstream)` — ocho aristas, las cuatro `Realizes` sin marca de sospecha; `NFR-001`, `CON-021` y `CON-022` derivando a COMP-004); el ledger de hallazgos de los nueve artefactos que el hito puede alcanzar; y el ledger de Change Request, que no tiene entrada que cubra ninguno de los defectos de este hito.
 
-| # | Criterio | Veredicto | Evidencia verificada |
-|---|---|---|---|
-| LCO-1 | Los stakeholders están de acuerdo en el alcance | **Cumplido** | El stakeholder confirmó el alcance y los objetivos declarados en la iteración 1, y nada en esta iteración los ha movido: los 12 FR se refinan en 10 UC, las exclusiones de la Vision reproducen la lista declarada, y FR-011 y FR-012 quedaron confirmados como requisitos suyos con su marca de derivación retirada. No se re-pregunta lo ya decidido |
-| LCO-2 | El proyecto es viable | **Cumplido** | Los sustitutos eliminan la dependencia de los dos sistemas que el equipo no opera (CON-014), de modo que ninguna etapa espera a un sistema ajeno; el stack está declarado y anclado (.NET 10, Razor Pages, PostgreSQL 18); la arquitectura candidata contiene ADR-001 a ADR-005 con sus alternativas descartadas por la restricción que las prohíbe |
-| LCO-3 | Los riesgos iniciales están identificados y clasificados | **Cumplido** | Ocho riesgos registrados. Recalculé P × I en los ocho contra la banda declarada: R001 9, R002 6, R003 12, R004 12, R005 9, R006 8, R007 6, R008 6 — coinciden los ocho y ninguna magnitud se eligió a mano. Los cuatro Significant llevan la concesión previa de STK-001 citada literalmente. Cero riesgos de disponibilidad, configuración o propiedad de Keycloak y AD (CON-016). La escala se cita ahora a la línea base IARI, que es la fuente que de verdad la sostiene |
-| LCO-4 | Existe roadmap de iteraciones con sus revisiones | **Cumplido con 1 Major abierto** | Siete iteraciones y cuatro revisiones de hito, cada una con criterios de salida propios; cada uno de los cinco AC tiene iteración y evidencia asignadas; ningún ítem lleva tamaño en ninguna unidad y ninguna fecha se proyecta. Defecto: el plan declara el baseline de requisitos preservado porque «ningún hallazgo ni CR lo alcanza», mientras el ledger tiene abierto `Use-Case Model#F1` — ni ítem de trabajo ni criterio de salida lo cierra |
-| LCO-5 | Existe arquitectura candidata | **Cumplido** | `model_get_downstream(NFR-002)` devuelve dos aristas —COMP-006 y COMP-001, ambas `Derives`— donde en la iteración anterior devolvía vacío. `SAD#F1` consta cerrado por la lente que lo emitió, con la arista a la vista y no con la promesa de escribirla. NFR-001 y NFR-003 siguen trazando, y el documento ya no asigna iteraciones, que es del plan |
+**Las ocho comprobaciones que esta lente aplica, y qué las invalida:**
 
-**Cuatro de los cinco criterios se cumplen limpios; el quinto se cumple y el hito no se sanciona.** Lo que retiene la puerta no es un criterio de gestión incumplido sino dos Major abiertos —uno de arquitectura ya corregido y con su arista en el grafo, otro del ledger de casos de uso— más la denegación de sanción del stakeholder. Presentar cuatro de cinco en verde como si el hito estuviera hecho sería confundir el color del cuadro de mando con el veredicto.
+| # | Comprobación | Qué la invalidaría |
+|---|---|---|
+| 1 | La banda de magnitud de cada riesgo es el producto probabilidad × impacto, recalculado y no leído | Que un solo riesgo no caiga en su banda |
+| 2 | Toda evitación nombra la etapa que retira la causa, y una etapa que solo la registra no cuenta | Una evitación que apunte a un documento o a una reunión |
+| 3 | La aceptación de los riesgos Significant consta del stakeholder y no del equipo, con su condición | Una aceptación firmada por un rol del proyecto |
+| 4 | Ninguna etapa, rol ni criterio del plan es trabajo que el proceso no ejecuta en la fase | Un work item, un rol en «Resources» o un criterio de salida que adelante trabajo de otra fase |
+| 5 | Ningún ítem de trabajo lleva tamaño en una unidad que este sistema no mide, y ninguna fecha se proyecta | Horas, días de esfuerzo, persona-semana, puntos, o una fecha calculada |
+| 6 | El plan asigna ítem y criterio de salida a todo defecto que el ledger registre, y no declara preservado un artefacto que un defecto alcance | Una clave del ledger sin ítem, o una afirmación de preservación sobre un artefacto alcanzado |
+| 7 | Ninguna cifra cuantitativa sin fuente o sin marca de suposición, y ninguna proyección de gasto sobre una fase que no ha cerrado | Un pronóstico sin fase cerrada, una línea base inventada, una velocidad por iteración |
+| 8 | Cada criterio de salida LCO se verifica contra la evidencia que lo sostiene, y el criterio que falla se nombra | Aceptar un criterio por la prosa de un artefacto en vez de por su contenido |
+
+**Lo que esta lente no comprueba.** No rejuzga el diseño de la arquitectura, la calidad de la especificación de casos de uso ni la redacción de la Supplementary Specification: cada una tiene su lente y sus hallazgos constan con su dueño. Lo que sí hace es verificar que ningún defecto de otra lente quede sin dueño ni sin trabajo asignado en el plan, porque eso es materia de gestión.
 
 ```plantuml
 @startuml
-title Cumplimiento de los criterios de salida LCO — criterio, veredicto y evidencia verificada (Inception iteracion 2)
+title Cumplimiento de los criterios de salida LCO — Inception, revision de la iteracion 3
 
 hide empty members
-skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
 
-class "LCO-1 · Los stakeholders acuerdan el alcance" as C1 {
-  veredicto : CUMPLIDO
-  evidencia_1 : el stakeholder confirma alcance y objetivos
-  evidencia_2 : 12 FR refinados en 10 UC; CON-023 en espanol
-  evidencia_3 : FR-011 y FR-012 confirmados, marca retirada
+package "Criterios de salida del hito LCO" {
+  class "LCO (1)\nAcuerdo de alcance entre stakeholders" as C1 {
+    resultado : CUMPLIDO
+  }
+  class "LCO (2)\nViabilidad del proyecto" as C2 {
+    resultado : CUMPLIDO
+  }
+  class "LCO (3)\nRiesgos iniciales identificados y clasificados" as C3 {
+    resultado : CUMPLIDO
+  }
+  class "LCO (4)\nRoadmap de iteraciones con sus revisiones" as C4 {
+    resultado : NO CUMPLIDO
+  }
+  class "LCO (5)\nArquitectura candidata y traza de todo requisito" as C5 {
+    resultado : NO CUMPLIDO
+  }
 }
 
-class "LCO-2 · El proyecto es viable" as C2 {
-  veredicto : CUMPLIDO
-  evidencia_1 : sustitutos eliminan la dependencia de sistemas ajenos (CON-014)
-  evidencia_2 : stack declarado y anclado (.NET 10, Razor Pages, PostgreSQL 18)
-  evidencia_3 : arquitectura candidata con ADR-001 a ADR-005
+package "Evidencia que sostiene cada resultado" {
+  class "STK-001 confirmo el alcance declarado\ny FR-011 / FR-012 en Inception It-1;\nla revision de esta iteracion\nno lo ha reabierto" as E1
+  class "Arquitectura candidata que se ejecuta\ncontra sustitutos bajo control (CON-014);\nsin recorte ni aplazamiento de alcance\ny sin tope de gasto (CON-009)" as E2
+  class "Ocho riesgos con magnitud = banda de\nprobabilidad x impacto; cuatro Significant\ncon la aceptacion de STK-001; ninguno\nretirado por decision del equipo" as E3
+  class "Iteration Plan#F2\nDos roadmaps y dos planes finos\nse declaran vigentes a la vez:\nsiete iteraciones y ocho" as E4
+  class "SAD#F5 — la tabla Size and Performance\natribuye a la ruta de fichar una escritura\nde auditoria que ADR-004 declara inexistente.\nEl grafo de traza si esta completo:\ncuatro aristas Realizes de COMP-004\nsin marca de sospecha" as E5
 }
 
-class "LCO-3 · Riesgos identificados y clasificados" as C3 {
-  veredicto : CUMPLIDO — el Minor de esta lente esta cerrado
-  evidencia_1 : 8 riesgos; P x I verificado en los 8
-  evidencia_2 : 4 Significant con la concesion previa de STK-001
-  evidencia_3 : la escala se cita ahora a la linea base IARI
-}
+C1 --> E1
+C2 --> E2
+C3 --> E3
+C4 --> E4
+C5 --> E5
 
-class "LCO-4 · Roadmap de iteraciones con sus revisiones" as C4 {
-  veredicto : CUMPLIDO con 1 Major nuevo
-  evidencia_1 : 7 iteraciones, 4 hitos con criterios propios
-  evidencia_2 : AC-001 a AC-005 cada uno con iteracion y evidencia
-  defecto : Iteration Plan#F2 — la iteracion no cierra Use-Case Model#F1
-}
-
-class "LCO-5 · Arquitectura candidata" as C5 {
-  veredicto : CUMPLIDO
-  evidencia_1 : NFR-002 traza a COMP-006 y COMP-001, verificado en el grafo
-  evidencia_2 : SAD#F1 cerrado por su lente con la arista a la vista
-  evidencia_3 : NFR-001 y NFR-003 trazan desde la iteracion 1
-}
-
-class "SANCION DEL STAKEHOLDER" as SAN {
-  confirmacion_de_alcance : CONFIRMADA
-  sancion_de_avance : se vuelve a solicitar en esta revision
-  orden_vigente : corregir los Major para poder avanzar fase
-}
-
-C1 --> SAN
-C2 --> SAN
-C3 --> SAN
-C4 --> SAN : retiene
-C5 --> SAN
-
-note bottom of C4
-  Un criterio cumplido con un Major abierto
-  que nada cierra no habilita la sancion.
+note bottom of E4
+  El criterio no falla por ausencia de roadmap
+  sino por haber dos. Quien decide la sancion
+  recibe dos totales de iteraciones para la
+  misma pregunta.
 end note
 
-note bottom of SAN
-  La sancion es afirmativa y no se presume
-  por haber corregido defectos.
+note bottom of E5
+  El defecto no es una arista que falte: es una
+  celda que describe dos escrituras donde la
+  decision fija una. Por eso la traza se verifica
+  sobre el grafo y la tabla de rendimiento se juzga
+  contra el ADR, y no al reves.
 end note
 @enduml
 ```
 
-**Procedencia de la autoridad de esta lente.** No es una opinión sobre calidad técnica: es la verificación de que el proyecto puede pasar de fase. Cada afirmación verificable se contrastó contra su dueño real —el ledger de hallazgos para el estado de un hallazgo, el grafo de traza para las aristas, el Risk List para la mitigación, el propio documento para sus identificadores— y ninguna se aceptó por lo que el artefacto dice de sí mismo.
+**Por qué (5) falla aunque el grafo esté completo, y eso importa para no pedir el trabajo equivocado.** El criterio LCO (5) no se cumple por la suma de dos cosas: que todo requisito declarado tenga elemento que lo realiza en la tabla de traza, y que la arquitectura candidata describa hoy el mismo sistema que sus decisiones fijan. La primera se verifica en el grafo y se cumple. La segunda se verifica dentro del documento, y la tabla «Size and Performance» describe dos escrituras en la ruta de fichar donde ADR-004 fija una. Un criterio que exige coherencia entre la decisión y la tabla que la resume no se satisface teniendo razón en la decisión.
 
-**Check-list aplicada por artefacto de gestión.**
-
-| Artefacto | Qué se comprobó | Resultado |
-|---|---|---|
-| Vision | Que ninguna cifra cuantitativa carezca de fuente o de marca de suposición; que las exclusiones no se traten como huecos | PASS — BG-001 se declara no verificable por falta de línea base declarada, que es la respuesta correcta: inventarla habría sido el defecto |
-| Risk List | Que la magnitud sea la banda de la exposición y no una elección; que la escala tenga fuente localizable; que la aceptación de los Significant conste del stakeholder; que toda evitación nombre la etapa que retira la causa | PASS — ocho de ocho magnitudes correctas, escala ya citada a la línea base IARI, cuatro Significant con la concesión de STK-001, R006 y R007 nombran la etapa Designer — Design Model |
-| Iteration Plan | Que ninguna etapa sea trabajo que el proceso no ejecuta en la fase; que ningún ítem lleve tamaño ni ninguna fecha se proyecte; que el plan afirme del riesgo lo mismo que el registro; que el plan no omita trabajo que el ledger exige | FAIL en lo tercero y en lo cuarto — `Iteration Plan#F1` cerrado, `Iteration Plan#F2` abierto |
-| Test Evaluation Summary | Que no declare verificado nada que nadie haya ejecutado y que una tasa sobre cero ejecuciones no se presente como cero | PASS — «una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia» |
-| Development Case | Que declare solo deltas, que no fije tope de gasto y que no use unidades de equipo humano | PASS — sin tope por CON-009, dos relojes nunca sumados, ninguna unidad de persona-semana |
-| Change Request | Que el ledger no duplique el estado vivo del SCM y que severidad y prioridad sean ejes independientes | PASS — el ledger declara el registro vacío y coincide con el tracker; ninguna issue abierta |
-| Use-Case Model | Cobertura: si lo planificado está identificado y si los arquitectónicamente significativos están resueltos | PASS en cobertura — 10 UC para 12 FR, los tres significativos especificados, UC-004 con sus dos escenarios. El Major que lo alcanza es de la lente Reviewer y no se re-registra aquí |
-| Iteration Assessment | Que la evaluación de la iteración no convierta en logro lo que nadie midió | PASS — se lee como registro de la iteración 1; su dueño la escribe en el punto de contacto anterior a este hito y no se le exige describir una iteración que aún no ha cerrado |
-
-**Lo que esta lente no juzga.** No evalúa la forma de los diez casos de uso ni los umbrales de NFR-001 a NFR-003 —es la lente técnica—, ni la aplicabilidad de Business Modeling —es la lente de negocio—. Los defectos marcados `SAD#F1` a `SAD#F4` y `Use-Case Model#F1` pertenecen a la lente Reviewer, que es la que los emitió y la única que puede cerrarlos; aquí se leen como evidencia de los criterios de salida y no se duplican bajo clave propia.
+**Por qué (4) falla aunque exista un roadmap.** El criterio pide un roadmap; el documento declara dos, con siete y ocho iteraciones, y dos planes finos vigentes. La consecuencia no es estética: el stakeholder decide sobre él y el ReviewCoordinator consolida el veredicto sobre él, y los tres reciben dos respuestas a la misma pregunta. El plan incumple además su propio criterio de salida E7, que exige que «exista roadmap de ocho iteraciones», porque el primer roadmap que un lector encuentra declara siete.
 
 ### Review Coordinator lens
 <!-- review: Inception I2 -->
