@@ -5,7 +5,6 @@
 - **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
 
 ## Functionality
-
 ### Seguridad y control de acceso
 
 | ID | Requisito | Origen | Volatility |
@@ -34,6 +33,22 @@ Solo la corrección de un fichaje guarda valor anterior y motivo. Añadir esos d
 ### Licencias
 
 No aplica. El portal es una aplicación interna construida sobre componentes de código abierto y sobre el parque de Windows Server que ya opera Infraestructura (CON-007). Ningún requisito declarado introduce una licencia nueva que gestionar.
+
+### Categoría del trabajador
+
+Es el único campo de una persona que el portal posee: todo lo demás se proyecta de AD en tiempo de lectura (CON-012). Vive en la base del portal como «id de usuario de AD → categoría» y RRHH la asigna o la deja vacía desde la pantalla del directorio (FR-010, UC-010). No es un permiso y ninguna regla del portal la lee para decidir nada (SS-F-03).
+
+Los valores del campo los fija el diseño a medida, que tiene autoridad sobre la capa visual (CON-019): **tiempo completo, tiempo parcial, contratista, becario**. El campo admite quedar vacío y el directorio lo muestra vacío, con el mismo criterio que un atributo ausente de AD (SS-U-08). El conjunto de valores no se amplía por iniciativa del equipo: un valor nuevo es un cambio de alcance, no una decisión de diseño.
+
+### Estados del fichaje en el histórico
+
+El histórico del mes en curso (UC-004) presenta cada día del empleado con su marca de entrada, su marca de salida, las horas computadas y un estado. Un día con las dos marcas está completo; el día en curso con la entrada sellada y sin salida está en progreso; un día cuya marca corrigió o insertó RRHH es una marca corregida y conserva su rastro (UC-009, NFR-003).
+
+Un día que quedó sin salida y ya pasó no lo resuelve el portal: RRHH lo corrige o lo inserta a mano (FR-003, CON-022). Qué ve el empleado a la mañana siguiente en esa situación es una decisión del stakeholder que no pertenece a este ciclo, y por eso este documento no la fija ni la convierte en requisito.
+
+### Aviso de sin conexión
+
+El directorio (UC-003) y las noticias (UC-002) muestran un aviso de «sin conexión» cuando el navegador no alcanza el portal. No se copia nada en local: sin PWA, sin service worker, sin app instalable y sin caché de cliente del directorio ni de las noticias (FR-012). El único dato que el cliente guarda es la pulsación pendiente de fichaje con su clave de idempotencia y su hora sellada (FR-011, SS-I-05).
 
 ## Usability
 
