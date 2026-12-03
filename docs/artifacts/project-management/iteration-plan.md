@@ -203,12 +203,22 @@ El alcance declarado no se recorta ni se aplaza para caber en una estimación: s
 
 ### Iteración siguiente, en construcción — Elaboration iteración 1
 
-Se enuncia en grueso; su plan fino se escribe al cerrar esta iteración, con lo que la revisión LCO decida. Planificarla en detalle ahora sería especulación: no hay arquitectura aprobada ni gasto medido.
+Se enuncia en grueso; su plan fino se escribe al re-sancionar la sanción de hito. Planificarla en detalle ahora sería especulación: no hay arquitectura aprobada ni gasto medido de fase.
 
-- **Objetivo:** que la arquitectura empiece a ejecutarse contra los sustitutos, sosteniendo los tres casos de uso arquitectónicamente significativos.
-- **Casos de uso:** UC-001 (el mecanismo de marca de tiempo del cliente y el reintento idempotente), UC-003 (la proyección de AD sin copia, con los huecos de R001 a la vista) y UC-009 (la forma del rastro de auditoría que NFR-003 exige). Es la selección por riesgo: los cuatro riesgos Significant del Risk List —R001, R003, R004 y R005— tienen su mitigación ejercida en esta iteración, no más tarde.
-- **Riesgos que confronta:** R001, R004 y R005 por ejercitación; R006 y R007 por decisión de diseño en el Design Model; R003 como cola del gate humano que ha de llegar antes del cierre de Elaboration.
-- **Puerta humana:** el feedback de CON-015 ha de llegar antes del cierre de Elaboration; su cola se absorbe con otra iteración si se agota (R003).
+**Objetivo:** que la arquitectura empiece a ejecutarse contra los sustitutos, sosteniendo los tres casos de uso arquitectónicamente significativos. **Casos de uso:** UC-001 (el mecanismo de marca de tiempo del cliente y el reintento idempotente), UC-003 (la proyección de AD sin copia, con los huecos de R001 a la vista) y UC-009 (la forma del rastro de auditoría que NFR-003 exige). La selección es por significación arquitectónica y no cambia.
+
+**Qué se hace con cada riesgo Significant, sin confundir «ejercido» con «retirado».** «Ejercido» significa que la iteración confronta el riesgo con un escenario y lo convierte en un hecho conocido. «Retirado» significa que su causa deja de existir. Ninguno de los cuatro Significant se retira en Elaboration It-1, y el plan no promete lo contrario: tres de los cuatro tienen la causa fijada por una restricción declarada o fuera del control del equipo, y el cuarto se acota en el Risk List, no aquí.
+
+| Riesgo | Magnitud | Estado en el Risk List | Qué hace Elaboration It-1 | Qué NO hace |
+|---|---|---|---|---|
+| R001 — huecos de puesto y extensión en AD | Significant | Aceptado, con mitigación declarada | **Se ejerce:** el directorio de prueba trae puesto y extensión vacíos desde la primera ejecución (CON-014) y UC-003 se prueba contra él antes de construir la UI del directorio | No rellena AD: el relleno es de la organización y el proyecto no escribe en AD (CON-013) |
+| R003 — cola del gate humano de validación (CON-015) | Significant | Aceptado, **sin mitigación del lado del equipo** | **Nada:** la cola no es trabajo del equipo y no se planifica. El equipo no la espera parado —construye y prueba contra sustitutos (CON-014)— y el gate no aparece en esta iteración ni como etapa ni como recurso | No tiene mitigación, y este plan no le atribuye ninguna. Se acota en el Risk List: techo de 14 días de cola, sin estimación. Si retrasa el hito, el remedio es otra iteración |
+| R004 — divergencia entre sustitutos y sistemas reales | Significant | Aceptado, mecanismo fijado por CON-013 y CON-014 | **Se confronta por escenario, con la causa aceptada:** los valores de conexión y los nombres de atributo viven en configuración y nunca en código (SS-F-06), y la prueba corre entera contra los sustitutos | No elimina la divergencia: su causa es que el equipo no opera los sistemas reales. Convierte un fallo tardío en un cambio de configuración |
+| R005 — hora del fichaje sellada por el cliente | Significant | Aceptado, mecanismo fijado por CON-021 | **Se confronta por escenario, con la causa aceptada:** reloj de cliente desviado en la prueba, para que la magnitud del desvío sea un hecho conocido, y la hora sellada conservada a través del reintento | No cambia la regla: que la marca sea la hora del clic y no la de recepción es una regla declarada, y cambiarla no es del equipo |
+
+**Los dos Moderate que Elaboration It-1 evita por decisión de diseño.** R006 (un molde único de auditoría para dos juegos de campos) y R007 (la hora local ambigua del cambio de hora de octubre) se evitan en la etapa **Designer — Design Model**: allí se fijan las dos formas de registro de auditoría y la representación del instante sin ambigüedad, que es el trabajo que retira la causa de cada uno.
+
+**Condición de entrada, no un ítem de trabajo.** Elaboration It-1 no se abre mientras `SAD#F1` siga abierto: el criterio LCO-5 depende de que todo NFR declarado tenga elemento que lo realice en la tabla de traza, y construir sobre una tabla a la que le falta un requisito es construir sobre una promesa. La re-sanción de hito es la única transición que abre la fase.
 
 ## Resources
 
