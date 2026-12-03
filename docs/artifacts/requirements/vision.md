@@ -44,7 +44,7 @@ Dentro del portal: el fichaje de entrada/salida con histórico propio del mes en
 
 ```plantuml
 @startuml
-title Portal del Empleado — frontera del sistema, actores y casos de uso (Inception, iteración 2)
+title Portal del Empleado — frontera del sistema, actores y casos de uso
 
 left to right direction
 skinparam shadowing false
@@ -80,13 +80,13 @@ RRHH --> UC008
 RRHH --> UC009
 RRHH --> UC010
 
-UC003 --> AD : atributos del empleado,\nbajo demanda (CON-006)
+UC003 --> AD : atributos del empleado bajo demanda (CON-006)
 UC001 --> KC : OIDC (CON-004)
 
 note bottom of UC001
   UC-001 incluye FR-011: reintento de la pulsación
   desde el navegador hasta 5 minutos, con marca de
-  tiempo del cliente y clave de idempotencia.
+  tiempo del cliente (CON-021) y clave de idempotencia.
 end note
 
 note bottom of KC
