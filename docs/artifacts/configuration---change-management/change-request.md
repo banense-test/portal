@@ -178,7 +178,6 @@ end note
 ```
 
 ## Decisions and Status
-
 **No hay ningún Change Request abierto.**
 
 Cuando lo haya, cada fila nombra la issue, la sección del artefacto que el cambio toca, el rol que lo tiene y qué cambio se requiere — y esa tabla es la única lista de trabajo pendiente por cambio que cada rol necesita leer.
@@ -186,3 +185,60 @@ Cuando lo haya, cada fila nombra la issue, la sección del artefacto que el camb
 | Issue | Artefacto § sección | Rol dueño | Cambio requerido |
 |---|---|---|---|
 | — | — | — | Ninguno. El registro está vacío: no hay issues abiertas en el tracker del SCM |
+
+### Estado del registro
+
+**Ningún Change Request abierto. El tracker del SCM no contiene issues, en ningún estado.**
+
+| Issue | Artefacto § sección | Rol dueño | Cambio requerido |
+|---|---|---|---|
+| — | — | — | Ninguno |
+
+### Lo que el ledger no recoge, y por qué
+
+Los tres hallazgos que la revisión de este hito deja sin cerrar no son Change Requests y no se abren como issues:
+
+| Hallazgo | Severidad | Artefacto | Dueño del rework |
+|---|---|---|---|
+| `Use-Case Model#F1` | Major | Use-Case Model § Traceability | System Analyst |
+| `Iteration Plan#F2` | Major | Iteration Plan § Iteration Objectives / Fine-Grained Plan / Agent Profile | Project Manager |
+| `Iteration Plan#F1` | Minor | Iteration Plan § Fine-Grained Plan | Project Manager |
+
+Son defectos de contenido en artefactos que aún no están etiquetados, y su dueño los corrige reescribiendo la sección que el hallazgo nombra. Su estado vive en el ledger de hallazgos del Review Record; este documento no lo duplica ni lo resume como si fuera el suyo. En la primera línea base —al cerrar Elaboration It-1— un cambio sobre contenido etiquetado sí entra por aquí, con su issue, su análisis de impacto y su rol dueño.
+
+### Cómo entra un cambio en este registro
+
+```plantuml
+@startuml
+title Admision de un cambio — el orden en que el CCM aplica las reglas
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
+
+start
+:Leer la issue y el artefacto que nombra;
+if (¿repite otra issue abierta\nsobre el mismo artefacto y el mismo cambio?) then (si)
+  :cr:rejected, cerrada;
+  note right: el pedido del stakeholder\nnunca es el duplicado
+elseif (¿el cambio ya esta en ese contenido?) then (si)
+  :cr:complete, cerrada\ncitando artefacto y seccion;
+elseif (¿traza a un elemento declarado?) then (no)
+  :cr:rejected;\nsi es una adicion, se registra como\n[RECOMMENDATION — requires CR];
+else (si)
+  :Analisis de impacto en sus cuatro partes:
+  elementos afectados, coste en las dos monedas,
+  iteracion por nombre, dictamen de arquitectura
+  cuando el cambio la toca;
+  :prioridad asignada por el CCM, por urgencia;
+  :cr:approved + assigned:<rol-kebab>;
+endif
+stop
+
+note bottom
+  Aprobado a mitad de iteracion entra en la
+  SIGUIENTE, salvo priority:critical o priority:high.
+end note
+@enduml
+```
+
