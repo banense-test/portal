@@ -1210,46 +1210,47 @@ end note
 **Acción que queda al dueño del Minor.** El Test Manager retira de «Defects and Incidents» el recuento de hallazgos y de «La fila que cambió, y por qué» y «Conclusions» las oraciones que relatan la corrección anterior, dejando la propiedad que la sección enuncia. Ninguna cifra, ninguna fila de la tabla de objetos de prueba y ningún criterio de entrada cambian.
 
 ### Business Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
 **Veredicto de esta lente: BR-OK-INACTIVE — disciplina NO APLICABLE por §4, sin hallazgo de defecto y sin retención del hito.**
 
 | Artefacto | Disposición desde esta lente |
 |---|---|
-| Development Case | Aprobado; 1 Info sobre la reevaluación de OPTIONAL en Elaboration, sin rework |
+| Development Case | Aprobado; la observación de la iteración 3 cerrada por contenido |
 | Vision | Aprobado |
-| Use-Case Model | Aprobado desde esta lente. El `#F1` que lo alcanzó es de la lente técnica y consta cerrado por ella |
+| Use-Case Model | Aprobado desde esta lente. Sus defectos abiertos son de la lente técnica y constan con su dueño |
 | Supplementary Specification | Aprobado |
-| Glossary | No evaluable: disparador §5.2 no cumplido |
+| Glossary | No evaluable: disparador §5.2 no cumplido, reevaluación comprometida para Elaboration |
 | Casos de uso de negocio, trabajadores y entidades, realizaciones de BUC | No evaluables: disciplina inactiva por `businessProcessLed = false` |
 
-**Lo que esta lente aporta al veredicto del hito, en una frase.** Una confirmación acotada y una negativa explícita: la inactividad de Business Modeling está fundada en los hechos del alcance declarado y no solo declarada en una tabla del Development Case, y su no ejecución no deja ninguna de las siete familias de elemento de negocio sin destino nombrado.
+**Lo que esta lente aporta al veredicto del hito, en una frase.** Una confirmación acotada y una negativa explícita: la inactividad de Business Modeling está fundada en los hechos del alcance declarado y no solo en una tabla del Development Case, y su no ejecución no deja ninguna de las siete familias de elemento de negocio sin destino nombrado.
 
 **Lo que esta lente no dice, para que no se lea de más.** No certifica la calidad de los diez casos de uso, ni los umbrales de NFR-001 a NFR-003, ni la arquitectura candidata, ni el plan, ni el registro de riesgos: esas son las lentes técnica y de gestión, y sus hallazgos abiertos siguen en el ledger con su dueño y su remedio. **Esta lente no cierra el hito ni lo desbloquea: retira su propia objeción, que era ninguna.**
 
 ```plantuml
 @startuml
-title Disposicion de la lente de negocio sobre el hito LCO y lo que aporta al veredicto (Inception, iteracion 3)
+title Disposicion de la lente de negocio sobre el hito LCO y lo que aporta al veredicto (Inception, iteracion 4)
 
 hide empty members
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam classFontStyle bold
+skinparam packageStyle rectangle
 skinparam noteBackgroundColor #FFFBE6
 
 class "VEREDICTO DE ESTA LENTE\nBR-OK-INACTIVE" as V {
   critical : 0
   major : 0
   minor : 0
-  info : 1
+  info : 0
   retiene_la_puerta : no
   sancion : no la emite esta lente
 }
 
 class "APROBADOS DESDE ESTA LENTE" as OK {
-  Development Case — 1 Info, sin rework
+  Development Case — observacion cerrada
   Vision
   Use-Case Model
   Supplementary Specification
@@ -1264,7 +1265,7 @@ class "NO EVALUABLES POR ESTA LENTE" as NA {
 
 class "LO QUE ESTA LENTE NO HACE" as NOT {
   no_registra_hallazgo_de_negocio : no hay defecto de negocio
-  no_reabre_el_major_de_otra_lente : es de la lente tecnica
+  no_reabre_hallazgos_de_otra_lente : tienen su dueno
   no_abre_change_request : nada toca alcance declarado
   no_consolida_el_veredicto : es del ReviewCoordinator
 }
@@ -1275,20 +1276,18 @@ OK --> NOT
 NA --> NOT
 
 note bottom of OK
-  Aprobado aqui no significa sin defectos para
-  el hito: significa sin defecto de negocio.
+  Aprobado aqui no significa sin defectos para el
+  hito: significa sin defecto de negocio.
 end note
 
 note bottom of NOT
-  El Info del Development Case no es defecto:
-  anota la condicion bajo la cual la
-  reevaluacion de OPTIONAL de Elaboration
-  podria cambiar de resultado.
+  Cero registros abiertos de esta lente al cerrar
+  la cuarta iteracion de Inception.
 end note
 @enduml
 ```
 
-**Ninguna duda consecuente abierta desde esta lente.** No se emite `REQUIRES_USER_INPUT`: esta revisión no abre ninguna decisión de alcance, presupuesto, seguridad, frontera de integración ni residencia de datos. El alcance y los objetivos fueron confirmados por el stakeholder en la iteración 1, FR-011 y FR-012 fueron confirmados como suyos, y la sanción de avance se le volvió a preguntar en esta iteración con su respuesta registrada. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya, y esta lente no la reabre ni la convierte en requisito.
+**Ninguna duda consecuente abierta desde esta lente.** No se emite `REQUIRES_USER_INPUT`: esta revisión no abre ninguna decisión de alcance, presupuesto, seguridad, frontera de integración ni residencia de datos. El alcance y los objetivos fueron confirmados por el stakeholder en la iteración 1, FR-011 y FR-012 fueron confirmados como suyos, y la pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya; esta lente no la reabre ni la convierte en requisito.
 
 ### Management Reviewer lens
 <!-- review: Inception I3 -->
