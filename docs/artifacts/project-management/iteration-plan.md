@@ -1,8 +1,7 @@
 ## Document Control
 - **Phase:** Inception
-- **Status:** Plan vigente para Inception iteración 4 — un solo roadmap y un solo plan fino; la sanción de hito no se presume
+- **Status:** Plan vigente para Inception iteración 4 — un solo roadmap, un solo plan fino y una sola numeración de ítems; la sanción de hito no se presume
 - **Milestone Target:** LCO — no alcanzado; el veredicto es del ReviewCoordinator y este plan no lo declara
-
 ## Iteration Objectives
 **Iteración que este plan gobierna: Inception, iteración 4.** En Inception el incremento verificable es el **baseline de requisitos, la lista de riesgos clasificada y la arquitectura candidata**; la iteración no entrega código ejecutable y no lo pretende.
 
