@@ -26,7 +26,7 @@ Este documento es el **ledger** del control de cambios. La unidad de cambio no e
 
 ### Qué cuenta como Change Request y qué no
 
-Un CR existe cuando existe una issue. El defecto que la revisión de hito registra sobre un artefacto es un hallazgo, y su registro es el ledger de hallazgos, no este; su dueño lo corrige en el artefacto, no en una issue. Abrir una issue por cada hallazgo, por cada paso de triaje o por cada disposición de la CCB sería proliferación de estados de ciclo de vida: un cambio es una sola issue desde `cr:logged` hasta `cr:complete` y, mientras no haya issue, el cambio no entra en este ledger.
+Un CR existe cuando existe una issue. El defecto que la revisión de hito registra sobre un artefacto es un hallazgo, y su registro es el ledger de hallazgos del Review Record, no este; su dueño lo corrige en el artefacto, no en una issue. Abrir una issue por cada hallazgo, por cada paso de triaje o por cada disposición de la CCB sería proliferación de estados de ciclo de vida: un cambio es una sola issue desde `cr:logged` hasta `cr:complete` y, mientras no haya issue, el cambio no entra en este ledger.
 
 La frontera que decide cuál de los dos ledgers lleva el caso:
 
@@ -67,7 +67,7 @@ end note
 @enduml
 ```
 
-Consecuencia para el trabajo abierto de este hito: los tres hallazgos que la revisión deja sin cerrar se corrigen reescribiendo la sección del artefacto que los nombra. No hace falta una disposición de la CCB para tocar contenido que todavía nadie ha etiquetado, y una issue abierta para ellos no aportaría control: añadiría un segundo registro del mismo hecho.
+Consecuencia para el trabajo abierto de este hito: los defectos que la revisión deja sin cerrar se corrigen reescribiendo la sección del artefacto que los nombra. No hace falta una disposición de la CCB para tocar contenido que todavía nadie ha etiquetado, y una issue abierta para ellos no aportaría control: añadiría un segundo registro del mismo hecho.
 
 ### Ciclo de vida y flujo de control
 
