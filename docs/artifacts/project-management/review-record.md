@@ -68,13 +68,14 @@
 
 <!-- review: Inception I2 — lente tecnica -->
 
-**Punto de revisión:** LCO, Inception iteración 2. **Lente:** técnica (Requirements, Design y Architecture Reviewer en una sola pasada). **Alcance:** los ocho artefactos del baseline que esta lente juzga, más el estado real del SCM.
+**Punto de revisión:** LCO, Inception iteración 2. **Lente:** técnica (Requirements, Design y Architecture Reviewer en una sola pasada). **Alcance:** los nueve artefactos del baseline que esta lente juzga, más el estado real del SCM.
 
 La pregunta de este punto no es de completitud ni de viabilidad de negocio: es si los artefactos satisfacen colectivamente las condiciones de transición de fase, y si lo que dicen es cierto contra el sistema que describen.
 
 | Artefacto | Por qué esta lente lo juzga | Check-list aplicada |
 |---|---|---|
 | Development Case | Es la ley que gobierna a todos los demás roles | Conformidad con la línea base IARI: roster, propiedad CORE, universo CORE + OPTIONAL, auditoría de los seis disparadores §5.2 contra su condición |
+| Vision | Es el origen de alcance que los requisitos y el modelo consumen | Cifras con fuente o con marca, exclusiones respetadas, pregunta abierta del ciclo dejada fuera, topología de los sistemas externos |
 | Supplementary Specification | Es la fuente de las restricciones que la arquitectura consume | Forma de los requisitos, ausencias declaradas, mecanismos transversales, umbrales declarados |
 | Use-Case Model | Es la cadena de traza en su nivel de negocio | Alcance declarado, forma del caso de uso, tabla de trazabilidad contra el grafo |
 | Software Architecture Document | Es el artefacto que el ítem 4 del plan corrigió, y la entrada de Elaboration | Partición en subsistemas, coherencia con las restricciones, identificadores, trabajo que ningún requisito pide, trazabilidad completa |
@@ -83,7 +84,7 @@ La pregunta de este punto no es de completitud ni de viabilidad de negocio: es s
 | Test Evaluation Summary | Es el consumidor que convierte la traza en objetos de prueba | Verificabilidad sin inflación, ausencias declaradas, coincidencia de lo que afirma de la CI con la CI |
 | Change Request | Es el ledger de trabajo pendiente por cambio | Una issue por CR, ejes de severidad y prioridad, estado del ledger contra el tracker |
 
-**Criterio de entrada, verificado antes de empezar.** El baseline está completo y estable: los ocho artefactos existen en estado Borrador, ninguno tiene una sección en marcador de posición, y el entorno de build está en pie y en verde (`scm_get_build_status`: run 47107336896, success, `main`, commit `fb84eae`). Sin lo último la revisión se habría declarado bloqueada, con independencia de la calidad de los documentos.
+**Criterio de entrada, verificado antes de empezar.** El baseline está completo y estable: los nueve artefactos existen en estado Borrador, ninguno tiene una sección en marcador de posición, y el entorno de build está en pie y en verde (`scm_get_build_status`: run 47107336896, success, `main`, commit `fb84eae`). Sin lo último la revisión se habría declarado bloqueada, con independencia de la calidad de los documentos.
 
 **Método.** Para cada artefacto se aplicó su check-list fila a fila y se registró el veredicto con su evidencia, no una impresión. Los defectos se contrastaron contra el artefacto que tiene la autoridad sobre el elemento —el grafo de traza para las aristas, el tracker del SCM para el estado de las issues, el propio documento para sus identificadores— en lugar de contra la prosa del artefacto que los cita. Dos comprobaciones se hicieron contra el sistema y no contra el texto: la cadena de traza completa (`get_trace_chain`, raíz Business) y el estado del repositorio (`scm_list_pull_requests`, `scm_list_issues`, `scm_get_build_status`).
 
