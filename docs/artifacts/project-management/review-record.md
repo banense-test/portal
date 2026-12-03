@@ -1164,72 +1164,68 @@ La corrección de `SAD#F4` tiene una consecuencia que se registra en el otro sen
 | SCM | Sin pull requests abiertas, sin issues abiertas, CI en verde sobre `main` |
 
 ### Business Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-<!-- review: Inception I1 / BusinessReviewer -->
+<!-- review: Inception I2 -->
 
-**Hallazgos previos de esta lente.** Ninguno. Primera revisión de la lente de negocio sobre el proyecto: `read_artifact_findings` devolvió lista vacía en Development Case, Vision, Use-Case Model y Supplementary Specification. Cero cierres que materializar con `resolve_artifact_finding` en esta iteración.
+**Hallazgos previos de esta lente pendientes de cierre: cero.** Se consultó el registro de hallazgos de los cuatro artefactos donde Business Modeling dejaría rastro —Use-Case Model, Vision, Supplementary Specification y Development Case— y ninguno tiene un hallazgo emitido por `BusinessReviewer`. La iteración 1 de Inception cerró esta lente sin emitir hallazgo alguno, de modo que no hay nada que verificar contra el contenido de hoy ni nada que cerrar con `resolve_artifact_finding`.
 
-**Nada que se pida a otro rol, y por qué.** Esta lente no emite hallazgos y no pide rework. Los cuatro hallazgos abiertos del Reviewer técnico sobre el Software Architecture Document pertenecen a su lente: los cierra su dueño o los re-registra su dueño. Duplicar aquí uno de esos cuatro añadiría una segunda fila al mismo defecto en el panel del stakeholder sin añadir información. Del mismo modo, esta lente no pide producir un Glossary, ni un Business Use Case, ni una realización de negocio: las tres serían peticiones de trabajo que el Development Case no sanciona y que el alcance declarado no justifica.
+**Comprobación de deduplicación.** Ningún defecto de negocio se registra como hallazgo nuevo en esta iteración. El único hallazgo abierto del hito sobre los artefactos de esta lente es `Use-Case Model#F1`, de la lente técnica y con su dueño ya nombrado: no se re-emite aquí bajo clave propia. Un defecto, una fila en el ledger, cerrado por la lente que lo emitió.
 
-**Estado del cierre y del rework.**
+**Acciones que esta lente no ordena, y por qué.** No pide al System Analyst ni al Business Process Analyst ninguna corrección: no hay defecto de negocio que corregir. No pide al Process Engineer revisar el disparador de §4: la clasificación está registrada, es coherente con la prosa del Development Case y se confirma contra los hechos del alcance en esta misma revisión. No pide al Software Architect nada: la arquitectura no es de esta lente y sus hallazgos ya constan con dueño.
+
+**Una acción que sí queda anotada, para que no se pierda en Elaboration.** El disparador de Glossary §5.2 no se cumple hoy, y con razón: el vocabulario del dominio es el corriente de una intranet de RRHH. Pero cuando Elaboration abra, la reevaluación de los seis OPTIONAL debe volver a mirarlo con dos términos que ya exigen precisión y que hoy fijan el alcance y la Supplementary Specification: «categoría del trabajador» —con sus cuatro valores y la posibilidad de quedar vacía— y «noticia destacada». No es un hallazgo ni una orden: es la condición bajo la cual el disparador podría cambiar, y la anota esta lente porque es la única que la mira desde el negocio.
 
 ```plantuml
 @startuml
-title Cierre y rework — estado de la lente de negocio en Inception iteracion 1
+title Ciclo de vida de los hallazgos de esta lente — de la evaluacion al cierre (Inception, iteracion 2)
 
-hide empty members
+hide empty description
 skinparam shadowing false
-skinparam classAttributeIconSize 0
+skinparam state {
+  BackgroundColor #F5F5F5
+  BorderColor #666666
+}
+skinparam noteBackgroundColor #FFFBE6
 
-class "Hallazgos previos de ESTA lente" as PRIOR <<4 artefactos consultados>>
-class "Cierres materializados\nresolve_artifact_finding" as CLOSE <<0>>
-class "Hallazgos nuevos registrados\nrecord_artifact_finding" as NEWF <<0>>
-class "Rework pedido a otro rol" as REWORK <<0>>
-class "Seguimiento de la lente\nproxima iteracion" as FOLLOW <<1>>
+state "Comprobacion de aplicabilidad\n7 criterios sobre el alcance declarado" as COMP
+state "Hallazgo de negocio" as HAL
+state "Registro\nrecord_artifact_finding" as REC
+state "Cierre por esta lente\nresolve_artifact_finding" as CIE
+state "Sin hallazgo\n0 en las cuatro bandas" as SIN
 
-class "Development Case" as A1
-class "Vision" as A2
-class "Use-Case Model" as A3
-class "Supplementary Specification" as A4
+[*] --> COMP
+COMP --> HAL : algun criterio falla
+COMP --> SIN : los siete pasan
+HAL --> REC
+REC --> CIE : el dueno corrige y esta lente verifica
 
-class "Releer la clasificacion §4 y las\ncuatro fuentes si el DC, un CR o\nel alcance declarado pudieran cambiarlas" as F1
+state "Inception iteracion 1" as I1 {
+  state "0 hallazgos emitidos" as I1a
+}
+state "Inception iteracion 2" as I2 {
+  state "0 previos abiertos" as I2a
+  state "0 nuevos emitidos" as I2b
+}
 
-A1 --> PRIOR
-A2 --> PRIOR
-A3 --> PRIOR
-A4 --> PRIOR
+SIN --> I1a
+SIN --> I2b
+I1a --> I2a
 
-PRIOR --> CLOSE
-PRIOR --> NEWF
-NEWF --> REWORK
-FOLLOW --> F1
-
-note right of PRIOR
-  Primera revision de esta lente:
-  lista vacia en los cuatro
-  artefactos consultados.
+note bottom of SIN
+  Un cero que se sostiene dos iteraciones
+  no es una lente que no mira: es una
+  disciplina que no debia ejecutarse.
 end note
 
-note bottom of REWORK
-  Ninguna correccion se pide a otro rol.
-  Los cuatro hallazgos del Reviewer
-  tecnico no se duplican ni se cierran
-  desde aqui.
-end note
-
-note bottom of F1
-  Condicion de reapertura declarada:
-  si business-process-led pasa a true,
-  la disciplina vuelve a trabajar y
-  esta lente audita sus artefactos.
+note right of CIE
+  No se ha ejecutado en esta iteracion
+  porque no habia nada que cerrar.
 end note
 @enduml
 ```
 
-**La única acción de seguimiento de esta lente.** Releer la clasificación §4 registrada y las cuatro fuentes en la revisión de la iteración siguiente, y reabrir el veredicto si cambia alguno de los tres hechos que lo sostienen: la clasificación, el alcance declarado (un proceso de negocio que entre por Change Request) o la existencia de una sección de negocio en el Use-Case Model o en un Glossary que llegue a dispararse.
-
-**La condición que reabriría la disciplina, escrita para que nadie tenga que deducirla.** Si `business-process-led` pasara a `true`, el Business Process Analyst vuelve a trabajar y esta lente audita sus artefactos con los criterios completos de la disciplina: actores de negocio externos a la organización, casos de uso de negocio completos extremo a extremo, realizaciones con trabajadores y entidades, y el puente de derivación a casos de uso de sistema. Hoy ninguno de esos criterios tiene objeto sobre el que aplicarse, y esa es exactamente la afirmación que esta lente sostiene.
+**Lo que esta lente deja constancia de haber verificado y no de haber supuesto.** Que los diez casos de uso tienen FR declarado, que las cinco reglas de negocio declaradas conservan sus cuatro propiedades, que las siete familias de Business Modeling tienen destino conocido, y que el cuarto control del directorio no es alcance añadido. Cada una de esas cuatro verificaciones podía haber fallado; ninguna falló.
 
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
