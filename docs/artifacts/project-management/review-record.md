@@ -930,48 +930,23 @@ end note
 
 ## Resolutions and Actions
 ### Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-#### Cierres materializados en esta revisión
+<!-- review: Inception I4 -->
 
-Dos cierres, los dos por esta lente, cada uno verificado contra el contenido persistido del artefacto y contra el grafo de traza.
+**Tres claves de esta lente cerradas en esta pasada, con el evento de resolución emitido antes que este relato y verificado contra el contenido persistido de cada artefacto.**
 
-[PLAN] artifacts × prior findings of this lens with resolution==null: Use-Case Model: [0], Iteration Plan: [1]. TOTAL: 2.
-[PROGRESS] artifact=Use-Case Model (1/2), finding index=0 (1/2 total), decision=Resolved.
-[PROGRESS] artifact=Iteration Plan (2/2), finding index=1 (2/2 total), decision=Resolved.
-[EXIT] S_RECONCILE complete: closed=2, deferred=0, rejected=0, left-open=0. Total disposed: 2 of 2.
-
-| Clave | Severidad | Qué se verificó | Estado |
+| Clave | Severidad | Qué se comprobó en el artefacto, no en la frase | Evento |
 |---|---|---|---|
-| `Use-Case Model#F1` | Major | La sección «Confirmación de las cuatro aristas `Realizes` de COMP-004» contrasta los cuatro casos de uso contra el contrato vigente del componente, anclada a `SS-F-08`; y el grafo devuelve las cuatro aristas sin marca de sospecha, que era la condición de cierre que el propio hallazgo fijó | Resuelto |
-| `Iteration Plan#F1` | Minor | La frase que afirmaba el estado de `SAD#F1` ya no está; E4 enuncia la propiedad como criterio de salida y el ítem 5 la ejecuta como barrido | Resuelto |
+| `Iteration Plan#F2` (lente técnica) | Major | Un solo roadmap —el de nueve iteraciones— y un solo plan fino —el de Inception It-4—, con once ítems numerados 01 a 11 que el diagrama de Gantt y la tabla comparten literalmente. El barrido no encuentra el roadmap de siete, el de ocho, el plan fino de la iteración 2 ni el de la 3, ni ninguna mención de siete u ocho iteraciones. E3 enuncia la propiedad que lo impide y la tabla de cabecera cita esa misma numeración | Resolved, iteración 4 |
+| `Software Architecture Document#F5` | Major | La celda «Operación de fichar» de «Size and Performance» describe «una sola escritura, la marca, con un índice único que resuelve el reintento sin una segunda pasada». El barrido que la recomendación pedía está hecho: la fila Rendimiento de «Quality», la fila de atomicidad y el párrafo que sigue a la tabla dicen lo mismo. Ninguna banda, umbral ni magnitud cambió | Resolved, iteración 4 |
+| `Test Evaluation Summary#F1` | Minor | El criterio de entrada se ancla en la propiedad del componente y en la decisión que la fija —ADR-004, `SS-F-08`— y no en el estado de un registro; las notas del diagrama que daban por pendiente la confirmación han desaparecido; el documento ya no fija el identificador de ninguna ejecución de CI. El anclaje nuevo pide más, no menos: no caduca cuando el ledger o el grafo se mueven | Resolved, iteración 4 |
 
-#### Trabajo que esta revisión deja abierto, con su dueño
+**Una clave nueva, abierta y no rework.** `Test Evaluation Summary#F2` (Minor, `contained-defect`) se registra en esta pasada: el informe de prueba mantiene un recuento del ledger de hallazgos y relata su propia corrección. Su dueño la corrige en su siguiente turno, después de Critical y Major, y no retiene el hito.
 
-| Clave | Sev. | Artefacto | Dueño del rework | Qué cierra el defecto |
-|---|---|---|---|---|
-| `SAD#F5` | Major | Software Architecture Document | Software Architect | La fila «Operación de fichar» de «Size and Performance» describe una sola escritura, la marca, y el argumento de rendimiento es el que ADR-004 sostiene. Comprobación de cierre: ninguna línea del documento atribuye a la ruta de fichar una escritura en COMP-006, y la tabla coincide con ADR-004, con la tabla de mecanismos y con la tabla de Quality |
-| `Iteration Plan#F2` | Major | Iteration Plan | Project Manager | Queda un solo roadmap y un solo plan fino en el documento: el de ocho iteraciones y el de la iteración 3. Comprobación de cierre: ninguna sección titulada «Roadmap grueso» ni «Iteración en curso» aparece dos veces, y ninguna mención de siete iteraciones sobrevive fuera del historial de commits |
-| `Test Evaluation Summary#F1` | Minor | Test Evaluation Summary | Test Manager | La regla del criterio de entrada se enuncia sin dar por pendiente una confirmación ya producida, y la cita de la CI es la vigente o se sustituye por la remisión a la CI del proyecto. No retiene el hito y se corrige después de los Major |
+**Ninguna clave se deja sin tocar.** Las tres que el Work Order nombraba quedan cerradas; ninguna se re-registra bajo su `findingKey` porque ninguna persiste.
 
-**Los dos Major se cierran en el mismo paso y se verifican juntos, pero no se compensan.** Son contradicciones independientes en dos documentos distintos, y cada una la cierra la lente que la emitió. El del SAD es una celda de una tabla que contradice una decisión tomada; el del plan es la coexistencia de dos versiones del mismo documento. Corregir el uno no toca el otro, y ninguna de las dos correcciones mueve una línea de alcance declarado.
-
-**Precedencia del rework, y por qué en ese orden.** El `SAD#F5` va primero porque lo consume un rol que ya construyó su criterio contra la versión correcta: el Test Evaluation Summary declara expresamente que un escenario que dé por hecha una segunda escritura mide dos componentes como si fueran uno. El `Iteration Plan#F2` va después porque lo que el stakeholder y el Management Reviewer leen para decidir la sanción es el plan, y hoy reciben dos totales de iteraciones. El Minor va al final porque no lo consume ningún rol.
-
-#### Lo que esta lente aprobó y no convirtió en hallazgo
-
-| Artefacto | Lo que se verificó |
-|---|---|
-| Use-Case Model | Los diez casos de uso citan un FR declarado y ninguno lleva una cita entre comillas en el hueco de origen; los dos mecanismos transversales siguen fuera del modelo; UC-004 sigue siendo un caso con dos escenarios y no dos casos de uso |
-| Supplementary Specification | `SS-F-08` es una regla declarada y verificable, y es lo que hace comprobable el cierre de `Use-Case Model#F1`; `SS-P-04` y `SS-R-08` son dos ausencias declaradas con su razón, no huecos |
-| Development Case | Los seis disparadores §5.2 auditados uno a uno contra su condición; ninguno disparado, y los que dependen de fase se reevalúan al abrir Elaboration. Ningún disparador injustificado |
-| Risk List | Las ocho filas de trazabilidad contrastadas contra el grafo: coinciden una a una y usan `Traza hacia` solo para `DependsOn` |
-| Change Request | El ledger declara el registro vacío y el tracker lo confirma; ninguno de los tres hallazgos de esta revisión abre una Change Request porque ninguno toca alcance |
-| SCM | Sin pull requests abiertas que disponer, sin código de producción en Inception, y la CI en verde sobre `main` |
-
-#### Lo que esta lente no deja abierto
-
-Ninguna duda consecuente. Ninguno de los tres hallazgos exige una decisión que solo el stakeholder pueda tomar: no tocan alcance, presupuesto, seguridad, frontera de integración ni residencia de datos. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión del stakeholder, y esta lente no la reabre.
+**Qué no se abre.** Ningún hallazgo nuevo sobre Vision, Use-Case Model, Supplementary Specification, Risk List, Development Case, Change Request o Iteration Assessment: evaluados contra su checklist, ninguno presenta defecto que esta lente pueda declarar. La ausencia de hallazgo es la aprobación desde esta lente, y el silencio no se convierte en una fila de la tabla.
 
 ### Business Reviewer lens
 <!-- review: Inception I3 -->
