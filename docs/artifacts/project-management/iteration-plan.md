@@ -1,8 +1,7 @@
 ## Document Control
-
 - **Phase:** Inception
-- **Status:** Borrador para revisión de hito
-- **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
+- **Status:** Plan de la iteración 1 ejecutado y cerrado su turno de evaluación; el plan fino de Elaboration It-1 enunciado en grueso espera a la re-sanción de hito
+- **Milestone Target:** LCO — no alcanzado; el veredicto del ReviewCoordinator es iteración requerida y este documento no declara ninguna fase abierta
 
 ## Iteration Objectives
 
