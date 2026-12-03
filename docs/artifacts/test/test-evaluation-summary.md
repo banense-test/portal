@@ -363,18 +363,19 @@ Una sola cosa cambia en el contenido de esta disciplina, y no nace de un hallazg
 | El criterio de entrada a la ejecución | Enunciado sin declarar su estado | Enunciado con el estado de esta iteración: no se cumple y no se espera que se cumpla | Una entrada que se lee como cumplida cuando no lo está es la primera pieza de una prueba fingida |
 
 ## Defects and Incidents
-
 ### Fuente autoritativa
 
 El registro de issues del SCM es la fuente única de defectos, con las etiquetas de `docs/CONTRIBUTING.md` §2 (`nature:defect`, `severity:*`, `priority:*`, `assigned:<rol>`). Este documento no mantiene ningún recuento paralelo: un recuento en dos sitios deja de coincidir el día en que alguien cierra una issue.
 
 ### Defectos
 
-**No se ha levantado ninguno, y no es un indicador de calidad.** Ningún escenario se ha ejecutado, así que no ha habido ocasión de observar una desviación. Un registro de defectos vacío sobre cero ejecuciones mide la ausencia de pruebas, no la ausencia de defectos, y este documento no lo presenta como buena noticia.
+**No hay ninguno registrado, y no es un indicador de calidad.** Ningún escenario se ha ejecutado, así que no ha habido ocasión de observar una desviación. Un registro de defectos vacío sobre cero ejecuciones mide la ausencia de pruebas, no la ausencia de defectos, y este documento no lo presenta como buena noticia.
+
+Los seis hallazgos que la revisión de hito de la iteración anterior registró contra el baseline no son defectos de este esfuerzo de prueba: son defectos de contenido de los documentos que los contienen, tienen dueño distinto y se cierran en el registro de hallazgos, no aquí. Ninguno se registró contra el Test Evaluation Summary.
 
 ### Incidencias
 
-**Ninguna incidencia bloqueante del esfuerzo de prueba.** Los dos recursos que podrían bloquearlo están resueltos antes de que la ejecución empiece:
+**Ninguna incidencia bloqueante del esfuerzo de prueba.** Los tres recursos que podrían bloquearlo están sin resolver por diseño: son trabajo de Elaboration y así están declarados en el Iteration Plan.
 
 | Recurso | Estado que necesita la prueba | Quién lo resuelve |
 |---|---|---|
@@ -382,7 +383,9 @@ El registro de issues del SCM es la fuente única de defectos, con las etiquetas
 | Directorio de prueba con huecos de puesto y extensión | Existir con esos huecos desde la primera ejecución | El equipo (CON-014, R001) |
 | Arnés de prueba en `tests/` | Un proyecto de prueba que la CI ejecute | Entra con la selección de paquetes de Elaboration |
 
-Ninguna de las tres está hoy en pie, y por eso la prueba de esta iteración no ha ejecutado nada. Ninguna de las tres es un bloqueo del hito: son trabajo de Elaboration y están declaradas en el Iteration Plan.
+Ninguna de las tres está hoy en pie, y por eso la prueba de esta iteración no ha ejecutado nada. Ninguna es un bloqueo del hito: el incremento de esta iteración es el baseline corregido y no un ejecutable.
+
+**Las tres se declaran como carencia con dueño, no como riesgo nuevo.** Su existencia está en el Risk List cuando corresponde cubrirla (R004 y R001) y en el Iteration Plan cuando es trabajo de otra iteración. Levantar aquí un riesgo de arnés sería duplicar un riesgo que ya tiene dueño y una mitigación declarada.
 
 ## Conclusions
 
