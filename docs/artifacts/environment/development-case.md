@@ -162,7 +162,7 @@ stop
 
 | Disciplina | Delta operativo en este proyecto |
 |---|---|
-| Requirements | Diez casos de uso de sistema, uno por proceso declarado; tres se especifican en Inception por ser los arquitectónicamente significativos: UC-001 ← FR-001, UC-002 ← FR-004, UC-003 ← FR-009. Un mecanismo transversal —el reintento del fichaje— no es un caso de uso: vive en la Supplementary Specification y se incluye desde UC-001. |
+| Requirements | Diez casos de uso, uno por proceso declarado. En Inception se especifican UC-001, UC-003 y UC-009 —los arquitectónicamente significativos— y UC-004, el primero con dos escenarios; el resto queda identificado y se detalla en Elaboración. Un mecanismo transversal —el reintento del fichaje— no es un caso de uso: vive en la Supplementary Specification y se incluye desde UC-001. |
 | Analysis & Design | Sin Data Model: el dato persistido es pequeño y vive en el Design Model. La vista de despliegue sitúa Keycloak y AD dentro de la red corporativa (CON-005); el dato del empleado no se copia a la base de datos (CON-012). |
 | Implementation | Los sustitutos se configuran, nunca se codifican (CON-014). La CI del proveedor aloja build y pruebas, nunca datos ni credenciales de producción, y nunca despliega (CON-008). |
 | Test | Cada iteración incluye: escenario de corte de red y reintento hasta cinco minutos con marca de tiempo del cliente y rechazo de duplicados (AC-005, CON-021, CON-022); escenario de primer uso sin formación previa (AC-004, R002); medición de carga de página y de la operación de fichar contra los umbrales declarados (NFR-001), siempre contra sustitutos. |
