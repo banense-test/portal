@@ -1,8 +1,11 @@
 ## Document Control
-
 - **Phase:** Inception
 - **Status:** Borrador para revisión de hito
 - **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
+- **Alcance de esta iteración:** las nueve categorías FURPS+ están cubiertas y ninguna queda en blanco: Functionality (seguridad, auditoría, licencias, categoría del trabajador, estados del fichaje), Usability, Reliability, Performance, Supportability, Design Constraints, Interfaces y Applicable Standards.
+- **Umbrales:** SS-P-01 a SS-P-03 reproducen los valores declarados en NFR-001 y AC-003. SS-P-04 y SS-R-08 son ausencias declaradas como tales, no huecos por rellenar: el stakeholder no fijó esos umbrales y el documento no los inventa.
+- **Regla de auditoría:** SS-F-08 declara la lectura de NFR-003 sobre la que se contrastan los casos de uso y contra la que la arquitectura construye COMP-004 y COMP-006.
+- **Pregunta fuera de ciclo:** qué ve el empleado la mañana siguiente a un fichaje sin salida no se decide aquí y no se convierte en requisito.
 
 ## Functionality
 ```plantuml
