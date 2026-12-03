@@ -5,7 +5,6 @@
 - **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
 
 ## Test Scope
-
 ### Misión de Evaluación — Inception, iteración 1
 
 **Propósito.** Determinar si el baseline que esta iteración produce es *evaluable*: si cada requisito declarado se puede verificar contra los sustitutos que el equipo controla, con qué evidencia y en qué iteración. No es una misión de verificación del producto, porque en Inception no hay producto que verificar.
@@ -77,6 +76,110 @@ Cuatro reglas gobiernan la prueba de todo el proyecto. Ninguna es una preferenci
 
 **Los dos grupos de auditoría se prueban por separado, y esa separación es una prueba en sí misma.** NFR-003 exige autor y marca de tiempo para publicar, editar y despublicar una noticia y para cambiar la categoría de un trabajador, y exige **además** valor anterior y motivo solo para la corrección de un fichaje. Se escriben casos distintos para los dos grupos de modo que rellenar valor anterior donde no toca sea un fallo visible y no una comodidad. Es cómo R006 se detecta en la prueba y no en producción.
 
+### Riesgos del Risk List que la prueba tiene que confrontar
+
+Los identificadores y las magnitudes son los del Risk List y no se reenumeran aquí. Esta tabla declara **qué escenario ejerce cada riesgo y en qué iteración**. Ejercer un riesgo no es retirarlo: un escenario convierte un riesgo en un hecho conocido, y la causa solo desaparece cuando la etapa que la produce la elimina.
+
+**En Inception iteración 2 no se ejerce ninguno.** No hay ejecutable, así que ninguno de los escenarios de esta tabla se ha corrido y ninguno de estos riesgos se declara confrontado. La columna de iteración es el compromiso de cuándo se ejerce, no un registro de algo ocurrido.
+
+| Riesgo | Cómo lo confronta la prueba | Iteración en que se ejerce |
+|---|---|---|
+| R001 — huecos de puesto y extensión en AD | El directorio de prueba trae entradas con puesto y extensión vacíos desde la primera ejecución; el escenario exige que el campo se muestre vacío sin ocultar al compañero (SS-U-08) | Elaboration It-1 |
+| R002 — adopción del fichaje (propietario: Test Manager) | Escenario de primer uso sin instrucción previa; si el escenario necesita explicación, el defecto está en la pantalla | Desde Elaboration It-1, en cada iteración |
+| R004 — divergencia entre sustitutos y sistemas reales | Los valores de conexión se leen de configuración, no de código; el escenario de login corre contra el emisor de prueba y el de directorio contra el directorio de prueba, sin ningún valor real | Desde Elaboration It-1 |
+| R005 — hora del fichaje sellada por el cliente | Escenario de reloj de cliente desviado, para que la magnitud del desvío sea un hecho conocido; la hora sellada debe sobrevivir al reintento | Desde Elaboration It-1, en cada iteración |
+| R006 — un molde único para dos juegos de campos | Casos separados para los dos grupos de auditoría; valor anterior o motivo presentes donde NFR-003 no los pide se registra como defecto | Elaboration It-1 (corrección de fichaje) y Construction It-1 (noticias y categoría) |
+| R007 — hora local ambigua en el cambio de hora | Una marca en la hora repetida de octubre, exportada al CSV; dos marcas del mismo empleado no pueden quedar indistinguibles | Construction It-2 |
+
+**Lo que la prueba no puede tocar, y no es un hueco.** La disponibilidad, la configuración y la propiedad de Keycloak y de AD no se prueban: son de Infraestructura y no se registran como riesgos de este proyecto (CON-016). Lo que sí se prueba es que cada caso de uso funcione correctamente contra los sustitutos.
+
+### Recursos
+
+| Recurso | Qué es | Por qué es suficiente | Qué no se aporta, y por qué |
+|---|---|---|---|
+| Emisor OIDC de prueba | Sustituto de Keycloak, que el equipo controla | Es la única forma de probar el login sin depender de la operación del sistema real (CON-014). El cliente OIDC del portal ya está registrado en Keycloak, así que la forma del login se puede contrastar cuando llegue la validación de CON-015 | Ningún entorno de identidad adicional: no hay un tercer nivel de permiso que probar (SS-F-02) |
+| Directorio de prueba | Sustituto de AD, con los atributos declarados y entradas con puesto y extensión vacíos | Ejerce R001 del lado del equipo antes de que aparezca con datos reales | Ninguna copia del directorio real: el dato del empleado no se copia a ningún sitio (CON-012) |
+| CI del proveedor SCM | Ejecuta build y pruebas; nunca guarda datos ni credenciales de producción y nunca despliega (CON-008) | Es el único arnés de ejecución que el proyecto necesita y ya está declarado por el Integrator | Ningún entorno de preproducción ni de staging: la CI no despliega y el portal se ejecuta en un único destino |
+| Roles de prueba | Test Designer, Tester y Test Analyst, según el perfil del Iteration Plan | La prueba de Inception es de un solo rol; los otros tres entran con el primer ejecutable en Elaboration | Ningún rol de prueba adicional: `real-time-system = false` apaga al Capsule Designer y no hay prueba de tiempo real |
+
+**No hay cifra de gasto ni de tamaño.** CON-009 no declara presupuesto de tokens y prohíbe al equipo fijar uno; el alcance no se recorta ni se aplaza para caber en una estimación. La intensidad de Test en Inception es Low según el Development Case, y el primer pronóstico de gasto se escribe cuando una fase cierre con gasto medido.
+
+**Un solo entorno, y esa es la justificación.** No hay entorno de integración separado del de prueba porque no hay nada que integrar entre procesos: es una aplicación web única sobre un almacén único (ADR-001, ADR-005). Añadir entornos multiplicaría los sitios donde los sustitutos pueden divergir de los reales, que es exactamente R004.
+
+### Criterios de entrada y de salida del esfuerzo de prueba
+
+Cualitativos en esta fase: no se declaran umbrales numéricos, y fijarlos ahora sería inventar cifras que nadie declaró.
+
+| | Criterio |
+|---|---|
+| **Entrada a la ejecución** | Los sustitutos existen y responden, y el build de la CI compila el árbol. Sin lo primero la prueba se declara bloqueada y se escala en el mismo turno |
+| **Entrada a la ejecución** | El caso de uso que se va a probar está especificado: un escenario se ejecuta contra un flujo escrito, no contra una idea del flujo |
+| **Salida aceptable** | La Misión de Evaluación de la iteración se cumple, con los escenarios obligatorios ejecutados y sus resultados registrados |
+| **Salida aceptable** | Ningún defecto `severity:blocker` ni `severity:major` de los escenarios probados queda abierto sobre alcance declarado |
+| **No es criterio de salida** | Cero defectos, o un porcentaje de éxito del 100 %. Es el anti-patrón de la perfección: el criterio es la misión cumplida, no la ausencia de hallazgos |
+
+**La entrada a la ejecución de esta iteración no se cumple y no se espera que se cumpla.** No hay caso de uso implementado que ejecutar; la prueba de esta iteración es de lectura del baseline. Los criterios de arriba gobiernan la ejecución a partir de Elaboration It-1 y se enuncian aquí para que la primera iteración con ejecutable no los improvise.
+
+### Misión de Evaluación — Inception, iteración 2
+
+**Propósito.** Determinar si el baseline **corregido** de esta iteración se puede ejecutar como plan de prueba: para cada requisito declarado, qué elemento del baseline responde por él y qué escenario y qué sustituto lo ejercen. En Inception iteración 1 la misión fue responder *si cada requisito es verificable*. Esta iteración baja un nivel: de «verificable, sí o no» a «verificable contra este elemento y este escenario, o no hay objeto de prueba».
+
+**Enfoque.** La prueba se ejerce sobre lo revisable, no sobre lo ejecutable. El incremento de esta iteración es el baseline corregido — requisitos, riesgos clasificados y arquitectura candidata — y no un ejecutable. La única evidencia de ejecución que existe sigue siendo la de la CI (CON-008).
+
+**Alcance.** Los 12 requisitos funcionales y los 3 NFR, cada uno con el elemento que lo realiza o del que deriva, y los 5 criterios de aceptación con su método de evidencia. Nada nuevo: esta iteración no añade alcance y la misión no lo busca.
+
+**Recursos.** Los sustitutos (emisor OIDC de prueba y directorio de prueba, CON-014) y la CI del proveedor SCM. Un solo entorno; su justificación está en «Recursos» más abajo.
+
+**Monitorización.** El registro de issues del SCM es la fuente autoritativa de defectos y el resultado de la CI la señal de integridad. Este documento no mantiene un recuento paralelo de ninguno de los dos.
+
+**Lo que esta misión NO es.** No es un criterio de aceptación del producto y no sustituye a AC-001 a AC-005. Una misión de evaluación cumplida en Inception no declara verificado nada que nadie haya ejecutado, y esta iteración no ejecuta nada del producto.
+
+**Por qué la misión cambia de iteración 1 a iteración 2.** La primera iteración evaluó la verificabilidad leyendo los requisitos y los casos de uso: era lo único que existía. Esta iteración tiene además una tabla de trazabilidad de arquitectura que nombra, requisito por requisito, qué componente lo realiza o de qué restricción deriva. Sin leerla, la prueba de Elaboration It-1 heredaría quince declaraciones de verificabilidad sin objeto: «NFR-001 es verificable» no dice contra qué se mide ni quién responde de su umbral.
+
+```plantuml
+@startuml
+title Mision de evaluacion de Inception iteracion 2 — del baseline corregido al veredicto de testabilidad
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
+
+start
+:Recibir el baseline de la iteracion;
+note right
+  El incremento de esta iteracion no es
+  codigo ejecutable: es el baseline de
+  requisitos, riesgos y arquitectura
+  candidata sobre el que se re-sanciona.
+end note
+:Partir de los 15 requisitos declarados\ny de los 5 criterios de aceptacion;
+while (quedan requisitos por evaluar?) is (si)
+  :Localizar en la tabla de trazabilidad del SAD\nel elemento que lo realiza o del que deriva;
+  if (hay elemento que responde?) then (si)
+    if (hay escenario y sustituto\ndonde ejecutarlo?) then (si)
+      :Listo para ejecutar:\nelemento, escenario y sustituto nombrados;
+    else (no)
+      :Carencia de arnes declarada,\ncon la iteracion que lo aporta;
+    endif
+  else (no)
+    :Defecto de testabilidad:\nel requisito no tiene objeto de prueba;
+  endif
+endwhile (no)
+:Comparar con lo que It-1 declaro verificable\ny registrar solo lo que cambio, con su causa;
+if (la mision se cumple?) then (si)
+  :Veredicto: el baseline es ejecutable como plan de prueba;
+else (no)
+  :Veredicto: no lo es, con el requisito\nsin objeto de prueba nombrado;
+endif
+:Registrar el resultado aqui y los defectos\nen el registro de issues del SCM;
+stop
+@enduml
+```
+
+### Ciclo de vida de un defecto
+
+Un defecto tiene estados y transiciones, y el estado vive en el registro del SCM, no en la prosa de este documento.
+
 ```plantuml
 @startuml
 title Ciclo de vida de un defecto — del hallazgo al cierre en el registro SCM
@@ -123,46 +226,6 @@ note bottom of Reabierto
 end note
 @enduml
 ```
-
-### Riesgos del Risk List que la prueba tiene que confrontar
-
-Los identificadores y las magnitudes son los del Risk List y no se reenumeran aquí. Esta tabla solo declara **qué escenario los ejerce**: un riesgo cuya mitigación no se ejecuta en la prueba no se ha mitigado.
-
-| Riesgo | Cómo lo confronta la prueba | Iteración en que se ejerce |
-|---|---|---|
-| R001 — huecos de puesto y extensión en AD | El directorio de prueba trae entradas con puesto y extensión vacíos desde la primera ejecución; el escenario exige que el campo se muestre vacío sin ocultar al compañero (SS-U-08) | Elaboration It-1 |
-| R002 — adopción del fichaje (propietario: Test Manager) | Escenario de primer uso sin instrucción previa; si el escenario necesita explicación, el defecto está en la pantalla | Desde Elaboration It-1, en cada iteración |
-| R004 — divergencia entre sustitutos y sistemas reales | Los valores de conexión se leen de configuración, no de código; el escenario de login corre contra el emisor de prueba y el de directorio contra el directorio de prueba, sin ningún valor real | Desde Elaboration It-1 |
-| R005 — hora del fichaje sellada por el cliente | Escenario de reloj de cliente desviado, para que la magnitud del desvío sea un hecho conocido; la hora sellada debe sobrevivir al reintento | Desde Elaboration It-1, en cada iteración |
-| R006 — un molde único para dos juegos de campos | Casos separados para los dos grupos de auditoría; valor anterior o motivo presentes donde NFR-003 no los pide se registra como defecto | Elaboration It-1 (corrección de fichaje) y Construction It-1 (noticias y categoría) |
-| R007 — hora local ambigua en el cambio de hora | Una marca en la hora repetida de octubre, exportada al CSV; dos marcas del mismo empleado no pueden quedar indistinguibles | Construction It-2 |
-
-**Lo que la prueba no puede tocar, y no es un hueco.** La disponibilidad, la configuración y la propiedad de Keycloak y de AD no se prueban: son de Infraestructura y no se registran como riesgos de este proyecto (CON-016). Lo que sí se prueba es que cada caso de uso funcione correctamente contra los sustitutos.
-
-### Recursos
-
-| Recurso | Qué es | Por qué es suficiente | Qué no se aporta, y por qué |
-|---|---|---|---|
-| Emisor OIDC de prueba | Sustituto de Keycloak, que el equipo controla | Es la única forma de probar el login sin esperar al sistema real (CON-014). El cliente OIDC del portal ya está registrado en el Keycloak real, así que la forma del login se puede contrastar cuando llegue la validación de CON-015 | Ningún entorno de identidad adicional: no hay un tercer nivel de permiso que probar (SS-F-02) |
-| Directorio de prueba | Sustituto de AD, con los atributos declarados y entradas con puesto y extensión vacíos | Ejerce R001 del lado del equipo antes de que aparezca con datos reales | Ninguna copia del directorio real: el dato del empleado no se copia a ningún sitio (CON-012) |
-| CI del proveedor SCM | Ejecuta build y pruebas; nunca guarda datos ni credenciales de producción y nunca despliega (CON-008) | Es el único arnés de ejecución que el proyecto necesita y ya está declarado por el Integrator | Ningún entorno de preproducción ni de staging: la CI no despliega y el portal se ejecuta en un único destino |
-| Roles de prueba | Test Designer, Tester y Test Analyst, según el perfil del Iteration Plan | La prueba de Inception es de un solo rol; los otros tres entran con el primer ejecutable en Elaboration | Ningún rol de prueba adicional: `real-time-system = false` apaga al Capsule Designer y no hay prueba de tiempo real |
-
-**No hay cifra de gasto ni de tamaño.** CON-009 no declara presupuesto de tokens y prohíbe al equipo fijar uno; el alcance no se recorta ni se aplaza para caber en una estimación. La intensidad de Test en Inception es Low según el Development Case, y el primer pronóstico de gasto se escribe cuando una fase cierre con gasto medido.
-
-**Un solo entorno, y esa es la justificación.** No hay entorno de integración separado del de prueba porque no hay nada que integrar entre procesos: es una aplicación web única sobre un almacén único (ADR-001, ADR-005). Añadir entornos multiplicaría los sitios donde los sustitutos pueden divergir de los reales, que es exactamente R004.
-
-### Criterios de entrada y de salida del esfuerzo de prueba
-
-Cualitativos en esta iteración: la fase no declara umbrales numéricos, y fijarlos ahora sería inventar cifras que nadie declaró.
-
-| | Criterio |
-|---|---|
-| **Entrada a la ejecución** | Los sustitutos existen y responden, y el build de la CI compila el árbol. Sin lo primero la prueba se declara bloqueada y se escala en el mismo turno |
-| **Entrada a la ejecución** | El caso de uso que se va a probar está especificado: un escenario se ejecuta contra un flujo escrito, no contra una idea del flujo |
-| **Salida aceptable** | La Misión de Evaluación de la iteración se cumple, con los escenarios obligatorios ejecutados y sus resultados registrados |
-| **Salida aceptable** | Ningún defecto `severity:blocker` ni `severity:major` de los escenarios probados queda abierto sobre alcance declarado |
-| **No es criterio de salida** | Cero defectos, o un porcentaje de éxito del 100 %. Es el anti-patrón de la perfección: el criterio es la misión cumplida, no la ausencia de hallazgos |
 
 ## Test Summary
 
