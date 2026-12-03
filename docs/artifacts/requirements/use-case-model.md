@@ -231,6 +231,8 @@ stop
 
 **Regla de negocio aplicable** — CON-012: el dato del empleado se lee de AD bajo demanda y nunca se copia a la base del portal; solo se guarda «id de usuario de AD → categoría del trabajador».
 
+**Criterio de búsqueda que añade el diseño, no FR-009.** El diseño a medida incluye, junto al nombre, el departamento y la oficina, un filtro por categoría del trabajador (CON-019). No es una capacidad nueva: filtra sobre un campo que el propio portal posee en lugar de proyectar de AD, y no amplía el actor ni el resultado del caso de uso. Se implementa porque el diseño es obligatorio (CON-019), y el Tester debe cubrirlo además de los tres criterios de FR-009. FR-009 no enumera la categoría entre los criterios de búsqueda y este documento no lo corrige: lo que hace es dejar escrito de dónde sale el cuarto control, para que no llegue al código sin traza.
+
 ```plantuml
 @startuml
 title UC-003 Buscar Compañeros en el Directorio — proyección de AD y aviso sin conexión (FR-009, FR-012, CON-012)
