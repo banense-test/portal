@@ -108,7 +108,7 @@ La iteración añadida no compra alcance ni adelanta trabajo de otra fase: compr
 
 ### Iteración en curso — Inception iteración 2, plan fino
 
-Los ítems de trabajo son las etapas que el proceso ejecuta en Inception, cada una con el rol que la posesiona. Esta iteración **no rehace el baseline**: lo que ningún hallazgo ni ninguna orden del stakeholder alcanza se preserva tal como está, y el trabajo se concentra en los seis hallazgos abiertos y en volver a someter la sanción. **Ningún ítem de trabajo lleva tamaño**, ni en horas, ni en días, ni en persona-semana, ni en puntos: la fase no tiene gasto medido del que pronosticar, y CON-009 no solo no declara presupuesto en tokens sino que prohíbe al equipo fijar uno. La unidad del eje del diagrama es el orden, no la duración.
+Los ítems de trabajo son las etapas que el proceso ejecuta en Inception, cada una con el rol que la posee. Esta iteración **no rehace el baseline**: lo que ningún hallazgo ni ninguna orden del stakeholder alcanza se preserva tal como está, y el trabajo se concentra en los seis hallazgos abiertos y en volver a someter la sanción. **Ningún ítem de trabajo lleva tamaño**, ni en horas, ni en días, ni en persona-semana, ni en puntos: la fase no tiene gasto medido del que pronosticar, y CON-009 no solo no declara presupuesto en tokens sino que prohíbe al equipo fijar uno. La unidad del eje del diagrama es el orden, no la duración.
 
 ```plantuml
 @startgantt
