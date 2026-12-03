@@ -132,14 +132,14 @@ Un día que quedó sin salida y ya pasó no lo resuelve el portal: RRHH lo corri
 **La tolerancia a fallos tiene dos mitades y solo una es del portal.** La disponibilidad del parque —servidor, sistema operativo, PostgreSQL, red— es de Infraestructura y no se registra como riesgo de este proyecto (CON-016, CON-020). Lo que queda de este lado es que lo ya confirmado no se pierda y que el rastro no quede a medias, que es exactamente lo que SS-R-08 exige. Un objetivo de recuperación expresado en minutos u horas sería una cifra inventada: el stakeholder no la declara y CON-016 la sitúa fuera del proyecto.
 
 ## Performance
-
 | ID | Requisito | Umbral declarado | Cómo se verifica | Origen |
 |---|---|---|---|---|
 | SS-P-01 | Carga de página en la red corporativa | Menos de 3 segundos | Medición por página contra el sustituto | NFR-001 |
 | SS-P-02 | Operación de fichar | Menos de 1 segundo | Medición de la operación de fichar de extremo a extremo contra el sustituto | NFR-001 |
 | SS-P-03 | Directorio: localizar teléfono o email de un compañero | Menos de 10 segundos, de la apertura del directorio al dato encontrado | Prueba de uso con un empleado, en la prueba de la iteración | AC-003 |
+| SS-P-04 | Exportación del informe mensual (UC-008) | Sin umbral declarado. NFR-001 fija la carga de página y la operación de fichar, y no nombra la exportación; el portal no puede heredar 3 s para la descarga de un mes completo sin que nadie lo haya declarado | Prueba funcional: que el CSV cubra el mes natural completo y escriba las marcas en hora local de Europe/Madrid (SS-R-07). El tiempo de la descarga se registra como observación, no como criterio de aceptación | FR-002, NFR-001 |
 
-Los tres umbrales son los declarados. Ni el stakeholder ni este documento fijan caudal, número de usuarios concurrentes ni tamaño de página: la escala conocida es de 200 empleados en 3 oficinas, y una cifra de concurrencia no declarada sería inventada.
+Los umbrales SS-P-01 a SS-P-03 son los declarados. Ni el stakeholder ni este documento fijan caudal, número de usuarios concurrentes ni tamaño de página ni tamaño del CSV: la escala conocida es de 200 empleados en 3 oficinas, y una cifra de concurrencia no declarada sería inventada. SS-P-04 es una ausencia declarada como tal, no un hueco por rellenar: si RRHH necesita un tiempo máximo de descarga, es un requisito nuevo del stakeholder y no una decisión del equipo.
 
 El diagrama sitúa los dos puntos de medida de NFR-001 en la interacción real, para que el Tester no los confunda con una medición de la API aislada.
 
@@ -160,7 +160,7 @@ activate P
 note right of P
   NFR-001 — punto de medida 1:
   carga de página < 3 s
-  en la red corporativa.
+  en la red corporativa (SS-P-01).
 end note
 P -> A : GET estado del día
 A -> DB : último fichaje sin salida
@@ -172,13 +172,13 @@ E -> P : pulsa el botón
 P -> P : sella la hora del cliente\n+ genera clave de idempotencia\n+ guarda en localStorage
 note right of P
   CON-021 — la hora de la marca
-  es la del clic, sellada aquí.
+  es la del clic, sellada aquí (SS-R-05).
 end note
 P -> A : POST fichaje (hora_cliente, clave_idempotencia)
 activate A
 note right of A
   NFR-001 — punto de medida 2:
-  operación de fichar < 1 s.
+  operación de fichar < 1 s (SS-P-02).
 end note
 A -> DB : INSERT ... ON CONFLICT (clave_idempotencia) DO NOTHING
 alt clave nueva
@@ -189,7 +189,7 @@ else clave ya registrada
   A --> P : 200 + la marca ya guardada
   note right of A
     Un reintento devuelve la misma marca.
-    Nunca se crea una segunda (AC-005).
+    Nunca se crea una segunda (SS-R-04, AC-005).
   end note
 end
 deactivate A
