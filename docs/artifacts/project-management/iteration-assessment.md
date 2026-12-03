@@ -1,0 +1,402 @@
+## Document Control
+
+- **Phase:** Inception
+- **Status:** Registro de iteración emitido — el veredicto de hito es del ReviewCoordinator y consta como LCO NO ALCANZADO, iteración requerida; este documento no declara alcanzado ningún hito
+- **Milestone Target:** LCO — no alcanzado en esta iteración
+
+## Iteration Objectives Reached
+
+Cuatro objetivos los fija la fase para esta iteración. Se evalúan contra lo que la revisión de hito encontró, no contra la existencia de los artefactos: un artefacto que existe y no se sostiene no cumple su objetivo.
+
+```plantuml
+@startuml
+title Objetivos de la fase y su veredicto — plan O1..O6 mapeado sobre los cuatro objetivos (Inception, iteracion 1)
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+
+class "OF-1 · Definir el alcance del proyecto" as G1 {
+  veredicto : CUMPLIDO
+  plan : O2 — baseline de requisitos
+  evidencia : Vision · Use-Case Model · Supplementary Specification
+  confirmacion : alcance y objetivos CONFIRMADOS por el stakeholder
+  hallazgos : 0
+}
+
+class "OF-2 · Identificar los riesgos criticos" as G2 {
+  veredicto : CUMPLIDO CON UN DEFECTO CONTENIDO
+  plan : O3 — riesgos clasificados
+  evidencia : Risk List — 8 riesgos, exposicion P x I verificada en los 8
+  confirmacion : 4 Significant con la concesion previa de STK-001
+  hallazgos : Risk List#F1 (Minor) — la fuente de la escala citada no existe
+}
+
+class "OF-3 · Adaptar el proceso de desarrollo" as G3 {
+  veredicto : CUMPLIDO
+  plan : O1 — Development Case y contrato de contribucion
+  evidencia : Development Case — 6 disparadores OPTIONAL auditados, ninguno disparado
+  confirmacion : lente de negocio — veredicto BR-OK-INACTIVE
+  hallazgos : 0
+}
+
+class "OF-4 · Establecer la viabilidad" as G4 {
+  veredicto : NO CUMPLIDO EN ESTA ITERACION
+  plan : O4 roadmap · O5 arquitectura candidata · O6 entorno y estrategias
+  evidencia : SAD · Iteration Plan · CI · docs/BRANCHING_STRATEGY.md · docs/DEPLOYMENT_STRATEGY.md
+  confirmacion : LCO-5 retenido; sancion del stakeholder NO concedida
+  hallazgos : SAD#F1 (Major) · Iteration Plan#F1 (Major)
+}
+
+class "Veredicto del ReviewCoordinator" as RC {
+  criterios_LCO : 3 de 5 cumplidos; LCO-5 retenido
+  sancion_stakeholder : REFUSED
+  veredicto : LCO NO ALCANZADO — iteracion requerida
+  autoridad : ReviewCoordinator, no este documento
+}
+
+G1 --> RC : sostiene
+G2 --> RC : sostiene con un defecto contenido
+G3 --> RC : sostiene
+G4 --> RC : retiene
+
+note right of G4
+  La mitad de viabilidad que si se sostiene:
+  sustitutos que eliminan la dependencia externa
+  (CON-014), stack anclado y seis ADR.
+  Lo que falta no es alcance ni plan: es que todo
+  NFR declarado tenga un elemento que lo realice
+  en la tabla de traza del SAD.
+end note
+
+note bottom of RC
+  Este documento registra el veredicto; no lo emite.
+  Ningun objetivo se declara cumplido por el hecho
+  de que su artefacto exista.
+end note
+@enduml
+```
+
+| Objetivo de la fase | Veredicto | Qué lo sostiene | Qué lo limita |
+|---|---|---|---|
+| OF-1 Definir el alcance del proyecto | **Cumplido** | 12 FR declarados refinados en 10 UC; Vision con las exclusiones declaradas reproducidas sin añadir ni recuperar ninguna; el stakeholder confirma alcance y objetivos | Nada abierto. Una marca `[DERIVED]` quedó retirada por la respuesta del stakeholder |
+| OF-2 Identificar los riesgos críticos | **Cumplido con un defecto contenido** | 8 riesgos, exposición P × I recalculada y coincidente en los 8; 4 Significant con la concesión previa de STK-001 citada literalmente; cero riesgos de disponibilidad, configuración o propiedad de Keycloak y AD (CON-016) | `Risk List#F1` — la escala se atribuye a una sección del Development Case que no existe. Ninguna banda queda mal clasificada por ello |
+| OF-3 Adaptar el proceso de desarrollo | **Cumplido** | Development Case en vigor que declara solo deltas; los seis disparadores OPTIONAL auditados uno a uno contra su condición, ninguno disparado; la lente de negocio confirma la inactividad fundada de Business Modeling | Nada abierto |
+| OF-4 Establecer la viabilidad | **No cumplido en esta iteración** | El proyecto es viable: los sustitutos eliminan la dependencia de los dos sistemas que el equipo no opera (CON-014), el stack está declarado y anclado, y la arquitectura candidata contiene seis ADR con sus alternativas descartadas | `SAD#F1` — NFR-002 no tiene elemento que lo realice en la tabla de traza, con lo que el criterio LCO-5 queda retenido. `Iteration Plan#F1` — el plan promete una mitigación de R003 que el Risk List declara inexistente. La sanción de avance no se concede |
+
+**Por qué OF-4 no se cumple y el proyecto sigue siendo viable.** Las dos cosas son compatibles y conviene no confundirlas: la viabilidad es un juicio sobre el proyecto —y la lente de gestión lo emite en positivo— mientras que el objetivo de la iteración era demostrarla en el baseline que se somete. Lo que falta no es alcance, ni arquitectura, ni plan: es que un requisito declarado tenga escrito qué elemento lo realiza. Eso se corrige leyendo el propio documento, sin decidir nada nuevo.
+
+## Adherence to Plan
+
+### Lo planificado frente a lo ocurrido
+
+Los diez ítems de trabajo del plan fino se ejecutaron. La desviación no está en lo que se hizo, sino en el resultado de la puerta: la revisión de hito se celebró y su veredicto es que la iteración no cierra la fase.
+
+```plantuml
+@startuml
+title Adherencia al plan — los diez items de Inception iteracion 1 y su desviacion (Inception, iteracion 1)
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+
+package "Ejecutado como se planifico — 9 items" {
+  class "1 · Development Case y CONTRIBUTING\nProcess Engineer" as I1
+  class "2 · Baseline de requisitos\nSystem Analyst" as I2
+  class "3 · Risk List e Iteration Plan\nProject Manager" as I3
+  class "4 · Arquitectura candidata\nSoftware Architect" as I4
+  class "5 · Entorno de build\nIntegrator" as I5
+  class "6 · Test Evaluation Summary\nTest Manager" as I6
+  class "6 bis · Estrategia de despliegue\nDeployment Manager" as I7
+  class "7 · Estrategia de ramas\nConfiguration Manager" as I8
+  class "7 bis · Change Request\nChange Control Manager" as I9
+}
+
+package "Ejecutado, con desviacion registrada — 1 item" {
+  class "8 · Revision de hito LCO\nReviewer · BusinessReviewer\nManagementReviewer · ReviewCoordinator" as I10 {
+    planificado : un veredicto y sus hallazgos
+    ocurrido : veredicto LCO NO ALCANZADO
+    hallazgos : 6 emitidos — 2 Major, 4 Minor, 0 Critical
+    desviacion : la puerta no se cruza en esta iteracion
+  }
+}
+
+package "No planificado y producido — 1" {
+  class "Iteration Assessment\nProject Manager" as I11 {
+    naturaleza : consecuencia del veredicto, no un item del plan
+    condicion : se escribe porque la iteracion cierra su turno de evaluacion
+    alcance : no abre trabajo nuevo ni recorta el declarado
+  }
+}
+
+class "Lo que el plan NO preveia y ocurrio" as VAR {
+  hecho_1 : la sancion del stakeholder se nego y es la decision del hito
+  hecho_2 : la orden de rework alcanza a los Minor, no solo a los Major
+  hecho_3 : FR-011 y FR-012 quedan confirmados y pierden su marca de derivacion
+  hecho_4 : la validacion HTTPS con certificado corporativo entra en la estrategia de despliegue
+}
+
+I1 --> I10
+I2 --> I10
+I3 --> I10
+I4 --> I10
+I5 --> I10
+I6 --> I10
+I7 --> I10
+I8 --> I10
+I9 --> I10
+I10 --> I11
+I10 --> VAR
+
+note right of VAR
+  Ninguna desviacion recorta ni aplaza alcance declarado,
+  que es la condicion de la aceptacion de riesgos de STK-001.
+  Las cuatro son registro de lo ocurrido, no cambio de alcance.
+end note
+
+note bottom of I10
+  Cuatro de los seis hallazgos son del Software Architect y dos
+  del Project Manager: el rework tiene dos duenos, no seis.
+end note
+@enduml
+```
+
+### Las cuatro varianzas, con su causa y con el ajuste que fuerzan
+
+Una varianza registrada sin su corrección queda abierta para la revisión siguiente. Se escriben juntas.
+
+| # | Lo que el plan decía | Lo que ocurrió | Causa raíz | Ajuste que fuerza en la iteración siguiente |
+|---|---|---|---|---|
+| V1 | La revisión de hito entrega un veredicto sobre el que el proyecto avanza | El stakeholder **no sanciona** avanzar y ordena corregir los Major para poder avanzar de fase, y los Minor también en lo posible | Dos defectos de lectura de dos documentos del baseline, ninguno de alcance. `SAD#F1` retiene el criterio LCO-5 y `Iteration Plan#F1` hace que otro rol construya sobre una mitigación que el Risk List declara inexistente | La Elaboration It-1 no se abre hasta que `SAD#F1` tenga la arista a la vista y la lente que lo emitió lo cierre. La re-sanción es la única transición disponible |
+| V2 | El plan no menciona ninguna Iteration Assessment en Inception, y sigue siendo correcto | Se produce una, porque la fase itera y la iteración tiene que dejar su registro | El veredicto de hito es «iteración requerida»: sin registro de lo alcanzado, la iteración siguiente se escribe sobre una memoria y no sobre un hecho | Ninguna corrección de alcance. La próxima Iteration Plan se escribe sobre este documento y sobre el gasto medido de la fase cuando cierre |
+| V3 | FR-011 y FR-012 figuraban en el alcance con la marca de derivación, pendientes de confirmación | El stakeholder confirma que son requisitos suyos y forman parte del alcance | No es un desvío del plan sino el cierre de una pregunta que el plan ya trataba como abierta | Ninguno. Los dos dejan de contar como inferencia y pasan a contar como alcance declarado en todo hito |
+| V4 | La protección del tráfico no estaba fijada por el alcance declarado | El stakeholder decide que el portal se sirve por HTTPS dentro de la red corporativa con certificado emitido por la autoridad de la corporación | El Deployment Manager la preguntó en su turno y la respuesta llegó | Ninguno de alcance. La decisión entra en la estrategia de despliegue y en el prerrequisito de nombre de host |
+
+### Los dos relojes medidos
+
+```plantuml
+@startuml
+title Los dos relojes medidos de Inception iteracion 1 — nunca sumados
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+
+class "RELOJ 1 · trabajo de agente" as A {
+  unidad : tiempo transcurrido medido + tokens
+  tiempo_agente : 0:53:08.3385184
+  gasto_tokens : 20880886
+  invocaciones_de_agente : 17
+  que_permite_decidir : si el proceso pesa mas que el artefacto que produce
+  tope_de_gasto : ninguno — CON-009 prohibe al equipo fijarlo
+}
+
+class "RELOJ 2 · cola humana" as H {
+  unidad : dias de espera, no de trabajo
+  espera_por_el_stakeholder : 1:31:50.6159621
+  interacciones_de_usuario : 19
+  puerta_de_sancion_final : no medida — queda fuera de la medicion
+  que_permite_decidir : donde se consume el calendario, y no es el agente
+}
+
+class "LO QUE NO SE PUEDE DECIR TODAVIA" as N {
+  pronostico_de_gasto : ninguno — ninguna fase ha cerrado
+  tamano_por_item : ninguno, en ninguna unidad de equipo humano
+  velocidad_por_iteracion : no se registra
+  fecha_proyectada : ninguna
+  reparto_por_fase : ninguno — el perfil de iteraciones no es un reparto de gasto
+}
+
+A -[hidden]- H
+A --> N : el primer pronostico espera al cierre de una fase
+H --> N : se acota como riesgo, no como estimacion
+
+note right of A
+  La cifra es la del sistema, no una estimacion.
+  Su unica lectura admisible es comparativa:
+  contra la proxima iteracion, no contra un plan.
+end note
+
+note bottom of H
+  Sumar los dos relojes daria un numero que no
+  corresponde a ninguna magnitud que este sistema
+  mida. Se reportan en paralelo y se dejan separados.
+end note
+
+note bottom of N
+  Ninguna de las cuatro ausencias es un hueco a rellenar
+  con criterio: son ausencias declaradas.
+end note
+@enduml
+```
+
+| Cantidad | Valor medido | Para qué se mide — la decisión que habilita |
+|---|---|---|
+| Tiempo de agente | 0:53:08.3385184 | Saber cuánto cuesta una iteración de Inception en trabajo y no en espera. Es la primera cifra y la única con la que la próxima iteración se puede comparar |
+| Gasto en tokens | 20880886 | Medir si el proceso pesa más que el artefacto que produce. Con una sola fase sin cerrar no hay tendencia: se registra y no se pronostica |
+| Invocaciones de agente | 17 | Detectar si el trabajo se concentra en pocas estapas o se reparte en retrabajo. Se compara contra la próxima iteración, nunca contra un objetivo |
+| Espera del stakeholder | 1:31:50.6159621 | Localizar dónde se consume el calendario. La cifra confirma que se consume en la puerta y no en el agente |
+| Interacciones de usuario | 19 | Saber cuántas decisiones se le pidieron al stakeholder y cuántas eran evitables por el equipo. Es la señal de si las preguntas están bien acotadas |
+
+**La cifra que falta, y por qué falta.** Ninguna fase ha cerrado, así que no existe gasto medido de fase del que pronosticar. El primer pronóstico se escribe cuando Inception cierre. CON-009 no declara presupuesto de tokens y prohíbe al equipo fijar uno, así que no hay caja contra la que nadie deba caber y ningún ítem de trabajo lleva tamaño.
+
+## Use Cases and Scenarios Implemented
+
+**Ninguno implementado.** Inception no entrega ejecutable y el plan no lo prometía. Ningún caso de uso tiene código, ningún escenario de AC-001 a AC-005 se ha ejecutado y NFR-001 no se ha medido. Declarar lo contrario sería declarar verificado lo que nadie ha ejecutado.
+
+Lo que la iteración sí dejó hecho sobre el alcance es su identificación completa y la especificación de los cuatro casos de uso que deciden: los tres arquitectónicamente significativos y el primero con dos escenarios.
+
+| Caso de uso | Origen | Estado al cerrar esta iteración | Iteración en que se implementa |
+|---|---|---|---|
+| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | Especificado — cuatro ramas de red, sesión, duplicado y doble pulsación | Elaboration It-1 |
+| UC-002 Leer Noticias | FR-004, FR-012 | Identificado | Construction It-1 |
+| UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | Especificado — la proyección de AD sin copia y el hueco de R001 escritos | Elaboration It-1 |
+| UC-004 Consultar Fichajes — 2 escenarios | FR-001 | Especificado — un caso de uso con dos escenarios para dos actores sobre el mismo proceso declarado | Construction It-1 |
+| UC-005 Publicar Noticia | FR-005, FR-008 | Identificado | Construction It-1 |
+| UC-006 Editar Noticia y su Destacado | FR-006, FR-008 | Identificado | Construction It-1 |
+| UC-007 Despublicar Noticia | FR-007 | Identificado | Construction It-1 |
+| UC-008 Exportar Informe Mensual en CSV | FR-002 | Identificado | Construction It-2 |
+| UC-009 Corregir o Insertar un Fichaje | FR-003 | Especificado — la forma del rastro de auditoría que NFR-003 exige | Elaboration It-1 |
+| UC-010 Asignar la Categoría de un Trabajador | FR-010 | Identificado | Construction It-1 |
+
+**FR-011 y FR-012 quedan confirmados como alcance declarado.** Llegaron marcados como derivados y el stakeholder confirmó que son requisitos suyos. Dejan de contar como inferencia pendiente en cualquier hito y su tratamiento como comportamiento incluido en UC-001, UC-002 y UC-003 queda en pie.
+
+## Results Relative to Evaluation Criteria
+
+Un criterio por línea, con su veredicto y la evidencia que lo sostiene. Los de la capa A son los cinco que el stakeholder declaró y que el proyecto entero debe satisfacer; los de la capa B son las condiciones de salida de esta iteración.
+
+### Capa A — los cinco criterios declarados
+
+| AC | Veredicto en esta iteración | Evidencia de por qué no se verifica aquí |
+|---|---|---|
+| AC-001 | **No abordado** — no verificable en Inception | UC-001 no está implementado; la primera ejecución está asignada a Elaboration It-1 |
+| AC-002 | **No abordado** — no verificable en Inception | UC-005 no está especificado; la prueba está asignada a Construction It-1 |
+| AC-003 | **No abordado** — no verificable en Inception | UC-003 no está implementado; la medición se hace contra el directorio sustituto en Elaboration It-1 y con un empleado real en PR |
+| AC-004 | **No abordado** — no verificable en Inception | No hay pantalla de fichaje; el escenario de primer uso entra en Elaboration It-1 y se repite en cada iteración |
+| AC-005 | **No abordado** — no verificable en Inception | El mecanismo de marca de tiempo del cliente con reintento idempotente no está construido; se ejerce en Elaboration It-1 y se repite en cada iteración |
+
+Ningún criterio de la capa A queda huérfano: los cinco tienen iteración asignada y método de evidencia declarado. Que ninguno se verifique aquí es lo planificado y no una omisión.
+
+### Capa B — criterios de salida de esta iteración
+
+Los nueve criterios que el Iteration Plan fijó como condición de cierre.
+
+| # | Criterio de salida | Veredicto | Evidencia |
+|---|---|---|---|
+| E1 | El Development Case está en vigor y declara sus deltas | **Cumplido** | Declara solo deltas; los seis disparadores OPTIONAL auditados contra su condición; ninguno disparado |
+| E2 | El baseline cubre los 12 requisitos declarados, con 10 UC identificados y los 3 significativos y UC-004 especificados | **Cumplido** | Use-Case Model: diez casos de uso, cada uno con su FR en el origen; cuatro especificados con flujo, alternativas, precondición y postcondición |
+| E3 | Los riesgos están clasificados con probabilidad, impacto, magnitud, estrategia, mitigación y contingencia | **Cumplido con un defecto contenido** | Ocho riesgos con la aritmética verificada; R001 y R002 conservan identificador y magnitud declarados. `Risk List#F1` es un defecto de cita de la escala, no de clasificación |
+| E4 | Toda aceptación Significant o High consta con la concesión del stakeholder | **Cumplido** | Concesión de STK-001 citada literal, con su condición de que el tratamiento no recorte ni aplace alcance; los cuatro Significant la referencian |
+| E5 | Existe roadmap de seis iteraciones con las cuatro revisiones y sus criterios; cada AC tiene iteración asignada | **Cumplido** | Seis iteraciones y cuatro revisiones con criterios propios; los cinco AC con iteración y evidencia. `Iteration Plan#F1` afecta a la descripción del riesgo en Elaboration It-1, no a la existencia del roadmap |
+| E6 | Existe arquitectura candidata y nombra los tres puntos que deciden el diseño | **No cumplido en su totalidad** | Los tres puntos están nombrados —ADR-003 dónde se sella la marca, ADR-002 proyección de AD sin copia, ADR-004 dos formas de auditoría— pero NFR-002 no tiene elemento que lo realice en la tabla de traza. `SAD#F1` (Major) |
+| E7 | Existe entorno de build en la CI del proveedor SCM | **Cumplido** | CI de `main` en success sobre `0a488e8`; la pipeline compila el árbol completo de `src/` y `tests/` |
+| E8 | Existen las estrategias de ramas y de despliegue, y el ledger de Change Request está abierto | **Cumplido** | `docs/BRANCHING_STRATEGY.md` y `docs/DEPLOYMENT_STRATEGY.md` existen y son coherentes con lo que los artefactos les atribuyen; el ledger declara su estado y no lo duplica del tracker |
+| E9 | Ningún riesgo cerrado por decisión del equipo; ningún ítem de plan con tamaño en una unidad que este sistema no mide | **Cumplido** | Los ocho riesgos tienen estrategia declarada y ninguno se declara evitado ni cerrado; ningún ítem del plan lleva tamaño, fecha proyectada ni persona-semana |
+
+Ocho de los nueve criterios se cumplen. Uno no, y es el que el ReviewCoordinator retuvo: el criterio LCO-5 depende de la tabla de traza del Software Architecture Document, que es precisamente lo que `SAD#F1` tiene abierto.
+
+**La lectura que importa de este resultado.** Ocho criterios de nueve cumplidos y el hito no se sanciona: eso no es incoherencia, es cómo funciona una puerta de fase. Un baseline con un requisito declarado sin elemento que lo realice no es un baseline completo, y la iteración siguiente construiría sobre él. La cobertura del 100 % de los artefactos y la CI en verde no compensan el criterio que falta.
+
+## Test Results
+
+**Nada del producto se ha ejecutado, y esta sección no lo presenta como un resultado neutro.** La disciplina de prueba de Inception evalúa verificabilidad, no corrección: su producto no es una tasa de éxito sino la respuesta a si lo declarado se puede llegar a probar.
+
+| Qué se comprobó | Resultado | Qué decisión habilita |
+|---|---|---|
+| Verificabilidad de los 12 requisitos declarados | 12 de 12 verificables contra los sustitutos, cada uno con escenario y primera ejecución nombrados | Que Elaboration It-1 puede empezar a probar sin descubrir entonces que un requisito no era comprobable |
+| Verificabilidad de los 3 NFR | NFR-001 y NFR-003 verificables por completo; NFR-002 solo en su mitad del portal, con la otra mitad atribuida al parque (CON-016) | Que nadie mida contra el portal una disponibilidad que no le corresponde, ni invente un objetivo de recuperación que el alcance no declara |
+| Verificabilidad de los 5 criterios de aceptación | Los cinco con método de evidencia y productor nombrados; ninguno ejecutado | Que el PR no llegue sin saber cómo se produce la evidencia de cada uno |
+| Evidencia de ejecución real | CI de `main` en success sobre `0a488e8`; el paso de pruebas se salta por no haber aún proyecto de prueba en `tests/` | Que la integridad del árbol está comprobada y que no existe arnés de prueba todavía, declarado como tal |
+| Tasa de éxito de pruebas | **No se reporta** | Una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia, y presentarla como cifra sería inventarla |
+| Defectos de producto | **Ninguno levantado, y no es un indicador de calidad** | Un registro vacío sobre cero ejecuciones mide la ausencia de pruebas, no la ausencia de defectos |
+
+**Los tres recursos que la prueba necesita y no están en pie** —emisor OIDC de prueba, directorio de prueba con huecos de puesto y extensión, y un proyecto de prueba en `tests/`— son trabajo de Elaboration y están declarados en el Iteration Plan. Ninguno es un bloqueo del hito de esta iteración.
+
+## External Changes
+
+Cuatro decisiones del stakeholder y del entorno entraron durante la iteración. Ninguna recorta ni aplaza alcance declarado, que es la condición que acompaña a la aceptación de riesgos de STK-001.
+
+| # | Cambio externo | Naturaleza | Efecto sobre el baseline |
+|---|---|---|---|
+| X1 | El stakeholder confirma el alcance y los objetivos declarados, con las exclusiones tal como se declararon | Confirmación, no cambio | LCO-1 queda acordado por quien lo declara |
+| X2 | El stakeholder confirma **FR-011** y **FR-012** como requisitos propios y parte del alcance | Retira una marca de derivación | Los dos pasan de inferencia a alcance declarado y dejan de estar pendientes en cualquier hito |
+| X3 | El stakeholder **no sanciona** avanzar más allá del LCO, y ordena corregir los Major para poder avanzar de fase y los Minor también en lo posible | Orden del stakeholder, registrada como suya | El veredicto de hito es LCO NO ALCANZADO. No se reclasifica, no se difiere y no se convierte en recomendación del equipo |
+| X4 | El portal se sirve por HTTPS dentro de la red corporativa, con certificado emitido por la autoridad de certificación de la corporación | Decisión sobre una materia que el alcance no fijaba | Entra en la estrategia de despliegue y en el prerrequisito de nombre de host |
+
+**Lo que no cambió, y conviene que conste.** No entró ningún Change Request: el ledger está vacío. Los seis hallazgos del hito son corrección de contenido dentro del alcance ya declarado y no abren petición de cambio. La pregunta que el stakeholder dejó fuera de este ciclo —qué ve el empleado la mañana siguiente a un fichaje sin salida— sigue fuera y esta iteración no la reabre.
+
+## Rework Required
+
+Los seis hallazgos abiertos del hito, con su dueño y la condición verificable que cierra cada uno. Dos Major y cuatro Minor, ninguno Critical. Los cuatro Minor entran en el rework de esta fase en lugar de viajar a Elaboration porque el stakeholder lo ordenó, y se registran por tanto como trabajo de ahora y no de después.
+
+```plantuml
+@startuml
+title Rework requerido y ajustes para la iteracion siguiente — dueno, criterio y condicion de cierre
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+
+class "Software Architect\n4 hallazgos, un solo turno" as SA {
+  SAD_F1 : Major trace-gap — NFR-002 sin elemento que lo realice
+  SAD_F2 : Minor contained-defect — COMP-303 inventado
+  SAD_F3 : Minor contained-defect — iteracion propuesta contra el plan
+  SAD_F4 : Minor contained-defect — auditoria por fichaje que NFR-003 no pide
+}
+
+class "Project Manager\neste mismo turno" as PM {
+  IP_F1 : Major consumed-defect — el plan promete una mitigacion de R003 que el Risk List declara inexistente
+  RL_F1 : Minor contained-defect — la escala se cita a una seccion del DC que no existe
+}
+
+class "Condicion de cierre — la pone la lente que lo emitio" as CLOSE {
+  quien_cierra : Reviewer para los 4 del SAD; ManagementReviewer para los 2 de gestion
+  como : resolve_artifact_finding sobre el ledger
+  que_no_cierra : una correccion anunciada en prosa
+  cuando : en la re-revision de esta fase, antes de re-someter la sancion
+}
+
+class "Ajustes que esta iteracion fuerza en la siguiente" as NEXT {
+  ajuste_1 : la re-sancion es la unica transicion que abre Elaboration
+  ajuste_2 : la Iteration Plan de Elaboration It-1 distingue «ejercido» de «retirado»
+  ajuste_3 : Elaboration It-1 no se abre hasta que SAD#F1 tenga la arista a la vista
+  ajuste_4 : el rework no consume iteracion nueva — cabe en el turno de esta fase
+}
+
+SA --> CLOSE
+PM --> CLOSE
+CLOSE --> NEXT
+
+note right of PM
+  Los dos hallazgos de gestion son de lectura del propio documento.
+  Ninguno toca alcance, presupuesto ni frontera de integracion.
+end note
+
+note bottom of NEXT
+  No se anade un rol, no se recorta alcance y no se abre
+  un Change Request: los seis son correccion de contenido
+  dentro del alcance ya declarado. El stakeholder lo ordeno
+  y su orden se registra como suya, no como recomendacion.
+end note
+@enduml
+```
+
+| Clave | Sev. | Artefacto | Dueño del rework | Qué se requiere | Qué lo cierra |
+|---|---|---|---|---|---|
+| `SAD#F1` | Major | Software Architecture Document | Software Architect | Registrar en la tabla de traza qué elemento realiza la mitad del portal de NFR-002, o declarar con fila y nota que la ventana L-V 7:00–19:00 es del parque (CON-016) y no de un componente, coincidiendo con lo que la sección «Quality» ya afirma | La arista existe en el grafo de traza para NFR-002, o la fila con su nota está escrita. Lo verifica la lente Reviewer y lo materializa la misma lente |
+| `Iteration Plan#F1` | Major | Iteration Plan | Project Manager | Distinguir «ejercido» de «retirado» en la descripción de Elaboration It-1: R001 se ejerce contra el directorio sustituto; R004 y R005 se confrontan por escenario de prueba con causa aceptada; R003 no tiene mitigación del lado del equipo. La selección de UC-001, UC-003 y UC-009 no cambia | El plan afirma del riesgo lo mismo que el Risk List. Lo verifica la lente ManagementReviewer |
+| `SAD#F2` | Minor | Software Architecture Document | Software Architect | Sustituir «COMP-303» por «COMP-003» y barrer el documento por el mismo patrón de tres dígitos | El identificador inventado no aparece en el documento |
+| `SAD#F3` | Minor | Software Architecture Document | Software Architect | Quitar o alinear con el Iteration Plan la columna «Iteración propuesta», conservando el orden por significación arquitectónica | El SAD y el Iteration Plan dicen lo mismo sobre UC-004 y UC-010 |
+| `SAD#F4` | Minor | Software Architecture Document | Software Architect | Quitar la escritura de auditoría por fichaje normal del diagrama de secuencia de UC-001, o justificarla como decisión declarada con su efecto sobre SS-P-02 | El diagrama no manda trabajo que NFR-003 no exige, o la decisión consta con su efecto |
+| `Risk List#F1` | Minor | Risk List | Project Manager | Sustituir la cita a una sección del Development Case que no existe por la fuente real de la escala. Ninguna banda ni valor numérico cambia | La escala tiene una fuente localizable que un auditor puede abrir |
+
+### Orden de ejecución
+
+Los cuatro hallazgos del Software Architecture Document tienen el mismo dueño y el mismo documento: se corrigen en un solo turno, porque separarlos multiplica el coste de relectura sin añadir nada. Los dos del Project Manager se corrigen en paralelo con ellos. `SAD#F3` e `Iteration Plan#F1` son la misma clase de defecto sobre dos artefactos —dos documentos del mismo baseline afirmando cosas distintas sobre el mismo elemento— así que se corrigen por sus dos dueños y se verifican juntos: si solo se corrige uno, el baseline sigue en desacuerdo consigo mismo.
+
+### Ajustes que esta iteración impone a la siguiente
+
+1. **La re-sanción es la única transición que abre Elaboration.** No es un trámite: el veredicto de hito es «iteración requerida» y ninguna otra secuencia es válida.
+2. **El rework no consume una iteración nueva.** Cabe en el turno de esta misma fase, porque los seis hallazgos son lectura de los propios documentos y ninguno exige decidir nada nuevo.
+3. **Elaboration It-1 no se abre hasta que `SAD#F1` tenga la arista a la vista.** Construir sobre una tabla de traza a la que le falta un requisito declarado es construir sobre una promesa.
+4. **Ningún ajuste recorta ni aplaza alcance declarado.** No se añade un rol, no se recorta alcance, no se abre un Change Request y no se fija ningún tope de gasto: CON-009 lo prohíbe y la condición de la aceptación de riesgos de STK-001 lo exige. Si el proyecto se retrasa, el recurso es otra iteración.
