@@ -12,17 +12,17 @@
 - **Tipo de revisión:** Lifecycle Milestone Review (LCO), aplicado con lente de criterios de salida de fase
 
 ### Business Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
 - **Phase:** Inception
 - **Status:** Revisión de hito LCO emitida desde la lente de negocio — veredicto BR-OK-INACTIVE; este documento no declara cerrado ningún hito ni ninguna iteración
 - **Milestone Target:** LCO — no alcanzado; el veredicto del hito lo emite el ReviewCoordinator
-- **Iteración y ciclo:** Inception, iteración 3, ciclo 1
+- **Iteración y ciclo:** Inception, iteración 4, ciclo 1
 - **Lente:** Business Reviewer — aplicabilidad de Business Modeling y, si aplica, auditoría de sus artefactos
 - **Tipo de revisión:** Lifecycle Milestone Review (LCO) por el criterio de aplicabilidad de disciplina
-- **Hallazgos de esta lente en esta iteración:** 0 Critical, 0 Major, 0 Minor, 1 Info
+- **Hallazgos de esta lente en esta iteración:** 0 Critical, 0 Major, 0 Minor, 0 Info — la observación `Info` de la iteración 3 cerrada con su evento de resolución
 
 ### Management Reviewer lens
 <!-- review: Inception I3 -->
