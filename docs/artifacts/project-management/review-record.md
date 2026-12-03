@@ -1154,76 +1154,71 @@ end note
 
 ## Disposition
 ### Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-**Disposición de esta lente: Approved with Changes.** Cero Critical, dos Major abiertos y uno Minor. Los dos Major son contradicciones internas de un documento consigo mismo, no de alcance: cada uno tiene dueño nombrado y la comprobación que lo cierra escrita en el hallazgo. Ninguno de los tres exige una decisión que solo el stakeholder pueda tomar, de modo que esta lente no emite `REQUIRES_USER_INPUT`; y ninguno de los tres abre una Change Request, porque los tres son corrección de contenido dentro de lo ya declarado y ninguno toca una línea de alcance.
+<!-- review: Inception I4 -->
 
-**La sanción de avance no es de esta lente.** La pregunta al stakeholder la formula el Management Reviewer y el veredicto consolidado lo emite el ReviewCoordinator. Lo que esta lente aporta es el estado técnico sobre el que ambos deciden, y lo aporta verificado contra el contenido persistido de hoy y contra el grafo de traza, no contra el relato de las correcciones.
+**Disposición de esta lente: Approved with Changes** sobre los artefactos que revisa. Ningún Critical y ningún Major de esta lente quedan abiertos al cerrar la iteración; el único defecto abierto es un Minor que no retiene la puerta.
 
 ```plantuml
 @startuml
-title Disposicion de la lente tecnica sobre el hito LCO — que retiene la puerta y que no (Inception iteracion 3)
+title Distribucion de defectos - lente tecnica, Inception iteracion 4 (LCO)
 
 hide empty members
 skinparam shadowing false
+skinparam packageStyle rectangle
 skinparam classAttributeIconSize 0
-skinparam classFontStyle bold
 
-class "VEREDICTO DE ESTA LENTE\nApproved with Changes" as V {
-  critical : 0
-  major_abiertos : 2
-  minor_abiertos : 1
-  sancion : no la emite esta lente
+package "Abiertos de esta lente al cerrar la iteracion 4" {
+  class "Critical : 0" as C0
+  class "Major : 0" as M0
+  class "Minor : 1" as m1
+  class "Info : 0" as i0
 }
 
-class "RETIENE LA PUERTA — 2 Major" as HOLD {
-  SAD#F5 · celda del SAD contradice ADR-004
-  Iteration Plan#F2 · dos roadmaps y dos planes vigentes
+package "Cerrados en esta iteracion por esta lente" {
+  class "Iteration Plan#F2\nMajor - dos roadmaps y dos planes finos" as F2IP
+  class "Software Architecture Document#F5\nMajor - la celda de fichar contra ADR-004" as F5SAD
+  class "Test Evaluation Summary#F1\nMinor - justificacion vencida y cita de CI" as F1TES
 }
 
-class "NO RETIENE — 1 Minor" as NUR {
-  Test Evaluation Summary#F1 · cita de estado y de CI vencida
+package "Artefactos revisados" {
+  class "8 artefactos sin defecto\nde esta lente" as CLEAN
 }
 
-class "EVIDENCIA DE INTEGRIDAD — SCM" as SCM {
-  CI : run 47142641989 success sobre main 943f2958
-  pull_requests_abiertas : ninguna
-  issues_abiertas : ninguna
-  codigo_de_produccion_en_Inception : ninguno
-}
+class "Test Evaluation Summary#F2\nMinor - recuento del ledger y\nrelato de su propia correccion" as NEW
 
-class "LO QUE ESTA LENTE NO HACE" as NOT {
-  no_abre_change_request : los tres son contenido, no alcance
-  no_escala_al_stakeholder : ninguno es Critical
-  no_emite_la_sancion : es del stakeholder
-  no_consolida_el_veredicto : es del ReviewCoordinator
-}
+F2IP --> M0 : cierra
+F5SAD --> M0 : cierra
+F1TES --> m1 : cierra
+NEW --> m1 : abre
+CLEAN --> C0 : no alcanza
 
-V --> HOLD
-V --> NUR
-HOLD --> SCM : se verifica sobre
-SCM --> NOT
-NUR --> NOT
-
-note bottom of HOLD
-  Los dos son contradicciones internas de un
-  documento consigo mismo. Ninguno exige una
-  decision fuera del alcance declarado.
+note right of M0
+  El hito no lo retiene ninguna
+  lente tecnica en esta iteracion.
 end note
 
-note bottom of SCM
-  Un Major por exit-criterion-unmet habria
-  existido con la CI en rojo, con independencia
-  de la calidad de los documentos. No lo hay.
+note bottom of m1
+  El Minor abierto es del informe de prueba.
+  No lo consume ningun rol y ningun
+  criterio de salida depende de el.
+end note
+
+note bottom of CLEAN
+  Vision, Use-Case Model, Supplementary
+  Specification, Risk List, Development
+  Case, Change Request, Iteration Plan,
+  Software Architecture Document.
 end note
 @enduml
 ```
 
-**Lo que el hito gana en esta iteración, medido en hechos y no en intención.** Los dos Major que retenían la puerta al cerrar la iteración anterior están cerrados, y se cerraron sobre la evidencia que cada uno fijó: el grafo de traza sin marca de sospecha para el del Use-Case Model, y el plan sin afirmaciones sobre el estado de otros artefactos para el suyo. El baseline tiene ahora los 12 requisitos declarados refinados por 10 casos de uso y trazados hasta el componente que los realiza, con las dos mitades de `NFR-002` repartidas entre el portal y el parque en lugar de atribuidas al portal entero. Sobre el SCM: sin pull requests abiertas que disponer, sin código de producción en Inception y con la CI en verde sobre `main`.
+**Por qué esta lente no retiene el hito.** Los dos Major que el hito registraba sobre artefactos del baseline están cerrados y verificados contra el contenido persistido, no contra la frase de nadie: el plan tiene una sola versión de cada sección y una sola numeración de ítems, y la arquitectura describe en todas sus tablas la ruta de una sola escritura que su propia decisión fija. El árbol de traza no deja ninguna arista con marca de sospecha y ningún requisito declarado sin elemento que lo realice. El SCM aporta lo que un hito de fase necesita: cero pull requests abiertos, cero issues abiertas y el build del proyecto en `success` sobre `main`.
 
-**Lo que el hito no gana, y conviene que se lea tal cual.** Los tres defectos que esta revisión registra son consecuencia del rework de la iteración anterior, no defectos preexistentes: corregir el plan produjo dos roadmaps en el mismo documento, y corregir la arquitectura dejó una tabla de resumen que no se barrió con el resto. Es el patrón que el Development Case ya registra en su comprobación previa a persistir y que el ledger captura correctamente. Lo que se concluye no es que el baseline empeore, sino que reescribir un documento que se lee entero mueve el defecto de sitio, y que la corrección de una sección exige releer las tablas de resumen que la resumen.
+**Lo que esta lente no declara.** No declara alcanzado el hito LCO ni cerrada la iteración: el veredicto consolidado es del ReviewCoordinator y la sanción de avance es del stakeholder. No declara verificado ningún criterio de aceptación: Inception no entrega ejecutable y AC-001 a AC-005 se verifican en las iteraciones que el Iteration Plan nombra. No declara retirado ningún riesgo: R001, R003, R004 y R005 se ejercen en Elaboration It-1 y este registro no afirma su estado.
 
-**Ninguna duda consecuente abierta desde esta lente.** Ninguno de los tres hallazgos toca alcance declarado, presupuesto, seguridad, frontera de integración ni residencia de datos. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión del stakeholder, y esta lente no la reabre ni la convierte en requisito.
+**Acción que queda al dueño del Minor.** El Test Manager retira de «Defects and Incidents» el recuento de hallazgos y de «La fila que cambió, y por qué» y «Conclusions» las oraciones que relatan la corrección anterior, dejando la propiedad que la sección enuncia. Ninguna cifra, ninguna fila de la tabla de objetos de prueba y ningún criterio de entrada cambian.
 
 ### Business Reviewer lens
 <!-- review: Inception I3 -->
