@@ -28,11 +28,11 @@ La brecha que esta adaptación cubre: el proceso que este equipo puede seguir de
 |---|---|---|---|
 | 1 | Business Modeling **inactiva** en todas las fases | El Business Process Analyst no trabaja; su fila de intensidad no aplica | El portal sustituye tres rutinas manuales por tres funciones para una sola organización. Nada del alcance declarado modela ni reingenieriza un proceso de negocio. |
 | 2 | `real-time-system = false` | El Capsule Designer no trabaja | No hay plazo duro ni comportamiento concurrente dirigido por eventos: el cliente sella el fichaje (CON-021), la cola de reintento vive en el navegador (FR-011) y el informe mensual es una consulta (FR-002). |
-| 3 | Ningún artefacto OPTIONAL disparado | Ver §5 | Las seis condiciones se evaluaron contra los hechos del proyecto y ninguna se cumple. |
+| 3 | Ningún artefacto OPTIONAL disparado | Las seis condiciones se evalúan en «Optional Artifact Triggers» y ninguna se cumple | Ninguno de los seis hechos que las disparan está presente en el alcance declarado. |
 | 4 | Idioma del proyecto: **español** | Todo artefacto y todo texto de interfaz en español; el diseño a medida se implementa con su texto en español | CON-023 |
 | 5 | Sustitutos primero | Ninguna disciplina trabaja contra el Keycloak ni el AD reales; el directorio de prueba lleva puesto y extensión vacíos desde la primera ejecución | CON-014, R001 |
 | 6 | Autoridad del diseño de entrada | El trabajo de UI implementa `docs/inputs/employee-portal-design.html`; no se rediseña su capa visual | CON-019 |
-| 7 | Política de versiones formalizada | .NET 10 como framework objetivo; PostgreSQL mayor 18 fija con parche flotante | CON-001, CON-003 |
+| 7 | Política de versiones formalizada | .NET 10 y Razor Pages sobre él como objetivo de framework; PostgreSQL mayor 18 fija con parche flotante | CON-001, CON-002, CON-003 |
 | 8 | Sin desviación de intensidad | Se confirma la matriz canónica tal cual; no se solicita ninguna desviación | Ningún riesgo declarado justifica otro nivel, y una desviación sólo la concede el stakeholder. |
 
 ### Flujo de la adaptación
