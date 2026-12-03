@@ -22,7 +22,6 @@ Los objetivos, en el orden en que se persiguen:
 **No es objetivo de esta iteración** implementar ningún caso de uso, ni medir NFR-001, ni verificar ningún criterio de aceptación con un empleado real. Nada del alcance se construye antes de que la arquitectura candidata exista.
 
 ## Plan and Milestones
-
 ### Roadmap grueso — seis iteraciones hasta el Product Release
 
 El eje del diagrama es el **orden de iteración**, no el calendario: cada tramo ocupa una unidad ordinal porque este sistema no mide la duración de una iteración — mide su gasto en tokens y su tiempo transcurrido, y ninguna fase ha cerrado todavía, así que no existe ninguna cifra medida. La unidad «1 day» es la unidad de trazado que exige el motor del diagrama, no un tamaño estimado de ninguna iteración ni de ningún ítem de trabajo.
@@ -207,8 +206,8 @@ El alcance declarado no se recorta ni se aplaza para caber en una estimación: s
 Se enuncia en grueso; su plan fino se escribe al cerrar esta iteración, con lo que la revisión LCO decida. Planificarla en detalle ahora sería especulación: no hay arquitectura aprobada ni gasto medido.
 
 - **Objetivo:** que la arquitectura empiece a ejecutarse contra los sustitutos, sosteniendo los tres casos de uso arquitectónicamente significativos.
-- **Casos de uso:** UC-001 (el mecanismo de marca de tiempo del cliente y el reintento idempotente), UC-003 (la proyección de AD sin copia, con los huecos de R001 a la vista) y UC-009 (la forma del rastro de auditoría que NFR-003 exige). Es la selección por riesgo: los tres riesgos Significant del Risk List —R003, R004, R005— tienen su mitigación ejercida en esta iteración, no más tarde.
-- **Riesgos que confronta:** R001, R004 y R005 por ejercitación; R006 y R007 por decisión de diseño en el Design Model.
+- **Casos de uso:** UC-001 (el mecanismo de marca de tiempo del cliente y el reintento idempotente), UC-003 (la proyección de AD sin copia, con los huecos de R001 a la vista) y UC-009 (la forma del rastro de auditoría que NFR-003 exige). Es la selección por riesgo: los cuatro riesgos Significant del Risk List —R001, R003, R004 y R005— tienen su mitigación ejercida en esta iteración, no más tarde.
+- **Riesgos que confronta:** R001, R004 y R005 por ejercitación; R006 y R007 por decisión de diseño en el Design Model; R003 como cola del gate humano que ha de llegar antes del cierre de Elaboration.
 - **Puerta humana:** el feedback de CON-015 ha de llegar antes del cierre de Elaboration; su cola se absorbe con otra iteración si se agota (R003).
 
 ## Resources
