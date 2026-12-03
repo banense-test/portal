@@ -318,7 +318,7 @@ skinparam shadowing false
 skinparam packageStyle rectangle
 
 package "Inception It-2 — esta iteracion" {
-  class "Baseline corregido\nhallazgos del hito cerrados\narquitectura candidata con traza completa" as INC <<incremento>>
+  class "Baseline corregido\nhallazgos del hito con dueno y criterio\narquitectura candidata con traza completa" as INC <<incremento>>
 }
 
 package "Elaboration It-1" {
@@ -359,16 +359,16 @@ end note
 
 ### Capa B — criterios de salida de esta iteración
 
-La iteración cierra cuando **todos** se cumplen. Los evalúan los revisores de hito; el veredicto LCO lo emite el ReviewCoordinator, no este documento. Cada criterio que corresponde a un hallazgo nombra el identificador del hallazgo y no su estado: el estado lo sostiene el ledger.
+La iteración cierra cuando **todos** se cumplen. Los evalúan los revisores de hito; el veredicto LCO lo emite el ReviewCoordinator, no este documento. Cada criterio que se refiere a un hallazgo lo cita por su identificador y enuncia **la condición que lo cierra como propiedad del contenido del artefacto**: el estado de un hallazgo vive en el ledger y este plan no lo declara.
 
 | # | Criterio de salida | Evidencia |
 |---|---|---|
-| E1 | `SAD#F1` está cerrado: la tabla de trazabilidad del SAD registra qué elemento realiza NFR-002, o declara con fila y nota que la ventana 7:00–19:00 es del parque (CON-016) y no de un componente, coincidiendo con la sección «Quality» | Software Architecture Document, «Traceability»; la arista en el grafo de traza |
-| E2 | `Use-Case Model#F1` está cerrado: la confirmación escrita, caso por caso, de que UC-001, UC-004, UC-008 y UC-009 siguen siendo ciertos contra el COMP-004 que el SAD declara, y el grafo de traza sin marca «SUSPECT» sobre las cuatro aristas `Realizes` de COMP-004 | Use-Case Model; el grafo de traza |
-| E3 | `Iteration Plan#F2` está cerrado: este plan asigna ítem de trabajo al `Use-Case Model#F1` y un criterio de salida que lo verifica, y ninguna de sus afirmaciones describe como preservado un artefacto que un hallazgo abierto alcanza | este Iteration Plan |
-| E4 | `Iteration Plan#F1` está cerrado: ninguna frase de este plan afirma el estado de un elemento cuyo registro pertenece a otro artefacto; los hallazgos se citan por identificador | este Iteration Plan |
-| E5 | `SAD#F2`, `SAD#F3` y `SAD#F4` están corregidos: sin identificador inventado, sin iteración propuesta contradictoria y sin trabajo de auditoría que NFR-003 no exige | Software Architecture Document |
-| E6 | El baseline que ningún hallazgo alcanza se preserva y sigue cubriendo los 12 requisitos declarados: 10 casos de uso, los 3 arquitectónicamente significativos y UC-004 especificados. Los artefactos alcanzados por un hallazgo —Use-Case Model e Iteration Plan— no están en esa lista | Development Case; Vision; Supplementary Specification; Use-Case Model |
+| E1 | La tabla de trazabilidad del Software Architecture Document registra qué elemento realiza NFR-002, o declara con fila y nota que la ventana 7:00–19:00 es del parque (CON-016) y no de un componente, coincidiendo con la sección «Quality» — condición de cierre de `SAD#F1` | Software Architecture Document, «Traceability»; la arista en el grafo de traza |
+| E2 | El Use-Case Model declara por escrito, caso por caso, que UC-001, UC-004, UC-008 y UC-009 siguen siendo ciertos contra el COMP-004 que el SAD declara hoy, y el grafo de traza no conserva marca de sospecha sobre las cuatro aristas `Realizes` de COMP-004 — condición de cierre de `Use-Case Model#F1` | Use-Case Model; el grafo de traza |
+| E3 | Este plan asigna ítem de trabajo al `Use-Case Model#F1` con criterio de salida que lo verifica, y ninguna de sus afirmaciones describe como preservado un artefacto que un hallazgo abierto alcanza — condición de cierre de `Iteration Plan#F2` | este Iteration Plan |
+| E4 | Ninguna frase de este plan afirma el estado de un elemento cuyo registro pertenece a otro artefacto; los hallazgos se citan por identificador y su estado se remite al ledger — condición de cierre de `Iteration Plan#F1` | este Iteration Plan |
+| E5 | El Software Architecture Document no conserva identificador de tres dígitos inventado, ni columna de iteración que contradiga a este plan, ni trabajo de auditoría por fichaje que NFR-003 no exige — condición de cierre de `SAD#F2`, `SAD#F3` y `SAD#F4` | Software Architecture Document |
+| E6 | El baseline que ningún hallazgo alcanza se preserva y sigue cubriendo los 12 requisitos declarados: 10 casos de uso, los 3 arquitectónicamente significativos y UC-004 especificados. El Use-Case Model evoluciona en la confirmación de traza y no en la especificación, que es lo que este criterio protege | Development Case; Vision; Supplementary Specification; Use-Case Model |
 | E7 | Los riesgos siguen identificados y clasificados, R001 y R002 conservan identificador y magnitud declarados, y toda aceptación Significant consta con la concesión del stakeholder | Risk List |
 | E8 | Existe roadmap de siete iteraciones con las revisiones de hito y sus criterios de salida; cada criterio de aceptación declarado tiene una iteración asignada | este Iteration Plan |
 | E9 | Existe entorno de build en la CI del proveedor SCM y está en verde | Implementation Model en el SCM; la ejecución de CI del proyecto |
@@ -376,7 +376,7 @@ La iteración cierra cuando **todos** se cumplen. Los evalúan los revisores de 
 | E11 | Ningún riesgo se ha cerrado por decisión del equipo, y ningún ítem de este plan declara un tamaño en una unidad que este sistema no mide | Risk List; este Iteration Plan |
 | E12 | La sanción de avance se ha vuelto a solicitar sobre la evidencia corregida, y el veredicto consta como del ReviewCoordinator | Review Record; acta de sanción del Management Reviewer |
 
-E1 a E5 son los hallazgos del hito, uno a uno, con la evidencia que cada uno exige: E1 y E5 los cuatro del Software Architecture Document, E2 el del Use-Case Model, E3 y E4 los dos de este plan. E6 y E7 declaran explícitamente lo que **no** se reabre: corregir un documento no autoriza a reescribir el baseline entero.
+E1 a E5 son las condiciones de cierre de los cinco hallazgos del hito sobre artefactos del baseline, una por una, con la evidencia que cada una exige. E6 y E7 declaran explícitamente lo que **no** se reabre: corregir un documento no autoriza a reescribir el baseline entero.
 
-**Ninguna Change Request se abre por estos hallazgos.** Los cinco son corrección de contenido dentro del alcance declarado y ninguno toca una línea de alcance; el ledger de Change Request no tiene por tanto entrada que los cubra, y esa ausencia es la correcta.
+**Ninguna Change Request se abre por estos hallazgos.** Todos son corrección de contenido dentro del alcance declarado y ninguno toca una línea de alcance; el ledger de Change Request no tiene por tanto entrada que los cubra, y esa ausencia es la correcta.
 
