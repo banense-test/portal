@@ -155,6 +155,8 @@ Cada capacidad del producto realiza un requisito declarado. Los identificadores 
 | FR-011 | Reintentar en el navegador el fichaje pulsado durante un corte de red hasta 5 minutos, con marca de tiempo del cliente y rechazo de duplicados en el servidor | UC-001 (incluye) | STK-004, STK-001 | Must | CON-021, CON-022, CON-002 |
 | FR-012 | Avisar de «sin conexión» en directorio y noticias, sin copiar nada en local | UC-002, UC-003 (incluye) | STK-004 | Should | CON-012, CON-019 |
 
+**Estado de la cobertura.** Los 12 requisitos declarados están realizados por los 10 casos de uso de esta tabla, y en Elaboration iteración 1 los 10 quedan especificados con su flujo de eventos y sus flujos alternativos en el Use-Case Model. Ninguno de los cinco criterios de aceptación se ha verificado todavía: su verificación se hace contra el producto en ejecución y el Iteration Plan nombra la iteración de cada uno.
+
 **Criterios de éxito medibles.** BG-002 es medible desde el primer día: ningún fichaje nuevo se registra fuera del portal. AC-001 y AC-004 se verifican con un empleado real por primera vez; AC-003 se mide como tiempo hasta encontrar teléfono o email; AC-005 se verifica provocando el corte de red en la prueba de cada iteración. BG-003 se observa sobre 200 empleados durante 3 meses.
 
 BG-001 (reducción del 50% del tiempo de gestión de RRHH) no es verificable con lo declarado: el stakeholder declara el objetivo y declara a la vez que no hay línea base de partida sobre la que medir ese 50%. El portal no lo empeora ni se compromete a medirlo; la medición posterior corresponde a RRHH, fuera del sistema. Lo que sí puede verificarse del lado del portal es que la gestión que hoy se hace en Excel deja de hacerse ahí (BG-002).
