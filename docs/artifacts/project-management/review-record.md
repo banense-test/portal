@@ -38,24 +38,23 @@
 - **Hallazgos de esta lente en esta iteración:** 0 Critical, 0 Major, 1 Minor nuevo; dos claves propias cerradas
 
 ### Review Coordinator lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
 - **Phase:** Inception
-- **Status:** Consolidación de hito emitida — veredicto LCO NO ALCANZADO; este documento no declara cerrado ningún hito ni ninguna iteración
-- **Milestone Target:** LCO — no alcanzado
-- **Iteración y ciclo:** Inception, iteración 3, ciclo 1
-- **Lente:** Review Coordinator — consolidación del ledger, arbitraje de conflictos entre lentes, precedencia del rework, cadencia y efectividad; no evalúa la calidad de los artefactos
+- **Status:** Consolidación de hito emitida — veredicto LCO ALCANZADO; condiciones de cierre cumplidas y sanción del stakeholder registrada
+- **Milestone Target:** LCO — cinco de cinco criterios de salida cumplidos; el paso a Elaboration se abre con la sanción ya concedida
+- **Iteración y ciclo:** Inception, iteración 4, ciclo 1
+- **Lente:** Review Coordinator — consolidación del ledger, arbitraje de conflictos entre lentes, precedencia del rework remanente, cadencia y efectividad; no evalúa la calidad de los artefactos
 - **Tipo de revisión:** Lifecycle Milestone Review (LCO). Dentro de él se sostienen el Project Approval Review y el Project Planning Review, que no se calendarizan como evento separado ni como ítem de trabajo de otro rol
 - **Lentes que ejecutaron:** Technical/Reviewer, Business/BusinessReviewer, Management/ManagementReviewer — las tres convocadas ejecutaron y sus bloques constan en este documento
 - **Lentes inactivas:** ninguna
 - **Artefactos revisados:** 11 de 11 persistidos — cobertura 100 %
-- **Ledger del hito (iteraciones 1 a 3):** 14 claves — 0 Critical, 6 Major, 7 Minor, 1 Info; 8 cerradas por su lente, 6 abiertas (3 Major, 2 Minor, 1 Info)
-- **Stakeholder sanction: REFUSED**
+- **Ledger del hito (iteraciones 1 a 4):** 16 claves — 0 Critical, 6 Major, 9 Minor, 1 Info; 14 cerradas por su lente, 2 abiertas (ambas Minor)
+- **Stakeholder sanction: GRANTED**
 - **Stakeholder confirmation: CONFIRMED**
-- **Stakeholder finding:** sin nada más que añadir para la siguiente pasada; registrado sin atribuirle prioridad, requisito ni condición que no enunciara
-- **Veredicto de este documento:** LCO NO ALCANZADO — auto-iteración de la fase requerida
+- **Veredicto de este documento:** LCO ALCANZADO — la fase puede avanzar a Elaboration
 
 ## Review Scope and Criteria
 ### Reviewer lens
