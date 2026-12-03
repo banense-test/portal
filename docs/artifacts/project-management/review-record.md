@@ -662,6 +662,74 @@ end note
 
 **Hallazgos de otras lentes.** No se tocan. Esta lente escribe y cierra solo los suyos, y el estado de los demás se lee de `read_artifact_findings` sobre cada artefacto.
 
+### Business Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 / BusinessReviewer -->
+
+**Hallazgos previos de esta lente.** Ninguno. Primera revisión de la lente de negocio sobre el proyecto: `read_artifact_findings` devolvió lista vacía en Development Case, Vision, Use-Case Model y Supplementary Specification. Cero cierres que materializar con `resolve_artifact_finding` en esta iteración.
+
+**Nada que se pida a otro rol, y por qué.** Esta lente no emite hallazgos y no pide rework. Los cuatro hallazgos abiertos del Reviewer técnico sobre el Software Architecture Document pertenecen a su lente: los cierra su dueño o los re-registra su dueño. Duplicar aquí uno de esos cuatro añadiría una segunda fila al mismo defecto en el panel del stakeholder sin añadir información. Del mismo modo, esta lente no pide producir un Glossary, ni un Business Use Case, ni una realización de negocio: las tres serían peticiones de trabajo que el Development Case no sanciona y que el alcance declarado no justifica.
+
+**Estado del cierre y del rework.**
+
+```plantuml
+@startuml
+title Cierre y rework — estado de la lente de negocio en Inception iteracion 1
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class "Hallazgos previos de ESTA lente" as PRIOR <<4 artefactos consultados>>
+class "Cierres materializados\nresolve_artifact_finding" as CLOSE <<0>>
+class "Hallazgos nuevos registrados\nrecord_artifact_finding" as NEWF <<0>>
+class "Rework pedido a otro rol" as REWORK <<0>>
+class "Seguimiento de la lente\nproxima iteracion" as FOLLOW <<1>>
+
+class "Development Case" as A1
+class "Vision" as A2
+class "Use-Case Model" as A3
+class "Supplementary Specification" as A4
+
+class "Releer la clasificacion §4 y las\ncuatro fuentes si el DC, un CR o\nel alcance declarado pudieran cambiarlas" as F1
+
+A1 --> PRIOR
+A2 --> PRIOR
+A3 --> PRIOR
+A4 --> PRIOR
+
+PRIOR --> CLOSE
+PRIOR --> NEWF
+NEWF --> REWORK
+FOLLOW --> F1
+
+note right of PRIOR
+  Primera revision de esta lente:
+  lista vacia en los cuatro
+  artefactos consultados.
+end note
+
+note bottom of REWORK
+  Ninguna correccion se pide a otro rol.
+  Los cuatro hallazgos del Reviewer
+  tecnico no se duplican ni se cierran
+  desde aqui.
+end note
+
+note bottom of F1
+  Condicion de reapertura declarada:
+  si business-process-led pasa a true,
+  la disciplina vuelve a trabajar y
+  esta lente audita sus artefactos.
+end note
+@enduml
+```
+
+**La única acción de seguimiento de esta lente.** Releer la clasificación §4 registrada y las cuatro fuentes en la revisión de la iteración siguiente, y reabrir el veredicto si cambia alguno de los tres hechos que lo sostienen: la clasificación, el alcance declarado (un proceso de negocio que entre por Change Request) o la existencia de una sección de negocio en el Use-Case Model o en un Glossary que llegue a dispararse.
+
+**La condición que reabriría la disciplina, escrita para que nadie tenga que deducirla.** Si `business-process-led` pasara a `true`, el Business Process Analyst vuelve a trabajar y esta lente audita sus artefactos con los criterios completos de la disciplina: actores de negocio externos a la organización, casos de uso de negocio completos extremo a extremo, realizaciones con trabajadores y entidades, y el puente de derivación a casos de uso de sistema. Hoy ninguno de esos criterios tiene objeto sobre el que aplicarse, y esa es exactamente la afirmación que esta lente sostiene.
+
 ## Disposition
 ### Reviewer lens
 <!-- review: Inception I1 -->
