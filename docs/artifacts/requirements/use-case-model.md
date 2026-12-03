@@ -124,7 +124,7 @@ Los diez casos de uso realizan los doce requisitos declarados. La columna «Orig
 ## Use-Case Specifications
 Los diez casos de uso están especificados en esta sección, y ninguno queda identificado solo. Cada uno lleva su ficha de campos, su flujo principal, sus flujos alternativos, las reglas de negocio que lo gobiernan y su diagrama de actividad. Los flujos alternativos se separan del principal: un flujo principal de más de nueve pasos esconde las ramas que el Tester necesita ver por separado.
 
-**Cómo está ordenada la sección.** UC-001, UC-003, UC-009 y UC-004 conservan el orden en que se especificaron en Inception por ser los arquitectónicamente significativos y el primero con dos escenarios. El bloque «Confirmación de las cuatro aristas `Realizes` de COMP-004» sigue a UC-004 porque contrasta esos cuatro casos de uso contra el contrato del componente, y el lector lo necesita junto a ellos. UC-002, UC-005, UC-006, UC-007, UC-008 y UC-010 van a continuación. El orden no es de dependencia: cualquier caso de uso se lee solo.
+La sección va en orden de identificador, de UC-001 a UC-010, y cierra con el bloque que contrasta las cuatro aristas `Realizes` de COMP-004 contra el contrato vigente del componente. El orden no es de dependencia: cualquier caso de uso se lee solo.
 
 ### UC-002 (UC02) — Leer Noticias
 
@@ -265,6 +265,637 @@ endif
 |Empleado|
 :Ve la noticia en la lista ordenada por fecha (UC-002);
 stop
+@enduml
+```
+
+### UC-001 (UC01) — Fichar Entrada/Salida
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Empleado |
+| Actores de soporte | Keycloak (autenticación), reloj del cliente (sello de la marca) |
+| Origen | FR-001, FR-011 |
+| Disparador | El empleado pulsa el botón de fichar en su página principal |
+| Precondición | El empleado tiene sesión OIDC válida contra Keycloak y el navegador alcanza el portal |
+| Postcondición | Existe exactamente una marca de fichaje del empleado para ese acto, con el tipo (entrada o salida) y la hora en que pulsó el botón. La marca no se duplica aunque la pulsación se reenvíe |
+| Restricciones declaradas | CON-021, CON-022, CON-002, CON-004 |
+
+**Flujo principal**
+
+1. El portal determina el estado del día a partir del último fichaje sin salida del empleado (UC-004) y muestra «Fichar Entrada» o «Fichar Salida» en consecuencia.
+2. El empleado pulsa el botón.
+3. La página sella la hora del cliente y guarda la pulsación en `localStorage` con su clave de idempotencia.
+4. El portal registra la marca con la hora sellada en el cliente, no con la hora de recepción (CON-021).
+5. El portal muestra la confirmación con la hora registrada y el empleado puede abrir su histórico del mes en curso (UC-004).
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | El POST no llega al servidor: la red corporativa está caída | La pulsación permanece en la cola del navegador y el POST se reintenta con la misma clave de idempotencia durante un máximo de 5 minutos. Si la red vuelve, continúa en el paso 4 conservando la hora sellada. Si no vuelve en 5 minutos, el portal deja de reintentar y pide al empleado que comunique el fichaje a RRHH; resolverlo es tarea manual de RRHH (CON-022). |
+| A2 | El POST se reenvía y la clave de idempotencia ya está registrada | El portal devuelve la marca ya guardada, sin crear una segunda. Es la respuesta correcta a un reintento, no un error. |
+| A3 | El empleado pulsa de nuevo el botón antes de que el primero se resuelva | La segunda pulsación es un acto nuevo y no entra en conflicto con nada: la clave de idempotencia es por pulsación, y el par del mismo empleado no colisiona con el de ningún otro. |
+| A4 | La sesión OIDC ha caducado | El portal redirige al login de Keycloak y la pulsación no se envía hasta que la sesión vuelve; el empleado vuelve a pulsar. |
+
+**Reglas de negocio aplicables** — CON-021 (la marca de tiempo es la hora del clic, enviada por el cliente), CON-022 (techo de 5 minutos de reintento).
+
+```plantuml
+@startuml
+title UC-001 Fichar Entrada/Salida — flujo principal con la rama de corte de red (FR-001, FR-011, CON-021, CON-022)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Empleado|
+start
+:Abre la página principal, ya autenticado\npor Keycloak (CON-004);
+|Portal|
+:Calcula el estado del día a partir del\núltimo fichaje sin salida (UC-004);
+if (¿el último fichaje del día está abierto?) then (sí)
+  |Portal|
+  :Muestra «Fichar Salida»;
+else (no)
+  |Portal|
+  :Muestra «Fichar Entrada»;
+endif
+|Empleado|
+:Pulsa el botón;
+|Portal|
+:Sella la hora del cliente y guarda la pulsación\nen localStorage con su clave de idempotencia (CON-021);
+:Envía el POST del fichaje;
+if (¿el servidor responde?) then (no)
+  |Portal|
+  :Reintenta el POST con la misma clave\nde idempotencia hasta 5 minutos;
+  if (¿la red vuelve dentro de 5 minutos?) then (no)
+    |Portal|
+    :Deja de reintentar y pide al empleado\nque avise a RRHH (CON-022);
+    |Empleado|
+    :Comunica el fichaje a RRHH;\nla corrección es manual (UC-009);
+    stop
+  else (sí)
+    |Portal|
+    :Reenvía el POST conservando\nla hora sellada en el cliente;
+  endif
+else (sí)
+endif
+|Portal|
+if (¿la clave de idempotencia ya está registrada?) then (sí)
+  |Portal|
+  :Devuelve el fichaje ya guardado,\nsin crear una segunda marca;
+else (no)
+  |Portal|
+  :Registra la marca de entrada o salida\ncon la hora del cliente (CON-021);
+endif
+|Portal|
+:Muestra la confirmación con la hora registrada;
+|Empleado|
+:Consulta su histórico del mes en curso (UC-004);
+stop
+@enduml
+```
+
+### UC-003 (UC03) — Buscar Compañeros en el Directorio
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Empleado |
+| Actores de soporte | Active Directory (lectura LDAP bajo demanda), Keycloak (autenticación) |
+| Origen | FR-009, FR-012 |
+| Disparador | El empleado introduce un nombre, un departamento, una oficina o una categoría |
+| Precondición | El empleado tiene sesión OIDC válida y el portal alcanza AD |
+| Postcondición | El empleado ha visto las entradas que coinciden, cada una con nombre, puesto, departamento, oficina, email, extensión y categoría del trabajador. Nada de ese dato se ha copiado a la base del portal |
+| Restricciones declaradas | CON-006, CON-012, CON-013, CON-019 |
+
+**Flujo principal**
+
+1. El empleado abre el directorio e introduce un nombre, un departamento o una oficina; o elige una categoría del trabajador en el cuarto control del diseño (CON-019).
+2. El portal consulta AD por LDAP bajo demanda (CON-006) y proyecta de allí nombre, puesto, departamento, oficina, email y extensión.
+3. El portal une cada entrada con la categoría del trabajador que sí guarda él mismo (UC-010).
+4. El portal muestra las entradas con todos sus campos y el empleado localiza el teléfono o el email que buscaba (AC-003).
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | No hay conexión con el portal | El portal muestra el aviso de «sin conexión» y no copia nada en local: sin caché, sin PWA, sin service worker (FR-012). |
+| A2 | AD devuelve entradas con el puesto o la extensión vacíos | El portal muestra la entrada con el campo vacío, sin inventar un valor ni ocultar al compañero. Es el modo en que R001 se manifiesta, y el directorio de prueba lo ejerce desde la primera ejecución (CON-014). |
+| A3 | AD no responde | El portal informa de que el directorio no está disponible en este momento y no devuelve una lista vacía como si no hubiera compañeros. |
+| A4 | La búsqueda no devuelve coincidencias | El portal lo dice explícitamente, para que el empleado distinga «no existe» de «no encontrado por este criterio». |
+
+**Regla de negocio aplicable** — CON-012: el dato del empleado se lee de AD bajo demanda y nunca se copia a la base del portal; solo se guarda «id de usuario de AD → categoría del trabajador».
+
+**Criterio de búsqueda que añade el diseño, no FR-009.** El diseño a medida incluye, junto al nombre, el departamento y la oficina, un filtro por categoría del trabajador (CON-019). No es una capacidad nueva: filtra sobre un campo que el propio portal posee (FR-010) en lugar de proyectar de AD, y no añade actor ni resultado observable. Se implementa porque el diseño es obligatorio, y el Tester debe cubrirlo además de los tres criterios que FR-009 enumera. Queda escrito aquí para que el cuarto control llegue al código con su origen a la vista y no como una decisión tomada en la pantalla.
+
+```plantuml
+@startuml
+title UC-003 Buscar Compañeros en el Directorio — proyección de AD y aviso sin conexión (FR-009, FR-012, CON-012, CON-019)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Empleado|
+start
+:Abre el directorio;
+|Portal|
+:Comprueba si hay conexión con el portal;
+if (¿hay conexión?) then (no)
+  |Portal|
+  :Muestra el aviso de «sin conexión»\ny no copia nada en local (FR-012);
+  |Empleado|
+  stop
+else (sí)
+endif
+|Empleado|
+:Introduce un nombre, un departamento\no una oficina, o elige una categoría\ndel trabajador (CON-019);
+|Portal|
+:Consulta AD por LDAP bajo demanda,\nsin copiar el dato a su base (CON-012);
+:Proyecta de AD nombre, puesto, departamento,\noficina, email y extensión;
+:Une cada entrada con la categoría del trabajador\nque guarda el portal (UC-010);
+if (¿AD devuelve entradas con campos vacíos?) then (sí)
+  |Portal|
+  :Muestra la entrada con el campo vacío\nsin inventar un valor (R001);
+else (no)
+endif
+|Empleado|
+:Ve los resultados y localiza el teléfono\no el email de un compañero (AC-003);
+stop
+@enduml
+```
+
+### UC-004 — Consultar Fichajes: dos escenarios
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Empleado («escenario propio») y Administrador de RRHH («escenario de RRHH») |
+| Actores de soporte | Keycloak (autenticación) |
+| Origen | FR-001 |
+| Disparador | El actor abre el histórico de fichajes |
+| Precondición | El actor tiene sesión OIDC válida; el nivel de permiso decide el escenario |
+| Postcondición | El actor ha visto las marcas de fichaje que su nivel de permiso alcanza, en hora local de Europe/Madrid |
+| Restricciones declaradas | CON-021, CON-004 |
+
+Es un solo caso de uso con dos escenarios, no dos casos de uso: el proceso que el sistema realiza es el mismo —consulta de marcas por sujeto y ventana temporal— y lo único que cambia es a quién el nivel de permiso deja elegir como sujeto.
+
+**Escenario 1 — el empleado consulta su mes en curso**
+
+1. El empleado abre el histórico de fichajes.
+2. El portal fija el sujeto en el propio actor y la ventana en el mes en curso, sin ofrecerle elegir otra cosa.
+3. El portal muestra cada día con su marca de entrada, su marca de salida, las horas computadas y su estado.
+
+**Escenario 2 — RRHH consulta los fichajes de cualquier empleado**
+
+1. RRHH abre el histórico de fichajes.
+2. RRHH elige al empleado cuyos fichajes quiere ver.
+3. El portal muestra las marcas de ese empleado con el mismo formato y la misma ventana.
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | El actor no alcanza este caso de uso por su nivel de permiso | El portal lo rechaza. Un empleado nunca ve el histórico de otro |
+| A2 | El sujeto no tiene marcas en la ventana consultada | El portal lo dice explícitamente; un mes vacío no es un error |
+
+**Reglas de negocio aplicables** — «mes en curso» para el empleado lo fija FR-001; las marcas se muestran en hora local de Europe/Madrid (SS-R-07).
+
+```plantuml
+@startuml
+title UC-004 Consultar Fichajes — los dos escenarios de un mismo caso de uso (FR-001, SS-F-02)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Empleado|
+start
+:Abre el histórico de fichajes;
+|Portal|
+:Determina el nivel de permiso del actor\na partir de los claims del token (SS-F-02);
+if (¿nivel «RRHH»?) then (sí)
+  |Administrador de RRHH|
+  :Elige al empleado cuyos fichajes quiere ver;
+  |Portal|
+  :Consulta los fichajes de ese empleado;
+else (no)
+  |Portal|
+  :Fija el sujeto en el propio actor\ny la ventana en el mes en curso;
+  :Consulta sus propios fichajes\ndel mes en curso;
+endif
+|Portal|
+:Muestra las marcas de entrada y de salida\nen hora local de Europe/Madrid (SS-R-07);
+stop
+@enduml
+```
+
+### UC-006 — Editar Noticia y su Destacado
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Administrador de RRHH |
+| Actores de soporte | Keycloak (autenticación y nivel de permiso) |
+| Origen | FR-006, FR-008 |
+| Disparador | RRHH abre una noticia publicada y cambia algo |
+| Precondición | El actor tiene el nivel de permiso «RRHH»; la noticia existe y está publicada |
+| Postcondición | La noticia tiene el contenido nuevo, y esta edición tiene su propio registro con autor y marca de tiempo. El rastro conserva las ediciones anteriores: no muestra solo la versión final. El destacado queda como RRHH lo dejó, y como mucho una noticia lo lleva |
+| Restricciones declaradas | NFR-003, CON-019 |
+
+**Flujo principal**
+
+1. RRHH abre una noticia publicada y el portal le muestra el contenido vigente y su destacado.
+2. RRHH corrige un campo del contenido, o marca la noticia como destacada, o le quita el destacado.
+3. El portal valida el contenido resultante contra el mismo catálogo que la publicación (SS-F-09).
+4. El portal guarda la versión nueva de la noticia.
+5. El portal registra un rastro propio de esta edición, con autor y marca de tiempo, exactamente igual que la publicación original (FR-006, NFR-003).
+6. Si RRHH quitó el destacado y no queda ninguna noticia destacada, el banner no aparece (FR-008).
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | La validación falla tras la edición | El portal rechaza el cambio, señala el campo y deja la noticia con la versión vigente. Una edición rechazada no produce rastro |
+| A2 | RRHH edita varias veces la misma noticia | Cada edición deja su propio registro. El rastro no colapsa varios actos en uno: si lo hiciera, registraría solo la versión final de algo que decía otra cosa cuando se leyó (FR-006) |
+| A3 | RRHH marca como destacada esta noticia y ya había otra destacada | Marcar sustituye: como mucho una noticia está destacada a la vez, y el banner muestra la que RRHH marcó en último lugar. El mismo desenlace que en UC-005, porque es la misma bandera y la misma exclusión (FR-008) |
+| A4 | La noticia se despublicó mientras RRHH la editaba | El portal no le permite editarla como noticia publicada; despublicar oculta, no borra, y el registro se conserva (UC-007) |
+| A5 | Un actor con nivel «empleado» intenta editar | El portal rechaza la operación por permiso |
+
+**Reglas de negocio aplicables** — FR-006: cada edición se audita exactamente igual que la publicación original —quién y cuándo—. NFR-003: la edición no guarda valor anterior ni motivo; esos dos campos son exclusivos de la corrección de un fichaje.
+
+```plantuml
+@startuml
+title UC-006 Editar Noticia y su Destacado — cada edición deja su propio rastro (FR-006, FR-008, NFR-003)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Administrador de RRHH|
+start
+:Abre una noticia publicada;
+|Portal|
+:Muestra el contenido vigente y su destacado;
+|Administrador de RRHH|
+fork
+  :Corrige un campo del contenido\n(título, cuerpo, fecha o categoría);
+fork again
+  :Marca la noticia como destacada;
+fork again
+  :Quita el destacado y deja ninguna noticia destacada;
+end fork
+|Portal|
+:Valida el contenido resultante\ncontra el mismo catálogo de publicación (SS-F-09);
+if (¿la validación falla?) then (sí)
+  |Portal|
+  :Rechaza la edición y señala el campo;
+  |Administrador de RRHH|
+  stop
+else (no)
+endif
+|Portal|
+:Guarda la versión nueva de la noticia;
+:Registra un rastro propio de esta edición,\ncon autor y marca de tiempo (NFR-003);
+note right
+  El rastro no muestra solo la versión final:
+  cada edición conserva el suyo (FR-006).
+end note
+if (¿marcó el destacado?) then (sí)
+  |Portal|
+  :Retira el destacado de cualquier otra noticia,\nporque como mucho una lo lleva (FR-008);
+  :El banner muestra esta noticia;
+else (no)
+  if (¿quitó el destacado?) then (sí)
+    |Portal|
+    :El banner no aparece mientras\nninguna noticia esté destacada (FR-008);
+  else (no)
+  endif
+endif
+|Empleado|
+:Ve el contenido nuevo en su siguiente lectura (UC-002);
+stop
+@enduml
+```
+
+### UC-007 — Despublicar Noticia
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Administrador de RRHH |
+| Actores de soporte | Keycloak (autenticación y nivel de permiso) |
+| Origen | FR-007 |
+| Disparador | RRHH indica que una noticia deja de mostrarse |
+| Precondición | El actor tiene el nivel de permiso «RRHH»; la noticia está publicada |
+| Postcondición | La noticia ya no es visible para el empleado y su registro se conserva íntegro con su rastro de auditoría. No se ha borrado nada |
+| Restricciones declaradas | NFR-003, CON-018 |
+
+**Flujo principal**
+
+1. RRHH indica, sobre una noticia publicada, que deja de mostrarse.
+2. El portal la oculta de la lista que el empleado lee (FR-007).
+3. El portal conserva el registro de la noticia y todo su rastro de auditoría: despublicar no borra (NFR-003).
+4. Si la noticia despublicada era la destacada, el banner no aparece mientras ninguna otra esté destacada (FR-008).
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | La noticia ya está despublicada | El portal no tiene nada que despublicar y lo dice; no produce un segundo registro de auditoría por un acto que no ocurrió |
+| A2 | RRHH pide borrar una noticia | El portal no ofrece borrado físico: borrarla destruiría el rastro de auditoría. La única acción es despublicar (FR-007, SS-F-10) |
+| A3 | Un actor con nivel «empleado» intenta despublicar | El portal rechaza la operación por permiso |
+
+**Reglas de negocio aplicables** — FR-007: despublicar oculta la noticia y nunca la borra. El portal arranca vacío y no hay migración (CON-018), así que no existe ningún proceso de purga que pueda retirar el registro por otra vía.
+
+```plantuml
+@startuml
+title UC-007 Despublicar Noticia — ocultar sin borrar (FR-007, NFR-003)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Administrador de RRHH|
+start
+:Indica que una noticia deja de mostrarse;
+|Portal|
+:Comprueba que la noticia está publicada;
+if (¿la noticia está publicada?) then (no)
+  |Portal|
+  :No hay nada que despublicar;\nlo dice explícitamente;
+  |Administrador de RRHH|
+  stop
+else (sí)
+endif
+|Portal|
+:Oculta la noticia a la vista del empleado;
+:Conserva el registro de la noticia\ny todo su rastro de auditoría (FR-007);
+note right
+  No hay borrado físico: borrarla destruiría
+  el rastro de auditoría (NFR-003).
+end note
+if (¿la noticia despublicada era la destacada?) then (sí)
+  |Portal|
+  :El banner no aparece mientras\nninguna noticia esté destacada (FR-008);
+else (no)
+endif
+|Empleado|
+:Deja de ver la noticia en la lista (UC-002);
+stop
+@enduml
+```
+
+### UC-008 — Exportar Informe Mensual de Fichajes en CSV
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Administrador de RRHH |
+| Actores de soporte | Keycloak (autenticación y nivel de permiso) |
+| Origen | FR-002 |
+| Disparador | RRHH pide el informe de un mes natural |
+| Precondición | El actor tiene el nivel de permiso «RRHH» |
+| Postcondición | RRHH ha descargado un fichero CSV que cubre el mes natural completo, con las marcas escritas en hora local de Europe/Madrid |
+| Restricciones declaradas | CON-021, CON-018 |
+
+**Flujo principal**
+
+1. RRHH elige el mes natural que quiere exportar.
+2. El portal fija la ventana del mes: de las 00:00 del primer día a las 23:59:59 del último, en Europe/Madrid (SS-R-07).
+3. El portal reúne las marcas del mes, incluidas las que RRHH corrigió o insertó (UC-009).
+4. El portal escribe cada marca en hora local de Europe/Madrid y genera el fichero con formato RFC 4180 (SS-A-03, SS-A-04).
+5. RRHH descarga el CSV y lo abre en su herramienta.
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | El mes no tiene ninguna marca | El portal genera el CSV con su cabecera y sin filas, y lo dice. Un fichero vacío no es un error y no se sustituye por una lista de ceros |
+| A2 | Hay una marca en la hora repetida del cambio de hora de octubre | El portal la escribe de forma que no quede ambigua ni duplicada respecto de la otra marca de la misma hora local (SS-A-04). El mecanismo lo decide el Software Architect; el requisito es que el informe no las confunda |
+| A3 | Un actor con nivel «empleado» intenta exportar | El portal rechaza la operación por permiso. El informe cubre los fichajes de todos los empleados |
+
+**Reglas de negocio aplicables** — FR-002: el informe cubre un mes natural y las marcas se escriben en hora local de Europe/Madrid. La marca que se exporta es la hora en que el empleado pulsó el botón, no la de recepción en el servidor (CON-021). No hay datos anteriores al arranque que exportar (CON-018).
+
+```plantuml
+@startuml
+title UC-008 Exportar Informe Mensual en CSV — mes natural en Europe/Madrid (FR-002, SS-R-07, SS-A-03)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Administrador de RRHH|
+start
+:Elige el mes natural que quiere exportar;
+|Portal|
+:Comprueba el nivel de permiso del actor (SS-F-02);
+if (¿nivel RRHH?) then (no)
+  |Portal|
+  :Rechaza la operación por permiso;
+  |Administrador de RRHH|
+  stop
+else (sí)
+endif
+|Portal|
+:Fija la ventana del mes natural: de las 00:00\ndel primer día a las 23:59:59 del último,\nen Europe/Madrid (SS-R-07);
+:Reúne las marcas del mes, incluidas las\ncorregidas o insertadas por RRHH (UC-009);
+if (¿hay marcas en la ventana?) then (no)
+  |Portal|
+  :Genera el CSV con la cabecera y sin filas,\ny lo dice explícitamente;
+else (sí)
+  |Portal|
+  :Escribe cada marca en hora local\nde Europe/Madrid, sin ambigüedad en\nel cambio de hora (SS-A-04);
+endif
+:Genera el fichero con formato RFC 4180 (SS-A-03);
+|Administrador de RRHH|
+:Descarga el CSV y lo abre en su herramienta;
+stop
+@enduml
+```
+
+### UC-009 — Corregir o Insertar un Fichaje
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Administrador de RRHH |
+| Origen | FR-003 |
+| Disparador | RRHH decide corregir una marca o insertar la que falta |
+| Precondición | El actor tiene el nivel de permiso «RRHH». Un empleado no puede alcanzar este caso de uso por ninguna vía |
+| Postcondición | El fichaje queda corregido o insertado, y el registro de auditoría guarda quién lo hizo, cuándo, el valor anterior y el motivo |
+| Restricciones declaradas | NFR-003, CON-022 |
+
+**Flujo principal**
+
+1. RRHH localiza al empleado y el día a corregir en el histórico de fichajes (UC-004).
+2. RRHH indica si corrige una marca existente o inserta la que falta.
+3. RRHH introduce el nuevo valor, o la marca ausente con su tipo, y escribe el motivo en texto libre.
+4. El portal valida que el motivo no está vacío y que la marca no duplica otra del mismo día.
+5. El portal registra la corrección con autor, marca de tiempo del acto, valor anterior y motivo (NFR-003).
+6. La marca corregida aparece en el histórico del empleado y en el informe mensual (UC-008), y RRHH ve la corrección con su rastro.
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | El motivo está vacío | El portal rechaza la operación: una corrección sin motivo no cumple NFR-003. |
+| A2 | La marca duplica otra del mismo día y tipo | El portal rechaza la operación y explica por qué. |
+| A3 | Un actor con nivel «empleado» intenta la operación | El portal la rechaza por permiso. El caso de uso no está disponible para él |
+
+**Regla de negocio aplicable** — FR-003 y NFR-003. Solo la corrección de un fichaje guarda valor anterior y motivo; ninguna otra acción auditable del portal añade esos dos campos.
+
+```plantuml
+@startuml
+title UC-009 Corregir o Insertar un Fichaje — flujo auditado (FR-003, NFR-003)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Administrador de RRHH|
+start
+:Localiza al empleado y el día a corregir\ndesde el histórico de fichajes (UC-004);
+:Indica si corrige una marca\no inserta la que falta;
+if (¿corrige o inserta?) then (corrige)
+  :Introduce el nuevo valor de la marca;
+else (inserta)
+  :Introduce la marca ausente con su tipo,\nentrada o salida;
+endif
+:Escribe el motivo en texto libre;
+|Portal|
+:Valida que el motivo no está vacío\ny que la marca no duplica otra del mismo día;
+if (¿el motivo falta o la marca duplica?) then (sí)
+  |Portal|
+  :Rechaza la operación y explica\npor qué;
+  |Administrador de RRHH|
+  stop
+else (no)
+  |Portal|
+  :Registra la corrección con autor, marca de tiempo\ndel acto, valor anterior y motivo (NFR-003);
+  :Deja la marca corregida visible en el histórico del\nempleado y en el informe mensual (UC-008);
+  |Administrador de RRHH|
+  :Ve la corrección con su rastro en el histórico;
+endif
+stop
+@enduml
+```
+
+### UC-010 — Asignar la Categoría de un Trabajador
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Administrador de RRHH |
+| Actores de soporte | Active Directory (solo para resolver el id de usuario; no se escribe en él) |
+| Origen | FR-010 |
+| Disparador | RRHH elige una categoría, o la deja vacía, en la pantalla del directorio |
+| Precondición | El actor tiene el nivel de permiso «RRHH»; la persona existe en AD y su id de usuario se ha resuelto |
+| Postcondición | La categoría de esa persona queda guardada contra su id de AD en la base del portal, o queda vacía, con su rastro de autoría y marca de tiempo. Nada se ha escrito en AD |
+| Restricciones declaradas | CON-012, CON-013, CON-019, NFR-003 |
+
+**Flujo principal**
+
+1. RRHH abre el directorio (UC-003) y localiza a la persona.
+2. El portal le ofrece el control de categoría porque su nivel de permiso es «RRHH»; un empleado solo lee el directorio (SS-F-03).
+3. RRHH elige una categoría —tiempo completo, tiempo parcial, contratista o becario— o deja el campo vacío.
+4. El portal resuelve el id de usuario de AD de esa persona y guarda la categoría contra él en su propia base, nunca en AD (CON-012, CON-013).
+5. El portal registra autor y marca de tiempo del cambio (NFR-003).
+6. RRHH ve la ficha con la categoría nueva, o vacía si la dejó vacía (SS-U-08).
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | El id de usuario de AD no se ha resuelto | El portal rechaza la escritura y lo dice. El portal solo guarda el par id de AD → categoría, así que sin ese id no hay dónde guardarla (CON-012) |
+| A2 | RRHH deja el campo vacío sobre una persona que tenía categoría | Es una escritura válida: la categoría queda vacía, el cambio se audita y el directorio la muestra vacía. No se interpreta como «no cambiar» |
+| A3 | RRHH intenta cambiar el puesto, el departamento, la oficina, el email o la extensión | El portal no lo ofrece. Esos campos son de solo lectura desde AD y el portal no edita campos del empleado en ningún sitio (CON-013, SS-F-11) |
+| A4 | Un actor con nivel «empleado» intenta asignar una categoría | El portal no le ofrece el control y rechaza la operación por permiso |
+
+**Reglas de negocio aplicables** — FR-010: la categoría del trabajador es la única escritura que el portal hace sobre una persona, y se audita. No es un permiso: ninguna regla del portal la lee para decidir nada (SS-F-03). Los cuatro valores del catálogo los fija el diseño a medida y el conjunto no se amplía por iniciativa del equipo (CON-019).
+
+```plantuml
+@startuml
+title UC-010 Asignar la Categoría de un Trabajador — la única escritura sobre una persona (FR-010, CON-012, CON-013, NFR-003)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Administrador de RRHH|
+start
+:Abre el directorio (UC-003) y localiza\na la persona;
+|Portal|
+:Comprueba el nivel de permiso del actor (SS-F-02);
+if (¿nivel RRHH?) then (no)
+  |Portal|
+  :No ofrece el control: un empleado\nsolo lee el directorio (SS-F-03);
+  stop
+else (sí)
+endif
+|Administrador de RRHH|
+:Elige una categoría, o deja el campo vacío;
+note right
+  Valores fijados por el diseño a medida (CON-019):
+  tiempo completo, tiempo parcial, contratista, becario.
+end note
+|Portal|
+:Resuelve el id de usuario de AD de esa persona;
+if (¿el id de AD se ha resuelto?) then (no)
+  |Portal|
+  :Rechaza la escritura: el portal solo guarda\nel par id de AD -> categoría (CON-012);
+  |Administrador de RRHH|
+  stop
+else (sí)
+endif
+|Portal|
+:Guarda la categoría contra el id de AD\nen la base del portal, nunca en AD (CON-013);
+:Registra autor y marca de tiempo\ndel cambio (NFR-003);
+|Administrador de RRHH|
+:Ve la ficha con la categoría nueva,\no vacía si la dejó vacía (SS-U-08);
+stop
+@enduml
+```
+
+### Confirmación de las cuatro aristas `Realizes` de COMP-004
+
+COMP-004 Registro de Fichajes tiene un contrato de una única inserción por pulsación y sin registro de auditoría: el rastro solo se produce en la corrección o inserción de RRHH, dentro de la misma transacción que la marca. La regla está declarada como **SS-F-08** en la Supplementary Specification. Las cuatro aristas `Realizes` se contrastan caso por caso contra ese contrato y no contra ningún otro.
+
+| Caso de uso | Qué exige de COMP-004 | Contraste con el contrato vigente | Veredicto |
+|---|---|---|---|
+| UC-001 Fichar Entrada/Salida | Postcondición: exactamente una marca por acto, con el tipo y la hora en que el empleado pulsó el botón; la marca no se duplica aunque la pulsación se reenvíe. Ni el flujo principal ni los flujos A1 a A4 piden rastro | SS-F-08 excluye el fichaje del empleado de las acciones auditadas, y la marca es ya su propio registro con autor y hora. La inserción única con clave de idempotencia es la postcondición del caso de uso | Se mantiene |
+| UC-004 Consultar Fichajes | Los dos escenarios sólo leen marcas: el sujeto y la ventana los fija el nivel de permiso | Leer no produce acto auditable | Se mantiene |
+| UC-008 Exportar Informe Mensual en CSV | Lee las marcas de un mes natural y las escribe en hora local de Europe/Madrid | Leer no produce acto auditable | Se mantiene |
+| UC-009 Corregir o Insertar un Fichaje | Paso 5 y postcondición: el registro lleva autor, marca de tiempo del acto, valor anterior y motivo (NFR-003) | Es la única ruta de auditoría del contrato y la escribe en la misma transacción que la marca | Se mantiene |
+
+Ninguna de las cuatro especificaciones cambia: el contrato vigente de COMP-004 las realiza a las cuatro.
+
+```plantuml
+@startuml
+title Confirmacion de las cuatro aristas Realizes de COMP-004 contra el contrato vigente del componente (SS-F-08)
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+
+package "COMP-004 Registro de Fichajes — contrato vigente" {
+  class "UC-001 Fichar Entrada/Salida" as UC1
+  class "UC-004 Consultar Fichajes" as UC4
+  class "UC-008 Exportar Informe Mensual en CSV" as UC8
+  class "UC-009 Corregir o Insertar un Fichaje" as UC9
+}
+
+class "escribe la marca y termina\nsin registro de auditoria" as C1 <<contrato>>
+class "escribe la marca y su rastro\nen la misma transaccion" as C2 <<contrato>>
+
+UC1 --> C1 : Realizes confirmada
+UC4 --> C1 : Realizes confirmada
+UC8 --> C1 : Realizes confirmada
+UC9 --> C2 : Realizes confirmada
+
+note right of C1
+  La postcondicion de UC-001 es una unica marca
+  por acto, con el tipo y la hora del clic.
+  UC-004 y UC-008 solo leen marcas.
+  SS-F-08 excluye el fichaje de la auditoria.
+end note
+
+note right of C2
+  UC-009 paso 5 exige autor, instante del acto,
+  valor anterior y motivo. Es exactamente lo que
+  COMP-004 escribe hoy, junto con la marca.
+end note
+
+note bottom of UC4
+  COMP-006 sigue siendo dependencia de COMP-004
+  porque UC-009 lo consume, no porque UC-001 lo haga.
+end note
 @enduml
 ```
 
