@@ -215,33 +215,11 @@ end note
 ## Test Summary
 ### Lo que se ha ejecutado en esta iteración
 
-Nada del producto, y nada nuevo respecto a la iteración anterior. Inception no entrega un ejecutable, esta iteración corrige documentos y la misión no pide ejecución. Ningún caso de uso está implementado, ningún escenario de AC-001 a AC-005 se ha ejecutado y NFR-001 no se ha medido: declarar lo contrario sería declarar verificado lo que nadie ha ejecutado.
+Nada del producto. Inception no entrega un ejecutable, esta iteración corrige documentos y la misión no pide ejecución. Ningún caso de uso está implementado, ningún escenario de AC-001 a AC-005 se ha ejecutado y NFR-001 no se ha medido: declarar lo contrario sería declarar verificado lo que nadie ha ejecutado.
 
-Lo que sí existe como evidencia de ejecución es la CI, declarada por el Integrator y gobernada por `.github/workflows/ci.yml`. El estado leído de la CI del proyecto está en verde sobre `main` y esa ejecución compila el árbol completo de `src/` y `tests/`. Su trabajo «Pruebas» busca proyectos de prueba bajo `tests/` y, mientras no encuentre ninguno, sale por la rama que no ejecuta prueba alguna. Esa condición se sostiene en esta iteración: el trabajo de build no añade proyectos, y el arnés de prueba entra con la selección de paquetes de Elaboration.
+Lo que sí existe como evidencia de ejecución es la CI, declarada por el Integrator y gobernada por `.github/workflows/ci.yml`. El estado leído de la CI del proyecto está en verde sobre `main` y esa ejecución compila el árbol completo de `src/` y `tests/`. Su trabajo «Pruebas» busca proyectos de prueba bajo `tests/` y, mientras no encuentre ninguno, sale por la rama que no ejecuta prueba alguna. Esa condición se sostiene: ningún trabajo de esta iteración añade proyectos de prueba, y el arnés entra con la selección de paquetes de Elaboration.
 
 **Consecuencia para el veredicto:** no existe todavía ninguna prueba automatizada de la que extraer una tasa de éxito, y por eso este documento no reporta ninguna. Una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia.
-
-### Verificabilidad de cada requisito declarado
-
-El resultado central de esta iteración. Una fila con «Sí» significa que existe un escenario concreto y un sustituto contra el que ejecutarlo; una fila con «No» significa que el requisito no se puede verificar tal como está declarado, y dice por qué.
-
-| Requisito | Caso de uso | ¿Verificable? | Cómo, y contra qué | Primera ejecución |
-|---|---|---|---|---|
-| FR-001 | UC-001, UC-004 | Sí | Recorrido completo de entrada y salida con confirmación e histórico del mes en curso; los dos escenarios de UC-004 (empleado y RRHH). Contra el emisor OIDC de prueba | Elaboration It-1 (UC-001); Construction It-1 (UC-004) |
-| FR-002 | UC-008 | Sí | CSV de un mes natural: cubre de las 00:00 del primer día a las 23:59:59 del último, en hora local de Europe/Madrid, y abre en una herramienta de hoja de cálculo (SS-A-03). Sin umbral de tiempo: SS-P-04 declara la ausencia | Construction It-2 |
-| FR-003 | UC-009 | Sí | Corrección e inserción con autor, marca de tiempo del acto, valor anterior y motivo; y rechazo con motivo vacío o marca duplicada | Elaboration It-1 |
-| FR-004 | UC-002 | Sí | Noticias ordenadas por fecha, filtro por las cuatro categorías y banner de la destacada | Construction It-1 |
-| FR-005 | UC-005 | Sí | Publicación con título, cuerpo, fecha y categoría, con autor y marca de tiempo en el rastro | Construction It-1 |
-| FR-006 | UC-006 | Sí | Cada edición deja su propio registro: el rastro conserva lo que la gente leyó, no solo la versión final | Construction It-1 |
-| FR-007 | UC-007 | Sí | Despublicar oculta y el registro se conserva: la fila no se borra | Construction It-1 |
-| FR-008 | UC-005, UC-006 | Sí | Destacar al publicar y al editar, quitar el destacado y dejar ninguna — el banner no aparece | Construction It-1 |
-| FR-009 | UC-003 | Sí | Búsqueda por nombre, departamento y oficina, más el filtro por categoría que añade el diseño (CON-019); tiempo hasta encontrar teléfono o email (SS-P-03) | Elaboration It-1 |
-| FR-010 | UC-010 | Sí | Asignar, cambiar y dejar vacía la categoría desde el directorio, con autor y marca de tiempo; y que la escritura vaya a la base del portal y no a AD | Construction It-1 |
-| FR-011 | UC-001 (incluye) | Sí | Corte de red provocado, reintento del mismo POST con la misma clave durante un máximo de 5 minutos, misma hora sellada y una sola marca | Elaboration It-1 |
-| FR-012 | UC-002, UC-003 | Sí | Aviso de «sin conexión» en directorio y noticias. Se comprueba además lo contrario: que nada se guarda en el cliente fuera de la pulsación pendiente (SS-D-09) | Elaboration It-1 (directorio); Construction It-1 (noticias) |
-| NFR-001 | — | Sí | Medición de extremo a extremo en la interacción real, no sobre la API aislada: carga de página por página y operación de fichar (SS-P-01, SS-P-02). Los dos umbrales están declarados | Elaboration It-1 |
-| NFR-002 | — | **Parcialmente** | La mitad del portal sí: que un fallo no pierda una marca ya confirmada ni deje una acción auditable sin rastro (SS-R-08). La otra mitad —disponibilidad L-V 7:00–19:00— es del parque y de Infraestructura (CON-016) y no se prueba aquí. Tampoco hay objetivo de recuperación ni nivel de redundancia declarados: nada que medir | Elaboration It-1 (la mitad del portal) |
-| NFR-003 | UC-005, UC-006, UC-007, UC-009, UC-010 | Sí | Dos grupos de campos probados por separado. Valor anterior o motivo presentes donde NFR-003 no los pide es un defecto, no una comodidad | Elaboration It-1 (fichaje); Construction It-1 (noticias y categoría) |
 
 ### Los cinco criterios de aceptación y la evidencia que los cierra
 
@@ -263,7 +241,7 @@ La iteración en que cada AC se verifica la fija el Iteration Plan y no se repit
 
 ### Objeto de prueba de cada requisito declarado
 
-El resultado central de esta iteración. La iteración anterior respondió *si* cada requisito es verificable; esta responde **contra qué**. Una fila cumplida nombra el elemento del baseline que responde por el requisito, el escenario que lo ejerce y el sustituto contra el que se ejecuta; una fila no cumplida dice qué falta y no lo rellena.
+El resultado central de esta iteración. Para cada requisito declarado se nombra el elemento del baseline que responde por él, el escenario que lo ejerce y el sustituto contra el que se ejecuta; una fila incompleta dice qué falta y no lo rellena.
 
 El elemento de la columna «Responde» procede de la tabla de trazabilidad del Software Architecture Document y se cita tal como está registrado allí, sin reclasificarlo.
 
@@ -335,17 +313,6 @@ note bottom of OUT
 end note
 @enduml
 ```
-
-### Lo que cambió respecto a la iteración anterior, y su causa
-
-Una sola cosa cambia en el contenido de esta disciplina, y no nace de un hallazgo contra este documento: nace de que el SAD corrigió su tabla de trazabilidad. Ningún hallazgo del hito se registró contra el Test Evaluation Summary y ninguna de sus comprobaciones falló.
-
-| Qué | Antes | Ahora | Causa |
-|---|---|---|---|
-| La tabla de verificabilidad | Un «sí» o un «no» por requisito | El elemento del baseline que responde por cada requisito | La tabla de trazabilidad del SAD nombra ahora el componente que realiza o del que deriva cada requisito, y NFR-002 pasó de no tener arista a tener dos con su nota de reparto |
-| El alcance de la misión | Establecer si cada requisito es verificable | Establecer contra qué elemento y qué escenario se ejecuta | Consecuencia de la anterior: una afirmación de verificabilidad sin objeto de prueba no sirve a la iteración que sí ejecuta |
-| La sección de riesgos | Una tabla de qué escenario ejerce cada riesgo | La misma tabla más la declaración de que en esta iteración no se ejerce ninguno | Se leía como un registro de algo ocurrido; es un compromiso de cuándo ocurrirá |
-| El criterio de entrada a la ejecución | Enunciado sin declarar su estado | Enunciado con el estado de esta iteración: no se cumple y no se espera que se cumpla | Una entrada que se lee como cumplida cuando no lo está es la primera pieza de una prueba fingida |
 
 ## Defects and Incidents
 ### Fuente autoritativa
