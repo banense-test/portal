@@ -717,13 +717,13 @@ Sin defecto desde esta lente. El ledger declara el registro vacío y la tabla de
 **Iteration Assessment** — no se le exige describir la iteración que este hito revisa. Su dueño la escribe en el punto de contacto posterior a esta revisión y su estado no es defecto ni condición de la puerta. No presenta como logro lo que nadie midió y no convierte ninguna cifra de gasto en pronóstico ni en velocidad.
 
 ### Review Coordinator lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
 **Línea de hallazgos de la que sale este veredicto, para que sea auditable.**
 
-`[FINDINGS] read=Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Change Request, Iteration Assessment, Review Record; unread=none; open Critical=0; open Major=3 [Software Architecture Document#F5, Iteration Plan#F2 (Management Reviewer), Iteration Plan#F2 (Reviewer)]; open Minor=2 [Test Evaluation Summary#F1, Risk List#F2]`
+`[FINDINGS] read=Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Change Request, Iteration Assessment, Review Record; unread=none; open Critical=0; open Major=0; open Minor=2 [Software Architecture Document#F1 (Management Reviewer), Test Evaluation Summary#F2 (Reviewer)]`
 
 Un hallazgo cuenta como abierto si su campo `resolution` es nulo. El texto de un artefacto que dice «resuelto» no es una resolución y no se ha contado como tal.
 
@@ -735,115 +735,153 @@ Un hallazgo cuenta como abierto si su campo `resolution` es nulo. El texto de un
 | 2 | `Software Architecture Document#F2` | Reviewer | Minor | `contained-defect` | Software Architecture Document | Software Architect | Cerrado |
 | 3 | `Software Architecture Document#F3` | Reviewer | Minor | `contained-defect` | Software Architecture Document | Software Architect | Cerrado |
 | 4 | `Software Architecture Document#F4` | Reviewer | Minor | `contained-defect` | Software Architecture Document | Software Architect | Cerrado |
-| 5 | `Software Architecture Document#F5` | Reviewer | Major | `consumed-defect` | Software Architecture Document | Software Architect | **Abierto** |
-| 6 | `Iteration Plan#F1` | Management Reviewer | Major | `consumed-defect` | Iteration Plan | Project Manager | Cerrado |
-| 7 | `Iteration Plan#F2` | Management Reviewer | Major | `consumed-defect` | Iteration Plan | Project Manager | **Abierto** (ocurrencia 2) |
+| 5 | `Software Architecture Document#F5` | Reviewer | Major | `consumed-defect` | Software Architecture Document | Software Architect | Cerrado |
+| 6 | `Software Architecture Document#F1` | Management Reviewer | Minor | `contained-defect` | Software Architecture Document | Software Architect | **Abierto** |
+| 7 | `Iteration Plan#F1` | Management Reviewer | Major | `consumed-defect` | Iteration Plan | Project Manager | Cerrado |
 | 8 | `Iteration Plan#F1` | Reviewer | Minor | `contained-defect` | Iteration Plan | Project Manager | Cerrado |
-| 9 | `Iteration Plan#F2` | Reviewer | Major | `consumed-defect` | Iteration Plan | Project Manager | **Abierto** |
-| 10 | `Use-Case Model#F1` | Reviewer | Major | `trace-gap` | Use-Case Model | System Analyst | Cerrado |
-| 11 | `Risk List#F1` | Management Reviewer | Minor | `contained-defect` | Risk List | Project Manager | Cerrado |
-| 12 | `Risk List#F2` | Management Reviewer | Minor | `contained-defect` | Risk List | Project Manager | **Abierto** |
-| 13 | `Test Evaluation Summary#F1` | Reviewer | Minor | `contained-defect` | Test Evaluation Summary | Test Manager | **Abierto** |
-| 14 | `Development Case#F1` | Business Reviewer | Info | `observation` | Development Case | Process Engineer | **Abierto** — no pide rework |
+| 9 | `Iteration Plan#F2` | Management Reviewer | Major | `consumed-defect` | Iteration Plan | Project Manager | Cerrado (ocurrencia 2) |
+| 10 | `Iteration Plan#F2` | Reviewer | Major | `consumed-defect` | Iteration Plan | Project Manager | Cerrado |
+| 11 | `Use-Case Model#F1` | Reviewer | Major | `trace-gap` | Use-Case Model | System Analyst | Cerrado |
+| 12 | `Risk List#F1` | Management Reviewer | Minor | `contained-defect` | Risk List | Project Manager | Cerrado |
+| 13 | `Risk List#F2` | Management Reviewer | Minor | `contained-defect` | Risk List | Project Manager | Cerrado |
+| 14 | `Test Evaluation Summary#F1` | Reviewer | Minor | `contained-defect` | Test Evaluation Summary | Test Manager | Cerrado |
+| 15 | `Test Evaluation Summary#F2` | Reviewer | Minor | `contained-defect` | Test Evaluation Summary | Test Manager | **Abierto** |
+| 16 | `Development Case#F1` | Business Reviewer | Info | `observation` | Development Case | Process Engineer | Cerrado |
 
-Las claves 6 y 7, y las claves 8 y 9, comparten identificador porque son hallazgos de lentes distintas sobre el mismo artefacto: el ledger está particionado por artefacto y por lente emisora, y un `#F2` de dos lentes son dos hallazgos. `Iteration Plan#F2` de la lente de gestión figura con ocurrencia 2 porque el defecto se re-registró bajo su clave al persistir con otro objeto; un defecto que persiste se re-registra, no se duplica. El ledger es la única fuente de verdad de este estado.
+Ninguna lente emitió hallazgo sobre Vision, Supplementary Specification, Change Request ni Iteration Assessment: los cuatro tienen el ledger vacío y su ausencia de defecto consta en la sección «Resolutions and Actions».
 
-**Los tres defectos que retienen la puerta, en una frase cada uno.**
-
-`Software Architecture Document#F5` — la fila «Operación de fichar» de la tabla «Size and Performance» describe «un registro de auditoría en la misma transacción», y ADR-004 declara que el fichaje normal del empleado no produce ninguno de los dos registros. Otras cuatro secciones del mismo documento lo dicen correctamente: la tabla de mecanismos, la nota del diagrama de secuencia de UC-001, la tabla de Quality y el propio ADR-004. La corrección es de una celda; ninguna banda, umbral ni magnitud cambia. Lo consume el Tester y el Designer al dimensionar la ruta contra `SS-P-02`.
-
-`Iteration Plan#F2` (lente de gestión) — el plan declara el Software Architecture Document preservado porque «ningún defecto del ledger alcanza» ese artefacto, y su tabla de cabecera asigna ítem y criterio de salida solo a tres claves de la iteración anterior. Ninguna de las tres claves registradas en esta iteración tiene trabajo asignado, y el criterio E3 del propio plan exige las dos cosas que el documento incumple en el estado en que se somete a sanción.
-
-`Iteration Plan#F2` (lente técnica) — coexisten dos secciones «Roadmap grueso» —siete y ocho iteraciones, cada una con su justificación— y dos secciones «Iteración en curso», una de las cuales declara en curso una iteración que ya cerró. El plan incumple además su propio criterio E7, que exige un roadmap de ocho iteraciones, porque el primer roadmap que un lector encuentra declara siete. Lo consume quien decide la sanción.
-
-**Los dos Minor abiertos.** `Test Evaluation Summary#F1` — la justificación del criterio de entrada da por pendiente una confirmación que ya se produjo, y la cita de CI fija el run 47107336896 sobre `fb84eae` cuando la ejecución publicada del proyecto es el run 47142641989 en `success` sobre `main` en `943f2958`. `Risk List#F2` — la justificación del Impacto 4 reproduce «el roadmap de siete iteraciones del Iteration Plan», y el roadmap vigente es el de ocho. Ninguno de los dos lo consume un rol para construir y de ninguno depende un criterio de salida. El Info `Development Case#F1` no pide acción en esta iteración.
-
-**Ninguno de los seis abiertos es Critical, y la razón importa.** Ninguno exige una decisión que solo el stakeholder pueda tomar: no tocan alcance declarado —cero líneas movidas en tres iteraciones—, ni presupuesto, ni seguridad, ni frontera de integración, ni residencia de datos. Los cinco defectos y la observación tienen dueño nombrado y remedio escrito en el propio hallazgo. El hito no escala como duda consecuente — pero tampoco se sanciona, porque un Major abierto retiene la puerta aunque no exija una decisión.
-
-**Conflictos entre lentes: dos, los dos arbitrados.**
-
-| Conflicto | Lentes | Arbitraje |
-|---|---|---|
-| `Iteration Plan#F2` registrado dos veces, con objetos distintos | Management Reviewer y Reviewer | No hay conflicto de juicio: las dos describen defectos independientes del mismo documento y ninguna contradice a la otra. Se consolidan como dos claves abiertas con dos dueños de cierre distintos —Project Manager para el contenido, cada lente emisora para el cierre— y no se compensan entre sí ni con los dos que ya se cerraron sobre el mismo artefacto |
-| Precedencia del rework | Reviewer y Management Reviewer | El Reviewer pone primero el `SAD#F5` porque lo consume un rol que ya construyó su criterio contra la versión correcta; el Management Reviewer pone primero el plan porque su fallo deja los otros tres sin dueño ejecutando la fase. Se arbitra a favor del plan, y el motivo es de proceso y no de calidad: mientras el plan no asigne ítem y criterio de salida a cada clave abierta, ninguna las tiene, incluida la del SAD. El orden queda en la sección «Resolutions and Actions» |
-
-Ninguna lente registró un defecto bajo la clave de otra, y ningún defecto del hito quedó registrado por dos lentes con dos claves para el mismo objeto.
+Las claves 1 y 6, y las claves 8 y 10, comparten identificador porque son hallazgos de lentes distintas sobre el mismo artefacto: el ledger está particionado por artefacto y por lente emisora, y un `#F1` de dos lentes son dos hallazgos. La clave 9 figura con ocurrencia 2 porque el defecto se re-registró bajo su clave al persistir con otro objeto; un defecto que persiste se re-registra, no se duplica.
 
 ```plantuml
 @startuml
-skinparam shadowing false
-skinparam classAttributeIconSize 0
-skinparam classFontStyle bold
-skinparam packageStyle rectangle
-skinparam noteBackgroundColor #FFFBE6
-title Panel de hallazgos del hito LCO al cerrar la revision — clave, severidad, lente emisora y lo que cierra cada uno (Inception, iteracion 3)
+title Ledger consolidado del hito LCO al cerrar Inception iteracion 4 - clave, severidad, lente emisora y estado
 
 hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam noteBackgroundColor #FFFBE6
 
-package "Critical — 0" {
+package "Critical - 0" {
   class "Ninguna decision reservada al stakeholder\nqueda sin preguntar" as CR
 }
 
-package "Major abiertos — 3, los tres retienen la puerta" {
-  class "SAD#F5\nlente tecnica\nuna celda de Size and Performance\ncontradice ADR-004" as M1 {
-    cierra : el Software Architect corrige la celda
-    verificacion : ninguna linea atribuye a fichar
-    una escritura en COMP-006
+package "Major - 6, ninguno abierto" {
+  class "Software Architecture Document F1\nlente tecnica - trace-gap de NFR-002" as M1 {
+    estado : cerrado iteracion 2
   }
-  class "Iteration Plan#F2\nlente de gestion\nplan declara preservado el SAD\ny no asigna trabajo a los defectos de hoy" as M2 {
-    cierra : el Project Manager amplia la tabla
-    de cabecera y el objetivo O3
-    verificacion : toda clave abierta tiene item
-    y criterio; nada se declara preservado
+  class "Software Architecture Document F5\nlente tecnica - celda de fichar contra ADR-004" as M2 {
+    estado : cerrado iteracion 4
   }
-  class "Iteration Plan#F2\nlente tecnica\ndos roadmaps y dos planes finos" as M3 {
-    cierra : el Project Manager retira la version
-    de siete iteraciones y el plan fino anterior
-    verificacion : ninguna seccion aparece dos veces
+  class "Iteration Plan F1\nlente de gestion - riesgo ejercido frente a retirado" as M3 {
+    estado : cerrado iteracion 2
+  }
+  class "Iteration Plan F2\nlente de gestion - preservacion y trabajo sin asignar" as M4 {
+    estado : cerrado iteracion 4, ocurrencia 2
+  }
+  class "Iteration Plan F2\nlente tecnica - dos roadmaps y dos planes finos" as M5 {
+    estado : cerrado iteracion 4
+  }
+  class "Use-Case Model F1\nlente tecnica - cuatro aristas Realizes sospechosas" as M6 {
+    estado : cerrado iteracion 3
   }
 }
 
-package "Minor abiertos — 2, no retienen la puerta" {
-  class "Test Evaluation Summary#F1\njustificacion vencida y cita de CI anterior" as m1
-  class "Risk List#F2\ncita el roadmap de siete iteraciones" as m2
+package "Minor - 9, dos abiertos" {
+  class "Software Architecture Document F2 F3 F4\nlente tecnica - identificador, iteracion, rastro" as m1 {
+    estado : cerrados iteracion 2
+  }
+  class "Software Architecture Document F1\nlente de gestion - recuento de rutas auditadas" as m2 {
+    estado : ABIERTO
+  }
+  class "Iteration Plan F1\nlente tecnica - afirmacion de estado ajeno" as m3 {
+    estado : cerrado iteracion 3
+  }
+  class "Test Evaluation Summary F1\nlente tecnica - anclaje vencido y cita de CI" as m4 {
+    estado : cerrado iteracion 4
+  }
+  class "Test Evaluation Summary F2\nlente tecnica - recuento del ledger y relato propio" as m5 {
+    estado : ABIERTO
+  }
+  class "Risk List F1 F2\nlente de gestion - fuente de la escala y total de iteraciones" as m6 {
+    estado : cerrados iteraciones 2 y 4
+  }
 }
 
-package "Info abierto — 1, no pide rework" {
-  class "Development Case#F1\nreevaluacion de Glossary en Elaboration\ncon tres terminos con nombre propio" as i1
+package "Info - 1, cerrado" {
+  class "Development Case F1\nlente de negocio - reevaluacion de Glossary" as I1 {
+    estado : cerrado iteracion 4
+  }
 }
 
-package "Cerrados por su lente en este hito — 8" {
-  class "SAD#F1 Major\nSAD#F2, F3, F4 Minor" as C1
-  class "Iteration Plan#F1 Major\nIteration Plan#F1 Minor" as C2
-  class "Use-Case Model#F1 Major\nRisk List#F1 Minor" as C3
+class "ESTADO DEL HITO" as S {
+  claves_totales : 16
+  cerradas : 14
+  abiertas : 2 Minor
+  retienen_la_puerta : ninguna
+  sin_artefacto_propio_el_Review_Record : 0
 }
 
-CR -[hidden]- M1
-M1 -[hidden]- M2
-M2 -[hidden]- M3
-M3 -[hidden]- m1
-m1 -[hidden]- m2
-m2 -[hidden]- i1
-i1 -[hidden]- C1
-C1 -[hidden]- C2
-C2 -[hidden]- C3
+M2 --> S
+M4 --> S
+M5 --> S
+m2 --> S
+m5 --> S
+I1 --> S
 
-note bottom of M2
-  Es el unico hallazgo de esta revision que un defecto
-  de hoy produce sobre un documento que ya se creia
-  corregido: la iteracion 2 corrigio lo que el ledger
-  de la 1 alcanzaba, y el ledger de la 3 trae tres
-  claves que el plan no contempla.
+note bottom of m2
+  Retiene un rol que lo lea para saber que rutas
+  llevan rastro. Dueno: Software Architect.
 end note
 
-note bottom of M3
-  No es de redaccion: el mismo documento afirma dos
-  totales de iteraciones y declara en curso dos
-  iteraciones. Quien decide la sancion recibe dos
-  respuestas a la misma pregunta.
+note bottom of m5
+  No lo consume ningun rol para construir.
+  Dueno: Test Manager.
+end note
+
+note bottom of S
+  Un hallazgo cuenta como abierto si su campo
+  resolution es nulo. El texto de un artefacto
+  que dice resuelto no es una resolucion.
 end note
 @enduml
 ```
+
+**Los dos defectos abiertos, en una frase cada uno.**
+
+`Software Architecture Document#F1` (Management Reviewer, Minor) — la fila «Atomicidad de acción y rastro» de la tabla «Quality» enumera seis rutas auditadas donde `NFR-003` nombra cinco: cuenta «la corrección o inserción de un fichaje por RRHH y las cinco acciones sobre noticias y directorio», cuando las acciones sobre noticias y directorio son cuatro —publicar, editar, despublicar y asignar la categoría de un trabajador—. El párrafo que sigue a la tabla lo dice correctamente. La táctica que la celda describe es la que ADR-004 fija y no cambia; lo que no se sostiene es el recuento, y un Designer que lea esa celda buscará una quinta acción sobre noticias o directorio que ningún requisito declarado nombra.
+
+`Test Evaluation Summary#F2` (Reviewer, Minor) — la sección «Defects and Incidents» mantiene un recuento del ledger de hallazgos, cuyo dueño es este documento, y el propio informe relata su corrección anterior en «La fila que cambió, y por qué» y en «Conclusions». Es la clase que el Development Case describe en su comprobación previa a persistir y la regla de que un artefacto se corrige reescribiendo en el sitio sin relato de sus propias ediciones. Ningún rol construye sobre esas frases y el criterio E7 del Iteration Plan —que el criterio de entrada no dé por pendiente nada confirmado y que la cita de CI no quede vencida— se cumple en el texto de hoy.
+
+**Por qué ninguno de los dos retiene la puerta.** El Minor es, por definición del proceso, el defecto que se queda dentro de su artefacto: no lo consume ningún rol para construir y de él no depende ningún criterio de salida. Ambos tienen dueño nombrado y remedio escrito en el propio hallazgo. Se corrigen en el turno siguiente de su dueño y se verifican releyendo la sección corregida; ninguno exige reabrir el hito ni re-sancionar la fase.
+
+**Ninguno de los dos es Critical, y la razón importa.** Ninguno exige una decisión que solo el stakeholder pueda tomar: no tocan alcance declarado —cero líneas movidas en cuatro iteraciones—, ni presupuesto, ni seguridad, ni frontera de integración, ni residencia de datos. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya y esta consolidación no la reabre.
+
+**Conflictos entre lentes: tres, los tres arbitrados, ninguno vivo.**
+
+| Conflicto | Lentes | Arbitraje |
+|---|---|---|
+| `Iteration Plan#F2` registrado dos veces, con objetos distintos | Management Reviewer y Reviewer | No hay conflicto de juicio: las dos describen defectos independientes del mismo documento y ninguna contradice a la otra. Se consolidaron como dos claves abiertas con dos dueños de cierre distintos —Project Manager para el contenido, cada lente emisora para el cierre— y no se compensaron entre sí. Las dos están cerradas y verificadas contra el contenido persistido |
+| Precedencia del rework en la iteración 3 | Reviewer y Management Reviewer | El Reviewer ponía primero el `SAD#F5` porque lo consume un rol que ya construyó su criterio contra la versión correcta de la decisión; el Management Reviewer ponía primero el plan porque su fallo dejaba los otros sin dueño ejecutando la fase. Se arbitró a favor del plan por razón de proceso: mientras el plan no asignara ítem y criterio de salida a cada clave abierta, ninguna los tenía, incluida la del SAD. La precedencia se ejecutó y las cinco claves se cerraron |
+| Evaluación de la misma fila de la tabla «Quality» por dos lentes | Reviewer y Management Reviewer | No hay conflicto: la lente técnica cerró allí el defecto que sí retenía la puerta —la contradicción con ADR-004 en «Size and Performance»— y la de gestión registró sobre la misma tabla un recuento equivocado que no la retiene. Son dos defectos distintos, ninguno compensa al otro, y el que queda abierto es el de menor severidad |
+
+Ninguna lente registró un defecto bajo la clave de otra, y ningún defecto del hito quedó registrado por dos lentes con dos claves para el mismo objeto.
+
+**Disposición por artefacto desde esta lente de coordinación.**
+
+| Artefacto | Hallazgos abiertos | Disposición |
+|---|---|---|
+| Software Architecture Document | 1 Minor (`F1`, Management Reviewer) | Aprobado con cambios; su Major `F5` cerrado y verificado contra el contenido |
+| Test Evaluation Summary | 1 Minor (`F2`, Reviewer) | Aprobado con cambios; no retiene la puerta |
+| Risk List | 0 | Aprobado; sus dos claves cerradas por su lente emisora |
+| Iteration Plan | 0 | Aprobado; sus cuatro claves cerradas y verificadas |
+| Use-Case Model | 0 | Aprobado; su Major cerrado por la lente que lo emitió |
+| Development Case | 0 | Aprobado; su Info cerrado con evento de resolución |
+| Vision | 0 | Aprobado |
+| Supplementary Specification | 0 | Aprobado |
+| Change Request | 0 | Aprobado; el ledger vacío es el estado correcto |
+| Iteration Assessment | 0 | Aprobado; no se le exige describir la iteración que este hito revisa |
+| Review Record | — | Este documento; su disposición es la de esta sección |
 
 ## Resolutions and Actions
 ### Reviewer lens
