@@ -118,7 +118,6 @@ Un día que quedó sin salida y ya pasó no lo resuelve el portal: RRHH lo corri
 | SS-U-09 | La noticia destacada aparece en un banner en la parte superior. Si RRHH no destaca ninguna, el banner no aparece | FR-004, FR-008 |
 
 ## Reliability
-
 | ID | Requisito | Origen | Volatility |
 |---|---|---|---|
 | SS-R-01 | Ventana de servicio: de lunes a viernes, de 7:00 a 19:00. No se exige disponibilidad 24/7 | NFR-002 | Low |
@@ -128,6 +127,9 @@ Un día que quedó sin salida y ya pasó no lo resuelve el portal: RRHH lo corri
 | SS-R-05 | La marca de tiempo de un fichaje es la hora en que el empleado pulsó el botón, enviada por el cliente, y se conserva a través del reintento. Si el servidor sellara la recepción, el rastro registraría algo que no ocurrió | CON-021 | Low |
 | SS-R-06 | El reintento del fichaje tiene un techo de 5 minutos. Pasado ese plazo el portal deja de reintentar y pide al empleado que comunique el fichaje a RRHH; resolverlo es tarea manual, fuera del portal | CON-022 | Low |
 | SS-R-07 | «Mes natural» en el informe mensual significa de las 00:00 del primer día a las 23:59:59 del último, en Europe/Madrid, con las marcas escritas en hora local de Europe/Madrid | FR-002 | Low |
+| SS-R-08 | NFR-002 declara tolerancia a fallos dentro de la red corporativa y no declara objetivo de tiempo de recuperación, nivel de redundancia ni presupuesto de indisponibilidad: ninguno se fija aquí. Lo que el portal sí debe por su parte es que un fallo no pierda una marca ya confirmada al empleado (SS-R-04) ni deje una acción auditable sin su registro (NFR-003) | NFR-002 | Low |
+
+**La tolerancia a fallos tiene dos mitades y solo una es del portal.** La disponibilidad del parque —servidor, sistema operativo, PostgreSQL, red— es de Infraestructura y no se registra como riesgo de este proyecto (CON-016, CON-020). Lo que queda de este lado es que lo ya confirmado no se pierda y que el rastro no quede a medias, que es exactamente lo que SS-R-08 exige. Un objetivo de recuperación expresado en minutos u horas sería una cifra inventada: el stakeholder no la declara y CON-016 la sitúa fuera del proyecto.
 
 ## Performance
 
