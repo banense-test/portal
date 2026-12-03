@@ -74,6 +74,140 @@ La iteración añadida no compra alcance ni adelanta trabajo de otra fase: compr
 
 Las cuatro revisiones de hito las convoca el ReviewCoordinator y en ellas el Management Reviewer pregunta al stakeholder si confirma lo revisado y si sanciona avanzar. Ningún hito de este documento se declara cerrado aquí: los escribe el ReviewCoordinator. La revisión LCO se celebra dos veces —una por iteración— y solo la segunda puede conceder la sanción.
 
+### Iteración en curso — Inception iteración 2, plan fino
+
+Los ítems de trabajo son las etapas que el proceso ejecuta en Inception, cada una con el rol que la posee. Esta iteración **no rehace el baseline**: lo que ningún hallazgo ni ninguna orden del stakeholder alcanza se preserva tal como está, y el trabajo se concentra en los seis hallazgos abiertos y en volver a someter la sanción. **Ningún ítem de trabajo lleva tamaño**, ni en horas, ni en días, ni en persona-semana, ni en puntos: la fase no tiene gasto medido del que pronosticar, y CON-009 no solo no declara presupuesto en tokens sino que prohíbe al equipo fijar uno. La unidad del eje del diagrama es el orden, no la duración.
+
+```plantuml
+@startgantt
+title Inception iteracion 2 — plan fino: items de trabajo y propietario, en orden. La unidad del eje es un tramo ordinal, no una duracion medida
+hide footbox
+
+[Process Engineer — Development Case] lasts 1 day
+[System Analyst — baseline de requisitos sin cambios] lasts 1 day
+[Project Manager — Risk List#F1 y Iteration Plan#F1] lasts 1 day
+[Software Architect — SAD#F1 Major y SAD#F2 a SAD#F4] lasts 1 day
+[Integrator — entorno de build] lasts 1 day
+[Test Manager — Test Evaluation Summary] lasts 1 day
+[Deployment Manager — estrategia de despliegue] lasts 1 day
+[Configuration Manager — estrategia de ramas] lasts 1 day
+[Change Control Manager — Change Request] lasts 1 day
+[Revision LCO It-2 — re-sancion] lasts 1 day
+
+[System Analyst — baseline de requisitos sin cambios] starts at [Process Engineer — Development Case]'s end
+[Project Manager — Risk List#F1 y Iteration Plan#F1] starts at [System Analyst — baseline de requisitos sin cambios]'s end
+[Software Architect — SAD#F1 Major y SAD#F2 a SAD#F4] starts at [Project Manager — Risk List#F1 y Iteration Plan#F1]'s end
+[Integrator — entorno de build] starts at [Software Architect — SAD#F1 Major y SAD#F2 a SAD#F4]'s end
+[Test Manager — Test Evaluation Summary] starts at [Integrator — entorno de build]'s end
+[Deployment Manager — estrategia de despliegue] starts at [Integrator — entorno de build]'s end
+[Configuration Manager — estrategia de ramas] starts at [Test Manager — Test Evaluation Summary]'s end
+[Change Control Manager — Change Request] starts at [Configuration Manager — estrategia de ramas]'s end
+[Revision LCO It-2 — re-sancion] starts at [Change Control Manager — Change Request]'s end
+@endgantt
+```
+
+| # | Ítem de trabajo | Propietario | Produce | Depende de |
+|---|---|---|---|---|
+| 1 | Development Case en vigor — sin delta nuevo | Process Engineer | Development Case; `docs/CONTRIBUTING.md` | — |
+| 2 | Baseline de requisitos preservado | System Analyst | Vision · Use-Case Model · Supplementary Specification, sin hallazgo ni CR que los alcance | 1 |
+| 3 | Cierre de `Risk List#F1` e `Iteration Plan#F1` | Project Manager | Risk List · **este** Iteration Plan | 2 |
+| 4 | Cierre de `SAD#F1` (Major) y `SAD#F2`, `SAD#F3`, `SAD#F4` (Minor) | Software Architect | Software Architecture Document | 3 |
+| 5 | Entorno de build sostenido | Integrator | Implementation Model en el SCM | 4 |
+| 6 | Plan de prueba de la iteración | Test Manager | Test Evaluation Summary | 5 |
+| 6 bis | Estrategia de despliegue sostenida | Deployment Manager | `docs/DEPLOYMENT_STRATEGY.md` | 5 |
+| 7 | Estrategia de ramas sostenida | Configuration Manager | `docs/BRANCHING_STRATEGY.md` | 6 |
+| 7 bis | Gestión de Change Request | Change Control Manager | Change Request | 7 |
+| 8 | Revisión de hito LCO — re-sanción | Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | veredicto de hito; hallazgos en el Review Record | 7 bis |
+
+El ítem 4 es el que retiene el hito: `SAD#F1` mantiene sin cumplir el criterio de salida (5). Los ítems 6, 6 bis, 7 y 7 bis no tienen defecto que corregir y se ejecutan para que la revisión de hito se celebre sobre el baseline completo, no sobre un subconjunto.
+
+**Cadena crítica de la iteración.** Los tramos son las etapas de agente que van en serie desde el inicio de la iteración hasta la puerta. Ninguno lleva cifra de gasto de esta iteración: el gasto medido se registra en la Iteration Assessment cuando la fase cierre.
+
+```plantuml
+@startuml
+title Inception iteracion 2 — cadena critica: tramos de agente secuenciales hasta la puerta de re-sancion LCO
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
+
+start
+:Baseline de Inception iteracion 1
+con dos hallazgos Major y cuatro Minor abiertos;
+note right
+  Punto de partida: la sancion de avance
+  se nego en la revision LCO de It-1.
+  Nada se reabre salvo lo que un hallazgo
+  o una orden del stakeholder alcanza.
+end note
+
+partition "Tramo 1 — Environment (High)" {
+  :Process Engineer
+  Development Case — sin cambios pedidos;
+}
+
+partition "Tramo 2 — Requirements (Critical)" {
+  :System Analyst
+  Vision · Use-Case Model · Supplementary Specification
+  — sin hallazgo ni CR que los alcance;
+}
+
+partition "Tramo 3 — Project Management (High)" {
+  :Project Manager
+  Risk List — Risk List#F1 (fuente de la escala)
+  Iteration Plan — Iteration Plan#F1 (ejercido vs retirado);
+}
+
+partition "Tramo 4 — Analysis & Design (Medium)" {
+  :Software Architect
+  SAD#F1 Major — NFR-002 con elemento que lo realiza
+  SAD#F2 · SAD#F3 · SAD#F4 Minor;
+}
+
+partition "Tramo 5 — Implementation (Medium)" {
+  :Integrator
+  entorno de build — Implementation Model en el SCM;
+}
+
+partition "Tramo 6 — Test (Low) y Deployment (Low)" {
+  fork
+    :Test Manager
+    Test Evaluation Summary;
+  fork again
+    :Deployment Manager
+    docs/DEPLOYMENT_STRATEGY.md;
+  end fork
+}
+
+partition "Tramo 7 — Configuration & Change Management (Medium)" {
+  fork
+    :Configuration Manager
+    docs/BRANCHING_STRATEGY.md;
+  fork again
+    :Change Control Manager
+    Change Request;
+  end fork
+}
+
+partition "Puerta — revision de hito LCO, re-sancion" {
+  :Reviewer;
+  :Business Reviewer;
+  :Management Reviewer;
+  :ReviewCoordinator;
+}
+
+:Re-sancion evaluada por el stakeholder;
+note right
+  Ningun tramo lleva cifra de gasto de
+  esta iteracion: la fase no ha cerrado y
+  su gasto medido se registra en la
+  Iteration Assessment cuando cierre.
+  La puerta humana CON-015 no aparece:
+  no es trabajo del equipo.
+end note
+stop
+@enduml
+```
+
 ## Resources
 El plan se construye sobre el proceso que el motor ejecuta, adaptado por el Development Case. Lo que sigue es el **perfil de agentes por iteración**: qué rol trabaja en qué iteración y qué produce. Un rol aparece en una iteración sólo si el proceso ejecuta su etapa en la fase de esa iteración y el Development Case no lo ha apagado.
 
