@@ -1394,12 +1394,12 @@ end note
 
 | Veredicto | Artefactos |
 |---|---|
-| Aprobado desde esta lente | Development Case, Supplementary Specification, Risk List, Test Evaluation Summary, Change Request, Software Architecture Document |
+| Aprobado desde esta lente | Development Case, Vision, Supplementary Specification, Risk List, Test Evaluation Summary, Change Request, Software Architecture Document |
 | Aprobado con cambios | Use-Case Model (un Major), Iteration Plan (un Minor) |
 
 **Lo que significa para el hito, en una frase y sin matices:** el Software Architecture Document —que era el único artefacto con un Major abierto y el que retenía el criterio de salida LCO (5) en la iteración anterior— está limpio desde esta lente, y el Major que queda no es de arquitectura sino de una cadena de traza que quedó en sospecha precisamente porque la arquitectura se corrigió.
 
-**Un artefacto sin hallazgo no es un artefacto elogiado: es uno que pasó su check-list.** El silencio de esta lente sobre seis artefactos significa que sus comprobaciones pasaron, no que se hayan revisado por encima.
+**Un artefacto sin hallazgo no es un artefacto elogiado: es uno que pasó su check-list.** El silencio de esta lente sobre siete artefactos significa que sus comprobaciones pasaron, no que se hayan revisado por encima.
 
 ```plantuml
 @startuml
@@ -1414,6 +1414,12 @@ class "Development Case" as DC {
   dc-baseline : PASS
   optional-trigger : PASS
   exit-criterion-unmet : PASS
+}
+
+class "Vision" as VIS {
+  unsourced-figure : PASS
+  undeclared-scope : PASS
+  trace-gap : n/a — no declara etiquetas
 }
 
 class "Supplementary Specification" as SUP {
@@ -1458,6 +1464,12 @@ class "Software Architecture Document" as SAD {
   consumed-defect : PASS
   contained-defect : PASS
 }
+
+note bottom of VIS
+  La ausencia de tabla de trazabilidad es
+  correcta: el Vision no declara etiquetas
+  propias, asi que no esta en la cadena.
+end note
 
 note bottom of SAD
   Los cuatro hallazgos de la iteracion 1
@@ -1512,13 +1524,14 @@ class "Cerrados en esta iteracion — 4" as CLOSED {
   SAD#F4 Minor contained-defect
 }
 
-class "Sin hallazgo — 6 artefactos" as CLEAN {
+class "Sin hallazgo — 7 artefactos" as CLEAN {
   Development Case
+  Vision
   Supplementary Specification
   Risk List
   Test Evaluation Summary
   Change Request
-  Vision
+  Software Architecture Document
 }
 
 CRIT -[hidden]- MAJ
@@ -1596,8 +1609,8 @@ end note
 |---|---|
 | NFR-002 tiene elemento que lo realiza | `get_trace_chain(rootLevel=Business)` muestra las dos aristas `Derives` hacia COMP-001 y COMP-006 |
 | Las cuatro aristas en sospecha siguen abiertas | La misma cadena las marca «SUSPECT → System Analyst» sobre COMP-004 en UC-001, UC-004, UC-008 y UC-009 |
-| Ningún artefacto declara un requisito sin caso de uso que lo refine | Las 12 aristas `Refines` de FR-001 a FR-012 están en el grafo |
-| Ningún componente es un callejón sin nada debajo | Los seis COMP aparecen como destino de `Derives` o de `Realizes` |
+| Ningún requisito declarado queda sin caso de uso que lo refine | Las 12 aristas `Refines` de FR-001 a FR-012 están en el grafo; los 3 NFR tienen aristas `Derives` |
+| Ningún componente es un callejón sin nada arriba | Los seis COMP aparecen como destino de `Derives` o de `Realizes` |
 | La CI está en verde | `scm_get_build_status`: run 47107336896, success, `main`, commit `fb84eae` |
 | No hay trabajo de fase posterior en el repositorio | `scm_list_pull_requests(open)` vacío, `scm_list_issues(open)` vacío |
 | Los identificadores que el SAD cita existen | Barrido del documento: solo COMP-001 a COMP-006, ADR-001 a ADR-005 y las familias declaradas |
