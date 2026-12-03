@@ -64,12 +64,12 @@ hide footbox
 
 | Hito | Cierra con | Criterios de salida | Estado |
 |---|---|---|---|
-| **LCO** — Inception It-1 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) Los stakeholders están de acuerdo en el alcance; (2) el proyecto es viable; (3) los riesgos iniciales están identificados y clasificados; (4) existe roadmap de iteraciones con sus revisiones; (5) existe arquitectura candidata | No alcanzado — esta iteración produce lo que la revisión evalúa |
-| **LCA** — Elaboration It-2 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) La arquitectura está ejecutándose contra los sustitutos y sostiene los tres casos de uso significativos; (2) los riesgos R001, R004, R005 tienen su mitigación ejercida, no solo escrita; (3) el resultado de la validación humana de CON-015 está incorporado como entrada; (4) los 10 casos de uso están especificados; (5) el Design Model fija las dos formas de auditoría y la representación del instante del fichaje | No iniciado |
+| **LCO** — Inception It-2 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) Los stakeholders están de acuerdo en el alcance; (2) el proyecto es viable; (3) los riesgos iniciales están identificados y clasificados; (4) existe roadmap de iteraciones con sus revisiones; (5) existe arquitectura candidata y todo requisito declarado tiene elemento que lo realiza en su tabla de traza | No alcanzado — la sanción se negó en It-1; esta iteración produce la evidencia corregida que la re-sanción evalúa |
+| **LCA** — Elaboration It-2 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) La arquitectura está ejecutándose contra los sustitutos y sostiene los tres casos de uso significativos; (2) los riesgos R001, R004 y R005 tienen su tratamiento **ejercido** contra un escenario, con la causa de R004 y R005 aceptada y no retirada, y R003 acotado en el Risk List sin mitigación del lado del equipo; (3) el resultado de la validación humana de CON-015 está incorporado como entrada; (4) los 10 casos de uso están especificados; (5) el Design Model fija las dos formas de auditoría y la representación del instante del fichaje | No iniciado |
 | **IOC** — Construction It-2 | Revisión de hito: Reviewer, Management Reviewer, ReviewCoordinator | (1) Los 10 casos de uso están implementados e integrados contra los sustitutos; (2) las pruebas de iteración pasan; (3) NFR-001 se ha medido contra sus umbrales declarados; (4) la documentación de usuario existe | No iniciado |
 | **PR** — Transition It-1 | Revisión de hito: Reviewer, Management Reviewer, ReviewCoordinator | (1) AC-001 a AC-005 verificados; (2) notas de entrega y documentación de usuario final; (3) el ledger de Change Request está cerrado; (4) el stakeholder sanciona la entrega | No iniciado |
 
-Las cuatro revisiones de hito las convoca el ReviewCoordinator y en ellas el Management Reviewer pregunta al stakeholder si confirma lo revisado y si sanciona avanzar. Ningún hito de este documento se declara cerrado aquí: los escribe el ReviewCoordinator.
+Las cuatro revisiones de hito las convoca el ReviewCoordinator y en ellas el Management Reviewer pregunta al stakeholder si confirma lo revisado y si sanciona avanzar. Ningún hito de este documento se declara cerrado aquí: los escribe el ReviewCoordinator. La revisión LCO se celebra dos veces —una por iteración— y solo la segunda puede conceder la sanción.
 
 ### Iteración en curso — Inception iteración 1, plan fino
 
@@ -195,14 +195,14 @@ Se mantienen dos cantidades, siempre **en paralelo y nunca sumadas**:
 
 | Cantidad | Qué es | Estado en esta iteración |
 |---|---|---|
-| **Trabajo de agente** | tokens gastados y tiempo transcurrido medido | **Sin cifra.** Ninguna fase ha cerrado, así que no hay gasto medido del que pronosticar, y CON-009 prohíbe fijar un presupuesto. No se inventa ninguna cifra y ningún ítem lleva tamaño |
+| **Trabajo de agente** | tokens gastados y tiempo transcurrido medido | **Sin pronóstico.** Ninguna fase ha cerrado, así que no hay gasto medido de fase del que pronosticar, y CON-009 prohíbe fijar un presupuesto. Las cifras medidas de Inception It-1 constan en la Iteration Assessment como registro de esa iteración; no se convierten en pronóstico y no se citan como velocidad. Ningún ítem de trabajo lleva tamaño |
 | **Cola humana** | espera de una persona, en días de cola | **Un solo gate acotado:** la validación de CON-015 (Infraestructura con RRHH) antes del cierre de Elaboration, con techo de 14 días en el Risk List (R003), sin estimación y sin fecha proyectada. Su valor real se mide y se reporta aparte. No aparece en esta iteración porque no es trabajo del equipo. La sanción de hito es la segunda espera y no se cuantifica |
 
 El alcance declarado no se recorta ni se aplaza para caber en una estimación: si el proyecto se retrasa, el recurso es **otra iteración**, y reducir alcance es una petición de cambio que decide el stakeholder.
 
 ### Iteración siguiente, en construcción — Elaboration iteración 1
 
-Se enuncia en grueso; su plan fino se escribe al re-sancionar la sanción de hito. Planificarla en detalle ahora sería especulación: no hay arquitectura aprobada ni gasto medido de fase.
+Se enuncia en grueso; su plan fino se escribe cuando la re-sanción de hito abra la fase. Planificarla en detalle ahora sería especulación: no hay arquitectura aprobada ni gasto medido de fase. Elaboration It-1 no se abre mientras `SAD#F1` siga abierto o la sanción siga negada.
 
 **Objetivo:** que la arquitectura empiece a ejecutarse contra los sustitutos, sosteniendo los tres casos de uso arquitectónicamente significativos. **Casos de uso:** UC-001 (el mecanismo de marca de tiempo del cliente y el reintento idempotente), UC-003 (la proyección de AD sin copia, con los huecos de R001 a la vista) y UC-009 (la forma del rastro de auditoría que NFR-003 exige). La selección es por significación arquitectónica y no cambia.
 
@@ -217,7 +217,186 @@ Se enuncia en grueso; su plan fino se escribe al re-sancionar la sanción de hit
 
 **Los dos Moderate que Elaboration It-1 evita por decisión de diseño.** R006 (un molde único de auditoría para dos juegos de campos) y R007 (la hora local ambigua del cambio de hora de octubre) se evitan en la etapa **Designer — Design Model**: allí se fijan las dos formas de registro de auditoría y la representación del instante sin ambigüedad, que es el trabajo que retira la causa de cada uno.
 
-**Condición de entrada, no un ítem de trabajo.** Elaboration It-1 no se abre mientras `SAD#F1` siga abierto: el criterio LCO-5 depende de que todo NFR declarado tenga elemento que lo realice en la tabla de traza, y construir sobre una tabla a la que le falta un requisito es construir sobre una promesa. La re-sanción de hito es la única transición que abre la fase.
+**Condición de entrada, no un ítem de trabajo.** Elaboration It-1 no se abre mientras `SAD#F1` siga abierto: el criterio de salida LCO (5) depende de que todo requisito declarado tenga elemento que lo realice en la tabla de traza, y construir sobre una tabla a la que le falta un requisito es construir sobre una promesa. La re-sanción de hito es la única transición que abre la fase.
+
+### Roadmap grueso — siete iteraciones hasta el Product Release
+
+El eje del diagrama es el **orden de iteración**, no el calendario: cada tramo ocupa una unidad ordinal porque este sistema no mide la duración de una iteración — mide su gasto en tokens y su tiempo transcurrido, y ninguna fase ha cerrado todavía, así que no existe ninguna cifra medida de fase. La unidad «1 day» es la unidad de trazado que exige el motor del diagrama, no un tamaño estimado de ninguna iteración ni de ningún ítem de trabajo.
+
+```plantuml
+@startgantt
+title Portal del Empleado — roadmap: siete iteraciones y sus revisiones de hito. La unidad del eje es un tramo ordinal, no una duracion medida
+hide footbox
+
+[Inception It-1] lasts 1 day
+[Inception It-2] lasts 1 day
+[Elaboration It-1] lasts 1 day
+[Elaboration It-2] lasts 1 day
+[Construction It-1] lasts 1 day
+[Construction It-2] lasts 1 day
+[Transition It-1] lasts 1 day
+
+[Inception It-2] starts at [Inception It-1]'s end
+[Elaboration It-1] starts at [Inception It-2]'s end
+[Elaboration It-2] starts at [Elaboration It-1]'s end
+[Construction It-1] starts at [Elaboration It-2]'s end
+[Construction It-2] starts at [Construction It-1]'s end
+[Transition It-1] starts at [Construction It-2]'s end
+
+[Revision LCO It-1 — sancion no concedida] happens at [Inception It-1]'s end
+[Revision LCO It-2 — re-sancion] happens at [Inception It-2]'s end
+[LCA — revision de hito] happens at [Elaboration It-2]'s end
+[IOC — revision de hito] happens at [Construction It-2]'s end
+[PR — revision de hito] happens at [Transition It-1]'s end
+@endgantt
+```
+
+**Por qué siete iteraciones y no seis.** El perfil «goma» del proceso reparte iteraciones como Inception 5 %, Elaboration 20 %, Construction 65 %, Transition 10 %. Aplicado a siete iteraciones daría [0,35 · 1,4 · 4,55 · 0,7], que no son iteraciones; redondeado a la regla 6 ± 3 y corregido contra el perfil de riesgo y contra lo ocurrido da lo siguiente. La distribución se justifica por circunstancias, no por simetría, y **es una distribución de número de iteraciones, no de gasto**: el gasto no se reparte por este perfil, se mide, y ninguna fase ha cerrado.
+
+| Fase | Iteraciones | Ajuste sobre el perfil | Fundamento |
+|---|---|---|---|
+| Inception | 2 | al alza, no 0,35 | La primera iteración produjo el baseline completo y la revisión de hito **no concedió la sanción de avance**: dos defectos Major y cuatro Minor, todos de lectura de los propios documentos y ninguno de alcance. La fase necesita una iteración que no tenía planificada para corregirlos y volver a someter la sanción. El alcance declarado no se recorta para evitarla: el recurso ante un retraso es otra iteración |
+| Elaboration | 2 | al alza, no 1,4 | Aquí está todo el riesgo real del proyecto: los dos mecanismos que el Development Case marca como estrictos —marca de tiempo del cliente con reintento idempotente (CON-021, CON-022, FR-011) y auditoría de dos juegos de campos (NFR-003)— más la proyección de AD sin copia (CON-012). Además el gate humano de CON-015 llega **antes del cierre de Elaboration**, y su cola se absorbe con otra iteración, no recortando alcance |
+| Construction | 2 | a la baja, no 4,55 | El alcance son 10 casos de uso para 200 empleados en un único destino de despliegue: sin migración (CON-018), sin topología distribuida, sin integración con nóminas, sin app móvil. La superficie de artefactos es pequeña y el código de agente es barato; lo caro es releer la superficie, y con dos iteraciones basta. El riesgo no está aquí: se retiró en Elaboration |
+| Transition | 1 | al alza, no 0,7 | El feedback de la validación humana (CON-015) llega antes del cierre de Elaboration, así que Transition no espera a nadie: lleva las pruebas de aceptación, la documentación de usuario, las notas de entrega y el PR |
+| **Total** | **7** | dentro de 6 ± 3 | Ni menos de 3 (exposición al riesgo insuficiente) ni más de 9 (sobrecarga de proceso) |
+
+La iteración añadida no compra alcance ni adelanta trabajo de otra fase: compra la corrección de los hallazgos que retienen el hito y una segunda solicitud de sanción. Si la segunda solicitud tampoco se concede, el remedio vuelve a ser otra iteración, nunca alcance recortado.
+
+### Iteración en curso — Inception iteración 2, plan fino
+
+Los ítems de trabajo son las etapas que el proceso ejecuta en Inception, cada una con el rol que la posesiona. Esta iteración **no rehace el baseline**: lo que ningún hallazgo ni ninguna orden del stakeholder alcanza se preserva tal como está, y el trabajo se concentra en los seis hallazgos abiertos y en volver a someter la sanción. **Ningún ítem de trabajo lleva tamaño**, ni en horas, ni en días, ni en persona-semana, ni en puntos: la fase no tiene gasto medido del que pronosticar, y CON-009 no solo no declara presupuesto en tokens sino que prohíbe al equipo fijar uno. La unidad del eje del diagrama es el orden, no la duración.
+
+```plantuml
+@startgantt
+title Inception iteracion 2 — plan fino: items de trabajo y propietario, en orden. La unidad del eje es un tramo ordinal, no una duracion medida
+hide footbox
+
+[Process Engineer — Development Case] lasts 1 day
+[System Analyst — baseline de requisitos sin cambios] lasts 1 day
+[Project Manager — Risk List#F1 y Iteration Plan#F1] lasts 1 day
+[Software Architect — SAD#F1 Major y SAD#F2 a SAD#F4] lasts 1 day
+[Integrator — entorno de build] lasts 1 day
+[Test Manager — Test Evaluation Summary] lasts 1 day
+[Deployment Manager — estrategia de despliegue] lasts 1 day
+[Configuration Manager — estrategia de ramas] lasts 1 day
+[Change Control Manager — Change Request] lasts 1 day
+[Revision LCO It-2 — re-sancion] lasts 1 day
+
+[System Analyst — baseline de requisitos sin cambios] starts at [Process Engineer — Development Case]'s end
+[Project Manager — Risk List#F1 y Iteration Plan#F1] starts at [System Analyst — baseline de requisitos sin cambios]'s end
+[Software Architect — SAD#F1 Major y SAD#F2 a SAD#F4] starts at [Project Manager — Risk List#F1 y Iteration Plan#F1]'s end
+[Integrator — entorno de build] starts at [Software Architect — SAD#F1 Major y SAD#F2 a SAD#F4]'s end
+[Test Manager — Test Evaluation Summary] starts at [Integrator — entorno de build]'s end
+[Deployment Manager — estrategia de despliegue] starts at [Integrator — entorno de build]'s end
+[Configuration Manager — estrategia de ramas] starts at [Test Manager — Test Evaluation Summary]'s end
+[Change Control Manager — Change Request] starts at [Configuration Manager — estrategia de ramas]'s end
+[Revision LCO It-2 — re-sancion] starts at [Change Control Manager — Change Request]'s end
+@endgantt
+```
+
+| # | Ítem de trabajo | Propietario | Produce | Depende de |
+|---|---|---|---|---|
+| 1 | Development Case en vigor — sin delta nuevo | Process Engineer | Development Case; `docs/CONTRIBUTING.md` | — |
+| 2 | Baseline de requisitos preservado | System Analyst | Vision · Use-Case Model · Supplementary Specification, sin hallazgo ni CR que los alcance | 1 |
+| 3 | Cierre de `Risk List#F1` e `Iteration Plan#F1` | Project Manager | Risk List · **este** Iteration Plan | 2 |
+| 4 | Cierre de `SAD#F1` (Major) y `SAD#F2`, `SAD#F3`, `SAD#F4` (Minor) | Software Architect | Software Architecture Document | 3 |
+| 5 | Entorno de build sostenido | Integrator | Implementation Model en el SCM | 4 |
+| 6 | Plan de prueba de la iteración | Test Manager | Test Evaluation Summary | 5 |
+| 6 bis | Estrategia de despliegue sostenida | Deployment Manager | `docs/DEPLOYMENT_STRATEGY.md` | 5 |
+| 7 | Estrategia de ramas sostenida | Configuration Manager | `docs/BRANCHING_STRATEGY.md` | 6 |
+| 7 bis | Gestión de Change Request | Change Control Manager | Change Request | 7 |
+| 8 | Revisión de hito LCO — re-sanción | Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | veredicto de hito; hallazgos en el Review Record | 7 bis |
+
+El ítem 4 es el que retiene el hito: `SAD#F1` mantiene sin cumplir el criterio de salida (5). Los ítems 6, 6 bis, 7 y 7 bis no tienen defecto que corregir y se ejecutan para que la revisión de hito se celebre sobre el baseline completo, no sobre un subconjunto.
+
+**Cadena crítica de la iteración.** Los tramos son las etapas de agente que van en serie desde el inicio de la iteración hasta la puerta. Ninguno lleva cifra de gasto de esta iteración: el gasto medido se registra en la Iteration Assessment cuando la fase cierre.
+
+```plantuml
+@startuml
+title Inception iteracion 2 — cadena critica: tramos de agente secuenciales hasta la puerta de re-sancion LCO
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
+
+start
+:Baseline de Inception iteracion 1
+con dos hallazgos Major y cuatro Minor abiertos;
+note right
+  Punto de partida: la sancion de avance
+  se nego en la revision LCO de It-1.
+  Nada se reabre salvo lo que un hallazgo
+  o una orden del stakeholder alcanza.
+end note
+
+partition "Tramo 1 — Environment (High)" {
+  :Process Engineer
+  Development Case — sin cambios pedidos;
+}
+
+partition "Tramo 2 — Requirements (Critical)" {
+  :System Analyst
+  Vision · Use-Case Model · Supplementary Specification
+  — sin hallazgo ni CR que los alcance;
+}
+
+partition "Tramo 3 — Project Management (High)" {
+  :Project Manager
+  Risk List — Risk List#F1 (fuente de la escala)
+  Iteration Plan — Iteration Plan#F1 (ejercido vs retirado)
+  y el plan de esta iteracion;
+}
+
+partition "Tramo 4 — Analysis & Design (Medium)" {
+  :Software Architect
+  SAD#F1 Major — NFR-002 con elemento que lo realiza
+  SAD#F2 · SAD#F3 · SAD#F4 Minor;
+}
+
+partition "Tramo 5 — Implementation (Medium)" {
+  :Integrator
+  entorno de build — Implementation Model en el SCM;
+}
+
+partition "Tramo 6 — Test (Low) y Deployment (Low)" {
+  fork
+    :Test Manager
+    Test Evaluation Summary;
+  fork again
+    :Deployment Manager
+    docs/DEPLOYMENT_STRATEGY.md;
+  end fork
+}
+
+partition "Tramo 7 — Configuration & Change Management (Medium)" {
+  fork
+    :Configuration Manager
+    docs/BRANCHING_STRATEGY.md;
+  fork again
+    :Change Control Manager
+    Change Request;
+  end fork
+}
+
+partition "Puerta — revision de hito LCO, re-sancion" {
+  :Reviewer;
+  :Business Reviewer;
+  :Management Reviewer;
+  :ReviewCoordinator;
+}
+
+:Re-sancion evaluada por el stakeholder;
+note right
+  Ningun tramo lleva cifra de gasto de
+  esta iteracion: la fase no ha cerrado y
+  su gasto medido se registra en la
+  Iteration Assessment cuando cierre.
+  La puerta humana CON-015 no aparece:
+  no es trabajo del equipo.
+end note
+stop
+@enduml
+```
 
 ## Resources
 
