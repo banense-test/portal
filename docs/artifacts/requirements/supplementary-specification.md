@@ -307,7 +307,7 @@ end note
 |---|---|---|---|---|
 | SS-I-01 | Keycloak, protocolo OIDC | Portal → Keycloak | Redirección al login, validación del token, lectura de roles de los claims. Un cliente OIDC ya registrado y sus credenciales en manos del equipo, así que el login se puede probar desde el primer día | CON-004, STK-003 |
 | SS-I-02 | Active Directory, protocolo LDAP | Portal → AD, solo lectura | Puesto, departamento, oficina, email y extensión. Lectura bajo demanda, en tiempo de lectura, sin escritura y sin copia a la base del portal | CON-006, CON-012, CON-013 |
-| SS-I-03 | Navegador corporativo | Empleado y RRHH → Portal | Chrome y Edge actuales. Solo desde la red corporativa | CON-011, CON-010 |
+| SS-I-03 | Navegador corporativo sobre HTTPS | Empleado y RRHH → Portal | Chrome y Edge actuales. Solo desde la red corporativa. El portal se sirve por HTTPS con un certificado de servidor emitido por la autoridad de certificación de la corporación (SS-F-07) | CON-011, CON-010 |
 | SS-I-04 | Descarga del informe mensual | Portal → RRHH | Fichero CSV con las marcas en hora local de Europe/Madrid, cubriendo el mes natural completo | FR-002 |
 | SS-I-05 | Almacenamiento del navegador | Página de fichaje → `localStorage` | Solo la pulsación pendiente de fichaje con su clave de idempotencia y la hora sellada. Ningún otro dato del portal se guarda en el cliente | FR-011, FR-012 |
 
@@ -337,7 +337,7 @@ storage "localStorage del navegador\n«solo la pulsación pendiente»" as LS
 
 EMP --> NAV
 RRHH --> NAV
-NAV --> RP : SS-I-03
+NAV --> RP : SS-I-03 · HTTPS\ncertificado de la CA corporativa
 RP --> LS : SS-I-05
 RP --> API
 API --> KC : SS-I-01 · OIDC
@@ -362,6 +362,7 @@ end note
 
 **Interfaz deliberadamente ausente.** No hay interfaz con el sistema de nóminas: la integración está excluida del alcance. Tampoco hay interfaz de escritura con AD.
 
+**La interfaz HTTPS no introduce un tercero.** El certificado lo emite la autoridad de certificación de la corporación, que ya existe y no forma parte de este proyecto; la instalación, la renovación y la terminación del TLS son operación de Infraestructura (CON-017). Por eso el diagrama no añade ningún nodo por el certificado: lo que el portal debe es servirse por HTTPS con ese certificado (SS-F-07), no emitirlo.
 ## Applicable Standards
 
 | ID | Estándar o convención | Qué obliga en el portal |
