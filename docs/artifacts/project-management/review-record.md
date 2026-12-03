@@ -24,22 +24,22 @@
 - **Hallazgos de esta lente en esta iteración:** 0 Critical, 0 Major, 0 Minor, 0 Info
 
 ### Management Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-<!-- review: Inception I1 / ManagementReviewer -->
+<!-- review: Inception I2 -->
 
 - **Phase:** Inception
-- **Status:** Revisión de hito LCO emitida — sanción de avance NO concedida; este documento no declara alcanzado el hito
+- **Status:** Revisión de hito LCO emitida — sanción de avance NO concedida; este documento no declara cerrado ningún hito ni ninguna iteración
 - **Milestone Target:** LCO — no alcanzado
-- **Iteración y ciclo:** Inception, iteración 1, ciclo 1
+- **Iteración y ciclo:** Inception, iteración 2, ciclo 1
 - **Lente:** Management Reviewer — punto de revisión de hito: ¿satisfacen los artefactos las condiciones de salida de la fase?
 - **Tipo de revisión:** Lifecycle Milestone Review (LCO). Dentro de ella se sostienen el Project Approval Review y el Project Planning Review: la pregunta de aprobación es la que esta lente plantea al stakeholder y su respuesta es el registro
-- **Artefactos revisados:** los 10 persistidos —Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Change Request y este Review Record
-- **Evidencia de grafo consultada:** matriz de trazabilidad del proyecto (67 aristas, cobertura 96 %) y consulta de traza descendente de NFR-002
+- **Artefactos revisados:** los 11 persistidos — Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Change Request, Iteration Assessment y este Review Record
+- **Evidencia de grafo consultada:** `model_get_downstream(NFR-002)` —dos aristas, hacia COMP-006 y COMP-001—, `model_query_traces(UC-001, Realizes)` —la arista de COMP-004 con su marca de sospecha— y la cadena descendente de COMP-004
 - **Veredicto de esta lente:** Go condicional — con la sanción del stakeholder no concedida
-- **Stakeholder confirmation: CONFIRMED**
+- **Stakeholder confirmation: CONFIRMED** — concedida en la iteración 1 y no reabierta: el alcance no ha cambiado
 - **Stakeholder sanction: REFUSED**
-- **Hallazgos de esta lente en esta iteración:** 1 Major, 1 Minor
+- **Hallazgos de esta lente en esta iteración:** 1 Major abierto, 0 Minor abierto; 2 cerrados en esta iteración (1 Major, 1 Minor)
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->
