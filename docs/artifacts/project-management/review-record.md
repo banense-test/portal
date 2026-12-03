@@ -1098,30 +1098,91 @@ end note
 **Ningún riesgo Significant se retira en Elaboration It-1, y el plan ya no promete lo contrario.** Dos de los cuatro tienen su causa fijada por una regla declarada —CON-021 para R005, y la separación entre sustitutos y sistemas reales para R004—, y el tercero no tiene mitigación posible del lado del equipo. Esa es la razón por la que el tratamiento de R003 vive acotado en el Risk List y no en el plan: la cola de un gate humano no la acorta el equipo que la espera.
 
 ### Review Coordinator lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-**Cierres materializados en esta revisión: cero.** `read_artifact_findings` devolvió lista vacía de hallazgos previos en los diez artefactos antes de las lentes — esta es la primera revisión del proyecto — y los seis hallazgos que emitieron las lentes en esta misma revisión siguen todos con `resolution` nula. Ningún rework se ha ejecutado todavía: la revisión encontró los defectos, no los corrigió. Un cierre que solo se anuncia en prosa no cierra nada, y esta lente no escribe cierres de otras lentes en cualquier caso.
+**Cierres materializados en esta revisión: seis.** Los seis se materializaron con `resolve_artifact_finding` por la lente que los emitió, cada uno verificado contra el contenido persistido del artefacto y no contra el relato de la corrección. Esta lente no escribió ninguno de esos cierres y no los sustituye: consolida el estado que el ledger ya tiene.
 
-**La orden del stakeholder, registrada como suya.** Ante la pregunta de si algo debía saber el equipo, respondió que se corrigieran los hallazgos Major para poder avanzar de fase, y los Minor también si se pueden corregir, porque de lo contrario habría que cerrarlos en Elaboration. Se registra como **Stakeholder finding** — es su orden, no una recomendación del equipo: no se reclasifica, no se difiere y no se convierte en prioridad del coordinador. Su efecto es que los cuatro Minor entran en el rework de esta iteración en lugar de viajar a Elaboration.
+| Clave | Severidad | Lente que cerró | Qué se verificó para cerrarlo |
+|---|---|---|---|
+| `SAD#F1` | Major | Reviewer | `NFR-002` pasa a tener dos aristas `Derives` —COMP-001 y COMP-006— y una subsección que reparte las dos mitades del requisito entre el portal y el parque (CON-016, CON-017) |
+| `SAD#F2` | Minor | Reviewer | El barrido del documento no devuelve ningún identificador de tres dígitos; `COMP-303` no aparece |
+| `SAD#F3` | Minor | Reviewer | La columna «Iteración propuesta» ya no existe; el SAD delega la iteración en el Iteration Plan y conserva el orden por significación |
+| `SAD#F4` | Minor | Reviewer | El diagrama de UC-001 no tiene participante AUD; la decisión consta con su efecto sobre SS-P-02 y en ADR-004 |
+| `Iteration Plan#F1` | Major | Management Reviewer | La sección de Elaboration It-1 distingue «ejercido» de «retirado» y declara que ninguno de los cuatro Significant se retira allí; la tabla coincide con el Risk List |
+| `Risk List#F1` | Minor | Management Reviewer | La escala se cita a la línea base IARI con sus tres tablas reproducidas; ninguna banda ni valor numérico cambió |
 
-**Acciones, con dueño y con la condición verificable que cierra cada una.**
+**La orden del stakeholder, registrada como suya y no reclasificada.** Ante la pregunta de qué debía saber el equipo, respondió que no se avanza hasta que los Major estén corregidos y que se cierren los menores después de corregirlos si se puede. Se registra como **Stakeholder finding**: es la condición que el stakeholder pone al avance, no una recomendación del equipo ni una prioridad del coordinador. No crea trabajo nuevo — nombra el que el ledger ya tiene: los dos Major abiertos y el Minor abierto son el rework de esta iteración, y ninguno de los tres toca una línea de alcance declarado.
+
+**Acciones abiertas, con dueño, remedio y la condición verificable que cierra cada una.**
 
 | Clave | Sev. | Dueño | Acción | Qué la cierra — verificación, no promesa |
 |---|---|---|---|---|
-| `SAD#F1` | Major | Software Architect | Registrar en la tabla «Traceability» el elemento que realiza NFR-002, o declarar con fila y nota que la ventana 7:00–19:00 es del parque (CON-016) y no de un componente. El texto debe coincidir con la sección «Quality» | La arista existe en el grafo de traza para NFR-002, o la fila con su nota está escrita. Lo verifica la lente Reviewer y lo materializa con `resolve_artifact_finding` |
-| `Iteration Plan#F1` | Major | Project Manager | Reformular la descripción de Elaboration It-1 para distinguir «ejercido» de «retirado»: R001 se ejerce contra el directorio sustituto; R004 y R005 se confrontan por escenario de prueba con causa aceptada; R003 no tiene mitigación del lado del equipo. La selección UC-001, UC-003 y UC-009 no cambia | El plan afirma del riesgo lo mismo que el Risk List. Lo verifica la lente Management Reviewer |
-| `SAD#F2` | Minor | Software Architect | Sustituir «COMP-303» por «COMP-003» y barrer el documento por el mismo patrón de tres dígitos | El identificador inventado no aparece en el documento |
-| `SAD#F3` | Minor | Software Architect | Quitar o alinear la columna «Iteración propuesta» con el Iteration Plan, conservando el orden por significación arquitectónica | El SAD y el Iteration Plan dicen lo mismo sobre UC-004 y UC-010 |
-| `SAD#F4` | Minor | Software Architect | Quitar la escritura de auditoría por fichaje normal del diagrama de secuencia de UC-001, o justificarla como decisión declarada con su efecto sobre SS-P-02 | El diagrama no manda trabajo que NFR-003 no exige, o la decisión consta con su efecto |
-| `Risk List#F1` | Minor | Project Manager | Sustituir la cita al «Development Case §9.10» por la fuente real de la escala. Ninguna banda ni valor numérico cambia | La escala tiene fuente localizable que un auditor puede abrir |
+| `Iteration Plan#F2` | Major | Project Manager | Añadir al plan fino el ítem de trabajo que cierra `Use-Case Model#F1` y un criterio de salida que lo verifique; ajustar el objetivo O3 y la fila del System Analyst del perfil de agentes para que dejen de declarar el baseline de requisitos preservado sin trabajo | Existe el ítem, existe el criterio, y ninguna de las tres afirmaciones sigue diciendo que el Use-Case Model se preserva. Lo cierra la lente Management Reviewer, que lo emitió |
+| `Use-Case Model#F1` | Major | System Analyst | Confirmar por escrito, caso por caso, que UC-001, UC-004, UC-008 y UC-009 siguen siendo ciertos contra el COMP-004 que el SAD declara hoy —una única escritura por pulsación, sin registro de auditoría— y retirar el marcador de sospecha de las cuatro aristas | El grafo de traza sin marca «SUSPECT» sobre COMP-004, no la frase en el documento. Lo cierra la lente Reviewer, que lo emitió |
+| `Iteration Plan#F1` | Minor | Project Manager | Sustituir la frase que afirma el estado de `SAD#F1` por la cita del identificador o por referencia al criterio de salida E1, y barrer las dos apariciones del mismo patrón al final de la sección | El plan cita el identificador sin afirmar su estado. No retiene el hito y se corrige después de los Major |
 
-**Orden de ejecución.** Los cuatro hallazgos del Software Architecture Document se corrigen en un solo turno del Software Architect — mismo dueño, mismo documento, y separarlos multiplica el coste de relectura sin añadir nada. Los dos del Project Manager se corrigen en paralelo con ellos. `SAD#F3` y `Iteration Plan#F1` se verifican juntos aunque se corrijan por dueños distintos: si solo se corrige uno, el baseline sigue en desacuerdo consigo mismo sobre el mismo elemento, que es exactamente el defecto.
+**Orden de ejecución, y por qué ese orden.** Los dos Major se cierran en el mismo paso y se verifican juntos: `F2` asigna el trabajo y `F1` del modelo es el trabajo. Corregir solo el plan deja un criterio de salida que exige algo que nadie ha hecho; corregir solo el modelo deja el plan declarando preservado lo que ya cambió. El Minor va al final porque no lo consume ningún rol y no depende de él ningún criterio de salida.
 
-**Escalamiento: ninguno activado, y por qué.** No hay hallazgo fuera de plazo — la revisión acaba de emitirlos y no ha vencido ningún plazo. No hay non-compliance de procedimiento: las tres lentes convocadas ejecutaron y los diez artefactos estaban en su estado persistido. No hay hallazgo de fallo sistémico que elevar al CCB: cuatro de los seis hallazgos están en un solo documento y tres de esos cuatro son la misma clase de defecto local —identificadores y afirmaciones separados de su dueño real—, lo que es un defecto contenido y no un patrón que cruce iteraciones. Ninguno de los seis abre una Change Request: los seis son corrección de contenido dentro del alcance declarado, y ninguna toca una línea de alcance.
+```plantuml
+@startuml
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F5F5F5
+  BorderColor #666666
+}
+skinparam noteBackgroundColor #FFFBE6
+title Ciclo de vida de un hallazgo del hito y secuencia de rework que desbloquea la puerta (Inception, iteracion 2)
 
-**Lo que esta lente no pide.** No pide producir artefactos OPTIONAL — los seis están evaluados y ninguno disparado, y esta revisión no reabre esa decisión. No pide la Iteration Assessment: su dueño la escribe después de esta revisión y no puede describir una iteración que aún no ha cerrado. No pide recortar alcance para que el hito cierre, que es lo que CON-009 y la condición de aceptación de riesgos prohíben expresamente. No reabre la pregunta que el stakeholder dejó fuera de este ciclo sobre el fichaje sin salida.
+hide empty description
+
+[*] --> REG
+state "Registrado - record_artifact_finding" as REG
+state "Abierto - dueño y remedio asignados" as OPEN
+state "Corregido por el dueño del artefacto" as FIXED
+state "Verificado por la lente emisora" as VERIF
+state "Cerrado - resolve_artifact_finding" as CLOSED
+
+REG --> OPEN : severidad por criterio, no por eleccion
+OPEN --> FIXED
+FIXED --> VERIF : se relee el contenido persistido
+VERIF --> CLOSED : la correccion cierra el defecto
+VERIF --> OPEN : no lo cierra\nse re-registra bajo la misma clave
+
+state "SECUENCIA QUE DESBLOQUEA EL HITO" as SEQ {
+  state "1. Project Manager - Iteration Plan#F2\nitem de trabajo + criterio de salida" as S1
+  state "2. System Analyst - Use-Case Model#F1\nconfirmacion caso por caso, marcador retirado" as S2
+  state "3. Reviewer cierra Use-Case Model#F1\nsobre el grafo sin SUSPECT" as S3
+  state "4. Management Reviewer cierra Iteration Plan#F2\nsobre el plan corregido" as S4
+  state "5. Project Manager - Iteration Plan#F1\ncita del identificador sin afirmar estado" as S5
+  state "6. Re-sancion del stakeholder" as S6
+}
+
+S1 --> S2
+S2 --> S3
+S3 --> S4
+S4 --> S5
+S5 --> S6
+
+note bottom of SEQ
+  El paso 1 asigna el trabajo y el 2 es el trabajo:
+  corregir solo el plan deja un criterio que exige
+  algo que nadie hizo; corregir solo el modelo deja
+  el plan declarando preservado lo que ya cambio.
+end note
+
+note right of CLOSED
+  Cierra solo la lente que emitio el hallazgo.
+  El ReviewCoordinator consolida el estado:
+  no lo altera y no cierra por otros.
+end note
+@enduml
+```
+
+**Escalamiento: ninguno activado, y por qué.** No hay hallazgo fuera de plazo — el ledger no registra vencimientos y la iteración acaba de cerrar. No hay non-compliance de procedimiento: las tres lentes convocadas ejecutaron y los 11 artefactos estaban en su estado persistido. No hay patrón sistémico que elevar al CCB: los defectos están contenidos en tres documentos y los tres abiertos son consecuencia directa del rework de esta iteración, no de una práctica que cruce iteraciones. Ninguno de los tres abre una Change Request: los tres son corrección de contenido dentro del alcance declarado y ninguno toca una línea de alcance.
+
+**Lo que esta lente no pide.** No pide producir artefactos OPTIONAL: los seis están evaluados por el Development Case y ninguno disparado, y esta revisión no reabre esa decisión. No pide recortar alcance para que el hito cierre, que es lo que CON-009 y la condición de la aceptación de riesgos prohíben expresamente. No pide la Iteration Assessment: su dueño la escribe en el punto de contacto de la iteración y no puede describir una que aún no ha cerrado.
 
 ## Disposition
 ### Reviewer lens
