@@ -25,13 +25,17 @@
 - **Hallazgos de esta lente en esta iteración:** 0 Critical, 0 Major, 0 Minor, 0 Info — la observación `Info` de la iteración 3 cerrada con su evento de resolución
 
 ### Management Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
 - **Phase:** Inception
-- **Status:** Revisión de hito LCO emitida por esta lente — veredicto No-Go; el veredicto consolidado del hito es del ReviewCoordinator
-- **Milestone Target:** LCO — no alcanzado; esta revisión no declara cerrado ningún hito
+- **Status:** Revisión de hito LCO emitida por esta lente — veredicto **Go** sobre los cinco criterios de salida; la sanción de avance la concede el stakeholder y consta en «Resolutions and Actions»
+- **Milestone Target:** LCO — cinco de cinco criterios de salida cumplidos; este documento no declara cerrado ningún hito ni ninguna iteración
+- **Iteración y ciclo:** Inception, iteración 4, ciclo 1
+- **Lente:** Management Reviewer — criterios de salida de fase, salud del proyecto en cuatro dimensiones, disciplina de riesgo y de plan
+- **Tipo de revisión:** Lifecycle Milestone Review (LCO). Dentro de él se sostienen el Project Approval Review y el Project Planning Review, que no se calendarizan como evento separado ni como ítem de trabajo de otro rol
+- **Hallazgos de esta lente en esta iteración:** 0 Critical, 0 Major, 1 Minor nuevo; dos claves propias cerradas
 
 ### Review Coordinator lens
 <!-- review: Inception I3 -->
