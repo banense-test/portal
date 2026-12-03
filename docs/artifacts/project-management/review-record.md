@@ -55,32 +55,27 @@
 
 ## Review Scope and Criteria
 ### Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-**Tipo de revisión:** revisión de hito LCO, lente técnica — la tercera de esta fase. **Fecha de trabajo:** 2026-12-03. **Rol:** Reviewer.
+<!-- review: Inception I4 -->
 
-**Los artefactos revisados, y el criterio con el que cada uno se evaluó.** Los once artefactos persistidos se revisaron contra el contenido que tienen hoy. La lista de comprobaciones se calibra por tipo de artefacto: a la arquitectura se le pide integridad estructural y coherencia con las decisiones que declara; a los requisitos, que cada elemento trace a algo declarado y que los mecanismos transversales no se modelen como casos de uso; a los planes y evaluaciones, que no declaren un estado que su dueño no sostiene y que no fijen una cifra que nadie midió.
+**Alcance.** Los 11 artefactos persistidos del baseline de Inception, el árbol de traza completo desde el nivel Business (41 raíces, 131 nodos) y el estado del SCM: pull requests abiertos, issues del registro y build del proyecto. Se revisa el incremento de esta iteración —los tres Major y el Minor que el ledger del hito alcanzaba sobre artefactos del baseline— y no se reabre lo que ningún defecto alcanza.
 
-| Artefacto | Qué se le exige en esta lente |
-|---|---|
-| Software Architecture Document | Cada subsistema por el área de cambio que encapsula; las decisiones coherentes con las tablas que las resumen; la topología declarada respetada; toda arista de traza confirmada contra el componente de hoy |
-| Use-Case Model | Cada caso de uso anclado a un requisito declarado; ningún mecanismo transversal como caso de uso; un caso de uso por proceso multi-actor; ninguna arista en sospecha al cierre de fase |
-| Supplementary Specification | Umbrales solo los declarados; ausencias declaradas como ausencias; los mecanismos transversales aquí y no como casos de uso; toda restricción citable por identificador |
-| Iteration Plan | Ninguna etapa fuera de fase; ningún tamaño en una unidad que este sistema no mide; ninguna fecha proyectada; ninguna afirmación sobre el estado de un elemento ajeno; una sola versión vigente del propio plan |
-| Test Evaluation Summary | Nada declarado verificado sin ejecución; un objeto de prueba por requisito declarado; ninguna cifra inventada; lo que afirma de otros artefactos y de la CI, vigente |
-| Development Case | Solo deltas; ningún CORE reasignado ni omitido; los seis OPTIONAL auditados contra su condición; la política de medición igual a la línea base |
-| Risk List | Bandas derivadas del producto y no elegidas; toda evitación nombrando la etapa que retira la causa; `Traza hacia` solo para `DependsOn` |
-| Change Request | Una issue por CR; el estado declarado igual al del tracker; ninguna CR abierta que retenga el hito |
-| Vision · Iteration Assessment | Fuera de la cadena de traza: se lee que no declaren verificado lo que nadie midió y que no conviertan una ausencia en una cifra |
-| SCM | Sin pull requests abiertas que disponer; sin trabajo de otra fase; CI en verde sobre `main` |
+**Criterios aplicados.** La pregunta es la de un hito LCO: si los artefactos en su conjunto cumplen las condiciones de transición de fase. La checklist es la de un Reviewer de requisitos sobre el Use-Case Model y la Supplementary Specification, la de un Architecture Reviewer sobre el Software Architecture Document y la de un reviewer de gestión sobre el Iteration Plan, el Risk List y el Development Case.
 
-**El árbol de traza contra el que se contrastó.** `get_trace_chain(rootLevel="Business")` — 41 raíces, 131 nodos — y `get_trace_chain(rootLevel="Logical")` — 6 raíces, 23 nodos —, más `model_query_traces(COMP-004, upstream)` para el estado de las cuatro aristas `Realizes` que retuvieron la puerta en la iteración anterior. La regla aplicada: un `FR-NNN` o `UC-NNN` que quede «LEAF» es un requisito que nada realiza, y una arista «SUSPECT → rol» es un cambio que su dueño no ha revisado. Ninguna de las dos condiciones se da hoy. Que un componente o una tabla queden como hoja no es defecto: lo son por naturaleza.
+| Criterio | Qué se comprueba | Artefactos |
+|---|---|---|
+| `undeclared-scope` | Ningún caso de uso ni elemento direcciona un área funcional no declarada; toda derivación lleva su marca y su FR de origen | Use-Case Model, Supplementary Specification, Vision |
+| `use-case-shape` | Ningún mecanismo transversal modelado como caso de uso; multi-actor sobre un proceso declarado resuelto como un caso de uso con varios escenarios | Use-Case Model |
+| `subsystem-partition` | Todo subsistema mapea a un caso de uso de volatilidad alta, no a una capa ni a una funcionalidad | Software Architecture Document |
+| `trace-gap` | Toda fila declarada la sostiene el árbol; todo requisito tiene elemento que lo realiza; ninguna arista con marca de sospecha al cierre | los cuatro artefactos del árbol de traza |
+| `consumed-defect` | Ningún contenido sobre el que otro rol construye está equivocado, contradicho ni vencido | Software Architecture Document, Iteration Plan |
+| `contained-defect` | Ningún defecto interno que no alcance a otro rol ni a un criterio de salida | todos |
+| `unsourced-figure` | Ninguna cifra cuantitativa sin fuente del stakeholder ni marca de supuesto | Risk List, Iteration Plan |
+| `dc-baseline` · `optional-trigger` | El Development Case declara solo deltas y ningún OPTIONAL disparado sin su condición | Development Case |
+| `scm-phase-discipline` · `exit-criterion-unmet` | Ningún pull request con trabajo de otra fase; build del proyecto en verde | SCM |
 
-**Criterio de severidad.** Cada defecto se registró con el criterio que cumple, y el sistema fijó de ahí su severidad y si el artefacto necesita rework. No se eligió ningún nivel por impresión.
-
-#### Fuera de esta lente
-
-No se revisan aquí los juicios que pertenecen a otra lente: la clasificación de riesgos y la adecuación de la escala, la cobertura de las familias de Business Modeling, la conformidad del proceso consigo mismo y la consolidación del veredicto de hito. Cada una tiene su revisión en este mismo documento y esta lente no la sustituye ni la contradice.
+**Entrada verificada.** Cada artefacto que se evalúa está completo y en su forma final para la iteración; los sustitutos son trabajo de Elaboration y su ausencia no invalida la revisión de un baseline documental. El árbol de traza se leyó completo antes de contrastar ninguna tabla, y el estado del SCM se leyó antes de emitir la disposición.
 
 ### Business Reviewer lens
 <!-- review: Inception I3 -->
