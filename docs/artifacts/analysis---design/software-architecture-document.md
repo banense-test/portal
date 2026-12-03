@@ -763,17 +763,66 @@ AUDN --|> AUD1
 | Despublicar pone un estado y nunca borra la fila | Borrar destruiría el rastro de auditoría que NFR-003 exige conservar | FR-007 |
 
 ## Size and Performance
-
 | Magnitud | Valor declarado | Lo que la arquitectura hace con ella | Lo que no se fija aquí |
 |---|---|---|---|
 | Usuarios | 200 empleados, 3 oficinas (STK-004) | Una instancia, un esquema, una conexión a AD por búsqueda | Caudal, usuarios concurrentes ni tamaño de página: no están declarados y una cifra sería inventada (SS-P-01 a SS-P-03) |
 | Carga de página | Menos de 3 s en la red corporativa (SS-P-01) | Renderizado en servidor sin capa de cliente que descargar ni hidratar; una sola petición por página | Nada que medir todavía: se mide contra los sustitutos en Elaboration |
-| Operación de fichar | Menos de 1 s (SS-P-02) | Un POST, una transacción, un índice único sobre la clave y un registro de auditoría en la misma transacción | Que el índice único sea un cuello: con 200 empleados no lo es, y no se declara ningún caudal que lo pusiera a prueba |
+| Operación de fichar | Menos de 1 s (SS-P-02) | Un POST, una transacción inducida por la clave de idempotencia y una sola escritura, la marca, con un índice único que resuelve el reintento sin una segunda pasada | Que el índice único sea un cuello: con 200 empleados no lo es, y no se declara ningún caudal que lo pusiera a prueba |
 | Directorio | Localizar teléfono o email en menos de 10 s (SS-P-03) | La consulta LDAP lleva el filtro, no trae el directorio entero; una sola ida y vuelta por búsqueda | El número de entradas por consulta: 200 empleados y 3 oficinas son la escala conocida |
 | Informe mensual | Sin umbral declarado (SS-P-04) | Se escribe en una pasada, con el instante rendido a hora local al escribir | Ningún tiempo máximo: un umbral aquí sería un requisito nuevo, no una decisión de diseño |
 
-**La escala no justifica nada más caro.** 200 empleados en 3 oficinas y una ventana de servicio de L-V 07:00–19:00 no piden caché distribuida, ni réplica de lectura, ni cola de mensajes, ni particionado. La tentación de añadirlos es real y el alcance no los respalda: cada uno añadiría un componente que nadie opera y un modo de fallo que nadie declaró.
+**La ruta de fichar escribe una vez, y esa escritura es la marca.** Es la decisión que ADR-004 fija y la razón por la que el presupuesto de NFR-001 se sostiene: NFR-003 nombra cinco rutas auditadas y ninguna es la pulsación del empleado, así que la ruta no alcanza COMP-006 ni comparte transacción con él. Las rutas auditadas —la corrección o inserción de un fichaje por RRHH y las cinco acciones sobre noticias y directorio— sí escriben marca y rastro en la misma transacción, y esa atomicidad es la que la tabla «Quality» describe.
 
+```plantuml
+@startuml
+title Escrituras por ruta — la marca es la unica escritura de la ruta de fichar (ADR-004)
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+
+package "Ruta de fichar del empleado — UC-001, FR-001, FR-011" {
+  class "COMP-004\nRegistro de Fichajes" as R1 {
+    escrituras : 1
+    que : marca de tiempo + clave de idempotencia
+  }
+  class "COMP-006\nRastro de Auditoria" as A1 {
+    escrituras : 0 en esta ruta
+  }
+}
+
+package "Rutas auditadas — FR-003 y las cinco rutas de noticias y directorio" {
+  class "COMP-004, COMP-005, COMP-003\naccion auditada" as ACT {
+    escrituras : 1 en su subsistema
+  }
+  class "COMP-006\nRastro de Auditoria" as A2 {
+    escrituras : 1 por accion
+  }
+}
+
+R1 -[hidden]- A1
+A1 -[hidden]- ACT
+
+ACT --> A2 : misma transaccion
+
+note bottom of A1
+  NFR-003 audita la correccion o insercion de
+  RRHH, no el fichaje del propio empleado.
+  ADR-004: esa ruta no produce ninguno de los
+  dos registros de COMP-006.
+end note
+
+note bottom of A2
+  La atomicidad de accion y rastro cubre solo
+  las rutas auditadas. Es la razon por la que
+  NFR-002 tiene dos mitades y no una.
+end note
+@enduml
+```
+
+**La escala no justifica nada más caro.** 200 empleados en 3 oficinas y una ventana de servicio de L-V 07:00–19:00 no piden caché distribuida, ni réplica de lectura, ni cola de mensajes, ni particionado. La tentación de añadirlos es real y el alcance no los respalda: cada uno añadiría un componente que nadie opera y un modo de fallo que nadie declaró.
 ## Quality
 | Atributo | Escenario | Táctica arquitectónica | Dónde vive |
 |---|---|---|---|
