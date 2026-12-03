@@ -5,7 +5,6 @@
 - **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
 
 ## Risk Classification
-
 La escala es la del Development Case §9.10 y este documento no define ninguna propia. La magnitud de un riesgo **es** la banda en la que cae su exposición (probabilidad × impacto); no se elige.
 
 | Probabilidad | Nivel | Significa |
@@ -104,7 +103,7 @@ end note
 | **2** Baja | — | — | R007 | R006 | — |
 | **1** Muy baja | — | — | — | — | — |
 
-Distribución: 3 Significant (R003, R004, R005), 5 Moderate (R001, R002, R006, R007, R008), ninguno High. Los cinco riesgos con magnitud Moderate o menor los gestiona el equipo con su propia estrategia; los tres Significant llevan la aceptación del stakeholder.
+Distribución: **4 Significant** (R001, R003, R004, R005) y **4 Moderate** (R002, R006, R007, R008); ninguno High y ninguno por debajo de Moderate. Los cuatro Significant llevan la aceptación del stakeholder, que consta en «Risk Mitigation and Contingency»; los cuatro Moderate los gestiona el equipo con su propia estrategia.
 
 ## Risk Register
 
