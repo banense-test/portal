@@ -1386,32 +1386,223 @@ end note
 
 ## Disposition
 ### Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-**Disposición de esta lente: Approved with Changes — para el conjunto del baseline de Inception.**
+<!-- review: Inception I2 — lente tecnica -->
 
-Ocho de los nueve artefactos se aprueban sin reserva desde esta lente: Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Test Evaluation Summary y Change Request. El noveno, el Software Architecture Document, se aprueba con cambios: un Major que retiene el hito mientras esté abierto y tres Minor que no lo retienen.
+#### Disposición de esta lente
 
-**Por qué un Major no veta el hito y a la vez lo retiene.** La condición que falla es que un requisito declarado —NFR-002— no tenga nada que lo realice en la tabla de trazabilidad que otro rol va a leer. Eso es un criterio de salida del LCO que no se cumple con el documento tal como está. No es un defecto que solo el stakeholder pueda desbloquear, así que no es Critical: se corrige leyendo el propio documento, porque la sección «Quality» ya dice qué mitad de NFR-002 es del portal. Pero mientras esté abierto, ningún rol construye sobre esa tabla, y el hito no se sanciona.
+**Aprobado con cambios.**
 
-**Lo que sí se aprueba, y en qué se apoya.**
+| Veredicto | Artefactos |
+|---|---|
+| Aprobado desde esta lente | Development Case, Supplementary Specification, Risk List, Test Evaluation Summary, Change Request, Software Architecture Document |
+| Aprobado con cambios | Use-Case Model (un Major), Iteration Plan (un Minor) |
 
-| Artefacto | Veredicto de esta lente | Base |
-|---|---|---|
-| Development Case | Approved | Conformidad con la línea base verificada punto por punto; los seis disparadores auditados contra su condición, ninguno declarado disparado |
-| Vision | Approved | Ninguna cifra sin fuente; BG-001 declarado no verificable en lugar de inventarle una línea base |
-| Use-Case Model | Approved | Diez casos de uso anclados a su FR; ningún mecanismo transversal como caso de uso; UC-004 resuelto como un caso con dos escenarios |
-| Supplementary Specification | Approved | Umbrales solo los declarados; las dos ausencias declaradas como ausencias; las restricciones transversales viven aquí y se incluyen desde los casos de uso |
-| Risk List | Approved | Los declarados con su identificador y magnitud; aceptación del stakeholder citada; cero riesgos de Keycloak o AD por CON-016; toda evitación nombra la etapa que retira la causa |
-| Iteration Plan | Approved | Plan fino alineado con las etapas que la fase ejecuta; ningún ítem con tamaño; ninguna fecha proyectada; el gate humano acotado en el Risk List y no en el plan |
-| Test Evaluation Summary | Approved | No declara ejecutado nada que no se ejecutara; ni una cifra sobre cero ejecuciones |
-| Change Request | Approved | Ciclo de vida como transiciones de etiqueta sobre una issue; estado declarado coincide con el tracker |
+**Lo que significa para el hito, en una frase y sin matices:** el Software Architecture Document —que era el único artefacto con un Major abierto y el que retenía el criterio de salida LCO (5) en la iteración anterior— está limpio desde esta lente, y el Major que queda no es de arquitectura sino de una cadena de traza que quedó en sospecha precisamente porque la arquitectura se corrigió.
 
-**Lo que el hito tiene que mirar además de esta lente.** El veredicto del LCO lo emite el ReviewCoordinator, no esta revisión, y le faltan las otras lentes del hito. Desde la técnica, lo que queda dicho es lo siguiente: los ocho artefactos del baseline sostienen los criterios de salida de la fase que dependen de un artefacto, la CI del proyecto está en verde y no hay trabajo abierto en el repositorio ni en el tracker que contradiga el alcance de la fase. Lo que no queda dicho —y esta lente no lo dirá— es que el proyecto sea viable comercialmente, ni que el stakeholder sancione avanzar: eso es del Management Reviewer y del stakeholder.
+**Un artefacto sin hallazgo no es un artefacto elogiado: es uno que pasó su check-list.** El silencio de esta lente sobre seis artefactos significa que sus comprobaciones pasaron, no que se hayan revisado por encima.
 
-**Ninguna duda consecuente abierta desde esta lente.** Las cuatro correcciones que se piden no necesitan una decisión del stakeholder: son lectura del propio documento, y ninguna toca alcance, presupuesto, seguridad, frontera de integración ni residencia de datos. La open question del stakeholder sobre el fichaje sin salida sigue fuera de este ciclo por decisión suya y esta revisión no la reabre.
+```plantuml
+@startuml
+title Matriz de cumplimiento — LCO Inception iteracion 2, criterio por artefacto
 
-**Un Major pendiente, no un veredicto en suspenso.** La corrección de F1 es pequeña y está acotada. Si el Software Architect la ejecuta antes de que el ReviewCoordinator emita el veredicto, esta lente vuelve a leer la tabla y cierra F1 el mismo turno con la evidencia a la vista. Si no, el Major viaja abierto al veredicto, y el hito se decide sabiendo que hay un requisito declarado sin elemento que lo realice en el modelo.
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+
+class "Development Case" as DC {
+  dc-baseline : PASS
+  optional-trigger : PASS
+  exit-criterion-unmet : PASS
+}
+
+class "Supplementary Specification" as SUP {
+  use-case-shape : PASS
+  unsourced-figure : PASS
+  consumed-defect : PASS
+}
+
+class "Use-Case Model" as UCM {
+  undeclared-scope : PASS
+  use-case-shape : PASS
+  trace-gap : FAIL
+  trace-copied : PASS
+}
+
+class "Iteration Plan" as IP {
+  exit-criterion-unmet : PASS
+  unsourced-figure : PASS
+  contained-defect : FAIL
+}
+
+class "Risk List" as RL {
+  unsourced-figure : PASS
+  exit-criterion-unmet : PASS
+  trace-gap : PASS
+}
+
+class "Test Evaluation Summary" as TES {
+  unsourced-figure : PASS
+  exit-criterion-unmet : PASS
+  untested-delivery : n/a — nada entregado
+}
+
+class "Change Request" as CRQ {
+  exit-criterion-unmet : PASS
+  consumed-defect : PASS
+}
+
+class "Software Architecture Document" as SAD {
+  subsystem-partition : PASS
+  trace-gap : PASS
+  consumed-defect : PASS
+  contained-defect : PASS
+}
+
+note bottom of SAD
+  Los cuatro hallazgos de la iteracion 1
+  estan cerrados y verificados contra el
+  contenido actual del documento.
+end note
+
+note bottom of UCM
+  FAIL: cuatro aristas Realizes de COMP-004
+  siguen marcadas SUSPECT hacia el System
+  Analyst desde la correccion de SAD#F4.
+end note
+@enduml
+```
+
+#### Distribución de defectos
+
+```plantuml
+@startuml
+title Distribucion de defectos — LCO Inception iteracion 2, severidad por artefacto
+
+hide empty members
+skinparam shadowing false
+skinparam classBackgroundColor #FFFFFF
+
+class "Critical — 0" as CRIT {
+  ninguna decision reservada
+  al stakeholder queda abierta
+}
+
+class "Major — 1" as MAJ {
+  Use-Case Model#F1
+  criterio trace-gap
+  4 aristas SUSPECT de COMP-004
+}
+
+class "Minor — 1" as MIN {
+  Iteration Plan#F1
+  criterio contained-defect
+  afirma el estado de SAD#F1
+}
+
+class "Info — 0" as INFO {
+  las observaciones de la
+  iteracion 1 se mantienen
+}
+
+class "Cerrados en esta iteracion — 4" as CLOSED {
+  SAD#F1 Major trace-gap
+  SAD#F2 Minor contained-defect
+  SAD#F3 Minor contained-defect
+  SAD#F4 Minor contained-defect
+}
+
+class "Sin hallazgo — 6 artefactos" as CLEAN {
+  Development Case
+  Supplementary Specification
+  Risk List
+  Test Evaluation Summary
+  Change Request
+  Vision
+}
+
+CRIT -[hidden]- MAJ
+MAJ -[hidden]- MIN
+MIN -[hidden]- INFO
+CLOSED -[hidden]- CLEAN
+
+note bottom of MAJ
+  Retiene el hito: el test de Elaboration It-1
+  heredaria cuatro especificaciones sobre un
+  componente cuya descripcion cambio.
+end note
+
+note bottom of CLOSED
+  Verificados contra el contenido actual,
+  no contra el relato de la correccion.
+end note
+@enduml
+```
+
+#### El hallazgo Major, y por qué su rework es corto
+
+```plantuml
+@startuml
+title El hallazgo Major — las cuatro aristas en sospecha y lo que las puso en ese estado
+
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+package "Use-Case Model — casos de uso que COMP-004 realiza" {
+  class "UC-001 Fichar Entrada/Salida" as UC1
+  class "UC-004 Consultar Fichajes" as UC4
+  class "UC-008 Exportar Informe CSV" as UC8
+  class "UC-009 Corregir o Insertar Fichaje" as UC9
+}
+
+class "COMP-004 Registro de Fichajes" as C4 <<component>>
+
+class "Correccion SAD#F4\nla ruta de fichar deja de\nescribir registro de auditoria" as FIX <<cambio>>
+
+UC1 --> C4 : Realizes · SUSPECT
+UC4 --> C4 : Realizes · SUSPECT
+UC8 --> C4 : Realizes · SUSPECT
+UC9 --> C4 : Realizes · SUSPECT
+
+FIX ..> C4 : cambia lo que el\ncomponente hace
+FIX ..> UC1 : obliga a reconfirmar\nla especificacion
+
+note right of UC1
+  UC-001 no menciona auditoria en
+  ninguno de sus cinco pasos ni en
+  sus cuatro flujos alternativos:
+  debe seguir pasando tal cual.
+end note
+
+note right of UC9
+  UC-009 si la menciona, en su paso 5,
+  y sigue siendo coherente con la
+  segunda forma de auditoria de ADR-004.
+end note
+
+note bottom of FIX
+  El SAD ya esta cerrado desde esta lente.
+  Lo que falta es que el dueno de los casos
+  de uso confirme que los cuatro siguen
+  siendo ciertos, o corrija el que no lo sea.
+end note
+@enduml
+```
+
+#### Base de la disposición
+
+| Afirmación de esta lente | Cómo se comprobó |
+|---|---|
+| NFR-002 tiene elemento que lo realiza | `get_trace_chain(rootLevel=Business)` muestra las dos aristas `Derives` hacia COMP-001 y COMP-006 |
+| Las cuatro aristas en sospecha siguen abiertas | La misma cadena las marca «SUSPECT → System Analyst» sobre COMP-004 en UC-001, UC-004, UC-008 y UC-009 |
+| Ningún artefacto declara un requisito sin caso de uso que lo refine | Las 12 aristas `Refines` de FR-001 a FR-012 están en el grafo |
+| Ningún componente es un callejón sin nada debajo | Los seis COMP aparecen como destino de `Derives` o de `Realizes` |
+| La CI está en verde | `scm_get_build_status`: run 47107336896, success, `main`, commit `fb84eae` |
+| No hay trabajo de fase posterior en el repositorio | `scm_list_pull_requests(open)` vacío, `scm_list_issues(open)` vacío |
+| Los identificadores que el SAD cita existen | Barrido del documento: solo COMP-001 a COMP-006, ADR-001 a ADR-005 y las familias declaradas |
 
 ### Business Reviewer lens
 <!-- review: Inception I1 -->
