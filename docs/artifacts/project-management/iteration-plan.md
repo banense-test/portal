@@ -21,45 +21,6 @@ Los objetivos, en el orden en que se persiguen:
 **No es objetivo de esta iteración** implementar ningún caso de uso, ni medir NFR-001, ni verificar ningún criterio de aceptación con un empleado real. Nada del alcance se construye antes de que la arquitectura candidata exista.
 
 ## Plan and Milestones
-### Roadmap grueso — seis iteraciones hasta el Product Release
-
-El eje del diagrama es el **orden de iteración**, no el calendario: cada tramo ocupa una unidad ordinal porque este sistema no mide la duración de una iteración — mide su gasto en tokens y su tiempo transcurrido, y ninguna fase ha cerrado todavía, así que no existe ninguna cifra medida. La unidad «1 day» es la unidad de trazado que exige el motor del diagrama, no un tamaño estimado de ninguna iteración ni de ningún ítem de trabajo.
-
-```plantuml
-@startgantt
-title Portal del Empleado — roadmap: seis iteraciones y sus revisiones de hito. La unidad del eje es un tramo ordinal, no una duracion medida
-hide footbox
-
-[Inception It-1] lasts 1 day
-[Elaboration It-1] lasts 1 day
-[Elaboration It-2] lasts 1 day
-[Construction It-1] lasts 1 day
-[Construction It-2] lasts 1 day
-[Transition It-1] lasts 1 day
-
-[Elaboration It-1] starts at [Inception It-1]'s end
-[Elaboration It-2] starts at [Elaboration It-1]'s end
-[Construction It-1] starts at [Elaboration It-2]'s end
-[Construction It-2] starts at [Construction It-1]'s end
-[Transition It-1] starts at [Construction It-2]'s end
-
-[LCO — revision de hito] happens at [Inception It-1]'s end
-[LCA — revision de hito] happens at [Elaboration It-2]'s end
-[IOC — revision de hito] happens at [Construction It-2]'s end
-[PR — revision de hito] happens at [Transition It-1]'s end
-@endgantt
-```
-
-**Por qué seis iteraciones y no otra cifra.** El perfil «goma» del proceso reparte iteraciones como Inception 5 %, Elaboration 20 %, Construction 65 %, Transition 10 %. Aplicado a seis iteraciones daría [0,3 · 1,2 · 3,9 · 0,6], que no son iteraciones; redondeado a la regla 6 ± 3 y corregido contra el perfil de riesgo del proyecto da lo siguiente. La distribución se justifica por circunstancias, no por simetría, y **es una distribución de número de iteraciones, no de gasto**: el gasto no se reparte por este perfil, se mide, y ninguna fase ha cerrado.
-
-| Fase | Iteraciones | Ajuste sobre el perfil | Fundamento |
-|---|---|---|---|
-| Inception | 1 | mínimo, no 0,3 | El alcance llega declarado y completo — 12 requisitos, 23 restricciones, 5 criterios de aceptación, 3 objetivos de negocio, con identificadores. No hay descubrimiento de alcance que hacer, solo su baseline. Una iteración basta para el LCO y estirarla sería ceremonia |
-| Elaboration | 2 | al alza, no 1,2 | Aquí está todo el riesgo real del proyecto: los dos mecanismos que el Development Case marca como estrictos —marca de tiempo del cliente con reintento idempotente (CON-021, CON-022, FR-011) y auditoría de dos juegos de campos (NFR-003)— más la proyección de AD sin copia (CON-012). Además el gate humano de CON-015 llega **antes del cierre de Elaboration**, y su cola se absorbe con otra iteración, no recortando alcance |
-| Construction | 2 | a la baja, no 3,9 | El alcance son 10 casos de uso para 200 empleados en un único destino de despliegue: sin migración (CON-018), sin topología distribuida, sin integración con nóminas, sin app móvil. La superficie de artefactos es pequeña y el código de agente es barato; lo caro es releer la superficie, y con dos iteraciones basta. El riesgo no está aquí: se retiró en Elaboration |
-| Transition | 1 | al alza, no 0,6 | El feedback de la validación humana (CON-015) llega antes del cierre de Elaboration, así que Transition no espera a nadie: lleva las pruebas de aceptación, la documentación de usuario, las notas de entrega y el PR |
-| **Total** | **6** | dentro de 6 ± 3 | Ni menos de 3 (exposición al riesgo insuficiente) ni más de 9 (sobrecarga de proceso) |
-
 ### Hitos y criterios de salida
 
 | Hito | Cierra con | Criterios de salida | Estado |
