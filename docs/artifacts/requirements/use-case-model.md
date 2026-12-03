@@ -5,7 +5,7 @@
 - **Detalle de esta iteración:** los 10 casos de uso están identificados. Especificados: UC-001, UC-003 y UC-009 (los arquitectónicamente significativos) y UC-004, que se especifica porque es el primero con dos escenarios y conviene que el Tester vea escrita su forma antes de que se detalle el resto. UC-002, UC-005, UC-006, UC-007, UC-008 y UC-010 se detallan en Elaboración.
 - **Criterio de significación arquitectónica:** cada caso de uso se anota con las restricciones declaradas que lo acotan. La arquitectura se compone desde esas restricciones, no desde una puntuación de volatilidad.
 - **Cobertura declarada:** los 12 requisitos declarados (FR-001 a FR-012) se refinan en los 10 casos de uso de este modelo; la tabla de trazabilidad registra cada arista.
-- **Contraste con la arquitectura:** las cuatro aristas `Realizes` de COMP-004 se contrastaron caso por caso contra el contrato que el Software Architecture Document declara hoy; la confirmación y su resultado están en Use-Case Specifications › Confirmación de las cuatro aristas `Realizes` de COMP-004. Ninguna de las cuatro especificaciones cambió.
+- **Contraste con la arquitectura:** las cuatro aristas `Realizes` de COMP-004 se contrastaron caso por caso contra el contrato vigente del componente —una única inserción por pulsación, sin registro de auditoría, y rastro solo en la corrección o inserción de RRHH, en la misma transacción—; la confirmación está en Use-Case Specifications › Confirmación de las cuatro aristas `Realizes` de COMP-004 y las cuatro aristas están limpias en el grafo.
 - **Mecanismos transversales:** autenticación OIDC y los dos niveles de permiso son restricciones de la Supplementary Specification, no casos de uso.
 
 ## Use-Case Diagram
