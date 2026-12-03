@@ -209,14 +209,14 @@ stop
 | Actor primario | Empleado |
 | Actores de soporte | Active Directory (lectura LDAP bajo demanda), Keycloak (autenticación) |
 | Origen | FR-009, FR-012 |
-| Disparador | El empleado introduce un nombre, un departamento o una oficina |
+| Disparador | El empleado introduce un nombre, un departamento, una oficina o una categoría |
 | Precondición | El empleado tiene sesión OIDC válida y el portal alcanza AD |
 | Postcondición | El empleado ha visto las entradas que coinciden, cada una con nombre, puesto, departamento, oficina, email, extensión y categoría del trabajador. Nada de ese dato se ha copiado a la base del portal |
 | Volatility | Medium |
 
 **Flujo principal**
 
-1. El empleado abre el directorio e introduce un nombre, un departamento o una oficina.
+1. El empleado abre el directorio e introduce un nombre, un departamento o una oficina; o elige una categoría del trabajador en el cuarto control del diseño (CON-019).
 2. El portal consulta AD por LDAP bajo demanda (CON-006) y proyecta de allí nombre, puesto, departamento, oficina, email y extensión.
 3. El portal une cada entrada con la categoría del trabajador que sí guarda él mismo (UC-010).
 4. El portal muestra las entradas con todos sus campos y el empleado localiza el teléfono o el email que buscaba (AC-003).
@@ -232,11 +232,11 @@ stop
 
 **Regla de negocio aplicable** — CON-012: el dato del empleado se lee de AD bajo demanda y nunca se copia a la base del portal; solo se guarda «id de usuario de AD → categoría del trabajador».
 
-**Criterio de búsqueda que añade el diseño, no FR-009.** El diseño a medida incluye, junto al nombre, el departamento y la oficina, un filtro por categoría del trabajador (CON-019). No es una capacidad nueva: filtra sobre un campo que el propio portal posee en lugar de proyectar de AD, y no amplía el actor ni el resultado del caso de uso. Se implementa porque el diseño es obligatorio (CON-019), y el Tester debe cubrirlo además de los tres criterios de FR-009. FR-009 no enumera la categoría entre los criterios de búsqueda y este documento no lo corrige: lo que hace es dejar escrito de dónde sale el cuarto control, para que no llegue al código sin traza.
+**Criterio de búsqueda que añade el diseño, no FR-009.** El diseño a medida incluye, junto al nombre, el departamento y la oficina, un filtro por categoría del trabajador (CON-019). No es una capacidad nueva: filtra sobre un campo que el propio portal posee (FR-010) en lugar de proyectar de AD, y no añade actor ni resultado observable. Se implementa porque el diseño es obligatorio, y el Tester debe cubrirlo además de los tres criterios que FR-009 enumera. Queda escrito aquí para que el cuarto control llegue al código con su origen a la vista y no como una decisión tomada en la pantalla.
 
 ```plantuml
 @startuml
-title UC-003 Buscar Compañeros en el Directorio — proyección de AD y aviso sin conexión (FR-009, FR-012, CON-012)
+title UC-003 Buscar Compañeros en el Directorio — proyección de AD y aviso sin conexión (FR-009, FR-012, CON-012, CON-019)
 
 skinparam ActivityBackgroundColor #F5F5F5
 skinparam ActivityDiamondBackgroundColor #FDF6E3
@@ -254,7 +254,7 @@ if (¿hay conexión?) then (no)
 else (sí)
 endif
 |Empleado|
-:Introduce un nombre, un departamento\no una oficina;
+:Introduce un nombre, un departamento\no una oficina, o elige una categoría\ndel trabajador (CON-019);
 |Portal|
 :Consulta AD por LDAP bajo demanda,\nsin copiar el dato a su base (CON-012);
 :Proyecta de AD nombre, puesto, departamento,\noficina, email y extensión;
