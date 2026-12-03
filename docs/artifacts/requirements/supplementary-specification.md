@@ -306,7 +306,6 @@ Tres consecuencias que el Tester verifica:
 Esto se deriva de tres requisitos declarados y de una exclusión declarada, no de una decisión del equipo: no se eleva al stakeholder como pregunta y no necesita confirmación. Si RRHH necesitara varias noticias en el banner a la vez, sería un cambio de alcance que decide el stakeholder, no un ajuste del equipo.
 
 ## Usability
-
 | ID | Requisito | Origen |
 |---|---|---|
 | SS-U-01 | La capa visual y la estructura de la UI implementan el diseño a medida `docs/inputs/employee-portal-design.html`. Ese diseño tiene autoridad sobre la capa visual, no solo sobre la estructura: el portal lo implementa, no lo rediseña | CON-019 |
@@ -318,6 +317,76 @@ Esto se deriva de tres requisitos declarados y de una exclusión declarada, no d
 | SS-U-07 | El directorio y las noticias muestran un aviso de «sin conexión» cuando no hay red. No se copia nada en local: sin PWA, sin service worker, sin app instalable, sin caché de cliente | FR-012 |
 | SS-U-08 | Un campo del empleado que AD devuelve vacío se muestra vacío. El portal no inventa un valor ni oculta al compañero por ello | FR-009, R001 |
 | SS-U-09 | La noticia destacada aparece en un banner en la parte superior. Si RRHH no destaca ninguna, el banner no aparece | FR-004, FR-008 |
+| SS-U-10 | AC-001 se observa como una ejecución completa de UC-001 —entrada y salida— por un empleado que no ha usado el portal antes, sin que nadie del proyecto toque la pantalla ni responda una pregunta de uso. Si necesita ayuda, el criterio falla en esa ejecución | AC-001 |
+| SS-U-11 | AC-002 se observa como una publicación completa de UC-005 ejecutada por el actor «RRHH» sin que ningún rol del proyecto toque la pantalla ni responda una pregunta de uso. Si necesita asistencia, el criterio falla en esa ejecución | AC-002 |
+| SS-U-12 | AC-004 se mide como la proporción de empleados que completa al menos un fichaje sin formación previa sobre los 200 empleados de las 3 oficinas, con verificación final en PR. Lo que el portal debe por su parte es que la ejecución de SS-U-10 no necesite a nadie del proyecto; el porcentaje lo mide el stakeholder sobre la población real | AC-004 |
+| SS-U-13 | El aviso de sin conexión aparece **antes** de que el actor concluya que no hay datos: un directorio o una lista de noticias vacía sin aviso se lee como «no hay compañeros» o «no hay noticias», que es una lectura falsa. El criterio de verificación es que el actor distinga «no hay red» de «no hay resultados» sin preguntar | FR-012, SS-R-03 |
+
+**Las tres medidas de usabilidad se observan, no se estiman.** AC-001, AC-002 y AC-004 no se satisfacen con una pantalla que «parece clara»: cada una se verifica con un participante que no ha usado el portal y un observador que no interviene. La diferencia importa porque la ayuda del equipo es invisible en el registro y convierte en cumplido un criterio que no lo está. El diagrama fija qué cuenta como ejecución válida y qué la invalida.
+
+```plantuml
+@startuml
+title Prueba de primer uso — como se observa AC-001, AC-002 y AC-004 (SS-U-10, SS-U-11, SS-U-12)
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+
+|Observador|
+start
+:recluta al participante entre los empleados\nde las 3 oficinas;
+:no le da instruccion previa\ny no le entrega material de formacion;
+note right
+  El alcance no declara material de formacion:
+  si hiciera falta, el criterio habria fallado
+  (SS-U-03, AC-004).
+end note
+:no toca la pantalla ni responde preguntas de uso;
+|Participante|
+:abre el portal por primera vez;
+if (necesita ayuda para fichar?) then (si)
+  |Observador|
+  :AC-001 y AC-004 fallan en esa ejecucion;
+  note right
+    La ayuda la presta alguien del proyecto:
+    eso es exactamente lo que el criterio niega.
+  end note
+  stop
+else (no)
+  |Participante|
+  :pulsa el boton de fichar y ve la confirmacion;
+  |Observador|
+  :AC-001 se cumple: ficha entrada y salida\nsin ayuda de RRHH ni del equipo (SS-U-10);
+  :registra el participante como completado;
+  stop
+endif
+
+|Administrador de RRHH|
+start
+:recibe la pantalla de publicar sin sesion de formacion;
+if (publica una noticia sin preguntar nada\nal equipo?) then (si)
+  |Observador|
+  :AC-002 se cumple (SS-U-11);
+  note right
+    AC-004 mide el 80 % sobre los 200 empleados
+    de las 3 oficinas, y su verificacion final es
+    en PR con empleados reales. Lo que el portal
+    debe por su parte es que ninguna de estas
+    ejecuciones necesite a nadie del proyecto
+    (SS-U-12).
+  end note
+  stop
+else (no)
+  |Observador|
+  :AC-002 falla en esa ejecucion;
+  stop
+endif
+@enduml
+```
+
+### Un mensaje vacío que no distingue «sin red» de «sin resultados»
+
+Es el defecto que rompe FR-012 sin romper nada visible, y es la razón por la que SS-U-13 lleva identificador. Una lista vacía es un estado legítimo en este portal —un directorio puede no tener coincidencias para un criterio, y las noticias pueden no existir el primer día (CON-018)—, así que el mismo componente produce dos significados distintos con la misma apariencia. El actor que lee «no hay compañeros» cuando lo que ocurre es que AD no responde busca el teléfono por otra vía y el criterio AC-003 falla por una razón que no está en la pantalla del directorio.
 
 ## Reliability
 | ID | Requisito | Origen | Restricciones declaradas |
