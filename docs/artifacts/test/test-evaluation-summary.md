@@ -1,7 +1,6 @@
 ## Document Control
-
 - **Phase:** Inception
-- **Status:** Borrador para revisión de hito
+- **Status:** Borrador para la revisión de hito de Inception iteración 2
 - **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
 
 ## Test Scope
