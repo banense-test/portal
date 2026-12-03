@@ -1238,32 +1238,35 @@ end note
 **Precedencia del rework, y por qué.** Primero el plan, porque es lo que decide la sanción y porque su fallo deja sin destino los otros tres: mientras no asigne trabajo, ningún defecto de este hito tiene dueño ejecutando esta fase. Después el SAD, que es el Major que retiene el criterio (5) y cuyo consumidor —el Test Evaluation Summary— ya construyó su criterio contra la versión correcta de la decisión. Los tres Minor van al final: ninguno lo consume un rol para construir y de ninguno depende un criterio de salida.
 
 ### Review Coordinator lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-**Cierres materializados en esta revisión: seis.** Los seis se materializaron con `resolve_artifact_finding` por la lente que los emitió, cada uno verificado contra el contenido persistido del artefacto y no contra el relato de la corrección. Esta lente no escribió ninguno de esos cierres y no los sustituye: consolida el estado que el ledger ya tiene.
+**Lo que el stakeholder respondió en esta revisión, registrado literalmente.**
 
-| Clave | Severidad | Lente que cerró | Qué se verificó para cerrarlo |
-|---|---|---|---|
-| `SAD#F1` | Major | Reviewer | `NFR-002` pasa a tener dos aristas `Derives` —COMP-001 y COMP-006— y una subsección que reparte las dos mitades del requisito entre el portal y el parque (CON-016, CON-017) |
-| `SAD#F2` | Minor | Reviewer | El barrido del documento no devuelve ningún identificador de tres dígitos; `COMP-303` no aparece |
-| `SAD#F3` | Minor | Reviewer | La columna «Iteración propuesta» ya no existe; el SAD delega la iteración en el Iteration Plan y conserva el orden por significación |
-| `SAD#F4` | Minor | Reviewer | El diagrama de UC-001 no tiene participante AUD; la decisión consta con su efecto sobre SS-P-02 y en ADR-004 |
-| `Iteration Plan#F1` | Major | Management Reviewer | La sección de Elaboration It-1 distingue «ejercido» de «retirado» y declara que ninguno de los cuatro Significant se retira allí; la tabla coincide con el Risk List |
-| `Risk List#F1` | Minor | Management Reviewer | La escala se cita a la línea base IARI con sus tres tablas reproducidas; ninguna banda ni valor numérico cambió |
+| Pregunta | Respuesta | Qué queda registrado |
+|---|---|---|
+| Revisión del hito LCO, veredicto No-Go, criterios (4) y (5) no cumplidos, 0 Critical, 2 Major, 3 Minor: ¿sancionas avanzar más allá del LCO hacia Elaboration? | **No** | **Stakeholder sanction: REFUSED** — no hay sanción de avance. El LCO no se alcanza en esta iteración |
+| ¿Confirmas que la condición de avance sigue siendo no avanzar hasta que los Major estén corregidos y cerrar los menores si se puede? | **No** | Registrado literalmente: la respuesta es No. No se le atribuye a esa respuesta condición, límite ni prohibición alguna que no haya enunciado, y esta revisión no formula una condición de avance en su nombre |
 
-**La orden del stakeholder, registrada como suya y no reclasificada.** Ante la pregunta de qué debía saber el equipo, respondió que no se avanza hasta que los Major estén corregidos y que se cierren los menores después de corregirlos si se puede. Se registra como **Stakeholder finding**: es la condición que el stakeholder pone al avance, no una recomendación del equipo ni una prioridad del coordinador. No crea trabajo nuevo — nombra el que el ledger ya tiene: los dos Major abiertos y el Minor abierto son el rework de esta iteración, y ninguno de los tres toca una línea de alcance declarado.
+**Stakeholder confirmation: CONFIRMED** — el alcance y los objetivos quedaron confirmados en la iteración 1, junto con FR-011 y FR-012; ningún hallazgo de este hito toca una línea de alcance declarado y esta revisión no los ha reabierto.
 
-**Acciones abiertas, con dueño, remedio y la condición verificable que cierra cada una.**
+**La orden de rework que consta en el registro, y de dónde sale.** La condición de que se corrijan los Major antes de avanzar y de que los menores se cierren después si se puede está registrada en este documento como **Stakeholder finding** desde la iteración 2, y sigue siendo la instrucción vigente del stakeholder. No la crea esta consolidación y esta consolidación no la amplía: nombra lo que el ledger ya tiene — tres Major abiertos primero, dos Minor y un Info después. Nada de ese rework toca alcance declarado, y por tanto nada de él se recorta (CON-009 y la condición de la aceptación de riesgos de STK-001).
 
-| Clave | Sev. | Dueño | Acción | Qué la cierra — verificación, no promesa |
-|---|---|---|---|---|
-| `Iteration Plan#F2` | Major | Project Manager | Añadir al plan fino el ítem de trabajo que cierra `Use-Case Model#F1` y un criterio de salida que lo verifique; ajustar el objetivo O3 y la fila del System Analyst del perfil de agentes para que dejen de declarar el baseline de requisitos preservado sin trabajo | Existe el ítem, existe el criterio, y ninguna de las tres afirmaciones sigue diciendo que el Use-Case Model se preserva. Lo cierra la lente Management Reviewer, que lo emitió |
-| `Use-Case Model#F1` | Major | System Analyst | Confirmar por escrito, caso por caso, que UC-001, UC-004, UC-008 y UC-009 siguen siendo ciertos contra el COMP-004 que el SAD declara hoy —una única escritura por pulsación, sin registro de auditoría— y retirar el marcador de sospecha de las cuatro aristas | El grafo de traza sin marca «SUSPECT» sobre COMP-004, no la frase en el documento. Lo cierra la lente Reviewer, que lo emitió |
-| `Iteration Plan#F1` | Minor | Project Manager | Sustituir la frase que afirma el estado de `SAD#F1` por la cita del identificador o por referencia al criterio de salida E1, y barrer las dos apariciones del mismo patrón al final de la sección | El plan cita el identificador sin afirmar su estado. No retiene el hito y se corrige después de los Major |
+**Acciones abiertas, en el orden en que deben ejecutarse, con la condición verificable que cierra cada una.**
 
-**Orden de ejecución, y por qué ese orden.** Los dos Major se cierran en el mismo paso y se verifican juntos: `F2` asigna el trabajo y `F1` del modelo es el trabajo. Corregir solo el plan deja un criterio de salida que exige algo que nadie ha hecho; corregir solo el modelo deja el plan declarando preservado lo que ya cambió. El Minor va al final porque no lo consume ningún rol y no depende de él ningún criterio de salida.
+| Orden | Clave | Sev. | Dueño | Acción | Qué la cierra — verificación, no promesa |
+|---|---|---|---|---|---|
+| 1 | `Iteration Plan#F2` (gestión) | Major | Project Manager | Extender la tabla de cabecera de objetivos y el plan fino vigente con ítem de trabajo y criterio de salida para cada una de las cinco claves abiertas de este hito, con el dueño que el ledger nombra; reescribir O3 y el ítem 6 para que el Software Architecture Document deje de figurar como preservado | Toda clave abierta del ledger tiene ítem y criterio, y ninguna afirmación del plan declara preservado un artefacto que un defecto abierto alcanza. Lo cierra la lente Management Reviewer, que lo emitió |
+| 2 | `Iteration Plan#F2` (técnica) | Major | Project Manager | Dejar un solo roadmap y un solo plan fino en el documento: el de ocho iteraciones y el de la iteración 3; retirar la versión de siete iteraciones y el plan fino de la iteración 2 del artefacto | Ninguna sección titulada «Roadmap grueso» ni «Iteración en curso» aparece dos veces, y ninguna mención de siete iteraciones sobrevive fuera del historial de commits. Lo cierra la lente Reviewer, que lo emitió |
+| 3 | `Software Architecture Document#F5` | Major | Software Architect | Corregir la celda «Operación de fichar» de «Size and Performance» para que describa la ruta que ADR-004 fija: un POST, una transacción, un índice único y una sola escritura, la marca; barrer el documento con el criterio de que ninguna línea atribuya a la ruta de fichar una escritura en COMP-006 | La tabla coincide con ADR-004, con la tabla de mecanismos y con la tabla de Quality, y ninguna línea del documento atribuye a la ruta de fichar una escritura en COMP-006. Lo cierra la lente Reviewer, que lo emitió |
+| 4 | `Test Evaluation Summary#F1` | Minor | Test Manager | Enunciar el criterio de entrada por la propiedad que no caduca —el escenario se escribe contra la descripción que el baseline declara hoy— sin dar por pendiente una confirmación ya producida; retirar las dos notas del diagrama que la dan por pendiente; remitir la CI al proyecto en lugar de fijar un identificador de ejecución | La regla no afirma el estado de un elemento cuyo registro vive en el grafo, y no queda un identificador de ejecución fijado en el documento. Lo cierra la lente Reviewer |
+| 5 | `Risk List#F2` | Minor | Project Manager | Sustituir «el roadmap de siete iteraciones» por una referencia sin cifra al roadmap del Iteration Plan, que es su dueño | La justificación del Impacto 4 no reproduce un total de iteraciones que el plan pueda cambiar. Lo cierra la lente Management Reviewer |
+| — | `Development Case#F1` | Info | Process Engineer | Ninguna en esta iteración. Al reevaluar los seis OPTIONAL en la apertura de Elaboration, comprobar el disparador de Glossary contra «categoría del trabajador», «noticia destacada» y los estados del día de fichaje antes de confirmar que no se cumple | No pide rework y no retiene el hito |
+
+**Por qué el plan va primero, y por qué no es una preferencia de esta lente.** Las dos lentes que registraron Major propusieron órdenes distintos —el Reviewer puso primero el SAD porque lo consume un rol que ya construyó su criterio contra la versión correcta de la decisión; el Management Reviewer puso primero el plan—. Se arbitra a favor del plan, por una razón de proceso y no de calidad: el plan es el documento que asigna trabajo, y mientras su tabla de cabecera no nombre cada clave abierta, ninguno de los otros cuatro defectos tiene ítem ni criterio de salida que lo verifique. Corregir el SAD antes deja un criterio de salida que exige algo que el plan no ha recogido; corregir el plan antes deja el trabajo asignado y verificable.
+
+**Los tres Major no se compensan entre sí ni con los siete cierres del hito.** Son defectos independientes en dos documentos, cada uno con la lente que lo emitió y el contenido que lo cierra. Que el hito haya cerrado ocho claves en tres iteraciones no reduce en uno el número de Major abiertos, y que dos de los tres Major vivan en el mismo plan no los convierte en uno.
 
 ```plantuml
 @startuml
@@ -1273,32 +1276,29 @@ skinparam state {
   BorderColor #666666
 }
 skinparam noteBackgroundColor #FFFBE6
-title Ciclo de vida de un hallazgo del hito y secuencia de rework que desbloquea la puerta (Inception, iteracion 2)
+title Ciclo de vida de un hallazgo del hito y precedencia del rework (Inception, iteracion 3)
 
 hide empty description
 
-[*] --> REG
-state "Registrado - record_artifact_finding" as REG
-state "Abierto - dueño y remedio asignados" as OPEN
-state "Corregido por el dueño del artefacto" as FIXED
+[*] --> OPEN
+state "Abierto - record_artifact_finding" as OPEN
+state "Corregido por el dueno del artefacto" as FIXED
 state "Verificado por la lente emisora" as VERIF
 state "Cerrado - resolve_artifact_finding" as CLOSED
 
-REG --> OPEN : severidad por criterio, no por eleccion
-OPEN --> FIXED
+OPEN --> FIXED : hallazgo con dueno y remedio
 FIXED --> VERIF : se relee el contenido persistido
 VERIF --> CLOSED : la correccion cierra el defecto
 VERIF --> OPEN : no lo cierra\nse re-registra bajo la misma clave
 
-state "SECUENCIA QUE DESBLOQUEA EL HITO" as SEQ {
-  state "1. Project Manager - Iteration Plan#F2\nitem de trabajo + criterio de salida" as S1
-  state "2. System Analyst - Use-Case Model#F1\nconfirmacion caso por caso, marcador retirado" as S2
-  state "3. Reviewer cierra Use-Case Model#F1\nsobre el grafo sin SUSPECT" as S3
-  state "4. Management Reviewer cierra Iteration Plan#F2\nsobre el plan corregido" as S4
-  state "5. Project Manager - Iteration Plan#F1\ncita del identificador sin afirmar estado" as S5
+state "PRECEDENCIA QUE DESBLOQUEA EL HITO" as SEQ {
+  state "1. Project Manager\nIteration Plan F2 (gestion y tecnica)" as S1
+  state "2. Software Architect\nSAD F5" as S2
+  state "3. Test Manager\nTest Evaluation Summary F1" as S3
+  state "4. Project Manager\nRisk List F2" as S4
+  state "5. Las lentes emisoras cierran sus cinco claves" as S5
   state "6. Re-sancion del stakeholder" as S6
 }
-
 S1 --> S2
 S2 --> S3
 S3 --> S4
@@ -1306,10 +1306,10 @@ S4 --> S5
 S5 --> S6
 
 note bottom of SEQ
-  El paso 1 asigna el trabajo y el 2 es el trabajo:
-  corregir solo el plan deja un criterio que exige
-  algo que nadie hizo; corregir solo el modelo deja
-  el plan declarando preservado lo que ya cambio.
+  El plan va primero porque su fallo deja sin destino
+  los otros cuatro: mientras no asigne item de trabajo
+  a cada clave abierta, ningun defecto de este hito
+  tiene dueno ejecutando la fase.
 end note
 
 note right of CLOSED
@@ -1320,9 +1320,9 @@ end note
 @enduml
 ```
 
-**Escalamiento: ninguno activado, y por qué.** No hay hallazgo fuera de plazo — el ledger no registra vencimientos y la iteración acaba de cerrar. No hay non-compliance de procedimiento: las tres lentes convocadas ejecutaron y los 11 artefactos estaban en su estado persistido. No hay patrón sistémico que elevar al CCB: los defectos están contenidos en tres documentos y los tres abiertos son consecuencia directa del rework de esta iteración, no de una práctica que cruce iteraciones. Ninguno de los tres abre una Change Request: los tres son corrección de contenido dentro del alcance declarado y ninguno toca una línea de alcance.
+**Escalamiento: ninguno activado, y por qué.** No hay hallazgo fuera de plazo — el ledger no registra vencimientos y la iteración acaba de cerrar. No hay non-compliance de procedimiento: las tres lentes convocadas ejecutaron y los 11 artefactos estaban en su estado persistido. No hay patrón sistémico que elevar al CCB: los defectos están contenidos en dos documentos y tres de los cinco abiertos son consecuencia directa del rework de la iteración anterior, no de una práctica que cruce iteraciones. `Development Case#F1` no se eleva porque no es un defecto.
 
-**Lo que esta lente no pide.** No pide producir artefactos OPTIONAL: los seis están evaluados por el Development Case y ninguno disparado, y esta revisión no reabre esa decisión. No pide recortar alcance para que el hito cierre, que es lo que CON-009 y la condición de la aceptación de riesgos prohíben expresamente. No pide la Iteration Assessment: su dueño la escribe en el punto de contacto de la iteración y no puede describir una que aún no ha cerrado.
+**Ninguna Change Request abierta por este hito, y la razón consta.** Los cinco defectos y la observación son corrección de contenido dentro del alcance declarado y ninguno toca una línea de alcance. El ledger de Change Request declara el registro vacío y la tabla de trabajo pendiente no tiene filas.
 
 ## Disposition
 ### Reviewer lens
