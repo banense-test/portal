@@ -4,7 +4,7 @@
 - **Milestone Target:** LCO — no alcanzado; el veredicto del hito es del ReviewCoordinator
 
 ## Risk Classification
-La escala es la de magnitud de la línea base IARI y este documento no define ninguna propia. La magnitud de un riesgo **es** la banda en la que cae su exposición (probabilidad × impacto); no se elige.
+La escala es la de **magnitud de riesgo de la línea base IARI** — la tabla de probabilidad 1–5, impacto 1–5 y banda por exposición que el proceso define, y no una escala propia de este documento. Este documento no define ninguna escala: la reproduce para que la clasificación se pueda auditar sin abrir otra fuente, y la magnitud de un riesgo **es** la banda en la que cae su exposición (probabilidad × impacto); no se elige.
 
 | Probabilidad | Nivel | Significa |
 |---|---|---|
@@ -29,6 +29,8 @@ La escala es la de magnitud de la línea base IARI y este documento no define ni
 | Moderate | 5 – 8 | no |
 | Minor | 3 – 4 | no |
 | Low | 1 – 2 | no |
+
+El **Impacto 4** de esta escala describe exactamente la situación que la fase atraviesa: la sanción de avance se negó en Inception It-1 y la fase necesita una iteración que no tenía planificada. Por eso el roadmap de siete iteraciones del Iteration Plan no es una desviación del plan, sino la respuesta que la escala prevé.
 
 ```plantuml
 @startuml
@@ -81,7 +83,8 @@ GATE ..> RISK : se acota aqui, nunca en el plan
 
 note right of MAG
   La banda sale del producto probabilidad x impacto
-  segun la escala de magnitud de la linea base IARI.
+  segun la escala de magnitud de la linea base IARI,
+  reproducida aqui para que se pueda auditar.
   Ninguna magnitud se elige.
 end note
 
