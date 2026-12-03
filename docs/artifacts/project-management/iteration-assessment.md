@@ -326,7 +326,6 @@ Cuatro decisiones del stakeholder y del entorno entraron durante la iteración. 
 **Lo que no cambió, y conviene que conste.** No entró ningún Change Request: el ledger está vacío. Los seis hallazgos del hito son corrección de contenido dentro del alcance ya declarado y no abren petición de cambio. La pregunta que el stakeholder dejó fuera de este ciclo —qué ve el empleado la mañana siguiente a un fichaje sin salida— sigue fuera y esta iteración no la reabre.
 
 ## Rework Required
-
 Los seis hallazgos abiertos del hito, con su dueño y la condición verificable que cierra cada uno. Dos Major y cuatro Minor, ninguno Critical. Los cuatro Minor entran en el rework de esta fase en lugar de viajar a Elaboration porque el stakeholder lo ordenó, y se registran por tanto como trabajo de ahora y no de después.
 
 ```plantuml
@@ -400,3 +399,15 @@ Los cuatro hallazgos del Software Architecture Document tienen el mismo dueño y
 2. **El rework no consume una iteración nueva.** Cabe en el turno de esta misma fase, porque los seis hallazgos son lectura de los propios documentos y ninguno exige decidir nada nuevo.
 3. **Elaboration It-1 no se abre hasta que `SAD#F1` tenga la arista a la vista.** Construir sobre una tabla de traza a la que le falta un requisito declarado es construir sobre una promesa.
 4. **Ningún ajuste recorta ni aplaza alcance declarado.** No se añade un rol, no se recorta alcance, no se abre un Change Request y no se fija ningún tope de gasto: CON-009 lo prohíbe y la condición de la aceptación de riesgos de STK-001 lo exige. Si el proyecto se retrasa, el recurso es otra iteración.
+
+### Estado de los dos hallazgos de gestión
+
+Los dos hallazgos cuyo dueño es este rol tienen su corrección aplicada en el artefacto, y eso no los cierra: el cierre lo materializa la lente que los emitió con `resolve_artifact_finding` sobre el ledger, y ninguna frase escrita aquí sustituye esa llamada.
+
+| Clave | Corrección aplicada dónde | Qué la verifica | Quién la cierra |
+|---|---|---|---|
+| `Iteration Plan#F1` | «Plan and Milestones», bloque de Elaboration It-1: los cuatro riesgos Significant constan con lo que la iteración hace y con lo que no hace, R003 declarado sin mitigación del lado del equipo, R004 y R005 como escenario de prueba con causa aceptada | Que el plan afirme del riesgo lo mismo que el Risk List | Lente ManagementReviewer |
+| `Risk List#F1` | «Risk Classification»: la escala se atribuye a la escala de magnitud de la línea base IARI, fuente localizable | Que la escala tenga fuente que un auditor pueda abrir | Lente ManagementReviewer |
+
+Las cuatro del Software Architecture Document siguen sin corrección aplicada al cierre de este documento y son del Software Architect.
+
