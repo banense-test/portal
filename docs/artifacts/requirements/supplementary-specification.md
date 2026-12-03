@@ -64,26 +64,26 @@ end note
 
 ### Seguridad y control de acceso
 
-| ID | Requisito | Origen | Volatility |
+| ID | Requisito | Origen | Restricciones declaradas |
 |---|---|---|---|
-| SS-F-01 | El portal es cliente OIDC de un Keycloak que corre dentro de la red corporativa. El login consiste en registrar un cliente, redirigir al proveedor, validar el token y leer los roles de sus claims. Nada más | CON-004, CON-005 | Low |
-| SS-F-02 | Existen exactamente dos niveles de permiso, «empleado» y «RRHH», derivados de la pertenencia a grupos de AD según los claims del token. No hay matriz de roles, ni pantalla de administración de permisos, ni un tercer nivel | Alcance — exclusión del modelo de permisos | Low |
-| SS-F-03 | Ningún requisito ni caso de uso lee la categoría del trabajador para decidir un permiso. La categoría es un atributo que RRHH escribe y todo el mundo lee (FR-010) | Alcance — exclusión del modelo de permisos | Low |
-| SS-F-04 | El acceso al portal solo es posible desde la red corporativa interna. No hay acceso desde fuera | CON-010 | Low |
-| SS-F-05 | El portal no escribe en Active Directory ni edita campos del empleado en ningún sitio. La única escritura sobre una persona es la categoría del trabajador, y va a la base del portal (UC-010) | CON-013, CON-012 | Low |
-| SS-F-06 | Las credenciales y los valores de conexión —issuer, client id, client secret, host LDAP, cuenta de enlace, base DN— viven en configuración y nunca en código | CON-014 | Low |
+| SS-F-01 | El portal es cliente OIDC de un Keycloak que corre dentro de la red corporativa. El login consiste en registrar un cliente, redirigir al proveedor, validar el token y leer los roles de sus claims. Nada más | CON-004, CON-005 | CON-004, CON-005 |
+| SS-F-02 | Existen exactamente dos niveles de permiso, «empleado» y «RRHH», derivados de la pertenencia a grupos de AD según los claims del token. No hay matriz de roles, ni pantalla de administración de permisos, ni un tercer nivel | Alcance — exclusión del modelo de permisos | CON-004 |
+| SS-F-03 | Ningún requisito ni caso de uso lee la categoría del trabajador para decidir un permiso. La categoría es un atributo que RRHH escribe y todo el mundo lee (FR-010) | Alcance — exclusión del modelo de permisos | CON-012 |
+| SS-F-04 | El acceso al portal solo es posible desde la red corporativa interna. No hay acceso desde fuera | CON-010 | CON-010 |
+| SS-F-05 | El portal no escribe en Active Directory ni edita campos del empleado en ningún sitio. La única escritura sobre una persona es la categoría del trabajador, y va a la base del portal (UC-010) | CON-013, CON-012 | CON-012, CON-013 |
+| SS-F-06 | Las credenciales y los valores de conexión —issuer, client id, client secret, host LDAP, cuenta de enlace, base DN— viven en configuración y nunca en código | CON-014 | CON-014 |
 
 ### Auditoría
 
 NFR-003 fija qué se audita y con qué campos. La distinción entre los dos grupos es una regla, no una preferencia de diseño, y el Tester la verifica por separado.
 
-| Acción auditada | Casos de uso | Campos obligatorios | Volatility |
+| Acción auditada | Casos de uso | Campos obligatorios | Origen |
 |---|---|---|---|
-| Publicar una noticia | UC-005 | Autor y marca de tiempo | Low |
-| Editar una noticia | UC-006 | Autor y marca de tiempo. Cada edición deja su propio registro: el rastro no puede mostrar solo la versión final de algo que decía otra cosa cuando se leyó | Low |
-| Despublicar una noticia | UC-007 | Autor y marca de tiempo. El registro de la noticia se conserva: despublicar la oculta, nunca la borra | Low |
-| Cambiar la categoría de un trabajador | UC-010 | Autor y marca de tiempo | Low |
-| Corregir o insertar un fichaje | UC-009 | Autor, marca de tiempo del acto, **valor anterior** y **motivo** en texto libre | Low |
+| Publicar una noticia | UC-005 | Autor y marca de tiempo | NFR-003 |
+| Editar una noticia | UC-006 | Autor y marca de tiempo. Cada edición deja su propio registro: el rastro no puede mostrar solo la versión final de algo que decía otra cosa cuando se leyó | NFR-003, FR-006 |
+| Despublicar una noticia | UC-007 | Autor y marca de tiempo. El registro de la noticia se conserva: despublicar la oculta, nunca la borra | NFR-003, FR-007 |
+| Cambiar la categoría de un trabajador | UC-010 | Autor y marca de tiempo | NFR-003, FR-010 |
+| Corregir o insertar un fichaje | UC-009 | Autor, marca de tiempo del acto, **valor anterior** y **motivo** en texto libre | NFR-003, FR-003 |
 
 Solo la corrección de un fichaje guarda valor anterior y motivo. Añadir esos dos campos a las acciones sobre noticias o a la categoría del trabajador contradice NFR-003.
 
