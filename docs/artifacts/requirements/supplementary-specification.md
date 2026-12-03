@@ -347,6 +347,8 @@ Esto se deriva de tres requisitos declarados y de una exclusión declarada, no d
 | SS-U-11 | AC-002 se observa como una publicación completa de UC-005 ejecutada por el actor «RRHH» sin que ningún rol del proyecto toque la pantalla ni responda una pregunta de uso. Si necesita asistencia, el criterio falla en esa ejecución | AC-002 |
 | SS-U-12 | AC-004 se mide como la proporción de empleados que completa al menos un fichaje sin formación previa sobre los 200 empleados de las 3 oficinas, con verificación final en PR. Lo que el portal debe por su parte es que la ejecución de SS-U-10 no necesite a nadie del proyecto; el porcentaje lo mide el stakeholder sobre la población real | AC-004 |
 | SS-U-13 | El aviso de sin conexión aparece **antes** de que el actor concluya que no hay datos: un directorio o una lista de noticias vacía sin aviso se lee como «no hay compañeros» o «no hay noticias», que es una lectura falsa. El criterio de verificación es que el actor distinga «no hay red» de «no hay resultados» sin preguntar | FR-012, SS-R-03 |
+| SS-U-14 | Cuando el texto del diseño a medida afirma un comportamiento del sistema, prevalece la regla declarada que lo gobierna y el texto se reescribe para decir lo que ocurre. El diseño conserva su autoridad sobre forma, color, orden y rótulo. Caso que fija la regla: la tarjeta de fichaje del diseño afirma que el registro «is audited with your username and the exact time», mientras NFR-003 no enumera el fichaje entre las acciones auditadas y SS-F-08 fija que el fichaje no produce registro; el texto en español de la página de fichaje no afirma auditoría | CON-019, NFR-003, SS-F-08, SS-U-01 |
+| SS-U-15 | Las cuatro propiedades de accesibilidad que el propio diseño a medida declara son requisitos: contraste AA, foco visible, objetivos de al menos 40 px y operación solo con teclado. No se declara ningún nivel de conformidad WCAG más allá de esas cuatro propiedades, y ninguna cabecera, chip, botón ni campo del portal las incumple | CON-019, CON-011 |
 
 **Las tres medidas de usabilidad se observan, no se estiman.** AC-001, AC-002 y AC-004 no se satisfacen con una pantalla que «parece clara»: cada una se verifica con un participante que no ha usado el portal y un observador que no interviene. La diferencia importa porque la ayuda del equipo es invisible en el registro y convierte en cumplido un criterio que no lo está. El diagrama fija qué cuenta como ejecución válida y qué la invalida.
 
@@ -410,9 +412,65 @@ endif
 @enduml
 ```
 
+**SS-U-14 no rebaja la autoridad del diseño: la reparte por materia.** CON-019 hace obligatorio el diseño a medida y le da autoridad sobre la capa visual. Un texto de ese mismo fichero que afirma un comportamiento del sistema no es capa visual: es una afirmación sobre lo que el portal hace, y la fija el alcance declarado. Sin la regla, el Implementer traduce al español una frase que promete una auditoría que NFR-003 no pide y SS-F-08 prohíbe, y el defecto no se detecta hasta que alguien audita.
+
+**SS-U-15 no introduce un estándar que el stakeholder no declaró.** No hay nivel de conformidad WCAG en el alcance y este documento no lo inventa. Lo que sí es alcance declarado son las cuatro propiedades que el diseño obligatorio escribe en su propia cabecera de sistema de diseño; el portal las implementa porque implementa el diseño (CON-019) y porque opera sobre Chrome y Edge corporativos con teclado (CON-011).
+
 ### Un mensaje vacío que no distingue «sin red» de «sin resultados»
 
 Es el defecto que rompe FR-012 sin romper nada visible, y es la razón por la que SS-U-13 lleva identificador. Una lista vacía es un estado legítimo en este portal —un directorio puede no tener coincidencias para un criterio, y las noticias pueden no existir el primer día (CON-018)—, así que el mismo componente produce dos significados distintos con la misma apariencia. El actor que lee «no hay compañeros» cuando lo que ocurre es que AD no responde busca el teléfono por otra vía y el criterio AC-003 falla por una razón que no está en la pantalla del directorio.
+
+### El diseño manda sobre la forma; la regla manda sobre el comportamiento
+
+El reparto que fija SS-U-14, en el orden en que cuesta menos aplicarlo.
+
+```plantuml
+@startuml
+title Como se resuelve un texto del diseno a medida que contradice una regla declarada (CON-019, SS-U-14)
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+
+|Implementer|
+start
+:abre el bloque de docs/inputs/employee-portal-design.html\nque va a implementar;
+:lee su texto y lo traduce al espanol (CON-023, SS-U-02);
+if (el texto afirma un comportamiento\ndel sistema?) then (si)
+  |User Interface Designer|
+  :compara la afirmacion con la regla declarada\nque gobierna ese comportamiento;
+  if (coinciden?) then (si)
+    :se implementa el texto del diseno;
+    |Implementer|
+    :implementa la pagina;
+    stop
+  else (no)
+    :prevalece la regla declarada;\nel texto se reescribe para decir lo que ocurre (SS-U-14);
+    note right
+      CON-019 da autoridad al diseno sobre la capa
+      visual, no sobre una afirmacion de comportamiento:
+      la regla la fija el alcance declarado.
+    end note
+    |Implementer|
+    :implementa la pagina con el texto corregido;
+    stop
+  endif
+else (describe forma, color, orden o rotulo) then (no)
+  :se implementa tal cual: ahi el diseno manda;
+  |Implementer|
+  :implementa la pagina;
+  stop
+endif
+
+note right
+  Caso que origino esta regla: la tarjeta de fichaje del diseno dice que
+  el registro «is audited with your username and the exact time». NFR-003
+  no enumera el fichaje entre las acciones auditadas y SS-F-08 fija que
+  no produce registro. El texto en espanol de la pagina de fichaje no
+  afirma auditoria (SS-U-14).
+end note
+@enduml
+```
 
 ## Reliability
 | ID | Requisito | Origen | Restricciones declaradas |
