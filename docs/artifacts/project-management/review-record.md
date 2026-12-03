@@ -2,7 +2,7 @@
 ### Reviewer lens
 <!-- review: Inception I2 -->
 
-<!-- review: Inception I2 — lente tecnica -->
+<!-- review: Inception I2 -->
 
 - **Phase:** Inception
 - **Status:** Revisión de hito de la iteración 2 de Inception — lente técnica, disposición Aprobado con cambios
