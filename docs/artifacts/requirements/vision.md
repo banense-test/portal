@@ -44,7 +44,7 @@ Dentro del portal: el fichaje de entrada/salida con histórico propio del mes en
 
 ```plantuml
 @startuml
-title Portal del Empleado — frontera del sistema, actores y casos de uso candidatos (Inception, iteración 1)
+title Portal del Empleado — frontera del sistema, actores y casos de uso (Inception, iteración 1)
 
 left to right direction
 skinparam shadowing false
@@ -56,23 +56,22 @@ actor "Active Directory\n«sistema externo»" as AD
 actor "Keycloak\n«sistema externo»" as KC
 
 rectangle "Portal del Empleado — Cuba Corp\n200 empleados · 3 oficinas · red interna" {
-  usecase "UC-001\nFichar Entrada/Salida" as UC001
+  usecase "UC-001 (UC01)\nFichar Entrada/Salida" as UC001
+  usecase "UC-002 (UC02)\nLeer Noticias" as UC002
+  usecase "UC-003 (UC03)\nBuscar Compañeros\nen el Directorio" as UC003
   usecase "UC-004\nConsultar Fichajes" as UC004
-  usecase "UC-002\nLeer Noticias" as UC002
-  usecase "UC-007\nPublicar Noticia" as UC007
-  usecase "UC-008\nEditar Noticia" as UC008
-  usecase "UC-009\nDespublicar Noticia" as UC009
-  usecase "UC-010\nDestacar o Quitar el\nDestacado de una Noticia" as UC010
-  usecase "UC-005\nExportar Informe Mensual\nde Fichajes en CSV" as UC005
-  usecase "UC-006\nCorregir o Insertar\nun Fichaje" as UC006
-  usecase "UC-003\nBuscar Compañeros\nen el Directorio" as UC003
-  usecase "UC-011\nAsignar la Categoría\nde un Trabajador" as UC011
+  usecase "UC-005\nPublicar Noticia" as UC005
+  usecase "UC-006\nEditar Noticia" as UC006
+  usecase "UC-007\nDespublicar Noticia" as UC007
+  usecase "UC-008\nExportar Informe Mensual\nde Fichajes en CSV" as UC008
+  usecase "UC-009\nCorregir o Insertar\nun Fichaje" as UC009
+  usecase "UC-010\nAsignar la Categoría\nde un Trabajador" as UC010
 }
 
 EMP --> UC001
-EMP --> UC004
 EMP --> UC002
 EMP --> UC003
+EMP --> UC004
 RRHH --> UC004
 RRHH --> UC005
 RRHH --> UC006
@@ -80,14 +79,18 @@ RRHH --> UC007
 RRHH --> UC008
 RRHH --> UC009
 RRHH --> UC010
-RRHH --> UC011
 
 UC003 --> AD : atributos del empleado,\nbajo demanda
 UC001 --> KC : OIDC
 
+note bottom of UC001
+  FR-011 (reintento del fichaje, 5 minutos, clave de
+  idempotencia) se incluye desde UC-001.
+end note
+
 note bottom of KC
-  La autenticación (CON-004, CON-005) y los dos niveles de
-  permiso derivados de grupos de AD son restricciones
+  La autenticación (CON-004, CON-005) y los dos niveles
+  de permiso derivados de grupos de AD son restricciones
   transversales de la Supplementary Specification,
   no casos de uso. Se incluyen desde cada UC.
 end note
