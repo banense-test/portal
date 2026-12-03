@@ -1,0 +1,713 @@
+## Document Control
+- **Phase:** Inception
+- **Status:** Arquitectura candidata para revisión de hito
+- **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
+- **Alcance de esta iteración:** candidata, no baseline. Se fija el estilo arquitectónico, el despiece en subsistemas, los mecanismos y las decisiones que condicionan Elaboration. Las vistas se refinan en Elaboration contra el prototipo ejecutable.
+
+## Architectural Representation
+
+Las vistas se cortan del modelo como rebanadas sobre los elementos de impacto amplio. En Inception se dibujan las que deciden el diseño de Elaboration, no las cinco completas.
+
+| Vista 4+1 | Qué fija esta iteración | Diagrama | Estado |
+|---|---|---|---|
+| Lógica | Seis subsistemas, cada uno encapsulando un área de cambio, y sus interfaces | Diagrama de componentes | Dibujada |
+| De proceso | El único elemento asíncrono del portal y el único estado de cliente | Diagrama de actividad | Dibujada |
+| De despliegue | Parque interno de Windows Server, los dos sistemas externos dentro de la red y la frontera de acceso | Diagrama de despliegue | Dibujada |
+| De casos de uso | Los tres casos de uso arquitectónicamente significativos atravesando los subsistemas | Tres diagramas de secuencia | Dibujada |
+| De implementación | Mapa subsistema → módulo y dirección de dependencias | — | Esbozada en prosa; la estructura la fija el Integrator |
+| De datos | Las cuatro cosas que el portal persiste y las dos formas de auditoría | Diagrama de clases | Dibujada |
+
+Vistas que esta iteración **no** produce y por qué: no se dibuja un diagrama de paquetes —el despiece estable es el de componentes y la estructura de módulos la fija el Integrator al levantar el build—; no se dibuja ningún diagrama de clases de diseño —eso es Design Model, de Elaboration—; no se dibuja vista de estado ni de tiempo real, porque no hay máquina de estados ni plazo duro en el alcance (`real-time-system = false`).
+
+## Architectural Goals and Constraints
+
+### Del objetivo a la consecuencia estructural
+
+| Objetivo o restricción | Consecuencia en la arquitectura |
+|---|---|
+| NFR-003 — rastro con autor y marca de tiempo, y con valor anterior y motivo solo en la corrección de fichaje | Un subsistema de auditoría propio (COMP-006) con **dos formas de registro**, no un molde único (ADR-004). La escritura de la acción auditada y la de su rastro van en la misma transacción |
+| CON-021, CON-022, FR-011, AC-005 — la hora la sella el cliente y el reintento tiene techo de 5 minutos | El instante se persiste como instante absoluto y la clave de idempotencia es la que hace que un reintento no cree una segunda marca (ADR-003). El reintento vive en el navegador, no en el servidor: el portal no mantiene estado entre peticiones |
+| CON-012, CON-006, CON-013 — el dato del empleado se lee de AD bajo demanda y nunca se copia | Un único subsistema (COMP-003) conoce los nombres de atributo de AD; la base del portal guarda solo «id de usuario de AD → categoría» (ADR-002). No hay componente de sincronización, ni cola de reconciliación, ni caché |
+| CON-004, CON-005 — Keycloak es proveedor OIDC interno; dos niveles de permiso derivados de claims | Un único punto valida el token y deriva el nivel de permiso (COMP-002). Ningún otro subsistema lee claims. Una divergencia entre el emisor de prueba y el real se corrige en un solo sitio (R004) |
+| CON-001, CON-002, CON-003, CON-007 — .NET 10, Razor Pages sin SPA, PostgreSQL 18, Windows Server interno | Aplicación web única, renderizada en servidor, con script a nivel de página solo donde el reintento del fichaje lo exige (ADR-001). Sin capa de cliente que mantener, sin router de cliente |
+| CON-019, CON-023 — diseño a medida con autoridad sobre la capa visual, texto en español | COMP-001 implementa `docs/inputs/employee-portal-design.html`; la capa visual no se rediseña. Un control del diseño que ningún FR declare se registra donde vive su elemento (R008) |
+| CON-008, CON-017 — la CI aloja build y pruebas y nunca despliega | La CI no es un nodo de la arquitectura en ejecución: publica el artefacto y despliega Infraestructura |
+
+### Tecnologías declaradas y versiones ancladas
+
+Las tres son declaradas por el stakeholder y ancladas contra la política de versiones de la empresa; ninguna se propone aquí.
+
+| Tecnología | Versión anclada | Origen | Efecto arquitectónico |
+|---|---|---|---|
+| .NET | 10 (mayor fija, parche flota) | CON-001 | Runtime del servidor de aplicaciones y de todos los subsistemas |
+| ASP.NET Core Razor Pages | 10 | CON-002 | COMP-001 renderiza en servidor; sin framework de cliente ni router de cliente |
+| PostgreSQL | 18 (mayor fija, parche flota) | CON-003 | Único almacén persistente; transacción única para acción + rastro |
+
+**Lo que esta tabla no nombra, y por qué.** El stakeholder no declaró ninguna biblioteca: ni un cliente LDAP concreto, ni un manejador OIDC concreto, ni un motor de acceso a datos. La arquitectura fija la **capacidad y las propiedades** que cada mecanismo debe cumplir —tabla de «Mecanismos» más abajo— y difiere la selección del paquete a Elaboration, donde se resuelve contra la política de versiones antes de escribir la primera línea de dependencia. Elegir hoy un paquete de memoria sería inventar una decisión que el stakeholder no tomó.
+
+### ADR-001 — Aplicación web única renderizada en servidor, sin capa de cliente
+
+- **Contexto:** intranet para 200 empleados, 3 oficinas, una única instancia desplegada. CON-002 excluye framework de cliente y router de cliente; CON-011 limita los navegadores a Chrome y Edge actuales; CON-019 fija la capa visual.
+- **Decisión:** un único proceso de servidor con Razor Pages para todas las pantallas, más un script a nivel de página en la pantalla de fichaje para la cola de reintento. Sin segundo despliegue, sin API pública consumida por un cliente separado.
+- **Alternativas consideradas y por qué no:** (a) *SPA con API separada* — exige framework de cliente y router de cliente, que CON-002 prohíbe, y duplica la superficie de artefactos sin que ninguna restricción declarada lo pida; (b) *dos despliegues, web y API* — convierte un problema de una sola instancia en un problema de red entre procesos, y el alcance no declara ningún consumidor de la API aparte de las propias páginas.
+- **Consecuencias:** el estado vive en el servidor y en la base, no en el cliente. Un cambio de pantalla no rompe un contrato de API que nadie más consume. La contrapartida aceptada es que la interactividad rica es limitada — y el alcance no la declara.
+
+### ADR-002 — Un subsistema conoce AD; el resto proyecta
+
+- **Contexto:** CON-006 hace de AD el sistema de registro; CON-012 prohíbe copiar el dato del empleado; CON-013 prohíbe escribir en AD. R001 anticipa huecos en puesto y extensión. R004 anticipa divergencia entre el directorio sustituto y el real.
+- **Decisión:** COMP-003 es el único elemento que conoce el host LDAP, la base DN, los nombres de atributo y su forma. Expone una interfaz de consulta y devuelve fichas proyectadas. Ningún otro subsistema ve un atributo LDAP ni una conexión. El portal persiste exclusivamente el par «id de usuario de AD → categoría del trabajador».
+- **Alternativas consideradas y por qué no:** (a) *copia periódica de la plantilla a la base del portal* — contradice CON-012 de forma directa y crea exactamente el proceso de sincronización y la reconciliación que el alcance excluye; (b) *caché en memoria de la plantilla para ahorrar consultas* — no hay umbral de rendimiento declarado que la justifique (NFR-001 habla de carga de página y de la operación de fichar, no del directorio) y una caché envejece el dato sin que nadie haya aceptado esa vejez; (c) *leer AD desde cada página que lo necesite* — reparte los nombres de atributo por toda la aplicación y multiplica el sitio donde R004 tendría que corregirse.
+- **Consecuencias:** una diferencia de nombre de atributo es un cambio de configuración en un solo punto. Si AD no responde, el directorio informa indisponibilidad (SS-R-03) en lugar de devolver una lista vacía. El coste aceptado es una consulta LDAP por búsqueda: es lo que el alcance pide.
+
+### ADR-003 — Idempotencia por clave, con el instante sellado por el cliente
+
+- **Contexto:** CON-021 fija que la marca de tiempo es la del clic enviada por el cliente; CON-022 y FR-011 fijan el reintento con techo de 5 minutos; AC-005 exige que no se pierda ni se duplique. R005 registra que un reloj de puesto desviado escribe una hora que no es la del clic.
+- **Decisión:** la página sella el instante y genera una clave de idempotencia **por pulsación**, guarda el par en `localStorage` y reintenta el mismo POST con el mismo par. El servidor impone un índice único sobre la clave y resuelve el conflicto devolviendo la marca ya guardada. El instante se persiste como instante absoluto (`timestamptz`), nunca como hora local.
+- **Alternativas consideradas y por qué no:** (a) *sellar la recepción en el servidor* — contradice CON-021: el rastro registraría una hora que no es la del clic; (b) *deduplicar por «empleado + minuto»* — dos pulsaciones legítimas del mismo empleado en el mismo minuto entrarían en conflicto, que es justo lo que FR-011 declara que no puede ocurrir; (c) *cola de reintento en el servidor* — el portal pasaría a mantener estado entre peticiones y a necesitar un proceso en segundo plano, sin que el alcance lo declare; el corte de red es del cliente y el cliente es quien lo sufre.
+- **Consecuencias:** un reintento y una primera pulsación son indistinguibles para el servidor, y eso es lo correcto. Lo que el portal no puede corregir es el desvío del reloj de puesto: R005 queda aceptado y su contingencia es UC-009, con su rastro completo. El instante absoluto deja además la hora repetida de octubre fuera del dato (R007): la ambigüedad solo existiría si se guardara hora local.
+
+### ADR-004 — Dos formas de registro de auditoría, no un molde único
+
+- **Contexto:** NFR-003 exige autor y marca de tiempo para publicar, editar y despublicar una noticia y para cambiar la categoría de un trabajador, y exige **además** valor anterior y motivo solo para la corrección o inserción de un fichaje. R006 registra que un molde único iguala los dos grupos.
+- **Decisión:** COMP-006 expone dos formas de registro. La común lleva autor, instante, acción y elemento afectado. La de corrección de fichaje añade valor anterior y motivo. Son tipos distintos, no un tipo con dos campos opcionales. Se escriben en la misma transacción que la acción que registran.
+- **Alternativas consideradas y por qué no:** (a) *una tabla de auditoría con columnas `valor_anterior` y `motivo` anulables* — un molde único que invita a rellenarlas donde no tocan, y NFR-003 dice que solo la corrección las guarda; (b) *registrar solo la versión final de una noticia editada* — destruye el rastro de lo que la gente leyó, que es lo que FR-006 prohíbe; (c) *auditar en el cliente* — el rastro quedaría bajo control de quien lo protagoniza.
+- **Consecuencias:** el Test Designer escribe casos separados para los dos grupos, de modo que añadir valor anterior donde no toca sea un fallo visible. La transacción única hace que una acción auditable no pueda quedar sin rastro (SS-R-08).
+
+### ADR-005 — Un solo almacén transaccional, sin Data Model
+
+- **Contexto:** el portal persiste fichajes, noticias, una fila por empleado con su categoría y los registros de auditoría. CON-018 excluye la migración. El Development Case declara el OPTIONAL Data Model como no disparado.
+- **Decisión:** un único esquema en PostgreSQL 18 dentro de una única instancia, accedido por los cuatro subsistemas de dominio a través de una frontera de persistencia común. La acción auditada y su rastro se escriben en la misma transacción.
+- **Alternativas consideradas y por qué no:** (a) *un almacén por subsistema* — multiplica la imposibilidad de escribir acción y rastro de forma atómica, que es la propiedad que NFR-003 y SS-R-08 exigen; (b) *event sourcing* — no hay requisito declarado de reconstruir el pasado hasta un instante, y el portal no importa historia (CON-018); (c) *un fichero o un fichero compartido* — es exactamente la práctica que el proyecto sustituye.
+- **Consecuencias:** el diseño de tablas vive en el Design Model, no aquí. El backup y la restauración son de Infraestructura (CON-020).
+
+## Use-Case View
+
+### Casos de uso priorizados por significación arquitectónica
+
+Para el Project Manager: el orden en que estos casos de uso deben entrar en Elaboration. No es el orden de importancia para el negocio —ahí los diez son Must— sino el orden en que deciden la estructura.
+
+| Orden | Caso de uso | Qué decide de la arquitectura | Riesgos que confronta | Iteración propuesta |
+|---|---|---|---|---|
+| 1 | UC-001 Fichar Entrada/Salida | Dónde se sella la marca, cómo se rechaza el duplicado y qué ocurre en el corte de red | R005, R004 | Elaboration It-1 |
+| 2 | UC-009 Corregir o Insertar un Fichaje | La segunda forma de auditoría y la atomicidad de acción + rastro | R006 | Elaboration It-1 |
+| 3 | UC-003 Buscar Compañeros en el Directorio | La proyección sin copia y el comportamiento con campos vacíos | R001, R004 | Elaboration It-1 |
+| 4 | UC-010 Asignar la Categoría de un Trabajador | La única escritura sobre una persona y su forma de auditoría | R006 | Elaboration It-2 |
+| 5 | UC-004 Consultar Fichajes | El estado del día como consulta sobre fichajes abiertos | R005 | Elaboration It-2 |
+| 6 | UC-008 Exportar Informe Mensual en CSV | El rendimiento del instante a hora local y el borde del mes natural | R007 | Construction It-2 |
+| 7–10 | UC-002, UC-005, UC-006, UC-007 | CRUD sobre un almacén único; el destacado como bandera manual | R008 | Construction It-1 |
+
+Los diez casos de uso se realizan a través de COMP-001 para su presentación, y cada uno tiene además el subsistema de dominio que lo realiza. La vista de casos de uso de esta iteración se valida con los tres primeros, que son los que atraviesan más de un subsistema.
+
+### UC-001 — el instante, la idempotencia y el corte de red
+
+```plantuml
+@startuml
+title UC-001 Fichar Entrada/Salida — validacion de la vista logica candidata (CON-021, CON-022, AC-005)
+
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+
+actor "Empleado\n(STK-004)" as E
+participant "COMP-001 Portal Web\npagina de fichaje\n+ script de pagina" as WEB
+participant "COMP-002 Frontera\nde Identidad" as IDENT
+participant "COMP-004 Registro\nde Fichajes" as FIC
+participant "COMP-006 Rastro\nde Auditoria" as AUD
+database "PostgreSQL 18" as DB
+
+E -> WEB : abre la pagina principal
+WEB -> IDENT : «Sesion» sujeto y nivel de permiso
+IDENT --> WEB : sujeto de AD + nivel «empleado»
+WEB -> FIC : «Fichajes» ultimo fichaje abierto del dia
+FIC -> DB : SELECT ultimo fichaje sin salida
+DB --> FIC : marca o ninguna
+FIC --> WEB : estado del dia
+WEB --> E : «Fichar Entrada» o «Fichar Salida»
+
+E -> WEB : pulsa el boton
+WEB -> WEB : sella hora del cliente + clave\nde idempotencia, y la guarda en localStorage
+note right of WEB
+  CON-021: la hora es la del clic.
+  Si el POST falla, el mismo par
+  (hora, clave) se reintenta hasta
+  5 minutos (CON-022, SS-R-06).
+end note
+
+WEB -> FIC : «Fichajes» POST hora_cliente,\nclave_idempotencia, tipo
+FIC -> IDENT : «Sesion» verifica sujeto y nivel
+IDENT --> FIC : valido
+FIC -> FIC : valida el tipo contra el\nultimo fichaje abierto
+FIC -> DB : INSERT ... ON CONFLICT (clave_idempotencia)\nDO NOTHING
+alt clave nueva
+  DB --> FIC : marca creada
+  FIC --> WEB : 201 + hora registrada
+else clave ya registrada por un reintento
+  DB --> FIC : sin insercion
+  FIC --> WEB : 200 + la marca ya guardada
+  note right of FIC
+    Un reintento no crea una segunda marca
+    (SS-R-04). Es respuesta correcta, no error.
+  end note
+end
+FIC -> AUD : «Auditoria» acto de fichaje
+AUD -> DB : INSERT registro de auditoria
+WEB --> E : confirmacion con la hora registrada
+E -> WEB : abre su historico del mes en curso (UC-004)
+@enduml
+```
+
+**Lo que el diagrama obliga a decidir y no admite otra colocación.** El sellado del instante ocurre en COMP-001 y no en COMP-002: la frontera de identidad no tiene nada que ver con el reloj del puesto. La idempotencia se resuelve en la base y no en memoria del proceso, de modo que un reinicio del servidor entre el corte y el reintento no convierta un reintento en una segunda marca. La validación del tipo contra el último fichaje abierto se hace en COMP-004, no en la página: la página puede estar mostrando un estado de hace cinco minutos.
+
+### UC-003 — la proyección sin copia y los huecos de AD
+
+```plantuml
+@startuml
+title UC-003 Buscar Companeros — la proyeccion sin copia y los huecos de R001 (CON-006, CON-012, SS-U-08)
+
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+
+actor "Empleado\n(STK-004)" as E
+participant "COMP-001 Portal Web\npagina del directorio" as WEB
+participant "COMP-002 Frontera\nde Identidad" as IDENT
+participant "COMP-003 Proyeccion\ndel Directorio" as DIR
+participant "Active Directory\nLDAP, solo lectura" as AD
+database "PostgreSQL 18\n«solo id de AD -> categoria»" as DB
+
+E -> WEB : abre el directorio
+WEB -> IDENT : «Sesion» sujeto y nivel de permiso
+IDENT --> WEB : valido, nivel «empleado»
+alt no hay red con el portal
+  WEB --> E : aviso de «sin conexion»\nsin copiar nada en local (FR-012, SS-U-07)
+else hay red
+  E -> WEB : nombre, departamento, oficina\no categoria
+  WEB -> DIR : «Directorio» criterios de busqueda
+  DIR -> AD : SS-I-02 consulta LDAP con el filtro\n(no trae el directorio entero)
+  alt AD responde
+    AD --> DIR : entradas con puesto y extension\nposiblemente vacios (R001)
+    DIR -> DB : categorias de los id de AD devueltos
+    DB --> DIR : categoria o ninguna
+    DIR --> WEB : fichas proyectadas;\nun campo vacio se muestra vacio
+    WEB --> E : nombre, puesto, departamento,\noficina, email, extension y categoria (AC-003)
+  else AD no responde
+    DIR --> WEB : directorio no disponible
+    WEB --> E : mensaje de indisponibilidad,\nno una lista vacia (SS-R-03)
+  end
+end
+
+note over DIR, DB
+  El portal NO guarda nombre, puesto, departamento,
+  oficina, email ni extension: se proyectan en tiempo
+  de lectura y nunca se copian (CON-012).
+  No hay proceso de sincronizacion ni reconciliacion.
+end note
+@enduml
+```
+
+**Por qué la unión con la categoría se hace en COMP-003 y no en la página.** La categoría del trabajador es lo único que el portal posee de una persona. Si la página la uniera por su cuenta, tendría que conocer el identificador de AD de cada entrada y la regla de lectura de COMP-303 quedaría duplicada en la capa visual. La unión es parte de la proyección.
+
+### UC-009 — la segunda forma de auditoría
+
+```plantuml
+@startuml
+title UC-009 Corregir o Insertar un Fichaje — la segunda forma de auditoria (FR-003, NFR-003, R006)
+
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+
+actor "Administrador de RRHH\n(STK-001)" as R
+participant "COMP-001 Portal Web\nhistorico de fichajes" as WEB
+participant "COMP-002 Frontera\nde Identidad" as IDENT
+participant "COMP-004 Registro\nde Fichajes" as FIC
+participant "COMP-006 Rastro\nde Auditoria" as AUD
+database "PostgreSQL 18" as DB
+
+R -> WEB : abre el historico de un empleado (UC-004)
+WEB -> IDENT : «Sesion» sujeto y nivel de permiso
+IDENT --> WEB : nivel «RRHH»
+R -> WEB : corrige una marca o inserta la que falta\ny escribe el motivo
+WEB -> FIC : «Fichajes» correccion con\nvalor nuevo, valor anterior y motivo
+FIC -> IDENT : «Sesion» confirma nivel «RRHH»
+IDENT --> FIC : autorizado
+alt motivo vacio o marca duplicada
+  FIC --> WEB : rechazo
+  WEB --> R : se explica por que no se registro
+else valido
+  FIC -> DB : UPDATE o INSERT de la marca
+  FIC -> AUD : «Auditoria» correccion de fichaje\ncon autor, instante del acto,\nvalor anterior y motivo
+  AUD -> DB : INSERT registro de auditoria\nen la misma transaccion que la marca
+  FIC --> WEB : correccion registrada
+  WEB --> R : la marca aparece en el historico\ny en el informe mensual (UC-008)
+end
+
+note over AUD, DB
+  La marca y su registro de auditoria se escriben
+  en la misma transaccion: una accion auditable
+  nunca queda sin su rastro (SS-R-08, NFR-003).
+  Esta es la UNICA forma de auditoria que lleva
+  valor anterior y motivo (R006).
+end note
+@enduml
+```
+
+**El permiso se comprueba dos veces, y no es redundancia.** COMP-001 decide qué pantalla mostrar; COMP-004 decide si la operación se ejecuta. Un control solo en la página dejaría la operación al alcance de cualquiera que construya la petición. Un control solo en el dominio haría que el empleado viera un formulario que no puede usar.
+
+## Logical View
+
+Seis subsistemas. Cada uno encapsula **un área de cambio**, no una función: si un requisito del negocio cambia, cambia uno. Ninguno se llama «Presentación», «Aplicación» ni «Infraestructura», porque una capa no es un área de cambio y un despiece por capas reparte cada cambio por todos los subsistemas a la vez.
+
+```plantuml
+@startuml
+title Portal del Empleado — vista logica candidata: subsistemas por area de cambio y sus interfaces
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+actor "Empleado\n(STK-004)" as EMP
+actor "Administrador de RRHH\n(STK-001)" as RRHH
+
+package "Portal del Empleado — .NET 10 sobre Windows Server interno (CON-001, CON-007)" {
+
+  component "COMP-001 Portal Web\nRazor Pages · CON-002 · CON-019" as WEB
+  component "COMP-002 Frontera de Identidad\nCorporativa" as IDENT
+  component "COMP-003 Proyeccion\ndel Directorio" as DIR
+  component "COMP-004 Registro\nde Fichajes" as FIC
+  component "COMP-005 Gestion Editorial\nde Noticias" as NOT
+  component "COMP-006 Rastro\nde Auditoria" as AUD
+  database "PostgreSQL 18\n(CON-003)" as DB
+
+  interface "«Sesion»\nsujeto de AD + nivel de permiso" as ISES
+  interface "«Fichajes»\nmarcas y estado del dia" as IFIC
+  interface "«Directorio»\nfichas proyectadas" as IDIR
+  interface "«Noticias»\nlista, destacada, edicion" as INOT
+  interface "«Auditoria»\nregistro de la accion" as IAUD
+  interface "«Persistencia»\ntransaccion y consulta" as IPER
+}
+
+component "Keycloak\n«externo al proyecto, dentro de la red»\n(CON-004, CON-005)" as KC
+component "Active Directory\n«sistema de registro, dentro de la red»\n(CON-006, CON-013)" as AD
+
+EMP --> WEB
+RRHH --> WEB
+
+WEB ..> ISES : usa
+WEB ..> IFIC : usa
+WEB ..> IDIR : usa
+WEB ..> INOT : usa
+WEB ..> IAUD : usa
+
+IDENT -- ISES
+FIC -- IFIC
+DIR -- IDIR
+NOT -- INOT
+AUD -- IAUD
+
+IDENT --> KC : SS-I-01 · OIDC,\nclaims con los dos niveles
+DIR --> AD : SS-I-02 · LDAP solo lectura
+DIR ..> IAUD : categoria del trabajador
+FIC ..> IAUD : correccion o insercion
+NOT ..> IAUD : publicar, editar, despublicar
+
+IDENT ..> IPER
+FIC ..> IPER
+DIR ..> IPER
+NOT ..> IPER
+AUD ..> IPER
+IPER -- DB
+
+note right of IDENT
+  Unico punto donde se valida el token
+  y se derivan los dos niveles de permiso.
+  Una divergencia entre el emisor de prueba
+  y el real se corrige aqui (R004).
+end note
+
+note right of DIR
+  Unico punto que conoce los nombres de
+  atributo de AD. No copia el dato a la base
+  del portal (CON-006, CON-012).
+end note
+
+note bottom of AUD
+  Dos formas de registro distintas: autor y
+  marca de tiempo para noticias y categoria;
+  ademas valor anterior y motivo para la
+  correccion de un fichaje (NFR-003, R006).
+end note
+
+note bottom of DB
+  No hay componente de sincronizacion,
+  de cache de cliente, de administracion
+  de permisos ni de integracion con nominas:
+  el alcance declarado los excluye.
+end note
+@enduml
+```
+
+### Los seis subsistemas y el área de cambio que cada uno encapsula
+
+| Componente | Área de cambio que encapsula | Por qué no es una capa ni una función | Interfaces que ofrece | Interfaces que consume |
+|---|---|---|---|---|
+| COMP-001 Portal Web | La capa visual y la navegación: CON-019 tiene autoridad sobre ella y puede cambiar sin tocar ninguna regla | Es el único elemento que conoce HTML, el diseño a medida y el estado de la pantalla. Un cambio de diseño no alcanza a los demás | Ninguna: es la entrada del actor | «Sesion», «Fichajes», «Directorio», «Noticias», «Auditoria» |
+| COMP-002 Frontera de Identidad Corporativa | Quién es el proveedor de identidad y qué forma tienen sus claims | Concentra las dos únicas cosas que el portal sabe de Keycloak: validar el token y leer los roles. `CON-004` prohíbe cualquier trabajo sobre el proveedor, y eso se cumple porque nada más lo toca | «Sesion» | SS-I-01 |
+| COMP-003 Proyeccion del Directorio | Cómo se lee AD y qué se hace con un campo vacío | No es «la capa de integración»: es el área donde R001 y R004 viven. Su cambio típico es un nombre de atributo o un criterio de búsqueda | «Directorio» | SS-I-02, «Auditoria», «Persistencia», «Sesion» |
+| COMP-004 Registro de Fichajes | Cómo se sella, se valida y se deduplica una marca, y cómo se corrige | Encapsula CON-021, CON-022 y FR-003, que son las dos reglas más estrictas del proyecto. Ningún otro subsistema sabe qué es un fichaje abierto | «Fichajes» | «Auditoria», «Persistencia», «Sesion» |
+| COMP-005 Gestion Editorial de Noticias | El ciclo de vida editorial y el destacado manual | Separa el contenido de la pantalla que lo muestra. Su cambio típico es una categoría nueva —el cambio más probable de todo el portal según la volatilidad declarada | «Noticias» | «Auditoria», «Persistencia», «Sesion» |
+| COMP-006 Rastro de Auditoria | Qué se registra y con qué campos, en dos formas | Es el área donde NFR-003 y R006 viven. Su cambio típico lo dicta una auditoría nueva, no una pantalla nueva | «Auditoria» | «Persistencia» |
+
+### Reglas de dependencia
+
+1. **Ningún subsistema depende de COMP-001.** La capa visual es la única que conoce a los demás; ninguno la conoce a ella. Es lo que permite cambiar el diseño a medida sin tocar una regla.
+2. **Todo acceso a la base pasa por la frontera de persistencia.** Cuatro subsistemas leen y escriben; ninguno abre una conexión por su cuenta. Sin esto, la transacción única de acción + rastro de ADR-004 no sería alcanzable.
+3. **Solo COMP-002 habla con Keycloak y solo COMP-003 habla con AD.** Son las dos únicas dependencias externas del portal, y cada una tiene un solo dueño. Es la propiedad que hace que R004 tenga un único sitio donde corregirse.
+4. **COMP-006 no depende de ningún subsistema de dominio:** recibe lo que se le pasa. Si dependiera de ellos, cada uno podría auditarse a sí mismo de una forma distinta y el molde único que ADR-004 evita reaparecería por la puerta de atrás.
+5. **Ningún subsistema depende de otro por una clase concreta.** Los límites del diagrama son interfaces. Una dependencia directa entre clases de dos subsistemas distintos es un defecto de la vista, no un atajo.
+
+### Mecanismos de arquitectura
+
+Un mecanismo es la solución común a un problema común. Aquí se nombran por la **capacidad** que deben aportar y las **propiedades** que deben cumplir; el producto concreto se elige en Elaboration contra la política de versiones.
+
+| Mecanismo | Capacidad requerida | Propiedades que debe cumplir | Subsistema que lo posee | Origen |
+|---|---|---|---|---|
+| Autenticación federada | Redirigir al proveedor, validar el token y leer los roles de sus claims | Ningún otro subsistema lee claims; los valores de conexión viven en configuración y nunca en código (SS-F-06); el proveedor es sustituible por un emisor de prueba (CON-014) | COMP-002 | CON-004, CON-005, SS-I-01 |
+| Autorización de dos niveles | Derivar «empleado» o «RRHH» del claim de grupo | Exactamente dos niveles; ninguna regla lee la categoría del trabajador (SS-F-03); se comprueba en la página y en el dominio | COMP-002 | SS-F-02 |
+| Lectura de directorio | Consultar AD por LDAP bajo demanda y proyectar atributos | Solo lectura, jamás escritura (CON-013); un campo vacío se devuelve vacío (SS-U-08); una AD que no responde se informa, no se disfraza de lista vacía (SS-R-03); nombres de atributo en configuración (R004) | COMP-003 | CON-006, SS-I-02, R001 |
+| Idempotencia | Que un reintento no cree una segunda marca | La clave es por pulsación; el conflicto devuelve la marca existente con la misma hora; el instante sellado sobrevive al reintento | COMP-004 | FR-011, SS-R-04, AC-005 |
+| Sellado del instante | Registrar la hora en que el empleado pulsó el botón | Se persiste como instante absoluto; se rinde en Europe/Madrid solo al mostrar y al exportar; dos marcas de la hora repetida de octubre son distinguibles | COMP-004 | CON-021, SS-R-05, R007 |
+| Auditoría de dos formas | Registrar la acción con autor y marca de tiempo | Una forma común y una forma de corrección de fichaje que añade valor anterior y motivo; escritura en la misma transacción que la acción; nunca se borra ni se sobrescribe un registro | COMP-006 | NFR-003, R006, SS-R-08 |
+| Persistencia transaccional | Guardar y consultar bajo una transacción | Un solo esquema; acción y rastro atómicos; sin capa de cliente que guarde dato alguno más allá de la pulsación pendiente | COMP-006 y los cuatro de dominio | CON-003, ADR-005 |
+| Exportación tabular | Producir el CSV de un mes natural | Formato RFC 4180 (SS-A-03), ventana de 00:00 del primer día a 23:59:59 del último en Europe/Madrid (SS-R-07), sin umbral de tiempo declarado (SS-P-04) | COMP-004 | FR-002 |
+| Aviso de sin conexión | Decirle al actor que no hay red | No copia nada en local; sin caché, sin PWA, sin service worker (SS-D-09); es solo un mensaje | COMP-001 | FR-012, SS-U-07 |
+
+**Un mecanismo deliberadamente ausente: la sincronización.** No hay mecanismo de sincronización, de reconciliación ni de resolución de conflictos, y su ausencia es una decisión, no un hueco: CON-012 hace de AD el sistema de registro y el portal no guarda copia. Un mecanismo de sincronización sería el que un diseño entusiasta añadiría primero —«para que el directorio vaya más rápido»— y es exactamente el que el alcance excluye.
+
+## Process View
+
+El portal es una aplicación web sin estado entre peticiones. No hay planificador, ni proceso en segundo plano, ni servicio que se despierte solo. Lo único que se ejecuta en paralelo a una petición es la cola de reintento del fichaje, y vive en el navegador.
+
+```plantuml
+@startuml
+title Vista de proceso — el unico elemento asincrono del portal vive en el navegador: la cola de reintento del fichaje (FR-011, CON-022)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
+
+|Navegador — COMP-001|
+start
+:El empleado pulsa «Fichar»;
+:Sella hora del cliente y crea la clave\nde idempotencia (CON-021);
+:Guarda el par (hora, clave, tipo)\nen localStorage;
+note right
+  Unica escritura en el cliente (SS-I-05).
+  Ningun otro dato del portal se guarda
+  ahi: hay un solo dato de cliente y es
+  la pulsacion pendiente (SS-D-09).
+end note
+repeat
+  :Envia el POST a COMP-004\ncon la hora y la clave sin cambios;
+  if (¿responde el servidor?) then (si)
+    :Borra la entrada de localStorage;
+    :Muestra la confirmacion con la hora registrada;
+    stop
+  else (no)
+    :Espera el intervalo de reintento;
+  endif
+repeat while (¿han pasado menos de 5 minutos?) is (si)
+:Deja de reintentar y conserva la entrada;
+:Pide al empleado que comunique el fichaje a RRHH;
+note right
+  Pasados 5 minutos no hay reintento automatico.
+  El empleado avisa a RRHH y la correccion es
+  manual, por UC-009 (CON-022).
+end note
+stop
+
+|Servidor — COMP-004|
+start
+:Recibe el POST;
+:Valida la sesion contra COMP-002;
+if (¿la clave de idempotencia ya existe?) then (si)
+  :Devuelve la marca ya guardada, 200;
+  note right
+    El servidor no necesita saber que hubo
+    un corte: la clave es la misma y la
+    respuesta es la misma (SS-R-04).
+    No hay proceso en segundo plano ni
+    servicio de sincronizacion (CON-012).
+  end note
+else (no)
+  :Inserta la marca con la hora del cliente;
+  :Registra el acto en COMP-006;
+  :Devuelve 201 con la hora registrada;
+endif
+stop
+@enduml
+```
+
+### Concurrencia, y por qué esta vista es tan corta
+
+| Aspecto | Lo que hay | Lo que no hay, y por qué |
+|---|---|---|
+| Hilos en el servidor | Los que el runtime de .NET 10 da a las peticiones HTTP | Ningún hilo propio del portal: no hay temporizador, ni cola interna, ni trabajo diferido |
+| Estado entre peticiones | Ninguno. La sesión la representa el token, y el nivel de permiso se deriva en cada petición | Nada que invalidar, nada que se quede viejo, nada que sobreviva a un reinicio |
+| Exclusión mutua | La de la base de datos sobre el índice único de la clave de idempotencia | Ningún bloqueo en el proceso: dos pulsaciones simultáneas del mismo empleado se resuelven en la base, no en memoria |
+| Condición de carrera real | Dos pulsaciones del mismo empleado en la misma ventana: son dos actos distintos y no colisionan (FR-011) | La carrera que no existe es la del reintento contra la primera pulsación: la clave es la misma y gana la primera inserción |
+| Proceso en segundo plano | Ninguno | El reintento tiene techo de 5 minutos y dueño en el cliente (CON-022). Un proceso que barriera marcas huérfanas sería alcance que nadie declaró |
+| Disponibilidad | Ventana L-V 07:00–19:00 (SS-R-01). El parque, PostgreSQL y la red son de Infraestructura (CON-016) | No hay objetivo de recuperación ni redundancia declarada: una cifra aquí sería inventada (SS-R-08) |
+
+## Deployment View
+
+Todo el camino del login queda dentro de la red corporativa. Keycloak es interno, igual que AD: el redirect OIDC no cruza ninguna frontera y el login funciona sin línea a internet (CON-005).
+
+```plantuml
+@startuml
+title Portal del Empleado — vista de despliegue candidata: todo el camino del login queda dentro de la red corporativa (CON-005, CON-007, CON-010)
+
+skinparam shadowing false
+skinparam componentStyle rectangle
+
+node "Red corporativa de Cuba Corp — unica via de acceso (CON-010)" {
+
+  node "Puestos de trabajo — 3 oficinas\nChrome y Edge actuales (CON-011)" as WS {
+    component "Navegador corporativo\nrenderiza COMP-001\nSS-I-03 · SS-I-05" as BROWSER
+  }
+
+  node "Parque de Windows Server interno\noperado por el Equipo de Infraestructura (CON-017)" as PARK {
+
+    node "Servidor de aplicaciones\nWindows Server" as APPL {
+      component "Portal del Empleado\nCOMP-001 a COMP-006\n.NET 10 · Razor Pages (CON-001, CON-002)" as PORTAL
+    }
+
+    node "Servidor de base de datos" as DBSRV {
+      database "PostgreSQL 18\n(CON-003, CON-020)" as PG
+    }
+
+    node "Servidor de identidad\n«no se despliega ni se aprovisiona aqui»" as KCSRV {
+      component "Keycloak\nCON-004 · CON-005" as KC
+    }
+
+    node "Controladores de dominio\n«no se administran aqui»" as ADSRV {
+      component "Active Directory\nCON-006 · CON-013" as AD
+    }
+  }
+
+  BROWSER --> PORTAL : HTTPS · paginas del portal\nsolo desde la red interna
+  PORTAL --> PG : «Persistencia» · TCP
+  PORTAL --> KC : SS-I-01 · OIDC\nel redirect no cruza la frontera (CON-005)
+  PORTAL --> AD : SS-I-02 · LDAP\nsolo lectura
+}
+
+cloud "Proveedor SCM alojado — cadena de herramientas de desarrollo (CON-008)" as SCM {
+  component "CI: build y pruebas\nnunca guarda datos ni credenciales de produccion\nnunca despliega" as CI
+}
+
+CI ..> PORTAL : publica el artefacto;\nInfraestructura despliega (CON-008, CON-017)
+
+note right of KCSRV
+  Keycloak esta DENTRO de la red corporativa.
+  Es el proveedor de identidad interno, junto a AD.
+  El portal lo consume como cliente OIDC y no lo
+  despliega, no lo aprovisiona y no lo opera (CON-004).
+end note
+
+note bottom of SCM
+  «Sin nube» y «solo red interna» gobiernan el portal
+  en ejecucion, no la cadena de herramientas de
+  desarrollo (CON-008). La CI no es un nodo del portal.
+end note
+
+note bottom of PG
+  El backup lo cubre la practica de servidores de
+  Infraestructura, fuera de este proyecto (CON-020).
+end note
+@enduml
+```
+
+### Nodos y qué se despliega en cada uno
+
+| Nodo | Quién lo opera | Qué se despliega en él desde este proyecto | Qué NO se despliega desde este proyecto |
+|---|---|---|---|
+| Puestos de trabajo (3 oficinas) | El empleado y RRHH, en Chrome y Edge actuales | Nada instalado: la aplicación es web | Ninguna app instalable, ningún service worker (SS-D-09) |
+| Servidor de aplicaciones, Windows Server | Equipo de Infraestructura (CON-017) | El artefacto de COMP-001 a COMP-006 sobre .NET 10 | Nada de Keycloak ni de AD |
+| Servidor de base de datos | Equipo de Infraestructura | El esquema de PostgreSQL 18 | Ninguna herramienta de backup: es de Infraestructura (CON-020) |
+| Servidor de identidad | Equipo de Infraestructura | **Nada.** El cliente OIDC ya está registrado y sus credenciales obran en el equipo (STK-003) | Ningún realm, ningún cliente, ningún hosting (CON-004) |
+| Controladores de dominio | Equipo de Infraestructura | **Nada** | Ninguna escritura ni extensión de esquema (CON-013) |
+| Proveedor SCM alojado | El equipo de desarrollo | Build y pruebas en la CI | Datos ni credenciales de producción; ningún despliegue (CON-008) |
+
+**Una vista de despliegue que pusiera Keycloak en un nodo en la nube contradiría CON-005.** Este diagrama lo sitúa expresamente dentro del parque interno, junto a AD, porque es el proveedor de identidad interno de la empresa y el login no puede depender de una línea a internet que el alcance no menciona.
+
+## Implementation View
+
+| Subsistema | Módulo de la solución | Depende de | No puede depender de |
+|---|---|---|---|
+| COMP-001 Portal Web | Área de páginas Razor y de los recursos del diseño a medida | Las cinco interfaces de dominio | La base de datos, Keycloak, AD |
+| COMP-002 Frontera de Identidad | Área de autenticación y autorización | La configuración de conexión | Cualquier otro subsistema de dominio |
+| COMP-003 Proyeccion del Directorio | Área de directorio | «Auditoria», «Persistencia», «Sesion» | COMP-001 |
+| COMP-004 Registro de Fichajes | Área de fichajes | «Auditoria», «Persistencia», «Sesion» | COMP-001, COMP-003, COMP-005 |
+| COMP-005 Gestion Editorial | Área de noticias | «Auditoria», «Persistencia», «Sesion» | COMP-001, COMP-003, COMP-004 |
+| COMP-006 Rastro de Auditoria | Área de auditoría | «Persistencia» | Todo subsistema de dominio |
+
+**Cuatro reglas que una revisión de código puede comprobar sin leer el diseño.** (1) Ningún fichero bajo el área de dominio importa el área de páginas. (2) Ningún fichero fuera de COMP-002 lee un claim del token. (3) Ningún fichero fuera de COMP-003 nombra un atributo de AD. (4) Ningún fichero abre una conexión a la base fuera de la frontera de persistencia.
+
+La estructura física, el fichero de solución y los flujos de CI los fija el Integrator al levantar el entorno de build; esta vista fija solo el mapa subsistema → módulo y la dirección de las dependencias, que es la parte que condiciona el diseño. Las tres versiones ancladas —.NET 10, Razor Pages 10, PostgreSQL 18— son las que el build debe resolver, y ninguna dependencia adicional se declara aquí: se elige en Elaboration contra la política de versiones.
+
+## Data View
+
+Cuatro cosas se persisten y ninguna más. Todo lo que es un atributo del empleado se proyecta de AD en tiempo de lectura (CON-012).
+
+```plantuml
+@startuml
+title Mecanismos de arquitectura candidatos: idempotencia del fichaje, instante sin ambiguedad y las dos formas de auditoria (R005, R006, R007)
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+package "COMP-004 Registro de Fichajes" {
+  class "Marca de fichaje" as MARCA <<entity>> {
+    - id : uuid
+    - idEmpleadoAD : string
+    - tipo : entrada | salida
+    - instantePulsacion : timestamptz
+    - claveIdempotencia : uuid
+    - origen : empleado | correccionRRHH
+    + horaLocalMadrid() : string
+  }
+  note bottom of MARCA
+    instantePulsacion es un instante absoluto
+    (timestamptz), nunca una hora local. Se
+    rinde en Europe/Madrid al mostrarla y al
+    escribir el CSV, de modo que la hora
+    repetida de octubre sea distinguible (R007).
+    La hora la envia el cliente (CON-021, R005).
+    claveIdempotencia lleva indice unico: el
+    reintento no crea una segunda marca (SS-R-04).
+  end note
+}
+
+package "COMP-005 Gestion Editorial de Noticias" {
+  class "Noticia" as NOTI <<entity>> {
+    - id : uuid
+    - titulo : string
+    - cuerpo : text
+    - fecha : timestamptz
+    - categoria : General | RRHH | IT | Eventos
+    - destacada : boolean
+    - publicada : boolean
+    + visibleParaEmpleado() : boolean
+  }
+  note right of NOTI
+    destacada es una bandera manual de RRHH
+    y nunca se calcula (FR-008). Despublicar
+    pone publicada = false; nunca se borra
+    la fila (FR-007).
+  end note
+}
+
+package "COMP-003 lo unico que el portal posee de una persona" {
+  class "Categoria del trabajador" as CAT <<entity>> {
+    - idEmpleadoAD : string
+    - categoria : tiempo completo | tiempo parcial |\ncontratista | becario | vacia
+    + asignar(actor, instante, valor)
+  }
+  note bottom of CAT
+    idEmpleadoAD es el unico dato de un empleado
+    que toca la base del portal (CON-012).
+  end note
+}
+
+package "COMP-006 Rastro de Auditoria — dos formas, no un molde unico (NFR-003, R006)" {
+  abstract class "RegistroAuditoria\n«solo autor y marca de tiempo»" as AUD1 <<entity>> {
+    - id : uuid
+    - actor
+    - instante
+    - accion
+    - elementoAfectado
+  }
+  class "PublicacionNoticia\nEdicionNoticia\nDespublicacionNoticia\nCambioCategoriaTrabajador" as AUDN <<entity>> {
+  }
+  class "CorreccionFichaje\n«autor, instante, valor anterior y motivo»" as AUDC <<entity>> {
+    - valorAnterior : string
+    - motivo : text
+  }
+  note bottom of AUDC
+    Solo la correccion o insercion de un fichaje
+    anade valorAnterior y motivo. Anadirlos a las
+    acciones sobre noticias o a la categoria
+    contradice NFR-003 (R006).
+  end note
+}
+
+MARCA ..> AUDC : corrige o inserta
+CAT ..> AUDN : cambia categoria
+NOTI ..> AUDN : publica, edita, despublica
+AUDC --|> AUD1
+AUDN --|> AUD1
+@enduml
+```
+
+### Decisiones de dato que un despliegue puede arruinar
+
+| Decisión | Por qué es de arquitectura y no de diseño de tablas | Riesgo que retira |
+|---|---|---|
+| El instante del fichaje se guarda como instante absoluto | Si se guardara como hora local, la hora repetida de octubre delataría el error al exportar, y el CSV de RRHH diría dos cosas distintas con la misma hora | R007 |
+| La clave de idempotencia lleva índice único en la base y no una comprobación en memoria | Un reinicio del servidor entre el corte y el reintento no puede convertir un reintento en una segunda marca | R005 |
+| La acción auditada y su registro se escriben en la misma transacción | Una acción auditable no puede quedar sin rastro si el proceso cae entre las dos escrituras | SS-R-08 |
+| La corrección de fichaje es un tipo de auditoría distinto, no una fila con dos campos vacíos | Un molde único iguala los dos grupos y pierde el valor anterior o lo añade donde no toca | R006 |
+| Despublicar pone un estado y nunca borra la fila | Borrar destruiría el rastro de auditoría que NFR-003 exige conservar | FR-007 |
+
+## Size and Performance
+
+| Magnitud | Valor declarado | Lo que la arquitectura hace con ella | Lo que no se fija aquí |
+|---|---|---|---|
+| Usuarios | 200 empleados, 3 oficinas (STK-004) | Una instancia, un esquema, una conexión a AD por búsqueda | Caudal, usuarios concurrentes ni tamaño de página: no están declarados y una cifra sería inventada (SS-P-01 a SS-P-03) |
+| Carga de página | Menos de 3 s en la red corporativa (SS-P-01) | Renderizado en servidor sin capa de cliente que descargar ni hidratar; una sola petición por página | Nada que medir todavía: se mide contra los sustitutos en Elaboration |
+| Operación de fichar | Menos de 1 s (SS-P-02) | Un POST, una transacción, un índice único sobre la clave y un registro de auditoría en la misma transacción | Que el índice único sea un cuello: con 200 empleados no lo es, y no se declara ningún caudal que lo pusiera a prueba |
+| Directorio | Localizar teléfono o email en menos de 10 s (SS-P-03) | La consulta LDAP lleva el filtro, no trae el directorio entero; una sola ida y vuelta por búsqueda | El número de entradas por consulta: 200 empleados y 3 oficinas son la escala conocida |
+| Informe mensual | Sin umbral declarado (SS-P-04) | Se escribe en una pasada, con el instante rendido a hora local al escribir | Ningún tiempo máximo: un umbral aquí sería un requisito nuevo, no una decisión de diseño |
+
+**La escala no justifica nada más caro.** 200 empleados en 3 oficinas y una ventana de servicio de L-V 07:00–19:00 no piden caché distribuida, ni réplica de lectura, ni cola de mensajes, ni particionado. La tentación de añadirlos es real y el alcance no los respalda: cada uno añadiría un componente que nadie opera y un modo de fallo que nadie declaró.
+
+## Quality
+
+| Atributo | Escenario | Táctica arquitectónica | Dónde vive |
+|---|---|---|---|
+| Trazabilidad (NFR-003) | RRHH corrige un fichaje y el rastro debe mostrar autor, instante, valor anterior y motivo | Dos formas de registro en un subsistema propio; escritura en la misma transacción que la acción | COMP-006, ADR-004 |
+| Trazabilidad (NFR-003) | RRHH edita una noticia y el rastro debe conservar cada edición, no solo la versión final | Un registro por edición; despublicar cambia estado y nunca borra | COMP-005, COMP-006 |
+| Exactitud temporal (CON-021) | Un empleado ficha con un corte de red de 4 minutos | Instante sellado por el cliente, conservado a través del reintento; el servidor no lo reescribe | COMP-001, COMP-004, ADR-003 |
+| No duplicación (AC-005) | El navegador reintenta cinco veces la misma pulsación | Clave por pulsación con índice único; el conflicto devuelve la marca existente | COMP-004 |
+| Integridad del dato del empleado (CON-012) | Un empleado busca a un compañero cuyo puesto cambió ayer | Proyección en tiempo de lectura; no hay copia que se quede vieja | COMP-003, ADR-002 |
+| Robustez ante un atributo ausente (R001, SS-U-08) | AD devuelve una entrada sin extensión | El campo se devuelve y se muestra vacío; la entrada no se oculta | COMP-003 |
+| Robustez ante la caída de un sistema externo (SS-R-03) | AD no responde | El directorio informa indisponibilidad, no devuelve una lista vacía | COMP-003 |
+| Seguridad (SS-F-02, SS-F-04) | Un empleado construye la petición de corrección de un fichaje | El nivel de permiso se comprueba en la página y en el dominio; el acceso solo existe desde la red interna | COMP-001, COMP-002, COMP-004 |
+| Mantenibilidad de la integración (R004) | El AD real usa un nombre de atributo distinto del sustituto | Un único punto conoce los nombres de atributo y los lee de configuración | COMP-003, COMP-002 |
+| Mantenibilidad de la capa visual (CON-019) | El diseño a medida cambia un control | Ningún subsistema de dominio depende de COMP-001; el cambio no alcanza una regla | COMP-001, ADR-001 |
+| Rendimiento (NFR-001) | Un empleado abre la página principal y ficha | Renderizado en servidor, un POST, una transacción | COMP-001, COMP-004 |
+| Disponibilidad declarada (NFR-002) | Un lunes a las 10:00 el portal debe estar disponible | Ventana de servicio declarada; lo ya confirmado no se pierde y el rastro no queda a medias | SS-R-01, SS-R-08; la disponibilidad del parque es de Infraestructura (CON-016) |
+
+**Ni un objetivo de recuperación ni un nivel de redundancia aparecen en esta tabla.** NFR-002 declara tolerancia a fallos dentro de la red corporativa y nada más; el parque es de Infraestructura (CON-016) y una cifra expresada en minutos u horas sería inventada.
+
+## Traceability
+
+| Elemento | Traza desde | Tipo de enlace | Traza hacia |
+|---|---|---|---|
+| COMP-001 | UC-002, UC-004, UC-005, UC-006, UC-007, UC-008, UC-010 | Realizes | — |
+| COMP-001 | FR-011, FR-012, CON-019 | Derives | — |
+| COMP-001 | — | DependsOn | COMP-002, COMP-003, COMP-004, COMP-005, COMP-006 |
+| COMP-002 | UC-001, UC-003, UC-009 | Realizes | — |
+| COMP-002 | NFR-001, CON-004, CON-005 | Derives | — |
+| COMP-003 | UC-003, UC-010 | Realizes | — |
+| COMP-003 | CON-006, CON-012 | Derives | — |
+| COMP-003 | — | DependsOn | COMP-002, COMP-006 |
+| COMP-004 | UC-001, UC-004, UC-008, UC-009 | Realizes | — |
+| COMP-004 | NFR-001, NFR-002, CON-021, CON-022 | Derives | — |
+| COMP-004 | — | DependsOn | COMP-002, COMP-006 |
+| COMP-005 | UC-002, UC-005, UC-006, UC-007 | Realizes | — |
+| COMP-005 | — | DependsOn | COMP-002, COMP-006 |
+| COMP-006 | UC-005, UC-006, UC-007, UC-009, UC-010 | Realizes | — |
+| COMP-006 | NFR-003 | Derives | — |
