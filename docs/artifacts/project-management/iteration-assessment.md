@@ -235,16 +235,16 @@ end note
 
 ### Lo comprometido frente a lo ocurrido, objetivo por objetivo
 
-La iteración se abrió con un plan de seis objetivos (O1 a O6) y diez ítems de trabajo. Lo que sigue compara ese plan con lo que la revisión de hito encontró, y nombra la causa de cada desviación con el ajuste que la cierra.
+La iteración se abrió con un plan de seis objetivos (O1 a O6) y once ítems de trabajo. Lo que sigue compara ese plan con lo que la revisión de hito encontró, y nombra la causa de cada desviación con el ajuste que la cierra en el Iteration Plan.
 
 | Objetivo del plan | Comprometido | Ocurrido | Veredicto |
 |---|---|---|---|
 | O1 — cerrar los dos Major que retenían el hito | `SAD#F1` e `Iteration Plan#F1` | `SAD#F1` cerrado por la lente técnica; `Iteration Plan#F1` cerrado por la lente de gestión. El hito abre con dos Major distintos: `Use-Case Model#F1` e `Iteration Plan#F2` | Cumplido en su enunciado literal, insuficiente en su efecto: los dos Major que el plan nombró se cerraron, y el hito sigue retenido por dos que el plan no previó |
 | O2 — cerrar los cuatro Minor | `SAD#F2`, `SAD#F3`, `SAD#F4`, `Risk List#F1` | Los cuatro cerrados y verificados contra el contenido persistido | Cumplido |
-| O3 — preservar el baseline que ningún hallazgo alcanza, con el Use-Case Model en la lista | Use-Case Model declarado preservado | El Use-Case Model fue alcanzado: `Use-Case Model#F1` Major. La afirmación del plan era falsa en el momento de escribirla | **No cumplido** — es `Iteration Plan#F2` |
-| O4 — volver a someter la sanción | Sanción solicitada por el Management Reviewer | Solicitada y **negada**; el stakeholder ordenó no avanzar hasta corregir los Major | Cumplido en la solicitud, sin sanción: la sanción no es un objetivo que el equipo pueda cumplir |
-| O5 — sostener build, ramas, despliegue y control de cambios | CI, `docs/BRANCHING_STRATEGY.md`, `docs/DEPLOYMENT_STRATEGY.md`, Change Request | CI en verde sobre `main`, run 47107336896, commit `fb84eae`; ninguna pull request abierta y ninguna issue abierta en el tracker | Cumplido |
-| O6 — no añadir alcance ni adelantar trabajo de otra fase | Plan fino acotado a las etapas de Inception | Ninguna etapa planificada pertenece a otra fase; ningún caso de uso se implementa; ningún artefacto fuera del universo CORE | Cumplido |
+| O3 — preservar el baseline que ningún hallazgo alcanza, con el Use-Case Model en la lista | Use-Case Model declarado preservado, «sin hallazgo ni CR que lo alcance» | El Use-Case Model fue alcanzado: `Use-Case Model#F1` Major. La afirmación era falsa en el momento de escribirla | **No cumplido como se enunció** — es `Iteration Plan#F2`; el objetivo queda reenunciado en el plan como «asignar trabajo a todo hallazgo registrado sobre el baseline y preservar exactamente lo que ninguno alcanza» |
+| O4 — confirmar UC-001, UC-004, UC-008 y UC-009 contra el COMP-004 declarado, con el marcador de sospecha retirado | Ese objetivo no existía en el plan que gobernó la iteración; se incorpora al reenunciar O3 | El trabajo está asignado en el plan corregido, con criterio de salida verificable, y no está hecho: el grafo conserva la marca | **No cumplido** — el defecto se originó aquí: la iteración no asignó al principio el trabajo que su propio rework había creado |
+| O5 — volver a someter la sanción | Sanción solicitada por el Management Reviewer | Solicitada y **negada**; el stakeholder ordenó no avanzar hasta corregir los Major y cerrar los Minor después | Cumplido en la solicitud, sin sanción: la sanción no es un objetivo que el equipo pueda cumplir |
+| O6 — sostener build, ramas, despliegue y control de cambios | CI, `docs/BRANCHING_STRATEGY.md`, `docs/DEPLOYMENT_STRATEGY.md`, Change Request | CI en verde sobre `main`, run 47107336896, commit `fb84eae`; ninguna pull request abierta y ninguna issue abierta en el tracker | Cumplido |
 
 ```plantuml
 @startuml
@@ -268,15 +268,15 @@ class "HECHO — el Use-Case Model fue alcanzado" as H {
 class "VARIACION" as V {
   clase : el propio rework de la iteracion produjo el defecto siguiente
   efecto_1 : ningun item de trabajo cubria ese Major
-  efecto_2 : ninguno de los once criterios de salida lo verificaba
+  efecto_2 : ninguno de los criterios de salida lo verificaba
   efecto_3 : el plan podia cumplirse con un Major abierto
 }
 
 class "AJUSTE EN EL ITERATION PLAN DE ESTA ITERACION" as A {
-  objetivo_O3 : acotado a lo que ningun hallazgo alcanza
-  item_2 : confirmacion caso por caso de UC-001, UC-004, UC-008 y UC-009
+  objetivo_O3 : reenunciado — asignar trabajo a todo hallazgo registrado
+  objetivo_O4 : nuevo — confirmacion caso por caso de UC-001, UC-004, UC-008 y UC-009
   criterio_E2 : el grafo de traza sin marca SUSPECT sobre las cuatro aristas
-  criterio_E3 : ninguna afirmacion del plan describe como preservado lo alcanzado
+  criterio_E3 : ninguna afirmacion describe como preservado lo alcanzado
 }
 
 class "AJUSTE QUE GOBIERNA LA ITERACION SIGUIENTE" as N {
@@ -307,9 +307,9 @@ end note
 
 ### La desviación que importa, con su causa y su corrección
 
-**El plan declaró preservado el Use-Case Model, y el ledger sostenía lo contrario.** Aparece en tres sitios coordinados del plan anterior —el objetivo O3, el ítem 2 del plan fino y la fila del System Analyst del perfil de agentes— y su causa es concreta: la corrección de `SAD#F4` cambió lo que COMP-004 hace en la ruta de fichar y puso cuatro aristas `Realizes` en sospecha, y el plan se escribió sin releer ese efecto. No es un defecto de alcance ni de calendario: es que la iteración no asignó a nadie el trabajo que su propio rework había creado.
+**El plan declaró preservado el Use-Case Model, y el ledger sostenía lo contrario.** Aparece en tres sitios coordinados del plan tal como se escribió al abrir la iteración —el objetivo O3, el ítem 2 del plan fino y la fila del System Analyst del perfil de agentes— y su causa es concreta: la corrección de `SAD#F4` cambió lo que COMP-004 hace en la ruta de fichar y puso cuatro aristas `Realizes` en sospecha, y el plan se escribió sin releer ese efecto. No es un defecto de alcance ni de calendario: es que la iteración no asignó a nadie el trabajo que su propio rework había creado, y por eso pudo cumplir sus criterios con un Major abierto.
 
-La corrección está aplicada en el Iteration Plan de esta iteración en los cuatro puntos que la cierran: el objetivo O3 queda acotado a lo que ningún hallazgo alcanza; el ítem 2 del plan fino nombra la confirmación caso por caso de UC-001, UC-004, UC-008 y UC-009 con el System Analyst como dueño; el criterio de salida E2 exige el grafo de traza sin marca `SUSPECT` sobre las cuatro aristas; y el criterio E3 exige que ninguna afirmación del plan describa como preservado un artefacto que un hallazgo abierto alcanza. La sección «Use Cases and Scenarios Addressed» recoge el mismo cambio desde el otro lado: cuatro casos de uso constan como confirmados contra COMP-004 en esta iteración, sin que ninguno se reespecifique.
+La corrección está aplicada en el Iteration Plan en los cuatro puntos que la cierran: el objetivo O3 queda reenunciado como la obligación de asignar trabajo a todo hallazgo que el hito registre sobre el baseline y de preservar exactamente lo que ninguno alcanza; el objetivo O4 nombra la confirmación caso por caso de UC-001, UC-004, UC-008 y UC-009 con el System Analyst como dueño; el criterio de salida E2 exige el grafo de traza sin marca `SUSPECT` sobre las cuatro aristas; y el criterio E3 exige que ninguna afirmación del plan describa como preservado un artefacto que un hallazgo abierto alcanza. La sección «Use Cases and Scenarios Addressed» recoge el mismo cambio desde el otro lado: cuatro casos de uso constan como confirmados contra COMP-004 en esta iteración, sin que ninguno se reespecifique.
 
 **El segundo Major sigue abierto y no lo cierra este documento.** `Use-Case Model#F1` es del System Analyst y su cierre lo materializa la lente Reviewer sobre el grafo de traza, no sobre una frase del modelo. Este documento registra que el trabajo está asignado y con criterio verificable; no registra que esté hecho.
 
