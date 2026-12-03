@@ -44,6 +44,12 @@ name: CI
 # aparezca bajo src/ o tests/ entra en la solucion y se compila sin editar este
 # fichero. Un manifiesto que enumera proyectos se sincroniza en cada ejecucion
 # para que no pueda quedarse atras respecto al codigo integrado.
+#
+# Las familias de rama que disparan este flujo son las de
+# docs/BRANCHING_STRATEGY.md 2.1, las seis con trabajo de codigo: main,
+# iteration/**, feature/**, chore/**, hotfix/** y release/** de la fase de
+# entrega. Toda rama de codigo del proceso obtiene su CI en su propia rama, no
+# solo cuando se abre una pull request.
 # ---------------------------------------------------------------------------
 
 on:
@@ -54,6 +60,7 @@ on:
       - 'chore/**'
       - 'feature/**'
       - 'hotfix/**'
+      - 'release/**'
   pull_request:
     branches:
       - main
@@ -61,6 +68,7 @@ on:
       - 'chore/**'
       - 'feature/**'
       - 'hotfix/**'
+      - 'release/**'
   workflow_dispatch:
 
 permissions:
