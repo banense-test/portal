@@ -344,7 +344,7 @@ stop
 | Disparador | El actor abre el histórico de fichajes |
 | Precondición | El actor tiene sesión OIDC válida; el nivel de permiso decide el escenario |
 | Postcondición | El actor ha visto las marcas de fichaje que su nivel de permiso alcanza, en hora local de Europe/Madrid |
-| Volatility | Medium |
+| Restricciones declaradas | CON-021, CON-004 |
 
 Es un solo caso de uso con dos escenarios, no dos casos de uso: el proceso que el sistema realiza es el mismo —consulta de marcas por sujeto y ventana temporal— y lo único que cambia es a quién el nivel de permiso deja elegir como sujeto.
 
