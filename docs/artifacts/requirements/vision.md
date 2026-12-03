@@ -38,14 +38,13 @@ El portal arranca vacío: no importa las hojas de Excel históricas (CON-018). E
 **No son stakeholders de este proyecto:** el sistema de nóminas, el proveedor de identidad como plataforma y Active Directory como sistema a administrar. Se consumen o se excluyen; no se les satisface una necesidad.
 
 ## Product Overview
-
 ### Frontera del sistema
 
 Dentro del portal: el fichaje de entrada/salida con histórico propio del mes en curso, el reintento del fichaje pulsado durante un corte de red, la corrección e inserción de fichajes por RRHH con su auditoría, el informe mensual de fichajes en CSV, la publicación, edición, despublicación y destacado manual de noticias con lectura y filtro por categoría, y el directorio de empleados con búsqueda y asignación de la categoría del trabajador. La capa visual implementa el diseño a medida de `docs/inputs/employee-portal-design.html` (CON-019).
 
 ```plantuml
 @startuml
-title Portal del Empleado — frontera del sistema, actores y casos de uso (Inception, iteración 1)
+title Portal del Empleado — frontera del sistema, actores y casos de uso (Inception, iteración 2)
 
 left to right direction
 skinparam shadowing false
