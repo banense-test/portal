@@ -102,17 +102,17 @@
 **Qué no se evalúa aquí.** La calidad de los casos de uso de sistema, los umbrales no funcionales, la arquitectura candidata, el plan y el registro de riesgos son de otras lentes y constan con su dueño en este mismo documento.
 
 ### Management Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-**Actividad:** revisión de hito del ciclo de vida — LCO (Lifecycle Objectives). **Pregunta que responde:** ¿se cumplen los criterios de salida de la fase, con evidencia verificable, para sancionar el paso a Elaboration?
+**Punto de revisión:** hito LCO, Inception iteración 4, ciclo 1. **Pregunta que responde:** ¿se cumplen los cinco criterios de salida de la fase, con evidencia verificable, para sancionar el paso a Elaboration?
 
 **Artefactos revisados en su contenido persistido de hoy:** Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Change Request, Iteration Assessment. **Sin leer:** ninguno.
 
-**Evidencia distinta de los documentos, consultada directamente:** el grafo de traza (`model_query_traces(COMP-004, upstream)` — ocho aristas, las cuatro `Realizes` sin marca de sospecha; `NFR-001`, `CON-021` y `CON-022` derivando a COMP-004); el ledger de hallazgos de los nueve artefactos que el hito puede alcanzar; y el ledger de Change Request, que no tiene entrada que cubra ninguno de los defectos de este hito.
+**Evidencia distinta de los documentos, consultada directamente.** El grafo de traza se leyó por la matriz de trazabilidad completa desde el nivel Business: 58 aristas, cobertura 100 %, ninguna marca de sospecha. El ledger de hallazgos se leyó artefacto por artefacto para las nueve claves que el hito puede alcanzar. El ledger de Change Request se leyó y declara el registro vacío con la tabla de trabajo pendiente sin filas. La evidencia del SCM —pull requests, issues y build del proyecto— es la que registra la lente técnica sobre el mismo baseline.
 
-**Las ocho comprobaciones que esta lente aplica, y qué las invalida:**
+**Las ocho comprobaciones que esta lente aplica, y qué las invalidaría.**
 
 | # | Comprobación | Qué la invalidaría |
 |---|---|---|
@@ -127,68 +127,65 @@
 
 **Lo que esta lente no comprueba.** No rejuzga el diseño de la arquitectura, la calidad de la especificación de casos de uso ni la redacción de la Supplementary Specification: cada una tiene su lente y sus hallazgos constan con su dueño. Lo que sí hace es verificar que ningún defecto de otra lente quede sin dueño ni sin trabajo asignado en el plan, porque eso es materia de gestión.
 
+**El plan contra el que se verifica, y por qué es su dueño el que responde de él.** El Iteration Plan de hoy declara un solo roadmap —nueve iteraciones— y un solo plan fino —Inception It-4, once ítems numerados 01 a 11—, y enuncia la unicidad como criterio verificable (E3) y la relación con el ledger como criterio verificable (E4). Eso convierte su conformidad en una propiedad comprobable del documento y no en una promesa, que es la diferencia entre corregir un defecto y volver a redactarlo.
+
 ```plantuml
 @startuml
-title Cumplimiento de los criterios de salida LCO — Inception, revision de la iteracion 3
+title Alcance de esta revision - los ocho controles de gestion y donde se verifico cada uno (LCO, Inception iteracion 4)
 
 hide empty members
 skinparam shadowing false
-skinparam classFontStyle bold
 skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
 
-package "Criterios de salida del hito LCO" {
-  class "LCO (1)\nAcuerdo de alcance entre stakeholders" as C1 {
-    resultado : CUMPLIDO
-  }
-  class "LCO (2)\nViabilidad del proyecto" as C2 {
-    resultado : CUMPLIDO
-  }
-  class "LCO (3)\nRiesgos iniciales identificados y clasificados" as C3 {
-    resultado : CUMPLIDO
-  }
-  class "LCO (4)\nRoadmap de iteraciones con sus revisiones" as C4 {
-    resultado : NO CUMPLIDO
-  }
-  class "LCO (5)\nArquitectura candidata y traza de todo requisito" as C5 {
-    resultado : NO CUMPLIDO
-  }
+package "Riesgo - controles 1, 2, 3" {
+  class "Magnitud recalculada en los ocho riesgos" as R1
+  class "Toda evitacion nombra la etapa que retira la causa" as R2
+  class "Aceptacion Significant del stakeholder, con su condicion" as R3
 }
 
-package "Evidencia que sostiene cada resultado" {
-  class "STK-001 confirmo el alcance declarado\ny FR-011 / FR-012 en Inception It-1;\nla revision de esta iteracion\nno lo ha reabierto" as E1
-  class "Arquitectura candidata que se ejecuta\ncontra sustitutos bajo control (CON-014);\nsin recorte ni aplazamiento de alcance\ny sin tope de gasto (CON-009)" as E2
-  class "Ocho riesgos con magnitud = banda de\nprobabilidad x impacto; cuatro Significant\ncon la aceptacion de STK-001; ninguno\nretirado por decision del equipo" as E3
-  class "Iteration Plan#F2\nDos roadmaps y dos planes finos\nse declaran vigentes a la vez:\nsiete iteraciones y ocho" as E4
-  class "SAD#F5 — la tabla Size and Performance\natribuye a la ruta de fichar una escritura\nde auditoria que ADR-004 declara inexistente.\nEl grafo de traza si esta completo:\ncuatro aristas Realizes de COMP-004\nsin marca de sospecha" as E5
+package "Plan - controles 4, 5, 6" {
+  class "Ninguna etapa es trabajo que el proceso no ejecute en la fase" as P1
+  class "Ningun item con tamano ni fecha proyectada" as P2
+  class "Toda clave del ledger con item y criterio de salida" as P3
 }
 
-C1 --> E1
-C2 --> E2
-C3 --> E3
-C4 --> E4
-C5 --> E5
+package "Evidencia - controles 7 y 8" {
+  class "Ninguna cifra sin fuente ni pronostico sin fase cerrada" as E1
+  class "Cada criterio de salida verificado contra su evidencia" as E2
+}
 
-note bottom of E4
-  El criterio no falla por ausencia de roadmap
-  sino por haber dos. Quien decide la sancion
-  recibe dos totales de iteraciones para la
-  misma pregunta.
+package "Verificado contra" {
+  class "Risk List\nmatriz de exposicion y filas de mitigacion" as A1
+  class "Iteration Plan\nE3, E4, E5 y el perfil de agentes" as A2
+  class "Matriz de trazabilidad\n58 aristas, cobertura 100 por ciento" as A3
+  class "SAD\nSize and Performance y Quality" as A4
+}
+
+R1 --> A1
+R3 --> A1
+R2 --> A2
+P1 --> A2
+P2 --> A2
+P3 --> A2
+E1 --> A1
+E2 --> A3
+E2 --> A4
+
+note bottom of A3
+  La evidencia de traza no se lee de la tabla de
+  trazabilidad de cada documento: se lee del grafo,
+  y la tabla se contrasta contra el.
 end note
 
-note bottom of E5
-  El defecto no es una arista que falte: es una
-  celda que describe dos escrituras donde la
-  decision fija una. Por eso la traza se verifica
-  sobre el grafo y la tabla de rendimiento se juzga
-  contra el ADR, y no al reves.
+note bottom of A2
+  El plan es el documento que asigna trabajo. Su
+  conformidad decide si los defectos de otras lentes
+  tienen item, criterio y dueno ejecutando la fase.
 end note
 @enduml
 ```
-
-**Por qué (5) falla aunque el grafo esté completo, y eso importa para no pedir el trabajo equivocado.** El criterio LCO (5) no se cumple por la suma de dos cosas: que todo requisito declarado tenga elemento que lo realiza en la tabla de traza, y que la arquitectura candidata describa hoy el mismo sistema que sus decisiones fijan. La primera se verifica en el grafo y se cumple. La segunda se verifica dentro del documento, y la tabla «Size and Performance» describe dos escrituras en la ruta de fichar donde ADR-004 fija una. Un criterio que exige coherencia entre la decisión y la tabla que la resume no se satisface teniendo razón en la decisión.
-
-**Por qué (4) falla aunque exista un roadmap.** El criterio pide un roadmap; el documento declara dos, con siete y ocho iteraciones, y dos planes finos vigentes. La consecuencia no es estética: el stakeholder decide sobre él y el ReviewCoordinator consolida el veredicto sobre él, y los tres reciben dos respuestas a la misma pregunta. El plan incumple además su propio criterio de salida E7, que exige que «exista roadmap de ocho iteraciones», porque el primer roadmap que un lector encuentra declara siete.
 
 ### Review Coordinator lens
 <!-- review: Inception I3 -->
