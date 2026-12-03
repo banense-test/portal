@@ -181,6 +181,112 @@ El histórico del mes en curso (UC-004) presenta cada día del empleado con su m
 
 Un día que quedó sin salida y ya pasó no lo resuelve el portal: RRHH lo corrige o lo inserta a mano (FR-003, CON-022). Qué ve el empleado a la mañana siguiente en esa situación es una decisión del stakeholder que no pertenece a este ciclo, y por eso este documento no la fija ni la convierte en requisito.
 
+### Validación del contenido de una noticia
+
+| ID | Requisito | Origen |
+|---|---|---|
+| SS-F-09 | Al publicar (UC-005) y al editar (UC-006), el portal valida que el título, el cuerpo y la categoría no están vacíos y que la categoría pertenece al catálogo declarado. Una noticia que no pasa la validación no se publica ni se modifica, y una edición rechazada no produce registro de auditoría: no ocurrió el acto que se audita. La fecha de la noticia la introduce RRHH y no puede quedar vacía | FR-005, FR-006, FR-004 |
+
+**El catálogo de categorías es un conjunto cerrado y sus cuatro valores los fija el diseño a medida.** General, RRHH, IT y Eventos. El diseño a medida está declarado obligatorio y tiene autoridad sobre la capa visual (CON-019), y FR-004 enumera los cuatro valores. Un quinto valor no lo puede añadir el equipo ni RRHH desde la pantalla: es un cambio de alcance y lo decide el stakeholder.
+
+**La validación es la misma en la publicación y en la edición, y esa simetría es el requisito.** Si la edición validara menos que la publicación, una noticia correcta podría quedar con un cuerpo vacío por la puerta de atrás, y el rastro registraría una edición que dejó el registro en un estado que la publicación nunca habría admitido.
+
+**Lo que la validación no hace.** No comprueba el contenido editorial del cuerpo, no mide su longitud y no impone un formato. Ningún requisito declarado fija un tamaño máximo ni un formato del cuerpo, y una cifra inventada aquí sería un umbral que nadie declaró. La fecha de la noticia no se restringe al pasado ni al futuro: FR-005 no lo declara y el portal no lo decide.
+
+### Ausencias declaradas
+
+Una ausencia sin identificador es la que un diseño entusiasta rompe primero, porque nada la cita al revisar. Estas cuatro no describen algo que el portal hace, sino algo que el portal no hace, y cada una se ancla en la exclusión declarada que la sostiene.
+
+| ID | Lo que el portal no ofrece | Origen |
+|---|---|---|
+| SS-F-10 | El portal no ofrece **borrado físico** de una noticia. Despublicar la oculta y el registro se queda, con su rastro, para la auditoría. No hay acción de borrado en ninguna pantalla ni proceso de purga que retire el registro | FR-007, NFR-003, exclusión del alcance |
+| SS-F-11 | El portal **no edita ningún campo del empleado** en ningún sitio, y no escribe en AD. La única escritura sobre una persona es la categoría del trabajador, y va a la base del portal (UC-010) | CON-013, CON-012, SS-F-05 |
+| SS-F-12 | El portal **no promociona ninguna noticia por su cuenta**. No hay regla que destaque la más reciente, la más leída, ni fecha de caducidad del banner: RRHH la marca y RRHH la desmarca, y sin ninguna marcada el banner no aparece | FR-005, FR-008, exclusión del alcance |
+| SS-F-13 | El portal **no guarda copia local** del directorio ni de las noticias, y no ofrece archivo de noticias más allá de la lista ordenada por fecha descendente con su filtro de categoría. No hay PWA, ni service worker, ni app instalable, ni caché de cliente de otro dato que la pulsación pendiente de fichaje | FR-012, CON-012, exclusión del alcance, SS-D-09 |
+
+**Por qué estas cuatro y no otras.** Cada una es la forma concreta que toma una exclusión que el stakeholder declaró, y las cuatro son las que un diseño razonable introduce sin querer: borrar para «limpiar», editar el teléfono porque el dato está «mal en AD», destacar automáticamente «la más reciente» porque el banner queda vacío, y cachear el directorio «para que vaya más rápido». Las cuatro rompen una regla declarada y ninguna se detecta releyendo el requisito que sí existe.
+
+### Cobertura de las categorías y dónde vive cada regla
+
+```plantuml
+@startuml
+title Categorias de FURPS+ cubiertas y donde vive cada regla que un caso de uso cita (Supplementary Specification, Elaboration It-1)
+
+allowmixing
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+
+package "Functionality" {
+  class "SS-F-01 SS-F-02 SS-F-03 SS-F-04" as F1 <<seguridad>>
+  class "SS-F-05 SS-F-06 SS-F-07" as F2 <<escritura y conexion>>
+  class "SS-F-08" as F3 <<auditoria>>
+  class "SS-F-09" as F4 <<validacion de contenido>>
+  class "SS-F-10 SS-F-11 SS-F-12 SS-F-13" as F5 <<ausencias declaradas>>
+}
+
+package "Usability" {
+  class "SS-U-01 a SS-U-09" as U1
+}
+
+package "Reliability" {
+  class "SS-R-01 a SS-R-08" as R1
+}
+
+package "Performance" {
+  class "SS-P-01 SS-P-02 SS-P-03" as P1 <<umbral declarado>>
+  class "SS-P-04" as P2 <<ausencia declarada>>
+}
+
+package "Supportability" {
+  class "SS-S-01 a SS-S-06" as S1
+}
+
+package "Design Constraints" {
+  class "SS-D-01 a SS-D-09" as D1
+}
+
+package "Interfaces" {
+  class "SS-I-01 a SS-I-05" as I1
+}
+
+package "Applicable Standards" {
+  class "SS-A-01 a SS-A-07" as A1
+}
+
+package "Casos de uso que citan una regla" {
+  usecase "UC-005 Publicar Noticia" as UC005
+  usecase "UC-006 Editar Noticia" as UC006
+  usecase "UC-007 Despublicar Noticia" as UC007
+  usecase "UC-010 Categoria del Trabajador" as UC010
+}
+
+UC005 ..> F4 : SS-F-09 valida
+UC006 ..> F4 : SS-F-09 valida
+UC005 ..> F3 : NFR-003
+UC006 ..> F3 : NFR-003
+UC007 ..> F3 : NFR-003
+UC010 ..> F3 : NFR-003
+
+note bottom of F5
+  Cuatro ausencias con identificador propio.
+  Una ausencia sin numero no la cita nadie
+  al revisar, y es la que un diseno
+  entusiasta rompe primero.
+end note
+
+note bottom of P2
+  No hay caudal, ni usuarios concurrentes,
+  ni tamano de pagina, ni tiempo de descarga
+  del CSV: el stakeholder no los declara y
+  este documento no los inventa.
+end note
+@enduml
+```
+
+**Ninguna categoría queda vacía, y ninguna se rellena con una cifra que nadie declaró.** Las tres categorías donde un documento de este tipo suele inventar —Performance, Reliability y Supportability— declaran cada una su ausencia con su motivo: SS-P-04 para el tiempo de descarga del CSV, SS-R-08 para el objetivo de recuperación, y la sección Supportability remite a Infraestructura por CON-016, CON-017 y CON-020 en lugar de fijar un objetivo de disponibilidad que el proyecto no posee.
+
 ## Usability
 
 | ID | Requisito | Origen |
