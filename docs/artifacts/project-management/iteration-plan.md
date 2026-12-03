@@ -184,8 +184,7 @@ partition "Tramo 2 — Requirements (Critical)" {
 partition "Tramo 3 — Project Management (High)" {
   :Project Manager
   Risk List — Risk List#F1 (fuente de la escala)
-  Iteration Plan — Iteration Plan#F1 (ejercido vs retirado)
-  y el plan de esta iteracion;
+  Iteration Plan — Iteration Plan#F1 (ejercido vs retirado);
 }
 
 partition "Tramo 4 — Analysis & Design (Medium)" {
