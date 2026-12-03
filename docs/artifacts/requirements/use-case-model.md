@@ -6,7 +6,6 @@
 - **Detalle de esta iteración:** los 10 casos de uso están identificados; UC-001, UC-003 y UC-009 quedan especificados por ser los arquitectónicamente significativos. El resto se detalla en Elaboración.
 
 ## Use-Case Diagram
-
 ```plantuml
 @startuml
 title Portal del Empleado — frontera del sistema, actores y casos de uso (Inception, iteración 1)
