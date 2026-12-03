@@ -1,6 +1,6 @@
 ## Document Control
 - **Phase:** Elaboration
-- **Status:** Baseline de Elaboration iteración 1 — los diez casos de uso están especificados con su flujo principal y sus flujos alternativos
+- **Status:** Línea base de Elaboración iteración 1 — los diez casos de uso están especificados con su flujo principal y sus flujos alternativos
 - **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito
 - **Detalle de esta iteración:** los diez casos de uso están especificados. UC-001, UC-003, UC-004 y UC-009 se especificaron en Inception por ser los arquitectónicamente significativos y el primero con dos escenarios; UC-002, UC-005, UC-006, UC-007, UC-008 y UC-010 quedan especificados aquí, cada uno con su diagrama de actividad. Ningún caso de uso entra ni sale del modelo en esta iteración y ninguna arista de traza se registra ni se retira: las diez filas de la tabla de trazabilidad son las de Inception.
 - **Criterio de significación arquitectónica:** cada caso de uso se anota con las restricciones declaradas que lo acotan. La arquitectura se compone desde esas restricciones, no desde una puntuación de volatilidad. La anotación de volatilidad de la sección Use-Case Survey informa de lo que el Designer debe mantener separable; no decide qué es arquitectónicamente significativo.
