@@ -278,7 +278,7 @@ stop
 | Disparador | RRHH decide corregir una marca o insertar la que falta |
 | Precondición | El actor tiene el nivel de permiso «RRHH». Un empleado no puede alcanzar este caso de uso por ninguna vía |
 | Postcondición | El fichaje queda corregido o insertado, y el registro de auditoría guarda quién lo hizo, cuándo, el valor anterior y el motivo |
-| Volatility | Low |
+| Restricciones declaradas | NFR-003, CON-022 |
 
 **Flujo principal**
 
