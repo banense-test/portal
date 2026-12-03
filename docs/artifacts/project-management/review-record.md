@@ -1083,68 +1083,26 @@ Dos cierres, los dos por esta lente, cada uno verificado contra el contenido per
 Ninguna duda consecuente. Ninguno de los tres hallazgos exige una decisión que solo el stakeholder pueda tomar: no tocan alcance, presupuesto, seguridad, frontera de integración ni residencia de datos. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión del stakeholder, y esta lente no la reabre.
 
 ### Business Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-**Hallazgos previos de esta lente pendientes de cierre: cero.** Se consultó el registro de hallazgos de los cuatro artefactos donde Business Modeling dejaría rastro —Use-Case Model, Vision, Supplementary Specification y Development Case— y ninguno tiene un hallazgo emitido por `BusinessReviewer`. La iteración 1 de Inception cerró esta lente sin emitir hallazgo alguno, de modo que no hay nada que verificar contra el contenido de hoy ni nada que cerrar con `resolve_artifact_finding`.
+**Cierres materializados por esta lente en esta iteración: ninguno, porque no había ninguno que materializar.** Se consultó el registro de hallazgos de los cuatro artefactos donde Business Modeling dejaría rastro —Use-Case Model, Vision, Supplementary Specification y Development Case— y también el de este mismo Review Record: los cinco están vacíos de hallazgos emitidos por `BusinessReviewer`. Esta lente no ha emitido un solo hallazgo en las tres iteraciones de Inception, de modo que no hay defecto previo que verificar contra el contenido de hoy ni nada que cerrar con `resolve_artifact_finding`.
 
-**Comprobación de deduplicación.** Ningún defecto de negocio se registra como hallazgo nuevo en esta iteración. El único hallazgo abierto del hito sobre los artefactos de esta lente es `Use-Case Model#F1`, de la lente técnica y con su dueño ya nombrado: no se re-emite aquí bajo clave propia. Un defecto, una fila en el ledger, cerrado por la lente que lo emitió.
+`[PLAN] artifacts × prior BR findings with resolution==null: Use-Case Model: [], Vision: [], Supplementary Specification: [], Development Case: [], Review Record: []. TOTAL: 0.`
+`[EXIT] S_RECONCILE complete: closed=0, deferred=0, rejected=0, left-open=0. Total disposed: 0 of 0.`
 
-**Acciones que esta lente no ordena, y por qué.** No pide al System Analyst ni al Business Process Analyst ninguna corrección: no hay defecto de negocio que corregir. No pide al Process Engineer revisar el disparador de §4: la clasificación está registrada, es coherente con la prosa del Development Case y se confirma contra los hechos del alcance en esta misma revisión. No pide al Software Architect nada: la arquitectura no es de esta lente y sus hallazgos ya constan con dueño.
+**Comprobación de deduplicación.** Ningún defecto de negocio se registra como hallazgo nuevo con clave de otra lente. El defecto que retiene la puerta sobre un artefacto de esta lente es `Use-Case Model#F1` de la lente técnica, y consta cerrado por la lente que lo emitió; esta lente verificó de él una sola cosa —que el anclaje de `CON-021` y `CON-022` sobreviviera a la corrección, y sobrevive— sin re-emitirlo bajo clave propia.
 
-**Una acción que sí queda anotada, para que no se pierda en Elaboration.** El disparador de Glossary §5.2 no se cumple hoy, y con razón: el vocabulario del dominio es el corriente de una intranet de RRHH. Pero cuando Elaboration abra, la reevaluación de los seis OPTIONAL debe volver a mirarlo con dos términos que ya exigen precisión y que hoy fijan el alcance y la Supplementary Specification: «categoría del trabajador» —con sus cuatro valores y la posibilidad de quedar vacía— y «noticia destacada». No es un hallazgo ni una orden: es la condición bajo la cual el disparador podría cambiar, y la anota esta lente porque es la única que la mira desde el negocio.
+**Lo único que esta lente registra, y no es un defecto.** Un hallazgo `Info` sobre el Development Case: la reevaluación de OPTIONAL que el documento programa para la apertura de Elaboration debe mirar el disparador de Glossary con los tres términos que el alcance ya usa con precisión propia. No pide acción en esta iteración y no retiene el hito.
 
-```plantuml
-@startuml
-title Ciclo de vida de los hallazgos de esta lente — de la evaluacion al cierre (Inception, iteracion 2)
+| Clave | Sev. | Artefacto | Dueño | Qué se le pide |
+|---|---|---|---|---|
+| `Development Case#F1` (lente de negocio) | Info | Development Case | Process Engineer | Nada en esta iteración. Al reevaluar los seis OPTIONAL en la apertura de Elaboration, comprobar el disparador de Glossary contra «categoría del trabajador», «noticia destacada» y los estados del día de fichaje antes de confirmar que no se cumple |
 
-hide empty description
-skinparam shadowing false
-skinparam state {
-  BackgroundColor #F5F5F5
-  BorderColor #666666
-}
-skinparam noteBackgroundColor #FFFBE6
+**Acciones que esta lente no ordena, y por qué.** No pide al System Analyst corrección de negocio alguna: no hay defecto de negocio que corregir. No pide al Process Engineer revisar la clasificación §4: está registrada, es coherente con la prosa del Development Case y se confirma contra los hechos del alcance en esta misma revisión. No pide al Software Architect nada: la arquitectura no es de esta lente y sus hallazgos constan con su dueño. No abre ninguna Change Request: nada de lo revisado toca una línea de alcance declarado.
 
-state "Comprobacion de aplicabilidad\n7 criterios sobre el alcance declarado" as COMP
-state "Hallazgo de negocio" as HAL
-state "Registro\nrecord_artifact_finding" as REC
-state "Cierre por esta lente\nresolve_artifact_finding" as CIE
-state "Sin hallazgo\n0 en las cuatro bandas" as SIN
-
-[*] --> COMP
-COMP --> HAL : algun criterio falla
-COMP --> SIN : los siete pasan
-HAL --> REC
-REC --> CIE : el dueno corrige y esta lente verifica
-
-state "Inception iteracion 1" as I1 {
-  state "0 hallazgos emitidos" as I1a
-}
-state "Inception iteracion 2" as I2 {
-  state "0 previos abiertos" as I2a
-  state "0 nuevos emitidos" as I2b
-}
-
-SIN --> I1a
-SIN --> I2b
-I1a --> I2a
-
-note bottom of SIN
-  Un cero que se sostiene dos iteraciones
-  no es una lente que no mira: es una
-  disciplina que no debia ejecutarse.
-end note
-
-note right of CIE
-  No se ha ejecutado en esta iteracion
-  porque no habia nada que cerrar.
-end note
-@enduml
-```
-
-**Lo que esta lente deja constancia de haber verificado y no de haber supuesto.** Que los diez casos de uso tienen FR declarado, que las cinco reglas de negocio declaradas conservan sus cuatro propiedades, que las siete familias de Business Modeling tienen destino conocido, y que el cuarto control del directorio no es alcance añadido. Cada una de esas cuatro verificaciones podía haber fallado; ninguna falló.
+**Por qué un cero sostenido tres iteraciones no es una lente que no mira.** Cada iteración ejecutó las siete comprobaciones y cada una podía haber fallado: la clasificación registrada podía decir lo contrario que la prosa, los diez casos de uso podían no citar `FR-NNN`, alguna de las cinco reglas declaradas podía haber perdido su anclaje al moverse `UC-001`, y el cuarto control del directorio podía no ser derivable de la restricción. Ninguna falló sobre el contenido de hoy.
 
 ### Management Reviewer lens
 <!-- review: Inception I2 -->
