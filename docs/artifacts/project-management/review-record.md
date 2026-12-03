@@ -1191,6 +1191,7 @@ La corrección de `SAD#F4` tiene una consecuencia que se registra en el otro sen
 | Artefacto | Lo que se verificó y no se convirtió en hallazgo |
 |---|---|
 | Development Case | Los seis disparadores §5.2 se auditaron uno a uno contra su condición. El de User-Interface Prototype es el que más se habría equivocado por exceso, y no se dispara porque la capa visual ya está fijada por un diseño con autoridad (CON-019) |
+| Vision | BG-001 se declara no verificable porque el stakeholder declara el objetivo y declara a la vez que no hay línea base. Es la respuesta correcta: inventar una línea base habría sido el defecto. Las exclusiones se reproducen sin tratarse como huecos, la pregunta abierta del ciclo se deja fuera sin convertirse en requisito, y Keycloak se sitúa dentro de la red corporativa (CON-005) |
 | Supplementary Specification | SS-P-04 y SS-R-08 son dos ausencias declaradas con su razón. En este proyecto una ausencia declarada es un Pass y no un hueco: el documento no inventó el umbral que no tenía |
 | Risk List | La escala tiene fuente y las ocho magnitudes coinciden con su producto P × I. Ninguna se eligió |
 | Test Evaluation Summary | NFR-002 se declara verificable solo en su mitad del portal, y BG-001 fuera del esfuerzo de prueba porque el stakeholder no declaró línea base. Declararlo así es más correcto que fabricar una cifra |
