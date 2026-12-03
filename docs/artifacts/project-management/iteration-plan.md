@@ -208,6 +208,17 @@ stop
 @enduml
 ```
 
+### Gasto y relojes — lo que este plan no puede decir todavía
+
+Se mantienen dos cantidades, siempre **en paralelo y nunca sumadas**:
+
+| Cantidad | Qué es | Estado en esta iteración |
+|---|---|---|
+| **Trabajo de agente** | tokens gastados y tiempo transcurrido medido | **Sin pronóstico.** Ninguna fase ha cerrado, así que no hay gasto medido de fase del que pronosticar, y CON-009 prohíbe fijar un presupuesto. Las cifras medidas de Inception It-1 constan en la Iteration Assessment como registro de esa iteración; no se convierten en pronóstico y no se citan como velocidad. Ningún ítem de trabajo lleva tamaño |
+| **Cola humana** | espera de una persona, en días de cola | **Un solo gate acotado:** la validación de CON-015 (Infraestructura con RRHH) antes del cierre de Elaboration, con techo de 14 días en el Risk List (R003), sin estimación y sin fecha proyectada. Su valor real se mide y se reporta aparte. No aparece en esta iteración porque no es trabajo del equipo. La sanción de hito es la segunda espera y no se cuantifica |
+
+El alcance declarado no se recorta ni se aplaza para caber en una estimación: si el proyecto se retrasa, el recurso es **otra iteración**, y reducir alcance es una petición de cambio que decide el stakeholder.
+
 ## Resources
 El plan se construye sobre el proceso que el motor ejecuta, adaptado por el Development Case. Lo que sigue es el **perfil de agentes por iteración**: qué rol trabaja en qué iteración y qué produce. Un rol aparece en una iteración sólo si el proceso ejecuta su etapa en la fase de esa iteración y el Development Case no lo ha apagado.
 
