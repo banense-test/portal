@@ -81,145 +81,147 @@ end note
 ## Adherence to Plan
 ### Lo planificado frente a lo ocurrido
 
-Los diez ítems de trabajo del plan fino de Inception It-3 se ejecutaron. Ocho produjeron lo que el plan decía. Uno —la confirmación de las cuatro aristas de traza— produjo su efecto y lo produjo bien. Y dos de los ítems que este rol se asignó a sí mismo produjeron el defecto contrario al que el plan afirmaba: la tabla de cabecera quedó escrita contra el ledger de la revisión anterior, y el objetivo de preservación nombró un inventario de artefactos en lugar de un criterio.
+Los once ítems de trabajo del plan fino de Inception It-4 se ejecutaron, y los once produjeron lo que el plan decía. Ninguno de los dos ítems que este rol se asignó a sí mismo produjo esta vez el defecto contrario al que afirmaba: el documento quedó con una sola sección de roadmap y una sola de plan fino —nueve iteraciones e It-4— con una única numeración de ítems que el diagrama de Gantt y la tabla comparten literalmente, y la cabecera de objetivos se escribió contra el ledger de la revisión que sometía el plan, no contra el de la anterior.
 
 ```plantuml
 @startuml
-title Adherencia al plan — los items de Inception iteracion 3 y su desviacion
+title Adherencia al plan — los once items de Inception iteracion 4 y su resultado
 hide empty members
-skinparam classAttributeIconSize 0
 skinparam shadowing false
-skinparam classFontStyle bold
+skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
 
-package "Ejecutado como se planifico — 8 items" {
-  class "1 · Development Case\nProcess Engineer" as I1
-  class "3 · Vision y Supplementary Specification\nSystem Analyst" as I3
-  class "6 · Software Architecture Document\nSoftware Architect" as I6
-  class "7 · Entorno de build\nIntegrator" as I7
-  class "8 · Test Evaluation Summary\nTest Manager" as I8
-  class "8 bis · Estrategia de despliegue\nDeployment Manager" as I8B
-  class "9 · Estrategia de ramas\nConfiguration Manager" as I9
-  class "9 bis · Change Request\nChange Control Manager" as I9B
+package "Ejecutado como se planifico — 9 items, sin defecto pedido" {
+  class "03 Development Case\nProcess Engineer" as I3
+  class "04 Vision, Use-Case Model y Supplementary Spec.\nSystem Analyst" as I4
+  class "06 Entorno de build\nIntegrator" as I6
+  class "07 Test Evaluation Summary\nTest Manager" as I7
+  class "08 Estrategia de despliegue\nDeployment Manager" as I8
+  class "09 Estrategia de ramas\nConfiguration Manager" as I9
+  class "10 Change Request\nChange Control Manager" as I10
 }
 
-package "Ejecutado con el efecto contrario al que el plan afirmaba — 2 items" {
-  class "2 · Confirmacion de las cuatro aristas de COMP-004\nSystem Analyst" as I2 {
-    planificado : confirmacion escrita caso por caso
-    ocurrido : la confirmacion consta y la lente retiro el marcador
-    veredicto : cumplido
-  }
-  class "4 y 5 · Item y criterio de salida, y ninguna afirmacion de estado ajeno\nProject Manager" as I45 {
-    planificado : toda clave del ledger con item y criterio
-    ocurrido : la tabla de cabecera cubre las tres claves de la revision anterior
-    efecto : el criterio E3 del propio plan queda incumplido al someterse
-    veredicto : no cumplido — es Iteration Plan#F2
-  }
+package "Ejecutado y verificado — el defecto que atendia se cerro" {
+  class "01 Project Manager\nun solo roadmap, un solo plan fino, una numeracion\ncierra Iteration Plan F2 de la lente tecnica" as I1
+  class "02 Project Manager\ncabecera contra el ledger de esta revision\ncierra Iteration Plan F2 de la lente de gestion" as I2
+  class "01 bis Risk List\nla escala no reproduce el total de iteraciones\ncierra Risk List F2" as I1B
+  class "05 Software Architect\nfila de fichar conforme a ADR-004 y barrido de tablas\ncierra SAD F5" as I5
 }
 
-package "Ejecutado, con desviacion registrada — 1 item" {
-  class "10 · Revision de hito LCO, tercera solicitud\nReviewer · BusinessReviewer\nManagementReviewer · ReviewCoordinator" as I10 {
-    planificado : veredicto y cuarta sancion solicitada
-    ocurrido : NO-GO — 0 Critical, 2 Major, 3 Minor
-    desviacion : la puerta no se cruza y la sancion se niega por tercera vez
+package "Puerta y desviacion" {
+  class "11 Revision de hito LCO - cuarta solicitud" as I11 {
+    planificado : veredicto y cuarta solicitud de sancion
+    ocurrido : GO - 5 de 5 criterios, 0 Critical, 0 Major, 2 Minor
+    sancion : CONCEDIDA
   }
 }
 
 class "Producido y no planificado — 1" as IA {
   naturaleza : esta Iteration Assessment
-  condicion : el veredicto de hito es «iteracion requerida»
+  condicion : el veredicto de hito ya esta dictado
   alcance : no abre trabajo nuevo ni recorta el declarado
 }
 
-class "Lo que el plan no preveia y ocurrio" as VAR {
-  hecho_1 : el rework del plan produjo dos Major sobre el propio plan
-  hecho_2 : una tabla de resumen del SAD contradice una decision del propio SAD
-  hecho_3 : el stakeholder no sanciona y no anade condicion nueva
+class "Dos defectos nuevos, ambos Minor" as NEW {
+  defecto_1 : SAD F1 de la lente de gestion - recuento de rutas auditadas
+  defecto_2 : Test Evaluation Summary F2 de la lente tecnica - recuento del ledger
+  efecto : ninguno sobre criterio de salida; ambos con dueno y remedio escritos
 }
 
-I1 --> I10
-I2 --> I10
-I3 --> I10
-I45 --> I10
-I6 --> I10
-I7 --> I10
-I8 --> I10
-I8B --> I10
-I9 --> I10
-I9B --> I10
-I10 --> IA
-I10 --> VAR
+I1 --> I11
+I2 --> I11
+I3 --> I11
+I4 --> I11
+I5 --> I11
+I6 --> I11
+I7 --> I11
+I8 --> I11
+I9 --> I11
+I10 --> I11
+I11 --> IA
+I11 --> NEW
 
-note right of I45
-  Es el defecto de esta iteracion. La correccion
-  se aplico sobre el ledger de la revision anterior,
-  y la revision que sometia el plan traia cinco claves
-  que el plan no contemplaba.
+note right of I5
+  El barrido de las tablas de resumen era la mitad del item:
+  corregir una celda y dejar el resto era repetir el defecto
+  en otro sitio. Se barrieron, y el barrido dejo a la vista
+  un recuento equivocado que la lente de gestion registro
+  como Minor nuevo sobre la misma tabla.
 end note
 
-note bottom of VAR
-  Ninguna desviacion recorta ni aplaza alcance
-  declarado, que es la condicion de la aceptacion
-  de riesgos de STK-001.
+note bottom of NEW
+  Que una pasada de correccion produzca defectos vecinos
+  es el hecho de esta fase, no una sorpresa: es la razon
+  por la que Inception necesito cuatro iteraciones para
+  el mismo objetivo. Ninguno de los dos nuevos toca alcance.
 end note
 @enduml
 ```
 
+| # | Ítem planificado | Veredicto | Evidencia |
+|---|---|---|---|
+| 1 | Un solo roadmap y un solo plan fino, una sola numeración; la escala del Risk List sin cifra de iteraciones | **Cumplido** | El plan contiene una única sección «Roadmap grueso» —nueve iteraciones— y una única «Iteración en curso — Inception iteración 4», con once ítems numerados 01 a 11 que el Gantt y la tabla comparten. No queda el roadmap de siete ni el de ocho, ni el plan fino de It-2 ni el de It-3. `Iteration Plan#F2` de la lente técnica y `Risk List#F2` cerrados por su lente |
+| 2 | Cabecera de objetivos contra el ledger de esta revisión, y preservación enunciada como criterio | **Cumplido** | La tabla de cabecera nombra seis claves con su ítem y su criterio de salida; O2 enuncia el objetivo de no apoyar la preservación en el registro y E4 lo convierte en propiedad verificable. `Iteration Plan#F2` de la lente de gestión cerrado por su lente |
+| 3 | Development Case en vigor | **Cumplido** | Solo deltas; seis OPTIONAL evaluados; sin delta pedido. `Development Case#F1` cerrado con su evento de resolución |
+| 4 | Baseline de requisitos sostenido sin reescritura | **Cumplido** | Vision, Use-Case Model y Supplementary Specification en pie, cubriendo los 12 FR; ninguna lente registra defecto sobre ellos |
+| 5 | Fila de fichar conforme a ADR-004 y barrido de las tablas de resumen | **Cumplido** | La celda «Operación de fichar» de «Size and Performance» describe una sola escritura con el índice único que resuelve el reintento sin segunda pasada; la fila Rendimiento de «Quality», la de atomicidad y el párrafo siguiente dicen lo mismo. `SAD#F5` cerrado por la lente técnica. El barrido dejó a la vista un recuento equivocado en otra celda, registrado como Minor y corregible sin reabrir el hito |
+| 6 | Entorno de build sostenido y en verde | **Cumplido** | CI del proyecto, `.github/workflows/ci.yml`, run 47153986755, `success`, rama `main`, commit `a7ea815c`, concluido 2026-12-03T16:44:06Z. Comprobado con `scm_get_build_status` en el cierre de esta iteración |
+| 7 | Test Evaluation Summary con anclaje vigente y cita de CI no vencida | **Cumplido** | El criterio de entrada se ancla en la propiedad del componente y en la decisión que la fija —ADR-004, `SS-F-08`— y remite a la CI del proyecto sin fijar el identificador de una ejecución. `Test Evaluation Summary#F1` cerrado; se registra un Minor nuevo sobre la misma sección, sin efecto sobre ningún criterio de entrada |
+| 8 | Estrategia de despliegue sostenida | **Cumplido** | `docs/DEPLOYMENT_STRATEGY.md` existe y sostiene la topología declarada; Keycloak no aparece como nodo en la nube que el equipo instale (CON-005) |
+| 9 | Estrategia de ramas sostenida | **Cumplido** | `docs/BRANCHING_STRATEGY.md`; cero pull requests abiertos |
+| 10 | Gestión de Change Request | **Cumplido** | Ledger sin ninguna Change Request abierta; la ausencia es la correcta, porque los defectos de esta fase son corrección de contenido sobre artefactos sin etiquetar |
+| 11 | Revisión de hito LCO — cuarta solicitud de sanción | **Cumplido, con sanción concedida** | Veredicto «LCO: no se requiere otra iteración», 5 de 5 criterios, 0 Critical y 0 Major; el stakeholder concedió la sanción de avance con los dos Minor enunciados en la pregunta |
+
 ### Las varianzas de esta iteración, con su causa y el ajuste que fuerzan
 
-Una varianza registrada sin su corrección queda abierta para la revisión siguiente. Se escriben juntas, y cada una nombra el ajuste que ya está aplicado en el Iteration Plan de Inception It-4.
+Una varianza registrada sin su corrección queda abierta para los revisores de la iteración siguiente. Se escriben juntas, y cada una nombra el ajuste que ya está aplicado en el plan de Elaboration It-1.
 
-| # | Lo que el plan decía | Lo que ocurrió | Causa raíz | Ajuste que fuerza en la iteración siguiente |
+| # | Lo que el plan decía | Lo que ocurrió | Causa raíz | Ajuste que fuerza en Elaboration It-1 |
 |---|---|---|---|---|
-| V1 | La tabla de cabecera de objetivos asigna ítem y criterio de salida a toda clave que el ledger registre, y el objetivo O3 declara preservado exactamente lo que ningún defecto alcanza | La tabla cubrió las tres claves de la revisión anterior —`Use-Case Model#F1`, `Iteration Plan#F2`, `Iteration Plan#F1`—, y la revisión que sometía el plan registró cinco claves nuevas sobre artefactos del baseline. O3 enumeró el Software Architecture Document entre los «que ningún defecto del ledger alcanza» y el ítem 6 lo produjo «sin revisión pedida» mientras `SAD#F5` lo alcanzaba | El plan se escribió leyendo el ledger de la iteración 2, no el de la revisión que lo sometía. La corrección de un defecto del plan produjo el defecto siguiente porque el insumo estaba vencido | El plan de Inception It-4 se escribe **después** de la revisión y contra el ledger de esa revisión; O3 se enuncia como criterio —«ninguna afirmación apoya una declaración de preservación en el ledger»— y no como inventario de artefactos, y E4 lo verifica. Corrección aplicada |
-| V2 | El documento lleva un roadmap de ocho iteraciones y un plan fino de la iteración en curso | Coexistieron dos secciones «Roadmap grueso» —siete y ocho iteraciones, cada una con su justificación— y dos «Iteración en curso» —It-2 e It-3—, con lo que el documento afirmaba dos totales y declaraba en curso una iteración ya cerrada. El primer roadmap que el lector encontraba declaraba siete, y E7 exigía ocho | Al añadir el roadmap de ocho se dejó el de siete en su sitio en lugar de sustituirlo, y el plan fino de It-2 no se retiró al abrirse It-3. La corrección de la iteración anterior se superpuso en vez de reemplazar | Un solo roadmap —nueve iteraciones— y un solo plan fino —Inception It-4— en el Iteration Plan vigente, verificado por E3. Corrección aplicada |
-| V3 | El Risk List justifica el Impacto 4 de la escala | La justificación reprodujo «el roadmap de siete iteraciones del Iteration Plan» cuando el roadmap vigente pasaba a ser otro, de modo que un auditor que abre esa sección recibe un total que el plan no sostiene | Una sección que no habla de planificación citó una cifra de planificación. La cifra es de otro artefacto y envejece sin que su dueño lo sepa | La justificación del Impacto 4 se enuncia por lo que la banda significa para el proyecto y no reproduce ningún total de iteraciones, verificado por E5. Corrección aplicada en esta iteración |
-| V4 | El plan no prevé ninguna iteración más de Inception | La fase necesita una cuarta: dos Major abiertos sobre el Iteration Plan y el Software Architecture Document, y la sanción negada por tercera vez | Cada ronda de corrección sobre documentos que se leen enteros produce defectos vecinos, y cada ronda exige su propia solicitud de sanción. El alcance no se ha movido: la causa es de lectura, no de contenido | El roadmap de nueve iteraciones asigna Inception It-4 y el plan fino de esa iteración la gobierna. Nueve es el techo de la regla 6 ± 3, y si una cuarta solicitud no se concede, el examen pasa a ser por qué el baseline no converge — no otra iteración indefinida ni alcance recortado |
-| V5 | El plan preveía entregar la Iteration Assessment con el cierre | Se produce, y describe el efecto de la revisión sobre los objetivos de la fase | El veredicto de hito es «iteración requerida»: sin registro de lo alcanzado, la iteración siguiente se escribe sobre una memoria y no sobre un hecho | Ninguna corrección de alcance. El próximo Iteration Plan se escribe sobre este documento y sobre el gasto medido de la fase cuando cierre |
-
-### Lo comprometido frente a lo ocurrido, objetivo por objetivo
-
-| Objetivo del plan de It-3 | Comprometido | Ocurrido | Veredicto |
-|---|---|---|---|
-| O1 — corregir sobre su propia escritura los dos defectos que la revisión alcanza sobre el plan | Un solo roadmap, un solo plan fino, cabecera contra el ledger vigente | Un solo plan fino se escribió, pero el roadmap anterior no se retiró; la cabecera se escribió contra el ledger de It-2 | **No cumplido** — es `Iteration Plan#F2` en sus dos lentes |
-| O2 — asignar ítem y criterio a toda clave del ledger y no apoyar en él ninguna declaración de preservación | Tabla de cabecera por clave, objetivo de preservación como criterio | La tabla cubrió tres claves vencidas y O3 enumeró artefactos, uno de ellos alcanzado por un Major | **No cumplido** — misma clave, otra mitad |
-| O3 — corregir la contradicción entre una tabla del SAD y la decisión que resume | Barrido de las tablas de resumen contra sus decisiones | El ítem se ejecutó como «Software Architecture Document sostenido: sin revisión pedida», que es lo contrario de lo que hacía falta | **No cumplido** — `SAD#F5` es del Software Architect y queda asignado en It-4 |
-| O4 — sostener build, ramas, despliegue y control de cambios | CI, `docs/BRANCHING_STRATEGY.md`, `docs/DEPLOYMENT_STRATEGY.md`, Change Request | CI en verde sobre `main`; ninguna pull request abierta; tracker de issues vacío; ledger de Change Request sin entradas abiertas | Cumplido |
-| O5 — volver a someter la sanción | Solicitud por el Management Reviewer | Solicitada y **negada**; el stakeholder no añadió condición ni prioridad | Cumplido en la solicitud, sin sanción: la sanción no es un objetivo que el equipo pueda cumplir |
+| V1 | El ítem 5 corrige una celda y barre las tablas de resumen contra la decisión que cada una resume | El barrido corrigió la contradicción de ADR-004 y **produjo por su cuenta** un recuento equivocado en la fila de atomicidad: seis rutas auditadas donde `NFR-003` nombra cinco. La lente de gestión lo registró como `SAD#F1`, Minor | Reescribir una tabla dentro de un documento que se lee entero mueve el defecto de sitio: la celda corregida quedó bien y la vecina quedó peor. Es el mismo mecanismo que en las tres iteraciones anteriores | La corrección entra como primer ítem de rework de Elaboration It-1, antes de que el Designer dimensione la cobertura de rastro sobre un recuento equivocado. **Ajuste de práctica del rol:** un barrido no se declara terminado por haber recorrido las tablas, sino por contrastar cada celda que cuenta rutas o elementos contra el requisito que la sostiene. Aplicado ya en la comprobación de esta iteración |
+| V2 | Corregir el plan no produce defectos nuevos, porque sus dos ítems se corrigen sobre su propia escritura antes de que nadie los consuma | Cierto para el plan: sus cuatro claves se cerraron y ninguna se re-registró. Falso para el informe de prueba, que en su corrección de `Test Evaluation Summary#F1` introdujo un recuento del ledger y un relato de su propia corrección: `Test Evaluation Summary#F2`, Minor | La corrección de un anclaje vencido se hizo añadiendo texto que cuenta el estado de un registro ajeno, que es la clase que el Development Case describe en su comprobación previa a persistir | Entra como segundo ítem de rework de Elaboration It-1. **Ajuste de práctica:** la comprobación previa a persistir del Development Case se aplica a toda sección que se reescriba, incluida la que se reescribe para corregir otra cosa |
+| V3 | El plan no preveía una cuarta iteración de Inception cuando se escribió el de It-1 | La fase necesitó cuatro iteraciones para el mismo objetivo, y la cuarta la compró el cierre de dos Major de lectura | Cada ronda de corrección sobre documentos que se leen enteros produce defectos vecinos, y cada ronda exige su propia solicitud de sanción. La causa es de lectura, no de contenido: el alcance no se movió | El roadmap de nueve iteraciones —techo de la regla 6 ± 3— se sostiene y no se amplía. **Si Elaboration necesitara una tercera iteración por defectos vecinos y no por riesgo, el examen pasa a ser por qué el baseline no converge, no otra iteración indefinida.** El recurso ante el retraso sigue siendo otra iteración; nunca alcance recortado ni un tope de gasto |
+| V4 | El plan asignaba a esta iteración el cierre de la fase | Cierra con la sanción concedida y dos Minor abiertos sobre dos artefactos del baseline | Los dos Minor son, por definición del proceso, defectos que se quedan dentro de su artefacto: no los consume ningún rol para construir y de ellos no depende ningún criterio de salida | Elaboration It-1 los corrige en el turno siguiente de su dueño, el SAD primero por orden de consumo. **Ninguno se corrige reabriendo el hito ni volviendo a sancionar la fase** |
+| V5 | Las cifras de gasto de esta iteración no existían al escribir el plan, y el plan no pronosticó ninguna | El sistema midió la iteración: 13 728 122 tokens y 0:25:31.6 de trabajo de agente, y 1:28:01.4 de espera del stakeholder | CON-009 prohíbe fijar un tope y el plan no inventó una cifra; el sistema mide y reporta, y el plan no la convierte en velocidad | La fase Inception cierra con gasto medido, y desde ahora Elaboration puede pronosticarse desde una fase cerrada en lugar de desde una asunción. **El pronóstico se hace en el Iteration Plan de Elaboration It-1, no aquí**, y no fija ningún tope |
 
 ```plantuml
 @startuml
-title Variacion entre lo comprometido y lo ocurrido en Inception iteracion 3 — causa y ajuste que la cierra
+title Varianza entre lo comprometido y lo ocurrido en Inception iteracion 4 — causa y ajuste
 hide empty members
-skinparam classAttributeIconSize 0
 skinparam shadowing false
-skinparam classFontStyle bold
 skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
 
-class "PLAN — tres claves con item y criterio\nlas tres de la iteracion anterior" as P {
-  comprometido_en_la_tabla_de_cabecera : Use-Case Model#F1 · Iteration Plan#F2 · Iteration Plan#F1
-  afirmado_en_O3 : el SAD entre los artefactos que ningun defecto alcanza
-  afirmado_en_el_item_6 : el SAD se produce sin revision pedida
+class "PLAN — once items, dos de ellos del Project Manager\nsobre su propio documento" as P {
+  claves_atendidas : Iteration Plan F2 en sus dos lentes, SAD F5,
+                     Test Evaluation Summary F1, Risk List F2, Development Case F1
+  afirmado : corregir sobre la propia escritura, con barrido donde el defecto es una clase
+  no_previsto : ningun defecto nuevo, porque los dos items del plan se
+                corrigen antes de que nadie los consuma
 }
 
-class "HECHO — el ledger de esta revision registra cinco claves nuevas" as H {
-  major : SAD#F5 · Iteration Plan#F2 tecnica
-  minor : Test Evaluation Summary#F1 · Risk List#F2
-  re_registrado : Iteration Plan#F2 de la lente de gestion, con otro objeto
+class "HECHO — los cinco criterios de salida se cumplen\ny se registran dos defectos nuevos" as H {
+  cerradas : las seis claves que el plan atendia, por su lente emisora
+  nuevas : SAD F1 (lente de gestion, Minor), Test Evaluation Summary F2 (lente tecnica, Minor)
+  veredicto : GO - 5 de 5, 0 Critical, 0 Major
+  sancion : concedida
 }
 
 class "VARIACION" as V {
-  clase : el plan se cumplia entero con tres defectos nuevos abiertos
-  causa_raiz : se escribio leyendo el ledger de la iteracion anterior, no el de la revision que lo sometia
-  efecto_1 : el criterio E3 del propio plan quedaba incumplido al someterse
-  efecto_2 : el SAD se dio por preservado mientras un Major lo alcanzaba
+  clase : la prediccion de cero defectos nuevos fallo en dos de siete documentos tocados
+  causa_raiz : reescribir una tabla o un anclaje dentro de un documento que se lee entero mueve el defecto de sitio
+  efecto : dos Minor, ninguno sobre criterio de salida, ambos con dueno y remedio
 }
 
-class "AJUSTE QUE GOBIERNA Inception It-4" as A {
-  regla : el plan se escribe DESPUES de la revision y contra el ledger de esa revision
-  aplicacion : toda clave abierta con item y criterio en la tabla de cabecera
-  prohibicion : ninguna afirmacion declara preservado nada apoyandose en el ledger
-  consecuencia : O3 enuncia el criterio, no el inventario
+class "AJUSTE QUE GOBIERNA Elaboration It-1" as A {
+  regla_1 : un barrido termina contrastando cada celda que cuenta rutas o elementos
+            contra el requisito que la sostiene, no por haber recorrido las tablas
+  regla_2 : la comprobacion previa a persistir se aplica a toda seccion reescrita,
+            incluida la que se reescribe para corregir otra cosa
+  regla_3 : los dos Minor se corrigen en el turno de su dueno, el SAD primero por consumo
+  limite : si una tercera iteracion de Elaboration viniera de defectos vecinos
+           y no de riesgo, el examen es la convergencia del baseline
 }
 
 P --> V
@@ -227,19 +229,28 @@ H --> V
 V --> A
 
 note right of H
-  El ledger de una revision no es el de la anterior.
-  Escribir el plan contra el ledger viejo produjo dos
-  Major nuevos sobre el propio plan.
+  Que la fase cierre con dos Minor abiertos no retrasa
+  Elaboration: el Minor no retiene la puerta, y el
+  stakeholder sanciono con los dos a la vista.
 end note
 
 note bottom of A
-  El criterio que sobrevive a que aparezcan defectos
-  nuevos es «ninguna afirmacion declara preservado lo
-  que un defecto abierto alcanza», no «asignar trabajo
-  a los defectos conocidos».
+  Ningun ajuste recorta ni aplaza alcance declarado,
+  que es la condicion de la aceptacion de riesgos de
+  STK-001 y lo que CON-009 prohibe.
 end note
 @enduml
 ```
+
+### Lo comprometido frente a lo ocurrido, objetivo por objetivo
+
+| Objetivo del plan de It-4 | Comprometido | Ocurrido | Veredicto |
+|---|---|---|---|
+| O1 — corregir sobre su propia escritura los defectos que la revisión alcanza sobre el plan | Un solo roadmap, un solo plan fino, una sola numeración que diagrama y tabla comparten | Una única sección de roadmap —nueve iteraciones— y una única de plan fino —It-4—; once ítems numerados 01 a 11 compartidos por el Gantt y la tabla | **Cumplido** — `Iteration Plan#F2` de la lente técnica, cerrado |
+| O2 — asignar ítem y criterio a toda clave del ledger y no apoyar en él ninguna declaración de preservación | Tabla de cabecera por clave contra el ledger vigente; preservación como criterio | Seis claves con ítem y criterio; O2 como objetivo y E4 como propiedad verificable | **Cumplido** — `Iteration Plan#F2` de la lente de gestión, cerrado |
+| O3 — corregir la contradicción entre una tabla de resumen del SAD y la decisión que resume, y barrer las demás | Barrido de todas las tablas de resumen contra su decisión | La contradicción de ADR-004 está corregida y el barrido hecho; el barrido dejó a la vista un recuento equivocado en otra celda, registrado como Minor | **Cumplido, con rework remanente** — `SAD#F5` cerrado; `SAD#F1` (Minor) abierto con dueño |
+| O4 — sostener build, ramas, despliegue y control de cambios sobre el baseline | CI en verde, las dos estrategias, el ledger de Change Request | CI en verde sobre `main`; `docs/BRANCHING_STRATEGY.md` y `docs/DEPLOYMENT_STRATEGY.md` en pie; cero pull requests abiertos; ledger de Change Request sin entradas abiertas | **Cumplido** |
+| O5 — volver a someter la sanción de hito sobre la evidencia de esta iteración | Solicitud por el Management Reviewer; el veredicto lo emite el ReviewCoordinator | Solicitada y **concedida**; el veredicto es «LCO: no se requiere otra iteración» | **Cumplido, con sanción** |
 
 ### Los dos relojes medidos
 
