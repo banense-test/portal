@@ -6,25 +6,25 @@
 [OMITTED: Test Plan — trigger not fired. El Development Case §5.2 no lo declara disparado: no hay entrega formal, ni auditoría regulatoria, ni reporte de prueba contractual. La misión de evaluación y el alcance de prueba por iteración viven aquí y en el Iteration Plan]
 
 ## Test Scope
-**Misión de Evaluación — Inception, iteración 3.**
+**Misión de Evaluación — Inception, iteración 4.**
 
-**Propósito.** Determinar si el baseline de esta iteración se puede ejecutar como plan de prueba, con cada uno de los 15 requisitos declarados apoyado en un elemento que el baseline declara **hoy** y en un escenario que se escribe contra ese elemento y no contra su descripción anterior. La misión no cambia de forma respecto a la iteración 2; cambia la exigencia sobre la relectura del elemento: un componente que cambió su comportamiento declarado invalida todo escenario escrito contra la versión previa, aunque el requisito no haya cambiado.
+**Propósito.** Determinar si el baseline de esta iteración se puede ejecutar como plan de prueba, con cada uno de los 15 requisitos declarados apoyado en un elemento que el baseline declara **hoy** y en un escenario escrito contra la **propiedad** de ese elemento, no contra una redacción del documento que lo describe ni contra el estado de un registro que vive en otra parte. La misión no cambia de forma respecto a la iteración 3; cambia la exigencia sobre el anclaje: un escenario que se apoya en una frase que puede envejecer sin que el componente cambie no tiene objeto de prueba estable.
 
-**Enfoque.** La prueba se ejerce sobre lo revisable, no sobre lo ejecutable: el baseline de requisitos, el Risk List y la arquitectura candidata. La única evidencia de ejecución que existe es la de la CI (CON-008).
+**Enfoque.** La prueba se ejerce sobre lo revisable, no sobre lo ejecutable: el baseline de requisitos, el Risk List y la arquitectura candidata. La única evidencia de ejecución que existe es la de la CI del proyecto (CON-008).
 
 **Alcance.** Los 12 requisitos funcionales y los 3 NFR, cada uno con el elemento que lo realiza o del que deriva, y los 5 criterios de aceptación con su método de evidencia. Nada nuevo: esta iteración no añade alcance y la misión no lo busca.
 
 **Recursos.** Los sustitutos (emisor OIDC de prueba y directorio de prueba, CON-014) y la CI del proveedor SCM. Un solo entorno; su justificación está en «Recursos» más abajo.
 
-**Monitorización.** El registro de issues del SCM es la fuente autoritativa de defectos y el resultado de la CI la señal de integridad. Este documento no mantiene un recuento paralelo de ninguno de los dos.
+**Monitorización.** El registro de issues del SCM es la fuente autoritativa de defectos y el resultado de la CI la señal de integridad del build. Este documento no mantiene un recuento paralelo de ninguno de los dos, ni fija el identificador de una ejecución concreta.
 
 **Lo que esta misión NO es.** No es un criterio de aceptación del producto y no sustituye a AC-001 a AC-005. Una misión de evaluación cumplida en Inception no declara verificado nada que nadie haya ejecutado, y esta iteración no ejecuta nada del producto.
 
-**Por qué la misión se estrecha otra vez.** La iteración 1 preguntó «¿es verificable?». La iteración 2 preguntó «¿contra qué elemento se ejecuta?». Esta iteración añade una pregunta que las dos anteriores no hacían y que ninguna corrección de documento responde sola: **¿el elemento contra el que escribí el escenario sigue siendo el que el baseline declara?** Un requisito puede conservar su verificabilidad y su componente y aun así tener un escenario obsoleto, porque lo que cambió no fue el requisito ni la arista, sino el comportamiento declarado del componente que la realiza.
+**Por qué la misión se estrecha otra vez.** La iteración 1 preguntó «¿es verificable?». La iteración 2 preguntó «¿contra qué elemento se ejecuta?». La iteración 3 preguntó «¿el elemento contra el que escribí el escenario sigue siendo el que el baseline declara?». Esta iteración añade la pregunta que ninguna de las tres hacía: **¿el escenario se apoya en una propiedad que no caduca, o en una frase que puede dejar de ser cierta sin que el componente cambie?** Un escenario anclado en «estas cuatro aristas están confirmadas» caduca el día en que la confirmación ocurre, sin que cambie ni el requisito, ni el componente, ni la arista. El anclaje correcto es la descripción del componente y la decisión que la fija.
 
 ```plantuml
 @startuml
-title Mision de evaluacion de Inception iteracion 3 — del baseline corregido al veredicto de testabilidad
+title Mision de evaluacion de Inception iteracion 4 — del baseline corregido al veredicto de testabilidad
 
 skinparam ActivityBackgroundColor #F5F5F5
 skinparam ActivityDiamondBackgroundColor #FDF6E3
@@ -43,14 +43,15 @@ while (quedan requisitos por evaluar?) is (si)
   :Localizar en la tabla de trazabilidad del SAD\nel elemento que lo realiza o del que deriva;
   if (hay elemento que responde?) then (si)
     :Releer ese elemento en el SAD de hoy:
-    el escenario se escribe contra lo que el
-    componente declara ahora, no contra lo heredado;
-    if (hay escenario y sustituto\ndonde ejecutarlo?) then (si)
+    el escenario se escribe contra la propiedad
+    que el componente declara ahora;
+    if (el escenario apoya en una propiedad\ndel elemento y no en el estado de un registro?) then (si)
       :Listo para ejecutar:
       elemento, escenario y sustituto nombrados;
     else (no)
-      :Carencia de arnes declarada,
-      con la iteracion que lo aporta;
+      :Anclaje caduco:
+      reescribir el escenario contra la decision
+      que fija el comportamiento del componente;
     endif
   else (no)
     :Defecto de testabilidad:
@@ -128,7 +129,7 @@ Cinco reglas gobiernan la prueba de todo el proyecto. Ninguna es una preferencia
 | Se prueba contra sustitutos, nunca contra los sistemas reales | El emisor OIDC de prueba y el directorio de prueba son el único entorno de prueba que existe. El directorio de prueba lleva puesto y extensión vacíos desde la primera ejecución, para que R001 se manifieste de nuestro lado | CON-014, CON-015, CON-016, R001 |
 | Tres escenarios son obligatorios en toda iteración | Corte de red con reintento hasta 5 minutos sin duplicado (AC-005); primer uso sin formación previa (AC-004); medición de carga de página y de la operación de fichar (NFR-001) | Development Case (Test), `docs/CONTRIBUTING.md` §4, R002, R005 |
 | La regresión es acumulativa | El conjunto de escenarios de una iteración incluye los de las anteriores. Un escenario que dejó de ejecutarse es un defecto que ya no se descubre | AC-005 (se repite en cada iteración según el Iteration Plan) |
-| El escenario se escribe contra el componente que el baseline declara hoy | Un componente cuyo comportamiento declarado cambió invalida el escenario escrito contra la versión anterior, aunque el requisito y su arista sigan igual. Antes de dar un objeto de prueba por completo se relee el componente, no la memoria de lo que hacía | `Use-Case Model#F1`, `SAD#F4`, ADR-004 |
+| El escenario se ancla en la propiedad del componente, no en el estado de un registro | Un escenario escrito contra «tal confirmación está pendiente» o contra «la CI corrió en tal ejecución» caduca sin que cambie ni el requisito ni el componente. El anclaje es la descripción que el baseline declara del elemento y la decisión que la fija —ADR-004, `SS-F-08`—, que no envejecen cuando el registro las actualiza | ADR-004, `SS-F-08`, `Test Evaluation Summary#F1` |
 | La prueba no posee la calidad | El veredicto es sobre el incremento; la corrección es del rol que lo construyó. Un defecto se cierra cuando el escenario se reproduce, no cuando alguien lo declara resuelto | RUP, Test Manager |
 
 **Los dos grupos de auditoría se prueban por separado, y esa separación es una prueba en sí misma.** NFR-003 exige autor y marca de tiempo para publicar, editar y despublicar una noticia y para cambiar la categoría de un trabajador, y exige **además** valor anterior y motivo solo para la corrección de un fichaje. Se escriben casos distintos para los dos grupos de modo que rellenar valor anterior donde no toca sea un fallo visible y no una comodidad. Es cómo R006 se detecta en la prueba y no en producción.
@@ -139,7 +140,7 @@ Cinco reglas gobiernan la prueba de todo el proyecto. Ninguna es una preferencia
 
 Los identificadores y las magnitudes son los del Risk List y no se reenumeran aquí. Esta tabla declara **qué escenario ejerce cada riesgo y en qué iteración**. Ejercer un riesgo no es retirarlo: un escenario convierte un riesgo en un hecho conocido, y la causa solo desaparece cuando la etapa que la produce la elimina.
 
-**En Inception iteración 3 no se ejerce ninguno.** No hay ejecutable, así que ninguno de los escenarios de esta tabla se ha corrido y ninguno de estos riesgos se declara confrontado. La columna de iteración es el compromiso de cuándo se ejerce, no un registro de algo ocurrido.
+**En Inception iteración 4 no se ejerce ninguno.** No hay ejecutable, así que ninguno de los escenarios de esta tabla se ha corrido y ninguno de estos riesgos se declara confrontado. La columna de iteración es el compromiso de cuándo se ejerce, no un registro de algo ocurrido.
 
 | Riesgo | Cómo lo confronta la prueba | Iteración en que se ejerce |
 |---|---|---|
@@ -173,7 +174,7 @@ Cualitativos en esta fase: no se declaran umbrales numéricos, y fijarlos ahora 
 |---|---|
 | **Entrada a la ejecución** | Los sustitutos existen y responden, y el build de la CI compila el árbol. Sin lo primero la prueba se declara bloqueada y se escala en el mismo turno |
 | **Entrada a la ejecución** | El caso de uso que se va a probar está especificado: un escenario se ejecuta contra un flujo escrito, no contra una idea del flujo |
-| **Entrada a la ejecución** | El componente que el escenario cita está declarado en el baseline de hoy con el comportamiento que el escenario supone. Un componente cuya descripción cambió sin contraste deja el escenario en espera aunque el requisito siga intacto |
+| **Entrada a la ejecución** | El escenario se escribe contra la descripción que el baseline declara hoy del componente que cita, y su anclaje es la propiedad de ese componente y la decisión que la fija. Un escenario apoyado en el estado de un registro ajeno —una confirmación pendiente, un identificador de ejecución— no es criterio de entrada: caduca sin que el componente cambie |
 | **Salida aceptable** | La Misión de Evaluación de la iteración se cumple, con los escenarios obligatorios ejecutados y sus resultados registrados |
 | **Salida aceptable** | Ningún defecto `severity:blocker` ni `severity:major` de los escenarios probados queda abierto sobre alcance declarado |
 | **No es criterio de salida** | Cero defectos, o un porcentaje de éxito del 100 %. Es el anti-patrón de la perfección: el criterio es la misión cumplida, no la ausencia de hallazgos |
@@ -241,7 +242,7 @@ end note
 
 ```plantuml
 @startuml
-title De que depende el objeto de prueba de un requisito cuando cambia el componente que lo realiza
+title De que depende el objeto de prueba de un requisito cuando el baseline declara un componente
 
 hide empty members
 skinparam shadowing false
@@ -251,8 +252,8 @@ skinparam noteBackgroundColor #FFFBE6
 
 package "Elemento que responde — Software Architecture Document" {
   class "COMP-004\nServicio de fichaje" as C4 {
-    una_escritura_por_pulsacion : si
-    rastro_de_auditoria_en_fichar : no (ADR-004)
+    escrituras_por_pulsacion : una
+    rastro_de_auditoria_en_fichar : no
     clave_de_idempotencia : si
   }
   class "COMP-006\nRastro de auditoria" as C6 {
@@ -268,20 +269,18 @@ package "Objetos de prueba — Test Evaluation Summary" {
 }
 
 package "Especificaciones que el escenario consume" {
-  class "UC-001" as U1
-  class "UC-004" as U4
-  class "UC-008" as U8
-  class "UC-009" as U9
+  class "ADR-004" as ADR4
+  class "SS-F-08" as SSF8
+  class "UC-001 UC-004 UC-008 UC-009" as UCS
 }
 
 FICH --> C4 : responde
 AUD --> C4
 AUD --> C6 : responde
 
-U1 --> C4 : realizacion
-U4 --> C4 : realizacion
-U8 --> C4 : realizacion
-U9 --> C4 : realizacion
+UCS --> C4 : realiza
+ADR4 --> C4 : fija la decision
+SSF8 --> C4 : fija el contrato de auditoria
 C4 --> C6 : dependsOn
 C4 --> C2 : dependsOn
 
@@ -289,18 +288,15 @@ note bottom of C4
   El objeto de prueba cita el componente
   y no el caso de uso: el componente es
   lo que se puede ejecutar y lo que el
-  SAD declara hoy. Si cambia lo que el
-  componente hace, el escenario se escribe
-  contra su descripcion nueva.
+  baseline declara hoy.
 end note
 
-note bottom of U1
+note bottom of UCS
   Cuatro realizaciones convergen en un
-  componente que cambio su comportamiento
-  declarado. Rastro: Use-Case Model#F1.
-  La prueba no cierra esa confirmacion
-  y no puede escribir el escenario sobre
-  una descripcion anterior.
+  componente. El escenario de las cuatro
+  se escribe contra la descripcion vigente,
+  una escritura por pulsacion y ninguna
+  fila de rastro en la ruta de fichar.
 end note
 
 note right of C6
