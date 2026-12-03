@@ -91,89 +91,31 @@ La pregunta de este punto no es de completitud ni de viabilidad de negocio: es s
 **Lo que esta lente no juzga.** La viabilidad de negocio y la conformidad del alcance con lo que el stakeholder declaró son de la Business Reviewer; el cumplimiento de los criterios de salida como decisión de gestión y la sanción son del Management Reviewer y del ReviewCoordinator. Esta lente no emite veredicto de hito: emite hallazgos y su distribución.
 
 ### Business Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-<!-- review: Inception I1 / BusinessReviewer -->
+<!-- review: Inception I2 -->
 
-#### Alcance de esta lente: el disparador de §4, no la profundidad de un modelo que no existe
+**Punto de revisión:** LCO, Inception iteración 2. **Lente:** de negocio. **Pregunta que responde:** ¿debía ejecutarse la disciplina de Business Modeling en este proyecto, y su no ejecución deja alguna familia de elemento de negocio sin cubrir?
 
-Esta lente no audita el modelo de negocio contra la calidad de sus realizaciones; audita si la disciplina **debía ejecutarse**. Un veredicto de inactividad mal fundado es tan defectuoso como un modelo ausente, y por eso el veredicto se comprueba contra los hechos del alcance declarado y no se acepta de la tabla del Development Case.
+Una lente de negocio que acepta la inactividad de su propia disciplina leyendo la tabla del Development Case no ha revisado nada. Este bloque comprueba la inactividad contra los hechos del alcance declarado y contra el contenido persistido de los cuatro artefactos donde el modelado de negocio dejaría rastro: Use-Case Model, Vision, Supplementary Specification y Development Case.
 
-**Lo que se comprueba, en este orden.**
+**Las siete comprobaciones de esta lente, y qué invalidaría cada una.**
 
-| # | Comprobación | Qué la invalida |
+| # | Comprobación | Qué la invalidaría |
 |---|---|---|
-| 1 | La clasificación §4 registrada dice `isBusinessProcessLed = false` | Que el registro diga lo contrario, o que no exista |
-| 2 | El alcance declarado no modela ni reingenieriza un proceso de negocio | Un `as-is`/`to-be`, rediseño de un flujo de trabajo existente, ERP, BPM o fusión de organizaciones en el alcance |
+| 1 | La clasificación §4 registrada dice `isBusinessProcessLed = false` | Que el registro diga lo contrario, que no exista, o que contradiga la prosa del Development Case |
+| 2 | El alcance declarado no modela ni reingenieriza un proceso de negocio | Un as-is/to-be, un rediseño de flujo existente, ERP, BPM o fusión de organizaciones entre los hechos declarados |
 | 3 | Los casos de uso están anclados a procesos que el stakeholder ya declaró, no descubiertos por modelado | Un caso de uso sin FR declarado del que derive |
-| 4 | Cero secciones de negocio en los artefactos que las albergarían (Use-Case Model, Glossary) | Una sección de casos de uso de negocio, trabajadores o entidades, aunque esté a medias |
-| 5 | Ninguna familia de elemento de negocio queda huérfana — ni siquiera la cubre otro rol sin declararlo | Un actor de negocio, una regla o una entidad que nadie declara y que el proyecto necesita |
-| 6 | Las reglas de negocio declaradas conservan identificador, origen, anclaje y condición verificable | Una regla sin dueño, sin anclaje a un caso de uso o sin condición comprobable |
+| 4 | Cero secciones de negocio en los artefactos que las albergarían | Una sección de casos de uso de negocio, trabajadores o entidades, aunque esté a medias |
+| 5 | Ninguna familia de elemento de negocio queda huérfana, ni la rellena otro rol por su cuenta | Un actor de negocio, una regla o una entidad que el proyecto necesita y nadie declara |
+| 6 | Las reglas de negocio declaradas conservan identificador, origen, anclaje y condición verificable | Una regla sin dueño, sin anclaje o sin condición comprobable |
 | 7 | La ausencia de la disciplina no deja sin cubrir la derivación a casos de uso de sistema | Requisitos declarados sin caso de uso que los refine |
 
-**Lo que esta lente deliberadamente NO evalúa.** No evalúa la forma de los diez casos de uso, ni la idoneidad de los umbrales no funcionales, ni la arquitectura candidata: son las lentes del Reviewer técnico y del Management Reviewer, y sus hallazgos ya constan en el registro con su dueño. Duplicarlos aquí añadiría una segunda fila al mismo defecto y ensuciaría el panel del stakeholder. Tampoco exige realizaciones de caso de uso de negocio, trabajadores ni entidades: pedirlas en Inception sobre una disciplina inactiva sería un defecto de esta lente, no del proyecto.
+**Lo que esta lente no evalúa, y por qué no lo duplica.** No evalúa la forma de los diez casos de uso, ni los umbrales de NFR-001 a NFR-003, ni la arquitectura candidata, ni el plan: son las lentes técnica y de gestión, y sus hallazgos constan ya con dueño en el registro. Tampoco exige realizaciones de caso de uso de negocio, trabajadores ni entidades: pedirlas en Inception sobre una disciplina inactiva sería un defecto de esta lente, no del proyecto.
 
-**La evidencia de la decisión, en un solo mapa.** Las siete familias que Business Modeling aportaría, y dónde queda cubierta cada una cuando la disciplina no se ejecuta.
+**Un solapamiento que esta lente evita deliberadamente.** La comprobación de que UC-001, UC-004, UC-008 y UC-009 siguen siendo ciertos contra el COMP-004 corregido es `Use-Case Model#F1`, de la lente técnica, y no se re-registra aquí. Lo único que esta lente verifica de esa corrección es si el anclaje de las reglas de negocio declaradas sobrevive a ella — y sobrevive: `CON-021` y `CON-022` siguen ancladas en los pasos 3 y 4 y en la rama A1 de UC-001, que la corrección de la arquitectura no toca.
 
-```plantuml
-@startuml
-title Business Modeling — familias de elemento de la disciplina y donde quedan cubiertas (Inception, iteracion 1)
-
-hide empty members
-skinparam shadowing false
-skinparam classAttributeIconSize 0
-skinparam packageStyle rectangle
-
-package "Familias que produce Business Modeling" {
-  class "Actores de negocio" as BAC <<modelo de negocio>>
-  class "Casos de uso de negocio (BUC)" as BUC <<modelo de negocio>>
-  class "Trabajadores de negocio" as BWK <<realizacion>>
-  class "Entidades de negocio" as BEN <<realizacion>>
-  class "Reglas de negocio BR-NNN" as BR <<reglas>>
-  class "Realizaciones de BUC\n(trabajadores por entidades)" as BREAL <<realizacion>>
-  class "Puente negocio a sistema\n(dispensacion de automatizacion,\nactor de sistema candidato,\nclase de analisis candidata)" as BRIDGE <<derivacion>>
-}
-
-package "Donde queda cubierta cada familia, con evidencia" {
-  class "STK-001, STK-004\nactores declarados del sistema" as SK <<declarado>>
-  class "UC-001 a UC-010\n10 casos de uso de sistema" as UCM <<Use-Case Model>>
-  class "CON-012, CON-018, CON-021, CON-022" as CON <<BusinessRule>>
-  class "Keycloak, Active Directory\nactores de soporte" as EXT <<sistemas externos>>
-  class "Clases de analisis\n(Elaboration, Designer)" as ACL <<fase siguiente>>
-}
-
-BAC ..> SK
-BUC ..> UCM
-BWK ..> UCM
-BEN ..> ACL
-BR ..> CON
-BREAL ..> UCM
-BRIDGE ..> UCM
-BRIDGE ..> EXT
-
-note right of BAC
-  N/A por disciplina inactiva
-  (business-process-led = false).
-  La fila «no aplica» es correcta:
-  no queda familia huerfana ni
-  ningun rol la rellena por otro.
-end note
-
-note bottom of BR
-  4 reglas declaradas, las 4 con
-  identificador, origen, anclaje a un
-  caso de uso y condicion verificable.
-end note
-
-note bottom of BRIDGE
-  El puente ya esta resuelto un nivel
-  mas abajo: los 12 FR declarados tienen
-  10 casos de uso de sistema que los refinan.
-end note
-@enduml
-```
-
-**Fuentes leídas antes de emitir el veredicto.** El Development Case completo (decisión 1 y su tabla de disparadores), el Use-Case Model completo (diagrama, actores, inventario, las cuatro especificaciones y su tabla de trazabilidad), la Vision completa (posición del producto, frontera, características, exclusiones) y la Supplementary Specification por sus restricciones transversales. La clasificación §4 se leyó del registro, no de la prosa del Development Case.
+**Fuentes leídas antes del veredicto.** El Use-Case Model completo (diagrama, actores, inventario, las cuatro especificaciones y la tabla de trazabilidad), el Vision completo, la Supplementary Specification completa y la clasificación §4 leída del registro del Process Engineer y no de la prosa del Development Case.
 
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
