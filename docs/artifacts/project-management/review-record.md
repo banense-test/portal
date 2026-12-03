@@ -1473,35 +1473,185 @@ end note
 **Ninguna duda consecuente abierta desde esta lente.** No se emite `REQUIRES_USER_INPUT`: no hay decisión de alcance, presupuesto, seguridad, frontera de integración ni residencia de datos pendiente de esta revisión. La pregunta abierta del ciclo sobre el fichaje sin salida sigue fuera por decisión del stakeholder, y esta lente no la reabre.
 
 ### Management Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-<!-- review: Inception I1 / ManagementReviewer -->
+<!-- review: Inception I2 -->
 
 **Veredicto de esta lente: Go condicional — con la sanción del stakeholder NO concedida. El hito LCO NO se alcanza en esta iteración.**
 
-Go condicional es el veredicto sobre el estado del proyecto: es viable, el alcance está acordado, los riesgos están clasificados con magnitud derivada y no elegida, y el plan no proyecta fechas ni tamaños en unidades que este sistema no mide. Condicional porque dos defectos retienen la puerta: un Major de la lente Reviewer (NFR-002 sin elemento que lo realice) y uno de esta lente (el plan promete una mitigación de R003 que el registro declara inexistente). Y no concedida porque la sanción que el hito requiere no se otorgó: el stakeholder confirmó el alcance y confirmó FR-011 y FR-012, y negó la sanción de avance, ordenando corregir los Major para poder avanzar de fase.
+Go condicional es el veredicto sobre el estado del proyecto: es viable, el alcance está acordado, los riesgos están clasificados con magnitud derivada y no elegida, el plan no proyecta fechas ni tamaños en unidades que este sistema no mide, y la arquitectura candidata ya tiene todo requisito declarado con elemento que lo realiza en su tabla de traza. Condicional porque dos Major abiertos retienen la puerta: `Use-Case Model#F1` —cuatro aristas `Realizes` de COMP-004 en sospecha desde la corrección de la arquitectura— e `Iteration Plan#F2` —el plan no asigna el trabajo que cierra ese Major—. Y no concedida porque la sanción que el hito requiere no se otorgó: el stakeholder negó el avance y ordenó no avanzar hasta que los Major estén corregidos, cerrando los menores si se puede.
 
 **Lo que se aprueba desde esta lente, y en qué se apoya.**
 
 | Artefacto | Veredicto de esta lente | Base |
 |---|---|---|
-| Vision | Aprobado | Ninguna cifra sin fuente; BG-001 declarado no verificable en lugar de inventarle una línea base; las exclusiones respetadas |
-| Use-Case Model | Aprobado | Diez casos de uso que refinan los doce requisitos declarados, cobertura de traza del 96 %; el caso con dos actores resuelto como un caso con dos escenarios |
+| Vision | Aprobado | Ninguna cifra sin fuente; BG-001 declarado no verificable en lugar de con una línea base inventada; exclusiones respetadas |
+| Use-Case Model | Aprobado desde esta lente | Diez casos de uso que refinan los doce requisitos declarados; los tres arquitectónicamente significativos especificados y UC-004 con sus dos escenarios. El Major que lo alcanza es de la lente Reviewer y no se duplica aquí |
 | Supplementary Specification | Aprobado | Umbrales solo los declarados; las dos ausencias declaradas como ausencias |
 | Test Evaluation Summary | Aprobado | No declara ejecutado nada que no se ejecutara; ni una cifra sobre cero ejecuciones |
 | Development Case | Aprobado | Solo deltas, sin reasignar propiedad ni omitir CORE; política de medición sin tope de gasto |
 | Change Request | Aprobado | Severidad y prioridad como ejes independientes; el ledger no duplica el estado del SCM |
-| Risk List | Aprobado con cambios | Los ocho con magnitud derivada correctamente y los cuatro Significant con la aceptación del stakeholder; un Minor de cita (MR-F1) |
-| Iteration Plan | Aprobado con cambios | Alineado con las etapas de la fase y sin tamaños ni fechas; un Major que retiene (MR-F2) |
-| Software Architecture Document | Retenido como evidencia de LCO-5 | Nombra los tres puntos que deciden el diseño, pero NFR-002 no traza; el Major es de la lente Reviewer |
+| Risk List | Aprobado | Ocho magnitudes con banda derivada y verificada; escala ya citada a la línea base IARI; los cuatro Significant con la aceptación del stakeholder. Su Minor cerrado en esta iteración |
+| Iteration Plan | Aprobado con cambios | Coherente con las etapas de la fase, sin tamaños ni fechas, y ya distingue «ejercido» de «retirado». Cambios requeridos por `F2`: el Major no está asignado a ningún ítem ni criterio de la iteración |
+| Software Architecture Document | Aprobado | `SAD#F1` con sus dos aristas en el grafo y sus cuatro Minor cerrados. Su Major lo cerró la lente que lo emitió |
 
-**Los cinco criterios de salida, en una línea cada uno.** LCO-1 alcance acordado: cumplido y confirmado por el stakeholder. LCO-2 viabilidad: cumplida. LCO-3 riesgos clasificados: cumplido con un Minor de cita. LCO-4 roadmap y revisiones: cumplido con un Major. LCO-5 arquitectura candidata: existente y retenida por un requisito declarado sin elemento que lo realice.
+**Los cinco criterios de salida, en una línea cada uno.** LCO-1 alcance acordado: cumplido y confirmado por el stakeholder. LCO-2 viabilidad: cumplido. LCO-3 riesgos clasificados: cumplido, con el Minor de esta lente ya cerrado. LCO-4 roadmap y revisiones: cumplido con un Major abierto. LCO-5 arquitectura candidata: cumplido, con NFR-002 trazando a COMP-006 y COMP-001.
 
-**Lo que el hito tiene que mirar además de esta lente.** El veredicto formal lo emite el ReviewCoordinator, y le faltan las otras lentes. Desde la de gestión queda dicho esto: tres de los cuatro ejes de salud están en verde, el cuarto está en ámbar por un defecto que se corrige leyendo el propio documento, no hay trabajo abierto en el repositorio ni en el tracker que contradiga el alcance de la fase, y la CI está en verde. Lo que no queda dicho —y esta lente no lo dirá— es que el stakeholder sancione avanzar: no lo hace, y por eso el hito no cierra.
+**Cuadro de mando de salud — cuatro ejes, ninguno sustituye a otro.**
 
-**Ninguna duda consecuente abierta desde esta lente.** Las seis correcciones que se piden no necesitan una decisión del stakeholder: son lectura de los propios documentos y ninguna toca alcance, presupuesto, seguridad, frontera de integración ni residencia de datos. Las dos preguntas que sí eran suyas —el alcance y la confirmación de FR-011 y FR-012— quedaron preguntadas y respondidas en esta revisión, y sus marcas de derivación quedan retiradas por su respuesta. La pregunta de qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya y esta revisión no la reabre.
+```plantuml
+@startuml
+title Cuadro de mando de salud del proyecto — cuatro ejes, Inception iteracion 2
 
-**Qué haría falta para que el hito cierre.** Dos correcciones de lectura, sus dos dueños, y una segunda sanción. Nada más: no falta alcance, no falta arquitectura, no falta plan, y ningún riesgo nuevo ha aparecido. Si el Software Architect escribe el elemento que realiza NFR-002 y el Project Manager alinea la descripción del riesgo con el registro, esta lente vuelve a evaluar LCO-5 sobre el grafo —con la arista a la vista, no con la promesa de escribirla— y re-somete la sanción.
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+
+class "ALCANCE" as ALC {
+  estado : VERDE
+  medida : 12 FR -> 10 UC; 23 CON citadas; 5 AC con iteracion
+  sin_origen : ninguna funcionalidad fuera del alcance declarado
+  nota : FR-011 y FR-012 confirmados por el stakeholder
+}
+
+class "CALENDARIO" as CAL {
+  estado : VERDE
+  fechas_proyectadas : ninguna, en ningun documento
+  tamano_por_item : ninguno, en ninguna unidad
+  cola_humana : R003, techo 14 dias, sin estimacion
+  plan_asigna_trabajo : NO para Use-Case Model#F1 — Major
+}
+
+class "COSTE" as COS {
+  estado : VERDE por ausencia declarada
+  tope_tokens : CON-009 lo prohibe y el plan no lo fija
+  gasto_medido : ninguna fase ha cerrado
+  pronostico : ninguno, y no se inventa
+  alcance_recortado_para_caber : no
+}
+
+class "CALIDAD" as QAL {
+  estado : AMBAR — dos Major abiertos
+  verificado_por_ejecucion : nada del producto, y no se declara
+  hallazgos_major_abiertos : 2
+  hallazgos_minor_abiertos : 0
+  cerrados_esta_iteracion : 6
+}
+
+class "SANIDAD DEL HITO" as HIT {
+  criterios_cumplidos : 5 de 5
+  criterios_con_defecto : 1 (LCO-4, Major de plan)
+  sancion_stakeholder : REFUSED
+  veredicto : LCO NO ALCANZADO
+}
+
+ALC --> HIT : sostiene
+CAL --> HIT : retiene
+COS --> HIT : sostiene
+QAL --> HIT : retiene
+
+note bottom of COS
+  Verde por ausencia, no por margen medido:
+  no hay cifra de gasto porque no hay fase
+  cerrada. Declararlo de otro modo seria
+  inventar una medida.
+end note
+
+note bottom of QAL
+  El ambar no viene de una prueba fallida
+  —no hay pruebas de producto— sino de dos
+  hallazgos abiertos que ningun criterio
+  de salida cubre todavia.
+end note
+@enduml
+```
+
+**Tres de los cuatro ejes en verde y el hito no se sanciona: eso es deliberado.** El alcance está acotado y trazado, el calendario no proyecta ninguna fecha ni tamaño, y el coste no incurre en el defecto que esta lente persigue —no hay caja de tokens, ni alcance recortado para caber en una estimación—. Lo que retiene la puerta es el eje de calidad: dos Major abiertos, uno de ellos porque el plan no asigna el trabajo que los cierra. Y aun con los cuatro ejes en verde el hito no se cerraría, porque la sanción es afirmativa y no se presume.
+
+**El estado del hito y la única transición disponible.**
+
+```plantuml
+@startuml
+title Estado del hito LCO y la transicion que el stakeholder habilita (Inception iteracion 2)
+
+hide empty description
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F5F5F5
+  BorderColor #666666
+}
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> Evaluando : los 11 artefactos y la evidencia\nde grafo y de SCM inspeccionados
+
+state "Evaluando los cinco criterios LCO" as Evaluando
+Evaluando : LCO-1 y LCO-2 CUMPLIDOS
+Evaluando : LCO-3 y LCO-5 CUMPLIDOS tras cerrar el Minor y el Major de arquitectura
+Evaluando : LCO-4 CUMPLIDO con un Major nuevo
+
+state "Sancion solicitada" as Solicitada
+Solicitada : alcance CONFIRMADO desde la iteracion 1
+Solicitada : sancion de avance REFUSED
+
+state "LCO NO ALCANZADO" as NoAlcanzado
+NoAlcanzado : 2 Major abiertos\nsancion no concedida
+
+state "Rework ordenado por el stakeholder" as Rework
+Rework : Iteration Plan#F2 el plan asigna el trabajo
+Rework : Use-Case Model#F1 el System Analyst lo escribe
+Rework : los menores ya estan cerrados
+
+state "Re-revision y re-sancion" as ReSan
+ReSan : cada lente verifica y cierra los suyos
+ReSan : se vuelve a preguntar al stakeholder
+
+state "LCO alcanzado" as Alcanzado
+Alcanzado : cero Major abiertos + sancion concedida
+
+Evaluando --> Solicitada : la evaluacion esta completa
+Solicitada --> NoAlcanzado : el stakeholder responde No
+NoAlcanzado --> Rework : orden de no avanzar hasta corregir los Major
+Rework --> ReSan
+ReSan --> Alcanzado : sancion concedida
+ReSan --> NoAlcanzado : sancion negada
+
+note right of NoAlcanzado
+  Estado real de esta iteracion.
+  No es un fallo del proceso: es el
+  proceso funcionando como puerta.
+end note
+
+note bottom of Rework
+  Ninguna correccion toca una linea de alcance
+  declarado. El tratamiento del riesgo no recorta
+  ni aplaza alcance, que es la condicion de la
+  aceptacion de STK-001.
+end note
+@enduml
+```
+
+**Disposición por artefacto desde esta lente de gestión.**
+
+| Artefacto | Hallazgos abiertos | Disposición |
+|---|---|---|
+| Iteration Plan | 1 Major (`F2`) | Cambios requeridos antes de que la iteración pueda cerrar el hito |
+| Use-Case Model | 1 Major (`F1`, de la lente Reviewer) | Cambios requeridos antes de que el test de Elaboration It-1 consume sus especificaciones |
+| Risk List | 0 | Aprobado |
+| Software Architecture Document | 0 | Aprobado |
+| Development Case | 0 | Aprobado |
+| Vision | 0 | Aprobado |
+| Supplementary Specification | 0 | Aprobado |
+| Test Evaluation Summary | 0 | Aprobado |
+| Change Request | 0 | Aprobado |
+| Iteration Assessment | 0 | Aprobado; no se le exige describir la iteración en curso |
+| Review Record | 0 | Este documento; su disposición es la de esta sección |
+
+**Qué haría falta para que el hito cierre.** Dos correcciones de lectura, sus dos dueños, y una tercera sanción. El Project Manager añade al plan el ítem y el criterio que cierran el Major del modelo; el System Analyst escribe la confirmación caso por caso y retira el marcador de sospecha; las dos lentes que emitieron esos hallazgos los cierran con la evidencia a la vista —el grafo sin «SUSPECT», no la frase en el documento— y esta lente vuelve a evaluar LCO-4 y re-somete la sanción. No falta alcance, no falta arquitectura, no falta plan, ningún riesgo nuevo ha aparecido y no queda ningún Minor abierto que viaje a Elaboration.
+
+**Lo que este veredicto no dice, para que no se lea de más.** No dice que el proyecto no sea viable: el alcance, los riesgos y el plan están en pie y tres ejes de salud están en verde. No dice que el proceso haya fallado: dice que la puerta funciona, y que funciona dos veces seguidas. No dice que el equipo no haya corregido: ha cerrado seis hallazgos en esta iteración, entre ellos dos Major, y esa corrección es la razón por la que el veredicto de esta lente es Go condicional y no No-Go.
+
+**Ninguna duda consecuente abierta desde esta lente.** Los dos Major abiertos son de lectura de los propios documentos y ninguno toca alcance declarado, presupuesto, seguridad, frontera de integración ni residencia de datos. Las preguntas que eran del stakeholder —el alcance y la confirmación de FR-011 y FR-012— quedaron preguntadas y respondidas en la iteración 1, y la sanción se volvió a preguntar en esta y su respuesta está registrada. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya y esta revisión no la reabre.
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->
