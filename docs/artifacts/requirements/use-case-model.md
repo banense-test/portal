@@ -125,6 +125,78 @@ Los diez casos de uso realizan los doce requisitos declarados. La columna «Orig
 Los diez casos de uso están especificados en esta sección, y ninguno queda identificado solo. Cada uno lleva su ficha de campos, su flujo principal, sus flujos alternativos, las reglas de negocio que lo gobiernan y su diagrama de actividad. Los flujos alternativos se separan del principal: un flujo principal de más de nueve pasos esconde las ramas que el Tester necesita ver por separado.
 
 **Cómo está ordenada la sección.** UC-001, UC-003, UC-009 y UC-004 conservan el orden en que se especificaron en Inception por ser los arquitectónicamente significativos y el primero con dos escenarios. El bloque «Confirmación de las cuatro aristas `Realizes` de COMP-004» sigue a UC-004 porque contrasta esos cuatro casos de uso contra el contrato del componente, y el lector lo necesita junto a ellos. UC-002, UC-005, UC-006, UC-007, UC-008 y UC-010 van a continuación. El orden no es de dependencia: cualquier caso de uso se lee solo.
+
+### UC-002 (UC02) — Leer Noticias
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Empleado |
+| Actores de soporte | Keycloak (autenticación) |
+| Origen | FR-004, FR-012 |
+| Disparador | El empleado abre la página principal o elige una categoría |
+| Precondición | El empleado tiene sesión OIDC válida |
+| Postcondición | El empleado ha visto las noticias publicadas ordenadas por fecha descendente, con la destacada en el banner si la hay, y las de la categoría que eligió. No se ha copiado nada al cliente |
+| Restricciones declaradas | CON-004, CON-019 |
+
+**Flujo principal**
+
+1. El empleado abre la página principal.
+2. El portal lee las noticias publicadas —las despublicadas no aparecen— y las ordena por fecha descendente (FR-004).
+3. Si hay una noticia marcada como destacada, el portal la muestra en el banner superior; si no hay ninguna, el banner no aparece (FR-008).
+4. El empleado elige una categoría de las cuatro declaradas —General, RRHH, IT, Eventos— o deja «Todas».
+5. El portal filtra la lista por esa categoría y el empleado lee título, cuerpo, fecha y categoría de la noticia que abre.
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | No hay conexión con el portal | El portal muestra el aviso de «sin conexión». No se copia nada en local: sin caché, sin PWA, sin service worker (FR-012) |
+| A2 | No hay ninguna noticia publicada | El portal lo dice explícitamente; una lista vacía no es un error |
+| A3 | La categoría elegida no tiene noticias | El portal lo dice con la categoría nombrada, para que el empleado distinga «no hay» de «no cargó» |
+| A4 | La noticia destacada se despublicó | El banner no aparece: el acto de despublicar retira la marca de destacada junto con la noticia. El portal no promociona la siguiente por su cuenta (FR-008) |
+
+**Reglas de negocio aplicables** — La destacada es siempre una bandera manual de RRHH: ninguna regla del portal promociona una noticia por fecha, por lecturas ni por caducidad (FR-005, FR-008). Para el empleado la lectura es solo lectura: no hay comentarios ni reacciones (FR-004).
+
+**Cuántas noticias pueden estar destacadas a la vez, y por qué la respuesta no es una pregunta abierta.** Como mucho una. Los tres enunciados declarados son singulares y coinciden: FR-004 dice «la noticia destacada aparece con un banner en la parte superior», FR-008 dice que RRHH marca «una noticia como destacada» y que puede «quitar el destacado y dejar ninguna», y el diseño a medida dibuja un solo banner con una sola noticia (CON-019). Además, si dos pudieran estar marcadas a la vez, alguien tendría que elegir cuál ocupa el banner, y esa elección sería la regla que la exclusión prohíbe. La única lectura que satisface los tres enunciados es que marcar una noticia sustituya a la que lo estaba. Es una consecuencia de lo declarado, no una decisión del equipo, y por eso no se eleva al stakeholder.
+
+```plantuml
+@startuml
+title UC-002 Leer Noticias — lista ordenada, banner y filtro por categoría (FR-004, FR-008, FR-012)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Empleado|
+start
+:Abre la página principal, ya autenticado\npor Keycloak (CON-004);
+|Portal|
+:Comprueba la conexión con el portal;
+if (¿hay conexión?) then (no)
+  |Portal|
+  :Muestra el aviso de «sin conexión»\ny no copia nada en local (FR-012);
+  |Empleado|
+  stop
+else (sí)
+endif
+|Portal|
+:Lee las noticias publicadas, sin las despublicadas,\nordenadas por fecha descendente (FR-004);
+if (¿hay una noticia destacada?) then (sí)
+  |Portal|
+  :Muestra el banner con la noticia destacada (FR-008);
+else (no)
+  |Portal|
+  :No muestra banner;
+endif
+|Empleado|
+:Ve la lista y elige una categoría,\no abre una noticia;
+|Portal|
+:Filtra por la categoría elegida\n(General, RRHH, IT, Eventos) (FR-004);
+|Empleado|
+:Lee título, cuerpo, fecha y categoría\nde la noticia;
+stop
+@enduml
+```
+
 ## Traceability
 
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
