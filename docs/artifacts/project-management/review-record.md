@@ -758,3 +758,80 @@ Ocho de los nueve artefactos se aprueban sin reserva desde esta lente: Developme
 **Ninguna duda consecuente abierta desde esta lente.** Las cuatro correcciones que se piden no necesitan una decisión del stakeholder: son lectura del propio documento, y ninguna toca alcance, presupuesto, seguridad, frontera de integración ni residencia de datos. La open question del stakeholder sobre el fichaje sin salida sigue fuera de este ciclo por decisión suya y esta revisión no la reabre.
 
 **Un Major pendiente, no un veredicto en suspenso.** La corrección de F1 es pequeña y está acotada. Si el Software Architect la ejecuta antes de que el ReviewCoordinator emita el veredicto, esta lente vuelve a leer la tabla y cierra F1 el mismo turno con la evidencia a la vista. Si no, el Major viaja abierto al veredicto, y el hito se decide sabiendo que hay un requisito declarado sin elemento que lo realice en el modelo.
+
+### Business Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 / BusinessReviewer -->
+
+**Veredicto de esta lente: BR-OK-INACTIVE — disciplina NO APLICABLE por §4.**
+
+Evaluación del disparador de §4: el proyecto no presenta características de negocio que exijan modelado de proceso. No hay señal de ERP, ni de BPM, ni de rediseño de workflow, ni de fusión de organizaciones en el alcance declarado. El portal sustituye tres rutinas manuales —fichaje en Excel, noticias por correo, PDF de teléfonos— por tres funciones para una sola organización de 200 empleados, y sus diez casos de uso están anclados a procesos que el stakeholder ya declaró, no descubiertos por modelado. Cero secciones de casos de uso de negocio, trabajadores o entidades en el Use-Case Model. Cero términos de vocabulario especialista en un Glossary, que además no se dispara.
+
+**Conclusión:** el Business Process Analyst y esta lente están correctamente INACTIVOS en esta iteración. Ninguna familia de elemento de negocio queda huérfana: la cobertura está demostrada familia a familia en la sección de hallazgos. Sin hallazgos, sin acciones, sin rework. Los revisores downstream —Management Reviewer y ReviewCoordinator— pueden tratar la disciplina de Business Modeling como fuera de alcance para el hito LCO.
+
+**Distribución de defectos de esta lente.**
+
+```plantuml
+@startuml
+title Distribucion de defectos — lente de negocio (LCO, Inception iteracion 1)
+
+hide empty members
+skinparam shadowing false
+skinparam classBackgroundColor #FFFFFF
+
+class "Critical — 0" as CRIT {
+  ninguna decision reservada
+  al stakeholder
+}
+
+class "Major — 0" as MAJ {
+  ningun contenido sobre el
+  que otro rol construya
+}
+
+class "Minor — 0" as MIN {
+  ningun defecto contenido
+  en un artefacto
+}
+
+class "Info — 0" as INFO {
+  ninguna observacion que
+  registrar como hallazgo
+}
+
+class "Aprobados desde esta lente — 4" as CLEAN {
+  Development Case
+  Vision
+  Use-Case Model
+  Supplementary Specification
+}
+
+class "N/A por disciplina inactiva — 3" as NA {
+  Business Use Cases
+  Trabajadores y entidades
+  Realizaciones de BUC
+}
+
+CRIT -[hidden]- MAJ
+MAJ -[hidden]- MIN
+MIN -[hidden]- INFO
+CLEAN -[hidden]- NA
+
+note bottom of CLEAN
+  Silencio = aprobado desde esta lente.
+  El veredicto de la disciplina lo
+  emite el ReviewCoordinator.
+end note
+
+note bottom of NA
+  Pedir estos tres en Inception
+  seria un defecto de la lente,
+  no del proyecto.
+end note
+@enduml
+```
+
+**Lo que esta lente aporta al veredicto del hito.** Una confirmación acotada y una negativa explícita. Lo confirmado: la inactividad de Business Modeling está fundada en los hechos del alcance declarado y no solo declarada en una tabla, y su ausencia no deja ningún hueco de negocio que otro rol esté rellenando por su cuenta. Lo que esta lente no dice: no certifica la calidad de los diez casos de uso, ni los umbrales no funcionales, ni la arquitectura candidata — esas son las lentes del Reviewer técnico y del Management Reviewer, y sus hallazgos ya constan con su dueño.
+
+**Ninguna duda consecuente abierta desde esta lente.** Ninguna decisión de alcance, presupuesto, seguridad, frontera de integración ni residencia de datos queda pendiente de esta revisión. La pregunta abierta del stakeholder sobre el fichaje sin salida sigue fuera de este ciclo por decisión suya y esta lente no la reabre.
