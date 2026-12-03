@@ -796,6 +796,575 @@ COMP-004 realiza UC-001, UC-004, UC-008 y UC-009. El contrato vigente del compon
 
 **Ninguna de las cuatro exige al componente una quinta ruta de escritura.** La única que escribe rastro es UC-009, y es la que el contrato ya declara. Un caso de uso especificado que pidiera auditar el fichaje normal habría puesto la arista en sospecha y habría contradicho SS-F-08 y NFR-003; ninguno de los diez lo hace.
 
+### Storyboards de interfaz — flujos que el stakeholder valida
+
+Los flujos con pantalla de los diez casos de uso, dibujados en el orden en que el actor los recorre. Cada bloque es una máquina de estados del **estado visible de una pantalla** —no del dominio—, y las transiciones llevan la condición que las dispara. El diseño a medida `docs/inputs/employee-portal-design.html` manda sobre la forma: los estados y rótulos de estos diagramas son los suyos, traducidos al español (CON-019, CON-023, SS-U-01, SS-U-02).
+
+**Por qué aquí y no en un User-Interface Prototype.** El disparador §5.2 de ese artefacto no se cumple —el diseño a medida ya tiene autoridad sobre la capa visual y ningún riesgo declarado es de UI—, y su producción está declarada omitida. Estos storyboards son la referencia de interacción que el Implementer construye y el Tester verifica; no son una propuesta de diseño visual.
+
+**Lo que estos diagramas añaden a las especificaciones de arriba.** Un flujo de UC dice qué hace el sistema; un storyboard dice **qué ve el actor en cada momento y qué transiciones existen entre esos estados**. La diferencia no es cosmética: es donde aparecen los estados que ningún flujo de caso de uso nombra —el vacío por falta de red frente al vacío por falta de resultados, el reintento en curso, la jornada ya cerrada, la noticia sin banner— y son los que el actor lee mal cuando no existen.
+
+| Storyboard | Casos de uso | Pantalla del diseño a medida | Criterio que expone |
+|---|---|---|---|
+| SB-01 Tarjeta de fichaje | UC-001 | `#clocking` | AC-001, AC-005 |
+| SB-02 Navegación completa de la cascada | UC-001 a UC-010 | `nav` + `main` | — |
+| SB-03 Pantalla principal | UC-001, UC-002, UC-004 | `#home`, `#clocking-history` | AC-001 |
+| SB-04 Noticias y sus estados vacíos | UC-002 | `#news` | SS-U-13 |
+| SB-05 Directorio | UC-003, UC-010 | `#directory` | AC-003 |
+| SB-06 Directorio: estados de consulta | UC-003, UC-010 | `#directory` | AC-003, R001 |
+| SB-07 Publicar noticia | UC-005 | `#admin-news` | AC-002 |
+| SB-08 Fichajes, exportación y corrección | UC-004, UC-008, UC-009 | `#admin-clockings`, `#clocking-history` | — |
+| SB-09 Ciclo de vida editorial y destacado | UC-005, UC-006, UC-007 | `#admin-news`, `#news` | AC-002 |
+
+#### SB-01 · Tarjeta de fichaje (UC-001)
+
+```plantuml
+@startuml
+title UC-001 · Tarjeta de fichaje de la pagina principal - los estados que ve el empleado (FR-001, FR-011, CON-021, CON-022, AC-005)
+skinparam shadowing false
+skinparam stateBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> SinEntrada : abre la pagina principal
+
+state "Sin fichar hoy\nboton «Fichar Entrada»" as SinEntrada
+state "Dentro desde las 08:02\nboton «Fichar Salida»" as Dentro
+state "Pulsacion sellada y sin respuesta\naviso de reintento en curso" as Pendiente
+state "Reintento cesado\naviso: comunicalo a RRHH" as Agotado
+state "Confirmacion\n«Entrada registrada a las 08:14»" as ConfEntrada
+state "Confirmacion\n«Salida registrada a las 17:03»" as ConfSalida
+state "Jornada cerrada\nsin boton de fichaje" as Cerrada
+
+SinEntrada --> ConfEntrada : pulsa «Fichar Entrada»\ny el POST responde
+Dentro --> ConfSalida : pulsa «Fichar Salida»\ny el POST responde
+SinEntrada --> Pendiente : pulsa y la red no responde
+Dentro --> Pendiente : pulsa y la red no responde
+Pendiente --> ConfEntrada : el reintento devuelve la marca
+Pendiente --> ConfSalida : el reintento devuelve la marca
+Pendiente --> Agotado : pasan 5 minutos (CON-022)
+ConfEntrada --> Dentro : sigue en la pagina
+ConfSalida --> Cerrada : la jornada queda completa
+Cerrada --> [*]
+Agotado --> [*]
+
+note right of Pendiente
+  La hora confirmada es la del clic, no la del
+  reintento: una pulsacion de las 08:59 confirmada
+  a las 09:03 queda sellada a las 08:59
+  (CON-021, AC-005).
+end note
+
+note bottom of Cerrada
+  Una fila por dia, con una entrada y una salida: es lo
+  que muestra la tabla de historico del diseno obligatorio
+  (CON-019) y lo que UC-004 compone. Por eso una jornada
+  cerrada no ofrece una segunda entrada en el mismo dia.
+end note
+
+note left of SinEntrada
+  Un unico boton, nunca dos: su texto y su color dicen
+  el estado del dia (SS-U-06). El diseno fija verde para
+  la entrada y rojo para la salida (CON-019).
+end note
+@enduml
+```
+
+**El estado que no está en el flujo de UC-001.** `Pendiente` es una pantalla, no un detalle de implementación: mientras la pulsación espera, el actor tiene que ver que su fichaje no se ha perdido, o vuelve a pulsar y cree que ha fichado dos veces. Es también el estado que hace verificable AC-005 con un observador y un cable de red, sin leer una traza.
+
+#### SB-02 · Navegación completa de la cascada
+
+Todas las pantallas del portal con la guarda de cada transición. Si un estado de aquí no tiene camino de entrada, o una transición cruza a una vista de RRHH sin guarda, el defecto está en el diagrama antes de estar en el código.
+
+```plantuml
+@startuml
+title Navegacion de la cascara del portal - todas las vistas del diseno obligatorio y sus guardas (CON-019, SS-F-02, SS-U-01)
+skinparam shadowing false
+skinparam stateBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> Autenticando : el navegador abre el portal
+Autenticando --> Principal : token valido con nivel «empleado» o «RRHH» (CON-004)
+Autenticando --> Redirigido : token ausente o invalido
+Redirigido --> [*] : el proveedor de identidad pide las credenciales
+
+state "Vistas del nivel «empleado»" as EmpleadoVistas {
+  state "Principal\nfichaje de hoy + destacada" as Principal
+  state "Fichajes\nhistorico del mes en curso" as Fichajes
+  state "Noticias\nlista + filtro por categoria" as Noticias
+  state "Directorio\nbusqueda por nombre, departamento,\noficina y categoria" as Directorio
+}
+
+state "Vistas del nivel «RRHH» - solo con la guarda SS-F-02" as RRHHVistas {
+  state "Publicar noticia\nformulario + destacado" as Publicar
+  state "Informe de fichajes\nmes natural + descarga CSV" as Informe
+  state "Categorias de trabajador\nla misma pantalla del directorio" as Categorias
+}
+
+Principal --> Fichajes : barra lateral
+Principal --> Noticias : barra lateral
+Principal --> Directorio : barra lateral
+Fichajes --> Principal : barra lateral
+Noticias --> Principal : barra lateral
+Directorio --> Principal : barra lateral
+Noticias --> Directorio : barra lateral
+Directorio --> Noticias : barra lateral
+
+Principal --> Informe : barra lateral, seccion «Administrador de RRHH»\n[nivel = RRHH]
+Principal --> Publicar : barra lateral, seccion «Administrador de RRHH»\n[nivel = RRHH]
+Principal --> Categorias : barra lateral, seccion «Administrador de RRHH»\n[nivel = RRHH]
+Informe --> Principal : barra lateral
+Publicar --> Noticias : noticia publicada
+Categorias --> Directorio : categoria guardada o borrada
+
+Principal --> [*] : cierra sesion
+Noticias --> [*] : cierra sesion
+Directorio --> [*] : cierra sesion
+
+note right of RRHHVistas
+  Las tres vistas de RRHH no se dibujan para el nivel «empleado»:
+  la guarda es SS-F-02 y se comprueba en la pagina, no solo
+  ocultando el enlace. Ocultar el enlace sin negar la vista es
+  el defecto tipico de esta topologia.
+end note
+
+note bottom of EmpleadoVistas
+  El diseno obligatorio dibuja estas cuatro como secciones de una
+  sola pagina con barra lateral de anclas; las tres de RRHH son
+  pantallas propias con su formulario. La topologia es la misma en
+  los dos casos: Razor Pages no admite router de cliente (CON-002).
+end note
+
+note left of Categorias
+  Es la unica vista que comparten dos casos de uso: UC-003 la lee
+  y UC-010 escribe en ella. Comparte pantalla, no actor.
+end note
+@enduml
+```
+
+#### SB-03 · Pantalla principal: fichaje, destacada e histórico
+
+```plantuml
+@startsalt
+{
+  {* Cuba Corp · Portal del Empleado | "MT  Miguel Torres · Ingeniería · Oficina La Habana" | [Salir] }
+  .
+  {#
+    { { "Inicio" | [Fichajes] | [Noticias] | [Directorio] }
+      .
+      Administrador de RRHH
+      [Publicar noticia]
+      [Informe de fichajes]
+      [Categorías de trabajador]
+    }
+    | {
+        **Buenos días, Miguel**
+        -- Lunes, 22 de junio · 08:14 · Red corporativa --
+        .
+        {+
+          {/ <b>Fichaje de hoy</b> | (En su puesto desde las 08:02) }
+          .
+          { *08:14* | [Fichar Salida] }
+          .
+          "La entrada de hoy quedó registrada a las 08:02."
+          "La marca es la hora en que pulsas, no la de llegada al servidor."
+        }
+        {+
+          <b>Destacada</b>
+          .
+          { <b>NOTICIA DESTACADA</b> | { <b>RRHH</b> — <b>Nuevo horario de verano desde el 1 de julio</b> | "Jornada comprimida de 7:00 a 15:00, de lunes a viernes." } }
+          .
+          [Ver todas las noticias]
+        }
+        .
+        {+
+          {/ <b>Mis fichajes — junio de 2026</b> | [Exportar CSV (RRHH)] }
+          .
+          {#
+            **Fecha** | **Entrada** | **Salida** | **Horas** | **Estado**
+            Lun 22 jun | 08:02 | — | — | (En progreso)
+            Vie 19 jun | 07:58 | 17:03 | 9 h 05 m | (Completo)
+            Jue 18 jun | 08:10 | 17:00 | 8 h 50 m | (Completo)
+            Mié 17 jun | 08:05 | 16:58 | 8 h 53 m | (Completo)
+          }
+        }
+      } }
+}
+@endsalt
+```
+
+**El botón «Exportar CSV (RRHH)» de esta pantalla es de UC-008 y solo lo ve el nivel «RRHH».** El diseño lo dibuja aquí, y el histórico del empleado y el de RRHH son el mismo componente con dos acotaciones —UC-004, escenario 1 y escenario 2—, así que la acción de exportar viaja con la acotación y no con la pantalla. La tarjeta de fichaje del diseño trae además, en su propio texto, la frase «is audited with your username and the exact time»: se implementa reescrita, porque afirma una auditoría que NFR-003 no pide y SS-F-08 prohíbe (SS-U-14). El texto de la maqueta de arriba es ya el corregido.
+
+#### SB-04 · Noticias y los cuatro estados vacíos
+
+```plantuml
+@startsalt
+{
+  {* Cuba Corp · Portal del Empleado | "MT  Miguel Torres · Ingeniería · Oficina La Habana" | [Salir] }
+  .
+  {#
+    { { "Inicio" | [Fichajes] | **[Noticias]** | [Directorio] }
+      .
+      Administrador de RRHH
+      [Publicar noticia]
+      [Informe de fichajes]
+      [Categorías de trabajador]
+    }
+    | {
+        **Noticias y comunicados**
+        .
+        { (Todas) | General | RRHH | IT | Eventos }
+        .
+        {+
+          { <b>RRHH</b> · 20 jun 2026 · Laura Gómez | **Nuevo horario de verano desde el 1 de julio** | "Jornada comprimida de 7:00 a 15:00 de lunes a viernes." }
+          --
+          { <b>IT</b> · 18 jun 2026 · Soporte IT | **Migración del correo corporativo el sábado** | "El servicio estará fuera de línea de 8:00 a 12:00." }
+          --
+          { <b>Eventos</b> · 15 jun 2026 · Laura Gómez | **Jornada de puertas abiertas — oficina de La Habana** | "El viernes 27. Inscripción en recepción hasta el miércoles." }
+        }
+        .
+        "Solo lectura para el empleado: sin comentarios ni reacciones."
+      } }
+}
+@endsalt
+```
+
+```plantuml
+@startuml
+title UC-002 · Vista de noticias - los estados que el empleado puede ver (FR-004, FR-012, SS-U-09, SS-U-13)
+skinparam shadowing false
+skinparam stateBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> Cargando : abre la pagina principal o la vista de noticias
+Cargando --> ConDestacada : hay red y RRHH marco una destacada
+Cargando --> SinDestacada : hay red y ninguna noticia lleva el destacado
+Cargando --> SinRed : la peticion no alcanza el portal
+Cargando --> SinNoticias : hay red y no hay ninguna noticia publicada
+
+state "Lista ordenada por fecha descendente\nbanner con la destacada arriba" as ConDestacada
+state "Lista ordenada por fecha descendente\nsin banner" as SinDestacada
+state "Aviso de sin conexion\ncon el boton de reintentar" as SinRed
+state "Aviso de que todavia no hay noticias\nsin banner" as SinNoticias
+
+ConDestacada --> Filtrada : elige una categoria del catalogo
+SinDestacada --> Filtrada : elige una categoria del catalogo
+Filtrada --> ConDestacada : vuelve a «Todas»
+Filtrada --> SinResultados : la categoria no tiene noticias publicadas
+SinResultados --> ConDestacada : vuelve a «Todas»
+SinRed --> Cargando : pulsa reintentar y hay red
+ConDestacada --> Cuerpo : abre una noticia
+Cuerpo --> ConDestacada : vuelve a la lista
+
+note right of SinRed
+  «Sin conexion» no es «no hay noticias»: los dos estados no
+  comparten apariencia ni texto. Una lista vacia sin aviso se
+  lee como «no hay noticias», que es una lectura falsa (SS-U-13).
+end note
+
+note bottom of SinDestacada
+  Quitar el destacado deja el banner fuera y no promociona
+  ninguna otra noticia: el estado «sin banner» es un estado
+  legitimo, no un hueco (FR-008, SS-U-09).
+end note
+
+note bottom of SinResultados
+  Es el unico estado vacio que no es un error: el filtro no
+  tenia coincidencias. Se distingue de SinRed y de SinNoticias
+  por el texto y por la accion que ofrece —cambiar el filtro.
+end note
+
+note left of ConDestacada
+  Como mucho un banner. El destacado es una bandera manual de
+  RRHH: ninguna regla del portal promociona una noticia por su
+  cuenta (FR-008, SS-F-12).
+end note
+@enduml
+```
+
+#### SB-05 · Directorio
+
+```plantuml
+@startsalt
+{
+  {* Cuba Corp · Portal del Empleado | "MT  Miguel Torres · Ingeniería · Oficina La Habana" | [Salir] }
+  .
+  {#
+    { { "Inicio" | [Fichajes] | [Noticias] | **[Directorio]** }
+      .
+      Administrador de RRHH
+      [Publicar noticia]
+      [Informe de fichajes]
+      [Categorías de trabajador]
+    }
+    | {
+        **Directorio de empleados**
+        .
+        { [Buscar por nombre...         ] | ^Todos los departamentos^ | ^Todas las oficinas^ | ^Todas las categorías^ | [Buscar] }
+        .
+        {#
+          {+
+            { **LG** | **Laura Gómez** | Directora de RRHH }
+            .
+            Departamento | RRHH
+            Oficina | La Habana
+            Email | l.gomez@cubacorp.cu
+            Extensión | 1201
+            Categoría | Tiempo completo
+          }
+          | {+
+            { **MT** | **Miguel Torres** | Ingeniero de software }
+            .
+            Departamento | Ingeniería
+            Oficina | La Habana
+            Email | m.torres@cubacorp.cu
+            Extensión | 1450
+            Categoría | —
+          }
+          | {+
+            { **AR** | **Ana Ramírez** | Analista de IT }
+            .
+            Departamento | IT
+            Oficina | Santiago
+            Email | a.ramirez@cubacorp.cu
+            Extensión | —
+            Categoría | Contratista
+          }
+        }
+        .
+        "Datos corporativos de AD, leídos al abrir la página: el portal no guarda"
+        "copia ni edita ningún campo. La categoría es el único campo propio del"
+        "portal: puede quedar vacía y RRHH la asigna o la borra desde aquí."
+      } }
+}
+@endsalt
+```
+
+**Los tres campos con raya son el requisito, no un defecto de la maqueta.** SS-U-08 pide que un atributo que AD devuelve vacío se muestre vacío; la categoría sin asignar usa el mismo signo porque también es una ausencia legítima (FR-010). El directorio de prueba los produce desde la primera ejecución, con puesto y extensión vacíos (CON-014, R001).
+
+#### SB-06 · Directorio: los estados de una consulta
+
+```plantuml
+@startuml
+title UC-003 y UC-010 · Pantalla del directorio - los estados que el actor puede ver (FR-009, FR-010, FR-012, SS-U-08, SS-U-13, R001)
+skinparam shadowing false
+skinparam stateBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> Consultando : abre el directorio
+Consultando --> ConResultados : AD responde y el criterio casa con alguien
+Consultando --> SinCoincidencias : AD responde y el criterio no casa con nadie
+Consultando --> DirectorioIndisponible : AD no responde
+Consultando --> SinRed : la peticion no alcanza el portal
+
+state "Fichas proyectadas desde AD\ncategoria visible, vacia o con valor" as ConResultados
+state "«Ningun companero coincide con el criterio»\ncon la salida de cambiar el criterio" as SinCoincidencias
+state "«El directorio no esta disponible ahora mismo»\nno es una lista vacia" as DirectorioIndisponible
+state "Aviso de sin conexion\ncon el boton de reintentar" as SinRed
+state "Categoria guardada\no borrada, con su rastro" as CategoriaGuardada
+
+ConResultados --> ConResultados : escribe nombre, o elige departamento,\noficina o categoria (FR-009, CON-019)
+ConResultados --> FichaCategoria : nivel = RRHH y elige la categoria de una ficha
+FichaCategoria --> CategoriaGuardada : guarda o deja el campo vacio
+CategoriaGuardada --> ConResultados : vuelve a la lista
+SinCoincidencias --> ConResultados : cambia o quita el criterio
+DirectorioIndisponible --> Consultando : pulsa reintentar y AD responde
+SinRed --> Consultando : pulsa reintentar y hay red
+
+note right of SinCoincidencias
+  Los tres estados vacios tienen texto y accion distintos. Sin
+  esa distincion, «no hay red» se lee como «no hay companeros»
+  y el actor busca el telefono por otra via: AC-003 falla por
+  una razon que no esta en la pantalla (SS-U-13).
+end note
+
+note bottom of DirectorioIndisponible
+  AD que no responde no se disfraza de lista vacia (SS-R-03).
+  Es el estado que el directorio sustituto con huecos si produce
+  y el que solo aparece probando el corte (R001).
+end note
+
+note left of ConResultados
+  Un atributo que AD devuelve vacio se muestra vacio: ni se
+  inventa ni se oculta al companero (SS-U-08). El diseno
+  obligatorio lo pinta con una raya (CON-019).
+end note
+
+note bottom of FichaCategoria
+  Es la unica escritura sobre una persona, y solo el nivel
+  «RRHH» la alcanza (FR-010, SS-F-02). Ningun otro campo de la
+  ficha es editable: el resto se proyecta de AD (CON-012).
+end note
+@enduml
+```
+
+**AC-003 se mide sobre este diagrama.** El criterio son diez segundos desde que el actor abre el directorio hasta que lee un teléfono o un email. El camino más corto es `Consultando → ConResultados` sin filtro; el más largo cruza `SinCoincidencias` y vuelve. Sin el estado `SinCoincidencias` con su salida —cambiar el criterio— el actor no sabe si el directorio está vacío o si escribió mal, y esos diez segundos se van en adivinarlo.
+
+#### SB-07 · Publicar noticia (UC-005)
+
+```plantuml
+@startsalt
+{
+  {* Cuba Corp · Portal del Empleado | "LG  Laura Gómez · RRHH · Oficina La Habana" | [Salir] }
+  .
+  {#
+    { { "Inicio" | [Fichajes] | [Noticias] | [Directorio] }
+      .
+      Administrador de RRHH
+      **[Publicar noticia]**
+      [Informe de fichajes]
+      [Categorías de trabajador]
+    }
+    | {
+        **Publicar una noticia**
+        .
+        {+
+          Título      | [                                                  ]
+          Categoría   | ^General                ^
+          Fecha       | [22/06/2026        ]
+          .
+          Cuerpo
+          { [                                                          ]
+            [                                                          ]
+            [                                                          ]
+            [                                                          ]
+          }
+          .
+          [X] Destacar esta noticia en el banner de la página principal
+          .
+          "El destacado es siempre una bandera manual: si lo marcas, sustituye"
+          "a la que estuviera destacada. Si lo dejas sin marcar, el banner no aparece."
+        }
+        .
+        { [Publicar] | [Cancelar] }
+        .
+        "Título, cuerpo, fecha y categoría son obligatorios."
+      } }
+}
+@endsalt
+```
+
+**Un solo formulario sirve a UC-005 y a UC-006.** Editar abre el mismo formulario con los campos llenos y con la casilla de destacado en su estado actual; lo que cambia no es la pantalla sino lo que se escribe detrás —una noticia nueva y su registro, o el contenido nuevo y **otro** registro—. El diseño no dibuja un formulario de edición aparte y el portal no lo añade: una errata no debe obligar a republicar (FR-006).
+
+#### SB-08 · Fichajes, exportación y corrección (UC-004, UC-008, UC-009)
+
+```plantuml
+@startsalt
+{
+  {* Cuba Corp · Portal del Empleado | "LG  Laura Gómez · RRHH · Oficina La Habana" | [Salir] }
+  .
+  {#
+    { { "Inicio" | **[Fichajes]** | [Noticias] | [Directorio] }
+      .
+      Administrador de RRHH
+      [Publicar noticia]
+      [Informe de fichajes]
+      [Categorías de trabajador]
+    }
+    | {
+        **Fichajes de Miguel Torres — junio de 2026**
+        .
+        { ^Junio de 2026^ | [Descargar informe del mes en CSV] | [Corregir o insertar un fichaje] }
+        .
+        {#
+          **Fecha** | **Entrada** | **Salida** | **Horas** | **Estado**
+          Lun 22 jun | 08:02 | — | — | (En progreso)
+          Vie 19 jun | 07:58 | 17:03 | 9 h 05 m | (Completo)
+          Jue 18 jun | 08:10 | 16:52 | 8 h 42 m | (Corregido)
+          Mié 17 jun | 08:05 | 16:58 | 8 h 53 m | (Completo)
+        }
+        .
+        {+
+          <b>Corregir o insertar un fichaje</b>
+          .
+          Día       | ^Jue 18 jun                              ^
+          Marca     | ( ) Entrada   (X) Salida
+          Hora      | [16:52]
+          Motivo    | [El empleado olvidó fichar la salida       ]
+          .
+          [Guardar la corrección]
+          .
+          "El valor anterior y el motivo se guardan con tu nombre y la hora"
+          "del cambio. Es la única operación del portal que los guarda."
+        }
+      } }
+}
+@endsalt
+```
+
+**Las tres acciones de esta pantalla son tres casos de uso y dos permisos distintos.** Consultar (UC-004) es de solo lectura para los dos niveles; descargar el CSV (UC-008) y corregir (UC-009) son solo de RRHH. El campo de motivo no se repite en ninguna otra pantalla del portal: es el único sitio donde el rastro lleva valor anterior y motivo (NFR-003, SS-R-08). La descarga no lleva umbral de tiempo porque NFR-001 no nombra la exportación (SS-P-04).
+
+#### SB-09 · Ciclo de vida editorial y la bandera de destacado
+
+```plantuml
+@startuml
+title UC-005, UC-006 y UC-007 · Ciclo de vida de una noticia y la bandera de destacado (FR-005 a FR-008, NFR-003, SS-F-10, SS-F-12)
+skinparam shadowing false
+skinparam stateBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> Borrador : RRHH abre el formulario de publicar
+Borrador --> Publicada : publica; se audita autor y hora
+Borrador --> Rechazada : falta titulo, cuerpo, fecha o categoria
+Rechazada --> Borrador : corrige el campo
+
+state "Publicada\nvisible para el empleado" as Publicada
+state "Publicada y destacada\nbanner en la pagina principal" as Destacada
+state "Publicada sin banner\nninguna noticia lleva la bandera" as SinBanner
+state "Despublicada\noculta y conservada con su rastro" as Despublicada
+
+Publicada --> Destacada : la marca como destacada
+SinBanner --> Destacada : la marca como destacada
+Destacada --> SinBanner : le quita el destacado
+Publicada --> Publicada : edita el contenido; un registro propio por edicion
+Destacada --> Destacada : edita el contenido; un registro propio por edicion
+SinBanner --> SinBanner : edita el contenido; un registro propio por edicion
+Publicada --> Despublicada : despublica; se audita autor y hora
+Destacada --> Despublicada : despublica; el banner desaparece
+SinBanner --> Despublicada : despublica
+
+Despublicada --> [*]
+Despublicada --> Despublicada : ninguna accion la borra ni la edita
+
+note right of Destacada
+  Marcar una noticia sustituye a la que estaba destacada:
+  como mucho un banner a la vez. La transicion es manual y
+  de RRHH (FR-008, SS-U-09).
+end note
+
+note bottom of SinBanner
+  Quitar el destacado deja el estado sin banner y no promociona
+  ninguna otra. Ninguna regla promueve por su cuenta: ni la mas
+  reciente, ni la mas leida, ni caducidad (FR-008, SS-F-12).
+end note
+
+note bottom of Despublicada
+  El estado es «despublicada», nunca «eliminada», y no tiene
+  transicion de vuelta: el alcance no declara republicar. Editar
+  una despublicada no esta permitido (UC-006), y ninguna accion
+  del portal la borra (FR-007, SS-F-10).
+end note
+
+note left of Rechazada
+  Un envio rechazado no produce registro de auditoria: no ocurrio
+  el acto que NFR-003 manda auditar (SS-F-09).
+end note
+@enduml
+```
+
+**`Rechazada` es un estado y no un mensaje.** El diseño exige los cuatro campos y el formulario es el mismo al publicar y al editar, así que la transición de vuelta tiene que existir en las dos rutas: si el rechazo no devuelve al formulario con el campo señalado y lo escrito conservado, RRHH pierde el cuerpo de la noticia y vuelve a escribirlo. Es el comportamiento del que depende AC-002 —publicar sin asistencia técnica— cuando algo falta.
+
+### Qué se valida con estos storyboards, y quién
+
+| Storyboard | Qué se le pregunta al stakeholder | A quién |
+|---|---|---|
+| SB-01, SB-03, SB-08 | Que el vocabulario de la tarjeta de fichaje y del histórico —«En su puesto», «En progreso», «Completo», «Corregido»— es el que RRHH y los empleados usan, y que el botón único se lee sin explicación | STK-001, STK-004 |
+| SB-04, SB-09 | Que el destacado es una decisión manual en las dos direcciones, y que «despublicada» es el estado que RRHH espera en lugar de un borrado | STK-001 |
+| SB-05, SB-06 | Que las tres ausencias del directorio se distinguen entre sí, y que el cuarto control —categoría del trabajador— es el que RRHH espera encontrar ahí | STK-001, STK-004 |
+| SB-02 | Que no hay ninguna pantalla que un actor eche en falta para el trabajo declarado | STK-001 |
+| Todos | Que el diseño a medida se reconoce implementado, y dónde su texto se reescribe para no prometer un comportamiento que la regla declarada no tiene (SS-U-14) | STK-001, STK-002 |
+
+**Sin feedback registrado todavía.** Esta sección es el instrumento de validación, no su resultado: cada respuesta que el stakeholder dé se contrasta contra el requisito que el storyboard expone y, si lo contradice, se convierte en cambio de requisito mientras Elaboration sigue abierta. Una respuesta que no cambie nada también se registra, porque confirma el estado del artefacto que el Implementer va a construir.
+
 ## Traceability
 
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
