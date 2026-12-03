@@ -228,12 +228,11 @@ end note
 ```
 
 ## Test Summary
-
 ### Lo que se ha ejecutado en esta iteración
 
-Nada del producto. Inception no entrega un ejecutable y la misión de esta iteración no lo pide. Ningún caso de uso está implementado, ningún escenario de AC-001 a AC-005 se ha ejecutado y NFR-001 no se ha medido: declarar lo contrario sería declarar verificado lo que nadie ha ejecutado.
+Nada del producto, y nada nuevo respecto a la iteración anterior. Inception no entrega un ejecutable, esta iteración corrige documentos y la misión no pide ejecución. Ningún caso de uso está implementado, ningún escenario de AC-001 a AC-005 se ha ejecutado y NFR-001 no se ha medido: declarar lo contrario sería declarar verificado lo que nadie ha ejecutado.
 
-Lo que sí existe como evidencia de ejecución es la CI, declarada por el Integrator: la ejecución `ci-run-47084220062` sobre `main` en `baa8b3e6969f6e385dd3585a3d2923fff2532545`, gobernada por `.github/workflows/ci.yml`. Esa pipeline compila el árbol completo de `src/` y `tests/` sin enumerar proyectos, y su paso «Pruebas» sale por la rama que no ejecuta ningún proyecto de prueba mientras `tests/` no contenga uno. El arnés de prueba entra con la selección de paquetes de Elaboration.
+Lo que sí existe como evidencia de ejecución es la CI, declarada por el Integrator y gobernada por `.github/workflows/ci.yml`. El estado leído de la CI del proyecto está en verde sobre `main` y esa ejecución compila el árbol completo de `src/` y `tests/`. Su trabajo «Pruebas» busca proyectos de prueba bajo `tests/` y, mientras no encuentre ninguno, sale por la rama que no ejecuta prueba alguna. Esa condición se sostiene en esta iteración: el trabajo de build no añade proyectos, y el arnés de prueba entra con la selección de paquetes de Elaboration.
 
 **Consecuencia para el veredicto:** no existe todavía ninguna prueba automatizada de la que extraer una tasa de éxito, y por eso este documento no reporta ninguna. Una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia.
 
@@ -261,7 +260,7 @@ El resultado central de esta iteración. Una fila con «Sí» significa que exis
 
 ### Los cinco criterios de aceptación y la evidencia que los cierra
 
-La iteración en que cada AC se verifica la fija el Iteration Plan y no se repite aquí. Lo que esta sección añade es **cómo se produce la evidencia y quién la produce**: el método no estaba declarado.
+La iteración en que cada AC se verifica la fija el Iteration Plan y no se repite aquí. Lo que esta sección añade es **cómo se produce la evidencia y quién la produce**.
 
 | AC | Método de la evidencia | Quién la produce | Qué la invalida |
 |---|---|---|---|
@@ -273,7 +272,95 @@ La iteración en que cada AC se verifica la fija el Iteration Plan y no se repit
 
 **AC-004 y AC-005 no se miden una vez: se repiten en cada iteración.** Son los dos únicos criterios cuyo incumplimiento es acumulativo y silencioso —R002 y R005 se degradan sin hacer ruido— y por eso el Development Case los hace obligatorios en toda iteración.
 
+**Ninguno de los cinco se ha verificado.** El incremento de esta iteración es el baseline corregido, no un producto; cada criterio tiene su iteración en el Iteration Plan y su método aquí, y nada más se afirma de ellos.
+
 **BG-001 no es verificable y el test effort no lo intenta.** El stakeholder declara el objetivo y declara a la vez que no hay línea base sobre la que medir ese 50 %. Una medición inventada sería peor que su ausencia. BG-002 sí es observable —ningún fichaje nuevo se registra fuera del portal— pero se observa en producción a lo largo del tiempo, no en una prueba. BG-003 se observa sobre 200 empleados durante 3 meses, igualmente fuera de la prueba.
+
+### Objeto de prueba de cada requisito declarado
+
+El resultado central de esta iteración. La iteración anterior respondió *si* cada requisito es verificable; esta responde **contra qué**. Una fila cumplida nombra el elemento del baseline que responde por el requisito, el escenario que lo ejerce y el sustituto contra el que se ejecuta; una fila no cumplida dice qué falta y no lo rellena.
+
+El elemento de la columna «Responde» procede de la tabla de trazabilidad del Software Architecture Document y se cita tal como está registrado allí, sin reclasificarlo.
+
+| Requisito | Responde | Escenario que lo ejerce | ¿Objeto de prueba completo? |
+|---|---|---|---|
+| FR-001 | COMP-004 | Recorrido de entrada y salida con confirmación e histórico del mes en curso, más los dos escenarios de UC-004 | Sí |
+| FR-002 | COMP-004 | CSV del mes natural completo en hora local de Europe/Madrid, abierto en herramienta de hoja de cálculo | Sí |
+| FR-003 | COMP-004, COMP-006 | Corrección e inserción con autor, marca del acto, valor anterior y motivo; rechazo con motivo vacío | Sí |
+| FR-004 | COMP-005 | Noticias ordenadas por fecha, filtro por las cuatro categorías y banner de la destacada | Sí |
+| FR-005 | COMP-005, COMP-006 | Publicación con los cuatro campos, con autor y marca de tiempo en el rastro | Sí |
+| FR-006 | COMP-005, COMP-006 | Cada edición deja su propio registro: el rastro conserva lo que la gente leyó | Sí |
+| FR-007 | COMP-005, COMP-006 | Despublicar oculta y la fila no se borra | Sí |
+| FR-008 | COMP-005 | Destacar al publicar y al editar, quitar el destacado y dejar ninguna | Sí |
+| FR-009 | COMP-003 | Búsqueda por nombre, departamento y oficina, más el filtro por categoría que añade el diseño (CON-019) | Sí |
+| FR-010 | COMP-003, COMP-006 | Asignar, cambiar y dejar vacía la categoría; la escritura va a la base del portal y no a AD | Sí |
+| FR-011 | COMP-004 | Corte de red, reintento con la misma clave hasta 5 minutos, misma hora sellada y una sola marca | Sí |
+| FR-012 | COMP-001, COMP-003, COMP-005 | Aviso de «sin conexión» en directorio y noticias; y lo contrario: nada se guarda en el cliente fuera de la pulsación pendiente (SS-D-09) | Sí |
+| NFR-001 | COMP-004 | Medición de extremo a extremo en la interacción real, con los dos umbrales declarados | Sí |
+| NFR-002 | COMP-001, COMP-006 | Que una caída a mitad de operación no pierda lo confirmado, no duplique un fichaje ni deje un rastro a medias | **Parcial** — solo la mitad del portal |
+| NFR-003 | COMP-006 | Los dos grupos de campos probados por separado; valor anterior o motivo donde no tocan es un defecto | Sí |
+
+**Las dos ausencias, explicitadas y no rellenadas.**
+
+**NFR-002 solo es verificable en su mitad del portal.** La ventana de servicio de lunes a viernes de 7:00 a 19:00 y la tolerancia a fallos del parque las responde el Equipo de Infraestructura y no son de este proyecto (CON-016). El SAD lo registra así en su tabla de trazabilidad: COMP-001 y COMP-006 responden por la mitad observable —sin estado entre peticiones, y acción auditada y rastro escritos en la misma transacción—, y ni una arista ni la otra prometen un objetivo de recuperación ni un nivel de redundancia, porque NFR-002 no los declara. La prueba apunta a esos dos componentes. Probar la ventana horaria sería probar el parque, y una cifra de recuperación aquí sería inventada.
+
+**FR-012 tiene tres componentes y no uno**, porque el aviso de «sin conexión» aparece en dos casos de uso con UI distinta y la restricción que lo hace posible —no guardar nada en el cliente— es una propiedad del borde web. Los tres se ejercen con el mismo escenario y se enuncia así para que ninguno quede sin dueño de prueba.
+
+```plantuml
+@startuml
+title Destino de cada requisito declarado — objeto de prueba y limite del esfuerzo
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+package "Verificable con objeto de prueba nombrado" {
+  class "12 requisitos funcionales\nFR-001 a FR-012" as OK1
+  class "NFR-001 — COMP-004" as OK2
+  class "NFR-003 — COMP-006" as OK3
+}
+
+package "Verificable solo en parte" {
+  class "NFR-002 — COMP-001 y COMP-006\nla ventana de servicio L-V 07:00-19:00\nes del parque (CON-016)" as PART
+}
+
+package "Fuera del esfuerzo de prueba" {
+  class "BG-001 — sin linea base declarada\nno hay sobre que medir un 50 por ciento" as OUT
+}
+
+class "Un objeto de prueba es un elemento con\nidentificador, no una frase del documento" as RULE
+
+OK1 --> RULE
+OK2 --> RULE
+OK3 --> RULE
+PART --> RULE
+OUT --> RULE
+
+note bottom of PART
+  La prueba apunta a COMP-001 y a COMP-006,
+  no a una descripcion de la mitad del portal:
+  una frase no se puede ejecutar.
+end note
+
+note bottom of OUT
+  No es un hueco del esfuerzo de prueba:
+  es un objetivo que el stakeholder declaro
+  sin linea base sobre la que medir.
+end note
+@enduml
+```
+
+### Lo que cambió respecto a la iteración anterior, y su causa
+
+Una sola cosa cambia en el contenido de esta disciplina, y no nace de un hallazgo contra este documento: nace de que el SAD corrigió su tabla de trazabilidad. Ningún hallazgo del hito se registró contra el Test Evaluation Summary y ninguna de sus comprobaciones falló.
+
+| Qué | Antes | Ahora | Causa |
+|---|---|---|---|
+| La tabla de verificabilidad | Un «sí» o un «no» por requisito | El elemento del baseline que responde por cada requisito | La tabla de trazabilidad del SAD nombra ahora el componente que realiza o del que deriva cada requisito, y NFR-002 pasó de no tener arista a tener dos con su nota de reparto |
+| El alcance de la misión | Establecer si cada requisito es verificable | Establecer contra qué elemento y qué escenario se ejecuta | Consecuencia de la anterior: una afirmación de verificabilidad sin objeto de prueba no sirve a la iteración que sí ejecuta |
+| La sección de riesgos | Una tabla de qué escenario ejerce cada riesgo | La misma tabla más la declaración de que en esta iteración no se ejerce ninguno | Se leía como un registro de algo ocurrido; es un compromiso de cuándo ocurrirá |
+| El criterio de entrada a la ejecución | Enunciado sin declarar su estado | Enunciado con el estado de esta iteración: no se cumple y no se espera que se cumpla | Una entrada que se lee como cumplida cuando no lo está es la primera pieza de una prueba fingida |
 
 ## Defects and Incidents
 
