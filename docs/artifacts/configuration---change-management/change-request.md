@@ -4,7 +4,6 @@
 - **Estado:** Borrador para revisión de hito
 - **Objetivo de hito:** LCO — no alcanzado; este documento no declara cerrado ningún hito
 ## Change Request Log
-
 Este documento es el **ledger** del control de cambios. La unidad de cambio no es el documento sino la **issue del SCM**: cada Change Request vive en una sola issue, desde `cr:logged` hasta `cr:complete`, y su estado vivo —las etiquetas y el cuerpo— es lo que el SCM guarda. El ledger no duplica ese estado: lista las que siguen abiertas, con el rol que las tiene, para que cada rol encuentre su trabajo leyendo un solo sitio.
 
 ### Convenio de etiquetas — el contrato que todo rol sigue al abrir una issue
@@ -24,7 +23,52 @@ Este documento es el **ledger** del control de cambios. La unidad de cambio no e
 
 ### Estado del registro
 
-**Ninguna issue registrada, en ningún estado.** El tracker del SCM no contiene issues abiertas ni cerradas, así que no hay CR que triar, abrir, verificar ni cerrar en esta iteración. No se ha abierto ninguna issue para sustituir a otra: el trabajo de esta iteración son los artefactos del baseline de Inception, no cambios sobre una línea base anterior — todavía no existe línea base que cambiar.
+**El registro está vacío: ninguna issue en el tracker del SCM, en ningún estado.** La comprobación se hizo sobre `scm_list_issues(state=open)` y sobre `scm_list_issues(state=all)` en esta iteración y las dos devuelven vacío, así que no hay CR que triar, abrir, verificar ni cerrar.
+
+### Qué cuenta como Change Request y qué no
+
+Un CR existe cuando existe una issue. El defecto que la revisión de hito registra sobre un artefacto es un hallazgo, y su registro es el ledger de hallazgos, no este; su dueño lo corrige en el artefacto, no en una issue. Abrir una issue por cada hallazgo, por cada paso de triaje o por cada disposición de la CCB sería proliferación de estados de ciclo de vida: un cambio es una sola issue desde `cr:logged` hasta `cr:complete` y, mientras no haya issue, el cambio no entra en este ledger.
+
+La frontera que decide cuál de los dos ledgers lleva el caso:
+
+```plantuml
+@startuml
+title Frontera entre el ledger de hallazgos y el ledger de cambios (Inception: todavia sin linea base)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+start
+:Un defecto o un pedido de cambio llega\no por una issue del SCM o por la revision de hito;
+if (existe una issue del SCM\nque lo registre?) then (si)
+  :Se tria esa issue — una sola por cambio:
+  duplicado, ya corregido, sin traza, aprobado;
+else (no)
+  if (existe una linea base cuyo contenido\nya no se pueda reescribir?) then (si)
+    :Abre una issue CR con la severidad declarada
+    por quien la abre y el rol dueno del artefacto destino;
+  else (no)
+    :El artefacto se corrige en su sitio:
+    el hallazgo de revision es su registro;
+  endif
+endif
+:El ledger del Change Request publica
+solo las issues que siguen abiertas;
+stop
+
+note right
+  En Inception no hay linea base todavia:
+  los artefactos son el borrador que la
+  revision de hito corrige antes de que
+  se etiquete nada. La primera etiqueta
+  llega al cerrar Elaboration It-1.
+end note
+@enduml
+```
+
+Consecuencia para el trabajo abierto de este hito: los tres hallazgos que la revisión deja sin cerrar se corrigen reescribiendo la sección del artefacto que los nombra. No hace falta una disposición de la CCB para tocar contenido que todavía nadie ha etiquetado, y una issue abierta para ellos no aportaría control: añadiría un segundo registro del mismo hecho.
 
 ## Impact Analysis
 
