@@ -324,12 +324,12 @@ if (¿el motivo falta o la marca duplica?) then (sí)
   |Administrador de RRHH|
   stop
 else (no)
+  |Portal|
+  :Registra la corrección con autor, marca de tiempo\ndel acto, valor anterior y motivo (NFR-003);
+  :Deja la marca corregida visible en el histórico del\nempleado y en el informe mensual (UC-008);
+  |Administrador de RRHH|
+  :Ve la corrección con su rastro en el histórico;
 endif
-|Portal|
-:Registra la corrección con autor, marca de tiempo\ndel acto, valor anterior y motivo (NFR-003);
-:Deja la marca corregida visible en el histórico del\nempleado y en el informe mensual (UC-008);
-|Administrador de RRHH|
-:Ve la corrección con su rastro en el histórico;
 stop
 @enduml
 ```
