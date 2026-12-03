@@ -301,12 +301,11 @@ El plan se construye sobre el proceso que el motor ejecuta, adaptado por el Deve
 **Casos de uso que no se planifican, y por qué.** No se planifica ningún caso de uso de autenticación, de auditoría ni de sincronización: son restricciones transversales de la Supplementary Specification, incluidas desde cada caso de uso, y tratarlos como procesos de usuario sería añadir alcance que el stakeholder no declaró. No se planifica ningún caso de uso de arranque, de siembra de datos ni de estado del sistema: el portal arranca vacío (CON-018) y no hay nada que cargar.
 
 ## Evaluation Criteria
-
 Dos capas, deliberadamente separadas: los criterios de aceptación que el stakeholder declaró y que el proyecto entero debe satisfacer, y los criterios de salida de **esta** iteración.
 
 ### Capa A — los cinco criterios declarados, cada uno con su iteración
 
-Ninguno de los cinco se verifica en Inception, y ninguno queda huérfano: cada uno tiene una iteración nombrada en la que se verifica y la evidencia que lo cierra.
+Ninguno de los cinco se verifica en Inception, y ninguno queda huérfano: cada uno tiene una iteración nombrada en la que se verifica y la evidencia que lo cierra. Las iteraciones se nombran sobre el roadmap de siete de este plan.
 
 | AC | Enunciado | Se verifica en | Evidencia que lo cierra | Estado en esta iteración |
 |---|---|---|---|---|
@@ -322,8 +321,8 @@ title Cobertura de los criterios declarados por iteracion — ninguno se verific
 skinparam shadowing false
 skinparam packageStyle rectangle
 
-package "Inception It-1 — esta iteracion" {
-  class "Baseline de requisitos\nriesgos clasificados\narquitectura candidata" as INC <<incremento>>
+package "Inception It-2 — esta iteracion" {
+  class "Baseline corregido\nseis hallazgos cerrados\narquitectura candidata con traza completa" as INC <<incremento>>
 }
 
 package "Elaboration It-1" {
@@ -368,12 +367,17 @@ La iteración cierra cuando **todos** se cumplen. Los evalúan los revisores de 
 
 | # | Criterio de salida | Evidencia |
 |---|---|---|
-| E1 | El Development Case está en vigor y declara sus deltas: Business Modeling inactiva, ningún OPTIONAL disparado, idioma español, sustitutos primero | Development Case, secciones «Disciplines and Intensity» y «Optional Artifact Triggers» |
-| E2 | El baseline de requisitos existe y cubre los 12 requisitos declarados: 10 casos de uso identificados, los 3 arquitectónicamente significativos y UC-004 especificados | Use-Case Model; Supplementary Specification; Vision |
-| E3 | Los riesgos están identificados y clasificados con probabilidad, impacto, magnitud, estrategia, mitigación y contingencia; R001 y R002 conservan su identificador y su magnitud declarados | Risk List |
-| E4 | Toda aceptación de un riesgo Significant o High consta con la concesión del stakeholder, no con una decisión del equipo | Risk List, «Risk Mitigation and Contingency» |
-| E5 | Existe roadmap de seis iteraciones con las cuatro revisiones de hito y sus criterios de salida; cada criterio de aceptación declarado tiene una iteración asignada | este Iteration Plan |
-| E6 | Existe arquitectura candidata y nombra los tres puntos que deciden el diseño: dónde se sella la marca del fichaje, cómo se proyecta AD sin copia y qué forma tiene el rastro de auditoría | Software Architecture Document |
-| E7 | Existe entorno de build en la CI del proveedor SCM | Implementation Model en el SCM |
-| E8 | Existen las estrategias de ramas y de despliegue, y el ledger de Change Request está abierto | `docs/BRANCHING_STRATEGY.md`; `docs/DEPLOYMENT_STRATEGY.md`; Change Request |
-| E9 | Ningún riesgo se ha cerrado por decisión del equipo, y ningún ítem de este plan declara un tamaño en una unidad que este sistema no mide | Risk List; este Iteration Plan |
+| E1 | `SAD#F1` está cerrado: la tabla de trazabilidad del SAD registra qué elemento realiza NFR-002, o declara con fila y nota que la ventana 7:00–19:00 es del parque (CON-016) y no de un componente, coincidiendo con la sección «Quality» | Software Architecture Document, «Traceability»; la arista en el grafo de traza |
+| E2 | `Iteration Plan#F1` está cerrado: este plan afirma de R001, R003, R004 y R005 lo mismo que el Risk List, distinguiendo «ejercido» de «retirado» | este Iteration Plan, «Iteración siguiente»; Risk List |
+| E3 | `SAD#F2`, `SAD#F3` y `SAD#F4` están corregidos: sin identificador inventado, sin iteración propuesta contradictoria y sin trabajo de auditoría que NFR-003 no exige | Software Architecture Document |
+| E4 | `Risk List#F1` está cerrado: la escala de magnitud tiene fuente localizable, sin que cambie ninguna banda ni ningún valor numérico | Risk List, «Risk Classification» |
+| E5 | El baseline que ningún hallazgo alcanza se preserva y sigue cubriendo los 12 requisitos declarados: 10 casos de uso, los 3 arquitectónicamente significativos y UC-004 especificados | Development Case; Vision; Use-Case Model; Supplementary Specification |
+| E6 | Los riesgos siguen identificados y clasificados, R001 y R002 conservan identificador y magnitud declarados, y toda aceptación Significant consta con la concesión del stakeholder | Risk List |
+| E7 | Existe roadmap de siete iteraciones con las revisiones de hito y sus criterios de salida; cada criterio de aceptación declarado tiene una iteración asignada | este Iteration Plan |
+| E8 | Existe entorno de build en la CI del proveedor SCM y está en verde | Implementation Model en el SCM; la ejecución de CI del proyecto |
+| E9 | Existen las estrategias de ramas y de despliegue, y el ledger de Change Request está abierto | `docs/BRANCHING_STRATEGY.md`; `docs/DEPLOYMENT_STRATEGY.md`; Change Request |
+| E10 | Ningún riesgo se ha cerrado por decisión del equipo, y ningún ítem de este plan declara un tamaño en una unidad que este sistema no mide | Risk List; este Iteration Plan |
+| E11 | La sanción de avance se ha vuelto a solicitar sobre la evidencia corregida, y el veredicto consta como del ReviewCoordinator | Review Record; acta de sanción del Management Reviewer |
+
+E1 a E4 son los seis hallazgos, uno a uno, con la evidencia que cada uno exige. E5 y E6 declaran explícitamente lo que **no** se reabre: corregir un documento no autoriza a reescribir el baseline entero.
+
