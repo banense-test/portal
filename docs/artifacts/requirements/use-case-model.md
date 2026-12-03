@@ -125,7 +125,7 @@ Los diez casos de uso realizan los doce requisitos declarados. La columna «Orig
 | Disparador | El empleado pulsa el botón de fichar en su página principal |
 | Precondición | El empleado tiene sesión OIDC válida contra Keycloak y el navegador alcanza el portal |
 | Postcondición | Existe exactamente una marca de fichaje del empleado para ese acto, con el tipo (entrada o salida) y la hora en que pulsó el botón. La marca no se duplica aunque la pulsación se reenvíe |
-| Volatility | Medium |
+| Restricciones declaradas | CON-021, CON-022, CON-002, CON-004 |
 
 **Flujo principal**
 
