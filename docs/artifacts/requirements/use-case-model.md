@@ -395,6 +395,10 @@ stop
 @enduml
 ```
 
+### Casos de uso detallados en Elaboración
+
+UC-002, UC-005, UC-006, UC-007, UC-008 y UC-010 quedan identificados con su actor, su disparador, su resultado y su origen declarado. Su flujo de eventos se especifica en Elaboración, cuando la arquitectura y la prueba puedan consumirlos. Detallarlos ahora gastaría esfuerzo en requisitos que la primera arquitectura aún puede mover.
+
 ## Traceability
 
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
