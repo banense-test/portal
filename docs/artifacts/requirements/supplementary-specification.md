@@ -291,7 +291,9 @@ end note
 
 Como mucho una. Esta sección existe porque la ficha del banner (SS-U-09) declara qué se ve y no cuántas marcas caben, y sin esa respuesta UC-005 y UC-006 no tienen un desenlace que el Tester pueda verificar.
 
-La exclusión declarada prohíbe «regla alguna que destaque una noticia por su cuenta: ni la más reciente, ni la más leída, ni fecha de caducidad del banner». Si dos noticias pudieran estar marcadas a la vez, alguien tendría que elegir cuál ocupa el banner, y esa elección sería precisamente la regla que el alcance excluye. La única lectura que no la exige es que **marcar una noticia como destacada sustituya a la que lo estaba**: el banner muestra la noticia que RRHH marcó en último lugar, y ninguna más.
+**Los tres enunciados declarados son singulares y coinciden.** FR-004 dice «la noticia destacada aparece con un banner en la parte superior»; FR-008 dice que RRHH «marca manualmente una noticia como destacada» y que puede «quitar el destacado y dejar ninguna»; y el diseño a medida, obligatorio y con autoridad sobre la capa visual (CON-019), dibuja un solo banner con una sola noticia. «Dejar ninguna» sólo es un cambio de estado si la alternativa es «una».
+
+**Y la exclusión declarada cierra la otra lectura.** Prohíbe «regla alguna que destaque una noticia por su cuenta: ni la más reciente, ni la más leída, ni fecha de caducidad del banner». Si dos noticias pudieran estar marcadas a la vez, alguien tendría que elegir cuál ocupa el banner, y esa elección sería precisamente la regla que el alcance excluye. La única lectura que no la exige es que **marcar una noticia como destacada sustituya a la que lo estaba**: el banner muestra la noticia que RRHH marcó en último lugar, y ninguna más.
 
 Tres consecuencias que el Tester verifica:
 
@@ -301,7 +303,7 @@ Tres consecuencias que el Tester verifica:
 | 2 | Quitar el destacado de la única noticia que lo llevaba deja el banner fuera, y no aparece ninguna otra | UC-006, UC-007 |
 | 3 | Despublicar la noticia destacada retira el banner junto con la noticia; el portal no promociona la siguiente | UC-007, UC-002 |
 
-Esto es una consecuencia de una restricción declarada y no una decisión del equipo: no se eleva al stakeholder como pregunta y no necesita confirmación.
+Esto se deriva de tres requisitos declarados y de una exclusión declarada, no de una decisión del equipo: no se eleva al stakeholder como pregunta y no necesita confirmación. Si RRHH necesitara varias noticias en el banner a la vez, sería un cambio de alcance que decide el stakeholder, no un ajuste del equipo.
 
 ## Usability
 
