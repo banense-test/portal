@@ -587,98 +587,80 @@ Ninguno de los cambios externos que siguen es una decisión de alcance: el alcan
 **Ninguna marca abierta desde este rol.** La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión del stakeholder: no se decide, no condiciona ningún caso de uso y no se eleva a Change Request. Ningún `[SCOPE_QUESTION]`, ningún `[DERIVED]` y ningún `[ASSUMPTION]` sobre alcance, presupuesto, seguridad, frontera de integración o residencia de datos queda pendiente en los artefactos de este rol.
 
 ## Rework Required
-Al cierre de esta iteración el ledger del hito registra cinco defectos abiertos —dos Major y tres Minor— y una observación que no pide rework. Ninguno es de alcance. Los tres Major de la puerta se atienden primero; los dos Minor van detrás porque no los consume ningún rol y de ellos no depende ningún criterio de salida.
+Al cerrar esta iteración el ledger del hito registra dos defectos abiertos, los dos Minor, uno por lente emisora. Ninguno es de alcance, ninguno lo consume un rol para construir y de ninguno depende un criterio de salida; los dos se corrigen en el turno siguiente de su dueño y ninguno reabre el hito.
 
 ```plantuml
 @startuml
-title Rework abierto al cierre de Inception iteracion 3 — dueno, condicion de cierre y efecto sobre la puerta
+title Rework abierto al cerrar Inception iteracion 4 - dueno, defecto y efecto sobre la puerta
 hide empty members
-skinparam classAttributeIconSize 0
 skinparam shadowing false
-skinparam classFontStyle bold
 skinparam packageStyle rectangle
+skinparam classFontStyle bold
+skinparam noteBackgroundColor #FFFBE6
 
-class "Project Manager\nIteration Plan#F2 (lente tecnica)" as PM2T {
-  severidad : Major · consumed-defect
-  defecto : dos roadmaps y dos planes finos vigentes a la vez
-  remedia : un solo roadmap, el de nueve, y un solo plan fino, el de It-4
-  retiene_el_hito : si
-  cierra_la_lente : Reviewer, sobre la seccion unica
-}
-
-class "Project Manager\nIteration Plan#F2 (lente de gestion)" as PM2M {
-  severidad : Major · consumed-defect · ocurrencia 2
-  defecto : el plan declara preservado el SAD y cubre solo las claves de It-2
-  remedia : cabecera contra el ledger de esta revision, y O3 sin inventario
-  retiene_el_hito : si
-  cierra_la_lente : Management Reviewer, sobre el plan corregido
-}
-
-class "Project Manager\nRisk List#F2" as PMRL {
+class "Software Architect\nSoftware Architecture Document F1" as SA {
   severidad : Minor · contained-defect
-  defecto : la justificacion del Impacto 4 cita el roadmap de siete
-  remedia : la escala se justifica sin reproducir el total de iteraciones
-  retiene_el_hito : no
-  cierra_la_lente : Management Reviewer
+  defecto : la fila de atomicidad de Quality cuenta seis rutas auditadas
+            donde NFR-003 nombra cinco
+  remedia : enumerar las cinco rutas y concordar con el parrafo vecino
+  retiene_la_puerta : no
+  consume_el_defecto : el Designer que dimensiona cobertura de rastro
 }
 
-class "Software Architect\nSAD#F5" as SA {
-  severidad : Major · consumed-defect
-  defecto : la fila de Size and Performance atribuye a fichar una escritura de auditoria
-  remedia : una sola escritura en la ruta de fichar, conforme a ADR-004
-  retiene_el_hito : si
-  cierra_la_lente : Reviewer
-}
-
-class "Test Manager\nTest Evaluation Summary#F1" as TM {
+class "Test Manager\nTest Evaluation Summary F2" as TM {
   severidad : Minor · contained-defect
-  defecto : justificacion vencida y cita de CI anterior
-  remedia : criterio de entrada sin dar por pendiente lo ya confirmado
-  retiene_el_hito : no
-  cierra_la_lente : Reviewer
+  defecto : cuenta los hallazgos del ledger y relata su propia correccion
+  remedia : dejar la propiedad que la seccion enuncia, sin recuento ni relato
+  retiene_la_puerta : no
+  consume_el_defecto : ningun rol construye sobre esas frases
 }
 
-class "Lo que cierra la puerta" as GATE {
-  que : cero Major abiertos y la sancion concedida
-  quien : el ReviewCoordinator emite el veredicto
-          el stakeholder concede la sancion
-  no_es_remedio : anadir roles · recortar alcance · fijar un tope de gasto
+class "Lo que NO queda abierto" as CLOSED {
+  major_abiertos : 0
+  critical_abiertos : 0
+  cerradas_por_su_lente : 14 de 16 claves del hito
+  condicion_de_la_puerta : cumplida
 }
 
-class "Lo que NO se abre por estos defectos" as NOTOPEN {
-  change_request : ninguno — los cinco son contenido dentro del alcance
-  scope_question : ninguna — ninguno toca alcance, presupuesto,
-                   seguridad, frontera de integracion ni residencia
+class "Lo que NO se abre por estos dos defectos" as NOTOPEN {
+  change_request : ninguno - contenido dentro del alcance declarado
+  scope_question : ninguna - no tocan alcance, presupuesto, seguridad,
+                   frontera de integracion ni residencia de datos
+  reapertura_del_hito : ninguna - el Minor no retiene la puerta
 }
 
-PM2T --> GATE
-PM2M --> GATE
-SA --> GATE
-PMRL --> GATE
-TM --> GATE
-GATE --> NOTOPEN
+class "Orden de ejecucion en Elaboration It-1" as ORDER {
+  primero : el SAD, porque un rol lo lee para construir
+  despues : el informe de prueba, que nadie lo lee para construir
+  cierra : cada lente emisora, releyendo la seccion corregida
+}
 
-note right of GATE
-  De los cinco, dos son de este rol, y se cierran en
-  la misma pasada sobre el mismo documento.
+SA --> ORDER
+TM --> ORDER
+ORDER --> CLOSED
+CLOSED --> NOTOPEN
+
+note bottom of ORDER
+  El orden es de consumo, no de severidad: los dos son Minor.
+  Ninguno se corrige reabriendo el hito ni volviendo a sancionar.
 end note
 
 note bottom of NOTOPEN
-  Ningun defecto de este hito abre una Change Request:
-  los cinco son correccion de contenido dentro del
-  alcance declarado y ninguno toca una linea de alcance.
+  Los dos se corrigen en el turno siguiente de su dueno, dentro de
+  Elaboration It-1, y su correccion no altera ninguna fila de la
+  tabla de objetos de prueba ni ningun criterio de entrada.
 end note
 @enduml
 ```
 
 | Clave | Sev. | Artefacto | Dueño | Qué remedia | Qué la cierra | Quién la cierra |
 |---|---|---|---|---|---|---|
-| `Iteration Plan#F2` (lente técnica) | Major | Iteration Plan | Project Manager | Retirar la sección de roadmap y la de plan fino que no rigen, dejando un único roadmap y un único plan fino vigentes | Una sola sección de roadmap y una sola de plan fino en el documento, con las revisiones de hito y un criterio de aceptación declarado asignado a cada iteración | Lente Reviewer |
-| `Iteration Plan#F2` (lente de gestión) | Major | Iteration Plan | Project Manager | Tabla de cabecera contra el ledger de la revisión que somete el plan, y objetivo de preservación enunciado como criterio de contenido y no como inventario de artefactos | Toda clave registrada con ítem y criterio de salida, y ninguna declaración de preservación apoyada en el ledger | Lente Management Reviewer |
-| `SAD#F5` | Major | Software Architecture Document | Software Architect | La fila «Operación de fichar» de «Size and Performance» describe dos escrituras y llama a la segunda registro de auditoría; ADR-004 declara que el fichaje del empleado no produce ninguno de los dos registros. Barrido del resto de tablas de resumen contra la decisión que cada una resume | Ninguna tabla de resumen describe un comportamiento que una decisión del propio documento contradiga | Lente Reviewer |
-| `Test Evaluation Summary#F1` | Minor | Test Evaluation Summary | Test Manager | La justificación del criterio de entrada da por pendiente una confirmación que ya se produjo, y la cita de CI fija una ejecución anterior a la vigente | El criterio de entrada se sostiene sin dar por pendiente lo confirmado, y la referencia a la ejecución de CI no queda vencida | Lente Reviewer |
-| `Risk List#F2` | Minor | Risk List | Project Manager | La justificación del Impacto 4 reproduce «el roadmap de siete iteraciones del Iteration Plan» cuando el roadmap vigente es otro | La escala se justifica por lo que la banda significa para el proyecto, sin reproducir el total de iteraciones de ningún plan | Lente Management Reviewer |
+| `Software Architecture Document#F1` (lente de gestión) | Minor | Software Architecture Document | Software Architect | La fila «Atomicidad de acción y rastro» de «Quality» enumera seis rutas auditadas donde `NFR-003` nombra cinco: cuenta «la corrección o inserción de un fichaje por RRHH y las cinco acciones sobre noticias y directorio», cuando esas acciones son cuatro —publicar, editar, despublicar y asignar la categoría de un trabajador—. El párrafo que sigue a la tabla lo dice correctamente | La celda enumera las cinco rutas de `NFR-003` y concuerda con el párrafo vecino; ninguna celda de la tabla cuenta rutas o elementos sin coincidir con el requisito que la sostiene | Lente Management Reviewer, releyendo la sección corregida |
+| `Test Evaluation Summary#F2` (lente técnica) | Minor | Test Evaluation Summary | Test Manager | «Defects and Incidents» mantiene un recuento del ledger de hallazgos, cuyo dueño es otro documento, y el informe relata su propia corrección en «La fila que cambió, y por qué» y en «Conclusions» | El documento deja de contar los hallazgos del ledger y de relatar sus propias ediciones, conservando la propiedad que esas secciones enuncian. Ninguna fila de la tabla de objetos de prueba y ningún criterio de entrada cambian | Lente Reviewer, releyendo la sección corregida |
 
-**La condición de cierre de cada clave es una propiedad del contenido del artefacto, no una frase sobre su estado.** El estado vive en el ledger del hito, y este documento no lo replica: escribe la propiedad que lo cierra y la evidencia que la satisface.
+**Ninguno de los dos entra por el ledger de Change Request.** Los dos son corrección de contenido dentro del alcance declarado y ninguno toca una línea de alcance, presupuesto, seguridad, frontera de integración ni residencia de datos. El ledger de Change Request está vacío y esa ausencia es la correcta. Si el stakeholder ordenara corregirlos, esa orden sí entraría por el registro como cualquier otra, con su issue y su prioridad asignada por el Change Control Manager.
 
-**Ninguno de los cinco defectos abre una Change Request ni una duda para el stakeholder.** Los cinco son corrección de contenido dentro del alcance declarado y ninguno toca alcance, presupuesto, seguridad, frontera de integración ni residencia de datos. El ledger de Change Request no tiene ninguna entrada abierta, y esa ausencia es la correcta.
+**Ninguno de los dos retiene la puerta, y no la retuvieron antes de la sanción.** Ambos constaban con su defecto literal dentro de la pregunta de sanción, de modo que la concesión se dio con ellos a la vista. El Minor es, por definición del proceso, el defecto que se queda dentro de su artefacto. Se corrige en el turno siguiente de su dueño, el Software Architect primero por orden de consumo —su celda la lee quien dimensiona la cobertura de rastro— y el Test Manager después.
+
+**El rework de la fase está ejecutado.** Los seis Major que el hito acumuló en cuatro iteraciones están cerrados y verificados contra el contenido persistido por las lentes que los emitieron, y siete de los nueve Minor también. La orden del stakeholder de las iteraciones 2 y 3 —corregir los Major para poder avanzar fase y los Minor si se pueden— está cumplida sin haber movido una línea de alcance declarado, que es la condición que puso a su aceptación de riesgos (CON-009 y la concesión de STK-001).
+
