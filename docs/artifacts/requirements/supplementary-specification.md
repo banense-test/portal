@@ -287,6 +287,22 @@ end note
 
 **Ninguna categoría queda vacía, y ninguna se rellena con una cifra que nadie declaró.** Las tres categorías donde un documento de este tipo suele inventar —Performance, Reliability y Supportability— declaran cada una su ausencia con su motivo: SS-P-04 para el tiempo de descarga del CSV, SS-R-08 para el objetivo de recuperación, y la sección Supportability remite a Infraestructura por CON-016, CON-017 y CON-020 en lugar de fijar un objetivo de disponibilidad que el proyecto no posee.
 
+### Cuántas noticias pueden estar destacadas a la vez
+
+Como mucho una. Esta sección existe porque la ficha del banner (SS-U-09) declara qué se ve y no cuántas marcas caben, y sin esa respuesta UC-005 y UC-006 no tienen un desenlace que el Tester pueda verificar.
+
+La exclusión declarada prohíbe «regla alguna que destaque una noticia por su cuenta: ni la más reciente, ni la más leída, ni fecha de caducidad del banner». Si dos noticias pudieran estar marcadas a la vez, alguien tendría que elegir cuál ocupa el banner, y esa elección sería precisamente la regla que el alcance excluye. La única lectura que no la exige es que **marcar una noticia como destacada sustituya a la que lo estaba**: el banner muestra la noticia que RRHH marcó en último lugar, y ninguna más.
+
+Tres consecuencias que el Tester verifica:
+
+| # | Consecuencia | Caso de uso |
+|---|---|---|
+| 1 | Marcar una noticia como destacada retira el destacado de cualquier otra, en la misma transacción | UC-005, UC-006 |
+| 2 | Quitar el destacado de la única noticia que lo llevaba deja el banner fuera, y no aparece ninguna otra | UC-006, UC-007 |
+| 3 | Despublicar la noticia destacada retira el banner junto con la noticia; el portal no promociona la siguiente | UC-007, UC-002 |
+
+Esto es una consecuencia de una restricción declarada y no una decisión del equipo: no se eleva al stakeholder como pregunta y no necesita confirmación.
+
 ## Usability
 
 | ID | Requisito | Origen |
