@@ -7,19 +7,17 @@
 - **Milestone Target:** LCO — no alcanzado; este registro no declara cerrado ningún hito ni ninguna iteración
 
 ### Business Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I3 -->
 
-<!-- review: Inception I1 / BusinessReviewer -->
+<!-- review: Inception I3 -->
 
 - **Phase:** Inception
-- **Status:** Revisión de la lente de negocio emitida — esta lente no declara cerrado ningún hito ni ninguna iteración
+- **Status:** Revisión de hito LCO emitida desde la lente de negocio — veredicto BR-OK-INACTIVE; este documento no declara cerrado ningún hito ni ninguna iteración
 - **Milestone Target:** LCO — no alcanzado; el veredicto del hito lo emite el ReviewCoordinator
-- **Iteración y ciclo:** Inception, iteración 1, ciclo 1
-- **Lente:** Business Reviewer — veredicto de aplicabilidad de Business Modeling y, si aplica, auditoría de sus artefactos
-- **Tipo de revisión:** Revisión de hito (LCO) por el criterio de aplicabilidad de disciplina, tras leer la clasificación §4 registrada y las cuatro fuentes donde Business Modeling dejaría rastro
-- **Artefactos revisados desde esta lente:** Development Case, Vision, Use-Case Model, Supplementary Specification — más la clasificación de disciplina registrada por el Process Engineer
-- **Veredicto de esta lente:** BR-OK-INACTIVE — disciplina no aplicable, sin hallazgos
-- **Hallazgos de esta lente en esta iteración:** 0 Critical, 0 Major, 0 Minor, 0 Info
+- **Iteración y ciclo:** Inception, iteración 3, ciclo 1
+- **Lente:** Business Reviewer — aplicabilidad de Business Modeling y, si aplica, auditoría de sus artefactos
+- **Tipo de revisión:** Lifecycle Milestone Review (LCO) por el criterio de aplicabilidad de disciplina
+- **Hallazgos de esta lente en esta iteración:** 0 Critical, 0 Major, 0 Minor, 1 Info
 
 ### Management Reviewer lens
 <!-- review: Inception I2 -->
