@@ -507,29 +507,28 @@ end note
 **Lo que no se reporta, y por qué.** No se reporta velocidad por iteración —el sistema no la registra y sólo se miden fases cerradas—, ni tasa de éxito de prueba —el esfuerzo de prueba de esta iteración no ejecutó nada del producto, y una tasa sobre cero ejecuciones es una ausencia, no un cero—, ni ningún tamaño de trabajo en persona-semana, persona-día o puntos: esa unidad no la produce este sistema, y el plan fino de esta iteración no lleva tamaño en ningún ítem. Tampoco se reporta eficiencia de eliminación de defectos: exigiría defectos hallados en prueba frente a defectos hallados en revisión, y en Inception no se ejecuta prueba de producto.
 
 ## Test Results
-**Nada del producto se ha ejecutado en esta iteración.** Inception no entrega un ejecutable, esta iteración corrige documentos y la misión de evaluación no pedía ejecución. Ningún caso de uso está implementado, ningún escenario de AC-001 a AC-005 se ha ejecutado y NFR-001 no se ha medido. Declarar lo contrario sería declarar verificado lo que nadie ha ejecutado.
+**Nada del producto se ha ejecutado en esta iteración.** Inception no entrega un ejecutable, esta iteración corrige documentos y la misión de evaluación no pedía ejecución. Ningún escenario de AC-001 a AC-005 se ha ejecutado y NFR-001 no se ha medido.
 
 Lo que sí existe como evidencia de ejecución es la CI del proyecto, y no es evidencia de que el producto funcione: compila un árbol en el que todavía no hay proyecto de prueba.
 
 ```plantuml
 @startuml
-title Lo ejecutado y lo no ejecutado en Inception iteracion 3 — la diferencia entre una ausencia y un cero
+title Lo ejecutado y lo no ejecutado en Inception iteracion 4 - la diferencia entre una ausencia y un cero
 hide empty members
-skinparam classAttributeIconSize 0
 skinparam shadowing false
-skinparam classFontStyle bold
 skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
 
-package "Ejecutado — evidencia observada" {
-  class "CI del proyecto\nrun 47142641989 · success · main · 943f2958" as CI {
+package "Ejecutado - evidencia obserwada" {
+  class "CI del proyecto\nrun 47153986755 · success · main · a7ea815c" as CI {
     que_prueba : que el arbol de src y tests compila
     que_no_prueba : ningun proyecto de prueba bajo tests
   }
 }
 
-package "No ejecutado — y por que no es un cero" {
+package "No ejecutado - y por que no es un cero" {
   class "Escenarios de AC-001 a AC-005\nninguno ejecutado" as AC {
-    razon : no hay ejecutable — Inception no entrega producto
+    razon : no hay ejecutable - Inception no entrega producto
     lectura : una tasa sobre cero ejecuciones es una ausencia
   }
   class "NFR-001 · umbrales de 3 s y 1 s\nno medidos" as NFR {
@@ -561,16 +560,16 @@ end note
 
 | Qué | Estado en esta iteración | Lectura correcta |
 |---|---|---|
-| CI del proyecto | Verde: run 47142641989, `success`, `main`, commit `943f2958` | El árbol compila. No es evidencia de que el producto funcione: no hay producto |
+| CI del proyecto | Verde: run 47153986755, `success`, `main`, commit `a7ea815c`, 2026-12-03T16:44:06Z | El árbol compila. No es evidencia de que el producto funcione: no hay producto |
 | Escenarios de AC-001 a AC-005 | Ninguno ejecutado | Una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia |
 | NFR-001 — 3 s de carga y 1 s de fichaje | No medido | Ningún umbral declarado se declara cumplido en Inception |
 | Registro de defectos del SCM | Vacío | Mide la ausencia de pruebas, no la ausencia de defectos |
-| Objeto de prueba de los 15 requisitos declarados | Quince filas con el componente que responde por cada requisito; NFR-002 **Parcial**, con la ventana L–V 7:00–19:00 atribuida al parque (CON-016) | Es la aportación sostenida de la disciplina de prueba: cada requisito tiene el elemento que responde por él, no solo la declaración de que es verificable |
+| Objeto de prueba de los requisitos declarados | Quince filas con el componente que responde por cada requisito; NFR-002 **Parcial**, con la ventana L–V 7:00–19:00 atribuida al parque (CON-016) | Es la aportación sostenida de la disciplina de prueba: cada requisito tiene el elemento que responde por él, no solo la declaración de que es verificable |
 | BG-001, BG-002, BG-003 | Fuera del esfuerzo de prueba | BG-001 no tiene línea base declarada; BG-002 y BG-003 se observan en producción a lo largo del tiempo |
 
-**Los cinco defectos que la revisión registró no son defectos del esfuerzo de prueba.** Son defectos de contenido de los documentos que los contienen, tienen dueño distinto y se cierran en el ledger de hallazgos. Uno solo se registró contra el Test Evaluation Summary —`Test Evaluation Summary#F1`, una justificación vencida y una cita de CI anterior— y es Minor: no lo consume ningún rol para construir y de él no depende ningún criterio de salida.
+**Ninguno de los dos defectos abiertos al cerrar la iteración es un defecto del esfuerzo de prueba.** Son defectos de contenido de los documentos que los contienen: `SAD#F1` del Software Architect y `Test Evaluation Summary#F2` del Test Manager, los dos Minor, los dos con remedio escrito en el hallazgo. `Test Evaluation Summary#F1` —el anclaje vencido y la cita de CI anterior— se cerró en esta iteración.
 
-**La consecuencia para la planificación de Elaboration It-1 sigue siendo concreta y no es una cifra.** El arnés —emisor OIDC de prueba, directorio de prueba con huecos de puesto y extensión, y un proyecto de prueba que la CI ejecute— es la entrada de la primera ejecución, y sin él la prueba se declara bloqueada y se escala. Ninguna de las tres piezas está hoy en pie y ninguna es un bloqueo de este hito: el incremento de esta iteración es el baseline corregido, no un ejecutable.
+**La consecuencia para la planificación de Elaboration It-1 es concreta y no es una cifra.** El arnés —emisor OIDC de prueba, directorio de prueba con huecos de puesto y extensión, y un proyecto de prueba que la CI ejecute— es la entrada de la primera ejecución, y sin él la prueba se declara bloqueada y se escala. Ninguna de las tres piezas está hoy en pie y ninguna es un bloqueo de este hito: el incremento de esta iteración es el baseline corregido, no un ejecutable. Las tres son entrada de Elaboration It-1 y su ausencia es el primer riesgo de ejecución de esa iteración, no de ésta.
 
 ## External Changes
 Ninguno de los cambios externos que siguen es una decisión de alcance: el alcance declarado no se ha tocado, y ningún defecto del hito abre una Change Request.
