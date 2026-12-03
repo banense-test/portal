@@ -29,20 +29,20 @@
 - **Milestone Target:** LCO — no alcanzado; esta revisión no declara cerrado ningún hito
 
 ### Review Coordinator lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
 - **Phase:** Inception
-- **Status:** Consolidación del hito emitida — veredicto LCO NO ALCANZADO; este documento no declara cerrado ningún hito ni ninguna iteración
+- **Status:** Consolidación de hito emitida — veredicto LCO NO ALCANZADO; este documento no declara cerrado ningún hito ni ninguna iteración
 - **Milestone Target:** LCO — no alcanzado
-- **Iteración y ciclo:** Inception, iteración 2, ciclo 1
-- **Lente:** Review Coordinator — consolidación del ledger, de la cadencia y de la efectividad; no evalúa la calidad de los artefactos
-- **Tipo de revisión:** Lifecycle Milestone Review (LCO). Dentro de él se sostienen el Project Approval Review y el Project Planning Review, que no se calendarizan como eventos separados ni como ítem de trabajo de otro rol
-- **Lentes que ejecutaron esta revisión:** Technical/Reviewer, Business/BusinessReviewer, Management/ManagementReviewer — las tres convocadas ejecutaron y sus hallazgos constan en sus propios bloques
-- **Lentes inactivas:** ninguna de las tres convocadas quedó inactiva
+- **Iteración y ciclo:** Inception, iteración 3, ciclo 1
+- **Lente:** Review Coordinator — consolidación del ledger, arbitraje de conflictos entre lentes, precedencia del rework, cadencia y efectividad; no evalúa la calidad de los artefactos
+- **Tipo de revisión:** Lifecycle Milestone Review (LCO). Dentro de él se sostienen el Project Approval Review y el Project Planning Review, que no se calendarizan como evento separado ni como ítem de trabajo de otro rol
+- **Lentes que ejecutaron:** Technical/Reviewer, Business/BusinessReviewer, Management/ManagementReviewer — las tres convocadas ejecutaron y sus bloques constan en este documento
+- **Lentes inactivas:** ninguna
 - **Artefactos revisados:** 11 de 11 persistidos — cobertura 100 %
-- **Hallazgos del hito (iteraciones 1 y 2):** 0 Critical, 4 Major, 5 Minor, 0 Info — 9 emitidos, 6 cerrados en esta iteración, 3 abiertos (2 Major, 1 Minor)
+- **Ledger del hito (iteraciones 1 a 3):** 14 claves — 0 Critical, 6 Major, 7 Minor, 1 Info; 8 cerradas por su lente, 6 abiertas (3 Major, 2 Minor, 1 Info)
 - **Stakeholder sanction: REFUSED**
 - **Stakeholder confirmation: CONFIRMED**
 - **Veredicto de este documento:** LCO NO ALCANZADO — auto-iteración de la fase requerida
