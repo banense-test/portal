@@ -71,8 +71,9 @@ note right of MAIN
   los artefactos y los documentos de repositorio
   se commitean en main por su propietario.
   Desde Elaboration, main solo recibe fusiones
-  del Integrator, salvo los documentos de
-  repositorio, que su dueno commitea directo.
+  del Integrator para el codigo, mas los
+  artefactos y los documentos de repositorio,
+  que su dueno commitea directo.
   El estado de main se lee de las herramientas:
   este diagrama no lo registra.
 end note
@@ -91,7 +92,7 @@ end note
 | `hotfix/{issue-id}` | Transition | La corrección urgente de la issue que la autoriza | `main` | Implementer |
 | `chore/{tema}` | Cualquiera | Mantenimiento no funcional: CI, esta estrategia, configuración del repositorio | `main` | Su dueño |
 
-`{n}` es el número de iteración de la fase, tal como lo fija el Iteration Plan: Elaboration `E1` y `E2`, Construction `C1` y `C2`, Transition `T1`. `{Rnnn}` y `{UCnnn}` se copian del Risk List y del Use-Case Model; nunca se componen en el nombre. Un nombre en minúsculas, un guion bajo, un espacio o una abreviatura inventada incumple la convención y se trata como el apartado 6 describe.
+`{n}` es el número de iteración **dentro de su fase**, contado desde `1` al abrir cada fase. Cuántas iteraciones tiene cada fase y cómo se reparten no se escribe aquí: lo fija el Iteration Plan, que es su dueño, y esta estrategia no reproduce esa cifra porque envejecería con cada revisión del plan. `{Rnnn}` y `{UCnnn}` se copian del Risk List y del Use-Case Model; nunca se componen en el nombre. Un nombre en minúsculas, un guion bajo, un espacio o una abreviatura inventada incumple la convención y se trata como el apartado 6 describe.
 
 **Por qué Elaboration nombra riesgos y Construction nombra casos de uso.** Una rama dice qué unidad de planificación está ejecutando. En Elaboration la unidad es el riesgo: el prototipo arquitectónico es evolutivo y se convierte en la base de Construction, así que su rama lleva el riesgo que retira. En Construction la unidad es el caso de uso. Un nombre que no permita ver a cuál de las dos sirve no dice nada.
 
@@ -107,7 +108,7 @@ end note
 
 ### 2.3 Invariantes entre fases
 
-1. **Solo el Integrator escribe `iteration/*` y `release/*`, y desde Elaboration es la única vía por la que un cambio de código llega a `main`.** Ningún otro rol publica en esas ramas. Es lo que hace que el estado de una rama de integración signifique algo. Hay dos excepciones, ambas ya descritas arriba y ninguna de ellas código fuente: en Inception cada dueño commitea su artefacto y su documento de repositorio en `main`, porque no hay rama de iteración que integrar (§2.2); y en cualquier fase el dueño de un documento de repositorio lo commitea directo a `main` (invariante 7).
+1. **Solo el Integrator escribe `iteration/*` y `release/*`, y desde Elaboration es la única vía por la que un cambio de código llega a `main`.** Ningún otro rol publica en esas ramas. Es lo que hace que el estado de una rama de integración signifique algo. Hay dos excepciones, y ninguna de ellas es código fuente: **el dueño de un artefacto RUP lo commitea directo a `main` en toda fase** —en Inception porque no hay rama de iteración que integrar (§2.2), y desde Elaboration porque un artefacto no es código y ninguna pull request de código lo revisa—; y **el dueño de un documento de repositorio lo commitea directo a `main`** en cualquier fase (invariante 7). Las dos excepciones son auditables por la familia del ítem, no por la fase en que se commiteó, y es lo que la comprobación de autoría del apartado 6 verifica.
 2. **Una rama de trabajo no se fusiona sin pull request `APPROVED`.** El Code Reviewer abre la pull request; el Integrator lee el estado consolidado antes de fusionar.
 3. **`ready-for-review` es el relevo Implementer → Code Reviewer.** Se pone sobre la rama, no sobre la issue, y no abre ninguna pull request: abrirla es acción del Code Reviewer.
 4. **La fusión es un commit de fusión, nunca un fast-forward ni un squash.** El commit de fusión conserva el padre que la pull request revisó, y por eso la etiqueta puede señalar un commit cuya revisión es demostrable.
@@ -140,7 +141,7 @@ skinparam stateBackgroundColor #F5F5F5
 
 [*] --> Integracion
 state "Integracion en la rama de iteracion\niteration/En o iteration/Cn" as Integracion
-state "Solo trabajo APPROVED\nentra en la rama de integracion" as Integracion {
+state "Solo trabajo APPROVED\nentra en la rama de integracion" as Work {
 }
 
 Integracion --> CierreDeIteracion : el Integrator abre\nel PR de cierre
@@ -220,24 +221,24 @@ state "Inception\nsin linea base de producto" as Inception {
 }
 
 state "Elaboration\nuna etiqueta por iteracion" as Elaboration {
-  Elaboration : vigilar que solo el Integrator escribe\niteration/En y main
+  Elaboration : vigilar que solo el Integrator escribe iteration/En y el codigo de main
   Elaboration : verificar compuertas al cierre de cada iteracion
-  Elaboration : escribir la etiqueta del apartado 3\ncon el patch en 1
+  Elaboration : escribir la etiqueta del apartado 3 con el patch en 1
 }
 
 state "Construction\nuna etiqueta por iteracion" as Construction {
   Construction : vigilar feature/Cn-UCnnn-* sobre iteration/Cn
   Construction : verificar compuertas al cierre de cada iteracion
-  Construction : escribir la etiqueta del apartado 3\ncon el patch en 1
+  Construction : escribir la etiqueta del apartado 3 con el patch en 1
 }
 
 state "Transition\nuna etiqueta por fase" as Transition {
-  Transition : vigilar hotfix/issue-id desde main\ncon revision expresa
+  Transition : vigilar hotfix/issue-id desde main con revision expresa
   Transition : verificar compuertas al cierre de la fase
-  Transition : escribir la etiqueta del apartado 3\ncon el patch en 1
+  Transition : escribir la etiqueta del apartado 3 con el patch en 1
 }
 
-Inception --> Elaboration : cierre de Inception\nsin etiqueta de linea base
+Inception --> Elaboration : cierre de Inception sin etiqueta de linea base
 Elaboration --> Construction : LCA
 Construction --> Transition : IOC
 Transition --> [*] : PR
@@ -336,7 +337,7 @@ La auditoría comprueba que lo etiquetado es lo aprobado, no que el producto fun
 | Pedigree de la etiqueta | ¿La pull request del commit etiquetado está `APPROVED`? | Estado consolidado de revisión de la pull request | Issue `severity:blocker` + `nature:defect` + `missing-approval` |
 | Construcción de la etiqueta | ¿El CI de `main` está verde en el commit etiquetado? | Estado de construcción de `main` | Issue `severity:blocker` + `nature:defect` + `ci-broken-on-main` |
 | Nombres | ¿Toda rama nueva sigue el apartado 2.1? | Listado de ramas y pull requests | Issue `severity:minor` + `nature:defect` + `naming-violation` |
-| Autoría de la rama | ¿Solo el Integrator ha escrito `iteration/*` o `release/*`, y ha llegado a `main` algo que no sea una fusión suya, un commit de dueño de Inception o un documento de repositorio de su dueño? (§2.3) | Historia de la rama | Issue `severity:blocker` + `nature:defect` |
+| Autoría de la rama | ¿Solo el Integrator ha escrito `iteration/*` o `release/*`? ¿Y todo lo que ha llegado a `main` pertenece a una de las tres familias que lo alcanzan: una fusión suya, un artefacto de su dueño o un documento de repositorio de su dueño? (§2.3) | Historia de la rama | Issue `severity:blocker` + `nature:defect` |
 | Contenido prohibido | ¿Hay un valor real de emisor, secreto o host LDAP, o datos de producción, en un ítem del repositorio? | El ítem, y el registro de la revisión que lo aprobó | Issue `severity:major` + `nature:defect` |
 | Integridad del ítem | ¿El ítem que la línea base congela es el que la revisión aprobó? | Comparación del commit etiquetado con la pull request | Issue `severity:blocker` + `nature:defect` + `release-blocker` si es una entrega |
 | Grafía de la etiqueta | ¿La etiqueta escrita sigue la convención del apartado 3, sin otra grafía? | Nombre y mensaje de la etiqueta | Issue `severity:minor` + `nature:defect` + `naming-violation` |
@@ -353,6 +354,7 @@ La auditoría comprueba que lo etiquetado es lo aprobado, no que el producto fun
 | Estado de una petición de cambio y decisiones del comité | Change Control Manager |
 | Topología de despliegue, nodos y prerrequisitos de entrega | `docs/DEPLOYMENT_STRATEGY.md`, del Deployment Manager |
 | Convenciones de código, de prueba y de interfaz | `docs/CONTRIBUTING.md`, del Process Engineer |
+| Cuántas iteraciones tiene cada fase y cómo se reparten | Iteration Plan, del Project Manager |
 | Backup y restauración | Práctica de servidores del Equipo de Infraestructura (CON-020) |
 | Alcance, requisitos y criterios de aceptación | Vision, Use-Case Model y Supplementary Specification |
 
