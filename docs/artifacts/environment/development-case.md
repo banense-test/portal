@@ -5,14 +5,13 @@
 - **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
 
 ## Tailoring Overview
-
 ### Base y alcance de esta adaptación
 
 Este Development Case declara **únicamente los deltas** del proyecto Portal sobre la línea base IARI del Development Case. El roster de 26 roles, los 16 artefactos CORE con su propietario y los 6 OPTIONAL con su condición de disparo son los de la línea base: no se reproducen aquí, no se reasignan y no se omiten. Reasignar la propiedad de un CORE, suprimir un CORE o fusionar dos roles sería una redefinición del proceso, no una adaptación, y este documento no la hace.
 
 ### Línea base de la organización (Inception, iteración 1)
 
-Lo que existe hoy, observado en el repositorio `portal`: `README.md`, el diseño a medida `docs/inputs/employee-portal-design.html` ya subido (CON-019), y los marcadores de posición de `docs/artifacts/`, `src/`, `tests/` y `.github/workflows/`. Ningún rol ha producido todavía un artefacto: este Development Case es el primero.
+Lo que existe hoy en el repositorio `portal`: `README.md`, el diseño a medida `docs/inputs/employee-portal-design.html` que el stakeholder declara subido (CON-019), y la estructura de carpetas para artefactos, código fuente y pruebas. Ningún rol ha producido todavía un artefacto: este Development Case es el primero.
 
 Las cuatro capacidades que el proceso debe aportar a esta organización, y que gobiernan toda la adaptación:
 
