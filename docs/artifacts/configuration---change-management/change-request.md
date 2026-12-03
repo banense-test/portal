@@ -156,7 +156,6 @@ end note
 ```
 
 ## Impact Analysis
-
 El análisis de impacto es obligatorio antes de aprobar, y tiene cuatro partes que no se separan: **qué artefactos y qué elementos** cambian, **qué coste** tiene, **qué efecto en el calendario** tiene, y **qué dictamen de arquitectura** exige. Un CR aprobado sin las cuatro es un CR aprobado a ciegas.
 
 ### Cómo se mide el impacto
@@ -176,92 +175,6 @@ El análisis de impacto es obligatorio antes de aprobar, y tiene cuatro partes q
 3. **Sin traza.** Si el cambio no traza a un elemento declarado del Work Order —`FR-`, `NFR-`, `CON-`, `AC-`, `BG-`—, no entra como requisito: se cierra `cr:rejected` y, si es una adición no declarada, se registra como `[RECOMMENDATION — requires CR]` en el artefacto que corresponda.
 4. **Trabajo de otra fase.** Si el cambio es trabajo que el proceso ejecuta en una fase posterior, se abre de todos modos con su rol dueño, y el cuerpo nombra la fase y la iteración en que se ejecuta. Ni un plan ni un CR adelantan trabajo que el proceso no corre en esta fase.
 5. **Aprobado a mitad de iteración.** Entra en la iteración siguiente, salvo que su prioridad sea `critical` o `high`.
-
-### Ciclo de vida y flujo de control
-
-```plantuml
-@startuml
-title Change Request — una issue, un ciclo de vida; el CCM es el portero de cada transicion
-
-state "new\nissue abierta, sin etiquetar" as NEW
-state "logged\ncr:logged" as LOGGED
-state "approved\ncr:approved + assigned:<rol>" as APPROVED
-state "complete\ncr:complete" as COMPLETE
-state "rejected\ncr:rejected" as REJECTED
-
-[*] --> NEW : cualquier rol reporta un defecto\nsobre un artefacto o pide un cambio en el
-NEW --> LOGGED : CCM la registra como CR\n(change-request + cr:logged,\nseveridad declarada por quien la abre)
-LOGGED --> APPROVED : analisis de impacto completo\n+ prioridad asignada por el CCM\n+ dictamen del Software Architect si toca arquitectura
-LOGGED --> REJECTED : repite otra issue abierta /\nla correccion ya esta en el artefacto /\nno traza a un elemento declarado
-APPROVED --> COMPLETE : el CCM lee el artefacto destino\ny verifica la correccion
-COMPLETE --> [*]
-REJECTED --> [*]
-
-note right of LOGGED
-  No se aprueba nada sin analisis de impacto:
-  artefactos y elementos afectados, coste,
-  calendario y dictamen de arquitectura
-  cuando el cambio la toca.
-end note
-note bottom of APPROVED
-  La aprobacion nombra el rol dueno del
-  artefacto destino y la iteracion en que el
-  trabajo se ejecuta. Aprobado a mitad de
-  iteracion entra en la SIGUIENTE, salvo
-  que sea critico o de alta prioridad.
-end note
-@enduml
-```
-
-```plantuml
-@startuml
-title Control de cambios — lo que el CCM ejecuta cada iteracion
-
-skinparam ActivityBackgroundColor #F5F5F5
-skinparam ActivityDiamondBackgroundColor #FDF6E3
-skinparam shadowing false
-
-start
-:Listar las issues abiertas del SCM\ny los artefactos del proyecto;
-
-while (¿queda una issue abierta sin etiqueta change-request?) is (si)
-  if (¿repite otra issue abierta\nsobre el mismo artefacto y el mismo cambio?) then (si)
-    :cr:rejected y cerrada\n— cuerpo anotado con «Duplicate of #N»;
-  else (no)
-    :Leer el artefacto y la seccion que la issue nombra;
-    if (¿el cambio ya esta en ese contenido?) then (si)
-      :cr:complete y cerrada\n— cuerpo anotado con el artefacto y la seccion;
-    else (no)
-      :Tomar el rol dueno del artefacto\nen el Development Case §Roles and Ownership;
-      if (¿el proceso ejecuta este trabajo en esta fase?) then (si)
-        :cr:approved + assigned:<rol>\n— cuerpo anotado con fecha y rol dueno;
-      else (no)
-        :cr:approved + assigned:<rol>\n— el cuerpo nombra la fase en que el proceso lo ejecuta;
-      endif
-    endif
-  endif
-endwhile (no)
-
-while (¿queda un CR aprobado en una iteracion anterior?) is (si)
-  :Leer el artefacto destino y la seccion que nombra;
-  if (¿correccion verificada?) then (si)
-    :cr:complete, cerrada\n— cuerpo anotado con el artefacto y la seccion;
-  else (no)
-    :Sigue abierto: su dueno lo lee\nen el ledger la iteracion siguiente;
-  endif
-endwhile (no)
-
-:Escribir la seccion «Decisions and Status»\ndel artifact Change Request:\nuna fila por CR abierto con su rol dueno;
-stop
-
-note right
-  Una sola issue por CR, de cr:logged a cr:complete.
-  Aprobar, analizar el impacto, dictaminar y
-  cerrar son transiciones de etiqueta sobre esa
-  misma issue, nunca issues nuevas.
-end note
-@enduml
-```
 
 ## Decisions and Status
 **Ningún Change Request abierto.** Esta tabla es la única lista de trabajo pendiente por cambio: una fila por issue abierta, con el rol que la tiene.
