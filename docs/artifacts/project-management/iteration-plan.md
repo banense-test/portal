@@ -4,21 +4,19 @@
 - **Milestone Target:** LCO — no alcanzado; el veredicto de la re-sanción es del ReviewCoordinator y este documento no lo declara
 
 ## Iteration Objectives
-
-**Iteración en curso: Inception, iteración 1.** Es la iteración que establece el proyecto: qué se va a construir, con qué riesgos y sobre qué arquitectura candidata. No entrega código ejecutable y no lo pretende — en Inception el incremento verificable es el **baseline de requisitos, la lista de riesgos clasificada y la arquitectura candidata**, sobre los que el hito LCO decide si el proyecto es viable.
+**Iteración en curso: Inception, iteración 2.** Es la iteración que cierra el hito que la primera no pudo cerrar: corrige los seis hallazgos abiertos del baseline y vuelve a someter la sanción de avance al stakeholder. No entrega código ejecutable y no lo pretende — en Inception el incremento verificable es el **baseline de requisitos, la lista de riesgos clasificada y la arquitectura candidata**, corregidos donde la revisión encontró defecto.
 
 Los objetivos, en el orden en que se persiguen:
 
 | # | Objetivo | Por qué en esta iteración y no después |
 |---|---|---|
-| O1 | Poner el proceso en vigor: Development Case y contrato de contribución | Sin adaptación publicada ningún rol sabe qué leyes aplican a su trabajo. Es la entrada de todo lo demás |
-| O2 | Fijar el baseline de requisitos: Vision, Use-Case Model y Supplementary Specification, con los 10 casos de uso identificados y los arquitectónicamente significativos especificados | El alcance de cada iteración posterior se selecciona por caso de uso; sin el modelo no hay unidad de planificación |
-| O3 | Levantar y clasificar los riesgos, con estrategia y, donde la magnitud lo exige, la aceptación del stakeholder | El orden de las iteraciones lo dicta el riesgo. Un riesgo sin clasificar no ordena nada |
-| O4 | Trazar el roadmap grueso de las seis iteraciones y las cuatro revisiones de hito | El stakeholder necesita saber a qué se está comprometiendo el proyecto antes de aprobarlo |
-| O5 | Producir la arquitectura candidata | Es la entrada del Software Architect en Elaboration; sin ella la primera iteración de Elaboration empieza en frío |
-| O6 | Levantar el entorno de build y las estrategias de ramas, despliegue y control de cambios | Un proyecto sin CI y sin estrategia de ramas no puede integrar nada en la iteración siguiente |
+| O1 | Cerrar los dos hallazgos Major que retienen el hito: `SAD#F1` (todo requisito declarado con elemento que lo realiza en la tabla de traza) e `Iteration Plan#F1` (que el plan afirme del riesgo lo mismo que el Risk List) | La sanción de avance se negó por ellos. Ningún rol consume la tabla de trazabilidad del SAD ni la selección de casos de uso de Elaboration sobre una promesa que el registro desmiente |
+| O2 | Cerrar los cuatro hallazgos Minor mientras se corrige lo anterior | Los cuatro son correcciones de lectura de sus propios documentos y viajan a Elaboration si no se cierran aquí, donde habría que cerrarlos igualmente. El stakeholder ordenó corregirlos en lo posible |
+| O3 | Preservar sin reabrir el baseline que ningún hallazgo alcanza: Development Case, Vision, Use-Case Model, Supplementary Specification, Test Evaluation Summary y Change Request | Reescribir lo que no tiene defecto es retrabajo y contamina el historial. El principio acumulativo de RUP exige evolucionar donde hay hallazgo y preservar donde no lo hay |
+| O4 | Volver a someter la sanción de hito sobre la evidencia corregida | La sanción es afirmativa y no se presume por haber corregido los defectos: se solicita de nuevo y el ReviewCoordinator emite el veredicto |
+| O5 | Sostener el entorno de build y las estrategias de ramas, despliegue y control de cambios sobre el baseline corregido | Un baseline corregido que no compila ni tiene estrategia de integración no es un baseline: la revisión de hito se celebra sobre el repositorio, no sobre los documentos solos |
 
-**No es objetivo de esta iteración** implementar ningún caso de uso, ni medir NFR-001, ni verificar ningún criterio de aceptación con un empleado real. Nada del alcance se construye antes de que la arquitectura candidata exista.
+**No es objetivo de esta iteración** implementar ningún caso de uso, ni medir NFR-001, ni verificar ningún criterio de aceptación con un empleado real, ni añadir alcance. Nada del alcance se construye antes de que la arquitectura candidata quede aprobada, y la iteración no compra alcance nuevo: compra el cierre del hito.
 
 ## Plan and Milestones
 ### Hitos y criterios de salida
