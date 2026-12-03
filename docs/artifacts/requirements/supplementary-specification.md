@@ -208,7 +208,6 @@ deactivate P
 | SS-S-06 | Todo el trabajo de construcción y de prueba se hace contra un emisor OIDC de prueba y un directorio de prueba que el equipo controla. El directorio de prueba incluye entradas con puesto y extensión vacíos desde la primera ejecución | CON-014, R001 |
 
 ## Design Constraints
-
 | ID | Restricción | Categoría | Origen |
 |---|---|---|---|
 | SS-D-01 | Backend: .NET 10, API REST | Plataforma | CON-001 |
@@ -219,8 +218,9 @@ deactivate P
 | SS-D-06 | El despliegue sitúa Keycloak y AD **dentro** de la red corporativa. El redirect OIDC es una llamada dentro de la red; nada del login cruza la frontera corporativa y el login funciona sin línea a internet. Una vista de despliegue que ponga Keycloak en un nodo en la nube contradice CON-005 | Arquitectura | CON-005 |
 | SS-D-07 | No hay migración de datos: el portal arranca vacío y registra fichajes desde el arranque en adelante. El Excel histórico no se importa | Regla de negocio | CON-018 |
 | SS-D-08 | No hay tope de gasto en tokens para el proyecto y el equipo no debe fijar ninguno. El alcance declarado nunca se recorta ni se aplaza para caber en una estimación | Operación | CON-009 |
+| SS-D-09 | El portal no implementa PWA, service worker, app instalable ni caché de cliente del directorio o de las noticias. La única tolerancia a la falta de red es el reintento del fichaje de UC-001 (SS-R-06) y la única escritura en el cliente es la pulsación pendiente (SS-I-05). Cualquier diseño que introduzca una caché local de otro dato contradice el alcance | Arquitectura | Alcance — exclusión del modo offline |
 
-**Una restricción por ausencia, que conviene escribir.** El portal no implementa PWA, service worker, app instalable ni caché de cliente del directorio o de las noticias. La única tolerancia a la falta de red es el reintento del fichaje de UC-001. Cualquier diseño que introduzca una caché local de otro dato contradice el alcance.
+**Una restricción por ausencia, y por eso lleva identificador.** SS-D-09 no describe algo que el portal hace, sino algo que el portal no hace; es la que un diseño entusiasta rompe primero, añadiendo una caché de directorio «para que vaya más rápido». Sin número, nadie la cita al revisar.
 
 ### Restricciones transversales incluidas desde cada caso de uso
 
