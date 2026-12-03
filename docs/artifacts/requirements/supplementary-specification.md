@@ -299,7 +299,6 @@ end note
 ```
 
 ## Interfaces
-
 | ID | Interfaz | Dirección | Contrato declarado | Origen |
 |---|---|---|---|---|
 | SS-I-01 | Keycloak, protocolo OIDC | Portal → Keycloak | Redirección al login, validación del token, lectura de roles de los claims. Un cliente OIDC ya registrado y sus credenciales en manos del equipo, así que el login se puede probar desde el primer día | CON-004, STK-003 |
@@ -307,6 +306,55 @@ end note
 | SS-I-03 | Navegador corporativo | Empleado y RRHH → Portal | Chrome y Edge actuales. Solo desde la red corporativa | CON-011, CON-010 |
 | SS-I-04 | Descarga del informe mensual | Portal → RRHH | Fichero CSV con las marcas en hora local de Europe/Madrid, cubriendo el mes natural completo | FR-002 |
 | SS-I-05 | Almacenamiento del navegador | Página de fichaje → `localStorage` | Solo la pulsación pendiente de fichaje con su clave de idempotencia y la hora sellada. Ningún otro dato del portal se guarda en el cliente | FR-011, FR-012 |
+
+```plantuml
+@startuml
+title Portal del Empleado — interfaces declaradas, y la que no existe (Supplementary Specification)
+
+skinparam shadowing false
+skinparam componentStyle rectangle
+
+actor "Empleado\n(STK-004)" as EMP
+actor "Administrador de RRHH\n(STK-001)" as RRHH
+
+component "Navegador corporativo\nChrome y Edge actuales\n(solo red interna)" as NAV
+
+component "Portal del Empleado\n.NET 10 · Razor Pages · Windows Server interno" as PORTAL {
+  component "Páginas Razor\n(SS-D-02)" as RP
+  component "API REST\n(SS-D-01)" as API
+  component "Acceso a datos" as DAL
+}
+
+component "Keycloak\n«externo al proyecto, dentro de la red»\n(CON-004, CON-005)" as KC
+component "Active Directory\n«sistema de registro, dentro de la red»\n(CON-006, CON-013)" as AD
+component "Sistema de nóminas\n«NO HAY INTERFAZ»" as PAY
+database "PostgreSQL 18\n(SS-D-03)" as DB
+storage "localStorage del navegador\n«solo la pulsación pendiente»" as LS
+
+EMP --> NAV
+RRHH --> NAV
+NAV --> RP : SS-I-03
+RP --> LS : SS-I-05
+RP --> API
+API --> KC : SS-I-01 · OIDC
+API --> AD : SS-I-02 · LDAP, solo lectura
+API --> DAL
+DAL --> DB
+RP --> RRHH : SS-I-04 · descarga del CSV
+PORTAL ..> PAY : ninguna — integración excluida del alcance
+
+note right of AD
+  Lectura bajo demanda, nunca copia
+  a la base del portal (CON-012).
+end note
+
+note bottom of LS
+  Ningún otro dato del portal se
+  guarda en el cliente: sin caché del
+  directorio ni de las noticias (SS-D-10).
+end note
+@enduml
+```
 
 **Interfaz deliberadamente ausente.** No hay interfaz con el sistema de nóminas: la integración está excluida del alcance. Tampoco hay interfaz de escritura con AD.
 
