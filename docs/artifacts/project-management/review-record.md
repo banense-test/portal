@@ -935,26 +935,29 @@ end note
 **Qué no se abre.** Ningún hallazgo nuevo sobre Vision, Use-Case Model, Supplementary Specification, Risk List, Development Case, Change Request o Iteration Assessment: evaluados contra su checklist, ninguno presenta defecto que esta lente pueda declarar. La ausencia de hallazgo es la aprobación desde esta lente, y el silencio no se convierte en una fila de la tabla.
 
 ### Business Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-**Cierres materializados por esta lente en esta iteración: ninguno, porque no había ninguno que materializar.** Se consultó el registro de hallazgos de los cuatro artefactos donde Business Modeling dejaría rastro —Use-Case Model, Vision, Supplementary Specification y Development Case— y también el de este mismo Review Record: los cinco están vacíos de hallazgos emitidos por `BusinessReviewer`. Esta lente no ha emitido un solo hallazgo en las tres iteraciones de Inception, de modo que no hay defecto previo que verificar contra el contenido de hoy ni nada que cerrar con `resolve_artifact_finding`.
+`[PLAN] artifacts × prior BR findings with resolution==null: Development Case: [0]. TOTAL: 1.`
+`[PROGRESS] artifact=Development Case (1/1), finding index=0 (1/1 total), decision=Resolved.`
+`[EXIT] S_RECONCILE complete: closed=1, deferred=0, rejected=0, left-open=0. Total disposed: 1 of 1.`
 
-`[PLAN] artifacts × prior BR findings with resolution==null: Use-Case Model: [], Vision: [], Supplementary Specification: [], Development Case: [], Review Record: []. TOTAL: 0.`
-`[EXIT] S_RECONCILE complete: closed=0, deferred=0, rejected=0, left-open=0. Total disposed: 0 of 0.`
+#### Reconciliación de los hallazgos previos de esta lente
 
-**Comprobación de deduplicación.** Ningún defecto de negocio se registra como hallazgo nuevo con clave de otra lente. El defecto que retiene la puerta sobre un artefacto de esta lente es `Use-Case Model#F1` de la lente técnica, y consta cerrado por la lente que lo emitió; esta lente verificó de él una sola cosa —que el anclaje de `CON-021` y `CON-022` sobreviviera a la corrección, y sobrevive— sin re-emitirlo bajo clave propia.
+| Clave | Severidad | Decisión | Qué se verificó contra el contenido persistido de hoy |
+|---|---|---|---|
+| `Development Case#F1` (iteración 3) | Info | **Resolved — cerrado con su evento de resolución** | La sección «Optional Artifact Triggers» cierra ahora con «Compromiso registrado para la apertura de Elaboration», que obliga a comprobar el disparador de `Glossary` contra los tres términos con nombre propio —«categoría del trabajador» (FR-010, cuatro valores y la posibilidad de quedar vacía), «noticia destacada» (FR-005, FR-008, bandera manual y puede no haber ninguna) y los estados del día de fichaje (FR-001, FR-003, NFR-003)— antes de confirmarlo como no cumplido, y declara expresamente que no es disparador cumplido hoy ni autoriza a producir el Glossary en esta fase. La condición que la observación pedía dejar anotada está registrada en el documento, no solo en esta revisión |
 
-**Lo único que esta lente registra, y no es un defecto.** Un hallazgo `Info` sobre el Development Case: la reevaluación de OPTIONAL que el documento programa para la apertura de Elaboration debe mirar el disparador de Glossary con los tres términos que el alcance ya usa con precisión propia. No pide acción en esta iteración y no retiene el hito.
+**Ninguna clave de esta lente queda abierta.** El único defecto que esta lente había emitido en tres iteraciones de Inception era la observación de arriba, y se cierra por contenido: lo que pedía —que la reevaluación de Elaboration no resolviera el disparador leyendo solo la fila actual— está escrito en la propia tabla de disparadores.
 
-| Clave | Sev. | Artefacto | Dueño | Qué se le pide |
-|---|---|---|---|---|
-| `Development Case#F1` (lente de negocio) | Info | Development Case | Process Engineer | Nada en esta iteración. Al reevaluar los seis OPTIONAL en la apertura de Elaboration, comprobar el disparador de Glossary contra «categoría del trabajador», «noticia destacada» y los estados del día de fichaje antes de confirmar que no se cumple |
+**Comprobación de deduplicación.** Ningún defecto de negocio se registra bajo clave de otra lente, y ninguna clave de otra lente se re-emite aquí. Los defectos abiertos de este hito sobre `Use-Case Model`, `Software Architecture Document`, `Iteration Plan`, `Risk List` y `Test Evaluation Summary` pertenecen a la lente técnica y a la de gestión; esta lente verificó de ellos una sola cosa que le corresponde —que el anclaje de `CON-021` y `CON-022` sobreviviera a los cambios de esta iteración, y sobrevive— sin re-emitirlos.
 
-**Acciones que esta lente no ordena, y por qué.** No pide al System Analyst corrección de negocio alguna: no hay defecto de negocio que corregir. No pide al Process Engineer revisar la clasificación §4: está registrada, es coherente con la prosa del Development Case y se confirma contra los hechos del alcance en esta misma revisión. No pide al Software Architect nada: la arquitectura no es de esta lente y sus hallazgos constan con su dueño. No abre ninguna Change Request: nada de lo revisado toca una línea de alcance declarado.
+#### Acciones que esta lente no ordena, y por qué
 
-**Por qué un cero sostenido tres iteraciones no es una lente que no mira.** Cada iteración ejecutó las siete comprobaciones y cada una podía haber fallado: la clasificación registrada podía decir lo contrario que la prosa, los diez casos de uso podían no citar `FR-NNN`, alguna de las cinco reglas declaradas podía haber perdido su anclaje al moverse `UC-001`, y el cuarto control del directorio podía no ser derivable de la restricción. Ninguna falló sobre el contenido de hoy.
+No pide corrección de negocio al System Analyst: no hay defecto de negocio que corregir. No pide al Process Engineer revisar la clasificación §4: está registrada y se confirma contra los hechos del alcance en esta misma revisión. No pide al Software Architect, al Project Manager ni al Test Manager nada: sus defectos constan con su dueño y su lente. No abre ninguna Change Request: nada de lo revisado toca una línea de alcance declarado.
+
+**Por qué un cero sostenido cuatro iteraciones no es una lente que no mira.** Cada iteración ejecutó las siete comprobaciones y cada una podía haber fallado: la clasificación registrada podía contradecir la prosa del Development Case, los diez casos de uso podían no citar `FR-NNN`, alguna de las cinco reglas declaradas podía haber perdido su anclaje al moverse `UC-001`, y el cuarto control del directorio podía no ser derivable de la restricción. Ninguna falló sobre el contenido de hoy.
 
 ### Management Reviewer lens
 <!-- review: Inception I3 -->
