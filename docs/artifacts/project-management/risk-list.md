@@ -1,0 +1,205 @@
+## Document Control
+
+- **Phase:** Inception
+- **Status:** Borrador para revisión de hito
+- **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
+
+## Risk Classification
+
+La escala es la del Development Case §9.10 y este documento no define ninguna propia. La magnitud de un riesgo **es** la banda en la que cae su exposición (probabilidad × impacto); no se elige.
+
+| Probabilidad | Nivel | Significa |
+|---|---|---|
+| 1 | Muy baja | 10 % o menos |
+| 2 | Baja | 11 % – 30 % |
+| 3 | Media | 31 % – 50 % |
+| 4 | Alta | 51 % – 70 % |
+| 5 | Muy alta | más del 70 % |
+
+| Impacto | Nivel | Significa |
+|---|---|---|
+| 1 | Muy bajo | Ninguna desviación del plan que merezca registrarse |
+| 2 | Bajo | Trabajo extra dentro de la iteración en curso; sus objetivos se cumplen igual |
+| 3 | Medio | Un objetivo de iteración pasa a una iteración posterior que la fase ya planifica |
+| 4 | Alto | El hito se retrasa: la fase necesita una iteración que no tenía planificada |
+| 5 | Muy alto | El éxito está en peligro: un requisito o una restricción declarados ya no pueden cumplirse como se declararon |
+
+| Magnitud | Exposición | La acepta el stakeholder |
+|---|---|---|
+| High | 15 – 25 | sí |
+| Significant | 9 – 12 | sí |
+| Moderate | 5 – 8 | no |
+| Minor | 3 – 4 | no |
+| Low | 1 – 2 | no |
+
+```plantuml
+@startuml
+title Risk List — estructura de clasificación: probabilidad × impacto = magnitud (escala del Development Case §9.10)
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+class "Riesgo\nRNNN" as RISK {
+  + id : RNNN
+  + enunciado
+  + origen : declarado | equipo
+  + probabilidad : 1..5
+  + impacto : 1..5
+  + exposicion : probabilidad x impacto
+  + magnitud : derivada de la exposicion
+  + estrategia : evitar | transferir | aceptar
+  + propietario : rol
+  + mitigacion
+  + contingencia
+  + senal de disparo
+}
+
+class "Magnitud" as MAG {
+  + Low : 1..2
+  + Minor : 3..4
+  + Moderate : 5..8
+  + Significant : 9..12
+  + High : 15..25
+}
+
+class "Aceptacion del stakeholder" as ACC {
+  + concedida por : STK-001
+  + por adelantado : si
+  + condicion : el tratamiento no recorta ni aplaza alcance declarado
+  + cita literal en el registro
+}
+
+class "Puerta humana CON-015\nvalidacion con los sistemas reales" as GATE {
+  + techo de cola : 14 dias
+  + estimacion : ninguna
+  + medicion : real, reportada aparte
+  + si retrasa un hito : otra iteracion
+}
+
+RISK --> MAG : se clasifica como
+RISK "0..*" --> "0..1" ACC : la exige si la magnitud es Significant o High
+ACC ..> RISK : cubre si el mecanismo lo fija una restriccion o queda fuera del control del equipo
+GATE ..> RISK : se acota aqui, nunca en el plan
+
+note right of MAG
+  La banda sale del producto probabilidad x impacto
+  segun el Development Case 9.10.
+  Ninguna magnitud se elige.
+end note
+
+note bottom of ACC
+  Aceptar un riesgo Significant o High es del stakeholder:
+  aqui consta su concesion por adelantado y su condicion.
+end note
+@enduml
+```
+
+### Matriz de exposición
+
+| Probabilidad \ Impacto | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| **5** Muy alta | — | — | — | — | — |
+| **4** Alta | — | — | — | — | — |
+| **3** Media | — | R002, R008 | R001, R005 | R003, R004 | — |
+| **2** Baja | — | — | R007 | R006 | — |
+| **1** Muy baja | — | — | — | — | — |
+
+Distribución: 3 Significant (R003, R004, R005), 5 Moderate (R001, R002, R006, R007, R008), ninguno High. Los cinco riesgos con magnitud Moderate o menor los gestiona el equipo con su propia estrategia; los tres Significant llevan la aceptación del stakeholder.
+
+## Risk Register
+
+| ID | Riesgo | Origen | P | I | Exposición | Magnitud | Estrategia | Propietario |
+|---|---|---|---|---|---|---|---|---|
+| R001 | Los atributos LDAP que lee el directorio pueden no estar rellenos de forma consistente en las 3 oficinas (puesto, extensión). Si no se prueba pronto, el directorio muestra huecos | Declarado | 3 | 3 | 9 | **Significant** | Aceptar | Software Architect |
+| R002 | Algunos empleados pueden seguir usando Excel por costumbre si el cambio no se comunica bien | Declarado | 3 | 2 | 6 | Moderate | Aceptar | Test Manager |
+| R003 | La validación humana contra el Keycloak y el AD reales (CON-015) es de Infraestructura con RRHH: su cola de espera no la controla el equipo y puede llegar después de que Elaboration necesite su respuesta | Equipo | 3 | 4 | 12 | **Significant** | Aceptar | Project Manager |
+| R004 | Los sustitutos contra los que se construye y se prueba (CON-014) pueden divergir de los sistemas reales —nombre de los atributos LDAP, forma de los claims del token— y el portal funcionar contra el sustituto y no contra el real | Equipo | 3 | 4 | 12 | **Significant** | Aceptar | Software Architect |
+| R005 | La marca de tiempo del fichaje la sella el navegador (CON-021): un reloj de puesto desincronizado, o un cliente manipulado, escribe en el rastro una hora que no es la del clic | Equipo | 3 | 3 | 9 | **Significant** | Aceptar | Designer |
+| R006 | NFR-003 exige dos juegos de campos distintos —solo la corrección de fichaje guarda valor anterior y motivo— y un molde único de auditoría los iguala, con lo que el rastro pierde el valor anterior o lo añade donde no toca | Equipo | 2 | 4 | 8 | Moderate | Evitar | Designer |
+| R007 | La hora local de Europe/Madrid tiene una hora repetida en octubre: una marca escrita en esa hora puede quedar ambigua o duplicada en el CSV del informe mensual (FR-002) | Equipo | 2 | 3 | 6 | Moderate | Evitar | Designer |
+| R008 | `docs/inputs/employee-portal-design.html` tiene autoridad sobre la capa visual (CON-019) y puede traer controles que ningún FR declara; implementados sin más, entran como alcance que el stakeholder nunca declaró | Equipo | 3 | 2 | 6 | Moderate | Evitar | System Analyst |
+
+**Riesgos no levantados, y por qué.** No se registra ningún riesgo cuyo mecanismo exija una organización de desarrollo —dotación de personas, disponibilidad de perfiles, moral del equipo, fricción entre personas—: aquí ejecutan agentes y el único humano es el stakeholder, así que ese actor no existe. Tampoco se registran la disponibilidad, la configuración ni la propiedad de Keycloak y de AD (CON-016): son de Infraestructura. R003 no contradice esa exclusión porque no habla de su disponibilidad sino del **reloj de cola de un gate humano**, que es una cantidad que este proyecto mide y no controla.
+
+## Risk Mitigation and Contingency
+
+Concesión que cubre las aceptaciones, otorgada por STK-001 antes de esta iteración y no vuelta a preguntar (registro de aceptación de riesgos del ciclo):
+
+> La aceptación de riesgos la concede aquí por adelantado Laura Gómez, la patrocinadora del proyecto, así que no se vuelve a preguntar. R001, R002 y todo riesgo que identifique el equipo cuyo mecanismo fijen estas restricciones o queda fuera del control del equipo — Infraestructura, RRHH, los stakeholders — y que no puede transferirse, quedan aceptados, siempre que el tratamiento nunca recorte ni aplace alcance declarado.
+
+**Condición que acompaña a toda aceptación:** el tratamiento de un riesgo nunca recorta ni aplaza alcance declarado. Un tratamiento que exigiera recortar alcance no es una aceptación válida y se escala.
+
+### R001 — Huecos en los atributos de AD
+
+- **Estrategia:** aceptar. El relleno de los atributos en AD lo hace la organización y el proyecto no escribe en AD (CON-013); no hay a quién transferirlo.
+- **Mitigación:** el directorio de prueba se construye con puesto y extensión vacíos **desde la primera ejecución** (CON-014, SS-S-06), y UC-003 se ejerce en la prueba de arquitectura de Elaboration, antes de construir la UI del directorio: el hueco aparece del lado del equipo antes de aparecer con datos reales.
+- **Contingencia:** si el directorio real devuelve más huecos de los que el sustituto representa, la respuesta es de UI y no de dato —mostrar el campo vacío sin inventar valor (SS-U-08)— y se verifica contra el resultado de la validación de CON-015. El alcance no cambia: el directorio sigue leyendo los mismos atributos.
+- **Señal de disparo:** entradas del directorio con puesto o extensión vacíos en la prueba de arquitectura, o el informe de la validación de CON-015.
+- **Aceptación:** concedida por STK-001 en la concesión citada arriba.
+
+### R002 — Adopción del fichaje digital
+
+- **Estrategia:** aceptar. El hábito de los 200 empleados (STK-004) está fuera del control del equipo y no se transfiere.
+- **Mitigación:** AC-004 exige que el 80 % complete un fichaje sin formación previa, así que cada iteración incluye un escenario de primer uso sin instrucción previa (SS-U-03). Es cómo R002 se detecta del lado del portal: si el escenario necesita explicación, el problema está en la pantalla y no en la comunicación.
+- **Contingencia:** si el escenario de primer uso falla, se corrige la pantalla de fichaje contra el diseño a medida (CON-019) en la iteración siguiente; el material de formación no está en el alcance y no se propone.
+- **Señal de disparo:** el escenario de primer uso sin instrucción no se completa.
+- **Aceptación:** concedida por STK-001 en la concesión citada arriba. La comunicación del cambio a la plantilla es de STK-001 y no se planifica como trabajo del equipo.
+
+### R003 — Cola del gate humano de validación
+
+- **Estrategia:** aceptar. La validación la hacen personas de Infraestructura con RRHH antes del cierre de Elaboration (CON-015); no es trabajo del equipo y no se transfiere.
+- **Acotación:** este riesgo es el único sitio donde el gate se acota. Techo de **14 días de tiempo de cola**; **ninguna estimación** y **ninguna fecha proyectada**; el valor real se mide y se reporta aparte del tiempo de agente, y nunca se suma con él. Pasado el techo, el proceso se suspende: no se rellena el hueco con una suposición.
+- **Mitigación:** ninguna que acorte la cola — no está del lado del equipo. Lo que sí hace el equipo es no esperarla parado: todo se construye y se prueba contra sustitutos (CON-014) y el gate no aparece en el Iteration Plan ni como etapa ni como recurso.
+- **Contingencia:** si retrasa un hito, el remedio es **otra iteración**, nunca alcance recortado ni un hito declarado cerrado sin el gate. Se escala a STK-001 y STK-003 en el mismo turno en que el techo se agota.
+- **Señal de disparo:** los 14 días de cola consumidos sin respuesta, o la respuesta llegando con hallazgos que obliguen a rehacer trabajo ya integrado.
+- **Aceptación:** concedida por STK-001 en la concesión citada arriba; el registro de aceptación nombra expresamente este caso («si la validación humana contra el Keycloak y el AD reales retrasa un hito, el remedio es otra iteración»).
+
+### R004 — Divergencia entre sustitutos y sistemas reales
+
+- **Estrategia:** aceptar. El mecanismo lo fijan las restricciones declaradas —se trabaja contra sustitutos porque el equipo no opera los sistemas reales (CON-014, CON-013)— y no se transfiere a nadie.
+- **Mitigación:** los valores de conexión y los nombres de atributo viven en configuración y nunca en código (SS-F-06), de modo que una diferencia de nombre de atributo o de forma del claim se resuelve como cambio de configuración en el despliegue, que es donde Infraestructura pone los valores reales. El Software Architect fija además la proyección del directorio y la lectura de claims en un único punto de la arquitectura, para que la divergencia tenga un solo sitio donde corregirse.
+- **Contingencia:** el resultado de la validación de CON-015 se trata como entrada de una iteración, no como defecto de la anterior: se ajusta configuración y, si la forma del claim obliga a tocar código, entra como Change Request con su alcance declarado.
+- **Señal de disparo:** cualquier diferencia entre el sustituto y el sistema real reportada por la validación de CON-015.
+- **Aceptación:** concedida por STK-001 en la concesión citada arriba.
+
+### R005 — Hora del fichaje sellada por el cliente
+
+- **Estrategia:** aceptar. La marca de tiempo del fichaje es la hora en que el empleado pulsó el botón, enviada por el cliente, y no la de recepción en el servidor (CON-021). Es una regla de negocio declarada: cambiarla no es del equipo.
+- **Mitigación:** el Tester ejerce un escenario de reloj de cliente desviado en la prueba de cada iteración, para que la magnitud del desvío sea un hecho conocido y no una sorpresa. La hora sellada se conserva a través del reintento (SS-R-05), que es la parte que el portal sí controla.
+- **Contingencia:** una marca con hora incorrecta se corrige por la vía ya declarada —UC-009, con autor, marca de tiempo del acto, valor anterior y motivo (NFR-003)— y no por una regla nueva del portal.
+- **Señal de disparo:** un desvío de reloj detectado en la prueba que haga que la marca confirmada al empleado difiera de la hora del clic más allá de lo que el reintento de 5 minutos (CON-022) puede explicar.
+- **Aceptación:** concedida por STK-001 en la concesión citada arriba; el mecanismo lo fija CON-021.
+
+### R006 — Un molde único de auditoría para dos juegos de campos
+
+- **Estrategia:** evitar. El equipo controla el modelo y el trabajo que elimina la causa es de diseño, no de otro.
+- **Evitación:** en la etapa **Designer — Design Model** de Elaboration se fijan **dos formas de registro de auditoría distintas**: autor y marca de tiempo para publicar, editar y despublicar una noticia y para cambiar la categoría de un trabajador; autor, marca de tiempo del acto, valor anterior y motivo para corregir o insertar un fichaje. El Test Designer escribe casos separados para los dos grupos, de modo que añadir valor anterior donde no toca sea un fallo visible y no una comodidad.
+- **Contingencia:** si aparece un molde único en el Design Model o en el código, es un hallazgo de revisión que se corrige antes de que la acción auditada se integre.
+- **Señal de disparo:** una tabla o una clase de auditoría con columnas de valor anterior o motivo aplicables a noticias o a la categoría del trabajador.
+
+### R007 — Hora local ambigua en el cambio de hora
+
+- **Estrategia:** evitar. La representación del instante es una decisión de diseño y el equipo la controla entera.
+- **Evitación:** en la etapa **Designer — Design Model** de Elaboration, la marca se guarda como instante sin ambigüedad y se **rinde** en hora local de Europe/Madrid al mostrarla y al escribir el CSV (SS-R-07, SS-A-04), de modo que las dos marcas de la hora repetida de octubre sean distinguibles. El Tester cubre la noche del cambio con una marca en la hora repetida.
+- **Contingencia:** si el CSV sale ambiguo, el informe se corrige antes de entregarse a RRHH; un CSV que no se pueda leer sin ambigüedad no cumple FR-002.
+- **Señal de disparo:** dos marcas del mismo empleado con la misma hora local en la noche del cambio de octubre.
+
+### R008 — Controles del diseño a medida sin origen declarado
+
+- **Estrategia:** evitar. La disciplina de trazabilidad es del equipo y su coste es nulo frente al de construir alcance que nadie declaró.
+- **Evitación:** cada control de `docs/inputs/employee-portal-design.html` que ningún FR declare se registra **en el artefacto donde vive su elemento**, con su origen a la vista —como ya se hizo con el cuarto criterio de búsqueda del directorio— antes de llegar al código. Un control así no se considera alcance declarado: se implementa porque el diseño es obligatorio, y queda escrito para que nadie lo confunda con un requisito del stakeholder.
+- **Contingencia:** un control que el diseño traiga y que **añada** una capacidad —no un filtro sobre un dato que el portal ya posee— se escala como `[SCOPE_QUESTION]` al stakeholder y no se implementa por iniciativa del equipo.
+- **Señal de disparo:** un control de la pantalla que no pueda citar ni un FR ni una restricción declarada.
+
+## Traceability
+
+| Elemento | Traza desde | Tipo de enlace | Traza hacia |
+|---|---|---|---|
+| R001 | — | DependsOn | UC-003 |
+| R002 | — | DependsOn | UC-001 |
+| R003 | — | DependsOn | UC-001, UC-003 |
+| R004 | — | DependsOn | UC-001, UC-003 |
+| R005 | — | DependsOn | UC-001 |
+| R006 | — | DependsOn | UC-005, UC-006, UC-007, UC-009, UC-010 |
+| R007 | — | DependsOn | UC-008 |
+| R008 | — | DependsOn | UC-002, UC-003 |
