@@ -1,13 +1,12 @@
 ## Document Control
-- **Phase:** Inception
-- **Status:** Borrador para revisión de hito
-- **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
-- **Detalle de esta iteración:** los 10 casos de uso están identificados. Especificados: UC-001, UC-003 y UC-009 (los arquitectónicamente significativos) y UC-004, que se especifica porque es el primero con dos escenarios y conviene que el Tester vea escrita su forma antes de que se detalle el resto. UC-002, UC-005, UC-006, UC-007, UC-008 y UC-010 se detallan en Elaboración.
-- **Criterio de significación arquitectónica:** cada caso de uso se anota con las restricciones declaradas que lo acotan. La arquitectura se compone desde esas restricciones, no desde una puntuación de volatilidad.
+- **Phase:** Elaboration
+- **Status:** Basado para Elaboration iteración 1 — los diez casos de uso están especificados con su flujo principal y sus flujos alternativos
+- **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito
+- **Detalle de esta iteración:** los diez casos de uso están especificados. UC-001, UC-003, UC-004 y UC-009 se especificaron en Inception por ser los arquitectónicamente significativos y el primero con dos escenarios; UC-002, UC-005, UC-006, UC-007, UC-008 y UC-010 quedan especificados aquí, cada uno con su diagrama de actividad. Ningún caso de uso entra ni sale del modelo en esta iteración y ninguna arista de traza se registra ni se retira: las diez filas de la tabla de trazabilidad son las de Inception.
+- **Criterio de significación arquitectónica:** cada caso de uso se anota con las restricciones declaradas que lo acotan. La arquitectura se compone desde esas restricciones, no desde una puntuación de volatilidad. La anotación de volatilidad de la sección Use-Case Survey informa de lo que el Designer debe mantener separable; no decide qué es arquitectónicamente significativo.
 - **Cobertura declarada:** los 12 requisitos declarados (FR-001 a FR-012) se refinan en los 10 casos de uso de este modelo; la tabla de trazabilidad registra cada arista.
 - **Contraste con la arquitectura:** las cuatro aristas `Realizes` de COMP-004 se contrastaron caso por caso contra el contrato vigente del componente —una única inserción por pulsación, sin registro de auditoría, y rastro solo en la corrección o inserción de RRHH, en la misma transacción—. El contraste está en Use-Case Specifications › Confirmación de las cuatro aristas `Realizes` de COMP-004, y la regla que lo sostiene es SS-F-08.
 - **Mecanismos transversales:** autenticación OIDC y los dos niveles de permiso son restricciones de la Supplementary Specification, no casos de uso.
-
 ## Use-Case Diagram
 ```plantuml
 @startuml
