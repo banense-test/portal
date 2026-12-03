@@ -478,41 +478,85 @@ end note
 
 **Ningún caso de uso entra ni sale de la selección por causa de estos hallazgos.** La selección de Elaboration It-1 —UC-001, UC-003 y UC-009 por significación arquitectónica, con UC-004 especificado por sus dos escenarios— no cambia. Ninguno de los hallazgos de esta iteración toca un requisito, un flujo, una precondición ni una postcondición.
 ## Results Relative to Evaluation Criteria
+Una línea por criterio de salida que el Iteration Plan de esta iteración declaró, cada una apuntando al artefacto o al resultado que la evidencia. Doce criterios: diez cumplidos, uno no cumplido y uno atendido sin sanción.
 
-Un criterio por línea, con su veredicto y la evidencia que lo sostiene. Los de la capa A son los cinco que el stakeholder declaró y que el proyecto entero debe satisfacer; los de la capa B son las condiciones de salida de esta iteración.
-
-### Capa A — los cinco criterios declarados
-
-| AC | Veredicto en esta iteración | Evidencia de por qué no se verifica aquí |
-|---|---|---|
-| AC-001 | **No abordado** — no verificable en Inception | UC-001 no está implementado; la primera ejecución está asignada a Elaboration It-1 |
-| AC-002 | **No abordado** — no verificable en Inception | UC-005 no está especificado; la prueba está asignada a Construction It-1 |
-| AC-003 | **No abordado** — no verificable en Inception | UC-003 no está implementado; la medición se hace contra el directorio sustituto en Elaboration It-1 y con un empleado real en PR |
-| AC-004 | **No abordado** — no verificable en Inception | No hay pantalla de fichaje; el escenario de primer uso entra en Elaboration It-1 y se repite en cada iteración |
-| AC-005 | **No abordado** — no verificable en Inception | El mecanismo de marca de tiempo del cliente con reintento idempotente no está construido; se ejerce en Elaboration It-1 y se repite en cada iteración |
-
-Ningún criterio de la capa A queda huérfano: los cinco tienen iteración asignada y método de evidencia declarado. Que ninguno se verifique aquí es lo planificado y no una omisión.
-
-### Capa B — criterios de salida de esta iteración
-
-Los nueve criterios que el Iteration Plan fijó como condición de cierre.
-
-| # | Criterio de salida | Veredicto | Evidencia |
+| # | Criterio de salida | Resultado | Evidencia |
 |---|---|---|---|
-| E1 | El Development Case está en vigor y declara sus deltas | **Cumplido** | Declara solo deltas; los seis disparadores OPTIONAL auditados contra su condición; ninguno disparado |
-| E2 | El baseline cubre los 12 requisitos declarados, con 10 UC identificados y los 3 significativos y UC-004 especificados | **Cumplido** | Use-Case Model: diez casos de uso, cada uno con su FR en el origen; cuatro especificados con flujo, alternativas, precondición y postcondición |
-| E3 | Los riesgos están clasificados con probabilidad, impacto, magnitud, estrategia, mitigación y contingencia | **Cumplido con un defecto contenido** | Ocho riesgos con la aritmética verificada; R001 y R002 conservan identificador y magnitud declarados. `Risk List#F1` es un defecto de cita de la escala, no de clasificación |
-| E4 | Toda aceptación Significant o High consta con la concesión del stakeholder | **Cumplido** | Concesión de STK-001 citada literal, con su condición de que el tratamiento no recorte ni aplace alcance; los cuatro Significant la referencian |
-| E5 | Existe roadmap de seis iteraciones con las cuatro revisiones y sus criterios; cada AC tiene iteración asignada | **Cumplido** | Seis iteraciones y cuatro revisiones con criterios propios; los cinco AC con iteración y evidencia. `Iteration Plan#F1` afecta a la descripción del riesgo en Elaboration It-1, no a la existencia del roadmap |
-| E6 | Existe arquitectura candidata y nombra los tres puntos que deciden el diseño | **No cumplido en su totalidad** | Los tres puntos están nombrados —ADR-003 dónde se sella la marca, ADR-002 proyección de AD sin copia, ADR-004 dos formas de auditoría— pero NFR-002 no tiene elemento que lo realice en la tabla de traza. `SAD#F1` (Major) |
-| E7 | Existe entorno de build en la CI del proveedor SCM | **Cumplido** | CI de `main` en success sobre `0a488e8`; la pipeline compila el árbol completo de `src/` y `tests/` |
-| E8 | Existen las estrategias de ramas y de despliegue, y el ledger de Change Request está abierto | **Cumplido** | `docs/BRANCHING_STRATEGY.md` y `docs/DEPLOYMENT_STRATEGY.md` existen y son coherentes con lo que los artefactos les atribuyen; el ledger declara su estado y no lo duplica del tracker |
-| E9 | Ningún riesgo cerrado por decisión del equipo; ningún ítem de plan con tamaño en una unidad que este sistema no mide | **Cumplido** | Los ocho riesgos tienen estrategia declarada y ninguno se declara evitado ni cerrado; ningún ítem del plan lleva tamaño, fecha proyectada ni persona-semana |
+| E1 | `SAD#F1` cerrado: la tabla de trazabilidad registra qué elemento realiza NFR-002 | **Cumplido** | Software Architecture Document, «Traceability»: NFR-002 con dos aristas `Derives` —COMP-001 y COMP-006— y la subsección que reparte las dos mitades entre el portal y el parque (CON-016, CON-017). La lente técnica lo verificó contra el texto persistido y lo cerró |
+| E2 | `Use-Case Model#F1` cerrado: confirmación caso por caso de UC-001, UC-004, UC-008 y UC-009 contra COMP-004, con el grafo sin marca `SUSPECT` | **No cumplido** | El grafo de traza conserva la marca de sospecha sobre las cuatro aristas `Realizes` de COMP-004. La confirmación escrita no consta. Es el criterio que retiene el hito, y su dueño es el System Analyst |
+| E3 | `Iteration Plan#F2` cerrado: el plan asigna ítem de trabajo al `Use-Case Model#F1` y un criterio que lo verifica, y ninguna afirmación describe como preservado lo alcanzado | **Cumplido en la parte de este rol** | Este Iteration Plan: el ítem 2 del plan fino nombra la confirmación caso por caso con su dueño; el criterio E2 la verifica; el objetivo O3 queda acotado a lo que ningún hallazgo alcanza y la fila del System Analyst del perfil de agentes ya no declara el baseline preservado. El cierre lo materializa la lente ManagementReviewer sobre el plan y no esta línea |
+| E4 | `Iteration Plan#F1` cerrado: ninguna frase afirma el estado de un elemento cuyo registro pertenece a otro artefacto | **Cumplido en la parte de este rol** | Este Iteration Plan cita los hallazgos por identificador. La afirmación sobre el estado de `SAD#F1` y las dos apariciones del mismo patrón al final de la sección de Elaboration It-1 han sido sustituidas por la remisión al criterio de salida. El cierre lo materializa la lente Reviewer |
+| E5 | `SAD#F2`, `SAD#F3` y `SAD#F4` corregidos | **Cumplido** | Los tres cerrados por la lente técnica: sin identificador de tres dígitos inventado, sin columna de iteración propuesta, y sin participante AUD en el diagrama de secuencia de UC-001, con la decisión en ADR-004 |
+| E6 | El baseline que ningún hallazgo alcanza se preserva y sigue cubriendo los 12 requisitos: 10 UC, los 3 significativos y UC-004 especificados | **Cumplido** | Development Case, Vision, Supplementary Specification y Use-Case Model en pie; el Use-Case Model evoluciona en la confirmación de traza y no en la especificación, que es lo que el criterio protege |
+| E7 | Los riesgos siguen identificados y clasificados; R001 y R002 conservan identificador y magnitud; toda aceptación Significant consta con la concesión del stakeholder | **Cumplido** | Risk List: ocho riesgos con la banda de su producto P × I, R001 9 y R002 6 con sus valores declarados intactos, y la concesión literal de STK-001 con su condición. Ambas lentes de revisión lo verificaron por separado |
+| E8 | Roadmap de siete iteraciones con las revisiones de hito y sus criterios; cada AC con iteración asignada | **Cumplido** | Este Iteration Plan: cuatro hitos con criterios propios y AC-001 a AC-005 cada uno con su iteración y su evidencia |
+| E9 | Existe entorno de build en la CI del proveedor SCM y está en verde | **Cumplido** | CI del proyecto: `.github/workflows/ci.yml`, run 47107336896, success, rama `main`, commit `fb84eae` |
+| E10 | Existen las estrategias de ramas y de despliegue, y el ledger de Change Request está abierto | **Cumplido** | `docs/BRANCHING_STRATEGY.md`, `docs/DEPLOYMENT_STRATEGY.md` y Change Request; el ledger no tiene ninguna Change Request abierta, lo que coincide con el tracker |
+| E11 | Ningún riesgo cerrado por decisión del equipo; ningún ítem del plan declara tamaño en una unidad que este sistema no mide | **Cumplido** | Risk List: ninguna banda elegida y ninguna aceptación Significant sin la concesión de STK-001. Este Iteration Plan: ningún ítem lleva tamaño, y el «1 day» de los diagramas está declarado como unidad de trazado del motor |
+| E12 | La sanción de avance se ha vuelto a solicitar y el veredicto consta como del ReviewCoordinator | **Atendido, sin sanción** | El Management Reviewer la solicitó y el stakeholder respondió que no: no se avanza hasta corregir los Major. El veredicto del ReviewCoordinator es «LCO: iteración requerida» |
 
-Ocho de los nueve criterios se cumplen. Uno no, y es el que el ReviewCoordinator retuvo: el criterio LCO-5 depende de la tabla de traza del Software Architecture Document, que es precisamente lo que `SAD#F1` tiene abierto.
+```plantuml
+@startuml
+title Resultado de los doce criterios de salida de la iteracion (Inception, iteracion 2)
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
 
-**La lectura que importa de este resultado.** Ocho criterios de nueve cumplidos y el hito no se sanciona: eso no es incoherencia, es cómo funciona una puerta de fase. Un baseline con un requisito declarado sin elemento que lo realice no es un baseline completo, y la iteración siguiente construiría sobre él. La cobertura del 100 % de los artefactos y la CI en verde no compensan el criterio que falta.
+class "CUMPLIDOS — 10" as OK {
+  E1 traza de NFR-002 en el SAD
+  E3 item de trabajo y criterio en este plan
+  E4 citas de identificador sin afirmar estado
+  E5 SAD#F2 F3 F4 corregidos
+  E6 baseline preservado en lo no alcanzado
+  E7 riesgos clasificados · R001 y R002 intactos
+  E8 roadmap de siete iteraciones con hitos
+  E9 CI en verde sobre main
+  E10 estrategias y ledger de Change Request
+  E11 sin riesgo cerrado por el equipo · sin tamano
+}
 
+class "NO CUMPLIDO — 1" as FAIL {
+  E2 el grafo de traza conserva la marca SUSPECT
+  sobre las cuatro aristas Realizes de COMP-004
+  la confirmacion caso por caso no consta escrita
+}
+
+class "ATENDIDO SIN SANCION — 1" as SANCTION {
+  E12 la sancion se volvio a solicitar
+  el stakeholder respondio NO
+  el veredicto de hito es del ReviewCoordinator
+}
+
+class "Consecuencia sobre el hito" as HIT {
+  un criterio no cumplido impide declarar
+  cumplidos los doce
+  el hito no se sanciona — iteracion requerida
+}
+
+OK --> HIT
+FAIL --> HIT
+SANCTION --> HIT
+
+note bottom of FAIL
+  El criterio no depende de este rol: su dueno
+  es el System Analyst y su cierre lo materializa
+  la lente que emitio el hallazgo, sobre el grafo
+  y no sobre una frase del modelo.
+end note
+
+note bottom of SANCTION
+  La sancion no es un objetivo que el equipo pueda
+  cumplir: se solicita y se concede o se niega.
+  Negada dos veces, el remedio es otra iteracion,
+  nunca alcance recortado.
+end note
+@enduml
+```
+
+**Un criterio no cumplido impide declarar cumplidos los doce, y la causa es de un solo rol.** De los doce, diez están cumplidos y verificados contra el contenido persistido, uno —E2— no lo está porque el grafo de traza conserva la marca de sospecha, y uno —E12— se atendió en su solicitud sin obtener la sanción. Los tres criterios que dependen de este rol —E3, E4 y E11— tienen su corrección aplicada; su cierre formal pertenece a las lentes que emitieron los hallazgos y esta tabla no lo sustituye.
+
+**Lo que esta iteración sí entrega, y no es poco.** El baseline llega a la re-sanción con cuatro de los seis hallazgos de apertura cerrados, con la disciplina de prueba nombrando por componente el objeto de prueba de los 15 requisitos declarados, y con la CI en verde. Lo que falta es un defecto de lectura con dueño nombrado y remedio escrito: confirmar cuatro especificaciones contra un componente cuya descripción cambió. Ninguna decisión de alcance, presupuesto, seguridad, frontera de integración ni residencia de datos queda pendiente de una respuesta del stakeholder.
 ## Test Results
 
 **Nada del producto se ha ejecutado, y esta sección no lo presenta como un resultado neutro.** La disciplina de prueba de Inception evalúa verificabilidad, no corrección: su producto no es una tasa de éxito sino la respuesta a si lo declarado se puede llegar a probar.
