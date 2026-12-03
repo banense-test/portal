@@ -1,10 +1,15 @@
 ## Document Control
 ### Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
+
+<!-- review: Inception I4 -->
 
 - **Phase:** Inception
-- **Status:** Revisión de hito de la iteración 3 de Inception — lente técnica, disposición Approved with Changes; 2 Major abiertos y 1 Minor
+- **Status:** Revisión de hito LCO emitida desde la lente técnica — disposición Approved with Changes; 0 Critical, 0 Major y 1 Minor abiertos de esta lente
 - **Milestone Target:** LCO — no alcanzado; este registro no declara cerrado ningún hito ni ninguna iteración
+- **Iteración y ciclo:** Inception, iteración 4, ciclo 1
+- **Lente:** Reviewer — revisión técnica de los artefactos del baseline, evidencia del SCM y árbol de traza
+- **Tipo de revisión:** Lifecycle Milestone Review (LCO), aplicado con lente de criterios de salida de fase
 
 ### Business Reviewer lens
 <!-- review: Inception I3 -->
