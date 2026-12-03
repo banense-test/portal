@@ -47,19 +47,18 @@ RRHH --> UC010
 
 UC003 --> AD : atributos del empleado,\nbajo demanda (CON-006)
 UC001 --> KC : OIDC (CON-004)
-UC002 --> KC : OIDC
-UC004 --> KC : OIDC
-UC005 --> KC : OIDC
-UC006 --> KC : OIDC
-UC007 --> KC : OIDC
-UC008 --> KC : OIDC
-UC009 --> KC : OIDC
-UC010 --> KC : OIDC
 
 note bottom of UC001
   UC-001 incluye FR-011: reintento de la pulsación
   desde el navegador hasta 5 minutos, con marca de
   tiempo del cliente y clave de idempotencia.
+end note
+
+note bottom of UC010
+  UC-010 se ejecuta sobre la misma pantalla del
+  directorio de UC-003: los dos casos de uso comparten
+  pantalla, y solo el nivel «RRHH» escribe en ella
+  (FR-010, CON-013, CON-019).
 end note
 
 note bottom of KC
@@ -85,7 +84,7 @@ end note
 | Empleado | Humano, primario | Los 200 empleados de Cuba Corp en sus 3 oficinas (STK-004) | UC-001, UC-002, UC-003, UC-004 | Keycloak: sesión OIDC con las credenciales corporativas de AD. Nivel de permiso «empleado», derivado del grupo de AD |
 | Administrador de RRHH | Humano, primario | Dirección de RRHH (STK-001). Es el actor que AC-002 nombra | UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-010 | Keycloak: sesión OIDC. Nivel de permiso «RRHH», derivado del grupo de AD. Es el segundo y último nivel de permiso del portal |
 | Keycloak | Sistema externo | Proveedor de identidad interno de la empresa, dentro de la red corporativa (CON-005), operado por Infraestructura | Ninguno — es actor de soporte de los diez casos de uso vía `<<include>>` de la restricción de autenticación | No aplica |
-| Active Directory | Sistema externo | Sistema de registro de los atributos del empleado (CON-006), operado por Infraestructura | Ninguno — es actor de soporte de UC-003 y UC-010 vía lectura LDAP | No aplica |
+| Active Directory | Sistema externo | Sistema de registro de los atributos del empleado (CON-006), operado por Infraestructura | Ninguno — es actor de soporte de UC-003 vía lectura LDAP | No aplica |
 
 **Actores buscados y descartados, con su motivo.** No existe actor de disparo temporal: la exportación del informe mensual (UC-008) la pide RRHH bajo demanda y nada en el alcance declara un envío programado. No existe actor de dispositivo: el fichaje biométrico está excluido y el único dispositivo es el navegador corporativo (CON-011). No existe actor administrador de sistema con casos de uso propios: la operación del portal es de Infraestructura y no del portal (CON-017). No existe actor «sistema de nóminas»: la integración está excluida del alcance.
 
