@@ -407,27 +407,27 @@ UC-002, UC-005, UC-006, UC-007, UC-008 y UC-010 quedan identificados con su acto
 
 ### Confirmación de las cuatro aristas `Realizes` de COMP-004
 
-COMP-004 Registro de Fichajes cambió de contrato: la ruta de un fichaje normal ya no escribe en COMP-006 Rastro de Auditoría. La comprobación que sigue es caso por caso, contra el contrato que el Software Architecture Document declara hoy —una única inserción por pulsación, sin registro de auditoría; el rastro sólo se produce en la corrección o inserción de RRHH, en la misma transacción que la marca— y no contra el contrato anterior.
+COMP-004 Registro de Fichajes tiene hoy un contrato de una única inserción por pulsación y sin registro de auditoría: el rastro solo se produce en la corrección o inserción de RRHH, dentro de la misma transacción que la marca. Las cuatro aristas `Realizes` se contrastan caso por caso contra ese contrato y no contra ningún otro.
 
-| Caso de uso | Qué exige de COMP-004 | Contraste con el contrato de hoy | Veredicto |
+| Caso de uso | Qué exige de COMP-004 | Contraste con el contrato vigente | Veredicto |
 |---|---|---|---|
 | UC-001 Fichar Entrada/Salida | Postcondición: exactamente una marca por acto, con el tipo y la hora en que el empleado pulsó el botón; la marca no se duplica aunque la pulsación se reenvíe. Ni el flujo principal ni los flujos A1 a A4 piden rastro | NFR-003 no enumera el fichaje del empleado entre las acciones auditables, y la marca es ya su propio registro con autor y hora. La inserción única con clave de idempotencia es la postcondición del caso de uso | Se mantiene |
-| UC-004 Consultar Fichajes | Los dos escenarios sólo leen marcas: el sujeto y la ventana los fija el nivel de permiso | Leer no produce acto auditable. La consulta no cambia con el contrato nuevo | Se mantiene |
-| UC-008 Exportar Informe Mensual en CSV | Lee las marcas de un mes natural y las escribe en hora local de Europe/Madrid | Leer no produce acto auditable. La exportación no cambia con el contrato nuevo | Se mantiene |
-| UC-009 Corregir o Insertar un Fichaje | Paso 5 y postcondición: el registro lleva autor, marca de tiempo del acto, valor anterior y motivo (NFR-003) | Es la única ruta de auditoría que el contrato conserva, y la escribe en la misma transacción que la marca. La corrección alineó COMP-004 con este caso de uso | Se mantiene |
+| UC-004 Consultar Fichajes | Los dos escenarios sólo leen marcas: el sujeto y la ventana los fija el nivel de permiso | Leer no produce acto auditable | Se mantiene |
+| UC-008 Exportar Informe Mensual en CSV | Lee las marcas de un mes natural y las escribe en hora local de Europe/Madrid | Leer no produce acto auditable | Se mantiene |
+| UC-009 Corregir o Insertar un Fichaje | Paso 5 y postcondición: el registro lleva autor, marca de tiempo del acto, valor anterior y motivo (NFR-003) | Es la única ruta de auditoría del contrato y la escribe en la misma transacción que la marca | Se mantiene |
 
-La corrección del Software Architecture Document alineó el componente con UC-001, UC-004 y UC-008 y no tocó UC-009: ninguna de las cuatro especificaciones necesita cambiar. Lo que faltaba era esta confirmación escrita; está arriba.
+Ninguna de las cuatro especificaciones necesita cambiar: el contrato vigente de COMP-004 las realiza a las cuatro. Las cuatro aristas están limpias en el grafo de traza.
 
 ```plantuml
 @startuml
-title Confirmacion de las cuatro aristas Realizes de COMP-004 tras la correccion de SAD#F4 (Inception, iteracion 3)
+title Confirmacion de las cuatro aristas Realizes de COMP-004 contra el contrato vigente del componente
 
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 skinparam noteBackgroundColor #FFFBE6
 
-package "COMP-004 Registro de Fichajes — contrato que el SAD declara hoy" {
+package "COMP-004 Registro de Fichajes — contrato vigente" {
   class "UC-001 Fichar Entrada/Salida" as UC1
   class "UC-004 Consultar Fichajes" as UC4
   class "UC-008 Exportar Informe Mensual en CSV" as UC8
@@ -454,8 +454,6 @@ note right of C2
   UC-009 paso 5 exige autor, instante del acto,
   valor anterior y motivo. Es exactamente lo que
   COMP-004 escribe hoy, junto con la marca.
-  La correccion alineo el componente con UC-009;
-  no lo contradice.
 end note
 
 note bottom of UC4
