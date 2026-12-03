@@ -330,8 +330,54 @@ Esto se deriva de tres requisitos declarados y de una exclusión declarada, no d
 | SS-R-06 | El reintento del fichaje tiene un techo de 5 minutos. Pasado ese plazo el portal deja de reintentar y pide al empleado que comunique el fichaje a RRHH; resolverlo es tarea manual, fuera del portal | CON-022 | CON-022 |
 | SS-R-07 | «Mes natural» en el informe mensual significa de las 00:00 del primer día a las 23:59:59 del último, en Europe/Madrid, con las marcas escritas en hora local de Europe/Madrid | FR-002 | CON-021 |
 | SS-R-08 | NFR-002 declara tolerancia a fallos dentro de la red corporativa y no declara objetivo de tiempo de recuperación, nivel de redundancia ni presupuesto de indisponibilidad: ninguno se fija aquí. Lo que el portal sí debe por su parte es que un fallo no pierda una marca ya confirmada al empleado (SS-R-04) ni deje una acción auditable sin su registro (NFR-003) | NFR-002 | NFR-002, NFR-003, CON-016 |
+| SS-R-09 | AC-005 se verifica como cuatro propiedades separadas y ninguna se satisface por inspección del código: (1) la marca **no se pierde** — queda registrada una vez restablecida la red dentro de los 5 minutos; (2) lleva la **hora de la pulsación**, no la de la reconexión; (3) **no se duplica** — existe exactamente una marca por pulsación, también tras repetir el POST con la misma clave; (4) **el reintento no produce conflicto** — el segundo envío devuelve la marca existente como respuesta correcta | AC-005, FR-011 | CON-021, CON-022 |
+| SS-R-10 | Si la red no se restablece dentro de los 5 minutos, la pulsación deja de reintentarse y **no se registra ninguna marca**. Un fichaje que no llegó a registrarse no aparece en el histórico ni en el informe como si hubiera ocurrido: el portal no rellena el hueco por su cuenta, y el día queda incompleto hasta que RRHH lo resuelva con UC-009 | CON-022, FR-003 | CON-022 |
+| SS-R-11 | La vigencia del token y el tiempo de espera de la sesión son configuración de Keycloak, que opera Infraestructura (CON-016, CON-004). El portal valida el token que recibe y no fija una vida útil propia. Una sesión que caduca se comporta como una sesión que no existe: la página redirige al login y no ejecuta la acción | CON-004, CON-016 | CON-004, CON-016 |
+| SS-R-12 | No hay plazo de retención del registro de auditoría declarado, y el portal **no purga** ninguno: ni un registro de noticia, ni de categoría, ni de corrección de fichaje. Si la organización necesita un plazo, es un requisito nuevo del stakeholder y no una decisión del equipo | NFR-003, SS-F-10 | CON-018 |
 
 **La tolerancia a fallos tiene dos mitades y solo una es del portal.** La disponibilidad del parque —servidor, sistema operativo, PostgreSQL, red— es de Infraestructura y no se registra como riesgo de este proyecto (CON-016, CON-020). Lo que queda de este lado es que lo ya confirmado no se pierda y que el rastro no quede a medias, que es exactamente lo que SS-R-08 exige. Un objetivo de recuperación expresado en minutos u horas sería una cifra inventada: el stakeholder no la declara y CON-016 la sitúa fuera del proyecto.
+
+### Verificación del régimen de reintento: las cuatro propiedades de AC-005
+
+SS-P-06 excluye el reintento del umbral de un segundo. Eso deja AC-005 sin criterio medible si no se escribe el suyo, y por eso SS-R-09 lo fija: cuatro comprobaciones, cada una sobre una propiedad distinta del enunciado declarado. Tres de las cuatro se incumplen de forma silenciosa —una marca duplicada no se ve en pantalla, una hora de reconexión parece una hora válida, y un hueco por techo agotado parece un día sin fichar— y por eso ninguna se verifica leyendo el código.
+
+```plantuml
+@startuml
+title AC-005 verificado como propiedad de UC-001 (SS-R-09, FR-011, CON-021, CON-022)
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+start
+:se provoca el corte de red en el sustituto;
+:el empleado pulsa fichar\ny la pulsacion queda sellada;
+note right
+  La hora que se sella es la del clic,
+  no la de la recepcion (CON-021).
+end note
+:se restablece la red dentro de los 5 minutos;
+:el reintento entrega la misma clave de idempotencia;
+if (la marca ya se habia registrado\nantes del corte?) then (si)
+  :la respuesta devuelve la marca existente;
+else (no)
+  :se registra una unica marca;
+endif
+:se comprueba que existe exactamente una marca\npara esa pulsacion (SS-R-04);
+:se comprueba que su instante es el de la pulsacion,\nno el de la reconexion (SS-R-05);
+:se repite el POST con la misma clave;
+:se comprueba que sigue habiendo exactamente una marca;
+note right
+  Cuatro comprobaciones, una por propiedad declarada:
+  no se pierde, queda con la hora del clic, no se duplica,
+  y el reintento no crea conflicto. Ninguna se satisface
+  por inspeccion del codigo: las cuatro se ejercen.
+end note
+stop
+@enduml
+```
+
+**El quinto escenario, que es el que se olvida: el techo agotado.** Pasados los 5 minutos no hay marca, y SS-R-10 exige que el portal no invente una. El escenario de prueba es un corte que dura más de 5 minutos: el reintento cesa, el empleado lee el aviso, y el histórico de ese día **no** contiene una marca de salida inventada. Un portal que sellara la recepción tardía, o que escribiera la marca «por cortesía», produciría un registro de algo que no ocurrió y rompería CON-021 y CON-022 a la vez.
+
 ## Performance
 | ID | Requisito | Umbral declarado | Cómo se verifica | Origen |
 |---|---|---|---|---|
