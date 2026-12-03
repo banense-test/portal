@@ -86,31 +86,27 @@
 No se revisan aquí los juicios que pertenecen a otra lente: la clasificación de riesgos y la adecuación de la escala, la cobertura de las familias de Business Modeling, la conformidad del proceso consigo mismo y la consolidación del veredicto de hito. Cada una tiene su revisión en este mismo documento y esta lente no la sustituye ni la contradice.
 
 ### Business Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-**Punto de revisión:** LCO, Inception iteración 2. **Lente:** de negocio. **Pregunta que responde:** ¿debía ejecutarse la disciplina de Business Modeling en este proyecto, y su no ejecución deja alguna familia de elemento de negocio sin cubrir?
+**Qué revisa esta lente y qué no.** Revisa dos cosas y solo dos: si la disciplina de Business Modeling debía ejecutarse en este proyecto, y si su no ejecución deja alguna familia de elemento de negocio sin destino declarado. No revisa la forma de los casos de uso, ni los umbrales de los NFR, ni la arquitectura, ni el plan, ni el registro de riesgos: cada una tiene su lente en este mismo documento y esta no la sustituye ni la duplica.
 
-Una lente de negocio que acepta la inactividad de su propia disciplina leyendo la tabla del Development Case no ha revisado nada. Este bloque comprueba la inactividad contra los hechos del alcance declarado y contra el contenido persistido de los cuatro artefactos donde el modelado de negocio dejaría rastro: Use-Case Model, Vision, Supplementary Specification y Development Case.
+**Fuentes leídas antes del veredicto, y en qué forma.**
 
-**Las siete comprobaciones de esta lente, y qué invalidaría cada una.**
+| Fuente | Cómo se leyó |
+|---|---|
+| Clasificación de disciplina §4 | Del registro del Process Engineer (`isBusinessProcessLed = false`, 2026-12-03), no de la prosa del Development Case |
+| Development Case | Completo: registro de decisiones, disciplinas e intensidad, artefactos y plantillas, tabla de disparadores OPTIONAL, roles y titularidad, políticas de medición y las tres reglas de proceso añadidas en esta iteración |
+| Use-Case Model | Completo: diagrama, actores, inventario, las cuatro especificaciones, la confirmación de las aristas `Realizes` de COMP-004 y la tabla de trazabilidad |
+| Supplementary Specification | Completo: las nueve categorías FURPS+, `SS-F-07`, `SS-F-08`, la sección «Categoría del trabajador» y la sección «Estados del fichaje en el histórico» |
+| Vision | Completo: problema, posición, stakeholders, frontera, sistemas externos consumidos, exclusiones, supuestos y dependencias |
+| Registro de hallazgos | De los cuatro artefactos de negocio y de este Review Record, para la comprobación de cierre y de deduplicación |
+| Alcance declarado del Work Order | Las 23 restricciones, los 12 requisitos, los 3 NFR, los 5 criterios de aceptación y los 2 riesgos, recorridos para verificar que ninguno introduce modelado de negocio |
 
-| # | Comprobación | Qué la invalidaría |
-|---|---|---|
-| 1 | La clasificación §4 registrada dice `isBusinessProcessLed = false` | Que el registro diga lo contrario, que no exista, o que contradiga la prosa del Development Case |
-| 2 | El alcance declarado no modela ni reingenieriza un proceso de negocio | Un as-is/to-be, un rediseño de flujo existente, ERP, BPM o fusión de organizaciones entre los hechos declarados |
-| 3 | Los casos de uso están anclados a procesos que el stakeholder ya declaró, no descubiertos por modelado | Un caso de uso sin FR declarado del que derive |
-| 4 | Cero secciones de negocio en los artefactos que las albergarían | Una sección de casos de uso de negocio, trabajadores o entidades, aunque esté a medias |
-| 5 | Ninguna familia de elemento de negocio queda huérfana, ni la rellena otro rol por su cuenta | Un actor de negocio, una regla o una entidad que el proyecto necesita y nadie declara |
-| 6 | Las reglas de negocio declaradas conservan identificador, origen, anclaje y condición verificable | Una regla sin dueño, sin anclaje o sin condición comprobable |
-| 7 | La ausencia de la disciplina no deja sin cubrir la derivación a casos de uso de sistema | Requisitos declarados sin caso de uso que los refine |
+**Criterio de severidad.** Cada defecto se registró con el criterio que cumple, y el sistema fijó de ahí su severidad y si el artefacto necesita rework. No se eligió ningún nivel por impresión. El único registro de esta lente es `observation` (Info) y no pide rework.
 
-**Lo que esta lente no evalúa, y por qué no lo duplica.** No evalúa la forma de los diez casos de uso, ni los umbrales de NFR-001 a NFR-003, ni la arquitectura candidata, ni el plan: son las lentes técnica y de gestión, y sus hallazgos constan ya con dueño en el registro. Tampoco exige realizaciones de caso de uso de negocio, trabajadores ni entidades: pedirlas en Inception sobre una disciplina inactiva sería un defecto de esta lente, no del proyecto.
-
-**Un solapamiento que esta lente evita deliberadamente.** La comprobación de que UC-001, UC-004, UC-008 y UC-009 siguen siendo ciertos contra el COMP-004 corregido es `Use-Case Model#F1`, de la lente técnica, y no se re-registra aquí. Lo único que esta lente verifica de esa corrección es si el anclaje de las reglas de negocio declaradas sobrevive a ella — y sobrevive: `CON-021` y `CON-022` siguen ancladas en los pasos 3 y 4 y en la rama A1 de UC-001, que la corrección de la arquitectura no toca.
-
-**Fuentes leídas antes del veredicto.** El Use-Case Model completo (diagrama, actores, inventario, las cuatro especificaciones y la tabla de trazabilidad), el Vision completo, la Supplementary Specification completa y la clasificación §4 leída del registro del Process Engineer y no de la prosa del Development Case.
+**Calibración por fase.** Inception: no se exigen realizaciones de caso de uso de negocio, trabajadores ni entidades, porque no hay BUC que realizar. Exigirlas sobre una disciplina inactiva sería un defecto de esta lente, no del proyecto. Lo que sí se exige en Inception es que la inactividad esté fundada en los hechos y que ninguna familia de negocio quede sin destino.
 
 ### Management Reviewer lens
 <!-- review: Inception I2 -->
