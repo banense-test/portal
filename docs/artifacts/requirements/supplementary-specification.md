@@ -90,6 +90,75 @@ NFR-003 fija qué se audita y con qué campos. La distinción entre los dos grup
 
 Solo la corrección de un fichaje guarda valor anterior y motivo. Añadir esos dos campos a las acciones sobre noticias o a la categoría del trabajador contradice NFR-003.
 
+**El fichaje del empleado no produce registro de auditoría, y su ausencia está declarada.** NFR-003 enumera las acciones que se auditan y no incluye el fichaje del empleado; la marca de fichaje es ya su propio registro, con el identificador de AD del empleado y la hora del clic (CON-021, SS-R-05). Un registro adicional por pulsación no lo pide ningún requisito declarado, y añadiría una segunda escritura al único camino con umbral de un segundo (SS-P-02). Por tanto el requisito es que el portal escribe **una** marca por pulsación y ningún registro de auditoría, y que solo UC-009 escribe el par marca + rastro, en una misma transacción. Es la lectura de NFR-003 que la arquitectura implementa en COMP-004 y COMP-006 y contra la que se contrastan los casos de uso que esos dos subsistemas realizan.
+
+```plantuml
+@startuml
+title Que produce rastro de auditoria y que no (NFR-003, CON-021, FR-003)
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+
+package "Acciones auditadas — autor y marca de tiempo" {
+  class "UC-005 Publicar noticia" as A1 <<auditada>>
+  class "UC-006 Editar noticia" as A2 <<auditada>>
+  class "UC-007 Despublicar noticia" as A3 <<auditada>>
+  class "UC-010 Cambiar la categoria\nde un trabajador" as A4 <<auditada>>
+}
+
+package "La unica accion con valor anterior y motivo" {
+  class "UC-009 Corregir o insertar\nun fichaje" as A5 <<auditada>>
+}
+
+package "Acto no auditado — la marca es su propio registro" {
+  class "UC-001 Fichar Entrada/Salida" as N1 <<no auditada>>
+}
+
+class "Registro de auditoria\n«forma comun»" as REG <<entity>> {
+  + autor
+  + marca de tiempo
+  + accion
+  + elemento afectado
+}
+
+class "Registro de auditoria\n«forma de correccion»" as COR <<entity>> {
+  + valor anterior
+  + motivo
+}
+
+class "Marca de fichaje\n«autor y hora del clic»" as MARCA <<entity>> {
+  + id de usuario de AD
+  + tipo : entrada o salida
+  + instante de la pulsacion
+}
+
+A1 --> REG
+A2 --> REG
+A3 --> REG
+A4 --> REG
+A5 --> REG
+A5 --> COR
+N1 --> MARCA
+
+note right of N1
+  NFR-003 no enumera el fichaje del
+  empleado entre las acciones auditadas.
+  Anadir un segundo registro por pulsacion
+  seria trabajo que nadie declaro, sobre el
+  unico camino con umbral de 1 s (SS-P-02).
+end note
+
+note bottom of COR
+  Solo la correccion o insercion de un
+  fichaje anade valor anterior y motivo.
+  Ninguna accion sobre noticias ni la
+  categoria del trabajador los lleva.
+end note
+@enduml
+```
+
 ### Licencias
 
 No aplica. El portal es una aplicación interna construida sobre componentes de código abierto y sobre el parque de Windows Server que ya opera Infraestructura (CON-007). Ningún requisito declarado introduce una licencia nueva que gestionar.
