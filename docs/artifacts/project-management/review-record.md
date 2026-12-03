@@ -1241,6 +1241,136 @@ end note
 
 **Sobre la severidad de MR-F2.** El registro lo fijó en Major al pasarle el criterio `consumed-defect`, y es coherente: otro rol —el Stakeholder al leer el plan, y el Project Manager al escribir Elaboration It-1— construye sobre una mitigación que el Risk List declara inexistente. La orden del stakeholder de corregir los Major alcanza por tanto a dos artefactos y no a uno: este y el `SAD#F1` de la lente Reviewer.
 
+### Review Coordinator lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+**Ledger consolidado del hito.** Seis hallazgos abiertos, copiados de `read_artifact_findings` sin reclasificar severidad ni reasignar dueño. El ledger es la fuente de verdad del estado: la columna «Estado» de esta lente no lo sustituye.
+
+| # | Clave | Severidad | Criterio | Artefacto | Lente emisora | Dueño del rework |
+|---|---|---|---|---|---|---|
+| 1 | `SAD#F1` | Major | `trace-gap` | Software Architecture Document | Reviewer | Software Architect |
+| 2 | `Iteration Plan#F1` | Major | `consumed-defect` | Iteration Plan | Management Reviewer | Project Manager |
+| 3 | `SAD#F2` | Minor | `contained-defect` | Software Architecture Document | Reviewer | Software Architect |
+| 4 | `SAD#F3` | Minor | `contained-defect` | Software Architecture Document | Reviewer | Software Architect |
+| 5 | `SAD#F4` | Minor | `contained-defect` | Software Architecture Document | Reviewer | Software Architect |
+| 6 | `Risk List#F1` | Minor | `contained-defect` | Risk List | Management Reviewer | Project Manager |
+
+**Ninguno es Critical.** Ninguno de los seis exige una decisión que solo el stakeholder pueda tomar: no tocan alcance declarado, ni presupuesto, ni seguridad, ni frontera de integración, ni residencia de datos. Cinco son lectura del propio documento y el sexto —`Iteration Plan#F1`— alinea una descripción con lo que el Risk List ya declara. Por eso el veredicto no escala al stakeholder por duda consecuente.
+
+**Priorización de la acción.** El orden no es por severidad sino por lo que desbloquea la puerta: los dos Major retienen el hito, y de ellos uno —`Iteration Plan#F1`— es el que consume un rol. Los cuatro Minor se corrigen en el mismo paso porque el stakeholder lo ordenó y porque de lo contrario viajan a Elaboration, donde habría que cerrarlos igualmente.
+
+```plantuml
+@startuml
+title Ciclo de vida de los hallazgos del hito LCO y su estado en esta iteracion
+
+hide empty description
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F5F5F5
+  BorderColor #666666
+}
+skinparam noteBackgroundColor #FFFBE6
+
+state "Registrado\nrecord_artifact_finding" as REC
+state "Abierto — rework en curso" as OPEN
+state "Corregido por el dueno del artefacto" as FIXED
+state "Verificado por la lente emisora" as VERIF
+state "Cerrado\nresolve_artifact_finding" as CLOSED
+
+[*] --> REC : la lente evalua el artefacto
+REC --> OPEN : severidad y dueño asignados
+OPEN --> FIXED : el dueño del artefacto corrige
+FIXED --> VERIF : la lente relee el artefacto
+VERIF --> CLOSED : la correccion es adecuada
+VERIF --> OPEN : la correccion no cierra el defecto\nse re-registra bajo la misma findingKey
+
+state "ABIERTO — 6 hallazgos de este hito" as NOW {
+  state "SAD#F1 Major trace-gap" as S1
+  state "Iteration Plan#F1 Major consumed-defect" as S2
+  state "SAD#F2 Minor contained-defect" as S3
+  state "SAD#F3 Minor contained-defect" as S4
+  state "SAD#F4 Minor contained-defect" as S5
+  state "Risk List#F1 Minor contained-defect" as S6
+}
+
+NOW --> OPEN : 2 Major + 4 Minor\nsin resolution registrada
+
+note bottom of NOW
+  Los seis tienen dueño nombrado y remedio escrito.
+  Ninguno es Critical: ninguno exige una decision
+  que solo el stakeholder pueda tomar.
+end note
+
+note right of CLOSED
+  Cierra solo la lente que lo emitio.
+  Un cierre escrito en prosa no cierra nada:
+  el estado vive en el ledger, no en el texto.
+end note
+@enduml
+```
+
+**Dos dependencias que el orden de rework debe respetar.**
+
+La primera: `SAD#F2`, `SAD#F3` y `SAD#F4` son tres defectos del mismo documento y del mismo dueño, así que se corrigen en un solo turno del Software Architect junto con `SAD#F1`. Separarlos no aporta nada y multiplica el coste de relectura del artefacto.
+
+La segunda: `SAD#F3` y `Iteration Plan#F1` son la misma clase de defecto sobre dos artefactos — dos documentos del baseline afirmando cosas distintas sobre el mismo elemento. Se corrigen por sus dos dueños en paralelo, pero se verifican juntos: si solo se corrige uno, el baseline sigue en desacuerdo consigo mismo.
+
+**Densidad de defectos por artefacto.** Es la métrica que esta revisión puede reportar con datos propios. No hay revisión anterior en el proyecto, así que no se calcula tendencia alguna: una segunda revisión no ha ocurrido todavía.
+
+```plantuml
+@startuml
+title Metricas de esta revision — cobertura y densidad de defectos (LCO, Inception iteracion 1)
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam packageStyle rectangle
+
+package "Cobertura de la revision" {
+  class "Artefactos planificados\n10" as P
+  class "Artefactos revisados\n10" as R
+  class "Cobertura\n100 %" as COV
+}
+
+package "Hallazgos por severidad" {
+  class "Critical\n0" as CR
+  class "Major\n2" as MA
+  class "Minor\n4" as MI
+  class "Info\n0" as IN
+}
+
+package "Densidad por artefacto" {
+  class "Software Architecture Document\n4 hallazgos (1 Major, 3 Minor)" as D1
+  class "Iteration Plan\n1 hallazgo (1 Major)" as D2
+  class "Risk List\n1 hallazgo (1 Minor)" as D3
+  class "7 artefactos\n0 hallazgos" as D4
+}
+
+P --> COV
+R --> COV
+CR -[hidden]- MA
+MA -[hidden]- MI
+MI -[hidden]- IN
+
+note right of COV
+  Numerador y denominador de esta
+  revision unicamente. No hay revision
+  anterior: no se calcula tendencia.
+end note
+
+note bottom of D4
+  Development Case, Vision, Use-Case Model,
+  Supplementary Specification, Test Evaluation
+  Summary, Change Request y este Review Record.
+end note
+@enduml
+```
+
+**Lectura de las métricas, que es lo único que las convierte en información.** La cobertura es del 100 % sobre los artefactos persistidos y no es un logro: es la condición de entrada, y el hito no puede decidirse sobre un subconjunto. La concentración de cuatro de los seis hallazgos en un solo artefacto —el Software Architecture Document— dice que el defecto no es sistemático en el baseline sino local a un documento, y que tres de los cuatro son de la misma naturaleza: identificadores y afirmaciones que se separaron de su dueño real. No se reporta eficiencia de eliminación de defectos ni esfuerzo de rework: la primera requiere defectos hallados en prueba frente a defectos hallados en revisión, y en Inception no se ejecuta prueba de producto; el segundo requiere horas medidas, unidad que este sistema no produce. Reportarlos con una cifra habría sido inventarlos.
+
 ## Resolutions and Actions
 ### Reviewer lens
 <!-- review: Inception I1 -->
