@@ -558,20 +558,84 @@ end note
 
 **Lo que esta iteración sí entrega, y no es poco.** El baseline llega a la re-sanción con cuatro de los seis hallazgos de apertura cerrados, con la disciplina de prueba nombrando por componente el objeto de prueba de los 15 requisitos declarados, y con la CI en verde. Lo que falta es un defecto de lectura con dueño nombrado y remedio escrito: confirmar cuatro especificaciones contra un componente cuya descripción cambió. Ninguna decisión de alcance, presupuesto, seguridad, frontera de integración ni residencia de datos queda pendiente de una respuesta del stakeholder.
 ## Test Results
+**Nada del producto se ha ejecutado en esta iteración.** Inception no entrega un ejecutable, esta iteración corrige documentos y la misión de evaluación no pedía ejecución. Ningún caso de uso está implementado, ningún escenario de AC-001 a AC-005 se ha ejecutado y NFR-001 no se ha medido. Declarar lo contrario sería declarar verificado lo que nadie ha ejecutado.
 
-**Nada del producto se ha ejecutado, y esta sección no lo presenta como un resultado neutro.** La disciplina de prueba de Inception evalúa verificabilidad, no corrección: su producto no es una tasa de éxito sino la respuesta a si lo declarado se puede llegar a probar.
+Lo que sí existe como evidencia de ejecución es la CI del proyecto: `.github/workflows/ci.yml`, run 47107336896, estado success sobre la rama `main`, commit `fb84eae`. Esa ejecución compila el árbol completo de `src/` y `tests/`. Su paso «Pruebas» busca proyectos de prueba bajo `tests/` y, mientras no encuentre ninguno, sale por la rama que no ejecuta prueba alguna; ningún trabajo de esta iteración añade proyectos de prueba, y el arnés entra con la selección de paquetes de Elaboration.
 
-| Qué se comprobó | Resultado | Qué decisión habilita |
+```plantuml
+@startuml
+title Lo ejecutado y lo no ejecutado en esta iteracion — y la diferencia entre una ausencia y un cero (Inception, iteracion 2)
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+skinparam packageStyle rectangle
+
+package "Ejecutado — evidencia observada" {
+  class "CI del proyecto\nrun 47107336896 · success · main · fb84eae" as CI {
+    que_prueba : que el arbol de src y tests compila
+    que_no_prueba : el trabajo «Pruebas» sale por la rama
+                   que no ejecuta prueba alguna mientras
+                   tests no tenga proyecto
+  }
+}
+
+package "No ejecutado — y por que no es un cero" {
+  class "Escenarios de AC-001 a AC-005\nninguno ejecutado" as AC {
+    razon : no hay ejecutable — Inception no entrega producto
+    lectura : una tasa sobre cero ejecuciones es una ausencia
+  }
+  class "NFR-001 · umbrales de 3 s y 1 s\nno medidos" as NFR {
+    razon : no hay pantalla que medir
+    lectura : ningun umbral declarado se declara cumplido
+  }
+  class "Registro de defectos del SCM\nvacio" as DEF {
+    razon : cero ejecuciones, cero ocasiones de observar desviacion
+    lectura : mide la ausencia de pruebas, no la de defectos
+  }
+}
+
+package "Lo que el esfuerzo de prueba si produjo" {
+  class "Objeto de prueba de los 15 requisitos\ndeclarados: 12 FR y 3 NFR" as OBJ {
+    resultado : 14 completos · NFR-002 parcial en su mitad del portal
+    limite : BG-001 fuera del esfuerzo — sin linea base declarada
+  }
+  class "Cuatro reglas de estrategia\ncada una derivada de una restriccion o un riesgo" as STR {
+    ejemplos : sustitutos (CON-014) · tres escenarios obligatorios
+               regresion acumulativa · la prueba no posee la calidad
+  }
+}
+
+CI --> DEF
+AC --> DEF
+NFR --> DEF
+OBJ --> STR
+
+note bottom of DEF
+  Un registro vacio sobre cero ejecuciones no es
+  buena noticia y no se presenta como tal.
+end note
+
+note bottom of OBJ
+  Es la aportacion real de la iteracion a la prueba:
+  el baseline ya dice contra que elemento se ejecuta
+  cada requisito, no solo que es verificable.
+end note
+@enduml
+```
+
+| Qué | Estado en esta iteración | Lectura correcta |
 |---|---|---|
-| Verificabilidad de los 12 requisitos declarados | 12 de 12 verificables contra los sustitutos, cada uno con escenario y primera ejecución nombrados | Que Elaboration It-1 puede empezar a probar sin descubrir entonces que un requisito no era comprobable |
-| Verificabilidad de los 3 NFR | NFR-001 y NFR-003 verificables por completo; NFR-002 solo en su mitad del portal, con la otra mitad atribuida al parque (CON-016) | Que nadie mida contra el portal una disponibilidad que no le corresponde, ni invente un objetivo de recuperación que el alcance no declara |
-| Verificabilidad de los 5 criterios de aceptación | Los cinco con método de evidencia y productor nombrados; ninguno ejecutado | Que el PR no llegue sin saber cómo se produce la evidencia de cada uno |
-| Evidencia de ejecución real | CI de `main` en success sobre `0a488e8`; el paso de pruebas se salta por no haber aún proyecto de prueba en `tests/` | Que la integridad del árbol está comprobada y que no existe arnés de prueba todavía, declarado como tal |
-| Tasa de éxito de pruebas | **No se reporta** | Una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia, y presentarla como cifra sería inventarla |
-| Defectos de producto | **Ninguno levantado, y no es un indicador de calidad** | Un registro vacío sobre cero ejecuciones mide la ausencia de pruebas, no la ausencia de defectos |
+| CI del proyecto | Verde: run 47107336896, success, `main`, commit `fb84eae` | El árbol compila. No es evidencia de que el producto funcione: no hay producto |
+| Escenarios de AC-001 a AC-005 | Ninguno ejecutado | Una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia |
+| NFR-001 — 3 s de carga y 1 s de fichaje | No medido | Ningún umbral declarado se declara cumplido en Inception |
+| Registro de defectos del SCM | Vacío | Mide la ausencia de pruebas, no la ausencia de defectos |
+| Objeto de prueba de los 15 requisitos declarados | 14 completos; NFR-002 parcial, con la ventana L-V 7:00–19:00 atribuida al parque (CON-016) | Es la aportación real de la iteración a la prueba: cada requisito tiene el elemento que responde por él, no solo la declaración de que es verificable |
+| BG-001, BG-002, BG-003 | Fuera del esfuerzo de prueba | BG-001 no tiene línea base declarada; BG-002 y BG-003 se observan en producción a lo largo del tiempo |
 
-**Los tres recursos que la prueba necesita y no están en pie** —emisor OIDC de prueba, directorio de prueba con huecos de puesto y extensión, y un proyecto de prueba en `tests/`— son trabajo de Elaboration y están declarados en el Iteration Plan. Ninguno es un bloqueo del hito de esta iteración.
+**Los seis hallazgos que la revisión de hito registró no son defectos de este esfuerzo de prueba.** Son defectos de contenido de los documentos que los contienen, tienen dueño distinto y se cierran en el ledger de hallazgos. Ninguno se registró contra el Test Evaluation Summary, y este documento no mantiene un recuento paralelo de ningún registro del SCM.
 
+**La consecuencia para la planificación de Elaboration It-1 es concreta y no es una cifra.** El arnés —emisor OIDC de prueba, directorio de prueba con huecos de puesto y extensión, y un proyecto de prueba que la CI ejecute— es la entrada de la primera ejecución, y sin él la prueba se declara bloqueada y se escala. Ninguna de las tres piezas está hoy en pie y ninguna es un bloqueo de este hito: el incremento de esta iteración es el baseline corregido, no un ejecutable.
 ## External Changes
 
 Cuatro decisiones del stakeholder y del entorno entraron durante la iteración. Ninguna recorta ni aplaza alcance declarado, que es la condición que acompaña a la aceptación de riesgos de STK-001.
