@@ -1376,108 +1376,85 @@ end note
 **Ninguna duda consecuente abierta desde esta lente.** Ninguno de los tres hallazgos toca alcance declarado, presupuesto, seguridad, frontera de integración ni residencia de datos. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión del stakeholder, y esta lente no la reabre ni la convierte en requisito.
 
 ### Business Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-#### Disposición de esta lente
+**Veredicto de esta lente: BR-OK-INACTIVE — disciplina NO APLICABLE por §4, sin hallazgo de defecto y sin retención del hito.**
 
-**BR-OK-INACTIVE — disciplina NO APLICABLE por §4, sin hallazgos y sin retención del hito.**
-
-| Veredicto | Artefactos |
+| Artefacto | Disposición desde esta lente |
 |---|---|
-| Aprobado desde esta lente | Development Case, Vision, Use-Case Model, Supplementary Specification |
-| No evaluable por esta lente | Glossary (disparador §5.2 no cumplido), casos de uso de negocio, trabajadores y entidades, realizaciones de BUC (disciplina inactiva) |
+| Development Case | Aprobado; 1 Info sobre la reevaluación de OPTIONAL en Elaboration, sin rework |
+| Vision | Aprobado |
+| Use-Case Model | Aprobado desde esta lente. El `#F1` que lo alcanzó es de la lente técnica y consta cerrado por ella |
+| Supplementary Specification | Aprobado |
+| Glossary | No evaluable: disparador §5.2 no cumplido |
+| Casos de uso de negocio, trabajadores y entidades, realizaciones de BUC | No evaluables: disciplina inactiva por `businessProcessLed = false` |
 
-**Lo que esta lente aporta al veredicto del hito, en una frase.** Una confirmación acotada y una negativa explícita: la inactividad de Business Modeling está fundada en los hechos del alcance declarado y no solo declarada en una tabla del Development Case, y su no ejecución no deja ninguna familia de elemento de negocio huérfana que otro rol esté rellenando por su cuenta.
+**Lo que esta lente aporta al veredicto del hito, en una frase.** Una confirmación acotada y una negativa explícita: la inactividad de Business Modeling está fundada en los hechos del alcance declarado y no solo declarada en una tabla del Development Case, y su no ejecución no deja ninguna de las siete familias de elemento de negocio sin destino nombrado.
 
-**Lo que esta lente no dice, para que no se lea de más.** No certifica la calidad de los diez casos de uso, ni los umbrales de NFR-001 a NFR-003, ni la arquitectura candidata, ni el plan, ni el registro de riesgos. Esas son las lentes técnica y de gestión, y sus hallazgos abiertos —`Use-Case Model#F1` Major, `Iteration Plan#F1` Minor— siguen en el ledger con su dueño y su remedio. **Esta lente no cierra el hito ni lo desbloquea: retira su propia objeción, que era ninguna.**
-
-**Evaluación del disparador de §4, criterio por criterio.** El proyecto no presenta características de negocio que exijan modelado de proceso: no hay ERP, ni BPM, ni rediseño de workflow, ni fusión de organizaciones entre los hechos declarados. El portal sustituye tres rutinas manuales —fichaje en Excel, noticias por correo, PDF de teléfonos— por tres funciones para una sola organización de 200 empleados, y sus diez casos de uso están anclados a procesos que el stakeholder ya declaró, no descubiertos por modelado.
-
-**La distribución de defectos de esta lente.**
+**Lo que esta lente no dice, para que no se lea de más.** No certifica la calidad de los diez casos de uso, ni los umbrales de NFR-001 a NFR-003, ni la arquitectura candidata, ni el plan, ni el registro de riesgos: esas son las lentes técnica y de gestión, y sus hallazgos abiertos siguen en el ledger con su dueño y su remedio. **Esta lente no cierra el hito ni lo desbloquea: retira su propia objeción, que era ninguna.**
 
 ```plantuml
 @startuml
-title Distribucion de defectos de la lente de negocio y veredicto de la disciplina (Inception, iteracion 2)
+title Disposicion de la lente de negocio sobre el hito LCO y lo que aporta al veredicto (Inception, iteracion 3)
 
 hide empty members
 skinparam shadowing false
-skinparam classBackgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam noteBackgroundColor #FFFBE6
 
-class "Critical — 0" as CRIT {
-  ninguna decision reservada
-  al stakeholder queda abierta
+class "VEREDICTO DE ESTA LENTE\nBR-OK-INACTIVE" as V {
+  critical : 0
+  major : 0
+  minor : 0
+  info : 1
+  retiene_la_puerta : no
+  sancion : no la emite esta lente
 }
 
-class "Major — 0" as MAJ {
-  ningun contenido de negocio
-  sobre el que otro rol construya
-}
-
-class "Minor — 0" as MIN {
-  ningun defecto contenido
-  en un artefacto
-}
-
-class "Info — 0" as INFO {
-  ninguna observacion que
-  registrar como hallazgo
-}
-
-class "Aprobados desde esta lente — 4" as CLEAN {
-  Development Case
+class "APROBADOS DESDE ESTA LENTE" as OK {
+  Development Case — 1 Info, sin rework
   Vision
   Use-Case Model
   Supplementary Specification
 }
 
-class "No evaluables por esta lente" as NA {
+class "NO EVALUABLES POR ESTA LENTE" as NA {
   Glossary — disparador no cumplido
   BUC — disciplina inactiva
   Trabajadores y entidades — idem
   Realizaciones de BUC — idem
 }
 
-class "VEREDICTO DE LA DISCIPLINA" as VERD {
-  codigo : BR-OK-INACTIVE
-  fundamento : isBusinessProcessLed = false
-  hallazgos_previos_abiertos : 0
-  hallazgos_nuevos : 0
-  bloquea_el_hito : no
+class "LO QUE ESTA LENTE NO HACE" as NOT {
+  no_registra_hallazgo_de_negocio : no hay defecto de negocio
+  no_reabre_el_major_de_otra_lente : es de la lente tecnica
+  no_abre_change_request : nada toca alcance declarado
+  no_consolida_el_veredicto : es del ReviewCoordinator
 }
 
-CRIT -[hidden]- MAJ
-MAJ -[hidden]- MIN
-MIN -[hidden]- INFO
-CLEAN -[hidden]- NA
-NA -[hidden]- VERD
+V --> OK
+V --> NA
+OK --> NOT
+NA --> NOT
 
-note bottom of CLEAN
-  Silencio de esta lente = aprobado desde
-  esta lente, tras aplicar su checklist.
+note bottom of OK
+  Aprobado aqui no significa sin defectos para
+  el hito: significa sin defecto de negocio.
 end note
 
-note bottom of VERD
-  Un cero en las cuatro bandas no es
-  indiferencia: es el resultado de siete
-  comprobaciones que podian haber fallado.
+note bottom of NOT
+  El Info del Development Case no es defecto:
+  anota la condicion bajo la cual la
+  reevaluacion de OPTIONAL de Elaboration
+  podria cambiar de resultado.
 end note
 @enduml
 ```
 
-**El estado real del hito desde esta lente, sin atribuirse el veredicto del hito.** La sanción del stakeholder se negó en la revisión de la iteración 1 y su orden de rework alcanzaba los Major de otras dos lentes, no los de esta. Esta lente no reabre esa sanción ni la presume concedida: el veredicto formal es del ReviewCoordinator sobre el ledger completo, y desde aquí lo único que se declara es que la lente de negocio no aporta ningún defecto que lo retenga.
-
-| Elemento del hito | Estado desde esta lente | Base |
-|---|---|---|
-| Hallazgos Critical de negocio | 0 | Ninguna decisión reservada al stakeholder queda abierta por esta lente |
-| Hallazgos Major de negocio | 0 | Ningún rol construye sobre contenido de negocio incorrecto |
-| Hallazgos Minor de negocio | 0 | Ningún defecto contenido en un artefacto de negocio |
-| Aplicabilidad de la disciplina | Inactiva, con fundamento verificado | §4 registrado y confirmado contra los hechos del alcance |
-| Familias de negocio sin cubrir | 0 | Mapa de cobertura, siete familias con destino declarado |
-| Reglas de negocio declaradas sin auditar | 0 | Cinco de cinco con identificador, origen, anclaje y condición |
-
-**Ninguna duda consecuente abierta desde esta lente.** No se emite `REQUIRES_USER_INPUT`: no hay decisión de alcance, presupuesto, seguridad, frontera de integración ni residencia de datos pendiente de esta revisión. La pregunta abierta del ciclo sobre el fichaje sin salida sigue fuera por decisión del stakeholder, y esta lente no la reabre.
+**Ninguna duda consecuente abierta desde esta lente.** No se emite `REQUIRES_USER_INPUT`: esta revisión no abre ninguna decisión de alcance, presupuesto, seguridad, frontera de integración ni residencia de datos. El alcance y los objetivos fueron confirmados por el stakeholder en la iteración 1, FR-011 y FR-012 fueron confirmados como suyos, y la sanción de avance se le volvió a preguntar en esta iteración con su respuesta registrada. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya, y esta lente no la reabre ni la convierte en requisito.
 
 ### Management Reviewer lens
 <!-- review: Inception I2 -->
