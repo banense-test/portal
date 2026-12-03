@@ -5,7 +5,7 @@
 - **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
 
 ## Risk Classification
-La escala es la del Development Case §9.10 y este documento no define ninguna propia. La magnitud de un riesgo **es** la banda en la que cae su exposición (probabilidad × impacto); no se elige.
+La escala es la de magnitud de la línea base IARI y este documento no define ninguna propia. La magnitud de un riesgo **es** la banda en la que cae su exposición (probabilidad × impacto); no se elige.
 
 | Probabilidad | Nivel | Significa |
 |---|---|---|
@@ -33,7 +33,7 @@ La escala es la del Development Case §9.10 y este documento no define ninguna p
 
 ```plantuml
 @startuml
-title Risk List — estructura de clasificación: probabilidad × impacto = magnitud (escala del Development Case §9.10)
+title Risk List — estructura de clasificación: probabilidad × impacto = magnitud (escala de magnitud de la linea base IARI)
 hide empty members
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -82,7 +82,7 @@ GATE ..> RISK : se acota aqui, nunca en el plan
 
 note right of MAG
   La banda sale del producto probabilidad x impacto
-  segun el Development Case 9.10.
+  segun la escala de magnitud de la linea base IARI.
   Ninguna magnitud se elige.
 end note
 
