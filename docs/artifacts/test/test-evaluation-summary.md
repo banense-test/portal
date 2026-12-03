@@ -1,6 +1,6 @@
 ## Document Control
 - **Phase:** Inception
-- **Status:** Borrador para la revisión de hito de Inception iteración 3
+- **Status:** Borrador para la revisión de hito de Inception iteración 4
 - **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
 
 [OMITTED: Test Plan — trigger not fired. El Development Case §5.2 no lo declara disparado: no hay entrega formal, ni auditoría regulatoria, ni reporte de prueba contractual. La misión de evaluación y el alcance de prueba por iteración viven aquí y en el Iteration Plan]
