@@ -187,11 +187,31 @@ end note
 ```
 
 ### Review Coordinator lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-**Qué consolida esta lente y qué no.** Consolida el proceso del evento de revisión: que las tres lentes convocadas ejecutaran, que el ledger esté completo con dueño y remedio, que los conflictos entre lentes queden arbitrados, que el rework tenga precedencia declarada y que la decisión del hito salga de datos del ledger. No evalúa la calidad de los artefactos, no re-registra hallazgos ajenos y no cierra ninguno: cada cierre lo materializa la lente que emitió el defecto.
+**Qué consolida esta lente y qué no.** Consolida el proceso del evento de revisión: que las tres lentes convocadas ejecutaran, que el ledger esté completo con dueño y remedio, que los conflictos entre lentes queden arbitrados, que el rework remanente tenga precedencia declarada y que la decisión del hito salga de datos del ledger. No evalúa la calidad de los artefactos, no re-registra hallazgos ajenos y no cierra ninguno: cada cierre lo materializa la lente que emitió el defecto.
+
+**Punto de revisión:** hito LCO, Inception iteración 4, ciclo 1. **Pregunta que responde:** ¿dejan los hallazgos de este hito al proyecto en condiciones de abrir Elaboration, y qué queda abierto después de la sanción?
+
+**Lentes convocadas y ejecutadas:** las tres. Technical/Reviewer, Business/BusinessReviewer y Management/ManagementReviewer ejecutaron sobre el mismo baseline y sus bloques constan en las cuatro secciones de este documento. Ninguna lente quedó `INACTIVE — did not evaluate this review`; ninguna disposición del hito se apoya en una lente que no ejecutó.
+
+**Artefactos del alcance — 11 de 11, cobertura 100 %:** Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Change Request, Iteration Assessment y este Review Record. Ninguno quedó sin leer: `[FINDINGS] unread=none`.
+
+**Criterios de entrada verificados antes de consolidar.** Los 11 artefactos persistidos, ninguno en marcador de posición. Clasificación de disciplina registrada y reevaluada (`businessProcessLed = false`, `real-time-system = false`). Ledger de Change Request leído: registro vacío, tabla de trabajo pendiente sin filas. Evidencia del SCM leída por la lente técnica: cero pull requests abiertos, cero issues en el registro, build del proyecto `.github/workflows/ci.yml` en `success` sobre `main` en la ejecución 47153986755.
+
+**Criterios de salida aplicados y de dónde sale su veredicto.** El veredicto no es una opinión de esta lente: sale de cinco comprobaciones de datos.
+
+| Condición de cierre | Cómo se verifica | Estado |
+|---|---|---|
+| Cero hallazgos Critical abiertos | Campo `resolution` nulo en los 16 registros del ledger | Cumple — 0 |
+| Cero hallazgos Major abiertos | Campo `resolution` nulo en los 16 registros del ledger | Cumple — 0, los seis Major cerrados por su lente emisora |
+| Todos los artefactos leídos, ninguno sin leer | `read_artifact_findings` sobre cada artefacto más este documento | Cumple — 11 de 11 |
+| Los objetivos planificados de la iteración, alcanzados | Los cinco criterios de salida LCO verificados por la lente de gestión contra el contenido persistido | Cumple — 5 de 5 |
+| Stakeholder confirmation: CONFIRMED | Línea registrada en la sección «Resolutions and Actions» | Cumple |
+| Stakeholder sanction: GRANTED | Línea registrada en la sección «Resolutions and Actions», concedida con los dos Minor a la vista | Cumple |
+| Integración del código de la iteración en el baseline con CI verde | No aplica en Inception: la fase entrega documentación y configuración, no código de producto. La condición pertenece a Construction y Transition. El build del proyecto sí está en verde y la lente técnica lo verificó | No aplica |
 
 **Las siete clases de revisión y la actividad que dispara cada una.** En Inception solo tres están activas; las otras cuatro se declaran con su disparador para que no se inventen como eventos sueltos en fases posteriores.
 
@@ -205,38 +225,53 @@ end note
 | Iteration Evaluation Criteria Review | Manage Iteration | Elaboration en adelante | Reviewer, Management Reviewer | Criterios de salida de la iteración con evidencia | Criterios verificados uno a uno |
 | Iteration Acceptance Review / Project Acceptance Review | Manage Iteration / Close-Out Phase | Construction, Transition y cierre | Management Reviewer, STK-001, Review Coordinator | Entregables de la iteración en su baseline | Aceptación formal registrada |
 
-**Cadencia del hito en esta iteración.** Un solo evento de revisión para Inception, con las tres lentes en paralelo sobre el mismo baseline y la consolidación al final. La auto-iteración no es un evento nuevo: es el rework que la fase ejecuta y que vuelve a pasar por el mismo gate.
+**Cadencia del hito en esta iteración.** Un solo evento de revisión para Inception, con las tres lentes en paralelo sobre el mismo baseline y esta consolidación al final. Las cuatro iteraciones de la fase recorrieron el mismo gate: no hubo iteración que cerrara sin revisión de hito, y la auto-iteración no es un evento nuevo sino el rework que la fase ejecuta y que vuelve a pasar por el mismo gate.
 
 ```plantuml
 @startuml
-skinparam shadowing false
+title Evento de revision del hito LCO al cerrar Inception iteracion 4 - entrada, lentes, consolidacion y veredicto
+
 skinparam ActivityBackgroundColor #F5F5F5
 skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
 skinparam noteBackgroundColor #FFFBE6
-title Evento de revision del hito LCO al cerrar Inception iteracion 3 — entrada, lentes y salida
 
 start
-:Entrada verificada contra el repositorio\n11 de 11 artefactos persistidos, ninguno en marcador de posicion;\nSCM verificado por la lente tecnica;
+:Entrada verificada: 11 de 11 artefactos persistidos;
 fork
-  :Technical/Reviewer\n9 artefactos + evidencia del SCM\n-> 3 hallazgos: 2 Major, 1 Minor;
+  :Technical/Reviewer
+  evidencia del SCM y arbol de traza;
 fork again
-  :Business/BusinessReviewer\nveredicto de aplicabilidad de la disciplina\n-> 1 Info, 0 defectos;
+  :Business/BusinessReviewer
+  aplicabilidad de la disciplina de negocio;
 fork again
-  :Management/ManagementReviewer\n5 criterios LCO + sancion al stakeholder\n-> 2 Major + 1 Minor;
+  :Management/ManagementReviewer
+  cinco criterios de salida y sancion al stakeholder;
 end fork
-:Review Coordinator consolida el ledger\n14 claves, arbitraje de conflictos y precedencia del rework;
-if (Hallazgo Critical abierto?) then (si)
-  :Se escala al stakeholder\nREQUIRES_USER_INPUT obligatorio;
+:Review Coordinator lee el ledger artefacto por artefacto
+16 claves: 0 Critical, 6 Major, 9 Minor, 1 Info;
+if (Algun Critical abierto?) then (si)
+  :Escalamiento al stakeholder
+  REQUIRES_USER_INPUT;
   :requiresIteration = true;
   stop
 else (no)
 endif
-if (Major abierto o sancion REFUSED?) then (si)
-  :Veredicto LCO NO ALCANZADO;
-  :requiresIteration = true\nla fase itera sin gate humano;
+if (Algun Major abierto, artefacto sin leer, sancion REFUSED
+o confirmacion NOT CONFIRMED?) then (si)
+  :Veredicto: contribucion del stakeholder;
+  :requiresIteration = true;
+  stop
 else (no)
-  :Veredicto LCO ALCANZADO;
-  :requiresIteration = false\nse pide la sancion;
+  :Veredicto: condiciones de cierre del LCO cumplidas;
+  :requiresIteration = false
+  la puerta de fase se abre a Elaboration;
+  note right
+    Los dos Minor abiertos no retienen la puerta:
+    cada uno tiene dueno y remedio escritos en su
+    hallazgo, y su correccion se verifica releyendo
+    la seccion corregida.
+  end note
 endif
 stop
 @enduml
