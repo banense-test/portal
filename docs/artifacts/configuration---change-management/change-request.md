@@ -177,7 +177,7 @@ El análisis de impacto es obligatorio antes de aprobar, y tiene cuatro partes q
 5. **Aprobado a mitad de iteración.** Entra en la iteración siguiente, salvo que su prioridad sea `critical` o `high`.
 
 ## Decisions and Status
-**Ningún Change Request abierto.** Esta tabla es la única lista de trabajo pendiente por cambio: una fila por issue abierta, con el rol que la tiene.
+**Ningún Change Request abierto.** Esta tabla es la única lista de trabajo pendiente por cambio: una fila por issue abierta, con el rol dueño de su ejecución.
 
 | Issue | Artefacto § sección | Rol dueño | Cambio requerido |
 |---|---|---|---|
@@ -185,7 +185,7 @@ El análisis de impacto es obligatorio antes de aprobar, y tiene cuatro partes q
 
 ### Lo que el ledger no recoge, y por qué
 
-Los defectos que la revisión de hito registra sobre artefactos sin etiquetar no son Change Requests y no se abren como issues. Un defecto así se corrige reescribiendo la sección del artefacto que lo nombra, y su severidad, su dueño y su remedio son campos del ledger de hallazgos del Review Record, que este documento no replica: `Use-Case Model#F1`, `Iteration Plan#F2` e `Iteration Plan#F1` se leen allí.
+Un defecto que la revisión de hito registra sobre un artefacto sin etiquetar no es un Change Request y no se abre como issue. Se corrige reescribiendo la sección que lo nombra, y su clave, severidad, dueño y remedio son campos del ledger de hallazgos del Review Record. Este documento no replica ese ledger ni lo resume: nombra un cambio aquí solo cuando una issue del registro lo requiere.
 
 Un cambio sobre contenido ya etiquetado sí entra por aquí. La primera etiqueta del proyecto se crea al cerrar Elaboration It-1, y desde ese momento un cambio sobre el baseline entra con su issue, su análisis de impacto y su rol dueño asignado.
 
