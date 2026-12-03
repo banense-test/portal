@@ -339,24 +339,24 @@ end note
 ## Use Cases and Scenarios Implemented
 **Ningún caso de uso se ha implementado en esta iteración, y ningún escenario se ha ejecutado.** Inception no produce un ejecutable: su incremento es el baseline de requisitos, la lista de riesgos clasificada y la arquitectura candidata. Declarar implementado o verificado algo aquí sería declarar verificado lo que nadie ha ejecutado.
 
-Lo que sí se movió es la **confirmación de traza** de cuatro casos de uso contra el componente que los realiza, y esa confirmación consta: es la condición que cerró `Use-Case Model#F1`. Ninguno de los cuatro cambió su flujo, su precondición ni su postcondición, y ninguno se reespecificó. El grafo de traza ya no conserva marca de sospecha sobre las cuatro aristas `Realizes` de COMP-004.
+Lo que sí se movió es la **coherencia de la arquitectura** contra los diez casos de uso que realiza: el barrido de las tablas de resumen del SAD dejó la ruta de fichar describiendo una sola escritura, que es lo que UC-001, UC-004 y UC-009 necesitan para especificarse en Elaboration sobre una decisión estable. Ningún caso de uso cambió su flujo, su precondición ni su postcondición en esta iteración, y ninguno se reespecificó.
 
-| Caso de uso | Origen | Especificado | Confirmado contra el componente que lo realiza | Implementado |
+| Caso de uso | Origen | Especificado | Traza hacia el componente que lo realiza | Implementado |
 |---|---|---|---|---|
-| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | Sí, desde It-1 | **Sí** — una única escritura por pulsación, sin registro de auditoría en la ruta de fichar | No |
-| UC-002 Leer Noticias | FR-004, FR-012 | No; se especifica en Elaboración | No aplica: su arista no depende de COMP-004 | No |
-| UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | Sí, desde It-1 | No aplica: su arista es con COMP-003 | No |
-| UC-004 Consultar Fichajes — 2 escenarios | FR-001 | Sí, desde It-1 | **Sí** | No |
-| UC-005 Publicar Noticia | FR-005, FR-008 | No; se especifica en Elaboración | No aplica | No |
-| UC-006 Editar Noticia y su Destacado | FR-006, FR-008 | No; se especifica en Elaboración | No aplica | No |
-| UC-007 Despublicar Noticia | FR-007 | No; se especifica en Elaboración | No aplica | No |
-| UC-008 Exportar Informe Mensual en CSV | FR-002 | No; se especifica en Elaboración | **Sí** — la sospecha era de la arista, no de la especificación | No |
-| UC-009 Corregir o Insertar un Fichaje | FR-003 | Sí, desde It-1 | **Sí** | No |
-| UC-010 Asignar la Categoría de un Trabajador | FR-010 | No; se especifica en Elaboración | No aplica | No |
+| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | Sí, desde It-1 | COMP-004, arista sin marca de sospecha | No |
+| UC-002 Leer Noticias | FR-004, FR-012 | No; se especifica en Elaboration It-1 | Sin marca de sospecha | No |
+| UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | Sí, desde It-1 | Sin marca de sospecha; es caso significativo de Elaboration It-1 | No |
+| UC-004 Consultar Fichajes — 2 escenarios | FR-001 | Sí, desde It-1 | COMP-004, sin marca de sospecha | No |
+| UC-005 Publicar Noticia | FR-005, FR-008 | No; se especifica en Elaboration It-1 | Sin marca de sospecha | No |
+| UC-006 Editar Noticia y su Destacado | FR-006, FR-008 | No; se especifica en Elaboration It-1 | Sin marca de sospecha | No |
+| UC-007 Despublicar Noticia | FR-007 | No; se especifica en Elaboration It-1 | Sin marca de sospecha | No |
+| UC-008 Exportar Informe Mensual en CSV | FR-002 | No; se especifica en Elaboration It-1 | COMP-004, sin marca de sospecha | No |
+| UC-009 Corregir o Insertar un Fichaje | FR-003 | Sí, desde It-1 | COMP-004, sin marca de sospecha; caso significativo de Elaboration It-1 | No |
+| UC-010 Asignar la Categoría de un Trabajador | FR-010 | No; se especifica en Elaboration It-1 | Sin marca de sospecha | No |
 
-**Por qué cuatro casos de uso se confirman y seis no.** La confirmación no la decide la significación arquitectónica sino la arista: los cuatro que COMP-004 realiza son los cuatro cuya traza quedó en revisión. UC-008 está entre ellos aunque su especificación se aplace a Elaboración, porque lo que se afirma es que la arista sigue siendo cierta.
+**Ningún caso de uso entra ni sale de la selección por causa de esta iteración.** La selección de Elaboration It-1 —UC-001, UC-003 y UC-009 por significación arquitectónica, con UC-004 especificado por sus dos escenarios— no cambia: los dos Minor abiertos son de contenido documental, no tocan un requisito, un flujo, una precondición ni una postcondición de caso de uso alguno, y por tanto no mueven la frontera entre esta fase y Elaboration.
 
-**Ningún caso de uso entra ni sale de la selección por causa de los defectos del hito.** La selección de Elaboration It-1 —UC-001, UC-003 y UC-009 por significación arquitectónica, con UC-004 especificado por sus dos escenarios— no cambia. Ninguno de los defectos toca un requisito, un flujo, una precondición ni una postcondición de caso de uso alguno, y por tanto ninguno mueve la frontera entre esta fase y Elaboration.
+**Los cinco criterios de aceptación quedan sin verificar, y cada uno tiene su iteración.** AC-001 y AC-005 en Elaboration It-1 y repetidos en cada iteración; AC-002 en Construction It-1; AC-003 en Elaboration It-1 contra el directorio sustituto y en el PR con empleado real; AC-004 en Construction It-2 y en el PR. Ninguno queda huérfano y ninguno se declara verificado en Inception: el incremento de la fase es el baseline sobre el que las iteraciones siguientes verifican.
 
 ## Results Relative to Evaluation Criteria
 Una línea por criterio de salida que el Iteration Plan de esta iteración declaró, cada una apuntando al artefacto o al resultado que la evidencia. Catorce criterios: catorce cumplidos, ninguno no cumplido y ninguno sin abordar.
