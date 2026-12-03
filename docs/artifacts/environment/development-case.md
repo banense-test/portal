@@ -398,7 +398,7 @@ Una afirmación cuantitativa que no venga de una medición propia, del SCM o del
 
 ### Cuando una corrección deja aristas en sospecha
 
-Una corrección hecha para bien puede mover el defecto de sitio. El criterio `trace-gap` que describe `Use-Case Model#F1` tiene esta forma: un rol corrige un artefacto, la corrección cambia lo que un elemento hace, y las aristas de traza que otro rol escribió sobre ese elemento dejan de ser ciertas sin que su dueño se entere hasta la revisión siguiente. El defecto no está en la corrección ni en la arista: está en el intervalo entre las dos, que es trabajo que el proceso puede cerrar en el mismo turno.
+Una corrección hecha para bien puede mover el defecto de sitio. El criterio `trace-gap` que nombra `Use-Case Model#F1` tiene esta forma: un rol corrige un artefacto, la corrección cambia lo que un elemento hace, y las aristas de traza que otro rol escribió sobre ese elemento dejan de ser ciertas sin que su dueño se entere. El defecto no está en la corrección ni en la arista: está en el intervalo entre las dos, que es trabajo que el proceso puede cerrar en el mismo turno.
 
 La regla que este proyecto adopta a partir de ahí: quien cambia lo que un elemento hace recorre las aristas que apuntan a ese elemento y **declara el cambio a su dueño en el mismo turno**. Una arista que sigue siendo cierta no se toca; una que no, se marca y se nombra a quien debe confirmarla. Al cierre de la iteración no queda ninguna marcada: una arista en sospecha al cerrar la fase es un Major contra el artefacto que la declara, criterio `trace-gap`.
 
@@ -427,18 +427,17 @@ endif
 stop
 
 note right
-  Derivado del unico Major que retuvo el hito LCO:
-  la correccion de SAD#F4 cambio lo que COMP-004 hace
-  y cuatro aristas Realizes quedaron en sospecha hasta
-  la iteracion siguiente. La confirmacion no era el
-  defecto; llegar tarde a pedirla, si.
+  Evidencia de la que sale la regla: es la forma del
+  Major que retuvo el hito LCO. Confirmar una arista
+  cuesta una linea; pedir la confirmacion una
+  iteracion tarde cuesta el hito.
 end note
 @enduml
 ```
 
 ### Preservar no es una afirmación sobre otro artefacto
 
-Un plan o un informe que declara **preservado** un artefacto está haciendo una afirmación sobre el ledger de hallazgos, que no le pertenece. El defecto que describe `Iteration Plan#F2`, criterio `consumed-defect`, es el de un plan que declara preservado un artefacto que el ledger sí alcanza, y su consecuencia es que la iteración no asigna trabajo para cerrar lo que el ledger tiene abierto.
+Un plan o un informe que declara **preservado** un artefacto está haciendo una afirmación sobre el ledger de hallazgos, que no le pertenece. El criterio `consumed-defect` que nombra `Iteration Plan#F2` es exactamente ese: un plan que declara preservado un artefacto que el ledger sí alcanza, y cuya consecuencia es que la iteración no asigna trabajo para cerrar lo que el ledger tiene abierto.
 
-La regla que se aplica al abrir cada iteración, y que este documento aplica a sí mismo: antes de declarar un artefacto preservado se comprueba contra el ledger, no contra la memoria de la iteración anterior. Si el ledger lo alcanza, el artefacto se evoluciona — y si no lo alcanza, se declara `PRESERVED` y no se reescribe. Reabrir un artefacto que ningún hallazgo ni Change Request alcanza es trabajo perdido, y es el gasto que la política de medición de este documento trata como señal de proceso demasiado pesado.
+La regla que se aplica al abrir cada iteración, y que este documento aplica a sí mismo: antes de declarar un artefacto preservado se comprueba contra el ledger, no contra la memoria de la iteración anterior. Si el ledger lo alcanza, el artefacto se evoluciona; si no lo alcanza, se declara `PRESERVED` y no se reescribe. Reabrir un artefacto que ningún hallazgo ni Change Request alcanza es trabajo perdido, y es el gasto que la política de medición de este documento trata como señal de proceso demasiado pesado.
 
