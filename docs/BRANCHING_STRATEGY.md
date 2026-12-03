@@ -71,7 +71,8 @@ note right of MAIN
   los artefactos y los documentos de repositorio
   se commitean en main por su propietario.
   Desde Elaboration, main solo recibe fusiones
-  del Integrator.
+  del Integrator, salvo los documentos de
+  repositorio, que su dueno commitea directo.
   El estado de main se lee de las herramientas:
   este diagrama no lo registra.
 end note
@@ -106,7 +107,7 @@ end note
 
 ### 2.3 Invariantes entre fases
 
-1. **Solo el Integrator escribe `iteration/*`, `release/*` y `main`.** Ningún otro rol publica en esas ramas. Es lo que hace que el estado de una rama de integración signifique algo.
+1. **Solo el Integrator escribe `iteration/*` y `release/*`, y desde Elaboration es la única vía por la que un cambio de código llega a `main`.** Ningún otro rol publica en esas ramas. Es lo que hace que el estado de una rama de integración signifique algo. Hay dos excepciones, ambas ya descritas arriba y ninguna de ellas código fuente: en Inception cada dueño commitea su artefacto y su documento de repositorio en `main`, porque no hay rama de iteración que integrar (§2.2); y en cualquier fase el dueño de un documento de repositorio lo commitea directo a `main` (invariante 7).
 2. **Una rama de trabajo no se fusiona sin pull request `APPROVED`.** El Code Reviewer abre la pull request; el Integrator lee el estado consolidado antes de fusionar.
 3. **`ready-for-review` es el relevo Implementer → Code Reviewer.** Se pone sobre la rama, no sobre la issue, y no abre ninguna pull request: abrirla es acción del Code Reviewer.
 4. **La fusión es un commit de fusión, nunca un fast-forward ni un squash.** El commit de fusión conserva el padre que la pull request revisó, y por eso la etiqueta puede señalar un commit cuya revisión es demostrable.
@@ -333,13 +334,13 @@ La auditoría comprueba que lo etiquetado es lo aprobado, no que el producto fun
 | Pedigree de la etiqueta | ¿La pull request del commit etiquetado está `APPROVED`? | Estado consolidado de revisión de la pull request | Issue `severity:blocker` + `nature:defect` + `missing-approval` |
 | Construcción de la etiqueta | ¿El CI de `main` está verde en el commit etiquetado? | Estado de construcción de `main` | Issue `severity:blocker` + `nature:defect` + `ci-broken-on-main` |
 | Nombres | ¿Toda rama nueva sigue el apartado 2.1? | Listado de ramas y pull requests | Issue `severity:minor` + `nature:defect` + `naming-violation` |
-| Autoría de la rama | ¿Solo el Integrator ha escrito `iteration/*`, `release/*` o `main`? | Historia de la rama | Issue `severity:blocker` + `nature:defect` |
+| Autoría de la rama | ¿Solo el Integrator ha escrito `iteration/*` o `release/*`, y ha llegado a `main` algo que no sea una fusión suya, un commit de dueño de Inception o un documento de repositorio de su dueño? (§2.3) | Historia de la rama | Issue `severity:blocker` + `nature:defect` |
 | Contenido prohibido | ¿Hay un valor real de emisor, secreto o host LDAP, o datos de producción, en un ítem del repositorio? | El ítem, y el registro de la revisión que lo aprobó | Issue `severity:major` + `nature:defect` |
 | Integridad del ítem | ¿El ítem que la línea base congela es el que la revisión aprobó? | Comparación del commit etiquetado con la pull request | Issue `severity:blocker` + `nature:defect` + `release-blocker` si es una entrega |
 
 **Cómo se lee una auditoría limpia.** Ausencia de issues no es un informe: es la ausencia de defectos que el barrido encontró. El estado agregado —cuántas ramas, qué etiquetas, qué issues abiertas— se lee de las herramientas del SCM y de los paneles que las consultan. **Esta estrategia no lleva un informe de estado de configuración**: un documento así envejece entre dos turnos y se lee como si fuera cierto.
 
-**Auditoría funcional y física, en términos de este proyecto.** La funcional a la verifica el Test Manager contra los criterios de aceptación declarados: aquí no se duplica. La física es esta tabla: que cada ítem del repositorio y cada etiqueta correspondan a lo que una revisión aprobada congeló.
+**Auditoría funcional y física, en términos de este proyecto.** La funcional la verifica el Test Manager contra los criterios de aceptación declarados: aquí no se duplica. La física es esta tabla: que cada ítem del repositorio y cada etiqueta correspondan a lo que una revisión aprobada congeló.
 
 ## 7. Qué no vive en este fichero
 
