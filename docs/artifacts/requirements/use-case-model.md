@@ -618,7 +618,7 @@ stop
 | Origen | FR-006, FR-008 |
 | Disparador | RRHH abre una noticia publicada y cambia algo |
 | Precondición | El actor tiene el nivel de permiso «RRHH»; la noticia existe y está publicada |
-| Postcondición | La noticia tiene el contenido nuevo, y esta edición tiene su propio registro con autor y marca de tiempo. El rastro conserva las ediciones anteriores: no muestra solo la versión final |
+| Postcondición | La noticia tiene el contenido nuevo, y esta edición tiene su propio registro con autor y marca de tiempo. El rastro conserva las ediciones anteriores: no muestra solo la versión final. El destacado queda como RRHH lo dejó, y como mucho una noticia lo lleva |
 | Restricciones declaradas | NFR-003, CON-019 |
 
 **Flujo principal**
@@ -636,8 +636,9 @@ stop
 |---|---|---|
 | A1 | La validación falla tras la edición | El portal rechaza el cambio, señala el campo y deja la noticia con la versión vigente. Una edición rechazada no produce rastro |
 | A2 | RRHH edita varias veces la misma noticia | Cada edición deja su propio registro. El rastro no colapsa varios actos en uno: si lo hiciera, registraría solo la versión final de algo que decía otra cosa cuando se leyó (FR-006) |
-| A3 | La noticia se despublicó mientras RRHH la editaba | El portal no le permite editarla como noticia publicada; despublicar oculta, no borra, y el registro se conserva (UC-007) |
-| A4 | Un actor con nivel «empleado» intenta editar | El portal rechaza la operación por permiso |
+| A3 | RRHH marca como destacada esta noticia y ya había otra destacada | Marcar sustituye: como mucho una noticia está destacada a la vez, y el banner muestra la que RRHH marcó en último lugar. El mismo desenlace que en UC-005, porque es la misma bandera y la misma exclusión (FR-008) |
+| A4 | La noticia se despublicó mientras RRHH la editaba | El portal no le permite editarla como noticia publicada; despublicar oculta, no borra, y el registro se conserva (UC-007) |
+| A5 | Un actor con nivel «empleado» intenta editar | El portal rechaza la operación por permiso |
 
 **Reglas de negocio aplicables** — FR-006: cada edición se audita exactamente igual que la publicación original —quién y cuándo—. NFR-003: la edición no guarda valor anterior ni motivo; esos dos campos son exclusivos de la corrección de un fichaje.
 
@@ -677,10 +678,16 @@ note right
   El rastro no muestra solo la versión final:
   cada edición conserva el suyo (FR-006).
 end note
-if (¿quitó el destacado?) then (sí)
+if (¿marcó el destacado?) then (sí)
   |Portal|
-  :El banner no aparece mientras\nninguna noticia esté destacada (FR-008);
+  :Retira el destacado de cualquier otra noticia,\nporque como mucho una lo lleva (FR-008);
+  :El banner muestra esta noticia;
 else (no)
+  if (¿quitó el destacado?) then (sí)
+    |Portal|
+    :El banner no aparece mientras\nninguna noticia esté destacada (FR-008);
+  else (no)
+  endif
 endif
 |Empleado|
 :Ve el contenido nuevo en su siguiente lectura (UC-002);
