@@ -1,7 +1,8 @@
 ## Document Control
 - **Phase:** Inception
-- **Status:** Plan fino vigente de Inception iteración 2, con el ítem de trabajo y el criterio de salida que cierran `Use-Case Model#F1`
-- **Milestone Target:** LCO — no alcanzado; la sanción se solicitó y se negó, y el veredicto de hito lo emite el ReviewCoordinator. Este documento no declara cerrado ningún hito
+- **Status:** Plan fino vigente de Inception iteración 3 — el plan que asigna el trabajo con que se solicitan los dos Major y el Minor abiertos del hito LCO
+- **Milestone Target:** LCO — no alcanzado. Este documento planifica y acota; no concede la sanción ni emite el veredicto de hito, que son del stakeholder y del ReviewCoordinator respectivamente
+
 ## Iteration Objectives
 **Iteración en curso: Inception, iteración 2.** Es la iteración que cierra el hito que la primera no pudo cerrar: corrige los hallazgos abiertos del baseline y vuelve a someter la sanción de avance al stakeholder. No entrega código ejecutable y no lo pretende — en Inception el incremento verificable es el **baseline de requisitos, la lista de riesgos clasificada y la arquitectura candidata**, corregidos donde la revisión encontró defecto.
 
