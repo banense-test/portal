@@ -1,6 +1,6 @@
 ## Document Control
 - **Phase:** Inception
-- **Status:** Arquitectura candidata, corregida contra los hallazgos del hito y re-sometida a revisión
+- **Status:** Arquitectura candidata sometida a revisión de hito
 - **Milestone Target:** LCO — no alcanzado por este documento; no declara cerrado ningún hito ni ninguna iteración
 - **Base:** candidata, no baseline. El estilo arquitectónico, el despiece en subsistemas, los mecanismos y las decisiones que condicionan Elaboration están fijados; las vistas se refinan en Elaboration contra el prototipo ejecutable
 ## Architectural Representation
