@@ -46,10 +46,6 @@ El histórico del mes en curso (UC-004) presenta cada día del empleado con su m
 
 Un día que quedó sin salida y ya pasó no lo resuelve el portal: RRHH lo corrige o lo inserta a mano (FR-003, CON-022). Qué ve el empleado a la mañana siguiente en esa situación es una decisión del stakeholder que no pertenece a este ciclo, y por eso este documento no la fija ni la convierte en requisito.
 
-### Aviso de sin conexión
-
-El directorio (UC-003) y las noticias (UC-002) muestran un aviso de «sin conexión» cuando el navegador no alcanza el portal. No se copia nada en local: sin PWA, sin service worker, sin app instalable y sin caché de cliente del directorio ni de las noticias (FR-012). El único dato que el cliente guarda es la pulsación pendiente de fichaje con su clave de idempotencia y su hora sellada (FR-011, SS-I-05).
-
 ## Usability
 
 | ID | Requisito | Origen |
