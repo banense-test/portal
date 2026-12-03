@@ -423,13 +423,15 @@ end note
 ## Defects and Incidents
 ### Fuente autoritativa
 
-El registro de issues del SCM es la fuente única de defectos, con las etiquetas de `docs/CONTRIBUTING.md` §2 (`nature:defect`, `severity:*`, `priority:*`, `assigned:<rol>`). Este documento no mantiene ningún recuento paralelo: un recuento en dos sitios deja de coincidir el día en que alguien cierra una issue.
+El registro de issues del SCM es la fuente única de defectos, con las etiquetas de `docs/CONTRIBUTING.md` §2 (`nature:defect`, `severity:*`, `priority:*`, `assigned:<rol>`). Este documento no mantiene ningún recuento paralelo: un recuento en dos sitios deja de coincidir el día en que alguien cierra una issue. El registro está vacío y este documento no lo parafrasea.
 
 ### Defectos
 
 **No hay ninguno registrado, y no es un indicador de calidad.** Ningún escenario se ha ejecutado, así que no ha habido ocasión de observar una desviación. Un registro de defectos vacío sobre cero ejecuciones mide la ausencia de pruebas, no la ausencia de defectos, y este documento no lo presenta como buena noticia.
 
-Los hallazgos que las revisiones de hito anteriores registraron contra el baseline no son defectos de este esfuerzo de prueba: son defectos de contenido de los documentos que los contienen, tienen dueño distinto y se cierran en el registro de hallazgos, no aquí. Ninguno se ha registrado nunca contra el Test Evaluation Summary, y el registro de issues del SCM está vacío en esta iteración: no hay ninguna CR de la que sea dueño esta disciplina.
+Los hallazgos que las revisiones de hito registran contra el baseline no son defectos de este esfuerzo de prueba: son defectos de contenido de los documentos que los contienen, tienen dueño distinto y se cierran en el registro de hallazgos, no aquí. Este documento no declara el estado de ninguno de ellos: los cita por su clave cuando su contenido condiciona un escenario, y el estado lo mantiene el ledger.
+
+`Test Evaluation Summary#F1` es el único hallazgo registrado contra este documento, y su dueño es esta disciplina. Lo que pedía era de anclaje, no de contenido de prueba: el criterio de entrada daba por pendiente una confirmación ajena y la cita de integridad fijaba el identificador de una ejecución de CI. Ambas cosas caducan sin que cambie ni un requisito ni un componente. Lo corregido está en «Estrategia de prueba» —la regla se enuncia por la propiedad que no caduca—, en «Criterios de entrada y de salida» —el anclaje exigido es la propiedad del componente y la decisión que la fija—, en «Lo que se ha ejecutado» —la CI se remite a su dueño— y en «De qué depende el objeto de prueba», cuyo diagrama ya no da nada por pendiente.
 
 ### Incidencias
 
