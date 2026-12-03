@@ -73,7 +73,7 @@ hide footbox
 
 | Fase | Iteraciones | Ajuste sobre el perfil | Fundamento |
 |---|---|---|---|
-| Inception | 4 | al alza | La fase ha necesitado cuatro iteraciones para llegar a la puerta con sus artefactos en pie. La causa no es alcance inestable —el alcance no se ha movido ni una línea desde que se declaró— sino que cada ronda de corrección sobre documentos que se leen enteros produce defectos vecinos, y cada ronda exige su propia solicitud de sanción. It-1 produjo el baseline; It-2 trabajó los defectos de la primera revisión; It-3 los de la segunda, y su propia corrección produjo dos Major nuevos sobre este plan; It-4 los trabaja. El recurso ante el retraso es otra iteración, nunca alcance recortado |
+| Inception | 4 | al alza | La fase ha necesitado cuatro iteraciones para llegar a la puerta con sus artefactos en pie. La causa no es alcance inestable —el alcance no se ha movido ni una línea desde que se declaró— sino que cada ronda de corrección sobre documentos que se leen enteros produce defectos vecinos, y cada ronda exige su propia solicitud de sanción. It-1 produjo el baseline; It-2 trabajó los defectos de la primera revisión; It-3 los de la segunda, y su propia corrección produjo defectos nuevos sobre este plan; It-4 los trabaja. El recurso ante el retraso es otra iteración, nunca alcance recortado |
 | Elaboration | 2 | al alza | Aquí está todo el riesgo real del proyecto: los dos mecanismos que el Development Case marca como estrictos —marca de tiempo del cliente con reintento idempotente (CON-021, CON-022, FR-011) y auditoría de dos juegos de campos (NFR-003)— más la proyección de AD sin copia (CON-012). Además el gate humano de CON-015 llega **antes del cierre de Elaboration**, y su cola se absorbe con otra iteración, no recortando alcance |
 | Construction | 2 | a la baja | El alcance son 10 casos de uso para 200 empleados en un único destino de despliegue: sin migración (CON-018), sin topología distribuida, sin integración con nóminas, sin app móvil. La superficie de artefactos es pequeña y el código de agente es barato; lo caro es releer la superficie, y con dos iteraciones basta. El riesgo no está aquí: se retiró en Elaboration |
 | Transition | 1 | al alza | El feedback de la validación humana (CON-015) llega antes del cierre de Elaboration, así que Transition no espera a nadie: lleva las pruebas de aceptación, la documentación de usuario, las notas de entrega y el PR |
@@ -149,7 +149,7 @@ end note
 
 | Hito | Cierra con | Criterios de salida | Estado |
 |---|---|---|---|
-| **LCO** — Inception It-4 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) Los stakeholders están de acuerdo en el alcance; (2) el proyecto es viable; (3) los riesgos iniciales están identificados y clasificados; (4) existe un único roadmap de iteraciones con sus revisiones y un único plan fino vigente; (5) existe arquitectura candidata, todo requisito declarado tiene elemento que lo realiza en su tabla de traza, y toda tabla de resumen del documento de arquitectura describe el comportamiento que sus propias decisiones fijan | A la espera del veredicto que emite el ReviewCoordinator sobre la evidencia de esta iteración; este documento no declara cerrado ningún hito |
+| **LCO** — Inception It-4 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) Los stakeholders están de acuerdo en el alcance; (2) el proyecto es viable; (3) los riesgos iniciales están identificados y clasificados; (4) existe un único roadmap de iteraciones con sus revisiones, un único plan fino vigente y una única numeración de ítems compartida por su diagrama y su tabla; (5) existe arquitectura candidata, todo requisito declarado tiene elemento que lo realiza en su tabla de traza, y toda tabla de resumen del documento de arquitectura describe el comportamiento que sus propias decisiones fijan | A la espera del veredicto que emite el ReviewCoordinator sobre la evidencia de esta iteración; este documento no declara cerrado ningún hito |
 | **LCA** — Elaboration It-2 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) La arquitectura está ejecutándose contra los sustitutos y sostiene los tres casos de uso significativos; (2) los riesgos R001, R004 y R005 tienen su tratamiento **ejercido** contra un escenario, con la causa de R004 y R005 aceptada y no retirada, y R003 acotado en el Risk List sin mitigación del lado del equipo; (3) el resultado de la validación humana de CON-015 está incorporado como entrada; (4) los 10 casos de uso están especificados; (5) el Design Model fija las dos formas de auditoría y la representación del instante del fichaje | No iniciado |
 | **IOC** — Construction It-2 | Revisión de hito: Reviewer, Management Reviewer, ReviewCoordinator | (1) Los 10 casos de uso están implementados e integrados contra los sustitutos; (2) las pruebas de iteración pasan; (3) NFR-001 se ha medido contra sus umbrales declarados; (4) la documentación de usuario existe | No iniciado |
 | **PR** — Transition It-1 | Revisión de hito: Reviewer, Management Reviewer, ReviewCoordinator | (1) AC-001 a AC-005 verificados; (2) notas de entrega y documentación de usuario final; (3) el ledger de Change Request está cerrado; (4) el stakeholder sanciona la entrega | No iniciado |
@@ -158,7 +158,7 @@ Las cuatro revisiones de hito las convoca el ReviewCoordinator y en ellas el Man
 
 ### Iteración en curso — Inception iteración 4, plan fino
 
-Es el único plan fino del documento. Los ítems de trabajo son las etapas que el proceso ejecuta en Inception, cada una con el rol que la posee. Esta iteración **no rehace el baseline**: lo que ningún defecto alcanza se preserva tal como está, y el trabajo se concentra en lo que el ledger del hito registra sobre artefactos del baseline y en volver a someter la sanción. **Ningún ítem de trabajo lleva tamaño**, ni en horas, ni en días, ni en persona-semana, ni en puntos: la fase no tiene gasto medido del que pronosticar, y CON-009 no solo no declara presupuesto en tokens sino que prohíbe al equipo fijar uno. La unidad del eje del diagrama es el orden, no la duración.
+Es el único plan fino del documento. Los ítems de trabajo son las etapas que el proceso ejecuta en Inception, cada una con el rol que la posee. **La numeración es una sola y la comparten el diagrama y la tabla de abajo**, y es la que cita la tabla de cabecera de objetivos: no hay ítems con sufijo ni dos secuencias paralelas. Esta iteración **no rehace el baseline**: lo que ningún defecto alcanza se preserva tal como está, y el trabajo se concentra en lo que el ledger del hito registra sobre artefactos del baseline y en volver a someter la sanción. **Ningún ítem de trabajo lleva tamaño**, ni en horas, ni en días, ni en persona-semana, ni en puntos: la fase no tiene gasto medido del que pronosticar, y CON-009 no solo no declara presupuesto en tokens sino que prohíbe al equipo fijar uno. La unidad del eje del diagrama es el orden, no la duración.
 
 ```plantuml
 @startgantt
@@ -192,23 +192,23 @@ hide footbox
 
 | # | Ítem de trabajo | Propietario | Produce | Atiende | Depende de |
 |---|---|---|---|---|---|
-| 1 | Retirar la sección de roadmap y la de plan fino que no rigen: queda una sola de cada, la de nueve iteraciones y la de Inception It-4 | Project Manager | **este** Iteration Plan | `Iteration Plan#F2` (técnica) · `Risk List#F2` | — |
+| 1 | Retirar la sección de roadmap y la de plan fino que no rigen —queda una sola de cada, la de nueve iteraciones y la de Inception It-4—, unificar la numeración de los ítems, y sustituir en el Risk List la referencia cifrada al total de iteraciones por una remisión sin cifra al roadmap | Project Manager | **este** Iteration Plan · Risk List | `Iteration Plan#F2` (técnica) · `Risk List#F2` | — |
 | 2 | Escribir la tabla de cabecera de objetivos contra el ledger de la revisión que somete el plan, con ítem y criterio de salida por clave, y enunciar el objetivo de preservación como criterio y no como inventario de artefactos | Project Manager | **este** Iteration Plan | `Iteration Plan#F2` (gestión) | 1 |
 | 3 | Development Case en vigor — sin delta pedido | Process Engineer | Development Case; `docs/CONTRIBUTING.md` | `Development Case#F1` (Info) | 2 |
 | 4 | Baseline de requisitos sostenido sin reescritura: Vision, Use-Case Model y Supplementary Specification | System Analyst | Vision · Use-Case Model · Supplementary Specification | — | 3 |
 | 5 | Corregir la fila «Operación de fichar» de la tabla «Size and Performance» para que describa una sola escritura, conforme a ADR-004, y barrer las demás tablas de resumen del documento contra la decisión que cada una resume | Software Architect | Software Architecture Document | `SAD#F5` | 4 |
 | 6 | Entorno de build sostenido y en verde | Integrator | Implementation Model en el SCM | — | 5 |
 | 7 | Test Evaluation Summary: criterio de entrada que no dé por pendiente lo ya confirmado, y cita de la ejecución de CI vigente o remisión a ella por identificador del proyecto | Test Manager | Test Evaluation Summary | `Test Evaluation Summary#F1` | 6 |
-| 7 bis | Estrategia de despliegue sostenida | Deployment Manager | `docs/DEPLOYMENT_STRATEGY.md` | — | 6 |
-| 8 | Estrategia de ramas sostenida | Configuration Manager | `docs/BRANCHING_STRATEGY.md` | — | 7 |
-| 8 bis | Gestión de Change Request | Change Control Manager | Change Request | — | 8 |
-| 9 | Revisión de hito LCO — cuarta solicitud de sanción | Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | veredicto de hito; hallazgos en el Review Record | — | 8 bis |
+| 8 | Estrategia de despliegue sostenida | Deployment Manager | `docs/DEPLOYMENT_STRATEGY.md` | — | 6 |
+| 9 | Estrategia de ramas sostenida | Configuration Manager | `docs/BRANCHING_STRATEGY.md` | — | 7 |
+| 10 | Gestión de Change Request | Change Control Manager | Change Request | — | 9 |
+| 11 | Revisión de hito LCO — cuarta solicitud de sanción | Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | veredicto de hito; hallazgos en el Review Record | — | 10 |
 
-**Los ítems 1 y 2 se ejecutan sobre este mismo documento y en ese orden.** El ítem 1 deja una sola versión vigente; el ítem 2 la llena con el ledger de la revisión que la somete. Hacerlos al revés deja una cabecera correcta en un documento que declara dos roadmaps, y hacerlos leyendo el ledger anterior es exactamente lo que produjo los dos Major de hoy.
+**Los ítems 1 y 2 se ejecutan sobre este mismo documento y en ese orden.** El ítem 1 deja una sola versión vigente y una sola numeración; el ítem 2 la llena con el ledger de la revisión que la somete. Hacerlos al revés deja una cabecera correcta en un documento que declara dos roadmaps, y hacerlos leyendo el ledger anterior es exactamente lo que produjo los Major de la revisión precedente. El ítem 1 toca además el Risk List porque la referencia cifrada que hay que retirar de su escala está en ese documento y su dueño es el mismo rol.
 
 **El ítem 5 barre, no parchea.** Corregir una celda y dejar el resto sin contraste repetiría el defecto en otro sitio: una tabla de resumen que contradice la decisión que resume es una clase de defecto, no una errata.
 
-Los ítems 3, 4, 6, 7 bis, 8 y 8 bis no tienen defecto que corregir y se ejecutan para que la revisión de hito se celebre sobre el baseline completo y en pie, no sobre un subconjunto.
+Los ítems 3, 4, 6, 8, 9 y 10 no tienen defecto que corregir y se ejecutan para que la revisión de hito se celebre sobre el baseline completo y en pie, no sobre un subconjunto.
 
 **Cadena crítica de la iteración.** Los tramos son las etapas de agente que van en serie desde el inicio de la iteración hasta la puerta. Ninguno lleva cifra de gasto de esta iteración: el gasto medido se registra en la Iteration Assessment cuando la fase cierre.
 
@@ -228,7 +228,7 @@ note right
 end note
 
 partition "Tramo 1 — Project Management: el plan se corrige sobre su propia escritura" {
-  :Project Manager — un solo roadmap y un solo plan fino, sin seccion duplicada;
+  :Project Manager — un solo roadmap, un solo plan fino y una sola numeracion de items;
   :Project Manager — toda clave del ledger con item y criterio, y ninguna afirmacion declara preservado un artefacto apoyandose en el ledger;
   :Project Manager — Risk List: la justificacion de la escala no reproduce el total de iteraciones del plan;
 }
