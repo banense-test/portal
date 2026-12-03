@@ -376,7 +376,25 @@ end note
 ```
 
 ## Resolutions and Actions
+### Reviewer lens
+<!-- review: Inception I1 -->
 
+**Prior findings of this lens.** Ninguno: esta es la primera revisión de esta lente sobre el proyecto. `read_artifact_findings` devolvió lista vacía en los nueve artefactos, así que no hubo cierre que materializar en esta iteración.
+
+**Qué exige cada hallazgo, quién lo cierra y cuándo.**
+
+| Clave | Criterio | Severidad | Dueño del rework | Qué se necesita para cerrarlo | Cuándo |
+|---|---|---|---|---|---|
+| F1 | `trace-gap` | Major | Software Architect | Que la tabla «Traceability» del SAD registre qué elemento realiza la mitad del portal de NFR-002, o declare con fila y nota que la ventana 7:00–19:00 es del parque (CON-016) y no de un componente. El texto debe coincidir con la sección «Quality», que hoy remite a SS-R-01 y SS-R-08 sin nombrar componente | Antes de que cualquier rol consuma la tabla de trazabilidad — es decir, antes de Elaboration It-1, en la revisión de la iteración siguiente |
+| F2 | `contained-defect` | Minor | Software Architect | Sustituir «COMP-303» por «COMP-003» en la sección de UC-003, y barrer el documento por el mismo patrón de tres dígitos | En su siguiente turno, después de F1 |
+| F3 | `contained-defect` | Minor | Software Architect | Quitar la columna «Iteración propuesta» de «Use-Case View» —o alinearla con el Iteration Plan— conservando el orden por significación arquitectónica, que sí es aportación de la arquitectura | En su siguiente turno, después de F1 |
+| F4 | `contained-defect` | Minor | Software Architect | Quitar la escritura de auditoría por fichaje normal del diagrama de secuencia de UC-001, o justificarla como decisión declarada con su efecto sobre SS-P-02 | En su siguiente turno, después de F1 |
+
+**Lo que esta lente NO pide, y conviene decirlo para que no se convierta en trabajo.** No pide añadir la Iteration Assessment —su dueño la escribe después de esta revisión—, ni producir artefactos OPTIONAL, ni levantar riesgos nuevos, ni recortar alcance para que el hito cierre. Ninguna corrección de las cuatro anteriores toca una sola línea de alcance declarado.
+
+**Acciones de seguimiento de esta lente.** Una: releer, en la próxima iteración de este Reviewer, la tabla «Traceability» del SAD contra el grafo para cerrar F1 con la evidencia del elemento registrado —no con la promesa de registrarlo— y verificar F2, F3 y F4 en el contenido del documento. El cierre se materializa con `resolve_artifact_finding`; una corrección que solo se anuncia en prosa no cierra nada.
+
+**Hallazgos de otras lentes.** No se tocan. Esta lente escribe y cierra solo los suyos, y el estado de los demás se lee de `read_artifact_findings` sobre cada artefacto.
 
 ## Disposition
 
