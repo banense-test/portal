@@ -35,10 +35,9 @@ El portal arranca vacío: no importa las hojas de Excel históricas (CON-018). E
 | STK-003 | Equipo de Infraestructura | Operación de Active Directory y Keycloak, y del parque Windows Server | Opera los dos sistemas externos y el hosting; hace la validación humana contra los sistemas reales (CON-015, CON-017) | Que no se le pida modificar AD ni escribir en él (CON-013); que no se asuma una plataforma de tipo nuevo fuera del parque interno (CON-007); que Keycloak no aparezca como algo que este proyecto despliega (CON-004, CON-005) |
 | STK-004 | Empleados de Cuba Corp | 200 personas en 3 oficinas | Usuarios finales | Fichar sin ayuda (AC-001) y sin formación previa (AC-004); consultar su mes en curso; leer y filtrar noticias; encontrar el teléfono o el email de un compañero en menos de 10 segundos (AC-003) |
 
-**No son stakeholders de este proyecto:** el sistema de nóminas, el proveedor de identidad como plataforma y Active Directory como sistema a administrar. Se consumen o se excluyen; no se les satisface una necesidad (CON-004, CON-013, exclusión de integración con nóminas).
+**No son stakeholders de este proyecto:** el sistema de nóminas, el proveedor de identidad como plataforma y Active Directory como sistema a administrar. Se consumen o se excluyen; no se les satisface una necesidad.
 
 ## Product Overview
-El producto cubre tres rutinas de una sola organización, sobre tres sistemas que ya existen y que este proyecto consume o excluye. Lo que está dentro y lo que está fuera se decide una vez, aquí, y cada caso de uso del Use-Case Model cae de un lado o del otro.
 
 ### Frontera del sistema
 
@@ -140,7 +139,8 @@ Tampoco son trabajo de este proyecto, aunque estén dentro de la red corporativa
 El comportamiento del portal la mañana siguiente a un fichaje que quedó sin salida —día nuevo con normalidad, o bloqueo hasta que RRHH resuelva el día anterior— no se decide en este ciclo y no condiciona ningún caso de uso: el día incompleto se resuelve por la vía manual ya declarada (FR-003, CON-022). Vuelve al stakeholder al cierre del ciclo.
 
 ## Features
-Cada capacidad del producto es la realización de un requisito declarado. Los identificadores `UC01`, `UC02` y `UC03` son los que el stakeholder declara dentro de FR-001, FR-004 y FR-009; el resto se numera a continuación. La columna «Necesidad» nombra al stakeholder que la origina; la volatilidad se evalúa en dos ejes —¿cambia para este cliente con el tiempo?, ¿difiere entre clientes ahora?— y alimenta la descomposición del Software Architect.
+
+Cada capacidad del producto realiza un requisito declarado. Los identificadores `UC01`, `UC02` y `UC03` son los que el stakeholder declara dentro de FR-001, FR-004 y FR-009; el resto se numera a continuación. La columna «Necesidad» nombra al stakeholder que la origina. La volatilidad se evalúa en dos ejes —¿cambia para este cliente con el tiempo?, ¿difiere entre clientes ahora?— y es lo que el Software Architect usa para decidir qué encapsular.
 
 | Requisito declarado | Capacidad del producto | Caso de uso | Necesidad | Prioridad | Volatility |
 |---|---|---|---|---|---|
@@ -160,6 +160,7 @@ Cada capacidad del producto es la realización de un requisito declarado. Los id
 **Criterios de éxito medibles.** BG-002 es medible desde el primer día: ningún fichaje nuevo se registra fuera del portal. AC-001 y AC-004 se verifican con un empleado real por primera vez; AC-003 se mide como tiempo hasta encontrar teléfono o email; AC-005 se verifica provocando el corte de red en la prueba de cada iteración. BG-003 se observa sobre 200 empleados durante 3 meses.
 
 BG-001 (reducción del 50% del tiempo de gestión de RRHH) no es verificable con lo declarado: el stakeholder declara el objetivo y declara a la vez que no hay línea base de partida sobre la que medir ese 50%. El portal no lo empeora ni se compromete a medirlo; la medición posterior corresponde a RRHH, fuera del sistema. Lo que sí puede verificarse del lado del portal es que la gestión que hoy se hace en Excel deja de hacerse ahí (BG-002).
+
 ## Assumptions and Dependencies
 
 ### Dependencias
@@ -190,7 +191,7 @@ BG-001 (reducción del 50% del tiempo de gestión de RRHH) no es verificable con
 | Reglas de negocio | CON-021, CON-022 | La marca de tiempo del fichaje es la hora en que el empleado pulsó el botón, enviada por el cliente; el reintento tiene un techo de 5 minutos y lo que lo supera lo resuelve RRHH a mano |
 | Idioma y UI | CON-019, CON-023 | Todo el texto de interfaz y de artefacto en español; el diseño a medida se implementa con su texto en español y manda sobre la capa visual |
 
-Tabla completa de restricciones: son las 23 declaradas (CON-001 a CON-023). La Supplementary Specification las desarrolla como restricciones de diseño, interfaces y estándares.
+La tabla agrupa las 23 restricciones declaradas (CON-001 a CON-023). La Supplementary Specification las desarrolla como restricciones de diseño, interfaces y estándares, y es donde vive su lectura técnica.
 
 ## Other Product Requirements
 
@@ -198,16 +199,14 @@ Tabla completa de restricciones: son las 23 declaradas (CON-001 a CON-023). La S
 
 | ID | Requisito | Cómo se hace verificable |
 |---|---|---|
-| NFR-001 | La página carga en menos de 3 segundos en la red corporativa; la operación de fichar responde en menos de 1 segundo | Medición contra el sustituto, por página y por operación |
-| NFR-002 | Disponibilidad de lunes a viernes de 7:00 a 19:00, con tolerancia a fallos dentro de la red corporativa; no se exige 24/7 | Ventana de servicio declarada; la disponibilidad de la infraestructura es de Infraestructura (CON-016) |
-| NFR-003 | Trazabilidad obligatoria con autor y marca de tiempo de quién publica, edita y despublica una noticia y de quién cambia la categoría de un trabajador; y de cada fichaje corregido o insertado por RRHH, con quién, cuándo, valor anterior y motivo | Campos de auditoría presentes en cada registro; solo la corrección de fichaje añade valor anterior y motivo |
-
-### Requisitos de calidad de la operación
-
-- La auditoría no es un informe opcional: una acción auditable sin su autor o su marca de tiempo es una acción fallida (NFR-003).
-- La fecha de una noticia y la hora local del informe son datos del negocio, no del servidor: el informe mensual escribe las marcas de tiempo en hora local de Europe/Madrid (FR-002).
-- La aceptación de riesgos la concede por adelantado la patrocinadora; el tratamiento del riesgo nunca recorta ni aplaza alcance declarado.
+| NFR-001 | La página carga en menos de 3 segundos en la red corporativa; la operación de fichar responde en menos de 1 segundo | Medición contra el sustituto, por página y por operación (SS-P-01, SS-P-02) |
+| NFR-002 | Disponibilidad de lunes a viernes de 7:00 a 19:00, con tolerancia a fallos dentro de la red corporativa; no se exige 24/7 | Ventana de servicio declarada (SS-R-01); la disponibilidad de la infraestructura es de Infraestructura (CON-016) |
+| NFR-003 | Trazabilidad obligatoria con autor y marca de tiempo de quién publica, edita y despublica una noticia y de quién cambia la categoría de un trabajador; y de cada fichaje corregido o insertado por RRHH, con quién, cuándo, valor anterior y motivo | Campos de auditoría presentes en cada registro (Functionality › Auditoría); solo la corrección de fichaje añade valor anterior y motivo |
 
 ### Criterios de aceptación que el producto debe satisfacer
 
-AC-001 (fichar sin ayuda), AC-002 (publicar sin asistencia técnica), AC-003 (teléfono o email en menos de 10 segundos), AC-004 (80% completa un fichaje sin formación previa) y AC-005 (un corte de red de hasta 5 minutos no pierde el fichaje, lo registra con la hora del botón y no lo duplica).
+AC-001 (fichar sin ayuda), AC-002 (publicar sin asistencia técnica), AC-003 (teléfono o email en menos de 10 segundos), AC-004 (el 80% completa un fichaje sin formación previa) y AC-005 (un corte de red de hasta 5 minutos no pierde el fichaje, lo registra con la hora del botón y no lo duplica).
+
+### Riesgos que condicionan el producto
+
+R001 y R002 se adoptan con su identificador y magnitud declarados, y su tratamiento se concreta en el Risk List. Dos consecuencias que este documento sí fija: el directorio de prueba se construye con puesto y extensión vacíos desde la primera ejecución, para que R001 se manifieste de nuestro lado antes de que lo haga con datos reales; y AC-004 se verifica con un escenario de primer uso sin instrucción previa, que es como R002 se detecta a tiempo.
