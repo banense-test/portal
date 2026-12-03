@@ -335,66 +335,66 @@ Esto se deriva de tres requisitos declarados y de una exclusión declarada, no d
 ## Performance
 | ID | Requisito | Umbral declarado | Cómo se verifica | Origen |
 |---|---|---|---|---|
-| SS-P-01 | Carga de página en la red corporativa | Menos de 3 segundos | Medición por página contra el sustituto | NFR-001 |
-| SS-P-02 | Operación de fichar | Menos de 1 segundo | Medición de la operación de fichar de extremo a extremo contra el sustituto | NFR-001 |
+| SS-P-01 | Carga de página en la red corporativa | Menos de 3 segundos | Medición por página contra el sustituto, con el punto de medida de SS-P-05 | NFR-001 |
+| SS-P-02 | Operación de fichar | Menos de 1 segundo | Medición de la operación de fichar de extremo a extremo contra el sustituto, con el punto de medida de SS-P-06 | NFR-001 |
 | SS-P-03 | Directorio: localizar teléfono o email de un compañero | Menos de 10 segundos, de la apertura del directorio al dato encontrado | Prueba de uso con un empleado, en la prueba de la iteración | AC-003 |
 | SS-P-04 | Exportación del informe mensual (UC-008) | Sin umbral declarado. NFR-001 fija la carga de página y la operación de fichar, y no nombra la exportación; el portal no puede heredar 3 s para la descarga de un mes completo sin que nadie lo haya declarado | Prueba funcional: que el CSV cubra el mes natural completo y escriba las marcas en hora local de Europe/Madrid (SS-R-07). El tiempo de la descarga se registra como observación, no como criterio de aceptación | FR-002, NFR-001 |
+| SS-P-05 | Punto de medida de SS-P-01 | La carga se mide **en el cliente**, de `navigationStart` al evento `load` de la página, sobre la red corporativa y contra el sustituto. Aplica a **toda** carga medida, no a un percentil: NFR-001 no declara percentil y este documento no fija uno | Registro de la medición por página en la prueba de la iteración | NFR-001 |
+| SS-P-06 | Punto de medida de SS-P-02, y el régimen que **no** gobierna | La operación de fichar se mide de la pulsación del botón a la confirmación renderizada, con la red disponible. **El régimen de reintento de CON-022 queda fuera de este umbral**: dura como máximo 5 minutos por decisión declarada, y medirlo contra 1 segundo declararía fallado un comportamiento que el stakeholder ordenó. El régimen de reintento se verifica con SS-R-09 | Registro de la medición en la prueba de la iteración; el reintento, con las cuatro comprobaciones de SS-R-09 | NFR-001, CON-022 |
 
-Los umbrales SS-P-01 a SS-P-03 son los declarados. Ni el stakeholder ni este documento fijan caudal, número de usuarios concurrentes ni tamaño de página ni tamaño del CSV: la escala conocida es de 200 empleados en 3 oficinas, y una cifra de concurrencia no declarada sería inventada. SS-P-04 es una ausencia declarada como tal, no un hueco por rellenar: si RRHH necesita un tiempo máximo de descarga, es un requisito nuevo del stakeholder y no una decisión del equipo.
+Los umbrales SS-P-01 a SS-P-03 son los declarados. Ni el stakeholder ni este documento fijan caudal, número de usuarios concurrentes ni tamaño de página ni tamaño del CSV: la escala conocida es de 200 empleados en 3 oficinas, y una cifra de concurrencia no declarada sería inventada. SS-P-04 y SS-P-06 son ausencias declaradas como tales, no huecos por rellenar: si RRHH necesita un tiempo máximo de descarga, o si el reintento debe caber en un segundo, es un requisito nuevo del stakeholder y no una decisión del equipo.
 
-El diagrama sitúa los dos puntos de medida de NFR-001 en la interacción real, para que el Tester no los confunda con una medición de la API aislada.
+**Los dos regímenes de UC-001, y por qué el umbral de uno no puede aplicarse al otro.** El mismo botón produce dos comportamientos con techo distinto: con red disponible, menos de un segundo (SS-P-02); con la red caída, hasta cinco minutos de reintento (CON-022). Una sola cifra para los dos obliga a declarar fallado uno de los dos, y el que se declararía fallado es el que el stakeholder pidió expresamente. El diagrama deja los dos regímenes separados con el umbral que gobierna cada uno.
 
 ```plantuml
 @startuml
-title UC-001 — dónde se mide NFR-001 y dónde se sella CON-021
-
+title UC-001 — que umbral gobierna cada regimen, y donde se mide (SS-P-01, SS-P-02, SS-P-05, SS-P-06, CON-022)
 skinparam sequenceMessageAlign left
-skinparam maxMessageSize 150
+skinparam maxMessageSize 170
 
-participant "Empleado" as E
-participant "Página de fichaje\n(Razor Pages + script\nde página)" as P
-participant "API del portal\n(.NET 10)" as A
-participant "PostgreSQL 18" as DB
+actor "Empleado" as E
+participant "Pagina de fichaje\n(COMP-001)" as P
+participant "API del portal" as A
+database "PostgreSQL 18" as DB
 
-E -> P : abre la página principal
+== Regimen 1 — red disponible: gobierna SS-P-02 ==
+E -> P : abre la pagina principal
 activate P
 note right of P
-  NFR-001 — punto de medida 1:
-  carga de página < 3 s
-  en la red corporativa (SS-P-01).
+  SS-P-01 — menos de 3 s.
+  Se mide en el cliente, de navigationStart
+  al evento load, contra el sustituto.
 end note
-P -> A : GET estado del día
-A -> DB : último fichaje sin salida
-DB --> A
-A --> P
-P --> E : «Fichar Entrada» o «Fichar Salida»
-
-E -> P : pulsa el botón
-P -> P : sella la hora del cliente\n+ genera clave de idempotencia\n+ guarda en localStorage
-note right of P
-  CON-021 — la hora de la marca
-  es la del clic, sellada aquí (SS-R-05).
-end note
-P -> A : POST fichaje (hora_cliente, clave_idempotencia)
+deactivate P
+E -> P : pulsa el boton
+activate P
+P -> A : POST fichaje
 activate A
 note right of A
-  NFR-001 — punto de medida 2:
-  operación de fichar < 1 s (SS-P-02).
+  SS-P-02 — menos de 1 s, de la pulsacion
+  a la confirmacion renderizada.
+  El umbral NO gobierna el reintento (SS-P-06).
 end note
-A -> DB : INSERT ... ON CONFLICT (clave_idempotencia) DO NOTHING
-alt clave nueva
-  DB --> A : marca creada
-  A --> P : 201 + hora registrada
-else clave ya registrada
-  DB --> A : conflicto, sin inserción
-  A --> P : 200 + la marca ya guardada
-  note right of A
-    Un reintento devuelve la misma marca.
-    Nunca se crea una segunda (SS-R-04, AC-005).
-  end note
-end
+A -> DB : INSERT de una sola marca
+DB --> A
+A --> P : confirmacion
 deactivate A
-P --> E : confirmación con la hora registrada
+deactivate P
+
+== Regimen 2 — corte de red: gobierna CON-022, no SS-P-02 ==
+E -> P : pulsa el boton con la red caida
+activate P
+note right of P
+  La pulsacion se sella y se guarda.
+  El reintento puede durar hasta 5 minutos:
+  medirlo contra 1 s seria declarar fallado un
+  comportamiento que el stakeholder ordeno.
+end note
+P -> P : reintenta con la misma clave
+P -> A : POST (hasta que vuelve la red o se agota el techo)
+A -> DB : INSERT ... ON CONFLICT DO NOTHING
+A --> P : la marca, con la hora del clic
+P --> E : confirmacion con la hora en que pulso
 deactivate P
 @enduml
 ```
