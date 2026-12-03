@@ -63,6 +63,17 @@ hide footbox
 
 La iteración añadida no compra alcance ni adelanta trabajo de otra fase: compra la corrección de los hallazgos que retienen el hito y una segunda solicitud de sanción. Si la segunda solicitud tampoco se concede, el remedio vuelve a ser otra iteración, nunca alcance recortado.
 
+### Hitos y criterios de salida
+
+| Hito | Cierra con | Criterios de salida | Estado |
+|---|---|---|---|
+| **LCO** — Inception It-2 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) Los stakeholders están de acuerdo en el alcance; (2) el proyecto es viable; (3) los riesgos iniciales están identificados y clasificados; (4) existe roadmap de iteraciones con sus revisiones; (5) existe arquitectura candidata y todo requisito declarado tiene elemento que lo realiza en su tabla de traza | No alcanzado — la sanción se negó en It-1; esta iteración produce la evidencia corregida que la re-sanción evalúa |
+| **LCA** — Elaboration It-2 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) La arquitectura está ejecutándose contra los sustitutos y sostiene los tres casos de uso significativos; (2) los riesgos R001, R004 y R005 tienen su tratamiento **ejercido** contra un escenario, con la causa de R004 y R005 aceptada y no retirada, y R003 acotado en el Risk List sin mitigación del lado del equipo; (3) el resultado de la validación humana de CON-015 está incorporado como entrada; (4) los 10 casos de uso están especificados; (5) el Design Model fija las dos formas de auditoría y la representación del instante del fichaje | No iniciado |
+| **IOC** — Construction It-2 | Revisión de hito: Reviewer, Management Reviewer, ReviewCoordinator | (1) Los 10 casos de uso están implementados e integrados contra los sustitutos; (2) las pruebas de iteración pasan; (3) NFR-001 se ha medido contra sus umbrales declarados; (4) la documentación de usuario existe | No iniciado |
+| **PR** — Transition It-1 | Revisión de hito: Reviewer, Management Reviewer, ReviewCoordinator | (1) AC-001 a AC-005 verificados; (2) notas de entrega y documentación de usuario final; (3) el ledger de Change Request está cerrado; (4) el stakeholder sanciona la entrega | No iniciado |
+
+Las cuatro revisiones de hito las convoca el ReviewCoordinator y en ellas el Management Reviewer pregunta al stakeholder si confirma lo revisado y si sanciona avanzar. Ningún hito de este documento se declara cerrado aquí: los escribe el ReviewCoordinator. La revisión LCO se celebra dos veces —una por iteración— y solo la segunda puede conceder la sanción.
+
 ## Resources
 El plan se construye sobre el proceso que el motor ejecuta, adaptado por el Development Case. Lo que sigue es el **perfil de agentes por iteración**: qué rol trabaja en qué iteración y qué produce. Un rol aparece en una iteración sólo si el proceso ejecuta su etapa en la fase de esa iteración y el Development Case no lo ha apagado.
 
