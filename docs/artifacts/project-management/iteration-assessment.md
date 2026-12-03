@@ -400,26 +400,83 @@ end note
 **Lo que no se reporta, y por qué.** No se reporta velocidad por iteración —el sistema no la registra y ninguna fase ha cerrado—, ni tasa de éxito de prueba —el esfuerzo de prueba de esta iteración no ejecutó nada del producto, y una tasa sobre cero ejecuciones es una ausencia, no un cero—, ni ningún tamaño de trabajo en persona-semana, persona-día o puntos: esa unidad no la produce este sistema, y el plan fino de esta iteración no lleva tamaño en ningún ítem.
 
 ## Use Cases and Scenarios Implemented
+**Ningún caso de uso se ha implementado en esta iteración, y ningún escenario se ha ejecutado.** Inception no produce un ejecutable: su incremento es el baseline de requisitos, la lista de riesgos clasificada y la arquitectura candidata. Declarar implementado o verificado algo aquí sería declarar verificado lo que nadie ha ejecutado.
 
-**Ninguno implementado.** Inception no entrega ejecutable y el plan no lo prometía. Ningún caso de uso tiene código, ningún escenario de AC-001 a AC-005 se ha ejecutado y NFR-001 no se ha medido. Declarar lo contrario sería declarar verificado lo que nadie ha ejecutado.
+Lo que sí se movió en los casos de uso es su **confirmación contra la arquitectura**, y es trabajo de esta iteración: `Use-Case Model#F1` exige que el System Analyst confirme por escrito, caso por caso, que UC-001, UC-004, UC-008 y UC-009 siguen siendo ciertos contra el COMP-004 que el Software Architecture Document declara hoy —una única escritura por pulsación, sin registro de auditoría en la ruta de fichar—. Ninguno de los cuatro cambia su flujo, su precondición ni su postcondición: lo que se verifica es que la especificación escrita siga describiendo el componente que la realiza.
 
-Lo que la iteración sí dejó hecho sobre el alcance es su identificación completa y la especificación de los cuatro casos de uso que deciden: los tres arquitectónicamente significativos y el primero con dos escenarios.
+| Caso de uso | Origen | Especificado | Confirmado contra COMP-004 en esta iteración | Implementado |
+|---|---|---|---|---|
+| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | Sí, desde It-1 | **Sí** — es una de las cuatro aristas en sospecha | No |
+| UC-002 Leer Noticias | FR-004, FR-012 | No; se especifica en Elaboración | No aplica | No |
+| UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | Sí, desde It-1 | No aplica: su arista es con COMP-003 | No |
+| UC-004 Consultar Fichajes — 2 escenarios | FR-001 | Sí, desde It-1 | **Sí** — es una de las cuatro aristas en sospecha | No |
+| UC-005 Publicar Noticia | FR-005, FR-008 | No; se especifica en Elaboración | No aplica | No |
+| UC-006 Editar Noticia y su Destacado | FR-006, FR-008 | No; se especifica en Elaboración | No aplica | No |
+| UC-007 Despublicar Noticia | FR-007 | No; se especifica en Elaboración | No aplica | No |
+| UC-008 Exportar Informe Mensual en CSV | FR-002 | No; se especifica en Elaboración | **Sí** — es una de las cuatro aristas en sospecha | No |
+| UC-009 Corregir o Insertar un Fichaje | FR-003 | Sí, desde It-1 | **Sí** — es una de las cuatro aristas en sospecha | No |
+| UC-010 Asignar la Categoría de un Trabajador | FR-010 | No; se especifica en Elaboración | No aplica | No |
 
-| Caso de uso | Origen | Estado al cerrar esta iteración | Iteración en que se implementa |
-|---|---|---|---|
-| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | Especificado — cuatro ramas de red, sesión, duplicado y doble pulsación | Elaboration It-1 |
-| UC-002 Leer Noticias | FR-004, FR-012 | Identificado | Construction It-1 |
-| UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | Especificado — la proyección de AD sin copia y el hueco de R001 escritos | Elaboration It-1 |
-| UC-004 Consultar Fichajes — 2 escenarios | FR-001 | Especificado — un caso de uso con dos escenarios para dos actores sobre el mismo proceso declarado | Construction It-1 |
-| UC-005 Publicar Noticia | FR-005, FR-008 | Identificado | Construction It-1 |
-| UC-006 Editar Noticia y su Destacado | FR-006, FR-008 | Identificado | Construction It-1 |
-| UC-007 Despublicar Noticia | FR-007 | Identificado | Construction It-1 |
-| UC-008 Exportar Informe Mensual en CSV | FR-002 | Identificado | Construction It-2 |
-| UC-009 Corregir o Insertar un Fichaje | FR-003 | Especificado — la forma del rastro de auditoría que NFR-003 exige | Elaboration It-1 |
-| UC-010 Asignar la Categoría de un Trabajador | FR-010 | Identificado | Construction It-1 |
+```plantuml
+@startuml
+title Estado de los diez casos de uso al cierre de Inception iteracion 2
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
 
-**FR-011 y FR-012 quedan confirmados como alcance declarado.** Llegaron marcados como derivados y el stakeholder confirmó que son requisitos suyos. Dejan de contar como inferencia pendiente en cualquier hito y su tratamiento como comportamiento incluido en UC-001, UC-002 y UC-003 queda en pie.
+package "Especificados y arquitectonicamente significativos" {
+  class "UC-001 Fichar Entrada/Salida\nconfirmacion contra COMP-004 pendiente de la lente" as U1
+  class "UC-003 Buscar Companeros\nsu arista es con COMP-003: sin sospecha" as U3
+  class "UC-009 Corregir o Insertar\nconfirmacion contra COMP-004 pendiente de la lente" as U9
+}
 
+package "Especificado por tener dos escenarios" {
+  class "UC-004 Consultar Fichajes\nconfirmacion contra COMP-004 pendiente de la lente" as U4
+}
+
+package "Identificados — se especifican en Elaboracion" {
+  class "UC-002 Leer Noticias" as U2
+  class "UC-005 Publicar Noticia" as U5
+  class "UC-006 Editar Noticia y su Destacado" as U6
+  class "UC-007 Despublicar Noticia" as U7
+  class "UC-008 Exportar CSV\nconfirmacion contra COMP-004 pendiente de la lente" as U8
+  class "UC-010 Asignar la Categoria" as U10
+}
+
+class "Ninguno implementado\nNingun escenario ejecutado" as NONE
+
+U1 --> NONE
+U3 --> NONE
+U9 --> NONE
+U4 --> NONE
+U2 --> NONE
+U5 --> NONE
+U6 --> NONE
+U7 --> NONE
+U8 --> NONE
+U10 --> NONE
+
+note right of NONE
+  Inception no entrega ejecutable. La columna
+  «implementado» de esta iteracion es cero
+  para los diez, y eso no es un defecto:
+  es la forma del incremento de la fase.
+end note
+
+note bottom of U8
+  UC-008 esta identificado y no especificado,
+  y aun asi figura entre los cuatro cuya arista
+  quedo en sospecha: la sospecha es sobre la
+  traza, no sobre la especificacion. Se confirma
+  la traza ahora y se especifica en Elaboracion.
+end note
+@enduml
+```
+
+**Por qué cuatro casos de uso aparecen en la columna de confirmación y seis no.** La corrección de `SAD#F4` cambió lo que COMP-004 hace, y COMP-004 es el componente que realiza esos cuatro. Los otros seis no dependen de él: UC-003 lo realiza COMP-003 y los de noticias COMP-005 con COMP-006 para el rastro. La sospecha es una propiedad de la arista, no del caso de uso: por eso UC-008, que todavía no está especificado, figura entre los cuatro y no entre los seis — lo que se confirma es que la arista siga siendo cierta, y eso se puede afirmar de un caso de uso identificado.
+
+**Ningún caso de uso entra ni sale de la selección por causa de estos hallazgos.** La selección de Elaboration It-1 —UC-001, UC-003 y UC-009 por significación arquitectónica, con UC-004 especificado por sus dos escenarios— no cambia. Ninguno de los hallazgos de esta iteración toca un requisito, un flujo, una precondición ni una postcondición.
 ## Results Relative to Evaluation Criteria
 
 Un criterio por línea, con su veredicto y la evidencia que lo sostiene. Los de la capa A son los cinco que el stakeholder declaró y que el proyecto entero debe satisfacer; los de la capa B son las condiciones de salida de esta iteración.
