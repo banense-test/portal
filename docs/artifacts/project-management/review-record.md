@@ -45,6 +45,7 @@
 - **Ledger del hito (iteraciones 1 a 3):** 14 claves — 0 Critical, 6 Major, 7 Minor, 1 Info; 8 cerradas por su lente, 6 abiertas (3 Major, 2 Minor, 1 Info)
 - **Stakeholder sanction: REFUSED**
 - **Stakeholder confirmation: CONFIRMED**
+- **Stakeholder finding:** sin nada más que añadir para la siguiente pasada; registrado sin atribuirle prioridad, requisito ni condición que no enunciara
 - **Veredicto de este documento:** LCO NO ALCANZADO — auto-iteración de la fase requerida
 
 ## Review Scope and Criteria
