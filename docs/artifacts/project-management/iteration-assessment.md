@@ -359,79 +359,152 @@ Lo que sí se movió es la **confirmación de traza** de cuatro casos de uso con
 **Ningún caso de uso entra ni sale de la selección por causa de los defectos del hito.** La selección de Elaboration It-1 —UC-001, UC-003 y UC-009 por significación arquitectónica, con UC-004 especificado por sus dos escenarios— no cambia. Ninguno de los defectos toca un requisito, un flujo, una precondición ni una postcondición de caso de uso alguno, y por tanto ninguno mueve la frontera entre esta fase y Elaboration.
 
 ## Results Relative to Evaluation Criteria
-Una línea por criterio de salida que el Iteration Plan de esta iteración declaró, cada una apuntando al artefacto o al resultado que la evidencia. Once criterios: ocho cumplidos, dos no cumplidos y uno atendido sin sanción.
+Una línea por criterio de salida que el Iteration Plan de esta iteración declaró, cada una apuntando al artefacto o al resultado que la evidencia. Catorce criterios: catorce cumplidos, ninguno no cumplido y ninguno sin abordar.
 
 | # | Criterio de salida | Resultado | Evidencia |
 |---|---|---|---|
-| E1 | El Development Case declara solo deltas, con los seis disparadores OPTIONAL evaluados contra su condición y Business Modeling inactiva fundada en los hechos del alcance | **Cumplido** | Development Case: «Tailoring Overview» y «Roles and Ownership» declaran que reasignar, suprimir o fusionar sería redefinición; los seis OPTIONAL evaluados uno a uno; `business-process-led = false` y `real-time-system = false` con su fundamento. Verificado por las lentes técnica y de negocio |
-| E2 | El Use-Case Model declara por escrito, caso por caso, que UC-001, UC-004, UC-008 y UC-009 siguen describiendo el componente que hoy los realiza, y el grafo de traza no conserva marca de sospecha sobre las cuatro aristas `Realizes` de COMP-004 | **Cumplido** | Use-Case Model, «Confirmación de las cuatro aristas `Realizes` de COMP-004»: cuatro veredictos «Se mantiene» anclados a `SS-F-08`. La lente técnica lo cerró verificando el grafo: `model_query_traces(COMP-004, upstream)` devuelve las cuatro aristas sin marca y `get_trace_chain` del nivel Logical no marca ninguna `SUSPECT` |
-| E3 | Este plan asigna ítem de trabajo a todo defecto que el ledger del hito registre sobre un artefacto del baseline, con criterio de salida que lo verifica, y ninguna de sus afirmaciones describe como preservado un artefacto que un defecto abierto alcanza | **No cumplido** | La tabla de cabecera cubrió las tres claves de la revisión anterior y ninguna de las cinco que la revisión de esta iteración registró; el objetivo O3 enumeró el Software Architecture Document entre los artefactos no alcanzados y el ítem 6 lo produjo «sin revisión pedida» mientras `SAD#F5` lo alcanzaba. Es `Iteration Plan#F2` de la lente de gestión. Corrección aplicada en el Iteration Plan de It-4, verificada por su E4 |
-| E4 | Ninguna frase de este plan afirma el estado de un elemento cuyo registro pertenece a otro artefacto; los defectos se citan por identificador y su estado se remite al ledger | **Cumplido** | La frase que afirmaba el estado de `SAD#F1` no está: el plan cita los defectos por identificador y remite su estado al ledger. La lente técnica cerró `Iteration Plan#F1` verificándolo contra el texto persistido |
-| E5 | El baseline que ningún defecto alcanza se preserva y sigue cubriendo los 12 requisitos declarados: 10 casos de uso, los 3 arquitectónicamente significativos y UC-004 especificados | **Cumplido** | Development Case, Vision, Supplementary Specification y Use-Case Model en pie y cubriendo los 12 FR; la lente de negocio releyó las cuatro aristas `Refines` tras la confirmación de COMP-004 y ninguna cambió. Corregir un documento no autorizó a reescribir el baseline |
-| E6 | Los riesgos siguen identificados y clasificados, R001 y R002 conservan identificador y magnitud declarados, y toda aceptación Significant consta con la concesión del stakeholder | **Cumplido** | Risk List: ocho riesgos, la lente de gestión recalculó los ocho productos y los ocho caen en la banda de su exposición —R001 9, R002 6, R003 12, R004 12, R005 9, R006 8, R007 6, R008 6—; la concesión literal de STK-001 con su condición consta; ningún riesgo de disponibilidad, configuración ni propiedad de Keycloak o AD (CON-016) |
-| E7 | Existe roadmap de ocho iteraciones con las revisiones de hito y sus criterios de salida; cada criterio de aceptación declarado tiene una iteración asignada | **No cumplido** | El documento contenía un roadmap de ocho y el de siete sin retirar, cada uno con su justificación, y el primero que un lector encontraba declaraba siete: el criterio no se cumplía con E7 y la primera sección en desacuerdo. Es `Iteration Plan#F2` de la lente técnica. El roadmap vigente pasa a nueve iteraciones y es único, verificado por el nuevo E3 |
-| E8 | Existe entorno de build en la CI del proveedor SCM y está en verde | **Cumplido** | CI del proyecto: `.github/workflows/ci.yml`, run 47142641989, `success`, rama `main`, commit `943f2958`, concluido 2026-12-03T15:47:19Z. Comprobado con `scm_get_build_status` en el cierre de esta iteración |
-| E9 | Existen las estrategias de ramas y de despliegue, y el ledger de Change Request está abierto | **Cumplido** | `docs/BRANCHING_STRATEGY.md`, `docs/DEPLOYMENT_STRATEGY.md` y Change Request; el ledger no tiene ninguna Change Request abierta, lo que coincide con el tracker, y ninguna pull request está abierta |
-| E10 | Ningún riesgo se ha cerrado por decisión del equipo, y ningún ítem de este plan declara un tamaño en una unidad que este sistema no mide | **Cumplido** | Risk List: ninguna banda elegida y ninguna aceptación Significant sin la concesión de STK-001. Iteration Plan: ningún ítem lleva tamaño, y el «1 day» de los diagramas está declarado como unidad de trazado del motor |
-| E11 | La sanción de avance se ha vuelto a solicitar sobre la evidencia de esta iteración, y el veredicto consta como del ReviewCoordinator | **Atendido, sin sanción** | El Management Reviewer la solicitó y el stakeholder respondió que no; el stakeholder no añadió condición ni prioridad. El veredicto del ReviewCoordinator es «LCO: iteración requerida» |
+| E1 | El Development Case declara solo deltas, con los seis disparadores OPTIONAL evaluados contra su condición y Business Modeling inactiva fundada en los hechos del alcance | **Cumplido** | Development Case: «Tailoring Overview» y «Roles and Ownership» declaran que reasignar, suprimir o fusionar sería redefinición; los seis OPTIONAL evaluados uno a uno, ninguno disparado; `business-process-led = false` y `real-time-system = false` con su fundamento. Verificado por las lentes técnica, de negocio y de gestión |
+| E2 | Vision, Use-Case Model y Supplementary Specification siguen cubriendo los 12 requisitos declarados y ningún defecto de esta revisión los alcanza | **Cumplido** | Los 12 FR con caso de uso que los refina; la lente de negocio releyó hoy el anclaje de CON-021 y CON-022 en UC-001 pasos 3 y 4 y rama A1, y sobrevive; ninguna de las dieciséis claves del hito se registró sobre estos tres artefactos |
+| E3 | Existe un solo roadmap, un solo plan fino vigente y una sola numeración de ítems, y la tabla de cabecera cita esa numeración | **Cumplido** | Iteration Plan: una sola sección «Roadmap grueso — nueve iteraciones» y una sola «Iteración en curso — Inception iteración 4», con once ítems 01 a 11 que el Gantt y la tabla comparten literalmente. No queda el roadmap de siete, ni el de ocho, ni los planes finos de It-2 e It-3. `Iteration Plan#F2` de la lente técnica cerrado por su lente |
+| E4 | Toda clave del ledger tiene ítem y criterio de salida, y ninguna afirmación del plan apoya una declaración de preservación en él | **Cumplido** | Tabla de cabecera con seis claves, cada una con su ítem y su criterio; O2 lo enuncia como objetivo y E4 como propiedad verificable. `Iteration Plan#F2` de la lente de gestión cerrado por su lente |
+| E5 | La escala de magnitud del Risk List se justifica sin reproducir el total de iteraciones, y R001 y R002 conservan identificador y magnitud | **Cumplido** | Risk Classification remite el total de iteraciones a su dueño; las ocho bandas recalculadas una a una por la lente de gestión y coincidentes; R001 9 y R002 6 intactos. `Risk List#F2` cerrado |
+| E6 | Ninguna tabla de resumen del SAD describe un comportamiento que una decisión del documento contradiga; la ruta de fichar escribe una sola vez conforme a ADR-004 | **Cumplido** | La celda «Operación de fichar» de «Size and Performance» describe una sola escritura —la marca, con el índice único que resuelve el reintento sin segunda pasada—; la fila Rendimiento de «Quality», la de atomicidad y el párrafo siguiente dicen lo mismo. `SAD#F5` cerrado por la lente técnica. El recuento equivocado de la fila de atomicidad es `SAD#F1` (Minor): no contradice ninguna decisión, cuenta mal una ruta |
+| E7 | El criterio de entrada del Test Evaluation Summary no da por pendiente nada ya confirmado y su referencia a la CI no queda vencida | **Cumplido** | El anclaje se hace en la propiedad del componente y en la decisión que la fija —ADR-004, `SS-F-08`—; las notas que daban por pendiente la confirmación no están; la cita remite al proyecto y no fija una ejecución. `Test Evaluation Summary#F1` cerrado por su lente |
+| E8 | Los riesgos siguen identificados y clasificados, y toda aceptación Significant consta con la concesión del stakeholder y su condición | **Cumplido** | Ocho riesgos; los cuatro Significant con la concesión por adelantado de STK-001, su condición —el tratamiento no recorta ni aplaza alcance— y su cita literal; ninguna aceptación es del equipo |
+| E9 | Existe entorno de build en la CI del proveedor SCM y está en verde | **Cumplido** | `.github/workflows/ci.yml`, run 47153986755, `success`, rama `main`, commit `a7ea815c`, concluido 2026-12-03T16:44:06Z. Comprobado con `scm_get_build_status` en este cierre |
+| E10 | Existen las estrategias de ramas y de despliegue, y el ledger de Change Request está abierto | **Cumplido** | `docs/BRANCHING_STRATEGY.md`, `docs/DEPLOYMENT_STRATEGY.md` y Change Request; cero pull requests abiertos, cero issues en el registro, ledger sin ninguna CR abierta — estado correcto porque los defectos de la fase son contenido sobre artefactos sin etiquetar |
+| E11 | Los 12 requisitos declarados tienen caso de uso que los refina, y las aristas de traza que un cambio de componente puso en revisión siguen sin marca de sospecha | **Cumplido** | Doce FR, diez UC, cada uno con su fila `Refines`; las cuatro aristas `Realizes` de COMP-004 —UC-001, UC-004, UC-008, UC-009— sin marca de sospecha; cobertura de traza del 100 % desde el nivel Business sobre 58 aristas |
+| E12 | Ningún riesgo se ha cerrado por decisión del equipo, y ningún ítem del plan declara un tamaño en una unidad que este sistema no mide | **Cumplido** | Ninguna banda elegida y ningún riesgo retirado en Inception: la fase no ejecuta el producto y no puede retirar la causa de ninguno. El plan fino no lleva tamaño en ningún ítem y el «1 day» de los diagramas está declarado como unidad de trazado del motor, no duración |
+| E13 | Ninguna aceptación de riesgo Significant o High es del equipo | **Cumplido** | Las cuatro aceptaciones Significant constan con la concesión de STK-001 en sus palabras y con su condición; R003 se acota con techo de 14 días de cola, sin estimación ni fecha proyectada |
+| E14 | La sanción de avance se ha vuelto a solicitar sobre la evidencia de esta iteración, y el veredicto consta como del ReviewCoordinator | **Cumplido** | Cuarta solicitud presentada por el Management Reviewer con el veredicto y los dos defectos abiertos dentro de la pregunta; stakeholder: **Yes**; veredicto del ReviewCoordinator: «LCO — no se requiere otra iteración» |
 
 ```plantuml
 @startuml
-title Resultado de los once criterios de salida que el plan de Inception iteracion 3 declaro
+title Resultado de los catorce criterios de salida que el Iteration Plan de Inception iteracion 4 declaro
 hide empty members
-skinparam classAttributeIconSize 0
 skinparam shadowing false
-skinparam classFontStyle bold
 skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
 
-class "CUMPLIDOS — 8" as OK {
-  E1 Development Case: deltas y seis OPTIONAL auditados
-  E2 las cuatro aristas Realizes de COMP-004 confirmadas y sin marca
-  E4 el plan cita identificadores sin afirmar su estado
-  E5 baseline preservado cubriendo los 12 requisitos
-  E6 R001 y R002 con identificador y magnitud declarados
-  E8 CI en verde sobre main
-  E9 estrategias de ramas y despliegue, ledger abierto
-  E10 ningun riesgo cerrado por el equipo, ningun tamano
+package "CUMPLIDOS - 14 de 14" {
+  class "E1 Development Case en deltas, 6 OPTIONAL evaluados" as E1
+  class "E2 baseline de requisitos cubriendo los 12 FR declarados" as E2
+  class "E3 un solo roadmap, un solo plan fino, una sola numeracion" as E3
+  class "E4 toda clave con item y criterio, sin preservacion apoyada en el ledger" as E4
+  class "E5 la escala de riesgo sin reproducir el total de iteraciones" as E5
+  class "E6 ninguna tabla de resumen contradice su decision" as E6
+  class "E7 criterio de entrada del informe de prueba con anclaje vigente" as E7
+  class "E8 riesgos clasificados, aceptaciones con la concesion del stakeholder" as E8
+  class "E9 entorno de build en la CI del proveedor, en verde" as E9
+  class "E10 estrategias de ramas y despliegue, ledger de CR abierto" as E10
+  class "E11 los 12 FR con caso de uso, sin arista con marca de sospecha" as E11
+  class "E12 ningun riesgo cerrado por el equipo, ningun item con tamano" as E12
+  class "E13 ninguna aceptacion Significant es del equipo" as E13
+  class "E14 la sancion se solicito sobre esta evidencia y se concedio" as E14
 }
 
-class "NO CUMPLIDO — 2" as FAIL {
-  E3 toda clave del ledger con item y criterio, y ninguna
-     afirmacion declara preservado lo que un defecto alcanza
-  E7 un solo roadmap de ocho iteraciones, con revisiones
-     de hito y un AC asignado a cada uno
+class "Criterios no atendidos" as NONE {
+  no_cumplidos : 0
+  no_abordados : 0
 }
 
-class "ATENDIDO SIN SANCION — 1" as SANCTION {
-  E11 la tercera solicitud de sancion se presento
-      y se nego
-}
+E1 --> NONE
+E4 --> NONE
+E6 --> NONE
+E9 --> NONE
+E11 --> NONE
+E14 --> NONE
 
-class "Consecuencia sobre el hito" as HIT {
-  dos criterios no cumplidos impiden declarar
-  cumplidos los once
-  el hito no se sanciona — iteracion requerida
-}
-
-OK --> HIT
-FAIL --> HIT
-SANCTION --> HIT
-
-note bottom of FAIL
-  Los dos son defectos de lectura del mismo documento y
-  estan en el mismo artefacto: el Iteration Plan se corrige
-  a si mismo en una sola pasada.
+note bottom of E14
+  E14 se cumple por el acto del stakeholder y no por el
+  trabajo del equipo: la solicitud es del equipo, la
+  concesion no. El equipo solo puede volver a preguntar.
 end note
 
-note bottom of SANCTION
-  La sancion no es un objetivo que el equipo pueda cumplir:
-  se solicita y se concede o se niega. Negada tres veces,
-  el remedio es otra iteracion, nunca alcance recortado.
+note bottom of NONE
+  Ninguna linea de alcance declarado se movio en cuatro
+  iteraciones: ningun criterio se cumplio por recorte ni
+  por aplazamiento.
 end note
 @enduml
 ```
 
-**Dos criterios no cumplidos impiden declarar cumplidos los once, y los dos están en el mismo artefacto y en el mismo rol.** Junto a ellos, tres claves del ledger quedan fuera del alcance de este rol: `SAD#F5` es del Software Architect y los dos Minor de lectura de `Test Evaluation Summary` y del Risk List tienen dueño propio. De las cinco claves abiertas, dos son de este rol y su corrección está aplicada en el Iteration Plan de It-4.
+### Las dos monedas medidas, nunca sumadas
+
+```plantuml
+@startuml
+title Lo medido en la fase Inception - la cifra, su reloj y la decision que habilita
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classFontStyle bold
+skinparam noteBackgroundColor #FFFBE6
+
+package "RELOJ 1 - trabajo de agente: tokens y tiempo medido" {
+  class "Gasto de tokens\n13 728 122 esta iteracion\n19 141 612 en las 3 anteriores" as T1 {
+    decision : sustituir todo reparto asumido de gasto por la forma medida
+    lectura : el coste no escala con lo que una fase emite sino con la
+              superficie de artefacto viva que cada fase relee
+    prohibido : convertirlo en tope - CON-009
+  }
+  class "Tiempo de agente\n0:25:31.6 esta iteracion" as T2 {
+    decision : comparar con la cola humana sin sumarlas jamas
+  }
+  class "Superficie de artefacto viva\n11 artefactos, 455 723 caracteres" as T3 {
+    decision : es el coste dominante de este sistema
+    lectura : el Review Record solo son 115 353 caracteres, casi un cuarto
+              de la superficie; releerlo entero cuesta mas que emitirlo
+  }
+}
+
+package "RELOJ 2 - cola humana: espera, nunca trabajo" {
+  class "Espera del stakeholder\n1:28:01.4 esta iteracion" as H1 {
+    decision : dimensionar la unica puerta que el proyecto no controla
+    no_incluye : el gate de aprobacion de fin de iteracion, no medido
+  }
+  class "Interacciones del stakeholder\n17 esta iteracion" as I1 {
+    decision : cada decision pedida es una cola y una exposicion a R003
+  }
+}
+
+package "NO SE MIDE, Y NO SE REPORTA" {
+  class "Velocidad por iteracion\nninguna" as NO1 {
+    razon : el sistema no la registra; solo se miden fases cerradas
+  }
+  class "Tasa de exito de prueba\nninguna" as NO2 {
+    razon : cero ejecuciones de producto en Inception
+  }
+  class "Persona-semana, persona-dia, puntos\nninguna" as NO3 {
+    razon : unidad que este sistema no produce; el tag no la habilita
+  }
+}
+
+T1 -[hidden]- T2
+T2 -[hidden]- T3
+H1 -[hidden]- I1
+
+note bottom of H1
+  Los dos relojes se reportan en paralelo. 0:25:31.6 es trabajo
+  y 1:28:01.4 es espera: su suma no describe ni el coste ni la duracion.
+  La segunda cifra excluye el gate de aprobacion, que no se ha medido.
+end note
+@enduml
+```
+
+| Medida | Valor medido | Reloj | Qué decisión habilita |
+|---|---|---|---|
+| Gasto de tokens, iteración 4 | 13 728 122 | trabajo de agente | Registrar el coste de la iteración que cierra la fase. **Con Inception cerrada hay por primera vez una fase completa medida**, y es la base desde la que se pronostica Elaboration; no es una velocidad y no se cita como tal |
+| Gasto de tokens, Inception completa | 19 141 612 en las iteraciones 1 a 3, más 13 728 122 en la 4 | trabajo de agente | Sustituir, en el plan de Elaboration, todo reparto de gasto asumido por la forma medida. CON-009 prohíbe que el equipo fije un tope a partir de ella |
+| Tiempo de agente | 0:25:31.6 | trabajo de agente | Comparar el reloj de la cadena de artefactos con el de la cola humana, sin sumarlos |
+| Espera del stakeholder | 1:28:01.4 | cola humana | Dimensionar la única puerta que el proyecto no controla. Excluye el gate de aprobación de fin de iteración, no medido |
+| Superficie de artefactos | 11 artefactos · 455 723 caracteres | trabajo de agente | Medir la superficie viva que cada fase relee: es el coste dominante de este sistema. El Review Record es 115 353 de esos caracteres |
+| Artefactos persistidos | 11 | trabajo de agente | Confirmar que el baseline que la revisión lee entero está completo: ningún artefacto CORE falta y ningún OPTIONAL se produjo |
+| Invocaciones de agente | 17 | trabajo de agente | Distinguir el trabajo del número de llamadas. No es una medida de esfuerzo y no se usa como tal |
+| Interacciones del stakeholder | 17 | cola humana | Contar cuántas decisiones se le piden por iteración; cada una es una cola y una exposición a R003 |
+
+**Lo que se lee de las dos cifras juntas, y lo que cambia al cerrar la fase.** En esta iteración el trabajo de agente fue 0:25:31.6 y la espera del stakeholder 1:28:01.4: la cola humana pesó más que el trabajo, y no es una anomalía sino la consecuencia de que la sanción de hito sea la única transición que abre la fase y se haya solicitado cuatro veces. La consecuencia para la planificación **no** es añadir agentes ni paralelismo —eso multiplica el gasto sin acortar la espera, y la superficie de revisión ya es el coste dominante—: es llegar a cada puerta con el ledger sin Major abiertos y los Minor corregidos antes de someterla. Esa es la lección de las cuatro iteraciones de Inception y el ajuste que gobierna Elaboration.
+
+**Lo que no se reporta, y por qué.** No se reporta velocidad por iteración —el sistema no la registra y sólo se miden fases cerradas—, ni tasa de éxito de prueba —el esfuerzo de prueba de esta iteración no ejecutó nada del producto, y una tasa sobre cero ejecuciones es una ausencia, no un cero—, ni ningún tamaño de trabajo en persona-semana, persona-día o puntos: esa unidad no la produce este sistema, y el plan fino de esta iteración no lleva tamaño en ningún ítem. Tampoco se reporta eficiencia de eliminación de defectos: exigiría defectos hallados en prueba frente a defectos hallados en revisión, y en Inception no se ejecuta prueba de producto.
 
 ## Test Results
 **Nada del producto se ha ejecutado en esta iteración.** Inception no entrega un ejecutable, esta iteración corrige documentos y la misión de evaluación no pedía ejecución. Ningún caso de uso está implementado, ningún escenario de AC-001 a AC-005 se ha ejecutado y NFR-001 no se ha medido. Declarar lo contrario sería declarar verificado lo que nadie ha ejecutado.
