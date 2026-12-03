@@ -637,18 +637,18 @@ end note
 
 **La consecuencia para la planificación de Elaboration It-1 es concreta y no es una cifra.** El arnés —emisor OIDC de prueba, directorio de prueba con huecos de puesto y extensión, y un proyecto de prueba que la CI ejecute— es la entrada de la primera ejecución, y sin él la prueba se declara bloqueada y se escala. Ninguna de las tres piezas está hoy en pie y ninguna es un bloqueo de este hito: el incremento de esta iteración es el baseline corregido, no un ejecutable.
 ## External Changes
+**Cambios externos al equipo que afectan a la planificación.** Ninguno de ellos es una decisión de alcance: el alcance declarado no se ha tocado en esta iteración, y ningún hallazgo del hito abre una Change Request.
 
-Cuatro decisiones del stakeholder y del entorno entraron durante la iteración. Ninguna recorta ni aplaza alcance declarado, que es la condición que acompaña a la aceptación de riesgos de STK-001.
+| Qué cambió | Quién lo decidió | Efecto sobre el plan |
+|---|---|---|
+| La sanción de avance se denegó por segunda vez, con la orden de no avanzar hasta corregir los hallazgos Major y de cerrar los Minor si se puede tras corregirlos | Stakeholder (STK-001), preguntado por el Management Reviewer | El rework pendiente es el trabajo del hito y no se abre Elaboration It-1 hasta que la sanción se conceda. La orden se registra como del stakeholder y no se reclasifica |
+| El veredicto de hito es «LCO: iteración requerida», con 0 Critical y 2 Major abiertos | ReviewCoordinator | El remedio ante el retraso es otra iteración de la misma fase, nunca alcance recortado. Ninguno de los dos Major exige una decisión reservada al stakeholder, así que no se escala como duda consecuente |
+| El esfuerzo de prueba pasó de evaluar «verificable sí o no» a nombrar el elemento del baseline que responde por cada requisito | Test Manager, dentro de la misión de evaluación de esta iteración | Habilita la ejecución de Elaboration It-1 sin heredar quince declaraciones de verificabilidad sin objeto. No crea trabajo para este rol |
+| La corrección de `SAD#F4` retiró la escritura de auditoría de la ruta de fichar y dejó cuatro aristas de traza en sospecha | Software Architect, ejecutando `SAD#F4` | Es la causa de `Use-Case Model#F1`. Un rework que cierra un defecto puede abrir el siguiente; el ledger lo capturó en la misma iteración y por eso el plan de esta iteración le asigna dueño y criterio |
 
-| # | Cambio externo | Naturaleza | Efecto sobre el baseline |
-|---|---|---|---|
-| X1 | El stakeholder confirma el alcance y los objetivos declarados, con las exclusiones tal como se declararon | Confirmación, no cambio | LCO-1 queda acordado por quien lo declara |
-| X2 | El stakeholder confirma **FR-011** y **FR-012** como requisitos propios y parte del alcance | Retira una marca de derivación | Los dos pasan de inferencia a alcance declarado y dejan de estar pendientes en cualquier hito |
-| X3 | El stakeholder **no sanciona** avanzar más allá del LCO, y ordena corregir los Major para poder avanzar de fase y los Minor también en lo posible | Orden del stakeholder, registrada como suya | El veredicto de hito es LCO NO ALCANZADO. No se reclasifica, no se difiere y no se convierte en recomendación del equipo |
-| X4 | El portal se sirve por HTTPS dentro de la red corporativa, con certificado emitido por la autoridad de certificación de la corporación | Decisión sobre una materia que el alcance no fijaba | Entra en la estrategia de despliegue y en el prerrequisito de nombre de host |
+**Lo que no ha cambiado y conviene dejar escrito.** El alcance y los objetivos declarados quedaron confirmados en la iteración 1 y esta revisión no los ha reabierto; FR-011 y FR-012 quedaron confirmados como requisitos del stakeholder en esa misma respuesta y ya no llevan marca de derivación. No hay presupuesto de tokens declarado y CON-009 prohíbe al equipo fijar uno. La validación contra los sistemas reales (CON-015) sigue siendo de Infraestructura con RRHH, antes del cierre de Elaboration, y no se planifica como trabajo del equipo.
 
-**Lo que no cambió, y conviene que conste.** No entró ningún Change Request: el ledger está vacío. Los seis hallazgos del hito son corrección de contenido dentro del alcance ya declarado y no abren petición de cambio. La pregunta que el stakeholder dejó fuera de este ciclo —qué ve el empleado la mañana siguiente a un fichaje sin salida— sigue fuera y esta iteración no la reabre.
-
+**Ninguna marca abierta desde este rol.** La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión del stakeholder: no se decide, no condiciona ningún caso de uso y no se eleva a Change Request. Ningún `[SCOPE_QUESTION]`, ningún `[DERIVED]` y ningún `[ASSUMPTION]` sobre alcance, presupuesto, seguridad, frontera de integración o residencia de datos queda pendiente en los artefactos de este rol.
 ## Rework Required
 Los seis hallazgos abiertos del hito, con su dueño y la condición verificable que cierra cada uno. Dos Major y cuatro Minor, ninguno Critical. Los cuatro Minor entran en el rework de esta fase en lugar de viajar a Elaboration porque el stakeholder lo ordenó, y se registran por tanto como trabajo de ahora y no de después.
 
