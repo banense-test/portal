@@ -286,79 +286,91 @@ endif
 
 ## Findings
 ### Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-<!-- review: Inception I2 — lente tecnica -->
+#### Cierre de los hallazgos de la iteración anterior
+
+Los dos hallazgos que esta lente dejó abiertos se cerraron en esta iteración con `resolve_artifact_finding`, cada uno verificado contra el contenido persistido del artefacto y contra el grafo de traza, no contra el relato de la corrección.
+
+| Hallazgo | Severidad | Criterio | Qué se verificó para cerrarlo |
+|---|---|---|---|
+| `Use-Case Model#F1` | Major | `trace-gap` | El artefacto incorpora «Confirmación de las cuatro aristas `Realizes` de COMP-004», que contrasta UC-001, UC-004, UC-008 y UC-009 caso por caso contra el contrato vigente del componente —una única inserción por pulsación, sin registro de auditoría— y lo ancla a `SS-F-08`. Los cuatro veredictos son «Se mantiene». La condición de cierre que el propio hallazgo fijó era el grafo sin marca, y se comprobó ahí: `model_query_traces(COMP-004, upstream)` devuelve las cuatro aristas sin «SUSPECT» |
+| `Iteration Plan#F1` | Minor | `contained-defect` | La frase que afirmaba el estado de `SAD#F1` ya no está. El plan cita los defectos por identificador y remite su estado al ledger; E4 enuncia esa propiedad como criterio de salida verificable y el ítem 5 la ejecuta como barrido |
 
 #### Software Architecture Document
 
-Los cuatro hallazgos de la iteración anterior se verificaron contra el contenido actual del documento, no contra el relato de la corrección. Las cuatro correcciones están en el texto.
-
 | Comprobación | Resultado | Evidencia |
 |---|---|---|
-| Todo NFR declarado tiene un elemento que lo realiza en la tabla de traza | Pass | `NFR-002` figura en `Traza desde` de COMP-001 y de COMP-006; `model_get_downstream(NFR-002)` devuelve los dos componentes. La sección «NFR-002 — qué mitad de la ventana de servicio responde la arquitectura» separa lo que responde el portal de lo que es del parque (CON-016, CON-017), de modo que la segunda mitad es una decisión escrita y no un hueco |
-| Los identificadores citados pertenecen a una familia del catálogo | Pass | El barrido del documento entero devuelve solo COMP-001 a COMP-006, ADR-001 a ADR-005, SS-*, UC-*, FR-*, NFR-*, CON-* y R00*. `COMP-303` no aparece |
-| El artefacto no contradice a otro artefacto del baseline sobre la planificación | Pass | La columna «Iteración propuesta» ya no existe; la tabla «Use-Case View» tiene `Orden / Caso de uso / Qué decide de la arquitectura / Riesgos que confronta`, y el texto delega la iteración en el Iteration Plan conservando el orden por significación, que es la aportación propia de la arquitectura |
-| El diagrama de secuencia no manda trabajo que ningún requisito pide | Pass | El diagrama de UC-001 no tiene participante AUD. Una nota sobre FIC/DB y un párrafo propio declaran que un fichaje normal no escribe en COMP-006 porque NFR-003 no lo enumera y la marca es ya su propio registro. El ADR-004 registra la misma decisión y mide su efecto favorable sobre SS-P-02 |
-| Ningún subsistema se nombra por capa ni por función | Pass | Seis subsistemas, cada uno con el área de cambio que encapsula; el documento razona por qué no se llaman Presentación, Aplicación ni Infraestructura |
-| La vista de despliegue respeta la topología declarada | Pass | Keycloak y AD dentro del parque interno, con la nota de que situar Keycloak en la nube contradiría CON-005; el nodo del proveedor SCM se identifica como cadena de herramientas y no como nodo del portal |
-| Ningún componente de sincronización, caché de cliente, reconciliación ni integración con nóminas | Pass | «Un mecanismo deliberadamente ausente: la sincronización», y la nota del diagrama de componentes |
-| El mecanismo de idempotencia y el sellado del instante coinciden con CON-021 y FR-011 | Pass | ADR-003: clave por pulsación, índice único en la base, conflicto devuelve la marca existente, instante absoluto. Las alternativas descartadas se razonan contra la restricción que las prohíbe |
+| Todo subsistema se nombra por el área de cambio que encapsula y no por capa ni por función | Pass | Seis subsistemas, cada uno con su área de cambio en la tabla del Logical View; el documento razona expresamente por qué ninguno se llama Presentación, Aplicación ni Infraestructura |
+| La vista de despliegue respeta la topología declarada | Pass | Keycloak y AD dentro del parque interno (CON-005), con la nota de que situarlos en la nube contradiría la restricción; el nodo del proveedor SCM se identifica como cadena de herramientas y no como nodo del portal |
+| El mecanismo de idempotencia y el sellado del instante coinciden con CON-021, CON-022 y FR-011 | Pass | ADR-003: clave por pulsación, índice único en la base, el conflicto devuelve la marca existente, instante absoluto en `timestamptz`. Las alternativas descartadas se razonan contra la restricción que las prohíbe |
+| Ningún componente de sincronización, caché de cliente, reconciliación ni integración con nóminas | Pass | «Un mecanismo deliberadamente ausente: la sincronización»; nota del diagrama de componentes; `SS-D-09` reproducida |
+| Las filas de la tabla de trazabilidad coinciden con el grafo | Pass | Contrastadas las trece filas contra `get_trace_chain` del nivel Business: cada `Derives` y cada `Realizes` está en el grafo, y las tres filas `DependsOn` son las únicas con valor en `Traza hacia` |
+| Todo NFR declarado tiene un elemento que lo realiza y la mitad que no es del portal se declara como tal | Pass | `NFR-002` con dos aristas —COMP-001 y COMP-006— y la subsección que reparte las dos mitades entre el portal y el parque (CON-016, CON-017); ni objetivo de recuperación ni nivel de redundancia se inventan |
+| Ningún identificador citado pertenece a una familia inventada | Pass | El barrido devuelve solo COMP-*, ADR-*, SS-*, UC-*, FR-*, NFR-*, CON-* y R00* |
+| **Cada tabla de resumen del documento describe el comportamiento que sus decisiones fijan** | **Fail** | La fila «Operación de fichar» de «Size and Performance» atribuye a la ruta de fichar «un registro de auditoría en la misma transacción», que ADR-004 declara inexistente. **Hallazgo `SAD#F5` (Major)** |
 
-Sin hallazgos desde esta lente en este artefacto. Los cuatro que tenía están cerrados en el registro.
+**`SAD#F5` — la tabla de rendimiento describe una ruta que la decisión del propio documento prohíbe.** ADR-004 dice que «el fichaje normal del empleado no produce ninguno de los dos registros»; la tabla de mecanismos lo repite; la nota del diagrama de secuencia de UC-001 lo dice; la tabla de Quality lo usa como argumento de rendimiento —«la ruta de fichar no escribe rastro»—; y el propio ADR-004 mide su efecto favorable sobre `SS-P-02` precisamente porque la ruta hace una sola escritura. Frente a esas cinco declaraciones, la fila de «Size and Performance» describe dos escrituras y llama a la segunda «un registro de auditoría en la misma transacción». Lo que el defecto no es: no hay contradicción en la decisión, que está tomada y es coherente en todo el resto del documento, y ninguna banda, umbral ni magnitud cambia al corregirlo. Lo que sí es: el Test Evaluation Summary nombra este error exacto como el que su escenario debe impedir —«uno que dé por hecho que la escritura de la marca y la del rastro son la misma transacción estaría midiendo el esquema de dos componentes como si fuera uno»—, así que un rol ya construyó su criterio de entrada contra la versión correcta de la decisión y esta tabla le ofrece la incorrecta en la sección que consulta para dimensionar.
 
 #### Use-Case Model
 
 | Comprobación | Resultado | Evidencia |
 |---|---|---|
 | Todo caso de uso cita un FR declarado, y ese FR está en el alcance | Pass | Los diez, en su columna «Origen»; ninguno cita un identificador ausente ni lleva una cita entre comillas en el hueco de origen |
-| Ningún mecanismo transversal modelado como caso de uso | Pass | La nota del diagrama y la sección «Mecanismos transversales, no casos de uso» declaran autenticación y permisos como restricciones de la Supplementary Specification; FR-011 y FR-012 se declaran comportamiento de UC-001, UC-002 y UC-003 |
-| Varios actores sobre el mismo proceso declarado = un caso de uso con varios escenarios | Pass | UC-004, que era el caso que se jugaba esto, está resuelto como un caso con dos escenarios y lo razona |
+| Ningún mecanismo transversal modelado como caso de uso | Pass | «Mecanismos transversales, no casos de uso»: autenticación OIDC y los dos niveles de permiso se declaran restricciones de la Supplementary Specification; FR-011 y FR-012 se declaran comportamiento de UC-001, UC-002 y UC-003 |
+| Varios actores sobre el mismo proceso declarado = un caso de uso con varios escenarios | Pass | UC-004 resuelto como un caso con dos escenarios y razonado; la pantalla compartida de UC-003 y UC-010 no produce un caso de uso por actor |
 | La tabla de trazabilidad usa `Traza hacia` solo para `DependsOn` | Pass | Diez filas, todas `Refines` con `—` en la última columna: ninguna arista copiada |
-| Los 12 requisitos declarados se refinan en casos de uso | Pass | El grafo confirma las aristas `Refines` de FR-001 a FR-012; FR-008 se reparte entre UC-005 y UC-006 sin que ninguno de los dos sea un caso de uso por actor |
-| Las aristas `Realizes` coinciden con el componente que las realiza, sin nadie pendiente de revisarlas | **Fail** | Cuatro aristas `COMP-004 → UC-001`, `→ UC-004`, `→ UC-008` y `→ UC-009` llevan «SUSPECT → System Analyst», y su causa es la corrección de `SAD#F4` de esta iteración. **Hallazgo F1 (Major)** |
+| Los 12 requisitos declarados se refinan en casos de uso | Pass | El grafo confirma las aristas `Refines` de FR-001 a FR-012; FR-008 se reparte entre UC-005 y UC-006 sin que ninguno sea un caso de uso por actor |
+| Las aristas `Realizes` no conservan marca de sospecha | Pass | `model_query_traces(COMP-004, upstream)` devuelve las cuatro sin marca; `get_trace_chain` del nivel Logical no marca ningún «SUSPECT» |
 
-**F1 — cuatro aristas en sospecha desde la corrección de la arquitectura.** El cambio de `SAD#F4` no es cosmético: quitó a COMP-004 la escritura de auditoría en la ruta de fichar y dejó esa ruta en una sola escritura. La consecuencia es que el comportamiento declarado del componente que realiza cuatro casos de uso cambió, y el dueño de esos cuatro casos de uso no ha confirmado que sigan siendo ciertos contra el componente de hoy. Lo que el defecto no es: no hay contradicción visible. UC-001 no menciona auditoría en sus cinco pasos ni en sus cuatro flujos alternativos, así que la corrección del SAD lo alinea en lugar de romperlo; UC-009 sí la menciona y sigue coherente con ADR-004; UC-004 y UC-008 no tocan el rastro. Lo que falta es la confirmación escrita, y mientras falte el test de Elaboration It-1 hereda cuatro especificaciones sobre un componente cuya descripción cambió sin contraste.
+#### Supplementary Specification
+
+| Comprobación | Resultado | Evidencia |
+|---|---|---|
+| Cada NFR se desarrolla sin inventar umbrales no declarados | Pass | NFR-001 con sus 3 s y 1 s; NFR-002 se niega a fijar objetivo de recuperación o nivel de redundancia; NFR-003 separa los dos juegos de campos |
+| Las ausencias se declaran como ausencias | Pass | `SS-P-04` declara que la exportación no tiene umbral y por qué no hereda los 3 s; `SS-R-08` hace lo mismo con la tolerancia a fallos |
+| Los mecanismos transversales viven aquí y no como casos de uso | Pass | El diagrama de restricciones incluidas lo dibuja; un caso de uso «Autenticar» o «Auditar» se rechaza expresamente |
+| La restricción por ausencia lleva identificador | Pass | `SS-D-09`, para poder citarla al revisar |
+| La regla de auditoría que sostiene el cierre de `Use-Case Model#F1` está declarada y es verificable | Pass | `SS-F-08` declara la lectura de NFR-003 sobre la que se contrastan los casos de uso: una marca por pulsación, ningún registro para el fichaje del empleado, y la única ruta que escribe marca y rastro juntos es UC-009 en una misma transacción |
 
 #### Iteration Plan
 
 | Comprobación | Resultado | Evidencia |
 |---|---|---|
-| Ninguna etapa ni rol planificado es trabajo que el proceso no ejecuta en Inception | Pass | Los diez ítems del plan fino coinciden con las etapas del proceso; el perfil de agentes por iteración no adelanta trabajo de otra fase |
-| La puerta humana no se planifica como trabajo del equipo | Pass | CON-015 figura como gate de otro dueño y no aparece ni en el plan fino ni en el perfil de agentes |
-| Ningún ítem de trabajo lleva tamaño en una unidad que este sistema no mide | Pass | Se declara en prosa y en los tres diagramas: el eje es el orden, no la duración; el «1 day» se explicita como unidad de trazado del motor, no como estimación |
-| Ninguna fecha proyectada | Pass | Ninguna. La cola humana se mide y se reporta aparte, no se pronostica |
-| Los criterios de salida de la iteración son verificables y declaran dueño distinto | Pass | E1 a E11, cada uno con su evidencia; el documento dice que el veredicto lo emite el ReviewCoordinator |
-| Existe roadmap con las revisiones de hito y cada criterio de aceptación tiene su iteración | Pass | Siete iteraciones, cuatro hitos con criterios propios, AC-001 a AC-005 cada uno con su iteración y su evidencia |
-| El plan no afirma el estado de un elemento cuyo dueño es otro artefacto | **Fail** | «El ítem 4 es el que retiene el hito: `SAD#F1` mantiene sin cumplir el criterio de salida (5)» afirma el estado de un hallazgo cuyo registro es el ledger de hallazgos. **Hallazgo F1 (Minor)** |
+| Ninguna etapa ni rol planificado es trabajo que el proceso no ejecuta en Inception | Pass | Los doce ítems del plan fino vigente coinciden con las etapas del proceso; el perfil de agentes por iteración no adelanta trabajo de otra fase |
+| La puerta humana no se planifica como trabajo del equipo | Pass | CON-015 figura como gate de otro dueño, con techo en el Risk List, fuera del plan fino y del perfil |
+| Ningún ítem de trabajo lleva tamaño en una unidad que este sistema no mide | Pass | Se declara en prosa y en los diagramas: el eje es el orden, no la duración; el «1 day» se explicita como unidad de trazado del motor |
+| Ninguna fecha proyectada | Pass | Ninguna |
+| El plan no afirma el estado de un artefacto cuyo registro pertenece a otro | Pass | E4 lo enuncia como propiedad verificable y el plan cita los defectos por identificador |
+| El plan asigna trabajo a todo defecto que el ledger registra | Pass | La tabla de cabecera de objetivos mapea las tres claves abiertas del hito anterior a su ítem y a su criterio de salida |
+| **El documento tiene un solo roadmap y un solo plan fino vigentes** | **Fail** | Coexisten «Roadmap grueso — siete iteraciones» y «Roadmap grueso — ocho iteraciones», y «Iteración en curso — Inception iteración 2, plan fino» junto al de la iteración 3. **Hallazgo `Iteration Plan#F2` (Major)** |
 
-**F1 — el plan afirma el estado de un hallazgo.** Es la clase de defecto que el propio Development Case describe en su comprobación previa a persistir —«¿la frase afirma el estado de un elemento cuyo dueño es otro rol?»— y que él mismo resuelve dejando solo la cita del identificador. La consecuencia es una frase que envejece mal: describe el ledger en el momento de escribirla en lugar de referirse a él. No la consume ningún rol —los revisores leen E1 y el registro— y por eso es Minor.
+**`Iteration Plan#F2` — dos roadmaps y dos planes finos se declaran vigentes a la vez.** El documento afirma dos totales distintos de iteraciones —siete y ocho— y declara en curso dos iteraciones, una de las cuales ya cerró. Cada bloque trae su propia justificación: «Por qué siete iteraciones y no seis» y «Por qué ocho iteraciones y no siete». Quien lo consume decide sobre él: el stakeholder al sancionar y el Management Reviewer al preguntarle; el ReviewCoordinator lo usa para consolidar el veredicto. Los tres reciben dos respuestas a la misma pregunta. La contradicción alcanza un criterio de salida del propio plan: E7 exige que «exista roadmap de ocho iteraciones», y el primer roadmap que el lector encuentra declara siete. Un plan que se cumple entero con E7 y con su primera sección en desacuerdo no es verificable por su propio criterio. El plan fino de la iteración 2 arrastra además el defecto que ya se cerró: su ítem 4 y su objetivo O3 conservan la formulación sobre el baseline preservado que `Iteration Plan#F2` de la iteración anterior obligó a reescribir, de modo que el documento contiene a la vez la versión corregida y la defectuosa.
+
+#### Test Evaluation Summary
+
+| Comprobación | Resultado | Evidencia |
+|---|---|---|
+| No declara verificado nada que nadie haya ejecutado | Pass | «Nada del producto»; ningún criterio de aceptación se declara cumplido |
+| Una tasa de éxito sobre cero ejecuciones no se presenta como cero | Pass | «Una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia» |
+| Cada requisito declarado tiene objeto de prueba, sin inflar | Pass | Quince filas con el componente que responde y el escenario que lo ejerce; NFR-002 marcado **Parcial** con la mitad del parque atribuida a Infraestructura; BG-001 fuera del esfuerzo por falta de línea base |
+| No fabrica umbrales ni cuentas de prueba | Pass | Sin cifra de cobertura, sin recuento de casos, sin porcentaje |
+| **Lo que el documento afirma del estado de otros artefactos y de la CI está vigente** | **Fail** | Afirma que las cuatro aristas de COMP-004 «siguen marcadas como sospechosas» cuando ya no lo están, y cita el run 47107336896 / `fb84eae` como ejecución de la CI frente al run 47142641989 / `943f2958`. **Hallazgo `Test Evaluation Summary#F1` (Minor)** |
+
+**`Test Evaluation Summary#F1` — una justificación vencida y una cita de CI anterior.** La regla que el documento da al Tester —escribir el escenario contra la descripción del componente que el baseline declara hoy— sigue siendo correcta y sigue siendo el criterio de entrada correcto; lo que envejeció es el motivo con el que la sostiene, porque da por pendiente una confirmación que ya se produjo. La cita de la CI no es falsa, pero deja el veredicto de integridad apoyado en una ejecución anterior a la de esta iteración, y un documento que fija el identificador de un run se queda obsoleto cada vez que la CI corre. No lo consume ningún rol para construir y ningún criterio de salida depende de la frase: E8 verifica la CI del proyecto, no esta cita. Por eso es Minor y no retiene el hito.
 
 #### Development Case
 
 | Comprobación | Resultado | Evidencia |
 |---|---|---|
 | Declara solo deltas y no reproduce el roster ni el catálogo CORE | Pass | «Tailoring Overview»: reasignar, suprimir o fusionar sería redefinición y este documento no lo hace |
-| No reasigna la propiedad de ningún CORE | Pass | «Roles and Ownership» remite a la línea base y declara que ninguna responsabilidad se redistribuye mientras Business Process Analyst y Capsule Designer no trabajan |
+| No reasigna la propiedad de ningún CORE | Pass | «Roles and Ownership» remite a la línea base y declara que ninguna responsabilidad se redistribuye |
 | Business Modeling inactiva con su condición correcta | Pass | Decisión 1, con `business-process-led = false` y su fundamento en el alcance |
-| Capsule Designer sin trabajo con su condición correcta | Pass | Decisión 2, con `real-time-system = false` y su fundamento en CON-021, FR-011 y FR-002 |
+| Capsule Designer sin trabajo con su condición correcta | Pass | Decisión 2, con `real-time-system = false` |
 | Ningún artefacto fuera del universo CORE + OPTIONAL | Pass | Nombra los 16 CORE; los documentos de repositorio y las rutas de herramienta se referencian por ruta y propietario |
-| Los seis OPTIONAL auditados contra su condición, no aceptados de la tabla | Pass | Glossary: el dominio no tiene vocabulario especialista y los dos términos que exigen precisión los fija el alcance (FR-010, FR-008). Data Model: tres conceptos persistidos y sin migración (CON-018). Test Plan: NFR-003 audita las acciones del portal, no el proceso de prueba; no hay entrega formal. UI Prototype: la capa visual la fija un diseño con autoridad (CON-019). PoC y Deployment Model: Inception no cumple la condición de fase y además el hecho no se da; se reevalúan al abrir Elaboration |
-| Las referencias a documentos de repositorio son de ruta y propietario, sin registrar su estado | Pass | Las cuatro filas de la tabla de rutas |
+| Los seis OPTIONAL auditados contra su condición, no aceptados de la tabla | Pass | Los seis evaluados uno a uno; Glossary por vocabulario corriente, Data Model por tres conceptos y sin migración (CON-018), Test Plan por ausencia de entrega formal, UI Prototype porque la capa visual la fija un diseño con autoridad (CON-019), PoC y Deployment Model porque Inception no cumple la condición de fase y el hecho no se da |
+| Las referencias a documentos de repositorio son de ruta y propietario, sin registrar su estado | Pass | Las cinco filas de la tabla de rutas |
 | La política de medición coincide con la línea base | Pass | Sin tope de tokens y sin permitir al equipo fijarlo (CON-009); dos relojes separados y nunca sumados; ninguna velocidad por iteración; ninguna unidad de persona-semana |
-
-Sin hallazgos desde esta lente.
-
-#### Supplementary Specification
-
-| Comprobación | Resultado | Evidencia |
-|---|---|---|
-| Cada NFR se desarrolla sin inventar umbrales no declarados | Pass | NFR-001 da 3 s y 1 s tal como se declararon; NFR-002 se niega a fijar objetivo de recuperación o nivel de redundancia; NFR-003 separa los dos juegos de campos |
-| Las ausencias se declaran como ausencias, no se rellenan | Pass | SS-P-04 declara que la exportación no tiene umbral y por qué no hereda los 3 s de la carga de página; SS-R-08 hace lo mismo con la tolerancia a fallos |
-| Los mecanismos transversales viven aquí y no como casos de uso | Pass | El diagrama de restricciones incluidas lo dibuja: un caso de uso «Autenticar» o «Auditar» se rechaza expresamente |
-| Los dos niveles de permiso, y solo dos, sin que la categoría del trabajador sea un permiso | Pass | SS-F-02 y SS-F-03, con la regla explícita de que ninguna regla lee la categoría |
-| La restricción por ausencia lleva identificador | Pass | SS-D-09, para poder citarla al revisar |
-| La pregunta abierta del ciclo no se convierte en requisito | Pass | «Estados del fichaje en el histórico» la remite al stakeholder sin decidirla |
 
 Sin hallazgos desde esta lente.
 
@@ -366,27 +378,9 @@ Sin hallazgos desde esta lente.
 
 | Comprobación | Resultado | Evidencia |
 |---|---|---|
-| La escala tiene fuente localizable y no es propia del documento | Pass | «Risk Classification» la declara como la escala de magnitud de la línea base IARI y la reproduce para que se pueda auditar sin abrir otra fuente. La cita a un §9.10 del Development Case de la iteración anterior ya no aparece |
-| La banda es la del producto y no una elección | Pass | Ocho de ocho coinciden con la exposición recalculada: R001 9, R002 6, R003 12, R004 12, R005 9, R006 8, R007 6, R008 6 |
-| R001 y R002 conservan identificador y magnitud declarados | Pass | 3×3=9 Significant y 3×2=6 Moderate, tal como llegaron |
-| La aceptación de los Significant consta del stakeholder y no del equipo | Pass | Concesión literal de STK-001 con su condición: el tratamiento nunca recorta ni aplaza alcance |
-| Ningún riesgo de disponibilidad, configuración o propiedad de Keycloak o AD | Pass | «Riesgos no levantados, y por qué»; R003 no contradice CON-016 porque habla del reloj de cola de un gate humano |
+| La banda es la del producto y no una elección | Pass | Verificado por la lente de gestión, que recalculó los ocho; esta lente no lo repite |
 | Toda evitación nombra la etapa que retira la causa | Pass | R006 y R007 nombran la etapa Designer — Design Model de Elaboration y qué se fija allí |
-| El gate humano se acota aquí y no en el plan | Pass | R003: techo de 14 días de cola, sin estimación y sin fecha proyectada, medición real reportada aparte, remedio «otra iteración» |
-| La tabla de trazabilidad usa `Traces To` solo para `DependsOn` | Pass | Las ocho filas, sin excepción |
-
-Sin hallazgos desde esta lente.
-
-#### Test Evaluation Summary
-
-| Comprobación | Resultado | Evidencia |
-|---|---|---|
-| No declara verificado nada que nadie haya ejecutado | Pass | «Nada del producto»; ningún AC se declara cumplido |
-| Una tasa de éxito sobre cero ejecuciones no se presenta como cero | Pass | «Una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia»; el registro de defectos vacío se declara como ausencia de pruebas |
-| Lo que afirma de la CI coincide con la CI | Pass | Contrastado: `main` en success, run 47107336896, commit `fb84eae`. El paso «Pruebas» sale sin ejecutar prueba alguna mientras `tests/` no tenga proyecto, que es lo que el documento declara |
-| Cada requisito declarado tiene objeto de prueba, sin inflar | Pass | 15 filas con el componente que responde y el escenario que lo ejerce; NFR-002 marcado **Parcial** con la mitad del parque atribuida a Infraestructura (CON-016); BG-001 declarado fuera del esfuerzo por falta de línea base |
-| No fabrica umbrales ni cuentas de prueba | Pass | Sin cifra de cobertura, sin recuento de casos, sin porcentaje |
-| El documento no se atribuye veredictos que no le tocan | Pass | Declara que no bloquea el hito y que el LCO no se alcanza en él |
+| La tabla de trazabilidad usa `Traces To` solo para `DependsOn` | Pass | Las ocho filas contrastadas contra el grafo: coinciden una a una, sin excepción |
 
 Sin hallazgos desde esta lente.
 
@@ -395,35 +389,166 @@ Sin hallazgos desde esta lente.
 | Comprobación | Resultado | Evidencia |
 |---|---|---|
 | Una issue por CR, con transiciones de etiqueta y no issues nuevas | Pass | El diagrama de ciclo de vida y su nota |
-| Severidad y prioridad como ejes independientes, con el CCM como único asignador de prioridad | Pass | Convenio de etiquetas y el ejemplo de la errata trivial con prioridad alta |
-| El análisis de impacto tiene sus cuatro partes | Pass | Artefactos con identificador, coste en las dos monedas, calendario por iteración y nunca por fecha, dictamen de arquitectura cuando el cambio lo exige |
-| El estado declarado coincide con el tracker | Pass | El ledger declara el registro vacío; `scm_list_issues(state=open)` devuelve vacío |
-| El ledger no duplica el estado vivo del SCM | Pass | Lista lo abierto con su rol dueño y remite el estado vivo a la issue |
+| El estado declarado coincide con el tracker | Pass | El ledger declara el registro vacío; `scm_list_issues(state=open)` no devuelve ninguna |
+| Ningún CR abierto que retenga el hito | Pass | Tracker y ledger vacíos |
 
-Sin hallazgos desde esta lente.
+Sin hallazgos desde esta lente. Ninguno de los tres hallazgos de esta revisión abre una Change Request: los tres son corrección de contenido dentro del alcance declarado y ninguno toca una línea de alcance.
 
-#### SCM — pull requests y disciplina de fase
+#### SCM — pull requests, CI y disciplina de fase
 
 | Comprobación | Resultado | Evidencia |
 |---|---|---|
-| Pull requests abiertas | Ninguna que disponer | `scm_list_pull_requests(open)` vacío |
-| Trabajo de otra fase en el repositorio | Ninguno | Sin ramas de trabajo abiertas; Inception solo produce documentación y configuración, coherente con RUP Ch.4 |
-| Código de producción en Inception | Ninguno | `src/` no recibe trabajo de esta fase |
-| La CI del proyecto está en pie y en verde | Pass | Run 47107336896, success, `main`, commit `fb84eae`. Sin esto habría un Major por `exit-criterion-unmet` con independencia de la calidad de los documentos |
+| Pull requests abiertas que disponer | Ninguna | `scm_list_pull_requests(state=all)` vacío: no hay PR que aprobar, ni a la que pedir cambios, ni que diferir |
+| Código de producción en Inception | Ninguno | Sin ramas de trabajo abiertas; Inception solo produce documentación y configuración, coherente con RUP Ch. 4 |
+| La CI del proyecto está en pie y en verde | Pass | Run 47142641989, `success`, `main`, commit `943f2958`, 2026-12-03 15:47:19Z. Sin esto habría un Major por `exit-criterion-unmet` con independencia de la calidad de los documentos |
 | Issues abiertas que retengan el hito | Ninguna | Tracker vacío |
 
-#### Vision
+#### Distribución de los defectos de esta lente
 
-| Comprobación | Resultado | Evidencia |
-|---|---|---|
-| Ninguna cifra cuantitativa sin fuente o sin marca de supuesto | Pass | BG-001 se declara **no verificable** porque el stakeholder declara el objetivo y declara a la vez que no hay línea base sobre la que medir ese 50 %. Es la respuesta correcta: inventar una línea base habría sido el defecto |
-| El problema y la posición del producto no añaden alcance | Pass | Cada elemento citado trae su identificador; los tres procesos son los tres declarados |
-| Las exclusiones declaradas se respetan y no se tratan como huecos | Pass | «Not in scope» reproduce las exclusiones del alcance y añade las dos operativas (CON-017, CON-020) |
-| La pregunta abierta del ciclo se deja fuera sin convertirla en requisito | Pass | «Fuera de este ciclo, por decisión del stakeholder»: no se decide, no condiciona ningún caso de uso y no se eleva a Change Request |
-| La frontera sitúa los sistemas externos con su topología correcta | Pass | Keycloak interno a la red corporativa (CON-005); AD como sistema de registro de solo lectura (CON-006, CON-013) |
-| No declara una tabla de trazabilidad siendo un artefacto fuera de la cadena | Pass | El documento no declara etiquetas propias; la ausencia de tabla es lo correcto y no un defecto |
+```plantuml
+@startuml
+title Hallazgos de la lente tecnica — artefacto, criterio y severidad (Inception iteracion 3)
 
-Sin hallazgos desde esta lente.
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+
+class "CERRADOS POR ESTA LENTE — 2" as CLOSED {
+  Use-Case Model#F1 Major trace-gap · aristas Realizes confirmadas
+  Iteration Plan#F1 Minor contained-defect · cita sin afirmar estado
+}
+
+class "NUEVOS EN ESTA ITERACION — 3" as NEW {
+  SAD#F5 Major consumed-defect · la ruta de fichar escribe auditoria
+  Iteration Plan#F2 Major consumed-defect · dos roadmaps, dos planes
+  Test Evaluation Summary#F1 Minor contained-defect · cita vencida
+}
+
+class "CRITICAL — 0" as CRIT {
+  ninguna decision reservada
+  al stakeholder queda sin preguntar
+}
+
+class "APROBADOS SIN HALLAZGO — 4" as CLEAN {
+  Supplementary Specification
+  Development Case
+  Risk List
+  Change Request
+}
+
+CLOSED -[hidden]- NEW
+NEW -[hidden]- CRIT
+CRIT -[hidden]- CLEAN
+
+note bottom of NEW
+  Los dos Major son contradicciones internas
+  del propio documento: nadie tiene que decidir
+  nada fuera del alcance declarado.
+end note
+
+note bottom of CLEAN
+  Silencio no es indiferencia: cada uno paso
+  sus comprobaciones contra el contenido de hoy.
+end note
+@enduml
+```
+
+#### Matriz de cumplimiento
+
+```plantuml
+@startuml
+title Matriz de cumplimiento — lente tecnica sobre el baseline de Inception iteracion 3
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+
+class "Software Architecture Document" as SAD {
+  subsistema-por-area-de-cambio : PASS
+  vista-despliegue-con-topologia : PASS
+  idempotencia-y-sellado : PASS
+  aristas-traza-confirmadas : PASS
+  filas-traza-sin-traza-hacia-ajena : PASS
+  tabla-rendimiento-coherente-con-ADR : FAIL
+}
+
+class "Use-Case Model" as UCM {
+  todo-UC-cita-FR-declarado : PASS
+  sin-mecanismo-transversal-como-UC : PASS
+  un-UC-por-proceso-multi-actor : PASS
+  aristas-Realizes-sin-sospecha : PASS
+  tabla-traza-solo-Refines : PASS
+}
+
+class "Supplementary Specification" as SUP {
+  umbrales-sin-inventar : PASS
+  ausencias-declaradas : PASS
+  mecanismos-transversales-aqui : PASS
+  restriccion-por-ausencia-con-id : PASS
+}
+
+class "Iteration Plan" as IP {
+  ninguna-etapa-fuera-de-fase : PASS
+  ningun-tamano-en-unidad-no-medida : PASS
+  ninguna-fecha-proyectada : PASS
+  un-solo-roadmap-vigente : FAIL
+  un-solo-plan-fino-vigente : FAIL
+  plan-no-afirma-estado-ajeno : PASS
+}
+
+class "Test Evaluation Summary" as TES {
+  nada-declarado-verificado : PASS
+  objeto-de-prueba-por-requisito : PASS
+  sin-cifras-inventadas : PASS
+  cita-de-CI-vigente : FAIL
+}
+
+class "Development Case" as DC {
+  solo-deltas-sin-redefinir : PASS
+  seis-OPTIONAL-auditados : PASS
+  politica-de-medicion : PASS
+  sin-trigger-injustificado : PASS
+}
+
+class "Risk List" as RL {
+  magnitud-es-banda-del-producto : PASS
+  evitacion-nombra-la-etapa : PASS
+  traza-solo-DependsOn : PASS
+}
+
+class "Change Request" as CR {
+  una-issue-por-CR : PASS
+  estado-coincide-con-tracker : PASS
+  sin-CR-abierta-que-retenga : PASS
+}
+
+class "SCM — codigo y fase" as SCM {
+  pull-requests-abiertas : ninguna
+  CI-en-verde : PASS
+  codigo-de-produccion-en-Inception : ninguno
+}
+
+note bottom of SAD
+  Una celda en FAIL: la tabla Size and Performance
+  atribuye a la ruta de fichar una escritura de
+  auditoria que ADR-004 declara inexistente.
+end note
+
+note bottom of IP
+  Dos roadmaps y dos planes finos se declaran
+  vigentes a la vez, con siete y ocho iteraciones.
+end note
+
+note bottom of TES
+  Afirma pendiente un marcador que ya se retiro
+  y cita una ejecucion de CI anterior a la actual.
+end note
+@enduml
+```
+
+**Ninguno de los tres hallazgos es Critical, y la razón importa.** Ninguno exige una decisión que solo el stakeholder pueda tomar: no tocan alcance declarado, presupuesto, seguridad, frontera de integración ni residencia de datos. Los tres son corrección de contenido dentro de lo ya declarado, con dueño nombrado y con el remedio ya escrito en el hallazgo. Por eso esta lente no escala como duda consecuente — pero tampoco aprueba, porque un Major abierto retiene la puerta aunque no exija una decisión.
 
 ### Business Reviewer lens
 <!-- review: Inception I2 -->
