@@ -80,6 +80,10 @@ end note
 
 NFR-003 fija qué se audita y con qué campos. La distinción entre los dos grupos es una regla, no una preferencia de diseño, y el Tester la verifica por separado.
 
+| ID | Requisito | Origen |
+|---|---|---|
+| SS-F-08 | El portal escribe **una** marca de fichaje por pulsación y **ningún** registro de auditoría para el fichaje del empleado. NFR-003 enumera las acciones auditadas y no incluye el fichaje; la marca es ya su propio registro, con el identificador de AD del empleado y la hora del clic (CON-021, SS-R-05). Un registro adicional por pulsación no lo pide ningún requisito declarado y añadiría una segunda escritura al único camino con umbral de un segundo (SS-P-02). La única ruta del portal que escribe marca y rastro juntos es UC-009, en una misma transacción (SS-R-08) | NFR-003, CON-021, FR-003, FR-011 |
+
 | Acción auditada | Casos de uso | Campos obligatorios | Origen |
 |---|---|---|---|
 | Publicar una noticia | UC-005 | Autor y marca de tiempo | NFR-003 |
@@ -90,11 +94,11 @@ NFR-003 fija qué se audita y con qué campos. La distinción entre los dos grup
 
 Solo la corrección de un fichaje guarda valor anterior y motivo. Añadir esos dos campos a las acciones sobre noticias o a la categoría del trabajador contradice NFR-003.
 
-**El fichaje del empleado no produce registro de auditoría, y su ausencia está declarada.** NFR-003 enumera las acciones que se auditan y no incluye el fichaje del empleado; la marca de fichaje es ya su propio registro, con el identificador de AD del empleado y la hora del clic (CON-021, SS-R-05). Un registro adicional por pulsación no lo pide ningún requisito declarado, y añadiría una segunda escritura al único camino con umbral de un segundo (SS-P-02). Por tanto el requisito es que el portal escribe **una** marca por pulsación y ningún registro de auditoría, y que solo UC-009 escribe el par marca + rastro, en una misma transacción. Es la lectura de NFR-003 que la arquitectura implementa en COMP-004 y COMP-006 y contra la que se contrastan los casos de uso que esos dos subsistemas realizan.
+SS-F-08 es la lectura de NFR-003 que la arquitectura implementa en COMP-004 y COMP-006, y contra la que se contrastan los casos de uso que esos dos subsistemas realizan.
 
 ```plantuml
 @startuml
-title Que produce rastro de auditoria y que no (NFR-003, CON-021, FR-003)
+title Que produce rastro de auditoria y que no (SS-F-08, NFR-003, CON-021)
 
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -112,7 +116,7 @@ package "La unica accion con valor anterior y motivo" {
   class "UC-009 Corregir o insertar\nun fichaje" as A5 <<auditada>>
 }
 
-package "Acto no auditado — la marca es su propio registro" {
+package "Acto no auditado — la marca es su propio registro (SS-F-08)" {
   class "UC-001 Fichar Entrada/Salida" as N1 <<no auditada>>
 }
 
