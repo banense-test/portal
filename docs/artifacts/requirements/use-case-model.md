@@ -406,10 +406,6 @@ stop
 @enduml
 ```
 
-### Casos de uso detallados en Elaboración
-
-UC-002, UC-005, UC-006, UC-007, UC-008 y UC-010 quedan identificados con su actor, su disparador, su resultado y su origen declarado. Su flujo de eventos se especifica en Elaboración, cuando la arquitectura y la prueba puedan consumirlos. Detallarlos ahora gastaría esfuerzo en requisitos que la primera arquitectura aún puede mover.
-
 ### Confirmación de las cuatro aristas `Realizes` de COMP-004
 
 COMP-004 Registro de Fichajes tiene un contrato de una única inserción por pulsación y sin registro de auditoría: el rastro solo se produce en la corrección o inserción de RRHH, dentro de la misma transacción que la marca. La regla está declarada como **SS-F-08** en la Supplementary Specification. Las cuatro aristas `Realizes` se contrastan caso por caso contra ese contrato y no contra ningún otro.
