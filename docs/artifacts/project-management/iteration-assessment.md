@@ -650,88 +650,75 @@ end note
 
 **Ninguna marca abierta desde este rol.** La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión del stakeholder: no se decide, no condiciona ningún caso de uso y no se eleva a Change Request. Ningún `[SCOPE_QUESTION]`, ningún `[DERIVED]` y ningún `[ASSUMPTION]` sobre alcance, presupuesto, seguridad, frontera de integración o residencia de datos queda pendiente en los artefactos de este rol.
 ## Rework Required
-Los seis hallazgos abiertos del hito, con su dueño y la condición verificable que cierra cada uno. Dos Major y cuatro Minor, ninguno Critical. Los cuatro Minor entran en el rework de esta fase en lugar de viajar a Elaboration porque el stakeholder lo ordenó, y se registran por tanto como trabajo de ahora y no de después.
+Al cierre de esta iteración quedan abiertos tres hallazgos del hito, todos de lectura de los propios documentos y ninguno de alcance. Los dos Major se cierran en el mismo paso: uno asigna el trabajo y el otro es el trabajo. El Minor va al final, porque no lo consume ningún rol y no depende de él ningún criterio de salida.
 
 ```plantuml
 @startuml
-title Rework requerido y ajustes para la iteracion siguiente — dueno, criterio y condicion de cierre
+title Rework abierto al cierre de Inception iteracion 2 — dueno, condicion de cierre y efecto sobre la puerta
 hide empty members
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam classFontStyle bold
 
-class "Software Architect\n4 hallazgos, un solo turno" as SA {
-  SAD_F1 : Major trace-gap — NFR-002 sin elemento que lo realice
-  SAD_F2 : Minor contained-defect — COMP-303 inventado
-  SAD_F3 : Minor contained-defect — iteracion propuesta contra el plan
-  SAD_F4 : Minor contained-defect — auditoria por fichaje que NFR-003 no pide
+class "System Analyst\nUse-Case Model#F1" as SA {
+  severidad : Major · trace-gap
+  defecto : cuatro aristas Realizes de COMP-004 en sospecha
+  remedia : confirmacion escrita caso por caso de
+             UC-001, UC-004, UC-008 y UC-009
+  cierra_la_lente : Reviewer, sobre el grafo sin SUSPECT
 }
 
-class "Project Manager\neste mismo turno" as PM {
-  IP_F1 : Major consumed-defect — el plan promete una mitigacion de R003 que el Risk List declara inexistente
-  RL_F1 : Minor contained-defect — la escala se cita a una seccion del DC que no existe
+class "Project Manager\nIteration Plan#F2" as PM2 {
+  severidad : Major · consumed-defect
+  defecto : el plan declaraba preservado lo que el ledger alcanzaba
+  remedia : item de trabajo, criterio de salida y O3 acotado
+  estado : correccion aplicada en este plan
+  cierra_la_lente : Management Reviewer, sobre el plan corregido
 }
 
-class "Condicion de cierre — la pone la lente que lo emitio" as CLOSE {
-  quien_cierra : Reviewer para los 4 del SAD; ManagementReviewer para los 2 de gestion
-  como : resolve_artifact_finding sobre el ledger
-  que_no_cierra : una correccion anunciada en prosa
-  cuando : en la re-revision de esta fase, antes de re-someter la sancion
+class "Project Manager\nIteration Plan#F1" as PM1 {
+  severidad : Minor · contained-defect
+  defecto : el plan afirmaba el estado de SAD#F1
+  remedia : cita del identificador y remision al criterio
+  retiene_el_hito : no
+  cierra_la_lente : Reviewer
 }
 
-class "Ajustes que esta iteracion fuerza en la siguiente" as NEXT {
-  ajuste_1 : la re-sancion es la unica transicion que abre Elaboration
-  ajuste_2 : la Iteration Plan de Elaboration It-1 distingue «ejercido» de «retirado»
-  ajuste_3 : Elaboration It-1 no se abre hasta que SAD#F1 tenga la arista a la vista
-  ajuste_4 : el rework no consume iteracion nueva — cabe en el turno de esta fase
+class "Lo que cierra la puerta" as GATE {
+  que : cero Major abiertos y la sancion concedida
+  quien : ReviewCoordinator emite el veredicto
+           el stakeholder concede la sancion
+  no_es_remedio : anadir roles · recortar alcance · fijar un tope de gasto
 }
 
-SA --> CLOSE
-PM --> CLOSE
-CLOSE --> NEXT
+class "Lo que NO se abre por estos hallazgos" as NOTOPEN {
+  change_request : ninguno — los tres son contenido dentro del alcance
+  scope_question : ninguna — ninguno toca alcance, presupuesto,
+                   seguridad, frontera de integracion ni residencia
+}
 
-note right of PM
-  Los dos hallazgos de gestion son de lectura del propio documento.
-  Ninguno toca alcance, presupuesto ni frontera de integracion.
+SA --> GATE
+PM2 --> GATE
+GATE --> NOTOPEN
+
+note right of PM2
+  Los dos Major se cierran en el mismo paso:
+  F2 asigna el trabajo y F1 del modelo es el trabajo.
 end note
 
-note bottom of NEXT
-  No se anade un rol, no se recorta alcance y no se abre
-  un Change Request: los seis son correccion de contenido
-  dentro del alcance ya declarado. El stakeholder lo ordeno
-  y su orden se registra como suya, no como recomendacion.
+note bottom of PM1
+  Va al final: no lo consume ningun rol y no depende
+  de el ningun criterio de salida.
 end note
 @enduml
 ```
 
-| Clave | Sev. | Artefacto | Dueño del rework | Qué se requiere | Qué lo cierra |
-|---|---|---|---|---|---|
-| `SAD#F1` | Major | Software Architecture Document | Software Architect | Registrar en la tabla de traza qué elemento realiza la mitad del portal de NFR-002, o declarar con fila y nota que la ventana L-V 7:00–19:00 es del parque (CON-016) y no de un componente, coincidiendo con lo que la sección «Quality» ya afirma | La arista existe en el grafo de traza para NFR-002, o la fila con su nota está escrita. Lo verifica la lente Reviewer y lo materializa la misma lente |
-| `Iteration Plan#F1` | Major | Iteration Plan | Project Manager | Distinguir «ejercido» de «retirado» en la descripción de Elaboration It-1: R001 se ejerce contra el directorio sustituto; R004 y R005 se confrontan por escenario de prueba con causa aceptada; R003 no tiene mitigación del lado del equipo. La selección de UC-001, UC-003 y UC-009 no cambia | El plan afirma del riesgo lo mismo que el Risk List. Lo verifica la lente ManagementReviewer |
-| `SAD#F2` | Minor | Software Architecture Document | Software Architect | Sustituir «COMP-303» por «COMP-003» y barrer el documento por el mismo patrón de tres dígitos | El identificador inventado no aparece en el documento |
-| `SAD#F3` | Minor | Software Architecture Document | Software Architect | Quitar o alinear con el Iteration Plan la columna «Iteración propuesta», conservando el orden por significación arquitectónica | El SAD y el Iteration Plan dicen lo mismo sobre UC-004 y UC-010 |
-| `SAD#F4` | Minor | Software Architecture Document | Software Architect | Quitar la escritura de auditoría por fichaje normal del diagrama de secuencia de UC-001, o justificarla como decisión declarada con su efecto sobre SS-P-02 | El diagrama no manda trabajo que NFR-003 no exige, o la decisión consta con su efecto |
-| `Risk List#F1` | Minor | Risk List | Project Manager | Sustituir la cita a una sección del Development Case que no existe por la fuente real de la escala. Ninguna banda ni valor numérico cambia | La escala tiene una fuente localizable que un auditor puede abrir |
+| Clave | Sev. | Artefacto | Dueño | Qué remedia | Qué la cierra | Quién la cierra |
+|---|---|---|---|---|---|---|
+| `Use-Case Model#F1` | Major | Use-Case Model | System Analyst | Confirmar por escrito, caso por caso, que UC-001, UC-004, UC-008 y UC-009 siguen siendo ciertos contra el COMP-004 que el SAD declara hoy —una única escritura por pulsación, sin registro de auditoría en la ruta de fichar— y retirar el marcador de sospecha de las cuatro aristas | El grafo de traza sin marca `SUSPECT` sobre las cuatro aristas `Realizes` de COMP-004, no la frase en el documento | Lente Reviewer |
+| `Iteration Plan#F2` | Major | Iteration Plan | Project Manager | Ítem de trabajo que cierra `Use-Case Model#F1` con su criterio de salida; objetivo O3 acotado a lo que ningún hallazgo alcanza; fila del System Analyst del perfil de agentes sin la afirmación de preservación | Ninguna afirmación del plan describe como preservado un artefacto que un hallazgo abierto alcanza, y el criterio E2 verifica el cierre del otro Major. **Corrección aplicada en este Iteration Plan**; el cierre formal lo materializa la lente | Lente Management Reviewer |
+| `Iteration Plan#F1` | Minor | Iteration Plan | Project Manager | Sustituir la frase que afirmaba el estado de `SAD#F1` por la cita del identificador o la remisión al criterio de salida, y barrer las dos apariciones del mismo patrón al final de la sección de Elaboration It-1 | El plan cita los identificadores sin afirmar su estado. **Corrección aplicada en este Iteration Plan**; el cierre formal lo materializa la lente | Lente Reviewer |
 
-### Orden de ejecución
+**Los cuatro hallazgos del Software Architecture Document y el `Risk List#F1` quedaron cerrados** por sus lentes emisoras en esta iteración, cada uno verificado contra el contenido persistido del artefacto y no contra el relato de la corrección.
 
-Los cuatro hallazgos del Software Architecture Document tienen el mismo dueño y el mismo documento: se corrigen en un solo turno, porque separarlos multiplica el coste de relectura sin añadir nada. Los dos del Project Manager se corrigen en paralelo con ellos. `SAD#F3` e `Iteration Plan#F1` son la misma clase de defecto sobre dos artefactos —dos documentos del mismo baseline afirmando cosas distintas sobre el mismo elemento— así que se corrigen por sus dos dueños y se verifican juntos: si solo se corrige uno, el baseline sigue en desacuerdo consigo mismo.
-
-### Ajustes que esta iteración impone a la siguiente
-
-1. **La re-sanción es la única transición que abre Elaboration.** No es un trámite: el veredicto de hito es «iteración requerida» y ninguna otra secuencia es válida.
-2. **El rework no consume una iteración nueva.** Cabe en el turno de esta misma fase, porque los seis hallazgos son lectura de los propios documentos y ninguno exige decidir nada nuevo.
-3. **Elaboration It-1 no se abre hasta que `SAD#F1` tenga la arista a la vista.** Construir sobre una tabla de traza a la que le falta un requisito declarado es construir sobre una promesa.
-4. **Ningún ajuste recorta ni aplaza alcance declarado.** No se añade un rol, no se recorta alcance, no se abre un Change Request y no se fija ningún tope de gasto: CON-009 lo prohíbe y la condición de la aceptación de riesgos de STK-001 lo exige. Si el proyecto se retrasa, el recurso es otra iteración.
-
-### Estado de los dos hallazgos de gestión
-
-Los dos hallazgos cuyo dueño es este rol tienen su corrección aplicada en el artefacto, y eso no los cierra: el cierre lo materializa la lente que los emitió con `resolve_artifact_finding` sobre el ledger, y ninguna frase escrita aquí sustituye esa llamada.
-
-| Clave | Corrección aplicada dónde | Qué la verifica | Quién la cierra |
-|---|---|---|---|
-| `Iteration Plan#F1` | «Plan and Milestones», bloque de Elaboration It-1: los cuatro riesgos Significant constan con lo que la iteración hace y con lo que no hace, R003 declarado sin mitigación del lado del equipo, R004 y R005 como escenario de prueba con causa aceptada | Que el plan afirme del riesgo lo mismo que el Risk List | Lente ManagementReviewer |
-| `Risk List#F1` | «Risk Classification»: la escala se atribuye a la escala de magnitud de la línea base IARI, fuente localizable | Que la escala tenga fuente que un auditor pueda abrir | Lente ManagementReviewer |
-
-Las cuatro del Software Architecture Document siguen sin corrección aplicada al cierre de este documento y son del Software Architect.
-
+**Ninguno de los tres abre una Change Request ni una duda para el stakeholder.** Los tres son corrección de contenido dentro del alcance declarado y ninguno toca alcance, presupuesto, seguridad, frontera de integración ni residencia de datos. El ledger de Change Request no tiene ninguna entrada abierta, y esa ausencia es la correcta.
