@@ -115,12 +115,18 @@ end note
 
 ### Not in scope
 
-Fuera del alcance declarado, y por tanto fuera de este producto:
+Lo que sigue es lo que el stakeholder declaró fuera del alcance. No se diseña para ello, no se abre un Change Request para recuperarlo y no se trata como un hueco.
 
-- App móvil nativa (solo web responsive); notificaciones push; integración con el sistema de nóminas; gestión de vacaciones ni de bajas (sistema aparte); fichaje biométrico (solo usuario/contraseña de AD).
+- App móvil nativa (solo web responsive).
+- notificaciones push.
+- integración con el sistema de nóminas.
+- gestión de vacaciones ni de bajas (sistema aparte).
+- fichaje biométrico (solo usuario/contraseña de AD).
 - cualquier trabajo sobre Keycloak (ni diseño de realms, ni scripts de aprovisionamiento de clientes, ni hosting, ni Keycloak en el diagrama de despliegue como algo que instalamos: es un sistema externo que consumimos).
-- escritura de vuelta en Active Directory ni edición de campos del empleado en ningún sitio del portal; copia local del empleado, proceso de sincronización, pantalla de reconciliación o resolución de conflictos.
-- pantalla de archivo de noticias (lo más nuevo primero más el filtro de categoría es toda la navegación); borrado físico de una noticia (despublicar la oculta y el registro se queda para el rastro de auditoría).
+- escritura de vuelta en Active Directory ni edición de campos del empleado en ningún sitio del portal.
+- copia local del empleado, proceso de sincronización, pantalla de reconciliación o resolución de conflictos.
+- pantalla de archivo de noticias (lo más nuevo primero más el filtro de categoría es toda la navegación).
+- borrado físico de una noticia (despublicar la oculta y el registro se queda para el rastro de auditoría).
 - modo offline más allá del reintento del fichaje (ni PWA, ni service worker, ni app instalable, ni caché de cliente del directorio o de las noticias).
 - modelo de permisos más allá de los dos niveles derivados de grupos de AD (ni matriz de roles, ni pantalla de administración de permisos, ni regla que lea la categoría del trabajador).
 - regla alguna que destaque una noticia por su cuenta (ni «la más reciente», ni «la más leída», ni fecha de caducidad del banner: RRHH la marca y RRHH la desmarca).
