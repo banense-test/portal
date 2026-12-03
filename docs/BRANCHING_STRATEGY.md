@@ -6,7 +6,7 @@ Aquí viven las **convenciones y las políticas**. Aquí no se registra ningún 
 
 ## 1. Identificación de los ítems de configuración
 
-Un ítem de configuración es algo que una línea base congela y que una revisión puede comparar. En este proyecto son cinco familias, y ninguna más.
+Un ítem de configuración es algo que una línea base congela y que una revisión puede comparar. En este proyecto son seis familias, y ninguna más.
 
 | Familia | Ítems | Dónde vive | Convención de nombre | Quién lo escribe |
 |---|---|---|---|---|
