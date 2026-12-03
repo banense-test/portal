@@ -276,3 +276,39 @@ Los defectos que la revisión de hito registra sobre artefactos sin etiquetar no
 
 Un cambio sobre contenido ya etiquetado sí entra por aquí. La primera etiqueta del proyecto se crea al cerrar Elaboration It-1, y desde ese momento un cambio sobre el baseline entra con su issue, su análisis de impacto y su rol dueño asignado.
 
+### Cómo entra un cambio en este registro
+
+```plantuml
+@startuml
+title Admision de un cambio — el orden en que el CCM aplica las reglas
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
+
+start
+:Leer la issue y el artefacto que nombra;
+if (¿repite otra issue abierta\nsobre el mismo artefacto y el mismo cambio?) then (si)
+  :cr:rejected, cerrada;
+  note right: el pedido del stakeholder\nnunca es el duplicado
+elseif (¿el cambio ya esta en\nese contenido?) then (si)
+  :cr:complete, cerrada\ncitando artefacto y seccion;
+elseif (¿traza a un elemento\ndeclarado?) then (no)
+  :cr:rejected;\nsi es una adicion no declarada, se registra\ncomo [RECOMMENDATION — requires CR];
+else (si)
+  :Analisis de impacto en sus cuatro partes:
+  elementos afectados, coste en las dos monedas,
+  iteracion por nombre, dictamen de arquitectura
+  cuando el cambio la toca;
+  :Prioridad asignada por el CCM, por urgencia;
+  :cr:approved + assigned:<rol-kebab>;
+endif
+stop
+
+note bottom
+  Aprobado a mitad de iteracion entra en la
+  SIGUIENTE, salvo priority:critical o priority:high.
+end note
+@enduml
+```
+
