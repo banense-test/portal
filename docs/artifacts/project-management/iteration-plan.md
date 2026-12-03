@@ -280,23 +280,24 @@ El plan se construye sobre el proceso que el motor ejecuta, adaptado por el Deve
 | Sanción de hito | Stakeholder, preguntado por el Management Reviewer | En cada revisión de hito | No se cuantifica |
 
 ## Use Cases and Scenarios Addressed
-
-**En esta iteración no se implementa ningún caso de uso.** Inception no entrega un ejecutable: entrega el baseline que hace posible seleccionar casos de uso por iteración. Lo que sí queda hecho sobre el alcance es su identificación y, sobre cuatro de ellos, su especificación.
+**En esta iteración no se especifica ni se implementa ningún caso de uso, y es deliberado.** Inception iteración 2 no produce incremento funcional: corrige los seis hallazgos abiertos del hito y vuelve a someter la sanción de avance. La identificación y la especificación de casos de uso que dejó Inception It-1 se preservan íntegras — son la entrada del Software Architect en Elaboration — y el plan no las reabre.
 
 | Caso de uso | Origen | Estado al final de esta iteración | Iteración en que se implementa |
 |---|---|---|---|
-| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | **Especificado** — arquitectónicamente significativo: obliga a decidir dónde se sella la marca y cómo se rechaza un duplicado (CON-021, AC-005) | Elaboration It-1 |
+| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | Especificado desde It-1 — arquitectónicamente significativo: obliga a decidir dónde se sella la marca y cómo se rechaza un duplicado (CON-021, AC-005) | Elaboration It-1 |
 | UC-002 Leer Noticias | FR-004, FR-012 | Identificado (actor, disparador, resultado); se especifica en Elaboración | Construction It-1 |
-| UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | **Especificado** — arquitectónicamente significativo: obliga a decidir cómo se proyecta un dato que no se copia y qué se muestra cuando falta (CON-012, R001) | Elaboration It-1 |
-| UC-004 Consultar Fichajes — 2 escenarios | FR-001 | **Especificado** — es el primero con dos escenarios y el Tester necesita ver escrita su forma antes de que se detalle el resto | Construction It-1 |
+| UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | Especificado desde It-1 — arquitectónicamente significativo: obliga a decidir cómo se proyecta un dato que no se copia y qué se muestra cuando falta (CON-012, R001) | Elaboration It-1 |
+| UC-004 Consultar Fichajes — 2 escenarios | FR-001 | Especificado desde It-1 — es el primero con dos escenarios y el Tester necesita ver escrita su forma antes de que se detalle el resto | Construction It-1 |
 | UC-005 Publicar Noticia | FR-005, FR-008 | Identificado; se especifica en Elaboración | Construction It-1 |
 | UC-006 Editar Noticia y su Destacado | FR-006, FR-008 | Identificado; se especifica en Elaboración | Construction It-1 |
 | UC-007 Despublicar Noticia | FR-007 | Identificado; se especifica en Elaboración | Construction It-1 |
 | UC-008 Exportar Informe Mensual en CSV | FR-002 | Identificado; se especifica en Elaboración | Construction It-2 |
-| UC-009 Corregir o Insertar un Fichaje | FR-003 | **Especificado** — arquitectónicamente significativo: obliga a decidir la forma del rastro de auditoría que NFR-003 exige | Elaboration It-1 |
+| UC-009 Corregir o Insertar un Fichaje | FR-003 | Especificado desde It-1 — arquitectónicamente significativo: obliga a decidir la forma del rastro de auditoría que NFR-003 exige | Elaboration It-1 |
 | UC-010 Asignar la Categoría de un Trabajador | FR-010 | Identificado; se especifica en Elaboración | Construction It-1 |
 
-**Por qué estos cuatro y no otros.** UC-001, UC-003 y UC-009 son los que deciden la arquitectura: la marca de tiempo del cliente con reintento idempotente, la proyección de AD sin copia y el rastro de auditoría de dos formas distintas. Especificarlos ahora fija lo que el Software Architect no puede cambiar después sin coste. UC-004 se especifica porque tiene dos escenarios sobre un mismo proceso y el Tester necesita su forma escrita antes de que se detalle el resto. Los seis restantes se detallan en Elaboración, cuando la arquitectura y la prueba puedan consumirlos.
+**Por qué estos cuatro y no otros.** UC-001, UC-003 y UC-009 son los que deciden la arquitectura: la marca de tiempo del cliente con reintento idempotente, la proyección de AD sin copia y el rastro de auditoría de dos formas distintas. Especificarlos fija lo que el Software Architect no puede cambiar después sin coste. UC-004 se especifica porque tiene dos escenarios sobre un mismo proceso y el Tester necesita su forma escrita antes de que se detalle el resto. Los seis restantes se detallan en Elaboración, cuando la arquitectura y la prueba puedan consumirlos.
+
+**Ningún caso de uso entra ni sale de la selección por causa de los hallazgos del hito.** Los seis hallazgos son de lectura de documentos: ninguno toca un requisito, un flujo, una precondición ni una postcondición de caso de uso alguno, y por tanto ninguno mueve la frontera entre esta iteración y Elaboration.
 
 **Casos de uso que no se planifican, y por qué.** No se planifica ningún caso de uso de autenticación, de auditoría ni de sincronización: son restricciones transversales de la Supplementary Specification, incluidas desde cada caso de uso, y tratarlos como procesos de usuario sería añadir alcance que el stakeholder no declaró. No se planifica ningún caso de uso de arranque, de siembra de datos ni de estado del sistema: el portal arranca vacío (CON-018) y no hay nada que cargar.
 
