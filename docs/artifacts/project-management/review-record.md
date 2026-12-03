@@ -1,11 +1,9 @@
 ## Document Control
 ### Reviewer lens
-<!-- review: Inception I2 -->
-
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
 - **Phase:** Inception
-- **Status:** Revisión de hito de la iteración 2 de Inception — lente técnica, disposición Aprobado con cambios
+- **Status:** Revisión de hito de la iteración 3 de Inception — lente técnica, disposición Approved with Changes; 2 Major abiertos y 1 Minor
 - **Milestone Target:** LCO — no alcanzado; este registro no declara cerrado ningún hito ni ninguna iteración
 
 ### Business Reviewer lens
