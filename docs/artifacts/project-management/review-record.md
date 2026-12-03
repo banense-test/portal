@@ -1608,7 +1608,6 @@ La diferencia entre los dos veredictos está en si las condiciones pendientes pu
 ```plantuml
 @startuml
 skinparam shadowing false
-skinparam classAttributeIcon Size 0
 skinparam classFontStyle bold
 skinparam packageStyle rectangle
 skinparam noteBackgroundColor #FFFBE6
