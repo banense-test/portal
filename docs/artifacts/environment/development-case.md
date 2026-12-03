@@ -145,11 +145,10 @@ partition "Revisión de hito — LCO" {
   :Management Reviewer;
   :ReviewCoordinator;
   note right
-    Cada disciplina consume lo que la anterior dejó.
-    UC-001, UC-002 y UC-003 son los tres casos de uso
-    anclados a procesos declarados por el stakeholder
-    (FR-001, FR-004, FR-009) y son la entrada de la
-    arquitectura candidata y del alcance de Test.
+    Los diez casos de uso están anclados a un requisito
+    declarado. Cuatro quedan especificados en Inception
+    (UC-001, UC-003, UC-009 y UC-004) y son la entrada de
+    la arquitectura candidata y del alcance de Test.
     Un artefacto que falta no se sustituye por prosa:
     se declara BLOCKED y se escala.
   end note
