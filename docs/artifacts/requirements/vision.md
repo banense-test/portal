@@ -1,9 +1,9 @@
 ## Document Control
-
-- **Phase:** Inception
-- **Status:** Borrador para revisión de hito
-- **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
-
+- **Phase:** Elaboration
+- **Status:** Basado para Elaboration iteración 1 — sin cambio de alcance; la declaración de cobertura se actualiza porque los diez casos de uso quedan especificados
+- **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito
+- **Alcance de esta iteración:** ninguna necesidad, característica, restricción ni exclusión cambia. Los 12 requisitos declarados siguen siendo los mismos y las cinco restricciones de negocio siguen citadas con su identificador. Lo que se actualiza es lo que la sección Features afirma sobre el estado de los casos de uso que realizan cada capacidad.
+- **Sin trabajo de defecto:** la revisión del hito LCO no registró ningún hallazgo sobre este documento, y esta iteración no lo reabre más allá de la declaración de cobertura.
 ## Problem Statement
 
 | | |
