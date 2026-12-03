@@ -1,8 +1,7 @@
 ## Document Control
-
 - **Phase:** Inception
-- **Status:** Borrador para revisión de hito
-- **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
+- **Status:** Registro vivo de riesgos — ocho riesgos clasificados, cuatro con la aceptación del stakeholder; el hito LCO no se declara alcanzado
+- **Milestone Target:** LCO — no alcanzado; el veredicto del hito es del ReviewCoordinator
 
 ## Risk Classification
 La escala es la de magnitud de la línea base IARI y este documento no define ninguna propia. La magnitud de un riesgo **es** la banda en la que cae su exposición (probabilidad × impacto); no se elige.
