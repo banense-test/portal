@@ -1,0 +1,21 @@
+# Compilacion y artefactos del SDK de .NET
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+
+# Resultados de prueba
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+
+# Entorno local (los valores de los sustitutos nunca se versionan, CON-014)
+appsettings.Local.json
+.env
+*.user
+
+# Herramientas y editores
+.vs/
+.vscode/
+.idea/

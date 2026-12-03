@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    COMP-001 Portal Web — .NET 10 y Razor Pages (CON-001, CON-002).
+    Sin paquete de terceros: el stakeholder no declaro ninguna biblioteca y la SAD
+    difiere la eleccion del paquete a Elaboration, contra la politica de versiones.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Portal.Web</RootNamespace>
+    <AssemblyName>Portal.Web</AssemblyName>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+</Project>
