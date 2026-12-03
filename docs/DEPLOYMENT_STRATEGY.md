@@ -29,7 +29,7 @@ ya opera (CON-017) y solo se llega a él desde la red corporativa (CON-010).
 | Modo offline | No existe modo offline que empaquetar. La única tolerancia a la falta de red es el reintento del fichaje, que vive en el navegador (FR-011, CON-022) |
 
 **Por qué el modo se fija en Inception y no más tarde.** El modo determina qué es un «paquete»,
-quin lo instala y qué se puede probar en cada puerta. Un proyecto que descubre en Transition que
+quién lo instala y qué se puede probar en cada puerta. Un proyecto que descubre en Transition que
 debía entregar un instalador ha construido el paquete equivocado durante tres fases.
 
 ## 2. Comunidad de usuarios y entornos
@@ -111,7 +111,7 @@ REL ..> APPART : lo instala Infraestructura (CON-008, CON-017)
 
 note right of KCSRV
   Keycloak esta DENTRO de la red corporativa
-  y el proyecto no lo despliega, no lo aproxima
+  y el proyecto no lo despliega, no lo aprovisiona
   y no lo opera (CON-004, CON-005).
 end note
 
@@ -180,7 +180,7 @@ hacer falta de verdad.
 | CON-017 | La entrega y el traspaso de operación son el final de Transition; después el portal es de Infraestructura |
 | CON-020 | El backup y la restauración no son parte de este proyecto y no aparecen como paso del despliegue |
 | CON-018 | No hay migración de datos. El despliegue crea un esquema vacío y no importa el Excel histórico |
-| CON-004 | Nada de Keycloak se despliega, se aproxima ni se planifica desde aquí |
+| CON-004 | Nada de Keycloak se despliega, se aprovisiona ni se planifica desde aquí |
 | CON-019, CON-023 | El diseño a medida se sirve como recurso estático de la propia aplicación; el texto va en español. No hay CDN externa ni fuente tipográfica remota |
 | SS-D-09 | No se empaqueta nada que cachee en el cliente: sin PWA, sin service worker, sin caché del directorio ni de las noticias |
 | CON-009 | Este documento no lleva cifra de esfuerzo ni de gasto. El gasto real se mide por iteración |
