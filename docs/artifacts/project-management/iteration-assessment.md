@@ -1,9 +1,7 @@
 ## Document Control
-
 - **Phase:** Inception
-- **Status:** Registro de iteración emitido — el veredicto de hito es del ReviewCoordinator y consta como LCO NO ALCANZADO, iteración requerida; este documento no declara alcanzado ningún hito
-- **Milestone Target:** LCO — no alcanzado en esta iteración
-
+- **Status:** Registro de cierre de Inception iteración 2 — emitido con el veredicto de hito ya dictado
+- **Milestone Target:** LCO — no alcanzado; el veredicto es del ReviewCoordinator y este documento lo registra, no lo emite
 ## Iteration Objectives Reached
 
 Cuatro objetivos los fija la fase para esta iteración. Se evalúan contra lo que la revisión de hito encontró, no contra la existencia de los artefactos: un artefacto que existe y no se sostiene no cumple su objetivo.
