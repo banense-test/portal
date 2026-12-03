@@ -197,19 +197,67 @@ Se referencian por ruta y propietario. Qué contienen y en qué estado están es
 La plantilla de cada artefacto es el **esqueleto canónico de secciones que el registro de artefactos devuelve a su propietario**: se escribe en ese orden y no se añade ninguna sección fuera de él. No se mantienen ficheros de plantilla aparte, para que no existan dos versiones de la misma estructura.
 
 ## Optional Artifact Triggers
-
 Evaluación de las seis condiciones de §5.2 contra los hechos de este proyecto. El conjunto registrado para esta iteración es **vacío**: los seis quedan `[OMITTED — disparador no cumplido]`.
 
 | OPTIONAL | Condición §5.2 | Evaluación contra los hechos del proyecto | ¿Disparado? |
 |---|---|---|---|
-| Glossary | Vocabulario especialista que exija definiciones validadas por el stakeholder | El dominio habla español de oficina y RRHH corriente; los dos términos que exigen precisión —categoría del trabajador y noticia destacada— quedan fijados por el alcance declarado (FR-010, FR-008) sin necesidad de una ronda de validación de vocabulario. | No |
-| Architectural Proof-of-Concept | Fase Elaboration **y** algún riesgo técnico del Risk List que exija validación empírica | Inception no cumple la condición de fase. Y el Risk List no trae ningún riesgo técnico que exija una prueba empírica: R001 es calidad de dato en AD y se ejerce contra el directorio sustituto con puesto y extensión vacíos (CON-014), no con un prototipo desechable. Se reevalúa al abrir Elaboration. | No |
+| Glossary | Vocabulario especialista que exija definiciones validadas por el stakeholder | El dominio habla español de oficina y RRHH corriente. Los términos que exigen precisión quedan fijados por el alcance declarado sin una ronda de validación de vocabulario, y la comprobación de la apertura de Elaboration se cumple abajo. | No |
+| Architectural Proof-of-Concept | Fase Elaboration **y** algún riesgo técnico del Risk List que exija validación empírica | Inception no cumple la condición de fase. Y el Risk List no trae ningún riesgo técnico que exija una prueba empírica: R001 es calidad de dato en AD y se ejerce contra el directorio sustituto con puesto y extensión vacíos (CON-014), no con un prototipo desechable. | No |
 | Data Model | Sistema centrado en datos, **o** más de 10 entidades, **o** migración en alcance | El portal persiste fichajes, noticias y una fila por empleado con su categoría (CON-012): tres conceptos con su rastro de auditoría, no un sistema centrado en datos. No hay migración: el portal arranca vacío (CON-018). Los datos viven en el Design Model. | No |
-| Deployment Model | Fase Elaboration **y** topología distribuida o multi-nodo, **o** multi-entorno no trivial | Inception no cumple la condición de fase. La topología declarada es un parque interno de Windows Server con PostgreSQL sobre él, más dos sistemas externos ya operados por Infraestructura (CON-005, CON-017). Se reevalúa al abrir Elaboration. | No |
+| Deployment Model | Fase Elaboration **y** topología distribuida o multi-nodo, **o** multi-entorno no trivial | Inception no cumple la condición de fase. La topología declarada es un parque interno de Windows Server con PostgreSQL sobre él, más dos sistemas externos ya operados por Infraestructura (CON-005, CON-017). | No |
 | User-Interface Prototype | UX crítica, **o** complejidad de UI que exija validación del stakeholder antes de implementar | La capa visual y su estructura ya están fijadas por un diseño a medida con autoridad (CON-019). Un prototipo duplicaría un artefacto ya aprobado en lugar de reducir un riesgo abierto, y ningún riesgo declarado es de UI. | No |
 | Test Plan | Entrega formal, auditoría regulatoria o reporte contractual de pruebas | NFR-003 exige trazabilidad de auditoría de las acciones del portal, no del proceso de prueba; no hay entrega formal, contrato de pruebas ni auditoría regulatoria. El Iteration Plan fija el alcance de prueba de cada iteración. | No |
 
-Se reevalúa en cada iteración: un Change Request puede hacer que una condición pase a cumplirse, y entonces el artefacto se produce.
+### Cómo se reevalúa, y qué queda comprometido para la apertura de Elaboration
+
+La reevaluación es una actividad de cada iteración, no una lectura de esta tabla: un Change Request puede hacer que una condición pase a cumplirse, y entonces el artefacto se produce. El registro —no la prosa de este documento— es lo que leen los roles que generan OPTIONAL.
+
+```plantuml
+@startuml
+title Reevaluacion de los seis disparadores OPTIONAL al abrir cada iteracion (Environment)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+
+start
+:Leer los hechos de la iteracion:\nalcance declarado, Risk List, fase abierta;
+partition "Condicion independiente de la fase" {
+  :Evaluar Glossary, Data Model,\nUser-Interface Prototype y Test Plan\ncontra el hecho que los dispara;
+}
+partition "Condicion que exige Elaboration" {
+  if (la fase abierta es Elaboration\no posterior) then (si)
+    :Evaluar Architectural Proof-of-Concept\ncontra los riesgos tecnicos del Risk List;
+    :Evaluar Deployment Model\ncontra la topologia declarada;
+  else (no)
+    :No puede cumplirse: la condicion de fase falla;
+  endif
+}
+if (alguna condicion se cumple hoy) then (si)
+  :Marcarlo como disparado y registrarlo\n(record_optional_artifact_triggers);
+  :El rol generador lo produce\ncuando alcanza la etapa que lo escribe;
+else (no)
+  :Registrar el conjunto vacio;\nlos seis quedan [OMITTED — disparador no cumplido];
+endif
+stop
+
+note right
+  El registro, no la prosa de este documento,
+  es lo que leen los roles que generan OPTIONAL.
+  Un Change Request puede hacer que una condicion
+  pase a cumplirse: por eso se vuelve a registrar
+  en cada iteracion.
+end note
+@enduml
+```
+
+**Compromiso registrado para la apertura de Elaboration.** Cuando Elaboration abra, el disparador de Glossary se comprueba contra tres términos que el alcance ya usa con precisión propia y que hoy fijan contenido, antes de confirmarlo como no cumplido:
+
+- **«categoría del trabajador»** — con sus cuatro valores y la posibilidad de quedar vacía (FR-010).
+- **«noticia destacada»** — bandera manual de RRHH, nunca automática, y puede no haber ninguna (FR-005, FR-008).
+- **Los estados del día de fichaje** — completo, en progreso, corregido (FR-001, FR-003, NFR-003).
+
+No es un disparador cumplido hoy y no autoriza a producir el Glossary en esta fase: es la condición bajo la cual el veredicto podría cambiar al abrir la siguiente.
 
 ## Roles and Ownership
 El roster de 26 roles y la propiedad de cada CORE son los de la línea base. Deltas de este proyecto:
