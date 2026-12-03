@@ -787,14 +787,16 @@ AUDN --|> AUD1
 | Seguridad (SS-F-02, SS-F-04) | Un empleado construye la petición de corrección de un fichaje | El nivel de permiso se comprueba en la página y en el dominio; el acceso solo existe desde la red interna | COMP-001, COMP-002, COMP-004 |
 | Mantenibilidad de la integración (R004) | El AD real usa un nombre de atributo distinto del sustituto | Un único punto conoce los nombres de atributo y los lee de configuración | COMP-003, COMP-002 |
 | Mantenibilidad de la capa visual (CON-019) | El diseño a medida cambia un control | Ningún subsistema de dominio depende de COMP-001; el cambio no alcanza una regla | COMP-001, ADR-001 |
-| Rendimiento (NFR-001) | Un empleado abre la página principal y ficha | Renderizado en servidor, un POST, una transacción; la ruta de fichar no escribe rastro | COMP-001, COMP-004 |
+| Rendimiento (NFR-001) | Un empleado abre la página principal y ficha | Renderizado en servidor, un POST, una transacción y una sola escritura: la marca | COMP-001, COMP-004 |
 | Continuidad de la operación confirmada (NFR-002) | El proceso del portal se reinicia mientras un empleado tiene una pulsación pendiente de reintento | Sin estado entre peticiones ni proceso en segundo plano: el reinicio no pierde lo confirmado ni reescribe la hora del clic | COMP-001, COMP-004, ADR-003 |
-| Atomicidad de acción y rastro (NFR-002, SS-R-08) | El servidor cae entre la acción auditada y su rastro | Las dos escrituras van en la misma transacción: no queda acción sin rastro ni rastro sin acción | COMP-006, ADR-004 |
+| Atomicidad de acción y rastro (NFR-002, SS-R-08) | El servidor cae entre una acción auditada y su rastro | En las rutas auditadas —la corrección o inserción de un fichaje por RRHH y las cinco acciones sobre noticias y directorio— las dos escrituras van en la misma transacción: no queda acción sin rastro ni rastro sin acción. El fichaje del propio empleado no es una ruta auditada y no entra en esta táctica | COMP-006, ADR-004 |
 | Ventana de servicio L-V 07:00–19:00 (NFR-002) | Un lunes a las 10:00 el parque debe estar disponible | Fuera del portal: servidores, red y PostgreSQL son del Equipo de Infraestructura (CON-016, CON-017). La arquitectura no declara objetivo de recuperación ni redundancia | SS-R-01, SS-R-08; vista de despliegue |
 
 **Ni un objetivo de recuperación ni un nivel de redundancia aparecen en esta tabla.** NFR-002 declara tolerancia a fallos dentro de la red corporativa y nada más; el parque es de Infraestructura (CON-016) y una cifra expresada en minutos u horas sería inventada.
 
 **Las dos filas que responden por NFR-002 son las dos mitades de un mismo requisito, y la tercera dice la parte que no es del portal.** COMP-001 y COMP-006 responden por lo que la arquitectura sí puede prometer —que un reinicio no pierda lo confirmado y que una acción auditable no quede sin rastro—, y la ventana de servicio del parque se declara de Infraestructura en lugar de atribuírsela a un componente que no la controla. Son las mismas tres aristas que la tabla «Traceability» registra.
+
+**La atomicidad de acción y rastro no alcanza al fichaje del propio empleado.** NFR-003 nombra cinco rutas auditadas y ninguna es la pulsación del empleado; ADR-004 fija que esa ruta no produce ninguno de los dos registros de COMP-006. Por eso las dos filas de rendimiento y de atomicidad describen escrituras distintas y no se contradicen: la ruta de fichar escribe una vez, en COMP-004.
 ## Traceability
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
 |---|---|---|---|
