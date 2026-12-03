@@ -78,27 +78,24 @@
 **Entrada verificada.** Cada artefacto que se evalúa está completo y en su forma final para la iteración; los sustitutos son trabajo de Elaboration y su ausencia no invalida la revisión de un baseline documental. El árbol de traza se leyó completo antes de contrastar ninguna tabla, y el estado del SCM se leyó antes de emitir la disposición.
 
 ### Business Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-**Qué revisa esta lente y qué no.** Revisa dos cosas y solo dos: si la disciplina de Business Modeling debía ejecutarse en este proyecto, y si su no ejecución deja alguna familia de elemento de negocio sin destino declarado. No revisa la forma de los casos de uso, ni los umbrales de los NFR, ni la arquitectura, ni el plan, ni el registro de riesgos: cada una tiene su lente en este mismo documento y esta no la sustituye ni la duplica.
+**Evento:** revisión de hito LCO de Inception, iteración 4, ciclo 1. **Punto de revisión:** criterios de salida de fase. **Lente:** de negocio.
 
-**Fuentes leídas antes del veredicto, y en qué forma.**
-
-| Fuente | Cómo se leyó |
+| Campo | Valor |
 |---|---|
-| Clasificación de disciplina §4 | Del registro del Process Engineer (`isBusinessProcessLed = false`, 2026-12-03), no de la prosa del Development Case |
-| Development Case | Completo: registro de decisiones, disciplinas e intensidad, artefactos y plantillas, tabla de disparadores OPTIONAL, roles y titularidad, políticas de medición y las tres reglas de proceso añadidas en esta iteración |
-| Use-Case Model | Completo: diagrama, actores, inventario, las cuatro especificaciones, la confirmación de las aristas `Realizes` de COMP-004 y la tabla de trazabilidad |
-| Supplementary Specification | Completo: las nueve categorías FURPS+, `SS-F-07`, `SS-F-08`, la sección «Categoría del trabajador» y la sección «Estados del fichaje en el histórico» |
-| Vision | Completo: problema, posición, stakeholders, frontera, sistemas externos consumidos, exclusiones, supuestos y dependencias |
-| Registro de hallazgos | De los cuatro artefactos de negocio y de este Review Record, para la comprobación de cierre y de deduplicación |
-| Alcance declarado del Work Order | Las 23 restricciones, los 12 requisitos, los 3 NFR, los 5 criterios de aceptación y los 2 riesgos, recorridos para verificar que ninguno introduce modelado de negocio |
+| Disciplina evaluada | Business Modeling, inactiva por `businessProcessLed = false` (registro del Process Engineer, reevaluado en esta iteración) |
+| Escenario de Business Modeling aplicable | Ninguno de los seis. El alcance no modela ni reingenieriza un proceso de negocio; sustituye tres rutinas manuales por funciones de intranet |
+| Artefactos revisados | Development Case, Vision, Use-Case Model, Supplementary Specification, Glossary (no existente) |
+| Artefactos leídos fuera de esta lente para contrastar anclajes | Software Architecture Document, Risk List, Iteration Plan |
+| Criterio de entrada | Artefactos persistidos y estables en el baseline; ningún artefacto de negocio en estado de reescritura durante esta pasada |
+| Umbral de aprobación de esta lente | Cero Critical y cero Major de negocio. Un Minor de negocio no retiene la puerta |
 
-**Criterio de severidad.** Cada defecto se registró con el criterio que cumple, y el sistema fijó de ahí su severidad y si el artefacto necesita rework. No se eligió ningún nivel por impresión. El único registro de esta lente es `observation` (Info) y no pide rework.
+**Qué se evalúa, y con qué estándar.** Se aplican las siete comprobaciones de la lente: clasificación §4 registrada y coherente; ausencia de modelado de proceso de negocio en el alcance; anclaje de cada caso de uso a un requisito declarado; ausencia de secciones de negocio a medias; cobertura por destino de las siete familias de elemento de negocio; cuatro propiedades en cada regla de negocio declarada; y derivación a casos de uso de sistema sin requisito huérfano. El estándar de profundidad es el de Inception: se juzga la selección de escenario, la clasificación de actores, el anclaje de las reglas y la presencia de diagramas con frontera, **no** la profundidad de realizaciones de casos de uso de negocio, que en una disciplina inactiva no existen y cuya exigencia sería un defecto de esta lente.
 
-**Calibración por fase.** Inception: no se exigen realizaciones de caso de uso de negocio, trabajadores ni entidades, porque no hay BUC que realizar. Exigirlas sobre una disciplina inactiva sería un defecto de esta lente, no del proyecto. Lo que sí se exige en Inception es que la inactividad esté fundada en los hechos y que ninguna familia de negocio quede sin destino.
+**Qué no se evalúa aquí.** La calidad de los casos de uso de sistema, los umbrales no funcionales, la arquitectura candidata, el plan y el registro de riesgos son de otras lentes y constan con su dueño en este mismo documento.
 
 ### Management Reviewer lens
 <!-- review: Inception I3 -->
