@@ -490,3 +490,65 @@ Un plan o un informe que declara **preservado** un artefacto está haciendo una 
 
 La regla que se aplica al abrir cada iteración, y que este documento aplica a sí mismo: antes de declarar un artefacto preservado se comprueba contra el ledger, no contra la memoria de la iteración anterior. Si el ledger lo alcanza, el artefacto se evoluciona; si no lo alcanza, se declara `PRESERVED` y no se reescribe. Reabrir un artefacto que ningún hallazgo ni Change Request alcanza es trabajo perdido, y es el gasto que la política de medición de este documento trata como señal de proceso demasiado pesado.
 
+### Tres comprobaciones que la revisión del hito LCO añadió
+
+La comprobación previa a persistir que este documento fija más arriba cubre tres defectos: identificador de familia inventada, afirmación sobre el estado de un elemento cuyo dueño es otro rol, y arista de traza en sospecha. La revisión del hito LCO registró defectos de tres clases que esa comprobación **no** detecta, y ninguna de las tres se ve releyendo el propio texto. La regla se amplía con ellas; el diagrama las ejecuta en el orden en que cuestan menos.
+
+| Clase de defecto | Forma que toma | Regla que la cierra |
+|---|---|---|
+| Tabla derivada que contradice su propia decisión | Una tabla de resumen, de mecanismos o de rendimiento describe un comportamiento distinto del que una decisión del mismo documento fija. Es la forma de `SAD#F5`: la fila de «Size and Performance» atribuye a la ruta de fichar una escritura que ADR-004 declara inexistente, mientras otras cuatro secciones la describen bien. | Toda tabla derivada se relee **contra la decisión, no contra el párrafo vecino**. La tabla se deriva de la decisión, nunca al revés. Una corrección que se limita a la prosa deja la tabla mintiendo en la sección que el consumidor consulta para dimensionar. |
+| Dos versiones de la misma sección vigentes a la vez | El artefacto acumula dos roadmap, dos planes, dos totales de la misma cifra, cada uno con su justificación. Es la forma de `Iteration Plan#F2`. | Un artefacto se corrige **reescribiendo en el sitio, no añadiendo**. Al reescribir se comprueba además que ningún criterio de salida del propio artefacto quede contradicho por la versión que sobrevive: el plan que exige un roadmap de ocho iteraciones y conserva el de siete incumple su propio criterio E7. |
+| Justificación vencida o cita de un estado que caduca | Una frase da por pendiente algo que ya se produjo, por preservado algo que el ledger alcanza, o fija un identificador de ejecución, de commit o de PR que cambia en cada corrida. Son las formas de `Test Evaluation Summary#F1`, de `Risk List#F2` y de la mitad de `Iteration Plan#F2` de la lente de gestión. | Una justificación se comprueba contra el **ledger de hallazgos y el grafo de traza**, no contra la memoria de la iteración anterior; y un documento remite a **la CI o al tracker del proyecto**, nunca a un identificador de ejecución concreto. |
+
+```plantuml
+@startuml
+title Cierre de una correccion: las tres comprobaciones que la revision del hito LCO anadio (Environment, soporte durante la iteracion)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+
+start
+:Corregir el artefacto en el sitio;
+partition "1. Tablas derivadas de una decision" {
+  if (existe una tabla, resumen o diagrama\nque describa el mismo comportamiento\nque una decision del documento?) then (si)
+    :Releerla contra la decision y no contra\nel parrafo vecino: la tabla se deriva\nde la decision, no al reves;
+    if (la tabla y la decision coinciden?) then (no)
+      :Corregir la tabla hasta que describa\nlo que la decision fija;
+    else (si)
+    endif
+  else (no)
+  endif
+}
+partition "2. Una sola version de cada seccion" {
+  if (el artefacto acumula dos versiones\nde la misma seccion o de la misma cifra?) then (si)
+    :Retirar la que no rige: el artefacto\nse corrige reescribiendo, no anadiendo;
+    :Comprobar que ningun criterio de salida\ndel propio artefacto queda contradicho\npor la version retirada;
+  else (no)
+  endif
+}
+partition "3. Identificadores externos y justificaciones" {
+  if (una frase cita un run, un commit\nuna PR o una issue?) then (si)
+    :Remitir a la CI o al tracker del proyecto\nen lugar de fijar un identificador\nque cambia en cada ejecucion;
+  else (no)
+  endif
+  if (una justificacion da por pendiente algo\no por preservado algo?) then (si)
+    :Comprobarlo contra el ledger de hallazgos\ny contra el grafo de traza, no contra\nla memoria de la iteracion anterior;
+  else (no)
+  endif
+}
+:Persistir la seccion;
+stop
+
+note right
+  Evidencia: los tres defectos abiertos del hito LCO
+  son de estas tres clases. La comprobacion previa
+  de este documento ya cubria familias inventadas,
+  estado ajeno y aristas en sospecha; no cubria
+  ninguna de estas tres.
+end note
+@enduml
+```
+
+**Por qué esta regla es del proceso y no del Project Manager, del Software Architect ni del Test Manager.** La corrección de cada uno de esos defectos es de su dueño y consta donde consta. Lo que este documento fija es la comprobación que **todo rol** aplica antes de persistir, y la razón es empírica: los tres defectos nacieron del mismo modo —una corrección que se verificó contra su propia prosa y no contra el artefacto que manda sobre ella— y ninguno de los tres exige una decisión de alcance. Es la clase de gasto que la política de medición de este documento trata como señal: sin esta regla, el mismo defecto se repara una iteración y reaparece en la siguiente con otro objeto.
+
