@@ -317,7 +317,7 @@ end note
 
 Nada del producto. Inception no entrega un ejecutable, esta iteración corrige documentos y la misión no pide ejecución. Ningún caso de uso está implementado, ningún escenario de AC-001 a AC-005 se ha ejecutado y NFR-001 no se ha medido: declarar lo contrario sería declarar verificado lo que nadie ha ejecutado.
 
-Lo que sí existe como evidencia de ejecución es la CI, declarada por el Integrator y gobernada por `.github/workflows/ci.yml`. El estado leído de la CI del proyecto está en verde sobre `main` y esa ejecución compila el árbol completo de `src/` y `tests/`. Su trabajo «Pruebas» busca proyectos de prueba bajo `tests/` y, mientras no encuentre ninguno, sale por la rama que no ejecuta prueba alguna. Esa condición se sostiene: ningún trabajo de esta iteración añade proyectos de prueba, y el arnés entra con la selección de paquetes de Elaboration.
+Lo que sí existe como evidencia de ejecución es la CI, declarada por el Integrator y gobernada por `.github/workflows/ci.yml`. La ejecución leída de la CI del proyecto es del run 47107336896, en `success` sobre `main` en el commit `fb84eae`, y compila el árbol completo de `src/` y `tests/`. Su trabajo «Pruebas» busca proyectos de prueba bajo `tests/` y, mientras no encuentre ninguno, sale por la rama que no ejecuta prueba alguna. Esa condición se sostiene en esta iteración: ningún trabajo de esta iteración añade proyectos de prueba, y el arnés entra con la selección de paquetes de Elaboration.
 
 **Consecuencia para el veredicto:** no existe todavía ninguna prueba automatizada de la que extraer una tasa de éxito, y por eso este documento no reporta ninguna. Una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia.
 
@@ -341,15 +341,15 @@ La iteración en que cada AC se verifica la fija el Iteration Plan y no se repit
 
 ### Objeto de prueba de cada requisito declarado
 
-El resultado central de esta iteración. Para cada requisito declarado se nombra el elemento del baseline que responde por él, el escenario que lo ejerce y el sustituto contra el que se ejecuta; una fila incompleta dice qué falta y no lo rellena.
+El resultado central de esta iteración. Para cada requisito declarado se nombra el elemento del baseline que responde por él, el escenario que lo ejerce y el sustituto contra el que se ejecuta; una fila incompleta dice qué falta y no lo llena.
 
-El elemento de la columna «Responde» procede de la tabla de trazabilidad del Software Architecture Document y se cita tal como está registrado allí, sin reclasificarlo.
+El elemento de la columna «Responde» procede de la tabla de trazabilidad del Software Architecture Document y se cita tal como está registrado allí, sin reclasificarlo. **La columna «Escenario» se releyó contra la descripción de cada componente en el SAD de hoy, no contra la que tenía cuando se escribió la fila.**
 
 | Requisito | Responde | Escenario que lo ejerce | ¿Objeto de prueba completo? |
 |---|---|---|---|
-| FR-001 | COMP-004 | Recorrido de entrada y salida con confirmación e histórico del mes en curso, más los dos escenarios de UC-004 | Sí |
+| FR-001 | COMP-004 | Recorrido de entrada y salida con confirmación e histórico del mes en curso, más los dos escenarios de UC-004. Verifica la marca y su hora; no espera fila de auditoría por pulsación | Sí |
 | FR-002 | COMP-004 | CSV del mes natural completo en hora local de Europe/Madrid, abierto en herramienta de hoja de cálculo | Sí |
-| FR-003 | COMP-004, COMP-006 | Corrección e inserción con autor, marca del acto, valor anterior y motivo; rechazo con motivo vacío | Sí |
+| FR-003 | COMP-004, COMP-006 | Corrección e inserción con autor, marca del acto, valor anterior y motivo; rechazo con motivo vacío. Aquí sí hay fila de rastro, y es el único escenario de fichaje que la espera | Sí |
 | FR-004 | COMP-005 | Noticias ordenadas por fecha, filtro por las cuatro categorías y banner de la destacada | Sí |
 | FR-005 | COMP-005, COMP-006 | Publicación con los cuatro campos, con autor y marca de tiempo en el rastro | Sí |
 | FR-006 | COMP-005, COMP-006 | Cada edición deja su propio registro: el rastro conserva lo que la gente leyó | Sí |
@@ -368,6 +368,16 @@ El elemento de la columna «Responde» procede de la tabla de trazabilidad del S
 **NFR-002 solo es verificable en su mitad del portal.** La ventana de servicio de lunes a viernes de 7:00 a 19:00 y la tolerancia a fallos del parque las responde el Equipo de Infraestructura y no son de este proyecto (CON-016). El SAD lo registra así en su tabla de trazabilidad: COMP-001 y COMP-006 responden por la mitad observable —sin estado entre peticiones, y acción auditada y rastro escritos en la misma transacción—, y ni una arista ni la otra prometen un objetivo de recuperación ni un nivel de redundancia, porque NFR-002 no los declara. La prueba apunta a esos dos componentes. Probar la ventana horaria sería probar el parque, y una cifra de recuperación aquí sería inventada.
 
 **FR-012 tiene tres componentes y no uno**, porque el aviso de «sin conexión» aparece en dos casos de uso con UI distinta y la restricción que lo hace posible —no guardar nada en el cliente— es una propiedad del borde web. Los tres se ejercen con el mismo escenario y se enuncia así para que ninguno quede sin dueño de prueba.
+
+### La fila que cambió, y por qué
+
+Un solo objeto de prueba se movió en esta iteración, y se movió por un cambio en el componente, no en el requisito: **FR-001**. El SAD declara hoy que un fichaje normal no escribe en el rastro de auditoría (ADR-004), y NFR-003 no enumera el fichaje entre las acciones que exigen rastro. Un escenario de FR-001 que esperase una fila de auditoría estaría exigiendo algo que ningún requisito declarado pide, y su fallo sería un defecto inventado por la prueba.
+
+Lo que el escenario de FR-001 verifica es lo que el requisito declara: que la marca queda registrada con la hora del botón, que el histórico del mes en curso la muestra y que no se duplica. El rastro de la ruta de fichar se verifica donde NFR-003 lo pide —en la corrección e inserción de RRHH, escenario de FR-003— y en ningún otro sitio.
+
+**Las otras catorce filas no cambian**, y esa es la comprobación que hace esta sección: releídas contra el SAD de hoy, ninguna otra cita un componente cuyo comportamiento declarado se haya movido desde la iteración anterior.
+
+**Lo que la prueba no cierra y no puede cerrar.** Cuatro aristas `Realizes` de COMP-004 —UC-001, UC-004, UC-008 y UC-009— siguen marcadas como sospechosas en el grafo de traza. Esta disciplina no las confirma ni las retira: la confirmación es del dueño de los casos de uso y su cierre lo materializa la lente que emitió el hallazgo. Lo que sí declara la prueba es la consecuencia que le toca: mientras esa confirmación falte, el escenario de esos cuatro casos de uso se escribe sobre la descripción de COMP-004 que el SAD declara hoy y no sobre la anterior, y ese es el criterio de entrada declarado en «Criterios de entrada y de salida».
 
 ```plantuml
 @startuml
