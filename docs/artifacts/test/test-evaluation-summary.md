@@ -456,9 +456,10 @@ Ninguna de las tres está hoy en pie, y por eso la prueba de esta iteración no 
 
 | Objetivo de la misión | Veredicto | Evidencia |
 |---|---|---|
-| Establecer la estrategia de prueba del proyecto | Cumplido | Las cuatro reglas de «Estrategia de prueba», cada una derivada de una restricción declarada o de un riesgo del Risk List |
-| Determinar si cada requisito declarado es verificable | Cumplido en la iteración anterior | 12 de 12 requisitos funcionales verificables; 2 de 3 NFR verificables por completo |
+| Establecer la estrategia de prueba del proyecto | Cumplido | Las cinco reglas de «Estrategia de prueba», cada una derivada de una restricción declarada, de un riesgo del Risk List o de un hecho del baseline |
+| Determinar si cada requisito declarado es verificable | Cumplido en la iteración 1 | 12 de 12 requisitos funcionales verificables; 2 de 3 NFR verificables por completo |
 | Determinar **contra qué elemento** se ejecuta cada requisito | Cumplido | «Objeto de prueba de cada requisito declarado»: 15 filas, cada una con el componente que responde y el escenario que lo ejerce |
+| Comprobar que el escenario sigue siendo válido contra el componente de hoy | Cumplido | Relectura de las 15 filas contra el SAD actual: una cambió (FR-001, por ADR-004) y catorce se sostienen sin cambio |
 | Declarar las ausencias en lugar de rellenarlas | Cumplido | NFR-002 solo en su mitad del portal; BG-001 fuera del esfuerzo de prueba; ninguna cifra de cobertura ni de éxito |
 | Fijar qué escenarios son obligatorios en toda iteración | Cumplido | AC-005, AC-004 y NFR-001, más la regresión acumulativa |
 | Ejecutar cualquier escenario del producto | **No aplicable en esta iteración** | El incremento es el baseline corregido; ningún ejecutable |
@@ -466,11 +467,13 @@ Ninguna de las tres está hoy en pie, y por eso la prueba de esta iteración no 
 
 ### Qué significa para el hito LCO
 
-La disciplina de prueba **no bloquea** el hito, y no lo bloqueó en la iteración anterior. Ningún hallazgo del hito se registró contra este documento y ninguna de sus comprobaciones falló.
+La disciplina de prueba **no bloquea** el hito. Ningún hallazgo de hito alguno se ha registrado contra este documento, el registro de issues del SCM está vacío y ninguna comprobación de esta disciplina ha fallado en las tres iteraciones de Inception.
 
-Lo que aporta al hito en esta iteración es concreto y no retórico: **cada uno de los 15 requisitos declarados tiene un elemento del baseline que responde por él, y ese elemento se puede ejecutar.** Un baseline cuyos requisitos no se pueden probar es un baseline que no puede producir un incremento aceptable en Elaboration, y esa condición ya no se cumple aquí. La comprobación que la hizo posible no fue de esta disciplina: fue la corrección de la tabla de trazabilidad del SAD, que pasó de no tener arista para NFR-002 a tener dos con su nota de reparto. Sin ella, la prueba de Elaboration It-1 habría heredado quince declaraciones de verificabilidad sin objeto.
+Lo que aporta al hito en esta iteración es concreto: **cada uno de los 15 requisitos declarados tiene un elemento del baseline que responde por él, y ese elemento está releído contra su descripción de hoy.** Un baseline cuyos escenarios se escribieron contra un componente que después cambió de comportamiento produce una prueba que mide lo que el sistema ya no hace, y el defecto aparece en Elaboration disfrazado de fallo de producto. Esa condición ya no se cumple en este esfuerzo de prueba.
 
 **Lo que este documento no dice, y no dirá hasta que haya ejecución:** que el producto sea correcto, que cumpla NFR-001, o que AC-001 a AC-005 estén satisfechos. Ninguno de los cinco se ha verificado y ninguno se declara verificado aquí. El hito LCO no se alcanza ni se cierra en este documento; el veredicto lo emite el ReviewCoordinator.
+
+**R002 es del esfuerzo de prueba y sigue ejercido, no retirado.** La adopción del fichaje se ejerce con el escenario de primer uso sin formación previa, que se repite en cada iteración desde Elaboration It-1. Ningún escenario se ha corrido en Inception, así que el riesgo está declarado y sin confrontar.
 
 ```plantuml
 @startuml
@@ -485,8 +488,12 @@ package "Inception It-1 — mision cumplida" {
   class "Requisito por requisito:\nverificable, o verificable no" as M1
 }
 
-package "Inception It-2 — mision de esta iteracion" {
-  class "Objeto de prueba por requisito:\nque elemento responde y que cambio" as M2
+package "Inception It-2 — mision cumplida" {
+  class "Objeto de prueba por requisito:\nque elemento responde y que escenario lo ejerce" as M2
+}
+
+package "Inception It-3 — mision de esta iteracion" {
+  class "Escenario releido contra el componente\nde hoy, y el que se movio con su causa" as M25
 }
 
 package "Elaboration It-1 — mision siguiente" {
@@ -500,13 +507,15 @@ class "Lo que la prueba no declara en Inception" as NEVER {
 }
 
 M1 --> M2 : estrecha el foco al elemento
-M2 --> M3 : entrega el mapa de objetos de prueba
+M2 --> M25 : relee el componente, no la memoria
+M25 --> M3 : entrega el mapa de objetos de prueba vigente
 M3 --> NEVER
 
-note bottom of M2
-  La prueba lee el baseline y dice si se
-  puede ejecutar. No produce elementos
-  de diseno ni reescribe requisitos.
+note bottom of M25
+  Un requisito puede conservar su verificabilidad
+  y su componente y aun asi tener un escenario
+  obsoleto: lo que cambio fue el comportamiento
+  declarado del componente.
 end note
 
 note bottom of NEVER
@@ -520,8 +529,9 @@ end note
 
 1. **Levantar el arnés antes que los casos de uso.** El emisor OIDC de prueba, el directorio de prueba con sus huecos y un proyecto de prueba en `tests/` son la entrada de la primera ejecución. Sin ellos la prueba se declara bloqueada y se escala, no se finge.
 2. **UC-001, UC-003 y UC-009 son los tres escenarios que ordenan la prueba de Elaboration It-1**, por la misma razón por la que ordenan la arquitectura: son los que atraviesan más de un subsistema y concentran R001, R004, R005 y R006. Sus objetos de prueba ya están nombrados en «Test Summary».
-3. **Los dos grupos de auditoría se escriben como casos separados desde el primer día.** Agruparlos para ahorrar escritura es cómo R006 entra en el código.
-4. **La regresión se nombra por escenario, no por caso de uso.** Cuando un escenario deja de ejecutarse, nadie se entera; cuando un caso de uso deja de ejecutarse, todo el mundo se entera de que algo falta.
-5. **NFR-001 se mide en la interacción, no en la API.** Los dos puntos de medida están dibujados en la Supplementary Specification y una medición de la API aislada no responde a NFR-001.
-6. **La mitad de NFR-002 que se prueba es la de COMP-001 y COMP-006, y solo esa.** La ventana de servicio es del parque; incluirla en el plan de prueba fabricaría un criterio que nadie declaró.
+3. **El escenario de UC-001 no espera fila de auditoría.** Un fichaje normal escribe la marca y nada más (ADR-004); el rastro se verifica en FR-003. Escribir el escenario al revés produce un defecto inventado por la prueba.
+4. **Los dos grupos de auditoría se escriben como casos separados desde el primer día.** Agruparlos para ahorrar escritura es cómo R006 entra en el código.
+5. **La regresión se nombra por escenario, no por caso de uso.** Cuando un escenario deja de ejecutarse, nadie se entera; cuando un caso de uso deja de ejecutarse, todo el mundo se entera de que algo falta.
+6. **NFR-001 se mide en la interacción, no en la API.** Los dos puntos de medida están dibujados en la Supplementary Specification y una medición de la API aislada no responde a NFR-001.
+7. **La mitad de NFR-002 que se prueba es la de COMP-001 y COMP-006, y solo esa.** La ventana de servicio es del parque; incluirla en el plan de prueba fabricaría un criterio que nadie declaró.
 
