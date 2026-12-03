@@ -10,27 +10,26 @@ Los objetivos, en el orden en que se persiguen:
 
 | # | Objetivo | Por qué en esta iteración y no después |
 |---|---|---|
-| O1 | Corregir sobre su propia escritura los dos defectos que la revisión alcanza sobre este plan: una sola sección de roadmap y una sola de plan fino vigentes, y una tabla de cabecera que cubre las claves del ledger de la revisión que lo somete | La fase ha necesitado tres iteraciones porque cada ronda de corrección produjo defectos vecinos sobre los documentos que se leen enteros. Los dos Major de hoy están en este documento y aquí se cierran |
-| O2 | Asignar ítem de trabajo y criterio de salida verificable a toda clave que el ledger del hito registre sobre un artefacto del baseline, y no apoyar ninguna afirmación de preservación en ese registro | Un plan que se escribe contra el ledger de la revisión anterior se cumple entero con defectos abiertos sobre los artefactos que declara preservados. Es la causa de los dos Major de hoy |
+| O1 | Corregir sobre su propia escritura el defecto que la revisión alcanza sobre este plan: una sola sección de roadmap y una sola de plan fino vigentes, con una única numeración de ítems que el diagrama y la tabla comparten | La fase ha necesitado tres iteraciones porque cada ronda de corrección produjo defectos vecinos sobre los documentos que se leen enteros. Este Major está en este documento y aquí se cierra |
+| O2 | Asignar ítem de trabajo y criterio de salida verificable a toda clave que el ledger del hito registre sobre un artefacto del baseline, y no apoyar ninguna afirmación de preservación en ese registro | Un plan que se escribe contra el ledger de la revisión anterior se cumple entero con defectos abiertos sobre los artefactos que declara preservados |
 | O3 | Corregir la contradicción entre una tabla de resumen del Software Architecture Document y la decisión que resume, y barrer toda tabla del documento con el mismo contraste | El Test Evaluation Summary ya construyó su criterio de entrada contra la versión correcta de la decisión; la tabla que se consulta para dimensionar ofrece la incorrecta |
 | O4 | Sostener el entorno de build, las estrategias de ramas y despliegue y el ledger de Change Request sobre el baseline | Un baseline que no compila y no tiene estrategia de integración no es un baseline: la revisión de hito se celebra sobre el repositorio, no sobre los documentos solos |
 | O5 | Volver a someter la sanción de hito sobre la evidencia de esta iteración | La sanción no se presume por haber corregido los defectos: se solicita de nuevo y su veredicto lo emite el ReviewCoordinator. Es la condición de entrada de Elaboration It-1 |
 
-**Lo que la iteración recibe como trabajo.** El ledger del hito es el único registro del estado de los defectos; este plan los cita por identificador, les asigna ítem de trabajo y enuncia la condición que los cierra como propiedad del contenido del artefacto. **El estado de cada clave vive en ese ledger y este plan no lo declara**: enunciar «abierto» o «cerrado» aquí sería sustituir el registro por una afirmación propia.
+**Lo que la iteración recibe como trabajo.** El ledger del hito es el único registro del estado de los defectos; este plan los cita por identificador, les asigna ítem de trabajo y enuncia la condición que los cierra como propiedad del contenido del artefacto. **El estado de cada clave vive en ese ledger y este plan no lo declara**: enunciar «abierto» o «cerrado» aquí sería sustituir el registro por una afirmación propia. Los números de la columna «Ítem» son los del plan fino de esta iteración, uno a uno.
 
 | Clave | Severidad | Artefacto | Dueño | Ítem que lo atiende | Criterio que lo verifica |
 |---|---|---|---|---|---|
-| `SAD#F5` | Major | Software Architecture Document | Software Architect | 4 | E6 |
-| `Iteration Plan#F2` (lente técnica) | Major | Iteration Plan | Project Manager | 1 y 2 | E3 |
+| `Iteration Plan#F2` (lente técnica) | Major | Iteration Plan | Project Manager | 1 | E3 |
 | `Iteration Plan#F2` (lente de gestión) | Major | Iteration Plan | Project Manager | 1 y 2 | E4 |
-| `Test Evaluation Summary#F1` | Minor | Test Evaluation Summary | Test Manager | 8 | E7 |
+| `SAD#F5` | Major | Software Architecture Document | Software Architect | 5 | E6 |
+| `Test Evaluation Summary#F1` | Minor | Test Evaluation Summary | Test Manager | 7 | E7 |
 | `Risk List#F2` | Minor | Risk List | Project Manager | 1 | E5 |
 | `Development Case#F1` | Info | Development Case | Process Engineer | 3 | — |
 
-Las dos claves `Iteration Plan#F2` son hallazgos de dos lentes sobre el mismo documento con dos objetos distintos, y este plan las atiende con dos criterios distintos: E3 fija la unicidad de roadmap y plan fino, E4 fija la relación entre el plan y el ledger. El Info del Development Case no pide rework y su ítem existe para que la revisión se celebre sobre el baseline completo.
+Las dos claves `Iteration Plan#F2` son hallazgos de dos lentes sobre el mismo documento con dos objetos distintos, y este plan las atiende con dos criterios distintos: E3 fija la unicidad de roadmap, plan fino y numeración de ítems; E4 fija la relación entre el plan y el ledger. La clave de gestión se atiende en los ítems 1 y 2 porque el ítem 2 se escribe sobre el documento que el ítem 1 acaba de dejar en una sola versión. El Info del Development Case no pide rework y su ítem existe para que la revisión se celebre sobre el baseline completo.
 
 **No es objetivo de esta iteración** implementar ningún caso de uso, ni medir NFR-001, ni verificar ningún criterio de aceptación con un empleado real, ni añadir alcance, ni fijar un presupuesto de tokens (CON-009 lo prohíbe al equipo). Nada del alcance se construye antes de que la arquitectura candidata quede sancionada, y la iteración no compra alcance nuevo: compra el cierre del hito.
-
 ## Plan and Milestones
 ### Roadmap grueso — nueve iteraciones hasta el Product Release
 
