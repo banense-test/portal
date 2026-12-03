@@ -30,11 +30,13 @@ La escala es la de **magnitud de riesgo de la línea base IARI** — la tabla de
 | Minor | 3 – 4 | no |
 | Low | 1 – 2 | no |
 
-**Por qué R003 y R004 llevan Impacto 4 y no otro.** El Impacto 4 describe la fase que necesita una iteración que no tenía planificada, y no un requisito que deja de cumplirse: lo que se pierde es calendario de fase, no contenido del producto. Es la banda que se aplica cuando lo que se retrasa es el hito y el alcance declarado permanece intacto. Ningún riesgo de este registro lleva Impacto 5, porque ninguno pone en peligro un requisito o una restricción declarados, y esa ausencia es una afirmación sobre el contenido del alcance, no sobre el número de iteraciones de ninguna fase.
+**Por qué R003 y R004 llevan Impacto 4 y no otro.** El Impacto 4 describe la fase que necesita una iteración que no tenía planificada, y no un requisito que deja de cumplirse: lo que se pierde es calendario de fase, no contenido del producto. Es la banda que se aplica cuando lo que se retrasa es el hito y el alcance declarado permanece intacto. Ningún riesgo de este registro lleva Impacto 5, porque ninguno pone en peligro un requisito o una restricción declarados, y esa ausencia es una afirmación sobre el contenido del alcance.
+
+**Esta sección no reproduce el número de iteraciones de ninguna fase.** La justificación de la escala describe la banda por lo que mide —calendario de fase frente a contenido del producto— y remite el total de iteraciones a su dueño, el roadmap del Iteration Plan, donde vive y donde cambia. Un total citado aquí envejecería cada vez que el plan ajuste su roadmap, y quien abriera esta sección para auditar la escala recibiría una cifra que el plan ya no sostiene.
 
 ```plantuml
 @startuml
-title Risk List — estructura de clasificación: probabilidad × impacto = magnitud (escala de magnitud de la linea base IARI)
+title Risk List — estructura de clasificacion: probabilidad x impacto = magnitud (escala de magnitud de la linea base IARI)
 hide empty members
 skinparam classAttributeIconSize 0
 skinparam shadowing false
