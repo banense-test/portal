@@ -332,7 +332,6 @@ end note
 **El permiso se comprueba dos veces, y no es redundancia.** COMP-001 decide qué pantalla mostrar; COMP-004 decide si la operación se ejecuta. Un control solo en la página dejaría la operación al alcance de cualquiera que construya la petición. Un control solo en el dominio haría que el empleado viera un formulario que no puede usar.
 
 ## Logical View
-
 Seis subsistemas. Cada uno encapsula **un área de cambio**, no una función: si un requisito del negocio cambia, cambia uno. Ninguno se llama «Presentación», «Aplicación» ni «Infraestructura», porque una capa no es un área de cambio y un despiece por capas reparte cada cambio por todos los subsistemas a la vez.
 
 ```plantuml
@@ -454,7 +453,7 @@ Un mecanismo es la solución común a un problema común. Aquí se nombran por l
 | Lectura de directorio | Consultar AD por LDAP bajo demanda y proyectar atributos | Solo lectura, jamás escritura (CON-013); un campo vacío se devuelve vacío (SS-U-08); una AD que no responde se informa, no se disfraza de lista vacía (SS-R-03); nombres de atributo en configuración (R004) | COMP-003 | CON-006, SS-I-02, R001 |
 | Idempotencia | Que un reintento no cree una segunda marca | La clave es por pulsación; el conflicto devuelve la marca existente con la misma hora; el instante sellado sobrevive al reintento | COMP-004 | FR-011, SS-R-04, AC-005 |
 | Sellado del instante | Registrar la hora en que el empleado pulsó el botón | Se persiste como instante absoluto; se rinde en Europe/Madrid solo al mostrar y al exportar; dos marcas de la hora repetida de octubre son distinguibles | COMP-004 | CON-021, SS-R-05, R007 |
-| Auditoría de dos formas | Registrar la acción con autor y marca de tiempo | Una forma común y una forma de corrección de fichaje que añade valor anterior y motivo; escritura en la misma transacción que la acción; nunca se borra ni se sobrescribe un registro | COMP-006 | NFR-003, R006, SS-R-08 |
+| Auditoría de dos formas | Registrar la acción auditable con autor y marca de tiempo | Audita exactamente lo que NFR-003 enumera —publicar, editar, despublicar y cambiar la categoría— más la corrección o inserción de un fichaje; **un fichaje normal no produce registro**, porque no está en esa lista y la marca ya es su propio registro; una forma común y una forma de corrección que añade valor anterior y motivo; escritura en la misma transacción que la acción; nunca se borra ni se sobrescribe un registro | COMP-006 | NFR-003, R006, SS-R-08 |
 | Persistencia transaccional | Guardar y consultar bajo una transacción | Un solo esquema; acción y rastro atómicos; sin capa de cliente que guarde dato alguno más allá de la pulsación pendiente | COMP-006 y los cuatro de dominio | CON-003, ADR-005 |
 | Exportación tabular | Producir el CSV de un mes natural | Formato RFC 4180 (SS-A-03), ventana de 00:00 del primer día a 23:59:59 del último en Europe/Madrid (SS-R-07), sin umbral de tiempo declarado (SS-P-04) | COMP-004 | FR-002 |
 | Aviso de sin conexión | Decirle al actor que no hay red | No copia nada en local; sin caché, sin PWA, sin service worker (SS-D-09); es solo un mensaje | COMP-001 | FR-012, SS-U-07 |
