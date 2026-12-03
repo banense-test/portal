@@ -3,6 +3,8 @@
 - **Status:** Borrador para revisión de hito
 - **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
 - **Detalle de esta iteración:** los 10 casos de uso están identificados. Especificados: UC-001, UC-003 y UC-009 (los arquitectónicamente significativos) y UC-004, que se especifica porque es el primero con dos escenarios y conviene que el Tester vea escrita su forma antes de que se detalle el resto. UC-002, UC-005, UC-006, UC-007, UC-008 y UC-010 se detallan en Elaboración.
+- **Criterio de significación arquitectónica:** cada caso de uso se anota con las restricciones declaradas que lo acotan. La arquitectura se compone desde esas restricciones, no desde una puntuación de volatilidad.
+- **Cobertura declarada:** los 12 requisitos declarados (FR-001 a FR-012) se refinan en los 10 casos de uso de este modelo; la tabla de trazabilidad registra cada arista.
 
 ## Use-Case Diagram
 ```plantuml
