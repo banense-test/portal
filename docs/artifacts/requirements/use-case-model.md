@@ -197,6 +197,77 @@ stop
 @enduml
 ```
 
+### UC-005 — Publicar Noticia
+
+| Campo | Valor |
+|---|---|
+| Actor primario | Administrador de RRHH |
+| Actores de soporte | Keycloak (autenticación y nivel de permiso) |
+| Origen | FR-005, FR-008 |
+| Disparador | RRHH envía el formulario de una noticia nueva |
+| Precondición | El actor tiene el nivel de permiso «RRHH» |
+| Postcondición | Existe una noticia publicada, visible al empleado, con título, cuerpo, fecha y categoría, con su rastro de autoría y marca de tiempo; y si RRHH la marcó, es la noticia destacada del banner y ninguna otra lo es |
+| Restricciones declaradas | NFR-003, CON-019 |
+
+**Flujo principal**
+
+1. RRHH abre el formulario de noticia nueva e introduce título, cuerpo, fecha y categoría.
+2. RRHH decide si la marca como destacada al publicar.
+3. El portal valida que título, cuerpo y categoría no están vacíos y que la categoría pertenece al catálogo declarado (SS-F-09).
+4. El portal registra la noticia y la deja visible al empleado (FR-005).
+5. El portal registra autor y marca de tiempo de la publicación (NFR-003).
+6. Si RRHH la marcó, el banner de la página principal muestra esta noticia (FR-008).
+
+**Flujos alternativos**
+
+| # | Condición | Curso |
+|---|---|---|
+| A1 | Falta un campo obligatorio o la categoría no está en el catálogo | El portal rechaza el envío, señala el campo y no publica nada. Una noticia a medias no queda visible |
+| A2 | RRHH marca como destacada una noticia y ya había otra destacada | Marcar una noticia como destacada sustituye a la que lo estaba: como mucho una noticia está destacada a la vez, y el banner muestra la que RRHH marcó en último lugar. El portal no elige entre dos, porque elegir cuál de dos ocupa el banner sería la regla que la exclusión declarada prohíbe (FR-008) |
+| A3 | RRHH no marca ninguna como destacada y no había ninguna | No hay banner. El portal no promociona una noticia por su cuenta (FR-008) |
+| A4 | Un actor con nivel «empleado» intenta publicar | El portal rechaza la operación por permiso. El caso de uso no está disponible para él |
+
+**Reglas de negocio aplicables** — FR-005 y FR-008: el destacado es siempre una bandera manual de RRHH, nunca automática; no hay criterios, ni fechas, ni reglas que promocionen una noticia por su cuenta, y como mucho una noticia lo lleva a la vez. El catálogo de categorías —General, RRHH, IT, Eventos— y los campos del formulario los fija el diseño a medida (CON-019, FR-004, SS-F-09).
+
+```plantuml
+@startuml
+title UC-005 Publicar Noticia — alta, validación y rastro de autoría (FR-005, FR-008, NFR-003)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+|Administrador de RRHH|
+start
+:Abre el formulario de noticia nueva;
+:Introduce título, cuerpo, fecha\ny categoría;
+:Decide si la marca como destacada;
+|Portal|
+:Valida que título, cuerpo y categoría\nno están vacíos y que la categoría\npertenece al catálogo (SS-F-09);
+if (¿la validación falla?) then (sí)
+  |Portal|
+  :Rechaza el envío y señala el campo;
+  |Administrador de RRHH|
+  :Corrige el formulario;
+  stop
+else (no)
+endif
+|Portal|
+:Registra la noticia con su fecha de noticia\ny la deja visible al empleado (FR-005);
+:Registra autor y marca de tiempo\nde la publicación (NFR-003);
+if (¿la marcó como destacada?) then (sí)
+  |Portal|
+  :Retira el destacado de cualquier otra noticia,\nporque como mucho una lo lleva (FR-008);
+  :El banner muestra esta noticia;
+else (no)
+  |Portal|
+  :Si ya había una destacada, se mantiene;\nsi no había ninguna, no hay banner;
+endif
+|Empleado|
+:Ve la noticia en la lista ordenada por fecha (UC-002);
+stop
+@enduml
+```
+
 ## Traceability
 
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
