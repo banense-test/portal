@@ -1435,3 +1435,34 @@ end note
 **Lo que esta lente aporta al veredicto del hito.** Una confirmación acotada y una negativa explícita. Lo confirmado: la inactividad de Business Modeling está fundada en los hechos del alcance declarado y no solo declarada en una tabla, y su ausencia no deja ningún hueco de negocio que otro rol esté rellenando por su cuenta. Lo que esta lente no dice: no certifica la calidad de los diez casos de uso, ni los umbrales no funcionales, ni la arquitectura candidata — esas son las lentes del Reviewer técnico y del Management Reviewer, y sus hallazgos ya constan con su dueño.
 
 **Ninguna duda consecuente abierta desde esta lente.** Ninguna decisión de alcance, presupuesto, seguridad, frontera de integración ni residencia de datos queda pendiente de esta revisión. La pregunta abierta del stakeholder sobre el fichaje sin salida sigue fuera de este ciclo por decisión suya y esta lente no la reabre.
+
+### Management Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 / ManagementReviewer -->
+
+**Veredicto de esta lente: Go condicional — con la sanción del stakeholder NO concedida. El hito LCO NO se alcanza en esta iteración.**
+
+Go condicional es el veredicto sobre el estado del proyecto: es viable, el alcance está acordado, los riesgos están clasificados con magnitud derivada y no elegida, y el plan no proyecta fechas ni tamaños en unidades que este sistema no mide. Condicional porque dos defectos retienen la puerta: un Major de la lente Reviewer (NFR-002 sin elemento que lo realice) y uno de esta lente (el plan promete una mitigación de R003 que el registro declara inexistente). Y no concedida porque la sanción que el hito requiere no se otorgó: el stakeholder confirmó el alcance y confirmó FR-011 y FR-012, y negó la sanción de avance, ordenando corregir los Major para poder avanzar de fase.
+
+**Lo que se aprueba desde esta lente, y en qué se apoya.**
+
+| Artefacto | Veredicto de esta lente | Base |
+|---|---|---|
+| Vision | Aprobado | Ninguna cifra sin fuente; BG-001 declarado no verificable en lugar de inventarle una línea base; las exclusiones respetadas |
+| Use-Case Model | Aprobado | Diez casos de uso que refinan los doce requisitos declarados, cobertura de traza del 96 %; el caso con dos actores resuelto como un caso con dos escenarios |
+| Supplementary Specification | Aprobado | Umbrales solo los declarados; las dos ausencias declaradas como ausencias |
+| Test Evaluation Summary | Aprobado | No declara ejecutado nada que no se ejecutara; ni una cifra sobre cero ejecuciones |
+| Development Case | Aprobado | Solo deltas, sin reasignar propiedad ni omitir CORE; política de medición sin tope de gasto |
+| Change Request | Aprobado | Severidad y prioridad como ejes independientes; el ledger no duplica el estado del SCM |
+| Risk List | Aprobado con cambios | Los ocho con magnitud derivada correctamente y los cuatro Significant con la aceptación del stakeholder; un Minor de cita (MR-F1) |
+| Iteration Plan | Aprobado con cambios | Alineado con las etapas de la fase y sin tamaños ni fechas; un Major que retiene (MR-F2) |
+| Software Architecture Document | Retenido como evidencia de LCO-5 | Nombra los tres puntos que deciden el diseño, pero NFR-002 no traza; el Major es de la lente Reviewer |
+
+**Los cinco criterios de salida, en una línea cada uno.** LCO-1 alcance acordado: cumplido y confirmado por el stakeholder. LCO-2 viabilidad: cumplida. LCO-3 riesgos clasificados: cumplido con un Minor de cita. LCO-4 roadmap y revisiones: cumplido con un Major. LCO-5 arquitectura candidata: existente y retenida por un requisito declarado sin elemento que lo realice.
+
+**Lo que el hito tiene que mirar además de esta lente.** El veredicto formal lo emite el ReviewCoordinator, y le faltan las otras lentes. Desde la de gestión queda dicho esto: tres de los cuatro ejes de salud están en verde, el cuarto está en ámbar por un defecto que se corrige leyendo el propio documento, no hay trabajo abierto en el repositorio ni en el tracker que contradiga el alcance de la fase, y la CI está en verde. Lo que no queda dicho —y esta lente no lo dirá— es que el stakeholder sancione avanzar: no lo hace, y por eso el hito no cierra.
+
+**Ninguna duda consecuente abierta desde esta lente.** Las seis correcciones que se piden no necesitan una decisión del stakeholder: son lectura de los propios documentos y ninguna toca alcance, presupuesto, seguridad, frontera de integración ni residencia de datos. Las dos preguntas que sí eran suyas —el alcance y la confirmación de FR-011 y FR-012— quedaron preguntadas y respondidas en esta revisión, y sus marcas de derivación quedan retiradas por su respuesta. La pregunta de qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya y esta revisión no la reabre.
+
+**Qué haría falta para que el hito cierre.** Dos correcciones de lectura, sus dos dueños, y una segunda sanción. Nada más: no falta alcance, no falta arquitectura, no falta plan, y ningún riesgo nuevo ha aparecido. Si el Software Architect escribe el elemento que realiza NFR-002 y el Project Manager alinea la descripción del riesgo con el registro, esta lente vuelve a evaluar LCO-5 sobre el grafo —con la arista a la vista, no con la promesa de escribirla— y re-somete la sanción.
