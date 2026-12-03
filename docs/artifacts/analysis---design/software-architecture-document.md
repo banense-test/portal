@@ -693,21 +693,21 @@ AUDN --|> AUD1
 **Ni un objetivo de recuperación ni un nivel de redundancia aparecen en esta tabla.** NFR-002 declara tolerancia a fallos dentro de la red corporativa y nada más; el parque es de Infraestructura (CON-016) y una cifra expresada en minutos u horas sería inventada.
 
 ## Traceability
-
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
 |---|---|---|---|
-| COMP-001 | UC-002, UC-004, UC-005, UC-006, UC-007, UC-008, UC-010 | Realizes | — |
-| COMP-001 | FR-011, FR-012, CON-019 | Derives | — |
+| COMP-001 | CON-019, CON-002, FR-012 | Derives | — |
 | COMP-001 | — | DependsOn | COMP-002, COMP-003, COMP-004, COMP-005, COMP-006 |
-| COMP-002 | UC-001, UC-003, UC-009 | Realizes | — |
-| COMP-002 | NFR-001, CON-004, CON-005 | Derives | — |
+| COMP-002 | CON-004, CON-005 | Derives | — |
 | COMP-003 | UC-003, UC-010 | Realizes | — |
 | COMP-003 | CON-006, CON-012 | Derives | — |
 | COMP-003 | — | DependsOn | COMP-002, COMP-006 |
 | COMP-004 | UC-001, UC-004, UC-008, UC-009 | Realizes | — |
-| COMP-004 | NFR-001, NFR-002, CON-021, CON-022 | Derives | — |
+| COMP-004 | CON-021, CON-022, NFR-001 | Derives | — |
 | COMP-004 | — | DependsOn | COMP-002, COMP-006 |
 | COMP-005 | UC-002, UC-005, UC-006, UC-007 | Realizes | — |
 | COMP-005 | — | DependsOn | COMP-002, COMP-006 |
 | COMP-006 | UC-005, UC-006, UC-007, UC-009, UC-010 | Realizes | — |
 | COMP-006 | NFR-003 | Derives | — |
+
+Cada subsistema realiza el caso de uso cuyo comportamiento de dominio lleva, y deriva de la restricción declarada que lo justifica. COMP-001 y COMP-002 no realizan ningún caso de uso por sí mismos: presentan y autentican los de los demás subsistemas, y su razón de existir está en las restricciones que citan.
+
