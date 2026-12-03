@@ -99,6 +99,73 @@ end note
 - **INACTIVA: Business Modeling**, en todas las fases («Registro de decisiones de adaptación», decisión 1). Su fila de la matriz no aplica porque la disciplina no se ejecuta.
 - **Discovery** no aplica: el proyecto no se construye sobre un sistema existente.
 - El **Capsule Designer** no trabaja (`real-time-system = false`).
+
+```plantuml
+@startuml
+title Portal — secuencia de disciplinas en Inception y entregas entre ellas (intensidad según matriz canónica)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam PartitionBorderColor #999999
+
+start
+partition "1 · Environment (High)" {
+  :Process Engineer\nDevelopment Case + docs/CONTRIBUTING.md;
+}
+partition "2 · Requirements (Critical)" {
+  :System Analyst\nVision · Use-Case Model · Supplementary Specification;
+}
+partition "3 · Project Management (High) / Business Modeling (High)" {
+  :Project Manager\nIteration Plan · Risk List;
+  note right
+    Business Modeling no trabaja:
+    business-process-led = false
+  end note
+}
+partition "4 · Analysis & Design (Medium)" {
+  :Software Architect\nSoftware Architecture Document\n(arquitectura candidata);
+}
+partition "5 · Implementation (Medium)" {
+  :Integrator\nentorno de build — Implementation Model en el SCM;
+}
+partition "6 · Test (Low) / Deployment (Low)" {
+  :Test Manager\nTest Evaluation Summary;
+  :Deployment Manager\ndocs/DEPLOYMENT_STRATEGY.md;
+}
+partition "7 · Configuration & Change Management (Medium)" {
+  :Configuration Manager\ndocs/BRANCHING_STRATEGY.md;
+  :Change Control Manager\nChange Request;
+}
+partition "Revisión de hito — LCO" {
+  :Reviewer;
+  :Business Reviewer;
+  :Management Reviewer;
+  :ReviewCoordinator;
+  note right
+    Cada disciplina consume lo que la anterior dejó:
+    UC01, UC02 y UC03 del Use-Case Model son la entrada
+    de la arquitectura candidata y del alcance de Test.
+    Un artefacto que falta no se sustituye por prosa:
+    se declara BLOCKED y se escala.
+  end note
+}
+stop
+@enduml
+```
+
+### Consecuencias operativas por disciplina
+
+| Disciplina | Delta operativo en este proyecto |
+|---|---|
+| Requirements | Tres casos de uso de sistema anclados a procesos declarados por el stakeholder: UC01 ← FR-001, UC02 ← FR-004, UC03 ← FR-009. Un mecanismo transversal —el reintento del fichaje— no es un caso de uso: vive en la Supplementary Specification y se incluye desde UC01. |
+| Analysis & Design | Sin Data Model: el dato persistido es pequeño y vive en el Design Model. La vista de despliegue sitúa Keycloak y AD dentro de la red corporativa (CON-005); el dato del empleado no se copia a la base de datos (CON-012). |
+| Implementation | Los sustitutos se configuran, nunca se codifican (CON-014). La CI del proveedor aloja build y pruebas, nunca datos ni credenciales de producción, y nunca despliega (CON-008). |
+| Test | Cada iteración incluye: escenario de corte de red y reintento hasta cinco minutos con marca de tiempo del cliente y rechazo de duplicados (AC-005, CON-021, CON-022); escenario de primer uso sin formación previa (AC-004, R002); medición de carga de página y de la operación de fichar contra los umbrales declarados (NFR-001), siempre contra sustitutos. |
+| Deployment | `docs/DEPLOYMENT_STRATEGY.md` en Inception. La topología que importa es el parque interno de Windows Server con PostgreSQL sobre él, y los dos sistemas externos que ya opera Infraestructura (CON-005, CON-017). |
+| Configuration & Change Management | `docs/BRANCHING_STRATEGY.md` en Inception. El ledger de Change Request del CCM y las issues del SCM conviven: la issue lleva el estado vivo, el ledger la lista abierta. |
+| Project Management | R001 y R002 se adoptan con su identificador y su magnitud declarados; los riesgos que levante el equipo se numeran R003 en adelante. El gate humano de CON-015 se acota en el Risk List, no en el plan. |
+| Environment | Este documento y `docs/CONTRIBUTING.md`; revisión de la adaptación al abrir cada iteración y soporte continuo durante ella. |
+
 ## Artifacts and Templates
 
 ### Artefactos CORE
