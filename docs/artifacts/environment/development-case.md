@@ -37,7 +37,7 @@ start
 :Leer el modelo declarado del Work Order\n(FR, NFR, STK, CON, BG, R, AC);
 
 partition "1. Preparar el proyecto — una vez" {
-  :Evaluar la organización actual:\nroster de 26 roles, repositorio vacío,\nentorno de CI del proveedor SCM, CON-008;
+  :Evaluar la organización actual:\nroster de 26 roles, madurez de proceso,\nentorno de CI del proveedor SCM, CON-008;
   :Identificar las brechas entre el estado\nactual y las capacidades que el proceso exige;
   if (¿el disparador de un OPTIONAL se cumple\ncontra los hechos del proyecto?) then (sí)
     :Registrar el OPTIONAL como disparado\n(record_optional_artifact_triggers);
