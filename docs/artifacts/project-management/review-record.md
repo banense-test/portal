@@ -479,6 +479,100 @@ end note
 @enduml
 ```
 
+### Business Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 / BusinessReviewer -->
+
+#### Veredicto de aplicabilidad de Business Modeling
+
+Ningún defecto. Esta lente no emite hallazgos: los siete criterios de aplicabilidad pasan y no existe artefacto de negocio que auditar.
+
+**La comprobación, criterio por criterio.**
+
+| # | Comprobación | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | La clasificación §4 registrada dice `isBusinessProcessLed = false` | Pass | Registro del Process Engineer, 2026-12-03: `isBusinessProcessLed: false`, con los criterios disparados y la fecha. No contradice la prosa del Development Case |
+| 2 | El alcance declarado no modela ni reingenieriza un proceso de negocio | Pass | Los tres procesos del alcance —fichaje, comunicación interna, directorio— son rutinas manuales sustituidas por funciones para una sola organización de 200 empleados. No hay ERP, ni BPM, ni `as-is`/`to-be`, ni fusión, ni workflow rediseñado en ninguna restricción de CON-001 a CON-023 |
+| 3 | Los casos de uso están anclados a procesos que el stakeholder ya declaró | Pass | Diez casos de uso, cada uno con su FR declarado en la columna de origen y su fila `Refines` en la tabla de trazabilidad. Ninguno se descubre por modelado: ninguno existe sin un FR detrás |
+| 4 | Cero secciones de negocio en los artefactos que las albergarían | Pass | Use-Case Model: actores clasificados como humanos primarios y sistemas externos, sin trabajadores ni entidades de negocio. Glossary no existe y su disparador no se cumple. Vision: la frontera nombra sistemas consumidos, no roles de la organización |
+| 5 | Ninguna familia de elemento de negocio queda huérfana | Pass | El mapa de la lente de arriba: actores → STK-001/STK-004 declarados; casos de uso de negocio → UC-001 a UC-010; trabajadores y entidades → desplazados un nivel de abstracción al modelo de sistema y al Design Model de Elaboration; reglas → CON-012, CON-018, CON-021 y CON-022 |
+| 6 | Las reglas de negocio declaradas conservan identificador, origen, anclaje y condición verificable | Pass | Las cuatro reglas, con sus cuatro propiedades (tabla siguiente) |
+| 7 | La ausencia de la disciplina no deja sin cubrir la derivación a casos de uso de sistema | Pass | Los 12 requisitos declarados (FR-001 a FR-012) tienen caso de uso que los refina; los 3 NFR viven como restricciones incluidas desde cada caso de uso, no como procesos |
+
+**Auditoría de las cuatro reglas de negocio declaradas.** Este es el único contenido que la disciplina de Business Modeling habría aportado con forma propia y que sí existe en el proyecto, así que se audita con el rigor completo.
+
+| Regla declarada | Identificador | Origen | Anclaje a trabajador/caso de uso | Condición verificable | Resultado |
+|---|---|---|---|---|---|
+| El dato del empleado se lee de AD bajo demanda y nunca se copia a la base del portal | CON-012 | Declarada por el stakeholder | UC-003, UC-010, y la nota del actor Active Directory | Sí: la base del portal contiene solo «id de usuario de AD → categoría»; todo lo demás se proyecta en lectura | Pass |
+| El portal arranca vacío; el Excel histórico no se importa | CON-018 | Declarada por el stakeholder | UC-004, UC-008 (ventana de datos disponible) | Sí: no existe proceso de importación ni dato previo a la fecha de arranque | Pass |
+| La marca de tiempo del fichaje es la hora en que el empleado pulsó el botón, enviada por el cliente | CON-021 | Declarada por el stakeholder | UC-001, paso 4 del flujo principal y rama A1 | Sí: la marca registrada es la sellada en el cliente, no la de recepción del servidor | Pass |
+| La tolerancia a un corte de red es de un máximo de 5 minutos de reintento | CON-022 | Declarada por el stakeholder | UC-001, rama A1, con el desenlace a UC-009 | Sí: pasado el techo, el portal deja de reintentar y remite a RRHH | Pass |
+
+**Por qué las reglas llegan como `CON-NNN` y no como `BR-NNN`.** No es un defecto: el conjunto de restricciones declaradas incluye cuatro de categoría `BusinessRule` (CON-018, CON-021, CON-022, y la de idioma CON-023), y su identificador es el que el stakeholder asignó. Renumerarlas a la familia `BR-NNN` habría sido una re-identificación que ningún rol puede hacer. Lo que sí importaba —que cada una tenga origen, anclaje y condición comprobable— se cumple.
+
+**Matriz de cumplimiento.**
+
+```plantuml
+@startuml
+title Matriz de cumplimiento — lente de negocio sobre el baseline de Inception (PASS / N/A / FAIL)
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+
+class "Development Case" as DC {
+  dc-baseline : PASS
+  business-modeling-declaration : PASS
+  disciplina-sin-rol-sustituto : PASS
+}
+
+class "Vision" as VIS {
+  frontera-con-sistemas-externos : PASS
+  procesos-son-rutinas-no-reingenieria : PASS
+  objetivos-medibles-o-declarados-no-verificables : PASS
+}
+
+class "Use-Case Model" as UCM {
+  anclaje-a-FR-declarado : PASS
+  cero-mecanismo-transversal-como-UC : PASS
+  cero-seccion-de-negocio : PASS
+  reglas-de-negocio-con-anclaje : PASS
+}
+
+class "Supplementary Specification" as SUP {
+  reglas-de-negocio-con-anclaje : PASS
+  restricciones-transversales-incluidas : PASS
+}
+
+class "Glossary" as GLO {
+  disparador-vocabulario-especialista : n/a — no disparado
+}
+
+class "Casos de uso de negocio (BUC)" as BUC {
+  modelo-de-negocio : n/a — disciplina inactiva
+}
+
+class "Trabajadores y entidades de negocio" as ENT {
+  realizacion-de-BUC : n/a — disciplina inactiva
+}
+
+note bottom of DC
+  Unica comprobacion que esta lente
+  anade sobre el Reviewer: que la
+  inactividad este fundada, no solo
+  declarada.
+end note
+
+note bottom of BUC
+  Ninguna familia de negocio queda
+  huerfana: el mapa de la seccion
+  anterior lo demuestra familia a familia.
+end note
+@enduml
+```
+
 ## Resolutions and Actions
 ### Reviewer lens
 <!-- review: Inception I1 -->
