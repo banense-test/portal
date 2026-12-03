@@ -1,7 +1,7 @@
 ## Document Control
 - **Phase:** Inception
-- **Status:** Plan de la iteración 1 ejecutado y cerrado su turno de evaluación; el plan fino de Elaboration It-1 enunciado en grueso espera a la re-sanción de hito
-- **Milestone Target:** LCO — no alcanzado; el veredicto del ReviewCoordinator es iteración requerida y este documento no declara ninguna fase abierta
+- **Status:** Plan vigente de Inception iteración 2 — la fase necesita la iteración que no tenía planificada, y esta es su plan fino
+- **Milestone Target:** LCO — no alcanzado; el veredicto de la re-sanción es del ReviewCoordinator y este documento no lo declara
 
 ## Iteration Objectives
 
