@@ -38,92 +38,10 @@ El portal arranca vacío: no importa las hojas de Excel históricas (CON-018). E
 **No son stakeholders de este proyecto:** el sistema de nóminas, el proveedor de identidad como plataforma y Active Directory como sistema a administrar. Se consumen o se excluyen; no se les satisface una necesidad (CON-004, CON-013, exclusión de integración con nóminas).
 
 ## Product Overview
-### Frontera del sistema
-
-Dentro del portal: el fichaje de entrada/salida con histórico propio del mes en curso, el reintento del fichaje pulsado durante un corte de red, la corrección e inserción de fichajes por RRHH con su auditoría, el informe mensual de fichajes en CSV, la publicación, edición, despublicación y destacado manual de noticias con lectura y filtro por categoría, y el directorio de empleados con búsqueda y asignación de la categoría del trabajador. La capa visual implementa el diseño a medida de `docs/inputs/employee-portal-design.html` (CON-019).
-
-```plantuml
-@startuml
-title Portal del Empleado — frontera del sistema, actores y casos de uso (Inception, iteración 1)
-
-left to right direction
-skinparam shadowing false
-skinparam packageStyle rectangle
-
-actor "Empleado\n(STK-004)" as EMP
-actor "RRHH\n(STK-001)" as RRHH
-actor "Active Directory\n«sistema externo»" as AD
-actor "Keycloak\n«sistema externo»" as KC
-
-rectangle "Portal del Empleado — Cuba Corp\n200 empleados · 3 oficinas · red interna" {
-  usecase "UC-001 (UC01)\nFichar Entrada/Salida" as UC001
-  usecase "UC-002 (UC02)\nLeer Noticias" as UC002
-  usecase "UC-003 (UC03)\nBuscar Compañeros\nen el Directorio" as UC003
-  usecase "UC-004\nConsultar Fichajes" as UC004
-  usecase "UC-005\nPublicar Noticia" as UC005
-  usecase "UC-006\nEditar Noticia" as UC006
-  usecase "UC-007\nDespublicar Noticia" as UC007
-  usecase "UC-008\nExportar Informe Mensual\nde Fichajes en CSV" as UC008
-  usecase "UC-009\nCorregir o Insertar\nun Fichaje" as UC009
-  usecase "UC-010\nAsignar la Categoría\nde un Trabajador" as UC010
-}
-
-EMP --> UC001
-EMP --> UC002
-EMP --> UC003
-EMP --> UC004
-RRHH --> UC004
-RRHH --> UC005
-RRHH --> UC006
-RRHH --> UC007
-RRHH --> UC008
-RRHH --> UC009
-RRHH --> UC010
-
-UC003 --> AD : atributos del empleado,\nbajo demanda
-UC001 --> KC : OIDC
-
-note bottom of UC001
-  FR-011 (reintento del fichaje, 5 minutos, clave de
-  idempotencia) se incluye desde UC-001.
-end note
-
-note bottom of KC
-  La autenticación (CON-004, CON-005) y los dos niveles
-  de permiso derivados de grupos de AD son restricciones
-  transversales de la Supplementary Specification,
-  no casos de uso. Se incluyen desde cada UC.
-end note
-
-note right of AD
-  AD es el sistema de registro de los atributos del
-  empleado (CON-006). El portal no escribe en AD ni
-  copia el dato a su base (CON-012, CON-013).
-end note
-@enduml
-```
-
-### Sistemas externos consumidos
-
-| Sistema | Qué se le pide | Qué NO se le pide |
-|---|---|---|
-| Keycloak | Autenticación OIDC: registrar un cliente, redirigir para el login, validar el token y leer los roles de sus claims (CON-004). Corre dentro de la red corporativa, en el parque que opera Infraestructura (CON-005) | Ningún trabajo: ni realms, ni aprovisionamiento de clientes, ni hosting, ni el despliegue de Keycloak |
-| Active Directory | Lectura por LDAP de puesto, departamento, oficina, email y extensión, bajo demanda y en tiempo de lectura (CON-006, CON-012) | Ninguna escritura ni edición de campos del empleado en ningún sitio del portal (CON-013) |
-
-### Not in scope
-
-Fuera del alcance declarado, y por tanto fuera de este producto:
-
-- App móvil nativa (solo web responsive).
-- notificaciones push.
-- integración con el sistema de nóminas.
-- gestión de vacaciones ni de bajas (sistema aparte).
-- fichaje biométrico (solo usuario/contraseña de AD).
+- App móvil nativa (solo web responsive); notificaciones push; integración con el sistema de nóminas; gestión de vacaciones ni de bajas (sistema aparte); fichaje biométrico (solo usuario/contraseña de AD).
 - cualquier trabajo sobre Keycloak (ni diseño de realms, ni scripts de aprovisionamiento de clientes, ni hosting, ni Keycloak en el diagrama de despliegue como algo que instalamos: es un sistema externo que consumimos).
-- escritura de vuelta en Active Directory ni edición de campos del empleado en ningún sitio del portal.
-- copia local del empleado, proceso de sincronización, pantalla de reconciliación o resolución de conflictos.
-- pantalla de archivo de noticias (lo más nuevo primero más el filtro de categoría es toda la navegación).
-- borrado físico de una noticia (despublicar la oculta y el registro se queda para el rastro de auditoría).
+- escritura de vuelta en Active Directory ni edición de campos del empleado en ningún sitio del portal; copia local del empleado, proceso de sincronización, pantalla de reconciliación o resolución de conflictos.
+- pantalla de archivo de noticias (lo más nuevo primero más el filtro de categoría es toda la navegación); borrado físico de una noticia (despublicar la oculta y el registro se queda para el rastro de auditoría).
 - modo offline más allá del reintento del fichaje (ni PWA, ni service worker, ni app instalable, ni caché de cliente del directorio o de las noticias).
 - modelo de permisos más allá de los dos niveles derivados de grupos de AD (ni matriz de roles, ni pantalla de administración de permisos, ni regla que lea la categoría del trabajador).
 - regla alguna que destaque una noticia por su cuenta (ni «la más reciente», ni «la más leída», ni fecha de caducidad del banner: RRHH la marca y RRHH la desmarca).
@@ -131,11 +49,6 @@ Fuera del alcance declarado, y por tanto fuera de este producto:
 - diseño, herramientas ni procedimiento de backup o restauración: los cubre Infraestructura.
 
 Tampoco son trabajo de este proyecto, aunque estén dentro de la red corporativa: el despliegue, la monitorización y el parcheo del portal una vez entregado (CON-017), y la práctica de backup de la instancia de PostgreSQL (CON-020).
-
-### Fuera de este ciclo, por decisión del stakeholder
-
-El comportamiento del portal la mañana siguiente a un fichaje que quedó sin salida —día nuevo con normalidad, o bloqueo hasta que RRHH resuelva el día anterior— no se decide en este ciclo y no condiciona ningún caso de uso: el día incompleto se resuelve por la vía manual ya declarada (FR-003, CON-022). Vuelve al stakeholder al cierre del ciclo.
-
 ## Features
 Cada capacidad del producto es la realización de un requisito declarado. Los identificadores `UC01`, `UC02` y `UC03` son los que el stakeholder declara dentro de FR-001, FR-004 y FR-009; el resto se numera a continuación. La columna «Necesidad» nombra al stakeholder que la origina; la volatilidad se evalúa en dos ejes —¿cambia para este cliente con el tiempo?, ¿difiere entre clientes ahora?— y alimenta la descomposición del Software Architect.
 
