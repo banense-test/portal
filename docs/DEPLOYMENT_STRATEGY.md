@@ -109,6 +109,13 @@ SCHEMA --> PG : crea el esquema vacio
 CI --> REL : produce
 REL ..> APPART : lo instala Infraestructura (CON-008, CON-017)
 
+note right of APPART
+  Se sirve por HTTPS dentro de la red
+  corporativa, con certificado emitido por
+  la autoridad de certificacion de la
+  corporacion. Decidido por el stakeholder.
+end note
+
 note right of KCSRV
   Keycloak esta DENTRO de la red corporativa
   y el proyecto no lo despliega, no lo aprovisiona
@@ -133,7 +140,7 @@ end note
 | Nodo | Quién lo opera | Qué despliega este proyecto | Qué **no** despliega este proyecto | Prerrequisito |
 |---|---|---|---|---|
 | Estaciones de trabajo, 3 oficinas | El empleado y RRHH | Nada | Ninguna app instalable, ningún service worker (SS-D-09) | Chrome o Edge actual (CON-011) |
-| Servidor de aplicaciones, Windows Server | Infraestructura (CON-017) | El artefacto de COMP-001 a COMP-006 sobre .NET 10 | Nada de Keycloak ni de AD | Runtime de .NET 10 en el servidor — ver 4.1 |
+| Servidor de aplicaciones, Windows Server | Infraestructura (CON-017) | El artefacto de COMP-001 a COMP-006 sobre .NET 10 | Nada de Keycloak ni de AD | Runtime de .NET 10 en el servidor y certificado de servidor — ver sección 4 |
 | Servidor de base de datos | Infraestructura | El esquema del portal, aplicado una vez sobre una base vacía | Ninguna herramienta de backup ni de restauración (CON-020) | PostgreSQL 18 instalado en el mismo parque (CON-003) |
 | Servidor de identidad | Infraestructura | **Nada.** El cliente OIDC del portal ya está registrado y sus credenciales obran en el equipo (STK-003) | Ningún realm, ningún cliente, ningún hosting: CON-004 lo excluye expresamente | El cliente OIDC existente y su issuer |
 | Controladores de dominio | Infraestructura | **Nada** | Ninguna escritura, ninguna extensión de esquema (CON-013) | Una cuenta de enlace de solo lectura y la base DN |
@@ -153,19 +160,19 @@ condiciones que Infraestructura declara cumplidas o que se escalan antes de la P
 | # | Prerrequisito | Quién lo provee | Origen |
 |---|---|---|---|
 | P1 | PostgreSQL 18 instalado y en marcha sobre el parque, con una base vacía para el portal | Infraestructura | CON-003 |
-| P2 | Runtime de .NET 10 presente en el servidor de aplicaciones **[ASSUMPTION — se confirma con STK-003 al abrir Elaboration]** | Infraestructura | CON-001, CON-007 |
+| P2 | Runtime de .NET 10 presente en el servidor de aplicaciones | Infraestructura | CON-001, CON-007 |
 | P3 | Cliente OIDC registrado en Keycloak, con client id y client secret conocidos por el equipo | Ya cumplido según STK-003 | CON-004 |
 | P4 | Cuenta de enlace LDAP de solo lectura y base DN | Infraestructura | CON-006, CON-013 |
-| P5 | Nombre de host interno y certificado de servidor para HTTPS dentro de la red **[ASSUMPTION — certificado emitido por la autoridad de la corporación]** | Infraestructura | CON-010, SS-I-03 |
+| P5 | Nombre de host interno y certificado de servidor emitido por la autoridad de certificación de la corporación, para servir el portal por HTTPS | Infraestructura | Decisión del stakeholder (sección 5); CON-010, SS-I-03 |
 | P6 | Rutas de red abiertas: puestos → servidor de aplicaciones; servidor de aplicaciones → PostgreSQL, → Keycloak, → AD. Ninguna ruta desde fuera de la red | Infraestructura | CON-010 |
 | P7 | Copia de seguridad de la instancia de PostgreSQL, con restauración verificada | Infraestructura, por escrito (CON-020) | CON-020 |
 | P8 | Un único destino de despliegue: una instancia, sin balanceo ni réplica declarada | Infraestructura | ADR-001, NFR-002 |
 
-**Por qué P2 y P5 llevan marca y los demás no.** El stakeholder declaró el hosting en Windows Server
-(CON-007) y el runtime .NET 10 (CON-001) pero no asignó quién instala ese runtime ni cómo se emite el
-certificado. No es alcance nuevo —la aplicación no puede ejecutarse sin ellos— y por eso no se pide
-un cambio de alcance: se confirman con STK-003 al abrir Elaboration, que es cuando el parque empieza a
-hacer falta de verdad.
+**P2 y P5 son condiciones del destino, no decisiones pendientes.** El stakeholder declaró el hosting
+en Windows Server (CON-007) y el runtime .NET 10 (CON-001), y decidió que el portal se sirva por HTTPS
+con certificado de la corporación; que el runtime y el certificado estén puestos es asunto de
+Infraestructura y se comprueba antes de la Puerta 2. Ninguna de las dos condiciones añade alcance:
+la aplicación no se ejecuta ni se alcanza sin ellas.
 
 ## 5. Restricciones que gobiernan el despliegue
 
@@ -174,6 +181,7 @@ hacer falta de verdad.
 | CON-005 | Keycloak y AD son nodos **internos**. La topología de la sección 3 no pone nada del camino del login fuera de la red |
 | CON-007 | Windows Server interno, sin nube. El destino es el parque que Infraestructura ya opera |
 | CON-010 | Solo se llega desde la red corporativa. No hay despliegue de cara a internet ni regla de firewall publicada |
+| HTTPS con certificado de la corporación | El portal se sirve por HTTPS dentro de la red corporativa, con un certificado de servidor emitido por la autoridad de certificación de la corporación. Decidido por el stakeholder |
 | CON-003 | PostgreSQL 18, mayor fija y parche flotante, instalado por Infraestructura en el mismo parque |
 | CON-008 | La CI compila y prueba; **no despliega** y nunca guarda datos ni credenciales de producción |
 | CON-014 | Los valores de conexión a Keycloak y a AD viajan como marcadores en configuración, nunca en código. Infraestructura pone los reales en el despliegue |
@@ -247,6 +255,7 @@ partition "Puerta 1 — sitio de desarrollo" {
 
 partition "Puerta 2 — sitio de instalacion, ejecutada por otros (CON-015, CON-017)" {
   :Infraestructura despliega el release en el parque\ninterno con los valores reales en configuracion,\nnunca en codigo;
+  :El portal se sirve por HTTPS con el certificado\nde la corporacion (decision del stakeholder);
   :Infraestructura con RRHH valida contra\nel Keycloak y el AD reales;
   note right
     Gate de otro dueno. Su cola no la controla el
@@ -293,12 +302,13 @@ los de la Puerta 1 a propósito.
 
 | # | Criterio | Evidencia |
 |---|---|---|
-| G2.1 | El portal se instala en el parque con los valores reales puestos en configuración por Infraestructura | Despliegue realizado por Infraestructura |
+| G2.1 | El portal se instala en el parque con los valores reales, puestos en configuración por Infraestructura | Despliegue realizado por Infraestructura |
 | G2.2 | El login funciona contra el Keycloak real y el nivel de permiso se deriva de los claims reales | Validación de CON-015 / STK-003 |
 | G2.3 | El directorio lee el AD real y los hallazgos de R001 quedan a la vista, sin campos inventados | Validación de CON-015 |
 | G2.4 | El portal solo es alcanzable desde la red corporativa (CON-010) | Comprobación de red de Infraestructura |
-| G2.5 | La copia de seguridad de la instancia está verificada antes de la aceptación | Confirmación escrita de CON-020 |
-| G2.6 | Las pruebas de aceptación finales se ejecutan con usuarios reales en el sitio real | AC-001 a AC-005 en producción |
+| G2.5 | El portal se sirve por HTTPS con el certificado emitido por la autoridad de certificación de la corporación | Nombre de host y certificado en uso, comprobados por Infraestructura |
+| G2.6 | La copia de seguridad de la instancia está verificada antes de la aceptación | Confirmación escrita de CON-020 |
+| G2.7 | Las pruebas de aceptación finales se ejecutan con usuarios reales en el sitio real | AC-001 a AC-005 en producción |
 
 **La Puerta 2 no la cierra el equipo, y por eso no se planifica como trabajo propio.** Su valor está en
 que alguien distinto de quien construyó el sistema compruebe que funciona fuera del entorno de
@@ -354,6 +364,12 @@ ejecutándose contra los sustitutos, o en Transition, con el paquete delante:
 | Formato exacto del artefacto entregable | Transition | Depende de la decisión anterior |
 | Procedimiento de instalación paso a paso y ventana de ejecución | Transition | Necesita el paquete real y la disponibilidad del parque |
 | Contenido de las notas de entrega | Transition | DC §5.1: entran en Transition y no antes |
+
+**Precisión sobre HTTPS.** La decisión del stakeholder fija el transporte (HTTPS con certificado de la
+corporación) y el prerrequisito P5 lo pone del lado de Infraestructura. Lo que este documento no fija
+es la terminación del TLS —si el certificado lo presenta el servidor de aplicaciones o un dispositivo
+delante de él—: es una elección de Infraestructura sobre su parque y no cambia ninguna decisión de
+esta estrategia.
 
 **Lo que queda fuera de este documento porque no es suyo.** El diseño de backup, las herramientas de
 restauración, la monitorización y el parcheo son de Infraestructura (CON-017, CON-020). La validación
