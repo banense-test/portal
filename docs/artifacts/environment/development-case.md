@@ -496,9 +496,9 @@ La comprobación previa a persistir que este documento fija más arriba cubre tr
 
 | Clase de defecto | Forma que toma | Regla que la cierra |
 |---|---|---|
-| Tabla derivada que contradice su propia decisión | Una tabla de resumen, de mecanismos o de rendimiento describe un comportamiento distinto del que una decisión del mismo documento fija. Es la forma de `SAD#F5`: la fila de «Size and Performance» atribuye a la ruta de fichar una escritura que ADR-004 declara inexistente, mientras otras cuatro secciones la describen bien. | Toda tabla derivada se relee **contra la decisión, no contra el párrafo vecino**. La tabla se deriva de la decisión, nunca al revés. Una corrección que se limita a la prosa deja la tabla mintiendo en la sección que el consumidor consulta para dimensionar. |
-| Dos versiones de la misma sección vigentes a la vez | El artefacto acumula dos roadmap, dos planes, dos totales de la misma cifra, cada uno con su justificación. Es la forma de `Iteration Plan#F2`. | Un artefacto se corrige **reescribiendo en el sitio, no añadiendo**. Al reescribir se comprueba además que ningún criterio de salida del propio artefacto quede contradicho por la versión que sobrevive: el plan que exige un roadmap de ocho iteraciones y conserva el de siete incumple su propio criterio E7. |
-| Justificación vencida o cita de un estado que caduca | Una frase da por pendiente algo que ya se produjo, por preservado algo que el ledger alcanza, o fija un identificador de ejecución, de commit o de PR que cambia en cada corrida. Son las formas de `Test Evaluation Summary#F1`, de `Risk List#F2` y de la mitad de `Iteration Plan#F2` de la lente de gestión. | Una justificación se comprueba contra el **ledger de hallazgos y el grafo de traza**, no contra la memoria de la iteración anterior; y un documento remite a **la CI o al tracker del proyecto**, nunca a un identificador de ejecución concreto. |
+| Tabla derivada que contradice su propia decisión | Una tabla de resumen, de mecanismos o de rendimiento describe un comportamiento distinto del que una decisión del mismo documento fija. Es la forma de `SAD#F5`: la fila de «Size and Performance» atribuye a la ruta de fichar una escritura que ADR-004 declara inexistente, mientras otras cuatro secciones del mismo documento la describen correctamente. | Toda tabla derivada se relee **contra la decisión, no contra el párrafo vecino**. La tabla se deriva de la decisión, nunca al revés. Una corrección que se limita a la prosa deja la tabla contradiciendo la decisión en la sección que el consumidor consulta para dimensionar. |
+| Dos versiones de la misma sección vigentes a la vez | El artefacto acumula dos roadmap, dos planes finos o dos totales de la misma cifra, cada uno con su propia justificación. Es la forma de `Iteration Plan#F2`. | Un artefacto se corrige **reescribiendo en el sitio, no añadiendo**. Al reescribir se comprueba además que ningún criterio de salida del propio artefacto quede contradicho por la versión que sobrevive: un plan que exige un roadmap de ocho iteraciones y conserva el de siete incumple su propio criterio de salida. |
+| Justificación vencida o cita de un estado que caduca | Una frase da por pendiente algo que ya se produjo, por preservado algo que el ledger alcanza, o fija un identificador de ejecución, de commit o de PR que cambia en cada corrida. Es la forma de `Test Evaluation Summary#F1`, de `Risk List#F2` y de una de las dos claves `Iteration Plan#F2`. | Una justificación se comprueba contra el **ledger de hallazgos y el grafo de traza**, no contra la memoria de la iteración anterior; y un documento remite a **la CI o al tracker del proyecto**, nunca a un identificador de ejecución concreto. |
 
 ```plantuml
 @startuml
@@ -541,14 +541,14 @@ partition "3. Identificadores externos y justificaciones" {
 stop
 
 note right
-  Evidencia: los tres defectos abiertos del hito LCO
-  son de estas tres clases. La comprobacion previa
-  de este documento ya cubria familias inventadas,
-  estado ajeno y aristas en sospecha; no cubria
-  ninguna de estas tres.
+  Evidencia de la que sale la regla: la revision del
+  hito LCO registro defectos de estas tres clases.
+  La comprobacion previa de este documento ya cubria
+  familias inventadas, estado ajeno y aristas en
+  sospecha; no cubria ninguna de estas tres.
 end note
 @enduml
 ```
 
-**Por qué esta regla es del proceso y no del Project Manager, del Software Architect ni del Test Manager.** La corrección de cada uno de esos defectos es de su dueño y consta donde consta. Lo que este documento fija es la comprobación que **todo rol** aplica antes de persistir, y la razón es empírica: los tres defectos nacieron del mismo modo —una corrección que se verificó contra su propia prosa y no contra el artefacto que manda sobre ella— y ninguno de los tres exige una decisión de alcance. Es la clase de gasto que la política de medición de este documento trata como señal: sin esta regla, el mismo defecto se repara una iteración y reaparece en la siguiente con otro objeto.
+**Por qué esta regla es del proceso y no del Project Manager, del Software Architect ni del Test Manager.** La corrección de cada uno de esos defectos es de su dueño y consta donde consta; este documento no la replica ni afirma su estado. Lo que fija es la comprobación que **todo rol** aplica antes de persistir, y la razón es empírica: los tres defectos nacieron del mismo modo —una corrección verificada contra su propia prosa y no contra el artefacto que manda sobre ella— y ninguno exige una decisión de alcance. Es la clase de gasto que la política de medición de este documento trata como señal: sin esta regla, el mismo defecto se repara en una iteración y reaparece en la siguiente con otro objeto.
 
