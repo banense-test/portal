@@ -1,43 +1,50 @@
 ## Document Control
 - **Phase:** Inception
-- **Status:** Plan fino vigente de Inception iteración 3 — el plan que asigna el trabajo con que se solicitan los dos Major y el Minor abiertos del hito LCO
-- **Milestone Target:** LCO — no alcanzado. Este documento planifica y acota; no concede la sanción ni emite el veredicto de hito, que son del stakeholder y del ReviewCoordinator respectivamente
+- **Status:** Plan vigente para Inception iteración 4 — un solo roadmap y un solo plan fino; la sanción de hito no se presume
+- **Milestone Target:** LCO — no alcanzado; el veredicto es del ReviewCoordinator y este plan no lo declara
 
 ## Iteration Objectives
-**Iteración en curso: Inception, iteración 3.** En Inception el incremento verificable es el **baseline de requisitos, la lista de riesgos clasificada y la arquitectura candidata**; esta iteración no entrega código ejecutable y no lo pretende.
+**Iteración que este plan gobierna: Inception, iteración 4.** En Inception el incremento verificable es el **baseline de requisitos, la lista de riesgos clasificada y la arquitectura candidata**; la iteración no entrega código ejecutable y no lo pretende.
 
 Los objetivos, en el orden en que se persiguen:
 
 | # | Objetivo | Por qué en esta iteración y no después |
 |---|---|---|
-| O1 | Asignar ítem de trabajo y criterio de salida verificable a todo defecto que el ledger del hito registre sobre un artefacto del baseline, y no declarar preservado nada que ese registro alcance | Es la lección que la fase anterior pagó: un plan que se escribe sin releer el registro puede cumplir todos sus criterios con defectos abiertos sobre los artefactos que declara preservados. La condición de cierre de `Iteration Plan#F2` es exactamente este objetivo |
-| O2 | Confirmar por escrito, caso por caso, que UC-001, UC-004, UC-008 y UC-009 siguen describiendo el componente que hoy los realiza, y remitir a la lente que lo sostiene la retirada del marcador de sospecha de sus cuatro aristas | Es el trabajo que O1 asigna y la condición de cierre de `Use-Case Model#F1`. Mientras las aristas sigan en revisión, la especificación que Elaboration It-1 hereda descansa sobre una descripción que cambió sin contraste |
-| O3 | Sostener sin reescritura exactamente los artefactos que ningún defecto del ledger alcanza: Development Case, Vision, Supplementary Specification, Software Architecture Document, Test Evaluation Summary y Change Request | Reescribir lo que no tiene defecto es retrabajo y contamina el historial. El principio acumulativo de RUP exige evolucionar donde hay defecto y preservar donde no lo hay; y exige aplicar la segunda mitad sólo a lo que de verdad no está alcanzado |
+| O1 | Corregir sobre su propia escritura los dos defectos que la revisión alcanza sobre este plan: una sola sección de roadmap y una sola de plan fino vigentes, y una tabla de cabecera que cubre las claves del ledger de la revisión que lo somete | La fase ha necesitado tres iteraciones porque cada ronda de corrección produjo defectos vecinos sobre los documentos que se leen enteros. Los dos Major de hoy están en este documento y aquí se cierran |
+| O2 | Asignar ítem de trabajo y criterio de salida verificable a toda clave que el ledger del hito registre sobre un artefacto del baseline, y no apoyar ninguna afirmación de preservación en ese registro | Un plan que se escribe contra el ledger de la revisión anterior se cumple entero con defectos abiertos sobre los artefactos que declara preservados. Es la causa de los dos Major de hoy |
+| O3 | Corregir la contradicción entre una tabla de resumen del Software Architecture Document y la decisión que resume, y barrer toda tabla del documento con el mismo contraste | El Test Evaluation Summary ya construyó su criterio de entrada contra la versión correcta de la decisión; la tabla que se consulta para dimensionar ofrece la incorrecta |
 | O4 | Sostener el entorno de build, las estrategias de ramas y despliegue y el ledger de Change Request sobre el baseline | Un baseline que no compila y no tiene estrategia de integración no es un baseline: la revisión de hito se celebra sobre el repositorio, no sobre los documentos solos |
 | O5 | Volver a someter la sanción de hito sobre la evidencia de esta iteración | La sanción no se presume por haber corregido los defectos: se solicita de nuevo y su veredicto lo emite el ReviewCoordinator. Es la condición de entrada de Elaboration It-1 |
 
-**Lo que la iteración recibe como trabajo, y por tanto lo que este plan asigna.** El ledger del hito es el único registro del estado de los defectos; este plan los cita por identificador, les asigna ítem de trabajo y enuncia la condición que los cierra como propiedad del contenido del artefacto. Ningún defecto que ese registro alcance sobre un artefacto del baseline queda sin ítem en este plan.
+**Lo que la iteración recibe como trabajo.** El ledger del hito es el único registro del estado de los defectos; este plan los cita por identificador, les asigna ítem de trabajo y enuncia la condición que los cierra como propiedad del contenido del artefacto. **El estado de cada clave vive en ese ledger y este plan no lo declara**: enunciar «abierto» o «cerrado» aquí sería sustituir el registro por una afirmación propia.
 
 | Clave | Severidad | Artefacto | Dueño | Ítem que lo atiende | Criterio que lo verifica |
 |---|---|---|---|---|---|
-| `Use-Case Model#F1` | Major | Use-Case Model | System Analyst | 2 | E2 |
-| `Iteration Plan#F2` | Major | Iteration Plan | Project Manager | 4 y 5 | E3 |
-| `Iteration Plan#F1` | Minor | Iteration Plan | Project Manager | 5 | E4 |
+| `SAD#F5` | Major | Software Architecture Document | Software Architect | 4 | E6 |
+| `Iteration Plan#F2` (lente técnica) | Major | Iteration Plan | Project Manager | 1 y 2 | E3 |
+| `Iteration Plan#F2` (lente de gestión) | Major | Iteration Plan | Project Manager | 1 y 2 | E4 |
+| `Test Evaluation Summary#F1` | Minor | Test Evaluation Summary | Test Manager | 8 | E7 |
+| `Risk List#F2` | Minor | Risk List | Project Manager | 1 | E5 |
+| `Development Case#F1` | Info | Development Case | Process Engineer | 3 | — |
+
+Las dos claves `Iteration Plan#F2` son hallazgos de dos lentes sobre el mismo documento con dos objetos distintos, y este plan las atiende con dos criterios distintos: E3 fija la unicidad de roadmap y plan fino, E4 fija la relación entre el plan y el ledger. El Info del Development Case no pide rework y su ítem existe para que la revisión se celebre sobre el baseline completo.
 
 **No es objetivo de esta iteración** implementar ningún caso de uso, ni medir NFR-001, ni verificar ningún criterio de aceptación con un empleado real, ni añadir alcance, ni fijar un presupuesto de tokens (CON-009 lo prohíbe al equipo). Nada del alcance se construye antes de que la arquitectura candidata quede sancionada, y la iteración no compra alcance nuevo: compra el cierre del hito.
 
 ## Plan and Milestones
-### Roadmap grueso — siete iteraciones hasta el Product Release
+### Roadmap grueso — nueve iteraciones hasta el Product Release
 
-El eje del diagrama es el **orden de iteración**, no el calendario: cada tramo ocupa una unidad ordinal porque este sistema no mide la duración de una iteración — mide su gasto en tokens y su tiempo transcurrido, y ninguna fase ha cerrado todavía, así que no existe ninguna cifra medida de fase. La unidad «1 day» es la unidad de trazado que exige el motor del diagrama, no un tamaño estimado de ninguna iteración ni de ningún ítem de trabajo.
+Es el único roadmap del documento. El eje del diagrama es el **orden de iteración**, no el calendario: cada tramo ocupa una unidad ordinal porque este sistema no mide la duración de una iteración — mide su gasto en tokens y su tiempo transcurrido, y ninguna fase ha cerrado todavía, así que no existe ninguna cifra medida de fase. La unidad «1 day» es la unidad de trazado que exige el motor del diagrama, no un tamaño estimado de ninguna iteración ni de ningún ítem de trabajo.
 
 ```plantuml
 @startgantt
-title Portal del Empleado — roadmap: siete iteraciones y sus revisiones de hito. La unidad del eje es un tramo ordinal, no una duracion medida
+title Portal del Empleado — roadmap: nueve iteraciones y sus revisiones de hito. La unidad del eje es un tramo ordinal, no una duracion medida
 hide footbox
 
 [Inception It-1] lasts 1 day
 [Inception It-2] lasts 1 day
+[Inception It-3] lasts 1 day
+[Inception It-4] lasts 1 day
 [Elaboration It-1] lasts 1 day
 [Elaboration It-2] lasts 1 day
 [Construction It-1] lasts 1 day
@@ -45,181 +52,235 @@ hide footbox
 [Transition It-1] lasts 1 day
 
 [Inception It-2] starts at [Inception It-1]'s end
-[Elaboration It-1] starts at [Inception It-2]'s end
+[Inception It-3] starts at [Inception It-2]'s end
+[Inception It-4] starts at [Inception It-3]'s end
+[Elaboration It-1] starts at [Inception It-4]'s end
 [Elaboration It-2] starts at [Elaboration It-1]'s end
 [Construction It-1] starts at [Elaboration It-2]'s end
 [Construction It-2] starts at [Construction It-1]'s end
 [Transition It-1] starts at [Construction It-2]'s end
 
 [Revision LCO It-1] happens at [Inception It-1]'s end
-[Revision LCO It-2 — re-sancion] happens at [Inception It-2]'s end
+[Revision LCO It-2] happens at [Inception It-2]'s end
+[Revision LCO It-3] happens at [Inception It-3]'s end
+[Revision LCO It-4 — cuarta solicitud] happens at [Inception It-4]'s end
 [LCA — revision de hito] happens at [Elaboration It-2]'s end
 [IOC — revision de hito] happens at [Construction It-2]'s end
 [PR — revision de hito] happens at [Transition It-1]'s end
 @endgantt
 ```
 
-**Por qué siete iteraciones y no seis.** El perfil «goma» del proceso reparte iteraciones como Inception 5 %, Elaboration 20 %, Construction 65 %, Transition 10 %. Aplicado a siete iteraciones daría [0,35 · 1,4 · 4,55 · 0,7], que no son iteraciones; redondeado a la regla 6 ± 3 y corregido contra el perfil de riesgo y contra lo ocurrido da lo siguiente. La distribución se justifica por circunstancias, no por simetría, y **es una distribución de número de iteraciones, no de gasto**: el gasto no se reparte por este perfil, se mide, y ninguna fase ha cerrado.
+**Por qué nueve iteraciones.** El perfil «goma» del proceso reparte iteraciones como Inception 5 %, Elaboration 20 %, Construction 65 %, Transition 10 %. Ese perfil es un punto de partida para el **número** de iteraciones, corregido contra el riesgo y contra lo ocurrido; no es un reparto de gasto, que se mide y no se reparte.
 
 | Fase | Iteraciones | Ajuste sobre el perfil | Fundamento |
 |---|---|---|---|
-| Inception | 2 | al alza, no 0,35 | La primera iteración produjo el baseline completo y la revisión de hito **no concedió la sanción de avance**: dos defectos Major y cuatro Minor, todos de lectura de los propios documentos y ninguno de alcance. La fase necesita una iteración que no tenía planificada para corregirlos y volver a someter la sanción. El alcance declarado no se recorta para evitarla: el recurso ante un retraso es otra iteración |
-| Elaboration | 2 | al alza, no 1,4 | Aquí está todo el riesgo real del proyecto: los dos mecanismos que el Development Case marca como estrictos —marca de tiempo del cliente con reintento idempotente (CON-021, CON-022, FR-011) y auditoría de dos juegos de campos (NFR-003)— más la proyección de AD sin copia (CON-012). Además el gate humano de CON-015 llega **antes del cierre de Elaboration**, y su cola se absorbe con otra iteración, no recortando alcance |
-| Construction | 2 | a la baja, no 4,55 | El alcance son 10 casos de uso para 200 empleados en un único destino de despliegue: sin migración (CON-018), sin topología distribuida, sin integración con nóminas, sin app móvil. La superficie de artefactos es pequeña y el código de agente es barato; lo caro es releer la superficie, y con dos iteraciones basta. El riesgo no está aquí: se retiró en Elaboration |
-| Transition | 1 | al alza, no 0,7 | El feedback de la validación humana (CON-015) llega antes del cierre de Elaboration, así que Transition no espera a nadie: lleva las pruebas de aceptación, la documentación de usuario, las notas de entrega y el PR |
-| **Total** | **7** | dentro de 6 ± 3 | Ni menos de 3 (exposición al riesgo insuficiente) ni más de 9 (sobrecarga de proceso) |
+| Inception | 4 | al alza | La fase ha necesitado cuatro iteraciones para llegar a la puerta con sus artefactos en pie. La causa no es alcance inestable —el alcance no se ha movido ni una línea desde que se declaró— sino que cada ronda de corrección sobre documentos que se leen enteros produce defectos vecinos, y cada ronda exige su propia solicitud de sanción. It-1 produjo el baseline; It-2 trabajó los defectos de la primera revisión; It-3 los de la segunda, y su propia corrección produjo dos Major nuevos sobre este plan; It-4 los trabaja. El recurso ante el retraso es otra iteración, nunca alcance recortado |
+| Elaboration | 2 | al alza | Aquí está todo el riesgo real del proyecto: los dos mecanismos que el Development Case marca como estrictos —marca de tiempo del cliente con reintento idempotente (CON-021, CON-022, FR-011) y auditoría de dos juegos de campos (NFR-003)— más la proyección de AD sin copia (CON-012). Además el gate humano de CON-015 llega **antes del cierre de Elaboration**, y su cola se absorbe con otra iteración, no recortando alcance |
+| Construction | 2 | a la baja | El alcance son 10 casos de uso para 200 empleados en un único destino de despliegue: sin migración (CON-018), sin topología distribuida, sin integración con nóminas, sin app móvil. La superficie de artefactos es pequeña y el código de agente es barato; lo caro es releer la superficie, y con dos iteraciones basta. El riesgo no está aquí: se retiró en Elaboration |
+| Transition | 1 | al alza | El feedback de la validación humana (CON-015) llega antes del cierre de Elaboration, así que Transition no espera a nadie: lleva las pruebas de aceptación, la documentación de usuario, las notas de entrega y el PR |
+| **Total** | **9** | en el límite alto de 6 ± 3 | Ni menos de 3 (exposición al riesgo insuficiente) ni más de 9 (sobrecarga de proceso). Nueve es el techo de la regla, y se alcanza por corrección de documentos y no por alcance: **una décima iteración de Inception sería sobrecarga de proceso y el remedio pasaría a ser el examen de por qué el baseline no converge**, no otra iteración |
 
-La iteración añadida no compra alcance ni adelanta trabajo de otra fase: compra la corrección de los hallazgos que retienen el hito y una segunda solicitud de sanción. Si la segunda solicitud tampoco se concede, el remedio vuelve a ser otra iteración, nunca alcance recortado.
+Ninguna de las iteraciones añadidas compra alcance ni adelanta trabajo de otra fase: compran el trabajo que cada revisión de hito registra sobre los artefactos del baseline y una nueva solicitud de sanción. Si una solicitud de sanción no se concede, el remedio vuelve a ser otra iteración, nunca alcance recortado ni un tope de gasto.
+
+```plantuml
+@startuml
+title Portal del Empleado — roadmap de nueve iteraciones y la autoridad de cada transicion
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+package "Inception — Objetivos del Ciclo de Vida (LCO)" {
+  class "It-1\nbaseline de requisitos, riesgos y arquitectura" as I1
+  class "It-2\ntrabajo de los defectos de la primera revision" as I2
+  class "It-3\ntrabajo de los defectos de la segunda revision" as I3
+  class "It-4\ntrabajo de los defectos de la tercera revision" as I4
+}
+
+package "Elaboration — Arquitectura del Ciclo de Vida (LCA)" {
+  class "It-1\narquitectura ejecutandose contra sustitutos" as E1
+  class "It-2\nbaseline de arquitectura y revision LCA" as E2
+}
+
+package "Construction — Capacidad Operativa Inicial (IOC)" {
+  class "It-1\ncomponentes de fichaje, noticias y directorio" as C1
+  class "It-2\nintegracion y prueba, revision IOC" as C2
+}
+
+package "Transition — Product Release (PR)" {
+  class "It-1\naceptacion, documentacion y entrega" as T1
+}
+
+class "La sancion que este documento NO concede" as NOSANCTION {
+  autoridad_de_la_sancion : stakeholder, preguntado por el Management Reviewer
+  autoridad_del_veredicto : ReviewCoordinator
+  que_hace_este_documento : planifica, asigna y acota
+}
+
+I1 --> I2
+I2 --> I3
+I3 --> I4
+I4 --> E1 : condicionada a la sancion
+E1 --> E2
+E2 --> C1 : condicionada a la sancion
+C1 --> C2
+C2 --> T1 : condicionada a la sancion
+
+I4 --> NOSANCTION
+E2 --> NOSANCTION
+C2 --> NOSANCTION
+T1 --> NOSANCTION
+
+note bottom of I4
+  Cada solicitud de sancion se hace sobre el baseline
+  corregido. Si no se concede, el remedio es otra
+  iteracion de la misma fase: nunca alcance recortado
+  ni un tope de gasto.
+end note
+
+note bottom of NOSANCTION
+  Nueve iteraciones, dentro de la regla 6 +/- 3.
+  La distribucion es de numero de iteraciones,
+  no de gasto: el gasto se mide, no se reparte.
+end note
+@enduml
+```
 
 ### Hitos y criterios de salida
 
 | Hito | Cierra con | Criterios de salida | Estado |
 |---|---|---|---|
-| **LCO** — Inception It-3 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) Los stakeholders están de acuerdo en el alcance; (2) el proyecto es viable; (3) los riesgos iniciales están identificados y clasificados; (4) existe roadmap de iteraciones con sus revisiones; (5) existe arquitectura candidata y todo requisito declarado tiene elemento que lo realiza en su tabla de traza, con las aristas que un cambio de componente puso en revisión confirmadas contra el componente de hoy | A la espera del veredicto que emite el ReviewCoordinator sobre la evidencia de esta iteración; este documento no declara cerrado ningún hito |
+| **LCO** — Inception It-4 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) Los stakeholders están de acuerdo en el alcance; (2) el proyecto es viable; (3) los riesgos iniciales están identificados y clasificados; (4) existe un único roadmap de iteraciones con sus revisiones y un único plan fino vigente; (5) existe arquitectura candidata, todo requisito declarado tiene elemento que lo realiza en su tabla de traza, y toda tabla de resumen del documento de arquitectura describe el comportamiento que sus propias decisiones fijan | A la espera del veredicto que emite el ReviewCoordinator sobre la evidencia de esta iteración; este documento no declara cerrado ningún hito |
 | **LCA** — Elaboration It-2 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) La arquitectura está ejecutándose contra los sustitutos y sostiene los tres casos de uso significativos; (2) los riesgos R001, R004 y R005 tienen su tratamiento **ejercido** contra un escenario, con la causa de R004 y R005 aceptada y no retirada, y R003 acotado en el Risk List sin mitigación del lado del equipo; (3) el resultado de la validación humana de CON-015 está incorporado como entrada; (4) los 10 casos de uso están especificados; (5) el Design Model fija las dos formas de auditoría y la representación del instante del fichaje | No iniciado |
 | **IOC** — Construction It-2 | Revisión de hito: Reviewer, Management Reviewer, ReviewCoordinator | (1) Los 10 casos de uso están implementados e integrados contra los sustitutos; (2) las pruebas de iteración pasan; (3) NFR-001 se ha medido contra sus umbrales declarados; (4) la documentación de usuario existe | No iniciado |
 | **PR** — Transition It-1 | Revisión de hito: Reviewer, Management Reviewer, ReviewCoordinator | (1) AC-001 a AC-005 verificados; (2) notas de entrega y documentación de usuario final; (3) el ledger de Change Request está cerrado; (4) el stakeholder sanciona la entrega | No iniciado |
 
 Las cuatro revisiones de hito las convoca el ReviewCoordinator y en ellas el Management Reviewer pregunta al stakeholder si confirma lo revisado y si sanciona avanzar. Ningún hito de este documento se declara cerrado aquí: los escribe el ReviewCoordinator.
 
-### Iteración en curso — Inception iteración 2, plan fino
+### Iteración en curso — Inception iteración 4, plan fino
 
-Los ítems de trabajo son las etapas que el proceso ejecuta en Inception, cada una con el rol que la posee. Esta iteración **no rehace el baseline**: lo que ningún hallazgo ni ninguna orden del stakeholder alcanza se preserva tal como está, y el trabajo se concentra en los hallazgos que el ledger del hito registra sobre artefactos del baseline y en volver a someter la sanción. **Ningún ítem de trabajo lleva tamaño**, ni en horas, ni en días, ni en persona-semana, ni en puntos: la fase no tiene gasto medido del que pronosticar, y CON-009 no solo no declara presupuesto en tokens sino que prohíbe al equipo fijar uno. La unidad del eje del diagrama es el orden, no la duración.
+Es el único plan fino del documento. Los ítems de trabajo son las etapas que el proceso ejecuta en Inception, cada una con el rol que la posee. Esta iteración **no rehace el baseline**: lo que ningún defecto alcanza se preserva tal como está, y el trabajo se concentra en lo que el ledger del hito registra sobre artefactos del baseline y en volver a someter la sanción. **Ningún ítem de trabajo lleva tamaño**, ni en horas, ni en días, ni en persona-semana, ni en puntos: la fase no tiene gasto medido del que pronosticar, y CON-009 no solo no declara presupuesto en tokens sino que prohíbe al equipo fijar uno. La unidad del eje del diagrama es el orden, no la duración.
 
 ```plantuml
 @startgantt
-title Inception iteracion 2 — plan fino: items de trabajo y propietario, en orden. La unidad del eje es un tramo ordinal, no una duracion medida
+title Inception iteracion 4 — plan fino: items de trabajo en orden, con su propietario. La unidad del eje es un tramo ordinal, no una duracion medida
 hide footbox
 
-[Process Engineer — Development Case] lasts 1 day
-[System Analyst — Use-Case Model#F1: confirmacion por caso de uso] lasts 1 day
-[System Analyst — Vision y Supplementary Specification preservados] lasts 1 day
-[Project Manager — Iteration Plan#F1 y #F2, Risk List] lasts 1 day
-[Software Architect — SAD#F1 Major y SAD#F2 a SAD#F4] lasts 1 day
-[Integrator — entorno de build] lasts 1 day
-[Test Manager — Test Evaluation Summary] lasts 1 day
-[Deployment Manager — estrategia de despliegue] lasts 1 day
-[Configuration Manager — estrategia de ramas] lasts 1 day
-[Change Control Manager — Change Request] lasts 1 day
-[Revision LCO It-2 — re-sancion] lasts 1 day
+[01 Project Manager — un solo roadmap y un solo plan fino] lasts 1 day
+[02 Project Manager — cabecera contra el ledger de esta revision] lasts 1 day
+[03 Process Engineer — Development Case] lasts 1 day
+[04 System Analyst — baseline de requisitos sin trabajo pedido] lasts 1 day
+[05 Software Architect — SAD F5 y barrido de las tablas de resumen] lasts 1 day
+[06 Integrator — entorno de build sostenido] lasts 1 day
+[07 Test Manager — Test Evaluation Summary] lasts 1 day
+[08 Deployment Manager — estrategia de despliegue] lasts 1 day
+[09 Configuration Manager — estrategia de ramas] lasts 1 day
+[10 Change Control Manager — Change Request] lasts 1 day
+[11 Revision de hito LCO — cuarta solicitud de sancion] lasts 1 day
 
-[System Analyst — Use-Case Model#F1: confirmacion por caso de uso] starts at [Process Engineer — Development Case]'s end
-[System Analyst — Vision y Supplementary Specification preservados] starts at [System Analyst — Use-Case Model#F1: confirmacion por caso de uso]'s end
-[Project Manager — Iteration Plan#F1 y #F2, Risk List] starts at [System Analyst — Vision y Supplementary Specification preservados]'s end
-[Software Architect — SAD#F1 Major y SAD#F2 a SAD#F4] starts at [Project Manager — Iteration Plan#F1 y #F2, Risk List]'s end
-[Integrator — entorno de build] starts at [Software Architect — SAD#F1 Major y SAD#F2 a SAD#F4]'s end
-[Test Manager — Test Evaluation Summary] starts at [Integrator — entorno de build]'s end
-[Deployment Manager — estrategia de despliegue] starts at [Integrator — entorno de build]'s end
-[Configuration Manager — estrategia de ramas] starts at [Test Manager — Test Evaluation Summary]'s end
-[Change Control Manager — Change Request] starts at [Configuration Manager — estrategia de ramas]'s end
-[Revision LCO It-2 — re-sancion] starts at [Change Control Manager — Change Request]'s end
+[02 Project Manager — cabecera contra el ledger de esta revision] starts at [01 Project Manager — un solo roadmap y un solo plan fino]'s end
+[03 Process Engineer — Development Case] starts at [02 Project Manager — cabecera contra el ledger de esta revision]'s end
+[04 System Analyst — baseline de requisitos sin trabajo pedido] starts at [03 Process Engineer — Development Case]'s end
+[05 Software Architect — SAD F5 y barrido de las tablas de resumen] starts at [04 System Analyst — baseline de requisitos sin trabajo pedido]'s end
+[06 Integrator — entorno de build sostenido] starts at [05 Software Architect — SAD F5 y barrido de las tablas de resumen]'s end
+[07 Test Manager — Test Evaluation Summary] starts at [06 Integrator — entorno de build sostenido]'s end
+[08 Deployment Manager — estrategia de despliegue] starts at [06 Integrator — entorno de build sostenido]'s end
+[09 Configuration Manager — estrategia de ramas] starts at [07 Test Manager — Test Evaluation Summary]'s end
+[10 Change Control Manager — Change Request] starts at [09 Configuration Manager — estrategia de ramas]'s end
+[11 Revision de hito LCO — cuarta solicitud de sancion] starts at [10 Change Control Manager — Change Request]'s end
 @endgantt
 ```
 
 | # | Ítem de trabajo | Propietario | Produce | Atiende | Depende de |
 |---|---|---|---|---|---|
-| 1 | Development Case en vigor — sin delta nuevo | Process Engineer | Development Case; `docs/CONTRIBUTING.md` | — | — |
-| 2 | Confirmación caso por caso de `UC-001`, `UC-004`, `UC-008` y `UC-009` contra el COMP-004 que el Software Architecture Document declara, con el marcador de sospecha retirado de las cuatro aristas del grafo de traza | System Analyst | Use-Case Model | `Use-Case Model#F1` | 1 |
-| 3 | Vision y Supplementary Specification sostenidos sin reescritura | System Analyst | Vision · Supplementary Specification | — | 2 |
-| 4 | Plan fino con el ítem que cierra `Use-Case Model#F1` y su criterio de salida; objetivo de preservación acotado a lo que ningún hallazgo alcanza; cita del identificador en lugar de la afirmación de estado | Project Manager | **este** Iteration Plan | `Iteration Plan#F2` · `Iteration Plan#F1` | 3 |
-| 5 | Condición de cierre de `SAD#F1` y de `SAD#F2`, `SAD#F3`, `SAD#F4` en el Software Architecture Document | Software Architect | Software Architecture Document | `SAD#F1` · `SAD#F2` · `SAD#F3` · `SAD#F4` | 4 |
-| 6 | Entorno de build sostenido | Integrator | Implementation Model en el SCM | — | 5 |
-| 7 | Plan de prueba de la iteración | Test Manager | Test Evaluation Summary | — | 6 |
+| 1 | Retirar la sección de roadmap y la de plan fino que no rigen: queda una sola de cada, la de nueve iteraciones y la de Inception It-4 | Project Manager | **este** Iteration Plan | `Iteration Plan#F2` (técnica) · `Risk List#F2` | — |
+| 2 | Escribir la tabla de cabecera de objetivos contra el ledger de la revisión que somete el plan, con ítem y criterio de salida por clave, y enunciar el objetivo de preservación como criterio y no como inventario de artefactos | Project Manager | **este** Iteration Plan | `Iteration Plan#F2` (gestión) | 1 |
+| 3 | Development Case en vigor — sin delta pedido | Process Engineer | Development Case; `docs/CONTRIBUTING.md` | `Development Case#F1` (Info) | 2 |
+| 4 | Baseline de requisitos sostenido sin reescritura: Vision, Use-Case Model y Supplementary Specification | System Analyst | Vision · Use-Case Model · Supplementary Specification | — | 3 |
+| 5 | Corregir la fila «Operación de fichar» de la tabla «Size and Performance» para que describa una sola escritura, conforme a ADR-004, y barrer las demás tablas de resumen del documento contra la decisión que cada una resume | Software Architect | Software Architecture Document | `SAD#F5` | 4 |
+| 6 | Entorno de build sostenido y en verde | Integrator | Implementation Model en el SCM | — | 5 |
+| 7 | Test Evaluation Summary: criterio de entrada que no dé por pendiente lo ya confirmado, y cita de la ejecución de CI vigente o remisión a ella por identificador del proyecto | Test Manager | Test Evaluation Summary | `Test Evaluation Summary#F1` | 6 |
 | 7 bis | Estrategia de despliegue sostenida | Deployment Manager | `docs/DEPLOYMENT_STRATEGY.md` | — | 6 |
 | 8 | Estrategia de ramas sostenida | Configuration Manager | `docs/BRANCHING_STRATEGY.md` | — | 7 |
 | 8 bis | Gestión de Change Request | Change Control Manager | Change Request | — | 8 |
-| 9 | Revisión de hito LCO — re-sanción | Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | veredicto de hito; hallazgos en el Review Record | — | 8 bis |
+| 9 | Revisión de hito LCO — cuarta solicitud de sanción | Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | veredicto de hito; hallazgos en el Review Record | — | 8 bis |
 
-**Los ítems 2 y 4 son el mismo trabajo en dos mitades y se cierran juntos.** El ítem 4 asigna el trabajo y el ítem 2 es el trabajo: corregir solo el plan deja un criterio de salida que exige algo que nadie ha hecho, y corregir solo el modelo deja el plan describiendo como preservado lo que ya cambió. El ítem 5 conserva su lugar porque la corrección del Software Architecture Document es la que puso las cuatro aristas en sospecha y su verificación es la entrada del ítem 2.
+**Los ítems 1 y 2 se ejecutan sobre este mismo documento y en ese orden.** El ítem 1 deja una sola versión vigente; el ítem 2 la llena con el ledger de la revisión que la somete. Hacerlos al revés deja una cabecera correcta en un documento que declara dos roadmaps, y hacerlos leyendo el ledger anterior es exactamente lo que produjo los dos Major de hoy.
 
-Los ítems 7, 7 bis, 8 y 8 bis no tienen defecto que corregir y se ejecutan para que la revisión de hito se celebre sobre el baseline completo, no sobre un subconjunto.
+**El ítem 5 barre, no parchea.** Corregir una celda y dejar el resto sin contraste repetiría el defecto en otro sitio: una tabla de resumen que contradice la decisión que resume es una clase de defecto, no una errata.
+
+Los ítems 3, 4, 6, 7 bis, 8 y 8 bis no tienen defecto que corregir y se ejecutan para que la revisión de hito se celebre sobre el baseline completo y en pie, no sobre un subconjunto.
 
 **Cadena crítica de la iteración.** Los tramos son las etapas de agente que van en serie desde el inicio de la iteración hasta la puerta. Ninguno lleva cifra de gasto de esta iteración: el gasto medido se registra en la Iteration Assessment cuando la fase cierre.
 
 ```plantuml
 @startuml
-title Inception iteracion 2 — cadena critica: tramos de agente secuenciales hasta la puerta de re-sancion LCO
+title Inception iteracion 4 — cadena critica: tramos de agente secuenciales hasta la puerta de sancion LCO
 skinparam ActivityBackgroundColor #F5F5F5
 skinparam ActivityDiamondBackgroundColor #FDF6E3
 skinparam shadowing false
 
 start
-:Baseline de Inception iteracion 1
-con los hallazgos del hito registrados;
+:Baseline de Inception iteracion 3;
 note right
-  Punto de partida: la sancion de avance
-  se nego en la revision LCO de It-1.
-  Nada se reabre salvo lo que un hallazgo
-  o una orden del stakeholder alcanza.
+  Punto de partida: la sancion se ha negado
+  tres veces. Nada se reabre salvo lo que el
+  ledger del hito alcanza.
 end note
 
-partition "Tramo 1 — Environment (High)" {
-  :Process Engineer
-  Development Case — sin delta pedido;
+partition "Tramo 1 — Project Management: el plan se corrige sobre su propia escritura" {
+  :Project Manager — un solo roadmap y un solo plan fino, sin seccion duplicada;
+  :Project Manager — toda clave del ledger con item y criterio, y ninguna afirmacion declara preservado un artefacto apoyandose en el ledger;
+  :Project Manager — Risk List: la justificacion de la escala no reproduce el total de iteraciones del plan;
 }
 
-partition "Tramo 2 — Requirements (Critical)" {
-  :System Analyst
-  Use-Case Model — Use-Case Model#F1:
-  confirmacion caso por caso de
-  UC-001, UC-004, UC-008 y UC-009
-  contra el COMP-004 declarado en el SAD;
-  :System Analyst
-  Vision y Supplementary Specification sostenidos;
+partition "Tramo 2 — Environment (High)" {
+  :Process Engineer — Development Case sin delta pedido;
 }
 
-partition "Tramo 3 — Project Management (High)" {
-  :Project Manager
-  Iteration Plan — Iteration Plan#F1 y #F2
-  Risk List — sin correccion pedida;
+partition "Tramo 3 — Requirements (Critical)" {
+  :System Analyst — Vision, Use-Case Model y Supplementary Specification sin trabajo pedido;
 }
 
 partition "Tramo 4 — Analysis & Design (Medium)" {
-  :Software Architect
-  condicion de cierre de SAD#F1 y de
-  SAD#F2 · SAD#F3 · SAD#F4;
+  :Software Architect — la fila de Size and Performance describe una sola escritura en la ruta de fichar;
+  :Software Architect — barrido de toda tabla de resumen contra la decision que resume;
 }
 
 partition "Tramo 5 — Implementation (Medium)" {
-  :Integrator
-  entorno de build — Implementation Model en el SCM;
+  :Integrator — entorno de build: Implementation Model en el SCM;
 }
 
 partition "Tramo 6 — Test (Low) y Deployment (Low)" {
   fork
-    :Test Manager
-    Test Evaluation Summary;
+    :Test Manager — Test Evaluation Summary con criterio de entrada y cita de CI vigentes;
   fork again
-    :Deployment Manager
-    docs/DEPLOYMENT_STRATEGY.md;
+    :Deployment Manager — docs/DEPLOYMENT_STRATEGY.md;
   end fork
 }
 
 partition "Tramo 7 — Configuration & Change Management (Medium)" {
   fork
-    :Configuration Manager
-    docs/BRANCHING_STRATEGY.md;
+    :Configuration Manager — docs/BRANCHING_STRATEGY.md;
   fork again
-    :Change Control Manager
-    Change Request;
+    :Change Control Manager — Change Request;
   end fork
 }
 
-partition "Puerta — revision de hito LCO, re-sancion" {
+partition "Puerta — revision de hito LCO, cuarta solicitud" {
   :Reviewer;
   :Business Reviewer;
   :Management Reviewer;
   :ReviewCoordinator;
 }
 
-:Re-sancion evaluada por el stakeholder;
+:Sancion evaluada por el stakeholder;
 note right
-  Ningun tramo lleva cifra de gasto de
-  esta iteracion: la fase no ha cerrado y
-  su gasto medido se registra en la
-  Iteration Assessment cuando cierre.
-  La puerta humana CON-015 no aparece:
-  no es trabajo del equipo.
+  Ningun tramo lleva cifra de gasto de esta
+  iteracion: la fase no ha cerrado y su gasto
+  medido se registra en la Iteration Assessment
+  cuando cierre. La puerta humana CON-015 no
+  aparece: no es trabajo del equipo.
 end note
 stop
 @enduml
@@ -238,7 +299,7 @@ El alcance declarado no se recorta ni se aplaza para caber en una estimación: s
 
 ### Iteración siguiente, en construcción — Elaboration iteración 1
 
-Se enuncia en grueso; su plan fino se escribe cuando la sanción de hito abra la fase. Planificarla en detalle ahora sería especulación: no hay arquitectura sancionada ni gasto medido de fase.
+Se enuncia en grueso; su plan fino se escribe cuando la sanción de hito abra la fase, y se escribe **después de leer el ledger de la revisión que la sanciona**. Planificarla en detalle ahora sería especulación: no hay arquitectura sancionada ni gasto medido de fase.
 
 **Objetivo:** que la arquitectura empiece a ejecutarse contra los sustitutos, sosteniendo los tres casos de uso arquitectónicamente significativos. **Casos de uso:** UC-001 (el mecanismo de marca de tiempo del cliente y el reintento idempotente), UC-003 (la proyección de AD sin copia, con los huecos de R001 a la vista) y UC-009 (la forma del rastro de auditoría que NFR-003 exige). La selección es por significación arquitectónica y no cambia.
 
@@ -253,343 +314,11 @@ Se enuncia en grueso; su plan fino se escribe cuando la sanción de hito abra la
 
 **Los dos Moderate que Elaboration It-1 evita por decisión de diseño.** R006 (un molde único de auditoría para dos juegos de campos) y R007 (la hora local ambigua del cambio de hora de octubre) se evitan en la etapa **Designer — Design Model**: allí se fijan las dos formas de registro de auditoría y la representación del instante sin ambigüedad, que es el trabajo que retira la causa de cada uno. R002 y R008 son Moderate aceptados o evitados por trazabilidad y no son objeto de esta iteración.
 
-**Condición de entrada, no un ítem de trabajo.** Elaboration It-1 no se abre hasta que la sanción se conceda. El criterio de salida LCO (5) depende de que todo requisito declarado tenga elemento que lo realice en la tabla de traza y de que las aristas que un cambio de componente puso en revisión estén confirmadas contra el componente de hoy; construir sobre una tabla en revisión es construir sobre una promesa. La sanción de hito es la única transición que abre la fase.
+**Condición de entrada, no un ítem de trabajo.** Elaboration It-1 no se abre hasta que la sanción se conceda. Construir sobre un baseline que la revisión alcanza es construir sobre una promesa. La sanción de hito es la única transición que abre la fase.
 
-**Lo que Elaboration It-1 hará primero en su propio plan fino, y esta iteración lo deja escrito como regla.** Escribe su plan fino después de leer el ledger de hallazgos, y asigna ítem de trabajo y criterio de salida a todo defecto que encuentre abierto. Es la lección de esta fase: el rework que cierra un defecto puede producir el siguiente, y un plan que se escribe sin releer el registro puede cumplirse entero con defectos abiertos. Por eso el criterio E3 de esta iteración no enuncia «asignar trabajo a los defectos conocidos» sino «ninguna afirmación de este plan describe como preservado un artefacto que un defecto abierto alcanza», que es la propiedad que sobrevive a que aparezcan defectos nuevos.
+### Criterios de aceptación declarados y su iteración
 
-### Roadmap grueso — ocho iteraciones hasta el Product Release
-
-El eje del diagrama es el **orden de iteración**, no el calendario: cada tramo ocupa una unidad ordinal porque este sistema no mide la duración de una iteración — mide su gasto en tokens y su tiempo transcurrido, y ninguna fase ha cerrado todavía, así que no existe ninguna cifra medida de fase desde la que pronosticar. La unidad «1 day» es la unidad de trazado que exige el motor del diagrama, no un tamaño estimado de ninguna iteración ni de ningún ítem de trabajo.
-
-```plantuml
-@startgantt
-title Portal del Empleado — roadmap: ocho iteraciones y sus revisiones de hito. La unidad del eje es un tramo ordinal, no una duracion medida
-hide footbox
-
-[Inception It-1] lasts 1 day
-[Inception It-2] lasts 1 day
-[Inception It-3] lasts 1 day
-[Elaboration It-1] lasts 1 day
-[Elaboration It-2] lasts 1 day
-[Construction It-1] lasts 1 day
-[Construction It-2] lasts 1 day
-[Transition It-1] lasts 1 day
-
-[Inception It-2] starts at [Inception It-1]'s end
-[Inception It-3] starts at [Inception It-2]'s end
-[Elaboration It-1] starts at [Inception It-3]'s end
-[Elaboration It-2] starts at [Elaboration It-1]'s end
-[Construction It-1] starts at [Elaboration It-2]'s end
-[Construction It-2] starts at [Construction It-1]'s end
-[Transition It-1] starts at [Construction It-2]'s end
-
-[Revision LCO It-1] happens at [Inception It-1]'s end
-[Revision LCO It-2] happens at [Inception It-2]'s end
-[LCO It-3 — re-sancion] happens at [Inception It-3]'s end
-[LCA — revision de hito] happens at [Elaboration It-2]'s end
-[IOC — revision de hito] happens at [Construction It-2]'s end
-[PR — revision de hito] happens at [Transition It-1]'s end
-@endgantt
-```
-
-**Por qué ocho iteraciones y no siete.** El perfil «goma» del proceso reparte iteraciones como Inception 5 %, Elaboration 20 %, Construction 65 %, Transition 10 %. Ese perfil es un punto de partida para el **número** de iteraciones, corregido contra el riesgo y contra lo ocurrido; no es un reparto de gasto, que se mide y no se reparte.
-
-| Fase | Iteraciones | Ajuste sobre el perfil | Fundamento |
-|---|---|---|---|
-| Inception | 3 | al alza | La fase ha necesitado tres iteraciones para llegar a la puerta con sus artefactos en pie. La causa no es alcance inestable —el alcance no se ha movido ni una línea desde que se declaró— sino que cada ronda de corrección sobre documentos que se leen enteros produce defectos vecinos, y cada ronda exige su propia solicitud de sanción. It-1 produjo el baseline; It-2 trabajó los defectos que la primera revisión registró; It-3 trabaja los que la segunda registró. El recurso ante el retraso es otra iteración, nunca alcance recortado |
-| Elaboration | 2 | al alza | Aquí está todo el riesgo real del proyecto: los dos mecanismos que el Development Case marca como estrictos —marca de tiempo del cliente con reintento idempotente (CON-021, CON-022, FR-011) y auditoría de dos juegos de campos (NFR-003)— más la proyección de AD sin copia (CON-012). Además el gate humano de CON-015 llega **antes del cierre de Elaboration**, y su cola se absorbe con otra iteración, no recortando alcance |
-| Construction | 2 | a la baja | El alcance son 10 casos de uso para 200 empleados en un único destino de despliegue: sin migración (CON-018), sin topología distribuida, sin integración con nóminas, sin app móvil. La superficie de artefactos es pequeña y el código de agente es barato; lo caro es releer la superficie, y con dos iteraciones basta. El riesgo no está aquí: se retiró en Elaboration |
-| Transition | 1 | al alza | El feedback de la validación humana (CON-015) llega antes del cierre de Elaboration, así que Transition no espera a nadie: lleva las pruebas de aceptación, la documentación de usuario, las notas de entrega y el PR |
-| **Total** | **8** | dentro de 6 ± 3 | Ni menos de 3 (exposición al riesgo insuficiente) ni más de 9 (sobrecarga de proceso) |
-
-Ninguna de las iteraciones añadidas compra alcance ni adelanta trabajo de otra fase: compran el trabajo que cada revisión de hito registra sobre los artefactos del baseline y una nueva solicitud de sanción. Si una solicitud de sanción no se concede, el remedio vuelve a ser otra iteración, nunca alcance recortado ni un tope de gasto.
-
-```plantuml
-@startuml
-title Portal del Empleado — roadmap de ocho iteraciones y la autoridad de cada transicion
-hide empty members
-skinparam classAttributeIconSize 0
-skinparam shadowing false
-skinparam packageStyle rectangle
-
-package "Inception — Objetivos del Ciclo de Vida (LCO)" {
-  class "It-1\nbaseline de requisitos, riesgos y arquitectura" as I1
-  class "It-2\ntrabajo de los defectos de la primera revision" as I2
-  class "It-3\ntrabajo de los defectos de la segunda revision" as I3
-}
-
-package "Elaboration — Arquitectura del Ciclo de Vida (LCA)" {
-  class "It-1\narquitectura ejecutandose contra sustitutos" as E1
-  class "It-2\nbaseline de arquitectura · revision LCA" as E2
-}
-
-package "Construction — Capacidad Operativa Inicial (IOC)" {
-  class "It-1\ncomponentes de fichaje, noticias y directorio" as C1
-  class "It-2\nintegracion y prueba · revision IOC" as C2
-}
-
-package "Transition — Product Release (PR)" {
-  class "It-1\naceptacion, documentacion y entrega" as T1
-}
-
-class "Transicion que este documento NO concede" as NOSANCTION {
-  autoridad_de_la_sancion : stakeholder, preguntado por el Management Reviewer
-  autoridad_del_veredicto : ReviewCoordinator
-  que_hace_este_documento : planifica, asigna y acota; no concede
-}
-
-I1 --> I2
-I2 --> I3
-I3 --> E1 : condicionada a la sancion
-E1 --> E2
-E2 --> C1 : condicionada a la sancion
-C1 --> C2
-C2 --> T1 : condicionada a la sancion
-
-I3 --> NOSANCTION
-E2 --> NOSANCTION
-C2 --> NOSANCTION
-T1 --> NOSANCTION
-
-note bottom of I3
-  Cada solicitud de sancion se hace sobre el baseline
-  corregido. Si no se concede, el remedio es otra
-  iteracion de la misma fase: nunca alcance recortado
-  ni un tope de gasto.
-end note
-
-note bottom of NOSANCTION
-  Ocho iteraciones, dentro de la regla 6 +/- 3.
-  La distribucion es de numero de iteraciones,
-  no de gasto: el gasto se mide, no se reparte.
-end note
-@enduml
-```
-
-### Iteración en curso — Inception iteración 3, plan fino
-
-Los ítems de trabajo son las etapas que el proceso ejecuta en Inception, cada una con el rol que la posee. Esta iteración **no rehace el baseline**: lo que ningún defecto del ledger alcanza se preserva tal como está, y el trabajo se concentra en lo que ese registro alcanza y en volver a someter la sanción. **Ningún ítem de trabajo lleva tamaño**, ni en horas, ni en días, ni en persona-semana, ni en puntos: la fase no tiene gasto medido del que pronosticar, y CON-009 no solo no declara presupuesto en tokens sino que prohíbe al equipo fijar uno. La unidad del eje del diagrama es el orden, no la duración.
-
-```plantuml
-@startgantt
-title Inception iteracion 3 — plan fino: items de trabajo en orden, con su propietario. La unidad del eje es un tramo ordinal, no una duracion medida
-hide footbox
-
-[01 Process Engineer — Development Case] lasts 1 day
-[02 System Analyst — confirmacion de UC-001 UC-004 UC-008 UC-009 contra su componente] lasts 1 day
-[03 System Analyst — Vision y Supplementary Specification sostenidos] lasts 1 day
-[04 Project Manager — item y criterio de salida que verifican Use-Case Model F1] lasts 1 day
-[05 Project Manager — Iteration Plan F2 y F1: el plan no afirma estado ajeno] lasts 1 day
-[06 Software Architect — SAD sostenido sin revision pedida] lasts 1 day
-[07 Integrator — entorno de build sostenido] lasts 1 day
-[08 Test Manager — Test Evaluation Summary] lasts 1 day
-[09 Deployment Manager — estrategia de despliegue sostenida] lasts 1 day
-[10 Configuration Manager — estrategia de ramas sostenida] lasts 1 day
-[11 Change Control Manager — Change Request] lasts 1 day
-[12 Revision de hito LCO — tercera solicitud de sancion] lasts 1 day
-
-[02 System Analyst — confirmacion de UC-001 UC-004 UC-008 UC-009 contra su componente] starts at [01 Process Engineer — Development Case]'s end
-[03 System Analyst — Vision y Supplementary Specification sostenidos] starts at [02 System Analyst — confirmacion de UC-001 UC-004 UC-008 UC-009 contra su componente]'s end
-[04 Project Manager — item y criterio de salida que verifican Use-Case Model F1] starts at [03 System Analyst — Vision y Supplementary Specification sostenidos]'s end
-[05 Project Manager — Iteration Plan F2 y F1: el plan no afirma estado ajeno] starts at [04 Project Manager — item y criterio de salida que verifican Use-Case Model F1]'s end
-[06 Software Architect — SAD sostenido sin revision pedida] starts at [05 Project Manager — Iteration Plan F2 y F1: el plan no afirma estado ajeno]'s end
-[07 Integrator — entorno de build sostenido] starts at [06 Software Architect — SAD sostenido sin revision pedida]'s end
-[08 Test Manager — Test Evaluation Summary] starts at [07 Integrator — entorno de build sostenido]'s end
-[09 Deployment Manager — estrategia de despliegue sostenida] starts at [07 Integrator — entorno de build sostenido]'s end
-[10 Configuration Manager — estrategia de ramas sostenida] starts at [08 Test Manager — Test Evaluation Summary]'s end
-[11 Change Control Manager — Change Request] starts at [10 Configuration Manager — estrategia de ramas sostenida]'s end
-[12 Revision de hito LCO — tercera solicitud de sancion] starts at [11 Change Control Manager — Change Request]'s end
-@endgantt
-```
-
-| # | Ítem de trabajo | Propietario | Produce | Atiende | Depende de |
-|---|---|---|---|---|---|
-| 1 | Development Case en vigor — sin delta nuevo | Process Engineer | Development Case; `docs/CONTRIBUTING.md` | — | — |
-| 2 | Confirmación escrita, caso por caso, de que `UC-001`, `UC-004`, `UC-008` y `UC-009` siguen describiendo el componente que hoy los realiza —una única escritura por pulsación, sin registro de auditoría en la ruta de fichar—, con la retirada del marcador de sospecha remitida a la lente que lo sostiene | System Analyst | Use-Case Model | `Use-Case Model#F1` | 1 |
-| 3 | Vision y Supplementary Specification sostenidos sin reescritura | System Analyst | Vision · Supplementary Specification | — | 2 |
-| 4 | Condición de cierre de `Use-Case Model#F1` enunciada como propiedad verificable del contenido, con la evidencia que la satisface, y trazada a este plan | Project Manager | **este** Iteration Plan | `Iteration Plan#F2` | 3 |
-| 5 | Reenunciado del objetivo de preservación para que obligue a asignar trabajo a todo defecto registrado, y barrido de toda frase que afirme el estado de un elemento cuyo registro pertenece a otro artefacto | Project Manager | **este** Iteration Plan · Risk List | `Iteration Plan#F2` · `Iteration Plan#F1` | 4 |
-| 6 | Software Architecture Document sostenido: sin revisión pedida, sin reapertura de sus decisiones de arquitectura | Software Architect | Software Architecture Document | — | 5 |
-| 7 | Entorno de build sostenido y en verde | Integrator | Implementation Model en el SCM | — | 6 |
-| 8 | Plan de prueba de la iteración | Test Manager | Test Evaluation Summary | — | 7 |
-| 8 bis | Estrategia de despliegue sostenida | Deployment Manager | `docs/DEPLOYMENT_STRATEGY.md` | — | 7 |
-| 9 | Estrategia de ramas sostenida | Configuration Manager | `docs/BRANCHING_STRATEGY.md` | — | 8 |
-| 9 bis | Gestión de Change Request | Change Control Manager | Change Request | — | 9 |
-| 10 | Revisión de hito LCO — tercera solicitud de sanción | Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | veredicto de hito; hallazgos en el Review Record | — | 9 bis |
-
-**Los ítems 2 y 4 son el mismo trabajo en dos mitades y se cierran juntos.** El ítem 4 enuncia como propiedad verificable la condición que cierra el defecto sobre el Use-Case Model; el ítem 2 es el trabajo que la satisface. Enunciar solo la condición deja un criterio de salida que exige algo que nadie ha hecho; hacer solo la confirmación deja el plan sin el criterio que la verifica en el siguiente hito.
-
-**El ítem 5 se ejecuta sobre este mismo documento y sobre el Risk List en el mismo paso.** El defecto que lo origina no está en un artefacto ajeno: está en cómo este plan habla del estado de elementos cuyo registro vive en el ledger. Se cierra barriendo el plan entero, no corrigiendo una frase, y por eso el ítem lleva su propia condición de cierre como criterio E4.
-
-Los ítems 3, 6, 8, 8 bis, 9 y 9 bis no tienen defecto que corregir y se ejecutan para que la revisión de hito se celebre sobre el baseline completo y en pie, no sobre un subconjunto.
-
-**Cadena crítica de la iteración.** Los tramos son las etapas de agente que van en serie desde el inicio de la iteración hasta la puerta. Ninguno lleva cifra de gasto de esta iteración: el gasto medido se registra en la Iteration Assessment cuando la fase cierre.
-
-```plantuml
-@startuml
-title Inception iteracion 3 — cadena critica: tramos de agente secuenciales hasta la puerta de sancion LCO
-skinparam ActivityBackgroundColor #F5F5F5
-skinparam ActivityDiamondBackgroundColor #FDF6E3
-skinparam shadowing false
-
-start
-:Baseline de Inception iteracion 2;
-note right
-  Punto de partida: la sancion de avance
-  se solicito dos veces y no se concedio.
-  Nada se reabre salvo lo que el ledger
-  del hito alcanza o el stakeholder ordena.
-end note
-
-partition "Tramo 1 — Environment (High)" {
-  :Process Engineer
-  Development Case — sin delta pedido;
-}
-
-partition "Tramo 2 — Requirements (Critical)" {
-  :System Analyst
-  Use-Case Model — confirmacion escrita
-  caso por caso de UC-001, UC-004,
-  UC-008 y UC-009 contra el componente
-  que hoy los realiza;
-  :System Analyst
-  Vision y Supplementary Specification sostenidos;
-}
-
-partition "Tramo 3 — Project Management (High)" {
-  :Project Manager
-  Iteration Plan — item de trabajo y
-  criterio de salida que verifican
-  el cierre de Use-Case Model#F1;
-  :Project Manager
-  ninguna afirmacion del plan describe
-  el estado de un elemento cuyo registro
-  pertenece a otro artefacto;
-}
-
-partition "Tramo 4 — Analysis & Design (Medium)" {
-  :Software Architect
-  Software Architecture Document sostenido;
-}
-
-partition "Tramo 5 — Implementation (Medium)" {
-  :Integrator
-  entorno de build — Implementation Model en el SCM;
-}
-
-partition "Tramo 6 — Test (Low) y Deployment (Low)" {
-  fork
-    :Test Manager
-    Test Evaluation Summary;
-  fork again
-    :Deployment Manager
-    docs/DEPLOYMENT_STRATEGY.md;
-  end fork
-}
-
-partition "Tramo 7 — Configuration & Change Management (Medium)" {
-  fork
-    :Configuration Manager
-    docs/BRANCHING_STRATEGY.md;
-  fork again
-    :Change Control Manager
-    Change Request;
-  end fork
-}
-
-partition "Puerta — revision de hito LCO, tercera solicitud" {
-  :Reviewer;
-  :Business Reviewer;
-  :Management Reviewer;
-  :ReviewCoordinator;
-}
-
-:Sancion evaluada por el stakeholder;
-note right
-  Ningun tramo lleva cifra de gasto de
-  esta iteracion: la fase no ha cerrado y
-  su gasto medido se registra en la
-  Iteration Assessment cuando cierre.
-  La puerta humana CON-015 no aparece:
-  no es trabajo del equipo.
-end note
-stop
-@enduml
-```
-
-## Resources
-El plan se construye sobre el proceso que el motor ejecuta, adaptado por el Development Case. Lo que sigue es el **perfil de agentes por iteración**: qué rol trabaja en qué iteración y qué produce. Un rol aparece en una iteración sólo si el proceso ejecuta su etapa en la fase de esa iteración y el Development Case no lo ha apagado.
-
-| Rol | Inception It-1 | Inception It-2 | Inception It-3 | Elaboration It-1 | Elaboration It-2 | Construction It-1 | Construction It-2 | Transition It-1 |
-|---|---|---|---|---|---|---|---|---|
-| Process Engineer | DC · CONTRIBUTING | DC | DC | DC | DC | DC · CONTRIBUTING | DC | DC · CONTRIBUTING |
-| System Analyst | Vision · UCM · Suppl. Spec | Traza del Use-Case Model: primer rework | **UCM — confirmación escrita, caso por caso, de `UC-001`, `UC-004`, `UC-008` y `UC-009` contra el componente que hoy los realiza** · Vision y Suppl. Spec sostenidos | Use-Case Specification | Use-Case Specification | Use-Case Refinement | Use-Case Refinement | Requirements Closure |
-| Requirements Specifier | — | — | — | Detalle de UC y umbrales NFR | Detalle de UC y umbrales NFR | Requirements Update | Requirements Update | — |
-| User Interface Designer | — | — | — | Storyboard de UC | Storyboard de UC | Boundary classes · mapa de navegación | Boundary classes | — |
-| Software Architect | Arquitectura candidata | Rework de los cuatro defectos del SAD | **SAD sostenido — sin revisión pedida** | Architecture Baseline | Architecture Baseline · gate | Architecture Refinement | Iteration Baseline Review | Design Closure |
-| Designer | — | — | — | Analysis classes · Design Model | Design Model | Design Model | Design Model | Design Model |
-| Database Designer | — | — | — | Data Model en el Design Model | Data Model en el Design Model | Data Model en el Design Model | Data Model en el Design Model | Data Model |
-| Capsule Designer | **no trabaja** (`real-time-system = false`) | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja |
-| Implementer | — | — | — | Executable Architecture | Executable Architecture | Component Implementation | Component Implementation | Defect Resolution |
-| Code Reviewer | — | — | — | Code Review | Code Review | Code Review | Code Review | Code Review (release) |
-| Integrator | Entorno de build | Entorno de build sostenido | Entorno de build sostenido | Architecture Build | Architecture Build | Iteration Build | Iteration Build | Release Build |
-| Test Manager | Test Evaluation Summary | Test Evaluation Summary | Test Evaluation Summary | Test Plan · Test Evaluation Summary | Test Evaluation Summary | Test Evaluation Summary | Test Evaluation Summary | Final Test Evaluation Summary |
-| Test Designer | — | — | — | Test Cases | Test Cases | Test Cases | Test Cases | Acceptance Test Design |
-| Tester | — | — | — | Prueba de arquitectura | Prueba de arquitectura | Test Execution | Test Execution | Acceptance Test Execution |
-| Test Analyst | — | — | — | Coverage Analysis | Coverage Analysis | Test Results Analysis | Test Results Analysis | Final Test Analysis |
-| Deployment Manager | Estrategia de despliegue | Estrategia de despliegue sostenida | Estrategia de despliegue sostenida | Deployment Topology | Deployment Topology | — | — | Production Deployment |
-| Technical Writer | — | — | — | — | — | User Documentation | User Documentation | User Documentation final |
-| Configuration Manager | Estrategia de ramas | Estrategia de ramas sostenida | Estrategia de ramas sostenida | Architecture Baseline | Architecture Baseline | Baseline de la iteración | Baseline de la iteración | Release Baseline |
-| Change Control Manager | Change Request | Change Request | Change Request | Change Control | Change Control | Change Request Management | Change Request Management | Change Request Closure |
-| Project Manager | Iteration Plan · Risk List | Iteration Plan · Risk List · Iteration Assessment | **Iteration Plan · Risk List · Iteration Assessment** — ítem y criterio que verifican `Use-Case Model#F1`, y barrido de toda afirmación de estado ajeno en el plan | Elaboration Planning | Elaboration Planning | Construction Iteration Planning | Construction Iteration Planning | Transition Planning · Closure |
-| Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | Revisión de hito LCO | Revisión de hito LCO | Revisión de hito LCO — tercera solicitud | — | Revisión de hito LCA | — | Revisión de hito IOC | Revisión de hito PR |
-| Business Process Analyst | **no trabaja** (`business-process-led = false`) | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja | no trabaja |
-
-**Lectura del perfil.** El paralelismo se concentra donde no añade coordinación —prueba y despliegue, ramas y control de cambios corren en paralelo dentro de su tramo— y se evita donde la contienda de artefactos lo haría caro: Requirements, Project Management y Analysis & Design van en serie porque cada uno lee entero el artefacto del anterior. Añadir roles en paralelo no adelanta esta iteración: su reloj lo marca la cadena de artefactos, no el número de agentes.
-
-**Por qué Inception It-3 mantiene el reparto y no lo estrecha.** Nueve de los diez roles no tienen defecto que corregir y su paso es de sostenimiento, no de producción: el Design Model no existe todavía y ningún rol de Analysis & Design salvo el Software Architect tiene trabajo. El reparto se mantiene porque la revisión de hito necesita el baseline completo en pie, no porque haya trabajo nuevo que hacer en cada casilla. El trabajo de esta iteración se concentra en dos filas: la del System Analyst, que produce la confirmación de traza, y la de este rol, que enuncia la condición que la verifica y barre de su plan toda afirmación sobre el estado de elementos ajenos.
-
-**Sostenimiento no es preservación declarada.** Las filas marcadas como sostenidas describen lo que el rol hace en esta iteración —mantener en pie su artefacto sin reescribirlo— y no una afirmación sobre el estado de un registro. Cuál de esos artefactos está alcanzado por un defecto lo dice el ledger del hito; este plan no lo declara en ninguna casilla.
-
-**Puertas humanas, fuera del perfil de agentes.** Ninguna de las dos se planifica como recurso ni se le asigna un tramo:
-
-| Puerta | Quién | Cuándo | Cómo se acota |
-|---|---|---|---|
-| Validación contra los sistemas reales (CON-015) | Equipo de Infraestructura (STK-003) con RRHH (STK-001) | Antes del cierre de Elaboration | Acotada en el Risk List como R003: techo de 14 días de cola, sin estimación, sin fecha proyectada. Si se agota el techo, el proceso se suspende y se escala; el remedio es otra iteración |
-| Sanción de hito | Stakeholder, preguntado por el Management Reviewer | En cada revisión de hito | No se cuantifica |
-
-## Use Cases and Scenarios Addressed
-**En esta iteración no se especifica ni se implementa ningún caso de uso, y es deliberado.** Inception iteración 3 no produce incremento funcional: enuncia y satisface la condición de cierre de los defectos que el hito registra sobre el baseline, y vuelve a someter la sanción de avance. La identificación de casos de uso que dejó Inception It-1 no se reabre, y la especificación no se reescribe.
-
-Lo que sí se toca de cuatro de ellos es su **confirmación contra la arquitectura**, y es el trabajo del ítem 2: cuatro aristas `Realizes` quedaron en revisión cuando un cambio del Software Architecture Document cambió lo que hace el componente que realiza esos cuatro casos de uso. No se reescribe su flujo, su precondición ni su postcondición: se verifica que lo escrito siga describiendo el componente que hoy los realiza, y la retirada del marcador de sospecha se remite a la lente que lo sostiene.
-
-| Caso de uso | Origen | Qué hace esta iteración con él | Iteración en que este plan lo implementa |
-|---|---|---|---|
-| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | **Confirmación de traza (ítem 2).** Es uno de los cuatro cuya arista quedó en revisión. Arquitectónicamente significativo: obliga a decidir dónde se sella la marca y cómo se rechaza un duplicado (CON-021, AC-005) | Elaboration It-1 |
-| UC-002 Leer Noticias | FR-004, FR-012 | Nada: su arista no depende del componente que cambió | Construction It-1 |
-| UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | Nada: lo realiza otro componente, cuya descripción no cambió. Arquitectónicamente significativo: obliga a decidir cómo se proyecta un dato que no se copia y qué se muestra cuando falta (CON-012, R001) | Elaboration It-1 |
-| UC-004 Consultar Fichajes — 2 escenarios | FR-001 | **Confirmación de traza (ítem 2).** Su forma escrita hace falta antes de que se detalle el resto, porque es el primero con dos escenarios sobre un mismo proceso | Construction It-1 |
-| UC-005 Publicar Noticia | FR-005, FR-008 | Nada: su arista no depende del componente que cambió | Construction It-1 |
-| UC-006 Editar Noticia y su Destacado | FR-006, FR-008 | Nada: su arista no depende del componente que cambió | Construction It-1 |
-| UC-007 Despublicar Noticia | FR-007 | Nada: su arista no depende del componente que cambió | Construction It-1 |
-| UC-008 Exportar Informe Mensual en CSV | FR-002 | **Confirmación de traza (ítem 2).** La sospecha es sobre la arista y no sobre la especificación, así que se puede afirmar de un caso de uso que aún no se detalla | Construction It-2 |
-| UC-009 Corregir o Insertar un Fichaje | FR-003 | **Confirmación de traza (ítem 2).** Arquitectónicamente significativo: obliga a decidir la forma del rastro de auditoría que NFR-003 exige | Elaboration It-1 |
-| UC-010 Asignar la Categoría de un Trabajador | FR-010 | Nada: su arista no depende del componente que cambió | Construction It-1 |
-
-**Por qué estos tres y no otros deciden la arquitectura.** UC-001, UC-003 y UC-009 fijan lo que el Software Architect no puede cambiar después sin coste: la marca de tiempo del cliente con reintento idempotente, la proyección de AD sin copia y el rastro de auditoría de dos formas distintas. UC-004 entra en la especificación porque tiene dos escenarios sobre un mismo proceso. Los seis restantes se detallan en Elaboración, cuando la arquitectura y la prueba puedan consumirlos.
-
-**Por qué son cuatro y no tres los que se confirman.** La confirmación no la decide la significación arquitectónica sino la arista: los cuatro casos de uso que ese componente realiza son los cuatro cuya traza quedó en revisión, y UC-008 está entre ellos aunque su especificación se aplace a Elaboración.
-
-**Ningún caso de uso entra ni sale de la selección por causa de los defectos del hito.** Los defectos abiertos son de lectura de documentos: ninguno toca un requisito, un flujo, una precondición ni una postcondición de caso de uso alguno, y por tanto ninguno mueve la frontera entre esta iteración y Elaboration. Los cuatro cuya arista quedó en revisión se confirman; ninguno se reespecifica.
-
-**Casos de uso que no se planifican, y por qué.** No se planifica ningún caso de uso de autenticación, de auditoría ni de sincronización: son restricciones transversales de la Supplementary Specification, incluidas desde cada caso de uso, y tratarlos como procesos de usuario sería añadir alcance que el stakeholder no declaró. No se planifica ningún caso de uso de arranque, de siembra de datos ni de estado del sistema: el portal arranca vacío (CON-018) y no hay nada que cargar.
-
-## Evaluation Criteria
-Dos capas, deliberadamente separadas: los criterios de aceptación que el stakeholder declaró y que el proyecto entero debe satisfacer, y los criterios de salida de **esta** iteración.
-
-### Capa A — los cinco criterios declarados, cada uno con su iteración
-
-Ninguno de los cinco se verifica en Inception, y ninguno queda huérfano: cada uno tiene una iteración nombrada en la que se verifica y la evidencia que lo cierra. Las iteraciones se nombran sobre el roadmap de ocho de este plan.
+Ninguno de los cinco se verifica en Inception, y ninguno queda huérfano: cada uno tiene una iteración nombrada en la que se verifica y la evidencia que lo cierra. Las iteraciones se nombran sobre el roadmap de nueve de este plan.
 
 | AC | Enunciado | Se verifica en | Evidencia que lo cierra | Lugar de este criterio en Inception |
 |---|---|---|---|---|
@@ -599,71 +328,64 @@ Ninguno de los cinco se verifica en Inception, y ninguno queda huérfano: cada u
 | AC-004 | El 80 % de los empleados completa al menos un fichaje sin formación previa | Construction It-2 y PR | Escenario de primer uso sin instrucción previa en la prueba de cada iteración, que es como se detecta R002 | Fuera del alcance de la fase |
 | AC-005 | Un fichaje hecho con la red caída hasta 5 minutos no se pierde, y al restablecerse queda registrado con la hora en que el empleado pulsó el botón, sin duplicarse | Elaboration It-1 y se repite en cada iteración | Escenario de corte de red provocado con marca de tiempo del cliente y envío repetido de la misma clave de idempotencia (CON-021, CON-022, FR-011) | Fuera del alcance de la fase |
 
-```plantuml
-@startuml
-title Cobertura de los criterios declarados por iteracion — ninguno se verifica en Inception
-skinparam shadowing false
-skinparam packageStyle rectangle
+Inception no verifica ningún criterio de aceptación: su incremento es el baseline sobre el que las iteraciones siguientes verifican. Declarar verificado alguno aquí sería declarar verificado lo que nadie ha ejecutado.
 
-package "Inception It-3 — esta iteracion" {
-  class "Baseline con los defectos del hito\ncerrados sobre sus artefactos\narquitectura candidata con traza confirmada" as INC <<incremento>>
-}
+## Resources
+**Perfil de roles de agente por fase.** El perfil no adelanta trabajo de otra fase y no incluye a ningún rol cuya disciplina el Development Case declare inactiva. Business Modeling no aparece: `business-process-led = false`. Tampoco el Capsule Designer: `real-time-system = false`. La puerta humana de CON-015 no es un recurso del equipo.
 
-package "Elaboration It-1" {
-  class "AC-001 primer recorrido\nAC-003 contra sustituto\nAC-005 corte de red" as EL1 <<verificacion>>
-}
+| Fase | Roles de agente que trabajan | Iteraciones |
+|---|---|---|
+| Inception | Process Engineer · System Analyst · Business Process Analyst (inactiva) · Project Manager · Software Architect · Integrator · Test Manager · Deployment Manager · Configuration Manager · Change Control Manager · Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | 4 |
+| Elaboration | System Analyst · Requirements Specifier · User Interface Designer · Software Architect · Designer · Database Designer · Process Engineer · Project Manager · Implementer · Code Reviewer · Integrator · Test Manager · Test Designer · Tester · Test Analyst · Deployment Manager · Configuration Manager · Change Control Manager · Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | 2 |
+| Construction | Process Engineer · System Analyst · Requirements Specifier · Designer · Database Designer · User Interface Designer · Software Architect · Implementer · Code Reviewer · Integrator · Test Designer · Tester · Test Analyst · Test Manager · Project Manager · Technical Writer · Configuration Manager · Change Control Manager · Reviewer · Management Reviewer · ReviewCoordinator | 2 |
+| Transition | Process Engineer · Deployment Manager · Technical Writer · Test Designer · Tester · Test Analyst · Test Manager · Project Manager · Implementer · Code Reviewer · Integrator · System Analyst · Designer · Database Designer · Software Architect · Configuration Manager · Change Control Manager · Reviewer · Management Reviewer · ReviewCoordinator | 1 |
 
-package "Elaboration It-2" {
-  class "Arquitectura ejecutandose\ncontra sustitutos\n(LCA)" as EL2 <<hito>>
-}
+**Roles por tramo de esta iteración.** El perfil de arriba es el de la fase; el reparto del trabajo concreto está en la tabla del plan fino de Inception It-4. Un rol que figura en el perfil y no en el plan fino de esta iteración no trabaja en ella: su trabajo es de otra etapa de la fase.
 
-package "Construction It-1" {
-  class "AC-002 publicar sin\nasistencia tecnica" as CO1 <<verificacion>>
-}
+**Paralelismo.** Los ítems 7 y 7 bis y los ítems 8 y 8 bis corren en paralelo porque no comparten artefacto. No se añade ningún rol a la iteración para acortarla: con la fase en su cuarto intento de sanción, el paralelismo multiplicaría el gasto sin reducir la espera, que está en la puerta humana y no en la cadena de agente.
 
-package "Construction It-2" {
-  class "AC-004 primer uso\nsin formacion" as CO2 <<verificacion>>
-}
+## Use Cases and Scenarios Addressed
+**En esta iteración no se especifica ni se implementa ningún caso de uso, y es deliberado.** Inception iteración 4 no produce incremento funcional: cierra la condición de los defectos que el hito registra sobre el baseline y vuelve a someter la sanción de avance. La identificación de casos de uso que dejó Inception It-1 no se reabre, la especificación no se reescribe y ninguna arista de traza se pone en revisión: la corrección de esta iteración está en el plan y en una tabla de resumen de la arquitectura.
 
-package "Transition It-1" {
-  class "AC-001 a AC-005\ncon empleado real\n(PR)" as TR1 <<verificacion>>
-}
+| Caso de uso | Origen | Qué hace esta iteración con él | Iteración en que este plan lo implementa |
+|---|---|---|---|
+| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | Nada. Arquitectónicamente significativo: obliga a decidir dónde se sella la marca y cómo se rechaza un duplicado (CON-021, AC-005) | Elaboration It-1 |
+| UC-002 Leer Noticias | FR-004, FR-012 | Nada | Construction It-1 |
+| UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | Nada. Arquitectónicamente significativo: obliga a decidir cómo se proyecta un dato que no se copia y qué se muestra cuando falta (CON-012, R001) | Elaboration It-1 |
+| UC-004 Consultar Fichajes — 2 escenarios | FR-001 | Nada; su forma escrita hace falta antes de que se detalle el resto, por ser el primero con dos escenarios sobre un mismo proceso | Construction It-1 |
+| UC-005 Publicar Noticia | FR-005, FR-008 | Nada | Construction It-1 |
+| UC-006 Editar Noticia y su Destacado | FR-006, FR-008 | Nada | Construction It-1 |
+| UC-007 Despublicar Noticia | FR-007 | Nada | Construction It-1 |
+| UC-008 Exportar Informe Mensual en CSV | FR-002 | Nada | Construction It-2 |
+| UC-009 Corregir o Insertar un Fichaje | FR-003 | Nada. Arquitectónicamente significativo: obliga a decidir la forma del rastro de auditoría que NFR-003 exige | Elaboration It-1 |
+| UC-010 Asignar la Categoría de un Trabajador | FR-010 | Nada | Construction It-1 |
 
-INC --> EL1 : hace posible
-EL1 --> EL2 : alimenta
-EL2 --> CO1 : arquitectura sostenida
-CO1 --> CO2 : pantallas construidas
-CO2 --> TR1 : producto completo
+**Por qué estos tres y no otros deciden la arquitectura.** UC-001, UC-003 y UC-009 fijan lo que el Software Architect no puede cambiar después sin coste: la marca de tiempo del cliente con reintento idempotente, la proyección de AD sin copia y el rastro de auditoría de dos formas distintas. UC-004 entra en la especificación porque tiene dos escenarios sobre un mismo proceso. Los seis restantes se detallan en Elaboración, cuando la arquitectura y la prueba puedan consumirlos.
 
-note bottom of INC
-  Inception no verifica ningun AC:
-  su incremento es el baseline sobre el
-  que las iteraciones siguientes verifican.
-  Declarar verificado alguno aqui seria
-  declarar verificado lo que nadie ha ejecutado.
-end note
-@enduml
-```
+**Ningún caso de uso entra ni sale de la selección por causa de los defectos del hito.** Los defectos abiertos son de lectura de documentos: ninguno toca un requisito, un flujo, una precondición ni una postcondición de caso de uso alguno, y por tanto ninguno mueve la frontera entre esta fase y Elaboration.
 
-### Capa B — criterios de salida de esta iteración
+**Casos de uso que no se planifican, y por qué.** No se planifica ningún caso de uso de autenticación, de auditoría ni de sincronización: son restricciones transversales de la Supplementary Specification, incluidas desde cada caso de uso, y tratarlos como procesos de usuario sería añadir alcance que el stakeholder no declaró. No se planifica ningún caso de uso de arranque, de siembra de datos ni de estado del sistema: el portal arranca vacío (CON-018) y no hay nada que cargar.
 
+## Evaluation Criteria
 La iteración cierra cuando **todos** se cumplen. Los evalúan los revisores de hito; el veredicto LCO lo emite el ReviewCoordinator, no este documento. Cada criterio que se refiere a un defecto lo cita por su identificador y enuncia **la condición que lo cierra como propiedad del contenido del artefacto**: el estado de un defecto vive en el ledger y este plan no lo declara.
 
 | # | Criterio de salida | Evidencia |
 |---|---|---|
 | E1 | El Development Case declara solo deltas, con los seis disparadores de artefacto opcional evaluados contra su condición y Business Modeling inactiva fundada en los hechos del alcance | Development Case |
-| E2 | El Use-Case Model declara por escrito, caso por caso, que UC-001, UC-004, UC-008 y UC-009 siguen describiendo el componente que hoy los realiza, y el grafo de traza no conserva marca de sospecha sobre las cuatro aristas `Realizes` de ese componente — condición de cierre de `Use-Case Model#F1` | Use-Case Model; el grafo de traza |
-| E3 | Este plan asigna ítem de trabajo a todo defecto que el ledger del hito registre sobre un artefacto del baseline, con criterio de salida que lo verifica, y ninguna de sus afirmaciones describe como preservado un artefacto que un defecto abierto alcanza — condición de cierre de `Iteration Plan#F2` | este Iteration Plan |
-| E4 | Ninguna frase de este plan afirma el estado de un elemento cuyo registro pertenece a otro artefacto; los defectos se citan por identificador y su estado se remite al ledger — condición de cierre de `Iteration Plan#F1` | este Iteration Plan |
-| E5 | El baseline que ningún defecto alcanza se preserva y sigue cubriendo los 12 requisitos declarados: 10 casos de uso, los 3 arquitectónicamente significativos y UC-004 especificados. El Use-Case Model evoluciona en la confirmación de traza y no en la especificación, que es lo que este criterio protege | Development Case; Vision; Supplementary Specification; Use-Case Model |
-| E6 | Los riesgos siguen identificados y clasificados, R001 y R002 conservan identificador y magnitud declarados, y toda aceptación Significant consta con la concesión del stakeholder | Risk List |
-| E7 | Existe roadmap de ocho iteraciones con las revisiones de hito y sus criterios de salida; cada criterio de aceptación declarado tiene una iteración asignada | este Iteration Plan |
-| E8 | Existe entorno de build en la CI del proveedor SCM y está en verde | Implementation Model en el SCM; la ejecución de CI del proyecto |
-| E9 | Existen las estrategias de ramas y de despliegue, y el ledger de Change Request está abierto | `docs/BRANCHING_STRATEGY.md`; `docs/DEPLOYMENT_STRATEGY.md`; Change Request |
-| E10 | Ningún riesgo se ha cerrado por decisión del equipo, y ningún ítem de este plan declara un tamaño en una unidad que este sistema no mide | Risk List; este Iteration Plan |
-| E11 | La sanción de avance se ha vuelto a solicitar sobre la evidencia de esta iteración, y el veredicto consta como del ReviewCoordinator | Review Record; acta de sanción del Management Reviewer |
+| E2 | Vision, Use-Case Model y Supplementary Specification siguen cubriendo los 12 requisitos declarados y ningún defecto de esta revisión los alcanza | Vision; Use-Case Model; Supplementary Specification |
+| E3 | Existe **un solo** roadmap de iteraciones y **un solo** plan fino vigentes en este documento, con las revisiones de hito y un criterio de aceptación declarado asignado a cada iteración — condición de cierre de `Iteration Plan#F2` de la lente técnica | este Iteration Plan |
+| E4 | Toda clave que el ledger del hito registre sobre un artefacto del baseline tiene ítem de trabajo y criterio de salida, y **ninguna afirmación de este plan apoya una declaración de preservación en ese registro**: lo preservado se declara por ausencia de defecto que lo alcance, no por lectura del ledger — condición de cierre de `Iteration Plan#F2` de la lente de gestión | este Iteration Plan |
+| E5 | La escala de magnitud del Risk List se justifica sin reproducir el total de iteraciones de este plan, y R001 y R002 conservan identificador y magnitud declarados — condición de cierre de `Risk List#F2` | Risk List |
+| E6 | Ninguna tabla de resumen del Software Architecture Document describe un comportamiento que una decisión del propio documento contradiga; en particular, la ruta de fichar escribe una sola vez y no produce registro de auditoría, conforme a ADR-004 — condición de cierre de `SAD#F5` | Software Architecture Document |
+| E7 | El criterio de entrada del Test Evaluation Summary no da por pendiente nada ya confirmado, y su referencia a la ejecución de CI no queda vencida por una ejecución posterior — condición de cierre de `Test Evaluation Summary#F1` | Test Evaluation Summary |
+| E8 | Los riesgos siguen identificados y clasificados, y toda aceptación Significant consta con la concesión del stakeholder y su condición | Risk List |
+| E9 | Existe entorno de build en la CI del proveedor SCM y está en verde | Implementation Model en el SCM; la ejecución de CI del proyecto |
+| E10 | Existen las estrategias de ramas y de despliegue, y el ledger de Change Request está abierto | `docs/BRANCHING_STRATEGY.md`; `docs/DEPLOYMENT_STRATEGY.md`; Change Request |
+| E11 | Los 12 requisitos declarados tienen caso de uso que los refina, y las tres aristas de traza que un cambio de componente puso en revisión siguen sin marca de sospecha | Use-Case Model; el grafo de traza |
+| E12 | Ningún riesgo se ha cerrado por decisión del equipo, y ningún ítem de este plan declara un tamaño en una unidad que este sistema no mide | Risk List; este Iteration Plan |
+| E13 | Ninguna aceptación de riesgo Significant o High es del equipo: la del stakeholder consta en sus palabras, con su condición | Risk List |
+| E14 | La sanción de avance se ha vuelto a solicitar sobre la evidencia de esta iteración, y el veredicto consta como del ReviewCoordinator | Review Record; acta de sanción del Management Reviewer |
 
-E2 a E4 son las condiciones de cierre de los tres defectos que el hito registra sobre artefactos del baseline, una por una, con la evidencia que cada una exige. E5 y E6 declaran explícitamente lo que **no** se reabre: corregir un documento no autoriza a reescribir el baseline entero.
+E3 a E7 son las condiciones de cierre de las cinco claves que el hito registra sobre artefactos del baseline, una por una, con la evidencia que cada una exige. E2, E8 y E11 declaran explícitamente lo que **no** se reabre: corregir un documento no autoriza a reescribir el baseline entero.
 
 **Ninguna Change Request se abre por estos defectos.** Todos son corrección de contenido dentro del alcance declarado y ninguno toca una línea de alcance; el ledger de Change Request no tiene por tanto entrada que los cubra, y esa ausencia es la correcta.
-
