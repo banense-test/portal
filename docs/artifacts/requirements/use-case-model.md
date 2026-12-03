@@ -1,9 +1,8 @@
 ## Document Control
-
 - **Phase:** Inception
 - **Status:** Borrador para revisión de hito
 - **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
-- **Detalle de esta iteración:** los 10 casos de uso están identificados; UC-001, UC-003 y UC-009 quedan especificados por ser los arquitectónicamente significativos. El resto se detalla en Elaboración.
+- **Detalle de esta iteración:** los 10 casos de uso están identificados. Especificados: UC-001, UC-003 y UC-009 (los arquitectónicamente significativos) y UC-004, que se especifica porque es el primero con dos escenarios y conviene que el Tester vea escrita su forma antes de que se detalle el resto. UC-002, UC-005, UC-006, UC-007, UC-008 y UC-010 se detallan en Elaboración.
 
 ## Use-Case Diagram
 ```plantuml
