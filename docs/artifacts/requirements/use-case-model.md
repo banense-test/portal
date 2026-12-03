@@ -11,7 +11,7 @@
 ## Use-Case Diagram
 ```plantuml
 @startuml
-title Portal del Empleado — frontera del sistema, actores y casos de uso (Inception, iteración 2)
+title Portal del Empleado — frontera del sistema, actores y casos de uso
 
 left to right direction
 skinparam shadowing false
@@ -78,6 +78,7 @@ note bottom of AD
 end note
 @enduml
 ```
+
 ## Actors
 | Actor | Tipo | Quién es | Casos de uso que inicia | De dónde sale su identidad y su permiso |
 |---|---|---|---|---|
