@@ -351,7 +351,7 @@ end note
 note bottom of LS
   Ningún otro dato del portal se
   guarda en el cliente: sin caché del
-  directorio ni de las noticias (SS-D-10).
+  directorio ni de las noticias (SS-D-09).
 end note
 @enduml
 ```
