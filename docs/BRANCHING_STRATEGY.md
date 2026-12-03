@@ -123,7 +123,9 @@ end note
 | `baseline-construction-C{n}-v{patch}` | Construction | El commit de `main` tras el cierre de la iteración `n` |
 | `baseline-transition-T{n}-v{patch}` | Transition | El commit de `main` tras el cierre de la fase de entrega `n` |
 
-`{patch}` empieza en `1`. **`v2`, `v3`… solo se justifican tras una vuelta atrás o una corrección crítica aplicada a la rama de la iteración después de la etiqueta inicial.** El trabajo normal de una iteración apunta a la etiqueta de la **siguiente**, no a una reetiqueta de la anterior.
+`{patch}` empieza en `1`. **El patch `2`, `3`… solo se justifica tras una vuelta atrás o una corrección crítica aplicada a la rama de la iteración después de la etiqueta inicial.** El trabajo normal de una iteración apunta a la etiqueta de la **siguiente**, no a una reetiqueta de la anterior.
+
+Esta tabla es la única grafía de la convención: minúsculas en la fase, mayúscula en la inicial de fase y de iteración según el patrón, y `v` minúscula antes del patch. Cualquier otra grafía en este fichero o en un mensaje de etiqueta es un incumplimiento.
 
 **Inception no produce etiqueta de línea base.** Una línea base congela un producto construido y verificado; Inception no construye producto. Su incremento lo sanciona la revisión de hito. Escribir aquí una etiqueta sería congelar un commit que ningún caso de uso demuestra.
 
@@ -158,7 +160,7 @@ G1 --> G2 : APPROVED
 G2 --> CompuertaRevision : rojo o en curso
 G2 --> Etiqueta : verde
 
-state "Etiqueta de linea base\nbaseline-faseN-Vn" as Etiqueta
+state "Etiqueta de linea base\nsegun la convencion del apartado 3" as Etiqueta
 state "Issue de fallo de compuerta\nseverity:blocker + nature:defect\nsin etiqueta" as Fallo
 
 CompuertaRevision --> Fallo : una compuerta no se cumple
@@ -196,7 +198,7 @@ Las dos compuertas se verifican contra las herramientas, en este orden y antes d
 
 Si una compuerta no se cumple: **issue con `severity:blocker` + `nature:defect`** y una etiqueta de clase — `missing-approval` o `ci-broken-on-main`, o `release-blocker` si lo que bloquea es una entrega. **No se escribe la etiqueta.** La etiqueta se escribe cuando la condición se corrige y ambas compuertas se vuelven a verificar.
 
-**El mensaje de la etiqueta es el acta de auditoría** y lleva, en ese orden: número de la pull request de cierre y sha del commit de cabeza; identificador de la revisión del Software Architect que aprobó; URL del run de CI de `main` en el momento de etiquetar; y los hallazgos que importen —violaciones de nombre, partidas diferidas, justificación de una reetiqueta—. Corto y comprobable: cada línea se puede llevar a la herramienta que la demuestra.
+**El mensaje de la etiqueta es el acta de auditoría** y lleva, en ese orden: número de la pull request de cierre y sha del commit de cabeza; identificador de la revisión del Software Architect que aprobó; URL del run de CI de `main` en el momento de etiquetar; y los hallazgos que importen —violaciones de nombre, partidas diferidas, justificación de una reetiqueta—. Corto y comprobable: cada línea se puede llevar a la herramienta que la demuestra. La etiqueta se escribe con la grafía del apartado 3 y ninguna otra.
 
 ## 5. Políticas de gestión de configuración
 
@@ -220,19 +222,19 @@ state "Inception\nsin linea base de producto" as Inception {
 state "Elaboration\nuna etiqueta por iteracion" as Elaboration {
   Elaboration : vigilar que solo el Integrator escribe\niteration/En y main
   Elaboration : verificar compuertas al cierre de cada iteracion
-  Elaboration : baseline-elaboration-En-V1 sobre main
+  Elaboration : escribir la etiqueta del apartado 3\ncon el patch en 1
 }
 
 state "Construction\nuna etiqueta por iteracion" as Construction {
   Construction : vigilar feature/Cn-UCnnn-* sobre iteration/Cn
   Construction : verificar compuertas al cierre de cada iteracion
-  Construction : baseline-construction-Cn-V1 sobre main
+  Construction : escribir la etiqueta del apartado 3\ncon el patch en 1
 }
 
 state "Transition\nuna etiqueta por fase" as Transition {
   Transition : vigilar hotfix/issue-id desde main\ncon revision expresa
   Transition : verificar compuertas al cierre de la fase
-  Transition : baseline-transition-Tn-V1 sobre main
+  Transition : escribir la etiqueta del apartado 3\ncon el patch en 1
 }
 
 Inception --> Elaboration : cierre de Inception\nsin etiqueta de linea base
@@ -251,9 +253,9 @@ end note
 note bottom of Elaboration
   Una etiqueta por iteracion, escrita solo
   cuando su PR de cierre esta APPROVED y el CI
-  de main esta verde. V2 solo tras una vuelta
-  atras justificada o una correccion critica
-  posterior a la etiqueta.
+  de main esta verde. Patch 2 o superior solo
+  tras una vuelta atras justificada o una
+  correccion critica posterior a la etiqueta.
 end note
 @enduml
 ```
@@ -337,6 +339,7 @@ La auditoría comprueba que lo etiquetado es lo aprobado, no que el producto fun
 | Autoría de la rama | ¿Solo el Integrator ha escrito `iteration/*` o `release/*`, y ha llegado a `main` algo que no sea una fusión suya, un commit de dueño de Inception o un documento de repositorio de su dueño? (§2.3) | Historia de la rama | Issue `severity:blocker` + `nature:defect` |
 | Contenido prohibido | ¿Hay un valor real de emisor, secreto o host LDAP, o datos de producción, en un ítem del repositorio? | El ítem, y el registro de la revisión que lo aprobó | Issue `severity:major` + `nature:defect` |
 | Integridad del ítem | ¿El ítem que la línea base congela es el que la revisión aprobó? | Comparación del commit etiquetado con la pull request | Issue `severity:blocker` + `nature:defect` + `release-blocker` si es una entrega |
+| Grafía de la etiqueta | ¿La etiqueta escrita sigue la convención del apartado 3, sin otra grafía? | Nombre y mensaje de la etiqueta | Issue `severity:minor` + `nature:defect` + `naming-violation` |
 
 **Cómo se lee una auditoría limpia.** Ausencia de issues no es un informe: es la ausencia de defectos que el barrido encontró. El estado agregado —cuántas ramas, qué etiquetas, qué issues abiertas— se lee de las herramientas del SCM y de los paneles que las consultan. **Esta estrategia no lleva un informe de estado de configuración**: un documento así envejece entre dos turnos y se lee como si fuera cierto.
 
@@ -355,6 +358,6 @@ La auditoría comprueba que lo etiquetado es lo aprobado, no que el producto fun
 
 ## 8. Cómo evoluciona esta estrategia
 
-Se commitea directo a `main`, sin pull request, tanto la primera publicación como cualquier evolución posterior. Cambia cuando una convención cambia: una fase que necesita una rama que los patrones del apartado 2.1 no cubren, un tipo de ítem de configuración que aparece, o un hallazgo del Review Record que apunta a una política de esta página. Un rol que necesite una convención que aquí no está la pide como petición de cambio con `assigned:configuration-manager`; no se la inventa en su rama.
+Se commitea directo a `main`, sin pull request, tanto la primera publicación como cualquier evolución posterior. Cambia cuando una convención cambia: una fase que necesita una rama que los patrones del apartado 2.1 no cubren, un tipo de ítem de configuración que aparece, o una aclaración que el barrido de auditoría de esta página revela. Un rol que necesite una convención que aquí no está la pide como petición de cambio con `assigned:configuration-manager`; no se la inventa en su rama.
 
 **Una evolución de esta estrategia no reescribe la historia que ya congeló una etiqueta.** Un commit etiquetado se juzga por las reglas vigentes cuando se etiquetó; una etiqueta posterior no lo reinterpreta.
