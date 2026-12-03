@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | Portal — Cuba Corp |
-| Fase e iteración | Inception, iteración 3 |
+| Fase e iteración | Inception, iteración 4 |
 | Fecha | 2026-12-03 |
 | Propietario | Deployment Manager |
 | Estado | Publicada como insumo de la revisión de hito LCO. No declara cerrado ningún hito ni ninguna iteración |
@@ -29,7 +29,7 @@ ya opera (CON-017) y solo se llega a él desde la red corporativa (CON-010).
 | Modo offline | No existe modo offline que empaquetar. La única tolerancia a la falta de red es el reintento del fichaje, que vive en el navegador (FR-011, CON-022) |
 
 **Por qué el modo se fija en Inception y no más tarde.** El modo determina qué es un «paquete»,
-quién lo instala y qué se puede probar en cada puerta. Un proyecto que descubre en Transition que
+quiénes lo instalan y qué se puede probar en cada puerta. Un proyecto que descubre en Transition que
 debía entregar un instalador ha construido el paquete equivocado durante tres fases.
 
 ## 2. Comunidad de usuarios y entornos
@@ -142,7 +142,7 @@ end note
 | Estaciones de trabajo, 3 oficinas | El empleado y RRHH | Nada | Ninguna app instalable, ningún service worker (SS-D-09) | Chrome o Edge actual (CON-011) |
 | Servidor de aplicaciones, Windows Server | Infraestructura (CON-017) | El artefacto de COMP-001 a COMP-006 sobre .NET 10 | Nada de Keycloak ni de AD | Runtime de .NET 10, datos de zona horaria y certificado de servidor — ver sección 4 |
 | Servidor de base de datos | Infraestructura | El esquema del portal, aplicado una vez sobre una base vacía | Ninguna herramienta de backup ni de restauración (CON-020) | PostgreSQL 18 instalado en el mismo parque (CON-003) |
-| Servidor de identidad | Infraestructura | **Nada.** El cliente OIDC del portal ya está registrado y sus credenciales obran en el equipo (STK-003) | Ningún realm, ningún cliente, ningún hosting: CON-004 lo excluye expresamente | El cliente OIDC existente y su issuer |
+| Servidor de identidad | Infraestructura | **Nada.** El cliente OIDC del portal ya está registrado y sus credenciales obran en el equipo (STK-003) | Ningún realm, ningún cliente, ningún hosting: CON-004 lo excluye expresamente | El cliente OIDC existente, su issuer y el `redirect_uri` registrado contra el nombre de host interno |
 | Controladores de dominio | Infraestructura | **Nada** | Ninguna escritura, ninguna extensión de esquema (CON-013) | Una cuenta de enlace de solo lectura y la base DN |
 | Proveedor SCM alojado | El equipo de desarrollo | Build, pruebas y el tag de release | Datos ni credenciales de producción; ningún despliegue (CON-008) | — |
 
@@ -163,7 +163,7 @@ condiciones que Infraestructura declara cumplidas o que se escalan antes de la P
 | P2 | Runtime de .NET 10 presente en el servidor de aplicaciones | Infraestructura | CON-001, CON-007 |
 | P3 | Cliente OIDC registrado en Keycloak, con client id y client secret conocidos por el equipo | Ya cumplido según STK-003 | CON-004 |
 | P4 | Cuenta de enlace LDAP de solo lectura y base DN | Infraestructura | CON-006, CON-013 |
-| P5 | Nombre de host interno y certificado de servidor emitido por la autoridad de certificación de la corporación, para servir el portal por HTTPS | Infraestructura | Decisión del stakeholder (sección 5); CON-010, SS-I-03 |
+| P5 | Nombre de host interno y certificado de servidor emitido por la autoridad de certificación de la corporación, para servir el portal por HTTPS, y el `redirect_uri` del cliente OIDC registrado contra ese mismo nombre | Infraestructura | Decisión del stakeholder (sección 5); CON-010, SS-I-03 |
 | P6 | Rutas de red abiertas: puestos → servidor de aplicaciones; servidor de aplicaciones → PostgreSQL, → Keycloak, → AD. Ninguna ruta desde fuera de la red | Infraestructura | CON-010 |
 | P7 | Copia de seguridad de la instancia de PostgreSQL, con restauración verificada | Infraestructura, por escrito (CON-020) | CON-020 |
 | P8 | Un único destino de despliegue: una instancia, sin balanceo ni réplica declarada | Infraestructura | ADR-001, NFR-002 |
@@ -174,6 +174,14 @@ en Windows Server (CON-007) y el runtime .NET 10 (CON-001), y decidió que el po
 con certificado de la corporación; que el runtime y el certificado estén puestos es asunto de
 Infraestructura y se comprueba antes de la Puerta 2. Ninguna de las dos condiciones añade alcance:
 la aplicación no se ejecuta ni se alcanza sin ellas.
+
+**Por qué el `redirect_uri` viaja con P5 y no con P3.** El cliente OIDC ya existe y sus credenciales
+obran en el equipo (STK-003), pero la dirección de retorno que ese cliente acepta solo puede
+expresarse contra el nombre de host con el que el portal se sirve, y ese nombre lo fija Infraestructura
+al desplegar y presentar el certificado. El portal no gestiona el cliente ni lo registra (CON-004):
+lleva el valor en configuración, nunca en código (CON-014), y la coherencia entre el valor configurado
+y el registrado en el cliente se comprueba en la Puerta 2. Un `redirect_uri` que no coincide se
+manifiesta como un login que no vuelve, y el portal no puede arreglarlo desde dentro.
 
 **P9 no fija dónde se hace la conversión de hora.** El requisito es que el destino resuelva
 Europe/Madrid de forma inequívoca en el mes de octubre (R007); si la conversión ocurre en código o en
@@ -315,7 +323,7 @@ los de la Puerta 1 a propósito.
 | # | Criterio | Evidencia |
 |---|---|---|
 | G2.1 | El portal se instala en el parque con los valores reales, puestos en configuración por Infraestructura | Despliegue realizado por Infraestructura |
-| G2.2 | El login funciona contra el Keycloak real y el nivel de permiso se deriva de los claims reales | Validación de CON-015 / STK-003 |
+| G2.2 | El login funciona contra el Keycloak real, con el `redirect_uri` registrado en el cliente coincidente con el nombre de host interno, y el nivel de permiso se deriva de los claims reales | Validación de CON-015 / STK-003 |
 | G2.3 | El directorio lee el AD real y los hallazgos de R001 quedan a la vista, sin campos inventados | Validación de CON-015 |
 | G2.4 | El portal solo es alcanzable desde la red corporativa (CON-010) | Comprobación de red de Infraestructura |
 | G2.5 | El portal se sirve por HTTPS con el certificado emitido por la autoridad de certificación de la corporación | Nombre de host y certificado en uso, comprobados por Infraestructura |
@@ -354,7 +362,7 @@ deliverables esperados, no un inventario: los lock files del repositorio serán 
 |---|---|---|---|
 | M1 | Artefacto de la aplicación (COMP-001 a COMP-006) sobre .NET 10 | Build de la CI sobre el tag de release | Integrator |
 | M2 | Esquema de base de datos aplicable sobre una base vacía | Generado desde el Design Model | Database Designer |
-| M3 | Plantilla de configuración con marcadores: issuer, client id, client secret, host LDAP, cuenta de enlace, base DN | Con marcadores, nunca con valores reales (CON-014) | Implementer |
+| M3 | Plantilla de configuración con marcadores: issuer, client id, client secret, `redirect_uri`, host LDAP, cuenta de enlace, base DN | Con marcadores, nunca con valores reales (CON-014) | Implementer |
 | M4 | Notas de entrega del release | Draft en Transition; no existe antes (DC §5.1) | Deployment Manager |
 | M5 | Documentación de usuario y guía de operación | En Construction y Transition | Technical Writer |
 | M6 | Tag y versión del release | Al crear la release | Configuration Manager |
