@@ -81,20 +81,19 @@ Las tres son declaradas por el stakeholder y ancladas contra la política de ver
 - **Consecuencias:** el diseño de tablas vive en el Design Model, no aquí. El backup y la restauración son de Infraestructura (CON-020).
 
 ## Use-Case View
-
 ### Casos de uso priorizados por significación arquitectónica
 
-Para el Project Manager: el orden en que estos casos de uso deben entrar en Elaboration. No es el orden de importancia para el negocio —ahí los diez son Must— sino el orden en que deciden la estructura.
+Este es el orden en que los casos de uso deciden la estructura, no el orden de importancia para el negocio —ahí los diez son Must— ni el calendario. La iteración en que cada uno entra la fija el Iteration Plan, que es su dueño; la arquitectura aporta el orden por significación y los riesgos que cada escenario confronta.
 
-| Orden | Caso de uso | Qué decide de la arquitectura | Riesgos que confronta | Iteración propuesta |
-|---|---|---|---|---|
-| 1 | UC-001 Fichar Entrada/Salida | Dónde se sella la marca, cómo se rechaza el duplicado y qué ocurre en el corte de red | R005, R004 | Elaboration It-1 |
-| 2 | UC-009 Corregir o Insertar un Fichaje | La segunda forma de auditoría y la atomicidad de acción + rastro | R006 | Elaboration It-1 |
-| 3 | UC-003 Buscar Compañeros en el Directorio | La proyección sin copia y el comportamiento con campos vacíos | R001, R004 | Elaboration It-1 |
-| 4 | UC-010 Asignar la Categoría de un Trabajador | La única escritura sobre una persona y su forma de auditoría | R006 | Elaboration It-2 |
-| 5 | UC-004 Consultar Fichajes | El estado del día como consulta sobre fichajes abiertos | R005 | Elaboration It-2 |
-| 6 | UC-008 Exportar Informe Mensual en CSV | El rendimiento del instante a hora local y el borde del mes natural | R007 | Construction It-2 |
-| 7–10 | UC-002, UC-005, UC-006, UC-007 | CRUD sobre un almacén único; el destacado como bandera manual | R008 | Construction It-1 |
+| Orden | Caso de uso | Qué decide de la arquitectura | Riesgos que confronta |
+|---|---|---|---|
+| 1 | UC-001 Fichar Entrada/Salida | Dónde se sella la marca, cómo se rechaza el duplicado y qué ocurre en el corte de red | R005, R004 |
+| 2 | UC-009 Corregir o Insertar un Fichaje | La segunda forma de auditoría y la atomicidad de acción + rastro | R006 |
+| 3 | UC-003 Buscar Compañeros en el Directorio | La proyección sin copia y el comportamiento con campos vacíos | R001, R004 |
+| 4 | UC-010 Asignar la Categoría de un Trabajador | La única escritura sobre una persona y su forma de auditoría | R006 |
+| 5 | UC-004 Consultar Fichajes | El estado del día como consulta sobre fichajes abiertos | R005 |
+| 6 | UC-008 Exportar Informe Mensual en CSV | El rendimiento del instante a hora local y el borde del mes natural | R007 |
+| 7–10 | UC-002, UC-005, UC-006, UC-007 | CRUD sobre un almacén único; el destacado como bandera manual | R008 |
 
 Los diez casos de uso se realizan a través de COMP-001 para su presentación, y cada uno tiene además el subsistema de dominio que lo realiza. La vista de casos de uso de esta iteración se valida con los tres primeros, que son los que atraviesan más de un subsistema.
 
@@ -112,7 +111,6 @@ actor "Empleado\n(STK-004)" as E
 participant "COMP-001 Portal Web\npagina de fichaje\n+ script de pagina" as WEB
 participant "COMP-002 Frontera\nde Identidad" as IDENT
 participant "COMP-004 Registro\nde Fichajes" as FIC
-participant "COMP-006 Rastro\nde Auditoria" as AUD
 database "PostgreSQL 18" as DB
 
 E -> WEB : abre la pagina principal
@@ -149,14 +147,23 @@ else clave ya registrada por un reintento
     (SS-R-04). Es respuesta correcta, no error.
   end note
 end
-FIC -> AUD : «Auditoria» acto de fichaje
-AUD -> DB : INSERT registro de auditoria
 WEB --> E : confirmacion con la hora registrada
 E -> WEB : abre su historico del mes en curso (UC-004)
+
+note over FIC, DB
+  Un fichaje normal no escribe en COMP-006: NFR-003
+  solo exige rastro de la correccion o insercion de
+  RRHH, y la marca es ya el registro del acto. Un
+  INSERT adicional en la ruta de fichar seria trabajo
+  que nadie declaro, sobre el unico camino con umbral
+  de 1 s (SS-P-02).
+end note
 @enduml
 ```
 
 **Lo que el diagrama obliga a decidir y no admite otra colocación.** El sellado del instante ocurre en COMP-001 y no en COMP-002: la frontera de identidad no tiene nada que ver con el reloj del puesto. La idempotencia se resuelve en la base y no en memoria del proceso, de modo que un reinicio del servidor entre el corte y el reintento no convierta un reintento en una segunda marca. La validación del tipo contra el último fichaje abierto se hace en COMP-004, no en la página: la página puede estar mostrando un estado de hace cinco minutos.
+
+**La ruta de fichar no escribe rastro, y es una decisión con su efecto declarado.** NFR-003 enumera qué acciones se auditan —publicar, editar y despublicar una noticia, cambiar la categoría de un trabajador— y añade valor anterior y motivo solo a la corrección o inserción de un fichaje. El fichaje del empleado no está en esa lista: la marca es ya su propio registro, con autor y hora del clic. Una escritura de auditoría por pulsación añadiría una segunda transacción al único camino con umbral de 1 segundo (SS-P-02) y un registro que ningún requisito pide. Por eso COMP-004 escribe la marca y termina; COMP-006 sólo interviene cuando RRHH corrige o inserta (UC-009).
 
 ### UC-003 — la proyección sin copia y los huecos de AD
 
@@ -205,7 +212,7 @@ end note
 @enduml
 ```
 
-**Por qué la unión con la categoría se hace en COMP-003 y no en la página.** La categoría del trabajador es lo único que el portal posee de una persona. Si la página la uniera por su cuenta, tendría que conocer el identificador de AD de cada entrada y la regla de lectura de COMP-303 quedaría duplicada en la capa visual. La unión es parte de la proyección.
+**Por qué la unión con la categoría se hace en COMP-003 y no en la página.** La categoría del trabajador es lo único que el portal posee de una persona. Si la página la uniera por su cuenta, tendría que conocer el identificador de AD de cada entrada y la regla de lectura del directorio quedaría duplicada en la capa visual. La unión es parte de la proyección, y es la razón por la que COMP-003 consume «Persistencia» además de SS-I-02.
 
 ### UC-009 — la segunda forma de auditoría
 
@@ -228,7 +235,7 @@ R -> WEB : abre el historico de un empleado (UC-004)
 WEB -> IDENT : «Sesion» sujeto y nivel de permiso
 IDENT --> WEB : nivel «RRHH»
 R -> WEB : corrige una marca o inserta la que falta\ny escribe el motivo
-WEB -> FIC : «Fichajes» correccion con\nvalor nuevo, valor anterior y motivo
+WEB -> FIC : «Fichajes» correccion con\nvalor anterior, valor nuevo y motivo
 FIC -> IDENT : «Sesion» confirma nivel «RRHH»
 IDENT --> FIC : autorizado
 alt motivo vacio o marca duplicada
