@@ -397,4 +397,30 @@ end note
 **Hallazgos de otras lentes.** No se tocan. Esta lente escribe y cierra solo los suyos, y el estado de los demás se lee de `read_artifact_findings` sobre cada artefacto.
 
 ## Disposition
+### Reviewer lens
+<!-- review: Inception I1 -->
 
+**Disposición de esta lente: Approved with Changes — para el conjunto del baseline de Inception.**
+
+Ocho de los nueve artefactos se aprueban sin reserva desde esta lente: Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Test Evaluation Summary y Change Request. El noveno, el Software Architecture Document, se aprueba con cambios: un Major que retiene el hito mientras esté abierto y tres Minor que no lo retienen.
+
+**Por qué un Major no veta el hito y a la vez lo retiene.** La condición que falla es que un requisito declarado —NFR-002— no tenga nada que lo realice en la tabla de trazabilidad que otro rol va a leer. Eso es un criterio de salida del LCO que no se cumple con el documento tal como está. No es un defecto que solo el stakeholder pueda desbloquear, así que no es Critical: se corrige leyendo el propio documento, porque la sección «Quality» ya dice qué mitad de NFR-002 es del portal. Pero mientras esté abierto, ningún rol construye sobre esa tabla, y el hito no se sanciona.
+
+**Lo que sí se aprueba, y en qué se apoya.**
+
+| Artefacto | Veredicto de esta lente | Base |
+|---|---|---|
+| Development Case | Approved | Conformidad con la línea base verificada punto por punto; los seis disparadores auditados contra su condición, ninguno declarado disparado |
+| Vision | Approved | Ninguna cifra sin fuente; BG-001 declarado no verificable en lugar de inventarle una línea base |
+| Use-Case Model | Approved | Diez casos de uso anclados a su FR; ningún mecanismo transversal como caso de uso; UC-004 resuelto como un caso con dos escenarios |
+| Supplementary Specification | Approved | Umbrales solo los declarados; las dos ausencias declaradas como ausencias; las restricciones transversales viven aquí y se incluyen desde los casos de uso |
+| Risk List | Approved | Los declarados con su identificador y magnitud; aceptación del stakeholder citada; cero riesgos de Keycloak o AD por CON-016; toda evitación nombra la etapa que retira la causa |
+| Iteration Plan | Approved | Plan fino alineado con las etapas que la fase ejecuta; ningún ítem con tamaño; ninguna fecha proyectada; el gate humano acotado en el Risk List y no en el plan |
+| Test Evaluation Summary | Approved | No declara ejecutado nada que no se ejecutara; ni una cifra sobre cero ejecuciones |
+| Change Request | Approved | Ciclo de vida como transiciones de etiqueta sobre una issue; estado declarado coincide con el tracker |
+
+**Lo que el hito tiene que mirar además de esta lente.** El veredicto del LCO lo emite el ReviewCoordinator, no esta revisión, y le faltan las otras lentes del hito. Desde la técnica, lo que queda dicho es lo siguiente: los ocho artefactos del baseline sostienen los criterios de salida de la fase que dependen de un artefacto, la CI del proyecto está en verde y no hay trabajo abierto en el repositorio ni en el tracker que contradiga el alcance de la fase. Lo que no queda dicho —y esta lente no lo dirá— es que el proyecto sea viable comercialmente, ni que el stakeholder sancione avanzar: eso es del Management Reviewer y del stakeholder.
+
+**Ninguna duda consecuente abierta desde esta lente.** Las cuatro correcciones que se piden no necesitan una decisión del stakeholder: son lectura del propio documento, y ninguna toca alcance, presupuesto, seguridad, frontera de integración ni residencia de datos. La open question del stakeholder sobre el fichaje sin salida sigue fuera de este ciclo por decisión suya y esta revisión no la reabre.
+
+**Un Major pendiente, no un veredicto en suspenso.** La corrección de F1 es pequeña y está acotada. Si el Software Architect la ejecuta antes de que el ReviewCoordinator emita el veredicto, esta lente vuelve a leer la tabla y cierra F1 el mismo turno con la evidencia a la vista. Si no, el Major viaja abierto al veredicto, y el hito se decide sabiendo que hay un requisito declarado sin elemento que lo realice en el modelo.
