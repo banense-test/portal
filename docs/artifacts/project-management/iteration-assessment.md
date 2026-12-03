@@ -8,72 +8,75 @@ Cuatro objetivos fija la fase. Se evalúan contra lo que la revisión de hito en
 
 ```plantuml
 @startuml
-title Objetivos de la fase y su veredicto en Inception iteracion 3
+title Objetivos de la fase Inception y su veredicto al cerrar la iteracion 4
 hide empty members
-skinparam classAttributeIconSize 0
 skinparam shadowing false
-skinparam classFontStyle bold
+skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
 
-class "OF-1 · Definir el alcance del proyecto" as G1 {
+class "OF-1 Definir el alcance del proyecto" as G1 {
   veredicto : CUMPLIDO
-  evidencia : Vision · Use-Case Model · Supplementary Specification
-  alcance : los 12 FR refinados en 10 UC, sin una linea movida en tres iteraciones
-  confirmacion : el stakeholder confirmo alcance y objetivos, y esta revision no los reabre
-  hallazgos : ninguno en esta revision
+  evidencia : Vision, Use-Case Model, Supplementary Specification
+  alcance : 12 FR refinados en 10 UC, sin una linea movida en cuatro iteraciones
 }
 
-class "OF-2 · Identificar los riesgos criticos" + "OF-3 · Adaptar el proceso de desarrollo" as G23 {
-  veredicto : CUMPLIDOS
-  evidencia : Risk List y Development Case
-  hallazgos : Risk List#F2 (Minor) — una cita del total de iteraciones
-  limite : el defecto es de lectura, no de clasificacion; ninguna banda se movio
+class "OF-2 Identificar los riesgos criticos" as G2 {
+  veredicto : CUMPLIDO
+  evidencia : Risk List
+  magnitud : las 8 bandas son el producto P x I, recalculado una a una
 }
 
-class "OF-4 · Establecer la viabilidad" as G4 {
-  veredicto : NO CUMPLIDO
-  evidencia : arquitectura candidata con seis ADR, sustitutos declarados, CI en verde
-  lo_que_falta_1 : criterio LCO (4) — dos roadmaps y dos planes finos vigentes a la vez
-  lo_que_falta_2 : criterio LCO (5) — la tabla Size and Performance contradice ADR-004
-  sancion : REFUSED por tercera vez
+class "OF-3 Adaptar el proceso de desarrollo" as G3 {
+  veredicto : CUMPLIDO
+  evidencia : Development Case
+  tailoring : solo deltas, 6 OPTIONAL evaluados uno a uno, ninguno disparado
+}
+
+class "OF-4 Establecer la viabilidad" as G4 {
+  veredicto : CUMPLIDO
+  evidencia : Software Architecture Document, CI en verde, sustitutos declarados
+  criterio_4 : un solo roadmap y un solo plan fino, con una sola numeracion
+  criterio_5 : ninguna tabla de resumen contradice la decision que resume
 }
 
 class "Veredicto del ReviewCoordinator" as RC {
-  veredicto : LCO — iteracion requerida
-  defectos : 0 Critical · 2 Major · 3 Minor
-  sancion_stakeholder : REFUSED
-  autoridad : ReviewCoordinator, no este documento
+  veredicto : LCO - no se requiere otra iteracion
+  criterios_de_salida : 5 de 5
+  hallazgos_que_retienen_la_puerta : ninguno
+  sancion_del_stakeholder : concedida sobre esta evidencia
 }
 
-G1 --> RC : sostiene
-G23 --> RC : sostiene
-G4 --> RC : retiene
-
-note right of G4
-  La viabilidad del proyecto no esta en duda y la
-  de la iteracion si: lo que falta no es alcance,
-  arquitectura ni riesgo, sino dos defectos de
-  lectura que nadie corrigio.
-end note
+G1 --> RC
+G2 --> RC
+G3 --> RC
+G4 --> RC
 
 note bottom of RC
-  Este documento registra el veredicto; no lo emite.
-  Ningun objetivo se declara cumplido por el hecho
-  de que su artefacto exista.
+  El veredicto y la sancion no los emite este documento:
+  los registra. La evaluacion de los cuatro objetivos es
+  de este documento y se hace sobre ese veredicto.
+end note
+
+note bottom of G4
+  La fase necesito cuatro iteraciones para este objetivo.
+  Lo que faltaba no era alcance, arquitectura ni riesgo:
+  eran dos correcciones de lectura sobre documentos que
+  se leen enteros.
 end note
 @enduml
 ```
 
-| Objetivo de la fase | Veredicto | Qué lo sostiene | Qué lo limita |
+| Objetivo de la fase | Veredicto | Qué lo sostiene | Qué lo limitó hasta esta iteración |
 |---|---|---|---|
-| OF-1 Definir el alcance del proyecto | **Cumplido** | Los 12 FR declarados refinados en 10 UC; la Vision reproduce las exclusiones declaradas sin añadir ni recuperar ninguna; el stakeholder confirmó alcance y objetivos y la revisión de esta iteración no reabre una línea de alcance. Ninguna de las cinco claves abiertas toca un requisito, una exclusión ni una restricción | Nada abierto |
-| OF-2 Identificar los riesgos críticos | **Cumplido** | Ocho riesgos con la banda de su producto P × I, recalculados uno a uno por la lente de gestión y coincidentes en los ocho; R001 y R002 con el identificador y la magnitud declarados intactos; los cuatro Significant con la concesión literal de STK-001 y su condición; cero riesgos de disponibilidad, configuración o propiedad de Keycloak y AD (CON-016) | `Risk List#F2` es un defecto de lectura de una justificación: ninguna banda, umbral ni magnitud cambia al corregirlo |
-| OF-3 Adaptar el proceso de desarrollo | **Cumplido** | Development Case que declara solo deltas; los seis disparadores OPTIONAL auditados uno a uno contra su condición, ninguno disparado; la lente de negocio confirma que la inactividad de Business Modeling se comprueba por destino y no se acepta de la tabla | `Development Case#F1` es un Info que no pide rework: anota la condición bajo la cual el disparador de Glossary podría cambiar en Elaboration |
-| OF-4 Establecer la viabilidad | **No cumplido en esta iteración** | La viabilidad del proyecto se sostiene: sustitutos que eliminan la dependencia de los dos sistemas que el equipo no opera (CON-014), stack declarado y anclado (CON-001 a CON-003, CON-007), CI en verde sobre `main`, y una arquitectura candidata con seis ADR y sus alternativas descartadas. Ninguna lente pone en duda el proyecto | Dos criterios de salida LCO no se cumplen: (4) conviven dos roadmaps y dos planes finos en el Iteration Plan, y (5) la tabla «Size and Performance» del Software Architecture Document atribuye a la ruta de fichar una escritura de auditoría que ADR-004 declara inexistente. La sanción no se concede |
+| OF-1 Definir el alcance del proyecto | **Cumplido** | Los 12 FR declarados refinados en 10 UC; la Vision reproduce las exclusiones declaradas sin añadir ni recuperar ninguna; FR-011 y FR-012 confirmados por el stakeholder y sin marca de derivación. Ninguna de las dieciséis claves del ledger del hito tocó un requisito, una exclusión ni una restricción | El alcance nunca fue el problema: cero líneas movidas en cuatro iteraciones |
+| OF-2 Identificar los riesgos críticos | **Cumplido** | Ocho riesgos con la banda de su producto P × I —R001 9, R002 6, R003 12, R004 12, R005 9, R006 8, R007 6, R008 6—, ninguna magnitud elegida; R001 y R002 con el identificador y la magnitud declarados intactos; los cuatro Significant con la concesión por adelantado de STK-001, su condición y su cita; cero riesgos de disponibilidad, configuración o propiedad de Keycloak y AD (CON-016) | `Risk List#F2` fue un defecto de lectura de una justificación: ninguna banda, umbral ni magnitud cambió al corregirlo |
+| OF-3 Adaptar el proceso de desarrollo | **Cumplido** | Development Case que declara solo deltas, sin reasignar propiedad ni omitir CORE; los seis disparadores OPTIONAL evaluados uno a uno contra su condición, ninguno disparado; `business-process-led = false` y `real-time-system = false` fundados en hechos del alcance; el compromiso de reevaluar el disparador de Glossary al abrir Elaboration queda escrito en el propio documento | `Development Case#F1` fue un Info que no pedía rework |
+| OF-4 Establecer la viabilidad | **Cumplido en esta iteración** | La arquitectura candidata sostiene los cinco criterios de salida LCO: un solo roadmap —nueve iteraciones— y un solo plan fino, con una única numeración de ítems compartida por diagrama y tabla (criterio 4); la ruta de fichar escribe una sola vez conforme a ADR-004 y ninguna tabla de resumen del SAD contradice la decisión que resume (criterio 5); cobertura de traza del 100 % desde el nivel Business, sin arista con marca de sospecha; CI del proyecto en verde. El proyecto se construye y prueba contra sustitutos que el equipo controla (CON-014), de modo que no depende de los dos sistemas que no opera | Dos criterios de salida no se cumplían al cerrar la iteración 3 —dos roadmaps vigentes y la tabla «Size and Performance» del SAD contra ADR-004—. Se corrigieron en esta iteración y la lente que los emitió los cerró releyendo el contenido persistido |
 
-**Por qué OF-4 no se cumple y el proyecto sigue siendo viable.** La viabilidad es un juicio sobre el proyecto y la revisión lo emite en positivo desde tres lentes; el objetivo de la iteración era demostrarla en el baseline que se somete, y el baseline lleva dos contradicciones internas en el mismo documento que las contiene. Lo que falta no es alcance, ni arquitectura, ni riesgo, ni presupuesto: son dos correcciones de lectura con dueño nombrado y remedio escrito.
+**Por qué OF-4 se cumple ahora y no se cumplía antes.** La viabilidad del proyecto nunca estuvo en duda: las tres lentes la emitieron en positivo en las tres iteraciones anteriores. Lo que la revisión alcanzaba era el baseline que la sometía, y el baseline llevaba dos contradicciones internas en el mismo documento que las contenía. Lo que faltaba no era alcance, ni arquitectura, ni riesgo, ni presupuesto: eran dos correcciones de lectura con dueño nombrado y remedio escrito, y ambas están hechas sobre el contenido persistido y verificadas por la lente que las emitió.
 
-**El veredicto, y la autoridad que lo emite.** El ReviewCoordinator dictamina «LCO: iteración requerida», con 0 Critical, 2 Major y 3 Minor abiertos. El stakeholder negó la sanción de avance por tercera vez y no añadió condición ni prioridad nueva. Ninguno de los cinco defectos exige una decisión reservada al stakeholder: no tocan alcance declarado —cero líneas movidas en tres iteraciones—, ni presupuesto, ni seguridad, ni frontera de integración, ni residencia de datos. Por eso no se escala ninguna duda consecuente y el remedio es otra iteración de la misma fase.
+**El veredicto, y la autoridad que lo emite.** El ReviewCoordinator dictamina «LCO: no se requiere otra iteración», con los cinco criterios de salida cumplidos, 0 Critical y 0 Major abiertos, y dos Minor de lectura de documentos que no retienen la puerta. El stakeholder sancionó avanzar hacia Elaboration sobre la evidencia de esta iteración, con los dos Minor enunciados dentro de la pregunta. Este documento registra ambos actos; no los realiza y no declara cerrado ningún hito.
 
 ## Adherence to Plan
 ### Lo planificado frente a lo ocurrido
