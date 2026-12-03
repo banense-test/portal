@@ -313,7 +313,7 @@ end note
 
 Nada del producto. Inception no entrega un ejecutable, esta iteración corrige documentos y la misión no pide ejecución. Ningún caso de uso está implementado, ningún escenario de AC-001 a AC-005 se ha ejecutado y NFR-001 no se ha medido: declarar lo contrario sería declarar verificado lo que nadie ha ejecutado.
 
-Lo que sí existe como evidencia de ejecución es la CI, declarada por el Integrator y gobernada por `.github/workflows/ci.yml`. La ejecución leída de la CI del proyecto es del run 47107336896, en `success` sobre `main` en el commit `fb84eae`, y compila el árbol completo de `src/` y `tests/`. Su trabajo «Pruebas» busca proyectos de prueba bajo `tests/` y, mientras no encuentre ninguno, sale por la rama que no ejecuta prueba alguna. Esa condición se sostiene en esta iteración: ningún trabajo de esta iteración añade proyectos de prueba, y el arnés entra con la selección de paquetes de Elaboration.
+Lo que sí existe como evidencia de ejecución es la CI, declarada por el Integrator y gobernada por `.github/workflows/ci.yml`. Su estado se lee de la CI del proyecto, que es su dueño: este documento no fija el identificador de una ejecución, porque una cita de run queda obsoleta cada vez que la CI corre y el veredicto de integridad quedaría apoyado en una ejecución anterior a la del hito que se revisa. La CI compila el árbol completo de `src/` y `tests/`. Su trabajo «Pruebas» busca proyectos de prueba bajo `tests/` y, mientras no encuentre ninguno, sale por la rama que no ejecuta prueba alguna. Esa condición se sostiene en esta iteración: ningún trabajo de esta iteración añade proyectos de prueba, y el arnés entra con la selección de paquetes de Elaboration.
 
 **Consecuencia para el veredicto:** no existe todavía ninguna prueba automatizada de la que extraer una tasa de éxito, y por eso este documento no reporta ninguna. Una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia.
 
@@ -339,7 +339,7 @@ La iteración en que cada AC se verifica la fija el Iteration Plan y no se repit
 
 El resultado central de esta iteración. Para cada requisito declarado se nombra el elemento del baseline que responde por él, el escenario que lo ejerce y el sustituto contra el que se ejecuta; una fila incompleta dice qué falta y no lo llena.
 
-El elemento de la columna «Responde» procede de la tabla de trazabilidad del Software Architecture Document y se cita tal como está registrado allí, sin reclasificarlo. **La columna «Escenario» se releyó contra la descripción de cada componente en el SAD de hoy, no contra la que tenía cuando se escribió la fila.**
+El elemento de la columna «Responde» procede de la tabla de trazabilidad del Software Architecture Document y se cita tal como está registrado allí, sin reclasificarlo. **La columna «Escenario» se contrastó contra la propiedad que cada componente declara hoy en el SAD y contra la decisión que la fija —ADR-004, `SS-F-08`—, no contra una frase sobre el estado de un registro.**
 
 | Requisito | Responde | Escenario que lo ejerce | ¿Objeto de prueba completo? |
 |---|---|---|---|
@@ -367,13 +367,13 @@ El elemento de la columna «Responde» procede de la tabla de trazabilidad del S
 
 ### La fila que cambió, y por qué
 
-Un solo objeto de prueba se movió en esta iteración, y se movió por un cambio en el componente, no en el requisito: **FR-001**. El SAD declara hoy que un fichaje normal no escribe en el rastro de auditoría (ADR-004), y NFR-003 no enumera el fichaje entre las acciones que exigen rastro. Un escenario de FR-001 que esperase una fila de auditoría estaría exigiendo algo que ningún requisito declarado pide, y su fallo sería un defecto inventado por la prueba.
+Un solo objeto de prueba se movió en esta iteración, y se movió por un cambio en el componente, no en el requisito: **FR-001**. El SAD declara que un fichaje normal no escribe en el rastro de auditoría (ADR-004), y NFR-003 no enumera el fichaje entre las acciones que exigen rastro. Un escenario de FR-001 que esperase una fila de auditoría estaría exigiendo algo que ningún requisito declarado pide, y su fallo sería un defecto inventado por la prueba.
 
 Lo que el escenario de FR-001 verifica es lo que el requisito declara: que la marca queda registrada con la hora del botón, que el histórico del mes en curso la muestra y que no se duplica. El rastro de la ruta de fichar se verifica donde NFR-003 lo pide —en la corrección e inserción de RRHH, escenario de FR-003— y en ningún otro sitio.
 
-**Las otras catorce filas no cambian**, y esa es la comprobación que hace esta sección: releídas contra el SAD de hoy, ninguna otra cita un componente cuyo comportamiento declarado se haya movido desde la iteración anterior.
+**Las otras catorce filas no cambian**, y esa es la comprobación que hace esta sección: contrastadas contra la propiedad que el SAD declara hoy de cada componente y contra la decisión que la fija, ninguna otra cita un componente cuyo comportamiento declarado se haya movido.
 
-**Lo que la prueba no cierra y no puede cerrar.** Cuatro aristas `Realizes` de COMP-004 —UC-001, UC-004, UC-008 y UC-009— siguen marcadas como sospechosas en el grafo de traza. Esta disciplina no las confirma ni las retira: la confirmación es del dueño de los casos de uso y su cierre lo materializa la lente que emitió el hallazgo. Lo que sí declara la prueba es la consecuencia que le toca: mientras esa confirmación falte, el escenario de esos cuatro casos de uso se escribe sobre la descripción de COMP-004 que el SAD declara hoy y no sobre la anterior, y ese es el criterio de entrada declarado en «Criterios de entrada y de salida».
+**El anclaje de las cuatro realizaciones de COMP-004, y por qué no depende de una confirmación.** UC-001, UC-004, UC-008 y UC-009 realizan COMP-004 y el contrato que el escenario de las cuatro consume es el que fijan ADR-004 y `SS-F-08`: una inserción por pulsación, clave de idempotencia, y ninguna escritura en el rastro de auditoría en la ruta de fichar. Esas dos piezas son decisiones del baseline, no el estado de un registro, y no envejecen cuando el ledger de hallazgos o el grafo de traza se mueven. Esta disciplina no confirma ni retira aristas de traza —eso es del dueño de los casos de uso y de la lente que emitió el hallazgo—; lo que declara es el anclaje del escenario, que es la propiedad del componente y no su marca.
 
 ```plantuml
 @startuml
