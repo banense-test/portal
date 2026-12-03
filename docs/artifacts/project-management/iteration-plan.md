@@ -334,15 +334,27 @@ Inception no verifica ningún criterio de aceptación: su incremento es el basel
 
 | Fase | Roles de agente que trabajan | Iteraciones |
 |---|---|---|
-| Inception | Process Engineer · System Analyst · Business Process Analyst (inactiva) · Project Manager · Software Architect · Integrator · Test Manager · Deployment Manager · Configuration Manager · Change Control Manager · Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | 4 |
+| Inception | Process Engineer · System Analyst · Project Manager · Software Architect · Integrator · Test Manager · Deployment Manager · Configuration Manager · Change Control Manager · Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | 4 |
 | Elaboration | System Analyst · Requirements Specifier · User Interface Designer · Software Architect · Designer · Database Designer · Process Engineer · Project Manager · Implementer · Code Reviewer · Integrator · Test Manager · Test Designer · Tester · Test Analyst · Deployment Manager · Configuration Manager · Change Control Manager · Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | 2 |
 | Construction | Process Engineer · System Analyst · Requirements Specifier · Designer · Database Designer · User Interface Designer · Software Architect · Implementer · Code Reviewer · Integrator · Test Designer · Tester · Test Analyst · Test Manager · Project Manager · Technical Writer · Configuration Manager · Change Control Manager · Reviewer · Management Reviewer · ReviewCoordinator | 2 |
 | Transition | Process Engineer · Deployment Manager · Technical Writer · Test Designer · Tester · Test Analyst · Test Manager · Project Manager · Implementer · Code Reviewer · Integrator · System Analyst · Designer · Database Designer · Software Architect · Configuration Manager · Change Control Manager · Reviewer · Management Reviewer · ReviewCoordinator | 1 |
 
-**Roles por tramo de esta iteración.** El perfil de arriba es el de la fase; el reparto del trabajo concreto está en la tabla del plan fino de Inception It-4. Un rol que figura en el perfil y no en el plan fino de esta iteración no trabaja en ella: su trabajo es de otra etapa de la fase.
+**Roles por tramo de esta iteración.** El perfil de arriba es el de la fase; el reparto del trabajo concreto está en la tabla del plan fino de Inception It-4, y las dependencias entre ítems son las de su diagrama.
 
-**Paralelismo.** Los ítems 7 y 7 bis y los ítems 8 y 8 bis corren en paralelo porque no comparten artefacto. No se añade ningún rol a la iteración para acortarla: con la fase en su cuarto intento de sanción, el paralelismo multiplicaría el gasto sin reducir la espera, que está en la puerta humana y no en la cadena de agente.
+| Tramo | Disciplina (intensidad) | Rol | Ítems que ejecuta |
+|---|---|---|---|
+| 1 | Project Management (High) | Project Manager | 1, 2 |
+| 2 | Environment (High) | Process Engineer | 3 |
+| 3 | Requirements (Critical) | System Analyst | 4 |
+| 4 | Analysis & Design (Medium) | Software Architect | 5 |
+| 5 | Implementation (Medium) | Integrator | 6 |
+| 6 | Test (Low) · Deployment (Low) | Test Manager · Deployment Manager | 7 · 8 |
+| 7 | Configuration & Change Management (Medium) | Configuration Manager · Change Control Manager | 9 · 10 |
+| Puerta | Revisión de hito LCO | Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | 11 |
 
+Un rol que figura en el perfil de la fase y no en esta tabla no trabaja en esta iteración: su trabajo es de otra etapa de la fase.
+
+**Paralelismo.** Los ítems 7 y 8 corren en paralelo porque no comparten artefacto, y los ítems 9 y 10 se encadenan al 7. No se añade ningún rol a la iteración para acortarla: con la fase en su cuarto intento de sanción, el paralelismo multiplicaría el gasto sin reducir la espera, que está en la puerta humana y no en la cadena de agente.
 ## Use Cases and Scenarios Addressed
 **En esta iteración no se especifica ni se implementa ningún caso de uso, y es deliberado.** Inception iteración 4 no produce incremento funcional: cierra la condición de los defectos que el hito registra sobre el baseline y vuelve a someter la sanción de avance. La identificación de casos de uso que dejó Inception It-1 no se reabre, la especificación no se reescribe y ninguna arista de traza se pone en revisión: la corrección de esta iteración está en el plan y en una tabla de resumen de la arquitectura.
 
