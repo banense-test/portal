@@ -322,7 +322,6 @@ end note
 ```
 
 ## Guidelines and Procedures
-
 ### Política de medición de este proyecto
 
 El proyecto no fija un presupuesto de tokens: CON-009 declara que no hay tope y prohíbe al equipo fijar uno, así que no existe caja contra la que recortar y el alcance declarado nunca se recorta ni se aplaza para caber en una estimación. Lo que se hace con las dos cantidades medidas:
@@ -358,3 +357,46 @@ Un rol que encuentre una carencia del proceso abre un Change Request con `assign
 
 - **R001** — el directorio sustituto lleva puesto y extensión vacíos desde la primera ejecución, y el caso de uso del directorio se ejerce en la prueba de arquitectura de Elaboration, no después de construir la UI.
 - **R002** — AC-004 exige que el 80 % complete un fichaje sin formación previa: los casos de prueba de cada iteración incluyen un escenario de primer uso sin instrucción previa. No hay material de formación en el alcance.
+
+### Comprobación antes de persistir un artefacto
+
+La revisión del hito LCO concentró cuatro de sus seis hallazgos en un mismo documento, y tres de ellos fueron la misma clase de defecto: un identificador de familia inventada y afirmaciones sobre el estado de elementos cuyo dueño es otro rol. Ninguna de las dos cosas se detecta releyendo el propio texto: las dos se detectan cruzando el artefacto con el catálogo de identificadores y con el artefacto que es dueño del estado. Por eso la comprobación se hace antes de persistir, mientras la corrección cuesta una línea.
+
+Esta es la comprobación que todo rol aplica a la sección que va a escribir:
+
+```plantuml
+@startuml
+title Comprobación previa a persistir un artefacto (Environment, soporte durante la iteración)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+start
+:Redactar la sección;
+:Recorrer cada identificador citado;
+if (¿pertenece a una familia del catálogo\ny existe en un artefacto upstream?) then (sí)
+else (no)
+  :Sustituirlo por el identificador dueño\no quitarlo: no se inventa una familia;
+endif
+if (¿la frase afirma el estado\nde un elemento cuyo dueño es otro rol?) then (sí)
+  :Dejar solo la cita del identificador:\nel estado lo escribe su dueño;
+else (no)
+endif
+if (¿el artefacto declara etiquetas propias\ny no tiene tabla de trazabilidad?) then (sí)
+  :Escribir la tabla, una arista por fila;
+else (no)
+endif
+:Persistir la sección;
+stop
+
+note right
+  Derivado de los defectos de la revisión
+  del hito LCO: identificadores de familia
+  inventada y afirmaciones de estado que
+  se separaron de su dueño real.
+end note
+@enduml
+```
+
+Una afirmación cuantitativa que no venga de una medición propia, del SCM o del stakeholder no se escribe sin su marca de supuesto; y una fecha no se proyecta nunca a partir de una duración estimada.
+
