@@ -189,25 +189,25 @@ end note
 **Por qué (4) falla aunque exista un roadmap.** El criterio pide un roadmap; el documento declara dos, con siete y ocho iteraciones, y dos planes finos vigentes. La consecuencia no es estética: el stakeholder decide sobre él y el ReviewCoordinator consolida el veredicto sobre él, y los tres reciben dos respuestas a la misma pregunta. El plan incumple además su propio criterio de salida E7, que exige que «exista roadmap de ocho iteraciones», porque el primer roadmap que un lector encuentra declara siete.
 
 ### Review Coordinator lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-**Qué consolida esta lente y qué no.** Consolida el proceso del evento: que las tres lentes convocadas ejecutaran, que el ledger de hallazgos esté completo con dueño y remedio, que los conflictos entre lentes queden arbitrados y que la decisión del hito salga de datos del ledger. No evalúa la calidad de los artefactos y no re-registra ni cierra hallazgos ajenos.
+**Qué consolida esta lente y qué no.** Consolida el proceso del evento de revisión: que las tres lentes convocadas ejecutaran, que el ledger esté completo con dueño y remedio, que los conflictos entre lentes queden arbitrados, que el rework tenga precedencia declarada y que la decisión del hito salga de datos del ledger. No evalúa la calidad de los artefactos, no re-registra hallazgos ajenos y no cierra ninguno: cada cierre lo materializa la lente que emitió el defecto.
 
-**Las siete clases de revisión y la actividad que dispara cada una.** En Inception solo tres están activas; las otras cuatro se declaran aquí con su disparador para que no se inventen como eventos sueltos en fases posteriores.
+**Las siete clases de revisión y la actividad que dispara cada una.** En Inception solo tres están activas; las otras cuatro se declaran con su disparador para que no se inventen como eventos sueltos en fases posteriores.
 
-| Clase de revisión | Actividad que la dispara | Cuándo aplica en este proyecto | Participantes | Criterio de entrada | Criterio de salida |
+| Clase de revisión | Actividad que la dispara | Cuándo aplica | Participantes | Criterio de entrada | Criterio de salida |
 |---|---|---|---|---|---|
 | Project Approval Review | Project Initiation | Dentro del LCO — no es evento separado | Management Reviewer, STK-001, Review Coordinator | Vision y Risk List persistidos; clasificación de disciplina registrada | Alcance acordado o denegado, con su registro |
 | Project Planning Review | Project Initiation | Dentro del LCO — no es evento separado | Management Reviewer, Project Manager, Review Coordinator | Development Case y roadmap del Iteration Plan persistidos | Roadmap y tailoring aceptados o con hallazgo |
-| Lifecycle Milestone Review (LCO) | Close-Out Phase | Inception, al cerrar cada iteración | Reviewer, BusinessReviewer, ManagementReviewer, Review Coordinator | 11 artefactos persistidos; CI de `main` en verde | Veredicto del hito y sanción del stakeholder |
+| Lifecycle Milestone Review (LCO) | Close-Out Phase | Inception, al cerrar cada iteración | Reviewer, BusinessReviewer, ManagementReviewer, Review Coordinator | 11 artefactos persistidos; CI del proyecto en verde | Veredicto del hito y sanción del stakeholder |
 | Iteration Plan Review | Plan for Next Iteration | Elaboration en adelante | Management Reviewer, Project Manager | Iteration Plan del ciclo siguiente persistido | Plan aceptado antes de que la iteración empiece |
 | PRA Review | Manage Iteration | Elaboration en adelante | Management Reviewer | Iteration Assessment y ledger del ciclo | Salud del proyecto registrada; no sustituye a un hito |
 | Iteration Evaluation Criteria Review | Manage Iteration | Elaboration en adelante | Reviewer, Management Reviewer | Criterios de salida de la iteración con evidencia | Criterios verificados uno a uno |
 | Iteration Acceptance Review / Project Acceptance Review | Manage Iteration / Close-Out Phase | Construction, Transition y cierre | Management Reviewer, STK-001, Review Coordinator | Entregables de la iteración en su baseline | Aceptación formal registrada |
 
-**Cadencia del hito en esta iteración.** Un solo evento de revisión para Inception, con las tres lentes en paralelo sobre el mismo baseline y la consolidación al final. La auto-iteración no es un evento de revisión nuevo: es el rework que la fase ejecuta y que vuelve a pasar por el mismo gate.
+**Cadencia del hito en esta iteración.** Un solo evento de revisión para Inception, con las tres lentes en paralelo sobre el mismo baseline y la consolidación al final. La auto-iteración no es un evento nuevo: es el rework que la fase ejecuta y que vuelve a pasar por el mismo gate.
 
 ```plantuml
 @startuml
@@ -215,41 +215,34 @@ skinparam shadowing false
 skinparam ActivityBackgroundColor #F5F5F5
 skinparam ActivityDiamondBackgroundColor #FDF6E3
 skinparam noteBackgroundColor #FFFBE6
-title LCO - cadencia de la revision de hito y estado de la puerta (Inception, iteracion 2)
+title Evento de revision del hito LCO al cerrar Inception iteracion 3 — entrada, lentes y salida
 
 start
-:Entrada al hito: 11 artefactos persistidos\ny CI de main en verde;
+:Entrada verificada contra el repositorio\n11 de 11 artefactos persistidos, ninguno en marcador de posicion;\nSCM verificado por la lente tecnica;
 fork
-  :Reviewer - lente tecnica\n9 artefactos + evidencia del SCM;
+  :Technical/Reviewer\n9 artefactos + evidencia del SCM\n-> 3 hallazgos: 2 Major, 1 Minor;
 fork again
-  :BusinessReviewer - lente de negocio\nveredicto de aplicabilidad de la disciplina;
+  :Business/BusinessReviewer\nveredicto de aplicabilidad de la disciplina\n-> 1 Info, 0 defectos;
 fork again
-  :ManagementReviewer - lente de gestion\nLCO-1 a LCO-5 + sancion al stakeholder;
+  :Management/ManagementReviewer\n5 criterios LCO + sancion al stakeholder\n-> 2 Major + 1 Minor;
 end fork
-:ReviewCoordinator consolida el ledger\nde los tres bloques;
+:Review Coordinator consolida el ledger\n14 claves, arbitraje de conflictos y precedencia del rework;
 if (Hallazgo Critical abierto?) then (si)
-  :Escalar al stakeholder\nREQUIRES_USER_INPUT obligatorio;
-  :record_milestone_auto_iterate(true);
+  :Se escala al stakeholder\nREQUIRES_USER_INPUT obligatorio;
+  :requiresIteration = true;
   stop
 else (no)
-  :La consolidacion continua;
 endif
-if (Major abierto o sancion no concedida?) then (si)
-  :Veredicto: LCO NO ALCANZADO;
-  :record_milestone_auto_iterate(true)\nla fase itera, sin gate humano;
-  :Rework de los hallazgos abiertos\npor sus duenos en la misma fase;
-  stop
+if (Major abierto o sancion REFUSED?) then (si)
+  :Veredicto LCO NO ALCANZADO;
+  :requiresIteration = true\nla fase itera sin gate humano;
 else (no)
-  :Veredicto: LCO ALCANZADO;
-  :record_milestone_auto_iterate(false);
-  stop
+  :Veredicto LCO ALCANZADO;
+  :requiresIteration = false\nse pide la sancion;
 endif
+stop
 @enduml
 ```
-
-**Entrada del evento, verificada y no supuesta.** Los 11 artefactos están persistidos en estado Borrador, ninguno con sección en marcador de posición. La CI de `main` está en verde. El stakeholder fue consultado por la única lente autorizada a hacerlo. Nada de esto se aceptó por lo que un artefacto afirma de sí mismo.
-
-**Alcance que esta consolidación deja fuera por decisión del stakeholder.** La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida permanece fuera de este ciclo: no se decide, no condiciona ningún caso de uso y no se eleva a Change Request. Esta consolidación no la reabre.
 
 ## Findings
 ### Reviewer lens
