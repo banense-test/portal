@@ -1,0 +1,356 @@
+## Document Control
+
+- **Phase:** Inception
+- **Status:** Borrador para revisión de hito
+- **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
+
+## Tailoring Overview
+
+### Base y alcance de esta adaptación
+
+Este Development Case declara **únicamente los deltas** del proyecto Portal sobre la línea base IARI del Development Case. El roster de 26 roles, los 16 artefactos CORE con su propietario y los 6 OPTIONAL con su condición de disparo son los de la línea base: no se reproducen aquí, no se reasignan y no se omiten. Reasignar la propiedad de un CORE, suprimir un CORE o fusionar dos roles sería una redefinición del proceso, no una adaptación, y este documento no la hace.
+
+### Línea base de la organización (Inception, iteración 1)
+
+Lo que existe hoy, observado en el repositorio `portal`: `README.md`, el diseño a medida `docs/inputs/employee-portal-design.html` ya subido (CON-019), y los marcadores de posición de `docs/artifacts/`, `src/`, `tests/` y `.github/workflows/`. Ningún rol ha producido todavía un artefacto: este Development Case es el primero.
+
+Las cuatro capacidades que el proceso debe aportar a esta organización, y que gobiernan toda la adaptación:
+
+1. **Se trabaja contra sustitutos, nunca contra los sistemas reales.** El emisor OIDC y el directorio se configuran con marcadores y se prueban contra sustitutos que el equipo controla (CON-014). Un proceso que no imponga esa regla deja al equipo bloqueado esperando a sistemas que no opera.
+2. **La capa visual ya está fijada por una entrada con autoridad.** El diseño a medida de `docs/inputs/employee-portal-design.html` es obligatorio y manda sobre la capa visual, no sólo sobre la estructura (CON-019). No hay un hueco de UX que el proceso deba cerrar antes de implementar.
+3. **El vocabulario del dominio no es especializado.** Fichaje, noticia, departamento, oficina y extensión son español de oficina corriente; los dos términos que sí exigen precisión —categoría del trabajador y noticia destacada— quedan fijados por el alcance declarado (FR-010, FR-008).
+4. **La validación contra el Keycloak y el AD reales la hacen personas de fuera del proyecto** —Infraestructura con RRHH— antes del cierre de Elaboration (CON-015). Es un gate de otro dueño: no se planifica como trabajo del equipo.
+
+La brecha que esta adaptación cubre: el proceso que este equipo puede seguir de verdad es **ligero en casi todo** —sin modelado de proceso de negocio, sin sistema de tiempo real, sin migración, sin modelo de datos propio, sin reporte formal de pruebas— y **estricto exactamente en dos puntos**, que son donde el proyecto se juega el resultado: la trazabilidad de auditoría con autor y marca de tiempo (NFR-003) y la marca de tiempo del fichaje enviada por el cliente con su reintento idempotente de hasta cinco minutos (CON-021, CON-022, FR-011, AC-005). Ni un punto más de ceremonia que esos dos.
+
+### Registro de decisiones de adaptación
+
+| # | Decisión | Delta declarado | Fundamento |
+|---|---|---|---|
+| 1 | Business Modeling **inactiva** en todas las fases | El Business Process Analyst no trabaja; su fila de intensidad no aplica | El portal sustituye tres rutinas manuales por tres funciones para una sola organización. Nada del alcance declarado modela ni reingenieriza un proceso de negocio. |
+| 2 | `real-time-system = false` | El Capsule Designer no trabaja | No hay plazo duro ni comportamiento concurrente dirigido por eventos: el cliente sella el fichaje (CON-021), la cola de reintento vive en el navegador (FR-011) y el informe mensual es una consulta (FR-002). |
+| 3 | Ningún artefacto OPTIONAL disparado | Ver §5 | Las seis condiciones se evaluaron contra los hechos del proyecto y ninguna se cumple. |
+| 4 | Idioma del proyecto: **español** | Todo artefacto y todo texto de interfaz en español; el diseño a medida se implementa con su texto en español | CON-023 |
+| 5 | Sustitutos primero | Ninguna disciplina trabaja contra el Keycloak ni el AD reales; el directorio de prueba lleva puesto y extensión vacíos desde la primera ejecución | CON-014, R001 |
+| 6 | Autoridad del diseño de entrada | El trabajo de UI implementa `docs/inputs/employee-portal-design.html`; no se rediseña su capa visual | CON-019 |
+| 7 | Política de versiones formalizada | .NET 10 como framework objetivo; PostgreSQL mayor 18 fija con parche flotante | CON-001, CON-003 |
+| 8 | Sin desviación de intensidad | Se confirma la matriz canónica tal cual; no se solicita ninguna desviación | Ningún riesgo declarado justifica otro nivel, y una desviación sólo la concede el stakeholder. |
+
+### Flujo de la adaptación
+
+Las tres actividades del entorno no ocurren una sola vez: la primera es única, la segunda se repite cada iteración y la tercera es continua mientras el proyecto construye.
+
+```plantuml
+@startuml
+title Development Case — flujo de trabajo de adaptación (Environment, tres bloques de actividad)
+
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam ActivityBackgroundColor #F5F5F5
+
+start
+:Leer el modelo declarado del Work Order\n(FR, NFR, STK, CON, BG, R, AC);
+
+partition "1. Preparar el proyecto — una vez" {
+  :Evaluar la organización actual:\nroster de 26 roles, repositorio vacío,\nentorno de CI del proveedor SCM, CON-008;
+  :Identificar las brechas entre el estado\nactual y las capacidades que el proceso exige;
+  if (¿el disparador de un OPTIONAL se cumple\ncontra los hechos del proyecto?) then (sí)
+    :Registrar el OPTIONAL como disparado\n(record_optional_artifact_triggers);
+  else (no)
+    :Registrar el OPTIONAL como no disparado\n[OMITTED en el artefacto];
+  endif
+  :Fijar la clasificación §4 y §10\n(record_dc_classification);
+  :Formalizar la política de versiones\ndeclarada por el stakeholder\n(record_version_policy);
+}
+
+partition "2. Preparar la iteración — cada iteración" {
+  :Comprobar que el Development Case\nsigue siendo cierto para esta iteración;
+  repeat
+    :Aplicar los hallazgos del Review Record\ny los Change Request aprobados;
+    :Reevaluar los disparadores de OPTIONAL\n(un CR puede hacer que uno nuevo se cumpla);
+    :Reescribir la sección afectada en el sitio;
+  repeat while (¿queda una sección desactualizada?)
+  :Publicar el Development Case revisado;
+}
+
+partition "3. Soportar durante la iteración — continuo" {
+  :Responder consultas de proceso de los roles;
+  if (¿la consulta revela una carencia del proceso?) then (sí)
+    :Anotar la carencia para la revisión\nde la próxima iteración;
+  else (no)
+  endif
+  if (¿bloquea el trabajo de un rol?) then (sí)
+    :Escalar de inmediato al stakeholder\no al dueño del artefacto que falte;
+  else (no)
+  endif
+}
+
+stop
+
+note right
+  Ninguna de las tres salidas toca
+  docs/CONTRIBUTING.md ni las
+  configuraciones de herramientas:
+  son de sus dueños.
+end note
+@enduml
+```
+
+## Disciplines and Intensity
+
+- **Intensidad: la de la matriz canónica, confirmada sin desviación**, para las ocho disciplinas activas — Requirements, Analysis & Design, Implementation, Test, Deployment, Configuration & Change Management, Project Management y Environment. No se solicita desviación al stakeholder.
+- **INACTIVA: Business Modeling**, en todas las fases (§2, decisión 1). Su fila de la matriz no aplica porque la disciplina no se ejecuta.
+- **Discovery** no aplica: el proyecto no se construye sobre un sistema existente.
+- El **Capsule Designer** no trabaja (`real-time-system = false`).
+
+```plantuml
+@startuml
+title Portal — secuencia de disciplinas en Inception y entregas entre ellas (intensidad según matriz canónica)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam PartitionBorderColor #999999
+
+start
+partition "1 · Environment (High)" {
+  :Process Engineer\nDevelopment Case + docs/CONTRIBUTING.md;
+}
+partition "2 · Requirements (Critical)" {
+  :System Analyst\nVision · Use-Case Model · Supplementary Specification;
+}
+partition "3 · Project Management (High) / Business Modeling (High)" {
+  :Project Manager\nIteration Plan · Risk List;
+  note right
+    Business Modeling no trabaja:
+    business-process-led = false
+  end note
+}
+partition "4 · Analysis & Design (Medium)" {
+  :Software Architect\nSoftware Architecture Document\n(arquitectura candidata);
+}
+partition "5 · Implementation (Medium)" {
+  :Integrator\nentorno de build — Implementation Model en el SCM;
+}
+partition "6 · Test (Low) / Deployment (Low)" {
+  :Test Manager\nTest Evaluation Summary;
+  :Deployment Manager\ndocs/DEPLOYMENT_STRATEGY.md;
+}
+partition "7 · Configuration & Change Management (Medium)" {
+  :Configuration Manager\ndocs/BRANCHING_STRATEGY.md;
+  :Change Control Manager\nChange Request;
+}
+partition "Revisión de hito — LCO" {
+  :Reviewer;
+  :Business Reviewer;
+  :Management Reviewer;
+  :ReviewCoordinator;
+  note right
+    Cada disciplina consume lo que la anterior dejó:
+    UC01, UC02 y UC03 del Use-Case Model son la entrada
+    de la arquitectura candidata y del alcance de Test.
+    Un artefacto que falta no se sustituye por prosa:
+    se declara BLOCKED y se escala.
+  end note
+}
+stop
+@enduml
+```
+
+### Consecuencias operativas por disciplina
+
+| Disciplina | Delta operativo en este proyecto |
+|---|---|
+| Requirements | Tres casos de uso de sistema anclados a procesos declarados por el stakeholder: UC01 ← FR-001, UC02 ← FR-004, UC03 ← FR-009. Un mecanismo transversal —el reintento del fichaje— no es un caso de uso: vive en la Supplementary Specification y se incluye desde UC01. |
+| Analysis & Design | Sin Data Model: el dato persistido es pequeño y vive en el Design Model. La vista de despliegue sitúa Keycloak y AD dentro de la red corporativa (CON-005); el dato del empleado no se copia a la base de datos (CON-012). |
+| Implementation | Los sustitutos se configuran, nunca se codifican (CON-014). La CI del proveedor aloja build y pruebas, nunca datos ni credenciales de producción, y nunca despliega (CON-008). |
+| Test | Cada iteración incluye: escenario de corte de red y reintento hasta cinco minutos con marca de tiempo del cliente y rechazo de duplicados (AC-005, CON-021, CON-022); escenario de primer uso sin formación previa (AC-004, R002); medición de carga de página y de la operación de fichar contra los umbrales declarados (NFR-001), siempre contra sustitutos. |
+| Deployment | `docs/DEPLOYMENT_STRATEGY.md` en Inception. La topología que importa es el parque interno de Windows Server con PostgreSQL sobre él, y los dos sistemas externos que ya opera Infraestructura (CON-005, CON-017). |
+| Configuration & Change Management | `docs/BRANCHING_STRATEGY.md` en Inception. El ledger de Change Request del CCM y las issues del SCM conviven: la issue lleva el estado vivo, el ledger la lista abierta. |
+| Project Management | R001 y R002 se adoptan con su identificador y su magnitud declarados; los riesgos que levante el equipo se numeran R003 en adelante. El gate humano de CON-015 se acota en el Risk List, no en el plan. |
+| Environment | Este documento y `docs/CONTRIBUTING.md`; revisión de la adaptación al abrir cada iteración y soporte continuo durante ella. |
+
+## Artifacts and Templates
+
+### Artefactos CORE
+
+Los 16 CORE se producen, con el propietario que fija la línea base. Deltas operativos:
+
+- El **Implementation Model** se escribe como código en el SCM; nunca se hace upsert sobre él.
+- El **Change Request** es un ledger que el Change Control Manager republica en cada iteración en la que trabaja, mientras la issue del SCM lleva el estado vivo.
+- **Development Case** y **Review Record** se editan en el sitio por secciones, sin acumular una segunda cabecera ni un relato de sus propias ediciones.
+
+### Documentos de repositorio y rutas de herramienta
+
+Se referencian por ruta y propietario. Qué contienen y en qué estado están es asunto de su dueño, no de este documento.
+
+| Ruta | Propietario | Papel |
+|---|---|---|
+| `docs/CONTRIBUTING.md` | Process Engineer | Contrato de contribución: cómo se pide un cambio y con qué etiquetas, punteros a las estrategias de ramas y de despliegue, convenciones de código y de prueba, y qué comprueba una revisión. Este Development Case lo referencia y no duplica su contenido. |
+| `docs/BRANCHING_STRATEGY.md` | Configuration Manager | Estrategia de ramificación y líneas base |
+| `docs/DEPLOYMENT_STRATEGY.md` | Deployment Manager | Estrategia de despliegue |
+| `docs/inputs/employee-portal-design.html` | Entrada declarada, con autoridad sobre la capa visual (CON-019) | Diseño a medida que la UI implementa |
+| `.github/workflows/` | Integrator | CI de build y de pruebas del proveedor SCM (CON-008) |
+
+### Plantillas
+
+La plantilla de cada artefacto es el **esqueleto canónico de secciones que el registro de artefactos devuelve a su propietario**: se escribe en ese orden y no se añade ninguna sección fuera de él. No se mantienen ficheros de plantilla aparte, para que no existan dos versiones de la misma estructura.
+
+## Optional Artifact Triggers
+
+Evaluación de las seis condiciones de §5.2 contra los hechos de este proyecto. El conjunto registrado para esta iteración es **vacío**: los seis quedan `[OMITTED — disparador no cumplido]`.
+
+| OPTIONAL | Condición §5.2 | Evaluación contra los hechos del proyecto | ¿Disparado? |
+|---|---|---|---|
+| Glossary | Vocabulario especialista que exija definiciones validadas por el stakeholder | El dominio habla español de oficina y RRHH corriente; los dos términos que exigen precisión —categoría del trabajador y noticia destacada— quedan fijados por el alcance declarado (FR-010, FR-008) sin necesidad de una ronda de validación de vocabulario. | No |
+| Architectural Proof-of-Concept | Fase Elaboration **y** algún riesgo técnico del Risk List que exija validación empírica | Inception no cumple la condición de fase. Y el Risk List no trae ningún riesgo técnico que exija una prueba empírica: R001 es calidad de dato en AD y se ejerce contra el directorio sustituto con puesto y extensión vacíos (CON-014), no con un prototipo desechable. Se reevalúa al abrir Elaboration. | No |
+| Data Model | Sistema centrado en datos, **o** más de 10 entidades, **o** migración en alcance | El portal persiste fichajes, noticias y una fila por empleado con su categoría (CON-012): tres conceptos con su rastro de auditoría, no un sistema centrado en datos. No hay migración: el portal arranca vacío (CON-018). Los datos viven en el Design Model. | No |
+| Deployment Model | Fase Elaboration **y** topología distribuida o multi-nodo, **o** multi-entorno no trivial | Inception no cumple la condición de fase. La topología declarada es un parque interno de Windows Server con PostgreSQL sobre él, más dos sistemas externos ya operados por Infraestructura (CON-005, CON-017). Se reevalúa al abrir Elaboration. | No |
+| User-Interface Prototype | UX crítica, **o** complejidad de UI que exija validación del stakeholder antes de implementar | La capa visual y su estructura ya están fijadas por un diseño a medida con autoridad (CON-019). Un prototipo duplicaría un artefacto ya aprobado en lugar de reducir un riesgo abierto, y ningún riesgo declarado es de UI. | No |
+| Test Plan | Entrega formal, auditoría regulatoria o reporte contractual de pruebas | NFR-003 exige trazabilidad de auditoría de las acciones del portal, no del proceso de prueba; no hay entrega formal, contrato de pruebas ni auditoría regulatoria. El Iteration Plan fija el alcance de prueba de cada iteración. | No |
+
+Se reevalúa en cada iteración: un Change Request puede hacer que una condición pase a cumplirse, y entonces el artefacto se produce.
+
+## Roles and Ownership
+
+El roster de 26 roles y la propiedad de cada CORE son los de la línea base. Deltas de este proyecto:
+
+- **Sin trabajo: Business Process Analyst** (`business-process-led = false`) y **Capsule Designer** (`real-time-system = false`). Si alguno de esos dos veredictos cambia, el rol vuelve a trabajar; el veredicto se registra aparte para que ambos lean una sola fuente.
+- **Ninguna responsabilidad se redistribuye** hacia otro rol mientras esos dos no trabajan: lo que no producen no se produce, no se inventa otro dueño.
+- **Integración de la experiencia de disciplina.** En esta iteración ningún otro rol ha producido todavía nada, así que el contenido de directriz que depende de ellos se difiere a su primera iteración de trabajo y se integra aquí entonces: Software Architect para diseño e implementación, Test Manager para prueba, User Interface Designer para UI, Technical Writer para documentación de usuario, Database Designer para datos. Lo que este documento registra hoy es lo que el alcance declarado y las restricciones ya fijan — no una opinión del Process Engineer sobre trabajo ajeno.
+
+```plantuml
+@startuml
+title Portal — roles que trabajan, artefactos que producen y herramientas que referencian
+
+hide empty members
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+
+package "Disciplinas activas — Inception" {
+
+  package "Environment (High)" {
+    class "Process Engineer" as PE <<rol>>
+    class "Development Case" as DC <<CORE>>
+    class "docs/CONTRIBUTING.md" as CG <<documento de repositorio>>
+  }
+
+  package "Requirements (Critical)" {
+    class "System Analyst" as SA <<rol>>
+    class "Vision" as VIS <<CORE>>
+    class "Use-Case Model" as UCM <<CORE>>
+    class "Supplementary Specification" as SUP <<CORE>>
+  }
+
+  package "Project Management (High)" {
+    class "Project Manager" as PM <<rol>>
+    class "Iteration Plan" as IP <<CORE>>
+    class "Risk List" as RL <<CORE>>
+  }
+
+  package "Analysis & Design (Medium)" {
+    class "Software Architect" as ARQ <<rol>>
+    class "Software Architecture Document" as SAD <<CORE>>
+  }
+
+  package "Implementation (Medium)" {
+    class "Integrator" as INTEG <<rol>>
+    class "Implementation Model" as IM <<CORE>>
+    class ".github/workflows/" as CI <<referencia de herramienta>>
+  }
+
+  package "Test (Low)" {
+    class "Test Manager" as TM <<rol>>
+    class "Test Evaluation Summary" as TES <<CORE>>
+  }
+
+  package "Deployment (Low)" {
+    class "Deployment Manager" as DM <<rol>>
+    class "docs/DEPLOYMENT_STRATEGY.md" as DST <<documento de repositorio>>
+  }
+
+  package "Configuration & Change Management (Medium)" {
+    class "Configuration Manager" as CM <<rol>>
+    class "docs/BRANCHING_STRATEGY.md" as BST <<documento de repositorio>>
+    class "Change Control Manager" as CCM <<rol>>
+    class "Change Request" as CRQ <<CORE>>
+  }
+}
+
+package "Roster sin trabajo en este proyecto" {
+  class "Business Process Analyst" as BPA <<rol sin trabajo>>
+  class "Capsule Designer" as CAP <<rol sin trabajo>>
+}
+
+package "Fuera del proyecto — validación humana (CON-015, CON-016)" {
+  class "Equipo de Infraestructura + RRHH" as INFRA <<stakeholder>>
+}
+
+PE --> DC
+PE --> CG
+SA --> VIS
+SA --> UCM
+SA --> SUP
+PM --> IP
+PM --> RL
+ARQ --> SAD
+INTEG --> IM
+INTEG --> CI : configura
+TM --> TES
+DM --> DST
+CM --> BST
+CCM --> CRQ
+
+BPA ..> DC : business-process-led = false
+CAP ..> DC : real-time-system = false
+INFRA ..> SAD : valida contra Keycloak y AD reales antes del cierre de Elaboration
+
+note right of CI
+  Ruta y propietario solamente.
+  Su estado no se registra aquí.
+end note
+
+note bottom of INFRA
+  Gate de otro dueño: no es una etapa
+  planificada por el equipo (CON-015).
+  Un retraso suyo se resuelve con otra
+  iteración, no con alcance recortado.
+end note
+@enduml
+```
+
+## Guidelines and Procedures
+
+### Política de medición de este proyecto
+
+El proyecto no fija un presupuesto de tokens: CON-009 declara que no hay tope y prohíbe al equipo fijar uno, así que no existe caja contra la que recortar y el alcance declarado nunca se recorta ni se aplaza para caber en una estimación. Lo que se hace con las dos cantidades medidas:
+
+- **Tokens.** Se registran por iteración y habilitan dos decisiones. (a) *Pronosticar la iteración siguiente* — lo lee el Project Manager al escribir el Iteration Plan. (b) *Detectar un proceso demasiado pesado* — lo lee el Process Engineer: si la superficie de artefactos de una disciplina se relee entera cada iteración sin que un hallazgo o un Change Request la cambie, ese artefacto se **preserva** en lugar de reescribirse, y el ahorro se mide en la iteración siguiente. Un gasto que sube sin que el hito pase es la forma clásica de retraso, y se trata como tal.
+- **Tiempo transcurrido, con sus dos relojes separados y nunca sumados.** *Tiempo de agente* es trabajo. *Tiempo de cola humana* es espera, y en este proyecto es el gate de validación de CON-015 (Infraestructura con RRHH) y la sanción de hito. El gate se acota en el Risk List como riesgo con techo de 14 días, **sin estimación y sin fecha proyectada**; su valor real se mide y se reporta aparte. Si retrasa un hito, el remedio es otra iteración.
+
+Lo que este proyecto **no** hace: no cita velocidad por iteración, no produce cifras en persona-semana, persona-mes, hora-hombre ni puntos de historia, y toda afirmación cuantitativa que no venga de un valor medido lleva `[ASSUMPTION — requires validation]`.
+
+### Sustitutos, nunca sistemas reales
+
+Todo el trabajo de construcción y de prueba se hace contra un emisor OIDC de prueba y un directorio de prueba que el equipo controla. Issuer, client id, client secret, host LDAP, cuenta de enlace y base DN viven en configuración, nunca en código (CON-014). El directorio de prueba incluye **desde la primera ejecución** entradas con puesto y con extensión vacíos: es la única forma de que R001 se manifieste de nuestro lado antes de que lo haga con datos reales. La disponibilidad, la configuración y la propiedad de Keycloak y de AD no se registran como riesgos de este proyecto (CON-016); lo que sí es trabajo del equipo es que cada caso de uso funcione correctamente contra los sustitutos.
+
+### El gate humano no se planifica como trabajo
+
+La validación contra el Keycloak y el AD reales la hacen Infraestructura con RRHH antes del cierre de Elaboration (CON-015). No aparece en el Iteration Plan ni como etapa ni como recurso, y ningún rol la espera parado: se construye y se prueba contra sustitutos mientras tanto.
+
+### Idioma
+
+Todo artefacto, especificación, vista y texto de interfaz se redacta en español, y el diseño a medida se implementa con su texto en español (CON-023).
+
+### Dónde vive cada directriz
+
+- `docs/CONTRIBUTING.md` es el contrato de contribución: cómo se pide un cambio y con qué etiquetas, punteros a la estrategia de ramas y a la de despliegue, convenciones de código y de prueba, y qué comprueba una revisión. Este Development Case lo referencia y **no lo duplica**.
+- Las convenciones concretas de código, de prueba y de UI llegan con la arquitectura en Elaboration, de sus dueños —Software Architect, Test Manager, User Interface Designer—, y se publican en ese fichero. Un rol que las necesite antes las pide; no se inventan aquí.
+- Este Development Case enuncia sólo decisiones de proceso y adaptación.
+
+### Cómo llega un cambio al proceso
+
+Un rol que encuentre una carencia del proceso abre un Change Request con `assigned:process-engineer`. Los hallazgos del Review Record que apunten a una sección de este documento se aplican en la revisión de la iteración siguiente, en el sitio, sin relato de la corrección. Una consulta de proceso se responde dentro del ciclo de la iteración; si bloquea el trabajo de un rol, se escala el mismo turno.
+
+### Consecuencia de proceso de los riesgos declarados
+
+- **R001** — el directorio sustituto lleva puesto y extensión vacíos desde la primera ejecución, y el caso de uso del directorio se ejerce en la prueba de arquitectura de Elaboration, no después de construir la UI.
+- **R002** — AC-004 exige que el 80 % complete un fichaje sin formación previa: los casos de prueba de cada iteración incluyen un escenario de primer uso sin instrucción previa. No hay material de formación en el alcance.
