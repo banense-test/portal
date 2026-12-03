@@ -209,7 +209,9 @@ Una ausencia sin identificador es la que un diseño entusiasta rompe primero, po
 
 ### Cobertura de las categorías y dónde vive cada regla
 
-El diagrama cierra la categoría: qué regla existe en cada categoría FURPS+ y qué caso de uso cita cada una. Las tres categorías donde un documento de este tipo suele inventar —Performance, Reliability y Supportability— declaran cada una su ausencia con su motivo: SS-P-04 para el tiempo de descarga del CSV, SS-R-08 para el objetivo de recuperación, y la sección Supportability remite a Infraestructura por CON-016, CON-017 y CON-020 en lugar de fijar un objetivo de disponibilidad que el proyecto no posee.
+El diagrama cierra la categoría: qué regla existe en cada categoría FURPS+ y qué caso de uso cita cada una. Las tres categorías donde un documento de este tipo suele inventar —Performance, Reliability y Supportability— declaran cada una su ausencia con su motivo: SS-P-04 y SS-P-06 acotan el umbral declarado en lugar de extenderlo, SS-R-08 y SS-R-12 declaran lo que el proyecto no posee, y la sección Supportability remite a Infraestructura por CON-016, CON-017 y CON-020 en lugar de fijar un objetivo de disponibilidad que el proyecto no posee.
+
+**Cada criterio de aceptación tiene una regla que lo hace medible, y ninguna de esas reglas inventa un umbral.** Lo que las reglas de esta iteración añaden no son cifras nuevas sino el punto de medida y el desenlace: SS-P-05 y SS-P-06 dicen dónde se mide lo que NFR-001 ya cuantificó; SS-R-09 convierte AC-005 en cuatro comprobaciones separadas; SS-U-10 a SS-U-12 fijan quién observa y qué invalida la observación. La cifra del stakeholder es la que gobierna en cada caso.
 
 ```plantuml
 @startuml
@@ -230,16 +232,21 @@ package "Functionality" {
 }
 
 package "Usability" {
-  class "SS-U-01 a SS-U-09" as U1
+  class "SS-U-01 a SS-U-09" as U1 <<que se ve>>
+  class "SS-U-10 SS-U-11 SS-U-12" as U2 <<como se observa cada AC>>
+  class "SS-U-13" as U3 <<sin red no es sin resultados>>
 }
 
 package "Reliability" {
-  class "SS-R-01 a SS-R-08" as R1
+  class "SS-R-01 a SS-R-08" as R1 <<ventana, AD, idempotencia>>
+  class "SS-R-09 SS-R-10" as R2 <<AC-005 y techo agotado>>
+  class "SS-R-11 SS-R-12" as R3 <<sesion y retencion>>
 }
 
 package "Performance" {
   class "SS-P-01 SS-P-02 SS-P-03" as P1 <<umbral declarado>>
-  class "SS-P-04" as P2 <<ausencia declarada>>
+  class "SS-P-05 SS-P-06" as P2 <<punto de medida y regimen>>
+  class "SS-P-04" as P3 <<ausencia declarada>>
 }
 
 package "Supportability" {
@@ -259,9 +266,11 @@ package "Applicable Standards" {
 }
 
 package "Casos de uso que citan una regla" {
+  usecase "UC-001 Fichar" as UC001
   usecase "UC-005 Publicar Noticia" as UC005
   usecase "UC-006 Editar Noticia" as UC006
   usecase "UC-007 Despublicar Noticia" as UC007
+  usecase "UC-009 Corregir un Fichaje" as UC009
   usecase "UC-010 Categoria del Trabajador" as UC010
 }
 
@@ -271,6 +280,8 @@ UC005 ..> F3 : NFR-003
 UC006 ..> F3 : NFR-003
 UC007 ..> F3 : NFR-003
 UC010 ..> F3 : NFR-003
+UC009 ..> R2 : SS-R-09 verifica AC-005
+UC001 ..> P2 : SS-P-06 separa los dos regimenes
 
 note bottom of F5
   Cuatro ausencias con identificador propio.
@@ -279,11 +290,25 @@ note bottom of F5
   entusiasta rompe primero.
 end note
 
-note bottom of P2
+note bottom of P3
   No hay caudal, ni usuarios concurrentes,
   ni tamano de pagina, ni tiempo de descarga
   del CSV: el stakeholder no los declara y
   este documento no los inventa.
+end note
+
+note bottom of U2
+  Las tres miden con una persona que no ha
+  usado el portal y un observador que no
+  interviene. La ayuda del equipo es invisible
+  en el registro y convierte en cumplido un
+  criterio que no lo esta.
+end note
+
+note bottom of R2
+  SS-R-09 no inventa un umbral: hace medible
+  el que AC-005 ya declara, porque SS-P-06
+  saca el reintento del umbral de un segundo.
 end note
 @enduml
 ```
