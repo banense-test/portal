@@ -81,7 +81,6 @@ end note
 
 **Los dos objetivos que la iteración anterior dejó cortos y esta corrige.** OF-1 y OF-3 llegaron aquí ya cumplidos y no son el motivo de la segunda iteración: lo que la primera no pudo cerrar fue OF-4, y dentro de él los dos criterios que retuvieron el hito. De los seis hallazgos abiertos con que se abrió esta iteración, cuatro se cerraron —`SAD#F1` Major, `SAD#F2`, `SAD#F3`, el `Risk List#F1` Minor— y los otros dos —`SAD#F4` Minor e `Iteration Plan#F1` Major— también, con un efecto que el registro captura: la corrección de `SAD#F4` puso cuatro aristas de traza en sospecha y abrió `Use-Case Model#F1`, y la relectura del plan contra el ledger abrió `Iteration Plan#F2` además de cerrar `Iteration Plan#F1` de la lente de gestión. El rework de una iteración produce defectos vecinos; el ledger los capturó y por eso el hito no se sanciona sobre un baseline del que se sabe que tiene dos Major abiertos.
 ## Adherence to Plan
-
 ### Lo planificado frente a lo ocurrido
 
 Los diez ítems de trabajo del plan fino se ejecutaron. La desviación no está en lo que se hizo, sino en el resultado de la puerta: la revisión de hito se celebró y su veredicto es que la iteración no cierra la fase.
@@ -233,6 +232,172 @@ end note
 | Interacciones de usuario | 19 | Saber cuántas decisiones se le pidieron al stakeholder y cuántas eran evitables por el equipo. Es la señal de si las preguntas están bien acotadas |
 
 **La cifra que falta, y por qué falta.** Ninguna fase ha cerrado, así que no existe gasto medido de fase del que pronosticar. El primer pronóstico se escribe cuando Inception cierre. CON-009 no declara presupuesto de tokens y prohíbe al equipo fijar uno, así que no hay caja contra la que nadie deba caber y ningún ítem de trabajo lleva tamaño.
+
+### Lo comprometido frente a lo ocurrido, objetivo por objetivo
+
+La iteración se abrió con un plan de seis objetivos (O1 a O6) y diez ítems de trabajo. Lo que sigue compara ese plan con lo que la revisión de hito encontró, y nombra la causa de cada desviación con el ajuste que la cierra.
+
+| Objetivo del plan | Comprometido | Ocurrido | Veredicto |
+|---|---|---|---|
+| O1 — cerrar los dos Major que retenían el hito | `SAD#F1` e `Iteration Plan#F1` | `SAD#F1` cerrado por la lente técnica; `Iteration Plan#F1` cerrado por la lente de gestión. El hito abre con dos Major distintos: `Use-Case Model#F1` e `Iteration Plan#F2` | Cumplido en su enunciado literal, insuficiente en su efecto: los dos Major que el plan nombró se cerraron, y el hito sigue retenido por dos que el plan no previó |
+| O2 — cerrar los cuatro Minor | `SAD#F2`, `SAD#F3`, `SAD#F4`, `Risk List#F1` | Los cuatro cerrados y verificados contra el contenido persistido | Cumplido |
+| O3 — preservar el baseline que ningún hallazgo alcanza, con el Use-Case Model en la lista | Use-Case Model declarado preservado | El Use-Case Model fue alcanzado: `Use-Case Model#F1` Major. La afirmación del plan era falsa en el momento de escribirla | **No cumplido** — es `Iteration Plan#F2` |
+| O4 — volver a someter la sanción | Sanción solicitada por el Management Reviewer | Solicitada y **negada**; el stakeholder ordenó no avanzar hasta corregir los Major | Cumplido en la solicitud, sin sanción: la sanción no es un objetivo que el equipo pueda cumplir |
+| O5 — sostener build, ramas, despliegue y control de cambios | CI, `docs/BRANCHING_STRATEGY.md`, `docs/DEPLOYMENT_STRATEGY.md`, Change Request | CI en verde sobre `main`, run 47107336896, commit `fb84eae`; ninguna pull request abierta y ninguna issue abierta en el tracker | Cumplido |
+| O6 — no añadir alcance ni adelantar trabajo de otra fase | Plan fino acotado a las etapas de Inception | Ninguna etapa planificada pertenece a otra fase; ningún caso de uso se implementa; ningún artefacto fuera del universo CORE | Cumplido |
+
+```plantuml
+@startuml
+title Variacion entre lo comprometido y lo ocurrido — causa y ajuste que la cierra (Inception, iteracion 2)
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+
+class "PLAN O3 — preservar el Use-Case Model\nporque ningun hallazgo lo alcanza" as P {
+  comprometido : el baseline de requisitos se preserva entero
+  escrito_en : objetivo O3, item 2 del plan fino, fila del System Analyst
+}
+
+class "HECHO — el Use-Case Model fue alcanzado" as H {
+  ocurrido : Use-Case Model#F1 Major trace-gap
+  causa : la correccion de SAD#F4 cambio lo que COMP-004 hace
+  consecuencia : cuatro aristas Realizes en sospecha sin confirmar
+}
+
+class "VARIACION" as V {
+  clase : el propio rework de la iteracion produjo el defecto siguiente
+  efecto_1 : ningun item de trabajo cubria ese Major
+  efecto_2 : ninguno de los once criterios de salida lo verificaba
+  efecto_3 : el plan podia cumplirse con un Major abierto
+}
+
+class "AJUSTE EN EL ITERATION PLAN DE ESTA ITERACION" as A {
+  objetivo_O3 : acotado a lo que ningun hallazgo alcanza
+  item_2 : confirmacion caso por caso de UC-001, UC-004, UC-008 y UC-009
+  criterio_E2 : el grafo de traza sin marca SUSPECT sobre las cuatro aristas
+  criterio_E3 : ninguna afirmacion del plan describe como preservado lo alcanzado
+}
+
+class "AJUSTE QUE GOBIERNA LA ITERACION SIGUIENTE" as N {
+  regla : todo hallazgo que el rework de una iteracion produzca entra en su plan fino
+  aplicacion : Elaboration It-1 escribe su plan fino despues de leer el ledger
+  no_hace : no anade un rol, no recorta alcance, no fija un tope de gasto
+}
+
+P --> V
+H --> V
+V --> A
+A --> N
+
+note right of H
+  La correccion que cierra un defecto puede abrir
+  el siguiente: SAD#F4 quito a COMP-004 una escritura
+  y dejo cuatro casos de uso sin contrastar. El ledger
+  lo capturo en la misma iteracion, que es lo correcto.
+end note
+
+note bottom of A
+  El plan corregido se somete a la lente que emitio
+  Iteration Plan#F2; el cierre lo materializa esa lente
+  sobre el ledger y no una frase de este documento.
+end note
+@enduml
+```
+
+### La desviación que importa, con su causa y su corrección
+
+**El plan declaró preservado el Use-Case Model, y el ledger sostenía lo contrario.** Aparece en tres sitios coordinados del plan anterior —el objetivo O3, el ítem 2 del plan fino y la fila del System Analyst del perfil de agentes— y su causa es concreta: la corrección de `SAD#F4` cambió lo que COMP-004 hace en la ruta de fichar y puso cuatro aristas `Realizes` en sospecha, y el plan se escribió sin releer ese efecto. No es un defecto de alcance ni de calendario: es que la iteración no asignó a nadie el trabajo que su propio rework había creado.
+
+La corrección está aplicada en el Iteration Plan de esta iteración en los cuatro puntos que la cierran: el objetivo O3 queda acotado a lo que ningún hallazgo alcanza; el ítem 2 del plan fino nombra la confirmación caso por caso de UC-001, UC-004, UC-008 y UC-009 con el System Analyst como dueño; el criterio de salida E2 exige el grafo de traza sin marca `SUSPECT` sobre las cuatro aristas; y el criterio E3 exige que ninguna afirmación del plan describa como preservado un artefacto que un hallazgo abierto alcanza. La sección «Use Cases and Scenarios Addressed» recoge el mismo cambio desde el otro lado: cuatro casos de uso constan como confirmados contra COMP-004 en esta iteración, sin que ninguno se reespecifique.
+
+**El segundo Major sigue abierto y no lo cierra este documento.** `Use-Case Model#F1` es del System Analyst y su cierre lo materializa la lente Reviewer sobre el grafo de traza, no sobre una frase del modelo. Este documento registra que el trabajo está asignado y con criterio verificable; no registra que esté hecho.
+
+### Relojes y medición — lo medido, y la decisión que cada cifra habilita
+
+Se mantienen dos cantidades, siempre en paralelo y **nunca sumadas**.
+
+```plantuml
+@startuml
+title Medido en esta iteracion — la cifra, su reloj y la decision que habilita (Inception, iteracion 2)
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classFontStyle bold
+skinparam packageStyle rectangle
+
+package "Reloj 1 — trabajo de agente: tokens y tiempo medido" {
+  class "Gasto de tokens\n21 797 839" as T1 {
+    habilitada : registrar el gasto de una fase que no cierra
+    decision : ningun pronostico todavia — la primera fase cerrada
+               aporta la cifra de la que pronosticar
+    prohibido : convertirlo en tope (CON-009)
+  }
+  class "Tiempo de agente\n0:34:11" as T2 {
+    decision : saber cuanto reloj consume la cadena de artefactos
+               frente al tiempo de cola, sin sumarlos
+  }
+  class "Superficie de artefacto\n11 artefactos · 358 720 caracteres" as T3 {
+    habilitada : medir la superficie viva que cada fase relee
+    decision : es el coste dominante de este sistema; una superficie
+               que crece sin cerrar fase es la senal de un hito atascado
+  }
+}
+
+package "Reloj 2 — cola humana: dias de espera, nunca trabajo" {
+  class "Espera del stakeholder\n2:33:12" as H1 {
+    habilitada : dimensionar la unica puerta que este proyecto no controla
+    decision : si la cola domina el reloj, el remedio es preguntar antes
+               y en menos preguntas — nunca paralelizar agentes
+    no_incluye : el gate de aprobacion de fin de iteracion, no medido
+  }
+  class "Invocaciones de agente\n17" as I1 {
+    decision : distinguir el trabajo del agente del numero de llamadas;
+               no es una medida de esfuerzo y no se usa como tal
+  }
+  class "Interacciones del stakeholder\n17" as I2 {
+    decision : medir cuantas decisiones se le piden por iteracion;
+               cada una es una cola y un riesgo de espera (R003)
+  }
+}
+
+package "Lo que NO se mide aqui, y por que" {
+  class "Velocidad por iteracion\nninguna" as NO1 {
+    razon : el sistema no la registra y una fase aun no ha cerrado
+  }
+  class "Tasa de exito de prueba\nninguna" as NO2 {
+    razon : cero ejecuciones de producto — una tasa sobre cero es una ausencia
+  }
+  class "Persona-semana · persona-dia\nninguna" as NO3 {
+    razon : unidad que este sistema no produce; el tamano del trabajo no se escribe
+  }
+}
+
+T1 -[hidden]- T2
+T2 -[hidden]- T3
+H1 -[hidden]- I1
+I1 -[hidden]- I2
+
+note bottom of H1
+  Los dos relojes se reportan en paralelo y nunca se suman:
+  2:33:12 es espera, 0:34:11 es trabajo. Sumarlos daria una
+  cifra que no describe ni el coste ni la duracion.
+end note
+@enduml
+```
+
+| Medida | Valor en esta iteración | Reloj | Qué decisión habilita |
+|---|---|---|---|
+| Gasto de tokens | 21 797 839 | trabajo de agente | Registrar el gasto de una fase que no cierra. **No es un pronóstico**: la primera fase que cierre aportará la cifra de la que pronosticar, y CON-009 prohíbe que el equipo fije un tope |
+| Tiempo de agente | 0:34:11 | trabajo de agente | Comparar el reloj de la cadena de artefactos con el de la cola humana, sin sumarlos |
+| Espera del stakeholder | 2:33:12 | cola humana | Dimensionar la única puerta que el proyecto no controla. Excluye el gate de aprobación de fin de iteración, que no se ha medido |
+| Artefactos persistidos | 11 | superficie | Medir la superficie viva que cada fase relee: es el coste dominante de este sistema, y su crecimiento sin cierre de fase es la señal de un hito atascado |
+| Invocaciones de agente | 17 | trabajo de agente | Distinguir el trabajo del número de llamadas. No es una medida de esfuerzo y no se usa como tal |
+| Interacciones del stakeholder | 17 | cola humana | Contar cuántas decisiones se le piden por iteración; cada una es una cola y una exposición a R003 |
+
+**Lo que se lee de las dos cifras juntas.** La cola humana (2:33:12) supera con holgura el tiempo de agente (0:34:11) en esta iteración, y eso no es una anomalía: la puerta de sanción de hito es la única transición que abre la fase, y se ha cruzado dos veces sin concederse. La consecuencia para la planificación no es pedir más agentes ni más paralelismo —eso multiplicaría el gasto sin acortar la espera—: es reducir el número de veces que se le pide una decisión, llegando a la puerta con el ledger vacío de Major abiertos.
+
+**Lo que no se reporta, y por qué.** No se reporta velocidad por iteración —el sistema no la registra y ninguna fase ha cerrado—, ni tasa de éxito de prueba —el esfuerzo de prueba de esta iteración no ejecutó nada del producto, y una tasa sobre cero ejecuciones es una ausencia, no un cero—, ni ningún tamaño de trabajo en persona-semana, persona-día o puntos: esa unidad no la produce este sistema, y el plan fino de esta iteración no lleva tamaño en ningún ítem.
 
 ## Use Cases and Scenarios Implemented
 
