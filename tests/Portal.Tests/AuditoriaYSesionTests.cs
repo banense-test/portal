@@ -1,5 +1,6 @@
 using Portal.Audit;
 using Portal.Contracts;
+using Portal.Identity;
 using Xunit;
 
 namespace Portal.Tests;
