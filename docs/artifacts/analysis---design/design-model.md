@@ -1313,6 +1313,222 @@ end note
 
 **El punto de inyección que la prueba necesita.** Cada page model recibe sus dependencias por constructor y todas son interfaces de `Portal.Contracts`. Sustituir `IRegistroDeFichajes` por un doble es cambiar una línea del registro de servicios; no hay un `new` de un servicio concreto dentro de una página que impida probarla. `CLS-008` es la única clase del modelo cuyo colaborador es una función (`Func<…, Task<bool>>`) y no una interfaz: la prueba de la cola de reintento le pasa un enviador falso y no necesita un navegador.
 
+### Portal.Identity «COMP-002» — el único punto que valida un token y deriva el nivel
+
+```plantuml
+@startuml
+title Portal.Identity «COMP-002» - un solo punto valida el token y deriva el nivel (CON-004, SS-F-02, regla 3)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+class "CLS-009 ServicioDeSesion\nimplementa INT-001" as S <<service>> {
+  - contexto : IHttpContextAccessor
+  - mapa : MapaDeGruposDeAd
+  + SujetoActualAsync(ct : CancellationToken) : Task<IdDeAd>
+  + NivelDePermisoAsync(ct : CancellationToken) : Task<NivelDePermiso>
+  + ExigirNivelAsync(nivel : NivelDePermiso, ct : CancellationToken) : Task
+  - LeerGrupos() : IReadOnlyList<string>
+}
+
+class "CLS-010 MapaDeGruposDeAd" as M <<domain>> {
+  - grupoDeRrhh : string
+  - reclamacion : string
+  + Nivel(grupos : IReadOnlyList<string>) : NivelDePermiso
+}
+
+enum "NivelDePermiso" as N {
+  Empleado
+  Rrhh
+}
+
+S --> M : deriva el nivel
+M --> N : devuelve
+
+note bottom of S
+  Es el UNICO modulo que lee un claim del
+  token (regla 2 del SAD). SujetoActualAsync
+  devuelve el identificador de AD y nada mas:
+  nombre, puesto y departamento son de
+  «Directorio», no de aqui.
+end note
+
+note bottom of M
+  Dos niveles y solo dos (SS-F-02). No lee la
+  categoria del trabajador: esa no es un
+  permiso (SS-F-03).
+end note
+
+note as N1
+  Los valores de conexion OIDC son las cuatro
+  claves Oidc:* de la tabla de configuracion de
+  la vista de despliegue del SAD, mas
+  Oidc:ReclamacionDeGrupos y Oidc:GrupoDeRrhh
+  como parte de la misma seccion. Este modelo no
+  las repite: su valor lo pone Infraestructura y
+  el arranque falla de forma explicita si falta
+  una (SS-F-06, CON-014).
+end note
+
+note as N2
+  Portal.Identity no realiza ningun caso de uso
+  por si mismo: presenta y autoriza los de los
+  demas subsistemas. Su razon de existir es
+  CON-004 y CON-005.
+end note
+@enduml
+```
+
+| Operación | Precondición | Postcondición | Qué NO hace |
+|---|---|---|---|
+| `SujetoActualAsync` | Existe una sesión OIDC validada por el manejador | Devuelve el identificador de AD del portador | No devuelve nombre, puesto ni departamento |
+| `NivelDePermisoAsync` | Sesión válida | Devuelve `Empleado` o `Rrhh`, y nada más | No lee la categoría del trabajador ni ningún otro atributo |
+| `ExigirNivelAsync` | Sesión válida | Retorna si el nivel alcanza; lanza `AccesoDenegadoException` si no | No sustituye la comprobación del page model: son dos y las dos hacen falta |
+
+### Portal.Clockings «COMP-004» — donde viven CON-021 y CON-022
+
+```plantuml
+@startuml
+title Portal.Clockings «COMP-004» - clases de diseno con firma completa, tipos y visibilidad (C# 13, .NET 10)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Servicio de aplicacion - el unico punto de entrada del subsistema" {
+  class "CLS-011 ServicioDeFichajes\nimplementa INT-002" as S <<service>> {
+    - unidad : IUnidadDeTrabajo
+    - marcas : IMarcasDeFichaje
+    - auditoria : IRegistroDeAuditoria
+    - sesion : ISesionDeUsuario
+    - reloj : TimeProvider
+    - zonaMadrid : TimeZoneInfo
+    + EstadoDelDiaAsync(empleado : IdDeAd, ct) : Task<DiaDeFichaje>
+    + FicharAsync(empleado : IdDeAd, tipo : TipoDeMarca, instante : DateTimeOffset, clave : Guid, ct) : Task<ResultadoDeFichaje>
+    + MesEnCursoAsync(empleado : IdDeAd, ct) : Task<IReadOnlyList<DiaDeFichaje>>
+    + HistoricoAsync(empleado : IdDeAd, periodo : PeriodoMensual, ct) : Task<IReadOnlyList<DiaDeFichaje>>
+    + CorregirAsync(empleado : IdDeAd, correccion : CorreccionDeFichaje, ct) : Task<ResultadoDeCorreccion>
+    + ExportarMesAsync(periodo : PeriodoMensual, ct) : Task<Stream>
+  }
+}
+
+package "Logica de la marca" {
+  class "CLS-012 ValidadorDeSecuencia" as V <<domain>> {
+    + {static} TipoEsperado(dia : DiaDeFichaje) : TipoDeMarca
+    + {static} Admite(dia : DiaDeFichaje, tipo : TipoDeMarca) : bool
+  }
+
+  class "CLS-013 CompositorDeDias" as C <<domain>> {
+    + {static} Componer(marcas : IReadOnlyList<MarcaDeFichaje>, zona : TimeZoneInfo) : IReadOnlyList<DiaDeFichaje>
+    + {static} DelDia(marcas : IReadOnlyList<MarcaDeFichaje>, zona : TimeZoneInfo) : DiaDeFichaje
+  }
+}
+
+package "Ventana del mes natural - el borde que un calculo en UTC pierde" {
+  class "CLS-014 CalculadoraDePeriodo" as P <<domain>> {
+    + {static} MesDeHoy(ahora : DateTimeOffset, zona : TimeZoneInfo) : PeriodoMensual
+    + {static} VentanaEnMadrid(periodo : PeriodoMensual, zona : TimeZoneInfo) : VentanaDelPeriodo
+    + {static} AHoraLocal(instante : DateTimeOffset, zona : TimeZoneInfo) : DateTimeOffset
+  }
+}
+
+package "Serializacion del informe - RFC 4180 y hora local" {
+  class "CLS-015 EscritorDeInformeCsv" as W <<domain>> {
+    - zonaMadrid : TimeZoneInfo
+    + EscribirAsync(destino : Stream, marcas : IReadOnlyList<MarcaDeFichaje>, periodo : PeriodoMensual, ct) : Task
+    - {static} Escapar(campo : string) : string
+  }
+}
+
+package "Tipos de valor del subsistema - viven con la regla, no en el contrato" {
+  class "DiaDeFichaje" as D <<value>> {
+    + FechaLocal : DateOnly
+    + Entrada : MarcaDeFichaje?
+    + Salida : MarcaDeFichaje?
+    + Estado : EstadoDelDia
+    + HorasComputadas : TimeSpan?
+  }
+  class "VentanaDelPeriodo" as VP <<value>> {
+    + Desde : DateTimeOffset
+    + Hasta : DateTimeOffset
+  }
+}
+
+S ..> V : valida el tipo
+S ..> C : compone los dias
+S ..> P : acota el periodo
+S ..> W : escribe el CSV
+S ..> D : devuelve
+C ..> D : produce
+P ..> VP : calcula
+W ..> VP : usa
+
+note right of S
+  Las seis dependencias entran por constructor y
+  son interfaces de Portal.Contracts: ninguna es
+  una clase concreta de otro modulo (regla 5). Es
+  el punto de inyeccion que la prueba usa para
+  sustituir el reloj y el repositorio.
+end note
+
+note bottom of S
+  FicharAsync NO invoca la auditoria: la marca es
+  su propio registro (SS-F-08, ADR-004) y es la
+  unica escritura de la ruta con umbral de 1 s
+  (SS-P-02). CorregirAsync si la invoca, y solo
+  ella, dentro de la misma unidad de trabajo.
+end note
+
+note bottom of V
+  Admite devuelve falso si el tipo no es el
+  esperado segun la ultima marca abierta. La
+  validacion vive aqui y no en la pagina: la
+  pagina puede mostrar un estado de hace cinco
+  minutos.
+end note
+
+note bottom of P
+  La ventana se calcula SIEMPRE en Europe/Madrid
+  y sus bordes son 00:00:00.000000 y
+  23:59:59.999999 del dia (SS-R-07). Es el
+  segundo y ultimo punto de conversion a hora
+  local del portal.
+end note
+
+note bottom of D
+  Estado se DERIVA de las marcas al componer y no
+  se guarda: no existe aparte de ellas y no puede
+  desviarse tras una correccion.
+end note
+
+note as N1
+  Ni reloj propio ni interfaz de reloj: la
+  arquitectura fija TimeProvider y TimeZoneInfo
+  del runtime de .NET 10 como mecanismo del
+  instante sin ambiguedad. Un reloj propio seria
+  una dependencia que nadie declaro.
+end note
+@enduml
+```
+
+| Operación | Precondición | Postcondición | Qué NO hace |
+|---|---|---|---|
+| `EstadoDelDiaAsync` | Sesión válida | Devuelve el día con su entrada, su salida y su estado derivado | No decide qué botón se pinta: devuelve el dato |
+| `FicharAsync` | El tipo es el esperado por `CLS-012`; la clave es la de esta pulsación | Una marca con el instante recibido, o la ya guardada si la clave existía | No sella el instante, no genera la clave y no escribe auditoría |
+| `MesEnCursoAsync` | Sesión válida | Las marcas del mes en curso del empleado | No abre meses anteriores |
+| `HistoricoAsync` | Nivel `Rrhh` | Los días del empleado y del periodo pedidos | No admite un periodo abierto |
+| `CorregirAsync` | Nivel `Rrhh`; `Motivo` no vacío | La marca corregida **y** su registro de corrección, o ninguna de las dos | No admite corrección sin motivo y no escribe el rastro fuera de la transacción |
+| `ExportarMesAsync` | Nivel `Rrhh` | Un `Stream` en RFC 4180 con los instantes rendidos en Europe/Madrid | No materializa el mes en memoria y no filtra por empleado |
+
+**Por qué `CLS-012`, `CLS-013`, `CLS-014` y `CLS-015` son clases estáticas y sin estado.** Cada una encapsula una regla que se puede probar sin base, sin reloj y sin sesión: la secuencia esperada de un día, la composición de marcas en días, el borde del mes natural y el formato del CSV. Un servicio con esas cuatro reglas dentro tendría cuatro motivos de cambio y una prueba que necesitaría un doble para todo. Separadas, la prueba de `VentanaEnMadrid` es una llamada con dos fechas.
+
+**La corrección de un fichaje y el instante que recibe.** `CorregirAsync` recibe `HoraLocal` como `TimeOnly` y `FechaLocal` como `DateOnly`, no un instante. Es deliberado: RRHH escribe «las 16:52 del 18 de junio», no un punto absoluto en el tiempo, y el servicio compone esos dos valores contra `TimeZoneInfo` en un solo sitio. Si recibiera un `DateTimeOffset` construido por el navegador, la ambigüedad de la hora repetida de octubre entraría por la puerta de la corrección después de haberla cerrado en la del fichaje.
+
 ## Boundary Classes and Navigation Map
 La navegación del portal y los patrones de interfaz que todo rol implementa. Esta sección es el artefacto de coordinación de la capa visual: el Designer detalla las clases contra él, el Implementer construye contra él y el Technical Writer documenta contra él. Un patrón se publica una vez y no se re-publica cada iteración mientras no aparezca uno nuevo.
 
