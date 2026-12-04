@@ -4,64 +4,18 @@
 - **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
 - **Base:** baseline de Elaboración, no candidata. El despiece en subsistemas y las cinco decisiones de Inception se conservan; lo que cambia es la resolución de los mecanismos de abstracto a concreto, la firma de las cinco interfaces, la vista de implementación, la vista de datos con los tipos de auditoría, y ADR-007 sobre la frontera de identidad
 ## Architectural Representation
-Las vistas se cortan del modelo como rebanadas sobre los elementos de impacto amplio. En Elaboration las cinco están dibujadas: la de casos de uso valida las otras cuatro, y ninguna vista queda en prosa.
-
 | Vista 4+1 | Qué fija esta iteración | Diagrama | Estado |
 |---|---|---|---|
 | Lógica | Seis subsistemas, cada uno encapsulando un área de cambio, las cinco interfaces con sus operaciones y las dos dependencias externas | Diagrama de componentes | Dibujada |
 | De proceso | El único elemento asíncrono del portal y el único estado de cliente; la concurrencia que el esquema arbitra y la que no existe | Diagrama de actividad | Dibujada |
 | De despliegue | Parque interno de Windows Server, los dos sistemas externos dentro de la red, HTTPS con certificado de la CA corporativa, y los valores de configuración `Ldap:*` y `Oidc:*` | Diagrama de despliegue | Dibujada |
 | De casos de uso | Cuatro escenarios arquitectónicamente significativos atravesando los subsistemas: UC-001, UC-003, UC-005 y UC-009 | Cuatro diagramas de secuencia | Dibujada |
-| De implementación | Ocho módulos de una solución, la dirección de las dependencias y las cinco reglas que una revisión de código comprueba | Diagrama de componentes | Dibujada |
+| De implementación | Ocho módulos de una solución, la dirección de las dependencias y las seis reglas que una revisión de código comprueba | Diagrama de componentes | Dibujada |
 | De datos | Las cuatro cosas que el portal persiste, las dos formas de auditoría como tipos distintos y las dos restricciones de unicidad | Diagrama de clases | Dibujada |
 
 Los dos diagramas que cruzan vistas y por eso no se asignan a una sola: el de **frontera de transacción y exclusión mutua** está en «Architectural Goals and Constraints», junto a los mecanismos de diseño, porque describe cómo se comporta el mecanismo de persistencia y no una vista del sistema; y el de **escrituras por ruta** está en «Size and Performance», porque su propósito es dimensionar la ruta con umbral de un segundo.
 
 Vistas que el alcance no pide y por qué: no se dibuja vista de estado del dominio —los estados que un actor ve son de pantalla y viven en el Design Model, que es donde el User Interface Designer ya los publicó—; no se dibuja diagrama de tiempo real, porque no hay plazo duro en el alcance y el único techo temporal de 5 minutos es una política de cliente, no un requisito de tiempo real.
-
-### Qué cambió respecto de la arquitectura candidata de Inception, y qué no
-
-| Elemento | Inception | Elaboration | Por qué |
-|---|---|---|---|
-| Despiece en subsistemas | Seis, por área de cambio | Los mismos seis, con los mismos identificadores | La prueba de la descomposición es que no cambió: ningún requisito llegó desde Inception que pidiera un séptimo |
-| Mecanismos | Nombrados por capacidad, sin producto | Resueltos a capacidad, propiedad y paquete anclado | Es la actividad de Elaboration: derivar el mecanismo de diseño del de análisis |
-| Interfaces | Nombradas, sin operaciones | Con las operaciones que los casos de uso consumen | El Designer y el Implementer necesitan la firma, no el nombre |
-| Vista de casos de uso | Tres escenarios | Cuatro: se añade UC-005 | El destacado manual resulta forzar una restricción de unicidad compuesta que ningún otro escenario ejerce |
-| Vista de implementación | Esbozada en prosa | Diagrama de ocho módulos con las dependencias | La consume el Integrator para levantar el build |
-| Vista de datos | Cuatro entidades | Las mismas cuatro, con los tipos de auditoría separados y los dos índices únicos | R006 y R007 se retiran en el esquema, no en la prosa |
-| Decisiones ADR-001 a ADR-006 | ADR-001 a ADR-005 fijadas en Inception | Se conservan sin reabrirse; se añade ADR-006 | Ninguna restricción declarada cambió y ninguna prueba las contradijo; el destacado manual necesitaba una sexta que Inception no había tenido que tomar |
-| Decisión de identidad | No tomada: CON-004 se dio por cumplida | ADR-007 separa el emisor sustituible de la validación no sustituible | La frontera de identidad no existía en el árbol del prototipo: el nivel se resolvía desde una cabecera del cliente (Issue #4). CON-004 y CON-014 no dejaban la decisión abierta, solo sin escribir |
-| Aristas de traza | Seis componentes con sus aristas, `CON-004 → COMP-002` y `CON-005 → COMP-002` entre ellas | Las mismas, más una: `NFR-003 → COMP-005` | COMP-005 ejecuta tres de las cinco rutas auditadas y esa derivación faltaba desde Inception. Las dos de identidad ya estaban trazadas y el grafo las devuelve; ADR-007 detalla el mecanismo, no añade un elemento que trazar |
-
-### Estado de los criterios del hito, desde la arquitectura
-
-Esta iteración **no cierra el hito de Arquitectura del Ciclo de Vida** y este documento no lo declara cerrado. Lo que sigue es qué criterio sostiene ya la arquitectura y cuál depende de trabajo que esta iteración no ha hecho.
-
-| # | Criterio del hito | Lo que la arquitectura aporta hoy | Qué falta, y de quién |
-|---|---|---|---|
-| 1 | Visión del producto estable | Nada: es de la Vision y del stakeholder | Confirmada en Inception; ninguna decisión de esta iteración la mueve |
-| 2 | Arquitectura estable | Las cinco vistas dibujadas, los seis subsistemas sin cambio desde Inception, las cinco interfaces con firma y siete decisiones estructurales documentadas con sus alternativas | La estabilidad se demuestra en las iteraciones siguientes: que ningún requisito nuevo exija un séptimo subsistema ni reabrir un ADR |
-| 3 | El prototipo ejecutable muestra los riesgos mayores resueltos | R006 y R007 retirados por decisión estructural verificable en el esquema. Los ocho restantes declarados con dueño y tratamiento | R001, R002, R003, R004, R005, R008, R009 y R010 no se retiran desde la arquitectura. R009 —el arnés— es el que hoy retiene este criterio: sin él la prueba de arquitectura no se ejecuta |
-| 4 | Plan de construcción detallado y con estimación creíble | El mapa de ocho módulos da al Integrator y al Implementer la unidad de trabajo | Es del Iteration Plan y del Project Manager |
-| 5 | Los stakeholders acuerdan que la visión se alcanza con este plan y esta arquitectura | La arquitectura no recorta ni aplaza una línea de alcance declarado, y las dos restricciones que podían forzarlo —CON-009 y la condición de la aceptación de riesgos de STK-001— se respetan | La sanción es del stakeholder y se solicita en la revisión del hito, no aquí |
-| 6 | Gasto real frente al planificado aceptable | Nada: es del Iteration Assessment | — |
-
-**Lo que esta iteración sí puede afirmar sin reserva.** Ningún requisito declarado quedó sin elemento que lo realice o del que derive: las doce FR tienen caso de uso y las tres NFR tienen componente, con NFR-002 repartida entre la mitad que responde el portal y la mitad que responde Infraestructura. Las cinco interfaces están especificadas operación por operación, que es lo que el Designer necesita para detallar las clases y el Implementer para escribir el primer fichero. Y la frontera de identidad tiene decisión escrita: dónde vive el sustituto y qué contrato sobrevive a un token sin claim.
-
-**Lo que esta iteración deliberadamente no hace.** No reabre las cinco decisiones de Inception —ninguna restricción declarada cambió y ninguna prueba las contradijo—, no añade alcance, y no declara retirado ningún riesgo cuyo tratamiento no esté ya en pie por construcción. ADR-007 no es una reapertura: CON-004 estaba declarada desde Inception y lo que faltaba era que el mecanismo existiera.
-
-### Decisiones estructurales del baseline
-
-| ADR | Decisión | Alternativas que se descartaron |
-|---|---|---|
-| ADR-001 | Aplicación web única renderizada en servidor, sin capa de cliente | SPA con API separada; dos despliegues web y API |
-| ADR-002 | Un subsistema conoce AD; el resto proyecta | Copia periódica a la base; caché en memoria; lectura de AD desde cada página |
-| ADR-003 | Idempotencia por clave, con el instante sellado por el cliente | Sellar la recepción en el servidor; deduplicar por empleado y minuto; cola de reintento en el servidor |
-| ADR-004 | Dos formas de registro de auditoría, no un molde único | Tabla única con campos anulables; registrar solo la versión final; auditar en el cliente |
-| ADR-005 | Un solo almacén transaccional, sin Data Model | Un almacén por subsistema; event sourcing; un fichero compartido |
-| ADR-006 | El destacado manual se cumple con unicidad parcial | Garantizarlo en la capa de aplicación; tabla de destacados con vigencia; dejarlo al orden de lectura |
-| ADR-007 | El sustituto de identidad es un emisor; la validación del token no se sustituye | Proveedor de sustitución tras una bandera de entorno; cabecera de confianza solo en desarrollo; derivar el nivel en cada subsistema |
-
 ## Architectural Goals and Constraints
 ### Del objetivo a la consecuencia estructural
 
