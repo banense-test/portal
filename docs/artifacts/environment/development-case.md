@@ -644,7 +644,7 @@ Los criterios son del proceso, no del plan: el Iteration Plan dice **qué** se h
 
 ```plantuml
 @startuml
-title Criterios de entrada y de salida de la iteracion de Elaboracion (Environment)
+title Criterios de entrada y de salida de la iteracion de Elaboracion (Environment, iteracion 2)
 
 skinparam ActivityBackgroundColor #F5F5F5
 skinparam ActivityDiamondBackgroundColor #FDF6E3
@@ -675,6 +675,14 @@ partition "Salida - lo que la iteracion debe cumplir" {
     :Major trace-gap: la confirma su dueno\nantes de cerrar la fase;
   else (no)
   endif
+  if (toda tabla que enumera o cuenta elementos de un\nregistro ajeno coincide con ese registro hoy?) then (si)
+  else (no)
+    :Defecto contenido sobre la tabla:\nse recompone contra el registro, no se anade prosa;
+  endif
+  if (toda propiedad que prohibe algo tiene un caso\nque lo intenta y exige la negativa?) then (si)
+  else (no)
+    :Major design-divergence o untested-delivery\nsobre quien debia probarla;
+  endif
   if (queda un Critical o un Major abierto\nsobre cualquier artefacto?) then (si)
     :El hito no se sanciona; el rework va\nantes de cualquier contenido nuevo;
   else (no)
@@ -684,16 +692,20 @@ partition "Salida - lo que la iteracion debe cumplir" {
 stop
 
 note right
-  Un Minor no retiene el hito: se corrige en el turno
-  siguiente de su dueno y se aprueba por defecto.
-  Un Critical escala siempre al stakeholder.
+  Las dos comprobaciones intermedias son las que esta
+  iteracion anade: la primera sale del patron
+  sistemico que el Review Coordinator elevo al CCB,
+  la segunda de ADR-007. Un Minor no retiene el
+  hito; un Critical escala siempre al stakeholder.
 end note
 @enduml
 ```
 
 **Las cuatro condiciones de entrada, y por qué cada una dejaría el trabajo sin sentido si faltara.** El Development Case desactualizado hace que los roles no sepan qué artefacto producir. La línea base sin sancionar deja el trabajo de la fase apoyado en un hito que el stakeholder no concedió. Sin sustitutos, el equipo queda esperando sistemas que no opera —y CON-014 prohíbe trabajar contra los reales—. Sin el diseño a medida, la capa visual no tiene fuente y R008 deja de ser detectable.
 
-**Las cuatro condiciones de salida, con la que corresponde a esta fase marcada.** La primera —toda disciplina activa con su sección— es la condición de salida propia de Elaboración. La segunda y la tercera son la mitad de traza que el criterio (5) del hito mide sobre el árbol, no sobre las tablas. La cuarta es la que decide si el hito se sanciona, y su dueño es el Management Reviewer.
+**Las seis condiciones de salida, con las dos que esta iteración añade y por qué.** La primera es la condición propia de Elaboración: toda disciplina activa con su sección. La segunda y la tercera son la mitad de traza que el criterio del hito mide sobre el árbol, no sobre las tablas. La cuarta cierra el patrón sistémico que la revisión elevó al tablero: una tabla que enumera elementos de un registro ajeno se recompone contra ese registro, y su incumplimiento es un defecto contenido de la tabla. La quinta viene de `ADR-007`: una propiedad expresada como negación necesita el caso que la intenta, y sin él no hay evidencia de que se cumpla. La sexta decide si el hito se sanciona, y su dueño es el Management Reviewer.
+
+**Lo que ninguna de las seis condiciones hace.** Ninguna exige producción nueva de artefacto, ninguna reabre una decisión de alcance y ninguna retiene el hito por un Minor. Las dos añadidas son comprobaciones de cierre: se aplican en el turno de su dueño y cuestan abrir el registro que la tabla resume y escribir el caso que la propiedad negativa necesita.
 
 ### La clase de defecto que esta fase añade: el veredicto heredado
 
