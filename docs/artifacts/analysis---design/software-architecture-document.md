@@ -5,19 +5,30 @@
 - **Base:** baseline de Elaboración, no candidata. El despiece en subsistemas y las cinco decisiones estructurales se conservan de Inception; lo que cambia es la resolución de los mecanismos de abstracto a concreto, la firma de las cinco interfaces, la vista de implementación y la vista de datos con los tipos de auditoría
 
 ## Architectural Representation
-
-Las vistas se cortan del modelo como rebanadas sobre los elementos de impacto amplio. En Inception se dibujan las que deciden el diseño de Elaboration, no las cinco completas.
+Las vistas se cortan del modelo como rebanadas sobre los elementos de impacto amplio. En Elaboration las cinco están dibujadas: la de casos de uso valida las otras cuatro, y ninguna vista queda en prosa.
 
 | Vista 4+1 | Qué fija esta iteración | Diagrama | Estado |
 |---|---|---|---|
-| Lógica | Seis subsistemas, cada uno encapsulando un área de cambio, y sus interfaces | Diagrama de componentes | Dibujada |
-| De proceso | El único elemento asíncrono del portal y el único estado de cliente | Diagrama de actividad | Dibujada |
-| De despliegue | Parque interno de Windows Server, los dos sistemas externos dentro de la red y la frontera de acceso | Diagrama de despliegue | Dibujada |
-| De casos de uso | Los tres casos de uso arquitectónicamente significativos atravesando los subsistemas | Tres diagramas de secuencia | Dibujada |
-| De implementación | Mapa subsistema → módulo y dirección de dependencias | — | Esbozada en prosa; la estructura la fija el Integrator |
-| De datos | Las cuatro cosas que el portal persiste y las dos formas de auditoría | Diagrama de clases | Dibujada |
+| Lógica | Seis subsistemas, cada uno encapsulando un área de cambio, las cinco interfaces con sus operaciones y las dos dependencias externas | Diagrama de componentes | Dibujada |
+| De proceso | El único elemento asíncrono del portal, el único estado de cliente, y la frontera de transacción con su exclusión mutua en la base | Diagrama de actividad y diagrama de secuencia | Dibujada |
+| De despliegue | Parque interno de Windows Server, los dos sistemas externos dentro de la red, HTTPS con certificado de la CA corporativa y la frontera de acceso | Diagrama de despliegue | Dibujada |
+| De casos de uso | Cuatro escenarios arquitectónicamente significativos atravesando los subsistemas: UC-001, UC-003, UC-005 y UC-009 | Cuatro diagramas de secuencia | Dibujada |
+| De implementación | Ocho módulos de una solución, la dirección de las dependencias y las cuatro reglas que una revisión de código comprueba | Diagrama de componentes | Dibujada |
+| De datos | Las cuatro cosas que el portal persiste, las dos formas de auditoría como tipos distintos y las dos restricciones de unicidad | Diagrama de clases | Dibujada |
 
-Vistas que esta iteración **no** produce y por qué: no se dibuja un diagrama de paquetes —el despiece estable es el de componentes y la estructura de módulos la fija el Integrator al levantar el build—; no se dibuja ningún diagrama de clases de diseño —eso es Design Model, de Elaboration—; no se dibuja vista de estado ni de tiempo real, porque no hay máquina de estados ni plazo duro en el alcance (`real-time-system = false`).
+Vistas que el alcance no pide y por qué: no se dibuja vista de estado del dominio —los estados que un actor ve son de pantalla y viven en el Design Model, que es donde el User Interface Designer ya los publicó—; no se dibuja diagrama de tiempo real, porque no hay plazo duro en el alcance y el único techo temporal de 5 minutos es una política de cliente, no un requisito de tiempo real.
+
+### Qué cambió respecto de la arquitectura candidata de Inception, y qué no
+
+| Elemento | Inception | Elaboration | Por qué |
+|---|---|---|---|
+| Despiece en subsistemas | Seis, por área de cambio | Los mismos seis, con los mismos identificadores | La prueba de la descomposición es que no cambió: ningún requisito llegó desde Inception que pidiera un séptimo |
+| Mecanismos | Nombrados por capacidad, sin producto | Resueltos a capacidad, propiedad y paquete anclado | Es la actividad de Elaboration: derivar el mecanismo de diseño del de análisis |
+| Interfaces | Nombradas, sin operaciones | Con las operaciones que los casos de uso consumen | El Designer y el Implementer necesitan la firma, no el nombre |
+| Vista de casos de uso | Tres escenarios | Cuatro: se añade UC-005 | El destacado manual resulta forzar una restricción de unicidad compuesta que ningún otro escenario ejerce |
+| Vista de implementación | Esbozada en prosa | Diagrama de ocho módulos con las dependencias | La consume el Integrator para levantar el build |
+| Vista de datos | Cuatro entidades | Las mismas cuatro, con los tipos de auditoría separados y los dos índices únicos | R007 y R006 se retiran en el esquema, no en la prosa |
+| Decisiones ADR-001 a ADR-005 | Fijadas | Se conservan sin reabrirse | Ninguna restricción declarada cambió y ninguna prueba las contradijo |
 
 ## Architectural Goals and Constraints
 ### Del objetivo a la consecuencia estructural
