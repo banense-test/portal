@@ -8,9 +8,7 @@
 - **Veredicto de la iteración:** la arquitectura se sostiene en el dominio y no todavía en el borde de identidad. Tres casos fallan con su issue: `TC-025` (`Issue #11`), `TC-060` (`Issue #10`) y `TC-065` (`Issue #4`)
 
 ## Test Scope
-**Lo que tiene caso y lo que no, contado contra el grafo y no de memoria.** Los doce `FR-NNN`, los tres `NFR-NNN` y los cinco `AC-NNN` llevan arista `Tests`: 20 de 20. De las 23 `CON-NNN`, cinco declaran comportamiento observable y lo tienen —`CON-004`, `CON-012`, `CON-019`, `CON-021` y `CON-022`—, una lo declara sin tenerlo —`CON-006`— y las otras diecisiete no son materia de escenario: fijan tecnología, hosting, compatibilidad de navegador, idioma o una frontera operativa que se verifica por configuración del entorno y no por un caso. Decir que «todo requisito declarado tiene caso» sería falso y el grafo lo desmiente en la primera consulta.
-
-**Y la que no lo tiene es la que más pesa.** `CON-006` enuncia que el directorio se lee de AD por LDAP; el escalón donde esa lectura ocurre —`CLS-018` traduciendo el nombre de atributo, `CLS-019` leyendo— no lo ejerce ningún fichero de prueba, y es donde R001 se manifiesta. Por eso su especificación está en `### Coverage Gaps` en vez de contarse como cubierta por los casos que ejercen la proyección.
+[OMITTED: Test Plan — disparador §5.2 no cumplido. La condición es entrega formal, auditoría regulatoria o reporte contractual de pruebas, y ninguna se cumple: NFR-003 exige trazabilidad de auditoría de las acciones del portal, no del proceso de prueba. El alcance de prueba de la iteración lo fija el Iteration Plan (ítems 15 a 17) y el resultado lo informa el Test Evaluation Summary, que es CORE]
 
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
