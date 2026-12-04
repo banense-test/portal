@@ -1539,25 +1539,84 @@ Ninguna lente registró un defecto bajo la clave de otra, y ningún defecto del 
 No se reporta eficiencia de eliminación de defectos: exige defectos hallados en prueba frente a defectos hallados en revisión, y la prueba de esta iteración no se ejecutó —una tasa sobre cero ejecuciones no es un cero, es una ausencia—. No se reporta esfuerzo de rework: exige horas medidas, unidad que este sistema no produce.
 
 ### Code Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-#### Implementación del prototipo arquitectónico — PR #1
+Cada cierre de esta pasada se hizo contra el contenido del árbol y no contra el texto del cierre: el código de la rama `feature/E1-R005` se leyó fichero por fichero antes de resolver, y la resolución cita la línea o la prueba que la sostiene.
 
-| Clave | Severidad | Criterio | Qué la cierra | Dueño |
-|---|---|---|---|---|
-| `Implementation Model#F1` | Major | `design-divergence` | El grafo de proyectos coincide con la vista de implementación del SAD: `Portal.Contracts` sin dependencias y sin las cinco interfaces de repositorio, `Portal.Web` sin referencia a `Portal.Persistence` ni a un módulo de dominio, ninguna interfaz de frontera sin `INT-NNN`, y `Portal.News` existente con CLS-022 a CLS-026 | Implementer |
-| `Implementation Model#F2` | Major | `design-divergence` | Existe `_Layout.cshtml` con documento HTML completo y una hoja de estilo en `wwwroot/` que implementa los tokens de «Patrones de interfaz» del Design Model, incluidas las cuatro propiedades de accesibilidad declaradas | Implementer |
-| `Implementation Model#F3` | Major | `design-divergence` | El manejador OIDC está registrado con las cuatro claves `Oidc:*` y el nivel de permiso se deriva de un claim del token; cualquier sustituto es inerte fuera de desarrollo y no acepta el nivel del cliente | Implementer |
-| `Implementation Model#F4` | Major | `design-divergence` | Ningún nombre de atributo de AD es literal en código, el mapa no trae valores por defecto, y el arranque falla de forma explícita ante configuración obligatoria ausente | Implementer |
-| `Implementation Model#F5` | Major | `untested-delivery` | Existen pruebas de la cola de reintento con enviador falso, del cliente LDAP con huecos y escapado, de las dos operaciones de auditoría y del nivel de permiso en positivo y en negativo | Implementer |
-| `Implementation Model#F6` | Minor | `contained-defect` | `CompositorDeDias.DelDia` no lee el reloj ambiente | Implementer |
-| `Implementation Model#F7` | Minor | `contained-defect` | La vista no convierte instantes ni resuelve la zona; los valores llegan rendidos desde el page model | Implementer |
-| `Implementation Model#F8` | Minor | `contained-defect` | El almacén sustituto no es una instancia compartida entre peticiones, o el registro declara por escrito que lo es del sustituto y el candado global no cubre la lectura | Implementer |
-| `Implementation Model#F9` | Minor | `contained-defect` | UC-010 se retira de la entrega, o el Iteration Plan registra su adelanto y corrige el criterio E12 | Implementer · Project Manager |
+| Clave previa | Criterio | Decisión | Qué lo sostiene |
+|---|---|---|---|
+| `Implementation Model#F1` | `design-divergence` | **Resuelta** | `Portal.Contracts` es hoja (INT-001 a INT-005); las cinco de persistencia en `Portal.Persistence` (INT-006 a INT-010); `Portal.News` presente; el SAD declara la raíz de composición como excepción de la regla 1 con su razón en ADR-001 |
+| `Implementation Model#F2` | `design-divergence` | **Resuelta** | `_Layout.cshtml`, `_ViewImports`, `_ViewStart` y `wwwroot/css/portal.css` con los tokens literales del diseño y SS-U-15 |
+| `Implementation Model#F3` | `design-divergence` | **Resuelta** | Sustituto retirado sin declarar tipo; manejador OIDC registrado; nivel sólo desde el principal validado; prueba con cabecera delatora |
+| `Implementation Model#F4` | `design-divergence` | **Resuelta** | Ningún literal de atributo en código; mapa sin valores por defecto con `Validar()`; arranque valida antes de `Build()` |
+| `Implementation Model#F5` | `untested-delivery` | **Re-registrada, persiste** | Tres de las cuatro clases ya se prueban; el adaptador LDAP no, y es donde vive R001 |
+| `Implementation Model#F6` | `contained-defect` | **Resuelta** | `CompositorDeDias` recibe `DateOnly hoy`; no consulta el reloj ambiente |
+| `Implementation Model#F7` | `contained-defect` | **Resuelta** | La vista pinta `FilaDeHistorico`; la conversión está en el page model |
+| `Implementation Model#F8` | `contained-defect` | **Resuelta** | `AlmacenDelPortal` y las cinco interfaces con ámbito de petición |
+| `Implementation Model#F9` | `contained-defect` | **Rechazada y re-registrada como F10** | El defecto no era inválido: su consecuencia escaló de contenida a consumida al convertirse el límite en el criterio de salida E13 |
 
-**Lo que esta revisión no cierra y no es suyo.** Ningún Critical requiere al stakeholder: los nueve hallazgos son corrección de contenido dentro del alcance ya declarado y ninguna pregunta de alcance, de riesgo o de contradicción en lo declarado queda abierta. El arnés de prueba completo —emisor OIDC de prueba y directorio de prueba— es el ítem 13 del plan fino y etapa del Integrator, no de esta entrega; lo que aquí se exige de prueba es la cobertura del código que el Implementer sí entregó, y por eso `F5` cita `ClienteLdapDeAtributos` y la cola de reintento y no la ausencia del arnés.
+**Por qué F9 se rechaza en lugar de cerrarse.** El defecto sigue vivo en el árbol y la corrección no lo tocó. Lo que cambió es su consecuencia: cuando la única consecuencia era un desajuste entre la entrega y un plan que asignaba UC-010 a Construction It-1, el defecto no lo consumía ningún rol y era Minor. En esta iteración el plan convirtió ese límite en criterio de salida —E13—, de modo que ahora el Tester dimensiona la prueba contra un criterio que el árbol incumple. Un criterio no puede cambiar de severidad conservando su clave, así que se rechaza la clave con la razón escrita y se re-registra el mismo defecto bajo su criterio correcto.
 
-**El cierre lo hace esta lente en la revisión siguiente**, sobre el código como esté entonces: `resolve_artifact_finding` con `Resolved` cuando el defecto haya desaparecido del árbol, y `Rejected` si una decisión del Software Architect cambia el Design Model y el defecto deja de serlo.
+**Los tres Major nuevos y de dónde salen.** `F12`, `F11` y buena parte de `F10` no vienen de trabajo descuidado: vienen de que esta iteración hizo lo correcto. Endurecer la regla 1 del SAD para que nombre lo que la frontera necesita —quién valida el token y de dónde puede salir el nivel— es lo que hace visible que el page model nombra dominio; y activar el mecanismo OIDC real es lo que deja la comprobación de audiencia a la vista. Un arreglo que no abriera la puerta vecina habría sido un arreglo que no tocó el fondo. Lo que no puede pasar es que los dos queden abiertos: el de audiencia, porque es un control de seguridad desactivado sobre el canal del que sale el nivel privilegiado; el de la regla 1, porque mientras el SAD se contradiga consigo mismo el criterio E7 no es verificable por nadie.
+
+```plantuml
+@startuml
+title Estado del ledger de esta lente sobre el Implementation Model al cerrar la revision de PR #1
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Cerradas en esta pasada - 7" {
+  class "F1 grafo de modulos\nResuelta" as C1
+  class "F2 capa visual CON-019\nResuelta" as C2
+  class "F3 identidad federada\nResuelta" as C3
+  class "F4 configuracion y arranque\nResuelta" as C4
+  class "F6 reloj inyectable\nResuelta" as C5
+  class "F7 conversion fuera de la vista\nResuelta" as C6
+  class "F8 almacen por peticion\nResuelta" as C7
+}
+
+package "Abiertas - 5, cuatro Major" {
+  class "F12 audiencia del token\nMajor · nuevo\nbloquea el nivel privilegiado" as O1
+  class "F11 regla 1 fuera de Program.cs\nMajor · nuevo\nSAD se contradice consigo mismo" as O2
+  class "F5 adaptador LDAP\nMajor · persiste\ndonde vive R001" as O3
+  class "F10 UC-010 sobre E13\nMajor · re-registrada\nfrontera de iteracion" as O4
+  class "F13 4.9 enumera cinco de siete\nMinor · nuevo\nderiva documental" as O5
+}
+
+package "Sustituida - 1" {
+  class "F9 contained-defect\nRechazada: su consecuencia escalo\nel defecto vive en F10" as S1
+}
+
+C1 --> O1 : el arreglo endurecio\nla regla 1 y activo\nel mecanismo real
+O1 --> S1 : un criterio que cambia\nde consecuencia no conserva su clave
+
+note right of O1
+  Primero en el orden de rework: mientras el
+  valor de audiencia no se compruebe, ninguna
+  observacion sobre las rutas de RRHH significa
+  nada, porque el nivel se alcanza con un token
+  ajeno al portal.
+end note
+
+note right of O2
+  Su dueño no es el Implementer: es el Software
+  Architect. La regla 1 pide algo que las dos
+  filas del SAD se prohiben entre si.
+end note
+
+note bottom of O3
+  Cierra el ultimo hueco de cobertura real. Las
+  otras tres clases que F5 nombraba ya tienen
+  prueba propia, de caja negra y de caja blanca.
+end note
+@enduml
+```
+
+**Orden de cierre recomendado, y por qué ese.** `F12` primero: es un control de seguridad desactivado sobre el canal del que sale el nivel privilegiado, y mientras esté abierto ninguna observación sobre las cinco rutas auditadas de NFR-003 es interpretable, porque el nivel RRHH se alcanza con un token emitido para otro cliente del realm. `F11` segundo, y su dueño es el Software Architect y no el Implementer: la regla 1 pide algo que dos filas del SAD se prohíben entre sí, y el arreglo es una decisión de contrato —que `INT-002` entregue el día ya resuelto para presentación— o una excepción tan explícita como la de la raíz de composición. `F10` tercero y es el más barato de los cuatro: una línea de código o una línea de plan, y las dos son correctas. `F5` cuarto, porque es el único que no bloquea ninguna interpretación y sí cierra el último hueco de cobertura real. `F13` al final, con `F5`, porque es documentación.
+
+**Ninguno de los cinco exige una decisión del stakeholder.** Los cinco son corrección de contenido dentro del alcance declarado: no tocan requisito, exclusión ni restricción. `F10` podría parecerlo —cambia qué se construye en qué iteración— pero las dos salidas que propone están dentro de lo declarado y la elección es del equipo, no del patrocinador.
 
 ## Disposition
 ### Reviewer lens
