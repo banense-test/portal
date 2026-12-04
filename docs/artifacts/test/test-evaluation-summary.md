@@ -8,6 +8,13 @@
 La misión de esta iteración, sus umbrales, su estrategia, los riesgos que confronta, sus recursos y las piezas que el arnés necesita se enuncian a continuación. El disparador del Test Plan no se cumple en este proyecto y su declaración de omisión consta en «Document Control».
 ## Test Summary
 La ejecución de esta iteración, el estado de los cinco criterios de aceptación, el objeto de prueba de cada requisito declarado y las dos ausencias que este informe declara en lugar de rellenar se enuncian a continuación.
+
+### Objeto de prueba de cada requisito declarado
+
+Para cada requisito se nombra el elemento del baseline que responde por él, el escenario que lo ejerce y el sustituto contra el que se ejecuta. El elemento procede de la tabla de trazabilidad del Software Architecture Document y se cita tal como está registrado allí.
+
+Cada fila se contrasta contra la propiedad que el Software Architecture Document declara del componente y contra la decisión que la fija —ADR-003, ADR-004, ADR-007, `SS-F-08`—, nunca contra una frase sobre el estado de un registro. Ninguna fila cita un componente cuyo comportamiento declarado no esté sostenido por una de esas decisiones, y la última fila nombra la restricción que gobierna la frontera de identidad por ser la que condiciona la alcanzabilidad de las cinco rutas auditadas.
+
 ## Defects and Incidents
 ### Fuente autoritativa
 
