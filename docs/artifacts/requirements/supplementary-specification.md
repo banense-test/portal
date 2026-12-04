@@ -245,13 +245,13 @@ Una ausencia sin identificador es la que un diseño entusiasta rompe primero, po
 
 ### Cobertura de las categorías y dónde vive cada regla
 
-El diagrama cierra la categoría: qué regla existe en cada categoría FURPS+ y qué caso de uso cita cada una. Las tres categorías donde un documento de este tipo suele inventar —Performance, Reliability y Supportability— declaran cada una su ausencia con su motivo: SS-P-04 y SS-P-06 acotan el umbral declarado en lugar de extenderlo, SS-R-08 y SS-R-12 declaran lo que el proyecto no posee, y la sección Supportability remite a Infraestructura por CON-016, CON-017 y CON-020 en lugar de fijar un objetivo de disponibilidad que el proyecto no posee.
+El diagrama cierra la categoría: qué regla existe en cada categoría FURPS+ y qué caso de uso cita cada una. Las tres categorías donde un documento de este tipo suele inventar —Performance, Reliability y Supportability— declaran cada una su ausencia con su motivo: SS-P-04 y SS-P-07 acotan el umbral declarado en lugar de extenderlo, SS-P-06 saca el reintento de un umbral que no lo gobierna, SS-R-08 y SS-R-12 declaran lo que el proyecto no posee, y la sección Supportability remite a Infraestructura por CON-016, CON-017 y CON-020 en lugar de fijar un objetivo de disponibilidad que el proyecto no posee.
 
-**Cada criterio de aceptación tiene una regla que lo hace medible, y ninguna de esas reglas inventa un umbral.** Lo que las reglas de esta iteración añaden no son cifras nuevas sino el punto de medida y el desenlace: SS-P-05 y SS-P-06 dicen dónde se mide lo que NFR-001 ya cuantificó; SS-R-09 convierte AC-005 en cuatro comprobaciones separadas; SS-U-10 a SS-U-12 fijan quién observa y qué invalida la observación. La cifra del stakeholder es la que gobierna en cada caso.
+**Cada criterio de aceptación tiene una regla que lo hace medible, y ninguna de esas reglas inventa un umbral.** Lo que las reglas de esta iteración añaden no son cifras nuevas sino el punto de medida y el desenlace: SS-P-05 y SS-P-06 dicen dónde se mide lo que NFR-001 ya cuantificó; SS-P-07 declara que la asignación de categoría no hereda ese umbral; SS-R-09 convierte AC-005 en cuatro comprobaciones separadas; SS-U-10 a SS-U-12 fijan quién observa y qué invalida la observación; SS-F-14 separa los dos rechazos de la única escritura sobre una persona. La cifra del stakeholder es la que gobierna en cada caso.
 
 ```plantuml
 @startuml
-title Categorias de FURPS+ cubiertas y donde vive cada regla que un caso de uso cita (Supplementary Specification, Elaboration It-1)
+title Categorias de FURPS+ cubiertas y donde vive cada regla que un caso de uso cita
 
 allowmixing
 skinparam shadowing false
@@ -263,8 +263,9 @@ package "Functionality" {
   class "SS-F-01 SS-F-02 SS-F-03 SS-F-04" as F1 <<seguridad>>
   class "SS-F-05 SS-F-06 SS-F-07" as F2 <<escritura y conexion>>
   class "SS-F-08" as F3 <<auditoria>>
-  class "SS-F-09" as F4 <<validacion de contenido>>
+  class "SS-F-09" as F4 <<validacion del contenido de una noticia>>
   class "SS-F-10 SS-F-11 SS-F-12 SS-F-13" as F5 <<ausencias declaradas>>
+  class "SS-F-14" as F6 <<los dos rechazos de la asignacion>>
 }
 
 package "Usability" {
@@ -282,32 +283,24 @@ package "Reliability" {
 package "Performance" {
   class "SS-P-01 SS-P-02 SS-P-03" as P1 <<umbral declarado>>
   class "SS-P-05 SS-P-06" as P2 <<punto de medida y regimen>>
-  class "SS-P-04" as P3 <<ausencia declarada>>
+  class "SS-P-04 SS-P-07" as P3 <<ausencia declarada>>
 }
 
-package "Supportability" {
+package "Supportability, Design Constraints, Interfaces, Applicable Standards" {
   class "SS-S-01 a SS-S-06" as S1
-}
-
-package "Design Constraints" {
   class "SS-D-01 a SS-D-09" as D1
-}
-
-package "Interfaces" {
   class "SS-I-01 a SS-I-05" as I1
-}
-
-package "Applicable Standards" {
   class "SS-A-01 a SS-A-07" as A1
 }
 
 package "Casos de uso que citan una regla" {
   usecase "UC-001 Fichar" as UC001
+  usecase "UC-003 Buscar Companeros" as UC003
   usecase "UC-005 Publicar Noticia" as UC005
   usecase "UC-006 Editar Noticia" as UC006
   usecase "UC-007 Despublicar Noticia" as UC007
   usecase "UC-009 Corregir un Fichaje" as UC009
-  usecase "UC-010 Categoria del Trabajador" as UC010
+  usecase "UC-010 Asignar la Categoria" as UC010
 }
 
 UC005 ..> F4 : SS-F-09 valida
@@ -316,6 +309,9 @@ UC005 ..> F3 : NFR-003
 UC006 ..> F3 : NFR-003
 UC007 ..> F3 : NFR-003
 UC010 ..> F3 : NFR-003
+UC010 ..> F6 : SS-F-14 distingue los dos rechazos
+UC010 ..> P3 : SS-P-07 declara la ausencia de umbral
+UC003 ..> R1 : SS-R-03 no disfraza AD caida de lista vacia
 UC009 ..> R2 : SS-R-09 verifica AC-005
 UC001 ..> P2 : SS-P-06 separa los dos regimenes
 
@@ -326,19 +322,25 @@ note bottom of F5
   entusiasta rompe primero.
 end note
 
+note bottom of F6
+  Dos rechazos con consecuencia distinta sobre
+  lo que el actor hace despues, y la misma
+  consecuencia sobre lo que el portal escribe:
+  nada. Un rechazo no es un acto que auditar.
+end note
+
 note bottom of P3
-  No hay caudal, ni usuarios concurrentes,
-  ni tamano de pagina, ni tiempo de descarga
-  del CSV: el stakeholder no los declara y
-  este documento no los inventa.
+  Dos ausencias declaradas por motivos distintos:
+  SS-P-04 porque NFR-001 no nombra la exportacion,
+  SS-P-07 porque la asignacion resuelve la persona
+  contra AD y no es comparable con la escritura de
+  una marca. Ninguna se rellena con una cifra.
 end note
 
 note bottom of U2
   Las tres miden con una persona que no ha
   usado el portal y un observador que no
-  interviene. La ayuda del equipo es invisible
-  en el registro y convierte en cumplido un
-  criterio que no lo esta.
+  interviene.
 end note
 
 note bottom of R2
