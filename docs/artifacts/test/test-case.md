@@ -621,6 +621,306 @@ stop
 
 **Por qué el hueco no se acuña aquí.** La familia `TC-NNN` es del Test Designer: este rol enumera ideas, las ordena por riesgo y las hace aterrizar en los casos que existen. Cuando la idea no tiene caso, lo que este documento debe es dejar la especificación completa para que se convierta sin volver a analizarla, no fabricar un identificador que el grafo registraría como un caso sin autor.
 
+### El puente de caso de uso a caso de prueba
+
+```plantuml
+@startuml
+title Del escenario de caso de uso al caso de prueba ejecutable - el puente UC a TC
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+|Test Designer|
+start
+:Leer la especificacion del caso de uso\ny quedarse con cada rama del diagrama\nde actividad, no solo con el camino feliz;
+:Por cada rama, enunciar la falla plausible\nque el caso intenta demostrar;
+note right
+  Un caso sin falla plausible en mente es una
+  confirmacion, no una prueba. El criterio de
+  este catalogo es adversarial.
+end note
+if (la rama es una excepcion silenciosa?) then (si)
+  :Escribir un caso aparte para ella;
+else (no)
+endif
+:Asignar TC-NNN y fijar precondicion, dato\nde entrada, resultado esperado y criterio\nde paso y de fallo;
+:Declarar el punto de costura que el caso necesita\ny el fixture que lo ejerce;
+if (existe hoy el punto de costura y el fixture?) then (si)
+  :Marcar el caso con su estado de diseno;
+else (no)
+  :Marcar el caso BLOQUEADO y nombrar\nla pieza que falta y su dueno;
+  note right
+    Un caso con el punto de costura pero sin
+    fixture es el que deja la suite verde con
+    el defecto dentro: TC-060 y TC-065.
+  end note
+endif
+:Registrar el TC-NNN en el catalogo\ny su arista Tests;
+stop
+|Tester|
+start
+:Tomar los casos guionizables;
+:Guionizarlos en Portal.Tests;
+:Ejecutarlos contra los sustitutos;
+stop
+|Test Manager|
+start
+:Emitir el veredicto por caso en el\nTest Evaluation Summary;
+stop
+@enduml
+```
+
+### Arquitectura de automatización — arnés, sustitutos y dobles
+
+`tests/Portal.Tests` es un solo proyecto con once ficheros y referencia los seis módulos de dominio y `Portal.Web`. Esa referencia es lo que hace observable la cola de reintento.
+
+```plantuml
+@startuml
+title Arquitectura de automatizacion de la prueba - arnes, sustitutos y dobles (CON-014)
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+
+package "Prueba - tests/Portal.Tests, un proyecto, once ficheros" {
+  component "Uc001FicharTests\nUc009CorreccionTests" as T_FIC
+  component "Uc003DirectorioTests\nDirectorioYProyeccionTests" as T_DIR
+  component "AcOtacionYCategoriasTests" as T_ACOT
+  component "AuditoriaYSesionTests" as T_AUD
+  component "IdentidadYConfiguracionTests" as T_IDENT
+  component "InstantesYPeriodoTests" as T_PER
+  component "ReintentoDeFichajeTests\nenviador que corta, reloj que avanza" as T_RET
+}
+
+package "Sustitutos que el equipo controla (CON-014)" {
+  component "Emisor OIDC de prueba\nissuer, client id y secret de marcador" as STUB_OIDC
+  component "Directorio de prueba LDAP\ncon puesto y extension vacios" as STUB_LDAP
+  database "AlmacenDelPortal en proceso\nsustituye a PostgreSQL 18" as DB
+}
+
+package "Bajo prueba - los subsistemas del Software Architecture Document" {
+  component "COMP-002 Frontera de Identidad" as C2
+  component "COMP-003 Proyeccion del Directorio" as C3
+  component "COMP-004 Registro de Fichajes" as C4
+  component "COMP-005 Gestion Editorial de Noticias" as C5
+  component "COMP-006 Rastro de Auditoria" as C6
+  component "COMP-001 Portal Web\nReintentoDeFichaje (CLS-008)" as C1
+}
+
+T_IDENT --> C2
+T_DIR --> C3
+T_FIC --> C4
+T_ACOT --> C4
+T_ACOT --> C3
+T_AUD --> C6
+T_PER --> C4
+T_RET --> C1 : el enviador y el reloj\nentran por constructor
+C2 --> STUB_OIDC
+C3 --> STUB_LDAP
+C4 --> DB
+C6 --> DB
+
+note right of STUB_LDAP
+  Los huecos de puesto y extension se
+  construyen en el sustituto, no se
+  esperan del AD real (R001).
+end note
+
+note bottom of T_RET
+  La cola ya esta separada de la pagina: CLS-008
+  existe como clase con enviador y reloj
+  inyectables, y las cuatro propiedades de AC-005
+  se ejercen sin red real y sin navegador.
+  Lo que sigue sin probarse es su conductor en el
+  navegador -localStorage y recarga-, que es TC-061.
+end note
+
+note bottom of C5
+  Portal.News esta en el arbol y ningun fichero de
+  Portal.Tests lo ejercita: los dieciseis casos de
+  noticias estan Blocked por falta de guion y su
+  dueno es el Tester.
+end note
+@enduml
+```
+
+**Lo que el arnés alcanza y lo que no.** El almacén en proceso sustituye a PostgreSQL 18 sin violar `CON-003`: los casos verifican el efecto —una fila, no dos— y no el motor. Lo que el arnés **no** alcanza es la capa visual: `Portal.Web` está referenciado para llegar a `ReintentoDeFichaje`, y ninguno de los once ficheros construye un `PageModel`, abre una vista ni toca `localStorage`. Ese es el hueco que bloquea `TC-018`, `TC-019`, `TC-022` y `TC-054`.
+
+**Los dobles no sustituyen al validador.** El emisor OIDC de prueba emite tokens de verdad y el manejador los valida de verdad; lo único sustituido es la autoridad. Es la frontera que ADR-007 traza, y por eso `TC-057` puede pasar sin ninguna clase que «haga de usuario».
+
+**El directorio de prueba tiene su propio borde sin cubrir.** `STUB_LDAP` entrega un resultado que el adaptador traduce, y `TC-017` consume el sustituto **por encima** de esa traducción. El caso que falta es el que mete el atributo con el nombre crudo y comprueba que la traducción no lo pierde.
+
+### Ciclo de vida de un caso de prueba
+
+```plantuml
+@startuml
+title Ciclo de vida de un caso de prueba - del diseno al veredicto, y quien cierra cada transicion
+
+hide empty description
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+skinparam state {
+  BackgroundColor #F5F5F5
+  BorderColor #666666
+}
+
+[*] --> Disenado : el Test Designer lo escribe con precondicion,\ndato, salida esperada y criterio de paso
+Disenado : vive en el catalogo del Test Case, con su TC-NNN
+Disenado --> Guionizado : el Tester lo implementa en Portal.Tests\ny la CI del proyecto lo ejecuta
+Disenado --> Bloqueado : falta el arnes, el sustituto\nel fixture o el punto de costura
+Guionizado --> Ejecutado : corre contra los sustitutos
+Ejecutado --> Pasa : el resultado observado es el esperado
+Ejecutado --> Falla : el resultado difiere del esperado
+Bloqueado --> Guionizado : la pieza que faltaba existe
+Falla --> EnVerificacion : el dueno entrega el cambio\ncon la CI en verde
+EnVerificacion --> Pasa : el Tester reproduce el escenario y pasa
+EnVerificacion --> Falla : el escenario sigue fallando
+Pasa --> Reabierto : la regresion lo vuelve a poner en rojo
+Reabierto --> EnVerificacion : se retoma el mismo caso
+Pasa --> [*] : el conjunto queda en verde al cerrar la fase
+
+note right of Disenado
+  Un caso que se queda aqui al cerrar la fase
+  no es un caso: es una intencion. El catalogo
+  nombra la pieza que falta y su dueno.
+end note
+
+note bottom of Falla
+  El defecto se registra en el registro de
+  issues del SCM con nature:defect. Este
+  catalogo no lleva una segunda cuenta.
+end note
+
+note bottom of EnVerificacion
+  Cierra el Tester que reproduce el escenario,
+  no quien implemento el cambio.
+end note
+@enduml
+```
+
+### Por qué AC-001 no tiene un caso propio
+
+`AC-001` enuncia que un empleado ficha entrada y salida sin ayuda de RRHH ni del equipo de desarrollo. Es una propiedad del flujo de `UC-001`, no un proceso que el Use-Case Model declare: el modelo tiene un caso de uso para fichar y el criterio mide cómo se ejecuta. La arista `Tests` va por eso a los dos casos que ya recorren ese flujo:
+
+| Caso | Qué mitad de AC-001 ejerce | Punto de observación |
+|---|---|---|
+| `TC-001` | «sin ayuda de RRHH»: la secuencia completa —dos pulsaciones, el día completo, una marca por acto— se ejecuta sin intervención de nadie | Dominio, sobre `INT-002` y la base de prueba |
+| `TC-055` | «sin ayuda del equipo de desarrollo»: la misma secuencia con un observador que no interviene y sin formación previa | Observación de la persona, `SS-U-10` |
+
+**Un `TC-NNN` propio tendría que inventar el escenario que el modelo no declara.** Repetiría las precondiciones, los pasos y el resultado esperado de `TC-001` añadiendo una sola cosa observable —quién mira—, y esa cosa ya es `TC-055`. Un caso cuya única diferencia con otro sea el observador no añade cobertura: añade una segunda fila que hay que mantener sincronizada con la primera, y las dos fallan a la vez cuando el flujo se rompe.
+
+**Lo que queda fuera de los dos, y no es `AC-001`.** El porcentaje de `AC-004` —el 80 % de 200 empleados completando un fichaje— no lo produce ninguna ejecución de prueba: lo cuenta `STK-001` sobre la población real, y el portal solo debe la ejecución que `TC-055` observa.
+
+**El recorrido que los dos casos ejercen, paso a paso.**
+
+```plantuml
+@startuml
+title AC-001 y SS-U-10 observados de extremo a extremo - por donde pasa cada paso y donde se registra la ayuda
+
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado real\n(STK-004, sin formacion)" as EMP
+actor "Observador\n(no interviene)" as OBS
+participant "Pagina de fichaje\n(COMP-001)" as PAG
+participant "Frontera de identidad\n(COMP-002)" as ID
+participant "Registro de fichajes\n(COMP-004)" as FIC
+database "Almacen de prueba" as DB
+participant "Rastro de auditoria\n(COMP-006)" as AUD
+
+OBS -> OBS : recluta y no da instruccion previa
+note right of OBS
+  [PASO 1] AC-001 se ejerce en dos casos:
+  TC-001 ejecuta la secuencia completa de dos
+  pulsaciones y TC-055 la observa sin que nadie
+  del proyecto intervenga. Ninguno es «el caso
+  de AC-001»: el criterio es una propiedad del
+  flujo de UC-001 y no un proceso propio.
+end note
+
+EMP -> PAG : abre la pagina principal
+activate PAG
+note right of PAG
+  [PASO 2] SS-P-01 - menos de 3 s, de
+  navigationStart a load. TC-003 lo cubre
+  y esta Blocked: no hay banco de medida.
+end note
+
+PAG --> EMP : un solo boton, entrada o salida
+note right of EMP
+  [PASO 3] SS-U-06. Aqui el observador mira
+  si el empleado duda: si pregunta, la
+  ejecucion de TC-055 se anota como fallo y
+  ninguna otra ejecucion lo compensa.
+end note
+
+EMP -> PAG : pulsa "Fichar Entrada"
+PAG -> PAG : el script sella la hora del clic (CON-021)
+PAG -> ID : POST con la clave de idempotencia
+ID -> ID : valida el token y deriva el nivel
+note right of ID
+  [PASO 4] El nivel sale del claim de un token
+  validado desde ADR-007, y TC-057 lo prueba
+  enviando la cabecera delatora. Lo que sigue
+  abierto aqui es la audiencia (TC-065, Issue
+  #4): el token se valida y no se comprueba
+  para que cliente fue emitido.
+end note
+ID -> FIC : empleado emp-00N, instante del clic
+FIC -> DB : INSERT de una sola marca
+note right of AUD
+  [PASO 5] SS-F-08: ninguna escritura de
+  rastro en esta ruta. TC-009 lo prueba en el
+  dominio; nadie lo mira en la ruta completa
+  con la pagina delante (TC-058).
+end note
+FIC -> AUD : nada: ni una fila
+DB --> FIC : marca creada
+FIC --> PAG : confirmacion con la hora
+PAG --> EMP : Entrada registrada a las HH:MM
+
+EMP -> PAG : pulsa "Fichar Salida"
+PAG -> FIC : POST de la segunda pulsacion
+FIC -> DB : INSERT de la salida
+DB --> FIC
+FIC --> PAG : la jornada queda completa
+PAG --> EMP : Salida registrada a las HH:MM
+deactivate PAG
+
+OBS -> OBS : registra el participante como completado
+note right of OBS
+  [PASO 6] El criterio que decide AC-001:
+  nadie del proyecto toco la pantalla ni
+  respondio una pregunta de uso (SS-U-10).
+  El porcentaje de AC-004 lo mide STK-001
+  sobre la poblacion real; el portal solo
+  debe esta ejecucion.
+end note
+@enduml
+```
+
+**Lo que invalida la observación de `TC-055`.** Cualquier ayuda del proyecto, incluidas las que no parecen ayuda: decir el nombre de la pantalla, señalar el botón, o responder «está arriba». `SS-U-10` lo declara: si necesita ayuda, el criterio falla en esa ejecución. El bloqueo de `TC-055` es de reclutamiento y no de arnés, y el catálogo lo sitúa en Transition. `[RECOMMENDATION — requires CR]` El alcance no declara material de formación y `SS-U-03` fija que no hay ninguno, así que la observación es la única forma de detectar que la pantalla no se explica sola.
+
+### Escenarios obligatorios y su aterrizaje en el catálogo
+
+El Development Case fija cuatro escenarios obligatorios en toda iteración de Elaboration. Cada uno aterriza en casos concretos; ninguno se cumple «en conjunto».
+
+| Escenario obligatorio | Origen | Casos que lo cumplen | Estado de ejecución |
+|---|---|---|---|
+| Corte de red con reintento hasta cinco minutos, marca del cliente y rechazo de duplicados | AC-005, CON-021, CON-022, FR-011 | TC-004, TC-005, TC-006, TC-007, TC-008 y TC-061 — las cuatro propiedades de `SS-R-09` en casos separados, más la forma del fallo que la recarga del navegador añade | Los cinco primeros Pass; `TC-061` diseñado |
+| Primer uso sin formación previa | AC-001, AC-004, R002, `SS-U-10` | TC-055, TC-036 | Los dos Blocked |
+| Medición de los dos umbrales de NFR-001 | NFR-001, `SS-P-05`, `SS-P-06` | TC-003 (carga), TC-010 (fichar), TC-021 (AC-003) | Los tres Blocked: no hay banco de medida |
+| Noche del cambio de hora de octubre con dos marcas en la hora repetida | R007, `SS-A-04` | TC-047 | Pass |
+
+**Las cuatro propiedades de AC-005 no comparten caso, y la razón es que tres de ellas fallan en silencio.** Un solo escenario que ejerciese pérdida, hora, duplicado y conflicto devolvería un rojo sin decir cuál se rompió.
+
+**Un escenario obligatorio puede cumplirse sin que su criterio se declare cumplido.** El primero es el caso: sus cuatro propiedades se ejercen y pasan contra sustitutos, y `AC-005` no se declara verificado porque la quinta forma del fallo —la pulsación que se pierde al recargar— sigue sin guion.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
