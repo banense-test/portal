@@ -1,0 +1,201 @@
+@page
+@model Portal.Web.Pages.FichajesModel
+@{
+    ViewData["Title"] = "Fichajes";
+}
+
+<section class="tarjeta-fichaje" aria-labelledby="titulo-fichaje">
+    <h1 id="titulo-fichaje">Tu fichaje de hoy</h1>
+
+    @if (!string.IsNullOrEmpty(Model.Confirmacion))
+    {
+        @* La confirmacion se dibuja EN LA TARJETA donde se pulso, no en un aviso
+           flotante: un mensaje que desaparece deja al empleado sin saber si quedo
+           registrado, y eso es lo que AC-001 prohibe por la via de la duda. *@
+        <p class="confirmacion" role="status">@Model.Confirmacion</p>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Aviso))
+    {
+        <p class="aviso" role="alert">@Model.Aviso</p>
+    }
+
+    @if (Model.TipoDelBoton is { } tipo)
+    {
+        @* UN boton y no dos. El texto y el color los decide el estado del dia
+           servido al renderizar (SS-U-06): si el script pudiera cambiarlo, el
+           actor tendria dos verdades sobre su propio estado. *@
+        <form method="post" asp-page-handler="Fichar" id="formulario-fichaje" data-tipo="@tipo">
+            <input type="hidden" name="tipo" value="@tipo" />
+            <input type="hidden" name="instantePulsado" id="instante-pulsado" />
+            <input type="hidden" name="clave" id="clave-idempotencia" />
+            <button type="submit"
+                    class="boton-primario @(tipo == Portal.Contracts.TipoDeMarca.Entrada ? "entrada" : "salida")">
+                @(tipo == Portal.Contracts.TipoDeMarca.Entrada ? "Fichar Entrada" : "Fichar Salida")
+            </button>
+        </form>
+
+        <p class="estado-reintento" id="estado-reintento" role="status" hidden></p>
+    }
+    else
+    {
+        <p class="dia-completo">Tu jornada de hoy esta registrada: entrada y salida.</p>
+    }
+</section>
+
+<section class="historico" aria-labelledby="titulo-historico">
+    <h2 id="titulo-historico">Tu mes en curso</h2>
+
+    @if (Model.Historico.Count == 0)
+    {
+        <p class="estado-vacio">Todavia no tienes fichajes este mes.</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr><th>Dia</th><th>Entrada</th><th>Salida</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var dia in Model.Historico)
+                {
+                    <tr>
+                        <td>@dia.FechaLocal.ToString("dd/MM/yyyy")</td>
+                        @* La hora se rinde aqui, en Europe/Madrid, y no se guarda
+                           convertida (SS-R-07): es uno de los dos unicos puntos de
+                           conversion del portal. *@
+                        <td>@(dia.Entrada is null ? "—" : Portal.Clockings.CalculadoraDePeriodo.AHoraLocal(dia.Entrada.InstantePulsacion, Portal.Clockings.ZonaDeMadrid.Resolver()).ToString("HH:mm"))</td>
+                        <td>@(dia.Salida is null ? "—" : Portal.Clockings.CalculadoraDePeriodo.AHoraLocal(dia.Salida.InstantePulsacion, Portal.Clockings.ZonaDeMadrid.Resolver()).ToString("HH:mm"))</td>
+                        <td>@dia.Estado</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@* El UNICO script de pagina del portal (CON-002, FR-011).
+
+   Sella el instante y la clave ANTES del POST, de modo que lo que se registra es
+   la hora del clic y no la de recepcion (CON-021). Guarda la pulsacion en
+   localStorage con su instante de caducidad y reintenta el MISMO par hasta cinco
+   minutos; despues cesa y remite a RRHH sin rellenar el hueco por su cuenta
+   (CON-022, SS-R-10).
+
+   No copia nada mas: el directorio y las noticias no cachean nada y muestran su
+   aviso. Sin PWA, sin service worker, sin app instalable (FR-012). *@
+<script>
+(function () {
+    'use strict';
+
+    var CLAVE_ALMACEN = 'portal.fichaje.pendiente';
+    var TECHO_MS = 5 * 60 * 1000;
+    var formulario = document.getElementById('formulario-fichaje');
+    if (!formulario) { return; }
+
+    var campoInstante = document.getElementById('instante-pulsado');
+    var campoClave = document.getElementById('clave-idempotencia');
+    var estado = document.getElementById('estado-reintento');
+    var reintentando = false;
+
+    function nuevoGuid() {
+        if (window.crypto && window.crypto.randomUUID) { return window.crypto.randomUUID(); }
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+            var r = Math.random() * 16 | 0;
+            var v = c === 'x' ? r : (r & 0x3 | 0x8);
+            return v.toString(16);
+        });
+    }
+
+    function guardar(pulsacion) {
+        try { window.localStorage.setItem(CLAVE_ALMACEN, JSON.stringify(pulsacion)); } catch (e) { /* sin almacen: se envia igual */ }
+    }
+
+    function leer() {
+        try { return JSON.parse(window.localStorage.getItem(CLAVE_ALMACEN) || 'null'); } catch (e) { return null; }
+    }
+
+    function borrar() {
+        try { window.localStorage.removeItem(CLAVE_ALMACEN); } catch (e) { /* nada */ }
+    }
+
+    function enviar(pulsacion) {
+        var cuerpo = new URLSearchParams();
+        cuerpo.set('tipo', pulsacion.tipo);
+        cuerpo.set('instantePulsado', pulsacion.instante);
+        cuerpo.set('clave', pulsacion.clave);
+
+        return fetch(window.location.pathname + '?handler=Fichar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: cuerpo.toString(),
+            credentials: 'same-origin'
+        }).then(function (r) { return r.ok; }).catch(function () { return false; });
+    }
+
+    function reintentar(pulsacion) {
+        reintentando = true;
+        estado.hidden = false;
+
+        function intento() {
+            if (Date.now() >= pulsacion.caduca) {
+                // Pasados cinco minutos NO se registra ninguna marca: el portal
+                // no rellena el hueco por su cuenta (SS-R-10, CON-022).
+                borrar();
+                estado.textContent = 'No se pudo registrar el fichaje. Comunicaselo a RRHH.';
+                reintentando = false;
+                return;
+            }
+
+            estado.textContent = 'Sin conexion. Reintentando el fichaje...';
+
+            enviar(pulsacion).then(function (ok) {
+                if (ok) {
+                    borrar();
+                    window.location.reload();
+                } else {
+                    window.setTimeout(intento, 5000);
+                }
+            });
+        }
+
+        intento();
+    }
+
+    // Una pulsacion que sobrevivio a una recarga sigue pendiente: se reanuda el
+    // reintento con SU instante original, y recargar no alarga el plazo.
+    var pendiente = leer();
+    if (pendiente && Date.now() < pendiente.caduca) {
+        reintentar(pendiente);
+    } else if (pendiente) {
+        borrar();
+    }
+
+    formulario.addEventListener('submit', function (evento) {
+        if (reintentando) { evento.preventDefault(); return; }
+
+        // Se sella ANTES de enviar: es la hora del clic (CON-021).
+        var pulsacion = {
+            tipo: formulario.getAttribute('data-tipo'),
+            instante: new Date().toISOString(),
+            clave: nuevoGuid(),
+            caduca: Date.now() + TECHO_MS
+        };
+
+        campoInstante.value = pulsacion.instante;
+        campoClave.value = pulsacion.clave;
+        guardar(pulsacion);
+
+        evento.preventDefault();
+
+        enviar(pulsacion).then(function (ok) {
+            if (ok) {
+                borrar();
+                window.location.reload();
+            } else {
+                reintentar(pulsacion);
+            }
+        });
+    });
+})();
+</script>

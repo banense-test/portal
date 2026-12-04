@@ -3,21 +3,16 @@
 @{
     ViewData["Title"] = "Portal del Empleado";
 }
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] — Cuba Corp</title>
-</head>
-<body>
-    <main>
-        <h1>Portal del Empleado</h1>
-        <p>
-            Esqueleto del proyecto. La capa visual implementa el diseno a medida de
-            <code>docs/inputs/employee-portal-design.html</code> (CON-019) y su texto
-            va en espanol (CON-023).
-        </p>
-    </main>
-</body>
-</html>
+
+<section class="portada">
+    <h1>Portal del Empleado</h1>
+    <p class="entrada">Fichaje, noticias y directorio de Cuba Corp.</p>
+
+    <nav class="cascada" aria-label="Navegacion principal">
+        <a asp-page="/Fichajes">Fichajes</a>
+    </nav>
+
+    @* Las secciones de noticias y directorio llegan en su iteracion (UC-002 a
+       UC-010). No se dibuja una entrada que lleve a una pagina que todavia no
+       existe: un enlace roto se lee como un fallo de carga. *@
+</section>
