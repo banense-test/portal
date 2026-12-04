@@ -166,20 +166,6 @@ La fase de Construction es la que este plan deja fijada. Cada una de sus dos ite
 | Construction It-2 | UC-008, UC-009 + integración de los diez | La exportación con el borde del mes y la corrección con la segunda forma de auditoría; NFR-001 medido | Construction It-1 |
 | Transition It-1 | — | AC-001 a AC-005 verificados, documentación de usuario, notas de entrega, ledger de CR cerrado, entrega sancionada | IOC concedido |
 
-### Gasto y relojes — lo que se pronostica y lo que no
-
-Se mantienen dos cantidades, siempre **en paralelo y nunca sumadas**.
-
-| Cantidad | Qué es | Estado en esta iteración |
-|---|---|---|
-| **Trabajo de agente — tokens** | el gasto medido de la fase cerrada, del que se pronostica | **Ancla medida:** Inception cerró con **32 869 734 tokens** en sus cuatro iteraciones. Pronóstico de esta iteración: **33 M tokens**, con el reparto por tramo del diagrama marcado `[ASSUMPTION — requires validation]` hasta que una iteración de la fase cierre. CON-009 prohíbe fijar un tope a partir de esta cifra |
-| **Trabajo de agente — tiempo transcurrido medido** | el reloj del trabajo del sistema, sin la espera | **Ancla medida:** la fase cerrada registra **33 min** y **26 min** de trabajo de agente en sus dos últimas iteraciones. No se extrapola a una duración de esta iteración: el sistema mide la que ocurra |
-| **Cola humana** | espera de una persona, en días de cola | **Un solo gate acotado:** la validación de CON-015 (Infraestructura con RRHH) antes del cierre de Elaboration, con techo de 14 días en el Risk List (R003), sin estimación y sin fecha proyectada. En la fase cerrada la cola del stakeholder fue de 23 min y 1,5 h, y esa cifra describe lo ocurrido, no lo que ocurrirá. **No se suma con los tokens ni con el tiempo de agente** |
-
-El alcance declarado no se recorta ni se aplaza para caber en una estimación: si el proyecto se retrasa, el recurso es **otra iteración**, y reducir alcance es una petición de cambio que decide el stakeholder.
-
-**Por qué el pronóstico es casi el de la fase cerrada y no un múltiplo mayor.** Inception costó 32,8 M tokens corrigiendo documentos que se releen enteros, cuatro veces. Elaboration produce más documento nuevo —el Design Model es la superficie más grande de la fase— pero relee menos veces, porque el trabajo de esta iteración es construir sobre una decisión en vez de corregirla. Un pronóstico muy por encima del de la fase cerrada sería una estimación disfrazada; uno muy por debajo ignoraría que el Design Model es más grande que cualquier documento de Inception. La cifra se corrige en cuanto una iteración de Elaboration cierre.
-
 ### Iteración siguiente, en construcción — Elaboration iteración 2
 
 Se enuncia en grueso; su plan fino se escribe cuando esta iteración cierre y su resultado se lea. Planificarla en detalle ahora sería especulación sobre un resultado que aún no existe.
