@@ -930,19 +930,128 @@ El enlace puesto de trabajo → servidor de aplicaciones es HTTPS con un certifi
 **Lo que esta vista no decide.** No fija el algoritmo de TLS, ni la longitud de clave, ni la política de renovación del certificado: son del parque que opera Infraestructura y ninguna restricción declarada los menciona. Tampoco convierte el certificado en un riesgo del proyecto (CON-016): lo que el equipo debe es que el redirect OIDC y el portal funcionen contra su sustituto, con la misma forma de URL que el despliegue real usará.
 
 ## Implementation View
+En Inception esta vista era una tabla de subsistema a área y una lista de cuatro reglas. En Elaboration es un diagrama de módulos, porque es lo que el Integrator levanta al montar el build y lo que el Implementer tiene delante al crear un fichero.
 
-| Subsistema | Módulo de la solución | Depende de | No puede depender de |
-|---|---|---|---|
-| COMP-001 Portal Web | Área de páginas Razor y de los recursos del diseño a medida | Las cinco interfaces de dominio | La base de datos, Keycloak, AD |
-| COMP-002 Frontera de Identidad | Área de autenticación y autorización | La configuración de conexión | Cualquier otro subsistema de dominio |
-| COMP-003 Proyeccion del Directorio | Área de directorio | «Auditoria», «Persistencia», «Sesion» | COMP-001 |
-| COMP-004 Registro de Fichajes | Área de fichajes | «Auditoria», «Persistencia», «Sesion» | COMP-001, COMP-003, COMP-005 |
-| COMP-005 Gestion Editorial | Área de noticias | «Auditoria», «Persistencia», «Sesion» | COMP-001, COMP-003, COMP-004 |
-| COMP-006 Rastro de Auditoria | Área de auditoría | «Persistencia» | Todo subsistema de dominio |
+```plantuml
+@startuml
+title Vista de implementacion — mapa de modulos, direccion de las dependencias y las cuatro reglas que una revision de codigo comprueba
 
-**Cuatro reglas que una revisión de código puede comprobar sin leer el diseño.** (1) Ningún fichero bajo el área de dominio importa el área de páginas. (2) Ningún fichero fuera de COMP-002 lee un claim del token. (3) Ningún fichero fuera de COMP-003 nombra un atributo de AD. (4) Ningún fichero abre una conexión a la base fuera de la frontera de persistencia.
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
 
-La estructura física, el fichero de solución y los flujos de CI los fija el Integrator al levantar el entorno de build; esta vista fija solo el mapa subsistema → módulo y la dirección de las dependencias, que es la parte que condiciona el diseño. Las tres versiones ancladas —.NET 10, Razor Pages 10, PostgreSQL 18— son las que el build debe resolver, y ninguna dependencia adicional se declara aquí: se elige en Elaboration contra la política de versiones.
+package "Portal.sln — una solucion, un despliegue, un proceso (ADR-001)" {
+
+  package "Portal.Web  «COMP-001»" as WEBB {
+  }
+
+  package "Portal.Contracts  «las cinco interfaces, ninguna implementacion»" as CONT {
+  }
+
+  package "Portal.Identity  «COMP-002»" as IDENT {
+  }
+
+  package "Portal.Directory  «COMP-003»" as DIR {
+  }
+
+  package "Portal.Clockings  «COMP-004»" as FIC {
+  }
+
+  package "Portal.News  «COMP-005»" as NOT {
+  }
+
+  package "Portal.Audit  «COMP-006»" as AUD {
+  }
+
+  package "Portal.Persistence  «frontera de persistencia comun»" as PER {
+  }
+}
+
+package "Portal.Tests  «xUnit, corre en la CI (CON-008)»" as TEST {
+}
+
+WEBB ..> CONT
+IDENT ..> CONT
+DIR ..> CONT
+FIC ..> CONT
+NOT ..> CONT
+AUD ..> CONT
+
+IDENT ..> PER
+DIR ..> PER
+FIC ..> PER
+NOT ..> PER
+AUD ..> PER
+
+TEST ..> WEBB
+TEST ..> IDENT
+TEST ..> DIR
+TEST ..> FIC
+TEST ..> NOT
+TEST ..> AUD
+
+note right of CONT
+  Portal.Contracts no depende de nada.
+  Es lo que permite que la regla 5 de la
+  vista logica —ninguna dependencia entre
+  clases concretas de dos subsistemas— sea
+  comprobable por el compilador y no por
+  revision manual.
+end note
+
+note bottom of WEBB
+  La unica capa que conoce Razor, el diseno
+  a medida y el script de reintento. Ningun
+  modulo de dominio la importa: es la regla 1.
+end note
+
+note bottom of PER
+  El unico modulo que abre una conexion y
+  declara el contexto de datos. Es la regla 4.
+  Ningun modulo de dominio lleva su propia
+  cadena de conexion.
+end note
+
+note right of DIR
+  El unico modulo que nombra un atributo de AD
+  y el unico que referencia el paquete LDAP.
+  Es la regla 3, y el unico sitio donde una
+  divergencia de R004 se corrige.
+end note
+
+note right of IDENT
+  El unico modulo que referencia el paquete OIDC
+  y lee un claim del token. Es la regla 2.
+end note
+
+note bottom of TEST
+  Un proyecto de prueba por subsistema: un cambio
+  en COMP-004 no obliga a recompilar la prueba de
+  COMP-005 para saber si rompio algo.
+end note
+@enduml
+```
+
+### Módulo, subsistema y la regla que lo ata
+
+| Módulo | Subsistema | Depende de | No puede depender de | Regla que lo hace compilable |
+|---|---|---|---|---|
+| `Portal.Contracts` | Las cinco interfaces | Nada | Todo lo demás | Es la hoja del grafo: un contrato que dependiera de una implementación dejaría de ser un contrato |
+| `Portal.Web` | COMP-001 | `Portal.Contracts` | La base, Keycloak, AD, cualquier módulo de dominio | Regla 1: el compilador rechaza la referencia inversa |
+| `Portal.Identity` | COMP-002 | `Portal.Contracts`, `Portal.Persistence` | Cualquier otro subsistema de dominio, `Portal.Web` | Regla 2: solo este módulo referencia el paquete OIDC |
+| `Portal.Directory` | COMP-003 | `Portal.Contracts`, `Portal.Persistence` | COMP-001 | Regla 3: solo este módulo referencia el paquete LDAP y nombra un atributo de AD |
+| `Portal.Clockings` | COMP-004 | `Portal.Contracts`, `Portal.Persistence` | COMP-001, COMP-003, COMP-005 | Encapsula CON-021 y CON-022: nadie más sabe qué es un fichaje abierto |
+| `Portal.News` | COMP-005 | `Portal.Contracts`, `Portal.Persistence` | COMP-001, COMP-003, COMP-004 | Encapsula el ciclo editorial y la bandera de destacado |
+| `Portal.Audit` | COMP-006 | `Portal.Contracts`, `Portal.Persistence` | Todo módulo de dominio | Regla 4: si dependiera de un dominio, cada uno se auditaría a su manera |
+| `Portal.Persistence` | La frontera de persistencia | `Portal.Contracts` | `Portal.Web`, cualquier módulo de dominio | Regla 4: el único que abre conexión |
+| `Portal.Tests` | Pruebas | Todos los módulos | Nada productivo depende de él | Un proyecto de prueba por subsistema |
+
+**Cinco reglas que una revisión de código comprueba sin leer el diseño.** (1) Ningún fichero de `Portal.Web` es importado por un módulo de dominio — y el grafo de proyecto lo impide. (2) Solo `Portal.Identity` referencia un claim del token. (3) Solo `Portal.Directory` nombra un atributo de AD. (4) Solo `Portal.Persistence` abre una conexión. (5) Ningún módulo referencia una clase concreta de otro: solo `Portal.Contracts`.
+
+**Lo que esta vista no fija, y a quién pertenece.** El fichero de solución concreto, los flujos de CI y la disposición de los ficheros dentro de cada módulo los fija el Integrator al levantar el entorno de build. Esta vista fija el número de módulos, su correspondencia uno a uno con los subsistemas y la dirección de las dependencias — que es la parte que condiciona el diseño y que ningún rol posterior puede cambiar sin reabrir la arquitectura.
+
+**Un módulo por subsistema y no una carpeta por subsistema.** La diferencia es que el compilador impone la frontera. Una carpeta se puede cruzar con un `using`; un módulo sin referencia de proyecto, no. Con seis subsistemas y cuatro reglas de dependencia, esa diferencia es la que decide si las reglas se sostienen en el mes seis o solo en la primera revisión.
 
 ## Data View
 
