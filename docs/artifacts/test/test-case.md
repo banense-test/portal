@@ -837,6 +837,21 @@ end note
 
 **Lo que invalida la observación.** Cualquier ayuda del proyecto, incluidas las que no parecen ayuda: decir el nombre de la pantalla, señalar el botón, o responder «está arriba». SS-U-10 lo declara: si necesita ayuda, el criterio falla en esa ejecución. `[RECOMMENDATION — requires CR]` El alcance no declara material de formación y SS-U-03 fija que no hay ninguno, así que la observación es la única forma de detectar que la pantalla no se explica sola.
 
+### Lo que esta cobertura hereda del grafo, y qué está en sospecha
+
+El análisis de arriba se apoya en dos familias de arista y solo una es de este documento.
+
+**Las aristas `Tests` —57, todas en estado OK— sostienen el mapeo de cada idea a su caso.** Son las que este rol lee y recorre; ninguna está en sospecha, y por eso el mapeo idea → `TC-NNN` no depende de nada pendiente.
+
+**Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y once de ellas aparecen marcadas en sospecha en el grafo.** No son mías y no las toco; lo que sí hago es no construir sobre ellas en silencio, porque explican dos cosas que de otro modo se leerían como defectos de prueba:
+
+- **`COMP-005` no está en el árbol entregado.** Ese hecho, más la marca de sospecha de las cuatro aristas `Realizes` que apuntan a él (`UC-002`, `UC-005`, `UC-006`, `UC-007`), es la razón por la que `TC-028` a `TC-043` se declaran **no ejecutables en esta fase** y no `Blocked`: no falta el arnés, falta el incremento. Un caso Blocked nombra una pieza del arnés que su dueño puede levantar; estos dieciséis nombran un módulo que no se ha construido.
+- **Las aristas hacia `COMP-004` y `COMP-006` en sospecha** no cambian ningún veredicto ejecutado —los 18 Pass se sostienen en los contratos `INT-002` a `INT-010` y no en la arista de componente— pero sí cambian la lectura de la cobertura: si `COMP-004` deja de realizar `UC-001`, el caso que lo ejercita no pierde su arista `Tests` y sí pierde su punto de observación.
+
+**Lo que este documento no hace con esa marca.** No la retira, no la confirma y no la traslada a un `TC-NNN`: su dueño es el System Analyst, y el Development Case fija que una arista en sospecha al cierre de la fase es un Major `trace-gap` contra el artefacto que la declara. Lo que aporta este rol es el efecto medido: cuatro de los diez casos de uso tienen sus casos de prueba sin incremento, y eso es lo que la prueba no puede cubrir mientras el módulo no exista.
+
+**Una consecuencia para el orden de la siguiente iteración.** Los grupos de riesgo 1 y 2 del ranking —el nivel de permiso y las cuatro propiedades de AC-005— no dependen de ninguna arista en sospecha: se ejercen sobre `COMP-002` y `COMP-004`, cuyos contratos están entregados. Los grupos de riesgo 8 y 9 sí dependen de `COMP-005`, y por eso los dieciséis casos de noticias no aportan veredicto en esta iteración por mucho presupuesto de prueba que se les diera.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
