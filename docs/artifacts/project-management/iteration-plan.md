@@ -261,6 +261,24 @@ stop
 @enduml
 ```
 
+### Gasto y relojes — de qué actual se pronostica y qué no se suma
+
+Se mantienen **dos monedas, siempre en paralelo y nunca sumadas**: el trabajo de agente en tokens y en tiempo medido, y la cola humana en días de espera.
+
+| Moneda | Qué es | De dónde sale el número |
+|---|---|---|
+| **Trabajo de agente — tokens** | el gasto de un tramo de agente | El único actual de fase cerrada es el registro de **Inception** de **13 728 122 tokens** y **26 min** de trabajo de agente. Es el registro de la fase cerrada que se toma como ancla |
+| **Trabajo de agente — tiempo medido** | el reloj del sistema trabajando, con la espera descontada | El mismo registro: **26 min**. El sistema mide la duración de la iteración que ocurra; no se extrapola a una duración esperada |
+| **Cola humana** | espera de una persona, en días de cola | No se pronostica. El único gate acotado es la validación de CON-015 en R003, con techo de **14 días** de cola, sin estimación y sin fecha proyectada. Su valor real se mide y se reporta aparte, y **excluye el gate de aprobación de fin de iteración, que no está medido** |
+
+**Los dos registros de Inception no se suman.** El marco de medición entrega **un registro por fase cerrada**, no por iteración, y los dos registros de Inception que constan —19 141 612 y 13 728 122 tokens— son **dos tomas de la misma fase**: sumarlos cuenta Inception dos veces y produce una cifra de 32 869 734 que ninguna fase gastó. El ancla es el registro de **13 728 122 tokens y 26 min**, y el pronóstico de esta iteración se apoya en él. El otro registro se lee como lo que es —una toma anterior de la misma fase— y no entra en ninguna aritmética.
+
+**El actual de Elaboration It-1 no es un registro de fase, y por eso no es ancla.** La iteración consumió **96 735 222 tokens** y **2:23:15** de trabajo de agente, con **12:06:51** de cola del stakeholder. Es la cifra de una iteración de una fase que no ha cerrado, así que se registra como lo que la iteración ocurrió y **no sustituye al ancla**: la sustituirá el registro de Elaboration cuando la fase cierre. Su lectura sí gobierna el plan, y está escrita en §«Los seis criterios de salida de LCA» como LCA-6: el pronóstico de It-2 se corrige al alza sobre el hecho, y ninguna corrección autoriza recortar ni aplazar alcance declarado.
+
+**Por qué el pronóstico de It-2 se parece a It-1 y no al ancla de Inception.** It-1 gastó 2,9 veces su pronóstico y 7,0 veces el ancla, y la causa está localizada: la superficie de artefacto viva pasó de 455 723 a 1 016 729 caracteres en una iteración, y cada hallazgo obliga a su dueño a releer un artefacto entero. It-2 corrige defectos sobre esa misma superficie, de modo que su coste se parece al de It-1 y no al de una fase que producía documentos nuevos sobre un baseline pequeño. Un pronóstico apoyado en el ancla de Inception sería una estimación que el hecho ya desmintió.
+
+**Lo que este plan no hace con ninguna de las dos cifras.** No fija un tope —CON-009 prohíbe al equipo fijar uno, y ninguna de estas cifras es un límite—, no recorta ni aplaza alcance para caber en ellas, no las presenta como fecha proyectada y no las convierte en velocidad por iteración. Si el stakeholder considera el gasto inaceptable, la decisión es suya y la vía es una petición de cambio; el remedio del equipo ante un retraso sigue siendo otra iteración.
+
 ## Resources
 **Perfil de roles de agente por fase.** El perfil no adelanta trabajo de otra fase y no incluye a ningún rol cuya disciplina el Development Case declare inactiva. Business Modeling no aparece: `business-process-led = false`. Tampoco el Capsule Designer: `real-time-system = false`. La puerta humana de CON-015 no es un recurso del equipo.
 
