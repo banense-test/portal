@@ -349,6 +349,91 @@ end note
 | Persistencia transaccional | ACL-012, ACL-016, ACL-020, ACL-021, ACL-022 | Un esquema, una transacción explícita por operación auditada, abierta por el control de dominio (ADR-005) | — |
 | Dos niveles de permiso | ACL-011 | Un solo punto deriva el nivel; se comprueba en la frontera y en el control (SS-F-02) | R004 |
 
+### La guarda de identidad — la única entrada del nivel de permiso
+
+`ACL-011` conserva identificador, subsistema y las tres operaciones. Lo que la arquitectura fija ahora es **qué puede leer**: la única entrada del nivel de permiso son los claims de grupo de un token ya validado, y el sustituto que el equipo controla es el **emisor** del token y no el validador (`ADR-007`).
+
+```plantuml
+@startuml
+title Clase de analisis ACL-011 GuardaDeIdentidad - la unica entrada del nivel son los claims de un token validado (CON-004, CON-005, SS-F-02, ADR-007)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "COMP-002 Frontera de Identidad - una sola clase de control" {
+  class "ACL-011\nGuardaDeIdentidad" as C11 <<control>> {
+    subsistema : COMP-002
+    + sujetoActual() : id de AD
+    + nivelDePermiso() : empleado / RRHH
+    + exigeNivel(nivel) : void
+  }
+  class "ACL-010\nControlDeAuditoria" as C10 <<control>> {
+    subsistema : COMP-006
+    + registrarAccion(actor, instante, accion, elemento) : void
+    + registrarCorreccionDeFichaje(actor, instante, marca, anterior, motivo) : void
+  }
+}
+
+package "Lo que ACL-011 puede leer, y lo que no puede leer nunca" {
+  class "Claims de un token validado\nunica entrada admitida" as OK <<entrada>>
+  class "Cabecera, query, cookie,\ncampo de formulario" as NO <<entrada>>
+  class "Configuracion del portal\nOidc:* de Infraestructura" as CFG <<configuracion>>
+}
+
+C11 ..> OK : sujeto y grupos
+C11 ..> NO : ninguna de las cuatro
+C11 ..> CFG : nombre del grupo de RRHH
+C11 ..> C10 : el actor de todo registro auditado
+
+note bottom of OK
+  Sin claim de grupo el nivel es empleado y no es
+  un error: todo sujeto autenticado es al menos
+  empleado (ADR-007, regla 2). Un grupo no
+  reconocido no aporta nada y nunca escala
+  (regla 3).
+end note
+
+note bottom of NO
+  Ninguna de las cuatro resuelve un nivel. El
+  sustituto de CON-014 es el EMISOR del token y no
+  el validador: un valor que el cliente escribe no
+  puede resolver hacia el nivel privilegiado
+  (ADR-007, regla 1).
+end note
+
+note bottom of C11
+  Se comprueba dos veces: la frontera decide que
+  pantalla se dibuja y el control de dominio decide
+  si la operacion se ejecuta (SS-F-02). Ocultar el
+  enlace es la mitad de la guarda, nunca la guarda
+  entera.
+end note
+
+note as N1
+  Sin token, o con un token que no valida, no hay
+  nivel y la peticion se desafia: «sin claim» no es
+  «sin autenticacion», y el nivel se deriva DESPUES
+  de validar (ADR-007, regla 4).
+end note
+@enduml
+```
+
+| Regla de la derivación | Qué obliga en `ACL-011` | Qué prohíbe |
+|---|---|---|
+| Única entrada: los claims de grupo de un token validado | `sujetoActual()` y `nivelDePermiso()` leen del principal validado | Cabecera, parámetro de consulta, cookie, campo de formulario o variable de entorno resuelven un nivel |
+| Sin claim de grupo, el nivel es empleado | Ausencia de claim no es rechazo: devuelve `empleado` | Tratar la ausencia como error de autenticación |
+| Un grupo no reconocido no aporta nada | `nivelDePermiso()` ignora lo que no nombra la configuración | Escalar por prefijo, por subcadena o por lista abierta de grupos |
+| Sin token, o con token inválido, no hay nivel y la petición se desafía | El nivel se deriva **después** de validar | Confundir «sin claim» con «sin autenticación» |
+| Función total y monótona, dos niveles | Solo el grupo de RRHH nombrado en configuración eleva a `RRHH` | Tercer nivel, matriz de roles, o nivel derivado de la categoría del trabajador |
+| Por petición, desde el sujeto validado | Se resuelve en cada petición | Almacenar, cachear o aceptar el nivel como parámetro que un llamador fije |
+
+**`ACL-011` no gana ni pierde operaciones, y su corrección no está aquí.** El dictamen no cambia la forma del puerto ni la responsabilidad de la clase: fija de dónde sale el nivel y qué pasa cuando el token no trae el claim. Lo que la implementación tenía —un proveedor sustituto que leía el nivel de una cabecera— no era una variante de esta clase: era su ausencia, y se retira en vez de corregirse. La comprobación de que la cabecera no resuelve un nivel se hace con un caso que **envía** la cabecera y exige nivel empleado, no buscando el nombre delator en el código.
+
+**Por qué la guarda sigue siendo una sola clase y no dos.** Sujeto y nivel salen del mismo principal validado y se leen en el mismo punto; partirla en «quién eres» y «qué puedes» daría dos lecturas del mismo token y dos sitios donde un claim podría interpretarse distinto. `ACL-010` recibe el actor que esta clase resuelve: por eso es la única ruta por la que el rastro de `NFR-003` sabe de quién es cada registro auditado.
+
 ## Use-Case Realizations
 Cinco realizaciones. Cuatro son los casos de uso arquitectónicamente significativos —UC-001, UC-003, UC-009 y UC-005— y la quinta agrupa las dos rutas de solo lectura, UC-004 y UC-008, que comparten control y entidades y no difieren más que en el formato de la salida.
 
