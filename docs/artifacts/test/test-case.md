@@ -26,6 +26,89 @@
 
 **Lo que un caso no arregla.** De los siete, tres dependen de `COMP-005` —que no está en el árbol entregado— y dos de la cola de reintento, que no tiene punto de costura (`Issue #5`). Acuñar el caso cierra el hueco de cobertura, no el de ejecución: mientras la pieza falte, el caso está diseñado y bloqueado, con la pieza y su dueño nombrados en su fila.
 
+### Cobertura de ideas por requisito declarado
+
+Todos los requisitos declarados y los cinco criterios de aceptación tienen al menos un `TC-NNN` con arista `Tests` hacia ellos, y ninguna idea de riesgo alto o medio queda sin caso: las siete que este documento enumeraba como hueco se han acuñado como `TC-058` a `TC-064`. Eso no dice que el caso se haya ejecutado. El diagrama separa las tres cosas: lo que tiene veredicto, lo que falla, y lo que está diseñado y espera su pieza.
+
+```plantuml
+@startuml
+title Cobertura de requisitos declarados - todo requisito y todo criterio tiene caso, y los siete huecos quedan cerrados por TC-058 a TC-064
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Cubierto y con veredicto - TC-001 a TC-057" {
+  class "UC-001 Fichar\nTC-001 TC-002 TC-009 TC-011" as U1
+  class "AC-001\nTC-001 la secuencia completa\nTC-055 el primer uso sin ayuda" as A1
+  class "UC-003 Directorio\nTC-016 a TC-022" as U3
+  class "UC-004 Consultar\nTC-012 TC-014 TC-015" as U4
+  class "UC-008 Informe CSV\nTC-044 TC-045 TC-047" as U8
+  class "UC-010 Categoria\nTC-048 TC-049 TC-050" as U10
+  class "AC-002 TC-036 · AC-003 TC-021\nAC-004 TC-055 · AC-005 TC-004 a TC-008" as A2A5
+}
+
+package "Cuatro casos que fallan - el defecto tiene issue" {
+  class "TC-013 acotacion por dueno\nIssue #6" as F1
+  class "TC-025 y TC-052 empleado\ninexistente - Issue #7" as F2
+  class "TC-057 privilegio desde\ncabecera - Issue #4" as F3
+}
+
+package "Los siete huecos, cada uno con su caso nuevo" {
+  class "TC-058 atomicidad en las\ncuatro rutas restantes" as G1
+  class "TC-059 proyeccion frente\na copia silenciosa" as G2
+  class "TC-060 variantes del claim\nde nivel" as G3
+  class "TC-061 recarga con pulsacion\npendiente" as G4
+  class "TC-062 destacado concurrente" as G5
+  class "TC-063 formula al abrir el CSV" as G6
+  class "TC-064 tres vacios de noticias" as G7
+}
+
+class "Requirement NFR-001\nTC-003 TC-010" as P1
+class "Requirement NFR-003\nTC-009 TC-024 TC-027\nTC-033 TC-037 TC-040 TC-048" as N3
+class "Requirement CON-004\nTC-056 TC-057" as C4
+class "Sin veredicto: disenados en esta\npasada, su veredicto es del Test\nEvaluation Summary de la iteracion\nen que su pieza exista" as NEW
+
+U1 --> A1 : el criterio se ejerce en dos\ncasos de su flujo, no en uno propio
+U4 --> F1
+U10 --> F2
+F3 --> G3 : el origen se corrige,\nel hueco sigue
+N3 --> G1
+G5 --> N3
+G2 --> U3
+G4 --> U1
+G6 --> U8
+G7 --> U3
+G1 --> NEW
+G2 --> NEW
+G3 --> NEW
+G4 --> NEW
+G5 --> NEW
+G6 --> NEW
+G7 --> NEW
+
+note right of G4
+  TC-061: la forma que toma el fallo de
+  AC-005 que ningun caso de TC-004 a TC-008
+  ejerce. La pulsacion desaparece y el techo
+  de cinco minutos se consume sin reintentar.
+end note
+
+note bottom of A1
+  AC-001 no es un proceso: es una propiedad
+  del flujo de UC-001. Un TC propio inventaria
+  un escenario que el modelo no declara.
+end note
+@enduml
+```
+
+**Los cinco criterios de aceptación, con el caso que los ejerce.** `AC-001` → `TC-001` y `TC-055` (ver «Por qué AC-001 no tiene un caso propio»); `AC-002` → `TC-036`; `AC-003` → `TC-021`; `AC-004` → `TC-055`; `AC-005` → `TC-004` a `TC-008` y `TC-061`. Tener el caso no es haberlo pasado: de los ocho casos que ejercen criterios de aceptación, solo `TC-001` pasó, y lo hizo en el dominio; los demás están Blocked o diseñados, cada uno por la pieza que el catálogo nombra.
+
+**Un `TC-NNN` con arista es cobertura declarada, no cobertura ejecutada.** Los 64 casos tienen su arista; 22 se ejecutaron. Los 19 Blocked y los 7 diseñados conservan su idea y su destino.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
