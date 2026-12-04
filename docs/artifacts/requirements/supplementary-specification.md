@@ -176,6 +176,42 @@ Es el único campo de una persona que el portal posee: todo lo demás se proyect
 
 Los valores del campo los fija el diseño a medida, que tiene autoridad sobre la capa visual (CON-019): **tiempo completo, tiempo parcial, contratista, becario**. El campo admite quedar vacío y el directorio lo muestra vacío, con el mismo criterio que un atributo ausente de AD (SS-U-08). El conjunto de valores no se amplía por iniciativa del equipo: un valor nuevo es un cambio de alcance, no una decisión de diseño.
 
+**La categoría solo se escribe contra un identificador que resuelve a una persona.** La asignación consulta el directorio antes de escribir; si el identificador no resuelve, no se escribe ni la categoría ni el registro de auditoría. La razón es CON-012: el portal no guarda copia del empleado, de modo que una fila escrita contra un identificador inexistente sobrevive a cualquier corrección posterior y ya no hay contra qué reconciliarla —no existe tabla de empleados que la repare—. Una fila huérfana no es un dato incompleto: es un dato que nadie puede atribuir. La comprobación no es una validación de formulario y no se satisface validando el formato del identificador en el cliente.
+
+```plantuml
+@startuml
+title Asignar la categoria de un trabajador exige resolver la persona antes de escribir (FR-010, CON-012, NFR-003)
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+start
+:el nivel RRHH elige una categoria o deja el campo vacio;
+:el id de usuario de AD viene de la ficha ya proyectada (CON-012);
+if (el identificador resuelve a una persona en AD?) then (si)
+  :abre una transaccion unica;
+  :INSERT o UPDATE del par id de usuario de AD -> categoria;
+  :INSERT del registro de auditoria con autor y marca de tiempo;
+  :COMMIT;
+  :la ficha del directorio muestra la categoria nueva;
+  stop
+else (no)
+  :no se escribe la categoria;
+  :no se escribe el registro de auditoria;
+  note right
+    Sin persona resuelta no hay acto que auditar.
+    Una fila de categoria huerfana sobrevive a
+    cualquier reconciliacion posterior y nadie
+    sabria a quien pertenece, porque el portal
+    no guarda copia del empleado (CON-012).
+  end note
+  :el portal informa de que el empleado no se ha resuelto;
+  stop
+endif
+@enduml
+```
+
 ### Estados del fichaje en el histórico
 
 El histórico del mes en curso (UC-004) presenta cada día del empleado con su marca de entrada, su marca de salida, las horas computadas y un estado. Un día con las dos marcas está completo; el día en curso con la entrada sellada y sin salida está en progreso; un día cuya marca corrigió o insertó RRHH es una marca corregida y conserva su rastro (UC-009, NFR-003).
