@@ -190,7 +190,7 @@ end note
 ## Use-Case Specifications
 Los diez casos de uso están especificados. Cada bloque lleva su ficha de campos —actor, origen, disparador, precondición y postcondiciones—, su diagrama de actividad con el flujo principal, los flujos alternativos y las excepciones, y las reglas de negocio que lo gobiernan. El diagrama es el flujo: el texto de cada bloque enuncia solo lo que un diagrama de actividad no puede decir, que son las precondiciones, las postcondiciones y la regla declarada que fija el desenlace.
 
-**Cómo se lee esta sección.** Los diez bloques van precedidos de su título «UC-NNN — Nombre» y cada uno se lee solo: no hay dependencia de orden entre ellos. Al final cierra el bloque «Confirmación de las trece aristas `Realizes` de COMP-004, COMP-005 y COMP-006», que contrasta los nueve casos de uso que esos tres subsistemas realizan contra el contrato vigente de cada uno.
+**Cómo se lee esta sección.** Los diez bloques van precedidos de su título «UC-NNN — Nombre» y cada uno se lee solo: no hay dependencia de orden entre ellos. Al final cierra el bloque «Storyboards de interfaz — flujos que el stakeholder valida», que dibuja el estado visible de cada pantalla, y el bloque «Confirmación de las trece aristas `Realizes` de COMP-004, COMP-005 y COMP-006», que contrasta los nueve casos de uso que esos tres subsistemas realizan contra el contrato vigente de cada uno.
 
 **Un flujo alternativo sin diagrama es un flujo que el Tester no ve.** Cada rama que no es el camino feliz aparece en el diagrama de su caso de uso con su condición a la vista; ninguna vive solo en este texto. Eso incluye las excepciones que no son errores —un mes sin fichajes, un directorio con un atributo vacío, un reintento que devuelve la marca ya guardada— porque un caso de uso que solo dibuja el camino feliz deja al Tester sin el desenlace que tiene que verificar.
 
@@ -1063,6 +1063,7 @@ Los flujos con pantalla de los diez casos de uso, dibujados en el orden en que e
 | SB-07 Publicar noticia | UC-005 | `#admin-news` | AC-002 |
 | SB-08 Fichajes, exportación y corrección | UC-004, UC-008, UC-009 | `#admin-clockings`, `#clocking-history` | — |
 | SB-09 Ciclo de vida editorial y destacado | UC-005, UC-006, UC-007 | `#admin-news`, `#news` | AC-002 |
+| SB-10 Sesión caducada y errores transversales | UC-001 a UC-010 | `nav` + página en curso | AC-001, AC-005 |
 
 #### SB-01 · Tarjeta de fichaje (UC-001)
 
@@ -1121,7 +1122,7 @@ end note
 
 #### SB-02 · Navegación completa de la cascada
 
-Este storyboard **no se dibuja aquí**: la topología de navegación —todas las pantallas, sus transiciones y la guarda de cada una— es la de la sección «Boundary Classes and Navigation Map» del Design Model, que es su dueño. Reproducirla en dos artefactos la deja divergir en cuanto uno de los dos cambie, y para el stakeholder la pregunta es la misma que ya responde ese mapa. Lo que este storyboard aporta al conjunto es la garantía de que las nueve pantallas de los otros ocho bloques tienen camino de entrada: cada una de ellas aparece en ese mapa.
+Este storyboard **no se dibuja aquí**: la topología de navegación —todas las pantallas, sus transiciones y la guarda de cada una— es la de la sección «Boundary Classes and Navigation Map» del Design Model, que es su dueño. Reproducirla en dos artefactos la deja divergir en cuanto uno de los dos cambie, y para el stakeholder la pregunta es la misma que ya responde ese mapa. Lo que este storyboard aporta al conjunto es la garantía de que las pantallas de los otros nueve bloques tienen camino de entrada: cada una de ellas aparece en ese mapa.
 
 #### SB-03 · Pantalla principal: fichaje, destacada e histórico
 
@@ -1537,6 +1538,68 @@ end note
 
 **Las tres transiciones editoriales comparten una pantalla y no una por caso de uso.** Publicar, editar y despublicar se dibujan sobre la lista de noticias y el formulario que ya existen; el portal no añade una pantalla de administración de noticias porque el alcance no la declara y CON-019 no la dibuja.
 
+#### SB-10 · Sesión caducada y errores transversales
+
+Este storyboard atraviesa las nueve pantallas anteriores y no tiene maqueta propia: los estados que dibuja aparecen **en la página en la que el actor estaba**, y dibujarlos en un Salt aparte daría una décima pantalla que el mapa de frontera no declara.
+
+```plantuml
+@startuml
+title SB-10 · Sesion y errores transversales - lo que el actor ve cuando la sesion caduca o el nivel no alcanza (CON-004, SS-F-01, SS-F-02, FR-011, FR-012)
+skinparam shadowing false
+skinparam stateBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> Navegando : sesion OIDC valida
+
+state "Navegando\ncontenido servido para su nivel" as Navegando
+state "Redirigiendo al proveedor\n«Te estamos redirigiendo para identificarte»" as Redirigiendo
+state "De vuelta en la misma pagina\nel contenido se vuelve a servir" as DeVuelta
+state "Fichaje pendiente en la cola\nreintenta dentro de los 5 minutos" as ColaViva
+state "Fichaje no registrado\ncomunicalo a RRHH" as FichajePerdido
+state "Formulario editorial vacio\nel texto escrito no se conserva" as EditorialVacio
+state "Sin permiso\nla pagina de RRHH no se dibuja" as SinPermiso
+
+Navegando --> Redirigiendo : la sesion caduca y la peticion es GET
+Redirigiendo --> DeVuelta : el proveedor valida
+DeVuelta --> Navegando : la pagina se vuelve a servir
+
+Navegando --> ColaViva : la sesion caduca y la peticion es el POST del fichaje
+ColaViva --> Redirigiendo : la cola espera a que haya sesion
+ColaViva --> FichajePerdido : pasan 5 minutos sin sesion (CON-022)
+ColaViva --> DeVuelta : vuelve la sesion y el POST se reenvia con la MISMA clave e instante (FR-011)
+
+Navegando --> EditorialVacio : la sesion caduca con el formulario enviado
+EditorialVacio --> Navegando : vuelve a escribir la noticia
+
+Navegando --> SinPermiso : pide por URL un destino de RRHH
+SinPermiso --> Navegando : la peticion se niega y se sirve su vista
+
+note right of ColaViva
+  El unico trabajo que sobrevive a la caducidad es la
+  pulsacion del fichaje, porque su clave y su instante
+  ya estan en localStorage (FR-011). Se reenvia con la
+  MISMA clave: el indice unico impide la segunda marca
+  (AC-005).
+end note
+
+note bottom of EditorialVacio
+  El texto de una noticia a medio escribir NO se guarda
+  en el cliente: el alcance excluye la cache de cliente
+  y limita localStorage a la pulsacion del fichaje
+  (FR-012, SS-D-09). Es la consecuencia declarada de esa
+  exclusion, no un descuido de la pantalla.
+end note
+
+note bottom of SinPermiso
+  Se niega en el page model y no se dibuja la vista: las
+  dos mitades de SS-F-02. Ocultar el enlace sin negar
+  deja el destino alcanzable por URL.
+end note
+@enduml
+```
+
+**La asimetría que el diagrama hace explícita, y que ningún otro bloque dibuja.** `ColaViva` y `EditorialVacio` son dos desenlaces distintos del mismo hecho —la sesión caduca a mitad de una escritura— y la diferencia no es un descuido: el fichaje conserva su pulsación porque `FR-011` la guarda en `localStorage` con su clave y su instante, y el texto de una noticia no se guarda porque `FR-012` excluye la caché de cliente y limita lo guardado a esa pulsación. El actor tiene que leer los dos desenlaces con textos distintos, o creerá que perdió la noticia por un fallo del portal cuando en realidad la perdió por el alcance declarado. Si el stakeholder quiere que el texto del formulario sobreviva a la caducidad, eso es un cambio de requisito y no una decisión de pantalla.
+
 ### Qué se valida con estos storyboards, y quién
 
 | Storyboard | Qué se le pregunta al stakeholder | A quién |
@@ -1545,6 +1608,7 @@ end note
 | SB-04, SB-09 | Que el destacado es una decisión manual en las dos direcciones, y que «despublicada» es el estado que RRHH espera en lugar de un borrado | STK-001 |
 | SB-05, SB-06 | Que las tres ausencias del directorio se distinguen entre sí, y que el cuarto control —categoría del trabajador— es el que RRHH espera encontrar ahí | STK-001, STK-004 |
 | SB-02 | Que no hay ninguna pantalla que un actor eche en falta para el trabajo declarado | STK-001 |
+| SB-10 | Que la pérdida del texto de una noticia al caducar la sesión es aceptable y es consecuencia de la exclusión de caché de cliente, no un defecto que el equipo deba corregir | STK-001, STK-002 |
 | Todos | Que el diseño a medida se reconoce implementado, y dónde su texto se reescribe para no prometer un comportamiento que la regla declarada no tiene (SS-U-14) | STK-001, STK-002 |
 
 **Sin feedback registrado todavía.** Esta sección es el instrumento de validación, no su resultado: cada respuesta que el stakeholder dé se contrasta contra el requisito que el storyboard expone y, si lo contradice, se convierte en cambio de requisito mientras Elaboration sigue abierta. Una respuesta que no cambie nada también se registra, porque confirma el estado del artefacto que el Implementer va a construir.
