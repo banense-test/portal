@@ -3453,6 +3453,8 @@ end note
 
 **Las ausencias son exclusiones declaradas, no huecos de la topología.** No hay destino para archivo de noticias, para reconciliación de datos, para administración de permisos, para estado del sistema ni para siembra o importación. Cada una está excluida por el alcance declarado y una pantalla que las cubriera sería alcance añadido.
 
+**Este mapa y los storyboards se reparten el trabajo y no se repiten.** Aquí está el conjunto: las seis pantallas, sus transiciones y la guarda de cada una, que es lo que se verifica para detectar un destino inalcanzable. El estado visible **dentro** de cada pantalla —qué ve el actor en la tarjeta de fichaje, en el directorio, en la vista de noticias cuando no hay red frente a cuando no hay resultados— está en los storyboards del Use-Case Model, que son su dueño. Un cambio en la topología se hace aquí; un cambio en los estados de una pantalla, allí.
+
 ### Patrones de interfaz
 
 El contrato que todo rol implementa y ninguno redefine. El diseño a medida manda sobre estos valores (CON-019); lo que estos patrones añaden es la lista de **estados obligatorios**, que el diseño dibuja solo en su camino feliz.
