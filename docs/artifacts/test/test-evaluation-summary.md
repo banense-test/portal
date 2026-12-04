@@ -474,19 +474,72 @@ end note
 ## Test Summary
 ### Lo que se ha ejecutado en esta iteración
 
-**Nada del producto, y la razón no es que se haya decidido no ejecutar: la entrada a la ejecución no se cumple.** La prueba de esta iteración se declara **bloqueada** conforme a la contingencia que el Risk List fija para R009, y no se sustituye por una lectura del código.
+**Ningún escenario de producto. La entrada a la ejecución mejora y no se completa, y la diferencia entre las dos cosas es el contenido de esta sección.**
 
-Tres hechos del entorno, comprobados en esta pasada y no heredados de una iteración anterior:
+Tres hechos del árbol integrado, comprobados en esta pasada y no heredados de una iteración anterior:
 
 | Hecho | Cómo se comprueba | Qué consecuencia tiene para la prueba |
 |---|---|---|
-| La rama de integración `iteration/E1` no registra ninguna ejecución de CI | Consulta del estado de la CI del proyecto sobre esa rama: no hay ejecuciones registradas para ella en `.github/workflows/ci.yml` | El árbol integrado no se ha construido ni probado ni una vez. No hay resultado sobre el que emitir veredicto |
-| El árbol integrado es el de `main`, porque la integración no se ha producido | El registro de issues del SCM nombra el hecho que detiene el merge en `Issue #2`; su estado lo mantiene el registro | Nada del prototipo arquitectónico está en la rama sobre la que se emitiría el veredicto |
-| Un build en verde sobre `main` no es evidencia de ejecución de prueba | Lectura de `.github/workflows/ci.yml`: el trabajo «Pruebas» busca proyectos bajo `tests/` y, al no encontrarlos, termina con éxito sin ejecutar prueba alguna | Un verde sobre `main` no dice nada de los escenarios de esta misión, y no se cita como resultado de prueba |
+| El trabajo `Pruebas` de la CI ya no informa de éxito sin ejecutar prueba: la rama de cero proyectos falla con `exit 1` y el trabajo recorre los proyectos de `tests/` con `dotnet test` | Lectura de `.github/workflows/ci.yml`, trabajo `pruebas` | La señal de integridad del build ya distingue «las pruebas pasan» de «no hay pruebas». Es la corrección de `Issue #3` y es lo que el criterio E2 pide de la CI |
+| Existe un proyecto de prueba en `tests/Portal.Harness` que la CI ejecuta, con `IsTestProject` declarado y los paquetes de xunit, Test SDK y runner | Lectura de `tests/Portal.Harness/Portal.Harness.csproj`: **no declara ninguna referencia de proyecto** | El proyecto compila y se ejecuta; no alcanza ningún módulo del producto, así que ningún escenario de UC-001, UC-003 ni UC-009 puede ejercerse a través de él. Su verde acredita que el arnés se ejecuta, no que algo del portal se haya probado |
+| `tests/Portal.Tests` —el proyecto que referencia los módulos del producto— no existe en el árbol | Consulta del fichero en la rama por defecto: el repositorio no tiene nada en esa ruta | Es la pieza que `Issue #5` nombra y sin ella `AC-005` no es ejecutable aunque el árbol compile y la CI esté en verde |
 
-**La pieza que falta, y de quién es.** El arnés tiene tres piezas y el arnés es etapa del Integrator en el Iteration Plan. Lo que el Code Reviewer registró contra el trabajo entregado —`Implementation Model#F5`, sobre la cobertura de prueba del código entregado— nombra además la carencia que afecta de lleno a esta misión: la cola de reintento del fichaje, que es el mecanismo entero de AC-005, vive dentro de una página y no tiene prueba, y el proyecto de prueba no referencia la capa visual. Con esa forma, AC-005 no es ejecutable aunque el árbol compile.
+**El resultado de la CI sobre `main` es un verde de build y de arnés, y se cita como eso y nada más.** Un verde sobre un árbol cuyo único proyecto de prueba no referencia el producto no dice que UC-001 funcione: dice que el árbol compila y que el trabajo `Pruebas` tiene algo que ejecutar.
 
-**Consecuencia declarada:** no existe ninguna prueba automatizada de la que extraer una tasa de éxito, y por eso este informe no reporta ninguna. Una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia.
+**Consecuencia declarada:** no existe ninguna prueba automatizada que ejerza un escenario de producto, y por eso este informe no reporta tasa de éxito, ni recuento de casos, ni porcentaje de cobertura. Una tasa calculada sobre cero escenarios ejercidos no es un cero: es una ausencia.
+
+```plantuml
+@startuml
+title Estado de ejecucion de los tres casos de uso significativos en Elaboracion iteracion 2
+
+hide empty description
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+skinparam state {
+  BackgroundColor #F5F5F5
+  BorderColor #666666
+}
+
+state "UC-001 Fichar entrada y salida" as UC1 {
+  [*] --> SinProyectoQueAlcance
+  SinProyectoQueAlcance : tests/Portal.Harness compila
+  SinProyectoQueAlcance : no referencia Portal.Clockings
+  SinProyectoQueAlcance --> BloqueadoEscenario
+  BloqueadoEscenario : AC-005 no evaluable
+  BloqueadoEscenario : Issue #5 sin cerrar
+}
+
+state "UC-003 Buscar companeros" as UC3 {
+  [*] --> SoloSustitutoSinArnes
+  SoloSustitutoSinArnes : el directorio de prueba no existe
+  SoloSustitutoSinArnes --> BloqueadoEscenario
+}
+
+state "UC-009 Corregir o insertar fichajes" as UC9 {
+  [*] --> DependeDeIdentidad
+  DependeDeIdentidad : el nivel de permiso
+  DependeDeIdentidad : exige token validado (ADR-007)
+  DependeDeIdentidad --> BloqueadoEscenario
+}
+
+state "Veredicto de la mision" as V {
+  ejecutados : 0 de 3
+  criterio_E3 : no cumplido
+  criterio_E2 : parcial
+}
+
+UC1 --> V
+UC3 --> V
+UC9 --> V
+
+note bottom of V
+  Ningun escenario de producto se ha ejercido.
+  El verde de la CI prueba que hay un proyecto
+  de prueba ejecutable, no que un escenario
+  del producto haya corrido.
+end note
+@enduml
+```
 
 ### Los cinco criterios de aceptación y la evidencia que los cierra
 
@@ -494,11 +547,11 @@ La iteración en que cada criterio se verifica la fija el Iteration Plan y no se
 
 | AC | Método de la evidencia | Quién la produce | Estado en esta iteración |
 |---|---|---|---|
-| AC-001 | Recorrido de UC-001 de entrada a salida sin intervención de nadie del proyecto, contra los sustitutos | Tester, con el escenario escrito | **No verificado.** Primer recorrido previsto aquí; bloqueado por la entrada |
-| AC-002 | UC-005 ejecutado de principio a fin sin que ningún rol del proyecto toque la pantalla | Tester, con el actor «RRHH» | **No verificable en esta fase:** UC-005 se implementa en Construction It-1 |
-| AC-003 | Medición de `SS-P-03`: del acceso al directorio al dato encontrado, cronometrada | Tester; en Transition, con un empleado real | **No verificado.** Previsto aquí contra el directorio sustituto |
-| AC-004 | Escenario de primer uso sin instrucción previa, en la prueba de cada iteración (`SS-U-10`) | Tester | **No verificado.** El escenario se escribe aquí; la cifra sobre 200 empleados se observa en producción |
-| AC-005 | Corte de red provocado hasta cinco minutos; las cuatro propiedades de `SS-R-09` por separado | Tester | **No verificado.** Es el escenario central de la iteración y está bloqueado por el arnés |
+| AC-001 | Recorrido de UC-001 de entrada a salida sin intervención de nadie del proyecto, contra los sustitutos | Tester, con el escenario escrito | **No verificado.** El escenario no es ejecutable: el proyecto de prueba no alcanza `Portal.Clockings` |
+| AC-002 | UC-005 ejecutado de principio a fin sin que ningún rol del proyecto toque la pantalla | Tester, con el actor «RRHH» | **No verificable en esta fase:** UC-005 se implementa en Construction |
+| AC-003 | Medición de `SS-P-03`: del acceso al directorio al dato encontrado, cronometrada | Tester; en producción, con un empleado real | **No verificado.** El directorio de prueba no existe |
+| AC-004 | Escenario de primer uso sin instrucción previa, en la prueba de cada iteración (`SS-U-10`) | Tester | **No verificado.** El escenario se escribe; la cifra sobre 200 empleados se observa en producción |
+| AC-005 | Corte de red provocado hasta cinco minutos; las cuatro propiedades de `SS-R-09` por separado | Tester | **No verificado y no evaluable.** Es el escenario central de la fase y depende de la pieza que `Issue #5` nombra |
 
 **AC-004 y AC-005 no se miden una vez: se repiten en cada iteración.** Son los dos únicos criterios cuyo incumplimiento es acumulativo y silencioso —R002 y R005 se degradan sin hacer ruido— y por eso el Development Case los hace obligatorios en toda iteración.
 
@@ -510,7 +563,7 @@ La iteración en que cada criterio se verifica la fija el Iteration Plan y no se
 
 Para cada requisito se nombra el elemento del baseline que responde por él, el escenario que lo ejerce y el sustituto contra el que se ejecuta. El elemento procede de la tabla de trazabilidad del Software Architecture Document y se cita tal como está registrado allí.
 
-**La columna «Escenario» se contrastó contra la propiedad que cada componente declara hoy en el Software Architecture Document y contra la decisión que la fija —ADR-003, ADR-004, `SS-F-08`—, no contra una frase sobre el estado de un registro.**
+Los quince objetos de prueba se contrastan contra la propiedad que el Software Architecture Document declara hoy de cada componente y contra la decisión que la fija —ADR-003, ADR-004, ADR-007, `SS-F-08`—, no contra una frase sobre el estado de un registro. Ninguna fila cita un componente cuyo comportamiento declarado no esté sostenido por una de esas decisiones.
 
 | Requisito | Responde | Escenario que lo ejerce | ¿Objeto de prueba completo? |
 |---|---|---|---|
@@ -523,12 +576,13 @@ Para cada requisito se nombra el elemento del baseline que responde por él, el 
 | FR-007 | COMP-005, COMP-006 | Despublicar oculta y la fila no se borra | Sí |
 | FR-008 | COMP-005 | Destacar al publicar y al editar, quitar el destacado y dejar ninguna; y que marcar una sustituya a la anterior | Sí |
 | FR-009 | COMP-003 (`SEQ-002`, `ACL-008`) | Búsqueda por nombre, departamento y oficina, más el filtro por categoría que añade el diseño (CON-019) | Sí |
-| FR-010 | COMP-003, COMP-006 | Asignar, cambiar y dejar vacía la categoría; la escritura va a la base del portal y no a AD | Sí |
+| FR-010 | COMP-003, COMP-006 | Asignar, cambiar y dejar vacía la categoría; la escritura va a la base del portal y no a AD, y un identificador que no resuelve en el directorio se rechaza sin escribir (`Issue #7`) | Sí |
 | FR-011 | COMP-004 | Corte de red, reintento con la misma clave hasta cinco minutos, misma hora sellada y una sola marca | Sí |
 | FR-012 | COMP-001, COMP-003, COMP-005 | Aviso de «sin conexión» en directorio y noticias, distinto de «sin resultados» (`SS-U-13`); y lo contrario: nada se guarda en el cliente fuera de la pulsación pendiente (`SS-D-09`) | Sí |
 | NFR-001 | COMP-004 | Medición de extremo a extremo en la interacción real, con los dos umbrales declarados y el reintento fuera de ellos | Sí |
 | NFR-002 | COMP-001, COMP-006 | Que una caída a mitad de operación no pierda lo confirmado, no duplique un fichaje ni deje un rastro a medias | **Parcial** — solo la mitad del portal |
 | NFR-003 | COMP-006 | Los dos grupos de campos probados por separado; valor anterior o motivo donde no tocan es un defecto | Sí |
+| CON-004 · ADR-007 | COMP-002, COMP-001 | Token validado por firma, emisor, **audiencia** y caducidad; nivel desde el claim de grupo; sin claim, empleado; grupo no reconocido, no escala; sin token, se desafía. Un token emitido para otro cliente del realm se rechaza | Sí |
 
 **Las dos ausencias, explicitadas y no rellenadas.**
 
@@ -541,8 +595,6 @@ Para cada requisito se nombra el elemento del baseline que responde por él, el 
 Es la única fila que se aparta de la lectura ingenua de su requisito, y no porque el requisito haya cambiado: **ADR-004 declara que un fichaje normal no escribe en COMP-006**, y NFR-003 no enumera el fichaje entre las acciones que exigen rastro. Un escenario de FR-001 que esperase una fila de auditoría estaría exigiendo algo que ningún requisito declarado pide, y su fallo sería un defecto inventado por la prueba.
 
 Lo que el escenario de FR-001 verifica es lo que el requisito declara: que la marca queda registrada con la hora del botón, que el histórico del mes en curso la muestra y que no se duplica. El rastro de la ruta de fichar se verifica donde NFR-003 lo pide —en la corrección e inserción de RRHH, escenario de FR-003— y en ningún otro sitio.
-
-**Las otras catorce filas se sostienen sin cambio**: contrastadas contra la propiedad que el Software Architecture Document declara hoy de cada componente y contra la decisión que la fija, ninguna otra cita un componente cuyo comportamiento declarado se haya movido.
 
 ## Defects and Incidents
 ### Fuente autoritativa
