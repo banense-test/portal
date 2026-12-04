@@ -846,6 +846,450 @@ end note
 @enduml
 ```
 
+### Las cinco realizaciones en clases de diseño
+
+Las cinco `SEQ-NNN` de arriba están trazadas a las clases de análisis. Cada una se vuelve a dibujar aquí con las clases de diseño reales, sus operaciones y la frontera de transacción, que es lo que el Implementer necesita: qué objeto recibe qué mensaje, en qué orden y dentro de qué unidad de trabajo.
+
+| Realización | Casos de uso | Clases que colaboran | Decisión que la realización en design fija |
+|---|---|---|---|
+| SEQ-001 | UC-001, FR-011 | CLS-040, CLS-001, CLS-008, CLS-009, CLS-011, CLS-012, CLS-032 | El instante y la clave se sellan en `CLS-008` y viajan como parámetros; `CLS-032` arbitra el duplicado en la base |
+| SEQ-002 | UC-003, UC-010 | CLS-043, CLS-003, CLS-016, CLS-019, CLS-021, CLS-034, CLS-027 | El puerto LDAP entrega atributos y `CLS-021` proyecta; la categoría se une en el servicio |
+| SEQ-003 | UC-009 | CLS-041, CLS-005, CLS-007, CLS-011, CLS-031, CLS-027, CLS-032, CLS-035 | `CLS-011` abre la unidad de trabajo y `CLS-027` escribe dentro de ella |
+| SEQ-004 | UC-005, UC-006, UC-007 | CLS-044, CLS-004, CLS-022, CLS-023, CLS-025, CLS-033, CLS-037 | La unicidad de la bandera la impone `CLS-037`, no la pantalla |
+| SEQ-005 | UC-004, UC-008 | CLS-041, CLS-045, CLS-001, CLS-006, CLS-011, CLS-013, CLS-014, CLS-015 | El estado del día se deriva en `CLS-013`; el borde del mes se calcula en `CLS-014` |
+
+```plantuml
+@startuml
+title SEQ-001 en objetos de diseno - UC-001 con las clases reales, la frontera de la transaccion y el reintento del cliente (FR-001, FR-011, CON-021, AC-005)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 165
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado\n(STK-004)" as E
+participant "CLS-040\nPaginaPrincipal\n«page»" as PG
+participant "CLS-001\nFichajePageModel\n«page model»" as PM
+participant "CLS-008\nColaDeReintento\n«script» localStorage" as Q
+participant "CLS-009\nServicioDeSesion\n«service» COMP-002" as ID
+participant "CLS-011\nServicioDeFichajes\n«service» COMP-004" as FIC
+participant "CLS-012\nValidadorDeSecuencia\n«domain»" as VAL
+participant "CLS-032\nRepositorioDeMarcas\n«persistence»" as REPO
+database "CLS-030 ContextoDelPortal\nPostgreSQL 18" as DB
+
+E -> PG : abre la pagina principal
+PG -> PM : OnGetAsync(ct)
+PM -> ID : NivelDePermisoAsync(ct) [INT-001]
+ID --> PM : Empleado
+PM -> FIC : EstadoDelDiaAsync(empleado, ct) [INT-002]
+FIC -> REPO : UltimaDelDiaAsync(empleado, ventana, ct) [INT-007]
+REPO -> DB : SELECT ultima marca del dia local
+DB --> REPO : marca o ninguna
+REPO --> FIC : la marca vigente
+FIC --> PM : DiaDeFichaje con su estado derivado
+PM --> PG : Dia y Destacada
+PG --> E : un solo boton «Fichar Entrada» o «Fichar Salida»
+
+E -> PG : pulsa el boton
+PG -> Q : Encolar(PulsacionPendiente)
+note right of Q
+  El script sella InstantePulsado = ahora y
+  Clave = Guid nuevo, y InstanteDeCaducidad =
+  ahora + 5 min. CON-021: el instante es el
+  del clic, y no se recalcula en el reintento.
+end note
+PG -> PM : OnPostFicharAsync(tipo, instante, clave, ct)
+PM -> FIC : FicharAsync(empleado, tipo, instante, clave, ct)
+activate FIC
+FIC -> VAL : Admite(dia, tipo)
+VAL --> FIC : valido
+FIC -> REPO : InsertarSiNoExisteAsync(marca, ct)
+REPO -> DB : INSERT ... ON CONFLICT\n(clave_idempotencia) DO NOTHING
+alt 1 fila insertada
+  DB --> REPO : insertada
+  REPO --> FIC : la marca nueva
+  FIC --> PM : ResultadoDeFichaje (EsReintento = false)
+  PM -> Q : Borrar()
+  PM --> E : entrada registrada a las 08:14
+else 0 filas - la clave ya existia
+  DB --> REPO : conflicto
+  REPO -> DB : SELECT por clave
+  DB --> REPO : la marca original
+  REPO --> FIC : la marca original
+  FIC --> PM : ResultadoDeFichaje (EsReintento = true)
+  note right of FIC
+    Respuesta correcta y no error: el arbitro es el
+    indice unico de la base, no el proceso
+    (ADR-003). La hora devuelta es la del clic.
+  end note
+  PM -> Q : Borrar()
+  PM --> E : confirmacion con la hora original
+end
+deactivate FIC
+
+note over FIC, DB
+  Esta ruta NO toca INT-005: la marca es su propio registro
+  (SS-F-08, ADR-004). Es la unica escritura del unico camino
+  con umbral de 1 s (SS-P-02), y no abre transaccion
+  explicita: un INSERT es su propia unidad atomica.
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title SEQ-002 en objetos de diseno - UC-003 y UC-010, proyeccion sin copia y la unica escritura sobre una persona (FR-009, FR-010, CON-012, R001)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 165
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado\no Administrador de RRHH" as E
+participant "CLS-043\nPaginaDirectorio\n«page»" as PG
+participant "CLS-003\nDirectorioPageModel\n«page model»" as PM
+participant "CLS-016\nServicioDeDirectorio\n«service» COMP-003" as DIR
+participant "CLS-019\nClienteLdapDeAtributos\n«adapter» INT-011" as LDAP
+participant "CLS-021\nProyectorDeFichas\n«domain»" as PROY
+participant "CLS-034\nRepositorioDeCategorias" as RCAT
+participant "CLS-027\nServicioDeAuditoria" as AUD
+participant "CLS-031\nUnidadDeTrabajo" as UT
+database "Active Directory\n«sustituto en desarrollo»" as AD
+database "CLS-030 ContextoDelPortal" as DB
+
+== UC-003: leer el directorio ==
+E -> PG : abre el directorio con un criterio
+PG -> PM : OnGetAsync(criterio, ct)
+PM -> DIR : BuscarAsync(criterio, ct) [INT-004]
+activate DIR
+DIR -> LDAP : BuscarAsync(criterio, ct)
+LDAP -> AD : consulta LDAP con el filtro\n(solo lectura, CON-013)
+alt AD responde
+  AD --> LDAP : atributos, algunos vacios (R001)
+  LDAP --> DIR : AtributosDeAd[]
+  DIR -> RCAT : PorEmpleadosAsync(ids, ct) [INT-009]
+  RCAT -> DB : SELECT categorias por id de AD
+  DB --> RCAT : las que existan
+  RCAT --> DIR : diccionario id -> categoria
+  DIR -> PROY : Proyectar(atributos, categorias)
+  PROY --> DIR : FichaDeEmpleado[] con huecos vacios
+  note right of PROY
+    Un atributo vacio se proyecta vacio y la
+    ficha NO se omite (SS-U-08): el portal no
+    inventa un dato corporativo que no posee.
+  end note
+  DIR --> PM : ResultadoDeDirectorio (Disponible)
+  PM --> E : las fichas; la ausencia como raya
+else AD no responde
+  AD --> LDAP : error o tiempo agotado
+  LDAP --> DIR : excepcion
+  DIR --> PM : ResultadoDeDirectorio (Indisponible)
+  PM --> E : «El directorio no esta disponible»\ncon reintentar, nunca una lista vacia
+  note right of DIR
+    Una lista vacia por AD caida se leeria como
+    «no hay companeros»: la lectura falsa que
+    SS-R-03 prohibe (AC-003).
+  end note
+end
+deactivate DIR
+
+== UC-010: la unica escritura sobre una persona ==
+E -> PG : elige la categoria de una ficha y guarda
+PG -> PM : OnPostCategoriaAsync(empleado, categoria, ct)
+PM -> DIR : AsignarCategoriaAsync(empleado, categoria, ct)
+activate DIR
+DIR -> DIR : nivel = Rrhh
+DIR -> UT : EjecutarAsync(trabajo, ct)
+activate UT
+UT -> DB : BEGIN
+UT -> RCAT : GuardarAsync o BorrarAsync(categoria, ct)
+RCAT -> DB : UPSERT o DELETE del par id -> categoria
+DIR -> AUD : RegistrarAccionAsync(cambiarCategoria, ct) [INT-005]
+AUD -> DB : INSERT registros_de_accion\nmisma transaccion
+UT -> DB : COMMIT
+UT --> DIR : confirmado
+DIR --> PM : ResultadoDeCategoria
+PM --> E : la ficha muestra la categoria nueva
+deactivate UT
+deactivate DIR
+
+note over DIR, DB
+  El portal NO guarda nombre, puesto, departamento, oficina, email ni
+  extension: se proyectan en tiempo de lectura y nunca se copian
+  (CON-012, ADR-002). No hay proceso de sincronizacion ni
+  reconciliacion que escribir, y ninguna operacion escribe en AD
+  (CON-013).
+end note
+
+note over AUD
+  RegistroDeAccion, no RegistroDeCorreccionDeFichaje: cambiar la
+  categoria lleva autor y hora y NO lleva valor anterior ni motivo
+  (NFR-003, ADR-004, R006).
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title SEQ-003 en objetos de diseno - UC-009, la unica ruta que escribe marca y rastro en la misma transaccion (FR-003, NFR-003, SS-R-08)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 165
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Administrador\nde RRHH (STK-001)" as R
+participant "CLS-041\nPaginaFichajes\n«page»" as PG
+participant "CLS-005\nCorreccionPageModel\n«page model»" as PM
+participant "CLS-007\nGuardaDeNivel\n«guard»" as G
+participant "CLS-011\nServicioDeFichajes\n«service» COMP-004" as FIC
+participant "CLS-031\nUnidadDeTrabajo\n«persistence»" as UT
+participant "CLS-027\nServicioDeAuditoria\n«service» COMP-006" as AUD
+participant "CLS-032\nRepositorioDeMarcas" as REPO
+participant "CLS-035\nRepositorioDeAuditoria" as RA
+database "CLS-030 ContextoDelPortal\nPostgreSQL 18" as DB
+
+R -> PG : corrige una marca y escribe el motivo
+PG -> PM : OnPostCorregirAsync(empleado, correccion, ct)
+PM -> G : ExigirAsync(sesion, Rrhh, ct)
+G --> PM : permitido
+PM -> FIC : CorregirAsync(empleado, correccion, ct) [INT-002]
+activate FIC
+FIC -> FIC : el motivo no esta vacio\ny el empleado se resuelve
+FIC -> UT : EjecutarAsync(trabajo, ct) [INT-006]
+activate UT
+UT -> DB : BEGIN
+UT -> REPO : PorIdAsync(marca, ct) [INT-007]
+REPO --> UT : valor_anterior, o ausencia
+UT -> REPO : SustituirAsync(marca corregida, ct)
+REPO -> DB : UPDATE o INSERT de la marca
+UT -> AUD : RegistrarCorreccionDeFichajeAsync(datos, ct) [INT-005]
+activate AUD
+AUD -> RA : AgregarCorreccionDeFichajeAsync(registro, ct) [INT-010]
+RA -> DB : INSERT correcciones_de_fichaje\nmismo contexto, misma transaccion
+RA --> AUD : registrado
+AUD --> UT : registrado
+deactivate AUD
+alt todo correcto
+  UT -> DB : COMMIT
+  UT --> FIC : correccion registrada
+  FIC --> PM : ResultadoDeCorreccion
+  PM --> R : el dia queda completo con su rastro
+else el rastro de auditoria falla
+  UT -> DB : ROLLBACK
+  UT --> FIC : se propaga el fallo
+  PM --> R : se explica por que no se registro
+  note right of UT
+    Accion sin rastro es el estado que SS-R-08
+    prohibe: si el registro falla, la marca no
+    se confirma.
+  end note
+end
+deactivate UT
+deactivate FIC
+
+note over AUD, DB
+  CLS-027 NO abre su propia transaccion: escribe sobre la
+  UnidadDeTrabajo que le pasa CLS-011. Esa precondicion es el
+  contrato entero de INT-005 y la que hace atomica la accion
+  con su rastro (ADR-004).
+end note
+
+note over PM
+  La guarda se comprueba aqui Y en CLS-011. No es redundancia:
+  aqui decide que la pagina se dibuje, alli si la operacion se
+  ejecuta. Una peticion construida a mano no pasa por la pagina
+  pero si por el servicio (SS-F-02).
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title SEQ-004 en objetos de diseno - UC-005, UC-006 y UC-007 con el destacado como restriccion de esquema (FR-005 a FR-008, ADR-006)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 165
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Administrador\nde RRHH (STK-001)" as R
+participant "CLS-044\nPaginaEditorial\n«page»" as PG
+participant "CLS-004\nEditorialPageModel\n«page model»" as PM
+participant "CLS-022\nServicioEditorial\n«service» COMP-005" as NOT
+participant "CLS-023\nValidadorDeNoticia\n«domain»" as VAL
+participant "CLS-025\nAplicadorDeDestacado\n«domain»" as DES
+participant "CLS-031\nUnidadDeTrabajo" as UT
+participant "CLS-033\nRepositorioDeNoticias" as REPO
+participant "CLS-037\nMapaDeNoticia\nindice parcial" as MAP
+database "CLS-030 ContextoDelPortal\nPostgreSQL 18" as DB
+
+== Publicar o editar: una ruta, dos actos auditados ==
+R -> PG : titulo, cuerpo, fecha, categoria\ny la casilla de destacar
+PG -> PM : OnPostPublicarAsync o OnPostEditarAsync
+PM -> NOT : PublicarAsync o EditarAsync [INT-003]
+activate NOT
+NOT -> VAL : Validar(borrador)
+alt falta un campo o la categoria no es del catalogo
+  VAL --> NOT : campo senalado
+  NOT --> PM : rechazo
+  PM --> R : el formulario conserva lo escrito
+  note right of NOT
+    Un rechazo no abre transaccion y no deja
+    registro: no ocurrio el acto que NFR-003
+    audita (SS-F-09).
+  end note
+else validacion superada
+  VAL --> NOT : valida
+  NOT -> UT : EjecutarAsync(trabajo, ct)
+  activate UT
+  UT -> DB : BEGIN
+  UT -> REPO : AgregarAsync o GuardarAsync
+  REPO -> DB : INSERT o UPDATE de la noticia
+  NOT -> DES : Resolver(borrador, noticia)
+  DES --> NOT : bandera
+  opt la marco como destacada
+    UT -> REPO : RetirarDestacadoAsync(excepto: id, ct)
+    REPO -> MAP : indice parcial sobre destacada = true
+    REPO -> DB : UPDATE noticias SET destacada = false\nWHERE destacada = true AND id <> @id
+    note right of MAP
+      Como mucho un banner lo garantiza este indice
+      y no la pantalla: dos administradores a la vez
+      no dejan dos banderas (ADR-006, SS-U-09).
+    end note
+  end
+  NOT -> DB : INSERT registros_de_accion\nmisma transaccion
+  UT -> DB : COMMIT
+  UT --> NOT : confirmado
+  NOT --> PM : noticia publicada o editada
+  PM --> R : la noticia aparece para los empleados
+  deactivate UT
+end
+deactivate NOT
+
+== Despublicar: cambia estado, nunca borra ==
+R -> PG : pide despublicar una noticia
+PG -> PM : OnPostDespublicarAsync(id, ct)
+PM -> NOT : DespublicarAsync(id, ct)
+activate NOT
+NOT -> REPO : PorIdAsync(id, ct)
+REPO --> NOT : la noticia
+alt ya esta despublicada
+  NOT --> PM : no hay nada que despublicar
+  note right of NOT
+    Despublicar dos veces no produce un segundo
+    registro: el acto no ocurrio dos veces.
+  end note
+else esta publicada
+  NOT -> UT : EjecutarAsync(trabajo, ct)
+  UT -> DB : BEGIN
+  UT -> REPO : GuardarAsync(noticia.Publicada = false)
+  REPO -> DB : UPDATE noticias SET publicada = false
+  note right of REPO
+    Ninguna operacion ejecuta DELETE sobre
+    noticias: despublicar oculta y el registro se
+    queda para el rastro (FR-007, SS-F-10).
+  end note
+  NOT -> DB : INSERT registros_de_accion
+  UT -> DB : COMMIT
+  UT --> NOT : confirmado
+  NOT --> PM : ya no aparece para los empleados
+  deactivate UT
+end
+deactivate NOT
+@enduml
+```
+
+```plantuml
+@startuml
+title SEQ-005 en objetos de diseno - UC-004 y UC-008, dos rutas de solo lectura y el mes natural en hora local (FR-001, FR-002, SS-R-07)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 165
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado\no Administrador de RRHH" as A
+participant "CLS-041\nPaginaFichajes\n«page»" as PG
+participant "CLS-045\nPaginaInforme\n«page»" as PI
+participant "CLS-001\nFichajePageModel" as PM1
+participant "CLS-006\nInformePageModel" as PM2
+participant "CLS-011\nServicioDeFichajes\n«service» COMP-004" as FIC
+participant "CLS-013\nCompositorDeDias\n«domain»" as COMP
+participant "CLS-014\nCalculadoraDePeriodo\n«domain»" as PER
+participant "CLS-015\nEscritorDeInformeCsv\n«domain»" as CSV
+participant "CLS-032\nRepositorioDeMarcas" as REPO
+database "CLS-030 ContextoDelPortal" as DB
+
+== UC-004: dos escenarios, una sola consulta ==
+A -> PG : abre el historico
+PG -> PM1 : OnGetAsync(ct)
+alt nivel empleado
+  PM1 -> FIC : MesEnCursoAsync(empleado, ct) [INT-002]
+  FIC -> PER : MesDeHoy(ahora, zonaMadrid)
+  PER --> FIC : PeriodoMensual del mes en curso
+else nivel RRHH
+  PM1 -> FIC : HistoricoAsync(empleado, periodo, ct)
+end
+activate FIC
+FIC -> PER : VentanaEnMadrid(periodo, zonaMadrid)
+PER --> FIC : 00:00 del primer dia a 23:59:59.999999 del ultimo
+note right of PER
+  Un borde calculado en UTC pierde o duplica marcas
+  en la ultima hora del mes (SS-R-07). Es el segundo
+  y ultimo punto de conversion a hora local.
+end note
+FIC -> REPO : DelPeriodoAsync(empleado, desde, hasta, ct) [INT-007]
+REPO -> DB : SELECT marcas del periodo
+DB --> REPO : marcas
+REPO --> FIC : las marcas
+FIC -> COMP : Componer(marcas, zonaMadrid)
+COMP --> FIC : DiaDeFichaje[] con estado derivado
+note right of COMP
+  El estado (Completo, EnProgreso, Corregido) se DERIVA
+  de las marcas y no se guarda: no puede desviarse tras
+  una correccion porque no existe aparte de ellas.
+end note
+FIC --> PM1 : los dias
+deactivate FIC
+PM1 --> A : una fila por dia, lo mas reciente primero
+
+== UC-008: exportar el mes natural ==
+A -> PI : elige el mes
+PI -> PM2 : OnGetAsync(periodo, ct)
+PM2 -> FIC : ExportarMesAsync(periodo, ct)
+activate FIC
+FIC -> PER : VentanaEnMadrid(periodo, zonaMadrid)
+PER --> FIC : la ventana
+FIC -> REPO : DelPeriodoAsync(desde, hasta, ct)
+REPO --> FIC : las marcas
+alt hay marcas
+  FIC -> CSV : EscribirAsync(destino, marcas, periodo, ct)
+  CSV --> FIC : el flujo en RFC 4180, con cada instante\nen Europe/Madrid
+  note right of CSV
+    Las dos marcas de la hora repetida de octubre son
+    distinguibles porque el instante se guardo absoluto
+    (R007). La conversion ocurre aqui y al renderizar,
+    y en ningun otro sitio.
+  end note
+else no hay marcas
+  FIC -> CSV : EscribirAsync con la lista vacia
+  CSV --> FIC : el flujo con cabecera y sin filas
+  note right of CSV
+    Un mes sin fichajes es un resultado valido, no un
+    error: el portal arranca vacio y no importa el
+    Excel historico (CON-018).
+  end note
+end
+FIC --> PM2 : el flujo
+deactivate FIC
+PM2 --> A : descarga el CSV
+
+note over FIC
+  Las dos rutas son de SOLO LECTURA: no escriben marca ni registro de
+  auditoria (SS-F-08). La exportacion no tiene umbral de tiempo
+  declarado (SS-P-04): NFR-001 no la nombra.
+end note
+@enduml
+```
+
+**La frontera de transacción, que es lo que estas cinco realizaciones añaden a las cinco de análisis.** `CLS-011` y `CLS-016` y `CLS-022` abren la unidad de trabajo con `INT-006`; `CLS-027` escribe dentro de ella con `INT-010` y no abre nada. La consecuencia es que `SEQ-003` y `SEQ-004` muestran `BEGIN` y `COMMIT` explícitos alrededor de dos escrituras, y `SEQ-001` no muestra ninguno: la ruta de fichar hace un solo `INSERT`, que es su propia unidad atómica y no necesita una transacción explícita. Esa asimetría es `ADR-004` y `ADR-005` leídos juntos, y no una inconsistencia.
+
 ## Design Packages and Classes
 Las clases de la capa visual y su frontera con los cinco subsistemas. `COMP-001 Portal Web` es el único elemento que conoce HTML, el diseño a medida y el estado de la pantalla; ningún subsistema depende de él (regla de dependencia 1 del Software Architecture Document). Las páginas son Razor Pages — sin router de cliente y sin framework de cliente (CON-002) —, y solo la cola de reintento del fichaje es un script a nivel de página, que `CON-002` admite expresamente porque la página necesita uno para `FR-011`.
 
