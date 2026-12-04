@@ -12,21 +12,24 @@
 
 ### Coverage Gaps
 
-**Ninguna idea de riesgo alto o medio queda sin caso.** Las siete que este documento enumeraba como hueco se han acuñado en la pasada de esta iteración y cada una lleva ahora su `TC-NNN`, su precondición, su dato, su resultado esperado y su punto de observación en `### Siete casos que cierran los huecos de cobertura`:
+**Ninguna idea de riesgo alto o medio queda sin caso.** Las siete que este documento enumeraba como hueco tienen su `TC-NNN` con precondición, dato, resultado esperado y punto de observación. La octava —la procedencia del token— se acuña en esta pasada como `TC-065`, y su veredicto es Fail.
 
-| Hueco que era | Caso que lo cierra | Requisito que ataca | Riesgo |
-|---|---|---|---|
-| Atomicidad del rastro en publicar, editar, despublicar y asignar la categoría | `TC-058` | NFR-003, SS-F-08, UC-005, UC-006, UC-007, UC-010 | Alto |
-| Proyección de AD frente a copia silenciosa del empleado | `TC-059` | CON-012, SS-D-05, UC-003, UC-010 | Alto |
-| Variantes del claim de nivel que no deben resolver hacia «RRHH» | `TC-060` | CON-004, SS-F-02 | Alto |
-| Recarga del navegador con una pulsación pendiente de reintento | `TC-061` | FR-011, SS-I-05, AC-005, UC-001 | Alto |
-| Destacado concurrente entre dos sesiones de RRHH | `TC-062` | SS-U-09, FR-008, UC-005, UC-006, UC-007 | Medio |
-| Fórmula interpretada al abrir el CSV en una hoja de cálculo | `TC-063` | UC-008, SS-I-04 | Medio |
-| Tres vacíos de noticias indistinguibles entre sí | `TC-064` | SS-U-13, FR-004, FR-012, UC-002 | Medio |
+| Hueco que era | Caso que lo cierra | Requisito que ataca | Riesgo | Estado |
+|---|---|---|---|---|
+| Atomicidad del rastro en publicar, editar, despublicar y asignar la categoría | `TC-058` | NFR-003, SS-F-08, UC-005, UC-006, UC-007, UC-010 | Alto | Diseñado |
+| Proyección de AD frente a copia silenciosa del empleado | `TC-059` | CON-012, SS-D-05, UC-003, UC-010 | Alto | Diseñado |
+| Variantes del claim de nivel que no deben resolver hacia «RRHH» | `TC-060` | CON-004, SS-F-02 | Alto | **Fail — `Issue #10`** |
+| Recarga del navegador con una pulsación pendiente de reintento | `TC-061` | FR-011, SS-I-05, AC-005, UC-001 | Alto | Diseñado |
+| Destacado concurrente entre dos sesiones de RRHH | `TC-062` | SS-U-09, FR-008, UC-005, UC-006, UC-007 | Medio | Diseñado |
+| Fórmula interpretada al abrir el CSV en una hoja de cálculo | `TC-063` | UC-008, SS-I-04 | Medio | Diseñado |
+| Tres vacíos de noticias indistinguibles entre sí | `TC-064` | SS-U-13, FR-004, FR-012, UC-002 | Medio | Diseñado |
+| Procedencia del token: uno válido emitido para otro cliente del realm | `TC-065` | CON-004, NFR-003 | Alto | **Fail — `Issue #4`** |
 
-**Ninguno de los siete se convierte en requisito nuevo.** Los siete atacan requisitos ya declarados y ninguno pide un comportamiento que el alcance no tenga: un caso que los cubre no añade alcance, comprueba el declarado.
+**Ninguno de los ocho se convierte en requisito nuevo.** Todos atacan requisitos ya declarados y ninguno pide un comportamiento que el alcance no tenga: un caso que los cubre no añade alcance, comprueba el declarado.
 
-**Lo que un caso no arregla.** De los siete, tres dependen de `COMP-005` —que no está en el árbol entregado— y dos de la cola de reintento, que no tiene punto de costura (`Issue #5`). Acuñar el caso cierra el hueco de cobertura, no el de ejecución: mientras la pieza falte, el caso está diseñado y bloqueado, con la pieza y su dueño nombrados en su fila.
+**Lo que un caso no arregla.** De los ocho, tres dependen de un guion sobre la capa visual —`TC-061`, `TC-063` y `TC-064`— y dos de la ruta de noticias sin guion —`TC-058` y `TC-062`. Acuñar el caso cierra el hueco de cobertura, no el de ejecución: mientras falte el guion, el caso está diseñado y bloqueado, con la pieza y su dueño nombrados en su fila.
+
+**Dos huecos han dejado de serlo por ejecución y no por acuñación.** `AC-005` pasó de inejecutable a cuatro propiedades ejercidas y pasando, porque la cola de reintento dejó de vivir dentro del script de la página; y la acotación por dueño pasó de fallar a pasar, porque el control entró en el dominio. Un hueco se cierra de dos maneras distintas y este documento las distingue: el caso nuevo cierra la cobertura, la corrección cierra la falla.
 
 ### Cobertura de ideas por requisito declarado
 
