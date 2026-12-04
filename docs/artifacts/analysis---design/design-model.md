@@ -1529,6 +1529,347 @@ end note
 
 **La corrección de un fichaje y el instante que recibe.** `CorregirAsync` recibe `HoraLocal` como `TimeOnly` y `FechaLocal` como `DateOnly`, no un instante. Es deliberado: RRHH escribe «las 16:52 del 18 de junio», no un punto absoluto en el tiempo, y el servicio compone esos dos valores contra `TimeZoneInfo` en un solo sitio. Si recibiera un `DateTimeOffset` construido por el navegador, la ambigüedad de la hora repetida de octubre entraría por la puerta de la corrección después de haberla cerrado en la del fichaje.
 
+### Portal.Directory «COMP-003» — proyección sin copia y los huecos de AD
+
+```plantuml
+@startuml
+title Portal.Directory «COMP-003» - proyeccion sin copia, los huecos de AD y la unica escritura sobre una persona (CON-006, CON-012, CON-019, R001)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Servicio de aplicacion" {
+  class "CLS-016 ServicioDeDirectorio\nimplementa INT-004" as S <<service>> {
+    - unidad : IUnidadDeTrabajo
+    - categorias : ICategoriasDelTrabajador
+    - atributos : IAtributosDeDirectorio
+    - auditoria : IRegistroDeAuditoria
+    - sesion : ISesionDeUsuario
+    + BuscarAsync(criterio : CriterioDeBusqueda, ct) : Task<ResultadoDeDirectorio>
+    + AsignarCategoriaAsync(empleado : IdDeAd, categoria : CategoriaDeTrabajador?, ct) : Task<ResultadoDeCategoria>
+  }
+}
+
+package "Proyeccion - el unico punto que conoce la forma de AD" {
+  class "CLS-017 ProyectorDeFichas" as P <<domain>> {
+    + {static} Proyectar(atributos : IReadOnlyList<AtributosDeAd>, categorias : IReadOnlyDictionary<IdDeAd, CategoriaDeTrabajador>) : IReadOnlyList<FichaDeEmpleado>
+    + {static} ProyectarUna(atributos : AtributosDeAd, categoria : CategoriaDeTrabajador?) : FichaDeEmpleado
+    + {static} AplicarCriterio(fichas : IReadOnlyList<FichaDeEmpleado>, criterio : CriterioDeBusqueda) : IReadOnlyList<FichaDeEmpleado>
+  }
+
+  class "CLS-018 MapaDeAtributosDeAd" as M <<domain>> {
+    + Nombre : string
+    + Puesto : string
+    + Departamento : string
+    + Oficina : string
+    + Email : string
+    + Extension : string
+    + Validar() : void
+  }
+}
+
+package "Puerto LDAP - la unica referencia al paquete de directorio" {
+  class "CLS-019 ClienteLdapDeAtributos\nimplementa INT-011" as L <<adapter>> {
+    - configuracion : ConfiguracionDeLdap
+    - mapa : MapaDeAtributosDeAd
+    + LeerAsync(empleados : IReadOnlyCollection<IdDeAd>, ct) : Task<IReadOnlyList<AtributosDeAd>>
+    + BuscarAsync(criterio : CriterioDeBusqueda, ct) : Task<IReadOnlyList<AtributosDeAd>>
+    - ConstruirFiltro(criterio : CriterioDeBusqueda) : string
+  }
+
+  class "CLS-020 ConfiguracionDeLdap" as C <<config>> {
+    + Host : string
+    + Port : int
+    + BaseDn : string
+    + BindUser : string
+    + BindPassword : string
+    + MapaDeAtributos : MapaDeAtributosDeAd
+    + Validar() : void
+  }
+}
+
+package "Tipo de valor de la proyeccion" {
+  class "CLS-021 FichaDeEmpleado" as F <<value>> {
+    + Identificador : IdDeAd
+    + Nombre : string
+    + Puesto : string?
+    + Departamento : string?
+    + Oficina : string?
+    + Email : string?
+    + Extension : string?
+    + Categoria : CategoriaDeTrabajador?
+  }
+}
+
+S ..> P : proyecta
+S ..> L : consulta
+S ..> F : devuelve
+L ..> M : usa los nombres
+L ..> C : lee la conexion
+P ..> F : produce
+
+note bottom of P
+  Un atributo que AD devuelve vacio se proyecta
+  vacio y la ficha NO se omite (SS-U-08, R001).
+  Ni valor por defecto ni entrada oculta: el
+  portal no inventa un dato corporativo que no
+  posee.
+end note
+
+note bottom of S
+  AsignarCategoriaAsync es la unica escritura del
+  portal sobre una persona y va a la base del
+  portal, nunca a AD (CON-012, CON-013, SS-F-11).
+  Escribe la categoria y su RegistroDeAccion
+  dentro de la misma unidad de trabajo.
+end note
+
+note bottom of L
+  Es el UNICO modulo que referencia el paquete
+  LDAP y el unico que nombra un atributo de AD
+  (regla 3). Una divergencia de R004 se corrige
+  aqui y en la configuracion, en ningun otro
+  sitio.
+end note
+
+note bottom of M
+  Los seis nombres de atributo vienen de
+  Ldap:AttributeMap (vista de despliegue del SAD).
+  Un literal en codigo es el defecto que hace
+  fallar CON-014 en el despliegue.
+end note
+
+note as N1
+  ResultadoDeDirectorio, ResultadoDeCategoria,
+  CriterioDeBusqueda, AtributosDeAd y
+  CategoriaDeTrabajador se declaran en
+  Portal.Contracts: cruzan la frontera como
+  respuesta o como entrada del contrato INT-004.
+  EstadoDelDirectorio distingue Disponible de
+  Indisponible, de modo que una AD caida no se lea
+  como «no hay companeros» (SS-R-03, AC-003).
+end note
+@enduml
+```
+
+| Operación | Precondición | Postcondición | Qué NO hace |
+|---|---|---|---|
+| `BuscarAsync` | Sesión válida | `Disponible` con las fichas proyectadas, o `Indisponible` si AD no responde | Nunca devuelve `Disponible` con una lista vacía por una caída de AD |
+| `AsignarCategoriaAsync` | Nivel `Rrhh`; el empleado se resuelve en AD | El par guardado y su `RegistroDeAccion`, en una transacción | No escribe en AD y no toca ningún otro campo |
+
+**Por qué `CLS-017` es quien aplica el criterio y no `CLS-019`.** El filtro por nombre, departamento, oficina y categoría del trabajador se resuelve sobre la proyección, no sobre el directorio. El cuarto control del diseño filtra sobre un campo que el portal posee —la categoría— y no sobre un atributo de AD; si el criterio se aplicara dentro del filtro LDAP, `CLS-019` tendría que conocer la tabla de categorías y la frontera de AD dejaría de ser solo lectura de AD.
+
+**Por qué el puerto devuelve `AtributosDeAd` y no `FichaDeEmpleado`.** El puerto entrega lo que AD tiene, con sus huecos. La ficha es la proyección de eso más la categoría que solo el portal posee. Si el puerto devolviera fichas, tendría que leer la base del portal y `CLS-019` dejaría de ser un adaptador para convertirse en un segundo servicio de directorio.
+
+### Portal.News «COMP-005» — el ciclo editorial y la bandera manual
+
+```plantuml
+@startuml
+title Portal.News «COMP-005» - ciclo editorial y destacado manual con firma completa (FR-004 a FR-008, ADR-006)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Servicio de aplicacion" {
+  class "CLS-022 ServicioEditorial\nimplementa INT-003" as S <<service>> {
+    - unidad : IUnidadDeTrabajo
+    - noticias : INoticiasAlmacen
+    - auditoria : IRegistroDeAuditoria
+    - sesion : ISesionDeUsuario
+    + PublicadasAsync(categoria : CategoriaDeNoticia?, ct) : Task<IReadOnlyList<Noticia>>
+    + DestacadaAsync(ct) : Task<Noticia?>
+    + PublicarAsync(borrador : BorradorDeNoticia, ct) : Task<ResultadoEditorial>
+    + EditarAsync(id : Guid, borrador : BorradorDeNoticia, ct) : Task<ResultadoEditorial>
+    + DespublicarAsync(id : Guid, ct) : Task<ResultadoEditorial>
+  }
+}
+
+package "Reglas editoriales - lo que la firma tiene que impedir" {
+  class "CLS-023 ValidadorDeNoticia" as V <<domain>> {
+    + {static} Validar(borrador : BorradorDeNoticia) : IReadOnlyList<CampoInvalido>
+    + {static} EsCategoriaDelCatalogo(valor : string) : bool
+  }
+
+  class "CLS-024 CatalogoDeCategorias" as K <<domain>> {
+    + {static} General : CategoriaDeNoticia
+    + {static} Rrhh : CategoriaDeNoticia
+    + {static} Informatica : CategoriaDeNoticia
+    + {static} Eventos : CategoriaDeNoticia
+    + {static} Todos() : IReadOnlyList<CategoriaDeNoticia>
+  }
+
+  class "CLS-025 AplicadorDeDestacado" as D <<domain>> {
+    + {static} Resolver(borrador : BorradorDeNoticia, noticia : Noticia) : bool
+  }
+}
+
+package "Entidad del subsistema" {
+  class "CLS-026 Noticia" as N <<entity>> {
+    + Id : Guid
+    + Titulo : string
+    + Cuerpo : string
+    + Fecha : DateTimeOffset
+    + Categoria : CategoriaDeNoticia
+    + Destacada : bool
+    + Publicada : bool
+  }
+}
+
+S ..> V : valida el borrador
+S ..> K : comprueba el catalogo
+S ..> D : resuelve la bandera
+S ..> N : escribe
+V ..> K : contrasta
+D ..> N : lee y escribe la bandera
+
+note bottom of S
+  Las tres rutas de escritura abren la unidad de
+  trabajo, escriben el cambio y escriben su
+  RegistroDeAccion dentro de ella (SS-R-08,
+  ADR-004). PublicadasAsync y DestacadaAsync son
+  de solo lectura y no auditan.
+end note
+
+note bottom of K
+  El catalogo es CERRADO y lo fija el diseno
+  obligatorio (CON-019): General, RRHH, IT y
+  Eventos. Un quinto valor es un cambio de
+  alcance, no una decision de este subsistema.
+end note
+
+note bottom of D
+  El destacado es una bandera MANUAL: Resolver
+  devuelve lo que RRHH marco y nunca un valor
+  calculado. No hay «la mas reciente», ni «la mas
+  leida», ni caducidad (FR-008, SS-F-12). La
+  unicidad la impone el indice parcial, no esta
+  clase.
+end note
+
+note bottom of N
+  Despublicar pone Publicada = false y NUNCA borra
+  la fila (FR-007, SS-F-10): el registro es la
+  prueba de lo que se publico y cuando. El portal
+  no tiene accion de borrado ni proceso de purga.
+end note
+
+note bottom of V
+  La validacion es la MISMA al publicar y al
+  editar: si editar validara menos, una noticia
+  correcta quedaria con un cuerpo vacio por la
+  puerta de atras (SS-F-09).
+end note
+@enduml
+```
+
+| Operación | Precondición | Postcondición | Qué NO hace |
+|---|---|---|---|
+| `PublicadasAsync` | Sesión válida | Las publicadas ordenadas por fecha descendente, filtradas por categoría si se pidió | No pagina ni archiva: el alcance no declara archivo |
+| `DestacadaAsync` | — | La que lleva la bandera, o `null` | No elige por ningún criterio ni caducidad |
+| `PublicarAsync` | Nivel `Rrhh`; validación superada | La noticia publicada, la bandera resuelta y un `RegistroDeAccion` | No promociona ninguna otra al marcar |
+| `EditarAsync` | Nivel `Rrhh`; la noticia existe y está publicada | El contenido nuevo y **un registro propio de esta edición** | No admite editar una despublicada y no sobrescribe el registro anterior |
+| `DespublicarAsync` | Nivel `Rrhh`; la noticia está publicada | `Publicada = false` y un `RegistroDeAccion` | No borra la fila y no promociona la siguiente |
+
+**Por qué `CLS-025` existe cuando la unicidad la impone el esquema.** `Resolver` decide solo una cosa: qué valor toma la bandera de **esta** noticia al publicarla o editarla. La propiedad «como mucho un banner» no la decide esta clase —la impone el índice parcial de `CLS-037`— y esa separación es la que se sostiene: si la unicidad viviera aquí, dos administradores publicando a la vez dejarían dos banderas y el banner elegiría una por orden de lectura, que es la regla automática que `SS-F-12` prohíbe.
+
+### Portal.Audit «COMP-006» — dos formas de registro y dos operaciones
+
+```plantuml
+@startuml
+title Portal.Audit «COMP-006» - dos formas de registro y dos operaciones, nunca una con campos anulables (NFR-003, ADR-004, R006)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Servicio de aplicacion - recibe lo que se le pasa, no consulta a nadie" {
+  class "CLS-027 ServicioDeAuditoria\nimplementa INT-005" as S <<service>> {
+    - registros : IRegistrosDeAuditoria
+    - reloj : TimeProvider
+    + RegistrarAccionAsync(accion : AccionAuditada, ct) : Task
+    + RegistrarCorreccionDeFichajeAsync(correccion : DatosDeCorreccionAuditada, ct) : Task
+  }
+}
+
+package "Los dos tipos de registro - son dos y no uno" {
+  class "CLS-028 RegistroDeAccion" as A <<entity>> {
+    + Id : Guid
+    + Actor : IdDeAd
+    + InstanteActo : DateTimeOffset
+    + Accion : TipoDeAccionAuditada
+    + ElementoAfectado : Guid
+  }
+
+  class "CLS-029 RegistroDeCorreccionDeFichaje" as C <<entity>> {
+    + Id : Guid
+    + Actor : IdDeAd
+    + InstanteActo : DateTimeOffset
+    + MarcaAfectada : Guid
+    + ValorAnterior : string
+    + Motivo : string
+  }
+}
+
+enum "TipoDeAccionAuditada" as T {
+  Publicar
+  Editar
+  Despublicar
+  CambiarCategoria
+}
+
+S ..> A : escribe en las cuatro comunes
+S ..> C : escribe solo en la correccion
+A ..> T : usa
+
+note bottom of S
+  Dos operaciones y no una con parametros
+  opcionales: con una sola firma, pasar un motivo
+  al publicar una noticia compilaria y el rastro
+  llevaria un campo que NFR-003 reserva a otra
+  accion. Con dos, el error no se puede escribir.
+end note
+
+note bottom of A
+  Cuatro acciones, ni cinco ni seis: publicar,
+  editar, despublicar y cambiar la categoria de un
+  trabajador. NO lleva valor anterior ni motivo.
+  Un fichaje normal no produce ninguno de los dos
+  tipos (SS-F-08, ADR-004).
+end note
+
+note bottom of C
+  Tipo propio y no RegistroDeAccion con dos
+  columnas vacias: son los dos unicos campos que
+  NFR-003 reserva a la correccion de un fichaje
+  (R006, ADR-004). ValorAnterior y Motivo son
+  string no anulable.
+end note
+
+note as N1
+  Este subsistema no depende de ningun modulo de
+  dominio: recibe el registro ya construido
+  (regla 4). Si dependiera de ellos, cada uno se
+  auditaria a su manera y reapareceria el molde
+  unico que ADR-004 evita.
+end note
+@enduml
+```
+
+| Operación | Precondición | Postcondición | Qué NO hace |
+|---|---|---|---|
+| `RegistrarAccionAsync` | Se invoca dentro de la unidad de trabajo del subsistema que actúa | Un `RegistroDeAccion` con autor, instante, acción y elemento | No lleva valor anterior ni motivo |
+| `RegistrarCorreccionDeFichajeAsync` | Se invoca desde `CorregirAsync`, dentro de su transacción | Un `RegistroDeCorreccionDeFichaje` con los seis campos de `NFR-003` | No registra acciones editoriales: es el otro tipo |
+
+**La consecuencia que el Implementer no puede saltarse.** `CLS-027` no abre su propia transacción. Escribe sobre la unidad de trabajo que le pasa el subsistema de dominio que lo invoca, y por eso la acción auditada y su rastro son atómicos (`SS-R-08`). Un `ServicioDeAuditoria` que se abriera su transacción compilaría, pasaría la prueba de camino feliz y rompería la propiedad que `ADR-004` fijó en cuanto la segunda escritura fallara.
+
 ## Boundary Classes and Navigation Map
 La navegación del portal y los patrones de interfaz que todo rol implementa. Esta sección es el artefacto de coordinación de la capa visual: el Designer detalla las clases contra él, el Implementer construye contra él y el Technical Writer documenta contra él. Un patrón se publica una vez y no se re-publica cada iteración mientras no aparezca uno nuevo.
 
