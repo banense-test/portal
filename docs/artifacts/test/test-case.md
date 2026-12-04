@@ -574,26 +574,28 @@ end note
 
 ### Rango de riesgo de cada grupo de ideas
 
-Dieciséis grupos, ordenados por exposición. La columna «Aterriza en» nombra el `TC-NNN` que el Test Designer registró para el requisito de destino; ninguno de esos identificadores se acuña ni se renumera aquí. La exposición es el producto de las dos columnas anteriores.
+Dieciséis grupos, ordenados por exposición descendente y sin saltos de orden. La columna «Aterriza en» nombra el `TC-NNN` que el Test Designer registró para el requisito de destino; ninguno de esos identificadores se acuña ni se renumera aquí. La exposición es el producto de las dos columnas anteriores.
 
 | Rango | Grupo de ideas | P | I | Exp. | Aterriza en | Falla silenciosa que persigue |
 |---|---|---|---|---|---|---|
 | 1 | El nivel de permiso se obtiene de una fuente que el cliente controla | 5 | 5 | 25 | TC-057 | Un valor escrito en la petición resuelve hacia «RRHH»: ninguna pantalla lo delata y todas las rutas de RRHH quedan abiertas |
-| 2 | Las cuatro propiedades de AC-005 con la red caída | 4 | 5 | 20 | TC-004, TC-005, TC-006, TC-007, TC-008 | La marca duplicada, la hora de reconexión y el hueco por techo agotado no se ven en pantalla |
+| 2 | Las cuatro propiedades de AC-005 con la red caída | 4 | 5 | 20 | TC-004, TC-005, TC-006, TC-007, TC-008 | La marca duplicada, la hora de reonexión y el hueco por techo agotado no se ven en pantalla |
 | 3 | La marca lleva la hora del clic y no la de recepción | 4 | 4 | 16 | TC-004, TC-006 | Una marca sellada por el servidor parece una marca válida y registra algo que no ocurrió |
 | 4 | No hay rastro donde NFR-003 no lo pide, y es íntegro donde sí | 4 | 4 | 16 | TC-009, TC-024, TC-033, TC-037, TC-040, TC-048 | Un registro de auditoría de más no rompe ninguna pantalla; uno de menos tampoco |
 | 5 | Un empleado no alcanza los datos ni las acciones de otro | 4 | 4 | 16 | TC-013, TC-026, TC-051 | La pantalla acota y el dominio no: el defecto solo aparece llamando al servicio |
-| 6 | La acción auditada y su rastro son atómicos | 3 | 5 | 15 | TC-023 | La acción ocurre y el rastro no queda, o el rastro queda de una acción que se revirtió |
-| 7 | El dato del empleado se proyecta y nunca se copia | 3 | 4 | 12 | TC-016, TC-017, TC-050 | Una copia silenciosa sirve datos viejos y el directorio parece correcto hasta que alguien cambia un teléfono |
-| 8 | «Sin red», «sin resultados» y «sin datos» no se confunden | 4 | 3 | 12 | TC-018, TC-019, TC-022, TC-028 a TC-032 | Un directorio vacío y un AD caído se ven igual: el actor lee «no hay compañeros» |
-| 9 | La ventana del mes y la hora repetida de octubre | 3 | 3 | 9 | TC-044, TC-045, TC-047 | Una ventana calculada en UTC pierde la última hora del mes y el CSV parece completo |
-| 10 | Un clic es un acto: ni se pierde ni se duplica | 3 | 3 | 9 | TC-005, TC-011 | Dos clics se leen como uno, o uno como dos |
-| 11 | Un solo banner, y su ausencia es un estado legítimo | 3 | 3 | 9 | TC-034, TC-038, TC-041 | Dos noticias marcadas a la vez, o el banner promocionando la siguiente sin que RRHH la marcara |
-| 12 | Primer uso sin ayuda: AC-001 y SS-U-10 | 4 | 4 | 16 | — (hueco) | El empleado duda y el criterio falla en una ejecución que ningún caso registra |
+| 6 | Primer uso sin ayuda: AC-001 y SS-U-10 | 4 | 4 | 16 | — (`Coverage Gaps` #1) | El empleado duda y alguien del equipo explica: el criterio falla y la ejecución se anota como completada |
+| 7 | La acción auditada y su rastro son atómicos | 3 | 5 | 15 | TC-023 (solo UC-009) | La acción ocurre y el rastro no queda, o el rastro queda de una acción que se revirtió |
+| 8 | El dato del empleado se proyecta y nunca se copia | 3 | 4 | 12 | TC-016, TC-017, TC-050 | Una copia silenciosa sirve datos viejos y el directorio parece correcto hasta que alguien cambia un teléfono |
+| 9 | «Sin red», «sin resultados» y «sin datos» no se confunden | 4 | 3 | 12 | TC-018, TC-019, TC-022, TC-028 a TC-032 | Un directorio vacío y un AD caído se ven igual: el actor lee «no hay compañeros» |
+| 10 | La ventana del mes y la hora repetida de octubre | 3 | 3 | 9 | TC-044, TC-045, TC-047 | Una ventana calculada en UTC pierde la última hora del mes y el CSV parece completo |
+| 11 | Un clic es un acto: ni se pierde ni se duplica | 3 | 3 | 9 | TC-005, TC-011 | Dos clics se leen como uno, o uno como dos |
+| 12 | Un solo banner, y su ausencia es un estado legítimo | 3 | 3 | 9 | TC-034, TC-038, TC-041 | Dos noticias marcadas a la vez, o el banner promocionando la siguiente sin que RRHH la marcara |
 | 13 | La validación rechaza lo vacío y no inventa límites | 3 | 2 | 6 | TC-035, TC-039 | Un límite de longitud que nadie declaró rechaza el comunicado largo de RRHH |
 | 14 | La categoría admite vacío y no es un permiso | 2 | 3 | 6 | TC-049, TC-050, TC-051 | Una regla que lea la categoría para decidir algo pasa todos los demás casos |
 | 15 | La capa visual implementa el diseño y sus cuatro propiedades | 3 | 2 | 6 | TC-054 | El portal funciona y no se reconoce el diseño obligatorio |
 | 16 | Un mes sin marcas es un resultado y no un error | 2 | 2 | 4 | TC-045 | Un CSV sin filas se rinde como fallo de la exportación |
+
+**El grupo 6 tiene un `TC-NNN` vacío y eso es el hallazgo, no un hueco de la tabla.** El primer uso sin ayuda es el criterio que decide AC-001 y su exposición —16, empatada con los grupos 3, 4 y 5— lo pone por delante de la atomicidad del rastro. No tiene caso, y `AC-001` no tiene ninguna arista `Tests` en el grafo: es el único de los cinco criterios de aceptación en esa situación. `TC-055` ejerce AC-004, que es la adopción sobre 200 empleados y no la ejecución sin ayuda de `SS-U-10`.
 
 ### Cobertura de ideas por requisito declarado
 
