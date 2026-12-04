@@ -285,3 +285,10 @@ El caso de prueba de la noche del cambio de hora —dos marcas en la hora repeti
 | R006 | — | DependsOn | UC-005, UC-006, UC-007, UC-009, UC-010 |
 | R007 | — | DependsOn | UC-008 |
 | R008 | — | DependsOn | UC-002, UC-003 |
+| R009 | — | DependsOn | UC-001, UC-003, UC-009 |
+| R010 | — | DependsOn | UC-005, UC-009, UC-010 |
+
+**R009 y R010 trazan a los casos de uso cuya primera ejecución depende de lo que cada uno evita.** R009 —el arnés— condiciona la prueba de los tres casos de uso arquitectónicamente significativos que esta fase ejecuta: UC-001, UC-003 y UC-009 no se pueden verificar si el emisor OIDC de prueba, el directorio de prueba o el proyecto de prueba no están en pie. R010 —la lectura cruzada del Design Model— condiciona los tres casos de uso cuyas clases de entidad y formas de auditoría ese documento fija: UC-005 y UC-010 por las rutas auditadas de noticia y de categoría, y UC-009 por la segunda forma de auditoría.
+
+**R006 y R007 conservan sus aristas aunque su causa esté eliminada.** Un riesgo retirado sale de la exposición y su fila sigue en este registro porque el retiro cita el artefacto que lo retiró; sus aristas nombran los casos de uso cuya prueba demuestra que la decisión se implementó. La prueba sigue en el alcance: lo que desapareció es el riesgo, no la cobertura.
+
