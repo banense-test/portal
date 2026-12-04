@@ -33,11 +33,11 @@
 
 ### Cobertura de ideas por requisito declarado
 
-Todos los requisitos declarados y los cinco criterios de aceptación tienen al menos un `TC-NNN` con arista `Tests` hacia ellos, y ninguna idea de riesgo alto o medio queda sin caso: las siete que este documento enumeraba como hueco se han acuñado como `TC-058` a `TC-064`. Eso no dice que el caso se haya ejecutado. El diagrama separa las tres cosas: lo que tiene veredicto, lo que falla, y lo que está diseñado y espera su pieza.
+Todos los requisitos declarados y los cinco criterios de aceptación tienen al menos un `TC-NNN` con arista `Tests` hacia ellos, y ninguna idea de riesgo alto o medio queda sin caso. Eso no dice que el caso se haya ejecutado. El diagrama separa las cuatro cosas: lo que tiene veredicto y pasa, lo que falla, lo que está bloqueado por una pieza, y lo que está diseñado y sin intentar.
 
 ```plantuml
 @startuml
-title Cobertura de requisitos declarados - todo requisito y todo criterio tiene caso, y los siete huecos quedan cerrados por TC-058 a TC-064
+title Cobertura de requisitos declarados - todo requisito y todo criterio tiene caso, y donde esta cada uno hoy
 
 hide empty members
 skinparam shadowing false
@@ -46,73 +46,63 @@ skinparam packageStyle rectangle
 skinparam classBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
 
-package "Cubierto y con veredicto - TC-001 a TC-057" {
+package "Pass - la falla perseguida se observo ausente" {
   class "UC-001 Fichar\nTC-001 TC-002 TC-009 TC-011" as U1
-  class "AC-001\nTC-001 la secuencia completa\nTC-055 el primer uso sin ayuda" as A1
-  class "UC-003 Directorio\nTC-016 a TC-022" as U3
-  class "UC-004 Consultar\nTC-012 TC-014 TC-015" as U4
+  class "AC-005 cola de reintento\nTC-004 TC-005 TC-006 TC-007 TC-008" as A5
+  class "UC-004 Consultar\nTC-012 TC-013" as U4
+  class "UC-003 Directorio\nTC-016 TC-017 TC-020" as U3
   class "UC-008 Informe CSV\nTC-044 TC-045 TC-047" as U8
-  class "UC-010 Categoria\nTC-048 TC-049 TC-050" as U10
-  class "AC-002 TC-036 · AC-003 TC-021\nAC-004 TC-055 · AC-005 TC-004 a TC-008" as A2A5
+  class "UC-009 y UC-010\nTC-023 TC-024 TC-026\nTC-048 TC-049 TC-050 TC-051 TC-052" as U9
+  class "Identidad\nTC-057" as ID
 }
 
-package "Cuatro casos que fallan - el defecto tiene issue" {
-  class "TC-013 acotacion por dueno\nIssue #6" as F1
-  class "TC-025 y TC-052 empleado\ninexistente - Issue #7" as F2
-  class "TC-057 privilegio desde\ncabecera - Issue #4" as F3
+package "Fail - el defecto tiene issue" {
+  class "TC-025 corregir no resuelve\nel empleado en AD\nIssue #11" as F1
+  class "TC-060 el nivel escala con\nPORTAL-RRHH\nIssue #10" as F2
+  class "TC-065 la audiencia del token\nno se comprueba\nIssue #4" as F3
 }
 
-package "Los siete huecos, cada uno con su caso nuevo" {
-  class "TC-058 atomicidad en las\ncuatro rutas restantes" as G1
-  class "TC-059 proyeccion frente\na copia silenciosa" as G2
-  class "TC-060 variantes del claim\nde nivel" as G3
-  class "TC-061 recarga con pulsacion\npendiente" as G4
-  class "TC-062 destacado concurrente" as G5
-  class "TC-063 formula al abrir el CSV" as G6
-  class "TC-064 tres vacios de noticias" as G7
+package "Blocked - falta la pieza que el caso nombra" {
+  class "Medicion en navegador\nTC-003 TC-010 TC-021" as B1
+  class "Capa visual sin prueba\nTC-018 TC-019 TC-022 TC-054" as B2
+  class "Rutas de RRHH y sesion\nTC-014 TC-015 TC-046 TC-053 TC-056" as B3
+  class "Molde unico y primer uso\nTC-027 TC-055" as B4
+  class "Noticias: el modulo existe,\nfalta el guion\nTC-028 a TC-043" as B5
 }
 
-class "Requirement NFR-001\nTC-003 TC-010" as P1
-class "Requirement NFR-003\nTC-009 TC-024 TC-027\nTC-033 TC-037 TC-040 TC-048" as N3
-class "Requirement CON-004\nTC-056 TC-057" as C4
-class "Sin veredicto: disenados en esta\npasada, su veredicto es del Test\nEvaluation Summary de la iteracion\nen que su pieza exista" as NEW
+package "Disenado sin veredicto" {
+  class "TC-058 TC-059 TC-061\nTC-062 TC-063 TC-064" as D
+}
 
-U1 --> A1 : el criterio se ejerce en dos\ncasos de su flujo, no en uno propio
-U4 --> F1
-U10 --> F2
-F3 --> G3 : el origen se corrige,\nel hueco sigue
-N3 --> G1
-G5 --> N3
-G2 --> U3
-G4 --> U1
-G6 --> U8
-G7 --> U3
-G1 --> NEW
-G2 --> NEW
-G3 --> NEW
-G4 --> NEW
-G5 --> NEW
-G6 --> NEW
-G7 --> NEW
+class "Requirement NFR-001\nTC-003 TC-010\nninguna medida" as P1
+class "Requirement NFR-003\nsiete casos, cinco Pass\nTC-058 disenado" as N3
+class "Requirement CON-004\nTC-056 TC-057 TC-060 TC-065\ndos Fall" as C4
 
-note right of G4
-  TC-061: la forma que toma el fallo de
-  AC-005 que ningun caso de TC-004 a TC-008
-  ejerce. La pulsacion desaparece y el techo
-  de cinco minutos se consume sin reintentar.
+U1 --> A5 : AC-005 salio del bloqueo\ncon la cola separada de la pagina
+F2 --> F3 : dos defensas del mismo canal,\ncorregir una no corrige la otra
+F1 --> B3 : el defecto se leeria\nen la pantalla de correccion
+B5 --> D : el guion de noticias\nes lo unico que falta
+
+note right of A5
+  No se pierde con el corte, conserva el
+  instante del clic, no duplica con la misma
+  clave y cesa al agotar los cinco minutos:
+  las cuatro propiedades, ejercidas por
+  separado y sin red real.
 end note
 
-note bottom of A1
-  AC-001 no es un proceso: es una propiedad
-  del flujo de UC-001. Un TC propio inventaria
-  un escenario que el modelo no declara.
+note bottom of B5
+  Portal.News esta en el arbol. El bloqueo
+  cambio de causa: ya no falta el incremento,
+  falta el guion de UC-002 y del ciclo
+  editorial, y su dueno es el Tester.
 end note
 @enduml
 ```
 
-**Los cinco criterios de aceptación, con el caso que los ejerce.** `AC-001` → `TC-001` y `TC-055` (ver «Por qué AC-001 no tiene un caso propio»); `AC-002` → `TC-036`; `AC-003` → `TC-021`; `AC-004` → `TC-055`; `AC-005` → `TC-004` a `TC-008` y `TC-061`. Tener el caso no es haberlo pasado: de los ocho casos que ejercen criterios de aceptación, solo `TC-001` pasó, y lo hizo en el dominio; los demás están Blocked o diseñados, cada uno por la pieza que el catálogo nombra.
+**Los cinco criterios de aceptación, con el caso que los ejerce.** `AC-001` → `TC-001` y `TC-055` (ver «Por qué AC-001 no tiene un caso propio»); `AC-002` → `TC-036`; `AC-003` → `TC-021`; `AC-004` → `TC-055`; `AC-005` → `TC-004` a `TC-008` y `TC-061`. Tener el caso no es haberlo pasado: de los dos que ejercen criterios de aceptación y pasan, `TC-001` ejerce la mitad de dominio de `AC-001`, y `AC-005` ejerce sus cuatro propiedades con sustitutos y no con la red del puesto de trabajo.
 
-**Un `TC-NNN` con arista es cobertura declarada, no cobertura ejecutada.** Los 64 casos tienen su arista; 22 se ejecutaron. Los 19 Blocked y los 7 diseñados conservan su idea y su destino.
+**Un `TC-NNN` con arista es cobertura declarada, no cobertura ejecutada.** Los 65 casos tienen su arista; 28 tienen veredicto.
 
 ### Por qué AC-001 no tiene un caso propio
 
