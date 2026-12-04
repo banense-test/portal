@@ -3716,6 +3716,165 @@ end note
 
 **Por qué la guarda es una clase de control y no un atributo de la página.** Cuatro page models comprueban lo mismo con dos niveles y un solo grupo de AD (`CLS-010`). Repetir la comprobación en cada uno da cuatro sitios donde el nivel puede cambiar de criterio; una clase con una operación da uno, y la prueba de que un empleado no alcanza una operación de RRHH es una llamada.
 
+### Flujos de interacción del empleado — UC-001 y UC-002
+
+Los dos flujos que el empleado ejecuta en su primer uso y que `AC-001`, `AC-004` y `AC-003` miden. `UC-003` y `UC-010` ya están modelados paso a paso en «El directorio: de una lectura de AD a una raya en pantalla», más arriba en esta sección: no se repiten aquí.
+
+**UC-001 — fichar, con el reintento de hasta cinco minutos.** El carril del empleado, el de la página y el de la cola de reintento. La rama de red es la que `AC-005` mide y la que ninguna prueba de camino feliz toca.
+
+```plantuml
+@startuml
+title Flujo de interaccion de UC-001 - fichar con el reintento de hasta 5 minutos (FR-001, FR-011, CON-021, CON-022, AC-005, SS-U-06)
+
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+skinparam swimlaneWidth 220
+
+|Empleado|
+start
+:abre el portal;
+|#EAF3F8|PaginaPrincipal\nCLS-040 / CLS-001|
+:OnGetAsync -> EstadoDelDiaAsync;
+:renderiza la tarjeta con UN boton:\n«Fichar Entrada» o «Fichar Salida» segun el dia\n(SS-U-06; el texto lo fija el render, no el script);
+|Empleado|
+:pulsa el boton;
+|PaginaPrincipal\nCLS-040 / CLS-001|
+:sella el instante de la pulsacion en el cliente\ny genera la clave de idempotencia (CON-021);
+:invoca ColaDeReintento.Encolar(pulsacion);
+|ColaDeReintento\nCLS-008|
+:guarda la pulsacion en localStorage\ncon instanteDeCaducidad = pulsado + 5 min;
+:POST FicharAsync(tipo, instantePulsado, clave);
+|ServicioDeFichajes\nCLS-011 / INT-002|
+if (el tipo es el esperado del dia?) then (no)
+  :SecuenciaInvalidaException;
+  |PaginaPrincipal\nCLS-040 / CLS-001|
+  :muestra el estado en la propia tarjeta\ncon el boton que corresponde hoy;
+  stop
+else (si)
+  if (ya existe la clave o ya hay una marca\nde ese tipo en el dia local?) then (si)
+    :devuelve la marca YA guardada,\ncon EsReintento = true;
+  else (no)
+    :inserta la marca con el instante recibido\n(no sella la recepcion);
+  endif
+endif
+
+|ColaDeReintento\nCLS-008|
+if (la respuesta llego?) then (si)
+  :Borra() la pulsacion de localStorage;
+  |PaginaPrincipal\nCLS-040 / CLS-001|
+  :confirma en la tarjeta con la hora registrada;\nla tarjeta pasa a mostrar el boton contrario;
+  |Empleado|
+  :ve la confirmacion y sabe que quedo registrado;
+  stop
+else (no, corte de red)
+  :la pulsacion SIGUE en localStorage;
+  note right
+    No se copia nada mas en local: solo esta
+    pulsacion y su clave (FR-011, CON-022).
+    El directorio y las noticias no cachean
+    nada y muestran su aviso (FR-012, SS-U-07).
+  end note
+  if (quedan menos de 5 min\ndesde la pulsacion?) then (si)
+    :reintenta el MISMO par\n(instantePulsado, clave);
+    |ServicioDeFichajes\nCLS-011 / INT-002|
+    :el indice unico de la clave arbitra:\nun reintento nunca crea una segunda marca (AC-005);
+    |ColaDeReintento\nCLS-008|
+    :vuelve a evaluar la respuesta;
+  else (no, techo alcanzado)
+    :deja de reintentar y borra la pulsacion;
+    |PaginaPrincipal\nCLS-040 / CLS-001|
+    :muestra la banda de reintento cesado:\n«No se pudo registrar. Comunique el fichaje a RRHH»;
+    note right
+      El portal NO rellena la salida por su cuenta
+      (SS-R-10): pasados 5 minutos resolverlo es
+      tarea manual de RRHH (CON-022).
+    end note
+    |Empleado|
+    :acude a RRHH;
+    stop
+  endif
+endif
+@enduml
+```
+
+**La decisión de interfaz que este flujo fija.** La confirmación se dibuja **en la tarjeta donde se pulsó**, no en un aviso flotante: un mensaje que desaparece deja al empleado sin saber si quedó registrado, y es exactamente lo que `AC-001` prohíbe por la vía de la duda. El estado «reintentando» es la banda persistente de la propia tarjeta y no una notificación transitoria, porque dura hasta cinco minutos.
+
+**Lo que el script no decide.** El texto y el color del botón los fija el render con el estado del día que sirvió el page model (`SS-U-06`). Si el script pudiera cambiar qué botón se ve, el actor tendría dos verdades sobre su propio estado y el flujo dejaría de ser verificable.
+
+**UC-002 — leer noticias, filtrar y distinguir los tres vacíos.** El flujo que `SS-U-13` existe para fijar. Los tres estados vacíos tienen textos y acciones distintos porque significan cosas distintas.
+
+```plantuml
+@startuml
+title Flujo de interaccion de UC-002 - leer noticias, filtrar por categoria y distinguir «sin red» de «sin noticias» (FR-004, FR-012, SS-U-07, SS-U-09, SS-U-13, SS-F-13)
+
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+skinparam swimlaneWidth 230
+
+|Empleado|
+start
+:abre el portal o pulsa «Noticias»;
+|#EAF3F8|CLS-042 PaginaNoticias\n+ CLS-002 NoticiasPageModel|
+:OnGetAsync(categoria = null);
+|ServicioEditorial\nCLS-022 / INT-003|
+:DestacadaAsync() y PublicadasAsync(null);
+|CLS-042 PaginaNoticias\n+ CLS-002 NoticiasPageModel|
+if (la llamada llego?) then (no)
+  :renderiza AvisoSinConexion\n«Sin conexion. Vuelve a intentarlo.» con reintentar;
+  note right
+    Unico estado vacio por red caida (SS-U-07,
+    SS-U-13). No cachea nada: no hay PWA ni
+    service worker (FR-012).
+  end note
+  |Empleado|
+  :distingue «no hay red» de «no hay noticias»;
+  stop
+else (si)
+  if (hay noticia con la bandera?) then (si)
+    :dibuja BannerDestacada arriba con esa noticia;
+  else (no)
+    :NO dibuja la region del banner:\nni vacia ni con borde (SS-U-09);
+  endif
+  if (hay noticias publicadas?) then (si)
+    :dibuja la lista por fecha descendente\ncon su categoria a la vista (SS-F-13: sin archivo);
+  else (no)
+    :dibuja el estado vacio por ausencia real:\n«Todavia no hay noticias publicadas»;
+    note right
+      Tres estados vacios distintos y ninguna otra
+      pantalla los comparte: red, ausencia real y
+      filtro sin coincidencias. Fundir dos de ellos
+      en una sola apariencia es el defecto que
+      SS-U-13 existe para impedir.
+    end note
+  endif
+endif
+|Empleado|
+:elige una categoria del filtro\n(General, RRHH, IT, Eventos);
+|CLS-042 PaginaNoticias\n+ CLS-002 NoticiasPageModel|
+:OnGetAsync(categoria);
+:PublicadasAsync(categoria);
+if (hay coincidencias?) then (si)
+  :dibuja la lista filtrada;
+  |Empleado|
+  :lee la noticia que buscaba;
+  stop
+else (no)
+  :dibuja el estado vacio por filtro:\n«No hay noticias en <categoria>» con «ver todas»;
+  |Empleado|
+  :sabe que el filtro no tiene resultados\ny vuelve a la lista completa;
+  stop
+endif
+@enduml
+```
+
+**La regla de interfaz que este flujo fija y que el Implementer más rompe.** La región del banner **no se dibuja** cuando no hay destacada: no se dibuja vacía, ni con borde, ni con un texto de relleno. Un hueco con un contorno se lee como un fallo de carga, no como «RRHH no ha destacado ninguna», y `SS-U-09` lo prohíbe expresamente. La segunda regla es que el estado vacío por filtro ofrece «ver todas» como acción y el de red ofrece «reintentar»: son las dos únicas acciones que resuelven cada caso, y ninguna sirve para el otro.
+
+**El filtro no pagina ni archiva.** `SS-F-13` excluye el archivo: lo más nuevo primero más el filtro de categoría es toda la navegación. La lista es un recorrido del índice de fecha y el filtro se resuelve sobre él; una paginación sería navegación que el alcance no declara.
+
 ## Traceability
 Las familias `ACL-NNN`, `CLS-NNN`, `INT-NNN` y `SEQ-NNN` las declara este documento. La contribución de la capa visual no declara identificadores: nombra sus clases de trabajo y su correspondencia con los casos de uso está fijada por pantalla y por storyboard en el Use-Case Model, no por identificador.
 
