@@ -353,48 +353,70 @@ end note
 **Lo que esta lente no juzga, y por qué.** No rejuzga la arquitectura, el diseño, la especificación de casos de uso ni el código: cada uno tiene su lente y sus hallazgos constan con su dueño. La Iteration Assessment no se juzga desde aquí: su dueño la escribe en el punto de contacto posterior a esta revisión y su estado no es condición de la puerta. La pregunta fuera de ciclo sobre el día sin salida sigue fuera por decisión del stakeholder y esta revisión no la reabre.
 
 ### Code Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-**Un PR en la cola, y es la entrega completa del prototipo arquitectónico de la iteración.** La rama `feature/E1-R005` llegó con la etiqueta `ready-for-review` y sin PR: abrí el PR #1 contra `iteration/E1`, que es la base que el Integrator fusiona. El build del proyecto está en verde y el árbol de build del repositorio se descubre a sí mismo —`ci.yml` añade a la solución todo `*.csproj` que aparezca bajo `src/` o `tests/`—, de modo que las 50 rutas del diff entran en la compilación sin que ninguna quede fuera del árbol que la CI cubre. No hubo PR previo ni hallazgo previo de esta lente: el ledger del Implementation Model estaba vacío al abrir la revisión.
+Revisión de código del prototipo arquitectónico de Elaboración iteración 2, sobre el único pull request abierto del proyecto. El prototipo es código de producción evolutivo —no es desechable y pasa por la misma compuerta que una entrega de Construction— porque es el árbol sobre el que se apoya la línea base de arquitectura.
 
-**Las reglas que se aplican, y de dónde salen.** `docs/CONTRIBUTING.md` §4 fija las convenciones de código y de prueba y §5 la lista de once comprobaciones en su orden; las cinco reglas de dependencia de §4.3 y las tres unicidades de §4.6 son las que una revisión comprueba «sin leer el diseño». El Software Architecture Document aporta la vista de implementación (módulos, correspondencia uno a uno con los subsistemas, dirección de las dependencias) y el Design Model las 47 clases, las 11 interfaces y los mecanismos ya resueltos, que es contra lo que se mide la conformidad. El Iteration Plan aporta los criterios de salida E1 a E13 de la iteración y, en particular, E2 —el arnés de prueba— y E12 —nada de UC-002 a UC-008 ni de UC-010 en esta fase—.
+| Elemento | Qué se revisó |
+|---|---|
+| Pull request | #1 — `feature/E1-R005` → `iteration/E1`, Prototipo arquitectónico E1 |
+| Commit revisado | `26504f3e64ec17b9a8ea4c30f6c2d1379cfec589` |
+| CI | Ejecución `47315463973` sobre `.github/workflows/ci.yml`, conclusión success |
+| Árbol | 117 entradas: 55 bajo `src/`, 12 bajo `tests/`, más `.github/` y `docs/` |
+| Artefactos contra los que se contrasta | Software Architecture Document (vista de implementación, vista de despliegue, mecanismos), Design Model (INT-001 a INT-011, CLS-008, tokens de «Patrones de interfaz»), Iteration Plan (plan fino, criterios E1 a E15, tabla «Construction baselined») |
+| Reglas invocadas | `docs/CONTRIBUTING.md`, sobre todo las secciones 4.1 a 4.10 y la comprobación 5, que es el checklist de esta revisión |
+| Alcance declarado | FR-001 a FR-012, NFR-001 a NFR-003, CON-001 a CON-023, AC-001 a AC-005 |
 
-**Lo que el PR hace bien, y se dice porque también es evidencia.** El mecanismo que más fácil se rompe está intacto: `FicharAsync` recibe el instante y la clave como parámetros y no los genera ni los corrige —CON-021 y ADR-003 convertidos en firma—; el conflicto de la clave devuelve la marca guardada con su hora original en vez de un error; y la validación de la secuencia ocurre después del arbitraje, que es el orden que hace funcionar el reintento. `FicharAsync` no escribe auditoría y `CorregirAsync` sí, dentro de la unidad de trabajo, con la marca y el rastro confirmándose juntos. Las dos formas de auditoría son dos tipos y dos operaciones, con `ValorAnterior` y `Motivo` no anulables, y la migración `001` las separa en dos tablas con `NOT NULL`. Las tres unicidades de §4.6 están en el esquema como restricciones —`uq_marcas_clave_idempotencia`, `uq_marcas_dia_tipo`, el índice parcial `uqx_noticias_una_destacada`— y no como comentarios. El escapado RFC 4515 del filtro LDAP y el RFC 4180 del CSV son correctos. Nada se copia de AD a la base del portal: la tabla de categorías tiene dos columnas.
+**Checklist aplicado, y de dónde sale.** La comprobación 5 de `CONTRIBUTING.md` enumera once puntos y es el checklist de esta lente; se evalúan los once y cada hallazgo cita el punto que incumple. Los cinco primeros son de conformidad con el diseño y las reglas de dependencia; el sexto y el séptimo de dato y auditoría; el octavo de esquema; el noveno de capa visual; el décimo de CI; el undécimo de respaldo de lo que la entrega afirma. Se añade la cobertura de prueba de 4.10 —caja negra y caja blanca sobre cada rama— porque el criterio E2 del plan la exige para esta iteración.
+
+**Método, y por qué importa en una iteración de corrección.** Cada hallazgo previo se resolvió leyendo el fichero que nombraba y comprobando la corrección en su contenido, no aceptando el comentario que la anuncia. Tres casos lo justifican: `ServicioDeIdentidad` declara en su comentario de clase que la audiencia se valida y la línea siguiente la desactiva; `Fichajes.cshtml.cs` declara su propio residuo de conformidad en un `<para>`; y el Iteration Plan registra el cierre de claves que el árbol no ha cerrado. Un cierre leído del texto del propio artefacto habría dado los tres por buenos.
+
+**Lo que esta revisión no evalúa.** No emite veredicto de hito ni de fase —eso es del ReviewCoordinator y del stakeholder—, no sustituye la ejecución de la prueba —eso es del Tester, y `SS-R-09` prohíbe sustituirla por una lectura del código—, y no juzga los hallazgos de las otras tres lentes, que constan con su clave y su dueño en este mismo documento.
 
 ```plantuml
 @startuml
-title Matriz de cumplimiento - PR #1 contra las comprobaciones de docs/CONTRIBUTING.md seccion 5 y contra el Design Model
+title Alcance de la revision - que se leyo y que queda fuera de esta lente
 skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
 skinparam classBackgroundColor #F5F5F5
 
-class "PR #1\nfeature/E1-R005 -> iteration/E1\n50 ficheros, 4.117 lineas anadidas" as PR
-class "9 comprobaciones superadas" as OK
-class "7 comprobaciones no superadas" as KO
+package "Leido y contrastado por esta lente" {
+  class "PR #1 diff y arbol completo\n117 entradas" as L1
+  class "Software Architecture Document\nvista de implementacion, despliegue, mecanismos" as L2
+  class "Design Model\nINT-001 a INT-011, CLS-008, tokens de interfaz" as L3
+  class "Iteration Plan\nplan fino, E1 a E15, Construction baselined" as L4
+  class "CONTRIBUTING.md\nsecciones 4.1 a 4.10 y comprobacion 5" as L5
+  class "Codigo entregado\n14 ficheros leidos linea por linea" as L6
+}
 
-PR --> OK
-PR --> KO
+package "Fuera de esta lente" {
+  class "Veredicto de hito LCA\nReviewCoordinator y stakeholder" as O1
+  class "Ejecucion de la prueba\nTester y Test Evaluation Summary" as O2
+  class "Hallazgos de las otras tres lentes\nReviewer, Business, Management" as O3
+}
 
-legend bottom
-|= # |= Comprobacion |= Resultado |= Hallazgo |
-| 1 | Ejecuta la peticion aprobada y nada mas | SUPERA | - |
-| 2 | Conformidad con el SAD y el Design Model: clases, firmas y mecanismos | NO SUPERA | F1 F2 F3 F4 |
-| 3 | Las cinco reglas de dependencia de 4.3 | SUPERA | - |
-| 4 | Los cuatro paquetes anclados de 4.1 en su linea 10.0.0 | NO SUPERA | F3 |
-| 5 | Ningun valor de sistema real en codigo; configuracion con marcadores y arranque que falla si falta (CON-014, 4.9) | NO SUPERA | F4 |
-| 6 | Marca del cliente, reintento idempotente y conflicto que devuelve la marca original (CON-021, FR-011) | SUPERA | - |
-| 7 | Sin copia del dato del empleado y sin escritura en AD (CON-012, CON-013) | SUPERA | - |
-| 8 | Las dos formas de auditoria separadas y ninguna en la ruta de fichar (NFR-003, ADR-004) | SUPERA | - |
-| 9 | Las tres unicidades del esquema y el destacado manual (ADR-006) | SUPERA | - |
-| 10 | Instantes: timestamptz y exactamente dos puntos de conversion (4.5) | NO SUPERA | F7 |
-| 11 | La interfaz implementa el diseno obligatorio y el texto va en espanol (CON-019, CON-023) | NO SUPERA | F2 |
-| 12 | Cobertura de prueba doble, caja negra y caja blanca, sobre el codigo anadido | NO SUPERA | F5 |
-| 13 | Build y pruebas en verde en la CI, sin credenciales (CON-008) | SUPERA | - |
-| 14 | Todo fichero cambiado cae dentro del arbol de build (src/ y tests/) | SUPERA | - |
-| 15 | Trazabilidad a caso de uso y a riesgo | SUPERA | - |
-| 16 | Ninguna etapa de la iteracion adelanta trabajo de otra fase (criterio E12 del plan) | NO SUPERA | F9 |
-endlegend
+L1 --> L6
+L5 --> L6 : el checklist que se aplica
+L2 --> L6 : la vista que el grafo debe implementar
+L3 --> L6 : las firmas y los tokens
+L4 --> L6 : la frontera de iteracion
+
+note right of O2
+  SS-R-09 prohibe sustituir la ejecucion por
+  una lectura del codigo. Esta revision no lo
+  hace: no afirma que el incremento funcione,
+  solo que el codigo cumple o no las reglas.
+end note
+
+note bottom of L6
+  Cada cierre se comprobo en el fichero que el
+  hallazgo nombraba, no en el comentario que
+  anuncia la correccion. Tres artefactos de esta
+  entrega declaran un cierre que su contenido
+  desmiente.
+end note
 @enduml
-```
 
 ## Findings
 ### Reviewer lens
@@ -1183,6 +1205,9 @@ end note
 **El Minor.** `Implementation Model#F13` — la fila de `Ldap:AttributeMap` de `CONTRIBUTING 4.9` enumera cinco atributos y `MapaDeAtributosDeAd` exige siete, de modo que quien siga la tabla al pie de la letra deja el portal sin arrancar. El fallo es ruidoso y nombra la clave, así que no retiene nada. Dueño: Implementer.
 
 **Lo que sí cierra esta pasada, y contra el contenido.** `F1` — `Portal.Contracts` vuelve a ser hoja (INT-001 a INT-005), las cinco interfaces de persistencia viven en `Portal.Persistence` (INT-006 a INT-010), `Portal.News` existe con `ServicioEditorial`, y el SAD declara la raíz de composición como excepción explícita de la regla 1 con su razón escrita en ADR-001. `F2` — `_Layout.cshtml` con documento completo, `_ViewImports`, `_ViewStart` y `wwwroot/css/portal.css` con los tokens literales del diseño (`--brand-900: #0B3D5C`, `--accent: #17A398`, rejilla de 1120 px) y las cuatro propiedades de SS-U-15 implementadas en esa hoja. `F3` — el sustituto de identidad está retirado y no declara ningún tipo; `ServicioDeIdentidad` registra el manejador OIDC con PKCE y `MapInboundClaims = false`; `IdentidadDelPrincipal` lee el principal validado; y la prueba envía de hecho `X-Sustituto-Grupos: portal-rrhh` y exige nivel Empleado. `F4` — ningún nombre de atributo de AD es literal en código, `MapaDeAtributosDeAd` no tiene valores por defecto y `Validar()` falla nombrando el que falta, y `Program.cs` valida OIDC y LDAP antes de `Build()`. `F6` — `CompositorDeDias` recibe `DateOnly hoy` por parámetro y no consulta el reloj ambiente. `F7` — la vista pinta `fila.Entrada` y `fila.Salida` ya rendidos; la conversión vive en el page model con la zona inyectada. `F8` — `AlmacenDelPortal` y las cinco interfaces se registran con ámbito de petición, no como singleton compartido.
+
+## Findings
+
 
 ## Resolutions and Actions
 ### Reviewer lens
