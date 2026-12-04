@@ -8,15 +8,9 @@
 - **Veredicto de la iteración:** la arquitectura se sostiene en el dominio y no todavía en el borde de identidad. Tres casos fallan con su issue: `TC-025` (`Issue #11`), `TC-060` (`Issue #10`) y `TC-065` (`Issue #4`)
 
 ## Test Scope
-**Los cinco criterios de aceptación, con el caso que los ejerce.** `AC-001` → `TC-001` y `TC-055`; `AC-002` → `TC-036`; `AC-003` → `TC-021`; `AC-004` → `TC-055`; `AC-005` → `TC-004` a `TC-008` y `TC-061`. Tener el caso no es haberlo pasado.
+**Lo que tiene caso y lo que no, contado contra el grafo y no de memoria.** Los doce `FR-NNN`, los tres `NFR-NNN` y los cinco `AC-NNN` llevan arista `Tests`: 20 de 20. De las 23 `CON-NNN`, cinco declaran comportamiento observable y lo tienen —`CON-004`, `CON-012`, `CON-019`, `CON-021` y `CON-022`—, una lo declara sin tenerlo —`CON-006`— y las otras diecisiete no son materia de escenario: fijan tecnología, hosting, compatibilidad de navegador, idioma o una frontera operativa que se verifica por configuración del entorno y no por un caso. Decir que «todo requisito declarado tiene caso» sería falso y el grafo lo desmiente en la primera consulta.
 
-**Un `TC-NNN` con arista es cobertura declarada, no cobertura ejecutada.** Los 65 casos tienen su arista; 29 tienen veredicto.
-
-**De las seis `CON-NNN` que declaran comportamiento observable, cinco tienen caso y una no.** `CON-004` → `TC-056`, `TC-057`, `TC-060` y `TC-065`; `CON-012` → `TC-050` y `TC-059`; `CON-019` → `TC-054`; `CON-021` → `TC-004` y `TC-047`; `CON-022` → `TC-007`. `CON-006` —el directorio se lee directamente de AD por LDAP, que no es un directorio que consultar en Keycloak— **no tiene ningún caso con arista `Tests`**, y su ausencia es la misma que la del grupo de rango 3: el escalón de la lectura del atributo.
-
-**La idea de riesgo alto que no tiene caso se declara en vez de contarse como cubierta.** `CLS-018` traduce el nombre de atributo y `CLS-019` lee el directorio; ningún fichero de `tests/Portal.Tests` toca ninguno de los dos, y no existe `TC-NNN` que los ejerza. Su especificación completa está en `### Coverage Gaps` —precondición, entrada, resultado esperado, criterio de paso, criterio de fallo y punto de observación— para que se convierta en caso sin volver a analizarla. Contarla entre las cubiertas porque `TC-017` construye un hueco de puesto y extensión sería el error que esa fila evita: `TC-017` construye el hueco en el campo de la ficha, un escalón después de donde la falla se produce, y `CON-006` no gana su arista por él.
-
-**Las diecisiete `CON-NNN` restantes no son materia de escenario.** Fijan tecnología, hosting, compatibilidad de navegador, idioma, o una frontera operativa que se verifica por configuración del entorno —`CON-008` la CI, `CON-014` los sustitutos, `CON-020` la copia de seguridad—. Ninguna se cuenta como cubierta por un caso ni se reclama como hueco: no declaran comportamiento que un escenario pueda observar.
+**Y la que no lo tiene es la que más pesa.** `CON-006` enuncia que el directorio se lee de AD por LDAP; el escalón donde esa lectura ocurre —`CLS-018` traduciendo el nombre de atributo, `CLS-019` leyendo— no lo ejerce ningún fichero de prueba, y es donde R001 se manifiesta. Por eso su especificación está en `### Coverage Gaps` en vez de contarse como cubierta por los casos que ejercen la proyección.
 
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
