@@ -1960,25 +1960,31 @@ end note
 **Ninguna duda consecuente abierta desde esta lente.** El alcance y los objetivos fueron confirmados por el stakeholder y FR-011 y FR-012 fueron confirmados como requisitos suyos; ningún hallazgo de este hito ha tocado una línea de alcance declarado. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión del stakeholder, y esta lente ni la reabre ni la convierte en requisito. No se emite `REQUIRES_USER_INPUT`.
 
 ### Management Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-#### Veredicto: Go
+#### Veredicto: No-Go
 
-**Los cinco criterios de salida del hito de Objetivos del Ciclo de Vida se cumplen.** Ningún Critical y ningún Major quedan abiertos sobre artefacto alguno del baseline: esta lente cerró sus dos claves pendientes y la lente técnica las cuatro suyas. Quedan dos Minor, ambos de lectura de documentos, y ninguno retiene la puerta.
+**El criterio que define Elaboration no se cumple, y por eso la fase no avanza.** De los seis criterios de salida de LCA que el Software Architecture Document declara, cuatro se sostienen y dos no. El que falla es el que da sentido a la fase entera: el prototipo ejecutable no muestra nada porque no se ha ejecutado. Los nueve Major abiertos del hito, ninguno Critical, y la negativa del stakeholder a sancionar el avance, confirman el veredicto desde tres lentes y desde la autoridad que lo concede.
 
-- **Criterio (1) — acuerdo de alcance: CUMPLIDO.** El alcance, los objetivos y las exclusiones están confirmados por STK-001 desde la iteración 1, junto con FR-011 y FR-012 como requisitos suyos y no como inferencias. Ningún hallazgo de este hito ha tocado una línea de alcance en cuatro iteraciones.
-- **Criterio (2) — viabilidad: CUMPLIDO.** La arquitectura candidata existe, se ejecuta contra sustitutos que el equipo controla (CON-014) y no compra viabilidad recortando ni aplazando alcance ni fijando un tope de gasto (CON-009).
-- **Criterio (3) — riesgos identificados y clasificados: CUMPLIDO.** Ocho riesgos con magnitud que es la banda de su producto, recalculada; los cuatro Significant con la concesión del stakeholder y su condición; ninguno retirado por decisión del equipo.
-- **Criterio (4) — un solo roadmap con sus revisiones: CUMPLIDO.** El Iteration Plan declara un solo roadmap de nueve iteraciones, un solo plan fino —Inception It-4, once ítems— y una sola numeración que el diagrama y la tabla comparten. Enuncia la unicidad como propiedad verificable (E3) y la relación con el ledger como propiedad verificable (E4).
-- **Criterio (5) — arquitectura candidata, traza de todo requisito y coherencia de sus tablas de resumen: CUMPLIDO.** Todo requisito declarado tiene elemento que lo realiza en el grafo —58 aristas, cobertura 100 %, ninguna marca de sospecha— y la tabla «Size and Performance» describe en la ruta de fichar la escritura única que ADR-004 fija.
+**Los cuatro criterios que se sostienen, con su evidencia.**
 
-#### Salud del proyecto en sus cuatro dimensiones
+- **C1 — visión del producto estable: CUMPLIDO.** Confirmada por el stakeholder en el LCO, con los doce requisitos y las cinco reglas de negocio intactos. Cero líneas de alcance movidas en cinco iteraciones.
+- **C2 — arquitectura estable: CUMPLIDO.** Las cinco vistas 4+1 dibujadas, los seis subsistemas sin cambio de identificador desde Inception, las cinco interfaces con firma y seis decisiones estructurales documentadas con sus alternativas y sus consecuencias. La prueba de la estabilidad es que el despiece no cambió: ningún requisito llegado después de Inception pidió un séptimo subsistema.
+- **C3 — los riesgos mayores tienen tratamiento asignado: CUMPLIDO.** R006 y R007 retirados con la sección del SAD y la clase del Design Model que eliminaron su causa. Los seis vigentes con dueño, mitigación y contingencia, y los cuatro Significant con la concesión de STK-001 y su condición. R009 se levanta con magnitud Significant y se evita, que es la distinción correcta: un riesgo que el equipo puede eliminar no se acepta.
+- **C5 — los stakeholders acuerdan visión, plan y arquitectura: CUMPLIDO, y con un matiz que importa.** El stakeholder acepta el plan de la iteración y niega la sanción de avance. Las dos respuestas son compatibles: aceptar el plan de Elaboración iteración 1 es aceptar cómo se trabaja esta iteración; negar la sanción es negar que el hito esté cumplido. La revisión registra las dos y no interpreta la primera como aprobación del producto.
+
+**Los dos que no se sostienen, y por qué son distintos.**
+
+- **C4 — el prototipo ejecutable muestra los riesgos mayores resueltos: NO CULMPLIDO.** No hay ejecución, así que no hay nada que muestre nada. La prueba de arquitectura se declara bloqueada; el árbol integrado no contiene el prototipo; la rama de integración no registra ninguna ejecución de CI; y el trabajo de pruebas de la CI termina en verde sin ejecutar prueba alguna porque no hay proyecto de prueba bajo `tests/`. R006 y R007 constan retirados por decisión estructural y la decisión se sostiene —se verifica leyendo el esquema— pero el criterio no es «la decisión está tomada», es «el prototipo ejecutable lo muestra», y eso no ha ocurrido.
+- **C6 — gasto real frente al planificado aceptable: SIN CRITERIO QUE LO EVALÚE.** No es que falle: es que no existe como criterio verificable en ninguna parte. El SAD lo remite al Iteration Assessment y el plan no lo declara entre sus cinco. Y el Iteration Assessment está en estado Inception, de modo que tampoco hay artefacto que lo cubra. Esta lente no lo declara cumplido ni incumplido: declara que la puerta tiene un criterio sin dueño, y lo registra como `Iteration Plan#F3`.
+
+#### Salud del proyecto en las cuatro dimensiones
 
 ```plantuml
 @startuml
-title Estado de salud del proyecto y sus cuatro dimensiones - LCO, Inception iteracion 4
+title Salud del proyecto al cerrar Elaboracion iteracion 1 - cuatro dimensiones y el estado global
 
 hide empty members
 skinparam shadowing false
@@ -1988,67 +1994,61 @@ skinparam state {
 }
 skinparam noteBackgroundColor #FFFBE6
 
-[*] --> SANCIONABLE : los cinco criterios de salida se cumplen
+[*] --> NO_SANCIONABLE : el criterio que define la fase no se cumple
 
-state "SANCIONABLE (Healthy)" as SANCIONABLE {
+state "NO SANCIONABLE" as NO_SANCIONABLE {
   state "Alcance - VERDE" as SCOPE
   state "Calendario - AMBAR" as SCHED
   state "Coste - VERDE" as COST
-  state "Calidad - VERDE" as QUAL
-  SCOPE : cero lineas de alcance movidas en cuatro iteraciones
-  SCOPE : cero alcance no declarado
-  SCHED : cuarta iteracion de la fase, no planificada
-  SCHED : el remedio ha sido otra iteracion, nunca alcance recortado
-  COST : sin tope de tokens, el equipo no fija ninguno
-  COST : sin pronostico inventado sobre fase no cerrada
-  QUAL : 0 Critical y 0 Major abiertos
-  QUAL : 2 Minor abiertos, de lectura de documentos
+  state "Calidad - ROJO" as QUAL
+  SCOPE : cero lineas de alcance movidas
+  SCOPE : cero elementos no declarados
+  SCHED : la fase necesitara It-2, que el roadmap preve
+  SCHED : el remedio es otra iteracion, no alcance recortado
+  COST : sin tope de gasto, ninguno fijado por el equipo
+  COST : el ancla del plan suma dos registros de la misma fase
+  QUAL : el incremento no se ejecuta
+  QUAL : el nivel privilegiado se resuelve desde el cliente
+  QUAL : nueve Major abiertos
 }
 
-state "EN RIESGO (At-Risk)" as AT_RISK
-state "PARADO (Stopped)" as STOPPED
+state "SANCIONABLE" as OK
+state "PARADO" as STOP
 
-SANCIONABLE --> AT_RISK : un Major abierto sobre un criterio de salida
-SANCIONABLE --> STOPPED : se agota el techo de 14 dias del gate humano (R003)
-SANCIONABLE --> [*] : la sancion de avance se concede
-
-note bottom of SANCIONABLE
-  La dimension de calendario sigue en ambar y no se
-  disimula: la fase ha consumido una cuarta iteracion.
-  Lo que la revision declara es que ningun criterio de
-  salida queda sin cumplir, no que el coste de llegar
-  haya sido el previsto.
-end note
+NO_SANCIONABLE --> OK : los nueve Major corregidos\ny la prueba ejecutada
+NO_SANCIONABLE --> STOP : el stakeholder retira el encargo
+OK --> [*] : la sancion de avance se concede
 
 note bottom of QUAL
-  Minor abierto no retiene la puerta: no lo consume
-  ningun rol para construir y ningun criterio de salida
-  depende de el. El stakeholder puede ordenar su
-  correccion, y entonces se corrige.
+  Tres dimensiones verdes y una roja no se compensan:
+  un proyecto rojo en una dimension no es un proyecto
+  verde. La dimension roja exige compromiso de
+  tratamiento antes de que la revision concluya, y el
+  compromiso consta como orden del stakeholder.
 end note
 
-note bottom of AT_RISK
-  Estado al que se vuelve si la correccion de un Minor
-  abre un defecto vecino que alcance un criterio de
-  salida: es la clase de defecto que ha caracterizado
-  las tres iteraciones anteriores.
+note bottom of COST
+  Verde por ausencia de tope, no por merito: no hay
+  presupuesto declarado y CON-009 prohibe al equipo
+  fijar uno. El Minor F4 del plan no lo vuelve ambar
+  porque ninguna decision se apoya en esa cifra.
 end note
 @enduml
 ```
 
-**Alcance — verde, y es lo más firme de este hito.** Cero líneas de alcance movidas en cuatro iteraciones y cero elementos no declarados. Las dos derivaciones que llegaron marcadas `[DERIVED]` fueron confirmadas por el stakeholder como requisitos suyos y ya no son inferencias. Ni el retraso de la fase ni el rework se ha pagado recortando o aplazando algo, que es la condición que el stakeholder puso a su aceptación de riesgos.
+**Alcance — verde, y es lo más firme del hito.** Cero líneas de alcance movidas en cinco iteraciones y cero elementos no declarados. Los doce requisitos declarados quedan refinados por diez casos de uso y los tres NFR tienen componente que responde por ellos. Las dos derivaciones que llegaron marcadas `[DERIVED]` fueron confirmadas por el stakeholder como requisitos suyos y ya no son inferencias. Ni el retraso ni el rework se ha pagado recortando o aplazando algo, que es la condición que el stakeholder puso a su aceptación de riesgos.
 
-**Calendario — ámbar, y no se disimula.** La fase ha necesitado una cuarta iteración que no estaba planificada, y la causa no ha sido inestabilidad de alcance: ha sido que cada ronda de corrección sobre documentos que se leen enteros produjo defectos vecinos. El remedio aplicado ha sido otra iteración y nunca alcance recortado. Es la situación que el Impacto 4 de la escala de riesgo describe, y su tratamiento es el que la concesión de riesgo de STK-001 autoriza. No se cita ninguna cifra de gasto de esta iteración: el gasto medido se registra en la Iteration Assessment cuando la fase cierre, y esta revisión no lo inventa ni lo convierte en velocidad.
+**Calendario — ámbar.** La fase necesitará su segunda iteración para entregar el incremento, y eso no es una desviación del roadmap: el plan de la fase tiene dos iteraciones y sitúa la solicitud de sanción de LCA en la segunda. Lo que sí es ámbar es que Elaboración It-1 no haya producido la arquitectura ejecutándose, que era su objetivo O1. El remedio aplicado es el que el proceso prevé —otra iteración dentro de la fase— y no alcance recortado.
 
-**Coste — verde por ausencia de tope, no por mérito.** No hay presupuesto declarado y CON-009 prohíbe al equipo fijar uno. Ningún ítem de trabajo de esta iteración llevó tamaño, y ninguna fecha se proyectó.
+**Coste — verde por ausencia de tope.** No hay presupuesto declarado y CON-009 prohíbe al equipo fijar uno. Ningún ítem de trabajo lleva tamaño, ninguna fecha se proyecta y ningún pronóstico se presenta como tope. El Minor F4 del plan no mueve esta dimensión: la cifra no gobierna ninguna decisión, pero se registra porque el dato que se le da al stakeholder tiene que poder auditarse.
 
-**Calidad — verde al cerrar la iteración.** Cuatro claves cerradas por la lente técnica y dos por esta, ninguna re-registrada. Los dos Minor abiertos son corrección de contenido, tienen dueño nombrado y remedio escrito, y no los consume ningún rol para construir.
+**Calidad — rojo, y es la dimensión que gobierna el veredicto.** El incremento no se ejecuta; el nivel de permiso privilegiado se resuelve desde una cabecera que el cliente escribe, con un defecto `severity:blocker` y `priority:critical` aparcado sin dictamen; la capa visual no implementa el diseño que CON-019 declara obligatorio; y nueve Major están abiertos entre tres lentes.
 
-#### Estado de los riesgos al cerrar la fase
+#### Estado de los riesgos al cerrar la iteración
 
 ```plantuml
 @startuml
-title Estado de los ocho riesgos del Risk List - magnitud y tratamiento al cerrar Inception iteracion 4
+title Diez riesgos al cerrar Elaboracion iteracion 1 - magnitud, tratamiento y tendencia
 
 hide empty members
 skinparam shadowing false
@@ -2056,114 +2056,119 @@ skinparam packageStyle rectangle
 skinparam classBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
 
-package "Significant - 4, aceptados por el stakeholder" {
-  class "R001 huecos de puesto y extension en AD" as R1 {
-    magnitud : Significant 3x3
-    tendencia : estable desde It-1
-    tratamiento : se ejerce en Elaboration It-1
-    retirado : no, el relleno es de la organizacion
+package "RETIRADOS - 2, con la seccion que elimino su causa" {
+  class "R006 6 Moderate\nmolde unico de auditoria" as R6 {
+    retira : dos entidades y dos operaciones
+    cita : SAD ADR-004 y Design Model Portal.Audit
+    sigue_vigente : la prueba que lo demuestra, no el riesgo
   }
-  class "R003 cola del gate humano de validacion" as R3 {
-    magnitud : Significant 3x4
-    tendencia : estable desde It-1
-    tratamiento : ninguna del lado del equipo
+  class "R007 6 Moderate\nhora ambigua de octubre" as R7 {
+    retira : timestamptz y dos puntos de conversion
+    cita : SAD ADR-003 y Design Model Portal.Clockings
+    sigue_vigente : el caso de la noche del cambio, no el riesgo
+  }
+}
+
+package "SIGNIFICANT VIGENTES - 5" {
+  class "R001 9 huecos de atributos en AD" as R1 {
+    estrategia : aceptar, con la concesion de STK-001
+    tendencia : estable, se ejerce contra el sustituto
+  }
+  class "R003 12 cola del gate humano" as R3 {
+    estrategia : aceptar, sin mitigacion del equipo
     acotacion : techo de 14 dias, sin estimacion
+    tendencia : estable
   }
-  class "R004 divergencia entre sustitutos y reales" as R4 {
-    magnitud : Significant 3x4
-    tendencia : estable desde It-1
-    tratamiento : se confronta por escenario
-    retirado : no, el equipo no opera los sistemas reales
+  class "R004 12 divergencia sustituto-real" as R4 {
+    estrategia : aceptar, causa fijada por CON-014
+    tendencia : estable
   }
-  class "R005 hora del fichaje sellada por el cliente" as R5 {
-    magnitud : Significant 3x3
-    tendencia : estable desde It-1
-    tratamiento : se confronta con reloj desviado
-    retirado : no, es una regla declarada
+  class "R005 9 hora sellada por el cliente" as R5 {
+    estrategia : aceptar, causa fijada por CON-021
+    tendencia : estable
   }
-}
-
-package "Moderate - 4, gestionados por el equipo" {
-  class "R006 molde unico de auditoria" as R6 {
-    magnitud : Moderate 3x2
-    tratamiento : evitar en Designer - Design Model
-  }
-  class "R007 hora local ambigua de octubre" as R7 {
-    magnitud : Moderate 2x3
-    tratamiento : evitar en Designer - Design Model
-  }
-  class "R002 adopcion del fichaje digital" as R2 {
-    magnitud : Moderate 3x2
-    tratamiento : aceptar, se detecta en el escenario de primer uso
-  }
-  class "R008 controles del diseno sin FR declarado" as R8 {
-    magnitud : Moderate 3x2
-    tratamiento : evitar, se registran donde viven
+  class "R009 9 el arnes de prueba no esta en pie" as R9 {
+    estrategia : evitar, el equipo lo controla
+    tendencia : DISPARO OBSERVADO
+    contingencia : aplicada, prueba bloqueada
   }
 }
 
-class "TENDENCIA DE LA FASE" as T {
-  retirados_en_Inception : 0
-  escalados : 0
-  identidad_y_magnitud_declaradas : R001 y R002 intactas
-  retiro_planificado : Elaboration It-1 y Design Model
+package "MODERATE VIGENTES - 3" {
+  class "R002 6 adopcion del fichaje" as R2 {
+    estrategia : aceptar
+  }
+  class "R008 6 controles del diseno sin FR" as R8 {
+    estrategia : evitar por trazabilidad
+  }
+  class "R010 8 superficie del Design Model" as R10 {
+    estrategia : evitar, sin disparo observado
+  }
 }
 
-R1 -[hidden]- R3
-R3 -[hidden]- R4
-R4 -[hidden]- R5
-R5 -[hidden]- R6
-R6 -[hidden]- R7
-R7 -[hidden]- R2
-R2 -[hidden]- R8
-R8 -[hidden]- T
+class "LECTURA DE LA TENDENCIA" as T {
+  retirados_en_el_proyecto : 2, ambos en esta iteracion
+  levantados_en_esta_fase : 2, R009 y R010
+  disparos_observados : 1, R009
+  significant_vivos : 5
+  significant_aceptados_por_STK_001 : 4
+}
+
+R6 --> T
+R7 --> T
+R9 --> T
 
 note bottom of T
-  Que la magnitud no se mueva en Inception es correcto
-  y no prueba inaccion: la fase no ejecuta el producto,
-  asi que no puede retirar la causa de ningun riesgo.
-  Lo que esta revision verifica es que cada Significant
-  tiene tratamiento nombrado, etapa que lo ejecuta y
-  retiro declarado como no ocurrido en esta fase.
+  Un registro que solo envejece no es un registro vivo.
+  Que Inception no retirara ninguno es correcto: la fase
+  no ejecutaba el producto. Que esta fase haya retirado
+  dos y levantado dos es la prueba de que el registro se
+  trabaja. Lo que falta es el estado del disparo de R009.
 end note
 
-note bottom of R3
-  Un riesgo aceptado sin mitigacion del lado del equipo
-  no es un riesgo olvidado: es uno cuya causa fija una
-  restriccion declarada o lo opera otro equipo.
+note bottom of R9
+  Unico riesgo cuyo disparo el proyecto ha observado de
+  hecho. La contingencia del propio registro se aplico:
+  la prueba se declaro bloqueada y se escalo, en lugar de
+  sustituirse por una lectura del codigo.
 end note
 @enduml
 ```
 
-**Ningún riesgo se ha retirado en Inception, y eso es lo correcto.** La fase no ejecuta el producto, así que no puede retirar la causa de ninguno. Lo que esta revisión verifica es que cada Significant tiene tratamiento nombrado, etapa que lo ejecuta y retiro declarado como no ocurrido; que las dos evitaciones nombran la etapa que retira la causa —Designer, Design Model— y no una que solo la registre; y que ninguno de los ocho se ha cerrado por decisión del equipo. Un registro que declarase un riesgo retirado al cerrar Inception sería el defecto, no la prueba de avance.
+**La tendencia es favorable en el registro y desfavorable en la ejecución, y las dos cosas son verdad a la vez.** El registro se ha trabajado: dos riesgos retirados con cita verificable, dos levantados con dueño y magnitud calculada, cinco Significant vivos con tratamiento nombrado y cuatro de ellos con la concesión del stakeholder. Lo que no se ha movido es la ejecución: ningún riesgo se ha ejercido contra un escenario porque no hubo escenario que correr.
 
-#### Por qué Go y no Go condicional
-
-Los cinco criterios de salida son condiciones de salida, no objetivos, y los cinco se verifican en el contenido de los artefactos. Un Go condicional habría declarado alcanzado un hito dejando por escrito que algo falta; aquí nada falta en los criterios. Lo que queda son dos Minor que por definición no retienen la puerta: no los consume ningún rol para construir y de ninguno depende un criterio de salida.
-
-**Por qué no No-Go en consideración al calendario.** La fase ha consumido cuatro iteraciones y ese coste es real, pero no es un criterio de salida. Aprobar o negar el avance por el calendario es exactamente la inversión que el gate existe para impedir: la fase termina cuando sus criterios se cumplen, no cuando el calendario dice que debería haber terminado ni cuando el gasto acumulado hace incómodo seguir. La dimensión de calendario consta en ámbar precisamente para que no se lea como verde.
+**Lo que esta revisión no declara.** No declara retirado ningún riesgo por decisión del equipo: R006 y R007 los retiró el diseño con el artefacto citado, que es la vía correcta. No declara contenido R009: su disparo ocurrió y su ficha todavía lo describe en futuro, y eso consta como `Risk List#F3`. No declara que ningún riesgo Significant haya dejado de estar aceptado por el stakeholder: los cinco vivos siguen en su banda y cuatro llevan la concesión.
 
 #### Disposición por artefacto
 
-| Artefacto | Hallazgos abiertos | Disposición desde esta lente |
+| Artefacto | Hallazgos abiertos en el hito | Disposición desde esta lente |
 |---|---|---|
-| Software Architecture Document | 1 Minor (`F1`, esta lente) | Aprobado con cambios; su Major `F5` cerrado y verificado |
-| Iteration Plan | 0 | Aprobado; sus dos claves `F2` cerradas por su lente emisora y verificadas aquí |
-| Risk List | 0 | Aprobado; `F2` cerrada y las ocho bandas recalculadas |
-| Development Case | 1 Info (`F1`, Business Reviewer) | Aprobado; el Info no pide rework |
-| Test Evaluation Summary | 1 Minor (`F2`, lente técnica) | Aprobado con cambios; no retiene la puerta |
-| Use-Case Model | 0 | Aprobado |
-| Supplementary Specification | 0 | Aprobado |
-| Vision | 0 | Aprobado |
-| Change Request | 0 | Aprobado; el ledger vacío es el estado correcto |
-| Iteration Assessment | 0 | Aprobado; no se le exige describir la iteración que este hito revisa |
+| Software Architecture Document | 0 de esta lente; 1 Minor de la lente técnica (`F6`) | **Aprobado con cambios** — su clave propia de Inception cerrada y verificada contra el contenido; el Minor ajeno no retiene la puerta |
+| Iteration Plan | 1 Major (`F3`) y 1 Minor (`F4`) de esta lente | **Rechazado** — dos listas de criterios de LCA dejan la puerta sin medida única |
+| Risk List | 1 Minor (`F3`) de esta lente; 1 Minor de la lente técnica (`F1`) | **Aprobado con cambios** — las diez bandas se sostienen; falta el estado del disparo de R009 |
+| Development Case | 0 | **Aprobado** — sólo deltas, contra la línea base IARI |
+| Vision | 0 | **Aprobado** |
+| Use-Case Model | 1 Major (`F2`) de la lente técnica | **Rechazado desde la lente técnica**; esta lente no lo re-registra |
+| Supplementary Specification | 0 | **Aprobado** |
+| Design Model | 1 Major (`F1`) de la lente técnica | **Rechazado desde la lente técnica**; esta lente no lo re-registra |
+| Test Evaluation Summary | 1 Minor (`F2`) de la lente técnica | **Aprobado con cambios** — su veredicto de misión no cumplida es correcto y fundado |
+| Test Case | 1 Minor de la lente técnica (`F1`) | **Aprobado con cambios** — no retiene la puerta |
+| Implementation Model | 5 Major del Code Reviewer y 1 Major del Reviewer | **Rechazado desde esas lentes**; esta lente verifica que todos tienen dueño y trabajo asignado |
+| Change Request | 0 | **Aprobado** — el ledger y sus guardas de arquitectura funcionan |
+| Iteration Assessment | — | No se juzga desde aquí. Su ausencia de cobertura de esta fase es parte de `Iteration Plan#F3`, no un defecto suyo |
 | Review Record | — | Este documento; su disposición es la de esta sección |
 
-#### Lo que este veredicto no dice
+#### Por qué No-Go y no Go condicional
 
-No dice que el proyecto haya costado lo previsto: la fase ha consumido una cuarta iteración y la dimensión de calendario sigue en ámbar. No declara cerrado el hito ni cerrada la iteración: eso consta como veredicto consolidado del ReviewCoordinator. No declara verificado ningún criterio de aceptación —Inception no entrega ejecutable y AC-001 a AC-005 se verifican en las iteraciones que el Iteration Plan nombra— ni retirado ningún riesgo. No sustituye la sanción del stakeholder: la registra.
+Un Go condicional habría declarado alcanzado un hito dejando por escrito que el criterio central falta. Aquí el criterio central no falta parcialmente: falta entero. La arquitectura no se ha ejecutado ni una vez en la rama sobre la que se emitiría el veredicto, y una arquitectura que sólo se describe no retira ningún riesgo — que es la definición del criterio, y la razón por la que el plan declara Elaboration como la fase que convierte una arquitectura candidata en una probada.
 
-**Ninguna duda consecuente abierta desde esta lente.** Las preguntas que eran del stakeholder quedaron preguntadas y respondidas: el alcance y los objetivos en la iteración 1, FR-011 y FR-012 en la iteración 1, y la sanción de avance en esta, concedida. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya y esta revisión no la reabre. No se emite `REQUIRES_USER_INPUT`: no queda abierta ninguna decisión de alcance, presupuesto, seguridad, frontera de integración ni residencia de datos.
+**Por qué no Critical.** Los nueve Major son corrección de contenido, de traza, de integración o de prueba dentro del alcance ya declarado. Ninguno exige una decisión que sólo el stakeholder pueda tomar: cero líneas de alcance se mueven, y ninguna toca presupuesto, seguridad en el sentido de una decisión de política, frontera de integración ni residencia de datos. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión del stakeholder, y esta revisión no la reabre.
+
+**Por qué esto no es un fracaso de la fase.** El trabajo de Elaboración está hecho en su mayor parte: las cinco vistas, los seis subsistemas estables, las cinco interfaces con firma, el Design Model con las dos formas de auditoría y el instante sin ambigüedad, los diez casos de uso especificados, y dos riesgos retirados con cita. Lo que falta es el último tramo —dictamen, corrección, integración y ejecución— y es trabajo de la segunda iteración de la fase, que el roadmap ya prevé. El proceso tiene previsto el remedio: otra iteración, nunca alcance recortado ni un hito declarado cerrado sin la prueba.
+
+**Lo que este veredicto no dice.** No dice que el producto esté mal: dice que no se ha ejecutado. No dice que el plan esté mal elegido: dice que su lista de criterios de hito está incompleta. No declara verificado ningún criterio de aceptación, ni retirado ningún riesgo, ni cerrada la iteración. No convierte en verde la dimensión de calendario, que sigue en ámbar.
+
+**Ninguna duda consecuente abierta desde esta lente.** Las dos preguntas que eran del stakeholder se preguntaron y se respondieron en esta revisión: el plan, aceptado; la sanción de avance, negada. La orden de corregir todo antes de volver a pedir el paso a otra fase consta registrada. No se emite `REQUIRES_USER_INPUT`.
 
 ### Review Coordinator lens
 <!-- review: Inception I4 -->
