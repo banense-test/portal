@@ -1720,11 +1720,11 @@ Cada `ACL-NNN` tiene al menos una `CLS-NNN` que la detalla. Una clase de anális
 | ACL-004 PantallaDirectorio | boundary | CLS-043 PaginaDirectorio, CLS-003 DirectorioPageModel | La lectura y la escritura de categoría comparten page model con dos guardas |
 | ACL-005 PantallaEditorial | boundary | CLS-044 PaginaEditorial, CLS-004 EditorialPageModel | Publicar, editar y despublicar pasan a tres operaciones distintas y auditadas |
 | ACL-006 PantallaInforme | boundary | CLS-045 PaginaInforme, CLS-006 InformePageModel | La descarga pasa a ser un `Stream`, no una lista materializada en memoria |
-| ACL-007 ControlDeFichajes | control | CLS-011 ServicioDeFichajes, CLS-012, CLS-013, CLS-014, CLS-015 | Las cuatro reglas del fichaje se reparten en cuatro clases sin estado |
-| ACL-008 ControlDelDirectorio | control | CLS-016 ServicioDeDirectorio, CLS-017, CLS-018 | La proyección se separa del acceso a AD |
+| ACL-007 ControlDeFichajes | control | CLS-011 ServicioDeFichajes, CLS-012, CLS-013, CLS-014, CLS-015 | Las cuatro reglas del fichaje se reparten en cuatro clases sin estado, y la acotación por dueño pasa a una comprobación de dominio |
+| ACL-008 ControlDelDirectorio | control | CLS-016 ServicioDeDirectorio, CLS-017, CLS-018 | La proyección se separa del acceso a AD, y la asignación comprueba que la persona existe |
 | ACL-009 ControlDeNoticias | control | CLS-022 ServicioEditorial, CLS-023, CLS-024, CLS-025 | La validación, el catálogo y la bandera dejan de estar dentro del servicio |
 | ACL-010 ControlDeAuditoria | control | CLS-027 ServicioDeAuditoria | Las dos operaciones se conservan y el servicio solo escribe |
-| ACL-011 GuardaDeIdentidad | control | CLS-009 ServicioDeSesion, CLS-010 MapaDeGruposDeAd, CLS-007 GuardaDeNivel | El nivel derivado deja de ser un cálculo y pasa a ser una política aparte |
+| ACL-011 GuardaDeIdentidad | control | CLS-009 ServicioDeSesion, CLS-010 MapaDeGruposDeAd, CLS-007 GuardaDeNivel | El nivel derivado deja de ser un cálculo y pasa a ser una política cuya única entrada es un token validado |
 | ACL-012 MarcaDeFichaje | entity | CLS-046 MarcaDeFichaje | La clave y el instante pasan a tipos del contrato |
 | ACL-013 DiaDeFichaje | entity | CLS-013 CompositorDeDias más el tipo de valor `DiaDeFichaje` | El estado derivado se calcula en un solo sitio |
 | ACL-014 PeriodoMensual | entity | CLS-014 CalculadoraDePeriodo más el tipo de valor `PeriodoMensual` | El borde del mes pasa a ser un método con zona horaria explícita |
@@ -2239,8 +2239,11 @@ note bottom of S
   AsignarCategoriaAsync es la unica escritura del
   portal sobre una persona y va a la base del
   portal, nunca a AD (CON-012, CON-013, SS-F-11).
-  Escribe la categoria y su RegistroDeAccion
-  dentro de la misma unidad de trabajo.
+  Consulta INT-011 antes de escribir: un
+  identificador que no resuelve a una persona se
+  rechaza sin escribir ni fila ni rastro. La
+  categoria y su RegistroDeAccion van en la misma
+  unidad de trabajo.
 end note
 
 note bottom of L
@@ -2272,8 +2275,10 @@ end note
 
 | Operación | Precondición | Postcondición | Qué NO hace |
 |---|---|---|---|
-| `BuscarAsync` | Sesión válida | `Disponible` con las fichas proyectadas, o `Indisponible` si AD no responde | Nunca devuelve `Disponible` con una lista vacía por una caída de AD |
-| `AsignarCategoriaAsync` | Nivel `Rrhh`; el empleado se resuelve en AD | El par guardado y su `RegistroDeAccion`, en una transacción | No escribe en AD y no toca ningún otro campo |
+| `BuscarAsync` | Token validado | `Disponible` con las fichas proyectadas, o `Indisponible` si AD no responde | Nunca devuelve `Disponible` con una lista vacía por una caída de AD |
+| `AsignarCategoriaAsync` | Nivel `Rrhh`; **el empleado se resuelve en AD** | El par guardado y su `RegistroDeAccion`, en una transacción; si no resuelve, ni fila ni registro | No escribe en AD y no toca ningún otro campo |
+
+**`AsignarCategoriaAsync` consulta `INT-011` antes de abrir la unidad de trabajo.** El puerto está inyectado en la clase y la operación lo usa: un identificador que no resuelve a una persona se rechaza sin escribir ni la fila de categoría ni el registro de auditoría. Un rastro de un acto sobre nadie es lo que `NFR-003` existe para impedir, y `FR-010` asigna la categoría «desde la propia pantalla del directorio», es decir sobre una persona que el directorio ha resuelto. El rechazo ocurre fuera de la transacción porque no hay nada que revertir.
 
 **Por qué `CLS-017` es quien aplica el criterio y no `CLS-019`.** El filtro por nombre, departamento, oficina y categoría del trabajador se resuelve sobre la proyección, no sobre el directorio. El cuarto control del diseño filtra sobre un campo que el portal posee —la categoría— y no sobre un atributo de AD; si el criterio se aplicara dentro del filtro LDAP, `CLS-019` tendría que conocer la tabla de categorías y la frontera de AD dejaría de ser solo lectura de AD.
 
@@ -2385,7 +2390,7 @@ end note
 
 | Operación | Precondición | Postcondición | Qué NO hace |
 |---|---|---|---|
-| `PublicadasAsync` | Sesión válida | Las publicadas ordenadas por fecha descendente, filtradas por categoría si se pidió | No pagina ni archiva: el alcance no declara archivo |
+| `PublicadasAsync` | Token validado | Las publicadas ordenadas por fecha descendente, filtradas por categoría si se pidió | No pagina ni archiva: el alcance no declara archivo |
 | `DestacadaAsync` | — | La que lleva la bandera, o `null` | No elige por ningún criterio ni caducidad |
 | `PublicarAsync` | Nivel `Rrhh`; validación superada | La noticia publicada, la bandera resuelta y un `RegistroDeAccion` | No promociona ninguna otra al marcar |
 | `EditarAsync` | Nivel `Rrhh`; la noticia existe y está publicada | El contenido nuevo y **un registro propio de esta edición** | No admite editar una despublicada y no sobrescribe el registro anterior |
@@ -2842,7 +2847,7 @@ El diagrama con las firmas está arriba. Aquí está lo que la firma no puede ex
 | INT-010 | `AgregarAccionAsync` / `AgregarCorreccionDeFichajeAsync` | Se invoca dentro de una unidad de trabajo | El registro queda en el contexto, **no confirmado por sí mismo** | — |
 | INT-011 | `LeerAsync` / `BuscarAsync` | — | Los atributos tal como AD los devuelve, con los huecos vacíos; nunca una escritura | — |
 
-**La acotación por dueño es una precondición de dominio y no una comprobación de la página.** `MesEnCursoAsync`, `HistoricoAsync` y `EstadoDelDiaAsync` reciben el empleado como argumento y **comparan el sujeto de la sesión con ese argumento**; solo el nivel `Rrhh` queda exento, porque la única razón declarada para leer marcas ajenas es la que `FR-001` y `FR-003` dan a RRHH. Que la página pase ya el sujeto de la sesión no satisface la regla: el contrato de subsistema es alcanzable desde cualquier consumidor, y una protección que solo vive en la capa visual es exactamente lo que `SS-F-02` prohíbe. La comprobación no cambia ninguna firma —el argumento se queda— y por eso no es una decisión de arquitectura.
+**La acotación por dueño es una precondición de dominio y no una comprobación de la página.** `EstadoDelDiaAsync`, `FicharAsync`, `MesEnCursoAsync` e `HistoricoAsync` reciben el empleado como argumento y **comparan el sujeto de la sesión con ese argumento**; solo el nivel `Rrhh` queda exento, porque la única razón declarada para leer marcas ajenas es la que `FR-001` y `FR-003` dan a RRHH. Que la página pase ya el sujeto de la sesión no satisface la regla: el contrato de subsistema es alcanzable desde cualquier consumidor, y una protección que solo vive en la capa visual es exactamente lo que `SS-F-02` prohíbe. La comprobación no cambia ninguna firma —el argumento se queda— y por eso no es una decisión de arquitectura.
 
 **La postcondición de `FicharAsync` es la que hace verificable `AC-005`.** «Una marca o la ya guardada» significa que cinco reintentos de la misma pulsación dejan exactamente una fila, y que su hora es la del clic y no la del último intento. La firma lo permite porque **recibe** el instante; el índice único lo garantiza porque arbitra en la base.
 
@@ -3519,6 +3524,154 @@ Las cifras de filas son una estimación aritmética derivada de los 200 empleado
 **El plan que no debe aparecer.** Un recorrido secuencial sobre `marcas_de_fichaje` en las rutas de día, mes o informe, y una ordenación en memoria de `noticias` en la carga de la página principal. Ninguno de los dos se detecta con una prueba funcional: dan el resultado correcto y son la razón por la que la página tarda cuatro segundos con el parque cargado. La comprobación es `EXPLAIN` sobre las cuatro consultas de la tabla antes de cerrar la iteración que las implemente.
 
 **El único umbral que este esquema no puede prometer es el de la carga de página completa.** `SS-P-01` mide de `navigationStart` a `load` en el cliente, y en ese intervalo caben el token de Keycloak, la lectura de AD del directorio y el renderizado de Razor. El esquema aporta su parte —ninguna consulta de la tabla anterior sin índice, ninguna ordenación en memoria— y el resto no es de la base. Atribuir el umbral entero a la base sería declarar cumplido algo que se mide en otro sitio.
+
+### Portal.Clockings «COMP-004» — donde viven CON-021, CON-022 y la acotación por dueño
+
+```plantuml
+@startuml
+title Portal.Clockings «COMP-004» - clases de diseno con firma completa, tipos y visibilidad (C# 13, .NET 10)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Servicio de aplicacion - el unico punto de entrada del subsistema" {
+  class "CLS-011 ServicioDeFichajes\nimplementa INT-002" as S <<service>> {
+    - unidad : IUnidadDeTrabajo
+    - marcas : IMarcasDeFichaje
+    - auditoria : IRegistroDeAuditoria
+    - sesion : ISesionDeUsuario
+    - reloj : TimeProvider
+    - zonaMadrid : TimeZoneInfo
+    + EstadoDelDiaAsync(empleado : IdDeAd, ct) : Task<DiaDeFichaje>
+    + FicharAsync(empleado : IdDeAd, tipo : TipoDeMarca, instante : DateTimeOffset, clave : Guid, ct) : Task<ResultadoDeFichaje>
+    + MesEnCursoAsync(empleado : IdDeAd, ct) : Task<IReadOnlyList<DiaDeFichaje>>
+    + HistoricoAsync(empleado : IdDeAd, periodo : PeriodoMensual, ct) : Task<IReadOnlyList<DiaDeFichaje>>
+    + CorregirAsync(empleado : IdDeAd, correccion : CorreccionDeFichaje, ct) : Task<ResultadoDeCorreccion>
+    + ExportarMesAsync(periodo : PeriodoMensual, ct) : Task<Stream>
+    - ExigirPropiedadAsync(empleado : IdDeAd, ct) : Task
+  }
+}
+
+package "Logica de la marca" {
+  class "CLS-012 ValidadorDeSecuencia" as V <<domain>> {
+    + {static} TipoEsperado(dia : DiaDeFichaje) : TipoDeMarca
+    + {static} Admite(dia : DiaDeFichaje, tipo : TipoDeMarca) : bool
+  }
+
+  class "CLS-013 CompositorDeDias" as C <<domain>> {
+    + {static} Componer(marcas : IReadOnlyList<MarcaDeFichaje>, zona : TimeZoneInfo) : IReadOnlyList<DiaDeFichaje>
+    + {static} DelDia(marcas : IReadOnlyList<MarcaDeFichaje>, zona : TimeZoneInfo) : DiaDeFichaje
+  }
+}
+
+package "Ventana del mes natural - el borde que un calculo en UTC pierde" {
+  class "CLS-014 CalculadoraDePeriodo" as P <<domain>> {
+    + {static} MesDeHoy(ahora : DateTimeOffset, zona : TimeZoneInfo) : PeriodoMensual
+    + {static} VentanaEnMadrid(periodo : PeriodoMensual, zona : TimeZoneInfo) : VentanaDelPeriodo
+    + {static} AHoraLocal(instante : DateTimeOffset, zona : TimeZoneInfo) : DateTimeOffset
+  }
+}
+
+package "Serializacion del informe - RFC 4180 y hora local" {
+  class "CLS-015 EscritorDeInformeCsv" as W <<domain>> {
+    - zonaMadrid : TimeZoneInfo
+    + EscribirAsync(destino : Stream, marcas : IReadOnlyList<MarcaDeFichaje>, periodo : PeriodoMensual, ct) : Task
+    - {static} Escapar(campo : string) : string
+  }
+}
+
+package "Tipos de valor del subsistema - viven con la regla, no en el contrato" {
+  class "DiaDeFichaje" as D <<value>> {
+    + FechaLocal : DateOnly
+    + Entrada : MarcaDeFichaje?
+    + Salida : MarcaDeFichaje?
+    + Estado : EstadoDelDia
+    + HorasComputadas : TimeSpan?
+  }
+  class "VentanaDelPeriodo" as VP <<value>> {
+    + Desde : DateTimeOffset
+    + Hasta : DateTimeOffset
+  }
+}
+
+S ..> V : valida el tipo
+S ..> C : compone los dias
+S ..> P : acota el periodo
+S ..> W : escribe el CSV
+S ..> D : devuelve
+C ..> D : produce
+P ..> VP : calcula
+W ..> VP : usa
+
+note right of S
+  Las seis dependencias entran por constructor y
+  ninguna es una clase concreta de otro modulo: dos
+  son contratos de subsistema de Portal.Contracts
+  (ISesionDeUsuario, IRegistroDeAuditoria) y tres
+  son la frontera de persistencia de
+  Portal.Persistence (IUnidadDeTrabajo,
+  IMarcasDeFichaje, IRegistrosDeAuditoria). Es el
+  punto de inyeccion que la prueba usa para
+  sustituir el reloj y el repositorio.
+end note
+
+note bottom of S
+  FicharAsync NO invoca la auditoria: la marca es
+  su propio registro (SS-F-08, ADR-004) y es la
+  unica escritura de la ruta con umbral de 1 s
+  (SS-P-02). CorregirAsync si la invoca, y solo
+  ella, dentro de la misma unidad de trabajo.
+end note
+
+note bottom of V
+  Admite devuelve falso si el tipo no es el
+  esperado segun la ultima marca abierta. La
+  validacion vive aqui y no en la pagina: la
+  pagina puede mostrar un estado de hace cinco
+  minutos.
+end note
+
+note bottom of P
+  La ventana se calcula SIEMPRE en Europe/Madrid
+  y sus bordes son 00:00:00.000000 y
+  23:59:59.999999 del dia (SS-R-07). Es el
+  segundo y ultimo punto de conversion a hora
+  local del portal.
+end note
+
+note bottom of D
+  Estado se DERIVA de las marcas al componer y no
+  se guarda: no existe aparte de ellas y no puede
+  desviarse tras una correccion.
+end note
+
+note as N1
+  Ni reloj propio ni interfaz de reloj: la
+  arquitectura fija TimeProvider y TimeZoneInfo
+  del runtime de .NET 10 como mecanismo del
+  instante sin ambiguedad. Un reloj propio seria
+  una dependencia que nadie declaro.
+end note
+@enduml
+```
+
+| Operación | Precondición | Postcondición | Qué NO hace |
+|---|---|---|---|
+| `EstadoDelDiaAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Devuelve el día con su entrada, su salida y su estado derivado | No decide qué botón se pinta: devuelve el dato |
+| `FicharAsync` | El sujeto de la sesión es el `empleado` del argumento; el tipo es el esperado por `CLS-012`; la clave es la de esta pulsación | Una marca con el instante recibido, o la ya guardada si la clave existía | No sella el instante, no genera la clave y no escribe auditoría |
+| `MesEnCursoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Las marcas del mes en curso del empleado | No abre meses anteriores |
+| `HistoricoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Los días del empleado y del periodo pedidos | No admite un periodo abierto |
+| `CorregirAsync` | Nivel `Rrhh`; `Motivo` no vacío; el empleado se resuelve en AD | La marca corregida **y** su registro de corrección, o ninguna de las dos | No admite corrección sin motivo y no escribe el rastro fuera de la transacción |
+| `ExportarMesAsync` | Nivel `Rrhh` | Un `Stream` en RFC 4180 con los instantes rendidos en Europe/Madrid | No materializa el mes en memoria y no filtra por empleado |
+
+**`ExigirPropiedadAsync` es privada y es la que `SS-F-02` exige en el dominio.** Compara el sujeto de la sesión con el empleado del argumento, y solo deja pasar sin comparar cuando el nivel es `Rrhh`. `MesEnCursoAsync`, `HistoricoAsync`, `EstadoDelDiaAsync` y `FicharAsync` la invocan antes de leer o escribir. Que la página pase ya el sujeto de la sesión no satisface la regla: el contrato de subsistema es alcanzable desde cualquier consumidor, y una protección que solo vive en la capa visual es exactamente el defecto. La firma no cambia —el argumento se queda— y por eso no es una decisión de arquitectura.
+
+**Por qué `CLS-012`, `CLS-013`, `CLS-014` y `CLS-015` son clases estáticas y sin estado.** Cada una encapsula una regla que se puede probar sin base, sin reloj y sin sesión: la secuencia esperada de un día, la composición de marcas en días, el borde del mes natural y el formato del CSV. Un servicio con esas cuatro reglas dentro tendría cuatro motivos de cambio y una prueba que necesitaría un doble para todo. Separadas, la prueba de `VentanaEnMadrid` es una llamada con dos fechas.
+
+**La corrección de un fichaje y el instante que recibe.** `CorregirAsync` recibe `HoraLocal` como `TimeOnly` y `FechaLocal` como `DateOnly`, no un instante. Es deliberado: RRHH escribe «las 16:52 del 18 de junio», no un punto absoluto en el tiempo, y el servicio compone esos dos valores contra `TimeZoneInfo` en un solo sitio. Si recibiera un `DateTimeOffset` construido por el navegador, la ambigüedad de la hora repetida de octubre entraría por la puerta de la corrección después de haberla cerrado en la del fichaje.
 
 ## Boundary Classes and Navigation Map
 Las clases frontera del portal, la guarda de cada transición y los flujos de interacción de los casos de uso que el Use-Case Model declara arquitectónicamente significativos, más el editorial, que es donde vive el rastro de `NFR-003`. Cada destino y cada transición traza a un paso de un caso de uso; ningún destino existe porque una intranet «lo suele tener». Los patrones de interfaz de esta sección son el contrato que el Designer detalla, el Implementer construye y el Technical Writer documenta.
