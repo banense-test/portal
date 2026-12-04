@@ -125,7 +125,7 @@ Los diez casos de uso realizan los doce requisitos declarados. La columna «Orig
 ## Use-Case Specifications
 Los diez casos de uso están especificados. Cada bloque lleva su ficha de campos —actor, origen, disparador, precondición y postcondiciones—, su diagrama de actividad con el flujo principal, los flujos alternativos y las excepciones, y las reglas de negocio que lo gobiernan. El diagrama es el flujo: el texto de cada bloque enuncia solo lo que un diagrama de actividad no puede decir, que son las precondiciones, las postcondiciones y la regla declarada que fija el desenlace.
 
-**Cómo se lee esta sección.** Los diez bloques van precedidos de su título «UC-NNN — Nombre» y cada uno se lee solo: no hay dependencia de orden entre ellos. Al final cierra el bloque «Confirmación de las cuatro aristas `Realizes` de COMP-004», que contrasta UC-001, UC-004, UC-008 y UC-009 contra el contrato vigente del componente.
+**Cómo se lee esta sección.** Los diez bloques van precedidos de su título «UC-NNN — Nombre» y cada uno se lee solo: no hay dependencia de orden entre ellos. Al final cierra el bloque «Confirmación de las trece aristas `Realizes` de COMP-004, COMP-005 y COMP-006», que contrasta los nueve casos de uso que esos tres subsistemas realizan contra el contrato vigente de cada uno.
 
 **Un flujo alternativo sin diagrama es un flujo que el Tester no ve.** Cada rama que no es el camino feliz aparece en el diagrama de su caso de uso con su condición a la vista; ninguna vive solo en este texto. Eso incluye las excepciones que no son errores —un mes sin fichajes, un directorio con un atributo vacío, un reintento que devuelve la marca ya guardada— porque un caso de uso que solo dibuja el camino feliz deja al Tester sin el desenlace que tiene que verificar.
 
@@ -784,19 +784,6 @@ else (no)
 endif
 @enduml
 ```
-
-### Confirmación de las cuatro aristas `Realizes` de COMP-004
-
-COMP-004 realiza UC-001, UC-004, UC-008 y UC-009. El contrato vigente del componente es **una única inserción por pulsación, sin registro de auditoría en la ruta de fichar, y rastro solo en la corrección o inserción de RRHH, en la misma transacción** (SS-F-08, SS-R-08). Cada una de las cuatro especificaciones de arriba se contrasta contra ese contrato, uno a uno.
-
-| Arista | Qué escribe el caso de uso | Contrato de COMP-004 | Resultado |
-|---|---|---|---|
-| COMP-004 → UC-001 | Una sola marca por pulsación; ningún registro de auditoría; el reintento devuelve la marca ya guardada | Una única inserción, sin rastro, con clave de idempotencia | Coincide |
-| COMP-004 → UC-004 | Nada: es consulta de solo lectura en sus dos escenarios | Lectura, sin escritura | Coincide |
-| COMP-004 → UC-008 | Nada: es exportación de solo lectura | Lectura, sin escritura | Coincide |
-| COMP-004 → UC-009 | Marca **y** registro de auditoría, en una misma transacción, con valor anterior y motivo | Una única ruta con dos escrituras atómicas | Coincide |
-
-**Ninguna de las cuatro exige al componente una quinta ruta de escritura.** La única que escribe rastro es UC-009, y es la que el contrato ya declara. Un caso de uso especificado que pidiera auditar el fichaje normal habría puesto la arista en sospecha y habría contradicho SS-F-08 y NFR-003; ninguno de los diez lo hace.
 
 ### Storyboards de interfaz — flujos que el stakeholder valida
 
