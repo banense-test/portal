@@ -241,6 +241,12 @@ Los seis se reevalúan cada iteración contra su condición, y esta iteración l
 | User-Interface Prototype | UX crítica, **o** complejidad de UI que exija validación previa | La capa visual y su estructura están fijadas por un diseño a medida con autoridad (CON-019). Un prototipo duplicaría un artefacto ya obligatorio en lugar de reducir un riesgo abierto, y ningún riesgo declarado es de UI. |
 | Test Plan | Entrega formal, auditoría regulatoria o reporte contractual de pruebas | NFR-003 exige trazabilidad de auditoría de las acciones del portal, no del proceso de prueba. No hay entrega formal, contrato de pruebas ni auditoría regulatoria. |
 
+### Artefactos OPTIONAL: ninguno se produce
+
+Los seis OPTIONAL no se producen en esta iteración. La condición de cada uno, el hecho concreto que la evalúa y el veredicto están en **«Optional Artifact Triggers»**, que es la única tabla de este documento que los enumera; el registro del Process Engineer lleva el conjunto vacío y es lo que leen los roles que generan OPTIONAL.
+
+Esta sección no reproduce esa tabla. Dos tablas del mismo conjunto se desincronizan en cuanto el hecho de una de ellas cambia —es la clase de defecto que la revisión de esta iteración elevó al tablero, con cinco claves nombradas—, y una lista de OPTIONAL vencida haría que un rol produjera un artefacto cuyo disparador no se cumple o dejara de producir uno cuyo disparador sí se cumple.
+
 ## Optional Artifact Triggers
 Evaluación de las seis condiciones de §5.2 contra los hechos de este proyecto, **reevaluadas al abrir Elaboración iteración 2**. El conjunto registrado para esta iteración es **vacío**: los seis quedan `[OMITTED — disparador no cumplido]`.
 
