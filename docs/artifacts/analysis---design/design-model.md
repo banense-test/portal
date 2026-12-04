@@ -3875,6 +3875,88 @@ endif
 
 **El filtro no pagina ni archiva.** `SS-F-13` excluye el archivo: lo más nuevo primero más el filtro de categoría es toda la navegación. La lista es un recorrido del índice de fecha y el filtro se resuelve sobre él; una paginación sería navegación que el alcance no declara.
 
+### Flujo de interacción editorial — UC-005, UC-006 y UC-007
+
+Las tres rutas editoriales comparten página y guarda, y las tres escriben rastro. El flujo es uno porque el actor es uno y la pantalla es una: lo que difiere es el modo con el que se entra y la acción que se confirma.
+
+```plantuml
+@startuml
+title Flujo de interaccion editorial de RRHH - publicar, editar, destacar y despublicar en la misma pagina (FR-005 a FR-008, NFR-003, SS-F-02, SS-F-09, SS-F-10, SS-F-12)
+
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+skinparam swimlaneWidth 235
+
+|Administrador de RRHH|
+start
+if (que quiere hacer?) then (publicar una nueva)
+  :pulsa «Publicar noticia» en la barra lateral;
+  |#EAF3F8|CLS-044 PaginaEditorial\n+ CLS-004 EditorialPageModel|
+  :OnGetNuevaAsync();
+  :CLS-007 GuardaDeNivel.ExigirAsync(RRHH);
+  if (el nivel es RRHH?) then (no)
+    :devuelve la vista de empleado;\nla pagina no se dibuja;
+    stop
+  else (si)
+    :dibuja el formulario vacio:\ntitulo, cuerpo, fecha, categoria\ny la casilla «Destacada» (FR-005);
+  endif
+else (editar una existente)
+  |Administrador de RRHH|
+  :en «Noticias», abre una publicada y pide editarla;
+  |CLS-042 PaginaNoticias\n+ CLS-002 NoticiasPageModel|
+  :la accion solo se dibuja con nivel RRHH;
+  |#EAF3F8|CLS-044 PaginaEditorial\n+ CLS-004 EditorialPageModel|
+  :OnGetAsync(id) revalida el nivel y comprueba\nque la noticia existe y esta publicada;
+  :dibuja el formulario con el contenido actual\ny la casilla de destacado en su valor;
+endif
+
+|Administrador de RRHH|
+:envia el formulario;
+|CLS-044 PaginaEditorial\n+ CLS-004 EditorialPageModel|
+:la validacion es la MISMA al publicar y al editar\n(SS-F-09): titulo, cuerpo, fecha y categoria;
+if (alguna campo falla?) then (si)
+  :dibuja el campo senalado y conserva lo escrito;
+  |Administrador de RRHH|
+  :corrige;
+  note right
+    Guardar y cancelar no comparten sitio ni
+    estilo: cancelar abandona sin dejar rastro y
+    guardar lo deja (patron de la seccion).
+  end note
+else (no)
+  |ServicioEditorial\nCLS-022 / INT-003|
+  :abre la unidad de trabajo;
+  if (la accion es despublicar?) then (si)
+    :Publicada = false y retira la bandera;
+  else (publicar o editar)
+    :CLS-025 AplicadorDeDestacado.Resolver(\nlo que RRHH marco, la noticia);
+    note right
+      La bandera es MANUAL: si RRHH la marca se
+      marca y si la desmarca no queda ninguna.
+      Ninguna regla elige por su cuenta, ni «la mas
+      reciente», ni fecha de caducidad (FR-008,
+      SS-F-12).
+    end note
+    :si Destacada = true, RetirarDestacadoAsync(excepto esta);\nel indice unico parcial lo garantiza en la base (SS-U-09);
+  endif
+  :RegistrarAccionAsync(accion, autor, instante);\ncada edicion deja SU propio registro (FR-006);
+  :confirma la transaccion (SS-R-08);
+endif
+
+|CLS-044 PaginaEditorial\n+ CLS-004 EditorialPageModel|
+:redirige a «Noticias»;
+|Empleado|
+:ve la lista actualizada y, si la bandera cambio,\nel banner de arriba con la nueva destacada\no sin banner ninguno (SS-U-09);
+stop
+@enduml
+```
+
+**Lo que este flujo fija para las tres rutas a la vez.** La validación es la misma al publicar y al editar: si editar validara menos, una noticia correcta quedaría con el cuerpo vacío por la puerta de atrás. Despublicar pone `Publicada = false` y **no borra** —el registro es la prueba de lo que se publicó y cuándo, y por eso no hay acción de borrado en ninguna pantalla—. Y cada edición deja su propio registro, no sobrescribe el de la publicación anterior: el rastro de una noticia con tres ediciones son cuatro registros.
+
+**La decisión de interfaz que hace verificable `FR-008`.** La casilla «Destacada» se dibuja en el formulario con el valor que la noticia tiene hoy, y desmarcarla es la acción de quitar el destacado. No hay un botón aparte de «destacar» ni «quitar destacado»: un control con estado propio dejaría dos formas de hacer lo mismo y dos sitios donde la bandera podría quedar inconsistente. Sin ninguna marcada, el banner no aparece — no hay texto de sustitución ni otro criterio que elija una.
+
 ## Traceability
 Las familias `ACL-NNN`, `CLS-NNN`, `INT-NNN` y `SEQ-NNN` las declara este documento. La contribución de la capa visual no declara identificadores: nombra sus clases de trabajo y su correspondencia con los casos de uso está fijada por pantalla y por storyboard en el Use-Case Model, no por identificador.
 
