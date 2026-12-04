@@ -43,7 +43,7 @@ Los objetivos, en el orden en que se persiguen:
 ## Plan and Milestones
 ### Roadmap grueso — nueve iteraciones hasta el Product Release
 
-Es el único roadmap del documento, y la fase de Construction queda **baselined** en él: sus dos iteraciones, con el alcance de cada una y su criterio de cierre, no se reabren salvo por una petición de cambio aprobada. El eje del diagrama es el **orden de iteración**, no el calendario: cada tramo ocupa una unidad ordinal porque este sistema no mide la duración de una iteración — mide su gasto en tokens y su tiempo transcurrido, y el pronóstico se ancla en la fase cerrada, no en una duración. La unidad «1 day» es la unidad de trazado que exige el motor del diagrama, no un tamaño estimado de ninguna iteración ni de ningún ítem de trabajo.
+Es el único roadmap del documento, y la fase de Construction queda **baselined** en él: sus dos iteraciones, con el alcance de cada una y su criterio de cierre, no se reabren salvo por una petición de cambio aprobada. El eje del diagrama es el **orden de iteración**, no el calendario: cada tramo ocupa una unidad ordinal porque este sistema no mide la duración de una iteración — mide su gasto en tokens y su tiempo transcurrido, y el pronóstico se ancla en un actual medido, no en una duración. La unidad «1 day» es la unidad de trazado que exige el motor del diagrama, no un tamaño estimado de ninguna iteración ni de ningún ítem de trabajo.
 
 ```plantuml
 @startgantt
@@ -83,10 +83,12 @@ hide footbox
 | Fase | Iteraciones | Estado | Ajuste sobre el perfil y fundamento |
 |---|---|---|---|
 | Inception | 4 | **Cerrada** — LCO concedido | Al alza. Necesitó cuatro iteraciones para llegar a la puerta con sus artefactos en pie. La causa no fue alcance inestable —no se movió una línea en cuatro iteraciones— sino que cada ronda de corrección sobre documentos que se leen enteros produjo defectos vecinos, y cada ronda exigió su propia solicitud de sanción |
-| Elaboration | 2 | En curso — It-1 es esta iteración | Al alza. Aquí está todo el riesgo real: los dos mecanismos que el Development Case marca como estrictos —marca de tiempo del cliente con reintento idempotente y auditoría de dos juegos de campos— más la proyección de AD sin copia. Además el gate humano de CON-015 llega antes del cierre de la fase, y su cola se absorbe con otra iteración, no recortando alcance |
+| Elaboration | 2 | En curso — **It-1 cerrada sin sanción; It-2 es esta iteración y es la última que la fase tiene planificada** | Al alza. Aquí está todo el riesgo real: los dos mecanismos que el Development Case marca como estrictos —marca de tiempo del cliente con reintento idempotente y auditoría de dos juegos de campos— más la proyección de AD sin copia. Además el gate humano de CON-015 llega antes del cierre de la fase, y su cola se absorbe con otra iteración, no recortando alcance |
 | Construction | 2 | **Baselined en este plan** | A la baja. Diez casos de uso para 200 empleados en un único destino de despliegue: sin migración (CON-018), sin topología distribuida, sin integración con nóminas, sin app móvil. La superficie de artefactos es pequeña y el código de agente es barato; lo caro es releer la superficie, y con dos iteraciones basta. El riesgo no está aquí: se confronta en Elaboration |
 | Transition | 1 | En el roadmap | Al alza. El feedback de la validación humana (CON-015) llega antes del cierre de Elaboration, así que Transition no espera a nadie: lleva las pruebas de aceptación, la documentación de usuario, las notas de entrega y el PR |
 | **Total** | **9** | | En el límite alto de 6 ± 3. Se alcanza por corrección de documentos en Inception y no por alcance: una décima iteración sería sobrecarga de proceso, y el remedio pasaría a ser el examen de por qué el baseline no converge, no otra iteración |
+
+**Si Elaboration It-2 no cierra la fase, la décima iteración obliga a examinar la convergencia y no sólo a añadir una ronda.** La fase ha consumido dos iteraciones y su incremento —la arquitectura ejecutándose— todavía no existe; el patrón de Inception, donde cada ronda de corrección produjo defectos vecinos, es el riesgo real de esta fase y no el alcance. El ajuste que gobierna It-2 —cerrar lo abierto antes de abrir superficie nueva— es la respuesta a ese patrón, y si tampoco basta, la pregunta pasa a ser por qué el baseline no converge.
 
 Ninguna de las iteraciones añadidas compra alcance ni adelanta trabajo de otra fase. Si una solicitud de sanción no se concede, el remedio vuelve a ser otra iteración, nunca alcance recortado ni un tope de gasto.
 
