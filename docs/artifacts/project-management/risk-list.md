@@ -1,6 +1,6 @@
 ## Document Control
 - **Phase:** Elaboración
-- **Status:** Registro vivo — diez riesgos con identificador, seis vigentes de magnitud Significant y dos Moderate, y dos Moderate retirados con la sección del artefacto que eliminó su causa; escala de magnitud tomada de la línea base IARI; el hito LCA no se declara alcanzado
+- **Status:** Registro vivo — diez riesgos con identificador: cinco vigentes de magnitud Significant, tres vigentes Moderate y dos retirados con la sección del artefacto que eliminó su causa; R009 se describe sobre el disparo que la iteración observó; escala de magnitud tomada de la línea base IARI; el hito LCA no se declara alcanzado
 - **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito
 - **Aceptación de riesgos:** concedida por adelantado por STK-001 y citada en «Risk Mitigation and Contingency»; cubre los riesgos Significant aceptados y **no** cubre los que el equipo evita
 
