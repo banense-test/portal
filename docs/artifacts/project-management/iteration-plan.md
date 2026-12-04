@@ -499,6 +499,131 @@ Se enuncia en grueso; su plan fino se escribe cuando esta iteración cierre y su
 
 **Qué no lleva:** ningún caso de uso de Construction. Si la validación de CON-015 no ha llegado al abrirse, el remedio es esperar dentro del techo de 14 días acotado en R003 —el equipo sigue trabajando contra sustitutos— y, agotado el techo, escalar y abrir otra iteración; nunca cerrar la fase sin el gate ni recortar alcance.
 
+### Iteración en curso — Elaboration iteración 2, plan fino
+
+Es el único plan fino del documento. Los ítems son las etapas que el proceso ejecuta en Elaboration y el trabajo que el ledger abierto de Elaboration It-1 convierte en obligatorio, cada uno con el rol que lo posee; **la numeración es una sola y la comparten el diagrama y la tabla**. **Ningún ítem lleva tamaño** en horas, días, persona-semana ni puntos: la fase no ha cerrado y CON-009 prohíbe al equipo fijar un tope de gasto. La unidad del eje del diagrama es el orden, no la duración.
+
+```plantuml
+@startgantt
+title Elaboration iteracion 2 - plan fino: items en orden, con su propietario. El eje es un tramo ordinal, no una duracion medida
+hide footbox
+
+[01 Software Architect - dictamen de identidad, CR 4] lasts 1 day
+[02 Integrator - arnes de prueba sin depender de la puerta de codigo] lasts 1 day
+[03 Implementer - grafo, capa visual, identidad, configuracion] lasts 1 day
+[04 Implementer - cola de reintento con enviador inyectable] lasts 1 day
+[05 Integrator - integracion del incremento y CI en la rama] lasts 1 day
+[06 Code Reviewer - revision del PR de cierre] lasts 1 day
+[07 System Analyst - confirmacion de las aristas Realizes] lasts 1 day
+[08 Designer - traza de INT-011] lasts 1 day
+[09 Tester - ejecucion de la prueba de arquitectura] lasts 1 day
+[10 Test Manager - Test Evaluation Summary] lasts 1 day
+[11 Configuration Manager - primera etiqueta del proyecto] lasts 1 day
+[12 Management Reviewer - solicitud de sancion LCA] lasts 1 day
+[13 Revision de hito LCA] lasts 1 day
+
+[02 Integrator - arnes de prueba sin depender de la puerta de codigo] starts at [01 Software Architect - dictamen de identidad, CR 4]'s end
+[03 Implementer - grafo, capa visual, identidad, configuracion] starts at [01 Software Architect - dictamen de identidad, CR 4]'s end
+[04 Implementer - cola de reintento con enviador inyectable] starts at [03 Implementer - grafo, capa visual, identidad, configuracion]'s end
+[05 Integrator - integracion del incremento y CI en la rama] starts at [02 Integrator - arnes de prueba sin depender de la puerta de codigo]'s end
+[05 Integrator - integracion del incremento y CI en la rama] starts at [04 Implementer - cola de reintento con enviador inyectable]'s end
+[06 Code Reviewer - revision del PR de cierre] starts at [05 Integrator - integracion del incremento y CI en la rama]'s end
+[07 System Analyst - confirmacion de las aristas Realizes] starts at [06 Code Reviewer - revision del PR de cierre]'s end
+[08 Designer - traza de INT-011] starts at [07 System Analyst - confirmacion de las aristas Realizes]'s end
+[09 Tester - ejecucion de la prueba de arquitectura] starts at [08 Designer - traza de INT-011]'s end
+[10 Test Manager - Test Evaluation Summary] starts at [09 Tester - ejecucion de la prueba de arquitectura]'s end
+[11 Configuration Manager - primera etiqueta del proyecto] starts at [10 Test Manager - Test Evaluation Summary]'s end
+[12 Management Reviewer - solicitud de sancion LCA] starts at [11 Configuration Manager - primera etiqueta del proyecto]'s end
+[13 Revision de hito LCA] starts at [12 Management Reviewer - solicitud de sancion LCA]'s end
+@endgantt
+```
+
+| # | Ítem de trabajo | Propietario | Produce | Atiende | Depende de |
+|---|---|---|---|---|---|
+| 1 | Dictaminar dónde vive el sustituto de CON-014 respecto del mecanismo real y qué contrato de nivel de permiso sobrevive a un token sin claim | Software Architect | Software Architecture Document | `Implementation Model#F3` · CR #4 | — |
+| 2 | Levantar las tres piezas del arnés **antes** de la puerta de código: proyecto de prueba que la CI ejecute, emisor OIDC de prueba y directorio de prueba con huecos | Integrator | Implementation Model en el SCM | R009 · CR #3 | 1 |
+| 3 | Grafo de módulos conforme a la vista de implementación del SAD, capa visual conforme a CON-019, nivel de permiso resuelto desde el token, configuración validada al arrancar | Implementer | Implementation Model en el SCM | `Implementation Model#F1`, `#F2`, `#F4` · CR #5, #6, #7 | 1 |
+| 4 | Cola de reintento como unidad con enviador inyectable, y sus tres situaciones sin red real: red cortada, POST repetido con la misma clave y techo de cinco minutos agotado | Implementer | Implementation Model en el SCM | `Implementation Model#F5` · CR #5 | 3 |
+| 5 | Integrar el incremento y hacer que la rama de integración registre ejecución de CI | Integrator | Implementation Model en el SCM | `Implementation Model#F1` (lente técnica) · CR #3 | 2, 4 |
+| 6 | Revisión del PR de cierre | Code Reviewer | Review Record | — | 5 |
+| 7 | Confirmar las nueve aristas `Realizes` de COMP-005 y COMP-006 contra el contrato vigente de cada componente | System Analyst | Use-Case Model | `Use-Case Model#F2` | 6 |
+| 8 | Registrar `CON-006` y `CON-012` hacia `INT-011` en la tabla de traza | Designer | Design Model | `Design Model#F1` | 7 |
+| 9 | Ejecución de la prueba de arquitectura contra los sustitutos: UC-001, UC-003 y UC-009 | Tester | Test Case | R001, R005, R009 · LCA-1, LCA-2 | 8 |
+| 10 | Test Evaluation Summary con la ejecución, sus defectos y la propiedad que sus secciones enuncian | Test Manager | Test Evaluation Summary | `Test Evaluation Summary#F2` | 9 |
+| 11 | Primera etiqueta del proyecto como línea base de arquitectura | Configuration Manager | `docs/BRANCHING_STRATEGY.md` | LCA-5 | 10 |
+| 12 | Solicitud de sanción de LCA con el ledger entero dentro de la pregunta | Management Reviewer | veredicto de hito; hallazgos en el Review Record | LCA-6 | 11 |
+| 13 | Revisión de hito LCA | Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | veredicto de hito | — | 12 |
+
+**Los ítems 2 y 3 corren en paralelo con el ítem 1 ya resuelto, y el 2 no espera al 4.** Es la corrección de fondo del fracaso de It-1: el arnés colgaba de la puerta de código, así que una revisión con cambios solicitados dejaba al arnés sin levantar y la prueba sin nada que ejecutar. El arnés es condición de la prueba y no consecuencia del código aprobado, y por eso se levanta en paralelo con la corrección de los defectos de código y no después.
+
+**El ítem 1 va primero porque desbloquea cuatro de los siete hallazgos de código.** `Implementation Model#F3` —el nivel de permiso resuelto desde una cabecera que escribe el cliente— es el primero del orden de rework por una razón verificable: mientras el nivel privilegiado se resuelva desde el cliente, ninguna observación sobre las cinco rutas auditadas de NFR-003 significa nada. Es también la CR #4, `severity:blocker`, aparcada con `needs-architect-review` y sin `cr:approved`: el dictamen es previo a la aprobación, no parte de ella.
+
+**La traza y la prueba van después de la integración, y ese orden no es negociable.** El System Analyst no puede confirmar una arista `Realizes` contra un componente cuya versión no está integrada, y el Tester no puede ejecutar contra un árbol que no compila. Poner la prueba antes sería pedirle a la disciplina de prueba que sustituya la ausencia de ejecución por una lectura del código, que es justo lo que el Test Evaluation Summary de It-1 se negó a hacer y lo que `SS-R-09` prohíbe.
+
+**Cadena crítica de la iteración.** Los tramos son las etapas de agente que van en serie desde el inicio hasta la puerta, con su extrapolación de gasto. **La extrapolación es `[ASSUMPTION — requires validation]`:** Elaboration no ha cerrado, así que no existe registro de fase del que pronosticar, y lo único medido es la iteración It-1 —96 735 222 tokens y 2:23:15 de trabajo de agente—. De ese actual se extrapola, y el reparto sigue la superficie viva que cada tramo relee.
+
+```plantuml
+@startuml
+title Elaboration iteracion 2 - cadena critica: el arnes deja de colgar de la puerta de codigo, con el gasto anclado en el actual medido de It-1
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+skinparam shadowing false
+
+start
+:Elaboration iteracion 1 cerrada sin sancion - LCA requiere otra iteracion;
+note right
+  Actual medido de It-1: 96 735 222 tokens y 2:23:15 de
+  trabajo de agente, con 12:06:51 de cola del stakeholder.
+  De esa cifra se extrapola, y la extrapolacion lleva
+  ASSUMPTION - requires validation porque Elaboration no
+  ha cerrado: no hay registro de fase del que pronosticar.
+  No es un tope - CON-009 prohibe fijarlo - y no se suma
+  con la cola.
+end note
+
+partition "Tramo 1 - Software Architect | extrapolacion 6 M" {
+  :Dictamen de donde vive el sustituto de CON-014 y que contrato de nivel de permiso sobrevive a un token sin claim;
+  :Desbloquea CR 4, que es severity:blocker y no esta aprobada;
+}
+
+partition "Tramo 2 - Implementation, el arnes en paralelo con la correccion | extrapolacion 34 M" {
+  fork
+    :Integrator - proyecto de prueba que la CI ejecute, emisor OIDC de prueba y directorio de prueba con huecos;
+  fork again
+    :Implementer - grafo de modulos conforme al SAD, capa visual conforme a CON-019, configuracion validada al arrancar, nivel de permiso desde el token;
+  end fork
+  :Implementer - cola de reintento con enviador inyectable y sus tres situaciones;
+}
+
+partition "Tramo 3 - integracion y revision | extrapolacion 12 M" {
+  :Integrator - integracion del incremento y CI en la rama de integracion;
+  :Code Reviewer - revision del PR de cierre;
+}
+
+partition "Tramo 4 - traza y prueba | extrapolacion 24 M" {
+  :System Analyst - confirmacion de las aristas Realizes de COMP-005 y COMP-006;
+  :Designer - traza de INT-011;
+  :Tester - ejecucion de la prueba de arquitectura contra los sustitutos;
+  :Test Manager - Test Evaluation Summary con la ejecucion y sus defectos;
+}
+
+partition "Tramo 5 - linea base y puerta | extrapolacion 9 M" {
+  :Configuration Manager - primera etiqueta del proyecto;
+  :Management Reviewer - solicitud de sancion LCA, con el ledger entero dentro de la pregunta;
+}
+
+:Sancion de LCA evaluada por el stakeholder;
+note right
+  Esta iteracion si pide la sancion, y la pide una sola vez.
+  La puerta humana CON-015 no aparece como etapa ni como
+  recurso: no es trabajo del equipo. Su cola se acota en
+  R003 con techo de 14 dias, en DIAS DE COLA.
+end note
+stop
+@enduml
+```
+
 ## Resources
 **Perfil de roles de agente por fase.** El perfil no adelanta trabajo de otra fase y no incluye a ningún rol cuya disciplina el Development Case declare inactiva. Business Modeling no aparece: `business-process-led = false`. Tampoco el Capsule Designer: `real-time-system = false`. La puerta humana de CON-015 no es un recurso del equipo.
 
