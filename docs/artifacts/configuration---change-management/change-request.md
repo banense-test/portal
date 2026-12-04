@@ -201,7 +201,9 @@ El avance, el envejecimiento y la distribución se calculan con `scm_list_issues
 | Distribución por severidad y por prioridad | dos lecturas separadas, nunca una tabla de severidad contra prioridad | `severity:*` · `priority:*` |
 | Envejecimiento | fecha de apertura de cada issue frente a la fecha de la iteración en curso | la fecha la lleva la issue, no este documento |
 
-**La lectura de este turno, como punto de partida y no como cifra que se sostenga sola:** cinco registradas, cuatro aprobadas con ejecutor, una aparcada, ninguna cerrada. Se vuelve a derivar con las consultas de arriba; ninguna de esas cantidades se cita como si fuera a seguir siendo cierta.
+**Ninguna cifra de este documento se sostiene sola.** Cada cantidad que aquí aparezca se vuelve a derivar con la consulta de su fila; lo que se cita de una issue es su número, nunca su estado.
+
+**Las dos lecturas que sí conviene hacer en cada ronda, porque un rojo en ellas significa un rol sin trabajo visible:** cuántas `cr:approved` no llevan `assigned:<rol>` —estado ilegal: el ejecutor filtra por esa etiqueta y la CR le queda invisible— y cuántas `cr:approved` llevan más de una ronda sin PR enlazado, que es el síntoma de una aprobación que nadie ejecuta.
 
 ### El modelo de datos del CR — los atributos obligatorios y dónde vive cada uno
 
