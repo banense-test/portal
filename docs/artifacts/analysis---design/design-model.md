@@ -1796,6 +1796,116 @@ El coste es acotado y su condición de mantenimiento es explícita: **todo camin
 
 **La segunda restricción única, y el caso que atrapa.** `UQ_marcas_dia_tipo` no sustituye a `UQ_marcas_clave_idempotencia`: cubre el caso que la clave no cubre. Dos pulsaciones del mismo botón generan dos claves distintas —la clave es por pulsación, no por empleado— y solo la unicidad por día y tipo impide que la segunda cree una segunda entrada. La consecuencia para el repositorio no es opcional: `InsertarSiNoExisteAsync` debe usar `ON CONFLICT DO NOTHING` **sin designar la restricción**, porque designar solo la de la clave convertiría un doble clic en una violación de unicidad no atrapada y por tanto en un error en la operación con umbral de un segundo (`SS-P-02`). Sin designar restricción, PostgreSQL absorbe cualquiera de las dos y la relectura posterior devuelve la marca guardada, que es la postcondición que `INT-007` ya declara.
 
+### Estrategia de índices — cada índice atado a la operación que sirve
+
+```plantuml
+@startuml
+title Indices y caminos de acceso - que operacion sirve cada indice y que se rompe sin el (NFR-001, NFR-003, AC-005)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "marcas_de_fichaje - tres indices, ninguno decorativo" {
+  class "UQ_marcas_clave_idempotencia\n(clave_idempotencia)" as IX1 <<unico>>
+  class "UQ_marcas_dia_tipo\n(empleado_id_ad, fecha_local, tipo)" as IX2 <<unico>>
+  class "IX_marcas_empleado_instante\n(empleado_id_ad, instante_pulsacion)" as IX3 <<btree>>
+}
+
+package "noticias - dos parciales" {
+  class "UQX_noticias_una_destacada\n(destacada) WHERE destacada" as IX4 <<unico parcial>>
+  class "IX_noticias_publicadas_fecha\n(fecha DESC) WHERE publicada" as IX5 <<btree parcial>>
+}
+
+package "categorias_del_trabajador y rastro" {
+  class "PK categorias (empleado_id_ad)" as IX6 <<clave primaria>>
+  class "IX_registros_accion_elemento\n(elemento_afectado, instante_acto)" as IX7 <<btree>>
+  class "IX_correcciones_marca\n(marca_afectada)" as IX8 <<btree y ajena>>
+}
+
+package "Operaciones del fichaje - INT-002" {
+  class "FicharAsync UC-001" as OP1 <<operacion>>
+  class "EstadoDelDiaAsync UC-001" as OP2 <<operacion>>
+  class "MesEnCursoAsync UC-004" as OP3 <<operacion>>
+  class "ExportarMesAsync UC-008" as OP4 <<operacion>>
+  class "CorregirAsync UC-009" as OP5 <<operacion>>
+}
+
+package "Operaciones editoriales y de directorio" {
+  class "PublicarAsync y EditarAsync\nUC-005, UC-006" as OP6 <<operacion>>
+  class "PublicadasAsync UC-002" as OP7 <<operacion>>
+  class "DestacadaAsync UC-002" as OP8 <<operacion>>
+  class "PorEmpleadosAsync UC-003" as OP9 <<operacion>>
+  class "DespublicarAsync UC-007" as OP10 <<operacion>>
+}
+
+IX1 --> OP1 : arbitra el reintento\nSS-R-04, AC-005, ADR-003
+IX2 --> OP1 : una entrada y una salida por\ndia local, sin carrera entre pestanas
+IX3 --> OP2 : ventana del dia
+IX3 --> OP3 : ventana del mes en curso
+IX3 --> OP4 : ventana del mes natural SS-R-07
+IX2 --> OP5 : la marca que se corrige\nes una sola fila del dia
+IX4 --> OP6 : como mucho un banner\nADR-006, SS-U-09
+IX5 --> OP7 : lista por fecha descendente\nNFR-001, SS-P-01
+IX4 --> OP8 : el banner es un lookup de una fila
+IX5 --> OP10 : retirar la destacada\nno necesita recalculo
+IX6 --> OP9 : una lectura por lote\npara toda la pagina
+IX7 --> OP4 : rastro por elemento NFR-003
+IX8 --> OP5 : la correccion de una marca\nNFR-003, FR-003
+
+note bottom of IX3
+  Es el UNICO indice de rango del fichaje. Dia,
+  mes en curso y export usan la misma pareja
+  (empleado, instante): un indice por operacion
+  seria el mismo indice tres veces.
+end note
+
+note bottom of IX2
+  fecha_local se proyecta al escribir porque
+  date_trunc AT TIME ZONE es STABLE y no
+  IMMUTABLE en PostgreSQL 18: no se puede indexar
+  una conversion de zona. La columna es la unica
+  forma de que esta unicidad sea una restriccion
+  y no una carrera.
+end note
+
+note bottom of IX5
+  Un solo indice de orden y NO uno por categoria:
+  SS-F-13 excluye el archivo, asi que la lista es
+  toda la navegacion y el filtro se resuelve sobre
+  este mismo recorrido.
+end note
+
+note right of IX6
+  PK y no indice unico aparte: la tabla tiene dos
+  columnas y el identificador de AD es la clave
+  natural. Un id sustituto anadiria una columna al
+  join del directorio sin ganar nada.
+end note
+@enduml
+```
+
+| Índice | Tabla y columnas | Operación que sirve | Requisito que lo justifica | Qué se rompe sin él |
+|---|---|---|---|---|
+| `UQ_marcas_clave_idempotencia` | `marcas_de_fichaje (clave_idempotencia)` | `InsertarSiNoExisteAsync` en cada reintento | `AC-005`, `SS-R-04`, `ADR-003` | Cinco reintentos de una pulsación dejarían cinco entradas y el informe contaría cinco veces la misma jornada |
+| `UQ_marcas_dia_tipo` | `marcas_de_fichaje (empleado_id_ad, fecha_local, tipo)` | `FicharAsync` con dos claves distintas; `CorregirAsync` al insertar la marca que falta | `ADR-003`, `FR-001`, `FR-003` | Un doble clic o dos pestañas dejarían dos entradas para el mismo día y el par de marcas deja de estar acotado |
+| `IX_marcas_empleado_instante` | `marcas_de_fichaje (empleado_id_ad, instante_pulsacion)` | `EstadoDelDiaAsync`, `MesEnCursoAsync`, `HistoricoAsync`, `ExportarMesAsync` | `NFR-001` (`SS-P-02`), `FR-002` (`SS-R-07`), `FR-001` en la página principal | Las cuatro operaciones recorrerían la tabla completa; el mes en curso y el informe pasan a recorrido secuencial |
+| `UQX_noticias_una_destacada` | `noticias (destacada) WHERE destacada` | `PublicarAsync`, `EditarAsync`, `DestacadaAsync` | `ADR-006`, `SS-U-09`, `SS-F-12` | Dos administradores simultáneos dejarían dos banderas y el banner elegiría una por orden de lectura: la regla automática que el alcance excluye |
+| `IX_noticias_publicadas_fecha` | `noticias (fecha DESC) WHERE publicada` | `PublicadasAsync`, con y sin filtro de categoría | `NFR-001` (`SS-P-01`), `FR-004`, `SS-F-13` | La lista tendría que ordenar en memoria en cada carga de la página principal |
+| `PK_categorias_del_trabajador` | `categorias_del_trabajador (empleado_id_ad)` | `PorEmpleadosAsync` — una lectura por lote para la página entera | `CON-012`, `FR-009` | El directorio haría una consulta por persona y uniría en memoria |
+| `IX_registros_accion_elemento` | `registros_de_accion (elemento_afectado, instante_acto)` | Reconstruir el rastro de una noticia o de una categoría | `NFR-003` | El rastro de una noticia exigiría recorrer todas las acciones del portal |
+| `IX_correcciones_marca` | `correcciones_de_fichaje (marca_afectada)` | El rastro de una marca corregida y la comprobación de la clave ajena | `NFR-003`, `FR-003` | El rastro de una corrección recorrería la tabla y la clave ajena se comprueba sin índice |
+
+**Dos índices parciales y no dos índices completos.** `noticias` es la única tabla con una consulta mayoritariamente filtrada. El índice del banner contiene solo la fila que lo lleva —como mucho una— y el de la lista solo las publicadas, que son las únicas que el empleado ve. Un índice completo sobre `destacada` contendría una entrada por noticia para responder por una.
+
+**El orden `fecha DESC` no es cosmético.** `PublicadasAsync` sirve la lista ordenada por fecha descendente, que es toda la navegación del empleado (`SS-F-13` excluye el archivo). Con el orden en el índice, PostgreSQL lo recorre y para cuando ha llenado la página; sin él ordena en memoria cada vez que la página principal se carga, y esa página es la que se mide contra los tres segundos de `SS-P-01`.
+
+**El filtro por categoría no lleva índice propio, y es una decisión.** Un índice sobre `categoria` tendría una selectividad que depende de cómo RRHH reparta las noticias, y la lista se sirve sobre pocas filas. El filtro se resuelve sobre el recorrido del índice de fecha; si la cardinalidad creciera hasta hacerlo notar, el cambio es añadir un índice y no reestructurar la tabla.
+
+**No hay índice sobre `publicada`, `destacada` ni `origen` por separado.** Cada uno o está ya en un índice parcial, o tiene dos valores y una selectividad que no lo justifica, o no lo usa ninguna consulta. Un índice que ninguna consulta usa cuesta en cada escritura y no devuelve nada.
+
 ## Boundary Classes and Navigation Map
 Las clases frontera del portal, la guarda de cada transición y los flujos de interacción de los casos de uso que el Use-Case Model declara arquitectónicamente significativos, más el editorial, que es donde vive el rastro de `NFR-003`. Cada destino y cada transición traza a un paso de un caso de uso; ningún destino existe porque una intranet «lo suele tener». Los patrones de interfaz de esta sección son el contrato que el Designer detalla, el Implementer construye y el Technical Writer documenta.
 
