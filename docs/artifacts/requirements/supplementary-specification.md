@@ -247,7 +247,7 @@ Una ausencia sin identificador es la que un diseño entusiasta rompe primero, po
 
 El diagrama cierra la categoría: qué regla existe en cada categoría FURPS+ y qué caso de uso cita cada una. Las tres categorías donde un documento de este tipo suele inventar —Performance, Reliability y Supportability— declaran cada una su ausencia con su motivo: SS-P-04 y SS-P-07 acotan el umbral declarado en lugar de extenderlo, SS-P-06 saca el reintento de un umbral que no lo gobierna, SS-R-08 y SS-R-12 declaran lo que el proyecto no posee, y la sección Supportability remite a Infraestructura por CON-016, CON-017 y CON-020 en lugar de fijar un objetivo de disponibilidad que el proyecto no posee.
 
-**Cada criterio de aceptación tiene una regla que lo hace medible, y ninguna de esas reglas inventa un umbral.** Lo que las reglas de esta iteración añaden no son cifras nuevas sino el punto de medida y el desenlace: SS-P-05 y SS-P-06 dicen dónde se mide lo que NFR-001 ya cuantificó; SS-P-07 declara que la asignación de categoría no hereda ese umbral; SS-R-09 convierte AC-005 en cuatro comprobaciones separadas; SS-U-10 a SS-U-12 fijan quién observa y qué invalida la observación; SS-F-14 separa los dos rechazos de la única escritura sobre una persona. La cifra del stakeholder es la que gobierna en cada caso.
+**Cada criterio de aceptación tiene una regla que lo hace medible, y ninguna de esas reglas inventa un umbral.** Lo que las reglas de esta iteración añaden no son cifras nuevas sino el punto de medida y el desenlace: SS-P-05 y SS-P-06 dicen dónde se mide lo que NFR-001 ya cuantificó; SS-P-07 declara que la asignación de categoría no hereda ese umbral; SS-R-09 convierte AC-005 en cuatro comprobaciones separadas; SS-U-10 a SS-U-12 fijan quién observa y qué invalida la observación; SS-F-14 separa los dos rechazos de la única escritura sobre una persona y SS-F-15 fija dónde es observable que el nivel «empleado» acota. La cifra del stakeholder es la que gobierna en cada caso.
 
 ```plantuml
 @startuml
@@ -266,6 +266,7 @@ package "Functionality" {
   class "SS-F-09" as F4 <<validacion del contenido de una noticia>>
   class "SS-F-10 SS-F-11 SS-F-12 SS-F-13" as F5 <<ausencias declaradas>>
   class "SS-F-14" as F6 <<los dos rechazos de la asignacion>>
+  class "SS-F-15" as F7 <<donde se aplica la acotacion por empleado>>
 }
 
 package "Usability" {
@@ -296,9 +297,11 @@ package "Supportability, Design Constraints, Interfaces, Applicable Standards" {
 package "Casos de uso que citan una regla" {
   usecase "UC-001 Fichar" as UC001
   usecase "UC-003 Buscar Companeros" as UC003
+  usecase "UC-004 Consultar Fichajes" as UC004
   usecase "UC-005 Publicar Noticia" as UC005
   usecase "UC-006 Editar Noticia" as UC006
   usecase "UC-007 Despublicar Noticia" as UC007
+  usecase "UC-008 Exportar en CSV" as UC008
   usecase "UC-009 Corregir un Fichaje" as UC009
   usecase "UC-010 Asignar la Categoria" as UC010
 }
@@ -311,9 +314,11 @@ UC007 ..> F3 : NFR-003
 UC010 ..> F3 : NFR-003
 UC010 ..> F6 : SS-F-14 distingue los dos rechazos
 UC010 ..> P3 : SS-P-07 declara la ausencia de umbral
+UC004 ..> F7 : SS-F-15 acota dentro de la operacion
 UC003 ..> R1 : SS-R-03 no disfraza AD caida de lista vacia
 UC009 ..> R2 : SS-R-09 verifica AC-005
 UC001 ..> P2 : SS-P-06 separa los dos regimenes
+UC008 ..> P3 : SS-P-04 declara la ausencia de umbral
 
 note bottom of F5
   Cuatro ausencias con identificador propio.
@@ -327,6 +332,14 @@ note bottom of F6
   lo que el actor hace despues, y la misma
   consecuencia sobre lo que el portal escribe:
   nada. Un rechazo no es un acto que auditar.
+end note
+
+note bottom of F7
+  SS-F-02 declara que niveles existen; SS-F-15
+  declara donde es observable que un nivel
+  acota. Sin la segunda, la primera se cumple
+  en el marcado de una pagina y no en el
+  sistema.
 end note
 
 note bottom of P3
