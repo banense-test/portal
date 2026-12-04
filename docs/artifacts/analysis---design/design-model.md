@@ -437,6 +437,608 @@ end note
 **Por qué la guarda sigue siendo una sola clase y no dos.** Sujeto y nivel salen del mismo principal validado y se leen en el mismo punto; partirla en «quién eres» y «qué puedes» daría dos lecturas del mismo token y dos sitios donde un claim podría interpretarse distinto. `ACL-010` recibe el actor que esta clase resuelve: por eso es la única ruta por la que el rastro de `NFR-003` sabe de quién es cada registro auditado.
 
 ## Use-Case Realizations
+Cinco realizaciones. Cuatro son los casos de uso arquitectónicamente significativos —UC-001, UC-003, UC-009 y UC-005— y la quinta agrupa las dos rutas de solo lectura, UC-004 y UC-008, que comparten control y entidades y no difieren más que en el formato de la salida.
+
+**UC-002 es el único caso de uso sin diagrama de secuencia propio, y su ausencia es una decisión registrada.** No es arquitectónicamente significativo: el Software Architecture Document lo sitúa en el grupo 8–10, CRUD sobre el almacén único. Su colaboración la forman `ACL-003`, `ACL-009` y `ACL-011`, cuyas interacciones ya están dibujadas en `SEQ-004` —el mismo `ACL-009` y el mismo `ACL-011`— y su contrato de lectura está fijado en la especificación de UC-002 del Use-Case Model. Un sexto diagrama repetiría esos mensajes sin añadir un objeto, y lo que UC-002 sí tiene de propio —el estado sin banner y el filtro por categoría— es pantalla, y vive en el storyboard SB-04 del Use-Case Model.
+
+| Realización | Casos de uso | Qué decide, y por qué es arquitectónicamente significativo | Riesgos que confronta |
+|---|---|---|---|
+| SEQ-001 | UC-001 | Dónde se sella el instante, quién arbitra el duplicado y qué pasa en el corte de red | R005, R004 |
+| SEQ-002 | UC-003, UC-010 | Cómo se proyecta un dato que no se copia, qué se muestra cuando falta, y la única escritura sobre una persona | R001, R004 |
+| SEQ-003 | UC-009 | La segunda forma de auditoría y la atomicidad de acción y rastro | R006 |
+| SEQ-004 | UC-005, UC-006, UC-007 | El destacado manual como restricción de unicidad, y las tres rutas editoriales auditadas | R006, R008 |
+| SEQ-005 | UC-004, UC-008 | El estado del día como consulta derivada, y el mes natural rendido en hora local | R007 |
+
+### SEQ-001 · UC-001 Fichar Entrada/Salida
+
+```plantuml
+@startuml
+title SEQ-001 UC-001 Fichar Entrada/Salida - instante del cliente, idempotencia y corte de red (FR-001, FR-011, CON-021, CON-022, AC-005)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado\n(STK-004)" as E
+participant "ACL-001\nPantallaPrincipal\n«boundary»" as P
+participant "ACL-015\nPulsacionPendiente\n«entity» · localStorage" as LS
+participant "ACL-011\nGuardaDeIdentidad\n«control»" as ID
+participant "ACL-007\nControlDeFichajes\n«control» COMP-004" as FIC
+participant "ACL-013\nDiaDeFichaje\n«entity»" as DIA
+participant "ACL-012\nMarcaDeFichaje\n«entity»" as MARCA
+database "PostgreSQL 18\nindice unico sobre clave" as DB
+
+E -> P : abre la pagina principal
+P -> ID : nivelDePermiso()
+ID --> P : «empleado»
+P -> FIC : estadoDelDia(idAD)
+activate FIC
+FIC -> DB : marcas sin salida del dia
+DB --> FIC : marcas
+FIC -> DIA : compone el dia
+DIA --> FIC : entrada abierta o ninguna
+FIC --> P : DiaDeFichaje
+deactivate FIC
+P --> E : «Fichar Entrada» o «Fichar Salida»\nun solo boton (SS-U-06)
+
+E -> P : pulsa el boton
+P -> LS : sella el instante y genera una clave\npor pulsacion; guarda el par
+note right of LS
+  CON-021: el instante es el del clic. La clave es
+  la de ESTA pulsacion: dos pulsaciones del mismo
+  empleado llevan claves distintas y producen dos
+  marcas, porque son dos actos (FR-011).
+end note
+P -> FIC : fichar(idAD, tipo, instante, clave)
+activate FIC
+FIC -> ID : exigeNivel(empleado)
+ID --> FIC : autorizado
+FIC -> DIA : valida el tipo contra\nel ultimo fichaje abierto
+DIA --> FIC : tipo valido
+FIC -> DB : INSERT ... ON CONFLICT (clave) DO NOTHING
+alt clave nueva
+  DB --> FIC : 1 fila insertada
+  FIC -> MARCA : crea la marca con el instante recibido
+  MARCA --> FIC : marca
+  FIC --> P : marca creada
+  P -> LS : borra la pulsacion
+  P --> E : confirmacion con la hora del clic
+else clave ya registrada - es un reintento
+  DB --> FIC : 0 filas
+  FIC -> DB : SELECT la marca por su clave
+  DB --> FIC : la marca original
+  FIC --> P : la marca ya guardada, con su hora original
+  note right of FIC
+    Un reintento NO crea una segunda marca y devuelve
+    la existente (SS-R-04). Es respuesta correcta, no
+    error: el arbitro es el indice unico de la base y
+    no el proceso, asi que un reinicio del servidor
+    entre el corte y el reintento no cambia el
+    desenlace (ADR-003).
+  end note
+  P -> LS : borra la pulsacion
+  P --> E : confirmacion con la hora del clic
+end
+deactivate FIC
+
+== Corte de red: el reintento vive en el cliente ==
+E -> P : pulsa el boton sin red
+P -> LS : sella el instante y guarda la clave
+loop mientras queden menos de 5 minutos
+  P -> FIC : el mismo POST, el mismo instante,\nla misma clave
+  FIC --> P : sin respuesta
+end
+P -> LS : caducada(ahora) = si
+P --> E : el reintento ha cesado;\ncomunicar el fichaje a RRHH
+note right of P
+  Pasados 5 minutos no se registra NINGUNA marca: el
+  portal no rellena el hueco por su cuenta (SS-R-10,
+  CON-022). Un dia incompleto se resuelve con SEQ-003.
+end note
+
+note over FIC, DB
+  Esta ruta NO invoca ACL-010: el fichaje del empleado no produce
+  registro de auditoria (SS-F-08). La marca es su propio registro,
+  con autor y hora del clic, y es la unica escritura del unico
+  camino con umbral de 1 s (SS-P-02, ADR-004).
+end note
+@enduml
+```
+
+**Lo que el diagrama obliga a decidir y no admite otra colocación.** El sellado del instante ocurre en `ACL-001` y no en `ACL-011`: la frontera de identidad no tiene nada que ver con el reloj del puesto. La idempotencia se resuelve en la base y no en memoria del proceso. La validación del tipo contra el último fichaje abierto se hace en `ACL-007`, no en la pantalla, porque la pantalla puede estar mostrando un estado de hace cinco minutos.
+
+### SEQ-002 · UC-003 y UC-010 Directorio
+
+```plantuml
+@startuml
+title SEQ-002 UC-003 y UC-010 Directorio - proyeccion sin copia, huecos de AD y la unica escritura sobre una persona (FR-009, FR-010, CON-012, SS-U-08, SS-R-03, R001)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado\n(STK-004)" as E
+participant "ACL-004\nPantallaDirectorio\n«boundary»" as P
+participant "ACL-011\nGuardaDeIdentidad\n«control»" as ID
+participant "ACL-008\nControlDelDirectorio\n«control» COMP-003" as DIR
+participant "ACL-018\nCriterioDeBusqueda\n«entity»" as CRIT
+participant "ACL-023\nEntradaDeDirectorio\n«external» AD" as AD
+participant "ACL-019\nFichaDeEmpleado\n«entity»" as FICHA
+participant "ACL-020\nCategoriaDelTrabajador\n«entity»" as CAT
+participant "ACL-010\nControlDeAuditoria\n«control» COMP-006" as AUD
+database "PostgreSQL 18\n«solo id de AD -> categoria»" as DB
+
+== UC-003: leer el directorio ==
+E -> P : abre el directorio
+P -> ID : nivelDePermiso()
+ID --> P : «empleado» o «RRHH»
+P -> DIR : buscar(criterio)
+activate DIR
+DIR -> AD : consulta LDAP de solo lectura (SS-I-02)
+alt AD responde
+  AD --> DIR : atributos, algunos vacios
+  DIR -> CRIT : aplica el criterio
+  DIR -> CAT : lee el par id -> categoria
+  CAT --> DIR : categoria o vacia
+  DIR -> FICHA : proyecta una ficha por entrada
+  note right of FICHA
+    Un atributo que AD devuelve vacio se devuelve
+    vacio: ni valor por defecto, ni se oculta al
+    companero (SS-U-08). El portal no inventa un
+    dato corporativo que no posee (CON-012).
+  end note
+  DIR --> P : FichaDeEmpleado[]
+  P --> E : nombre, puesto, departamento, oficina,\nemail, extension y categoria; la ausencia como raya
+else AD no responde
+  AD --> DIR : error o tiempo agotado
+  DIR --> P : directorio no disponible
+  P --> E : «El directorio no esta disponible ahora mismo»\ncon reintentar, nunca una lista vacia
+  note right of P
+    Una lista vacia por AD caida se leeria como «no hay
+    companeros»: la lectura falsa que SS-R-03 prohibe y
+    que hace fallar AC-003 por una razon que no esta en
+    la pantalla (SS-U-13).
+  end note
+end
+deactivate DIR
+
+== UC-010: la unica escritura sobre una persona ==
+E -> P : elige la categoria de una ficha y guarda
+note right of P
+  El cuarto control del directorio viene del diseno
+  obligatorio y filtra sobre un campo que el portal
+  posee, no sobre un atributo mas de AD (CON-019).
+end note
+P -> DIR : asignarCategoria(idAD, categoria)
+activate DIR
+DIR -> ID : exigeNivel(RRHH)
+ID --> DIR : autorizado
+DIR -> AD : resuelve el identificador antes de escribir
+alt el identificador no resuelve a una persona
+  AD --> DIR : sin resultado
+  DIR --> P : rechazo
+  P --> E : la categoria no se ha guardado
+  note right of DIR
+    Ni fila de categoria ni registro de auditoria: un rastro
+    de un acto sobre nadie es lo que NFR-003 existe para
+    impedir. FR-010 asigna la categoria «desde la propia
+    pantalla del directorio», es decir sobre una persona que
+    el directorio ha resuelto.
+  end note
+else la persona existe en AD
+  AD --> DIR : sus atributos
+  DIR -> DB : BEGIN
+  DIR -> CAT : guarda o borra el par id -> categoria
+  DIR -> AUD : registrarAccion(autor, instante,\ncambiarCategoria, idAD)
+  AUD -> DB : INSERT del registro de accion,\nmisma transaccion
+  DIR -> DB : COMMIT
+  DIR --> P : categoria guardada
+  P --> E : la ficha muestra la categoria nueva
+end
+deactivate DIR
+
+note over DIR, DB
+  El portal NO guarda nombre, puesto, departamento, oficina,
+  email ni extension: se proyectan en tiempo de lectura y nunca
+  se copian (CON-012, ADR-002). No hay proceso de sincronizacion
+  ni reconciliacion que escribir.
+end note
+
+note over AUD
+  RegistroDeAccion, no RegistroDeCorreccionDeFichaje: cambiar la
+  categoria lleva autor y hora y NO lleva valor anterior ni
+  motivo (NFR-003, ADR-004, R006).
+end note
+
+note over AD
+  Solo lectura, jamas escritura (CON-013, SS-F-11). El portal no
+  edita ningun campo del empleado en ningun sitio; la categoria
+  va a su propia base.
+end note
+@enduml
+```
+
+**Por qué la unión con la categoría se hace en `ACL-008` y no en la pantalla.** La categoría del trabajador es lo único que el portal posee de una persona. Si `ACL-004` la uniera por su cuenta, tendría que conocer el identificador de AD de cada entrada y la regla de lectura del directorio quedaría duplicada en la capa visual.
+
+### SEQ-003 · UC-009 Corregir o Insertar un Fichaje
+
+```plantuml
+@startuml
+title SEQ-003 UC-009 Corregir o Insertar un Fichaje - la unica ruta que escribe marca y rastro en la misma transaccion (FR-003, NFR-003, SS-R-08)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Administrador\nde RRHH\n(STK-001)" as R
+participant "ACL-002\nPantallaFichajes\n«boundary»" as P
+participant "ACL-011\nGuardaDeIdentidad\n«control»" as ID
+participant "ACL-007\nControlDeFichajes\n«control» COMP-004" as FIC
+participant "ACL-010\nControlDeAuditoria\n«control» COMP-006" as AUD
+participant "ACL-012\nMarcaDeFichaje\n«entity»" as MARCA
+participant "ACL-022\nRegistroDeCorreccionDeFichaje\n«entity»" as CORR
+database "PostgreSQL 18" as DB
+
+R -> P : abre el historico de un empleado (UC-004)
+P -> ID : nivelDePermiso()
+ID --> P : «RRHH»
+R -> P : corrige una marca o inserta la que falta\ny escribe el motivo
+P -> FIC : corregir(idAD, marca, valorNuevo, motivo)
+activate FIC
+FIC -> ID : exigeNivel(RRHH)
+ID --> FIC : autorizado
+alt el motivo esta vacio
+  FIC --> P : rechazo
+  P --> R : se explica por que no se registro
+  note right of FIC
+    Un rechazo no deja rastro: no ocurrio el acto que
+    NFR-003 audita. No se escribe un registro de un
+    intento.
+  end note
+else motivo informado
+  FIC -> DB : BEGIN
+  FIC -> MARCA : lee la marca vigente
+  MARCA --> FIC : valorAnterior, o ausencia
+  FIC -> MARCA : corrige o inserta la marca
+  FIC -> AUD : registrarCorreccionDeFichaje(autor,\ninstante del acto, marca, valorAnterior, motivo)
+  activate AUD
+  AUD -> CORR : crea el registro con los seis campos
+  CORR --> AUD : registro completo
+  AUD -> DB : INSERT, misma transaccion
+  deactivate AUD
+  FIC -> DB : COMMIT
+  FIC --> P : correccion registrada
+  P --> R : el dia queda completo, con su rastro
+end
+deactivate FIC
+
+note over FIC, AUD
+  Marca y rastro van juntos o no van: si el registro falla, la
+  marca no se confirma (SS-R-08). La transaccion la abre el
+  control de dominio y no la frontera: si la abriera la pagina,
+  el rastro podria quedar fuera.
+end note
+
+note over CORR
+  Es la UNICA forma de auditoria que lleva valor anterior y motivo
+  (NFR-003, R006). Las otras cuatro rutas auditadas escriben
+  RegistroDeAccion, que no los tiene.
+end note
+
+note over MARCA
+  El empleado no corrige su propio fichaje: se lo pide a RRHH
+  (FR-003). Es la unica via por la que el portal escribe sobre el
+  fichaje de otra persona, y el desenlace de un dia que quedo sin
+  salida mas alla del techo de CON-022.
+end note
+@enduml
+```
+
+**El permiso se comprueba dos veces y no es redundancia.** `ACL-002` decide qué pantalla mostrar; `ACL-007` decide si la operación se ejecuta. Un control solo en la página dejaría la operación al alcance de cualquiera que construya la petición; un control solo en el dominio haría que el empleado viera un formulario que no puede usar.
+
+### SEQ-004 · UC-005, UC-006 y UC-007 Editorial
+
+```plantuml
+@startuml
+title SEQ-004 UC-005, UC-006 y UC-007 Publicar, Editar y Despublicar - el destacado manual y las tres rutas auditadas editoriales (FR-005 a FR-008, NFR-003, SS-U-09, SS-F-10, SS-F-12)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Administrador\nde RRHH\n(STK-001)" as R
+participant "ACL-005\nPantallaEditorial\n«boundary»" as P
+participant "ACL-011\nGuardaDeIdentidad\n«control»" as ID
+participant "ACL-009\nControlDeNoticias\n«control» COMP-005" as NOT
+participant "ACL-017\nCategoriaDeNoticia\n«entity»" as CATV
+participant "ACL-016\nNoticia\n«entity»" as NOTICIA
+participant "ACL-010\nControlDeAuditoria\n«control» COMP-006" as AUD
+database "PostgreSQL 18\nindice unico parcial sobre destacada" as DB
+
+== UC-005 publicar y UC-006 editar: una ruta, dos actos auditados ==
+R -> P : abre el formulario de una noticia nueva\no pide editar una publicada
+P -> ID : nivelDePermiso()
+ID --> P : «RRHH»
+R -> P : titulo, cuerpo, fecha, categoria\ny la casilla de destacar
+P -> NOT : publicar(datos, destacar) o editar(id, datos, destacar)
+activate NOT
+NOT -> ID : exigeNivel(RRHH)
+ID --> NOT : autorizado
+NOT -> CATV : valida la categoria contra el catalogo
+alt falta un campo o la categoria no es del catalogo
+  CATV --> NOT : invalida
+  NOT --> P : rechazo con el campo senalado
+  P --> R : el formulario conserva lo escrito
+  note right of NOT
+    Una publicacion o una edicion rechazada no produce
+    registro: no ocurrio el acto que NFR-003 audita
+    (SS-F-09). La validacion es la MISMA en las dos
+    rutas: si editar validara menos, una noticia
+    correcta quedaria con un cuerpo vacio por la
+    puerta de atras.
+  end note
+else validacion superada
+  CATV --> NOT : valida
+  NOT -> DB : BEGIN
+  NOT -> NOTICIA : guarda el contenido como publicada,\no guarda el contenido nuevo
+  opt la marco como destacada
+    NOT -> DB : retira la bandera de la que la llevaba
+    NOT -> DB : pone la bandera en esta noticia
+    note right of NOT
+      Como mucho un banner: marcar sustituye a la
+      anterior en la misma transaccion (SS-U-09,
+      ADR-006). El arbitro es el indice unico
+      parcial, no la pantalla.
+    end note
+  end
+  opt le quito el destacado
+    NOT -> DB : retira la bandera
+    note right of NOT
+      Sin bandera el banner no aparece y no se
+      promociona ninguna otra (FR-008, SS-F-12).
+    end note
+  end
+  NOT -> AUD : registrarAccion(autor, instante,\npublicar o editar, noticia)
+  AUD -> DB : INSERT del registro,\nmisma transaccion
+  NOT -> DB : COMMIT
+  NOT --> P : noticia publicada o editada
+  P --> R : la noticia aparece para los empleados
+end
+deactivate NOT
+
+== UC-007 despublicar: cambia estado, nunca borra ==
+R -> P : pide despublicar una noticia publicada
+P -> NOT : despublicar(id)
+activate NOT
+NOT -> NOTICIA : lee el estado
+alt ya esta despublicada o no existe
+  NOT --> P : no hay nada que despublicar
+  note right of NOT
+    Despublicar dos veces no produce un segundo registro:
+    el acto no ocurrio dos veces.
+  end note
+else esta publicada
+  NOT -> DB : BEGIN
+  NOT -> NOTICIA : publicada = falso
+  note right of NOTICIA
+    El registro NO se borra: despublicar la oculta y el
+    rastro se queda para la auditoria (FR-007, SS-F-10).
+    El portal no tiene accion de borrado fisico ni
+    proceso de purga.
+  end note
+  opt era la destacada
+    NOT -> DB : el banner desaparece con ella;\nno se promociona la siguiente
+  end
+  NOT -> AUD : registrarAccion(autor, instante,\ndespublicar, noticia)
+  AUD -> DB : INSERT del registro,\n misma transaccion
+  NOT -> DB : COMMIT
+  NOT --> P : ya no aparece para los empleados
+end
+deactivate NOT
+
+note over AUD
+  Las tres rutas escriben RegistroDeAccion: autor, instante, accion
+  y elemento. Ninguna lleva valor anterior ni motivo, que son solo
+  de la correccion de un fichaje (NFR-003, ADR-004). Cada edicion
+  deja su propio registro: el rastro no puede mostrar solo la
+  version final de algo que decia otra cosa cuando se leyo (FR-006).
+end note
+@enduml
+```
+
+**La propiedad del banner es de esquema, no de pantalla.** «Como mucho uno» se cumple con un índice único parcial y con la retirada de la bandera anterior en la misma transacción; `ACL-003` solo lee `destacada()`. Si la unicidad viviera en la pantalla, dos administradores publicando a la vez dejarían dos banderas y el banner elegiría una por orden de lectura — que es exactamente la regla automática que `SS-F-12` prohíbe.
+
+### SEQ-005 · UC-004 y UC-008 Lectura y exportación
+
+```plantuml
+@startuml
+title SEQ-005 UC-004 Consultar Fichajes y UC-008 Exportar el CSV - dos rutas de solo lectura y el mes natural en hora local (FR-001, FR-002, SS-R-07, SS-A-03)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado o\nAdministrador de RRHH" as A
+participant "ACL-002\nPantallaFichajes\n«boundary»" as P
+participant "ACL-006\nPantallaInforme\n«boundary»" as PI
+participant "ACL-011\nGuardaDeIdentidad\n«control»" as ID
+participant "ACL-007\nControlDeFichajes\n«control» COMP-004" as FIC
+participant "ACL-013\nDiaDeFichaje\n«entity»" as DIA
+participant "ACL-014\nPeriodoMensual\n«entity»" as PER
+database "PostgreSQL 18" as DB
+
+== UC-004: dos escenarios, una sola consulta ==
+A -> P : abre el historico de fichajes
+P -> ID : nivelDePermiso()
+alt nivel «empleado»
+  ID --> P : empleado
+  P -> FIC : mesEnCurso(idAD)
+  note right of P
+    El alcance del empleado es su mes en curso, no un
+    historico abierto a meses anteriores.
+  end note
+else nivel «RRHH»
+  ID --> P : RRHH
+  P -> FIC : historico(idAD del empleado, periodo)
+  note right of P
+    Un caso de uso con dos escenarios, no dos casos de
+    uso: un solo proceso declarado que dos actores
+    consultan (UC-004).
+  end note
+end
+activate FIC
+FIC -> DB : marcas del periodo acotado
+DB --> FIC : marcas
+FIC -> DIA : compone cada dia con entrada,\nsalida y estado
+note right of DIA
+  Completo: las dos marcas. En progreso: el dia en curso
+  con entrada y sin salida. Corregido: la marca la corrigio
+  o inserto RRHH (SS-F-08). El estado se DERIVA de las
+  marcas y no se guarda: guardarlo obligaria a mantenerlo
+  consistente con cada correccion, y la correccion ya deja
+  su propio rastro.
+end note
+DIA --> FIC : DiaDeFichaje[]
+FIC --> P : historico compuesto
+deactivate FIC
+P --> A : una fila por dia, lo mas reciente primero
+
+== UC-008: exportar el mes natural ==
+A -> PI : elige el mes
+PI -> ID : exigeNivel(RRHH)
+ID --> PI : autorizado
+PI -> FIC : exportarMes(anio, mes)
+activate FIC
+FIC -> PER : desde() y hasta() en Europe/Madrid
+note right of PER
+  00:00 del primer dia a 23:59:59 del ultimo, en
+  Europe/Madrid (SS-R-07). Un borde calculado en UTC
+  pierde o duplica marcas en la ultima hora del mes.
+end note
+PER --> FIC : la ventana
+FIC -> DB : marcas dentro de la ventana
+DB --> FIC : marcas
+alt hay marcas
+  FIC -> DIA : rinde cada instante a hora local
+  DIA --> FIC : la hora que vera RRHH
+  note right of DIA
+    La conversion a Europe/Madrid se hace AQUI, al escribir
+    el CSV, y en ningun otro sitio mas que al renderizar. Las
+    dos marcas de la hora repetida de octubre son
+    distinguibles porque el instante se guardo absoluto
+    (R007, SS-A-04).
+  end note
+  FIC --> PI : flujo CSV en RFC 4180
+  PI --> A : descarga el fichero
+else no hay marcas
+  FIC --> PI : CSV con cabecera y sin filas
+  note right of FIC
+    Un mes sin fichajes es un resultado valido, no un error:
+    el portal arranca vacio y no importa el Excel historico
+    (CON-018).
+  end note
+  PI --> A : descarga el CSV vacio de datos
+end
+deactivate FIC
+
+note over FIC
+  Las dos rutas son de SOLO LECTURA: no escriben marca ni registro
+  de auditoria (SS-F-08). La exportacion no tiene umbral de tiempo
+  declarado (SS-P-04): NFR-001 fija la carga de pagina y la
+  operacion de fichar, y no la nombra.
+end note
+@enduml
+```
+
+### Las cinco realizaciones en clases de diseño
+
+Las cinco `SEQ-NNN` de arriba están trazadas a las clases de análisis. Cada una se vuelve a dibujar aquí con las clases de diseño reales, sus operaciones y la frontera de transacción, que es lo que el Implementer necesita: qué objeto recibe qué mensaje, en qué orden y dentro de qué unidad de trabajo.
+
+| Realización | Casos de uso | Clases que colaboran | Decisión que la realización en design fija |
+|---|---|---|---|
+| SEQ-001 | UC-001, FR-011 | CLS-040, CLS-001, CLS-008, CLS-009, CLS-011, CLS-012, CLS-032 | El instante y la clave se sellan en `CLS-008` y viajan como parámetros; `CLS-032` arbitra el duplicado en la base |
+| SEQ-002 | UC-003, UC-010 | CLS-043, CLS-003, CLS-016, CLS-019, CLS-021, CLS-034, CLS-027 | El puerto LDAP entrega atributos y `CLS-021` proyecta; la categoría se une en el servicio y solo se escribe si la persona resuelve en AD |
+| SEQ-003 | UC-009 | CLS-041, CLS-005, CLS-007, CLS-011, CLS-031, CLS-027, CLS-032, CLS-035 | `CLS-011` abre la unidad de trabajo y `CLS-027` escribe dentro de ella |
+| SEQ-004 | UC-005, UC-006, UC-007 | CLS-044, CLS-004, CLS-022, CLS-023, CLS-025, CLS-033, CLS-037 | La unicidad de la bandera la impone `CLS-037`, no la pantalla |
+| SEQ-005 | UC-004, UC-008 | CLS-041, CLS-045, CLS-001, CLS-006, CLS-011, CLS-013, CLS-014, CLS-015 | El estado del día se deriva en `CLS-013`; el borde del mes se calcula en `CLS-014` |
+
+```plantuml
+@startuml
+title SEQ-001 en objetos de diseno - UC-001 con las clases reales, la frontera de la transaccion y el reintento del cliente (FR-001, FR-011, CON-021, AC-005)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 165
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado\n(STK-004)" as E
+participant "CLS-040\nPaginaPrincipal\n«page»" as PG
+participant "CLS-001\nFichajePageModel\n«page model»" as PM
+participant "CLS-008\nColaDeReintento\n«script» localStorage" as Q
+participant "CLS-009\nServicioDeSesion\n«service» COMP-002" as ID
+participant "CLS-011\nServicioDeFichajes\n«service» COMP-004" as FIC
+participant "CLS-012\nValidadorDeSecuencia\n«domain»" as VAL
+participant "CLS-032\nRepositorioDeMarcas\n«persistence»" as REPO
+database "CLS-030 ContextoDelPortal\nPostgreSQL 18" as DB
+
+E -> PG : abre la pagina principal
+PG -> PM : OnGetAsync(ct)
+PM -> ID : NivelDePermisoAsync(ct) [INT-001]
+ID --> PM : Empleado
+PM -> FIC : EstadoDelDiaAsync(empleado, ct) [INT-002]
+FIC -> REPO : UltimaDelDiaAsync(empleado, ventana, ct) [INT-007]
+REPO -> DB : SELECT ultima marca del dia local
+DB --> REPO : marca o ninguna
+REPO --> FIC : la marca vigente
+FIC --> PM : DiaDeFichaje con su estado derivado
+PM --> PG : Dia y Destacada
+PG --> E : un solo boton «Fichar Entrada» o «Fichar Salida»
+
+E -> PG : pulsa el boton
+PG -> Q : Encolar(PulsacionPendiente)
+note right of Q
+  El script sella InstantePulsado = ahora y
+  Clave = Guid nuevo, y InstanteDeCaducidad =
+  ahora + 5 min. CON-021: el instante es el
+  del clic, y no se recalcula en el reintento.
+end note
+PG -> PM : OnPostFicharAsync(tipo, instante, clave, ct)
+PM -> FIC : FicharAsync(empleado, tipo, instante, clave, ct)
+activate FIC
+FIC -> VAL : Admite(dia, tipo)
+VAL --> FIC : valido
+FIC -> REPO : InsertarSiNoExisteAsync(marca, ct)
+REPO -> DB : INSERT ... ON CONFLICT\n(clave_idempotencia) DO NOTHING
+alt 1 fila insertada
+  DB --> REPO : insertada
+  REPO --> FIC : la marca nueva
+  FIC --> PM : ResultadoDeFichaje (EsReintento = false)
+  PM -> Q : Borrar()
+  PM --> E : entrada registrada a las 08:14
+else 0 filas - la clave ya existia
+  DB --> REPO : conflicto
+  REPO -> DB : SELECT por clave
+  DB --> REPO : la marca original
+  REPO --> FIC : la marca original
+  FIC --> PM : ResultadoDeFichaje (EsReintento = true)
+  note right of FIC
+    Respuesta correcta y no error: el arbitro es el
+    indice unico de la base, no el proceso
+    (ADR-003). La hora devuelta es la del clic.
+  end note
+  PM -> Q : Borrar()
+  PM --> E : confirmacion con la hora original
+end
+deactivate FIC
+
+note over FIC, DB
+  Esta ruta NO toca INT-005: la marca es su propio registro
+  (SS-F-08, ADR-004). Es la unica escritura del unico camino
+  con umbral de 1 s (SS-P-02), y no abre transaccion
+  explicita: un INSERT es su propia unidad atomica.
+end note
+@enduml
+```
+
 ```plantuml
 @startuml
 title SEQ-002 en objetos de diseno - UC-003 y UC-010, proyeccion sin copia y la unica escritura sobre una persona (FR-009, FR-010, CON-012, R001)
@@ -546,6 +1148,271 @@ note over AUD
 end note
 @enduml
 ```
+
+```plantuml
+@startuml
+title SEQ-003 en objetos de diseno - UC-009, la unica ruta que escribe marca y rastro en la misma transaccion (FR-003, NFR-003, SS-R-08)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 165
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Administrador\nde RRHH (STK-001)" as R
+participant "CLS-041\nPaginaFichajes\n«page»" as PG
+participant "CLS-005\nCorreccionPageModel\n«page model»" as PM
+participant "CLS-007\nGuardaDeNivel\n«guard»" as G
+participant "CLS-011\nServicioDeFichajes\n«service» COMP-004" as FIC
+participant "CLS-031\nUnidadDeTrabajo\n«persistence»" as UT
+participant "CLS-027\nServicioDeAuditoria\n«service» COMP-006" as AUD
+participant "CLS-032\nRepositorioDeMarcas" as REPO
+participant "CLS-035\nRepositorioDeAuditoria" as RA
+database "CLS-030 ContextoDelPortal\nPostgreSQL 18" as DB
+
+R -> PG : corrige una marca y escribe el motivo
+PG -> PM : OnPostCorregirAsync(empleado, correccion, ct)
+PM -> G : ExigirAsync(sesion, Rrhh, ct)
+G --> PM : permitido
+PM -> FIC : CorregirAsync(empleado, correccion, ct) [INT-002]
+activate FIC
+FIC -> FIC : el motivo no esta vacio\ny el empleado se resuelve
+FIC -> UT : EjecutarAsync(trabajo, ct) [INT-006]
+activate UT
+UT -> DB : BEGIN
+UT -> REPO : PorIdAsync(marca, ct) [INT-007]
+REPO --> UT : valor_anterior, o ausencia
+UT -> REPO : SustituirAsync(marca corregida, ct)
+REPO -> DB : UPDATE o INSERT de la marca
+UT -> AUD : RegistrarCorreccionDeFichajeAsync(datos, ct) [INT-005]
+activate AUD
+AUD -> RA : AgregarCorreccionDeFichajeAsync(registro, ct) [INT-010]
+RA -> DB : INSERT correcciones_de_fichaje\nmismo contexto, misma transaccion
+RA --> AUD : registrado
+AUD --> UT : registrado
+deactivate AUD
+alt todo correcto
+  UT -> DB : COMMIT
+  UT --> FIC : correccion registrada
+  FIC --> PM : ResultadoDeCorreccion
+  PM --> R : el dia queda completo con su rastro
+else el rastro de auditoria falla
+  UT -> DB : ROLLBACK
+  UT --> FIC : se propaga el fallo
+  PM --> R : se explica por que no se registro
+  note right of UT
+    Accion sin rastro es el estado que SS-R-08
+    prohibe: si el registro falla, la marca no
+    se confirma.
+  end note
+end
+deactivate UT
+deactivate FIC
+
+note over AUD, DB
+  CLS-027 NO abre su propia transaccion: escribe sobre la
+  UnidadDeTrabajo que le pasa CLS-011. Esa precondicion es el
+  contrato entero de INT-005 y la que hace atomica la accion
+  con su rastro (ADR-004).
+end note
+
+note over PM
+  La guarda se comprueba aqui Y en CLS-011. No es redundancia:
+  aqui decide que la pagina se dibuje, alli si la operacion se
+  ejecuta. Una peticion construida a mano no pasa por la pagina
+  pero si por el servicio (SS-F-02).
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title SEQ-004 en objetos de diseno - UC-005, UC-006 y UC-007 con el destacado como restriccion de esquema (FR-005 a FR-008, ADR-006)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 165
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Administrador\nde RRHH (STK-001)" as R
+participant "CLS-044\nPaginaEditorial\n«page»" as PG
+participant "CLS-004\nEditorialPageModel\n«page model»" as PM
+participant "CLS-022\nServicioEditorial\n«service» COMP-005" as NOT
+participant "CLS-023\nValidadorDeNoticia\n«domain»" as VAL
+participant "CLS-025\nAplicadorDeDestacado\n«domain»" as DES
+participant "CLS-031\nUnidadDeTrabajo" as UT
+participant "CLS-033\nRepositorioDeNoticias" as REPO
+participant "CLS-037\nMapaDeNoticia\nindice parcial" as MAP
+database "CLS-030 ContextoDelPortal\nPostgreSQL 18" as DB
+
+== Publicar o editar: una ruta, dos actos auditados ==
+R -> PG : titulo, cuerpo, fecha, categoria\ny la casilla de destacar
+PG -> PM : OnPostPublicarAsync o OnPostEditarAsync
+PM -> NOT : PublicarAsync o EditarAsync [INT-003]
+activate NOT
+NOT -> VAL : Validar(borrador)
+alt falta un campo o la categoria no es del catalogo
+  VAL --> NOT : campo senalado
+  NOT --> PM : rechazo
+  PM --> R : el formulario conserva lo escrito
+  note right of NOT
+    Un rechazo no abre transaccion y no deja
+    registro: no ocurrio el acto que NFR-003
+    audita (SS-F-09).
+  end note
+else validacion superada
+  VAL --> NOT : valida
+  NOT -> UT : EjecutarAsync(trabajo, ct)
+  activate UT
+  UT -> DB : BEGIN
+  UT -> REPO : AgregarAsync o GuardarAsync
+  REPO -> DB : INSERT o UPDATE de la noticia
+  NOT -> DES : Resolver(borrador, noticia)
+  DES --> NOT : bandera
+  opt la marco como destacada
+    UT -> REPO : RetirarDestacadoAsync(excepto: id, ct)
+    REPO -> MAP : indice parcial sobre destacada = true
+    REPO -> DB : UPDATE noticias SET destacada = false\nWHERE destacada = true AND id <> @id
+    note right of MAP
+      Como mucho un banner lo garantiza este indice
+      y no la pantalla: dos administradores a la vez
+      no dejan dos banderas (ADR-006, SS-U-09).
+    end note
+  end
+  NOT -> DB : INSERT registros_de_accion\nmisma transaccion
+  UT -> DB : COMMIT
+  UT --> NOT : confirmado
+  NOT --> PM : noticia publicada o editada
+  PM --> R : la noticia aparece para los empleados
+  deactivate UT
+end
+deactivate NOT
+
+== Despublicar: cambia estado, nunca borra ==
+R -> PG : pide despublicar una noticia
+PG -> PM : OnPostDespublicarAsync(id, ct)
+PM -> NOT : DespublicarAsync(id, ct)
+activate NOT
+NOT -> REPO : PorIdAsync(id, ct)
+REPO --> NOT : la noticia
+alt ya esta despublicada
+  NOT --> PM : no hay nada que despublicar
+  note right of NOT
+    Despublicar dos veces no produce un segundo
+    registro: el acto no ocurrio dos veces.
+  end note
+else esta publicada
+  NOT -> UT : EjecutarAsync(trabajo, ct)
+  UT -> DB : BEGIN
+  UT -> REPO : GuardarAsync(noticia.Publicada = false)
+  REPO -> DB : UPDATE noticias SET publicada = false
+  note right of REPO
+    Ninguna operacion ejecuta DELETE sobre
+    noticias: despublicar oculta y el registro se
+    queda para el rastro (FR-007, SS-F-10).
+  end note
+  NOT -> DB : INSERT registros_de_accion
+  UT -> DB : COMMIT
+  UT --> NOT : confirmado
+  NOT --> PM : ya no aparece para los empleados
+  deactivate UT
+end
+deactivate NOT
+@enduml
+```
+
+```plantuml
+@startuml
+title SEQ-005 en objetos de diseno - UC-004 y UC-008, dos rutas de solo lectura y el mes natural en hora local (FR-001, FR-002, SS-R-07)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 165
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado\no Administrador de RRHH" as A
+participant "CLS-041\nPaginaFichajes\n«page»" as PG
+participant "CLS-045\nPaginaInforme\n«page»" as PI
+participant "CLS-001\nFichajePageModel" as PM1
+participant "CLS-006\nInformePageModel" as PM2
+participant "CLS-011\nServicioDeFichajes\n«service» COMP-004" as FIC
+participant "CLS-013\nCompositorDeDias\n«domain»" as COMP
+participant "CLS-014\nCalculadoraDePeriodo\n«domain»" as PER
+participant "CLS-015\nEscritorDeInformeCsv\n«domain»" as CSV
+participant "CLS-032\nRepositorioDeMarcas" as REPO
+database "CLS-030 ContextoDelPortal" as DB
+
+== UC-004: dos escenarios, una sola consulta ==
+A -> PG : abre el historico
+PG -> PM1 : OnGetAsync(ct)
+alt nivel empleado
+  PM1 -> FIC : MesEnCursoAsync(empleado, ct) [INT-002]
+  FIC -> PER : MesDeHoy(ahora, zonaMadrid)
+  PER --> FIC : PeriodoMensual del mes en curso
+else nivel RRHH
+  PM1 -> FIC : HistoricoAsync(empleado, periodo, ct)
+end
+activate FIC
+FIC -> PER : VentanaEnMadrid(periodo, zonaMadrid)
+PER --> FIC : 00:00 del primer dia a 23:59:59.999999 del ultimo
+note right of PER
+  Un borde calculado en UTC pierde o duplica marcas
+  en la ultima hora del mes (SS-R-07). Es el segundo
+  y ultimo punto de conversion a hora local.
+end note
+FIC -> REPO : DelPeriodoAsync(empleado, desde, hasta, ct) [INT-007]
+REPO -> DB : SELECT marcas del periodo
+DB --> REPO : marcas
+REPO --> FIC : las marcas
+FIC -> COMP : Componer(marcas, zonaMadrid)
+COMP --> FIC : DiaDeFichaje[] con estado derivado
+note right of COMP
+  El estado (Completo, EnProgreso, Corregido) se DERIVA
+  de las marcas y no se guarda: no puede desviarse tras
+  una correccion porque no existe aparte de ellas.
+end note
+FIC --> PM1 : los dias
+deactivate FIC
+PM1 --> A : una fila por dia, lo mas reciente primero
+
+== UC-008: exportar el mes natural ==
+A -> PI : elige el mes
+PI -> PM2 : OnGetAsync(periodo, ct)
+PM2 -> FIC : ExportarMesAsync(periodo, ct)
+activate FIC
+FIC -> PER : VentanaEnMadrid(periodo, zonaMadrid)
+PER --> FIC : la ventana
+FIC -> REPO : DelPeriodoAsync(desde, hasta, ct)
+REPO --> FIC : las marcas
+alt hay marcas
+  FIC -> CSV : EscribirAsync(destino, marcas, periodo, ct)
+  CSV --> FIC : el flujo en RFC 4180, con cada instante\nen Europe/Madrid
+  note right of CSV
+    Las dos marcas de la hora repetida de octubre son
+    distinguibles porque el instante se guardo absoluto
+    (R007). La conversion ocurre aqui y al renderizar,
+    y en ningun otro sitio.
+  end note
+else no hay marcas
+  FIC -> CSV : EscribirAsync con la lista vacia
+  CSV --> FIC : el flujo con cabecera y sin filas
+  note right of CSV
+    Un mes sin fichajes es un resultado valido, no un
+    error: el portal arranca vacio y no importa el
+    Excel historico (CON-018).
+  end note
+end
+FIC --> PM2 : el flujo
+deactivate FIC
+PM2 --> A : descarga el CSV
+
+note over FIC
+  Las dos rutas son de SOLO LECTURA: no escriben marca ni registro de
+  auditoria (SS-F-08). La exportacion no tiene umbral de tiempo
+  declarado (SS-P-04): NFR-001 no la nombra.
+end note
+@enduml
+```
+
+**La frontera de transacción, que es lo que estas cinco realizaciones añaden a las cinco de análisis.** `CLS-011` y `CLS-016` y `CLS-022` abren la unidad de trabajo con `INT-006`; `CLS-027` escribe dentro de ella con `INT-010` y no abre nada. La consecuencia es que `SEQ-003` y `SEQ-004` muestran `BEGIN` y `COMMIT` explícitos alrededor de dos escrituras, y `SEQ-001` no muestra ninguno: la ruta de fichar hace un solo `INSERT`, que es su propia unidad atómica y no necesita una transacción explícita. Esa asimetría es `ADR-004` y `ADR-005` leídos juntos, y no una inconsistencia.
+
+**La segunda escritura que UC-010 gana antes de la transacción.** `AsignarCategoriaAsync` resuelve el identificador contra `INT-011` **antes** de abrir la unidad de trabajo, y el rechazo ocurre fuera de ella. No es una lectura redundante con la que hizo la pantalla al listar: el contrato de subsistema es alcanzable sin pasar por la pantalla, y una categoría escrita para un identificador que AD no resuelve dejaría en `registros_de_accion` un rastro de un acto sobre nadie. La comprobación usa el puerto que la clase ya tiene y no añade ni contrato ni nivel.
 
 ## Design Packages and Classes
 Las clases de la capa visual y su frontera con los cinco subsistemas. `COMP-001 Portal Web` es el único elemento que conoce HTML, el diseño a medida y el estado de la pantalla; ningún subsistema depende de él (regla de dependencia 1 del Software Architecture Document). Las páginas son Razor Pages — sin router de cliente y sin framework de cliente (CON-002) —, y solo la cola de reintento del fichaje es un script a nivel de página, que `CON-002` admite expresamente porque la página necesita uno para `FR-011`.
