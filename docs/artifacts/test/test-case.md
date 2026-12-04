@@ -853,6 +853,42 @@ Dieciséis grupos, ordenados por exposición descendente y sin saltos de orden. 
 
 **La fórmula del CSV no tiene grupo propio en esta tabla y sí caso.** Un campo que empieza por `=` se ejecuta al abrir el fichero y no al generarlo, así que la prueba del contenido no lo ve: la idea entró por el grupo 9 —los estados que se confunden— y su caso es `TC-063`, con el fixture `CSV-01`.
 
+### Modelo de carga de los dos umbrales de NFR-001
+
+NFR-001 declara dos latencias y ninguna otra magnitud. Lo que sigue traduce esas dos latencias a una medición ejecutable y declara, por separado, qué variables **no** están declaradas: una cifra de concurrencia o de tamaño que este documento inventara sería alcance que nadie pidió, y el modelo de carga es el sitio donde esa invención se cuela primero.
+
+| Variable | Valor que gobierna la medición | De dónde sale |
+|---|---|---|
+| Página medida | La página principal, la de fichaje, la de noticias y el directorio | NFR-001 nombra la carga de página; los cuatro son las pantallas que STK-004 usa a diario (FR-001, FR-004, FR-009) |
+| Umbral de carga | Menos de 3 s | NFR-001, SS-P-01 |
+| Punto de medida de carga | En el cliente, de `navigationStart` a `load` | SS-P-05 |
+| Umbral de la operación de fichar | Menos de 1 s | NFR-001, SS-P-02 |
+| Punto de medida de fichar | De la pulsación del botón a la confirmación renderizada | SS-P-06 |
+| Red de la medición | Red corporativa, contra los sustitutos | NFR-001, CON-014, SS-S-06 |
+| Régimen excluido | El reintento de hasta cinco minutos **no** se mide contra 1 s | SS-P-06, CON-022 |
+| Tamaño del directorio en la medición | **200 entradas** | La población declarada: 200 empleados en 3 oficinas (STK-004, BG-003) |
+| Tamaño del catálogo de noticias en la medición | `[ASSUMPTION — requires validation]` 50 noticias publicadas | Nada en el alcance declara cuántas noticias hay. El valor sirve para que la medición sea reproducible y **no** es un requisito: si RRHH publica más, la medición se repite con ese número y el umbral no cambia |
+| Percentil | Ninguno: aplica a toda carga medida | SS-P-05 declara expresamente que NFR-001 no fija percentil y el documento no lo añade |
+| Usuarios concurrentes | **No declarado** | NFR-001 fija latencia, no caudal. La población de 200 empleados no es una cifra de concurrencia y usarla como tal sería inventar la variable |
+| Tamaño de página y de respuesta | **No declarado** | NFR-001 no lo fija; SS-P-04 lo declara ausente para el CSV y la misma ausencia aplica aquí |
+
+**Cómo se mide, y qué invalida la medición.** Tres repeticiones por página, la mediana como valor informado, y el registro de las tres: una sola toma no distingue una página de 2,9 s de una de 3,4 s con la red compartida. Se invalida la medición hecha sin el sustituto en pie, la hecha con el navegador en modo desarrollo, y la que se toma durante el régimen de reintento —medir el reintento contra un segundo declararía fallado un comportamiento que CON-022 ordenó, que es exactamente lo que SS-P-06 prohíbe—.
+
+**[RECOMMENDATION — requires CR]** Si RRHH necesita un tiempo máximo de descarga del informe mensual, o Infraestructura necesita conocer el caudal que el portal debe sostener en la ventana de 7:00 a 19:00, eso son dos requisitos nuevos del stakeholder: NFR-001 no los declara y SS-P-04 declara la primera ausencia como tal. Mientras no se declaren, la prueba mide latencia de una sesión y no caudal, y ninguna cifra de concurrencia se escribe en este documento.
+
+### Lo que esta cobertura hereda del grafo
+
+**Las aristas `Tests` de este documento sostienen el mapeo de cada idea a su caso.** Son las que este rol lee y recorre, ninguna está en sospecha, y por eso el mapeo idea → `TC-NNN` no depende de nada pendiente. Las 65 filas de `## Traceability` son la lista.
+
+**Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y no son mías.** No las toco. Lo que sí hago es decir qué efecto tiene su estado sobre esta prueba, porque un lector del veredicto necesita saberlo:
+
+- **`COMP-005` está en el árbol.** `src/Portal.News/ServicioEditorial.cs` existe y `Portal.Tests` lo referencia. Esto cambia la lectura de los dieciséis casos de noticias: `TC-028` a `TC-043` ya no son «no ejecutables en esta fase» —no falta el incremento— sino **Blocked por falta de guion**, y su dueño es el Tester y no el Implementer. Es un cambio de causa del bloqueo, no de veredicto.
+- **Las aristas hacia `COMP-004` y `COMP-006` en sospecha** no cambian ningún veredicto ya emitido —los Pass se sostienen en los contratos `INT-001` a `INT-010` y en el almacén, no en la arista de componente— pero sí cambian la lectura de la cobertura: si `COMP-004` deja de realizar `UC-001`, el caso que lo ejercita no pierde su arista `Tests` y sí pierde su punto de observación.
+
+**Lo que este documento no hace con esa marca.** No la retira, no la confirma y no la traslada a un `TC-NNN`: su dueño es el System Analyst, y el Development Case fija que una arista en sospecha al cierre de la fase es un Major `trace-gap` contra el artefacto que la declara.
+
+**El grupo 1 no depende de ninguna arista en sospecha y es el que más pesa.** Se ejerce sobre `COMP-002`, cuyo contrato está entregado, y concentra dos de los tres Fail: `TC-060` y `TC-065` atacan la misma frontera por dos defensas distintas, y `TC-057` —la tercera— pasa. Un lector que vea dos Pass y dos Fail en el mismo subsistema debe leer exactamente eso: la frontera de identidad funciona en el origen del nivel y no en la exactitud de la comparación ni en la procedencia del token.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
