@@ -3576,6 +3576,146 @@ end note
 
 **El techo de accesibilidad está decidido y no se reabre.** El stakeholder fijó tres cosas a la vez: el portal implementa las cuatro propiedades que el diseño declara, **no** conforma con ningún estándar formal, y la verificación se limita a esas cuatro. La consecuencia para estos patrones es que ningún rol añade un criterio de accesibilidad que no esté en esa lista, ni el Tester ni el Implementer ni una revisión de la capa visual. `SS-U-15` es el requisito completo; un nivel de conformidad nuevo exigiría una decisión del stakeholder y un cambio de alcance, no una interpretación de diseño.
 
+### Clases frontera, sus controles y la guarda
+
+Qué vista existe, qué control de página la sirve y qué caso de uso realiza. Es la lectura que el Implementer necesita para no decidir por su cuenta dónde vive una operación: una frontera nunca alcanza un subsistema, habla con su page model, y nunca decide un permiso sin preguntar a `CLS-007`.
+
+```plantuml
+@startuml
+title Clases frontera, sus controles de pagina y los casos de uso que cada una realiza (CON-002, SS-F-02)
+
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "«boundary» seis paginas Razor - CLS-040 a CLS-045" {
+  class "CLS-040 PaginaPrincipal" as B1 <<boundary>> {
+    UC-001 fichar
+    UC-002 leer la destacada
+    UC-004 resumen del mes
+  }
+  class "CLS-041 PaginaFichajes" as B2 <<boundary>> {
+    UC-004 historico del mes
+    UC-009 modo correccion
+  }
+  class "CLS-042 PaginaNoticias" as B3 <<boundary>> {
+    UC-002 lista y filtro
+    UC-006 entra a editar
+  }
+  class "CLS-043 PaginaDirectorio" as B4 <<boundary>> {
+    UC-003 buscar
+    UC-010 asignar categoria
+  }
+  class "CLS-044 PaginaEditorial" as B5 <<boundary>> {
+    UC-005 publicar
+    UC-006 editar y destacar
+    UC-007 despublicar
+  }
+  class "CLS-045 PaginaInforme" as B6 <<boundary>> {
+    UC-008 exportar el mes
+  }
+}
+
+package "«control» page models - uno por pagina, uno extra para la guarda" {
+  class "CLS-001 FichajePageModel" as C1 <<control>>
+  class "CLS-002 NoticiasPageModel" as C2 <<control>>
+  class "CLS-003 DirectorioPageModel" as C3 <<control>>
+  class "CLS-004 EditorialPageModel" as C4 <<control>>
+  class "CLS-005 CorreccionPageModel" as C5 <<control>>
+  class "CLS-006 InformePageModel" as C6 <<control>>
+  class "CLS-007 GuardaDeNivel" as G <<control>>
+  class "CLS-008 ColaDeReintento" as Q <<control>>
+}
+
+package "«view» parciales - estados obligatorios que ninguna pagina reinventa" {
+  class "TarjetaFichaje" as V1 <<view>>
+  class "BannerDestacada" as V2 <<view>>
+  class "TablaHistorico" as V3 <<view>>
+  class "FichaEmpleado" as V4 <<view>>
+  class "AvisoSinConexion" as V5 <<view>>
+  class "BandaReintento" as V6 <<view>>
+  class "CascadaDeNavegacion" as V7 <<view>>
+}
+
+package "frontera de subsistema - «entity» alcanzada solo por el control" {
+  interface "INT-001 ISesionDeUsuario" as E1
+  interface "INT-002 IRegistroDeFichajes" as E2
+  interface "INT-003 IGestionEditorial" as E3
+  interface "INT-004 IDirectorioDeEmpleados" as E4
+}
+
+B1 --> C1
+B2 --> C1
+B2 --> C5
+B3 --> C2
+B4 --> C3
+B5 --> C4
+B6 --> C6
+
+B1 --> V1
+B1 --> V2
+B1 --> V3
+B2 --> V3
+B3 --> V2
+B3 --> V5
+B4 --> V4
+B4 --> V5
+B1 --> V6
+B1 --> V7
+
+C1 ..> G
+C3 ..> G
+C4 ..> G
+C5 ..> G
+C6 ..> G
+
+C1 ..> E2
+C5 ..> E2
+C2 ..> E3
+C4 ..> E3
+C3 ..> E4
+C6 ..> E2
+G ..> E1
+
+B1 --> Q : solo la pagina de fichaje arranca la cola
+
+note bottom of G
+  Tres de las seis paginas no dibujan la seccion de
+  RRHH y cuatro page models vuelven a negar la
+  operacion. Una clase frontera nunca decide un
+  permiso por su cuenta: pregunta a CLS-007.
+end note
+
+note bottom of Q
+  Es la unica clase de esta capa con estado del
+  cliente, y su estado es una pulsacion y su clave.
+  Ninguna otra vista guarda nada en local (FR-012).
+end note
+
+note right of E4
+  B4 es la unica frontera que escribe y lee en el
+  mismo sitio: UC-010 escribe la categoria y UC-003
+  la lee. Comparte pagina, no actor.
+end note
+@enduml
+```
+
+| Frontera | Control que la sirve | Parciales que compone | Casos de uso que realiza | Guarda |
+|---|---|---|---|---|
+| `CLS-040 PaginaPrincipal` | `CLS-001 FichajePageModel`, `CLS-008 ColaDeReintento` | `TarjetaFichaje`, `BannerDestacada`, `TablaHistorico`, `BandaReintento`, `CascadaDeNavegacion` | UC-001, UC-002 (solo la destacada), UC-004 | Nivel `Empleado` basta |
+| `CLS-041 PaginaFichajes` | `CLS-001`, y `CLS-005` en el modo corrección | `TablaHistorico`, `CascadaDeNavegacion` | UC-004, UC-009 | `Empleado` para lo propio; `Rrhh` para el selector de empleado y «Corregir» |
+| `CLS-042 PaginaNoticias` | `CLS-002 NoticiasPageModel` | `BannerDestacada`, `AvisoSinConexion`, `CascadaDeNavegacion` | UC-002, y la entrada a UC-006 | `Empleado` para leer; la acción «editar» solo con `Rrhh` |
+| `CLS-043 PaginaDirectorio` | `CLS-003 DirectorioPageModel` | `FichaEmpleado`, `AvisoSinConexion`, `CascadaDeNavegacion` | UC-003, UC-010 | `Empleado` para buscar; `Rrhh` para el control de categoría |
+| `CLS-044 PaginaEditorial` | `CLS-004 EditorialPageModel` | `CascadaDeNavegacion` | UC-005, UC-006, UC-007 | `Rrhh` en la entrada y revalidada en el POST |
+| `CLS-045 PaginaInforme` | `CLS-006 InformePageModel` | `CascadaDeNavegacion` | UC-008 | `Rrhh` en la entrada y revalidada en el POST |
+
+**Las tres formas de fallar de una guarda, y la que este reparto impide.** Ocultar el enlace sin negar la vista deja el destino alcanzable escribiendo la URL; negar la vista sin ocultar el enlace deja al actor pulsando algo que no funciona; y comprobar solo en la entrada deja el POST sin guarda. `CLS-007` se invoca en las dos: al dibujar la página y al procesar el POST. La tabla de arriba nombra la guarda de cada frontera, que es la única comprobación que el Implementer no puede deducir del HTML.
+
+**Por qué la guarda es una clase de control y no un atributo de la página.** Cuatro page models comprueban lo mismo con dos niveles y un solo grupo de AD (`CLS-010`). Repetir la comprobación en cada uno da cuatro sitios donde el nivel puede cambiar de criterio; una clase con una operación da uno, y la prueba de que un empleado no alcanza una operación de RRHH es una llamada.
+
 ## Traceability
 Las familias `ACL-NNN`, `CLS-NNN`, `INT-NNN` y `SEQ-NNN` las declara este documento. La contribución de la capa visual no declara identificadores: nombra sus clases de trabajo y su correspondencia con los casos de uso está fijada por pantalla y por storyboard en el Use-Case Model, no por identificador.
 
