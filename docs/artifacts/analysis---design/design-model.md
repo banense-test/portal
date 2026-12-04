@@ -7,20 +7,23 @@
 - **Preservado:** la contribución de la capa visual y de patrones de interfaz del User Interface Designer, sin cambios: ninguna clase de este modelo la contradice y las `CLS-NNN` de `Portal.Web` la implementan
 
 ## Design Overview
-Este modelo traduce los diez casos de uso del Use-Case Model a una colaboración de clases, dentro de las fronteras que el Software Architecture Document fijó. Los seis subsistemas no son una decisión de este documento: se copian, y cada clase de control pertenece al subsistema que realiza su caso de uso.
+Este modelo traduce los diez casos de uso del Use-Case Model a una colaboración de clases, dentro de las fronteras que el Software Architecture Document fijó. Los seis subsistemas no son una decisión de este documento: se copian, y cada clase de servicio pertenece al módulo que realiza su caso de uso.
 
 | Sección | Qué contiene | Nivel | Quién la escribe |
 |---|---|---|---|
-| Domain Model | Las clases de análisis `ACL-NNN`: seis de frontera, cinco de control y doce de entidad | Análisis | Designer |
-| Use-Case Realizations | Cinco realizaciones `SEQ-NNN` de los casos de uso arquitectónicamente significativos | Diseño | Designer |
-| Design Packages and Classes | Las clases de vista y de control de COMP-001 y su frontera con los cinco subsistemas | Diseño | User Interface Designer |
+| Domain Model | Las clases de análisis `ACL-001` a `ACL-023`: seis de frontera, cinco de control y doce de entidad | Análisis | Designer |
+| Use-Case Realizations | Cinco realizaciones `SEQ-NNN` de los casos de uso arquitectónicamente significativos, cada una en clases de análisis y en clases de diseño | Análisis y diseño | Designer |
+| Design Packages and Classes | Los ocho paquetes de diseño, las 39 `CLS-NNN` con firma completa, las once `INT-NNN` con su contrato y las dos máquinas de estado | Diseño | Designer |
+| Interface Contracts | Las precondiciones y postcondiciones de las once interfaces y los cinco tipos persistidos con sus restricciones de unicidad | Diseño | Designer |
 | Boundary Classes and Navigation Map | La navegación entre pantallas, la guarda de cada transición y los patrones de interfaz | Diseño | User Interface Designer |
 
 **Cuatro casos de uso gobiernan el análisis y los otros seis no añaden clases.** UC-001 decide dónde se sella el instante y cómo se rechaza un duplicado; UC-003 decide cómo se proyecta un dato que no se copia y qué se muestra cuando falta; UC-009 decide la segunda forma de auditoría; UC-005 decide el destacado manual como restricción de unicidad. UC-002, UC-004, UC-006, UC-007, UC-008 y UC-010 son de lectura o CRUD sobre las mismas clases.
 
-**Ningún mecanismo queda abierto en este nivel.** Los siete mecanismos que las clases necesitan —instante sin ambigüedad, idempotencia por clave, auditoría de dos formas, proyección sin copia, un solo banner, persistencia transaccional y dos niveles de permiso— están resueltos por la arquitectura a capacidad, propiedad y dueño único, y la sección «Domain Model» comprueba clase por clase que cada una cae del lado correcto de esa resolución.
+**Ningún mecanismo queda abierto en este nivel.** Los ocho mecanismos de la arquitectura se resuelven aquí a una clase concreta con dueño: la idempotencia en `CLS-032` y su índice; el instante sin ambigüedad en el tipo `DateTimeOffset` más `CLS-014`; la auditoría de dos formas en `CLS-028` y `CLS-029`; la proyección sin copia en `CLS-017` y `CLS-019`; el banner único en `CLS-037`; la persistencia transaccional en `CLS-031`; los dos niveles de permiso en `CLS-009` y `CLS-007`; y la exportación en `CLS-015`.
 
-**La regla que ninguna clase puede romper.** Ninguna clase de un subsistema de dominio depende de COMP-001, y ningún acceso a la base ocurre fuera de la frontera de persistencia (reglas de dependencia 1 y 2 del Software Architecture Document). Una clase de análisis que necesitara saltarse cualquiera de las dos no sería una clase de este diseño.
+**Las dos reglas que ninguna clase puede romper.** Ningún módulo de dominio depende de `Portal.Web` (regla 1) y ningún acceso a la base ocurre fuera de `Portal.Persistence` (regla 4). Este modelo endurece la segunda: los subsistemas consumen `INT-006` a `INT-010` y el compilador impide la clase concreta, de modo que la regla deja de depender de una revisión de código.
+
+**Lo que este modelo no decide, y a quién pertenece.** Los nombres físicos de tabla y columna, las migraciones y el plan de ejecución son del Database Designer y del Implementer. El aspecto final de cada pantalla es del User Interface Designer, cuya contribución a este documento se conserva. Lo que aquí queda fijado es lo que un cambio posterior rompería sin que ningún requisito lo delatara: las firmas, las precondiciones, el tipo del instante, los índices únicos y la separación de los dos tipos de auditoría.
 
 ## Domain Model
 Las clases de análisis de los diez casos de uso, en tres estereotipos: `<<boundary>>` para lo que el actor ve y pulsa, `<<control>>` para quien ejecuta el caso de uso dentro de un subsistema, y `<<entity>>` para lo que el portal posee, proyecta o audita. Los identificadores `ACL-NNN` son de análisis y son de este documento; la familia `CLS-NNN` la asigna la sección «Design Packages and Classes» al detallar cada una contra la tecnología declarada.
