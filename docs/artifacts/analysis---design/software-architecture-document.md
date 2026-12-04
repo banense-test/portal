@@ -293,6 +293,81 @@ end note
 - **No se elige el cliente LDAP de Windows (ADSI).** CON-014 obliga a construir y probar contra un directorio de prueba que el equipo controla, y ese sustituto no es un AD sobre Windows. LDAP directo funciona contra los dos, y es lo que deja R004 con un único sitio donde corregirse.
 - **No se inventa ninguna versión.** Las tres tecnologías declaradas salen de CON-001 a CON-003; las cuatro bibliotecas salen del registro, con su mayor atada al ancla de CON-001.
 
+### Riesgos y qué retira la arquitectura de cada uno
+
+Cinco riesgos declarados quedan retirados por una decisión estructural ya tomada, y ninguno de ellos necesita comprobación empírica para saber si la decisión está en pie: la decisión lo está por construcción. Los tres restantes no son retirables desde la arquitectura, y este documento lo declara en lugar de prometer una mitigación que no existe.
+
+```plantuml
+@startuml
+title Que retira la arquitectura por construccion y que queda para validacion empirica (R001 a R008)
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+
+package "Retirado por una decision de la arquitectura" {
+  class "ADR-001\nsin capa de cliente" as D1 <<decision>>
+  class "ADR-002\nun solo dueno de AD" as D2 <<decision>>
+  class "ADR-003\nclave por pulsacion + instante absoluto" as D3 <<decision>>
+  class "ADR-004\ndos formas de auditoria" as D4 <<decision>>
+  class "ADR-006\nunicidad parcial de la bandera" as D6 <<decision>>
+}
+
+package "Riesgos declarados" {
+  class "R004 divergencia sustituto-real" as R4 <<risk>>
+  class "R005 hora del cliente" as R5 <<risk>>
+  class "R006 molde unico de auditoria" as R6 <<risk>>
+  class "R007 hora ambigua de octubre" as R7 <<risk>>
+  class "R008 controles del diseno sin FR" as R8 <<risk>>
+}
+
+package "No retirado: requiere validacion" {
+  class "R001 huecos de atributos en AD" as R1 <<risk>>
+  class "R002 adopcion del fichaje" as R2 <<risk>>
+  class "R003 cola del gate humano" as R3 <<risk>>
+}
+
+D2 --> R4 : un unico punto que corregir
+D1 --> R4 : la capa visual no repite atributos
+D3 --> R5 : el reintento conserva el instante
+D3 --> R7 : instante absoluto, nunca hora local
+D4 --> R6 : tipos distintos, no campos anulables
+D1 --> R8 : ningun subsistema de dominio depende de COMP-001
+D6 --> R8 : un control del diseno no crea estado de dominio
+
+R1 ..> R1 : la arquitectura solo garantiza\nque el hueco se muestre vacio (SS-U-08)
+R2 ..> R2 : fuera de la arquitectura:\nlo mide la adopcion (BG-003)
+R3 ..> R3 : fuera del equipo:\ngate humano (CON-015)
+
+note bottom of R1
+  R001 necesita un directorio de prueba con entradas
+  incompletas (CON-014): se comprueba contra un
+  sustituto, no contra el AD real.
+end note
+
+note bottom of R2
+  Ninguno de los tres pide un prototipo: la validacion
+  empirica es de esta fase y la planifica el Iteration
+  Plan, no este documento.
+end note
+@enduml
+```
+
+| Riesgo | Qué hace la arquitectura | Qué NO queda cubierto, y quién lo cubre |
+|---|---|---|
+| R001 — atributos LDAP incompletos en las 3 oficinas | COMP-003 devuelve el campo vacío y la entrada no se oculta (SS-U-08): el portal no puede inventar un dato que AD no tiene | La cobertura real de AD en las 3 oficinas. Se comprueba contra un directorio de prueba con entradas incompletas (CON-014), no contra el AD real |
+| R002 — adopción del fichaje digital | Nada: la arquitectura no gobierna la conducta de 200 personas | Se mide con BG-003. Es riesgo aceptado por STK-001 y su tratamiento no recorta alcance |
+| R003 — cola del gate humano (CON-015) | Nada: es el reloj de una validación humana antes de que cierre Elaboration | Techo de cola y contingencia «otra iteración», en el Risk List. La arquitectura no lo acorta y no lo promete |
+| R004 — divergencia entre el sustituto y el AD real | Un único módulo conoce host, base DN y nombres de atributo (ADR-002); la capa visual no repite ninguno (ADR-001). Corregir la divergencia es un cambio de configuración en `Portal.Directory` | Que los valores reales sean los que Infraestructura ponga en el despliegue (CON-014) |
+| R005 — reloj de puesto desviado | El instante se sella en el clic y el reintento lo conserva (ADR-003); el servidor no lo reescribe | El desvío mismo, que es del puesto. Aceptado; su contingencia es UC-009 con su rastro completo |
+| R006 — molde único de auditoría | Dos tipos distintos y dos operaciones distintas, en lugar de uno con campos anulables (ADR-004) | Nada observable: la decisión es estructural y el Test Designer la vigila con casos separados |
+| R007 — hora repetida de octubre | `timestamptz` en el almacén y render a Europe/Madrid solo al mostrar y al exportar (ADR-003) | Nada: guardar hora local sería el único modo de crear la ambigüedad, y no se guarda |
+| R008 — controles del diseño sin FR | Ningún subsistema de dominio depende de COMP-001 (ADR-001) y la bandera del banner es la única propiedad de la capa editorial que el diseño puede tocar (ADR-006): un control que el diseño traiga se queda en la capa visual | Qué control trae el diseño. Lo dice `docs/inputs/employee-portal-design.html` y lo registra el rol que lo implemente |
+
+**Qué no se planifica aquí, y por qué.** El OPTIONAL Architectural Proof-of-Concept no está disparado: su condición es fase Elaboration más un riesgo que exija validación empírica, y el registro del Development Case confirma que ningún riesgo del Risk List la exige. R006 y R007 se retiran en esta iteración por decisión estructural —dos entidades y un tipo de dato—, y una propiedad del esquema no se prueba con un prototipo desechable. R001 se ejerce contra el directorio sustituto con huecos, que es trabajo de prueba y no un prototipo de arquitectura.
+
 ## Use-Case View
 ### Casos de uso priorizados por significación arquitectónica
 
