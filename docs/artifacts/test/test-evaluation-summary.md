@@ -458,9 +458,10 @@ note bottom of HAR
 end note
 
 note bottom of CI
-  La correccion de Issue #3 esta hecha: la rama
-  de cero proyectos falla. La senal ya no enmascara
-  la ausencia, y eso no crea la cobertura.
+  El trabajo falla cuando no encuentra proyecto
+  de prueba, que es la condicion que fija
+  Issue #3. Una senal interpretable no crea
+  la cobertura.
 end note
 
 note right of TES
