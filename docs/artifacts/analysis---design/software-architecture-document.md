@@ -1535,25 +1535,6 @@ end note
 | Atomicidad de acción y rastro (SS-R-08) | El servidor cae entre una acción auditada y su rastro | En las cinco rutas auditadas las dos escrituras van en la misma transacción y la abre el subsistema de dominio, no la capa visual | COMP-006, ADR-004, ADR-005, frontera de transacción |
 | Ventana de servicio L-V 07:00–19:00 (NFR-002) | Un lunes a las 10:00 el parque debe estar disponible | Fuera del portal: servidores, red y PostgreSQL son del Equipo de Infraestructura (CON-016, CON-017). La arquitectura no declara objetivo de recuperación ni redundancia | SS-R-01, SS-R-08; vista de despliegue |
 
-### Veredicto de la arquitectura sobre los seis criterios del hito
-
-Esta iteración **no declara alcanzado el hito de Arquitectura del Ciclo de Vida**. Lo que la arquitectura puede afirmar y lo que no se separa criterio por criterio, y ningún criterio se da por cumplido sobre trabajo que su dueño no ha hecho.
-
-| # | Criterio | Veredicto de la arquitectura | Fundamento |
-|---|---|---|---|
-| 1 | Visión del producto estable | Cumple | Confirmada en el LCO. Ninguna decisión de esta iteración mueve una línea de alcance declarado |
-| 2 | Arquitectura estable y baselined | Cumple | Cinco vistas dibujadas; seis subsistemas con los mismos identificadores desde Inception; cinco interfaces con sus operaciones; siete decisiones estructurales con sus alternativas. La composición de esta iteración añade ADR-007 y no reabre ninguna de las otras seis |
-| 3 | Los riesgos mayores tienen tratamiento asignado | Cumple | R006 y R007 retirados con la sección que eliminó su causa; los ocho restantes con dueño, mitigación y contingencia en el Risk List; la disposición de retiro de los diez registrada como `analysis-only` |
-| 4 | El prototipo ejecutable muestra los riesgos mayores resueltos | **No cumple** | La prueba de arquitectura no se ejecutó: el arnés no está en pie y el incremento no está integrado. Es `R009`, cuyo disparo esta fase observó. No lo cierra la arquitectura: lo cierra el Integrator levantando las tres piezas y el Tester ejecutando la prueba |
-| 5 | Los stakeholders acuerdan que la visión se alcanza con este plan y esta arquitectura | No es de la arquitectura | La sanción es del stakeholder. La arquitectura no recorta ni aplaza alcance declarado para obtenerla |
-| 6 | Gasto real frente al planificado aceptable | No es de la arquitectura | Es del Iteration Assessment |
-
-**Lo que la arquitectura sí cierra en esta iteración, y es lo que le tocaba.** La frontera de identidad tenía un defecto `severity:blocker` abierto porque no existía el mecanismo: el nivel de permiso se resolvía desde una cabecera que escribe el cliente. La pregunta de arquitectura que lo retenía —dónde vive el sustituto de CON-014 respecto del mecanismo real, y qué contrato sobrevive a un token sin claim— está contestada en ADR-007 y registrada en Issue #4. Sin esa decisión, ninguna observación sobre las cinco rutas auditadas de NFR-003 significaba nada, y por eso era la primera del orden de rework.
-
-**Las cuatro correcciones de contenido de esta iteración, y a qué defecto responden.** `Software Architecture Document#F6` pedía que las dos tablas de riesgo de este documento enumeraran los diez riesgos del registro y no ocho: las dos se recompusieron contra el Risk List persistido, en «Architectural Goals and Constraints» y en «Traceability», con R009 y R010 incluidos y con la ficha de R009 redactada sobre el disparo que la fase observó y no sobre la previsión. La disposición de retiro se extendió de ocho a diez riesgos, para que el Implementer no recibiera dos riesgos sin modalidad decidida. Y las dos tablas de nodos que convivían en la vista de despliegue se redujeron a una: dos versiones de una sección es el defecto que la evitación de R010 prohíbe.
-
-**Lo que este documento no hace.** No declara retirado ningún riesgo cuyo tratamiento no esté en pie por construcción. No convierte la prueba bloqueada en una prueba superada: el criterio 4 sigue en «No cumple» y solo cambia cuando el Test Evaluation Summary informe de un resultado en lugar de un bloqueo. No reabre las cinco decisiones de Inception. Y no solicita la sanción del hito: la solicita el rol que la gestiona, con esta arquitectura y el estado del incremento a la vista.
-
 ## Traceability
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
 |---|---|---|---|
