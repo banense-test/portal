@@ -124,11 +124,116 @@ end note
 | `baseline-construction-C{n}-v{patch}` | Construction | El commit de `main` tras el cierre de la iteración `n` |
 | `baseline-transition-T{n}-v{patch}` | Transition | El commit de `main` tras el cierre de la fase de entrega `n` |
 
-`{patch}` empieza en `1`. **El patch `2`, `3`… solo se justifica tras una vuelta atrás o una corrección crítica aplicada a la rama de la iteración después de la etiqueta inicial.** El trabajo normal de una iteración apunta a la etiqueta de la **siguiente**, no a una reetiqueta de la anterior.
+`{n}` es el número de iteración dentro de su fase, contado desde `1` al abrir cada fase: la misma cifra que llevan las ramas del apartado 2.1, para que la etiqueta de una iteración y las ramas de esa iteración cuenten igual. `{patch}` empieza en `1`.
 
 Esta tabla es la única grafía de la convención: minúsculas en la fase, mayúscula en la inicial de fase y de iteración según el patrón, y `v` minúscula antes del patch. Cualquier otra grafía en este fichero o en un mensaje de etiqueta es un incumplimiento.
 
 **Inception no produce etiqueta de línea base.** Una línea base congela un producto construido y verificado; Inception no construye producto. Su incremento lo sanciona la revisión de hito. Escribir aquí una etiqueta sería congelar un commit que ningún caso de uso demuestra.
+
+### 3.1 Qué identifica una etiqueta: las seis familias, y nada más
+
+Una etiqueta identifica **el estado de las seis familias del apartado 1 tal como están en `main` en ese commit**. Responde a una sola pregunta —qué había en la línea base cuando cerró la iteración `n`— y no responde ninguna otra: ni si el producto funciona, que lo informa la prueba, ni qué ramas de trabajo existen.
+
+```plantuml
+@startuml
+title Que identifica una linea base - las seis familias de item y la unica pregunta que la etiqueta responde
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+
+package "Familias de item de configuracion (apartado 1)" {
+  component "Artefactos RUP\nlos CORE que la fase produce" as F1
+  component "Documentos de repositorio\ndocs/*.md" as F2
+  component "Codigo fuente\nsrc/" as F3
+  component "Pruebas\ntests/" as F4
+  component "Automatizacion y esquema\n.github/workflows/, migraciones" as F5
+  component "Entrada con autoridad\ndocs/inputs/" as F6
+}
+
+package "Lo que la etiqueta congela" {
+  component "baseline-{fase}{n}-v{patch}\nel HEAD de main en el momento de escribirla" as TAG
+}
+
+package "Lo que la etiqueta NO dice" {
+  component "Si el producto funciona\n(eso lo informa la prueba)" as N1
+  component "Que una rama de trabajo exista\n(una rama sin fusionar no esta en la linea base)" as N2
+  component "El estado del CI ni el sha de un blob\n(eso se lee de las herramientas)" as N3
+}
+
+F1 --> TAG
+F2 --> TAG
+F3 --> TAG
+F4 --> TAG
+F5 --> TAG
+F6 --> TAG
+TAG ..> N1 : no responde
+TAG ..> N2 : no responde
+TAG ..> N3 : no responde
+
+note right of TAG
+  Un item esta en la linea base si y solo si
+  llego a main por la unica via de su familia:
+  fusion del Integrator, commit de su dueno
+  sobre un artefacto RUP, o commit de su dueno
+  sobre un documento de repositorio (apartado 2.3).
+end note
+@enduml
+```
+
+De ahí salen las tres reglas de identificación que gobiernan la escritura de una etiqueta:
+
+1. **La etiqueta nombra un commit, no una lista de ítems.** Los ítems que congela los identifica la convención de nombres del apartado 1; el commit lo identifica la etiqueta. Por eso una etiqueta no lleva inventario de lo que contiene: envejecería con el primer cambio y el commit ya es el inventario.
+2. **Se escribe después de la fusión del cierre, nunca antes.** La etiqueta se pone sobre el HEAD de la rama por defecto; si la pull request de cierre todavía no está fusionada, la etiqueta nombra un commit en el que el incremento de la iteración no está, y afirmar que lo congela es falso. El orden es fusión primero, compuertas del apartado 4 después, etiqueta al final.
+3. **Lo que no ha entrado en `main` no está en la línea base, y la etiqueta no lo insinúa.** Una rama de trabajo abierta, un borrador de artefacto sin commitear y una corrección en curso no se nombran en el mensaje: la etiqueta describe lo congelado, no el trabajo pendiente. El trabajo pendiente se lee de las issues y de las pull requests abiertas.
+
+Una etiqueta tampoco es un hito. El hito lo sanciona el ReviewCoordinator; la etiqueta congela el commit que la revisión del cierre miró, y su nombre cuenta iteraciones, no hitos: no existe `baseline-lca` ni `baseline-ioc`.
+
+### 3.2 Cuándo el patch vale 1 y cuándo un 2 está justificado
+
+**`{patch}` empieza en `1` y se queda en `1` durante toda la iteración.** La etiqueta se escribe una vez, al cierre, y no se reescribe para reflejar trabajo que ya pertenece a la iteración siguiente.
+
+```plantuml
+@startuml
+title El patch de una linea base - cuando se escribe v1 y cuando un v2 esta justificado
+skinparam stateBackgroundColor #F5F5F5
+skinparam shadowing false
+
+[*] --> Trabajo
+state "Trabajo de la iteracion n\nen iteration/En o iteration/Cn" as Trabajo
+Trabajo --> Cierre : el Integrator abre el PR de cierre
+state "PR de cierre fusionado en main\ny ambas compuertas del apartado 4 verificadas" as Cierre
+state "v1 escrita\nbaseline-{fase}{n}-v1" as V1
+state c_sigue <<choice>>
+Cierre --> V1
+V1 --> c_sigue
+state "El trabajo normal apunta a la etiqueta\nde la iteracion SIGUIENTE" as Siguiente
+c_sigue --> Siguiente : [el trabajo de la fase continua]
+c_sigue --> V2 : [vuelta atras del commit etiquetado, o correccion critica sobre la rama de la iteracion despues de la etiqueta]
+state "v2 con su justificacion en el mensaje\nbaseline-{fase}{n}-v2" as V2
+V2 --> Siguiente
+Siguiente --> [*]
+
+note right of V2
+  El patch no se sube por haber
+  corregido algo: se sube solo porque
+  lo etiquetado dejo de ser lo que
+  main contiene.
+end note
+
+note bottom of Siguiente
+  Reetiquetar la iteracion anterior
+  reescribiria una linea base en vez
+  de congelar la siguiente.
+end note
+@enduml
+```
+
+Un patch superior a `1` se justifica en dos casos y en ninguno más: una **vuelta atrás** del commit etiquetado, o una **corrección crítica aplicada a la rama de la iteración después de la etiqueta inicial**. En los dos, el mensaje de la etiqueta declara la justificación y nombra el defecto que la provoca; sin esa frase, la etiqueta nueva es una reetiqueta sin causa y se trata como incumplimiento del apartado 6.
+
+**La etiqueta anterior no se borra ni se mueve.** Una etiqueta es un punto en la historia, y reescribirla destruiría el rastro que justifica su existencia. Lo que cambia es cuál de las dos lee quien hereda la línea base: la última `v` de la iteración es la que se hereda, y la anterior sigue disponible para demostrar qué se congeló antes de la corrección.
+
+**Trabajo normal no sube el patch.** Una iteración que corrige defectos, añade mecanismos o cierra hallazgos no produce `-v2` de la iteración anterior: produce la `-v1` de la suya. Subir el patch de una iteración cerrada para alojar trabajo posterior convertiría la numeración en un contador de commits y dejaría de identificar un cierre.
 
 ## 4. Compuertas antes de etiquetar
 
@@ -194,7 +299,7 @@ end note
 
 Las dos compuertas se verifican contra las herramientas, en este orden y antes de escribir la etiqueta:
 
-1. **Compuerta 1 — revisión.** El estado consolidado de la pull request de cierre es `APPROVED`. `NONE` significa que el Software Architect no ha revisado: la etiqueta reclamaría una aprobación que no existe. `CHANGES_REQUESTED` significa que la ha bloqueado.
+1. **Compuerta 1 — revisión.** El estado consolidado de la pull request de cierre es `APPROVED`. `NONE` significa que el Software Architect no ha revisado: la etiqueta reclamaría una aprobación que no existe. `CHANGES_REQUESTED` significa que la ha bloqueado. Y si **no existe pull request de cierre**, la compuerta no se ha superado: un CI verde sobre `main` no la sustituye.
 2. **Compuerta 2 — construcción.** El CI de `main` está verde **después** de la fusión. Una etiqueta sobre un commit cuya construcción en `main` está roja envenena a quien la herede; se espera al verde.
 
 Si una compuerta no se cumple: **issue con `severity:blocker` + `nature:defect`** y una etiqueta de clase — `missing-approval` o `ci-broken-on-main`, o `release-blocker` si lo que bloquea es una entrega. **No se escribe la etiqueta.** La etiqueta se escribe cuando la condición se corrige y ambas compuertas se vuelven a verificar.
