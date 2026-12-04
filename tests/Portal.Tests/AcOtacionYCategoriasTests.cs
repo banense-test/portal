@@ -23,10 +23,10 @@ public sealed class AcotacionPorDuenoTests
     {
         // RRHH ficha por el empleado para que haya algo que intentar leer. La
         // sesion del intento es la del propio empleado pidiendo lo ajeno.
-        var rrhh = new Arnes(nivel: NivelDePermiso.Rrhh, sujeto: "emp-rrhh");
+        var rrhh = new Arnés(nivel: NivelDePermiso.Rrhh, sujeto: "emp-rrhh");
         await rrhh.Fichajes.FicharAsync(IdDeAd.Desde("emp-002"), TipoDeMarca.Entrada, Pulsado, Guid.NewGuid());
 
-        var propio = new Arnes(sujeto: "emp-001");
+        var propio = new Arnés(sujeto: "emp-001");
 
         await Assert.ThrowsAsync<AccesoDenegadoException>(() =>
             propio.Fichajes.MesEnCursoAsync(IdDeAd.Desde("emp-002")));
@@ -35,7 +35,7 @@ public sealed class AcotacionPorDuenoTests
     [Fact]
     public async Task Un_empleado_no_puede_leer_el_estado_del_dia_de_otro()
     {
-        var a = new Arnes(sujeto: "emp-001");
+        var a = new Arnés(sujeto: "emp-001");
 
         await Assert.ThrowsAsync<AccesoDenegadoException>(() =>
             a.Fichajes.EstadoDelDiaAsync(IdDeAd.Desde("emp-002")));
@@ -46,7 +46,7 @@ public sealed class AcotacionPorDuenoTests
     {
         // La rama positiva: la acotacion no puede bloquear al propio interesado,
         // que es a quien AC-001 y AC-004 miden.
-        var a = new Arnes(sujeto: "emp-001");
+        var a = new Arnés(sujeto: "emp-001");
 
         var dia = await a.Fichajes.EstadoDelDiaAsync(IdDeAd.Desde("emp-001"));
 
@@ -58,7 +58,7 @@ public sealed class AcotacionPorDuenoTests
     {
         // FR-001: RRHH puede ver los fichajes de todos los empleados. La
         // acotacion por dueno no puede convertirse en una prohibicion para RRHH.
-        var a = new Arnes(nivel: NivelDePermiso.Rrhh, sujeto: "emp-rrhh");
+        var a = new Arnés(nivel: NivelDePermiso.Rrhh, sujeto: "emp-rrhh");
 
         var mes = await a.Fichajes.MesEnCursoAsync(IdDeAd.Desde("emp-002"));
 
@@ -79,7 +79,7 @@ public sealed class CategoriaSobreEmpleadoNoResueltoTests
         var directorio = new DirectorioSustituto(
             [new AtributosDeAd(IdDeAd.Desde("emp-001"), "Ana", null, "IT", "Havana", null, null)]);
 
-        var a = new Arnes(nivel: NivelDePermiso.Rrhh, sujeto: "emp-rrhh", directorio: directorio);
+        var a = new Arnés(nivel: NivelDePermiso.Rrhh, sujeto: "emp-rrhh", directorio: directorio);
         var fantasma = IdDeAd.Desde("no-existe");
 
         await Assert.ThrowsAsync<EmpleadoNoResueltoException>(() =>
@@ -99,10 +99,8 @@ public sealed class CategoriaSobreEmpleadoNoResueltoTests
     {
         // La rama positiva: la comprobacion no puede impedir el caso de uso.
         var existente = IdDeAd.Desde("emp-001");
-        var directorio = new DirectorioSustituto(
-            [new AtributosDeAd(existente, "Ana", "Analista", "IT", "Havana", "a@cubacorp.cu", null)]);
 
-        var a = new Arnes(nivel: NivelDePermiso.Rrhh, sujeto: "emp-rrhh", directorio: directorio);
+        var a = new Arnés(nivel: NivelDePermiso.Rrhh, sujeto: "emp-rrhh");
 
         var resultado = await a.Directorio.AsignarCategoriaAsync(existente, CategoriaDeTrabajador.Contratista);
 

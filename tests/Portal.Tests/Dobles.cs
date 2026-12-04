@@ -105,9 +105,21 @@ internal sealed class AuditoriaQueFalla : IRegistroDeAuditoria
 }
 
 /// <summary>Los dobles de una prueba, montados sobre un almacen vacio.</summary>
-internal sealed class Arnes
+internal sealed class Arnés
 {
-    public Arnes(
+    /// <summary>
+    /// Las tres personas que el arnes conoce por defecto. Puesto y extension van
+    /// vacios a proposito: es como R001 aparece del lado del equipo desde la
+    /// primera ejecucion (SS-S-06, CON-014).
+    /// </summary>
+    public static IReadOnlyList<AtributosDeAd> DirectorioPorDefecto { get; } =
+    [
+        new(IdDeAd.Desde("emp-001"), "Miguel Torres", null, "Engineering", "Havana", "m.torres@cubacorp.cu", null),
+        new(IdDeAd.Desde("emp-002"), "Laura Gomez", "Directora de RRHH", "RRHH", "Havana", "l.gomez@cubacorp.cu", "1201"),
+        new(IdDeAd.Desde("emp-rrhh"), "Cuenta de RRHH", null, "RRHH", "Havana", null, null)
+    ];
+
+    public Arnés(
         NivelDePermiso nivel = NivelDePermiso.Empleado,
         string sujeto = "emp-001",
         DateTimeOffset? ahora = null,
@@ -125,7 +137,7 @@ internal sealed class Arnes
         Directorio = new ServicioDeDirectorio(
             Almacen,
             Almacen,
-            directorio ?? new DirectorioSustituto([]),
+            directorio ?? new DirectorioSustituto(DirectorioPorDefecto),
             rastro,
             Sesion);
     }
