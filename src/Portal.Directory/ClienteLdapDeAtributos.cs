@@ -8,8 +8,9 @@ namespace Portal.Directory;
 /// CLS-019 — el adaptador LDAP, implementa INT-011.
 ///
 /// Es el unico modulo que referencia el paquete LDAP y el unico que nombra un
-/// atributo de AD (regla 3 del SAD). Una divergencia de R004 se corrige aqui y en
-/// la configuracion, en ningun otro sitio.
+/// atributo de AD (regla 3 del SAD). Una divergencia de R004 se corrige en la
+/// configuracion, en ningun otro sitio: ningun nombre de atributo es literal en
+/// este fichero, ni siquiera el del identificador (CONTRIBUTING 4.9).
 ///
 /// La consulta LLEVA el filtro y no trae el directorio para filtrarlo en memoria:
 /// con 200 empleados el resultado seria el mismo y el defecto quedaria oculto
@@ -36,34 +37,33 @@ public sealed class ClienteLdapDeAtributos : IAtributosDeDirectorio
             return Task.FromResult<IReadOnlyList<AtributosDeAd>>([]);
         }
 
-        var condiciones = empleados
-            .Select(e => $"({Escape(e.Valor)})")
-            .ToArray();
+        var atributoId = _configuracion.MapaDeAtributos.Identificador;
 
         var filtro = empleados.Count == 1
-            ? $"(sAMAccountName={Escape(empleados.First().Valor)})"
-            : $"(|(sAMAccountName={string.Join(string.Empty, condiciones.Select(c => c.Trim('(', ')')).Select(c => $"({c})"))}))";
+            ? $"({atributoId}={Escape(empleados.First().Valor)})"
+            : $"(|{string.Join(string.Empty, empleados.Select(e => $"({atributoId}={Escape(e.Valor)})"))})";
 
         return EjecutarAsync(filtro, ct);
     }
 
     public Task<IReadOnlyList<AtributosDeAd>> BuscarAsync(CriterioDeBusqueda criterio, CancellationToken ct = default)
     {
+        var mapa = _configuracion.MapaDeAtributos;
         var partes = new List<string>();
 
         if (!string.IsNullOrWhiteSpace(criterio.Nombre))
         {
-            partes.Add($"({_configuracion.MapaDeAtributos.Nombre}=*{Escape(criterio.Nombre!.Trim())}*)");
+            partes.Add($"({mapa.Nombre}=*{Escape(criterio.Nombre!.Trim())}*)");
         }
 
         if (!string.IsNullOrWhiteSpace(criterio.Departamento))
         {
-            partes.Add($"({_configuracion.MapaDeAtributos.Departamento}={Escape(criterio.Departamento!.Trim())})");
+            partes.Add($"({mapa.Departamento}={Escape(criterio.Departamento!.Trim())})");
         }
 
         if (!string.IsNullOrWhiteSpace(criterio.Oficina))
         {
-            partes.Add($"({_configuracion.MapaDeAtributos.Oficina}={Escape(criterio.Oficina!.Trim())})");
+            partes.Add($"({mapa.Oficina}={Escape(criterio.Oficina!.Trim())})");
         }
 
         // La categoria del trabajador NO entra en el filtro LDAP: es un dato que
@@ -95,20 +95,20 @@ public sealed class ClienteLdapDeAtributos : IAtributosDeDirectorio
                     _configuracion.BaseDn,
                     filtro,
                     SearchScope.Subtree,
+                    mapa.Identificador,
                     mapa.Nombre,
                     mapa.Puesto,
                     mapa.Departamento,
                     mapa.Oficina,
                     mapa.Email,
-                    mapa.Extension,
-                    "sAMAccountName");
+                    mapa.Extension);
 
                 var respuesta = (SearchResponse)conexion.SendRequest(peticion);
                 var lista = new List<AtributosDeAd>(respuesta.Entries.Count);
 
                 foreach (SearchResultEntry entrada in respuesta.Entries)
                 {
-                    var identificador = Texto(entrada, "sAMAccountName") ?? Texto(entrada, mapa.Email);
+                    var identificador = Texto(entrada, mapa.Identificador);
                     if (string.IsNullOrWhiteSpace(identificador))
                     {
                         continue;

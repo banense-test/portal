@@ -1,31 +1,38 @@
 namespace Portal.Directory;
 
 /// <summary>
-/// CLS-018 — los seis nombres de atributo de AD, en un solo sitio.
+/// CLS-018 — los nombres de atributo de AD, en un solo sitio.
 ///
-/// Los seis vienen de Ldap:AttributeMap y nunca son literales en codigo: es el
+/// Todos vienen de Ldap:AttributeMap y NINGUNO es un valor por defecto en la
+/// propiedad: un nombre inventado en codigo es el defecto que hace fallar
+/// CON-014 en el despliegue, cuando ya nadie lo busca (CONTRIBUTING 4.9). Es el
 /// unico lugar donde una divergencia entre el directorio sustituto y el AD real
-/// se corrige, y por eso R004 se retira sin tocar una linea de codigo (CON-014,
-/// ADR-002).
+/// se corrige, y por eso R004 se retira sin tocar una linea de logica (ADR-002).
+///
+/// El identificador entra en el mapa por la misma razon que los otros seis: era
+/// el ultimo nombre de atributo literal en codigo (Implementation Model#F4).
 /// </summary>
 public sealed class MapaDeAtributosDeAd
 {
-    public string Nombre { get; init; } = "displayName";
+    public string Identificador { get; init; } = string.Empty;
 
-    public string Puesto { get; init; } = "title";
+    public string Nombre { get; init; } = string.Empty;
 
-    public string Departamento { get; init; } = "department";
+    public string Puesto { get; init; } = string.Empty;
 
-    public string Oficina { get; init; } = "physicalDeliveryOfficeName";
+    public string Departamento { get; init; } = string.Empty;
 
-    public string Email { get; init; } = "mail";
+    public string Oficina { get; init; } = string.Empty;
 
-    public string Extension { get; init; } = "telephoneNumber";
+    public string Email { get; init; } = string.Empty;
+
+    public string Extension { get; init; } = string.Empty;
 
     public void Validar()
     {
         var faltan = new List<string>();
 
+        if (string.IsNullOrWhiteSpace(Identificador)) faltan.Add(nameof(Identificador));
         if (string.IsNullOrWhiteSpace(Nombre)) faltan.Add(nameof(Nombre));
         if (string.IsNullOrWhiteSpace(Puesto)) faltan.Add(nameof(Puesto));
         if (string.IsNullOrWhiteSpace(Departamento)) faltan.Add(nameof(Departamento));
