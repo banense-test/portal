@@ -1535,6 +1535,36 @@ end note
 | Atomicidad de acción y rastro (SS-R-08) | El servidor cae entre una acción auditada y su rastro | En las cinco rutas auditadas las dos escrituras van en la misma transacción y la abre el subsistema de dominio, no la capa visual | COMP-006, ADR-004, ADR-005, frontera de transacción |
 | Ventana de servicio L-V 07:00–19:00 (NFR-002) | Un lunes a las 10:00 el parque debe estar disponible | Fuera del portal: servidores, red y PostgreSQL son del Equipo de Infraestructura (CON-016, CON-017). La arquitectura no declara objetivo de recuperación ni redundancia | SS-R-01, SS-R-08; vista de despliegue |
 
+### Las cinco rutas auditadas, nombradas una a una
+
+La fila de atomicidad de arriba dice «cinco» y esta tabla dice cuáles son. NFR-003 nombra **cuatro acciones sobre noticias y directorio más la corrección o inserción de un fichaje**; ninguna otra acción del portal produce registro.
+
+| # | Acción auditada | Caso de uso | Subsistema que la ejecuta | Tipo de registro que escribe | Campos adicionales |
+|---|---|---|---|---|---|
+| 1 | Publicar una noticia | UC-005 | COMP-005 | `RegistroDeAccion` | Ninguno |
+| 2 | Editar una noticia | UC-006 | COMP-005 | `RegistroDeAccion` | Ninguno |
+| 3 | Despublicar una noticia | UC-007 | COMP-005 | `RegistroDeAccion` | Ninguno |
+| 4 | Asignar la categoría de un trabajador | UC-010 | COMP-003 | `RegistroDeAccion` | Ninguno |
+| 5 | Corregir o insertar un fichaje | UC-009 | COMP-004 | `RegistroDeCorreccionDeFichaje` | Valor anterior y motivo |
+
+**Las que no están en la lista, y por qué.** El fichaje del empleado (UC-001) no produce registro: la marca es su propio registro con autor y hora del clic, y NFR-003 no lo enumera. Consultar fichajes (UC-004) y exportar el informe (UC-008) son de solo lectura. Leer noticias (UC-002) y buscar en el directorio (UC-003) tampoco escriben. Ninguna de esas cinco ausencias es un hueco: son las acciones que el requisito no nombra.
+
+**Ni un objetivo de recuperación ni un nivel de redundancia aparecen en esta tabla.** NFR-002 declara tolerancia a fallos dentro de la red corporativa y nada más; el parque es de Infraestructura (CON-016) y una cifra expresada en minutos u horas sería inventada.
+
+**Las dos filas que responden por NFR-002 son las dos mitades de un mismo requisito, y la tercera dice la parte que no es del portal.** COMP-001 y COMP-006 responden por lo que la arquitectura sí puede prometer —que un reinicio no pierda lo confirmado y que una acción auditable no quede sin rastro—, y la ventana de servicio del parque se declara de Infraestructura en lugar de atribuírsela a un componente que no la controla.
+
+### La frontera de identidad, y qué escenario la ejerce
+
+La fila «Frontera de identidad» de la tabla de arriba es la única que se prueba con un escenario adverso y no con uno feliz, y conviene que quede escrito cuál es: **un portador de la red interna que envía el nombre del grupo de RRHH y exige nivel empleado.** El mecanismo se cierra con un caso que lo intenta, no con la ausencia del nombre en el código — buscar el nombre delator en el árbol no distingue el mecanismo del residuo, y el paquete OIDC puede estar referenciado por un módulo que no lo usa.
+
+| Propiedad de ADR-007 | Cómo se verifica |
+|---|---|
+| La validación del token no es sustituible | Con el emisor de prueba apagado, una petición sin token se desafía en lugar de resolverse a empleado |
+| El nivel se deriva solo de claims validados | Con un token válido del emisor de prueba cuyo claim de grupo es de RRHH, el nivel es RRHH; con el mismo token y una cabecera que dice lo contrario, el nivel es el del token |
+| Un grupo no reconocido no escala | Un token con un claim de grupo que no está en el mapa resuelve a empleado (TC-057) |
+| Sin claim de grupo, el nivel es empleado | Un token válido sin claim de grupo ficha sin error: es lo que FR-001 exige de todo sujeto autenticado |
+| El arranque no arranca sin configuración obligatoria | Sin `Oidc:Authority` el proceso no arranca; no hay autoridad por defecto |
+
 ## Traceability
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
 |---|---|---|---|
