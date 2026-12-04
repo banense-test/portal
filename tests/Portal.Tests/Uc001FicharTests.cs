@@ -138,7 +138,7 @@ public sealed class Uc001CajaBlancaTests
     }
 
     [Fact]
-    public async Task Rama_de_reintento_la_clave_ya_existe_y_devuelve_la_marca_guardada()
+    public async Task Rama_de_reintento_por_clave_devuelve_la_marca_guardada()
     {
         // Esta rama es la que AC-005 mide y la que una prueba de camino feliz no
         // toca. Se ejerce la SEGUNDA llamada, no la primera.
@@ -156,34 +156,55 @@ public sealed class Uc001CajaBlancaTests
     }
 
     [Fact]
-    public async Task Rama_de_validacion_el_tipo_no_es_el_esperado_y_se_rechaza()
+    public async Task Rama_de_acto_ya_registrado_con_otra_clave_devuelve_la_marca_y_no_un_error()
     {
+        // Un doble clic (dos claves distintas) o una pestana abierta desde hace
+        // media hora no producen un error: el acto YA esta registrado, y la
+        // respuesta correcta es la marca guardada. Rechazarlo dejaria al empleado
+        // sin saber si ficho (AC-001).
         var a = new Arnés();
         var yo = Arnés.Empleado();
+        var pulsado = new DateTimeOffset(2026, 6, 18, 6, 0, 0, TimeSpan.Zero);
 
-        await a.Fichajes.FicharAsync(
-            yo, TipoDeMarca.Entrada, new DateTimeOffset(2026, 6, 18, 6, 0, 0, TimeSpan.Zero), Guid.NewGuid());
+        var primera = await a.Fichajes.FicharAsync(yo, TipoDeMarca.Entrada, pulsado, Guid.NewGuid());
+        var segunda = await a.Fichajes.FicharAsync(yo, TipoDeMarca.Entrada, pulsado.AddSeconds(1), Guid.NewGuid());
+
+        Assert.True(segunda.EsReintento);
+        Assert.Equal(primera.Marca.Id, segunda.Marca.Id);
+
+        var dia = await a.Fichajes.EstadoDelDiaAsync(yo);
+        Assert.Equal(pulsado, dia.Entrada!.InstantePulsacion);
+    }
+
+    [Fact]
+    public async Task Rama_de_validacion_pedir_la_salida_de_un_dia_sin_entrada_se_rechaza()
+    {
+        // Es el unico caso en que el dia no admite la marca Y ademas no la tiene:
+        // no hay nada registrado a lo que remitir al empleado. Cualquier otro
+        // desenlace seria confirmar un fichaje que no ocurrio.
+        var a = new Arnés();
 
         await Assert.ThrowsAsync<SecuenciaInvalidaException>(() =>
             a.Fichajes.FicharAsync(
-                yo, TipoDeMarca.Entrada, new DateTimeOffset(2026, 6, 18, 6, 5, 0, TimeSpan.Zero), Guid.NewGuid()));
+                Arnés.Empleado(),
+                TipoDeMarca.Salida,
+                new DateTimeOffset(2026, 6, 18, 14, 0, 0, TimeSpan.Zero),
+                Guid.NewGuid()));
     }
 
     [Fact]
     public async Task La_validacion_ocurre_despues_del_arbitraje_de_la_clave()
     {
         // Es el orden que hace funcionar el reintento: una pulsacion ya
-        // registrada devuelve su marca aunque el dia ya tenga ese tipo cubierto.
-        // Si se validara primero, AC-005 se rompe sin que el camino feliz lo vea.
+        // registrada devuelve su marca aunque el dia ya tenga ese tipo y la
+        // opuesta cubiertos. Si se validara primero, AC-005 se rompe sin que el
+        // camino feliz lo vea.
         var a = new Arnés();
         var yo = Arnés.Empleado();
         var clave = Guid.NewGuid();
         var pulsado = new DateTimeOffset(2026, 6, 18, 6, 0, 0, TimeSpan.Zero);
 
         await a.Fichajes.FicharAsync(yo, TipoDeMarca.Entrada, pulsado, clave);
-
-        // La salida ya esta puesta: la entrada repetida solo puede resolverse
-        // como reintento.
         await a.Fichajes.FicharAsync(
             yo, TipoDeMarca.Salida, new DateTimeOffset(2026, 6, 18, 14, 0, 0, TimeSpan.Zero), Guid.NewGuid());
 
@@ -194,10 +215,12 @@ public sealed class Uc001CajaBlancaTests
     }
 
     [Fact]
-    public async Task Un_doble_clic_con_dos_claves_deja_una_sola_marca_del_mismo_tipo()
+    public async Task Rama_de_mismo_tipo_sin_clave_repetida_no_crea_una_segunda_marca()
     {
-        // La unicidad por dia y tipo es la que absorbe el segundo clic cuando el
-        // navegador genero dos claves: la clave no lo cubre y el esquema si.
+        // La unicidad por dia y tipo es la que absorbe el segundo acto cuando el
+        // navegador genero dos claves: la clave no lo cubre y el esquema si. La
+        // prueba verifica el EFECTO —una sola marca— y no el mecanismo, de modo
+        // que sigue valiendo cuando el almacen sea PostgreSQL 18.
         var a = new Arnés();
         var yo = Arnés.Empleado();
 
@@ -208,5 +231,27 @@ public sealed class Uc001CajaBlancaTests
 
         Assert.Equal(uno.Marca.Id, dos.Marca.Id);
         Assert.True(dos.EsReintento);
+
+        var dia = await a.Fichajes.EstadoDelDiaAsync(yo);
+        Assert.Equal(uno.Marca.Id, dia.Entrada!.Id);
+    }
+
+    [Fact]
+    public async Task El_dia_siguiente_es_un_dia_nuevo_y_admite_su_entrada()
+    {
+        // Un par de marcas pertenece a un solo dia local: el dia siguiente no
+        // hereda el estado del anterior, y el fichaje sin salida de ayer no
+        // bloquea la entrada de hoy.
+        var a = new Arnés(ahora: new DateTimeOffset(2026, 6, 19, 6, 5, 0, TimeSpan.Zero));
+        var yo = Arnés.Empleado();
+
+        await a.Fichajes.FicharAsync(
+            yo, TipoDeMarca.Entrada, new DateTimeOffset(2026, 6, 18, 6, 0, 0, TimeSpan.Zero), Guid.NewGuid());
+
+        var hoy = await a.Fichajes.FicharAsync(
+            yo, TipoDeMarca.Entrada, new DateTimeOffset(2026, 6, 19, 6, 5, 0, TimeSpan.Zero), Guid.NewGuid());
+
+        Assert.False(hoy.EsReintento);
+        Assert.NotEqual(new DateOnly(2026, 6, 18), hoy.Marca.FechaLocal);
     }
 }

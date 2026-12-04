@@ -15,13 +15,20 @@ public sealed class InstantesYPeriodoTests
     [Fact]
     public void La_ventana_del_mes_va_de_medianoche_a_la_ultima_fraccion_en_Madrid()
     {
+        // El borde superior es el ultimo tick del ultimo dia en Madrid, no el
+        // segundo exacto: una marca a las 23:59:59.5 del ultimo dia del mes
+        // pertenece al mes y no puede quedar fuera.
         var v = CalculadoraDePeriodo.VentanaEnMadrid(PeriodoMensual.De(2026, 6), Zona);
 
         var desdeLocal = TimeZoneInfo.ConvertTime(v.Desde, Zona);
         var hastaLocal = TimeZoneInfo.ConvertTime(v.Hasta, Zona);
 
-        Assert.Equal(new DateTime(2026, 6, 1, 0, 0, 0), desdeLocal.DateTime);
-        Assert.Equal(new DateTime(2026, 6, 30, 23, 59, 59), hastaLocal.DateTime);
+        Assert.Equal(new DateOnly(2026, 6, 1), DateOnly.FromDateTime(desdeLocal.DateTime));
+        Assert.Equal(new TimeOnly(0, 0, 0), TimeOnly.FromDateTime(desdeLocal.DateTime));
+
+        Assert.Equal(new DateOnly(2026, 6, 30), DateOnly.FromDateTime(hastaLocal.DateTime));
+        Assert.Equal(new TimeOnly(23, 59, 59), TimeOnly.FromDateTime(hastaLocal.DateTime));
+        Assert.Equal(TimeSpan.FromDays(1).Ticks - 1, hastaLocal.TimeOfDay.Ticks);
     }
 
     [Fact]
@@ -36,12 +43,23 @@ public sealed class InstantesYPeriodoTests
     }
 
     [Fact]
+    public void La_primera_hora_del_mes_siguiente_no_entra_en_el_mes_anterior()
+    {
+        // 1 de julio a las 00:30 en Madrid es 30 de junio a las 22:30 UTC: en UTC
+        // caeria en junio y en Madrid no. El borde se calcula en Madrid.
+        var junio = CalculadoraDePeriodo.VentanaEnMadrid(PeriodoMensual.De(2026, 6), Zona);
+        var primeraDeJulio = new DateTimeOffset(2026, 6, 30, 22, 30, 0, TimeSpan.Zero);
+
+        Assert.True(primeraDeJulio > junio.Hasta);
+    }
+
+    [Fact]
     public void Las_dos_marcas_de_la_hora_repetida_de_octubre_son_instantes_distintos()
     {
         // R007: la hora 02:30 del 25 de octubre de 2026 ocurre dos veces en
         // Madrid. Como el instante se guarda absoluto, las dos son
         // distinguibles; si se guardara hora local, serian la misma.
-        var primera = new DateTimeOffset(2026, 10, 25, 0, 30, 0, TimeSpan.Zero).AddHours(0); // 02:30 CEST (UTC+2)
+        var primera = new DateTimeOffset(2026, 10, 25, 0, 30, 0, TimeSpan.Zero); // 02:30 CEST (UTC+2)
         var segunda = new DateTimeOffset(2026, 10, 25, 1, 30, 0, TimeSpan.Zero); // 02:30 CET (UTC+1)
 
         Assert.NotEqual(primera, segunda);
@@ -51,13 +69,16 @@ public sealed class InstantesYPeriodoTests
 
         Assert.Equal(new TimeOnly(2, 30), TimeOnly.FromDateTime(localPrimera.DateTime));
         Assert.Equal(new TimeOnly(2, 30), TimeOnly.FromDateTime(localSegunda.DateTime));
+
+        // Y un dia local distinto no las confundiria: las dos son del 25.
+        Assert.Equal(CalculadoraDePeriodo.DiaLocal(primera, Zona), CalculadoraDePeriodo.DiaLocal(segunda, Zona));
     }
 
     [Fact]
-    public async Task El_CSV_rinde_las_dos_marcas_de_la_hora_repetida_y_se_distinguen_por_su_hora()
+    public async Task El_CSV_rinde_la_marca_de_la_hora_repetida_en_hora_local()
     {
-        // SS-R-09: la noche del cambio de hora tiene su propio caso, con dos
-        // marcas en la hora repetida y el CSV comprobado.
+        // SS-R-09: la noche del cambio de hora tiene su propio caso, con la marca
+        // en la hora repetida y el CSV comprobado.
         var a = new Arnés(nivel: NivelDePermiso.Rrhh, ahora: new DateTimeOffset(2026, 11, 2, 10, 0, 0, TimeSpan.Zero));
 
         await a.Fichajes.FicharAsync(
@@ -85,8 +106,8 @@ public sealed class InstantesYPeriodoTests
     [Fact]
     public void El_estado_de_un_dia_se_deriva_y_no_se_guarda()
     {
-        // Un dia con entrada de RRHH y sin salida es Corregido y no Completo: el
-        // estado sale de las marcas, no de una columna que pueda desviarse.
+        // Un dia con una marca de RRHH es Corregido: el estado sale de las
+        // marcas, no de una columna que pueda desviarse.
         var marca = new MarcaDeFichaje(
             Guid.NewGuid(),
             Arnés.Empleado(),

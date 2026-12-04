@@ -54,10 +54,23 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
     /// UC-001. El instante y la clave llegan como parametros y no se generan
     /// aqui: es CON-021 y ADR-003 convertidos en firma.
     ///
-    /// La clave se consulta ANTES de validar la secuencia. Un reintento de una
-    /// pulsacion ya registrada tiene que devolver la marca original con su hora
-    /// original; si validara primero, el dia ya tendria la entrada, la validacion
-    /// la rechazaria y AC-005 se rompe por una razon que el camino feliz no ve.
+    /// El orden de las tres comprobaciones es lo que hace correcta la operacion, y
+    /// las dos primeras existen para que un acto ya registrado devuelva su marca
+    /// en lugar de producir un error:
+    ///
+    ///   1. la clave ya existe -> es un reintento, y se devuelve la marca ORIGINAL
+    ///      con su hora original;
+    ///   2. el dia ya tiene una marca de ese mismo tipo con otra clave -> el acto
+    ///      ya esta registrado (doble clic, pestana abierta desde hace media hora)
+    ///      y se devuelve la guardada. Es el arbitraje que el indice unico por dia
+    ///      y tipo hace en el motor, aplicado aqui para que el desenlace y el
+    ///      mensaje no dependan de que almacen este puesto;
+    ///   3. ninguna de las dos: el dia tiene que admitir la marca, y si no la
+    ///      admite es un error de verdad —pedir la salida de un dia sin entrada—.
+    ///
+    /// Invertir 2 y 3 hacia que un doble clic devolviera «el dia no admite esa
+    /// marca» cuando el fichaje estaba registrado, que es exactamente la duda que
+    /// AC-001 prohibe por la via de la desconfianza.
     /// </summary>
     public async Task<ResultadoDeFichaje> FicharAsync(
         IdDeAd empleado,
@@ -79,10 +92,16 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
         var delDia = await _marcas.DelPeriodoAsync(empleado, ventana.Desde, ventana.Hasta, ct);
         var dia = CompositorDeDias.DelDia(delDia, _zona);
 
+        var mismoTipo = delDia.FirstOrDefault(m => m.Tipo == tipo);
+        if (mismoTipo is not null)
+        {
+            return new ResultadoDeFichaje(mismoTipo, EsReintento: true);
+        }
+
         if (!ValidadorDeSecuencia.Admite(dia, tipo))
         {
             throw new SecuenciaInvalidaException(
-                "El dia no admite esa marca: ya tiene la opuesta abierta o la que se pulsa ya esta registrada.");
+                "El dia no admite esa marca: la salida necesita una entrada previa del mismo dia.");
         }
 
         var marca = new MarcaDeFichaje(
