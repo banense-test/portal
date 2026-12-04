@@ -1143,7 +1143,7 @@ Los juegos de arriba cubren las orillas declaradas: los huecos de AD (`DIR-02` a
 ## Traceability
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
 |---|---|---|---|
-| TC-001 | UC-001 | Tests | — |
+| TC-001 | UC-001, AC-001 | Tests | — |
 | TC-002 | UC-001 | Tests | — |
 | TC-003 | NFR-001 | Tests | — |
 | TC-004 | UC-001, CON-021, AC-005 | Tests | — |
@@ -1197,11 +1197,13 @@ Los juegos de arriba cubren las orillas declaradas: los huecos de AD (`DIR-02` a
 | TC-052 | UC-010 | Tests | — |
 | TC-053 | NFR-002 | Tests | — |
 | TC-054 | CON-019 | Tests | — |
-| TC-055 | AC-004, R002 | Tests | — |
+| TC-055 | AC-004, AC-001, R002 | Tests | — |
 | TC-056 | CON-004 | Tests | — |
 | TC-057 | CON-004 | Tests | — |
 
-**Los casos transversales trazan al requisito que verifican y no a un caso de uso, y eso es deliberado.** TC-053 verifica la mitad del portal de NFR-002, TC-054 las cuatro propiedades de accesibilidad que el diseño obliga a implementar (SS-U-15, cuyo origen es CON-019), y TC-055 el criterio de primer uso de AC-004. TC-056 y TC-057 trazan a CON-004, que es la restricción de autenticación de la que derivan la vigencia del token y los dos niveles de permiso. Ninguno de los cinco es un escenario de un caso de uso, y forzarles un `UC-NNN` de origen inventaría una trazabilidad que no existe.
+**Los cinco criterios de aceptación llevan arista a un caso, y `AC-001` la lleva doble.** `AC-001` traza a `TC-001`, que ejecuta la secuencia completa de fichar en el dominio, y a `TC-055`, que ejecuta la misma secuencia sin formación previa con un observador que no interviene. El criterio enuncia que el empleado ficha sin ayuda de RRHH ni del equipo de desarrollo: `TC-001` ejerce el «sin RRHH» y `TC-055` el «sin el equipo». Ninguno de los dos lo tiene por sujeto exclusivo y ninguno necesita serlo — ver la justificación de por qué no se acuña un caso propio en `## Test Scope`. `AC-002` → `TC-036`, `AC-003` → `TC-021`, `AC-004` → `TC-055`, `AC-005` → `TC-004` a `TC-008`.
+
+**Los casos transversales trazan al requisito que verifican y no a un caso de uso, y eso es deliberado.** TC-053 verifica la mitad del portal de NFR-002, TC-054 las cuatro propiedades de accesibilidad que el diseño obliga a implementar (SS-U-15, cuyo origen es CON-019), y TC-055 los dos criterios de primer uso y de ejecución sin ayuda. TC-056 y TC-057 trazan a CON-004, que es la restricción de autenticación de la que derivan la vigencia del token y los dos niveles de permiso. Ninguno de los cinco es un escenario de un caso de uso, y forzarles un `UC-NNN` de origen inventaría una trazabilidad que no existe.
 
 **Los tres riesgos alcanzados por un caso llevan su arista.** R001 lo ejerce TC-017 con puesto y extensión vacíos construidos en el sustituto; R002 lo ejerce TC-055 con el primer uso sin instrucción previa; R007 lo ejerce TC-047 con las dos marcas de la hora repetida. Ejercer no es retirar: R007 consta retirado por la decisión del Design Model, y el caso queda como su regresión. R003, R004 y R005 no llevan arista `Tests` porque su tratamiento no se ejerce con un caso de este catálogo: R003 es la cola de un gate humano, y R004 y R005 se confrontan por configuración del entorno de prueba y no por escenario.
 
