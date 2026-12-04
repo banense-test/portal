@@ -3688,78 +3688,92 @@ Las clases frontera del portal, la guarda de cada transición y los flujos de in
 
 ### Mapa de frontera y navegación
 
-Seis destinos, y son las seis páginas Razor que `Design Packages and Classes` declara como `CLS-040` a `CLS-045`. La guarda de nivel de `SS-F-02` aparece **en las transiciones**, no en la lista de pantallas: es la única forma de que una vista de RRHH sin guarda se lea como defecto antes de existir en el código.
+Seis destinos, y son las seis páginas Razor que `Design Packages and Classes` declara como `CLS-040` a `CLS-045`. La guarda de nivel de `SS-F-02` aparece **en las transiciones**, no en la lista de pantallas: es la única forma de que una vista de RRHH sin guarda se lea como defecto antes de existir en el código. La barra lateral es un nodo más del diagrama y no un supuesto: es la única affordance de nivel superior y por eso cada destino tiene que declarar su salida hacia ella.
 
 ```plantuml
 @startuml
-title Topologia de navegacion - las seis paginas, la guarda de cada transicion y los dos finales de sesion (CON-002, CON-004, SS-F-02)
+title Topologia de navegacion - seis destinos, la barra lateral como unica affordance de nivel superior, la guarda de cada transicion y los tres finales de sesion (CON-002, CON-004, CON-005, SS-F-02)
 
 skinparam shadowing false
 skinparam stateBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
 
-[*] --> Autenticando : el navegador abre el portal
-Autenticando --> Principal : token valido, nivel «empleado» o «RRHH»
-Autenticando --> ProveedorDeIdentidad : sin token, caducado o firma invalida
-
-state "Proveedor de identidad\n«externo al proyecto» CON-004" as ProveedorDeIdentidad
-ProveedorDeIdentidad --> [*] : el proveedor pide las credenciales (CON-005)
+state "Autenticando" as Autenticando
+state "Proveedor de identidad\n«externo al proyecto y dentro de la red» CON-004, CON-005" as ProveedorDeIdentidad
 
 state "Portal - las seis paginas Razor (CLS-040 a CLS-045)" as Portal {
+  state "CascadaDeNavegacion\nla barra del layout, dibujada una sola vez" as NAV
   state "CLS-040 Principal\nfichaje de hoy + destacada" as Principal
-  state "CLS-041 Fichajes\nhistorico del mes en curso\n+ modo correccion [nivel = RRHH]" as Fichajes
+  state "CLS-041 Fichajes\nhistorico del mes en curso\n+ modo correccion" as Fichajes
   state "CLS-042 Noticias\nlista + filtro por categoria" as Noticias
   state "CLS-043 Directorio\nbusqueda por nombre, departamento,\noficina y categoria" as Directorio
   state "CLS-044 Editorial\nnoticia nueva / noticia publicada" as Editorial
   state "CLS-045 Informe\nmes natural + descarga CSV" as Informe
 
-  Principal --> Fichajes : barra lateral
-  Principal --> Noticias : barra lateral
-  Principal --> Directorio : barra lateral
-  Principal --> Informe : barra lateral, seccion «Administrador de RRHH»\n[nivel = RRHH]
-  Principal --> Editorial : barra lateral, «Publicar noticia»\n[nivel = RRHH]
-  Fichajes --> Principal : barra lateral
-  Noticias --> Principal : barra lateral
-  Directorio --> Principal : barra lateral
-  Informe --> Principal : barra lateral
-  Noticias --> Directorio : barra lateral
-  Directorio --> Noticias : barra lateral
-  Noticias --> Editorial : abre una publicada y pide editarla\n[nivel = RRHH]
+  Principal --> NAV : la barra esta en el layout
+  Fichajes --> NAV : la barra esta en el layout
+  Noticias --> NAV : la barra esta en el layout
+  Directorio --> NAV : la barra esta en el layout
+  Editorial --> NAV : la barra esta en el layout
+  Informe --> NAV : la barra esta en el layout
+
+  NAV --> Principal : destino «Inicio»
+  NAV --> Fichajes : destino «Fichajes»
+  NAV --> Noticias : destino «Noticias»
+  NAV --> Directorio : destino «Directorio»
+  NAV --> Informe : destino «Informe», seccion «Administrador de RRHH» [nivel = RRHH]
+  NAV --> Editorial : accion «Publicar noticia» [nivel = RRHH]
+
+  Noticias --> Editorial : abre una publicada y pide editarla [nivel = RRHH]
   Editorial --> Noticias : publica, guarda, despublica o cancela
+
+  Informe --> Negado : abre la URL directamente [nivel distinto de RRHH]
+  Editorial --> Negado : abre la URL directamente [nivel distinto de RRHH]
+  Fichajes --> Negado : abre el modo correccion [nivel distinto de RRHH]
 }
 
 Portal --> ProveedorDeIdentidad : el token caduca o se retira\na mitad de la peticion
 
 state "Cierre de sesion\nse invalida la sesion OIDC" as Cierre
-Portal --> Cierre : cierra sesion
+Portal --> Cierre : cierra sesion desde la barra
 Cierre --> ProveedorDeIdentidad
 
 state "Acceso negado\nsin vista propia: devuelve la de Principal" as Negado
-Principal --> Negado : pide por URL un destino de RRHH\n[nivel ≠ RRHH]
 Negado --> Principal : la peticion se niega en el page model
+
+[*] --> Autenticando : el navegador abre el portal
+Autenticando --> Principal : token valido, nivel «empleado» o «RRHH»
+Autenticando --> ProveedorDeIdentidad : sin token, caducado o firma invalida
 
 note right of Negado
   No dibuja pantalla propia: el page model niega la
   peticion y devuelve la vista del empleado. Negar sin
   ocultar y ocultar sin negar son las dos mitades de
-  SS-F-02 y el defecto tipico de esta topologia.
+  SS-F-02, y por eso la negacion se dibuja desde CADA
+  destino con guarda y no solo desde Inicio.
+end note
+
+note right of NAV
+  La barra vive en el layout y es la unica affordance
+  de nivel superior: seis entradas y una salida por
+  destino. Dibujarla por pagina daria dos avisos
+  distintos para el mismo hecho de sesion (SS-F-01).
 end note
 
 note bottom of Fichajes
   El modo «Correccion» no es una pagina aparte: la
   misma CLS-041 invoca CLS-005. Es el destino de
-  UC-009 y su unica entrada es esta pagina, alcanzable
-  desde Principal.
+  UC-009 y su unica entrada es esta pagina.
 end note
 
 note bottom of Editorial
   Una sola pagina en dos modos: UC-005 la abre vacia y
-  UC-006 y UC-007 sobre una noticia ya publicada. Sin
-  esta transicion desde Noticias, editar y despublicar
-  no tendrian pantalla alcanzable.
+  UC-006 y UC-007 sobre una noticia ya publicada. Su
+  salida es la barra y, tras confirmar, la lista de
+  Noticias.
 end note
 
-note right of Portal
+note bottom of Portal
   Seis destinos y ninguno mas: el portal no tiene
   pantalla de archivo de noticias, ni de reconciliacion,
   ni de administracion de permisos, ni de estado del
@@ -3768,7 +3782,20 @@ end note
 @enduml
 ```
 
-**Lo que esta topología verifica, y un listado de pantallas no verificaría.** Las seis páginas tienen camino de entrada desde al menos un estado; las tres de RRHH solo desde una transición con guarda; los destinos terminales son explícitos —sesión cerrada, redirección al proveedor—; y `Editorial` tiene una entrada que no es la barra lateral, sin la cual `UC-006` y `UC-007` quedarían sin pantalla alcanzable desde la lista que el empleado lee. Un listado de nombres no detecta ninguna de las cuatro cosas.
+| Destino | Entradas | Salidas | Guarda declarada | Cómo se niega |
+|---|---|---|---|---|
+| `CLS-040 Principal` | `Autenticando` con token válido; `NAV` «Inicio»; `Negado` | `NAV` | Ninguna: el nivel `Empleado` basta | No aplica: es el destino al que se vuelve |
+| `CLS-041 Fichajes` | `NAV` «Fichajes» | `NAV`; `Negado` al abrir el modo corrección sin nivel `Rrhh` | `Empleado` para el histórico propio; `Rrhh` para el selector de empleado y la acción «Corregir» | `Negado` devuelve la vista de empleado y no dibuja la acción |
+| `CLS-042 Noticias` | `NAV` «Noticias» | `NAV`; `Editorial` con nivel `Rrhh` | `Empleado` para leer; la acción «editar» solo con `Rrhh` | La acción «editar» no se dibuja sin nivel, y `Editorial` revalida al entrar |
+| `CLS-043 Directorio` | `NAV` «Directorio» | `NAV` | `Empleado` para buscar; `Rrhh` para el control de categoría de `UC-010` | La guarda de `UC-010` no es una transición: niega el `POST` y redibuja la misma página con la categoría sin tocar |
+| `CLS-044 Editorial` | `NAV` «Publicar noticia» `[Rrhh]`; `Noticias` `[Rrhh]` | `NAV`; `Noticias` al confirmar o cancelar; `Negado` al abrir la URL sin nivel `Rrhh` | `Rrhh` en la entrada y revalidada en el `POST` | `Negado`: la página no se dibuja y el `POST` no procesa |
+| `CLS-045 Informe` | `NAV` «Informe» `[Rrhh]` | `NAV`; `Negado` al abrir la URL sin nivel `Rrhh` | `Rrhh` en la entrada y revalidada en el `POST` | `Negado`: rechaza la descarga y devuelve la vista de empleado |
+
+**Lo que esta topología verifica, y un listado de pantallas no verificaría.** Las seis páginas tienen camino de entrada desde al menos un estado; los tres destinos de RRHH solo desde una transición con guarda; los finales son explícitos —cierre de sesión y redirección al proveedor—; `Editorial` tiene una entrada que no es la barra lateral, sin la cual `UC-006` y `UC-007` quedarían sin pantalla alcanzable desde la lista que el empleado lee; y cada destino declara una salida que no es la negación, de modo que ninguna página es un callejón sin salida. Un listado de nombres no detecta ninguna de las cinco cosas.
+
+**La negación se dibuja desde cada destino con guarda, y es la comprobación que el diagrama hace posible.** Una topología que dibujara la negación solo desde `Principal` afirmaría que los otros dos destinos de RRHH no tienen esa salida, y un destino sin salida de negación es exactamente el que se queda sin definir cuando el actor escribe la URL a mano. Son tres las transiciones a `Negado` porque son tres los destinos que exigen nivel `Rrhh` para dibujarse.
+
+**La guarda de escritura dentro de `Directorio` no es una transición y por eso no aparece como arista.** Asignar la categoría de `UC-010` ocurre en la misma página que la búsqueda: no cambia de destino, niega el `POST` y redibuja la lista con la categoría sin tocar. Declararlo así evita el error contrario —añadir una pantalla de negación donde no hay navegación— y deja la comprobación en el sitio donde `SS-F-02` la quiere: el page model.
 
 **Dos modos, no dos pantallas de más.** `Fichajes` aloja el modo corrección de `UC-009` y `Directorio` aloja la asignación de categoría de `UC-010`: las dos son la misma página con una acción condicionada. Es lo que fija la página que ya existe, y añadir una pantalla por acción habría dado ocho destinos donde el modelo de clases declara seis.
 
