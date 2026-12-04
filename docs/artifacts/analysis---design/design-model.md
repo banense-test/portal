@@ -1,9 +1,9 @@
 ## Document Control
 - **Phase:** Elaboración
-- **Status:** Borrador de Elaboración iteración 1 — clases de análisis de los diez casos de uso (Designer) y clases de vista y de control de la UI con los patrones de interfaz (User Interface Designer). Las realizaciones de casos de uso y las clases de diseño con firma completa todavía no están escritas
+- **Status:** Borrador de Elaboración iteración 1 — clases de análisis de los diez casos de uso y las cinco realizaciones de los casos de uso arquitectónicamente significativos (Designer); clases de vista y de control de la UI y patrones de interfaz (User Interface Designer). Las clases de diseño con firma completa contra la tecnología declarada todavía no están escritas
 - **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito
-- **Contenido de esta iteración:** «Domain Model» lleva las clases de análisis `ACL-NNN` de frontera, control y entidad, una por caso de uso y subsistema. «Design Packages and Classes» y «Boundary Classes and Navigation Map» llevan la contribución del User Interface Designer: clases de vista y de control de la capa visual y los patrones de interfaz que los demás roles siguen. Los patrones se publican una vez y no se re-publican cada iteración mientras no aparezca uno nuevo
-- **Familias de identificador:** `ACL-NNN` lo asigna el Designer en «Domain Model»; `CLS-NNN` lo asignará al detallar cada clase de análisis contra la tecnología declarada. La contribución de la capa visual no declara identificadores: nombra sus clases de trabajo y declara expresamente que la familia `CLS-NNN` no la anticipa
+- **Contenido de esta iteración:** «Domain Model» lleva las clases de análisis `ACL-NNN`. «Use-Case Realizations» lleva `SEQ-001` a `SEQ-005`. «Design Packages and Classes» y «Boundary Classes and Navigation Map» llevan la contribución del User Interface Designer, que se conserva. Los patrones de interfaz se publican una vez y no se re-publican cada iteración mientras no aparezca uno nuevo
+- **Familias de identificador:** `ACL-NNN` y `SEQ-NNN` las asigna el Designer; `CLS-NNN` la asignará al detallar cada clase de análisis contra la tecnología declarada. La contribución de la capa visual no declara identificadores: nombra sus clases de trabajo y declara expresamente que la familia `CLS-NNN` no la anticipa
 
 ## Design Overview
 Este modelo traduce los diez casos de uso del Use-Case Model a una colaboración de clases, dentro de las fronteras que el Software Architecture Document fijó. Los seis subsistemas no son una decisión de este documento: se copian, y cada clase de control pertenece al subsistema que realiza su caso de uso.
@@ -11,6 +11,7 @@ Este modelo traduce los diez casos de uso del Use-Case Model a una colaboración
 | Sección | Qué contiene | Nivel | Quién la escribe |
 |---|---|---|---|
 | Domain Model | Las clases de análisis `ACL-NNN`: seis de frontera, cinco de control y doce de entidad | Análisis | Designer |
+| Use-Case Realizations | Cinco realizaciones `SEQ-NNN` de los casos de uso arquitectónicamente significativos | Diseño | Designer |
 | Design Packages and Classes | Las clases de vista y de control de COMP-001 y su frontera con los cinco subsistemas | Diseño | User Interface Designer |
 | Boundary Classes and Navigation Map | La navegación entre pantallas, la guarda de cada transición y los patrones de interfaz | Diseño | User Interface Designer |
 
@@ -24,8 +25,6 @@ Este modelo traduce los diez casos de uso del Use-Case Model a una colaboración
 Las clases de análisis de los diez casos de uso, en tres estereotipos: `<<boundary>>` para lo que el actor ve y pulsa, `<<control>>` para quien ejecuta el caso de uso dentro de un subsistema, y `<<entity>>` para lo que el portal posee, proyecta o audita. Los identificadores `ACL-NNN` son de análisis y son de este documento; la familia `CLS-NNN` la asigna la sección «Design Packages and Classes» al detallar cada una contra la tecnología declarada.
 
 **El reparto en subsistemas no es una decisión de esta sección: se copia.** Cada clase de control pertenece al subsistema del Software Architecture Document que realiza su caso de uso, y ninguna cruza la frontera. Las dos únicas clases que hablan con un sistema externo —`ACL-011` con Keycloak, `ACL-023` con AD— son las que la arquitectura ya declaró dueñas únicas de esa dependencia (ADR-002, regla de dependencia 3).
-
-**Cuatro casos de uso son los arquitectónicamente significativos y se analizan primero:** UC-001 (dónde se sella el instante y cómo se rechaza el duplicado), UC-003 (cómo se proyecta un dato que no se copia y qué se muestra cuando falta), UC-009 (la segunda forma de auditoría) y UC-005 (el destacado manual como restricción de unicidad). Los otros seis son CRUD y de lectura sobre las mismas clases: no añaden ninguna que los cuatro primeros no hayan exigido.
 
 ### Clases de frontera y de control
 
@@ -337,8 +336,6 @@ end note
 
 ### De la clase de análisis al mecanismo de diseño ya fijado
 
-Ninguna clase de análisis deja abierto un mecanismo: la arquitectura ya resolvió cada uno a capacidad, propiedad y dueño, y aquí solo se comprueba que cada clase cae del lado correcto de esa resolución.
-
 | Mecanismo que la clase necesita | Clase de análisis que lo ejerce | Decisión de diseño que lo resuelve | Riesgo que retira |
 |---|---|---|---|
 | Instante sin ambigüedad | ACL-012, ACL-015, ACL-021, ACL-022 | Instante absoluto; Europe/Madrid solo al mostrar y al exportar (ADR-003) | R007 |
@@ -349,7 +346,502 @@ Ninguna clase de análisis deja abierto un mecanismo: la arquitectura ya resolvi
 | Persistencia transaccional | ACL-012, ACL-016, ACL-020, ACL-021, ACL-022 | Un esquema, una transacción explícita por operación auditada, abierta por el control de dominio (ADR-005) | — |
 | Dos niveles de permiso | ACL-011 | Un solo punto deriva el nivel; se comprueba en la frontera y en el control (SS-F-02) | R004 |
 
-**Lo que estas clases NO añaden a la arquitectura.** Ninguna exige un séptimo subsistema, ninguna cruza una frontera declarada y ninguna introduce un mecanismo que la arquitectura no hubiera resuelto. La comprobación que importa: diez casos de uso, diecisiete clases de análisis, y los seis subsistemas del Software Architecture Document siguen siendo seis.
+## Use-Case Realizations
+Cinco realizaciones. Cuatro son los casos de uso arquitectónicamente significativos —UC-001, UC-003, UC-009 y UC-005— y la quinta agrupa las dos rutas de solo lectura, UC-004 y UC-008, que comparten control y entidades y no difieren más que en el formato de la salida. UC-002 y UC-007 comparten la colaboración de sus vecinos y su contrato ya está fijado en las especificaciones: ninguna añade un mensaje que las cinco no muestren.
+
+| Realización | Casos de uso | Qué decide, y por qué es arquitectónicamente significativo | Riesgos que confronta |
+|---|---|---|---|
+| SEQ-001 | UC-001 | Dónde se sella el instante, quién arbitra el duplicado y qué pasa en el corte de red | R005, R004 |
+| SEQ-002 | UC-003, UC-010 | Cómo se proyecta un dato que no se copia, qué se muestra cuando falta, y la única escritura sobre una persona | R001, R004 |
+| SEQ-003 | UC-009 | La segunda forma de auditoría y la atomicidad de acción y rastro | R006 |
+| SEQ-004 | UC-005, UC-006, UC-007 | El destacado manual como restricción de unicidad, y las tres rutas editoriales auditadas | R006, R008 |
+| SEQ-005 | UC-004, UC-008 | El estado del día como consulta derivada, y el mes natural rendido en hora local | R007 |
+
+### SEQ-001 · UC-001 Fichar Entrada/Salida
+
+```plantuml
+@startuml
+title SEQ-001 UC-001 Fichar Entrada/Salida - instante del cliente, idempotencia y corte de red (FR-001, FR-011, CON-021, CON-022, AC-005)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado\n(STK-004)" as E
+participant "ACL-001\nPantallaPrincipal\n«boundary»" as P
+participant "ACL-015\nPulsacionPendiente\n«entity» · localStorage" as LS
+participant "ACL-011\nGuardaDeIdentidad\n«control»" as ID
+participant "ACL-007\nControlDeFichajes\n«control» COMP-004" as FIC
+participant "ACL-013\nDiaDeFichaje\n«entity»" as DIA
+participant "ACL-012\nMarcaDeFichaje\n«entity»" as MARCA
+database "PostgreSQL 18\nindice unico sobre clave" as DB
+
+E -> P : abre la pagina principal
+P -> ID : nivelDePermiso()
+ID --> P : «empleado»
+P -> FIC : estadoDelDia(idAD)
+activate FIC
+FIC -> DB : marcas sin salida del dia
+DB --> FIC : marcas
+FIC -> DIA : compone el dia
+DIA --> FIC : entrada abierta o ninguna
+FIC --> P : DiaDeFichaje
+deactivate FIC
+P --> E : «Fichar Entrada» o «Fichar Salida»\nun solo boton (SS-U-06)
+
+E -> P : pulsa el boton
+P -> LS : sella el instante y genera una clave\npor pulsacion; guarda el par
+note right of LS
+  CON-021: el instante es el del clic. La clave es
+  la de ESTA pulsacion: dos pulsaciones del mismo
+  empleado llevan claves distintas y producen dos
+  marcas, porque son dos actos (FR-011).
+end note
+P -> FIC : fichar(idAD, tipo, instante, clave)
+activate FIC
+FIC -> ID : exigeNivel(empleado)
+ID --> FIC : autorizado
+FIC -> DIA : valida el tipo contra\nel ultimo fichaje abierto
+DIA --> FIC : tipo valido
+FIC -> DB : INSERT ... ON CONFLICT (clave) DO NOTHING
+alt clave nueva
+  DB --> FIC : 1 fila insertada
+  FIC -> MARCA : crea la marca con el instante recibido
+  MARCA --> FIC : marca
+  FIC --> P : marca creada
+  P -> LS : borra la pulsacion
+  P --> E : confirmacion con la hora del clic
+else clave ya registrada - es un reintento
+  DB --> FIC : 0 filas
+  FIC -> DB : SELECT la marca por su clave
+  DB --> FIC : la marca original
+  FIC --> P : la marca ya guardada, con su hora original
+  note right of FIC
+    Un reintento NO crea una segunda marca y devuelve
+    la existente (SS-R-04). Es respuesta correcta, no
+    error: el arbitro es el indice unico de la base y
+    no el proceso, asi que un reinicio del servidor
+    entre el corte y el reintento no cambia el
+    desenlace (ADR-003).
+  end note
+  P -> LS : borra la pulsacion
+  P --> E : confirmacion con la hora del clic
+end
+deactivate FIC
+
+== Corte de red: el reintento vive en el cliente ==
+E -> P : pulsa el boton sin red
+P -> LS : sella el instante y guarda la clave
+loop mientras queden menos de 5 minutos
+  P -> FIC : el mismo POST, el mismo instante,\nla misma clave
+  FIC --> P : sin respuesta
+end
+P -> LS : caducada(ahora) = si
+P --> E : el reintento ha cesado;\ncomunicar el fichaje a RRHH
+note right of P
+  Pasados 5 minutos no se registra NINGUNA marca: el
+  portal no rellena el hueco por su cuenta (SS-R-10,
+  CON-022). Un dia incompleto se resuelve con SEQ-003.
+end note
+
+note over FIC, DB
+  Esta ruta NO invoca ACL-010: el fichaje del empleado no produce
+  registro de auditoria (SS-F-08). La marca es su propio registro,
+  con autor y hora del clic, y es la unica escritura del unico
+  camino con umbral de 1 s (SS-P-02, ADR-004).
+end note
+@enduml
+```
+
+**Lo que el diagrama obliga a decidir y no admite otra colocación.** El sellado del instante ocurre en `ACL-001` y no en `ACL-011`: la frontera de identidad no tiene nada que ver con el reloj del puesto. La idempotencia se resuelve en la base y no en memoria del proceso. La validación del tipo contra el último fichaje abierto se hace en `ACL-007`, no en la pantalla, porque la pantalla puede estar mostrando un estado de hace cinco minutos.
+
+### SEQ-002 · UC-003 y UC-010 Directorio
+
+```plantuml
+@startuml
+title SEQ-002 UC-003 y UC-010 Directorio - proyeccion sin copia, huecos de AD y la unica escritura sobre una persona (FR-009, FR-010, CON-012, SS-U-08, SS-R-03, R001)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado\n(STK-004)" as E
+participant "ACL-004\nPantallaDirectorio\n«boundary»" as P
+participant "ACL-011\nGuardaDeIdentidad\n«control»" as ID
+participant "ACL-008\nControlDelDirectorio\n«control» COMP-003" as DIR
+participant "ACL-018\nCriterioDeBusqueda\n«entity»" as CRIT
+participant "ACL-023\nEntradaDeDirectorio\n«external» AD" as AD
+participant "ACL-019\nFichaDeEmpleado\n«entity»" as FICHA
+participant "ACL-020\nCategoriaDelTrabajador\n«entity»" as CAT
+participant "ACL-010\nControlDeAuditoria\n«control» COMP-006" as AUD
+database "PostgreSQL 18\n«solo id de AD -> categoria»" as DB
+
+== UC-003: leer el directorio ==
+E -> P : abre el directorio
+P -> ID : nivelDePermiso()
+ID --> P : «empleado» o «RRHH»
+P -> DIR : buscar(criterio)
+activate DIR
+DIR -> AD : consulta LDAP de solo lectura (SS-I-02)
+alt AD responde
+  AD --> DIR : atributos, algunos vacios
+  DIR -> CRIT : aplica el criterio
+  DIR -> CAT : lee el par id -> categoria
+  CAT --> DIR : categoria o vacia
+  DIR -> FICHA : proyecta una ficha por entrada
+  note right of FICHA
+    Un atributo que AD devuelve vacio se devuelve
+    vacio: ni valor por defecto, ni se oculta al
+    companero (SS-U-08). El portal no inventa un
+    dato corporativo que no posee (CON-012).
+  end note
+  DIR --> P : FichaDeEmpleado[]
+  P --> E : nombre, puesto, departamento, oficina,\nemail, extension y categoria; la ausencia como raya
+else AD no responde
+  AD --> DIR : error o tiempo agotado
+  DIR --> P : directorio no disponible
+  P --> E : «El directorio no esta disponible ahora mismo»\ncon reintentar, nunca una lista vacia
+  note right of P
+    Una lista vacia por AD caida se leeria como «no hay
+    companeros»: la lectura falsa que SS-R-03 prohibe y
+    que hace fallar AC-003 por una razon que no esta en
+    la pantalla (SS-U-13).
+  end note
+end
+deactivate DIR
+
+== UC-010: la unica escritura sobre una persona ==
+E -> P : elige la categoria de una ficha y guarda
+note right of P
+  El cuarto control del directorio viene del diseno
+  obligatorio y filtra sobre un campo que el portal
+  posee, no sobre un atributo mas de AD (CON-019).
+end note
+P -> DIR : asignarCategoria(idAD, categoria)
+activate DIR
+DIR -> ID : exigeNivel(RRHH)
+ID --> DIR : autorizado
+DIR -> DB : BEGIN
+DIR -> CAT : guarda o borra el par id -> categoria
+DIR -> AUD : registrarAccion(autor, instante,\ncambiarCategoria, idAD)
+AUD -> DB : INSERT del registro de accion,\nmisma transaccion
+DIR -> DB : COMMIT
+DIR --> P : categoria guardada
+P --> E : la ficha muestra la categoria nueva
+deactivate DIR
+
+note over DIR, DB
+  El portal NO guarda nombre, puesto, departamento, oficina,
+  email ni extension: se proyectan en tiempo de lectura y nunca
+  se copian (CON-012, ADR-002). No hay proceso de sincronizacion
+  ni reconciliacion que escribir.
+end note
+
+note over AUD
+  RegistroDeAccion, no RegistroDeCorreccionDeFichaje: cambiar la
+  categoria lleva autor y hora y NO lleva valor anterior ni
+  motivo (NFR-003, ADR-004, R006).
+end note
+
+note over AD
+  Solo lectura, jamas escritura (CON-013, SS-F-11). El portal no
+  edita ningun campo del empleado en ningun sitio; la categoria
+  va a su propia base.
+end note
+@enduml
+```
+
+**Por qué la unión con la categoría se hace en `ACL-008` y no en la pantalla.** La categoría del trabajador es lo único que el portal posee de una persona. Si `ACL-004` la uniera por su cuenta, tendría que conocer el identificador de AD de cada entrada y la regla de lectura del directorio quedaría duplicada en la capa visual.
+
+### SEQ-003 · UC-009 Corregir o Insertar un Fichaje
+
+```plantuml
+@startuml
+title SEQ-003 UC-009 Corregir o Insertar un Fichaje - la unica ruta que escribe marca y rastro en la misma transaccion (FR-003, NFR-003, SS-R-08)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Administrador\nde RRHH\n(STK-001)" as R
+participant "ACL-002\nPantallaFichajes\n«boundary»" as P
+participant "ACL-011\nGuardaDeIdentidad\n«control»" as ID
+participant "ACL-007\nControlDeFichajes\n«control» COMP-004" as FIC
+participant "ACL-010\nControlDeAuditoria\n«control» COMP-006" as AUD
+participant "ACL-012\nMarcaDeFichaje\n«entity»" as MARCA
+participant "ACL-022\nRegistroDeCorreccionDeFichaje\n«entity»" as CORR
+database "PostgreSQL 18" as DB
+
+R -> P : abre el historico de un empleado (UC-004)
+P -> ID : nivelDePermiso()
+ID --> P : «RRHH»
+R -> P : corrige una marca o inserta la que falta\ny escribe el motivo
+P -> FIC : corregir(idAD, marca, valorNuevo, motivo)
+activate FIC
+FIC -> ID : exigeNivel(RRHH)
+ID --> FIC : autorizado
+alt el motivo esta vacio
+  FIC --> P : rechazo
+  P --> R : se explica por que no se registro
+  note right of FIC
+    Un rechazo no deja rastro: no ocurrio el acto que
+    NFR-003 audita. No se escribe un registro de un
+    intento.
+  end note
+else motivo informado
+  FIC -> DB : BEGIN
+  FIC -> MARCA : lee la marca vigente
+  MARCA --> FIC : valorAnterior, o ausencia
+  FIC -> MARCA : corrige o inserta la marca
+  FIC -> AUD : registrarCorreccionDeFichaje(autor,\ninstante del acto, marca, valorAnterior, motivo)
+  activate AUD
+  AUD -> CORR : crea el registro con los seis campos
+  CORR --> AUD : registro completo
+  AUD -> DB : INSERT, misma transaccion
+  deactivate AUD
+  FIC -> DB : COMMIT
+  FIC --> P : correccion registrada
+  P --> R : el dia queda completo, con su rastro
+end
+deactivate FIC
+
+note over FIC, AUD
+  Marca y rastro van juntos o no van: si el registro falla, la
+  marca no se confirma (SS-R-08). La transaccion la abre el
+  control de dominio y no la frontera: si la abriera la pagina,
+  el rastro podria quedar fuera.
+end note
+
+note over CORR
+  Es la UNICA forma de auditoria que lleva valor anterior y motivo
+  (NFR-003, R006). Las otras cuatro rutas auditadas escriben
+  RegistroDeAccion, que no los tiene.
+end note
+
+note over MARCA
+  El empleado no corrige su propio fichaje: se lo pide a RRHH
+  (FR-003). Es la unica via por la que el portal escribe sobre el
+  fichaje de otra persona, y el desenlace de un dia que quedo sin
+  salida mas alla del techo de CON-022.
+end note
+@enduml
+```
+
+**El permiso se comprueba dos veces y no es redundancia.** `ACL-002` decide qué pantalla mostrar; `ACL-007` decide si la operación se ejecuta. Un control solo en la página dejaría la operación al alcance de cualquiera que construya la petición; un control solo en el dominio haría que el empleado viera un formulario que no puede usar.
+
+### SEQ-004 · UC-005, UC-006 y UC-007 Editorial
+
+```plantuml
+@startuml
+title SEQ-004 UC-005, UC-006 y UC-007 Publicar, Editar y Despublicar - el destacado manual y las tres rutas auditadas editoriales (FR-005 a FR-008, NFR-003, SS-U-09, SS-F-10, SS-F-12)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Administrador\nde RRHH\n(STK-001)" as R
+participant "ACL-005\nPantallaEditorial\n«boundary»" as P
+participant "ACL-011\nGuardaDeIdentidad\n«control»" as ID
+participant "ACL-009\nControlDeNoticias\n«control» COMP-005" as NOT
+participant "ACL-017\nCategoriaDeNoticia\n«entity»" as CATV
+participant "ACL-016\nNoticia\n«entity»" as NOTICIA
+participant "ACL-010\nControlDeAuditoria\n«control» COMP-006" as AUD
+database "PostgreSQL 18\nindice unico parcial sobre destacada" as DB
+
+== UC-005 publicar y UC-006 editar: una ruta, dos actos auditados ==
+R -> P : abre el formulario de una noticia nueva\no pide editar una publicada
+P -> ID : nivelDePermiso()
+ID --> P : «RRHH»
+R -> P : titulo, cuerpo, fecha, categoria\ny la casilla de destacar
+P -> NOT : publicar(datos, destacar) o editar(id, datos, destacar)
+activate NOT
+NOT -> ID : exigeNivel(RRHH)
+ID --> NOT : autorizado
+NOT -> CATV : valida la categoria contra el catalogo
+alt falta un campo o la categoria no es del catalogo
+  CATV --> NOT : invalida
+  NOT --> P : rechazo con el campo senalado
+  P --> R : el formulario conserva lo escrito
+  note right of NOT
+    Una publicacion o una edicion rechazada no produce
+    registro: no ocurrio el acto que NFR-003 audita
+    (SS-F-09). La validacion es la MISMA en las dos
+    rutas: si editar validara menos, una noticia
+    correcta quedaria con un cuerpo vacio por la
+    puerta de atras.
+  end note
+else validacion superada
+  CATV --> NOT : valida
+  NOT -> DB : BEGIN
+  NOT -> NOTICIA : guarda el contenido como publicada,\no guarda el contenido nuevo
+  opt la marco como destacada
+    NOT -> DB : retira la bandera de la que la llevaba
+    NOT -> DB : pone la bandera en esta noticia
+    note right of NOT
+      Como mucho un banner: marcar sustituye a la
+      anterior en la misma transaccion (SS-U-09,
+      ADR-006). El arbitro es el indice unico
+      parcial, no la pantalla.
+    end note
+  end
+  opt le quito el destacado
+    NOT -> DB : retira la bandera
+    note right of NOT
+      Sin bandera el banner no aparece y no se
+      promociona ninguna otra (FR-008, SS-F-12).
+    end note
+  end
+  NOT -> AUD : registrarAccion(autor, instante,\npublicar o editar, noticia)
+  AUD -> DB : INSERT del registro,\nmisma transaccion
+  NOT -> DB : COMMIT
+  NOT --> P : noticia publicada o editada
+  P --> R : la noticia aparece para los empleados
+end
+deactivate NOT
+
+== UC-007 despublicar: cambia estado, nunca borra ==
+R -> P : pide despublicar una noticia publicada
+P -> NOT : despublicar(id)
+activate NOT
+NOT -> NOTICIA : lee el estado
+alt ya esta despublicada o no existe
+  NOT --> P : no hay nada que despublicar
+  note right of NOT
+    Despublicar dos veces no produce un segundo registro:
+    el acto no ocurrio dos veces.
+  end note
+else esta publicada
+  NOT -> DB : BEGIN
+  NOT -> NOTICIA : publicada = falso
+  note right of NOTICIA
+    El registro NO se borra: despublicar la oculta y el
+    rastro se queda para la auditoria (FR-007, SS-F-10).
+    El portal no tiene accion de borrado fisico ni
+    proceso de purga.
+  end note
+  opt era la destacada
+    NOT -> DB : el banner desaparece con ella;\nno se promociona la siguiente
+  end
+  NOT -> AUD : registrarAccion(autor, instante,\ndespublicar, noticia)
+  AUD -> DB : INSERT del registro,\nmisma transaccion
+  NOT -> DB : COMMIT
+  NOT --> P : ya no aparece para los empleados
+end
+deactivate NOT
+
+note over AUD
+  Las tres rutas escriben RegistroDeAccion: autor, instante, accion
+  y elemento. Ninguna lleva valor anterior ni motivo, que son solo
+  de la correccion de un fichaje (NFR-003, ADR-004). Cada edicion
+  deja su propio registro: el rastro no puede mostrar solo la
+  version final de algo que decia otra cosa cuando se leyo (FR-006).
+end note
+@enduml
+```
+
+**La propiedad del banner es de esquema, no de pantalla.** «Como mucho uno» se cumple con un índice único parcial y con la retirada de la bandera anterior en la misma transacción; `ACL-003` solo lee `destacada()`. Si la unicidad viviera en la pantalla, dos administradores publicando a la vez dejarían dos banderas y el banner elegiría una por orden de lectura — que es exactamente la regla automática que `SS-F-12` prohíbe.
+
+### SEQ-005 · UC-004 y UC-008 Lectura y exportación
+
+```plantuml
+@startuml
+title SEQ-005 UC-004 Consultar Fichajes y UC-008 Exportar el CSV - dos rutas de solo lectura y el mes natural en hora local (FR-001, FR-002, SS-R-07, SS-A-03)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado o\nAdministrador de RRHH" as A
+participant "ACL-002\nPantallaFichajes\n«boundary»" as P
+participant "ACL-006\nPantallaInforme\n«boundary»" as PI
+participant "ACL-011\nGuardaDeIdentidad\n«control»" as ID
+participant "ACL-007\nControlDeFichajes\n«control» COMP-004" as FIC
+participant "ACL-013\nDiaDeFichaje\n«entity»" as DIA
+participant "ACL-014\nPeriodoMensual\n«entity»" as PER
+database "PostgreSQL 18" as DB
+
+== UC-004: dos escenarios, una sola consulta ==
+A -> P : abre el historico de fichajes
+P -> ID : nivelDePermiso()
+alt nivel «empleado»
+  ID --> P : empleado
+  P -> FIC : mesEnCurso(idAD)
+  note right of P
+    El alcance del empleado es su mes en curso, no un
+    historico abierto a meses anteriores.
+  end note
+else nivel «RRHH»
+  ID --> P : RRHH
+  P -> FIC : historico(idAD del empleado, periodo)
+  note right of P
+    Un caso de uso con dos escenarios, no dos casos de
+    uso: un solo proceso declarado que dos actores
+    consultan (UC-004).
+  end note
+end
+activate FIC
+FIC -> DB : marcas del periodo acotado
+DB --> FIC : marcas
+FIC -> DIA : compone cada dia con entrada,\nsalida y estado
+note right of DIA
+  Completo: las dos marcas. En progreso: el dia en curso
+  con entrada y sin salida. Corregido: la marca la corrigio
+  o inserto RRHH (SS-F-08). El estado se DERIVA de las
+  marcas y no se guarda: guardarlo obligaria a mantenerlo
+  consistente con cada correccion, y la correccion ya deja
+  su propio rastro.
+end note
+DIA --> FIC : DiaDeFichaje[]
+FIC --> P : historico compuesto
+deactivate FIC
+P --> A : una fila por dia, lo mas reciente primero
+
+== UC-008: exportar el mes natural ==
+A -> PI : elige el mes
+PI -> ID : exigeNivel(RRHH)
+ID --> PI : autorizado
+PI -> FIC : exportarMes(anio, mes)
+activate FIC
+FIC -> PER : desde() y hasta() en Europe/Madrid
+note right of PER
+  00:00 del primer dia a 23:59:59 del ultimo, en
+  Europe/Madrid (SS-R-07). Un borde calculado en UTC
+  pierde o duplica marcas en la ultima hora del mes.
+end note
+PER --> FIC : la ventana
+FIC -> DB : marcas dentro de la ventana
+DB --> FIC : marcas
+alt hay marcas
+  FIC -> DIA : rinde cada instante a hora local
+  DIA --> FIC : la hora que vera RRHH
+  note right of DIA
+    La conversion a Europe/Madrid se hace AQUI, al escribir
+    el CSV, y en ningun otro sitio mas que al renderizar. Las
+    dos marcas de la hora repetida de octubre son
+    distinguibles porque el instante se guardo absoluto
+    (R007, SS-A-04).
+  end note
+  FIC --> PI : flujo CSV en RFC 4180
+  PI --> A : descarga el fichero
+else no hay marcas
+  FIC --> PI : CSV con cabecera y sin filas
+  note right of FIC
+    Un mes sin fichajes es un resultado valido, no un error:
+    el portal arranca vacio y no importa el Excel historico
+    (CON-018).
+  end note
+  PI --> A : descarga el CSV vacio de datos
+end
+deactivate FIC
+
+note over FIC
+  Las dos rutas son de SOLO LECTURA: no escriben marca ni registro
+  de auditoria (SS-F-08). La exportacion no tiene umbral de tiempo
+  declarado (SS-P-04): NFR-001 fija la carga de pagina y la
+  operacion de fichar, y no la nombra.
+end note
+@enduml
+```
 
 ## Design Packages and Classes
 Las clases de la capa visual y su frontera con los cinco subsistemas. `COMP-001 Portal Web` es el único elemento que conoce HTML, el diseño a medida y el estado de la pantalla; ningún subsistema depende de él (regla de dependencia 1 del Software Architecture Document). Las páginas son Razor Pages — sin router de cliente y sin framework de cliente (CON-002) —, y solo la cola de reintento del fichaje es un script a nivel de página, que `CON-002` admite expresamente porque la página necesita uno para `FR-011`.
@@ -760,7 +1252,7 @@ end note
 **El techo de accesibilidad está decidido y no se reabre.** El stakeholder fijó tres cosas a la vez: el portal implementa las cuatro propiedades que el diseño declara, **no** conforma con ningún estándar formal, y la verificación se limita a esas cuatro. La consecuencia para estos patrones es que ningún rol añade un criterio de accesibilidad que no esté en esa lista, ni el Tester ni el Implementer ni una revisión de la capa visual. `SS-U-15` es el requisito completo; un nivel de conformidad nuevo exigiría una decisión del stakeholder y un cambio de alcance, no una interpretación de diseño.
 
 ## Traceability
-La familia `ACL-NNN` la declara la sección «Domain Model» y la traza a los casos de uso que realiza y a los requisitos de los que deriva. La contribución de la capa visual no declara identificadores: nombra sus clases de trabajo y su correspondencia con los casos de uso está fijada por pantalla y por storyboard en el Use-Case Model, no por identificador.
+Las familias `ACL-NNN` y `SEQ-NNN` las declara este documento. La contribución de la capa visual no declara identificadores: nombra sus clases de trabajo y su correspondencia con los casos de uso está fijada por pantalla y por storyboard en el Use-Case Model, no por identificador.
 
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
 |---|---|---|---|
@@ -775,7 +1267,7 @@ La familia `ACL-NNN` la declara la sección «Domain Model» y la traza a los ca
 | ACL-009 | UC-002, UC-005, UC-006, UC-007 | Realiza | — |
 | ACL-010 | UC-005, UC-006, UC-007, UC-009, UC-010 | Realiza | — |
 | ACL-011 | UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-010 | Realiza | — |
-| ACL-012 | CON-021, FR-011, FR-001 | Deriva | — |
+| ACL-012 | FR-001, FR-011, CON-021 | Deriva | — |
 | ACL-013 | FR-001 | Deriva | — |
 | ACL-014 | FR-002 | Deriva | — |
 | ACL-015 | FR-011, CON-022 | Deriva | — |
@@ -787,5 +1279,10 @@ La familia `ACL-NNN` la declara la sección «Domain Model» y la traza a los ca
 | ACL-021 | NFR-003 | Deriva | — |
 | ACL-022 | NFR-003, FR-003 | Deriva | — |
 | ACL-023 | CON-006, CON-012, CON-013 | Deriva | — |
+| SEQ-001 | UC-001 | Realiza | — |
+| SEQ-002 | UC-003, UC-010 | Realiza | — |
+| SEQ-003 | UC-009 | Realiza | — |
+| SEQ-004 | UC-005, UC-006, UC-007 | Realiza | — |
+| SEQ-005 | UC-004, UC-008 | Realiza | — |
 
-**Lo que la tabla no declara, y por qué.** Ninguna clase de análisis lleva fila hacia otra clase: las asociaciones, composiciones y dependencias entre ellas están en los dos diagramas de «Domain Model», que es donde se leen. La tabla registra solo la arista que el árbol de traza consume: qué caso de uso realiza cada clase de control y de frontera, y de qué requisito declarado deriva cada entidad.
+**Lo que la tabla no declara, y por qué.** Ninguna clase de análisis lleva fila hacia otra clase: las asociaciones, composiciones y dependencias entre ellas están en los dos diagramas de «Domain Model», que es donde se leen. Las realizaciones no llevan fila hacia las clases que colaboran en ellas: esa colaboración está en cada diagrama de secuencia y en el «Traza desde» de cada clase.
