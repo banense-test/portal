@@ -1191,7 +1191,7 @@ end note
 | TC-022 | UC-003 | Tests | — |
 | TC-023 | UC-009 | Tests | — |
 | TC-024 | UC-009, NFR-003 | Tests | — |
-| TC-025 | UC-009 | Tests | — |
+| TC-025 | UC-009, NFR-003 | Tests | — |
 | TC-026 | UC-009 | Tests | — |
 | TC-027 | UC-009, NFR-003 | Tests | — |
 | TC-028 | UC-002 | Tests | — |
@@ -1218,7 +1218,7 @@ end note
 | TC-049 | UC-010 | Tests | — |
 | TC-050 | UC-010, CON-012 | Tests | — |
 | TC-051 | UC-010 | Tests | — |
-| TC-052 | UC-010 | Tests | — |
+| TC-052 | UC-010, NFR-003 | Tests | — |
 | TC-053 | NFR-002 | Tests | — |
 | TC-054 | CON-019 | Tests | — |
 | TC-055 | AC-004, AC-001, R002 | Tests | — |
@@ -1231,13 +1231,17 @@ end note
 | TC-062 | UC-005, UC-006, UC-007, FR-008 | Tests | — |
 | TC-063 | UC-008 | Tests | — |
 | TC-064 | UC-002, FR-012 | Tests | — |
+| TC-065 | CON-004, NFR-003 | Tests | — |
 
-**Los cinco criterios de aceptación llevan arista a un caso, y `AC-001` la lleva doble.** `AC-001` traza a `TC-001`, que ejecuta la secuencia completa de fichar en el dominio, y a `TC-055`, que ejecuta la misma secuencia sin formación previa con un observador que no interviene. El criterio enuncia que el empleado ficha sin ayuda de RRHH ni del equipo de desarrollo: `TC-001` ejerce el «sin RRHH» y `TC-055` el «sin el equipo». Ninguno de los dos lo tiene por sujeto exclusivo y ninguno necesita serlo — ver «Por qué AC-001 no tiene un caso propio» en `## Test Scope`. `AC-002` → `TC-036`, `AC-003` → `TC-021`, `AC-004` → `TC-055`, `AC-005` → `TC-004` a `TC-008` y `TC-061`.
+**Los cinco criterios de aceptación llevan arista a un caso, y `AC-001` la lleva doble.** `AC-001` traza a `TC-001`, que ejecuta la secuencia completa de fichar en el dominio, y a `TC-055`, que ejecuta la misma secuencia sin formación previa con un observador que no interviene. El criterio enuncia que el empleado ficha sin ayuda de RRHH ni del equipo de desarrollo: `TC-001` ejerce el «sin RRHH» y `TC-055` el «sin el equipo». `AC-002` → `TC-036`, `AC-003` → `TC-021`, `AC-004` → `TC-055`, `AC-005` → `TC-004` a `TC-008` y `TC-061`.
 
-**Los siete casos acuñados en esta pasada trazan al requisito que atacan, y cuatro de ellos trazan además a más de un caso de uso porque la falla que persiguen vive en el molde común.** `TC-058` recorre las cuatro rutas auditadas restantes y por eso nombra los cuatro casos de uso que las declaran; `TC-062` nombra los tres del ciclo editorial porque el destacado concurrente cruza publicar, editar y despublicar. Trazar solo al primero dejaría tres rutas sin caso declarado.
+**Los casos acuñados en las dos últimas pasadas trazan al requisito que atacan, y cuatro de ellos trazan además a más de un caso de uso porque la falla que persiguen vive en el molde común.** `TC-058` recorre las cuatro rutas auditadas restantes y por eso nombra los cuatro casos de uso que las declaran; `TC-062` nombra los tres del ciclo editorial porque el destacado concurrente cruza publicar, editar y despublicar. Trazar solo al primero dejaría tres rutas sin caso declarado.
 
-**Los casos transversales trazan al requisito que verifican y no a un caso de uso, y eso es deliberado.** TC-053 verifica la mitad del portal de NFR-002, TC-054 las cuatro propiedades de accesibilidad que el diseño obliga a implementar (SS-U-15, cuyo origen es CON-019), y TC-055 los dos criterios de primer uso y de ejecución sin ayuda. TC-056, TC-057 y TC-060 trazan a CON-004, que es la restricción de autenticación de la que derivan la vigencia del token y los dos niveles de permiso. Ninguno de los cinco es un escenario de un caso de uso, y forzarles un `UC-NNN` de origen inventaría una trazabilidad que no existe.
+**Los casos transversales trazan al requisito que verifican y no a un caso de uso, y eso es deliberado.** TC-053 verifica la mitad del portal de NFR-002; TC-054 las cuatro propiedades que el diseño obliga a implementar (SS-U-15, cuyo origen es CON-019); TC-055 los dos criterios de primer uso y de ejecución sin ayuda. TC-056, TC-057, TC-060 y TC-065 trazan a CON-004, que es la restricción de autenticación de la que derivan la vigencia del token, su procedencia y los dos niveles de permiso. Ninguno es un escenario de un caso de uso, y forzarles un `UC-NNN` de origen inventaría una trazabilidad que no existe.
+
+**`TC-065` traza además a `NFR-003` y no solo a `CON-004`.** Un token emitido para otro cliente del mismo realm alcanza las cinco rutas auditadas: la procedencia del token es lo que separa un rastro con actor legítimo de uno con actor ajeno, y por eso el caso nombra las dos.
 
 **Los tres riesgos alcanzados por un caso llevan su arista.** R001 lo ejerce TC-017 con puesto y extensión vacíos construidos en el sustituto; R002 lo ejerce TC-055 con el primer uso sin instrucción previa; R007 lo ejerce TC-047 con las dos marcas de la hora repetida. Ejercer no es retirar: R007 consta retirado por la decisión del Design Model, y el caso queda como su regresión. R003, R004 y R005 no llevan arista `Tests` porque su tratamiento no se ejerce con un caso de este catálogo: R003 es la cola de un gate humano, y R004 y R005 se confrontan por configuración del entorno de prueba y no por escenario.
 
-**Las once rutas de la restricción de sesión no llevan arista propia.** `CON-004` se incluye desde los diez casos de uso, así que su verificación se reparte entre los casos de cada uno; TC-056, TC-057 y TC-060 son los tres únicos que la verifican **como sujeto** y no de paso, y por eso son los tres que trazan.
+**Las once rutas de la restricción de sesión no llevan arista propia.** `CON-004` se incluye desde los diez casos de uso, así que su verificación se reparte entre los casos de cada uno; TC-056, TC-057, TC-060 y TC-065 son los cuatro que la verifican **como sujeto** y no de paso, y por eso son los cuatro que trazan.
+
