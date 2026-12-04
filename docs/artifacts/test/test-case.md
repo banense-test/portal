@@ -855,6 +855,19 @@ end note
 
 **Lo que invalida la observación de `TC-055`.** Cualquier ayuda del proyecto, incluidas las que no parecen ayuda: decir el nombre de la pantalla, señalar el botón, o responder «está arriba». `SS-U-10` lo declara: si necesita ayuda, el criterio falla en esa ejecución. El bloqueo de `TC-055` es de reclutamiento y no de arnés —necesita un participante y un observador— y el catálogo lo sitúa en Transition. `[RECOMMENDATION — requires CR]` El alcance no declara material de formación y `SS-U-03` fija que no hay ninguno, así que la observación es la única forma de detectar que la pantalla no se explica sola.
 
+### Por qué AC-001 no tiene un caso propio
+
+`AC-001` enuncia que un empleado ficha entrada y salida sin ayuda de RRHH ni del equipo de desarrollo. Es una propiedad del flujo de `UC-001`, no un proceso que el Use-Case Model declare: el modelo tiene un caso de uso para fichar y el criterio mide cómo se ejecuta. La arista `Tests` va por eso a los dos casos que ya recorren ese flujo:
+
+| Caso | Qué mitad de AC-001 ejerce | Punto de observación |
+|---|---|---|
+| `TC-001` | «sin ayuda de RRHH»: la secuencia completa —dos pulsaciones, el día completo, una marca por acto— se ejecuta sin intervención de nadie | Dominio, sobre `INT-002` y la base de prueba |
+| `TC-055` | «sin ayuda del equipo de desarrollo»: la misma secuencia con un observador que no interviene y sin formación previa | Observación de la persona, `SS-U-10` |
+
+**Un `TC-NNN` propio tendría que inventar el escenario que el modelo no declara.** Repetiría las precondiciones, los pasos y el resultado esperado de `TC-001` añadiendo una sola cosa observable —quién mira—, y esa cosa ya es `TC-055`. Un caso cuya única diferencia con otro sea el observador no añade cobertura: añade una segunda fila que hay que mantener sincronizada con la primera, y las dos fallan a la vez cuando el flujo se rompe.
+
+**Lo que queda fuera de los dos, y no es `AC-001`.** El porcentaje de `AC-004` —el 80 % de 200 empleados completando un fichaje— no lo produce ninguna ejecución de prueba: lo cuenta `STK-001` sobre la población real, y el portal solo debe la ejecución que `TC-055` observa.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
