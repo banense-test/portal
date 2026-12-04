@@ -868,11 +868,11 @@ Cada caso lleva su precondición, su dato, el resultado esperado con su criterio
 ## Test Data
 Los juegos de datos se construyen en los sustitutos y nunca contra los sistemas reales (`CON-014`). El directorio de prueba lleva los huecos desde la primera ejecución: es la única forma de que R001 se manifieste del lado del equipo antes de que aparezca con datos reales.
 
-**Todo juego tiene un caso que lo consume.** Un fixture que ningún caso consume es un dato que nadie comprueba: parece cobertura y no lo es. La tabla de abajo lleva, por juego, el caso que lo ejerce. Seis de ellos —`DIR-07`, `ID-05`, `ID-06`, `CSV-01`, `NEWS-01` y `NEWS-50`— no se han construido todavía: se declaran para que el Tester los levante junto al caso que los consume.
+**Todo juego tiene un caso que lo consume.** Un fixture que ningún caso consume es un dato que nadie comprueba: parece cobertura y no lo es. `ID-07` se añade en esta pasada porque `TC-065` lo necesita; `DIR-07`, `ID-05`, `ID-06`, `CSV-01`, `NEWS-01` y `NEWS-50` siguen sin construir.
 
 ```plantuml
 @startuml
-title Juegos de datos de prueba - que produce cada uno y que caso lo consume (CON-014, R001, R005, R007)
+title Juegos de datos de prueba - que produce cada uno y que caso lo consume (CON-014, R001, R004, R007)
 
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -884,14 +884,15 @@ package "Directorio de prueba" {
   class "DIR-01 entrada completa" as D1 <<fixture>>
   class "DIR-02 03 04 sin puesto,\nsin extension, sin ambos" as D2 <<fixture>>
   class "DIR-05 06 sin departamento,\nid no ASCII" as D3 <<fixture>>
-  class "DIR-07 telefono que cambia\nentre dos lecturas" as D7 <<nuevo>>
+  class "DIR-07 telefono que cambia\nentre dos lecturas" as D7 <<sin construir>>
 }
 
 package "Identidad de prueba" {
   class "ID-01 02 tokens de nivel\nempleado y RRHH" as I1 <<fixture>>
   class "ID-03 token caducado" as I3 <<fixture>>
   class "ID-04 claim desconocido" as I4 <<fixture>>
-  class "ID-05 06 claim que se parece\nal de RRHH" as I5 <<nuevo>>
+  class "ID-05 06 claim que se parece\nal de RRHH" as I5 <<sin construir>>
+  class "ID-07 token valido emitido para\nOTRO cliente del realm" as I7 <<sin construir>>
 }
 
 package "Reloj, red y mes" {
@@ -901,14 +902,14 @@ package "Reloj, red y mes" {
 }
 
 package "Noticias y CSV" {
-  class "NEWS-01 estado previo de una\nnoticia y una categoria" as N01 <<nuevo>>
-  class "NEWS-50 50 noticias en\ncuatro categorias" as N50 <<nuevo>>
-  class "CSV-01 campos que empiezan\npor = + - @" as CS <<nuevo>>
+  class "NEWS-01 estado previo de una\nnoticia y una categoria" as N01 <<sin construir>>
+  class "NEWS-50 50 noticias en\ncuatro categorias" as N50 <<sin construir>>
+  class "CSV-01 campos que empiezan\npor = + - @" as CS <<sin construir>>
 }
 
 class "TC-001 a TC-011 fichaje\nTC-058 atomicidad" as T1
 class "TC-016 a TC-022 directorio\nTC-059 proyeccion" as T2
-class "TC-056 TC-057 identidad\nTC-060 variantes" as T3
+class "TC-056 TC-057 identidad\nTC-060 variantes\nTC-065 audiencia" as T3
 class "TC-044 a TC-047 CSV\nTC-063 formula" as T4
 class "TC-028 a TC-032 noticias\nTC-064 tres vacios" as T5
 
@@ -920,6 +921,7 @@ I1 --> T3
 I3 --> T3
 I4 --> T3
 I5 --> T3
+I7 --> T3
 K1 --> T1
 N1 --> T1
 C1 --> T1
@@ -942,10 +944,12 @@ note bottom of I5
   una comparacion laxa deja pasar.
 end note
 
-note bottom of N01
-  TC-058: sin el estado previo no se distingue
-  «la accion se revirtio» de «la accion nunca
-  ocurrio».
+note bottom of I7
+  TC-065: el token es valido, esta firmado por
+  el emisor correcto y no ha caducado; lo unico
+  que falla es la audiencia. Sin este fixture la
+  suite no puede distinguir «el token es de este
+  cliente» de «el nivel sale de un claim».
 end note
 @enduml
 ```
@@ -958,10 +962,11 @@ end note
 | `DIR-07` | Un compañero cuyo teléfono cambia en el directorio entre dos lecturas de la misma sesión | El mismo dato leído dos veces con valores distintos: demuestra que la ficha es una proyección y no una caché, que es lo que `TC-050` no puede ver porque mira el contrato y el esquema | TC-059 | Directorio de prueba |
 | `ID-01`, `ID-02` | Token del emisor de prueba con el claim de grupo de nivel empleado y de nivel RRHH | Los dos únicos niveles que `SS-F-02` declara | Todos los casos con precondición de sesión | Emisor OIDC de prueba |
 | `ID-03` | Token vencido | `SS-R-11` exige que una sesión caducada se comporte como una que no existe: la página redirige y no ejecuta la acción | TC-056 | Emisor OIDC de prueba |
-| `ID-04` | Token cuyo claim de grupo no es ninguno de los dos declarados | El camino por el que un privilegio se obtiene sin merecerlo: un claim desconocido **no puede** resolver hacia el nivel RRHH | TC-057, y con él las cuatro rutas de RRHH de TC-023, TC-026, TC-046 y TC-051 | Emisor OIDC de prueba |
-| `ID-05` | Token válido cuyo claim de grupo lleva el nombre del grupo de RRHH con otra capitalización | Igual semánticamente, distinto byte a byte: una comparación laxa resuelve hacia «RRHH» | TC-060 | Emisor OIDC de prueba |
+| `ID-04` | Token cuyo claim de grupo no es ninguno de los dos declarados | El camino por el que un privilegio se obtiene sin merecerlo: un claim desconocido **no puede** resolver hacia el nivel RRHH | TC-057 | Emisor OIDC de prueba |
+| `ID-05` | Token válido cuyo claim de grupo lleva el nombre del grupo de RRHH con otra capitalización | Igual semánticamente, distinto byte a byte: una comparación laxa resuelve hacia «RRHH». Es el fixture que falta y por eso la suite está verde con el defecto dentro | TC-060 | Emisor OIDC de prueba |
 | `ID-06` | Token válido con dos claims de grupo, uno el de RRHH y otro cuyo nombre **contiene** el del grupo de RRHH como subcadena | Uno declarado y otro que solo se le parece: la variante que una comparación por subcadena deja pasar | TC-060 | Emisor OIDC de prueba |
-| `CLK-01` | Reloj del cliente adelantado 12 minutos | R005: la magnitud del desvío tiene que ser un hecho conocido, no una hipótesis. La marca debe llevar la hora del cliente desviada, no la del servidor | TC-004, TC-006 | Configuración del navegador de prueba |
+| `ID-07` | Token válido, firmado por el emisor de prueba, dentro de su vigencia y emitido con la **audiencia de otro cliente** del mismo realm, con el claim del grupo de RRHH dentro | El token es legítimo en todo salvo en para quién fue emitido. Demuestra si la procedencia se comprueba, que es lo que ningún otro fixture puede ver: `ID-01` e `ID-02` llevan la audiencia correcta por construcción | TC-065 | Emisor OIDC de prueba |
+| `CLK-01` | Reloj del cliente adelantado 12 minutos | La magnitud del desvío tiene que ser un hecho conocido, no una hipótesis. La marca debe llevar la hora del cliente desviada, no la del servidor | TC-004, TC-006 | Configuración del navegador de prueba |
 | `NET-01`, `NET-02`, `NET-03` | Corte de 4 min dentro de la ventana; corte de 6 min que agota el techo; tres cortes de 40 s | Las dos orillas de CON-022 y la cola del reintento, no solo su primera iteración | TC-005, TC-006, TC-007, TC-008, TC-053, TC-061, TC-064 | Control de red del entorno de prueba |
 | `CAL-01` | Un mes natural completo: 22 días y 44 marcas, con marcas a las 00:00 del primer día y a las 23:59:59 del último | Los dos bordes del mes natural de `SS-R-07`. Un caso que solo mire un día del medio no prueba la ventana | TC-012, TC-024, TC-027, TC-044, TC-063 | Base de prueba |
 | `CAL-02` | Un mes sin ninguna marca | `SS-R-10` y la postcondición de UC-008: el mes vacío es un resultado válido, no un error | TC-045 | Base de prueba |
@@ -971,11 +976,12 @@ end note
 | `NEWS-50` | 50 noticias publicadas en las cuatro categorías, con fechas no monótonas respecto al orden de inserción | El tamaño con el que se mide la carga de la pantalla de noticias. Es el valor marcado `[ASSUMPTION — requires validation]` porque nada en el alcance declara cuántas noticias hay | TC-003, TC-028, TC-029, TC-030, TC-064 | Base de prueba |
 | `CSV-01` | Una noticia cuyo título empieza por `=`, un motivo de corrección que empieza por `+`, y sendos campos que empiezan por `-` y por `@` | El primer carácter que una hoja de cálculo interpreta como fórmula: el consumidor declarado del informe es una hoja de cálculo (SS-I-04) | TC-063 | Base de prueba |
 
-**Por qué `ID-05` e `ID-06` son dos y no uno.** El claim desconocido de `ID-04` comprueba que un valor que no es ninguno de los dos declarados no resuelve hacia el nivel privilegiado. Una comparación de cadenas laxa, en cambio, acepta un valor que **sí** se le parece, y hay dos formas de parecerse: por capitalización y por subcadena. Un solo fixture no distingue una de la otra, y la corrección de una no corrige la otra.
+**Por qué `ID-04`, `ID-05`, `ID-06` e `ID-07` son cuatro y no uno.** Cada uno ejerce una defensa distinta del mismo canal. `ID-04` comprueba que un valor que no es ninguno de los dos declarados no escala; `ID-05` e `ID-06` que un valor que **sí se parece** tampoco —por capitalización y por subcadena, que son dos formas de parecerse que una sola corrección no cubre—; `ID-07` que un token legítimo emitido para otro cliente se rechaza, que es una propiedad del validador y no de la comparación de grupos. Un solo fixture no distingue ninguna de las cuatro.
 
-**Ningún dato de prueba es una copia de dato real.** El portal no guarda copia del dato del empleado (`CON-012`) y la prueba tampoco: los fixtures se escriben a mano para los sustitutos y no se extraen del AD real, que además el equipo no opera. Un fixture extraído del sistema real introduciría por la puerta de atrás la sincronización que el alcance excluye. Tampoco hay fixture de un AD real ni de un Keycloak real: `CON-014` prohíbe trabajar contra los sistemas reales y `CON-015` sitúa esa validación fuera del equipo.
+**Ningún dato de prueba es una copia de dato real.** El portal no guarda copia del dato del empleado (`CON-012`) y la prueba tampoco: los fixtures se escriben a mano para los sustitutos y no se extraen del AD real, que además el equipo no opera. Tampoco hay fixture de un AD real ni de un Keycloak real: `CON-014` prohíbe trabajar contra los sistemas reales y `CON-015` sitúa esa validación fuera del equipo.
 
 **Los datos se reinician entre casos.** Cada caso corre sobre una transacción que se revierte o sobre un esquema reconstruido: un contador de filas que arrastra la ejecución anterior convierte TC-005 y TC-009 en casos que pasan por la razón equivocada.
+
 ## Traceability
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
 |---|---|---|---|
