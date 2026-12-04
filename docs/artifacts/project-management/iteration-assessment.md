@@ -264,12 +264,12 @@ end note
 **Los cinco criterios de aceptación siguen sin verificarse, y es correcto.** AC-001, AC-003 y AC-005 se iban a verificar aquí contra sustitutos y no se verificaron; su repetición en el PR con empleado real sigue en pie. AC-002 y AC-004 no son de esta fase. **Ninguno se declara verificado, y este documento no compensa la ausencia con una lectura del código.**
 
 ## Results Relative to Evaluation Criteria
-Una línea por cada criterio de salida que el Iteration Plan de Elaboration It-1 declaró. **Catorce criterios: ocho cumplidos, seis no cumplidos**, ninguno sin abordar.
+Una línea por cada criterio de salida que el Iteration Plan de Elaboration It-1 declaró. **Catorce criterios: seis cumplidos y ocho no cumplidos**, ninguno sin abordar.
 
 | # | Criterio de salida que el plan de It-1 declaró | Veredicto | Qué lo sostiene o lo impide |
 |---|---|---|---|
 | E1 | El ledger del hito LCO está cerrado y ninguna de sus claves queda abierta | **Cumplido** | Las dos Minor que el hito LCO dejó abiertas se releyeron contra el contenido persistido: `Software Architecture Document#F1` se cerró por la lente de gestión. `Test Evaluation Summary#F2` persiste y se re-registra bajo su clave, que es el comportamiento correcto y no un incumplimiento de este criterio: el criterio aplicaba al ledger de Inception |
-| E2 | Un solo roadmap y un solo plan fino, con ítem y criterio para cada clave del ledger | **No cumplido** | Un solo roadmap de nueve iteraciones y un solo plan fino, sí; pero el plan declaró trece ítems para diecinueve claves y dos de ellas quedaron sin fila que las ejecutara. Está registrado como R011 con su evitación aplicada en el plan de It-2: quince ítems y ninguna clave sin «Atiende» |
+| E2 | Un solo roadmap y un solo plan fino, con ítem y criterio para cada clave del ledger | **No cumplido** | Un solo roadmap de nueve iteraciones y un solo plan fino, sí; pero el plan cubrió diecisiete de las diecinueve claves y dos —`Software Architecture Document#F6` y `Test Case#F1`— quedaron sin fila que las ejecutara. Está registrado como R011 con su evitación aplicada en el plan de It-2: quince ítems y ninguna clave sin «Atiende» |
 | E3 | La arquitectura se ejecuta contra los sustitutos y sostiene UC-001, UC-003 y UC-009 | **No cumplido** | La prueba se declaró bloqueada: sin arnés no hubo escenario de producto. Es el criterio que define la fase |
 | E4 | Los cuatro riesgos Significant aceptados están ejercidos y ninguno se declara retirado | **No cumplido** | Ninguno se ejerció, porque el arnés que debía confrontarlos no estaba en pie. R009 y R011 tienen disparo observado y se describen sobre el hecho |
 | E5 | Las cuatro propiedades de AC-005 y las de AC-001 y AC-003 están verificadas contra los sustitutos | **No cumplido** | Los casos existen —57 con su `Traces From` poblado y las cuatro propiedades de AC-005 por separado— y no se ejecutó ninguno |
@@ -283,7 +283,7 @@ Una línea por cada criterio de salida que el Iteration Plan de Elaboration It-1
 | E13 | Ninguna etapa ni criterio adelanta trabajo de una fase posterior | **Cumplido con un defecto contenido** | `Implementation Model#F9` registra que UC-010 se adelantó sobre el plan. Ningún otro trabajo de Construction se adelantó y NFR-001 no se midió |
 | E14 | La sanción de LCA se solicita una sola vez, con el ledger entero dentro de la pregunta | **Cumplido** | La sanción se solicitó una sola vez. El stakeholder **no la concedió** y ordenó corregir todo antes de volver a pedirla: el criterio era sobre cómo se pide, no sobre el resultado |
 
-**Los dos criterios que fallan por la misma causa raíz.** E3, E4 y E5 no fallan por separado: son el mismo hecho —la prueba no se ejecutó— visto desde la arquitectura, desde el riesgo y desde el criterio de aceptación. Y E6, E7 y E10 tampoco: son la misma divergencia entre el código entregado y el diseño ya decidido, que la puerta de código encontró antes de que la arquitectura quedara fija.
+**Los tres criterios que fallan por la misma causa raíz.** E3, E4 y E5 no fallan por separado: son el mismo hecho —la prueba no se ejecutó— visto desde la arquitectura, desde el riesgo y desde el criterio de aceptación. Y E6, E7 y E10 tampoco: son la misma divergencia entre el código entregado y el diseño ya decidido, que la puerta de código encontró antes de que la arquitectura quedara fija.
 
 **Ningún criterio se declara cumplido por la existencia del artefacto.** El Software Architecture Document, el Design Model y el Test Case existen y se sostienen; lo que no existe es el incremento ejecutado, y por eso E3, E4 y E5 fallan con los tres documentos en pie. Esa es la lectura correcta de una iteración de Elaboration.
 
