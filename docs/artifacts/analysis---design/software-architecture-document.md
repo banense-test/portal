@@ -758,6 +758,7 @@ title Vista de proceso — el unico elemento asincrono del portal vive en el nav
 skinparam ActivityBackgroundColor #F5F5F5
 skinparam ActivityDiamondBackgroundColor #FDF6E3
 skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
 
 |Navegador — COMP-001|
 start
@@ -785,7 +786,9 @@ repeat while (¿han pasado menos de 5 minutos?) is (si)
 note right
   Pasados 5 minutos no hay reintento automatico.
   El empleado avisa a RRHH y la correccion es
-  manual, por UC-009 (CON-022).
+  manual, por UC-009 (CON-022). El portal NO
+  escribe la marca que falta: SS-R-10 prohibe
+  inventar una marca de algo que no ocurrio.
 end note
 stop
 
@@ -823,11 +826,23 @@ stop
 |---|---|---|
 | Hilos en el servidor | Los que el runtime de .NET 10 da a las peticiones HTTP | Ningún hilo propio del portal: no hay temporizador, ni cola interna, ni trabajo diferido |
 | Estado entre peticiones | Ninguno. La sesión la representa el token, y el nivel de permiso se deriva en cada petición | Nada que invalidar, nada que se quede viejo. Es también la razón por la que un reinicio del servidor no pierde lo ya confirmado ni toca la hora de una pulsación pendiente (NFR-002) |
-| Exclusión mutua | La de la base de datos sobre el índice único de la clave de idempotencia | Ningún bloqueo en el proceso: dos pulsaciones simultáneas del mismo empleado se resuelven en la base, no en memoria |
-| Condición de carrera real | Dos pulsaciones del mismo empleado en la misma ventana: son dos actos distintos y no colisionan (FR-011) | La carrera que no existe es la del reintento contra la primera pulsación: la clave es la misma y gana la primera inserción |
+| Exclusión mutua | La de la base de datos sobre los dos índices únicos: el de la clave de idempotencia y el parcial de la bandera de destacado | Ningún bloqueo en el proceso. Dos reintentos simultáneos, y dos RRHH marcando la destacada a la vez, se resuelven en la base |
+| Condición de carrera real | Dos pulsaciones del mismo empleado en la misma ventana: son dos actos distintos, con dos claves, y no colisionan (FR-011) | La carrera que no existe es la del reintento contra la primera pulsación: la clave es la misma y gana la primera inserción |
 | Proceso en segundo plano | Ninguno | El reintento tiene techo de 5 minutos y dueño en el cliente (CON-022). Un proceso que barriera marcas huérfanas sería alcance que nadie declaró |
-| Unidades de trabajo en una petición | Una escritura de la marca en la ruta de fichar; dos —marca y rastro— en la corrección de RRHH, en la misma transacción | Ninguna escritura de rastro en la ruta de fichar: NFR-003 no la pide y añadirla cargaría el único camino con umbral de 1 s (SS-P-02) |
+| Unidades de trabajo en una petición | Una escritura de la marca en la ruta de fichar; dos —marca y rastro— en las rutas auditadas, en la misma transacción | Ninguna escritura de rastro en la ruta de fichar: NFR-003 no la pide y añadirla cargaría el único camino con umbral de 1 s (SS-P-02) |
+| Frontera de transacción | La abre el subsistema de dominio que ejecuta la acción auditada; COMP-006 escribe dentro de ella | Abrirla COMP-006 dejaría la acción fuera; abrirla la capa visual dejaría el rastro fuera. El diagrama de la frontera de transacción está en «Architectural Goals and Constraints» |
 | Disponibilidad | Ventana L-V 07:00–19:00 (SS-R-01). El parque, PostgreSQL y la red son de Infraestructura (CON-016) | No hay objetivo de recuperación ni redundancia declarada: una cifra aquí sería inventada (SS-R-08) |
+
+### La única concurrencia que el esquema arbitra, y no el proceso
+
+Dos operaciones del portal pueden solaparse en el tiempo y producir un resultado incorrecto si la exclusión se dejara al proceso. Las dos se resuelven con una restricción de base, y esa elección es lo que hace que el portal pueda reiniciarse en mitad de un reintento sin cambiar el desenlace.
+
+| Solapamiento | Qué pasa si se arbitra en memoria | Qué pasa con la restricción de base |
+|---|---|---|
+| Dos reintentos de la misma pulsación llegan a la vez | Un `SELECT` seguido de un `INSERT` deja pasar los dos: la marca se duplica y el informe de RRHH cuenta dos jornadas | El índice único sobre `claveIdempotencia` deja pasar uno; el otro recibe el conflicto y relee la marca existente |
+| Dos administradores marcan dos noticias como destacadas a la vez | Las dos quedan con la bandera y el banner elige una por orden de lectura: aparece la regla automática que SS-F-12 prohíbe | El índice único parcial sobre `destacada = true` hace fallar la segunda; su transacción reintenta retirando la bandera anterior |
+
+**Lo que el portal no tiene que resolver, y por qué no aparece en esta vista.** No hay sección crítica para la corrección de un fichaje: la operación es de un solo administrador, la transacción cubre la lectura del valor anterior y la escritura del nuevo, y dos correcciones simultáneas de la misma marca producen dos registros de corrección en serie — que es correcto, porque son dos actos de RRHH y NFR-003 exige rastro de cada uno. Un bloqueo explícito aquí protegería un valor anterior que el rastro está precisamente para conservar.
 
 ## Deployment View
 Todo el camino del login queda dentro de la red corporativa. Keycloak es interno, igual que AD: el redirect OIDC no cruza ninguna frontera y el login funciona sin línea a internet (CON-005).
