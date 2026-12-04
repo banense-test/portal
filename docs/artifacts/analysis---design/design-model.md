@@ -1515,6 +1515,149 @@ end note
 
 **Estos bloques no declaran la familia `TBL-NNN`.** Esa familia pertenece al Data Model, que el Development Case no tiene disparado en este proyecto; una etiqueta acuñada aquí no la reconocería ningún árbol de traza. Los cinco tipos persistidos se nombran por su clase de diseño `CLS-NNN` —que las filas de trazabilidad de este documento ya declaran— y por su nombre físico de tabla.
 
+### Clases de datos persistidas — tipos y las tres restricciones de unicidad
+
+Cinco tipos se persisten y ninguno más. Este bloque fija lo que un cambio posterior rompería sin que ningún requisito lo delatara: el tipo del instante, las dos restricciones de unicidad de la marca, el índice parcial del banner y la separación de los dos tipos de auditoría. Las mismas cinco tablas, con las mismas columnas y la misma nulabilidad, están en «Esquema físico de las cinco tablas»: este bloque es su vista de clases y no una segunda declaración.
+
+```plantuml
+@startuml
+title Vista de datos del Design Model - los cinco tipos persistidos, sus columnas y las tres restricciones de unicidad (CON-012, NFR-003, R005, R006, R007)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "COMP-004 Registro de Fichajes" {
+  class "CLS-046 MarcaDeFichaje\ntabla marcas_de_fichaje" as MARCA {
+    id : uuid PK
+    empleado_id_ad : varchar(128) NOT NULL
+    tipo : smallint NOT NULL
+    fecha_local : date NOT NULL
+    instante_pulsacion : timestamptz NOT NULL
+    clave_idempotencia : uuid NOT NULL
+    origen : smallint NOT NULL
+    --
+    UQ (clave_idempotencia)
+    UQ (empleado_id_ad, fecha_local, tipo)
+  }
+}
+
+package "COMP-005 Gestion Editorial" {
+  class "CLS-026 Noticia\ntabla noticias" as NOTICIA {
+    id : uuid PK
+    titulo : text NOT NULL
+    cuerpo : text NOT NULL
+    fecha : timestamptz NOT NULL
+    categoria : smallint NOT NULL
+    destacada : boolean NOT NULL
+    publicada : boolean NOT NULL
+    --
+    UQX (destacada) WHERE destacada
+  }
+}
+
+package "COMP-003 lo unico que el portal posee de una persona" {
+  class "CLS-047 CategoriaDelTrabajador\ntabla categorias_del_trabajador" as CATEGORIA {
+    empleado_id_ad : varchar(128) PK
+    categoria : smallint NULL
+  }
+}
+
+package "COMP-006 Rastro de Auditoria - dos tablas, no una con columnas nulas" {
+  class "CLS-028 RegistroDeAccion\ntabla registros_de_accion" as ACCION {
+    id : uuid PK
+    actor_id_ad : varchar(128) NOT NULL
+    instante_acto : timestamptz NOT NULL
+    accion : smallint NOT NULL
+    elemento_afectado : varchar(128) NOT NULL
+    --
+    IX (elemento_afectado, instante_acto)
+    sin clave ajena al elemento auditado
+  }
+  class "CLS-029 RegistroDeCorreccionDeFichaje\ntabla correcciones_de_fichaje" as CORRECCION {
+    id : uuid PK
+    actor_id_ad : varchar(128) NOT NULL
+    instante_acto : timestamptz NOT NULL
+    marca_afectada : uuid NOT NULL FK
+    valor_anterior : text NOT NULL
+    motivo : text NOT NULL
+  }
+}
+
+MARCA "1" -- "0..*" CORRECCION : marca_afectada
+NOTICIA "1" -- "0..*" ACCION : se audita con
+CATEGORIA "1" -- "0..*" ACCION : se audita con
+
+note bottom of MARCA
+  Dos restricciones de unicidad y las dos son de
+  esquema: clave_idempotencia —un reintento no crea
+  una segunda marca (ADR-003, AC-005)— y la pareja
+  (empleado_id_ad, fecha_local, tipo), que cubre el
+  doble clic con dos claves distintas. fecha_local se
+  proyecta al escribir porque una conversion de zona
+  no es IMMUTABLE y no se puede indexar.
+end note
+
+note bottom of NOTICIA
+  UQX es un indice unico PARCIAL sobre destacada con
+  predicado: como mucho un banner, garantizado en la
+  base y no en la pantalla (ADR-006, SS-U-09).
+  publicada = false es el estado de una despublicada;
+  ninguna operacion borra la fila (FR-007).
+  titulo y cuerpo son text: SS-F-09 declara que la
+  validacion no mide longitud y una cota inventada
+  seria un umbral que nadie declaro.
+end note
+
+note bottom of CATEGORIA
+  PK sobre empleado_id_ad y dos columnas. No hay
+  tabla de empleados: nombre, puesto, departamento,
+  oficina, email y extension se proyectan de AD en
+  tiempo de lectura (CON-012). Un esquema con tabla
+  de empleados habria creado el proceso de
+  sincronizacion que el alcance excluye.
+end note
+
+note bottom of ACCION
+  Cuatro acciones en la columna accion. No lleva
+  valor_anterior ni motivo: NFR-003 los reserva a la
+  otra tabla. elemento_afectado es varchar(128) y no
+  uuid porque la cuarta accion nombra un empleado de
+  AD y las otras tres una noticia: un tipo unico con
+  clave ajena no puede apuntar a dos dominios de
+  identidad.
+end note
+
+note bottom of CORRECCION
+  valor_anterior y motivo son NOT NULL: una
+  correccion sin motivo no es representable ni en la
+  firma ni en la tabla. Es la unica ruta que escribe
+  marca y rastro en la misma transaccion (SS-R-08).
+  La relacion con la marca vive aqui y no en una
+  columna de marcas_de_fichaje: una correccion es un
+  hecho posterior a la marca y la marca no debe
+  cambiar cuando se corrige.
+end note
+@enduml
+```
+
+| Tipo persistido | Clave | Restricciones de unicidad | Qué se rompe sin ellas |
+|---|---|---|---|
+| `CLS-046 MarcaDeFichaje` | `id` | `clave_idempotencia` única | Un corte de tres minutos con cinco reintentos dejaría cinco entradas; el informe contaría cinco veces la misma jornada |
+| `CLS-046 MarcaDeFichaje` | `id` | `(empleado_id_ad, fecha_local, tipo)` única | Un doble clic genera dos claves distintas y solo esta restricción impide dos entradas para el mismo día |
+| `CLS-026 Noticia` | `id` | Índice parcial sobre `destacada` con predicado `= true` | Dos administradores a la vez dejarían dos banderas y el banner elegiría una por orden de lectura: la regla automática que el alcance excluye |
+| `CLS-047 CategoriaDelTrabajador` | `empleado_id_ad` | Clave primaria | Dos asignaciones simultáneas dejarían dos filas y el directorio uniría con una por orden arbitrario |
+| `CLS-028 RegistroDeAccion` | `id` | — | — |
+| `CLS-029 RegistroDeCorreccionDeFichaje` | `id` | — | — |
+
+**No hay tabla de empleados, y su ausencia es el diseño.** El portal guarda únicamente «id de usuario de AD → categoría» (`CON-012`). Las otras cinco columnas que el directorio muestra se proyectan en tiempo de lectura. Un esquema que tuviera una tabla de empleados habría creado el proceso de sincronización que el alcance excluye, y ninguna de las cinco propiedades que el portal promete lo necesitaría.
+
+**Dos tablas de auditoría y no una con columnas anulables.** `valor_anterior` y `motivo` son `NOT NULL` en su tabla y no existen en la otra. Un molde único iguala los dos grupos y pierde la distinción que `NFR-003` fija y que `R006` registra como riesgo; con dos tablas, escribir un motivo al publicar una noticia no compila.
+
+**La corrección se relaciona con la marca desde su propia tabla.** `correcciones_de_fichaje.marca_afectada` apunta a `marcas_de_fichaje.id` con `ON DELETE RESTRICT`, y `marcas_de_fichaje` no lleva ninguna columna que apunte de vuelta. Una corrección es un hecho posterior a la marca y la marca no cambia porque se la corrija: el vínculo lo declara el rastro, que es donde `NFR-003` lo quiere. Una columna en la marca obligaría a actualizarla en cada corrección posterior y haría mutar la fila auditada, que es lo contrario de un rastro.
+
 ## Boundary Classes and Navigation Map
 Las clases frontera del portal, la guarda de cada transición y los flujos de interacción de los casos de uso que el Use-Case Model declara arquitectónicamente significativos, más el editorial, que es donde vive el rastro de `NFR-003`. Cada destino y cada transición traza a un paso de un caso de uso; ningún destino existe porque una intranet «lo suele tener». Los patrones de interfaz de esta sección son el contrato que el Designer detalla, el Implementer construye y el Technical Writer documenta.
 
