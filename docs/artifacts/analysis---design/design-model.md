@@ -2962,6 +2962,264 @@ end note
 
 **Por qué no hay `INT-012` para el reloj ni para la zona horaria.** La arquitectura fijó `timestamptz` y `TimeZoneInfo` del runtime como mecanismo del instante sin ambigüedad. Un contrato propio para el reloj sería una dependencia que nadie declaró y una versión que nadie ancló.
 
+### Persistencia física — mecanismo, convención de nombres y alcance
+
+Cinco tipos se persisten y ninguno más. Estos bloques fijan lo que el esquema debe garantizar para que los requisitos se cumplan: tipos de columna, nulabilidad, restricciones de unicidad, índices con la operación que sirven, mapeo objeto-relacional y migración. Las firmas, las precondiciones y la separación de los dos tipos de auditoría son de los bloques anteriores de esta sección y aquí no se redefinen.
+
+**La cadena de mecanismos queda cerrada hasta el motor declarado.** El mecanismo de análisis es «el portal necesita conservar marcas, noticias, categorías y rastro entre reinicios». El mecanismo de diseño es un repositorio sobre un modelo relacional normalizado, con transacción explícita por operación auditada y dos restricciones de unicidad que arbitran en la base y no en el proceso. El mecanismo de implementación es **PostgreSQL 18** (`CON-003`), última versión mayor fijada con el parche flotante, instalada por Infraestructura sobre el parque de Windows Server interno (`CON-007`, `CON-017`). El motor lo declaró el stakeholder, así que el nivel de implementación se nombra; ningún elemento de estos bloques depende de una versión menor.
+
+**Convención de nombres, que es lo único que el Implementer necesita para no elegir.** Tablas y columnas en `snake_case`, en español. `noticias` conserva el plural del dominio; el resto de tablas nombra el tipo persistido. Toda referencia a una persona lleva el sufijo `_id_ad`, porque ese valor es de AD y nunca una clave ajena local. Claves primarias `id`; restricciones con prefijo `UQ_`, `UQX_`, `IX_`, `CK_` y `FK_` y un nombre que dice qué garantizan. Un solo esquema, `portal`, y ningún prefijo de esquema en el nombre de la tabla.
+
+**Estos bloques no declaran la familia `TBL-NNN`.** Esa familia pertenece al Data Model, que el Development Case no tiene disparado en este proyecto; una etiqueta acuñada aquí no la reconocería ningún árbol de traza. Los cinco tipos persistidos se nombran por su clase de diseño `CLS-NNN` —que las filas de trazabilidad de este documento ya declaran— y por su nombre físico de tabla.
+
+### Esquema físico de las cinco tablas
+
+```plantuml
+@startuml
+title Esquema fisico del portal - cinco tablas, tipos, nulabilidad y restricciones (PostgreSQL 18, CON-003)
+
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Esquema portal de PostgreSQL 18 - un solo esquema, instalado por Infraestructura (CON-003, CON-007)" {
+
+  class "marcas_de_fichaje\n«CLS-046 MarcaDeFichaje»" as T1 {
+    id : uuid PK
+    empleado_id_ad : varchar(128) NOT NULL
+    tipo : smallint NOT NULL
+    fecha_local : date NOT NULL
+    instante_pulsacion : timestamptz NOT NULL
+    clave_idempotencia : uuid NOT NULL
+    origen : smallint NOT NULL
+    --
+    UQ marcas_clave_idempotencia (clave_idempotencia)
+    UQ marcas_dia_tipo (empleado_id_ad, fecha_local, tipo)
+    IX marcas_empleado_instante (empleado_id_ad, instante_pulsacion)
+    CK tipo BETWEEN 1 AND 2
+    CK origen BETWEEN 1 AND 2
+    CK empleado_id_ad = lower(empleado_id_ad)
+  }
+
+  class "noticias\n«CLS-026 Noticia»" as T2 {
+    id : uuid PK
+    titulo : text NOT NULL
+    cuerpo : text NOT NULL
+    fecha : timestamptz NOT NULL
+    categoria : smallint NOT NULL
+    destacada : boolean NOT NULL
+    publicada : boolean NOT NULL
+    --
+    UQX noticias_una_destacada (destacada) WHERE destacada
+    IX noticias_publicadas_fecha (fecha DESC) WHERE publicada
+    CK categoria BETWEEN 1 AND 4
+  }
+
+  class "categorias_del_trabajador\n«CLS-047 CategoriaDelTrabajador»" as T3 {
+    empleado_id_ad : varchar(128) PK
+    categoria : smallint NULL
+    --
+    CK categoria IS NULL OR categoria BETWEEN 1 AND 4
+    CK empleado_id_ad = lower(empleado_id_ad)
+  }
+
+  class "registros_de_accion\n«CLS-028 RegistroDeAccion»" as T4 {
+    id : uuid PK
+    actor_id_ad : varchar(128) NOT NULL
+    instante_acto : timestamptz NOT NULL
+    accion : smallint NOT NULL
+    elemento_afectado : varchar(128) NOT NULL
+    --
+    IX registros_accion_elemento (elemento_afectado, instante_acto)
+    CK accion BETWEEN 1 AND 4
+    sin clave ajena al elemento auditado, por diseno
+  }
+
+  class "correcciones_de_fichaje\n«CLS-029 RegistroDeCorreccionDeFichaje»" as T5 {
+    id : uuid PK
+    actor_id_ad : varchar(128) NOT NULL
+    instante_acto : timestamptz NOT NULL
+    marca_afectada : uuid NOT NULL FK
+    valor_anterior : text NOT NULL
+    motivo : text NOT NULL
+    --
+    FK marca_afectada -> marcas_de_fichaje.id ON DELETE RESTRICT
+    IX correcciones_marca (marca_afectada)
+    CK btrim(motivo) <> ''
+  }
+}
+
+T1 "1" -- "0..*" T5 : marca_afectada
+
+note bottom of T1
+  Las dos propiedades que retiran R005 y R007
+  viven aqui y no en la prosa: UQ sobre
+  clave_idempotencia y timestamptz. El reintento
+  no crea una segunda marca porque el arbitro es
+  el indice, no el proceso (ADR-003, AC-005).
+end note
+
+note bottom of T2
+  UQX es un indice unico PARCIAL sobre destacada
+  con predicado: como mucho un banner, garantizado
+  en la base (ADR-006, SS-U-09, SS-F-12).
+  publicada = false es el estado de una
+  despublicada; ninguna operacion borra la fila
+  (FR-007, SS-F-10).
+end note
+
+note bottom of T3
+  Dos columnas y ninguna mas. No existe tabla de
+  empleados: nombre, puesto, departamento, oficina,
+  email y extension se proyectan de AD en lectura
+  (CON-012, SS-D-05).
+end note
+
+note bottom of T4
+  elemento_afectado es varchar y no uuid: la cuarta
+  accion auditada nombra un empleado de AD y las
+  otras tres una noticia. Un tipo unico con clave
+  ajena no puede apuntar a dos dominios de identidad.
+end note
+
+note bottom of T5
+  valor_anterior y motivo son NOT NULL y motivo no
+  admite cadena en blanco: una correccion sin motivo
+  no es representable ni en la firma ni en la tabla
+  (NFR-003, FR-003, R006).
+end note
+@enduml
+```
+
+**Por qué `titulo` y `cuerpo` son `text` y no un `varchar` acotado.** `SS-F-09` declara expresamente que la validación de una noticia no mide la longitud del cuerpo y que una cifra inventada allí sería un umbral que nadie declaró. El título cae en la misma regla: un `varchar(200)` sería un límite de negocio que ningún requisito fija, y la pantalla de RRHH lo descubriría truncando una noticia real. La columna es `text`; lo que sí se garantiza es que no esté vacía, y esa comprobación la hace `CLS-023` antes de llegar a la tabla.
+
+**Por qué `empleado_id_ad` es `varchar(128)` y qué no significa ese número.** Es una cota técnica para una columna que es clave primaria de una tabla y primera columna de tres índices: PostgreSQL indexa un `varchar` con la misma eficiencia que un `text` y la cota deja el índice en un ancho previsible. No es una regla de negocio —ningún requisito limita el identificador de AD— y por eso no hay `CHECK` sobre su longitud. El `CHECK` que sí existe es que esté en minúsculas: el identificador se normaliza una vez, al entrar, y así la clave primaria de `categorias_del_trabajador` no admite dos filas para la misma persona por una diferencia de caja.
+
+**Por qué `fecha_local` es una columna y no una expresión — la única denormalización del esquema.** `ADR-003` fija que un par de marcas es de un solo día local. Convertir `instante_pulsacion` a `date` en `Europe/Madrid` dentro de un índice no es posible en PostgreSQL 18: `date_trunc(..., AT TIME ZONE ...)` es `STABLE` y no `IMMUTABLE`, y un índice exige lo segundo.
+
+| Salida | Consecuencia |
+|---|---|
+| `CHECK` o índice sobre una expresión con zona horaria | PostgreSQL lo rechaza: la función no es `IMMUTABLE` |
+| Columna `fecha_local date NOT NULL`, proyectada al escribir | La unicidad es una restricción real y no una carrera entre dos transacciones |
+
+El coste es acotado y su condición de mantenimiento es explícita: **todo camino que inserte una marca escribe `fecha_local`, calculado en un solo punto con el mismo `TimeZoneInfo` que usa `CLS-014`, y ningún camino lo recalcula después**. Una marca no cambia de día sin cambiar su instante, y eso sería otra corrección con su propio rastro. La columna es `NOT NULL`, así que un camino que la olvidara falla en la inserción y no corrompe la unicidad en silencio.
+
+**La segunda restricción única, y el caso que atrapa.** `marcas_dia_tipo` no sustituye a `marcas_clave_idempotencia`: cubre el caso que la clave no cubre. Dos pulsaciones del mismo botón generan dos claves distintas —la clave es por pulsación, no por empleado— y solo la unicidad por día y tipo impide que la segunda cree una segunda entrada. La consecuencia para el repositorio no es opcional: `InsertarSiNoExisteAsync` debe usar `ON CONFLICT DO NOTHING` **sin designar la restricción**, porque designar solo la de la clave convertiría un doble clic en una violación de unicidad no atrapada y por tanto en un error en la operación con umbral de un segundo (`SS-P-02`). Sin designar restricción, PostgreSQL absorbe cualquiera de las dos y la relectura posterior devuelve la marca guardada, que es la postcondición que `INT-007` ya declara.
+
+### Estrategia de índices — cada índice atado a la operación que sirve
+
+```plantuml
+@startuml
+title Indices y caminos de acceso - que operacion sirve cada indice y que se rompe sin el (NFR-001, NFR-003, AC-005)
+
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "marcas_de_fichaje - tres indices, ninguno decorativo" {
+  class "UQ marcas_clave_idempotencia\n(clave_idempotencia)" as IX1 <<unico>>
+  class "UQ marcas_dia_tipo\n(empleado_id_ad, fecha_local, tipo)" as IX2 <<unico>>
+  class "IX marcas_empleado_instante\n(empleado_id_ad, instante_pulsacion)" as IX3 <<btree>>
+}
+
+package "noticias - dos parciales" {
+  class "UQX noticias_una_destacada\n(destacada) WHERE destacada" as IX4 <<unico parcial>>
+  class "IX noticias_publicadas_fecha\n(fecha DESC) WHERE publicada" as IX5 <<btree parcial>>
+}
+
+package "categorias_del_trabajador y rastro" {
+  class "PK categorias_del_trabajador\n(empleado_id_ad)" as IX6 <<clave primaria>>
+  class "IX registros_accion_elemento\n(elemento_afectado, instante_acto)" as IX7 <<btree>>
+  class "IX correcciones_marca\n(marca_afectada)" as IX8 <<btree y ajena>>
+}
+
+package "Operaciones del fichaje - INT-002" {
+  class "FicharAsync\nUC-001" as OP1 <<operacion>>
+  class "EstadoDelDiaAsync\nUC-001" as OP2 <<operacion>>
+  class "MesEnCursoAsync\nUC-004" as OP3 <<operacion>>
+  class "ExportarMesAsync\nUC-008" as OP4 <<operacion>>
+  class "CorregirAsync\nUC-009" as OP5 <<operacion>>
+}
+
+package "Operaciones editoriales y de directorio" {
+  class "PublicarAsync / EditarAsync\nUC-005, UC-006" as OP6 <<operacion>>
+  class "PublicadasAsync\nUC-002" as OP7 <<operacion>>
+  class "DestacadaAsync\nUC-002" as OP8 <<operacion>>
+  class "PorEmpleadosAsync\nUC-003" as OP9 <<operacion>>
+  class "DespublicarAsync\nUC-007" as OP10 <<operacion>>
+}
+
+IX1 --> OP1 : arbitra el reintento\nSS-R-04 · AC-005 · ADR-003
+IX2 --> OP1 : una entrada y una salida\npor dia local, sin carrera\nentre pestanas
+IX3 --> OP2 : ventana del dia
+IX3 --> OP3 : ventana del mes en curso
+IX3 --> OP4 : ventana del mes natural\nSS-R-07
+IX2 --> OP5 : la marca que se corrige\nes una sola fila del dia
+IX4 --> OP6 : como mucho un banner\nADR-006 · SS-U-09
+IX5 --> OP7 : lista por fecha descendente\nNFR-001 · SS-P-01
+IX4 --> OP8 : el banner es un lookup\nde una fila
+IX5 --> OP10 : retirar la destacada\nno necesita recalculo
+IX6 --> OP9 : una lectura por lote\npara toda la pagina
+IX7 --> OP4 : rastro por elemento\nNFR-003
+IX8 --> OP5 : la correccion de una marca\nNFR-003 · FR-003
+
+note bottom of IX3
+  Es el UNICO indice de rango del fichaje.
+  Dia, mes en curso y export usan la misma pareja
+  (empleado, instante): un indice por operacion
+  seria el mismo indice tres veces.
+end note
+
+note bottom of IX2
+  fecha_local se proyecta al escribir porque
+  date_trunc(... AT TIME ZONE 'Europe/Madrid')
+  es STABLE y no IMMUTABLE en PostgreSQL 18:
+  no se puede indexar una conversion de zona.
+  La columna es la unica forma de que esta
+  unicidad sea una restriccion y no una carrera.
+end note
+
+note bottom of IX5
+  Un solo indice de orden y NO uno por
+  categoria: SS-F-13 excluye el archivo, asi que
+  la lista es toda la navegacion y el filtro se
+  resuelve sobre este mismo recorrido.
+end note
+
+note right of IX6
+  PK y no indice unico aparte: la tabla tiene dos
+  columnas y el identificador de AD es la clave
+  natural. Un id sustituto anadiria una columna
+  al join del directorio sin ganar nada.
+end note
+@enduml
+```
+
+| Índice | Tabla y columnas | Operación que sirve | Requisito que lo justifica | Qué se rompe sin él |
+|---|---|---|---|---|
+| `UQ_marcas_clave_idempotencia` | `marcas_de_fichaje (clave_idempotencia)` | `InsertarSiNoExisteAsync` en cada reintento | `AC-005`, `SS-R-04`, `ADR-003` | Cinco reintentos de una pulsación dejarían cinco entradas y el informe contaría cinco veces la misma jornada |
+| `UQ_marcas_dia_tipo` | `marcas_de_fichaje (empleado_id_ad, fecha_local, tipo)` | `FicharAsync` con dos claves distintas; `CorregirAsync` al insertar la marca que falta | `ADR-003`, `FR-001`, `FR-003` | Un doble clic o dos pestañas dejarían dos entradas para el mismo día y el par de marcas deja de estar acotado |
+| `IX_marcas_empleado_instante` | `marcas_de_fichaje (empleado_id_ad, instante_pulsacion)` | `EstadoDelDiaAsync`, `MesEnCursoAsync`, `HistoricoAsync`, `ExportarMesAsync` | `NFR-001` (`SS-P-02`), `FR-002` (`SS-R-07`), `FR-001` en la página principal | Las cuatro operaciones recorrerían la tabla completa; el mes en curso y el informe pasan a recorrido secuencial |
+| `UQX_noticias_una_destacada` | `noticias (destacada) WHERE destacada` | `PublicarAsync`, `EditarAsync`, `DestacadaAsync` | `ADR-006`, `SS-U-09`, `SS-F-12` | Dos administradores simultáneos dejarían dos banderas y el banner elegiría una por orden de lectura: la regla automática que el alcance excluye |
+| `IX_noticias_publicadas_fecha` | `noticias (fecha DESC) WHERE publicada` | `PublicadasAsync`, con y sin filtro de categoría | `NFR-001` (`SS-P-01`), `FR-004`, `SS-F-13` | La lista tendría que ordenar en memoria en cada carga de la página principal |
+| `PK_categorias_del_trabajador` | `categorias_del_trabajador (empleado_id_ad)` | `PorEmpleadosAsync` — una lectura por lote para la página entera | `CON-012`, `FR-009` | El directorio haría una consulta por persona y uniría en memoria |
+| `IX_registros_accion_elemento` | `registros_de_accion (elemento_afectado, instante_acto)` | Reconstruir el rastro de una noticia o de una categoría | `NFR-003` | El rastro de una noticia exigiría recorrer todas las acciones del portal |
+| `IX_correcciones_marca` | `correcciones_de_fichaje (marca_afectada)` | El rastro de una marca corregida y la comprobación de la clave ajena | `NFR-003`, `FR-003` | El rastro de una corrección recorrería la tabla y la clave ajena se comprueba sin índice |
+
+**Dos índices parciales y no dos índices completos.** `noticias` es la única tabla con una consulta mayoritariamente filtrada. El índice del banner contiene solo la fila que lo lleva —como mucho una— y el de la lista solo las publicadas, que son las únicas que el empleado ve. Un índice completo sobre `destacada` contendría una entrada por noticia para responder por una.
+
+**El orden `fecha DESC` no es cosmético.** `PublicadasAsync` sirve la lista ordenada por fecha descendente, que es toda la navegación del empleado (`SS-F-13` excluye el archivo). Con el orden en el índice, PostgreSQL lo recorre y para cuando ha llenado la página; sin él ordena en memoria cada vez que la página principal se carga, y esa página es la que se mide contra los tres segundos de `SS-P-01`.
+
+**El filtro por categoría no lleva índice propio, y es una decisión.** Un índice sobre `categoria` tendría una selectividad que depende de cómo RRHH reparta las noticias, y la lista se sirve sobre pocas filas. El filtro se resuelve sobre el recorrido del índice de fecha; si la cardinalidad creciera hasta hacerlo notar, el cambio es añadir un índice y no reestructurar la tabla.
+
+**No hay índice sobre `publicada`, `destacada` ni `origen` por separado.** Cada uno o está ya en un índice parcial, o tiene dos valores y una selectividad que no lo justifica, o no lo usa ninguna consulta. Un índice que ninguna consulta usa cuesta en cada escritura y no devuelve nada.
+
 ## Boundary Classes and Navigation Map
 La navegación del portal y los patrones de interfaz que todo rol implementa. Esta sección es el artefacto de coordinación de la capa visual: el Designer detalla las clases contra él, el Implementer construye contra él y el Technical Writer documenta contra él. Un patrón se publica una vez y no se re-publica cada iteración mientras no aparezca uno nuevo.
 
