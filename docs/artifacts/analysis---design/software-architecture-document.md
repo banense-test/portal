@@ -1552,10 +1552,13 @@ La fila «Frontera de identidad» de la tabla de arriba es la única que se prue
 | Propiedad de ADR-007 | Cómo se verifica |
 |---|---|
 | La validación del token no es sustituible | Con el emisor de prueba apagado, una petición sin token se desafía en lugar de resolverse a empleado |
+| **La audiencia del token se comprueba y no se desactiva** | Un token válido del emisor de prueba emitido para **otro** cliente del realm se rechaza: la petición se desafía y el nivel no se resuelve. Es la propiedad que `ValidateAudience = false` desactiva y que el dictamen de CR #4 restablece contra `Oidc:ClientId` |
 | El nivel se deriva solo de claims validados | Con un token válido del emisor de prueba cuyo claim de grupo es de RRHH, el nivel es RRHH; con el mismo token y una cabecera que dice lo contrario, el nivel es el del token |
 | Un grupo no reconocido no escala | Un token con un claim de grupo que no está en el mapa resuelve a empleado (TC-057) |
 | Sin claim de grupo, el nivel es empleado | Un token válido sin claim de grupo ficha sin error: es lo que FR-001 exige de todo sujeto autenticado |
 | El arranque no arranca sin configuración obligatoria | Sin `Oidc:Authority` el proceso no arranca; no hay autoridad por defecto |
+
+**La audiencia está en la tabla porque es la única de las seis que el árbol no cumplía.** Las otras cinco se verifican con un escenario que el emisor de prueba puede producir hoy; la audiencia se verifica con un escenario que exige que el emisor de prueba emita dos tokens, el del portal y uno ajeno. Que el sustituto no pueda producirlo todavía no la convierte en opcional: el remedio es ampliar el emisor de prueba, nunca relajar el validador, porque ésa es exactamente la frontera que CON-014 y ADR-007 trazan.
 
 ## Traceability
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
