@@ -985,11 +985,11 @@ Cada caso lleva su precondición, su dato, el resultado esperado con su criterio
 ## Test Data
 Los juegos de datos se construyen en los sustitutos y nunca contra los sistemas reales (`CON-014`). El directorio de prueba lleva los huecos desde la primera ejecución: es la única forma de que R001 se manifieste del lado del equipo antes de que aparezca con datos reales.
 
-**Todo juego tiene un caso que lo consume.** Un fixture que ningún caso consume es un dato que nadie comprueba: parece cobertura y no lo es. `ID-07` se añade en esta pasada porque `TC-065` lo necesita; `DIR-07`, `ID-05`, `ID-06`, `CSV-01`, `NEWS-01` y `NEWS-50` siguen sin construir.
+**Todo juego tiene un caso que lo consume, y uno no lo tiene todavía.** Un fixture que ningún caso consume es un dato que nadie comprueba: parece cobertura y no lo es. `DIR-08` es el que espera al caso que falta —la lectura del atributo en el directorio— cuya especificación está en `### Coverage Gaps`; los otros seis sin construir —`DIR-07`, `ID-05`, `ID-06`, `CSV-01`, `NEWS-01` y `NEWS-50`— tienen caso escrito y les falta el dato.
 
 ```plantuml
 @startuml
-title Juegos de datos de prueba - que produce cada uno y que caso lo consume (CON-014, R001, R004, R007)
+title Juegos de datos de prueba - que produce cada uno y que caso lo consume (CON-014, R001, R007)
 
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -1002,6 +1002,7 @@ package "Directorio de prueba" {
   class "DIR-02 03 04 sin puesto,\nsin extension, sin ambos" as D2 <<fixture>>
   class "DIR-05 06 sin departamento,\nid no ASCII" as D3 <<fixture>>
   class "DIR-07 telefono que cambia\nentre dos lecturas" as D7 <<sin construir>>
+  class "DIR-08 atributo con el nombre\ncrudo del directorio" as D8 <<sin construir>>
 }
 
 package "Identidad de prueba" {
@@ -1029,11 +1030,13 @@ class "TC-016 a TC-022 directorio\nTC-059 proyeccion" as T2
 class "TC-056 TC-057 identidad\nTC-060 variantes\nTC-065 audiencia" as T3
 class "TC-044 a TC-047 CSV\nTC-063 formula" as T4
 class "TC-028 a TC-032 noticias\nTC-064 tres vacios" as T5
+class "Caso que falta - lectura\ndel atributo, en Coverage Gaps" as TG
 
 D1 --> T2
 D2 --> T2
 D3 --> T2
 D7 --> T2
+D8 --> TG
 I1 --> T3
 I3 --> T3
 I4 --> T3
@@ -1052,6 +1055,15 @@ note bottom of D7
   viejo, la ficha es una cache y no una
   proyeccion. TC-050 no puede verlo porque
   mira el contrato y el esquema.
+end note
+
+note bottom of D8
+  El atributo llega con el nombre que trae el
+  directorio y no con el nombre del campo de la
+  ficha. Es el unico fixture que atraviesa
+  CLS-018 y CLS-019, y ningun caso lo consume
+  todavia: su caso esta especificado en
+  Coverage Gaps y espera TC-NNN.
 end note
 
 note bottom of I5
@@ -1077,6 +1089,7 @@ end note
 | `DIR-02`, `DIR-03`, `DIR-04` | El mismo compañero con el puesto vacío, con la extensión vacía, y sin ninguno de los dos | R001 se ejerce construyendo el hueco, no esperándolo. `SS-U-08` exige mostrarlo vacío sin ocultar al compañero | TC-017 | Directorio de prueba |
 | `DIR-05`, `DIR-06` | Entrada sin departamento; identificador de AD con caracteres no ASCII | El filtro por departamento y la proyección de claves no ASCII: un mapa de atributos que asuma ASCII rompe aquí y no en producción | TC-017, TC-020 | Directorio de prueba |
 | `DIR-07` | Un compañero cuyo teléfono cambia en el directorio entre dos lecturas de la misma sesión | El mismo dato leído dos veces con valores distintos: demuestra que la ficha es una proyección y no una caché, que es lo que `TC-050` no puede ver porque mira el contrato y el esquema | TC-059 | Directorio de prueba |
+| `DIR-08` | Una entrada cuyo puesto y cuya extensión llegan con el nombre de atributo que trae el directorio, uno de ellos ausente del resultado y el otro presente | El hueco tal como se produce, no como llega ya formado: es el único fixture que atraviesa `CLS-018` y `CLS-019`, el escalón donde R001 se manifiesta | **Ninguno todavía** — el caso está especificado en `### Coverage Gaps` | Directorio de prueba |
 | `ID-01`, `ID-02` | Token del emisor de prueba con el claim de grupo de nivel empleado y de nivel RRHH | Los dos únicos niveles que `SS-F-02` declara | Todos los casos con precondición de sesión | Emisor OIDC de prueba |
 | `ID-03` | Token vencido | `SS-R-11` exige que una sesión caducada se comporte como una que no existe: la página redirige y no ejecuta la acción | TC-056 | Emisor OIDC de prueba |
 | `ID-04` | Token cuyo claim de grupo no es ninguno de los dos declarados | El camino por el que un privilegio se obtiene sin merecerlo: un claim desconocido **no puede** resolver hacia el nivel RRHH | TC-057 | Emisor OIDC de prueba |
@@ -1092,6 +1105,8 @@ end note
 | `NEWS-01` | Una noticia en borrador con su estado previo registrado, y una categoría ya asignada a `DIR-01` | El estado previo contra el que se contrasta qué quedó intacto: sin él no se distingue «la acción se revirtió» de «la acción nunca ocurrió» | TC-058, TC-062 | Base de prueba |
 | `NEWS-50` | 50 noticias publicadas en las cuatro categorías, con fechas no monótonas respecto al orden de inserción | El tamaño con el que se mide la carga de la pantalla de noticias. Es el valor marcado `[ASSUMPTION — requires validation]` porque nada en el alcance declara cuántas noticias hay | TC-003, TC-028, TC-029, TC-030, TC-064 | Base de prueba |
 | `CSV-01` | Una noticia cuyo título empieza por `=`, un motivo de corrección que empieza por `+`, y sendos campos que empiezan por `-` y por `@` | El primer carácter que una hoja de cálculo interpreta como fórmula: el consumidor declarado del informe es una hoja de cálculo (SS-I-04) | TC-063 | Base de prueba |
+
+**Qué distingue `DIR-08` de `DIR-02`, `DIR-03` y `DIR-04`.** Los tres últimos construyen el hueco en el **campo de la ficha**: el sustituto entrega a `CLS-017` un objeto que ya tiene la forma que la proyección espera, y el caso comprueba que se presenta vacío sin ocultar a la persona. `DIR-08` construye el hueco un escalón antes, con el nombre de atributo tal como llega del directorio, de modo que la lectura de `CLS-019` y la traducción de `CLS-018` se ejercen. Un directorio puede pasar `TC-017` con los tres fixtures anteriores y seguir perdiendo personas en producción si el mapa de atributos está mal: por eso el caso que falta y este fixture son la única prueba de esa falla.
 
 **Por qué `ID-04`, `ID-05`, `ID-06` e `ID-07` son cuatro y no uno.** Cada uno ejerce una defensa distinta del mismo canal. `ID-04` comprueba que un valor que no es ninguno de los dos declarados no escala; `ID-05` e `ID-06` que un valor que **sí se parece** tampoco —por capitalización y por subcadena, que son dos formas de parecerse que una sola corrección no cubre—; `ID-07` que un token legítimo emitido para otro cliente se rechaza, que es una propiedad del validador y no de la comparación de grupos. Un solo fixture no distingue ninguna de las cuatro.
 
