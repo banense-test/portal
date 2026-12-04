@@ -106,17 +106,6 @@ Es la lista de criterios que la puerta de LCA evalúa. **No hay otra en este doc
 
 **El desvío de gasto de It-1, y lo que este plan hace con él.** El pronóstico de la iteración fue de 33 M tokens, anclado en los 32 869 734 medidos de Inception, y la iteración consumió 96 735 222: 2,9 veces el pronóstico. La causa no es alcance —no se movió una línea— sino que el coste de este sistema escala con la superficie de artefacto viva por las veces que se relee, y esa superficie pasó de 455 723 a 1 016 729 caracteres en una iteración, con el Design Model en 206 726 y el Review Record en 184 523. Cada hallazgo obliga a su dueño a releer un artefacto entero. **El pronóstico se corrige, no la cifra**: y como CON-009 prohíbe al equipo fijar un tope, ni el pronóstico ni el desvío autorizan recortar ni aplazar alcance declarado. Si el stakeholder considera el gasto inaceptable, la decisión es suya y la vía es una petición de cambio; el remedio del equipo ante un retraso sigue siendo otra iteración.
 
-### Gasto y relojes — lo que este plan no puede decir todavía
-
-Se mantienen dos cantidades, siempre **en paralelo y nunca sumadas**:
-
-| Cantidad | Qué es | Estado en esta iteración |
-|---|---|---|
-| **Trabajo de agente** | tokens gastados y tiempo transcurrido medido | **Sin pronóstico.** Ninguna fase ha cerrado, así que no hay gasto medido de fase del que pronosticar, y CON-009 prohíbe al equipo fijar un presupuesto. Las cifras medidas de las iteraciones anteriores constan en la Iteration Assessment como registro de esas iteraciones; no se convierten en pronóstico y no se citan como velocidad. Ningún ítem de trabajo lleva tamaño |
-| **Cola humana** | espera de una persona, en días de cola | **Un solo gate acotado:** la validación de CON-015 (Infraestructura con RRHH) antes del cierre de Elaboration, con techo de 14 días en el Risk List (R003), sin estimación y sin fecha proyectada. Su valor real se mide y se reporta aparte. No aparece en esta iteración porque no es trabajo del equipo. La sanción de hito es la otra espera y no se cuantifica |
-
-El alcance declarado no se recorta ni se aplaza para caber en una estimación: si el proyecto se retrasa, el recurso es **otra iteración**, y reducir alcance es una petición de cambio que decide el stakeholder.
-
 ### Iteración siguiente, en construcción — Elaboration iteración 1
 
 Se enuncia en grueso; su plan fino se escribe cuando la sanción de hito abra la fase, y se escribe **después de leer el ledger de la revisión que la sanciona**. Planificarla en detalle ahora sería especulación: no hay arquitectura sancionada ni gasto medido de fase.
