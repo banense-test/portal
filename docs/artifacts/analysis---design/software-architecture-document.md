@@ -371,7 +371,7 @@ end note
 
 ### Disposición de retiro de los riesgos — la modalidad decidida, riesgo por riesgo
 
-Los diez riesgos del registro tienen modalidad de retiro decidida y registrada, para que el Implementer no reciba la arquitectura sin saber qué se espera de él. **Los diez son `analysis-only`: ninguno exige código desechable, ninguno abre rama de feature y ninguno compite contra otro.** La razón no es que los riesgos sean leves —R001, R003, R004, R005 y R009 son Significant— sino que ninguno se retira ejecutando un mecanismo nuevo: cinco se retiran por una decisión estructural que se verifica leyendo el modelo, dos se cierran con trabajo ya planificado —levantar el arnés y aplicar la disciplina de lectura—, y tres no los retira el equipo en absoluto porque su causa está en la cobertura de AD, en la conducta de la plantilla o en la cola de un gate humano.
+Los diez riesgos del registro tienen modalidad de retiro decidida y registrada, para que el Implementer no reciba la arquitectura sin saber qué se espera de él. **Los diez son `analysis-only`: ninguno exige código desechable, ninguno abre rama de feature y ninguno compite contra otro.** La razón no es que los riesgos sean leves —R001, R003, R004, R005 y R009 son Significant— sino que ninguno se retira ejecutando un mecanismo nuevo: **dos** se retiran porque una decisión estructural ya persistida eliminó su causa —R006 y R007—, **tres** los acota una decisión estructural sin retirarlos —R004, R005 y R008—, **dos** se evitan con trabajo que el plan ya ejecuta —levantar el arnés y aplicar la disciplina de lectura—, y **tres** no los alcanza el equipo en absoluto porque su causa está en la cobertura de AD, en la conducta de la plantilla o en la cola de un gate humano.
 
 | Riesgo | Modalidad registrada | Qué exige del Implementer, y qué no |
 |---|---|---|
@@ -397,62 +397,65 @@ skinparam classAttributeIconSize 0
 skinparam classFontStyle bold
 skinparam noteBackgroundColor #FFFBE6
 
-package "Retirado por una decision estructural ya tomada — se verifica leyendo el modelo, sin ejecutar" {
-  class "R004\ndivergencia sustituto-real" as R4 {
-    decision : ADR-002 y ADR-007
-    evidencia : los valores de configuracion
-    ejecuta : Implementer, en el despliegue
-  }
-  class "R005\nreloj del puesto" as R5 {
-    decision : ADR-003, en la mitad del portal
-    evidencia : el instante se sella una vez y no se recalcula
-    ejecuta : Test Manager
-  }
+package "RETIRADOS — la decision persistida elimino su causa" {
   class "R006\nmolde unico de auditoria" as R6 {
     decision : ADR-004
     evidencia : dos entidades y dos operaciones
-    ejecuta : Designer, en el Design Model
+    modalidad : analysis-only
   }
   class "R007\nhora ambigua de octubre" as R7 {
     decision : ADR-003
     evidencia : timestamptz y dos puntos de conversion
-    ejecuta : Designer, en el Design Model
+    modalidad : analysis-only
+  }
+}
+
+package "ACOTADOS — la decision reduce el coste y la causa sigue" {
+  class "R004\ndivergencia sustituto-real" as R4 {
+    decision : ADR-002 y ADR-007
+    evidencia : un unico punto de configuracion
+    modalidad : analysis-only
+  }
+  class "R005\nreloj del puesto" as R5 {
+    decision : ADR-003, en la mitad del portal
+    evidencia : el instante se sella una vez y no se recalcula
+    modalidad : analysis-only
   }
   class "R008\ncontroles del diseno sin FR" as R8 {
     decision : ADR-001 y ADR-006
     evidencia : regla 1 de dependencias y origen a la vista
-    ejecuta : User Interface Designer
+    modalidad : analysis-only
   }
 }
 
-package "No retirable por el equipo — aceptado por STK-001" {
+package "NO RETIRABLES POR EL EQUIPO — aceptado por STK-001" {
   class "R001\nhuecos en AD" as R1 {
     retira : nada; la cobertura de AD es de la organizacion
     aporta : el hueco se muestra vacio (SS-U-08)
-    ejecuta : Implementer, contra el sustituto con huecos
+    modalidad : analysis-only
   }
   class "R002\nadopcion del fichaje" as R2 {
     retira : nada
     mide : BG-003 y AC-004
-    ejecuta : Test Manager
+    modalidad : analysis-only
   }
   class "R003\ncola del gate humano" as R3 {
     retira : nada
     acota : techo de 14 dias, en el Risk List
-    ejecuta : Project Manager
+    modalidad : analysis-only
   }
 }
 
-package "Evitado por el equipo — se cierra ejecutando o leyendo, nunca con prototipo" {
+package "EVITADOS — se cierran ejecutando o leyendo, nunca con prototipo" {
   class "R009\narnes de prueba no en pie" as R9 {
-    retira : levantar las tres piezas del arnes
+    cierra : levantar las tres piezas del arnes
     evidencia : una ejecucion de prueba con resultado
-    ejecuta : Integrator y Tester
+    modalidad : analysis-only
   }
   class "R010\nlectura cruzada del Design Model" as R10 {
-    retira : comprobacion previa a persistir
+    cierra : comprobacion previa a persistir
     evidencia : ninguna arista en sospecha al cerrar
-    ejecuta : Designer
+    modalidad : analysis-only
   }
 }
 
@@ -472,10 +475,10 @@ class "ARTEFACTO OPCIONAL NO DISPARADO" as OPT {
   fuente : get_optional_artifact_triggers
 }
 
-R4 --> MODE
-R5 --> MODE
 R6 --> MODE
 R7 --> MODE
+R4 --> MODE
+R5 --> MODE
 R8 --> MODE
 R1 --> MODE
 R2 --> MODE
@@ -491,6 +494,12 @@ note right of MODE
   ya planificada no se prueba con codigo desechable:
   se comprueba leyendo el modelo, en revision o en la
   propia prueba de la fase.
+end note
+
+note bottom of R8
+  Acotar no es retirar: R004, R005 y R008 siguen
+  vigentes en el Risk List y este cuadro no los
+  presenta fuera de la exposicion.
 end note
 
 note bottom of OPT
