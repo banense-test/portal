@@ -1,6 +1,6 @@
 ## Document Control
 - **Phase:** Elaboración
-- **Status:** Catálogo de Elaboración iteración 1 — 55 casos de prueba (TC-001 a TC-055) que cubren los diez casos de uso y las tres dimensiones con umbral declarado; 51 ejecutables contra los sustitutos y 4 bloqueados por la pieza de arnés que cada uno nombra
+- **Status:** Catálogo de Elaboración iteración 1 — 57 casos de prueba (TC-001 a TC-057) que cubren los diez casos de uso, las cuatro dimensiones de calidad y las restricciones transversales de sesión y permiso; 53 ejecutables contra los sustitutos y 4 bloqueados por la pieza de arnés que cada uno nombra
 - **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
 - **Familias de identificador:** `TC-NNN` la asigna este documento. `UC-NNN`, `ACL-NNN`, `CLS-NNN`, `INT-NNN` y `SEQ-NNN` se citan del Use-Case Model y del Design Model; `COMP-NNN` del Software Architecture Document; `SS-*` de la Supplementary Specification; `FR-`, `NFR-`, `CON-`, `AC-`, `R` del Work Order y del Risk List. Ninguna se renumera
 - **Alcance de esta iteración:** los casos de UC-001, UC-003 y UC-009 —los tres arquitectónicamente significativos que el Iteration Plan ejecuta— llevan procedimiento detallado con sus puntos de observación. Los de los otros siete casos de uso quedan diseñados y guionizables, con su iteración de ejecución nombrada en el catálogo
