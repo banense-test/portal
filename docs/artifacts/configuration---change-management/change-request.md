@@ -422,3 +422,9 @@ El cierre de una CR de código no se verifica leyendo el código: `SS-R-09` proh
 
 Esto no es una omisión del ledger: es el estado correcto de una ronda en la que la CCB acaba de admitir el trabajo. Un ledger que cerrase las CR al aprobarlas daría por corregido lo que nadie ha corregido.
 
+### Cómo se lee la tabla
+
+Las cuatro primeras filas son trabajo admitido que espera a su dueño en esta iteración. La quinta no es trabajo de corrección todavía: es un dictamen de arquitectura pendiente, y el cambio que describe no se ejecuta hasta que ese dictamen exista. Un rol que lea la quinta fila y empiece a implementar estaría re-decidie ndo arquitectura, que es lo que la guarda de la CCB existe para impedir.
+
+**La quinta fila lleva dueño y no lleva aprobación, y las dos cosas son deliberadas.** `assigned:software-architect` nombra al dueño del artefacto destino —el Software Architecture Document— porque es el único rol que puede hacer lo que esa CR necesita a continuación, que es dictaminar. `cr:approved` no está, porque aprobar sin ese dictamen es lo que la guarda impide. Sin la etiqueta de asignación la CR sería invisible para el único rol que puede desbloquearla. Cuando el dictamen conste, el CCM sustituye el dueño por el ejecutor de la corrección en la misma transición que aprueba: nunca dos dueños a la vez.
+
