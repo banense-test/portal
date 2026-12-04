@@ -1172,6 +1172,14 @@ El portal necesita siete valores para arrancar contra el entorno real, y los sie
 
 Esta vista cubre tres nodos del parque más los puestos de trabajo, dos sistemas externos que ya opera Infraestructura y un único entorno en ejecución. Las dos tablas de arriba —qué se despliega en cada nodo y qué valores de configuración existen— agotan lo que un modelo de despliegue separado añadiría: no hay balanceador, ni clúster, ni réplica, ni entorno de preproducción con topología distinta que describir. Un segundo documento repetiría este diagrama y lo dejaría divergir en cuanto uno de los dos cambiara.
 
+### Arranque con configuración obligatoria ausente: el portal no arranca
+
+Los valores de la tabla anterior no tienen valor por defecto, y el arranque falla de forma explícita si falta cualquiera de los obligatorios (ADR-007). No hay autoridad OIDC por defecto ni cadena vacía que se sustituya en silencio, y `Ldap:AttributeMap` no trae los seis nombres escritos en las propiedades.
+
+**Por qué esto es una propiedad del despliegue y no un detalle de estilo.** Un portal que arranca sin emisor OIDC arranca sin mecanismo de identidad: es exactamente el estado del que salió el defecto de la frontera de identidad, donde el nivel privilegiado se resolvía desde una cabecera. Y un portal que arranca con un mapa de atributos por defecto funciona contra el directorio de prueba y devuelve fichas vacías contra el AD real, que es la forma que toma R004 cuando nadie la detecta. El fallo al arrancar pone las dos cosas delante de quien despliega, en el momento en que puede corregirlas, y no delante del empleado en la primera búsqueda.
+
+**Consecuencia para Infraestructura, que es quien pone los valores reales (CON-014).** El despliegue tiene que entregar las claves `Oidc:*` y `Ldap:*` completas antes de arrancar. La única excepción es el entorno del equipo, donde los valores apuntan a los sustitutos que el propio equipo controla: un emisor OIDC de prueba y un directorio de prueba con los atributos declarados, incluidas las entradas con puesto o extensión vacíos (SS-S-06, R001).
+
 ## Implementation View
 Esta vista fija el número de módulos, su correspondencia uno a uno con los subsistemas y la dirección de las dependencias. `Portal.Web` lleva dos clases de flecha y no una: hacia `Portal.Contracts`, donde usa las interfaces; hacia los seis módulos restantes, que **solo registra** en `Program.cs` como raíz de composición de una solución con un único proceso (ADR-001). Ninguna otra línea de la capa visual usa un tipo de otro módulo.
 
