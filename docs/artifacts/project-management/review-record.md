@@ -1983,90 +1983,95 @@ Con los cinco primeros, esta lente levanta el `No-Go` sobre el criterio de fase 
 Nada de lo que retiene este hito requiere una decisión suya: son correcciones de contenido dentro del alcance ya declarado, y ningún Critical ha escalado desde esta lente. Lo único que esta pasada somete a su juicio es lo que el Iteration Plan ya declara como LCA-6 y que el Management Reviewer pondrá en la pregunta de sanción: el gasto de Elaboración It-1 —96 735 222 tokens frente a los 33 M que su plan pronosticó— y si el remedio de otra iteración es sostenible. CON-009 prohíbe al equipo fijar un tope y ninguna corrección de esta lista recorta alcance para caber en una estimación.
 
 ### Business Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-**Veredicto de esta lente: BR-OK-INACTIVE — disciplina NO APLICABLE por §4, sin hallazgo de defecto y sin retención del hito.**
-
-| Artefacto | Disposición desde esta lente |
-|---|---|
-| Development Case | Aprobado; su única clave de esta lente cerrada, y la reevaluación de OPTIONAL ejecutada contra el artefacto persistido |
-| Vision | Aprobado |
-| Use-Case Model | Aprobado desde esta lente. Su defecto abierto es de la lente técnica y consta con su dueño |
-| Supplementary Specification | Aprobado |
-| Glossary | No evaluable: disparador §5.2 no cumplido, reevaluación ejecutada contra los tres términos con nombre propio |
-| Casos de uso de negocio, trabajadores y entidades, realizaciones de BUC | No evaluables: disciplina inactiva por `businessProcessLed = false` |
+**Veredicto de esta lente: BR-OK-INACTIVE — disciplina NO APLICABLE por §4, sostenido. 0 Critical, 0 Major, 1 Minor. Esta lente no retiene el hito y no lo desbloquea.**
 
 ```plantuml
 @startuml
-title Las siete comprobaciones de la lente de negocio en el LCA (Elaboracion iteracion 1)
+title Veredicto de la lente de negocio - BR-OK-INACTIVE sostenido en el LCA de Elaboracion iteracion 2
 hide empty members
 skinparam shadowing false
-skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
-skinparam classFontStyle bold
+skinparam classBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
 
-class "1 · Clasificacion de seccion 4 registrada y coherente" as K1 {
-  resultado : PASS
-  evidencia : business-process-led false, reevaluado al abrir Elaboracion
-}
-class "2 · El alcance no modela ni reingenieriza un proceso" as K2 {
-  resultado : PASS
-  evidencia : tres rutinas manuales; 23 restricciones sin modelado
-}
-class "3 · Escenario de Business Modeling aplicable" as K3 {
-  resultado : PASS
-  evidencia : ninguno de los seis se cumple
-}
-class "4 · Cero secciones de negocio a medias" as K4 {
-  resultado : PASS
-  evidencia : sin trabajadores ni entidades de negocio en el baseline
-}
-class "5 · Ninguna familia de negocio huerfana" as K5 {
-  resultado : PASS
-  evidencia : siete familias, siete destinos nombrados
-}
-class "6 · Cinco reglas declaradas con sus cuatro propiedades" as K6 {
-  resultado : PASS
-  evidencia : identificador, origen, anclaje, condicion verificable
-}
-class "7 · Derivacion a casos de uso sin requisito huerfano" as K7 {
-  resultado : PASS
-  evidencia : 12 FR a 10 UC; 3 NFR como restricciones incluidas
+class "Lo que esta lente comprueba" as C {
+  c1 : la clasificacion de seccion 4 sostenida por hechos
+  c2 : ninguna familia de negocio huerfana
+  c3 : el puente de derivacion sin hueco
+  c4 : las reglas declaradas con sus cuatro propiedades
+  c5 : ningun mecanismo transversal como caso de uso
 }
 
-class "VEREDICTO DE LA LENTE" as V {
-  codigo : BR-OK-INACTIVE
+class "Lo que esta lente encuentra" as F {
   critical : 0
   major : 0
-  minor : 0
+  minor : 1
   info : 0
-  retiene_la_puerta : no
+  defectos_de_negocio : ninguno
 }
 
-K1 --> V
-K2 --> V
-K3 --> V
-K4 --> V
-K5 --> V
-K6 --> V
-K7 --> V
+class "Lo que esta lente NO hace" as N {
+  no_desbloquea_el_LCA : retira su objecion, que era ninguna
+  no_certifica_calidad : casos de uso, umbrales,\narquitectura y codigo son de otras lentes
+  no_declara_el_hito : el veredicto consolidado\nes del Review Coordinator
+  no_abre_CR : el ledger no recibe trabajo de aqui
+  no_emite_pregunta : ninguna duda consecuente queda abierta
+}
 
-note bottom of K3
-  Un veredicto de inactividad sin nombrar el escenario
-  que se descarta es una tabla aceptada, no una
-  comprobacion.
+class "El hito sigue retenido por" as R {
+  lente_tecnica : 4 Major
+  lente_de_codigo : 4 Major
+  lente_de_gestion : el criterio que define la fase
+}
+
+C --> F
+F --> N
+N --> R
+
+note bottom of F
+  Un Minor de negocio no retiene la puerta por la
+  definicion del proceso: no lo consume ningun rol
+  para construir.
+end note
+
+note bottom of R
+  La inactividad de Business Modeling no libera nada
+  que otra lente este reteniendo: son ejes distintos.
 end note
 @enduml
 ```
 
-**Lo que esta lente aporta al veredicto del hito, en una frase.** Una confirmación acotada y una negativa explícita: la inactividad de Business Modeling está fundada en los hechos del alcance declarado y no solo en una fila del Development Case, y su no ejecución no deja ninguna de sus siete familias sin destino nombrado en los artefactos persistidos de esta iteración.
+#### Disposición por artefacto desde esta lente
 
-**Lo que este veredicto no dice.** No certifica la calidad de los diez casos de uso, ni los umbrales no funcionales, ni la arquitectura, ni el plan, ni el registro de riesgos, ni el incremento de código. No declara superado ningún criterio de salida del hito: el veredicto consolidado es del Review Coordinator. **No desbloquea el LCA — retira su propia objeción, que era ninguna, y el hito sigue retenido por los tres Major de la lente técnica y el Major de la lente de código, que constan en este mismo documento con su dueño.**
+| Artefacto | Disposición | Base |
+|---|---|---|
+| Development Case | **Aprobado** | Su única clave de esta lente cerrada; la reevaluación de OPTIONAL ejecutada contra los tres términos y contra los artefactos persistidos |
+| Vision | **Aprobado** | Cubre los doce requisitos y las cinco reglas sin añadir alcance; BG-001 se declara no verificable en lugar de inventar la línea base. `Vision#F1` es de la lente técnica y no se re-registra |
+| Use-Case Model | **Aprobado con cambios** — 1 Minor | `F1`: dos razones de volatilidad acreditan una ampliación del catálogo que SS-F-09 niega. Su Major abierto es de la lente técnica (`F3`) y consta con su dueño |
+| Supplementary Specification | **Aprobado** | Sin defecto de esta lente; `SS-F-08`, `SS-F-14`, `SS-F-15` y `SS-R-10` sostienen las reglas declaradas con sus cuatro propiedades |
+| Glossary | No evaluable | Disparador §5.2 no cumplido; reevaluación ejecutada |
+| BUC, trabajadores, entidades de negocio y realizaciones de BUC | No evaluables | La disciplina está inactiva y ninguna de esas familias existe en el baseline |
 
-**Ninguna duda consecuente abierta desde esta lente.** El alcance y los objetivos fueron confirmados por el stakeholder y FR-011 y FR-012 fueron confirmados como requisitos suyos; ningún hallazgo de este hito ha tocado una línea de alcance declarado. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión del stakeholder, y esta lente ni la reabre ni la convierte en requisito. No se emite `REQUIRES_USER_INPUT`.
+**Un Minor no retiene la puerta y un aprobado no es una opinión favorable.** Los tres artefactos aprobados lo están porque esta lente no les encontró defecto de negocio, no porque su contenido sea exhaustivo: la calidad del modelo de casos de uso, de los umbrales no funcionales, de la arquitectura y del código son materia de las lentes técnica, de gestión y de código, y sus hallazgos abiertos constan en este mismo documento con su clave y su dueño.
+
+#### Lo que esta lente aporta al veredicto del hito
+
+Una confirmación acotada y una negativa explícita. La inactividad de Business Modeling está fundada en los hechos del alcance declarado y no solo en una fila del Development Case: los seis escenarios de §4 se descartaron uno a uno sobre el contenido de esta iteración, y la no ejecución de la disciplina no deja ninguna familia declarada con contenido de negocio sin destino nombrado en el baseline. **El puente de derivación no tiene hueco: doce requisitos declarados alcanzan diez casos de uso y ninguno queda sin origen.**
+
+#### Lo que este veredicto no dice, para que no se lea de más
+
+- **No desbloquea el LCA.** Retira su propia objeción, que era ninguna. El hito sigue retenido por cuatro Major de la lente técnica, cuatro de la lente de código y el criterio que define la fase, que la lente de gestión declara incumplido.
+- **No certifica la calidad** de los diez casos de uso, ni los umbrales de NFR-001 a NFR-003, ni la arquitectura, ni el plan, ni el registro de riesgos, ni el incremento de código.
+- **No declara alcanzado ningún criterio de salida ni cerrado el hito.** El veredicto consolidado es del Review Coordinator y la sanción es del stakeholder.
+- **No libera nada de lo que otra lente retiene**, porque son ejes distintos: la inactividad de una disciplina no es un juicio sobre la calidad de las demás.
+
+#### Ninguna duda consecuente abierta desde esta lente
+
+El alcance y los objetivos fueron confirmados por el stakeholder, y FR-011 y FR-012 fueron confirmados como requisitos suyos. Ninguno de los defectos abiertos del hito toca una línea de alcance declarado. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión del stakeholder, y esta lente ni la reabre ni la convierte en requisito. **No se emite `REQUIRES_USER_INPUT`.**
 
 ### Management Reviewer lens
 <!-- review: Elaboration I1 -->
