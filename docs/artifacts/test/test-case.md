@@ -1037,19 +1037,21 @@ Los casos de esta tabla toman una idea que ningún `TC-NNN` ejercía y la convie
 
 ### Criterios de aceptación en el catálogo
 
-Los cinco criterios declarados tienen caso, y la columna «Decide» nombra el que lo decide cuando más de uno lo ejerce. Ningún criterio se declara cumplido por tener caso: el veredicto está en el Test Evaluation Summary.
+Los cinco criterios declarados tienen caso, y la columna «Decide» nombra el que lo decide cuando más de uno lo ejerce. Ningún criterio se declara cumplido por tener caso.
 
 | Criterio | Qué exige | Casos que lo ejercen | Decide | Veredicto hoy |
 |---|---|---|---|---|
-| AC-001 | Un empleado ficha entrada y salida sin ayuda de RRHH ni del equipo | TC-001, TC-055 | TC-055 | `TC-001` Pass en el dominio; `TC-055` Blocked, pendiente de participante |
-| AC-002 | Un Administrador de RRHH publica una noticia sin asistencia técnica | TC-036 | TC-036 | Blocked — `COMP-005` no está en el árbol |
+| AC-001 | Un empleado ficha entrada y salida sin ayuda de RRHH ni del equipo | TC-001, TC-055 | TC-055 | `TC-001` Pass en el dominio; `TC-055` Blocked por reclutamiento |
+| AC-002 | Un Administrador de RRHH publica una noticia sin asistencia técnica | TC-036 | TC-036 | Blocked — sin guion sobre `ServicioEditorial` |
 | AC-003 | Cualquier empleado encuentra teléfono o email en menos de 10 s | TC-021 | TC-021 | Blocked — medición con participante |
 | AC-004 | El 80 % de los empleados completa al menos un fichaje sin formación | TC-055 | TC-055 | Blocked — el porcentaje lo cuenta STK-001 sobre la población real |
-| AC-005 | Un fichaje con la red caída hasta 5 min no se pierde, queda con la hora del clic y no se duplica | TC-004, TC-005, TC-006, TC-007, TC-008, TC-061 | los cinco, uno por propiedad | Los cinco Blocked por `Issue #5`; `TC-061` diseñado y sin ejecutar |
+| AC-005 | Un fichaje con la red caída hasta 5 min no se pierde, queda con la hora del clic y no se duplica | TC-004, TC-005, TC-006, TC-007, TC-008, TC-061 | los cinco primeros, uno por propiedad | Las cuatro propiedades se ejercen y pasan sin red real; `TC-061` —la pulsación que sobrevive a una recarga— sigue diseñado |
 
-**`AC-001` se reparte en dos casos y `AC-005` en seis, y las dos particiones son deliberadas.** `AC-001` enuncia dos cosas —que se ficha, y que se ficha sin ayuda— y cada mitad se observa en un sitio distinto: `TC-001` en el dominio, `TC-055` con un observador que no interviene. `AC-005` enuncia cuatro —no se pierde, lleva la hora del clic, no se duplica, y el techo se respeta— y tres fallan en silencio, así que un solo caso devolvería un rojo sin decir cuál se rompió; `TC-061` añade la quinta forma del fallo, que ninguna de las otras ejerce: la pulsación que se pierde al recargar la página.
+**`AC-005` es el único criterio que ha cambiado de estado en esta iteración, y el cambio es de ejecución y no de alcance.** Las cuatro propiedades que enuncia se ejercen por separado contra un enviador y un reloj sustituibles: no se pierde con el corte que se restablece, conserva el instante del clic a través de tres reintentos, una sola marca tras cinco POST con la misma clave, y cesa sin escribir al agotarse los cinco minutos. Lo que no se ejerce es la recarga del navegador, que es una quinta forma del fallo y no una de las cuatro propiedades.
 
-**Un caso no se acuña para un criterio de aceptación cuando el criterio es una propiedad del flujo de un caso de uso.** `AC-001`, `AC-003` y `AC-004` son propiedades de `UC-001` y `UC-003`: el Use-Case Model no declara un proceso «fichar sin ayuda» ni «buscar rápido», y un `TC-NNN` que lo tuviera por sujeto inventaría un escenario que el modelo no tiene, repitiendo los pasos del caso que ya lo ejerce. La arista va a los casos existentes.
+**`AC-001` se reparte en dos casos y `AC-005` en seis, y las dos particiones son deliberadas.** `AC-001` enuncia dos cosas —que se ficha, y que se ficha sin ayuda— y cada mitad se observa en un sitio distinto: `TC-001` en el dominio, `TC-055` con un observador que no interviene. `AC-005` enuncia cuatro, y tres fallan en silencio, así que un solo caso devolvería un rojo sin decir cuál se rompió.
+
+**Un caso no se acuña para un criterio de aceptación cuando el criterio es una propiedad del flujo de un caso de uso.** `AC-001`, `AC-003` y `AC-004` son propiedades de `UC-001` y `UC-003`: el Use-Case Model no declara un proceso «fichar sin ayuda» ni «buscar rápido», y un `TC-NNN` que lo tuviera por sujeto inventaría un escenario que el modelo no tiene.
 
 ## Test Data
 Los juegos de datos se construyen en los sustitutos y nunca contra los sistemas reales (`CON-014`). El directorio de prueba lleva los huecos desde la primera ejecución: es la única forma de que R001 se manifieste del lado del equipo antes de que aparezca con datos reales.
