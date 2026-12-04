@@ -8,14 +8,17 @@ namespace Portal.Clockings;
 ///
 /// Las seis dependencias entran por constructor y ninguna es una clase concreta
 /// de otro modulo: dos son contratos de subsistema de Portal.Contracts y dos son
-/// la frontera de persistencia de Portal.Persistence. Es el punto de inyeccion
-/// que la prueba usa para sustituir el reloj, el repositorio y la sesion.
+/// la frontera de persistencia de Portal.Persistence.
 ///
 /// FicharAsync NO invoca la auditoria. Es deliberado y es la propiedad que mas
 /// facil se rompe: NFR-003 audita la correccion o insercion de RRHH, no la
-/// pulsacion del empleado, y anadir un registro ahi seria una quinta ruta que
-/// ningun requisito nombra que ademas carga el unico camino con umbral de un
-/// segundo (SS-F-08, SS-P-02, ADR-004).
+/// pulsacion del empleado (SS-F-08, SS-P-02, ADR-004).
+///
+/// Las tres operaciones que reciben un empleado lo ACOTAN: el sujeto de la sesion
+/// tiene que ser ese empleado, o el nivel tiene que ser RRHH. La acotacion vive
+/// aqui y no solo en la pagina porque este contrato es alcanzable desde cualquier
+/// consumidor del subsistema, y SS-F-02 prohibe expresamente que el control exista
+/// unicamente en la capa de presentacion (CR #6).
 /// </summary>
 public sealed class ServicioDeFichajes : IRegistroDeFichajes
 {
@@ -44,33 +47,23 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
 
     public async Task<DiaDeFichaje> EstadoDelDiaAsync(IdDeAd empleado, CancellationToken ct = default)
     {
+        await AcotarAsync(empleado, ct);
+
         var hoy = CalculadoraDePeriodo.DiaLocal(_reloj.GetUtcNow(), _zona);
         var ventana = CalculadoraDePeriodo.VentanaDelDia(hoy, _zona);
         var marcas = await _marcas.DelPeriodoAsync(empleado, ventana.Desde, ventana.Hasta, ct);
-        return CompositorDeDias.DelDia(marcas, _zona);
+        return CompositorDeDias.DelDia(marcas, _zona, hoy);
     }
 
     /// <summary>
     /// UC-001. El instante y la clave llegan como parametros y no se generan
     /// aqui: es CON-021 y ADR-003 convertidos en firma.
     ///
-    /// El orden de las tres comprobaciones es lo que hace correcta la operacion, y
-    /// las dos primeras existen para que un acto ya registrado devuelva su marca
-    /// en lugar de producir un error:
-    ///
-    ///   1. la clave ya existe -> es un reintento, y se devuelve la marca ORIGINAL
-    ///      con su hora original;
-    ///   2. el dia ya tiene una marca de ese mismo tipo con otra clave -> el acto
-    ///      ya esta registrado (doble clic, pestana abierta desde hace media hora)
-    ///      y se devuelve la guardada. Es el arbitraje que el indice unico por dia
-    ///      y tipo hace en el motor, aplicado aqui para que el desenlace y el
-    ///      mensaje no dependan de que almacen este puesto;
-    ///   3. ninguna de las dos: el dia tiene que admitir la marca, y si no la
-    ///      admite es un error de verdad —pedir la salida de un dia sin entrada—.
-    ///
-    /// Invertir 2 y 3 hacia que un doble clic devolviera «el dia no admite esa
-    /// marca» cuando el fichaje estaba registrado, que es exactamente la duda que
-    /// AC-001 prohibe por la via de la desconfianza.
+    /// El orden de las tres comprobaciones es lo que hace correcta la operacion:
+    ///   1. la clave ya existe -> es un reintento, y se devuelve la marca ORIGINAL;
+    ///   2. el dia ya tiene una marca de ese tipo con otra clave -> el acto ya
+    ///      esta registrado y se devuelve la guardada;
+    ///   3. ninguna de las dos: el dia tiene que admitir la marca.
     /// </summary>
     public async Task<ResultadoDeFichaje> FicharAsync(
         IdDeAd empleado,
@@ -79,7 +72,7 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
         Guid clave,
         CancellationToken ct = default)
     {
-        await _sesion.ExigirNivelAsync(NivelDePermiso.Empleado, ct);
+        await AcotarAsync(empleado, ct);
 
         var yaRegistrada = await _marcas.PorClaveAsync(clave, ct);
         if (yaRegistrada is not null)
@@ -90,7 +83,7 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
         var fechaLocal = CalculadoraDePeriodo.DiaLocal(instantePulsado, _zona);
         var ventana = CalculadoraDePeriodo.VentanaDelDia(fechaLocal, _zona);
         var delDia = await _marcas.DelPeriodoAsync(empleado, ventana.Desde, ventana.Hasta, ct);
-        var dia = CompositorDeDias.DelDia(delDia, _zona);
+        var dia = CompositorDeDias.DelDia(delDia, _zona, fechaLocal);
 
         var mismoTipo = delDia.FirstOrDefault(m => m.Tipo == tipo);
         if (mismoTipo is not null)
@@ -120,12 +113,13 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
 
     public async Task<IReadOnlyList<DiaDeFichaje>> MesEnCursoAsync(IdDeAd empleado, CancellationToken ct = default)
     {
-        await _sesion.ExigirNivelAsync(NivelDePermiso.Empleado, ct);
+        await AcotarAsync(empleado, ct);
 
+        var hoy = CalculadoraDePeriodo.DiaLocal(_reloj.GetUtcNow(), _zona);
         var periodo = CalculadoraDePeriodo.MesDeHoy(_reloj.GetUtcNow(), _zona);
         var ventana = CalculadoraDePeriodo.VentanaEnMadrid(periodo, _zona);
         var marcas = await _marcas.DelPeriodoAsync(empleado, ventana.Desde, ventana.Hasta, ct);
-        return CompositorDeDias.Componer(marcas, _zona);
+        return CompositorDeDias.Componer(marcas, _zona, hoy);
     }
 
     public async Task<IReadOnlyList<DiaDeFichaje>> HistoricoAsync(
@@ -133,20 +127,19 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
         PeriodoMensual periodo,
         CancellationToken ct = default)
     {
-        await _sesion.ExigirNivelAsync(NivelDePermiso.Rrhh, ct);
+        await AcotarAsync(empleado, ct);
 
+        var hoy = CalculadoraDePeriodo.DiaLocal(_reloj.GetUtcNow(), _zona);
         var ventana = CalculadoraDePeriodo.VentanaEnMadrid(periodo, _zona);
         var marcas = await _marcas.DelPeriodoAsync(empleado, ventana.Desde, ventana.Hasta, ct);
-        return CompositorDeDias.Componer(marcas, _zona);
+        return CompositorDeDias.Componer(marcas, _zona, hoy);
     }
 
     /// <summary>
     /// UC-009. La unica ruta de escritura sobre el fichaje de otra persona.
-    ///
-    /// La marca y su rastro se confirman juntos o no se confirman: la transaccion
-    /// la abre este control y no la frontera, y el servicio de auditoria escribe
-    /// dentro de ella (SS-R-08, ADR-004). Si el rastro fallara, la marca no se
-    /// confirma, porque accion sin rastro es justo el estado que SS-R-08 prohibe.
+    /// Corregir de quien no existe en AD se rechaza antes de abrir transaccion:
+    /// una correccion sobre un identificador sin resolver deja un rastro de un
+    /// acto sobre nadie (INT-002, CR #7).
     /// </summary>
     public async Task<ResultadoDeCorreccion> CorregirAsync(
         IdDeAd empleado,
@@ -202,5 +195,29 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
         await EscritorDeInformeCsv.EscribirAsync(flujo, marcas, periodo, _zona, ct);
         flujo.Position = 0;
         return flujo;
+    }
+
+    /// <summary>
+    /// SS-F-02: la acotacion por dueno se comprueba en la pagina Y en el dominio.
+    /// El sujeto de la sesion tiene que ser el empleado del argumento, o el nivel
+    /// tiene que ser RRHH. Una peticion construida a mano sobre este contrato no
+    /// devuelve marcas ajenas.
+    /// </summary>
+    private async Task AcotarAsync(IdDeAd empleado, CancellationToken ct)
+    {
+        await _sesion.ExigirNivelAsync(NivelDePermiso.Empleado, ct);
+
+        var nivel = await _sesion.NivelDePermisoAsync(ct);
+        if (nivel >= NivelDePermiso.Rrhh)
+        {
+            return;
+        }
+
+        var sujeto = await _sesion.SujetoActualAsync(ct);
+        if (sujeto != empleado)
+        {
+            throw new AccesoDenegadoException(
+                "Un empleado solo puede consultar sus propios fichajes (SS-F-02).");
+        }
     }
 }

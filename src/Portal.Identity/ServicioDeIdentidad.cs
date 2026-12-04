@@ -1,6 +1,7 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
-using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Portal.Identity;
@@ -17,8 +18,8 @@ namespace Portal.Identity;
 ///
 /// MapInboundClaims = false conserva el nombre literal de la reclamacion: el
 /// grupo se lee como «groups» y el sujeto como «sub», que es lo que la
-/// configuracion de Oidc:ReclamacionDeGrupos nombra. Sin esto, la reclamacion se
-/// renombra y R004 dejaria de corregirse por configuracion.
+/// configuracion nombra. Sin esto, la reclamacion se renombra y R004 dejaria de
+/// corregirse por configuracion.
 /// </summary>
 public static class ServicioDeIdentidad
 {

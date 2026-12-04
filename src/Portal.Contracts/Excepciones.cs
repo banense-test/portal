@@ -24,6 +24,10 @@ public sealed class AccesoDenegadoException : Exception
         : base($"La operacion exige el nivel {exigido}.")
     {
     }
+
+    public AccesoDenegadoException(string mensaje) : base(mensaje)
+    {
+    }
 }
 
 /// <summary>No hay sesion OIDC validada: es el unico modulo que lee un claim (regla 2).</summary>
@@ -33,4 +37,21 @@ public sealed class NoAutenticadoException : Exception
         : base("No hay una sesion de usuario validada.")
     {
     }
+}
+
+/// <summary>
+/// El identificador no resuelve a ninguna persona en AD. FR-010 asigna la
+/// categoria «desde la propia pantalla del directorio», es decir sobre una
+/// persona que el directorio ha resuelto: un rastro sobre un identificador sin
+/// resolver es el rastro de un acto sobre nadie (CR #7, NFR-003).
+/// </summary>
+public sealed class EmpleadoNoResueltoException : Exception
+{
+    public EmpleadoNoResueltoException(IdDeAd empleado)
+        : base($"El empleado {empleado.Valor} no existe en el directorio.")
+    {
+        Empleado = empleado;
+    }
+
+    public IdDeAd Empleado { get; }
 }

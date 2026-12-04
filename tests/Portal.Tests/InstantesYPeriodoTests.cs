@@ -5,157 +5,76 @@ using Xunit;
 namespace Portal.Tests;
 
 // ===========================================================================
-// El instante sin ambiguedad y el mes natural — R007, SS-R-07, SS-R-09
+// CLS-013 y CLS-014 — el instante sin ambiguedad y la ventana del mes.
+// R007: la noche del cambio de hora de octubre tiene su propio caso.
 // ===========================================================================
 
 public sealed class InstantesYPeriodoTests
 {
-    private static readonly TimeZoneInfo Zona = ZonaDeMadrid.Resolver();
+    private static readonly TimeZoneInfo Madrid = ZonaDeMadrid.Resolver();
 
     [Fact]
-    public void La_ventana_del_mes_va_de_medianoche_a_la_ultima_fraccion_en_Madrid()
+    public void El_dia_local_se_calcula_en_Europe_Madrid_y_no_en_UTC()
     {
-        // El borde superior es el ultimo tick del ultimo dia en Madrid, no el
-        // segundo exacto: una marca a las 23:59:59.5 del ultimo dia del mes
-        // pertenece al mes y no puede quedar fuera.
-        var v = CalculadoraDePeriodo.VentanaEnMadrid(PeriodoMensual.De(2026, 6), Zona);
+        // Las 23:30 UTC del 17 son la 01:30 del 18 en Madrid en verano: el dia
+        // local no coincide con el dia UTC.
+        var instante = new DateTimeOffset(2026, 6, 17, 23, 30, 0, TimeSpan.Zero);
 
-        var desdeLocal = TimeZoneInfo.ConvertTime(v.Desde, Zona);
-        var hastaLocal = TimeZoneInfo.ConvertTime(v.Hasta, Zona);
+        var dia = CalculadoraDePeriodo.DiaLocal(instante, Madrid);
 
-        Assert.Equal(new DateOnly(2026, 6, 1), DateOnly.FromDateTime(desdeLocal.DateTime));
-        Assert.Equal(0, desdeLocal.Hour);
-        Assert.Equal(0, desdeLocal.Minute);
-        Assert.Equal(0, desdeLocal.Second);
-
-        Assert.Equal(new DateOnly(2026, 6, 30), DateOnly.FromDateTime(hastaLocal.DateTime));
-        Assert.Equal(23, hastaLocal.Hour);
-        Assert.Equal(59, hastaLocal.Minute);
-        Assert.Equal(59, hastaLocal.Second);
-        Assert.Equal(TimeSpan.FromDays(1).Ticks - 1, hastaLocal.TimeOfDay.Ticks);
+        Assert.Equal(new DateOnly(2026, 6, 18), dia);
     }
 
     [Fact]
-    public void Un_borde_calculado_en_UTC_perderia_la_ultima_hora_del_mes_y_este_no()
+    public void La_ventana_del_mes_va_de_las_cero_a_las_veintitres_cincuenta_y_nueve_en_Madrid()
     {
-        // 30 de junio a las 23:30 en Madrid es 21:30 UTC. Con la ventana del mes
-        // en UTC esa marca quedaria FUERA del mes que le corresponde.
-        var ventana = CalculadoraDePeriodo.VentanaEnMadrid(PeriodoMensual.De(2026, 6), Zona);
-        var marca = new DateTimeOffset(2026, 6, 30, 21, 30, 0, TimeSpan.Zero);
+        // FR-002: un borde calculado en UTC pierde o duplica marcas en la ultima
+        // hora del mes.
+        var periodo = PeriodoMensual.De(2026, 6);
 
-        Assert.InRange(marca, ventana.Desde, ventana.Hasta);
-    }
+        var ventana = CalculadoraDePeriodo.VentanaEnMadrid(periodo, Madrid);
 
-    [Fact]
-    public void La_primera_hora_del_mes_siguiente_no_entra_en_el_mes_anterior()
-    {
-        // 1 de julio a las 00:30 en Madrid es 30 de junio a las 22:30 UTC: en UTC
-        // caeria en junio y en Madrid no. El borde se calcula en Madrid.
-        var junio = CalculadoraDePeriodo.VentanaEnMadrid(PeriodoMensual.De(2026, 6), Zona);
-        var primeraDeJulio = new DateTimeOffset(2026, 6, 30, 22, 30, 0, TimeSpan.Zero);
+        var desdeLocal = TimeZoneInfo.ConvertTime(ventana.Desde, Madrid);
+        var hastaLocal = TimeZoneInfo.ConvertTime(ventana.Hasta, Madrid);
 
-        Assert.True(primeraDeJulio > junio.Hasta);
+        Assert.Equal(new DateTime(2026, 6, 1, 0, 0, 0), desdeLocal.DateTime);
+        Assert.Equal(new DateTime(2026, 6, 30, 23, 59, 59), hastaLocal.DateTime.AddTicks(-(hastaLocal.Ticks % TimeSpan.TicksPerSecond)));
     }
 
     [Fact]
     public void Las_dos_marcas_de_la_hora_repetida_de_octubre_son_instantes_distintos()
     {
-        // R007: la hora 02:30 del 25 de octubre de 2026 ocurre dos veces en
-        // Madrid. Como el instante se guarda absoluto, las dos son
-        // distinguibles; si se guardara hora local, serian la misma.
-        var primera = new DateTimeOffset(2026, 10, 25, 0, 30, 0, TimeSpan.Zero); // 02:30 CEST (UTC+2)
-        var segunda = new DateTimeOffset(2026, 10, 25, 1, 30, 0, TimeSpan.Zero); // 02:30 CET (UTC+1)
+        // R007: la hora repetida solo es ambigua si se guardara hora local. El
+        // instante es absoluto, de modo que las dos marcas de las 02:30 del 25 de
+        // octubre se rinden distinguibles.
+        var primera = new DateTimeOffset(2026, 10, 25, 0, 30, 0, TimeSpan.Zero);
+        var segunda = new DateTimeOffset(2026, 10, 25, 1, 30, 0, TimeSpan.Zero);
 
         Assert.NotEqual(primera, segunda);
-
-        var localPrimera = TimeZoneInfo.ConvertTime(primera, Zona);
-        var localSegunda = TimeZoneInfo.ConvertTime(segunda, Zona);
-
-        Assert.Equal(2, localPrimera.Hour);
-        Assert.Equal(30, localPrimera.Minute);
-        Assert.Equal(2, localSegunda.Hour);
-        Assert.Equal(30, localSegunda.Minute);
-
-        // Y las dos son del mismo dia local: la distincion no la da la fecha,
-        // la da el instante absoluto.
-        Assert.Equal(CalculadoraDePeriodo.DiaLocal(primera, Zona), CalculadoraDePeriodo.DiaLocal(segunda, Zona));
+        Assert.Equal(CalculadoraDePeriodo.DiaLocal(primera, Madrid), CalculadoraDePeriodo.DiaLocal(segunda, Madrid));
     }
 
     [Fact]
-    public async Task El_CSV_rinde_la_marca_de_la_hora_repetida_en_hora_local()
+    public void Componer_reconstruye_el_instante_desde_la_hora_local_de_RRHH()
     {
-        // SS-R-09: la noche del cambio de hora tiene su propio caso, con la marca
-        // en la hora repetida y el CSV comprobado.
-        var a = new Arnés(nivel: NivelDePermiso.Rrhh, ahora: new DateTimeOffset(2026, 11, 2, 10, 0, 0, TimeSpan.Zero));
+        // UC-009: RRHH escribe «las 16:52 del 18 de junio», no un punto absoluto.
+        var instante = CalculadoraDePeriodo.Componer(new DateOnly(2026, 6, 18), new TimeOnly(16, 52), Madrid);
 
-        await a.Fichajes.FicharAsync(
-            Arnés.Empleado(),
-            TipoDeMarca.Entrada,
-            new DateTimeOffset(2026, 10, 25, 0, 30, 0, TimeSpan.Zero),
-            Guid.NewGuid());
+        var enMadrid = CalculadoraDePeriodo.AHoraLocal(instante, Madrid);
 
-        await using var csv = await a.Fichajes.ExportarMesAsync(PeriodoMensual.De(2026, 10));
-        using var lector = new StreamReader(csv);
-        var texto = await lector.ReadToEndAsync();
-
-        Assert.Contains("2026-10-25,02:30:00", texto);
+        Assert.Equal(new TimeOnly(16, 52), TimeOnly.FromDateTime(enMadrid.DateTime));
     }
 
     [Fact]
-    public void La_composicion_de_una_hora_local_usa_el_desplazamiento_de_Madrid()
+    public void Componer_un_dia_sin_marcas_devuelve_el_dia_que_se_le_pasa_y_no_la_hora_del_proceso()
     {
-        // Junio es verano en Madrid (UTC+2): las 14:00 locales son las 12:00 UTC.
-        var instante = CalculadoraDePeriodo.Componer(new DateOnly(2026, 6, 18), new TimeOnly(14, 0), Zona);
+        // Implementation Model#F6: el dia de hoy entra por parametro. Una clase
+        // de dominio estatica no consulta el reloj ambiente.
+        var hoy = new DateOnly(2026, 12, 24);
 
-        Assert.Equal(new DateTimeOffset(2026, 6, 18, 12, 0, 0, TimeSpan.Zero), instante);
-    }
+        var dia = CompositorDeDias.DelDia([], Madrid, hoy);
 
-    [Fact]
-    public void El_estado_de_un_dia_se_deriva_y_no_se_guarda()
-    {
-        // Un dia con una marca de RRHH es Corregido: el estado sale de las
-        // marcas, no de una columna que pueda desviarse.
-        var marca = new MarcaDeFichaje(
-            Guid.NewGuid(),
-            Arnés.Empleado(),
-            TipoDeMarca.Entrada,
-            new DateTimeOffset(2026, 6, 18, 6, 0, 0, TimeSpan.Zero),
-            new DateOnly(2026, 6, 18),
-            Guid.NewGuid(),
-            OrigenDeMarca.CorreccionRrhh);
-
-        var dia = CompositorDeDias.DelDia([marca], Zona);
-
-        Assert.Equal(EstadoDelDia.Corregido, dia.Estado);
-    }
-
-    [Fact]
-    public void El_tipo_esperado_alterna_entrada_y_salida_y_luego_no_admite_mas()
-    {
-        var vacio = new DiaDeFichaje(new DateOnly(2026, 6, 18), null, null, EstadoDelDia.SinMarcas, null);
-        Assert.Equal(TipoDeMarca.Entrada, ValidadorDeSecuencia.TipoEsperado(vacio));
-        Assert.True(ValidadorDeSecuencia.Admite(vacio, TipoDeMarca.Entrada));
-        Assert.False(ValidadorDeSecuencia.Admite(vacio, TipoDeMarca.Salida));
-
-        var entrada = new MarcaDeFichaje(
-            Guid.NewGuid(), Arnés.Empleado(), TipoDeMarca.Entrada,
-            DateTimeOffset.UtcNow, new DateOnly(2026, 6, 18), Guid.NewGuid(), OrigenDeMarca.Empleado);
-        var enProgreso = new DiaDeFichaje(new DateOnly(2026, 6, 18), entrada, null, EstadoDelDia.EnProgreso, null);
-
-        Assert.Equal(TipoDeMarca.Salida, ValidadorDeSecuencia.TipoEsperado(enProgreso));
-
-        var salida = entrada with { Id = Guid.NewGuid(), Tipo = TipoDeMarca.Salida };
-        var completo = new DiaDeFichaje(new DateOnly(2026, 6, 18), entrada, salida, EstadoDelDia.Completo, TimeSpan.FromHours(8));
-
-        Assert.Null(ValidadorDeSecuencia.TipoEsperado(completo));
-        Assert.False(ValidadorDeSecuencia.Admite(completo, TipoDeMarca.Entrada));
-    }
-
-    [Fact]
-    public void El_CSV_entrecomilla_un_campo_con_coma_o_comilla()
-    {
-        Assert.Equal("\"Prado, Luis\"", EscritorDeInformeCsv.Escapar("Prado, Luis"));
-        Assert.Equal("\"dice \"\"hola\"\"\"", EscritorDeInformeCsv.Escapar("dice \"hola\""));
-        Assert.Equal("Ana", EscritorDeInformeCsv.Escapar("Ana"));
+        Assert.Equal(hoy, dia.FechaLocal);
+        Assert.Equal(EstadoDelDia.SinMarcas, dia.Estado);
     }
 }

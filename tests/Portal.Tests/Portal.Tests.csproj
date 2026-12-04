@@ -6,6 +6,10 @@
     Corre en la CI alojada del proveedor SCM (CON-008) y nunca toca los sistemas
     reales: la sesion, el directorio y el almacen son sustitutos que CON-014
     manda al equipo construir y controlar.
+
+    Referencia Portal.Web porque la cola de reintento del fichaje (CLS-008) vive
+    en ese ensamblado y es el mecanismo que AC-005 mide: sin esa referencia el
+    caso no se puede ni intentar (CR #5).
   -->
 
   <PropertyGroup>
@@ -16,6 +20,10 @@
     <IsTestProject>true</IsTestProject>
     <RootNamespace>Portal.Tests</RootNamespace>
   </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
@@ -30,6 +38,8 @@
     <ProjectReference Include="..\..\src\Portal.Directory\Portal.Directory.csproj" />
     <ProjectReference Include="..\..\src\Portal.Audit\Portal.Audit.csproj" />
     <ProjectReference Include="..\..\src\Portal.Identity\Portal.Identity.csproj" />
+    <ProjectReference Include="..\..\src\Portal.News\Portal.News.csproj" />
+    <ProjectReference Include="..\..\src\Portal.Web\Portal.Web.csproj" />
   </ItemGroup>
 
 </Project>
