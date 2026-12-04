@@ -228,19 +228,6 @@ Se referencian por ruta y propietario. Qué contienen y en qué estado están es
 
 La plantilla de cada artefacto es el **esqueleto canónico de secciones que el registro de artefactos devuelve a su propietario**: se escribe en ese orden y no se añade ninguna sección fuera de él. No se mantienen ficheros de plantilla aparte, para que no existan dos versiones de la misma estructura.
 
-### Artefactos OPTIONAL: por qué ninguno se produce
-
-Los seis se reevalúan cada iteración contra su condición, y esta iteración los reevaluó contra los **artefactos persistidos**, no contra el veredicto de Inception. La sección «Optional Artifact Triggers» lleva el detalle y el registro lleva el conjunto vacío.
-
-| OPTIONAL | Qué lo habría disparado | Por qué no se produce, con el hecho verificado |
-|---|---|---|
-| Glossary | Vocabulario especialista validado por el stakeholder | Los tres términos con nombre propio que el compromiso de apertura obligaba a recomprobar están definidos en el alcance declarado sin una ronda de validación de vocabulario: la categoría del trabajador con sus cuatro valores y la posibilidad de quedar vacía (FR-010), la noticia destacada como bandera manual que puede no existir (FR-005, FR-008) y los estados del día de fichaje (FR-001, FR-003, NFR-003). |
-| Architectural Proof-of-Concept | Elaboration **y** un riesgo técnico que exija validación empírica | La condición de fase se cumple; la de riesgo no. Ninguno de los ocho riesgos del Risk List pide un prototipo desechable: R001 se ejerce contra el directorio sustituto con puesto y extensión vacíos, R004 se corrige en configuración, y R005, R006, R007 y R008 se evitan en el Design Model y en la disciplina de traza. Un PoC aquí no retiraría la causa de ninguno. |
-| Data Model | Sistema centrado en datos, **o** más de 10 entidades, **o** migración en alcance | **Recontado sobre el Design Model persistido**: cinco clases de entidad se persisten (`ACL-012`, `ACL-016`, `ACL-020`, `ACL-021`, `ACL-022`) y siete se componen o proyectan en lectura. Cinco no supera diez, el sistema no es centrado en datos y no hay migración (CON-018). |
-| Deployment Model | Elaboration **y** topología distribuida o multi-nodo, **o** multi-entorno no trivial | La condición de fase se cumple; la de topología no. El SAD ya declara la vista de despliegue con sus dos tablas —qué se despliega en cada nodo y qué claves de configuración existen— y un **único entorno en ejecución**: sin balanceador, sin clúster, sin réplica y sin preproducción con topología distinta. |
-| User-Interface Prototype | UX crítica, **o** complejidad de UI que exija validación previa | La capa visual y su estructura están fijadas por un diseño a medida con autoridad (CON-019). Un prototipo duplicaría un artefacto ya obligatorio en lugar de reducir un riesgo abierto, y ningún riesgo declarado es de UI. |
-| Test Plan | Entrega formal, auditoría regulatoria o reporte contractual de pruebas | NFR-003 exige trazabilidad de auditoría de las acciones del portal, no del proceso de prueba. No hay entrega formal, contrato de pruebas ni auditoría regulatoria. |
-
 ### Artefactos OPTIONAL: ninguno se produce
 
 Los seis OPTIONAL no se producen en esta iteración. La condición de cada uno, el hecho concreto que la evalúa y el veredicto están en **«Optional Artifact Triggers»**, que es la única tabla de este documento que los enumera; el registro del Process Engineer lleva el conjunto vacío y es lo que leen los roles que generan OPTIONAL.
