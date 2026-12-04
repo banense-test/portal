@@ -1870,6 +1870,330 @@ end note
 
 **La consecuencia que el Implementer no puede saltarse.** `CLS-027` no abre su propia transacción. Escribe sobre la unidad de trabajo que le pasa el subsistema de dominio que lo invoca, y por eso la acción auditada y su rastro son atómicos (`SS-R-08`). Un `ServicioDeAuditoria` que se abriera su transacción compilaría, pasaría la prueba de camino feliz y rompería la propiedad que `ADR-004` fijó en cuanto la segunda escritura fallara.
 
+### Las dos entidades del portal que solo el esquema toca
+
+```plantuml
+@startuml
+title Las dos entidades que se persisten y no tienen regla propia - solo su forma y su clave (CON-012, ADR-005)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Portal.Clockings «COMP-004»" {
+  class "CLS-046 MarcaDeFichaje" as M <<entity>> {
+    + Id : Guid
+    + Empleado : IdDeAd
+    + Tipo : TipoDeMarca
+    + InstantePulsacion : DateTimeOffset
+    + ClaveIdempotencia : Guid
+    + Origen : OrigenDeMarca
+    + IdRegistroCorreccion : Guid?
+  }
+}
+
+package "Portal.Directory «COMP-003»" {
+  class "CLS-047 CategoriaDelTrabajador" as C <<entity>> {
+    + Empleado : IdDeAd
+    + Categoria : CategoriaDeTrabajador?
+  }
+}
+
+enum "TipoDeMarca" as T {
+  Entrada
+  Salida
+}
+
+enum "OrigenDeMarca" as O {
+  Empleado
+  CorreccionRrhh
+}
+
+enum "CategoriaDeTrabajador" as CT {
+  TiempoCompleto
+  TiempoParcial
+  Contratista
+  Becario
+}
+
+M --> T
+M --> O
+C --> CT
+
+note bottom of M
+  Origen separa la marca del empleado de la que
+  inserto RRHH, y es lo que deja derivar el estado
+  «Corregido» de un dia sin guardarlo. Clave
+  unica: es la unica propiedad que hace que un
+  reintento no cree una segunda marca.
+end note
+
+note bottom of C
+  Dos columnas y nada mas: el identificador de AD
+  y la categoria. Categoria admite nulo porque
+  FR-010 permite dejarla vacia, y vacia es nulo y
+  no cadena vacia.
+end note
+
+note as N1
+  Estas dos clases no tienen operacion: son las
+  entidades que el esquema persiste y su unica
+  regla es la de su clave y sus indices, que viven
+  en CLS-036 y CLS-038. Toda la logica que las
+  toca esta en los servicios y en las clases sin
+  estado de su paquete.
+end note
+@enduml
+```
+
+### Portal.Persistence — el contexto, los repositorios y los dos índices
+
+```plantuml
+@startuml
+title Portal.Persistence - contexto, unidad de trabajo, repositorios y los dos indices unicos (ADR-005, ADR-003, ADR-006)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Contexto de datos - un contexto por peticion, ninguno compartido" {
+  class "CLS-030 ContextoDelPortal\n: DbContext" as D <<persistence>> {
+    + MarcasDeFichaje : DbSet<MarcaDeFichaje>
+    + Noticias : DbSet<Noticia>
+    + Categorias : DbSet<CategoriaDelTrabajador>
+    + RegistrosDeAccion : DbSet<RegistroDeAccion>
+    + Correcciones : DbSet<RegistroDeCorreccionDeFichaje>
+    # OnModelCreating(builder : ModelBuilder) : void
+  }
+
+  class "CLS-031 UnidadDeTrabajo\nimplementa INT-006" as U <<persistence>> {
+    - contexto : ContextoDelPortal
+    + EjecutarAsync(trabajo : Func<CancellationToken, Task<T>>, ct) : Task<T>
+  }
+}
+
+package "Repositorios - cuatro, uno por agregado" {
+  class "CLS-032 RepositorioDeMarcas\nimplementa INT-007" as RM <<persistence>> {
+    - contexto : ContextoDelPortal
+    + InsertarSiNoExisteAsync(marca : MarcaDeFichaje, ct) : Task<MarcaDeFichaje>
+    + PorClaveAsync(clave : Guid, ct) : Task<MarcaDeFichaje?>
+    + DelPeriodoAsync(empleado : IdDeAd, desde : DateTimeOffset, hasta : DateTimeOffset, ct) : Task<IReadOnlyList<MarcaDeFichaje>>
+    + UltimaDelDiaAsync(empleado : IdDeAd, desde : DateTimeOffset, hasta : DateTimeOffset, ct) : Task<MarcaDeFichaje?>
+    + PorIdAsync(id : Guid, ct) : Task<MarcaDeFichaje?>
+    + SustituirAsync(marca : MarcaDeFichaje, ct) : Task
+  }
+
+  class "CLS-033 RepositorioDeNoticias\nimplementa INT-008" as RN <<persistence>> {
+    - contexto : ContextoDelPortal
+    + PublicadasAsync(categoria : CategoriaDeNoticia?, ct) : Task<IReadOnlyList<Noticia>>
+    + DestacadaAsync(ct) : Task<Noticia?>
+    + PorIdAsync(id : Guid, ct) : Task<Noticia?>
+    + AgregarAsync(noticia : Noticia, ct) : Task
+    + GuardarAsync(noticia : Noticia, ct) : Task
+    + RetirarDestacadoAsync(excepto : Guid?, ct) : Task
+  }
+
+  class "CLS-034 RepositorioDeCategorias\nimplementa INT-009" as RC <<persistence>> {
+    - contexto : ContextoDelPortal
+    + PorEmpleadosAsync(empleados : IReadOnlyCollection<IdDeAd>, ct) : Task<IReadOnlyDictionary<IdDeAd, CategoriaDeTrabajador>>
+    + GuardarAsync(categoria : CategoriaDelTrabajador, ct) : Task
+    + BorrarAsync(empleado : IdDeAd, ct) : Task
+  }
+
+  class "CLS-035 RepositorioDeAuditoria\nimplementa INT-010" as RA <<persistence>> {
+    - contexto : ContextoDelPortal
+    + AgregarAccionAsync(registro : RegistroDeAccion, ct) : Task
+    + AgregarCorreccionDeFichajeAsync(registro : RegistroDeCorreccionDeFichaje, ct) : Task
+  }
+}
+
+package "Configuracion del esquema - donde viven los dos indices unicos" {
+  class "CLS-036 MapaDeMarcaDeFichaje" as MM <<persistence>> {
+    + {static} Configurar(builder : EntityTypeBuilder<MarcaDeFichaje>) : void
+  }
+  class "CLS-037 MapaDeNoticia" as MNO <<persistence>> {
+    + {static} Configurar(builder : EntityTypeBuilder<Noticia>) : void
+  }
+  class "CLS-038 MapaDeCategoriaDelTrabajador" as MCA <<persistence>> {
+    + {static} Configurar(builder : EntityTypeBuilder<CategoriaDelTrabajador>) : void
+  }
+  class "CLS-039 MapaDeAuditoria" as MAU <<persistence>> {
+    + {static} ConfigurarAccion(builder : EntityTypeBuilder<RegistroDeAccion>) : void
+    + {static} ConfigurarCorreccion(builder : EntityTypeBuilder<RegistroDeCorreccionDeFichaje>) : void
+  }
+}
+
+U ..> D : envuelve su DbContext
+RM ..> D
+RN ..> D
+RC ..> D
+RA ..> D
+D ..> MM : aplica
+D ..> MNO : aplica
+D ..> MCA : aplica
+D ..> MAU : aplica
+
+note bottom of RM
+  InsertarSiNoExisteAsync ejecuta
+  INSERT ... ON CONFLICT (clave_idempotencia)
+  DO NOTHING y despues relee: devuelve la marca
+  guardada tanto si inserto como si no. El arbitro
+  es el indice unico y no el proceso, asi que un
+  reinicio entre el corte y el reintento no cambia
+  el desenlace (ADR-003, AC-005).
+end note
+
+note bottom of MM
+  Indice unico sobre ClaveIdempotencia, y la
+  columna del instante mapeada a timestamptz. Son
+  las dos propiedades que retiran R005 y R007 en el
+  esquema y no en la prosa.
+end note
+
+note bottom of MNO
+  Indice unico PARCIAL sobre Destacada con
+  predicado destacada = true: «como mucho un
+  banner» se cumple en la base y no en la pantalla
+  (ADR-006, SS-U-09). Sin el, dos administradores
+  a la vez dejarian dos banderas.
+end note
+
+note bottom of MCA
+  Clave primaria sobre IdEmpleadoAd. Es la unica
+  tabla que toca a una persona y tiene dos
+  columnas: su id de AD y su categoria (CON-012).
+  No hay tabla de empleados.
+end note
+
+note bottom of U
+  Abre la transaccion y la confirma; el trabajo que
+  recibe es el que escribe la accion auditada y su
+  rastro. La abre el subsistema de dominio que la
+  pide y nunca la capa visual (ADR-004, SS-R-08).
+end note
+
+note right of D
+  Un contexto por peticion y ninguna instancia
+  compartida: no hay estado de sesion que invalidar
+  (NFR-002). Endurecimiento de la regla 4: ningun
+  modulo de dominio referencia este paquete; consume
+  INT-006 a INT-010 de Portal.Contracts y el
+  compilador impide la clase concreta.
+end note
+@enduml
+```
+
+### Máquinas de estado de las dos entidades con ciclo de vida
+
+Dos clases tienen más de tres estados distintos y por eso llevan máquina de estado: `CLS-026 Noticia`, cuya combinación de dos banderas es lo que el actor ve y lo que `ADR-006` restringe, y `DiaDeFichaje`, cuyo estado se deriva y no se guarda.
+
+```plantuml
+@startuml
+title CLS-026 Noticia - los cuatro estados visibles de la combinacion de sus dos banderas (FR-004 a FR-008, ADR-006, SS-F-10)
+skinparam shadowing false
+skinparam stateBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> NoExiste
+state "NoExiste" as NoExiste
+state "Publicada\npublicada = true\ndestacada = false" as Publicada
+state "PublicadaYDestacada\npublicada = true\ndestacada = true" as Destacada
+state "Despublicada\npublicada = false\ndestacada = false" as Despublicada
+
+NoExiste --> Publicada : PublicarAsync\nbandera = false
+NoExiste --> Destacada : PublicarAsync\nbandera = true\nretira la anterior
+
+Publicada --> Destacada : EditarAsync\nbandera = true
+Destacada --> Publicada : EditarAsync\nbandera = false
+
+Publicada --> Publicada : EditarAsync\nmismo valor de bandera
+Destacada --> Destacada : EditarAsync\nmismo valor de bandera
+
+Publicada --> Despublicada : DespublicarAsync
+Destacada --> Despublicada : DespublicarAsync\nel banner desaparece
+Despublicada --> [*]
+
+note right of Destacada
+  Como mucho una noticia en este estado: lo impone el
+  indice unico parcial sobre destacada = true
+  (CLS-037). Marcar retira la bandera de la anterior
+  en la misma transaccion.
+end note
+
+note bottom of Publicada
+  Toda edicion, cambie o no de estado, deja un
+  RegistroDeAccion propio: tres ediciones, tres
+  registros (FR-006). El estado no lo registra, el
+  rastro si.
+end note
+
+note bottom of Despublicada
+  Estado terminal. No hay transicion de vuelta
+  —el alcance no declara republicar—, no hay
+  borrado fisico y no hay purga (FR-007, SS-F-10).
+  Despublicar una ya despublicada no produce un
+  segundo registro.
+end note
+
+note as N1
+  Son dos banderas y no un enum de cinco valores
+  porque «destacada» es independiente de
+  «publicada»: despublicar la destacada deja el
+  banner fuera y no promociona ninguna otra
+  (SS-F-12).
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title DiaDeFichaje - estado derivado al componer, nunca guardado (FR-001, SS-F-08, CON-022)
+skinparam shadowing false
+skinparam stateBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> SinMarcas
+state "SinMarcas\nsin entrada ni salida" as SinMarcas
+state "EnProgreso\nentrada sin salida" as EnProgreso
+state "Completo\nentrada y salida" as Completo
+state "Corregido\nRRHH corrigio o inserto una marca" as Corregido
+
+SinMarcas --> EnProgreso : FicharAsync(Entrada)\no correccion de RRHH
+EnProgreso --> Completo : FicharAsync(Salida)\no correccion de RRHH
+SinMarcas --> Completo : CorreccionAsync inserta\nlas dos marcas
+EnProgreso --> Corregido : CorregirAsync\ninserta la salida que faltaba
+Completo --> Corregido : CorregirAsync\nsustituye una marca existente
+Corregido --> Corregido : CorregirAsync\notra correccion
+
+note bottom of Corregido
+  Corregido no es un cuarto valor guardado: se deriva
+  de que alguna de las marcas del dia tenga
+  Origen = CorreccionRrhh. Ninguna columna guarda el
+  estado del dia, y por eso una correccion no puede
+  dejarlo desviado.
+end note
+
+note right of EnProgreso
+  Pasados los 5 minutos de reintento el portal NO
+  rellena la salida (SS-R-10, CON-022): el dia se
+  queda en progreso hasta que RRHH lo corrija con
+  UC-009. Un dia incompleto tiene dueno, y es RRHH.
+end note
+
+note as N1
+  Un dia nunca cruza la medianoche y un par de marcas
+  es de un solo dia: la fecha local se calcula en
+  Europe/Madrid al componer (CLS-013), no se guarda.
+  La maquina no tiene transicion de vuelta a
+  SinMarcas: una marca no se borra, se corrige.
+end note
+@enduml
+```
+
 ## Boundary Classes and Navigation Map
 La navegación del portal y los patrones de interfaz que todo rol implementa. Esta sección es el artefacto de coordinación de la capa visual: el Designer detalla las clases contra él, el Implementer construye contra él y el Technical Writer documenta contra él. Un patrón se publica una vez y no se re-publica cada iteración mientras no aparezca uno nuevo.
 
