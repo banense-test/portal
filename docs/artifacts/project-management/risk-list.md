@@ -296,6 +296,16 @@ El caso de prueba de la noche del cambio de hora —dos marcas en la hora repeti
 - **Señal de disparo:** una clase de entidad modificada sin que sus aristas de traza se recorran, o una tabla del Design Model que no coincida con la decisión que la fija.
 - **Por qué es Moderate y no Significant:** exposición 8. El defecto de lectura cruzada produce trabajo extra dentro de la misma iteración —su dueño lo corrige en su turno siguiente— y no retrasa el hito por sí solo; lo que lo convertiría en Major es dejarlo abierto al cierre, y eso es lo que la evitación impide.
 
+### R009 — El arnés de prueba de la fase no está en pie · DISPARO OBSERVADO
+
+- **Estrategia:** evitar. El mecanismo está entero dentro del control del equipo: el arnés se construye contra sustitutos que el propio equipo configura (CON-014) y nadie de fuera tiene que entregarlo. No se acepta y no se invoca la concesión de STK-001.
+- **Estado: la señal de disparo se cumplió en Elaboration iteración 1.** Lo que sigue no es una previsión, es lo que ocurrió: la rama de integración `iteration/E1` no registró ninguna ejecución de CI, no había ningún proyecto bajo `tests/`, y el emisor OIDC de prueba y el directorio de prueba no existían en el árbol integrado. Como el incremento no llegó a la rama de integración, el arnés no tuvo árbol que probar.
+- **La evitación no se produjo.** Nombraba la etapa **Integrator — Architecture Build** de esta iteración. Esa etapa produjo el build, y el build no bastó: las tres piezas del arnés no se levantaron, y el disparo que la propia ficha definía —«la CI compila un árbol sin proyecto de prueba»— se cumplió literalmente.
+- **La contingencia se aplicó, y aplicarla bien no cierra el riesgo.** La prueba se declaró **bloqueada** y se escaló en el mismo turno al Integrator; no se declaró ejecutada y no se sustituyó por una lectura del código. El hito no se sancionó sobre una prueba que no se ejecutó. Eso es la contingencia haciendo su trabajo, no la evitación teniendo éxito.
+- **Qué cambia en la ficha, y qué no.** Cambia el tiempo verbal y el estado: la evitación se describe en pasado y su resultado se anota. **No cambia la magnitud:** probabilidad 3, impacto 3, exposición 9, Significant, porque esos valores describen el hecho y una reclasificación no aportaría información que el estado no dé ya. Tampoco cambia el propietario ni la estrategia: el riesgo sigue siendo del equipo y se sigue evitando.
+- **Evitación, para la iteración que corre:** el arnés se levanta como **condición de entrada de la prueba, no como tarea de ella**. El proyecto de prueba que la CI ejecute, el emisor OIDC de prueba y el directorio de prueba con huecos se producen antes de que el Tester intente nada, y el incremento se integra antes de que la puerta de revisión de código lo admita. La condición de salida es que la prueba de arquitectura se ejecute y su resultado conste, no que las piezas existan.
+- **Por qué su magnitud es Significant y por qué no la acepta el stakeholder:** exposición 9, porque sin arnés el incremento de la fase no es verificable y eso retrasa el hito una iteración que la fase ya planifica —que es exactamente lo que ocurrió—. No se acepta porque el equipo lo evita; la concesión de STK-001 no se invoca para un riesgo que el equipo puede eliminar.
+
 ## Traceability
 
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
