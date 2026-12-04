@@ -304,8 +304,9 @@ Una línea por cada criterio de salida que el Iteration Plan de esta iteración 
 **Ninguna marca abierta desde este rol.** La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión del stakeholder: no se decide, no condiciona ningún caso de uso y no se eleva a Change Request. Ningún `[SCOPE_QUESTION]`, ningún `[DERIVED]` y ningún `[ASSUMPTION]` sobre alcance, presupuesto, seguridad, frontera de integración o residencia de datos queda pendiente en los artefactos de este rol.
 
 ## Rework Required
-
 **Diecinueve claves abiertas y cinco Change Request: veinticuatro piezas de trabajo, cada una con su dueño.** La orden del stakeholder es corregirlas todas antes de volver a pedir el paso a otra fase, así que las diecinueve —Major y Minor— son alcance obligatorio de Elaboration It-2.
+
+**Las tres claves de este rol están cerradas, y la cuarta que lo alcanza tiene dueño ajeno.** `Iteration Plan#F3` —dos listas de criterios de LCA— la cierra este plan con una sola lista de seis criterios, cada uno con dueño, ítem y evidencia. `Iteration Plan#F4` —el ancla de gasto sumada dos veces— la cierra §«Gasto y relojes» con un único registro de fase como ancla y la explicación de por qué los dos registros de Inception no se suman. `Risk List#F1` y `Risk List#F3` las cierra el Risk List: el recuento por banda se cuenta sobre la tabla contra la escala, y R009 se describe sobre el disparo observado. `Software Architecture Document#F6` es del Software Architect y tiene ítem propio —el 14— en el plan de It-2, con `Test Case#F1` —ítem 15— por la misma razón: las dos eran las únicas claves que el plan anterior dejó sin fila que las ejecutara, y eso está registrado como R011 con su evitación aplicada.
 
 ```plantuml
 @startuml
@@ -323,7 +324,7 @@ package "System Analyst y Designer - la traza" {
     retiene_la_puerta : si
   }
   class "Design Model F1 - Major" as D1 {
-    ajuste : registrar CON-006 e CON-012 hacia INT-011
+    ajuste : registrar CON-006 y CON-012 hacia INT-011
     razon : es el puerto que hace verificable que no hay copia local
     retiene_la_puerta : si
   }
@@ -341,8 +342,9 @@ package "Implementer y Software Architect - el codigo" {
   class "Implementation Model F5 - Major" as I3 {
     ajuste : cola de reintento con enviador inyectable y sus tres situaciones
   }
-  class "Implementation Model F6 a F8 - Minor" as I4 {
-    ajuste : reloj inyectable, conversion fuera de la vista, almacen sin singleton
+  class "Implementation Model F6 a F9 - Minor" as I4 {
+    ajuste : reloj inyectable, conversion fuera de la vista, almacen sin singleton,
+             UC-010 sin adelantar mas
   }
 }
 
@@ -354,32 +356,30 @@ package "Integrator" {
 
 package "Test" {
   class "Test Evaluation Summary F2 - Minor" as TM1 {
-    ajuste : retirar la frase que relata la correccion anterior
+    ajuste : enunciar la propiedad de las filas en presente
   }
   class "Test Case F1 - Minor" as TD1 {
-    ajuste : registrar la arista Tests de AC-001
+    ajuste : registrar la arista Tests de AC-001 - item 15
   }
 }
 
-package "Project Manager - este rol, corregido en este turno" {
+package "Project Manager - este rol, cerrado" {
   class "Iteration Plan F3 - Major" as P1 {
-    ajuste : una sola lista de seis criterios de LCA, con dueno y evidencia
-    estado : aplicado
+    ajuste : una sola lista de seis criterios de LCA, con dueno, item y evidencia
   }
   class "Iteration Plan F4 - Minor" as P2 {
     ajuste : el ancla es un registro de fase, no la suma de dos
-    estado : aplicado
   }
   class "Risk List F1 y F3 - Minor" as P3 {
     ajuste : recuento por banda contra la escala, y R009 sobre el disparo observado
-    estado : aplicado
   }
 }
 
-package "Ajeno a este rol" {
+package "Ajeno a este rol, con item propio" {
   class "Software Architecture Document F6 - Minor" as A2 {
-    ajuste : las dos tablas de riesgo enumeran R009 y R010
+    ajuste : las dos tablas de riesgo enumeran R009 a R012
     dueno : Software Architect
+    item : 14
   }
 }
 
@@ -397,9 +397,10 @@ IN1 --> LIM
 P1 --> LIM
 A2 --> LIM
 
-note bottom of P1
-  La correccion de un hallazgo propio no se difiere a la
-  iteracion siguiente: el plan es el artefacto de este rol.
+note bottom of TD1
+  Las dos claves que el plan anterior dejo sin item son F6 del SAD y
+  F1 del Test Case: las dos tienen ahora fila propia, y por eso el
+  criterio E1 puede afirmar el cierre del ledger entero.
 end note
 
 note bottom of LIM
@@ -420,17 +421,18 @@ end note
 | `Implementation Model#F3` | Major | Implementation Model | Software Architect · Implementer | El nivel de permiso se resuelve desde una cabecera que escribe el cliente: con una cabecera, cualquiera alcanza el nivel RRHH | Ítems 1 y 3 · CR #4 |
 | `Implementation Model#F4` | Major | Implementation Model | Implementer | Nombres de atributo de AD literales en código y arranque que no falla con configuración obligatoria ausente | Ítem 3 |
 | `Implementation Model#F5` | Major | Implementation Model | Implementer | La cola de reintento vive en el `.cshtml` sin prueba; cuatro clases de producción sin prueba propia | Ítem 4 · CR #5 |
-| `Iteration Plan#F3` | Major | Iteration Plan | Project Manager | Dos listas de criterios de LCA, cinco en el plan y seis en el SAD, sin dueño ni evidencia los dos huérfanos | **Corregido en este turno** |
-| `Risk List#F1` | Minor | Risk List | Project Manager | El recuento por banda decía cuatro Significant donde la tabla da cinco | **Corregido en este turno** |
-| `Risk List#F3` | Minor | Risk List | Project Manager | R009 descrito en futuro con su disparo ya cumplido | **Corregido en este turno** |
-| `Iteration Plan#F4` | Minor | Iteration Plan | Project Manager | El ancla de gasto sumaba dos registros de la misma fase | **Corregido en este turno** |
-| `Software Architecture Document#F6` | Minor | Software Architecture Document | Software Architect | Sus dos tablas de riesgo enumeran ocho riesgos y el registro declara diez: faltan R009 y R010 | It-2 |
-| `Test Evaluation Summary#F2` | Minor | Test Evaluation Summary | Test Manager | Persiste una frase que relata la corrección anterior del propio documento | Ítem 10 |
-| `Test Case#F1` | Minor | Test Case | Test Designer | AC-001 no tiene ninguna arista `Tests` y los otros cuatro criterios sí | It-2 |
+| `Iteration Plan#F3` | Major | Iteration Plan | Project Manager | Dos listas de criterios de LCA, cinco en el plan y seis en el SAD, sin dueño ni evidencia los dos huérfanos | **Cerrada** — seis criterios con dueño, ítem y evidencia |
+| `Risk List#F1` | Minor | Risk List | Project Manager | El recuento por banda decía cuatro Significant donde la tabla da cinco | **Cerrada** — seis Significant y cuatro Moderate, contados sobre la tabla |
+| `Risk List#F3` | Minor | Risk List | Project Manager | R009 descrito en futuro con su disparo ya cumplido | **Cerrada** — R009 y R011 sobre su disparo observado |
+| `Iteration Plan#F4` | Minor | Iteration Plan | Project Manager | El ancla de gasto sumaba dos registros de la misma fase | **Cerrada** — un solo registro de fase como ancla |
+| `Software Architecture Document#F6` | Minor | Software Architecture Document | Software Architect | Sus dos tablas de riesgo enumeran ocho riesgos y el registro declara doce: faltan R009 a R012 | Ítem 14 |
+| `Test Evaluation Summary#F2` | Minor | Test Evaluation Summary | Test Manager | Persiste una sección que relata la corrección anterior del propio documento | Ítem 10 |
+| `Test Case#F1` | Minor | Test Case | Test Designer | AC-001 no tiene ninguna arista `Tests` y los otros cuatro criterios sí | Ítem 15 |
 | `Implementation Model#F6` a `#F9` | Minor | Implementation Model | Implementer | Reloj ambiente en una clase de dominio estática; la vista convierte instantes; almacén singleton compartido; UC-010 adelantado sobre el plan | Ítem 3 |
 
 **Las cinco Change Request son trabajo admitido que espera a su dueño.** #3 —la CI en verde sin ejecutar pruebas— la ejecuta el Integrator; #5, #6 y #7 —el reintento sin punto de costura, la acotación por dueño solo en la capa visual y la categoría sin comprobar existencia en AD— las ejecuta el Implementer; #4 —la identidad resuelta desde una cabecera— espera el dictamen del Software Architect antes de que nadie implemente, porque un rol que lea esa fila y empiece a implementar estaría re-deciendo arquitectura.
 
 **Ninguna de las diecinueve claves ni de las cinco CR toca una línea de alcance declarado, presupuesto, seguridad como decisión de política, frontera de integración ni residencia de datos.** Es la condición que la concesión de riesgos de STK-001 pone al tratamiento: nunca recortar ni aplazar alcance declarado. Y es la razón por la que el rework entra como trabajo planificado de la fase y no como petición de cambio de alcance.
 
-**Lo que este documento no hace.** No declara el hito: el veredicto es del ReviewCoordinator y es «LCA: se requiere iteración». No cierra la fase: el stakeholder no la ha sancionado. No declara verificado ningún criterio de aceptación: ninguno se ejecutó. No compensa la ausencia de prueba con una cifra. Y no propone más agentes ni más paralelismo como remedio: el remedio es Elaboration It-2 con el ledger cerrado, y si no basta, otra iteración.
+**Lo que este documento no hace.** No declara el hito: el veredicto es del ReviewCoordinator y es «LCA: se requiere iteración». No cierra la fase: el stakeholder no la ha sancionado. No declara verificado ningún criterio de aceptación: ninguno se ejecutó. No compensa la ausencia de prueba con una cifra. Y no propone más agentes ni más paralelismo como remedio: el remedio es Elaboration It-2 con el ledger cerrado y con cada clave cubierta por un ítem, y si no basta, otra iteración.
+
