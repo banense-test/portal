@@ -1239,6 +1239,150 @@ No se registra ningún hallazgo sobre el Software Architecture Document por su c
 
 Sin defecto de esta lente. Las nueve categorías FURPS+ están cubiertas, todo umbral que un caso de uso o un criterio de aceptación consume tiene punto de medida o ausencia declarada como tal, y SS-F-08 fija la lectura de NFR-003 sobre la que se contrastan los casos de uso y contra la que la arquitectura construye COMP-004 y COMP-006.
 
+### Business Reviewer lens
+<!-- review: Elaboration I2 -->
+
+<!-- review: Elaboration I2 -->
+
+**Hallazgos de esta lente en esta iteración: 0 Critical, 0 Major, 1 Minor, 0 Info.** Los cinco candidatos que se examinaron y no son defecto constan más abajo con su razón escrita, para que el silencio no se lea como falta de inspección.
+
+```plantuml
+@startuml
+title Distribucion de defectos - lente de negocio, LCA Elaboracion iteracion 2
+skinparam shadowing false
+skinparam objectBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+object "CRITICAL 0" as CRI
+object "MAJOR 0" as MAJ
+object "MINOR 1" as MIN
+object "INFO 0" as INF
+
+object "Use-Case Model\nF1 · Minor · contained-defect\nla razon de volatilidad de UC-002 y UC-005\nacredita una ampliacion del catalogo que\nSS-F-09 niega" as A1
+
+object "SIN DEFECTO DE ESTA LENTE" as CLEAN {
+  Development Case
+  Vision
+  Supplementary Specification
+  Glossary — no producido
+  BUC, trabajadores y entidades — no existen
+}
+
+CRI --> MAJ : ninguno escala al stakeholder
+MAJ --> MIN
+MIN --> A1
+A1 --> CLEAN : el defecto es de la columna,\nno del modelo de casos de uso
+
+note right of A1
+  El nivel Medium de las dos filas se sostiene;
+  lo que no se sostiene es la razon escrita, que
+  es lo que el Designer lee.
+end note
+
+note bottom of CLEAN
+  Un artefacto limpio desde una lente no emite
+  hallazgo: consta por ausencia de defecto, no
+  por omision de inspeccion.
+end note
+@enduml
+```
+
+#### Use-Case Model
+
+`Use-Case Model#F1` — Minor, criterio `contained-defect`. Dos filas de la columna «Volatilidad» de la tabla de casos de uso justifican su nivel con una capacidad que el alcance declarado niega. UC-002 dice «Medium — el catálogo de categorías es un dato de presentación que RRHH podría ampliar»; UC-005 dice «Medium — el catálogo de categorías y el conjunto de campos del formulario los fija el diseño a medida», lo que atribuye al diseño lo que SS-F-09 fija al alcance.
+
+La Supplementary Specification dice lo contrario en su sección «Validación del contenido de una noticia»: «El catálogo de categorías es un conjunto cerrado y sus cuatro valores los fija el diseño a medida… Un quinto valor no lo puede añadir el equipo ni RRHH desde la pantalla: es un cambio de alcance y lo decide el stakeholder». Y en «Categoría del trabajador» repite que el conjunto de valores «no se amplía por iniciativa del equipo: un valor nuevo es un cambio de alcance, no una decisión de diseño». Las dos afirmaciones no pueden ser ciertas a la vez.
+
+El nivel Medium de las dos filas no es lo que se discute: lo que está mal es la razón escrita, y la razón es lo que el Designer lee cuando la columna le dice qué debe mantener separable. Una justificación que dice que RRHH podría ampliar el catálogo invita a construir la superficie de ampliación, que es precisamente la capacidad que el alcance excluye. No se registra como `consumed-defect` porque el nivel sigue siendo defendible sin esa razón y no consta que el Design Model haya construido sobre ella.
+
+**Remediación.** Sustituir la razón de las dos filas por la que el alcance sostiene. En UC-002: el catálogo es un conjunto cerrado que fija el diseño a medida (CON-019) y un quinto valor es un cambio de alcance decidido por el stakeholder; lo que varía entre clientes no es quién puede ampliarlo sino cuáles son sus valores. En UC-005: el catálogo y el conjunto de campos del formulario los fija el diseño a medida (CON-019) y no la regla de publicación, sin añadir que el diseño pueda delegar la ampliación en nadie. Añadir en las dos filas la cita de SS-F-09, que es la regla que cierra el catálogo. Dueño: **System Analyst**. No retiene la puerta.
+
+#### Supplementary Specification
+
+Sin defecto de esta lente. Las nueve categorías FURPS+ están cubiertas y ninguna queda de negocio. `SS-F-08` fija la lectura de NFR-003 sobre la que se contrastan los casos de uso —el fichaje del empleado no es acción auditada, la marca es su propio registro— y es la regla de negocio declarada mejor anclada del baseline: identificador propio, origen citado (NFR-003, CON-021, FR-003), anclaje en las dos operaciones de COMP-006 y condición verificable por la lente de prueba. `SS-F-14` y `SS-F-15` cierran los dos desenlaces que el requisito declaraba y el flujo no: los dos rechazos de la asignación de categoría y dónde es observable que el nivel «empleado» acota. `SS-R-10` fija lo que el portal **no** hace con la marca que falta, y deja sin decidir el estado de la pantalla siguiente, que es el comportamiento correcto: la pregunta fuera de ciclo no se convierte en requisito.
+
+#### Vision
+
+Sin defecto de esta lente. Cubre los doce requisitos declarados y las cinco reglas de negocio sin añadir alcance, y su `Document Control` es materia de la lente técnica —`Vision#F1` consta con su dueño y esta lente no la re-registra—. Lo que sí le corresponde a esta lente y se verifica: BG-001 se declara **no verificable** porque el stakeholder declara a la vez el 50 % y la ausencia de línea base, y el documento no inventa la línea base; declarar la no verificabilidad es la respuesta correcta y no un defecto. Las exclusiones se reproducen sin tratarlas como huecos.
+
+#### Development Case
+
+Sin defecto de esta lente. Los seis disparadores OPTIONAL se reevalúan contra los artefactos persistidos y no contra la tabla de la iteración anterior. La reevaluación del disparador de Glossary cumple el compromiso que la clave `Development Case#F1` de esta lente dejó registrado en Inception: se comprueba contra los tres términos con nombre propio —«categoría del trabajador», «noticia destacada» y los estados del día de fichaje— y no leyendo la fila previa. Business Modeling y Capsule Designer no trabajan, y las dos razones están fundadas en hechos del alcance declarado y no en una preferencia de tailoring.
+
+#### Glossary
+
+No evaluable: disparador §5.2 no cumplido, y su reevaluación está ejecutada contra los tres términos que el compromiso obligaba a mirar. No se emite hallazgo por su ausencia: una ausencia declarada y reevaluada no es una omisión.
+
+#### Casos de uso de negocio, trabajadores, entidades y realizaciones de BUC
+
+No evaluables: la disciplina está inactiva y ninguna de esas familias existe en el baseline. Exigirlas sería un defecto de esta lente, no del modelo.
+
+#### Matriz de cumplimiento
+
+```plantuml
+@startuml
+title Matriz de cumplimiento de la lente de negocio - cinco criterios sobre cuatro artefactos
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+class "C1 Clasificacion de disciplina sostenida por los hechos" as C1
+class "C2 Puente de derivacion sin hueco" as C2
+class "C3 Regla declarada con identificador y adjuncion" as C3
+class "C4 Mecanismo transversal fuera del modelo de casos de uso" as C4
+class "C5 Sin capacidad de negocio no declarada" as C5
+
+class "Development Case" as A1
+class "Vision" as A2
+class "Use-Case Model" as A3
+class "Supplementary Specification" as A4
+
+C1 --> A1 : PASS
+C1 --> A2 : PASS
+C2 --> A3 : PASS
+C2 --> A4 : PASS
+C3 --> A3 : PASS
+C3 --> A4 : PASS
+C4 --> A3 : PASS
+C4 --> A4 : PASS
+C5 --> A3 : FAIL
+
+note right of C5
+  Unico FAIL de la lente: dos filas de la tabla de
+  casos de uso atribuyen el catalogo de categorias
+  a duenos distintos, y una de ellas nombra una
+  capacidad de RRHH que nada declara.
+end note
+
+note bottom of C1
+  La clasificacion no se acepta por tabla: se
+  comprueba que las familias declaradas con
+  contenido de negocio tengan destino y que no
+  exista ninguna capa de negocio producida.
+end note
+
+note bottom of C4
+  Autenticacion, los dos niveles de permiso y el
+  aviso de sin conexion viven en la especificacion
+  con include, no como casos de uso.
+end note
+@enduml
+```
+
+#### Los cinco candidatos examinados que no son defecto
+
+Cada uno tiene la forma de un defecto de negocio, y por eso se comprobó en lugar de aceptarse.
+
+| Candidato | Por qué se examinó | Por qué no es defecto |
+|---|---|---|
+| El cuarto criterio del directorio, que ningún `FR-NNN` enumera | FR-009 declara tres criterios de búsqueda y el diseño añade un cuarto: es la forma del crecimiento de alcance no declarado | Filtra sobre un campo que el portal ya posee (FR-010), no proyecta un atributo nuevo de AD, no añade actor ni resultado observable, y CON-019 hace obligatorio el diseño. Consta razonado en tres sitios y el Design Model lo trata como filtro |
+| Los marcadores `[DERIVED]` de FR-011 y FR-012 | El riesgo real de esta lente es un marcador que sobrevive a su propia respuesta | El stakeholder confirmó ambos como requisitos suyos; el Development Case lo declara y ningún artefacto los trata como pendientes. Retirados en su forma y conservados en su contenido, que es lo correcto |
+| La pregunta fuera de ciclo sobre el día sin salida | Un marcador que se cuela como requisito encubierto | El Use-Case Model, la Supplementary Specification y la Vision la declaran fuera tres veces y ninguna la resuelve: SS-R-10 fija solo lo que el portal no hace. No reabrir es el comportamiento correcto |
+| El invariante de una sola noticia destacada | Una regla derivada por el equipo, sin familia `BR-NNN`, es donde esta lente debe mirar | Los tres enunciados declarados son singulares y la exclusión de promoción automática cierra la lectura alternativa. Resuelve una ambigüedad entre declarados; no añade capacidad |
+| La no verificación de BG-001 en la Vision | Un objetivo de negocio declarado que el proyecto no puede medir | El documento declara la no verificabilidad y no inventa la línea base; la medición posterior es de RRHH, fuera del sistema. Declarar la ausencia es la respuesta correcta |
+
 ## Resolutions and Actions
 ### Reviewer lens
 <!-- review: Elaboration I2 -->
