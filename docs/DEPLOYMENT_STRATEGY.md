@@ -3,12 +3,12 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | Portal — Cuba Corp |
-| Fase e iteración | Inception, iteración 4 |
-| Fecha | 2026-12-03 |
+| Fase e iteración | Elaboration, iteración 1 |
+| Fecha | 2026-12-04 |
 | Propietario | Deployment Manager |
-| Estado | Publicada como insumo de la revisión de hito LCO. No declara cerrado ningún hito ni ninguna iteración |
-| Alcance de este documento | Modo de despliegue, comunidad de usuarios, entornos, topología inicial, prerrequisitos del destino, restricciones, riesgos y las dos puertas de aceptación |
-| Lo que no está aquí | Ningún procedimiento de instalación, ninguna cifra de esfuerzo, ninguna fecha proyectada y ningún despliegue ejecutado: en Inception no existe artefacto ejecutable que entregar |
+| Estado | Topología refinada contra el baseline de arquitectura. No declara cerrado ningún hito ni ninguna iteración |
+| Alcance de este documento | Modo de despliegue, comunidad de usuarios, entornos, topología, prerrequisitos del destino, restricciones, riesgos y las dos puertas de aceptación |
+| Lo que no está aquí | Ningún procedimiento de instalación, ninguna cifra de esfuerzo, ninguna fecha proyectada y ningún despliegue ejecutado |
 
 ## 1. Modo de despliegue
 
@@ -60,66 +60,74 @@ Infraestructura, usa los sistemas reales y su validación la hacen personas de f
 (CON-015). Una sola puerta en el entorno 4 llegaría con los defectos de instalación mezclados con
 los hallazgos de la validación real, y nadie sabría a cuál de los dos culpar.
 
-## 3. Topología inicial
+## 3. Topología
+
+La topología de Inception era correcta en los nodos y no decía nada de cómo se reparte el producto dentro del nodo de aplicación. Elaboración la refina contra la vista de implementación del Software Architecture Document: **ocho módulos, un solo proceso y un solo artefacto** (ADR-001), tres nodos del parque, dos sistemas externos y un cliente que no instala nada.
 
 ```plantuml
 @startuml
-title Portal del Empleado — topologia inicial de despliegue: el parque interno, los dos sistemas externos y la cadena de herramientas
+title Portal del Empleado — topologia de despliegue de Elaboracion: un proceso, tres nodos de parque y dos sistemas externos
 
 skinparam shadowing false
 skinparam componentStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
 
-node "Estaciones de trabajo — 3 oficinas\nChrome y Edge actuales (CON-011)" as WS {
-  component "Navegador corporativo\nno se instala nada en el puesto\nSS-I-03" as BROWSER
+node "Estaciones de trabajo — 3 oficinas\\nChrome y Edge actuales (CON-011)" as WS {
+  component "Navegador corporativo\\nno se instala nada en el puesto\\nSS-I-03" as BROWSER
 }
 
-cloud "Red corporativa de Cuba Corp — unica via de acceso (CON-010)" as CORP {
+node "Red corporativa de Cuba Corp — unica via de acceso (CON-010)" as CORP {
 
-  node "Parque de Windows Server interno\noperado por Infraestructura (CON-017)" as PARK {
+  node "Parque de Windows Server interno\\noperado por Infraestructura (CON-017)" as PARK {
 
-    node "Servidor de aplicaciones\nWindows Server (CON-007)" as APPL {
-      artifact "Portal del Empleado\nCOMP-001 a COMP-006\n.NET 10 - Razor Pages (CON-001, CON-002)" as APPART
+    node "Servidor de aplicaciones — Windows Server (CON-007)" as APPL {
+      component "IIS con Modulo ASP.NET Core\\ntermina TLS en el puerto 443\\ncertificado de la CA corporativa" as IIS
+      artifact "Artefacto del release\\nPortal.Web + Portal.Contracts + seis modulos + Portal.Persistence\\nun solo proceso, ADR-001" as APPART
+      artifact "Configuracion del despliegue\\nsiete claves con valor de marcador (CON-014)" as CFG
     }
 
     node "Servidor de base de datos" as DBSRV {
-      artifact "Esquema del portal\naplicado una vez (CON-018)" as SCHEMA
-      database "PostgreSQL 18\ninstalado por Infraestructura (CON-003, CON-020)" as PG
+      artifact "Scripts de esquema del release\\naplicados una vez, en orden (CON-018)" as SCRIPTS
+      database "PostgreSQL 18\\ninstalado por Infraestructura (CON-003, CON-020)" as PG
     }
 
-    node "Servidor de identidad\nno se despliega aqui" as KCSRV {
-      component "Keycloak\nproveedor OIDC interno (CON-004, CON-005)" as KC
+    node "Servidor de identidad\\nno se despliega aqui" as KCSRV {
+      component "Keycloak\\nproveedor OIDC interno (CON-004, CON-005)" as KC
     }
 
-    node "Controladores de dominio\nno se administran aqui" as ADSRV {
-      component "Active Directory\nsistema de registro (CON-006, CON-013)" as AD
+    node "Controladores de dominio\\nno se administran aqui" as ADSRV {
+      component "Active Directory\\nsistema de registro (CON-006, CON-013)" as AD
     }
   }
 }
 
 node "Proveedor SCM alojado — cadena de herramientas de desarrollo (CON-008)" as SCM {
-  component "CI: build y pruebas\nnunca despliega y nunca guarda\ndatos ni credenciales de produccion" as CI
-  artifact "Release del SCM\ntag + artefacto publicado" as REL
+  component "CI de build y pruebas\\nnunca guarda datos ni credenciales\\nde produccion y nunca despliega" as CI
+  artifact "Release del SCM\\ntag y artefacto publicado" as REL
 }
 
-BROWSER --> APPART : HTTPS - SS-I-03
-APPART --> PG : Persistencia - TCP
-APPART ..> KC : SS-I-01 - OIDC\nel redirect no cruza la frontera (CON-005)
-APPART ..> AD : SS-I-02 - LDAP solo lectura
-SCHEMA --> PG : crea el esquema vacio
+BROWSER --> IIS : HTTPS puerto 443\\nsolo desde la red interna
+IIS --> APPART : modulo ASP.NET Core\\nmismo nodo, sin puerto de red
+APPART --> CFG : lee las siete claves
+APPART --> PG : TCP puerto 5432\\ncredenciales en la configuracion
+APPART ..> KC : HTTPS puerto 443 - OIDC\\nel redirect no cruza la frontera (CON-005)
+APPART ..> AD : LDAPS puerto 636\\nsolo lectura (CON-006)
+SCRIPTS --> PG : los aplica Infraestructura\\nantes de arrancar la aplicacion
 CI --> REL : produce
-REL ..> APPART : lo instala Infraestructura (CON-008, CON-017)
-
-note right of APPART
-  Se sirve por HTTPS dentro de la red
-  corporativa, con certificado emitido por
-  la autoridad de certificacion de la
-  corporacion. Decidido por el stakeholder.
-end note
+REL ..> APPART : lo instala Infraestructura
+REL ..> SCRIPTS : viajan en el mismo release
 
 note right of KCSRV
-  Keycloak esta DENTRO de la red corporativa
-  y el proyecto no lo despliega, no lo aprovisiona
-  y no lo opera (CON-004, CON-005).
+  Keycloak esta DENTRO de la red corporativa,
+  junto a AD. El proyecto no lo despliega, no lo
+  aprovisiona y no lo opera (CON-004, CON-005).
+end note
+
+note bottom of IIS
+  Modelo de alojamiento fijado en Elaboracion.
+  El mismo artefacto publicado corre sobre Kestrel
+  sin IIS: la eleccion no toca el codigo, solo la
+  terminacion de TLS y la configuracion del nodo.
 end note
 
 note bottom of SCM
@@ -140,17 +148,32 @@ end note
 | Nodo | Quién lo opera | Qué despliega este proyecto | Qué **no** despliega este proyecto | Prerrequisito |
 |---|---|---|---|---|
 | Estaciones de trabajo, 3 oficinas | El empleado y RRHH | Nada | Ninguna app instalable, ningún service worker (SS-D-09) | Chrome o Edge actual (CON-011) |
-| Servidor de aplicaciones, Windows Server | Infraestructura (CON-017) | El artefacto de COMP-001 a COMP-006 sobre .NET 10 | Nada de Keycloak ni de AD | Runtime de .NET 10, datos de zona horaria y certificado de servidor — ver sección 4 |
-| Servidor de base de datos | Infraestructura | El esquema del portal, aplicado una vez sobre una base vacía | Ninguna herramienta de backup ni de restauración (CON-020) | PostgreSQL 18 instalado en el mismo parque (CON-003) |
+| Servidor de aplicaciones, Windows Server | Infraestructura (CON-017) | Un artefacto publicado que arranca como un solo proceso: `Portal.Web`, `Portal.Contracts`, `Portal.Identity`, `Portal.Directory`, `Portal.Clockings`, `Portal.News`, `Portal.Audit` y `Portal.Persistence`, sobre el runtime de ASP.NET Core 10 | Nada de Keycloak ni de AD | ASP.NET Core Runtime 10 — ver P2 en la sección 4 |
+| Servidor de base de datos | Infraestructura | Los scripts de esquema del release, aplicados una vez sobre una base vacía | Ninguna herramienta de backup ni de restauración (CON-020) | PostgreSQL 18 instalado en el mismo parque (CON-003) |
 | Servidor de identidad | Infraestructura | **Nada.** El cliente OIDC del portal ya está registrado y sus credenciales obran en el equipo (STK-003) | Ningún realm, ningún cliente, ningún hosting: CON-004 lo excluye expresamente | El cliente OIDC existente, su issuer y el `redirect_uri` registrado contra el nombre de host interno |
 | Controladores de dominio | Infraestructura | **Nada** | Ninguna escritura, ninguna extensión de esquema (CON-013) | Una cuenta de enlace de solo lectura y la base DN |
-| Proveedor SCM alojado | El equipo de desarrollo | Build, pruebas y el tag de release | Datos ni credenciales de producción; ningún despliegue (CON-008) | — |
+| Proveedor SCM alojado | El equipo de desarrollo | Build, pruebas, el tag de release y el artefacto publicado | Datos ni credenciales de producción; ningún despliegue (CON-008) | — |
 
-**Keycloak está dentro de la red corporativa, junto a AD.** Una topología que lo colocara en un nodo
-en la nube contradiría CON-005: es el proveedor de identidad interno de la empresa, el redirect OIDC
-es una llamada dentro de la red y el login funciona sin línea a internet. El nodo «proveedor SCM
-alojado» del diagrama es la cadena de herramientas de desarrollo, no un nodo del portal en ejecución
-(CON-008).
+**Los ocho módulos forman un artefacto y no ocho.** ADR-001 fija una solución, un despliegue y un proceso: la raíz de composición de `Portal.Web` registra las implementaciones de los demás módulos, y nada de eso sobrevive al despliegue como servicio aparte. Desplegar cada módulo por separado obligaría a inventar ocho puntos de entrada y ocho configuraciones para una aplicación que atiende a 200 empleados en una intranet, y contradiría el aislamiento entre módulos que el compilador ya impone.
+
+**Keycloak está dentro de la red corporativa, junto a AD.** Una topología que lo colocara en un nodo en la nube contradiría CON-005: es el proveedor de identidad interno de la empresa, el redirect OIDC es una llamada dentro de la red y el login funciona sin línea a internet. El nodo «proveedor SCM alojado» del diagrama es la cadena de herramientas de desarrollo, no un nodo del portal en ejecución (CON-008).
+
+### 3.2 Unidades de despliegue y caminos de comunicación
+
+Cada camino con su protocolo, su puerto y de dónde sale la credencial que lo cruza. Los puertos son los valores que viajan en configuración: Infraestructura confirma los reales al desplegar y la Puerta 2 los ejerce.
+
+| # | Camino | Protocolo y puerto | Qué lo cruza | De dónde sale la credencial | Dirección |
+|---|---|---|---|---|---|
+| C1 | Navegador → servidor de aplicaciones | HTTPS, 443 | Las peticiones de las páginas y el POST del fichaje | La sesión OIDC del empleado | Solo desde la red interna (CON-010) |
+| C2 | IIS → artefacto de aplicación | Módulo ASP.NET Core, sin puerto de red | Todo el tráfico HTTP | — | Dentro del mismo nodo |
+| C3 | Aplicación → PostgreSQL | TCP, 5432 | El dato del portal: fichajes, noticias, categoría del trabajador y los dos rastros de auditoría | La clave de cadena de conexión, en la configuración del despliegue | Salida del servidor de aplicaciones |
+| C4 | Aplicación → Keycloak | HTTPS, 443 | El redirect OIDC y la validación del token | `Oidc:ClientId` y `Oidc:ClientSecret`, que ya obran en el equipo (STK-003) | Dentro de la red; no cruza la frontera (CON-005) |
+| C5 | Aplicación → Active Directory | LDAPS, 636 | Las búsquedas de atributos del directorio, **solo lectura** | `Ldap:BindUser` y `Ldap:BindPassword` | Dentro de la red (CON-006) |
+| C6 | Infraestructura → PostgreSQL | TCP, 5432 | Los scripts de esquema del release | La credencial de despliegue que fija Infraestructura | Antes del primer arranque |
+
+**Ninguna credencial de C3, C4 ni C5 se versiona con valor real.** Las tres viajan en configuración con valor de marcador y las pone Infraestructura al desplegar (CON-014). Lo que la topología fija es **qué camino existe y qué clave lo alimenta**, no el valor.
+
+**Lo que no existe como camino, y su ausencia es una decisión.** No hay camino desde internet (CON-010), ni desde el navegador a la base de datos, ni desde el navegador a Keycloak: el redirect lo inicia el servidor y el token lo valida el servidor. Tampoco hay camino de escritura hacia AD (CON-013) ni desde la CI hacia ningún nodo del parque (CON-008).
 
 ## 4. Prerrequisitos del entorno destino
 
@@ -160,11 +183,11 @@ condiciones que Infraestructura declara cumplidas o que se escalan antes de la P
 | # | Prerrequisito | Quién lo provee | Origen |
 |---|---|---|---|
 | P1 | PostgreSQL 18 instalado y en marcha sobre el parque, con una base vacía para el portal | Infraestructura | CON-003 |
-| P2 | Runtime de .NET 10 presente en el servidor de aplicaciones | Infraestructura | CON-001, CON-007 |
+| P2 | **ASP.NET Core Runtime 10** presente en el servidor de aplicaciones, con el Módulo ASP.NET Core habilitado en IIS si el sitio se aloja detrás de él | Infraestructura | CON-001, CON-007; modelo de alojamiento en la sección 10 |
 | P3 | Cliente OIDC registrado en Keycloak, con client id y client secret conocidos por el equipo | Ya cumplido según STK-003 | CON-004 |
 | P4 | Cuenta de enlace LDAP de solo lectura y base DN | Infraestructura | CON-006, CON-013 |
 | P5 | Nombre de host interno y certificado de servidor emitido por la autoridad de certificación de la corporación, para servir el portal por HTTPS, y el `redirect_uri` del cliente OIDC registrado contra ese mismo nombre | Infraestructura | Decisión del stakeholder (sección 5); CON-010, SS-I-03 |
-| P6 | Rutas de red abiertas: puestos → servidor de aplicaciones; servidor de aplicaciones → PostgreSQL, → Keycloak, → AD. Ninguna ruta desde fuera de la red | Infraestructura | CON-010 |
+| P6 | Rutas de red abiertas: puestos → servidor de aplicaciones (443); servidor de aplicaciones → PostgreSQL (5432), → Keycloak (443), → AD (636). Ninguna ruta desde fuera de la red | Infraestructura | CON-010; caminos C1 a C6 de la sección 3.2 |
 | P7 | Copia de seguridad de la instancia de PostgreSQL, con restauración verificada | Infraestructura, por escrito (CON-020) | CON-020 |
 | P8 | Un único destino de despliegue: una instancia, sin balanceo ni réplica declarada | Infraestructura | ADR-001, NFR-002 |
 | P9 | Datos de zona horaria de Europe/Madrid disponibles en el servidor de aplicaciones y en la instancia de PostgreSQL | Ya presentes en el parque que Infraestructura opera; se comprueban antes de la Puerta 2 | R007, FR-002 |
@@ -174,6 +197,8 @@ en Windows Server (CON-007) y el runtime .NET 10 (CON-001), y decidió que el po
 con certificado de la corporación; que el runtime y el certificado estén puestos es asunto de
 Infraestructura y se comprueba antes de la Puerta 2. Ninguna de las dos condiciones añade alcance:
 la aplicación no se ejecuta ni se alcanza sin ellas.
+
+**P2 cambia de forma, no de dificultad.** Al fijarse el modelo de alojamiento en Elaboración, el prerrequisito deja de admitir dos lecturas: lo que el nodo necesita es el runtime de ASP.NET Core 10 y, si el sitio va detrás de IIS, su módulo. Ambos forman parte de Windows Server y del runtime publicado, de modo que la condición que STK-003 puso por escrito —ninguna plataforma de tipo nuevo— sigue cumpliéndose.
 
 **Por qué el `redirect_uri` viaja con P5 y no con P3.** El cliente OIDC ya existe y sus credenciales
 obran en el equipo (STK-003), pero la dirección de retorno que ese cliente acepta solo puede
@@ -185,7 +210,7 @@ manifiesta como un login que no vuelve, y el portal no puede arreglarlo desde de
 
 **P9 no fija dónde se hace la conversión de hora.** El requisito es que el destino resuelva
 Europe/Madrid de forma inequívoca en el mes de octubre (R007); si la conversión ocurre en código o en
-la base es la decisión de Elaboration registrada en la sección 10. Lo que el despliegue no puede
+la base es la decisión de Elaboration registrada en el Design Model. Lo que el despliegue no puede
 descubrir es que el parque no tiene los datos de zona horaria el día de la Puerta 2.
 
 ## 5. Restricciones que gobiernan el despliegue
@@ -222,7 +247,7 @@ propiedad de Keycloak o de AD (CON-016).
 | R004 | El despliegue real descubre un nombre de atributo LDAP o una forma de claim distinta de la del sustituto | Los valores viven en configuración (CON-014) y el punto que los lee es único (ADR-002, COMP-002/COMP-003): la corrección es de configuración en el despliegue, no de código. Si obliga a tocar código, entra como Change Request |
 | R005 | La hora de una marca desplegada no es la del clic por el reloj del puesto | No hay nada que el despliegue pueda hacer: el instante lo sella el cliente (CON-021). La contingencia es UC-009 con su rastro completo |
 | R006 | Un molde único de auditoría aplicado al esquema deja el rastro sin valor anterior y motivo donde NFR-003 los exige, o los añade donde no tocan | No hay migración que corrija la forma del esquema después (CON-018, una instalación): la Puerta 1 comprueba el esquema aplicado desde cero contra los dos juegos de campos antes de la Puerta 2 |
-| R007 | El informe mensual en CSV escrito en hora local de Europe/Madrid cruza la hora repetida de octubre | El destino debe tener los datos de zona horaria (P9) y la conversión no puede depender de la zona por defecto del servidor. Dónde se resuelve es decisión de Elaboration (sección 10); la Puerta 2 la ejerce sobre el parque real |
+| R007 | El informe mensual en CSV escrito en hora local de Europe/Madrid cruza la hora repetida de octubre | El destino debe tener los datos de zona horaria (P9) y la conversión no puede depender de la zona por defecto del servidor. Dónde se resuelve es decisión del Design Model; la Puerta 2 la ejerce sobre el parque real |
 | R008 | El diseño a medida trae controles que ningún FR declara y llegan al portal desplegado como alcance no declarado | El despliegue no empaqueta nada adicional por él: el diseño se sirve como recurso estático de la aplicación (CON-019). El control que no trace a un FR es defecto de la pantalla, no un elemento del paquete |
 
 ## 7. Flujo de despliegue y las dos puertas de aceptación
@@ -236,18 +261,19 @@ skinparam ActivityDiamondBackgroundColor #FDF6E3
 skinparam shadowing false
 
 start
-:Paquete de Inception: docs/DEPLOYMENT_STRATEGY.md\nmodo, topologia, restricciones y riesgos;
+:Paquete de la fase: este documento\\nmodo, topologia, entornos, prerrequisitos, restricciones y riesgos;
 note right
   Este documento. No hay nada que instalar
-  todavia: en Inception no existe artefacto
-  ejecutable que entregar.
+  todavia: en Elaboracion no existe artefacto
+  entregable, solo el que la CI produce en
+  cada corrida sobre los sustitutos.
 end note
 
 partition "Elaboration — entorno de desarrollo contra sustitutos" {
-  :Emisor OIDC de prueba y directorio de prueba\ncon puesto y extension vacios (CON-014);
-  :El artefacto se ejecuta en el equipo de desarrollo\nsobre PostgreSQL 18 local;
+  :Emisor OIDC de prueba y directorio de prueba\\ncon puesto y extension vacios (CON-014);
+  :El artefacto se ejecuta en el equipo de desarrollo\\nsobre PostgreSQL 18 local;
   :Prueba de arquitectura: UC-001, UC-003, UC-009;
-  if (¿los tres casos de uso significativos\nfuncionan contra los sustitutos?) then (si)
+  if (¿los tres casos de uso significativos\\nfuncionan contra los sustitutos?) then (si)
     :Linea base de arquitectura (LCA);
   else (no)
     :Otra iteracion de Elaboration;
@@ -256,14 +282,14 @@ partition "Elaboration — entorno de desarrollo contra sustitutos" {
 }
 
 partition "Puerta 1 — sitio de desarrollo" {
-  :El equipo verifica el paquete: release del SCM\ncon su tag, esquema aplicable y configuracion\nde marcador (CON-014);
-  :Los cinco criterios de aceptacion se ejercen\ncontra los sustitutos (AC-001 a AC-005);
+  :El equipo verifica el paquete: release del SCM\\ncon su tag, esquema aplicable y configuracion\\nde marcador (CON-014);
+  :Los cinco criterios de aceptacion se ejercen\\ncontra los sustitutos (AC-001 a AC-005);
   note right
     Gate interno: lo ejecuta el propio equipo.
     Un fallo aqui es un defecto, no una
     desviacion de entrega.
   end note
-  if (¿el paquete se instala desde cero\nen un entorno limpio de sustituto?) then (si)
+  if (¿el paquete se instala desde cero\\nen un entorno limpio de sustituto?) then (si)
     :Paquete declarado instalable;
   else (no)
     :Se corrige el paquete y se repite la puerta;
@@ -272,16 +298,16 @@ partition "Puerta 1 — sitio de desarrollo" {
 }
 
 partition "Puerta 2 — sitio de instalacion, ejecutada por otros (CON-015, CON-017)" {
-  :Infraestructura despliega el release en el parque\ninterno con los valores reales en configuracion,\nnunca en codigo;
-  :El portal se sirve por HTTPS con el certificado\nde la corporacion (decision del stakeholder);
-  :Infraestructura con RRHH valida contra\nel Keycloak y el AD reales;
+  :Infraestructura despliega el release en el parque\\ninterno con los valores reales en configuracion,\\nnunca en codigo;
+  :El portal se sirve por HTTPS con el certificado\\nde la corporacion (decision del stakeholder);
+  :Infraestructura con RRHH valida contra\\nel Keycloak y el AD reales;
   note right
     Gate de otro dueno. Su cola no la controla el
     equipo y se acota en el Risk List como R003:
     techo de 14 dias, sin estimacion y sin fecha
     proyectada. Si se agota, el remedio es otra iteracion.
   end note
-  if (¿la validacion real confirma el comportamiento\nobservado contra el sustituto?) then (si)
+  if (¿la validacion real confirma el comportamiento\\nobservado contra el sustituto?) then (si)
     :Pruebas de aceptacion finales en el sitio real;
     :Entrega y traspaso de operacion a Infraestructura;
     note right
@@ -290,7 +316,7 @@ partition "Puerta 2 — sitio de instalacion, ejecutada por otros (CON-015, CON-
       recorta ni se aplaza para que una puerta cierre.
     end note
   else (no)
-    :Hallazgo tratado como entrada de una iteracion,\nno como defecto de la anterior (R004);
+    :Hallazgo tratado como entrada de una iteracion,\\nno como defecto de la anterior (R004);
     stop
   endif
 }
@@ -351,18 +377,18 @@ parque interno**, entre la Puerta 2 y el traspaso de operación.
 
 El procedimiento concreto —qué se dice a los participantes, en qué orden y cómo se registra cada
 hallazgo— se escribe en Transition, cuando exista algo que probar. Fijarlo hoy sería escribir el guion
-de una prueba sobre una pantalla que todavía no está construida.
+de una prueba sobre un producto que todavía se está construyendo.
 
 ## 9. Lista de materiales del release (inicial)
 
-Qué contendrá el release del SCM cuando se cree en Transition. En Inception es una lista de
-deliverables esperados, no un inventario: los lock files del repositorio serán el inventario real.
+Qué contendrá el release del SCM cuando se cree en Transition. Hoy es una lista de deliverables
+esperados, no un inventario: los lock files del repositorio serán el inventario real.
 
 | # | Elemento | Estado esperado | Propietario |
 |---|---|---|---|
-| M1 | Artefacto de la aplicación (COMP-001 a COMP-006) sobre .NET 10 | Build de la CI sobre el tag de release | Integrator |
-| M2 | Esquema de base de datos aplicable sobre una base vacía | Generado desde el Design Model | Database Designer |
-| M3 | Plantilla de configuración con marcadores: issuer, client id, client secret, `redirect_uri`, host LDAP, cuenta de enlace, base DN | Con marcadores, nunca con valores reales (CON-014) | Implementer |
+| M1 | Artefacto publicado de la aplicación: los ocho módulos sobre ASP.NET Core 10 | Build de la CI sobre el tag de release | Integrator |
+| M2 | Scripts de esquema aplicables sobre una base vacía, en orden | Generados desde el Design Model | Database Designer |
+| M3 | Plantilla de configuración con marcadores: issuer, client id, client secret, `redirect_uri`, host LDAP, cuenta de enlace, base DN y cadena de conexión | Con marcadores, nunca con valores reales (CON-014) | Implementer |
 | M4 | Notas de entrega del release | Draft en Transition; no existe antes (DC §5.1) | Deployment Manager |
 | M5 | Documentación de usuario y guía de operación | En Construction y Transition | Technical Writer |
 | M6 | Tag y versión del release | Al crear la release | Configuration Manager |
@@ -372,25 +398,31 @@ migración de datos (CON-018), ni material de formación, ni guion de backup y r
 nada de Keycloak (CON-004). Un elemento que aparezca en el release sin estar aquí es alcance que
 nadie declaró.
 
-## 10. Lo que esta estrategia deja abierto a propósito
+## 10. Decisiones de despliegue, y cuáles siguen abiertas
 
-Inception fija el rumbo, no el procedimiento. Se decide en Elaboration, con la arquitectura ya
-ejecutándose contra los sustitutos, o en Transition, con el paquete delante:
+Inception fijó el rumbo. Elaboración cierra las dos decisiones de despliegue que dependían de que la
+arquitectura existiera; las demás siguen esperando al paquete real.
 
-| Decisión pendiente | Cuándo se toma | Por qué no ahora |
+| Decisión | Estado | Fundamento |
 |---|---|---|
-| Modelo de alojamiento en el servidor: IIS delante de Kestrel, o Kestrel como servicio de Windows | Elaboration | Cambia el prerrequisito P2 (Hosting Bundle frente a runtime) y el procedimiento de instalación. Elegirlo antes de que la aplicación se ejecute sería elegirlo a ciegas |
-| Cómo se aplica el esquema: script previo aplicado por Infraestructura, o migración al arrancar | Elaboration | Depende de lo que el Design Model fije y de lo que Infraestructura acepte ejecutar |
-| Dónde se resuelve Europe/Madrid: conversión en código o en la base de datos | Elaboration | Es la decisión que hace inequívoco el mes de octubre (R007). El despliegue solo puede exigir que el destino tenga los datos de zona horaria (P9) |
-| Formato exacto del artefacto entregable | Transition | Depende de la primera decisión |
+| **Modelo de alojamiento en el servidor** | **Fijada en Elaboración:** el artefacto publicado se aloja en **IIS con el Módulo ASP.NET Core**, que termina TLS en el puerto 443 con el certificado de la corporación | ADR-001 fija un solo proceso y un solo artefacto, y el Módulo ASP.NET Core es la forma de alojar ese proceso en el parque que Infraestructura ya opera, sin plataforma de tipo nuevo. El mismo artefacto corre sobre Kestrel como servicio de Windows sin cambiar una línea de código: si Infraestructura prefiere esa variante, cambia la configuración del nodo y el prerrequisito P2, no el paquete |
+| **Cómo se aplica el esquema** | **Fijada en Elaboración:** los **scripts de esquema viajan en el release** y los aplica Infraestructura sobre la base vacía **antes del primer arranque** de la aplicación | Una sola instalación (CON-018) y un único entorno de ejecución: aplicar el esquema al arrancar daría a la aplicación una credencial de DDL que no necesita en operación, y dejaría el orden de aplicación fuera del control de quien despliega. Con scripts, el fallo de esquema aparece antes de que el portal atienda a nadie, que es lo que la Puerta 1 comprueba en G1.7 |
+| Dónde se resuelve Europe/Madrid: conversión en código o en la base de datos | Abierta, y no es de este documento | Es la decisión que hace inequívoco el mes de octubre (R007) y su dueño es el Design Model. El despliegue solo exige que el destino tenga los datos de zona horaria (P9) |
+| Formato exacto del artefacto entregable | Transition | Depende de la primera decisión, ya fijada |
 | Procedimiento de instalación paso a paso y ventana de ejecución | Transition | Necesita el paquete real y la disponibilidad del parque |
 | Contenido de las notas de entrega | Transition | DC §5.1: entran en Transition y no antes |
 
 **Precisión sobre HTTPS.** La decisión del stakeholder fija el transporte (HTTPS con certificado de la
 corporación) y el prerrequisito P5 lo pone del lado de Infraestructura. Lo que este documento no fija
-es la terminación del TLS —si el certificado lo presenta el servidor de aplicaciones o un dispositivo
-delante de él—: es una elección de Infraestructura sobre su parque y no cambia ninguna decisión de
-esta estrategia.
+es la **terminación** del TLS —si el certificado lo presenta IIS en el servidor de aplicaciones o un
+dispositivo delante de él—: es una elección de Infraestructura sobre su parque, no cambia ninguna
+decisión de esta estrategia y no altera el camino C1.
+
+**Por qué la topología no se duplica en un modelo aparte.** Tres nodos del parque, dos sistemas
+externos que ya opera Infraestructura, un único entorno en ejecución y un solo artefacto: la sección 3
+con sus dos tablas agota lo que un modelo de despliegue separado añadiría. No hay balanceador, ni
+clúster, ni réplica, ni preproducción con topología distinta que describir, y un segundo documento
+repetiría este diagrama y divergiría en cuanto uno de los dos cambiara.
 
 **Lo que queda fuera de este documento porque no es suyo.** El diseño de backup, las herramientas de
 restauración, la monitorización y el parcheo son de Infraestructura (CON-017, CON-020). La validación
