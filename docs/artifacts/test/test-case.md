@@ -972,11 +972,13 @@ end note
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
-**El catálogo tiene 65 casos.** 25 con veredicto Pass, 3 con veredicto Fail, 31 Blocked y 6 diseñados sin veredicto. `TC-065` es el único caso acuñado en esta pasada, y su veredicto es **Fail** porque se ejecutó contra el contrato de identidad y la falla que persigue se produjo.
+**El catálogo tiene 65 casos.** 26 con veredicto Pass, 3 con veredicto Fail, 30 Blocked y 6 diseñados sin veredicto. Las cuatro cifras cuadran con la tabla de veredictos de `## Test Scope` y con `## Document Control`.
 
 **Qué es un veredicto y qué no.** `Pass` significa que la falla que el caso persigue se observó ausente en una ejecución cuyo método se cita. `Fail` significa que se produjo, y cada uno lleva su issue. `Blocked` significa que falta la pieza sobre la que observar —y se nombra la pieza y su dueño—; no es un caso aplazado. `Diseñado sin veredicto` significa que el caso existe y nadie lo ha intentado todavía. Un caso no cambia de estado de diseño al fallar: cambia de veredicto.
 
-**Los tres casos que fallan, y su defecto.** `TC-025` (`Issue #11`), `TC-060` (`Issue #10`) y `TC-065` (`Issue #4`). Dos de los tres son de esta iteración: `TC-060` y `TC-065` no estaban en el catálogo anterior y se acuñan porque sus fallas se observaron al revisar el árbol. `TC-025` es el mismo defecto que la iteración anterior registró, con su mitad de la categoría ya corregida.
+**Los tres casos que fallan, y su defecto.** `TC-025` (`Issue #11`), `TC-060` (`Issue #10`) y `TC-065` (`Issue #4`).
+
+**Una idea de riesgo alto no tiene caso y no se cuenta como cubierta.** La lectura del atributo en el directorio —`CLS-018`, `CLS-019` y `CLS-020`— es el único escalón de esa cadena sin prueba, es donde R001 se manifiesta, y no existe `TC-NNN` que la ejerza. Su especificación completa, con precondición, entrada, resultado esperado y criterio de fallo, está en `### Coverage Gaps`: el `TC-NNN` lo asigna el Test Designer. El catálogo no le inventa un identificador.
 
 **Columnas del catálogo.** `Falla que busca` es la razón de existir del caso. `Observa en` es el punto de interfaz o artefacto donde el resultado es visible sin leer el código: `INT-NNN` para una frontera del Design Model, `CSV` para el fichero descargado, `BD` para una fila contada en la base de prueba, `UI` para lo que la página muestra.
 
