@@ -1841,7 +1841,7 @@ end note
 ### Reviewer lens
 <!-- review: Elaboration I2 -->
 
-**Disposición de la lente técnica: No-Go.** El hito LCA no se alcanza en esta iteración. Cuatro Major y dos Minor abiertos, ninguno Critical.
+**Disposición de la lente técnica: No-Go.** El hito LCA no se alcanza en esta iteración. Cuatro Major y tres Minor abiertos, ninguno Critical.
 
 ```plantuml
 @startuml
@@ -1859,9 +1859,10 @@ package "Major - 4" {
   class "Implementation Model\n1 Major\nF1 integracion no probada" as M3
 }
 
-package "Minor - 2" {
+package "Minor - 3" {
   class "Software Architecture Document\n1 Minor\nF7 cuadro de riesgo duplicado" as m1
   class "Iteration Plan\n1 Minor\nF3 E9 nombra tres de doce" as m2
+  class "Vision\n1 Minor\nF1 control de version atrasado" as m3
 }
 
 class "Causa comun de tres de los cuatro Major" as CAUSA {
@@ -1901,13 +1902,15 @@ end note
 | Implementation Model | **No aprobado** — 1 Major abierto, más los de la lente de código | `F1`: el incremento no está integrado, no se construye en ninguna rama y no se ha probado |
 | Software Architecture Document | **Aprobado con cambios** — 1 Minor | `F7`: cuadro de riesgo duplicado. El contenido de decisión está completo y es coherente |
 | Iteration Plan | **Aprobado con cambios** — 1 Minor | `F3`: E9 nombra tres elementos donde el hecho alcanza doce |
+| Vision | **Aprobado con cambios** — 1 Minor | `F1`: su control de versión describe la iteración anterior y cita el hito LCO |
 | Risk List | **Aprobado** | Sin defecto de esta lente |
+| Supplementary Specification | **Aprobado** | Sin defecto de esta lente |
 | Test Case | **Aprobado** | Sin defecto de esta lente; `AC-001` ya tiene sus dos aristas |
 | Test Evaluation Summary | **Aprobado** | Sin defecto de esta lente; declara la ausencia y no la rellena |
 | Change Request | **Aprobado** | Sin defecto de esta lente |
 | Development Case | **Aprobado** | Sin defecto de esta lente |
 
-**Un Minor no retiene la puerta y un aprobado no es una opinión favorable.** Los cinco artefactos aprobados lo están porque esta lente no les encontró defecto, no porque su contenido sea exhaustivo: el Software Architecture Document y el Iteration Plan llevan Minor abiertos y su dueño los corrige en su siguiente turno, sin que el hito espere por ellos.
+**Un Minor no retiene la puerta y un aprobado no es una opinión favorable.** Los seis artefactos aprobados lo están porque esta lente no les encontró defecto, no porque su contenido sea exhaustivo: los tres que llevan Minor abierto tienen dueño y se corrigen en su siguiente turno, sin que el hito espere por ellos.
 
 #### Veredicto de disposición sobre PR #1
 
