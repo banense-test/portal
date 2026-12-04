@@ -133,7 +133,7 @@ actor "Observador\n(no interviene)" as OBS
 participant "Pagina de fichaje\n(COMP-001)" as PAG
 participant "Frontera de identidad\n(COMP-002)" as ID
 participant "Registro de fichajes\n(COMP-004)" as FIC
-database "PostgreSQL 18" as DB
+database "Almacen de prueba" as DB
 participant "Rastro de auditoria\n(COMP-006)" as AUD
 
 OBS -> OBS : recluta y no da instruccion previa
@@ -163,13 +163,16 @@ note right of EMP
 end note
 
 EMP -> PAG : pulsa "Fichar Entrada"
-PAG -> PAG : sella la hora del clic (CON-021)
+PAG -> PAG : el script sella la hora del clic (CON-021)
 PAG -> ID : POST con la clave de idempotencia
 ID -> ID : valida el token y deriva el nivel
 note right of ID
-  [PASO 4] Aqui esta Issue #4: hoy el nivel
-  sale de una cabecera del cliente. TC-057
-  es el unico caso que mira este punto.
+  [PASO 4] El nivel sale del claim de un token
+  validado desde ADR-007, y TC-057 lo prueba
+  enviando la cabecera delatora. Lo que sigue
+  abierto en este punto es la audiencia
+  (TC-065, Issue #4): el token se valida y no
+  se comprueba para que cliente fue emitido.
 end note
 ID -> FIC : empleado emp-00N, instante del clic
 FIC -> DB : INSERT de una sola marca
