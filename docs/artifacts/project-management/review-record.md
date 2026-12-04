@@ -1485,165 +1485,72 @@ end note
 Lo que sí se registra como defecto es `Iteration Plan#F4`: el ancla de gasto del plan suma dos registros de la misma fase cerrada. Es materia de esta lente porque la cifra que se le da al stakeholder tiene que poder auditarse, y una suma de dos registros del mismo hecho no es una medición de fase.
 
 ### Review Coordinator lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
 **Lo que el stakeholder respondió en esta revisión, registrado literalmente.**
 
 | Pregunta | Respuesta | Qué queda registrado |
 |---|---|---|
-| Revisión del hito LCO, veredicto Go, cinco de cinco criterios de salida cumplidos, 0 Critical y 0 Major abiertos, 2 Minor que no retienen la puerta: ¿sancionas avanzar más allá del LCO hacia Elaboration? | **Yes** | **Stakeholder sanction: GRANTED** — la fase puede avanzar a Elaboration. La pregunta enunció los dos Minor abiertos con su defecto literal, de modo que la sanción se concedió con ellos a la vista |
-| ¿Algo que el equipo deba saber antes de que esta puerta se cierre — una decisión, una corrección, una prioridad? | Sin respuesta | Nada que registrar. No se le atribuye prioridad, requisito ni condición alguna que no enunciara |
+| ¿Aceptas el Iteration Plan de esta iteración — su alcance declarado (los diez casos de uso especificados, tres ejecutados contra sustitutos), su secuencia de 21 ítems de trabajo y los compromisos de recursos que declara (22 roles de agente en Elaboración, sin recurso humano del equipo más allá del gate CON-015 y de esta sanción)? | **Yes** | **Stakeholder confirmation: CONFIRMED** — el plan de Elaboración iteración 1 queda aceptado, con el alcance y los recursos que la pregunta enunció |
+| Revisión del hito LCA, veredicto No-Go, 0 Critical y 9 Major abiertos, el criterio que define la fase incumplido: ¿sancionas avanzar más allá del hito de Arquitectura del Ciclo de Vida (LCA)? | **No** | **Stakeholder sanction: REFUSED** — la fase no avanza. La negativa se dio con los nueve Major enunciados |
+| Algo que el equipo deba saber — una decisión, una corrección, una prioridad. | «Vamos a corregir todo antes de pedir ir a otra fase» | **Orden de rework registrada**, que es la instrucción vigente |
 
-**Stakeholder confirmation: CONFIRMED** — el alcance y los objetivos quedaron confirmados en la iteración 1, junto con FR-011 y FR-012 como requisitos suyos y no como inferencias; ningún hallazgo de este hito ha tocado una línea de alcance declarado y esta revisión no los ha reabierto.
+**Stakeholder confirmation: CONFIRMED** — el plan de Elaboración iteración 1 queda aceptado por el stakeholder en esta revisión.
 
-**Stakeholder sanction: GRANTED.** La sanción se pidió con el veredicto y los dos defectos abiertos dentro de la pregunta, y se concedió. No se deduce de ella ninguna condición que el stakeholder no haya enunciado.
+**Stakeholder sanction: REFUSED** — la sanción de avance más allá del hito de Arquitectura del Ciclo de Vida no se concede. El hito no se alcanza y la fase no avanza a Construction.
 
-**La orden de rework de las iteraciones 2 y 3, y su estado.** «Corregid los major findings para poder avanzar fase; los menores si se pueden corregir mejor también» consta como **Stakeholder finding** desde la iteración 2 y fue la instrucción vigente de las iteraciones 3 y 4. Está ejecutada: los seis Major del hito están cerrados y verificados contra el contenido persistido, y siete de los nueve Minor también. Ninguna línea de alcance declarado se movió para pagarla, que es la condición que el stakeholder puso a su aceptación de riesgos (CON-009 y la concesión de STK-001).
+**La orden de rework, y qué abarca exactamente.** «Vamos a corregir todo antes de pedir ir a otra fase» abarca los diecinueve hallazgos abiertos del hito —nueve Major y diez Minor entre las cuatro lentes— y su cumplimiento se verifica releyendo el contenido corregido, no leyendo el texto del cierre. No se le atribuye condición, límite ni prohibición que el stakeholder no enunciara, y no autoriza a tocar una línea de alcance declarado para pagarla.
 
-**Resoluciones emitidas en esta revisión.** Catorce claves cerradas por su lente emisora, cada una con su evento de resolución en el ledger. En esta pasada se cerraron seis: `SAD#F5` (Major), `Iteration Plan#F2` de las dos lentes (Major), `Test Evaluation Summary#F1` (Minor), `Risk List#F2` (Minor) y `Development Case#F1` (Info). Ninguna se re-registró bajo su `findingKey`, porque ninguna persiste en el contenido de hoy. Dos claves nuevas se registraron en esta pasada, ambas Minor: `SAD#F1` de la lente de gestión y `Test Evaluation Summary#F2` de la lente técnica.
+**Conflictos entre lentes: cuatro, los cuatro arbitrados, ninguno vivo.**
 
-**Acciones que quedan abiertas, con su dueño, su orden y la condición verificable que las cierra.**
+| Conflicto | Lentes | Arbitraje |
+|---|---|---|
+| `Implementation Model#F1` registrado por dos lentes con objetos distintos | Reviewer y Code Reviewer | No hay conflicto de juicio: el del Reviewer es el estado de la integración —el incremento no está fusionado ni probado— y el del Code Reviewer es la divergencia del grafo de módulos contra el SAD. Son defectos independientes sobre el mismo artefacto y se consolidaron como dos claves con dos condiciones de cierre. Ninguna compensa a la otra: cerrar el grafo no integra el árbol, e integrar el árbol no corrige el grafo |
+| Quién va primero: `Implementation Model#F3` (identidad) o el conjunto de correcciones de código | Reviewer y Management Reviewer | Ambas lentes coinciden en la identidad primero y la razón es la misma desde dos ángulos: mientras el nivel privilegiado se resuelva desde una cabecera que el cliente escribe, ninguna observación sobre las cinco rutas auditadas de NFR-003 significa nada. Se arbitró a favor de esa precedencia sin cambios |
+| Quién va primero entre los Minor: `Software Architecture Document#F6` o `Risk List#F1` | Reviewer y Management Reviewer | Las dos lentes registran la omisión del cuadro de riesgo del SAD y el recuento por banda del registro, y discrepan sólo en el orden. Se arbitra por **consumo**: el recuento por banda del Risk List lo lee el stakeholder para saber cuánta exposición Significant queda viva, así que va primero; el cuadro del SAD lo lee quien dimensiona la prueba y va después |
+| `Iteration Plan#F3` registrado contra el plan y no contra el SAD | Management Reviewer y Reviewer | No hay conflicto: la lente de gestión identificó que la lista incompleta es del plan, que es su dueño, y declaró expresamente que no lo registra también contra el SAD para no contar dos veces el mismo defecto. Se respeta la partición |
 
-| Orden | Clave | Sev. | Dueño | Acción | Qué la cierra — verificación, no promesa |
-|---|---|---|---|---|---|
-| 1 | `Software Architecture Document#F1` (Management Reviewer) | Minor | Software Architect | Sustituir «las cinco acciones sobre noticias y directorio» por «las cuatro acciones sobre noticias y directorio —publicar, editar, despublicar y asignar la categoría de un trabajador—» en la fila «Atomicidad de acción y rastro» de «Quality», o dejar el recuento al párrafo que ya lo enuncia bien. Barrer al persistir toda celda de la tabla que cuente rutas o elementos, contrastándola contra el requisito que la sostiene | La celda enumera las cinco rutas de `NFR-003` y concuerda con el párrafo que sigue a la tabla. Lo cierra la lente Management Reviewer, que lo emitió |
-| 2 | `Test Evaluation Summary#F2` (Reviewer) | Minor | Test Manager | Sustituir en «Defects and Incidents» la frase que cuenta los hallazgos por la cita sin estado; retitular «La fila que cambió, y por qué» por la propiedad que la sección enuncia —el objeto de prueba de FR-001 se ancla en ADR-004 y en `SS-F-08`— y suprimir de su cuerpo y del de «Conclusions» las oraciones que relatan la corrección. Lo que la sección aporta —quince filas de objeto de prueba, cada una anclada en la propiedad del componente— no cambia | El documento deja de contar los hallazgos del ledger y de relatar su propia corrección, conservando la propiedad que esas secciones enuncian. Ninguna fila de la tabla de objetos de prueba y ningún criterio de entrada cambian. Lo cierra la lente Reviewer |
+Ninguna lente registró un defecto bajo la clave de otra, y ningún defecto del hito quedó registrado por dos lentes con dos claves para el mismo objeto.
 
-**Por qué el SAD va primero.** Es el único de los dos que un rol consume para construir: el Designer y el Tester leen esa celda para saber qué rutas llevan rastro, y el recuento equivocado los mandaría a buscar una quinta acción sobre noticias o directorio que ningún requisito declara. El otro defecto no lo lee nadie para construir. El orden es de consumo, no de severidad.
+**Acciones abiertas: dueño, orden y condición verificable de cierre.**
 
-**Ninguna Change Request se abre por estos dos defectos.** El ledger de Change Request declara el registro vacío y su ausencia sigue siendo la correcta: son corrección de contenido sobre artefactos sin etiquetar y ninguno toca una línea de alcance. Si el stakeholder ordenara corregirlos, esa orden sí entraría por el registro como cualquier otra.
+| Orden | Clave | Sev. | Dueño | Qué cierra el defecto — verificación, no promesa |
+|---|---|---|---|---|
+| 1 | `Implementation Model#F3` (Code Reviewer) | Major | Software Architect, después Implementer | El manejador OIDC está registrado con las cuatro claves `Oidc:*` y el nivel de permiso se deriva de un claim del token; cualquier sustituto es inerte fuera de desarrollo y no acepta el nivel del cliente |
+| 2 | `Implementation Model#F1`, `#F2`, `#F4`, `#F5` (Code Reviewer) | Major | Implementer · Integrator | El grafo de proyectos coincide con la vista de implementación del SAD; la capa visual implementa CON-019; ningún nombre de atributo de AD es literal y el arranque falla con configuración obligatoria ausente; la cola de reintento y las cuatro clases sin prueba tienen su caso |
+| 3 | `Iteration Plan#F3` (esta lente de gestión) | Major | Project Manager | Una sola lista de criterios de LCA, con ítem de trabajo y condición verificable para la credibilidad del plan de Construction y para el gasto real frente al planificado |
+| 4 | `Use-Case Model#F2` (Reviewer) | Major | System Analyst | `model_query_traces(COMP-005, upstream)` y `model_query_traces(COMP-006, upstream)` devuelven sus nueve aristas `Realizes` sin marca de sospecha |
+| 5 | `Design Model#F1` (Reviewer) | Major | Designer | `model_query_traces(INT-011, both)` devuelve lo que la fila declara: las tres derivaciones y la implementación |
+| 6 | `Implementation Model#F1` (Reviewer) | Major | Integrator · Tester · Configuration Manager | El incremento se integra, la CI de la rama de integración registra una ejecución, la prueba de arquitectura corre y el Test Evaluation Summary informa de un resultado en lugar de un bloqueo |
+| 7 | `Risk List#F1` (Reviewer) | Minor | Project Manager | Los dos recuentos por banda cuadran con la tabla y con la escala: cinco Significant y tres Moderate vigentes |
+| 8 | `Risk List#F3` y `Software Architecture Document#F6` (Management Reviewer y Reviewer) | Minor | Project Manager · Software Architect | La ficha de R009 registra que su señal de disparo se cumplió y aplica la contingencia; las dos tablas de riesgo del SAD no enumbran un registro de diez |
+| 9 | `Iteration Plan#F4`, `Test Evaluation Summary#F2`, `Test Case#F1`, `Implementation Model#F6` a `#F9` | Minor | Project Manager · Test Manager · Test Designer · Implementer | Cada uno con la condición que su propio hallazgo escribe. Ninguno retiene la puerta; la orden del stakeholder los abarca |
 
-**Lo que esta revisión no pide.** No pide producir un artefacto OPTIONAL: los seis están evaluados por el Development Case, ninguno disparado, y esta revisión no reabre esa decisión — el compromiso de reevaluar el disparador de `Glossary` contra los tres términos con nombre propio al abrir Elaboration queda registrado en el propio Development Case. No pide recortar alcance para que el hito cierre, que es lo que CON-009 y la condición de la aceptación de riesgos de STK-001 prohíben expresamente. No pide la Iteration Assessment: su dueño la escribe en el punto de contacto posterior a esta revisión. No reabre la pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida: sigue fuera de este ciclo por decisión del stakeholder.
+**El orden no es una preferencia y se sostiene en tres razones.** La acción 1 va antes que todas porque un veredicto de aprobación sobre un árbol donde cualquiera alcanza el nivel de RRHH afirmaría que las rutas de RRHH funcionan cuando lo único que se sabe es que cualquiera las alcanza. La acción 3 va antes de volver a pedir la sanción porque una solicitud sobre una lista de criterios incompleta repetiría exactamente lo que esta revisión registra. Y las acciones 4 a 6 van al final del bloque Major pero antes de la nueva solicitud, porque una prueba no se ejecuta sobre un árbol que no está integrado y el árbol no se integra mientras su revisión esté con cambios pedidos.
 
-```plantuml
-@startuml
-title Ciclo de vida de un hallazgo de este hito y precedencia del rework remanente (LCO, Inception iteracion 4)
+**Ninguna acción de esta tabla toca alcance declarado.** Cero líneas de `FR`, `NFR`, `CON`, `AC` o `BG` se mueven: las nueve son corrección de contenido, de traza, de integración o de prueba dentro de lo ya declarado.
 
-skinparam shadowing false
-skinparam state {
-  BackgroundColor #F5F5F5
-  BorderColor #666666
-}
-skinparam noteBackgroundColor #FFFBE6
+**Escalamiento: uno activado, al canal que le corresponde.**
 
-hide empty description
+| Comprobación | Resultado | Acción |
+|---|---|---|
+| Hallazgo fuera de plazo | Ninguno — la iteración acaba de cerrar y el ledger no registra vencimientos | Sin escalamiento por plazo |
+| Non-compliance de procedimiento | Ninguna — las tres lentes convocadas ejecutaron y los trece artefactos estaban en su estado persistido | Sin escalamiento por procedimiento |
+| Patrón sistémico | **Sí.** Es la tercera vez en dos fases que una tabla derivada deja de coincidir con su dueño cuando éste cambia: `Software Architecture Document#F6` (cuadro de riesgo de ocho frente a diez), `Risk List#F1` (recuento por banda) y `Iteration Plan#F4` (ancla de gasto), más los dos recuentos que Inception ya registró en la misma clase | **Se eleva al Configuration and Change Management Board como riesgo de proceso**, con las claves nombradas. La causa es de práctica, no de rol: cada tabla derivada se recompone de memoria al reescribir el documento vecino. El remedio propuesto al tablero es una comprobación de cierre —toda tabla que enumere o cuente elementos de un registro ajeno se recompone contra ese registro antes de persistir— y no un cambio de alcance ni una reapertura de ninguna decisión |
 
-[*] --> OPEN
-state "Abierto - record_artifact_finding" as OPEN
-state "Corregido por el dueno del artefacto" as FIXED
-state "Verificado por la lente emisora" as VERIF
-state "Cerrado - resolve_artifact_finding" as CLOSED
+**Lo que esta revisión no pide.** No pide producir un artefacto OPTIONAL: los seis están evaluados por el Development Case, ninguno disparado, y esta revisión no reabre esa decisión. No pide recortar alcance para que el hito cierre, que es lo que CON-009 y la condición de la aceptación de riesgos de STK-001 prohíben. No pide la Iteration Assessment: su dueño la escribe en el punto de contacto posterior. No reabre la pregunta fuera de ciclo.
 
-OPEN --> FIXED : hallazgo con dueno y remedio
-FIXED --> VERIF : se relee el contenido persistido
-VERIF --> CLOSED : la correccion cierra el defecto
-VERIF --> OPEN : no lo cierra, se re-registra\nbajo la misma clave
+**El gasto medido, y lo que esta revisión no convierte en cifra.**
 
-state "PRECEDENCIA REMANENTE" as SEQ {
-  state "1. Software Architect\nSoftware Architecture Document F1" as S1
-  state "2. Test Manager\nTest Evaluation Summary F2" as S2
-  state "3. Las lentes emisoras cierran sus dos claves" as S3
-}
-S1 --> S2
-S2 --> S3
+| Cantidad | Qué se registra | Lo que no se hace |
+|---|---|---|
+| Trabajo de agente | El gasto de las fases cerradas consta en la tabla de medición del proyecto, en tokens y en tiempo transcurrido, con los relojes separados | No se suma con la cola humana, no se convierte en velocidad por iteración y no se usa para fijar un tope: CON-009 lo prohíbe al equipo |
+| Cola humana | La espera del stakeholder en esta revisión y el techo de 14 días del gate CON-015, medidos y reportados aparte | No se estima y no se proyecta una fecha |
+| Gasto de esta iteración | No se declara: la fase no ha cerrado y su gasto medido se registra en el Iteration Assessment cuando cierre | No se inventa un valor de avance |
 
-note right of CLOSED
-  Cierra solo la lente que emitio el hallazgo.
-  El ReviewCoordinator consolida el estado:
-  no lo altera y no cierra por otros.
-end note
-
-note bottom of SEQ
-  Los dos Minor abiertos se ejecutan en el turno
-  siguiente de su dueno y ninguno retiene la puerta.
-  El orden es por consumo: el recuento de rutas
-  auditadas del SAD lo lee quien dimensiona la
-  cobertura de prueba.
-end note
-@enduml
-```
-
-**Escalamiento: ninguno activado, y por qué.** No hay hallazgo fuera de plazo — el ledger no registra vencimientos y la iteración acaba de cerrar. No hay non-compliance de procedimiento: las tres lentes convocadas ejecutaron y los 11 artefactos estaban en su estado persistido. No hay patrón sistémico que elevar al CCB: los dos defectos remanentes están contenidos en dos documentos y ninguno es consecuencia de una práctica que cruce iteraciones.
-
-**Efectividad del evento, y su lectura.**
-
-```plantuml
-@startuml
-title Efectividad del evento de revision del hito LCO - cobertura, ledger y estado al consolidar (Inception, iteraciones 1 a 4)
-
-hide empty members
-skinparam shadowing false
-skinparam classFontStyle bold
-skinparam packageStyle rectangle
-skinparam noteBackgroundColor #FFFBE6
-
-package "Cobertura de este evento" {
-  class "Artefactos persistidos\n11" as ART
-  class "Artefactos leidos por esta consolidacion\n11" as REV
-  class "Cobertura\n100 por ciento" as COV
-  class "Lentes convocadas\n3 de 3 ejecutadas" as LEN
-}
-
-package "Ledger del hito - 16 claves" {
-  class "Critical\n0" as CR
-  class "Major\n6" as MA
-  class "Minor\n9" as MI
-  class "Info\n1" as INFO
-}
-
-package "Estado al consolidar" {
-  class "Cerradas por su lente\n14" as CLO
-  class "Abiertas\n2 Minor" as OPE
-  class "Retienen la puerta\n0" as HOLD
-}
-
-package "Distribucion por artefacto" {
-  class "Software Architecture Document\n6 - 2 Major, 4 Minor" as A1
-  class "Iteration Plan\n4 - 3 Major, 1 Minor" as A2
-  class "Test Evaluation Summary\n2 Minor" as A3
-  class "Risk List\n2 Minor" as A4
-  class "Use-Case Model\n1 Major" as A5
-  class "Development Case\n1 Info" as A6
-  class "Vision, Supplementary Specification\nChange Request, Iteration Assessment\n0" as A7
-}
-
-ART --> COV
-REV --> COV
-LEN --> COV
-CR -[hidden]- MA
-MA -[hidden]- MI
-MI -[hidden]- INFO
-CLO -[hidden]- OPE
-OPE --> HOLD
-A1 -[hidden]- A2
-A2 -[hidden]- A3
-A3 -[hidden]- A4
-A4 -[hidden]- A5
-A5 -[hidden]- A6
-A6 -[hidden]- A7
-
-note bottom of COV
-  Numerador y denominador de este evento.
-  El hito no se decide sobre un subconjunto.
-end note
-
-note bottom of HOLD
-  Los dos Minor abiertos son correccion de contenido
-  dentro del alcance declarado. Ninguno toca alcance,
-  presupuesto, seguridad, frontera de integracion
-  ni residencia de datos.
-end note
-
-note bottom of A1
-  Concentracion en los dos documentos que mas se
-  reescribieron entre iteraciones: 10 de las 16 claves.
-end note
-@enduml
-```
-
-**Lectura de las métricas, que es lo único que las convierte en información.** La cobertura es del 100 % sobre los artefactos persistidos y no es un logro: es la condición de entrada. La distribución dice que el defecto no es sistemático en el baseline sino local a dos documentos —diez de las dieciséis claves se concentran en el Iteration Plan y el Software Architecture Document, que son los dos que más se reescribieron entre iteraciones—. La tendencia de las cuatro iteraciones es la que importa: las claves abiertas bajan de seis —tres Major y dos Minor, más un Info— al cerrar la iteración 3, a dos Minor al cerrar la 4, y ninguna de las cinco severidades superiores sobrevive. La lección de la fase se sostiene: reescribir un documento que se lee entero mueve el defecto de sitio, y corregir una sección exige releer las tablas que la resumen. No se reporta eficiencia de eliminación de defectos ni esfuerzo de rework: la primera exige defectos hallados en prueba frente a defectos hallados en revisión, y en Inception no se ejecuta prueba de producto; el segundo exige horas medidas, unidad que este sistema no produce. Reportarlos con una cifra habría sido inventarlos.
+No se reporta eficiencia de eliminación de defectos: exige defectos hallados en prueba frente a defectos hallados en revisión, y la prueba de esta iteración no se ejecutó —una tasa sobre cero ejecuciones no es un cero, es una ausencia—. No se reporta esfuerzo de rework: exige horas medidas, unidad que este sistema no produce.
 
 ### Code Reviewer lens
 <!-- review: Elaboration I1 -->
