@@ -280,14 +280,6 @@ El mecanismo que cerraba el riesgo antes de retirarlo —un caso de prueba separ
 
 El caso de prueba de la noche del cambio de hora —dos marcas en la hora repetida y el CSV resultante comprobado— **sigue en el alcance de prueba** que el Iteration Plan fija para UC-008. Es la prueba de que la decisión se implementó, no un tratamiento de un riesgo vigente.
 
-### R009 — El arnés de prueba de la fase no está en pie
-
-- **Estrategia:** evitar. El mecanismo está entero dentro del control del equipo: el arnés se construye contra sustitutos que el propio equipo configura (CON-014) y nadie de fuera tiene que entregarlo. No se acepta y no se invoca la concesión de STK-001.
-- **Evitación:** la etapa **Integrator — Architecture Build** de esta iteración levanta las tres piezas que hoy faltan, y las levanta antes de que el Tester intente ejecutar: (a) un proyecto de prueba por subsistema que la CI del proyecto ejecute, de modo que el árbol deje de compilar sin prueba; (b) el emisor OIDC de prueba, con sus valores en configuración y nunca en código (CON-014); (c) el directorio de prueba con los atributos declarados y **entradas con puesto y extensión vacíos desde la primera ejecución**, que es lo que además ejerce R001. La condición de salida es que la prueba de arquitectura se ejecute en la CI del proyecto y su resultado conste, no que el arnés exista.
-- **Contingencia:** si el arnés no está en pie al llegar la etapa de prueba, la prueba se declara **bloqueada** y se escala en el mismo turno al Integrator; **no se declara ejecutada y no se sustituye por una lectura del código**. El hito no se sanciona sobre una prueba que no se ejecutó.
-- **Señal de disparo:** la CI compila un árbol sin proyecto de prueba, o el emisor OIDC de prueba o el directorio de prueba no responden cuando el Tester los invoca.
-- **Por qué su magnitud es Significant y por qué no la acepta el stakeholder:** exposición 9, porque sin arnés el incremento de la fase no es verificable y eso retrasa el hito una iteración que la fase ya planifica. No se acepta porque el equipo lo evita por completo; la concesión de STK-001 no se invoca para un riesgo que el equipo puede eliminar.
-
 ### R010 — La superficie del Design Model y el defecto de lectura cruzada
 
 - **Estrategia:** evitar. La disciplina de lectura es del equipo y su coste es de una línea por corrección, frente al de propagar una clase de entidad mal declarada hasta la traza, la prueba y el código.
