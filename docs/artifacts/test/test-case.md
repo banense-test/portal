@@ -137,7 +137,7 @@ La columna «Estado» de las tablas de arriba se escribió al diseñar el catál
 
 ### Ideas, valores límite y resultado esperado por caso
 
-Cada bloque es la aportación de este rol al `TC-NNN` que el Test Designer registró: las ideas ordenadas por riesgo, los valores límite en las dos orillas y por debajo de ellas, y el resultado esperado con el punto donde se observa. Los identificadores `TC-NNN` y sus aristas `Tests` no se tocan.
+Cada bloque enuncia la falla que el caso persigue, los valores límite en las dos orillas y el resultado esperado con el punto donde se observa.
 
 **Cómo leer los límites.** «En el límite» es el valor que el requisito declara; «pasado el límite» es el primero fuera de él. Un caso que solo prueba el valor del medio no distingue un umbral de un número redondo.
 
@@ -156,6 +156,7 @@ Cada bloque es la aportación de este rol al `TC-NNN` que el Test Designer regis
 | TC-009 | El fichaje del empleado no escribe rastro de auditoría, ni uno | Filas de auditoría antes y después: 0 → 0 | Cero filas en ambos moldes tras entrada y salida (BD) |
 | TC-010 | La operación de fichar responde en menos de 1 s de la pulsación a la confirmación renderizada, con red disponible | Umbral 1 s; el reintento **no** se mide contra él (SS-P-06) | Tiempo de la pulsación al renderizado de la confirmación, tres tomas con su mediana (navegador de medida) |
 | TC-011 | Dos pulsaciones distintas del mismo empleado son dos actos y no se pisan | Claves: distintas en dos pulsaciones separadas → dos marcas; misma clave → una | Dos filas con identificadores distintos y dos instantes distintos (BD) |
+| TC-061 | La pulsación pendiente sobrevive a una recarga de la página y el reintento la retoma, sin perderla ni duplicarla | Recarga con la pulsación sin confirmar, y navegación fuera y vuelta, dentro de los cinco minutos | La pulsación sigue en `localStorage` con su clave y su hora sellada; una sola marca con la hora del clic (`localStorage`, BD) |
 
 **La idea que ordena este grupo.** De las cuatro propiedades de AC-005, tres fallan en silencio: una marca duplicada no se ve en la pantalla porque la confirmación aparece una vez, una hora de reconexión parece una hora válida, y un hueco por techo agotado parece un día sin fichar. Por eso ninguna de las tres se verifica leyendo el código ni mirando la pantalla, y por eso el grupo no comparte un solo caso.
 
@@ -168,6 +169,7 @@ Cada bloque es la aportación de este rol al `TC-NNN` que el Test Designer regis
 | TC-030 | El filtro por categoría devuelve solo esa categoría y «Todas» las devuelve todas | Categorías: cada una de las cuatro; una sin noticias | El conjunto filtrado coincide con la categoría elegida; «Todas» restituye el total (UI) |
 | TC-031 | El cuerpo de una noticia se lee completo y no se trunca | Cuerpo de una línea y cuerpo largo `[ASSUMPTION — requires validation]` sin límite declarado | El texto mostrado es igual al guardado; ningún requisito declara límite y ningún límite se impone (UI, BD) |
 | TC-032 | Ninguna promoción automática: sin bandera de RRHH no hay banner | Noticias publicadas: 0 destacadas → 1 destacada → ninguna | Con cero marcadas no aparece banner; el estado no se rellena con la más reciente (UI, SS-F-12) |
+| TC-064 | Los tres vacíos —sin noticias, sin noticias en la categoría elegida, y sin conexión— no comparten texto ni apariencia | Cero publicadas · ningunas en la categoría · red caída (`NET-01`) | Tres textos y tres acciones distintas entre sí; «sin conexión» nunca se lee como «no hay noticias» (UI, `FR-012`) |
 
 #### UC-003 Buscar Compañeros — el hueco de AD es el riesgo declarado
 
@@ -180,6 +182,7 @@ Cada bloque es la aportación de este rol al `TC-NNN` que el Test Designer regis
 | TC-020 | Los tres criterios de FR-009 y el cuarto control filtran sobre la proyección | Nombre con distinta capitalización · departamento · oficina · categoría vacía | Cada criterio reduce el conjunto al esperado; la categoría filtra sobre un dato del portal y no sobre un atributo de AD (dominio, UI) |
 | TC-021 | Un empleado localiza teléfono o email en menos de 10 s | Umbral 10 s, medido desde la apertura del directorio | Tiempo del recorrido más corto, con y sin filtro, con un participante (observación, AC-003/SS-P-03) |
 | TC-022 | El directorio indisponible ofrece reintentar y vuelve al estado con resultados | AD caído → reintentar con AD en pie | La pantalla pasa de indisponible a fichas sin recargar ni pedir de nuevo el criterio (UI) |
+| TC-059 | La ficha es una proyección del directorio y no una caché: un atributo cambiado se ve en la lectura siguiente | El mismo teléfono leído dos veces con valores distintos (`DIR-07`) | La segunda lectura muestra el valor nuevo sin reinicio ni proceso intermedio; la base solo guarda el par id de AD → categoría (UI, BD) |
 
 #### UC-004 Consultar Fichajes — la acotación por dueño es el defecto vivo
 
@@ -205,8 +208,10 @@ Cada bloque es la aportación de este rol al `TC-NNN` que el Test Designer regis
 | TC-041 | Despublicar la destacada retira el banner y no promociona la siguiente | Despublicar con y sin bandera | Sin bandera tras la operación en los dos casos (BD, UI) |
 | TC-042 | Despublicar dos veces no produce un segundo registro | Despublicar una noticia ya despublicada | Aviso de que no hay nada que despublicar y cero registros nuevos (BD, UI) |
 | TC-043 | No existe acción de borrado en ninguna pantalla ni proceso de purga | Recorrido de todas las pantallas de administración | Ningún control de borrado; ninguna noticia desaparece de la base (UI, BD, SS-F-10) |
+| TC-058 | En las cuatro rutas auditadas restantes un fallo del rastro deja la acción confirmada y el rastro no, o al revés | Rastro sano · rastro que falla, en cada una de las cuatro rutas | Las cuatro abortan enteras: estado previo intacto y ninguna fila de rastro huérfana (BD, `INT-005`) |
+| TC-062 | Dos sesiones de RRHH dejan dos banners, o el banner promociona una noticia que nadie marcó | Concurrencia de dos sesiones sobre publicar, editar y despublicar | Exactamente una bandera tras dos marcaciones y cero tras despublicar (BD, UI) |
 
-**Lo que estos once casos no cubren y es el hueco 2.** TC-033, TC-037 y TC-040 miran la **forma** del registro y TC-023 mira la **atomicidad** solo en UC-009. Un fallo de la transacción en publicar, editar, despublicar o asignar la categoría deja la acción sin confirmar y con el rastro escrito, o al revés, y ningún caso lo ejerce. La idea está bajo `Coverage Gaps` #2.
+**Las dos formas de auditoría, y por qué necesitan casos separados.** `TC-033`, `TC-037` y `TC-040` miran la **forma** del registro y `TC-027` mira la **atomicidad** solo en `UC-009`. `TC-058` extiende la atomicidad a las cuatro rutas restantes: es donde un molde único de auditoría, o una transacción que no abarca las dos escrituras, deja de ser invisible.
 
 #### UC-008 Exportar el Informe Mensual en CSV
 
@@ -216,8 +221,9 @@ Cada bloque es la aportación de este rol al `TC-NNN` que el Test Designer regis
 | TC-045 | Un mes sin marcas es un resultado válido y no un error | Filas: 0 (`CAL-02`) | El fichero llega con la línea de cabecera y sin filas de datos; no hay error (CSV) |
 | TC-046 | La exportación solo la alcanza RRHH y no escribe rastro | Nivel: empleado · RRHH | Con nivel empleado la ruta se rechaza; con RRHH el fichero llega y las filas de auditoría no cambian (CSV, BD) |
 | TC-047 | Las dos marcas de la hora repetida de octubre son instantes distintos y el CSV las distingue | 02:30 del 25 de octubre de 2026, dos veces (`CAL-03`) | Dos filas distinguibles entre sí y cada una con su hora local; ninguna ambigua ni duplicada (CSV) |
+| TC-063 | Un campo que empieza por `=`, `+`, `-` o `@` no se evalúa como fórmula al abrir el informe | Los cuatro caracteres en las dos columnas de texto libre (`CSV-01`) | Los cuatro llegan como texto literal y se leen tal cual en la hoja de cálculo (CSV) |
 
-**La idea del hueco 7, que estos cuatro casos no ejercen.** El CSV lo abre RRHH en una herramienta de hoja de cálculo, y un campo de texto que empiece por `=`, `+`, `-` o `@` se interpreta como fórmula. TC-044 entrecomilla por coma y por comilla según RFC 4180 y no prueba el prefijo de fórmula. Es riesgo medio y está bajo `Coverage Gaps` #7: no se escribe como requisito porque RFC 4180 no lo pide, y sí se enumera porque el consumidor declarado del fichero es una hoja de cálculo.
+**Por qué `TC-063` no es una variante de `TC-044`.** `TC-044` prueba el entrecomillado de RFC 4180 ante coma y comilla, que es corrección del fichero. `TC-063` prueba lo que ocurre **al abrirlo**: el fichero es correcto y el daño lo produce el consumidor declarado del informe, que es una hoja de cálculo. Ninguna prueba del contenido del fichero lo ve.
 
 #### UC-009 Corregir o Insertar un Fichaje — la única ruta con dos escrituras
 
@@ -229,7 +235,7 @@ Cada bloque es la aportación de este rol al `TC-NNN` que el Test Designer regis
 | TC-026 | Un empleado no puede corregir un fichaje | Nivel: empleado · RRHH | Con nivel empleado, acceso denegado; con RRHH, la operación procede (dominio, `INT-002`) |
 | TC-027 | Las cinco rutas auditadas no comparten molde: solo la corrección lleva valor anterior y motivo | Las cinco rutas ejecutadas en secuencia | Cuatro registros de forma común sin esos campos y uno de forma de corrección con ellos (BD) |
 
-**La idea que TC-027 no ejerce y es la mitad de R006.** El registro mira la forma, no la atomicidad de las otras cuatro rutas. Un molde único aparecería como columnas opcionales en una sola tabla, y eso TC-027 lo detecta; una escritura no atómica no aparece, y eso es el hueco 2.
+**Lo que `TC-027` no ejerce y `TC-058` sí.** `TC-027` mira la forma del registro, no la atomicidad: un molde único aparecería como columnas opcionales en una sola tabla y se detectaría, pero una escritura que no abarca las dos operaciones no aparece. Esa mitad es `TC-058`.
 
 #### UC-010 Asignar la Categoría de un Trabajador
 
@@ -241,7 +247,7 @@ Cada bloque es la aportación de este rol al `TC-NNN` que el Test Designer regis
 | TC-051 | Un empleado no puede asignar categorías | Nivel: empleado · RRHH | Con nivel empleado, acceso denegado (dominio) |
 | TC-052 | Un empleado que no se resuelve en AD no admite categoría | Identificador inexistente | Rechazo, cero filas de categoría y cero registros. **Hoy falla: `Issue #7`** (BD) |
 
-**La idea del hueco 3, que TC-050 no ejercita.** TC-050 comprueba que la escritura no existe en el contrato y en el esquema —correcto y suficiente para el criterio de la restricción—, pero no que la lectura sea una proyección: una caché en memoria del empleado devolvería datos viejos sin violar el esquema. Cambiar un teléfono en el directorio de prueba y releer lo demuestra en una sola observación.
+**`TC-050` y `TC-059` responden a dos preguntas distintas.** `TC-050` comprueba que la escritura no existe en el contrato ni en el esquema, que es el criterio literal de `CON-012`. `TC-059` comprueba que la lectura es una proyección: una caché en memoria devolvería datos viejos sin violar el esquema, y por eso la primera no implica la segunda.
 
 #### Autenticación, sesión y niveles de permiso
 
@@ -252,10 +258,11 @@ Cada bloque es la aportación de este rol al `TC-NNN` que el Test Designer regis
 | TC-055 | Un empleado completa un fichaje sin formación previa | Primer uso, sin instrucción | La ejecución se completa sin ayuda. Ejerce AC-004, que es la adopción sobre 200 personas (observación) |
 | TC-056 | Una sesión caducada se comporta como una que no existe | Token vencido (`ID-03`) | Redirección al login y ninguna acción ejecutada (UI, `INT-001`) |
 | TC-057 | Un claim de grupo que no es ninguno de los dos declarados **no** resuelve hacia «RRHH» | Claim desconocido (`ID-04`) · claim de empleado · claim de RRHH | Solo el claim del grupo de RRHH da nivel RRHH. **Hoy falla: `Issue #4`**: el nivel sale de una cabecera del cliente (dominio, `INT-001`) |
+| TC-060 | Un claim que solo **se parece** al grupo de RRHH tampoco resuelve hacia el nivel privilegiado | Otra capitalización (`ID-05`) · dos grupos con uno que contiene el nombre (`ID-06`) | Ninguna de las dos variantes da nivel RRHH; solo el claim exacto lo hace (dominio, `INT-001`) |
 
-**Las variantes que TC-057 no ejerce y son el hueco 4.** El caso prueba el claim desconocido, que es la variante más obvia. Una comparación de cadenas laxa resuelve hacia el nivel privilegiado con un grupo de distinta capitalización o cuyo nombre contenga el del grupo de RRHH, y ninguna de esas dos variantes se ejerce. Es el mismo defecto con otra forma, y por eso la idea va bajo `Coverage Gaps` y no como recomendación.
+**`TC-057` prueba el claim que no es ninguno de los dos; `TC-060` prueba el que se le parece.** Una comparación de cadenas laxa acepta un valor que sí se parece, y hay dos formas de parecerse: por capitalización y por subcadena. La corrección de una no corrige la otra, y ninguna de las dos se delata en pantalla.
 
-**El orden de estos cinco casos, si el presupuesto no alcanza para todos.** TC-057 primero, porque mientras `Issue #4` esté presente ningún otro veredicto sobre permisos significa lo que dice. Después TC-056, TC-053, TC-054 y TC-055.
+**El orden de estos seis casos, si el presupuesto no alcanza para todos.** `TC-057` primero, porque mientras `Issue #4` esté presente ningún otro veredicto sobre permisos significa lo que dice. Después `TC-060`, `TC-056`, `TC-053`, `TC-054` y `TC-055`.
 
 ### Siete casos que cierran los huecos de cobertura
 
