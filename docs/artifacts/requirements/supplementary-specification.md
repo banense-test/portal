@@ -689,6 +689,14 @@ deactivate P
 @enduml
 ```
 
+### Punto de medida de la asignación de categoría, y el umbral que no hereda
+
+| ID | Requisito | Umbral declarado | Cómo se verifica | Origen |
+|---|---|---|---|---|
+| SS-P-07 | Asignación de la categoría de un trabajador (UC-010) | **Sin umbral declarado.** NFR-001 fija la carga de página y la operación de fichar, y no nombra la asignación de categoría. El umbral de un segundo de SS-P-02 no se hereda: esa operación resuelve la persona contra AD antes de escribir, y equiparar una llamada LDAP con la escritura de una marca declararía fallado un comportamiento que nadie acotó | Se registra el tiempo de la operación como **observación** en la prueba de la iteración, junto a los dos rechazos de SS-F-14. No es criterio de aceptación | FR-010, NFR-001 |
+
+**Por qué esta ausencia se declara y la de SS-P-04 no basta.** SS-P-06 separó el reintento del umbral de un segundo porque los dos regímenes de UC-001 tienen techo declarado distinto. UC-010 es el caso simétrico por otra razón: su camino incluye una consulta al directorio, así que **no es comparable con la escritura de una marca** y el único umbral que existe en el documento no le corresponde. Sin SS-P-07, el umbral de SS-P-02 se aplicaría por vecindad de pantalla —los dos se alcanzan desde el directorio— y el Tester declararía fallada una operación que el stakeholder nunca acotó. Si RRHH necesita un tiempo máximo para asignar una categoría, es un requisito nuevo del stakeholder y no una decisión del equipo.
+
 ## Supportability
 
 | ID | Requisito | Origen |
