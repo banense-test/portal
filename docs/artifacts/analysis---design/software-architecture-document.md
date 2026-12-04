@@ -953,8 +953,6 @@ end note
 
 **Lo que esta vista no decide.** No fija el algoritmo de TLS, ni la longitud de clave, ni la política de renovación del certificado: son del parque que opera Infraestructura y ninguna restricción declarada los menciona. Tampoco convierte el certificado en un riesgo del proyecto (CON-016).
 
-**Por qué no hay un Deployment Model aparte.** El disparador de ese artefacto OPTIONAL es topología distribuida o multi-nodo, o multi-entorno no trivial. La topología declarada es un parque interno con dos servidores más dos sistemas externos que ya opera Infraestructura, y un solo entorno en ejecución: esta vista y sus dos tablas la cubren entera. `[OMITTED: Deployment Model — disparador no cumplido: un parque interno de dos servidores y un único entorno en ejecución; la vista de despliegue del SAD es suficiente y el registro del Development Case lo confirma.]`
-
 ### Nodos y qué despliega cada uno
 
 | Nodo | Quién lo opera | Qué despliega este proyecto | Qué NO despliega este proyecto |
@@ -968,7 +966,7 @@ end note
 
 ### Los valores de configuración del despliegue, y por qué ninguno está en el código
 
-El portal necesita siete valores para arrancar contra el entorno real, y los siete viven en configuración (SS-F-06, CON-014). Lo que este proyecto declara es **qué claves existen y quién pone el valor**; el valor mismo lo pone Infraestructura en el despliegue.
+El portal necesita siete valores para arrancar contra el entorno real, y los siete viven en configuración (SS-F-06, CON-014). Lo que esta vista declara es **qué claves existen y quién pone el valor**; el valor mismo lo pone Infraestructura en el despliegue.
 
 | Clave de configuración | Qué configura | De dónde sale el valor real | Qué pasa mientras no exista |
 |---|---|---|---|
@@ -981,6 +979,10 @@ El portal necesita siete valores para arrancar contra el entorno real, y los sie
 | `Ldap:AttributeMap` | Los nombres de atributo de AD (puesto, departamento, oficina, email, extensión) | Lo pone Infraestructura | El equipo usa los de su sustituto; es el único sitio donde R004 se corrige |
 
 **Ninguno de los siete aparece en un fichero versionado con valor real, y ninguno se registra aquí con su valor.** Lo que la arquitectura fija es que los siete se lean de configuración y que consumirlos sea responsabilidad de un solo módulo cada uno: cuatro de COMP-002 y tres de COMP-003.
+
+### Por qué la topología no necesita un modelo de despliegue aparte
+
+Esta vista cubre tres nodos del parque más los puestos de trabajo, dos sistemas externos que ya opera Infraestructura y un único entorno en ejecución. Las dos tablas de arriba —qué se despliega en cada nodo y qué valores de configuración existen— agotan lo que un modelo de despliegue separado añadiría: no hay balanceador, ni clúster, ni réplica, ni entorno de preproducción con topología distinta que describir. Un segundo documento repetiría este diagrama y lo dejaría divergir en cuanto uno de los dos cambiara.
 
 ## Implementation View
 En Inception esta vista era una tabla de subsistema a área y una lista de cuatro reglas. En Elaboration es un diagrama de módulos, porque es lo que el Integrator levanta al montar el build y lo que el Implementer tiene delante al crear un fichero.
