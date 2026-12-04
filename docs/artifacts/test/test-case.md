@@ -722,6 +722,127 @@ end note
 @enduml
 ```
 
+### Criterio de enumeración y orden por riesgo
+
+Una idea de prueba se enuncia contra la falla que intenta demostrar; una idea sin falla nombrada es una confirmación y no se enumera. Las ideas se ordenan por riesgo = probabilidad de fallo × impacto sobre el valor de un stakeholder concreto, y el rango que llevan es el orden en que se ejecutarían si el presupuesto de prueba no alcanzara para todas.
+
+**Quién valora cada dimensión.** STK-004 (200 empleados) valora que el fichaje no le cueste un segundo más de lo que cuesta hoy y que su marca no se pierda; STK-001 (RRHH) valora que el rastro de lo que publicó y corrigió sea íntegro y que una errata no la obligue a republicar; STK-003 (Infraestructura) valora que nada le pida modificar AD. Ninguna de esas tres valoraciones pondera igual: la integridad del rastro de NFR-003 y la hora del clic de CON-021 son las dos que el alcance declaró con consecuencias explícitas, y el orden de abajo las pone primero.
+
+```plantuml
+@startuml
+title Enumeracion de ideas de prueba y analisis de cobertura
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+skinparam shadowing false
+
+start
+:Leer los diez casos de uso rama a rama;
+partition "Enumerar" {
+  :Por cada caso de uso: una idea por rama\ndel diagrama de actividad, incluidos los\ndesenlaces que no son errores;
+  :Por cada regla SS-*: una idea en la\ndimension de calidad que la regla habita;
+  :Enunciar la falla concreta que la idea\nintenta demostrar;
+  if (la idea no nombra una falla plausible?) then (si)
+    :Descartarla: una idea sin falla\nenunciada es una confirmacion;
+    stop
+  else (no)
+  endif
+  :Clasificar cada idea por riesgo =\nprobabilidad de fallo x impacto\nsobre el valor del stakeholder;
+}
+partition "Mapear" {
+  :Por cada idea, buscar el TC-NNN con arista\nTests hacia su UC-NNN, NFR-NNN o CON-NNN;
+  if (existe un TC-NNN que la cubre?) then (si)
+    :Registrar la idea en el bloque de ese TC-NNN;
+  else (no)
+    :Acunar el TC-NNN que falta, con su\nprecondicion, dato y resultado esperado;
+    note right
+      Un hueco de cobertura no se queda como
+      hueco: se convierte en caso. La familia
+      TC-NNN la asigna este rol.
+    end note
+  endif
+}
+partition "Enriquecer" {
+  :Escribir en cada caso sus ideas por riesgo,\nsus valores limite en las dos orillas\ny su resultado esperado observable;
+  :Declarar el punto de observacion\n(INT-NNN, CSV, BD, UI);
+  if (el caso cubre un umbral de NFR-001?) then (si)
+    :Anadir el modelo de carga: variables y\nla ausencia de cifra declarada;
+  else (no)
+  endif
+}
+partition "Revisar" {
+  :Comprobar que todo UC-NNN, NFR-NNN,\nCON-NNN y AC-NNN tiene al menos un caso;
+  :Registrar la arista Tests de cada caso nuevo;
+}
+:Persistir Document Control, Test Scope,\nTest Case Catalog, Test Data, Traceability;
+stop
+@enduml
+```
+
+### Rango de riesgo de cada grupo de ideas
+
+Dieciséis grupos, ordenados por exposición descendente y sin saltos de orden. La columna «Aterriza en» nombra el `TC-NNN` que ejerce el requisito de destino. La exposición es el producto de las dos columnas anteriores.
+
+| Rango | Grupo de ideas | P | I | Exp. | Aterriza en | Falla silenciosa que persigue |
+|---|---|---|---|---|---|---|
+| 1 | El nivel de permiso se obtiene de una fuente que el cliente controla | 5 | 5 | 25 | TC-057, TC-060 | Un valor escrito en la petición resuelve hacia «RRHH»: ninguna pantalla lo delata y todas las rutas de RRHH quedan abiertas |
+| 2 | Las cuatro propiedades de AC-005 con la red caída | 4 | 5 | 20 | TC-004 a TC-008, TC-061 | La marca duplicada, la hora de reconexión y el hueco por techo agotado no se ven en pantalla |
+| 3 | La marca lleva la hora del clic y no la de recepción | 4 | 4 | 16 | TC-004, TC-006 | Una marca sellada por el servidor parece una marca válida y registra algo que no ocurrió |
+| 4 | No hay rastro donde NFR-003 no lo pide, y es íntegro donde sí | 4 | 4 | 16 | TC-009, TC-024, TC-033, TC-037, TC-040, TC-048, TC-058 | Un registro de auditoría de más no rompe ninguna pantalla; uno de menos tampoco |
+| 5 | Un empleado no alcanza los datos ni las acciones de otro | 4 | 4 | 16 | TC-013, TC-026, TC-051 | La pantalla acota y el dominio no: el defecto solo aparece llamando al servicio |
+| 6 | Primer uso sin ayuda: AC-001 y SS-U-10 | 4 | 4 | 16 | TC-001, TC-055 | El empleado duda y alguien del equipo explica: el criterio falla y la ejecución se anota como completada |
+| 7 | La acción auditada y su rastro son atómicos | 3 | 5 | 15 | TC-023, TC-058 | La acción ocurre y el rastro no queda, o el rastro queda de una acción que se revirtió |
+| 8 | El dato del empleado se proyecta y nunca se copia | 3 | 4 | 12 | TC-016, TC-017, TC-050, TC-059 | Una copia silenciosa sirve datos viejos y el directorio parece correcto hasta que alguien cambia un teléfono |
+| 9 | «Sin red», «sin resultados» y «sin datos» no se confunden | 4 | 3 | 12 | TC-016, TC-018, TC-019, TC-022, TC-064 | Un directorio vacío y un AD caído se ven igual: el actor lee «no hay compañeros» |
+| 10 | La ventana del mes y la hora repetida de octubre | 3 | 3 | 9 | TC-044, TC-045, TC-047 | Una ventana calculada en UTC pierde la última hora del mes y el CSV parece completo |
+| 11 | Un clic es un acto: ni se pierde ni se duplica | 3 | 3 | 9 | TC-005, TC-011 | Dos clics se leen como uno, o uno como dos |
+| 12 | Un solo banner, y su ausencia es un estado legítimo | 3 | 3 | 9 | TC-034, TC-038, TC-041, TC-062 | Dos noticias marcadas a la vez, o el banner promocionando la siguiente sin que RRHH la marcara |
+| 13 | La validación rechaza lo vacío y no inventa límites | 3 | 2 | 6 | TC-035, TC-039 | Un límite de longitud que nadie declaró rechaza el comunicado largo de RRHH |
+| 14 | La categoría admite vacío y no es un permiso | 2 | 3 | 6 | TC-049, TC-050, TC-051 | Una regla que lea la categoría para decidir algo pasa todos los demás casos |
+| 15 | La capa visual implementa el diseño y sus cuatro propiedades | 3 | 2 | 6 | TC-054 | El portal funciona y no se reconoce el diseño obligatorio |
+| 16 | Un mes sin marcas es un resultado y no un error | 2 | 2 | 4 | TC-045 | Un CSV sin filas se rinde como fallo de la exportación |
+
+**El grupo 6 se ejerce en dos casos y ninguno de los dos basta solo.** `TC-001` recorre la secuencia completa en el dominio y `TC-055` la observa sin formación previa; el criterio que decide `AC-001` es la segunda mitad, y por eso `TC-055` es el caso que lo decide aunque el dominio ya esté probado. Ninguno de los dos es «el caso de `AC-001`»: ver «Por qué AC-001 no tiene un caso propio». `TC-055` está **Blocked** y su bloqueo es de reclutamiento.
+
+**El grupo 6 del CSV de riesgo no es la fórmula.** Un campo que empieza por `=` se ejecuta al abrir el fichero, no al generarlo: la prueba del contenido no lo ve. Está bajo el rango 9 y su caso es `TC-063`.
+
+### Modelo de carga de los dos umbrales de NFR-001
+
+NFR-001 declara dos latencias y ninguna otra magnitud. Lo que sigue traduce esas dos latencias a una medición ejecutable y declara, por separado, qué variables **no** están declaradas: una cifra de concurrencia o de tamaño que este documento inventara sería alcance que nadie pidió, y el modelo de carga es el sitio donde esa invención se cuela primero.
+
+| Variable | Valor que gobierna la medición | De dónde sale |
+|---|---|---|
+| Página medida | La página principal, la de fichaje, la de noticias y el directorio | NFR-001 nombra la carga de página; los cuatro son las pantallas que STK-004 usa a diario (FR-001, FR-004, FR-009) |
+| Umbral de carga | Menos de 3 s | NFR-001, SS-P-01 |
+| Punto de medida de carga | En el cliente, de `navigationStart` a `load` | SS-P-05 |
+| Umbral de la operación de fichar | Menos de 1 s | NFR-001, SS-P-02 |
+| Punto de medida de fichar | De la pulsación del botón a la confirmación renderizada | SS-P-06 |
+| Red de la medición | Red corporativa, contra los sustitutos | NFR-001, CON-014, SS-S-06 |
+| Régimen excluido | El reintento de hasta cinco minutos **no** se mide contra 1 s | SS-P-06, CON-022 |
+| Tamaño del directorio en la medición | **200 entradas** | La población declarada: 200 empleados en 3 oficinas (STK-004, BG-003) |
+| Tamaño del catálogo de noticias en la medición | `[ASSUMPTION — requires validation]` 50 noticias publicadas | Nada en el alcance declara cuántas noticias hay. El valor sirve para que la medición sea reproducible y **no** es un requisito: si RRHH publica más, la medición se repite con ese número y el umbral no cambia |
+| Percentil | Ninguno: aplica a toda carga medida | SS-P-05 declara expresamente que NFR-001 no fija percentil y el documento no lo añade |
+| Usuarios concurrentes | **No declarado** | NFR-001 fija latencia, no caudal. La población de 200 empleados no es una cifra de concurrencia y usarla como tal sería inventar la variable |
+| Tamaño de página y de respuesta | **No declarado** | NFR-001 no lo fija; SS-P-04 lo declara ausente para el CSV y la misma ausencia aplica aquí |
+
+**Cómo se mide, y qué invalida la medición.** Tres repeticiones por página, la mediana como valor informado, y el registro de las tres: una sola toma no distingue una página de 2,9 s de una de 3,4 s con la red compartida. Se invalida la medición hecha sin el sustituto en pie, la hecha con el navegador en modo desarrollo, y la que se toma durante el régimen de reintento —medir el reintento contra un segundo declararía fallado un comportamiento que CON-022 ordenó, que es exactamente lo que SS-P-06 prohíbe—.
+
+**[RECOMMENDATION — requires CR]** Si RRHH necesita un tiempo máximo de descarga del informe mensual, o Infraestructura necesita conocer el caudal que el portal debe sostener en la ventana de 7:00 a 19:00, eso son dos requisitos nuevos del stakeholder: NFR-001 no los declara y SS-P-04 declara la primera ausencia como tal. Mientras no se declaren, la prueba mide latencia de una sesión y no caudal, y ninguna cifra de concurrencia se escribe en este documento.
+
+### Lo que esta cobertura hereda del grafo
+
+**Las aristas `Tests` —66 en el grafo tras esta pasada— sostienen el mapeo de cada idea a su caso.** Son las que este rol lee y recorre; ninguna está en sospecha, y por eso el mapeo idea → `TC-NNN` no depende de nada pendiente.
+
+**Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y varias aparecen marcadas en sospecha.** No son mías y no las toco; lo que sí hago es no construir sobre ellas en silencio, porque explican dos cosas que de otro modo se leerían como defectos de prueba:
+
+- **`COMP-005` no está en el árbol entregado.** Ese hecho, más la marca de sospecha de las cuatro aristas `Realizes` que apuntan a él (`UC-002`, `UC-005`, `UC-006`, `UC-007`), es la razón por la que `TC-028` a `TC-043` se declaran **no ejecutables en esta fase** y no `Blocked`: no falta el arnés, falta el incremento. Un caso Blocked nombra una pieza del arnés que su dueño puede levantar; estos dieciséis nombran un módulo que no se ha construido. Es también la razón por la que `TC-058`, `TC-062` y `TC-064` están diseñados y no ejecutables.
+- **Las aristas hacia `COMP-004` y `COMP-006` en sospecha** no cambian ningún veredicto ejecutado —los 18 Pass se sostienen en los contratos `INT-002` a `INT-010` y no en la arista de componente— pero sí cambian la lectura de la cobertura: si `COMP-004` deja de realizar `UC-001`, el caso que lo ejercita no pierde su arista `Tests` y sí pierde su punto de observación.
+
+**Lo que este documento no hace con esa marca.** No la retira, no la confirma y no la traslada a un `TC-NNN`: su dueño es el System Analyst, y el Development Case fija que una arista en sospecha al cierre de la fase es un Major `trace-gap` contra el artefacto que la declara. Lo que aporta este rol es el efecto medido: cuatro de los diez casos de uso tienen sus casos de prueba sin incremento.
+
+**Los grupos de riesgo 1 y 2 no dependen de ninguna arista en sospecha.** Se ejercen sobre `COMP-002` y `COMP-004`, cuyos contratos están entregados. Los grupos 8 y 9 sí dependen de `COMP-005`, y por eso los casos de noticias no aportan veredicto en esta iteración por mucho presupuesto de prueba que se les diera.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
