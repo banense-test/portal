@@ -1,10 +1,9 @@
 ## Document Control
 - **Phase:** Elaboración
-- **Status:** Evaluación de la iteración Elaboración iteración 1 — la prueba de arquitectura no se ha podido ejecutar en la rama de integración: el informe declara el bloqueo con su causa y no declara verificado ningún requisito
+- **Status:** Evaluación de la iteración Elaboración iteración 2 — el arnés se ejecuta en la CI y no alcanza el producto; la prueba de arquitectura se declara bloqueada en sus escenarios de producto y ningún requisito se declara verificado
 - **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
 
-[OMITTED: Test Plan — disparador no cumplido. La condición §5.2 es entrega formal, auditoría regulatoria o reporte contractual de pruebas, y ninguna se cumple: NFR-003 exige trazabilidad de auditoría de las acciones del portal, no del proceso de prueba. El Development Case fija que el alcance de prueba de cada iteración lo escribe el Iteration Plan y que el resultado lo informa este documento, que es CORE. Producir un Test Plan duplicaría al plan y a este informe]
-
+[OMITTED: Test Plan — disparador §5.2 no cumplido. La condición es entrega formal, auditoría regulatoria o reporte contractual de pruebas, y ninguna se cumple: NFR-003 exige trazabilidad de auditoría de las acciones del portal, no del proceso de prueba. El Development Case fija que el alcance de prueba de cada iteración lo escribe el Iteration Plan —criterios E1 a E15— y que el resultado lo informa este documento, que es CORE. Un Test Plan duplicaría al plan y a este informe]
 ## Test Scope
 ### Misión de Evaluación — Elaboración, iteración 1
 
