@@ -583,10 +583,10 @@ Dieciséis grupos, ordenados por exposición descendente y sin saltos de orden. 
 | 3 | La marca lleva la hora del clic y no la de recepción | 4 | 4 | 16 | TC-004, TC-006 | Una marca sellada por el servidor parece una marca válida y registra algo que no ocurrió |
 | 4 | No hay rastro donde NFR-003 no lo pide, y es íntegro donde sí | 4 | 4 | 16 | TC-009, TC-024, TC-033, TC-037, TC-040, TC-048 | Un registro de auditoría de más no rompe ninguna pantalla; uno de menos tampoco |
 | 5 | Un empleado no alcanza los datos ni las acciones de otro | 4 | 4 | 16 | TC-013, TC-026, TC-051 | La pantalla acota y el dominio no: el defecto solo aparece llamando al servicio |
-| 6 | Primer uso sin ayuda: AC-001 y SS-U-10 | 4 | 4 | 16 | — (`Coverage Gaps` #1) | El empleado duda y alguien del equipo explica: el criterio falla y la ejecución se anota como completada |
+| 6 | Primer uso sin ayuda: AC-001 y SS-U-10 | 4 | 4 | 16 | TC-001, TC-055 | El empleado duda y alguien del equipo explica: el criterio falla y la ejecución se anota como completada |
 | 7 | La acción auditada y su rastro son atómicos | 3 | 5 | 15 | TC-023 (solo UC-009) | La acción ocurre y el rastro no queda, o el rastro queda de una acción que se revirtió |
 | 8 | El dato del empleado se proyecta y nunca se copia | 3 | 4 | 12 | TC-016, TC-017, TC-050 | Una copia silenciosa sirve datos viejos y el directorio parece correcto hasta que alguien cambia un teléfono |
-| 9 | «Sin red», «sin resultados» y «sin datos» no se confunden | 4 | 3 | 12 | TC-018, TC-019, TC-022, TC-028 a TC-032 | Un directorio vacío y un AD caído se ven igual: el actor lee «no hay compañeros» |
+| 9 | «Sin red», «sin resultados» y «sin datos» no se confunden | 4 | 3 | 12 | TC-016, TC-018, TC-019, TC-022, TC-028 a TC-032 | Un directorio vacío y un AD caído se ven igual: el actor lee «no hay compañeros» |
 | 10 | La ventana del mes y la hora repetida de octubre | 3 | 3 | 9 | TC-044, TC-045, TC-047 | Una ventana calculada en UTC pierde la última hora del mes y el CSV parece completo |
 | 11 | Un clic es un acto: ni se pierde ni se duplica | 3 | 3 | 9 | TC-005, TC-011 | Dos clics se leen como uno, o uno como dos |
 | 12 | Un solo banner, y su ausencia es un estado legítimo | 3 | 3 | 9 | TC-034, TC-038, TC-041 | Dos noticias marcadas a la vez, o el banner promocionando la siguiente sin que RRHH la marcara |
@@ -595,15 +595,15 @@ Dieciséis grupos, ordenados por exposición descendente y sin saltos de orden. 
 | 15 | La capa visual implementa el diseño y sus cuatro propiedades | 3 | 2 | 6 | TC-054 | El portal funciona y no se reconoce el diseño obligatorio |
 | 16 | Un mes sin marcas es un resultado y no un error | 2 | 2 | 4 | TC-045 | Un CSV sin filas se rinde como fallo de la exportación |
 
-**El grupo 6 tiene un `TC-NNN` vacío y eso es el hallazgo, no un hueco de la tabla.** El primer uso sin ayuda es el criterio que decide AC-001 y su exposición —16, empatada con los grupos 3, 4 y 5— lo pone por delante de la atomicidad del rastro. No tiene caso, y `AC-001` no tiene ninguna arista `Tests` en el grafo: es el único de los cinco criterios de aceptación en esa situación. `TC-055` ejerce AC-004, que es la adopción sobre 200 empleados y no la ejecución sin ayuda de `SS-U-10`.
+**El grupo 6 se ejerce en dos casos y ninguno de los dos basta solo.** `TC-001` recorre la secuencia completa en el dominio y `TC-055` la observa sin formación previa; el criterio que decide `AC-001` es la segunda mitad, y por eso `TC-055` es el caso que lo decide aunque el dominio ya esté probado. Ninguno de los dos es «el caso de `AC-001`»: el criterio es una propiedad del flujo de `UC-001` y no un proceso que el Use-Case Model declare, así que la arista va a los dos casos que ya lo ejercen en lugar de a un `TC-NNN` que repetiría sus pasos. `TC-055` está **Blocked**: necesita un participante y un observador, y el catálogo lo sitúa en Transition.
 
 ### Cobertura de ideas por requisito declarado
 
-El grafo de traza del nivel Business da 237 aristas y cobertura del 100 %: todo requisito declarado tiene un elemento que lo realiza o del que deriva. Eso no dice que toda idea de riesgo alto tenga un caso. El diagrama compara las dos cosas.
+Todos los requisitos declarados y los cinco criterios de aceptación tienen al menos un `TC-NNN` con arista `Tests` hacia ellos. Eso no dice que toda idea de riesgo alto tenga un caso, y no dice que el caso se haya ejecutado: dice qué requisito tiene quien lo verifique. El diagrama compara esa cobertura declarada con los huecos que quedan.
 
 ```plantuml
 @startuml
-title Cobertura de requisitos declarados por caso de prueba registrado - Elaboracion iteracion 1, y donde queda un hueco
+title Cobertura de requisitos declarados por caso de prueba registrado - donde AC-001 se ejerce y donde queda un hueco
 
 hide empty members
 skinparam shadowing false
@@ -617,6 +617,7 @@ package "Cubierto por un TC-NNN - riesgo contenido" {
     ideas : rama principal, alternancia,
     ideas : ausencia de rastro, dos actos
   }
+  class "Requirement AC-001\nTC-001 la secuencia completa\nTC-055 el primer uso sin ayuda" as A1
   class "UC-003 Directorio\nTC-016 TC-017 TC-018 TC-020 TC-022" as U3 {
     ideas : AD caido, atributo vacio,
     ideas : estado vacio, filtros
@@ -643,9 +644,6 @@ package "Cubierto, y el caso falla - el defecto tiene issue" {
 }
 
 package "Sin TC-NNN que lo cubra - hueco declarado" {
-  class "AC-001 sin arista Tests\ny SS-U-10 sin caso" as G1 {
-    riesgo : Alto
-  }
   class "Atomicidad del rastro en\nnoticias y categoria" as G2 {
     riesgo : Alto
   }
@@ -661,7 +659,7 @@ package "Sin TC-NNN que lo cubra - hueco declarado" {
   class "Destacado concurrente\n(SS-U-09)" as G6 {
     riesgo : Medio
   }
-  class "Formula en el CSV" as G7 {
+  class "Formula al abrir el CSV\nen hoja de calculo" as G7 {
     riesgo : Medio
   }
   class "Tres vacios de noticias\ndistinguibles (SS-U-13)" as G8 {
@@ -673,8 +671,8 @@ class "Requirement NFR-001\nTC-003 TC-010" as P1
 class "Requirement NFR-003\nTC-009 TC-024 TC-027\nTC-033 TC-037 TC-040 TC-048" as N3
 class "Requirement CON-004\nTC-056 TC-057" as C4
 
+U1 --> A1 : el criterio se ejerce en dos\ncasos de su flujo, no en uno propio
 U1 --> A5 : la mitad declarada
-U1 --> G1
 U1 --> G5
 U3 --> G3
 U4 --> F1
@@ -691,22 +689,25 @@ note bottom of G2
   la accion ocurre y el rastro no, o al reves.
 end note
 
-note bottom of G1
-  AC-001 es el unico criterio de aceptacion
-  sin arista Tests en el grafo. TC-055 cubre
-  AC-004, que es la adopcion sobre 200 personas,
-  no la ejecucion sin ayuda de SS-U-10.
-end note
-
 note right of F3
   Un Pass de TC-026 y TC-051 no dice que las
   rutas de RRHH sean inalcanzables: dice que el
   guardian rechaza un nivel inyectado a mano.
 end note
+
+note bottom of A1
+  AC-001 no es un proceso: es una propiedad del
+  flujo de UC-001. Un TC propio inventaria un
+  escenario que el modelo de casos de uso no
+  declara; por eso la arista va a los dos casos
+  que ya lo ejercen.
+end note
 @enduml
 ```
 
-**Lo que la matriz no dice y conviene leer aparte.** Un `TC-NNN` con arista es cobertura declarada, no cobertura ejecutada: de los 57 casos, 22 se ejecutaron en esta iteración. Los 19 Blocked conservan su idea y su destino, y su veredicto es del Test Evaluation Summary.
+**Los cinco criterios de aceptación, con el caso que los ejerce.** `AC-001` → `TC-001` y `TC-055`; `AC-002` → `TC-036`; `AC-003` → `TC-021`; `AC-004` → `TC-055`; `AC-005` → `TC-004` a `TC-008`. Tener el caso no es haberlo pasado: de los siete casos que ejercen criterios de aceptación, `TC-001` pasó en el dominio y los otros seis están Blocked, cada uno por la pieza que el catálogo nombra.
+
+**Un `TC-NNN` con arista es cobertura declarada, no cobertura ejecutada.** Los 57 casos tienen su arista; 22 se ejecutaron. Los 19 Blocked conservan su idea y su destino, y su veredicto es del Test Evaluation Summary.
 
 ### Coverage Gaps
 
@@ -714,16 +715,17 @@ Ideas de riesgo alto o medio que ningún `TC-NNN` cubre hoy. Cada una nombra el 
 
 | # | Idea | Requisito de destino | Falla que persigue, y por qué es silenciosa | P | I | Exp. |
 |---|---|---|---|---|---|---|
-| 1 | Un empleado que no ha usado el portal completa UC-001 —entrada y salida— sin que nadie del proyecto toque la pantalla ni responda una pregunta de uso, observado por un tercero que no interviene | AC-001, SS-U-10, SS-U-03 | El empleado duda, alguien del equipo explica, y la ejecución se anota como completada. AC-001 es el único criterio de aceptación sin arista `Tests` en el grafo: hoy no hay caso que lo ejerza, y TC-055 ejerce AC-004, que es la adopción sobre 200 personas y no la ejecución sin ayuda | 4 | 4 | 16 |
-| 2 | En cada una de las cuatro rutas auditadas restantes —publicar, editar, despublicar y asignar la categoría—, un fallo del rastro deja la acción sin confirmar y nada escrito | NFR-003, SS-F-08, SS-R-08, UC-005, UC-006, UC-007, UC-010 | La noticia queda publicada y su registro no, o el registro queda de una publicación que se revirtió. TC-023 prueba la atomicidad solo en UC-009; las otras cuatro rutas no tienen el caso equivalente y ninguna pantalla lo delata | 3 | 5 | 15 |
-| 3 | Un atributo cambiado en el directorio de prueba aparece en la lectura siguiente sin proceso intermedio, y tras escribir una categoría la base contiene únicamente el par id de AD → categoría | CON-012, SS-D-05, SS-F-05, UC-003, UC-010 | Una copia silenciosa del empleado sirve datos viejos y el directorio parece correcto hasta que alguien cambia un teléfono. TC-050 comprueba el contrato y la DDL —que no exista la escritura—, que es distinto de que la lectura sea una proyección y no una caché | 3 | 4 | 12 |
-| 4 | Variantes del claim de nivel que **no** deben resolver hacia «RRHH»: grupo con otra capitalización, grupo cuyo nombre contiene el del grupo de RRHH como subcadena, y claim con dos grupos de los que solo uno es el declarado | CON-004, SS-F-02 | Una comparación de cadenas laxa resuelve hacia el nivel privilegiado y ninguna pantalla lo delata. TC-057 ejerce el claim desconocido, que es la variante más obvia y no la única | 4 | 4 | 16 |
-| 5 | Recargar la página, o navegar fuera y volver, mientras la pulsación está pendiente de reintento: la pulsación sigue en `localStorage` con su clave y su hora sellada, y el reintento la retoma | FR-011, SS-I-05, SS-R-05, AC-005, UC-001 | Un `beforeunload` que limpia el almacenamiento, o una clave regenerada al cargar, pierde el fichaje sin que el empleado vea un error: la pulsación desaparece y el techo de cinco minutos se consume sin reintentar. Es la forma que toma el fallo de AC-005 que ningún caso de TC-004 a TC-008 ejerce | 3 | 4 | 12 |
-| 6 | Dos sesiones de RRHH marcan sendas noticias como destacadas a la vez; y despublicar la destacada desde una sesión mientras la otra la edita | SS-U-09, FR-008, UC-005, UC-006, UC-007 | Quedan dos banners, o el banner promociona una noticia que nadie marcó en último lugar. La marca que pierde no deja rastro y el estado «sin banner» es legítimo, así que el defecto se lee como intención de RRHH | 2 | 3 | 6 |
+| 1 | En cada una de las cuatro rutas auditadas restantes —publicar, editar, despublicar y asignar la categoría—, un fallo del rastro deja la acción sin confirmar y nada escrito | NFR-003, SS-F-08, SS-R-08, UC-005, UC-006, UC-007, UC-010 | La noticia queda publicada y su registro no, o el registro queda de una publicación que se revirtió. TC-023 prueba la atomicidad solo en UC-009; las otras cuatro rutas no tienen el caso equivalente y ninguna pantalla lo delata | 3 | 5 | 15 |
+| 2 | Un atributo cambiado en el directorio de prueba aparece en la lectura siguiente sin proceso intermedio, y tras escribir una categoría la base contiene únicamente el par id de AD → categoría | CON-012, SS-D-05, SS-F-05, UC-003, UC-010 | Una copia silenciosa del empleado sirve datos viejos y el directorio parece correcto hasta que alguien cambia un teléfono. TC-050 comprueba el contrato y la DDL —que no exista la escritura—, que es distinto de que la lectura sea una proyección y no una caché | 3 | 4 | 12 |
+| 3 | Variantes del claim de nivel que **no** deben resolver hacia «RRHH»: grupo con otra capitalización, grupo cuyo nombre contiene el del grupo de RRHH como subcadena, y claim con dos grupos de los que solo uno es el declarado | CON-004, SS-F-02 | Una comparación de cadenas laxa resuelve hacia el nivel privilegiado y ninguna pantalla lo delata. TC-057 ejerce el claim desconocido, que es la variante más obvia y no la única | 4 | 4 | 16 |
+| 4 | Recargar la página, o navegar fuera y volver, mientras la pulsación está pendiente de reintento: la pulsación sigue en `localStorage` con su clave y su hora sellada, y el reintento la retoma | FR-011, SS-I-05, SS-R-05, AC-005, UC-001 | Un `beforeunload` que limpia el almacenamiento, o una clave regenerada al cargar, pierde el fichaje sin que el empleado vea un error: la pulsación desaparece y el techo de cinco minutos se consume sin reintentar. Es la forma que toma el fallo de AC-005 que ningún caso de TC-004 a TC-008 ejerce | 3 | 4 | 12 |
+| 5 | Dos sesiones de RRHH marcan sendas noticias como destacadas a la vez; y despublicar la destacada desde una sesión mientras la otra la edita | SS-U-09, FR-008, UC-005, UC-006, UC-007 | Quedan dos banners, o el banner promociona una noticia que nadie marcó en último lugar. La marca que pierde no deja rastro y el estado «sin banner» es legítimo, así que el defecto se lee como intención de RRHH | 2 | 3 | 6 |
+| 6 | Un título de noticia y un motivo de corrección que empiezan por `=`, `+`, `-` o `@`, exportados al CSV y abiertos en una hoja de cálculo | UC-008, SS-I-04 | La hoja de cálculo interpreta el campo como fórmula: el dato se ejecuta en la máquina de quien abre el informe. Ninguna prueba del CSV lo ve, porque el fichero es correcto y el daño ocurre al abrirlo | 2 | 3 | 6 |
+| 7 | Los tres vacíos de la pantalla de noticias —sin noticias, sin noticias en la categoría elegida, y sin conexión— distinguidos entre sí | SS-U-13, FR-004, FR-012, UC-002 | El actor lee «no hay noticias» cuando lo que ocurre es que la red no responde, o cree que la categoría está vacía cuando hay noticias en otras. La lista se ve correcta en los tres casos | 2 | 3 | 6 |
 
-**Ninguna de las seis se convierte en requisito nuevo.** Las seis atacan requisitos ya declarados —AC-001, NFR-003, CON-012, CON-004, FR-011, SS-U-09— y ninguna pide un comportamiento que el alcance no tenga. Un caso que las cubriera no añade alcance: comprueba el declarado.
+**Ninguna de las siete se convierte en requisito nuevo.** Las siete atacan requisitos ya declarados —NFR-003, CON-012, CON-004, FR-011, SS-U-09, SS-I-04, SS-U-13— y ninguna pide un comportamiento que el alcance no tenga. Un caso que las cubriera no añade alcance: comprueba el declarado.
 
-**Las dos que retienen más que las otras cuatro.** La 1 y la 2 son las únicas cuyo fallo no tiene hoy ninguna observación posible, ni ejecutada ni bloqueada: AC-001 no tiene arista y la atomicidad de las cuatro rutas auditadas no tiene caso. La 4 y la 5 tienen un caso vecino que ejerce la variante más obvia y deja las demás.
+**La 1 es la única cuyo fallo no tiene hoy ninguna observación posible, ni ejecutada ni bloqueada.** Es la mitad de `R006` que `TC-027` no ejerce: el registro de auditoría mira la forma y no la atomicidad de las otras cuatro rutas. La 3 y la 4 tienen un caso vecino que ejerce la variante más obvia y deja las demás.
 
 ### Modelo de carga de los dos umbrales de NFR-001
 
@@ -762,6 +764,104 @@ El análisis de arriba se apoya en dos familias de arista y solo una es de este 
 **Lo que este documento no hace con esa marca.** No la retira, no la confirma y no la traslada a un `TC-NNN`: su dueño es el System Analyst, y el Development Case fija que una arista en sospecha al cierre de la fase es un Major `trace-gap` contra el artefacto que la declara. Lo que aporta este rol es el efecto medido: cuatro de los diez casos de uso tienen sus casos de prueba sin incremento, y eso es lo que la prueba no puede cubrir mientras el módulo no exista.
 
 **Una consecuencia para el orden de la siguiente iteración.** Los grupos de riesgo 1 y 2 del ranking —el nivel de permiso y las cuatro propiedades de AC-005— no dependen de ninguna arista en sospecha: se ejercen sobre `COMP-002` y `COMP-004`, cuyos contratos están entregados. Los grupos de riesgo 8 y 9 sí dependen de `COMP-005`, y por eso los dieciséis casos de noticias no aportan veredicto en esta iteración por mucho presupuesto de prueba que se les diera.
+
+### El escenario de AC-001 se ejerce en dos casos de UC-001, no en uno propio
+
+`AC-001` enuncia que un empleado ficha entrada y salida sin ayuda de RRHH ni del equipo de desarrollo. Es una propiedad del flujo de `UC-001`, no un proceso que el Use-Case Model declare: el modelo tiene un caso de uso para fichar y el criterio mide cómo se ejecuta. Por eso la arista `Tests` de `AC-001` va a los dos casos que ya recorren ese flujo, y no se acuña un `TC-NNN` que lo tenga por sujeto:
+
+- **`TC-001`** ejecuta la secuencia completa —dos pulsaciones, el día que queda completo, una sola marca por acto— y es donde el criterio se observa en el dominio.
+- **`TC-055`** ejecuta la misma secuencia sin formación previa y con un observador que no interviene, que es la mitad del criterio que el dominio no puede mostrar.
+
+**Un caso propio tendría que inventar el escenario que el modelo no declara.** Repetiría las precondiciones, los pasos y el resultado esperado de `TC-001` añadiendo una sola cosa observable —quién mira—, y esa cosa ya es `TC-055`. Un `TC-NNN` cuya única diferencia con otro sea el observador no añade cobertura: añade una segunda fila que hay que mantener sincronizada con la primera, y las dos fallan a la vez cuando el flujo se rompe.
+
+**Lo que queda fuera de estos dos casos, y no es `AC-001`.** El porcentaje de `AC-004` —el 80 % de 200 empleados completando un fichaje— no lo produce ninguna ejecución de prueba: lo cuenta `STK-001` sobre la población real, y el portal solo debe la ejecución que `TC-055` observa.
+
+```plantuml
+@startuml
+title AC-001 y SS-U-10 observados de extremo a extremo - por donde pasa cada paso y donde se registra la ayuda (AC-001, AC-004, SS-U-03, SS-U-10, R002)
+
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado real\n(STK-004, sin formacion)" as EMP
+actor "Observador\n(no interviene)" as OBS
+participant "Pagina de fichaje\n(COMP-001)" as PAG
+participant "Frontera de identidad\n(COMP-002)" as ID
+participant "Registro de fichajes\n(COMP-004)" as FIC
+database "PostgreSQL 18" as DB
+participant "Rastro de auditoria\n(COMP-006)" as AUD
+
+OBS -> OBS : recluta y no da instruccion previa
+note right of OBS
+  [PASO 1] AC-001 se ejerce en dos casos:
+  TC-001 ejecuta la secuencia completa de dos
+  pulsaciones y TC-055 la observa sin que nadie
+  del proyecto intervenga. Ninguno es «el caso
+  de AC-001»: el criterio es una propiedad del
+  flujo de UC-001 y no un proceso propio.
+end note
+
+EMP -> PAG : abre la pagina principal
+activate PAG
+note right of PAG
+  [PASO 2] SS-P-01 - menos de 3 s, de
+  navigationStart a load. TC-003 lo cubre
+  y esta Blocked: no hay banco de medida.
+end note
+
+PAG --> EMP : un solo boton, entrada o salida
+note right of EMP
+  [PASO 3] SS-U-06. Aqui el observador mira
+  si el empleado duda: si pregunta, la
+  ejecucion de TC-055 se anota como fallo y
+  ninguna otra ejecucion lo compensa.
+end note
+
+EMP -> PAG : pulsa "Fichar Entrada"
+PAG -> PAG : sella la hora del clic (CON-021)
+PAG -> ID : POST con la clave de idempotencia
+ID -> ID : valida el token y deriva el nivel
+note right of ID
+  [PASO 4] Aqui esta Issue #4: hoy el nivel
+  sale de una cabecera del cliente. TC-057
+  es el unico caso que mira este punto.
+end note
+ID -> FIC : empleado emp-00N, instante del clic
+FIC -> DB : INSERT de una sola marca
+note right of AUD
+  [PASO 5] SS-F-08: ninguna escritura de
+  rastro en esta ruta. TC-009 lo prueba en el
+  dominio; nadie lo mira en la ruta completa
+  con la pagina delante (hueco 1).
+end note
+FIC -> AUD : nada: ni una fila
+DB --> FIC : marca creada
+FIC --> PAG : confirmacion con la hora
+PAG --> EMP : Entrada registrada a las HH:MM
+
+EMP -> PAG : pulsa "Fichar Salida"
+PAG -> FIC : POST de la segunda pulsacion
+FIC -> DB : INSERT de la salida
+DB --> FIC
+FIC --> PAG : la jornada queda completa
+PAG --> EMP : Salida registrada a las HH:MM
+deactivate PAG
+
+OBS -> OBS : registra el participante como completado
+note right of OBS
+  [PASO 6] El criterio que decide AC-001:
+  nadie del proyecto toco la pantalla ni
+  respondio una pregunta de uso (SS-U-10).
+  El porcentaje de AC-004 lo mide STK-001
+  sobre la poblacion real; el portal solo
+  debe esta ejecucion.
+end note
+@enduml
+```
+
+**Lo que invalida la observación de `TC-055`.** Cualquier ayuda del proyecto, incluidas las que no parecen ayuda: decir el nombre de la pantalla, señalar el botón, o responder «está arriba». `SS-U-10` lo declara: si necesita ayuda, el criterio falla en esa ejecución. `TC-055` está **Blocked** y su bloqueo es de reclutamiento, no de arnés: necesita un participante y un observador, y el catálogo lo sitúa en Transition. `[RECOMMENDATION — requires CR]` El alcance no declara material de formación y `SS-U-03` fija que no hay ninguno, así que la observación es la única forma de detectar que la pantalla no se explica sola.
 
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
