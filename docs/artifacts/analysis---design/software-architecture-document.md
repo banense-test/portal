@@ -1570,6 +1570,8 @@ NFR-002 es el único requisito declarado que no se realiza desde un solo subsist
 
 ### Los dos riesgos que esta iteración retira, y cómo
 
+De los diez riesgos del Risk List, esta iteración retira dos: R006 y R007. Las tablas de esta sección enumeran los diez, no un subconjunto: un cuadro de riesgo que deje fuera un registro del Risk List esconde justamente el riesgo que el lector necesita ver.
+
 | Riesgo | Qué lo retira | Dónde, verificable |
 |---|---|---|
 | R006 — un molde único de auditoría iguala los dos grupos de campos | Dos entidades distintas en la vista de datos y dos operaciones distintas en la interfaz «Auditoria»; una sola operación con campos opcionales no compila contra el rastro correcto | Vista de datos, `RegistroDeAccion` y `RegistroDeCorreccionDeFichaje`; interfaz «Auditoria» de la vista lógica |
@@ -1579,12 +1581,16 @@ NFR-002 es el único requisito declarado que no se realiza desde un solo subsist
 
 ### Los riesgos que esta iteración NO retira, y quién los sigue
 
+Los ocho restantes del Risk List siguen vigentes, y ninguno se retira desde la arquitectura. Los dos últimos —R009 y R010— son los que esta fase ha levantado, y su inclusión importa: R009 es el único riesgo Significant cuyo disparo esta iteración ha observado de hecho, y omitirlo dejaría al lector con un cuadro en el que el riesgo que detuvo el incremento de la fase no aparece.
+
 | Riesgo | Por qué la arquitectura no lo retira | Quién lo trata, y con qué |
 |---|---|---|
 | R001 — atributos LDAP incompletos en las 3 oficinas | La arquitectura solo garantiza que el hueco se muestre vacío y que la entrada no se oculte (SS-U-08); la cobertura real de AD no la controla el equipo | El Implementer, contra el directorio de prueba con puesto y extensión vacíos desde la primera ejecución (CON-014, SS-S-06) |
 | R002 — adopción del fichaje digital | La arquitectura no gobierna la conducta de 200 personas | El Test Manager, con el escenario de primer uso sin instrucción (SS-U-10); la comunicación es de STK-001 |
 | R003 — cola del gate humano de validación | Es el reloj de una validación humana antes de que cierre Elaboration | El Project Manager, con el techo de 14 días del Risk List; la contingencia es otra iteración |
-| R004 — divergencia entre el sustituto y el AD real | La arquitectura reduce el coste de la divergencia a un cambio de configuración en un solo módulo; no puede impedir que exista | El Implementer, con los siete valores de configuración de la vista de despliegue; la validación de CON-015 lo detecta |
+| R004 — divergencia entre el sustituto y el AD real | La arquitectura reduce el coste de la divergencia a un cambio de configuración en un punto por frontera —`Ldap:AttributeMap` y `Oidc:*`—; no puede impedir que exista | El Implementer, con los valores de configuración de la vista de despliegue; la validación de CON-015 lo detecta |
 | R005 — reloj de puesto desviado | El instante se sella en el clic y el reintento lo conserva; el desvío es del puesto | El Test Manager, con el escenario de reloj desviado; la contingencia es UC-009 con su rastro |
 | R008 — controles del diseño sin FR declarado | La arquitectura garantiza que un control del diseño no obligue a un subsistema de dominio a depender de la capa visual; qué control trae el diseño lo dice el fichero | El User Interface Designer, que ya registró el cuarto control del directorio en el Use-Case Model |
+| R009 — el arnés de prueba no está en pie | La arquitectura no levanta un arnés y no puede: no es un mecanismo cuya forma haya que decidir, es infraestructura de prueba contra los sustitutos que CON-014 declara. Su disparo ya se cumplió en esta fase y el criterio del prototipo ejecutable depende de él | El Integrator y el Tester: proyecto de prueba que la CI ejecute, emisor OIDC de prueba y directorio de prueba con huecos, antes de que el Tester intente nada |
+| R010 — la superficie del Design Model y la lectura cruzada | Es un riesgo de práctica de lectura sobre un documento de otro rol. La arquitectura aporta una propiedad verificable —ninguna arista de traza del SAD queda en sospecha al cerrar la fase— y un dueño único por elemento | El Designer, aplicando la comprobación previa a persistir que el Development Case fija |
 
