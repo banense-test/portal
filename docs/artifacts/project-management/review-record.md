@@ -1979,3 +1979,55 @@ end note
 **Lo que este veredicto no dice, para que no se lea de más.** No declara verificado ningún criterio de aceptación: Inception no entrega ejecutable y AC-001 a AC-005 se verifican en las iteraciones que el Iteration Plan nombra. No declara retirado ningún riesgo: R001, R003, R004 y R005 se ejercen en Elaboration It-1 y este registro no afirma su estado. No declara cerrada la Iteration Assessment: su dueño la escribe en el punto de contacto posterior a esta revisión. No convierte en verde la dimensión de calendario, que sigue en ámbar.
 
 **Ninguna duda consecuente abierta desde esta lente.** Los dieciséis registros del hito y las dos claves abiertas son de lectura de los propios documentos y ninguno toca alcance declarado, presupuesto, seguridad, frontera de integración ni residencia de datos. Las preguntas que eran del stakeholder quedaron preguntadas y respondidas en esta revisión: la sanción de avance, concedida. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya y esta consolidación no la reabre.
+
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+**Disposición de esta lente: Changes requested sobre el PR #1.** Registrada con `scm_request_changes_on_pull_request` (revisión `6185527299`) y reflejada en el estado consolidado del PR.
+
+```plantuml
+@startuml
+title Disposicion del PR #1 - de la cola a la decision terminal
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+
+start
+:Rama feature/E1-R005 con etiqueta ready-for-review, sin PR abierto;
+note right
+  La base la fija esta lente y no el autor: iteration/E1,
+  que es la unica que el Integrator fusiona.
+end note
+:scm_create_pull_request -> PR #1;
+:scm_get_pull_request_diff: 50 ficheros, 4.117 lineas anadidas;
+:scm_get_build_status: run 47293745110, success;
+if (la CI esta en verde?) then (no)
+  :request_changes con un unico hallazgo de pipeline;
+  stop
+else (si)
+endif
+:Arbol de build del repositorio: src/ y tests/, descubierto por ci.yml;
+:Toda ruta cambiada cae dentro del arbol de build;
+:Comprobacion contra CONTRIBUTING 5, SAD, Design Model y criterios de salida;
+:Registro de nueve hallazgos en el Implementation Model;
+if (hay algun Critical o Major abierto?) then (si)
+  :scm_request_changes_on_pull_request;
+  note right
+    5 Major: grafo de modulos, capa visual,
+    identidad, configuracion y cobertura
+    de prueba. 4 Minor no retienen la puerta
+    pero constan con su dueno.
+  end note
+  :El PR no entra en iteration/E1 en esta pasada;
+else (no)
+  :scm_approve_pull_request;
+endif
+:Review Record con la disposicion y sus hallazgos;
+stop
+@enduml
+```
+
+**Por qué no se aprueba.** Los cinco Major no son de estilo ni de acabado: el primero deja el grafo de módulos en contradicción con la vista de implementación que el SAD fija y que §5.2 manda rechazar sin discusión; el segundo entrega una capa visual que no implementa el diseño que CON-019 declara obligatorio, y sin él la comprobación 5.9 no se puede sostener; el tercero deja el mecanismo de autenticación sin resolver y convierte el sustituto en un canal de escalada de privilegios sobre las tres operaciones de RRHH; el cuarto incumple dos reglas explícitas —§4.9 y §5.4— que existen porque el fallo aparece en el despliegue cuando ya nadie lo busca; y el quinto deja sin prueba la ruta que el criterio E2 de la iteración nombra como condición de cierre. Cualquiera de los cinco, por separado, basta para el veredicto: los cuatro primeros los lee el Software Architect en la compuerta de arquitectura y el quinto lo lee el Tester al dimensionar la prueba.
+
+**Lo que el PR sí deja en pie y no hay que rehacer.** Los seis mecanismos que el Design Model declara resueltos y que el código respeta —instante sin ambigüedad, idempotencia por clave, auditoría de dos formas, proyección sin copia, las tres unicidades del esquema y los dos niveles de permiso como concepto—, con sus pruebas de UC-001, UC-003 y UC-009 y el caso de la hora repetida de octubre con el CSV comprobado. La corrección tiene por delante cuatro Major estructurales y uno de prueba; no un replanteamiento.
