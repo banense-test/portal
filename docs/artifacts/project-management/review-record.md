@@ -63,48 +63,65 @@
 
 ## Review Scope and Criteria
 ### Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I1 -->
+Esta pasada aplica la lente técnica de la revisión de hito LCA: si la arquitectura puede ejecutarse y probarse, si los contratos que el Software Architecture Document fija han bajado al Design Model con su forma, y si el árbol entregado y el grafo de traza coinciden con lo que los artefactos declaran. No evalúa la conformidad de proceso —esa es la lente del Management Reviewer— ni la validez del alcance declarado.
 
-**Punto de revisión:** hito LCA, Elaboración iteración 1, ciclo 1. **Lente:** técnica. **Pregunta que responde:** ¿puede Construction empezar sobre esta arquitectura y este diseño, o alguno de los dos se apoya en algo que el árbol de traza no sostiene o en un incremento que no se ejecutó?
+**Artefactos revisados y criterio aplicado a cada uno.**
 
-**Alcance leído.** Las trece entradas del inventario. Artefactos evaluados con checklist propio: Software Architecture Document, Design Model, Use-Case Model, Supplementary Specification, Test Evaluation Summary, Risk List, Iteration Plan, Test Case, Development Case, Vision, Change Request, Iteration Assessment, y el Implementation Model a través del diff de PR #1. Contexto de SCM: un pull request abierto, el build del proyecto en `success` sobre `main`, siete issues abiertas.
+| Artefacto | Criterio que se le aplica | Resultado |
+|---|---|---|
+| Software Architecture Document | Las cuatro más una vistas resueltas, cada mecanismo con paquete, propietario y propiedad; los ADR con contexto, alternativas y consecuencias; y cada tabla derivada coincidente con la fuente que la sostiene | Con defecto Minor |
+| Design Model | Toda interfaz con firma completa y módulo; el contrato de cada interfaz igual al que el SAD declara; cada clase persistida con el mismo tipo que su columna; ninguna clase de análisis sin clase de diseño | Con dos defectos Major |
+| Use-Case Model | Cada caso de uso con sus flujos, precondiciones y postcondiciones; y cada arista `Realizes` contrastada contra el contrato vigente de su componente, verificada en el grafo y no en la frase | Con defecto Major |
+| Implementation Model | El criterio de salida de la fase: la arquitectura integrada en una rama que se construye y se prueba, con el build y la prueba citables | Con defecto Major, re-registrado |
+| Iteration Plan | Cada criterio de salida verificable contra un hecho y no contra una afirmación; cada clave del ledger con un ítem que la cierra | Con defecto Minor |
+| Risk List | Escala aplicada, banda derivada del producto y no elegida, recuento por banda coincidente con el registro, y disparo observado redactado en presente | Sin defecto |
+| Test Case | Cada criterio de aceptación con al menos una arista `Tests` registrada; cada caso con su precondición y su postcondición de fallo | Sin defecto |
+| Test Evaluation Summary | La ausencia declarada y no rellenada; ninguna tasa sin ejecución; ninguna cifra en unidad que este sistema no mida | Sin defecto |
+| Change Request | Una fila por issue abierta que sea CR, con dueño único; ninguna cerrada sin fusión verificable | Sin defecto |
+| Development Case | Los seis disparadores OPTIONAL reevaluados contra los artefactos persistidos y no contra la tabla de la iteración anterior | Sin defecto |
 
-**Estado de partida, antes de esta pasada.** Cinco claves de esta lente sobre el Software Architecture Document (`F1` a `F5`), dos sobre el Iteration Plan (`F1`, `F2`), una sobre el Test Evaluation Summary (`F1`) y una sobre el Use-Case Model (`F1`) constan cerradas con su evento de resolución y se verificaron contra el contenido persistido, no contra el texto del cierre. Una clave seguía abierta al abrir esta pasada: `Test Evaluation Summary#F2`, y su inspección se hace abajo.
+**Lo que esta lente no juzga, y por qué.** Los hallazgos de la lente de código sobre el Implementation Model —`F5` del adaptador LDAP sin prueba, `F10` de UC-010 sobre el criterio E13, `F11` de la regla 1 del SAD y `F12` de la audiencia del token— son de otro lens y no se re-registran aquí: tienen su clave, su criterio y su dueño, y constan abiertos. Esta lente registra sobre ese artefacto un solo defecto, el del estado de la integración, porque es el criterio que define la fase y ninguno de los cuatro anteriores lo cubre.
 
-**Lo que NO es defecto en esta pasada, dicho antes de los defectos.** El pull request abierto es el mecanismo arquitectónico de la iteración: va de `feature/E1-R005` a `iteration/E1`, que es la línea de integración de la iteración, y no a `main`. No salta la línea de integración y no adelanta alcance de otra fase: es la vía que el proceso prevé y su revisión ya está pedida. Cero aristas `Realizes` de COMP-004 llevan marca de sospecha, y el Use-Case Model las confirma una a una contra el contrato vigente del componente. Las dos restricciones de unicidad que sostienen `AC-005` y el banner único viven en el esquema y no en la pantalla. Y ninguno de los siete defectos de esta pasada exige una decisión que sólo el stakeholder pueda tomar: cero Critical.
+**Lo que se verifica por consulta y no por lectura.** Las aristas de traza se comprueban con `model_query_traces` sobre los elementos que las declaran, y el estado de la integración con `scm_get_pull_request_review_state`, `scm_get_build_status` y `scm_list_issues`. Una afirmación de un artefacto sobre su propio estado no se acepta como evidencia de ese estado.
 
-**Criterios aplicados, y qué los invalidaría.**
+```plantuml
+@startuml
+title Alcance de la revision de hito LCA - que juzga la lente tecnica y que no
 
-| Criterio | Qué se comprueba | Qué lo invalidaría | Resultado |
-|---|---|---|---|
-| Partición en subsistemas | Cada `COMP-NNN` mapea a un caso de uso y no a una capa ni a una funcionalidad | Un subsistema nombrado por capa, o uno que no realice ningún caso de uso ni declare la restricción que lo justifica | Pass — COMP-001 a COMP-006 realizan UC-001 a UC-010; COMP-001 y COMP-002 no realizan ninguno y declaran en su razón de existir la restricción que los sostiene |
-| Coherencia de las tablas de resumen del SAD | Toda tabla derivada describe la decisión que la fija, no el párrafo vecino | Una celda que contradiga ADR-003, ADR-004 o ADR-006 | Pass — la fila «Operación de fichar» de Size and Performance, la de Rendimiento de Quality y su párrafo describen una sola escritura; el barrido de esta pasada no encuentra otra tabla en desacuerdo |
-| Realizaciones de caso de uso | Las cinco `SEQ-NNN` existen y sus lifelines son objetos reales con mensajes con nombre | Un diagrama que resuma en prosa lo que no puede nombrar | Pass — SEQ-001 a SEQ-005, en análisis y en diseño, con la frontera de transacción explícita y la asimetría de SEQ-001 justificada por ADR-004 y ADR-005 leídos juntos |
-| Correspondencia análisis a diseño | Toda `ACL-NNN` tiene al menos una `CLS-NNN` que la detalla | Una clase de análisis huérfana, o una de diseño sin origen | Pass — veintitrés de veintitrés, con la tabla de correspondencia fila a fila |
-| Mecanismos resueltos | Ningún mecanismo de la arquitectura queda abierto en el nivel de diseño | Un mecanismo sin clase, operación o restricción de esquema que lo realice | Pass — los ocho mecanismos se resuelven a clase y a restricción de esquema, con el índice único y el tipo del instante en la base |
-| Forma de los casos de uso | Ningún mecanismo transversal modelado como caso de uso; varios actores de un proceso declarado, un caso de uso | Un caso de uso de autenticación, sincronización, auditoría o similar; o un caso de uso por actor | Pass — FR-011 y FR-012 viven en la Supplementary Specification con `<<include>>`; UC-004 resuelve en dos escenarios el proceso que dos actores consultan |
-| Origen declarado de cada caso de uso | Cada `UC-NNN` cita un `FR-NNN` que existe en el alcance | Un caso de uso sin origen, con una cita compuesta, o con una cita que no está en el Work Order | Pass — diez de diez, y los doce requisitos declarados quedan refinados |
-| Alcance no declarado | Ningún elemento fuera del alcance sin marca de derivación, y ninguna derivación retirada sin la respuesta del stakeholder | Un elemento nuevo sin marca, o una marca retirada citando una decisión del CCB | Pass — FR-011 y FR-012 constan confirmados por el stakeholder en su propia respuesta, y el cuarto control del directorio se justifica por CON-019 sin añadir actor ni resultado observable |
-| Integridad de la traza: aristas con marca de sospecha | Ninguna arista `SUSPECT` al cierre de la fase | Una arista que un rol cambió y su dueño no revisó | **Fail — `Use-Case Model#F2`** |
-| Integridad de la traza: fila declarada frente a árbol | Toda fila que un artefacto declara la lleva el árbol, y toda arista del árbol la declara su dueño | Una fila declarada que el árbol no lleva | **Fail — `Design Model#F1`** |
-| Cobertura de los criterios de aceptación | Todo `AC-NNN` declarado tiene al menos un caso que lo verifica | Un criterio sin arista `Tests` | **Fail — `Test Case#F1`** (Minor) |
-| NFR cuantificados y trazables | Todo `NFR-NNN` es medible, tiene elemento que responde por él y no inventa cifras que nadie declaró | Un NFR sin umbral, o un umbral puesto por el equipo | Pass — NFR-001 con sus dos umbrales y dos puntos de medida; NFR-002 repartido entre el parque de Infraestructura y las dos propiedades del portal, sin objetivo de recuperación inventado; NFR-003 con sus cinco rutas y los dos campos que sólo una lleva |
-| Cifras cuantitativas con fuente | Ninguna cifra de negocio o de esfuerzo sin fuente ni marca de supuesto | Un importe, un porcentaje de mercado o una dotación sin origen | Pass — BG-001 se declara no verificable porque el stakeholder declara a la vez el 50 % y la ausencia de línea base; las filas estimadas del esquema derivan aritméticamente de los 200 empleados declarados y lo dicen |
-| Cumplimiento del Development Case contra la línea base IARI | No reasigna propiedad de un CORE, no omite CORE, no lista artefacto fuera del universo, no fusiona roles, no desvía intensidad | Cualquiera de las cinco | Pass — sólo deltas; dos roles sin trabajo con su veredicto fundado en hechos del alcance; los seis OPTIONAL reevaluados contra el artefacto persistido |
-| Justificación de los OPTIONAL disparados | Todo OPTIONAL declarado disparado cumple su condición de §5.2 contra los hechos del proyecto | Un disparo cuya condición no se cumple | Pass — los seis evaluados uno a uno y ninguno disparado; el recuento de entidades del Data Model se recompone sobre el Design Model persistido y da cinco de doce, no una cifra de la fase anterior |
-| Ciclo de vida de la Change Request | Toda CR aprobada lleva ejecutor nombrado; una con impacto arquitectónico no se aprueba sin dictamen | Una aprobada sin `assigned:`, o una arquitectónica aprobada sin `architect:concurs` | Pass — cuatro aprobadas con ejecutor derivado del dueño del artefacto destino; la arquitectónica queda aparcada con `needs-architect-review` y sin `cr:approved`, con el porqué escrito |
-| Ejes de severidad y prioridad | La severidad la declara quien abre y la prioridad sólo el CCM; nunca una derivada de la otra | Una prioridad copiada de la severidad, o una severidad reasignada por el CCM | Pass — las cinco CR llevan los dos ejes separados y el triaje razona la prioridad por urgencia, con cuatro `high` justificadas una a una por el criterio de salida que cada una bloquea |
-| Preservación contra el ledger | Ningún artefacto se declara preservado si el ledger lo alcanza | Una afirmación de preservación que el ledger contradiga | Pass — el Iteration Plan asigna ítem y criterio de salida a cada clave abierta y enuncia la preservación como propiedad del propio plan |
-| Registro de riesgos | Ninguna magnitud elegida; todo retiro cita el artefacto que eliminó la causa | Una banda que no sea el producto probabilidad × impacto, o un retiro sin cita | Pass — ocho bandas recalculadas una a una coinciden; R006 y R007 citan la sección del SAD y la clase del Design Model que eliminan su causa |
-| Recuentos de riesgo por banda | El recuento coincide con la tabla y con la escala | Un recuento que no cuadre | **Fail — `Risk List#F1`** (Minor) |
-| Coherencia del cuadro de riesgo del SAD con su dueño | Las tablas de riesgo del SAD no enumbran un registro que creció | Un riesgo del Risk List ausente del cuadro | **Fail — `Software Architecture Document#F6`** (Minor) |
-| Un artefacto enuncia su verdad actual | Ninguna frase relata la corrección anterior del propio documento, ni cuenta un ledger ajeno, ni fija un identificador de ejecución | Una frase que compara el documento con su versión previa | **Fail — `Test Evaluation Summary#F2`** (Minor, persiste) |
-| Evidencia del SCM | El build del proyecto en verde y los pull requests abiertos clasificados por rama base | Un build rojo, o un pull request que salte la línea de integración | Pass parcial — build en `success` sobre `main`; el único PR abierto va a `iteration/E1` y es el mecanismo de la iteración |
-| El incremento de la fase se ejecuta y su prueba corre en la CI | La arquitectura funciona contra los sustitutos y el resultado consta | Un árbol integrado sin ejecución de prueba, o un blocker abierto | **Fail — `Implementation Model#F1`** |
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
 
-**Lo que esta lente no juzga, y por qué.** La Iteration Assessment no se juzga desde aquí: su dueño la escribe en el punto de contacto posterior a esta revisión y su ausencia o su estado no es defecto ni condición de la puerta. La completitud del Design Model como documento de diseño no se mide por su longitud: se mide por si cada realización de caso de uso significativo existe, si cada clase tiene firma y si cada mecanismo queda cerrado, y las tres cosas se comprueban arriba. La capa visual se juzga sólo contra las cuatro propiedades de `SS-U-15`, que es el techo que el stakeholder fijó: no se abre hallazgo por un criterio de un estándar de accesibilidad que nadie declaró.
+package "Juzgado por esta lente" {
+  class "Arquitectura ejecutable y probada" as J1
+  class "Contratos del SAD bajados al Design Model" as J2
+  class "Tablas derivadas frente a su fuente" as J3
+  class "Arbol y grafo coincidentes" as J4
+  class "Criterio de salida verificable contra un hecho" as J5
+}
+
+package "Juzgado por otra lente, citado y no re-registrado" {
+  class "Conformidad con el baseline IARI" as O1
+  class "Alcance declarado y su validez" as O2
+  class "Nueve hallazgos de codigo sobre PR 1" as O3
+}
+
+J1 --> O3 : el estado de la integracion
+J2 --> O3 : F11 y F12 son de codigo
+J4 --> O3 : F5 y F10 son de codigo
+
+note right of J1
+  Unica superposicion deliberada: el estado
+  de la integracion es criterio de fase y
+  no defecto de codigo, y por eso si se
+  registra aqui.
+end note
+@enduml
+```
 
 ### Business Reviewer lens
 <!-- review: Elaboration I1 -->
