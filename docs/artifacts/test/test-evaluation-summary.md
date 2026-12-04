@@ -86,6 +86,7 @@ Cada umbral es el que el stakeholder declaró. Esta iteración no fija ninguno n
 | NFR-001 — operación de fichar | Menos de 1 s | De la pulsación del botón a la confirmación renderizada, con red disponible (`SS-P-06`) | Medir el reintento contra este umbral: dura hasta cinco minutos por decisión declarada (CON-022) y declararlo fallado sería declarar fallado lo que el stakeholder ordenó |
 | NFR-002 — ventana de servicio | L-V 07:00–19:00, tolerancia a fallos del parque | Del Equipo de Infraestructura (CON-016, CON-017) | Atribuir al portal una cifra de recuperación que nadie declaró |
 | NFR-003 — trazabilidad de auditoría | Cinco rutas con su registro; valor anterior y motivo **solo** en la corrección de fichaje | En el rastro escrito, por acción | Un escenario que espere una fila de auditoría por pulsación de fichaje: ADR-004 y `SS-F-08` la excluyen |
+| NFR-003 — origen del nivel de permiso | Dos niveles derivados del claim de grupo de un token validado | Contra el emisor de prueba, con un token ajeno al portal (ADR-007) | Aceptar una cabecera, parámetro o cookie que el cliente escriba como origen del nivel |
 | AC-005 — sin pérdida ni duplicado | Cuatro propiedades separadas (`SS-R-09`) | Corte de red provocado hasta cinco minutos | Probar las cuatro en un solo escenario: un fallo compuesto no dice cuál se rompió |
 | AC-003 — dato localizado | Menos de 10 s del acceso al directorio al dato | Cronómetro, contra el directorio sustituto | Que la medición la haga alguien que ya conoce la pantalla |
 | SS-U-15 — capa visual | Las cuatro propiedades del diseño: contraste AA, foco visible, objetivos de 40 px, operación por teclado | Revisión de la capa visual | Abrir un hallazgo por un criterio de un estándar de accesibilidad que ningún stakeholder declaró |
@@ -94,7 +95,7 @@ Cada umbral es el que el stakeholder declaró. Esta iteración no fija ninguno n
 
 ```plantuml
 @startuml
-title Umbrales de aceptacion por atributo de calidad y quien produce la evidencia (Elaboration iteracion 1)
+title Umbrales de aceptacion por atributo de calidad y quien produce la evidencia (Elaboration iteracion 2)
 
 hide empty members
 skinparam classAttributeIconSize 0
@@ -106,6 +107,7 @@ package "Atributo declarado" {
   class "NFR-001\nRendimiento" as A1
   class "NFR-002\nDisponibilidad" as A2
   class "NFR-003\nTrazabilidad de auditoria" as A3
+  class "NFR-003\nOrigen del nivel de permiso" as A6
   class "AC-005\nSin perdida ni duplicado" as A4
   class "AC-003\nDato localizado" as A5
 }
@@ -114,6 +116,7 @@ package "Umbral medible, declarado" {
   class "carga de pagina menor de 3 s\noperacion de fichar menor de 1 s\nen la red corporativa" as U1
   class "ventana L-V 07:00-19:00:\ndel parque, no del portal" as U2
   class "cinco rutas con su registro;\nvalor anterior y motivo SOLO en una" as U3
+  class "dos niveles desde el claim de grupo\nde un token validado; sin claim,\nempleado; grupo ajeno, no escala" as U6
   class "hora del clic conservada,\nuna sola marca, reintento hasta 5 min" as U4
   class "10 s del acceso al directorio\nal dato encontrado" as U5
 }
@@ -122,19 +125,22 @@ package "Quien produce la evidencia" {
   class "Tester, con cronometro\nsobre la interaccion real" as E1
   class "Equipo de Infraestructura\nCON-016, CON-017" as E2
   class "Tester, en la base\ny en el rastro" as E3
+  class "Tester, contra el emisor\nde prueba, con token ajeno" as E6
   class "Tester, con corte de red\nprovocado" as E4
-  class "Tester, contra el directorio\nsustituto; Transition con empleado" as E5
+  class "Tester, contra el directorio\nsustituto; produccion con empleado" as E5
 }
 
 A1 --> U1
 A2 --> U2
 A3 --> U3
+A6 --> U6
 A4 --> U4
 A5 --> U5
 
 U1 --> E1
 U2 --> E2
 U3 --> E3
+U6 --> E6
 U4 --> E4
 U5 --> E5
 
@@ -150,6 +156,12 @@ note bottom of U3
   asignar la categoria y corregir o insertar un
   fichaje. La pulsacion del empleado NO produce
   registro de auditoria (ADR-004, SS-F-08).
+end note
+
+note bottom of U6
+  ADR-007: la validacion del token no es
+  sustituible y el emisor si. Un valor que el
+  cliente escribe no resuelve nivel.
 end note
 
 note bottom of U4
@@ -169,8 +181,10 @@ Cinco reglas gobiernan la prueba. Ninguna es una preferencia de método: cada un
 | Se prueba contra sustitutos, nunca contra los sistemas reales | El emisor OIDC de prueba y el directorio de prueba son el único entorno de prueba que existe. El directorio lleva puesto y extensión vacíos desde la primera ejecución, para que R001 se manifieste de nuestro lado | CON-014, CON-015, CON-016, R001 |
 | Tres escenarios son obligatorios en toda iteración | Corte de red con reintento hasta cinco minutos sin duplicado (AC-005); primer uso sin formación previa (AC-004); medición de los dos umbrales de NFR-001 | Development Case, R002, R005 |
 | La regresión es acumulativa | El conjunto de una iteración incluye los escenarios de las anteriores. Un escenario que dejó de ejecutarse es un defecto que ya no se descubre | AC-005, AC-004 |
-| El escenario se ancla en la propiedad del componente | Un escenario escrito contra «tal confirmación está pendiente» o contra «la CI corrió en tal ejecución» caduca sin que cambie ni el requisito ni el componente. El anclaje es la descripción del componente y la decisión que la fija —ADR-003, ADR-004, `SS-F-08`— | ADR-003, ADR-004, `SS-F-08` |
+| El escenario se ancla en la propiedad del componente | Un escenario escrito contra «tal confirmación está pendiente» o contra «la CI corrió en tal ejecución» caduca sin que cambie ni el requisito ni el componente. El anclaje es la descripción del componente y la decisión que la fija —ADR-003, ADR-004, ADR-007, `SS-F-08`— | ADR-003, ADR-004, ADR-007, `SS-F-08` |
 | La prueba no posee la calidad | El veredicto es sobre el incremento; la corrección es del rol que lo construyó. Un defecto se cierra cuando el escenario se reproduce, no cuando alguien lo declara resuelto | RUP, Test Manager |
+
+**Un proyecto de prueba que compila y no referencia el producto no es un arnés.** El verde del trabajo `Pruebas` de la CI es evidencia de que hay un proyecto de prueba ejecutable; no es evidencia de que ningún escenario de UC-001, UC-003 ni UC-009 se haya ejercido. La distinción se sostiene en esta iteración y se sostendrá mientras el proyecto de prueba no alcance los módulos del producto.
 
 **Los dos grupos de auditoría se prueban por separado, y esa separación es una prueba en sí misma.** NFR-003 exige autor y marca de tiempo para publicar, editar y despublicar una noticia y para cambiar la categoría de un trabajador, y exige **además** valor anterior y motivo solo para la corrección de un fichaje. Se escriben casos distintos para los dos grupos de modo que rellenar valor anterior donde no toca sea un fallo visible y no una comodidad.
 
@@ -186,12 +200,12 @@ Los identificadores y las magnitudes son los del Risk List y no se reenumeran aq
 | R003 — cola del gate humano de CON-015 | Nada: su causa es el reloj de una validación humana fuera del equipo | No hay escenario que lo ejerza ni que lo retire |
 | R004 — divergencia entre sustitutos y sistemas reales | Los valores de conexión se leen de configuración y nunca de código; el escenario de login corre contra el emisor de prueba, el de directorio contra el directorio de prueba, sin ningún valor real | Eliminar la divergencia: su causa es que el equipo no opera los sistemas reales |
 | R005 — hora del fichaje sellada por el cliente | Escenario de reloj de cliente desviado, para que la magnitud del desvío sea un hecho conocido; la hora sellada debe sobrevivir al reintento | Cambiar la regla. Que la marca sea la hora del clic la fija CON-021 |
-| R002 — adopción del fichaje | Escenario de primer uso sin instrucción previa, que se repite en cada iteración desde ésta | Medir el 80 % sobre 200 empleados: eso se observa en producción (BG-003) |
-| R009 — el arnés de prueba no está en pie | Es el riesgo cuyo disparo esta iteración ha observado: la señal que lo define es que la CI no ejecute prueba alguna | No es un riesgo que la prueba ejerza: es la entrada que la prueba necesita |
+| R002 — adopción del fichaje | Escenario de primer uso sin instrucción previa, que se repite en cada iteración | Medir el 80 % sobre 200 empleados: eso se observa en producción (BG-003) |
+| R009 — el arnés de prueba no está en pie | Es el riesgo cuyo disparo sigue observado: la señal que lo define es que la CI no ejerza ningún escenario del producto | No es un riesgo que la prueba ejerza: es la entrada que la prueba necesita |
 
 ```plantuml
 @startuml
-title Riesgo ejercido por escenario en Elaboracion iteracion 1 — ninguno declarado retirado por la prueba
+title Riesgo ejercido por escenario en Elaboracion iteracion 2 — ninguno declarado retirado por la prueba
 
 skinparam componentStyle rectangle
 skinparam shadowing false
@@ -203,7 +217,7 @@ package "Escenarios que la mision exige" {
   component "S2 Reloj de cliente desviado,\nhora del clic conservada" as S2
   component "S3 Directorio con puesto\ny extension vacios (AC-003)" as S3
   component "S4 Correccion de fichaje\ncon atomicidad de rastro" as S4
-  component "S5 Operacion de RRHH\ndesde nivel de empleado" as S5
+  component "S5 Nivel de permiso desde\nun token validado (ADR-007)" as S5
 }
 
 package "Riesgos Significant del Risk List" {
@@ -213,7 +227,7 @@ package "Riesgos Significant del Risk List" {
   component "R005 hora del fichaje sellada por el cliente" as R5
 }
 
-package "Riesgos Moderate que la prueba vigila" {
+package "Riesgos que la prueba vigila" {
   component "R002 adopcion del fichaje" as R2
   component "R009 arnes de prueba no en pie" as R9
 }
@@ -247,7 +261,7 @@ end note
 note right of R2
   Lo ejerce el escenario de primer uso sin
   instruccion previa, que se repite en cada
-  iteracion desde esta.
+  iteracion.
 end note
 
 note top of R1
@@ -262,9 +276,9 @@ end note
 
 | Recurso | Qué es | Por qué es suficiente | Qué no se aporta, y por qué |
 |---|---|---|---|
-| Emisor OIDC de prueba | Sustituto de Keycloak, que el equipo controla, con sus valores en configuración | Es la única forma de probar el login sin depender de la operación del sistema real (CON-014). El cliente OIDC del portal ya está registrado en Keycloak, así que la forma del login se puede contrastar cuando llegue la validación de CON-015 | Ningún entorno de identidad adicional: no hay un tercer nivel de permiso que probar (`SS-F-02`) |
+| Emisor OIDC de prueba | Sustituto del emisor, que el equipo controla, con sus valores en configuración; la validación del token no se sustituye (ADR-007) | Es la única forma de probar el login sin depender de la operación del sistema real (CON-014). El cliente OIDC del portal ya está registrado en Keycloak, así que la forma del login se puede contrastar cuando llegue la validación de CON-015 | Ningún entorno de identidad adicional: no hay un tercer nivel de permiso que probar (`SS-F-02`) |
 | Directorio de prueba | Sustituto de AD, con los atributos declarados y entradas con puesto y extensión vacíos | Ejerce R001 del lado del equipo antes de que aparezca con datos reales | Ninguna copia del directorio real: el dato del empleado no se copia a ningún sitio (CON-012) |
-| Proyecto de prueba que la CI ejecuta | Arnés de ejecución; un proyecto por subsistema | Es la única forma de que el resultado de una prueba exista como evidencia: una prueba que no corre en la CI no distingue un verde de un árbol que no compila | Ningún entorno de preproducción: la CI no despliega (CON-008) y el portal tiene un único destino |
+| Proyecto de prueba que alcanza el producto | Arnés de ejecución; el proyecto que referencia los módulos del producto y que la CI ejecuta | Es la única forma de que el resultado de un escenario exista como evidencia: un proyecto de prueba que no referencia el producto no distingue un verde de una ausencia | Ningún entorno de preproducción: la CI no despliega (CON-008) y el portal tiene un único destino |
 | Roles de prueba | Test Designer, Tester y Test Analyst, según el perfil del Iteration Plan | Un proyecto de este tamaño no necesita más: no hay prueba de tiempo real (`real-time-system = false`) ni de carga sobre un caudal no declarado | Ningún rol de prueba adicional |
 
 **No hay cifra de gasto ni de tamaño.** CON-009 no declara presupuesto de tokens y prohíbe al equipo fijar uno; el alcance no se recorta ni se aplaza para caber en una estimación.
@@ -332,6 +346,127 @@ note right of EXTERNO
   de este proyecto (CON-016). Lo que se prueba
   es que cada caso de uso funcione contra el
   sustituto.
+end note
+@enduml
+```
+
+### Misión de Evaluación — Elaboración, iteración 2
+
+**Propósito.** Determinar si la arquitectura **se ejecuta** contra los sustitutos y sostiene los tres casos de uso arquitectónicamente significativos —UC-001, UC-003 y UC-009— con su prueba corriendo en la CI del proyecto. Es el objetivo O3 del Iteration Plan y el criterio de salida E3; no admite sustituto, porque una arquitectura que solo se describe no retira ningún riesgo.
+
+**Lo que la misión sí es.** Un juicio sobre un ejecutable, contra umbrales declarados, en un arnés que alcanza el producto. El incremento verificable de esta fase es la arquitectura moviéndose, no el documento que la describe.
+
+**Lo que la misión no es.** No es un criterio de aceptación del producto y no sustituye a AC-001 a AC-005: tres de los cinco se empiezan a verificar aquí contra sustitutos y se verifican por completo con personas reales en la producción. Una misión de evaluación cumplida contra sustitutos no declara que el portal funcione para un empleado.
+
+**Enfoque.** Prueba de arquitectura contra los sustitutos que el equipo controla (CON-014), con los escenarios obligatorios de toda iteración: corte de red con reintento hasta cinco minutos sin duplicado (AC-005), primer uso sin formación previa (AC-004) y medición de los dos umbrales de NFR-001. Los escenarios se escriben contra la propiedad que el componente declara hoy en el Software Architecture Document y contra la decisión que la fija —ADR-003, ADR-004, ADR-007, `SS-F-08`—, no contra la descripción de un registro.
+
+**Alcance.** Los tres casos de uso que deciden la estructura, y a través de sus objetos de prueba los doce requisitos declarados y los tres NFR; los cinco criterios de aceptación con su método de evidencia y su iteración; los riesgos del Risk List que la prueba ejerce. Nada nuevo: la iteración no añade alcance y la misión no lo busca.
+
+**Recursos.** Un solo entorno: los sustitutos más la CI del proveedor SCM. Su justificación está en «Recursos», más abajo.
+
+**Monitorización.** El registro de issues del SCM es la fuente autoritativa de defectos y el resultado de la CI la señal de integridad del build. Este documento no mantiene un recuento paralelo de ninguno de los dos ni fija el identificador de una ejecución concreta.
+
+```plantuml
+@startuml
+title Flujo de prueba de Elaboracion iteracion 2 - de la mision al veredicto
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+start
+:Fijar la mision de la iteracion;
+note right
+  La arquitectura se ejecuta contra los
+  sustitutos y sostiene UC-001, UC-003
+  y UC-009, con la prueba corriendo en
+  la CI del proyecto. La mision se cumple
+  o no se cumple: no hay porcentaje que
+  la sustituya.
+end note
+:Comprobar la entrada a la ejecucion;
+if (el arnes alcanza el producto?) then (no)
+  :Declarar BLOQUEADA la parte\nno ejecutable, con su causa;
+  :Nombrar la pieza que falta y su dueno;
+else (si)
+  :Ejecutar los escenarios\ncontra los sustitutos;
+endif
+:Contrastar cada resultado contra la mision;
+if (AC-005 se ejerce en sus\ncuatro propiedades?) then (si)
+  :Registrar el resultado\npropiedad por propiedad;
+else (no)
+  :Declarar AC-005 no evaluable\ncomo criterio de la fase;
+endif
+:Registrar los defectos en el\nregistro de issues del SCM;
+note right
+  El recuento y el estado los mantiene el
+  registro, que es su dueno. Este documento
+  no lleva una segunda cuenta.
+end note
+:Producir el veredicto de la mision;
+stop
+@enduml
+```
+
+### Las piezas del arnés, y qué escenario sostiene cada una
+
+El arnés no es una comodidad de la prueba: es la condición que hace verificable el incremento de la fase y el criterio de salida E2. Sus piezas son la etapa del Integrator en el Iteration Plan, y ninguna se sustituye por una lectura del código.
+
+```plantuml
+@startuml
+title Arnes de prueba en main - que pieza alcanza el producto y cual no
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam componentBackgroundColor #F5F5F5
+
+package "Lo que existe en el arbol integrado" {
+  component "tests/Portal.Harness\nIsTestProject = true\nreferencias: xunit, Test.Sdk, runner" as HAR
+  component ".github/workflows/ci.yml\ntrabajo Pruebas\ndotnet test por proyecto" as CI
+}
+
+package "Lo que el arnes necesita alcanzar" {
+  component "Portal.Clockings  «COMP-004»\nUC-001, AC-005" as CLO
+  component "Portal.Directory  «COMP-003»\nUC-003, R001" as DIR
+  component "Portal.Audit  «COMP-006»\nUC-009, NFR-003" as AUD
+  component "Portal.Web  «COMP-001»\ncola de reintento, CLS-008" as WEB
+}
+
+package "Lo que el plan exige y no existe" {
+  component "tests/Portal.Tests\nel proyecto que referencia el producto" as TES
+  component "Emisor OIDC de prueba\nOidc:Authority configurable" as OIDC
+  component "Directorio de prueba\ncon puesto y extension vacios" as SUST
+}
+
+CI --> HAR : ejecuta, y falla si no hay proyecto
+HAR ..> TES : no lo sustituye
+TES --> CLO : es la unica via de ejecucion
+TES --> DIR : es la unica via de ejecucion
+TES --> AUD : es la unica via de ejecucion
+TES --> WEB : es la unica via de ejecucion
+OIDC --> WEB : login y nivel de permiso
+SUST --> DIR : huecos de R001
+
+note bottom of HAR
+  El proyecto compila y ejecuta cero pruebas:
+  no referencia ningun modulo del producto.
+  Su verde no es evidencia de ningun escenario
+  de UC-001, UC-003 ni UC-009.
+end note
+
+note bottom of CI
+  La correccion de Issue #3 esta hecha: la rama
+  de cero proyectos falla. La senal ya no enmascara
+  la ausencia, y eso no crea la cobertura.
+end note
+
+note right of TES
+  Su ausencia es la pieza que falta, y la nombra
+  Issue #5. Sin ella, AC-005 no es ejecutable
+  aunque el arbol compile y la CI este en verde.
 end note
 @enduml
 ```
