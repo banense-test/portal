@@ -27,11 +27,13 @@ Este documento es el **ledger** del control de cambios. La unidad de cambio no e
 
 ### Estado del registro
 
-**Cinco Change Request abiertas, más dos issues abiertas que no son CR.** La lectura se hizo con `scm_list_issues(open)` y `scm_list_issues(closed)` sobre el tracker del proyecto el 2026-12-04: cinco issues llevan `change-request`, y ninguna issue está cerrada.
+**Siete Change Request abiertas, más cuatro issues abiertas que no son CR.** La lectura se hizo con `scm_list_issues(open)` y `scm_list_issues(closed)` sobre el tracker del proyecto el 2026-12-04.
 
-Las cinco entraron por `cr:logged` y su triaje está hecho: los cuatro ejes en cada una, el análisis de impacto de cuatro partes y la disposición de la CCB. Cuatro están aprobadas con su rol ejecutor nombrado; una está aparcada esperando el dictamen del Software Architect.
+Las siete llevan los cuatro ejes de triaje, el análisis de impacto de cuatro partes y la disposición de la CCB. **Seis están aprobadas con su rol ejecutor nombrado y ninguna espera dictamen de arquitectura**: #4 lo esperaba y lo obtuvo, y la CCB aplicó el dictamen aprobando en la misma transición. Ninguna está diferida, ninguna rechazada, y una —#9— se cerró completa en esta ronda.
 
-**Las dos que no son CR.** Las issues del tracker que registran la compuerta del SCM —la revisión del PR de cierre pedida y la etiqueta de línea base no escrita— no son peticiones de cambio: no piden modificar ningún artefacto ni requisito, registran que la puerta de integración está en una posición concreta. Su dueño es el rol que la abre y su estado es de él, no de esta disciplina. **No aparecen en la tabla de «Decisions and Status», y su ausencia no es una omisión.**
+**Lo que no cambia aunque el recuento cambie.** El registro son las issues, no esta sección: cada una de esas cantidades se vuelve a derivar con las consultas de la tabla de métricas. Lo que este documento sostiene y no envejece es el convenio de etiquetas, las reglas de admisión y la guarda que impide aprobar sin ejecutor.
+
+**Las cuatro que no son CR.** Las issues del tracker que registran la posición de una compuerta o una adjudicación de configuración —la revisión de `PR #1` pedida, las etiquetas de línea base de E1 y E2 no escritas, y los dos residuos de la raíz declarados no-ítems— no son peticiones de cambio: no piden modificar ningún artefacto ni requisito. Su dueño es el rol que las abre y su estado es de él, no de esta disciplina. **No aparecen en la tabla de «Decisions and Status», y su ausencia no es una omisión.**
 
 ### Qué cuenta como Change Request y qué no
 
