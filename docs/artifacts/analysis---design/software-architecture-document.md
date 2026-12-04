@@ -264,11 +264,11 @@ end note
 
 ### Riesgos y qué retira la arquitectura de cada uno
 
-Cinco riesgos quedan retirados por una decisión estructural ya tomada, y ninguno de ellos necesita comprobación empírica para saber si la decisión está en pie: la decisión lo está por construcción. Los cinco restantes no son retirables desde la arquitectura, y este documento lo declara en lugar de prometer una mitigación que no existe. **El cuadro enumera los diez del Risk List, incluidos R009 y R010, que esta fase ha levantado.**
+**Dos riesgos quedan retirados** —R006 y R007— porque el diseño eliminó su causa y el retiro cita la sección que lo hace. **Los otros ocho siguen vigentes**, y este documento declara cuál es la relación de la arquitectura con cada uno en lugar de prometer una mitigación que no existe: a cinco los acota sin retirarlos, y a tres no los alcanza ninguna decisión suya. El cuadro y la tabla que siguen enumeran **los diez del Risk List, R001 a R010**, con el mismo recuento que el registro.
 
 ```plantuml
 @startuml
-title Que retira la arquitectura por construccion y que queda para validacion empirica (R001 a R010)
+title Que retira la arquitectura por construccion, que acota sin retirar y que queda fuera de su alcance (R001 a R010)
 
 hide empty members
 skinparam classAttributeIconSize 0
@@ -276,20 +276,18 @@ skinparam shadowing false
 skinparam packageStyle rectangle
 skinparam noteBackgroundColor #FFFBE6
 
-package "Retirado por una decision de la arquitectura" {
-  class "ADR-001\nsin capa de cliente" as D1 <<decision>>
-  class "ADR-002\nun solo dueno de AD" as D2 <<decision>>
-  class "ADR-003\nclave por pulsacion + instante absoluto" as D3 <<decision>>
-  class "ADR-004\ndos formas de auditoria" as D4 <<decision>>
-  class "ADR-006\nunicidad parcial de la bandera" as D6 <<decision>>
-}
-
-package "Riesgos declarados" {
-  class "R004 divergencia sustituto-real" as R4 <<risk>>
-  class "R005 hora del cliente" as R5 <<risk>>
+package "Retirados — la causa deja de existir, y el retiro se verifica leyendo el modelo" {
   class "R006 molde unico de auditoria" as R6 <<risk>>
   class "R007 hora ambigua de octubre" as R7 <<risk>>
+}
+
+package "Acotados — la exposicion sigue vigente y tiene dueno" {
+  class "R004 divergencia sustituto-real" as R4 <<risk>>
+  class "R005 hora del cliente" as R5 <<risk>>
   class "R008 controles del diseno sin FR" as R8 <<risk>>
+}
+
+package "Fuera del alcance de la arquitectura — no los retira una decision suya" {
   class "R001 huecos de atributos en AD" as R1 <<risk>>
   class "R002 adopcion del fichaje" as R2 <<risk>>
   class "R003 cola del gate humano" as R3 <<risk>>
@@ -297,33 +295,59 @@ package "Riesgos declarados" {
   class "R010 lectura cruzada del Design Model" as R10 <<risk>>
 }
 
-package "No retirado desde la arquitectura: requiere validacion o tratamiento" {
-  class "R001, R002, R003, R009, R010\nninguno se retira leyendo el modelo" as REST
+package "Decisiones de la arquitectura" {
+  class "ADR-001 sin capa de cliente" as D1 <<decision>>
+  class "ADR-002 un solo dueno de AD" as D2 <<decision>>
+  class "ADR-003 clave por pulsacion e instante absoluto" as D3 <<decision>>
+  class "ADR-004 dos formas de auditoria" as D4 <<decision>>
+  class "ADR-006 unicidad parcial de la bandera" as D6 <<decision>>
+  class "ADR-007 el emisor se sustituye y la validacion no" as D7 <<decision>>
 }
 
-D2 --> R4 : un unico punto que corregir
+D4 --> R6 : dos tipos, no campos anulables
+D3 --> R7 : instante absoluto, nunca hora local
+D2 --> R4 : un unico punto donde corregir
+D7 --> R4 : un unico punto que lee un claim
 D1 --> R4 : la capa visual no repite atributos
 D3 --> R5 : el reintento conserva el instante
-D3 --> R7 : instante absoluto, nunca hora local
-D4 --> R6 : tipos distintos, no campos anulables
+D7 --> R5 : el servidor no reescribe el instante
 D1 --> R8 : ningun subsistema de dominio depende de COMP-001
 D6 --> R8 : un control del diseno no crea estado de dominio
 
-R1 ..> REST : hueco mostrado vacio (SS-U-08); la cobertura de AD no es del equipo
-R2 ..> REST : lo mide la adopcion (BG-003)
-R3 ..> REST : gate humano fuera del equipo (CON-015)
-R9 ..> REST : lo cierra ejecutar la prueba, no decidir un mecanismo
-R10 ..> REST : lo cierra la disciplina de lectura, no codigo
+R1 ..> R2 : sin decision de la arquitectura que los retire
+R3 ..> R9
+R10 ..> R1
 
-note bottom of R9
-  R009 y R010 son los dos riesgos que esta fase ha levantado.
-  Ninguno pide prototipo: el arnes es infraestructura de prueba
-  y la lectura cruzada es disciplina. Los dos son analisis.
+note right of R6
+  Retirados por decision estructural: la causa
+  era la ausencia de la decision y la decision
+  esta tomada y persistida. Se verifica leyendo
+  el modelo, sin ejecutar nada.
 end note
 
-note bottom of REST
-  Un riesgo no sale de la exposicion porque la arquitectura lo
-  nombre: sale cuando un artefacto elimina su causa y se cita.
+note bottom of R4
+  R004, R005 y R008 conservan su lugar en el
+  registro como vigentes: la decision acota el
+  dano que pueden hacer y no elimina su causa.
+  Acotar no es retirar y el registro no los
+  declara fuera de la exposicion.
+end note
+
+note bottom of R9
+  Su senal de disparo se cumplio en esta fase: la
+  rama de integracion no registro ejecucion de CI,
+  no habia proyecto bajo tests/ y ni el emisor OIDC
+  de prueba ni el directorio de prueba existian. La
+  prueba que debia ejercer R006 y R007 esta bloqueada
+  por esta causa, y por eso el retiro de los dos se
+  sostiene leyendo el modelo y no en una ejecucion.
+end note
+
+note bottom of R10
+  Dos retirados y ocho vigentes: el mismo recuento
+  que el Risk List. Una tabla derivada que cuente
+  distinto que su registro es el defecto que este
+  cuadro existe para no cometer.
 end note
 @enduml
 ```
@@ -333,13 +357,15 @@ end note
 | R001 — atributos LDAP incompletos en las 3 oficinas | COMP-003 devuelve el campo vacío y la entrada no se oculta (SS-U-08): el portal no puede inventar un dato que AD no tiene | La cobertura real de AD en las 3 oficinas. Se comprueba contra un directorio de prueba con entradas incompletas (CON-014), no contra el AD real |
 | R002 — adopción del fichaje digital | Nada: la arquitectura no gobierna la conducta de 200 personas | Se mide con BG-003. Es riesgo aceptado por STK-001 y su tratamiento no recorta alcance |
 | R003 — cola del gate humano (CON-015) | Nada: es el reloj de una validación humana antes de que cierre Elaboration | Techo de cola y contingencia «otra iteración», en el Risk List. La arquitectura no lo acorta y no lo promete |
-| R004 — divergencia entre el sustituto y el AD real | Un único módulo conoce host, base DN y nombres de atributo (ADR-002) y un único punto lee un claim con valores de configuración (ADR-007); la capa visual no repite ninguno (ADR-001). Corregir la divergencia es un cambio de configuración | Que los valores reales sean los que Infraestructura ponga en el despliegue (CON-014) |
+| R004 — divergencia entre el sustituto y el AD real | Un único módulo conoce host, base DN y nombres de atributo (ADR-002) y un único punto lee un claim con valores de configuración (ADR-007); la capa visual no repite ninguno (ADR-001). Corregir la divergencia es un cambio de configuración | Que los valores reales sean los que Infraestructura ponga en el despliegue (CON-014). El riesgo sigue vigente: la decisión acota su coste y no elimina su causa |
 | R005 — reloj de puesto desviado | El instante se sella en el clic y el reintento lo conserva (ADR-003); el servidor no lo reescribe | El desvío mismo, que es del puesto. Aceptado; su contingencia es UC-009 con su rastro completo |
-| R006 — molde único de auditoría | Dos tipos distintos y dos operaciones distintas, en lugar de uno con campos anulables (ADR-004) | Nada observable: la decisión es estructural y el Test Designer la vigila con casos separados |
-| R007 — hora repetida de octubre | `timestamptz` en el almacén y render a Europe/Madrid solo al mostrar y al exportar (ADR-003) | Nada: guardar hora local sería el único modo de crear la ambigüedad, y no se guarda |
-| R008 — controles del diseño sin FR | Ningún subsistema de dominio depende de COMP-001 (ADR-001) y la bandera del banner es la única propiedad de la capa editorial que el diseño puede tocar (ADR-006): un control que el diseño traiga se queda en la capa visual | Qué control trae el diseño. Lo dice `docs/inputs/employee-portal-design.html` y lo registra el rol que lo implemente |
+| R006 — molde único de auditoría | **Retirado.** Dos tipos distintos y dos operaciones distintas, en lugar de uno con campos anulables (ADR-004) | Nada: la causa era la ausencia de la decisión y la decisión está persistida. El Test Designer la sigue vigilando con casos separados |
+| R007 — hora repetida de octubre | **Retirado.** `timestamptz` en el almacén y render a Europe/Madrid solo al mostrar y al exportar (ADR-003) | Nada: guardar hora local sería el único modo de crear la ambigüedad, y no se guarda |
+| R008 — controles del diseño sin FR | Ningún subsistema de dominio depende de COMP-001 (ADR-001) y la bandera del banner es la única propiedad de la capa editorial que el diseño puede tocar (ADR-006): un control que el diseño traiga se queda en la capa visual | Qué control trae el diseño. Lo dice `docs/inputs/employee-portal-design.html` y lo registra el rol que lo implemente. El riesgo sigue vigente y lo evita el System Analyst |
 | R009 — el arnés de prueba no está en pie | Nada, y es deliberado: la arquitectura no levanta un arnés. Lo que sí fija es que las tres piezas que faltan son infraestructura de prueba contra los sustitutos que CON-014 declara, no un mecanismo cuya forma haya que decidir | El arnés en sí: proyecto de prueba que la CI ejecute, emisor OIDC de prueba y directorio de prueba con huecos. Su dueño es el Integrator y su señal de disparo ya se cumplió en esta fase |
 | R010 — la superficie del Design Model y la lectura cruzada | Nada directamente: es un riesgo de práctica de lectura sobre un documento de otro rol. La arquitectura contribuye con una propiedad verificable —ninguna arista de traza del SAD queda en sospecha al cerrar la fase— y con que cada elemento tiene un dueño único | La disciplina de recomposición de las tablas derivadas del Design Model. Su dueño es el Designer |
+
+**Un riesgo no sale de la exposición porque la arquitectura lo nombre: sale cuando un artefacto elimina su causa y se cita.** Por eso R006 y R007 figuran como retirados y los otros ocho no. Acotar la exposición de un riesgo —que es lo que ADR-002, ADR-003 y ADR-007 hacen con R004 y R005— no lo retira, y este cuadro no lo presenta como si lo hiciera.
 
 **Qué no se planifica aquí, y por qué.** El OPTIONAL Architectural Proof-of-Concept no está disparado: su condición es fase Elaboration más un riesgo que exija validación empírica, y `get_optional_artifact_triggers` confirma que ningún riesgo del Risk List la exige. R006 y R007 se retiran en esta iteración por decisión estructural —dos entidades y un tipo de dato—, y una propiedad del esquema no se prueba con un prototipo desechable. R001 se ejerce contra el directorio sustituto con huecos, que es trabajo de prueba y no un prototipo de arquitectura.
 
