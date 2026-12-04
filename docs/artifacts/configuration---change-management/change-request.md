@@ -27,9 +27,9 @@ Este documento es el **ledger** del control de cambios. La unidad de cambio no e
 
 ### Estado del registro
 
-**Siete Change Request abiertas, más cuatro issues abiertas que no son CR.** La lectura se hizo con `scm_list_issues(open)` y `scm_list_issues(closed)` sobre el tracker del proyecto el 2026-12-04.
+**Siete Change Request abiertas, más cuatro issues abiertas que no son CR.** La lectura se hizo con `scm_list_issues(open)` y `scm_list_issues(closed)` sobre el tracker del proyecto el 2026-12-04, recomponiendo la tabla de «Decisions and Status» contra ella.
 
-Las siete llevan los cuatro ejes de triaje, el análisis de impacto de cuatro partes y la disposición de la CCB. **Seis están aprobadas con su rol ejecutor nombrado y ninguna espera dictamen de arquitectura**: #4 lo esperaba y lo obtuvo, y la CCB aplicó el dictamen aprobando en la misma transición. Ninguna está diferida, ninguna rechazada, y una —#9— se cerró completa en esta ronda.
+Las siete llevan los cuatro ejes de triaje, el análisis de impacto de cuatro partes y la disposición de la CCB. **Todas están aprobadas con su rol ejecutor nombrado y ninguna espera dictamen de arquitectura**: #4 lo esperaba y lo obtuvo, y la CCB aplicó el dictamen aprobando en la misma transición. Ninguna está diferida y ninguna rechazada.
 
 **Lo que no cambia aunque el recuento cambie.** El registro son las issues, no esta sección: cada una de esas cantidades se vuelve a derivar con las consultas de la tabla de métricas. Lo que este documento sostiene y no envejece es el convenio de etiquetas, las reglas de admisión y la guarda que impide aprobar sin ejecutor.
 
