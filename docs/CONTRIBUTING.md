@@ -83,6 +83,17 @@ Estas no vienen de una decisión de diseño: las fija el alcance declarado, y la
 - **Interfaz:** el diseño a medida de `docs/inputs/employee-portal-design.html` es obligatorio y tiene autoridad sobre la capa visual, no solo sobre la estructura (CON-019). Se implementa con su texto en español (CON-023).
 - **Navegadores:** Chrome y Edge actuales de la red corporativa (CON-011).
 
+**Los cuatro paquetes anclados, y los mecanismos que no llevan paquete.** De la sección «Mecanismos de diseño — de la capacidad abstracta al paquete anclado» de la arquitectura, que resuelve cada mecanismo a un paquete, a una versión y a un dueño único.
+
+| Mecanismo | Paquete y versión anclada | Módulo dueño |
+|---|---|---|
+| Autenticación federada | `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0 | `Portal.Identity` |
+| Lectura de directorio | `System.DirectoryServices.Protocols` 10.0.0 | `Portal.Directory` |
+| Persistencia transaccional | `Microsoft.EntityFrameworkCore` 10.0.0 y `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.0 | `Portal.Persistence` |
+
+- **La línea 11.x del registro exige el runtime .NET 11 y rompería el ancla de CON-001.** Una versión mayor de cualquiera de estos cuatro paquetes no se sube sin una petición de cambio aprobada que mueva CON-001; no se sube porque el registro la ofrezca.
+- **La idempotencia, el instante sin ambigüedad, la auditoría de dos formas, la exportación del CSV y el aviso de sin conexión no llevan paquete.** Los resuelven un índice único, el tipo `timestamptz`, dos entidades, la serialización del propio runtime y un script de página. Añadir una biblioteca para cualquiera de los cinco mete una dependencia que nadie declaró y una versión que nadie ancló.
+
 #### 4.2 Módulos y dirección de las dependencias
 
 De la sección «Implementation View» de la arquitectura, que fija el número de módulos, su correspondencia uno a uno con los subsistemas y la dirección de las dependencias. Una solución, `Portal.sln`, un despliegue, un proceso.
@@ -136,13 +147,24 @@ De la sección «Implementation View — Guías de diseño», subsección «Inst
 
 #### 4.6 Escritura, transacción y auditoría
 
-De la sección «Implementation View — Guías de diseño», subsección «Escritura, transacción y auditoría» de la arquitectura.
+De la sección «Implementation View — Guías de diseño», subsección «Escritura, transacción y auditoría» de la arquitectura, de sus ADR-004 y ADR-006, y de la vista de datos.
 
 - La transacción la abre el subsistema de dominio. El rastro se escribe dentro de ella; nunca abre la suya y nunca la abre la página.
 - **El tipo de auditoría lo elige la acción, no el programador.** Corrección de fichaje usa `RegistroDeCorreccionDeFichaje`; las otras cuatro usan `RegistroDeAccion`. Una llamada con un campo opcional relleno a mano es el molde único que ADR-004 evita.
-- Un rechazo no deja rastro: si la validación falla, no ocurrió el acto que NFR-003 audita.
+- **Un rechazo no deja rastro:** si la validación falla, no ocurrió el acto que NFR-003 audita.
+- **El fichaje del empleado no escribe ningún registro de auditoría.** NFR-003 audita la corrección o inserción de RRHH, no la pulsación del empleado: la marca es ya su propio registro, con autor y hora del clic. Un registro añadido ahí es una quinta ruta que ningún requisito nombra y carga el único camino con umbral de 1 s (SS-P-02).
 - Despublicar cambia `publicada` a `false`; **nunca ejecuta un `DELETE`**. El portal no tiene ninguna operación de borrado de una noticia ni de un registro de auditoría.
-- **El conflicto de la clave de idempotencia es una respuesta correcta, no un error.** Se devuelve la marca existente con su hora original y con el mismo código de resultado que un reintento exitoso.
+- **El conflicto de la clave de idempotencia es una respuesta correcta, no un error.** Se devuelve la marca existente con su hora original y con el mismo código de resultado que un reintento exitoso. La inserción es `INSERT ... ON CONFLICT (clave) DO NOTHING`: cuando no hay fila, se relee la marca por su clave. El árbitro del duplicado es el índice único de la base, nunca una comprobación en memoria, de modo que un reinicio del proceso entre el corte y el reintento no convierte un reintento en una segunda marca.
+- **Un `DbContext` por petición y ninguna instancia compartida entre peticiones.** El portal no guarda estado entre peticiones (NFR-002); un contexto compartido reintroduce el estado de sesión que nadie declaró y sirve a dos actores el mismo dato rancio.
+- **El destacado es una bandera manual con unicidad parcial, no una regla.** `Noticia.destacada` es una columna booleana con índice único parcial sobre el predicado `destacada = true`, y marcar retira la bandera anterior en la misma transacción (ADR-006). No hay tabla de «destacados vigentes», ni columna de caducidad, ni contador de lecturas, ni orden de promoción (SS-F-12). El segundo administrador cuya marca choca recibe un conflicto y su transacción reintenta retirando la anterior; el resultado es una sola bandera.
+
+**Las tres unicidades del esquema, y ninguna es opcional.** De la vista de datos de la arquitectura. Son la forma que toman R005, R006 y R007 en el esquema: una propiedad de índice se verifica leyendo el esquema, y un comentario en prosa no impide duplicar una marca.
+
+| Unicidad | Sobre qué | Qué garantiza |
+|---|---|---|
+| Índice único | `MarcaDeFichaje.claveIdempotencia` | Un reintento devuelve la marca guardada en vez de crear una segunda (SS-R-04, AC-005) |
+| Índice único parcial `WHERE destacada = true` | `Noticia.destacada` | Como mucho un banner a la vez (SS-U-09, ADR-006) |
+| Índice único | `CategoriaDelTrabajador.idEmpleadoAD` | La segunda asignación de categoría a la misma persona es un `UPDATE`, y el rastro conserva las dos acciones |
 
 #### 4.7 Consulta del directorio
 
@@ -166,18 +188,32 @@ De la sección «Implementation View — Guías de diseño», subsección «Capa
 
 De la sección «Deployment View» de la arquitectura, que enumera las claves de configuración y quién pone el valor real.
 
-- Issuer, client id, client secret, host LDAP, puerto, base DN, cuenta de enlace y mapeo de atributos se leen de configuración y **ninguno se versiona con valor real** (CON-014). Un literal en código es el defecto que hace fallar CON-014 en el despliegue, cuando ya nadie lo busca. El mapeo de atributos es el único sitio donde se corrige una divergencia entre el sustituto y el AD real.
+- Ninguno de los siete valores se versiona con valor real (CON-014). Un literal en código es el defecto que hace fallar CON-014 en el despliegue, cuando ya nadie lo busca.
 - **El arranque falla de forma explícita si falta un valor de configuración obligatorio.** Un valor ausente sustituido por un valor por defecto produce un portal que arranca contra el sistema equivocado.
+- **El mapeo de atributos es el único sitio donde se corrige una divergencia entre el directorio sustituto y el AD real** (R004). No se corrige en código, ni en un módulo de dominio, ni en la vista.
+
+**Las siete claves, con el nombre que la arquitectura les fija.** Una clave escrita de otra forma no la lee nadie, y las cuatro primeras las consume un solo módulo y las tres últimas otro.
+
+| Clave de configuración | Qué configura | Módulo que la lee |
+|---|---|---|
+| `Oidc:Authority` | El issuer del proveedor | `Portal.Identity` |
+| `Oidc:ClientId` / `Oidc:ClientSecret` | El cliente OIDC ya registrado | `Portal.Identity` |
+| `Oidc:RedirectUri` | La URL de retorno, registrada contra el nombre de host que fije Infraestructura | `Portal.Identity` |
+| `Ldap:Host` / `Ldap:Port` | El controlador de dominio | `Portal.Directory` |
+| `Ldap:BaseDn` | La raíz de búsqueda | `Portal.Directory` |
+| `Ldap:BindUser` / `Ldap:BindPassword` | La cuenta de enlace de solo lectura | `Portal.Directory` |
+| `Ldap:AttributeMap` | Los nombres de atributo de AD: puesto, departamento, oficina, email, extensión | `Portal.Directory` |
 
 #### 4.10 Prueba
 
-De la sección «Implementation View — Guías de diseño», subsección «Prueba» de la arquitectura, y del Development Case.
+De la sección «Implementation View — Guías de diseño», subsección «Prueba» de la arquitectura, del mapa de módulos y del Development Case.
 
-- **Un proyecto de prueba por subsistema** (`Portal.Tests`), y la prueba de un subsistema no necesita arrancar la capa visual.
+- **Un proyecto de prueba por subsistema** (`Portal.Tests`, con xUnit), y la prueba de un subsistema no necesita arrancar la capa visual.
 - **El directorio de prueba trae entradas con puesto y extensión vacíos desde la primera ejecución** (CON-014): es cómo R001 aparece del lado del equipo antes de aparecer con datos reales.
 - Cada iteración incluye, como mínimo: el escenario de corte de red con reintento hasta 5 minutos, marca del cliente y sin duplicado (AC-005, CON-021, CON-022); el de primer uso sin formación previa (AC-004); y la medición de los umbrales de carga de página y de la operación de fichar (NFR-001). Todo contra sustitutos.
 - **Las cuatro propiedades de AC-005 se prueban por separado**, y una marca duplicada o una hora de reconexión no se detectan leyendo el código.
 - **La noche del cambio de hora de octubre tiene su propio caso**, con dos marcas en la hora repetida y el CSV resultante comprobado (R007).
+- **Las dos formas de auditoría se prueban con casos separados**, más un caso que verifique que un fichaje normal no crea registro de auditoría (ADR-004).
 - Sin caché de cliente en ninguna parte: ni PWA, ni service worker, ni app instalable, ni copia local del directorio o de las noticias. Lo único que toca el almacenamiento del navegador es la cola del fichaje (FR-012).
 
 ### 5. Qué comprueba una revisión
@@ -186,12 +222,14 @@ Una revisión de código comprueba, en este orden:
 
 1. Que el cambio ejecuta lo que su petición aprobada pide, y nada más. Un alcance mayor que el declarado se rechaza aunque el código esté bien.
 2. Que respeta las cinco reglas de dependencia de 4.3. Las cuatro primeras se comprueban por el grafo de proyecto y la quinta por el compilador; una referencia que las cruce no se discute, se rechaza.
-3. Que no hay ningún valor de sistema real en el código: ni issuer, ni client secret, ni host LDAP, ni credenciales. Todo eso va en configuración con marcadores (CON-014).
-4. Que la marca de tiempo del fichaje sigue viniendo del cliente, que el reintento sigue siendo idempotente y que el conflicto de clave devuelve la marca existente con su hora original (CON-021, FR-011).
-5. Que no se copia dato del empleado a la base de datos del portal y que no se escribe en AD (CON-012, CON-013).
-6. Que las dos formas de auditoría siguen separadas: valor anterior y motivo solo donde NFR-003 los pide, y ninguna acción auditada sin autor y marca de tiempo (NFR-003, ADR-004).
-7. Que la interfaz implementa el diseño de `docs/inputs/employee-portal-design.html`, que el texto va en español y que ningún texto del diseño afirma un comportamiento que la regla no tiene (CON-019, CON-023, SS-U-14).
-8. Que la construcción y las pruebas pasan en la CI y que el cambio no introduce credenciales ni datos de producción (CON-008).
-9. Que lo que se afirma en la entrega está respaldado: un resultado de CI, una prueba que corrió, una medición tomada. Una cifra sin fuente se trata como un defecto.
+3. Que los cuatro paquetes de 4.1 siguen en su línea 10.0.0 y que no se ha añadido ninguna biblioteca para los cinco mecanismos que se resuelven sin una (4.1).
+4. Que no hay ningún valor de sistema real en el código: ni issuer, ni client secret, ni host LDAP, ni credenciales. Todo eso va en configuración con marcadores, bajo las claves de 4.9 (CON-014).
+5. Que la marca de tiempo del fichaje sigue viniendo del cliente, que el reintento sigue siendo idempotente y que el conflicto de clave devuelve la marca existente con su hora original (CON-021, FR-011).
+6. Que no se copia dato del empleado a la base de datos del portal y que no se escribe en AD (CON-012, CON-013).
+7. Que las dos formas de auditoría siguen separadas: valor anterior y motivo solo donde NFR-003 los pide, ninguna acción auditada sin autor y marca de tiempo, y ningún registro de auditoría en la ruta del fichaje normal (NFR-003, ADR-004).
+8. Que el esquema conserva las tres unicidades de 4.6 y que el destacado sigue siendo una bandera manual sin caducidad ni orden de promoción (SS-U-09, SS-F-12, ADR-006).
+9. Que la interfaz implementa el diseño de `docs/inputs/employee-portal-design.html`, que el texto va en español y que ningún texto del diseño afirma un comportamiento que la regla no tiene (CON-019, CON-023, SS-U-14).
+10. Que la construcción y las pruebas pasan en la CI y que el cambio no introduce credenciales ni datos de producción (CON-008).
+11. Que lo que se afirma en la entrega está respaldado: un resultado de CI, una prueba que corrió, una medición tomada. Una cifra sin fuente se trata como un defecto.
 
 El veredicto de la revisión es una palabra — aprobado o rechazado — con el hallazgo que lo motiva, y su cierre lo hace la misma revisión que lo emitió.
