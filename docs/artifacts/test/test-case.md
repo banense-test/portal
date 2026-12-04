@@ -832,7 +832,7 @@ NFR-001 declara dos latencias y ninguna otra magnitud. Lo que sigue traduce esas
 
 ### Lo que esta cobertura hereda del grafo
 
-**Las aristas `Tests` —66 en el grafo tras esta pasada— sostienen el mapeo de cada idea a su caso.** Son las que este rol lee y recorre; ninguna está en sospecha, y por eso el mapeo idea → `TC-NNN` no depende de nada pendiente.
+**Las aristas `Tests` de este documento sostienen el mapeo de cada idea a su caso.** Son las que este rol lee y recorre, ninguna está en sospecha, y por eso el mapeo idea → `TC-NNN` no depende de nada pendiente. Las 64 filas de `## Traceability` son la lista; cada una se registró con `model_add_trace` al persistirla.
 
 **Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y varias aparecen marcadas en sospecha.** No son mías y no las toco; lo que sí hago es no construir sobre ellas en silencio, porque explican dos cosas que de otro modo se leerían como defectos de prueba:
 
