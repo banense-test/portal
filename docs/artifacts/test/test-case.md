@@ -484,67 +484,6 @@ end note
 @enduml
 ```
 
-### Ejecución de la prueba de arquitectura — Elaboración iteración 1
-
-**Entrada a la ejecución, comprobada.** El flujo `.github/workflows/ci.yml` sobre `main` informa de build correcto, y ese informe **no es evidencia de ejecución**: `tests/` contiene únicamente `.gitkeep`, y el trabajo `Pruebas` del flujo sale con `exit 0` cuando no encuentra proyecto de prueba, de modo que declara éxito sin haber ejecutado nada. La rama de integración `iteration/E1` no registra ninguna ejecución de CI; `Issue #2` porta el hecho que detiene el merge. El único árbol que porta código y prueba a la vez es `feature/E1-R005`, y sobre él el flujo compila el árbol y ejecuta el proyecto `tests/Portal.Tests`: **36 métodos de prueba en cuatro ficheros, y el proyecto sí lo invoca la CI.**
-
-**Humo: superado sobre ese árbol, con una salvedad registrada.** El árbol compila y la CI ejecuta su proyecto de prueba, así que el smoke test pasa y la prueba detallada procede. Que el verde de `main` no signifique lo mismo es un defecto propio y está registrado en `Issue #3`: un semáforo que no distingue «las pruebas pasan» de «no hay pruebas» enmascara la ausencia del arnés entero.
-
-**Puntos de observación alcanzables hoy, y los que no.** Alcanzables: los cinco contratos de subsistema `INT-002`, `INT-004`, `INT-005`, `INT-006` a `INT-010`, y el almacén en proceso. No alcanzables: la página y su script —el proyecto de prueba no referencia `Portal.Web`—, la cola de reintento del navegador, PostgreSQL 18 —sustituido por el almacén en proceso, y las migraciones no se ejecutan en la CI por `CON-008`— y la persona real.
-
-```plantuml
-@startuml
-title Ejecucion de la prueba de arquitectura - donde se detiene cada caso
-
-skinparam ActivityBackgroundColor #F5F5F5
-skinparam ActivityDiamondBackgroundColor #FDF6E3
-skinparam shadowing false
-skinparam noteBackgroundColor #FFFBE6
-
-start
-:Consultar el estado de build del proyecto;
-note right
-  main: build correcto, pero tests/ solo contiene
-  .gitkeep y el trabajo de pruebas termina con
-  exit 0 sin ejecutar ninguna prueba. Ese verde
-  no es evidencia de ejecucion (Issue #3).
-end note
-:Consultar la rama de integracion;
-note right
-  iteration/E1 no registra ninguna ejecucion de
-  CI: no hay arbol integrado sobre el que emitir
-  veredicto. Issue #2 porta el motivo.
-end note
-:Localizar el arbol que porta codigo y prueba a la vez;
-note right
-  feature/E1-R005: el flujo compila el arbol y
-  ejecuta tests/Portal.Tests. 36 metodos de
-  prueba en cuatro ficheros.
-end note
-if (el arbol compila y la CI ejecuta su proyecto de prueba?) then (si)
-  :Humo superado sobre ese arbol;
-else (no)
-  :Parar la prueba detallada y registrar el\nbloqueo con su causa;
-  stop
-endif
-partition "Clasificar los puntos de observacion alcanzables" {
-  :Alcanzables hoy: INT-002, INT-004, INT-005,\nINT-006 a INT-010 y el almacen en proceso;
-  :No alcanzables hoy: la pagina y su script,\nla cola de reintento del navegador,\nPostgreSQL 18 y la persona real;
-}
-:Contrastar cada caso contra la falla que persigue;
-if (la falla perseguida se observo ausente?) then (si)
-  :Pass;
-elseif (la falla perseguida se produce?) then (si)
-  :Fail, con su reproduccion y su issue;
-else (no se pudo observar)
-  :Blocked o no ejecutable,\ncon la pieza que falta y su dueno;
-endif
-:Registrar el veredicto en el catalogo del Test Case;
-:Registrar los defectos en el registro de issues del SCM;
-stop
-@enduml
-```
-
 ### La falla que decide la iteración
 
 De los cuatro casos que fallan, uno no es comparable con los otros tres: **el nivel de permiso se resuelve desde una cabecera que escribe el cliente** (`Issue #4`, severidad declarada `blocker`). `Program.cs` registra `ProveedorDeIdentidadDeSustituto` como `IProveedorDeIdentidad` sin condición alguna y no registra ningún manejador OIDC; ese proveedor lee `X-Sustituto-Grupos` de la petición. `MapaDeGruposDeAd.Nivel` casa el valor con el grupo de RRHH y devuelve `NivelDePermiso.Rrhh`. Con una cabecera, cualquier portador de la red corporativa (`CON-010`) alcanza las cuatro rutas que el nivel de empleado no alcanza. `SS-F-02` exige que el nivel se derive de un claim de un token validado, y `TC-057` exige expresamente que un claim desconocido **no** resuelva hacia el nivel privilegiado.
