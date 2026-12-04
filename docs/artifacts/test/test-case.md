@@ -303,6 +303,204 @@ end note
 
 **No cuenta como cubierta una idea cuyo caso no existe.** De las diecisiete ideas de riesgo enumeradas, dieciséis aterrizan en un `TC-NNN` y la de rango 3 —la lectura del atributo en el directorio— no. Su especificación completa está en `### Coverage Gaps`; el identificador lo asigna el Test Designer.
 
+### La falla que cada caso busca, y las que no se ven en pantalla
+
+El criterio de este catálogo es que un caso de prueba se diseña contra una falla concreta, no contra la confirmación de que el camino feliz funciona. Ocho de las de abajo son silenciosas: el sistema parece correcto en todas y el defecto solo aparece contando filas, comparando dos instantes, leyendo la configuración del validador o leyendo dos pantallas juntas. Tres de esas ocho son las que fallan o quedan sin caso hoy.
+
+```plantuml
+@startuml
+title Cobertura adversarial - las fallas silenciosas que este catalogo existe para demostrar, y el caso que las demuestra
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam classBackgroundColor #F5F5F5
+
+package "Fallas que no se ven en pantalla" {
+  class "Una marca duplicada no se ve:\nla pantalla confirma una sola vez" as S1 <<silencio>>
+  class "Una hora de reconexion parece\nuna hora valida" as S2 <<silencio>>
+  class "Un hueco por techo agotado parece\nun dia sin fichar" as S3 <<silencio>>
+  class "Un directorio vacio y un AD caido\nse ven igual" as S4 <<silencio>>
+  class "Un registro de auditoria de mas\nno rompe ninguna pantalla" as S5 <<silencio>>
+  class "Un token ajeno se acepta:\nnadie mira la audiencia" as S6 <<silencio>>
+  class "PORTAL-RRHH y portal-rrhh\ndan el mismo nivel" as S7 <<silencio>>
+  class "Un atributo mal nombrado pierde\nal companero y el directorio\nparece correcto" as S8 <<silencio>>
+}
+
+package "Casos que las demuestran" {
+  class "TC-005 mismo POST repetido,\nuna sola marca" as C1
+  class "TC-004 reloj desviado,\nsello del clic conservado" as C2
+  class "TC-007 corte de mas de 5 min,\nninguna marca inventada" as C3
+  class "TC-016 AD sin respuesta contra\nTC-018 sin coincidencias" as C4
+  class "TC-009 el fichaje no escribe rastro\ncontra TC-027 la categoria si" as C5
+  class "TC-065 token valido de OTRO\ncliente del realm -- FALLA" as C6
+  class "TC-060 claim que se parece\nal de RRHH -- FALLA" as C7
+}
+
+package "Una falla sin caso" {
+  class "Lectura del atributo\nCLS-018 y CLS-019\nsin TC-NNN" as NOCASE
+}
+
+package "Y las que si se ven, pero se confirman por error" {
+  class "TC-023 rastro que falla sin\nrevertir la marca" as D1
+  class "TC-047 dos marcas de la hora\nrepetida de octubre" as D2
+  class "TC-019 nada cacheado en el cliente" as D3
+  class "TC-026 operacion de RRHH desde\nnivel de empleado" as D4
+  class "TC-058 atomicidad en las\ncuatro rutas restantes" as D5
+  class "TC-025 correccion sobre quien\nno existe en AD -- FALLA" as D6
+}
+
+S1 --> C1
+S2 --> C2
+S3 --> C3
+S4 --> C4
+S5 --> C5
+S6 --> C6
+S7 --> C7
+S8 --> NOCASE
+
+D1 --> S1 : atomicidad
+D2 --> S2 : ambiguedad
+D3 --> S4 : cache que disfraza
+D4 --> S5 : privilegio
+D5 --> S1 : la mitad que faltaba
+D6 --> S5 : un rastro sobre nadie
+
+note bottom of C4
+  Este par es una sola prueba en dos casos: si los dos
+  estados comparten texto o apariencia, el actor lee
+  «no hay companeros» cuando lo que ocurre es que AD
+  no responde (SS-U-13).
+end note
+
+note bottom of C5
+  El par va junto a proposito. Un molde unico de
+  auditoria hace fallar el primero o el segundo, y
+  ninguno de los dos falla en la pantalla (R006).
+end note
+
+note bottom of C6
+  La suite esta verde y el defecto dentro: no hay
+  ningun fixture que emita un token para otro cliente
+  del realm. El caso lo nombra; el fixture que lo
+  ejerce, ID-07, no esta construido.
+end note
+
+note bottom of NOCASE
+  La unica falla silenciosa de la lista sin caso que la
+  demuestre. TC-017 construye el hueco ya formado, un
+  escalon despues de donde se produce. Su especificacion
+  esta en Coverage Gaps.
+end note
+@enduml
+```
+
+**Tres de las nueve se confirman por error y son las que más cuesta ver.** `TC-026` y `TC-051` pasan comprobando que el dominio rechaza un nivel de empleado inyectado por la prueba: verifican que el guardián funciona, no que el nivel se haya obtenido legítimamente — eso lo miran `TC-057`, `TC-060` y `TC-065`, y dos de los tres fallan. `TC-025` escribe un rastro sobre una persona inexistente y ninguna pantalla lo delata.
+
+**La octava falla silenciosa no tiene caso y se lee como una más de las cubiertas si no se dice.** Un atributo mal nombrado —o ausente y descartado por el adaptador en vez de devuelto vacío— quita a una persona del directorio sin producir un error: `CLS-018` traduce el nombre, `CLS-019` lee, y ninguno de los dos lo ejerce ningún fichero de `tests/Portal.Tests`. Es la falla que R001 describe y el único punto de esta lista donde no hay `TC-NNN` al que apuntar.
+
+### Lo que esta cobertura hereda del grafo
+
+**Las aristas `Tests` de este documento sostienen el mapeo de cada idea a su caso.** Son las que este rol lee y recorre, y por eso el mapeo idea → `TC-NNN` no depende de nada pendiente. Las 65 filas de `## Traceability` son la lista.
+
+**El grafo y la enumeración no coinciden en un punto, y ese punto es el hueco abierto.** La cadena de la proyección del directorio tiene tres escalones y solo dos están alcanzados por un fichero de prueba:
+
+```plantuml
+@startuml
+title Cadena de la proyeccion del directorio - donde hay prueba y donde no la hay
+
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Alcanzado desde un fichero de prueba" {
+  class "CLS-016 ServicioDeDirectorio\nTC-016 TC-020 TC-052" as S
+  class "CLS-017 ProyectorDeFichas\nTC-017 construye el hueco de puesto\ny de extension" as P
+}
+
+package "No alcanzado por ningun fichero de prueba" {
+  class "CLS-018 MapaDeAtributosDeAd\nnombre de atributo -> campo de la ficha" as M
+  class "CLS-019 ClienteLdapDeAtributos\nlectura del directorio por LDAP" as C
+  class "CLS-020 ConfiguracionDeLdap\nhost, base DN y cuenta de enlace" as G
+}
+
+class "CON-006 la lectura es de AD por LDAP\nR001 atributos no rellenos en las 3 oficinas" as R
+class "TC-017 ejercita el hueco\nsobre un dato que ya llega con forma" as T
+
+S --> P
+C --> M : el atributo crudo entra aqui
+M --> P : el campo de la ficha sale de aqui
+G --> C
+P --> T
+
+note right of M
+  Una tabla de nombres equivocada, o un
+  atributo ausente que el adaptador descarta
+  en vez de devolver vacio, produce un
+  directorio con huecos y la prueba del
+  proyector pasa: el sustituto ya le entrega
+  el campo con el nombre que espera.
+end note
+
+note bottom of R
+  R001 no se manifiesta donde se ejercita hoy.
+  Se manifiesta en la lectura del atributo, que
+  es el unico escalon de la cadena sin prueba.
+end note
+@enduml
+```
+
+**`TC-017` construye el hueco, pero un escalón después de donde se produce.** El sustituto le entrega a `CLS-017` un objeto que ya tiene la forma que la proyección espera; el atributo ausente o mal nombrado se pierde antes, en `CLS-018` y `CLS-019`. Un caso que pase por `TC-017` no dice nada sobre si el hueco de R001 llega a verse: dice que la proyección presenta bien un hueco que recibió ya formado. El caso que falta tiene que entrar por `INT-011` con el atributo tal como llega del directorio, y su especificación completa está en `### Coverage Gaps`.
+
+**Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y no son mías.** No las toco. Lo que sí hago es decir qué efecto tienen sobre esta prueba:
+
+- **`UC-001`, `UC-004`, `UC-008` y `UC-009` hacia `COMP-004`, y `INT-002` hacia esa misma frontera, siguen en sospecha.** No cambian ningún veredicto ya emitido —los Pass se sostienen en los contratos `INT-001` a `INT-012` y en el almacén, no en la arista del componente— pero sí la lectura de la cobertura: si `COMP-004` deja de realizar `UC-001`, el caso que lo ejercita conserva su arista `Tests` y pierde su punto de observación.
+- **`COMP-005` está en el árbol.** `src/Portal.News/ServicioEditorial.cs` existe. Los dieciséis casos de noticias ya no son «no ejecutables en esta fase» —no falta el incremento— sino **Blocked por falta de guion**, y su dueño es el Tester.
+
+**Lo que este documento no hace con esa marca.** No la retira, no la confirma y no la traslada a un `TC-NNN`: su dueño es el System Analyst, y una arista en sospecha al cierre de la fase es un Major `trace-gap` contra el artefacto que la declara.
+
+**Las aristas `Tests` de `TC-065` no están en el grafo.** La fila de `## Traceability` declara que traza a `CON-004` y a `NFR-003`, y el registro devuelve el caso sin destino. La arista se registra desde esta fila y no se reescribe el destino: el caso ataca los dos requisitos, y son dos porque un token emitido para otro cliente del mismo realm alcanza las cinco rutas auditadas —la procedencia del token es lo que separa un rastro con actor legítimo de uno con actor ajeno—.
+
+**El grupo 1 no depende de ninguna arista en sospecha y es el que más pesa.** Se ejerce sobre `COMP-002`, cuyo contrato está entregado, y concentra dos de los tres Fail: `TC-060` y `TC-065` atacan la misma frontera por dos defensas distintas, y `TC-057` —la tercera— pasa. Un lector que vea dos Pass y dos Fail en el mismo subsistema debe leer exactamente eso: la frontera de identidad funciona en el origen del nivel y no en la exactitud de la comparación ni en la procedencia del token.
+
+### Rango de riesgo de cada grupo de ideas
+
+Diecisiete grupos, ordenados por exposición descendente y sin saltos de orden. La columna «Aterriza en» nombra el `TC-NNN` que ejerce el requisito de destino. La exposición es el producto de las dos columnas anteriores.
+
+| Rango | Grupo de ideas | P | I | Exp. | Aterriza en | Falla silenciosa que persigue |
+|---|---|---|---|---|---|---|
+| 1 | El nivel de permiso se obtiene de una fuente que el cliente controla, o de un token que no es de este cliente | 5 | 5 | 25 | TC-057, TC-060, TC-065 | Un valor escrito en la petición, un grupo que se le parece o un token ajeno resuelven hacia «RRHH»: ninguna pantalla lo delata |
+| 2 | Las cuatro propiedades de AC-005 con la red caída | 4 | 5 | 20 | TC-004 a TC-008, TC-061 | La marca duplicada, la hora de reconexión y el hueco por techo agotado no se ven en pantalla |
+| 3 | El atributo del directorio se lee y se traduce antes de proyectarse: un atributo ausente o mal nombrado | 4 | 4 | 16 | **Sin caso — `Coverage Gaps`** | El directorio muestra huecos o pierde personas y ninguna pantalla se distingue de un directorio correcto: R001 se manifiesta aquí y en ningún otro sitio |
+| 4 | La marca lleva la hora del clic y no la de recepción | 4 | 4 | 16 | TC-004, TC-006 | Una marca sellada por el servidor parece una marca válida y registra algo que no ocurrió |
+| 5 | No hay rastro donde NFR-003 no lo pide, y es íntegro donde sí | 4 | 4 | 16 | TC-009, TC-024, TC-033, TC-037, TC-040, TC-048, TC-058 | Un registro de auditoría de más no rompe ninguna pantalla; uno de menos tampoco |
+| 6 | Un empleado no alcanza los datos ni las acciones de otro | 4 | 4 | 16 | TC-013, TC-026, TC-051 | La pantalla acota y el dominio no: el defecto solo aparece llamando al servicio |
+| 7 | Primer uso sin ayuda: AC-001 y SS-U-10 | 4 | 4 | 16 | TC-001, TC-055 | El empleado duda y alguien del equipo explica: el criterio falla y la ejecución se anota como completada |
+| 8 | La acción auditada y su rastro son atómicos | 3 | 5 | 15 | TC-023, TC-058 | La acción ocurre y el rastro no queda, o el rastro queda de una acción que se revirtió |
+| 9 | El dato del empleado se proyecta y nunca se copia | 3 | 4 | 12 | TC-016, TC-017, TC-050, TC-059 | Una copia silenciosa sirve datos viejos y el directorio parece correcto hasta que alguien cambia un teléfono |
+| 10 | «Sin red», «sin resultados» y «sin datos» no se confunden | 4 | 3 | 12 | TC-016, TC-018, TC-019, TC-022, TC-064 | Un directorio vacío y un AD caído se ven igual: el actor lee «no hay compañeros» |
+| 11 | La ventana del mes y la hora repetida de octubre | 3 | 3 | 9 | TC-044, TC-045, TC-047 | Una ventana calculada en UTC pierde la última hora del mes y el CSV parece completo |
+| 12 | Un clic es un acto: ni se pierde ni se duplica | 3 | 3 | 9 | TC-005, TC-011 | Dos clics se leen como uno, o uno como dos |
+| 13 | Un solo banner, y su ausencia es un estado legítimo | 3 | 3 | 9 | TC-032, TC-034, TC-038, TC-041, TC-062 | Dos noticias marcadas a la vez, o el banner promocionando la siguiente sin que RRHH la marcara |
+| 14 | La validación rechaza lo vacío y no inventa límites | 3 | 2 | 6 | TC-035, TC-039 | Un límite de longitud que nadie declaró rechaza el comunicado largo de RRHH |
+| 15 | La categoría admite vacío y no es un permiso | 2 | 3 | 6 | TC-049, TC-050, TC-051 | Una regla que lea la categoría para decidir algo pasa todos los demás casos |
+| 16 | La capa visual implementa el diseño y sus cuatro propiedades | 3 | 2 | 6 | TC-054 | El portal funciona y no se reconoce el diseño obligatorio |
+| 17 | Un mes sin marcas es un resultado y no un error | 2 | 2 | 4 | TC-045 | Un CSV sin filas se rinde como fallo de la exportación |
+
+**El grupo 3 es el único de exposición 16 sin caso, y por eso encabeza ese tramo.** Los otros cinco grupos de 16 tienen `TC-NNN` con veredicto o con diseño completo; éste no tiene ninguno, y su probabilidad no es una hipótesis: R001 declara que los atributos pueden no estar rellenos de forma consistente en las 3 oficinas, y el código que los lee es el único de la cadena que no se ejercita. El impacto es 4 porque el resultado no es un error visible sino un directorio que parece correcto.
+
+**El grupo 1 no baja de rango por tener dos defensas corregidas de tres.** Su exposición no cambia; lo que cambia es cuántas defensas lo cubren, y dos de las tres fallan. Un grupo que sigue en exposición 25 con dos fallas medidas no baja de rango: empeora en evidencia.
+
+**El grupo 2 ha pasado de inejecutable a Pass sin moverse de rango.** Su exposición era 20 cuando ninguno de sus cinco casos se podía correr y sigue siendo 20 ahora que pasan. La exposición mide la falla que el grupo persigue, no el estado de la prueba: que se haya verificado que el corte no pierde la marca no reduce la probabilidad de que una modificación futura la pierda, y por eso el grupo conserva su sitio y sus casos se quedan como regresión.
+
+**El grupo 7 se ejerce en dos casos y ninguno de los dos basta solo.** `TC-001` recorre la secuencia completa en el dominio y `TC-055` la observa sin formación previa; el criterio que decide `AC-001` es la segunda mitad, y por eso `TC-055` es el caso que lo decide aunque el dominio ya esté probado.
+
+**La fórmula del CSV no tiene grupo propio en esta tabla y sí caso.** Un campo que empieza por `=` se ejecuta al abrir el fichero y no al generarlo, así que la prueba del contenido no lo ve: la idea entró por el grupo 10 —los estados que se confunden— y su caso es `TC-063`, con el fixture `CSV-01`.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
