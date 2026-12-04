@@ -368,6 +368,132 @@ end note
 
 **Qué no se planifica aquí, y por qué.** El OPTIONAL Architectural Proof-of-Concept no está disparado: su condición es fase Elaboration más un riesgo que exija validación empírica, y el registro del Development Case confirma que ningún riesgo del Risk List la exige. R006 y R007 se retiran en esta iteración por decisión estructural —dos entidades y un tipo de dato—, y una propiedad del esquema no se prueba con un prototipo desechable. R001 se ejerce contra el directorio sustituto con huecos, que es trabajo de prueba y no un prototipo de arquitectura.
 
+### Disposición de retiro de los riesgos — la modalidad decidida, riesgo por riesgo
+
+Los ocho riesgos del registro tienen una modalidad de retiro decidida y registrada, para que el Implementer no reciba la arquitectura sin saber qué se espera de él. **Los ocho son `analysis-only`: ninguno exige código desechable, ninguno abre rama de feature y ninguno compite contra otro.** La razón no es que los riesgos sean leves —R001, R003, R004 y R005 son Significant— sino que ninguno se retira ejecutando algo: cuatro se retiran por una decisión estructural que se verifica leyendo el modelo, y cuatro no los retira el equipo en absoluto porque su causa está en AD, en la conducta de la plantilla, en la cola de un gate humano o en el reloj de un puesto.
+
+| Riesgo | Modalidad | Qué lo retira | Evidencia verificable sin ejecutar | Quién lo ejecuta |
+|---|---|---|---|---|
+| R001 huecos de atributos en AD | analysis-only | Nada del lado del equipo (CON-013). Lo que la arquitectura sí fija es que el hueco llegue vacío hasta la pantalla y que la entrada no se oculte (ADR-002, SS-U-08) | COMP-003 es el único subsistema que nombra un atributo de AD; el directorio sustituto trae puesto y extensión vacíos desde la primera ejecución (CON-014, SS-S-06) | Implementer, contra el sustituto. La cobertura real se lee del informe de CON-015 |
+| R002 adopción del fichaje | analysis-only | Nada. Aceptado por STK-001; se mide, no se retira | BG-003 y AC-004; el escenario de primer uso sin instrucción (SS-U-10) | Test Manager |
+| R003 cola del gate humano | analysis-only | Nada. Su disposición es el techo de 14 días del Risk List y la contingencia «otra iteración» | El gate no aparece en el Iteration Plan ni como etapa ni como recurso | Project Manager |
+| R004 divergencia entre sustituto y real | analysis-only | ADR-002: un solo dueño de los atributos y los siete valores en configuración (SS-F-06) | Solo `Portal.Directory` nombra un atributo de AD y solo `Portal.Identity` lee un claim — reglas 2 y 3 de la vista de implementación, impuestas por el grafo de módulos | Implementer, en el despliegue |
+| R005 reloj del puesto desviado | analysis-only | Nada sobre el puesto (CON-021). El portal no añade desvío propio: ADR-003 sella el instante una vez en el clic y el servidor no lo recalcula | Las cuatro propiedades de AC-005 ejercidas por separado (SS-R-09) | Test Manager |
+| R006 molde único de auditoría | analysis-only | ADR-004: dos entidades distintas y dos operaciones distintas, ninguna con parámetros opcionales | La vista de datos y la interfaz «Auditoria»; un motivo en la ruta de noticias no compila | Designer, en el Design Model |
+| R007 hora ambigua de octubre | analysis-only | ADR-003: `timestamptz` en el almacén y conversión en exactamente dos puntos, nunca al guardar | La vista de datos y la guía de instantes; la ambigüedad solo existiría guardando hora local | Designer, en el Design Model |
+| R008 controles del diseño sin FR declarado | analysis-only | ADR-001 y ADR-006: ningún subsistema de dominio depende de COMP-001, y el origen de cada control consta donde vive su elemento | Regla 1 de dependencias de la vista lógica, y el cuarto criterio del directorio ya escrito con su origen a la vista (CON-019) | User Interface Designer |
+
+```plantuml
+@startuml
+title Disposicion de retiro de los ocho riesgos — los ocho en modalidad analysis-only, y por que ninguno exige prototipo
+
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam noteBackgroundColor #FFFBE6
+
+package "Retirado por una decision estructural ya tomada — se verifica leyendo el modelo, sin ejecutar" {
+  class "R006\nmolde unico de auditoria" as R6 {
+    retira : ADR-004
+    evidencia : dos entidades y dos operaciones
+    quien : Designer, en el Design Model
+  }
+  class "R007\nhora ambigua de octubre" as R7 {
+    retira : ADR-003
+    evidencia : timestamptz y dos puntos de conversion
+    quien : Designer, en el Design Model
+  }
+  class "R004\ndivergencia sustituto-real" as R4 {
+    retira : ADR-002
+    evidencia : los siete valores de configuracion
+    quien : Implementer, en el despliegue
+  }
+  class "R008\ncontroles del diseno sin FR" as R8 {
+    retira : ADR-001 y ADR-006
+    evidencia : regla 1 de dependencias y origen a la vista
+    quien : User Interface Designer
+  }
+}
+
+package "Fuera del control del equipo — aceptado por STK-001, no retirable por codigo" {
+  class "R001\nhuecos en AD" as R1 {
+    retira : nada del lado del equipo
+    aporta : el hueco se muestra vacio (SS-U-08)
+    quien : Implementer, contra el sustituto
+  }
+  class "R002\nadopcion del fichaje" as R2 {
+    retira : nada
+    se_mide : BG-003 y AC-004
+    quien : Test Manager
+  }
+  class "R003\ncola del gate humano" as R3 {
+    retira : nada
+    se_acota : techo de 14 dias, en el Risk List
+    quien : Project Manager
+  }
+  class "R005\nreloj del puesto" as R5 {
+    retira : nada
+    aporta : el portal no anade desvio propio
+    quien : Test Manager, escenario de reloj desviado
+  }
+}
+
+class "MODALIDAD DECIDIDA PARA LOS OCHO" as MODE {
+  modo : analysis-only
+  single-mechanism : ninguno
+  candidates : ninguno
+  ramas_de_feature : ninguna
+  prototipo_en_src : ninguno
+}
+
+class "ARTEFACTO OPCIONAL NO DISPARADO" as OPT {
+  Architectural_Proof-of-Concept : omitido
+  condicion : Elaboration + riesgo que exija validacion empirica
+  hecho : ningun riesgo del Risk List la exige
+  fuente : registro del Development Case
+}
+
+R6 --> MODE
+R7 --> MODE
+R4 --> MODE
+R8 --> MODE
+R1 --> MODE
+R2 --> MODE
+R3 --> MODE
+R5 --> MODE
+
+MODE --> OPT : no lo dispara
+
+note right of MODE
+  Un riesgo cuyo retiro es una propiedad del esquema,
+  de la firma o de la configuracion no se prueba con
+  codigo desechable: se comprueba leyendo el modelo
+  y en revision. R001 y R005 se ejercen con pruebas
+  contra los sustitutos, que es trabajo de prueba ya
+  planificado y no un prototipo de arquitectura.
+end note
+
+note bottom of OPT
+  La ausencia del artefacto es una decision registrada
+  y no un hueco: este bloque del SAD es la disposicion
+  que el Implementer lee.
+end note
+@enduml
+```
+
+#### Lo que el Implementer hace con esta disposición, y lo que no
+
+1. **No construye ningún mecanismo de prototipo.** No hay rama de feature que crear, ningún candidato que comparar y ningún artefacto que entregar al Integrator como ganador. Lo que la arquitectura pide ya está en `src/` como código de producción: el índice único sobre la clave de idempotencia, las dos entidades de auditoría, el tipo del instante y las dos operaciones de «Auditoria».
+2. **Construye lo que retira R001 y R005 aunque el riesgo no se retire:** el directorio sustituto con puesto y extensión vacíos desde la primera ejecución (SS-S-06), y el escenario de reloj de cliente desviado como prueba de cada iteración. Sin esas dos piezas, la mitad que sí es del equipo de R001 y de R005 no está ejercida.
+3. **R004 se cierra en configuración, no en código.** Los siete valores de la vista de despliegue se leen de configuración y ninguno se versiona con valor real. Una diferencia de nombre de atributo o de forma de claim que reporte CON-015 se resuelve cambiando `Ldap:AttributeMap` o `Oidc:*`; si obliga a tocar código, entra como Change Request.
+4. **R006 y R007 se sostienen o se rompen en el Design Model, y este documento fija lo que el Designer no puede cambiar**: el número de tipos de auditoría y el tipo del instante. Una sola tabla de auditoría, o un `string` con formato de fecha en lugar de un instante, reabre el riesgo aunque el esquema se llame igual.
+
+#### Por qué el Architectural Proof-of-Concept no se produce
+
+Su condición es fase Elaboration **más** un riesgo que exija validación empírica, y el registro del Development Case confirma que ningún riesgo del registro la exige: la disposición de arriba es toda de razonamiento. Un prototipo aquí no retiraría ningún riesgo —repetiría código de producción sobre un mecanismo cuya propiedad ya está fijada en el esquema— y añadiría a la fase un artefacto que nadie consume. La disciplina del riesgo se cumple sin él: cada riesgo tiene modalidad, evidencia verificable y dueño nombrados en esta tabla, que es exactamente lo que el Implementer necesita leer.
+
 ## Use-Case View
 ### Casos de uso priorizados por significación arquitectónica
 
