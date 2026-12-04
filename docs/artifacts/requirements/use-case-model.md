@@ -17,6 +17,7 @@ title Portal del Empleado — frontera del sistema, actores y casos de uso
 left to right direction
 skinparam shadowing false
 skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
 
 actor "Empleado\n(STK-004)" as EMP
 actor "Administrador de RRHH\n(STK-001)" as RRHH
@@ -40,6 +41,7 @@ EMP --> UC001
 EMP --> UC002
 EMP --> UC003
 EMP --> UC004
+EMP --> UC010 : lee la categoría;\nno la escribe (FR-009)
 RRHH --> UC004
 RRHH --> UC005
 RRHH --> UC006
@@ -49,6 +51,7 @@ RRHH --> UC009
 RRHH --> UC010
 
 UC003 --> AD : atributos del empleado,\nbajo demanda (CON-006)
+UC010 --> AD : comprueba que la persona\nexiste antes de escribir (CON-012)
 UC001 --> KC : OIDC (CON-004)
 
 note bottom of UC001
@@ -61,7 +64,16 @@ note bottom of UC010
   UC-010 se ejecuta sobre la misma pantalla del
   directorio de UC-003: los dos casos de uso comparten
   pantalla, y solo el nivel «RRHH» escribe en ella
-  (FR-010, CON-013, CON-019).
+  (FR-010, CON-013, CON-019). Las dos flechas de actor
+  son dos ramas del mismo caso de uso, no dos casos.
+end note
+
+note right of AD
+  AD es el sistema de registro de los atributos del empleado
+  (CON-006). El portal no escribe en AD ni copia el dato a su
+  base (CON-012, CON-013). UC-010 es la única escritura sobre
+  una persona, escribe en la base del portal, y consulta AD
+  antes de escribir para no dejar una fila huérfana.
 end note
 
 note bottom of KC
@@ -70,15 +82,12 @@ note bottom of KC
   transversales de la Supplementary Specification,
   no casos de uso.
 end note
-
-note bottom of AD
-  AD es el sistema de registro de los atributos del empleado
-  (CON-006). El portal no escribe en AD ni copia el dato a su
-  base (CON-012, CON-013). UC-010 es la única escritura sobre
-  una persona, y escribe en la base del portal, no en AD.
-end note
 @enduml
 ```
+
+**Los dos actores externos son sistemas y no usuarios, y ninguno es un caso de uso.** Keycloak autentica (CON-004, CON-005) y AD es el sistema de registro de los atributos del empleado (CON-006); las dos relaciones se dibujan porque un caso de uso depende de ellas, no porque el portal las gobierne. La autenticación OIDC y los dos niveles de permiso son restricciones de la Supplementary Specification (SS-F-01, SS-F-02, SS-F-15), no casos de uso: ningún actor obtiene valor observable de iniciar sesión, y modelarlo como caso de uso lo convertiría en un proceso con flujo propio que nadie declaró.
+
+**UC-010 tiene dos flechas de actor y sigue siendo un caso de uso.** El Empleado llega a la ficha del directorio y lee la categoría porque FR-009 la enumera entre los campos; solo RRHH la escribe porque FR-010 reserva la escritura a ese nivel. Son dos ramas del mismo proceso sobre la misma pantalla, y separarlas produciría dos especificaciones que divergirían en cuanto una cambiara. UC-004 tiene la misma forma con sus dos escenarios.
 
 ## Actors
 | Actor | Tipo | Quién es | Casos de uso que inicia | De dónde sale su identidad y su permiso |
