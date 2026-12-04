@@ -803,9 +803,9 @@ Dieciséis grupos, ordenados por exposición descendente y sin saltos de orden. 
 | 15 | La capa visual implementa el diseño y sus cuatro propiedades | 3 | 2 | 6 | TC-054 | El portal funciona y no se reconoce el diseño obligatorio |
 | 16 | Un mes sin marcas es un resultado y no un error | 2 | 2 | 4 | TC-045 | Un CSV sin filas se rinde como fallo de la exportación |
 
-**El grupo 6 se ejerce en dos casos y ninguno de los dos basta solo.** `TC-001` recorre la secuencia completa en el dominio y `TC-055` la observa sin formación previa; el criterio que decide `AC-001` es la segunda mitad, y por eso `TC-055` es el caso que lo decide aunque el dominio ya esté probado. Ninguno de los dos es «el caso de `AC-001`»: ver «Por qué AC-001 no tiene un caso propio». `TC-055` está **Blocked** y su bloqueo es de reclutamiento.
+**El grupo 6 se ejerce en dos casos y ninguno de los dos basta solo.** `TC-001` recorre la secuencia completa en el dominio y `TC-055` la observa sin formación previa; el criterio que decide `AC-001` es la segunda mitad, y por eso `TC-055` es el caso que lo decide aunque el dominio ya esté probado. Ninguno de los dos es «el caso de `AC-001`»: ver «Por qué AC-001 no tiene un caso propio». `TC-055` está **Blocked** y su bloqueo es de reclutamiento, no de arnés.
 
-**El grupo 6 del CSV de riesgo no es la fórmula.** Un campo que empieza por `=` se ejecuta al abrir el fichero, no al generarlo: la prueba del contenido no lo ve. Está bajo el rango 9 y su caso es `TC-063`.
+**La fórmula del CSV no tiene grupo propio en esta tabla y sí caso.** Un campo que empieza por `=` se ejecuta al abrir el fichero y no al generarlo, de modo que la prueba del contenido no lo ve: la idea entró por el grupo 9 —los estados que se confunden— y su caso es `TC-063`, con el fixture `CSV-01`. No se le asigna rango propio porque su probabilidad es baja y su impacto no alcanza el valor de un stakeholder declarado: no corrompe ningún dato del portal, expone la máquina de quien abre el informe.
 
 ### Modelo de carga de los dos umbrales de NFR-001
 
