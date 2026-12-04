@@ -1,6 +1,6 @@
 ## Document Control
 - **Phase:** Elaboración
-- **Status:** Ledger vigente — ocho Change Request registradas: siete abiertas, todas aprobadas con su rol ejecutor nombrado y ninguna esperando dictamen de arquitectura; una completa y cerrada. Ninguna diferida, ninguna rechazada
+- **Status:** Ledger vigente — toda CR abierta tiene rol ejecutor nombrado y ninguna espera dictamen de arquitectura. La lista viva es la tabla de «Decisions and Status», recompuesta contra el registro de issues y no contada aquí
 - **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito
 ## Change Request Log
 Este documento es el **ledger** del control de cambios. La unidad de cambio no es el documento sino la **issue del SCM**: cada Change Request vive en una sola issue, desde `cr:logged` hasta `cr:complete`, y su estado vivo —las etiquetas y el cuerpo— es lo que el SCM guarda. El ledger no duplica ese estado: lista las que siguen abiertas, con el rol que las tiene, para que cada rol encuentre su trabajo leyendo un solo sitio.
