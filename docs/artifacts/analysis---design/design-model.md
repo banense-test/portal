@@ -2023,6 +2023,7 @@ package "Servicio de aplicacion - el unico punto de entrada del subsistema" {
     + HistoricoAsync(empleado : IdDeAd, periodo : PeriodoMensual, ct) : Task<IReadOnlyList<DiaDeFichaje>>
     + CorregirAsync(empleado : IdDeAd, correccion : CorreccionDeFichaje, ct) : Task<ResultadoDeCorreccion>
     + ExportarMesAsync(periodo : PeriodoMensual, ct) : Task<Stream>
+    - ExigirPropiedadAsync(empleado : IdDeAd, ct) : Task
   }
 }
 
@@ -2131,12 +2132,14 @@ end note
 
 | Operación | Precondición | Postcondición | Qué NO hace |
 |---|---|---|---|
-| `EstadoDelDiaAsync` | Sesión válida | Devuelve el día con su entrada, su salida y su estado derivado | No decide qué botón se pinta: devuelve el dato |
-| `FicharAsync` | El tipo es el esperado por `CLS-012`; la clave es la de esta pulsación | Una marca con el instante recibido, o la ya guardada si la clave existía | No sella el instante, no genera la clave y no escribe auditoría |
-| `MesEnCursoAsync` | Sesión válida | Las marcas del mes en curso del empleado | No abre meses anteriores |
-| `HistoricoAsync` | Nivel `Rrhh` | Los días del empleado y del periodo pedidos | No admite un periodo abierto |
-| `CorregirAsync` | Nivel `Rrhh`; `Motivo` no vacío | La marca corregida **y** su registro de corrección, o ninguna de las dos | No admite corrección sin motivo y no escribe el rastro fuera de la transacción |
+| `EstadoDelDiaAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Devuelve el día con su entrada, su salida y su estado derivado | No decide qué botón se pinta: devuelve el dato |
+| `FicharAsync` | El sujeto de la sesión es el `empleado` del argumento; el tipo es el esperado por `CLS-012`; la clave es la de esta pulsación | Una marca con el instante recibido, o la ya guardada si la clave existía | No sella el instante, no genera la clave y no escribe auditoría |
+| `MesEnCursoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Las marcas del mes en curso del empleado | No abre meses anteriores |
+| `HistoricoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Los días del empleado y del periodo pedidos | No admite un periodo abierto |
+| `CorregirAsync` | Nivel `Rrhh`; `Motivo` no vacío; el empleado se resuelve en AD | La marca corregida **y** su registro de corrección, o ninguna de las dos | No admite corrección sin motivo y no escribe el rastro fuera de la transacción |
 | `ExportarMesAsync` | Nivel `Rrhh` | Un `Stream` en RFC 4180 con los instantes rendidos en Europe/Madrid | No materializa el mes en memoria y no filtra por empleado |
+
+**`ExigirPropiedadAsync` es privada y es la que `SS-F-02` exige en el dominio.** Compara el sujeto de la sesión con el empleado del argumento y solo deja pasar sin comparar cuando el nivel es `Rrhh`. `MesEnCursoAsync`, `HistoricoAsync` y `EstadoDelDiaAsync` la invocan antes de leer. Que la página pase ya el sujeto de la sesión no satisface la regla: el contrato de subsistema es alcanzable desde cualquier consumidor, y una protección que solo vive en la capa visual es exactamente el defecto. La firma no cambia —el argumento se queda— y por eso no es una decisión de arquitectura.
 
 **Por qué `CLS-012`, `CLS-013`, `CLS-014` y `CLS-015` son clases estáticas y sin estado.** Cada una encapsula una regla que se puede probar sin base, sin reloj y sin sesión: la secuencia esperada de un día, la composición de marcas en días, el borde del mes natural y el formato del CSV. Un servicio con esas cuatro reglas dentro tendría cuatro motivos de cambio y una prueba que necesitaría un doble para todo. Separadas, la prueba de `VentanaEnMadrid` es una llamada con dos fechas.
 
