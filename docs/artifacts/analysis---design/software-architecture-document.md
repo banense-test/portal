@@ -17,7 +17,7 @@ Los dos diagramas que cruzan vistas y por eso no se asignan a una sola: el de **
 
 Vistas que el alcance no pide y por qué: no se dibuja vista de estado del dominio —los estados que un actor ve son de pantalla y viven en el Design Model, que es donde el User Interface Designer ya los publicó—; no se dibuja diagrama de tiempo real, porque no hay plazo duro en el alcance y el único techo temporal de 5 minutos es una política de cliente, no un requisito de tiempo real.
 ## Architectural Goals and Constraints
-Esta sección fija lo que la arquitectura no puede negociar: las consecuencias estructurales de cada objetivo y restricción declarados, las versiones ancladas, las siete decisiones que gobiernan el resto del diseño, los mecanismos resueltos a capacidad, propiedad y paquete, y el estado de los diez riesgos del registro. Lo que aquí queda fijado, un rol posterior no lo cambia sin reabrir la arquitectura.
+Esta sección fija lo que la arquitectura no puede negociar: las consecuencias estructurales de cada objetivo y restricción declarados, las versiones ancladas, las ocho decisiones que gobiernan el resto del diseño, los mecanismos resueltos a capacidad, propiedad y paquete, el dictamen sobre CR #4 y el estado de los doce riesgos del registro (R001 a R012): diez vigentes y dos retirados. Lo que aquí queda fijado, un rol posterior no lo cambia sin reabrir la arquitectura.
 
 ### Del objetivo a la consecuencia estructural
 
@@ -264,11 +264,11 @@ end note
 
 ### Riesgos y qué retira la arquitectura de cada uno
 
-**Dos riesgos quedan retirados** —R006 y R007— porque el diseño eliminó su causa y el retiro cita la sección que lo hace. **Los otros ocho siguen vigentes**, y este documento declara cuál es la relación de la arquitectura con cada uno en lugar de prometer una mitigación que no existe: a cinco los acota sin retirarlos, y a tres no los alcanza ninguna decisión suya. El cuadro y la tabla que siguen enumeran **los diez del Risk List, R001 a R010**, con el mismo recuento que el registro.
+**Dos riesgos quedan retirados** —R006 y R007— porque el diseño eliminó su causa y el retiro cita la sección que lo hace. **Los otros diez siguen vigentes**, y este documento declara cuál es la relación de la arquitectura con cada uno en lugar de prometer una mitigación que no existe: a tres los acota sin retirarlos, y a siete no los alcanza ninguna decisión suya. El cuadro y la tabla que siguen enumeran **los doce del Risk List, R001 a R012**, con el mismo recuento que el registro: seis Significant, cuatro Moderate vigentes y dos retirados.
 
 ```plantuml
 @startuml
-title Que retira la arquitectura por construccion, que acota sin retirar y que queda fuera de su alcance (R001 a R010)
+title Que retira la arquitectura, que acota y que no alcanza — los doce riesgos del registro (R001 a R012)
 
 hide empty members
 skinparam classAttributeIconSize 0
@@ -276,7 +276,7 @@ skinparam shadowing false
 skinparam packageStyle rectangle
 skinparam noteBackgroundColor #FFFBE6
 
-package "Retirados — la causa deja de existir, y el retiro se verifica leyendo el modelo" {
+package "Retirados — la causa deja de existir y el retiro se verifica leyendo el modelo" {
   class "R006 molde unico de auditoria" as R6 <<risk>>
   class "R007 hora ambigua de octubre" as R7 <<risk>>
 }
@@ -287,21 +287,26 @@ package "Acotados — la exposicion sigue vigente y tiene dueno" {
   class "R008 controles del diseno sin FR" as R8 <<risk>>
 }
 
-package "Fuera del alcance de la arquitectura — no los retira una decision suya" {
+package "Fuera de lo que una decision de la arquitectura alcanza" {
   class "R001 huecos de atributos en AD" as R1 <<risk>>
   class "R002 adopcion del fichaje" as R2 <<risk>>
   class "R003 cola del gate humano" as R3 <<risk>>
   class "R009 arnes de prueba no en pie" as R9 <<risk>>
   class "R010 lectura cruzada del Design Model" as R10 <<risk>>
+  class "R011 clave del ledger sin item de plan" as R11 <<risk>>
+  class "R012 arista declarada en la tabla y no en el grafo" as R12 <<risk>>
 }
 
-package "Decisiones de la arquitectura" {
+package "Decisiones y trabajo que los retiran o acotan" {
   class "ADR-001 sin capa de cliente" as D1 <<decision>>
   class "ADR-002 un solo dueno de AD" as D2 <<decision>>
   class "ADR-003 clave por pulsacion e instante absoluto" as D3 <<decision>>
   class "ADR-004 dos formas de auditoria" as D4 <<decision>>
   class "ADR-006 unicidad parcial de la bandera" as D6 <<decision>>
   class "ADR-007 el emisor se sustituye y la validacion no" as D7 <<decision>>
+  class "ADR-008 el dia llega resuelto para presentacion" as D8 <<decision>>
+  class "Arnes de prueba: item 2 del plan fino" as ARN <<work>>
+  class "Cobertura del ledger y consulta al grafo: E9" as E9 <<work>>
 }
 
 D4 --> R6 : dos tipos, no campos anulables
@@ -311,43 +316,31 @@ D7 --> R4 : un unico punto que lee un claim
 D1 --> R4 : la capa visual no repite atributos
 D3 --> R5 : el reintento conserva el instante
 D7 --> R5 : el servidor no reescribe el instante
-D1 --> R8 : ningun subsistema de dominio depende de COMP-001
+D8 --> R8 : la pagina no calcula lo que el contrato entrega
 D6 --> R8 : un control del diseno no crea estado de dominio
-
-R1 ..> R2 : sin decision de la arquitectura que los retire
-R3 ..> R9
-R10 ..> R1
+ARN --> R9 : levanta las tres piezas
+E9 --> R10 : tabla derivada releida contra su dueno
+E9 --> R11 : toda clave con item y criterio
+E9 --> R12 : ninguna arista en sospecha al cierre
 
 note right of R6
   Retirados por decision estructural: la causa
   era la ausencia de la decision y la decision
-  esta tomada y persistida. Se verifica leyendo
-  el modelo, sin ejecutar nada.
+  esta persistida. Se verifica leyendo el modelo.
 end note
 
 note bottom of R4
   R004, R005 y R008 conservan su lugar en el
   registro como vigentes: la decision acota el
-  dano que pueden hacer y no elimina su causa.
-  Acotar no es retirar y el registro no los
-  declara fuera de la exposicion.
+  dano y no elimina la causa. Acotar no es retirar.
 end note
 
-note bottom of R9
-  Su senal de disparo se cumplio en esta fase: la
-  rama de integracion no registro ejecucion de CI,
-  no habia proyecto bajo tests/ y ni el emisor OIDC
-  de prueba ni el directorio de prueba existian. La
-  prueba que debia ejercer R006 y R007 esta bloqueada
-  por esta causa, y por eso el retiro de los dos se
-  sostiene leyendo el modelo y no en una ejecucion.
-end note
-
-note bottom of R10
-  Dos retirados y ocho vigentes: el mismo recuento
-  que el Risk List. Una tabla derivada que cuente
-  distinto que su registro es el defecto que este
-  cuadro existe para no cometer.
+note bottom of R12
+  Dos retirados y diez vigentes —seis Significant
+  y cuatro Moderate—: el mismo recuento que el
+  Risk List. Una tabla derivada que cuente distinto
+  que su registro es el defecto que este cuadro
+  existe para no cometer.
 end note
 @enduml
 ```
@@ -364,14 +357,14 @@ end note
 | R008 — controles del diseño sin FR | Ningún subsistema de dominio depende de COMP-001 (ADR-001) y la bandera del banner es la única propiedad de la capa editorial que el diseño puede tocar (ADR-006): un control que el diseño traiga se queda en la capa visual | Qué control trae el diseño. Lo dice `docs/inputs/employee-portal-design.html` y lo registra el rol que lo implemente. El riesgo sigue vigente y lo evita el System Analyst |
 | R009 — el arnés de prueba no está en pie | Nada, y es deliberado: la arquitectura no levanta un arnés. Lo que sí fija es que las tres piezas que faltan son infraestructura de prueba contra los sustitutos que CON-014 declara, no un mecanismo cuya forma haya que decidir | El arnés en sí: proyecto de prueba que la CI ejecute, emisor OIDC de prueba y directorio de prueba con huecos. Su dueño es el Integrator y su señal de disparo ya se cumplió en esta fase |
 | R010 — la superficie del Design Model y la lectura cruzada | Nada directamente: es un riesgo de práctica de lectura sobre un documento de otro rol. La arquitectura contribuye con una propiedad verificable —ninguna arista de traza del SAD queda en sospecha al cerrar la fase— y con que cada elemento tiene un dueño único | La disciplina de recomposición de las tablas derivadas del Design Model. Su dueño es el Designer |
+| R011 — una clave del ledger sin ítem de plan | Nada: el riesgo es de cobertura del plan y su dueño es el Project Manager. La arquitectura aporta la condición que hace la cobertura verificable —cada decisión de este documento tiene una clave de traza y un solo dueño— | Que el plan fino declare un ítem por clave abierta. Su dueño es el Project Manager y su señal de disparo ya se cumplió al abrir esta iteración |
+| R012 — arista declarada en la tabla y no en el grafo | Nada directamente: mide una diferencia entre un documento y el grafo. La arquitectura contribuye con las seis etiquetas de componente y su relación declarada, de modo que lo que el grafo debe devolver está escrito aquí antes de que nadie lo consulte | Que el dueño de cada fila registre la arista en lugar de satisfacerse con la fila. Su dueño es el System Analyst y se comprueba consultando el grafo, no releyendo la tabla |
 
-**Un riesgo no sale de la exposición porque la arquitectura lo nombre: sale cuando un artefacto elimina su causa y se cita.** Por eso R006 y R007 figuran como retirados y los otros ocho no. Acotar la exposición de un riesgo —que es lo que ADR-002, ADR-003 y ADR-007 hacen con R004 y R005— no lo retira, y este cuadro no lo presenta como si lo hiciera.
-
-**Qué no se planifica aquí, y por qué.** El OPTIONAL Architectural Proof-of-Concept no está disparado: su condición es fase Elaboration más un riesgo que exija validación empírica, y `get_optional_artifact_triggers` confirma que ningún riesgo del Risk List la exige. R006 y R007 se retiran en esta iteración por decisión estructural —dos entidades y un tipo de dato—, y una propiedad del esquema no se prueba con un prototipo desechable. R001 se ejerce contra el directorio sustituto con huecos, que es trabajo de prueba y no un prototipo de arquitectura.
+**Un riesgo no sale de la exposición porque la arquitectura lo nombre: sale cuando un artefacto elimina su causa y se cita.** Por eso R006 y R007 figuran como retirados y los otros diez no. Acotar la exposición de un riesgo —que es lo que ADR-002, ADR-003 y ADR-007 hacen con R004 y R005— no lo retira, y este cuadro no lo presenta como si lo hiciera.
 
 ### Disposición de retiro de los riesgos — la modalidad decidida, riesgo por riesgo
 
-Los diez riesgos del registro tienen modalidad de retiro decidida y registrada, para que el Implementer no reciba la arquitectura sin saber qué se espera de él. **Los diez son `analysis-only`: ninguno exige código desechable, ninguno abre rama de feature y ninguno compite contra otro.** La razón no es que los riesgos sean leves —R001, R003, R004, R005 y R009 son Significant— sino que ninguno se retira ejecutando un mecanismo nuevo: **dos** se retiran porque una decisión estructural ya persistida eliminó su causa —R006 y R007—, **tres** los acota una decisión estructural sin retirarlos —R004, R005 y R008—, **dos** se evitan con trabajo que el plan ya ejecuta —levantar el arnés y aplicar la disciplina de lectura—, y **tres** no los alcanza el equipo en absoluto porque su causa está en la cobertura de AD, en la conducta de la plantilla o en la cola de un gate humano.
+Los doce riesgos del registro tienen modalidad de retiro decidida y registrada, para que el Implementer no reciba la arquitectura sin saber qué se espera de él. **Los doce son `analysis-only`: ninguno exige código desechable, ninguno abre rama de feature y ninguno compite contra otro.** La razón no es que los riesgos sean leves —R001, R003, R004, R005, R009 y R011 son Significant— sino que ninguno se retira ejecutando un mecanismo nuevo: **dos** se retiran porque una decisión estructural ya persistida eliminó su causa —R006 y R007—, **tres** los acota una decisión estructural sin retirarlos —R004, R005 y R008—, y **siete** no los alcanza ninguna decisión de la arquitectura porque su causa está en la cobertura de AD, en la conducta de la plantilla, en la cola de un gate humano, en la disciplina de lectura y de traza de otros roles o en la cobertura del plan.
 
 | Riesgo | Modalidad registrada | Qué exige del Implementer, y qué no |
 |---|---|---|
@@ -385,136 +378,10 @@ Los diez riesgos del registro tienen modalidad de retiro decidida y registrada, 
 | R008 controles del diseño sin FR declarado | analysis-only | No dar a ningún subsistema de dominio una dependencia de COMP-001. Un control del diseño que ningún FR declare se registra con su origen a la vista donde vive su elemento (CON-019) |
 | R009 el arnés de prueba no está en pie | analysis-only | Levantar las tres piezas del arnés antes de que el Tester intente nada: proyecto de prueba que la CI ejecute, emisor OIDC de prueba y directorio de prueba con huecos. No construye un mecanismo nuevo ni abre rama: el arnés es infraestructura de prueba de la fase |
 | R010 la lectura cruzada del Design Model | analysis-only | Aplicar la comprobación previa a persistir que el Development Case fija y las tres que añadió la revisión del LCO: toda tabla derivada se relee contra la decisión que la fija, el documento se corrige reescribiendo en el sitio y no añadiendo, y ninguna justificación se apoya en la memoria de la iteración anterior |
+| R011 una clave del ledger sin ítem de plan | analysis-only | Nada: es cobertura del plan. Lo que sí hace el Implementer es no cerrar una clave por lectura del documento corregido: la condición de cierre de las claves de traza es una consulta al grafo |
+| R012 una arista en la tabla y no en el grafo | analysis-only | Nada nuevo: declarar los componentes con las seis etiquetas que el grafo espera, que ya están en la vista lógica de este documento |
 
-```plantuml
-@startuml
-title Disposicion de retiro de los diez riesgos — los diez en modalidad analysis-only, y por que ninguno exige prototipo
-
-hide empty members
-skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam classAttributeIconSize 0
-skinparam classFontStyle bold
-skinparam noteBackgroundColor #FFFBE6
-
-package "RETIRADOS — la decision persistida elimino su causa" {
-  class "R006\nmolde unico de auditoria" as R6 {
-    decision : ADR-004
-    evidencia : dos entidades y dos operaciones
-    modalidad : analysis-only
-  }
-  class "R007\nhora ambigua de octubre" as R7 {
-    decision : ADR-003
-    evidencia : timestamptz y dos puntos de conversion
-    modalidad : analysis-only
-  }
-}
-
-package "ACOTADOS — la decision reduce el coste y la causa sigue" {
-  class "R004\ndivergencia sustituto-real" as R4 {
-    decision : ADR-002 y ADR-007
-    evidencia : un unico punto de configuracion
-    modalidad : analysis-only
-  }
-  class "R005\nreloj del puesto" as R5 {
-    decision : ADR-003, en la mitad del portal
-    evidencia : el instante se sella una vez y no se recalcula
-    modalidad : analysis-only
-  }
-  class "R008\ncontroles del diseno sin FR" as R8 {
-    decision : ADR-001 y ADR-006
-    evidencia : regla 1 de dependencias y origen a la vista
-    modalidad : analysis-only
-  }
-}
-
-package "NO RETIRABLES POR EL EQUIPO — aceptado por STK-001" {
-  class "R001\nhuecos en AD" as R1 {
-    retira : nada; la cobertura de AD es de la organizacion
-    aporta : el hueco se muestra vacio (SS-U-08)
-    modalidad : analysis-only
-  }
-  class "R002\nadopcion del fichaje" as R2 {
-    retira : nada
-    mide : BG-003 y AC-004
-    modalidad : analysis-only
-  }
-  class "R003\ncola del gate humano" as R3 {
-    retira : nada
-    acota : techo de 14 dias, en el Risk List
-    modalidad : analysis-only
-  }
-}
-
-package "EVITADOS — se cierran ejecutando o leyendo, nunca con prototipo" {
-  class "R009\narnes de prueba no en pie" as R9 {
-    cierra : levantar las tres piezas del arnes
-    evidencia : una ejecucion de prueba con resultado
-    modalidad : analysis-only
-  }
-  class "R010\nlectura cruzada del Design Model" as R10 {
-    cierra : comprobacion previa a persistir
-    evidencia : ninguna arista en sospecha al cerrar
-    modalidad : analysis-only
-  }
-}
-
-class "MODALIDAD DECIDIDA PARA LOS DIEZ" as MODE {
-  modo : analysis-only
-  single-mechanism : ninguno
-  candidates : ninguno
-  ramas_de_feature : ninguna
-  prototipo_en_src : ninguno
-  registro : record_poc_decision, R001 a R010
-}
-
-class "ARTEFACTO OPCIONAL NO DISPARADO" as OPT {
-  Architectural_Proof-of-Concept : omitido
-  condicion : Elaboration + riesgo que exija validacion empirica
-  hecho : ningun riesgo del Risk List la exige
-  fuente : get_optional_artifact_triggers
-}
-
-R6 --> MODE
-R7 --> MODE
-R4 --> MODE
-R5 --> MODE
-R8 --> MODE
-R1 --> MODE
-R2 --> MODE
-R3 --> MODE
-R9 --> MODE
-R10 --> MODE
-
-MODE --> OPT : no lo dispara
-
-note right of MODE
-  Un riesgo cuyo retiro es una propiedad del esquema,
-  de la firma, de la configuracion o de una ejecucion
-  ya planificada no se prueba con codigo desechable:
-  se comprueba leyendo el modelo, en revision o en la
-  propia prueba de la fase.
-end note
-
-note bottom of R8
-  Acotar no es retirar: R004, R005 y R008 siguen
-  vigentes en el Risk List y este cuadro no los
-  presenta fuera de la exposicion.
-end note
-
-note bottom of OPT
-  La ausencia del artefacto es una decision registrada
-  y no un hueco: este bloque del SAD es la disposicion
-  que el Implementer lee.
-end note
-@enduml
-```
-
-#### Por qué ninguno exige una prueba empírica, y por qué el artefacto opcional no se produce
-
-La condición del Architectural Proof-of-Concept es fase Elaboration **más** un riesgo que exija validación empírica, y `get_optional_artifact_triggers` confirma que ningún riesgo del registro la exige. La prueba es la naturaleza de cada retiro: el número de tipos de auditoría, el tipo del instante, el número de sitios donde vive un valor de configuración y el número de emisores sustituibles frente a validadores son propiedades que se leen en el modelo y se comprueban en revisión. Un prototipo no las confirmaría —repetiría código de producción sobre un mecanismo ya fijado— y añadiría a la fase un artefacto que nadie consume. Lo que sí se ejecuta contra los sustitutos —el directorio con huecos, el reloj desviado, la noche del cambio de hora, los cinco reintentos de la misma pulsación, una petición con el valor de cabecera de grupos— es trabajo de prueba de cada iteración, y está planificado como tal.
-
-Un riesgo deja de estar en `analysis-only` y pasa a `single-mechanism` o a `candidates` sólo si aparece un mecanismo cuya única forma de saber si funciona es ejecutarlo contra los dos entornos. Hoy no hay ninguno: los valores de configuración cubren la divergencia de R004 por construcción, el arnés de R009 es infraestructura de prueba que el plan ya ejecuta, y R001 y R003 no los decide el equipo.
+**Por qué ninguno exige una prueba empírica, y por qué el artefacto opcional no se produce.** La condición del Architectural Proof-of-Concept es fase Elaboration **más** un riesgo que exija validación empírica, y `get_optional_artifact_triggers` confirma que ningún riesgo del registro la exige. La prueba es la naturaleza de cada retiro: el número de tipos de auditoría, el tipo del instante, el número de sitios donde vive un valor de configuración y el número de emisores sustituibles frente a validadores son propiedades que se leen en el modelo y se comprueban en revisión. Un prototipo no las confirmaría —repetiría código de producción sobre un mecanismo ya fijado— y añadiría a la fase un artefacto que nadie consume. Lo que sí se ejecuta contra los sustitutos —el directorio con huecos, el reloj desviado, la noche del cambio de hora, los cinco reintentos de la misma pulsación, una petición con el valor de cabecera de grupos y un token de otra audiencia— es trabajo de prueba de cada iteración, y está planificado como tal.
 
 ### ADR-007 — El sustituto de identidad es un emisor; la validación del token no se sustituye
 
@@ -579,6 +446,85 @@ note left of EMISORPRUEBA
 end note
 @enduml
 ```
+
+### ADR-008 — El día de fichaje llega resuelto para presentación
+
+- **Contexto:** la regla 1 de la vista de implementación prohíbe que, fuera de `Program.cs`, un fichero de `Portal.Web` nombre un tipo de un módulo de dominio. Dos filas de este documento se oponen entre sí cuando la página tiene que dibujar el botón: SS-U-06 asigna a la página la decisión de qué botón mostrar, y la guía «Instantes y zonas horarias» prohíbe que una página convierta a Europe/Madrid porque la conversión vive en COMP-004 con «ninguna página» como sitio prohibido. Con un `DiaDeFichaje` que transporta instantes crudos, el page model solo puede satisfacer una de las dos: o nombra `ValidadorDeSecuencia` para decidir el tipo esperado —lo que hace hoy— o convierte el instante para saber qué hora enseñar. La primera opción incumple la regla 1; la segunda crea el tercer punto de conversión que el retiro de R007 declara inexistente.
+- **Decisión:** el contrato de INT-002 entrega el día **ya resuelto para presentación**. `COMP-004` decide el tipo de botón y rinde las dos horas en Europe/Madrid, y el día llega a la capa visual con fecha, entrada, salida y estado como texto ya formateado, más el tipo de botón, su texto y su clase. La página decide qué dibujar **leyendo** esos campos; no calcula ninguno. Ninguna página nombra un tipo de `Portal.Clockings`, y la conversión a Europe/Madrid sigue teniendo exactamente dos sitios: COMP-004 y el escritor del CSV.
+- **Alternativas consideradas y por qué no:** (a) *eximir a la capa visual de la regla 1* — convierte la única frontera que el compilador impone en una convención, y el mismo defecto reaparece con la página siguiente; (b) *dejar que la página convierta a Europe/Madrid* — mete el tercer punto de conversión en el árbol y reabre R007, que se retiró precisamente por tener dos; (c) *mover la decisión del botón al dominio y devolver solo un texto* — el dominio decidiría qué control dibujar, que es responsabilidad de la capa visual según SS-U-06 y deja la página sin nada que decidir.
+- **Consecuencias:** `INT-002` cambia de forma y el Designer actualiza el puerto y las clases que lo consumen; `FichajesModel` deja de nombrar `ValidadorDeSecuencia` y `CalculadoraDePeriodo`. SS-U-06 se sigue cumpliendo en el único sentido que le importa a la página —elige qué renderizar— mientras el cálculo queda donde la regla de zona lo fija. La regla 1 vuelve a ser verificable: el único fichero de `Portal.Web` que nombra otro módulo es `Program.cs`.
+
+```plantuml
+@startuml
+title Regla 1 resuelta por contrato — lo que la pagina puede nombrar y lo que INT-002 entrega ya resuelto para presentacion
+
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Portal.Contracts — lo unico que Portal.Web puede nombrar (reglas 1 y 5)" {
+  interface "IRegistroDeFichajes «INT-002»" as INT2
+  class "DiaPresentable" as DIA {
+    + fecha : string
+    + entrada : string
+    + salida : string
+    + estado : string
+    + tipoDeBoton : TipoDeMarca?
+    + textoDelBoton : string
+    + claseDelBoton : string
+  }
+}
+
+package "Portal.Web — page model de fichaje" {
+  class "FichajesModel «CLS-001»" as PM
+}
+
+package "Portal.Clockings — modulo de dominio, fuera del alcance de Portal.Web" {
+  class "ValidadorDeSecuencia" as VAL
+  class "CalculadoraDePeriodo" as CAL
+}
+
+INT2 --> DIA : devuelve
+PM ..> INT2 : usa
+VAL ..> DIA : decide el tipo de boton\ndentro de COMP-004
+CAL ..> DIA : rinde la hora en Europe/Madrid\ndentro de COMP-004
+
+note right of PM
+  Lo que hoy nombra y deja de nombrar:
+  ValidadorDeSecuencia y CalculadoraDePeriodo.
+  La pagina decide el boton —SS-U-06— leyendo
+  un campo del dia, no calculandolo.
+end note
+
+note bottom of DIA
+  El dia viaja resuelto: la conversion a
+  Europe/Madrid sigue dentro de COMP-004 y
+  la pagina no toca un instante.
+end note
+@enduml
+```
+
+### Dictamen de arquitectura sobre CR #4 — dónde vive el sustituto y qué contrato sobrevive a un token sin claim
+
+CR #4 pide dos dictámenes y este bloque los emite, más el dictamen sobre el hueco de conformidad que la lectura del árbol descubre. El dictamen no reabre ninguna decisión anterior: aplica ADR-007 al árbol que hoy existe y fija lo que el ejecutor debe hacer.
+
+**Primera pregunta: dónde vive el sustituto de CON-014 respecto del mecanismo real.** El sustituto es un **emisor**, nunca un validador. `Oidc:Authority` nombra el emisor: en el entorno del equipo apunta al emisor OIDC de prueba; en el despliegue apunta al Keycloak corporativo que corre dentro de la red (CON-005). Todo lo demás —firma contra el JWKS del emisor, emisor, **audiencia** y caducidad— es el mecanismo que CON-004 exige y no es sustituible ni desactivable por configuración. Ninguna clase del portal «hace de usuario»: el proveedor de identidad de sustitución se retiró y el fichero que lo albergaba no declara ningún tipo. Esta mitad del dictamen ya está decidida en ADR-007 y el árbol la cumple: `Portal.Identity` es el único módulo que referencia el paquete OIDC y registra el manejador.
+
+**Segunda pregunta: qué contrato de nivel de permiso sobrevive a un token sin claim.** El contrato de INT-001, que es el que el árbol implementa:
+
+| Operación | Con token validado y claim de grupo reconocido | Con token validado y **sin** claim de grupo | Con token validado y grupo **no reconocido** | **Sin** token, o con token que no valida |
+|---|---|---|---|---|
+| `SujetoActualAsync()` | Devuelve el identificador de AD del portador | Devuelve el identificador de AD del portador | Devuelve el identificador de AD del portador | No hay sujeto: la petición se desafía |
+| `NivelDePermisoAsync()` | «RRHH» si el grupo mapea a RRHH | **«Empleado»** | **«Empleado»**: nunca escala | No hay nivel: la petición se desafía |
+| `ExigirNivelAsync(nivel)` | Satisface «RRHH» y «Empleado» | Satisface solo «Empleado» | Satisface solo «Empleado» | La petición se desafía antes de llegar |
+
+**«Sin claim» y «sin autenticación» son dos estados distintos y este contrato los separa.** Un sujeto autenticado sin claim de grupo es un empleado que ficha sin error, porque FR-001 exige que todo sujeto autenticado pueda fichar; un portador sin token validado no es nadie y se le desafía. Un grupo no reconocido no aporta nada y nunca escala (TC-057). La única entrada del nivel es el conjunto de claims de un token ya validado: ni cabecera, ni parámetro, ni cookie, ni campo de formulario, ni variable de entorno.
+
+**Tercera pregunta, que la lectura del árbol obliga a dictaminar: la audiencia del token.** ADR-007 enumera la audiencia entre lo que la validación cubre y afirma que ninguna configuración la desactiva. `Portal.Identity/ServicioDeIdentidad.cs` registra el manejador con `ValidateAudience = false`. Eso no es un sustituto de nada: acepta un token emitido para **otro** cliente del mismo realm, y lo acepta en el canal del que sale el nivel privilegiado, de modo que la primera fila y la cuarta de la tabla de arriba dejan de significar lo que dicen. El dictamen es que la comprobación de audiencia forma parte de la validación no sustituible y se restablece: `ValidateAudience = true` con `ValidAudience` tomado de `Oidc:ClientId`, y el emisor de prueba emite su token con ese valor de audiencia. Si el emisor de prueba no puede emitirlo, el remedio es cambiar el emisor de prueba —nunca el validador—, porque ésa es exactamente la frontera que CON-014 y ADR-007 trazan. **Ejecutor: el Implementer**, en `Portal.Identity` y en el emisor de prueba, sin tocar ningún otro módulo; el vehículo es CR #4, que conserva su dueño hasta que el CCM lo mueva al ejecutor en la misma transición que la aprueba.
+
+**Lo que este dictamen no hace.** No reabre la decisión de identidad, no cambia la forma de INT-001 —sus tres operaciones y sus firmas se quedan— y no toca alcance declarado: audiencia, emisor, validación y dos niveles son CON-004 y SS-F-02 leídos al pie de la letra. No nombra una versión ni un producto nuevo: `Oidc:ClientId` ya es una clave de configuración obligatoria y el arranque ya falla sin ella.
 
 ## Use-Case View
 ### Casos de uso priorizados por significación arquitectónica
