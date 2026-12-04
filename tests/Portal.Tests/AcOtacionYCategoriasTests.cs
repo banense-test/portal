@@ -21,14 +21,15 @@ public sealed class AcotacionPorDuenoTests
     [Fact]
     public async Task Un_empleado_que_pide_las_marcas_de_otro_por_el_contrato_no_las_obtiene()
     {
-        var a = new Arnes(sujeto: "emp-001");
-        var ajeno = IdDeAd.Desde("emp-002");
+        // RRHH ficha por el empleado para que haya algo que intentar leer. La
+        // sesion del intento es la del propio empleado pidiendo lo ajeno.
+        var rrhh = new Arnes(nivel: NivelDePermiso.Rrhh, sujeto: "emp-rrhh");
+        await rrhh.Fichajes.FicharAsync(IdDeAd.Desde("emp-002"), TipoDeMarca.Entrada, Pulsado, Guid.NewGuid());
 
-        await a.Fichajes.FicharAsync(
-            IdDeAd.Desde("emp-002"), TipoDeMarca.Entrada, Pulsado, Guid.NewGuid());
+        var propio = new Arnes(sujeto: "emp-001");
 
         await Assert.ThrowsAsync<AccesoDenegadoException>(() =>
-            a.Fichajes.MesEnCursoAsync(ajeno));
+            propio.Fichajes.MesEnCursoAsync(IdDeAd.Desde("emp-002")));
     }
 
     [Fact]

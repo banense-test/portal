@@ -16,13 +16,13 @@ public sealed class IdentidadDelPrincipalTests
     private static IdentidadDelPrincipal Identidad(
         IReadOnlyList<Claim>? claims = null,
         bool autenticado = true,
-        IHeaderDictionary? cabeceras = null)
+        bool conCabeceraDelatora = false)
     {
         var contexto = new DefaultHttpContext();
 
-        if (cabeceras is not null)
+        if (conCabeceraDelatora)
         {
-            contexto.Request.Headers.Add(cabeceras);
+            contexto.Request.Headers["X-Sustituto-Grupos"] = "portal-rrhh";
         }
 
         contexto.User = new ClaimsPrincipal(new ClaimsIdentity(claims ?? [], autenticado ? "oidc" : null));
@@ -42,7 +42,7 @@ public sealed class IdentidadDelPrincipalTests
     public async Task Sin_token_validado_no_hay_sujeto()
     {
         // «Sin claim» no es «sin autenticacion»: sin principal autenticado no hay
-        // nivel y la peticion se desafia (ADR-007, regla 5 del SAD).
+        // nivel y la peticion se desafia (ADR-007, regla 2 del SAD).
         var identidad = Identidad([new Claim("sub", "emp-001")], autenticado: false);
 
         Assert.Null(await identidad.SujetoAsync());
@@ -54,8 +54,7 @@ public sealed class IdentidadDelPrincipalTests
         // Es la comprobacion que cierra CR #4, y se hace ENVIANDO la cabecera: el
         // dictamen advierte que buscar el nombre delator en el codigo no distingue
         // el mecanismo del residuo.
-        var cabeceras = new HeaderDictionary { ["X-Sustituto-Grupos"] = "portal-rrhh" };
-        var identidad = Identidad([new Claim("sub", "emp-001")], cabeceras: cabeceras);
+        var identidad = Identidad([new Claim("sub", "emp-001")], conCabeceraDelatora: true);
         var mapa = new MapaDeGruposDeAd { Reclamacion = "groups", GrupoDeRrhh = "portal-rrhh" };
 
         var grupos = await identidad.GruposAsync(mapa.Reclamacion);

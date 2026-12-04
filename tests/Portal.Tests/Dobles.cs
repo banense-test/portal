@@ -55,6 +55,9 @@ internal sealed class RelojFijo : TimeProvider
 /// El directorio sustituto: trae puesto y extension vacios desde la primera
 /// ejecucion, que es como R001 aparece del lado del equipo antes de aparecer con
 /// datos reales (SS-S-06, CON-014).
+///
+/// LeerAsync responde con las entradas cuyo identificador se pregunta: es la
+/// operacion que CR #7 necesita para rechazar un identificador ausente de AD.
 /// </summary>
 internal sealed class DirectorioSustituto : IAtributosDeDirectorio
 {
@@ -67,8 +70,18 @@ internal sealed class DirectorioSustituto : IAtributosDeDirectorio
         _cae = cae;
     }
 
-    public Task<IReadOnlyList<AtributosDeAd>> LeerAsync(IReadOnlyCollection<IdDeAd> empleados, CancellationToken ct = default) =>
-        Task.FromResult(_entradas);
+    public Task<IReadOnlyList<AtributosDeAd>> LeerAsync(
+        IReadOnlyCollection<IdDeAd> empleados,
+        CancellationToken ct = default)
+    {
+        var buscados = empleados.ToHashSet();
+
+        IReadOnlyList<AtributosDeAd> encontrados = _entradas
+            .Where(e => buscados.Contains(e.Identificador))
+            .ToList();
+
+        return Task.FromResult(encontrados);
+    }
 
     public Task<IReadOnlyList<AtributosDeAd>> BuscarAsync(CriterioDeBusqueda criterio, CancellationToken ct = default)
     {
@@ -92,9 +105,9 @@ internal sealed class AuditoriaQueFalla : IRegistroDeAuditoria
 }
 
 /// <summary>Los dobles de una prueba, montados sobre un almacen vacio.</summary>
-internal sealed class Arnés
+internal sealed class Arnes
 {
-    public Arnés(
+    public Arnes(
         NivelDePermiso nivel = NivelDePermiso.Empleado,
         string sujeto = "emp-001",
         DateTimeOffset? ahora = null,
