@@ -17,6 +17,11 @@ Los dos diagramas que cruzan vistas y por eso no se asignan a una sola: el de **
 
 Vistas que el alcance no pide y por qué: no se dibuja vista de estado del dominio —los estados que un actor ve son de pantalla y viven en el Design Model, que es donde el User Interface Designer ya los publicó—; no se dibuja diagrama de tiempo real, porque no hay plazo duro en el alcance y el único techo temporal de 5 minutos es una política de cliente, no un requisito de tiempo real.
 ## Architectural Goals and Constraints
+- **Contexto:** FR-008 permite marcar y desmarcar; SS-U-09 y la Supplementary Specification fijan que como mucho una noticia lleva el banner; SS-F-12 prohíbe cualquier regla que promocione una noticia por su cuenta. R008 anticipa controles del diseño sin FR declarado.
+- **Decisión:** `Noticia.destacada` es una columna booleana con un índice único parcial sobre el predicado `destacada = true`. Marcar retira la bandera anterior y pone la nueva en la misma transacción. No hay tabla de «destacados vigentes», ni columna de caducidad, ni contador de lecturas, ni orden de promoción.
+- **Alternativas consideradas y por qué no:** (a) *garantizar «como mucho una» en la capa de aplicación* — dos administradores publicando a la vez dejan dos banderas y la pantalla elige una por orden de lectura, que es la regla automática que SS-F-12 prohíbe; (b) *una tabla de destacados con fecha de vigencia* — introduce un segundo lugar donde vive el estado editorial y una caducidad que el alcance excluye expresamente; (c) *no restringirlo y dejar que la pantalla muestre la primera* — convierte una decisión de RRHH en un orden de lectura.
+- **Consecuencias:** la propiedad del banner se verifica leyendo el esquema, no probando la pantalla. El segundo administrador cuya marca choca recibe un conflicto y su transacción reintenta retirando la anterior; el resultado final es una sola bandera, que es lo que el requisito pide.
+
 ### Del objetivo a la consecuencia estructural
 
 | Objetivo o restricción | Consecuencia en la arquitectura |
@@ -478,6 +483,70 @@ end note
 La condición del Architectural Proof-of-Concept es fase Elaboration **más** un riesgo que exija validación empírica, y `get_optional_artifact_triggers` confirma que ningún riesgo del registro la exige. La prueba es la naturaleza de cada retiro: el número de tipos de auditoría, el tipo del instante, el número de sitios donde vive un valor de configuración y el número de emisores sustituibles frente a validadores son propiedades que se leen en el modelo y se comprueban en revisión. Un prototipo no las confirmaría —repetiría código de producción sobre un mecanismo ya fijado— y añadiría a la fase un artefacto que nadie consume. Lo que sí se ejecuta contra los sustitutos —el directorio con huecos, el reloj desviado, la noche del cambio de hora, los cinco reintentos de la misma pulsación, una petición con el valor de cabecera de grupos— es trabajo de prueba de cada iteración, y está planificado como tal.
 
 Un riesgo deja de estar en `analysis-only` y pasa a `single-mechanism` o a `candidates` sólo si aparece un mecanismo cuya única forma de saber si funciona es ejecutarlo contra los dos entornos. Hoy no hay ninguno: los valores de configuración cubren la divergencia de R004 por construcción, el arnés de R009 es infraestructura de prueba que el plan ya ejecuta, y R001 y R003 no los decide el equipo.
+
+### ADR-007 — El sustituto de identidad es un emisor; la validación del token no se sustituye
+
+- **Contexto:** CON-004 fija que el portal es un cliente OIDC —registrar un cliente, redirigir, validar el token y leer los roles de sus claims— y CON-005 sitúa Keycloak dentro de la red corporativa. CON-014 exige construir y probar contra sustitutos que el equipo controla y nombra uno: **un emisor OIDC de prueba**. El árbol del prototipo resolvía el nivel de permiso desde una cabecera que escribe el cliente, sin manejador OIDC registrado y sin token validado en ningún punto (Issue #4). La causa no es que el sustituto estuviera mal configurado: es que ocupaba el lugar del mecanismo en vez de estar detrás de él.
+- **Decisión:** se separan las dos piezas que el defecto confundía.
+  - **La validación del token no es sustituible.** Firma contra el JWKS del emisor, emisor, audiencia y caducidad: ninguna ruta de código la omite y ninguna configuración la desactiva. Un validador sustituido no es un validador: es la ausencia del mecanismo que CON-004 exige.
+  - **El emisor sí es sustituible, y es el sustituto que CON-014 declara.** El portal apunta a `Oidc:Authority`: en el entorno del equipo ese valor es el emisor de prueba, en el despliegue es el Keycloak corporativo de CON-005. Los dos son emisores OIDC y el código no los distingue. Ninguna clase del portal «hace de usuario»: el proveedor de identidad de sustitución no se corrige, **se retira**.
+  - **El nivel de permiso es una función total sobre los claims de un token ya validado**, resuelta en COMP-002 y en ningún otro sitio. Su contrato: la única entrada es el conjunto de claims de grupo validados —ni cabecera, ni parámetro de query, ni cookie, ni campo de formulario, ni variable de entorno—; sin claim de grupo el nivel es empleado, porque FR-001 exige que todo sujeto autenticado pueda fichar; un grupo no reconocido no aporta nada y nunca escala (TC-057); sin token, o con un token que no valida, no hay nivel y la petición se desafía. «Sin claim» y «sin autenticación» son dos estados distintos y el defecto los confundía.
+  - **El arranque falla de forma explícita** si falta cualquiera de los valores `Oidc:*`. No hay autoridad por defecto ni cadena vacía que se sustituya en silencio: un portal que arranca sin emisor arranca sin mecanismo de identidad.
+- **Alternativas consideradas y por qué no:** (a) *un proveedor de identidad de sustitución detrás de una bandera de entorno* — una bandera es exactamente el tipo de valor que queda en la posición equivocada, y deja en el árbol la posibilidad de resolver el nivel desde algo que el cliente escribe; (b) *confiar en una cabecera solo en desarrollo, con la comprobación en un filtro aparte* — reparte la frontera de identidad en dos sitios y deja el nivel privilegiado alcanzable siempre que el filtro no se registre; (c) *derivar el nivel en cada subsistema que lo necesita* — multiplica el punto donde una divergencia de claims produce un nivel equivocado, que es lo que R004 mide; (d) *un tercer nivel de permiso o una matriz de roles* — está fuera del alcance declarado.
+- **Consecuencias:** la frontera de identidad queda en un único punto sustituible por configuración, y R004 mantiene un solo sitio donde corregirse: una diferencia de nombre o de forma del claim frente al Keycloak real es cambio de `Oidc:*` y no de código. La prueba del mecanismo es un caso que **envía** el valor de cabecera y exige nivel empleado: el defecto se cierra con un caso que lo intenta, no con la ausencia del nombre en el código. `INT-001` no cambia de forma —el puerto sigue devolviendo sujeto y grupos— y `CLS-009`, `CLS-010` y `CLS-011` conservan identificador y responsabilidad.
+
+```plantuml
+@startuml
+title ADR-007 — que sustituye CON-014 y que no: el emisor si, el validador nunca
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam componentBackgroundColor #F5F5F5
+
+package "Sustituible — es el sustituto que CON-014 declara" {
+  component "Emisor OIDC de prueba\nOidc:Authority del entorno del equipo" as EMISORPRUEBA
+  component "Keycloak corporativo\nOidc:Authority en el despliegue (CON-005)" as EMISORREAL
+}
+
+package "No sustituible — es el mecanismo que CON-004 exige" {
+  component "Validacion del token\nfirma contra JWKS, emisor, audiencia, caducidad" as VALIDA
+  component "Derivacion del nivel\nCOMP-002, funcion total sobre claims validados" as NIVEL
+}
+
+package "Quien consume el nivel" {
+  component "COMP-001 capa visual\nno lee ningun claim" as WEB
+  component "COMP-003, COMP-004, COMP-005\nreciben el nivel ya derivado" as DOMINIO
+}
+
+EMISORPRUEBA --> VALIDA : token de prueba
+EMISORREAL --> VALIDA : token real
+VALIDA --> NIVEL : claims de grupo validados
+NIVEL --> WEB
+NIVEL --> DOMINIO
+
+note right of VALIDA
+  Ninguna ruta de codigo lo omite y ninguna
+  configuracion lo desactiva. Un validador
+  sustituido no es un validador: es la
+  ausencia del mecanismo que CON-004 exige.
+end note
+
+note bottom of NIVEL
+  Sin claim de grupo, empleado: FR-001 exige que
+  todo sujeto autenticado pueda fichar. Un grupo no
+  reconocido no escala (TC-057). Sin token no hay
+  nivel: se desafia. Son dos estados distintos.
+end note
+
+note left of EMISORPRUEBA
+  El sustituto no es un proveedor de identidad:
+  es un emisor. Ninguna clase del portal hace
+  de usuario.
+end note
+@enduml
+```
 
 ## Use-Case View
 ### Casos de uso priorizados por significación arquitectónica
