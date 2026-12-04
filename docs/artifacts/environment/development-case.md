@@ -108,62 +108,70 @@ Las cuatro capacidades que el proceso debe aportar a esta organización, y que g
 La brecha que esta adaptación cubre: el proceso que este equipo puede seguir de verdad es **ligero en casi todo** —sin modelado de proceso de negocio, sin sistema de tiempo real, sin migración, sin modelo de datos propio, sin plan de prueba separado— y **estricto exactamente en dos puntos**, que son donde el proyecto se juega el resultado: la trazabilidad de auditoría con autor y marca de tiempo en dos formas distintas (NFR-003, ADR-004) y la marca de tiempo del fichaje enviada por el cliente con su reintento idempotente de hasta cinco minutos (CON-021, CON-022, FR-011, AC-005). Ni un punto más de ceremonia que esos dos.
 
 ## Disciplines and Intensity
-- **Intensidad: la de la matriz canónica, confirmada sin desviación**, para las ocho disciplinas activas — Requirements, Analysis & Design, Implementation, Test, Deployment, Configuration & Change Management, Project Management y Environment. No se solicita desviación al stakeholder.
+- **Intensidad: la de la matriz canónica, confirmada sin desviación**, para las ocho disciplinas activas — Requirements, Analysis & Design, Implementation, Test, Deployment, Configuration & Change Management, Project Management y Environment. En Elaboration eso es Requirements **High**, Analysis & Design **Critical**, Implementation **Medium**, Test **Medium**, Deployment **Low**, Configuration & Change Management **Medium**, Project Management **Medium** y Environment **Medium**. No se solicita desviación al stakeholder.
 - **INACTIVA: Business Modeling**, en todas las fases («Registro de decisiones de adaptación», decisión 1). Su fila de la matriz no aplica porque la disciplina no se ejecuta.
 - **Discovery** no aplica: el proyecto no se construye sobre un sistema existente.
 - El **Capsule Designer** no trabaja (`real-time-system = false`).
+- El **Database Designer trabaja**, y su salida es una sección del Design Model: el disparador de Data Model no se cumple y su propiedad del CORE no se reasigna.
 
 ```plantuml
 @startuml
-title Portal — secuencia de disciplinas en Inception y entregas entre ellas (intensidad según matriz canónica)
+title Portal - Elaboracion, iteracion 1: etapas por disciplina y entregas (intensidad segun matriz canonica)
 
 skinparam ActivityBackgroundColor #F5F5F5
 skinparam ActivityDiamondBackgroundColor #FDF6E3
-skinparam PartitionBorderColor #999999
+skinparam noteBackgroundColor #FFFBE6
 
 start
-partition "1 · Environment (High)" {
-  :Process Engineer\nDevelopment Case + docs/CONTRIBUTING.md;
+partition "1 - Requirements (High)" {
+  :System Analyst\nUse-Case Specification\nUse-Case Model - Supplementary Specification;
+  :Requirements Specifier\nUse-Case Detail y umbrales de NFR;
+  :User Interface Designer\nUse-Case Storyboard;
 }
-partition "2 · Requirements (Critical)" {
-  :System Analyst\nVision · Use-Case Model · Supplementary Specification;
+partition "2 - Analysis and Design (Critical) + Environment (Medium)" {
+  :Software Architect\nArchitecture Baseline;
+  :Designer\nAnalysis Classes - Design Model;
+  :User Interface Designer\nBoundary Classes y mapa de navegacion;
+  :Process Engineer\nDevelopment Case - docs/CONTRIBUTING.md;
 }
-partition "3 · Project Management (High) / Business Modeling (High)" {
-  :Project Manager\nIteration Plan · Risk List;
-  note right
-    Business Modeling no trabaja:
-    business-process-led = false
-  end note
+partition "3 - Implementation (Medium) + Project Management (Medium)" {
+  :Implementer\narquitectura ejecutable - Implementation Model en el SCM;
+  :Code Reviewer\nrevision de codigo de los mecanismos arquitectonicos;
+  :Software Architect\nArchitecture Baseline Gate;
+  :Integrator\nbuild de arquitectura;
+  :Project Manager\nplanificacion de Elaboracion - Iteration Plan - Risk List;
 }
-partition "4 · Analysis & Design (Medium)" {
-  :Software Architect\nSoftware Architecture Document\n(arquitectura candidata);
-}
-partition "5 · Implementation (Medium)" {
-  :Integrator\nentorno de build — Implementation Model en el SCM;
-}
-partition "6 · Test (Low) / Deployment (Low)" {
+partition "4 - Test (Medium) + Deployment (Low)" {
+  :Test Designer\ncasos de prueba;
+  :Tester\nejecucion de la prueba de arquitectura;
+  :Test Analyst\nideas de prueba y analisis de cobertura;
   :Test Manager\nTest Evaluation Summary;
-  :Deployment Manager\ndocs/DEPLOYMENT_STRATEGY.md;
+  :Deployment Manager\ntopologia de despliegue como seccion del SAD;
 }
-partition "7 · Configuration & Change Management (Medium)" {
-  :Configuration Manager\ndocs/BRANCHING_STRATEGY.md;
+partition "5 - Configuration and Change Management (Medium)" {
+  :Configuration Manager\nlinea base de arquitectura;
   :Change Control Manager\nChange Request;
 }
-partition "Revisión de hito — LCO" {
+partition "Revision de hito - LCA" {
   :Reviewer;
   :Business Reviewer;
   :Management Reviewer;
-  :ReviewCoordinator;
-  note right
-    Los diez casos de uso están anclados a un requisito
-    declarado. Cuatro quedan especificados en Inception
-    (UC-001, UC-003, UC-009 y UC-004) y son la entrada de
-    la arquitectura candidata y del alcance de Test.
-    Un artefacto que falta no se sustituye por prosa:
-    se declara BLOCKED y se escala.
-  end note
+  :Review Coordinator;
 }
 stop
+
+legend right
+  Etapas que esta fase NO ejecuta, y el veredicto registrado
+  que lo decide - no es omision:
+  Business Modeling: business-process-led = false.
+  Capsule Designer: real-time-system = false.
+  Database Designer / Data Model: disparador no cumplido;
+  la persistencia se especifica en el Design Model.
+  Deployment Manager / Deployment Model: disparador no
+  cumplido; la topologia vive en la vista de despliegue del SAD.
+  Test Manager / Test Plan: disparador no cumplido; el Iteration
+  Plan fija el alcance de prueba y el Test Evaluation Summary lo informa.
+endlegend
 @enduml
 ```
 
@@ -179,6 +187,19 @@ stop
 | Configuration & Change Management | `docs/BRANCHING_STRATEGY.md` en Inception. El ledger de Change Request del CCM y las issues del SCM conviven: la issue lleva el estado vivo, el ledger la lista abierta. |
 | Project Management | R001 y R002 se adoptan con su identificador y su magnitud declarados; los riesgos que levante el equipo se numeran R003 en adelante. El gate humano de CON-015 se acota en el Risk List, no en el plan. |
 | Environment | Este documento y `docs/CONTRIBUTING.md`; revisión de la adaptación al abrir cada iteración y soporte continuo durante ella. |
+
+### Consecuencias operativas por disciplina en Elaboración
+
+| Disciplina | Delta operativo en esta fase |
+|---|---|
+| Requirements | Los diez casos de uso se detallan contra los requisitos ya declarados. Los cuatro especificados en Inception —UC-001, UC-003, UC-004 y UC-009— son los que la arquitectura consume primero. Los dos requisitos derivados, FR-011 y FR-012, están confirmados por el stakeholder: ningún artefacto los trata como pendientes ni pide confirmarlos otra vez. Un mecanismo transversal —el reintento del fichaje, el aviso de sin conexión— no es un caso de uso: vive en la Supplementary Specification con `<<include>>` desde UC-001, UC-002 y UC-003. |
+| Analysis & Design | Es la disciplina Critical y la que más artefacto produce. Sin Data Model: la persistencia se especifica en el Design Model y su dueño es el Database Designer. La vista de despliegue sitúa Keycloak y AD dentro de la red corporativa (CON-005) y la topología vive en el SAD, no en un modelo aparte. La auditoría se especifica en **dos tipos y dos operaciones**, no en un molde con campos opcionales (ADR-004, R006). |
+| Environment | Este documento y `docs/CONTRIBUTING.md`. Aquí se reevalúan los seis OPTIONAL contra los artefactos persistidos y se publica la convención que la arquitectura fija. |
+| Implementation | Los sustitutos se configuran, nunca se codifican (CON-014); siete claves de configuración y ninguna versionada con valor real. Ocho módulos y una dirección de dependencias que el compilador impone. La CI del proveedor aloja build y pruebas, nunca datos ni credenciales de producción, y nunca despliega (CON-008). |
+| Test | Cada iteración incluye, como mínimo: escenario de corte de red con reintento hasta cinco minutos, marca del cliente y rechazo de duplicados (AC-005, CON-021, CON-022); escenario de primer uso sin formación previa (AC-004, R002); medición de carga de página y de la operación de fichar contra los umbrales declarados (NFR-001); y la noche del cambio de hora de octubre con dos marcas en la hora repetida (R007). Todo contra sustitutos. Las cuatro propiedades de AC-005 se prueban por separado. |
+| Deployment | `docs/DEPLOYMENT_STRATEGY.md` es del Deployment Manager y este documento lo referencia por ruta. La topología que importa es el parque interno de Windows Server con PostgreSQL sobre él, más los dos sistemas externos que ya opera Infraestructura (CON-005, CON-017). Un solo entorno: no hay preproducción con topología distinta. |
+| Configuration & Change Management | `docs/BRANCHING_STRATEGY.md` es del Configuration Manager. El ledger de Change Request del CCM y las issues del SCM conviven: la issue lleva el estado vivo, el ledger la lista abierta y se republica en la iteración en la que el CCM trabaja. La línea base de arquitectura es la primera etiqueta del proyecto —en Inception no la hubo. |
+| Project Management | R001 y R002 se adoptan con su identificador y su magnitud declarados; los riesgos que levante el equipo se numeran R003 en adelante. El gate humano de CON-015 se acota en el Risk List, no en el plan, con techo de 14 días de cola y sin estimación. |
 
 ## Artifacts and Templates
 
