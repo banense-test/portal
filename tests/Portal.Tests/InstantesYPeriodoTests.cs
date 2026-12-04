@@ -24,10 +24,14 @@ public sealed class InstantesYPeriodoTests
         var hastaLocal = TimeZoneInfo.ConvertTime(v.Hasta, Zona);
 
         Assert.Equal(new DateOnly(2026, 6, 1), DateOnly.FromDateTime(desdeLocal.DateTime));
-        Assert.Equal(new TimeOnly(0, 0, 0), TimeOnly.FromDateTime(desdeLocal.DateTime));
+        Assert.Equal(0, desdeLocal.Hour);
+        Assert.Equal(0, desdeLocal.Minute);
+        Assert.Equal(0, desdeLocal.Second);
 
         Assert.Equal(new DateOnly(2026, 6, 30), DateOnly.FromDateTime(hastaLocal.DateTime));
-        Assert.Equal(new TimeOnly(23, 59, 59), TimeOnly.FromDateTime(hastaLocal.DateTime));
+        Assert.Equal(23, hastaLocal.Hour);
+        Assert.Equal(59, hastaLocal.Minute);
+        Assert.Equal(59, hastaLocal.Second);
         Assert.Equal(TimeSpan.FromDays(1).Ticks - 1, hastaLocal.TimeOfDay.Ticks);
     }
 
@@ -67,10 +71,13 @@ public sealed class InstantesYPeriodoTests
         var localPrimera = TimeZoneInfo.ConvertTime(primera, Zona);
         var localSegunda = TimeZoneInfo.ConvertTime(segunda, Zona);
 
-        Assert.Equal(new TimeOnly(2, 30), TimeOnly.FromDateTime(localPrimera.DateTime));
-        Assert.Equal(new TimeOnly(2, 30), TimeOnly.FromDateTime(localSegunda.DateTime));
+        Assert.Equal(2, localPrimera.Hour);
+        Assert.Equal(30, localPrimera.Minute);
+        Assert.Equal(2, localSegunda.Hour);
+        Assert.Equal(30, localSegunda.Minute);
 
-        // Y un dia local distinto no las confundiria: las dos son del 25.
+        // Y las dos son del mismo dia local: la distincion no la da la fecha,
+        // la da el instante absoluto.
         Assert.Equal(CalculadoraDePeriodo.DiaLocal(primera, Zona), CalculadoraDePeriodo.DiaLocal(segunda, Zona));
     }
 
