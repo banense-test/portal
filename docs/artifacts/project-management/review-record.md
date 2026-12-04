@@ -1441,43 +1441,100 @@ No retienen la puerta y no bloquean ninguna de las once acciones anteriores, per
 Los dos primeros los nombra un artefacto que forma parte de la evidencia del hito —E9 es el criterio con el que la puerta comprueba la traza, y el cuadro de riesgo del SAD es lo que un lector abre para saber cuánta exposición queda viva—, y por eso conviene corregirlos antes de la solicitud de sanción aunque no la retengan: un criterio que no alcanza a ver el defecto que existe es peor que un criterio ausente, porque afirma haberlo comprobado.
 
 ### Business Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-`[PLAN] artifacts × prior BR findings with resolution==null: Development Case: [0], Vision: [], Use-Case Model: [], Supplementary Specification: []. TOTAL: 0.`
-`[EXIT] S_RECONCILE complete: closed=0, deferred=0, rejected=0, left-open=0. Total disposed: 0 of 0 — la única clave de esta lente, Development Case#F1 (Info), ya llevaba su evento de resolución de Inception iteración 4.`
+`[PLAN] artifacts × prior BR findings with resolution==null: Development Case: [], Vision: [], Use-Case Model: [], Supplementary Specification: []. TOTAL: 0.`
+`[EXIT] S_RECONCILE complete: closed=0, deferred=0, rejected=0, left-open=0. Total disposed: 0 of 0.`
 
 #### Conciliación de las claves previas de esta lente
 
+```plantuml
+@startuml
+title Conciliacion de las claves previas de esta lente y la accion unica de esta pasada
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Claves previas leidas en el ledger - 1" {
+  class "Development Case#F1\nInfo · observation\nemitida en Inception iteracion 3" as K1 {
+    evento_de_resolucion : Inception iteracion 4
+    decision : sin accion
+    verificacion : la reevaluacion de Elaboration\ncomprueba los tres terminos
+  }
+}
+
+package "Claves abiertas de otras lentes - no cerrables desde aqui" {
+  class "Vision#F1 · Reviewer\nUse-Case Model#F3 · Reviewer" as K2 {
+    regla : solo la lente que emitio\nuna clave puede cerrarla
+    decision : se citan y no se tocan
+  }
+}
+
+package "Accion que esta lente ordena - 1, no retiene la puerta" {
+  class "Use-Case Model#F1\nMinor · contained-defect\nDueno : System Analyst" as A1 {
+    que_la_cierra : la razon de volatilidad de UC-002\ny UC-005 sustituida por la que el alcance sostiene,\ncon cita de SS-F-09 en las dos filas
+  }
+}
+
+K1 --> A1 : ninguna clave previa\nqueda abierta
+K2 --> A1 : el Minor se suma al trabajo\ndel mismo dueno
+
+note bottom of A1
+  Se corrige en el siguiente turno de su dueno
+  porque el stakeholder ordeno cerrar los menores
+  si se pueden corregir. No condiciona la sancion.
+end note
+
+note bottom of K2
+  Las dos claves ajenas son Major y constan con su
+  dueno. Esta lente no las re-registra ni las cierra.
+end note
+@enduml
+```
+
 | Clave | Severidad | Decisión | Qué se verificó contra el contenido persistido de hoy |
 |---|---|---|---|
-| `Development Case#F1` (Inception iteración 3) | Info | **Sin acción — ya cerrada** por su evento de resolución de Inception iteración 4 | El compromiso que la observación pedía está **ejecutado**: la reevaluación de Elaboración comprueba el disparador de Glossary contra los tres términos con nombre propio —categoría del trabajador con sus cuatro valores y la posibilidad de quedar vacía (FR-010), noticia destacada como bandera manual que puede no existir (FR-005, FR-008) y los estados del día de fichaje (FR-001, FR-003, NFR-003)— y no leyendo la fila anterior de la tabla |
+| `Development Case#F1` (Inception iteración 3) | Info | **Sin acción — ya cerrada** por su evento de resolución de Inception iteración 4 | El compromiso que la observación pedía está **ejecutado**: la reevaluación de Elaboración comprueba el disparador de Glossary contra los tres términos con nombre propio —«categoría del trabajador» con sus cuatro valores y la posibilidad de quedar vacía (FR-010), «noticia destacada» como bandera manual que puede no existir (FR-005, FR-008) y los estados del día de fichaje (FR-001, FR-003, NFR-003)— y no leyendo la fila anterior de la tabla |
 
-**Ningún defecto de esta lente se registra nuevo en esta iteración**, y no se re-emite ninguna clave de otra lente. Los defectos abiertos del hito sobre `Use-Case Model`, `Design Model`, `Implementation Model`, `Risk List`, `Software Architecture Document`, `Test Evaluation Summary` y `Test Case` pertenecen a las lentes técnica, de gestión y de código. Esta lente verificó de ellos lo que le corresponde —que la clasificación de disciplina no se apoye en ninguno y que el anclaje de las cinco reglas declaradas sobreviva a los cambios de la iteración— sin re-emitirlos ni anotar su cierre.
+**Ninguna clave de esta lente quedaba abierta.** La única que esta lente ha emitido en cinco iteraciones llevaba su evento de resolución desde Inception iteración 4, de modo que esta pasada no tiene nada que cerrar y no cierra nada.
 
-#### El puente de derivación: lo que la disciplina de negocio debía entregar y lo que la de requisitos tiene hoy
+**Las claves abiertas de otras lentes sobre los mismos artefactos no se tocan.** `Vision#F1` y `Use-Case Model#F3` son Major de la lente técnica; se citan para que conste que se leyeron y quedan donde están, con su dueño y su condición. La invariante de cierre es de propiedad: solo la lente que emitió un hallazgo puede cerrarlo, y un cierre cruzado lo rechaza el propio servicio.
 
-La regla de esta lente es que la derivación de lo declarado a casos de uso de sistema se pueda recorrer sin huecos. Con Business Modeling inactiva, el puente se ejerce directamente sobre el modelo de sistema, y esta es la comprobación que el hito exige:
+#### Acciones que esta lente ordena
+
+**Una, y no retiene la puerta.**
+
+| # | Clave | Sev. | Dueño | Qué cierra el defecto — verificación, no promesa |
+|---|---|---|---|---|
+| 1 | `Use-Case Model#F1` | Minor | System Analyst | Las razones de volatilidad de UC-002 y UC-005 sustituidas por la que el alcance sostiene, con cita de SS-F-09 en las dos filas. Se comprueba releyendo la columna, no la frase que anuncie el cambio |
+
+**Por qué se ordena aunque no retenga.** El stakeholder ordenó corregir todos los hallazgos abiertos antes de volver a pedir el paso a otra fase, y su instrucción anterior pedía cerrar los menores si se pueden corregir. Una columna que atribuye al diseño la facultad de ampliar un catálogo cerrado es barata de corregir y cara de propagar: el Designer la lee como permiso.
+
+#### Puente de derivación: lo que la disciplina de negocio debía entregar y lo que la disciplina de requisitos tiene hoy
+
+Con Business Modeling inactiva, el puente se ejerce directamente sobre el modelo de sistema. Es la comprobación que el hito exige y la que justifica la inactividad desde el punto de vista del consumidor.
 
 | Propiedad que el puente debe sostener | Verificado hoy | Evidencia |
 |---|---|---|
 | Todo requisito declarado alcanza un elemento que lo realiza | Sí | 12 `FR-NNN` refinados por 10 `UC-NNN`, uno por proceso declarado; 3 `NFR-NNN` como restricciones incluidas desde cada caso de uso |
-| Ningún requisito declarado queda huérfano | Sí | Doce de doce con arista `Refines`; el recuento cuadra con el Work Order |
+| Ningún requisito declarado queda huérfano | Sí | Doce de doce con arista `Refines` en la tabla de traza del Use-Case Model; el recuento cuadra con el Work Order |
 | Ningún caso de uso sin origen declarado | Sí | Los diez citan al menos un `FR-NNN` presente en el alcance |
-| Los dos derivados están confirmados y no tratados como pendientes | Sí | FR-011 y FR-012 confirmados por el stakeholder; el Development Case y la Vision lo declaran |
-| Ningún mecanismo transversal convertido en caso de uso | Sí | Autenticación y los dos niveles de permiso viven en la Supplementary Specification con `<<include>>`; FR-011 y FR-012 son comportamiento de UC-001, UC-002 y UC-003 |
+| Los dos derivados están confirmados y no tratados como pendientes | Sí | FR-011 y FR-012 confirmados por el stakeholder; el Development Case y la Vision lo declaran y ningún artefacto pide confirmarlos otra vez |
+| Ningún mecanismo transversal convertido en caso de uso | Sí | Autenticación y los dos niveles de permiso viven en la Supplementary Specification con `<<include>>` (SS-F-01 a SS-F-03, SS-F-15); FR-011 y FR-012 son comportamiento de UC-001, UC-002 y UC-003 |
 
-**Gaps de puente que la disciplina de requisitos deba cerrar antes de derivar: ninguno desde esta lente.** El hueco que sí existe en el hito no es de derivación: es `Use-Case Model#F2` de la lente técnica —nueve aristas `Realizes` de COMP-005 y COMP-006 sin confirmar por su dueño—, y su cierre es trabajo del System Analyst sobre la traza, no una decisión de negocio. Esta lente lo deja donde está, con su dueño.
+**Gaps de puente que la disciplina de requisitos deba cerrar antes de derivar: ninguno desde esta lente.** El hueco que existe en el hito no es de derivación: son `Use-Case Model#F3` de la lente técnica —doce aristas `Realizes` en sospecha tras el cambio de contrato de ADR-008— y los dos Major del Design Model, y su cierre es trabajo del System Analyst y del Designer sobre la traza y el contrato, no una decisión de negocio. Esta lente los deja donde están, con su dueño.
 
-#### Acciones que esta lente ordena
+#### Lo que esta lente no pide
 
-**Ninguna.** No hay defecto de negocio que corregir, ni corrección de contenido que pedir al System Analyst, al Process Engineer o a cualquier otro rol. En concreto, y para que el silencio sea auditable:
-
-- **No se pide reabrir la clasificación §4.** Está registrada, reevaluada al abrir la fase contra los hechos del alcance, y esta revisión la confirma comprobando sus cinco criterios disparados uno a uno contra el contenido persistido.
-- **No se pide producir el Glossary.** Su disparador §5.2 no se cumple y su reevaluación está ejecutada contra los tres términos que el compromiso obligaba a mirar.
-- **No se abre ninguna Change Request.** Nada de lo revisado toca una línea de alcance declarado, y el ledger de Change Request no tiene trabajo que recibir de esta lente.
-- **No se emite `REQUIRES_USER_INPUT`.** Ninguna decisión de alcance, presupuesto, seguridad, frontera de integración ni residencia de datos queda abierta desde aquí. La pregunta fuera de ciclo sobre el día sin salida sigue fuera por decisión del stakeholder y esta lente no la reabre.
+- **No pide reabrir la clasificación §4.** Está registrada, reevaluada al abrir la fase contra los hechos del alcance, y esta revisión la confirma comprobando sus siete criterios uno a uno contra el contenido persistido, no aceptando la tabla.
+- **No pide producir el Glossary.** Su disparador §5.2 no se cumple y su reevaluación está ejecutada contra los tres términos que el compromiso obligaba a mirar.
+- **No abre ninguna Change Request.** El único defecto que emite esta lente es corrección de contenido dentro de lo declarado, y el ledger de Change Request no tiene trabajo que recibir de aquí.
+- **No emite `REQUIRES_USER_INPUT`.** Ninguna decisión de alcance, presupuesto, seguridad, frontera de integración ni residencia de datos queda abierta desde esta lente. La pregunta fuera de ciclo sobre el día sin salida sigue fuera por decisión del stakeholder y esta lente no la reabre.
+- **No recorta ni aplaza alcance** para que el hito cierre: es la condición que la aceptación de riesgos de STK-001 y CON-009 prohíben al equipo.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I1 -->
