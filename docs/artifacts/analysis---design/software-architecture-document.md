@@ -1163,6 +1163,22 @@ Los valores de la tabla anterior no tienen valor por defecto, y el arranque fall
 
 ## Implementation View
 Esta vista fija el número de módulos, su correspondencia uno a uno con los subsistemas y la dirección de las dependencias. `Portal.Web` lleva dos clases de flecha y no una: hacia `Portal.Contracts`, donde usa las interfaces; hacia los seis módulos restantes, que **solo registra** en `Program.cs` como raíz de composición de una solución con un único proceso (ADR-001). Ninguna otra línea de la capa visual usa un tipo de otro módulo, y desde ADR-008 esa propiedad incluye la pantalla de fichaje: el día y el histórico llegan resueltos para presentación, de modo que el page model decide qué botón dibujar leyendo un campo de un tipo de `Portal.Contracts` y no llamando a una clase de `Portal.Clockings`.
+
+### La regla 1 en el árbol, fichero por fichero
+
+La regla 1 no se cumple por declaración: se comprueba leyendo qué nombres usa cada fichero de `Portal.Web`. Este es el resultado de esa lectura, que es lo que un revisor de código verifica.
+
+| Fichero de `Portal.Web` | Nombra un tipo de otro módulo | Qué se hace |
+|---|---|---|
+| `Program.cs` | Sí, y es la excepción declarada de ADR-001: registra las implementaciones en el contenedor | Se queda: es la raíz de composición |
+| `Pages/Fichajes.cshtml.cs` | Sí: `ValidadorDeSecuencia` y `CalculadoraDePeriodo`, de `Portal.Clockings` | **Se corrige por ADR-008.** `INT-002` entrega el día y el histórico resueltos, y el page model deja de nombrar los dos tipos |
+| `Pages/Correccion.cshtml.cs`, `Pages/Directorio.cshtml.cs`, `Pages/Index.cshtml.cs` | No | Se quedan |
+| `Pages/*.cshtml`, `Pages/Shared/_Layout.cshtml` | No | Se quedan |
+| `ReintentoDeFichaje.cs` | No: es el script de página que sella el instante y la clave, y no conoce ningún tipo de dominio | Se queda (CON-002) |
+| `ProveedorDeIdentidadDeSustituto.cs` | No declara ningún tipo: el proveedor de identidad de sustitución se retiró (ADR-007) | Se queda como está, sin código |
+
+**Una violación declarada no es una violación tolerada.** El page model de fichaje nombra hoy dos tipos de `Portal.Clockings`, y el defecto no se resuelve eximiendo a la capa visual de la regla 1 —eso convertiría la única frontera que el compilador impone en una convención y el mismo defecto reaparecería con la página siguiente—, sino cambiando lo que el contrato entrega: con el día resuelto (ADR-008), la página decide el botón leyendo un campo y no calculándolo, y la conversión a Europe/Madrid sigue teniendo exactamente dos sitios, COMP-004 y el escritor del CSV, que es la condición con la que R007 se retiró.
+
 ## Data View
 Cuatro cosas se persisten y ninguna más. Todo lo que es un atributo del empleado se proyecta de AD en tiempo de lectura (CON-012). En Elaboration la vista deja de nombrar las entidades y pasa a fijar **los tipos de dato y las dos restricciones de unicidad**, que es donde R006 y R007 se retiran de verdad: un comentario en prosa no impide guardar una hora local, y un índice único sí impide dos marcas para la misma pulsación.
 
