@@ -582,6 +582,8 @@ Los dos casos que ningún diagrama de actividad de caso de uso dibuja, porque la
 ## Test Data
 Los juegos de datos se construyen en los sustitutos y nunca contra los sistemas reales (`CON-014`). El directorio de prueba lleva los huecos desde la primera ejecución: es la única forma de que R001 se manifieste del lado del equipo antes de que aparezca con datos reales.
 
+**Todo juego tiene un caso que lo consume.** Un fixture que ningún caso consume es un dato que nadie comprueba: parece cobertura y no lo es. La tabla de abajo lleva, por juego, el caso que lo ejerce.
+
 ```plantuml
 @startuml
 title Juegos de datos de prueba — que produce cada uno y que caso lo consume (CON-014, R001, R005, R007)
@@ -622,11 +624,12 @@ package "Datos del mes y del cambio de hora" {
   class "CAL-04 marca en el ultimo segundo\ndel ultimo dia del mes" as C4 <<fixture>>
 }
 
-class "TC-017, TC-020" as T1
-class "TC-016, TC-026" as T2
-class "TC-012, TC-044, TC-045, TC-047" as T3
-class "TC-004, TC-006" as T4
+class "TC-015, TC-017, TC-020,\nTC-021, TC-048" as T1
+class "TC-016, TC-018, TC-022,\nTC-026, TC-051, TC-056, TC-057" as T2
+class "TC-012, TC-024, TC-027,\nTC-028 a TC-030, TC-035, TC-039,\nTC-042, TC-044 a TC-047" as T3
+class "TC-004, TC-005 a TC-008,\nTC-053" as T4
 
+D1 --> T1
 D2 --> T1
 D3 --> T1
 D4 --> T1
@@ -650,6 +653,12 @@ note bottom of D4
   equipo: el hueco se construye, no se espera.
 end note
 
+note bottom of I4
+  Lo consume TC-057, que es el caso que comprueba
+  que un claim desconocido NO resuelve hacia el
+  nivel privilegiado.
+end note
+
 note bottom of C3
   Dos marcas con la MISMA hora local y distinto
   instante absoluto. Si el CSV no las distingue,
@@ -666,14 +675,15 @@ end note
 
 | Juego | Qué contiene | Por qué existe | Casos que lo consumen | Dónde vive |
 |---|---|---|---|---|
-| `DIR-01` | Entrada con los siete atributos poblados: nombre, puesto, departamento, oficina, email, extensión y un id de AD resoluble | Baseline contra el que se mide cualquier ausencia | TC-015, TC-021, TC-048 | Directorio de prueba (LDAP sustituto) |
+| `DIR-01` | Entrada con los siete atributos poblados: nombre, puesto, departamento, oficina, email, extensión y un id de AD resoluble | Baseline contra el que se mide cualquier ausencia | TC-015, TC-017, TC-020, TC-021, TC-048 | Directorio de prueba (LDAP sustituto) |
 | `DIR-02`, `DIR-03`, `DIR-04` | El mismo compañero con el puesto vacío, con la extensión vacía, y sin ninguno de los dos | R001 se ejerce construyendo el hueco, no esperándolo. `SS-U-08` exige mostrarlo vacío sin ocultar al compañero | TC-017 | Directorio de prueba |
 | `DIR-05`, `DIR-06` | Entrada sin departamento; identificador de AD con caracteres no ASCII | El filtro por departamento y la proyección de claves no ASCII: un mapa de atributos que asuma ASCII rompe aquí y no en producción | TC-017, TC-020 | Directorio de prueba |
 | `ID-01`, `ID-02` | Token del emisor de prueba con el claim de grupo de nivel empleado y de nivel RRHH | Los dos únicos niveles que `SS-F-02` declara | Todos los casos con precondición de sesión | Emisor OIDC de prueba |
-| `ID-03`, `ID-04` | Token caducado; claim de grupo sin nivel conocido | `SS-R-11` exige que una sesión caducada se comporte como una que no existe y que la página redirija sin ejecutar la acción; un claim desconocido no puede degradar a un nivel por defecto | Casos de sesión de UC-001 a UC-010 | Emisor OIDC de prueba |
+| `ID-03` | Token vencido | `SS-R-11` exige que una sesión caducada se comporte como una que no existe: la página redirige y no ejecuta la acción | TC-056 | Emisor OIDC de prueba |
+| `ID-04` | Token cuyo claim de grupo no es ninguno de los dos declarados | El camino por el que un privilegio se obtiene sin merecerlo: un claim desconocido **no puede** resolver hacia el nivel RRHH | TC-057, y con él las cuatro rutas de RRHH de TC-023, TC-026, TC-046 y TC-051 | Emisor OIDC de prueba |
 | `CLK-01` | Reloj del cliente adelantado 12 minutos | R005: la magnitud del desvío tiene que ser un hecho conocido, no una hipótesis. La marca debe llevar la hora del cliente desviada, no la del servidor | TC-004, TC-006 | Configuración del navegador de prueba |
-| `NET-01`, `NET-02`, `NET-03` | Corte de 4 min dentro de la ventana; corte de 6 min que agota el techo; tres cortes de 40 s | Las dos orillas de CON-022 y la cola del reintento, no solo su primera iteración | TC-005, TC-006, TC-007, TC-008 | Control de red del entorno de prueba |
-| `CAL-01` | Un mes natural completo: 22 días y 44 marcas, en las cuatro categorías de noticia y con marcas a las 00:00 del primer día y a las 23:59:59 del último | Los dos bordes del mes natural de `SS-R-07`. Un caso que solo mire un día del medio no prueba la ventana | TC-024, TC-027, TC-028 a TC-030, TC-035, TC-039, TC-042, TC-044 | Base de prueba |
+| `NET-01`, `NET-02`, `NET-03` | Corte de 4 min dentro de la ventana; corte de 6 min que agota el techo; tres cortes de 40 s | Las dos orillas de CON-022 y la cola del reintento, no solo su primera iteración | TC-005, TC-006, TC-007, TC-008, TC-053 | Control de red del entorno de prueba |
+| `CAL-01` | Un mes natural completo: 22 días y 44 marcas, en las cuatro categorías de noticia y con marcas a las 00:00 del primer día y a las 23:59:59 del último | Los dos bordes del mes natural de `SS-R-07`. Un caso que solo mire un día del medio no prueba la ventana | TC-012, TC-024, TC-027, TC-028, TC-029, TC-030, TC-035, TC-039, TC-042, TC-044 | Base de prueba |
 | `CAL-02` | Un mes sin ninguna marca | `SS-R-10` y la postcondición de UC-008: el mes vacío es un resultado válido, no un error | TC-045 | Base de prueba |
 | `CAL-03` | Dos marcas con la misma hora local en la noche del 25 de octubre de 2026 y distinto instante absoluto | R007: el informe escribe en hora local y la hora repetida existe dos veces al año | TC-047 | Base de prueba |
 | `CAL-04` | Una marca en el último segundo del último día del mes | El borde superior de la ventana: `23:59:59` incluye, `00:00:00` del día siguiente no | TC-044 | Base de prueba |
@@ -682,6 +692,7 @@ end note
 
 **Los datos se reinician entre casos.** Cada caso corre sobre una transacción que se revierte o sobre un esquema reconstruido: un contador de filas que arrastra la ejecución anterior convierte TC-005 y TC-009 en casos que pasan por la razón equivocada.
 
+**Los dos juegos que faltan, y por qué no se construyen aún.** No hay fixture de un AD real ni de un Keycloak real: `CON-014` prohíbe trabajar contra los sistemas reales y `CON-015` sitúa esa validación fuera del equipo. Tampoco hay fixture de un empleado con datos personales: el portal no posee dato personal alguno salvo la categoría, y un fixture con nombre y teléfono reales introduciría el dato que `CON-012` mantiene en AD.
 ## Traceability
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
 |---|---|---|---|
