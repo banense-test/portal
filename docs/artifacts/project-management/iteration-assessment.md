@@ -1,227 +1,226 @@
 ## Document Control
-- **Phase:** Inception
-- **Status:** Registro de cierre de Inception iteración 4 — emitido con el veredicto de hito ya dictado
-- **Milestone Target:** LCO — cumplido a juicio del ReviewCoordinator; el veredicto es suyo y este documento lo registra, no lo emite
+- **Phase:** Elaboración
+- **Status:** Registro de cierre de Elaboración iteración 1 — emitido con el veredicto de hito ya dictado. Dos de los cuatro objetivos de la fase no se cumplieron y la arquitectura no se ejecutó
+- **Milestone Target:** LCA — **no alcanzado**. El veredicto es del ReviewCoordinator —«LCA: se requiere iteración»— y este documento lo registra; no lo emite y no declara cerrado ningún hito ni ninguna fase
 
 ## Iteration Objectives Reached
-Cuatro objetivos fija la fase. Se evalúan contra lo que la revisión de hito encontró y contra lo que el esfuerzo de prueba declaró, no contra la existencia de los artefactos: un artefacto que existe y no se sostiene no cumple su objetivo.
+
+Los cuatro objetivos que la fase declara se evalúan contra lo que la revisión de iteración encontró y contra lo que el esfuerzo de prueba declaró, no contra la existencia de los artefactos. **Un artefacto que existe y no se sostiene no cumple su objetivo**, y un objetivo que la iteración no abordó no se cumple por omisión.
 
 ```plantuml
 @startuml
-title Objetivos de la fase Inception y su veredicto al cerrar la iteracion 4
+title Objetivos de Elaboracion iteracion 1 y su veredicto, dados el veredicto del ReviewCoordinator y el Test Evaluation Summary
 hide empty members
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 skinparam noteBackgroundColor #FFFBE6
 
-class "OF-1 Definir el alcance del proyecto" as G1 {
-  veredicto : CUMPLIDO
-  evidencia : Vision, Use-Case Model, Supplementary Specification
-  alcance : 12 FR refinados en 10 UC, sin una linea movida en cuatro iteraciones
+package "Objetivos de la fase - 4" {
+  class "OF-1 Establecer la linea base de arquitectura" as G1 {
+    veredicto : NO CUMPLIDO
+    existe : SAD con las cinco rutas auditadas y Design Model con las dos formas de auditoria
+    falta : el incremento no se ha integrado ni ejecutado; la primera etiqueta no se ha escrito
+    evidencia : Implementation Model F1 de las dos lentes; Test Evaluation Summary
+  }
+  class "OF-2 Abordar los elementos de alto riesgo" as G2 {
+    veredicto : NO CUMPLIDO
+    cumplido : R006 y R007 retirados con la seccion que elimino su causa
+    falta : ninguno de los cuatro Significant se ha ejercido; R009 tiene disparo observado
+    evidencia : Risk List; Test Evaluation Summary
+  }
+  class "OF-3 Refinar los requisitos" as G3 {
+    veredicto : CUMPLIDO
+    existe : diez casos de uso especificados contra doce FR declarados, sin alcance anadido
+    pendiente : Use-Case Model F2 es confirmacion de aristas, no refinamiento
+  }
+  class "OF-4 Desarrollar el plan detallado" as G4 {
+    veredicto : NO CUMPLIDO al emitirse el veredicto, corregido en este turno
+    existe : roadmap de nueve iteraciones y un solo plan fino
+    falta_al_veredicto : Iteration Plan F3 con dos listas de criterios de LCA; F4 con el ancla de gasto sumada dos veces
+    estado : corregido y anclado en un solo registro de fase
+  }
 }
 
-class "OF-2 Identificar los riesgos criticos" as G2 {
-  veredicto : CUMPLIDO
-  evidencia : Risk List
-  magnitud : las 8 bandas son el producto P x I, recalculado una a una
+class "Lo que este documento no declara" as N {
+  hito : no se declara - el veredicto es del ReviewCoordinator
+  fase : no se cierra - el stakeholder no sanciona
+  alcance : no se recorta - la orden es corregir todo antes de volver a pedir
 }
 
-class "OF-3 Adaptar el proceso de desarrollo" as G3 {
-  veredicto : CUMPLIDO
-  evidencia : Development Case
-  tailoring : solo deltas, 6 OPTIONAL evaluados uno a uno, ninguno disparado
-}
+G1 --> N
+G2 --> N
+G3 --> N
+G4 --> N
 
-class "OF-4 Establecer la viabilidad" as G4 {
-  veredicto : CUMPLIDO
-  evidencia : Software Architecture Document, CI en verde, sustitutos declarados
-  criterio_4 : un solo roadmap y un solo plan fino, con una sola numeracion
-  criterio_5 : ninguna tabla de resumen contradice la decision que resume
-}
+note bottom of G1
+  Una arquitectura que se describe y no se ejecuta no es una
+  linea base: es una propuesta. El criterio que define la fase
+  no se cumple por existir el documento.
+end note
 
-class "Veredicto del ReviewCoordinator" as RC {
-  veredicto : LCO - no se requiere otra iteracion
-  criterios_de_salida : 5 de 5
-  hallazgos_que_retienen_la_puerta : ninguno
-  sancion_del_stakeholder : concedida sobre esta evidencia
-}
-
-G1 --> RC
-G2 --> RC
-G3 --> RC
-G4 --> RC
-
-note bottom of RC
-  El veredicto y la sancion no los emite este documento:
-  los registra. La evaluacion de los cuatro objetivos es
-  de este documento y se hace sobre ese veredicto.
+note bottom of G2
+  Ejercer no es retirar, y aqui no se ha hecho ninguna de las
+  dos cosas con los cuatro Significant: el arnes que debia
+  ejercerlos no esta en pie.
 end note
 
 note bottom of G4
-  La fase necesito cuatro iteraciones para este objetivo.
-  Lo que faltaba no era alcance, arquitectura ni riesgo:
-  eran dos correcciones de lectura sobre documentos que
-  se leen enteros.
+  El plan es el artefacto de este rol y su defecto se corrige
+  aqui, no se difiere. La evaluacion lo registra como no
+  cumplido al veredicto y nombra la correccion.
 end note
 @enduml
 ```
 
-| Objetivo de la fase | Veredicto | Qué lo sostiene | Qué lo limitó hasta esta iteración |
+| Objetivo de la fase | Veredicto | Qué lo sostiene | Qué lo impidió |
 |---|---|---|---|
-| OF-1 Definir el alcance del proyecto | **Cumplido** | Los 12 FR declarados refinados en 10 UC; la Vision reproduce las exclusiones declaradas sin añadir ni recuperar ninguna; FR-011 y FR-012 confirmados por el stakeholder y sin marca de derivación. Ninguna de las dieciséis claves del ledger del hito tocó un requisito, una exclusión ni una restricción | El alcance nunca fue el problema: cero líneas movidas en cuatro iteraciones |
-| OF-2 Identificar los riesgos críticos | **Cumplido** | Ocho riesgos con la banda de su producto P × I —R001 9, R002 6, R003 12, R004 12, R005 9, R006 8, R007 6, R008 6—, ninguna magnitud elegida; R001 y R002 con el identificador y la magnitud declarados intactos; los cuatro Significant con la concesión por adelantado de STK-001, su condición y su cita; cero riesgos de disponibilidad, configuración o propiedad de Keycloak y AD (CON-016) | `Risk List#F2` fue un defecto de lectura de una justificación: ninguna banda, umbral ni magnitud cambió al corregirlo |
-| OF-3 Adaptar el proceso de desarrollo | **Cumplido** | Development Case que declara solo deltas, sin reasignar propiedad ni omitir CORE; los seis disparadores OPTIONAL evaluados uno a uno contra su condición, ninguno disparado; `business-process-led = false` y `real-time-system = false` fundados en hechos del alcance; el compromiso de reevaluar el disparador de Glossary al abrir Elaboration queda escrito en el propio documento | `Development Case#F1` fue un Info que no pedía rework |
-| OF-4 Establecer la viabilidad | **Cumplido en esta iteración** | La arquitectura candidata sostiene los cinco criterios de salida LCO: un solo roadmap —nueve iteraciones— y un solo plan fino, con una única numeración de ítems compartida por diagrama y tabla (criterio 4); la ruta de fichar escribe una sola vez conforme a ADR-004 y ninguna tabla de resumen del SAD contradice la decisión que resume (criterio 5); cobertura de traza del 100 % desde el nivel Business, sin arista con marca de sospecha; CI del proyecto en verde. El proyecto se construye y prueba contra sustitutos que el equipo controla (CON-014), de modo que no depende de los dos sistemas que no opera | Dos criterios de salida no se cumplían al cerrar la iteración 3 —dos roadmaps vigentes y la tabla «Size and Performance» del SAD contra ADR-004—. Se corrigieron en esta iteración y la lente que los emitió los cerró releyendo el contenido persistido |
+| OF-1 Establecer la línea base de arquitectura | **No cumplido** | El Software Architecture Document tiene las cinco vistas y las cinco rutas auditadas nombradas una a una; el Design Model fija las dos formas de auditoría y la representación del instante. **Eso no es una línea base**: el incremento no se ha integrado, no se ha ejecutado y la primera etiqueta del proyecto no se ha escrito | La rama de integración `iteration/E1` no registró ninguna ejecución de CI y el árbol integrado sigue siendo el de `main`; PR #1 está en `CHANGES_REQUESTED` con cinco Major de divergencia de diseño; CR #4 es `severity:blocker` y está aparcada sin dictamen de arquitectura |
+| OF-2 Abordar los elementos de alto riesgo | **No cumplido, con un avance real** | R006 y R007 están retirados, y el retiro cita la sección del SAD y las clases del Design Model que eliminaron su causa —la decisión de diseño se tomó y se persistió, que es trabajo real de la fase | Los cuatro riesgos Significant aceptados —R001, R003, R004, R005— **no se han ejercido contra ningún escenario**, porque el arnés que debía ejercerlos no está en pie. R009, el quinto Significant, tiene su disparo observado |
+| OF-3 Refinar los requisitos | **Cumplido** | Los diez casos de uso están especificados contra los doce requisitos declarados, sin una línea de alcance añadida y con FR-011 y FR-012 confirmados por el stakeholder; el cuarto criterio de búsqueda del directorio está registrado con su origen como implementación obligatoria de CON-019 y no como requisito nuevo | Nada que impida el objetivo. `Use-Case Model#F2` es confirmación de aristas `Realizes` contra el contrato de un componente, que es verificación y no refinamiento |
+| OF-4 Desarrollar el plan detallado | **No cumplido al emitirse el veredicto; corregido en este turno** | El plan tiene un solo roadmap de nueve iteraciones y un solo plan fino, y cada clave abierta del ledger tiene ítem y criterio | `Iteration Plan#F3` — dos listas de criterios de LCA, cinco en el plan y seis en el SAD, sin que ninguno de los dos huérfanos tuviera dueño ni evidencia. `Iteration Plan#F4` — el ancla de gasto sumaba dos registros de la misma fase. **Los dos los corrige este rol en este turno**: la lista de LCA tiene ahora seis criterios con dueño y evidencia, y el ancla es un único registro de 13 728 122 tokens |
 
-**Por qué OF-4 se cumple ahora y no se cumplía antes.** La viabilidad del proyecto nunca estuvo en duda: las tres lentes la emitieron en positivo en las tres iteraciones anteriores. Lo que la revisión alcanzaba era el baseline que la sometía, y el baseline llevaba dos contradicciones internas en el mismo documento que las contenía. Lo que faltaba no era alcance, ni arquitectura, ni riesgo, ni presupuesto: eran dos correcciones de lectura con dueño nombrado y remedio escrito, y ambas están hechas sobre el contenido persistido y verificadas por la lente que las emitió.
+**Por qué OF-1 y OF-2 fallan juntos y no por separado.** Son el mismo hecho visto dos veces. La arquitectura no se ejecutó, de modo que los riesgos que sólo la ejecución puede convertir en hechos conocidos siguen siendo previsiones. Una iteración de Elaboration que produce arquitectura y no la ejecuta ha producido una propuesta; el criterio que define la fase es la diferencia entre las dos.
 
-**El veredicto, y la autoridad que lo emite.** El ReviewCoordinator dictamina «LCO: no se requiere otra iteración», con los cinco criterios de salida cumplidos, 0 Critical y 0 Major abiertos, y dos Minor de lectura de documentos que no retienen la puerta. El stakeholder sancionó avanzar hacia Elaboration sobre la evidencia de esta iteración, con los dos Minor enunciados dentro de la pregunta. Este documento registra ambos actos; no los realiza y no declara cerrado ningún hito.
+**Lo que la iteración sí compró, y no es poco.** El Design Model de 47 clases con las dos formas de auditoría y sin campos opcionales es el trabajo que retira R006; la representación del instante en dos únicos puntos de conversión es el que retira R007; el diseño a medida se convirtió en una decisión de frontera verificable con CON-019 y no en una preferencia. Y el esfuerzo de prueba se negó a compensar la ausencia de ejecución con una cifra, que es el defecto que un informe de esta fase suele cometer.
 
 ## Adherence to Plan
+
 ### Lo planificado frente a lo ocurrido
 
-Los once ítems de trabajo del plan fino de Inception It-4 se ejecutaron, y los once produjeron lo que el plan decía. Ninguno de los dos ítems que este rol se asignó a sí mismo produjo esta vez el defecto contrario al que afirmaba: el documento quedó con una sola sección de roadmap y una sola de plan fino —nueve iteraciones e It-4— con una única numeración de ítems que el diagrama de Gantt y la tabla comparten literalmente, y la cabecera de objetivos se escribió contra el ledger de la revisión que sometía el plan, no contra el de la anterior.
+El plan fino de Elaboration It-1 declaró 21 ítems. Se ejecutaron los 21 y ninguno se quedó sin empezar. **Lo que no se cumplió no fue la ejecución del plan: fue el resultado de dos de sus ítems finales.** El ítem 13 —el arnés— produjo el build y no las tres piezas; el ítem 16 —la ejecución de la prueba— no tuvo nada que ejecutar.
 
 ```plantuml
 @startuml
-title Adherencia al plan — los once items de Inception iteracion 4 y su resultado
-hide empty members
-skinparam shadowing false
-skinparam classAttributeIconSize 0
-skinparam packageStyle rectangle
+title Elaboracion iteracion 1 - cadena critica del incremento y el punto donde se rompe
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
 skinparam noteBackgroundColor #FFFBE6
+skinparam shadowing false
 
-package "Ejecutado como se planifico — 9 items, sin defecto pedido" {
-  class "03 Development Case\nProcess Engineer" as I3
-  class "04 Vision, Use-Case Model y Supplementary Spec.\nSystem Analyst" as I4
-  class "06 Entorno de build\nIntegrator" as I6
-  class "07 Test Evaluation Summary\nTest Manager" as I7
-  class "08 Estrategia de despliegue\nDeployment Manager" as I8
-  class "09 Estrategia de ramas\nConfiguration Manager" as I9
-  class "10 Change Request\nChange Control Manager" as I10
+start
+:Baseline LCO sancionado;
+partition "Tramos 1 a 4 - requisitos, arquitectura y diseno" {
+  :Diez casos de uso especificados contra los requisitos declarados;
+  :SAD con las cinco rutas auditadas de NFR-003;
+  :Design Model con las dos formas de auditoria y el instante sin ambiguedad;
+  note right
+    Los tres productos existen y se sostienen: la revision
+    no registro defecto de contenido que los invalide.
+  end note
 }
-
-package "Ejecutado y verificado — el defecto que atendia se cerro" {
-  class "01 Project Manager\nun solo roadmap, un solo plan fino, una numeracion\ncierra Iteration Plan F2 de la lente tecnica" as I1
-  class "02 Project Manager\ncabecera contra el ledger de esta revision\ncierra Iteration Plan F2 de la lente de gestion" as I2
-  class "01 bis Risk List\nla escala no reproduce el total de iteraciones\ncierra Risk List F2" as I1B
-  class "05 Software Architect\nfila de fichar conforme a ADR-004 y barrido de tablas\ncierra SAD F5" as I5
+partition "Tramo 5 - implementacion y revision" {
+  :Implementer entrega el prototipo arquitectonico - PR 1;
+  :Code Reviewer responde changes requested;
+  note right
+    Cinco Major de divergencia de diseno: grafo de
+    modulos, capa visual, identidad, configuracion
+    y cobertura de prueba.
+  end note
+  :CR 4 severity:blocker queda aparcada con dictamen de arquitectura pendiente;
 }
-
-package "Puerta y desviacion" {
-  class "11 Revision de hito LCO - cuarta solicitud" as I11 {
-    planificado : veredicto y cuarta solicitud de sancion
-    ocurrido : GO - 5 de 5 criterios, 0 Critical, 0 Major, 2 Minor
-    sancion : CONCEDIDA
-  }
+partition "Tramo 5 bis - integracion y arnes" {
+  :El arbol integrado no recibe el prototipo;
+  :La rama iteration/E1 no registra ninguna ejecucion de CI;
+  :El arnes no se levanta sin arbol integrable;
+  note right
+    Faltan las tres piezas: proyecto de prueba que
+    la CI ejecute, emisor OIDC de prueba y
+    directorio de prueba con huecos.
+  end note
 }
-
-class "Producido y no planificado — 1" as IA {
-  naturaleza : esta Iteration Assessment
-  condicion : el veredicto de hito ya esta dictado
-  alcance : no abre trabajo nuevo ni recorta el declarado
+partition "Tramo 6 - prueba" {
+  :Tester declara la prueba BLOQUEADA;
+  :No se sustituye por una lectura del codigo;
+  :Test Manager informa mision no cumplida, sin tasa que reportar;
 }
-
-class "Dos defectos nuevos, ambos Minor" as NEW {
-  defecto_1 : SAD F1 de la lente de gestion - recuento de rutas auditadas
-  defecto_2 : Test Evaluation Summary F2 de la lente tecnica - recuento del ledger
-  efecto : ninguno sobre criterio de salida; ambos con dueno y remedio escritos
+partition "Puerta - revision de iteracion por cuatro lentes" {
+  :Reviewer - 3 Major y 4 Minor tecnicos;
+  :Business Reviewer - sin hallazgo, con cinco candidatos descartados;
+  :Management Reviewer - 1 Major y 2 Minor de gestion;
+  :Code Reviewer - 5 Major y 4 Minor sobre PR 1;
+  :ReviewCoordinator - LCA requiere otra iteracion;
 }
-
-I1 --> I11
-I2 --> I11
-I3 --> I11
-I4 --> I11
-I5 --> I11
-I6 --> I11
-I7 --> I11
-I8 --> I11
-I9 --> I11
-I10 --> I11
-I11 --> IA
-I11 --> NEW
-
-note right of I5
-  El barrido de las tablas de resumen era la mitad del item:
-  corregir una celda y dejar el resto era repetir el defecto
-  en otro sitio. Se barrieron, y el barrido dejo a la vista
-  un recuento equivocado que la lente de gestion registro
-  como Minor nuevo sobre la misma tabla.
-end note
-
-note bottom of NEW
-  Que una pasada de correccion produzca defectos vecinos
-  es el hecho de esta fase, no una sorpresa: es la razon
-  por la que Inception necesito cuatro iteraciones para
-  el mismo objetivo. Ninguno de los dos nuevos toca alcance.
-end note
+:Stakeholder no sanciona y ordena corregir todo antes de volver a pedir;
+stop
 @enduml
 ```
 
 | # | Ítem planificado | Veredicto | Evidencia |
 |---|---|---|---|
-| 1 | Un solo roadmap y un solo plan fino, una sola numeración; la escala del Risk List sin cifra de iteraciones | **Cumplido** | El plan contiene una única sección «Roadmap grueso» —nueve iteraciones— y una única «Iteración en curso — Inception iteración 4», con once ítems numerados 01 a 11 que el Gantt y la tabla comparten. No queda el roadmap de siete ni el de ocho, ni el plan fino de It-2 ni el de It-3. `Iteration Plan#F2` de la lente técnica y `Risk List#F2` cerrados por su lente |
-| 2 | Cabecera de objetivos contra el ledger de esta revisión, y preservación enunciada como criterio | **Cumplido** | La tabla de cabecera nombra seis claves con su ítem y su criterio de salida; O2 enuncia el objetivo de no apoyar la preservación en el registro y E4 lo convierte en propiedad verificable. `Iteration Plan#F2` de la lente de gestión cerrado por su lente |
-| 3 | Development Case en vigor | **Cumplido** | Solo deltas; seis OPTIONAL evaluados; sin delta pedido. `Development Case#F1` cerrado con su evento de resolución |
-| 4 | Baseline de requisitos sostenido sin reescritura | **Cumplido** | Vision, Use-Case Model y Supplementary Specification en pie, cubriendo los 12 FR; ninguna lente registra defecto sobre ellos |
-| 5 | Fila de fichar conforme a ADR-004 y barrido de las tablas de resumen | **Cumplido** | La celda «Operación de fichar» de «Size and Performance» describe una sola escritura con el índice único que resuelve el reintento sin segunda pasada; la fila Rendimiento de «Quality», la de atomicidad y el párrafo siguiente dicen lo mismo. `SAD#F5` cerrado por la lente técnica. El barrido dejó a la vista un recuento equivocado en otra celda, registrado como Minor y corregible sin reabrir el hito |
-| 6 | Entorno de build sostenido y en verde | **Cumplido** | CI del proyecto, `.github/workflows/ci.yml`, run 47153986755, `success`, rama `main`, commit `a7ea815c`, concluido 2026-12-03T16:44:06Z. Comprobado con `scm_get_build_status` en el cierre de esta iteración |
-| 7 | Test Evaluation Summary con anclaje vigente y cita de CI no vencida | **Cumplido** | El criterio de entrada se ancla en la propiedad del componente y en la decisión que la fija —ADR-004, `SS-F-08`— y remite a la CI del proyecto sin fijar el identificador de una ejecución. `Test Evaluation Summary#F1` cerrado; se registra un Minor nuevo sobre la misma sección, sin efecto sobre ningún criterio de entrada |
-| 8 | Estrategia de despliegue sostenida | **Cumplido** | `docs/DEPLOYMENT_STRATEGY.md` existe y sostiene la topología declarada; Keycloak no aparece como nodo en la nube que el equipo instale (CON-005) |
-| 9 | Estrategia de ramas sostenida | **Cumplido** | `docs/BRANCHING_STRATEGY.md`; cero pull requests abiertos |
-| 10 | Gestión de Change Request | **Cumplido** | Ledger sin ninguna Change Request abierta; la ausencia es la correcta, porque los defectos de esta fase son corrección de contenido sobre artefactos sin etiquetar |
-| 11 | Revisión de hito LCO — cuarta solicitud de sanción | **Cumplido, con sanción concedida** | Veredicto «LCO: no se requiere otra iteración», 5 de 5 criterios, 0 Critical y 0 Major; el stakeholder concedió la sanción de avance con los dos Minor enunciados en la pregunta |
+| 1 | Elaboration Planning: roadmap con Construction baselined, plan fino y reapreciación del Risk List | **Cumplido** | Roadmap de nueve iteraciones con Construction baselined y un solo plan fino; Risk List con R006 y R007 retirados y R009 y R010 levantados |
+| 2 | Especificación de los diez casos de uso contra los requisitos ya declarados | **Cumplido** | Use-Case Model con diez casos trazados a doce FR; ninguna lente registra alcance añadido |
+| 3 | Detalle de casos de uso y umbrales de los NFR | **Cumplido** | Supplementary Specification: los tres NFR medibles sin inventar cifra, `SS-U-13` y `SS-U-15` redactados como techo de verificación |
+| 4 | Storyboard de los casos de uso | **Cumplido** | Sin hallazgo de ninguna lente sobre el Use-Case Model por esta sección |
+| 5 | Architecture Baseline y corrección del recuento de rutas auditadas | **Cumplido** | `Software Architecture Document#F1` cerrado por la lente de gestión releyendo el contenido: la fila de atomicidad dice «las cinco rutas auditadas» y la tabla las nombra una a una |
+| 6 | Clases de análisis y Design Model con las dos formas de auditoría y el instante sin ambigüedad | **Cumplido con un defecto de traza** | Las dos formas de auditoría en `CLS-027`, `CLS-028` y `CLS-029` con la firma que impide escribir valor anterior donde NFR-003 no lo pide; queda `Design Model#F1`, la fila `INT-011` con tres orígenes y una arista |
+| 7 | Persistencia de las cinco clases de entidad como sección del Design Model | **Cumplido** | Las cinco clases de entidad persistidas; `DateTimeOffset` a `timestamptz` y la columna `fecha_local` denormalizada justificada por la inmutabilidad de `date_trunc` con zona |
+| 8 | Boundary classes y mapa de navegación | **Cumplido** | Sin hallazgo sobre la sección de la capa de frontera; su incumplimiento en el código está registrado como `Implementation Model#F2` |
+| 9 | Development Case y contrato de contribución | **Cumplido** | Development Case con los dieciséis CORE, ningún OPTIONAL disparado y los dos roles sin trabajo fundados en hechos del alcance; `docs/CONTRIBUTING.md` en el repositorio |
+| 10 | Arquitectura ejecutable contra los sustitutos | **Cumplido como entrega, no como incremento** | PR #1 existe con el prototipo arquitectónico y el Code Reviewer lo revisó; no está integrado y no se ejecuta |
+| 11 | Revisión de código de los mecanismos arquitectónicos | **Cumplido** | `Disposición: changes requested` con 5 Major y 4 Minor, cada uno con clave, criterio y remediación |
+| 12 | Architecture Baseline Gate | **Cumplido** | El Software Architect no declaró baselined el documento con la prueba bloqueada, que es la postura correcta |
+| 13 | Architecture Build y **arnés de prueba** | **NO CUMPLIDO — el defecto que detiene la fase** | La rama de integración no registra ejecución de CI; no hay proyecto bajo `tests/`; el emisor OIDC de prueba y el directorio de prueba no existen en el árbol integrado. CR #3 abierta |
+| 14 | Test Evaluation Summary sin recuento del ledger ajeno ni relato de sus propias ediciones | **Parcialmente cumplido** | Dos de las tres cosas que la recomendación ordenaba se hicieron; persiste `Test Evaluation Summary#F2`, la frase «Las otras catorce filas se sostienen sin cambio» |
+| 15 | Casos de prueba, con los cuatro de AC-005 por separado y la noche del cambio de hora | **Cumplido** | 57 casos con su `Traces From` poblado; las cuatro propiedades de AC-005 en casos distintos; queda `Test Case#F1`, la arista `Tests` de AC-001 sin registrar |
+| 16 | Ejecución de la prueba de arquitectura contra los sustitutos | **NO CUMPLIDO — bloqueado, y declarado como tal** | El Test Evaluation Summary declara «Misión no cumplida» y funda el veredicto en tres hechos comprobados del entorno, sin sustituir la ejecución por una lectura del código |
+| 17 | Ideas de prueba y análisis de cobertura | **Cumplido** | Sin hallazgo; el Test Case cubre los quince requisitos con su objeto de prueba |
+| 18 | Topología de despliegue como sección del SAD | **Cumplido** | Keycloak no aparece como nodo que el equipo instale (CON-005); su lugar es la red corporativa operada por Infraestructura |
+| 19 | Línea base de arquitectura — primera etiqueta del proyecto | **NO CUMPLIDO** | No existe la etiqueta; depende de la integración, que es el ítem 5 del plan de It-2 |
+| 20 | Change Control | **Cumplido** | Cinco CR abiertas con severidad declarada por quien abre y prioridad asignada solo por el CCM; ninguna cerrada al aprobarla |
+| 21 | Revisión de iteración Elaboration It-1 | **Cumplido** | Cuatro lentes ejecutaron; el veredicto consta como del ReviewCoordinator y la sanción de LCA **no** se solicitó, que era el criterio E13 |
 
 ### Las varianzas de esta iteración, con su causa y el ajuste que fuerzan
 
-Una varianza registrada sin su corrección queda abierta para los revisores de la iteración siguiente. Se escriben juntas, y cada una nombra el ajuste que ya está aplicado en el plan de Elaboration It-1.
+Una varianza registrada sin su corrección queda abierta para los revisores de la iteración siguiente. Se escriben juntas, y cada una nombra el ajuste ya aplicado en el plan de Elaboration It-2.
 
-| # | Lo que el plan decía | Lo que ocurrió | Causa raíz | Ajuste que fuerza en Elaboration It-1 |
+| # | Lo que el plan decía | Lo que ocurrió | Causa raíz | Ajuste que fuerza en Elaboration It-2 |
 |---|---|---|---|---|
-| V1 | El ítem 5 corrige una celda y barre las tablas de resumen contra la decisión que cada una resume | El barrido corrigió la contradicción de ADR-004 y **produjo por su cuenta** un recuento equivocado en la fila de atomicidad: seis rutas auditadas donde `NFR-003` nombra cinco. La lente de gestión lo registró como `SAD#F1`, Minor | Reescribir una tabla dentro de un documento que se lee entero mueve el defecto de sitio: la celda corregida quedó bien y la vecina quedó peor. Es el mismo mecanismo que en las tres iteraciones anteriores | La corrección entra como primer ítem de rework de Elaboration It-1, antes de que el Designer dimensione la cobertura de rastro sobre un recuento equivocado. **Ajuste de práctica del rol:** un barrido no se declara terminado por haber recorrido las tablas, sino por contrastar cada celda que cuenta rutas o elementos contra el requisito que la sostiene. Aplicado ya en la comprobación de esta iteración |
-| V2 | Corregir el plan no produce defectos nuevos, porque sus dos ítems se corrigen sobre su propia escritura antes de que nadie los consuma | Cierto para el plan: sus cuatro claves se cerraron y ninguna se re-registró. Falso para el informe de prueba, que en su corrección de `Test Evaluation Summary#F1` introdujo un recuento del ledger y un relato de su propia corrección: `Test Evaluation Summary#F2`, Minor | La corrección de un anclaje vencido se hizo añadiendo texto que cuenta el estado de un registro ajeno, que es la clase que el Development Case describe en su comprobación previa a persistir | Entra como segundo ítem de rework de Elaboration It-1. **Ajuste de práctica:** la comprobación previa a persistir del Development Case se aplica a toda sección que se reescriba, incluida la que se reescribe para corregir otra cosa |
-| V3 | El plan no preveía una cuarta iteración de Inception cuando se escribió el de It-1 | La fase necesitó cuatro iteraciones para el mismo objetivo, y la cuarta la compró el cierre de dos Major de lectura | Cada ronda de corrección sobre documentos que se leen enteros produce defectos vecinos, y cada ronda exige su propia solicitud de sanción. La causa es de lectura, no de contenido: el alcance no se movió | El roadmap de nueve iteraciones —techo de la regla 6 ± 3— se sostiene y no se amplía. **Si Elaboration necesitara una tercera iteración por defectos vecinos y no por riesgo, el examen pasa a ser por qué el baseline no converge, no otra iteración indefinida.** El recurso ante el retraso sigue siendo otra iteración; nunca alcance recortado ni un tope de gasto |
-| V4 | El plan asignaba a esta iteración el cierre de la fase | Cierra con la sanción concedida y dos Minor abiertos sobre dos artefactos del baseline | Los dos Minor son, por definición del proceso, defectos que se quedan dentro de su artefacto: no los consume ningún rol para construir y de ellos no depende ningún criterio de salida | Elaboration It-1 los corrige en el turno siguiente de su dueño, el SAD primero por orden de consumo. **Ninguno se corrige reabriendo el hito ni volviendo a sancionar la fase** |
-| V5 | Las cifras de gasto de esta iteración no existían al escribir el plan, y el plan no pronosticó ninguna | El sistema midió la iteración: 13 728 122 tokens y 0:25:31.6 de trabajo de agente, y 1:28:01.4 de espera del stakeholder | CON-009 prohíbe fijar un tope y el plan no inventó una cifra; el sistema mide y reporta, y el plan no la convierte en velocidad | La fase Inception cierra con gasto medido, y desde ahora Elaboration puede pronosticarse desde una fase cerrada en lugar de desde una asunción. **El pronóstico se hace en el Iteration Plan de Elaboration It-1, no aquí**, y no fija ningún tope |
+| V1 | El ítem 13 produce el arnés y el ítem 16 ejecuta la prueba sobre él | El arnés no se levantó y la prueba no ejecutó nada: cero ejecuciones sobre el producto | **El arnés colgaba de la puerta de código.** El ítem 13 dependía del ítem 12 —el gate del arquitecto—, y el gate pasa por la revisión de código, que respondió con cambios solicitados. Una revisión con hallazgos dejaba el arnés sin levantar y la prueba sin nada que correr | **El arnés deja de colgar de la puerta de código**: es un tramo que corre en paralelo con la corrección de los defectos de código, no después de ella. Es el ítem 2 del plan de It-2 y no depende del ítem 6 |
+| V2 | El plan pronosticó 33 M tokens, anclado en la fase cerrada | La iteración consumió **96 735 222 tokens**: 2,9 veces el pronóstico y 7,0 veces el ancla | La superficie de artefacto viva pasó de 455 723 a 1 016 729 caracteres, y cada hallazgo obliga a su dueño a releer un artefacto entero —el Review Record solo son 184 523 caracteres—. El coste de este sistema escala con la superficie releída, no con el código emitido | **El pronóstico de It-2 se apoya en el actual de It-1 y no en el ancla de Inception**, porque el hecho ya desmintió el ancla. No se fija tope: CON-009 lo prohíbe y el desvío no autoriza recortar alcance |
+| V3 | El plan declaraba que ni él ni el SAD tendrían dos listas de criterios de hito | El plan declaró cinco criterios de LCA y el SAD seis, y dos de estos —credibilidad del plan de Construction y gasto real frente al planificado— no tenían dueño ni evidencia en ningún artefacto | Una lista de criterios de hito escrita en dos documentos deriva: cada uno cuenta lo que su autor recuerda, y el criterio que nadie posee no se verifica | **Una sola lista de seis criterios con dueño y evidencia**, en el plan, y el SAD verifica contra ella sin declarar criterios propios. Los dos huérfanos entran como LCA-5 y LCA-6, y LCA-6 es el criterio que esta evaluación satisface |
+| V4 | La revisión de iteración encontraría defectos de contenido en los artefactos del baseline | Encontró además **nueve Major y diez Minor**, de los cuales siete Major son divergencia entre el código entregado y el diseño ya decidido | La puerta de código revisó el incremento antes que la arquitectura: el prototipo se escribió sobre un diseño que la revisión de esta misma iteración todavía estaba fijando | **El dictamen de arquitectura va primero** en el plan de It-2 —ítem 1— porque mientras el nivel de permiso se resuelva desde una cabecera que escribe el cliente, ninguna observación sobre las cinco rutas auditadas significa nada |
+| V5 | Las cuatro lentes cerrarían los dos Minor que el hito LCO dejó abiertos | `Software Architecture Document#F1` se cerró releyendo el contenido. `Test Evaluation Summary#F2` **persiste**, con una de sus tres correcciones hecha y una frase que relata la edición anterior del propio documento | Corregir un documento que se lee entero mueve el defecto de sitio: la corrección de un ancla vencido se hizo añadiendo texto que relata el estado anterior | Entra como ítem del ledger de It-2 con su dueño —Test Manager—. **Ajuste de práctica:** la comprobación previa a persistir se aplica a toda sección que se reescriba, incluida la que se reescribe para corregir otra cosa |
+| V6 | El stakeholder sancionaría el avance sobre la evidencia de la iteración | **No sancionó**, y ordenó corregir todo —Major y Minor— antes de volver a pedir el paso a otra fase | El criterio de la fase —la arquitectura ejecutándose— no se cumplía, y la sanción no es una formalidad que se concede sobre un baseline en estado `changes requested` | **It-2 no pide la sanción hasta que el ledger esté cerrado**, Major y Minor, porque el stakeholder ordenó los dos. Los diez Minor se tratan como trabajo obligatorio de It-2 y no como cola diferible |
 
 ```plantuml
 @startuml
-title Varianza entre lo comprometido y lo ocurrido en Inception iteracion 4 — causa y ajuste
+title Varianza entre lo comprometido y lo ocurrido en Elaboracion iteracion 1 - causa y ajuste
 hide empty members
 skinparam shadowing false
 skinparam packageStyle rectangle
 skinparam noteBackgroundColor #FFFBE6
 
-class "PLAN — once items, dos de ellos del Project Manager\nsobre su propio documento" as P {
-  claves_atendidas : Iteration Plan F2 en sus dos lentes, SAD F5,
-                     Test Evaluation Summary F1, Risk List F2, Development Case F1
-  afirmado : corregir sobre la propia escritura, con barrido donde el defecto es una clase
-  no_previsto : ningun defecto nuevo, porque los dos items del plan se
-                corrigen antes de que nadie los consuma
+class "PLAN - 21 items, con el arnes como item 13\ny la prueba como 16" as P {
+  afirmado : la arquitectura se ejecutara contra los sustitutos
+  afirmado2 : los cuatro Significant quedaran ejercidos
+  afirmado3 : 33 M tokens, anclados en la fase cerrada
 }
 
-class "HECHO — los cinco criterios de salida se cumplen\ny se registran dos defectos nuevos" as H {
-  cerradas : las seis claves que el plan atendia, por su lente emisora
-  nuevas : SAD F1 (lente de gestion, Minor), Test Evaluation Summary F2 (lente tecnica, Minor)
-  veredicto : GO - 5 de 5, 0 Critical, 0 Major
-  sancion : concedida
+class "HECHO - cero ejecuciones, 96,7 M tokens,\nnueve Major y diez Minor abiertos" as H {
+  ejecutado : ningun escenario de producto
+  integrado : el arbol sigue siendo el de main
+  arnes : ninguna de las tres piezas en pie
+  gasto : 2,9x el pronostico
+  veredicto : LCA requiere otra iteracion
+  sancion : negada, con orden de corregir todo
 }
 
 class "VARIACION" as V {
-  clase : la prediccion de cero defectos nuevos fallo en dos de siete documentos tocados
-  causa_raiz : reescribir una tabla o un anclaje dentro de un documento que se lee entero mueve el defecto de sitio
-  efecto : dos Minor, ninguno sobre criterio de salida, ambos con dueno y remedio
+  clase : el plan se ejecuto y el incremento no se produjo
+  causa_1 : el arnes colgaba de la puerta de codigo
+  causa_2 : el coste escala con la superficie releida, no con el codigo
+  causa_3 : dos listas de criterios de hito en dos documentos
+  causa_4 : el codigo se reviso antes de que la arquitectura quedara fija
 }
 
-class "AJUSTE QUE GOBIERNA Elaboration It-1" as A {
-  regla_1 : un barrido termina contrastando cada celda que cuenta rutas o elementos
-            contra el requisito que la sostiene, no por haber recorrido las tablas
-  regla_2 : la comprobacion previa a persistir se aplica a toda seccion reescrita,
-            incluida la que se reescribe para corregir otra cosa
-  regla_3 : los dos Minor se corrigen en el turno de su dueno, el SAD primero por consumo
-  limite : si una tercera iteracion de Elaboration viniera de defectos vecinos
-           y no de riesgo, el examen es la convergencia del baseline
+class "AJUSTE QUE GOBIERNA Elaboration It-2" as A {
+  regla_1 : el arnes en paralelo con la correccion, nunca detras de ella
+  regla_2 : el pronostico se apoya en el actual de It-1, sin tope y sin recorte
+  regla_3 : una sola lista de seis criterios de LCA, con dueno y evidencia
+  regla_4 : el dictamen de arquitectura primero
+  regla_5 : los diez Minor se corrigen tambien - los ordeno el stakeholder
+  limite : el retraso se absorbe con otra iteracion, nunca con alcance recortado
 }
 
 P --> V
@@ -229,202 +228,119 @@ H --> V
 V --> A
 
 note right of H
-  Que la fase cierre con dos Minor abiertos no retrasa
-  Elaboration: el Minor no retiene la puerta, y el
-  stakeholder sanciono con los dos a la vista.
+  Que el plan se ejecute entero y el incremento no exista
+  no es una contradiccion: los items posteriores no
+  encontraron lo que los anteriores debian haber dejado.
 end note
 
 note bottom of A
-  Ningun ajuste recorta ni aplaza alcance declarado,
-  que es la condicion de la aceptacion de riesgos de
-  STK-001 y lo que CON-009 prohibe.
+  Ningun ajuste recorta ni aplaza alcance declarado, que es
+  la condicion de la aceptacion de riesgos de STK-001 y lo
+  que CON-009 prohibe.
 end note
 @enduml
 ```
-
-### Lo comprometido frente a lo ocurrido, objetivo por objetivo
-
-| Objetivo del plan de It-4 | Comprometido | Ocurrido | Veredicto |
-|---|---|---|---|
-| O1 — corregir sobre su propia escritura los defectos que la revisión alcanza sobre el plan | Un solo roadmap, un solo plan fino, una sola numeración que diagrama y tabla comparten | Una única sección de roadmap —nueve iteraciones— y una única de plan fino —It-4—; once ítems numerados 01 a 11 compartidos por el Gantt y la tabla | **Cumplido** — `Iteration Plan#F2` de la lente técnica, cerrado |
-| O2 — asignar ítem y criterio a toda clave del ledger y no apoyar en él ninguna declaración de preservación | Tabla de cabecera por clave contra el ledger vigente; preservación como criterio | Seis claves con ítem y criterio; O2 como objetivo y E4 como propiedad verificable | **Cumplido** — `Iteration Plan#F2` de la lente de gestión, cerrado |
-| O3 — corregir la contradicción entre una tabla de resumen del SAD y la decisión que resume, y barrer las demás | Barrido de todas las tablas de resumen contra su decisión | La contradicción de ADR-004 está corregida y el barrido hecho; el barrido dejó a la vista un recuento equivocado en otra celda, registrado como Minor | **Cumplido, con rework remanente** — `SAD#F5` cerrado; `SAD#F1` (Minor) abierto con dueño |
-| O4 — sostener build, ramas, despliegue y control de cambios sobre el baseline | CI en verde, las dos estrategias, el ledger de Change Request | CI en verde sobre `main`; `docs/BRANCHING_STRATEGY.md` y `docs/DEPLOYMENT_STRATEGY.md` en pie; cero pull requests abiertos; ledger de Change Request sin entradas abiertas | **Cumplido** |
-| O5 — volver a someter la sanción de hito sobre la evidencia de esta iteración | Solicitud por el Management Reviewer; el veredicto lo emite el ReviewCoordinator | Solicitada y **concedida**; el veredicto es «LCO: no se requiere otra iteración» | **Cumplido, con sanción** |
-
-### Los dos relojes medidos
-
-```plantuml
-@startuml
-title Medido en Inception iteracion 3 — la cifra, su reloj y la decision que habilita
-hide empty members
-skinparam classAttributeIconSize 0
-skinparam shadowing false
-skinparam classFontStyle bold
-skinparam packageStyle rectangle
-
-package "Reloj 1 — trabajo de agente: tokens y tiempo medido" {
-  class "Gasto de tokens\n19 141 612" as T1 {
-    decision : registrar el gasto de una fase que no cierra
-    lectura : por debajo de las dos iteraciones anteriores
-    prohibido : convertirlo en tope — CON-009
-  }
-  class "Tiempo de agente\n0:33:25" as T2 {
-    decision : comparar la cadena de artefactos con la cola, sin sumarlas
-  }
-  class "Superficie de artefacto\n11 artefactos · 466 640 caracteres" as T3 {
-    decision : es el coste dominante de este sistema;
-               una superficie que crece sin cerrar fase es un hito atascado
-    lectura : el Review Record paso de 34 000 a 127 000 caracteres en una iteracion
-  }
-}
-
-package "Reloj 2 — cola humana: dias de espera, nunca trabajo" {
-  class "Espera del stakeholder\n0:22:54" as H1 {
-    decision : dimensionar la unica puerta que el proyecto no controla
-    no_incluye : el gate de aprobacion de fin de iteracion, no medido
-  }
-  class "Interacciones del stakeholder\n18" as I1 {
-    decision : cada decision pedida es una cola y una exposicion a R003
-  }
-  class "Invocaciones de agente\n17" as I2 {
-    decision : distinguir el trabajo del numero de llamadas
-  }
-}
-
-package "Lo que NO se mide aqui, y por que" {
-  class "Velocidad por iteracion\nninguna" as NO1 {
-    razon : el sistema no la registra y ninguna fase ha cerrado
-  }
-  class "Tasa de exito de prueba\nninguna" as NO2 {
-    razon : cero ejecuciones de producto — una tasa sobre cero es una ausencia
-  }
-  class "Persona-semana · persona-dia\nninguna" as NO3 {
-    razon : unidad que este sistema no produce
-  }
-}
-
-T1 -[hidden]- T2
-T2 -[hidden]- T3
-H1 -[hidden]- I1
-I1 -[hidden]- I2
-
-note bottom of H1
-  Los dos relojes se reportan en paralelo y nunca se suman:
-  0:33:25 es trabajo y 0:22:54 es espera. Su suma no
-  describe ni el coste ni la duracion.
-end note
-
-note bottom of T3
-  Con la fase sin cerrar tras tres iteraciones, el crecimiento
-  de la superficie de revision es la senal a vigilar: cada
-  ronda relee mas y produce defectos vecinos.
-end note
-@enduml
-```
-
-| Medida | Valor medido | Reloj | Qué decisión habilita |
-|---|---|---|---|
-| Gasto de tokens | 19 141 612 | trabajo de agente | Registrar el gasto de una iteración de una fase que no cierra. **No es un pronóstico**: la primera fase que cierre aportará la cifra de la que pronosticar, y CON-009 prohíbe que el equipo fije un tope |
-| Tiempo de agente | 0:33:25.1734525 | trabajo de agente | Comparar el reloj de la cadena de artefactos con el de la cola humana, sin sumarlos |
-| Espera del stakeholder | 0:22:54.4550499 | cola humana | Dimensionar la única puerta que el proyecto no controla. Excluye el gate de aprobación de fin de iteración, que no se ha medido |
-| Artefactos persistidos | 11 · 466 640 caracteres | superficie | Medir la superficie viva que cada fase relee: es el coste dominante de este sistema. El Review Record creció de 34 000 a 126 937 caracteres en una iteración |
-| Invocaciones de agente | 17 | trabajo de agente | Distinguir el trabajo del número de llamadas. No es una medida de esfuerzo y no se usa como tal |
-| Interacciones del stakeholder | 18 | cola humana | Contar cuántas decisiones se le piden por iteración; cada una es una cola y una exposición a R003 |
-
-**Lo que se lee de las dos cifras juntas.** La espera del stakeholder y el trabajo de agente están ahora en el mismo orden de magnitud, y no es una anomalía: la puerta de sanción de hito es la única transición que abre la fase y se ha cruzado tres veces sin concederse. La consecuencia para la planificación no es añadir agentes ni paralelismo —eso multiplicaría el gasto sin acortar la espera—: es llegar a la puerta con el ledger sin Major abiertos.
-
-**Lo que no se reporta, y por qué.** No se reporta velocidad por iteración —el sistema no la registra y ninguna fase ha cerrado—, ni tasa de éxito de prueba —el esfuerzo de prueba de esta iteración no ejecutó nada del producto, y una tasa sobre cero ejecuciones es una ausencia, no un cero—, ni ningún tamaño de trabajo en persona-semana, persona-día o puntos: esa unidad no la produce este sistema, y el plan fino de esta iteración no lleva tamaño en ningún ítem.
 
 ## Use Cases and Scenarios Implemented
-**Ningún caso de uso se ha implementado en esta iteración, y ningún escenario se ha ejecutado.** Inception no produce un ejecutable: su incremento es el baseline de requisitos, la lista de riesgos clasificada y la arquitectura candidata. Declarar implementado o verificado algo aquí sería declarar verificado lo que nadie ha ejecutado.
 
-Lo que sí se movió es la **coherencia de la arquitectura** contra los diez casos de uso que realiza: el barrido de las tablas de resumen del SAD dejó la ruta de fichar describiendo una sola escritura, que es lo que UC-001, UC-004 y UC-009 necesitan para especificarse en Elaboration sobre una decisión estable. Ningún caso de uso cambió su flujo, su precondición ni su postcondición en esta iteración, y ninguno se reespecificó.
+**Tres casos de uso se especificaron y se prepararon para ejecutarse; ninguno se ejecutó.** La diferencia importa y no se disimula: la especificación es el trabajo de requisitos y existe; la ejecución es el criterio de la fase y no ocurrió.
 
-| Caso de uso | Origen | Especificado | Traza hacia el componente que lo realiza | Implementado |
+| Caso de uso | Origen | Especificado | Traza hacia el componente que lo realiza | Ejecutado contra los sustitutos |
 |---|---|---|---|---|
-| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | Sí, desde It-1 | COMP-004, arista sin marca de sospecha | No |
-| UC-002 Leer Noticias | FR-004, FR-012 | No; se especifica en Elaboration It-1 | Sin marca de sospecha | No |
-| UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | Sí, desde It-1 | Sin marca de sospecha; es caso significativo de Elaboration It-1 | No |
-| UC-004 Consultar Fichajes — 2 escenarios | FR-001 | Sí, desde It-1 | COMP-004, sin marca de sospecha | No |
-| UC-005 Publicar Noticia | FR-005, FR-008 | No; se especifica en Elaboration It-1 | Sin marca de sospecha | No |
-| UC-006 Editar Noticia y su Destacado | FR-006, FR-008 | No; se especifica en Elaboration It-1 | Sin marca de sospecha | No |
-| UC-007 Despublicar Noticia | FR-007 | No; se especifica en Elaboration It-1 | Sin marca de sospecha | No |
-| UC-008 Exportar Informe Mensual en CSV | FR-002 | No; se especifica en Elaboration It-1 | COMP-004, sin marca de sospecha | No |
-| UC-009 Corregir o Insertar un Fichaje | FR-003 | Sí, desde It-1 | COMP-004, sin marca de sospecha; caso significativo de Elaboration It-1 | No |
-| UC-010 Asignar la Categoría de un Trabajador | FR-010 | No; se especifica en Elaboration It-1 | Sin marca de sospecha | No |
+| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | Sí | COMP-004, arista `Realizes` en sospecha (`Use-Case Model#F2`) | **No** — bloqueado por el arnés |
+| UC-002 Leer Noticias | FR-004, FR-012 | Sí | COMP-005, arista en sospecha (`Use-Case Model#F2`) | No — es de Construction It-1 |
+| UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | Sí | COMP-003, arista en sospecha (`Use-Case Model#F2`) | **No** — bloqueado por el arnés |
+| UC-004 Consultar Fichajes | FR-001 | Sí | COMP-004, arista en sospecha | No — es de Construction It-1 |
+| UC-005 Publicar Noticia | FR-005, FR-008 | Sí | COMP-005, arista en sospecha | No — es de Construction It-1 |
+| UC-006 Editar Noticia y su Destacado | FR-006, FR-008 | Sí | COMP-005, arista en sospecha | No — es de Construction It-1 |
+| UC-007 Despublicar Noticia | FR-007 | Sí | COMP-005, arista en sospecha | No — es de Construction It-1 |
+| UC-008 Exportar Informe Mensual en CSV | FR-002 | Sí | COMP-004, arista en sospecha | No — es de Construction It-2 |
+| UC-009 Corregir o Insertar un Fichaje | FR-003 | Sí | COMP-004, arista en sospecha (`Use-Case Model#F2`) | **No** — bloqueado por el arnés |
+| UC-010 Asignar la Categoría de un Trabajador | FR-010 | Sí | COMP-003, arista en sospecha (`Use-Case Model#F2`) | No — es de Construction It-1 |
 
-**Ningún caso de uso entra ni sale de la selección por causa de esta iteración.** La selección de Elaboration It-1 —UC-001, UC-003 y UC-009 por significación arquitectónica, con UC-004 especificado por sus dos escenarios— no cambia: los dos Minor abiertos son de contenido documental, no tocan un requisito, un flujo, una precondición ni una postcondición de caso de uso alguno, y por tanto no mueven la frontera entre esta fase y Elaboration.
+**Los tres casos de uso arquitectónicamente significativos —UC-001, UC-003 y UC-009— están especificados y no ejecutados.** Es exactamente la frontera que esta iteración no cruzó: la especificación es de esta fase y se hizo; la ejecución es lo que el criterio de la fase exige y no ocurrió. El plan no cambia la selección: siguen siendo los tres que deciden la estructura, y son los tres que It-2 debe ejecutar.
 
-**Los cinco criterios de aceptación quedan sin verificar, y cada uno tiene su iteración.** AC-001 y AC-005 en Elaboration It-1 y repetidos en cada iteración; AC-002 en Construction It-1; AC-003 en Elaboration It-1 contra el directorio sustituto y en el PR con empleado real; AC-004 en Construction It-2 y en el PR. Ninguno queda huérfano y ninguno se declara verificado en Inception: el incremento de la fase es el baseline sobre el que las iteraciones siguientes verifican.
+**Un caso de uso se adelantó sobre el plan, y está registrado como defecto.** `Implementation Model#F9` — Minor de la lente de código— anota que UC-010 se implementó cuando el plan lo sitúa en Construction It-1. El hallazgo no reabre la asignación de casos de uso a iteraciones: registra que el código entregado contiene trabajo de una fase posterior, y su dueño lo resuelve en su siguiente turno. Es la única violación de la frontera de fase que la revisión encontró.
+
+**Los cinco criterios de aceptación siguen sin verificarse, y es correcto.** AC-001, AC-003 y AC-005 se iban a verificar aquí contra sustitutos y no se verificaron; su repetición en el PR con empleado real sigue en pie. AC-002 y AC-004 no son de esta fase. **Ninguno se declara verificado, y este documento no compensa la ausencia con una lectura del código.**
 
 ## Results Relative to Evaluation Criteria
-Una línea por criterio de salida que el Iteration Plan de esta iteración declaró, cada una apuntando al artefacto o al resultado que la evidencia. Catorce criterios: catorce cumplidos, ninguno no cumplido y ninguno sin abordar.
+
+Una línea por cada criterio de salida que el Iteration Plan de esta iteración declaró. Trece criterios: **cinco cumplidos, ocho no cumplidos**, ninguno sin abordar.
 
 | # | Criterio de salida | Resultado | Evidencia |
 |---|---|---|---|
-| E1 | El Development Case declara solo deltas, con los seis disparadores OPTIONAL evaluados contra su condición y Business Modeling inactiva fundada en los hechos del alcance | **Cumplido** | Development Case: «Tailoring Overview» y «Roles and Ownership» declaran que reasignar, suprimir o fusionar sería redefinición; los seis OPTIONAL evaluados uno a uno, ninguno disparado; `business-process-led = false` y `real-time-system = false` con su fundamento. Verificado por las lentes técnica, de negocio y de gestión |
-| E2 | Vision, Use-Case Model y Supplementary Specification siguen cubriendo los 12 requisitos declarados y ningún defecto de esta revisión los alcanza | **Cumplido** | Los 12 FR con caso de uso que los refina; la lente de negocio releyó hoy el anclaje de CON-021 y CON-022 en UC-001 pasos 3 y 4 y rama A1, y sobrevive; ninguna de las dieciséis claves del hito se registró sobre estos tres artefactos |
-| E3 | Existe un solo roadmap, un solo plan fino vigente y una sola numeración de ítems, y la tabla de cabecera cita esa numeración | **Cumplido** | Iteration Plan: una sola sección «Roadmap grueso — nueve iteraciones» y una sola «Iteración en curso — Inception iteración 4», con once ítems 01 a 11 que el Gantt y la tabla comparten literalmente. No queda el roadmap de siete, ni el de ocho, ni los planes finos de It-2 e It-3. `Iteration Plan#F2` de la lente técnica cerrado por su lente |
-| E4 | Toda clave del ledger tiene ítem y criterio de salida, y ninguna afirmación del plan apoya una declaración de preservación en él | **Cumplido** | Tabla de cabecera con seis claves, cada una con su ítem y su criterio; O2 lo enuncia como objetivo y E4 como propiedad verificable. `Iteration Plan#F2` de la lente de gestión cerrado por su lente |
-| E5 | La escala de magnitud del Risk List se justifica sin reproducir el total de iteraciones, y R001 y R002 conservan identificador y magnitud | **Cumplido** | Risk Classification remite el total de iteraciones a su dueño; las ocho bandas recalculadas una a una por la lente de gestión y coincidentes; R001 9 y R002 6 intactos. `Risk List#F2` cerrado |
-| E6 | Ninguna tabla de resumen del SAD describe un comportamiento que una decisión del documento contradiga; la ruta de fichar escribe una sola vez conforme a ADR-004 | **Cumplido** | La celda «Operación de fichar» de «Size and Performance» describe una sola escritura —la marca, con el índice único que resuelve el reintento sin segunda pasada—; la fila Rendimiento de «Quality», la de atomicidad y el párrafo siguiente dicen lo mismo. `SAD#F5` cerrado por la lente técnica. El recuento equivocado de la fila de atomicidad es `SAD#F1` (Minor): no contradice ninguna decisión, cuenta mal una ruta |
-| E7 | El criterio de entrada del Test Evaluation Summary no da por pendiente nada ya confirmado y su referencia a la CI no queda vencida | **Cumplido** | El anclaje se hace en la propiedad del componente y en la decisión que la fija —ADR-004, `SS-F-08`—; las notas que daban por pendiente la confirmación no están; la cita remite al proyecto y no fija una ejecución. `Test Evaluation Summary#F1` cerrado por su lente |
-| E8 | Los riesgos siguen identificados y clasificados, y toda aceptación Significant consta con la concesión del stakeholder y su condición | **Cumplido** | Ocho riesgos; los cuatro Significant con la concesión por adelantado de STK-001, su condición —el tratamiento no recorta ni aplaza alcance— y su cita literal; ninguna aceptación es del equipo |
-| E9 | Existe entorno de build en la CI del proveedor SCM y está en verde | **Cumplido** | `.github/workflows/ci.yml`, run 47153986755, `success`, rama `main`, commit `a7ea815c`, concluido 2026-12-03T16:44:06Z. Comprobado con `scm_get_build_status` en este cierre |
-| E10 | Existen las estrategias de ramas y de despliegue, y el ledger de Change Request está abierto | **Cumplido** | `docs/BRANCHING_STRATEGY.md`, `docs/DEPLOYMENT_STRATEGY.md` y Change Request; cero pull requests abiertos, cero issues en el registro, ledger sin ninguna CR abierta — estado correcto porque los defectos de la fase son contenido sobre artefactos sin etiquetar |
-| E11 | Los 12 requisitos declarados tienen caso de uso que los refina, y las aristas de traza que un cambio de componente puso en revisión siguen sin marca de sospecha | **Cumplido** | Doce FR, diez UC, cada uno con su fila `Refines`; las cuatro aristas `Realizes` de COMP-004 —UC-001, UC-004, UC-008, UC-009— sin marca de sospecha; cobertura de traza del 100 % desde el nivel Business sobre 58 aristas |
-| E12 | Ningún riesgo se ha cerrado por decisión del equipo, y ningún ítem del plan declara un tamaño en una unidad que este sistema no mide | **Cumplido** | Ninguna banda elegida y ningún riesgo retirado en Inception: la fase no ejecuta el producto y no puede retirar la causa de ninguno. El plan fino no lleva tamaño en ningún ítem y el «1 day» de los diagramas está declarado como unidad de trazado del motor, no duración |
-| E13 | Ninguna aceptación de riesgo Significant o High es del equipo | **Cumplido** | Las cuatro aceptaciones Significant constan con la concesión de STK-001 en sus palabras y con su condición; R003 se acota con techo de 14 días de cola, sin estimación ni fecha proyectada |
-| E14 | La sanción de avance se ha vuelto a solicitar sobre la evidencia de esta iteración, y el veredicto consta como del ReviewCoordinator | **Cumplido** | Cuarta solicitud presentada por el Management Reviewer con el veredicto y los dos defectos abiertos dentro de la pregunta; stakeholder: **Yes**; veredicto del ReviewCoordinator: «LCO — no se requiere otra iteración» |
+| E1 | La arquitectura se ejecuta contra los sustitutos y sostiene UC-001, UC-003 y UC-009, con los tres recorriendo su camino completo en la prueba de arquitectura | **No cumplido** | El Test Evaluation Summary declara «Misión no cumplida»: la rama `iteration/E1` no registra ejecución de CI y el árbol integrado es el de `main`. Ningún escenario de producto se ejecutó |
+| E2 | El arnés está en pie y la CI del proyecto **ejecuta** la prueba: un proyecto de prueba por subsistema, un emisor OIDC de prueba y un directorio de prueba con huecos desde la primera ejecución | **No cumplido** | Ninguna de las tres piezas existe en el árbol integrado; la CI termina con éxito sin ejecutar prueba alguna al no haber proyecto bajo `tests/`. CR #3 abierta, `severity:major` |
+| E3 | Los cuatro riesgos Significant están ejercidos contra un escenario y ninguno se declara retirado | **No cumplido en la parte de ejecución; la segunda mitad se sostiene** | Ninguno de R001, R003, R004 y R005 se ejerció: los escenarios estaban escritos y el arnés no los podía correr. **Ninguno se declara retirado**, que es lo correcto: R004 y R005 tienen la causa fijada por CON-013, CON-014 y CON-021 |
+| E4 | R006 y R007 constan retirados en el Risk List con la cita de la sección y del artefacto que eliminó su causa, y no por decisión del equipo | **Cumplido** | El Risk List cita «Escritura, transacción y auditoría» regla 2 y «Instantes y zonas horarias» reglas 1 a 3 del SAD, más las clases de auditoría de `Portal.Audit` y la representación del instante en `Portal.Clockings`. La lente de gestión releyó el retiro y lo encontró fundado en el esquema |
+| E5 | Los diez casos de uso están especificados, cada uno contra un requisito declarado, y ninguno introduce alcance que un FR no declare | **Cumplido** | Diez casos trazados a los doce FR; el cuarto criterio de búsqueda del directorio está registrado como implementación obligatoria de CON-019 con su origen a la vista. La lente de negocio examinó cinco candidatos de alcance añadido y descartó los cinco con su razón escrita |
+| E6 | El Design Model fija las dos formas de auditoría sin campos opcionales compartidos, y la representación del instante sin ambigüedad con sus dos únicos puntos de conversión | **Cumplido** | `CLS-027`, `CLS-028` y `CLS-029` con la firma que impide escribir valor anterior donde NFR-003 no lo pide; `DateTimeOffset` a `timestamptz`, y la nota de que `InsertarSiNoExisteAsync` usa `ON CONFLICT DO NOTHING` sin designar la restricción |
+| E7 | Ninguna celda del SAD cuenta rutas o elementos sin coincidir con el requisito que la sostiene; en particular la fila de atomicidad enumera las cinco rutas de NFR-003 | **Cumplido** | La fila dice «las cinco rutas auditadas», la tabla «Las cinco rutas auditadas, nombradas una a una» tiene cinco filas y la nota del diagrama las repite. `Software Architecture Document#F1` cerrado por la lente que lo emitió, releyendo el contenido persistido |
+| E8 | El Test Evaluation Summary no cuenta los hallazgos del ledger ni relata sus propias ediciones, y conserva la propiedad que esas secciones enuncian | **No cumplido** | `Test Evaluation Summary#F2` persiste: de las tres oraciones que la recomendación ordenaba retirar, dos están hechas y «Las otras catorce filas se sostienen sin cambio» sigue en el documento, que es historia del artefacto y no su verdad actual |
+| E9 | Existe la primera etiqueta del proyecto como línea base de arquitectura, y el ledger de Change Request está abierto | **No cumplido en la etiqueta; cumplido en el ledger** | No existe etiqueta: depende de la integración, que no se produjo. El ledger está abierto con cinco CR, cada una con su severidad declarada y su prioridad asignada por el CCM |
+| E10 | Los riesgos siguen clasificados con su banda derivada del producto, toda aceptación Significant consta con la concesión de STK-001 y su condición, y ningún riesgo se ha cerrado por decisión del equipo | **Cumplido**, con la corrección de recuento de este turno | Ocho bandas recalculadas una a una son el producto P × I; las cuatro aceptaciones Significant citan la concesión de STK-001 y su condición; R006 y R007 se retiraron por el artefacto que eliminó su causa, no por decisión. **`Risk List#F1` corregido en este turno**: cinco Significant, no cuatro |
+| E11 | Ningún ítem de este plan declara un tamaño en una unidad que este sistema no mide, y ningún pronóstico de gasto se presenta como tope ni como fecha proyectada | **Cumplido** | Ningún ítem del plan fino de It-1 llevó tamaño; el «1 day» de los diagramas está declarado como unidad de trazado del motor y no como duración. Ningún pronóstico se presentó como tope y ninguno como fecha |
+| E12 | Ninguna etapa, rol ni criterio de salida de esta iteración adelanta trabajo de una fase posterior: no hay implementación de UC-002 a UC-008 ni de UC-010, ni medición de NFR-001, ni verificación de AC-002 ni AC-004 con usuarios | **No cumplido** | `Implementation Model#F9` — Minor de la lente de código: UC-010 se implementó cuando el plan lo sitúa en Construction It-1. Es la única violación de frontera de fase; NFR-001 no se midió y AC-002 y AC-004 no se verificaron |
+| E13 | El resultado de la iteración se somete a revisión por las cuatro lentes y su veredicto consta como del ReviewCoordinator; la sanción de LCA **no** se solicita en esta iteración | **Cumplido** | Cuatro lentes ejecutaron y registraron hallazgos con su clave; el veredicto consta como «LCA: se requiere iteración», emitido por el ReviewCoordinator. **La sanción de LCA no se solicitó** |
 
 ```plantuml
 @startuml
-title Resultado de los catorce criterios de salida que el Iteration Plan de Inception iteracion 4 declaro
+title Resultado de los trece criterios de salida que el Iteration Plan de Elaboracion iteracion 1 declaro
 hide empty members
 skinparam shadowing false
 skinparam packageStyle rectangle
 skinparam noteBackgroundColor #FFFBE6
 
-package "CUMPLIDOS - 14 de 14" {
-  class "E1 Development Case en deltas, 6 OPTIONAL evaluados" as E1
-  class "E2 baseline de requisitos cubriendo los 12 FR declarados" as E2
-  class "E3 un solo roadmap, un solo plan fino, una sola numeracion" as E3
-  class "E4 toda clave con item y criterio, sin preservacion apoyada en el ledger" as E4
-  class "E5 la escala de riesgo sin reproducir el total de iteraciones" as E5
-  class "E6 ninguna tabla de resumen contradice su decision" as E6
-  class "E7 criterio de entrada del informe de prueba con anclaje vigente" as E7
-  class "E8 riesgos clasificados, aceptaciones con la concesion del stakeholder" as E8
-  class "E9 entorno de build en la CI del proveedor, en verde" as E9
-  class "E10 estrategias de ramas y despliegue, ledger de CR abierto" as E10
-  class "E11 los 12 FR con caso de uso, sin arista con marca de sospecha" as E11
-  class "E12 ningun riesgo cerrado por el equipo, ningun item con tamano" as E12
-  class "E13 ninguna aceptacion Significant es del equipo" as E13
-  class "E14 la sancion se solicito sobre esta evidencia y se concedio" as E14
+package "CUMPLIDOS - 5" {
+  class "E4 R006 y R007 retirados con la cita del artefacto" as E4
+  class "E5 diez casos de uso contra doce FR, sin alcance anadido" as E5
+  class "E6 dos formas de auditoria y el instante sin ambiguedad" as E6
+  class "E7 cinco rutas auditadas, ninguna celda que las cuente mal" as E7
+  class "E10 bandas del producto, aceptaciones con la concesion" as E10
+  class "E11 ningun tamano, ningun pronostico como tope" as E11
+  class "E13 cuatro lentes, veredicto del RC, LCA no solicitado" as E13
 }
 
-class "Criterios no atendidos" as NONE {
-  no_cumplidos : 0
-  no_abordados : 0
+package "NO CUMPLIDOS - 6" {
+  class "E1 la arquitectura no se ejecuta" as N1 {
+    causa : rama de integracion sin CI, arbol de main
+  }
+  class "E2 el arnes no esta en pie" as N2 {
+    causa : tres piezas ausentes; CR 3
+  }
+  class "E3 ningun Significant ejercido" as N3 {
+    causa : el arnes que debia ejercerlos no existe
+  }
+  class "E8 el informe de prueba relata su edicion" as N4 {
+    causa : una de tres frases sigue en el documento
+  }
+  class "E9 la primera etiqueta no se ha escrito" as N5 {
+    causa : depende de la integracion
+  }
+  class "E12 UC-010 adelantado sobre el plan" as N6 {
+    causa : Implementation Model F9
+  }
 }
 
-E1 --> NONE
-E4 --> NONE
-E6 --> NONE
-E9 --> NONE
-E11 --> NONE
-E14 --> NONE
+class "Por que los seis no cumplidos son el mismo hecho" as H {
+  lectura : E1, E2, E3 y E9 son la misma cadena - sin arnes no hay ejecucion,
+            sin ejecucion no hay incremento, sin incremento no hay linea base
+  lectura_2 : E8 y E12 son defectos contenidos, con dueno y remedio escritos
+  limite : ninguno se cumple por declararlo; se cumplen en It-2
+}
 
-note bottom of E14
-  E14 se cumple por el acto del stakeholder y no por el
-  trabajo del equipo: la solicitud es del equipo, la
-  concesion no. El equipo solo puede volver a preguntar.
-end note
+N1 --> H
+N2 --> H
+N3 --> H
+N5 --> H
+N4 --> H
+N6 --> H
 
-note bottom of NONE
-  Ninguna linea de alcance declarado se movio en cuatro
-  iteraciones: ningun criterio se cumplio por recorte ni
-  por aplazamiento.
+note bottom of H
+  Cinco de los seis no cumplidos dependen del item 13 del plan:
+  el arnes. Reparar ese item no repara el resto, pero sin el
+  ninguno de los cinco se puede siquiera evaluar.
 end note
 @enduml
 ```
@@ -433,234 +349,248 @@ end note
 
 ```plantuml
 @startuml
-title Lo medido en la fase Inception - la cifra, su reloj y la decision que habilita
+title Elaboracion iteracion 1 - los dos relojes medidos y la varianza frente al pronostico, nunca sumados
 hide empty members
+skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam packageStyle rectangle
-skinparam classFontStyle bold
 skinparam noteBackgroundColor #FFFBE6
 
-package "RELOJ 1 - trabajo de agente: tokens y tiempo medido" {
-  class "Gasto de tokens\n13 728 122 esta iteracion\n19 141 612 en las 3 anteriores" as T1 {
-    decision : sustituir todo reparto asumido de gasto por la forma medida
-    lectura : el coste no escala con lo que una fase emite sino con la
-              superficie de artefacto viva que cada fase relee
+package "RELOJ 1 - trabajo de agente" {
+  class "Gasto de tokens\n96 735 222 medidos" as T1 {
+    pronostico : 33 M, anclado en la fase cerrada
+    varianza : 2,9x el pronostico y 7,0x el registro de 13,7 M
+    decision : anclar It-2 en el actual de It-1, no en Inception
     prohibido : convertirlo en tope - CON-009
   }
-  class "Tiempo de agente\n0:25:31.6 esta iteracion" as T2 {
-    decision : comparar con la cola humana sin sumarlas jamas
+  class "Tiempo de agente\n2:23:15.18 medidos" as T2 {
+    lectura : cinco veces y media el registro de 26 min de Inception
+    decision : la restriccion es la superficie releida, no el codigo emitido
   }
-  class "Superficie de artefacto viva\n11 artefactos, 455 723 caracteres" as T3 {
-    decision : es el coste dominante de este sistema
-    lectura : el Review Record solo son 115 353 caracteres, casi un cuarto
-              de la superficie; releerlo entero cuesta mas que emitirlo
+  class "Superficie de artefacto\n13 artefactos, 1 016 729 caracteres" as T3 {
+    crecimiento : 2,2x los 455 723 con que cerro Inception
+    dominante : Design Model 206 726 y Review Record 184 523
+    decision : cerrar hallazgos antes de abrir superficie nueva
   }
 }
 
-package "RELOJ 2 - cola humana: espera, nunca trabajo" {
-  class "Espera del stakeholder\n1:28:01.4 esta iteracion" as H1 {
-    decision : dimensionar la unica puerta que el proyecto no controla
+package "RELOJ 2 - cola humana, espera y no trabajo" {
+  class "Espera del stakeholder\n12:06:51.79 medidas" as H1 {
+    lectura : ocho veces la cola de 1,5 h de Inception
+    decision : dimensionar la puerta que el proyecto no controla
     no_incluye : el gate de aprobacion de fin de iteracion, no medido
   }
-  class "Interacciones del stakeholder\n17 esta iteracion" as I1 {
+  class "Interacciones del stakeholder\n30" as H2 {
     decision : cada decision pedida es una cola y una exposicion a R003
   }
 }
 
-package "NO SE MIDE, Y NO SE REPORTA" {
-  class "Velocidad por iteracion\nninguna" as NO1 {
-    razon : el sistema no la registra; solo se miden fases cerradas
+package "LO QUE NO SE REPORTA, Y POR QUE" {
+  class "Velocidad por iteracion\nninguna" as N1 {
+    razon : el sistema registra fases cerradas, no velocidades
   }
-  class "Tasa de exito de prueba\nninguna" as NO2 {
-    razon : cero ejecuciones de producto en Inception
+  class "Tasa de exito de prueba\nninguna" as N2 {
+    razon : cero ejecuciones de producto - una tasa sobre cero es una ausencia
   }
-  class "Persona-semana, persona-dia, puntos\nninguna" as NO3 {
-    razon : unidad que este sistema no produce; el tag no la habilita
+  class "Persona-semana, persona-dia, puntos\nninguna" as N3 {
+    razon : unidad que este sistema no produce
   }
 }
 
 T1 -[hidden]- T2
 T2 -[hidden]- T3
-H1 -[hidden]- I1
+H1 -[hidden]- H2
 
 note bottom of H1
-  Los dos relojes se reportan en paralelo. 0:25:31.6 es trabajo
-  y 1:28:01.4 es espera: su suma no describe ni el coste ni la duracion.
-  La segunda cifra excluye el gate de aprobacion, que no se ha medido.
+  2:23:15.18 es trabajo y 12:06:51.79 es espera. Su suma no
+  describe ni el coste ni la duracion, y no se calcula.
+end note
+
+note bottom of T3
+  El coste de este sistema escala con la superficie viva por las
+  veces que se relee. Esa es la lectura que gobierna It-2: cerrar
+  hallazgos antes de abrir superficie nueva.
 end note
 @enduml
 ```
 
 | Medida | Valor medido | Reloj | Qué decisión habilita |
 |---|---|---|---|
-| Gasto de tokens, iteración 4 | 13 728 122 | trabajo de agente | Registrar el coste de la iteración que cierra la fase. **Con Inception cerrada hay por primera vez una fase completa medida**, y es la base desde la que se pronostica Elaboration; no es una velocidad y no se cita como tal |
-| Gasto de tokens, Inception completa | 19 141 612 en las iteraciones 1 a 3, más 13 728 122 en la 4 | trabajo de agente | Sustituir, en el plan de Elaboration, todo reparto de gasto asumido por la forma medida. CON-009 prohíbe que el equipo fije un tope a partir de ella |
-| Tiempo de agente | 0:25:31.6 | trabajo de agente | Comparar el reloj de la cadena de artefactos con el de la cola humana, sin sumarlos |
-| Espera del stakeholder | 1:28:01.4 | cola humana | Dimensionar la única puerta que el proyecto no controla. Excluye el gate de aprobación de fin de iteración, no medido |
-| Superficie de artefactos | 11 artefactos · 455 723 caracteres | trabajo de agente | Medir la superficie viva que cada fase relee: es el coste dominante de este sistema. El Review Record es 115 353 de esos caracteres |
-| Artefactos persistidos | 11 | trabajo de agente | Confirmar que el baseline que la revisión lee entero está completo: ningún artefacto CORE falta y ningún OPTIONAL se produjo |
-| Invocaciones de agente | 17 | trabajo de agente | Distinguir el trabajo del número de llamadas. No es una medida de esfuerzo y no se usa como tal |
-| Interacciones del stakeholder | 17 | cola humana | Contar cuántas decisiones se le piden por iteración; cada una es una cola y una exposición a R003 |
+| Gasto de tokens | 96 735 222 | trabajo de agente | Corregir el pronóstico de It-2 al alza sobre el hecho. **No es un tope**: CON-009 prohíbe al equipo fijarlo, y el desvío no autoriza recortar ni aplazar alcance |
+| Tiempo de agente | 2:23:15.1845842 | trabajo de agente | Comparar el reloj de la cadena de artefactos con el de la cola humana, sin sumarlos |
+| Espera del stakeholder | 12:06:51.7854525 | cola humana | Dimensionar la única puerta que el proyecto no controla. Excluye el gate de aprobación de fin de iteración, que no está medido |
+| Artefactos persistidos | 13 · 1 016 729 caracteres | superficie | Medir la superficie viva que cada fase relee: es el coste dominante de este sistema. El Design Model y el Review Record son el 38 % de esa superficie |
+| Invocaciones de agente | 30 | trabajo de agente | Distinguir el trabajo del número de llamadas; no es una medida de esfuerzo |
+| Interacciones del stakeholder | 30 | cola humana | Contar cuántas decisiones se le piden por iteración; cada una es una cola y una exposición a R003 |
 
-**Lo que se lee de las dos cifras juntas, y lo que cambia al cerrar la fase.** En esta iteración el trabajo de agente fue 0:25:31.6 y la espera del stakeholder 1:28:01.4: la cola humana pesó más que el trabajo, y no es una anomalía sino la consecuencia de que la sanción de hito sea la única transición que abre la fase y se haya solicitado cuatro veces. La consecuencia para la planificación **no** es añadir agentes ni paralelismo —eso multiplica el gasto sin acortar la espera, y la superficie de revisión ya es el coste dominante—: es llegar a cada puerta con el ledger sin Major abiertos y los Minor corregidos antes de someterla. Esa es la lección de las cuatro iteraciones de Inception y el ajuste que gobierna Elaboration.
+**Lo que se lee de las dos cifras juntas.** En esta iteración la cola humana fue 12:06:51 y el trabajo de agente 2:23:15: la espera pesó cinco veces más que el trabajo, y la causa es que el gate de la iteración se cruzó sin sanción. La consecuencia para la planificación **no** es añadir agentes ni paralelismo —eso multiplica el gasto sin acortar la espera, y la superficie de revisión ya es el coste dominante—: es llegar a la puerta con el ledger cerrado, Major y Minor, que es lo que el stakeholder ordenó.
 
-**Lo que no se reporta, y por qué.** No se reporta velocidad por iteración —el sistema no la registra y sólo se miden fases cerradas—, ni tasa de éxito de prueba —el esfuerzo de prueba de esta iteración no ejecutó nada del producto, y una tasa sobre cero ejecuciones es una ausencia, no un cero—, ni ningún tamaño de trabajo en persona-semana, persona-día o puntos: esa unidad no la produce este sistema, y el plan fino de esta iteración no lleva tamaño en ningún ítem. Tampoco se reporta eficiencia de eliminación de defectos: exigiría defectos hallados en prueba frente a defectos hallados en revisión, y en Inception no se ejecuta prueba de producto.
+**Lo que no se reporta, y por qué.** No se reporta velocidad por iteración —el sistema registra fases cerradas y ninguna ha cerrado en esta fase—, ni tasa de éxito de prueba —cero ejecuciones de producto, y una tasa sobre cero ejecuciones es una ausencia, no un cero—, ni ningún tamaño en persona-semana, persona-día o puntos: esa unidad no la produce este sistema.
 
 ## Test Results
-**Nada del producto se ha ejecutado en esta iteración.** Inception no entrega un ejecutable, esta iteración corrige documentos y la misión de evaluación no pedía ejecución. Ningún escenario de AC-001 a AC-005 se ha ejecutado y NFR-001 no se ha medido.
 
-Lo que sí existe como evidencia de ejecución es la CI del proyecto, y no es evidencia de que el producto funcione: compila un árbol en el que todavía no hay proyecto de prueba.
+**Nada del producto se ha ejecutado en esta iteración, y la causa está declarada.** La prueba de arquitectura se declara **bloqueada** conforme a la contingencia que el Risk List fija para R009, y **no se sustituyó por una lectura del código**.
 
-```plantuml
-@startuml
-title Lo ejecutado y lo no ejecutado en Inception iteracion 4 - la diferencia entre una ausencia y un cero
-hide empty members
-skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam noteBackgroundColor #FFFBE6
-
-package "Ejecutado - evidencia obserwada" {
-  class "CI del proyecto\nrun 47153986755 · success · main · a7ea815c" as CI {
-    que_prueba : que el arbol de src y tests compila
-    que_no_prueba : ningun proyecto de prueba bajo tests
-  }
-}
-
-package "No ejecutado - y por que no es un cero" {
-  class "Escenarios de AC-001 a AC-005\nninguno ejecutado" as AC {
-    razon : no hay ejecutable - Inception no entrega producto
-    lectura : una tasa sobre cero ejecuciones es una ausencia
-  }
-  class "NFR-001 · umbrales de 3 s y 1 s\nno medidos" as NFR {
-    razon : no hay pantalla que medir
-  }
-  class "Registro de defectos del SCM\nvacio" as DEF {
-    razon : cero ejecuciones de producto
-    lectura : mide la ausencia de pruebas, no la de defectos
-  }
-}
-
-class "Lo que la disciplina de prueba si aporto" as OBJ {
-  objeto_de_prueba : 15 requisitos declarados con el componente que responde por ellos
-  limite : NFR-002 parcial en su mitad del parque (CON-016)
-  fuera_del_esfuerzo : BG-001, sin linea base declarada
-}
-
-CI --> DEF
-AC --> DEF
-NFR --> DEF
-OBJ --> DEF
-
-note bottom of DEF
-  Un registro vacio sobre cero ejecuciones no es
-  buena noticia y no se presenta como tal.
-end note
-@enduml
-```
-
-| Qué | Estado en esta iteración | Lectura correcta |
+| Hecho del entorno | Cómo se comprobó | Consecuencia para la prueba |
 |---|---|---|
-| CI del proyecto | Verde: run 47153986755, `success`, `main`, commit `a7ea815c`, 2026-12-03T16:44:06Z | El árbol compila. No es evidencia de que el producto funcione: no hay producto |
-| Escenarios de AC-001 a AC-005 | Ninguno ejecutado | Una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia |
-| NFR-001 — 3 s de carga y 1 s de fichaje | No medido | Ningún umbral declarado se declara cumplido en Inception |
-| Registro de defectos del SCM | Vacío | Mide la ausencia de pruebas, no la ausencia de defectos |
-| Objeto de prueba de los requisitos declarados | Quince filas con el componente que responde por cada requisito; NFR-002 **Parcial**, con la ventana L–V 7:00–19:00 atribuida al parque (CON-016) | Es la aportación sostenida de la disciplina de prueba: cada requisito tiene el elemento que responde por él, no solo la declaración de que es verificable |
-| BG-001, BG-002, BG-003 | Fuera del esfuerzo de prueba | BG-001 no tiene línea base declarada; BG-002 y BG-003 se observan en producción a lo largo del tiempo |
+| La rama de integración `iteration/E1` no registra ninguna ejecución de CI | Consulta del estado de la CI del proyecto sobre esa rama | El árbol integrado no se ha construido ni probado una sola vez. No hay resultado sobre el que emitir veredicto |
+| El árbol integrado es el de `main` | El registro de issues del SCM nombra el hecho que detiene el merge en `Issue #2` | Nada del prototipo arquitectónico está en la rama sobre la que se emitiría el veredicto |
+| Un build en verde sobre `main` no es evidencia de ejecución de prueba | Lectura de `.github/workflows/ci.yml`: el trabajo de pruebas busca proyectos bajo `tests/` y, al no encontrarlos, termina con éxito sin ejecutar prueba alguna | Un verde sobre `main` no dice nada de los escenarios de esta misión, y no se cita como resultado de prueba |
 
-**Ninguno de los dos defectos abiertos al cerrar la iteración es un defecto del esfuerzo de prueba.** Son defectos de contenido de los documentos que los contienen: `SAD#F1` del Software Architect y `Test Evaluation Summary#F2` del Test Manager, los dos Minor, los dos con remedio escrito en el hallazgo. `Test Evaluation Summary#F1` —el anclaje vencido y la cita de CI anterior— se cerró en esta iteración.
+| Qué | Estado | Lectura correcta |
+|---|---|---|
+| Escenarios de AC-001, AC-003 y AC-005 contra los sustitutos | **No ejecutados** | Estaban escritos y el arnés no los podía correr. Tres de los cinco criterios de aceptación siguen sin verificar, y su repetición en el PR sigue en pie |
+| Los cuatro escenarios de riesgo de R001, R004 y R005 | **No ejecutados** | Ninguno de los tres riesgos se convirtió en hecho conocido. Ejercer no es retirar, y aquí no se hizo ninguna de las dos cosas |
+| NFR-001 — 3 s de carga y 1 s de fichaje | **No medido** | Ningún umbral declarado se declara cumplido; la medición es criterio de salida de IOC |
+| NFR-002 | **No medido en su mitad del portal** | La ventana L–V 7:00–19:00 es del parque y de Infraestructura (CON-016) |
+| Registro de defectos del SCM | Cinco Change Request abiertas | Un registro de defectos de prueba vacío sobre cero ejecuciones mide la ausencia de pruebas, no la ausencia de defectos |
+| Test Case | 57 casos con su `Traces From` poblado | Es la aportación sostenida de la disciplina de prueba: el catálogo existe y está listo para correr en It-2. Queda `Test Case#F1`, la arista `Tests` de AC-001 |
 
-**La consecuencia para la planificación de Elaboration It-1 es concreta y no es una cifra.** El arnés —emisor OIDC de prueba, directorio de prueba con huecos de puesto y extensión, y un proyecto de prueba que la CI ejecute— es la entrada de la primera ejecución, y sin él la prueba se declara bloqueada y se escala. Ninguna de las tres piezas está hoy en pie y ninguna es un bloqueo de este hito: el incremento de esta iteración es el baseline corregido, no un ejecutable. Las tres son entrada de Elaboration It-1 y su ausencia es el primer riesgo de ejecución de esa iteración, no de ésta.
+**Lo que el Test Evaluation Summary hace bien y conviene que no se pierda en su corrección.** Su veredicto es «Misión no cumplida» y lo funda en hechos comprobados del entorno, no heredados. Declara que «una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia» y se niega a reportar ninguna. Enumera las cuatro piezas del arnés que faltan con su dueño y el escenario que desbloquea cada una. Un informe que hubiera compensado la ausencia con una cifra habría sido el defecto; éste no lo hace.
 
 ## External Changes
-Ninguno de los cambios externos que siguen es una decisión de alcance: el alcance declarado no se ha tocado en cuatro iteraciones, y ningún defecto del hito abre una Change Request.
 
 | Qué cambió | Quién lo decidió | Efecto sobre el plan |
 |---|---|---|
-| La sanción de avance se concedió sobre la evidencia de esta iteración, con los dos Minor de lectura enunciados dentro de la pregunta | Stakeholder (STK-001), preguntado por el Management Reviewer | Elaboration It-1 queda abierta. La sanción no añade condición, prioridad ni requisito: no se le atribuye ninguno que no enunciara |
-| El veredicto de hito es «LCO: no se requiere otra iteración», con los cinco criterios de salida cumplidos, 0 Critical y 0 Major | ReviewCoordinator | La fase cierra su baseline y el roadmap de nueve iteraciones pasa a Elaboration. El plan de Elaboration It-1 se escribe contra el ledger de esta revisión y sobre el gasto medido de Inception, que cierra por primera vez con cifra |
-| Dos defectos nuevos se registraron en esta pasada, ambos Minor: `SAD#F1` de la lente de gestión y `Test Evaluation Summary#F2` de la lente técnica | Management Reviewer y Reviewer, al releer el contenido corregido | Entran como primer y segundo ítem de rework de Elaboration It-1, con dueño nombrado y remedio escrito. Ninguno retiene la puerta ni altera ningún criterio de salida |
-| El barrido de las tablas de resumen del SAD, ordenado para corregir una clase de defecto y no una errata, encontró el recuento equivocado de la fila de atomicidad | Reviewer y Management Reviewer, al verificar `SAD#F5` | Confirma que la instrucción del plan —barrer, no parchear— era la correcta, y deja la corrección en manos del Software Architect dentro de Elaboration It-1 |
-| La orden de rework de las iteraciones 2 y 3 queda ejecutada: los seis Major del hito cerrados y siete de los nueve Minor | Stakeholder, en su respuesta de Inception It-2 | No hay trabajo de Inception pendiente que Elaboration herede. Lo que queda abierto son los dos Minor de esta pasada, que son nuevos y no la cola de aquella orden |
+| El veredicto de hito es **«LCA: se requiere iteración»**, con 0 Critical, 9 Major y 10 Minor abiertos | ReviewCoordinator | La fase abre Elaboration It-2 con el ledger completo como trabajo obligatorio. El hito no se alcanza y este documento no lo declara |
+| El stakeholder **no sancionó** el avance y ordenó corregir todo antes de volver a pedir el paso a otra fase | Stakeholder (STK-001), preguntado por el Management Reviewer | **Los diez Minor se tratan como trabajo de It-2 y no como cola diferible.** La sanción no se pide hasta que el ledger esté cerrado. La orden no recorta ni aplaza alcance declarado |
+| El stakeholder aceptó el Iteration Plan de la iteración —su alcance, su secuencia de 21 ítems y sus compromisos de recursos, 22 roles de agente en Elaboración sin recurso humano del equipo más allá del gate CON-015— | Stakeholder (STK-001) | El plan de It-1 queda aceptado en su alcance. Su pronóstico de gasto no queda validado por esa aceptación: el hecho lo desmintió y este documento lo registra |
+| La accesibilidad queda acotada a las cuatro propiedades que el diseño ya declara, en `SS-U-15`, **sin nivel de conformidad formal** | Stakeholder (STK-001), preguntado por el User Interface Designer | La verificación de la capa visual se hace contra esas cuatro propiedades y contra ninguna otra. No se abre un hallazgo por un criterio de un estándar que ningún stakeholder declaró |
+| Cinco Change Request quedan abiertas en el ledger, con severidad declarada por quien abre y prioridad asignada por el CCM | Change Control Manager | Cada una es trabajo de un rol nombrado en su fila. CR #4 lleva `severity:blocker` y está aparcada sin aprobar con `needs-architect-review` y `assigned:software-architect`: el dictamen es previo a la aprobación |
+| R009 se describe sobre su disparo observado: la evitación no se produjo y la contingencia se aplicó | Project Manager, sobre el hecho del entorno | La ficha de R009 deja de estar en futuro. Su magnitud no se recalcula y sigue en exposición 9, Significant |
 
-**Lo que no ha cambiado y conviene dejar escrito.** El alcance y los objetivos declarados quedaron confirmados en la iteración 1 y ninguna revisión posterior los ha reabierto; FR-011 y FR-012 quedaron confirmados como requisitos del stakeholder y no llevan marca de derivación. No hay presupuesto de tokens declarado y CON-009 prohíbe al equipo fijar uno: la cifra medida de la fase se registra y sirve de base al pronóstico de Elaboration, no de tope. La validación contra los sistemas reales (CON-015) sigue siendo de Infraestructura con RRHH, antes del cierre de Elaboration, y no se planifica como trabajo del equipo. Ninguna de las seis condiciones de disparo de artefacto opcional se cumple para esta fase, y la reevaluación del disparador de Glossary queda comprometida al abrir Elaboration en el propio Development Case.
+**Lo que no ha cambiado.** El alcance declarado no se movió: cero líneas en cinco iteraciones. FR-011 y FR-012 están confirmados por el stakeholder y no llevan marca de derivación. No hay presupuesto de tokens declarado y CON-009 prohíbe al equipo fijar uno. La validación contra los sistemas reales (CON-015) sigue siendo de Infraestructura con RRHH y no se planifica como trabajo del equipo; su cola se acota en R003 con techo de 14 días, sin estimación y sin fecha proyectada.
 
 **Ninguna marca abierta desde este rol.** La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión del stakeholder: no se decide, no condiciona ningún caso de uso y no se eleva a Change Request. Ningún `[SCOPE_QUESTION]`, ningún `[DERIVED]` y ningún `[ASSUMPTION]` sobre alcance, presupuesto, seguridad, frontera de integración o residencia de datos queda pendiente en los artefactos de este rol.
 
 ## Rework Required
-Al cerrar esta iteración el ledger del hito registra dos defectos abiertos, los dos Minor, uno por lente emisora. Ninguno es de alcance, ninguno lo consume un rol para construir y de ninguno depende un criterio de salida; los dos se corrigen en el turno siguiente de su dueño y ninguno reabre el hito.
+
+**Diecinueve claves abiertas y cinco Change Request: veinticuatro piezas de trabajo, cada una con su dueño.** La orden del stakeholder es corregirlas todas antes de volver a pedir el paso a otra fase, así que las diecinueve —Major y Minor— son alcance obligatorio de Elaboration It-2.
 
 ```plantuml
 @startuml
-title Rework abierto al cerrar Inception iteracion 4 - dueno, defecto y efecto sobre la puerta
+title Rework abierto al cerrar Elaboracion iteracion 1 - dueno, artefacto y el ajuste que cada clave fuerza
 hide empty members
+skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam packageStyle rectangle
-skinparam classFontStyle bold
 skinparam noteBackgroundColor #FFFBE6
 
-class "Software Architect\nSoftware Architecture Document F1" as SA {
-  severidad : Minor · contained-defect
-  defecto : la fila de atomicidad de Quality cuenta seis rutas auditadas
-            donde NFR-003 nombra cinco
-  remedia : enumerar las cinco rutas y concordar con el parrafo vecino
-  retiene_la_puerta : no
-  consume_el_defecto : el Designer que dimensiona cobertura de rastro
+package "System Analyst y Designer - la traza" {
+  class "Use-Case Model F2 - Major" as S1 {
+    ajuste : contrastar las nueve aristas Realizes de COMP-005 y COMP-006
+             contra el contrato vigente del componente
+    retiene_la_puerta : si
+  }
+  class "Design Model F1 - Major" as D1 {
+    ajuste : registrar CON-006 e CON-012 hacia INT-011
+    razon : es el puerto que hace verificable que no hay copia local
+    retiene_la_puerta : si
+  }
 }
 
-class "Test Manager\nTest Evaluation Summary F2" as TM {
-  severidad : Minor · contained-defect
-  defecto : cuenta los hallazgos del ledger y relata su propia correccion
-  remedia : dejar la propiedad que la seccion enuncia, sin recuento ni relato
-  retiene_la_puerta : no
-  consume_el_defecto : ningun rol construye sobre esas frases
+package "Implementer y Software Architect - el codigo" {
+  class "Implementation Model F1, F2, F4 - Major" as I1 {
+    ajuste : grafo de modulos conforme al SAD, capa visual conforme a CON-019,
+             configuracion validada al arrancar
+  }
+  class "Implementation Model F3 - Major, CR 4" as I2 {
+    ajuste : dictamen de identidad primero; despues, nivel de permiso desde el token
+    orden : primero de todos, porque sin el nada mas significa nada
+  }
+  class "Implementation Model F5 - Major" as I3 {
+    ajuste : cola de reintento con enviador inyectable y sus tres situaciones
+  }
+  class "Implementation Model F6 a F8 - Minor" as I4 {
+    ajuste : reloj inyectable, conversion fuera de la vista, almacen sin singleton
+  }
 }
 
-class "Lo que NO queda abierto" as CLOSED {
-  major_abiertos : 0
-  critical_abiertos : 0
-  cerradas_por_su_lente : 14 de 16 claves del hito
-  condicion_de_la_puerta : cumplida
+package "Integrator" {
+  class "Implementation Model F1 - Major" as IN1 {
+    ajuste : integrar el incremento y hacer que la rama registre CI
+  }
 }
 
-class "Lo que NO se abre por estos dos defectos" as NOTOPEN {
-  change_request : ninguno - contenido dentro del alcance declarado
-  scope_question : ninguna - no tocan alcance, presupuesto, seguridad,
-                   frontera de integracion ni residencia de datos
-  reapertura_del_hito : ninguna - el Minor no retiene la puerta
+package "Test" {
+  class "Test Evaluation Summary F2 - Minor" as TM1 {
+    ajuste : retirar la frase que relata la correccion anterior
+  }
+  class "Test Case F1 - Minor" as TD1 {
+    ajuste : registrar la arista Tests de AC-001
+  }
 }
 
-class "Orden de ejecucion en Elaboration It-1" as ORDER {
-  primero : el SAD, porque un rol lo lee para construir
-  despues : el informe de prueba, que nadie lo lee para construir
-  cierra : cada lente emisora, releyendo la seccion corregida
+package "Project Manager - este rol, corregido en este turno" {
+  class "Iteration Plan F3 - Major" as P1 {
+    ajuste : una sola lista de seis criterios de LCA, con dueno y evidencia
+    estado : aplicado
+  }
+  class "Iteration Plan F4 - Minor" as P2 {
+    ajuste : el ancla es un registro de fase, no la suma de dos
+    estado : aplicado
+  }
+  class "Risk List F1 y F3 - Minor" as P3 {
+    ajuste : recuento por banda contra la escala, y R009 sobre el disparo observado
+    estado : aplicado
+  }
 }
 
-SA --> ORDER
-TM --> ORDER
-ORDER --> CLOSED
-CLOSED --> NOTOPEN
+package "Ajeno a este rol" {
+  class "Software Architecture Document F6 - Minor" as A2 {
+    ajuste : las dos tablas de riesgo enumeran R009 y R010
+    dueno : Software Architect
+  }
+}
 
-note bottom of ORDER
-  El orden es de consumo, no de severidad: los dos son Minor.
-  Ninguno se corrige reabriendo el hito ni volviendo a sancionar.
+class "Limite que ningun ajuste cruza" as LIM {
+  alcance : no se recorta ni se aplaza - CON-009 y la concesion de STK-001
+  retraso : el recurso es otra iteracion
+  orden : el dictamen de arquitectura primero, el arnes en paralelo
+  sancion : se pide cuando el ledger entero este cerrado
+}
+
+S1 --> LIM
+D1 --> LIM
+I2 --> LIM
+IN1 --> LIM
+P1 --> LIM
+A2 --> LIM
+
+note bottom of P1
+  La correccion de un hallazgo propio no se difiere a la
+  iteracion siguiente: el plan es el artefacto de este rol.
 end note
 
-note bottom of NOTOPEN
-  Los dos se corrigen en el turno siguiente de su dueno, dentro de
-  Elaboration It-1, y su correccion no altera ninguna fila de la
-  tabla de objetos de prueba ni ningun criterio de entrada.
+note bottom of LIM
+  Diecinueve claves y cinco CR no compran alcance nuevo:
+  compran que la arquitectura se ejecute, que es el criterio
+  que define la fase.
 end note
 @enduml
 ```
 
-| Clave | Sev. | Artefacto | Dueño | Qué remedia | Qué la cierra | Quién la cierra |
-|---|---|---|---|---|---|---|
-| `Software Architecture Document#F1` (lente de gestión) | Minor | Software Architecture Document | Software Architect | La fila «Atomicidad de acción y rastro» de «Quality» enumera seis rutas auditadas donde `NFR-003` nombra cinco: cuenta «la corrección o inserción de un fichaje por RRHH y las cinco acciones sobre noticias y directorio», cuando esas acciones son cuatro —publicar, editar, despublicar y asignar la categoría de un trabajador—. El párrafo que sigue a la tabla lo dice correctamente | La celda enumera las cinco rutas de `NFR-003` y concuerda con el párrafo vecino; ninguna celda de la tabla cuenta rutas o elementos sin coincidir con el requisito que la sostiene | Lente Management Reviewer, releyendo la sección corregida |
-| `Test Evaluation Summary#F2` (lente técnica) | Minor | Test Evaluation Summary | Test Manager | «Defects and Incidents» mantiene un recuento del ledger de hallazgos, cuyo dueño es otro documento, y el informe relata su propia corrección en «La fila que cambió, y por qué» y en «Conclusions» | El documento deja de contar los hallazgos del ledger y de relatar sus propias ediciones, conservando la propiedad que esas secciones enuncian. Ninguna fila de la tabla de objetos de prueba y ningún criterio de entrada cambian | Lente Reviewer, releyendo la sección corregida |
+| Clave | Sev. | Artefacto | Dueño | Qué remedia | It-2 |
+|---|---|---|---|---|---|
+| `Use-Case Model#F2` | Major | Use-Case Model | System Analyst | Nueve aristas `Realizes` de COMP-005 y COMP-006 sin contrastar contra el contrato vigente del componente | Ítem 7 |
+| `Design Model#F1` | Major | Design Model | Designer | La fila `INT-011` declara tres orígenes y el árbol lleva uno: faltan `CON-006` y `CON-012` | Ítem 8 |
+| `Implementation Model#F1` (lente técnica) | Major | Implementation Model | Integrator | El incremento no está integrado, no está probado y la rama de integración no registra CI | Ítems 5 y 6 |
+| `Implementation Model#F1` (lente de código) | Major | Implementation Model | Implementer | El grafo de proyectos no implementa la vista de implementación del SAD: `Portal.Web` referencia persistencia y dominio, `Portal.Contracts` deja de ser hoja, `Portal.News` no existe | Ítem 3 |
+| `Implementation Model#F2` | Major | Implementation Model | Implementer | La capa visual no implementa el diseño obligatorio: sin `_Layout`, sin hoja de estilo, sin los tokens de CON-019 | Ítem 3 |
+| `Implementation Model#F3` | Major | Implementation Model | Software Architect · Implementer | El nivel de permiso se resuelve desde una cabecera que escribe el cliente: con una cabecera, cualquiera alcanza el nivel RRHH | Ítems 1 y 3 · CR #4 |
+| `Implementation Model#F4` | Major | Implementation Model | Implementer | Nombres de atributo de AD literales en código y arranque que no falla con configuración obligatoria ausente | Ítem 3 |
+| `Implementation Model#F5` | Major | Implementation Model | Implementer | La cola de reintento vive en el `.cshtml` sin prueba; cuatro clases de producción sin prueba propia | Ítem 4 · CR #5 |
+| `Iteration Plan#F3` | Major | Iteration Plan | Project Manager | Dos listas de criterios de LCA, cinco en el plan y seis en el SAD, sin dueño ni evidencia los dos huérfanos | **Corregido en este turno** |
+| `Risk List#F1` | Minor | Risk List | Project Manager | El recuento por banda decía cuatro Significant donde la tabla da cinco | **Corregido en este turno** |
+| `Risk List#F3` | Minor | Risk List | Project Manager | R009 descrito en futuro con su disparo ya cumplido | **Corregido en este turno** |
+| `Iteration Plan#F4` | Minor | Iteration Plan | Project Manager | El ancla de gasto sumaba dos registros de la misma fase | **Corregido en este turno** |
+| `Software Architecture Document#F6` | Minor | Software Architecture Document | Software Architect | Sus dos tablas de riesgo enumeran ocho riesgos y el registro declara diez: faltan R009 y R010 | It-2 |
+| `Test Evaluation Summary#F2` | Minor | Test Evaluation Summary | Test Manager | Persiste una frase que relata la corrección anterior del propio documento | Ítem 10 |
+| `Test Case#F1` | Minor | Test Case | Test Designer | AC-001 no tiene ninguna arista `Tests` y los otros cuatro criterios sí | It-2 |
+| `Implementation Model#F6` a `#F9` | Minor | Implementation Model | Implementer | Reloj ambiente en una clase de dominio estática; la vista convierte instantes; almacén singleton compartido; UC-010 adelantado sobre el plan | Ítem 3 |
 
-**Ninguno de los dos entra por el ledger de Change Request.** Los dos son corrección de contenido dentro del alcance declarado y ninguno toca una línea de alcance, presupuesto, seguridad, frontera de integración ni residencia de datos. El ledger de Change Request está vacío y esa ausencia es la correcta. Si el stakeholder ordenara corregirlos, esa orden sí entraría por el registro como cualquier otra, con su issue y su prioridad asignada por el Change Control Manager.
+**Las cinco Change Request son trabajo admitido que espera a su dueño.** #3 —la CI en verde sin ejecutar pruebas— la ejecuta el Integrator; #5, #6 y #7 —el reintento sin punto de costura, la acotación por dueño solo en la capa visual y la categoría sin comprobar existencia en AD— las ejecuta el Implementer; #4 —la identidad resuelta desde una cabecera— espera el dictamen del Software Architect antes de que nadie implemente, porque un rol que lea esa fila y empiece a implementar estaría re-deciendo arquitectura.
 
-**Ninguno de los dos retiene la puerta, y no la retuvieron antes de la sanción.** Ambos constaban con su defecto literal dentro de la pregunta de sanción, de modo que la concesión se dio con ellos a la vista. El Minor es, por definición del proceso, el defecto que se queda dentro de su artefacto. Se corrige en el turno siguiente de su dueño, el Software Architect primero por orden de consumo —su celda la lee quien dimensiona la cobertura de rastro— y el Test Manager después.
+**Ninguna de las diecinueve claves ni de las cinco CR toca una línea de alcance declarado, presupuesto, seguridad como decisión de política, frontera de integración ni residencia de datos.** Es la condición que la concesión de riesgos de STK-001 pone al tratamiento: nunca recortar ni aplazar alcance declarado. Y es la razón por la que el rework entra como trabajo planificado de la fase y no como petición de cambio de alcance.
 
-**El rework de la fase está ejecutado.** Los seis Major que el hito acumuló en cuatro iteraciones están cerrados y verificados contra el contenido persistido por las lentes que los emitieron, y siete de los nueve Minor también. La orden del stakeholder de las iteraciones 2 y 3 —corregir los Major para poder avanzar fase y los Minor si se pueden— está cumplida sin haber movido una línea de alcance declarado, que es la condición que puso a su aceptación de riesgos (CON-009 y la concesión de STK-001).
-
+**Lo que este documento no hace.** No declara el hito: el veredicto es del ReviewCoordinator y es «LCA: se requiere iteración». No cierra la fase: el stakeholder no la ha sancionado. No declara verificado ningún criterio de aceptación: ninguno se ejecutó. No compensa la ausencia de prueba con una cifra. Y no propone más agentes ni más paralelismo como remedio: el remedio es Elaboration It-2 con el ledger cerrado, y si no basta, otra iteración.
