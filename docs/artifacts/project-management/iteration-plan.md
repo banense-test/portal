@@ -4,32 +4,30 @@
 - **Milestone Target:** LCA — no alcanzado; el veredicto es del ReviewCoordinator y este plan no lo declara
 - **Fase cerrada de la que se pronostica:** Inception, cuatro iteraciones
 ## Iteration Objectives
-**Iteración que este plan gobierna: Inception, iteración 4.** En Inception el incremento verificable es el **baseline de requisitos, la lista de riesgos clasificada y la arquitectura candidata**; la iteración no entrega código ejecutable y no lo pretende.
+**Iteración que este plan gobierna: Elaboration, iteración 1.** En Elaboration el incremento verificable es **la arquitectura ejecutándose contra los sustitutos, sosteniendo los tres casos de uso arquitectónicamente significativos y con la prueba ejecutada en la CI**. No es un incremento funcional completo: los diez casos de uso quedan especificados, y los que se ejecutan son UC-001, UC-003 y UC-009, que son los que deciden la estructura.
 
 Los objetivos, en el orden en que se persiguen:
 
 | # | Objetivo | Por qué en esta iteración y no después |
 |---|---|---|
-| O1 | Corregir sobre su propia escritura el defecto que la revisión alcanza sobre este plan: una sola sección de roadmap y una sola de plan fino vigentes, con una única numeración de ítems que el diagrama y la tabla comparten | La fase ha necesitado tres iteraciones porque cada ronda de corrección produjo defectos vecinos sobre los documentos que se leen enteros. Este Major está en este documento y aquí se cierra |
-| O2 | Asignar ítem de trabajo y criterio de salida verificable a toda clave que el ledger del hito registre sobre un artefacto del baseline, y no apoyar ninguna afirmación de preservación en ese registro | Un plan que se escribe contra el ledger de la revisión anterior se cumple entero con defectos abiertos sobre los artefactos que declara preservados |
-| O3 | Corregir la contradicción entre una tabla de resumen del Software Architecture Document y la decisión que resume, y barrer toda tabla del documento con el mismo contraste | El Test Evaluation Summary ya construyó su criterio de entrada contra la versión correcta de la decisión; la tabla que se consulta para dimensionar ofrece la incorrecta |
-| O4 | Sostener el entorno de build, las estrategias de ramas y despliegue y el ledger de Change Request sobre el baseline | Un baseline que no compila y no tiene estrategia de integración no es un baseline: la revisión de hito se celebra sobre el repositorio, no sobre los documentos solos |
-| O5 | Volver a someter la sanción de hito sobre la evidencia de esta iteración | La sanción no se presume por haber corregido los defectos: se solicita de nuevo y su veredicto lo emite el ReviewCoordinator. Es la condición de entrada de Elaboration It-1 |
+| O1 | Que la arquitectura **se ejecute** contra los sustitutos y sostenga UC-001, UC-003 y UC-009, con su prueba corriendo en la CI del proyecto | Es la diferencia entre una arquitectura candidata y una arquitectura probada, y es el propósito entero de Elaboration. Una arquitectura que sólo se describe no retira ningún riesgo |
+| O2 | Poner en pie el arnés de prueba —emisor OIDC de prueba, directorio de prueba con huecos y un proyecto de prueba por subsistema que la CI ejecute— antes de que el Tester intente nada | Sin arnés, la prueba se declara bloqueada y el incremento no es verificable. Es R009 y se evita aquí o no se evita |
+| O3 | Ejercer los cuatro riesgos Significant contra un escenario, sin confundir «ejercido» con «retirado» | Elaboration es donde los riesgos se convierten en hechos conocidos. Ejercer no retira: la causa de R003, R004 y R005 la fija una restricción declarada que el equipo no cambia |
+| O4 | Cerrar el rework que el hito LCO dejó abierto sobre dos artefactos del baseline: el recuento de rutas auditadas del Software Architecture Document y el recuento del ledger del Test Evaluation Summary | Los dos son Minor y los dos los lee un rol para construir o para dimensionar la prueba. Corregirlos cuesta una línea; dejarlos abiertos los convierte en Major al cierre de la fase |
+| O5 | Especificar los diez casos de uso y fijar en el Design Model las dos formas de auditoría y la representación del instante sin ambigüedad | Es el trabajo que **retira** R006 y R007 —su causa era la ausencia de esa decisión— y sin él la prueba de las cinco rutas auditadas no tiene contra qué escribir sus casos |
+| O6 | Establecer la línea base de arquitectura como primera etiqueta del proyecto | Inception no tuvo ninguna. Una fase que produce arquitectura ejecutable y no la etiqueta deja a Construction sin punto de partida reproducible |
 
-**Lo que la iteración recibe como trabajo.** El ledger del hito es el único registro del estado de los defectos; este plan los cita por identificador, les asigna ítem de trabajo y enuncia la condición que los cierra como propiedad del contenido del artefacto. **El estado de cada clave vive en ese ledger y este plan no lo declara**: enunciar «abierto» o «cerrado» aquí sería sustituir el registro por una afirmación propia. Los números de la columna «Ítem» son los del plan fino de esta iteración, uno a uno.
+**Lo que esta iteración NO hace, y por qué.** No implementa los casos de uso de noticias, directorio ni la exportación: su implementación es de Construction y adelantarla sería ejecutar fuera de fase. No mide NFR-001 contra sus umbrales —eso es el criterio de salida de IOC— aunque la prueba de arquitectura deje la ruta de fichar medida de forma que la medición tenga donde apoyarse. No verifica AC-002 ni AC-004 con un empleado real. No añade alcance ni fija un presupuesto de tokens (CON-009 lo prohíbe al equipo). No declara cumplido ningún hito: el de esta iteración es una revisión de iteración, y la sanción de LCA se pide en Elaboration It-2.
 
-| Clave | Severidad | Artefacto | Dueño | Ítem que lo atiende | Criterio que lo verifica |
+**Los dos Minor que hereda, con su dueño y su orden.** Se corrigen en el turno siguiente de su dueño, `SAD#F1` primero porque lo lee quien dimensiona la cobertura de rastro, y el segundo después porque nadie lo lee para construir. Ninguno reabre el hito LCO ni exige volver a sancionar la fase.
+
+| Clave | Severidad | Artefacto | Dueño | Qué la cierra | Ítem de este plan |
 |---|---|---|---|---|---|
-| `Iteration Plan#F2` (lente técnica) | Major | Iteration Plan | Project Manager | 1 | E3 |
-| `Iteration Plan#F2` (lente de gestión) | Major | Iteration Plan | Project Manager | 1 y 2 | E4 |
-| `SAD#F5` | Major | Software Architecture Document | Software Architect | 5 | E6 |
-| `Test Evaluation Summary#F1` | Minor | Test Evaluation Summary | Test Manager | 7 | E7 |
-| `Risk List#F2` | Minor | Risk List | Project Manager | 1 | E5 |
-| `Development Case#F1` | Info | Development Case | Process Engineer | 3 | — |
+| `Software Architecture Document#F1` (lente de gestión) | Minor | Software Architecture Document | Software Architect | La fila «Atomicidad de acción y rastro» enumera las cinco rutas de NFR-003 y concuerda con el párrafo vecino; ninguna celda del documento cuenta rutas o elementos sin coincidir con el requisito que la sostiene | 5 |
+| `Test Evaluation Summary#F2` (lente técnica) | Minor | Test Evaluation Summary | Test Manager | El documento deja de contar los hallazgos del ledger y de relatar sus propias ediciones, conservando la propiedad que esas secciones enuncian | 14 |
 
-Las dos claves `Iteration Plan#F2` son hallazgos de dos lentes sobre el mismo documento con dos objetos distintos, y este plan las atiende con dos criterios distintos: E3 fija la unicidad de roadmap, plan fino y numeración de ítems; E4 fija la relación entre el plan y el ledger. La clave de gestión se atiende en los ítems 1 y 2 porque el ítem 2 se escribe sobre el documento que el ítem 1 acaba de dejar en una sola versión. El Info del Development Case no pide rework y su ítem existe para que la revisión se celebre sobre el baseline completo.
+**R006 y R007 se retiran en esta iteración, y el retiro cita el artefacto.** No se «aceptan mejor» ni se aplazan: la decisión que eliminaba su causa es trabajo de la etapa Designer de esta iteración, y una vez persistida en el Design Model el riesgo sale de la exposición. La Iteration Assessment de la fase registrará si el retiro se sostuvo; este plan no lo declara por su cuenta.
 
-**No es objetivo de esta iteración** implementar ningún caso de uso, ni medir NFR-001, ni verificar ningún criterio de aceptación con un empleado real, ni añadir alcance, ni fijar un presupuesto de tokens (CON-009 lo prohíbe al equipo). Nada del alcance se construye antes de que la arquitectura candidata quede sancionada, y la iteración no compra alcance nuevo: compra el cierre del hito.
 ## Plan and Milestones
 ### Roadmap grueso — nueve iteraciones hasta el Product Release
 
