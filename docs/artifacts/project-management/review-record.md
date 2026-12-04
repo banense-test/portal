@@ -1223,7 +1223,7 @@ end note
 ### Reviewer lens
 <!-- review: Elaboration I2 -->
 
-Cinco defectos nuevos, tres Major y dos Minor, y una distribución que se concentra en el Design Model porque es el artefacto al que un contrato cambiado no ha bajado.
+Seis defectos nuevos, tres Major y tres Minor, y una distribución que se concentra en el Design Model porque es el artefacto al que un contrato cambiado no ha bajado.
 
 ```plantuml
 @startuml
@@ -1245,6 +1245,7 @@ package "FAIL - Major, retiene la puerta" {
 package "FAIL - Minor, no retiene" {
   class "Software Architecture Document\nDos bloques de riesgo duplicados\nuno con recuento de ocho" as SADM
   class "Iteration Plan\nE9 e item 7 nombran tres de las doce\naristas hoy en sospecha" as IPM
+  class "Vision\nDocument Control describe la iteracion 1\ny cita el hito LCO" as VIS
 }
 
 package "PASS - sin defecto de esta lente" {
@@ -1253,10 +1254,7 @@ package "PASS - sin defecto de esta lente" {
   class "Change Request\nSiete CR abiertas, dueno unico por fila\nninguna cerrada sin fusion" as CR
   class "Development Case\nSeis disparadores OPTIONAL reevaluados\ncontra los artefactos persistidos" as DC
   class "Test Evaluation Summary\nAusencias declaradas, tasa no reportada\nSS-R-09 respetado" as TES
-}
-
-package "Defecto de otra lente, no re-registrado aqui" {
-  class "Implementation Model F5 F10 F11 F12\nlente de codigo, Code Reviewer\nabiertos y sin ejecutar" as CODE
+  class "Supplementary Specification\nNueve categorias FURPS+ cubiertas\numbral ausente declarado como tal" as SS
 }
 
 note right of UCM
@@ -1282,13 +1280,13 @@ end note
 
 #### Use-Case Model
 
-**Major — `trace-gap`.** El grafo entrega doce aristas `Realizes` marcadas «SUSPECT → System Analyst». Son `COMP-004` a UC-001, UC-004, UC-008 y UC-009; `INT-001` a UC-001; e `INT-002` a UC-001, UC-004 y UC-009. La sección de confirmación de este documento contrasta trece aristas de **subsistema** —las de COMP-004, COMP-005 y COMP-006— y no cubre ninguna de las de interfaz, ni las cuatro de `COMP-004` que el cambio de contrato ha vuelto a marcar. La causa es localizable y es de esta iteración: el SAD añade ADR-008, que cambia lo que `INT-002` entrega, y el dueño de los casos de uso que ese contrato sirve no lo ha contrastado. **Remediación:** extender la confirmación a las aristas de `INT-001` e `INT-002` con una fila por arista y el caso de uso contrastado contra el contrato de hoy —UC-001 recibe el tipo de botón y el estado del día ya resueltos; UC-004 recibe cada día rendido; UC-009 recibe la marca vigente y su valor anterior antes de corregir; UC-001 no lee ningún claim—, repetir el contraste de las cuatro de `COMP-004`, y comprobar el resultado en `model_query_traces` y no en la frase.
+**Major — `trace-gap`.** El grafo entrega doce aristas `Realizes` marcadas «SUSPECT → System Analyst». Son `COMP-004` a UC-001, UC-004, UC-008 y UC-009; `INT-001` a UC-001; e `INT-002` a UC-001, UC-004 y UC-009. La sección de confirmación de este documento contrasta trece aristas de **subsistema** —las de COMP-004, COMP-005 y COMP-006— y no cubre ninguna de las de interfaz, ni las cuatro de `COMP-004` que el cambio de contrato ha vuelto a marcar. La causa es localizable y es de esta iteración: el SAD añade ADR-008, que cambia lo que `INT-002` entrega, y el dueño de los casos de uso que ese contrato sirve no lo ha contrastado. Mientras el marcador siga en pie no consta que UC-001, UC-004 y UC-009 sigan siendo ciertos contra el `INT-002` de hoy. **Remediación:** extender la confirmación a las aristas de `INT-001` e `INT-002` con una fila por arista y el caso de uso contrastado contra el contrato de hoy —UC-001 recibe el tipo de botón y el estado del día ya resueltos; UC-004 recibe cada día rendido; UC-009 recibe la marca vigente y su valor anterior antes de corregir; UC-001 no lee ningún claim—, repetir el contraste de las cuatro de `COMP-004`, y comprobar el resultado en `model_query_traces` y no en la frase. Si alguna dejara de ser cierta, se corrige la especificación y no el contrato: el contrato lo cerró ADR-008.
 
 #### Design Model
 
-**Major — `consumed-defect`.** El contrato de `INT-002` que este documento fija es el de antes de ADR-008. Declara `EstadoDelDiaAsync` y `MesEnCursoAsync` devolviendo `DiaDeFichaje`, y `CLS-001 FichajePageModel` declara la propiedad `Dia : DiaDeFichaje`; y `DiaDeFichaje` es, por declaración del propio documento, un tipo de valor de `Portal.Clockings` que «vive con la regla, no en el contrato». ADR-008 decide lo contrario: el día llega a la capa visual ya resuelto para presentación, con fecha, entrada, salida, estado, tipo de botón, texto y clase, en un tipo de `Portal.Contracts`, precisamente para que `Portal.Web` deje de nombrar tipos de dominio. Quien implemente contra esta firma reproduce la violación que ADR-008 elimina y no tiene campo donde recibir el tipo de botón. El diagrama de ADR-008 en el SAD declara `DiaPresentable` en `Portal.Contracts`; este modelo no lo declara en ninguna de sus once interfaces. **Remediación:** declarar `DiaPresentable` en `Portal.Contracts` sin que nombre ningún tipo de `Portal.Clockings`, cambiar las tres operaciones de lectura de `INT-002` a ese tipo, y cambiar `CLS-001` para que su día y sus filas sean del tipo del contrato.
+**Major — `consumed-defect`.** El contrato de `INT-002` que este documento fija es el de antes de ADR-008. Declara `EstadoDelDiaAsync` y `MesEnCursoAsync` devolviendo `DiaDeFichaje`, y `CLS-001 FichajePageModel` declara la propiedad `Dia : DiaDeFichaje`; y `DiaDeFichaje` es, por declaración del propio documento, un tipo de valor de `Portal.Clockings` que «vive con la regla, no en el contrato». ADR-008 decide lo contrario: el día llega a la capa visual ya resuelto para presentación, con fecha, entrada, salida, estado, tipo de botón, texto y clase, en un tipo de `Portal.Contracts`, precisamente para que `Portal.Web` deje de nombrar tipos de dominio. Quien implemente contra esta firma reproduce la violación que ADR-008 elimina y no tiene campo donde recibir el tipo de botón. El diagrama de ADR-008 en el SAD declara `DiaPresentable` en `Portal.Contracts`; este modelo no lo declara en ninguna de sus once interfaces. **Remediación:** declarar `DiaPresentable` en `Portal.Contracts` sin que nombre ningún tipo de `Portal.Clockings`, cambiar las tres operaciones de lectura de `INT-002` a ese tipo, y cambiar `CLS-001` para que su día y sus filas sean del tipo del contrato. Comprobar en el mismo paso que ninguna firma de interfaz de `Portal.Contracts` nombra un tipo de dominio.
 
-**Major — `consumed-defect`.** `CLS-028 RegistroDeAccion` declara `ElementoAfectado : Guid` en el diagrama de `Portal.Audit`, mientras la vista de datos, la tabla de mapeo y la tabla de restricciones del mismo documento lo declaran `elemento_afectado : varchar(128) NOT NULL`. El documento reconoce la contradicción y la difiere al Designer —que es su propio autor—, y reconocerla no la cierra. No existe conversión de `Guid` a `varchar(128)`, y la columna no puede ser `uuid` porque la cuarta acción auditada nombra un empleado de AD y las otras tres una noticia. Un Implementer que escriba el bloque contra la firma del diagrama o no compila, o guarda solo el UUID y pierde el identificador de AD en la ruta de la categoría, con lo que el rastro de NFR-003 dejaría de nombrar a la persona sobre la que se actuó. **Remediación:** declarar `ElementoAfectado : string` en el diagrama de `Portal.Audit`, quitar la frase que difiere la corrección, y comprobar que `CLS-029` —`MarcaAfectada : Guid` frente a `marca_afectada : uuid FK`— sí es coherente, porque apunta a una sola tabla.
+**Major — `consumed-defect`.** `CLS-028 RegistroDeAccion` declara `ElementoAfectado : Guid` en el diagrama de `Portal.Audit`, mientras la vista de datos, la tabla de mapeo y la tabla de restricciones del mismo documento lo declaran `elemento_afectado : varchar(128) NOT NULL`. El documento reconoce la contradicción y la difiere al Designer —que es su propio autor—, y reconocerla no la cierra. No existe conversión de `Guid` a `varchar(128)`, y la columna no puede ser `uuid` porque la cuarta acción auditada nombra un empleado de AD y las otras tres una noticia. Un Implementer que escriba el bloque contra la firma del diagrama o no compila, o guarda solo el UUID y pierde el identificador de AD en la ruta de la categoría, con lo que el rastro de NFR-003 dejaría de nombrar a la persona sobre la que se actuó. **Remediación:** declarar `ElementoAfectado : string` en el diagrama de `Portal.Audit`, quitar la frase que difiere la corrección al siguiente turno, y comprobar que `CLS-029` —`MarcaAfectada : Guid` frente a `marca_afectada : uuid FK`— sí es coherente, porque apunta a una sola tabla.
 
 #### Implementation Model
 
@@ -1300,7 +1298,7 @@ end note
 
 #### Iteration Plan
 
-**Minor — `contained-defect`.** El criterio de salida E9 y el ítem 7 del plan fino acotan la corrección de traza a tres elementos —COMP-005, COMP-006 e `INT-011`— y a «las nueve aristas `Realizes` de COMP-005 y COMP-006». El grafo entrega hoy doce aristas en sospecha, y las tres que el criterio no nombra son las de interfaz, que han aparecido en esta iteración. Un verificador que siga el criterio al pie de la letra consulta los tres elementos nombrados, los encuentra limpios y declara E9 cumplido con doce aristas todavía en sospecha — y E9 es el criterio que el propio plan declara verificable «como consulta y no como afirmación». **Remediación:** sustituir la enumeración cerrada por la propiedad y su alcance real —la consulta se hace sobre las aristas declaradas en la tabla de traza del Design Model, no sobre una lista escrita en el plan— y ampliar el ítem 7 a las doce aristas hoy en sospecha.
+**Minor — `contained-defect`.** El criterio de salida E9 y el ítem 7 del plan fino acotan la corrección de traza a tres elementos —COMP-005, COMP-006 e `INT-011`— y a «las nueve aristas `Realizes` de COMP-005 y COMP-006». El grafo entrega hoy doce aristas en sospecha, y las tres que el criterio no nombra son las de interfaz, que han aparecido en esta iteración. Un verificador que siga el criterio al pie de la letra consulta los tres elementos nombrados, los encuentra limpios y declara E9 cumplido con doce aristas todavía en sospecha — y E9 es el criterio que el propio plan declara verificable «como consulta y no como afirmación». **Remediación:** sustituir la enumeración cerrada por la propiedad y su alcance real —la consulta se hace sobre las aristas declaradas en la tabla de traza del Design Model, no sobre una lista escrita en el plan— y ampliar el ítem 7 a las doce aristas hoy en sospecha, nombrando las tres de interfaz y las cuatro de `COMP-004`.
 
 #### Risk List
 
@@ -1326,7 +1324,7 @@ Sin defecto de esta lente. Los seis disparadores OPTIONAL se reevalúan contra l
 
 ```plantuml
 @startuml
-title Matriz de cumplimiento de la lente tecnica - nueve artefactos por siete criterios de la revision LCA
+title Matriz de cumplimiento de la lente tecnica - diez artefactos por siete criterios de la revision LCA
 
 hide empty members
 skinparam shadowing false
@@ -1340,7 +1338,7 @@ class "C3 Tabla derivada coincide con su dueno" as C3
 class "C4 Artefacto y grafo coinciden en sus filas" as C4
 class "C5 Criterio de salida verificable contra el hecho" as C5
 class "C6 Ausencia declarada y no rellenada" as C6
-class "C7 Cifra con fuente o marca de supuesto" as C7
+class "C7 Documento describe la iteracion en curso" as C7
 
 class "Use-Case Model" as A1
 class "Design Model" as A2
@@ -1351,6 +1349,7 @@ class "Risk List" as A6
 class "Test Case" as A7
 class "Test Evaluation Summary" as A8
 class "Change Request" as A9
+class "Vision" as A10
 
 C1 --> A1 : FAIL
 C1 --> A3 : PASS
@@ -1364,9 +1363,9 @@ C4 --> A7 : PASS
 C5 --> A5 : FAIL
 C5 --> A9 : PASS
 C6 --> A8 : PASS
-C6 --> A4 : PASS
-C7 --> A6 : PASS
+C7 --> A10 : FAIL
 C7 --> A5 : PASS
+C7 --> A4 : PASS
 
 note right of C1
   Use-Case Model es el unico FAIL: doce
@@ -1385,10 +1384,24 @@ note bottom of C5
   alcanza doce, y por eso el criterio no
   verifica lo que afirma verificar.
 end note
+
+note bottom of C7
+  Vision es el unico documento cuyo control
+  de version apunta a una iteracion y un
+  hito anteriores.
+end note
 @enduml
 ```
 
 No se registra ningún hallazgo sobre el Software Architecture Document por su contenido de decisión: sus ocho ADR están completos, cada mecanismo tiene paquete, propietario y propiedad, y ADR-007 y ADR-008 resuelven las dos preguntas que el árbol dejaba abiertas. El único defecto que esta lente le encuentra es el de la tabla duplicada, y el defecto de fondo que el contrato de ADR-008 no haya bajado al Design Model se registra donde se compila: en el Design Model.
+
+#### Vision
+
+**Minor — `contained-defect`.** El Document Control describe la iteración anterior: declara «Baseline de Elaboration iteración 1», su campo de alcance enumera lo que se actualizó en esa iteración, y su campo de trabajo de defecto cita «la revisión del hito LCO», que es el hito de Inception. Ningún rol construye sobre estos campos y el contenido del documento no cambió, así que no retiene la puerta; pero es la primera cosa que un auditor lee para saber qué versión tiene delante, y hoy le dice que está ante un artefacto que no refleja la iteración en curso. **Remediación:** actualizar los tres campos a Elaboración iteración 2 y, si el documento no se ha modificado porque ninguna revisión de hito de Elaboración registró un hallazgo sobre él, decirlo así en una línea en lugar de repetir el trabajo de una iteración pasada.
+
+#### Supplementary Specification
+
+Sin defecto de esta lente. Las nueve categorías FURPS+ están cubiertas, todo umbral que un caso de uso o un criterio de aceptación consume tiene punto de medida o ausencia declarada como tal, y SS-F-08 fija la lectura de NFR-003 sobre la que se contrastan los casos de uso y contra la que la arquitectura construye COMP-004 y COMP-006.
 
 ## Resolutions and Actions
 ### Reviewer lens
