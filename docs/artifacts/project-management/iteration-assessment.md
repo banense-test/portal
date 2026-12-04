@@ -1,6 +1,6 @@
 ## Document Control
 - **Phase:** Elaboración
-- **Status:** Registro de cierre de Elaboración iteración 1 — emitido con el veredicto de hito ya dictado. Dos de los cuatro objetivos de la fase no se cumplieron y la arquitectura no se ejecutó
+- **Status:** Evaluación de Elaboración iteración 1, emitida con el veredicto de hito ya dictado; sus tres claves propias de rework están cerradas por su dueño y el ajuste está aplicado en el plan de It-2
 - **Milestone Target:** LCA — **no alcanzado**. El veredicto es del ReviewCoordinator —«LCA: se requiere iteración»— y este documento lo registra; no lo emite y no declara cerrado ningún hito ni ninguna fase
 
 ## Iteration Objectives Reached
