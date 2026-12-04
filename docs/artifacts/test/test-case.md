@@ -562,6 +562,19 @@ end note
 
 **Rendimiento tiene umbral declarado en dos sitios y solo dos.** NFR-001 fija 3 s de carga y 1 s de operación de fichar; AC-003 fija 10 s para localizar el dato del directorio. La exportación no hereda ninguno de los tres (`SS-P-04` lo declara ausente) y la capa visual mide propiedades de accesibilidad, no tiempo (`SS-U-15`). Inventar un cuarto umbral sería declarar requisito lo que nadie declaró.
 
+### Sesión y nivel de permiso — TC-056 y TC-057
+
+Los dos casos que ningún diagrama de actividad de caso de uso dibuja, porque la sesión y el permiso son restricciones transversales incluidas desde cada caso de uso y no procesos con flujo propio. Se declaran aquí con identificador propio porque son las dos rutas por las que un privilegio se obtiene sin merecerlo, y ninguna se detecta desde la pantalla de un caso de uso.
+
+| TC | Escenario que verifica | Falla que busca | Precondición | Datos | Resultado esperado — criterio de paso | Observa en | Estado |
+|---|---|---|---|---|---|---|---|
+| TC-056 | `SS-R-11` — una sesión caducada se comporta como una que no existe | Que una sesión caducada siga permitiendo ejecutar la acción, o que la página muestre el formulario y falle solo al guardar | Token vencido en el emisor de prueba | `ID-03` | La página redirige al login y **ninguna** acción se ejecuta: ni marca, ni noticia, ni categoría, ni registro de auditoría | INT-001 + UI + BD | Ejecutable |
+| TC-057 | `SS-F-02` — exactamente dos niveles, derivados del claim de grupo | Que un claim de grupo desconocido, ausente o manipulado **degrade hacia arriba** y conceda el nivel RRHH; y que un tercer nivel aparezca | Emisor de prueba con un token cuyo claim de grupo no es ninguno de los dos declarados | `ID-04` | El token se rechaza o se resuelve al nivel «empleado»; en ningún caso alcanza una operación de RRHH. Las cuatro rutas de RRHH —TC-026, TC-046, TC-051 y TC-023— se rechazan con este token | INT-001 + INT-002 + UI | Ejecutable |
+
+**Por qué TC-057 es el caso que más importa de los dos.** El hallazgo de revisión de código sobre el prototipo describe una implementación en la que el proveedor sustituto tomaba el nivel de permiso de una cabecera que enviaba el cliente: con una cabecera, cualquier portador de la red corporativa obtenía el nivel RRHH. Un caso que solo probase el camino feliz del nivel RRHH no lo detecta, porque con el token correcto todo funciona. TC-057 prueba el camino contrario: un claim que no es ninguno de los dos declarados **no puede** resolver hacia el nivel privilegiado.
+
+**Ninguno de los dos se satisface por inspección del código.** `SS-F-02` exige que el nivel se compruebe en la página **y** en el dominio, y TC-013, TC-026, TC-046 y TC-051 ya prueban la mitad del dominio para las cuatro rutas de RRHH. TC-057 añade la mitad que falta: que el origen del nivel sea el claim validado y no algo que el cliente pueda escribir.
+
 ## Test Data
 Los juegos de datos se construyen en los sustitutos y nunca contra los sistemas reales (`CON-014`). El directorio de prueba lleva los huecos desde la primera ejecución: es la única forma de que R001 se manifieste del lado del equipo antes de que aparezca con datos reales.
 
