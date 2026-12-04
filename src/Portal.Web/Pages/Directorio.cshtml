@@ -1,0 +1,99 @@
+@page
+@model Portal.Web.Pages.DirectorioModel
+@{
+    ViewData["Title"] = "Directorio";
+}
+
+<section class="directorio">
+    <h1>Directorio</h1>
+
+    @if (!string.IsNullOrEmpty(Model.Confirmacion))
+    {
+        <p class="confirmacion" role="status">@Model.Confirmacion</p>
+    }
+
+    <form method="get" class="filtros" aria-label="Buscar companeros">
+        <label>Nombre <input type="text" name="nombre" value="@Model.Criterio.Nombre" /></label>
+        <label>Departamento <input type="text" name="departamento" value="@Model.Criterio.Departamento" /></label>
+        <label>Oficina <input type="text" name="oficina" value="@Model.Criterio.Oficina" /></label>
+        @if (Model.PuedeEditarCategoria)
+        {
+            @* Cuarto control del diseno obligatorio. Filtra sobre la categoria, que el
+               portal posee por FR-010, y no sobre un atributo mas de AD (CON-019). *@
+            <label>
+                Categoria
+                <select name="categoria">
+                    <option value="">Todas</option>
+                    @foreach (var c in Model.Categorias)
+                    {
+                        <option value="@((int)c)" selected="@(Model.Criterio.Categoria == c)">@c</option>
+                    }
+                </select>
+            </label>
+        }
+        <button type="submit" class="boton-primario">Buscar</button>
+    </form>
+
+    @if (Model.Resultado.Estado == Portal.Contracts.EstadoDelDirectorio.Indisponible)
+    {
+        @* Estado vacio por RED, con su accion propia. NO es el mismo texto que
+           «sin coincidencias»: fundirlos hace fallar AC-003 por una razon que no
+           esta en la pantalla (SS-U-13, SS-R-03). *@
+        <div class="estado-vacio red" role="alert">
+            <p>El directorio no esta disponible ahora mismo.</p>
+            <a asp-page="/Directorio">Reintentar</a>
+        </div>
+    }
+    else if (Model.Resultado.Fichas.Count == 0)
+    {
+        @* Estado vacio por AUSENCIA REAL, con la accion que lo resuelve. *@
+        <div class="estado-vacio sin-resultados">
+            <p>No hay companeros que coincidan con la busqueda.</p>
+            <a asp-page="/Directorio">Ver todos</a>
+        </div>
+    }
+    else
+    {
+        <ul class="fichas">
+            @foreach (var ficha in Model.Resultado.Fichas)
+            {
+                <li class="ficha-empleado">
+                    <p class="nombre">@ficha.Nombre</p>
+                    @* Un atributo que AD devuelve vacio se pinta con una raya y la
+                       PERSONA NO SE OMITE (SS-U-08). R001 se manifiesta aqui: es un
+                       hueco en pantalla, no un companero que desaparece. *@
+                    <dl>
+                        <dt>Puesto</dt><dd>@Mostrar(ficha.Puesto)</dd>
+                        <dt>Departamento</dt><dd>@Mostrar(ficha.Departamento)</dd>
+                        <dt>Oficina</dt><dd>@Mostrar(ficha.Oficina)</dd>
+                        <dt>Email</dt><dd>@Mostrar(ficha.Email)</dd>
+                        <dt>Extension</dt><dd>@Mostrar(ficha.Extension)</dd>
+                        <dt>Categoria</dt><dd>@(ficha.Categoria?.ToString() ?? "—")</dd>
+                    </dl>
+
+                    @if (Model.PuedeEditarCategoria)
+                    {
+                        <form method="post" asp-page-handler="Categoria" class="categoria">
+                            <input type="hidden" name="empleado" value="@ficha.Identificador" />
+                            <label>
+                                Categoria del trabajador
+                                <select name="categoria">
+                                    <option value="" selected="@(ficha.Categoria is null)">Sin categoria</option>
+                                    @foreach (var c in Model.Categorias)
+                                    {
+                                        <option value="@((int)c)" selected="@(ficha.Categoria == c)">@c</option>
+                                    }
+                                </select>
+                            </label>
+                            <button type="submit">Guardar</button>
+                        </form>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@functions {
+    private static string Mostrar(string? valor) => string.IsNullOrWhiteSpace(valor) ? "—" : valor;
+}

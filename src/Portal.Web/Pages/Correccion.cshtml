@@ -1,0 +1,48 @@
+@page
+@model Portal.Web.Pages.CorreccionModel
+@{
+    ViewData["Title"] = "Corregir un fichaje";
+}
+
+<section class="correccion">
+    <h1>Corregir o insertar un fichaje</h1>
+    <p class="entrada">El empleado que olvida fichar la salida se lo pide a RRHH: solo RRHH corrige, y la correccion deja rastro de quien, cuando, el valor anterior y el motivo.</p>
+
+    @if (!string.IsNullOrEmpty(Model.Confirmacion))
+    {
+        <p class="confirmacion" role="status">@Model.Confirmacion</p>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Aviso))
+    {
+        <p class="aviso" role="alert">@Model.Aviso</p>
+    }
+
+    <form method="post">
+        <label>Empleado (identificador de AD)
+            <input type="text" asp-for="Empleado" required />
+        </label>
+
+        <label>Tipo
+            <select asp-for="Tipo">
+                <option value="@((int)Portal.Contracts.TipoDeMarca.Entrada)">Entrada</option>
+                <option value="@((int)Portal.Contracts.TipoDeMarca.Salida)">Salida</option>
+            </select>
+        </label>
+
+        @* Fecha y hora LOCALES, no un instante. El servicio las compone contra
+           Europe/Madrid en un unico punto, y asi la ambiguedad de la hora repetida
+           de octubre no entra por la puerta de la correccion (SS-R-07). *@
+        <label>Fecha <input type="date" asp-for="Fecha" required /></label>
+        <label>Hora <input type="time" asp-for="Hora" required /></label>
+
+        @* El motivo es obligatorio: forma parte del tipo CorreccionDeFichaje y no
+           es anulable. El boton no se habilita sin el, de modo que la peticion no
+           llega a enviarse en vez de llegar y ser rechazada. *@
+        <label>Motivo
+            <textarea asp-for="Motivo" required rows="3"></textarea>
+        </label>
+
+        <button type="submit" class="boton-primario">Guardar la correccion</button>
+    </form>
+</section>
