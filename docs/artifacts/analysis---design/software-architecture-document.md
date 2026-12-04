@@ -1434,13 +1434,16 @@ La fila de atomicidad de arriba dice «cinco» y esta tabla dice cuáles son. NF
 | COMP-004 | CON-021, CON-022, NFR-001 | Derives | — |
 | COMP-004 | — | DependsOn | COMP-002, COMP-006 |
 | COMP-005 | UC-002, UC-005, UC-006, UC-007 | Realizes | — |
+| COMP-005 | NFR-003 | Derives | — |
 | COMP-005 | — | DependsOn | COMP-002, COMP-006 |
 | COMP-006 | UC-005, UC-006, UC-007, UC-009, UC-010 | Realizes | — |
 | COMP-006 | NFR-003, NFR-002 | Derives | — |
 
-Cada subsistema realiza el caso de uso cuyo comportamiento de dominio lleva, y deriva de la restricción declarada que lo justifica. COMP-001 y COMP-002 no realizan ningún caso de uso por sí mismos: presentan y autentican los de los demás subsistemas, y su razón de existir está en las restricciones que citan.
+Cada subsistema realiza el caso de uso cuyo comportamiento de dominio lleva, y deriva de la restricción o del requisito que lo justifica. COMP-001 y COMP-002 no realizan ningún caso de uso por sí mismos: presentan y autentican los de los demás subsistemas, y su razón de existir está en las restricciones que citan.
 
-**Las aristas no cambian en Elaboration y esa es la prueba de la arquitectura.** Ningún subsistema nuevo, ningún subsistema retirado, ninguna realización movida. Lo que Elaboration añade no son elementos sino contratos: las cinco interfaces con sus operaciones, los ocho módulos de la vista de implementación, los dos índices únicos y las dos entidades de auditoría. Todo eso detalla los seis elementos que ya estaban trazados; nada de eso es un elemento que necesite fila propia.
+**Una sola arista se añade en Elaboration, y las demás no cambian.** Ningún subsistema nuevo, ningún subsistema retirado, ninguna realización movida. La arista que se añade es `NFR-003 → COMP-005`: al enumerar en «Quality» las cinco rutas auditadas una a una, quedó a la vista que COMP-005 ejecuta tres de ellas —publicar, editar y despublicar— y que su derivación de NFR-003 faltaba desde Inception. Las otras cuatro rutas ya estaban cubiertas, dos por COMP-006 y dos por COMP-003 y COMP-004.
+
+**Lo que Elaboration añade no son elementos, son contratos.** Las cinco interfaces con sus operaciones, los ocho módulos de la vista de implementación, los dos índices únicos y las dos entidades de auditoría detallan los seis elementos que ya estaban trazados; ninguno de ellos es un elemento que necesite fila propia. Esa es la comprobación que importa: seis iteraciones de requisitos después, el número de subsistemas no se movió.
 
 ### NFR-002 — qué mitad de la ventana de servicio responde la arquitectura
 
