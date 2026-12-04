@@ -1303,6 +1303,128 @@ end note
 
 **Sin feedback registrado todavía.** Esta sección es el instrumento de validación, no su resultado: cada respuesta que el stakeholder dé se contrasta contra el requisito que el storyboard expone y, si lo contradice, se convierte en cambio de requisito mientras Elaboration sigue abierta. Una respuesta que no cambie nada también se registra, porque confirma el estado del artefacto que el Implementer va a construir.
 
+### Confirmación de las trece aristas `Realizes` de COMP-004, COMP-005 y COMP-006
+
+Las trece aristas `Realizes` que este modelo declara se contrastan una a una contra el contrato vigente de cada componente. COMP-004 realiza cuatro casos de uso, COMP-005 cuatro y COMP-006 cinco; el contraste no se apoya en ninguna lectura anterior de esos contratos.
+
+**Los tres contratos vigentes, tal como están declarados.**
+
+| Componente | Contrato que el caso de uso tiene que respetar |
+|---|---|
+| COMP-004 · Registro de Fichajes | Cinco operaciones. `fichar(idAD, tipo, instante, clave)` **recibe** el instante y la clave del cliente y no los calcula ni los corrige (CON-021). `corregir(...)` es la **única** operación del portal que escribe marca y rastro en una misma transacción, y la transacción la abre este subsistema, no la capa visual ni COMP-006. `exportarMes` escribe en flujo con el instante rendido a Europe/Madrid |
+| COMP-005 · Noticias | Ejecuta tres de las cinco rutas auditadas —publicar, editar, despublicar— y cada una escribe su `RegistroDeAccion` en la misma transacción que la acción. «Como mucho un banner» se garantiza con un índice único parcial sobre `Noticia.destacada WHERE destacada = true`, no en la capa de aplicación, y marcar retira la bandera anterior en la misma transacción (ADR-006). No hay columna de caducidad, ni contador de lecturas, ni orden de promoción |
+| COMP-006 · Auditoría | **Dos** operaciones con firma distinta: `registrarAccion(actor, instante, accion, elemento)`, sin valor anterior ni motivo, y `registrarCorreccionDeFichaje(actor, instante, marca, valorAnterior, motivo)`. La vista de datos declara dos entidades separadas en lugar de una con campos anulables (ADR-004). De las cinco rutas auditadas, cuatro escriben `RegistroDeAccion` y solo UC-009 escribe `RegistroDeCorreccionDeFichaje` |
+
+```plantuml
+@startuml
+title Contraste de las trece aristas Realizes contra el contrato vigente de cada componente
+
+allowmixing
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam noteBackgroundColor #FFFBE6
+
+package "COMP-004 Registro de Fichajes — cinco operaciones" {
+  class "fichar(idAD, tipo, instante, clave)\nrecibe instante y clave, no los\ncalcula ni los corrige (CON-021)" as C4A
+  class "corregir(...)\nunica operacion del portal que escribe\nmarca y rastro en una transaccion" as C4B
+  class "exportarMes\nen flujo, con el instante rendido\na Europe/Madrid" as C4C
+  class "lectura de marcas\nsin escritura" as C4D
+}
+
+package "COMP-005 Noticias — tres de las cinco rutas auditadas" {
+  class "ADR-006 indice unico parcial\nsobre Noticia.destacada" as C5A
+  class "publicar, editar, despublicar\nescriben su RegistroDeAccion en la\nmisma transaccion" as C5B
+  class "sin caducidad, sin contador de\nlecturas, sin orden de promocion" as C5C
+}
+
+package "COMP-006 Auditoria — dos operaciones con firma distinta" {
+  class "registrarAccion(actor, instante,\naccion, elemento)\nsin valor anterior ni motivo" as C6A
+  class "registrarCorreccionDeFichaje(actor,\ninstante, marca, valorAnterior, motivo)\nsolo UC-009" as C6B
+}
+
+package "Casos de uso del portal" {
+  usecase "UC-001 Fichar" as U1
+  usecase "UC-002 Leer Noticias" as U2
+  usecase "UC-004 Consultar Fichajes" as U4
+  usecase "UC-005 Publicar Noticia" as U5
+  usecase "UC-006 Editar Noticia" as U6
+  usecase "UC-007 Despublicar Noticia" as U7
+  usecase "UC-008 Exportar CSV" as U8
+  usecase "UC-009 Corregir un Fichaje" as U9
+  usecase "UC-010 Categoria del Trabajador" as U10
+}
+
+C4A --> U1 : coincide
+C4D --> U4 : coincide
+C4C --> U8 : coincide
+C4B --> U9 : coincide
+C5B --> U5 : coincide
+C5B --> U6 : coincide
+C5B --> U7 : coincide
+C5C --> U2 : coincide
+C5A --> U5 : coincide
+C5A --> U6 : coincide
+C5A --> U7 : coincide
+C6A --> U10 : coincide
+C6A --> U5 : coincide
+C6A --> U6 : coincide
+C6A --> U7 : coincide
+C6B --> U9 : coincide
+
+note right of C6B
+  Trece aristas contrastadas, ninguna exige
+  al componente una operacion que su
+  contrato no declare.
+end note
+
+note bottom of C4B
+  UC-009 pide una transaccion unica y que
+  ningun otro componente la abra: es la
+  misma decision que el contrato.
+end note
+
+note bottom of C5A
+  La unicidad la garantiza el esquema y no
+  la pantalla. El caso de uso enuncia el
+  efecto —como mucho un banner—, que es lo
+  que el Tester verifica.
+end note
+@enduml
+```
+
+#### COMP-004 — cuatro aristas
+
+| Arista | Qué escribe el caso de uso | Contrato de COMP-004 | Resultado |
+|---|---|---|---|
+| COMP-004 → UC-001 | Una sola marca por pulsación; ningún registro de auditoría; el reintento devuelve la marca ya guardada | `fichar` recibe el instante y la clave del cliente, hace una única inserción y no escribe rastro | Coincide |
+| COMP-004 → UC-004 | Nada: es consulta de solo lectura en sus dos escenarios | Lectura de marcas, sin escritura | Coincide |
+| COMP-004 → UC-008 | Nada: la exportación es de solo lectura, y las marcas se escriben en hora local de Europe/Madrid | `exportarMes` escribe en flujo con el instante rendido a Europe/Madrid | Coincide |
+| COMP-004 → UC-009 | Marca **y** registro de auditoría, en una misma transacción, con valor anterior y motivo | `corregir(...)` es la única operación que escribe las dos cosas, y abre la transacción ella | Coincide |
+
+#### COMP-005 — cuatro aristas
+
+| Arista | Qué escribe el caso de uso | Contrato de COMP-005 | Resultado |
+|---|---|---|---|
+| COMP-005 → UC-002 | Nada: el empleado lee, ordena lo más nuevo primero y no escribe | Ninguna lectura escribe rastro; no hay columna de caducidad, contador de lecturas ni orden de promoción | Coincide |
+| COMP-005 → UC-005 | Inserta la noticia publicada y **un** `RegistroDeAccion` con autor y marca de tiempo; si la marca como destacada, retira el destacado de cualquier otra | Publicar escribe su registro en la misma transacción; marcar retira la bandera anterior en la misma transacción (ADR-006) | Coincide |
+| COMP-005 → UC-006 | Guarda el contenido nuevo y **un registro propio por edición**; marcar sustituye el destacado y quitarlo deja el banner fuera | Editar escribe su `RegistroDeAccion` en la misma transacción; el índice parcial sostiene la unicidad del banner | Coincide |
+| COMP-005 → UC-007 | Marca la noticia como despublicada y escribe su registro; el banner cae con ella y no se promociona la siguiente | Despublicar escribe su `RegistroDeAccion`; no existe orden de promoción | Coincide |
+
+#### COMP-006 — cinco aristas
+
+| Arista | Qué escribe el caso de uso | Contrato de COMP-006 | Resultado |
+|---|---|---|---|
+| COMP-006 → UC-005 | Un `RegistroDeAccion` con autor y marca de tiempo. El caso de uso **no** pide valor anterior ni motivo | `registrarAccion(actor, instante, accion, elemento)`, sin esos dos campos | Coincide |
+| COMP-006 → UC-006 | Un `RegistroDeAccion` por cada edición, con autor y marca de tiempo, sin valor anterior ni motivo | La misma operación `registrarAccion` | Coincide |
+| COMP-006 → UC-007 | Un `RegistroDeAccion` con autor y marca de tiempo, sin valor anterior ni motivo | La misma operación `registrarAccion` | Coincide |
+| COMP-006 → UC-009 | Un registro con autor, marca de tiempo del acto, **valor anterior** y **motivo** en texto libre | `registrarCorreccionDeFichaje(actor, instante, marca, valorAnterior, motivo)` — la única de las dos que lleva esos campos | Coincide |
+| COMP-006 → UC-010 | Un `RegistroDeAccion` con autor y marca de tiempo, sin valor anterior ni motivo | La misma operación `registrarAccion` | Coincide |
+
+**Lo que rompería el contraste, y ninguna especificación lo hace.** Cuatro cosas habrían dejado una arista sin sostener: que UC-001 pidiera auditar el fichaje normal —contradiría SS-F-08 y añadiría una segunda escritura al único camino con umbral de un segundo—; que una acción sobre noticias o sobre la categoría del trabajador pidiera valor anterior y motivo —introduciría en `registrarAccion` dos campos que NFR-003 solo pide a la corrección de un fichaje—; que UC-009 pidiera que la capa visual o COMP-006 abrieran la transacción —la abriría un componente que no la posee—; y que UC-005, UC-006 o UC-007 pidieran una promoción del banner por su cuenta —la unicidad vive en el esquema, no en una regla de aplicación—. Ninguno de los diez casos de uso pide nada de eso.
+
+**Ninguna de las trece aristas exige al componente una quinta ruta de escritura.** La única que escribe marca y rastro juntos es UC-009 y así está en el contrato de COMP-004; las cuatro rutas de noticias y categoría escriben una sola forma de registro y así está en el contrato de COMP-006. Lo que el contraste confirma no es la existencia de la arista sino que la especificación publicada pide al componente exactamente lo que su contrato declara hoy.
+
 ## Traceability
 
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
