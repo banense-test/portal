@@ -1295,26 +1295,41 @@ end note
 ## Quality
 | Atributo | Escenario | Táctica arquitectónica | Dónde vive |
 |---|---|---|---|
-| Trazabilidad (NFR-003) | RRHH corrige un fichaje y el rastro debe mostrar autor, instante, valor anterior y motivo | Dos formas de registro en un subsistema propio; escritura en la misma transacción que la acción | COMP-006, ADR-004 |
-| Trazabilidad (NFR-003) | RRHH edita una noticia y el rastro debe conservar cada edición, no solo la versión final | Un registro por edición; despublicar cambia estado y nunca borra | COMP-005, COMP-006 |
+| Trazabilidad (NFR-003) | RRHH corrige un fichaje y el rastro debe mostrar autor, instante, valor anterior y motivo | Tipo de auditoría propio para la corrección, con los seis campos; escritura en la misma transacción que la marca | COMP-006, ADR-004 |
+| Trazabilidad (NFR-003) | RRHH edita una noticia y el rastro debe conservar cada edición, no solo la versión final | Un `RegistroDeAccion` por edición; despublicar cambia estado y nunca borra | COMP-005, COMP-006 |
 | Exactitud temporal (CON-021) | Un empleado ficha con un corte de red de 4 minutos | Instante sellado por el cliente, conservado a través del reintento; el servidor no lo reescribe | COMP-001, COMP-004, ADR-003 |
 | No duplicación (AC-005) | El navegador reintenta cinco veces la misma pulsación | Clave por pulsación con índice único; el conflicto devuelve la marca existente | COMP-004 |
 | Integridad del dato del empleado (CON-012) | Un empleado busca a un compañero cuyo puesto cambió ayer | Proyección en tiempo de lectura; no hay copia que se quede vieja | COMP-003, ADR-002 |
 | Robustez ante un atributo ausente (R001, SS-U-08) | AD devuelve una entrada sin extensión | El campo se devuelve y se muestra vacío; la entrada no se oculta | COMP-003 |
 | Robustez ante la caída de un sistema externo (SS-R-03) | AD no responde | El directorio informa indisponibilidad, no devuelve una lista vacía | COMP-003 |
 | Seguridad (SS-F-02, SS-F-04) | Un empleado construye la petición de corrección de un fichaje | El nivel de permiso se comprueba en la página y en el dominio; el acceso solo existe desde la red interna | COMP-001, COMP-002, COMP-004 |
-| Mantenibilidad de la integración (R004) | El AD real usa un nombre de atributo distinto del sustituto | Un único punto conoce los nombres de atributo y los lee de configuración | COMP-003, COMP-002 |
-| Mantenibilidad de la capa visual (CON-019) | El diseño a medida cambia un control | Ningún subsistema de dominio depende de COMP-001; el cambio no alcanza una regla | COMP-001, ADR-001 |
-| Rendimiento (NFR-001) | Un empleado abre la página principal y ficha | Renderizado en servidor, un POST, una transacción y una sola escritura: la marca | COMP-001, COMP-004 |
+| Un solo banner (FR-008, SS-U-09) | Dos administradores marcan dos noticias como destacadas a la vez | Índice único parcial sobre la bandera; la segunda transacción retira la anterior antes de marcar | COMP-005, vista de datos |
+| Sin promoción automática (SS-F-12) | RRHH despublica la única noticia destacada | El banner desaparece con ella y ninguna otra ocupa su lugar: no hay columna de caducidad, ni contador de lecturas, ni regla de orden | COMP-005, vista de datos |
+| Mantenibilidad de la integración (R004) | El AD real usa un nombre de atributo distinto del sustituto | Un único módulo conoce los nombres de atributo y los lee de configuración | COMP-003, COMP-002 |
+| Mantenibilidad de la capa visual (CON-019) | El diseño a medida cambia un control | Ningún subsistema de dominio depende de COMP-001: la frontera es de compilación, no de convención | COMP-001, ADR-001, vista de implementación |
+| Rendimiento (NFR-001) | Un empleado abre la página principal y ficha | Renderizado en servidor, un POST, una sola escritura: la marca | COMP-001, COMP-004 |
 | Continuidad de la operación confirmada (NFR-002) | El proceso del portal se reinicia mientras un empleado tiene una pulsación pendiente de reintento | Sin estado entre peticiones ni proceso en segundo plano: el reinicio no pierde lo confirmado ni reescribe la hora del clic | COMP-001, COMP-004, ADR-003 |
-| Atomicidad de acción y rastro (NFR-002, SS-R-08) | El servidor cae entre una acción auditada y su rastro | En las rutas auditadas —la corrección o inserción de un fichaje por RRHH y las cinco acciones sobre noticias y directorio— las dos escrituras van en la misma transacción: no queda acción sin rastro ni rastro sin acción. El fichaje del propio empleado no es una ruta auditada y no entra en esta táctica | COMP-006, ADR-004 |
+| Atomicidad de acción y rastro (SS-R-08) | El servidor cae entre una acción auditada y su rastro | En las cinco rutas auditadas las dos escrituras van en la misma transacción y la abre el subsistema de dominio, no la capa visual | COMP-006, ADR-004, vista de proceso |
 | Ventana de servicio L-V 07:00–19:00 (NFR-002) | Un lunes a las 10:00 el parque debe estar disponible | Fuera del portal: servidores, red y PostgreSQL son del Equipo de Infraestructura (CON-016, CON-017). La arquitectura no declara objetivo de recuperación ni redundancia | SS-R-01, SS-R-08; vista de despliegue |
+
+### Las cinco rutas auditadas, nombradas una a una
+
+La fila de atomicidad de arriba dice «cinco» y esta tabla dice cuáles son. NFR-003 nombra **cuatro acciones sobre noticias y directorio más la corrección o inserción de un fichaje**; ninguna otra acción del portal produce registro.
+
+| # | Acción auditada | Caso de uso | Subsistema que la ejecuta | Tipo de registro que escribe | Campos adicionales |
+|---|---|---|---|---|---|
+| 1 | Publicar una noticia | UC-005 | COMP-005 | `RegistroDeAccion` | Ninguno |
+| 2 | Editar una noticia | UC-006 | COMP-005 | `RegistroDeAccion` | Ninguno |
+| 3 | Despublicar una noticia | UC-007 | COMP-005 | `RegistroDeAccion` | Ninguno |
+| 4 | Asignar la categoría de un trabajador | UC-010 | COMP-003 | `RegistroDeAccion` | Ninguno |
+| 5 | Corregir o insertar un fichaje | UC-009 | COMP-004 | `RegistroDeCorreccionDeFichaje` | Valor anterior y motivo |
+
+**Las que no están en la lista, y por qué.** El fichaje del empleado (UC-001) no produce registro: la marca es su propio registro con autor y hora del clic, y NFR-003 no lo enumera. Consultar fichajes (UC-004) y exportar el informe (UC-008) son de solo lectura. Leer noticias (UC-002) y buscar en el directorio (UC-003) tampoco escriben. Ninguna de esas cinco ausencias es un hueco: son las acciones que el requisito no nombra.
 
 **Ni un objetivo de recuperación ni un nivel de redundancia aparecen en esta tabla.** NFR-002 declara tolerancia a fallos dentro de la red corporativa y nada más; el parque es de Infraestructura (CON-016) y una cifra expresada en minutos u horas sería inventada.
 
-**Las dos filas que responden por NFR-002 son las dos mitades de un mismo requisito, y la tercera dice la parte que no es del portal.** COMP-001 y COMP-006 responden por lo que la arquitectura sí puede prometer —que un reinicio no pierda lo confirmado y que una acción auditable no quede sin rastro—, y la ventana de servicio del parque se declara de Infraestructura en lugar de atribuírsela a un componente que no la controla. Son las mismas tres aristas que la tabla «Traceability» registra.
+**Las dos filas que responden por NFR-002 son las dos mitades de un mismo requisito, y la tercera dice la parte que no es del portal.** COMP-001 y COMP-006 responden por lo que la arquitectura sí puede prometer —que un reinicio no pierda lo confirmado y que una acción auditable no quede sin rastro—, y la ventana de servicio del parque se declara de Infraestructura en lugar de atribuírsela a un componente que no la controla.
 
-**La atomicidad de acción y rastro no alcanza al fichaje del propio empleado.** NFR-003 nombra cinco rutas auditadas y ninguna es la pulsación del empleado; ADR-004 fija que esa ruta no produce ninguno de los dos registros de COMP-006. Por eso las dos filas de rendimiento y de atomicidad describen escrituras distintas y no se contradicen: la ruta de fichar escribe una vez, en COMP-004.
 ## Traceability
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
 |---|---|---|---|
