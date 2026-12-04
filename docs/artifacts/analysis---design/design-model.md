@@ -13,8 +13,7 @@ Este modelo traduce los diez casos de uso del Use-Case Model a una colaboración
 |---|---|---|---|
 | Domain Model | Las clases de análisis `ACL-001` a `ACL-023`: seis de frontera, cinco de control y doce de entidad | Análisis | Designer |
 | Use-Case Realizations | Cinco realizaciones `SEQ-NNN` de los casos de uso arquitectónicamente significativos, cada una en clases de análisis y en clases de diseño | Análisis y diseño | Designer |
-| Design Packages and Classes | Los ocho paquetes, las 39 `CLS-NNN` con firma completa, las once `INT-NNN` con su módulo y su firma, y las dos máquinas de estado | Diseño | Designer |
-| Interface Contracts | Las precondiciones y postcondiciones de las once interfaces y los cinco tipos persistidos con sus restricciones de unicidad | Diseño | Designer |
+| Design Packages and Classes | Los ocho paquetes, las 47 `CLS-NNN`, las once `INT-NNN` con su módulo y su contrato, los cinco tipos persistidos y las dos máquinas de estado | Diseño | Designer |
 | Boundary Classes and Navigation Map | La navegación entre pantallas, la guarda de cada transición y los patrones de interfaz | Diseño | User Interface Designer |
 
 **Cuatro casos de uso gobiernan el análisis y los otros seis no añaden clases.** UC-001 decide dónde se sella el instante y cómo se rechaza un duplicado; UC-003 decide cómo se proyecta un dato que no se copia y qué se muestra cuando falta; UC-009 decide la segunda forma de auditoría; UC-005 decide el destacado manual como restricción de unicidad. UC-002, UC-004, UC-006, UC-007, UC-008 y UC-010 son de lectura o CRUD sobre las mismas clases.
