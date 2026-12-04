@@ -2193,53 +2193,14 @@ end note
 **Ninguna duda consecuente abierta desde esta lente.** Las tres preguntas que eran del stakeholder se preguntaron y se respondieron en esta revisión: el plan, aceptado; la sanción de avance, negada; la orden de rework, registrada. Ninguno de los diecinueve hallazgos abiertos toca alcance declarado, presupuesto, seguridad, frontera de integración ni residencia de datos. La pregunta fuera de ciclo sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya y esta consolidación no la reabre.
 
 ### Code Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-**Disposición de esta lente: Changes requested sobre el PR #1.** Registrada con `scm_request_changes_on_pull_request` (revisión `6185527299`) y reflejada en el estado consolidado del PR.
+**PR #1 — cambios solicitados.** Terminado con veredicto terminal: `scm_request_changes_on_pull_request(1)` devolvió la revisión `6187362713`. El pull request no queda sin disposición y el Integrator no puede fusionarlo en este estado.
 
-```plantuml
-@startuml
-title Disposicion del PR #1 - de la cola a la decision terminal
-skinparam shadowing false
-skinparam ActivityBackgroundColor #F5F5F5
-skinparam ActivityDiamondBackgroundColor #FDF6E3
-skinparam noteBackgroundColor #FFFBE6
+**Lo que esta lente sostiene como veredicto de gate.** El árbol entregado no entra en `iteration/E1` todavía, y no por su calidad general sino por un defecto concreto: la comprobación de audiencia del token está desactivada y el nivel de permiso de RRHH se deriva del claim de grupos de ese token. Mientras eso siga así, ninguna afirmación sobre las rutas privilegiadas del portal es verificable, porque el nivel se alcanza con un token emitido por el mismo emisor para otro cliente del realm. Es la misma razón por la que CR #4 bloqueó la entrega anterior por la cabecera: el vector cambió de sitio y no desapareció.
 
-start
-:Rama feature/E1-R005 con etiqueta ready-for-review, sin PR abierto;
-note right
-  La base la fija esta lente y no el autor: iteration/E1,
-  que es la unica que el Integrator fusiona.
-end note
-:scm_create_pull_request -> PR #1;
-:scm_get_pull_request_diff: 50 ficheros, 4.117 lineas anadidas;
-:scm_get_build_status: run 47293745110, success;
-if (la CI esta en verde?) then (no)
-  :request_changes con un unico hallazgo de pipeline;
-  stop
-else (si)
-endif
-:Arbol de build del repositorio: src/ y tests/, descubierto por ci.yml;
-:Toda ruta cambiada cae dentro del arbol de build;
-:Comprobacion contra CONTRIBUTING 5, SAD, Design Model y criterios de salida;
-:Registro de nueve hallazgos en el Implementation Model;
-if (hay algun Critical o Major abierto?) then (si)
-  :scm_request_changes_on_pull_request;
-  note right
-    5 Major: grafo de modulos, capa visual,
-    identidad, configuracion y cobertura
-    de prueba. 4 Minor no retienen la puerta
-    pero constan con su dueno.
-  end note
-  :El PR no entra en iteration/E1 en esta pasada;
-else (no)
-  :scm_approve_pull_request;
-endif
-:Review Record con la disposicion y sus hallazgos;
-stop
-@enduml
-```
+**Lo que el árbol sí tiene, y merece decirse porque cambia el punto de partida de la iteración siguiente.** Siete de los nueve hallazgos anteriores están cerrados contra el contenido, y no son cosmética: el grafo de módulos se alineó con la vista de implementación y `Portal.Contracts` volvió a ser hoja; la capa visual implementa el diseño obligatorio con sus tokens literales y las cuatro propiedades de SS-U-15; el proveedor de identidad de sustitución no se corrigió, se retiró, que es la respuesta correcta; la configuración dejó de tener literales y el arranque falla antes de construir cuando falta un valor; y la cobertura de prueba pasó de tres clases de producción sin ejercer a una sola, con caja negra y caja blanca sobre las cuatro propiedades de AC-005. Ese trabajo es Evolutionary y sostiene Construction.
 
-**Por qué no se aprueba.** Los cinco Major no son de estilo ni de acabado: el primero deja el grafo de módulos en contradicción con la vista de implementación que el SAD fija y que §5.2 manda rechazar sin discusión; el segundo entrega una capa visual que no implementa el diseño que CON-019 declara obligatorio, y sin él la comprobación 5.9 no se puede sostener; el tercero deja el mecanismo de autenticación sin resolver y convierte el sustituto en un canal de escalada de privilegios sobre las tres operaciones de RRHH; el cuarto incumple dos reglas explícitas —§4.9 y §5.4— que existen porque el fallo aparece en el despliegue cuando ya nadie lo busca; y el quinto deja sin prueba la ruta que el criterio E2 de la iteración nombra como condición de cierre. Cualquiera de los cinco, por separado, basta para el veredicto: los cuatro primeros los lee el Software Architect en la compuerta de arquitectura y el quinto lo lee el Tester al dimensionar la prueba.
+**Lo que este veredicto no dice.** No dice que el incremento de la fase esté probado: eso es del Tester y del Test Evaluation Summary, y esta revisión no lo sustituye. No dice que el ledger del hito esté cerrado: los hallazgos de las otras tres lentes siguen con su dueño y su clave. Y no dice que el LCA se haya alcanzado: ningún artefacto de este proyecto lo declara, y esta revisión no lo declara tampoco.
 
-**Lo que el PR sí deja en pie y no hay que rehacer.** Los seis mecanismos que el Design Model declara resueltos y que el código respeta —instante sin ambigüedad, idempotencia por clave, auditoría de dos formas, proyección sin copia, las tres unicidades del esquema y los dos niveles de permiso como concepto—, con sus pruebas de UC-001, UC-003 y UC-009 y el caso de la hora repetida de octubre con el CSV comprobado. La corrección tiene por delante cuatro Major estructurales y uno de prueba; no un replanteamiento.
+**Condición de la siguiente pasada, y es acotada.** Cuatro remediaciones, todas dentro del alcance declarado y ninguna de ellas una decisión del stakeholder: comprobar la audiencia del token y probarlo con un token de otro cliente; resolver en el SAD la contradicción que hace la regla 1 incumplible en el page model de fichaje; elegir una de las dos salidas de UC-010 y dejarla escrita; y probar el adaptador LDAP o sus dos funciones puras. Cuando las cuatro estén, esta lente vuelve a revisar el pull request y su disposición puede ser aprobado.
