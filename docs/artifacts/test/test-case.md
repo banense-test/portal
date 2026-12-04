@@ -1,9 +1,9 @@
 ## Document Control
 - **Phase:** Elaboración
-- **Status:** Catálogo de Elaboración iteración 1 — 57 casos de prueba (TC-001 a TC-057) con el veredicto de ejecución de la prueba de arquitectura registrado por caso: 14 Pass, 9 Fail, 19 Blocked, 15 no ejecutables en esta fase
+- **Status:** Catálogo de Elaboración iteración 1 — 57 casos (TC-001 a TC-057) con el veredicto de la prueba de arquitectura registrado caso por caso: 18 Pass, 4 Fail, 19 Blocked, 16 no ejecutables en esta fase
 - **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
 - **Familias de identificador:** `TC-NNN` la asigna este documento. `UC-NNN`, `ACL-NNN`, `CLS-NNN`, `INT-NNN` y `SEQ-NNN` se citan del Use-Case Model y del Design Model; `COMP-NNN` del Software Architecture Document; `SS-*` de la Supplementary Specification; `FR-`, `NFR-`, `CON-`, `AC-`, `R` del Work Order y del Risk List. Ninguna se renumera
-- **Veredicto de la iteración:** la arquitectura no se sostiene. Cinco operaciones reservadas a RRHH son alcanzables desde una cabecera que el cliente escribe, y la familia de AC-005 no es ejecutable porque su punto de costura no existe. El detalle está en la sección de ejecución
+- **Veredicto de la iteración:** la arquitectura no se sostiene. El nivel de permiso se resuelve desde una cabecera que el cliente escribe (`Issue #4`, declarada blocker) y la familia de AC-005 no es ejecutable porque su punto de costura no existe (`Issue #5`). El detalle está en la sección de ejecución
 
 ## Test Scope
 [OMITTED: Test Plan — disparador §5.2 no cumplido. La condición es entrega formal, auditoría regulatoria o reporte contractual de pruebas, y ninguna se cumple: NFR-003 exige trazabilidad de auditoría de las acciones del portal, no del proceso de prueba. El alcance de prueba de la iteración lo fija el Iteration Plan (ítems 15 a 17) y el resultado lo informa el Test Evaluation Summary, que es CORE]
