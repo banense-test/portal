@@ -300,66 +300,7 @@ Las cinco comparten dos propiedades que conviene leer juntas, porque son las que
 | #5 reintento del fichaje sin punto de costura | `CLS-008` del Design Model · `src/Portal.Web/Pages/Fichajes.cshtml` · `tests/Portal.Tests/Portal.Tests.csproj` | **Implementer** | El mecanismo de reintento existe como unidad con enviador inyectable, el proyecto de prueba referencia al que la contiene, y se ejercen sin red real las tres situaciones: red cortada, POST repetido con la misma clave y techo de cinco minutos agotado |
 | #6 acotación por dueño solo en la capa visual | `SS-F-02` · `INT-002` · `src/Portal.Clockings/ServicioDeFichajes.cs` | **Implementer** | El servicio de dominio compara el sujeto de la sesión con el empleado del argumento en las dos operaciones de lectura de marcas |
 | #7 categoría del trabajador sin comprobar existencia en AD | `FR-010` · `NFR-003` · `CON-012` · `INT-004` · `CLS-016` | **Implementer** | La asignación consulta el directorio antes de escribir: un identificador que no resuelve a una persona se rechaza sin escribir ni la fila de categoría ni el registro de auditoría |
-| #4 identidad resuelta desde una cabecera que escribe el cliente | `CON-004` · `SS-F-02` · `NFR-003` · `CLS-009` · `CLS-010` · `INT-001` | **Software Architect — dictamen primero** | Registro del manejador OIDC contra el emisor, validación del token, lectura del claim de grupo y contrato de nivel de permiso cuando el token no trae el claim. El ejecutor de la corrección se nombra cuando el dictamen conste |
-
-**Cómo se lee la tabla.** Las cuatro primeras filas son trabajo admitido que espera a su dueño en esta iteración. La quinta no es trabajo de corrección todavía: es un dictamen de arquitectura pendiente, y el cambio que describe no se ejecuta hasta que ese dictamen exista. Un rol que lea la quinta fila y empiece a implementar estaría re-decidie ndo arquitectura, que es lo que la guarda de la CCB existe para impedir.
-
-```plantuml
-@startuml
-title Workflow asignado por la CCB - que rol ejecuta que CR, sobre que artefacto
-
-skinparam componentStyle rectangle
-skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam noteBackgroundColor #FFFBE6
-skinparam componentBackgroundColor #F5F5F5
-
-package "Issue del SCM — el CR" {
-  component "#3 CI en verde sin pruebas\nseverity:major · priority:high" as I3
-  component "#4 identidad desde cabecera\nseverity:blocker · priority:critical" as I4
-  component "#5 reintento sin costura\nseverity:major · priority:high" as I5
-  component "#6 acotacion solo en la vista\nseverity:major · priority:high" as I6
-  component "#7 categoria sin comprobar AD\nseverity:major · priority:high" as I7
-}
-
-package "Rol ejecutor" {
-  component "Integrator" as INT
-  component "Implementer" as IMP
-  component "Software Architect\n(dictamen previo)" as ARQ
-}
-
-package "Artefacto destino" {
-  component ".github/workflows/ci.yml" as CI
-  component "Portal.Web +\nPortal.Tests" as WEB
-  component "Portal.Clockings" as CLO
-  component "Portal.Directory" as DIR
-  component "SAD — decision de identidad" as SAD
-}
-
-I3 --> INT
-INT --> CI
-I5 --> IMP
-IMP --> WEB
-I6 --> IMP
-IMP --> CLO
-I7 --> IMP
-IMP --> DIR
-I4 --> ARQ
-ARQ --> SAD
-
-note right of I4
-  Aparcado: needs-architect-review.
-  Sin ejecutor hasta que el dictamen
-  conste. El bloqueo es el mecanismo
-  ausente, no el defecto.
-end note
-note bottom of IMP
-  Un rol, tres CR: el propietario del
-  artefacto destino, leido del Development
-  Case y no elegido aqui.
-end note
-@enduml
-```
+| #4 identidad resuelta desde una cabecera que escribe el cliente | `CON-004` · `SS-F-02` · `NFR-003` · `CLS-009` · `CLS-010` · `INT-001` | **Software Architect — dictamen primero** | Dictaminar dónde vive el sustituto de CON-014 respecto del mecanismo real y qué contrato de nivel de permiso sobrevive a un token sin claim. La corrección —manejador OIDC registrado, token validado, claim de grupo leído— la ejecuta el rol que el dictamen nombre |
 
 ### Lo que el ledger no recoge, y por qué
 
@@ -396,8 +337,9 @@ else (si)
   :Analisis de impacto en sus cuatro partes;
   :Prioridad asignada por urgencia, nunca por severidad;
   if (¿impact:architectural y sin dictamen?) then (si)
-    :needs-architect-review — aparcada,
-    sin ejecutor y sin aprobar;
+    :needs-architect-review + assigned al
+    dueno del artefacto destino;
+    :NO se aprueba;
   else (no)
     :Nombrar el ejecutor desde el Development Case;
     if (¿hay ejecutor derivable?) then (si)
@@ -424,7 +366,64 @@ Esto no es una omisión del ledger: es el estado correcto de una ronda en la que
 
 ### Cómo se lee la tabla
 
-Las cuatro primeras filas son trabajo admitido que espera a su dueño en esta iteración. La quinta no es trabajo de corrección todavía: es un dictamen de arquitectura pendiente, y el cambio que describe no se ejecuta hasta que ese dictamen exista. Un rol que lea la quinta fila y empiece a implementar estaría re-decidie ndo arquitectura, que es lo que la guarda de la CCB existe para impedir.
+Las cuatro primeras filas son trabajo admitido que espera a su dueño en esta iteración. La quinta no es trabajo de corrección todavía: es un dictamen de arquitectura pendiente, y la corrección que describe no se ejecuta hasta que ese dictamen exista. Un rol que lea la quinta fila y empiece a implementar estaría re-decidiendo arquitectura, que es lo que la guarda de la CCB existe para impedir.
 
-**La quinta fila lleva dueño y no lleva aprobación, y las dos cosas son deliberadas.** `assigned:software-architect` nombra al dueño del artefacto destino —el Software Architecture Document— porque es el único rol que puede hacer lo que esa CR necesita a continuación, que es dictaminar. `cr:approved` no está, porque aprobar sin ese dictamen es lo que la guarda impide. Sin la etiqueta de asignación la CR sería invisible para el único rol que puede desbloquearla. Cuando el dictamen conste, el CCM sustituye el dueño por el ejecutor de la corrección en la misma transición que aprueba: nunca dos dueños a la vez.
+**La quinta fila lleva dueño y no lleva aprobación, y las dos cosas son deliberadas.** `assigned:software-architect` nombra al dueño del artefacto destino —el Software Architecture Document— porque es el único rol que puede hacer lo que esa CR necesita a continuación. `cr:approved` no está, porque aprobar sin ese dictamen es lo que la guarda impide. Sin la etiqueta de asignación la CR sería invisible para el único rol que puede desbloquearla: una CR aparcada y sin dueño no es prudencia, es trabajo perdido. Cuando el dictamen conste, el CCM sustituye el dueño por el ejecutor de la corrección en la misma transición que aprueba: nunca dos dueños a la vez, porque un rol que lea dos dueños no sabe cuál es su trabajo.
+
+```plantuml
+@startuml
+title Workflow asignado por la CCB - que rol actua sobre que CR y sobre que artefacto
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam componentBackgroundColor #F5F5F5
+
+package "Issue del SCM — el CR" {
+  component "#3 CI en verde sin pruebas\nseverity:major · priority:high" as I3
+  component "#4 identidad desde cabecera\nseverity:blocker · priority:critical" as I4
+  component "#5 reintento sin costura\nseverity:major · priority:high" as I5
+  component "#6 acotacion solo en la vista\nseverity:major · priority:high" as I6
+  component "#7 categoria sin comprobar AD\nseverity:major · priority:high" as I7
+}
+
+package "Rol que actua ahora" {
+  component "Integrator" as INT
+  component "Implementer" as IMP
+  component "Software Architect\n(dictamen, no correccion)" as ARQ
+}
+
+package "Artefacto destino" {
+  component ".github/workflows/ci.yml" as CI
+  component "Portal.Web +\nPortal.Tests" as WEB
+  component "Portal.Clockings" as CLO
+  component "Portal.Directory" as DIR
+  component "SAD — decision de identidad" as SAD
+}
+
+I3 --> INT
+INT --> CI
+I5 --> IMP
+IMP --> WEB
+I6 --> IMP
+IMP --> CLO
+I7 --> IMP
+IMP --> DIR
+I4 --> ARQ
+ARQ --> SAD
+
+note right of I4
+  needs-architect-review + assigned al
+  Architect. Sin cr:approved: el dictamen
+  es previo a la aprobacion, no parte de
+  ella.
+end note
+note bottom of IMP
+  Un rol, tres CR: el propietario del
+  artefacto destino, leido del Development
+  Case y no elegido aqui.
+end note
+@enduml
+```
 
