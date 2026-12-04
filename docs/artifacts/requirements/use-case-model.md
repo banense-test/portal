@@ -904,17 +904,14 @@ RRHH -> WEB : elige una categoria, o deja el campo vacio
 WEB -> DIR : asignarCategoria(idAD, categoria)
 activate DIR
 DIR -> DIR : verificar nivel de permiso RRHH
-ALT1 -> DIR : AD no responde
-DIR --> WEB : rechazo — directorio no disponible
-note right of DIR
-  Rechazo 1. El actor puede reintentar la misma
-  asignacion: el portal no ha podido comprobarla.
-end note
-WEB --> RRHH : «el directorio no esta disponible ahora mismo»
-DIR -> DB : SELECT de la categoria vigente
-DB --> DIR : categoria actual (o ausencia)
 DIR -> DIR : consultar el directorio por ese idAD
-alt el identificador resuelve a una persona
+alt AD no responde
+  DIR --> WEB : rechazo 1 — directorio no disponible
+  WEB --> RRHH : «el directorio no esta disponible ahora mismo»
+else AD responde y el identificador no resuelve
+  DIR --> WEB : rechazo 2 — no hay tal empleado
+  WEB --> RRHH : «no hay tal empleado en el directorio»
+else AD responde y el identificador resuelve
   DIR -> DB : BEGIN
   DIR -> DB : INSERT o UPDATE del par idAD -> categoria
   DIR -> AUD : registrarAccion(autor, instante, accion, idAD)
@@ -924,17 +921,15 @@ alt el identificador resuelve a una persona
   DIR -> DB : COMMIT
   DIR --> WEB : categoria guardada
   WEB --> RRHH : la ficha muestra la categoria nueva
-else el identificador no resuelve
-  DIR --> WEB : rechazo — no hay tal empleado
-  note right of DIR
-    Rechazo 2. No se abre transaccion: ni categoria
-    ni registro. Una fila huerfana no se puede reparar
-    despues, porque el portal no guarda copia del
-    empleado contra la que reconciliarla (CON-012).
-  end note
-  WEB --> RRHH : «no hay tal empleado en el directorio»
 end
-deactivate DIR
+
+note right of DIR
+  Los dos rechazos no abren transaccion: ni categoria
+  ni registro de auditoria. Una fila huerfana no se
+  puede reparar despues, porque el portal no guarda
+  copia del empleado contra la que reconciliarla
+  (CON-012).
+end note
 
 note over AUD
   Se llama registrarAccion, no registrarCorreccionDeFichaje:
