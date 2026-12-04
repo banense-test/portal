@@ -743,3 +743,46 @@ end note
 
 **Quién la aplica y dónde.** Todo rol que escriba una tabla de resumen, de recuento, de mecanismos o de rendimiento, en el mismo turno en que la escribe. No cuesta una iteración: cuesta abrir el registro que la tabla resume. Y el caso que la origina es concreto —un cuadro de riesgos que no nombraba el riesgo cuyo disparo la iteración había observado—, de modo que una tabla de riesgos que omita el riesgo que ha detenido el incremento es el defecto en su forma más cara.
 
+### Una propiedad que prohíbe algo se verifica con el caso que lo intenta
+
+`ADR-007` fija que el nivel de permiso se deriva sólo de los claims de un token validado, y cierra su propia prueba con una frase que este documento adopta como regla de proceso: **el defecto se cierra con un caso que intenta lo prohibido, no con la ausencia del nombre delator en el árbol.** Buscar el nombre de la cabecera en el código no distingue el mecanismo del residuo; enviar la cabecera y exigir nivel empleado, sí.
+
+La regla general, aplicable a toda propiedad que el alcance expresa como negación: el fichaje normal no escribe rastro de auditoría (`ADR-004`), un reintento no crea una segunda marca (`ADR-003`), despublicar nunca ejecuta un `DELETE`, ningún valor escrito por el cliente escala el nivel de permiso, ningún atributo de AD se copia a la base (`CON-012`). Ninguna de esas propiedades deja huella visible cuando se cumple —deja huella cuando falla—, así que la única evidencia admisible es el caso que provoca la situación y exige la negativa.
+
+```plantuml
+@startuml
+title Una propiedad que prohibe algo se verifica con el caso que lo intenta
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+
+start
+:Una decision fija que algo NO puede ocurrir\n(valor del cliente que escala, segunda marca,\nrastro en el fichaje normal, borrado de noticia);
+if (la propiedad deja huella visible\ncuando se cumple?) then (si)
+  :Se verifica observando el resultado correcto;
+else (no)
+  :Buscar el nombre delator en el arbol no\ndistingue el mecanismo del residuo;
+  :Escribir el caso que INTENTA lo prohibido\ny exigir la negativa;
+  if (el caso consigue lo prohibido?) then (si)
+    :La propiedad no se cumple: hallazgo con\nel caso que lo demuestra;
+  else (no)
+    :La propiedad se sostiene y el caso queda\ncomo su evidencia permanente;
+  endif
+endif
+stop
+
+note right
+  Evidencia: ADR-007 cierra el nivel de permiso con
+  un caso que envia el valor de cabecera y exige
+  nivel empleado. SS-R-09 prohibe sustituir la
+  ejecucion por una lectura del codigo. Un defecto
+  definido por lo que no debe ocurrir no deja
+  huella cuando ocurre, y por eso su cierre es un
+  caso y no una busqueda en el arbol.
+end note
+@enduml
+```
+
+**Su consecuencia sobre la verificación de un cierre.** Un hallazgo cuya condición de cierre es una propiedad negativa no se cierra leyendo el código: se cierra con el caso que la intenta, ejecutado, y con su resultado. Es la misma razón por la que `SS-R-09` prohíbe sustituir la ejecución por una lectura, aplicada al rework y no sólo a la prueba.
+
