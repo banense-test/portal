@@ -289,6 +289,50 @@ stop
 @enduml
 ```
 
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+**Un PR en la cola, y es la entrega completa del prototipo arquitectónico de la iteración.** La rama `feature/E1-R005` llegó con la etiqueta `ready-for-review` y sin PR: abrí el PR #1 contra `iteration/E1`, que es la base que el Integrator fusiona. El build del proyecto está en verde y el árbol de build del repositorio se descubre a sí mismo —`ci.yml` añade a la solución todo `*.csproj` que aparezca bajo `src/` o `tests/`—, de modo que las 50 rutas del diff entran en la compilación sin que ninguna quede fuera del árbol que la CI cubre. No hubo PR previo ni hallazgo previo de esta lente: el ledger del Implementation Model estaba vacío al abrir la revisión.
+
+**Las reglas que se aplican, y de dónde salen.** `docs/CONTRIBUTING.md` §4 fija las convenciones de código y de prueba y §5 la lista de once comprobaciones en su orden; las cinco reglas de dependencia de §4.3 y las tres unicidades de §4.6 son las que una revisión comprueba «sin leer el diseño». El Software Architecture Document aporta la vista de implementación (módulos, correspondencia uno a uno con los subsistemas, dirección de las dependencias) y el Design Model las 47 clases, las 11 interfaces y los mecanismos ya resueltos, que es contra lo que se mide la conformidad. El Iteration Plan aporta los criterios de salida E1 a E13 de la iteración y, en particular, E2 —el arnés de prueba— y E12 —nada de UC-002 a UC-008 ni de UC-010 en esta fase—.
+
+**Lo que el PR hace bien, y se dice porque también es evidencia.** El mecanismo que más fácil se rompe está intacto: `FicharAsync` recibe el instante y la clave como parámetros y no los genera ni los corrige —CON-021 y ADR-003 convertidos en firma—; el conflicto de la clave devuelve la marca guardada con su hora original en vez de un error; y la validación de la secuencia ocurre después del arbitraje, que es el orden que hace funcionar el reintento. `FicharAsync` no escribe auditoría y `CorregirAsync` sí, dentro de la unidad de trabajo, con la marca y el rastro confirmándose juntos. Las dos formas de auditoría son dos tipos y dos operaciones, con `ValorAnterior` y `Motivo` no anulables, y la migración `001` las separa en dos tablas con `NOT NULL`. Las tres unicidades de §4.6 están en el esquema como restricciones —`uq_marcas_clave_idempotencia`, `uq_marcas_dia_tipo`, el índice parcial `uqx_noticias_una_destacada`— y no como comentarios. El escapado RFC 4515 del filtro LDAP y el RFC 4180 del CSV son correctos. Nada se copia de AD a la base del portal: la tabla de categorías tiene dos columnas.
+
+```plantuml
+@startuml
+title Matriz de cumplimiento - PR #1 contra las comprobaciones de docs/CONTRIBUTING.md seccion 5 y contra el Design Model
+skinparam shadowing false
+skinparam classBackgroundColor #F5F5F5
+
+class "PR #1\nfeature/E1-R005 -> iteration/E1\n50 ficheros, 4.117 lineas anadidas" as PR
+class "9 comprobaciones superadas" as OK
+class "7 comprobaciones no superadas" as KO
+
+PR --> OK
+PR --> KO
+
+legend bottom
+|= # |= Comprobacion |= Resultado |= Hallazgo |
+| 1 | Ejecuta la peticion aprobada y nada mas | SUPERA | - |
+| 2 | Conformidad con el SAD y el Design Model: clases, firmas y mecanismos | NO SUPERA | F1 F2 F3 F4 |
+| 3 | Las cinco reglas de dependencia de 4.3 | SUPERA | - |
+| 4 | Los cuatro paquetes anclados de 4.1 en su linea 10.0.0 | NO SUPERA | F3 |
+| 5 | Ningun valor de sistema real en codigo; configuracion con marcadores y arranque que falla si falta (CON-014, 4.9) | NO SUPERA | F4 |
+| 6 | Marca del cliente, reintento idempotente y conflicto que devuelve la marca original (CON-021, FR-011) | SUPERA | - |
+| 7 | Sin copia del dato del empleado y sin escritura en AD (CON-012, CON-013) | SUPERA | - |
+| 8 | Las dos formas de auditoria separadas y ninguna en la ruta de fichar (NFR-003, ADR-004) | SUPERA | - |
+| 9 | Las tres unicidades del esquema y el destacado manual (ADR-006) | SUPERA | - |
+| 10 | Instantes: timestamptz y exactamente dos puntos de conversion (4.5) | NO SUPERA | F7 |
+| 11 | La interfaz implementa el diseno obligatorio y el texto va en espanol (CON-019, CON-023) | NO SUPERA | F2 |
+| 12 | Cobertura de prueba doble, caja negra y caja blanca, sobre el codigo anadido | NO SUPERA | F5 |
+| 13 | Build y pruebas en verde en la CI, sin credenciales (CON-008) | SUPERA | - |
+| 14 | Todo fichero cambiado cae dentro del arbol de build (src/ y tests/) | SUPERA | - |
+| 15 | Trazabilidad a caso de uso y a riesgo | SUPERA | - |
+| 16 | Ninguna etapa de la iteracion adelanta trabajo de otra fase (criterio E12 del plan) | NO SUPERA | F9 |
+endlegend
+@enduml
+```
+
 ## Findings
 ### Reviewer lens
 <!-- review: Inception I4 -->
