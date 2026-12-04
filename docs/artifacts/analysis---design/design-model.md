@@ -2094,10 +2094,9 @@ end note
 
 note bottom of L
   Es el UNICO modulo que referencia el paquete
-  LDAP y el unico que nombra un atributo de AD
-  (regla 3). Una divergencia de R004 se corrige
-  aqui y en la configuracion, en ningun otro
-  sitio.
+  LDAP y el unico que declara el puerto INT-011.
+  Una divergencia de R004 se corrige aqui y en la
+  configuracion, en ningun otro sitio (regla 3).
 end note
 
 note bottom of M
