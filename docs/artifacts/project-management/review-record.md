@@ -24,17 +24,17 @@
 - **Ledger de esta lente:** una sola clave emitida en cuatro iteraciones de Inception — `Development Case#F1`, Info, con evento de resolución. Ninguna abierta
 
 ### Management Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-- **Phase:** Inception
-- **Status:** Revisión de hito LCO emitida por esta lente — veredicto **Go** sobre los cinco criterios de salida; la sanción de avance la concede el stakeholder y consta en «Resolutions and Actions»
-- **Milestone Target:** LCO — cinco de cinco criterios de salida cumplidos; este documento no declara cerrado ningún hito ni ninguna iteración
-- **Iteración y ciclo:** Inception, iteración 4, ciclo 1
+- **Phase:** Elaboración
+- **Status:** Revisión de hito LCA emitida por esta lente — veredicto **No-Go**; 0 Critical, 1 Major y 2 Minor nuevos de esta lente; la sanción de avance se niega y consta en «Resolutions and Actions»
+- **Milestone Target:** LCA — no alcanzado; cuatro de los seis criterios que el SAD declara se sostienen y el que define Elaboration no se cumple
+- **Iteración y ciclo:** Elaboración, iteración 1, ciclo 1
 - **Lente:** Management Reviewer — criterios de salida de fase, salud del proyecto en cuatro dimensiones, disciplina de riesgo y de plan
-- **Tipo de revisión:** Lifecycle Milestone Review (LCO). Dentro de él se sostienen el Project Approval Review y el Project Planning Review, que no se calendarizan como evento separado ni como ítem de trabajo de otro rol
-- **Hallazgos de esta lente en esta iteración:** 0 Critical, 0 Major, 1 Minor nuevo; dos claves propias cerradas
+- **Tipo de revisión:** Lifecycle Milestone Review (LCA). Dentro de él se sostienen el Project Planning Review y el PRA Review, que no se calendarizan como evento separado ni como ítem de trabajo de otro rol
+- **Hallazgos de esta lente en esta iteración:** 1 Major nuevo, 2 Minor nuevos; una clave propia anterior cerrada contra el contenido
 
 ### Review Coordinator lens
 <!-- review: Inception I4 -->
