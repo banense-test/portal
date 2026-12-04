@@ -1906,6 +1906,129 @@ end note
 
 **No hay índice sobre `publicada`, `destacada` ni `origen` por separado.** Cada uno o está ya en un índice parcial, o tiene dos valores y una selectividad que no lo justifica, o no lo usa ninguna consulta. Un índice que ninguna consulta usa cuesta en cada escritura y no devuelve nada.
 
+### Restricciones completas: nulabilidad, unicidad, comprobación y cascada
+
+| Tabla | Columna | Nulabilidad | Restricción | Por qué |
+|---|---|---|---|---|
+| `marcas_de_fichaje` | `empleado_id_ad` | `NOT NULL` | `CK_marcas_empleado_minusculas` | Una marca sin empleado no es una marca; la caja normalizada impide dos identidades para una persona |
+| `marcas_de_fichaje` | `tipo` | `NOT NULL` | `CK_marcas_tipo` (1..2) | Entrada y salida son los dos únicos valores (`FR-001`) |
+| `marcas_de_fichaje` | `fecha_local` | `NOT NULL` | — | Es la que hace exigible la unicidad por día (`ADR-003`) |
+| `marcas_de_fichaje` | `instante_pulsacion` | `NOT NULL` | `timestamptz` | La hora del clic y no la de recepción (`CON-021`); `timestamptz` deja distinguibles las dos marcas de la hora repetida de octubre (`R007`) |
+| `marcas_de_fichaje` | `clave_idempotencia` | `NOT NULL` | `UQ_marcas_clave_idempotencia` | Es el árbitro del reintento (`ADR-003`, `AC-005`) |
+| `marcas_de_fichaje` | `origen` | `NOT NULL` | `CK_marcas_origen` (1..2) | Distingue la marca del empleado de la que insertó RRHH; de ahí se deriva el estado «corregido» sin guardarlo |
+| `noticias` | `titulo`, `cuerpo` | `NOT NULL` | — | `SS-F-09` los exige no vacíos: el vacío lo rechaza `CLS-023` antes de la tabla y la columna impide el nulo |
+| `noticias` | `fecha` | `NOT NULL` | `timestamptz` | `SS-F-09`: la fecha la introduce RRHH y no puede quedar vacía |
+| `noticias` | `categoria` | `NOT NULL` | `CK_noticias_categoria` (1..4) | Catálogo cerrado de cuatro valores (`FR-004`, `CON-019`); un quinto valor es cambio de alcance y el `CHECK` lo detiene |
+| `noticias` | `destacada` | `NOT NULL` | `UQX_noticias_una_destacada` | Como mucho un banner (`ADR-006`, `SS-U-09`) |
+| `noticias` | `publicada` | `NOT NULL` | — | Despublicar es un estado y nunca un borrado (`FR-007`, `SS-F-10`) |
+| `categorias_del_trabajador` | `empleado_id_ad` | `NOT NULL` | `PK`, `CK_categorias_empleado_minusculas` | Una sola fila por persona: dos asignaciones no pueden dejar dos categorías |
+| `categorias_del_trabajador` | `categoria` | **`NULL` admitido** | `CK_categorias_valor` | `FR-010` permite dejarla vacía, y vacía es nulo y no cadena vacía |
+| `registros_de_accion` | `actor_id_ad`, `instante_acto`, `accion`, `elemento_afectado` | `NOT NULL` | `CK_registros_accion_accion` (1..4) | `NFR-003` nombra las cuatro acciones y ninguna es opcional |
+| `correcciones_de_fichaje` | `valor_anterior`, `motivo` | `NOT NULL` | `CK_correcciones_motivo_no_vacio` | Son los dos únicos campos que `NFR-003` reserva a la corrección; una corrección sin motivo no es representable (`R006`) |
+| `correcciones_de_fichaje` | `marca_afectada` | `NOT NULL` | `FK_correcciones_marca` → `marcas_de_fichaje.id`, `ON DELETE RESTRICT` | Una corrección sin la marca que corrige es un rastro huérfano |
+
+**La única columna anulable del esquema, y por qué es una.** `categoria` es la única que admite nulo, y el nulo significa algo distinto de «sin dato»: significa «RRHH la ha dejado vacía», que `FR-010` permite expresamente. La fila existe con la categoría a nulo en lugar de borrarse porque conserva el hecho de que RRHH ha tocado a esa persona, que es lo que el rastro de `NFR-003` registra. Ninguna otra columna del esquema es anulable: un nulo fuera de este sitio sería un dato que falta, no un valor.
+
+**La política de cascada es una sola y es restrictiva.** `ON DELETE RESTRICT` en la clave ajena de la corrección, y ninguna cascada en el resto del esquema. La razón es que **el esquema no tiene ningún camino de borrado**: una noticia no se borra (`FR-007`, `SS-F-10`), una marca no se borra —se corrige— y el rastro no se purga (`SS-R-12`). `RESTRICT` dice la verdad del diseño: si alguna vez apareciera una operación de borrado, fallaría ruidosamente en vez de llevarse el rastro por delante. `ON UPDATE` no se declara porque ninguna clave se actualiza: las claves primarias son `uuid` y el identificador de AD no cambia.
+
+**No hay clave ajena en `registros_de_accion.elemento_afectado`, y es deliberado.** La columna apunta a dos dominios de identidad distintos: las tres acciones editoriales nombran una noticia y la cuarta nombra un empleado de AD, que no tiene fila en ninguna tabla del portal —salvo que tenga categoría, y puede no tenerla—. Se descarta la alternativa de dos columnas anulables con dos claves ajenas: reintroduce el molde único con columnas nulas que `ADR-004` rechaza para la auditoría, y añade una tercera tabla puente que ningún requisito pide. La consecuencia se asume y se documenta: la integridad entre el rastro y su elemento no la sostiene la base, la sostiene la transacción —acción y rastro se escriben juntos o no se escriben (`SS-R-08`)— y, como ni las noticias ni las marcas se borran, el rastro no puede quedar apuntando a algo que ya no existe.
+
+### Migración base y evolución del esquema
+
+```plantuml
+@startuml
+title Migracion base y evolucion del esquema - una sola migracion inicial, aditiva despues (CON-018, CON-008, NFR-002)
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+
+package "MIG-0001 linea base - esquema vacio y las cinco tablas" {
+  class "001_tablas_base" as M1 <<migracion>>
+  class "002_restricciones_unicidad" as M2 <<migracion>>
+  class "003_indices_de_lectura" as M3 <<migracion>>
+}
+
+package "Evolucion durante Construction - solo aditiva" {
+  class "00NN_nueva_tabla" as M4 <<migracion>>
+}
+
+package "Lo que NUNCA esta en una migracion" {
+  class "siembra de datos\nCON-018: el portal arranca vacio" as N1 <<ausencia>>
+  class "importacion del Excel historico\nCON-018" as N2 <<ausencia>>
+  class "purga o borrado del rastro\nSS-F-10, SS-R-12" as N3 <<ausencia>>
+  class "tabla de empleados o de sincronizacion\nCON-012, SS-D-05" as N4 <<ausencia>>
+}
+
+class "esquema aplicado\ny reversible por paso" as S <<estado>>
+
+M1 --> M2
+M2 --> M3
+M3 --> M4
+M1 --> S
+M2 --> S
+M3 --> S
+M4 --> S
+
+note right of M1
+  Las cinco tablas se crean en una sola migracion
+  porque el esquema inicial es uno: cinco
+  migraciones separadas dejarian estados
+  intermedios que ningun codigo usa y que la CI
+  tendria que probar.
+end note
+
+note right of M2
+  Los indices unicos van en su propio paso por una
+  razon concreta: si una migracion futura trae
+  filas que violan la unicidad, el fallo debe
+  ocurrir en 002 y no a mitad de 001, con las
+  tablas ya creadas.
+end note
+
+note bottom of M4
+  Construction anade tablas, no reestructura las
+  cinco. Una migracion que renombre una columna de
+  marcas_de_fichaje o de noticias obliga a
+  revalidar ADR-003 y ADR-006, que es el thrashing
+  que se evita.
+end note
+
+note bottom of N4
+  Las cuatro ausencias son restricciones declaradas,
+  no huecos. Una migracion que creara la tabla de
+  empleados implementaria el proceso de
+  sincronizacion que CON-012 excluye.
+end note
+@enduml
+```
+
+**Tres pasos en la línea base, y la razón de que sean tres y no uno.** `001_tablas_base` crea las cinco tablas con sus claves primarias y sus `CHECK`; `002_restricciones_unicidad` añade las dos únicas de la marca y el índice parcial del banner; `003_indices_de_lectura` añade los tres índices de lectura no únicos. Separarlas no es ceremonia: las restricciones únicas son las que pueden fallar sobre datos existentes, y en un paso propio el fallo se identifica por el paso y no a mitad de la creación de tablas.
+
+**El rollback de la línea base es `DROP` y se documenta como tal.** El esquema arranca vacío (`CON-018`) y no hay dato previo que conservar, así que revertir `MIG-0001` es eliminar las cinco tablas en orden inverso de dependencia. A partir de la primera iteración de Construction con datos reales, cada migración nueva lleva su script inverso, y una migración que no pueda revertirse sin pérdida se declara aditiva y sin rollback en vez de inventar un inverso que pierda datos.
+
+**La migración no se ejecuta en el arranque de la aplicación ni en la CI.** `SS-S-04` fija que la CI nunca despliega y que despliega Infraestructura (`CON-017`), así que las migraciones las aplica Infraestructura en el despliegue como un paso más. La consecuencia para el equipo es que el esquema de cada entorno no cambia solo: un arranque de la aplicación no modifica la base, y una migración que falte se detecta como un fallo de la operación y no como una sorpresa en el primer fichaje del día.
+
+**Una migración por cambio, con el historial como control de versión.** El historial de migraciones aplicadas lo lleva la herramienta y cada script corre una sola vez. Los scripts no usan `IF NOT EXISTS` como red de seguridad: un `CREATE TABLE IF NOT EXISTS` que se salta la creación por error deja un esquema silenciosamente incompleto. Donde sí hacen falta guardas es en los cambios aditivos de Construction: una columna nueva entra anulable, se rellena y solo después se declara `NOT NULL` — tres migraciones si hace falta, y nunca una que bloquee la tabla durante el horario de servicio de `NFR-002`.
+
+### Presupuesto de rendimiento por camino crítico
+
+Las cifras de filas son una estimación aritmética derivada de los 200 empleados declarados y dos marcas por día laborable; no son un dato del stakeholder. El plan esperado es la forma que el índice debe producir; los umbrales son los declarados.
+
+| Camino | Operación | Filas estimadas tras un año | Plan esperado | Umbral declarado |
+|---|---|---|---|---|
+| Fichar | `FicharAsync` | 1 fila insertada y 1 relectura por clave | `Insert` con arbitraje por `UQ_marcas_clave_idempotencia` o `UQ_marcas_dia_tipo`; la relectura es un recorrido por índice único | `SS-P-02`: menos de 1 s de la pulsación a la confirmación |
+| Estado del día | `EstadoDelDiaAsync` | unas 2 filas | Recorrido por índice con `IX_marcas_empleado_instante`, rango de medianoche a medianoche local | Incluido en `SS-P-01`: menos de 3 s de carga de página |
+| Mes en curso | `MesEnCursoAsync` | unas 40 filas | Recorrido por índice con `IX_marcas_empleado_instante`, del primer día del mes local a hoy | `SS-P-01` |
+| Informe mensual | `ExportarMesAsync` | unas 4.400 filas para 200 empleados y un mes | Recorrido por índice por empleado, o recorrido secuencial con filtro de rango si el mes cubre a toda la plantilla; escritura en flujo, sin materializar | `SS-P-04`: sin umbral declarado, se registra como observación |
+| Lista de noticias | `PublicadasAsync` | decenas | Recorrido por índice con `IX_noticias_publicadas_fecha`, sin ordenación en memoria | `SS-P-01` |
+| Banner | `DestacadaAsync` | 1 fila | Recorrido con `UQX_noticias_una_destacada`; como mucho una fila devuelta | `SS-P-01` |
+| Directorio | `BuscarAsync` | 200 fichas proyectadas y 1 lectura de categorías | Una lectura LDAP de la página y un recorrido por índice por lote con `PK_categorias_del_trabajador`; la unión en memoria | `SS-P-03`: menos de 10 s hasta el dato |
+| Corregir | `CorregirAsync` | 1 actualización o 1 inserción y 1 fila de rastro | `Update` por clave primaria e `Insert` en `correcciones_de_fichaje`, en una transacción | Sin umbral declarado; `SS-R-08` exige atomicidad, no latencia |
+
+**El plan que no debe aparecer.** Un recorrido secuencial sobre `marcas_de_fichaje` en las rutas de día, mes o informe, y una ordenación en memoria de `noticias` en la carga de la página principal. Ninguno de los dos se detecta con una prueba funcional: dan el resultado correcto y son la razón por la que la página tarda cuatro segundos con el parque cargado. La comprobación es `EXPLAIN` sobre las cuatro consultas de la tabla antes de cerrar la iteración que las implemente.
+
+**El único umbral que este esquema no puede prometer es el de la carga de página completa.** `SS-P-01` mide de `navigationStart` a `load` en el cliente, y en ese intervalo caben el token de Keycloak, la lectura de AD del directorio y el renderizado de Razor. El esquema aporta su parte —ninguna consulta de la tabla anterior sin índice, ninguna ordenación en memoria— y el resto no es de la base. Atribuir el umbral entero a la base sería declarar cumplido algo que se mide en otro sitio.
+
 ## Boundary Classes and Navigation Map
 Las clases frontera del portal, la guarda de cada transición y los flujos de interacción de los casos de uso que el Use-Case Model declara arquitectónicamente significativos, más el editorial, que es donde vive el rastro de `NFR-003`. Cada destino y cada transición traza a un paso de un caso de uso; ningún destino existe porque una intranet «lo suele tener». Los patrones de interfaz de esta sección son el contrato que el Designer detalla, el Implementer construye y el Technical Writer documenta.
 
