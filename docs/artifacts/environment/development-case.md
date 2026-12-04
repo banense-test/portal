@@ -310,7 +310,7 @@ El roster de 26 roles y la propiedad de cada CORE son los de la línea base. Del
 - **Sin trabajo: Business Process Analyst** (`business-process-led = false`) y **Capsule Designer** (`real-time-system = false`). Si alguno de esos dos veredictos cambia, el rol vuelve a trabajar; los dos veredictos viven en el registro del Process Engineer para que los roles lean una sola fuente y no la prosa de este documento.
 - **Database Designer: trabaja, sin artefacto propio.** Su salida es la sección de persistencia del Design Model y el disparador de Data Model no se cumple. No es un rol sin trabajo: es un rol cuyo artefacto es una sección de un CORE ajeno en lugar de un OPTIONAL. La distinción importa porque un rol que se declara sin trabajo deja de ser convocado, y este tiene trabajo en cada iteración en la que la persistencia cambie.
 - **Ninguna responsabilidad se redistribuye** hacia otro rol mientras esos dos no trabajan: lo que no producen no se produce, no se inventa otro dueño.
-- **Integración de la experiencia de disciplina.** El contenido de directriz que depende de cada disciplina lo aporta su experto y este documento lo integra cuando llega: Software Architect para diseño e implementación, Test Manager para prueba, User Interface Designer para UI, Technical Writer para documentación de usuario, Database Designer para datos. En esta iteración llegó el del Software Architect —su vista de implementación y sus guías de diseño— y se publica en `docs/CONTRIBUTING.md` citando la sección de donde sale. Lo que aún no esté establecido por su dueño no se escribe aquí ni allí: un rol que lo necesite antes lo pide.
+- **Integración de la experiencia de disciplina.** El contenido de directriz que depende de cada disciplina lo aporta su experto y este documento lo integra cuando llega: Software Architect para diseño e implementación, Test Manager para prueba, User Interface Designer para UI, Technical Writer para documentación de usuario, Database Designer para datos. La tabla de qué aportó cada uno y dónde se publica está en «Disciplines and Intensity — Cómo se integra la experiencia de cada disciplina». Lo que aún no esté establecido por su dueño no se escribe aquí ni allí: un rol que lo necesite antes lo pide.
 
 ```plantuml
 @startuml
@@ -438,7 +438,6 @@ note bottom of DC
 end note
 @enduml
 ```
-
 ## Guidelines and Procedures
 Las directrices que siguen son las que este proyecto aplica y no las de la línea base: cada una nace de un hecho observado en sus fases, y la que no tiene hecho detrás no se escribe.
 
