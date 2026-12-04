@@ -393,13 +393,17 @@ end note
 
 **Verifica** que cada rama del diagrama de actividad de los diez casos de uso tiene al menos un caso de prueba, incluidos los desenlaces que no son errores —un mes sin fichajes, un directorio con un atributo vacío, un reintento que devuelve la marca ya guardada—. Cada caso enuncia la falla plausible que intenta demostrar: el catálogo es adversarial por construcción.
 
+**Lo que tiene caso y lo que no, contado contra el grafo y no de memoria.** Los doce `FR-NNN`, los tres `NFR-NNN` y los cinco `AC-NNN` llevan arista `Tests`: 20 de 20. De las 23 `CON-NNN`, seis declaran comportamiento observable y lo tienen —`CON-004`, `CON-006`, `CON-012`, `CON-019`, `CON-021` y `CON-022`—, y las otras diecisiete no son materia de escenario: fijan tecnología, hosting, compatibilidad de navegador, idioma o una frontera operativa que se verifica por configuración del entorno y no por un caso. Decir que «todo requisito declarado tiene caso» sería falso y el grafo lo desmiente en la primera consulta.
+
+**Y de las seis que lo tienen, una lo tiene solo a medias.** `CON-006` traza a casos que ejercen la proyección de la ficha, no la lectura del atributo: el escalón donde R001 se manifiesta sigue sin caso, y por eso su especificación está en `### Coverage Gaps` en vez de contarse como cubierta.
+
 **No verifica** el producto terminado. De los cinco criterios de aceptación, ninguno se ha ejercido por completo: `AC-005` tiene sus cuatro propiedades con sustitutos y le falta la recarga del navegador; `AC-001` tiene la mitad de dominio y le falta la observación con persona; `AC-002`, `AC-003` y `AC-004` no se han ejercido. El veredicto del criterio es del Test Evaluation Summary.
 
 **No declara cobertura ejecutada.** De los 65 casos, 29 tienen veredicto —26 Pass y 3 Fail— y los otros 36 están Blocked o diseñados. La tasa de éxito sobre los 29 ejecutados —26 de 29— se puede calcular, pero no dice nada sobre el producto: dice cuántas de las fallas que el catálogo persigue se observaron ausentes en los casos que se pudieron correr.
 
 **No fija umbrales nuevos.** Los cuatro umbrales que usa —3 s de carga, 1 s de fichar, 10 s de localizar el dato y el techo de 5 minutos— son los que declaran NFR-001, AC-003 y CON-022. Donde el requisito no declara cifra, el caso lo dice y no hereda un umbral de otro requisito.
 
-**No confunde una suite verde con un canal cerrado.** `TC-060` y `TC-065` están escritos, citan su requisito y declaran su resultado esperado; los dos fallan, y la suite puede estar verde porque el fixture que provoca la falla no se ha construido. Esa es la razón por la que `## Test Data` nombra, para cada caso, el fixture que lo ejerce, incluidos los seis que faltan.
+**No confunde una suite verde con un canal cerrado.** `TC-060` y `TC-065` están escritos, citan su requisito y declaran su resultado esperado; los dos fallan, y la suite puede estar verde porque el fixture que provoca la falla no se ha construido. Esa es la razón por la que `## Test Data` nombra, para cada caso, el fixture que lo ejerce, incluidos los siete que faltan por construir y el que espera el caso todavía no escrito.
 
 ### La falla que cada caso busca, y las que no se ven en pantalla
 
