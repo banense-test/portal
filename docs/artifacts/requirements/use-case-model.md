@@ -123,6 +123,73 @@ Los diez casos de uso realizan los doce requisitos declarados. La columna «Orig
 **El directorio y las noticias se leen igual para los dos actores.** Solo el nivel «RRHH» alcanza UC-005, UC-006, UC-007, UC-008, UC-009 y UC-010. Sobre UC-002 y UC-003 no hay ninguna diferencia de comportamiento entre empleado y RRHH: ambos leen, ninguno escribe en esas dos desde su rol de lectura.
 
 **El cuarto criterio del directorio.** FR-009 nombra tres criterios de búsqueda —nombre, departamento y oficina— y el diseño a medida añade un cuarto control, el filtro por categoría del trabajador (CON-019). No es una capacidad nueva: filtra sobre un campo que el propio portal posee (FR-010) en lugar de proyectar de AD, y no añade actor ni resultado observable. Se implementa porque el diseño es obligatorio, y el Tester lo cubre además de los tres criterios que FR-009 enumera. Queda escrito aquí para que el cuarto control llegue al código con su origen a la vista y no como una decisión tomada en la pantalla.
+
+### Reparto de la volatilidad, y qué debe el Designer mantener separable
+
+La prioridad MoSCoW y la volatilidad responden a preguntas distintas y no se derivan una de la otra: los diez casos de uso son `Must` porque los doce requisitos declarados lo son, y la volatilidad mide qué debe quedar encapsulado para que un cambio no se propague.
+
+```plantuml
+@startuml
+title Reparto de volatilidad de los diez casos de uso y que debe el Designer mantener separable
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+
+package "Low — 5: el comportamiento lo fija la regla declarada" {
+  usecase "UC-001 Fichar Entrada/Salida" as U1
+  usecase "UC-004 Consultar Fichajes" as U4
+  usecase "UC-006 Editar Noticia y su Destacado" as U6
+  usecase "UC-007 Despublicar Noticia" as U7
+  usecase "UC-009 Corregir o Insertar un Fichaje" as U9
+}
+
+package "Medium — 3: depende del catalogo de categorias o de la forma de presentacion" {
+  usecase "UC-002 Leer Noticias" as U2
+  usecase "UC-005 Publicar Noticia" as U5
+  usecase "UC-008 Exportar Informe Mensual en CSV" as U8
+}
+
+package "High — 2: depende del conjunto de valores, no de la regla" {
+  usecase "UC-003 Buscar Companeros en el Directorio" as U3
+  usecase "UC-010 Asignar la Categoria de un Trabajador" as U10
+}
+
+package "Donde se encapsula lo volatil" {
+  component "COMP-003\nDirectorio y categoria" as C3
+  component "Catalogo de categorias\nun unico punto de definicion" as CAT
+}
+
+U3 --> C3
+U10 --> C3
+U2 ..> CAT
+U5 ..> CAT
+U8 ..> CAT
+
+note bottom of C3
+  Lo que varia entre oficinas es que atributos de AD
+  estan rellenos, y lo que varia en el catalogo son
+  sus valores: ninguno de los dos es la regla.
+end note
+
+note bottom of U1
+  Ningun caso de uso es High por su regla: las cinco
+  reglas que gobiernan el comportamiento tienen
+  identificador declarado, asi que un cambio de regla
+  es un cambio de alcance.
+end note
+@enduml
+```
+
+**El reparto no cambió en esta iteración y la anotación sí se precisa en un punto.** UC-010 tiene ahora dos ramas de actor —el Empleado lee la categoría, RRHH la escribe (FR-009, FR-010)— y eso no lo mueve de `High`: lo que varía sigue siendo el conjunto de valores del catálogo, no la regla de quién escribe. El repositorio de la volatilidad es el mismo, COMP-003, y la rama de solo lectura no añade componente.
+
+**La regla que la columna `High` impone al Designer, en una frase por caso.** UC-003 obliga a que la proyección del directorio —qué atributo se lee, qué se muestra cuando falta y cómo se comporta AD al no responder— viva en un único punto, de modo que añadir un atributo o cambiar el criterio de un campo vacío no toque ninguna pantalla. UC-010 obliga a que el catálogo de categorías tenga una sola definición, de modo que un quinto valor sea un cambio en un sitio y no una búsqueda por todo el código.
+
+### UC-010, el único caso de uso con una rama de solo lectura por nivel de permiso
+
+Nueve de los diez casos de uso tienen un único actor efectivo por escenario. UC-004 ya declara explícitamente dos escenarios sobre el mismo proceso (FR-001), y UC-010 se especifica con la misma forma: un caso de uso, dos ramas de actor. El Empleado abre la ficha del directorio y ve la categoría porque FR-009 la enumera entre los campos; no la cambia porque FR-010 reserva la escritura al nivel «RRHH» (SS-F-02). No son dos casos de uso, y separarlos produciría dos especificaciones del mismo proceso que divergirían en cuanto una cambiara.
+
+**Lo que la rama de solo lectura obliga a verificar.** Que un Empleado no alcanza la escritura ni por la pantalla ni por la API. Ocultar el control en la vista no es la restricción: la restricción es SS-F-02 y se comprueba sobre la operación, no sobre el marcado de la página.
+
 ## Use-Case Specifications
 Los diez casos de uso están especificados. Cada bloque lleva su ficha de campos —actor, origen, disparador, precondición y postcondiciones—, su diagrama de actividad con el flujo principal, los flujos alternativos y las excepciones, y las reglas de negocio que lo gobiernan. El diagrama es el flujo: el texto de cada bloque enuncia solo lo que un diagrama de actividad no puede decir, que son las precondiciones, las postcondiciones y la regla declarada que fija el desenlace.
 
