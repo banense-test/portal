@@ -727,6 +727,8 @@ end note
 
 Los criterios son del proceso, no del plan: el Iteration Plan dice **qué** se hace en la iteración, esta sección dice **cuándo** la iteración puede abrirse y cuándo cumple. Un criterio de entrada que falle no se compensa trabajando: se escala al dueño que lo satisface.
 
+**Estas seis condiciones no son los criterios de aceptación del hito LCA, y no compiten con la lista que los enumera.** La lista de criterios del hito es una sola y su dueño es el Iteration Plan; el Software Architecture Document la contrasta en su sección de estado de los criterios. Tres listas del mismo conjunto es exactamente la clase de defecto que `Iteration Plan#F3` registra —dos conjuntos de criterios de la misma puerta, cada uno con su propia justificación— y este documento no la añade: lo que sigue son condiciones de proceso que se cumplen o no se cumplen sobre los artefactos, no criterios de aceptación del hito.
+
 ```plantuml
 @startuml
 title Criterios de entrada y de salida de la iteracion de Elaboracion (Environment, iteracion 2)
@@ -771,7 +773,7 @@ partition "Salida - lo que la iteracion debe cumplir" {
   if (queda un Critical o un Major abierto\nsobre cualquier artefacto?) then (si)
     :El hito no se sanciona; el rework va\nantes de cualquier contenido nuevo;
   else (no)
-    :La iteracion cumple sus criterios de salida;\nla sancion de avance la pide el Management Reviewer;
+    :La iteracion cumple sus criterios de proceso;\nla sancion de avance la pide el Management Reviewer;
   endif
 }
 stop
@@ -782,6 +784,9 @@ note right
   sistemico que el Review Coordinator elevo al CCB,
   la segunda de ADR-007. Un Minor no retiene el
   hito; un Critical escala siempre al stakeholder.
+  Estas seis condiciones no sustituyen ni duplican
+  los criterios de aceptacion del hito: esa lista
+  es una sola y su dueno es el Iteration Plan.
 end note
 @enduml
 ```
@@ -790,7 +795,7 @@ end note
 
 **Las seis condiciones de salida, con las dos que esta iteración añade.** La primera es la condición propia de Elaboración: toda disciplina activa con su sección. La segunda y la tercera son la mitad de traza que el criterio del hito mide sobre el árbol, no sobre las tablas. La cuarta cierra el patrón sistémico que la revisión elevó al tablero: una tabla que enumera elementos de un registro ajeno se recompone contra ese registro, y su incumplimiento es un defecto contenido de la tabla. La quinta viene de `ADR-007`: una propiedad expresada como negación necesita el caso que la intenta, y sin él no hay evidencia de que se cumpla. La sexta decide si el hito se sanciona, y su dueño es el Management Reviewer.
 
-**Lo que ninguna de las seis condiciones hace.** Ninguna exige producción nueva de artefacto, ninguna reabre una decisión de alcance y ninguna retiene el hito por un Minor.
+**Lo que ninguna de las seis condiciones hace.** Ninguna exige producción nueva de artefacto, ninguna reabre una decisión de alcance, ninguna retiene el hito por un Minor y ninguna enumera criterios de aceptación del hito en competencia con su dueño.
 
 ### La clase de defecto que esta fase añade: el veredicto heredado
 
