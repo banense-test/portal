@@ -35,7 +35,7 @@ Vistas que el alcance no pide y por qué: no se dibuja vista de estado del domin
 
 | Objetivo o restricción | Consecuencia en la arquitectura |
 |---|---|
-| NFR-003 — rastro con autor y marca de tiempo, y con valor anterior y motivo solo en la corrección de fichaje | Un subsistema de auditoría propio (COMP-006) con **dos formas de registro**, no un molde único (ADR-004). La escritura de la acción auditada y la de su rastro van en la misma transacción |
+| NFR-003 — rastro con autor y marca de tiempo, y con valor anterior y motivo solo en la corrección de fichaje | Un subsistema de auditoría propio (COMP-006) con **dos tipos de registro**, no un molde único (ADR-004). La escritura de la acción auditada y la de su rastro van en la misma transacción |
 | CON-021, CON-022, FR-011, AC-005 — la hora la sella el cliente y el reintento tiene techo de 5 minutos | El instante se persiste como instante absoluto y la clave de idempotencia es la que hace que un reintento no cree una segunda marca (ADR-003). El reintento vive en el navegador, no en el servidor: el portal no mantiene estado entre peticiones |
 | CON-012, CON-006, CON-013 — el dato del empleado se lee de AD bajo demanda y nunca se copia | Un único subsistema (COMP-003) conoce los nombres de atributo de AD; la base del portal guarda solo «id de usuario de AD → categoría» (ADR-002). No hay componente de sincronización, ni cola de reconciliación, ni caché |
 | CON-004, CON-005 — Keycloak es proveedor OIDC interno; dos niveles de permiso derivados de claims | Un único punto valida el token y deriva el nivel de permiso (COMP-002). Ningún otro subsistema lee claims. Una divergencia entre el emisor de prueba y el real se corrige en un solo sitio (R004) |
@@ -45,7 +45,7 @@ Vistas que el alcance no pide y por qué: no se dibuja vista de estado del domin
 
 ### Tecnologías declaradas y versiones ancladas
 
-Las tres son declaradas por el stakeholder y ancladas contra la política de versiones de la empresa; ninguna se propone aquí.
+Las tres que el stakeholder declaró están ancladas contra la política de versiones de la empresa; ninguna se propone aquí. Las cuatro bibliotecas de la tabla de mecanismos se resolvieron contra el registro oficial y contra esa misma política, y su versión mayor la impone el ancla de CON-001.
 
 | Tecnología | Versión anclada | Origen | Efecto arquitectónico |
 |---|---|---|---|
@@ -53,7 +53,7 @@ Las tres son declaradas por el stakeholder y ancladas contra la política de ver
 | ASP.NET Core Razor Pages | 10 | CON-002 | COMP-001 renderiza en servidor; sin framework de cliente ni router de cliente |
 | PostgreSQL | 18 (mayor fija, parche flota) | CON-003 | Único almacén persistente; transacción única para acción + rastro |
 
-**Lo que esta tabla no nombra, y por qué.** El stakeholder no declaró ninguna biblioteca: ni un cliente LDAP concreto, ni un manejador OIDC concreto, ni un motor de acceso a datos. La arquitectura fija la **capacidad y las propiedades** que cada mecanismo debe cumplir —tabla de «Mecanismos» más abajo— y difiere la selección del paquete a Elaboration, donde se resuelve contra la política de versiones antes de escribir la primera línea de dependencia. Elegir hoy un paquete de memoria sería inventar una decisión que el stakeholder no tomó.
+**Lo que esta tabla no nombra, y por qué.** El stakeholder no declaró ninguna biblioteca: ni un cliente LDAP concreto, ni un manejador OIDC concreto, ni un motor de acceso a datos. Elaboration las resuelve con la política de versiones delante, y el resultado está en la tabla de mecanismos de diseño, donde cada paquete aparece con la razón por la que su versión mayor es la que es.
 
 ### ADR-001 — Aplicación web única renderizada en servidor, sin capa de cliente
 
@@ -79,16 +79,16 @@ Las tres son declaradas por el stakeholder y ancladas contra la política de ver
 ### ADR-004 — Dos formas de registro de auditoría, no un molde único
 
 - **Contexto:** NFR-003 exige autor y marca de tiempo para publicar, editar y despublicar una noticia y para cambiar la categoría de un trabajador, y exige **además** valor anterior y motivo solo para la corrección o inserción de un fichaje. R006 registra que un molde único iguala los dos grupos.
-- **Decisión:** COMP-006 expone dos formas de registro. La común lleva autor, instante, acción y elemento afectado. La de corrección de fichaje añade valor anterior y motivo. Son tipos distintos, no un tipo con dos campos opcionales. Se escriben en la misma transacción que la acción que registran. **El fichaje normal del empleado no produce ninguno de los dos registros:** NFR-003 no lo enumera, y la marca es ya su propio registro con autor y hora del clic.
-- **Alternativas consideradas y por qué no:** (a) *una tabla de auditoría con columnas `valor_anterior` y `motivo` anulables* — un molde único que invita a rellenarlas donde no tocan, y NFR-003 dice que solo la corrección las guarda; (b) *registrar solo la versión final de una noticia editada* — destruye el rastro de lo que la gente leyó, que es lo que FR-006 prohíbe; (c) *auditar en el cliente* — el rastro quedaría bajo control de quien lo protagoniza; (d) *una tercera forma que registre cada fichaje normal* — añade una segunda escritura al único camino con umbral de 1 segundo (SS-P-02) para un registro que ningún requisito pide, y con 200 empleados multiplica por dos el volumen del almacén sin que nadie lo haya declarado.
+- **Decisión:** COMP-006 expone dos operaciones y la vista de datos declara dos entidades. La común lleva autor, instante, acción y elemento afectado. La de corrección de fichaje añade valor anterior y motivo. Son tipos distintos, no un tipo con dos campos opcionales. Se escriben en la misma transacción que la acción que registran. **El fichaje normal del empleado no produce ninguno de los dos registros:** NFR-003 no lo enumera, y la marca es ya su propio registro con autor y hora del clic.
+- **Alternativas consideradas y por qué no:** (a) *una tabla de auditoría con columnas `valor_anterior` y `motivo` anulables* — un molde único que invita a rellenarlas donde no tocan, y NFR-003 dice que solo la corrección las guarda; (b) *registrar solo la versión final de una noticia editada* — destruye el rastro de lo que la gente leyó, que es lo que FR-006 prohíbe; (c) *auditar en el cliente* — el rastro quedaría bajo control de quien lo protagoniza; (d) *una tercera forma que registre cada fichaje normal* — añade una segunda escritura al único camino con umbral de 1 segundo (SS-P-02) para un registro que ningún requisito pide.
 - **Consecuencias:** el Test Designer escribe casos separados para los dos grupos, de modo que añadir valor anterior donde no toca sea un fallo visible, y un caso que verifique que un fichaje normal no crea registro de auditoría. La transacción única hace que una acción auditable no pueda quedar sin rastro (SS-R-08). El efecto sobre SS-P-02 es favorable y está medido en la vista de casos de uso: la ruta de fichar hace una escritura.
 
 ### ADR-005 — Un solo almacén transaccional, sin Data Model
 
 - **Contexto:** el portal persiste fichajes, noticias, una fila por empleado con su categoría y los registros de auditoría. CON-018 excluye la migración. El Development Case declara el OPTIONAL Data Model como no disparado.
-- **Decisión:** un único esquema en PostgreSQL 18 dentro de una única instancia, accedido por los cuatro subsistemas de dominio a través de una frontera de persistencia común. La acción auditada y su rastro se escriben en la misma transacción.
-- **Alternativas consideradas y por qué no:** (a) *un almacén por subsistema* — multiplica la imposibilidad de escribir acción y rastro de forma atómica, que es la propiedad que NFR-003 y SS-R-08 exigen; (b) *event sourcing* — no hay requisito declarado de reconstruir el pasado hasta un instante, y el portal no importa historia (CON-018); (c) *un fichero o un fichero compartido* — es exactamente la práctica que el proyecto sustituye.
-- **Consecuencias:** el diseño de tablas vive en el Design Model, no aquí. El backup y la restauración son de Infraestructura (CON-020).
+- **Decisión:** un único esquema en PostgreSQL 18 dentro de una única instancia, accedido por los cuatro subsistemas de dominio a través de una frontera de persistencia común. La acción auditada y su rastro se escriben en la misma transacción, y la transacción la abre el subsistema de dominio.
+- **Alternativas consideradas y por qué no:** (a) *un almacén por subsistema* — multiplica la imposibilidad de escribir acción y rastro de forma atómica, que es la propiedad que NFR-003 y SS-R-08 exigen; (b) *event sourcing* — no hay requisito declarado de reconstruir el pasado hasta un instante, y el portal no importa historia (CON-018); (c) *un fichero compartido* — es exactamente la práctica que el proyecto sustituye.
+- **Consecuencias:** el detalle de tablas y migraciones vive en el Design Model, no aquí. El backup y la restauración son de Infraestructura (CON-020).
 
 ### Riesgos y qué retira la arquitectura de cada uno
 
@@ -102,12 +102,14 @@ hide empty members
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
 
 package "Retirado por una decision de la arquitectura" {
+  class "ADR-001\nsin capa de cliente" as D1 <<decision>>
   class "ADR-002\nun solo dueno de AD" as D2 <<decision>>
   class "ADR-003\nclave por pulsacion + instante absoluto" as D3 <<decision>>
   class "ADR-004\ndos formas de auditoria" as D4 <<decision>>
-  class "ADR-001\nsin capa de cliente" as D1 <<decision>>
+  class "ADR-006\nunicidad parcial de la bandera" as D6 <<decision>>
 }
 
 package "Riesgos declarados" {
@@ -118,7 +120,7 @@ package "Riesgos declarados" {
   class "R008 controles del diseno sin FR" as R8 <<risk>>
 }
 
-package "No retirado: requiere validacion en Elaboration" {
+package "No retirado: requiere validacion" {
   class "R001 huecos de atributos en AD" as R1 <<risk>>
   class "R002 adopcion del fichaje" as R2 <<risk>>
   class "R003 cola del gate humano" as R3 <<risk>>
@@ -130,6 +132,7 @@ D3 --> R5 : el reintento conserva el instante
 D3 --> R7 : instante absoluto, nunca hora local
 D4 --> R6 : tipos distintos, no campos anulables
 D1 --> R8 : ningun subsistema de dominio depende de COMP-001
+D6 --> R8 : un control del diseno no crea estado de dominio
 
 R1 ..> R1 : la arquitectura solo garantiza\nque el hueco se muestre vacio (SS-U-08)
 R2 ..> R2 : fuera de la arquitectura:\nlo mide la adopcion (BG-003)
@@ -142,25 +145,25 @@ note bottom of R1
 end note
 
 note bottom of R2
-  Ninguno de los tres pide un prototipo en Inception.
-  La validacion empirica es de Elaboration y la
-  planifica el Iteration Plan, no este documento.
+  Ninguno de los tres pide un prototipo: la validacion
+  empirica es de esta fase y la planifica el Iteration
+  Plan, no este documento.
 end note
 @enduml
 ```
 
 | Riesgo | Qué hace la arquitectura | Qué NO queda cubierto, y quién lo cubre |
 |---|---|---|
-| R001 — atributos LDAP incompletos en las 3 oficinas | COMP-003 devuelve el campo vacío y la entrada no se oculta (SS-U-08): el portal no puede inventar un dato que AD no tiene | La cobertura real de AD en las 3 oficinas. Se comprueba en Elaboration contra un directorio de prueba con entradas incompletas (CON-014), no contra el AD real |
+| R001 — atributos LDAP incompletos en las 3 oficinas | COMP-003 devuelve el campo vacío y la entrada no se oculta (SS-U-08): el portal no puede inventar un dato que AD no tiene | La cobertura real de AD en las 3 oficinas. Se comprueba contra un directorio de prueba con entradas incompletas (CON-014), no contra el AD real |
 | R002 — adopción del fichaje digital | Nada: la arquitectura no gobierna la conducta de 200 personas | Se mide con BG-003. Es riesgo aceptado por STK-001 y su tratamiento no recorta alcance |
 | R003 — cola del gate humano (CON-015) | Nada: es el reloj de una validación humana antes de que cierre Elaboration | Techo de cola y contingencia «otra iteración», en el Risk List. La arquitectura no lo acorta y no lo promete |
-| R004 — divergencia entre el sustituto y el AD real | Un único punto conoce host, base DN y nombres de atributo (ADR-002); la capa visual no repite ninguno (ADR-001). Corregir la divergencia es un cambio de configuración en COMP-003 | Que los valores reales sean los que Infraestructura ponga en el despliegue (CON-014) |
+| R004 — divergencia entre el sustituto y el AD real | Un único módulo conoce host, base DN y nombres de atributo (ADR-002); la capa visual no repite ninguno (ADR-001). Corregir la divergencia es un cambio de configuración en `Portal.Directory` | Que los valores reales sean los que Infraestructura ponga en el despliegue (CON-014) |
 | R005 — reloj de puesto desviado | El instante se sella en el clic y el reintento lo conserva (ADR-003); el servidor no lo reescribe | El desvío mismo, que es del puesto. Aceptado; su contingencia es UC-009 con su rastro completo |
-| R006 — molde único de auditoría | Dos tipos distintos en lugar de uno con campos anulables (ADR-004) | Nada observable: la decisión es estructural y el Test Designer la vigila con casos separados |
+| R006 — molde único de auditoría | Dos tipos distintos y dos operaciones distintas, en lugar de uno con campos anulables (ADR-004) | Nada observable: la decisión es estructural y el Test Designer la vigila con casos separados |
 | R007 — hora repetida de octubre | `timestamptz` en el almacén y render a Europe/Madrid solo al mostrar y al exportar (ADR-003) | Nada: guardar hora local sería el único modo de crear la ambigüedad, y no se guarda |
-| R008 — controles del diseño sin FR | Ningún subsistema de dominio depende de COMP-001 (ADR-001): un control que el diseño traiga se queda en la capa visual | Qué control trae el diseño. Lo dice `docs/inputs/employee-portal-design.html` y lo registra el rol que lo implemente |
+| R008 — controles del diseño sin FR | Ningún subsistema de dominio depende de COMP-001 (ADR-001) y la bandera del banner es la única propiedad de la capa editorial que el diseño puede tocar (ADR-006): un control que el diseño traiga se queda en la capa visual | Qué control trae el diseño. Lo dice `docs/inputs/employee-portal-design.html` y lo registra el rol que lo implemente |
 
-**Qué no se planifica aquí, y por qué.** Esta iteración no levanta ningún prototipo: el OPTIONAL Architectural Proof-of-Concept no está disparado —su condición es fase Elaboration más un riesgo que exija validación empírica, y la fase no ha abierto—, así que la validación de R001 y R004 contra sustitutos es trabajo de Elaboration y lo planifica el Iteration Plan. Escribirlo aquí como plan sería adelantar trabajo de otra fase y comprometer una etapa que todavía no tiene iteración asignada.
+**Qué no se planifica aquí, y por qué.** El OPTIONAL Architectural Proof-of-Concept no está disparado: su condición es fase Elaboration más un riesgo que exija validación empírica, y el registro del Development Case confirma que ningún riesgo del Risk List la exige. R006 y R007 se retiran en esta iteración por decisión estructural —dos entidades y un tipo de dato—, y una propiedad del esquema no se prueba con un prototipo desechable. R001 se ejerce contra el directorio sustituto con huecos, que es trabajo de prueba y no un prototipo de arquitectura.
 
 ### Mecanismos de diseño — de la capacidad abstracta al paquete anclado
 
@@ -170,16 +173,16 @@ Inception nombró cada mecanismo por la capacidad que debía aportar. Elaboratio
 
 | Mecanismo | Capacidad que aporta | Propiedades que debe cumplir | Paquete y versión anclada | Dueño único |
 |---|---|---|---|---|
-| Autenticación federada | Redirigir al proveedor, validar el token y leer los roles de sus claims | Un solo punto valida y deriva el nivel; ningún otro subsistema lee un claim; los valores de conexión vienen de configuración y nunca de código (SS-F-06); el proveedor es sustituible por un emisor de prueba (CON-014) | `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0 | COMP-002 |
+| Autenticación federada | Redirigir al proveedor, validar el token y leer los roles de sus claims | Un solo punto valida y deriva el nivel; ningún otro subsistema lee un claim; los valores de conexión vienen de configuración (SS-F-06); el proveedor es sustituible por un emisor de prueba (CON-014) | `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0 | COMP-002 |
 | Lectura de directorio | Consultar AD por LDAP bajo demanda y proyectar sus atributos | Solo lectura, jamás escritura (CON-013); un campo vacío se devuelve vacío (SS-U-08); un AD que no responde se informa, no se disfraza de lista vacía (SS-R-03); host, base DN y nombres de atributo en configuración (R004) | `System.DirectoryServices.Protocols` 10.0.0 | COMP-003 |
-| Persistencia transaccional | Guardar y consultar bajo una transacción | Un solo esquema; una transacción explícita por operación; la acción auditada y su rastro comparten la misma transacción (ADR-004); sin estado entre peticiones | `Microsoft.EntityFrameworkCore` 10.0.0 y `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.0 | COMP-006 y los cuatro de dominio, a través de la frontera de persistencia |
+| Persistencia transaccional | Guardar y consultar bajo una transacción | Un solo esquema; una transacción explícita por operación auditada; la acción y su rastro comparten la transacción (ADR-004); sin estado entre peticiones; la transacción la abre el subsistema de dominio (ADR-005) | `Microsoft.EntityFrameworkCore` 10.0.0 y `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.0 | COMP-006 y los cuatro de dominio, a través de la frontera de persistencia |
 | Idempotencia | Que un reintento no cree una segunda marca | La clave es por pulsación; el índice único arbitra en la base y no en memoria; el conflicto devuelve la marca existente con su hora original; un reinicio del proceso no cambia el desenlace | Ninguno: `INSERT ... ON CONFLICT` de PostgreSQL 18 sobre un índice único | COMP-004 |
-| Instante sin ambigüedad | Registrar la hora en que el empleado pulsó el botón y poder rendirla en hora local | Se persiste como `timestamptz`, nunca como hora local; se rinde en Europe/Madrid solo al mostrar y al escribir el CSV; las dos marcas de la hora repetida de octubre son distinguibles | Ninguno: tipo `timestamptz` de PostgreSQL 18 y `TimeZoneInfo` del runtime | COMP-004 |
-| Auditoría de dos formas | Registrar la acción auditable con los campos que NFR-003 exige a cada grupo | Dos tipos distintos, no uno con campos anulables (ADR-004); el tipo de corrección y solo él lleva valor anterior y motivo; la firma de la interfaz tiene dos operaciones, no una con parámetros opcionales; nunca se sobrescribe ni se borra un registro | Ninguno: dos entidades del modelo de datos | COMP-006 |
+| Instante sin ambigüedad | Registrar la hora del clic y poder rendirla en hora local | Se persiste como `timestamptz`, nunca como hora local; se rinde en Europe/Madrid solo al mostrar y al escribir el CSV; las dos marcas de la hora repetida de octubre son distinguibles | Ninguno: tipo `timestamptz` de PostgreSQL 18 y `TimeZoneInfo` del runtime | COMP-004 |
+| Auditoría de dos formas | Registrar la acción auditable con los campos que NFR-003 exige a cada grupo | Dos tipos distintos, no uno con campos anulables (ADR-004); el tipo de corrección y solo él lleva valor anterior y motivo; dos operaciones en la interfaz, no una con parámetros opcionales; nunca se sobrescribe ni se borra un registro | Ninguno: dos entidades del modelo de datos | COMP-006 |
 | Exportación tabular | Producir el CSV de un mes natural | RFC 4180 (SS-A-03); ventana de 00:00 del primer día a 23:59:59 del último en Europe/Madrid (SS-R-07); sin umbral de tiempo declarado (SS-P-04); escritura en flujo, sin materializar el mes en memoria | Ninguno: serialización en flujo del propio runtime | COMP-004 |
-| Aviso de sin conexión | Decirle al actor que no hay red, distinguiéndolo de que no hay resultados | No copia nada en local; sin PWA, sin service worker, sin caché (SS-D-09); el mensaje se dispara por el fallo de la petición, no por una suposición del navegador; texto y acción distintos del estado «sin resultados» (SS-U-13) | Ninguno: script a nivel de página (CON-002) | COMP-001 |
+| Aviso de sin conexión | Decirle al actor que no hay red, distinguiéndolo de que no hay resultados | No copia nada en local; sin PWA, sin service worker, sin caché (SS-D-09); el mensaje se dispara por el fallo de la petición; texto y acción distintos del estado «sin resultados» (SS-U-13) | Ninguno: script a nivel de página (CON-002) | COMP-001 |
 
-**Tres mecanismos que no llevan paquete, y por qué eso es una decisión y no una omisión.** La idempotencia, el instante sin ambigüedad y la auditoría de dos formas se resuelven con lo que la plataforma y el motor ya dan: un índice único, un tipo de dato y dos entidades. Añadir una biblioteca para cada uno habría metido una dependencia que nadie declaró y una versión que nadie ancló. La prueba de que la decisión es la correcta es que las tres son propiedades del esquema y de la firma, y las tres se pueden verificar sin ejecutar el portal.
+**Tres mecanismos que no llevan paquete, y por qué eso es una decisión y no una omisión.** La idempotencia, el instante sin ambigüedad y la auditoría de dos formas se resuelven con lo que la plataforma y el motor ya dan: un índice único, un tipo de dato y dos entidades. Añadir una biblioteca para cada uno habría metido una dependencia que nadie declaró y una versión que nadie ancló. La prueba de que la decisión es la correcta es que las tres son propiedades del esquema y de la firma, y las tres se verifican sin ejecutar el portal.
 
 ```plantuml
 @startuml
@@ -333,10 +336,17 @@ end note
 
 #### Lo que Elaboration NO elige, y por qué
 
-- **No se elige un motor de acceso a datos alternativo.** Entity Framework Core sobre Npgsql es la línea que acompaña a .NET 10; Dapper o SQL manual serían otra decisión, y ninguna restricción declarada las pide. Lo que la arquitectura exige —transacción explícita por operación y `INSERT ... ON CONFLICT`— se cumple con cualquiera de las tres, y por eso no se reabre.
+- **No se elige un motor de acceso a datos alternativo.** Entity Framework Core sobre Npgsql es la línea que acompaña a .NET 10; Dapper o SQL manual serían otra decisión, y ninguna restricción declarada las pide. Lo que la arquitectura exige —transacción explícita por operación auditada e `INSERT ... ON CONFLICT`— se cumple con cualquiera de las tres, y por eso no se reabre.
 - **No se elige una biblioteca de validación, de logging ni de serialización.** Cada una sería una dependencia con una versión que la política no ancla, y ninguna aporta una capacidad que ASP.NET Core no dé.
 - **No se elige el cliente LDAP de Windows (ADSI).** CON-014 obliga a construir y probar contra un directorio de prueba que el equipo controla, y ese sustituto no es un AD sobre Windows. LDAP directo funciona contra los dos, y es lo que deja R004 con un único sitio donde corregirse.
-- **No se inventa ninguna versión.** Las cuatro versiones ancladas salen del registro y de la política; las dos tecnologías declaradas salen de CON-001 y CON-003.
+- **No se inventa ninguna versión.** Las tres tecnologías declaradas salen de CON-001 a CON-003; las cuatro bibliotecas salen del registro, con su mayor atada al ancla de CON-001.
+
+### ADR-006 — El destacado manual se cumple con unicidad parcial, no con una regla de aplicación
+
+- **Contexto:** FR-008 permite marcar y desmarcar; SS-U-09 y la Supplementary Specification fijan que como mucho una noticia lleva el banner; SS-F-12 prohíbe cualquier regla que promocione una noticia por su cuenta. R008 anticipa controles del diseño sin FR declarado.
+- **Decisión:** `Noticia.destacada` es una columna booleana con un índice único parcial sobre el predicado `destacada = true`. Marcar retira la bandera anterior y pone la nueva en la misma transacción. No hay tabla de «destacados vigentes», ni columna de caducidad, ni contador de lecturas, ni orden de promoción.
+- **Alternativas consideradas y por qué no:** (a) *garantizar «como mucho una» en la capa de aplicación* — dos administradores publicando a la vez dejan dos banderas y la pantalla elige una por orden de lectura, que es la regla automática que SS-F-12 prohíbe; (b) *una tabla de destacados con fecha de vigencia* — introduce un segundo lugar donde vive el estado editorial y una caducidad que el alcance excluye expresamente; (c) *no restringirlo y dejar que la pantalla muestre la primera* — convierte una decisión de RRHH en un orden de lectura.
+- **Consecuencias:** la propiedad del banner se verifica leyendo el esquema, no probando la pantalla. El segundo administrador cuya marca choca recibe un conflicto y su transacción reintenta retirando la anterior; el resultado final es una sola bandera, que es lo que el requisito pide.
 
 ## Use-Case View
 ### Casos de uso priorizados por significación arquitectónica
