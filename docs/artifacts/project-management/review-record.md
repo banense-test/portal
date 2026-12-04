@@ -2006,111 +2006,146 @@ Un Go condicional habría declarado alcanzado un hito dejando por escrito que el
 **Ninguna duda consecuente abierta desde esta lente.** Las dos preguntas que eran del stakeholder se preguntaron y se respondieron en esta revisión: el plan, aceptado; la sanción de avance, negada. La orden de corregir todo antes de volver a pedir el paso a otra fase consta registrada. No se emite `REQUIRES_USER_INPUT`.
 
 ### Review Coordinator lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-**Veredicto consolidado de este documento: LCO ALCANZADO — las condiciones de cierre se cumplen y la fase queda sancionada para avanzar a Elaboration.**
+**Veredicto consolidado de este documento: LCA NO ALCANZADO.** Las condiciones de cierre no se cumplen, la sanción de avance fue negada por el stakeholder, y la fase debe auto-iterar. Nueve Major abiertos, ninguno Critical, y el criterio que define Elaboration incumplido.
 
 **Las condiciones del cierre, comprobadas una a una contra el ledger y contra el registro del stakeholder.**
 
 | Condición | Estado | Dato del que sale |
 |---|---|---|
-| Cero hallazgos Critical abiertos | Cumple | 0 en los 16 registros del hito |
-| Cero hallazgos Major abiertos | Cumple | 0: los seis Major cerrados por su lente emisora y verificados contra el contenido persistido |
-| Todos los artefactos leídos, ninguno sin leer | Cumple | 11 de 11 persistidos, cobertura 100 % |
-| Los objetivos planificados de la iteración, alcanzados | Cumple | Los cinco criterios de salida LCO verificados por la lente de gestión contra el contenido de hoy |
-| Stakeholder confirmation: CONFIRMED | Cumple | Confirmada en la iteración 1 y no reabierta: ningún hallazgo del hito toca una línea de alcance |
-| Stakeholder sanction: GRANTED | Cumple | Concedida en esta revisión, con los dos Minor abiertos enunciados dentro de la pregunta |
-| Integración del código de la iteración en el baseline con CI verde | No aplica | Inception no produce código de producto: la fase entrega documentación y configuración. La condición pertenece a Construction y Transition |
+| Cero hallazgos Critical abiertos | Cumple | 0 en los 34 registros del hito |
+| Cero hallazgos Major abiertos | **No cumple** | 9 abiertos: campo `resolution` nulo en las nueve claves |
+| Todos los artefactos leídos, ninguno sin leer | Cumple | 13 de 13 persistidos más el Implementation Model, cobertura 100 % |
+| Los objetivos planificados de la iteración, alcanzados | **No cumple** | Cuatro de los seis criterios de LCA se sostienen; el del prototipo ejecutable falla y el de gasto real no tiene criterio que lo evalúe |
+| Stakeholder confirmation: CONFIRMED | Cumple | El plan de la iteración queda aceptado |
+| Stakeholder sanction: GRANTED | **No cumple** | Sanción negada; consta `REFUSED` en `Resolutions and Actions` |
+| Integración del código de la iteración en el baseline con CI verde | **No cumple** | El PR del incremento está en `CHANGES_REQUESTED`; la rama de integración no registra ninguna ejecución de CI; el incremento no contiene el prototipo |
 
-**Los tres estados posibles del veredicto y por qué este es el que es.** No es escalamiento Critical: cero hallazgos Critical, así que ninguna decisión queda reservada al stakeholder sin preguntar. No es contribución del stakeholder: ningún Major abierto, ningún artefacto sin leer, la sanción concedida y la confirmación vigente. Es el tercer estado — la fase puede avanzar. Grabar `requiresIteration: false` es correcto aquí y no abre falsamente la puerta: las siete condiciones se comprobaron contra datos del ledger, no contra la prosa de ningún artefacto.
-
-**Los criterios de salida LCO, uno a uno, tal como los reportan las lentes que los verificaron.** (1) acuerdo de alcance, (2) viabilidad y (3) riesgos identificados y clasificados se cumplen. (4) roadmap de iteraciones con sus revisiones se cumple: un solo roadmap de nueve iteraciones, un solo plan fino —Inception It-4, once ítems—, una sola numeración que el diagrama y la tabla comparten, y `Iteration Plan#F2` de las dos lentes cerrada. (5) arquitectura candidata, traza de todo requisito y coherencia de las tablas de resumen se cumple: todo requisito declarado tiene elemento que lo realiza en el grafo —58 aristas, cobertura 100 %, ninguna marca de sospecha— y la tabla «Size and Performance» describe en la ruta de fichar la escritura única que ADR-004 fija.
+**Los tres estados posibles del veredicto y por qué este es el que es.** No es escalamiento Critical: cero hallazgos Critical, así que ninguna decisión queda reservada al stakeholder sin preguntar. No es el estado de alcance completo: nueve Major abiertos, un criterio de salida incumplido, la integración sin ejecución y la sanción negada, cada uno por sí solo suficiente para descartarlo. Es el estado intermedio: los hallazgos de este hito dejan al proyecto en condiciones de corregir y volver a intentar, no de avanzar. Grabar `requiresIteration: true` es lo que la evidencia sostiene; grabar `false` habría abierto falsamente la puerta de fase.
 
 ```plantuml
 @startuml
-title Condiciones de cierre del hito LCO y el veredicto que de ellas sale (Inception, iteracion 4)
+title Veredicto del hito LCA en Elaboracion iteracion 1 — seis criterios de salida, cuatro sostenidos, uno incumplido y uno huerfano
 
-hide empty members
 skinparam shadowing false
+skinparam classBackgroundColor #F5F5F5
 skinparam packageStyle rectangle
-skinparam classAttributeIconSize 0
 skinparam noteBackgroundColor #FFFBE6
 
-package "Condiciones de cierre - las siete, comprobadas" {
-  class "Critical abiertos\n0" as C1 {
-    dato : ledger del hito, 16 registros
+package "CUMPLEN — 4" {
+  class "C1 Vision del producto estable" as C1 {
+    evidencia : cero lineas de alcance movidas
   }
-  class "Major abiertos\n0" as C2 {
-    dato : los seis cerrados por su lente
+  class "C2 Arquitectura estable y baselined" as C2 {
+    evidencia : cinco vistas, seis subsistemas sin cambio de identificador
   }
-  class "Artefactos sin leer\n0 de 11" as C3 {
-    dato : read_artifact_findings artefacto por artefacto
+  class "C3 Los riesgos mayores tienen tratamiento asignado" as C3 {
+    evidencia : R006 y R007 retirados con la seccion citada
   }
-  class "Objetivos de la iteracion\n5 de 5 criterios LCO" as C4 {
-    dato : verificacion de la lente de gestion
-  }
-  class "Stakeholder confirmation\nCONFIRMED" as C5 {
-    dato : linea registrada, no reabierta
-  }
-  class "Stakeholder sanction\nGRANTED" as C6 {
-    dato : concedida con los dos Minor a la vista
-  }
-  class "Codigo integrado con CI verde\nno aplica en Inception" as C7 {
-    dato : la fase no produce codigo de producto
+  class "C5 Los stakeholders acuerdan vision, plan y arquitectura" as C5 {
+    evidencia : el plan se acepta; la sancion se niega
   }
 }
 
-package "Lo que queda abierto, y por que no retiene" {
-  class "Software Architecture Document F1\nMinor - recuento de rutas auditadas" as O1 {
-    dueno : Software Architect
-    consume_la_puerta : no
-  }
-  class "Test Evaluation Summary F2\nMinor - recuento del ledger y relato propio" as O2 {
-    dueno : Test Manager
-    consume_la_puerta : no
+package "NO CUMPLE — 1" {
+  class "C4 El prototipo ejecutable muestra los riesgos mayores resueltos" as C4 {
+    estado : NO SE CUMPLE
+    la prueba esta bloqueada
+    iteration/E1 sin ejecucion de CI
+    el arbol integrado no contiene el prototipo
   }
 }
 
-class "VEREDICTO CONSOLIDADO\nLCO ALCANZADO" as V {
-  critical : 0
-  major : 0
-  minor_abiertos : 2
-  retienen_la_puerta : 0
-  requiresIteration : false
-  avance : la puerta de fase se abre a Elaboration
+package "SIN CRITERIO QUE LO EVALUE — 1" {
+  class "C6 Gasto real frente al planificado aceptable" as C6 {
+    estado : HUERFANO
+    el plan no lo declara
+    el Iteration Assessment cubre Inception, no esta fase
+  }
+}
+
+class "VEREDICTO CONSOLIDADO" as V {
+  critical_abiertos : 0
+  major_abiertos : 9
+  minor_abiertos : 10
+  criterios_cumplidos : 4 de 6
+  sancion_stakeholder : REFUSED
+  requiresIteration : true
+  avance_a_Construction : NO
 }
 
 C1 --> V
 C2 --> V
 C3 --> V
-C4 --> V
 C5 --> V
+C4 --> V
 C6 --> V
-C7 --> V
-O1 --> V : registrado, no retiene
-O2 --> V : registrado, no retiene
 
-note bottom of V
-  El veredicto es de las condiciones, no del calendario.
-  La fase ha consumido cuatro iteraciones y ese coste es
-  real, pero no es un criterio de salida.
+note bottom of C4
+  Una arquitectura que solo se describe no retira
+  ningun riesgo, y el plan lo declara asi en su
+  objetivo O1: la diferencia entre una arquitectura
+  candidata y una probada es el proposito entero
+  de Elaboration.
 end note
 
-note bottom of O1
-  Se corrige en el turno siguiente de su dueno y se
-  verifica releyendo la celda. No exige otra iteracion
-  ni otra sancion.
+note bottom of C6
+  No falla: no existe como criterio verificable en
+  ninguna parte. El gasto real es el dato con el que
+  el stakeholder decide si el remedio de otra
+  iteracion es sostenible bajo CON-009.
+end note
+
+note bottom of V
+  El veredicto sale de las condiciones, no del
+  calendario. La fase necesitara su segunda iteracion
+  y el roadmap ya la preve.
 end note
 @enduml
 ```
 
-**Por qué el calendario no mueve el veredicto.** La fase ha consumido cuatro iteraciones y ese coste es real, pero no es un criterio de salida. Aprobar o negar el avance por el calendario sería la inversión que esta puerta existe para impedir: la fase termina cuando sus condiciones se cumplen, no cuando el calendario dice que debería haber terminado ni cuando el gasto acumulado hace incómodo seguir. Las cuatro iteraciones compraron el trabajo que cada revisión de hito registró y una nueva solicitud de sanción; ninguna compró alcance, porque ninguna movió una línea de lo declarado.
+**Disposición por artefacto desde esta lente de coordinación.**
 
-**Lo que este veredicto no dice, para que no se lea de más.** No declara verificado ningún criterio de aceptación: Inception no entrega ejecutable y AC-001 a AC-005 se verifican en las iteraciones que el Iteration Plan nombra. No declara retirado ningún riesgo: R001, R003, R004 y R005 se ejercen en Elaboration It-1 y este registro no afirma su estado. No declara cerrada la Iteration Assessment: su dueño la escribe en el punto de contacto posterior a esta revisión. No convierte en verde la dimensión de calendario, que sigue en ámbar.
+| Artefacto | Hallazgos abiertos | Disposición |
+|---|---|---|
+| Use-Case Model | 1 Major (`F2`, Reviewer) | **Rechazado** — nueve aristas `Realizes` sin confirmar retienen la puerta |
+| Design Model | 1 Major (`F1`, Reviewer) | **Rechazado** — una fila de traza que el árbol no respalda retiene la puerta |
+| Implementation Model | 6 Major y 4 Minor (5 Major y 4 Minor del Code Reviewer, 1 Major del Reviewer) | **Rechazado** — el incremento no está integrado, no está probado, diverge del SAD y lleva un blocker abierto |
+| Iteration Plan | 1 Major (`F3`, Management Reviewer) y 1 Minor (`F4`) | **Rechazado** — dos listas de criterios de LCA dejan la puerta sin medida única |
+| Software Architecture Document | 1 Minor (`F6`, Reviewer) | **Aprobado con cambios** — sus cinco claves de Inception cerradas y verificadas contra el contenido; el Minor no retiene la puerta |
+| Risk List | 2 Minor (`F1` Reviewer, `F3` Management Reviewer) | **Aprobado con cambios** — las diez bandas se sostienen; el recuento y el estado de R009 no |
+| Test Evaluation Summary | 1 Minor (`F2`, Reviewer, ocurrencia 2) | **Aprobado con cambios** — su veredicto de misión no cumplida es correcto y fundado; el Minor es de redacción |
+| Test Case | 1 Minor (`F1`, Reviewer) | **Aprobado con cambios** — cincuenta y siete casos con las cuatro propiedades de AC-005 separadas; el Minor es una arista |
+| Supplementary Specification | 0 | **Aprobado** |
+| Vision | 0 | **Aprobado** |
+| Development Case | 0 | **Aprobado** — sólo deltas, contra la línea base IARI |
+| Change Request | 0 | **Aprobado** — el ledger y sus guardas de arquitectura funcionan |
+| Iteration Assessment | — | No se juzga desde aquí; su dueño la escribe en el punto de contacto posterior |
 
-**Ninguna duda consecuente abierta desde esta lente.** Los dieciséis registros del hito y las dos claves abiertas son de lectura de los propios documentos y ninguno toca alcance declarado, presupuesto, seguridad, frontera de integración ni residencia de datos. Las preguntas que eran del stakeholder quedaron preguntadas y respondidas en esta revisión: la sanción de avance, concedida. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya y esta consolidación no la reabre.
+**Cuatro lentes con disposición, ninguna inactiva.** Technical/Reviewer, Business/BusinessReviewer y Management/ManagementReviewer ejecutaron y sus bloques constan. La Business Reviewer aporta una confirmación acotada —la inactividad de Business Modeling está fundada en los hechos del alcance y no sólo en una fila del Development Case— y una negativa explícita: no desbloquea el LCA, retira su propia objeción, que era ninguna. El hito está retenido por las lentes técnica, de gestión y de código.
+
+**Lo que este veredicto no dice, para que no se lea de más.** No dice que el producto esté mal: dice que no se ha ejecutado. No dice que la arquitectura esté mal elegida: sus cinco vistas están dibujadas y sus seis subsistemas no han cambiado de identificador en cinco iteraciones. No dice que el plan esté mal elegido: dice que su lista de criterios de hito está incompleta. No declara verificado ningún criterio de aceptación, ni retirado ningún riesgo, ni cerrada la iteración.
+
+**Por qué esto no es un fracaso de la fase.** El trabajo de Elaboración está hecho en su mayor parte: las cinco vistas, los seis subsistemas estables, las cinco interfaces con firma, el Design Model con las dos formas de auditoría y el instante sin ambigüedad, los diez casos de uso especificados, y dos riesgos retirados con cita verificable. Lo que falta es el último tramo —dictamen, corrección, integración y ejecución— y es trabajo de la segunda iteración de la fase, que el roadmap ya prevé. El remedio a un hito que no cierra es otra iteración, nunca alcance recortado ni un hito declarado cerrado sin la prueba.
+
+**Efectividad del evento, y su lectura.**
+
+| Indicador | Valor | Lectura |
+|---|---|---|
+| Cobertura de artefactos | 13 de 13 persistidos, más el Implementation Model — 100 % | No es un logro: es la condición de entrada. El hito no se decide sobre un subconjunto |
+| Lentes convocadas y ejecutadas | 3 de 3 | Ninguna disposición se apoya en una lente que no ejecutó |
+| Defectos por artefacto | Implementation Model 10, Iteration Plan 2, Risk List 2, Software Architecture Document 1, Use-Case Model 1, Design Model 1, Test Evaluation Summary 1, Test Case 1 | La concentración en el Implementation Model es la esperada: es el único artefacto que esta iteración produjo desde cero, y una revisión de código sobre una entrega nueva encuentra más que una relectura de un documento evolucionado |
+| Densidad de defectos | No calculable — se exige por página o por KLOC y ninguna de las dos cifras se ha medido en este hito | No se inventa |
+| Eficiencia de eliminación de defectos | No calculable — exige defectos hallados en prueba frente a defectos hallados en revisión, y la prueba no se ejecutó. Una tasa sobre cero ejecuciones es una ausencia, no un cero | No se inventa |
+| Esfuerzo de rework | No calculable — exige horas medidas, unidad que este sistema no produce | No se inventa |
+| Tendencia frente a Inception | De 2 Minor abiertos al cerrar Inception a 19 abiertos (9 Major, 10 Minor) al cerrar Elaboración It-1 | No es un deterioro del proceso de revisión: es el efecto de que Elaboración produce código ejecutable por primera vez, y el código se revisa contra un diseño concreto. Donde el proceso sí falló es en la ejecución: el incremento llegó al hito sin integrar y sin probar, de modo que la revisión fue el único control que operó |
+
+**Escalamiento al CCB, registrado como riesgo de proceso.** La clase de defecto «tabla derivada que deja de coincidir con su dueño cuando éste cambia» se repite por tercera vez en dos fases y consta elevada al Configuration and Change Management Board con sus claves. No se resuelve desde aquí y no reabre ninguna decisión: se surface con la evidencia del ledger, que es lo que el protocolo de escalamiento manda.
+
+**Ninguna duda consecuente abierta desde esta lente.** Las tres preguntas que eran del stakeholder se preguntaron y se respondieron en esta revisión: el plan, aceptado; la sanción de avance, negada; la orden de rework, registrada. Ninguno de los diecinueve hallazgos abiertos toca alcance declarado, presupuesto, seguridad, frontera de integración ni residencia de datos. La pregunta fuera de ciclo sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya y esta consolidación no la reabre.
 
 ### Code Reviewer lens
 <!-- review: Elaboration I1 -->
