@@ -176,6 +176,33 @@ legend right
 endlegend
 @enduml
 ```
+
+### Consecuencias operativas por disciplina
+
+| Disciplina | Delta operativo en este proyecto |
+|---|---|
+| Requirements | Diez casos de uso, uno por proceso declarado. Los cuatro especificados primero —UC-001, UC-003, UC-004 y UC-009— son los que la arquitectura consume primero; el resto se detalla en Elaboración. Un mecanismo transversal —el reintento del fichaje, el aviso de sin conexión— no es un caso de uso: vive en la Supplementary Specification y se incluye desde UC-001, UC-002 y UC-003. |
+| Analysis & Design | Sin Data Model: el dato persistido es pequeño y vive en el Design Model, cuyo dueño de persistencia es el Database Designer. La vista de despliegue sitúa Keycloak y AD dentro de la red corporativa (CON-005); el dato del empleado no se copia a la base de datos (CON-012). La auditoría se especifica en **dos tipos y dos operaciones**, no en un molde con campos opcionales (`ADR-004`). |
+| Implementation | Los sustitutos se configuran, nunca se codifican (CON-014); siete claves de configuración y ninguna versionada con valor real. Ocho módulos y una dirección de dependencias que el compilador impone. **El emisor es lo sustituible y la validación del token no** (`ADR-007`): ninguna clase del portal hace de usuario. La CI del proveedor aloja build y pruebas, nunca datos ni credenciales de producción, y nunca despliega (CON-008). |
+| Test | Cada iteración incluye, como mínimo: escenario de corte de red con reintento hasta cinco minutos, marca del cliente y rechazo de duplicados (AC-005, CON-021, CON-022); escenario de primer uso sin formación previa (AC-004, R002); medición de carga de página y de la operación de fichar contra los umbrales declarados (NFR-001); y la noche del cambio de hora de octubre con dos marcas en la hora repetida (R007). Todo contra sustitutos. Las cuatro propiedades de AC-005 se prueban por separado. **Toda propiedad expresada como prohibición lleva el caso que la intenta.** |
+| Deployment | `docs/DEPLOYMENT_STRATEGY.md` es del Deployment Manager y este documento lo referencia por ruta. La topología que importa es el parque interno de Windows Server con PostgreSQL sobre él, más los dos sistemas externos que ya opera Infraestructura (CON-005, CON-017). Un solo entorno: no hay preproducción con topología distinta. |
+| Configuration & Change Management | `docs/BRANCHING_STRATEGY.md` es del Configuration Manager. El ledger de Change Request del CCM y las issues del SCM conviven: la issue lleva el estado vivo, el ledger la lista abierta y se republica en la iteración en la que el CCM trabaja. La línea base de arquitectura es la primera etiqueta del proyecto: en Inception no hubo ninguna. |
+| Project Management | R001 y R002 se adoptan con su identificador y su magnitud declarados; los riesgos que levante el equipo se numeran R003 en adelante. El gate humano de CON-015 se acota en el Risk List, no en el plan, con techo de 14 días de cola y sin estimación ni fecha proyectada. **Una tabla derivada de un registro ajeno se recompone contra ese registro**, y la cifra de una fase cerrada no se suma dos veces. |
+| Environment | Este documento y `docs/CONTRIBUTING.md`; revisión de la adaptación al abrir cada iteración y soporte continuo durante ella. |
+
+### Cómo se integra la experiencia de cada disciplina
+
+El contenido de directriz que depende de una disciplina lo aporta su experto y este documento lo integra cuando llega; no se escribe por iniciativa del Process Engineer. Lo que llegó y dónde vive:
+
+| Disciplina | Qué estableció su experto | Dónde se publica |
+|---|---|---|
+| Analysis & Design | La vista de implementación, las guías de diseño, las cinco reglas de dependencia y, en esta fase, `ADR-007` sobre la frontera de identidad | `docs/CONTRIBUTING.md` §4.2 a §4.9 y §4.11, cada una citando su sección del Software Architecture Document |
+| Test | Los cuatro escenarios mínimos por iteración, la separación de las dos formas de auditoría y el caso de la hora repetida | `docs/CONTRIBUTING.md` §4.10 |
+| User Interface Designer | Las cuatro propiedades de accesibilidad de `SS-U-15` y la autoridad del diseño a medida sobre la capa visual | `docs/CONTRIBUTING.md` §4.8 |
+| Configuration & Change Management | El contrato de etiquetas y ramas | `docs/CONTRIBUTING.md` §2 y §3 |
+
+Una convención cuya disciplina aún no la ha establecido no se escribe en ninguno de los dos sitios: un rol que la necesite antes la pide a su dueño. La regla que gobierna la publicación está en «Guidelines and Procedures — Dónde vive cada directriz».
+
 ## Artifacts and Templates
 ### Artefactos CORE
 
