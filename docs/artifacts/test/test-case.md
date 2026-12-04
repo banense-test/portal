@@ -8,305 +8,618 @@
 - **Veredicto de la iteración:** la arquitectura se sostiene en el dominio y no todavía en el borde de identidad. Tres casos fallan con su issue: `TC-025` (`Issue #11`), `TC-060` (`Issue #10`) y `TC-065` (`Issue #4`)
 
 ## Test Scope
-#### El puente de caso de uso a caso de prueba
+[OMITTED: Test Plan — disparador §5.2 no cumplido. La condición es entrega formal, auditoría regulatoria o reporte contractual de pruebas, y ninguna se cumple: NFR-003 exige trazabilidad de auditoría de las acciones del portal, no del proceso de prueba. El alcance de prueba de la iteración lo fija el Iteration Plan (ítems 15 a 17) y el resultado lo informa el Test Evaluation Summary, que es CORE]
+
+### Coverage Gaps
+
+**Nueve ideas de riesgo alto o medio se enumeraron contra requisitos declarados. Ocho tienen caso; la novena no lo tiene, y esta tabla es su especificación para que el Test Designer le asigne el `TC-NNN` que falta.**
+
+| Hueco que era | Caso que lo cierra | Requisito que ataca | Riesgo | Estado |
+|---|---|---|---|---|
+| Atomicidad del rastro en publicar, editar, despublicar y asignar la categoría | `TC-058` | NFR-003, SS-F-08, UC-005, UC-006, UC-007, UC-010 | Alto | Diseñado |
+| Proyección de AD frente a copia silenciosa del empleado | `TC-059` | CON-012, SS-D-05, UC-003, UC-010 | Alto | Diseñado |
+| Variantes del claim de nivel que no deben resolver hacia «RRHH» | `TC-060` | CON-004, SS-F-02 | Alto | Fail — `Issue #10` |
+| Recarga del navegador con una pulsación pendiente de reintento | `TC-061` | FR-011, SS-I-05, AC-005, UC-001 | Alto | Diseñado |
+| Destacado concurrente entre dos sesiones de RRHH | `TC-062` | SS-U-09, FR-008, UC-005, UC-006, UC-007 | Medio | Diseñado |
+| Fórmula interpretada al abrir el CSV en una hoja de cálculo | `TC-063` | UC-008, SS-I-04 | Medio | Diseñado |
+| Tres vacíos de noticias indistinguibles entre sí | `TC-064` | SS-U-13, FR-004, FR-012, UC-002 | Medio | Diseñado |
+| Procedencia del token: uno válido emitido para otro cliente del realm | `TC-065` | CON-004, NFR-003 | Alto | Fail — `Issue #4` |
+| **La lectura del atributo en el directorio: del nombre de atributo de AD al campo de la ficha** | **Sin caso — esta fila es su especificación** | CON-006, CON-012, R001 | Alto | **Abierto** |
+
+**La novena idea es la única que este documento deja abierta, y su especificación va completa para que se convierta en caso sin volver a analizarla.**
+
+| Elemento del caso que falta | Contenido |
+|---|---|
+| Nombre propuesto | La lectura de un atributo ausente devuelve vacío y no descarta a la persona |
+| Precondición | Directorio sustituto con dos entradas: una con los seis atributos poblados y otra a la que le faltan `title` y `telephoneNumber` —el hueco que R001 describe, construido y no esperado— |
+| Entrada | `IAtributosDeDirectorio.LeerAsync` sobre las dos entradas, con el mapa de atributos de `CLS-018` cargado desde configuración |
+| Resultado esperado | La segunda entrada devuelve la ficha con los campos vacíos y la persona aparece en la búsqueda; el adaptador no lanza y no omite la entrada |
+| Criterio de paso | Los dos campos llegan vacíos y la entrada existe en la proyección resultante |
+| Criterio de fallo | La entrada desaparece de la lista, la lectura lanza, o el campo ausente se rellena con el nombre del atributo |
+| Punto de observación | `INT-011` sobre `CLS-019`, con `CLS-018` resolviendo el nombre de atributo |
+| Segunda rama | El mapa sin la clave del atributo de extensión: el arranque falla con la clave nombrada, porque una configuración incompleta no puede producir un hueco silencioso |
+| Fixture que lo ejerce | `DIR-08`, más el hueco de `DIR-02`, `DIR-03` y `DIR-04` leído esta vez con el nombre de atributo tal como llega del directorio |
+
+**Por qué esta idea no la ejerce ninguno de los 65 casos, y no es un descuido de enumeración.** `TC-017` sí construye el hueco de puesto y de extensión, pero lo construye **en el campo de la ficha**: el sustituto le entrega a `CLS-017` un objeto que ya tiene la forma que la proyección espera. El escalón donde el hueco se produce de verdad —el nombre de atributo de AD que llega vacío o con otra forma, traducido por `CLS-018`, leído por `CLS-019`— no lo toca ningún fichero de `tests/Portal.Tests`.
+
+**Ninguna de las nueve se convierte en requisito nuevo.** Todas atacan requisitos ya declarados y ninguna pide un comportamiento que el alcance no tenga: un caso que las cubre no añade alcance, comprueba el declarado.
+
+**Lo que un caso no arregla.** De las nueve, tres dependen de un guion sobre la capa visual —`TC-061`, `TC-063` y `TC-064`— y dos de la ruta de noticias sin guion —`TC-058` y `TC-062`. Acuñar el caso cierra el hueco de cobertura, no el de ejecución.
+
+**Dos huecos se cerraron por corrección y no por acuñación.** `AC-005` pasó de inejecutable a cuatro propiedades ejercidas y pasando, porque la cola de reintento dejó de vivir dentro del script de la página; y la acotación por dueño pasó de fallar a pasar, porque el control entró en el dominio. El caso nuevo cierra la cobertura; la corrección cierra la falla.
+
+### Ejecución de la prueba de arquitectura — Elaboración iteración 2
+
+**Entrada a la ejecución, comprobada.** El trabajo `Pruebas` de `.github/workflows/ci.yml` ya no declara éxito sin ejecutar nada: la rama de cero proyectos de prueba sale con `exit 1` y nombra la pieza que falta, que es lo que `Issue #3` pedía. Sobre `main` el árbol no contiene el prototipo —solo el andamiaje de `Portal.Web` y `tests/Portal.Harness`—, así que `main` no es el árbol de esta prueba. El árbol que porta el incremento es `feature/E1-R005`, y sobre él la CI registra run `47315463973` en `success` con su proyecto de prueba invocado.
+
+**Humo: superado.** El árbol compila, su proyecto `tests/Portal.Tests` está referenciado y la CI lo ejecuta. La rama de integración `iteration/E1` sigue sin ejecución de CI porque no ha recibido ninguna fusión: el incremento no está integrado, y eso es `Issue #2`.
+
+**Puntos de observación alcanzables hoy, y los que no.** Alcanzables: los contratos `INT-001` a `INT-012`, la cola de reintento como unidad con enviador y reloj inyectables, el almacén en proceso y la proyección del directorio. No alcanzables: la lectura del atributo por LDAP —ningún fichero la ejerce—, la medición en navegador, la lectura en pantalla de los estados vacíos, PostgreSQL 18 —sustituido por el almacén en proceso, y `CON-008` impide que la CI ejecute migraciones— y la persona real.
 
 ```plantuml
 @startuml
-title Del escenario de caso de uso al caso de prueba ejecutable - el puente UC a TC (Elaboration It-2)
+title Ejecucion de la prueba de arquitectura - por donde avanza y donde se detiene cada caso
 
 skinparam ActivityBackgroundColor #F5F5F5
 skinparam ActivityDiamondBackgroundColor #FDF6E3
 skinparam shadowing false
 skinparam noteBackgroundColor #FFFBE6
 
-|Test Designer|
 start
-:Leer la especificacion del caso de uso\ny quedarse con cada rama del diagrama\nde actividad, no solo con el camino feliz;
-:Por cada rama, enunciar la falla plausible\nque el caso intenta demostrar;
+:Consultar el estado de build de la rama del incremento;
 note right
-  Un caso sin falla plausible en mente es una
-  confirmacion, no una prueba. El criterio de
-  este catalogo es adversarial.
+  feature/E1-R005, run 47315463973: success.
+  El trabajo Pruebas invoca tests/Portal.Tests
+  y la rama de cero proyectos ahora falla
+  (Issue #3 corregido).
 end note
-if (la rama es una excepcion silenciosa?) then (si)
-  :Escribir un caso aparte para ella;
+if (el arbol compila y la CI ejecuta su proyecto de prueba?) then (si)
+  :Humo superado;
 else (no)
+  :Parar la prueba detallada y registrar el bloqueo;
+  stop
 endif
-:Asignar TC-NNN y fijar precondicion, dato\nde entrada, resultado esperado y criterio\nde paso y de fallo;
-:Declarar el punto de costura que el caso necesita\ny el fixture que lo ejerce;
-if (existe hoy el punto de costura y el fixture?) then (si)
-  :Marcar el caso con su estado de diseno;
-else (no)
-  :Marcar el caso BLOQUEADO y nombrar\nla pieza que falta y su dueno;
-  note right
-    Un caso con el punto de costura pero sin
-    fixture es el que deja la suite verde con
-    el defecto dentro: TC-060 y TC-065.
-  end note
+:Contrastar cada caso contra la falla que persigue;
+if (la falla perseguida se observo ausente?) then (si)
+  :Pass, citando el metodo que la ejerce;
+elseif (la falla perseguida se produce?) then (si)
+  :Fail, con su reproduccion y su issue;
+elseif (falta la pieza que el caso necesita?) then (si)
+  :Blocked, nombrando la pieza y su dueno;
+else (no se ha guionizado)
+  :Disenado sin veredicto;
 endif
-:Registrar el TC-NNN en el catalogo\ny su arista Tests;
-stop
-|Tester|
-start
-:Tomar los casos guionizables;
-:Guionizarlos en Portal.Tests;
-:Ejecutarlos contra los sustitutos;
-stop
-|Test Manager|
-start
-:Emitir el veredicto por caso en el\nTest Evaluation Summary;
+:Registrar el veredicto en el catalogo;
+:Registrar el defecto como issue del SCM;
 stop
 @enduml
 ```
 
-#### Arquitectura de automatización — arnés, sustitutos y dobles
+#### Los cuatro defectos de la iteración 1, uno por uno
 
-`tests/Portal.Tests` es un solo proyecto con once ficheros y referencia los seis módulos de dominio y `Portal.Web`. Esa referencia es lo que hace observable la cola de reintento y lo que separa la cobertura de esta iteración de la anterior.
+**`#6` — la acotación por dueño, resuelto.** `ServicioDeFichajes` acota las tres operaciones que reciben un empleado mediante `AcotarAsync`: exige nivel empleado, deja pasar a RRHH y, para el nivel empleado, compara `SujetoActualAsync` con el empleado del argumento y lanza `AccesoDenegadoException` si no coinciden. `TC-013` pasa con su rama positiva, de modo que el caso distingue «acota» de «bloquea a todos».
+
+**`#7` — la categoría sobre quien no existe, resuelto.** `AsignarCategoriaAsync` llama a `_atributos.LeerAsync` **antes** de abrir la unidad de trabajo y lanza `EmpleadoNoResueltoException` si no resuelve. `TC-052` verifica el rechazo **y la ausencia de efectos**: ni fila de categoría ni registro de acción.
+
+**`#5` — la cola de reintento, resuelto, y con él `AC-005`.** `CLS-008` existe como `ReintentoDeFichaje`, con `IEnviadorDeFichaje` y `TimeProvider` inyectables. Las tres situaciones se ejercen sin red real: caja negra cubre el corte que se restablece, el techo agotado y la conservación del instante del clic; caja blanca cubre el éxito al primer intento y las dos orillas exactas del techo de cinco minutos. `TC-004` a `TC-008` dejan de estar Blocked.
+
+**`#4` — la identidad, corregido a medias.** El proveedor sustituto se retiró sin declarar tipo, `Program.cs` registra `AgregarIdentidadDelPortal` y `IdentidadDelPrincipal`, y el nivel se deriva de los claims del principal validado. `TC-057` pasa con la comprobación que el dictamen exige —se **envía** la cabecera delatora y se exige nivel empleado— y no por buscar el nombre en el código. Lo que no está hecho es la segunda mitad del mismo dictamen: `ServicioDeIdentidad.cs` sigue registrando `ValidateAudience = false`. Eso abre `TC-065`.
+
+#### Los tres casos que fallan, y qué los distingue
 
 ```plantuml
 @startuml
-title Arquitectura de automatizacion de la prueba - arnes, sustitutos y dobles (CON-014)
+title Los tres casos que fallan y el punto exacto donde el resultado esperado no se produce
 
-skinparam componentStyle rectangle
+skinparam sequenceMessageAlign left
 skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+skinparam maxMessageSize 150
+
+actor "Portador de la red\ncorporativa" as A
+participant "Manejador OIDC" as M
+participant "IdentidadDelPrincipal" as ID
+participant "MapaDeGruposDeAd" as MAPA
+participant "ServicioDeSesion" as SES
+participant "Ruta de RRHH" as RH
+
+== TC-057: la cabecera delatora, y pasa ==
+A -> M : peticion con X-Sustituto-Grupos: portal-rrhh
+M -> ID : principal validado sin claims de grupo
+ID -> MAPA : GruposAsync("groups") devuelve vacio
+MAPA --> SES : nivel empleado
+SES --> A : la ruta de RRHH se rechaza
+
+== TC-060: el grupo que solo se parece, y falla ==
+A -> M : token legitimamente emitido
+M -> ID : claim groups = PORTAL-RRHH
+ID -> MAPA : GruposAsync devuelve ["PORTAL-RRHH"]
+note right of MAPA
+  [OBS-1] OrdinalIgnoreCase casa el valor con el
+  grupo de RRHH: el nivel escala a Rrhh. Issue #10.
+end note
+MAPA --> SES : nivel RRHH
+
+== TC-065: el token de otro cliente, y falla ==
+A -> M : token valido emitido para OTRO cliente del realm
+note right of M
+  [OBS-2] ValidateAudience = false acepta el token:
+  firma, emisor y caducidad se comprueban y la
+  procedencia no. Issue #4, segunda mitad.
+end note
+M -> ID : el principal se acepta
+ID -> MAPA : el claim de grupo eleva el nivel
+MAPA --> RH : la operacion de RRHH se ejecuta
+
+== TC-025: la correccion sobre quien no existe, y falla ==
+A -> RH : CorregirAsync(id ausente de AD) con nivel RRHH
+note right of RH
+  [OBS-3] El servicio no consulta el directorio en
+  ningun punto: escribe marca y registro de
+  correccion para una persona inexistente.
+  Issue #11.
+end note
+@enduml
+```
+
+| TC | Falla observada | Reproducción | Issue |
+|---|---|---|---|
+| TC-025 | `CorregirAsync` no consulta `IAtributosDeDirectorio` en ningún punto. Con un identificador ausente de AD escribe la marca y el registro de corrección, con `valor_anterior` y `motivo`, de un acto sobre nadie | Sesión RRHH, `CorregirAsync` sobre un directorio sustituto que no contiene el id: devuelve `Registrada: true` y deja las dos escrituras | `Issue #11` |
+| TC-060 | `MapaDeGruposDeAd.Nivel` compara con `StringComparison.OrdinalIgnoreCase`. `Nivel(["PORTAL-RRHH"])` devuelve `NivelDePermiso.Rrhh` | Construir el mapa con `GrupoDeRrhh = "portal-rrhh"` y evaluar con `PORTAL-RRHH` y con `Portal-Rrhh`: las dos escalan | `Issue #10` |
+| TC-065 | `ServicioDeIdentidad` registra el manejador con `ValidateAudience = false`, contra lo que ADR-007 afirma que ninguna configuración desactiva | Emitir un token válido para otro cliente del mismo realm y presentarlo: se acepta y su claim de grupo resuelve el nivel | `Issue #4` |
+
+**`TC-057` y `TC-065` son dos defensas del mismo canal y ninguna sustituye a la otra.** Un token ajeno con el claim correcto supera `TC-057` y no debería superar `TC-065`.
+
+**`TC-025` no es una regresión y no se le inventó severidad.** Su mitad de la categoría ya está corregida; lo que antes era un defecto en dos rutas es hoy un defecto de una sola ruta, y este documento lo señala con su propia issue para que la corrección no se dé por terminada con la mitad hecha.
+
+#### Veredicto por caso
+
+| Veredicto | Cuenta | Casos |
+|---|---|---|
+| Pass | 26 | TC-001, TC-002, TC-004, TC-005, TC-006, TC-007, TC-008, TC-009, TC-011, TC-012, TC-013, TC-016, TC-017, TC-020, TC-023, TC-024, TC-026, TC-044, TC-045, TC-047, TC-048, TC-049, TC-050, TC-051, TC-052, TC-057 |
+| Fail | 3 | TC-025, TC-060, TC-065 |
+| Blocked | 30 | TC-003, TC-010, TC-014, TC-015, TC-018, TC-019, TC-021, TC-022, TC-027, TC-028 a TC-043, TC-046, TC-053, TC-054, TC-055, TC-056 |
+| Diseñado sin veredicto | 6 | TC-058, TC-059, TC-061, TC-062, TC-063, TC-064 |
+
+**Los 26 Pass y el método que ejerce cada uno.** Un Pass sin método ejecutado que lo sostenga no se declara.
+
+| TC | Evidencia ejecutada |
+|---|---|
+| TC-001 | `Un_empleado_ficha_entrada_y_salida_y_el_dia_queda_completo` · `Rama_de_insercion_la_clave_es_nueva_y_EsReintento_es_falso` |
+| TC-002 | `Rama_de_validacion_pedir_la_salida_de_un_dia_sin_entrada_se_rechaza` |
+| TC-004 | `La_hora_registrada_es_la_que_envio_el_cliente_y_no_la_de_recepcion` · `El_instante_registrado_es_el_del_clic_y_no_el_del_ultimo_intento` |
+| TC-005 | `Un_fichaje_pulsado_sin_red_se_registra_al_volver_la_red_sin_duplicarse` · `Un_reintento_de_la_misma_pulsacion_no_crea_una_segunda_marca_y_conserva_la_hora_original` · `Rama_de_reintento_por_clave_devuelve_la_marca_guardada` |
+| TC-006 | `Un_fichaje_pulsado_sin_red_se_registra_al_volver_la_red_sin_duplicarse` |
+| TC-007 | `Pasados_cinco_minutos_cesa_y_no_escribe_ninguna_marca` |
+| TC-008 | `Un_fichaje_pulsado_sin_red_se_registra_al_volver_la_red_sin_duplicarse` · `Rama_de_exito_al_primer_intento_no_reintenta` |
+| TC-009 | `El_fichaje_normal_del_empleado_no_escribe_ningun_registro_de_auditoria` |
+| TC-011 | `Dos_pulsaciones_del_mismo_empleado_son_dos_actos_y_no_se_pisan` · `Rama_de_acto_ya_registrado_con_otra_clave_devuelve_la_marca_y_no_un_error` |
+| TC-012 | `El_historico_del_mes_en_curso_trae_los_dias_del_empleado` |
+| TC-013 | `Un_empleado_que_pide_las_marcas_de_otro_por_el_contrato_no_las_obtiene` · `Un_empleado_no_puede_leer_el_estado_del_dia_de_otro` · `Un_empleado_si_lee_su_propio_estado_del_dia` · `RRHH_si_lee_el_historico_de_cualquier_empleado` |
+| TC-016 | `Un_AD_que_no_responde_produce_Indisponible_y_no_una_lista_vacia` · `Un_directorio_que_no_responde_no_es_un_directorio_sin_companeros` |
+| TC-017 | `Un_campo_vacio_llega_vacio_y_la_persona_no_desaparece` · `Un_puesto_y_una_extension_vacios_llegan_vacios_y_la_ficha_no_se_omite` |
+| TC-020 | `El_criterio_por_categoria_filtra_sobre_un_dato_que_el_portal_posee` · `El_criterio_por_nombre_no_distingue_mayusculas` · `El_cuarto_control_filtra_sobre_la_categoria_que_el_portal_posee` |
+| TC-023 | `Si_el_rastro_falla_la_accion_no_se_confirma` · `Si_el_rastro_falla_la_marca_no_se_confirma` |
+| TC-024 | `Rrhh_inserta_la_salida_que_faltaba_con_su_motivo_y_queda_rastro` · `Corregir_un_fichaje_escribe_la_unica_forma_que_lleva_valor_anterior_y_motivo` |
+| TC-026 | `Un_empleado_no_puede_corregir_un_fichaje` |
+| TC-044 | `El_informe_mensual_trae_una_fila_por_marca_en_hora_local` · `La_ventana_del_mes_va_de_las_cero_a_las_veintitres_cincuenta_y_nueve_en_Madrid` |
+| TC-045 | `Un_mes_sin_marcas_devuelve_el_csv_con_cabecera_y_sin_filas` |
+| TC-047 | `Las_dos_marcas_de_la_hora_repetida_de_octubre_son_instantes_distintos` · `El_dia_local_se_calcula_en_Europe_Madrid_y_no_en_UTC` |
+| TC-048 | `La_categoria_del_trabajador_se_une_a_la_proyeccion` · `La_asignacion_de_categoria_produce_su_registro_de_accion_y_no_lleva_motivo` · `Cambiar_la_categoria_escribe_RegistroDeAccion_con_autor_y_marca_de_tiempo` |
+| TC-049 | `Dejar_la_categoria_vacia_es_un_valor_y_no_un_error` |
+| TC-050 | `Una_ficha_sin_categoria_no_casa_con_el_filtro_por_categoria` · contrato `IAtributosDeDirectorio` sin operación de escritura · `001_tablas_base.sql` sin columna del empleado |
+| TC-051 | `Un_empleado_no_puede_asignar_categorias` |
+| TC-052 | `Asignar_categoria_a_quien_no_esta_en_AD_se_rechaza_sin_escribir_nada` · `Asignar_categoria_a_quien_si_esta_en_AD_escribe_categoria_y_rastro` |
+| TC-057 | `Una_cabecera_delatora_enviada_por_el_cliente_no_eleva_el_nivel` · `Un_grupo_no_reconocido_no_escala_el_nivel` · `Sin_token_validado_no_hay_sujeto` |
+
+**`TC-050` no lo sostiene una ejecución y se dice.** Una escritura que no ocurre no es observable por ejecución: el caso se verifica contra el contrato de `IAtributosDeDirectorio` —que no declara ninguna operación de escritura— y contra la DDL —que no tiene tabla de empleados ni columna con nombre, puesto, departamento, oficina, email ni extensión—. Es el criterio literal de `CON-012` y `CON-013`, y por eso se acepta como Pass, pero su evidencia es de contrato y no de ejecución.
+
+**Los 30 Blocked, agrupados por la pieza que falta.**
+
+| Grupo | Casos | Pieza que falta | Dueño |
+|---|---|---|---|
+| Medición en navegador | TC-003, TC-010, TC-021 | No hay banco de medida de `navigationStart` a `load` ni de la pulsación a la confirmación | Integrator |
+| Capa visual sin prueba | TC-018, TC-019, TC-022, TC-054 | Ninguno de los once ficheros de `Portal.Tests` ejerce una página, una vista ni `localStorage` | Implementer |
+| Rutas de RRHH y sesión | TC-014, TC-015, TC-046, TC-053, TC-056 | Los recorridos completos sobre otros empleados, la exportación desde nivel empleado, el reinicio y la sesión caducada | Implementer |
+| Molde único y primer uso | TC-027, TC-055 | `TC-027` necesita la ruta de noticias; `TC-055` necesita participante y observador | Implementer · Transition |
+| Noticias | TC-028 a TC-043 | `Portal.News` **está** en el árbol con `ServicioEditorial`; lo que falta es el guion de prueba | Tester |
+
+**Un caso Blocked no es un caso aplazado.** Se nombra la pieza que le falta y su dueño; si la pieza existe y el caso no se ha escrito, el bloqueo es de guion y no de incremento.
+
+#### Lo que la ejecución deja sin verificar
+
+**`AC-005` tiene sus cuatro propiedades ejercidas y le falta una quinta forma del fallo.** No se pierde, conserva la hora del clic, no se duplica con la misma clave y respeta el techo. Lo que sigue sin ejercerse es la pulsación que sobrevive a una **recarga del navegador**: eso es `TC-061`, diseñado y dependiente de un guion sobre `localStorage`.
+
+**`NFR-001` sigue sin medirse.** Ni la carga de página ni la operación de fichar. `TC-003` y `TC-010` requieren navegador y red de referencia. Una cifra aquí sería inventada.
+
+**`AC-001`, `AC-002`, `AC-003` y `AC-004` no se declaran cumplidos.** `TC-055` está Blocked por reclutamiento; `TC-036` y los casos de noticias están Blocked; `TC-021` necesita un participante y una medición. `AC-002` y la adopción de `AC-004` pertenecen además a Construction y a la población real.
+
+**Ningún criterio de aceptación se declara verificado.** Este documento declara qué caso lo ejerce, con qué evidencia y en qué estado, no un veredicto sobre el criterio.
+
+#### El límite que esta ejecución no puede cruzar
+
+La prueba corre sobre `feature/E1-R005` porque es el único árbol que porta el prototipo. `iteration/E1` no ha recibido ninguna fusión y `PR #1` sigue abierto con cambios pedidos: **lo que se ha ejecutado no es el incremento integrado, es la rama candidata**. Un `success` sobre la rama candidata no dice nada sobre el árbol que la línea base congelaría, y `Issue #2` porta esa compuerta.
+
+### Cobertura de ideas por requisito declarado
+
+Los doce `FR-NNN`, los tres `NFR-NNN` y los cinco `AC-NNN` tienen al menos un `TC-NNN` con arista `Tests` hacia ellos; de las seis `CON-NNN` que declaran comportamiento observable, cinco lo tienen y `CON-006` no tiene ninguno. El diagrama separa las cinco cosas: lo que tiene veredicto y pasa, lo que falla, lo que está bloqueado por una pieza, lo que está diseñado y sin intentar, y el hueco que queda abierto.
+
+```plantuml
+@startuml
+title Cobertura de requisitos declarados - todo requisito y todo criterio tiene caso, y donde esta cada uno
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
 
-package "Prueba - tests/Portal.Tests, un proyecto, once ficheros, referencia los siete modulos" {
-  component "Uc001FicharTests\nUc009CorreccionTests" as T_FIC
-  component "Uc003DirectorioTests\nDirectorioYProyeccionTests" as T_DIR
-  component "AcOtacionYCategoriasTests" as T_ACOT
-  component "AuditoriaYSesionTests" as T_AUD
-  component "IdentidadYConfiguracionTests" as T_IDENT
-  component "InstantesYPeriodoTests" as T_PER
-  component "ReintentoDeFichajeTests\nenviador que corta, reloj que avanza" as T_RET
+package "Pass - la falla perseguida se observo ausente" {
+  class "UC-001 Fichar\nTC-001 TC-002 TC-009 TC-011" as U1
+  class "AC-005 cola de reintento\nTC-004 TC-005 TC-006 TC-007 TC-008" as A5
+  class "UC-004 Consultar\nTC-012 TC-013" as U4
+  class "UC-003 Directorio\nTC-016 TC-017 TC-020" as U3
+  class "UC-008 Informe CSV\nTC-044 TC-045 TC-047" as U8
+  class "UC-009 y UC-010\nTC-023 TC-024 TC-026\nTC-048 TC-049 TC-050 TC-051 TC-052" as U9
+  class "Identidad: origen del nivel\nTC-057" as ID
 }
 
-package "Sustitutos que el equipo controla (CON-014)" {
-  component "Emisor OIDC de prueba\nissuer, client id y secret de marcador" as STUB_OIDC
-  component "Directorio de prueba LDAP\ncon puesto y extension vacios" as STUB_LDAP
-  database "AlmacenDelPortal en proceso\nsustituye a PostgreSQL 18" as DB
+package "Fail - el defecto tiene issue" {
+  class "TC-025 corregir no resuelve\nel empleado en AD\nIssue #11" as F1
+  class "TC-060 el nivel escala con\nPORTAL-RRHH\nIssue #10" as F2
+  class "TC-065 la audiencia del token\nno se comprueba\nIssue #4" as F3
 }
 
-package "Bajo prueba - los subsistemas del Software Architecture Document" {
-  component "COMP-002 Frontera de Identidad" as C2
-  component "COMP-003 Proyeccion del Directorio" as C3
-  component "COMP-004 Registro de Fichajes" as C4
-  component "COMP-005 Gestion Editorial de Noticias" as C5
-  component "COMP-006 Rastro de Auditoria" as C6
-  component "COMP-001 Portal Web\nReintentoDeFichaje (CLS-008)" as C1
+package "Blocked - falta la pieza que el caso nombra" {
+  class "Medicion en navegador\nTC-003 TC-010 TC-021" as B1
+  class "Capa visual sin prueba\nTC-018 TC-019 TC-022 TC-054" as B2
+  class "Rutas de RRHH y sesion\nTC-014 TC-015 TC-046 TC-053 TC-056" as B3
+  class "Molde unico y primer uso\nTC-027 TC-055" as B4
+  class "Noticias: el modulo existe,\nfalta el guion\nTC-028 a TC-043" as B5
 }
 
-T_IDENT --> C2
-T_DIR --> C3
-T_FIC --> C4
-T_ACOT --> C4
-T_ACOT --> C3
-T_AUD --> C6
-T_PER --> C4
-T_RET --> C1 : el enviador y el reloj\nentran por constructor
-C2 --> STUB_OIDC
-C3 --> STUB_LDAP
-C4 --> DB
-C6 --> DB
+package "Disenado sin veredicto" {
+  class "TC-058 TC-059 TC-061\nTC-062 TC-063 TC-064" as D
+}
 
-note right of STUB_LDAP
-  Los huecos de puesto y extension se
-  construyen en el sustituto, no se
-  esperan del AD real (R001).
+package "Sin caso - hueco declarado" {
+  class "CON-006 y R001 en la lectura\ndel atributo\nCLS-018 y CLS-019\nrango 3, exposicion 16" as G1
+}
+
+class "Requirement NFR-001\nTC-003 TC-010\nninguna medida" as P1
+class "Requirement NFR-003\nnueve casos, entre ellos TC-065\nTC-058 disenado" as N3
+class "Requirement CON-004\nTC-056 TC-057 TC-060 TC-065\ndos Fall" as C4
+
+U1 --> A5
+F2 --> F3 : dos defensas del mismo canal
+F1 --> B3 : el defecto se leeria en la\npantalla de correccion
+B5 --> D : el guion de noticias\nes lo unico que falta
+G1 --> B2 : los dos huecos son de la\nmisma capa sin prueba
+
+note right of A5
+  No se pierde con el corte, conserva el
+  instante del clic, no duplica con la misma
+  clave y cesa al agotar los cinco minutos:
+  las cuatro propiedades, ejercidas por
+  separado y sin red real.
 end note
 
-note bottom of T_RET
-  La cola ya esta separada de la pagina: CLS-008
-  existe como clase con enviador y reloj
-  inyectables, y las cuatro propiedades de AC-005
-  se ejercen sin red real y sin navegador.
-  Lo que sigue sin probarse es su conductor en el
-  navegador -localStorage y recarga-, que es TC-061.
+note bottom of G1
+  El unico escalon de la cadena de proyeccion
+  sin prueba. Su caso no existe y su
+  especificacion esta en Coverage Gaps, para
+  que el Test Designer le asigne el TC-NNN.
+end note
+@enduml
+```
+
+**Los cinco criterios de aceptación, con el caso que los ejerce.** `AC-001` → `TC-001` y `TC-055`; `AC-002` → `TC-036`; `AC-003` → `TC-021`; `AC-004` → `TC-055`; `AC-005` → `TC-004` a `TC-008` y `TC-061`. Tener el caso no es haberlo pasado.
+
+**Un `TC-NNN` con arista es cobertura declarada, no cobertura ejecutada.** Los 65 casos tienen su arista; 29 tienen veredicto.
+
+**De las seis `CON-NNN` que declaran comportamiento observable, cinco tienen caso y una no.** `CON-004` → `TC-056`, `TC-057`, `TC-060` y `TC-065`; `CON-012` → `TC-050` y `TC-059`; `CON-019` → `TC-054`; `CON-021` → `TC-004` y `TC-047`; `CON-022` → `TC-007`. `CON-006` —el directorio se lee directamente de AD por LDAP, que no es un directorio que consultar en Keycloak— **no tiene ningún caso con arista `Tests`**, y su ausencia es la del grupo de rango 3: el escalón de la lectura del atributo.
+
+**La idea de riesgo alto que no tiene caso se declara en vez de contarse como cubierta.** `CLS-018` traduce el nombre de atributo y `CLS-019` lee el directorio; ningún fichero de `tests/Portal.Tests` toca ninguno de los dos. Su especificación completa está en `### Coverage Gaps`. Contarla entre las cubiertas porque `TC-017` construye un hueco de puesto y extensión sería el error que esa fila evita: `TC-017` construye el hueco en el campo de la ficha, un escalón después de donde la falla se produce, y `CON-006` no gana su arista por él.
+
+**Las diecisiete `CON-NNN` restantes no son materia de escenario.** Fijan tecnología, hosting, compatibilidad de navegador, idioma, o una frontera operativa que se verifica por configuración del entorno —`CON-008` la CI, `CON-014` los sustitutos, `CON-020` la copia de seguridad—. Ninguna se cuenta como cubierta por un caso ni se reclama como hueco.
+
+### Qué verifica este catálogo, y qué no
+
+**Verifica** que cada rama del diagrama de actividad de los diez casos de uso tiene al menos un caso de prueba, incluidos los desenlaces que no son errores —un mes sin fichajes, un directorio con un atributo vacío, un reintento que devuelve la marca ya guardada—. Cada caso enuncia la falla plausible que intenta demostrar: el catálogo es adversarial por construcción.
+
+**Lo que tiene caso y lo que no, contado contra el grafo y no de memoria.** Los doce `FR-NNN`, los tres `NFR-NNN` y los cinco `AC-NNN` llevan arista `Tests`: 20 de 20. De las 23 `CON-NNN`, cinco declaran comportamiento observable y lo tienen, una lo declara sin tenerlo —`CON-006`— y las otras diecisiete no son materia de escenario. Decir que «todo requisito declarado tiene caso» sería falso y el grafo lo desmiente en la primera consulta.
+
+**Y la que no lo tiene es la que más pesa.** `CON-006` enuncia que el directorio se lee de AD por LDAP; el escalón donde esa lectura ocurre no lo ejerce ningún fichero de prueba, y es donde R001 se manifiesta.
+
+**No verifica** el producto terminado. De los cinco criterios de aceptación, ninguno se ha ejercido por completo. El veredicto del criterio es del Test Evaluation Summary.
+
+**No declara cobertura ejecutada.** De los 65 casos, 29 tienen veredicto —26 Pass y 3 Fail— y los otros 36 están Blocked o diseñados. La tasa sobre los 29 ejecutados —26 de 29— dice cuántas de las fallas que el catálogo persigue se observaron ausentes en los casos que se pudieron correr, y nada sobre el producto.
+
+**No fija umbrales nuevos.** Los cuatro umbrales que usa —3 s de carga, 1 s de fichar, 10 s de localizar el dato y el techo de 5 minutos— son los que declaran NFR-001, AC-003 y CON-022.
+
+**No confunde una suite verde con un canal cerrado.** `TC-060` y `TC-065` están escritos, citan su requisito y declaran su resultado esperado; los dos fallan, y la suite puede estar verde porque el fixture que provoca la falla no se ha construido. Siete fixtures están sin construir: `DIR-07`, `ID-05`, `ID-06`, `CSV-01`, `NEWS-01` y `NEWS-50` tienen caso escrito y esperan su dato, y `DIR-08` espera además el caso que lo consuma.
+
+**No cuenta como cubierta una idea cuyo caso no existe.** De las diecisiete ideas de riesgo enumeradas, dieciséis aterrizan en un `TC-NNN` y la de rango 3 no. Su especificación está en `### Coverage Gaps`; el identificador lo asigna el Test Designer.
+
+### La falla que cada caso busca, y las que no se ven en pantalla
+
+El criterio de este catálogo es que un caso de prueba se diseña contra una falla concreta, no contra la confirmación de que el camino feliz funciona. Ocho de las de abajo son silenciosas: el sistema parece correcto en todas y el defecto solo aparece contando filas, comparando dos instantes, leyendo la configuración del validador o leyendo dos pantallas juntas. Tres de esas ocho son las que fallan o quedan sin caso hoy.
+
+```plantuml
+@startuml
+title Cobertura adversarial - las fallas silenciosas que este catalogo existe para demostrar
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam classBackgroundColor #F5F5F5
+
+package "Fallas que no se ven en pantalla" {
+  class "Una marca duplicada no se ve" as S1 <<silencio>>
+  class "Una hora de reconexion parece\nuna hora valida" as S2 <<silencio>>
+  class "Un hueco por techo agotado parece\nun dia sin fichar" as S3 <<silencio>>
+  class "Un directorio vacio y un AD caido\nse ven igual" as S4 <<silencio>>
+  class "Un registro de auditoria de mas\nno rompe ninguna pantalla" as S5 <<silencio>>
+  class "Un token ajeno se acepta:\nnadie mira la audiencia" as S6 <<silencio>>
+  class "PORTAL-RRHH y portal-rrhh\ndan el mismo nivel" as S7 <<silencio>>
+  class "Un atributo mal nombrado pierde\nal companero y el directorio\nparece correcto" as S8 <<silencio>>
+}
+
+package "Casos que las demuestran" {
+  class "TC-005 mismo POST repetido,\nuna sola marca" as C1
+  class "TC-004 reloj desviado,\nsello del clic conservado" as C2
+  class "TC-007 corte de mas de 5 min,\nninguna marca inventada" as C3
+  class "TC-016 AD sin respuesta contra\nTC-018 sin coincidencias" as C4
+  class "TC-009 el fichaje no escribe rastro\ncontra TC-027 la categoria si" as C5
+  class "TC-065 token valido de OTRO\ncliente del realm - FALLA" as C6
+  class "TC-060 claim que se parece\nal de RRHH - FALLA" as C7
+}
+
+package "Una falla sin caso" {
+  class "Lectura del atributo\nCLS-018 y CLS-019\nsin TC-NNN" as NOCASE
+}
+
+package "Y las que si se ven, pero se confirman por error" {
+  class "TC-023 rastro que falla sin\nrevertir la marca" as D1
+  class "TC-047 dos marcas de la hora\nrepetida de octubre" as D2
+  class "TC-019 nada cacheado en el cliente" as D3
+  class "TC-026 operacion de RRHH desde\nnivel de empleado" as D4
+  class "TC-058 atomicidad en las\ncuatro rutas restantes" as D5
+  class "TC-025 correccion sobre quien\nno existe en AD - FALLA" as D6
+}
+
+S1 --> C1
+S2 --> C2
+S3 --> C3
+S4 --> C4
+S5 --> C5
+S6 --> C6
+S7 --> C7
+S8 --> NOCASE
+
+D1 --> S1 : atomicidad
+D2 --> S2 : ambiguedad
+D3 --> S4 : cache que disfraza
+D4 --> S5 : privilegio
+D5 --> S1 : la mitad que faltaba
+D6 --> S5 : un rastro sobre nadie
+
+note bottom of C4
+  Este par es una sola prueba en dos casos: si los dos
+  estados comparten texto o apariencia, el actor lee
+  «no hay companeros» cuando lo que ocurre es que AD
+  no responde (SS-U-13).
 end note
 
 note bottom of C5
-  Portal.News esta en el arbol y ningun fichero de
-  Portal.Tests lo ejercita: los dieciseis casos de
-  noticias estan Blocked por falta de guion y su
-  dueno es el Tester.
+  El par va junto a proposito. Un molde unico de
+  auditoria hace fallar el primero o el segundo, y
+  ninguno de los dos falla en la pantalla (R006).
+end note
+
+note bottom of C6
+  La suite esta verde y el defecto dentro: no hay
+  ningun fixture que emita un token para otro cliente
+  del realm. El caso lo nombra; el fixture que lo
+  ejerce, ID-07, no esta construido.
+end note
+
+note bottom of NOCASE
+  La unica falla silenciosa de la lista sin caso que la
+  demuestre. TC-017 construye el hueco ya formado, un
+  escalon despues de donde se produce. Su especificacion
+  esta en Coverage Gaps.
 end note
 @enduml
 ```
 
-**Lo que el arnés alcanza y lo que no, y por qué.** El almacén en proceso sustituye a PostgreSQL 18 sin violar `CON-003`: los casos verifican el efecto —una fila, no dos— y no el motor, de modo que siguen valiendo cuando el almacén real entre. Lo que el arnés **no** alcanza es la capa visual: `Portal.Web` está referenciado para llegar a `ReintentoDeFichaje`, y ninguno de los once ficheros construye un `PageModel`, abre una vista ni toca `localStorage`. Ese es el hueco que bloquea `TC-018`, `TC-019`, `TC-022` y `TC-054`.
+**Tres de las nueve se confirman por error y son las que más cuesta ver.** `TC-026` y `TC-051` pasan comprobando que el dominio rechaza un nivel de empleado inyectado por la prueba: verifican que el guardián funciona, no que el nivel se haya obtenido legítimamente — eso lo miran `TC-057`, `TC-060` y `TC-065`, y dos de los tres fallan. `TC-025` escribe un rastro sobre una persona inexistente y ninguna pantalla lo delata.
 
-**Los dobles no sustituyen al validador.** El emisor OIDC de prueba emite tokens de verdad y el manejador los valida de verdad; lo único sustituido es la autoridad. Es la frontera que ADR-007 traza, y por eso `TC-057` puede pasar sin ninguna clase que «haga de usuario».
+**La octava falla silenciosa no tiene caso y se lee como una más de las cubiertas si no se dice.** Un atributo mal nombrado —o ausente y descartado por el adaptador en vez de devuelto vacío— quita a una persona del directorio sin producir un error: `CLS-018` traduce el nombre, `CLS-019` lee, y ninguno de los dos lo ejerce ningún fichero de `tests/Portal.Tests`.
 
-**El directorio de prueba tiene su propio borde sin cubrir.** `STUB_LDAP` entrega al adaptador un resultado que el adaptador traduce; el caso que faltaría es el que mete el atributo con el nombre crudo y comprueba que la traducción no lo pierde. `TC-017` consume el sustituto por encima de esa traducción.
+### Rango de riesgo de cada grupo de ideas
 
-#### Ciclo de vida de un caso de prueba
+Diecisiete grupos, ordenados por exposición descendente y sin saltos de orden. La columna «Aterriza en» nombra el `TC-NNN` que ejerce el requisito de destino.
+
+| Rango | Grupo de ideas | P | I | Exp. | Aterriza en | Falla silenciosa que persigue |
+|---|---|---|---|---|---|---|
+| 1 | El nivel de permiso se obtiene de una fuente que el cliente controla, o de un token que no es de este cliente | 5 | 5 | 25 | TC-057, TC-060, TC-065 | Un valor escrito en la petición, un grupo que se le parece o un token ajeno resuelven hacia «RRHH»: ninguna pantalla lo delata |
+| 2 | Las cuatro propiedades de AC-005 con la red caída | 4 | 5 | 20 | TC-004 a TC-008, TC-061 | La marca duplicada, la hora de reconexión y el hueco por techo agotado no se ven en pantalla |
+| 3 | El atributo del directorio se lee y se traduce antes de proyectarse: un atributo ausente o mal nombrado | 4 | 4 | 16 | **Sin caso — `Coverage Gaps`** | El directorio muestra huecos o pierde personas y ninguna pantalla se distingue de un directorio correcto: R001 se manifiesta aquí y en ningún otro sitio |
+| 4 | La marca lleva la hora del clic y no la de recepción | 4 | 4 | 16 | TC-004, TC-006 | Una marca sellada por el servidor parece una marca válida y registra algo que no ocurrió |
+| 5 | No hay rastro donde NFR-003 no lo pide, y es íntegro donde sí | 4 | 4 | 16 | TC-009, TC-024, TC-033, TC-037, TC-040, TC-048, TC-058 | Un registro de auditoría de más no rompe ninguna pantalla; uno de menos tampoco |
+| 6 | Un empleado no alcanza los datos ni las acciones de otro | 4 | 4 | 16 | TC-013, TC-026, TC-051 | La pantalla acota y el dominio no: el defecto solo aparece llamando al servicio |
+| 7 | Primer uso sin ayuda: AC-001 y SS-U-10 | 4 | 4 | 16 | TC-001, TC-055 | El empleado duda y alguien del equipo explica: el criterio falla |
+| 8 | La acción auditada y su rastro son atómicos | 3 | 5 | 15 | TC-023, TC-058 | La acción ocurre y el rastro no queda, o el rastro queda de una acción que se revirtió |
+| 9 | El dato del empleado se proyecta y nunca se copia | 3 | 4 | 12 | TC-016, TC-017, TC-050, TC-059 | Una copia silenciosa sirve datos viejos y el directorio parece correcto hasta que alguien cambia un teléfono |
+| 10 | «Sin red», «sin resultados» y «sin datos» no se confunden | 4 | 3 | 12 | TC-016, TC-018, TC-019, TC-022, TC-064 | Un directorio vacío y un AD caído se ven igual: el actor lee «no hay compañeros» |
+| 11 | La ventana del mes y la hora repetida de octubre | 3 | 3 | 9 | TC-044, TC-045, TC-047 | Una ventana calculada en UTC pierde la última hora del mes |
+| 12 | Un clic es un acto: ni se pierde ni se duplica | 3 | 3 | 9 | TC-005, TC-011 | Dos clics se leen como uno, o uno como dos |
+| 13 | Un solo banner, y su ausencia es un estado legítimo | 3 | 3 | 9 | TC-032, TC-034, TC-038, TC-041, TC-062 | Dos noticias marcadas a la vez, o el banner promocionando la siguiente sin que RRHH la marcara |
+| 14 | La validación rechaza lo vacío y no inventa límites | 3 | 2 | 6 | TC-035, TC-039 | Un límite de longitud que nadie declaró rechaza el comunicado largo de RRHH |
+| 15 | La categoría admite vacío y no es un permiso | 2 | 3 | 6 | TC-049, TC-050, TC-051 | Una regla que lea la categoría para decidir algo pasa todos los demás casos |
+| 16 | La capa visual implementa el diseño y sus cuatro propiedades | 3 | 2 | 6 | TC-054 | El portal funciona y no se reconoce el diseño obligatorio |
+| 17 | Un mes sin marcas es un resultado y no un error | 2 | 2 | 4 | TC-045 | Un CSV sin filas se rinde como fallo de la exportación |
+
+**El grupo 3 es el único de exposición 16 sin caso.** Los otros cinco grupos de 16 tienen `TC-NNN` con veredicto o con diseño completo; éste no tiene ninguno, y su probabilidad no es una hipótesis: R001 declara que los atributos pueden no estar rellenos de forma consistente en las 3 oficinas, y el código que los lee es el único de la cadena que no se ejercita. El impacto es 4 porque el resultado no es un error visible sino un directorio que parece correcto.
+
+**El grupo 1 no baja de rango por tener dos defensas corregidas de tres.** Su exposición no cambia; lo que cambia es cuántas defensas lo cubren, y dos de las tres fallan.
+
+**El grupo 2 ha pasado de inejecutable a Pass sin moverse de rango.** La exposición mide la falla que el grupo persigue, no el estado de la prueba: que se haya verificado que el corte no pierde la marca no reduce la probabilidad de que una modificación futura la pierda, y por eso el grupo conserva su sitio y sus casos se quedan como regresión.
+
+**El grupo 7 se ejerce en dos casos y ninguno basta solo.** `TC-001` recorre la secuencia completa en el dominio y `TC-055` la observa sin formación previa; el criterio que decide `AC-001` es la segunda mitad.
+
+**La fórmula del CSV no tiene grupo propio y sí caso.** Un campo que empieza por `=` se ejecuta al abrir el fichero y no al generarlo: la idea entró por el grupo 10 y su caso es `TC-063`, con el fixture `CSV-01`.
+
+### Modelo de carga de los dos umbrales de NFR-001
+
+NFR-001 declara dos latencias y ninguna otra magnitud. Lo que sigue traduce esas dos latencias a una medición ejecutable y declara, por separado, qué variables **no** están declaradas.
+
+| Variable | Valor que gobierna la medición | De dónde sale |
+|---|---|---|
+| Página medida | La página principal, la de fichaje, la de noticias y el directorio | NFR-001 nombra la carga de página; los cuatro son las pantallas que STK-004 usa a diario (FR-001, FR-004, FR-009) |
+| Umbral de carga | Menos de 3 s | NFR-001, SS-P-01 |
+| Punto de medida de carga | En el cliente, de `navigationStart` a `load` | SS-P-05 |
+| Umbral de la operación de fichar | Menos de 1 s | NFR-001, SS-P-02 |
+| Punto de medida de fichar | De la pulsación del botón a la confirmación renderizada | SS-P-06 |
+| Red de la medición | Red corporativa, contra los sustitutos | NFR-001, CON-014, SS-S-06 |
+| Régimen excluido | El reintento de hasta cinco minutos **no** se mide contra 1 s | SS-P-06, CON-022 |
+| Tamaño del directorio en la medición | **200 entradas** | La población declarada: 200 empleados en 3 oficinas (STK-004, BG-003) |
+| Tamaño del catálogo de noticias en la medición | `[ASSUMPTION — requires validation]` 50 noticias publicadas | Nada en el alcance declara cuántas noticias hay. El valor sirve para que la medición sea reproducible y **no** es un requisito |
+| Percentil | Ninguno: aplica a toda carga medida | SS-P-05 declara que NFR-001 no fija percentil y el documento no lo añade |
+| Usuarios concurrentes | **No declarado** | NFR-001 fija latencia, no caudal. La población de 200 empleados no es una cifra de concurrencia |
+| Tamaño de página y de respuesta | **No declarado** | NFR-001 no lo fija; SS-P-04 lo declara ausente para el CSV y la misma ausencia aplica aquí |
+
+**Cómo se mide, y qué invalida la medición.** Tres repeticiones por página, la mediana como valor informado, y el registro de las tres: una sola toma no distingue una página de 2,9 s de una de 3,4 s con la red compartida. Se invalida la medición hecha sin el sustituto en pie, la hecha con el navegador en modo desarrollo, y la que se toma durante el régimen de reintento —medir el reintento contra un segundo declararía fallado un comportamiento que CON-022 ordenó—.
+
+**[RECOMMENDATION — requires CR]** Si RRHH necesita un tiempo máximo de descarga del informe mensual, o Infraestructura necesita conocer el caudal que el portal debe sostener en la ventana de 7:00 a 19:00, eso son dos requisitos nuevos del stakeholder: NFR-001 no los declara y SS-P-04 declara la primera ausencia como tal.
+
+### Lo que esta cobertura hereda del grafo
+
+**Las aristas `Tests` de este documento sostienen el mapeo de cada idea a su caso.** Las 65 filas de `## Traceability` son la lista.
+
+**El grafo y la enumeración no coinciden en un punto, y ese punto es el hueco abierto.** La cadena de la proyección del directorio tiene tres escalones y solo dos están alcanzados por un fichero de prueba:
 
 ```plantuml
 @startuml
-title Ciclo de vida de un caso de prueba - del diseno al veredicto, y quien cierra cada transicion
+title Cadena de la proyeccion del directorio - donde hay prueba y donde no la hay
 
-hide empty description
+hide empty members
 skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
-skinparam state {
-  BackgroundColor #F5F5F5
-  BorderColor #666666
+
+package "Alcanzado desde un fichero de prueba" {
+  class "CLS-016 ServicioDeDirectorio\nTC-016 TC-020 TC-052" as S
+  class "CLS-017 ProyectorDeFichas\nTC-017 construye el hueco de puesto\ny de extension" as P
 }
 
-[*] --> Disenado : el Test Designer lo escribe con precondicion,\ndato, salida esperada y criterio de paso
-Disenado : vive en el catalogo del Test Case, con su TC-NNN
-Disenado --> Guionizado : el Tester lo implementa en Portal.Tests\ny la CI del proyecto lo ejecuta
-Disenado --> Bloqueado : falta el arnes, el sustituto\nel fixture o el punto de costura
-Guionizado --> Ejecutado : corre contra los sustitutos
-Ejecutado --> Pasa : el resultado observado es el esperado
-Ejecutado --> Falla : el resultado difiere del esperado
-Bloqueado --> Guionizado : la pieza que faltaba existe
-Falla --> EnVerificacion : el dueno entrega el cambio\ncon la CI en verde
-EnVerificacion --> Pasa : el Tester reproduce el escenario y pasa
-EnVerificacion --> Falla : el escenario sigue fallando
-Pasa --> Reabierto : la regresion lo vuelve a poner en rojo
-Reabierto --> EnVerificacion : se retoma el mismo caso
-Pasa --> [*] : el conjunto queda en verde al cerrar la fase
+package "No alcanzado por ningun fichero de prueba" {
+  class "CLS-018 MapaDeAtributosDeAd\nnombre de atributo -> campo de la ficha" as M
+  class "CLS-019 ClienteLdapDeAtributos\nlectura del directorio por LDAP" as C
+  class "CLS-020 ConfiguracionDeLdap\nhost, base DN y cuenta de enlace" as G
+}
 
-note right of Disenado
-  Un caso que se queda aqui al cerrar la fase
-  no es un caso: es una intencion. El catalogo
-  nombra la pieza que falta y su dueno.
+class "CON-006 la lectura es de AD por LDAP\nR001 atributos no rellenos en las 3 oficinas" as R
+class "TC-017 ejercita el hueco\nsobre un dato que ya llega con forma" as T
+
+S --> P
+C --> M : el atributo crudo entra aqui
+M --> P : el campo de la ficha sale de aqui
+G --> C
+P --> T
+
+note right of M
+  Una tabla de nombres equivocada, o un
+  atributo ausente que el adaptador descarta
+  en vez de devolver vacio, produce un
+  directorio con huecos y la prueba del
+  proyector pasa: el sustituto ya le entrega
+  el campo con el nombre que espera.
 end note
 
-note bottom of Falla
-  El defecto se registra en el registro de
-  issues del SCM con nature:defect. Este
-  catalogo no lleva una segunda cuenta.
-end note
-
-note bottom of EnVerificacion
-  Cierra el Tester que reproduce el escenario,
-  no quien implemento el cambio.
+note bottom of R
+  R001 no se manifiesta donde se ejercita hoy.
+  Se manifiesta en la lectura del atributo, que
+  es el unico escalon de la cadena sin prueba.
 end note
 @enduml
 ```
 
-#### Por qué AC-001 no tiene un caso propio
+**`TC-017` construye el hueco, pero un escalón después de donde se produce.** El sustituto le entrega a `CLS-017` un objeto que ya tiene la forma que la proyección espera; el atributo ausente o mal nombrado se pierde antes, en `CLS-018` y `CLS-019`. El caso que falta tiene que entrar por `INT-011` con el atributo tal como llega del directorio, y su especificación está en `### Coverage Gaps`.
 
-`AC-001` enuncia que un empleado ficha entrada y salida sin ayuda de RRHH ni del equipo de desarrollo. Es una propiedad del flujo de `UC-001`, no un proceso que el Use-Case Model declare: el modelo tiene un caso de uso para fichar y el criterio mide cómo se ejecuta. La arista `Tests` va por eso a los dos casos que ya recorren ese flujo:
+**Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y no son mías.** No las toco. Lo que sí hago es decir qué efecto tienen sobre esta prueba: `UC-001`, `UC-004`, `UC-008` y `UC-009` hacia `COMP-004`, y `INT-002` hacia esa misma frontera, siguen en sospecha; no cambian ningún veredicto ya emitido —los Pass se sostienen en los contratos `INT-001` a `INT-012` y en el almacén, no en la arista del componente— pero sí la lectura de la cobertura: si `COMP-004` deja de realizar `UC-001`, el caso que lo ejercita conserva su arista `Tests` y pierde su punto de observación. Y `COMP-005` está en el árbol, de modo que los dieciséis casos de noticias son Blocked por falta de guion y no por falta de incremento.
 
-| Caso | Qué mitad de AC-001 ejerce | Punto de observación |
-|---|---|---|
-| `TC-001` | «sin ayuda de RRHH»: la secuencia completa —dos pulsaciones, el día completo, una marca por acto— se ejecuta sin intervención de nadie | Dominio, sobre `INT-002` y la base de prueba |
-| `TC-055` | «sin ayuda del equipo de desarrollo»: la misma secuencia con un observador que no interviene y sin formación previa | Observación de la persona, `SS-U-10` |
+**Lo que este documento no hace con esa marca.** No la retira, no la confirma y no la traslada a un `TC-NNN`: su dueño es el System Analyst, y una arista en sospecha al cierre de la fase es un Major `trace-gap` contra el artefacto que la declara.
 
-**Un `TC-NNN` propio tendría que inventar el escenario que el modelo no declara.** Repetiría las precondiciones, los pasos y el resultado esperado de `TC-001` añadiendo una sola cosa observable —quién mira—, y esa cosa ya es `TC-055`. Un caso cuya única diferencia con otro sea el observador no añade cobertura: añade una segunda fila que hay que mantener sincronizada con la primera, y las dos fallan a la vez cuando el flujo se rompe.
+**Las aristas `Tests` de `TC-065` no están en el grafo.** La fila de `## Traceability` declara que traza a `CON-004` y a `NFR-003`, y el registro devuelve el caso sin destino. La arista se registra desde esa fila y no se reescribe el destino: un token emitido para otro cliente del mismo realm alcanza las cinco rutas auditadas, y la procedencia del token es lo que separa un rastro con actor legítimo de uno con actor ajeno.
 
-**Lo que queda fuera de los dos, y no es `AC-001`.** El porcentaje de `AC-004` —el 80 % de 200 empleados completando un fichaje— no lo produce ninguna ejecución de prueba: lo cuenta `STK-001` sobre la población real, y el portal solo debe la ejecución que `TC-055` observa.
+**El grupo 1 no depende de ninguna arista en sospecha y es el que más pesa.** Se ejerce sobre `COMP-002`, cuyo contrato está entregado, y concentra dos de los tres Fail. Un lector que vea dos Pass y dos Fail en el mismo subsistema debe leer que la frontera de identidad funciona en el origen del nivel y no en la exactitud de la comparación ni en la procedencia del token.
 
-**El recorrido que los dos casos ejercen, paso a paso.**
+### Criterio de enumeración y orden por riesgo
+
+Una idea de prueba se enuncia contra la falla que intenta demostrar; una idea sin falla nombrada es una confirmación y no se enumera. Las ideas se ordenan por riesgo = probabilidad de fallo × impacto sobre el valor de un stakeholder concreto, y el rango que llevan es el orden en que se ejecutarían si el presupuesto de prueba no alcanzara para todas.
+
+**Quién valora cada dimensión.** STK-004 (200 empleados) valora que el fichaje no le cueste un segundo más de lo que cuesta hoy y que su marca no se pierda; STK-001 (RRHH) valora que el rastro de lo que publicó y corrigió sea íntegro y que una errata no la obligue a republicar; STK-003 (Infraestructura) valora que nada le pida modificar AD.
 
 ```plantuml
 @startuml
-title AC-001 y SS-U-10 observados de extremo a extremo - por donde pasa cada paso y donde se registra la ayuda
+title Enumeracion de ideas de prueba y analisis de cobertura
 
-skinparam sequenceMessageAlign left
-skinparam maxMessageSize 175
-skinparam shadowing false
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
 skinparam noteBackgroundColor #FFFBE6
+skinparam shadowing false
 
-actor "Empleado real\n(STK-004, sin formacion)" as EMP
-actor "Observador\n(no interviene)" as OBS
-participant "Pagina de fichaje\n(COMP-001)" as PAG
-participant "Frontera de identidad\n(COMP-002)" as ID
-participant "Registro de fichajes\n(COMP-004)" as FIC
-database "Almacen de prueba" as DB
-participant "Rastro de auditoria\n(COMP-006)" as AUD
-
-OBS -> OBS : recluta y no da instruccion previa
-note right of OBS
-  [PASO 1] AC-001 se ejerce en dos casos:
-  TC-001 ejecuta la secuencia completa de dos
-  pulsaciones y TC-055 la observa sin que nadie
-  del proyecto intervenga. Ninguno es «el caso
-  de AC-001»: el criterio es una propiedad del
-  flujo de UC-001 y no un proceso propio.
-end note
-
-EMP -> PAG : abre la pagina principal
-activate PAG
-note right of PAG
-  [PASO 2] SS-P-01 - menos de 3 s, de
-  navigationStart a load. TC-003 lo cubre
-  y esta Blocked: no hay banco de medida.
-end note
-
-PAG --> EMP : un solo boton, entrada o salida
-note right of EMP
-  [PASO 3] SS-U-06. Aqui el observador mira
-  si el empleado duda: si pregunta, la
-  ejecucion de TC-055 se anota como fallo y
-  ninguna otra ejecucion lo compensa.
-end note
-
-EMP -> PAG : pulsa "Fichar Entrada"
-PAG -> PAG : el script sella la hora del clic (CON-021)
-PAG -> ID : POST con la clave de idempotencia
-ID -> ID : valida el token y deriva el nivel
-note right of ID
-  [PASO 4] El nivel sale del claim de un token
-  validado desde ADR-007, y TC-057 lo prueba
-  enviando la cabecera delatora. Lo que sigue
-  abierto aqui es la audiencia (TC-065, Issue
-  #4): el token se valida y no se comprueba
-  para que cliente fue emitido.
-end note
-ID -> FIC : empleado emp-00N, instante del clic
-FIC -> DB : INSERT de una sola marca
-note right of AUD
-  [PASO 5] SS-F-08: ninguna escritura de
-  rastro en esta ruta. TC-009 lo prueba en el
-  dominio; nadie lo mira en la ruta completa
-  con la pagina delante (hueco 1, hoy TC-058).
-end note
-FIC -> AUD : nada: ni una fila
-DB --> FIC : marca creada
-FIC --> PAG : confirmacion con la hora
-PAG --> EMP : Entrada registrada a las HH:MM
-
-EMP -> PAG : pulsa "Fichar Salida"
-PAG -> FIC : POST de la segunda pulsacion
-FIC -> DB : INSERT de la salida
-DB --> FIC
-FIC --> PAG : la jornada queda completa
-PAG --> EMP : Salida registrada a las HH:MM
-deactivate PAG
-
-OBS -> OBS : registra el participante como completado
-note right of OBS
-  [PASO 6] El criterio que decide AC-001:
-  nadie del proyecto toco la pantalla ni
-  respondio una pregunta de uso (SS-U-10).
-  El porcentaje de AC-004 lo mide STK-001
-  sobre la poblacion real; el portal solo
-  debe esta ejecucion.
-end note
+start
+:Leer los diez casos de uso rama a rama;
+partition "Enumerar" {
+  :Por cada caso de uso: una idea por rama\ndel diagrama de actividad, incluidos los\ndesenlaces que no son errores;
+  :Por cada regla SS-*: una idea en la\ndimension de calidad que la regla habita;
+  :Enunciar la falla concreta que la idea\nintenta demostrar;
+  if (la idea no nombra una falla plausible?) then (si)
+    :Descartarla: una idea sin falla\nenunciada es una confirmacion;
+    stop
+  else (no)
+  endif
+  :Clasificar cada idea por riesgo =\nprobabilidad de fallo x impacto\nsobre el valor del stakeholder;
+}
+partition "Mapear" {
+  :Por cada idea, buscar el TC-NNN con arista\nTests hacia su UC-NNN, NFR-NNN o CON-NNN;
+  if (existe un TC-NNN que la cubre?) then (si)
+    :Enriquecer ese TC-NNN con su idea,\nsus valores limite y su resultado esperado;
+  else (no)
+    :Escribir la idea bajo Coverage Gaps con\nprecondicion, entrada, resultado esperado,\ncriterio de paso y de fallo, y punto de observacion;
+    note right
+      Este rol no acuna el identificador: la
+      familia TC-NNN es del Test Designer, que
+      convierte el hueco en caso. Un hueco
+      cubierto con un identificador inventado
+      aqui pareceria trazado y no lo estaria.
+    end note
+  endif
+}
+partition "Enriquecer" {
+  :Declarar en cada caso enriquecido el punto\nde observacion y el fixture que lo ejerce;
+  if (el caso cubre un umbral de NFR-001?) then (si)
+    :Anadir el modelo de carga: variables y\nla ausencia de cifra declarada;
+  else (no)
+  endif
+}
+partition "Revisar" {
+  :Comprobar contra el grafo que todo UC-NNN,\nNFR-NNN, CON-NNN y AC-NNN con comportamiento\nobservable tiene al menos un caso;
+  :Comprobar que ninguna idea de riesgo alto\no medio queda sin caso ni sin fila en\nCoverage Gaps;
+}
+:Persistir Document Control, Test Scope,\nTest Case Catalog, Test Data, Traceability;
+stop
 @enduml
 ```
 
-**Lo que invalida la observación de `TC-055`.** Cualquier ayuda del proyecto, incluidas las que no parecen ayuda: decir el nombre de la pantalla, señalar el botón, o responder «está arriba». `SS-U-10` lo declara: si necesita ayuda, el criterio falla en esa ejecución. El bloqueo de `TC-055` es de reclutamiento y no de arnés —necesita un participante y un observador— y el catálogo lo sitúa en Transition. `[RECOMMENDATION — requires CR]` El alcance no declara material de formación y `SS-U-03` fija que no hay ninguno, así que la observación es la única forma de detectar que la pantalla no se explica sola.
-
-#### Escenarios obligatorios y su aterrizaje en el catálogo
-
-El Development Case fija cuatro escenarios obligatorios en toda iteración de Elaboration. Cada uno aterriza en casos concretos; ninguno se cumple «en conjunto».
-
-| Escenario obligatorio | Origen | Casos que lo cumplen | Estado de ejecución |
-|---|---|---|---|
-| Corte de red con reintento hasta cinco minutos, marca del cliente y rechazo de duplicados | AC-005, CON-021, CON-022, FR-011 | TC-004, TC-005, TC-006, TC-007, TC-008 y TC-061 — las cuatro propiedades de `SS-R-09` en casos separados, más la forma del fallo que la recarga del navegador añade | Los cinco primeros Pass; `TC-061` diseñado |
-| Primer uso sin formación previa | AC-001, AC-004, R002, `SS-U-10` | TC-055, TC-036 | Los dos Blocked |
-| Medición de los dos umbrales de NFR-001 | NFR-001, `SS-P-05`, `SS-P-06` | TC-003 (carga), TC-010 (fichar), TC-021 (AC-003) | Los tres Blocked: no hay banco de medida |
-| Noche del cambio de hora de octubre con dos marcas en la hora repetida | R007, `SS-A-04` | TC-047 | Pass |
-
-**Las cuatro propiedades de AC-005 no comparten caso, y la razón es que tres de ellas fallan en silencio.** Un solo escenario que ejerciese pérdida, hora, duplicado y conflicto devolvería un rojo sin decir cuál se rompió, y las tres que no se ven en pantalla son precisamente las que más tardan en descubrirse.
-
-**Un escenario obligatorio puede cumplirse sin que su criterio se declare cumplido.** El primero es el caso: sus cuatro propiedades se ejercen y pasan contra sustitutos, y `AC-005` no se declara verificado porque la quinta forma del fallo —la pulsación que se pierde al recargar— sigue sin guion. El escenario pide que las cuatro propiedades tengan caso y se ejecuten; el criterio pide que ninguna forma del fallo quede viva, y queda una.
+**Por qué el hueco no se acuña aquí.** La familia `TC-NNN` es del Test Designer: este rol enumera ideas, las ordena por riesgo y las hace aterrizar en los casos que existen. Cuando la idea no tiene caso, lo que este documento debe es dejar la especificación completa para que se convierta sin volver a analizarla, no fabricar un identificador que el grafo registraría como un caso sin autor.
 
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
