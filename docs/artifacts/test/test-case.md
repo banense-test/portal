@@ -12,24 +12,41 @@
 
 ### Coverage Gaps
 
-**Ninguna idea de riesgo alto o medio queda sin caso.** Las ocho que este documento enumera como hueco tienen su `TC-NNN` con precondición, dato, resultado esperado y punto de observación. La octava —la procedencia del token— se acuña en esta pasada como `TC-065`, y su veredicto es Fail.
+**Nueve ideas de riesgo alto o medio se enumeraron contra requisitos declarados. Ocho tienen caso; la novena no lo tiene, y esta sección es su especificación para que el Test Designer le asigne el `TC-NNN` que falta.**
 
 | Hueco que era | Caso que lo cierra | Requisito que ataca | Riesgo | Estado |
 |---|---|---|---|---|
 | Atomicidad del rastro en publicar, editar, despublicar y asignar la categoría | `TC-058` | NFR-003, SS-F-08, UC-005, UC-006, UC-007, UC-010 | Alto | Diseñado |
 | Proyección de AD frente a copia silenciosa del empleado | `TC-059` | CON-012, SS-D-05, UC-003, UC-010 | Alto | Diseñado |
-| Variantes del claim de nivel que no deben resolver hacia «RRHH» | `TC-060` | CON-004, SS-F-02 | Alto | **Fail — `Issue #10`** |
+| Variantes del claim de nivel que no deben resolver hacia «RRHH» | `TC-060` | CON-004, SS-F-02 | Alto | Fail — `Issue #10` |
 | Recarga del navegador con una pulsación pendiente de reintento | `TC-061` | FR-011, SS-I-05, AC-005, UC-001 | Alto | Diseñado |
 | Destacado concurrente entre dos sesiones de RRHH | `TC-062` | SS-U-09, FR-008, UC-005, UC-006, UC-007 | Medio | Diseñado |
 | Fórmula interpretada al abrir el CSV en una hoja de cálculo | `TC-063` | UC-008, SS-I-04 | Medio | Diseñado |
 | Tres vacíos de noticias indistinguibles entre sí | `TC-064` | SS-U-13, FR-004, FR-012, UC-002 | Medio | Diseñado |
-| Procedencia del token: uno válido emitido para otro cliente del realm | `TC-065` | CON-004, NFR-003 | Alto | **Fail — `Issue #4`** |
+| Procedencia del token: uno válido emitido para otro cliente del realm | `TC-065` | CON-004, NFR-003 | Alto | Fail — `Issue #4` |
+| **La lectura del atributo en el directorio: del nombre de atributo de AD al campo de la ficha** | **Sin caso — esta fila es su especificación** | CON-006, CON-012, R001 | Alto | **Abierto** |
 
-**Ninguno de los ocho se convierte en requisito nuevo.** Todos atacan requisitos ya declarados y ninguno pide un comportamiento que el alcance no tenga: un caso que los cubre no añade alcance, comprueba el declarado.
+**La novena idea es la única que este documento deja abierta, y su especificación va completa para que se convierta en caso sin volver a analizarla.**
 
-**Lo que un caso no arregla.** De los ocho, tres dependen de un guion sobre la capa visual —`TC-061`, `TC-063` y `TC-064`— y dos de la ruta de noticias sin guion —`TC-058` y `TC-062`. Acuñar el caso cierra el hueco de cobertura, no el de ejecución: mientras falte el guion, el caso está diseñado y bloqueado, con la pieza y su dueño nombrados en su fila.
+| Elemento del caso que falta | Contenido |
+|---|---|
+| Nombre propuesto | La lectura de un atributo ausente devuelve vacío y no descarta a la persona |
+| Precondición | Directorio sustituto con dos entradas: una con los seis atributos poblados y otra a la que le faltan `title` y `telephoneNumber` —el hueco que R001 describe, construido y no esperado— |
+| Entrada | `IAtributosDeDirectorio.LeerAsync` sobre las dos entradas, con el mapa de atributos de `CLS-018` cargado desde configuración |
+| Resultado esperado | La segunda entrada devuelve la ficha con los campos vacíos y la persona aparece en la búsqueda; el adaptador no lanza y no omite la entrada |
+| Criterio de paso | Los dos campos llegan vacíos y la entrada existe en la proyección resultante |
+| Criterio de fallo | La entrada desaparece de la lista, la lectura lanza, o el campo ausente se rellena con el nombre del atributo |
+| Punto de observación | `INT-011` sobre `CLS-019`, con `CLS-018` resolviendo el nombre de atributo |
+| Segunda rama | El mapa sin la clave del atributo de extensión: el arranque falla con la clave nombrada, porque una configuración incompleta no puede producir un hueco silencioso |
+| Fixture que lo ejerce | `DIR-02`, `DIR-03` y `DIR-04` —construidos ya para `TC-017`— más una variante que entrega el atributo con el nombre tal como llega del directorio y no con el nombre del campo |
 
-**Dos huecos han dejado de serlo por ejecución y no por acuñación.** `AC-005` pasó de inejecutable a cuatro propiedades ejercidas y pasando, porque la cola de reintento dejó de vivir dentro del script de la página; y la acotación por dueño pasó de fallar a pasar, porque el control entró en el dominio. Un hueco se cierra de dos maneras distintas y este documento las distingue: el caso nuevo cierra la cobertura, la corrección cierra la falla.
+**Por qué esta idea no la ejerce ninguno de los 65 casos, y no es un descuido de enumeración.** `TC-017` sí construye el hueco de puesto y de extensión, pero lo construye **en el campo de la ficha**: el sustituto le entrega a `CLS-017` un objeto que ya tiene la forma que la proyección espera. El escalón donde el hueco se produce de verdad —el nombre de atributo de AD que llega vacío o con otra forma, traducido por `CLS-018`, leído por `CLS-019`— no lo toca ningún fichero de `tests/Portal.Tests`. El grafo lo dice y la sección siguiente lo dibuja.
+
+**Ninguna de las nueve se convierte en requisito nuevo.** Todas atacan requisitos ya declarados y ninguna pide un comportamiento que el alcance no tenga: un caso que las cubre no añade alcance, comprueba el declarado.
+
+**Lo que un caso no arregla.** De las nueve, tres dependen de un guion sobre la capa visual —`TC-061`, `TC-063` y `TC-064`— y dos de la ruta de noticias sin guion —`TC-058` y `TC-062`. Acuñar el caso cierra el hueco de cobertura, no el de ejecución: mientras falte el guion, el caso está diseñado y bloqueado, con la pieza y su dueño nombrados en su fila.
+
+**Dos huecos se cerraron por corrección y no por acuñación.** `AC-005` pasó de inejecutable a cuatro propiedades ejercidas y pasando, porque la cola de reintento dejó de vivir dentro del script de la página; y la acotación por dueño pasó de fallar a pasar, porque el control entró en el dominio. Un hueco se cierra de dos maneras distintas y este documento las distingue: el caso nuevo cierra la cobertura, la corrección cierra la falla.
 
 ### Ejecución de la prueba de arquitectura — Elaboración iteración 2
 
