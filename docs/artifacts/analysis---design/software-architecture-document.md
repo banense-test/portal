@@ -10,11 +10,13 @@ Las vistas se cortan del modelo como rebanadas sobre los elementos de impacto am
 | Vista 4+1 | Qué fija esta iteración | Diagrama | Estado |
 |---|---|---|---|
 | Lógica | Seis subsistemas, cada uno encapsulando un área de cambio, las cinco interfaces con sus operaciones y las dos dependencias externas | Diagrama de componentes | Dibujada |
-| De proceso | El único elemento asíncrono del portal, el único estado de cliente, y la frontera de transacción con su exclusión mutua en la base | Diagrama de actividad y diagrama de secuencia | Dibujada |
-| De despliegue | Parque interno de Windows Server, los dos sistemas externos dentro de la red, HTTPS con certificado de la CA corporativa y la frontera de acceso | Diagrama de despliegue | Dibujada |
+| De proceso | El único elemento asíncrono del portal y el único estado de cliente; la concurrencia que el esquema arbitra y la que no existe | Diagrama de actividad | Dibujada |
+| De despliegue | Parque interno de Windows Server, los dos sistemas externos dentro de la red, HTTPS con certificado de la CA corporativa, y los siete valores de configuración | Diagrama de despliegue | Dibujada |
 | De casos de uso | Cuatro escenarios arquitectónicamente significativos atravesando los subsistemas: UC-001, UC-003, UC-005 y UC-009 | Cuatro diagramas de secuencia | Dibujada |
-| De implementación | Ocho módulos de una solución, la dirección de las dependencias y las cuatro reglas que una revisión de código comprueba | Diagrama de componentes | Dibujada |
+| De implementación | Ocho módulos de una solución, la dirección de las dependencias y las cinco reglas que una revisión de código comprueba | Diagrama de componentes | Dibujada |
 | De datos | Las cuatro cosas que el portal persiste, las dos formas de auditoría como tipos distintos y las dos restricciones de unicidad | Diagrama de clases | Dibujada |
+
+Los dos diagramas que cruzan vistas y por eso no se asignan a una sola: el de **frontera de transacción y exclusión mutua** está en «Architectural Goals and Constraints», junto a los mecanismos de diseño, porque describe cómo se comporta el mecanismo de persistencia y no una vista del sistema; y el de **escrituras por ruta** está en «Size and Performance», porque su propósito es dimensionar la ruta con umbral de un segundo.
 
 Vistas que el alcance no pide y por qué: no se dibuja vista de estado del dominio —los estados que un actor ve son de pantalla y viven en el Design Model, que es donde el User Interface Designer ya los publicó—; no se dibuja diagrama de tiempo real, porque no hay plazo duro en el alcance y el único techo temporal de 5 minutos es una política de cliente, no un requisito de tiempo real.
 
@@ -27,8 +29,9 @@ Vistas que el alcance no pide y por qué: no se dibuja vista de estado del domin
 | Interfaces | Nombradas, sin operaciones | Con las operaciones que los casos de uso consumen | El Designer y el Implementer necesitan la firma, no el nombre |
 | Vista de casos de uso | Tres escenarios | Cuatro: se añade UC-005 | El destacado manual resulta forzar una restricción de unicidad compuesta que ningún otro escenario ejerce |
 | Vista de implementación | Esbozada en prosa | Diagrama de ocho módulos con las dependencias | La consume el Integrator para levantar el build |
-| Vista de datos | Cuatro entidades | Las mismas cuatro, con los tipos de auditoría separados y los dos índices únicos | R007 y R006 se retiran en el esquema, no en la prosa |
-| Decisiones ADR-001 a ADR-005 | Fijadas | Se conservan sin reabrirse | Ninguna restricción declarada cambió y ninguna prueba las contradijo |
+| Vista de datos | Cuatro entidades | Las mismas cuatro, con los tipos de auditoría separados y los dos índices únicos | R006 y R007 se retiran en el esquema, no en la prosa |
+| Decisiones ADR-001 a ADR-005 | Fijadas | Se conservan sin reabrirse; se añade ADR-006 | Ninguna restricción declarada cambió y ninguna prueba contradijo las cinco; el destacado manual necesitaba una sexta que Inception no había tenido que tomar |
+| Aristas de traza | Seis componentes con sus aristas | Las mismas, más NFR-003 hacia COMP-005 | COMP-005 ejecuta tres de las cinco rutas auditadas y esa derivación faltaba |
 
 ## Architectural Goals and Constraints
 ### Del objetivo a la consecuencia estructural
