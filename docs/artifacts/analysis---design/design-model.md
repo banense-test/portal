@@ -1506,13 +1506,13 @@ skinparam packageStyle rectangle
 skinparam noteBackgroundColor #FFFBE6
 
 package "Portal.Web  «COMP-001»\nCLS-001 a CLS-008 y CLS-040 a CLS-045" as WEB
-package "Portal.Contracts  «ninguna implementacion»\nINT-001 a INT-011" as CONT
+package "Portal.Contracts  «las cinco interfaces de subsistema»\nINT-001 a INT-005 y los tipos que cruzan frontera" as CONT
 package "Portal.Identity  «COMP-002»\nCLS-009, CLS-010" as IDENT
 package "Portal.Clockings  «COMP-004»\nCLS-011 a CLS-015 y CLS-046" as FIC
-package "Portal.Directory  «COMP-003»\nCLS-016 a CLS-021 y CLS-047" as DIR
+package "Portal.Directory  «COMP-003»\nCLS-016 a CLS-021, CLS-047 e INT-011" as DIR
 package "Portal.News  «COMP-005»\nCLS-022 a CLS-026" as NOT
 package "Portal.Audit  «COMP-006»\nCLS-027 a CLS-029" as AUD
-package "Portal.Persistence  «frontera de persistencia»\nCLS-030 a CLS-039" as PER
+package "Portal.Persistence  «frontera de persistencia»\nCLS-030 a CLS-039 e INT-006 a INT-010" as PER
 
 WEB ..> CONT
 IDENT ..> CONT
@@ -1522,19 +1522,29 @@ NOT ..> CONT
 AUD ..> CONT
 PER ..> CONT
 
+IDENT ..> PER
+DIR ..> PER
+FIC ..> PER
+NOT ..> PER
+AUD ..> PER
+
 note right of CONT
-  Portal.Contracts no depende de nada.
-  Un subsistema que necesite guardar importa
-  INT-006 a INT-010 y nunca el contexto de
-  datos: el compilador impide la clase
-  concreta (regla 5).
+  Portal.Contracts no depende de nada y lleva las
+  CINCO interfaces de subsistema, las que el SAD
+  declara en su vista de implementacion. Un
+  subsistema que quiera llamar a otro importa el
+  contrato; el compilador impide la clase concreta
+  (regla 5).
 end note
 
 note bottom of PER
-  Endurecimiento de la regla 4 y no un cambio:
-  ningun modulo de dominio referencia
-  Portal.Persistence, y todo acceso a la base
-  sigue pasando por su frontera.
+  La frontera de persistencia conservada como el SAD
+  la fija: los cuatro modulos de dominio dependen de
+  Portal.Persistence y todo acceso a la base pasa por
+  aqui (regla 4). Sus cinco interfaces —INT-006 a
+  INT-010— se declaran en este paquete y no en
+  Portal.Contracts, porque una interfaz de repositorio
+  nombra los tipos de entidad que persiste.
 end note
 
 note bottom of WEB
@@ -1549,8 +1559,10 @@ note bottom of FIC
 end note
 
 note bottom of DIR
-  Unico modulo que nombra un atributo de AD y
-  que referencia el paquete LDAP (regla 3).
+  Unico modulo que nombra un atributo de AD, que
+  referencia el paquete LDAP y que declara el puerto
+  INT-011. Es el unico sitio donde R004 se corrige
+  (regla 3).
 end note
 
 note bottom of IDENT
@@ -1560,18 +1572,20 @@ end note
 @enduml
 ```
 
-| Paquete | Subsistema | Clases | Área de cambio que encapsula | Depende de |
+| Paquete | Subsistema | Clases e interfaces | Área de cambio que encapsula | Depende de |
 |---|---|---|---|---|
 | `Portal.Web` | COMP-001 | CLS-001 a CLS-008, CLS-040 a CLS-045 | La capa visual, la navegación y la cola de reintento | `Portal.Contracts` |
-| `Portal.Contracts` | — | INT-001 a INT-011 y los tipos que cruzan frontera | La forma de la frontera entre subsistemas | Nada |
-| `Portal.Identity` | COMP-002 | CLS-009, CLS-010 | Quién es el proveedor de identidad y qué forma tienen sus claims | `Portal.Contracts` |
-| `Portal.Clockings` | COMP-004 | CLS-011 a CLS-015, CLS-046 | Cómo se sella, se valida y se deduplica una marca; cómo se corrige y se exporta | `Portal.Contracts` |
-| `Portal.Directory` | COMP-003 | CLS-016 a CLS-021, CLS-047 | Cómo se lee AD y qué se hace con un campo vacío | `Portal.Contracts` |
-| `Portal.News` | COMP-005 | CLS-022 a CLS-026 | El ciclo de vida editorial y la bandera de destacado | `Portal.Contracts` |
-| `Portal.Audit` | COMP-006 | CLS-027 a CLS-029 | Qué se registra y con qué campos, en dos formas | `Portal.Contracts` |
-| `Portal.Persistence` | La frontera de persistencia | CLS-030 a CLS-039 | El esquema, los repositorios y las dos restricciones de unicidad | `Portal.Contracts` |
+| `Portal.Contracts` | — | INT-001 a INT-005 y los tipos que cruzan frontera | La forma de la frontera entre subsistemas | Nada |
+| `Portal.Identity` | COMP-002 | CLS-009, CLS-010 | Quién es el proveedor de identidad y qué forma tienen sus claims | Contracts, Persistence |
+| `Portal.Clockings` | COMP-004 | CLS-011 a CLS-015, CLS-046 | Cómo se sella, se valida y se deduplica una marca; cómo se corrige y se exporta | Contracts, Persistence |
+| `Portal.Directory` | COMP-003 | CLS-016 a CLS-021, CLS-047, INT-011 | Cómo se lee AD y qué se hace con un campo vacío | Contracts, Persistence |
+| `Portal.News` | COMP-005 | CLS-022 a CLS-026 | El ciclo de vida editorial y la bandera de destacado | Contracts, Persistence |
+| `Portal.Audit` | COMP-006 | CLS-027 a CLS-029 | Qué se registra y con qué campos, en dos formas | Contracts, Persistence |
+| `Portal.Persistence` | La frontera de persistencia | CLS-030 a CLS-039, INT-006 a INT-010 | El esquema, los repositorios y las dos restricciones de unicidad | Contracts |
 
-**El endurecimiento que este modelo introduce en la regla 4 del SAD, y por qué no es un cambio de arquitectura.** La arquitectura exigía que todo acceso a la base pasara por la frontera de persistencia, y en su vista de implementación los cuatro módulos de dominio dependían de `Portal.Persistence`. Aquí esa dependencia desaparece: los subsistemas de dominio consumen `INT-006` a `INT-010` de `Portal.Contracts`, y `Portal.Persistence` implementa esas interfaces sin que nadie la importe. La propiedad que la arquitectura fijó —un solo sitio abre una conexión— sigue en pie y ahora la impone el compilador en lugar de una revisión. Lo único que cambia es la flecha del grafo de proyectos, y cambia en la dirección que la regla pedía.
+**El reparto de interfaces es el del SAD, y este modelo no lo mueve.** Las cinco interfaces de subsistema viven en `Portal.Contracts`, que es la hoja del grafo y lo que hace compilable la regla 5. Las cinco de la frontera de persistencia viven en `Portal.Persistence`, que es el único módulo que abre una conexión (regla 4). El puerto LDAP vive en `Portal.Directory`, que es el único módulo que nombra un atributo de AD (regla 3). Mover cualquiera de los tres grupos a otro paquete rompería la regla que lo sostiene.
+
+**Por qué las interfaces de repositorio no viven en `Portal.Contracts`.** Una interfaz de repositorio nombra en su firma los tipos de entidad que persiste —`MarcaDeFichaje`, `Noticia`, `CategoriaDelTrabajador`— y esos tipos viven en sus subsistemas de dominio. Llevarla a `Portal.Contracts` obligaría al paquete de contratos a depender de los cinco módulos de dominio, y la regla de que no depende de nada dejaría de ser cierta. La frontera de persistencia es donde el SAD la puso y donde la propiedad se sostiene.
 
 ### De la clase de análisis a la clase de diseño — ninguna desaparece
 
@@ -2800,6 +2814,150 @@ end note
 **No hay tabla de empleados, y su ausencia es el diseño.** El portal guarda únicamente «id de usuario de AD → categoría» (`CON-012`). Las otras cuatro columnas que el directorio muestra se proyectan en tiempo de lectura. Un esquema que tuviera una tabla de empleados habría creado el proceso de sincronización que el alcance excluye, y ninguna de las cinco propiedades que el portal promete lo necesitaría.
 
 **Dos tablas de auditoría y no una con columnas anulables.** `valor_anterior` y `motivo` son `NOT NULL` en su tabla y no existen en la otra. Un molde único iguala los dos grupos y pierde la distinción que `NFR-003` fija y que `R006` registra como riesgo; con dos tablas, escribir un motivo al publicar una noticia no compila.
+
+### Las once interfaces, con su módulo y su firma
+
+Cinco cruzan una frontera de subsistema y viven en `Portal.Contracts`; cinco son la frontera de persistencia y viven en `Portal.Persistence`; una es el puerto hacia AD y vive en `Portal.Directory`. El reparto es el de la vista de implementación del SAD.
+
+```plantuml
+@startuml
+title Las once interfaces y el modulo que las declara, segun la vista de implementacion del SAD (ADR-001, reglas 1 a 5)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam interfaceBackgroundColor #EAF3F8
+skinparam noteBackgroundColor #FFFBE6
+
+package "Portal.Contracts - las cinco interfaces de subsistema (SAD, vista de implementacion)" {
+  interface "INT-001 ISesionDeUsuario\n«Sesion» COMP-002" as I1 {
+    + SujetoActualAsync(ct : CancellationToken) : Task<IdDeAd>
+    + NivelDePermisoAsync(ct : CancellationToken) : Task<NivelDePermiso>
+    + ExigirNivelAsync(nivel : NivelDePermiso, ct : CancellationToken) : Task
+  }
+  interface "INT-002 IRegistroDeFichajes\n«Fichajes» COMP-004" as I2 {
+    + EstadoDelDiaAsync(empleado : IdDeAd, ct : CancellationToken) : Task<DiaDeFichaje>
+    + FicharAsync(empleado : IdDeAd, tipo : TipoDeMarca, instantePulsado : DateTimeOffset, clave : Guid, ct : CancellationToken) : Task<ResultadoDeFichaje>
+    + MesEnCursoAsync(empleado : IdDeAd, ct : CancellationToken) : Task<IReadOnlyList<DiaDeFichaje>>
+    + HistoricoAsync(empleado : IdDeAd, periodo : PeriodoMensual, ct : CancellationToken) : Task<IReadOnlyList<DiaDeFichaje>>
+    + CorregirAsync(empleado : IdDeAd, correccion : CorreccionDeFichaje, ct : CancellationToken) : Task<ResultadoDeCorreccion>
+    + ExportarMesAsync(periodo : PeriodoMensual, ct : CancellationToken) : Task<Stream>
+  }
+  interface "INT-003 IGestionEditorial\n«Noticias» COMP-005" as I3 {
+    + PublicadasAsync(categoria : CategoriaDeNoticia?, ct : CancellationToken) : Task<IReadOnlyList<Noticia>>
+    + DestacadaAsync(ct : CancellationToken) : Task<Noticia?>
+    + PublicarAsync(borrador : BorradorDeNoticia, ct : CancellationToken) : Task<ResultadoEditorial>
+    + EditarAsync(id : Guid, borrador : BorradorDeNoticia, ct : CancellationToken) : Task<ResultadoEditorial>
+    + DespublicarAsync(id : Guid, ct : CancellationToken) : Task<ResultadoEditorial>
+  }
+  interface "INT-004 IDirectorioDeEmpleados\n«Directorio» COMP-003" as I4 {
+    + BuscarAsync(criterio : CriterioDeBusqueda, ct : CancellationToken) : Task<ResultadoDeDirectorio>
+    + AsignarCategoriaAsync(empleado : IdDeAd, categoria : CategoriaDeTrabajador?, ct : CancellationToken) : Task<ResultadoDeCategoria>
+  }
+  interface "INT-005 IRegistroDeAuditoria\n«Auditoria» COMP-006" as I5 {
+    + RegistrarAccionAsync(accion : AccionAuditada, ct : CancellationToken) : Task
+    + RegistrarCorreccionDeFichajeAsync(correccion : DatosDeCorreccionAuditada, ct : CancellationToken) : Task
+  }
+}
+
+package "Portal.Persistence - las cinco de la frontera de persistencia" {
+  interface "INT-006 IUnidadDeTrabajo" as I6 {
+    + EjecutarAsync(trabajo : Func<CancellationToken, Task<T>>, ct : CancellationToken) : Task<T>
+  }
+  interface "INT-007 IMarcasDeFichaje" as I7 {
+    + InsertarSiNoExisteAsync(marca : MarcaDeFichaje, ct : CancellationToken) : Task<MarcaDeFichaje>
+    + PorClaveAsync(clave : Guid, ct : CancellationToken) : Task<MarcaDeFichaje?>
+    + DelPeriodoAsync(empleado : IdDeAd, desde : DateTimeOffset, hasta : DateTimeOffset, ct : CancellationToken) : Task<IReadOnlyList<MarcaDeFichaje>>
+    + UltimaDelDiaAsync(empleado : IdDeAd, desde : DateTimeOffset, hasta : DateTimeOffset, ct : CancellationToken) : Task<MarcaDeFichaje?>
+    + PorIdAsync(id : Guid, ct : CancellationToken) : Task<MarcaDeFichaje?>
+    + SustituirAsync(marca : MarcaDeFichaje, ct : CancellationToken) : Task
+  }
+  interface "INT-008 INoticiasAlmacen" as I8 {
+    + PublicadasAsync(categoria : CategoriaDeNoticia?, ct : CancellationToken) : Task<IReadOnlyList<Noticia>>
+    + DestacadaAsync(ct : CancellationToken) : Task<Noticia?>
+    + PorIdAsync(id : Guid, ct : CancellationToken) : Task<Noticia?>
+    + AgregarAsync(noticia : Noticia, ct : CancellationToken) : Task
+    + GuardarAsync(noticia : Noticia, ct : CancellationToken) : Task
+    + RetirarDestacadoAsync(excepto : Guid?, ct : CancellationToken) : Task
+  }
+  interface "INT-009 ICategoriasDelTrabajador" as I9 {
+    + PorEmpleadosAsync(empleados : IReadOnlyCollection<IdDeAd>, ct : CancellationToken) : Task<IReadOnlyDictionary<IdDeAd, CategoriaDeTrabajador>>
+    + GuardarAsync(categoria : CategoriaDelTrabajador, ct : CancellationToken) : Task
+    + BorrarAsync(empleado : IdDeAd, ct : CancellationToken) : Task
+  }
+  interface "INT-010 IRegistrosDeAuditoria" as I10 {
+    + AgregarAccionAsync(registro : RegistroDeAccion, ct : CancellationToken) : Task
+    + AgregarCorreccionDeFichajeAsync(registro : RegistroDeCorreccionDeFichaje, ct : CancellationToken) : Task
+  }
+}
+
+package "Portal.Directory - el puerto hacia el sistema de registro externo" {
+  interface "INT-011 IAtributosDeDirectorio\n«solo lectura, jamas escritura» CON-013" as I11 {
+    + LeerAsync(empleados : IReadOnlyCollection<IdDeAd>, ct : CancellationToken) : Task<IReadOnlyList<AtributosDeAd>>
+    + BuscarAsync(criterio : CriterioDeBusqueda, ct : CancellationToken) : Task<IReadOnlyList<AtributosDeAd>>
+  }
+}
+
+I2 ..> I6 : abre la transaccion\npor su cuenta
+I2 ..> I7
+I3 ..> I6
+I3 ..> I8
+I4 ..> I6
+I4 ..> I9
+I4 ..> I11
+I5 ..> I10
+I2 ..> I5 : solo en corregir
+I3 ..> I5 : en las tres rutas editoriales
+I4 ..> I5 : al asignar la categoria
+
+note right of I5
+  Dos operaciones y nunca una con parametros
+  opcionales: es la firma lo que impide que valor
+  anterior y motivo acaben donde NFR-003 no los
+  pide (ADR-004, R006).
+end note
+
+note bottom of I7
+  InsertarSiNoExisteAsync encapsula el
+  INSERT ... ON CONFLICT sobre el indice unico de
+  la clave: la idempotencia es una propiedad de la
+  firma y no una comprobacion previa del servicio
+  (ADR-003, SS-R-04).
+end note
+
+note bottom of I11
+  Devuelve AtributosDeAd y no una ficha: el puerto
+  entrega lo que AD tiene, con sus huecos, y COMP-003
+  proyecta. Ningun otro modulo ve un nombre de
+  atributo ni una conexion (ADR-002, regla 3).
+end note
+
+note right of I6
+  EjecutarAsync envuelve el trabajo en una
+  transaccion y la abre el subsistema de dominio que
+  la pide: la accion auditada y su rastro viajan
+  dentro (ADR-004, SS-R-08).
+end note
+
+note as N1
+  El reparto en modulos es el de la vista de
+  implementacion del SAD y no una decision de este
+  documento: Portal.Contracts lleva las cinco
+  interfaces de subsistema, Portal.Persistence las
+  cinco de su frontera, y Portal.Directory su puerto
+  LDAP. Los cuatro modulos de dominio dependen de
+  Portal.Contracts y de Portal.Persistence, como el
+  SAD fija (regla 4).
+end note
+@enduml
+```
+
+**Por qué `FicharAsync` recibe `instantePulsado` y `clave` como parámetros y no los genera.** Es `CON-021` y `ADR-003` convertidos en firma. Una operación que sellara el instante dentro del servidor no podría cumplir el requisito, y el compilador no lo impediría: la firma sí, porque no hay de dónde tomarlo.
+
+**Por qué `CorregirAsync` recibe un `CorreccionDeFichaje` y no cinco parámetros sueltos.** El tipo lleva `Motivo` como `string` no anulable. Una corrección sin motivo no es representable, así que el rechazo de `UC-009` empieza en el tipo y no en una comprobación que alguien puede olvidar.
+
+**Por qué no hay `INT-012` para el reloj ni para la zona horaria.** La arquitectura fijó `timestamptz` y `TimeZoneInfo` del runtime como mecanismo del instante sin ambigüedad. Un contrato propio para el reloj sería una dependencia que nadie declaró y una versión que nadie ancló.
 
 ## Boundary Classes and Navigation Map
 La navegación del portal y los patrones de interfaz que todo rol implementa. Esta sección es el artefacto de coordinación de la capa visual: el Designer detalla las clases contra él, el Implementer construye contra él y el Technical Writer documenta contra él. Un patrón se publica una vez y no se re-publica cada iteración mientras no aparezca uno nuevo.
