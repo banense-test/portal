@@ -867,18 +867,20 @@ Cada caso lleva su precondición, su dato, el resultado esperado con su criterio
 
 ### Casos que eran ejecutables al diseñarse y no lo fueron al ejecutar
 
-La columna «Estado» de las tablas de arriba se escribió al diseñar el catálogo, contra el punto de costura que cada caso necesitaba. La ejecución encontró quince de esos casos sin prueba guionizada que los ejerciera: tenían el punto de costura pero nadie había escrito el guion, o el guion existe y no es alcanzable desde el proyecto de prueba. Su veredicto es **Blocked**, y no se computan como Pass por el hecho de que el punto de costura exista.
+La columna «Estado» de las tablas de abajo se escribe contra el punto de costura que cada caso necesita, no contra un veredicto. Esta tabla dice qué caso tenía el punto de costura y no tenía guion, y por qué su veredicto es Blocked en lugar de Pass.
 
 | TC | Estado de diseño | Veredicto | Por qué |
 |---|---|---|---|
 | TC-003, TC-010, TC-021 | Ejecutable | Blocked | Requieren medición en el navegador; no hay banco de medida |
-| TC-004 | Ejecutable | Blocked | El sello del clic lo produce el script; solo se ha comprobado la conservación del instante en el dominio |
-| TC-014, TC-015, TC-046, TC-053, TC-056 | Ejecutable | Blocked | Recorridos de RRHH, exportación desde nivel empleado, reinicio y sesión caducada: sin guion y sin página |
-| TC-018, TC-019, TC-022 | Ejecutable | Blocked | Sus tres estados vacíos solo se distinguen en pantalla, y la capa visual no tiene prueba |
-| TC-027 | Ejecutable | Blocked | Necesita las cinco rutas auditadas ejecutadas; las tres de noticias no existen |
-| TC-054, TC-055 | Ejecutable | Blocked | Revisión de la capa visual y primer uso con persona |
+| TC-014, TC-015, TC-046, TC-053, TC-056 | Ejecutable | Blocked | Recorridos de RRHH sobre otros empleados, exportación desde nivel empleado, reinicio y sesión caducada: sin guion y sin prueba de página |
+| TC-018, TC-019, TC-022, TC-054 | Ejecutable | Blocked | Sus estados vacíos y las cuatro propiedades de `SS-U-15` solo se distinguen en pantalla, y ninguno de los once ficheros de `Portal.Tests` ejerce una página, una vista ni `localStorage` |
+| TC-027 | Ejecutable | Blocked | Necesita las cinco rutas auditadas ejecutadas en secuencia; las tres de noticias no tienen guion |
+| TC-055 | Ejecutable | Blocked | Requiere un participante y un observador; el bloqueo es de reclutamiento y no de arnés |
+| TC-028 a TC-043 | Ejecutable | Blocked | `Portal.News` y `ServicioEditorial` están en el árbol; lo que falta es el guion de prueba de UC-002 y del ciclo editorial |
 
-**Un punto de costura no es una prueba.** Que un caso fuera ejecutable al diseñarse significa que existía la frontera sobre la que observarlo, no que la observación se hubiera hecho. Confundir las dos cosas es lo que convierte un catálogo en una declaración de intenciones: la ejecución mide lo que se ejecutó.
+**Un punto de costura no es una prueba.** Que un caso fuera ejecutable al diseñarse significa que existía la frontera sobre la que observarlo, no que la observación se hubiera hecho. La ejecución mide lo que se ejecutó.
+
+**Cuatro casos han salido de esta tabla desde la iteración anterior, y por la razón correcta.** `TC-004` a `TC-008` eran Blocked por la cola de reintento sin punto de costura: `CLS-008` existe ahora como `ReintentoDeFichaje` con enviador y reloj inyectables, y los cinco tienen veredicto Pass. `TC-061` sigue sin guion porque depende de la recarga del navegador y no de la cola.
 
 ### Ideas, valores límite y resultado esperado por caso
 
