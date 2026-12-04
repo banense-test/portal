@@ -499,9 +499,9 @@ package "Las cuatro dimensiones de calidad" {
 }
 
 package "Restricciones transversales con caso propio" {
-  class "NFR-002 y CON-019\nTC-053, TC-054" as X1
+  class "NFR-002, CON-019 y CON-004\nTC-053 a TC-057" as X1
   class "AC-004 primer uso\nTC-055" as X2
-  class "SS-F-02 privilegio\nTC-013, TC-026, TC-046, TC-051" as X3
+  class "SS-F-02 privilegio\nTC-013, TC-026, TC-046, TC-051, TC-057" as X3
 }
 
 U1 --> Q1
@@ -540,6 +540,8 @@ note bottom of X3
   El privilegio se prueba en las cuatro rutas de
   RRHH y no en una sola: un control que falta en
   exportar no lo detecta el caso de corregir.
+  TC-057 anade el origen: un claim desconocido
+  no puede resolver hacia el nivel privilegiado.
 end note
 @enduml
 ```
@@ -556,11 +558,13 @@ end note
 | UC-007 | 4 | 3 | 1 | — | — | Construction It-1 |
 | UC-010 | 5 | 3 | 2 | — | — | Construction It-1 |
 | UC-008 | 4 | 3 | 1 | — | — | Construction It-2 |
-| Transversales | 3 | — | 1 | — | 2 | TC-053 en It-1; TC-054 y TC-055 en cada iteración |
+| Transversales | 5 | — | 3 | — | 2 | TC-053 en It-1; TC-054 a TC-057 en cada iteración |
 
 **El catálogo cubre los diez casos de uso y ninguna restricción transversal queda sin dueño de prueba.** La cobertura es por rama del diagrama de actividad, no por caso de uso: que un caso de uso tenga casos no significa que su rama de excepción esté probada, y por eso el catálogo nombra la rama en la columna «Escenario que verifica» en lugar de limitarse al identificador del caso de uso.
 
 **Rendimiento tiene umbral declarado en dos sitios y solo dos.** NFR-001 fija 3 s de carga y 1 s de operación de fichar; AC-003 fija 10 s para localizar el dato del directorio. La exportación no hereda ninguno de los tres (`SS-P-04` lo declara ausente) y la capa visual mide propiedades de accesibilidad, no tiempo (`SS-U-15`). Inventar un cuarto umbral sería declarar requisito lo que nadie declaró.
+
+**La cobertura de seguridad se declara con lo que falta, no con lo que hay.** `SS-F-02` exige que el nivel se compruebe en la página **y** en el dominio. Las cuatro rutas de RRHH están cubiertas en la mitad del dominio (TC-013, TC-026, TC-046, TC-051) y TC-056 y TC-057 cubren la sesión caducada y el origen del nivel. Lo que ningún caso de este catálogo puede verificar es el manejador OIDC real contra Keycloak: eso es la validación humana de `CON-015`, que hacen Infraestructura con RRHH y que no es trabajo del equipo.
 
 ### Sesión y nivel de permiso — TC-056 y TC-057
 
