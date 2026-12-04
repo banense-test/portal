@@ -341,25 +341,28 @@ end note
 ## Use-Case View
 ### Casos de uso priorizados por significación arquitectónica
 
-Este es el orden en que los casos de uso deciden la estructura, no el orden de importancia para el negocio —ahí los diez son Must— ni el calendario. La iteración en que cada uno entra la fija el Iteration Plan, que es su dueño; la arquitectura aporta el orden por significación y los riesgos que cada escenario confronta.
+Este es el orden en que los casos de uso deciden la estructura, no el orden de importancia para el negocio —ahí los diez son Must— ni el calendario, que es del Iteration Plan. La arquitectura aporta el orden por significación y los riesgos que cada escenario confronta.
 
 | Orden | Caso de uso | Qué decide de la arquitectura | Riesgos que confronta |
 |---|---|---|---|
 | 1 | UC-001 Fichar Entrada/Salida | Dónde se sella la marca, cómo se rechaza el duplicado y qué ocurre en el corte de red | R005, R004 |
 | 2 | UC-009 Corregir o Insertar un Fichaje | La segunda forma de auditoría y la atomicidad de acción + rastro | R006 |
 | 3 | UC-003 Buscar Compañeros en el Directorio | La proyección sin copia y el comportamiento con campos vacíos | R001, R004 |
-| 4 | UC-010 Asignar la Categoría de un Trabajador | La única escritura sobre una persona y su forma de auditoría | R006 |
-| 5 | UC-004 Consultar Fichajes | El estado del día como consulta sobre fichajes abiertos | R005 |
-| 6 | UC-008 Exportar Informe Mensual en CSV | El rendimiento del instante a hora local y el borde del mes natural | R007 |
-| 7–10 | UC-002, UC-005, UC-006, UC-007 | CRUD sobre un almacén único; el destacado como bandera manual | R008 |
+| 4 | UC-005 Publicar Noticia | El destacado manual como restricción de unicidad, y la primera de las cuatro rutas auditadas | R006, R008 |
+| 5 | UC-010 Asignar la Categoría de un Trabajador | La única escritura sobre una persona y su forma de auditoría | R006 |
+| 6 | UC-004 Consultar Fichajes | El estado del día como consulta sobre fichajes abiertos | R005 |
+| 7 | UC-008 Exportar Informe Mensual en CSV | El rendimiento del instante a hora local y el borde del mes natural | R007 |
+| 8–10 | UC-002, UC-006, UC-007 | CRUD sobre un almacén único; despublicar como cambio de estado | R008 |
 
-Los diez casos de uso se realizan a través de COMP-001 para su presentación, y cada uno tiene además el subsistema de dominio que lo realiza. La vista de casos de uso de esta iteración se valida con los tres primeros, que son los que atraviesan más de un subsistema.
+**UC-005 sube al cuarto puesto en Elaboration, y la razón está en el esquema.** En Inception se lo contaba entre los CRUD de la cola. Al detallar la vista de datos aparece la propiedad que lo hace arquitectónico: «como mucho un banner a la vez» no es una convención de pantalla, es una **restricción de unicidad sobre una bandera manual**, y marcarla obliga a retirar la bandera anterior en la misma transacción. Es el único caso de uso del portal cuyo orden de escrituras importa para una propiedad visible.
+
+Los diez casos de uso se realizan a través de COMP-001 para su presentación, y cada uno tiene además el subsistema de dominio que lo realiza. La vista de casos de uso se valida con los cuatro primeros, que son los que atraviesan más de un subsistema o ejercen una restricción del esquema.
 
 ### UC-001 — el instante, la idempotencia y el corte de red
 
 ```plantuml
 @startuml
-title UC-001 Fichar Entrada/Salida — validacion de la vista logica candidata (CON-021, CON-022, AC-005)
+title UC-001 Fichar Entrada/Salida — instante del cliente, idempotencia y corte de red (CON-021, CON-022, AC-005)
 
 skinparam sequenceMessageAlign left
 skinparam maxMessageSize 175
@@ -374,7 +377,7 @@ database "PostgreSQL 18" as DB
 E -> WEB : abre la pagina principal
 WEB -> IDENT : «Sesion» sujeto y nivel de permiso
 IDENT --> WEB : sujeto de AD + nivel «empleado»
-WEB -> FIC : «Fichajes» ultimo fichaje abierto del dia
+WEB -> FIC : «Fichajes» estadoDelDia(idAD)
 FIC -> DB : SELECT ultimo fichaje sin salida
 DB --> FIC : marca o ninguna
 FIC --> WEB : estado del dia
@@ -389,8 +392,8 @@ note right of WEB
   5 minutos (CON-022, SS-R-06).
 end note
 
-WEB -> FIC : «Fichajes» POST hora_cliente,\nclave_idempotencia, tipo
-FIC -> IDENT : «Sesion» verifica sujeto y nivel
+WEB -> FIC : «Fichajes» fichar(idAD, tipo,\ninstante, clave)
+FIC -> IDENT : «Sesion» exigeNivel(empleado)
 IDENT --> FIC : valido
 FIC -> FIC : valida el tipo contra el\nultimo fichaje abierto
 FIC -> DB : INSERT ... ON CONFLICT (clave_idempotencia)\nDO NOTHING
@@ -399,6 +402,7 @@ alt clave nueva
   FIC --> WEB : 201 + hora registrada
 else clave ya registrada por un reintento
   DB --> FIC : sin insercion
+  FIC -> DB : SELECT la marca por su clave
   FIC --> WEB : 200 + la marca ya guardada
   note right of FIC
     Un reintento no crea una segunda marca
@@ -406,28 +410,24 @@ else clave ya registrada por un reintento
   end note
 end
 WEB --> E : confirmacion con la hora registrada
-E -> WEB : abre su historico del mes en curso (UC-004)
 
 note over FIC, DB
   Un fichaje normal no escribe en COMP-006: NFR-003
   solo exige rastro de la correccion o insercion de
   RRHH, y la marca es ya el registro del acto. Un
-  INSERT adicional en la ruta de fichar seria trabajo
-  que nadie declaro, sobre el unico camino con umbral
-  de 1 s (SS-P-02).
+  INSERT adicional seria trabajo que nadie declaro,
+  sobre el unico camino con umbral de 1 s (SS-P-02).
 end note
 @enduml
 ```
 
 **Lo que el diagrama obliga a decidir y no admite otra colocación.** El sellado del instante ocurre en COMP-001 y no en COMP-002: la frontera de identidad no tiene nada que ver con el reloj del puesto. La idempotencia se resuelve en la base y no en memoria del proceso, de modo que un reinicio del servidor entre el corte y el reintento no convierta un reintento en una segunda marca. La validación del tipo contra el último fichaje abierto se hace en COMP-004, no en la página: la página puede estar mostrando un estado de hace cinco minutos.
 
-**La ruta de fichar no escribe rastro, y es una decisión con su efecto declarado.** NFR-003 enumera qué acciones se auditan —publicar, editar y despublicar una noticia, cambiar la categoría de un trabajador— y añade valor anterior y motivo solo a la corrección o inserción de un fichaje. El fichaje del empleado no está en esa lista: la marca es ya su propio registro, con autor y hora del clic. Una escritura de auditoría por pulsación añadiría una segunda transacción al único camino con umbral de 1 segundo (SS-P-02) y un registro que ningún requisito pide. Por eso COMP-004 escribe la marca y termina; COMP-006 sólo interviene cuando RRHH corrige o inserta (UC-009).
-
 ### UC-003 — la proyección sin copia y los huecos de AD
 
 ```plantuml
 @startuml
-title UC-003 Buscar Companeros — la proyeccion sin copia y los huecos de R001 (CON-006, CON-012, SS-U-08)
+title UC-003 Buscar Companeros — proyeccion sin copia y los huecos de R001 (CON-006, CON-012, SS-U-08)
 
 skinparam sequenceMessageAlign left
 skinparam maxMessageSize 175
@@ -447,7 +447,7 @@ alt no hay red con el portal
   WEB --> E : aviso de «sin conexion»\nsin copiar nada en local (FR-012, SS-U-07)
 else hay red
   E -> WEB : nombre, departamento, oficina\no categoria
-  WEB -> DIR : «Directorio» criterios de busqueda
+  WEB -> DIR : «Directorio» buscar(criterio)
   DIR -> AD : SS-I-02 consulta LDAP con el filtro\n(no trae el directorio entero)
   alt AD responde
     AD --> DIR : entradas con puesto y extension\nposiblemente vacios (R001)
@@ -470,7 +470,7 @@ end note
 @enduml
 ```
 
-**Por qué la unión con la categoría se hace en COMP-003 y no en la página.** La categoría del trabajador es lo único que el portal posee de una persona. Si la página la uniera por su cuenta, tendría que conocer el identificador de AD de cada entrada y la regla de lectura del directorio quedaría duplicada en la capa visual. La unión es parte de la proyección, y es la razón por la que COMP-003 consume «Persistencia» además de SS-I-02.
+**Por qué la unión con la categoría se hace en COMP-003 y no en la página.** La categoría del trabajador es lo único que el portal posee de una persona. Si la página la uniera por su cuenta, tendría que conocer el identificador de AD de cada entrada y la regla de lectura del directorio quedaría duplicada en la capa visual. La unión es parte de la proyección.
 
 ### UC-009 — la segunda forma de auditoría
 
@@ -493,31 +493,103 @@ R -> WEB : abre el historico de un empleado (UC-004)
 WEB -> IDENT : «Sesion» sujeto y nivel de permiso
 IDENT --> WEB : nivel «RRHH»
 R -> WEB : corrige una marca o inserta la que falta\ny escribe el motivo
-WEB -> FIC : «Fichajes» correccion con\nvalor anterior, valor nuevo y motivo
-FIC -> IDENT : «Sesion» confirma nivel «RRHH»
+WEB -> FIC : «Fichajes» corregir(idAD, marca,\nvalor nuevo, motivo)
+FIC -> IDENT : «Sesion» exigeNivel(RRHH)
 IDENT --> FIC : autorizado
 alt motivo vacio o marca duplicada
   FIC --> WEB : rechazo
   WEB --> R : se explica por que no se registro
 else valido
+  FIC -> DB : BEGIN
+  FIC -> DB : lectura del valor anterior
   FIC -> DB : UPDATE o INSERT de la marca
-  FIC -> AUD : «Auditoria» correccion de fichaje\ncon autor, instante del acto,\nvalor anterior y motivo
-  AUD -> DB : INSERT registro de auditoria\nen la misma transaccion que la marca
+  FIC -> AUD : registrarCorreccionDeFichaje(autor,\ninstante del acto, marca, valorAnterior, motivo)
+  AUD -> DB : INSERT del registro de correccion\nmisma transaccion
+  FIC -> DB : COMMIT
   FIC --> WEB : correccion registrada
   WEB --> R : la marca aparece en el historico\ny en el informe mensual (UC-008)
 end
 
 note over AUD, DB
-  La marca y su registro de auditoria se escriben
-  en la misma transaccion: una accion auditable
-  nunca queda sin su rastro (SS-R-08, NFR-003).
-  Esta es la UNICA forma de auditoria que lleva
-  valor anterior y motivo (R006).
+  La marca y su registro se escriben en la misma
+  transaccion: una accion auditable nunca queda sin
+  su rastro (SS-R-08, NFR-003). Esta es la UNICA
+  forma de auditoria que lleva valor anterior y
+  motivo (R006), y la unica ruta del portal que
+  escribe marca y rastro juntos.
 end note
 @enduml
 ```
 
 **El permiso se comprueba dos veces, y no es redundancia.** COMP-001 decide qué pantalla mostrar; COMP-004 decide si la operación se ejecuta. Un control solo en la página dejaría la operación al alcance de cualquiera que construya la petición. Un control solo en el dominio haría que el empleado viera un formulario que no puede usar.
+
+### UC-005 — el destacado manual como restricción de unicidad
+
+```plantuml
+@startuml
+title UC-005 Publicar Noticia — el destacado manual como restriccion de unicidad compuesta (FR-005, FR-008, SS-U-09, SS-F-12)
+
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Administrador\nde RRHH" as R
+participant "COMP-001 Portal Web\nformulario de publicar" as WEB
+participant "COMP-002 Frontera\nde Identidad" as IDENT
+participant "COMP-005 Gestion\nEditorial de Noticias" as NOT
+participant "COMP-006 Rastro\nde Auditoria" as AUD
+database "PostgreSQL 18" as DB
+
+R -> WEB : titulo, cuerpo, fecha, categoria\ny la casilla de destacar
+WEB -> NOT : «Noticias» publicar(...)
+NOT -> IDENT : «Sesion» sujeto y nivel de permiso
+IDENT --> NOT : nivel «RRHH»
+NOT -> NOT : valida titulo, cuerpo, fecha\ny categoria del catalogo (SS-F-09)
+alt falta un campo o la categoria no es del catalogo
+  NOT --> WEB : rechazo con el campo senalado
+  WEB --> R : el formulario conserva lo escrito
+  note right of NOT
+    Una publicacion rechazada no produce registro:
+    no ocurrio el acto que NFR-003 audita (SS-F-09).
+  end note
+else valido
+  NOT -> DB : BEGIN
+  NOT -> DB : INSERT de la noticia como publicada
+  opt la marco como destacada
+    NOT -> DB : UPDATE ... SET destacada = false\nWHERE destacada = true
+    note right of NOT
+      Como mucho un banner a la vez: marcar
+      sustituye a la que lo estaba (SS-U-09).
+      Ninguna regla promociona una noticia por su
+      cuenta; sin bandera el banner no aparece
+      (FR-008, SS-F-12).
+    end note
+    NOT -> DB : UPDATE de esta noticia SET destacada = true
+  end
+  NOT -> AUD : registrarAccion(autor, instante,\npublicar, noticia)
+  AUD -> DB : INSERT del registro de accion\nmisma transaccion
+  NOT -> DB : COMMIT
+  NOT --> WEB : noticia publicada
+  WEB --> R : la noticia aparece para los empleados
+end
+
+note over NOT, DB
+  El destacado no es un permiso ni una regla: es una
+  bandera manual que RRHH pone y quita. Por eso no hay
+  columna de caducidad, ni contador de lecturas, ni
+  orden de promocion automatica en el esquema.
+end note
+
+note over AUD
+  Esta accion lleva autor y marca de tiempo y NO lleva
+  valor anterior ni motivo: esos dos campos son solo de
+  la correccion de un fichaje (NFR-003, ADR-004).
+end note
+@enduml
+```
+
+**La propiedad del banner es de esquema, no de pantalla.** «Como mucho uno» se cumple con un índice único parcial sobre `destacada` y con la retirada de la bandera anterior en la misma transacción; la página solo lee `destacada()`. Si la unicidad viviera en la pantalla, dos administradores publicando a la vez dejarían dos banderas y el banner elegiría una por orden de lectura — que es exactamente la regla automática que el alcance excluye (SS-F-12). El diagrama deja además la otra mitad de la exclusión a la vista: no hay ninguna rama que promueva una noticia cuando la marcada desaparece.
 
 ## Logical View
 Seis subsistemas. Cada uno encapsula **un área de cambio**, no una función: si un requisito del negocio cambia, cambia uno. Ninguno se llama «Presentación», «Aplicación» ni «Infraestructura», porque una capa no es un área de cambio y un despiece por capas reparte cada cambio por todos los subsistemas a la vez.
