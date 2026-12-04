@@ -367,6 +367,61 @@ Tres consecuencias que el Tester verifica:
 
 Esto se deriva de tres requisitos declarados y de una exclusión declarada, no de una decisión del equipo: no se eleva al stakeholder como pregunta y no necesita confirmación. Si RRHH necesitara varias noticias en el banner a la vez, sería un cambio de alcance que decide el stakeholder, no un ajuste del equipo.
 
+### Asignación de categoría: los dos rechazos no son el mismo
+
+La asignación de categoría (UC-010) tiene un único desenlace de éxito y **dos de rechazo que no significan lo mismo**. Es la misma distinción que SS-U-13 fija para la lectura del directorio, aplicada a la única ruta del portal que escribe sobre una persona.
+
+| ID | Requisito | Origen |
+|---|---|---|
+| SS-F-14 | Un rechazo de la asignación por **identificador que no resuelve** y un rechazo por **AD que no responde** se distinguen entre sí: no comparten texto, ni apariencia, ni consecuencia. El primero significa que esa persona no existe en el directorio y RRHH debe revisar a quién se refiere; el segundo significa que el portal no ha podido comprobarlo y la misma asignación puede funcionar más tarde. Ninguno de los dos escribe la categoría ni el registro de auditoría | FR-010, SS-R-03, CON-012, NFR-003 |
+
+**Por qué un solo mensaje de error sería un defecto.** Con un texto común —«no se pudo asignar la categoría»—, un corte de AD se lee como que el empleado no existe, y RRHH comunica a la organización que una persona ha causado baja. La consecuencia no se queda en la pantalla: la categoría es el único dato de una persona que el portal posee, y una lectura equivocada de su rechazo se propaga a cualquier uso que RRHH haga de ella. SS-U-13 resolvió el mismo problema en la lectura; aquí se resuelve en la escritura y por la misma razón.
+
+**Los tres desenlaces, y por qué los tres dejan la tabla de categorías intacta.** El portal no guarda copia del empleado, así que una fila escrita contra un identificador que no se ha podido verificar no tiene contra qué repararse después: no existe tabla de empleados que la reconcilie. La diferencia entre los dos rechazos está en lo que el actor debe hacer a continuación, no en lo que el portal escribe —en los dos casos, nada—.
+
+```plantuml
+@startuml
+title UC-010 — los tres desenlaces de la comprobacion contra el directorio, y por que ninguno de los dos rechazos escribe (FR-010, CON-012, SS-R-03, SS-F-14)
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+
+start
+:RRHH elige una categoria, o deja el campo vacio;
+:el portal consulta el directorio por ese id de usuario de AD;
+if (AD responde?) then (no)
+  :rechazo 1 — el directorio no esta disponible ahora mismo;
+  :invita a reintentar la misma asignacion mas tarde;
+  note right
+    No significa que el empleado no exista.
+    Confundir los dos rechazos comunica a RRHH
+    una baja que no ha ocurrido (SS-F-14).
+  end note
+else (si)
+  if (el identificador resuelve a una persona?) then (no)
+    :rechazo 2 — no hay tal empleado en el directorio;
+    :invita a revisar a que persona se refiere;
+  else (si)
+    :abre la transaccion unica;
+    :escribe el par id de usuario de AD -> categoria;
+    :escribe el registro de auditoria con autor y marca de tiempo;
+    :COMMIT;
+    :la ficha del directorio muestra la categoria nueva;
+    stop
+  endif
+endif
+:no se escribe la categoria;
+:no se escribe el registro de auditoria;
+note right
+  Los dos rechazos convergen aqui y solo aqui.
+  Un rechazo no es un acto: NFR-003 audita la
+  asignacion, no el intento.
+end note
+stop
+@enduml
+```
+
 ## Usability
 | ID | Requisito | Origen |
 |---|---|---|
