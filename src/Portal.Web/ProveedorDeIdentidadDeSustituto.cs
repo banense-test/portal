@@ -16,6 +16,10 @@ namespace Portal.Web;
 /// la reclamacion que la configuracion nombra, de modo que una divergencia con el
 /// proveedor real se corrige en Oidc:ReclamacionDeGrupos y en ningun otro sitio
 /// (R004).
+///
+/// La declaracion del espacio de nombres es explicita porque Program.cs usa
+/// instrucciones de nivel superior y no hay una clase Program en cuyo espacio de
+/// nombres colgar este tipo.
 /// </summary>
 public sealed class ProveedorDeIdentidadDeSustituto : IProveedorDeIdentidad
 {
