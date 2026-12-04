@@ -577,16 +577,16 @@ NFR-001 declara dos latencias y ninguna otra magnitud. Lo que sigue traduce esas
 
 ### Lo que esta cobertura hereda del grafo
 
-**Las aristas `Tests` de este documento sostienen el mapeo de cada idea a su caso.** Son las que este rol lee y recorre, ninguna está en sospecha, y por eso el mapeo idea → `TC-NNN` no depende de nada pendiente. Las 64 filas de `## Traceability` son la lista; cada una se registró con `model_add_trace` al persistirla.
+**Las aristas `Tests` de este documento sostienen el mapeo de cada idea a su caso.** Son las que este rol lee y recorre, ninguna está en sospecha, y por eso el mapeo idea → `TC-NNN` no depende de nada pendiente. Las 65 filas de `## Traceability` son la lista.
 
-**Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y varias aparecen marcadas en sospecha.** No son mías y no las toco; lo que sí hago es no construir sobre ellas en silencio, porque explican dos cosas que de otro modo se leerían como defectos de prueba:
+**Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y no son mías.** No las toco. Lo que sí hago es decir qué efecto tiene su estado sobre esta prueba, porque un lector del veredicto necesita saberlo:
 
-- **`COMP-005` no está en el árbol entregado.** Ese hecho, más la marca de sospecha de las cuatro aristas `Realizes` que apuntan a él (`UC-002`, `UC-005`, `UC-006`, `UC-007`), es la razón por la que `TC-028` a `TC-043` se declaran **no ejecutables en esta fase** y no `Blocked`: no falta el arnés, falta el incremento. Un caso Blocked nombra una pieza del arnés que su dueño puede levantar; estos dieciséis nombran un módulo que no se ha construido. Es también la razón por la que `TC-058`, `TC-062` y `TC-064` están diseñados y no ejecutables.
-- **Las aristas hacia `COMP-004` y `COMP-006` en sospecha** no cambian ningún veredicto ejecutado —los 18 Pass se sostienen en los contratos `INT-002` a `INT-010` y no en la arista de componente— pero sí cambian la lectura de la cobertura: si `COMP-004` deja de realizar `UC-001`, el caso que lo ejercita no pierde su arista `Tests` y sí pierde su punto de observación.
+- **`COMP-005` está en el árbol.** `src/Portal.News/ServicioEditorial.cs` existe y `Portal.Tests` lo referencia. Esto cambia la lectura de los dieciséis casos de noticias: `TC-028` a `TC-043` ya no son «no ejecutables en esta fase» —no falta el incremento— sino **Blocked por falta de guion**, y su dueño es el Tester y no el Implementer. Es un cambio de causa del bloqueo, no de veredicto.
+- **Las aristas hacia `COMP-004` y `COMP-006` en sospecha** no cambian ningún veredicto ya emitido —los Pass se sostienen en los contratos `INT-001` a `INT-010` y en el almacén, no en la arista de componente— pero sí cambian la lectura de la cobertura: si `COMP-004` deja de realizar `UC-001`, el caso que lo ejercita no pierde su arista `Tests` y sí pierde su punto de observación.
 
-**Lo que este documento no hace con esa marca.** No la retira, no la confirma y no la traslada a un `TC-NNN`: su dueño es el System Analyst, y el Development Case fija que una arista en sospecha al cierre de la fase es un Major `trace-gap` contra el artefacto que la declara. Lo que aporta este rol es el efecto medido: cuatro de los diez casos de uso tienen sus casos de prueba sin incremento.
+**Lo que este documento no hace con esa marca.** No la retira, no la confirma y no la traslada a un `TC-NNN`: su dueño es el System Analyst, y el Development Case fija que una arista en sospecha al cierre de la fase es un Major `trace-gap` contra el artefacto que la declara.
 
-**Los grupos de riesgo 1 y 2 no dependen de ninguna arista en sospecha.** Se ejercen sobre `COMP-002` y `COMP-004`, cuyos contratos están entregados. Los grupos 8 y 9 sí dependen de `COMP-005`, y por eso los casos de noticias no aportan veredicto en esta iteración por mucho presupuesto de prueba que se les diera.
+**Los grupos de riesgo 1 y 2 no dependen de ninguna arista en sospecha.** Se ejercen sobre `COMP-002` y `COMP-004`, cuyos contratos están entregados, y el grupo 2 ha pasado de inejecutable a Pass en esta iteración. El grupo 1 sigue siendo el que más pesa y es donde están dos de los tres Fail: `TC-060` y `TC-065` atacan la misma frontera por dos defensas distintas.
 
 ### Ejecución de la prueba de arquitectura — Elaboración iteración 2
 
