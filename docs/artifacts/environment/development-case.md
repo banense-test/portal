@@ -701,3 +701,45 @@ Hay una cuarta clase, y es la que la reevaluación de esta fase tenía que evita
 
 La regla que lo cierra: **una condición cuantitativa se recompone sobre el artefacto persistido, y la recomposición deja escrito su recuento.** Esta iteración la aplicó a los dos disparadores de fase y al de entidades —cinco clases de entidad persistidas de doce declaradas— y deja comprometida la recomposición del recuento para la iteración siguiente en «Optional Artifact Triggers», porque es el único veredicto que el trabajo pendiente todavía puede mover.
 
+### La tabla derivada se recompone contra su registro, no contra la versión anterior de la tabla
+
+El Review Coordinator elevó al tablero de Configuration and Change Management un **patrón sistémico** con cinco claves nombradas: `Software Architecture Document#F6` —dos tablas de riesgo que enumeran ocho de los diez riesgos del registro—, `Risk List#F1` —dos recuentos por banda que contradicen la escala que el propio documento reproduce—, `Iteration Plan#F4` —un ancla de gasto que suma dos registros de la misma fase cerrada—, más dos recuentos de la misma clase que Inception ya registró. La causa no es de rol ni de redacción: **cada tabla derivada se recompone de memoria al reescribir el documento vecino.** Una tabla de resumen, de mecanismos o de recuento describe un conjunto que otro artefacto registra, y el registro cambia sin que la tabla lo sepa.
+
+La regla que este documento adopta, y que es el remedio que el tablero recibe: **toda tabla que enumere o cuente elementos de un registro ajeno se recompone contra ese registro antes de persistir, y si no se puede recomponer en el turno se retira en lugar de quedar desactualizada.** Una tabla retirada es un hueco visible; una tabla vencida es una afirmación falsa con apariencia de dato. Recompuesta la tabla, si el recuento y el conjunto coinciden, no se reescribe por comodidad: se preserva.
+
+```plantuml
+@startuml
+title Cierre de la iteracion — la tabla derivada se recompone contra su registro antes de persistir
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+
+start
+:Un artefacto enumera o cuenta elementos\nque otro artefacto registra;
+:Localizar el registro que es dueno del conjunto;
+if (el registro cambio desde la ultima\nrecomposicion de la tabla?) then (si)
+  :Recomponer la tabla leyendo el registro\ny no la version anterior de la tabla;
+  if (el recuento y el conjunto coinciden?) then (no)
+    :Corregir hasta que coincidan; si no se\npuede en este turno, retirar la tabla;
+  else (si)
+  endif
+else (no)
+  :La tabla sigue siendo cierta:\nno se reescribe por comodidad;
+endif
+:Persistir la seccion;
+stop
+
+note right
+  Evidencia: la revision del hito registro esta
+  clase en Software Architecture Document#F6,
+  Risk List#F1 e Iteration Plan#F4, y ya la habia
+  registrado en Inception. El defecto no esta en
+  el texto de la tabla: esta en recomponerla de
+  memoria al reescribir el documento vecino.
+end note
+@enduml
+```
+
+**Quién la aplica y dónde.** Todo rol que escriba una tabla de resumen, de recuento, de mecanismos o de rendimiento, en el mismo turno en que la escribe. No cuesta una iteración: cuesta abrir el registro que la tabla resume. Y el caso que la origina es concreto —un cuadro de riesgos que no nombraba el riesgo cuyo disparo la iteración había observado—, de modo que una tabla de riesgos que omita el riesgo que ha detenido el incremento es el defecto en su forma más cara.
+
