@@ -171,6 +171,88 @@ stop
 
 **Por qué el hueco no se acuña aquí.** La familia `TC-NNN` es del Test Designer: este rol enumera ideas, las ordena por riesgo y las hace aterrizar en los casos que existen. Cuando la idea no tiene caso, lo que este documento debe es dejar la especificación completa para que se convierta sin volver a analizarla —precondición, entrada, resultado esperado, criterio de paso, criterio de fallo y punto de observación—, no fabricar un identificador que el grafo registraría como un caso sin autor.
 
+### Cobertura de ideas por requisito declarado
+
+Los doce `FR-NNN`, los tres `NFR-NNN` y los cinco `AC-NNN` tienen al menos un `TC-NNN` con arista `Tests` hacia ellos; de las seis `CON-NNN` que declaran comportamiento observable, cinco lo tienen y la sexta —`CON-006`— solo a medias, porque el escalón de la lectura del atributo no lo ejerce ningún caso. El diagrama separa las cinco cosas: lo que tiene veredicto y pasa, lo que falla, lo que está bloqueado por una pieza, lo que está diseñado y sin intentar, y el hueco que queda abierto.
+
+```plantuml
+@startuml
+title Cobertura de requisitos declarados - todo requisito y todo criterio tiene caso, y donde esta cada uno
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Pass - la falla perseguida se observo ausente" {
+  class "UC-001 Fichar\nTC-001 TC-002 TC-009 TC-011" as U1
+  class "AC-005 cola de reintento\nTC-004 TC-005 TC-006 TC-007 TC-008" as A5
+  class "UC-004 Consultar\nTC-012 TC-013" as U4
+  class "UC-003 Directorio\nTC-016 TC-017 TC-020" as U3
+  class "UC-008 Informe CSV\nTC-044 TC-045 TC-047" as U8
+  class "UC-009 y UC-010\nTC-023 TC-024 TC-026\nTC-048 TC-049 TC-050 TC-051 TC-052" as U9
+  class "Identidad: origen del nivel\nTC-057" as ID
+}
+
+package "Fail - el defecto tiene issue" {
+  class "TC-025 corregir no resuelve\nel empleado en AD\nIssue #11" as F1
+  class "TC-060 el nivel escala con\nPORTAL-RRHH\nIssue #10" as F2
+  class "TC-065 la audiencia del token\nno se comprueba\nIssue #4" as F3
+}
+
+package "Blocked - falta la pieza que el caso nombra" {
+  class "Medicion en navegador\nTC-003 TC-010 TC-021" as B1
+  class "Capa visual sin prueba\nTC-018 TC-019 TC-022 TC-054" as B2
+  class "Rutas de RRHH y sesion\nTC-014 TC-015 TC-046 TC-053 TC-056" as B3
+  class "Molde unico y primer uso\nTC-027 TC-055" as B4
+  class "Noticias: el modulo existe,\nfalta el guion\nTC-028 a TC-043" as B5
+}
+
+package "Disenado sin veredicto" {
+  class "TC-058 TC-059 TC-061\nTC-062 TC-063 TC-064" as D
+}
+
+package "Con arista y sin caso - hueco declarado" {
+  class "CON-006 y R001 en la lectura\ndel atributo\nCLS-018 y CLS-019\nrango 3, exposicion 16" as G1
+}
+
+class "Requirement NFR-001\nTC-003 TC-010\nninguna medida" as P1
+class "Requirement NFR-003\nnueve casos, entre ellos TC-065\nTC-058 disenado" as N3
+class "Requirement CON-004\nTC-056 TC-057 TC-060 TC-065\ndos Fall" as C4
+
+U1 --> A5
+F2 --> F3 : dos defensas del mismo canal
+F1 --> B3 : el defecto se leeria en la\npantalla de correccion
+B5 --> D : el guion de noticias\nes lo unico que falta
+G1 --> B2 : los dos huecos son de la\nmisma capa sin prueba
+
+note right of A5
+  No se pierde con el corte, conserva el
+  instante del clic, no duplica con la misma
+  clave y cesa al agotar los cinco minutos:
+  las cuatro propiedades, ejercidas por
+  separado y sin red real.
+end note
+
+note bottom of G1
+  El unico escalon de la cadena de proyeccion
+  sin prueba. Su caso no existe y su
+  especificacion esta en Coverage Gaps, para
+  que el Test Designer le asigne el TC-NNN.
+end note
+@enduml
+```
+
+**Los cinco criterios de aceptación, con el caso que los ejerce.** `AC-001` → `TC-001` y `TC-055`; `AC-002` → `TC-036`; `AC-003` → `TC-021`; `AC-004` → `TC-055`; `AC-005` → `TC-004` a `TC-008` y `TC-061`. Tener el caso no es haberlo pasado.
+
+**Un `TC-NNN` con arista es cobertura declarada, no cobertura ejecutada.** Los 65 casos tienen su arista; 29 tienen veredicto.
+
+**Una idea de riesgo alto no tiene caso y se declara en vez de contarse como cubierta.** La lectura del atributo en el directorio —`CLS-018` traduciendo el nombre, `CLS-019` leyendo— es el único escalón de esa cadena que ningún fichero de prueba toca, y no existe `TC-NNN` que la ejerza. Su especificación completa está en `### Coverage Gaps`, con precondición, entrada, resultado esperado y punto de observación, para que se convierta en caso sin volver a analizarla. Contarla entre las cubiertas porque `TC-017` construye un hueco de puesto y extensión sería el error que esa fila evita: `TC-017` construye el hueco en el campo de la ficha, y la falla vive un escalón antes.
+
+**Las diecisiete `CON-NNN` restantes no son materia de escenario.** Fijan tecnología, hosting, compatibilidad de navegador, idioma, o una frontera operativa que se verifica por configuración del entorno —`CON-008` la CI, `CON-014` los sustitutos, `CON-020` la copia de seguridad—. Ninguna se cuenta como cubierta por un caso ni se reclama como hueco: no declaran comportamiento que un escenario pueda observar.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
