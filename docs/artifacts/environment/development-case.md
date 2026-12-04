@@ -501,7 +501,9 @@ El proyecto no fija un presupuesto de tokens: CON-009 declara que no hay tope y 
 - **Tokens.** Se registran por iteración y habilitan dos decisiones. (a) *Pronosticar la iteración siguiente* — lo lee el Project Manager al escribir el Iteration Plan. (b) *Detectar un proceso demasiado pesado* — lo lee el Process Engineer: si la superficie de artefactos de una disciplina se relee entera cada iteración sin que un hallazgo o un Change Request la cambie, ese artefacto se **preserva** en lugar de reescribirse, y el ahorro se mide en la iteración siguiente. Un gasto que sube sin que el hito pase es la forma clásica de retraso, y se trata como tal.
 - **Tiempo transcurrido, con sus dos relojes separados y nunca sumados.** *Tiempo de agente* es trabajo. *Tiempo de cola humana* es espera, y en este proyecto es el gate de validación de CON-015 (Infraestructura con RRHH) y la sanción de hito. El gate se acota en el Risk List como riesgo con techo de 14 días, **sin estimación y sin fecha proyectada**; su valor real se mide y se reporta aparte. Si retrasa un hito, el remedio es otra iteración.
 
-Lo que este proyecto **no** hace: no cita velocidad por iteración, no produce cifras en persona-semana, persona-mes, hora-hombre ni puntos de historia, y toda afirmación cuantitativa que no venga de un valor medido lleva `[ASSUMPTION — requires validation]`.
+**Lo que esta fase añade a la política: la superficie viva crece y el gasto la sigue.** En Inception el artefacto más releído era el Iteration Plan. En Elaboración lo son el Design Model y el Software Architecture Document: el Designer, el Database Designer, el User Interface Designer, el Implementer y el Tester los leen enteros, y un cambio en una clase de entidad se propaga a la traza, a la prueba y al código. La consecuencia de proceso no es más revisión: es que un artefacto que ningún hallazgo ni Change Request alcanza **se preserva y no se reescribe**, y que una corrección se hace en el sitio —una sección— en lugar de regenerar el documento. Reabrir un documento de esa superficie por comodidad es el gasto que esta política trata como señal.
+
+Lo que este proyecto **no** hace: no cita velocidad por iteración, no produce cifras en persona-semana, persona-mes, hora-hombre ni puntos de historia, y toda afirmación cuantitativa que no venga de un valor medido lleva `[ASSUMPTION — requires validation]`. Los datos de las fases cerradas llegan con sus dos relojes separados y se usan tal cual; ninguna cifra de una fase cerrada se convierte en velocidad de una iteración.
 
 ### Sustitutos, nunca sistemas reales
 
@@ -509,7 +511,7 @@ Todo el trabajo de construcción y de prueba se hace contra un emisor OIDC de pr
 
 ### El gate humano no se planifica como trabajo
 
-La validación contra el Keycloak y el AD reales la hacen Infraestructura con RRHH antes del cierre de Elaboration (CON-015). No aparece en el Iteration Plan ni como etapa ni como recurso, y ningún rol la espera parado: se construye y se prueba contra sustitutos mientras tanto.
+La validación contra el Keycloak y el AD reales la hacen Infraestructura con RRHH antes del cierre de Elaboration (CON-015). No aparece en el Iteration Plan ni como etapa ni como recurso, y ningún rol la espera parado: se construye y se prueba contra sustitutos mientras tanto. Su cola se acota únicamente en el Risk List (R003), con techo de 14 días, sin estimación y sin fecha proyectada.
 
 ### Idioma
 
@@ -518,17 +520,22 @@ Todo artefacto, especificación, vista y texto de interfaz se redacta en españo
 ### Dónde vive cada directriz
 
 - `docs/CONTRIBUTING.md` es el contrato de contribución: cómo se pide un cambio y con qué etiquetas, punteros a la estrategia de ramas y a la de despliegue, convenciones de código y de prueba, y qué comprueba una revisión. Este Development Case lo referencia y **no lo duplica**.
-- Las convenciones concretas de código, de prueba y de UI llegan con la arquitectura en Elaboration, de sus dueños —Software Architect, Test Manager, User Interface Designer—, y se publican en ese fichero. Un rol que las necesite antes las pide; no se inventan aquí.
-- Este Development Case enuncia sólo decisiones de proceso y adaptación.
+- Las convenciones concretas de código, de prueba y de UI **son de sus dueños y se publican en ese fichero cuando su dueño las establece**, no cuando este documento las echa en falta. En Elaboración llegó el turno del Software Architect y su contenido ya está publicado allí; lo que aún no llegue no se escribe por iniciativa de este rol.
+
+**La regla que gobierna esa publicación, y que este documento adopta a partir de esta fase.** Una convención entra en `docs/CONTRIBUTING.md` con **la sección del Software Architecture Document de la que sale, citada**, para que quien la lea pueda comprobar de dónde viene y quién la cambia. Una convención sin fuente no se escribe: sería una preferencia del Process Engineer disfrazada de regla del proyecto, y se abandonaría en la primera prisa. La consecuencia práctica es que el contrato de contribución cambia cuando cambia la arquitectura, y no antes.
 
 ### Cómo llega un cambio al proceso
 
 Un rol que encuentre una carencia del proceso abre un Change Request con `assigned:process-engineer`. Los hallazgos del Review Record que apunten a una sección de este documento se aplican en la revisión de la iteración siguiente, en el sitio, sin relato de la corrección. Una consulta de proceso se responde dentro del ciclo de la iteración; si bloquea el trabajo de un rol, se escala el mismo turno.
 
+**Un hallazgo sobre este documento no se responde con prosa.** La respuesta es una sección modificada o un hecho registrado, y la verificación la hace la lente que lo emitió releyendo el contenido persistido. Una respuesta que solo explique la decisión deja el defecto donde estaba.
+
 ### Consecuencia de proceso de los riesgos declarados
 
 - **R001** — el directorio sustituto lleva puesto y extensión vacíos desde la primera ejecución, y el caso de uso del directorio se ejerce en la prueba de arquitectura de Elaboration, no después de construir la UI.
 - **R002** — AC-004 exige que el 80 % complete un fichaje sin formación previa: los casos de prueba de cada iteración incluyen un escenario de primer uso sin instrucción previa. No hay material de formación en el alcance.
+- **R006 y R007** — su evitación ocurre en la etapa **Designer — Design Model** de esta fase, que es donde se fijan las dos formas de auditoría y la representación del instante sin ambigüedad. Una evitación que apunte a un documento o a una reunión no evita nada.
+- **R008** — un control del diseño a medida que ningún FR declare se registra en el artefacto donde vive su elemento, con su origen a la vista, antes de llegar al código; y si **añade** una capacidad en lugar de filtrar un dato que el portal ya posee, se eleva como `[SCOPE_QUESTION]` y no se implementa.
 
 ### Comprobación antes de persistir un artefacto
 
@@ -574,9 +581,9 @@ Una afirmación cuantitativa que no venga de una medición propia, del SCM o del
 
 ### Cuando una corrección deja aristas en sospecha
 
-Una corrección hecha para bien puede mover el defecto de sitio. El criterio `trace-gap` que nombra `Use-Case Model#F1` tiene esta forma: un rol corrige un artefacto, la corrección cambia lo que un elemento hace, y las aristas de traza que otro rol escribió sobre ese elemento dejan de ser ciertas sin que su dueño se entere. El defecto no está en la corrección ni en la arista: está en el intervalo entre las dos, que es trabajo que el proceso puede cerrar en el mismo turno.
+Una corrección hecha para bien puede mover el defecto de sitio. El criterio `trace-gap` que nombró `Use-Case Model#F1` tiene esta forma: un rol corrige un artefacto, la corrección cambia lo que un elemento hace, y las aristas de traza que otro rol escribió sobre ese elemento dejan de ser ciertas sin que su dueño se entere. El defecto no está en la corrección ni en la arista: está en el intervalo entre las dos, que es trabajo que el proceso puede cerrar en el mismo turno.
 
-La regla que este proyecto adopta a partir de ahí: quien cambia lo que un elemento hace recorre las aristas que apuntan a ese elemento y **declara el cambio a su dueño en el mismo turno**. Una arista que sigue siendo cierta no se toca; una que no, se marca y se nombra a quien debe confirmarla. Al cierre de la iteración no queda ninguna marcada: una arista en sospecha al cerrar la fase es un Major contra el artefacto que la declara, criterio `trace-gap`.
+La regla que este proyecto adopta a partir de ahí: quien cambia lo que un elemento hace recorre las aristas que apuntan a ese elemento y **declara el cambio a su dueño en el mismo turno**. Una arista que sigue siendo cierta no se toca; una que no, se marca y se nombra a quién debe confirmarla. Al cierre de la iteración no queda ninguna marcada: una arista en sospecha al cerrar la fase es un Major contra el artefacto que la declara, criterio `trace-gap`.
 
 ```plantuml
 @startuml
@@ -613,9 +620,11 @@ end note
 
 ### Preservar no es una afirmación sobre otro artefacto
 
-Un plan o un informe que declara **preservado** un artefacto está haciendo una afirmación sobre el ledger de hallazgos, que no le pertenece. El criterio `consumed-defect` que nombra `Iteration Plan#F2` es exactamente ese: un plan que declara preservado un artefacto que el ledger sí alcanza, y cuya consecuencia es que la iteración no asigna trabajo para cerrar lo que el ledger tiene abierto.
+Un plan o un informe que declara **preservado** un artefacto está haciendo una afirmación sobre el ledger de hallazgos, que no le pertenece. El criterio `consumed-defect` que nombró `Iteration Plan#F2` es exactamente ese: un plan que declaraba preservado un artefacto que el ledger sí alcanzaba, y cuya consecuencia era que la iteración no asignaba trabajo para cerrar lo que el ledger tenía abierto.
 
-La regla que se aplica al abrir cada iteración, y que este documento aplica a sí mismo: antes de declarar un artefacto preservado se comprueba contra el ledger, no contra la memoria de la iteración anterior. Si el ledger lo alcanza, el artefacto se evoluciona; si no lo alcanza, se declara `PRESERVED` y no se reescribe. Reabrir un artefacto que ningún hallazgo ni Change Request alcanza es trabajo perdido, y es el gasto que la política de medición de este documento trata como señal de proceso demasiado pesado.
+La regla que se aplica al abrir cada iteración, y que este documento aplica a sí mismo: antes de declarar un artefacto preservado se comprueba contra el ledger, no contra la memoria de la iteración anterior. Si el ledger lo alcanza, el artefacto se evoluciona; si no lo alcanza, se declara `PRESERVED` y no se reescribe.
+
+**Esta iteración aplicó esa regla a este mismo documento.** El Development Case lo alcanzaba un Info de la lente de negocio —la reevaluación del disparador de Glossary al abrir Elaboración— y por tanto no se declaró preservado: se evolucionó, y el compromiso que ese Info pedía está ejecutado en «Optional Artifact Triggers». Declararlo preservado habría sido exactamente el defecto que la regla prohíbe.
 
 ### Tres comprobaciones que la revisión del hito LCO añadió
 
@@ -623,8 +632,8 @@ La comprobación previa a persistir que este documento fija más arriba cubre tr
 
 | Clase de defecto | Forma que toma | Regla que la cierra |
 |---|---|---|
-| Tabla derivada que contradice su propia decisión | Una tabla de resumen, de mecanismos o de rendimiento describe un comportamiento distinto del que una decisión del mismo documento fija. Es la forma de `SAD#F5`: la fila de «Size and Performance» atribuye a la ruta de fichar una escritura que ADR-004 declara inexistente, mientras otras cuatro secciones del mismo documento la describen correctamente. | Toda tabla derivada se relee **contra la decisión, no contra el párrafo vecino**. La tabla se deriva de la decisión, nunca al revés. Una corrección que se limita a la prosa deja la tabla contradiciendo la decisión en la sección que el consumidor consulta para dimensionar. |
-| Dos versiones de la misma sección vigentes a la vez | El artefacto acumula dos roadmap, dos planes finos o dos totales de la misma cifra, cada uno con su propia justificación. Es la forma de `Iteration Plan#F2`. | Un artefacto se corrige **reescribiendo en el sitio, no añadiendo**. Al reescribir se comprueba además que ningún criterio de salida del propio artefacto quede contradicho por la versión que sobrevive: un plan que exige un roadmap de ocho iteraciones y conserva el de siete incumple su propio criterio de salida. |
+| Tabla derivada que contradice su propia decisión | Una tabla de resumen, de mecanismos o de rendimiento describe un comportamiento distinto del que una decisión del mismo documento fija. Es la forma de `Software Architecture Document#F5`: la fila de «Size and Performance» atribuía a la ruta de fichar una escritura que ADR-004 declara inexistente, mientras otras cuatro secciones del mismo documento la describían correctamente. | Toda tabla derivada se relee **contra la decisión, no contra el párrafo vecino**. La tabla se deriva de la decisión, nunca al revés. Una corrección que se limita a la prosa deja la tabla contradiciendo la decisión en la sección que el consumidor consulta para dimensionar. |
+| Dos versiones de la misma sección vigentes a la vez | El artefacto acumula dos roadmap, dos planes finos o dos totales de la misma cifra, cada uno con su propia justificación. Es la forma de `Iteration Plan#F2`. | Un artefacto se corrige **reescribiendo en el sitio, no añadiendo**. Al reescribir se comprueba además que ningún criterio de salida del propio artefacto quede contradicho por la versión que sobrevive. |
 | Justificación vencida o cita de un estado que caduca | Una frase da por pendiente algo que ya se produjo, por preservado algo que el ledger alcanza, o fija un identificador de ejecución, de commit o de PR que cambia en cada corrida. Es la forma de `Test Evaluation Summary#F1`, de `Risk List#F2` y de una de las dos claves `Iteration Plan#F2`. | Una justificación se comprueba contra el **ledger de hallazgos y el grafo de traza**, no contra la memoria de la iteración anterior; y un documento remite a **la CI o al tracker del proyecto**, nunca a un identificador de ejecución concreto. |
 
 ```plantuml
@@ -677,5 +686,68 @@ end note
 @enduml
 ```
 
-**Por qué esta regla es del proceso y no del Project Manager, del Software Architect ni del Test Manager.** La corrección de cada uno de esos defectos es de su dueño y consta donde consta; este documento no la replica ni afirma su estado. Lo que fija es la comprobación que **todo rol** aplica antes de persistir, y la razón es empírica: los tres defectos nacieron del mismo modo —una corrección verificada contra su propia prosa y no contra el artefacto que manda sobre ella— y ninguno exige una decisión de alcance. Es la clase de gasto que la política de medición de este documento trata como señal: sin esta regla, el mismo defecto se repara en una iteración y reaparece en la siguiente con otro objeto.
+**Por qué esta regla es del proceso y no del Project Manager, del Software Architect ni del Test Manager.** La corrección de cada uno de esos defectos es de su dueño y consta donde consta; este documento no la replica ni afirma su estado. Lo que fija es la comprobación que **todo rol** aplica antes de persistir, y la razón es empírica: los tres defectos nacieron del mismo modo —una corrección verificada contra su propia prosa y no contra el artefacto que manda sobre ella— y ninguno exige una decisión de alcance.
+
+### Criterios de entrada y de salida de esta iteración
+
+Los criterios son del proceso, no del plan: el Iteration Plan dice **qué** se hace en la iteración, esta sección dice **cuándo** la iteración puede abrirse y cuándo cumple. Un criterio de entrada que falle no se compensa trabajando: se escala al dueño que lo satisface.
+
+```plantuml
+@startuml
+title Criterios de entrada y de salida de la iteracion de Elaboracion (Environment)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+
+start
+partition "Entrada - comprobado antes de que trabaje ningun rol" {
+  :Development Case vigente para la fase;
+  :Linea base de Inception sancionada por el stakeholder;
+  :Sustitutos disponibles: emisor OIDC de prueba y\ndirectorio de prueba con puesto y extension vacios (CON-014);
+  :Diseno a medida presente en el repositorio como\nentrada con autoridad visual (CON-019);
+  if (falta una condicion de entrada?) then (si)
+    :No se abre la iteracion: se escala al dueno\nque la satisface en el mismo turno;
+    stop
+  else (no)
+  endif
+}
+partition "Salida - lo que la iteracion debe cumplir" {
+  if (toda disciplina activa tiene seccion de adaptacion\nen el Development Case?) then (si)
+  else (no)
+    :El Development Case no esta listo:\nse completa antes de cerrar la fase;
+  endif
+  if (todo requisito declarado alcanzado por un elemento\nque lo realiza o del que deriva?) then (si)
+  else (no)
+    :Hallazgo de traza contra el artefacto que la declara;
+  endif
+  if (queda alguna arista de traza con marca de sospecha?) then (si)
+    :Major trace-gap: la confirma su dueno\nantes de cerrar la fase;
+  else (no)
+  endif
+  if (queda un Critical o un Major abierto\nsobre cualquier artefacto?) then (si)
+    :El hito no se sanciona; el rework va\nantes de cualquier contenido nuevo;
+  else (no)
+    :La iteracion cumple sus criterios de salida;\nla sancion de avance la pide el Management Reviewer;
+  endif
+}
+stop
+
+note right
+  Un Minor no retiene el hito: se corrige en el turno
+  siguiente de su dueno y se aprueba por defecto.
+  Un Critical escala siempre al stakeholder.
+end note
+@enduml
+```
+
+**Las cuatro condiciones de entrada, y por qué cada una dejaría el trabajo sin sentido si faltara.** El Development Case desactualizado hace que los roles no sepan qué artefacto producir. La línea base sin sancionar deja el trabajo de la fase apoyado en un hito que el stakeholder no concedió. Sin sustitutos, el equipo queda esperando sistemas que no opera —y CON-014 prohíbe trabajar contra los reales—. Sin el diseño a medida, la capa visual no tiene fuente y R008 deja de ser detectable.
+
+**Las cuatro condiciones de salida, con la que corresponde a esta fase marcada.** La primera —toda disciplina activa con su sección— es la condición de salida propia de Elaboración. La segunda y la tercera son la mitad de traza que el criterio (5) del hito mide sobre el árbol, no sobre las tablas. La cuarta es la que decide si el hito se sanciona, y su dueño es el Management Reviewer.
+
+### La clase de defecto que esta fase añade: el veredicto heredado
+
+Hay una cuarta clase, y es la que la reevaluación de esta fase tenía que evitar. **Consiste en resolver una condición leyendo el veredicto de la iteración anterior en lugar de volver a medir el hecho.** Su forma concreta aquí era el disparador de Data Model: su condición es cuantitativa —más de diez entidades— y la cifra vivía en un documento que crecía entre una fase y otra. Una tabla que arrastra «tres conceptos» de Inception, cuando el Design Model ya declara doce clases de entidad, no es una decisión: es una cifra vencida con la apariencia de una decisión.
+
+La regla que lo cierra: **una condición cuantitativa se recompone sobre el artefacto persistido, y la recomposición deja escrito su recuento.** Esta iteración la aplicó a los dos disparadores de fase y al de entidades —cinco clases de entidad persistidas de doce declaradas— y deja comprometida la recompresión del recuento para la iteración siguiente en «Optional Artifact Triggers», porque es el único veredicto que el trabajo pendiente todavía puede mover.
 
