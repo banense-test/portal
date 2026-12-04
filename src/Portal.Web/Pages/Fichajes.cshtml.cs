@@ -14,18 +14,27 @@ namespace Portal.Web.Pages;
 ///
 /// El page model NO sella el instante ni genera la clave: los recibe del script
 /// de la pagina, que es el que esta en el puesto del empleado. Es CON-021 y
-/// ADR-003 vistos desde la capa visual, y es la razon por la que FicharAsync los
-/// pide como parametros.
+/// ADR-003 vistos desde la capa visual.
+///
+/// Las horas se rinden AQUI y no en la vista: la conversion a Europe/Madrid
+/// ocurre en dos sitios —al renderizar y al escribir el CSV— y una pagina que
+/// llamara a la calculadora seria el tercer sitio que 4.5 prohibe
+/// (Implementation Model#F7).
 /// </summary>
 public sealed class FichajesModel : PageModel
 {
+    private const string FormatoDeHora = "HH:mm";
+    private const string FormatoDeFecha = "dd/MM/yyyy";
+
     private readonly IRegistroDeFichajes _fichajes;
     private readonly ISesionDeUsuario _sesion;
+    private readonly TimeZoneInfo _zona;
 
-    public FichajesModel(IRegistroDeFichajes fichajes, ISesionDeUsuario sesion)
+    public FichajesModel(IRegistroDeFichajes fichajes, ISesionDeUsuario sesion, TimeZoneInfo zona)
     {
         _fichajes = fichajes;
         _sesion = sesion;
+        _zona = zona;
     }
 
     public DiaDeFichaje Dia { get; private set; } = new(DateOnly.MinValue, null, null, EstadoDelDia.SinMarcas, null);
@@ -34,6 +43,26 @@ public sealed class FichajesModel : PageModel
 
     /// <summary>El tipo que el boton ofrece, o null si el dia ya tiene las dos marcas.</summary>
     public TipoDeMarca? TipoDelBoton => ValidadorDeSecuencia.TipoEsperado(Dia);
+
+    /// <summary>El texto del boton, decidido por el servidor al renderizar.</summary>
+    public string TextoDelBoton => TipoDelBoton == TipoDeMarca.Entrada ? "Fichar Entrada" : "Fichar Salida";
+
+    /// <summary>La clase del boton en sus dos estados: verde al entrar, rojo al salir.</summary>
+    public string ClaseDelBoton => TipoDelBoton == TipoDeMarca.Entrada ? "btn btn-in" : "btn btn-out";
+
+    /// <summary>
+    /// El historico ya formateado. Es la mitad visual de la conversion: el dia y
+    /// las dos horas llegan resueltos y la vista no toca un instante.
+    /// </summary>
+    public IReadOnlyList<FilaDeHistorico> Filas { get; private set; } = [];
+
+    public string EstadoDelDiaTexto => Dia.Estado switch
+    {
+        EstadoDelDia.Completo => "Completo",
+        EstadoDelDia.Corregido => "Corregido por RRHH",
+        EstadoDelDia.EnProgreso => "En progreso",
+        _ => "Sin fichajes"
+    };
 
     [TempData]
     public string? Confirmacion { get; set; }
@@ -46,6 +75,7 @@ public sealed class FichajesModel : PageModel
         var empleado = await _sesion.SujetoActualAsync(ct);
         Dia = await _fichajes.EstadoDelDiaAsync(empleado, ct);
         Historico = await _fichajes.MesEnCursoAsync(empleado, ct);
+        Filas = Historico.Select(APresentar).ToList();
         return Page();
     }
 
@@ -72,8 +102,8 @@ public sealed class FichajesModel : PageModel
         {
             var resultado = await _fichajes.FicharAsync(empleado, tipo, instantePulsado.Value, clave.Value, ct);
 
-            var hora = CalculadoraDePeriodo.AHoraLocal(resultado.Marca.InstantePulsacion, ZonaDeMadrid.Resolver())
-                .ToString("HH:mm");
+            var hora = CalculadoraDePeriodo.AHoraLocal(resultado.Marca.InstantePulsacion, _zona)
+                .ToString(FormatoDeHora);
 
             Confirmacion = tipo == TipoDeMarca.Entrada
                 ? $"Entrada registrada a las {hora}."
@@ -88,4 +118,28 @@ public sealed class FichajesModel : PageModel
 
         return RedirectToPage();
     }
+
+    /// <summary>Un dia del historico con su fecha y sus dos horas ya rendidas.</summary>
+    public sealed record FilaDeHistorico(string Fecha, string Entrada, string Salida, string Estado);
+
+    private FilaDeHistorico APresentar(DiaDeFichaje dia) =>
+        new(
+            dia.FechaLocal.ToString(FormatoDeFecha),
+            Hora(dia.Entrada),
+            Hora(dia.Salida),
+            dia.Estado switch
+            {
+                EstadoDelDia.Completo => "Completo",
+                EstadoDelDia.Corregido => "Corregido",
+                EstadoDelDia.EnProgreso => "En progreso",
+                _ => "Sin fichajes"
+            });
+
+    /// <summary>
+    /// La ausencia de marca se rinde como raya y no como cadena vacia: la
+    /// distincion entre «no hay marca» y «hay una marca vacia» importa (SS-U-08).
+    /// </summary>
+    private string Hora(MarcaDeFichaje? marca) => marca is null
+        ? "—"
+        : CalculadoraDePeriodo.AHoraLocal(marca.InstantePulsacion, _zona).ToString(FormatoDeHora);
 }

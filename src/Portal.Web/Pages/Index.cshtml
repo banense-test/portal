@@ -1,19 +1,20 @@
 @page
 @model Portal.Web.Pages.IndexModel
 @{
-    ViewData["Title"] = "Portal del Empleado";
+    ViewData["Title"] = "Inicio";
 }
 
-<section class="portada">
-    <h1>Portal del Empleado</h1>
-    <p class="entrada">Fichaje, noticias y directorio de Cuba Corp.</p>
+<h1 class="page">Portal del Empleado</h1>
+<p class="sub">Fichaje, noticias y directorio de Cuba Corp.</p>
 
-    <nav class="cascada" aria-label="Navegacion principal">
-        <a asp-page="/Fichajes">Fichajes</a>
-        <a asp-page="/Directorio">Directorio</a>
-    </nav>
+<div class="card">
+    <div class="hd"><h2>Que puedes hacer</h2></div>
+    <div class="bd">
+        <p><a asp-page="/Fichajes">Fichar entrada o salida</a> y consultar tu mes en curso.</p>
+        <p><a asp-page="/Directorio">Buscar un companero</a> por nombre, departamento u oficina.</p>
 
-    @* Las secciones de noticias llegan en su iteracion (UC-002, UC-005 a UC-007).
-       No se dibuja una entrada que lleve a una pagina que todavia no existe: un
-       enlace roto se lee como un fallo de carga. *@
-</section>
+        @* Las secciones de noticias llegan en su iteracion (UC-002, UC-005 a UC-007):
+           el modulo COMP-005 y su clase de dominio ya existen, la capa visual no.
+           No se dibuja una entrada que lleve a una pagina que todavia no existe. *@
+    </div>
+</div>

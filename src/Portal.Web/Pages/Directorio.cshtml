@@ -4,96 +4,86 @@
     ViewData["Title"] = "Directorio";
 }
 
-<section class="directorio">
-    <h1>Directorio</h1>
+<h1 class="page">Directorio de empleados</h1>
+<p class="sub">Los datos corporativos se leen de Active Directory al cargar la pagina.</p>
 
-    @if (!string.IsNullOrEmpty(Model.Confirmacion))
-    {
-        <p class="confirmacion" role="status">@Model.Confirmacion</p>
-    }
+@if (!string.IsNullOrEmpty(Model.Confirmacion))
+{
+    <p class="confirmacion" role="status">@Model.Confirmacion</p>
+}
 
-    <form method="get" class="filtros" aria-label="Buscar companeros">
-        <label>Nombre <input type="text" name="nombre" value="@Model.Criterio.Nombre" /></label>
-        <label>Departamento <input type="text" name="departamento" value="@Model.Criterio.Departamento" /></label>
-        <label>Oficina <input type="text" name="oficina" value="@Model.Criterio.Oficina" /></label>
-        @if (Model.PuedeEditarCategoria)
+@if (!string.IsNullOrEmpty(Model.Aviso))
+{
+    <p class="aviso" role="alert">@Model.Aviso</p>
+}
+
+<form method="get" class="search">
+    <input type="search" name="nombre" value="@Model.Criterio.Nombre" placeholder="Buscar por nombre..." aria-label="Buscar por nombre" />
+    <input type="text" name="departamento" value="@Model.Criterio.Departamento" placeholder="Departamento" aria-label="Departamento" />
+    <input type="text" name="oficina" value="@Model.Criterio.Oficina" placeholder="Oficina" aria-label="Oficina" />
+    <select name="categoria" aria-label="Categoria del trabajador">
+        <option value="" selected="@(Model.Criterio.Categoria is null)">Todas las categorias</option>
+        @foreach (var categoria in Model.Categorias)
         {
-            @* Cuarto control del diseno obligatorio. Filtra sobre la categoria, que el
-               portal posee por FR-010, y no sobre un atributo mas de AD (CON-019). *@
-            <label>
-                Categoria
-                <select name="categoria">
-                    <option value="">Todas</option>
-                    @foreach (var c in Model.Categorias)
-                    {
-                        <option value="@((int)c)" selected="@(Model.Criterio.Categoria == c)">@c</option>
-                    }
-                </select>
-            </label>
+            <option value="@categoria" selected="@(Model.Criterio.Categoria == categoria)">@DirectorioModel.TextoDeCategoria(categoria)</option>
         }
-        <button type="submit" class="boton-primario">Buscar</button>
-    </form>
+    </select>
+    <button type="submit" class="btn btn-primary">Buscar</button>
+</form>
 
-    @if (Model.Resultado.Estado == Portal.Contracts.EstadoDelDirectorio.Indisponible)
-    {
-        @* Estado vacio por RED, con su accion propia. NO es el mismo texto que
-           «sin coincidencias»: fundirlos hace fallar AC-003 por una razon que no
-           esta en la pantalla (SS-U-13, SS-R-03). *@
-        <div class="estado-vacio red" role="alert">
-            <p>El directorio no esta disponible ahora mismo.</p>
-            <a asp-page="/Directorio">Reintentar</a>
-        </div>
-    }
-    else if (Model.Resultado.Fichas.Count == 0)
-    {
-        @* Estado vacio por AUSENCIA REAL, con la accion que lo resuelve. *@
-        <div class="estado-vacio sin-resultados">
-            <p>No hay companeros que coincidan con la busqueda.</p>
-            <a asp-page="/Directorio">Ver todos</a>
-        </div>
-    }
-    else
-    {
-        <ul class="fichas">
-            @foreach (var ficha in Model.Resultado.Fichas)
-            {
-                <li class="ficha-empleado">
-                    <p class="nombre">@ficha.Nombre</p>
-                    @* Un atributo que AD devuelve vacio se pinta con una raya y la
-                       PERSONA NO SE OMITE (SS-U-08). R001 se manifiesta aqui: es un
-                       hueco en pantalla, no un companero que desaparece. *@
-                    <dl>
-                        <dt>Puesto</dt><dd>@Mostrar(ficha.Puesto)</dd>
-                        <dt>Departamento</dt><dd>@Mostrar(ficha.Departamento)</dd>
-                        <dt>Oficina</dt><dd>@Mostrar(ficha.Oficina)</dd>
-                        <dt>Email</dt><dd>@Mostrar(ficha.Email)</dd>
-                        <dt>Extension</dt><dd>@Mostrar(ficha.Extension)</dd>
-                        <dt>Categoria</dt><dd>@(ficha.Categoria?.ToString() ?? "—")</dd>
-                    </dl>
+@if (Model.Resultado.Estado == Portal.Contracts.EstadoDelDirectorio.Indisponible)
+{
+    @* Estado vacio por red caida: ofrece reintentar y NO dice «no hay
+       companeros». Son dos estados distintos y no pueden compartir apariencia
+       (SS-U-13, SS-R-03). *@
+    <p class="estado-vacio sin-red">
+        El directorio no responde en este momento. <a asp-page="/Directorio">Reintentar</a>
+    </p>
+}
+else if (Model.Resultado.Fichas.Count == 0)
+{
+    <p class="estado-vacio">
+        Ningun companero coincide con ese criterio. <a asp-page="/Directorio">Quitar el criterio</a>
+    </p>
+}
+else
+{
+    <div class="people">
+        @foreach (var ficha in Model.Resultado.Fichas)
+        {
+            <div class="person">
+                <div class="who">
+                    <span class="avatar" aria-hidden="true">@DirectorioModel.Iniciales(ficha.Nombre)</span>
+                    <div>
+                        <div class="name">@ficha.Nombre</div>
+                        <div class="role">@(ficha.Puesto ?? "Puesto sin asignar")</div>
+                    </div>
+                </div>
 
-                    @if (Model.PuedeEditarCategoria)
-                    {
-                        <form method="post" asp-page-handler="Categoria" class="categoria">
-                            <input type="hidden" name="empleado" value="@ficha.Identificador" />
-                            <label>
-                                Categoria del trabajador
-                                <select name="categoria">
-                                    <option value="" selected="@(ficha.Categoria is null)">Sin categoria</option>
-                                    @foreach (var c in Model.Categorias)
-                                    {
-                                        <option value="@((int)c)" selected="@(ficha.Categoria == c)">@c</option>
-                                    }
-                                </select>
-                            </label>
-                            <button type="submit">Guardar</button>
-                        </form>
-                    }
-                </li>
-            }
-        </ul>
-    }
-</section>
+                <div class="field"><span class="k">Departamento</span><span>@(ficha.Departamento ?? "—")</span></div>
+                <div class="field"><span class="k">Oficina</span><span>@(ficha.Oficina ?? "—")</span></div>
+                <div class="field"><span class="k">Email</span><span>@(ficha.Email ?? "—")</span></div>
+                <div class="field"><span class="k">Extension</span><span>@(ficha.Extension ?? "—")</span></div>
+                <div class="field"><span class="k">Categoria</span><span>@DirectorioModel.TextoDeCategoria(ficha.Categoria)</span></div>
 
-@functions {
-    private static string Mostrar(string? valor) => string.IsNullOrWhiteSpace(valor) ? "—" : valor;
+                @if (Model.PuedeEditarCategoria)
+                {
+                    @* UC-010: la unica escritura del portal sobre una persona, y RRHH
+                       la hace desde esta misma pantalla. La mitad visual de SS-F-02
+                       oculta el control; la otra mitad la hace el servicio. *@
+                    <form method="post" asp-page-handler="Categoria">
+                        <input type="hidden" name="empleado" value="@ficha.Identificador.Valor" />
+                        <select name="categoria" aria-label="Asignar categoria a @ficha.Nombre">
+                            <option value="" selected="@(ficha.Categoria is null)">Sin categoria</option>
+                            @foreach (var categoria in Model.Categorias)
+                            {
+                                <option value="@categoria" selected="@(ficha.Categoria == categoria)">@DirectorioModel.TextoDeCategoria(categoria)</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-ghost">Guardar categoria</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
 }
