@@ -1,6 +1,6 @@
 ## Document Control
 - **Phase:** Elaboración
-- **Status:** Plan vigente — un único roadmap de nueve iteraciones con la fase de Construction baselined, un único plan fino (Elaboration iteración 2, trece ítems) y una única numeración compartida por el diagrama y la tabla; una sola lista de seis criterios de salida de LCA con dueño y evidencia; el gasto se pronostica desde el actual medido de Elaboration It-1
+- **Status:** Plan vigente — un único roadmap de nueve iteraciones con la fase de Construction baselined, un único plan fino (Elaboration iteración 2, **quince ítems**) y una única numeración compartida por el diagrama y la tabla; **una sola lista de seis criterios de salida de LCA** con dueño, ítem del plan y evidencia, que es la única del proyecto; el gasto se pronostica desde el actual medido de Elaboration It-1
 - **Milestone Target:** LCA — no alcanzado; el veredicto es del ReviewCoordinator y este plan no lo declara
 - **Actual del que se pronostica:** Elaboration iteración 1 — 96 735 222 tokens y 2:23:15 de trabajo de agente, con 12:06:51 de cola del stakeholder, reportados aparte y nunca sumados
 
