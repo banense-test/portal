@@ -62,6 +62,18 @@
 
 **Lo que ha cambiado en el catálogo de bloqueos respecto de la iteración anterior.** `TC-004` a `TC-008` pasan a Pass porque la cola de reintento existe y está probada; `TC-013`, `TC-026`, `TC-051`, `TC-052` y `TC-057` pasan de Blocked o de Fail a Pass con su caso; y los dieciséis casos de noticias dejan de ser «no ejecutables en esta fase» para ser Blocked, porque el módulo que les faltaba ya está. Ningún caso ha cambiado de dueño ni de punto de observación.
 
+### Qué verifica este catálogo, y qué no
+
+**Verifica** que cada rama del diagrama de actividad de los diez casos de uso del Use-Case Model tiene al menos un caso de prueba, incluidos los desenlaces que no son errores —un mes sin fichajes, un directorio con un atributo vacío, un reintento que devuelve la marca ya guardada—. Cada caso enuncia la falla plausible que intenta demostrar: el catálogo es adversarial por construcción, y un caso sin falla nombrada no entra.
+
+**No verifica** el producto terminado. De los cinco criterios de aceptación, ninguno se ha ejercido por completo: `AC-005` tiene sus cuatro propiedades ejercidas con sustitutos y le falta la recarga del navegador; `AC-001` tiene la mitad de dominio y le falta la observación con persona; `AC-002`, `AC-003` y `AC-004` no se han ejercido. El catálogo declara qué caso ejerce cada criterio y con qué evidencia, y el veredicto del criterio es del Test Evaluation Summary.
+
+**No declara cobertura ejecutada.** De los 65 casos, 29 tienen veredicto emitido —26 Pass y 3 Fail— y los otros 36 están Blocked o diseñados. Presentar el recuento de Pass como cobertura del catálogo sería contar como verificado lo que solo se ha mirado de cerca: la tasa de éxito sobre los 29 ejecutados —26 de 29— se puede calcular, pero no dice nada sobre el producto, dice cuántas de las fallas que el catálogo persigue se observaron ausentes en los casos que se pudieron correr.
+
+**No fija umbrales nuevos.** Los cuatro umbrales que usa —3 s de carga, 1 s de fichar, 10 s de localizar el dato, y el techo de 5 minutos del reintento— son los que declaran NFR-001, AC-003 y CON-022. Donde el requisito no declara cifra —la exportación (SS-P-04), la capa visual (SS-U-15)— el caso lo dice y no hereda un umbral de otro requisito.
+
+**No confunde una suite verde con un canal cerrado.** `TC-060` y `TC-065` están escritos, citan su requisito y declaran su resultado esperado; los dos fallan. Una suite puede estar verde porque el fixture que provoca la falla no se ha construido, y esa es la razón por la que este documento nombra para cada caso el fixture que lo ejerce en `## Test Data`, incluidos los seis que faltan.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
