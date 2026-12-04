@@ -1349,6 +1349,8 @@ La fila de atomicidad de arriba dice «cinco» y esta tabla dice cuáles son. NF
 
 Cada subsistema realiza el caso de uso cuyo comportamiento de dominio lleva, y deriva de la restricción declarada que lo justifica. COMP-001 y COMP-002 no realizan ningún caso de uso por sí mismos: presentan y autentican los de los demás subsistemas, y su razón de existir está en las restricciones que citan.
 
+**Las aristas no cambian en Elaboration y esa es la prueba de la arquitectura.** Ningún subsistema nuevo, ningún subsistema retirado, ninguna realización movida. Lo que Elaboration añade no son elementos sino contratos: las cinco interfaces con sus operaciones, los ocho módulos de la vista de implementación, los dos índices únicos y las dos entidades de auditoría. Todo eso detalla los seis elementos que ya estaban trazados; nada de eso es un elemento que necesite fila propia.
+
 ### NFR-002 — qué mitad de la ventana de servicio responde la arquitectura
 
 NFR-002 es el único requisito declarado que no se realiza desde un solo subsistema, y por eso lleva dos aristas y esta nota en lugar de una fila muda.
@@ -1359,4 +1361,24 @@ NFR-002 es el único requisito declarado que no se realiza desde un solo subsist
 | Que una caída del proceso del portal a mitad de una operación no pierda lo confirmado, no duplique un fichaje ni deje un rastro a medias | La arquitectura, en dos propiedades que sí son suyas | COMP-001 y COMP-006, más la idempotencia de COMP-004 (ADR-003) |
 
 **COMP-001** responde por la mitad que se puede observar: el portal es una aplicación sin estado entre peticiones, sin planificador y sin proceso en segundo plano, de modo que un reinicio del servidor de aplicaciones no tiene estado propio que perder y no altera la marca de tiempo de ninguna pulsación pendiente. **COMP-006** responde por la otra: la acción auditada y su rastro se escriben en la misma transacción, así que una caída entre las dos escrituras no puede producir una acción sin rastro ni un rastro sin acción (SS-R-08). Ni una arista ni la otra prometen un objetivo de recuperación ni un nivel de redundancia, porque NFR-002 no los declara y una cifra aquí sería inventada.
+
+### Los dos riesgos que esta iteración retira, y cómo
+
+| Riesgo | Qué lo retira | Dónde, verificable |
+|---|---|---|
+| R006 — un molde único de auditoría iguala los dos grupos de campos | Dos entidades distintas en la vista de datos y dos operaciones distintas en la interfaz «Auditoria»; una sola operación con campos opcionales no compila contra el rastro correcto | Vista de datos, `RegistroDeAccion` y `RegistroDeCorreccionDeFichaje`; interfaz «Auditoria» de la vista lógica |
+| R007 — la hora local repetida de octubre deja una marca ambigua | El instante se persiste como `timestamptz` y se rinde en Europe/Madrid solo al mostrar y al escribir el CSV | Vista de datos, `MarcaDeFichaje.instantePulsacion`; mecanismo «Instante sin ambigüedad» |
+
+**Los dos se retiran por decisión estructural, no por prueba empírica, y por eso no disparan el Architectural Proof-of-Concept.** Una entidad de dos columnas y un tipo de dato son propiedades que se leen en el esquema y se comprueban en revisión; ninguna necesita un prototipo ejecutable para saber si está en pie. Los dos siguen siendo del Designer en la etapa de Design Model —es él quien escribe el modelo y las migraciones—, y esta arquitectura es la que le fija lo que no puede cambiar.
+
+### Los riesgos que esta iteración NO retira, y quién los sigue
+
+| Riesgo | Por qué la arquitectura no lo retira | Quién lo trata, y con qué |
+|---|---|---|
+| R001 — atributos LDAP incompletos en las 3 oficinas | La arquitectura solo garantiza que el hueco se muestre vacío y que la entrada no se oculte (SS-U-08); la cobertura real de AD no la controla el equipo | El Implementer, contra el directorio de prueba con puesto y extensión vacíos desde la primera ejecución (CON-014, SS-S-06) |
+| R002 — adopción del fichaje digital | La arquitectura no gobierna la conducta de 200 personas | El Test Manager, con el escenario de primer uso sin instrucción (SS-U-10); la comunicación es de STK-001 |
+| R003 — cola del gate humano de validación | Es el reloj de una validación humana antes de que cierre Elaboration | El Project Manager, con el techo de 14 días del Risk List; la contingencia es otra iteración |
+| R004 — divergencia entre el sustituto y el AD real | La arquitectura reduce el coste de la divergencia a un cambio de configuración en un solo módulo; no puede impedir que exista | El Implementer, con los siete valores de configuración de la vista de despliegue; la validación de CON-015 lo detecta |
+| R005 — reloj de puesto desviado | El instante se sella en el clic y el reintento lo conserva; el desvío es del puesto | El Test Manager, con el escenario de reloj desviado; la contingencia es UC-009 con su rastro |
+| R008 — controles del diseño sin FR declarado | La arquitectura garantiza que un control del diseño no obligue a un subsistema de dominio a depender de la capa visual; qué control trae el diseño lo dice el fichero | El User Interface Designer, que ya registró el cuarto control del directorio en el Use-Case Model |
 
