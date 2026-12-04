@@ -1414,9 +1414,11 @@ end note
 **La segunda escritura que UC-010 gana antes de la transacción.** `AsignarCategoriaAsync` resuelve el identificador contra `INT-011` **antes** de abrir la unidad de trabajo, y el rechazo ocurre fuera de ella. No es una lectura redundante con la que hizo la pantalla al listar: el contrato de subsistema es alcanzable sin pasar por la pantalla, y una categoría escrita para un identificador que AD no resuelve dejaría en `registros_de_accion` un rastro de un acto sobre nadie. La comprobación usa el puerto que la clase ya tiene y no añade ni contrato ni nivel.
 
 ## Design Packages and Classes
-Las clases de la capa visual y su frontera con los cinco subsistemas. `COMP-001 Portal Web` es el único elemento que conoce HTML, el diseño a medida y el estado de la pantalla; ningún subsistema depende de él (regla de dependencia 1 del Software Architecture Document). Las páginas son Razor Pages — sin router de cliente y sin framework de cliente (CON-002) —, y solo la cola de reintento del fichaje es un script a nivel de página, que `CON-002` admite expresamente porque la página necesita uno para `FR-011`.
+**La cadena de mecanismos queda cerrada hasta el motor declarado.** El mecanismo de análisis es «el portal necesita conservar marcas, noticias, categorías y rastro entre reinicios». El mecanismo de diseño es un repositorio sobre un modelo relacional normalizado, con transacción explícita por operación auditada y dos restricciones de unicidad que arbitran en la base y no en el proceso. El mecanismo de implementación es **PostgreSQL 18** (`CON-003`), última versión mayor fijada con el parche flotante, instalada por Infraestructura sobre el parque de Windows Server interno (`CON-007`, `CON-017`). El motor lo declaró el stakeholder, así que el nivel de implementación se nombra; ningún elemento de estos bloques depende de una versión menor.
 
-**Los nombres de clase de esta sección son de trabajo, no identificadores.** La familia `CLS-NNN` la asigna el Designer al detallar estas clases en su Design Model, y esta sección no la anticipa: un identificador compuesto aquí sería una clave que ningún árbol de traza reconoce. Lo que sí es definitivo es el reparto de responsabilidades entre página, *page model*, vista parcial y script, y la frontera con los subsistemas.
+**Convención de nombres, que es lo único que el Implementer necesita para no elegir.** Tablas y columnas en `snake_case`, en español. `noticias` conserva el plural del dominio; el resto de tablas nombra el tipo persistido. Toda referencia a una persona lleva el sufijo `_id_ad`, porque ese valor es de AD y nunca una clave ajena local. Claves primarias `id`; restricciones con prefijo `UQ_`, `UQX_`, `IX_`, `CK_` y `FK_` y un nombre que dice qué garantizan. Un solo esquema, `portal`, y ningún prefijo de esquema en el nombre de la tabla.
+
+**Estos bloques no declaran la familia `TBL-NNN`.** Esa familia pertenece al Data Model, que el Development Case no tiene disparado en este proyecto; una etiqueta acuñada aquí no la reconocería ningún árbol de traza. Los cinco tipos persistidos se nombran por su clase de diseño `CLS-NNN` —que las filas de trazabilidad de este documento ya declaran— y por su nombre físico de tabla.
 
 ### Mapeo objeto-relacional por tipo persistido
 
@@ -1435,6 +1437,77 @@ Las clases de la capa visual y su frontera con los cinco subsistemas. `COMP-001 
 **La identidad de `CLS-047` es el caso que se aparta del resto y tiene motivo.** Las otras cuatro tablas llevan `uuid` porque su identidad la crea el portal. La categoría del trabajador no crea identidad: la persona ya existe en AD y `CON-012` prohíbe cualquier otra cosa sobre ella. Un `id` sustituto añadiría una columna que unir en cada búsqueda del directorio y obligaría a un índice único sobre `empleado_id_ad` para impedir duplicados — la misma clave con un índice de más.
 
 **Sin carga diferida, sin `Include`, sin colecciones de navegación.** Las cinco entidades no declaran propiedades de navegación entre sí: `CLS-030` configura las relaciones y los repositorios devuelven lo que la operación necesita. La razón está en `NFR-002`: el portal no mantiene estado entre peticiones y usa un contexto por petición que se descarta al terminar. Una carga diferida activada dispararía consultas fuera de la transacción y, en la ruta de `CorregirAsync`, podría escribir el rastro por una segunda conexión y romper `SS-R-08` sin que ninguna prueba de camino feliz lo delatara.
+
+### Política de conexión, concurrencia y aislamiento
+
+```plantuml
+@startuml
+title Politica de conexion, concurrencia y aislamiento - que garantiza cada decision y que requisito la obliga (NFR-002, SS-R-08, ADR-003)
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam componentStyle rectangle
+skinparam componentBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Peticion HTTP - una por operacion" {
+  component "CLS-030 ContextoDelPortal\nuna instancia por peticion\nse descarta al terminar" as CTX
+  component "CLS-031 UnidadDeTrabajo\nuna transaccion por operacion auditada" as UDT
+}
+
+package "Agrupacion de conexiones - la unica salida hacia PostgreSQL" {
+  component "Grupo de conexiones\nNpgsql, residente en el proceso" as POOL
+  component "PostgreSQL 18\ninstalado por Infraestructura" as PG
+}
+
+package "Propiedades que el esquema ya garantiza sin bloquear al lector" {
+  component "UQ clave_idempotencia\ny UQ dia y tipo" as UQ
+  component "UQX destacada\nWHERE destacada" as UQX
+}
+
+CTX --> UDT
+UDT --> POOL
+POOL --> PG
+UQ ..> PG : arbitra en la base,\nno en el proceso
+UQX ..> PG : arbitra el banner\nsin bloquear la lectura
+
+note right of CTX
+  Sin instancia compartida entre peticiones.
+  El contexto vive lo que la peticion: no hay
+  estado de sesion que invalidar, de modo que una
+  pestana abierta no ve datos de otra (NFR-002).
+end note
+
+note right of UDT
+  Nivel de aislamiento Read Committed, el
+  predeterminado de PostgreSQL. No se sube: las
+  dos carreras que importan —el reintento y el
+  segundo banner— las resuelve una restriccion de
+  unicidad y no un bloqueo, que es lo que mantiene
+  el fichaje por debajo del segundo
+  (SS-P-02, ADR-003).
+end note
+
+note bottom of POOL
+  Grupo acotado y ninguna conexion de larga vida
+  abierta por un rol de agente: una conexion que
+  se abre fuera de una peticion sobrevive al
+  despliegue y mantiene bloqueado el esquema.
+end note
+@enduml
+```
+
+| Decisión | Valor | Requisito que la obliga | Qué se rompe con el otro valor |
+|---|---|---|---|
+| Alcance del contexto | Una instancia por petición, descartada al terminar | `NFR-002` — sin estado entre peticiones y sin ventana fuera de horario para reiniciar | Un contexto compartido sirve datos de una petición en otra y una pestaña abierta ve marcas ajenas |
+| Transacción | Una por operación auditada, abierta por el subsistema de dominio | `SS-R-08` — acción y rastro en la misma transacción | Con una transacción por repositorio, la segunda escritura puede fallar y dejar el acto sin rastro |
+| Nivel de aislamiento | `Read Committed` (predeterminado) | `SS-P-02` — el fichaje responde en menos de un segundo | `Serializable` convertiría un doble clic en un fallo por serialización en la operación con umbral de un segundo |
+| Arbitraje de la carrera del reintento | Restricción de unicidad, no bloqueo de aplicación | `ADR-003`, `AC-005` | Un bloqueo en proceso no sobrevive al reinicio que el corte de red puede provocar |
+| Arbitraje de la carrera del banner | Índice único parcial, no bloqueo de aplicación | `ADR-006`, `SS-U-09` | Con un bloqueo, dos administradores en dos servidores dejarían dos banderas |
+| Conexiones | Grupo acotado del proceso; ninguna conexión de agente de larga vida | `NFR-002`, `CON-017` | Una conexión abierta por un rol de agente sobrevive al despliegue y bloquea el esquema |
+
+**Por qué no se sube el nivel de aislamiento.** Las dos únicas carreras del sistema están identificadas y las resuelve el esquema: la clave de idempotencia para el reintento y el índice parcial para el banner. Subir a `Serializable` haría que el doble clic —que es justo el caso frecuente— pudiera abortar por conflicto de serialización, obligando a un reintento en la operación que tiene un umbral de un segundo. La restricción de unicidad es el mecanismo correcto porque arbitra en la base, sobrevive al reinicio y no cuesta una espera.
+
+**Por qué no hay bloqueo optimista con columna de versión.** No hay dos actores que editen la misma fila. Una noticia la edita RRHH, y el caso de dos administradores simultáneos ya lo arbitra el índice parcial sobre la bandera; un `rowversion` añadiría una columna y una comprobación en cada escritura para un conflicto que el alcance no declara. La consecuencia se asume: si dos administradores editan la misma noticia a la vez, gana la última escritura y el rastro conserva las dos ediciones, que es lo que `FR-006` pide del rastro.
 
 ## Boundary Classes and Navigation Map
 Las clases frontera del portal, la guarda de cada transición y los flujos de interacción de los casos de uso que el Use-Case Model declara arquitectónicamente significativos, más el editorial, que es donde vive el rastro de `NFR-003`. Cada destino y cada transición traza a un paso de un caso de uso; ningún destino existe porque una intranet «lo suele tener». Los patrones de interfaz de esta sección son el contrato que el Designer detalla, el Implementer construye y el Technical Writer documenta.
