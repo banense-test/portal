@@ -1,7 +1,9 @@
 ## Document Control
-- **Phase:** Inception
-- **Status:** Registro vivo de riesgos — ocho riesgos clasificados, cuatro con la aceptación del stakeholder; escala de magnitud tomada de la línea base IARI y sin total de iteraciones citado; el hito LCO no se declara alcanzado
-- **Milestone Target:** LCO — no alcanzado; el veredicto de la re-sanción es del ReviewCoordinator
+- **Phase:** Elaboración
+- **Status:** Registro vivo — diez riesgos con identificador, seis vigentes de magnitud Significant y dos Moderate, y dos Moderate retirados con la sección del artefacto que eliminó su causa; escala de magnitud tomada de la línea base IARI; el hito LCA no se declara alcanzado
+- **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito
+- **Aceptación de riesgos:** concedida por adelantado por STK-001 y citada en «Risk Mitigation and Contingency»; cubre los riesgos Significant aceptados y **no** cubre los que el equipo evita
+
 ## Risk Classification
 La escala es la de **magnitud de riesgo de la línea base IARI** — la tabla de probabilidad 1–5, impacto 1–5 y banda por exposición que el proceso define, y no una escala propia de este documento. Este documento no define ninguna escala: la reproduce para que la clasificación se pueda auditar sin abrir otra fuente, y la magnitud de un riesgo **es** la banda en la que cae su exposición (probabilidad × impacto); no se elige.
 
