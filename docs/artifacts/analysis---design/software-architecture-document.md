@@ -1009,7 +1009,7 @@ En Inception esta vista era una tabla de subsistema a área y una lista de cuatr
 
 ```plantuml
 @startuml
-title Vista de implementacion — mapa de modulos, direccion de las dependencias y las cuatro reglas que una revision de codigo comprueba
+title Vista de implementacion — mapa de modulos, direccion de las dependencias y las cinco reglas que una revision de codigo comprueba
 
 skinparam componentStyle rectangle
 skinparam shadowing false
@@ -1119,7 +1119,7 @@ end note
 | `Portal.Clockings` | COMP-004 | `Portal.Contracts`, `Portal.Persistence` | COMP-001, COMP-003, COMP-005 | Encapsula CON-021 y CON-022: nadie más sabe qué es un fichaje abierto |
 | `Portal.News` | COMP-005 | `Portal.Contracts`, `Portal.Persistence` | COMP-001, COMP-003, COMP-004 | Encapsula el ciclo editorial y la bandera de destacado |
 | `Portal.Audit` | COMP-006 | `Portal.Contracts`, `Portal.Persistence` | Todo módulo de dominio | Regla 4: si dependiera de un dominio, cada uno se auditaría a su manera |
-| `Portal.Persistence` | La frontera de persistencia | `Portal.Contracts` | `Portal.Web`, cualquier módulo de dominio | Regla 4: el único que abre conexión |
+| `Portal.Persistence` | La frontera de persistencia | `Portal.Contracts` | `Portal.Web`, cualquier módulo de dominio | Regla 4: el único que abre una conexión |
 | `Portal.Tests` | Pruebas | Todos los módulos | Nada productivo depende de él | Un proyecto de prueba por subsistema |
 
 **Cinco reglas que una revisión de código comprueba sin leer el diseño.** (1) Ningún fichero de `Portal.Web` es importado por un módulo de dominio — y el grafo de proyecto lo impide. (2) Solo `Portal.Identity` referencia un claim del token. (3) Solo `Portal.Directory` nombra un atributo de AD. (4) Solo `Portal.Persistence` abre una conexión. (5) Ningún módulo referencia una clase concreta de otro: solo `Portal.Contracts`.
@@ -1127,6 +1127,65 @@ end note
 **Lo que esta vista no fija, y a quién pertenece.** El fichero de solución concreto, los flujos de CI y la disposición de los ficheros dentro de cada módulo los fija el Integrator al levantar el entorno de build. Esta vista fija el número de módulos, su correspondencia uno a uno con los subsistemas y la dirección de las dependencias — que es la parte que condiciona el diseño y que ningún rol posterior puede cambiar sin reabrir la arquitectura.
 
 **Un módulo por subsistema y no una carpeta por subsistema.** La diferencia es que el compilador impone la frontera. Una carpeta se puede cruzar con un `using`; un módulo sin referencia de proyecto, no. Con seis subsistemas y cuatro reglas de dependencia, esa diferencia es la que decide si las reglas se sostienen en el mes seis o solo en la primera revisión.
+
+### Guías de diseño
+
+Las reglas que el Designer y el Implementer aplican sin volver a preguntar, cada una anclada en su decisión. Una guía sin origen es una preferencia, y una preferencia se abandona en la primera prisa.
+
+#### Dónde vive cada cosa
+
+| Si el código trata de… | Vive en | No vive en | Origen |
+|---|---|---|---|
+| Una hora y su conversión a Europe/Madrid | COMP-004, en un solo punto de conversión | Ninguna página; ninguna otra parte del dominio | CON-021, R007 |
+| Un nombre de atributo de AD | COMP-003, leído de configuración | Ningún otro módulo, y nunca un literal en código | CON-012, CON-014, R004 |
+| Un claim del token | COMP-002 | Ningún otro módulo | CON-004, R004 |
+| Una regla de permiso | COMP-002, más una comprobación en el subsistema que ejecuta la operación | Solo en la página | SS-F-02 |
+| Una escritura de auditoría | El subsistema de dominio, dentro de su transacción | La capa visual, y nunca en su propia transacción | ADR-004, SS-R-08 |
+| Un cálculo de qué botón de fichaje mostrar | La página, al renderizar | El script de cliente | SS-U-06 |
+| La clave de idempotencia y el instante sellado | La página, al pulsar | El servidor, que los recibe y no los recalcula | CON-021, ADR-003 |
+
+#### Instantes y zonas horarias
+
+1. **Todo instante se persiste como `timestamptz` y se transporta como tipo de instante.** Un `string` con formato de fecha es el defecto que reintroduce la ambigüedad de octubre después de haberla resuelto en el esquema.
+2. **La conversión a Europe/Madrid ocurre en exactamente dos sitios:** al renderizar para el actor y al escribir el CSV. Un tercer sitio es un defecto, porque la conversión repetida se diverge en cuanto una cambia de formato.
+3. **El instante de un fichaje es el que envía el cliente y no se corrige al recibirlo.** Si el servidor lo reescribe «para arreglarlo», rompe CON-021 y el rastro registra algo que no ocurrió.
+4. **La ventana de un mes natural se calcula en Europe/Madrid y sus bordes son 00:00:00.000000 y 23:59:59.999999 del día.** Un borde calculado en UTC pierde o duplica marcas en la última hora del mes.
+
+#### Escritura, transacción y auditoría
+
+1. **La transacción la abre el subsistema de dominio.** El rastro se escribe dentro de ella; nunca abre la suya y nunca la abre la página.
+2. **El tipo de auditoría lo elige la acción, no el programador.** Corrección de fichaje usa `RegistroDeCorreccionDeFichaje`; las otras cuatro usan `RegistroDeAccion`. Una llamada con un campo opcional relleno a mano es el molde único que ADR-004 evita.
+3. **Un rechazo no deja rastro.** Si la validación falla, no ocurrió el acto que NFR-003 audita: no se escribe registro de un intento.
+4. **Despublicar cambia `publicada` a `false`; nunca ejecuta un `DELETE`.** El portal no tiene ninguna operación de borrado de una noticia ni de un registro de auditoría.
+5. **El conflicto de la clave de idempotencia es una respuesta correcta, no un error.** Se devuelve la marca existente con su hora original y con el mismo código de resultado que un reintento exitoso.
+
+#### Consulta del directorio
+
+1. **La consulta LDAP lleva el filtro; no se trae el directorio y se filtra en memoria.** Con 200 empleados el resultado sería el mismo y el defecto quedaría oculto hasta una oficina más grande.
+2. **Un atributo ausente se devuelve ausente.** Ni un valor por defecto, ni una cadena vacía con un guion, ni la omisión de la entrada: la ausencia llega hasta la capa visual, que es donde el diseño a medida la pinta.
+3. **Una AD que no responde produce un error explícito, nunca una lista vacía.** Una lista vacía es una afirmación sobre la plantilla y el portal no está en condiciones de hacerla.
+4. **La categoría del trabajador se une a la proyección en COMP-003**, no en la página: es el único dato de una persona que el portal posee y su lectura no se reparte.
+
+#### Capa visual
+
+1. **Una página no habla con la base, no lee claims y no nombra un atributo de AD.** Habla con su *page model*, y el *page model* con la interfaz del subsistema.
+2. **El estado que decide un botón o un banner lo sirve el servidor al renderizar.** El script de la página gestiona la cola de reintento y nada más: si el script pudiera contradecir al servidor, el actor vería dos verdades.
+3. **Los cuatro estados vacíos tienen texto y acción propios.** Red caída ofrece reintentar; ausencia real ofrece cambiar el criterio. Fusionarlos hace fallar AC-003 por una razón que no está en la pantalla (SS-U-13).
+4. **El texto del diseño a medida se implementa salvo cuando afirma un comportamiento que la regla no tiene**, y entonces prevalece la regla (SS-U-14). El diseño manda sobre forma, color, orden y rótulo.
+
+#### Configuración y secretos
+
+1. **Los siete valores de la vista de despliegue se leen de configuración y ninguno se versiona con valor real.** Un literal en código es el defecto que hace fallar CON-014 en el despliegue, cuando ya nadie lo busca.
+2. **El arranque falla de forma explícita si falta un valor de configuración obligatorio.** Un valor ausente que se sustituye por un valor por defecto produce un portal que arranca contra el sistema equivocado.
+
+#### Prueba
+
+1. **Un proyecto de prueba por subsistema**, y la prueba de un subsistema no necesita arrancar la capa visual.
+2. **El directorio de prueba trae entradas con puesto y extensión vacíos desde la primera ejecución** (CON-014, SS-S-06): es cómo R001 aparece del lado del equipo antes de aparecer con datos reales.
+3. **Las cuatro propiedades de AC-005 se prueban por separado** (SS-R-09) y una marca duplicada o una hora de reconexión no se detectan leyendo el código.
+4. **La noche del cambio de hora de octubre tiene su propio caso**, con dos marcas en la hora repetida y el CSV resultante comprobado (R007).
+
+**Lo que estas guías no son.** No son un manual de estilo de C#: el formato, el nombrado de símbolos y la organización de ficheros los fija el equipo con las herramientas del lenguaje, y ninguna restricción declarada los menciona. Lo que aquí está son las decisiones que, si un fichero las ignora, rompen un requisito declarado — y por eso cada una cita el suyo.
 
 ## Data View
 Cuatro cosas se persisten y ninguna más. Todo lo que es un atributo del empleado se proyecta de AD en tiempo de lectura (CON-012). En Elaboration la vista deja de nombrar las entidades y pasa a fijar **los tipos de dato y las dos restricciones de unicidad**, que es donde R006 y R007 se retiran de verdad: un comentario en prosa no impide guardar una hora local, y un índice único sí impide dos marcas para la misma pulsación.
