@@ -390,25 +390,6 @@ end note
 
 **La segunda rama es la que separa las dos clases de defecto que este proyecto produce.** Un mecanismo **ausente** es `impact:architectural` aunque la corrección sea pequeña, porque quién lo construye y dónde vive es una decisión que nadie ha tomado. Un mecanismo **presente cuyo comportamiento no cumple una decisión ya tomada** es `impact:local`, porque no hay nada que decidir: hay algo que implementar.
 
-### El análisis de impacto de las cinco CR de esta iteración
-
-Las cinco comparten dos propiedades que conviene leer juntas, porque son las que hicieron rápida esta ronda:
-
-- **Ninguna toca alcance declarado.** Ninguna añade, recorta ni aplaza un `FR`, un `NFR`, un `AC`, una `CON` ni un `BG`. Son correcciones de la implementación contra requisitos que ya existen, y por eso la CCB que decide es técnica y no se convoca al stakeholder.
-- **Cuatro son `impact:local` y una `impact:architectural`.** Las cuatro locales tienen, cada una, su razón escrita: `CLS-008` ya está en el Design Model (reintento), `SS-F-02` ya fija las dos capas de acotación (histórico), el propietario del flujo ya está asignado (CI) y la decisión de `elemento_afectado` ya está tomada (categoría). La arquitectónica es la identidad, porque el mecanismo que CON-004 describe no existe en el árbol entregado.
-
-| CR | Severidad declarada | Prioridad asignada | Impacto | Disposición de la CCB | Rol que actúa ahora |
-|---|---|---|---|---|---|
-| #3 CI en verde sin ejecutar pruebas | `major` | `high` | `local` | Aprobada | Integrator |
-| #4 identidad desde cabecera del cliente | `blocker` | `critical` | `architectural` | **Aparcada** — `needs-architect-review`, sin `cr:approved` | Software Architect (dictamen) |
-| #5 reintento sin punto de costura | `major` | `high` | `local` | Aprobada | Implementer |
-| #6 acotación solo en la capa visual | `major` | `high` | `local` | Aprobada | Implementer |
-| #7 categoría sin comprobar existencia | `major` | `high` | `local` | Aprobada | Implementer |
-
-**Por qué cuatro CR comparten `priority:high`.** La prioridad se asigna por urgencia y las cuatro tienen la misma urgencia por una razón verificable y no por comodidad: cada una bloquea un criterio de salida de esta iteración. #3 sostiene la evidencia de ejecución (E2), #5 bloquea cuatro casos de AC-005 y con ellos el recorrido completo de UC-001 (E1), #6 deja sin cubrir la mitad de acotación del histórico (E1), #7 deja el rastro de NFR-003 con un actor que no existe (E6). Con prioridad `high`, ninguna se difiere a la iteración siguiente.
-
-**Por qué la fila de #4 nombra dos roles distintos y no es una contradicción con la guarda.** El rol ejecutor de la corrección no se nombra hasta que el dictamen conste — eso es lo que la guarda exige. Lo que sí se nombra es el dueño del paso que toca ahora, que es el dictamen, y sin esa etiqueta el Architect no encontraría la CR al filtrar por su rol. Son dos atributos del ciclo de vida en dos momentos distintos, y el ledger los publica por separado en lugar de forzar uno solo que mentiría sobre uno de los dos.
-
 ### Dónde consta el análisis de cada CR
 
 **Aquí consta la regla; el análisis aplicado consta en el cuerpo de la issue.** Las cuatro partes se escriben en la issue en el momento del triaje y se acumulan ahí sin reescribirse —es el único sitio donde la reproducción, el impacto y la razón del veredicto caben juntos—, y el valor machine-filtrable de cada eje es su etiqueta: `severity:*`, `priority:*`, `nature:*`, `impact:*` y `assigned:<rol>`.
