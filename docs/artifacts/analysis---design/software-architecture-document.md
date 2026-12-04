@@ -1230,13 +1230,16 @@ end note
 ## Size and Performance
 | Magnitud | Valor declarado | Lo que la arquitectura hace con ella | Lo que no se fija aquí |
 |---|---|---|---|
-| Usuarios | 200 empleados, 3 oficinas (STK-004) | Una instancia, un esquema, una conexión a AD por búsqueda | Caudal, usuarios concurrentes ni tamaño de página: no están declarados y una cifra sería inventada (SS-P-01 a SS-P-03) |
-| Carga de página | Menos de 3 s en la red corporativa (SS-P-01) | Renderizado en servidor sin capa de cliente que descargar ni hidratar; una sola petición por página | Nada que medir todavía: se mide contra los sustitutos en Elaboration |
-| Operación de fichar | Menos de 1 s (SS-P-02) | Un POST, una transacción inducida por la clave de idempotencia y una sola escritura, la marca, con un índice único que resuelve el reintento sin una segunda pasada | Que el índice único sea un cuello: con 200 empleados no lo es, y no se declara ningún caudal que lo pusiera a prueba |
-| Directorio | Localizar teléfono o email en menos de 10 s (SS-P-03) | La consulta LDAP lleva el filtro, no trae el directorio entero; una sola ida y vuelta por búsqueda | El número de entradas por consulta: 200 empleados y 3 oficinas son la escala conocida |
-| Informe mensual | Sin umbral declarado (SS-P-04) | Se escribe en una pasada, con el instante rendido a hora local al escribir | Ningún tiempo máximo: un umbral aquí sería un requisito nuevo, no una decisión de diseño |
+| Usuarios | 200 empleados, 3 oficinas (STK-004) | Una instancia, un esquema, una consulta a AD por búsqueda | Caudal, usuarios concurrentes ni tamaño de página: no están declarados y una cifra sería inventada (SS-P-01 a SS-P-03) |
+| Carga de página | Menos de 3 s en la red corporativa (SS-P-01, punto de medida SS-P-05) | Renderizado en servidor sin capa de cliente que descargar ni hidratar; una sola petición por página; ningún paquete de cliente que empaquetar | Nada que medir todavía: se mide contra los sustitutos en esta fase |
+| Operación de fichar | Menos de 1 s (SS-P-02, punto de medida SS-P-06) | Un POST, una única escritura —la marca— con el índice único que resuelve el reintento sin una segunda pasada | El régimen de reintento queda fuera de este umbral: dura hasta 5 minutos por decisión declarada y se verifica con SS-R-09 |
+| Directorio | Localizar teléfono o email en menos de 10 s (SS-P-03) | La consulta LDAP lleva el filtro, no trae el directorio entero; una sola ida y vuelta por búsqueda, más una lectura de la tabla de categorías por los identificadores devueltos | El número de entradas por consulta: 200 empleados y 3 oficinas son la escala conocida |
+| Informe mensual | Sin umbral declarado (SS-P-04) | Se escribe en un flujo, con el instante rendido a hora local al escribir, sin materializar el mes en memoria | Ningún tiempo máximo: un umbral aquí sería un requisito nuevo, no una decisión de diseño |
+| Tamaño del esquema | Cuatro entidades más las dos de auditoría | Un índice único sobre la clave de idempotencia y uno parcial sobre la bandera de destacado; ninguna tabla de empleados (CON-012) | Volumen de filas por año: no está declarado y no se proyecta |
 
-**La ruta de fichar escribe una vez, y esa escritura es la marca.** Es la decisión que ADR-004 fija y la razón por la que el presupuesto de NFR-001 se sostiene: NFR-003 nombra cinco rutas auditadas y ninguna es la pulsación del empleado, así que la ruta no alcanza COMP-006 ni comparte transacción con él. Las rutas auditadas —la corrección o inserción de un fichaje por RRHH y las cinco acciones sobre noticias y directorio— sí escriben marca y rastro en la misma transacción, y esa atomicidad es la que la tabla «Quality» describe.
+**La ruta de fichar escribe una vez, y esa escritura es la marca.** Es la decisión que ADR-004 fija y la razón por la que el presupuesto de NFR-001 se sostiene: NFR-003 nombra cinco rutas auditadas —publicar, editar, despublicar, asignar la categoría y corregir o insertar un fichaje— y ninguna es la pulsación del empleado. La ruta de fichar no alcanza COMP-006 ni comparte transacción con él.
+
+**La escala no justifica nada más caro.** 200 empleados en 3 oficinas y una ventana de servicio de L-V 07:00–19:00 no piden caché distribuida, ni réplica de lectura, ni cola de mensajes, ni particionado. Cada uno añadiría un componente que nadie opera y un modo de fallo que nadie declaró.
 
 ```plantuml
 @startuml
@@ -1258,8 +1261,8 @@ package "Ruta de fichar del empleado — UC-001, FR-001, FR-011" {
   }
 }
 
-package "Rutas auditadas — FR-003 y las cinco rutas de noticias y directorio" {
-  class "COMP-004, COMP-005, COMP-003\naccion auditada" as ACT {
+package "Rutas auditadas — las cinco que NFR-003 nombra" {
+  class "COMP-003, COMP-004, COMP-005\naccion auditada" as ACT {
     escrituras : 1 en su subsistema
   }
   class "COMP-006\nRastro de Auditoria" as A2 {
@@ -1280,14 +1283,15 @@ note bottom of A1
 end note
 
 note bottom of A2
-  La atomicidad de accion y rastro cubre solo
-  las rutas auditadas. Es la razon por la que
-  NFR-002 tiene dos mitades y no una.
+  Cinco rutas: publicar, editar, despublicar,
+  asignar la categoria y corregir o insertar un
+  fichaje. Las cuatro primeras escriben un
+  RegistroDeAccion; solo la quinta escribe un
+  RegistroDeCorreccionDeFichaje.
 end note
 @enduml
 ```
 
-**La escala no justifica nada más caro.** 200 empleados en 3 oficinas y una ventana de servicio de L-V 07:00–19:00 no piden caché distribuida, ni réplica de lectura, ni cola de mensajes, ni particionado. La tentación de añadirlos es real y el alcance no los respalda: cada uno añadiría un componente que nadie opera y un modo de fallo que nadie declaró.
 ## Quality
 | Atributo | Escenario | Táctica arquitectónica | Dónde vive |
 |---|---|---|---|
