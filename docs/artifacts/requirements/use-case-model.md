@@ -801,23 +801,25 @@ end note
 
 | Campo | Valor |
 |---|---|
-| Actor primario | Administrador de RRHH. El Empleado alcanza el caso de uso hasta el control y no puede operarlo: la pantalla le presenta la categoría como dato de solo lectura |
+| Actor primario | Administrador de RRHH. El Empleado alcanza la pantalla y no la operación: la ficha le presenta la categoría como dato de solo lectura |
 | Origen | FR-010 (solo RRHH; desde la propia pantalla del directorio; se audita) |
 | Disparador | RRHH elige una categoría, o deja el campo vacío, en la pantalla del directorio |
 | Precondición | Nivel de permiso «RRHH»; el empleado existe en AD y su id de usuario se ha resuelto |
 | Postcondición de éxito | La categoría queda guardada contra el identificador de AD de esa persona, en la base del portal, con su rastro de autoría y marca de tiempo |
-| Postcondición de fallo | Si el empleado no se resuelve en AD, el cambio se rechaza y no se escribe ni la categoría ni el registro de auditoría: sin persona resuelta no hay acto que auditar |
-| Reglas de negocio | CON-012 (el portal guarda únicamente «id de AD → categoría»), SS-F-05 y SS-F-11 (no se escribe en AD ni se edita ningún otro campo), SS-F-03 (la categoría no es un permiso), NFR-003 (acción auditada), FR-010 (un identificador que no resuelve se rechaza) |
+| Postcondición de fallo | **Dos rechazos distintos, ninguno de los cuales escribe nada**: el identificador no resuelve a una persona, o AD no responde y el portal no ha podido comprobarlo. En los dos casos no se escribe ni la categoría ni el registro de auditoría, porque un rechazo no es un acto que auditar |
+| Reglas de negocio | CON-012 (el portal guarda únicamente «id de AD → categoría»), SS-F-05 y SS-F-11 (no se escribe en AD ni se edita ningún otro campo), SS-F-03 (la categoría no es un permiso), NFR-003 (acción auditada), SS-F-14 (los dos rechazos se distinguen) |
 
 **Lo que el diagrama no puede decir.** Los cuatro valores del catálogo —tiempo completo, tiempo parcial, contratista, becario— los fija el diseño a medida y el campo admite quedar vacío; un quinto valor es un cambio de alcance, no una decisión de diseño. Es la única escritura que el portal hace sobre una persona, y va a la base del portal. Ninguna regla del portal lee la categoría para decidir un permiso: es un atributo que RRHH escribe y todo el mundo lee.
 
-**La comprobación de existencia precede a la escritura, y su razón es CON-012.** El portal no guarda copia del empleado, así que una fila de categoría escrita contra un identificador que no resuelve a nadie sobrevive a cualquier reconciliación posterior y nadie puede saber a quién pertenece: no hay tabla de empleados contra la que repararla. Por eso la asignación consulta el directorio antes de abrir la transacción, y el rechazo no deja rastro de auditoría —no hubo acto—. La comprobación no es una validación de formulario: es la única forma en que la tabla de categorías conserva la propiedad de que cada una de sus filas apunta a una persona que existe.
+**La comprobación de existencia precede a la escritura, y su razón es CON-012.** El portal no guarda copia del empleado, así que una fila de categoría escrita contra un identificador sin verificar sobrevive a cualquier corrección posterior y nadie puede saber a quién pertenece: no hay tabla de empleados contra la que repararla. Por eso la asignación consulta el directorio antes de abrir la transacción, y el rechazo no deja rastro de auditoría. La comprobación no es una validación de formulario: es la única forma en que la tabla de categorías conserva la propiedad de que cada una de sus filas apunta a una persona que existe.
 
-**La rama de solo lectura no es una degradación de la pantalla, es el alcance.** El Empleado ve la categoría porque FR-009 la enumera entre los campos de la ficha; no la cambia porque FR-010 reserva la escritura a RRHH. El caso de uso dibuja las dos ramas para que el Tester verifique que un Empleado no alcanza la escritura ni por la pantalla ni por la API, y no solo que el control no se le pinte.
+**Los dos rechazos no significan lo mismo y no comparten mensaje (SS-F-14).** Un rechazo por identificador que no resuelve significa que esa persona no está en el directorio y RRHH debe revisar a quién se refiere. Un rechazo porque AD no responde significa que el portal no ha podido comprobarlo y la misma asignación puede funcionar más tarde. Con un texto común, un corte de AD se lee como una baja y RRHH la comunica. La diferencia está en lo que el actor hace a continuación, no en lo que el portal escribe: en los dos casos, nada.
+
+**La rama de solo lectura no es una degradación de la pantalla, es el alcance.** El Empleado ve la categoría porque FR-009 la enumera entre los campos de la ficha; no la cambia porque FR-010 reserva la escritura a RRHH. El caso de uso dibuja las dos ramas para que el Tester verifique que un Empleado no alcanza la escritura ni por la pantalla ni por la operación (SS-F-02), y no solo que el control no se le pinte.
 
 ```plantuml
 @startuml
-title UC-010 Asignar la Categoria de un Trabajador — flujo principal, alternativas y excepciones (FR-010, NFR-003, CON-012)
+title UC-010 Asignar la Categoria de un Trabajador — flujo principal, alternativas y excepciones (FR-010, NFR-003, CON-012, SS-F-14)
 skinparam shadowing false
 skinparam noteBackgroundColor #FFFBE6
 
@@ -842,10 +844,18 @@ endif
 :elige una categoria del catalogo\n(tiempo completo, tiempo parcial, contratista, becario)\no deja el campo vacio (FR-010);
 |Pagina del directorio|
 :verifica el nivel de permiso RRHH (SS-F-02);
-if (el empleado existe en AD y su id se ha resuelto?) then (si)
-  :abre una transaccion unica;
-  :consulta el directorio por ese id antes de escribir;
+:consulta el directorio por ese id antes de escribir;
+if (AD responde?) then (no)
+  :rechazo 1 — el directorio no esta disponible ahora mismo;
+  :invita a reintentar la misma asignacion mas tarde;
+  note right
+    No significa que el empleado no exista.
+    Confundir los dos rechazos comunica a RRHH
+    una baja que no ha ocurrido (SS-F-14).
+  end note
+else (si)
   if (el identificador resuelve a una persona?) then (si)
+    :abre una transaccion unica;
     :guarda el par id de usuario de AD -> categoria;
     :escribe el registro de auditoria en la misma transaccion,\ncon autor y marca de tiempo (NFR-003, SS-F-08);
     :confirma la transaccion;
@@ -858,22 +868,29 @@ if (el empleado existe en AD y su id se ha resuelto?) then (si)
     end note
     stop
   else (no)
-    |Pagina del directorio|
-    :rechaza el cambio sin escribir ni la categoria\nni el registro de auditoria;
-    stop
+    :rechazo 2 — no hay tal empleado en el directorio;
+    :invita a revisar a que persona se refiere;
   endif
-else (no)
-  :rechaza el cambio e informa de que el empleado no se ha resuelto;
-  stop
 endif
+:no se escribe la categoria;
+:no se escribe el registro de auditoria;
+note right
+  Los dos rechazos convergen aqui y solo aqui. Un
+  rechazo no es un acto: NFR-003 audita la asignacion,
+  no el intento. Una fila escrita contra un
+  identificador sin verificar no se puede reparar
+  despues, porque el portal no guarda copia del
+  empleado (CON-012).
+end note
+stop
 @enduml
 ```
 
-**La comprobación de existencia, en secuencia.** El diagrama de actividad muestra qué se escribe; este muestra dónde cae la consulta al directorio y por qué el rechazo no deja rastro.
+**La comprobación de existencia, en secuencia.** El diagrama de actividad muestra qué se escribe; este muestra dónde cae la consulta al directorio y por qué ningún rechazo deja rastro.
 
 ```plantuml
 @startuml
-title UC-010 — resolver la persona antes de escribir (FR-010, CON-012, NFR-003)
+title UC-010 — resolver la persona antes de escribir (FR-010, CON-012, NFR-003, SS-F-14)
 skinparam sequenceMessageAlign left
 skinparam maxMessageSize 170
 
@@ -887,6 +904,13 @@ RRHH -> WEB : elige una categoria, o deja el campo vacio
 WEB -> DIR : asignarCategoria(idAD, categoria)
 activate DIR
 DIR -> DIR : verificar nivel de permiso RRHH
+ALT1 -> DIR : AD no responde
+DIR --> WEB : rechazo — directorio no disponible
+note right of DIR
+  Rechazo 1. El actor puede reintentar la misma
+  asignacion: el portal no ha podido comprobarla.
+end note
+WEB --> RRHH : «el directorio no esta disponible ahora mismo»
 DIR -> DB : SELECT de la categoria vigente
 DB --> DIR : categoria actual (o ausencia)
 DIR -> DIR : consultar el directorio por ese idAD
@@ -901,14 +925,14 @@ alt el identificador resuelve a una persona
   DIR --> WEB : categoria guardada
   WEB --> RRHH : la ficha muestra la categoria nueva
 else el identificador no resuelve
-  DIR --> WEB : rechazo
+  DIR --> WEB : rechazo — no hay tal empleado
   note right of DIR
-    No se abre transaccion: ni categoria ni registro.
-    Una fila de categoria huerfana no se puede reparar
+    Rechazo 2. No se abre transaccion: ni categoria
+    ni registro. Una fila huerfana no se puede reparar
     despues, porque el portal no guarda copia del
     empleado contra la que reconciliarla (CON-012).
   end note
-  WEB --> RRHH : informa de que el empleado no se ha resuelto
+  WEB --> RRHH : «no hay tal empleado en el directorio»
 end
 deactivate DIR
 
@@ -924,39 +948,49 @@ end note
 
 ```plantuml
 @startuml
-title UC-010 · El control de categoria en la ficha del directorio - los estados que el actor puede ver (FR-010, SS-F-02, SS-U-08)
+title UC-010 · El control de categoria en la ficha del directorio - los estados que el actor puede ver (FR-010, SS-F-02, SS-F-14, SS-U-08)
 skinparam shadowing false
 skinparam stateBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
+
+state "Categoria vacia\nausencia declarada, no un error" as Vacia
+state "Categoria con valor\ntiempo completo, tiempo parcial,\ncontratista o becario" as ConValor
 
 [*] --> Lectura : nivel = empleado
 Lectura --> Lectura : la categoria se muestra\ncon valor o vacia, sin control
 
 [*] --> Editable : nivel = RRHH y abre una ficha
 Editable --> Guardando : elige una categoria\no deja el campo vacio
-Guardando --> Guardada : el identificador resuelve\ny la transaccion confirma
+Guardando --> ConValor : el identificador resuelve\ny la transaccion confirma
+Guardando --> Vacia : el identificador resuelve\ny el campo queda vacio
+Guardando --> NoDisponible : AD no responde
 Guardando --> NoResuelto : el identificador no resuelve en AD
-Guardada --> Editable : elige otra categoria
-NoResuelto --> Editable : vuelve a la ficha;\nnada se ha escrito
-
-state "Categoria vacia\nsin valor asignado" as Vacia
-state "Categoria con valor\ntiempo completo, tiempo parcial,\ncontratista o becario" as ConValor
+ConValor --> Editable : elige otra categoria
+Vacia --> Editable : asigna una categoria
+NoDisponible --> Editable : reintenta mas tarde;\nnada se ha escrito
+NoResuelto --> Editable : revisa la persona;\nnada se ha escrito
 
 note right of Vacia
-  Una categoria vacia es una ausencia declarada,
-  no un error: FR-010 permite dejarla vacia y el
-  directorio la muestra vacia, con el mismo
-  criterio que un atributo ausente de AD (SS-U-08).
+  Una categoria vacia es una ausencia declarada:
+  FR-010 permite dejarla vacia y el directorio la
+  muestra vacia, con el mismo criterio que un
+  atributo ausente de AD (SS-U-08).
+end note
+
+note bottom of NoDisponible
+  Rechazo 1 — el portal no ha podido comprobar la
+  persona. NO dice que el empleado no exista: los
+  dos rechazos no comparten texto ni apariencia
+  (SS-F-14).
 end note
 
 note bottom of NoResuelto
-  Ni la categoria ni el registro de auditoria se
-  escriben. El rechazo es el desenlace que impide
-  una fila huerfana que nadie podria reconciliar
-  (CON-012).
+  Rechazo 2 — no hay tal empleado en el directorio.
+  En los dos rechazos no se escribe ni la categoria
+  ni el registro de auditoria (CON-012, NFR-003).
 end note
 
-note left of Guardada
+note left of ConValor
   El rastro lleva autor y marca de tiempo, y
   ninguna otra cosa: esta ruta no guarda valor
   anterior ni motivo (NFR-003).
