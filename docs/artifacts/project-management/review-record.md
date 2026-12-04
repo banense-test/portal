@@ -1018,185 +1018,171 @@ end note
 **Ninguno de los diecinueve hallazgos abiertos es Critical, y la razón importa.** Ninguno exige una decisión que sólo el stakeholder pueda tomar: cero líneas de alcance declarado se mueven, y ninguno toca presupuesto, seguridad en el sentido de una decisión de política, frontera de integración ni residencia de datos. La pregunta fuera de ciclo sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya y esta consolidación no la reabre.
 
 ### Code Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-#### Implementación del prototipo arquitectónico — PR #1
-
-**Disposición: Changes requested.** 0 Critical, 5 Major, 4 Minor. Los nueve hallazgos están registrados en el Implementation Model con su clave `F1` a `F9`, su criterio y su remediación; aquí consta lo que cada uno alcanza.
+**4 Major y 1 Minor abiertos de esta lente. 0 Critical.** Siete de los nueve hallazgos de la pasada anterior se cierran contra el contenido; cinco quedan abiertos, y tres de ellos son nuevos: los abrió la corrección.
 
 ```plantuml
 @startuml
-title Distribucion de defectos - PR #1 por severidad y por seccion del repositorio que los porta
+title Distribucion de defectos - PR #1 Elaboracion iteracion 2, severidad x seccion del repositorio
 skinparam shadowing false
 skinparam objectBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
 
-object "Major 5" as MAJ
-object "Minor 4" as MIN
-object "Critical 0" as CRI
+object "CRITICAL 0" as CRI
+object "MAJOR 4" as MAJ
+object "MINOR 1" as MIN
 
-object "Grafo de proyectos\ny modulos\nF1 Major" as A
-object "Capa visual\nF2 Major" as B
-object "Portal.Identity\nF3 Major" as C
-object "Configuracion y arranque\nF4 Major" as D
-object "Pruebas\ny arnes\nF5 Major" as E
-object "Portal.Clockings\nF6 Minor" as F
-object "Portal.Web / Pages\nF7 Minor" as G
-object "Portal.Persistence\nF8 Minor" as H
-object "Iteration Plan\nF9 Minor" as I
+object "Portal.Identity\nF12 · Major\ndesign-divergence\nValidateAudience = false" as A
+object "Portal.Web / Pages\nF11 · Major\ndesign-divergence\nFichajes.cshtml.cs nombra dominio" as B
+object "Pruebas\nF5 · Major · persiste\nuntested-delivery\nadaptador LDAP sin prueba" as C
+object "Iteration Plan\nF10 · Major\ndesign-divergence\nUC-010 entregado y prohibido" as D
+object "docs/CONTRIBUTING.md\nF13 · Minor\ncontained-defect\ncinco atributos donde hay siete" as E
 
-CRI --> MAJ : ninguna puerta\nla bloquea
+object "CERRADAS EN ESTA PASADA - 7" as CER {
+  F1 grafo de modulos
+  F2 capa visual CON-019
+  F3 identidad federada
+  F4 configuracion y arranque
+  F6 reloj inyectable
+  F7 conversion fuera de la vista
+  F8 almacen por peticion
+}
+
+CRI --> MAJ : ninguno escala al stakeholder
 MAJ --> A
 MAJ --> B
 MAJ --> C
 MAJ --> D
-MAJ --> E
-MIN --> F
-MIN --> G
-MIN --> H
-MIN --> I
+MIN --> E
+CER --> MAJ : la correccion de esta iteracion\nprodujo tres de los cuatro
 
 note right of A
-  Major 1 - la tabla de modulos del SAD y las
-  reglas 1, 4 y 5 de CONTRIBUTING 4.3
+  El mas grave: un token del mismo emisor
+  emitido para otro cliente del realm se
+  acepta aqui. Con el grupo portal-rrhh,
+  nivel RRHH y con el UC-008, 009 y 010.
+  Es CR #4 abierta por otra puerta.
 end note
 
 note right of B
-  Major 2 - CON-019 y la comprobacion 5.9:
-  no hay hoja de estilo, ni documento HTML,
-  ni tokens del diseno obligatorio
-end note
-
-note right of C
-  Major 3 - el mecanismo de autenticacion
-  federada no esta resuelto: el proveedor
-  sustituto confia en cabeceras del cliente
+  La regla 1 del SAD se endurecio y el page
+  model la incumple en tres puntos. La causa
+  es una contradiccion dentro del SAD, no un
+  descuido del Implementer.
 end note
 
 note right of D
-  Major 4 - CONTRIBUTING 4.9 y 5.4: nombres de
-  atributo literales en codigo y arranque que
-  no falla con configuracion obligatoria ausente
-end note
-
-note right of E
-  Major 5 - CONTRIBUTING 4.10 y el criterio E2:
-  la cola de reintento y cuatro clases de
-  produccion no tienen ninguna prueba
-end note
-
-note left of F
-  Minor 1 - reloj ambiente en una clase
-  de dominio estatica
-end note
-
-note left of G
-  Minor 2 - la vista convierte instantes y
-  resuelve la zona por su cuenta
-end note
-
-note left of H
-  Minor 3 - almacen singleton compartido entre
-  peticiones frente a CONTRIBUTING 4.6
-end note
-
-note left of I
-  Minor 4 - UC-010 adelantado sobre un plan
-  que lo situa en Construction It-1
+  El plan asigna UC-010 a Construction It-1
+  y su criterio E13 lo prohibe aqui. El codigo
+  esta en el arbol y es correcto.
 end note
 @enduml
 ```
 
 ```plantuml
 @startuml
-title Mapa anotado del PR #1 - donde aterriza cada hallazgo sobre el grafo de modulos que el SAD fija
-skinparam componentStyle rectangle
+title Matriz de conformidad - PR #1, los once puntos de la comprobacion 5 de CONTRIBUTING contra el arbol entregado
+hide empty members
+skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam packageStyle rectangle
 skinparam noteBackgroundColor #FFFBE6
-skinparam componentBackgroundColor #F5F5F5
+skinparam classBackgroundColor #F5F5F5
 
-package "Arbol entregado por el PR #1" {
-  component "Portal.Web\nPages/*.cshtml, Program.cs\nProveedorDeIdentidadDeSustituto.cs" as WEB
-  component "Portal.Contracts\nContratos.cs, Tipos.cs" as CONT
-  component "Portal.Identity\nServicioDeSesion.cs, MapaDeGruposDeAd.cs" as IDENT
-  component "Portal.Directory\nClienteLdapDeAtributos.cs, ServicioDeDirectorio.cs" as DIR
-  component "Portal.Clockings\nServicioDeFichajes.cs, CalculadoraDePeriodo.cs" as FIC
-  component "Portal.Audit\nServicioDeAuditoria.cs" as AUD
-  component "Portal.Persistence\nAlmacenDelPortal.cs, Migraciones/*.sql" as PER
-  component "Portal.News\nAUSENTE: CLS-022 a CLS-026, INT-003" as NOT
+package "PASS - 6" {
+  class "5.4 Sin valor real en codigo\nmarcadores de CON-014 en appsettings" as P4 {
+    resultado : PASS
+  }
+  class "5.6 Sin copia del empleado, sin escritura en AD\nsolo id de AD -> categoria" as P6 {
+    resultado : PASS
+  }
+  class "5.7 Las dos formas de auditoria separadas\npruebas de las cinco rutas, caso negativo incluido" as P7 {
+    resultado : PASS
+  }
+  class "5.10 Build y pruebas en verde\nrun 47315463973 sobre 26504f3" as P10 {
+    resultado : PASS
+  }
+  class "5.5 Instante del cliente e idempotencia\nReintentoDeFichaje con sus cuatro propiedades" as P5 {
+    resultado : PASS
+  }
+  class "Traza UC-NNN en la entrega\nFR-011 y AC-005 citados en codigo y pruebas" as PT {
+    resultado : PASS
+  }
 }
 
-package "Portal.Tests" {
-  component "Uc001FicharTests\nUc003DirectorioTests\nUc009CorreccionTests\nInstantesYPeriodoTests" as TEST
+package "FAIL - 4 Major" {
+  class "5.2 Reglas de dependencia\nPortal.Web fuera de Program.cs nombra dominio - F11" as F2 {
+    resultado : FAIL
+  }
+  class "5.9 Diseno obligatorio CON-019\ny el documento que lo contradice por materia" as F9 {
+    resultado : PASS en visual / FAIL en regla 1
+  }
+  class "Validacion del token OIDC\nla audiencia no se comprueba - F12" as F12 {
+    resultado : FAIL
+  }
+  class "5.1 El cambio ejecuta lo pedido y nada mas\nUC-010 adelantado sobre el plan - F10" as F1 {
+    resultado : FAIL
+  }
 }
 
-WEB ..> PER : F1 Major - prohibido por el SAD
-WEB ..> FIC : F1 Major
-WEB ..> DIR : F1 Major
-WEB ..> IDENT : F1 Major
-WEB ..> AUD : F1 Major
-CONT ..> PER : F1 Major - ciclo
-PER ..> CONT
-TEST ..> FIC
-TEST ..> DIR
-TEST ..> AUD
+package "FAIL - 1 Minor" {
+  class "5.3/5.4 Documentacion de configuracion\n4.9 enumera cinco de siete claves - F13" as F13 {
+    resultado : MINOR
+  }
+}
 
-note right of WEB
-  F2 Major - sin Layout, sin wwwroot,
-  sin hoja de estilo: CON-019 sin cumplir
-  F3 Major - el sustituto de identidad lee el
-  nivel de una cabecera del cliente
-  F7 Minor - la vista convierte instantes
+package "Cobertura de prueba - 4.10" {
+  class "Cola de reintento CLS-008\ncuatro propiedades por separado" as T1 {
+    resultado : PASS
+  }
+  class "Auditoria y sesion\npruebas propias, rama negativa incluida" as T2 {
+    resultado : PASS
+  }
+  class "Identidad\ncabecera delatora enviada de hecho" as T3 {
+    resultado : PASS
+  }
+  class "Adaptador LDAP\nsin ninguna prueba - F5" as T4 {
+    resultado : FAIL
+  }
+}
+
+F1 --> F12 : ambos Major
+F2 --> F12
+F12 --> T4
+
+note bottom of F12
+  Dos de los cuatro Major son de seguridad o de
+  frontera, y los dos nacieron de la correccion de
+  esta iteracion: el arreglo es correcto y su
+  ejecucion abre la puerta vecina.
 end note
 
-note right of CONT
-  F1 Major - declara INT-006 a INT-010, que el
-  Design Model fija en Portal.Persistence
-end note
-
-note right of IDENT
-  F1 Major - IProveedorDeIdentidad no es INT-NNN
-  F5 Major - sin ninguna prueba propia
-end note
-
-note right of DIR
-  F1 Major - IAtributosDeDirectorio no es INT-NNN
-  F4 Major - sAMAccountName literal en codigo
-  F5 Major - ClienteLdap sin prueba
-end note
-
-note right of FIC
-  F6 Minor - DelDia lee el reloj ambiente
-end note
-
-note right of PER
-  F8 Minor - singleton compartido, candado global
-end note
-
-note bottom of NOT
-  F1 Major - el modulo que el Design Model
-  asigna a COMP-005 no existe en el arbol
-end note
-
-note bottom of TEST
-  F5 Major - la cola de reintento del cliente
-  vive en el .cshtml y no se prueba; el proyecto
-  ni referencia Portal.Web
+note bottom of T1
+  La cobertura dejo de ser el hallazgo de fondo:
+  tres de las cuatro clases antes sin prueba la
+  tienen ahora, y con caja negra y caja blanca.
 end note
 @enduml
 ```
 
-**Major — el grafo de proyectos no implementa la vista de implementación del SAD.** `Portal.Web` referencia `Portal.Persistence` y los cuatro módulos de dominio, y `Program.cs` compone el almacén y lee las claves `Ldap:*`: la tabla de módulos del SAD dice que `Portal.Web` no puede depender de la base ni de un módulo de dominio, y §5.2 manda rechazar sin discusión una referencia que cruce las reglas de §4.3. `Portal.Contracts` declara las cinco interfaces de repositorio que el Design Model fija en `Portal.Persistence` y `Portal.Persistence` las vuelve a declarar, de modo que `Portal.Contracts` —la hoja del grafo— deja de ser hoja. `IAtributosDeDirectorio` e `IProveedorDeIdentidad` son interfaces de frontera sin `INT-NNN`. `Portal.News` no existe.
+#### PR #1 — Prototipo arquitectónico E1
 
-**Major — la capa visual no implementa el diseño obligatorio.** Páginas que son fragmentos `<section>` sin documento HTML; el diff de `Index.cshtml` borra el documento de arranque y lo sustituye por una sección. Sin `wwwroot/`, sin hoja de estilo, sin `_Layout`, sin `_ViewImports`: los tokens de «Patrones de interfaz» del Design Model no existen y los nombres de clase de las vistas no resuelven a nada. CON-019 da al diseño autoridad sobre la capa visual; §4.8 y §5.9 lo exigen.
+**Disposición: cambios solicitados.** Rama `feature/E1-R005` → `iteration/E1`. CI en verde: ejecución `47315463973`, commit `26504f3`, conclusión success.
 
-**Major — el mecanismo de autenticación federada no está resuelto y su sustituto escala privilegios.** El proveedor sustituto toma sujeto y grupos de cabeceras que envía el cliente; con una cabecera, cualquier portador de la red corporativa obtiene el nivel RRHH y con él las tres operaciones de RRHH. No hay manejador OIDC registrado ni claim validado en ningún punto. El paquete anclado se declara en `Portal.Identity.csproj` y no lo usa nadie.
+**Los cuatro Major, uno por uno.**
 
-**Major — la configuración no cumple §4.9 ni §5.4.** El atributo del identificador de AD es literal en código, los seis nombres del mapa son valores por defecto en las propiedades, y el arranque sustituye la configuración obligatoria ausente por cadena vacía sin llamar a `Validar()`, de modo que el fallo aparece en la primera búsqueda del directorio y no al arrancar.
+`Implementation Model#F12` — `design-divergence`. `src/Portal.Identity/ServicioDeIdentidad.cs` fija `ValidateAudience = false` mientras su comentario de clase declara que el manejador valida «firma contra el JWKS del emisor, emisor, audiencia y caducidad». La segunda mitad es falsa en esa misma línea. CON-005 sitúa Keycloak dentro de la red corporativa como proveedor de identidad de la empresa, con varios clientes en el realm, y el nivel de permiso se deriva del claim de grupos: sin comprobar la audiencia, un token emitido por el mismo emisor para otro cliente se acepta aquí, y si porta el grupo `portal-rrhh` la sesión obtiene nivel RRHH con UC-008, UC-009 y UC-010. Es el canal de escalada que CR #4 cerró por la cabecera, abierto por otra puerta. Dueño: Implementer, con el dictamen de CR #6 si la configuración real del cliente impide fijar la audiencia.
 
-**Major — la cobertura de prueba no alcanza el código entregado.** La cola de reintento completa vive dentro de `Fichajes.cshtml` y no tiene prueba; `CLS-008` —cuya firma el Design Model declara para poder probarla con un enviador falso— no existe como clase; `Portal.Tests` no referencia `Portal.Web`. `ClienteLdapDeAtributos`, `ServicioDeSesion`/`MapaDeGruposDeAd` y `ServicioDeAuditoria` no tienen prueba propia.
+`Implementation Model#F11` — `design-divergence`. La sección «Implementation View» del SAD, reescrita en esta iteración, dice «fuera de `Program.cs`, ningún fichero de `Portal.Web` nombra un tipo de un módulo de dominio». `Fichajes.cshtml.cs` lo incumple en tres puntos: `ValidadorDeSecuencia.TipoEsperado`, `CalculadoraDePeriodo.AHoraLocal` y `using Portal.Clockings`. El fichero declara el residuo en un `<para>`, lo cual es correcto y no lo hace conforme. La causa es una contradicción dentro del SAD: la fila «Un cálculo de qué botón de fichaje mostrar» asigna esa responsabilidad a la página y la subsección «Instantes y zonas horarias» prohíbe que una página convierta un instante. Cumplir las dos exige que la página llame a COMP-004, que es lo que la regla 1 prohíbe. Dueño: Software Architect.
 
-**Minor.** El reloj ambiente en `CompositorDeDias`; la conversión de instantes dentro de la vista; el almacén singleton con candado global frente a §4.6; y UC-010 adelantado sobre un plan que lo sitúa en Construction It-1. Ninguno retiene la puerta y los cuatro constan para que su dueño los corrija en su siguiente turno.
+`Implementation Model#F5` — `untested-delivery`, **persiste**. `ClienteLdapDeAtributos.cs` construye el filtro RFC 4515, lo escapa, ejecuta el `SearchRequest` y proyecta siete atributos, y ninguna prueba lo ejerce: `DirectorioSustituto` sustituye el puerto entero. Sustituir el adaptador no prueba el adaptador. Las dos de las tres propiedades de 4.7 que sí se prueban se prueban en `ServicioDeDirectorio`, que las recibe ya resueltas. Queda sin ejercer lo que sólo el adaptador puede romper: que `Escape` neutralice `*`, `(` y `)` antes del filtro, y que el `SearchRequest` pida los siete atributos del mapa. Dueño: Implementer.
+
+`Implementation Model#F10` — `design-divergence`. UC-010 se entrega completo —`AsignarCategoriaAsync` con su `RegistroDeAccion`, el POST de `Directorio.cshtml.cs`, y pruebas propias— y el Iteration Plan lo asigna a Construction It-1, con el criterio E13 declarando que «no hay implementación de UC-010». El código es correcto y está dentro de FR-010; lo que falla es la frontera de iteración, y falla contra un criterio de salida que el propio plan enuncia. Esta clave re-registra el antiguo `F9`, cuya consecuencia escaló de contenida a consumida al convertirse el límite en criterio de salida. Dueño: Implementer o Project Manager, según cuál de las dos salidas se elija.
+
+**El Minor.** `Implementation Model#F13` — la fila de `Ldap:AttributeMap` de `CONTRIBUTING 4.9` enumera cinco atributos y `MapaDeAtributosDeAd` exige siete, de modo que quien siga la tabla al pie de la letra deja el portal sin arrancar. El fallo es ruidoso y nombra la clave, así que no retiene nada. Dueño: Implementer.
+
+**Lo que sí cierra esta pasada, y contra el contenido.** `F1` — `Portal.Contracts` vuelve a ser hoja (INT-001 a INT-005), las cinco interfaces de persistencia viven en `Portal.Persistence` (INT-006 a INT-010), `Portal.News` existe con `ServicioEditorial`, y el SAD declara la raíz de composición como excepción explícita de la regla 1 con su razón escrita en ADR-001. `F2` — `_Layout.cshtml` con documento completo, `_ViewImports`, `_ViewStart` y `wwwroot/css/portal.css` con los tokens literales del diseño (`--brand-900: #0B3D5C`, `--accent: #17A398`, rejilla de 1120 px) y las cuatro propiedades de SS-U-15 implementadas en esa hoja. `F3` — el sustituto de identidad está retirado y no declara ningún tipo; `ServicioDeIdentidad` registra el manejador OIDC con PKCE y `MapInboundClaims = false`; `IdentidadDelPrincipal` lee el principal validado; y la prueba envía de hecho `X-Sustituto-Grupos: portal-rrhh` y exige nivel Empleado. `F4` — ningún nombre de atributo de AD es literal en código, `MapaDeAtributosDeAd` no tiene valores por defecto y `Validar()` falla nombrando el que falta, y `Program.cs` valida OIDC y LDAP antes de `Build()`. `F6` — `CompositorDeDias` recibe `DateOnly hoy` por parámetro y no consulta el reloj ambiente. `F7` — la vista pinta `fila.Entrada` y `fila.Salida` ya rendidos; la conversión vive en el page model con la zona inyectada. `F8` — `AlmacenDelPortal` y las cinco interfaces se registran con ámbito de petición, no como singleton compartido.
 
 ## Resolutions and Actions
 ### Reviewer lens
