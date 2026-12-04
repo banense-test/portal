@@ -166,16 +166,6 @@ La fase de Construction es la que este plan deja fijada. Cada una de sus dos ite
 | Construction It-2 | UC-008, UC-009 + integración de los diez | La exportación con el borde del mes y la corrección con la segunda forma de auditoría; NFR-001 medido | Construction It-1 |
 | Transition It-1 | — | AC-001 a AC-005 verificados, documentación de usuario, notas de entrega, ledger de CR cerrado, entrega sancionada | IOC concedido |
 
-### Iteración siguiente, en construcción — Elaboration iteración 2
-
-Se enuncia en grueso; su plan fino se escribe cuando esta iteración cierre y su resultado se lea. Planificarla en detalle ahora sería especulación sobre un resultado que aún no existe.
-
-**Objetivo:** cerrar la fase con la arquitectura ejecutándose, probada y sancionada, y con la validación humana de CON-015 incorporada como entrada.
-
-**Qué lleva:** el rework que esta iteración deje abierto; el Architecture Build completo sobre los tres casos de uso significativos; la repetición de la prueba con el escenario de corte de red y el de reloj desviado ya sobre el arnés estable; la incorporación del resultado de CON-015 cuando llegue; y la **solicitud de sanción de LCA** por el Management Reviewer, con su veredicto del ReviewCoordinator.
-
-**Qué no lleva:** ningún caso de uso de Construction. Si la validación de CON-015 no ha llegado al abrirse, el remedio es esperar dentro del techo de 14 días acotado en R003 —el equipo sigue trabajando contra sustitutos— y, agotado el techo, escalar y abrir otra iteración; nunca cerrar la fase sin el gate ni recortar alcance.
-
 ### Iteración en curso — Elaboration iteración 2, plan fino
 
 Es el único plan fino del documento. Los ítems son las etapas que el proceso ejecuta en Elaboration y el trabajo que el ledger abierto de Elaboration It-1 convierte en obligatorio, cada uno con el rol que lo posee; **la numeración es una sola y la comparten el diagrama y la tabla**. **Ningún ítem lleva tamaño** en horas, días, persona-semana ni puntos: la fase no ha cerrado y CON-009 prohíbe al equipo fijar un tope de gasto. La unidad del eje del diagrama es el orden, no la duración.
