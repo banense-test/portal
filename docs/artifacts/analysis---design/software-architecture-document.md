@@ -117,6 +117,182 @@ Las tres que el stakeholder declaró están ancladas contra la política de vers
 - **Alternativas consideradas y por qué no:** (a) *garantizar «como mucho una» en la capa de aplicación* — dos administradores publicando a la vez dejan dos banderas y la pantalla elige una por orden de lectura, que es la regla automática que SS-F-12 prohíbe; (b) *una tabla de destacados con fecha de vigencia* — introduce un segundo lugar donde vive el estado editorial y una caducidad que el alcance excluye expresamente; (c) *no restringirlo y dejar que la pantalla muestre la primera* — convierte una decisión de RRHH en un orden de lectura.
 - **Consecuencias:** la propiedad del banner se verifica leyendo el esquema, no probando la pantalla. El segundo administrador cuya marca choca recibe un conflicto y su transacción reintenta retirando la anterior; el resultado final es una sola bandera, que es lo que el requisito pide.
 
+### Mecanismos de diseño — de la capacidad abstracta al paquete anclado
+
+Inception nombró cada mecanismo por la capacidad que debía aportar. Elaboration añade las dos columnas que faltaban: **qué paquete lo implementa** y **quién lo posee**. Un mecanismo sin dueño único es un mecanismo que dos subsistemas implementarán de dos formas distintas, y esa divergencia es exactamente lo que ADR-002 y ADR-004 existen para impedir.
+
+**Sobre las versiones de los paquetes.** La política de versiones de la empresa ancla dos cosas y solo dos: `.NET 10` (CON-001) y `PostgreSQL 18` (CON-003). No hay ningún pin de biblioteca. Cada paquete de la tabla se resolvió contra el registro oficial y contra esa política: el registro ofrece hoy la línea 11.x de los cuatro paquetes de .NET, que exige el runtime .NET 11 y **rompería el ancla de CON-001**. Por eso los cuatro se anclan en `10.0.0`, la línea que acompaña al framework declarado. No es una versión elegida por preferencia: es la única línea compatible con la restricción que el stakeholder fijó.
+
+| Mecanismo | Capacidad que aporta | Propiedades que debe cumplir | Paquete y versión anclada | Dueño único |
+|---|---|---|---|---|
+| Autenticación federada | Redirigir al proveedor, validar el token y leer los roles de sus claims | Un solo punto valida y deriva el nivel; ningún otro subsistema lee un claim; los valores de conexión vienen de configuración (SS-F-06); el proveedor es sustituible por un emisor de prueba (CON-014) | `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0 | COMP-002 |
+| Lectura de directorio | Consultar AD por LDAP bajo demanda y proyectar sus atributos | Solo lectura, jamás escritura (CON-013); un campo vacío se devuelve vacío (SS-U-08); un AD que no responde se informa, no se disfraza de lista vacía (SS-R-03); host, base DN y nombres de atributo en configuración (R004) | `System.DirectoryServices.Protocols` 10.0.0 | COMP-003 |
+| Persistencia transaccional | Guardar y consultar bajo una transacción | Un solo esquema; una transacción explícita por operación auditada; la acción y su rastro comparten la transacción (ADR-004); sin estado entre peticiones; la transacción la abre el subsistema de dominio (ADR-005) | `Microsoft.EntityFrameworkCore` 10.0.0 y `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.0 | COMP-006 y los cuatro de dominio, a través de la frontera de persistencia |
+| Idempotencia | Que un reintento no cree una segunda marca | La clave es por pulsación; el índice único arbitra en la base y no en memoria; el conflicto devuelve la marca existente con su hora original; un reinicio del proceso no cambia el desenlace | Ninguno: `INSERT ... ON CONFLICT` de PostgreSQL 18 sobre un índice único | COMP-004 |
+| Instante sin ambigüedad | Registrar la hora del clic y poder rendirla en hora local | Se persiste como `timestamptz`, nunca como hora local; se rinde en Europe/Madrid solo al mostrar y al escribir el CSV; las dos marcas de la hora repetida de octubre son distinguibles | Ninguno: tipo `timestamptz` de PostgreSQL 18 y `TimeZoneInfo` del runtime | COMP-004 |
+| Auditoría de dos formas | Registrar la acción auditable con los campos que NFR-003 exige a cada grupo | Dos tipos distintos, no uno con campos anulables (ADR-004); el tipo de corrección y solo él lleva valor anterior y motivo; dos operaciones en la interfaz, no una con parámetros opcionales; nunca se sobrescribe ni se borra un registro | Ninguno: dos entidades del modelo de datos | COMP-006 |
+| Exportación tabular | Producir el CSV de un mes natural | RFC 4180 (SS-A-03); ventana de 00:00 del primer día a 23:59:59 del último en Europe/Madrid (SS-R-07); sin umbral de tiempo declarado (SS-P-04); escritura en flujo, sin materializar el mes en memoria | Ninguno: serialización en flujo del propio runtime | COMP-004 |
+| Aviso de sin conexión | Decirle al actor que no hay red, distinguiéndolo de que no hay resultados | No copia nada en local; sin PWA, sin service worker, sin caché (SS-D-09); el mensaje se dispara por el fallo de la petición; texto y acción distintos del estado «sin resultados» (SS-U-13) | Ninguno: script a nivel de página (CON-002) | COMP-001 |
+
+**Tres mecanismos que no llevan paquete, y por qué eso es una decisión y no una omisión.** La idempotencia, el instante sin ambigüedad y la auditoría de dos formas se resuelven con lo que la plataforma y el motor ya dan: un índice único, un tipo de dato y dos entidades. Añadir una biblioteca para cada uno habría metido una dependencia que nadie declaró y una versión que nadie ancló. La prueba de que la decisión es la correcta es que las tres son propiedades del esquema y de la firma, y las tres se verifican sin ejecutar el portal.
+
+```plantuml
+@startuml
+title Mecanismos de diseno de Elaboration — de la capacidad abstracta al paquete anclado, y quien posee cada uno
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+
+package "Mecanismos que se resuelven con un paquete (anclados a .NET 10, CON-001)" {
+  component "Autenticacion federada OIDC\nMicrosoft.AspNetCore.Authentication.OpenIdConnect 10.0.0" as M1
+  component "Lectura de directorio LDAP\nSystem.DirectoryServices.Protocols 10.0.0" as M2
+  component "Persistencia transaccional\nMicrosoft.EntityFrameworkCore 10.0.0\nNpgsql.EntityFrameworkCore.PostgreSQL 10.0.0" as M3
+}
+
+package "Mecanismos que no necesitan paquete: los da la plataforma o el motor" {
+  component "Idempotencia por clave\nindice unico + INSERT ON CONFLICT (PostgreSQL 18)" as M4
+  component "Instante sin ambiguedad\ntimestamptz + TimeZoneInfo Europe/Madrid" as M5
+  component "Auditoria de dos formas\ndos tipos distintos + transaccion unica" as M6
+  component "Exportacion tabular\nserializacion en flujo, RFC 4180, sin biblioteca" as M7
+  component "Aviso de sin conexion\nscript de pagina, fallo de la peticion" as M8
+}
+
+package "Quien posee cada mecanismo — un solo dueno por mecanismo" {
+  component "COMP-002 Frontera\nde Identidad" as C2
+  component "COMP-003 Proyeccion\ndel Directorio" as C3
+  component "COMP-004 Registro\nde Fichajes" as C4
+  component "COMP-005 Gestion\nEditorial" as C5
+  component "COMP-006 Rastro\nde Auditoria" as C6
+  component "COMP-001 Portal Web" as C1
+}
+
+M1 --> C2 : SS-I-01
+M2 --> C3 : SS-I-02
+M3 --> C4
+M3 --> C5
+M3 --> C3
+M3 --> C6
+M4 --> C4 : FR-011, SS-R-04
+M5 --> C4 : CON-021, R007
+M6 --> C6 : NFR-003, R006
+M7 --> C4 : FR-002
+M8 --> C1 : FR-012
+
+note right of M1
+  Un unico manejador: ningun otro
+  subsistema lee un claim (R004).
+  Los valores de conexion vienen de
+  configuracion (SS-F-06, CON-014).
+end note
+
+note bottom of M2
+  LDAP directo en vez del proveedor ADSI: CON-014
+  obliga a construir contra un directorio de prueba
+  que el equipo controla, y ese sustituto no es un
+  AD sobre Windows. La forma de la consulta y los
+  nombres de atributo quedan en configuracion.
+end note
+
+note bottom of M3
+  La version mayor la impone CON-001: EF Core y
+  Npgsql 10 acompanan a .NET 10. La 11 del registro
+  exige el runtime .NET 11 y rompe el ancla.
+end note
+
+note right of M5
+  La conversion se hace al mostrar y al
+  escribir el CSV, nunca al guardar: guardar
+  hora local es lo unico que crea la
+  ambiguedad de octubre (R007).
+end note
+
+note bottom of M6
+  Dos tipos, no uno con campos anulables:
+  es lo que R006 evita y lo que el esquema
+  de la vista de datos fija.
+end note
+@enduml
+```
+
+#### La frontera de transacción, que es donde vive la atomicidad de ADR-004
+
+El mecanismo de persistencia tiene una propiedad que ningún paquete aporta por sí solo: **quién abre la transacción**. Si la abre la capa visual, el rastro puede quedar fuera; si la abre COMP-006, la acción puede quedar fuera. La abre el subsistema de dominio que ejecuta la acción auditada, y COMP-006 escribe dentro de ella.
+
+```plantuml
+@startuml
+title Frontera de transaccion y exclusion mutua — las rutas de escritura y quien arbitra el conflicto (ADR-003, ADR-004, ADR-005)
+
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+participant "COMP-004\nRegistro de Fichajes" as FIC
+participant "COMP-006\nRastro de Auditoria" as AUD
+participant "Portal.Persistence\nDbContext por peticion" as PER
+database "PostgreSQL 18\nindice unico sobre clave_idempotencia" as DB
+
+== Ruta de fichar: una escritura, sin transaccion explicita ==
+FIC -> PER : Add(marca)
+PER -> DB : INSERT ... ON CONFLICT (clave_idempotencia) DO NOTHING
+alt clave nueva
+  DB --> PER : 1 fila
+  PER --> FIC : marca creada
+else clave ya registrada por un reintento
+  DB --> PER : 0 filas
+  PER --> FIC : la marca existente se relee y se devuelve
+end
+note right of DB
+  El arbitro es el indice unico, no el proceso.
+  Dos peticiones simultaneas con la misma clave
+  no se bloquean en memoria: una inserta y la
+  otra lee. Un reinicio entre el corte y el
+  reintento no cambia el desenlace.
+end note
+
+== Ruta auditada: dos escrituras, una sola transaccion explicita ==
+FIC -> PER : BeginTransaction()
+FIC -> PER : leer la marca vigente
+PER --> FIC : valor anterior
+FIC -> PER : Update o Add de la marca
+FIC -> AUD : registrarCorreccionDeFichaje(...)
+AUD -> PER : Add(registro de correccion)\nmismo DbContext, misma transaccion
+FIC -> PER : Commit()
+alt el registro de auditoria falla
+  FIC -> PER : Rollback()
+  note right of FIC
+    La marca no se confirma. Accion sin rastro
+    es el estado que SS-R-08 prohibe, y por eso
+    la transaccion la abre el subsistema de
+    dominio y no la capa visual.
+  end note
+end
+
+note over PER, DB
+  Un DbContext por peticion HTTP y ninguna
+  instancia compartida entre peticiones: no hay
+  estado de sesion que invalidar y el portal
+  sigue sin estado entre peticiones (NFR-002).
+end note
+
+note over AUD
+  El rastro se escribe dentro de la transaccion
+  de quien lo invoca. Si COMP-006 abriera su
+  propia transaccion, la atomicidad de ADR-004
+  se perderia sin que ningun diagrama lo delatara.
+end note
+@enduml
+```
+
+#### Lo que Elaboration NO elige, y por qué
+
+- **No se elige un motor de acceso a datos alternativo.** Entity Framework Core sobre Npgsql es la línea que acompaña a .NET 10; Dapper o SQL manual serían otra decisión, y ninguna restricción declarada las pide. Lo que la arquitectura exige —transacción explícita por operación auditada e `INSERT ... ON CONFLICT`— se cumple con cualquiera de las tres, y por eso no se reabre.
+- **No se elige una biblioteca de validación, de logging ni de serialización.** Cada una sería una dependencia con una versión que la política no ancla, y ninguna aporta una capacidad que ASP.NET Core no dé.
+- **No se elige el cliente LDAP de Windows (ADSI).** CON-014 obliga a construir y probar contra un directorio de prueba que el equipo controla, y ese sustituto no es un AD sobre Windows. LDAP directo funciona contra los dos, y es lo que deja R004 con un único sitio donde corregirse.
+- **No se inventa ninguna versión.** Las tres tecnologías declaradas salen de CON-001 a CON-003; las cuatro bibliotecas salen del registro, con su mayor atada al ancla de CON-001.
+
 ## Use-Case View
 ### Casos de uso priorizados por significación arquitectónica
 
