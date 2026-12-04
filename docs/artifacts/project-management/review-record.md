@@ -1498,6 +1498,27 @@ end note
 
 **Lectura de las métricas, que es lo único que las convierte en información.** La cobertura es del 100 % sobre los artefactos persistidos y no es un logro: es la condición de entrada. La distribución dice que el defecto no es sistemático en el baseline sino local a dos documentos —diez de las dieciséis claves se concentran en el Iteration Plan y el Software Architecture Document, que son los dos que más se reescribieron entre iteraciones—. La tendencia de las cuatro iteraciones es la que importa: las claves abiertas bajan de seis —tres Major y dos Minor, más un Info— al cerrar la iteración 3, a dos Minor al cerrar la 4, y ninguna de las cinco severidades superiores sobrevive. La lección de la fase se sostiene: reescribir un documento que se lee entero mueve el defecto de sitio, y corregir una sección exige releer las tablas que la resumen. No se reporta eficiencia de eliminación de defectos ni esfuerzo de rework: la primera exige defectos hallados en prueba frente a defectos hallados en revisión, y en Inception no se ejecuta prueba de producto; el segundo exige horas medidas, unidad que este sistema no produce. Reportarlos con una cifra habría sido inventarlos.
 
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+#### Implementación del prototipo arquitectónico — PR #1
+
+| Clave | Severidad | Criterio | Qué la cierra | Dueño |
+|---|---|---|---|---|
+| `Implementation Model#F1` | Major | `design-divergence` | El grafo de proyectos coincide con la vista de implementación del SAD: `Portal.Contracts` sin dependencias y sin las cinco interfaces de repositorio, `Portal.Web` sin referencia a `Portal.Persistence` ni a un módulo de dominio, ninguna interfaz de frontera sin `INT-NNN`, y `Portal.News` existente con CLS-022 a CLS-026 | Implementer |
+| `Implementation Model#F2` | Major | `design-divergence` | Existe `_Layout.cshtml` con documento HTML completo y una hoja de estilo en `wwwroot/` que implementa los tokens de «Patrones de interfaz» del Design Model, incluidas las cuatro propiedades de accesibilidad declaradas | Implementer |
+| `Implementation Model#F3` | Major | `design-divergence` | El manejador OIDC está registrado con las cuatro claves `Oidc:*` y el nivel de permiso se deriva de un claim del token; cualquier sustituto es inerte fuera de desarrollo y no acepta el nivel del cliente | Implementer |
+| `Implementation Model#F4` | Major | `design-divergence` | Ningún nombre de atributo de AD es literal en código, el mapa no trae valores por defecto, y el arranque falla de forma explícita ante configuración obligatoria ausente | Implementer |
+| `Implementation Model#F5` | Major | `untested-delivery` | Existen pruebas de la cola de reintento con enviador falso, del cliente LDAP con huecos y escapado, de las dos operaciones de auditoría y del nivel de permiso en positivo y en negativo | Implementer |
+| `Implementation Model#F6` | Minor | `contained-defect` | `CompositorDeDias.DelDia` no lee el reloj ambiente | Implementer |
+| `Implementation Model#F7` | Minor | `contained-defect` | La vista no convierte instantes ni resuelve la zona; los valores llegan rendidos desde el page model | Implementer |
+| `Implementation Model#F8` | Minor | `contained-defect` | El almacén sustituto no es una instancia compartida entre peticiones, o el registro declara por escrito que lo es del sustituto y el candado global no cubre la lectura | Implementer |
+| `Implementation Model#F9` | Minor | `contained-defect` | UC-010 se retira de la entrega, o el Iteration Plan registra su adelanto y corrige el criterio E12 | Implementer · Project Manager |
+
+**Lo que esta revisión no cierra y no es suyo.** Ningún Critical requiere al stakeholder: los nueve hallazgos son corrección de contenido dentro del alcance ya declarado y ninguna pregunta de alcance, de riesgo o de contradicción en lo declarado queda abierta. El arnés de prueba completo —emisor OIDC de prueba y directorio de prueba— es el ítem 13 del plan fino y etapa del Integrator, no de esta entrega; lo que aquí se exige de prueba es la cobertura del código que el Implementer sí entregó, y por eso `F5` cita `ClienteLdapDeAtributos` y la cola de reintento y no la ausencia del arnés.
+
+**El cierre lo hace esta lente en la revisión siguiente**, sobre el código como esté entonces: `resolve_artifact_finding` con `Resolved` cuando el defecto haya desaparecido del árbol, y `Rejected` si una decisión del Software Architect cambia el Design Model y el defecto deja de serlo.
+
 ## Disposition
 ### Reviewer lens
 <!-- review: Inception I4 -->
