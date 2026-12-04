@@ -32,7 +32,7 @@ Vistas que el alcance no pide y por qué: no se dibuja vista de estado del domin
 | Vista de datos | Cuatro entidades | Las mismas cuatro, con los tipos de auditoría separados y los dos índices únicos | R006 y R007 se retiran en el esquema, no en la prosa |
 | Decisiones ADR-001 a ADR-006 | ADR-001 a ADR-005 fijadas en Inception | Se conservan sin reabrirse; se añade ADR-006 | Ninguna restricción declarada cambió y ninguna prueba las contradijo; el destacado manual necesitaba una sexta que Inception no había tenido que tomar |
 | Decisión de identidad | No tomada: CON-004 se dio por cumplida | ADR-007 separa el emisor sustituible de la validación no sustituible | La frontera de identidad no existía en el árbol del prototipo: el nivel se resolvía desde una cabecera del cliente (Issue #4). CON-004 y CON-014 no dejaban la decisión abierta, solo sin escribir |
-| Aristas de traza | Seis componentes con sus aristas | Las mismas, más `NFR-003 → COMP-005` y `CON-004 → COMP-002` con `CON-005` | COMP-005 ejecuta tres de las cinco rutas auditadas y esa derivación faltaba desde Inception. COMP-002 deriva de las dos restricciones que fijan el proveedor y su ubicación en la red |
+| Aristas de traza | Seis componentes con sus aristas, `CON-004 → COMP-002` y `CON-005 → COMP-002` entre ellas | Las mismas, más una: `NFR-003 → COMP-005` | COMP-005 ejecuta tres de las cinco rutas auditadas y esa derivación faltaba desde Inception. Las dos de identidad ya estaban trazadas y el grafo las devuelve; ADR-007 detalla el mecanismo, no añade un elemento que trazar |
 
 ### Estado de los criterios del hito, desde la arquitectura
 
