@@ -1,0 +1,36 @@
+namespace Portal.Contracts;
+
+/// <summary>El tipo pulsado no es el que el dia admite (CLS-012).</summary>
+public sealed class SecuenciaInvalidaException : Exception
+{
+    public SecuenciaInvalidaException(string mensaje) : base(mensaje)
+    {
+    }
+}
+
+/// <summary>Una correccion sin motivo no es representable, ni en la firma ni en la tabla.</summary>
+public sealed class MotivoRequeridoException : Exception
+{
+    public MotivoRequeridoException()
+        : base("La correccion de un fichaje exige un motivo (NFR-003, FR-003).")
+    {
+    }
+}
+
+/// <summary>El nivel de permiso no alcanza la operacion (SS-F-02).</summary>
+public sealed class AccesoDenegadoException : Exception
+{
+    public AccesoDenegadoException(NivelDePermiso exigido)
+        : base($"La operacion exige el nivel {exigido}.")
+    {
+    }
+}
+
+/// <summary>No hay sesion OIDC validada: es el unico modulo que lee un claim (regla 2).</summary>
+public sealed class NoAutenticadoException : Exception
+{
+    public NoAutenticadoException()
+        : base("No hay una sesion de usuario validada.")
+    {
+    }
+}

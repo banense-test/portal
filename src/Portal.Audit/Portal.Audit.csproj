@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Portal.Audit — COMP-006 Rastro de Auditoria (INT-005, CLS-027 a CLS-029).
+
+    Recibe lo que se le pasa y no depende de ningun modulo de dominio (regla 4
+    del SAD): si dependiera, cada subsistema se auditaria a su manera y
+    reapareceria el molde unico que ADR-004 evita.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Portal.Audit</RootNamespace>
+    <AssemblyName>Portal.Audit</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Portal.Contracts\Portal.Contracts.csproj" />
+    <ProjectReference Include="..\Portal.Persistence\Portal.Persistence.csproj" />
+  </ItemGroup>
+
+</Project>

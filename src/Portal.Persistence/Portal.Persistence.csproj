@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Portal.Persistence — la frontera de persistencia (INT-006 a INT-010).
+
+    Es el unico modulo que conserva estado (regla 4 del SAD): los cuatro modulos
+    de dominio alcanzan el almacen solo a traves de estas cinco interfaces, y
+    ninguna vista lo ve nunca.
+
+    El motor declarado es PostgreSQL 18 (CON-003) y lo instala Infraestructura.
+    La clase AlmacenDelPortal es el SUSTITUTO de esa frontera para construir y
+    probar sin motor, que es lo que CON-014 manda al equipo; su forma deja el
+    cambio a EF Core 10 + Npgsql 10 detras de las mismas cinco interfaces, sin
+    tocar un solo llamador.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Portal.Persistence</RootNamespace>
+    <AssemblyName>Portal.Persistence</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Portal.Contracts\Portal.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>
