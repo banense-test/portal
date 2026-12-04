@@ -2774,26 +2774,26 @@ end note
 
 ### Contratos de las once interfaces — precondición y postcondición por operación
 
-El diagrama con las firmas está arriba. Aquí está lo que la firma no puede expresar sola. **Una precondición que el compilador no comprueba se comprueba en el servicio:** cuando depende del estado —«el nivel es RRHH», «la noticia está publicada»— el proveedor la verifica y lanza o devuelve un rechazo, y el page model la duplica para no dibujar un formulario que no va a funcionar. Son dos comprobaciones y no una redundante: una decide qué pantalla se dibuja y la otra si la operación se ejecuta (`SS-F-02`).
+El diagrama con las firmas está arriba. Aquí está lo que la firma no puede expresar sola. **Una precondición que el compilador no comprueba se comprueba en el servicio:** cuando depende del estado —«el nivel es RRHH», «el sujeto es el dueño del dato», «la noticia está publicada»— el proveedor la verifica y lanza o devuelve un rechazo, y el page model la duplica para no dibujar un formulario que no va a funcionar. Son dos comprobaciones y no una redundante: una decide qué pantalla se dibuja y la otra si la operación se ejecuta (`SS-F-02`).
 
 | Interfaz | Operación | Precondición | Postcondición | Rechazo |
 |---|---|---|---|---|
-| INT-001 | `SujetoActualAsync` | Sesión OIDC validada | El identificador de AD del portador | `NoAutenticadoException` |
-| INT-001 | `NivelDePermisoAsync` | Sesión válida | `Empleado` o `Rrhh`, y nada más | `NoAutenticadoException` |
-| INT-001 | `ExigirNivelAsync` | Sesión válida | Sin efecto si el nivel alcanza el pedido | `AccesoDenegadoException` |
-| INT-002 | `EstadoDelDiaAsync` | Sesión válida | El día de hoy con entrada, salida y estado derivado | — |
-| INT-002 | `FicharAsync` | El tipo es el esperado por la última marca abierta; la clave es la de esta pulsación | Una marca con el instante y la clave recibidos, **o la marca ya guardada** con esa clave. `EsReintento` lo indica | `SecuenciaInvalidaException` |
-| INT-002 | `MesEnCursoAsync` | Sesión válida | Los días del mes en curso, lo más reciente primero | — |
-| INT-002 | `HistoricoAsync` | Nivel `Rrhh` | Los días del empleado y del periodo pedidos | `AccesoDenegadoException` |
-| INT-002 | `CorregirAsync` | Nivel `Rrhh`; `Motivo` no vacío; el empleado se resuelve en AD | La marca corregida **y** su `RegistroDeCorreccionDeFichaje`, en una transacción, o ninguna de las dos | `MotivoRequeridoException`, `AccesoDenegadoException` |
+| INT-001 | `SujetoActualAsync` | Token validado por el manejador OIDC | El identificador de AD del portador | `NoAutenticadoException` |
+| INT-001 | `NivelDePermisoAsync` | Token validado | `Empleado` o `Rrhh`, y nada más; sin claim de grupo, `Empleado` | `NoAutenticadoException` |
+| INT-001 | `ExigirNivelAsync` | Token validado | Sin efecto si el nivel alcanza el pedido | `AccesoDenegadoException` |
+| INT-002 | `EstadoDelDiaAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | El día de hoy con entrada, salida y estado derivado | `AccesoDenegadoException` |
+| INT-002 | `FicharAsync` | El sujeto de la sesión es el `empleado` del argumento; el tipo es el esperado por la última marca abierta; la clave es la de esta pulsación | Una marca con el instante y la clave recibidos, **o la marca ya guardada** con esa clave. `EsReintento` lo indica | `SecuenciaInvalidaException`, `AccesoDenegadoException` |
+| INT-002 | `MesEnCursoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Los días del mes en curso, lo más reciente primero | `AccesoDenegadoException` |
+| INT-002 | `HistoricoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Los días del empleado y del periodo pedidos | `AccesoDenegadoException` |
+| INT-002 | `CorregirAsync` | Nivel `Rrhh`; `Motivo` no vacío; el empleado se resuelve en AD | La marca corregida **y** su `RegistroDeCorreccionDeFichaje`, en una transacción, o ninguna de las dos | `MotivoRequeridoException`, `AccesoDenegadoException`, `EmpleadoNoResueltoException` |
 | INT-002 | `ExportarMesAsync` | Nivel `Rrhh` | Un `Stream` en RFC 4180 con los instantes rendidos en Europe/Madrid; con cabecera y sin filas si el mes no tiene marcas | `AccesoDenegadoException` |
-| INT-003 | `PublicadasAsync` | Sesión válida | Las publicadas, lo más nuevo primero, filtradas por categoría si se pidió | — |
-| INT-003 | `DestacadaAsync` | — | La noticia con la bandera, o `null` | — |
+| INT-003 | `PublicadasAsync` | Token validado | Las publicadas, lo más nuevo primero, filtradas por categoría si se pidió | — |
+| INT-003 | `DestacadaAsync` | Token validado | La noticia con la bandera, o `null` | — |
 | INT-003 | `PublicarAsync` | Nivel `Rrhh`; los cuatro campos del catálogo presentes | La noticia publicada, la bandera resuelta y un `RegistroDeAccion`, en una transacción | `ValidacionException`, `AccesoDenegadoException` |
 | INT-003 | `EditarAsync` | Nivel `Rrhh`; la noticia existe y está publicada; validación superada | El contenido nuevo y **un registro propio de esta edición** | `ValidacionException`, `NoticiaNoEditableException` |
 | INT-003 | `DespublicarAsync` | Nivel `Rrhh`; la noticia está publicada | `Publicada = false`, la bandera retirada y un `RegistroDeAccion`, en una transacción | `NoticiaNoDespublicableException` |
-| INT-004 | `BuscarAsync` | Sesión válida | `Disponible` con las fichas proyectadas —huecos vacíos y entrada no omitida—, o `Indisponible` con colección vacía y motivo | — |
-| INT-004 | `AsignarCategoriaAsync` | Nivel `Rrhh`; el empleado se resuelve en AD | El par guardado o borrado, y un `RegistroDeAccion`, en una transacción | `AccesoDenegadoException`, `EmpleadoNoResueltoException` |
+| INT-004 | `BuscarAsync` | Token validado | `Disponible` con las fichas proyectadas —huecos vacíos y entrada no omitida—, o `Indisponible` con colección vacía y motivo | — |
+| INT-004 | `AsignarCategoriaAsync` | Nivel `Rrhh`; el empleado se resuelve en AD | El par guardado o borrado, y un `RegistroDeAccion`, en una transacción; si no resuelve, **ni fila ni registro** | `AccesoDenegadoException`, `EmpleadoNoResueltoException` |
 | INT-005 | `RegistrarAccionAsync` | Se invoca **dentro** de la unidad de trabajo del subsistema que actúa | Un `RegistroDeAccion` con autor, instante, acción y elemento | — |
 | INT-005 | `RegistrarCorreccionDeFichajeAsync` | Se invoca desde `CorregirAsync`, dentro de su transacción | Un `RegistroDeCorreccionDeFichaje` con los seis campos de `NFR-003` | — |
 | INT-006 | `EjecutarAsync` | Ninguna instancia compartida entre peticiones | El trabajo dentro de una transacción: confirma si retorna, revierte si lanza | — |
@@ -2804,11 +2804,17 @@ El diagrama con las firmas está arriba. Aquí está lo que la firma no puede ex
 | INT-010 | `AgregarAccionAsync` / `AgregarCorreccionDeFichajeAsync` | Se invoca dentro de una unidad de trabajo | El registro queda en el contexto, **no confirmado por sí mismo** | — |
 | INT-011 | `LeerAsync` / `BuscarAsync` | — | Los atributos tal como AD los devuelve, con los huecos vacíos; nunca una escritura | — |
 
+**La acotación por dueño es una precondición de dominio y no una comprobación de la página.** `MesEnCursoAsync`, `HistoricoAsync` y `EstadoDelDiaAsync` reciben el empleado como argumento y **comparan el sujeto de la sesión con ese argumento**; solo el nivel `Rrhh` queda exento, porque la única razón declarada para leer marcas ajenas es la que `FR-001` y `FR-003` dan a RRHH. Que la página pase ya el sujeto de la sesión no satisface la regla: el contrato de subsistema es alcanzable desde cualquier consumidor, y una protección que solo vive en la capa visual es exactamente lo que `SS-F-02` prohíbe. La comprobación no cambia ninguna firma —el argumento se queda— y por eso no es una decisión de arquitectura.
+
 **La postcondición de `FicharAsync` es la que hace verificable `AC-005`.** «Una marca o la ya guardada» significa que cinco reintentos de la misma pulsación dejan exactamente una fila, y que su hora es la del clic y no la del último intento. La firma lo permite porque **recibe** el instante; el índice único lo garantiza porque arbitra en la base.
 
 **La precondición de `RegistrarAccionAsync` es el contrato entero.** Ni la firma ni el tipo pueden imponer «dentro de la unidad de trabajo», y es la que hace que una acción auditable no quede sin rastro (`SS-R-08`). Por eso `CLS-027` recibe `IRegistrosDeAuditoria`, que opera sobre el contexto de la petición, y no abre su propia transacción.
 
+**`AsignarCategoriaAsync` consulta AD antes de escribir, y la postcondición lo dice.** Un identificador que no resuelve a una persona se rechaza sin escribir ni la fila de categoría ni el registro de auditoría: un rastro de un acto sobre nadie es lo que `NFR-003` existe para impedir. La operación ya tiene `INT-011` a mano y no necesita ni un contrato nuevo ni un nivel nuevo.
+
 **`Indisponible` y `Disponible` vacío llevan la misma colección vacía y no son lo mismo.** Es la distinción que `SS-R-03` exige para que el actor no lea «no hay compañeros» cuando AD no respondió. El tipo de retorno es el que impide confundirlas; un `IReadOnlyList` desnudo no tenía dónde llevar esa diferencia.
+
+**Las tres primeras filas de `INT-001` cambiaron de precondición, no de firma.** Antes decían «sesión válida»; ahora dicen «token validado por el manejador OIDC», que es lo que `ADR-007` fija: sin token válido no hay sujeto ni nivel, y con token válido sin claim de grupo el nivel es `Empleado` y no un error.
 
 **Lo que las interfaces no declaran, y es deliberado.** No hay operación de borrado de una noticia (`FR-007`), ni de sincronización o reconciliación (`CON-012`), ni de purga de auditoría (`SS-F-10`), ni de siembra o importación (`CON-018`), ni de escritura en AD (`CON-013`). Cada ausencia es una restricción declarada y no un hueco del contrato.
 
