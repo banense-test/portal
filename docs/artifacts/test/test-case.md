@@ -858,6 +858,128 @@ La columna «Estado» de las tablas de arriba se escribió al diseñar el catál
 
 **Un punto de costura no es una prueba.** Que un caso fuera ejecutable al diseñarse significa que existía la frontera sobre la que observarlo, no que la observación se hubiera hecho. Confundir las dos cosas es lo que convierte un catálogo en una declaración de intenciones: la ejecución mide lo que se ejecutó.
 
+### Ideas, valores límite y resultado esperado por caso
+
+Cada bloque es la aportación de este rol al `TC-NNN` que el Test Designer registró: las ideas ordenadas por riesgo, los valores límite en las dos orillas y por debajo de ellas, y el resultado esperado con el punto donde se observa. Los identificadores `TC-NNN` y sus aristas `Tests` no se tocan.
+
+**Cómo leer los límites.** «En el límite» es el valor que el requisito declara; «pasado el límite» es el primero fuera de él. Un caso que solo prueba el valor del medio no distingue un umbral de un número redondo.
+
+#### UC-001 Fichar Entrada/Salida — el grupo de riesgo más alto
+
+| TC | Ideas, por riesgo | Valores límite | Resultado esperado y dónde se observa |
+|---|---|---|---|
+| TC-001 | Una pulsación produce una sola marca y la respuesta no se marca como reintento | Marcas del día: 0 → 1 (entrada) → 2 (salida) → 3 intento | Exactamente dos filas en la base de prueba para el día; la respuesta de la inserción con clave nueva lleva `EsReintento` falso (BD, `INT-002`) |
+| TC-002 | Tras la salida no se ofrece un tercer fichaje en el día | Transición entrada → salida → intento de segunda entrada | `TipoEsperado` devuelve nulo tras la salida; la página no ofrece botón (BD, UI) |
+| TC-003 | La carga se mide en el cliente, en el punto que SS-P-05 fija, y el régimen de reintento queda fuera | Umbral 3 s: la medición se informa con su valor, no como «pasa» o «falla» | `load` menos `navigationStart` por página, tres tomas con su mediana (navegador de medida) |
+| TC-004 | La hora que se guarda es la del clic y no la de recepción; se conserva a través del reintento | Reloj del cliente: en hora, adelantado 12 min (`CLK-01`), retrasado 12 min | La marca guardada difiere de la hora del servidor en exactamente el desvío del cliente; el reintento no la recalcula (BD, `INT-002`) |
+| TC-005 | El mismo POST repetido con la misma clave no crea una segunda marca | Repeticiones: 1 → 2 → 5 de la misma clave | Una sola fila con esa clave tras las cinco repeticiones; las cinco respuestas devuelven la misma marca (BD) |
+| TC-006 | Con la red caída y restablecida dentro de la ventana, la marca no se pierde | Corte: 4 min (`NET-01`) — dentro del techo | Existe una marca con la hora del clic y no con la de la reconexión (BD, `INT-002`) |
+| TC-007 | Pasado el techo de 5 min no se escribe ninguna marca, ni siquiera tardía | Corte: 6 min (`NET-02`) — pasada la orilla | Cero marcas del día para esa pulsación; el día queda en progreso y el histórico no inventa la salida (BD, UI) |
+| TC-008 | Tres cortes dentro de la ventana consumen la cola sin perder ni duplicar | Cortes: 3 de 40 s (`NET-03`) | Una sola marca, con la hora del primer clic, y la cola vacía en `localStorage` al confirmar (BD, `localStorage`) |
+| TC-009 | El fichaje del empleado no escribe rastro de auditoría, ni uno | Filas de auditoría antes y después: 0 → 0 | Cero filas en ambos moldes tras entrada y salida (BD) |
+| TC-010 | La operación de fichar responde en menos de 1 s de la pulsación a la confirmación renderizada, con red disponible | Umbral 1 s; el reintento **no** se mide contra él (SS-P-06) | Tiempo de la pulsación al renderizado de la confirmación, tres tomas con su mediana (navegador de medida) |
+| TC-011 | Dos pulsaciones distintas del mismo empleado son dos actos y no se pisan | Claves: distintas en dos pulsaciones separadas → dos marcas; misma clave → una | Dos filas con identificadores distintos y dos instantes distintos (BD) |
+
+**La idea que ordena este grupo.** De las cuatro propiedades de AC-005, tres fallan en silencio: una marca duplicada no se ve en la pantalla porque la confirmación aparece una vez, una hora de reconexión parece una hora válida, y un hueco por techo agotado parece un día sin fichar. Por eso ninguna de las tres se verifica leyendo el código ni mirando la pantalla, y por eso el grupo no comparte un solo caso.
+
+#### UC-002 Leer Noticias
+
+| TC | Ideas, por riesgo | Valores límite | Resultado esperado y dónde se observa |
+|---|---|---|---|
+| TC-028 | Las noticias despublicadas no aparecen para el empleado, y las publicadas sí | Publicadas 0 → 1 → 50; despublicadas intercaladas | La lista contiene exactamente las publicadas (UI, `INT-003`) |
+| TC-029 | El orden es por fecha descendente, no por orden de inserción | Fechas: la más antigua insertada la última | El primer elemento de la lista es la noticia con fecha mayor, aunque se haya insertado primero (UI) |
+| TC-030 | El filtro por categoría devuelve solo esa categoría y «Todas» las devuelve todas | Categorías: cada una de las cuatro; una sin noticias | El conjunto filtrado coincide con la categoría elegida; «Todas» restituye el total (UI) |
+| TC-031 | El cuerpo de una noticia se lee completo y no se trunca | Cuerpo de una línea y cuerpo largo `[ASSUMPTION — requires validation]` sin límite declarado | El texto mostrado es igual al guardado; ningún requisito declara límite y ningún límite se impone (UI, BD) |
+| TC-032 | Ninguna promoción automática: sin bandera de RRHH no hay banner | Noticias publicadas: 0 destacadas → 1 destacada → ninguna | Con cero marcadas no aparece banner; el estado no se rellena con la más reciente (UI, SS-F-12) |
+
+#### UC-003 Buscar Compañeros — el hueco de AD es el riesgo declarado
+
+| TC | Ideas, por riesgo | Valores límite | Resultado esperado y dónde se observa |
+|---|---|---|---|
+| TC-016 | Un AD que no responde no se rinde como un directorio sin compañeros | AD caído · AD con cero coincidencias | `EstadoDelDirectorio.Indisponible` y ninguna ficha; el texto en pantalla no es el del estado vacío (dominio, UI) |
+| TC-017 | Un atributo vacío llega vacío y la persona no desaparece | Puesto vacío (`DIR-02`), extensión vacía (`DIR-03`), ambos (`DIR-04`) | Los tres compañeros siguen en el resultado con el campo a nulo; ninguno se filtra (dominio, UI) — es R001 ejercido |
+| TC-018 | El estado «sin coincidencias» es distinto del estado «AD caído» | Criterio que no casa con nadie · AD caído | Dos textos y dos acciones distintas; el actor distingue «no hay red» de «no hay resultados» (UI, SS-U-13) |
+| TC-019 | Nada del directorio ni de las noticias queda en el cliente | `localStorage` antes y después de recorrer ambas pantallas | Solo la pulsación pendiente de fichaje, y vacío si no hay ninguna (navegador, SS-I-05, SS-D-09) |
+| TC-020 | Los tres criterios de FR-009 y el cuarto control filtran sobre la proyección | Nombre con distinta capitalización · departamento · oficina · categoría vacía | Cada criterio reduce el conjunto al esperado; la categoría filtra sobre un dato del portal y no sobre un atributo de AD (dominio, UI) |
+| TC-021 | Un empleado localiza teléfono o email en menos de 10 s | Umbral 10 s, medido desde la apertura del directorio | Tiempo del recorrido más corto, con y sin filtro, con un participante (observación, AC-003/SS-P-03) |
+| TC-022 | El directorio indisponible ofrece reintentar y vuelve al estado con resultados | AD caído → reintentar con AD en pie | La pantalla pasa de indisponible a fichas sin recargar ni pedir de nuevo el criterio (UI) |
+
+#### UC-004 Consultar Fichajes — la acotación por dueño es el defecto vivo
+
+| TC | Ideas, por riesgo | Valores límite | Resultado esperado y dónde se observa |
+|---|---|---|---|
+| TC-012 | El histórico del mes en curso trae los días del propio empleado con su estado | Mes con 0 marcas · 1 día · 22 días (`CAL-01`) | Una fila por día con entrada, salida, horas y estado (dominio, UI) |
+| TC-013 | Con sesión de nivel empleado, pedir el mes de otro empleado no devuelve nada | Sujeto: el propio · el de otro empleado | Rechazo o lista vacía; nunca las marcas de otro. **Hoy falla: `Issue #6`** (dominio) |
+| TC-014 | RRHH ve el mes de cualquier empleado y solo el periodo que pide | Periodo: mes en curso · mes anterior · un día | Las filas corresponden al empleado y al periodo pedidos (UI) |
+| TC-015 | RRHH pide un empleado que no se resuelve en AD y el portal lo informa | Empleado existente · identificador inexistente | Aviso explícito; no un histórico vacío que se lea como «no fichó» (UI) |
+
+#### UC-005, UC-006, UC-007 Ciclo editorial — dos formas de auditoría
+
+| TC | Ideas, por riesgo | Valores límite | Resultado esperado y dónde se observa |
+|---|---|---|---|
+| TC-033 | Publicar escribe un registro con autor y hora y **sin** valor anterior ni motivo | Filas de auditoría: 0 → 1 | Un registro de forma común; ninguna columna de valor anterior ni de motivo con contenido (BD, `INT-005`) |
+| TC-034 | Marcar como destacada retira el destacado de la anterior en la misma transacción | Destacadas: 0 → 1 → 2 marcas sucesivas | Exactamente una noticia con la bandera después de la segunda marca (BD, UI) |
+| TC-035 | La validación rechaza lo vacío y no impone límites que nadie declaró | Título, cuerpo, categoría y fecha: vacío · un carácter · texto largo sin límite declarado | El envío vacío se rechaza señalando el campo; el texto largo se acepta (UI, BD) |
+| TC-036 | RRHH publica sin asistencia técnica | Ejecución completa | Noticia publicada sin que nadie del proyecto intervenga (observación, AC-002/SS-U-11) |
+| TC-037 | Cada edición deja **su propio** registro: tres ediciones, tres registros | Ediciones: 0 → 1 → 3 | Tres registros con su autor y su hora, no uno con la versión final (BD) |
+| TC-038 | Quitar el destacado deja el banner fuera y no promociona ninguna otra | Destacadas: 1 → 0 | Cero banderas; la pantalla no muestra banner y no elige la siguiente (BD, UI) |
+| TC-039 | Editar valida igual que publicar y una edición rechazada no produce registro | Edición que deja el cuerpo vacío | Rechazo con el campo señalado y cero registros nuevos de edición (BD, UI) |
+| TC-040 | Despublicar escribe su registro y **no** borra el registro de la noticia | Estado: publicada → despublicada | Una fila de noticia con estado despublicada y un registro de auditoría; nada eliminado (BD) |
+| TC-041 | Despublicar la destacada retira el banner y no promociona la siguiente | Despublicar con y sin bandera | Sin bandera tras la operación en los dos casos (BD, UI) |
+| TC-042 | Despublicar dos veces no produce un segundo registro | Despublicar una noticia ya despublicada | Aviso de que no hay nada que despublicar y cero registros nuevos (BD, UI) |
+| TC-043 | No existe acción de borrado en ninguna pantalla ni proceso de purga | Recorrido de todas las pantallas de administración | Ningún control de borrado; ninguna noticia desaparece de la base (UI, BD, SS-F-10) |
+
+**Lo que estos once casos no cubren y es el hueco 2.** TC-033, TC-037 y TC-040 miran la **forma** del registro y TC-023 mira la **atomicidad** solo en UC-009. Un fallo de la transacción en publicar, editar, despublicar o asignar la categoría deja la acción sin confirmar y con el rastro escrito, o al revés, y ningún caso lo ejerce. La idea está bajo `Coverage Gaps` #2.
+
+#### UC-008 Exportar el Informe Mensual en CSV
+
+| TC | Ideas, por riesgo | Valores límite | Resultado esperado y dónde se observa |
+|---|---|---|---|
+| TC-044 | La ventana del mes va de 00:00:00 del primero a 23:59:59 del último en Europe/Madrid, y las marcas se escriben en hora local | Bordes: 00:00:00.000000 del día 1 (`CAL-01`) · 23:59:59 del último · 00:00:00 del día 1 siguiente | El primer borde entra, el último entra, el del mes siguiente no; las horas del fichero son las locales (CSV) |
+| TC-045 | Un mes sin marcas es un resultado válido y no un error | Filas: 0 (`CAL-02`) | El fichero llega con la línea de cabecera y sin filas de datos; no hay error (CSV) |
+| TC-046 | La exportación solo la alcanza RRHH y no escribe rastro | Nivel: empleado · RRHH | Con nivel empleado la ruta se rechaza; con RRHH el fichero llega y las filas de auditoría no cambian (CSV, BD) |
+| TC-047 | Las dos marcas de la hora repetida de octubre son instantes distintos y el CSV las distingue | 02:30 del 25 de octubre de 2026, dos veces (`CAL-03`) | Dos filas distinguibles entre sí y cada una con su hora local; ninguna ambigua ni duplicada (CSV) |
+
+**La idea del hueco 7, que estos cuatro casos no ejercen.** El CSV lo abre RRHH en una herramienta de hoja de cálculo, y un campo de texto que empiece por `=`, `+`, `-` o `@` se interpreta como fórmula. TC-044 entrecomilla por coma y por comilla según RFC 4180 y no prueba el prefijo de fórmula. Es riesgo medio y está bajo `Coverage Gaps` #7: no se escribe como requisito porque RFC 4180 no lo pide, y sí se enumera porque el consumidor declarado del fichero es una hoja de cálculo.
+
+#### UC-009 Corregir o Insertar un Fichaje — la única ruta con dos escrituras
+
+| TC | Ideas, por riesgo | Valores límite | Resultado esperado y dónde se observa |
+|---|---|---|---|
+| TC-023 | Si el rastro falla, la marca no se confirma: la transacción revierte entera | Rastro sano · rastro que falla | Con `AuditoriaQueFalla` la operación lanza y el día queda en progreso sin la salida; cero marcas escritas (BD, `INT-005`) |
+| TC-024 | La corrección escribe marca y rastro con autor, hora, valor anterior y motivo | Valor anterior: marca ausente (inserción) · marca presente (corrección) | Un registro de forma de corrección con los cuatro campos; el día pasa a corregido (BD, UI) |
+| TC-025 | Sin motivo, o con un empleado que no se resuelve, no se escribe nada | Motivo: vacío · un carácter. Empleado: existente · inexistente | Rechazo en los dos casos de fallo y cero marcas y cero registros. **La mitad del empleado inexistente hoy falla: `Issue #7`** (BD) |
+| TC-026 | Un empleado no puede corregir un fichaje | Nivel: empleado · RRHH | Con nivel empleado, acceso denegado; con RRHH, la operación procede (dominio, `INT-002`) |
+| TC-027 | Las cinco rutas auditadas no comparten molde: solo la corrección lleva valor anterior y motivo | Las cinco rutas ejecutadas en secuencia | Cuatro registros de forma común sin esos campos y uno de forma de corrección con ellos (BD) |
+
+**La idea que TC-027 no ejerce y es la mitad de R006.** El registro mira la forma, no la atomicidad de las otras cuatro rutas. Un molde único aparecería como columnas opcionales en una sola tabla, y eso TC-027 lo detecta; una escritura no atómica no aparece, y eso es el hueco 2.
+
+#### UC-010 Asignar la Categoría de un Trabajador
+
+| TC | Ideas, por riesgo | Valores límite | Resultado esperado y dónde se observa |
+|---|---|---|---|
+| TC-048 | La categoría se une a la proyección de AD y su asignación escribe un registro sin motivo | Categoría: vacía → un valor | La ficha muestra la categoría; un registro de forma común con autor y hora y sin motivo (BD, UI) |
+| TC-049 | Dejar la categoría vacía es un valor y no un error | Valor asignado → borrado | La ficha vuelve a vacío y la operación no falla; un registro más (BD, UI) |
+| TC-050 | El portal no escribe en AD y no guarda ningún campo del empleado | Contrato de atributos · esquema de la base | Ninguna operación de escritura en el contrato; ninguna columna con nombre, puesto, departamento, oficina, email ni extensión (contrato, DDL) |
+| TC-051 | Un empleado no puede asignar categorías | Nivel: empleado · RRHH | Con nivel empleado, acceso denegado (dominio) |
+| TC-052 | Un empleado que no se resuelve en AD no admite categoría | Identificador inexistente | Rechazo, cero filas de categoría y cero registros. **Hoy falla: `Issue #7`** (BD) |
+
+**La idea del hueco 3, que TC-050 no ejercita.** TC-050 comprueba que la escritura no existe en el contrato y en el esquema —correcto y suficiente para el criterio de la restricción—, pero no que la lectura sea una proyección: una caché en memoria del empleado devolvería datos viejos sin violar el esquema. Cambiar un teléfono en el directorio de prueba y releer lo demuestra en una sola observación.
+
+#### Autenticación, sesión y niveles de permiso
+
+| TC | Ideas, por riesgo | Valores límite | Resultado esperado y dónde se observa |
+|---|---|---|---|
+| TC-053 | Tras un reinicio del proceso, lo ya confirmado al empleado sigue ahí | Marca confirmada → reinicio → lectura | La marca sigue presente y el portal vuelve a servir sin intervención (BD, UI) |
+| TC-054 | La capa visual implementa el diseño obligatorio y sus cuatro propiedades | Contraste AA · foco visible · objetivos ≥ 40 px · teclado | Las cuatro propiedades presentes en las nueve pantallas; ninguna revisión abre hallazgo por un estándar que nadie declaró (UI, SS-U-15) |
+| TC-055 | Un empleado completa un fichaje sin formación previa | Primer uso, sin instrucción | La ejecución se completa sin ayuda. Ejerce AC-004, que es la adopción sobre 200 personas (observación) |
+| TC-056 | Una sesión caducada se comporta como una que no existe | Token vencido (`ID-03`) | Redirección al login y ninguna acción ejecutada (UI, `INT-001`) |
+| TC-057 | Un claim de grupo que no es ninguno de los dos declarados **no** resuelve hacia «RRHH» | Claim desconocido (`ID-04`) · claim de empleado · claim de RRHH | Solo el claim del grupo de RRHH da nivel RRHH. **Hoy falla: `Issue #4`**: el nivel sale de una cabecera del cliente (dominio, `INT-001`) |
+
+**Las variantes que TC-057 no ejerce y son el hueco 4.** El caso prueba el claim desconocido, que es la variante más obvia. Una comparación de cadenas laxa resuelve hacia el nivel privilegiado con un grupo de distinta capitalización o cuyo nombre contenga el del grupo de RRHH, y ninguna de esas dos variantes se ejerce. Es el mismo defecto con otra forma, y por eso la idea va bajo `Coverage Gaps` y no como recomendación.
+
+**El orden de estos cinco casos, si el presupuesto no alcanza para todos.** TC-057 primero, porque mientras `Issue #4` esté presente ningún otro veredicto sobre permisos significa lo que dice. Después TC-056, TC-053, TC-054 y TC-055.
+
 ## Test Data
 Los juegos de datos se construyen en los sustitutos y nunca contra los sistemas reales (`CON-014`). El directorio de prueba lleva los huecos desde la primera ejecución: es la única forma de que R001 se manifieste del lado del equipo antes de que aparezca con datos reales.
 
