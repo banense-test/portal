@@ -83,7 +83,7 @@ end note
 
 ### Ciclo de vida y flujo de control
 
-La máquina de estados que rige desde esta fase, con las dos guardas que Elaboración añade: **un CR con impacto arquitectónico no se aprueba sin dictamen**, y **un CR aprobado sin `assigned:<rol>` es un estado ilegal**.
+La máquina de estados que rige desde esta fase, con las dos guardas que Elaboración añade: **un CR con impacto arquitectónico no se aprueba sin dictamen**, y **un CR aprobado sin `assigned:<rol>` es un estado ilegal**. El procedimiento que la CCB ejecuta en cada ronda, en el orden que las guardas imponen —primero el dictamen si lo hay, luego el ejecutor, luego la transición, y el cierre solo contra una fusión— es el del diagrama de actividad de esta sección.
 
 ```plantuml
 @startuml
@@ -138,7 +138,7 @@ end note
 
 ```plantuml
 @startuml
-title CCB de Elaboracion It-1 - revision de las cinco CR registradas y su disposicion
+title CCB de Elaboracion - el procedimiento, y lo que cada ronda decide
 
 skinparam ActivityBackgroundColor #F5F5F5
 skinparam ActivityDiamondBackgroundColor #FDF6E3
@@ -148,16 +148,12 @@ skinparam noteBackgroundColor #FFFBE6
 start
 :scm_list_issues(open) — el registro son las issues;
 partition "Triaje: los cuatro ejes en cada CR" {
-  :severidad declarada por quien abre, conservada;
+  :severidad declarada por quien abre, conservada
+  salvo que contradiga la tabla de consecuencia;
   :prioridad asignada por el CCM, por urgencia;
   :naturaleza e impacto, leidos del artefacto atacado;
-  if (impact:architectural?) then (si)
+  if (¿impact:architectural?) then (si)
     :needs-architect-review — NO se aprueba;
-    note right
-      #4 es el caso: la frontera de
-      identidad esta ausente, no mal
-      configurada. Dictamen pendiente.
-    end note
   else (no)
   endif
 }
@@ -165,23 +161,26 @@ partition "Triaje: los cuatro ejes en cada CR" {
 partition "Decision: primero el ejecutor, despues la transicion" {
   :Leer el artefacto destino;
   :Tomar su propietario del Development Case;
-  if (hay ejecutor derivable?) then (si)
-    :cr:approved + assigned:<rol>;
-    note right
-      #3 Integrator — .github/workflows/
-      #5 #6 #7 Implementer — codigo
-    end note
+  if (¿hay ejecutor derivable?) then (si)
+    :cr:approved + assigned:<rol>
+    en la misma transicion;
   else (no)
     :cr:deferred-next-iteration con el motivo;
   endif
 }
 
-partition "Lo que esta ronda NO decide" {
-  :#2 y #8 no son CR: registran la compuerta del
-  SCM y su estado es del Configuration Manager
-  y del Integrator, no de la CCB;
-  :#4 queda aparcado hasta el dictamen de arquitectura;
+partition "Cierre" {
+  :¿PR enlazado fusionado?;
+  if (si) then (si)
+    :cr:complete y se cierra la issue;
+  else (no)
+    :sigue en cr:approved y se reexamina;
+  endif
 }
+note right of "¿PR enlazado fusionado?"
+  SS-R-09: el cierre de una CR de codigo
+  nunca se verifica leyendo el codigo.
+end note
 
 :Republicar el ledger con las CR abiertas y su rol dueno;
 stop
