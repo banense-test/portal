@@ -492,22 +492,27 @@ Se enuncia en grueso; su plan fino se escribe cuando esta iteración cierre y su
 | Construction | Process Engineer · System Analyst · Requirements Specifier · Designer · Database Designer · User Interface Designer · Software Architect · Implementer · Code Reviewer · Integrator · Test Designer · Tester · Test Analyst · Test Manager · Project Manager · Technical Writer · Configuration Manager · Change Control Manager · Reviewer · Management Reviewer · ReviewCoordinator | 2 |
 | Transition | Process Engineer · Deployment Manager · Technical Writer · Test Designer · Tester · Test Analyst · Test Manager · Project Manager · Implementer · Code Reviewer · Integrator · System Analyst · Designer · Database Designer · Software Architect · Configuration Manager · Change Control Manager · Reviewer · Management Reviewer · ReviewCoordinator | 1 |
 
-**Roles por tramo de esta iteración.** El perfil de arriba es el de la fase; el reparto del trabajo concreto está en la tabla del plan fino de Inception It-4, y las dependencias entre ítems son las de su diagrama.
+**Dos roles con trabajo y sin artefacto propio, y no son una omisión.** El **Database Designer** trabaja y su salida es la sección de persistencia del Design Model: el disparador de Data Model no se cumple —cinco clases de entidad persistidas, por debajo de diez— y su propiedad del CORE no se reasigna. El **User Interface Designer** aparece dos veces en Elaboration porque ejecuta dos etapas distintas —el storyboard y las boundary classes— y ninguna de las dos produce un artefacto propio: la primera toca el Use-Case Model y la segunda el Design Model.
+
+**Roles por tramo de esta iteración.** El perfil de arriba es el de la fase; el reparto del trabajo concreto está en la tabla del plan fino, y las dependencias entre ítems son las de su diagrama.
 
 | Tramo | Disciplina (intensidad) | Rol | Ítems que ejecuta |
 |---|---|---|---|
-| 1 | Project Management (High) | Project Manager | 1, 2 |
-| 2 | Environment (High) | Process Engineer | 3 |
-| 3 | Requirements (Critical) | System Analyst | 4 |
-| 4 | Analysis & Design (Medium) | Software Architect | 5 |
-| 5 | Implementation (Medium) | Integrator | 6 |
-| 6 | Test (Low) · Deployment (Low) | Test Manager · Deployment Manager | 7 · 8 |
-| 7 | Configuration & Change Management (Medium) | Configuration Manager · Change Control Manager | 9 · 10 |
-| Puerta | Revisión de hito LCO | Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | 11 |
+| 1 | Project Management (Medium) | Project Manager | 1 |
+| 2 | Requirements (High) | System Analyst · Requirements Specifier · User Interface Designer | 2 · 3 · 4 |
+| 3 | Analysis & Design (Critical) | Software Architect · Designer · Database Designer · User Interface Designer | 5 · 6 · 7 · 8 |
+| 4 | Environment (Medium) | Process Engineer | 9 |
+| 5 | Implementation (Medium) | Implementer · Code Reviewer · Software Architect · Integrator | 10 · 11 · 12 · 13 |
+| 6 | Test (Medium) · Deployment (Low) | Test Manager · Test Designer · Tester · Test Analyst · Deployment Manager | 14 · 15 · 16 · 17 · 18 |
+| 7 | Configuration & Change Management (Medium) | Configuration Manager · Change Control Manager | 19 · 20 |
+| Puerta | Revisión de iteración | Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | 21 |
 
 Un rol que figura en el perfil de la fase y no en esta tabla no trabaja en esta iteración: su trabajo es de otra etapa de la fase.
 
-**Paralelismo.** Los ítems 7 y 8 corren en paralelo porque no comparten artefacto, y los ítems 9 y 10 se encadenan al 7. No se añade ningún rol a la iteración para acortarla: con la fase en su cuarto intento de sanción, el paralelismo multiplicaría el gasto sin reducir la espera, que está en la puerta humana y no en la cadena de agente.
+**Paralelismo.** Los ítems 7 y 8 corren en paralelo porque son dos secciones distintas del Design Model con dueños distintos y ninguna lee la de la otra. El ítem 18 corre en paralelo con la cadena de prueba porque produce una sección del Software Architecture Document que la prueba no lee. No se añade ningún rol a la iteración para acortarla: la espera de esta fase está en la puerta humana de CON-015 y en la revisión, no en la cadena de agente, y añadir agentes multiplicaría el gasto sin acortar ninguna de las dos esperas.
+
+**Reparto de la iteración por disciplina, y el peso de Analysis & Design.** Analysis & Design es la disciplina Critical de la fase y consume el 42 % del pronóstico de la iteración —14 de 33 M tokens— porque es la que produce y relee el documento más grande: el Design Model, con 47 clases de diseño, 11 interfaces y 5 clases de entidad persistidas. Requirements consume el 15 %, Implementation el 15 %, Test y Deployment el 12 %, Project Management el 6 %, Environment el 5 % y Configuration & Change Management el 5 %. Ese reparto es `[ASSUMPTION — requires validation]`: es la primera iteración de la fase y el gasto real de Elaboration lo sustituye cuando cierre.
+
 ## Use Cases and Scenarios Addressed
 **En esta iteración no se especifica ni se implementa ningún caso de uso, y es deliberado.** Inception iteración 4 no produce incremento funcional: cierra la condición de los defectos que el hito registra sobre el baseline y vuelve a someter la sanción de avance. La identificación de casos de uso que dejó Inception It-1 no se reabre, la especificación no se reescribe y ninguna arista de traza se pone en revisión: la corrección de esta iteración está en el plan y en una tabla de resumen de la arquitectura.
 
