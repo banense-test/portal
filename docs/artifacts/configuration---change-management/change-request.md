@@ -9,30 +9,43 @@ Este documento es el **ledger** del control de cambios. La unidad de cambio no e
 
 | Etiqueta | Quién la pone | Qué fija |
 |---|---|---|
-| `change-request` | quien abre la issue | la marca de que la issue es un CR y no una consulta ni una nota |
-| `cr:logged` | quien abre la issue | el CR está registrado y espera análisis de impacto del CCM |
-| `cr:approved` | el CCM | el impacto está analizado, la prioridad asignada y el trabajo admitido |
-| `cr:rejected` | el CCM | no entra: repite un CR abierto, ya está corregido en el artefacto, o no traza a un elemento declarado |
-| `cr:complete` | el CCM | la corrección está verificada leyendo el artefacto destino, no por espera de un pull request |
-| `assigned:<rol-kebab>` | el CCM | el rol dueño del artefacto destino, tal como lo nombra el Development Case (por ejemplo `assigned:software-architect`) |
-| `severity:blocker` / `major` / `minor` / `trivial` | quien abre la issue, o el CCM si falta | el efecto sobre el producto, por consecuencia. `blocker`: el producto, su build o su integración no se pueden usar. `major`: una función principal no se ejecuta. `minor`: la función funciona, es una molestia menor. `trivial`: cosmético |
+| `change-request` | quien abre la issue | la marca de que la issue es un CR y no una consulta ni una nota de otro tipo |
+| `cr:logged` | quien abre la issue | el CR está registrado y espera triaje e impacto del CCM |
+| `cr:approved` | el CCM | el impacto está analizado, la prioridad asignada, el ejecutor nombrado y el trabajo admitido |
+| `cr:deferred-next-iteration` | el CCM | admitido en principio pero fuera de esta iteración; el motivo va en el cuerpo |
+| `cr:rejected` | el CCM | no entra: repite un CR abierto, ya está corregido, no traza a un elemento declarado, o el Architect lo rechaza |
+| `cr:complete` | el CCM | la corrección está verificada — el artefacto leído, o el PR enlazado fusionado |
+| `assigned:<rol-kebab>` | el CCM | el rol dueño del artefacto destino, tal como lo nombra el Development Case (`assigned:implementer`, `assigned:integrator`, `assigned:configuration-manager`, …) |
+| `severity:blocker` / `major` / `minor` / `trivial` | quien abre la issue, o el CCM si falta | el efecto sobre el producto, por consecuencia. `blocker`: el producto, su build o su integración no se pueden usar. `major`: una función principal no se ejecuta. `minor`: la función funciona, es una molestia. `trivial`: cosmético |
 | `priority:critical` / `high` / `medium` / `low` | **solo el CCM**, por urgencia | cuándo entra. Nunca se deriva de la severidad: son dos ejes |
+| `nature:defect` / `enhancement` / `new-feature` / `refactoring` | el CCM en el triaje | qué clase de cambio es |
+| `impact:architectural` / `local` / `cross-cutting` | el CCM en el triaje | cuánto alcanza. `architectural` obliga a dictamen del Software Architect antes de aprobar |
+| `needs-architect-review` | el CCM | el CR está aparcado esperando dictamen: **no está aprobado** y no se le nombra ejecutor todavía |
+| `architect:concurs` / `architect:rejects` | el Software Architect | el dictamen. Con `rejects`, el motivo del Architect es la razón del rechazo y el CCM no la sustituye |
 
 **Severidad y prioridad son independientes.** Una errata en el texto legal de una noticia puede ser `severity:trivial` y `priority:high` si se publica mañana; una función secundaria rota en un artefacto que nadie consume esta iteración puede ser `severity:major` y `priority:low`. El submitter declara la severidad; el CCM asigna la prioridad.
 
 ### Estado del registro
 
-**El registro está vacío: ninguna issue en el tracker del SCM, en ningún estado.** La comprobación se hizo sobre `scm_list_issues(state=open)` y sobre `scm_list_issues(state=all)` en esta iteración y las dos devuelven vacío, así que no hay CR que triar, abrir, verificar ni cerrar.
+**Cinco Change Request abiertas, más dos issues abiertas que no son CR.** La lectura se hizo con `scm_list_issues(open)` y `scm_list_issues(closed)` sobre el tracker del proyecto el 2026-12-04: cinco issues llevan `change-request`, y ninguna issue está cerrada.
+
+Las cinco entraron por `cr:logged` y su triaje está hecho: los cuatro ejes en cada una, el análisis de impacto de cuatro partes y la disposición de la CCB. Cuatro están aprobadas con su rol ejecutor nombrado; una está aparcada esperando el dictamen del Software Architect.
+
+**Las dos que no son CR.** Las issues del tracker que registran la compuerta del SCM —la revisión del PR de cierre pedida y la etiqueta de línea base no escrita— no son peticiones de cambio: no piden modificar ningún artefacto ni requisito, registran que la puerta de integración está en una posición concreta. Su dueño es el rol que la abre y su estado es de él, no de esta disciplina. **No aparecen en la tabla de «Decisions and Status», y su ausencia no es una omisión.**
 
 ### Qué cuenta como Change Request y qué no
 
-Un CR existe cuando existe una issue. El defecto que la revisión de hito registra sobre un artefacto es un hallazgo, y su registro es el ledger de hallazgos del Review Record, no este; su dueño lo corrige en el artefacto, no en una issue. Abrir una issue por cada hallazgo, por cada paso de triaje o por cada disposición de la CCB sería proliferación de estados de ciclo de vida: un cambio es una sola issue desde `cr:logged` hasta `cr:complete` y, mientras no haya issue, el cambio no entra en este ledger.
+Un CR existe cuando existe una issue. La frontera no la decide la gravedad del defecto sino quién lo registró y sobre qué:
 
-La frontera que decide cuál de los dos ledgers lleva el caso:
+- **Un defecto registrado por la revisión de hito sobre un artefacto** es un **hallazgo**. Su clave, severidad, dueño y remedio viven en el ledger de hallazgos del Review Record, y su dueño lo corrige en el artefacto.
+- **Un defecto registrado como issue del SCM** es un **CR**. Entra aquí, con su triaje y su disposición.
+- **Un paso del ciclo de vida de un CR no es un CR.** Abrir una issue por el triaje, por el análisis de impacto o por la disposición de la CCB de una CR que ya tiene issue sería proliferación: a triar, analizar, dictaminar y cerrar se hace sobre la misma issue, como transiciones de etiqueta.
+
+**Por qué esta iteración sí tiene registro y la anterior no.** En Inception no había árbol entregado: los defectos eran prosa de un borrador que su dueño reescribía en el sitio, y una issue habría sido un segundo registro del mismo hecho. En Elaboración hay código empujado y revisado, y un defecto sobre código entregado no se corrige reescribiendo prosa: se corrige con un cambio contra un árbol que ya existe y que alguien tiene que revisar y fusionar. Ese es exactamente el trabajo que este ledger gobierna.
 
 ```plantuml
 @startuml
-title Frontera entre el ledger de hallazgos y el ledger de cambios (Inception: todavia sin linea base)
+title Frontera entre el ledger de hallazgos y el ledger de cambios
 
 skinparam ActivityBackgroundColor #F5F5F5
 skinparam ActivityDiamondBackgroundColor #FDF6E3
@@ -40,14 +53,14 @@ skinparam shadowing false
 skinparam noteBackgroundColor #FFFBE6
 
 start
-:Un defecto o un pedido de cambio llega\no por una issue del SCM o por la revision de hito;
+:Un defecto o un pedido de cambio llega;
 if (existe una issue del SCM\nque lo registre?) then (si)
   :Se tria esa issue — una sola por cambio:
   duplicado, ya corregido, sin traza, aprobado;
 else (no)
-  if (existe una linea base cuyo contenido\nya no se pueda reescribir?) then (si)
+  if (¿el defecto esta sobre contenido\nentregado y revisable?) then (si)
     :Abre una issue CR con la severidad declarada
-    por quien la abre y el rol dueno del artefacto destino;
+    por quien la abre y el analisis de impacto del CCM;
   else (no)
     :El artefacto se corrige en su sitio:
     el hallazgo de revision es su registro;
@@ -58,102 +71,135 @@ solo las issues que siguen abiertas;
 stop
 
 note right
-  En Inception no hay linea base todavia:
-  los artefactos son el borrador que la
-  revision de hito corrige antes de que
-  se etiquete nada. La primera etiqueta
-  llega al cerrar Elaboration It-1.
+  Lo que decide no es la gravedad: es si el
+  contenido es un borrador que su dueno
+  reescribe o un arbol que alguien tiene que
+  revisar y fusionar.
 end note
 @enduml
 ```
-
-Consecuencia para el trabajo abierto de este hito: los defectos que la revisión deja sin cerrar se corrigen reescribiendo la sección del artefacto que los nombra. No hace falta una disposición de la CCB para tocar contenido que todavía nadie ha etiquetado, y una issue abierta para ellos no aportaría control: añadiría un segundo registro del mismo hecho.
 
 ### Ciclo de vida y flujo de control
 
+La máquina de estados que rige desde esta fase, con las dos guardas que Elaboración añade: **un CR con impacto arquitectónico no se aprueba sin dictamen**, y **un CR aprobado sin `assigned:<rol>` es un estado ilegal**.
+
 ```plantuml
 @startuml
-title Change Request — una issue, un ciclo de vida; el CCM es el portero de cada transicion
+title Change Request - maquina de estados refinada para Elaboracion: guardas de arquitectura y de ejecutor
+
+skinparam stateBackgroundColor #F5F5F5
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
 
 state "new\nissue abierta, sin etiquetar" as NEW
-state "logged\ncr:logged" as LOGGED
+state "logged\ncr:logged + los cuatro ejes" as LOGGED
+state "needs-architect-review\naparcado, NO aprobado" as PARK
 state "approved\ncr:approved + assigned:<rol>" as APPROVED
-state "complete\ncr:complete" as COMPLETE
+state "deferred\ncr:deferred-next-iteration" as DEFER
 state "rejected\ncr:rejected" as REJECTED
+state "complete\ncr:complete" as COMPLETE
 
-[*] --> NEW : cualquier rol reporta un defecto\nsobre un artefacto o pide un cambio en el
-NEW --> LOGGED : CCM la registra como CR\n(change-request + cr:logged,\nseveridad declarada por quien la abre)
-LOGGED --> APPROVED : analisis de impacto completo\n+ prioridad asignada por el CCM\n+ dictamen del Software Architect si toca arquitectura
-LOGGED --> REJECTED : repite otra issue abierta /\nla correccion ya esta en el artefacto /\nno traza a un elemento declarado
-APPROVED --> COMPLETE : el CCM lee el artefacto destino\ny verifica la correccion
+[*] --> NEW : cualquier rol reporta un defecto\no pide un cambio
+NEW --> LOGGED : CCM la registra con severidad,\nprioridad, naturaleza e impacto
+LOGGED --> PARK : impact:architectural\nsin dictamen del Software Architect
+PARK --> APPROVED : architect:concurs\ny hay ejecutor nombrable
+PARK --> REJECTED : architect:rejects\n(el motivo del Architect es la razon)
+LOGGED --> APPROVED : impacto local o cross-cutting\ny ejecutor derivable del Development Case
+LOGGED --> DEFER : priority medium o low,\no high sin capacidad en la iteracion
+LOGGED --> REJECTED : duplicado / ya corregido /\nsin traza a elemento declarado
+APPROVED --> COMPLETE : correccion verificada en el artefacto\no PR enlazado fusionado
+APPROVED --> DEFER : sin ejecutor nombrable\n(estado ilegal evitado)
+DEFER --> LOGGED : la iteracion siguiente lo retoma
 COMPLETE --> [*]
 REJECTED --> [*]
 
-note right of LOGGED
-  No se aprueba nada sin analisis de impacto:
-  artefactos y elementos afectados, coste,
-  calendario y dictamen de arquitectura
-  cuando el cambio la toca.
+note right of PARK
+  Un CR con impacto arquitectonico no se
+  aprueba sin conformidad del Software
+  Architect (RUP Ch.13, CCB tecnica).
+  Aparcarlo no es aprobarlo: sigue en
+  cr:logged y el ejecutor no se nombra.
 end note
 note bottom of APPROVED
-  La aprobacion nombra el rol dueno del
-  artefacto destino y la iteracion en que el
-  trabajo se ejecuta. Aprobado a mitad de
-  iteracion entra en la SIGUIENTE, salvo
-  que sea critico o de alta prioridad.
+  cr:approved SIN assigned:<rol> es un
+  estado ILEGAL: el ejecutor filtra por esa
+  etiqueta y el CR queda invisible para el
+  unico rol que puede implementarlo.
+end note
+note bottom of COMPLETE
+  El cierre de una CR de codigo se verifica
+  contra el PR fusionado, nunca por lectura
+  del codigo (SS-R-09).
 end note
 @enduml
 ```
 
 ```plantuml
 @startuml
-title Control de cambios — lo que el CCM ejecuta cada iteracion
+title CCB de Elaboracion It-1 - revision de las cinco CR registradas y su disposicion
 
 skinparam ActivityBackgroundColor #F5F5F5
 skinparam ActivityDiamondBackgroundColor #FDF6E3
 skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
 
 start
-:Listar las issues abiertas del SCM\ny los artefactos del proyecto;
-
-while (¿queda una issue abierta sin etiqueta change-request?) is (si)
-  if (¿repite otra issue abierta\nsobre el mismo artefacto y el mismo cambio?) then (si)
-    :cr:rejected y cerrada\n— cuerpo anotado con «Duplicate of #N»;
+:scm_list_issues(open) — el registro son las issues;
+partition "Triaje: los cuatro ejes en cada CR" {
+  :severidad declarada por quien abre, conservada;
+  :prioridad asignada por el CCM, por urgencia;
+  :naturaleza e impacto, leidos del artefacto atacado;
+  if (impact:architectural?) then (si)
+    :needs-architect-review — NO se aprueba;
+    note right
+      #4 es el caso: la frontera de
+      identidad esta ausente, no mal
+      configurada. Dictamen pendiente.
+    end note
   else (no)
-    :Leer el artefacto y la seccion que la issue nombra;
-    if (¿el cambio ya esta en ese contenido?) then (si)
-      :cr:complete y cerrada\n— cuerpo anotado con el artefacto y la seccion;
-    else (no)
-      :Tomar el rol dueno del artefacto\nen el Development Case §Roles and Ownership;
-      if (¿el proceso ejecuta este trabajo en esta fase?) then (si)
-        :cr:approved + assigned:<rol>\n— cuerpo anotado con fecha y rol dueno;
-      else (no)
-        :cr:approved + assigned:<rol>\n— el cuerpo nombra la fase en que el proceso lo ejecuta;
-      endif
-    endif
   endif
-endwhile (no)
+}
 
-while (¿queda un CR aprobado en una iteracion anterior?) is (si)
-  :Leer el artefacto destino y la seccion que nombra;
-  if (¿correccion verificada?) then (si)
-    :cr:complete, cerrada\n— cuerpo anotado con el artefacto y la seccion;
+partition "Decision: primero el ejecutor, despues la transicion" {
+  :Leer el artefacto destino;
+  :Tomar su propietario del Development Case;
+  if (hay ejecutor derivable?) then (si)
+    :cr:approved + assigned:<rol>;
+    note right
+      #3 Integrator — .github/workflows/
+      #5 #6 #7 Implementer — codigo
+    end note
   else (no)
-    :Sigue abierto: su dueno lo lee\nen el ledger la iteracion siguiente;
+    :cr:deferred-next-iteration con el motivo;
   endif
-endwhile (no)
+}
 
-:Escribir la seccion «Decisions and Status»\ndel artifact Change Request:\nuna fila por CR abierto con su rol dueno;
+partition "Lo que esta ronda NO decide" {
+  :#2 y #8 no son CR: registran la compuerta del
+  SCM y su estado es del Configuration Manager
+  y del Integrator, no de la CCB;
+  :#4 queda aparcado hasta el dictamen de arquitectura;
+}
+
+:Republicar el ledger con las CR abiertas y su rol dueno;
 stop
-
-note right
-  Una sola issue por CR, de cr:logged a cr:complete.
-  Aprobar, analizar el impacto, dictaminar y
-  cerrar son transiciones de etiqueta sobre esa
-  misma issue, nunca issues nuevas.
-end note
 @enduml
 ```
+
+### Métricas — la consulta, no el recuento
+
+El avance, el envejecimiento y la distribución se calculan con `scm_list_issues` filtrado por etiqueta, en el momento en que se necesiten. No se persiste un informe de métricas porque un recuento escrito envejece en cuanto una CR transiciona; lo que se guarda es la consulta:
+
+| Métrica | Consulta | Etiquetas que la componen |
+|---|---|---|
+| CR registradas y pendientes de triaje | `scm_list_issues(open)` filtrado por `cr:logged` | `cr:logged` |
+| Trabajo admitido sin ejecutar | `scm_list_issues(open)` filtrado por `cr:approved` | `cr:approved` + `assigned:<rol>` |
+| Trabajo por rol | `scm_list_issues(open)` filtrado por `assigned:<rol>` | una lectura por rol que construye |
+| Aparcado esperando dictamen | `scm_list_issues(open)` filtrado por `needs-architect-review` | `needs-architect-review` |
+| Distribución por severidad y por prioridad | dos lecturas separadas, nunca una tabla de severidad contra prioridad | `severity:*` · `priority:*` |
+| Envejecimiento | fecha de apertura de cada issue frente a la fecha de la iteración en curso | la fecha la lleva la issue, no este documento |
+
+**La lectura de este turno, como punto de partida y no como cifra que se sostenga sola:** cinco registradas, cuatro aprobadas con ejecutor, una aparcada, ninguna cerrada. Se vuelve a derivar con las consultas de arriba; ninguna de esas cantidades se cita como si fuera a seguir siendo cierta.
 
 ## Impact Analysis
 El análisis de impacto es obligatorio antes de aprobar, y tiene cuatro partes que no se separan: **qué artefactos y qué elementos** cambian, **qué coste** tiene, **qué efecto en el calendario** tiene, y **qué dictamen de arquitectura** exige. Un CR aprobado sin las cuatro es un CR aprobado a ciegas.
