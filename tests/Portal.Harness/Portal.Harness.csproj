@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Primer proyecto del arnes de prueba de Elaboration (R009, etapa Integrator).
+    Existe para que el trabajo Pruebas de la CI ejecute prueba de verdad y su
+    verde signifique algo (Issue #3, criterio de salida E2). Las pruebas de
+    escenario de UC-001, UC-003 y UC-009 las escriben sus duenos; este proyecto
+    es la infraestructura que las hace ejecutables y no sustituye a ninguna.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+</Project>

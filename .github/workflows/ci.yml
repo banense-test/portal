@@ -17,7 +17,7 @@ name: CI
 # subsistemas primero, segun la vista de implementacion de la SAD:
 #
 #   # @startuml
-#   # title Orden de integracion — vista de implementacion (SAD, «Implementation View»)
+#   # title Orden de integracion — vista de implementacion (SAD, Implementation View)
 #   # skinparam componentStyle rectangle
 #   # [COMP-006 Rastro de Auditoria] as AUD
 #   # [COMP-002 Frontera de Identidad] as IDENT
@@ -111,6 +111,11 @@ jobs:
         shell: bash
         run: dotnet build Portal.sln --configuration Release --nologo
 
+  # Este trabajo solo es evidencia si ha ejecutado alguna prueba. Un verde sobre
+  # un arbol sin proyecto de prueba no distingue "las pruebas pasan" de "no hay
+  # pruebas", y SS-R-09 prohibe sustituir la ejecucion por una lectura del
+  # codigo (Issue #3, criterio de salida E2). Por eso la rama de cero proyectos
+  # falla y nombra la pieza que falta, en lugar de salir con exit 0.
   pruebas:
     name: Pruebas
     needs: build
@@ -130,9 +135,12 @@ jobs:
           set -euo pipefail
           mapfile -t proyectosDePrueba < <(find tests -type f -name '*.csproj' 2>/dev/null | sort)
           if [ "${#proyectosDePrueba[@]}" -eq 0 ]; then
-            echo "Todavia no hay proyecto de prueba en tests/: el arnes de prueba entra con"
-            echo "la seleccion de paquetes de Elaboration, contra la politica de versiones."
-            exit 0
+            echo "::error::No hay ningun proyecto de prueba bajo tests/: este trabajo no ha ejecutado ninguna prueba."
+            echo "::error::Un trabajo llamado Pruebas que ejecuta cero pruebas no informa de exito. El arnes de"
+            echo "::error::prueba de Elaboration tiene que existir bajo tests/ y la CI tiene que ejecutarlo, que es"
+            echo "::error::lo que exige el criterio de salida E2. Hasta entonces este rojo es la senal correcta y no"
+            echo "::error::una regresion del codigo integrado."
+            exit 1
           fi
           for proyecto in "${proyectosDePrueba[@]}"; do
             echo "Probando ${proyecto}"
