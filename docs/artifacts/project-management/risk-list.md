@@ -39,19 +39,23 @@ La escala es la de **magnitud de riesgo de la línea base IARI** — la tabla de
 
 | Probabilidad \ Impacto | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| **5** Muy alta | — | — | — | — | — |
+| **5** Muy alta | — | — | R009 | — | — |
 | **4** Alta | — | R010 | — | — | — |
-| **3** Media | — | R002, R008 | R001, R005, R009 | R003, R004 | — |
+| **3** Media | — | R002, R008 | R001, R005 | R003, R004 | — |
 | **2** Baja | — | — | R006, R007 (retirados) | — | — |
 | **1** Muy baja | — | — | — | — | — |
 
-Distribución de los ocho riesgos vigentes: **4 Significant** (R001, R003, R004, R005) y **4 Moderate** (R002, R008, R009, R010); ninguno High y ninguno por debajo de Moderate. Los cuatro Significant llevan la aceptación del stakeholder, que consta en «Risk Mitigation and Contingency»; los cuatro Moderate los gestiona el equipo con su propia estrategia. **Dos riesgos se han retirado** en esta iteración con la sección que eliminó su causa, y su retiro es la única reducción de exposición que la fase puede acreditar: Inception no retiró ninguno porque no ejecutaba el producto.
+De los ocho riesgos vigentes, **cinco son Significant** —R001 exposición 9, R003 12, R004 12, R005 9 y R009 15— y **tres son Moderate** —R002 6, R008 6 y R010 8—; ninguno High y ninguno por debajo de Moderate. **Dos riesgos se han retirado** en esta fase con la sección que eliminó su causa. Los cuatro Significant cuya causa fija una restricción declarada llevan la aceptación del stakeholder, que consta en «Risk Mitigation and Contingency»; R009 es Significant y no la lleva, porque el equipo lo evita y un riesgo que se evita no se acepta.
+
+**R009 es el único del registro cuyo disparo la iteración observó, y su banda lo refleja.** El arnés de prueba no estaba en pie: la rama de integración no registró ninguna ejecución de CI, no había proyecto bajo `tests/`, y el emisor OIDC de prueba y el directorio de prueba no existían en el árbol integrado. Sobre ese hecho su probabilidad no es una previsión sino una observación —5— y su impacto también se cumplió: un objetivo de la iteración pasó a la iteración siguiente que la fase ya planifica. La banda High que resulta no es una aceptación: no hay nada que aceptar en un riesgo que el equipo elimina, y la concesión de STK-001 no se invoca para él.
+
+**Qué decide cada banda, y por qué el recuento importa.** La magnitud decide dos cosas a la vez: si la aceptación la concede el stakeholder y cuánta exposición queda viva al cerrar la fase. Un recuento que no coincida con la tabla esconde una de las dos, así que se cuenta sobre la tabla y contra la escala reproducida, no de memoria.
 
 ### Qué retira un riesgo, y qué no
 
-Un riesgo se retira **sólo** cuando un artefacto elimina su causa y ese artefacto se cita: el fichero, el resultado de la prueba o la sección que la eliminó. Ejercer un riesgo no lo retira — confrontarlo con un escenario lo convierte en un hecho conocido, que es distinto de que su causa deje de existir. Retirar tampoco es aceptar: un riesgo retirado sale de la exposición, uno aceptado sigue en ella con mitigación y contingencia.
+Un riesgo se retira **sólo** cuando un artefacto elimina su causa y ese artefacto se cita: el fichero, el resultado de la prueba o la sección que la eliminó. Ejercer un riesgo no lo retira — confrontarlo con un escenario lo convierte en un hecho conocido, que es distinto de que su causa deje de existir. Retirar tampoco es aceptar: un riesgo retirado sale de la exposición, uno aceptado sigue en ella con mitigación y contingencia. **Y un riesgo cuyo disparo ya se observó no se describe en futuro:** su ficha vale por lo que ocurrió, no por lo que se previó.
 
-En esta iteración el diseño eliminó la causa de **R006** y de **R007**, y el retiro cita la sección del Software Architecture Document que lo hace —su guía «Escritura, transacción y auditoría», regla 2, y su guía «Instantes y zonas horarias», reglas 1 a 3— más las dos clases de auditoría que el Design Model declara. Los ocho riesgos restantes siguen vigentes: ninguno tiene un artefacto que haya eliminado su causa, y el registro no declara retirado lo que sólo se ha nombrado.
+En esta fase el diseño eliminó la causa de **R006** y de **R007**, y el retiro cita la sección del Software Architecture Document que lo hace —su guía «Escritura, transacción y auditoría», regla 2, y su guía «Instantes y zonas horarias», reglas 1 a 3— más las dos clases de auditoría que el Design Model declara. R009, en cambio, se mantiene vigente y se redacta sobre su disparo observado. Los siete riesgos restantes siguen vigentes: ninguno tiene un artefacto que haya eliminado su causa, y el registro no declara retirado lo que sólo se ha nombrado.
 
 ```plantuml
 @startuml
@@ -69,7 +73,7 @@ class "Riesgo\nRNNN" as RISK {
   + impacto : 1 a 5
   + exposicion : probabilidad x impacto
   + magnitud : banda de la exposicion
-  + estado : vigente o retirado
+  + estado : vigente, ocurrido o retirado
   + propietario : rol
 }
 
@@ -107,6 +111,13 @@ class "Retiro de un riesgo" as RET {
   + retirar no es aceptar
 }
 
+class "Disparo observado de R009" as OBS {
+  + la probabilidad deja de ser prevision
+  + la evitacion no se produjo en It-1
+  + la contingencia si se aplico
+  + se recalcula sobre el hecho
+}
+
 class "Puerta humana CON-015\nvalidacion con los sistemas reales" as GATE {
   + techo de cola : 14 dias
   + estimacion : ninguna
@@ -120,6 +131,7 @@ RISK --> TRANSFER : si otro puede soportarla
 RISK --> ACCEPT : si no se evita ni se transfiere
 RISK --> RET : si un artefacto elimino la causa
 AVOID ..> RET : evitar ejecutado puede retirar
+AVOID ..> OBS : si el disparo se cumple antes
 ACCEPT ..> RISK : Significant o High exigen la concesion del stakeholder
 GATE ..> RISK : se acota aqui, nunca en el plan
 
@@ -130,10 +142,16 @@ note right of MAG
   auditar. Ninguna magnitud se elige.
 end note
 
+note bottom of OBS
+  R009 es el caso: su evitacion nombraba la etapa del
+  Integrator en esta iteracion y esa etapa no levanto el
+  arnes. La ficha se reescribe sobre el hecho.
+end note
+
 note bottom of RET
-  En Elaboration iteracion 1 el diseno elimino la causa
-  de R006 y de R007: dos formas de auditoria distintas y
-  el instante sin ambiguedad. El retiro cita la seccion.
+  El diseno elimino la causa de R006 y de R007: dos formas
+  de auditoria distintas y el instante sin ambiguedad. El
+  retiro cita la seccion del SAD y la clase del Design Model.
 end note
 @enduml
 ```
