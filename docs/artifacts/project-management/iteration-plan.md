@@ -80,14 +80,31 @@ Ninguna de las iteraciones añadidas compra alcance ni adelanta trabajo de otra 
 
 ### Hitos y criterios de salida
 
-| Hito | Cierra con | Criterios de salida | Estado |
-|---|---|---|---|
-| **LCO** — Inception It-4 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | Los cinco criterios se cumplieron y el stakeholder sancionó el avance | **Concedido** — veredicto del ReviewCoordinator registrado en la Iteration Assessment de Inception |
-| **LCA** — Elaboration It-2 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) La arquitectura está ejecutándose contra los sustitutos y sostiene los tres casos de uso significativos; (2) R001, R004 y R005 tienen su tratamiento **ejercido** contra un escenario, con la causa de R004 y R005 aceptada y no retirada, y R003 acotado en el Risk List sin mitigación del lado del equipo; (3) el resultado de la validación humana de CON-015 está incorporado como entrada; (4) los diez casos de uso están especificados; (5) el Design Model fija las dos formas de auditoría y la representación del instante del fichaje | No iniciado — esta iteración produce parte de su evidencia, no el hito |
-| **IOC** — Construction It-2 | Revisión de hito: Reviewer, Management Reviewer, ReviewCoordinator | (1) Los diez casos de uso implementados e integrados contra los sustitutos; (2) las pruebas de iteración pasan; (3) NFR-001 medido contra sus umbrales declarados; (4) la documentación de usuario existe | No iniciado |
-| **PR** — Transition It-1 | Revisión de hito: Reviewer, Management Reviewer, ReviewCoordinator | (1) AC-001 a AC-005 verificados; (2) notas de entrega y documentación de usuario final; (3) el ledger de Change Request está cerrado; (4) el stakeholder sanciona la entrega | No iniciado |
+| Hito | Cierra con | Estado |
+|---|---|---|
+| **LCO** — Inception It-4 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | **Concedido** — veredicto del ReviewCoordinator registrado en la Iteration Assessment de Inception |
+| **LCA** — Elaboration It-2 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | No iniciado — Elaboration It-1 produce parte de su evidencia, no el hito |
+| **IOC** — Construction It-2 | Revisión de hito: Reviewer, Management Reviewer, ReviewCoordinator | No iniciado |
+| **PR** — Transition It-1 | Revisión de hito: Reviewer, Management Reviewer, ReviewCoordinator | No iniciado |
 
 Las cuatro revisiones de hito las convoca el ReviewCoordinator y en ellas el Management Reviewer pregunta al stakeholder si confirma lo revisado y si sanciona avanzar. Ningún hito se declara cerrado en este documento.
+
+#### Los seis criterios de salida de LCA — la única lista, con dueño y evidencia
+
+Es la lista de criterios que la puerta de LCA evalúa. **No hay otra en este documento ni en el Software Architecture Document**: la sección «Estado de los criterios del hito, desde la arquitectura» de ese documento verifica contra esta tabla y no declara criterios propios. Los dos criterios que el Software Architecture Document nombraba sin que ningún artefacto los recogiera —la credibilidad del plan de Construction y el gasto real frente al planificado— están aquí, con dueño y evidencia, que es lo que los hacía inverificables.
+
+| # | Criterio de salida de LCA | Dueño | Evidencia que lo cierra | Estado al cerrar It-1 |
+|---|---|---|---|---|
+| LCA-1 | La arquitectura se ejecuta contra los sustitutos y sostiene UC-001, UC-003 y UC-009 | Integrator · Tester | Test Case ejecutado; Test Evaluation Summary con la ejecución y sus defectos | **No cumplido** — el incremento no está integrado y la prueba se ha declarado bloqueada |
+| LCA-2 | R001, R004 y R005 tienen su tratamiento ejercido contra un escenario, con la causa de R004 y R005 aceptada y no retirada; R003 acotado en el Risk List sin mitigación del lado del equipo | Tester · Project Manager | Risk List; Test Evaluation Summary | **No cumplido** — ninguno de los cuatro Significant se ha ejercido; R009 tiene disparo observado |
+| LCA-3 | El resultado de la validación humana de CON-015 está incorporado como entrada | Project Manager · Software Architect | Risk List (R003) con el valor real medido y reportado aparte; Change Request con lo que la validación obligue a cambiar | **Pendiente de la cola humana** — la validación la hacen Infraestructura con RRHH; no es trabajo del equipo y no se planifica. Techo de 14 días en R003, sin estimación |
+| LCA-4 | Los diez casos de uso están especificados y el Design Model fija las dos formas de auditoría y la representación del instante | System Analyst · Designer | Use-Case Model; Design Model | **Cumplido en sustancia** — diez casos especificados y las dos formas fijadas; queda `Use-Case Model#F2` (confirmación de aristas) y `Design Model#F1` (traza de INT-011) |
+| LCA-5 | **El plan de Construction es creíble** | Project Manager | Esta tabla §«Construction baselined»: dos iteraciones con nombre, casos de uso asignados y criterio de cierre, sin que ninguna dependa de trabajo de otra fase | **Cumplido** para el plan; su credibilidad se confirma al cerrar It-2, cuando se sepa si la arquitectura ejecutada sostiene el reparto |
+| LCA-6 | **El gasto real frente al planificado es aceptable** | Project Manager | Esta tabla §«Gasto y relojes»: el gasto medido de la iteración, el ancla de la que se pronosticó y el pronóstico de It-2, en tokens y en tiempo de agente medido, con la cola humana reportada aparte | **Registrado y no aceptable sin explicación** — It-1 gastó 96 735 222 tokens frente a un pronóstico de 33 M. La cifra se registra, su causa se declara, y aceptar o no el desvío es del stakeholder: CON-009 prohíbe al equipo fijar un tope |
+
+**Por qué LCA-5 y LCA-6 son criterios y no observaciones.** Un hito que se concede sobre una arquitectura ejecutada pero con un plan de Construction que nadie cree, o con un gasto que nadie ha mirado, entrega a la fase siguiente un compromiso que no se sostiene. Los dos tienen dueño —este rol— y evidencia nombrada, y por eso son verificables. Antes de esta corrección no lo eran: existían en el Software Architecture Document y en ningún artefacto más, de modo que quien leyera el plan para saber qué faltaba para LCA recibía una lista incompleta y no podía distinguir un criterio cumplido de uno que nadie había declarado.
+
+**El desvío de gasto de It-1, y lo que este plan hace con él.** El pronóstico de la iteración fue de 33 M tokens, anclado en los 32 869 734 medidos de Inception, y la iteración consumió 96 735 222: 2,9 veces el pronóstico. La causa no es alcance —no se movió una línea— sino que el coste de este sistema escala con la superficie de artefacto viva por las veces que se relee, y esa superficie pasó de 455 723 a 1 016 729 caracteres en una iteración, con el Design Model en 206 726 y el Review Record en 184 523. Cada hallazgo obliga a su dueño a releer un artefacto entero. **El pronóstico se corrige, no la cifra**: y como CON-009 prohíbe al equipo fijar un tope, ni el pronóstico ni el desvío autorizan recortar ni aplazar alcance declarado. Si el stakeholder considera el gasto inaceptable, la decisión es suya y la vía es una petición de cambio; el remedio del equipo ante un retraso sigue siendo otra iteración.
 
 ### Iteración en curso — Inception iteración 4, plan fino
 
