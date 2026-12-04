@@ -1,8 +1,7 @@
 ## Document Control
 - **Phase:** Elaboration
-- **Status:** Adaptación vigente para Elaboración, iteración 1
+- **Status:** Adaptación vigente para Elaboración, iteración 2
 - **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito
-
 ## Tailoring Overview
 ### Base y alcance de esta adaptación
 
