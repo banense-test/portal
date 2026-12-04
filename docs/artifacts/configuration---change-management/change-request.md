@@ -302,11 +302,11 @@ Las cinco comparten dos propiedades que conviene leer juntas, porque son las que
 | #7 categoría del trabajador sin comprobar existencia en AD | `FR-010` · `NFR-003` · `CON-012` · `INT-004` · `CLS-016` | **Implementer** | La asignación consulta el directorio antes de escribir: un identificador que no resuelve a una persona se rechaza sin escribir ni la fila de categoría ni el registro de auditoría |
 | #4 identidad resuelta desde una cabecera que escribe el cliente | `CON-004` · `SS-F-02` · `NFR-003` · `CLS-009` · `CLS-010` · `INT-001` | **Software Architect — dictamen primero** | Registro del manejador OIDC contra el emisor, validación del token, lectura del claim de grupo y contrato de nivel de permiso cuando el token no trae el claim. El ejecutor de la corrección se nombra cuando el dictamen conste |
 
-**Lo que la tabla significa para quien la lee.** Las cuatro primeras filas son trabajo admitido que espera a su dueño en esta iteración. La quinta no es trabajo de corrección todavía: es un dictamen de arquitectura pendiente, y el cambio que describe no se ejecuta hasta que ese dictamen exista. Un rol que lea la quinta fila y empiece a implementar por su cuenta estaría re-decidie ndo arquitectura, que es lo que la guarda de la CCB existe para impedir.
+**Cómo se lee la tabla.** Las cuatro primeras filas son trabajo admitido que espera a su dueño en esta iteración. La quinta no es trabajo de corrección todavía: es un dictamen de arquitectura pendiente, y el cambio que describe no se ejecuta hasta que ese dictamen exista. Un rol que lea la quinta fila y empiece a implementar estaría re-decidie ndo arquitectura, que es lo que la guarda de la CCB existe para impedir.
 
 ```plantuml
 @startuml
-title Workflow asignado por la CCB - que rol ejecuta que CR, sobre que artefacto y en que iteracion
+title Workflow asignado por la CCB - que rol ejecuta que CR, sobre que artefacto
 
 skinparam componentStyle rectangle
 skinparam shadowing false
@@ -363,7 +363,7 @@ end note
 
 ### Lo que el ledger no recoge, y por qué
 
-**Las dos issues que registran la compuerta del SCM no aparecen aquí.** No son peticiones de cambio: no piden modificar un artefacto ni un requisito, registran que la puerta de integración está en una posición concreta —que una revisión está pedida y que una etiqueta no se ha escrito—. Su dueño es el rol que las abrió, su estado es de él, y la CCB no tiene nada que decidir sobre ellas. Meterlas en esta tabla obligaría a un rol a leerlas como trabajo admitido y no lo son.
+**Dos issues del tracker registran la compuerta del SCM y no aparecen en la tabla.** No son peticiones de cambio: no piden modificar un artefacto ni un requisito, registran que la puerta de integración está en una posición concreta. Su dueño es el rol que las abrió, su estado es de él, y la CCB no tiene nada que decidir sobre ellas. Meterlas en esta tabla obligaría a un rol a leerlas como trabajo admitido y no lo son.
 
 **Los hallazgos de la revisión no aparecen aquí.** Un defecto que la revisión de hito registra sobre un artefacto es un hallazgo: su clave, severidad, dueño y remedio viven en el Review Record, y su dueño lo corrige en el artefacto. Entra en este ledger solo cuando alguien lo registra como issue del SCM, y entonces entra como CR con su triaje.
 
@@ -391,28 +391,28 @@ elseif (¿el cambio ya esta en el artefacto?) then (si)
   artefacto y seccion;
 elseif (¿traza a un elemento declarado?) then (no)
   :cr:rejected; si es una adicion no declarada,
-  [RECOMMENDATION — requires CR] en el artefacto;
+  [RECOMMENDATION - requires CR] en el artefacto;
 else (si)
   :Analisis de impacto en sus cuatro partes;
-  :Prioridad asignada por urgencia;
+  :Prioridad asignada por urgencia, nunca por severidad;
   if (¿impact:architectural y sin dictamen?) then (si)
     :needs-architect-review — aparcada,
-    sin ejecutor, sin aprobar;
+    sin ejecutor y sin aprobar;
   else (no)
     :Nombrar el ejecutor desde el Development Case;
     if (¿hay ejecutor derivable?) then (si)
       :cr:approved + assigned:<rol>;
+      note right
+        Aprobar a mitad de iteracion entra
+        en la SIGUIENTE, salvo que la
+        prioridad sea critical o high.
+      end note
     else (no)
       :cr:deferred-next-iteration con el motivo;
     endif
   endif
 endif
 stop
-
-note bottom
-  Aprobar a mitad de iteracion entra en la
-  SIGUIENTE, salvo priority:critical o high.
-end note
 @enduml
 ```
 
