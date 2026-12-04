@@ -227,36 +227,35 @@ end note
 | 7 | La no ejecución de la disciplina no deja sin cubrir la derivación a casos de uso de sistema | Requisitos declarados sin caso de uso que los refine, o un `[DERIVED]` sin retirar | Pass | Doce FR declarados, diez UC, ninguna familia sin destino. FR-011 y FR-012 llegaron `[DERIVED]` y el stakeholder los confirmó como suyos: ningún artefacto los trata como pendientes, y el Development Case lo declara |
 
 ### Management Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-**Punto de revisión:** hito LCO, Inception iteración 4, ciclo 1. **Pregunta que responde:** ¿se cumplen los cinco criterios de salida de la fase, con evidencia verificable, para sancionar el paso a Elaboration?
+**Punto de revisión:** hito LCA, Elaboración iteración 1, ciclo 1. **Pregunta que responde:** ¿se cumplen los criterios de salida de la fase, con evidencia verificable, para sancionar el paso a Construction?
 
-**Artefactos revisados en su contenido persistido de hoy:** Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Change Request, Iteration Assessment. **Sin leer:** ninguno.
+**Artefactos revisados en su contenido persistido de hoy:** Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Change Request, Test Case, Design Model, Iteration Assessment. **Sin leer: ninguno de los doce.** El Implementation Model se lee a través de los hallazgos del Code Reviewer sobre PR #1, que son la lente que lo revisó.
 
-**Evidencia distinta de los documentos, consultada directamente.** El grafo de traza se leyó por la matriz de trazabilidad completa desde el nivel Business: 58 aristas, cobertura 100 %, ninguna marca de sospecha. El ledger de hallazgos se leyó artefacto por artefacto para las nueve claves que el hito puede alcanzar. El ledger de Change Request se leyó y declara el registro vacío con la tabla de trabajo pendiente sin filas. La evidencia del SCM —pull requests, issues y build del proyecto— es la que registra la lente técnica sobre el mismo baseline.
+**Evidencia distinta de los documentos, consultada.** El ledger de hallazgos, artefacto por artefacto y por lente: nueve Major y ocho Minor abiertos al abrir esta pasada, más la clave propia que se cierra abajo. El estado de la integración tal como lo registra el hallazgo del Reviewer sobre el Implementation Model: un solo pull request abierto, en `CHANGES_REQUESTED`, la rama de integración sin ninguna ejecución de CI, y un defecto `severity:blocker` con `priority:critical` aparcado sin dictamen. El gasto medido de las fases cerradas, en la tabla que acompaña a esta revisión.
 
-**Las ocho comprobaciones que esta lente aplica, y qué las invalidaría.**
+**Las siete comprobaciones que esta lente aplica, y qué las invalidaría.**
 
-| # | Comprobación | Qué la invalidaría |
-|---|---|---|
-| 1 | La banda de magnitud de cada riesgo es el producto probabilidad × impacto, recalculado y no leído | Que un solo riesgo no caiga en su banda |
-| 2 | Toda evitación nombra la etapa que retira la causa, y una etapa que solo la registra no cuenta | Una evitación que apunte a un documento o a una reunión |
-| 3 | La aceptación de los riesgos Significant consta del stakeholder y no del equipo, con su condición | Una aceptación firmada por un rol del proyecto |
-| 4 | Ninguna etapa, rol ni criterio del plan es trabajo que el proceso no ejecuta en la fase | Un work item, un rol en «Resources» o un criterio de salida que adelante trabajo de otra fase |
-| 5 | Ningún ítem de trabajo lleva tamaño en una unidad que este sistema no mide, y ninguna fecha se proyecta | Horas, días de esfuerzo, persona-semana, puntos, o una fecha calculada |
-| 6 | El plan asigna ítem y criterio de salida a todo defecto que el ledger registre, y no declara preservado un artefacto que un defecto alcance | Una clave del ledger sin ítem, o una afirmación de preservación sobre un artefacto alcanzado |
-| 7 | Ninguna cifra cuantitativa sin fuente o sin marca de suposición, y ninguna proyección de gasto sobre una fase que no ha cerrado | Un pronóstico sin fase cerrada, una línea base inventada, una velocidad por iteración |
-| 8 | Cada criterio de salida LCO se verifica contra la evidencia que lo sostiene, y el criterio que falla se nombra | Aceptar un criterio por la prosa de un artefacto en vez de por su contenido |
+| # | Comprobación | Qué la invalidaría | Resultado |
+|---|---|---|---|
+| 1 | Toda banda de magnitud es el producto probabilidad × impacto, recalculado y no leído | Un solo riesgo que no caiga en su banda | Pass — diez de diez. R001 9, R002 6, R003 12, R004 12, R005 9, R006 6, R007 6, R008 6, R009 9, R010 8 |
+| 2 | Toda evitación nombra la etapa que retira la causa, y una etapa que sólo la registra no cuenta | Una evitación que apunte a un documento o a una reunión | Pass con reserva — R006 y R007 nombran la etapa Designer — Design Model y citan la sección que eliminó la causa; R009 y R010 nombran etapa. La reserva es la de `Risk List#F3`: una evitación redactada en futuro cuyo disparo ya ocurrió |
+| 3 | La aceptación de los riesgos Significant consta del stakeholder y no del equipo, con su condición | Una aceptación firmada por un rol del proyecto | Pass — la concesión por adelantado de STK-001 cubre R001, R002, R003, R004 y R005 con su condición, y declara expresamente que no cubre R009 ni R010 porque el equipo los evita |
+| 4 | Ninguna etapa, rol ni criterio de salida del plan es trabajo que el proceso no ejecuta en la fase | Un ítem, un rol o un criterio que adelante trabajo de otra fase | Pass — los veintiún ítems del plan fino corresponden etapa por etapa a las etapas del proceso para Elaboración; Business Modeling y Capsule Designer no aparecen porque sus disciplinas están inactivas; la puerta CON-015 no aparece ni como etapa ni como recurso |
+| 5 | Ningún ítem de trabajo lleva tamaño en una unidad que este sistema no mide, y ninguna fecha se proyecta | Horas, días de esfuerzo, persona-semana, puntos, o una fecha calculada | Pass — ningún ítem lleva tamaño, el «1 day» de los diagramas se declara unidad de trazado del motor, y ninguna fecha se proyecta |
+| 6 | Toda clave del ledger tiene ítem y criterio de salida, y ninguna preservación se apoya en el ledger | Una clave sin ítem, o una preservación afirmada leyendo el registro | Pass — la tabla de cabecera nombra seis claves con su ítem y su criterio, y E4 enuncia la preservación como propiedad del propio plan |
+| 7 | Cada criterio de salida del hito se verifica contra la evidencia que lo sostiene, y el criterio que falla se nombra | Aceptar un criterio por la prosa de un artefacto en vez de por su contenido, o dar por buena una lista de criterios sin comprobar que sea la única | **Fail — `Iteration Plan#F3`** |
 
-**Lo que esta lente no comprueba.** No rejuzga el diseño de la arquitectura, la calidad de la especificación de casos de uso ni la redacción de la Supplementary Specification: cada una tiene su lente y sus hallazgos constan con su dueño. Lo que sí hace es verificar que ningún defecto de otra lente quede sin dueño ni sin trabajo asignado en el plan, porque eso es materia de gestión.
+**Lo que esta lente no comprueba.** No rejuzga la arquitectura, la calidad de la especificación de casos de uso, el diseño ni el código: cada uno tiene su lente y sus hallazgos constan con su dueño en este mismo documento. Lo que sí hace es verificar que ningún defecto de otra lente queda sin dueño ni sin trabajo asignado, y que el conjunto de criterios con el que se decide la puerta es uno solo.
 
-**El plan contra el que se verifica, y por qué es su dueño el que responde de él.** El Iteration Plan de hoy declara un solo roadmap —nueve iteraciones— y un solo plan fino —Inception It-4, once ítems numerados 01 a 11—, y enuncia la unicidad como criterio verificable (E3) y la relación con el ledger como criterio verificable (E4). Eso convierte su conformidad en una propiedad comprobable del documento y no en una promesa, que es la diferencia entre corregir un defecto y volver a redactarlo.
+**La lista de criterios con la que se mide esta puerta, y por qué importa cuál sea.** El Software Architecture Document enumera seis criterios de LCA en su sección «Estado de los criterios del hito, desde la arquitectura». El Iteration Plan enumera cinco en «Hitos y criterios de salida». Los dos conjuntos coinciden en uno solo. Esta revisión verifica contra el del SAD, que es el más completo, y registra el desacuerdo como defecto de gestión del plan —`Iteration Plan#F3`— porque un criterio de hito del que existen dos listas distintas no se puede dar por cumplido ni por incumplido.
 
 ```plantuml
 @startuml
-title Alcance de esta revision - los ocho controles de gestion y donde se verifico cada uno (LCO, Inception iteracion 4)
+title Alcance de esta revision - las siete comprobaciones de gestion y donde se verifico cada una (LCA, Elaboracion iteracion 1)
 
 hide empty members
 skinparam shadowing false
@@ -264,50 +263,51 @@ skinparam packageStyle rectangle
 skinparam classBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
 
-package "Riesgo - controles 1, 2, 3" {
-  class "Magnitud recalculada en los ocho riesgos" as R1
+package "Riesgo - comprobaciones 1, 2, 3" {
+  class "Diez bandas recalculadas, ninguna elegida" as R1
   class "Toda evitacion nombra la etapa que retira la causa" as R2
-  class "Aceptacion Significant del stakeholder, con su condicion" as R3
+  class "La aceptacion Significant es del stakeholder, con su condicion" as R3
 }
 
-package "Plan - controles 4, 5, 6" {
-  class "Ninguna etapa es trabajo que el proceso no ejecute en la fase" as P1
+package "Plan - comprobaciones 4, 5, 6" {
+  class "Ninguna etapa es trabajo que el proceso no ejecute" as P1
   class "Ningun item con tamano ni fecha proyectada" as P2
   class "Toda clave del ledger con item y criterio de salida" as P3
 }
 
-package "Evidencia - controles 7 y 8" {
-  class "Ninguna cifra sin fuente ni pronostico sin fase cerrada" as E1
-  class "Cada criterio de salida verificado contra su evidencia" as E2
+package "Hito - comprobacion 7" {
+  class "Cada criterio verificado contra su evidencia,\ny el que falla nombrado" as E2
+  class "Y una sola lista de criterios para la puerta" as E3
 }
 
 package "Verificado contra" {
-  class "Risk List\nmatriz de exposicion y filas de mitigacion" as A1
-  class "Iteration Plan\nE3, E4, E5 y el perfil de agentes" as A2
-  class "Matriz de trazabilidad\n58 aristas, cobertura 100 por ciento" as A3
-  class "SAD\nSize and Performance y Quality" as A4
+  class "Risk List\nmatriz de exposicion\nfichas de mitigacion" as A1
+  class "Iteration Plan\nplan fino de 21 items\ncriterios E1 a E13" as A2
+  class "Software Architecture Document\nseis criterios del hito\ny el estado de la arquitectura" as A3
+  class "Test Evaluation Summary\nveredicto de mision\ny bloqueo de la prueba" as A4
 }
 
 R1 --> A1
 R3 --> A1
-R2 --> A2
+R2 --> A1
 P1 --> A2
 P2 --> A2
 P3 --> A2
-E1 --> A1
-E2 --> A3
 E2 --> A4
+E2 --> A3
+E3 --> A2
 
-note bottom of A3
-  La evidencia de traza no se lee de la tabla de
-  trazabilidad de cada documento: se lee del grafo,
-  y la tabla se contrasta contra el.
+note bottom of E3
+  El plan declara cinco criterios de LCA y el SAD seis, y
+  los dos que el SAD atribuye al plan y a la evaluacion
+  no tienen item ni condicion en ninguno. Es el unico
+  Major nuevo de esta lente.
 end note
 
-note bottom of A2
-  El plan es el documento que asigna trabajo. Su
-  conformidad decide si los defectos de otras lentes
-  tienen item, criterio y dueno ejecutando la fase.
+note bottom of A4
+  Es la evidencia del criterio que define la fase, y su
+  veredicto es «mision no cumplida». No se sustituye por
+  una lectura del codigo.
 end note
 @enduml
 ```
