@@ -29,6 +29,8 @@
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
+**El catálogo tiene 64 casos y 57 veredictos.** `TC-001` a `TC-057` se ejecutaron o se declararon bloqueados en esta iteración; `TC-058` a `TC-064` se acuñan en esta pasada, entran en el ciclo de vida en `Disenado` y **no tienen veredicto**: no se han ejecutado y no se cuentan entre los 22 casos ejecutados ni entre los 19 bloqueados. Su veredicto es del Test Evaluation Summary de la iteración en que su pieza exista.
+
 **Qué dice la columna «Estado» y qué no.** La columna declara la **ejecutabilidad** del caso tal como se diseñó: si tiene punto de costura hoy o la pieza que lo bloquea y de quién es. **No es el veredicto de la iteración.** El resultado de ejecutar cada caso —Pass, Fail, Blocked o no ejecutable— está en la sección de ejecución del Test Scope, con la evidencia que lo sostiene y, donde falla, su issue.
 
 **Los cuatro casos que fallan en esta iteración, y su defecto.** `TC-013` (`Issue #6`), `TC-025` y `TC-052` (`Issue #7`) y `TC-057` (`Issue #4`). Los cuatro están marcados «Ejecutable» en su tabla porque lo eran: la falla no es que el caso no se pudiera correr, sino que el resultado esperado no se produce. Un caso que falla no cambia de estado de diseño; cambia de veredicto.
@@ -171,22 +173,6 @@ Cada bloque es la aportación de este rol al `TC-NNN` que el Test Designer regis
 **Las variantes que TC-057 no ejerce y son el hueco 4.** El caso prueba el claim desconocido, que es la variante más obvia. Una comparación de cadenas laxa resuelve hacia el nivel privilegiado con un grupo de distinta capitalización o cuyo nombre contenga el del grupo de RRHH, y ninguna de esas dos variantes se ejerce. Es el mismo defecto con otra forma, y por eso la idea va bajo `Coverage Gaps` y no como recomendación.
 
 **El orden de estos cinco casos, si el presupuesto no alcanza para todos.** TC-057 primero, porque mientras `Issue #4` esté presente ningún otro veredicto sobre permisos significa lo que dice. Después TC-056, TC-053, TC-054 y TC-055.
-
-### Criterios de aceptación en el catálogo
-
-Los cinco criterios declarados tienen caso, y la columna «Decide» nombra el que lo decide cuando más de uno lo ejerce. Ningún criterio se declara cumplido por tener caso: el veredicto está en el Test Evaluation Summary.
-
-| Criterio | Qué exige | Casos que lo ejercen | Decide | Veredicto hoy |
-|---|---|---|---|---|
-| AC-001 | Un empleado ficha entrada y salida sin ayuda de RRHH ni del equipo | TC-001, TC-055 | TC-055 | `TC-001` Pass en el dominio; `TC-055` Blocked, pendiente de participante |
-| AC-002 | Un Administrador de RRHH publica una noticia sin asistencia técnica | TC-036 | TC-036 | Blocked — `COMP-005` no está en el árbol |
-| AC-003 | Cualquier empleado encuentra teléfono o email en menos de 10 s | TC-021 | TC-021 | Blocked — medición con participante |
-| AC-004 | El 80 % de los empleados completa al menos un fichaje sin formación | TC-055 | TC-055 | Blocked — el porcentaje lo cuenta STK-001 sobre la población real |
-| AC-005 | Un fichaje con la red caída hasta 5 min no se pierde, queda con la hora del clic y no se duplica | TC-004, TC-005, TC-006, TC-007, TC-008 | los cinco, uno por propiedad | Los cinco Blocked — falta la cola de reintento (`Issue #5`) |
-
-**`AC-001` se reparte en dos casos y `AC-005` en cinco, y las dos particiones son deliberadas.** `AC-001` enuncia dos cosas —que se ficha, y que se ficha sin ayuda— y cada mitad se observa en un sitio distinto: `TC-001` en el dominio, `TC-055` con un observador que no interviene. `AC-005` enuncia cuatro —no se pierde, lleva la hora del clic, no se duplica, y el techo se respeta— y tres de ellas fallan en silencio, así que un solo caso devolvería un rojo sin decir cuál se rompió.
-
-**Un caso no se acuña para un criterio de aceptación cuando el criterio es una propiedad del flujo de un caso de uso.** `AC-001`, `AC-003` y `AC-004` son propiedades de `UC-001` y `UC-003`: el Use-Case Model no declara un proceso «fichar sin ayuda» ni «buscar rápido», y un `TC-NNN` que lo tuviera por sujeto inventaría un escenario que el modelo no tiene, repitiendo los pasos del caso que ya lo ejerce. La arista va a los casos existentes.
 
 ### Siete casos que cierran los huecos de cobertura
 
