@@ -1862,7 +1862,7 @@ end note
 
 ```plantuml
 @startuml
-title Portal.Identity «COMP-002» - un solo punto valida el token y deriva el nivel (CON-004, SS-F-02, regla 3)
+title Portal.Identity COMP-002 - un solo punto valida el token y deriva el nivel (CON-004, CON-005, SS-F-02, ADR-007)
 hide empty members
 skinparam shadowing false
 skinparam packageStyle rectangle
@@ -1870,68 +1870,95 @@ skinparam classAttributeIconSize 0
 skinparam classBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
 
-class "CLS-009 ServicioDeSesion\nimplementa INT-001" as S <<service>> {
-  - contexto : IHttpContextAccessor
-  - mapa : MapaDeGruposDeAd
-  + SujetoActualAsync(ct : CancellationToken) : Task<IdDeAd>
-  + NivelDePermisoAsync(ct : CancellationToken) : Task<NivelDePermiso>
-  + ExigirNivelAsync(nivel : NivelDePermiso, ct : CancellationToken) : Task
-  - LeerGrupos() : IReadOnlyList<string>
+package "COMP-002 Frontera de Identidad" {
+  class "CLS-009 ServicioDeSesion\nimplementa INT-001" as S <<service>> {
+    - contexto : IHttpContextAccessor
+    - mapa : MapaDeGruposDeAd
+    + SujetoActualAsync(ct : CancellationToken) : Task<IdDeAd>
+    + NivelDePermisoAsync(ct : CancellationToken) : Task<NivelDePermiso>
+    + ExigirNivelAsync(nivel : NivelDePermiso, ct : CancellationToken) : Task
+    - LeerGrupos() : IReadOnlyList<string>
+  }
+
+  class "CLS-010 MapaDeGruposDeAd" as M <<domain>> {
+    - grupoDeRrhh : string
+    - reclamacion : string
+    + Nivel(grupos : IReadOnlyList<string>) : NivelDePermiso
+  }
+
+  enum "NivelDePermiso" as N {
+    Empleado
+    Rrhh
+  }
 }
 
-class "CLS-010 MapaDeGruposDeAd" as M <<domain>> {
-  - grupoDeRrhh : string
-  - reclamacion : string
-  + Nivel(grupos : IReadOnlyList<string>) : NivelDePermiso
+package "Fuera del portal - el emisor, que si es sustituible" {
+  class "Emisor OIDC\nOidc:Authority" as E <<external>> {
+    produce : el token y su claim de grupos
+    valida : nada, valida el portal
+  }
 }
 
-enum "NivelDePermiso" as N {
-  Empleado
-  Rrhh
-}
-
+S ..> E : valida el token y lee el claim de grupos
 S --> M : deriva el nivel
 M --> N : devuelve
 
+note bottom of E
+  El sustituto que el equipo controla es el EMISOR
+  (emisor OIDC de prueba, CON-014) y no el
+  validador. En el despliegue Oidc:Authority es el
+  Keycloak corporativo de CON-005; el codigo no
+  distingue los dos (ADR-007).
+end note
+
 note bottom of S
-  Es el UNICO modulo que lee un claim del
-  token (regla 2 del SAD). SujetoActualAsync
-  devuelve el identificador de AD y nada mas:
-  nombre, puesto y departamento son de
-  «Directorio», no de aqui.
+  Es el UNICO modulo que lee un claim del token
+  (regla 2 del SAD) y la unica entrada que admite
+  son los claims de un token ya validado: ni
+  cabecera, ni query, ni cookie, ni campo de
+  formulario resuelven un nivel (ADR-007, regla 1).
 end note
 
 note bottom of M
-  Dos niveles y solo dos (SS-F-02). No lee la
-  categoria del trabajador: esa no es un
-  permiso (SS-F-03).
+  Funcion total y monotona: sin claim de grupo el
+  nivel es Empleado y no es error; un grupo no
+  reconocido no aporta nada y nunca escala; solo el
+  grupo de RRHH nombrado en configuracion eleva a
+  Rrhh (ADR-007, reglas 2, 3 y 5).
 end note
 
 note as N1
-  Los valores de conexion OIDC son las cuatro
-  claves Oidc:* de la tabla de configuracion de
-  la vista de despliegue del SAD, mas
-  Oidc:ReclamacionDeGrupos y Oidc:GrupoDeRrhh
-  como parte de la misma seccion. Este modelo no
-  las repite: su valor lo pone Infraestructura y
-  el arranque falla de forma explicita si falta
-  una (SS-F-06, CON-014).
+  Sin token, o con un token que no valida, no hay
+  nivel y la peticion se desafia: sin claim no es
+  sin autenticacion, y el nivel se deriva DESPUES
+  de validar, nunca antes (ADR-007, regla 4).
 end note
 
 note as N2
-  Portal.Identity no realiza ningun caso de uso
-  por si mismo: presenta y autoriza los de los
-  demas subsistemas. Su razon de existir es
-  CON-004 y CON-005.
+  No hay clase que haga de usuario: el sustituto
+  de CON-014 es un emisor y no un proveedor. Este
+  diseno no declara ninguna, y la que el arbol
+  entregado tenia se retira (Implementation Model#F3).
 end note
 @enduml
 ```
 
-| Operación | Precondición | Postcondición | Qué NO hace |
-|---|---|---|---|
-| `SujetoActualAsync` | Existe una sesión OIDC validada por el manejador | Devuelve el identificador de AD del portador | No devuelve nombre, puesto ni departamento |
-| `NivelDePermisoAsync` | Sesión válida | Devuelve `Empleado` o `Rrhh`, y nada más | No lee la categoría del trabajador ni ningún otro atributo |
-| `ExigirNivelAsync` | Sesión válida | Retorna si el nivel alcanza; lanza `AccesoDenegadoException` si no | No sustituye la comprobación del page model: son dos y las dos hacen falta |
+| Lo que `CLS-009` garantiza | Cómo se cumple | Qué lo verifica |
+|---|---|---|
+| El nivel sale solo de un token validado | `LeerGrupos()` lee el principal que dejó el manejador OIDC; no hay otra fuente | Un caso que envía `X-Sustituto-Grupos: portal-rrhh` y obtiene nivel empleado |
+| La validación no es sustituible | El manejador OIDC se registra contra `Oidc:Authority`; ninguna configuración ni ruta de código lo omite | Arranque que falla si falta cualquiera de los cuatro valores `Oidc:*` |
+| El emisor sí es sustituible | `Oidc:Authority` es configuración: emisor de prueba en el entorno del equipo, Keycloak corporativo en el despliegue | El mismo código con dos valores distintos y ninguna rama que los distinga |
+| Sin claim de grupo el nivel es empleado | `MapaDeGruposDeAd.Nivel` devuelve `Empleado` ante colección vacía | Caso de token válido sin claim de grupo: ficha y lee su histórico |
+| Un grupo no reconocido no escala | `Nivel` compara contra el único nombre configurado; no hay prefijo ni lista abierta | Caso de claim con un grupo conocido por AD pero no por la configuración |
+| Dos niveles y ninguno más | `NivelDePermiso` tiene dos valores y `MapaDeGruposDeAd` no lee ningún otro claim | El enumerado; no hay tercer valor que devolver |
+
+**Lo que esta sección declara y la implementación del prototipo no cumplía.** `CLS-009` y `CLS-010` conservan identificador, responsabilidad y firma. Lo que cambia es de dónde leen: los claims de un principal **ya validado**. La clase que el árbol entregado tenía no era una variante de `CLS-009` con otra fuente: era la ausencia del mecanismo, y su retirada —junto con su registro en `Program.cs`— es parte de lo que `ADR-007` decide. Este modelo no declara ninguna clase que «haga de usuario»; el sustituto es un emisor.
+
+**Las claves de configuración y quién las pone.** Las cuatro `Oidc:*` de la tabla de configuración de la vista de despliegue del SAD, más `Oidc:ReclamacionDeGrupos` y `Oidc:GrupoDeRrhh` como parte de la misma sección. Este modelo no las repite: su valor lo pone Infraestructura y el arranque falla de forma explícita si falta una (`SS-F-06`, `CON-014`). El nombre del grupo de RRHH vive en la configuración, así que una diferencia frente al Keycloak real es cambio de configuración y no de código — lo que mantiene `R004` con un solo sitio donde corregirse.
+
+**Por qué no hay bandera de entorno para «inerte fuera de desarrollo».** Una bandera es exactamente el valor que queda en la posición equivocada. El sustituto es inerte porque no hay código que sustituir: solo un valor de configuración que fija Infraestructura y ningún valor por defecto.
+
+**`Portal.Identity` no realiza ningún caso de uso por sí mismo.** Presenta y autoriza los de los demás subsistemas; su razón de existir es `CON-004` y `CON-005`. Por eso ninguna de sus operaciones aparece como paso propio en una realización: aparece como la comprobación que cada realización hace antes de ejecutar.
 
 ### Portal.Clockings «COMP-004» — donde viven CON-021 y CON-022
 
