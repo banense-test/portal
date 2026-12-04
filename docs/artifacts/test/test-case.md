@@ -236,6 +236,252 @@ El Development Case fija cuatro escenarios obligatorios en toda iteración de El
 
 **Ninguna cifra de cobertura ni de éxito.** La tasa de éxito se puede calcular sobre los 22 casos ejecutados —18 Pass y 4 Fail—, pero presentarla como cobertura del catálogo sería contar como verificado lo que solo se ha mirado de cerca. Se declara el recuento por veredicto y nada más.
 
+### Qué verifica este catálogo, y qué no
+
+**Verifica** que cada rama del diagrama de actividad de los diez casos de uso del Use-Case Model tiene al menos un caso de prueba, incluidos los desenlaces que no son errores —un mes sin fichajes, un directorio con un atributo vacío, un reintento que devuelve la marca ya guardada—. Cada caso enuncia la falla plausible que intenta demostrar: el catálogo es adversarial por construcción, y un caso sin falla nombrada no entra.
+
+**No verifica** el producto terminado. De los cinco criterios de aceptación, ninguno se ha ejercido por completo; `AC-002` se ejecuta por primera vez en Construction It-1, cuando `UC-005` tenga pantalla. El catálogo no declara cumplido ningún criterio de aceptación: declara qué caso lo ejerce y con qué evidencia, y el veredicto es del Test Evaluation Summary.
+
+**No fija umbrales nuevos.** Los cuatro umbrales que usa —3 s de carga, 1 s de fichar, 10 s de localizar el dato, y el techo de 5 minutos del reintento— son los que declaran NFR-001, AC-003 y CON-022. Donde el requisito no declara cifra —la exportación (SS-P-04), la capa visual (SS-U-15)— el caso lo dice y no hereda un umbral de otro requisito.
+
+### La falla que cada caso busca, y las cinco que no se ven en pantalla
+
+El criterio de este catálogo es que un caso de prueba se diseña contra una falla concreta, no contra la confirmación de que el camino feliz funciona. Cinco de esas fallas son silenciosas: el sistema parece correcto en las cinco y el defecto solo aparece contando filas, comparando dos instantes o leyendo dos pantallas juntas.
+
+```plantuml
+@startuml
+title Cobertura adversarial — las fallas silenciosas que este catalogo existe para demostrar, y el caso que las demuestra
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam classBackgroundColor #F5F5F5
+
+package "Fallas que no se ven en pantalla" {
+  class "Una marca duplicada no se ve:\nla pantalla confirma una sola vez" as S1 <<silencio>>
+  class "Una hora de reconexion parece\nuna hora valida" as S2 <<silencio>>
+  class "Un hueco por techo agotado parece\nun dia sin fichar" as S3 <<silencio>>
+  class "Un directorio vacio y un AD caido\nse ven igual" as S4 <<silencio>>
+  class "Un registro de auditoria de mas\nno rompe ninguna pantalla" as S5 <<silencio>>
+}
+
+package "Casos que las demuestran" {
+  class "TC-005 mismo POST repetido,\nuna sola marca" as C1
+  class "TC-004 reloj desviado,\nsello del clic conservado" as C2
+  class "TC-007 corte de mas de 5 min,\nninguna marca inventada" as C3
+  class "TC-016 AD sin respuesta contra\nTC-018 sin coincidencias" as C4
+  class "TC-009 el fichaje no escribe rastro\ncontra TC-027 la categoria si" as C5
+}
+
+package "Y las que si se ven, pero se confirman por error" {
+  class "TC-023 rastro que falla sin\nrevertir la marca" as C6
+  class "TC-047 dos marcas de la hora\nrepetida de octubre" as C7
+  class "TC-019 nada cacheado en el cliente" as C8
+  class "TC-026 operacion de RRHH desde\nnivel de empleado" as C9
+  class "TC-058 atomicidad en las\ncuatro rutas restantes" as C10
+  class "TC-060 claim que se parece\nal de RRHH" as C11
+}
+
+S1 --> C1
+S2 --> C2
+S3 --> C3
+S4 --> C4
+S5 --> C5
+C6 --> S1 : atomicidad
+C7 --> S2 : ambiguedad
+C8 --> S4 : cache que disfraza
+C9 --> S5 : privilegio
+C10 --> S1 : la mitad que faltaba
+C11 --> S5 : parecido, no identidad
+
+note bottom of C4
+  Este par es una sola prueba en dos casos: si los dos
+  estados comparten texto o apariencia, el actor lee
+  «no hay companeros» cuando lo que ocurre es que AD
+  no responde (SS-U-13).
+end note
+
+note bottom of C5
+  El par va junto a proposito. Un molde unico de
+  auditoria hace fallar el primero o el segundo, y
+  ninguno de los dos falla en la pantalla (R006).
+  TC-058 cubre la mitad que TC-027 deja: la
+  atomicidad de las cuatro rutas restantes.
+end note
+@enduml
+```
+
+### El puente de caso de uso a caso de prueba
+
+```plantuml
+@startuml
+title Del escenario de caso de uso al caso de prueba ejecutable — el puente UC a TC (Elaboration It-2)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+|Test Designer|
+start
+:Leer la especificacion del caso de uso\ny quedarse con cada rama del diagrama\nde actividad, no solo con el camino feliz;
+:Por cada rama, enunciar la falla plausible\nque el caso intenta demostrar;
+note right
+  Un caso sin falla plausible en mente es una
+  confirmacion, no una prueba. El criterio de
+  este catalogo es adversarial.
+end note
+if (la rama es una excepcion silenciosa?) then (si)
+  :Escribir un caso aparte para ella;
+  note right
+    Silenciosas: marca duplicada, hora de
+    reconexion que parece valida, hueco por
+    techo agotado que parece dia sin fichar,
+    lista vacia que parece directorio vacio.
+  end note
+else (no)
+endif
+:Asignar TC-NNN y fijar precondicion, dato\nde entrada, resultado esperado y criterio\nde paso y de fallo;
+if (el resultado esperado es observable sin\nleer el codigo?) then (no)
+  :Reescribir el criterio sobre el punto\nde interfaz observable;
+else (si)
+endif
+:Declarar el punto de costura que el caso necesita\n(interfaz INT-NNN, pagina, CSV, rastro);
+if (existe hoy el punto de costura?) then (si)
+  :Marcar el caso con su estado de diseno;
+else (no)
+  :Marcar el caso BLOQUEADO y nombrar\nla pieza que falta y su dueno;
+endif
+:Registrar el TC-NNN en el catalogo;
+:Registrar la arista Tests hacia cada UC-NNN,\nNFR-NNN, CON-NNN o AC-NNN que verifica;\nmodel_add_trace por cada una;
+stop
+|Tester|
+start
+:Tomar los casos guionizables;
+:Guionizarlos en Portal.Tests;
+:Ejecutarlos contra los sustitutos;
+stop
+|Test Manager|
+start
+:Emitir el veredicto por caso en el\nTest Evaluation Summary;
+stop
+@enduml
+```
+
+### Arquitectura de automatización — arnés, sustitutos y dobles
+
+```plantuml
+@startuml
+title Arquitectura de automatizacion de la prueba — arnes, sustitutos y dobles (CON-014)
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+
+package "Prueba — Portal.Tests, un proyecto por subsistema que la CI ejecuta" {
+  component "Portal.Tests.Fichajes" as T_FIC
+  component "Portal.Tests.Directorio" as T_DIR
+  component "Portal.Tests.Noticias" as T_NEWS
+  component "Portal.Tests.Auditoria" as T_AUD
+  component "Portal.Tests.Identidad" as T_IDENT
+  component "Dobles de prueba\nenviador falso de la cola de reintento,\nreloj fijo, lector de instantes" as DOBLES
+}
+
+package "Sustitutos que el equipo controla (CON-014)" {
+  component "Emisor OIDC de prueba\nissuer, client id y secret de marcador" as STUB_OIDC
+  component "Directorio de prueba LDAP\ncon puesto y extension vacios" as STUB_LDAP
+  database "PostgreSQL de prueba\nun esquema, transaccion por caso" as DB
+}
+
+package "Bajo prueba — los subsistemas del Software Architecture Document" {
+  component "COMP-002 Frontera de Identidad" as C2
+  component "COMP-003 Proyeccion del Directorio" as C3
+  component "COMP-004 Registro de Fichajes" as C4
+  component "COMP-005 Gestion Editorial de Noticias" as C5
+  component "COMP-006 Rastro de Auditoria" as C6
+  component "COMP-001 Portal Web\npagina de fichaje y su script" as C1
+}
+
+T_IDENT --> C2
+T_DIR --> C3
+T_FIC --> C4
+T_NEWS --> C5
+T_AUD --> C6
+T_FIC --> C1 : cola de reintento\ndel script de la pagina
+DOBLES --> T_FIC
+C2 --> STUB_OIDC
+C3 --> STUB_LDAP
+C4 --> DB
+C5 --> DB
+C6 --> DB
+
+note right of STUB_LDAP
+  Los huecos de puesto y extension se
+  construyen en el sustituto, no se
+  esperan del AD real (R001).
+end note
+
+note bottom of DOBLES
+  La cola de reintento necesita un enviador
+  sustituible para probarse sin red. Mientras
+  ese punto de costura no exista, TC-005 a
+  TC-008 y TC-061 se disenan y se declaran
+  bloqueados: es el objeto de Issue #5.
+end note
+@enduml
+```
+
+### Ciclo de vida de un caso de prueba
+
+```plantuml
+@startuml
+title Ciclo de vida de un caso de prueba — del diseno al veredicto, y quien cierra cada transicion
+
+hide empty description
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+skinparam state {
+  BackgroundColor #F5F5F5
+  BorderColor #666666
+}
+
+[*] --> Disenado : el Test Designer lo escribe con precondicion,\ndato, salida esperada y criterio de paso
+Disenado : vive en el catalogo del Test Case, con su TC-NNN
+Disenado --> Guionizado : el Tester lo implementa en Portal.Tests\ny la CI del proyecto lo ejecuta
+Disenado --> Bloqueado : falta el arnes, el sustituto\no el punto de costura que el caso necesita
+Guionizado --> Ejecutado : corre contra los sustitutos
+Ejecutado --> Pasa : el resultado observado es el esperado
+Ejecutado --> Falla : el resultado difiere del esperado
+Bloqueado --> Guionizado : la pieza que faltaba existe
+Falla --> EnVerificacion : el dueno entrega el cambio\ncon la CI en verde
+EnVerificacion --> Pasa : el Tester reproduce el escenario y pasa
+EnVerificacion --> Falla : el escenario sigue fallando
+Pasa --> Reabierto : la regresion lo vuelve a poner en rojo
+Reabierto --> EnVerificacion : se retoma el mismo caso
+Pasa --> [*] : el conjunto queda en verde al cerrar la fase
+
+note right of Disenado
+  Un caso que se queda aqui al cerrar la fase
+  no es un caso: es una intencion. El catalogo
+  nombra la pieza que falta y su dueno.
+end note
+
+note bottom of Falla
+  El defecto se registra en el registro de
+  issues del SCM con nature:defect. Este
+  catalogo no lleva una segunda cuenta.
+end note
+
+note bottom of EnVerificacion
+  Cierra el Tester que reproduce el escenario,
+  no quien implemento el cambio.
+end note
+@enduml
+```
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
