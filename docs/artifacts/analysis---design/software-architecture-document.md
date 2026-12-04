@@ -1141,17 +1141,6 @@ end note
 
 **Lo que esta vista no decide.** No fija el algoritmo de TLS, ni la longitud de clave, ni la política de renovación del certificado: son del parque que opera Infraestructura y ninguna restricción declarada los menciona. Tampoco convierte el certificado en un riesgo del proyecto (CON-016).
 
-### Nodos y qué despliega cada uno
-
-| Nodo | Quién lo opera | Qué despliega este proyecto | Qué NO despliega este proyecto |
-|---|---|---|---|
-| Puestos de trabajo (3 oficinas) | El empleado y RRHH, en Chrome y Edge actuales | Nada instalado: la aplicación es web | Ninguna app instalable, ningún service worker (SS-D-09) |
-| Servidor de aplicaciones, Windows Server | Equipo de Infraestructura (CON-017) | Un proceso con el artefacto publicado: `Portal.Web` y los seis módulos con sus dependencias, sobre el runtime .NET 10 | Nada de Keycloak ni de AD |
-| Servidor de base de datos | Equipo de Infraestructura | El esquema de PostgreSQL 18 y sus migraciones | Ninguna herramienta de backup: es de Infraestructura (CON-020) |
-| Servidor de identidad | Equipo de Infraestructura | **Nada.** El cliente OIDC ya está registrado y sus credenciales obran en el equipo (STK-003) | Ningún realm, ningún cliente, ningún hosting (CON-004) |
-| Controladores de dominio | Equipo de Infraestructura | **Nada** | Ninguna escritura ni extensión de esquema (CON-013) |
-| Proveedor SCM alojado | El equipo de desarrollo | Build y pruebas en la CI | Datos ni credenciales de producción; ningún despliegue (CON-008) |
-
 ### Los valores de configuración del despliegue, y por qué ninguno está en el código
 
 El portal necesita siete valores para arrancar contra el entorno real, y los siete viven en configuración (SS-F-06, CON-014). Lo que esta vista declara es **qué claves existen y quién pone el valor**; el valor mismo lo pone Infraestructura en el despliegue.
