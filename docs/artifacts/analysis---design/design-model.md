@@ -1418,6 +1418,132 @@ Las clases de la capa visual y su frontera con los cinco subsistemas. `COMP-001 
 
 **Los nombres de clase de esta sección son de trabajo, no identificadores.** La familia `CLS-NNN` la asigna el Designer al detallar estas clases en su Design Model, y esta sección no la anticipa: un identificador compuesto aquí sería una clave que ningún árbol de traza reconoce. Lo que sí es definitivo es el reparto de responsabilidades entre página, *page model*, vista parcial y script, y la frontera con los subsistemas.
 
+```plantuml
+@startuml
+title Portal del Empleado - clases de vista y de control de la UI, y su frontera con COMP-001 y los cinco subsistemas (CON-002, CON-019, SS-F-02)
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam noteBackgroundColor #FFFBE6
+
+package "COMP-001 Portal Web - Razor Pages (CON-002)" {
+
+  package "«page» vistas del nivel empleado" {
+    class PaginaPrincipal <<page>>
+    class PaginaFichajes <<page>>
+    class PaginaNoticias <<page>>
+    class PaginaDirectorio <<page>>
+  }
+
+  package "«page» vistas del nivel RRHH - guarda SS-F-02" {
+    class PaginaPublicarNoticia <<page>>
+    class PaginaInformeFichajes <<page>>
+  }
+
+  package "«view» parciales reutilizables" {
+    class TarjetaFichaje <<view>>
+    class BannerDestacada <<view>>
+    class TablaHistorico <<view>>
+    class FichaEmpleado <<view>>
+    class AvisoSinConexion <<view>>
+    class BandaReintento <<view>>
+  }
+
+  package "«page model» controladores de pagina" {
+    class FichajePageModel <<page model>>
+    class NoticiasPageModel <<page model>>
+    class DirectorioPageModel <<page model>>
+    class EditorialPageModel <<page model>>
+    class InformePageModel <<page model>>
+    class CorreccionPageModel <<page model>>
+  }
+
+  package "Script de pagina - solo la cola de reintento (CON-002, FR-011)" {
+    class ColaDeReintento <<script>>
+  }
+
+  package "«view» nucleo comun" {
+    class CascadaDeNavegacion <<view>>
+    class GuardaDeNivel <<view>>
+  }
+}
+
+package "Subsistemas consumidos por la capa visual - ninguno conoce COMP-001" {
+  interface "«Sesion»\nCOMP-002" as ISES
+  interface "«Fichajes»\nCOMP-004" as IFIC
+  interface "«Noticias»\nCOMP-005" as INOT
+  interface "«Directorio»\nCOMP-003" as IDIR
+  interface "«Auditoria»\nno la llama ninguna vista" as IAUD
+}
+
+PaginaPrincipal --> TarjetaFichaje
+PaginaPrincipal --> BannerDestacada
+PaginaPrincipal --> TablaHistorico
+PaginaFichajes --> TablaHistorico
+PaginaNoticias --> BannerDestacada
+PaginaNoticias --> AvisoSinConexion
+PaginaDirectorio --> FichaEmpleado
+PaginaDirectorio --> AvisoSinConexion
+PaginaInformeFichajes --> TablaHistorico
+
+PaginaPrincipal --> FichajePageModel
+PaginaFichajes --> FichajePageModel
+PaginaNoticias --> NoticiasPageModel
+PaginaDirectorio --> DirectorioPageModel
+PaginaPublicarNoticia --> EditorialPageModel
+PaginaInformeFichajes --> InformePageModel
+PaginaFichajes --> CorreccionPageModel
+
+TarjetaFichaje --> ColaDeReintento : el estado Pendiente\nlo pinta la pagina, no el script
+FichajePageModel ..> IFIC : fichar, consultar el mes
+FichajePageModel ..> CorreccionPageModel : corregir o insertar
+NoticiasPageModel ..> INOT : lista, destacada, filtro
+DirectorioPageModel ..> IDIR : buscar y proyectar
+EditorialPageModel ..> INOT : publicar, editar, despublicar, destacar
+CorreccionPageModel ..> IFIC : corregir con motivo
+InformePageModel ..> IFIC : exportar el mes natural
+GuardaDeNivel ..> ISES : nivel de permiso
+CascadaDeNavegacion --> GuardaDeNivel
+
+note right of IAUD
+  Ninguna pagina llama al rastro de auditoria
+  directamente: lo escribe el subsistema de
+  dominio dentro de su transaccion (SS-F-08,
+  SS-R-08). Una vista que lo llamara abriria
+  una segunda escritura fuera de la transaccion.
+end note
+
+note bottom of ColaDeReintento
+  Es el unico script a nivel de pagina del portal.
+  Guarda la pulsacion con su clave de idempotencia
+  en localStorage y reintenta el mismo POST hasta
+  5 minutos (FR-011, CON-022). No es un router de
+  cliente ni un framework: Razor Pages lo admite
+  y CON-002 lo declara expresamente.
+end note
+
+note left of TarjetaFichaje
+  El boton unico y su texto los decide el estado
+  del dia, y el estado lo sirve el page model al
+  renderizar. El script no decide que boton se ve
+  (SS-U-06): si el render y el script pudieran
+  discrepar, el actor veria dos verdades.
+end note
+
+note bottom of PaginaDirectorio
+  La categoria del trabajador se edita en la misma
+  pagina que la busca: UC-003 la lee y UC-010 escribe
+  en ella. La guarda de nivel decide si el control de
+  edicion se dibuja, y el page model lo vuelve a
+  comprobar al guardar (SS-F-02).
+end note
+@enduml
+```
+
+**La frontera que estas clases respetan.** Una página no habla con la base, no lee claims y no conoce el nombre de un atributo de AD. Habla con su *page model*, y el *page model* con la interfaz del subsistema que posee el dato. La razón no es estética: `COMP-006` escribe el rastro dentro de la transacción del subsistema de dominio, así que una vista que escribiera auditoría por su cuenta abriría una segunda escritura fuera de esa transacción y rompería `SS-R-08` sin que ningún diagrama de dominio lo delatara.
+
+**Por qué `CorreccionPageModel` es una clase aparte de `FichajePageModel`.** Las dos llaman a `«Fichajes»`, pero una es de solo lectura y de nivel «empleado», y la otra es la única escritura sobre el fichaje de otra persona, con motivo obligatorio y nivel «RRHH». La guarda y el formulario se separan para que la comprobación de nivel no dependa de qué acción se invocó.
+
 ### Mapeo objeto-relacional por tipo persistido
 
 | Clase de diseño | Tabla | Identidad | Conversión de tipo | Política de carga |
@@ -1458,8 +1584,8 @@ package "Agrupacion de conexiones - la unica salida hacia PostgreSQL" {
 }
 
 package "Propiedades que el esquema ya garantiza sin bloquear al lector" {
-  component "UQ clave_idempotencia\ny UQ dia y tipo" as UQ
-  component "UQX destacada\nWHERE destacada" as UQX
+  component "UQ_marcas_clave_idempotencia\ny UQ_marcas_dia_tipo" as UQ
+  component "UQX_noticias_una_destacada\nWHERE destacada" as UQX
 }
 
 CTX --> UDT
@@ -1539,8 +1665,8 @@ package "COMP-004 Registro de Fichajes" {
     clave_idempotencia : uuid NOT NULL
     origen : smallint NOT NULL
     --
-    UQ (clave_idempotencia)
-    UQ (empleado_id_ad, fecha_local, tipo)
+    UQ_marcas_clave_idempotencia (clave_idempotencia)
+    UQ_marcas_dia_tipo (empleado_id_ad, fecha_local, tipo)
   }
 }
 
@@ -1554,7 +1680,7 @@ package "COMP-005 Gestion Editorial" {
     destacada : boolean NOT NULL
     publicada : boolean NOT NULL
     --
-    UQX (destacada) WHERE destacada
+    UQX_noticias_una_destacada (destacada) WHERE destacada
   }
 }
 
@@ -1573,7 +1699,7 @@ package "COMP-006 Rastro de Auditoria - dos tablas, no una con columnas nulas" {
     accion : smallint NOT NULL
     elemento_afectado : varchar(128) NOT NULL
     --
-    IX (elemento_afectado, instante_acto)
+    IX_registros_accion_elemento (elemento_afectado, instante_acto)
     sin clave ajena al elemento auditado
   }
   class "CLS-029 RegistroDeCorreccionDeFichaje\ntabla correcciones_de_fichaje" as CORRECCION {
@@ -1601,14 +1727,14 @@ note bottom of MARCA
 end note
 
 note bottom of NOTICIA
-  UQX es un indice unico PARCIAL sobre destacada con
-  predicado: como mucho un banner, garantizado en la
-  base y no en la pantalla (ADR-006, SS-U-09).
-  publicada = false es el estado de una despublicada;
-  ninguna operacion borra la fila (FR-007).
-  titulo y cuerpo son text: SS-F-09 declara que la
-  validacion no mide longitud y una cota inventada
-  seria un umbral que nadie declaro.
+  UQX_noticias_una_destacada es un indice unico
+  PARCIAL con predicado: como mucho un banner,
+  garantizado en la base y no en la pantalla
+  (ADR-006, SS-U-09). publicada = false es el estado
+  de una despublicada; ninguna operacion borra la
+  fila (FR-007). titulo y cuerpo son text: SS-F-09
+  declara que la validacion no mide longitud y una
+  cota inventada seria un umbral que nadie declaro.
 end note
 
 note bottom of CATEGORIA
@@ -2028,6 +2154,1534 @@ Las cifras de filas son una estimación aritmética derivada de los 200 empleado
 **El plan que no debe aparecer.** Un recorrido secuencial sobre `marcas_de_fichaje` en las rutas de día, mes o informe, y una ordenación en memoria de `noticias` en la carga de la página principal. Ninguno de los dos se detecta con una prueba funcional: dan el resultado correcto y son la razón por la que la página tarda cuatro segundos con el parque cargado. La comprobación es `EXPLAIN` sobre las cuatro consultas de la tabla antes de cerrar la iteración que las implemente.
 
 **El único umbral que este esquema no puede prometer es el de la carga de página completa.** `SS-P-01` mide de `navigationStart` a `load` en el cliente, y en ese intervalo caben el token de Keycloak, la lectura de AD del directorio y el renderizado de Razor. El esquema aporta su parte —ninguna consulta de la tabla anterior sin índice, ninguna ordenación en memoria— y el resto no es de la base. Atribuir el umbral entero a la base sería declarar cumplido algo que se mide en otro sitio.
+
+### El directorio: de una lectura de AD a una raya en pantalla
+
+El camino que convierte una ausencia en AD en una ausencia en la pantalla, con su rama de AD caída. Es donde `R001` se manifiesta y donde `SS-R-03` prohíbe disfrazar una caída de lista vacía.
+
+```plantuml
+@startuml
+title Directorio - de una lectura de AD a una raya en pantalla, sin inventar y sin ocultar (UC-003, FR-009, SS-U-08, SS-R-03, R001)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 170
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado" as EMP
+participant "PaginaDirectorio\n«page» COMP-001" as PAGE
+participant "DirectorioPageModel\n«page model»" as PM
+participant "COMP-002\nFrontera de Identidad" as IDENT
+participant "COMP-003\nProyeccion del Directorio" as DIR
+participant "Active Directory\n«sustituto en desarrollo»" as AD
+participant "FichaEmpleado\n«view»" as FICHA
+
+EMP -> PAGE : abre el directorio
+PAGE -> PM : OnGetAsync(criterio)
+PM -> IDENT : nivel de permiso
+IDENT --> PM : «empleado» o «RRHH»
+PM -> DIR : buscar(criterio)
+activate DIR
+DIR -> AD : consulta LDAP de solo lectura (CON-006)
+alt AD responde
+  AD --> DIR : atributos, algunos vacios
+  DIR --> PM : fichas proyectadas
+  note right of DIR
+    Un atributo que AD devuelve vacio se devuelve
+    vacio. Aqui no hay valor por defecto: rellenarlo
+    seria inventar un dato corporativo que el portal
+    no posee (SS-U-08, CON-012).
+  end note
+  PM -> PAGE : lista de fichas y el nivel
+  PAGE -> FICHA : renderiza una ficha por persona
+  FICHA --> EMP : nombre, puesto, departamento, oficina,\nemail, extension y categoria; la ausencia como raya
+  note right of FICHA
+    Una persona con la extension vacia sigue en la
+    lista: el campo se pinta vacio y el companero no
+    se oculta por ello (SS-U-08, R001).
+  end note
+else AD no responde
+  AD --> DIR : error o tiempo agotado
+  DIR --> PM : el directorio no esta disponible
+  PM -> PAGE : estado DirectorioIndisponible
+  PAGE --> EMP : «El directorio no esta disponible ahora mismo»\ncon reintentar, nunca una lista vacia
+  note right of PAGE
+    Una lista vacia por AD caida se leeria como «no hay
+    companeros»: la lectura falsa que SS-R-03 prohibe y
+    que hace fallar AC-003 por una razon que no esta en
+    la pantalla.
+  end note
+end
+deactivate DIR
+
+group Escritura de la categoria - solo con nivel RRHH (UC-010, SS-F-02)
+  EMP -> PAGE : elige una categoria y guarda
+  PAGE -> PM : OnPostCategoriaAsync(idAD, categoria)
+  PM -> IDENT : vuelve a comprobar el nivel
+  IDENT --> PM : «RRHH»
+  PM -> DIR : asignarCategoria(idAD, categoria)
+  DIR --> PM : guardada, con su rastro de autor y hora
+  PM --> PAGE : redirige a la lista
+  PAGE --> EMP : la ficha muestra la categoria nueva
+end
+@enduml
+```
+
+### El mapa de paquetes de diseño, y la regla que cada uno encapsula
+
+Ocho paquetes y una frontera de compilación entre ellos. Los seis primeros son los subsistemas del Software Architecture Document con sus identificadores copiados; los dos últimos son la capa visual y la frontera de persistencia que la vista de implementación de la arquitectura ya fijó. Ningún paquete es nuevo: este modelo detalla la descomposición del Architect y no la reabre.
+
+```plantuml
+@startuml
+title Organizacion del modelo de diseno - ocho paquetes, las clases que aloja cada uno y la direccion de las dependencias (ADR-001, reglas 1 a 5 del SAD)
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+
+package "Portal.Web  «COMP-001»\nCLS-001 a CLS-008 y CLS-040 a CLS-045" as WEB
+package "Portal.Contracts  «las cinco interfaces de subsistema»\nINT-001 a INT-005 y los tipos que cruzan frontera" as CONT
+package "Portal.Identity  «COMP-002»\nCLS-009, CLS-010" as IDENT
+package "Portal.Clockings  «COMP-004»\nCLS-011 a CLS-015 y CLS-046" as FIC
+package "Portal.Directory  «COMP-003»\nCLS-016 a CLS-021, CLS-047 e INT-011" as DIR
+package "Portal.News  «COMP-005»\nCLS-022 a CLS-026" as NOT
+package "Portal.Audit  «COMP-006»\nCLS-027 a CLS-029" as AUD
+package "Portal.Persistence  «frontera de persistencia»\nCLS-030 a CLS-039 e INT-006 a INT-010" as PER
+
+WEB ..> CONT
+IDENT ..> CONT
+DIR ..> CONT
+FIC ..> CONT
+NOT ..> CONT
+AUD ..> CONT
+PER ..> CONT
+
+IDENT ..> PER
+DIR ..> PER
+FIC ..> PER
+NOT ..> PER
+AUD ..> PER
+
+note right of CONT
+  Portal.Contracts no depende de nada y lleva las
+  CINCO interfaces de subsistema, las que el SAD
+  declara en su vista de implementacion. Un
+  subsistema que quiera llamar a otro importa el
+  contrato; el compilador impide la clase concreta
+  (regla 5).
+end note
+
+note bottom of PER
+  La frontera de persistencia conservada como el SAD
+  la fija: los cuatro modulos de dominio dependen de
+  Portal.Persistence y todo acceso a la base pasa por
+  aqui (regla 4). Sus cinco interfaces —INT-006 a
+  INT-010— se declaran en este paquete y no en
+  Portal.Contracts, porque una interfaz de repositorio
+  nombra los tipos de entidad que persiste.
+end note
+
+note bottom of WEB
+  La unica capa que conoce Razor, el diseno a
+  medida y el script de la cola de reintento.
+  Ningun modulo de dominio la importa (regla 1).
+end note
+
+note bottom of FIC
+  Encapsula CON-021 y CON-022. FicharAsync no
+  audita; CorregirAsync si, y solo ella.
+end note
+
+note bottom of DIR
+  Unico modulo que nombra un atributo de AD, que
+  referencia el paquete LDAP y que declara el puerto
+  INT-011. Es el unico sitio donde R004 se corrige
+  (regla 3).
+end note
+
+note bottom of IDENT
+  Unico modulo que lee un claim del token
+  (regla 2).
+end note
+@enduml
+```
+
+| Paquete | Subsistema | Clases e interfaces | Área de cambio que encapsula | Depende de |
+|---|---|---|---|---|
+| `Portal.Web` | COMP-001 | CLS-001 a CLS-008, CLS-040 a CLS-045 | La capa visual, la navegación y la cola de reintento | `Portal.Contracts` |
+| `Portal.Contracts` | — | INT-001 a INT-005 y los tipos que cruzan frontera | La forma de la frontera entre subsistemas | Nada |
+| `Portal.Identity` | COMP-002 | CLS-009, CLS-010 | Quién es el proveedor de identidad y qué forma tienen sus claims | Contracts, Persistence |
+| `Portal.Clockings` | COMP-004 | CLS-011 a CLS-015, CLS-046 | Cómo se sella, se valida y se deduplica una marca; cómo se corrige y se exporta | Contracts, Persistence |
+| `Portal.Directory` | COMP-003 | CLS-016 a CLS-021, CLS-047, INT-011 | Cómo se lee AD y qué se hace con un campo vacío | Contracts, Persistence |
+| `Portal.News` | COMP-005 | CLS-022 a CLS-026 | El ciclo de vida editorial y la bandera de destacado | Contracts, Persistence |
+| `Portal.Audit` | COMP-006 | CLS-027 a CLS-029 | Qué se registra y con qué campos, en dos formas | Contracts, Persistence |
+| `Portal.Persistence` | La frontera de persistencia | CLS-030 a CLS-039, INT-006 a INT-010 | El esquema, los repositorios y las dos restricciones de unicidad | Contracts |
+
+**El reparto de interfaces es el del SAD, y este modelo no lo mueve.** Las cinco interfaces de subsistema viven en `Portal.Contracts`, que es la hoja del grafo y lo que hace compilable la regla 5. Las cinco de la frontera de persistencia viven en `Portal.Persistence`, que es el único módulo que abre una conexión (regla 4). El puerto LDAP vive en `Portal.Directory`, que es el único módulo que nombra un atributo de AD (regla 3). Mover cualquiera de los tres grupos a otro paquete rompería la regla que lo sostiene.
+
+**Por qué las interfaces de repositorio no viven en `Portal.Contracts`.** Una interfaz de repositorio nombra en su firma los tipos de entidad que persiste —`MarcaDeFichaje`, `Noticia`, `CategoriaDelTrabajador`— y esos tipos viven en sus subsistemas de dominio. Llevarla a `Portal.Contracts` obligaría al paquete de contratos a depender de los cinco módulos de dominio, y la regla de que no depende de nada dejaría de ser cierta. La frontera de persistencia es donde el SAD la puso y donde la propiedad se sostiene.
+
+### De la clase de análisis a la clase de diseño — ninguna desaparece
+
+Cada `ACL-NNN` tiene al menos una `CLS-NNN` que la detalla. Una clase de análisis que se quedara sin correspondencia obligaría al Implementer a inventar la estructura desde cero, que es exactamente lo que este modelo existe para impedir.
+
+| Clase de análisis | Estereotipo | Clase(s) de diseño que la detallan | Qué se resuelve al bajar de nivel |
+|---|---|---|---|
+| ACL-001 PantallaPrincipal | boundary | CLS-040 PaginaPrincipal, CLS-001 FichajePageModel, CLS-008 ColaDeReintento | El sellado del instante y la clave pasan de «el cliente» a una operación con firma |
+| ACL-002 PantallaFichajes | boundary | CLS-041 PaginaFichajes, CLS-001, CLS-005 CorreccionPageModel | La corrección se separa en su propio page model por la guarda de nivel |
+| ACL-003 PantallaNoticias | boundary | CLS-042 PaginaNoticias, CLS-002 NoticiasPageModel | El filtro por categoría pasa a ser un parámetro del contrato |
+| ACL-004 PantallaDirectorio | boundary | CLS-043 PaginaDirectorio, CLS-003 DirectorioPageModel | La lectura y la escritura de categoría comparten page model con dos guardas |
+| ACL-005 PantallaEditorial | boundary | CLS-044 PaginaEditorial, CLS-004 EditorialPageModel | Publicar, editar y despublicar pasan a tres operaciones distintas y auditadas |
+| ACL-006 PantallaInforme | boundary | CLS-045 PaginaInforme, CLS-006 InformePageModel | La descarga pasa a ser un `Stream`, no una lista materializada en memoria |
+| ACL-007 ControlDeFichajes | control | CLS-011 ServicioDeFichajes, CLS-012, CLS-013, CLS-014, CLS-015 | Las cuatro reglas del fichaje se reparten en cuatro clases sin estado, y la acotación por dueño pasa a una comprobación de dominio |
+| ACL-008 ControlDelDirectorio | control | CLS-016 ServicioDeDirectorio, CLS-017, CLS-018 | La proyección se separa del acceso a AD, y la asignación comprueba que la persona existe |
+| ACL-009 ControlDeNoticias | control | CLS-022 ServicioEditorial, CLS-023, CLS-024, CLS-025 | La validación, el catálogo y la bandera dejan de estar dentro del servicio |
+| ACL-010 ControlDeAuditoria | control | CLS-027 ServicioDeAuditoria | Las dos operaciones se conservan y el servicio solo escribe |
+| ACL-011 GuardaDeIdentidad | control | CLS-009 ServicioDeSesion, CLS-010 MapaDeGruposDeAd, CLS-007 GuardaDeNivel | El nivel derivado deja de ser un cálculo y pasa a ser una política cuya única entrada es un token validado |
+| ACL-012 MarcaDeFichaje | entity | CLS-046 MarcaDeFichaje | La clave y el instante pasan a tipos del contrato |
+| ACL-013 DiaDeFichaje | entity | CLS-013 CompositorDeDias más el tipo de valor `DiaDeFichaje` | El estado derivado se calcula en un solo sitio |
+| ACL-014 PeriodoMensual | entity | CLS-014 CalculadoraDePeriodo más el tipo de valor `PeriodoMensual` | El borde del mes pasa a ser un método con zona horaria explícita |
+| ACL-015 PulsacionPendiente | entity | CLS-008 ColaDeReintento más el tipo de valor `PulsacionPendiente` | El techo de 5 minutos pasa a ser un campo sellado al pulsar |
+| ACL-016 Noticia | entity | CLS-026 Noticia | Las dos banderas se declaran separadas, con su índice parcial |
+| ACL-017 CategoriaDeNoticia | entity | CLS-024 CatalogoDeCategorias | El catálogo cerrado pasa a cuatro constantes y una operación |
+| ACL-018 CriterioDeBusqueda | entity | CLS-017 ProyectorDeFichas (`AplicarCriterio`) | El criterio pasa a un tipo del contrato, no a cuatro cadenas sueltas |
+| ACL-019 FichaDeEmpleado | entity | CLS-021 FichaDeEmpleado, CLS-017 ProyectorDeFichas | Los seis campos se declaran anulables donde AD puede no tenerlos |
+| ACL-020 CategoriaDelTrabajador | entity | CLS-047 CategoriaDelTrabajador | La categoría vacía se representa como valor nulo, no como cadena vacía |
+| ACL-021 RegistroDeAccion | entity | CLS-028 RegistroDeAccion | La acción pasa a un enumerado de cuatro valores |
+| ACL-022 RegistroDeCorreccionDeFichaje | entity | CLS-029 RegistroDeCorreccionDeFichaje | Valor anterior y motivo se declaran no anulables |
+| ACL-023 EntradaDeDirectorio | external | CLS-019 ClienteLdapDeAtributos, CLS-018 MapaDeAtributosDeAd, CLS-020 ConfiguracionDeLdap | La dependencia externa queda tras una interfaz y sus nombres en configuración |
+
+### Portal.Web — page models, la guarda de nivel y la cola de reintento
+
+La capa visual de la arquitectura, detallada en clases. Ninguna vista toca la base, ninguna lee un claim y ninguna nombra un atributo de AD.
+
+```plantuml
+@startuml
+title Portal.Web «COMP-001» - page models, la guarda de nivel, la cola de reintento y las seis paginas Razor
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Page models - cada pagina delega en uno y ninguna vista toca la base" {
+  class "CLS-001 FichajePageModel" as FPM <<page model>> {
+    - fichajes : IRegistroDeFichajes
+    - sesion : ISesionDeUsuario
+    + Dia : DiaDeFichaje { get }
+    + Destacada : Noticia? { get }
+    + OnGetAsync(ct) : Task<IActionResult>
+    + OnPostFicharAsync(tipo : TipoDeMarca, instante : DateTimeOffset, clave : Guid, ct) : Task<IActionResult>
+  }
+
+  class "CLS-002 NoticiasPageModel" as NPM <<page model>> {
+    - editorial : IGestionEditorial
+    + Noticias : IReadOnlyList<Noticia> { get }
+    + Destacada : Noticia? { get }
+    + Categoria : CategoriaDeNoticia? { get }
+    + OnGetAsync(categoria : CategoriaDeNoticia?, ct) : Task<IActionResult>
+  }
+
+  class "CLS-003 DirectorioPageModel" as DPM <<page model>> {
+    - directorio : IDirectorioDeEmpleados
+    + Resultado : ResultadoDeDirectorio { get }
+    + Criterio : CriterioDeBusqueda { get }
+    + PuedeEditarCategoria : bool { get }
+    + OnGetAsync(criterio : CriterioDeBusqueda, ct) : Task<IActionResult>
+    + OnPostCategoriaAsync(empleado : IdDeAd, categoria : CategoriaDeTrabajador?, ct) : Task<IActionResult>
+  }
+
+  class "CLS-004 EditorialPageModel" as EPM <<page model>> {
+    - editorial : IGestionEditorial
+    + Entrada : BorradorDeNoticia { get }
+    + OnGetNuevaAsync(ct) : Task<IActionResult>
+    + OnPostPublicarAsync(entrada : BorradorDeNoticia, ct) : Task<IActionResult>
+    + OnPostEditarAsync(id : Guid, entrada : BorradorDeNoticia, ct) : Task<IActionResult>
+    + OnPostDespublicarAsync(id : Guid, ct) : Task<IActionResult>
+  }
+
+  class "CLS-005 CorreccionPageModel" as CPM <<page model>> {
+    - fichajes : IRegistroDeFichajes
+    + OnGetAsync(empleado : IdDeAd, periodo : PeriodoMensual, ct) : Task<IActionResult>
+    + OnPostCorregirAsync(empleado : IdDeAd, correccion : CorreccionDeFichaje, ct) : Task<IActionResult>
+  }
+
+  class "CLS-006 InformePageModel" as IPM <<page model>> {
+    - fichajes : IRegistroDeFichajes
+    + OnGetAsync(periodo : PeriodoMensual, ct) : Task<IActionResult>
+  }
+}
+
+package "Guarda de nivel - la mitad visual de SS-F-02" {
+  class "CLS-007 GuardaDeNivel" as G <<guard>> {
+    + {static} ExigirAsync(sesion : ISesionDeUsuario, nivel : NivelDePermiso, ct) : Task<IActionResult?>
+  }
+}
+
+package "Cola de reintento - el unico script de pagina (CON-002, FR-011)" {
+  class "CLS-008 ColaDeReintento" as Q <<script>> {
+    - almacen : Storage
+    - techoMinutos : int = 5
+    + {static} Encolar(pulsacion : PulsacionPendiente) : void
+    + {static} Leer() : PulsacionPendiente?
+    + {static} Borrar() : void
+    + {static} ReintentarAsync(enviar : Func<PulsacionPendiente, Task<bool>>) : Task<EstadoDeReintento>
+  }
+  class "PulsacionPendiente" as PP <<value>> {
+    + Tipo : TipoDeMarca
+    + InstantePulsado : DateTimeOffset
+    + Clave : Guid
+    + InstanteDeCaducidad : DateTimeOffset
+  }
+}
+
+package "Las seis paginas Razor - vistas sin logica de datos" {
+  class "CLS-040 PaginaPrincipal" as P1 <<page>>
+  class "CLS-041 PaginaFichajes" as P2 <<page>>
+  class "CLS-042 PaginaNoticias" as P3 <<page>>
+  class "CLS-043 PaginaDirectorio" as P4 <<page>>
+  class "CLS-044 PaginaEditorial" as P5 <<page>>
+  class "CLS-045 PaginaInforme" as P6 <<page>>
+}
+
+P1 --> FPM
+P2 --> FPM
+P3 --> NPM
+P4 --> DPM
+P5 --> EPM
+P2 --> CPM
+P6 --> IPM
+P1 --> Q : arranca la cola al cargar
+Q ..> PP : encola y lee
+
+FPM ..> G : nivel empleado
+DPM ..> G : nivel RRHH al guardar
+EPM ..> G : nivel RRHH
+CPM ..> G : nivel RRHH
+IPM ..> G : nivel RRHH
+
+note right of Q
+  ReintentarAsync reenvia el MISMO par
+  (instantePulsado, clave) sin recalcularlo y
+  devuelve Cesado al agotar techoMinutos
+  (CON-022). No es un router de cliente: es el
+  script a nivel de pagina que CON-002 admite
+  expresamente.
+end note
+
+note bottom of PP
+  InstanteDeCaducidad se sella al pulsar como
+  instantePulsado + 5 min, de modo que recargar
+  la pagina no alarga el reintento.
+end note
+
+note bottom of G
+  Oculta el enlace Y niega la vista. Ocultar sin
+  negar es el defecto tipico de esta topologia
+  (SS-F-02); negar aqui y en el servicio son las
+  dos comprobaciones que el diseno exige.
+end note
+
+note bottom of CPM
+  Es una clase aparte de CLS-001 aunque las dos
+  llamen a IRegistroDeFichajes: una es de lectura
+  y nivel empleado, y esta es la unica escritura
+  sobre el fichaje de otra persona, con motivo
+  obligatorio.
+end note
+
+note bottom of FPM
+  El boton unico y su texto salen de Dia, servido
+  al renderizar. El script no decide que boton se
+  ve (SS-U-06).
+end note
+
+note as N2
+  CLS-040 a CLS-045 no declaran operacion: su
+  contrato es el page model que invocan y la vista
+  que renderizan. Listar sus metodos seria
+  describir el trabajo del Implementer.
+end note
+@enduml
+```
+
+**El punto de inyección que la prueba necesita.** Cada page model recibe sus dependencias por constructor y todas son interfaces de `Portal.Contracts`. Sustituir `IRegistroDeFichajes` por un doble es cambiar una línea del registro de servicios; no hay un `new` de un servicio concreto dentro de una página que impida probarla. `CLS-008` es la única clase del modelo cuyo colaborador es una función (`Func<…, Task<bool>>`) y no una interfaz: la prueba de la cola de reintento le pasa un enviador falso y no necesita un navegador.
+
+### Portal.Identity «COMP-002» — el único punto que valida un token y deriva el nivel
+
+```plantuml
+@startuml
+title Portal.Identity COMP-002 - un solo punto valida el token y deriva el nivel (CON-004, CON-005, SS-F-02, ADR-007)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "COMP-002 Frontera de Identidad" {
+  class "CLS-009 ServicioDeSesion\nimplementa INT-001" as S <<service>> {
+    - contexto : IHttpContextAccessor
+    - mapa : MapaDeGruposDeAd
+    + SujetoActualAsync(ct : CancellationToken) : Task<IdDeAd>
+    + NivelDePermisoAsync(ct : CancellationToken) : Task<NivelDePermiso>
+    + ExigirNivelAsync(nivel : NivelDePermiso, ct : CancellationToken) : Task
+    - LeerGrupos() : IReadOnlyList<string>
+  }
+
+  class "CLS-010 MapaDeGruposDeAd" as M <<domain>> {
+    - grupoDeRrhh : string
+    - reclamacion : string
+    + Nivel(grupos : IReadOnlyList<string>) : NivelDePermiso
+  }
+
+  enum "NivelDePermiso" as N {
+    Empleado
+    Rrhh
+  }
+}
+
+package "Fuera del portal - el emisor, que si es sustituible" {
+  class "Emisor OIDC\nOidc:Authority" as E <<external>> {
+    produce : el token y su claim de grupos
+    valida : nada, valida el portal
+  }
+}
+
+S ..> E : valida el token y lee el claim de grupos
+S --> M : deriva el nivel
+M --> N : devuelve
+
+note bottom of E
+  El sustituto que el equipo controla es el EMISOR
+  (emisor OIDC de prueba, CON-014) y no el
+  validador. En el despliegue Oidc:Authority es el
+  Keycloak corporativo de CON-005; el codigo no
+  distingue los dos (ADR-007).
+end note
+
+note bottom of S
+  Es el UNICO modulo que lee un claim del token
+  (regla 2 del SAD) y la unica entrada que admite
+  son los claims de un token ya validado: ni
+  cabecera, ni query, ni cookie, ni campo de
+  formulario resuelven un nivel (ADR-007, regla 1).
+end note
+
+note bottom of M
+  Funcion total y monotona: sin claim de grupo el
+  nivel es Empleado y no es error; un grupo no
+  reconocido no aporta nada y nunca escala; solo el
+  grupo de RRHH nombrado en configuracion eleva a
+  Rrhh (ADR-007, reglas 2, 3 y 5).
+end note
+
+note as N1
+  Sin token, o con un token que no valida, no hay
+  nivel y la peticion se desafia: sin claim no es
+  sin autenticacion, y el nivel se deriva DESPUES
+  de validar, nunca antes (ADR-007, regla 4).
+end note
+
+note as N2
+  No hay clase que haga de usuario: el sustituto
+  de CON-014 es un emisor y no un proveedor. Este
+  diseno no declara ninguna, y la que el arbol
+  entregado tenia se retira (Implementation Model#F3).
+end note
+@enduml
+```
+
+| Lo que `CLS-009` garantiza | Cómo se cumple | Qué lo verifica |
+|---|---|---|
+| El nivel sale solo de un token validado | `LeerGrupos()` lee el principal que dejó el manejador OIDC; no hay otra fuente | Un caso que envía `X-Sustituto-Grupos: portal-rrhh` y obtiene nivel empleado |
+| La validación no es sustituible | El manejador OIDC se registra contra `Oidc:Authority`; ninguna configuración ni ruta de código lo omite | Arranque que falla si falta cualquiera de los cuatro valores `Oidc:*` |
+| El emisor sí es sustituible | `Oidc:Authority` es configuración: emisor de prueba en el entorno del equipo, Keycloak corporativo en el despliegue | El mismo código con dos valores distintos y ninguna rama que los distinga |
+| Sin claim de grupo el nivel es empleado | `MapaDeGruposDeAd.Nivel` devuelve `Empleado` ante colección vacía | Caso de token válido sin claim de grupo: ficha y lee su histórico |
+| Un grupo no reconocido no escala | `Nivel` compara contra el único nombre configurado; no hay prefijo ni lista abierta | Caso de claim con un grupo conocido por AD pero no por la configuración |
+| Dos niveles y ninguno más | `NivelDePermiso` tiene dos valores y `MapaDeGruposDeAd` no lee ningún otro claim | El enumerado; no hay tercer valor que devolver |
+
+**Lo que esta sección declara y la implementación del prototipo no cumplía.** `CLS-009` y `CLS-010` conservan identificador, responsabilidad y firma. Lo que cambia es de dónde leen: los claims de un principal **ya validado**. La clase que el árbol entregado tenía no era una variante de `CLS-009` con otra fuente: era la ausencia del mecanismo, y su retirada —junto con su registro en `Program.cs`— es parte de lo que `ADR-007` decide. Este modelo no declara ninguna clase que «haga de usuario»; el sustituto es un emisor.
+
+**Las claves de configuración y quién las pone.** Las cuatro `Oidc:*` de la tabla de configuración de la vista de despliegue del SAD, más `Oidc:ReclamacionDeGrupos` y `Oidc:GrupoDeRrhh` como parte de la misma sección. Este modelo no las repite: su valor lo pone Infraestructura y el arranque falla de forma explícita si falta una (`SS-F-06`, `CON-014`). El nombre del grupo de RRHH vive en la configuración, así que una diferencia frente al Keycloak real es cambio de configuración y no de código — lo que mantiene `R004` con un solo sitio donde corregirse.
+
+**Por qué no hay bandera de entorno para «inerte fuera de desarrollo».** Una bandera es exactamente el valor que queda en la posición equivocada. El sustituto es inerte porque no hay código que sustituir: solo un valor de configuración que fija Infraestructura y ningún valor por defecto.
+
+**`Portal.Identity` no realiza ningún caso de uso por sí mismo.** Presenta y autoriza los de los demás subsistemas; su razón de existir es `CON-004` y `CON-005`. Por eso ninguna de sus operaciones aparece como paso propio en una realización: aparece como la comprobación que cada realización hace antes de ejecutar.
+
+### Portal.Directory «COMP-003» — proyección sin copia y los huecos de AD
+
+```plantuml
+@startuml
+title Portal.Directory «COMP-003» - proyeccion sin copia, los huecos de AD y la unica escritura sobre una persona (CON-006, CON-012, CON-019, R001)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Servicio de aplicacion" {
+  class "CLS-016 ServicioDeDirectorio\nimplementa INT-004" as S <<service>> {
+    - unidad : IUnidadDeTrabajo
+    - categorias : ICategoriasDelTrabajador
+    - atributos : IAtributosDeDirectorio
+    - auditoria : IRegistroDeAuditoria
+    - sesion : ISesionDeUsuario
+    + BuscarAsync(criterio : CriterioDeBusqueda, ct) : Task<ResultadoDeDirectorio>
+    + AsignarCategoriaAsync(empleado : IdDeAd, categoria : CategoriaDeTrabajador?, ct) : Task<ResultadoDeCategoria>
+  }
+}
+
+package "Proyeccion - el unico punto que conoce la forma de AD" {
+  class "CLS-017 ProyectorDeFichas" as P <<domain>> {
+    + {static} Proyectar(atributos : IReadOnlyList<AtributosDeAd>, categorias : IReadOnlyDictionary<IdDeAd, CategoriaDeTrabajador>) : IReadOnlyList<FichaDeEmpleado>
+    + {static} ProyectarUna(atributos : AtributosDeAd, categoria : CategoriaDeTrabajador?) : FichaDeEmpleado
+    + {static} AplicarCriterio(fichas : IReadOnlyList<FichaDeEmpleado>, criterio : CriterioDeBusqueda) : IReadOnlyList<FichaDeEmpleado>
+  }
+
+  class "CLS-018 MapaDeAtributosDeAd" as M <<domain>> {
+    + Nombre : string
+    + Puesto : string
+    + Departamento : string
+    + Oficina : string
+    + Email : string
+    + Extension : string
+    + Validar() : void
+  }
+}
+
+package "Puerto LDAP - la unica referencia al paquete de directorio" {
+  class "CLS-019 ClienteLdapDeAtributos\nimplementa INT-011" as L <<adapter>> {
+    - configuracion : ConfiguracionDeLdap
+    - mapa : MapaDeAtributosDeAd
+    + LeerAsync(empleados : IReadOnlyCollection<IdDeAd>, ct) : Task<IReadOnlyList<AtributosDeAd>>
+    + BuscarAsync(criterio : CriterioDeBusqueda, ct) : Task<IReadOnlyList<AtributosDeAd>>
+    - ConstruirFiltro(criterio : CriterioDeBusqueda) : string
+  }
+
+  class "CLS-020 ConfiguracionDeLdap" as C <<config>> {
+    + Host : string
+    + Port : int
+    + BaseDn : string
+    + BindUser : string
+    + BindPassword : string
+    + MapaDeAtributos : MapaDeAtributosDeAd
+    + Validar() : void
+  }
+}
+
+package "Tipo de valor de la proyeccion" {
+  class "CLS-021 FichaDeEmpleado" as F <<value>> {
+    + Identificador : IdDeAd
+    + Nombre : string
+    + Puesto : string?
+    + Departamento : string?
+    + Oficina : string?
+    + Email : string?
+    + Extension : string?
+    + Categoria : CategoriaDeTrabajador?
+  }
+}
+
+S ..> P : proyecta
+S ..> L : consulta
+S ..> F : devuelve
+L ..> M : usa los nombres
+L ..> C : lee la conexion
+P ..> F : produce
+
+note bottom of P
+  Un atributo que AD devuelve vacio se proyecta
+  vacio y la ficha NO se omite (SS-U-08, R001).
+  Ni valor por defecto ni entrada oculta: el
+  portal no inventa un dato corporativo que no
+  posee.
+end note
+
+note bottom of S
+  AsignarCategoriaAsync es la unica escritura del
+  portal sobre una persona y va a la base del
+  portal, nunca a AD (CON-012, CON-013, SS-F-11).
+  Consulta INT-011 antes de escribir: un
+  identificador que no resuelve a una persona se
+  rechaza sin escribir ni fila ni rastro. La
+  categoria y su RegistroDeAccion van en la misma
+  unidad de trabajo.
+end note
+
+note bottom of L
+  Es el UNICO modulo que referencia el paquete
+  LDAP y el unico que declara el puerto INT-011.
+  Una divergencia de R004 se corrige aqui y en la
+  configuracion, en ningun otro sitio (regla 3).
+end note
+
+note bottom of M
+  Los seis nombres de atributo vienen de
+  Ldap:AttributeMap (vista de despliegue del SAD).
+  Un literal en codigo es el defecto que hace
+  fallar CON-014 en el despliegue.
+end note
+
+note as N1
+  ResultadoDeDirectorio, ResultadoDeCategoria,
+  CriterioDeBusqueda, AtributosDeAd y
+  CategoriaDeTrabajador se declaran en
+  Portal.Contracts: cruzan la frontera como
+  respuesta o como entrada del contrato INT-004.
+  EstadoDelDirectorio distingue Disponible de
+  Indisponible, de modo que una AD caida no se lea
+  como «no hay companeros» (SS-R-03, AC-003).
+end note
+@enduml
+```
+
+| Operación | Precondición | Postcondición | Qué NO hace |
+|---|---|---|---|
+| `BuscarAsync` | Token validado | `Disponible` con las fichas proyectadas, o `Indisponible` si AD no responde | Nunca devuelve `Disponible` con una lista vacía por una caída de AD |
+| `AsignarCategoriaAsync` | Nivel `Rrhh`; **el empleado se resuelve en AD** | El par guardado y su `RegistroDeAccion`, en una transacción; si no resuelve, ni fila ni registro | No escribe en AD y no toca ningún otro campo |
+
+**`AsignarCategoriaAsync` consulta `INT-011` antes de abrir la unidad de trabajo.** El puerto está inyectado en la clase y la operación lo usa: un identificador que no resuelve a una persona se rechaza sin escribir ni la fila de categoría ni el registro de auditoría. Un rastro de un acto sobre nadie es lo que `NFR-003` existe para impedir, y `FR-010` asigna la categoría «desde la propia pantalla del directorio», es decir sobre una persona que el directorio ha resuelto. El rechazo ocurre fuera de la transacción porque no hay nada que revertir.
+
+**Por qué `CLS-017` es quien aplica el criterio y no `CLS-019`.** El filtro por nombre, departamento, oficina y categoría del trabajador se resuelve sobre la proyección, no sobre el directorio. El cuarto control del diseño filtra sobre un campo que el portal posee —la categoría— y no sobre un atributo de AD; si el criterio se aplicara dentro del filtro LDAP, `CLS-019` tendría que conocer la tabla de categorías y la frontera de AD dejaría de ser solo lectura de AD.
+
+**Por qué el puerto devuelve `AtributosDeAd` y no `FichaDeEmpleado`.** El puerto entrega lo que AD tiene, con sus huecos. La ficha es la proyección de eso más la categoría que solo el portal posee. Si el puerto devolviera fichas, tendría que leer la base del portal y `CLS-019` dejaría de ser un adaptador para convertirse en un segundo servicio de directorio.
+
+### Portal.News «COMP-005» — el ciclo editorial y la bandera manual
+
+```plantuml
+@startuml
+title Portal.News «COMP-005» - ciclo editorial y destacado manual con firma completa (FR-004 a FR-008, ADR-006)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Servicio de aplicacion" {
+  class "CLS-022 ServicioEditorial\nimplementa INT-003" as S <<service>> {
+    - unidad : IUnidadDeTrabajo
+    - noticias : INoticiasAlmacen
+    - auditoria : IRegistroDeAuditoria
+    - sesion : ISesionDeUsuario
+    + PublicadasAsync(categoria : CategoriaDeNoticia?, ct) : Task<IReadOnlyList<Noticia>>
+    + DestacadaAsync(ct) : Task<Noticia?>
+    + PublicarAsync(borrador : BorradorDeNoticia, ct) : Task<ResultadoEditorial>
+    + EditarAsync(id : Guid, borrador : BorradorDeNoticia, ct) : Task<ResultadoEditorial>
+    + DespublicarAsync(id : Guid, ct) : Task<ResultadoEditorial>
+  }
+}
+
+package "Reglas editoriales - lo que la firma tiene que impedir" {
+  class "CLS-023 ValidadorDeNoticia" as V <<domain>> {
+    + {static} Validar(borrador : BorradorDeNoticia) : IReadOnlyList<CampoInvalido>
+    + {static} EsCategoriaDelCatalogo(valor : string) : bool
+  }
+
+  class "CLS-024 CatalogoDeCategorias" as K <<domain>> {
+    + {static} General : CategoriaDeNoticia
+    + {static} Rrhh : CategoriaDeNoticia
+    + {static} Informatica : CategoriaDeNoticia
+    + {static} Eventos : CategoriaDeNoticia
+    + {static} Todos() : IReadOnlyList<CategoriaDeNoticia>
+  }
+
+  class "CLS-025 AplicadorDeDestacado" as D <<domain>> {
+    + {static} Resolver(borrador : BorradorDeNoticia, noticia : Noticia) : bool
+  }
+}
+
+package "Entidad del subsistema" {
+  class "CLS-026 Noticia" as N <<entity>> {
+    + Id : Guid
+    + Titulo : string
+    + Cuerpo : string
+    + Fecha : DateTimeOffset
+    + Categoria : CategoriaDeNoticia
+    + Destacada : bool
+    + Publicada : bool
+  }
+}
+
+S ..> V : valida el borrador
+S ..> K : comprueba el catalogo
+S ..> D : resuelve la bandera
+S ..> N : escribe
+V ..> K : contrasta
+D ..> N : lee y escribe la bandera
+
+note bottom of S
+  Las tres rutas de escritura abren la unidad de
+  trabajo, escriben el cambio y escriben su
+  RegistroDeAccion dentro de ella (SS-R-08,
+  ADR-004). PublicadasAsync y DestacadaAsync son
+  de solo lectura y no auditan.
+end note
+
+note bottom of K
+  El catalogo es CERRADO y lo fija el diseno
+  obligatorio (CON-019): General, RRHH, IT y
+  Eventos. Un quinto valor es un cambio de
+  alcance, no una decision de este subsistema.
+end note
+
+note bottom of D
+  El destacado es una bandera MANUAL: Resolver
+  devuelve lo que RRHH marco y nunca un valor
+  calculado. No hay «la mas reciente», ni «la mas
+  leida», ni caducidad (FR-008, SS-F-12). La
+  unicidad la impone el indice parcial, no esta
+  clase.
+end note
+
+note bottom of N
+  Despublicar pone Publicada = false y NUNCA borra
+  la fila (FR-007, SS-F-10): el registro es la
+  prueba de lo que se publico y cuando. El portal
+  no tiene accion de borrado ni proceso de purga.
+end note
+
+note bottom of V
+  La validacion es la MISMA al publicar y al
+  editar: si editar validara menos, una noticia
+  correcta quedaria con un cuerpo vacio por la
+  puerta de atras (SS-F-09).
+end note
+@enduml
+```
+
+| Operación | Precondición | Postcondición | Qué NO hace |
+|---|---|---|---|
+| `PublicadasAsync` | Token validado | Las publicadas ordenadas por fecha descendente, filtradas por categoría si se pidió | No pagina ni archiva: el alcance no declara archivo |
+| `DestacadaAsync` | — | La que lleva la bandera, o `null` | No elige por ningún criterio ni caducidad |
+| `PublicarAsync` | Nivel `Rrhh`; validación superada | La noticia publicada, la bandera resuelta y un `RegistroDeAccion` | No promociona ninguna otra al marcar |
+| `EditarAsync` | Nivel `Rrhh`; la noticia existe y está publicada | El contenido nuevo y **un registro propio de esta edición** | No admite editar una despublicada y no sobrescribe el registro anterior |
+| `DespublicarAsync` | Nivel `Rrhh`; la noticia está publicada | `Publicada = false` y un `RegistroDeAccion` | No borra la fila y no promociona la siguiente |
+
+**Por qué `CLS-025` existe cuando la unicidad la impone el esquema.** `Resolver` decide solo una cosa: qué valor toma la bandera de **esta** noticia al publicarla o editarla. La propiedad «como mucho un banner» no la decide esta clase —la impone el índice parcial de `CLS-037`— y esa separación es la que se sostiene: si la unicidad viviera aquí, dos administradores publicando a la vez dejarían dos banderas y el banner elegiría una por orden de lectura, que es la regla automática que `SS-F-12` prohíbe.
+
+### Portal.Audit «COMP-006» — dos formas de registro y dos operaciones
+
+```plantuml
+@startuml
+title Portal.Audit «COMP-006» - dos formas de registro y dos operaciones, nunca una con campos anulables (NFR-003, ADR-004, R006)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Servicio de aplicacion - recibe lo que se le pasa, no consulta a nadie" {
+  class "CLS-027 ServicioDeAuditoria\nimplementa INT-005" as S <<service>> {
+    - registros : IRegistrosDeAuditoria
+    - reloj : TimeProvider
+    + RegistrarAccionAsync(accion : AccionAuditada, ct) : Task
+    + RegistrarCorreccionDeFichajeAsync(correccion : DatosDeCorreccionAuditada, ct) : Task
+  }
+}
+
+package "Los dos tipos de registro - son dos y no uno" {
+  class "CLS-028 RegistroDeAccion" as A <<entity>> {
+    + Id : Guid
+    + Actor : IdDeAd
+    + InstanteActo : DateTimeOffset
+    + Accion : TipoDeAccionAuditada
+    + ElementoAfectado : Guid
+  }
+
+  class "CLS-029 RegistroDeCorreccionDeFichaje" as C <<entity>> {
+    + Id : Guid
+    + Actor : IdDeAd
+    + InstanteActo : DateTimeOffset
+    + MarcaAfectada : Guid
+    + ValorAnterior : string
+    + Motivo : string
+  }
+}
+
+enum "TipoDeAccionAuditada" as T {
+  Publicar
+  Editar
+  Despublicar
+  CambiarCategoria
+}
+
+S ..> A : escribe en las cuatro comunes
+S ..> C : escribe solo en la correccion
+A ..> T : usa
+
+note bottom of S
+  Dos operaciones y no una con parametros
+  opcionales: con una sola firma, pasar un motivo
+  al publicar una noticia compilaria y el rastro
+  llevaria un campo que NFR-003 reserva a otra
+  accion. Con dos, el error no se puede escribir.
+end note
+
+note bottom of A
+  Cuatro acciones, ni cinco ni seis: publicar,
+  editar, despublicar y cambiar la categoria de un
+  trabajador. NO lleva valor anterior ni motivo.
+  Un fichaje normal no produce ninguno de los dos
+  tipos (SS-F-08, ADR-004).
+end note
+
+note bottom of C
+  Tipo propio y no RegistroDeAccion con dos
+  columnas vacias: son los dos unicos campos que
+  NFR-003 reserva a la correccion de un fichaje
+  (R006, ADR-004). ValorAnterior y Motivo son
+  string no anulable.
+end note
+
+note as N1
+  Este subsistema no depende de ningun modulo de
+  dominio: recibe el registro ya construido
+  (regla 4). Si dependiera de ellos, cada uno se
+  auditaria a su manera y reapareceria el molde
+  unico que ADR-004 evita.
+end note
+@enduml
+```
+
+| Operación | Precondición | Postcondición | Qué NO hace |
+|---|---|---|---|
+| `RegistrarAccionAsync` | Se invoca dentro de la unidad de trabajo del subsistema que actúa | Un `RegistroDeAccion` con autor, instante, acción y elemento | No lleva valor anterior ni motivo |
+| `RegistrarCorreccionDeFichajeAsync` | Se invoca desde `CorregirAsync`, dentro de su transacción | Un `RegistroDeCorreccionDeFichaje` con los seis campos de `NFR-003` | No registra acciones editoriales: es el otro tipo |
+
+**La consecuencia que el Implementer no puede saltarse.** `CLS-027` no abre su propia transacción. Escribe sobre la unidad de trabajo que le pasa el subsistema de dominio que lo invoca, y por eso la acción auditada y su rastro son atómicos (`SS-R-08`). Un `ServicioDeAuditoria` que se abriera su transacción compilaría, pasaría la prueba de camino feliz y rompería la propiedad que `ADR-004` fijó en cuanto la segunda escritura fallara.
+
+### Las dos entidades del portal que solo el esquema toca
+
+```plantuml
+@startuml
+title Las dos entidades que se persisten y no tienen regla propia - solo su forma y su clave (CON-012, ADR-005)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Portal.Clockings «COMP-004»" {
+  class "CLS-046 MarcaDeFichaje" as M <<entity>> {
+    + Id : Guid
+    + Empleado : IdDeAd
+    + Tipo : TipoDeMarca
+    + InstantePulsacion : DateTimeOffset
+    + ClaveIdempotencia : Guid
+    + Origen : OrigenDeMarca
+    + IdRegistroCorreccion : Guid?
+  }
+}
+
+package "Portal.Directory «COMP-003»" {
+  class "CLS-047 CategoriaDelTrabajador" as C <<entity>> {
+    + Empleado : IdDeAd
+    + Categoria : CategoriaDeTrabajador?
+  }
+}
+
+enum "TipoDeMarca" as T {
+  Entrada
+  Salida
+}
+
+enum "OrigenDeMarca" as O {
+  Empleado
+  CorreccionRrhh
+}
+
+enum "CategoriaDeTrabajador" as CT {
+  TiempoCompleto
+  TiempoParcial
+  Contratista
+  Becario
+}
+
+M --> T
+M --> O
+C --> CT
+
+note bottom of M
+  Origen separa la marca del empleado de la que
+  inserto RRHH, y es lo que deja derivar el estado
+  «Corregido» de un dia sin guardarlo. Clave
+  unica: es la unica propiedad que hace que un
+  reintento no cree una segunda marca.
+end note
+
+note bottom of C
+  Dos columnas y nada mas: el identificador de AD
+  y la categoria. Categoria admite nulo porque
+  FR-010 permite dejarla vacia, y vacia es nulo y
+  no cadena vacia.
+end note
+
+note as N1
+  Estas dos clases no tienen operacion: son las
+  entidades que el esquema persiste y su unica
+  regla es la de su clave y sus indices, que viven
+  en CLS-036 y CLS-038. Toda la logica que las
+  toca esta en los servicios y en las clases sin
+  estado de su paquete.
+end note
+@enduml
+```
+
+### Portal.Persistence — el contexto, los repositorios y los dos índices
+
+```plantuml
+@startuml
+title Portal.Persistence - contexto, unidad de trabajo, repositorios y los dos indices unicos (ADR-005, ADR-003, ADR-006)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Contexto de datos - un contexto por peticion, ninguno compartido" {
+  class "CLS-030 ContextoDelPortal\n: DbContext" as D <<persistence>> {
+    + MarcasDeFichaje : DbSet<MarcaDeFichaje>
+    + Noticias : DbSet<Noticia>
+    + Categorias : DbSet<CategoriaDelTrabajador>
+    + RegistrosDeAccion : DbSet<RegistroDeAccion>
+    + Correcciones : DbSet<RegistroDeCorreccionDeFichaje>
+    # OnModelCreating(builder : ModelBuilder) : void
+  }
+
+  class "CLS-031 UnidadDeTrabajo\nimplementa INT-006" as U <<persistence>> {
+    - contexto : ContextoDelPortal
+    + EjecutarAsync(trabajo : Func<CancellationToken, Task<T>>, ct) : Task<T>
+  }
+}
+
+package "Repositorios - cuatro, uno por agregado" {
+  class "CLS-032 RepositorioDeMarcas\nimplementa INT-007" as RM <<persistence>> {
+    - contexto : ContextoDelPortal
+    + InsertarSiNoExisteAsync(marca : MarcaDeFichaje, ct) : Task<MarcaDeFichaje>
+    + PorClaveAsync(clave : Guid, ct) : Task<MarcaDeFichaje?>
+    + DelPeriodoAsync(empleado : IdDeAd, desde : DateTimeOffset, hasta : DateTimeOffset, ct) : Task<IReadOnlyList<MarcaDeFichaje>>
+    + UltimaDelDiaAsync(empleado : IdDeAd, desde : DateTimeOffset, hasta : DateTimeOffset, ct) : Task<MarcaDeFichaje?>
+    + PorIdAsync(id : Guid, ct) : Task<MarcaDeFichaje?>
+    + SustituirAsync(marca : MarcaDeFichaje, ct) : Task
+  }
+
+  class "CLS-033 RepositorioDeNoticias\nimplementa INT-008" as RN <<persistence>> {
+    - contexto : ContextoDelPortal
+    + PublicadasAsync(categoria : CategoriaDeNoticia?, ct) : Task<IReadOnlyList<Noticia>>
+    + DestacadaAsync(ct) : Task<Noticia?>
+    + PorIdAsync(id : Guid, ct) : Task<Noticia?>
+    + AgregarAsync(noticia : Noticia, ct) : Task
+    + GuardarAsync(noticia : Noticia, ct) : Task
+    + RetirarDestacadoAsync(excepto : Guid?, ct) : Task
+  }
+
+  class "CLS-034 RepositorioDeCategorias\nimplementa INT-009" as RC <<persistence>> {
+    - contexto : ContextoDelPortal
+    + PorEmpleadosAsync(empleados : IReadOnlyCollection<IdDeAd>, ct) : Task<IReadOnlyDictionary<IdDeAd, CategoriaDeTrabajador>>
+    + GuardarAsync(categoria : CategoriaDelTrabajador, ct) : Task
+    + BorrarAsync(empleado : IdDeAd, ct) : Task
+  }
+
+  class "CLS-035 RepositorioDeAuditoria\nimplementa INT-010" as RA <<persistence>> {
+    - contexto : ContextoDelPortal
+    + AgregarAccionAsync(registro : RegistroDeAccion, ct) : Task
+    + AgregarCorreccionDeFichajeAsync(registro : RegistroDeCorreccionDeFichaje, ct) : Task
+  }
+}
+
+package "Configuracion del esquema - donde viven los dos indices unicos" {
+  class "CLS-036 MapaDeMarcaDeFichaje" as MM <<persistence>> {
+    + {static} Configurar(builder : EntityTypeBuilder<MarcaDeFichaje>) : void
+  }
+  class "CLS-037 MapaDeNoticia" as MNO <<persistence>> {
+    + {static} Configurar(builder : EntityTypeBuilder<Noticia>) : void
+  }
+  class "CLS-038 MapaDeCategoriaDelTrabajador" as MCA <<persistence>> {
+    + {static} Configurar(builder : EntityTypeBuilder<CategoriaDelTrabajador>) : void
+  }
+  class "CLS-039 MapaDeAuditoria" as MAU <<persistence>> {
+    + {static} ConfigurarAccion(builder : EntityTypeBuilder<RegistroDeAccion>) : void
+    + {static} ConfigurarCorreccion(builder : EntityTypeBuilder<RegistroDeCorreccionDeFichaje>) : void
+  }
+}
+
+U ..> D : envuelve su DbContext
+RM ..> D
+RN ..> D
+RC ..> D
+RA ..> D
+D ..> MM : aplica
+D ..> MNO : aplica
+D ..> MCA : aplica
+D ..> MAU : aplica
+
+note bottom of RM
+  InsertarSiNoExisteAsync ejecuta
+  INSERT ... ON CONFLICT (clave_idempotencia)
+  DO NOTHING y despues relee: devuelve la marca
+  guardada tanto si inserto como si no. El arbitro
+  es el indice unico y no el proceso, asi que un
+  reinicio entre el corte y el reintento no cambia
+  el desenlace (ADR-003, AC-005).
+end note
+
+note bottom of MM
+  Indice unico sobre ClaveIdempotencia, y la
+  columna del instante mapeada a timestamptz. Son
+  las dos propiedades que retiran R005 y R007 en el
+  esquema y no en la prosa.
+end note
+
+note bottom of MNO
+  Indice unico PARCIAL sobre Destacada con
+  predicado destacada = true: «como mucho un
+  banner» se cumple en la base y no en la pantalla
+  (ADR-006, SS-U-09). Sin el, dos administradores
+  a la vez dejarian dos banderas.
+end note
+
+note bottom of MCA
+  Clave primaria sobre IdEmpleadoAd. Es la unica
+  tabla que toca a una persona y tiene dos
+  columnas: su id de AD y su categoria (CON-012).
+  No hay tabla de empleados.
+end note
+
+note bottom of U
+  Abre la transaccion y la confirma; el trabajo que
+  recibe es el que escribe la accion auditada y su
+  rastro. La abre el subsistema de dominio que la
+  pide y nunca la capa visual (ADR-004, SS-R-08).
+end note
+
+note right of D
+  Un contexto por peticion y ninguna instancia
+  compartida: no hay estado de sesion que invalidar
+  (NFR-002). Este es el unico modulo que abre una
+  conexion y el unico que declara el contexto de
+  datos (regla 4): los cinco subsistemas lo alcanzan
+  solo a traves de INT-006 a INT-010, y ninguna
+  vista lo ve nunca.
+end note
+@enduml
+```
+
+### Máquinas de estado de las dos entidades con ciclo de vida
+
+Dos clases tienen más de tres estados distintos y por eso llevan máquina de estado: `CLS-026 Noticia`, cuya combinación de dos banderas es lo que el actor ve y lo que `ADR-006` restringe, y `DiaDeFichaje`, cuyo estado se deriva y no se guarda.
+
+```plantuml
+@startuml
+title CLS-026 Noticia - los cuatro estados visibles de la combinacion de sus dos banderas (FR-004 a FR-008, ADR-006, SS-F-10)
+skinparam shadowing false
+skinparam stateBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> NoExiste
+state "NoExiste" as NoExiste
+state "Publicada\npublicada = true\ndestacada = false" as Publicada
+state "PublicadaYDestacada\npublicada = true\ndestacada = true" as Destacada
+state "Despublicada\npublicada = false\ndestacada = false" as Despublicada
+
+NoExiste --> Publicada : PublicarAsync\nbandera = false
+NoExiste --> Destacada : PublicarAsync\nbandera = true\nretira la anterior
+
+Publicada --> Destacada : EditarAsync\nbandera = true
+Destacada --> Publicada : EditarAsync\nbandera = false
+
+Publicada --> Publicada : EditarAsync\nmismo valor de bandera
+Destacada --> Destacada : EditarAsync\nmismo valor de bandera
+
+Publicada --> Despublicada : DespublicarAsync
+Destacada --> Despublicada : DespublicarAsync\nel banner desaparece
+Despublicada --> [*]
+
+note right of Destacada
+  Como mucho una noticia en este estado: lo impone el
+  indice unico parcial sobre destacada = true
+  (CLS-037). Marcar retira la bandera de la anterior
+  en la misma transaccion.
+end note
+
+note bottom of Publicada
+  Toda edicion, cambie o no de estado, deja un
+  RegistroDeAccion propio: tres ediciones, tres
+  registros (FR-006). El estado no lo registra, el
+  rastro si.
+end note
+
+note bottom of Despublicada
+  Estado terminal. No hay transicion de vuelta
+  —el alcance no declara republicar—, no hay
+  borrado fisico y no hay purga (FR-007, SS-F-10).
+  Despublicar una ya despublicada no produce un
+  segundo registro.
+end note
+
+note as N1
+  Son dos banderas y no un enum de cinco valores
+  porque «destacada» es independiente de
+  «publicada»: despublicar la destacada deja el
+  banner fuera y no promociona ninguna otra
+  (SS-F-12).
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title DiaDeFichaje - estado derivado al componer, nunca guardado (FR-001, SS-F-08, CON-022)
+skinparam shadowing false
+skinparam stateBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> SinMarcas
+state "SinMarcas\nsin entrada ni salida" as SinMarcas
+state "EnProgreso\nentrada sin salida" as EnProgreso
+state "Completo\nentrada y salida" as Completo
+state "Corregido\nRRHH corrigio o inserto una marca" as Corregido
+
+SinMarcas --> EnProgreso : FicharAsync(Entrada)\no correccion de RRHH
+EnProgreso --> Completo : FicharAsync(Salida)\no correccion de RRHH
+SinMarcas --> Completo : CorregirAsync inserta\nlas dos marcas
+EnProgreso --> Corregido : CorregirAsync\ninserta la salida que faltaba
+Completo --> Corregido : CorregirAsync\nsustituye una marca existente
+Corregido --> Corregido : CorregirAsync\notra correccion
+
+note bottom of Corregido
+  Corregido no es un cuarto valor guardado: se deriva
+  de que alguna de las marcas del dia tenga
+  Origen = CorreccionRrhh. Ninguna columna guarda el
+  estado del dia, y por eso una correccion no puede
+  dejarlo desviado.
+end note
+
+note right of EnProgreso
+  Pasados los 5 minutos de reintento el portal NO
+  rellena la salida (SS-R-10, CON-022): el dia se
+  queda en progreso hasta que RRHH lo corrija con
+  UC-009. Un dia incompleto tiene dueno, y es RRHH.
+end note
+
+note as N1
+  Un dia nunca cruza la medianoche y un par de marcas
+  es de un solo dia: la fecha local se calcula en
+  Europe/Madrid al componer (CLS-013), no se guarda.
+  La maquina no tiene transicion de vuelta a
+  SinMarcas: una marca no se borra, se corrige.
+end note
+@enduml
+```
+
+### Contratos de las once interfaces — precondición y postcondición por operación
+
+El diagrama con las firmas está arriba. Aquí está lo que la firma no puede expresar sola. **Una precondición que el compilador no comprueba se comprueba en el servicio:** cuando depende del estado —«el nivel es RRHH», «el sujeto es el dueño del dato», «la noticia está publicada»— el proveedor la verifica y lanza o devuelve un rechazo, y el page model la duplica para no dibujar un formulario que no va a funcionar. Son dos comprobaciones y no una redundante: una decide qué pantalla se dibuja y la otra si la operación se ejecuta (`SS-F-02`).
+
+| Interfaz | Operación | Precondición | Postcondición | Rechazo |
+|---|---|---|---|---|
+| INT-001 | `SujetoActualAsync` | Token validado por el manejador OIDC | El identificador de AD del portador | `NoAutenticadoException` |
+| INT-001 | `NivelDePermisoAsync` | Token validado | `Empleado` o `Rrhh`, y nada más; sin claim de grupo, `Empleado` | `NoAutenticadoException` |
+| INT-001 | `ExigirNivelAsync` | Token validado | Sin efecto si el nivel alcanza el pedido | `AccesoDenegadoException` |
+| INT-002 | `EstadoDelDiaAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | El día de hoy con entrada, salida y estado derivado | `AccesoDenegadoException` |
+| INT-002 | `FicharAsync` | El sujeto de la sesión es el `empleado` del argumento; el tipo es el esperado por la última marca abierta; la clave es la de esta pulsación | Una marca con el instante y la clave recibidos, **o la marca ya guardada** con esa clave. `EsReintento` lo indica | `SecuenciaInvalidaException`, `AccesoDenegadoException` |
+| INT-002 | `MesEnCursoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Los días del mes en curso, lo más reciente primero | `AccesoDenegadoException` |
+| INT-002 | `HistoricoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Los días del empleado y del periodo pedidos | `AccesoDenegadoException` |
+| INT-002 | `CorregirAsync` | Nivel `Rrhh`; `Motivo` no vacío; el empleado se resuelve en AD | La marca corregida **y** su `RegistroDeCorreccionDeFichaje`, en una transacción, o ninguna de las dos | `MotivoRequeridoException`, `AccesoDenegadoException`, `EmpleadoNoResueltoException` |
+| INT-002 | `ExportarMesAsync` | Nivel `Rrhh` | Un `Stream` en RFC 4180 con los instantes rendidos en Europe/Madrid; con cabecera y sin filas si el mes no tiene marcas | `AccesoDenegadoException` |
+| INT-003 | `PublicadasAsync` | Token validado | Las publicadas, lo más nuevo primero, filtradas por categoría si se pidió | — |
+| INT-003 | `DestacadaAsync` | Token validado | La noticia con la bandera, o `null` | — |
+| INT-003 | `PublicarAsync` | Nivel `Rrhh`; los cuatro campos del catálogo presentes | La noticia publicada, la bandera resuelta y un `RegistroDeAccion`, en una transacción | `ValidacionException`, `AccesoDenegadoException` |
+| INT-003 | `EditarAsync` | Nivel `Rrhh`; la noticia existe y está publicada; validación superada | El contenido nuevo y **un registro propio de esta edición** | `ValidacionException`, `NoticiaNoEditableException` |
+| INT-003 | `DespublicarAsync` | Nivel `Rrhh`; la noticia está publicada | `Publicada = false`, la bandera retirada y un `RegistroDeAccion`, en una transacción | `NoticiaNoDespublicableException` |
+| INT-004 | `BuscarAsync` | Token validado | `Disponible` con las fichas proyectadas —huecos vacíos y entrada no omitida—, o `Indisponible` con colección vacía y motivo | — |
+| INT-004 | `AsignarCategoriaAsync` | Nivel `Rrhh`; el empleado se resuelve en AD | El par guardado o borrado, y un `RegistroDeAccion`, en una transacción; si no resuelve, **ni fila ni registro** | `AccesoDenegadoException`, `EmpleadoNoResueltoException` |
+| INT-005 | `RegistrarAccionAsync` | Se invoca **dentro** de la unidad de trabajo del subsistema que actúa | Un `RegistroDeAccion` con autor, instante, acción y elemento | — |
+| INT-005 | `RegistrarCorreccionDeFichajeAsync` | Se invoca desde `CorregirAsync`, dentro de su transacción | Un `RegistroDeCorreccionDeFichaje` con los seis campos de `NFR-003` | — |
+| INT-006 | `EjecutarAsync` | Ninguna instancia compartida entre peticiones | El trabajo dentro de una transacción: confirma si retorna, revierte si lanza | — |
+| INT-007 | `InsertarSiNoExisteAsync` | La marca lleva `ClaveIdempotencia` | La marca persistida, sea la insertada o la que ya existía con esa clave | — |
+| INT-007 | `UltimaDelDiaAsync` | La ventana es de un solo día local | La última marca dentro de la ventana, o `null` | — |
+| INT-008 | `RetirarDestacadoAsync` | — | Ninguna noticia salvo `excepto` lleva la bandera | — |
+| INT-009 | `PorEmpleadosAsync` | — | Las categorías existentes; los empleados sin categoría no aparecen | — |
+| INT-010 | `AgregarAccionAsync` / `AgregarCorreccionDeFichajeAsync` | Se invoca dentro de una unidad de trabajo | El registro queda en el contexto, **no confirmado por sí mismo** | — |
+| INT-011 | `LeerAsync` / `BuscarAsync` | — | Los atributos tal como AD los devuelve, con los huecos vacíos; nunca una escritura | — |
+
+**La acotación por dueño es una precondición de dominio y no una comprobación de la página.** `EstadoDelDiaAsync`, `FicharAsync`, `MesEnCursoAsync` e `HistoricoAsync` reciben el empleado como argumento y **comparan el sujeto de la sesión con ese argumento**; solo el nivel `Rrhh` queda exento, porque la única razón declarada para leer marcas ajenas es la que `FR-001` y `FR-003` dan a RRHH. Que la página pase ya el sujeto de la sesión no satisface la regla: el contrato de subsistema es alcanzable desde cualquier consumidor, y una protección que solo vive en la capa visual es exactamente lo que `SS-F-02` prohíbe. La comprobación no cambia ninguna firma —el argumento se queda— y por eso no es una decisión de arquitectura.
+
+**La postcondición de `FicharAsync` es la que hace verificable `AC-005`.** «Una marca o la ya guardada» significa que cinco reintentos de la misma pulsación dejan exactamente una fila, y que su hora es la del clic y no la del último intento. La firma lo permite porque **recibe** el instante; el índice único lo garantiza porque arbitra en la base.
+
+**La precondición de `RegistrarAccionAsync` es el contrato entero.** Ni la firma ni el tipo pueden imponer «dentro de la unidad de trabajo», y es la que hace que una acción auditable no quede sin rastro (`SS-R-08`). Por eso `CLS-027` recibe `IRegistrosDeAuditoria`, que opera sobre el contexto de la petición, y no abre su propia transacción.
+
+**`AsignarCategoriaAsync` consulta AD antes de escribir, y la postcondición lo dice.** Un identificador que no resuelve a una persona se rechaza sin escribir ni la fila de categoría ni el registro de auditoría: un rastro de un acto sobre nadie es lo que `NFR-003` existe para impedir. La operación ya tiene `INT-011` a mano y no necesita ni un contrato nuevo ni un nivel nuevo.
+
+**`Indisponible` y `Disponible` vacío llevan la misma colección vacía y no son lo mismo.** Es la distinción que `SS-R-03` exige para que el actor no lea «no hay compañeros» cuando AD no respondió. El tipo de retorno es el que impide confundirlas; un `IReadOnlyList` desnudo no tenía dónde llevar esa diferencia.
+
+**Las tres primeras filas de `INT-001` cambiaron de precondición, no de firma.** Antes decían «sesión válida»; ahora dicen «token validado por el manejador OIDC», que es lo que `ADR-007` fija: sin token válido no hay sujeto ni nivel, y con token válido sin claim de grupo el nivel es `Empleado` y no un error.
+
+**Lo que las interfaces no declaran, y es deliberado.** No hay operación de borrado de una noticia (`FR-007`), ni de sincronización o reconciliación (`CON-012`), ni de purga de auditoría (`SS-F-10`), ni de siembra o importación (`CON-018`), ni de escritura en AD (`CON-013`). Cada ausencia es una restricción declarada y no un hueco del contrato.
+
+### Las once interfaces con su firma completa y el módulo que las declara
+
+Cinco cruzan una frontera de subsistema y viven en `Portal.Contracts`; cinco son la frontera de persistencia y viven en `Portal.Persistence`; una es el puerto hacia AD y vive en `Portal.Directory`. El reparto es el de la vista de implementación del Software Architecture Document.
+
+```plantuml
+@startuml
+title Las once interfaces y el modulo que las declara, con firma completa en C# 13 sobre .NET 10 (ADR-001, reglas 1 a 5)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam interfaceBackgroundColor #EAF3F8
+skinparam noteBackgroundColor #FFFBE6
+
+package "Portal.Contracts - las cinco interfaces de subsistema (SAD, vista de implementacion)" {
+  interface "INT-001 ISesionDeUsuario\n«Sesion» COMP-002" as I1 {
+    + SujetoActualAsync(ct : CancellationToken) : Task<IdDeAd>
+    + NivelDePermisoAsync(ct : CancellationToken) : Task<NivelDePermiso>
+    + ExigirNivelAsync(nivel : NivelDePermiso, ct : CancellationToken) : Task
+  }
+  interface "INT-002 IRegistroDeFichajes\n«Fichajes» COMP-004" as I2 {
+    + EstadoDelDiaAsync(empleado : IdDeAd, ct : CancellationToken) : Task<DiaDeFichaje>
+    + FicharAsync(empleado : IdDeAd, tipo : TipoDeMarca, instantePulsado : DateTimeOffset, clave : Guid, ct : CancellationToken) : Task<ResultadoDeFichaje>
+    + MesEnCursoAsync(empleado : IdDeAd, ct : CancellationToken) : Task<IReadOnlyList<DiaDeFichaje>>
+    + HistoricoAsync(empleado : IdDeAd, periodo : PeriodoMensual, ct : CancellationToken) : Task<IReadOnlyList<DiaDeFichaje>>
+    + CorregirAsync(empleado : IdDeAd, correccion : CorreccionDeFichaje, ct : CancellationToken) : Task<ResultadoDeCorreccion>
+    + ExportarMesAsync(periodo : PeriodoMensual, ct : CancellationToken) : Task<Stream>
+  }
+  interface "INT-003 IGestionEditorial\n«Noticias» COMP-005" as I3 {
+    + PublicadasAsync(categoria : CategoriaDeNoticia?, ct : CancellationToken) : Task<IReadOnlyList<Noticia>>
+    + DestacadaAsync(ct : CancellationToken) : Task<Noticia?>
+    + PublicarAsync(borrador : BorradorDeNoticia, ct : CancellationToken) : Task<ResultadoEditorial>
+    + EditarAsync(id : Guid, borrador : BorradorDeNoticia, ct : CancellationToken) : Task<ResultadoEditorial>
+    + DespublicarAsync(id : Guid, ct : CancellationToken) : Task<ResultadoEditorial>
+  }
+  interface "INT-004 IDirectorioDeEmpleados\n«Directorio» COMP-003" as I4 {
+    + BuscarAsync(criterio : CriterioDeBusqueda, ct : CancellationToken) : Task<ResultadoDeDirectorio>
+    + AsignarCategoriaAsync(empleado : IdDeAd, categoria : CategoriaDeTrabajador?, ct : CancellationToken) : Task<ResultadoDeCategoria>
+  }
+  interface "INT-005 IRegistroDeAuditoria\n«Auditoria» COMP-006" as I5 {
+    + RegistrarAccionAsync(accion : AccionAuditada, ct : CancellationToken) : Task
+    + RegistrarCorreccionDeFichajeAsync(correccion : DatosDeCorreccionAuditada, ct : CancellationToken) : Task
+  }
+}
+
+package "Portal.Persistence - las cinco de la frontera de persistencia" {
+  interface "INT-006 IUnidadDeTrabajo" as I6 {
+    + EjecutarAsync(trabajo : Func<CancellationToken, Task<T>>, ct : CancellationToken) : Task<T>
+  }
+  interface "INT-007 IMarcasDeFichaje" as I7 {
+    + InsertarSiNoExisteAsync(marca : MarcaDeFichaje, ct : CancellationToken) : Task<MarcaDeFichaje>
+    + PorClaveAsync(clave : Guid, ct : CancellationToken) : Task<MarcaDeFichaje?>
+    + DelPeriodoAsync(empleado : IdDeAd, desde : DateTimeOffset, hasta : DateTimeOffset, ct : CancellationToken) : Task<IReadOnlyList<MarcaDeFichaje>>
+    + UltimaDelDiaAsync(empleado : IdDeAd, desde : DateTimeOffset, hasta : DateTimeOffset, ct : CancellationToken) : Task<MarcaDeFichaje?>
+    + PorIdAsync(id : Guid, ct : CancellationToken) : Task<MarcaDeFichaje?>
+    + SustituirAsync(marca : MarcaDeFichaje, ct : CancellationToken) : Task
+  }
+  interface "INT-008 INoticiasAlmacen" as I8 {
+    + PublicadasAsync(categoria : CategoriaDeNoticia?, ct : CancellationToken) : Task<IReadOnlyList<Noticia>>
+    + DestacadaAsync(ct : CancellationToken) : Task<Noticia?>
+    + PorIdAsync(id : Guid, ct : CancellationToken) : Task<Noticia?>
+    + AgregarAsync(noticia : Noticia, ct : CancellationToken) : Task
+    + GuardarAsync(noticia : Noticia, ct : CancellationToken) : Task
+    + RetirarDestacadoAsync(excepto : Guid?, ct : CancellationToken) : Task
+  }
+  interface "INT-009 ICategoriasDelTrabajador" as I9 {
+    + PorEmpleadosAsync(empleados : IReadOnlyCollection<IdDeAd>, ct : CancellationToken) : Task<IReadOnlyDictionary<IdDeAd, CategoriaDeTrabajador>>
+    + GuardarAsync(categoria : CategoriaDelTrabajador, ct : CancellationToken) : Task
+    + BorrarAsync(empleado : IdDeAd, ct : CancellationToken) : Task
+  }
+  interface "INT-010 IRegistrosDeAuditoria" as I10 {
+    + AgregarAccionAsync(registro : RegistroDeAccion, ct : CancellationToken) : Task
+    + AgregarCorreccionDeFichajeAsync(registro : RegistroDeCorreccionDeFichaje, ct : CancellationToken) : Task
+  }
+}
+
+package "Portal.Directory - el puerto hacia el sistema de registro externo" {
+  interface "INT-011 IAtributosDeDirectorio\n«solo lectura, jamas escritura» CON-013" as I11 {
+    + LeerAsync(empleados : IReadOnlyCollection<IdDeAd>, ct : CancellationToken) : Task<IReadOnlyList<AtributosDeAd>>
+    + BuscarAsync(criterio : CriterioDeBusqueda, ct : CancellationToken) : Task<IReadOnlyList<AtributosDeAd>>
+  }
+}
+
+I2 ..> I6 : abre la transaccion\npor su cuenta
+I2 ..> I7
+I3 ..> I6
+I3 ..> I8
+I4 ..> I6
+I4 ..> I9
+I4 ..> I11
+I5 ..> I10
+I2 ..> I5 : solo en corregir
+I3 ..> I5 : en las tres rutas editoriales
+I4 ..> I5 : al asignar la categoria
+
+note right of I5
+  Dos operaciones y nunca una con parametros
+  opcionales: es la firma lo que impide que valor
+  anterior y motivo acaben donde NFR-003 no los
+  pide (ADR-004, R006).
+end note
+
+note bottom of I7
+  InsertarSiNoExisteAsync encapsula el
+  INSERT ... ON CONFLICT sobre el indice unico de
+  la clave: la idempotencia es una propiedad de la
+  firma y no una comprobacion previa del servicio
+  (ADR-003, SS-R-04).
+end note
+
+note bottom of I11
+  Devuelve AtributosDeAd y no una ficha: el puerto
+  entrega lo que AD tiene, con sus huecos, y COMP-003
+  proyecta. Ningun otro modulo ve un nombre de
+  atributo ni una conexion (ADR-002, regla 3).
+end note
+
+note right of I6
+  EjecutarAsync envuelve el trabajo en una
+  transaccion y la abre el subsistema de dominio que
+  la pide: la accion auditada y su rastro viajan
+  dentro (ADR-004, SS-R-08).
+end note
+
+note as N1
+  El reparto en modulos es el de la vista de
+  implementacion del SAD y no una decision de este
+  documento: Portal.Contracts lleva las cinco
+  interfaces de subsistema, Portal.Persistence las
+  cinco de su frontera, y Portal.Directory su puerto
+  LDAP. Los cuatro modulos de dominio dependen de
+  Portal.Contracts y de Portal.Persistence, como el
+  SAD fija (regla 4).
+end note
+@enduml
+```
+
+**Por qué `FicharAsync` recibe `instantePulsado` y `clave` como parámetros y no los genera.** Es `CON-021` y `ADR-003` convertidos en firma. Una operación que sellara el instante dentro del servidor no podría cumplir el requisito, y el compilador no lo impediría: la firma sí, porque no hay de dónde tomarlo.
+
+**Por qué `CorregirAsync` recibe un `CorreccionDeFichaje` y no cinco parámetros sueltos.** El tipo lleva `Motivo` como `string` no anulable. Una corrección sin motivo no es representable, así que el rechazo de `UC-009` empieza en el tipo y no en una comprobación que alguien puede olvidar.
+
+**Por qué no hay `INT-012` para el reloj ni para la zona horaria.** La arquitectura fijó `timestamptz` y `TimeZoneInfo` del runtime como mecanismo del instante sin ambigüedad. Un contrato propio para el reloj sería una dependencia que nadie declaró y una versión que nadie ancló.
+
+### Portal.Clockings «COMP-004» — donde viven CON-021, CON-022 y la acotación por dueño
+
+```plantuml
+@startuml
+title Portal.Clockings «COMP-004» - clases de diseno con firma completa, tipos y visibilidad (C# 13, .NET 10)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Servicio de aplicacion - el unico punto de entrada del subsistema" {
+  class "CLS-011 ServicioDeFichajes\nimplementa INT-002" as S <<service>> {
+    - unidad : IUnidadDeTrabajo
+    - marcas : IMarcasDeFichaje
+    - auditoria : IRegistroDeAuditoria
+    - sesion : ISesionDeUsuario
+    - reloj : TimeProvider
+    - zonaMadrid : TimeZoneInfo
+    + EstadoDelDiaAsync(empleado : IdDeAd, ct) : Task<DiaDeFichaje>
+    + FicharAsync(empleado : IdDeAd, tipo : TipoDeMarca, instante : DateTimeOffset, clave : Guid, ct) : Task<ResultadoDeFichaje>
+    + MesEnCursoAsync(empleado : IdDeAd, ct) : Task<IReadOnlyList<DiaDeFichaje>>
+    + HistoricoAsync(empleado : IdDeAd, periodo : PeriodoMensual, ct) : Task<IReadOnlyList<DiaDeFichaje>>
+    + CorregirAsync(empleado : IdDeAd, correccion : CorreccionDeFichaje, ct) : Task<ResultadoDeCorreccion>
+    + ExportarMesAsync(periodo : PeriodoMensual, ct) : Task<Stream>
+    - ExigirPropiedadAsync(empleado : IdDeAd, ct) : Task
+  }
+}
+
+package "Logica de la marca" {
+  class "CLS-012 ValidadorDeSecuencia" as V <<domain>> {
+    + {static} TipoEsperado(dia : DiaDeFichaje) : TipoDeMarca
+    + {static} Admite(dia : DiaDeFichaje, tipo : TipoDeMarca) : bool
+  }
+
+  class "CLS-013 CompositorDeDias" as C <<domain>> {
+    + {static} Componer(marcas : IReadOnlyList<MarcaDeFichaje>, zona : TimeZoneInfo) : IReadOnlyList<DiaDeFichaje>
+    + {static} DelDia(marcas : IReadOnlyList<MarcaDeFichaje>, zona : TimeZoneInfo) : DiaDeFichaje
+  }
+}
+
+package "Ventana del mes natural - el borde que un calculo en UTC pierde" {
+  class "CLS-014 CalculadoraDePeriodo" as P <<domain>> {
+    + {static} MesDeHoy(ahora : DateTimeOffset, zona : TimeZoneInfo) : PeriodoMensual
+    + {static} VentanaEnMadrid(periodo : PeriodoMensual, zona : TimeZoneInfo) : VentanaDelPeriodo
+    + {static} AHoraLocal(instante : DateTimeOffset, zona : TimeZoneInfo) : DateTimeOffset
+  }
+}
+
+package "Serializacion del informe - RFC 4180 y hora local" {
+  class "CLS-015 EscritorDeInformeCsv" as W <<domain>> {
+    - zonaMadrid : TimeZoneInfo
+    + EscribirAsync(destino : Stream, marcas : IReadOnlyList<MarcaDeFichaje>, periodo : PeriodoMensual, ct) : Task
+    - {static} Escapar(campo : string) : string
+  }
+}
+
+package "Tipos de valor del subsistema - viven con la regla, no en el contrato" {
+  class "DiaDeFichaje" as D <<value>> {
+    + FechaLocal : DateOnly
+    + Entrada : MarcaDeFichaje?
+    + Salida : MarcaDeFichaje?
+    + Estado : EstadoDelDia
+    + HorasComputadas : TimeSpan?
+  }
+  class "VentanaDelPeriodo" as VP <<value>> {
+    + Desde : DateTimeOffset
+    + Hasta : DateTimeOffset
+  }
+}
+
+S ..> V : valida el tipo
+S ..> C : compone los dias
+S ..> P : acota el periodo
+S ..> W : escribe el CSV
+S ..> D : devuelve
+C ..> D : produce
+P ..> VP : calcula
+W ..> VP : usa
+
+note right of S
+  Las seis dependencias entran por constructor y
+  ninguna es una clase concreta de otro modulo: dos
+  son contratos de subsistema de Portal.Contracts
+  (ISesionDeUsuario, IRegistroDeAuditoria) y tres
+  son la frontera de persistencia de
+  Portal.Persistence (IUnidadDeTrabajo,
+  IMarcasDeFichaje, IRegistrosDeAuditoria). Es el
+  punto de inyeccion que la prueba usa para
+  sustituir el reloj y el repositorio.
+end note
+
+note bottom of S
+  FicharAsync NO invoca la auditoria: la marca es
+  su propio registro (SS-F-08, ADR-004) y es la
+  unica escritura de la ruta con umbral de 1 s
+  (SS-P-02). CorregirAsync si la invoca, y solo
+  ella, dentro de la misma unidad de trabajo.
+end note
+
+note bottom of V
+  Admite devuelve falso si el tipo no es el
+  esperado segun la ultima marca abierta. La
+  validacion vive aqui y no en la pagina: la
+  pagina puede mostrar un estado de hace cinco
+  minutos.
+end note
+
+note bottom of P
+  La ventana se calcula SIEMPRE en Europe/Madrid
+  y sus bordes son 00:00:00.000000 y
+  23:59:59.999999 del dia (SS-R-07). Es el
+  segundo y ultimo punto de conversion a hora
+  local del portal.
+end note
+
+note bottom of D
+  Estado se DERIVA de las marcas al componer y no
+  se guarda: no existe aparte de ellas y no puede
+  desviarse tras una correccion.
+end note
+
+note as N1
+  Ni reloj propio ni interfaz de reloj: la
+  arquitectura fija TimeProvider y TimeZoneInfo
+  del runtime de .NET 10 como mecanismo del
+  instante sin ambiguedad. Un reloj propio seria
+  una dependencia que nadie declaro.
+end note
+@enduml
+```
+
+| Operación | Precondición | Postcondición | Qué NO hace |
+|---|---|---|---|
+| `EstadoDelDiaAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Devuelve el día con su entrada, su salida y su estado derivado | No decide qué botón se pinta: devuelve el dato |
+| `FicharAsync` | El sujeto de la sesión es el `empleado` del argumento; el tipo es el esperado por `CLS-012`; la clave es la de esta pulsación | Una marca con el instante recibido, o la ya guardada si la clave existía | No sella el instante, no genera la clave y no escribe auditoría |
+| `MesEnCursoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Las marcas del mes en curso del empleado | No abre meses anteriores |
+| `HistoricoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Los días del empleado y del periodo pedidos | No admite un periodo abierto |
+| `CorregirAsync` | Nivel `Rrhh`; `Motivo` no vacío; el empleado se resuelve en AD | La marca corregida **y** su registro de corrección, o ninguna de las dos | No admite corrección sin motivo y no escribe el rastro fuera de la transacción |
+| `ExportarMesAsync` | Nivel `Rrhh` | Un `Stream` en RFC 4180 con los instantes rendidos en Europe/Madrid | No materializa el mes en memoria y no filtra por empleado |
+
+**`ExigirPropiedadAsync` es privada y es la que `SS-F-02` exige en el dominio.** Compara el sujeto de la sesión con el empleado del argumento, y solo deja pasar sin comparar cuando el nivel es `Rrhh`. `MesEnCursoAsync`, `HistoricoAsync`, `EstadoDelDiaAsync` y `FicharAsync` la invocan antes de leer o escribir. Que la página pase ya el sujeto de la sesión no satisface la regla: el contrato de subsistema es alcanzable desde cualquier consumidor, y una protección que solo vive en la capa visual es exactamente el defecto. La firma no cambia —el argumento se queda— y por eso no es una decisión de arquitectura.
+
+**Por qué `CLS-012`, `CLS-013`, `CLS-014` y `CLS-015` son clases estáticas y sin estado.** Cada una encapsula una regla que se puede probar sin base, sin reloj y sin sesión: la secuencia esperada de un día, la composición de marcas en días, el borde del mes natural y el formato del CSV. Un servicio con esas cuatro reglas dentro tendría cuatro motivos de cambio y una prueba que necesitaría un doble para todo. Separadas, la prueba de `VentanaEnMadrid` es una llamada con dos fechas.
+
+**La corrección de un fichaje y el instante que recibe.** `CorregirAsync` recibe `HoraLocal` como `TimeOnly` y `FechaLocal` como `DateOnly`, no un instante. Es deliberado: RRHH escribe «las 16:52 del 18 de junio», no un punto absoluto en el tiempo, y el servicio compone esos dos valores contra `TimeZoneInfo` en un solo sitio. Si recibiera un `DateTimeOffset` construido por el navegador, la ambigüedad de la hora repetida de octubre entraría por la puerta de la corrección después de haberla cerrado en la del fichaje.
+
+### El puerto INT-011 y las tres restricciones que lo originan
+
+`INT-011` es la frontera que hace verificable que el portal no tiene copia local del empleado. Tres restricciones declaradas lo originan, y ninguna es redundante: cada una obliga una propiedad distinta de su firma.
+
+```plantuml
+@startuml
+title Derivacion del puerto INT-011 - que restriccion declarada obliga que propiedad de su firma
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam interfaceBackgroundColor #EAF3F8
+skinparam noteBackgroundColor #FFFBE6
+
+package "Restricciones declaradas que lo originan" {
+  class "CON-006\nAD es el sistema de registro de\npuesto, departamento, oficina,\nemail y extension; Keycloak no\nes un directorio que consultar" as C6
+  class "CON-012\nel dato del empleado se lee de AD\nbajo demanda y nunca se copia:\nel portal guarda solo\nid de AD a categoria" as C12
+  class "CON-013\neste proyecto ni administra\nni escribe en Active Directory" as C13
+}
+
+interface "INT-011 IAtributosDeDirectorio\n«Portal.Directory, unico modulo que\nnombra un atributo de AD»" as P {
+  + LeerAsync(empleados : IReadOnlyCollection<IdDeAd>, ct) : Task<IReadOnlyList<AtributosDeAd>>
+  + BuscarAsync(criterio : CriterioDeBusqueda, ct) : Task<IReadOnlyList<AtributosDeAd>>
+}
+
+class "AtributosDeAd\ntipos crudos con sus huecos" as A
+class "CLS-021 FichaDeEmpleado\nproyeccion de AD mas la categoria" as F
+class "CLS-017 ProyectorDeFichas\nquien compone la ficha" as PROY
+
+C6 --> P : se lee de AD por LDAP\ny de ningun otro sitio
+C12 --> P : devuelve atributos y no fichas,\nasi que no hay tabla de empleados
+C13 --> P : dos operaciones de lectura\ny ninguna de escritura
+
+P --> A : entrega
+A --> PROY : entra
+PROY --> F : produce
+F ..> P : no vuelve: la categoria\nla une CLS-016, no el puerto
+
+note right of P
+  Las tres derivaciones sostienen una sola
+  propiedad verificable: el portal no tiene
+  tabla de empleados y ninguna operacion
+  escribe en AD. Si el puerto devolviera
+  fichas, tendria que leer la base del portal
+  y CON-012 dejaria de ser cierta.
+end note
+
+note bottom of C12
+  Es la razon por la que este puerto existe y
+  no una consulta LDAP directa desde el
+  servicio: lo que se puede sustituir en la
+  prueba es el puerto, y lo que no se puede
+  copiar es su resultado.
+end note
+@enduml
+```
+
+| Restricción que lo origina | Qué obliga en la firma de `INT-011` | Cómo se verifica |
+|---|---|---|
+| `CON-006` | El puerto se declara en `Portal.Directory`, el único módulo que referencia el paquete LDAP y que nombra un atributo de AD. Keycloak no aparece en ninguna ruta de lectura del directorio | Ningún otro módulo referencia el paquete LDAP; el directorio no consulta el emisor de identidad |
+| `CON-012` | Devuelve `AtributosDeAd` y no `FichaDeEmpleado`: entrega lo que AD tiene, con sus huecos, y la ficha la compone `CLS-017` con la categoría que solo el portal posee | El esquema no tiene tabla de empleados: cinco tablas, y ninguna guarda nombre, puesto, departamento, oficina, email ni extensión |
+| `CON-013` | Dos operaciones de lectura y ninguna de escritura: no hay `GuardarAsync` ni equivalente, ni en el puerto ni en su adaptador `CLS-019` | La superficie del puerto no tiene operación que escriba; `CON-013` no necesita una comprobación de código porque no existe el método |
+
+**Por qué las tres y no solo la primera.** `CON-006` fija de dónde se lee; por sí sola admitiría una copia local alimentada desde AD. `CON-012` prohíbe la copia, y es la que obliga a que el puerto devuelva atributos y no fichas: con fichas, el puerto tendría que leer la base del portal y dejaría de ser un adaptador para convertirse en un segundo servicio de directorio. `CON-013` acota la superficie a lectura, y es la que hace innecesario auditar el directorio.
+
+**Estas tres derivaciones son las tres aristas que la fila `INT-011` de la tabla de trazabilidad declara**, junto con su implementación en `src/Portal.Directory/IAtributosDeDirectorio.cs`. Quien recorra la traza para responder «¿qué elemento hace verificable que no hay copia local del empleado?» encuentra el puerto por las tres.
 
 ## Boundary Classes and Navigation Map
 Las clases frontera del portal, la guarda de cada transición y los flujos de interacción de los casos de uso que el Use-Case Model declara arquitectónicamente significativos, más el editorial, que es donde vive el rastro de `NFR-003`. Cada destino y cada transición traza a un paso de un caso de uso; ningún destino existe porque una intranet «lo suele tener». Los patrones de interfaz de esta sección son el contrato que el Designer detalla, el Implementer construye y el Technical Writer documenta.
