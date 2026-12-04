@@ -1054,98 +1054,109 @@ end note
 **Un módulo por subsistema y no una carpeta por subsistema.** La diferencia es que el compilador impone la frontera. Una carpeta se puede cruzar con un `using`; un módulo sin referencia de proyecto, no. Con seis subsistemas y cuatro reglas de dependencia, esa diferencia es la que decide si las reglas se sostienen en el mes seis o solo en la primera revisión.
 
 ## Data View
-
-Cuatro cosas se persisten y ninguna más. Todo lo que es un atributo del empleado se proyecta de AD en tiempo de lectura (CON-012).
+Cuatro cosas se persisten y ninguna más. Todo lo que es un atributo del empleado se proyecta de AD en tiempo de lectura (CON-012). En Elaboration la vista deja de nombrar las entidades y pasa a fijar **los tipos de dato y las dos restricciones de unicidad**, que es donde R006 y R007 se retiran de verdad: un comentario en prosa no impide guardar una hora local, y un índice único sí impide dos marcas para la misma pulsación.
 
 ```plantuml
 @startuml
-title Mecanismos de arquitectura candidatos: idempotencia del fichaje, instante sin ambiguedad y las dos formas de auditoria (R005, R006, R007)
+title Vista de datos — lo que el portal persiste, y las dos formas de auditoria como tipos distintos (CON-012, NFR-003, R006, R007)
 
 hide empty members
 skinparam classAttributeIconSize 0
 skinparam shadowing false
-skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
 
 package "COMP-004 Registro de Fichajes" {
-  class "Marca de fichaje" as MARCA <<entity>> {
+  class "MarcaDeFichaje" as MARCA <<entity>> {
     - id : uuid
-    - idEmpleadoAD : string
+    - idEmpleadoAD : varchar(128)
     - tipo : entrada | salida
     - instantePulsacion : timestamptz
-    - claveIdempotencia : uuid
+    - claveIdempotencia : uuid <<unique>>
     - origen : empleado | correccionRRHH
+    - idRegistroCorreccion : uuid
     + horaLocalMadrid() : string
   }
-  note bottom of MARCA
-    instantePulsacion es un instante absoluto
-    (timestamptz), nunca una hora local. Se
-    rinde en Europe/Madrid al mostrarla y al
-    escribir el CSV, de modo que la hora
-    repetida de octubre sea distinguible (R007).
-    La hora la envia el cliente (CON-021, R005).
-    claveIdempotencia lleva indice unico: el
-    reintento no crea una segunda marca (SS-R-04).
-  end note
 }
 
 package "COMP-005 Gestion Editorial de Noticias" {
-  class "Noticia" as NOTI <<entity>> {
+  class "Noticia" as NOTICIA <<entity>> {
     - id : uuid
-    - titulo : string
+    - titulo : varchar(200)
     - cuerpo : text
     - fecha : timestamptz
     - categoria : General | RRHH | IT | Eventos
     - destacada : boolean
     - publicada : boolean
-    + visibleParaEmpleado() : boolean
   }
-  note right of NOTI
-    destacada es una bandera manual de RRHH
-    y nunca se calcula (FR-008). Despublicar
-    pone publicada = false; nunca se borra
-    la fila (FR-007).
-  end note
 }
 
 package "COMP-003 lo unico que el portal posee de una persona" {
-  class "Categoria del trabajador" as CAT <<entity>> {
-    - idEmpleadoAD : string
-    - categoria : tiempo completo | tiempo parcial |\ncontratista | becario | vacia
-    + asignar(actor, instante, valor)
+  class "CategoriaDelTrabajador" as CATEGORIA <<entity>> {
+    - idEmpleadoAD : varchar(128) <<unique>>
+    - categoria : tiempo completo | tiempo parcial | contratista | becario | nulo
   }
-  note bottom of CAT
-    idEmpleadoAD es el unico dato de un empleado
-    que toca la base del portal (CON-012).
-  end note
 }
 
-package "COMP-006 Rastro de Auditoria — dos formas, no un molde unico (NFR-003, R006)" {
-  abstract class "RegistroAuditoria\n«solo autor y marca de tiempo»" as AUD1 <<entity>> {
+package "COMP-006 Rastro de Auditoria — dos tipos, no un tipo con campos anulables" {
+  class "RegistroDeAccion" as ACCION <<entity>> {
     - id : uuid
-    - actor
-    - instante
-    - accion
-    - elementoAfectado
+    - actorIdAD : varchar(128)
+    - instanteActo : timestamptz
+    - accion : publicar | editar | despublicar | cambiarCategoria
+    - elementoAfectadoId : uuid
   }
-  class "PublicacionNoticia\nEdicionNoticia\nDespublicacionNoticia\nCambioCategoriaTrabajador" as AUDN <<entity>> {
-  }
-  class "CorreccionFichaje\n«autor, instante, valor anterior y motivo»" as AUDC <<entity>> {
-    - valorAnterior : string
+  class "RegistroDeCorreccionDeFichaje" as CORRECCION <<entity>> {
+    - id : uuid
+    - actorIdAD : varchar(128)
+    - instanteActo : timestamptz
+    - marcaAfectadaId : uuid
+    - valorAnterior : text
     - motivo : text
   }
-  note bottom of AUDC
-    Solo la correccion o insercion de un fichaje
-    anade valorAnterior y motivo. Anadirlos a las
-    acciones sobre noticias o a la categoria
-    contradice NFR-003 (R006).
-  end note
 }
 
-MARCA ..> AUDC : corrige o inserta
-CAT ..> AUDN : cambia categoria
-NOTI ..> AUDN : publica, edita, despublica
-AUDC --|> AUD1
-AUDN --|> AUD1
+NOTICIA "1" -- "0..*" ACCION : se audita con
+CATEGORIA "1" -- "0..*" ACCION : se audita con
+MARCA "1" -- "0..1" CORRECCION : su correccion
+
+note bottom of MARCA
+  instantePulsacion es timestamptz, nunca hora local:
+  se rinde en Europe/Madrid al mostrar y al escribir
+  el CSV. Es lo unico que deja las dos marcas de la
+  hora repetida de octubre distinguibles (R007).
+  claveIdempotencia lleva indice unico: es lo que
+  hace que un reintento no cree una segunda marca.
+  Un fichaje normal NO tiene fila en COMP-006.
+end note
+
+note bottom of NOTICIA
+  Despublicar pone publicada = false y no borra la
+  fila (FR-007). destacada es una bandera manual: un
+  indice unico parcial WHERE destacada = true
+  garantiza como mucho un banner, y marcar sustituye
+  a la anterior en la misma transaccion (FR-008, SS-U-09).
+end note
+
+note bottom of CATEGORIA
+  El unico dato de un empleado que toca la base del
+  portal (CON-012). categoria admite nulo: FR-010
+  permite dejarla vacia.
+end note
+
+note bottom of ACCION
+  Cuatro acciones, ni cinco ni seis: publicar,
+  editar, despublicar y cambiar la categoria de un
+  trabajador. No lleva valor anterior ni motivo:
+  NFR-003 los reserva a la correccion de fichaje.
+end note
+
+note bottom of CORRECCION
+  Tipo propio, no RegistroDeAccion con dos columnas
+  vacias. Es la unica ruta que escribe marca y rastro
+  en la misma transaccion (SS-R-08), y conserva el
+  valor anterior mas el motivo que NFR-003 exige.
+end note
 @enduml
 ```
 
@@ -1153,11 +1164,25 @@ AUDN --|> AUD1
 
 | Decisión | Por qué es de arquitectura y no de diseño de tablas | Riesgo que retira |
 |---|---|---|
-| El instante del fichaje se guarda como instante absoluto | Si se guardara como hora local, la hora repetida de octubre delataría el error al exportar, y el CSV de RRHH diría dos cosas distintas con la misma hora | R007 |
+| El instante del fichaje se guarda como `timestamptz` | Si se guardara como hora local, la hora repetida de octubre delataría el error al exportar, y el CSV de RRHH diría dos cosas distintas con la misma hora | R007 |
 | La clave de idempotencia lleva índice único en la base y no una comprobación en memoria | Un reinicio del servidor entre el corte y el reintento no puede convertir un reintento en una segunda marca | R005 |
 | La acción auditada y su registro se escriben en la misma transacción | Una acción auditable no puede quedar sin rastro si el proceso cae entre las dos escrituras | SS-R-08 |
-| La corrección de fichaje es un tipo de auditoría distinto, no una fila con dos campos vacíos | Un molde único iguala los dos grupos y pierde el valor anterior o lo añade donde no toca | R006 |
+| La corrección de fichaje es un tipo de auditoría distinto, no una fila con dos columnas anulables | Un molde único iguala los dos grupos y pierde el valor anterior o lo añade donde no toca | R006 |
 | Despublicar pone un estado y nunca borra la fila | Borrar destruiría el rastro de auditoría que NFR-003 exige conservar | FR-007 |
+| La bandera de destacado es una columna booleana con unicidad parcial, no una tabla de «destacados vigentes» | Una tabla aparte introduciría un segundo lugar donde vive el estado editorial y una fecha de vigencia que nadie declaró | R008, SS-F-12 |
+
+**Lo que la vista de datos no fija.** Los nombres físicos de tabla y columna, los tipos exactos de índice, las migraciones y el plan de ejecución son del Designer y del Implementer. Lo que aquí queda fijado es lo que un cambio posterior rompería sin que ningún requisito lo delatara: el tipo del instante, los dos índices únicos y la separación de los dos tipos de auditoría.
+
+**No hay tabla de empleados, y su ausencia es el diseño.** El portal no guarda nombre, puesto, departamento, oficina, email ni extensión (CON-012). La única tabla que toca a una persona tiene dos columnas: su identificador de AD y su categoría. Un esquema que tuviera una tabla de empleados habría creado el proceso de sincronización que el alcance excluye, y ninguna de las cuatro propiedades que el portal promete lo necesitaría.
+
+### Las dos restricciones de unicidad, y qué se rompe sin ellas
+
+| Restricción | Sobre qué | Qué garantiza | Qué ocurriría sin ella |
+|---|---|---|---|
+| Índice único sobre `MarcaDeFichaje.claveIdempotencia` | El par (instante, clave) de una pulsación | Un reintento devuelve la marca guardada en vez de crear una segunda (SS-R-04, AC-005) | Un corte de red de tres minutos y cinco reintentos dejarían cinco marcas de entrada; el informe de RRHH contaría cinco veces la misma jornada |
+| Índice único parcial sobre `Noticia.destacada` con predicado `destacada = true` | La bandera de destacado | Como mucho un banner a la vez (SS-U-09) | Dos administradores publicando a la vez dejarían dos banderas, y la pantalla elegiría una — que es la regla automática que SS-F-12 prohíbe |
+
+**Por qué `CategoriaDelTrabajador.idEmpleadoAD` también es único.** Es la única tabla que el portal posee de una persona, y su clave es el identificador de AD. Sin unicidad, dos asignaciones simultáneas de categoría a la misma persona dejarían dos filas y el directorio uniría con una de ellas por orden arbitrario. Con ella, la segunda asignación es un `UPDATE` y el rastro conserva las dos acciones.
 
 ## Size and Performance
 | Magnitud | Valor declarado | Lo que la arquitectura hace con ella | Lo que no se fija aquí |
