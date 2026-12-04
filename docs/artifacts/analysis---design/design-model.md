@@ -1047,6 +1047,272 @@ end
 @enduml
 ```
 
+### El mapa de paquetes de diseño, y la regla que cada uno encapsula
+
+Ocho paquetes y una frontera de compilación entre ellos. Los seis primeros son los subsistemas del Software Architecture Document con sus identificadores copiados; los dos últimos son la capa visual y la frontera de persistencia que la vista de implementación de la arquitectura ya fijó. Ningún paquete es nuevo: este modelo detalla la descomposición del Architect y no la reabre.
+
+```plantuml
+@startuml
+title Organizacion del modelo de diseno - ocho paquetes, las clases que aloja cada uno y la direccion de las dependencias (ADR-001, reglas 1 a 5 del SAD)
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+
+package "Portal.Web  «COMP-001»\nCLS-001 a CLS-008 y CLS-040 a CLS-045" as WEB
+package "Portal.Contracts  «ninguna implementacion»\nINT-001 a INT-011" as CONT
+package "Portal.Identity  «COMP-002»\nCLS-009, CLS-010" as IDENT
+package "Portal.Clockings  «COMP-004»\nCLS-011 a CLS-015 y CLS-046" as FIC
+package "Portal.Directory  «COMP-003»\nCLS-016 a CLS-021 y CLS-047" as DIR
+package "Portal.News  «COMP-005»\nCLS-022 a CLS-026" as NOT
+package "Portal.Audit  «COMP-006»\nCLS-027 a CLS-029" as AUD
+package "Portal.Persistence  «frontera de persistencia»\nCLS-030 a CLS-039" as PER
+
+WEB ..> CONT
+IDENT ..> CONT
+DIR ..> CONT
+FIC ..> CONT
+NOT ..> CONT
+AUD ..> CONT
+PER ..> CONT
+
+note right of CONT
+  Portal.Contracts no depende de nada.
+  Un subsistema que necesite guardar importa
+  INT-006 a INT-010 y nunca el contexto de
+  datos: el compilador impide la clase
+  concreta (regla 5).
+end note
+
+note bottom of PER
+  Endurecimiento de la regla 4 y no un cambio:
+  ningun modulo de dominio referencia
+  Portal.Persistence, y todo acceso a la base
+  sigue pasando por su frontera.
+end note
+
+note bottom of WEB
+  La unica capa que conoce Razor, el diseno a
+  medida y el script de la cola de reintento.
+  Ningun modulo de dominio la importa (regla 1).
+end note
+
+note bottom of FIC
+  Encapsula CON-021 y CON-022. FicharAsync no
+  audita; CorregirAsync si, y solo ella.
+end note
+
+note bottom of DIR
+  Unico modulo que nombra un atributo de AD y
+  que referencia el paquete LDAP (regla 3).
+end note
+
+note bottom of IDENT
+  Unico modulo que lee un claim del token
+  (regla 2).
+end note
+@enduml
+```
+
+| Paquete | Subsistema | Clases | Área de cambio que encapsula | Depende de |
+|---|---|---|---|---|
+| `Portal.Web` | COMP-001 | CLS-001 a CLS-008, CLS-040 a CLS-045 | La capa visual, la navegación y la cola de reintento | `Portal.Contracts` |
+| `Portal.Contracts` | — | INT-001 a INT-011 y los tipos que cruzan frontera | La forma de la frontera entre subsistemas | Nada |
+| `Portal.Identity` | COMP-002 | CLS-009, CLS-010 | Quién es el proveedor de identidad y qué forma tienen sus claims | `Portal.Contracts` |
+| `Portal.Clockings` | COMP-004 | CLS-011 a CLS-015, CLS-046 | Cómo se sella, se valida y se deduplica una marca; cómo se corrige y se exporta | `Portal.Contracts` |
+| `Portal.Directory` | COMP-003 | CLS-016 a CLS-021, CLS-047 | Cómo se lee AD y qué se hace con un campo vacío | `Portal.Contracts` |
+| `Portal.News` | COMP-005 | CLS-022 a CLS-026 | El ciclo de vida editorial y la bandera de destacado | `Portal.Contracts` |
+| `Portal.Audit` | COMP-006 | CLS-027 a CLS-029 | Qué se registra y con qué campos, en dos formas | `Portal.Contracts` |
+| `Portal.Persistence` | La frontera de persistencia | CLS-030 a CLS-039 | El esquema, los repositorios y las dos restricciones de unicidad | `Portal.Contracts` |
+
+**El endurecimiento que este modelo introduce en la regla 4 del SAD, y por qué no es un cambio de arquitectura.** La arquitectura exigía que todo acceso a la base pasara por la frontera de persistencia, y en su vista de implementación los cuatro módulos de dominio dependían de `Portal.Persistence`. Aquí esa dependencia desaparece: los subsistemas de dominio consumen `INT-006` a `INT-010` de `Portal.Contracts`, y `Portal.Persistence` implementa esas interfaces sin que nadie la importe. La propiedad que la arquitectura fijó —un solo sitio abre una conexión— sigue en pie y ahora la impone el compilador en lugar de una revisión. Lo único que cambia es la flecha del grafo de proyectos, y cambia en la dirección que la regla pedía.
+
+### De la clase de análisis a la clase de diseño — ninguna desaparece
+
+Cada `ACL-NNN` tiene al menos una `CLS-NNN` que la detalla. Una clase de análisis que se quedara sin correspondencia obligaría al Implementer a inventar la estructura desde cero, que es exactamente lo que este modelo existe para impedir.
+
+| Clase de análisis | Estereotipo | Clase(s) de diseño que la detallan | Qué se resuelve al bajar de nivel |
+|---|---|---|---|
+| ACL-001 PantallaPrincipal | boundary | CLS-040 PaginaPrincipal, CLS-001 FichajePageModel, CLS-008 ColaDeReintento | El sellado del instante y la clave pasan de «el cliente» a una operación con firma |
+| ACL-002 PantallaFichajes | boundary | CLS-041 PaginaFichajes, CLS-001, CLS-005 CorreccionPageModel | La corrección se separa en su propio page model por la guarda de nivel |
+| ACL-003 PantallaNoticias | boundary | CLS-042 PaginaNoticias, CLS-002 NoticiasPageModel | El filtro por categoría pasa a ser un parámetro del contrato |
+| ACL-004 PantallaDirectorio | boundary | CLS-043 PaginaDirectorio, CLS-003 DirectorioPageModel | La lectura y la escritura de categoría comparten page model con dos guardas |
+| ACL-005 PantallaEditorial | boundary | CLS-044 PaginaEditorial, CLS-004 EditorialPageModel | Publicar, editar y despublicar pasan a tres operaciones distintas y auditadas |
+| ACL-006 PantallaInforme | boundary | CLS-045 PaginaInforme, CLS-006 InformePageModel | La descarga pasa a ser un `Stream`, no una lista materializada en memoria |
+| ACL-007 ControlDeFichajes | control | CLS-011 ServicioDeFichajes, CLS-012, CLS-013, CLS-014, CLS-015 | Las cuatro reglas del fichaje se reparten en cuatro clases sin estado |
+| ACL-008 ControlDelDirectorio | control | CLS-016 ServicioDeDirectorio, CLS-017, CLS-018 | La proyección se separa del acceso a AD |
+| ACL-009 ControlDeNoticias | control | CLS-022 ServicioEditorial, CLS-023, CLS-024, CLS-025 | La validación, el catálogo y la bandera dejan de estar dentro del servicio |
+| ACL-010 ControlDeAuditoria | control | CLS-027 ServicioDeAuditoria | Las dos operaciones se conservan y el servicio solo escribe |
+| ACL-011 GuardaDeIdentidad | control | CLS-009 ServicioDeSesion, CLS-010 MapaDeGruposDeAd, CLS-007 GuardaDeNivel | El nivel derivado deja de ser un cálculo y pasa a ser una política aparte |
+| ACL-012 MarcaDeFichaje | entity | CLS-046 MarcaDeFichaje | La clave y el instante pasan a tipos del contrato |
+| ACL-013 DiaDeFichaje | entity | CLS-013 CompositorDeDias más el tipo de valor `DiaDeFichaje` | El estado derivado se calcula en un solo sitio |
+| ACL-014 PeriodoMensual | entity | CLS-014 CalculadoraDePeriodo más el tipo de valor `PeriodoMensual` | El borde del mes pasa a ser un método con zona horaria explícita |
+| ACL-015 PulsacionPendiente | entity | CLS-008 ColaDeReintento más el tipo de valor `PulsacionPendiente` | El techo de 5 minutos pasa a ser un campo sellado al pulsar |
+| ACL-016 Noticia | entity | CLS-026 Noticia | Las dos banderas se declaran separadas, con su índice parcial |
+| ACL-017 CategoriaDeNoticia | entity | CLS-024 CatalogoDeCategorias | El catálogo cerrado pasa a cuatro constantes y una operación |
+| ACL-018 CriterioDeBusqueda | entity | CLS-017 ProyectorDeFichas (`AplicarCriterio`) | El criterio pasa a un tipo del contrato, no a cuatro cadenas sueltas |
+| ACL-019 FichaDeEmpleado | entity | CLS-021 FichaDeEmpleado, CLS-017 ProyectorDeFichas | Los seis campos se declaran anulables donde AD puede no tenerlos |
+| ACL-020 CategoriaDelTrabajador | entity | CLS-047 CategoriaDelTrabajador | La categoría vacía se representa como valor nulo, no como cadena vacía |
+| ACL-021 RegistroDeAccion | entity | CLS-028 RegistroDeAccion | La acción pasa a un enumerado de cuatro valores |
+| ACL-022 RegistroDeCorreccionDeFichaje | entity | CLS-029 RegistroDeCorreccionDeFichaje | Valor anterior y motivo se declaran no anulables |
+| ACL-023 EntradaDeDirectorio | external | CLS-019 ClienteLdapDeAtributos, CLS-018 MapaDeAtributosDeAd, CLS-020 ConfiguracionDeLdap | La dependencia externa queda tras una interfaz y sus nombres en configuración |
+
+### Portal.Web — page models, la guarda de nivel y la cola de reintento
+
+La capa visual de la arquitectura, detallada en clases. Ninguna vista toca la base, ninguna lee un claim y ninguna nombra un atributo de AD.
+
+```plantuml
+@startuml
+title Portal.Web «COMP-001» - page models, la guarda de nivel, la cola de reintento y las seis paginas Razor
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Page models - cada pagina delega en uno y ninguna vista toca la base" {
+  class "CLS-001 FichajePageModel" as FPM <<page model>> {
+    - fichajes : IRegistroDeFichajes
+    - sesion : ISesionDeUsuario
+    + Dia : DiaDeFichaje { get }
+    + Destacada : Noticia? { get }
+    + OnGetAsync(ct) : Task<IActionResult>
+    + OnPostFicharAsync(tipo : TipoDeMarca, instante : DateTimeOffset, clave : Guid, ct) : Task<IActionResult>
+  }
+
+  class "CLS-002 NoticiasPageModel" as NPM <<page model>> {
+    - editorial : IGestionEditorial
+    + Noticias : IReadOnlyList<Noticia> { get }
+    + Destacada : Noticia? { get }
+    + Categoria : CategoriaDeNoticia? { get }
+    + OnGetAsync(categoria : CategoriaDeNoticia?, ct) : Task<IActionResult>
+  }
+
+  class "CLS-003 DirectorioPageModel" as DPM <<page model>> {
+    - directorio : IDirectorioDeEmpleados
+    + Resultado : ResultadoDeDirectorio { get }
+    + Criterio : CriterioDeBusqueda { get }
+    + PuedeEditarCategoria : bool { get }
+    + OnGetAsync(criterio : CriterioDeBusqueda, ct) : Task<IActionResult>
+    + OnPostCategoriaAsync(empleado : IdDeAd, categoria : CategoriaDeTrabajador?, ct) : Task<IActionResult>
+  }
+
+  class "CLS-004 EditorialPageModel" as EPM <<page model>> {
+    - editorial : IGestionEditorial
+    + Entrada : BorradorDeNoticia { get }
+    + OnGetNuevaAsync(ct) : Task<IActionResult>
+    + OnPostPublicarAsync(entrada : BorradorDeNoticia, ct) : Task<IActionResult>
+    + OnPostEditarAsync(id : Guid, entrada : BorradorDeNoticia, ct) : Task<IActionResult>
+    + OnPostDespublicarAsync(id : Guid, ct) : Task<IActionResult>
+  }
+
+  class "CLS-005 CorreccionPageModel" as CPM <<page model>> {
+    - fichajes : IRegistroDeFichajes
+    + OnGetAsync(empleado : IdDeAd, periodo : PeriodoMensual, ct) : Task<IActionResult>
+    + OnPostCorregirAsync(empleado : IdDeAd, correccion : CorreccionDeFichaje, ct) : Task<IActionResult>
+  }
+
+  class "CLS-006 InformePageModel" as IPM <<page model>> {
+    - fichajes : IRegistroDeFichajes
+    + OnGetAsync(periodo : PeriodoMensual, ct) : Task<IActionResult>
+  }
+}
+
+package "Guarda de nivel - la mitad visual de SS-F-02" {
+  class "CLS-007 GuardaDeNivel" as G <<guard>> {
+    + {static} ExigirAsync(sesion : ISesionDeUsuario, nivel : NivelDePermiso, ct) : Task<IActionResult?>
+  }
+}
+
+package "Cola de reintento - el unico script de pagina (CON-002, FR-011)" {
+  class "CLS-008 ColaDeReintento" as Q <<script>> {
+    - almacen : Storage
+    - techoMinutos : int = 5
+    + {static} Encolar(pulsacion : PulsacionPendiente) : void
+    + {static} Leer() : PulsacionPendiente?
+    + {static} Borrar() : void
+    + {static} ReintentarAsync(enviar : Func<PulsacionPendiente, Task<bool>>) : Task<EstadoDeReintento>
+  }
+  class "PulsacionPendiente" as PP <<value>> {
+    + Tipo : TipoDeMarca
+    + InstantePulsado : DateTimeOffset
+    + Clave : Guid
+    + InstanteDeCaducidad : DateTimeOffset
+  }
+}
+
+package "Las seis paginas Razor - vistas sin logica de datos" {
+  class "CLS-040 PaginaPrincipal" as P1 <<page>>
+  class "CLS-041 PaginaFichajes" as P2 <<page>>
+  class "CLS-042 PaginaNoticias" as P3 <<page>>
+  class "CLS-043 PaginaDirectorio" as P4 <<page>>
+  class "CLS-044 PaginaEditorial" as P5 <<page>>
+  class "CLS-045 PaginaInforme" as P6 <<page>>
+}
+
+P1 --> FPM
+P2 --> FPM
+P3 --> NPM
+P4 --> DPM
+P5 --> EPM
+P2 --> CPM
+P6 --> IPM
+P1 --> Q : arranca la cola al cargar
+Q ..> PP : encola y lee
+
+FPM ..> G : nivel empleado
+DPM ..> G : nivel RRHH al guardar
+EPM ..> G : nivel RRHH
+CPM ..> G : nivel RRHH
+IPM ..> G : nivel RRHH
+
+note right of Q
+  ReintentarAsync reenvia el MISMO par
+  (instantePulsado, clave) sin recalcularlo y
+  devuelve Cesado al agotar techoMinutos
+  (CON-022). No es un router de cliente: es el
+  script a nivel de pagina que CON-002 admite
+  expresamente.
+end note
+
+note bottom of PP
+  InstanteDeCaducidad se sella al pulsar como
+  instantePulsado + 5 min, de modo que recargar
+  la pagina no alarga el reintento.
+end note
+
+note bottom of G
+  Oculta el enlace Y niega la vista. Ocultar sin
+  negar es el defecto tipico de esta topologia
+  (SS-F-02); negar aqui y en el servicio son las
+  dos comprobaciones que el diseno exige.
+end note
+
+note bottom of CPM
+  Es una clase aparte de CLS-001 aunque las dos
+  llamen a IRegistroDeFichajes: una es de lectura
+  y nivel empleado, y esta es la unica escritura
+  sobre el fichaje de otra persona, con motivo
+  obligatorio.
+end note
+
+note bottom of FPM
+  El boton unico y su texto salen de Dia, servido
+  al renderizar. El script no decide que boton se
+  ve (SS-U-06).
+end note
+
+note as N2
+  CLS-040 a CLS-045 no declaran operacion: su
+  contrato es el page model que invocan y la vista
+  que renderizan. Listar sus metodos seria
+  describir el trabajo del Implementer.
+end note
+@enduml
+```
+
+**El punto de inyección que la prueba necesita.** Cada page model recibe sus dependencias por constructor y todas son interfaces de `Portal.Contracts`. Sustituir `IRegistroDeFichajes` por un doble es cambiar una línea del registro de servicios; no hay un `new` de un servicio concreto dentro de una página que impida probarla. `CLS-008` es la única clase del modelo cuyo colaborador es una función (`Func<…, Task<bool>>`) y no una interfaz: la prueba de la cola de reintento le pasa un enviador falso y no necesita un navegador.
+
 ## Boundary Classes and Navigation Map
 La navegación del portal y los patrones de interfaz que todo rol implementa. Esta sección es el artefacto de coordinación de la capa visual: el Designer detalla las clases contra él, el Implementer construye contra él y el Technical Writer documenta contra él. Un patrón se publica una vez y no se re-publica cada iteración mientras no aparezca uno nuevo.
 
