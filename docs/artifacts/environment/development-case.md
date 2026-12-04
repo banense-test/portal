@@ -361,106 +361,134 @@ Ningún otro disparador tiene una condición que el trabajo pendiente pueda move
 ## Roles and Ownership
 El roster de 26 roles y la propiedad de cada CORE son los de la línea base. Deltas de este proyecto:
 
-- **Sin trabajo: Business Process Analyst** (`business-process-led = false`) y **Capsule Designer** (`real-time-system = false`). Si alguno de esos dos veredictos cambia, el rol vuelve a trabajar; el veredicto se registra aparte para que ambos lean una sola fuente.
+- **Sin trabajo: Business Process Analyst** (`business-process-led = false`) y **Capsule Designer** (`real-time-system = false`). Si alguno de esos dos veredictos cambia, el rol vuelve a trabajar; los dos veredictos viven en el registro del Process Engineer para que los roles lean una sola fuente y no la prosa de este documento.
+- **Database Designer: trabaja, sin artefacto propio.** Su salida es la sección de persistencia del Design Model y el disparador de Data Model no se cumple. No es un rol sin trabajo: es un rol cuyo artefacto es una sección de un CORE ajeno en lugar de un OPTIONAL. La distinción importa porque un rol que se declara sin trabajo deja de ser convocado, y este tiene trabajo en cada iteración en la que la persistencia cambie.
 - **Ninguna responsabilidad se redistribuye** hacia otro rol mientras esos dos no trabajan: lo que no producen no se produce, no se inventa otro dueño.
-- **Integración de la experiencia de disciplina.** El contenido de directriz que depende de cada disciplina lo aporta su experto y este documento lo integra cuando llega: Software Architect para diseño e implementación, Test Manager para prueba, User Interface Designer para UI, Technical Writer para documentación de usuario, Database Designer para datos. Mientras una convención no esté establecida por su dueño no se escribe aquí ni en `docs/CONTRIBUTING.md`: un rol que la necesite antes la pide. Lo que este documento registra hoy es lo que el alcance declarado y las restricciones ya fijan — no una opinión del Process Engineer sobre trabajo ajeno.
+- **Integración de la experiencia de disciplina.** El contenido de directriz que depende de cada disciplina lo aporta su experto y este documento lo integra cuando llega: Software Architect para diseño e implementación, Test Manager para prueba, User Interface Designer para UI, Technical Writer para documentación de usuario, Database Designer para datos. En esta iteración llegó el del Software Architect —su vista de implementación y sus guías de diseño— y se publica en `docs/CONTRIBUTING.md` citando la sección de donde sale. Lo que aún no esté establecido por su dueño no se escribe aquí ni allí: un rol que lo necesite antes lo pide.
 
 ```plantuml
 @startuml
-title Portal — roles que trabajan, artefactos que producen y herramientas que referencian
+title Portal - Elaboracion: roles que trabajan, artefactos que producen y dependencias entre ellos
 
 hide empty members
-skinparam packageStyle rectangle
 skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
 
-package "Disciplinas activas — Inception" {
-
-  package "Environment (High)" {
-    class "Process Engineer" as PE <<rol>>
-    class "Development Case" as DC <<CORE>>
-    class "docs/CONTRIBUTING.md" as CG <<documento de repositorio>>
-  }
-
-  package "Requirements (Critical)" {
-    class "System Analyst" as SA <<rol>>
-    class "Vision" as VIS <<CORE>>
-    class "Use-Case Model" as UCM <<CORE>>
-    class "Supplementary Specification" as SUP <<CORE>>
-  }
-
-  package "Project Management (High)" {
-    class "Project Manager" as PM <<rol>>
-    class "Iteration Plan" as IP <<CORE>>
-    class "Risk List" as RL <<CORE>>
-  }
-
-  package "Analysis & Design (Medium)" {
-    class "Software Architect" as ARQ <<rol>>
-    class "Software Architecture Document" as SAD <<CORE>>
-  }
-
-  package "Implementation (Medium)" {
-    class "Integrator" as INTEG <<rol>>
-    class "Implementation Model" as IM <<CORE>>
-    class ".github/workflows/" as CI <<referencia de herramienta>>
-  }
-
-  package "Test (Low)" {
-    class "Test Manager" as TM <<rol>>
-    class "Test Evaluation Summary" as TES <<CORE>>
-  }
-
-  package "Deployment (Low)" {
-    class "Deployment Manager" as DM <<rol>>
-    class "docs/DEPLOYMENT_STRATEGY.md" as DST <<documento de repositorio>>
-  }
-
-  package "Configuration & Change Management (Medium)" {
-    class "Configuration Manager" as CM <<rol>>
-    class "docs/BRANCHING_STRATEGY.md" as BST <<documento de repositorio>>
-    class "Change Control Manager" as CCM <<rol>>
-    class "Change Request" as CRQ <<CORE>>
-  }
+package "Requirements (High)" {
+  class "System Analyst" as SA <<rol>>
+  class "Requirements Specifier" as RS <<rol>>
+  class "User Interface Designer" as UID <<rol>>
+  class "Use-Case Model" as UCM <<CORE>>
+  class "Supplementary Specification" as SUP <<CORE>>
+  class "Vision" as VIS <<CORE>>
 }
 
-package "Roster sin trabajo en este proyecto" {
+package "Analysis and Design (Critical)" {
+  class "Software Architect" as ARQ <<rol>>
+  class "Designer" as DES <<rol>>
+  class "Software Architecture Document" as SAD <<CORE>>
+  class "Design Model" as DM <<CORE>>
+}
+
+package "Environment (Medium)" {
+  class "Process Engineer" as PE <<rol>>
+  class "Development Case" as DC <<CORE>>
+  class "docs/CONTRIBUTING.md" as CG <<documento de repositorio>>
+}
+
+package "Implementation (Medium)" {
+  class "Implementer" as IMP <<rol>>
+  class "Code Reviewer" as CRV <<rol>>
+  class "Integrator" as INTEG <<rol>>
+  class "Implementation Model" as IM <<CORE>>
+  class ".github/workflows/" as CI <<referencia de herramienta>>
+}
+
+package "Test (Medium)" {
+  class "Test Designer" as TD <<rol>>
+  class "Tester" as TST <<rol>>
+  class "Test Analyst" as TA <<rol>>
+  class "Test Manager" as TM <<rol>>
+  class "Test Case" as TC <<CORE>>
+  class "Test Evaluation Summary" as TES <<CORE>>
+}
+
+package "Deployment (Low)" {
+  class "Deployment Manager" as DEP <<rol>>
+  class "docs/DEPLOYMENT_STRATEGY.md" as DST <<documento de repositorio>>
+}
+
+package "Configuration and Change Management (Medium)" {
+  class "Configuration Manager" as CM <<rol>>
+  class "docs/BRANCHING_STRATEGY.md" as BST <<documento de repositorio>>
+  class "Change Control Manager" as CCM <<rol>>
+  class "Change Request" as CRQ <<CORE>>
+}
+
+package "Project Management (Medium)" {
+  class "Project Manager" as PM <<rol>>
+  class "Iteration Plan" as IP <<CORE>>
+  class "Risk List" as RL <<CORE>>
+}
+
+package "Sin trabajo en este proyecto" {
   class "Business Process Analyst" as BPA <<rol sin trabajo>>
   class "Capsule Designer" as CAP <<rol sin trabajo>>
+  class "Database Designer" as DBD <<rol sin Data Model>>
 }
 
-package "Fuera del proyecto — validación humana (CON-015, CON-016)" {
-  class "Equipo de Infraestructura + RRHH" as INFRA <<stakeholder>>
-}
-
-PE --> DC
-PE --> CG
-SA --> VIS
 SA --> UCM
 SA --> SUP
-PM --> IP
-PM --> RL
+SA --> VIS
+RS --> UCM
+RS --> SUP
+UID --> UCM
+UID --> DM
 ARQ --> SAD
+DES --> DM
+PE --> DC
+PE --> CG
+IMP --> IM
+CRV --> IM
 INTEG --> IM
 INTEG --> CI : configura
+TD --> TC
+TST --> TC
+TA --> TC
 TM --> TES
-DM --> DST
+DEP --> DST
 CM --> BST
 CCM --> CRQ
+PM --> IP
+PM --> RL
+
+SAD ..> DM : restringe
+UCM ..> DM : entrada
+SUP ..> DM : restringe
+DC ..> CG : referencia, no duplica
+CI ..> IM : construye y prueba
+TC ..> IM : verifica
 
 BPA ..> DC : business-process-led = false
 CAP ..> DC : real-time-system = false
-INFRA ..> SAD : valida contra Keycloak y AD reales antes del cierre de Elaboration
+DBD ..> DM : sin artefacto propio; especifica la persistencia en el Design Model
 
 note right of CI
   Ruta y propietario solamente.
-  Su estado no se registra aquí.
+  Su estado no se registra aqui.
 end note
 
-note bottom of INFRA
-  Gate de otro dueño: no es una etapa
-  planificada por el equipo (CON-015).
-  Un retraso suyo se resuelve con otra
-  iteración, no con alcance recortado.
+note bottom of DBD
+  El Database Designer trabaja y su salida es una seccion
+  del Design Model: el disparador de Data Model no se cumple
+  y su propiedad del CORE no se reasigna.
+end note
+
+note bottom of DC
+  Este documento no declara el estado de ningun artefacto
+  ajeno ni de ninguna configuracion de herramienta.
 end note
 @enduml
 ```
