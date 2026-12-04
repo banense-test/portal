@@ -114,9 +114,11 @@ La brecha que esta adaptación cubre: el proceso que este equipo puede seguir de
 - El **Capsule Designer** no trabaja (`real-time-system = false`).
 - El **Database Designer trabaja**, y su salida es una sección del Design Model: el disparador de Data Model no se cumple y su propiedad del CORE no se reasigna.
 
+El diagrama es de fase y no de iteración: las etapas de una disciplina en Elaboración son las mismas en toda la fase, y una figura que se titulara con el número de iteración quedaría vencida al abrir la siguiente sin que nada de su contenido hubiera cambiado.
+
 ```plantuml
 @startuml
-title Portal - Elaboracion, iteracion 1: etapas por disciplina y entregas (intensidad segun matriz canonica)
+title Portal - Elaboracion: etapas por disciplina y entregas (intensidad segun matriz canonica)
 
 skinparam ActivityBackgroundColor #F5F5F5
 skinparam ActivityDiamondBackgroundColor #FDF6E3
@@ -129,7 +131,7 @@ partition "1 - Requirements (High)" {
   :User Interface Designer\nUse-Case Storyboard;
 }
 partition "2 - Analysis and Design (Critical) + Environment (Medium)" {
-  :Software Architect\nArchitecture Baseline;
+  :Software Architect\nArchitecture Baseline y ADR-007;
   :Designer\nAnalysis Classes - Design Model;
   :User Interface Designer\nBoundary Classes y mapa de navegacion;
   :Process Engineer\nDevelopment Case - docs/CONTRIBUTING.md;
@@ -138,7 +140,7 @@ partition "3 - Implementation (Medium) + Project Management (Medium)" {
   :Implementer\narquitectura ejecutable - Implementation Model en el SCM;
   :Code Reviewer\nrevision de codigo de los mecanismos arquitectonicos;
   :Software Architect\nArchitecture Baseline Gate;
-  :Integrator\nbuild de arquitectura;
+  :Integrator\nbuild de arquitectura y arnes de prueba;
   :Project Manager\nplanificacion de Elaboracion - Iteration Plan - Risk List;
 }
 partition "4 - Test (Medium) + Deployment (Low)" {
@@ -174,33 +176,6 @@ legend right
 endlegend
 @enduml
 ```
-
-### Consecuencias operativas por disciplina
-
-| Disciplina | Delta operativo en este proyecto |
-|---|---|
-| Requirements | Diez casos de uso, uno por proceso declarado. En Inception se especifican UC-001, UC-003 y UC-009 —los arquitectónicamente significativos— y UC-004, el primero con dos escenarios; el resto queda identificado y se detalla en Elaboración. Un mecanismo transversal —el reintento del fichaje— no es un caso de uso: vive en la Supplementary Specification y se incluye desde UC-001. |
-| Analysis & Design | Sin Data Model: el dato persistido es pequeño y vive en el Design Model. La vista de despliegue sitúa Keycloak y AD dentro de la red corporativa (CON-005); el dato del empleado no se copia a la base de datos (CON-012). |
-| Implementation | Los sustitutos se configuran, nunca se codifican (CON-014). La CI del proveedor aloja build y pruebas, nunca datos ni credenciales de producción, y nunca despliega (CON-008). |
-| Test | Cada iteración incluye: escenario de corte de red y reintento hasta cinco minutos con marca de tiempo del cliente y rechazo de duplicados (AC-005, CON-021, CON-022); escenario de primer uso sin formación previa (AC-004, R002); medición de carga de página y de la operación de fichar contra los umbrales declarados (NFR-001), siempre contra sustitutos. |
-| Deployment | `docs/DEPLOYMENT_STRATEGY.md` en Inception. La topología que importa es el parque interno de Windows Server con PostgreSQL sobre él, y los dos sistemas externos que ya opera Infraestructura (CON-005, CON-017). |
-| Configuration & Change Management | `docs/BRANCHING_STRATEGY.md` en Inception. El ledger de Change Request del CCM y las issues del SCM conviven: la issue lleva el estado vivo, el ledger la lista abierta. |
-| Project Management | R001 y R002 se adoptan con su identificador y su magnitud declarados; los riesgos que levante el equipo se numeran R003 en adelante. El gate humano de CON-015 se acota en el Risk List, no en el plan. |
-| Environment | Este documento y `docs/CONTRIBUTING.md`; revisión de la adaptación al abrir cada iteración y soporte continuo durante ella. |
-
-### Consecuencias operativas por disciplina en Elaboración
-
-| Disciplina | Delta operativo en esta fase |
-|---|---|
-| Requirements | Los diez casos de uso se detallan contra los requisitos ya declarados. Los cuatro especificados en Inception —UC-001, UC-003, UC-004 y UC-009— son los que la arquitectura consume primero. Los dos requisitos derivados, FR-011 y FR-012, están confirmados por el stakeholder: ningún artefacto los trata como pendientes ni pide confirmarlos otra vez. Un mecanismo transversal —el reintento del fichaje, el aviso de sin conexión— no es un caso de uso: vive en la Supplementary Specification con `<<include>>` desde UC-001, UC-002 y UC-003. |
-| Analysis & Design | Es la disciplina Critical y la que más artefacto produce. Sin Data Model: la persistencia se especifica en el Design Model y su dueño es el Database Designer. La vista de despliegue sitúa Keycloak y AD dentro de la red corporativa (CON-005) y la topología vive en el SAD, no en un modelo aparte. La auditoría se especifica en **dos tipos y dos operaciones**, no en un molde con campos opcionales (ADR-004, R006). |
-| Environment | Este documento y `docs/CONTRIBUTING.md`. Aquí se reevalúan los seis OPTIONAL contra los artefactos persistidos y se publica la convención que la arquitectura fija. |
-| Implementation | Los sustitutos se configuran, nunca se codifican (CON-014); siete claves de configuración y ninguna versionada con valor real. Ocho módulos y una dirección de dependencias que el compilador impone. La CI del proveedor aloja build y pruebas, nunca datos ni credenciales de producción, y nunca despliega (CON-008). |
-| Test | Cada iteración incluye, como mínimo: escenario de corte de red con reintento hasta cinco minutos, marca del cliente y rechazo de duplicados (AC-005, CON-021, CON-022); escenario de primer uso sin formación previa (AC-004, R002); medición de carga de página y de la operación de fichar contra los umbrales declarados (NFR-001); y la noche del cambio de hora de octubre con dos marcas en la hora repetida (R007). Todo contra sustitutos. Las cuatro propiedades de AC-005 se prueban por separado. |
-| Deployment | `docs/DEPLOYMENT_STRATEGY.md` es del Deployment Manager y este documento lo referencia por ruta. La topología que importa es el parque interno de Windows Server con PostgreSQL sobre él, más los dos sistemas externos que ya opera Infraestructura (CON-005, CON-017). Un solo entorno: no hay preproducción con topología distinta. |
-| Configuration & Change Management | `docs/BRANCHING_STRATEGY.md` es del Configuration Manager. El ledger de Change Request del CCM y las issues del SCM conviven: la issue lleva el estado vivo, el ledger la lista abierta y se republica en la iteración en la que el CCM trabaja. La línea base de arquitectura es la primera etiqueta del proyecto: en Inception no hubo ninguna. |
-| Project Management | R001 y R002 se adoptan con su identificador y su magnitud declarados; los riesgos que levante el equipo se numeran R003 en adelante. El gate humano de CON-015 se acota en el Risk List, no en el plan, con techo de 14 días de cola y sin estimación ni fecha proyectada. |
-
 ## Artifacts and Templates
 ### Artefactos CORE
 
