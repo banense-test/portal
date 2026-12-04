@@ -1,8 +1,9 @@
 ## Document Control
 - **Phase:** Elaboración
-- **Status:** Plan vigente — un único roadmap de nueve iteraciones con la fase de Construction baselined, un único plan fino (Elaboration iteración 1, veintiún ítems) y una única numeración compartida por el diagrama y la tabla; el gasto se pronostica desde la fase Inception cerrada
+- **Status:** Plan vigente — un único roadmap de nueve iteraciones con la fase de Construction baselined, un único plan fino (Elaboration iteración 2, trece ítems) y una única numeración compartida por el diagrama y la tabla; una sola lista de seis criterios de salida de LCA con dueño y evidencia; el gasto se pronostica desde el actual medido de Elaboration It-1
 - **Milestone Target:** LCA — no alcanzado; el veredicto es del ReviewCoordinator y este plan no lo declara
-- **Fase cerrada de la que se pronostica:** Inception, cuatro iteraciones
+- **Actual del que se pronostica:** Elaboration iteración 1 — 96 735 222 tokens y 2:23:15 de trabajo de agente, con 12:06:51 de cola del stakeholder, reportados aparte y nunca sumados
+
 ## Iteration Objectives
 **Iteración que este plan gobierna: Elaboration, iteración 1.** En Elaboration el incremento verificable es **la arquitectura ejecutándose contra los sustitutos, sosteniendo los tres casos de uso arquitectónicamente significativos y con la prueba ejecutada en la CI**. No es un incremento funcional completo: los diez casos de uso quedan especificados, y los que se ejecutan son UC-001, UC-003 y UC-009, que son los que deciden la estructura.
 
