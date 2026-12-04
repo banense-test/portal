@@ -31,7 +31,7 @@ La escala es la de **magnitud de riesgo de la línea base IARI** — la tabla de
 | Minor | 3 – 4 | no |
 | Low | 1 – 2 | no |
 
-**Por qué R003, R004 y R011 llevan Impacto 4 y no otro.** El Impacto 4 describe la fase que necesita una iteración que no tenía planificada, y no un requisito que deja de cumplirse: lo que se pierde es calendario de fase, no contenido del producto. Es la banda que se aplica cuando lo que se retrasa es el hito y el alcance declarado permanece intacto. **R012 lleva Impacto 4 por el mismo motivo**: re-abrir en una ronda más una clave que ya estaba cerrada retrasa el hito, no rompe un requisito. Ningún riesgo de este registro lleva Impacto 5, porque ninguno pone en peligro un requisito o una restricción declarados, y esa ausencia es una afirmación sobre el contenido del alcance.
+**Por qué R003, R004, R011 y R012 llevan Impacto 4 y no otro.** El Impacto 4 describe la fase que necesita una iteración que no tenía planificada, y no un requisito que deja de cumplirse: lo que se pierde es calendario de fase, no contenido del producto. Es la banda que se aplica cuando lo que se retrasa es el hito y el alcance declarado permanece intacto. Ningún riesgo de este registro lleva Impacto 5, porque ninguno pone en peligro un requisito o una restricción declarados, y esa ausencia es una afirmación sobre el contenido del alcance.
 
 **Esta sección no reproduce el número de iteraciones de ninguna fase.** La justificación de la escala describe la banda por lo que mide —calendario de fase frente al contenido del producto— y remite el total de iteraciones a su dueño, el roadmap del Iteration Plan, donde vive y donde cambia. Un total citado aquí envejecería cada vez que el plan ajuste su roadmap, y quien abriera esta sección para auditar la escala recibiría una cifra que el plan ya no sostiene.
 
@@ -47,17 +47,7 @@ La escala es la de **magnitud de riesgo de la línea base IARI** — la tabla de
 
 De los diez riesgos vigentes, **seis son Significant** —R001 exposición 9, R003 12, R004 12, R005 9, R009 9 y R011 12— y **cuatro son Moderate** —R002 6, R008 6, R010 8 y R012 8—; ninguno High y ninguno por debajo de Moderate. **Dos riesgos se han retirado** en esta fase con la sección que eliminó su causa. Las doce posiciones de la tabla se cuentan una a una contra las filas del registro y ninguna queda sin ubicar.
 
-Cinco de los seis Significant llevan la aceptación del stakeholder, que consta en «Risk Mitigation and Contingency»; **R009 y R011 no la llevan**, porque el equipo los evita y un riesgo que se evita no se acepta. Que su banda sea Significant y que no haya aceptación son dos hechos compatibles: la magnitud mide exposición, no estrategia.
-
-**R009 es el único del registro cuyo disparo la iteración observó y cuya exposición sigue viva.** El arnés de prueba no estaba en pie en Elaboration It-1: la rama de integración no registró ninguna ejecución de CI, no había proyecto bajo `tests/`, y el emisor OIDC de prueba y el directorio de prueba no existían en el árbol integrado. Su ficha se redacta sobre ese hecho y no sobre la previsión: la evitación no se produjo y la contingencia se aplicó. **La banda no se recalcula, y la razón es que describe lo que el riesgo sigue costando**: mientras el arnés no esté en pie en la iteración que corre, el incremento de la fase vuelve a no ser verificable, y eso es lo que probabilidad 3 × impacto 3 miden. Lo que cambia es el tiempo verbal de la ficha, no la exposición.
-
-**Qué decide cada banda, y por qué el recuento importa.** La magnitud decide dos cosas a la vez: si la aceptación la concede el stakeholder y cuánta exposición queda viva al cerrar la fase. Un recuento que no coincida con la tabla esconde una de las dos, así que se cuenta sobre la tabla y contra la escala reproducida, no de memoria.
-
-### Qué retira un riesgo, y qué no
-
-Un riesgo se retira **sólo** cuando un artefacto elimina su causa y ese artefacto se cita: el fichero, el resultado de la prueba o la sección que la eliminó. Ejercer un riesgo no lo retira — confrontarlo con un escenario lo convierte en un hecho conocido, que es distinto de que su causa deje de existir. Retirar tampoco es aceptar: un riesgo retirado sale de la exposición, uno aceptado sigue en ella con mitigación y contingencia. **Y un riesgo cuyo disparo ya se observó no se describe en futuro:** su ficha vale por lo que ocurrió, no por lo que se previó, y su contingencia se anota como aplicada.
-
-En esta fase el diseño eliminó la causa de **R006** y de **R007**, y el retiro cita la sección del Software Architecture Document que lo hace —su guía «Escritura, transacción y auditoría», regla 2, y su guía «Instantes y zonas horarias», reglas 1 a 3— más las dos clases de auditoría que el Design Model declara. R009, en cambio, se mantiene vigente y se redacta sobre su disparo observado. Los siete riesgos restantes siguen vigentes: ninguno tiene un artefacto que haya eliminado su causa, y el registro no declara retirado lo que sólo se ha nombrado.
+**De las seis Significant, cuatro llevan la aceptación de STK-001 —R001, R003, R004 y R005— y dos no la llevan ni la necesitan: R009 y R011**, porque el equipo los evita y un riesgo que se evita no se acepta. Que su banda sea Significant y que no haya aceptación son dos hechos compatibles: la magnitud mide exposición, no estrategia. La cuenta de aceptadas se hace sobre la estrategia de cada ficha y no sobre la banda, que es lo que impide que un recuento esconda una de las dos cosas que la magnitud decide.
 
 ```plantuml
 @startuml
@@ -113,7 +103,8 @@ class "Retiro de un riesgo" as RET {
   + retirar no es aceptar
 }
 
-class "Disparo observado de R009" as OBS {
+class "Disparo observado" as OBS {
+  + R009 y R011 en esta fase
   + la evitacion no se produjo
   + la contingencia se aplico
   + la ficha se reescribe sobre el hecho
@@ -127,6 +118,12 @@ class "Puerta humana CON-015\nvalidacion con los sistemas reales" as GATE {
   + si retrasa un hito : otra iteracion
 }
 
+class "Reparto vigente de las seis Significant" as REP {
+  + aceptadas : R001, R003, R004, R005
+  + evitadas : R009, R011
+  + una evitada no se acepta
+}
+
 RISK --> MAG : se clasifica como
 RISK --> AVOID : si la causa esta en el equipo
 RISK --> TRANSFER : si otro puede soportarla
@@ -136,6 +133,8 @@ AVOID ..> RET : evitar ejecutado puede retirar
 AVOID ..> OBS : si el disparo se cumple antes
 ACCEPT ..> RISK : Significant o High exigen la concesion del stakeholder
 GATE ..> RISK : se acota aqui, nunca en el plan
+REP ..> ACCEPT
+REP ..> AVOID
 
 note right of MAG
   La banda sale del producto probabilidad x impacto
@@ -145,10 +144,10 @@ note right of MAG
 end note
 
 note bottom of OBS
-  R009 es el caso: su evitacion nombraba la etapa del
-  Integrator en esta iteracion y esa etapa no levanto el
-  arnes. La ficha se reescribe sobre el hecho, y ninguna
-  magnitud se mueve: 3 x 3 = 9 sigue describiendolo.
+  R009 -el arnes- y R011 -una clave del ledger sin
+  item de plan- comparten forma: la evitacion se
+  nombro, no se produjo, y la contingencia se aplico.
+  La ficha lo dice en presente y la banda no se mueve.
 end note
 
 note bottom of RET
@@ -158,6 +157,12 @@ note bottom of RET
 end note
 @enduml
 ```
+
+### Qué retira un riesgo, y qué no
+
+Un riesgo se retira **sólo** cuando un artefacto elimina su causa y ese artefacto se cita: el fichero, el resultado de la prueba o la sección que la eliminó. Ejercer un riesgo no lo retira — confrontarlo con un escenario lo convierte en un hecho conocido, que es distinto de que su causa deje de existir. Retirar tampoco es aceptar: un riesgo retirado sale de la exposición, uno aceptado sigue en ella con mitigación y contingencia. **Y un riesgo cuyo disparo ya se observó no se describe en futuro:** su ficha vale por lo que ocurrió, no por lo que se previó, y su contingencia se anota como aplicada.
+
+En esta fase el diseño eliminó la causa de **R006** y de **R007**, y el retiro cita la sección del Software Architecture Document que lo hace —su guía «Escritura, transacción y auditoría», regla 2, y su guía «Instantes y zonas horarias», reglas 1 a 3— más las dos clases de auditoría que el Design Model declara. **R009 y R011**, en cambio, se mantienen vigentes y se redactan sobre su disparo observado. Los ocho riesgos restantes siguen vigentes: ninguno tiene un artefacto que haya eliminado su causa, y el registro no declara retirado lo que sólo se ha nombrado.
 
 ## Risk Register
 | ID | Riesgo | Origen | P | I | Exposición | Magnitud | Estrategia | Propietario |
