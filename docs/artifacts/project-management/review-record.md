@@ -9,17 +9,19 @@
 - **Milestone Target:** LCA — no alcanzado; esta lente no declara cerrado ningún hito ni ninguna iteración
 
 ### Business Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-- **Phase:** Inception
-- **Status:** Revisión de hito LCO emitida desde la lente de negocio — veredicto BR-OK-INACTIVE; este documento no declara cerrado ningún hito ni ninguna iteración
-- **Milestone Target:** LCO — no alcanzado; el veredicto del hito lo emite el ReviewCoordinator
-- **Iteración y ciclo:** Inception, iteración 4, ciclo 1
-- **Lente:** Business Reviewer — aplicabilidad de Business Modeling y, si aplica, auditoría de sus artefactos
-- **Tipo de revisión:** Lifecycle Milestone Review (LCO) por el criterio de aplicabilidad de disciplina
-- **Hallazgos de esta lente en esta iteración:** 0 Critical, 0 Major, 0 Minor, 0 Info — la observación `Info` de la iteración 3 cerrada con su evento de resolución
+- **Phase:** Elaboración
+- **Status:** Revisión de hito LCA emitida desde la lente de negocio — veredicto **BR-OK-INACTIVE**; 0 Critical, 0 Major, 0 Minor, 0 Info en esta iteración
+- **Milestone Target:** LCA — no alcanzado; esta lente no declara cerrado ningún hito ni ninguna iteración
+- **Iteración y ciclo:** Elaboración, iteración 1, ciclo 1
+- **Lente:** Business Reviewer — aplicabilidad de Business Modeling y, cuando aplica, auditoría de sus artefactos
+- **Tipo de revisión:** Lifecycle Milestone Review (LCA) por el criterio de aplicabilidad de disciplina
+- **Artefactos revisados:** Development Case, Vision, Use-Case Model, Supplementary Specification, Glossary (no existente, disparador §5.2 no cumplido)
+- **Clasificación leída del registro, no de la prosa:** `isBusinessProcessLed = false`, reevaluada por el Process Engineer al abrir Elaboración
+- **Ledger de esta lente:** una sola clave emitida en cuatro iteraciones de Inception — `Development Case#F1`, Info, con evento de resolución. Ninguna abierta
 
 ### Management Reviewer lens
 <!-- review: Inception I4 -->
