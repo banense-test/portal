@@ -481,7 +481,7 @@ Tres hechos del árbol integrado, comprobados en esta pasada y no heredados de u
 
 | Hecho | Cómo se comprueba | Qué consecuencia tiene para la prueba |
 |---|---|---|
-| El trabajo `Pruebas` de la CI ya no informa de éxito sin ejecutar prueba: la rama de cero proyectos falla con `exit 1` y el trabajo recorre los proyectos de `tests/` con `dotnet test` | Lectura de `.github/workflows/ci.yml`, trabajo `pruebas` | La señal de integridad del build ya distingue «las pruebas pasan» de «no hay pruebas». Es la corrección de `Issue #3` y es lo que el criterio E2 pide de la CI |
+| El trabajo `Pruebas` de la CI ya no informa de éxito sin ejecutar prueba: la rama de cero proyectos falla con `exit 1` y el trabajo recorre los proyectos de `tests/` con `dotnet test` | Lectura de `.github/workflows/ci.yml`, trabajo `pruebas` | La señal de integridad del build ya distingue «las pruebas pasan» de «no hay pruebas»: es la condición que `Issue #3` fija y lo que el criterio E2 pide de la CI |
 | Existe un proyecto de prueba en `tests/Portal.Harness` que la CI ejecuta, con `IsTestProject` declarado y los paquetes de xunit, Test SDK y runner | Lectura de `tests/Portal.Harness/Portal.Harness.csproj`: **no declara ninguna referencia de proyecto** | El proyecto compila y se ejecuta; no alcanza ningún módulo del producto, así que ningún escenario de UC-001, UC-003 ni UC-009 puede ejercerse a través de él. Su verde acredita que el arnés se ejecuta, no que algo del portal se haya probado |
 | `tests/Portal.Tests` —el proyecto que referencia los módulos del producto— no existe en el árbol | Consulta del fichero en la rama por defecto: el repositorio no tiene nada en esa ruta | Es la pieza que `Issue #5` nombra y sin ella `AC-005` no es ejecutable aunque el árbol compile y la CI esté en verde |
 
@@ -507,7 +507,7 @@ state "UC-001 Fichar entrada y salida" as UC1 {
   SinProyectoQueAlcance : no referencia Portal.Clockings
   SinProyectoQueAlcance --> BloqueadoEscenario
   BloqueadoEscenario : AC-005 no evaluable
-  BloqueadoEscenario : Issue #5 sin cerrar
+  BloqueadoEscenario : sin proyecto que alcance el producto
 }
 
 state "UC-003 Buscar companeros" as UC3 {
