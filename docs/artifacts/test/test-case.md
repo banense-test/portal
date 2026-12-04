@@ -1,0 +1,725 @@
+## Document Control
+- **Phase:** Elaboración
+- **Status:** Catálogo de Elaboración iteración 1 — 55 casos de prueba (TC-001 a TC-055) que cubren los diez casos de uso y las tres dimensiones con umbral declarado; 44 ejecutables contra los sustitutos y 11 bloqueados por la pieza de arnés que cada uno nombra
+- **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
+- **Familias de identificador:** `TC-NNN` la asigna este documento. `UC-NNN`, `ACL-NNN`, `CLS-NNN`, `INT-NNN` y `SEQ-NNN` se citan del Use-Case Model y del Design Model; `COMP-NNN` del Software Architecture Document; `SS-*` de la Supplementary Specification; `FR-`, `NFR-`, `CON-`, `AC-`, `R` del Work Order y del Risk List. Ninguna se renumera
+- **Alcance de esta iteración:** los casos de UC-001, UC-003 y UC-009 —los tres arquitectónicamente significativos que el Iteration Plan ejecuta— llevan procedimiento detallado con sus puntos de observación. Los de los otros siete casos de uso quedan diseñados y guionizables, con su iteración de ejecución nombrada en el catálogo
+
+## Test Scope
+[OMITTED: Test Plan — disparador §5.2 no cumplido. La condición es entrega formal, auditoría regulatoria o reporte contractual de pruebas, y ninguna se cumple: NFR-003 exige trazabilidad de auditoría de las acciones del portal, no del proceso de prueba. El alcance de prueba de la iteración lo fija el Iteration Plan (ítems 15 a 17) y el resultado lo informa el Test Evaluation Summary, que es CORE]
+
+### Qué verifica este catálogo, y qué no
+
+**Verifica** que cada rama del diagrama de actividad de los diez casos de uso del Use-Case Model tiene al menos un caso de prueba, incluidos los desenlaces que no son errores —un mes sin fichajes, un directorio con un atributo vacío, un reintento que devuelve la marca ya guardada—. Cada caso enuncia la falla plausible que intenta demostrar: el catálogo es adversarial por construcción, y un caso sin falla nombrada no entra.
+
+**No verifica** el producto terminado. De los cinco criterios de aceptación, tres se ejercen aquí contra los sustitutos y se verifican por completo con personas reales en el PR; AC-002 se ejecuta por primera vez en Construction It-1, cuando UC-005 tenga pantalla. El catálogo no declara cumplido ningún criterio de aceptación: declara qué caso lo ejerce y con qué evidencia, y el veredicto es del Test Evaluation Summary.
+
+**No fija umbrales nuevos.** Los cuatro umbrales que usa —3 s de carga, 1 s de fichar, 10 s de localizar el dato, y el techo de 5 minutos del reintento— son los que declaran NFR-001, AC-003 y CON-022. Donde el requisito no declara cifra —la exportación (SS-P-04), la capa visual (SS-U-15)— el caso lo dice y no hereda un umbral de otro requisito.
+
+### La falla que cada caso busca, y las cinco que no se ven en pantalla
+
+El criterio de este catálogo es que un caso de prueba se diseña contra una falla concreta, no contra la confirmación de que el camino feliz funciona. Cinco de esas fallas son silenciosas: el sistema parece correcto en las cinco y el defecto solo aparece contando filas, comparando dos instantes o leyendo dos pantallas juntas.
+
+```plantuml
+@startuml
+title Cobertura adversarial — las fallas silenciosas que este catalogo existe para demostrar, y el caso que las demuestra
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam classBackgroundColor #F5F5F5
+
+package "Fallas que no se ven en pantalla" {
+  class "Una marca duplicada no se ve:\nla pantalla confirma una sola vez" as S1 <<silencio>>
+  class "Una hora de reconexion parece\nuna hora valida" as S2 <<silencio>>
+  class "Un hueco por techo agotado parece\nun dia sin fichar" as S3 <<silencio>>
+  class "Un directorio vacio y un AD caido\nse ven igual" as S4 <<silencio>>
+  class "Un registro de auditoria de mas\nno rompe ninguna pantalla" as S5 <<silencio>>
+}
+
+package "Casos que las demuestran" {
+  class "TC-005 mismo POST repetido,\nuna sola marca" as C1
+  class "TC-004 reloj desviado,\nsello del clic conservado" as C2
+  class "TC-007 corte de mas de 5 min,\nninguna marca inventada" as C3
+  class "TC-016 AD sin respuesta contra\nTC-018 sin coincidencias" as C4
+  class "TC-009 el fichaje no escribe rastro\ncontra TC-027 la categoria si" as C5
+}
+
+package "Y las que si se ven, pero se confirman por error" {
+  class "TC-023 rastro que falla sin\nrevertir la marca" as C6
+  class "TC-047 dos marcas de la hora\nrepetida de octubre" as C7
+  class "TC-019 nada cacheado en el cliente" as C8
+  class "TC-026 operacion de RRHH desde\nnivel de empleado" as C9
+}
+
+S1 --> C1
+S2 --> C2
+S3 --> C3
+S4 --> C4
+S5 --> C5
+C6 --> S1 : atomicidad
+C7 --> S2 : ambiguedad
+C8 --> S4 : cache que disfraza
+C9 --> S5 : privilegio
+
+note bottom of C4
+  Este par es una sola prueba en dos casos: si los dos
+  estados comparten texto o apariencia, el actor lee
+  «no hay companeros» cuando lo que ocurre es que AD
+  no responde (SS-U-13).
+end note
+
+note bottom of C5
+  El par va junto a proposito. Un molde unico de
+  auditoria hace fallar el primero o el segundo, y
+  ninguno de los dos falla en la pantalla (R006).
+end note
+@enduml
+```
+
+### El puente de caso de uso a caso de prueba
+
+```plantuml
+@startuml
+title Del escenario de caso de uso al caso de prueba ejecutable — el puente UC a TC (Elaboration It-1)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+|Test Designer|
+start
+:Leer la especificacion del caso de uso\ny quedarse con cada rama del diagrama\nde actividad, no solo con el camino feliz;
+:Por cada rama, enunciar la falla plausible\nque el caso intenta demostrar;
+note right
+  Un caso sin falla plausible en mente es una
+  confirmacion, no una prueba. El criterio de
+  este catalogo es adversarial.
+end note
+if (la rama es una excepcion silenciosa?) then (si)
+  :Escribir un caso aparte para ella;
+  note right
+    Silenciosas: marca duplicada, hora de
+    reconexion que parece valida, hueco por
+    techo agotado que parece dia sin fichar,
+    lista vacia que parece directorio vacio.
+  end note
+else (no)
+endif
+:Asignar TC-NNN y fijar precondicion, dato\nde entrada, resultado esperado y criterio\nde paso y de fallo;
+if (el resultado esperado es observable sin\nleer el codigo?) then (no)
+  :Reescribir el criterio sobre el punto\nde interfaz observable;
+else (si)
+endif
+:Declarar el punto de costura que el caso necesita\n(interfaz INT-NNN, pagina, CSV, rastro);
+if (existe hoy el punto de costura?) then (si)
+  :Marcar el caso ejecutable en esta iteracion;
+else (no)
+  :Marcar el caso BLOQUEADO y nombrar\nla pieza que falta y su dueno;
+endif
+:Registrar el TC-NNN en el catalogo;
+:Registrar la arista Tests hacia cada UC-NNN\no NFR-NNN que verifica;
+stop
+|Tester|
+start
+:Tomar los casos marcados ejecutables;
+:Guionizarlos en Portal.Tests;
+:Ejecutarlos contra los sustitutos;
+stop
+@enduml
+```
+
+### Arquitectura de automatización — arnés, sustitutos y dobles
+
+```plantuml
+@startuml
+title Arquitectura de automatizacion de la prueba — arnes, sustitutos y dobles (R009, CON-014)
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+
+package "Prueba — Portal.Tests, un proyecto por subsistema que la CI ejecuta" {
+  component "Portal.Tests.Fichajes" as T_FIC
+  component "Portal.Tests.Directorio" as T_DIR
+  component "Portal.Tests.Noticias" as T_NEWS
+  component "Portal.Tests.Auditoria" as T_AUD
+  component "Portal.Tests.Identidad" as T_IDENT
+  component "Dobles de prueba\nenviador falso de la cola de reintento,\nreloj fijo, lector de instantes" as DOBLES
+}
+
+package "Sustitutos que el equipo controla (CON-014)" {
+  component "Emisor OIDC de prueba\nissuer, client id y secret de marcador" as STUB_OIDC
+  component "Directorio de prueba LDAP\ncon puesto y extension vacios" as STUB_LDAP
+  database "PostgreSQL de prueba\nun esquema, transaccion por caso" as DB
+}
+
+package "Bajo prueba — los subsistemas del Software Architecture Document" {
+  component "COMP-002 Frontera de Identidad" as C2
+  component "COMP-003 Proyeccion del Directorio" as C3
+  component "COMP-004 Registro de Fichajes" as C4
+  component "COMP-005 Gestion Editorial de Noticias" as C5
+  component "COMP-006 Rastro de Auditoria" as C6
+  component "COMP-001 Portal Web\npagina de fichaje y su script" as C1
+}
+
+T_IDENT --> C2
+T_DIR --> C3
+T_FIC --> C4
+T_NEWS --> C5
+T_AUD --> C6
+T_FIC --> C1 : cola de reintento\ndel script de la pagina
+DOBLES --> T_FIC
+C2 --> STUB_OIDC
+C3 --> STUB_LDAP
+C4 --> DB
+C5 --> DB
+C6 --> DB
+
+note right of STUB_LDAP
+  Los huecos de puesto y extension se
+  construyen en el sustituto, no se
+  esperan del AD real (R001).
+end note
+
+note bottom of DOBLES
+  La cola de reintento necesita un enviador
+  sustituible para probarse sin red. Si ese
+  punto de costura no existe en el codigo
+  entregado, los casos de AC-005 no son
+  ejecutables: es el hallazgo F5 del
+  Implementation Model.
+end note
+@enduml
+```
+
+**La pieza que hoy falta no es la prueba: es el punto de costura.** Once casos de este catálogo dependen de la cola de reintento del fichaje, y el hallazgo `Implementation Model#F5` registra que esa cola vive dentro de `Fichajes.cshtml` y no tiene prueba, y que `CLS-008` —la clase cuya firma el Design Model declara para poder probarla con un enviador falso— no existe en el árbol entregado. Mientras siga así, los casos de AC-005 se diseñan, se guionizan y se declaran bloqueados; no se sustituyen por una lectura del código, que es exactamente lo que `SS-R-09` prohíbe.
+
+### Ciclo de vida de un caso de prueba
+
+```plantuml
+@startuml
+title Ciclo de vida de un caso de prueba — del diseno al veredicto, y quien cierra cada transicion
+
+hide empty description
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+skinparam state {
+  BackgroundColor #F5F5F5
+  BorderColor #666666
+}
+
+[*] --> Disenado : el Test Designer lo escribe con precondicion,\ndato, salida esperada y criterio de paso
+Disenado : vive en el catalogo del Test Case, con su TC-NNN
+Disenado --> Guionizado : el Tester lo implementa en Portal.Tests\ny la CI del proyecto lo ejecuta
+Disenado --> Bloqueado : falta el arnes, el sustituto\no el punto de costura que el caso necesita
+Guionizado --> Ejecutado : corre contra los sustitutos
+Ejecutado --> Pasa : el resultado observado es el esperado
+Ejecutado --> Falla : el resultado difiere del esperado
+Bloqueado --> Guionizado : la pieza que faltaba existe
+Falla --> EnVerificacion : el dueno entrega el cambio\ncon la CI en verde
+EnVerificacion --> Pasa : el Tester reproduce el escenario y pasa
+EnVerificacion --> Falla : el escenario sigue fallando
+Pasa --> Reabierto : la regresion lo vuelve a poner en rojo
+Reabierto --> EnVerificacion : se retoma el mismo caso
+Pasa --> [*] : el conjunto queda en verde al cerrar la fase
+
+note right of Disenado
+  Un caso que se queda aqui al cerrar la fase
+  no es un caso: es una intencion. El catalogo
+  nombra la pieza que falta y su dueno.
+end note
+
+note bottom of Falla
+  El defecto se registra en el registro de
+  issues del SCM con nature:defect. Este
+  catalogo no lleva una segunda cuenta.
+end note
+
+note bottom of EnVerificacion
+  Cierra el Tester que reproduce el escenario,
+  no quien implemento el cambio.
+end note
+@enduml
+```
+
+### Escenarios obligatorios y su aterrizaje en el catálogo
+
+El Development Case fija cuatro escenarios obligatorios en toda iteración de Elaboration. Cada uno aterriza en casos concretos; ninguno se cumple «en conjunto».
+
+| Escenario obligatorio | Origen | Casos que lo cumplen |
+|---|---|---|
+| Corte de red con reintento hasta cinco minutos, marca del cliente y rechazo de duplicados | AC-005, CON-021, CON-022, FR-011 | TC-004, TC-005, TC-006, TC-007, TC-008 — las cuatro propiedades de `SS-R-09` en casos separados |
+| Primer uso sin formación previa | AC-004, R002, `SS-U-10` | TC-055, TC-036 |
+| Medición de los dos umbrales de NFR-001 | NFR-001, `SS-P-05`, `SS-P-06` | TC-003 (carga), TC-010 (fichar), TC-021 (AC-003) |
+| Noche del cambio de hora de octubre con dos marcas en la hora repetida | R007, `SS-A-04` | TC-047 |
+
+**Las cuatro propiedades de AC-005 no comparten caso, y la razón es que tres de ellas fallan en silencio.** Un solo escenario que ejerciese pérdida, hora, duplicado y conflicto devolvería un rojo sin decir cuál se rompió, y las tres que no se ven en pantalla son precisamente las que más tardan en descubrirse.
+
+## Test Case Catalog
+Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa. La columna «Estado» dice si el caso es ejecutable en esta iteración o qué pieza lo bloquea y de quién es.
+
+**Columnas del catálogo.** `Falla que busca` es la razón de existir del caso. `Observa en` es el punto de interfaz o artefacto donde el resultado es visible sin leer el código: `INT-NNN` para una frontera del Design Model, `CSV` para el fichero descargado, `BD` para una fila contada en la base de prueba, `UI` para lo que la página muestra.
+
+### UC-001 Fichar Entrada/Salida — TC-001 a TC-011
+
+El caso de uso con más ramas del modelo y el único con umbral de tiempo propio. La tabla de estados del storyboard SB-01 nombra siete estados visibles; cada transición entre ellos tiene su caso, incluidas las que el camino feliz no visita.
+
+| TC | Escenario que verifica | Falla que busca | Precondición | Datos | Resultado esperado — criterio de paso | Observa en | Estado |
+|---|---|---|---|---|---|---|---|
+| TC-001 | `FR-001` — entrada con red disponible: botón único, sello, confirmación | Que la página ofrezca dos botones a la vez, o confirme sin registrar | Sesión OIDC de nivel empleado; sin fichaje hoy | `ID-01` | La página muestra un solo botón «Fichar Entrada»; al pulsarlo queda **una** marca de entrada y la confirmación muestra la misma hora que la marca | UI + INT-002 + BD | Ejecutable |
+| TC-002 | `FR-001` — salida y jornada cerrada | Que tras la salida el botón de entrada vuelva a ofrecerse el mismo día | Entrada sellada hoy | `ID-01` | El botón pasa a «Fichar Salida»; tras la salida la jornada queda cerrada y no se ofrece un segundo fichaje en el día | UI + INT-002 | Ejecutable |
+| TC-003 | `NFR-001` — carga de la página principal | Que la medición se haga contra la respuesta de la API, o contra un entorno que no es el corporativo | Portal alcanzable; navegador corporativo | `SS-P-05` | De `navigationStart` a `load`, **menos de 3 s**, medido en el cliente y contra los sustitutos | UI, medición en cliente | Ejecutable |
+| TC-004 | `CON-021`, `SS-R-05` — reloj de cliente desviado | Que el servidor selle la recepción y la marca quede con una hora que no es la del clic | Reloj del cliente adelantado 12 min | `CLK-01` | La marca lleva la hora **del clic** (desviada +12 min respecto al servidor), idéntica antes y después del reintento; queda una sola marca | BD + INT-002 | Ejecutable |
+| TC-005 | `FR-011`, `SS-R-04` — mismo POST repetido con la misma clave | Que el reintento cree una segunda marca: la pantalla confirma una sola vez y el duplicado no se ve | Red cortada; pulsación pendiente en la cola | `NET-01` | Tras el reintento y tras repetir el POST con la misma clave, la base contiene **exactamente una** fila para esa clave; la segunda respuesta devuelve la marca existente como éxito, no como error | BD + INT-002 | **Bloqueado** — falta el enviador sustituible de la cola (`Implementation Model#F5`); dueño: Implementer |
+| TC-006 | `AC-005` propiedades 1 y 2 — la marca no se pierde y lleva la hora del clic | Que la marca se pierda en el corte, o se selle al recuperar la red | Red cortada 4 min con la pulsación ya sellada | `NET-01` | Restablecida la red dentro de los 5 min, la marca existe y su instante es el del clic, no el de la reconexión | BD + INT-002 | **Bloqueado** — misma pieza que TC-005 |
+| TC-007 | `CON-022`, `SS-R-10` — techo agotado | Que el portal invente la marca «por cortesía» o selle la recepción tardía | Red cortada más de 5 min | `NET-02` | El reintento cesa a los 5 min; el actor lee que comunique el fichaje a RRHH; **no se escribe ninguna marca** y el día queda incompleto hasta UC-009 | BD + UI | **Bloqueado** — misma pieza que TC-005 |
+| TC-008 | `FR-011` — red intermitente dentro de la ventana | Que la cola pierda la pulsación en el segundo corte, o acumule marcas | Tres cortes de 40 s en la ventana de 5 min | `NET-03` | Sigue habiendo una sola marca, con el instante del clic original | BD | **Bloqueado** — misma pieza que TC-005 |
+| TC-009 | `SS-F-08` — el fichaje **no** produce registro de auditoría | Que alguien añada una fila de rastro por pulsación, contradecir NFR-003 y meter una segunda escritura en la ruta de 1 s | Base con el rastro vacío para ese empleado | `ID-01` | Tras TC-001, TC-002 y el reintento de TC-006, el número de filas de `COMP-006` para ese empleado es **cero** | INT-005 + BD | Ejecutable |
+| TC-010 | `NFR-001`, `SS-P-02`, `SS-P-06` — operación de fichar | Que se mida el régimen de reintento contra el umbral de 1 s y se declare fallado lo que CON-022 ordenó | Red disponible | `SS-P-06` | De la pulsación a la confirmación renderizada, **menos de 1 s**; el régimen de reintento queda expresamente **fuera** de esta medición | UI, medición en cliente | Ejecutable |
+| TC-011 | `FR-001`, `FR-011` — clave por pulsación, no por sesión ni por día | Que dos actos distintos del mismo empleado colapsen en uno por compartir clave | Jornada cerrada (TC-002) | `ID-01` | Dos pulsaciones distintas producen **dos** marcas con claves distintas e instantes distintos; el reintento de una de ellas sigue produciendo una sola | BD | Ejecutable |
+
+**Procedimiento y puntos de observación de la familia AC-005.** La secuencia del corte, el reintento y el POST repetido, con las tres observaciones que no se ven en pantalla.
+
+```plantuml
+@startuml
+title TC-005 y TC-006 — donde observa el caso de prueba en el corte de red y el reintento (AC-005, SS-R-04, SS-R-05, CON-022)
+
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 150
+
+actor "Empleado\n(actor de prueba)" as E
+participant "Pagina de fichaje\nCOMP-001" as P
+participant "Cola de reintento\nen localStorage" as Q
+participant "Registro de Fichajes\nCOMP-004" as F
+database "PostgreSQL de prueba" as DB
+participant "Rastro de Auditoria\nCOMP-006" as AUD
+
+E -> P : 1. pulsa «Fichar Entrada» con la red cortada
+activate P
+P -> P : 2. sella el instante del clic
+note right
+  [OBS-A] La hora sellada se lee aqui y se
+  conserva: es la que debe acabar en la marca.
+  Un caso que solo mire la marca final no
+  distingue un sello del clic de un sello
+  de la recepcion.
+end note
+P -> Q : 3. guarda pulsacion + clave + instante
+activate Q
+P --> E : 4. aviso de reintento en curso
+deactivate P
+
+... pasan 3 minutos, se restablece la red ...
+
+Q -> F : 5. POST con la MISMA clave y el MISMO instante
+deactivate Q
+activate F
+F -> DB : 6. INSERT de una sola marca
+DB --> F : 7. clave aceptada
+F --> P : 8. marca creada
+deactivate F
+P --> E : 9. confirmacion con la hora del clic
+
+... el doble de prueba repite el POST con la misma clave ...
+
+P -> F : 10. POST repetido, misma clave
+activate F
+F -> DB : 11. INSERT ... ON CONFLICT
+DB --> F : 12. conflicto: la clave ya existe
+F --> P : 13. devuelve la marca ya guardada
+deactivate F
+note right
+  [OBS-B] Tras el paso 13 se cuenta en la base:
+  exactamente UNA fila para esa clave. La
+  pantalla confirma una sola vez en los dos
+  casos, asi que el duplicado solo se ve
+  contando, no mirando.
+end note
+
+P -> AUD : 14. (no debe ocurrir) escritura de rastro
+note right
+  [OBS-C] Se comprueba la ausencia: cero filas
+  nuevas en COMP-006 por esta pulsacion. Es la
+  observacion que separa TC-009 de TC-023.
+end note
+@enduml
+```
+
+### UC-004 Consultar Fichajes — TC-012 a TC-015
+
+Un caso de uso con dos escenarios y ninguna escritura. Los cuatro casos comprueban la acotación, que es lo único que distingue a los dos actores, y la ausencia de escritura.
+
+| TC | Escenario que verifica | Falla que busca | Precondición | Datos | Resultado esperado — criterio de paso | Observa en | Estado |
+|---|---|---|---|---|---|---|---|
+| TC-012 | `FR-001` escenario 1 — el empleado ve su mes en curso | Que el histórico abra meses anteriores, o que muestre los fichajes de otro | Sesión de nivel empleado con marcas en dos meses | `ID-01` | Se ven solo las marcas del mes en curso del propio empleado, en orden de fecha descendente, cada día con entrada, salida, horas y estado | UI + INT-002 | Ejecutable |
+| TC-013 | `SS-F-02` — un empleado pide el histórico de un compañero | Que la acotación por dueño esté solo en la página y no en el dominio | Sesión de nivel empleado | `ID-01` | La petición se rechaza aunque se construya a mano; no se devuelve ninguna marca ajena | INT-002 + UI | Ejecutable |
+| TC-014 | `FR-001` escenario 2 — RRHH ve los fichajes de cualquiera | Que RRHH herede la acotación del empleado y solo vea los suyos | Sesión de nivel RRHH | `ID-02` | RRHH obtiene las marcas del empleado y del periodo que pide, con los mismos estados de día | UI + INT-002 | Ejecutable |
+| TC-015 | `UC-004` postcondición de fallo — empleado que no se resuelve en AD | Que el portal presente un histórico vacío como si el empleado no hubiera fichado | Sesión de nivel RRHH; identificador ausente de AD | `DIR-01`, id inexistente | Se informa de que no hay tal empleado; **no** se presenta una lista vacía | UI | Ejecutable |
+
+**Los estados del día se verifican sobre la tabla de la Supplementary Specification y no sobre una invención.** Completo, en progreso y corregido son los tres que `SS-F-08` y la sección «Estados del fichaje en el histórico» declaran: TC-012 y TC-014 los cubren, y TC-024 es el que produce el tercero. El cuarto estado que la pregunta fuera de ciclo dejaría abierto no se prueba, porque no está decidido.
+
+### UC-003 Buscar Compañeros en el Directorio — TC-016 a TC-022
+
+El caso de uso que ejerce R001 y donde dos estados vacíos distintos se parecen peligrosamente. El criterio de aceptación AC-003 se mide aquí contra el directorio sustituto.
+
+| TC | Escenario que verifica | Falla que busca | Precondición | Datos | Resultado esperado — criterio de paso | Observa en | Estado |
+|---|---|---|---|---|---|---|---|
+| TC-016 | `SS-R-03` — AD no responde | Que el directorio devuelva lista vacía y el actor lea «no hay compañeros» | Directorio sustituto detenido | — | Se informa de que el directorio no está disponible; **no** se devuelve una lista vacía ni se presenta como resultado de la búsqueda | UI + INT-004 | Ejecutable |
+| TC-017 | `FR-009`, `SS-U-08`, `R001` — atributos vacíos en AD | Que el portal invente un valor, oculte al compañero o rompa la ficha | Directorio con entradas incompletas | `DIR-02`, `DIR-03`, `DIR-04` | Los tres compañeros aparecen; puesto y/o extensión se muestran **vacíos**, sin valor inventado y sin que la fila desaparezca | UI + INT-004 | Ejecutable |
+| TC-018 | `SS-U-13` — criterio sin coincidencias | Que «sin coincidencias» y «sin red» compartan texto o apariencia | Directorio en pie | Criterio que no casa | Se muestra «ningún compañero coincide», con la salida de cambiar el criterio; el texto y la acción **difieren** de los de TC-016 y TC-022 | UI | Ejecutable |
+| TC-019 | `SS-D-09`, `FR-012` — nada se guarda en el cliente | Que una caché de directorio o de noticias «para que vaya más rápido» disfrace el estado de TC-016 | Navegador con el almacenamiento inspeccionable | — | Tras navegar por directorio y noticias, el almacenamiento del cliente contiene **solo** la pulsación pendiente de fichaje (`SS-I-05`) y nada más; con el directorio detenido se sigue viendo TC-016 y no una lista cacheada | Almacenamiento del cliente + UI | Ejecutable |
+| TC-020 | `FR-009` — los tres criterios declarados, más el cuarto control del diseño | Que el filtro por categoría se implemente como un atributo más proyectado de AD | Directorio con datos variados | `DIR-01`, `DIR-05`, `DIR-06` | Nombre, departamento y oficina filtran correctamente; el filtro por categoría (`CON-019`) filtra sobre el campo que el portal posee y no requiere leer un atributo nuevo de AD | UI + INT-004 | Ejecutable |
+| TC-021 | `AC-003`, `SS-P-03` — localizar el dato en menos de 10 s | Que la medición la haga alguien que ya conoce la pantalla, o sobre el camino más corto | Directorio en pie; observador que no interviene | `DIR-01` | Del acceso al directorio al teléfono o email leído, **menos de 10 s**, cronometrado | UI, cronómetro | Ejecutable |
+| TC-022 | `FR-012`, `SS-U-07` — sin red en el directorio | Que el aviso de sin conexión no exista y el actor concluya que no hay compañeros | Red cortada | — | Se muestra el aviso de «sin conexión» antes de que el actor concluya que no hay datos | UI | Ejecutable |
+
+**TC-016, TC-018 y TC-022 son un solo requisito en tres casos, y se ejecutan juntos.** `SS-U-13` existe porque los tres estados vacíos del directorio se leen mal cuando comparten apariencia: el actor que lee «no hay compañeros» cuando AD no responde busca el teléfono por otra vía, y AC-003 falla por una razón que no está en la pantalla. Un caso que verifique solo uno de los tres no prueba la distinción.
+
+### UC-009 Corregir o Insertar un Fichaje — TC-023 a TC-027
+
+La única ruta del portal que escribe marca y rastro en la misma transacción. Los cinco casos separan las dos escrituras atómicas del rechazo sin motivo y del molde de auditoría indebido.
+
+| TC | Escenario que verifica | Falla que busca | Precondición | Datos | Resultado esperado — criterio de paso | Observa en | Estado |
+|---|---|---|---|---|---|---|---|
+| TC-023 | `SS-R-08` — atomicidad de acción y rastro | Que el rastro falle y la marca quede confirmada: un rastro a medias no es un rastro | Sesión RRHH; día con salida ausente; fallo forzado en `COMP-006` | `ID-02` | La operación se rechaza y **no queda marca**: la transacción revierte entera. Ninguna fila nueva en la marca ni en el rastro | INT-002 + INT-005 + BD | Ejecutable |
+| TC-024 | `FR-003`, `NFR-003` — corrección con valor anterior y motivo | Que se sobrescriba la marca sin dejar el valor anterior, o que el rastro no lleve autor ni instante del acto | Sesión RRHH; marca de salida de las 16:52 | `ID-02`, `CAL-01` | La marca queda en el valor corregido y se escribe **un** registro con autor, instante del acto, valor anterior (16:52) y motivo en texto libre; el día pasa a estado «corregido» en TC-014 | INT-005 + BD + UI | Ejecutable |
+| TC-025 | `UC-009` postcondición de fallo — sin motivo | Que el motivo sea opcional en la práctica y el rastro quede sin él | Sesión RRHH; motivo vacío | `ID-02` | La operación se rechaza; **no** se escribe marca ni rastro. Con un empleado que no se resuelve en AD, el mismo resultado | INT-002 + BD | Ejecutable |
+| TC-026 | `SS-F-02` — un empleado intenta corregir su propio fichaje | Que el control esté solo en la página: `FR-003` dice que el empleado se lo pide a RRHH | Sesión de nivel empleado | `ID-01` | La petición se rechaza en el dominio aunque se construya a mano; no se escribe nada | INT-002 + BD | Ejecutable |
+| TC-027 | `NFR-003`, `R006` — los dos moldes de auditoría no se cruzan | Que un molde único añada valor anterior y motivo donde no tocan, o los omita en la única ruta que los exige | Las cinco rutas auditadas ejecutadas: TC-024, TC-033, TC-037, TC-040, TC-048 | `ID-02` | Los registros de publicar, editar, despublicar y cambiar la categoría llevan autor e instante y **ningún** campo de valor anterior ni de motivo; solo el de TC-024 los lleva | INT-005 + BD | Ejecutable |
+
+**Por qué TC-027 se ejecuta después de los otros cuatro y no antes.** El molde único no se detecta leyendo la firma de una operación: se detecta comparando las filas que producen las cinco rutas auditadas. Un caso que solo mirase la corrección pasaría con un molde único que además rellenara motivo al publicar una noticia, y `NFR-003` prohíbe exactamente eso.
+
+### UC-002 Leer Noticias — TC-028 a TC-032
+
+| TC | Escenario que verifica | Falla que busca | Precondición | Datos | Resultado esperado — criterio de paso | Observa en | Estado |
+|---|---|---|---|---|---|---|---|
+| TC-028 | `FR-004` — lista ordenada por fecha, sin archivo | Que se añada paginación histórica o pantalla de archivo que el alcance excluye | Noticias publicadas en fechas distintas | `CAL-01` | Lista por fecha descendente, sin paginación ni archivo: la lista más el filtro es toda la navegación | UI + INT-003 | Ejecutable |
+| TC-029 | `FR-004` — filtro por las cuatro categorías | Que una categoría del catálogo no filtre, o que el filtro se aplique en el cliente sobre todo el contenido | Noticias en las cuatro categorías | `CAL-01` | Cada una de las cuatro devuelve solo sus noticias; «Todas» devuelve todas | UI + INT-003 | Ejecutable |
+| TC-030 | `FR-004`, `FR-008`, `SS-U-09` — banner y su ausencia | Que sin destacada el banner quede como hueco, o que aparezca una noticia elegida por el portal | Un conjunto con destacada y otro sin ninguna | `CAL-01` | Con destacada, el banner muestra esa y ninguna otra; sin ninguna marcada, **no aparece banner** y la lista sigue completa | UI + INT-003 | Ejecutable |
+| TC-031 | `SS-U-13`, `FR-012` — sin red frente a sin noticias | Que los dos estados vacíos compartan apariencia | Red cortada, y por separado base sin noticias publicadas | — | «Sin conexión» y «todavía no hay noticias» se distinguen por texto y por acción ofrecida | UI | Ejecutable |
+| TC-032 | `FR-004` — solo lectura para el empleado | Que la vista de empleado escriba o que aparezcan comentarios o reacciones | Sesión de nivel empleado | `ID-01` | No hay ningún control de escritura, comentario ni reacción; el número de filas de noticias y de rastro no cambia tras el recorrido | UI + BD | Ejecutable |
+
+### UC-005 Publicar Noticia — TC-033 a TC-036
+
+| TC | Escenario que verifica | Falla que busca | Precondición | Datos | Resultado esperado — criterio de paso | Observa en | Estado |
+|---|---|---|---|---|---|---|---|
+| TC-033 | `FR-005`, `NFR-003` — publicar con los cuatro campos | Que la noticia se publique sin su registro de auditoría, o con el registro y sin la noticia | Sesión RRHH | `ID-02` | La noticia queda visible para el empleado y existe **un** registro con autor y marca de tiempo; la noticia sin el registro o el registro sin la noticia es fallo | INT-003 + INT-005 + BD | Ejecutable |
+| TC-034 | `SS-F-09` — validación de los cuatro campos | Que un campo vacío pase, que una categoría fuera del catálogo se acepte, o que el rechazo produzca registro | Sesión RRHH | Cuatro envíos, uno por campo ausente, más uno con categoría ajena | Los cinco se rechazan indicando el campo; **ningún** registro de auditoría se escribe: no ocurrió el acto que se audita; lo escrito se conserva en el formulario | UI + INT-005 + BD | Ejecutable |
+| TC-035 | `FR-008`, `SS-U-09`, la sección «Cuántas noticias pueden estar destacadas» | Que dos noticias queden marcadas a la vez y alguien tenga que elegir cuál ocupa el banner | Sesión RRHH; una noticia ya destacada | `ID-02`, `CAL-01` | Al destacar la segunda, la primera **pierde** el destacado en la misma transacción; hay exactamente una noticia con la bandera | INT-003 + BD + UI | Ejecutable |
+| TC-036 | `AC-002`, `SS-U-11` — publicar sin asistencia técnica | Que el criterio se declare cumplido con ayuda invisible del equipo | Actor RRHH que no ha usado el portal; observador que no interviene | `ID-02` | La publicación completa se ejecuta sin que nadie del proyecto toque la pantalla ni responda una pregunta de uso; si necesita asistencia, el criterio falla en esa ejecución | UI, observación | Ejecutable |
+
+**TC-035 cubre una consecuencia que el requisito no enuncia pero que deriva de él.** Si dos noticias pudieran estar destacadas a la vez, alguien tendría que elegir cuál ocupa el banner, y esa elección sería precisamente la regla que el alcance excluye en `SS-F-12`. El caso verifica la unicidad de la bandera, no una preferencia de presentación.
+
+### UC-006 Editar Noticia y su Destacado — TC-037 a TC-039
+
+| TC | Escenario que verifica | Falla que busca | Precondición | Datos | Resultado esperado — criterio de paso | Observa en | Estado |
+|---|---|---|---|---|---|---|---|
+| TC-037 | `FR-006`, `NFR-003` — un registro propio por edición | Que el rastro se sobrescriba y solo muestre la versión final de algo que decía otra cosa cuando se leyó | Noticia publicada | `ID-02` | Tres ediciones producen **tres** registros, cada uno con autor y marca de tiempo; el contenido final es el de la tercera | INT-005 + BD | Ejecutable |
+| TC-038 | `SS-F-09` — validación de la edición | Que la edición valide menos que la publicación y deje un cuerpo vacío por la puerta de atrás | Noticia publicada | Envío con cuerpo vacío, y con categoría ajena | La edición se rechaza con el mismo criterio que TC-034, la noticia **no** cambia y no se escribe registro | INT-003 + INT-005 + BD | Ejecutable |
+| TC-039 | `FR-008`, `SS-F-12` — quitar el destacado | Que al quitar el destacado el portal promocione la siguiente noticia por su cuenta | Noticia destacada, única con la bandera | `ID-02`, `CAL-01` | El banner desaparece y **ninguna otra** noticia ocupa su lugar; el estado «sin banner» es un resultado válido, no un hueco que rellenar | INT-003 + UI | Ejecutable |
+
+### UC-007 Despublicar Noticia — TC-040 a TC-043
+
+| TC | Escenario que verifica | Falla que busca | Precondición | Datos | Resultado esperado — criterio de paso | Observa en | Estado |
+|---|---|---|---|---|---|---|---|
+| TC-040 | `FR-007`, `SS-F-10` — despublicar oculta y conserva | Que el registro se borre, o que la noticia siga visible | Noticia publicada | `ID-02` | La noticia desaparece de la vista del empleado y **su fila sigue en la base** con estado despublicada y su registro de auditoría | UI + INT-003 + BD | Ejecutable |
+| TC-041 | `UC-007` postcondición de fallo — despublicar dos veces | Que la segunda vez escriba un segundo registro por un acto que no ocurrió dos veces | Noticia ya despublicada | `ID-02` | Se informa de que no hay nada que despublicar y **no** se escribe un segundo registro | INT-005 + BD | Ejecutable |
+| TC-042 | `SS-F-12` — despublicar la destacada | Que el portal promocione la siguiente noticia al desaparecer el banner | Noticia destacada | `ID-02`, `CAL-01` | El banner desaparece con la noticia; ninguna otra se promociona | UI + INT-003 | Ejecutable |
+| TC-043 | `SS-F-10` — no hay borrado físico ni purga | Que exista una acción de borrado, o un proceso que retire el registro | Noticia despublicada | `ID-02` | Ninguna pantalla ofrece borrar una noticia; tras ejecutar el recorrido completo no existe ruta ni proceso que retire el registro | UI + INT-003 + BD | Ejecutable |
+
+**TC-043 no se verifica leyendo el código.** Se verifica ejecutando el recorrido completo del portal y comprobando que el registro despublicado de TC-040 sigue ahí al final. Una acción de borrado que nadie ejecutó es indistinguible de una que no existe cuando solo se busca en la interfaz.
+
+### UC-008 Exportar Informe Mensual de Fichajes en CSV — TC-044 a TC-047
+
+| TC | Escenario que verifica | Falla que busca | Precondición | Datos | Resultado esperado — criterio de paso | Observa en | Estado |
+|---|---|---|---|---|---|---|---|
+| TC-044 | `FR-002`, `SS-R-07`, `SS-A-03` — el mes natural completo | Que la ventana deje fuera el primer día, el último o el último segundo; que las marcas salgan en UTC | Sesión RRHH; mes con 22 días y 44 marcas | `ID-02`, `CAL-01`, `CAL-04` | El CSV cubre de las 00:00 del primer día a las 23:59:59 del último, en Europe/Madrid; la marca de `CAL-04` entra; una fila por marca; el fichero abre en una herramienta de hoja de cálculo (RFC 4180) | CSV descargado | Ejecutable |
+| TC-045 | `UC-008` postcondición de fallo — mes sin marcas | Que un mes vacío se trate como error o que se entregue un fichero sin cabecera | Sesión RRHH; mes sin ninguna marca | `ID-02`, `CAL-02` | Se entrega el CSV con su cabecera y sin filas de datos; no es un error (el portal arranca vacío, `CON-018`) | CSV descargado | Ejecutable |
+| TC-046 | `SS-F-02` — un empleado intenta exportar | Que la exportación sea alcanzable desde el nivel de empleado | Sesión de nivel empleado | `ID-01` | La petición se rechaza en el dominio; no se produce fichero ni se devuelve dato alguno | INT-002 + UI | Ejecutable |
+| TC-047 | `SS-A-04`, `R007` — la hora repetida de octubre | Que las dos marcas con la misma hora local queden ambiguas o indistinguibles en el CSV | Mes de octubre de 2026 con dos marcas en la hora repetida del día 25 | `ID-02`, `CAL-03` | Las dos marcas aparecen como dos filas distintas, cada una con su instante correcto y sin duplicar ni perder ninguna; el criterio es que **ninguna quede ambigua**, no la forma concreta que el Architect elija | CSV descargado | Ejecutable |
+
+**El tiempo de la exportación se registra como observación, no como criterio.** `SS-P-04` declara que `NFR-001` no nombra la exportación y que el portal no puede heredar el umbral de 3 s para descargar un mes completo. TC-044 registra cuánto tarda; un caso que lo declarase fallado por superar 3 s estaría declarando fallado lo que nadie pidió.
+
+### UC-010 Asignar la Categoría de un Trabajador — TC-048 a TC-052
+
+| TC | Escenario que verifica | Falla que busca | Precondición | Datos | Resultado esperado — criterio de paso | Observa en | Estado |
+|---|---|---|---|---|---|---|---|
+| TC-048 | `FR-010`, `NFR-003` — asignar categoría | Que la categoría se guarde sin rastro, o contra un identificador que no es el de AD | Sesión RRHH; compañero de `DIR-01` | `ID-02` | El par «id de usuario de AD → categoría» queda guardado y existe un registro con autor y marca de tiempo; la ficha del directorio lo muestra | INT-004 + INT-005 + BD | Ejecutable |
+| TC-049 | `FR-010` — dejar la categoría vacía | Que el campo vacío se trate como «sin cambio» y no se pueda borrar | Sesión RRHH; compañero con categoría asignada | `ID-02` | La categoría queda vacía, se muestra vacía en el directorio (mismo criterio que `SS-U-08`) y **sí** se escribe el registro del cambio | INT-004 + INT-005 + UI | Ejecutable |
+| TC-050 | `CON-012`, `CON-013`, `SS-F-11` — la escritura va a la base del portal | Que la asignación escriba en AD, o que el portal guarde una copia de algún otro campo del empleado | Sesión RRHH; directorio sustituto inspeccionable | `ID-02` | Tras asignar, el directorio sustituto **no** ha recibido ninguna escritura y en la base del portal no existe ninguna columna con nombre, puesto, departamento, oficina, email ni extensión | Directorio sustituto + esquema de la base | Ejecutable |
+| TC-051 | `SS-F-02`, `SS-F-03` — un empleado no alcanza la escritura, y la categoría no es un permiso | Que el control de categoría aparezca para el nivel empleado, o que alguna regla lea la categoría para decidir algo | Sesión de nivel empleado | `ID-01` | El control no está disponible y la petición construida a mano se rechaza; cambiar la categoría de una persona **no** altera sus operaciones alcanzables | INT-004 + UI | Ejecutable |
+| TC-052 | `UC-010` postcondición de fallo — empleado que no se resuelve en AD | Que se guarde la categoría contra un identificador sin resolver | Sesión RRHH; identificador ausente de AD | `ID-02` | El cambio se rechaza y **no** se escribe ni categoría ni registro | INT-004 + BD | Ejecutable |
+
+### Atributos transversales — TC-053 a TC-055
+
+Los casos que no pertenecen a un caso de uso porque verifican una propiedad del borde o un criterio de primer uso. Se declaran aquí para que no queden sin dueño de prueba.
+
+| TC | Escenario que verifica | Falla que busca | Precondición | Datos | Resultado esperado — criterio de paso | Observa en | Estado |
+|---|---|---|---|---|---|---|---|
+| TC-053 | `NFR-002` en su mitad del portal — un reinicio no pierde lo confirmado | Que un reinicio en mitad de una operación deje una acción auditada sin su rastro, o pierda una marca ya confirmada | Pulsación confirmada y pulsación pendiente en la cola; reinicio del proceso del portal | `ID-01` | Lo confirmado sigue ahí; la pulsación pendiente se reintenta sin duplicarse; ninguna acción auditable queda sin registro. La ventana de servicio L-V 07:00-19:00 **no** se prueba aquí: es del parque (`CON-016`) | BD + UI | Ejecutable |
+| TC-054 | `SS-U-15` — las cuatro propiedades de accesibilidad del diseño | Que se abra un hallazgo por un criterio de un estándar que ningún stakeholder declaró | Las nueve pantallas del storyboard | `CON-019` | Se comprueban **solo** contraste AA, foco visible, objetivos de al menos 40 px y operación por teclado; no hay nivel WCAG, EN 301 549 ni Section 508 que verificar | UI, revisión | Ejecutable |
+| TC-055 | `AC-004`, `SS-U-10`, `R002` — primer uso sin formación previa | Que el criterio se declare cumplido con ayuda invisible del equipo | Participante que no ha usado el portal; observador que no interviene; sin material de formación | `ID-01` | El participante completa al menos un fichaje sin instrucción previa y sin que nadie del proyecto toque la pantalla; si necesita ayuda, el criterio falla en esa ejecución. La cifra del 80 % sobre 200 empleados no se mide aquí: se observa en producción | UI, observación | Ejecutable |
+
+### Qué cubre el catálogo, por caso de uso y por dimensión
+
+```plantuml
+@startuml
+title Cobertura del catalogo por caso de uso y por dimension de calidad — que UC tiene casos y en que dimension
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam classBackgroundColor #F5F5F5
+
+package "Casos de uso con cobertura" {
+  class "UC-001 Fichar\nTC-001 a TC-011" as U1
+  class "UC-002 Leer Noticias\nTC-028 a TC-032" as U2
+  class "UC-003 Directorio\nTC-016 a TC-022" as U3
+  class "UC-004 Consultar Fichajes\nTC-012 a TC-015" as U4
+  class "UC-005 Publicar Noticia\nTC-033 a TC-036" as U5
+  class "UC-006 Editar Noticia\nTC-037 a TC-039" as U6
+  class "UC-007 Despublicar Noticia\nTC-040 a TC-043" as U7
+  class "UC-008 Exportar CSV\nTC-044 a TC-047" as U8
+  class "UC-009 Corregir Fichaje\nTC-023 a TC-027" as U9
+  class "UC-010 Categoria del Trabajador\nTC-048 a TC-052" as U10
+}
+
+package "Las cuatro dimensiones de calidad" {
+  class "Funcionalidad" as Q1
+  class "Fiabilidad" as Q2
+  class "Rendimiento" as Q3
+  class "Usabilidad" as Q4
+}
+
+package "Restricciones transversales con caso propio" {
+  class "NFR-002 y SS-U-15\nTC-053, TC-054" as X1
+  class "AC-004 primer uso\nTC-055" as X2
+  class "SS-F-02 privilegio\nTC-013, TC-026, TC-046, TC-051" as X3
+}
+
+U1 --> Q1
+U1 --> Q2
+U1 --> Q3
+U2 --> Q1
+U3 --> Q1
+U3 --> Q2
+U3 --> Q4
+U4 --> Q1
+U4 --> Q2
+U5 --> Q1
+U6 --> Q1
+U6 --> Q2
+U7 --> Q1
+U8 --> Q1
+U9 --> Q1
+U9 --> Q2
+U10 --> Q1
+U10 --> Q2
+
+X1 --> Q2
+X1 --> Q4
+X2 --> Q4
+X3 --> Q2
+
+note bottom of Q3
+  El rendimiento solo tiene umbral declarado en
+  UC-001 (NFR-001) y en el directorio (AC-003).
+  No se inventa un umbral para la exportacion:
+  SS-P-04 lo declara ausente y se registra como
+  observacion.
+end note
+
+note bottom of X3
+  El privilegio se prueba en las cuatro rutas de
+  RRHH y no en una sola: un control que falta en
+  exportar no lo detecta el caso de corregir.
+end note
+@enduml
+```
+
+| Caso de uso | Casos | Funcionalidad | Fiabilidad | Rendimiento | Usabilidad | Iteración en que se ejecuta |
+|---|---|---|---|---|---|---|
+| UC-001 | 11 | 5 | 4 | 2 | — | Elaboration It-1 y se repite en cada iteración |
+| UC-003 | 7 | 4 | 2 | 1 (AC-003) | 3 | Elaboration It-1 y se repite en cada iteración |
+| UC-009 | 5 | 4 | 1 | — | — | Elaboration It-1 y se repite en cada iteración |
+| UC-004 | 4 | 3 | 1 | — | — | Construction It-1 |
+| UC-002 | 5 | 3 | 1 | — | 1 | Construction It-1 |
+| UC-005 | 4 | 2 | 1 | — | 1 (AC-002) | Construction It-1 |
+| UC-006 | 3 | 2 | 1 | — | — | Construction It-1 |
+| UC-007 | 4 | 3 | 1 | — | — | Construction It-1 |
+| UC-010 | 5 | 3 | 2 | — | — | Construction It-1 |
+| UC-008 | 4 | 3 | 1 | — | — | Construction It-2 |
+| Transversales | 3 | — | 1 | — | 2 | Según su caso: TC-053 en It-1, TC-054 y TC-055 en cada iteración |
+
+**Los once casos bloqueados son todos de UC-001, y los once por la misma pieza.** TC-005, TC-006, TC-007 y TC-008 dependen del enviador sustituible de la cola de reintento (`Implementation Model#F5`); TC-001, TC-002, TC-009, TC-010 y TC-011 no, porque ejercen la marca, su sello y la ausencia de rastro con la red disponible. De los once casos de UC-001, los que quedan bloqueados son los cuatro de la familia de reintento más los que los consumen como precondición. La lista exacta, con su dueño, está en la columna «Estado» del catálogo y el Test Evaluation Summary aplica la contingencia de R009.
+
+## Test Data
+Los juegos de datos se construyen en los sustitutos y nunca contra los sistemas reales (`CON-014`). El directorio de prueba lleva los huecos desde la primera ejecución: es la única forma de que R001 se manifieste del lado del equipo antes de que aparezca con datos reales.
+
+```plantuml
+@startuml
+title Juegos de datos de prueba — que produce cada uno y que caso lo consume (CON-014, R001, R005, R007)
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam classBackgroundColor #F5F5F5
+
+package "Datos del directorio de prueba" {
+  class "DIR-01 entrada completa\nlos siete atributos poblados" as D1 <<fixture>>
+  class "DIR-02 sin puesto" as D2 <<fixture>>
+  class "DIR-03 sin extension" as D3 <<fixture>>
+  class "DIR-04 sin puesto ni extension" as D4 <<fixture>>
+  class "DIR-05 sin departamento\npara el filtro" as D5 <<fixture>>
+  class "DIR-06 identificador de AD\ncon caracteres no ASCII" as D6 <<fixture>>
+}
+
+package "Datos de identidad de prueba" {
+  class "ID-01 token de nivel empleado" as I1 <<fixture>>
+  class "ID-02 token de nivel RRHH" as I2 <<fixture>>
+  class "ID-03 token caducado" as I3 <<fixture>>
+  class "ID-04 claim de grupo sin nivel\nconocido" as I4 <<fixture>>
+}
+
+package "Datos de reloj y red" {
+  class "CLK-01 reloj desviado +12 min\nen el cliente" as K1 <<fixture>>
+  class "NET-01 corte de 4 min" as N1 <<escenario>>
+  class "NET-02 corte de 6 min" as N2 <<escenario>>
+  class "NET-03 red intermitente\n3 cortes en la ventana" as N3 <<escenario>>
+}
+
+package "Datos del mes y del cambio de hora" {
+  class "CAL-01 mes completo\ncon 22 dias y 44 marcas" as C1 <<fixture>>
+  class "CAL-02 mes sin marcas" as C2 <<fixture>>
+  class "CAL-03 noche del 25 de octubre\nde 2026, hora repetida" as C3 <<fixture>>
+  class "CAL-04 marca en el ultimo segundo\ndel ultimo dia del mes" as C4 <<fixture>>
+}
+
+class "TC-017, TC-020" as T1
+class "TC-016, TC-026" as T2
+class "TC-012, TC-044, TC-045, TC-047" as T3
+class "TC-004, TC-006" as T4
+
+D2 --> T1
+D3 --> T1
+D4 --> T1
+D5 --> T1
+D6 --> T1
+I1 --> T2
+I2 --> T2
+I3 --> T2
+I4 --> T2
+K1 --> T4
+N1 --> T4
+N2 --> T4
+N3 --> T4
+C1 --> T3
+C2 --> T3
+C3 --> T3
+C4 --> T3
+
+note bottom of D4
+  Es el fixture que hace visible R001 del lado del
+  equipo: el hueco se construye, no se espera.
+end note
+
+note bottom of C3
+  Dos marcas con la MISMA hora local y distinto
+  instante absoluto. Si el CSV no las distingue,
+  el informe registra algo que no ocurrio
+  (SS-A-04, R007).
+end note
+
+note bottom of N3
+  Un corte unico se recupera; tres cortes dentro de
+  la ventana ejercen la cola, no solo el reintento.
+end note
+@enduml
+```
+
+| Juego | Qué contiene | Por qué existe | Casos que lo consumen | Dónde vive |
+|---|---|---|---|---|
+| `DIR-01` | Entrada con los siete atributos poblados: nombre, puesto, departamento, oficina, email, extensión y un id de AD resoluble | Baseline contra el que se mide cualquier ausencia | TC-015, TC-021, TC-048 | Directorio de prueba (LDAP sustituto) |
+| `DIR-02`, `DIR-03`, `DIR-04` | El mismo compañero con el puesto vacío, con la extensión vacía, y sin ninguno de los dos | R001 se ejerce construyendo el hueco, no esperándolo. `SS-U-08` exige mostrarlo vacío sin ocultar al compañero | TC-017 | Directorio de prueba |
+| `DIR-05`, `DIR-06` | Entrada sin departamento; identificador de AD con caracteres no ASCII | El filtro por departamento y la proyección de claves no ASCII: un mapa de atributos que asuma ASCII rompe aquí y no en producción | TC-017, TC-020 | Directorio de prueba |
+| `ID-01`, `ID-02` | Token del emisor de prueba con el claim de grupo de nivel empleado y de nivel RRHH | Los dos únicos niveles que `SS-F-02` declara | Todos los casos con precondición de sesión | Emisor OIDC de prueba |
+| `ID-03`, `ID-04` | Token caducado; claim de grupo sin nivel conocido | `SS-R-11` exige que una sesión caducada se comporte como una que no existe y que la página redirija sin ejecutar la acción; un claim desconocido no puede degradar a un nivel por defecto | Casos de sesión de UC-001 a UC-010 | Emisor OIDC de prueba |
+| `CLK-01` | Reloj del cliente adelantado 12 minutos | R005: la magnitud del desvío tiene que ser un hecho conocido, no una hipótesis. La marca debe llevar la hora del cliente desviada, no la del servidor | TC-004, TC-006 | Configuración del navegador de prueba |
+| `NET-01`, `NET-02`, `NET-03` | Corte de 4 min dentro de la ventana; corte de 6 min que agota el techo; tres cortes de 40 s | Las dos orillas de CON-022 y la cola del reintento, no solo su primera iteración | TC-005, TC-006, TC-007, TC-008 | Control de red del entorno de prueba |
+| `CAL-01` | Un mes natural completo: 22 días y 44 marcas, en las cuatro categorías de noticia y con marcas a las 00:00 del primer día y a las 23:59:59 del último | Los dos bordes del mes natural de `SS-R-07`. Un caso que solo mire un día del medio no prueba la ventana | TC-024, TC-027, TC-028 a TC-030, TC-035, TC-039, TC-042, TC-044 | Base de prueba |
+| `CAL-02` | Un mes sin ninguna marca | `SS-R-10` y la postcondición de UC-008: el mes vacío es un resultado válido, no un error | TC-045 | Base de prueba |
+| `CAL-03` | Dos marcas con la misma hora local en la noche del 25 de octubre de 2026 y distinto instante absoluto | R007: el informe escribe en hora local y la hora repetida existe dos veces al año | TC-047 | Base de prueba |
+| `CAL-04` | Una marca en el último segundo del último día del mes | El borde superior de la ventana: `23:59:59` incluye, `00:00:00` del día siguiente no | TC-044 | Base de prueba |
+
+**Ningún dato de prueba es una copia de dato real.** El portal no guarda copia del dato del empleado (`CON-012`) y la prueba tampoco: los fixtures se escriben a mano para los sustitutos y no se extraen del AD real, que además el equipo no opera. Un fixture extraído del sistema real introduciría por la puerta de atrás la sincronización que el alcance excluye.
+
+**Los datos se reinician entre casos.** Cada caso corre sobre una transacción que se revierte o sobre un esquema reconstruido: un contador de filas que arrastra la ejecución anterior convierte TC-005 y TC-009 en casos que pasan por la razón equivocada.
+
+## Traceability
+
+| Elemento | Traza desde | Tipo de enlace | Traza hacia |
+|---|---|---|---|
+| TC-001 | UC-001 | Tests | — |
+| TC-002 | UC-001 | Tests | — |
+| TC-003 | NFR-001 | Tests | — |
+| TC-004 | UC-001, CON-021, AC-005 | Tests | — |
+| TC-005 | UC-001, AC-005 | Tests | — |
+| TC-006 | UC-001, AC-005 | Tests | — |
+| TC-007 | UC-001, CON-022, AC-005 | Tests | — |
+| TC-008 | UC-001, AC-005 | Tests | — |
+| TC-009 | UC-001, NFR-003 | Tests | — |
+| TC-010 | UC-001, NFR-001 | Tests | — |
+| TC-011 | UC-001 | Tests | — |
+| TC-012 | UC-004 | Tests | — |
+| TC-013 | UC-004 | Tests | — |
+| TC-014 | UC-004 | Tests | — |
+| TC-015 | UC-004 | Tests | — |
+| TC-016 | UC-003 | Tests | — |
+| TC-017 | UC-003 | Tests | — |
+| TC-018 | UC-003 | Tests | — |
+| TC-019 | UC-003, UC-002 | Tests | — |
+| TC-020 | UC-003 | Tests | — |
+| TC-021 | UC-003, AC-003 | Tests | — |
+| TC-022 | UC-003 | Tests | — |
+| TC-023 | UC-009 | Tests | — |
+| TC-024 | UC-009, NFR-003 | Tests | — |
+| TC-025 | UC-009 | Tests | — |
+| TC-026 | UC-009 | Tests | — |
+| TC-027 | UC-009, NFR-003 | Tests | — |
+| TC-028 | UC-002 | Tests | — |
+| TC-029 | UC-002 | Tests | — |
+| TC-030 | UC-002, UC-006, UC-007 | Tests | — |
+| TC-031 | UC-002 | Tests | — |
+| TC-032 | UC-002 | Tests | — |
+| TC-033 | UC-005, NFR-003 | Tests | — |
+| TC-034 | UC-005 | Tests | — |
+| TC-035 | UC-005 | Tests | — |
+| TC-036 | UC-005, AC-002 | Tests | — |
+| TC-037 | UC-006, NFR-003 | Tests | — |
+| TC-038 | UC-006 | Tests | — |
+| TC-039 | UC-006 | Tests | — |
+| TC-040 | UC-007, NFR-003 | Tests | — |
+| TC-041 | UC-007 | Tests | — |
+| TC-042 | UC-007 | Tests | — |
+| TC-043 | UC-007 | Tests | — |
+| TC-044 | UC-008 | Tests | — |
+| TC-045 | UC-008 | Tests | — |
+| TC-046 | UC-008 | Tests | — |
+| TC-047 | UC-008, CON-021 | Tests | — |
+| TC-048 | UC-010, NFR-003 | Tests | — |
+| TC-049 | UC-010 | Tests | — |
+| TC-050 | UC-010, CON-012 | Tests | — |
+| TC-051 | UC-010 | Tests | — |
+| TC-052 | UC-010 | Tests | — |
+| TC-053 | NFR-002 | Tests | — |
+| TC-054 | NFR-002 | Tests | — |
+| TC-055 | AC-004 | Tests | — |
+
+**Los casos transversales trazan al requisito que verifican y no a un caso de uso, y eso es deliberado.** TC-053 verifica la mitad del portal de NFR-002, TC-054 la capa visual de `SS-U-15` y TC-055 el criterio de primer uso de AC-004; ninguno de los tres es un escenario de un caso de uso, y forzarles un `UC-NNN` de origen inventaría una trazabilidad que no existe.
