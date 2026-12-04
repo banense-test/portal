@@ -767,3 +767,65 @@ end note
 
 **Su consecuencia sobre la verificación de un cierre.** Un hallazgo cuya condición de cierre es una propiedad negativa no se cierra leyendo el código: se cierra con el caso que la intenta, ejecutado, y con su resultado. Es la misma razón por la que `SS-R-09` prohíbe sustituir la ejecución por una lectura, aplicada al rework y no sólo a la prueba.
 
+### La comprobación que cierra las tres clases de defecto de Inception
+
+La comprobación previa a persistir que este documento fija más arriba cubre tres defectos: identificador de familia inventada, afirmación sobre el estado de un elemento cuyo dueño es otro rol, y arista de traza en sospecha. La revisión del hito LCO registró defectos de tres clases que esa comprobación **no** detecta, y ninguna de las tres se ve releyendo el propio texto.
+
+| Clase de defecto | Forma que toma | Regla que la cierra |
+|---|---|---|
+| Tabla derivada que contradice una decisión del mismo documento | Una tabla de resumen o de rendimiento describe un comportamiento distinto del que una decisión del documento fija. Es la forma de `Software Architecture Document#F5`: la fila de «Size and Performance» atribuía a la ruta de fichar una escritura que ADR-004 declara inexistente, mientras otras cuatro secciones la describían correctamente. | La tabla se **deriva de la decisión, nunca al revés**, y se relee contra la decisión y no contra el párrafo vecino. Cuando lo que la tabla enumera pertenece a un registro de **otro** artefacto, la regla que aplica es la de la sección siguiente: se recompone contra ese registro. |
+| Dos versiones de la misma sección vigentes a la vez | El artefacto acumula dos roadmap, dos planes finos o dos totales de la misma cifra, cada uno con su propia justificación. Es la forma de `Iteration Plan#F2`. | Un artefacto se corrige **reescribiendo en el sitio, no añadiendo**. Al reescribir se comprueba además que ningún criterio de salida del propio artefacto quede contradicho por la versión que sobrevive. |
+| Justificación vencida o cita de un estado que caduca | Una frase da por pendiente algo que ya se produjo, por preservado algo que el ledger alcanza, o fija un identificador de ejecución, de commit o de PR que cambia en cada corrida. Es la forma de `Test Evaluation Summary#F1`, de `Risk List#F2` y de una de las dos claves `Iteration Plan#F2`. | Una justificación se comprueba contra el **ledger de hallazgos y el grafo de traza**, no contra la memoria de la iteración anterior; y un documento remite a **la CI o al tracker del proyecto**, nunca a un identificador de ejecución concreto. |
+
+```plantuml
+@startuml
+title Cierre de una correccion: las tres comprobaciones que la revision del hito LCO anadio (Environment, soporte durante la iteracion)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+
+start
+:Corregir el artefacto en el sitio;
+partition "1. Tablas derivadas de una decision" {
+  if (existe una tabla, resumen o diagrama\nque describa el mismo comportamiento\nque una decision del documento?) then (si)
+    :Releerla contra la decision y no contra\nel parrafo vecino: la tabla se deriva\nde la decision, no al reves;
+    if (la tabla y la decision coinciden?) then (no)
+      :Corregir la tabla hasta que describa\nlo que la decision fija;
+    else (si)
+    endif
+  else (no)
+  endif
+}
+partition "2. Una sola version de cada seccion" {
+  if (el artefacto acumula dos versiones\nde la misma seccion o de la misma cifra?) then (si)
+    :Retirar la que no rige: el artefacto\nse corrige reescribiendo, no anadiendo;
+    :Comprobar que ningun criterio de salida\ndel propio artefacto queda contradicho\npor la version retirada;
+  else (no)
+  endif
+}
+partition "3. Identificadores externos y justificaciones" {
+  if (una frase cita un run, un commit\nuna PR o una issue?) then (si)
+    :Remitir a la CI o al tracker del proyecto\nen lugar de fijar un identificador\nque cambia en cada ejecucion;
+  else (no)
+  endif
+  if (una justificacion da por pendiente algo\no por preservado algo?) then (si)
+    :Comprobarlo contra el ledger de hallazgos\ny contra el grafo de traza, no contra\nla memoria de la iteracion anterior;
+  else (no)
+  endif
+}
+:Persistir la seccion;
+stop
+
+note right
+  Evidencia de la que sale la regla: la revision del
+  hito LCO registro defectos de estas tres clases.
+  La comprobacion previa de este documento ya cubria
+  familias inventadas, estado ajeno y aristas en
+  sospecha; no cubria ninguna de estas tres.
+end note
+@enduml
+```
+
+**Por qué esta regla es del proceso y no del Project Manager, del Software Architect ni del Test Manager.** La corrección de cada uno de esos defectos es de su dueño y consta donde consta; este documento no la replica ni afirma su estado. Lo que fija es la comprobación que **todo rol** aplica antes de persistir, y la razón es empírica: los tres defectos nacieron del mismo modo —una corrección verificada contra su propia prosa y no contra el artefacto que manda sobre ella— y ninguno exige una decisión de alcance.
+
