@@ -617,195 +617,143 @@ Sin defecto de esta lente, y el silencio es el resultado, no una omisión.
 No se juzga desde esta lente. Su dueño la escribe en el punto de contacto posterior a esta revisión y su estado no es defecto ni condición de la puerta. Esta revisión no le exige describir la iteración que revisa.
 
 ### Business Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-**Hallazgos de esta lente en esta iteración: 0 Critical, 0 Major, 0 Minor, 0 Info.** El Info de la iteración 3 sobre la reevaluación de `Glossary` quedó cerrado por su evento de resolución al comprobarse el compromiso persistido en el Development Case; su relato está en «Resolutions and Actions».
-
-**Punto de revisión:** hito LCO, Inception iteración 4, ciclo 1. **Lente:** de negocio. **Pregunta que responde:** ¿debía ejecutarse Business Modeling en este proyecto, y su no ejecución deja alguna familia de elemento de negocio sin destino declarado?
-
-La clasificación §4 se leyó del registro del Process Engineer, no de la prosa del Development Case: `isBusinessProcessLed: false`, reevaluada contra el alcance declarado el 2026-12-03 con sus criterios disparados escritos. Ningún hecho de esta iteración la mueve. La inactividad se comprueba abajo por destino, familia por familia, contra el contenido persistido de hoy.
-
-#### Cobertura de las familias de Business Modeling
-
-La evidencia central de esta lente: qué aportaría Business Modeling y dónde queda cubierto cada aporte cuando no se ejecuta.
+**Hallazgos de esta lente en esta iteración: 0 Critical, 0 Major, 0 Minor, 0 Info.** El silencio es el resultado de siete comprobaciones ejecutadas y de cinco candidatos examinados y descartados con su razón escrita; no es ausencia de inspección.
 
 ```plantuml
 @startuml
-title Cobertura de las familias de Business Modeling frente a su destino verificado (Inception, iteracion 4)
+title Distribucion de defectos de la lente de negocio - LCA, Elaboracion iteracion 1
+skinparam shadowing false
+skinparam objectBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
 
+object "CRITICAL 0" as CRI
+object "MAJOR 0" as MAJ
+object "MINOR 0" as MIN
+object "INFO 0" as INF
+
+object "Candidatos examinados y descartados\ncon su razon" as CAN {
+  cuatro propiedades de las cinco reglas = PASS
+  control de categoria del directorio = CON-019
+  marcador DERIVED de FR-011 y FR-012 = retirado
+  pregunta fuera de ciclo = no resuelta por nadie
+  invariante de un solo destacado = derivada y anclada
+}
+
+object "SIN HALLAZGO DE ESTA LENTE" as CLEAN {
+  Development Case
+  Vision
+  Use-Case Model
+  Supplementary Specification
+  Glossary — no producido, disparador no cumplido
+}
+
+CRI --> MAJ : ninguno escala\nal stakeholder
+MAJ --> MIN
+MIN --> CAN : los cinco candidatos\nno son defecto
+CAN --> CLEAN
+
+note right of CAN
+  Un candidato descartado se documenta para que el
+  silencio no se lea como falta de inspeccion.
+end note
+
+note bottom of CLEAN
+  Un artefacto limpio desde una lente no emite hallazgo:
+  consta por ausencia de defecto, no por omision.
+end note
+@enduml
+```
+
+#### Auditoría de las cinco reglas declaradas, y de la invariante derivada
+
+Es el único contenido con forma propia que Business Modeling habría producido y que sí existe en el proyecto, así que se audita con sus cuatro propiedades: identificador, origen, anclaje en un elemento del modelo y condición verificable.
+
+```plantuml
+@startuml
+title Auditoria de las cinco reglas declaradas y de la invariante derivada (LCA, Elaboracion iteracion 1)
 hide empty members
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 skinparam noteBackgroundColor #FFFBE6
 
-package "Familias que produciria Business Modeling" {
-  class "Actores de negocio" as F1 <<familia>>
-  class "Casos de uso de negocio (BUC)" as F2 <<familia>>
-  class "Trabajadores de negocio" as F3 <<familia>>
-  class "Entidades de negocio" as F4 <<familia>>
-  class "Realizaciones de BUC" as F5 <<familia>>
-  class "Reglas de negocio" as F6 <<familia>>
-  class "Puente negocio a sistema" as F7 <<familia>>
-}
-
-package "Destino declarado en el proyecto, contrastado hoy" {
-  class "STK-001 y STK-004,\nactores del Use-Case Model" as D1 {
-    veredicto : PASS
+package "Reglas declaradas por el stakeholder" {
+  class "CON-012\nel dato del empleado no se copia" as R1 {
+    origen : declarada
+    anclaje : UC-003, UC-010, SS-D-05
+    condicion : la base solo guarda id de AD y categoria
+    resultado : PASS
   }
-  class "UC-001 a UC-010,\nuno por proceso declarado" as D2 {
-    veredicto : PASS
+  class "CON-018\nel portal arranca vacio" as R2 {
+    origen : declarada
+    anclaje : UC-008, SS-D-07
+    condicion : sin importacion y sin dato anterior al arranque
+    resultado : PASS
   }
-  class "Design Model del Designer,\nen Elaboration" as D3 {
-    veredicto : N/A esta fase
+  class "CON-021\nla marca es la hora del clic" as R3 {
+    origen : declarada
+    anclaje : UC-001 paso 3, SS-R-05, UC-008
+    condicion : el instante sellado sobrevive al reintento
+    resultado : PASS
   }
-  class "Clases de analisis que el\nDesign Model declare" as D4 {
-    veredicto : N/A esta fase
+  class "CON-022\ntecho de 5 minutos del reintento" as R4 {
+    origen : declarada
+    anclaje : UC-001 rama de corte, SS-R-06, SS-R-10
+    condicion : pasado el techo no se escribe marca alguna
+    resultado : PASS
   }
-  class "Sin BUC que realizar" as D5 {
-    veredicto : N/A disciplina inactiva
-  }
-  class "CON-012, CON-018, CON-021,\nCON-022, CON-023" as D6 {
-    veredicto : PASS, cuatro propiedades
-  }
-  class "12 FR refinados por 10 UC;\nNFR como restricciones incluidas" as D7 {
-    veredicto : PASS
+  class "CON-023\ntodo en espanol" as R5 {
+    origen : declarada
+    anclaje : SS-U-02, SS-A-05, todo el baseline
+    condicion : texto de artefacto y de interfaz en espanol
+    resultado : PASS
   }
 }
 
-F1 --> D1
-F2 --> D2
-F3 --> D3
-F4 --> D4
-F5 --> D5
-F6 --> D6
-F7 --> D7
-
-note bottom of D5
-  Pedir realizaciones de BUC en Inception, sobre una
-  disciplina inactiva, seria un defecto de esta lente.
-end note
-
-note bottom of D3
-  Desplazamiento de nivel de abstraccion, no omision:
-  el trabajador y la entidad viven en el Design Model.
-end note
-
-note bottom of F7
-  Doce requisitos declarados, diez casos de uso:
-  ninguna familia se queda sin destino nombrado.
-end note
-@enduml
-```
-
-#### Las siete comprobaciones, con lo que invalidaría cada una
-
-| # | Comprobación | Qué la invalidaría | Resultado | Evidencia verificada hoy |
-|---|---|---|---|---|
-| 1 | La clasificación §4 registrada dice `isBusinessProcessLed = false` | Que el registro diga lo contrario, que no exista o que contradiga la prosa del Development Case | Pass | Registro del Process Engineer, 2026-12-03T16:31:38Z, reevaluado en esta iteración con seis criterios disparados escritos. La decisión del Development Case dice lo mismo: una sola fuente, no dos |
-| 2 | El alcance declarado no modela ni reingenieriza un proceso de negocio | Un as-is o to-be, un rediseño de un flujo existente, ERP, BPM o fusión de organizaciones entre los hechos declarados | Pass | Los tres procesos —fichaje, comunicación interna, directorio— son rutinas manuales sustituidas por funciones de una intranet para 200 empleados. Recorridas las 23 restricciones (CON-001 a CON-023): ninguna introduce modelado de negocio |
-| 3 | Los diez casos de uso están anclados a un requisito declarado, no descubiertos por modelado | Un caso de uso sin `FR-NNN` del que derive | Pass | Los diez, en la columna «Origen» del inventario y cada uno con su fila `Refines` en la tabla de trazabilidad. Doce FR declarados, ninguno sin caso de uso |
-| 4 | Cero secciones de negocio en los artefactos que las albergarían | Una sección de casos de uso de negocio, trabajadores o entidades, aunque esté a medias | Pass | Use-Case Model: actores humanos primarios y dos sistemas externos, sin trabajadores ni entidades de negocio. Supplementary Specification: categorías FURPS+ sin ninguna de negocio; «Estados del fichaje en el histórico» describe el estado de una marca, no un proceso. Vision: la frontera nombra sistemas consumidos, no roles de la organización. Glossary: no existe y su disparador §5.2 no se cumple |
-| 5 | Ninguna familia de elemento de negocio queda huérfana, ni la rellena otro rol por su cuenta | Un actor de negocio, una regla o una entidad que el proyecto necesite y nadie declare | Pass | Mapa de cobertura de arriba: siete familias, siete destinos nombrados, ninguna vacía |
-| 6 | Las cinco reglas de negocio declaradas conservan identificador, origen, anclaje y condición verificable | Una regla sin dueño, sin anclaje o sin condición comprobable | Pass | Auditoría de abajo; el anclaje de `CON-021` y `CON-022` se releyó hoy en UC-001 pasos 3 y 4 y rama A1, y sobrevive |
-| 7 | La no ejecución de la disciplina no deja sin cubrir la derivación a casos de uso de sistema | Requisitos declarados sin caso de uso que los refine | Pass | Los 12 FR declarados tienen caso de uso; los 3 NFR viven como restricciones incluidas desde cada caso de uso y no como procesos |
-
-#### Auditoría de las cinco reglas de negocio declaradas
-
-Es el único contenido con forma propia que Business Modeling habría producido y que sí existe en el proyecto, así que se audita con sus cuatro propiedades.
-
-| Regla declarada | Identificador | Origen | Anclaje verificado hoy | Condición verificable | Resultado |
-|---|---|---|---|---|---|
-| El dato del empleado se lee de AD bajo demanda y nunca se copia a la base del portal; solo se guarda «id de usuario de AD → categoría» | CON-012 | Declarada por el stakeholder | UC-003 paso 2 y postcondición; UC-010; actor Active Directory del diagrama; regla de negocio de UC-003 | Sí: la base contiene exclusivamente el par id de AD → categoría; todo lo demás se proyecta en lectura | Pass |
-| El portal arranca vacío; el Excel histórico no se importa | CON-018 | Declarada por el stakeholder | UC-007 y UC-008, columna «Restricciones declaradas»; «Not in scope» de la Vision; fila Operación y datos de «Constraints» | Sí: no existe proceso de importación ni dato anterior a la fecha de arranque | Pass |
-| La marca de tiempo del fichaje es la hora en que el empleado pulsó el botón, enviada por el cliente | CON-021 | Declarada por el stakeholder | UC-001 pasos 3 y 4, rama A1 y postcondición; UC-004 restricciones; `SS-F-08`; tabla de auditoría de la Supplementary Specification | Sí: la marca registrada es la sellada en el cliente y se conserva a través del reintento | Pass |
-| La tolerancia a un corte de red es de un máximo de 5 minutos de reintento del fichaje | CON-022 | Declarada por el stakeholder | UC-001 rama A1 con desenlace a RRHH; columna de restricciones de UC-001; «Fuera de este ciclo» de la Supplementary Specification | Sí: pasado el techo el portal deja de reintentar y remite a RRHH | Pass |
-| Todos los artefactos y el texto de interfaz se redactan en español | CON-023 | Declarada por el stakeholder | Vision, Use-Case Model y Supplementary Specification íntegramente en español en su contenido persistido de hoy; `CON-019` fija el texto en español del diseño a medida | Sí: el texto de artefacto y el de interfaz son español | Pass |
-
-**Por qué estas reglas llegan como `CON-NNN` y no como `BR-NNN`, y por qué eso no es un defecto.** El stakeholder las declaró dentro de su conjunto de restricciones, cuatro de ellas con la categoría `BusinessRule`, y el identificador que asignó es el que se cita. Renumerarlas a la familia `BR-NNN` sería una re-identificación que ningún rol está autorizado a hacer.
-
-#### La comprobación de alcance que esta lente no hereda de ninguna otra
-
-`FR-009` declara tres criterios de búsqueda y el diseño a medida añade un cuarto control, el filtro por categoría del trabajador (CON-019). Un control que ningún `FR-NNN` enumera es la forma que toma el crecimiento de alcance no declarado, así que se verifica en lugar de aceptarse: el modelo lo razona en tres sitios —inventario, survey y ficha de UC-003— y el argumento se sostiene: filtra sobre un campo que el propio portal posee por `FR-010`, no proyecta un atributo nuevo de AD, y no añade actor ni resultado observable. Además el diseño es obligatorio por `CON-019`. **No es alcance añadido: es implementación obligatoria de una restricción declarada.**
-
-La misma prueba se aplica a la sección «Estados del fichaje en el histórico» de la Supplementary Specification: los estados —completo, en progreso, corregido— se derivan de `FR-001` y de `FR-003`/`NFR-003`, y la sección declara expresamente que el comportamiento de la mañana siguiente a un fichaje sin salida no se decide en este ciclo. **No añade pantalla ni resultado observable nuevo, y no reabre la pregunta fuera de ciclo.**
-
-#### Matriz de cumplimiento de esta lente
-
-```plantuml
-@startuml
-title Matriz de cumplimiento de la lente de negocio sobre el baseline de Inception, iteracion 4
-
-hide empty members
-skinparam shadowing false
-skinparam classAttributeIconSize 0
-skinparam classFontStyle bold
-skinparam packageStyle rectangle
-skinparam noteBackgroundColor #FFFBE6
-
-class "Development Case" as DC {
-  clasificacion-registrada-dice-false : PASS
-  disciplina-inactiva-con-fundamento : PASS
-  seis-OPTIONAL-evaluados-uno-a-uno : PASS
-  compromiso-de-reevaluacion-registrado : PASS
+package "Invariante derivada, sin familia BR" {
+  class "Como mucho una noticia destacada" as R6 {
+    origen : FR-004, FR-008, exclusion declarada, CON-019
+    anclaje : UC-005, UC-006, UC-007, SS-U-09
+    condicion : tres consecuencias verificables por el Tester
+    resultado : PASS
+  }
 }
 
-class "Vision" as VIS {
-  tres-procesos-son-los-declarados : PASS
-  sistemas-externos-y-frontera : PASS
-  exclusiones-no-tratadas-como-huecos : PASS
-  sin-tabla-de-traza-por-no-declarar-etiquetas : PASS
+class "POR QUE R6 NO ES DEFECTO" as N {
+  no_anade_capacidad : la alternativa exigiria la regla que el alcance excluye
+  no_necesita_marcador : no deriva un FR, resuelve una ambiguedad entre declarados
+  tiene_cuatro_propiedades : seccion identificada, origen, anclaje, condicion
 }
 
-class "Use-Case Model" as UCM {
-  cero-seccion-de-negocio : PASS
-  diez-UC-anclados-a-FR-declarado : PASS
-  cinco-reglas-ancladas-en-pasos : PASS
-  cuarto-control-del-directorio-fundado : PASS
-  sin-caso-de-uso-de-mecanismo-transversal : PASS
-}
+R6 --> N
 
-class "Supplementary Specification" as SUP {
-  cinco-reglas-con-cuatro-propiedades : PASS
-  SS-F-08-sostiene-la-lectura-de-NFR-003 : PASS
-  estados-del-dia-sin-pantalla-nueva : PASS
-  ausencias-declaradas-como-ausencias : PASS
-}
-
-class "Glossary" as GLO {
-  disparador-vocabulario-especialista : no disparado
-  reevaluacion-comprometida-para-Elaboration : registrada
-}
-
-class "VEREDICTO DE LA DISCIPLINA" as V {
-  codigo : BR-OK-INACTIVE
-  critical : 0
-  major : 0
-  minor : 0
-  info : 0
-  retiene_la_puerta : no
-}
-
-DC --> V
-VIS --> V
-UCM --> V
-SUP --> V
-GLO --> V : sin hallazgo
-
-note bottom of V
-  El Info de la iteracion 3 consta cerrado en
-  «Resolutions and Actions» con su evento de
-  resolucion: esta lente no deja registro abierto.
-end note
-
-note bottom of UCM
-  Un solo FAIL habria bastado para un Minor.
-  No lo hay sobre el contenido de hoy.
+note bottom of N
+  Renumerarla a la familia BR seria una re-identificacion
+  que ningun rol esta autorizado a hacer: los
+  identificadores declarados se citan tal cual.
 end note
 @enduml
 ```
+
+#### Los cinco candidatos que se examinaron y no son defecto
+
+Cada uno tiene la forma de un defecto de negocio y por eso se comprobó en lugar de aceptarse.
+
+**El control de categoría del directorio, que ningún `FR-NNN` enumera.** FR-009 declara tres criterios de búsqueda y el diseño a medida añade un cuarto. Es la forma que toma el crecimiento de alcance no declarado, así que se verifica: filtra sobre un campo que el propio portal posee por FR-010, no proyecta un atributo nuevo de AD, no añade actor ni resultado observable, y CON-019 hace obligatorio el diseño. **No es alcance añadido: es implementación obligatoria de una restricción declarada.** Consta razonado en tres sitios del Use-Case Model y el Design Model lo trata como filtro, no como requisito nuevo.
+
+**Los marcadores `[DERIVED]` de FR-011 y FR-012.** El riesgo real de esta lente es un marcador que sobrevive a su propia respuesta, porque cada rol que lea el artefacto después vuelve a preguntar. Comprobado: el stakeholder confirmó ambos como requisitos suyos, el Development Case lo declara expresamente, y ningún artefacto del baseline los trata como pendientes ni pide confirmarlos otra vez. **Retirados en su forma y conservados en su contenido, que es lo correcto.**
+
+**La pregunta fuera de ciclo sobre el día sin salida.** ¿Qué ve el empleado la mañana siguiente a un fichaje que quedó sin salida? El Use-Case Model, la Supplementary Specification y la Vision la declaran fuera de este ciclo **tres veces, y ninguna la resuelve**. La prueba de que el marcador no se ha colado como requisito encubierto es que SS-R-10 fija solo lo que el portal no hace —no inventa la marca que falta— y deja el estado de la pantalla siguiente sin decidir. **No reabrir es el comportamiento correcto.**
+
+**El invariante de una sola noticia destacada.** Una regla de negocio derivada por el equipo, sin familia `BR-NNN`, es exactamente donde esta lente debe mirar. Se sostiene: los tres enunciados declarados son singulares, la exclusión de promoción automática cierra la lectura alternativa —si dos noticias pudieran estar marcadas, alguien tendría que elegir cuál ocupa el banner, y esa elección sería la regla que el alcance excluye—, y sus tres consecuencias son verificables por el Tester. **Resuelve una ambigüedad entre requisitos declarados; no añade capacidad.**
+
+#### Lo que esta lente no evalúa aquí, para que no se lea de más
+
+No certifica la calidad de los diez casos de uso, ni los umbrales de NFR-001 a NFR-003, ni la arquitectura, ni el plan, ni el registro de riesgos, ni el incremento de código: esas son las lentes técnica, de gestión y de código, y sus hallazgos abiertos constan con su dueño en este mismo documento. **Esta lente retira su propia objeción, que era ninguna; no desbloquea el hito ni sustituye a ninguna otra.**
 
 ### Management Reviewer lens
 <!-- review: Inception I4 -->
