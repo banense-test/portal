@@ -849,10 +849,11 @@ Todo el camino del login queda dentro de la red corporativa. Keycloak es interno
 
 ```plantuml
 @startuml
-title Portal del Empleado — vista de despliegue candidata: todo el camino del login queda dentro de la red corporativa (CON-005, CON-007, CON-010)
+title Vista de despliegue — todo el camino del login queda dentro de la red corporativa (CON-005, CON-007, CON-010)
 
 skinparam shadowing false
 skinparam componentStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
 
 node "Red corporativa de Cuba Corp — unica via de acceso (CON-010)" {
 
@@ -862,8 +863,8 @@ node "Red corporativa de Cuba Corp — unica via de acceso (CON-010)" {
 
   node "Parque de Windows Server interno\noperado por el Equipo de Infraestructura (CON-017)" as PARK {
 
-    node "Servidor de aplicaciones\nWindows Server" as APPL {
-      component "Portal del Empleado\nCOMP-001 a COMP-006\n.NET 10 · Razor Pages (CON-001, CON-002)" as PORTAL
+    node "Servidor de aplicaciones\nWindows Server · .NET 10" as APPL {
+      component "Portal del Empleado\nCOMP-001 a COMP-006, un proceso\nPortal.Web + 6 modulos + Portal.Persistence" as PORTAL
     }
 
     node "Servidor de base de datos" as DBSRV {
@@ -879,10 +880,10 @@ node "Red corporativa de Cuba Corp — unica via de acceso (CON-010)" {
     }
   }
 
-  BROWSER --> PORTAL : HTTPS · certificado de servidor\nde la CA corporativa\nsolo desde la red interna
-  PORTAL --> PG : «Persistencia» · TCP
-  PORTAL --> KC : SS-I-01 · OIDC\nel redirect no cruza la frontera (CON-005)
-  PORTAL --> AD : SS-I-02 · LDAP\nsolo lectura
+  BROWSER --> PORTAL : HTTPS · certificado de servidor\nde la CA corporativa, puerto 443\nsolo desde la red interna
+  PORTAL --> PG : «Persistencia» · TCP 5432
+  PORTAL --> KC : SS-I-01 · OIDC sobre HTTPS\nel redirect no cruza la frontera (CON-005)
+  PORTAL --> AD : SS-I-02 · LDAPS 636\nsolo lectura
 }
 
 cloud "Proveedor SCM alojado — cadena de herramientas de desarrollo (CON-008)" as SCM {
@@ -901,9 +902,9 @@ end note
 note bottom of BROWSER
   HTTPS con certificado emitido por la autoridad
   de certificacion de la corporacion: decision del
-  stakeholder, registrada. Emitirlo, renovarlo y
-  fijar el nombre de host del portal es de
-  Infraestructura (CON-017), no de este proyecto.
+  stakeholder, registrada en SS-F-07. Emitirlo,
+  renovarlo y fijar el nombre de host del portal es
+  de Infraestructura (CON-017), no de este proyecto.
 end note
 
 note bottom of SCM
@@ -934,15 +935,42 @@ end note
 
 ### Prerrequisitos del despliegue, quién los cumple y con qué decisión
 
-El enlace puesto de trabajo → servidor de aplicaciones es HTTPS con un certificado de servidor emitido por la autoridad de certificación de la corporación. Es una decisión del stakeholder, no una elección de la arquitectura: el alcance declara el acceso solo desde la red interna (CON-010) y los navegadores (CON-011), pero no la protección del tráfico, de modo que sin ella la topología y el prerrequisito de nombre de host quedarían apoyados en una suposición.
-
 | Prerrequisito | Decisión que lo fija | Quién lo cumple | Qué obliga al portal |
 |---|---|---|---|
-| Tráfico del portal protegido en tránsito | HTTPS con certificado de servidor de la CA corporativa — decidido por el stakeholder | Infraestructura: emisión, renovación y despliegue del certificado (CON-017) | Ninguna: el portal no gestiona el certificado, igual que no opera el parque |
+| Tráfico del portal protegido en tránsito | HTTPS con certificado de servidor de la CA corporativa — decidido por el stakeholder y registrado en SS-F-07 | Infraestructura: emisión, renovación y despliegue del certificado (CON-017) | Ninguna: el portal no gestiona el certificado, igual que no opera el parque |
 | Nombre de host del portal resoluble en la red interna | Se deriva de la misma decisión y del acceso solo interno (CON-010) | Infraestructura, al desplegar | El `redirect_uri` del cliente OIDC se registra contra ese nombre: es un valor de configuración, nunca de código (CON-014) |
 | Cliente OIDC y conexión LDAP del entorno real | CON-004 y CON-006 lo dejan fuera del proyecto; CON-014 obliga a construir contra sustitutos | Infraestructura pone los valores reales en el despliegue; el equipo recibe el feedback de la validación humana antes de que cierre Elaboration (CON-015) | Nada contractual hoy: mientras tanto el equipo construye y prueba contra su emisor OIDC de prueba y su directorio de prueba |
 
-**Lo que esta vista no decide.** No fija el algoritmo de TLS, ni la longitud de clave, ni la política de renovación del certificado: son del parque que opera Infraestructura y ninguna restricción declarada los menciona. Tampoco convierte el certificado en un riesgo del proyecto (CON-016): lo que el equipo debe es que el redirect OIDC y el portal funcionen contra su sustituto, con la misma forma de URL que el despliegue real usará.
+**Lo que esta vista no decide.** No fija el algoritmo de TLS, ni la longitud de clave, ni la política de renovación del certificado: son del parque que opera Infraestructura y ninguna restricción declarada los menciona. Tampoco convierte el certificado en un riesgo del proyecto (CON-016).
+
+**Por qué no hay un Deployment Model aparte.** El disparador de ese artefacto OPTIONAL es topología distribuida o multi-nodo, o multi-entorno no trivial. La topología declarada es un parque interno con dos servidores más dos sistemas externos que ya opera Infraestructura, y un solo entorno en ejecución: esta vista y sus dos tablas la cubren entera. `[OMITTED: Deployment Model — disparador no cumplido: un parque interno de dos servidores y un único entorno en ejecución; la vista de despliegue del SAD es suficiente y el registro del Development Case lo confirma.]`
+
+### Nodos y qué despliega cada uno
+
+| Nodo | Quién lo opera | Qué despliega este proyecto | Qué NO despliega este proyecto |
+|---|---|---|---|
+| Puestos de trabajo (3 oficinas) | El empleado y RRHH, en Chrome y Edge actuales | Nada instalado: la aplicación es web | Ninguna app instalable, ningún service worker (SS-D-09) |
+| Servidor de aplicaciones, Windows Server | Equipo de Infraestructura (CON-017) | Un proceso con el artefacto publicado: `Portal.Web` y los seis módulos con sus dependencias, sobre el runtime .NET 10 | Nada de Keycloak ni de AD |
+| Servidor de base de datos | Equipo de Infraestructura | El esquema de PostgreSQL 18 y sus migraciones | Ninguna herramienta de backup: es de Infraestructura (CON-020) |
+| Servidor de identidad | Equipo de Infraestructura | **Nada.** El cliente OIDC ya está registrado y sus credenciales obran en el equipo (STK-003) | Ningún realm, ningún cliente, ningún hosting (CON-004) |
+| Controladores de dominio | Equipo de Infraestructura | **Nada** | Ninguna escritura ni extensión de esquema (CON-013) |
+| Proveedor SCM alojado | El equipo de desarrollo | Build y pruebas en la CI | Datos ni credenciales de producción; ningún despliegue (CON-008) |
+
+### Los valores de configuración del despliegue, y por qué ninguno está en el código
+
+El portal necesita siete valores para arrancar contra el entorno real, y los siete viven en configuración (SS-F-06, CON-014). Lo que este proyecto declara es **qué claves existen y quién pone el valor**; el valor mismo lo pone Infraestructura en el despliegue.
+
+| Clave de configuración | Qué configura | De dónde sale el valor real | Qué pasa mientras no exista |
+|---|---|---|---|
+| `Oidc:Authority` | El issuer del proveedor | Lo pone Infraestructura; apunta al Keycloak interno | El equipo usa su emisor OIDC de prueba |
+| `Oidc:ClientId` / `Oidc:ClientSecret` | El cliente OIDC ya registrado | Ya obran en el equipo (STK-003) | — |
+| `Oidc:RedirectUri` | La URL de retorno | Se registra contra el nombre de host que fije Infraestructura | El equipo usa la URL de su sustituto |
+| `Ldap:Host` / `Ldap:Port` | El controlador de dominio | Lo pone Infraestructura | El equipo usa su directorio de prueba |
+| `Ldap:BaseDn` | La raíz de búsqueda | Lo pone Infraestructura | El equipo usa la de su sustituto |
+| `Ldap:BindUser` / `Ldap:BindPassword` | La cuenta de enlace de solo lectura | Lo pone Infraestructura | El equipo usa la de su sustituto |
+| `Ldap:AttributeMap` | Los nombres de atributo de AD (puesto, departamento, oficina, email, extensión) | Lo pone Infraestructura | El equipo usa los de su sustituto; es el único sitio donde R004 se corrige |
+
+**Ninguno de los siete aparece en un fichero versionado con valor real, y ninguno se registra aquí con su valor.** Lo que la arquitectura fija es que los siete se lean de configuración y que consumirlos sea responsabilidad de un solo módulo cada uno: cuatro de COMP-002 y tres de COMP-003.
 
 ## Implementation View
 En Inception esta vista era una tabla de subsistema a área y una lista de cuatro reglas. En Elaboration es un diagrama de módulos, porque es lo que el Integrator levanta al montar el build y lo que el Implementer tiene delante al crear un fichero.
