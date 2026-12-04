@@ -17,7 +17,7 @@ name: CI
 # subsistemas primero, segun la vista de implementacion de la SAD:
 #
 #   # @startuml
-#   # title Orden de integracion — vista de implementacion (SAD, «Implementation View»)
+#   # title Orden de integracion — vista de implementacion (SAD, Implementation View)
 #   # skinparam componentStyle rectangle
 #   # [COMP-006 Rastro de Auditoria] as AUD
 #   # [COMP-002 Frontera de Identidad] as IDENT
@@ -115,7 +115,7 @@ jobs:
   # un arbol sin proyecto de prueba no distingue "las pruebas pasan" de "no hay
   # pruebas", y SS-R-09 prohibe sustituir la ejecucion por una lectura del
   # codigo (Issue #3, criterio de salida E2). Por eso la rama de cero proyectos
-  # falla y nombra la pieza que falta.
+  # falla y nombra la pieza que falta, en lugar de salir con exit 0.
   pruebas:
     name: Pruebas
     needs: build
