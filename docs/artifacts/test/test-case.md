@@ -905,14 +905,67 @@ NFR-001 declara dos latencias y ninguna otra magnitud. Lo que sigue traduce esas
 
 ### Lo que esta cobertura hereda del grafo
 
-**Las aristas `Tests` de este documento sostienen el mapeo de cada idea a su caso.** Son las que este rol lee y recorre, ninguna está en sospecha, y por eso el mapeo idea → `TC-NNN` no depende de nada pendiente. Las 65 filas de `## Traceability` son la lista.
+**Las aristas `Tests` de este documento sostienen el mapeo de cada idea a su caso.** Son las que este rol lee y recorre, y por eso el mapeo idea → `TC-NNN` no depende de nada pendiente. Las 65 filas de `## Traceability` son la lista.
 
-**Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y no son mías.** No las toco. Lo que sí hago es decir qué efecto tiene su estado sobre esta prueba, porque un lector del veredicto necesita saberlo:
+**El grafo y la enumeración no coinciden en un punto, y ese punto es el hueco abierto.** La cadena de la proyección del directorio tiene tres escalones y sólo dos están alcanzados por un fichero de prueba:
 
-- **`COMP-005` está en el árbol.** `src/Portal.News/ServicioEditorial.cs` existe y `Portal.Tests` lo referencia. Esto cambia la lectura de los dieciséis casos de noticias: `TC-028` a `TC-043` ya no son «no ejecutables en esta fase» —no falta el incremento— sino **Blocked por falta de guion**, y su dueño es el Tester y no el Implementer. Es un cambio de causa del bloqueo, no de veredicto.
-- **Las aristas hacia `COMP-004` y `COMP-006` en sospecha** no cambian ningún veredicto ya emitido —los Pass se sostienen en los contratos `INT-001` a `INT-010` y en el almacén, no en la arista de componente— pero sí cambian la lectura de la cobertura: si `COMP-004` deja de realizar `UC-001`, el caso que lo ejercita no pierde su arista `Tests` y sí pierde su punto de observación.
+```plantuml
+@startuml
+title Cadena de la proyeccion del directorio - donde hay prueba y donde no la hay
 
-**Lo que este documento no hace con esa marca.** No la retira, no la confirma y no la traslada a un `TC-NNN`: su dueño es el System Analyst, y el Development Case fija que una arista en sospecha al cierre de la fase es un Major `trace-gap` contra el artefacto que la declara.
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Alcanzado desde un fichero de prueba" {
+  class "CLS-016 ServicioDeDirectorio\nTC-016 TC-020 TC-052" as S
+  class "CLS-017 ProyectorDeFichas\nTC-017 construye el hueco de puesto\ny de extension" as P
+}
+
+package "No alcanzado por ningun fichero de prueba" {
+  class "CLS-018 MapaDeAtributosDeAd\nnombre de atributo -> campo de la ficha" as M
+  class "CLS-019 ClienteLdapDeAtributos\nlectura del directorio por LDAP" as C
+  class "CLS-020 ConfiguracionDeLdap\nhost, base DN y cuenta de enlace" as G
+}
+
+class "R001 atributos no rellenos\nde forma consistente en las 3 oficinas" as R
+class "TC-017 ejercita el hueco\nsobre un dato que ya llega con forma" as T
+
+S --> P
+C --> M : el atributo crudo entra aqui
+M --> P : el campo de la ficha sale de aqui
+G --> C
+P --> T
+
+note right of M
+  Una tabla de nombres equivocada, o un
+  atributo ausente que el adaptador descarta
+  en vez de devolver vacio, produce un
+  directorio con huecos y la prueba del
+  proyector pasa: el sustituto ya le entrega
+  el campo con el nombre que espera.
+end note
+
+note bottom of R
+  R001 no se manifiesta donde se ejercita hoy.
+  Se manifiesta en la lectura del atributo, que
+  es el unico escalon de la cadena sin prueba.
+end note
+@enduml
+```
+
+**`TC-017` construye el hueco, pero un escalón después de donde se produce.** El sustituto le entrega a `CLS-017` un objeto que ya tiene la forma que la proyección espera; el atributo ausente o mal nombrado se pierde antes, en `CLS-018` y `CLS-019`. Un caso que pase por `TC-017` no dice nada sobre si el hueco de R001 llega a verse: dice que la proyección presenta bien un hueco que recibió ya formado. El caso que falta tiene que entrar por `INT-011` con el atributo tal como llega del directorio, y su especificación completa está en `### Coverage Gaps` con precondición, entrada, resultado esperado y criterio de fallo.
+
+**Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y no son mías.** No las toco. Lo que sí hago es decir qué efecto tienen sobre esta prueba:
+
+- **`UC-001`, `UC-004`, `UC-008` y `UC-009` hacia `COMP-004`, y `INT-002` hacia esa misma frontera, siguen en sospecha.** No cambian ningún veredicto ya emitido —los Pass se sostienen en los contratos `INT-001` a `INT-010` y en el almacén, no en la arista del componente— pero sí la lectura de la cobertura: si `COMP-004` deja de realizar `UC-001`, el caso que lo ejercita conserva su arista `Tests` y pierde su punto de observación.
+- **`COMP-005` está en el árbol.** `src/Portal.News/ServicioEditorial.cs` existe y `Portal.Tests` lo referencia. Los dieciséis casos de noticias ya no son «no ejecutables en esta fase» —no falta el incremento— sino **Blocked por falta de guion**, y su dueño es el Tester.
+
+**Lo que este documento no hace con esa marca.** No la retira, no la confirma y no la traslada a un `TC-NNN`: su dueño es el System Analyst, y una arista en sospecha al cierre de la fase es un Major `trace-gap` contra el artefacto que la declara.
+
+**Las aristas `Tests` de `TC-065` no están en el grafo.** La fila de `## Traceability` declara que traza a `CON-004` y a `NFR-003`, y el grafo no registra ninguna de las dos. La arista que sí registra el grafo va del caso a nada: `TC-065` aparece sin destino. Es una discrepancia entre lo que el documento declara y lo que el registro sostiene, y se resuelve registrando la arista, no reescribiendo la fila: el caso ataca los dos requisitos y la fila es correcta.
 
 **El grupo 1 no depende de ninguna arista en sospecha y es el que más pesa.** Se ejerce sobre `COMP-002`, cuyo contrato está entregado, y concentra dos de los tres Fail: `TC-060` y `TC-065` atacan la misma frontera por dos defensas distintas, y `TC-057` —la tercera— pasa. Un lector que vea dos Pass y dos Fail en el mismo subsistema debe leer exactamente eso: la frontera de identidad funciona en el origen del nivel y no en la exactitud de la comparación ni en la procedencia del token.
 
