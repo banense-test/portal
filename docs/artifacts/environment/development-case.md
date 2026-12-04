@@ -1,7 +1,7 @@
 ## Document Control
-- **Phase:** Inception
-- **Status:** Aprobado — adaptación vigente para esta iteración
-- **Milestone Target:** LCO — no alcanzado; este documento no declara cerrado ningún hito
+- **Phase:** Elaboration
+- **Status:** Adaptación vigente para Elaboración, iteración 1
+- **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito
 
 ## Tailoring Overview
 ### Base y alcance de esta adaptación
