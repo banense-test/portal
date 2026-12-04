@@ -1619,71 +1619,138 @@ end note
 
 ## Disposition
 ### Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-**Disposición de esta lente: Approved with Changes** sobre los artefactos que revisa. Ningún Critical y ningún Major de esta lente quedan abiertos al cerrar la iteración; el único defecto abierto es un Minor que no retiene la puerta.
+**Disposición global de esta lente: RECHAZADO.** El LCA no se sanciona desde la lente técnica. 0 Critical, 3 Major y 4 Minor abiertos, y de los tres Major los tres retienen la puerta.
 
 ```plantuml
 @startuml
-title Distribucion de defectos - lente tecnica, Inception iteracion 4 (LCO)
-
+title Matriz de cumplimiento - lente tecnica, Elaboracion iteracion 1 (LCA)
 hide empty members
 skinparam shadowing false
 skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
 skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
 
-package "Abiertos de esta lente al cerrar la iteracion 4" {
-  class "Critical : 0" as C0
-  class "Major : 0" as M0
-  class "Minor : 1" as m1
-  class "Info : 0" as i0
+package "PASS - arquitectura y diseno" {
+  class "Los siete subsistemas mapean a casos de uso\ny no a capas ni a funcionalidades" as D1
+  class "Ninguna tabla de resumen del SAD contradice\nla decision que la fija (ADR-004, ADR-006)" as D2
+  class "Las dos formas de auditoria son dos tipos\ny dos operaciones, no un molde con nulos" as D3
+  class "El esquema impone la unicidad en la base\ny no en la pantalla (ADR-003, ADR-006)" as D4
+  class "La tabla de modulos del SAD se respeta en el\ndiseno: Contracts hoja, Persistence frontera" as D5
+  class "Toda ACL tiene su CLS y ninguna desaparece" as D6
+  class "El instante es absoluto y sus puntos de\nconversion a hora local son dos" as D7
 }
 
-package "Cerrados en esta iteracion por esta lente" {
-  class "Iteration Plan#F2\nMajor - dos roadmaps y dos planes finos" as F2IP
-  class "Software Architecture Document#F5\nMajor - la celda de fichar contra ADR-004" as F5SAD
-  class "Test Evaluation Summary#F1\nMinor - justificacion vencida y cita de CI" as F1TES
+package "PASS - requisitos" {
+  class "Los diez casos de uso citan un FR declarado\nen la ranura de origen" as R1
+  class "Ningun mecanismo transversal modelado\ncomo caso de uso" as R2
+  class "UC-004 resuelve en dos escenarios el proceso\nque dos actores consultan" as R3
+  class "FR-011 y FR-012 confirmados por el stakeholder\ny tratados como alcance confirmado" as R4
+  class "La Supplementary Specification acota la\naccesibilidad a las cuatro propiedades" as R5
 }
 
-package "Artefactos revisados" {
-  class "8 artefactos sin defecto\nde esta lente" as CLEAN
+package "FAIL - traza" {
+  class "Ninguna arista de traza con marca de\nsospecha al cierre de la fase" as T1
+  class "Toda fila declarada de la tabla de traza\nla lleva el arbol de traza" as T2
+  class "Todo criterio de aceptacion declarado tiene\nal menos un caso que lo verifica" as T3
 }
 
-class "Test Evaluation Summary#F2\nMinor - recuento del ledger y\nrelato de su propia correccion" as NEW
+package "FAIL - hito" {
+  class "El incremento de la fase se ejecuta\ny su prueba corre en la CI" as H1
+  class "Ningun defecto priority:critical o severity:blocker\nabierto sobre el arbol entregado" as H2
+}
 
-F2IP --> M0 : cierra
-F5SAD --> M0 : cierra
-F1TES --> m1 : cierra
-NEW --> m1 : abre
-CLEAN --> C0 : no alcanza
+package "PASS - proceso y registro" {
+  class "Development Case declara solo deltas y\nninguno reasigna ni omite CORE" as P1
+  class "Los seis OPTIONAL reevaluados contra su\ncondicion, ninguno disparado" as P2
+  class "Toda CR aprobada lleva ejecutor nombrado\ny el aparcado no lleva cr:approved" as P3
+  class "La severidad la declara el submitter y la\nprioridad solo el CCM, en ejes separados" as P4
+  class "Ningun recuento de riesgos por banda\ncontradice la escala ni la tabla" as P5
+}
 
-note right of M0
-  El hito no lo retiene ninguna
-  lente tecnica en esta iteracion.
+package "PASS - evidencia SCM" {
+  class "Build del proyecto en success sobre main\n(.github/workflows/ci.yml)" as S1
+  class "Un pull request abierto, en la linea de\nintegracion de la iteracion, no contra main" as S2
+}
+
+T1 --> T2 : la misma clase\nde defecto
+T2 --> T3
+H1 --> H2
+
+note bottom of T1
+  Use-Case Model#F2 Major: nueve aristas
+  Realizes de COMP-005 y COMP-006 sin
+  confirmar por su dueno.
 end note
 
-note bottom of m1
-  El Minor abierto es del informe de prueba.
-  No lo consume ningun rol y ningun
-  criterio de salida depende de el.
+note bottom of T2
+  Design Model#F1 Major: la fila INT-011
+  declara CON-006, CON-012 y CON-013; el
+  arbol lleva solo CON-013.
 end note
 
-note bottom of CLEAN
-  Vision, Use-Case Model, Supplementary
-  Specification, Risk List, Development
-  Case, Change Request, Iteration Plan,
-  Software Architecture Document.
+note bottom of T3
+  Test Case#F1 Minor: AC-001 sin arista
+  Tests. Los otros cuatro AC la tienen.
+end note
+
+note bottom of H1
+  Implementation Model#F1 Major: PR #1 en
+  CHANGES_REQUESTED, iteration/E1 sin CI,
+  prueba de arquitectura bloqueada.
+end note
+
+note bottom of H2
+  CR #4 severity:blocker + priority:critical,
+  impact:architectural, aparcada sin dictamen.
+end note
+
+note right of P5
+  Risk List#F1 Minor: 4 Significant donde
+  la tabla y la escala dan 5. El recuento
+  no retiene la puerta; la fila si es buena.
+end note
+
+note right of S2
+  PR #1 va de feature/E1-R005 a iteration/E1:
+  es el mecanismo de la iteracion, no una
+  violacion de disciplina de fase.
 end note
 @enduml
 ```
 
-**Por qué esta lente no retiene el hito.** Los dos Major que el hito registraba sobre artefactos del baseline están cerrados y verificados contra el contenido persistido, no contra la frase de nadie: el plan tiene una sola versión de cada sección y una sola numeración de ítems, y la arquitectura describe en todas sus tablas la ruta de una sola escritura que su propia decisión fija. El árbol de traza no deja ninguna arista con marca de sospecha y ningún requisito declarado sin elemento que lo realice. El SCM aporta lo que un hito de fase necesita: cero pull requests abiertos, cero issues abiertas y el build del proyecto en `success` sobre `main`.
+**Disposición por artefacto, desde esta lente.**
 
-**Lo que esta lente no declara.** No declara alcanzado el hito LCO ni cerrada la iteración: el veredicto consolidado es del ReviewCoordinator y la sanción de avance es del stakeholder. No declara verificado ningún criterio de aceptación: Inception no entrega ejecutable y AC-001 a AC-005 se verifican en las iteraciones que el Iteration Plan nombra. No declara retirado ningún riesgo: R001, R003, R004 y R005 se ejercen en Elaboration It-1 y este registro no afirma su estado.
+| Artefacto | Hallazgos abiertos de esta lente | Disposición |
+|---|---|---|
+| Use-Case Model | 1 Major (`F2`) | **Rechazado** — nueve aristas sin confirmar retienen la puerta |
+| Design Model | 1 Major (`F1`) | **Rechazado** — una fila de traza que el árbol no respalda retiene la puerta |
+| Implementation Model | 1 Major (`F1`) | **Rechazado** — el incremento no está integrado, no está probado y lleva un blocker abierto |
+| Software Architecture Document | 1 Minor (`F6`) | **Aprobado con cambios** — sus cinco claves anteriores cerradas y verificadas; el Minor no retiene la puerta |
+| Risk List | 1 Minor (`F1`) | **Aprobado con cambios** — el registro es correcto; sólo el recuento resumen no cuadra |
+| Test Evaluation Summary | 1 Minor (`F2`, persiste) | **Aprobado con cambios** — su veredicto de misión no cumplida es correcto y fundado; el Minor es de redacción |
+| Test Case | 1 Minor (`F1`) | **Aprobado con cambios** — cincuenta y siete casos y las cuatro propiedades de AC-005 separadas; el Minor es una arista |
+| Supplementary Specification | 0 | **Aprobado** |
+| Vision | 0 | **Aprobado** |
+| Change Request | 0 | **Aprobado** — el ledger y sus guardas de arquitectura funcionan |
+| Development Case | 0 | **Aprobado** — sólo deltas, contra la línea base IARI |
+| Iteration Plan | 0 | **Aprobado** |
+| Iteration Assessment | — | No se juzga desde aquí |
 
-**Acción que queda al dueño del Minor.** El Test Manager retira de «Defects and Incidents» el recuento de hallazgos y de «La fila que cambió, y por qué» y «Conclusions» las oraciones que relatan la corrección anterior, dejando la propiedad que la sección enuncia. Ninguna cifra, ninguna fila de la tabla de objetos de prueba y ningún criterio de entrada cambian.
+**Por qué los tres Major retienen la puerta y los cuatro Minor no.** La definición del proceso es lo que separa los dos grupos, y no la gravedad aparente. Un Major significa que otro rol construye sobre contenido equivocado o que un criterio de salida del hito falla. Los tres casos son exactamente eso: quien escriba la prueba de Construction It-1 hereda nueve especificaciones de caso de uso sobre un componente cuyo comportamiento cambió sin que su dueño lo confirme; quien recorra la traza para saber qué elemento garantiza que no hay copia local del empleado no encuentra el puerto que lo garantiza; y el criterio que define la fase —la arquitectura ejecutándose y su prueba corriendo en la CI— no se cumple, con un blocker abierto encima. Un Minor, por definición, se queda dentro de su artefacto: no lo consume ningún rol para construir y de él no depende ningún criterio de salida. Los cuatro lo son, cada uno con su dueño y su remedio escritos.
+
+**Ninguno es Critical, y la razón importa.** Ninguno exige una decisión que sólo el stakeholder pueda tomar. Cero líneas de alcance declarado se mueven en las nueve acciones de esta revisión: no tocan un requisito, una exclusión ni una restricción. Ninguno toca presupuesto, seguridad en el sentido de una decisión de política, frontera de integración o residencia de datos. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya y esta revisión no la reabre. Por eso esta lente no emite ningún `REQUIRES_USER_INPUT`: lo que falta es trabajo de los roles del equipo dentro de lo ya declarado.
+
+**El veredicto sobre el hito, en una frase y sin matices.** El LCA es el punto en que la arquitectura se declara ejecutable y probada, y esa declaración no se puede hacer hoy: no hay ejecución en la rama de integración, el árbol que se construiría no contiene el prototipo, la prueba está bloqueada, y el único blocker del proyecto deja el nivel privilegiado al alcance de cualquiera que escriba una cabecera. Una arquitectura que sólo se describe no retira ningún riesgo, y esta fase tiene dos riesgos declarados retirados por decisión estructural sin la prueba que debía demostrarlo.
+
+**Por qué esto no es un fracaso de la iteración.** El trabajo de Elaboración está hecho en su mayor parte y el diseño está cerrado desde esta lente: veintitrés clases de análisis con correspondencia una a una, cuarenta y siete de diseño con firma, once interfaces con contrato, cinco realizaciones en análisis y en diseño, cinco tipos persistidos con sus tres restricciones de unicidad y dos máquinas de estado. Lo que falta es el último tramo —dictamen, corrección, integración y ejecución— y es trabajo de una iteración, no de una fase. El proceso ya lo tiene previsto: el remedio a un hito que no cierra es otra iteración, nunca alcance recortado ni un hito declarado cerrado sin la prueba.
+
+**Terminal del pull request.** PR #1 (`feature/E1-R005` → `iteration/E1`) sale de esta revisión con **changes requested**, restableciendo el blocker del Code Reviewer: su revisión consolidada sigue en `CHANGES_REQUESTED` y sus nueve hallazgos abiertos no son de esta lente, de modo que aprobar sobre ellos habría borrado la puerta del único rol que los evaluó. Es el único pull request abierto del proyecto. No hay ningún otro que aprobar, corregir ni diferir, y ninguna rama con etiqueta `ready-for-review` espera revisión.
 
 ### Business Reviewer lens
 <!-- review: Inception I4 -->
