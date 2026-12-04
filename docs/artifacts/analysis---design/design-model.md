@@ -3957,6 +3957,141 @@ stop
 
 **La decisión de interfaz que hace verificable `FR-008`.** La casilla «Destacada» se dibuja en el formulario con el valor que la noticia tiene hoy, y desmarcarla es la acción de quitar el destacado. No hay un botón aparte de «destacar» ni «quitar destacado»: un control con estado propio dejaría dos formas de hacer lo mismo y dos sitios donde la bandera podría quedar inconsistente. Sin ninguna marcada, el banner no aparece — no hay texto de sustitución ni otro criterio que elija una.
 
+### Flujos de interacción de RRHH — UC-009, UC-004 y UC-008
+
+**UC-009 — corregir o insertar un fichaje.** La única ruta de escritura sobre el fichaje de otra persona. Su entrada está en `PaginaFichajes`, que es la página que `UC-004` ya tiene: una pantalla propia de corrección sería un séptimo destino y el modelo de clases declara seis.
+
+```plantuml
+@startuml
+title Flujo de interaccion de UC-009 - corregir o insertar un fichaje, con motivo obligatorio y rastro en la misma transaccion (FR-003, NFR-003, SS-R-08, SS-F-02)
+
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+skinparam swimlaneWidth 240
+
+|Administrador de RRHH|
+start
+:abre «Fichajes» y elige el empleado\ny el mes que le han comunicado;
+|#EAF3F8|CLS-041 PaginaFichajes\n+ CLS-005 CorreccionPageModel|
+:OnGetAsync(empleado, periodo);
+:CLS-007 GuardaDeNivel.ExigirAsync(nivel = RRHH);
+if (el nivel es RRHH?) then (no)
+  :AccesoDenegado: devuelve la vista de empleado\ny no dibuja la accion «Corregir»;
+  stop
+else (si)
+  :HistoricoAsync(empleado, periodo);
+  :dibuja el mes con «Corregir» por marca\ny «Insertar» por dia sin salida;
+endif
+|Administrador de RRHH|
+:elige la marca o el dia, escribe la hora local\n—no un instante— y el motivo en texto libre;
+|CLS-041 PaginaFichajes\n+ CLS-005 CorreccionPageModel|
+if (el motivo esta vacio?) then (si)
+  :no envia: el motivo forma parte del tipo\nCorreccionDeFichaje y no es anulable;
+  |Administrador de RRHH|
+  :el campo se senala y escribe el motivo;
+else (no)
+  :OnPostCorregirAsync(empleado, correccion);
+endif
+|ServicioDeFichajes\nCLS-011 / INT-002|
+:revalida el nivel y abre la unidad de trabajo;
+:lee el valor anterior de la marca\ny compone el instante con fecha + hora\ncontra Europe/Madrid (CLS-014);
+if (la marca existe?) then (si)
+  :sustituye la marca con Origen = CorreccionRrhh;
+else (no)
+  :inserta la marca que faltaba;
+endif
+:RegistrarCorreccionDeFichajeAsync(\nactor, instante, valorAnterior, motivo);
+note right
+  Dos escrituras, una transaccion: la marca y su
+  rastro se confirman juntas o no se confirman
+  (SS-R-08, ADR-004). Ninguna otra pantalla ofrece
+  «Corregir»: esta es la unica ruta de escritura
+  sobre el fichaje de otra persona.
+end note
+:confirma la transaccion;
+|CLS-041 PaginaFichajes\n+ CLS-005 CorreccionPageModel|
+:redirige al mes del empleado;
+:el dia pasa a «Corregido»,\nderivado de Origen y no de una columna;
+|Administrador de RRHH|
+:ve el dia corregido con su autor y su hora;
+stop
+@enduml
+```
+
+**La decisión de interfaz que fija la forma del rastro.** RRHH escribe **una hora local**, no un instante, y el motivo en un campo de la fila que corrige. La hora se compone contra `Europe/Madrid` en un solo punto del servicio, y el motivo es parte del tipo `CorreccionDeFichaje` —no una comprobación que alguien pueda olvidar—. El botón de guardar no se habilita sin motivo: la petición no llega a enviarse, en vez de llegar y ser rechazada.
+
+**UC-004 y UC-008 — consultar y exportar.** Los dos flujos que el empleado y RRHH ejecutan sobre las mismas marcas con dos vistas distintas, y la guarda que impide que uno vea lo del otro.
+
+```plantuml
+@startuml
+title Flujos de interaccion de UC-004 y UC-008 - consultar el historico y exportar el mes natural en CSV (FR-001, FR-002, SS-R-07, SS-P-04, SS-F-02)
+
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+skinparam swimlaneWidth 225
+
+|Empleado|
+start
+:abre «Fichajes»;
+|#EAF3F8|CLS-041 PaginaFichajes\n+ CLS-001 FichajePageModel|
+:OnGetAsync();
+:CLS-007 GuardaDeNivel.ExigirAsync(Empleado);
+:MesEnCursoAsync(empleado);
+|CLS-041 PaginaFichajes\n+ CLS-001 FichajePageModel|
+:renderiza TablaHistorico con el mes en curso\ny el estado DERIVADO de cada dia\n(Completo, EnProgreso, Corregido);
+:no dibuja el control «Corregir»\nni el selector de empleado;
+|Empleado|
+:consulta sus marcas del mes;
+note right
+  El historico propio del empleado es del mes en
+  curso (FR-001). El empleado no ve meses
+  anteriores ni los fichajes de nadie.
+end note
+stop
+
+|Administrador de RRHH|
+start
+:abre «Fichajes» con el empleado que necesita\n—o abre «Informe» para el mes completo—;
+|#EAF3F8|CLS-041 y CLS-045\n+ CLS-005 y CLS-006|
+:CLS-007 GuardaDeNivel.ExigirAsync(RRHH);
+if (el nivel es RRHH?) then (no)
+  :devuelve la vista del empleado;\nninguna de las dos paginas se dibuja;
+  stop
+else (si)
+  :dibuja el selector de empleado y de periodo;
+endif
+|Administrador de RRHH|
+:pide el informe de un mes natural;
+|CLS-045 PaginaInforme\n+ CLS-006 InformePageModel|
+:CalculadoraDePeriodo.MesDeHoy / VentanaEnMadrid;\nlos bordes son 00:00:00 y 23:59:59.999999\nen Europe/Madrid (SS-R-07);
+|ServicioDeFichajes\nCLS-011 / INT-002|
+:ExportarMesAsync(periodo) devuelve un Stream\nen RFC 4180, sin materializar el mes en memoria;
+note right
+  Las marcas se escriben en hora local de
+  Europe/Madrid (FR-002) y el umbral de esta ruta
+  no esta declarado: se registra como observacion
+  (SS-P-04). No se promete latencia.
+end note
+|CLS-045 PaginaInforme\n+ CLS-006 InformePageModel|
+if (el mes tiene marcas?) then (no)
+  :devuelve el CSV SOLO con cabecera,\nno un error ni un fichero ausente;
+else (si)
+  :devuelve el CSV con las filas del mes;
+endif
+|Administrador de RRHH|
+:descarga el fichero;
+stop
+@enduml
+```
+
+**Los dos estados vacíos del informe y por qué no son un error.** Un mes sin marcas devuelve el CSV con cabecera y sin filas: es un resultado legítimo —el portal arranca vacío (`CON-018`) y el primer mes puede no tener nada— y no un fallo que el actor deba interpretar. Un error de red sí lo es, y se dibuja con su propio texto. Confundir los dos estados hace que RRHH crea que el informe falló cuando el mes estaba vacío.
+
+**La distinción que la tabla de histórico tiene que sostener.** El estado de cada día se **deriva** de las marcas y no se guarda: un día completo, uno en progreso y uno corregido se leen de si hay entrada, si hay salida y si alguna marca tiene `Origen = CorreccionRrhh`. Ninguna columna lo almacena, y por eso una corrección no puede dejar el estado desviado de las marcas que lo producen.
+
 ## Traceability
 Las familias `ACL-NNN`, `CLS-NNN`, `INT-NNN` y `SEQ-NNN` las declara este documento. La contribución de la capa visual no declara identificadores: nombra sus clases de trabajo y su correspondencia con los casos de uso está fijada por pantalla y por storyboard en el Use-Case Model, no por identificador.
 
