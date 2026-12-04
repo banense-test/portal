@@ -376,14 +376,16 @@ stop
 | Disparador | El actor abre el histórico de fichajes |
 | Precondición | Sesión OIDC válida |
 | Postcondición de éxito | El empleado ve sus fichajes del mes en curso; RRHH ve los del empleado y del periodo que pide. Cada día se presenta con su entrada, su salida, las horas computadas y su estado |
-| Postcondición de fallo | Si RRHH pide un empleado que no se resuelve en AD, el portal lo informa y no presenta un histórico vacío como si el empleado no hubiera fichado |
-| Reglas de negocio | SS-F-02 (dos niveles de permiso), SS-F-08 (la consulta es de solo lectura: no escribe marca ni registro) |
+| Postcondición de fallo | El escenario 1 **rechaza** una petición cuyo empleado no es el sujeto de la sesión; el escenario 2 informa de que el empleado pedido no se resuelve en AD y no presenta un histórico vacío como si el empleado no hubiera fichado |
+| Reglas de negocio | SS-F-02 (dos niveles de permiso), SS-F-15 (la acotación por empleado se aplica en la operación), SS-F-08 (la consulta es de solo lectura: no escribe marca ni registro) |
 
 **Lo que el diagrama no puede decir.** Los tres estados de un día los fija la sección «Estados del fichaje en el histórico» de la Supplementary Specification y no este caso de uso. El alcance del empleado es su **mes en curso**, no un histórico abierto a meses anteriores. Qué ve el empleado la mañana siguiente a un día que quedó sin salida es una decisión del stakeholder fuera de este ciclo y este caso de uso no la resuelve: el día simplemente aparece en progreso hasta que RRHH lo corrija con UC-009.
 
+**El escenario 1 tiene un desenlace que no es una pantalla vacía (SS-F-15).** Si el empleado pide el histórico de otra persona, la operación rechaza la petición; no devuelve las marcas ajenas ni devuelve una lista vacía que se lea como «no ha fichado». La comprobación se hace comparando el sujeto de la sesión con el empleado que la operación recibe, **dentro de la operación**: una vista que dibuja solo lo propio no acota nada, porque la petición sigue existiendo y cualquier llamada construida a mano la atraviesa. Es el mismo patrón que SS-R-03 fija para AD —una ausencia se informa, no se disfraza— aplicado al caso en que la ausencia es un permiso.
+
 ```plantuml
 @startuml
-title UC-004 Consultar Fichajes — un proceso declarado, dos escenarios (FR-001, SS-F-08)
+title UC-004 Consultar Fichajes — un proceso declarado, dos escenarios (FR-001, SS-F-02, SS-F-15)
 skinparam shadowing false
 skinparam noteBackgroundColor #FFFBE6
 
@@ -394,10 +396,22 @@ start
 :valida la sesion y resuelve el nivel de permiso (SS-F-01, SS-F-02);
 if (que nivel?) then (empleado)
   :acota la consulta a su propio id de AD\ny al mes en curso;
+  if (el empleado pedido es el sujeto de la sesion?) then (si)
+    :lee las marcas del periodo;
+  else (no)
+    :rechaza la peticion;
+    note right
+      La acotacion vive en la operacion, no en la
+      vista: una pagina que dibuja solo lo propio
+      sigue sirviendo la peticion de otro si la
+      operacion confia en el argumento (SS-F-15).
+    end note
+    stop
+  endif
 else (RRHH)
   :acota la consulta al empleado que pide\ny al periodo que pide;
+  :lee las marcas del periodo;
 endif
-:lee las marcas del periodo;
 :compone cada dia con su entrada, su salida,\nlas horas computadas y su estado;
 note right
   Completo: las dos marcas.
@@ -408,7 +422,7 @@ note right
 end note
 :presenta el historico en orden de fecha descendente;
 |Empleado|
-:lee sus fichajes del mes en curso;
+:lee los fichajes del periodo que le corresponde;
 stop
 
 |Administrador de RRHH|
@@ -429,6 +443,46 @@ endif
 |Administrador de RRHH|
 :lee los fichajes del empleado;
 stop
+@enduml
+```
+
+**La acotación, en secuencia.** El diagrama de actividad muestra el desenlace; este muestra que la comparación ocurre antes de cualquier acceso a datos y que el rechazo no toca la base.
+
+```plantuml
+@startuml
+title UC-004 — donde se aplica la acotacion por empleado (FR-001, SS-F-02, SS-F-15)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 170
+
+actor "Empleado" as EMP
+participant "Pagina de historico\n(COMP-001)" as WEB
+participant "COMP-004\nRegistro de Fichajes" as FIC
+database "PostgreSQL 18" as DB
+
+EMP -> WEB : abre el historico de fichajes
+WEB -> FIC : marcasDe(idSolicitado, periodo)
+activate FIC
+FIC -> FIC : resolver sujeto de la sesion y nivel de permiso
+FIC -> FIC : comparar sujeto y argumento en la operacion
+alt nivel = empleado y idSolicitado distinto del sujeto
+  FIC --> WEB : rechazo de la peticion
+  note right of FIC
+    Ninguna lectura de la base en esta rama: el
+    rechazo ocurre antes de tocar el almacen.
+  end note
+  WEB --> EMP : no se le presenta el historico de otro
+else nivel = empleado y idSolicitado es el sujeto
+  FIC -> DB : SELECT de las marcas propias del mes en curso
+  DB --> FIC : marcas
+  FIC --> WEB : marcas propias
+  WEB --> EMP : su historico del mes en curso
+else nivel = RRHH
+  FIC -> DB : SELECT de las marcas del empleado y periodo pedidos
+  DB --> FIC : marcas
+  FIC --> WEB : marcas del empleado
+  WEB --> EMP : el historico del periodo pedido
+end
+deactivate FIC
 @enduml
 ```
 
