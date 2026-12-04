@@ -10,16 +10,28 @@ namespace Portal.Web.Pages;
 ///
 /// El boton unico y su texto salen del estado del dia que se sirve al
 /// renderizar (SS-U-06): una segunda frontera dejaria el estado del dia en dos
-/// sitios y la pagina podria contradecir al servidor.
+/// sitios y la pagina podria contradecir al servidor. La fila «Un calculo de que
+/// boton de fichaje mostrar» de «Donde vive cada cosa» asigna esa responsabilidad
+/// a la pagina, y no al script de cliente.
 ///
 /// El page model NO sella el instante ni genera la clave: los recibe del script
 /// de la pagina, que es el que esta en el puesto del empleado. Es CON-021 y
 /// ADR-003 vistos desde la capa visual.
 ///
-/// Las horas se rinden AQUI y no en la vista: la conversion a Europe/Madrid
-/// ocurre en dos sitios —al renderizar y al escribir el CSV— y una pagina que
-/// llamara a la calculadora seria el tercer sitio que 4.5 prohibe
-/// (Implementation Model#F7).
+/// <para>
+/// RESIDUO DE CONFORMIDAD DECLARADO, no un desvio oculto. La regla 1 de la vista
+/// de implementacion dice que fuera de Program.cs ningun fichero de Portal.Web
+/// nombra un tipo de un modulo de dominio, y este fichero nombra
+/// ValidadorDeSecuencia y CalculadoraDePeriodo, de Portal.Clockings.
+///
+/// Las dos filas del SAD que lo causan se satisfacen a la vez solo si INT-002
+/// entrega el dia ya resuelto para presentacion —la pagina decide el boton, y la
+/// conversion a Europe/Madrid vive en COMP-004 con «ninguna pagina» como sitio
+/// prohibido—, y cambiar la forma de INT-002 es una decision de arquitectura que
+/// CR #6 reserva a la CCB. Se declara para que el Code Reviewer lo vea y para que
+/// el Software Architect decida; no se rodea cambiando el contrato por cuenta de
+/// esta disciplina.
+/// </para>
 /// </summary>
 public sealed class FichajesModel : PageModel
 {
@@ -52,7 +64,8 @@ public sealed class FichajesModel : PageModel
 
     /// <summary>
     /// El historico ya formateado. Es la mitad visual de la conversion: el dia y
-    /// las dos horas llegan resueltos y la vista no toca un instante.
+    /// las dos horas llegan resueltos y la vista no toca un instante
+    /// (Implementation Model#F7).
     /// </summary>
     public IReadOnlyList<FilaDeHistorico> Filas { get; private set; } = [];
 
