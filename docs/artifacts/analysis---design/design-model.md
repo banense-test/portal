@@ -2540,10 +2540,11 @@ end note
 note right of D
   Un contexto por peticion y ninguna instancia
   compartida: no hay estado de sesion que invalidar
-  (NFR-002). Endurecimiento de la regla 4: ningun
-  modulo de dominio referencia este paquete; consume
-  INT-006 a INT-010 de Portal.Contracts y el
-  compilador impide la clase concreta.
+  (NFR-002). Este es el unico modulo que abre una
+  conexion y el unico que declara el contexto de
+  datos (regla 4): los cinco subsistemas lo alcanzan
+  solo a traves de INT-006 a INT-010, y ninguna
+  vista lo ve nunca.
 end note
 @enduml
 ```
