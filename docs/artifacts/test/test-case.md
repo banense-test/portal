@@ -499,7 +499,7 @@ package "Las cuatro dimensiones de calidad" {
 }
 
 package "Restricciones transversales con caso propio" {
-  class "NFR-002 y SS-U-15\nTC-053, TC-054" as X1
+  class "NFR-002 y CON-019\nTC-053, TC-054" as X1
   class "AC-004 primer uso\nTC-055" as X2
   class "SS-F-02 privilegio\nTC-013, TC-026, TC-046, TC-051" as X3
 }
@@ -556,9 +556,11 @@ end note
 | UC-007 | 4 | 3 | 1 | — | — | Construction It-1 |
 | UC-010 | 5 | 3 | 2 | — | — | Construction It-1 |
 | UC-008 | 4 | 3 | 1 | — | — | Construction It-2 |
-| Transversales | 3 | — | 1 | — | 2 | Según su caso: TC-053 en It-1, TC-054 y TC-055 en cada iteración |
+| Transversales | 3 | — | 1 | — | 2 | TC-053 en It-1; TC-054 y TC-055 en cada iteración |
 
-**Los once casos bloqueados son todos de UC-001, y los once por la misma pieza.** TC-005, TC-006, TC-007 y TC-008 dependen del enviador sustituible de la cola de reintento (`Implementation Model#F5`); TC-001, TC-002, TC-009, TC-010 y TC-011 no, porque ejercen la marca, su sello y la ausencia de rastro con la red disponible. De los once casos de UC-001, los que quedan bloqueados son los cuatro de la familia de reintento más los que los consumen como precondición. La lista exacta, con su dueño, está en la columna «Estado» del catálogo y el Test Evaluation Summary aplica la contingencia de R009.
+**El catálogo cubre los diez casos de uso y ninguna restricción transversal queda sin dueño de prueba.** La cobertura es por rama del diagrama de actividad, no por caso de uso: que un caso de uso tenga casos no significa que su rama de excepción esté probada, y por eso el catálogo nombra la rama en la columna «Escenario que verifica» en lugar de limitarse al identificador del caso de uso.
+
+**Rendimiento tiene umbral declarado en dos sitios y solo dos.** NFR-001 fija 3 s de carga y 1 s de operación de fichar; AC-003 fija 10 s para localizar el dato del directorio. La exportación no hereda ninguno de los tres (`SS-P-04` lo declara ausente) y la capa visual mide propiedades de accesibilidad, no tiempo (`SS-U-15`). Inventar un cuarto umbral sería declarar requisito lo que nadie declaró.
 
 ## Test Data
 Los juegos de datos se construyen en los sustitutos y nunca contra los sistemas reales (`CON-014`). El directorio de prueba lleva los huecos desde la primera ejecución: es la única forma de que R001 se manifieste del lado del equipo antes de que aparezca con datos reales.
