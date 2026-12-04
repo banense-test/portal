@@ -424,6 +424,56 @@ stop
 @enduml
 ```
 
+### Acotación por empleado: dónde se aplica SS-F-02 en las dos operaciones de lectura
+
+| ID | Requisito | Origen |
+|---|---|---|
+| SS-F-15 | El nivel «empleado» solo alcanza sus propios datos. Las dos operaciones de lectura de marcas comparan el sujeto de la sesión con el empleado que reciben como argumento, **dentro de la operación**, y rechazan la petición cuando no coinciden y el nivel no es «RRHH». La acotación no puede residir únicamente en la capa visual: una vista que dibuja solo lo propio sigue sirviendo la petición de otro si la operación confía en el argumento que recibe | SS-F-02, FR-001, NFR-003 |
+
+**Por qué esto es un requisito y no una decisión de diseño.** SS-F-02 declara **qué** niveles existen; SS-F-15 declara **dónde es observable** que un nivel efectivamente acota. Un portal en el que el nivel «empleado» se respeta solo porque la página no pinta el enlace no cumple SS-F-02: la restricción no está en el sistema, está en el marcado de una página, y cualquier petición construida a mano la atraviesa. La diferencia es verificable con una prueba que no toca la interfaz —una petición de lectura con el identificador de otro empleado y la sesión de un empleado— y por eso se puede escribir como criterio.
+
+**Las dos operaciones de lectura son las de UC-004, y no hay una tercera.** Consultar el histórico (UC-004) y cualquier lectura de marcas que lo sirva pasan por la misma acotación. La exportación (UC-008) es de RRHH y no tiene rama de empleado: no necesita la comprobación porque no existe un nivel que pueda llamarla con un identificador ajeno.
+
+```plantuml
+@startuml
+title UC-004 — donde se aplica la acotacion por empleado, y el rechazo de una peticion ajena (FR-001, SS-F-02, SS-F-15)
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 170
+
+actor "Empleado" as EMP
+participant "Pagina de historico\n(COMP-001)" as WEB
+participant "COMP-004\nRegistro de Fichajes" as FIC
+database "PostgreSQL 18" as DB
+
+EMP -> WEB : abre el historico de fichajes
+WEB -> FIC : marcasDe(idSolicitado, periodo)
+activate FIC
+FIC -> FIC : resolver sujeto de la sesion y nivel de permiso
+FIC -> FIC : comparar sujeto y argumento en la operacion
+alt nivel = empleado y idSolicitado distinto del sujeto
+  FIC --> WEB : rechazo de la peticion
+  note right of FIC
+    La acotacion no puede vivir solo en la vista:
+    una vista que pinta solo lo propio sigue
+    sirviendo la peticion de otro si la operacion
+    confia en el argumento (SS-F-15).
+  end note
+  WEB --> EMP : no se le presenta el historico de otro
+else nivel = empleado y idSolicitado es el sujeto
+  FIC -> DB : SELECT de las marcas propias del mes en curso
+  DB --> FIC : marcas
+  FIC --> WEB : marcas propias
+  WEB --> EMP : su historico del mes en curso
+else nivel = RRHH
+  FIC -> DB : SELECT de las marcas del empleado y periodo pedidos
+  DB --> FIC : marcas
+  FIC --> WEB : marcas del empleado
+  WEB --> EMP : el historico del periodo pedido
+end
+deactivate FIC
+@enduml
+```
+
 ## Usability
 | ID | Requisito | Origen |
 |---|---|---|
