@@ -679,6 +679,60 @@ end note
 **Los datos se reinician entre casos.** Cada caso corre sobre una transacción que se revierte o sobre un esquema reconstruido: un contador de filas que arrastra la ejecución anterior convierte TC-005 y TC-009 en casos que pasan por la razón equivocada.
 
 ## Traceability
+| Elemento | Traza desde | Tipo de enlace | Traza hacia |
+|---|---|---|---|
+| TC-001 | UC-001 | Tests | — |
+| TC-002 | UC-001 | Tests | — |
+| TC-003 | NFR-001 | Tests | — |
+| TC-004 | UC-001, CON-021, AC-005 | Tests | — |
+| TC-005 | UC-001, AC-005 | Tests | — |
+| TC-006 | UC-001, AC-005 | Tests | — |
+| TC-007 | UC-001, CON-022, AC-005 | Tests | — |
+| TC-008 | UC-001, AC-005 | Tests | — |
+| TC-009 | UC-001, NFR-003 | Tests | — |
+| TC-010 | UC-001, NFR-001 | Tests | — |
+| TC-011 | UC-001 | Tests | — |
+| TC-012 | UC-004 | Tests | — |
+| TC-013 | UC-004 | Tests | — |
+| TC-014 | UC-004 | Tests | — |
+| TC-015 | UC-004 | Tests | — |
+| TC-016 | UC-003 | Tests | — |
+| TC-017 | UC-003, R001 | Tests | — |
+| TC-018 | UC-003 | Tests | — |
+| TC-019 | UC-003, UC-002 | Tests | — |
+| TC-020 | UC-003 | Tests | — |
+| TC-021 | UC-003, AC-003 | Tests | — |
+| TC-022 | UC-003 | Tests | — |
+| TC-023 | UC-009 | Tests | — |
+| TC-024 | UC-009, NFR-003 | Tests | — |
+| TC-025 | UC-009 | Tests | — |
+| TC-026 | UC-009 | Tests | — |
+| TC-027 | UC-009, NFR-003 | Tests | — |
+| TC-028 | UC-002 | Tests | — |
+| TC-029 | UC-002 | Tests | — |
+| TC-030 | UC-002 | Tests | — |
+| TC-031 | UC-002 | Tests | — |
+| TC-032 | UC-002 | Tests | — |
+| TC-033 | UC-005, NFR-003 | Tests | — |
+| TC-034 | UC-005 | Tests | — |
+| TC-035 | UC-005 | Tests | — |
+| TC-036 | UC-005, AC-002 | Tests | — |
+| TC-037 | UC-006, NFR-003 | Tests | — |
+| TC-038 | UC-006 | Tests | — |
+| TC-039 | UC-006 | Tests | — |
+| TC-040 | UC-007, NFR-003 | Tests | — |
+| TC-041 | UC-007 | Tests | — |
+| TC-042 | UC-007 | Tests | — |
+| TC-043 | UC-007 | Tests | — |
+| TC-044 | UC-008 | Tests | — |
+| TC-045 | UC-008 | Tests | — |
+| TC-046 | UC-008 | Tests | — |
+| TC-047 | UC-008, CON-021, R007 | Tests | — |
+| TC-048 | UC-010, NFR-003 | Tests | — |
+| TC-049 | UC-010 | Tests | — |
+| TC-050 | UC-010, CON-012 | Tests | — |
+| TC-051 | UC-010 | Tests | — |
+| TC-052 | UC-010 | Tests | — |
 | TC-053 | NFR-002 | Tests | — |
 | TC-054 | CON-019 | Tests | — |
 | TC-055 | AC-004, R002 | Tests | — |
@@ -688,3 +742,5 @@ end note
 **Los casos transversales trazan al requisito que verifican y no a un caso de uso, y eso es deliberado.** TC-053 verifica la mitad del portal de NFR-002, TC-054 las cuatro propiedades de accesibilidad que el diseño obliga a implementar (SS-U-15, cuyo origen es CON-019), y TC-055 el criterio de primer uso de AC-004. TC-056 y TC-057 trazan a CON-004, que es la restricción de autenticación de la que derivan la vigencia del token y los dos niveles de permiso. Ninguno de los cinco es un escenario de un caso de uso, y forzarles un `UC-NNN` de origen inventaría una trazabilidad que no existe.
 
 **Los tres riesgos alcanzados por un caso llevan su arista.** R001 lo ejerce TC-017 con puesto y extensión vacíos construidos en el sustituto; R002 lo ejerce TC-055 con el primer uso sin instrucción previa; R007 lo ejerce TC-047 con las dos marcas de la hora repetida. Ejercer no es retirar: R007 consta retirado por la decisión del Design Model, y el caso queda como su regresión. R003, R004 y R005 no llevan arista `Tests` porque su tratamiento no se ejerce con un caso de este catálogo: R003 es la cola de un gate humano, y R004 y R005 se confrontan por configuración del entorno de prueba y no por escenario.
+
+**Las once rutas de la restricción de sesión no llevan arista propia.** `CON-004` se incluye desde los diez casos de uso, así que su verificación se reparte entre los casos de cada uno; TC-056 y TC-057 son los dos únicos que la verifican **como sujeto** y no de paso, y por eso son los dos que trazan.
