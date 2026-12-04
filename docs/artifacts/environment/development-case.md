@@ -543,7 +543,7 @@ Un plan o un informe que declara **preservado** un artefacto está haciendo una 
 
 La regla que se aplica al abrir cada iteración, y que este documento aplica a sí mismo: antes de declarar un artefacto preservado se comprueba contra el ledger, no contra la memoria de la iteración anterior. Si el ledger lo alcanza, el artefacto se evoluciona; si no lo alcanza, se declara `PRESERVED` y no se reescribe.
 
-**Esta iteración aplicó esa regla a este mismo documento.** El Development Case lo alcanzaba un Info de la lente de negocio —la reevaluación del disparador de Glossary al abrir Elaboración— y por tanto no se declaró preservado: se evolucionó, y el compromiso que ese Info pedía está ejecutado en «Optional Artifact Triggers». Declararlo preservado habría sido exactamente el defecto que la regla prohíbe.
+**Este documento no se declara preservado mientras una orden lo alcance.** Su único hallazgo propio —`Development Case#F1`, un Info de la lente de negocio— está cerrado, y las dos lentes que lo revisaron no le registran defecto. Lo que no lo deja quieto es que su materia cambia aunque su texto no: los OPTIONAL se reevalúan cada iteración contra los artefactos persistidos, el registro de riesgos pasó de ocho a diez, y la arquitectura fijó `ADR-007`. Un Development Case que se declarara preservado en ese escenario estaría aplicando la regla al revés.
 
 ### Tres comprobaciones que la revisión del hito LCO añadió
 
