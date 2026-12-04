@@ -1,12 +1,11 @@
 ## Document Control
 ### Reviewer lens
-<!-- review: Elaboration I1 -->
-
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
 - **Phase:** Elaboración
-- **Status:** Revisión técnica de la iteración Elaboración 1 entregada — 0 Critical, 3 Major, 4 Minor
-- **Milestone Target:** LCA — no alcanzado; esta lente no declara cerrado ningún hito ni ninguna iteración
+- **Status:** Revisión de hito LCA — Elaboración iteración 2, lente técnica. Veredicto de esta lente: **No-Go**. Defectos abiertos que emite esta lente: 0 Critical, 4 Major y 2 Minor. El hito no se declara alcanzado
+- **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
+- **Alcance de esta pasada:** las seis claves propias de la pasada anterior —`Use-Case Model#F2`, `Risk List#F1`, `Software Architecture Document#F6`, `Design Model#F1`, `Test Case#F1` e `Implementation Model#F1`— quedan conciliadas: cinco cerradas por corrección verificada en el grafo o en el artefacto, y una re-registrada por persistir. Se emiten cinco hallazgos nuevos: tres Major de contenido que el Implementer construye y dos Minor de tabla derivada
 
 ### Business Reviewer lens
 <!-- review: Elaboration I1 -->
