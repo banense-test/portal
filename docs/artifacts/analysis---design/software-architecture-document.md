@@ -110,6 +110,13 @@ Las tres que el stakeholder declaró están ancladas contra la política de vers
 - **Alternativas consideradas y por qué no:** (a) *un almacén por subsistema* — multiplica la imposibilidad de escribir acción y rastro de forma atómica, que es la propiedad que NFR-003 y SS-R-08 exigen; (b) *event sourcing* — no hay requisito declarado de reconstruir el pasado hasta un instante, y el portal no importa historia (CON-018); (c) *un fichero compartido* — es exactamente la práctica que el proyecto sustituye.
 - **Consecuencias:** el detalle de tablas y migraciones vive en el Design Model, no aquí. El backup y la restauración son de Infraestructura (CON-020).
 
+### ADR-006 — El destacado manual se cumple con unicidad parcial, no con una regla de aplicación
+
+- **Contexto:** FR-008 permite marcar y desmarcar; SS-U-09 y la Supplementary Specification fijan que como mucho una noticia lleva el banner; SS-F-12 prohíbe cualquier regla que promocione una noticia por su cuenta. R008 anticipa controles del diseño sin FR declarado.
+- **Decisión:** `Noticia.destacada` es una columna booleana con un índice único parcial sobre el predicado `destacada = true`. Marcar retira la bandera anterior y pone la nueva en la misma transacción. No hay tabla de «destacados vigentes», ni columna de caducidad, ni contador de lecturas, ni orden de promoción.
+- **Alternativas consideradas y por qué no:** (a) *garantizar «como mucho una» en la capa de aplicación* — dos administradores publicando a la vez dejan dos banderas y la pantalla elige una por orden de lectura, que es la regla automática que SS-F-12 prohíbe; (b) *una tabla de destacados con fecha de vigencia* — introduce un segundo lugar donde vive el estado editorial y una caducidad que el alcance excluye expresamente; (c) *no restringirlo y dejar que la pantalla muestre la primera* — convierte una decisión de RRHH en un orden de lectura.
+- **Consecuencias:** la propiedad del banner se verifica leyendo el esquema, no probando la pantalla. El segundo administrador cuya marca choca recibe un conflicto y su transacción reintenta retirando la anterior; el resultado final es una sola bandera, que es lo que el requisito pide.
+
 ## Use-Case View
 ### Casos de uso priorizados por significación arquitectónica
 
