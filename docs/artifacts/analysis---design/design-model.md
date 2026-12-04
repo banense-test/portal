@@ -2194,6 +2194,166 @@ end note
 @enduml
 ```
 
+### Contratos de las once interfaces — precondición y postcondición por operación
+
+El diagrama con las firmas está arriba. Aquí está lo que la firma no puede expresar sola. **Una precondición que el compilador no comprueba se comprueba en el servicio:** cuando depende del estado —«el nivel es RRHH», «la noticia está publicada»— el proveedor la verifica y lanza o devuelve un rechazo, y el page model la duplica para no dibujar un formulario que no va a funcionar. Son dos comprobaciones y no una redundante: una decide qué pantalla se dibuja y la otra si la operación se ejecuta (`SS-F-02`).
+
+| Interfaz | Operación | Precondición | Postcondición | Rechazo |
+|---|---|---|---|---|
+| INT-001 | `SujetoActualAsync` | Sesión OIDC validada | El identificador de AD del portador | `NoAutenticadoException` |
+| INT-001 | `NivelDePermisoAsync` | Sesión válida | `Empleado` o `Rrhh`, y nada más | `NoAutenticadoException` |
+| INT-001 | `ExigirNivelAsync` | Sesión válida | Sin efecto si el nivel alcanza el pedido | `AccesoDenegadoException` |
+| INT-002 | `EstadoDelDiaAsync` | Sesión válida | El día de hoy con entrada, salida y estado derivado | — |
+| INT-002 | `FicharAsync` | El tipo es el esperado por la última marca abierta; la clave es la de esta pulsación | Una marca con el instante y la clave recibidos, **o la marca ya guardada** con esa clave. `EsReintento` lo indica | `SecuenciaInvalidaException` |
+| INT-002 | `MesEnCursoAsync` | Sesión válida | Los días del mes en curso, lo más reciente primero | — |
+| INT-002 | `HistoricoAsync` | Nivel `Rrhh` | Los días del empleado y del periodo pedidos | `AccesoDenegadoException` |
+| INT-002 | `CorregirAsync` | Nivel `Rrhh`; `Motivo` no vacío; el empleado se resuelve en AD | La marca corregida **y** su `RegistroDeCorreccionDeFichaje`, en una transacción, o ninguna de las dos | `MotivoRequeridoException`, `AccesoDenegadoException` |
+| INT-002 | `ExportarMesAsync` | Nivel `Rrhh` | Un `Stream` en RFC 4180 con los instantes rendidos en Europe/Madrid; con cabecera y sin filas si el mes no tiene marcas | `AccesoDenegadoException` |
+| INT-003 | `PublicadasAsync` | Sesión válida | Las publicadas, lo más nuevo primero, filtradas por categoría si se pidió | — |
+| INT-003 | `DestacadaAsync` | — | La noticia con la bandera, o `null` | — |
+| INT-003 | `PublicarAsync` | Nivel `Rrhh`; los cuatro campos del catálogo presentes | La noticia publicada, la bandera resuelta y un `RegistroDeAccion`, en una transacción | `ValidacionException`, `AccesoDenegadoException` |
+| INT-003 | `EditarAsync` | Nivel `Rrhh`; la noticia existe y está publicada; validación superada | El contenido nuevo y **un registro propio de esta edición** | `ValidacionException`, `NoticiaNoEditableException` |
+| INT-003 | `DespublicarAsync` | Nivel `Rrhh`; la noticia está publicada | `Publicada = false`, la bandera retirada y un `RegistroDeAccion`, en una transacción | `NoticiaNoDespublicableException` |
+| INT-004 | `BuscarAsync` | Sesión válida | `Disponible` con las fichas proyectadas —huecos vacíos y entrada no omitida—, o `Indisponible` con colección vacía y motivo | — |
+| INT-004 | `AsignarCategoriaAsync` | Nivel `Rrhh`; el empleado se resuelve en AD | El par guardado o borrado, y un `RegistroDeAccion`, en una transacción | `AccesoDenegadoException`, `EmpleadoNoResueltoException` |
+| INT-005 | `RegistrarAccionAsync` | Se invoca **dentro** de la unidad de trabajo del subsistema que actúa | Un `RegistroDeAccion` con autor, instante, acción y elemento | — |
+| INT-005 | `RegistrarCorreccionDeFichajeAsync` | Se invoca desde `CorregirAsync`, dentro de su transacción | Un `RegistroDeCorreccionDeFichaje` con los seis campos de `NFR-003` | — |
+| INT-006 | `EjecutarAsync` | Ninguna instancia compartida entre peticiones | El trabajo dentro de una transacción: confirma si retorna, revierte si lanza | — |
+| INT-007 | `InsertarSiNoExisteAsync` | La marca lleva `ClaveIdempotencia` | La marca persistida, sea la insertada o la que ya existía con esa clave | — |
+| INT-007 | `UltimaDelDiaAsync` | La ventana es de un solo día local | La última marca dentro de la ventana, o `null` | — |
+| INT-008 | `RetirarDestacadoAsync` | — | Ninguna noticia salvo `excepto` lleva la bandera | — |
+| INT-009 | `PorEmpleadosAsync` | — | Las categorías existentes; los empleados sin categoría no aparecen | — |
+| INT-010 | `AgregarAccionAsync` / `AgregarCorreccionDeFichajeAsync` | Se invoca dentro de una unidad de trabajo | El registro queda en el contexto, **no confirmado por sí mismo** | — |
+| INT-011 | `LeerAsync` / `BuscarAsync` | — | Los atributos tal como AD los devuelve, con los huecos vacíos; nunca una escritura | — |
+
+**La postcondición de `FicharAsync` es la que hace verificable `AC-005`.** «Una marca o la ya guardada» significa que cinco reintentos de la misma pulsación dejan exactamente una fila, y que su hora es la del clic y no la del último intento. La firma lo permite porque **recibe** el instante; el índice único lo garantiza porque arbitra en la base.
+
+**La precondición de `RegistrarAccionAsync` es el contrato entero.** Ni la firma ni el tipo pueden imponer «dentro de la unidad de trabajo», y es la que hace que una acción auditable no quede sin rastro (`SS-R-08`). Por eso `CLS-027` recibe `IRegistrosDeAuditoria`, que opera sobre el contexto de la petición, y no abre su propia transacción.
+
+**`Indisponible` y `Disponible` vacío llevan la misma colección vacía y no son lo mismo.** Es la distinción que `SS-R-03` exige para que el actor no lea «no hay compañeros» cuando AD no respondió. El tipo de retorno es el que impide confundirlas; un `IReadOnlyList` desnudo no tenía dónde llevar esa diferencia.
+
+**Lo que las interfaces no declaran, y es deliberado.** No hay operación de borrado de una noticia (`FR-007`), ni de sincronización o reconciliación (`CON-012`), ni de purga de auditoría (`SS-F-10`), ni de siembra o importación (`CON-018`), ni de escritura en AD (`CON-013`). Cada ausencia es una restricción declarada y no un hueco del contrato.
+
+### Clases de datos persistidas — tipos y las dos restricciones de unicidad
+
+Cinco tipos se persisten y ninguno más. Los nombres físicos de tabla y columna los fija la migración; lo que aquí queda fijado es lo que un cambio posterior rompería sin que ningún requisito lo delatara: el tipo del instante, los dos índices únicos y la separación de los dos tipos de auditoría.
+
+```plantuml
+@startuml
+title Vista de datos del Design Model - los cinco tipos persistidos, sus columnas y las tres restricciones de unicidad (CON-012, NFR-003, R005, R006, R007)
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "COMP-004 Registro de Fichajes" {
+  class "CLS-046 MarcaDeFichaje\ntabla marcas_de_fichaje" as MARCA {
+    id : uuid PK
+    empleado : varchar(128) NOT NULL
+    tipo : smallint NOT NULL
+    instante_pulsacion : timestamptz NOT NULL
+    clave_idempotencia : uuid NOT NULL UQ
+    origen : smallint NOT NULL
+    id_registro_correccion : uuid NULL
+  }
+}
+
+package "COMP-005 Gestion Editorial" {
+  class "CLS-026 Noticia\ntabla noticias" as NOTICIA {
+    id : uuid PK
+    titulo : varchar(200) NOT NULL
+    cuerpo : text NOT NULL
+    fecha : timestamptz NOT NULL
+    categoria : smallint NOT NULL
+    destacada : boolean NOT NULL
+    publicada : boolean NOT NULL
+  }
+}
+
+package "COMP-003 lo unico que el portal posee de una persona" {
+  class "CLS-047 CategoriaDelTrabajador\ntabla categorias_del_trabajador" as CATEGORIA {
+    empleado : varchar(128) PK
+    categoria : smallint NULL
+  }
+}
+
+package "COMP-006 Rastro de Auditoria - dos tablas, no una con columnas nulas" {
+  class "CLS-028 RegistroDeAccion\ntabla registros_de_accion" as ACCION {
+    id : uuid PK
+    actor : varchar(128) NOT NULL
+    instante_acto : timestamptz NOT NULL
+    accion : smallint NOT NULL
+    elemento_afectado : uuid NOT NULL
+  }
+  class "CLS-029 RegistroDeCorreccionDeFichaje\ntabla correcciones_de_fichaje" as CORRECCION {
+    id : uuid PK
+    actor : varchar(128) NOT NULL
+    instante_acto : timestamptz NOT NULL
+    marca_afectada : uuid NOT NULL
+    valor_anterior : text NOT NULL
+    motivo : text NOT NULL
+  }
+}
+
+MARCA "1" -- "0..1" CORRECCION : su correccion
+NOTICIA "1" -- "0..*" ACCION : se audita con
+CATEGORIA "1" -- "0..*" ACCION : se audita con
+
+note bottom of MARCA
+  Dos restricciones y las dos son de esquema:
+  UQ sobre clave_idempotencia —un reintento no crea
+  una segunda marca (ADR-003, AC-005)— e
+  instante_pulsacion como timestamptz, que deja las
+  dos marcas de la hora repetida de octubre
+  distinguibles (R007).
+end note
+
+note bottom of NOTICIA
+  UQ PARCIAL sobre (destacada) WHERE destacada =
+  true: como mucho un banner, garantizado en la base
+  y no en la pantalla (ADR-006, SS-U-09).
+  publicada = false es el estado de una despublicada;
+  ninguna operacion borra la fila (FR-007).
+end note
+
+note bottom of CATEGORIA
+  PK sobre empleado y dos columnas. No hay tabla de
+  empleados: nombre, puesto, departamento, oficina,
+  email y extension se proyectan de AD en tiempo de
+  lectura (CON-012). Un esquema con tabla de
+  empleados habria creado el proceso de
+  sincronizacion que el alcance excluye.
+end note
+
+note bottom of ACCION
+  Cuatro acciones en la columna accion. No lleva
+  valor_anterior ni motivo: NFR-003 los reserva a la
+  otra tabla. Un fichaje normal del empleado no
+  escribe en ninguna de las dos (SS-F-08).
+end note
+
+note bottom of CORRECCION
+  valor_anterior y motivo son NOT NULL: una
+  correccion sin motivo no es representable ni en la
+  firma ni en la tabla. Es la unica ruta que escribe
+  marca y rastro en la misma transaccion (SS-R-08).
+end note
+@enduml
+```
+
+| Tipo persistido | Clave | Restricciones de unicidad | Qué se rompe sin ellas |
+|---|---|---|---|
+| `CLS-046 MarcaDeFichaje` | `id` | `clave_idempotencia` única | Un corte de tres minutos con cinco reintentos dejaría cinco entradas; el informe contaría cinco veces la misma jornada |
+| `CLS-026 Noticia` | `id` | Índice parcial sobre `destacada` con predicado `= true` | Dos administradores a la vez dejarían dos banderas y el banner elegiría una por orden de lectura |
+| `CLS-047 CategoriaDelTrabajador` | `empleado` | Clave primaria | Dos asignaciones simultáneas dejarían dos filas y el directorio uniría con una por orden arbitrario |
+| `CLS-028 RegistroDeAccion` | `id` | — | — |
+| `CLS-029 RegistroDeCorreccionDeFichaje` | `id` | — | — |
+
+**No hay tabla de empleados, y su ausencia es el diseño.** El portal guarda únicamente «id de usuario de AD → categoría» (`CON-012`). Las otras cuatro columnas que el directorio muestra se proyectan en tiempo de lectura. Un esquema que tuviera una tabla de empleados habría creado el proceso de sincronización que el alcance excluye, y ninguna de las cinco propiedades que el portal promete lo necesitaría.
+
+**Dos tablas de auditoría y no una con columnas anulables.** `valor_anterior` y `motivo` son `NOT NULL` en su tabla y no existen en la otra. Un molde único iguala los dos grupos y pierde la distinción que `NFR-003` fija y que `R006` registra como riesgo; con dos tablas, escribir un motivo al publicar una noticia no compila.
+
 ## Boundary Classes and Navigation Map
 La navegación del portal y los patrones de interfaz que todo rol implementa. Esta sección es el artefacto de coordinación de la capa visual: el Designer detalla las clases contra él, el Implementer construye contra él y el Technical Writer documenta contra él. Un patrón se publica una vez y no se re-publica cada iteración mientras no aparezca uno nuevo.
 
