@@ -377,34 +377,35 @@ end note
 
 | Veredicto | Casos | Cuenta |
 |---|---|---|
-| Pass | TC-001, TC-002, TC-009, TC-011, TC-012, TC-016, TC-017, TC-020, TC-023, TC-024, TC-044, TC-045, TC-047, TC-048, TC-049, TC-050, TC-051 | 18 |
+| Pass | TC-001, TC-002, TC-009, TC-011, TC-012, TC-016, TC-017, TC-020, TC-023, TC-024, TC-026, TC-044, TC-045, TC-047, TC-048, TC-049, TC-050, TC-051 | 18 |
 | Fail | TC-013, TC-025, TC-052, TC-057 | 4 |
 | Blocked | TC-003, TC-004, TC-005, TC-006, TC-007, TC-008, TC-010, TC-014, TC-015, TC-018, TC-019, TC-021, TC-022, TC-027, TC-046, TC-053, TC-054, TC-055, TC-056 | 19 |
 | No ejecutable en esta fase | TC-028 a TC-043 | 16 |
 
-**Los 18 Pass, con la evidencia que los sostiene.** Cada uno nombra el método ejecutado que lo ejerce; ninguno se apoya en una lectura del código.
+**Los 18 Pass, con la evidencia que los sostiene.** Cada uno nombra el método ejecutado que lo ejerce; ninguno se apoya en una lectura del código salvo donde se dice expresamente.
 
 | TC | Veredicto | Evidencia | Reproducción de la falla buscada |
 |---|---|---|---|
 | TC-001 | Pass | `Un_empleado_ficha_entrada_y_salida_y_el_dia_queda_completo`, `Rama_de_insercion_la_clave_es_nueva_y_EsReintento_es_falso` | Un solo acto produce una marca; la respuesta de inserción no se marca como reintento |
 | TC-002 | Pass | `Un_empleado_ficha_entrada_y_salida_y_el_dia_queda_completo`, `El_tipo_esperado_alterna_entrada_y_salida_y_luego_no_admite_mas` | Tras la salida, `TipoEsperado` devuelve `null`: no se ofrece un tercer fichaje en el día |
 | TC-009 | Pass | `El_fichaje_normal_del_empleado_no_escribe_ningun_registro_de_auditoria` | Cero filas en ambos moldes tras entrada y salida. Es la propiedad que separa `NFR-003` de una quinta ruta inventada |
-| TC-011 | Pass | `Dos_pulsaciones_del_mismo_empleado_son_dos_actos_y_no_se_pisan`, `Rama_de_acto_ya_registrado_con_otra_clave...` | Dos claves distintas producen dos marcas con identificadores distintos; la misma clave no produce la tercera |
+| TC-011 | Pass | `Dos_pulsaciones_del_mismo_empleado_son_dos_actos_y_no_se_pisan`, `Rama_de_acto_ya_registrado_con_otra_clave_devuelve_la_marca_y_no_un_error` | Dos claves distintas producen dos marcas con identificadores distintos; la misma clave no produce la tercera |
 | TC-012 | Pass | `El_historico_del_mes_en_curso_trae_los_dias_del_empleado` | El mes devuelve los días del propio empleado con su estado. La mitad de acotación se juzga en TC-013 |
 | TC-016 | Pass | `Un_directorio_que_no_responde_no_es_un_directorio_sin_companeros` | `EstadoDelDirectorio.Indisponible` y ninguna ficha: AD caído no se rinde como directorio vacío. La lectura en pantalla queda sin ejercer y la cubren TC-018 y TC-022 |
 | TC-017 | Pass | `Un_campo_vacio_llega_vacio_y_la_persona_no_desaparece` | Puesto, extensión y email llegan a `null` y las tres personas siguen en el resultado. Es R001 ejercido del lado del equipo |
 | TC-020 | Pass | `El_criterio_por_categoria_filtra_sobre_un_dato_que_el_portal_posee`, `El_criterio_por_nombre_no_distingue_mayusculas` | El filtro de categoría usa el dato que el portal posee y no un atributo nuevo de AD |
 | TC-023 | Pass | `Si_el_rastro_falla_la_marca_no_se_confirma` | Con `AuditoriaQueFalla`, la operación lanza y el día queda `EnProgreso` con la salida a `null`: no queda marca. La transacción en proceso revierte entera |
 | TC-024 | Pass | `Rrhh_inserta_la_salida_que_faltaba_con_su_motivo_y_queda_rastro` | Un registro con actor, motivo y valor anterior no vacío; el día pasa a `Corregido` |
+| TC-026 | Pass | `Un_empleado_no_puede_corregir_un_fichaje` | `AccesoDenegadoException` con sesión de nivel empleado. Vale por el guardián del servicio; el origen del nivel se juzga en TC-057 y falla allí |
 | TC-044 | Pass | `El_informe_mensual_trae_una_fila_por_marca_en_hora_local`, `La_ventana_del_mes_va_de_medianoche_a_la_ultima_fraccion_en_Madrid`, `Un_borde_calculado_en_UTC_perderia_la_ultima_hora_del_mes_y_este_no`, `La_primera_hora_del_mes_siguiente_no_entra_en_el_mes_anterior`, `El_CSV_entrecomilla_un_campo_con_coma_o_comilla` | La ventana cubre el primer y el último día en Madrid; la marca de las 23:30 locales entra y la de las 00:30 del día 1 siguiente no; el fichero entrecomilla según RFC 4180 |
 | TC-045 | Pass | `Un_mes_sin_marcas_devuelve_el_csv_con_cabecera_y_sin_filas` | Una línea: la cabecera. Un mes vacío es un resultado y no un error |
 | TC-047 | Pass | `El_CSV_rinde_la_marca_de_la_hora_repetida_en_hora_local`, `Las_dos_marcas_de_la_hora_repetida_de_octubre_son_instantes_distintos` | Las dos marcas de las 02:30 del 25 de octubre son instantes distintos y se rinden por separado en el CSV. R007 ejercido |
 | TC-048 | Pass | `La_categoria_del_trabajador_se_une_a_la_proyeccion`, `La_asignacion_de_categoria_produce_su_registro_de_accion_y_no_lleva_motivo` | El par queda guardado y la ficha lo muestra; un registro `CambiarCategoria` con actor y sin motivo |
 | TC-049 | Pass | `Dejar_la_categoria_vacia_es_un_valor_y_no_un_error` | Asignar y luego dejar vacía produce una ficha con la categoría a `null`, no un error |
-| TC-050 | Pass | `IAtributosDeDirectorio` no declara ninguna operación de escritura; `001_tablas_base.sql` no tiene tabla de empleados ni columna con nombre, puesto, departamento, oficina, email o extensión | Verificado contra el contrato y la DDL, no por una prueba ejecutada: el hueco de una escritura no observable por ejecución. Es el criterio de `CON-012` y `CON-013` |
+| TC-050 | Pass | `IAtributosDeDirectorio` no declara ninguna operación de escritura; `001_tablas_base.sql` no tiene tabla de empleados ni columna con nombre, puesto, departamento, oficina, email o extensión | Verificado contra el contrato y la DDL, no por una prueba ejecutada: una escritura que no ocurre no es observable por ejecución. Es el criterio de `CON-012` y `CON-013` |
 | TC-051 | Pass | `Un_empleado_no_puede_asignar_categorias` | `AccesoDenegadoException` con sesión de nivel empleado. Vale por el guardián del servicio; el origen del nivel se juzga en TC-057 y falla allí |
 
-**Los 4 Fail, con su causa y su issue.** Tres de los cuatro se sostienen en el contrato entregado y no en una prueba ejecutada: el catálogo no los tenía guionizados y el árbol no los cubre. Se registran como Fail porque **el resultado esperado no se produce**, y cada uno nombra el punto exacto del contrato donde se demuestra — no porque se haya observado un verde.
+**Los 4 Fail, con su causa y su issue.** Dos se sostienen en el contrato entregado y no en una prueba ejecutada: el árbol no los cubre. Se registran como Fail porque **el resultado esperado no se produce**, y cada uno nombra el punto exacto del contrato donde se demuestra — no porque se haya observado un verde.
 
 | TC | Veredicto | Falla observada | Issue |
 |---|---|---|---|
@@ -440,9 +441,9 @@ skinparam noteBackgroundColor #FFFBE6
 skinparam classBackgroundColor #F5F5F5
 
 package "Pass - 18 casos" {
-  class "UC-001: TC-001, TC-002,\nTC-009, TC-011, TC-012" as PA
-  class "UC-003: TC-016, TC-017,\nTC-020, TC-050, TC-051" as PC
-  class "UC-009: TC-023, TC-024" as PD
+  class "UC-001 y UC-004: TC-001, TC-002,\nTC-009, TC-011, TC-012" as PA
+  class "UC-003 y UC-010: TC-016, TC-017,\nTC-020, TC-050, TC-051" as PC
+  class "UC-009: TC-023, TC-024, TC-026" as PD
   class "UC-008: TC-044, TC-045, TC-047" as PE
   class "UC-010: TC-048, TC-049" as PF
 }
