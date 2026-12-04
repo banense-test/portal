@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Portal.Identity — COMP-002 Frontera de Identidad (INT-001, CLS-009, CLS-010).
+
+    Es el UNICO modulo que referencia el paquete OIDC y el unico que lee un claim
+    del token (regla 2 del SAD). Ningun otro modulo conoce la forma de un claim,
+    y por eso una divergencia de R004 en el proveedor se corrige aqui y en la
+    configuracion (CON-004, CON-014).
+
+    Keycloak no forma parte de este proyecto: el portal es un cliente OIDC que
+    registra un cliente, redirige al login, valida el token y lee los roles de
+    sus claims. Nada mas (CON-004).
+
+    Microsoft.AspNetCore.Authentication.OpenIdConnect 10.0.0 es el paquete que la
+    arquitectura ancla para este mecanismo (CONTRIBUTING 4.1).
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Portal.Identity</RootNamespace>
+    <AssemblyName>Portal.Identity</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Portal.Contracts\Portal.Contracts.csproj" />
+    <ProjectReference Include="..\Portal.Persistence\Portal.Persistence.csproj" />
+  </ItemGroup>
+
+</Project>
