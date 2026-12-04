@@ -167,17 +167,18 @@ end note
 **Por qué R009 y R010 se evitan y no se aceptan.** Su mecanismo está dentro del control del equipo: el arnés lo construye el equipo contra sustitutos que él mismo configura (CON-014) y la disciplina de lectura cruzada es del equipo. Un riesgo que el equipo puede evitar no se acepta —aceptar es para lo que queda fuera de su control—, y por eso ninguno de los dos pide la concesión de STK-001 ni aparece entre los cuatro Significant aceptados, aunque R009 tenga magnitud Significant.
 
 ## Risk Mitigation and Contingency
-
 Concesión que cubre las aceptaciones, otorgada por STK-001 antes de esta iteración y no vuelta a preguntar (registro de aceptación de riesgos del ciclo):
 
 > La aceptación de riesgos la concede aquí por adelantado Laura Gómez, la patrocinadora del proyecto, así que no se vuelve a preguntar. R001, R002 y todo riesgo que identifique el equipo cuyo mecanismo fijen estas restricciones o queda fuera del control del equipo — Infraestructura, RRHH, los stakeholders — y que no puede transferirse, quedan aceptados, siempre que el tratamiento nunca recorte ni aplace alcance declarado.
 
 **Condición que acompaña a toda aceptación:** el tratamiento de un riesgo nunca recorta ni aplaza alcance declarado. Un tratamiento que exigiera recortar alcance no es una aceptación válida y se escala.
 
+**Qué riesgos cubre esta concesión y qué riesgos no.** Cubre los riesgos que el equipo **acepta** porque su mecanismo lo fijan las restricciones declaradas o queda fuera de su control: R001, R002, R003, R004 y R005. **No cubre** R009 ni R010, que el equipo **evita**: un riesgo que el equipo puede eliminar no se acepta, y la concesión no se invoca para él. Tampoco cubre R006 ni R007, que ya no están en la exposición porque su causa fue eliminada.
+
 ### R001 — Huecos en los atributos de AD
 
 - **Estrategia:** aceptar. El relleno de los atributos en AD lo hace la organización y el proyecto no escribe en AD (CON-013); no hay a quién transferirlo.
-- **Mitigación:** el directorio de prueba se construye con puesto y extensión vacíos **desde la primera ejecución** (CON-014, SS-S-06), y UC-003 se ejerce en la prueba de arquitectura de Elaboration, antes de construir la UI del directorio: el hueco aparece del lado del equipo antes de aparecer con datos reales.
+- **Mitigación:** el directorio de prueba se construye con puesto y extensión vacíos **desde la primera ejecución** (CON-014, SS-S-06), y UC-003 se ejerce en la prueba de arquitectura de esta fase, antes de construir la UI del directorio: el hueco aparece del lado del equipo antes de aparecer con datos reales. La guía «Consulta del directorio», reglas 2 y 3, del Software Architecture Document fija además que un atributo ausente llega ausente hasta la capa visual y que una AD que no responde produce un error explícito y no una lista vacía.
 - **Contingencia:** si el directorio real devuelve más huecos de los que el sustituto representa, la respuesta es de UI y no de dato —mostrar el campo vacío sin inventar valor (SS-U-08)— y se verifica contra el resultado de la validación de CON-015. El alcance no cambia: el directorio sigue leyendo los mismos atributos.
 - **Señal de disparo:** entradas del directorio con puesto o extensión vacíos en la prueba de arquitectura, o el informe de la validación de CON-015.
 - **Aceptación:** concedida por STK-001 en la concesión citada arriba.
@@ -202,7 +203,7 @@ Concesión que cubre las aceptaciones, otorgada por STK-001 antes de esta iterac
 ### R004 — Divergencia entre sustitutos y sistemas reales
 
 - **Estrategia:** aceptar. El mecanismo lo fijan las restricciones declaradas —se trabaja contra sustitutos porque el equipo no opera los sistemas reales (CON-014, CON-013)— y no se transfiere a nadie.
-- **Mitigación:** los valores de conexión y los nombres de atributo viven en configuración y nunca en código (SS-F-06), de modo que una diferencia de nombre de atributo o de forma del claim se resuelve como cambio de configuración en el despliegue, que es donde Infraestructura pone los valores reales. El Software Architect fija además la proyección del directorio y la lectura de claims en un único punto de la arquitectura, para que la divergencia tenga un solo sitio donde corregirse.
+- **Mitigación:** los valores de conexión y los nombres de atributo viven en configuración y nunca en código (SS-F-06), de modo que una diferencia de nombre de atributo o de forma del claim se resuelve como cambio de configuración en el despliegue, que es donde Infraestructura pone los valores reales. La vista de implementación del Software Architecture Document fija además un único módulo para cada frontera —`Portal.Directory` es el único que nombra un atributo de AD y `Portal.Identity` el único que lee un claim—, de modo que la divergencia tiene un solo sitio donde corregirse.
 - **Contingencia:** el resultado de la validación de CON-015 se trata como entrada de una iteración, no como defecto de la anterior: se ajusta configuración y, si la forma del claim obliga a tocar código, entra como Change Request con su alcance declarado.
 - **Señal de disparo:** cualquier diferencia entre el sustituto y el sistema real reportada por la validación de CON-015.
 - **Aceptación:** concedida por STK-001 en la concesión citada arriba.
@@ -210,7 +211,7 @@ Concesión que cubre las aceptaciones, otorgada por STK-001 antes de esta iterac
 ### R005 — Hora del fichaje sellada por el cliente
 
 - **Estrategia:** aceptar. La marca de tiempo del fichaje es la hora en que el empleado pulsó el botón, enviada por el cliente, y no la de recepción en el servidor (CON-021). Es una regla de negocio declarada: cambiarla no es del equipo.
-- **Mitigación:** el Tester ejerce un escenario de reloj de cliente desviado en la prueba de cada iteración, para que la magnitud del desvío sea un hecho conocido y no una sorpresa. La hora sellada se conserva a través del reintento (SS-R-05), que es la parte que el portal sí controla.
+- **Mitigación:** el Tester ejerce un escenario de reloj de cliente desviado en la prueba de cada iteración, para que la magnitud del desvío sea un hecho conocido y no una sorpresa. La hora sellada se conserva a través del reintento (SS-R-05), que es la parte que el portal sí controla: la guía «Instantes y zonas horarias», regla 3, prohíbe que el servidor reescriba el instante recibido «para arreglarlo».
 - **Contingencia:** una marca con hora incorrecta se corrige por la vía ya declarada —UC-009, con autor, marca de tiempo del acto, valor anterior y motivo (NFR-003)— y no por una regla nueva del portal.
 - **Señal de disparo:** un desvío de reloj detectado en la prueba que haga que la marca confirmada al empleado difiera de la hora del clic más allá de lo que el reintento de 5 minutos (CON-022) puede explicar.
 - **Aceptación:** concedida por STK-001 en la concesión citada arriba; el mecanismo lo fija CON-021.
@@ -235,6 +236,42 @@ Concesión que cubre las aceptaciones, otorgada por STK-001 antes de esta iterac
 - **Evitación:** cada control de `docs/inputs/employee-portal-design.html` que ningún FR declare se registra **en el artefacto donde vive su elemento**, con su origen a la vista —como ya se hizo con el cuarto criterio de búsqueda del directorio— antes de llegar al código. Un control así no se considera alcance declarado: se implementa porque el diseño es obligatorio, y queda escrito para que nadie lo confunda con un requisito del stakeholder.
 - **Contingencia:** un control que el diseño traiga y que **añada** una capacidad —no un filtro sobre un dato que el portal ya posee— se escala como `[SCOPE_QUESTION]` al stakeholder y no se implementa por iniciativa del equipo.
 - **Señal de disparo:** un control de la pantalla que no pueda citar ni un FR ni una restricción declarada.
+
+### R006 — Un molde único de auditoría para dos juegos de campos · RETIRADO
+
+**Retirado en Elaboration iteración 1.** Su causa era la ausencia de una decisión sobre la forma del rastro, y esa decisión está tomada y persistida. No queda mitigación ni contingencia que mantener porque no queda exposición.
+
+| Qué eliminó la causa | Dónde consta, y quién lo produce |
+|---|---|
+| Dos tipos de auditoría y ninguno con campos opcionales: `RegistroDeCorreccionDeFichaje` lleva autor, instante del acto, valor anterior y motivo; `RegistroDeAccion` lleva autor e instante y no tiene columna de valor anterior ni de motivo. El tipo lo elige la acción, no quien programa | Software Architecture Document, «Guías de diseño — Escritura, transacción y auditoría», regla 2, y `ADR-004`; Design Model, las clases de auditoría de `Portal.Audit`, que el Designer produce |
+
+El mecanismo que cerraba el riesgo antes de retirarlo —un caso de prueba separado por cada grupo de campos, para que añadir valor anterior donde no toca sea un fallo visible— **no se pierde con el retiro**: sigue siendo el alcance de prueba que el Iteration Plan fija para las cinco rutas auditadas de NFR-003 (UC-005, UC-006, UC-007, UC-009 y UC-010). Lo que desaparece es el riesgo, no la prueba.
+
+### R007 — Hora local ambigua en el cambio de hora · RETIRADO
+
+**Retirado en Elaboration iteración 1.** Su causa era la ausencia de una decisión sobre cómo se representa el instante, y esa decisión está tomada y persistida. No queda mitigación ni contingencia que mantener.
+
+| Qué eliminó la causa | Dónde consta, y quién lo produce |
+|---|---|
+| El instante se persiste como `timestamptz` y se transporta como tipo de instante, nunca como cadena con formato; la conversión a Europe/Madrid ocurre en exactamente dos sitios —al renderizar y al escribir el CSV— y la ventana del mes natural se calcula en Europe/Madrid con bordes 00:00:00.000000 y 23:59:59.999999. Un tercer punto de conversión es un defecto declarado | Software Architecture Document, «Guías de diseño — Instantes y zonas horarias», reglas 1 a 4; Design Model, la representación del instante en `Portal.Clockings` |
+
+El caso de prueba de la noche del cambio de hora —dos marcas en la hora repetida y el CSV resultante comprobado— **sigue en el alcance de prueba** que el Iteration Plan fija para UC-008. Es la prueba de que la decisión se implementó, no un tratamiento de un riesgo vigente.
+
+### R009 — El arnés de prueba de la fase no está en pie
+
+- **Estrategia:** evitar. El mecanismo está entero dentro del control del equipo: el arnés se construye contra sustitutos que el propio equipo configura (CON-014) y nadie de fuera tiene que entregarlo. No se acepta y no se invoca la concesión de STK-001.
+- **Evitación:** la etapa **Integrator — Architecture Build** de esta iteración levanta las tres piezas que hoy faltan, y las levanta antes de que el Tester intente ejecutar: (a) un proyecto de prueba por subsistema que la CI del proyecto ejecute, de modo que el árbol deje de compilar sin prueba; (b) el emisor OIDC de prueba, con sus valores en configuración y nunca en código (CON-014); (c) el directorio de prueba con los atributos declarados y **entradas con puesto y extensión vacíos desde la primera ejecución**, que es lo que además ejerce R001. La condición de salida es que la prueba de arquitectura se ejecute en la CI del proyecto y su resultado conste, no que el arnés exista.
+- **Contingencia:** si el arnés no está en pie al llegar la etapa de prueba, la prueba se declara **bloqueada** y se escala en el mismo turno al Integrator; **no se declara ejecutada y no se sustituye por una lectura del código**. El hito no se sanciona sobre una prueba que no se ejecutó.
+- **Señal de disparo:** la CI compila un árbol sin proyecto de prueba, o el emisor OIDC de prueba o el directorio de prueba no responden cuando el Tester los invoca.
+- **Por qué su magnitud es Significant y por qué no la acepta el stakeholder:** exposición 9, porque sin arnés el incremento de la fase no es verificable y eso retrasa el hito una iteración que la fase ya planifica. No se acepta porque el equipo lo evita por completo; la concesión de STK-001 no se invoca para un riesgo que el equipo puede eliminar.
+
+### R010 — La superficie del Design Model y el defecto de lectura cruzada
+
+- **Estrategia:** evitar. La disciplina de lectura es del equipo y su coste es de una línea por corrección, frente al de propagar una clase de entidad mal declarada hasta la traza, la prueba y el código.
+- **Evitación:** la etapa **Designer — Design Model** de esta iteración aplica la comprobación previa a persistir que el Development Case fija —identificador de familia inventada, afirmación de estado ajeno, arista de traza en sospecha— **y las tres que la revisión del hito LCO añadió**: toda tabla derivada se relee contra la decisión y no contra el párrafo vecino; el documento se corrige reescribiendo en el sitio y no añadiendo, de modo que no queden dos versiones de una sección; y ninguna justificación se apoya en la memoria de la iteración anterior. Además, quien cambia lo que un elemento hace declara el cambio a su dueño en el mismo turno, para que ninguna arista quede en sospecha al cierre.
+- **Contingencia:** una arista con marca de sospecha al cierre de la fase es un Major `trace-gap` contra el artefacto que la declara, y se confirma antes de cerrar la fase. Si el Design Model acumula dos versiones de una sección, se retira la que no rige antes de que otro rol lo consuma.
+- **Señal de disparo:** una clase de entidad modificada sin que sus aristas de traza se recorran, o una tabla del Design Model que no coincida con la decisión que la fija.
+- **Por qué es Moderate y no Significant:** exposición 8. El defecto de lectura cruzada produce trabajo extra dentro de la misma iteración —su dueño lo corrige en su turno siguiente— y no retrasa el hito por sí solo; lo que lo convertiría en Major es dejarlo abierto al cierre, y eso es lo que la evitación impide.
 
 ## Traceability
 
