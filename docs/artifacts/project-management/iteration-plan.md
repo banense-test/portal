@@ -31,11 +31,11 @@ Los objetivos, en el orden en que se persiguen:
 ## Plan and Milestones
 ### Roadmap grueso — nueve iteraciones hasta el Product Release
 
-Es el único roadmap del documento. El eje del diagrama es el **orden de iteración**, no el calendario: cada tramo ocupa una unidad ordinal porque este sistema no mide la duración de una iteración — mide su gasto en tokens y su tiempo transcurrido, y ninguna fase ha cerrado todavía, así que no existe ninguna cifra medida de fase. La unidad «1 day» es la unidad de trazado que exige el motor del diagrama, no un tamaño estimado de ninguna iteración ni de ningún ítem de trabajo.
+Es el único roadmap del documento, y la fase de Construction queda **baselined** en él: sus dos iteraciones, con el alcance de cada una y su criterio de cierre, no se reabren salvo por una petición de cambio aprobada. El eje del diagrama es el **orden de iteración**, no el calendario: cada tramo ocupa una unidad ordinal porque este sistema no mide la duración de una iteración — mide su gasto en tokens y su tiempo transcurrido, y el pronóstico se ancla en la fase cerrada, no en una duración. La unidad «1 day» es la unidad de trazado que exige el motor del diagrama, no un tamaño estimado de ninguna iteración ni de ningún ítem de trabajo.
 
 ```plantuml
 @startgantt
-title Portal del Empleado — roadmap: nueve iteraciones y sus revisiones de hito. La unidad del eje es un tramo ordinal, no una duracion medida
+title Portal del Empleado - roadmap de nueve iteraciones y sus revisiones de hito. El eje es un tramo ordinal, no una duracion medida
 hide footbox
 
 [Inception It-1] lasts 1 day
@@ -57,102 +57,37 @@ hide footbox
 [Construction It-2] starts at [Construction It-1]'s end
 [Transition It-1] starts at [Construction It-2]'s end
 
-[Revision LCO It-1] happens at [Inception It-1]'s end
-[Revision LCO It-2] happens at [Inception It-2]'s end
-[Revision LCO It-3] happens at [Inception It-3]'s end
-[Revision LCO It-4 — cuarta solicitud] happens at [Inception It-4]'s end
-[LCA — revision de hito] happens at [Elaboration It-2]'s end
-[IOC — revision de hito] happens at [Construction It-2]'s end
-[PR — revision de hito] happens at [Transition It-1]'s end
+[Revision LCO] happens at [Inception It-4]'s end
+[Revision de iteracion Elaboration It-1] happens at [Elaboration It-1]'s end
+[Revision de hito LCA] happens at [Elaboration It-2]'s end
+[Cierre de Construction It-1] happens at [Construction It-1]'s end
+[Revision de hito IOC] happens at [Construction It-2]'s end
+[Revision de hito PR] happens at [Transition It-1]'s end
 @endgantt
 ```
 
 **Por qué nueve iteraciones.** El perfil «goma» del proceso reparte iteraciones como Inception 5 %, Elaboration 20 %, Construction 65 %, Transition 10 %. Ese perfil es un punto de partida para el **número** de iteraciones, corregido contra el riesgo y contra lo ocurrido; no es un reparto de gasto, que se mide y no se reparte.
 
-| Fase | Iteraciones | Ajuste sobre el perfil | Fundamento |
+| Fase | Iteraciones | Estado | Ajuste sobre el perfil y fundamento |
 |---|---|---|---|
-| Inception | 4 | al alza | La fase ha necesitado cuatro iteraciones para llegar a la puerta con sus artefactos en pie. La causa no es alcance inestable —el alcance no se ha movido ni una línea desde que se declaró— sino que cada ronda de corrección sobre documentos que se leen enteros produce defectos vecinos, y cada ronda exige su propia solicitud de sanción. It-1 produjo el baseline; It-2 trabajó los defectos de la primera revisión; It-3 los de la segunda, y su propia corrección produjo defectos nuevos sobre este plan; It-4 los trabaja. El recurso ante el retraso es otra iteración, nunca alcance recortado |
-| Elaboration | 2 | al alza | Aquí está todo el riesgo real del proyecto: los dos mecanismos que el Development Case marca como estrictos —marca de tiempo del cliente con reintento idempotente (CON-021, CON-022, FR-011) y auditoría de dos juegos de campos (NFR-003)— más la proyección de AD sin copia (CON-012). Además el gate humano de CON-015 llega **antes del cierre de Elaboration**, y su cola se absorbe con otra iteración, no recortando alcance |
-| Construction | 2 | a la baja | El alcance son 10 casos de uso para 200 empleados en un único destino de despliegue: sin migración (CON-018), sin topología distribuida, sin integración con nóminas, sin app móvil. La superficie de artefactos es pequeña y el código de agente es barato; lo caro es releer la superficie, y con dos iteraciones basta. El riesgo no está aquí: se retiró en Elaboration |
-| Transition | 1 | al alza | El feedback de la validación humana (CON-015) llega antes del cierre de Elaboration, así que Transition no espera a nadie: lleva las pruebas de aceptación, la documentación de usuario, las notas de entrega y el PR |
-| **Total** | **9** | en el límite alto de 6 ± 3 | Ni menos de 3 (exposición al riesgo insuficiente) ni más de 9 (sobrecarga de proceso). Nueve es el techo de la regla, y se alcanza por corrección de documentos y no por alcance: **una décima iteración de Inception sería sobrecarga de proceso y el remedio pasaría a ser el examen de por qué el baseline no converge**, no otra iteración |
+| Inception | 4 | **Cerrada** — LCO concedido | Al alza. Necesitó cuatro iteraciones para llegar a la puerta con sus artefactos en pie. La causa no fue alcance inestable —no se movió una línea en cuatro iteraciones— sino que cada ronda de corrección sobre documentos que se leen enteros produjo defectos vecinos, y cada ronda exigió su propia solicitud de sanción |
+| Elaboration | 2 | En curso — It-1 es esta iteración | Al alza. Aquí está todo el riesgo real: los dos mecanismos que el Development Case marca como estrictos —marca de tiempo del cliente con reintento idempotente y auditoría de dos juegos de campos— más la proyección de AD sin copia. Además el gate humano de CON-015 llega antes del cierre de la fase, y su cola se absorbe con otra iteración, no recortando alcance |
+| Construction | 2 | **Baselined en este plan** | A la baja. Diez casos de uso para 200 empleados en un único destino de despliegue: sin migración (CON-018), sin topología distribuida, sin integración con nóminas, sin app móvil. La superficie de artefactos es pequeña y el código de agente es barato; lo caro es releer la superficie, y con dos iteraciones basta. El riesgo no está aquí: se confronta en Elaboration |
+| Transition | 1 | En el roadmap | Al alza. El feedback de la validación humana (CON-015) llega antes del cierre de Elaboration, así que Transition no espera a nadie: lleva las pruebas de aceptación, la documentación de usuario, las notas de entrega y el PR |
+| **Total** | **9** | | En el límite alto de 6 ± 3. Se alcanza por corrección de documentos en Inception y no por alcance: una décima iteración sería sobrecarga de proceso, y el remedio pasaría a ser el examen de por qué el baseline no converge, no otra iteración |
 
-Ninguna de las iteraciones añadidas compra alcance ni adelanta trabajo de otra fase: compran el trabajo que cada revisión de hito registra sobre los artefactos del baseline y una nueva solicitud de sanción. Si una solicitud de sanción no se concede, el remedio vuelve a ser otra iteración, nunca alcance recortado ni un tope de gasto.
-
-```plantuml
-@startuml
-title Portal del Empleado — roadmap de nueve iteraciones y la autoridad de cada transicion
-hide empty members
-skinparam classAttributeIconSize 0
-skinparam shadowing false
-skinparam packageStyle rectangle
-
-package "Inception — Objetivos del Ciclo de Vida (LCO)" {
-  class "It-1\nbaseline de requisitos, riesgos y arquitectura" as I1
-  class "It-2\ntrabajo de los defectos de la primera revision" as I2
-  class "It-3\ntrabajo de los defectos de la segunda revision" as I3
-  class "It-4\ntrabajo de los defectos de la tercera revision" as I4
-}
-
-package "Elaboration — Arquitectura del Ciclo de Vida (LCA)" {
-  class "It-1\narquitectura ejecutandose contra sustitutos" as E1
-  class "It-2\nbaseline de arquitectura y revision LCA" as E2
-}
-
-package "Construction — Capacidad Operativa Inicial (IOC)" {
-  class "It-1\ncomponentes de fichaje, noticias y directorio" as C1
-  class "It-2\nintegracion y prueba, revision IOC" as C2
-}
-
-package "Transition — Product Release (PR)" {
-  class "It-1\naceptacion, documentacion y entrega" as T1
-}
-
-class "La sancion que este documento NO concede" as NOSANCTION {
-  autoridad_de_la_sancion : stakeholder, preguntado por el Management Reviewer
-  autoridad_del_veredicto : ReviewCoordinator
-  que_hace_este_documento : planifica, asigna y acota
-}
-
-I1 --> I2
-I2 --> I3
-I3 --> I4
-I4 --> E1 : condicionada a la sancion
-E1 --> E2
-E2 --> C1 : condicionada a la sancion
-C1 --> C2
-C2 --> T1 : condicionada a la sancion
-
-I4 --> NOSANCTION
-E2 --> NOSANCTION
-C2 --> NOSANCTION
-T1 --> NOSANCTION
-
-note bottom of I4
-  Cada solicitud de sancion se hace sobre el baseline
-  corregido. Si no se concede, el remedio es otra
-  iteracion de la misma fase: nunca alcance recortado
-  ni un tope de gasto.
-end note
-
-note bottom of NOSANCTION
-  Nueve iteraciones, dentro de la regla 6 +/- 3.
-  La distribucion es de numero de iteraciones,
-  no de gasto: el gasto se mide, no se reparte.
-end note
-@enduml
-```
+Ninguna de las iteraciones añadidas compra alcance ni adelanta trabajo de otra fase. Si una solicitud de sanción no se concede, el remedio vuelve a ser otra iteración, nunca alcance recortado ni un tope de gasto.
 
 ### Hitos y criterios de salida
 
 | Hito | Cierra con | Criterios de salida | Estado |
 |---|---|---|---|
-| **LCO** — Inception It-4 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) Los stakeholders están de acuerdo en el alcance; (2) el proyecto es viable; (3) los riesgos iniciales están identificados y clasificados; (4) existe un único roadmap de iteraciones con sus revisiones, un único plan fino vigente y una única numeración de ítems compartida por su diagrama y su tabla; (5) existe arquitectura candidata, todo requisito declarado tiene elemento que lo realiza en su tabla de traza, y toda tabla de resumen del documento de arquitectura describe el comportamiento que sus propias decisiones fijan | A la espera del veredicto que emite el ReviewCoordinator sobre la evidencia de esta iteración; este documento no declara cerrado ningún hito |
-| **LCA** — Elaboration It-2 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) La arquitectura está ejecutándose contra los sustitutos y sostiene los tres casos de uso significativos; (2) los riesgos R001, R004 y R005 tienen su tratamiento **ejercido** contra un escenario, con la causa de R004 y R005 aceptada y no retirada, y R003 acotado en el Risk List sin mitigación del lado del equipo; (3) el resultado de la validación humana de CON-015 está incorporado como entrada; (4) los 10 casos de uso están especificados; (5) el Design Model fija las dos formas de auditoría y la representación del instante del fichaje | No iniciado |
-| **IOC** — Construction It-2 | Revisión de hito: Reviewer, Management Reviewer, ReviewCoordinator | (1) Los 10 casos de uso están implementados e integrados contra los sustitutos; (2) las pruebas de iteración pasan; (3) NFR-001 se ha medido contra sus umbrales declarados; (4) la documentación de usuario existe | No iniciado |
+| **LCO** — Inception It-4 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | Los cinco criterios se cumplieron y el stakeholder sancionó el avance | **Concedido** — veredicto del ReviewCoordinator registrado en la Iteration Assessment de Inception |
+| **LCA** — Elaboration It-2 | Revisión de hito: Reviewer, Business Reviewer, Management Reviewer, ReviewCoordinator | (1) La arquitectura está ejecutándose contra los sustitutos y sostiene los tres casos de uso significativos; (2) R001, R004 y R005 tienen su tratamiento **ejercido** contra un escenario, con la causa de R004 y R005 aceptada y no retirada, y R003 acotado en el Risk List sin mitigación del lado del equipo; (3) el resultado de la validación humana de CON-015 está incorporado como entrada; (4) los diez casos de uso están especificados; (5) el Design Model fija las dos formas de auditoría y la representación del instante del fichaje | No iniciado — esta iteración produce parte de su evidencia, no el hito |
+| **IOC** — Construction It-2 | Revisión de hito: Reviewer, Management Reviewer, ReviewCoordinator | (1) Los diez casos de uso implementados e integrados contra los sustitutos; (2) las pruebas de iteración pasan; (3) NFR-001 medido contra sus umbrales declarados; (4) la documentación de usuario existe | No iniciado |
 | **PR** — Transition It-1 | Revisión de hito: Reviewer, Management Reviewer, ReviewCoordinator | (1) AC-001 a AC-005 verificados; (2) notas de entrega y documentación de usuario final; (3) el ledger de Change Request está cerrado; (4) el stakeholder sanciona la entrega | No iniciado |
 
-Las cuatro revisiones de hito las convoca el ReviewCoordinator y en ellas el Management Reviewer pregunta al stakeholder si confirma lo revisado y si sanciona avanzar. Ningún hito de este documento se declara cerrado aquí: los escribe el ReviewCoordinator.
+Las cuatro revisiones de hito las convoca el ReviewCoordinator y en ellas el Management Reviewer pregunta al stakeholder si confirma lo revisado y si sanciona avanzar. Ningún hito se declara cerrado en este documento.
 
 ### Iteración en curso — Inception iteración 4, plan fino
 
@@ -326,6 +261,226 @@ Ninguno de los cinco se verifica en Inception, y ninguno queda huérfano: cada u
 | AC-005 | Un fichaje hecho con la red caída hasta 5 minutos no se pierde, y al restablecerse queda registrado con la hora en que el empleado pulsó el botón, sin duplicarse | Elaboration It-1 y se repite en cada iteración | Escenario de corte de red provocado con marca de tiempo del cliente y envío repetido de la misma clave de idempotencia (CON-021, CON-022, FR-011) | Fuera del alcance de la fase |
 
 Inception no verifica ningún criterio de aceptación: su incremento es el baseline sobre el que las iteraciones siguientes verifican. Declarar verificado alguno aquí sería declarar verificado lo que nadie ha ejecutado.
+
+### Construction baselined — qué construye cada iteración
+
+La fase de Construction es la que este plan deja fijada. Cada una de sus dos iteraciones lleva nombre, alcance de casos de uso y criterio de cierre; el reparto no se reabre salvo por una petición de cambio aprobada, y el orden de sus casos de uso lo fija la significación arquitectónica que el Software Architecture Document declara, no la preferencia de ningún rol.
+
+**Construction It-1 — los tres subsistemas de dominio contra los sustitutos.** Implementa UC-002, UC-004, UC-005, UC-006, UC-007 y UC-010, que son los que cierran las áreas de noticias y de consulta de fichajes, más la única escritura sobre una persona. El orden interno lo decide una dependencia, no un gusto: UC-005 va antes que UC-006 y UC-007 porque la restricción de unicidad del destacado es de esquema, y editar o despublicar una noticia presupone que publicar existe y que el banner ya tiene una sola bandera que retirar. UC-004 va antes que UC-010 porque la categoría del trabajador se lee desde la pantalla del directorio y el histórico de fichajes es lo que RRHH tiene delante al corregir en It-2.
+
+**Construction It-2 — la exportación, la corrección y la integración.** Implementa UC-008 y UC-009, que son los dos casos de uso cuya prueba depende de que existan marcas corregidas y de que la conversión a hora local se ejerza sobre datos reales, y cierra la integración de los diez casos de uso. Lleva además la medición de NFR-001 contra sus umbrales declarados —3 s de carga y 1 s de ficha—, que es criterio de salida de IOC y no de esta fase.
+
+**Por qué el reparto es ése y no dos bloques arbitrarios.** UC-008 exporta un informe de fichajes y UC-009 corrige o inserta una marca: los dos dependen de que las marcas existan y de que el rastro de corrección esté en pie, y los dos son los que hacen que el CSV signifique algo. Ponerlos en la primera iteración habría obligado a construir el informe antes de tener qué informar.
+
+| Iteración | Casos de uso | Qué cierra | Depende de |
+|---|---|---|---|
+| Construction It-1 | UC-002, UC-004, UC-005, UC-006, UC-007, UC-010 | Las áreas de noticias y consulta, y la única escritura sobre una persona, con su rastro de una sola forma de auditoría | LCA concedido; la arquitectura ejecutándose de Elaboration It-2 |
+| Construction It-2 | UC-008, UC-009 + integración de los diez | La exportación con el borde del mes y la corrección con la segunda forma de auditoría; NFR-001 medido | Construction It-1 |
+| Transition It-1 | — | AC-001 a AC-005 verificados, documentación de usuario, notas de entrega, ledger de CR cerrado, entrega sancionada | IOC concedido |
+
+### Iteración en curso — Elaboration iteración 1, plan fino
+
+Es el único plan fino del documento. Los ítems son las etapas que el proceso ejecuta en Elaboration, cada una con el rol que la posee, y **la numeración es una sola y la comparten el diagrama y la tabla de abajo**. **Ningún ítem lleva tamaño** en horas, días, persona-semana ni puntos: la fase no ha cerrado y CON-009 prohíbe al equipo fijar un tope de gasto. La unidad del eje del diagrama es el orden, no la duración.
+
+```plantuml
+@startgantt
+title Elaboration iteracion 1 - plan fino: etapas del proceso en orden, con su propietario. El eje es un tramo ordinal, no una duracion medida
+hide footbox
+
+[01 Project Manager - Elaboration Planning] lasts 1 day
+[02 System Analyst - Use-Case Specification de los diez UC] lasts 1 day
+[03 Requirements Specifier - detalle de UC y umbrales de NFR] lasts 1 day
+[04 User Interface Designer - Use-Case Storyboard] lasts 1 day
+[05 Software Architect - Architecture Baseline y SAD F1] lasts 1 day
+[06 Designer - clases de analisis y Design Model] lasts 1 day
+[07 Database Designer - persistencia en el Design Model] lasts 1 day
+[08 User Interface Designer - Boundary Classes y mapa de navegacion] lasts 1 day
+[09 Process Engineer - Development Case y Contribution Guide] lasts 1 day
+[10 Implementer - arquitectura ejecutable] lasts 1 day
+[11 Code Reviewer - revision de los mecanismos arquitectonicos] lasts 1 day
+[12 Software Architect - Architecture Baseline Gate] lasts 1 day
+[13 Integrator - Architecture Build y arnes de prueba] lasts 1 day
+[14 Test Manager - Test Evaluation Summary y TES F2] lasts 1 day
+[15 Test Designer - casos de prueba] lasts 1 day
+[16 Tester - ejecucion de la prueba de arquitectura] lasts 1 day
+[17 Test Analyst - ideas de prueba y cobertura] lasts 1 day
+[18 Deployment Manager - topologia de despliegue en el SAD] lasts 1 day
+[19 Configuration Manager - linea base de arquitectura] lasts 1 day
+[20 Change Control Manager - Change Control] lasts 1 day
+[21 Revision de iteracion Elaboration It-1] lasts 1 day
+
+[02 System Analyst - Use-Case Specification de los diez UC] starts at [01 Project Manager - Elaboration Planning]'s end
+[03 Requirements Specifier - detalle de UC y umbrales de NFR] starts at [02 System Analyst - Use-Case Specification de los diez UC]'s end
+[04 User Interface Designer - Use-Case Storyboard] starts at [03 Requirements Specifier - detalle de UC y umbrales de NFR]'s end
+[05 Software Architect - Architecture Baseline y SAD F1] starts at [04 User Interface Designer - Use-Case Storyboard]'s end
+[06 Designer - clases de analisis y Design Model] starts at [05 Software Architect - Architecture Baseline y SAD F1]'s end
+[07 Database Designer - persistencia en el Design Model] starts at [06 Designer - clases de analisis y Design Model]'s end
+[08 User Interface Designer - Boundary Classes y mapa de navegacion] starts at [06 Designer - clases de analisis y Design Model]'s end
+[09 Process Engineer - Development Case y Contribution Guide] starts at [07 Database Designer - persistencia en el Design Model]'s end
+[10 Implementer - arquitectura ejecutable] starts at [09 Process Engineer - Development Case y Contribution Guide]'s end
+[11 Code Reviewer - revision de los mecanismos arquitectonicos] starts at [10 Implementer - arquitectura ejecutable]'s end
+[12 Software Architect - Architecture Baseline Gate] starts at [11 Code Reviewer - revision de los mecanismos arquitectonicos]'s end
+[13 Integrator - Architecture Build y arnes de prueba] starts at [12 Software Architect - Architecture Baseline Gate]'s end
+[14 Test Manager - Test Evaluation Summary y TES F2] starts at [13 Integrator - Architecture Build y arnes de prueba]'s end
+[18 Deployment Manager - topologia de despliegue en el SAD] starts at [13 Integrator - Architecture Build y arnes de prueba]'s end
+[15 Test Designer - casos de prueba] starts at [14 Test Manager - Test Evaluation Summary y TES F2]'s end
+[16 Tester - ejecucion de la prueba de arquitectura] starts at [15 Test Designer - casos de prueba]'s end
+[17 Test Analyst - ideas de prueba y cobertura] starts at [16 Tester - ejecucion de la prueba de arquitectura]'s end
+[19 Configuration Manager - linea base de arquitectura] starts at [17 Test Analyst - ideas de prueba y cobertura]'s end
+[20 Change Control Manager - Change Control] starts at [19 Configuration Manager - linea base de arquitectura]'s end
+[21 Revision de iteracion Elaboration It-1] starts at [20 Change Control Manager - Change Control]'s end
+@endgantt
+```
+
+| # | Ítem de trabajo | Propietario | Produce | Atiende | Depende de |
+|---|---|---|---|---|---|
+| 1 | Elaboration Planning: roadmap con Construction baselined, plan fino de la iteración y reapreciación del Risk List | Project Manager | **este** Iteration Plan · Risk List | — | — |
+| 2 | Especificación de los diez casos de uso contra los requisitos ya declarados | System Analyst | Use-Case Model · Supplementary Specification · Vision | — | 1 |
+| 3 | Detalle de casos de uso y umbrales de los NFR | Requirements Specifier | Use-Case Model · Supplementary Specification | — | 2 |
+| 4 | Storyboard de los casos de uso | User Interface Designer | Use-Case Model · Supplementary Specification | — | 3 |
+| 5 | Architecture Baseline y corrección del recuento de rutas auditadas | Software Architect | Software Architecture Document | `Software Architecture Document#F1` | 4 |
+| 6 | Clases de análisis y Design Model, con las dos formas de auditoría y el instante sin ambigüedad | Designer | Design Model | — | 5 |
+| 7 | Persistencia de las cinco clases de entidad como sección del Design Model | Database Designer | Design Model | — | 6 |
+| 8 | Boundary classes y mapa de navegación | User Interface Designer | Design Model | — | 6 |
+| 9 | Development Case y contrato de contribución | Process Engineer | Development Case; `docs/CONTRIBUTING.md` | — | 7 |
+| 10 | Arquitectura ejecutable contra los sustitutos | Implementer | Implementation Model en el SCM | — | 9 |
+| 11 | Revisión de código de los mecanismos arquitectónicos | Code Reviewer | Review Record | — | 10 |
+| 12 | Architecture Baseline Gate | Software Architect | Software Architecture Document | — | 11 |
+| 13 | Architecture Build y **arnés de prueba**: emisor OIDC de prueba, directorio de prueba con huecos y un proyecto de prueba por subsistema que la CI ejecute | Integrator | Implementation Model en el SCM | R009 | 12 |
+| 14 | Test Evaluation Summary, sin recuento del ledger ajeno ni relato de sus propias ediciones | Test Manager | Test Evaluation Summary | `Test Evaluation Summary#F2` | 13 |
+| 15 | Casos de prueba, con los cuatro de AC-005 por separado y la noche del cambio de hora | Test Designer | Test Case | R005, R007, R009 | 14 |
+| 16 | Ejecución de la prueba de arquitectura contra los sustitutos | Tester | Test Case | R001, R005, R009 | 15 |
+| 17 | Ideas de prueba y análisis de cobertura | Test Analyst | Test Case | — | 16 |
+| 18 | Topología de despliegue como sección del Software Architecture Document | Deployment Manager | Software Architecture Document | — | 13 |
+| 19 | Línea base de arquitectura — primera etiqueta del proyecto | Configuration Manager | `docs/BRANCHING_STRATEGY.md` | — | 17 |
+| 20 | Change Control | Change Control Manager | Change Request | — | 19 |
+| 21 | Revisión de iteración Elaboration It-1 | Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | veredicto de iteración; hallazgos en el Review Record | — | 20 |
+
+**Los ítems 2 a 4 van en serie aunque los tres toquen los mismos documentos, y es deliberado.** El System Analyst escribe la especificación de los diez casos de uso; el Requirements Specifier detalla los umbrales de los NFR sobre esa especificación; el User Interface Designer dibuja el storyboard sobre umbrales que ya existen. Invertir el orden haría que el storyboard se dibujara contra umbrales que después cambian.
+
+**El ítem 13 es el que convierte esta iteración en verificable.** Sin el arnés —las tres piezas— el ítem 16 no ejecuta nada, y una prueba que no ejecuta no sostiene un criterio de salida. Por eso el arnés es etapa propia del Integrator y no una tarea escondida dentro de la prueba: si falta, se ve en el plan y no en el informe.
+
+**El ítem 21 no declara el hito.** Cierra la iteración; la sanción de LCA se pide en Elaboration It-2 sobre la arquitectura ejecutándose y probada. Pedirla aquí sería pedirla sobre una arquitectura que acaba de empezar a moverse.
+
+**Cadena crítica de la iteración.** Los tramos son las etapas de agente que van en serie desde el inicio hasta la puerta. Cada tramo lleva su pronóstico de gasto, anclado en la fase cerrada: la cifra total sale de los 32 869 734 tokens medidos de Inception, y el reparto entre tramos es `[ASSUMPTION — requires validation]` porque es la primera iteración de la fase y no hay actual medido de Elaboration del que repartir. El reparto sigue la superficie viva que cada tramo relee —Analysis & Design es la disciplina Critical y la que más documento produce y relee— y no un reparto por número de roles.
+
+```plantuml
+@startuml
+title Elaboration iteracion 1 - cadena critica: tramos de agente secuenciales, con su pronostico de gasto anclado en la fase cerrada
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+skinparam shadowing false
+
+start
+:Fase Inception cerrada y sancionada;
+note right
+  Ancla medida, no velocidad: la fase cerrada costo
+  32 869 734 tokens y 59 min de trabajo de agente
+  en dos registros de 33 y 26 min. De esa cifra se
+  pronostica esta iteracion. La cola del stakeholder
+  en la fase cerrada fue de 23 min y 1,5 h, aparte.
+end note
+
+partition "Tramo 1 - Project Management | pronostico 2 M tokens" {
+  :Project Manager - Elaboration Planning;
+  :Iteration Plan con el cronograma de Construction baselined y el plan fino de esta iteracion;
+  :Risk List - R006 y R007 retirados con la seccion que elimino su causa, y R009 y R010 levantados;
+}
+
+partition "Tramo 2 - Requirements (High) | pronostico 5 M tokens" {
+  :System Analyst - Use-Case Specification de los diez UC;
+  :Requirements Specifier - detalle de UC y umbrales de NFR;
+  :User Interface Designer - Use-Case Storyboard;
+}
+
+partition "Tramo 3 - Analysis and Design (Critical) | pronostico 14 M tokens" {
+  :Software Architect - Architecture Baseline y correccion de SAD F1;
+  :Designer - clases de analisis y Design Model con las dos formas de auditoria;
+  :Database Designer - cinco clases de entidad persistidas en el Design Model;
+  :User Interface Designer - Boundary Classes y mapa de navegacion;
+}
+
+partition "Tramo 4 - Environment (Medium) | pronostico 1,5 M tokens" {
+  :Process Engineer - Development Case y docs/CONTRIBUTING.md;
+}
+
+partition "Tramo 5 - Implementation (Medium) | pronostico 5 M tokens" {
+  :Implementer - arquitectura ejecutable en el SCM;
+  :Code Reviewer - revision de los mecanismos arquitectonicos;
+  :Software Architect - Architecture Baseline Gate;
+  :Integrator - Architecture Build y arnes de prueba;
+}
+
+partition "Tramo 6 - Test (Medium) y Deployment (Low) | pronostico 4 M tokens" {
+  fork
+    :Test Manager - Test Evaluation Summary sin recuento del ledger;
+    :Test Designer - casos de prueba, los cuatro de AC-005 por separado;
+    :Tester - ejecucion de la prueba de arquitectura contra los sustitutos;
+  fork again
+    :Deployment Manager - topologia de despliegue como seccion del SAD;
+  end fork
+}
+
+partition "Tramo 7 - Config y Change Management (Medium) | pronostico 1,5 M tokens" {
+  fork
+    :Configuration Manager - linea base de arquitectura, primera etiqueta del proyecto;
+  fork again
+    :Change Control Manager - Change Control;
+  end fork
+}
+
+partition "Puerta - revision de iteracion Elaboration It-1" {
+  :Reviewer;
+  :Business Reviewer;
+  :Management Reviewer;
+  :ReviewCoordinator;
+}
+
+:Veredicto de la revision de iteracion;
+note right
+  Total pronosticado de la iteracion: 33 M tokens,
+  anclado en los 32 869 734 medidos de la fase
+  cerrada, y en el reparto la superficie viva que
+  cada tramo relee. El reparto por tramo es
+  ASSUMPTION - requires validation: la primera
+  iteracion de Elaboration que cierre lo sustituye.
+
+  La sancion de LCA se pide en Elaboration It-2,
+  no aqui: esta puerta cierra la iteracion.
+
+  El gate humano CON-015 no aparece: no es trabajo
+  del equipo. Su cola se acota en el Risk List (R003)
+  con techo de 14 dias, y vive en DIAS DE COLA, que
+  no se suman a los tokens ni al tiempo de agente.
+end note
+stop
+@enduml
+```
+
+### Gasto y relojes — lo que se pronostica y lo que no
+
+Se mantienen dos cantidades, siempre **en paralelo y nunca sumadas**.
+
+| Cantidad | Qué es | Estado en esta iteración |
+|---|---|---|
+| **Trabajo de agente — tokens** | el gasto medido de la fase cerrada, del que se pronostica | **Ancla medida:** Inception cerró con **32 869 734 tokens** en sus cuatro iteraciones. Pronóstico de esta iteración: **33 M tokens**, con el reparto por tramo del diagrama marcado `[ASSUMPTION — requires validation]` hasta que una iteración de la fase cierre. CON-009 prohíbe fijar un tope a partir de esta cifra |
+| **Trabajo de agente — tiempo transcurrido medido** | el reloj del trabajo del sistema, sin la espera | **Ancla medida:** la fase cerrada registra **33 min** y **26 min** de trabajo de agente en sus dos últimas iteraciones. No se extrapola a una duración de esta iteración: el sistema mide la que ocurra |
+| **Cola humana** | espera de una persona, en días de cola | **Un solo gate acotado:** la validación de CON-015 (Infraestructura con RRHH) antes del cierre de Elaboration, con techo de 14 días en el Risk List (R003), sin estimación y sin fecha proyectada. En la fase cerrada la cola del stakeholder fue de 23 min y 1,5 h, y esa cifra describe lo ocurrido, no lo que ocurrirá. **No se suma con los tokens ni con el tiempo de agente** |
+
+El alcance declarado no se recorta ni se aplaza para caber en una estimación: si el proyecto se retrasa, el recurso es **otra iteración**, y reducir alcance es una petición de cambio que decide el stakeholder.
+
+**Por qué el pronóstico es casi el de la fase cerrada y no un múltiplo mayor.** Inception costó 32,8 M tokens corrigiendo documentos que se releen enteros, cuatro veces. Elaboration produce más documento nuevo —el Design Model es la superficie más grande de la fase— pero relee menos veces, porque el trabajo de esta iteración es construir sobre una decisión en vez de corregirla. Un pronóstico muy por encima del de la fase cerrada sería una estimación disfrazada; uno muy por debajo ignoraría que el Design Model es más grande que cualquier documento de Inception. La cifra se corrige en cuanto una iteración de Elaboration cierre.
+
+### Iteración siguiente, en construcción — Elaboration iteración 2
+
+Se enuncia en grueso; su plan fino se escribe cuando esta iteración cierre y su resultado se lea. Planificarla en detalle ahora sería especulación sobre un resultado que aún no existe.
+
+**Objetivo:** cerrar la fase con la arquitectura ejecutándose, probada y sancionada, y con la validación humana de CON-015 incorporada como entrada.
+
+**Qué lleva:** el rework que esta iteración deje abierto; el Architecture Build completo sobre los tres casos de uso significativos; la repetición de la prueba con el escenario de corte de red y el de reloj desviado ya sobre el arnés estable; la incorporación del resultado de CON-015 cuando llegue; y la **solicitud de sanción de LCA** por el Management Reviewer, con su veredicto del ReviewCoordinator.
+
+**Qué no lleva:** ningún caso de uso de Construction. Si la validación de CON-015 no ha llegado al abrirse, el remedio es esperar dentro del techo de 14 días acotado en R003 —el equipo sigue trabajando contra sustitutos— y, agotado el techo, escalar y abrir otra iteración; nunca cerrar la fase sin el gate ni recortar alcance.
 
 ## Resources
 **Perfil de roles de agente por fase.** El perfil no adelanta trabajo de otra fase y no incluye a ningún rol cuya disciplina el Development Case declare inactiva. Business Modeling no aparece: `business-process-led = false`. Tampoco el Capsule Designer: `real-time-system = false`. La puerta humana de CON-015 no es un recurso del equipo.
