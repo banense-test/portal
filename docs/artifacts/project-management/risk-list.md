@@ -31,7 +31,7 @@ La escala es la de **magnitud de riesgo de la línea base IARI** — la tabla de
 | Minor | 3 – 4 | no |
 | Low | 1 – 2 | no |
 
-**Por qué R003 y R004 llevan Impacto 4 y no otro.** El Impacto 4 describe la fase que necesita una iteración que no tenía planificada, y no un requisito que deja de cumplirse: lo que se pierde es calendario de fase, no contenido del producto. Es la banda que se aplica cuando lo que se retrasa es el hito y el alcance declarado permanece intacto. **R012 lleva el mismo Impacto 4 por el mismo motivo**: su mecanismo es que la fase necesite una tercera iteración que el roadmap no planifica, y ningún requisito deja de cumplirse por ello. Ningún riesgo de este registro lleva Impacto 5, porque ninguno pone en peligro un requisito o una restricción declarados, y esa ausencia es una afirmación sobre el contenido del alcance.
+**Por qué R003, R004 y R011 llevan Impacto 4 y no otro.** El Impacto 4 describe la fase que necesita una iteración que no tenía planificada, y no un requisito que deja de cumplirse: lo que se pierde es calendario de fase, no contenido del producto. Es la banda que se aplica cuando lo que se retrasa es el hito y el alcance declarado permanece intacto. **R012 lleva Impacto 4 por el mismo motivo**: re-abrir en una ronda más una clave que ya estaba cerrada retrasa el hito, no rompe un requisito. Ningún riesgo de este registro lleva Impacto 5, porque ninguno pone en peligro un requisito o una restricción declarados, y esa ausencia es una afirmación sobre el contenido del alcance.
 
 **Esta sección no reproduce el número de iteraciones de ninguna fase.** La justificación de la escala describe la banda por lo que mide —calendario de fase frente al contenido del producto— y remite el total de iteraciones a su dueño, el roadmap del Iteration Plan, donde vive y donde cambia. Un total citado aquí envejecería cada vez que el plan ajuste su roadmap, y quien abriera esta sección para auditar la escala recibiría una cifra que el plan ya no sostiene.
 
@@ -40,16 +40,16 @@ La escala es la de **magnitud de riesgo de la línea base IARI** — la tabla de
 | Probabilidad \ Impacto | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
 | **5** Muy alta | — | — | — | — | — |
-| **4** Alta | — | R010 | R011 | — | — |
-| **3** Media | — | R002, R008 | R001, R005, R009 | R003, R004 | — |
+| **4** Alta | — | R010 | — | — | — |
+| **3** Media | — | R002, R008 | R001, R005, R009 | R003, R004, R011 | — |
 | **2** Baja | — | — | R006, R007 (retirados) | R012 | — |
 | **1** Muy baja | — | — | — | — | — |
 
-De los diez riesgos vigentes, **seis son Significant** —R001 exposición 9, R003 12, R004 12, R005 9, R009 9 y R011 12— y **cuatro son Moderate** —R002 6, R008 6, R010 8 y R012 8—; ninguno High y ninguno por debajo de Moderate. **Dos riesgos se han retirado** en esta fase con la sección que eliminó su causa.
+De los diez riesgos vigentes, **seis son Significant** —R001 exposición 9, R003 12, R004 12, R005 9, R009 9 y R011 12— y **cuatro son Moderate** —R002 6, R008 6, R010 8 y R012 8—; ninguno High y ninguno por debajo de Moderate. **Dos riesgos se han retirado** en esta fase con la sección que eliminó su causa. Las doce posiciones de la tabla se cuentan una a una contra las filas del registro y ninguna queda sin ubicar.
 
-Cinco de los seis Significant llevan la aceptación del stakeholder, que consta en «Risk Mitigation and Contingency»; **R009 no la lleva**, porque el equipo lo evita y un riesgo que se evita no se acepta. Que su banda sea Significant y que no haya aceptación son dos hechos compatibles: la magnitud mide exposición, no estrategia. **R011 tampoco la lleva, por la misma razón**: es Significant y el equipo lo evita.
+Cinco de los seis Significant llevan la aceptación del stakeholder, que consta en «Risk Mitigation and Contingency»; **R009 y R011 no la llevan**, porque el equipo los evita y un riesgo que se evita no se acepta. Que su banda sea Significant y que no haya aceptación son dos hechos compatibles: la magnitud mide exposición, no estrategia.
 
-**R009 es el único del registro cuyo disparo la iteración observó.** El arnés de prueba no estaba en pie: la rama de integración no registró ninguna ejecución de CI, no había proyecto bajo `tests/`, y el emisor OIDC de prueba y el directorio de prueba no existían en el árbol integrado. Su ficha se redacta sobre ese hecho y no sobre la previsión: la evitación no se produjo y la contingencia se aplicó. La banda no se recalcula —la probabilidad y el impacto asignados describen la exposición que el riesgo conserva mientras el arnés no esté en pie en la iteración que corre, no la del suceso ya ocurrido—, lo que cambia es el tiempo verbal de la ficha.
+**R009 es el único del registro cuyo disparo la iteración observó y cuya exposición sigue viva.** El arnés de prueba no estaba en pie en Elaboration It-1: la rama de integración no registró ninguna ejecución de CI, no había proyecto bajo `tests/`, y el emisor OIDC de prueba y el directorio de prueba no existían en el árbol integrado. Su ficha se redacta sobre ese hecho y no sobre la previsión: la evitación no se produjo y la contingencia se aplicó. **La banda no se recalcula, y la razón es que describe lo que el riesgo sigue costando**: mientras el arnés no esté en pie en la iteración que corre, el incremento de la fase vuelve a no ser verificable, y eso es lo que probabilidad 3 × impacto 3 miden. Lo que cambia es el tiempo verbal de la ficha, no la exposición.
 
 **Qué decide cada banda, y por qué el recuento importa.** La magnitud decide dos cosas a la vez: si la aceptación la concede el stakeholder y cuánta exposición queda viva al cerrar la fase. Un recuento que no coincida con la tabla esconde una de las dos, así que se cuenta sobre la tabla y contra la escala reproducida, no de memoria.
 
