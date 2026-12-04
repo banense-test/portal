@@ -201,6 +201,114 @@ El avance, el envejecimiento y la distribución se calculan con `scm_list_issues
 
 **La lectura de este turno, como punto de partida y no como cifra que se sostenga sola:** cinco registradas, cuatro aprobadas con ejecutor, una aparcada, ninguna cerrada. Se vuelve a derivar con las consultas de arriba; ninguna de esas cantidades se cita como si fuera a seguir siendo cierta.
 
+### El modelo de datos del CR — los atributos obligatorios y dónde vive cada uno
+
+Los atributos que RUP Ch.13 exige a un cambio no viven todos en el mismo sitio, y confundirlos es lo que hace que un triaje parezca completo y no lo esté: hay atributos que **son una etiqueta** —filtrables, uno por eje, sin prosa— y atributos que **son una sección del cuerpo** y no se pueden reducir a una etiqueta sin perder el dato.
+
+| Atributo | Dónde vive | Por qué ahí |
+|---|---|---|
+| Número, título, estado | la issue | inmutable y único; es lo que la hace localizable por todos los roles |
+| Ciclo de vida | etiqueta `cr:*` | una sola a la vez, y es lo que filtra cada rol para encontrar su trabajo |
+| Severidad | etiqueta `severity:*` | un valor de cuatro, declarado por quien abre |
+| Prioridad | etiqueta `priority:*` | un valor de cuatro, asignado solo por el CCM |
+| Naturaleza | etiqueta `nature:*` | un valor de cuatro, del triaje |
+| Impacto | etiqueta `impact:*` | un valor de tres; `architectural` arrastra la guarda del dictamen |
+| Rol ejecutor | etiqueta `assigned:<rol>` | es literalmente el filtro con el que un rol encuentra su trabajo |
+| Origen y causa raíz | cuerpo | prosa con la reproducción: no cabe en una etiqueta sin perder lo que hace falta para reproducir |
+| Artefactos y elementos afectados | cuerpo, por identificador | son varios y tienen que poder nombrarse uno a uno |
+| Coste | cuerpo | dos relojes y una unidad que este sistema no mide; una etiqueta lo falsearía |
+| Calendario | cuerpo | la iteración por nombre; una fecha no se admite en ninguna forma |
+| Dictamen de arquitectura | etiqueta `architect:*` + cuerpo con la razón | el sentido del dictamen está en la razón, no en el valor |
+| Reproducción y veredicto de la CCB | cuerpo, acumulado | es la historia de la issue y no se reescribe |
+
+```plantuml
+@startuml
+title Modelo de datos del Change Request - donde vive cada atributo obligatorio
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam classBackgroundColor #F5F5F5
+
+package "La issue del SCM - el registro unico" {
+  class "ChangeRequest" as CR {
+    numero : entero «inmutable»
+    titulo : texto
+    cuerpo : markdown «acumulativo»
+    estado : open | closed
+  }
+  class "Etiquetas" as LAB {
+    cicloDeVida : una sola
+    severity : una de cuatro
+    priority : una de cuatro
+    nature : una de cuatro
+    impact : uno de tres
+    executor : assigned:<rol> | vacio
+  }
+}
+
+package "Atributos de RUP Ch.13 - obligatorios antes de aprobar" {
+  class "Origen" as ORG {
+    quienLoAbre : rol
+    severidadDeclarada : severity:*
+  }
+  class "Causa raiz" as CAU {
+    donde : issue + reproduccion
+  }
+  class "Artefactos afectados" as ART {
+    artefactos : lista por seccion
+    elementos : UC, CLS, INT, TC, FR, NFR, CON
+  }
+  class "Coste" as COS {
+    tokens : medido o ASSUMPTION
+    tiempoDeAgente : medido
+    colaHumana : medido, aparte
+  }
+  class "Calendario" as CAL {
+    iteracion : por nombre
+    fechaProyectada : PROHIBIDA
+  }
+  class "Prioridad" as PRI {
+    ejeDeUrgencia : asignado por el CCM
+  }
+  class "Dictamen" as DIC {
+    exigido : si impact:architectural
+    emisor : Software Architect
+  }
+}
+
+CR *-- LAB
+CR --> ORG : cuerpo
+CR --> CAU : cuerpo
+CR --> ART : cuerpo
+CR --> COS : cuerpo
+CR --> CAL : cuerpo
+CR --> PRI : etiqueta
+CR --> DIC : etiqueta + cuerpo
+
+note right of LAB
+  Una sola etiqueta de ciclo de vida a la
+  vez. Severidad y prioridad son ejes
+  distintos: la primera la declara quien
+  abre, la segunda solo el CCM.
+end note
+note bottom of CAL
+  El calendario es una iteracion por nombre.
+  Una fecha proyectada se leeria despues
+  como una observacion, y no lo es.
+end note
+note bottom of COS
+  Los dos relojes se registran separados y
+  nunca se suman. Sin cifra medida, se
+  declara ASSUMPTION con su base.
+end note
+@enduml
+```
+
+**El efecto práctico de esta separación, y por qué se escribe.** Un rol que busca trabajo no lee prosa: filtra por `cr:approved` y por `assigned:<su-rol>`. Un revisor que audita una decisión no filtra: lee el cuerpo, que es donde están la reproducción, el impacto y la razón del veredicto. Si un atributo que un rol necesita para filtrar se quedase solo en el cuerpo, ese rol no lo encontraría; si un atributo que hay que leer se comprimiese a una etiqueta, el dato se perdería. Las dos cosas ocurren en un triaje hecho deprisa, y las dos se evitan con la tabla de arriba.
+
 ## Impact Analysis
 El análisis de impacto es obligatorio antes de aprobar, y tiene cuatro partes que no se separan: **qué artefactos y qué elementos** cambian, **qué coste** tiene, **qué efecto en el calendario** tiene, y **qué dictamen de arquitectura** exige. Un CR aprobado sin las cuatro es un CR aprobado a ciegas.
 
