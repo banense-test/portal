@@ -9,11 +9,9 @@ namespace Portal.Identity;
 /// devuelve el identificador de AD y nada mas: nombre, puesto y departamento son
 /// de COMP-003 y no de aqui.
 ///
-/// La sesion se lee de la identidad que el manejador OIDC dejo en el contexto. El
-/// repositorio de artefactos no aloja el flujo de login (eso es configuracion del
-/// proveedor y del despliegue, CON-005), pero esta clase es donde cualquier forma
-/// de claim se traduce a un identificador y a un nivel, y por eso es la unica que
-/// hay que mirar cuando el proveedor real difiere del sustituto.
+/// La sesion se lee de la identidad que el manejador OIDC dejo en el contexto,
+/// ya validada. Sin sujeto validado no hay sesion: «sin claim» no es «sin
+/// autenticacion» (ADR-007).
 /// </summary>
 public sealed class ServicioDeSesion : ISesionDeUsuario
 {
@@ -54,10 +52,15 @@ public sealed class ServicioDeSesion : ISesionDeUsuario
 }
 
 /// <summary>
-/// Lo que el manejador OIDC deja accesible y que este modulo traduce. Existe para
-/// que la frontera de identidad se pueda probar sin arrancar el manejador: el
-/// equipo prueba contra un emisor OIDC de prueba (CON-014) y la prueba le pasa la
-/// identidad que ese emisor habria emitido.
+/// Costura INTERNA de COMP-002: lo que el manejador OIDC deja accesible y que
+/// este modulo traduce. Existe para que la frontera de identidad se pueda probar
+/// sin arrancar el manejador (CON-014).
+///
+/// No lleva identificador de la familia INT a proposito: INT-001 es la unica
+/// frontera que cruza modulos, y esta interfaz no cruza ninguna —vive y se
+/// implementa dentro de Portal.Identity, y ningun otro modulo la nombra. Un
+/// INT-NNN aqui haria pasar por frontera de subsistema lo que es un punto de
+/// inyeccion de la prueba.
 /// </summary>
 public interface IProveedorDeIdentidad
 {
