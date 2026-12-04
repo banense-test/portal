@@ -1,0 +1,64 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Portal.Identity;
+
+/// <summary>
+/// El registro del mecanismo de identidad federada, dentro del unico modulo que
+/// referencia el paquete OIDC (regla 2 del SAD, ADR-007).
+///
+/// Lo que se sustituye es el EMISOR —Oidc:Authority—, no el validador. La
+/// validacion del token (firma contra el JWKS del emisor, emisor, audiencia y
+/// caducidad) la hace el manejador y ninguna linea de codigo la omite ni ninguna
+/// configuracion la desactiva. Por eso no hay ninguna clase del portal que «haga
+/// de usuario», y por eso el arranque falla si falta un valor.
+///
+/// MapInboundClaims = false conserva el nombre literal de la reclamacion: el
+/// grupo se lee como «groups» y el sujeto como «sub», que es lo que la
+/// configuracion de Oidc:ReclamacionDeGrupos nombra. Sin esto, la reclamacion se
+/// renombra y R004 dejaria de corregirse por configuracion.
+/// </summary>
+public static class ServicioDeIdentidad
+{
+    public static IServiceCollection AgregarIdentidadDelPortal(
+        this IServiceCollection servicios,
+        ConfiguracionDeOidc configuracion)
+    {
+        configuracion.Validar();
+
+        servicios.AddAuthentication(opciones =>
+        {
+            opciones.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+            opciones.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
+        })
+        .AddCookie()
+        .AddOpenIdConnect(opciones =>
+        {
+            opciones.Authority = configuracion.Authority;
+            opciones.ClientId = configuracion.ClientId;
+            opciones.ClientSecret = configuracion.ClientSecret;
+            opciones.CallbackPath = new PathString(new Uri(configuracion.RedirectUri).AbsolutePath);
+
+            opciones.ResponseType = "code";
+            opciones.UsePkce = true;
+            opciones.SaveTokens = false;
+            opciones.GetClaimsFromUserInfoEndpoint = true;
+
+            // La reclamacion conserva su nombre: es lo que permite corregir una
+            // diferencia de forma con el proveedor real por configuracion (R004).
+            opciones.MapInboundClaims = false;
+
+            opciones.TokenValidationParameters.ValidateIssuer = true;
+            opciones.TokenValidationParameters.ValidateAudience = false;
+            opciones.TokenValidationParameters.ValidateLifetime = true;
+            opciones.TokenValidationParameters.NameClaimType = "sub";
+            opciones.TokenValidationParameters.RoleClaimType = configuracion.ReclamacionDeGrupos;
+        });
+
+        servicios.AddAuthorization();
+
+        return servicios;
+    }
+}

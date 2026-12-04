@@ -7,8 +7,10 @@
     reintento. Ningun modulo de dominio la referencia: es la regla 1 de la vista
     de implementacion del SAD, y el grafo de proyectos la impone.
 
-    Depende de Portal.Contracts y de los cinco subsistemas, y de nada mas: no ve
-    la base, no lee un claim y no nombra un atributo de AD.
+    Depende de Portal.Contracts, que es donde usa las interfaces, y de los seis
+    modulos restantes SOLO como raiz de composicion en Program.cs. Ninguna otra
+    linea de esta capa usa un tipo de otro modulo: no ve la base, no lee un claim
+    y no nombra un atributo de AD.
   -->
 
   <PropertyGroup>
@@ -27,6 +29,7 @@
     <ProjectReference Include="..\Portal.Clockings\Portal.Clockings.csproj" />
     <ProjectReference Include="..\Portal.Directory\Portal.Directory.csproj" />
     <ProjectReference Include="..\Portal.Identity\Portal.Identity.csproj" />
+    <ProjectReference Include="..\Portal.News\Portal.News.csproj" />
   </ItemGroup>
 
 </Project>
