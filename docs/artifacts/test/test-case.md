@@ -10,6 +10,220 @@
 ## Test Scope
 [OMITTED: Test Plan — disparador §5.2 no cumplido. La condición es entrega formal, auditoría regulatoria o reporte contractual de pruebas, y ninguna se cumple: NFR-003 exige trazabilidad de auditoría de las acciones del portal, no del proceso de prueba. El alcance de prueba de la iteración lo fija el Iteration Plan (ítems 15 a 17) y el resultado lo informa el Test Evaluation Summary, que es CORE]
 
+### Coverage Gaps
+
+**Ninguna idea de riesgo alto o medio queda sin caso.** Las ocho que este documento enumera como hueco tienen su `TC-NNN` con precondición, dato, resultado esperado y punto de observación. La octava —la procedencia del token— se acuña en esta pasada como `TC-065`, y su veredicto es Fail.
+
+| Hueco que era | Caso que lo cierra | Requisito que ataca | Riesgo | Estado |
+|---|---|---|---|---|
+| Atomicidad del rastro en publicar, editar, despublicar y asignar la categoría | `TC-058` | NFR-003, SS-F-08, UC-005, UC-006, UC-007, UC-010 | Alto | Diseñado |
+| Proyección de AD frente a copia silenciosa del empleado | `TC-059` | CON-012, SS-D-05, UC-003, UC-010 | Alto | Diseñado |
+| Variantes del claim de nivel que no deben resolver hacia «RRHH» | `TC-060` | CON-004, SS-F-02 | Alto | **Fail — `Issue #10`** |
+| Recarga del navegador con una pulsación pendiente de reintento | `TC-061` | FR-011, SS-I-05, AC-005, UC-001 | Alto | Diseñado |
+| Destacado concurrente entre dos sesiones de RRHH | `TC-062` | SS-U-09, FR-008, UC-005, UC-006, UC-007 | Medio | Diseñado |
+| Fórmula interpretada al abrir el CSV en una hoja de cálculo | `TC-063` | UC-008, SS-I-04 | Medio | Diseñado |
+| Tres vacíos de noticias indistinguibles entre sí | `TC-064` | SS-U-13, FR-004, FR-012, UC-002 | Medio | Diseñado |
+| Procedencia del token: uno válido emitido para otro cliente del realm | `TC-065` | CON-004, NFR-003 | Alto | **Fail — `Issue #4`** |
+
+**Ninguno de los ocho se convierte en requisito nuevo.** Todos atacan requisitos ya declarados y ninguno pide un comportamiento que el alcance no tenga: un caso que los cubre no añade alcance, comprueba el declarado.
+
+**Lo que un caso no arregla.** De los ocho, tres dependen de un guion sobre la capa visual —`TC-061`, `TC-063` y `TC-064`— y dos de la ruta de noticias sin guion —`TC-058` y `TC-062`. Acuñar el caso cierra el hueco de cobertura, no el de ejecución: mientras falte el guion, el caso está diseñado y bloqueado, con la pieza y su dueño nombrados en su fila.
+
+**Dos huecos han dejado de serlo por ejecución y no por acuñación.** `AC-005` pasó de inejecutable a cuatro propiedades ejercidas y pasando, porque la cola de reintento dejó de vivir dentro del script de la página; y la acotación por dueño pasó de fallar a pasar, porque el control entró en el dominio. Un hueco se cierra de dos maneras distintas y este documento las distingue: el caso nuevo cierra la cobertura, la corrección cierra la falla.
+
+### Ejecución de la prueba de arquitectura — Elaboración iteración 2
+
+**Entrada a la ejecución, comprobada.** El trabajo `Pruebas` de `.github/workflows/ci.yml` ya no declara éxito sin ejecutar nada: la rama de cero proyectos de prueba sale con `exit 1` y nombra la pieza que falta, que es lo que `Issue #3` pedía. Sobre `main` el árbol no contiene el prototipo —solo el andamiaje de `Portal.Web` y `tests/Portal.Harness`—, así que `main` no es el árbol de esta prueba. El árbol que porta el incremento es `feature/E1-R005`, y sobre él la CI registra run `47315463973` en `success` con su proyecto de prueba invocado.
+
+**Humo: superado.** El árbol compila, su proyecto `tests/Portal.Tests` está referenciado y la CI lo ejecuta. La prueba detallada procede. La rama de integración `iteration/E1` sigue sin ejecución de CI porque no ha recibido ninguna fusión: el incremento no está integrado, y eso es `Issue #2` — no una condición de esta ejecución, pero sí un límite que se declara abajo.
+
+**Puntos de observación alcanzables hoy, y los que no.** Alcanzables: los contratos `INT-001` a `INT-010`, la cola de reintento como unidad con enviador y reloj inyectables, el almacén en proceso y la proyección del directorio. No alcanzables: la medición en navegador —no hay banco de medida—, la lectura en pantalla de los estados vacíos —la capa visual no tiene prueba—, PostgreSQL 18 —sustituido por el almacén en proceso, y `CON-008` impide que la CI ejecute migraciones— y la persona real.
+
+```plantuml
+@startuml
+title Ejecucion de la prueba de arquitectura - Elaboracion iteracion 2 - por donde avanza y donde se detiene cada caso
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+start
+:Consultar el estado de build de la rama del incremento;
+note right
+  feature/E1-R005, run 47315463973: success.
+  El trabajo Pruebas invoca tests/Portal.Tests
+  y la rama de cero proyectos ahora falla
+  (Issue #3 corregido).
+end note
+if (el arbol compila y la CI ejecuta su proyecto de prueba?) then (si)
+  :Humo superado;
+else (no)
+  :Parar la prueba detallada y registrar el bloqueo;
+  stop
+endif
+:Contrastar cada caso contra la falla que persigue;
+if (la falla perseguida se observo ausente?) then (si)
+  :Pass, citando el metodo que la ejerce;
+elseif (la falla perseguida se produce?) then (si)
+  :Fail, con su reproduccion y su issue;
+elseif (falta la pieza que el caso necesita?) then (si)
+  :Blocked, nombrando la pieza y su dueno;
+else (no se ha guionizado)
+  :Disenado sin veredicto;
+endif
+:Registrar el veredicto en el catalogo;
+:Registrar el defecto como issue del SCM;
+stop
+@enduml
+```
+
+#### Los cuatro defectos de la iteración 1, uno por uno
+
+```plantuml
+@startuml
+title Los cuatro defectos de la iteracion 1 y en que estado queda cada uno tras esta ejecucion
+
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Corregidos y ejercidos por una prueba del arbol" {
+  class "#6 acotacion por dueno\nServicioDeFichajes.AcotarAsync\nTC-013" as F6 {
+    prueba : Un_empleado_que_pide_las_marcas_de_otro
+    metodo : AcotacionPorDuenoTests
+  }
+  class "#7 categoria sobre quien no esta en AD\nServicioDeDirectorio.AsignarCategoriaAsync\nTC-052" as F7 {
+    prueba : Asignar_categoria_a_quien_no_esta_en_AD
+    metodo : CategoriaSobreEmpleadoNoResueltoTests
+  }
+  class "#5 cola de reintento con enviador inyectable\nReintentoDeFichaje\nTC-005 a TC-008" as F5 {
+    prueba : cinco metodos de caja negra y caja blanca
+    metodo : ReintentoDeFichajeTests
+  }
+}
+
+package "Corregido a medias: el defecto cambia de sitio" {
+  class "#4 el proveedor sustituto se retiro\nTC-057 supera la cabecera delatora" as F4 {
+    prueba : Una_cabecera_delatora_enviada_por_el_cliente
+    pendiente : ValidateAudience = false sigue en el manejador
+  }
+}
+
+package "Sin corregir: la otra ruta que escribe" {
+  class "TC-025 corregir un fichaje\nno resuelve al empleado\nIssue #11" as F25 {
+    consecuencia : marca y rastro de un acto sobre nadie
+  }
+}
+
+package "Defectos que esta ejecucion abre" {
+  class "TC-060 el nivel escala con\nPORTAL-RRHH - Issue #10" as F60 {
+    causa : OrdinalIgnoreCase en MapaDeGruposDeAd.Nivel
+    suite : verde, porque ID-05 no esta construido
+  }
+  class "TC-065 la audiencia del token\nno se comprueba - Issue #4" as F65 {
+    causa : ValidateAudience = false
+    dictamen : ADR-007, segunda mitad sin ejecutar
+  }
+}
+
+F4 --> F65 : retirar el sustituto\nno restablecio el validador
+F7 --> F25 : la misma clase de defecto\nen la otra ruta que escribe
+F60 --> F65 : dos formas de alcanzar\nel nivel sin merecerlo
+
+note right of F60
+  Una comparacion laxa acepta el valor que se
+  PARECE al grupo, no el que es. Ninguna pantalla
+  lo delata y la suite puede estar verde: el
+  fixture que lo ejerce no se ha construido.
+end note
+
+note bottom of F25
+  CR #7 se aprobo para la asignacion de categoria y
+  asi se ejecuto. La correccion de un fichaje es la
+  otra ruta que nombra a una persona y sigue sin
+  resolverla antes de escribir.
+end note
+@enduml
+```
+
+**`#6` — la acotación por dueño, resuelto.** `ServicioDeFichajes` acota las tres operaciones que reciben un empleado mediante `AcotarAsync`: exige nivel empleado, deja pasar a RRHH y, para el nivel empleado, compara `SujetoActualAsync` con el empleado del argumento y lanza `AccesoDenegadoException` si no coinciden. `TC-013` pasa con su rama positiva —RRHH sí lee el histórico ajeno, el propio interesado sí lee el suyo—, de modo que el caso distingue «acota» de «bloquea a todos».
+
+**`#7` — la categoría sobre quien no existe, resuelto.** `AsignarCategoriaAsync` llama a `_atributos.LeerAsync` **antes** de abrir la unidad de trabajo y lanza `EmpleadoNoResueltoException` si no resuelve. `TC-052` verifica el rechazo **y la ausencia de efectos**: ni fila de categoría ni registro de acción. La rama positiva confirma que la comprobación no impide el caso de uso.
+
+**`#5` — la cola de reintento, resuelto, y con él `AC-005`.** `CLS-008` existe como `ReintentoDeFichaje`, con `IEnviadorDeFichaje` y `TimeProvider` inyectables, y `tests/Portal.Tests` referencia `Portal.Web`. Las tres situaciones que el defecto nombra se ejercen sin red real: los tres métodos de caja negra cubren el corte que se restablece, el techo agotado y la conservación del instante del clic; los dos de caja blanca cubren el éxito al primer intento y las dos orillas exactas del techo de cinco minutos. `TC-004` a `TC-008` dejan de estar Blocked.
+
+**`#4` — la identidad, corregido a medias.** Lo que el dictamen de ADR-007 ordenaba y el árbol cumple: el proveedor sustituto se retiró sin declarar tipo, `Program.cs` registra `AgregarIdentidadDelPortal` y `IdentidadDelPrincipal`, y el nivel se deriva de los claims del principal validado. `TC-057` pasa con la comprobación que el dictamen exige —se **envía** la cabecera delatora y se exige nivel empleado— y no por buscar el nombre en el código. Lo que no está hecho es la segunda mitad del mismo dictamen: `ServicioDeIdentidad.cs` sigue registrando `ValidateAudience = false`. Eso abre `TC-065`.
+
+#### Los tres casos que fallan, y qué los distingue
+
+```plantuml
+@startuml
+title Los tres casos que fallan y el punto exacto donde el resultado esperado no se produce
+
+skinparam sequenceMessageAlign left
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+skinparam maxMessageSize 150
+
+actor "Portador de la red\ncorporativa" as A
+participant "Manejador OIDC" as M
+participant "IdentidadDelPrincipal" as ID
+participant "MapaDeGruposDeAd" as MAPA
+participant "ServicioDeSesion" as SES
+participant "Ruta de RRHH" as RH
+
+== TC-057: la cabecera delatora, y pasa ==
+A -> M : peticion con X-Sustituto-Grupos: portal-rrhh
+M -> ID : principal validado sin claims de grupo
+ID -> MAPA : GruposAsync("groups") devuelve vacio
+MAPA --> SES : nivel empleado
+SES --> A : la ruta de RRHH se rechaza
+
+== TC-060: el grupo que solo se parece, y falla ==
+A -> M : token legitimamente emitido
+M -> ID : claim groups = PORTAL-RRHH
+ID -> MAPA : GruposAsync devuelve ["PORTAL-RRHH"]
+note right of MAPA
+  [OBS-1] OrdinalIgnoreCase casa el valor con el
+  grupo de RRHH: el nivel escala a Rrhh. Issue #10.
+end note
+MAPA --> SES : nivel RRHH
+
+== TC-065: el token de otro cliente, y falla ==
+A -> M : token valido emitido para OTRO cliente del realm
+note right of M
+  [OBS-2] ValidateAudience = false acepta el token:
+  firma, emisor y caducidad se comprueban y la
+  procedencia no. Issue #4, segunda mitad.
+end note
+M -> ID : el principal se acepta
+ID -> MAPA : el claim de grupo eleva el nivel
+MAPA --> RH : la operacion de RRHH se ejecuta
+
+== TC-025: la correccion sobre quien no existe, y falla ==
+A -> RH : CorregirAsync(id ausente de AD) con nivel RRHH
+note right of RH
+  [OBS-3] El servicio no consulta el directorio en
+  ningun punto: escribe marca y registro de
+  correccion para una persona inexistente.
+  Issue #11.
+end note
+@enduml
+```
+
+| TC | Falla observada | Reproducción | Issue |
+|---|---|---|---|
+| TC-025 | `CorregirAsync` no consulta `IAtributosDeDirectorio` en ningún punto. Con un identificador ausente de AD escribe la marca y el registro de corrección, con `valor_anterior` y `motivo`, de un acto sobre nadie | Sesión RRHH, `CorregirAsync(IdDeAd.Desde("no-existe"), ...)` sobre un directorio sustituto que no lo contiene: devuelve `Registrada: true` y deja las dos escrituras | `Issue #11` |
+| TC-060 | `MapaDeGruposDeAd.Nivel` compara con `StringComparison.OrdinalIgnoreCase`. `Nivel(["PORTAL-RRHH"])` devuelve `NivelDePermiso.Rrhh` | Construir el mapa con `GrupoDeRrhh = "portal-rrhh"` y evaluar con `PORTAL-RRHH` y con `Portal-Rrhh`: las dos escalan | `Issue #10` |
+| TC-065 | `ServicioDeIdentidad` registra el manejador con `ValidateAudience = false`, contra lo que ADR-007 afirma que ninguna configuración desactiva | Emitir un token válido para otro cliente del mismo realm y presentarlo: se acepta y su claim de grupo resuelve el nivel | `Issue #4` |
+
+**`TC-065` es un caso nuevo y se acuña en esta pasada.** `TC-057` comprueba de dónde sale el nivel y pasa; `TC-065` comprueba si el token que lo porta es de este cliente y falla. Son dos defensas distintas del mismo canal y ninguna sustituye a la otra: un token ajeno con el claim correcto supera `TC-057` y no debería superar `TC-065`.
+
+**`TC-025` no es una regresión y no se le inventó severidad.** Es el mismo defecto que la iteración 1 registró, con la diferencia de que su mitad de la categoría ya está corregida: lo que la iteración 1 veía como un defecto único en dos rutas es hoy un defecto de una sola ruta, y esta ejecución lo señala con su propia issue para que la corrección no se dé por terminada con la mitad hecha.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
