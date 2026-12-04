@@ -1,8 +1,9 @@
 ## Document Control
-- **Phase:** Inception
-- **Status:** Arquitectura candidata sometida a revisión de hito
-- **Milestone Target:** LCO — no alcanzado por este documento; no declara cerrado ningún hito ni ninguna iteración
-- **Base:** candidata, no baseline. El estilo arquitectónico, el despiece en subsistemas, los mecanismos y las decisiones que condicionan Elaboration están fijados; las vistas se refinan en Elaboration contra el prototipo ejecutable
+- **Phase:** Elaboration
+- **Status:** Baseline de arquitectura de Elaboración iteración 1 — las cinco vistas 4+1 están dibujadas, los mecanismos de diseño están resueltos a capacidad, propiedad y paquete anclado, y las interfaces llevan sus operaciones
+- **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
+- **Base:** baseline de Elaboración, no candidata. El despiece en subsistemas y las cinco decisiones estructurales se conservan de Inception; lo que cambia es la resolución de los mecanismos de abstracto a concreto, la firma de las cinco interfaces, la vista de implementación y la vista de datos con los tipos de auditoría
+
 ## Architectural Representation
 
 Las vistas se cortan del modelo como rebanadas sobre los elementos de impacto amplio. En Inception se dibujan las que deciden el diseño de Elaboration, no las cinco completas.
