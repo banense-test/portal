@@ -598,11 +598,11 @@ Dieciséis grupos, ordenados por exposición descendente y sin saltos de orden. 
 
 ### Cobertura de ideas por requisito declarado
 
-Todos los requisitos declarados y los cinco criterios de aceptación tienen al menos un `TC-NNN` con arista `Tests` hacia ellos. Eso no dice que toda idea de riesgo alto tenga un caso, y no dice que el caso se haya ejecutado: dice qué requisito tiene quien lo verifique. El diagrama compara esa cobertura declarada con los huecos que quedan.
+Todos los requisitos declarados y los cinco criterios de aceptación tienen al menos un `TC-NNN` con arista `Tests` hacia ellos. Eso no dice que toda idea de riesgo alto tenga un caso, y no dice que el caso se haya ejecutado: dice qué requisito tiene quien lo verifique. El diagrama compara esa cobertura declarada con los siete huecos que quedan.
 
 ```plantuml
 @startuml
-title Cobertura de requisitos declarados por caso de prueba registrado - donde AC-001 se ejerce y donde queda un hueco
+title Cobertura de requisitos declarados por caso de prueba registrado - donde AC-001 se ejerce y donde quedan los siete huecos
 
 hide empty members
 skinparam shadowing false
@@ -612,58 +612,30 @@ skinparam classBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
 
 package "Cubierto por un TC-NNN - riesgo contenido" {
-  class "UC-001 Fichar\nTC-001 TC-002 TC-009 TC-011" as U1 {
-    ideas : rama principal, alternancia,
-    ideas : ausencia de rastro, dos actos
-  }
-  class "Requirement AC-001\nTC-001 la secuencia completa\nTC-055 el primer uso sin ayuda" as A1
-  class "UC-003 Directorio\nTC-016 TC-017 TC-018 TC-020 TC-022" as U3 {
-    ideas : AD caido, atributo vacio,
-    ideas : estado vacio, filtros
-  }
+  class "UC-001 Fichar\nTC-001 TC-002 TC-009 TC-011" as U1
+  class "AC-001\nTC-001 la secuencia completa\nTC-055 el primer uso sin ayuda" as A1
+  class "UC-003 Directorio\nTC-016 TC-017 TC-018 TC-020 TC-022" as U3
   class "UC-004 Consultar\nTC-012 TC-014 TC-015" as U4
   class "UC-008 Informe CSV\nTC-044 TC-045 TC-047" as U8
   class "UC-010 Categoria\nTC-048 TC-049 TC-050" as U10
+  class "AC-002 TC-036 · AC-003 TC-021\nAC-004 TC-055 · AC-005 TC-004 a TC-008" as A2A5
 }
 
 package "Cubierto, y el caso falla - el defecto tiene issue" {
-  class "UC-001 familia AC-005\nTC-004 TC-005 TC-006 TC-007 TC-008" as A5 {
-    riesgo : Alto, y los cinco Blocked
-  }
-  class "UC-004 acotacion por dueno\nTC-013 - Issue #6" as F1 {
-    riesgo : Alto
-  }
-  class "UC-009 y UC-010 empleado\ninexistente - TC-025 y TC-052\nIssue #7" as F2 {
-    riesgo : Alto
-  }
-  class "Privilegio desde cabecera\nTC-057 - Issue #4" as F3 {
-    riesgo : Alto, bloquea la lectura
-    riesgo : de las cuatro rutas de RRHH
-  }
+  class "AC-005 familia\nTC-004 a TC-008 - Blocked" as F0
+  class "UC-004 acotacion por dueno\nTC-013 - Issue #6" as F1
+  class "UC-009 y UC-010 empleado\ninexistente - TC-025 y TC-052\nIssue #7" as F2
+  class "Privilegio desde cabecera\nTC-057 - Issue #4" as F3
 }
 
-package "Sin TC-NNN que lo cubra - hueco declarado" {
-  class "Atomicidad del rastro en\nnoticias y categoria" as G2 {
-    riesgo : Alto
-  }
-  class "Proyeccion de AD frente\na copia silenciosa" as G3 {
-    riesgo : Alto
-  }
-  class "Ciclo de vida y variantes\ndel claim de nivel" as G4 {
-    riesgo : Alto
-  }
-  class "Recarga del navegador con\npulsacion pendiente" as G5 {
-    riesgo : Alto
-  }
-  class "Destacado concurrente\n(SS-U-09)" as G6 {
-    riesgo : Medio
-  }
-  class "Formula al abrir el CSV\nen hoja de calculo" as G7 {
-    riesgo : Medio
-  }
-  class "Tres vacios de noticias\ndistinguibles (SS-U-13)" as G8 {
-    riesgo : Medio
-  }
+package "Huecos declarados - 7, sin TC-NNN" {
+  class "1 Atomicidad del rastro en\nlas otras cuatro rutas auditadas" as G1
+  class "2 Proyeccion frente a copia\nsilenciosa del empleado" as G2
+  class "3 Variantes del claim de nivel" as G3
+  class "4 Recarga con pulsacion pendiente" as G4
+  class "5 Destacado concurrente (SS-U-09)" as G5
+  class "6 Formula al abrir el CSV" as G6
+  class "7 Tres vacios de noticias (SS-U-13)" as G7
 }
 
 class "Requirement NFR-001\nTC-003 TC-010" as P1
@@ -671,40 +643,33 @@ class "Requirement NFR-003\nTC-009 TC-024 TC-027\nTC-033 TC-037 TC-040 TC-048" a
 class "Requirement CON-004\nTC-056 TC-057" as C4
 
 U1 --> A1 : el criterio se ejerce en dos\ncasos de su flujo, no en uno propio
-U1 --> A5 : la mitad declarada
-U1 --> G5
-U3 --> G3
+U1 --> F0 : la mitad declarada
+U1 --> G4
+U3 --> G2
 U4 --> F1
-U8 --> G7
+U8 --> G6
 U10 --> F2
-F3 --> G4 : el origen se corrige,\neste hueco sigue
-N3 --> G2 : TC-027 mira la forma,\nno la atomicidad
-C4 --> G4
+F3 --> G3 : el origen se corrige,\nel hueco sigue
+N3 --> G1 : TC-027 mira la forma,\nno la atomicidad
+N3 --> G5
+U1 --> G7
 
-note bottom of G2
-  TC-023 prueba la atomicidad solo en UC-009.
-  Las otras cuatro rutas auditadas no tienen
-  el caso equivalente, y el fallo es silencioso:
-  la accion ocurre y el rastro no, o al reves.
-end note
-
-note right of F3
-  Un Pass de TC-026 y TC-051 no dice que las
-  rutas de RRHH sean inalcanzables: dice que el
-  guardian rechaza un nivel inyectado a mano.
+note right of G1
+  Unico hueco cuyo fallo no tiene hoy
+  ninguna observacion posible, ni
+  ejecutada ni bloqueada. Es la mitad
+  de R006 que TC-027 no ejerce.
 end note
 
 note bottom of A1
-  AC-001 no es un proceso: es una propiedad del
-  flujo de UC-001. Un TC propio inventaria un
-  escenario que el modelo de casos de uso no
-  declara; por eso la arista va a los dos casos
-  que ya lo ejercen.
+  AC-001 no es un proceso: es una propiedad
+  del flujo de UC-001. Un TC propio inventaria
+  un escenario que el modelo no declara.
 end note
 @enduml
 ```
 
-**Los cinco criterios de aceptación, con el caso que los ejerce.** `AC-001` → `TC-001` y `TC-055`; `AC-002` → `TC-036`; `AC-003` → `TC-021`; `AC-004` → `TC-055`; `AC-005` → `TC-004` a `TC-008`. Tener el caso no es haberlo pasado: de los siete casos que ejercen criterios de aceptación, `TC-001` pasó en el dominio y los otros seis están Blocked, cada uno por la pieza que el catálogo nombra.
+**Los cinco criterios de aceptación, con el caso que los ejerce.** `AC-001` → `TC-001` y `TC-055` (ver «Por qué AC-001 no tiene un caso propio»); `AC-002` → `TC-036`; `AC-003` → `TC-021`; `AC-004` → `TC-055`; `AC-005` → `TC-004` a `TC-008`. Tener el caso no es haberlo pasado: de los siete casos que ejercen criterios de aceptación, solo `TC-001` pasó, y lo hizo en el dominio; los otros seis están Blocked, cada uno por la pieza que el catálogo nombra.
 
 **Un `TC-NNN` con arista es cobertura declarada, no cobertura ejecutada.** Los 57 casos tienen su arista; 22 se ejecutaron. Los 19 Blocked conservan su idea y su destino, y su veredicto es del Test Evaluation Summary.
 
