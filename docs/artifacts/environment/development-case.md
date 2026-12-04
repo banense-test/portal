@@ -255,6 +255,60 @@ Esta reevaluación **no heredó el veredicto de Inception**. Tres disparadores c
 | User-Interface Prototype | UX crítica, **o** complejidad de UI que exija validación del stakeholder antes de implementar | La capa visual y su estructura están fijadas por un diseño a medida con autoridad (CON-019), y el stakeholder ha resuelto la única pregunta de alcance visual que quedaba —las cuatro propiedades de accesibilidad sin nivel de conformidad formal, SS-U-15— de modo que no queda nada que un prototipo tuviera que validar. Ningún riesgo declarado es de UI: R008 es de traza y R002 es de adopción. | No |
 | Test Plan | Entrega formal, auditoría regulatoria o reporte contractual de pruebas | NFR-003 exige trazabilidad de auditoría de las **acciones del portal**, no del proceso de prueba, y su alcance lo fija `SS-F-08`. No hay entrega formal, contrato de pruebas ni auditoría regulatoria. El Iteration Plan fija el alcance de prueba de cada iteración y el Test Evaluation Summary —CORE— informa el resultado. Un Test Plan aquí duplicaría al plan y al informe. | No |
 
+### Cómo se reevalúa, y qué queda comprometido para la siguiente iteración
+
+La reevaluación es una actividad de cada iteración, no una lectura de esta tabla: un Change Request puede hacer que una condición pase a cumplirse, y entonces el artefacto se produce. El registro —no la prosa de este documento— es lo que leen los roles que generan OPTIONAL.
+
+```plantuml
+@startuml
+title Reevaluacion de los seis disparadores OPTIONAL al abrir cada iteracion (Environment)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+
+start
+:Leer los hechos de la iteracion:\nalcance declarado, Risk List, fase abierta;
+partition "Condicion independiente de la fase" {
+  :Evaluar Glossary, Data Model,\nUser-Interface Prototype y Test Plan\ncontra el hecho que los dispara;
+  note right
+    El recuento de entidades del disparador
+    de Data Model se lee del Design Model
+    persistido, no de esta tabla.
+  end note
+}
+partition "Condicion que exige Elaboration" {
+  if (la fase abierta es Elaboration\no posterior) then (si)
+    :Evaluar Architectural Proof-of-Concept\ncontra los riesgos tecnicos del Risk List;
+    :Evaluar Deployment Model\ncontra la topologia declarada;
+  else (no)
+    :No puede cumplirse: la condicion de fase falla;
+  endif
+}
+if (alguna condicion se cumple hoy) then (si)
+  :Marcarlo como disparado y registrarlo\n(record_optional_artifact_triggers);
+  :El rol generador lo produce\ncuando alcanza la etapa que lo escribe;
+else (no)
+  :Registrar el conjunto vacio;\nlos seis quedan [OMITTED — disparador no cumplido];
+endif
+stop
+
+note right
+  El registro, no la prosa de este documento,
+  es lo que leen los roles que generan OPTIONAL.
+  Un Change Request puede hacer que una condicion
+  pase a cumplirse: por eso se vuelve a registrar
+  en cada iteracion.
+end note
+@enduml
+```
+
+**El compromiso de Inception, y su estado.** El compromiso con que cerraba esta sección en Inception obligaba a comprobar el disparador de **Glossary** contra tres términos con nombre propio —categoría del trabajador, noticia destacada y estados del día de fichaje— antes de confirmarlo como no cumplido. Está **ejecutado**: los tres están fijados por el alcance declarado con su valor cerrado, dos de ellos ya detallados en el Design Model, y ninguno exige una ronda de validación de vocabulario. La tabla de arriba lleva el detalle de los tres.
+
+**Compromiso registrado para la siguiente iteración.** El disparador de **Data Model** es el único que puede cambiar de veredicto sin que cambie el alcance declarado, porque su condición cuantitativa depende de un documento que sigue creciendo: el Design Model. Cuando abra la siguiente iteración se recontará sobre el documento persistido, y **no se confirmará como no cumplido leyendo esta tabla**. Si el recuento de clases de entidad persistidas supera diez, el disparador pasa a cumplido y el Data Model se produce con su dueño de la línea base.
+
+Ningún otro disparador tiene una condición que el trabajo pendiente pueda mover: los dos de fase ya se cumplen y su mitad de hecho no cambia, y los tres restantes dependen de hechos del alcance declarado —vocabulario, UI, entrega formal— que ninguna iteración de Elaboration introduce.
+
 ## Roles and Ownership
 El roster de 26 roles y la propiedad de cada CORE son los de la línea base. Deltas de este proyecto:
 
