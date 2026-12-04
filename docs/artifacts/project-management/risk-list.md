@@ -35,41 +35,76 @@ La escala es la de **magnitud de riesgo de la línea base IARI** — la tabla de
 
 **Esta sección no reproduce el número de iteraciones de ninguna fase.** La justificación de la escala describe la banda por lo que mide —calendario de fase frente a contenido del producto— y remite el total de iteraciones a su dueño, el roadmap del Iteration Plan, donde vive y donde cambia. Un total citado aquí envejecería cada vez que el plan ajuste su roadmap, y quien abriera esta sección para auditar la escala recibiría una cifra que el plan ya no sostiene.
 
+### Matriz de exposición
+
+| Probabilidad \ Impacto | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| **5** Muy alta | — | — | — | — | — |
+| **4** Alta | — | R010 | — | — | — |
+| **3** Media | — | R002, R008 | R001, R005, R009 | R003, R004 | — |
+| **2** Baja | — | — | R006, R007 (retirados) | — | — |
+| **1** Muy baja | — | — | — | — | — |
+
+Distribución de los ocho riesgos vigentes: **4 Significant** (R001, R003, R004, R005) y **4 Moderate** (R002, R008, R009, R010); ninguno High y ninguno por debajo de Moderate. Los cuatro Significant llevan la aceptación del stakeholder, que consta en «Risk Mitigation and Contingency»; los cuatro Moderate los gestiona el equipo con su propia estrategia. **Dos riesgos se han retirado** en esta iteración con la sección que eliminó su causa, y su retiro es la única reducción de exposición que la fase puede acreditar: Inception no retiró ninguno porque no ejecutaba el producto.
+
+### Qué retira un riesgo, y qué no
+
+Un riesgo se retira **sólo** cuando un artefacto elimina su causa y ese artefacto se cita: el fichero, el resultado de la prueba o la sección que la eliminó. Ejercer un riesgo no lo retira — confrontarlo con un escenario lo convierte en un hecho conocido, que es distinto de que su causa deje de existir. Retirar tampoco es aceptar: un riesgo retirado sale de la exposición, uno aceptado sigue en ella con mitigación y contingencia.
+
+En esta iteración el diseño eliminó la causa de **R006** y de **R007**, y el retiro cita la sección del Software Architecture Document que lo hace —su guía «Escritura, transacción y auditoría», regla 2, y su guía «Instantes y zonas horarias», reglas 1 a 3— más las dos clases de auditoría que el Design Model declara. Los ocho riesgos restantes siguen vigentes: ninguno tiene un artefacto que haya eliminado su causa, y el registro no declara retirado lo que sólo se ha nombrado.
+
 ```plantuml
 @startuml
-title Risk List — estructura de clasificacion: probabilidad x impacto = magnitud (escala de magnitud de la linea base IARI)
+title Risk List - clasificacion: la magnitud es la banda del producto probabilidad x impacto, y tres estrategias posibles
 hide empty members
 skinparam classAttributeIconSize 0
 skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
 
 class "Riesgo\nRNNN" as RISK {
   + id : RNNN
   + enunciado
-  + origen : declarado | equipo
-  + probabilidad : 1..5
-  + impacto : 1..5
+  + origen : declarado o equipo
+  + probabilidad : 1 a 5
+  + impacto : 1 a 5
   + exposicion : probabilidad x impacto
-  + magnitud : derivada de la exposicion
-  + estrategia : evitar | transferir | aceptar
+  + magnitud : banda de la exposicion
+  + estado : vigente o retirado
   + propietario : rol
-  + mitigacion
-  + contingencia
-  + senal de disparo
 }
 
 class "Magnitud" as MAG {
-  + Low : 1..2
-  + Minor : 3..4
-  + Moderate : 5..8
-  + Significant : 9..12
-  + High : 15..25
+  + Low : 1 a 2
+  + Minor : 3 a 4
+  + Moderate : 5 a 8
+  + Significant : 9 a 12
+  + High : 15 a 25
 }
 
-class "Aceptacion del stakeholder" as ACC {
-  + concedida por : STK-001
-  + por adelantado : si
-  + condicion : el tratamiento no recorta ni aplaza alcance declarado
-  + cita literal en el registro
+class "Evitar" as AVOID {
+  + nombra la etapa, el rol
+  + y lo que ese rol produce alli
+  + retira la causa: no basta registrarla
+}
+
+class "Transferir" as TRANSFER {
+  + nombra quien soporta el riesgo
+  + en lugar del proyecto
+}
+
+class "Aceptar" as ACCEPT {
+  + exige mitigacion
+  + exige contingencia
+  + exige senal de disparo
+  + Significant o High solo la concede
+  + el stakeholder, en sus palabras
+}
+
+class "Retiro de un riesgo" as RET {
+  + cita el fichero, el resultado de prueba
+  + o la seccion que elimino la causa
+  + sin esa cita el riesgo sigue vigente
+  + retirar no es aceptar
 }
 
 class "Puerta humana CON-015\nvalidacion con los sistemas reales" as GATE {
@@ -80,35 +115,28 @@ class "Puerta humana CON-015\nvalidacion con los sistemas reales" as GATE {
 }
 
 RISK --> MAG : se clasifica como
-RISK "0..*" --> "0..1" ACC : la exige si la magnitud es Significant o High
-ACC ..> RISK : cubre si el mecanismo lo fija una restriccion o queda fuera del control del equipo
+RISK --> AVOID : si la causa esta en el equipo
+RISK --> TRANSFER : si otro puede soportarla
+RISK --> ACCEPT : si no se evita ni se transfiere
+RISK --> RET : si un artefacto elimino la causa
+AVOID ..> RET : evitar ejecutado puede retirar
+ACCEPT ..> RISK : Significant o High exigen la concesion del stakeholder
 GATE ..> RISK : se acota aqui, nunca en el plan
 
 note right of MAG
   La banda sale del producto probabilidad x impacto
   segun la escala de magnitud de la linea base IARI,
-  reproducida aqui para que se pueda auditar.
-  Ninguna magnitud se elige.
+  reproducida en este documento para que se pueda
+  auditar. Ninguna magnitud se elige.
 end note
 
-note bottom of ACC
-  Aceptar un riesgo Significant o High es del stakeholder:
-  aqui consta su concesion por adelantado y su condicion.
+note bottom of RET
+  En Elaboration iteracion 1 el diseno elimino la causa
+  de R006 y de R007: dos formas de auditoria distintas y
+  el instante sin ambiguedad. El retiro cita la seccion.
 end note
 @enduml
 ```
-
-### Matriz de exposición
-
-| Probabilidad \ Impacto | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| **5** Muy alta | — | — | — | — | — |
-| **4** Alta | — | — | — | — | — |
-| **3** Media | — | R002, R008 | R001, R005 | R003, R004 | — |
-| **2** Baja | — | — | R007 | R006 | — |
-| **1** Muy baja | — | — | — | — | — |
-
-Distribución: **4 Significant** (R001, R003, R004, R005) y **4 Moderate** (R002, R006, R007, R008); ninguno High y ninguno por debajo de Moderate. Los cuatro Significant llevan la aceptación del stakeholder, que consta en «Risk Mitigation and Contingency»; los cuatro Moderate los gestiona el equipo con su propia estrategia.
 
 ## Risk Register
 
