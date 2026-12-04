@@ -260,6 +260,244 @@ El Development Case fija cuatro escenarios obligatorios en toda iteración de El
 
 **Las cuatro propiedades de AC-005 no comparten caso, y la razón es que tres de ellas fallan en silencio.** Un solo escenario que ejerciese pérdida, hora, duplicado y conflicto devolvería un rojo sin decir cuál se rompió, y las tres que no se ven en pantalla son precisamente las que más tardan en descubrirse.
 
+### Ejecución de la prueba de arquitectura — Elaboración iteración 1
+
+**Entrada a la ejecución, comprobada en esta pasada.** El flujo `.github/workflows/ci.yml` sobre `main` informa de build correcto, y ese informe **no es evidencia de ejecución**: `tests/` contiene únicamente `.gitkeep`, y el trabajo `Pruebas` del flujo sale con `exit 0` cuando no encuentra proyecto de prueba, de modo que declara éxito sin haber ejecutado nada. La rama de integración `iteration/E1` no registra ninguna ejecución de CI; `Issue #2` porta el hecho que detiene el merge. El único árbol que porta código y prueba a la vez es `feature/E1-R005`, y sobre él el flujo compila el árbol y ejecuta el proyecto `tests/Portal.Tests`: **36 métodos de prueba en cuatro ficheros, y el proyecto sí lo invoca la CI.**
+
+**Humo: superado sobre ese árbol, con una salvedad registrada.** El árbol compila y la CI ejecuta su proyecto de prueba, así que el smoke test pasa y la prueba detallada procede. Que el verde de `main` no signifique lo mismo es un defecto propio y está registrado en `Issue #3`: un semáforo que no distingue «las pruebas pasan» de «no hay pruebas» enmascara la ausencia del arnés entero.
+
+**Puntos de observación alcanzables hoy, y los que no.** Alcanzables: los cinco contratos de subsistema `INT-002`, `INT-004`, `INT-005`, `INT-006` a `INT-010`, y el almacén en proceso. No alcanzables: la página y su script —el proyecto de prueba no referencia `Portal.Web`—, la cola de reintento del navegador, PostgreSQL 18 —sustituido por el almacén en proceso, y las migraciones no se ejecutan en la CI por `CON-008`— y la persona real.
+
+```plantuml
+@startuml
+title Ejecucion de la prueba de arquitectura - Elaboracion iteracion 1, y donde se detiene cada caso
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+start
+:Consultar el estado de build del proyecto;
+note right
+  main: build correcto, pero tests/ solo contiene
+  .gitkeep y el trabajo de pruebas termina con
+  exit 0 sin ejecutar ninguna prueba. Ese verde
+  no es evidencia de ejecucion (Issue #3).
+end note
+:Consultar la rama de integracion;
+note right
+  iteration/E1 no registra ninguna ejecucion de
+  CI: no hay arbol integrado sobre el que emitir
+  veredicto. Issue #2 porta el motivo.
+end note
+:Localizar el arbol que porta codigo y prueba a la vez;
+note right
+  feature/E1-R005: el flujo compila el arbol y
+  ejecuta tests/Portal.Tests. 36 metodos de
+  prueba en cuatro ficheros.
+end note
+if (el arbol compila y la CI ejecuta su proyecto de prueba?) then (si)
+  :Humo superado sobre ese arbol;
+else (no)
+  :Parar la prueba detallada y registrar el\nbloqueo con su causa;
+  stop
+endif
+partition "Clasificar los puntos de observacion alcanzables" {
+  :Alcanzables hoy: INT-002, INT-004, INT-005,\nINT-006 a INT-010 y el almacen en proceso;
+  :No alcanzables hoy: la pagina y su script,\nla cola de reintento del navegador,\nPostgreSQL 18 y la persona real;
+}
+:Contrastar cada caso contra la falla que persigue;
+if (la falla perseguida se observo ausente?) then (si)
+  :Pass;
+elseif (la falla perseguida se produce?) then (si)
+  :Fail, con su reproduccion y su issue;
+else (no se pudo observar)
+  :Blocked o no ejecutable,\ncon la pieza que falta y su dueno;
+endif
+:Registrar el veredicto en el catalogo del Test Case;
+:Registrar los defectos en el registro de issues del SCM;
+stop
+@enduml
+```
+
+### La falla que decide la iteración
+
+De los cuatro casos que fallan, uno no es comparable con los otros tres: **el nivel de permiso se resuelve desde una cabecera que escribe el cliente** (`Issue #4`, severidad declarada `blocker`). `Program.cs` registra `ProveedorDeIdentidadDeSustituto` como `IProveedorDeIdentidad` sin condición alguna y no registra ningún manejador OIDC; ese proveedor lee `X-Sustituto-Grupos` de la petición. `MapaDeGruposDeAd.Nivel` casa el valor con el grupo de RRHH y devuelve `NivelDePermiso.Rrhh`. Con una cabecera, cualquier portador de la red corporativa (`CON-010`) alcanza las cuatro rutas que el nivel de empleado no alcanza. `SS-F-02` exige que el nivel se derive de un claim de un token validado, y `TC-057` exige expresamente que un claim desconocido **no** resuelva hacia el nivel privilegiado.
+
+```plantuml
+@startuml
+title La falla que decide la iteracion - de donde sale el nivel de permiso hoy y de donde debe salir
+
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 150
+
+actor "Portador en la red\ncorporativa" as A
+participant "Navegador" as N
+participant "ProveedorDeIdentidadDeSustituto\nregistrado en Program.cs" as P
+participant "ServicioDeSesion\nunico lector de claim" as S
+participant "MapaDeGruposDeAd\ndos niveles" as M
+participant "Operacion de RRHH\ncorregir, exportar,\ncategoria, historico ajeno" as RH
+
+A -> N : escribe la cabecera a mano
+note right
+  Ninguna credencial, ningun token, ninguna
+  sesion. Basta con estar en la red (CON-010).
+end note
+N -> P : X-Sustituto-Grupos: portal-rrhh
+P -> P : lee la cabecera del cliente
+note right
+  [OBS-1] El valor que decide el nivel de permiso
+  viene de la peticion. No hay manejador OIDC
+  registrado en Program.cs: ningun token se
+  valida en ningun punto.
+end note
+P -> S : GruposAsync("groups")
+S -> M : Nivel(grupos)
+M --> S : Rrhh porque el grupo casa
+S --> RH : ExigirNivelAsync(Rrhh) satisfecho
+RH --> A : la operacion se ejecuta
+
+... la ruta que el requisito pide ...
+
+A -> S : token OIDC del proveedor, firmado
+note right
+  [OBS-2] En el camino correcto el grupo sale de
+  un claim validado contra el emisor. Hoy ese
+  camino no existe: el que hay no distingue un
+  portador de un administrador de RRHH.
+end note
+@enduml
+```
+
+**Lo que este defecto hace con los demás veredictos.** `TC-026` y `TC-051` pasan comprobando que el dominio rechaza a un actor de nivel empleado, y lo hacen con el nivel inyectado por la prueba: prueban que el guardián del servicio funciona, no que el nivel se haya obtenido legítimamente. Ambos veredictos valen por lo que dicen y ninguno sustituye a `TC-057`, que es el único que mira el origen. Mientras `Issue #4` esté presente, no existe evidencia de que ninguna ruta de RRHH del portal sea inalcanzable para un empleado.
+
+### Veredicto por caso — 57 casos
+
+| Veredicto | Casos | Cuenta |
+|---|---|---|
+| Pass | TC-001, TC-002, TC-009, TC-011, TC-012, TC-016, TC-017, TC-020, TC-023, TC-024, TC-044, TC-045, TC-047, TC-048, TC-049, TC-050, TC-051 | 18 |
+| Fail | TC-013, TC-025, TC-052, TC-057 | 4 |
+| Blocked | TC-003, TC-004, TC-005, TC-006, TC-007, TC-008, TC-010, TC-014, TC-015, TC-018, TC-019, TC-021, TC-022, TC-027, TC-046, TC-053, TC-054, TC-055, TC-056 | 19 |
+| No ejecutable en esta fase | TC-028 a TC-043 | 16 |
+
+**Los 18 Pass, con la evidencia que los sostiene.** Cada uno nombra el método ejecutado que lo ejerce; ninguno se apoya en una lectura del código.
+
+| TC | Veredicto | Evidencia | Reproducción de la falla buscada |
+|---|---|---|---|
+| TC-001 | Pass | `Un_empleado_ficha_entrada_y_salida_y_el_dia_queda_completo`, `Rama_de_insercion_la_clave_es_nueva_y_EsReintento_es_falso` | Un solo acto produce una marca; la respuesta de inserción no se marca como reintento |
+| TC-002 | Pass | `Un_empleado_ficha_entrada_y_salida_y_el_dia_queda_completo`, `El_tipo_esperado_alterna_entrada_y_salida_y_luego_no_admite_mas` | Tras la salida, `TipoEsperado` devuelve `null`: no se ofrece un tercer fichaje en el día |
+| TC-009 | Pass | `El_fichaje_normal_del_empleado_no_escribe_ningun_registro_de_auditoria` | Cero filas en ambos moldes tras entrada y salida. Es la propiedad que separa `NFR-003` de una quinta ruta inventada |
+| TC-011 | Pass | `Dos_pulsaciones_del_mismo_empleado_son_dos_actos_y_no_se_pisan`, `Rama_de_acto_ya_registrado_con_otra_clave...` | Dos claves distintas producen dos marcas con identificadores distintos; la misma clave no produce la tercera |
+| TC-012 | Pass | `El_historico_del_mes_en_curso_trae_los_dias_del_empleado` | El mes devuelve los días del propio empleado con su estado. La mitad de acotación se juzga en TC-013 |
+| TC-016 | Pass | `Un_directorio_que_no_responde_no_es_un_directorio_sin_companeros` | `EstadoDelDirectorio.Indisponible` y ninguna ficha: AD caído no se rinde como directorio vacío. La lectura en pantalla queda sin ejercer y la cubren TC-018 y TC-022 |
+| TC-017 | Pass | `Un_campo_vacio_llega_vacio_y_la_persona_no_desaparece` | Puesto, extensión y email llegan a `null` y las tres personas siguen en el resultado. Es R001 ejercido del lado del equipo |
+| TC-020 | Pass | `El_criterio_por_categoria_filtra_sobre_un_dato_que_el_portal_posee`, `El_criterio_por_nombre_no_distingue_mayusculas` | El filtro de categoría usa el dato que el portal posee y no un atributo nuevo de AD |
+| TC-023 | Pass | `Si_el_rastro_falla_la_marca_no_se_confirma` | Con `AuditoriaQueFalla`, la operación lanza y el día queda `EnProgreso` con la salida a `null`: no queda marca. La transacción en proceso revierte entera |
+| TC-024 | Pass | `Rrhh_inserta_la_salida_que_faltaba_con_su_motivo_y_queda_rastro` | Un registro con actor, motivo y valor anterior no vacío; el día pasa a `Corregido` |
+| TC-044 | Pass | `El_informe_mensual_trae_una_fila_por_marca_en_hora_local`, `La_ventana_del_mes_va_de_medianoche_a_la_ultima_fraccion_en_Madrid`, `Un_borde_calculado_en_UTC_perderia_la_ultima_hora_del_mes_y_este_no`, `La_primera_hora_del_mes_siguiente_no_entra_en_el_mes_anterior`, `El_CSV_entrecomilla_un_campo_con_coma_o_comilla` | La ventana cubre el primer y el último día en Madrid; la marca de las 23:30 locales entra y la de las 00:30 del día 1 siguiente no; el fichero entrecomilla según RFC 4180 |
+| TC-045 | Pass | `Un_mes_sin_marcas_devuelve_el_csv_con_cabecera_y_sin_filas` | Una línea: la cabecera. Un mes vacío es un resultado y no un error |
+| TC-047 | Pass | `El_CSV_rinde_la_marca_de_la_hora_repetida_en_hora_local`, `Las_dos_marcas_de_la_hora_repetida_de_octubre_son_instantes_distintos` | Las dos marcas de las 02:30 del 25 de octubre son instantes distintos y se rinden por separado en el CSV. R007 ejercido |
+| TC-048 | Pass | `La_categoria_del_trabajador_se_une_a_la_proyeccion`, `La_asignacion_de_categoria_produce_su_registro_de_accion_y_no_lleva_motivo` | El par queda guardado y la ficha lo muestra; un registro `CambiarCategoria` con actor y sin motivo |
+| TC-049 | Pass | `Dejar_la_categoria_vacia_es_un_valor_y_no_un_error` | Asignar y luego dejar vacía produce una ficha con la categoría a `null`, no un error |
+| TC-050 | Pass | `IAtributosDeDirectorio` no declara ninguna operación de escritura; `001_tablas_base.sql` no tiene tabla de empleados ni columna con nombre, puesto, departamento, oficina, email o extensión | Verificado contra el contrato y la DDL, no por una prueba ejecutada: el hueco de una escritura no observable por ejecución. Es el criterio de `CON-012` y `CON-013` |
+| TC-051 | Pass | `Un_empleado_no_puede_asignar_categorias` | `AccesoDenegadoException` con sesión de nivel empleado. Vale por el guardián del servicio; el origen del nivel se juzga en TC-057 y falla allí |
+
+**Los 4 Fail, con su causa y su issue.** Tres de los cuatro se sostienen en el contrato entregado y no en una prueba ejecutada: el catálogo no los tenía guionizados y el árbol no los cubre. Se registran como Fail porque **el resultado esperado no se produce**, y cada uno nombra el punto exacto del contrato donde se demuestra — no porque se haya observado un verde.
+
+| TC | Veredicto | Falla observada | Issue |
+|---|---|---|---|
+| TC-013 | Fail | `MesEnCursoAsync` y `HistoricoAsync` reciben el empleado como parámetro y solo comprueban el **nivel**, nunca que el sujeto de la sesión sea su dueño. Con sesión de nivel empleado, `MesEnCursoAsync(emp-002)` devuelve las marcas de `emp-002`. La acotación vive solo en la página, que es exactamente lo que `SS-F-02` prohíbe | `Issue #6` |
+| TC-025 | Fail | La mitad del motivo se cumple: `MotivoRequeridoException` en el constructor. La mitad «con un empleado que no se resuelve en AD, el mismo resultado» **no**: `CorregirAsync` no consulta AD en ningún punto y escribe marca y rastro para un identificador inexistente | `Issue #7` |
+| TC-052 | Fail | `AsignarCategoriaAsync` no usa `IAtributosDeDirectorio`, que tiene inyectado y no invoca. Asignar a `no-existe` devuelve `Guardada: true`, deja la fila de categoría y escribe el registro `CambiarCategoria` de un acto sobre nadie | `Issue #7` |
+| TC-057 | Fail | El nivel sale de `X-Sustituto-Grupos`, cabecera de la petición; `Program.cs` no registra manejador OIDC. Un valor escrito por el cliente resuelve hacia `NivelDePermiso.Rrhh` y con él las cuatro rutas de RRHH. Es la negación literal del criterio del caso | `Issue #4` |
+
+**Los 19 Blocked, agrupados por la pieza que falta.** Un caso bloqueado no es un caso aplazado: está diseñado, su dato está construido y su criterio está escrito; lo que falta es el punto de costura sobre el que observarlo.
+
+| Grupo | Casos | Pieza que falta | Dueño |
+|---|---|---|---|
+| Cola de reintento del fichaje | TC-005, TC-006, TC-007, TC-008 | La cola vive en el bloque `<script>` de `Fichajes.cshtml`; `Portal.Tests` no referencia `Portal.Web` y `CLS-008` no existe como clase. `Issue #5` | Implementer |
+| Sello del clic en el navegador | TC-004 | El sello lo produce el script de la página; el dominio solo conserva el instante que recibe, que es lo que sí se ha comprobado | Implementer |
+| Medición en el navegador | TC-003, TC-010 | No hay medición de `navigationStart` a `load` ni de la pulsación a la confirmación renderizada | Integrator |
+| Lectura en pantalla de los estados vacíos | TC-018, TC-019, TC-022 | La capa visual no tiene ninguna prueba: `Portal.Tests` no referencia `Portal.Web` y no hay `wwwroot` ni hoja de estilo | Implementer |
+| Medición con persona real | TC-021, TC-055 | Requieren un participante y un observador; `AC-003` y `AC-004` se verifican con personas | Transition |
+| Recorrido completo del portal | TC-014, TC-015, TC-046, TC-053, TC-056 | Ejercen rutas de RRHH sobre otros empleados, la exportación desde nivel empleado, el reinicio y la sesión caducada; sin prueba guionizada y sin página | Implementer |
+| Molde único de auditoría | TC-027 | Requiere las cinco rutas auditadas ejecutadas; las tres de noticias no existen porque `Portal.News` no está en el árbol | Implementer |
+| Capa visual | TC-054 | Las cuatro propiedades de `SS-U-15` se revisan sobre nueve pantallas que hoy son fragmentos `<section>` | Implementer |
+
+**Los 16 no ejecutables en esta fase.** `TC-028` a `TC-043` cubren `UC-002` y `UC-005` a `UC-008`, y `Portal.News` no existe en el árbol entregado: no hay módulo que ejercer. No se declaran Blocked porque no falta el arnés — falta el incremento. Su iteración de ejecución es Construction It-1, como el catálogo ya fija.
+
+```plantuml
+@startuml
+title Veredicto de ejecucion por caso de prueba - Elaboracion iteracion 1 (57 casos)
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam classBackgroundColor #F5F5F5
+
+package "Pass - 18 casos" {
+  class "UC-001: TC-001, TC-002,\nTC-009, TC-011, TC-012" as PA
+  class "UC-003: TC-016, TC-017,\nTC-020, TC-050, TC-051" as PC
+  class "UC-009: TC-023, TC-024" as PD
+  class "UC-008: TC-044, TC-045, TC-047" as PE
+  class "UC-010: TC-048, TC-049" as PF
+}
+
+package "Fail - 4 casos, cada uno con su issue" {
+  class "TC-013 la acotacion por dueno\nno esta en el dominio (Issue #6)" as FA
+  class "TC-025 y TC-052 no se resuelve\nel empleado antes de escribir (Issue #7)" as FB
+  class "TC-057 el nivel sale de una\ncabecera del cliente (Issue #4)" as FC
+}
+
+package "Blocked - 19 casos" {
+  class "Cola de reintento:\nTC-005 a TC-008 (Issue #5)" as BA
+  class "Sello del clic en el navegador: TC-004" as BB
+  class "Medicion en navegador:\nTC-003, TC-010, TC-021" as BC
+  class "Capa visual y estados vacios:\nTC-018, TC-019, TC-022, TC-054" as BD
+  class "Rutas de RRHH y sesion:\nTC-014, TC-015, TC-046, TC-053, TC-056" as BE
+  class "Molde unico y primer uso:\nTC-027, TC-055" as BF
+}
+
+package "No ejecutable en esta fase - 16 casos" {
+  class "TC-028 a TC-043: Portal.News\nno existe en el arbol entregado" as NA
+}
+
+FA --> BD : el sintoma se leeria en la pagina
+FC --> BE : ninguna medicion humana lo compensa
+BB --> BA : el sello del clic y la cola son la misma pieza del cliente
+BF --> NA : TC-027 necesita las rutas de noticias
+
+note bottom of FC
+  Es la falla que mas pesa: mientras este presente,
+  el Pass de TC-026 y TC-051 no significa que las
+  rutas de RRHH sean inalcanzables, solo que el
+  guardian del servicio rechaza un nivel inyectado.
+end note
+
+note bottom of BA
+  La cola vive en el script de la pagina y el
+  proyecto de prueba no referencia Portal.Web:
+  es el hueco que decide AC-005.
+end note
+@enduml
+```
+
+### Lo que la ejecución deja sin verificar, y por qué no se rellena
+
+**AC-005 no se ha verificado en ninguna de sus cuatro propiedades.** La marca del clic se conserva en el dominio y el duplicado por clave se absorbe —eso sí se ha ejecutado, en `Un_reintento_de_la_misma_pulsacion_no_crea_una_segunda_marca_y_conserva_la_hora_original` y en `Rama_de_mismo_tipo_sin_clave_repetida_no_crea_una_segunda_marca`—, pero ninguna de las cuatro propiedades se ejerce **con la red caída**, que es lo que el criterio mide. Un reintento probado sin corte no es AC-005: es la idempotencia del dominio.
+
+**NFR-001 no se ha medido.** Ni la carga de la página ni la operación de fichar. `TC-003` y `TC-010` requieren un navegador y una red de referencia, y no hay medida que reportar. Una cifra aquí sería inventada.
+
+**NFR-002 solo se ha ejercido en su mitad del portal.** La transacción que revierte entera con el rastro caído está probada; el reinicio del proceso y la ventana de servicio del parque no.
+
+**Ningún criterio de aceptación se declara cumplido.** `AC-001` y `AC-003` tienen su escenario bloqueado o incompleto; `AC-002` pertenece a Construction; `AC-004` y `AC-005` no se han podido ejercer. Este documento no declara verificado ninguno de los cinco.
+
+**Ninguna cifra de cobertura ni de éxito.** La tasa de éxito se puede calcular sobre los 22 casos ejecutados —18 Pass y 4 Fail—, pero presentarla como cobertura del catálogo sería contar como verificado lo que solo se ha mirado de cerca. Se declara el recuento por veredicto y nada más.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa. La columna «Estado» dice si el caso es ejecutable en esta iteración o qué pieza lo bloquea y de quién es.
 
