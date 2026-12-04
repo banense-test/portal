@@ -110,6 +110,67 @@ end note
 
 **La octava falla silenciosa no tiene caso y se lee como una más de las cubiertas si no se dice.** Un atributo mal nombrado —o ausente y descartado por el adaptador en vez de devuelto vacío— quita a una persona del directorio sin producir un error: `CLS-018` traduce el nombre, `CLS-019` lee, y ninguno de los dos lo ejerce ningún fichero de `tests/Portal.Tests`. Es la falla que R001 describe y el único punto de esta lista donde no hay `TC-NNN` al que apuntar.
 
+### Criterio de enumeración y orden por riesgo
+
+Una idea de prueba se enuncia contra la falla que intenta demostrar; una idea sin falla nombrada es una confirmación y no se enumera. Las ideas se ordenan por riesgo = probabilidad de fallo × impacto sobre el valor de un stakeholder concreto, y el rango que llevan es el orden en que se ejecutarían si el presupuesto de prueba no alcanzara para todas.
+
+**Quién valora cada dimensión.** STK-004 (200 empleados) valora que el fichaje no le cueste un segundo más de lo que cuesta hoy y que su marca no se pierda; STK-001 (RRHH) valora que el rastro de lo que publicó y corrigió sea íntegro y que una errata no la obligue a republicar; STK-003 (Infraestructura) valora que nada le pida modificar AD. La integridad del rastro de NFR-003 y la hora del clic de CON-021 son las dos que el alcance declaró con consecuencias explícitas, y el orden de abajo las pone primero.
+
+```plantuml
+@startuml
+title Enumeracion de ideas de prueba y analisis de cobertura
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+skinparam shadowing false
+
+start
+:Leer los diez casos de uso rama a rama;
+partition "Enumerar" {
+  :Por cada caso de uso: una idea por rama\ndel diagrama de actividad, incluidos los\ndesenlaces que no son errores;
+  :Por cada regla SS-*: una idea en la\ndimension de calidad que la regla habita;
+  :Enunciar la falla concreta que la idea\nintenta demostrar;
+  if (la idea no nombra una falla plausible?) then (si)
+    :Descartarla: una idea sin falla\nenunciada es una confirmacion;
+    stop
+  else (no)
+  endif
+  :Clasificar cada idea por riesgo =\nprobabilidad de fallo x impacto\nsobre el valor del stakeholder;
+}
+partition "Mapear" {
+  :Por cada idea, buscar el TC-NNN con arista\nTests hacia su UC-NNN, NFR-NNN o CON-NNN;
+  if (existe un TC-NNN que la cubre?) then (si)
+    :Enriquecer ese TC-NNN con su idea,\nsus valores limite y su resultado esperado;
+  else (no)
+    :Escribir la idea bajo Coverage Gaps con\nprecondicion, entrada, resultado esperado,\ncriterio de paso y de fallo, y punto de observacion;
+    note right
+      Este rol no acuna el identificador: la
+      familia TC-NNN es del Test Designer, que
+      convierte el hueco en caso. Un hueco
+      cubierto con un identificador inventado
+      aqui pareceria trazado y no lo estaria.
+    end note
+  endif
+}
+partition "Enriquecer" {
+  :Declarar en cada caso enriquecido el punto\nde observacion y el fixture que lo ejerce;
+  if (el caso cubre un umbral de NFR-001?) then (si)
+    :Anadir el modelo de carga: variables y\nla ausencia de cifra declarada;
+  else (no)
+  endif
+}
+partition "Revisar" {
+  :Comprobar contra el grafo que todo UC-NNN,\nNFR-NNN, CON-NNN y AC-NNN con comportamiento\nobservable tiene al menos un caso;
+  :Comprobar que ninguna idea de riesgo alto\no medio queda sin caso ni sin fila en\nCoverage Gaps;
+}
+:Persistir Document Control, Test Scope,\nTest Case Catalog, Test Data, Traceability;
+stop
+@enduml
+```
+
+**Por qué el hueco no se acuña aquí.** La familia `TC-NNN` es del Test Designer: este rol enumera ideas, las ordena por riesgo y las hace aterrizar en los casos que existen. Cuando la idea no tiene caso, lo que este documento debe es dejar la especificación completa para que se convierta sin volver a analizarla —precondición, entrada, resultado esperado, criterio de paso, criterio de fallo y punto de observación—, no fabricar un identificador que el grafo registraría como un caso sin autor.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
