@@ -603,24 +603,26 @@ El registro de issues del SCM es la fuente única de defectos, con las etiquetas
 
 ### Defectos
 
-**No hay ninguno registrado por este esfuerzo de prueba, y no es un indicador de calidad.** Ningún escenario se ha ejecutado, así que no ha habido ocasión de observar una desviación. Un registro de defectos vacío sobre cero ejecuciones mide la ausencia de pruebas, no la ausencia de defectos, y este informe no lo presenta como buena noticia.
+**No hay ninguno registrado por este esfuerzo de prueba, y no es un indicador de calidad.** Ningún escenario de producto se ha ejecutado, así que no ha habido ocasión de observar una desviación. Un registro de defectos vacío sobre cero escenarios ejercidos mide la ausencia de pruebas, no la ausencia de defectos, y este informe no lo presenta como buena noticia.
 
 Los hallazgos que las revisiones registran contra los artefactos no son defectos de este esfuerzo de prueba: son defectos de contenido de los documentos que los contienen, tienen dueño distinto y se cierran en el ledger de hallazgos. Este documento no declara el estado de ninguno de ellos; los cita por su clave cuando su contenido condiciona un escenario, y el estado lo mantiene el ledger.
 
 ### Incidencias
 
-**Una incidencia retiene la entrada a la ejecución** y consta en el registro de issues del SCM como `Issue #2`: la integración del prototipo arquitectónico no se ha producido porque la puerta que la detiene es la de revisión, no la de CI. Su estado lo mantiene el registro y este informe no lo declara.
+**Dos incidencias condicionan la ejecución de esta iteración**, y las dos constan en el registro de issues del SCM: `Issue #5` nombra la pieza del arnés que falta y `Issue #4` la frontera de identidad. Su estado lo mantiene el registro y este informe no lo declara.
 
-**Las tres piezas del arnés, con su dueño.** Ninguna está en pie en el árbol integrado, y por eso la prueba de esta iteración no ha ejecutado nada. Ninguna se levanta aquí: se nombran para que el rol que las produce las vea.
+**Las cuatro piezas del arnés, con su dueño.** Una está en pie y tres no; por eso la prueba de esta iteración no ha ejercido ningún escenario de producto. Ninguna se levanta aquí: se nombran para que el rol que las produce las vea.
 
-| Pieza que falta | Estado que la prueba necesita | Quién lo resuelve | Escenario que desbloquea |
-|---|---|---|---|
-| Proyecto de prueba por subsistema que la CI ejecute | Un proyecto bajo `tests/` que la CI invoque de verdad; hoy la CI termina con éxito sin ejecutar prueba | Integrator, en la etapa de Architecture Build | UC-001, UC-003 y UC-009 |
-| Emisor OIDC de prueba | Existir y responder, con sus valores en configuración (CON-014) | Integrator, con el Implementer | UC-001 y el rechazo de una operación de RRHH desde nivel de empleado |
-| Directorio de prueba con huecos de puesto y extensión | Existir con esos huecos desde la primera ejecución (R001) | Integrator, con el Implementer | UC-003 |
-| Prueba de la cola de reintento del fichaje | Que el mecanismo de AC-005 sea ejecutable: hoy vive en una página y no tiene prueba (`Implementation Model#F5`) | Implementer, con el Code Reviewer cerrando la puerta de revisión | AC-005 completo |
+| Pieza | Estado que la prueba necesita | Estado observado | Quién lo resuelve | Escenario que desbloquea |
+|---|---|---|---|---|
+| Trabajo `Pruebas` de la CI que falla sin ejecutar prueba | Fallar o dejar de declararse como evidencia | **En pie.** La rama de cero proyectos termina con `exit 1` y nombra la pieza que falta (`Issue #3`) | Integrator | — |
+| Proyecto de prueba que alcance los módulos del producto | Un proyecto que referencie `Portal.Clockings`, `Portal.Directory`, `Portal.Audit` y `Portal.Web` | **No existe.** `tests/Portal.Harness` se ejecuta y no referencia ningún módulo del producto; `tests/Portal.Tests` no está en el árbol | Implementer, con el Code Reviewer cerrando la puerta de revisión (`Issue #5`) | UC-001, UC-003 y UC-009 |
+| Emisor OIDC de prueba | Existir y responder, con `Oidc:Authority` en configuración (CON-014, ADR-007) | **No existe en el árbol** | Integrator, con el Implementer | UC-001 y el rechazo de una operación de RRHH desde nivel de empleado |
+| Directorio de prueba con huecos de puesto y extensión | Existir con esos huecos desde la primera ejecución (R001) | **No existe en el árbol** | Integrator, con el Implementer | UC-003 |
 
 **Ninguna de las cuatro se declara como riesgo nuevo.** R009 ya las cubre y su contingencia es exactamente la que este informe aplica: declarar la prueba bloqueada y escalar en el mismo turno.
+
+**Lo que ha cambiado y lo que no, para que no se lea como progreso de la prueba.** La corrección de `Issue #3` convierte el verde de la CI en una señal interpretable, y eso es un avance real del arnés: antes, un trabajo llamado `Pruebas` podía estar en verde sin ejecutar nada. Lo que no ha cambiado es la cobertura: el proyecto que se ejecuta no toca el producto, así que el verde de hoy acredita que el arnés corre y no que el portal funcione.
 
 ### Ciclo de vida de un defecto
 
