@@ -4,7 +4,6 @@
 - **Milestone Target:** LCA — **no alcanzado**. El veredicto es del ReviewCoordinator —«LCA: se requiere iteración»— y este documento lo registra; no lo emite y no declara cerrado ningún hito ni ninguna fase
 
 ## Iteration Objectives Reached
-
 Los cuatro objetivos que la fase declara se evalúan contra lo que la revisión de iteración encontró y contra lo que el esfuerzo de prueba declaró, no contra la existencia de los artefactos. **Un artefacto que existe y no se sostiene no cumple su objetivo**, y un objetivo que la iteración no abordó no se cumple por omisión.
 
 ```plantuml
@@ -26,7 +25,7 @@ package "Objetivos de la fase - 4" {
   class "OF-2 Abordar los elementos de alto riesgo" as G2 {
     veredicto : NO CUMPLIDO
     cumplido : R006 y R007 retirados con la seccion que elimino su causa
-    falta : ninguno de los cuatro Significant se ha ejercido; R009 tiene disparo observado
+    falta : ninguno de los cuatro Significant aceptados se ha ejercido; R009 tiene disparo observado
     evidencia : Risk List; Test Evaluation Summary
   }
   class "OF-3 Refinar los requisitos" as G3 {
@@ -35,10 +34,10 @@ package "Objetivos de la fase - 4" {
     pendiente : Use-Case Model F2 es confirmacion de aristas, no refinamiento
   }
   class "OF-4 Desarrollar el plan detallado" as G4 {
-    veredicto : NO CUMPLIDO al emitirse el veredicto, corregido en este turno
+    veredicto : NO CUMPLIDO
     existe : roadmap de nueve iteraciones y un solo plan fino
-    falta_al_veredicto : Iteration Plan F3 con dos listas de criterios de LCA; F4 con el ancla de gasto sumada dos veces
-    estado : corregido y anclado en un solo registro de fase
+    falta : el plan declaro cinco criterios de LCA y el SAD seis, y sumo dos registros de la misma fase como ancla de gasto
+    estado : las dos claves cerradas por su dueno; el ajuste rige el plan de It-2
   }
 }
 
@@ -61,14 +60,14 @@ end note
 
 note bottom of G2
   Ejercer no es retirar, y aqui no se ha hecho ninguna de las
-  dos cosas con los cuatro Significant: el arnes que debia
-  ejercerlos no esta en pie.
+  dos cosas con los cuatro Significant aceptados: el arnes que
+  debia ejercerlos no esta en pie.
 end note
 
 note bottom of G4
-  El plan es el artefacto de este rol y su defecto se corrige
-  aqui, no se difiere. La evaluacion lo registra como no
-  cumplido al veredicto y nombra la correccion.
+  El plan es el artefacto de este rol y su defecto es suyo: la
+  evaluacion lo registra como no cumplido al veredicto, y el
+  plan que rige It-2 ya no tiene dos listas ni un ancla doble.
 end note
 @enduml
 ```
@@ -76,9 +75,9 @@ end note
 | Objetivo de la fase | Veredicto | Qué lo sostiene | Qué lo impidió |
 |---|---|---|---|
 | OF-1 Establecer la línea base de arquitectura | **No cumplido** | El Software Architecture Document tiene las cinco vistas y las cinco rutas auditadas nombradas una a una; el Design Model fija las dos formas de auditoría y la representación del instante. **Eso no es una línea base**: el incremento no se ha integrado, no se ha ejecutado y la primera etiqueta del proyecto no se ha escrito | La rama de integración `iteration/E1` no registró ninguna ejecución de CI y el árbol integrado sigue siendo el de `main`; PR #1 está en `CHANGES_REQUESTED` con cinco Major de divergencia de diseño; CR #4 es `severity:blocker` y está aparcada sin dictamen de arquitectura |
-| OF-2 Abordar los elementos de alto riesgo | **No cumplido, con un avance real** | R006 y R007 están retirados, y el retiro cita la sección del SAD y las clases del Design Model que eliminaron su causa —la decisión de diseño se tomó y se persistió, que es trabajo real de la fase | Los cuatro riesgos Significant aceptados —R001, R003, R004, R005— **no se han ejercido contra ningún escenario**, porque el arnés que debía ejercerlos no está en pie. R009, el quinto Significant, tiene su disparo observado |
+| OF-2 Abordar los elementos de alto riesgo | **No cumplido, con un avance real** | R006 y R007 están retirados, y el retiro cita la sección del SAD y las clases del Design Model que eliminaron su causa —la decisión de diseño se tomó y se persistió, que es trabajo real de la fase | Los cuatro riesgos Significant aceptados —R001, R003, R004, R005— **no se han ejercido contra ningún escenario**, porque el arnés que debía ejercerlos no está en pie. R009, uno de los dos Significant que el equipo evita, tiene su disparo observado |
 | OF-3 Refinar los requisitos | **Cumplido** | Los diez casos de uso están especificados contra los doce requisitos declarados, sin una línea de alcance añadida y con FR-011 y FR-012 confirmados por el stakeholder; el cuarto criterio de búsqueda del directorio está registrado con su origen como implementación obligatoria de CON-019 y no como requisito nuevo | Nada que impida el objetivo. `Use-Case Model#F2` es confirmación de aristas `Realizes` contra el contrato de un componente, que es verificación y no refinamiento |
-| OF-4 Desarrollar el plan detallado | **No cumplido al emitirse el veredicto; corregido en este turno** | El plan tiene un solo roadmap de nueve iteraciones y un solo plan fino, y cada clave abierta del ledger tiene ítem y criterio | `Iteration Plan#F3` — dos listas de criterios de LCA, cinco en el plan y seis en el SAD, sin que ninguno de los dos huérfanos tuviera dueño ni evidencia. `Iteration Plan#F4` — el ancla de gasto sumaba dos registros de la misma fase. **Los dos los corrige este rol en este turno**: la lista de LCA tiene ahora seis criterios con dueño y evidencia, y el ancla es un único registro de 13 728 122 tokens |
+| OF-4 Desarrollar el plan detallado | **No cumplido** | El plan tiene un solo roadmap de nueve iteraciones y un solo plan fino, y cada clave del ledger tiene hoy ítem que la cierra | `Iteration Plan#F3` — el plan declaró cinco criterios de LCA contra los seis del SAD, y los dos huérfanos no tenían dueño, ítem ni evidencia. `Iteration Plan#F4` — el ancla de gasto sumaba dos registros de la misma fase cerrada. Las dos claves las cerró este rol, y el plan que rige Elaboration It-2 ya tiene una sola lista de seis criterios con dueño, ítem y evidencia, y un ancla de un único registro |
 
 **Por qué OF-1 y OF-2 fallan juntos y no por separado.** Son el mismo hecho visto dos veces. La arquitectura no se ejecutó, de modo que los riesgos que sólo la ejecución puede convertir en hechos conocidos siguen siendo previsiones. Una iteración de Elaboration que produce arquitectura y no la ejecuta ha producido una propuesta; el criterio que define la fase es la diferencia entre las dos.
 
