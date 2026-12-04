@@ -84,7 +84,6 @@ end note
 **Lo que la iteración sí compró, y no es poco.** El Design Model de 47 clases con las dos formas de auditoría y sin campos opcionales es el trabajo que retira R006; la representación del instante en dos únicos puntos de conversión es el que retira R007; el diseño a medida se convirtió en una decisión de frontera verificable con CON-019 y no en una preferencia. Y el esfuerzo de prueba se negó a compensar la ausencia de ejecución con una cifra, que es el defecto que un informe de esta fase suele cometer.
 
 ## Adherence to Plan
-
 ### Lo planificado frente a lo ocurrido
 
 El plan fino de Elaboration It-1 declaró 21 ítems. Se ejecutaron los 21 y ninguno se quedó sin empezar. **Lo que no se cumplió no fue la ejecución del plan: fue el resultado de dos de sus ítems finales.** El ítem 13 —el arnés— produjo el build y no las tres piezas; el ítem 16 —la ejecución de la prueba— no tuvo nada que ejecutar.
@@ -93,7 +92,6 @@ El plan fino de Elaboration It-1 declaró 21 ítems. Se ejecutaron los 21 y ning
 @startuml
 title Elaboracion iteracion 1 - cadena critica del incremento y el punto donde se rompe
 skinparam ActivityBackgroundColor #F5F5F5
-skinparam ActivityDiamondBackgroundColor #FDF6E3
 skinparam noteBackgroundColor #FFFBE6
 skinparam shadowing false
 
@@ -116,11 +114,11 @@ partition "Tramo 5 - implementacion y revision" {
     modulos, capa visual, identidad, configuracion
     y cobertura de prueba.
   end note
-  :CR 4 severity:blocker queda aparcada con dictamen de arquitectura pendiente;
+  :CR 4 severity blocker queda aparcada con dictamen de arquitectura pendiente;
 }
 partition "Tramo 5 bis - integracion y arnes" {
   :El arbol integrado no recibe el prototipo;
-  :La rama iteration/E1 no registra ninguna ejecucion de CI;
+  :La rama iteration E1 no registra ninguna ejecucion de CI;
   :El arnes no se levanta sin arbol integrable;
   note right
     Faltan las tres piezas: proyecto de prueba que
@@ -160,14 +158,16 @@ stop
 | 11 | Revisión de código de los mecanismos arquitectónicos | **Cumplido** | `Disposición: changes requested` con 5 Major y 4 Minor, cada uno con clave, criterio y remediación |
 | 12 | Architecture Baseline Gate | **Cumplido** | El Software Architect no declaró baselined el documento con la prueba bloqueada, que es la postura correcta |
 | 13 | Architecture Build y **arnés de prueba** | **NO CUMPLIDO — el defecto que detiene la fase** | La rama de integración no registra ejecución de CI; no hay proyecto bajo `tests/`; el emisor OIDC de prueba y el directorio de prueba no existen en el árbol integrado. CR #3 abierta |
-| 14 | Test Evaluation Summary sin recuento del ledger ajeno ni relato de sus propias ediciones | **Parcialmente cumplido** | Dos de las tres cosas que la recomendación ordenaba se hicieron; persiste `Test Evaluation Summary#F2`, la frase «Las otras catorce filas se sostienen sin cambio» |
+| 14 | Test Evaluation Summary sin recuento del ledger ajeno ni relato de sus propias ediciones | **Parcialmente cumplido** | Dos de las tres cosas que la recomendación ordenaba se hicieron; persiste `Test Evaluation Summary#F2` |
 | 15 | Casos de prueba, con los cuatro de AC-005 por separado y la noche del cambio de hora | **Cumplido** | 57 casos con su `Traces From` poblado; las cuatro propiedades de AC-005 en casos distintos; queda `Test Case#F1`, la arista `Tests` de AC-001 sin registrar |
 | 16 | Ejecución de la prueba de arquitectura contra los sustitutos | **NO CUMPLIDO — bloqueado, y declarado como tal** | El Test Evaluation Summary declara «Misión no cumplida» y funda el veredicto en tres hechos comprobados del entorno, sin sustituir la ejecución por una lectura del código |
 | 17 | Ideas de prueba y análisis de cobertura | **Cumplido** | Sin hallazgo; el Test Case cubre los quince requisitos con su objeto de prueba |
 | 18 | Topología de despliegue como sección del SAD | **Cumplido** | Keycloak no aparece como nodo que el equipo instale (CON-005); su lugar es la red corporativa operada por Infraestructura |
-| 19 | Línea base de arquitectura — primera etiqueta del proyecto | **NO CUMPLIDO** | No existe la etiqueta; depende de la integración, que es el ítem 5 del plan de It-2 |
+| 19 | Línea base de arquitectura — primera etiqueta del proyecto | **NO CUMPLIDO** | No existe la etiqueta; depende de la integración, que es el ítem 11 del plan de It-2 |
 | 20 | Change Control | **Cumplido** | Cinco CR abiertas con severidad declarada por quien abre y prioridad asignada solo por el CCM; ninguna cerrada al aprobarla |
-| 21 | Revisión de iteración Elaboration It-1 | **Cumplido** | Cuatro lentes ejecutaron; el veredicto consta como del ReviewCoordinator y la sanción de LCA **no** se solicitó, que era el criterio E13 |
+| 21 | Revisión de iteración Elaboration It-1 | **Cumplido** | Cuatro lentes ejecutaron; el veredicto consta como del ReviewCoordinator y la sanción de LCA **no** se solicitó, que era el criterio E14 del plan |
+
+**Lo que este cuadro dice en conjunto.** Veintiún ítems ejecutados y dieciséis criterios evaluados no producen un incremento: los tres ítems que fallan —13, 16 y 19— son la cadena que convierte arquitectura escrita en arquitectura probada, y fallan en serie. Ese es el hecho que gobierna el plan de Elaboration It-2: el arnés deja de colgar de la puerta de código, y el dictamen de arquitectura va primero.
 
 ### Las varianzas de esta iteración, con su causa y el ajuste que fuerzan
 
