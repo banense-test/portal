@@ -39,7 +39,7 @@ public sealed class ReintentoCajaNegraTests
     public async Task Pasados_cinco_minutos_cesa_y_no_escribe_ninguna_marca()
     {
         // AC-005, cuarta propiedad y CON-022: pasado el techo el portal no
-        // rellena el hueco. La cola remite a RRHH y deja de enviar.
+        // rellena el hueco. La cola remite a RRHH y no vuelve a enviar.
         var reloj = new RelojQueAvanza(new DateTimeOffset(2026, 6, 18, 6, 0, 0, TimeSpan.Zero));
         var enviador = new EnviadorQueCorta(int.MaxValue, reloj);
         var cola = new ReintentoDeFichaje(enviador, reloj);
@@ -49,7 +49,7 @@ public sealed class ReintentoCajaNegraTests
 
         Assert.Equal(ReintentoDeFichaje.EstadoDelReintento.TechoAgotado, resultado.Estado);
         Assert.Contains("RRHH", resultado.Mensaje);
-        Assert.False(enviador.SiguioEnviandoTrasElTecho);
+        Assert.False(enviador.EnvioTrasElTecho);
     }
 
     [Fact]
@@ -131,14 +131,22 @@ internal sealed class EnviadorQueCorta : IEnviadorDeFichaje
 
     public List<DateTimeOffset> InstantesEnviados { get; } = [];
 
-    public bool SiguioEnviandoTrasElTecho => _intentos > 0 && _agotado;
+    /// <summary>
+    /// Verdadero si el enviador llego a invocarse con el techo ya agotado. Es la
+    /// propiedad que CON-022 fija, y se mide en la ENTRADA del enviador: es el
+    /// unico punto donde «siguio enviando» se puede observar de hecho.
+    /// </summary>
+    public bool EnvioTrasElTecho { get; private set; }
 
     private int _intentos;
 
-    private bool _agotado;
-
     public Task<bool> EnviarAsync(ReintentoDeFichaje.PulsacionPendiente pulsacion, CancellationToken ct = default)
     {
+        if (_reloj.GetUtcNow().ToUnixTimeMilliseconds() >= pulsacion.CaducaEnMs)
+        {
+            EnvioTrasElTecho = true;
+        }
+
         ClavesEnviadas.Add(pulsacion.Clave);
         InstantesEnviados.Add(pulsacion.InstantePulsado);
 
@@ -150,12 +158,8 @@ internal sealed class EnviadorQueCorta : IEnviadorDeFichaje
         }
 
         // La red sigue cortada: el reloj avanza para que el techo sea alcanzable
-        // sin dormir. Si el techo se agota, se anota y se deja de enviar.
+        // sin dormir cinco minutos reales.
         _reloj.Avanzar();
-        if (_reloj.GetUtcNow().ToUnixTimeMilliseconds() >= pulsacion.CaducaEnMs)
-        {
-            _agotado = true;
-        }
 
         return Task.FromResult(false);
     }
