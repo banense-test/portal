@@ -1658,6 +1658,144 @@ end note
 
 **La corrección se relaciona con la marca desde su propia tabla.** `correcciones_de_fichaje.marca_afectada` apunta a `marcas_de_fichaje.id` con `ON DELETE RESTRICT`, y `marcas_de_fichaje` no lleva ninguna columna que apunte de vuelta. Una corrección es un hecho posterior a la marca y la marca no cambia porque se la corrija: el vínculo lo declara el rastro, que es donde `NFR-003` lo quiere. Una columna en la marca obligaría a actualizarla en cada corrección posterior y haría mutar la fila auditada, que es lo contrario de un rastro.
 
+### Esquema físico de las cinco tablas
+
+```plantuml
+@startuml
+title Esquema fisico del portal - cinco tablas, tipos, nulabilidad y restricciones (PostgreSQL 18, CON-003)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Esquema portal de PostgreSQL 18 - un solo esquema, instalado por Infraestructura (CON-003, CON-007)" {
+
+  class "marcas_de_fichaje\n«CLS-046 MarcaDeFichaje»" as T1 {
+    id : uuid PK
+    empleado_id_ad : varchar(128) NOT NULL
+    tipo : smallint NOT NULL
+    fecha_local : date NOT NULL
+    instante_pulsacion : timestamptz NOT NULL
+    clave_idempotencia : uuid NOT NULL
+    origen : smallint NOT NULL
+    --
+    UQ_marcas_clave_idempotencia (clave_idempotencia)
+    UQ_marcas_dia_tipo (empleado_id_ad, fecha_local, tipo)
+    IX_marcas_empleado_instante (empleado_id_ad, instante_pulsacion)
+    CK_marcas_tipo 1..2
+    CK_marcas_origen 1..2
+    CK_marcas_empleado_minusculas
+  }
+
+  class "noticias\n«CLS-026 Noticia»" as T2 {
+    id : uuid PK
+    titulo : text NOT NULL
+    cuerpo : text NOT NULL
+    fecha : timestamptz NOT NULL
+    categoria : smallint NOT NULL
+    destacada : boolean NOT NULL
+    publicada : boolean NOT NULL
+    --
+    UQX_noticias_una_destacada (destacada) WHERE destacada
+    IX_noticias_publicadas_fecha (fecha DESC) WHERE publicada
+    CK_noticias_categoria 1..4
+  }
+
+  class "categorias_del_trabajador\n«CLS-047 CategoriaDelTrabajador»" as T3 {
+    empleado_id_ad : varchar(128) PK
+    categoria : smallint NULL
+    --
+    CK_categorias_valor NULL o 1..4
+    CK_categorias_empleado_minusculas
+  }
+
+  class "registros_de_accion\n«CLS-028 RegistroDeAccion»" as T4 {
+    id : uuid PK
+    actor_id_ad : varchar(128) NOT NULL
+    instante_acto : timestamptz NOT NULL
+    accion : smallint NOT NULL
+    elemento_afectado : varchar(128) NOT NULL
+    --
+    IX_registros_accion_elemento (elemento_afectado, instante_acto)
+    CK_registros_accion_accion 1..4
+    sin clave ajena al elemento auditado
+  }
+
+  class "correcciones_de_fichaje\n«CLS-029 RegistroDeCorreccionDeFichaje»" as T5 {
+    id : uuid PK
+    actor_id_ad : varchar(128) NOT NULL
+    instante_acto : timestamptz NOT NULL
+    marca_afectada : uuid NOT NULL FK
+    valor_anterior : text NOT NULL
+    motivo : text NOT NULL
+    --
+    FK_correcciones_marca -> marcas_de_fichaje.id
+    IX_correcciones_marca (marca_afectada)
+    CK_correcciones_motivo_no_vacio
+  }
+}
+
+T1 "1" -- "0..*" T5 : marca_afectada
+
+note bottom of T1
+  Las dos propiedades que retiran R005 y R007 viven
+  aqui y no en la prosa: UQ sobre clave_idempotencia
+  y timestamptz. El reintento no crea una segunda
+  marca porque el arbitro es el indice, no el
+  proceso (ADR-003, AC-005).
+end note
+
+note bottom of T2
+  UQX_noticias_una_destacada es un indice unico
+  PARCIAL con predicado: como mucho un banner,
+  garantizado en la base (ADR-006, SS-U-09).
+  publicada = false es el estado de una
+  despublicada; ninguna operacion borra la fila
+  (FR-007, SS-F-10).
+end note
+
+note bottom of T3
+  Dos columnas y ninguna mas. No existe tabla de
+  empleados: nombre, puesto, departamento, oficina,
+  email y extension se proyectan de AD en lectura
+  (CON-012, SS-D-05).
+end note
+
+note bottom of T4
+  elemento_afectado es varchar(128) y no uuid: la
+  cuarta accion auditada nombra un empleado de AD y
+  las otras tres una noticia. Un tipo unico con
+  clave ajena no puede apuntar a dos dominios de
+  identidad.
+end note
+
+note bottom of T5
+  valor_anterior y motivo son NOT NULL y motivo no
+  admite cadena en blanco: una correccion sin motivo
+  no es representable ni en la firma ni en la tabla
+  (NFR-003, FR-003, R006). ON DELETE RESTRICT sobre
+  la marca: no hay camino de borrado en el esquema.
+end note
+@enduml
+```
+
+**Por qué `titulo` y `cuerpo` son `text` y no un `varchar` acotado.** `SS-F-09` declara expresamente que la validación de una noticia no mide la longitud del cuerpo y que una cifra inventada allí sería un umbral que nadie declaró. El título cae en la misma regla: un `varchar(200)` sería un límite de negocio que ningún requisito fija, y la pantalla de RRHH lo descubriría truncando una noticia real. La columna es `text`; lo que sí se garantiza es que no esté vacía, y esa comprobación la hace `CLS-023` antes de llegar a la tabla.
+
+**Por qué `empleado_id_ad` es `varchar(128)` y qué no significa ese número.** Es una cota técnica para una columna que es clave primaria de una tabla y primera columna de tres índices: PostgreSQL indexa un `varchar` con la misma eficiencia que un `text` y la cota deja el índice en un ancho previsible. No es una regla de negocio —ningún requisito limita el identificador de AD— y por eso no hay `CHECK` sobre su longitud. El `CHECK` que sí existe es que esté en minúsculas: el identificador se normaliza una vez, al entrar, y así la clave primaria de `categorias_del_trabajador` no admite dos filas para la misma persona por una diferencia de caja.
+
+**Por qué `fecha_local` es una columna y no una expresión — la única denormalización del esquema.** `ADR-003` fija que un par de marcas es de un solo día local. Convertir `instante_pulsacion` a `date` en `Europe/Madrid` dentro de un índice no es posible en PostgreSQL 18: `date_trunc(..., AT TIME ZONE ...)` es `STABLE` y no `IMMUTABLE`, y un índice exige lo segundo.
+
+| Salida | Consecuencia |
+|---|---|
+| `CHECK` o índice sobre una expresión con zona horaria | PostgreSQL lo rechaza: la función no es `IMMUTABLE` |
+| Columna `fecha_local date NOT NULL`, proyectada al escribir | La unicidad es una restricción real y no una carrera entre dos transacciones |
+
+El coste es acotado y su condición de mantenimiento es explícita: **todo camino que inserte una marca escribe `fecha_local`, calculado en un solo punto con el mismo `TimeZoneInfo` que usa `CLS-014`, y ningún camino lo recalcula después**. Una marca no cambia de día sin cambiar su instante, y eso sería otra corrección con su propio rastro. La columna es `NOT NULL`, así que un camino que la olvidara falla en la inserción y no corrompe la unicidad en silencio.
+
+**La segunda restricción única, y el caso que atrapa.** `UQ_marcas_dia_tipo` no sustituye a `UQ_marcas_clave_idempotencia`: cubre el caso que la clave no cubre. Dos pulsaciones del mismo botón generan dos claves distintas —la clave es por pulsación, no por empleado— y solo la unicidad por día y tipo impide que la segunda cree una segunda entrada. La consecuencia para el repositorio no es opcional: `InsertarSiNoExisteAsync` debe usar `ON CONFLICT DO NOTHING` **sin designar la restricción**, porque designar solo la de la clave convertiría un doble clic en una violación de unicidad no atrapada y por tanto en un error en la operación con umbral de un segundo (`SS-P-02`). Sin designar restricción, PostgreSQL absorbe cualquiera de las dos y la relectura posterior devuelve la marca guardada, que es la postcondición que `INT-007` ya declara.
+
 ## Boundary Classes and Navigation Map
 Las clases frontera del portal, la guarda de cada transición y los flujos de interacción de los casos de uso que el Use-Case Model declara arquitectónicamente significativos, más el editorial, que es donde vive el rastro de `NFR-003`. Cada destino y cada transición traza a un paso de un caso de uso; ningún destino existe porque una intranet «lo suele tener». Los patrones de interfaz de esta sección son el contrato que el Designer detalla, el Implementer construye y el Technical Writer documenta.
 
