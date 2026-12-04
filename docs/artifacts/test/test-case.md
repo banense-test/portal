@@ -408,6 +408,23 @@ Los juegos de arriba cubren las orillas declaradas: los huecos de AD (`DIR-02` a
 
 **Ninguno de los cinco es un dato personal real.** `CON-012` mantiene el dato del empleado en AD y `CON-014` prohíbe trabajar contra los sistemas reales; los cinco se escriben a mano para los sustitutos, con el mismo criterio que los demás juegos.
 
+### Los cinco juegos que los casos nuevos necesitan
+
+Los juegos de arriba cubren las orillas declaradas: los huecos de AD (`DIR-02` a `DIR-04`), el reloj desviado (`CLK-01`), las dos orillas del techo (`NET-01`, `NET-02`) y la hora repetida (`CAL-03`). Los cinco de abajo aportan los valores límite que `TC-058` a `TC-064` necesitan para ser observables. Ninguno se ha construido todavía: se declaran aquí para que el Tester los levante en `tests/` cuando guionice el caso.
+
+| Juego | Qué contiene | Valor límite que aporta | Caso que lo consume | Dónde vive |
+|---|---|---|---|---|
+| `DIR-07` | Un compañero cuyo teléfono cambia en el directorio entre dos lecturas de la misma sesión del portal | El mismo dato leído dos veces con valores distintos | `TC-059`: demuestra que la ficha es una proyección y no una caché, que es lo que `TC-050` no puede ver porque mira el contrato y el esquema | Directorio de prueba |
+| `ID-05` | Token válido cuyo claim de grupo lleva el nombre del grupo de RRHH con otra capitalización | Igual semánticamente, distinto byte a byte | `TC-060`: una comparación laxa resuelve hacia «RRHH» | Emisor OIDC de prueba |
+| `ID-06` | Token válido con dos claims de grupo, uno de ellos el de RRHH, y otro cuyo nombre **contiene** el del grupo de RRHH como subcadena | Uno declarado y otro que solo se le parece | `TC-060`: la variante que una comparación por subcadena deja pasar | Emisor OIDC de prueba |
+| `CSV-01` | Una noticia cuyo título empieza por `=`, y un motivo de corrección que empieza por `+`, más sendos campos que empiezan por `-` y por `@` | El primer carácter que una hoja de cálculo interpreta como fórmula | `TC-063`: el consumidor declarado del CSV es una hoja de cálculo (SS-I-04) | Base de prueba |
+| `NEWS-01` | Una noticia en borrador con su estado previo registrado, y una categoría ya asignada a `DIR-01`, para poder contrastar qué quedó intacto tras un fallo del rastro | El estado previo contra el que se compara el estado posterior | `TC-058`: sin el estado previo no se puede distinguir «la acción se revirtió» de «la acción nunca ocurrió» | Base de prueba |
+| `NEWS-50` | 50 noticias publicadas en las cuatro categorías, con fechas no monótonas respecto al orden de inserción | El tamaño con el que se mide la carga de la pantalla de noticias | `TC-003` y el modelo de carga: es el valor marcado `[ASSUMPTION — requires validation]` porque nada en el alcance declara cuántas noticias hay | Base de prueba |
+
+**Por qué `ID-05` e `ID-06` son dos y no uno.** El claim desconocido de `ID-04` —el que `TC-057` ya ejerce— comprueba que un valor que no es ninguno de los dos declarados no resuelve hacia el nivel privilegiado. Una comparación de cadenas laxa, en cambio, acepta un valor que **sí** se le parece, y hay dos formas de parecerse: por capitalización y por subcadena. Un solo fixture no distingue una de la otra, y la corrección de una no corrige la otra.
+
+**Ninguno es un dato personal real.** `CON-012` mantiene el dato del empleado en AD y `CON-014` prohíbe trabajar contra los sistemas reales; los seis se escriben a mano para los sustitutos, con el mismo criterio que los demás juegos.
+
 ## Traceability
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
 |---|---|---|---|
