@@ -1,1 +1,148 @@
-placeholder
+name: CI
+
+# ---------------------------------------------------------------------------
+# Entorno de build del Portal del Empleado.
+#
+# Propietario: Integrator. La CI aloja build y pruebas y nunca guarda datos ni
+# credenciales de produccion; nunca despliega: despliega Infraestructura
+# (CON-008, CON-017). Los valores de conexion con los sustitutos viven en
+# configuracion, nunca en este fichero ni en codigo (CON-014).
+#
+# Stack: .NET 10 y Razor Pages 10 (CON-001, CON-002), con PostgreSQL 18 como
+# unico almacen (CON-003). El runtime objetivo es Windows Server interno
+# (CON-007); el build es independiente de la plataforma, porque la aplicacion
+# es ASP.NET Core y el artefacto lo despliega Infraestructura.
+#
+# Orden de integracion que sigue este proyecto — las hojas del grafo de
+# subsistemas primero, segun la vista de implementacion de la SAD:
+#
+#   # @startuml
+#   # title Orden de integracion — vista de implementacion (SAD, «Implementation View»)
+#   # skinparam componentStyle rectangle
+#   # [COMP-006 Rastro de Auditoria] as AUD
+#   # [COMP-002 Frontera de Identidad] as IDENT
+#   # [COMP-003 Proyeccion del Directorio] as DIR
+#   # [COMP-004 Registro de Fichajes] as FIC
+#   # [COMP-005 Gestion Editorial de Noticias] as NOT
+#   # [COMP-001 Portal Web] as WEB
+#   # AUD --> IDENT : 1. sin dependencias
+#   # AUD --> DIR : 2.
+#   # IDENT --> FIC : 2.
+#   # AUD --> NOT : 2.
+#   # DIR --> WEB : 3. ultimo
+#   # FIC --> WEB
+#   # NOT --> WEB
+#   # IDENT --> WEB
+#   # @enduml
+#
+# Un merge por rama aprobada, con la CI del resultado en verde antes del
+# siguiente. Frecuencia objetivo: al menos una ejecucion verde al dia durante
+# Construction y una por cada merge en la rama de iteracion. Un rojo detiene la
+# integracion y se abre una issue de integration-regression.
+#
+# El build recorre el arbol, no una lista de proyectos: todo proyecto que
+# aparezca bajo src/ o tests/ entra en la solucion y se compila sin editar este
+# fichero. Un manifiesto que enumera proyectos se sincroniza en cada ejecucion
+# para que no pueda quedarse atras respecto al codigo integrado.
+#
+# Las familias de rama que disparan este flujo son las de
+# docs/BRANCHING_STRATEGY.md 2.1, las seis con trabajo de codigo: main,
+# iteration/**, feature/**, chore/**, hotfix/** y release/** de la fase de
+# entrega. Toda rama de codigo del proceso obtiene su CI en su propia rama, no
+# solo cuando se abre una pull request.
+# ---------------------------------------------------------------------------
+
+on:
+  push:
+    branches:
+      - main
+      - 'iteration/**'
+      - 'chore/**'
+      - 'feature/**'
+      - 'hotfix/**'
+      - 'release/**'
+  pull_request:
+    branches:
+      - main
+      - 'iteration/**'
+      - 'chore/**'
+      - 'feature/**'
+      - 'hotfix/**'
+      - 'release/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar el SDK de .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Sincronizar la solucion con el arbol src/ y tests/
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet new sln --name Portal --force > /dev/null
+          mapfile -t proyectos < <(find src tests -type f -name '*.csproj' 2>/dev/null | sort)
+          if [ "${#proyectos[@]}" -eq 0 ]; then
+            echo "El arbol no contiene ningun proyecto: revisa src/ y tests/."
+            exit 1
+          fi
+          for proyecto in "${proyectos[@]}"; do
+            echo "Anadiendo ${proyecto}"
+            dotnet sln Portal.sln add "$proyecto"
+          done
+
+      - name: Compilar todo el arbol
+        shell: bash
+        run: dotnet build Portal.sln --configuration Release --nologo
+
+  # Este trabajo solo es evidencia si ha ejecutado alguna prueba. Un verde sobre
+  # un arbol sin proyecto de prueba no distingue "las pruebas pasan" de "no hay
+  # pruebas", y SS-R-09 prohibe sustituir la ejecucion por una lectura del
+  # codigo (Issue #3, criterio de salida E2). Por eso la rama de cero proyectos
+  # falla y nombra la pieza que falta.
+  pruebas:
+    name: Pruebas
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar el SDK de .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Ejecutar las pruebas de tests/
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t proyectosDePrueba < <(find tests -type f -name '*.csproj' 2>/dev/null | sort)
+          if [ "${#proyectosDePrueba[@]}" -eq 0 ]; then
+            echo "::error::No hay ningun proyecto de prueba bajo tests/: este trabajo no ha ejecutado ninguna prueba."
+            echo "::error::Un trabajo llamado Pruebas que ejecuta cero pruebas no informa de exito. El arnes de"
+            echo "::error::prueba de Elaboration tiene que existir bajo tests/ y la CI tiene que ejecutarlo, que es"
+            echo "::error::lo que exige el criterio de salida E2. Hasta entonces este rojo es la senal correcta y no"
+            echo "::error::una regresion del codigo integrado."
+            exit 1
+          fi
+          for proyecto in "${proyectosDePrueba[@]}"; do
+            echo "Probando ${proyecto}"
+            dotnet test "$proyecto" --configuration Release --nologo
+          done
