@@ -2164,7 +2164,7 @@ state "Corregido\nRRHH corrigio o inserto una marca" as Corregido
 
 SinMarcas --> EnProgreso : FicharAsync(Entrada)\no correccion de RRHH
 EnProgreso --> Completo : FicharAsync(Salida)\no correccion de RRHH
-SinMarcas --> Completo : CorreccionAsync inserta\nlas dos marcas
+SinMarcas --> Completo : CorregirAsync inserta\nlas dos marcas
 EnProgreso --> Corregido : CorregirAsync\ninserta la salida que faltaba
 Completo --> Corregido : CorregirAsync\nsustituye una marca existente
 Corregido --> Corregido : CorregirAsync\notra correccion
