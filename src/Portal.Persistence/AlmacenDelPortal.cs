@@ -16,6 +16,10 @@ namespace Portal.Persistence;
 ///   UQ marcas_clave_idempotencia  -> un reintento no crea una segunda marca
 ///   UQ marcas_dia_tipo            -> una entrada y una salida por dia local
 ///   UQX noticias_una_destacada    -> como mucho un banner a la vez
+///
+/// Dos contratos declaran PorIdAsync sobre agregados distintos, y por eso esas
+/// dos operaciones se implementan de forma explicita: el llamador escribe por la
+/// interfaz que posee el dato y la clase no expone un metodo ambiguo.
 /// </summary>
 public sealed class AlmacenDelPortal :
     IUnidadDeTrabajo,
@@ -171,7 +175,8 @@ public sealed class AlmacenDelPortal :
         }
     }
 
-    public Task<MarcaDeFichaje?> PorIdAsync(Guid id, CancellationToken ct = default)
+    /// <summary>La marca con ese id. Explicita: INoticiasAlmacen declara otra con la misma firma.</summary>
+    Task<MarcaDeFichaje?> IMarcasDeFichaje.PorIdAsync(Guid id, CancellationToken ct)
     {
         lock (_candado)
         {
@@ -221,7 +226,8 @@ public sealed class AlmacenDelPortal :
         }
     }
 
-    public Task<Noticia?> PorIdAsync(Guid id, CancellationToken ct = default)
+    /// <summary>La noticia con ese id. Explicita: IMarcasDeFichaje declara otra con la misma firma.</summary>
+    Task<Noticia?> INoticiasAlmacen.PorIdAsync(Guid id, CancellationToken ct)
     {
         lock (_candado)
         {
@@ -286,11 +292,25 @@ public sealed class AlmacenDelPortal :
         }
     }
 
+    /// <summary>
+    /// Una categoria a null no se guarda como fila: la ausencia de categoria es
+    /// el estado por defecto y no hay nada que conservar de ella (FR-010).
+    /// </summary>
     public Task GuardarAsync(CategoriaDelTrabajador categoria, CancellationToken ct = default)
     {
         lock (_candado)
         {
             var indice = _categorias.FindIndex(c => c.Empleado == categoria.Empleado);
+            if (categoria.Categoria is null)
+            {
+                if (indice >= 0)
+                {
+                    _categorias.RemoveAt(indice);
+                }
+
+                return Task.CompletedTask;
+            }
+
             if (indice >= 0)
             {
                 _categorias[indice] = categoria;
