@@ -1,0 +1,8 @@
+# RESIDUO — este NO es el flujo de CI del proyecto.
+#
+# Lo creo un push del Integrator con una ruta mal formada (un caracter invisible
+# antes del punto inicial). El flujo real, el unico que la CI ejecuta, es
+# .github/workflows/ci.yml en la raiz del repositorio.
+#
+# La herramienta de push no dispone de operacion de borrado, asi que el fichero
+# se deja marcado para que ningun rol lo confunda con la configuracion de CI.
