@@ -1,9 +1,8 @@
 ## Document Control
 - **Phase:** Elaboration
-- **Status:** Baseline de arquitectura de Elaboración iteración 1 — las cinco vistas 4+1 están dibujadas, los mecanismos de diseño están resueltos a capacidad, propiedad y paquete anclado, y las interfaces llevan sus operaciones
+- **Status:** Baseline de arquitectura de Elaboración iteración 2 — las cinco vistas 4+1 están dibujadas, los mecanismos de diseño están resueltos a capacidad, propiedad y paquete anclado, las interfaces llevan sus operaciones y la frontera de identidad tiene decisión escrita (ADR-007)
 - **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
-- **Base:** baseline de Elaboración, no candidata. El despiece en subsistemas y las cinco decisiones estructurales se conservan de Inception; lo que cambia es la resolución de los mecanismos de abstracto a concreto, la firma de las cinco interfaces, la vista de implementación y la vista de datos con los tipos de auditoría
-
+- **Base:** baseline de Elaboración, no candidata. El despiece en subsistemas y las cinco decisiones de Inception se conservan; lo que cambia es la resolución de los mecanismos de abstracto a concreto, la firma de las cinco interfaces, la vista de implementación, la vista de datos con los tipos de auditoría, y ADR-007 sobre la frontera de identidad
 ## Architectural Representation
 Las vistas se cortan del modelo como rebanadas sobre los elementos de impacto amplio. En Elaboration las cinco están dibujadas: la de casos de uso valida las otras cuatro, y ninguna vista queda en prosa.
 
