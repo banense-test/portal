@@ -6,6 +6,10 @@
 - **Cobertura:** los cinco criterios de aceptación y los tres requisitos no funcionales tienen caso con arista `Tests`; siete ideas de riesgo alto o medio no tienen caso y constan bajo `### Coverage Gaps`
 - **Veredicto de la iteración:** la arquitectura no se sostiene. El nivel de permiso se resuelve desde una cabecera que el cliente escribe (`Issue #4`, blocker) y la familia de AC-005 no es ejecutable porque su punto de costura no existe (`Issue #5`)
 ## Test Scope
+[OMITTED: Test Plan — disparador §5.2 no cumplido. La condición es entrega formal, auditoría regulatoria o reporte contractual de pruebas, y ninguna se cumple: NFR-003 exige trazabilidad de auditoría de las acciones del portal, no del proceso de prueba. El alcance de prueba de la iteración lo fija el Iteration Plan (ítems 15 a 17) y el resultado lo informa el Test Evaluation Summary, que es CORE]
+
+### Coverage Gaps
+
 **Ninguna idea de riesgo alto o medio queda sin caso.** Las siete que este documento enumeraba como hueco se han acuñado en la pasada de esta iteración y cada una lleva ahora su `TC-NNN`, su precondición, su dato, su resultado esperado y su punto de observación en `### Siete casos que cierran los huecos de cobertura`:
 
 | Hueco que era | Caso que lo cierra | Requisito que ataca | Riesgo |
@@ -20,7 +24,8 @@
 
 **Ninguno de los siete se convierte en requisito nuevo.** Los siete atacan requisitos ya declarados y ninguno pide un comportamiento que el alcance no tenga: un caso que los cubre no añade alcance, comprueba el declarado.
 
-**Lo que un caso no arregla.** De los siete, tres dependen de `COMP-005` —que no está en el árbol entregado— y dos de la cola de reintento, que no tiene punto de costura (`Issue #5`). Acuñar el caso cierra el hueco de cobertura, no el hueco de ejecución: mientras la pieza falte, el caso está diseñado y bloqueado, con la pieza y su dueño nombrados en su fila.
+**Lo que un caso no arregla.** De los siete, tres dependen de `COMP-005` —que no está en el árbol entregado— y dos de la cola de reintento, que no tiene punto de costura (`Issue #5`). Acuñar el caso cierra el hueco de cobertura, no el de ejecución: mientras la pieza falte, el caso está diseñado y bloqueado, con la pieza y su dueño nombrados en su fila.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
