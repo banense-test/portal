@@ -3495,6 +3495,7 @@ package "2 · Componentes - se usan, no se reinventan" {
   class "CascadaDeNavegacion" as CAS {
     barra superior con usuario y salir
     barra lateral con seccion RRHH condicionada
+    cuatro estados de sesion en el layout
   }
   class "TarjetaFichaje" as TAR {
     un solo boton, texto y color por estado
@@ -3520,6 +3521,8 @@ package "3 · Estados obligatorios - la lista que se verifica" {
   class "Sin datos por causa de red" as S4
   class "Sin datos por ausencia real" as S5
   class "Sin permiso" as S6
+  class "Sesion caducada y reautenticando" as S7
+  class "Escritura perdida por la caducidad" as S8
 }
 
 PAL --> CAS
@@ -3539,6 +3542,8 @@ FIC --> S5
 VAC --> S4
 VAC --> S5
 S3 --> S6
+CAS --> S7
+CAS --> S8
 
 note right of S4
   Los dos estados vacios no comparten texto ni
@@ -3559,6 +3564,14 @@ note bottom of S6
   page model. Ocultar el enlace es la mitad de la
   guarda, nunca la guarda entera (SS-F-02).
 end note
+
+note bottom of S7
+  Los dos estados de sesion viven en el layout, una
+  sola vez. Una pagina que dibuje su propio mensaje
+  de sesion caducada es el defecto tipico de esta
+  capa: el actor ve dos avisos distintos para el
+  mismo hecho.
+end note
 @enduml
 ```
 
@@ -3573,6 +3586,9 @@ end note
 | Terminología fija | Entrada, salida, fichaje, destacada, despublicada, categoría del trabajador, extensión. Un sinónimo nuevo por pantalla rompe la consistencia y la documentación del Technical Writer | CON-023, SS-U-02 |
 | Texto que no promete lo que la regla no da | El texto del diseño se reescribe cuando afirma un comportamiento que la regla declarada no tiene; el diseño conserva su autoridad sobre forma, color, orden y rótulo | SS-U-14, CON-019 |
 | Accesibilidad: cuatro propiedades, sin estándar formal | Contraste AA, foco visible, objetivos de al menos 40 px y operación solo con teclado. Esas cuatro y ninguna más: la revisión de la capa visual no abre hallazgos por criterios de un nivel de conformidad que el stakeholder no declaró | SS-U-15, CON-011 |
+| Caducidad de sesión en el layout, una sola vez | El aviso de reautenticación, el reintento en curso, la escritura perdida y el sin permiso se dibujan en la cascada de navegación y no en cada página. La pérdida de una escritura a medio enviar se dice con su propio texto y no se disfraza de error de red | CON-004, SS-F-01, SS-F-02, FR-011, FR-012 |
+
+**La caducidad de sesión tiene dos desenlaces y la capa visual los distingue.** Cuando la sesión OIDC caduca, el portal redirige al proveedor y devuelve al actor a la misma página. Lo único que sobrevive a esa ida y vuelta es la pulsación del fichaje, porque `FR-011` guarda su clave y su instante en `localStorage`. El texto de una noticia a medio enviar no sobrevive: `FR-012` excluye la caché de cliente y limita lo guardado a la pulsación del fichaje. Son dos estados con textos distintos y la diferencia es alcance declarado, no un descuido — un actor que lea el mismo mensaje en los dos casos creerá que perdió la noticia por un fallo del portal.
 
 **Las dos reglas de consistencia que el Implementer más rompe.** La primera es dibujar el banner vacío cuando no hay destacada: se lee como un fallo de carga, no como «no hay ninguna». La segunda es reutilizar el mismo texto para el directorio sin red y el directorio sin coincidencias: `SS-U-13` existe porque esa fusión hace fallar `AC-003` por una razón que no está en la pantalla.
 
