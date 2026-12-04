@@ -332,6 +332,7 @@ El análisis de impacto es obligatorio antes de aprobar, y tiene cuatro partes q
 6. **Ejecutor nombrable.** No se aprueba nada sin un rol que lo ejecute, derivado del propietario del artefacto destino en el Development Case § Roles and Ownership. Sin ejecutor, `cr:deferred-next-iteration` con el motivo.
 7. **Aprobado a mitad de iteración.** Entra en la iteración siguiente, salvo que su prioridad sea `critical` o `high`.
 8. **Trabajo de otra fase.** Si el cambio es trabajo que el proceso ejecuta en una fase posterior, se abre de todos modos con su rol dueño, y el cuerpo nombra la fase en que se ejecuta. Ni un plan ni un CR adelantan trabajo que el proceso no corre en esta fase.
+9. **Una corrección, un registro.** Si un hallazgo de revisión y una CR describen la misma corrección sobre el mismo artefacto, con el mismo ejecutor y la misma condición de cierre, no se abre una segunda issue: la corrección se ejecuta bajo la CR existente y el hallazgo es su medida de verificación. Un segundo registro del mismo defecto obliga a dos roles a comprobar dos veces lo que se cierra una vez.
 
 ### La clasificación de impacto, y por qué no se decide por gravedad
 
@@ -380,7 +381,7 @@ end note
 @enduml
 ```
 
-**La segunda rama es la que decide el caso de esta iteración.** Un mecanismo **ausente** es `impact:architectural` aunque la corrección sea pequeña, porque quién lo construye y dónde vive es una decisión que nadie ha tomado. Un mecanismo **presente cuyo comportamiento no cumple una decisión ya tomada** es `impact:local`, porque no hay nada que decidir: hay algo que implementar. Las cuatro CR aprobadas de este turno son del segundo tipo, y cada una deja escrita la razón en su cuerpo para que la clasificación se pueda auditar.
+**La segunda rama es la que separa las dos clases de defecto que este proyecto produce.** Un mecanismo **ausente** es `impact:architectural` aunque la corrección sea pequeña, porque quién lo construye y dónde vive es una decisión que nadie ha tomado. Un mecanismo **presente cuyo comportamiento no cumple una decisión ya tomada** es `impact:local`, porque no hay nada que decidir: hay algo que implementar.
 
 ### El análisis de impacto de las cinco CR de esta iteración
 
@@ -400,6 +401,14 @@ Las cinco comparten dos propiedades que conviene leer juntas, porque son las que
 **Por qué cuatro CR comparten `priority:high`.** La prioridad se asigna por urgencia y las cuatro tienen la misma urgencia por una razón verificable y no por comodidad: cada una bloquea un criterio de salida de esta iteración. #3 sostiene la evidencia de ejecución (E2), #5 bloquea cuatro casos de AC-005 y con ellos el recorrido completo de UC-001 (E1), #6 deja sin cubrir la mitad de acotación del histórico (E1), #7 deja el rastro de NFR-003 con un actor que no existe (E6). Con prioridad `high`, ninguna se difiere a la iteración siguiente.
 
 **Por qué la fila de #4 nombra dos roles distintos y no es una contradicción con la guarda.** El rol ejecutor de la corrección no se nombra hasta que el dictamen conste — eso es lo que la guarda exige. Lo que sí se nombra es el dueño del paso que toca ahora, que es el dictamen, y sin esa etiqueta el Architect no encontraría la CR al filtrar por su rol. Son dos atributos del ciclo de vida en dos momentos distintos, y el ledger los publica por separado en lugar de forzar uno solo que mentiría sobre uno de los dos.
+
+### Dónde consta el análisis de cada CR
+
+**Aquí consta la regla; el análisis aplicado consta en el cuerpo de la issue.** Las cuatro partes se escriben en la issue en el momento del triaje y se acumulan ahí sin reescribirse —es el único sitio donde la reproducción, el impacto y la razón del veredicto caben juntos—, y el valor machine-filtrable de cada eje es su etiqueta: `severity:*`, `priority:*`, `nature:*`, `impact:*` y `assigned:<rol>`.
+
+**Qué se evita con esa separación, y por qué es deliberado.** Una tabla que enumere las CR de la iteración con su disposición es una fotografía del estado que las issues ya guardan y que cambia con cada transición: envejece entre dos turnos y después contradice al registro que resume. La sección que este documento publica con cifras es la de «Decisions and Status», y solo las que siguen abiertas; lo que el análisis de impacto debe a un auditor es **la regla con la que se decidió**, que es la de arriba, y el cuerpo de cada issue lleva la regla aplicada a ese cambio concreto.
+
+**Lo que sí se puede comprobar aquí, y se comprueba cada vez que se lee:** que ninguna CR lleve `cr:approved` sin las cuatro partes en su cuerpo, sin `assigned:<rol>` y —si lleva `impact:architectural`— sin `architect:concurs`.
 
 ## Decisions and Status
 **Siete Change Request abiertas.** Esta tabla es la única lista de trabajo pendiente por cambio: una fila por issue abierta que sea un CR, con el rol dueño de su ejecución. El estado vivo de cada una —etiquetas, cuerpo y comentarios— está en su issue; aquí consta solo lo que el rol necesita para encontrar su trabajo.
