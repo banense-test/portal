@@ -3525,6 +3525,74 @@ end note
 
 **La corrección de un fichaje y el instante que recibe.** `CorregirAsync` recibe `HoraLocal` como `TimeOnly` y `FechaLocal` como `DateOnly`, no un instante. Es deliberado: RRHH escribe «las 16:52 del 18 de junio», no un punto absoluto en el tiempo, y el servicio compone esos dos valores contra `TimeZoneInfo` en un solo sitio. Si recibiera un `DateTimeOffset` construido por el navegador, la ambigüedad de la hora repetida de octubre entraría por la puerta de la corrección después de haberla cerrado en la del fichaje.
 
+### El puerto INT-011 y las tres restricciones que lo originan
+
+`INT-011` es la frontera que hace verificable que el portal no tiene copia local del empleado. Tres restricciones declaradas lo originan, y ninguna es redundante: cada una obliga una propiedad distinta de su firma.
+
+```plantuml
+@startuml
+title Derivacion del puerto INT-011 - que restriccion declarada obliga que propiedad de su firma
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F5F5F5
+skinparam interfaceBackgroundColor #EAF3F8
+skinparam noteBackgroundColor #FFFBE6
+
+package "Restricciones declaradas que lo originan" {
+  class "CON-006\nAD es el sistema de registro de\npuesto, departamento, oficina,\nemail y extension; Keycloak no\nes un directorio que consultar" as C6
+  class "CON-012\nel dato del empleado se lee de AD\nbajo demanda y nunca se copia:\nel portal guarda solo\nid de AD a categoria" as C12
+  class "CON-013\neste proyecto ni administra\nni escribe en Active Directory" as C13
+}
+
+interface "INT-011 IAtributosDeDirectorio\n«Portal.Directory, unico modulo que\nnombra un atributo de AD»" as P {
+  + LeerAsync(empleados : IReadOnlyCollection<IdDeAd>, ct) : Task<IReadOnlyList<AtributosDeAd>>
+  + BuscarAsync(criterio : CriterioDeBusqueda, ct) : Task<IReadOnlyList<AtributosDeAd>>
+}
+
+class "AtributosDeAd\ntipos crudos con sus huecos" as A
+class "CLS-021 FichaDeEmpleado\nproyeccion de AD mas la categoria" as F
+class "CLS-017 ProyectorDeFichas\nquien compone la ficha" as PROY
+
+C6 --> P : se lee de AD por LDAP\ny de ningun otro sitio
+C12 --> P : devuelve atributos y no fichas,\nasi que no hay tabla de empleados
+C13 --> P : dos operaciones de lectura\ny ninguna de escritura
+
+P --> A : entrega
+A --> PROY : entra
+PROY --> F : produce
+F ..> P : no vuelve: la categoria\nla une CLS-016, no el puerto
+
+note right of P
+  Las tres derivaciones sostienen una sola
+  propiedad verificable: el portal no tiene
+  tabla de empleados y ninguna operacion
+  escribe en AD. Si el puerto devolviera
+  fichas, tendria que leer la base del portal
+  y CON-012 dejaria de ser cierta.
+end note
+
+note bottom of C12
+  Es la razon por la que este puerto existe y
+  no una consulta LDAP directa desde el
+  servicio: lo que se puede sustituir en la
+  prueba es el puerto, y lo que no se puede
+  copiar es su resultado.
+end note
+@enduml
+```
+
+| Restricción que lo origina | Qué obliga en la firma de `INT-011` | Cómo se verifica |
+|---|---|---|
+| `CON-006` | El puerto se declara en `Portal.Directory`, el único módulo que referencia el paquete LDAP y que nombra un atributo de AD. Keycloak no aparece en ninguna ruta de lectura del directorio | Ningún otro módulo referencia el paquete LDAP; el directorio no consulta el emisor de identidad |
+| `CON-012` | Devuelve `AtributosDeAd` y no `FichaDeEmpleado`: entrega lo que AD tiene, con sus huecos, y la ficha la compone `CLS-017` con la categoría que solo el portal posee | El esquema no tiene tabla de empleados: cinco tablas, y ninguna guarda nombre, puesto, departamento, oficina, email ni extensión |
+| `CON-013` | Dos operaciones de lectura y ninguna de escritura: no hay `GuardarAsync` ni equivalente, ni en el puerto ni en su adaptador `CLS-019` | La superficie del puerto no tiene operación que escriba; `CON-013` no necesita una comprobación de código porque no existe el método |
+
+**Por qué las tres y no solo la primera.** `CON-006` fija de dónde se lee; por sí sola admitiría una copia local alimentada desde AD. `CON-012` prohíbe la copia, y es la que obliga a que el puerto devuelva atributos y no fichas: con fichas, el puerto tendría que leer la base del portal y dejaría de ser un adaptador para convertirse en un segundo servicio de directorio. `CON-013` acota la superficie a lectura, y es la que hace innecesario auditar el directorio.
+
+**Estas tres derivaciones son las tres aristas que la fila `INT-011` de la tabla de trazabilidad declara**, junto con su implementación en `src/Portal.Directory/IAtributosDeDirectorio.cs`. Quien recorra la traza para responder «¿qué elemento hace verificable que no hay copia local del empleado?» encuentra el puerto por las tres.
+
 ## Boundary Classes and Navigation Map
 Las clases frontera del portal, la guarda de cada transición y los flujos de interacción de los casos de uso que el Use-Case Model declara arquitectónicamente significativos, más el editorial, que es donde vive el rastro de `NFR-003`. Cada destino y cada transición traza a un paso de un caso de uso; ningún destino existe porque una intranet «lo suele tener». Los patrones de interfaz de esta sección son el contrato que el Designer detalla, el Implementer construye y el Technical Writer documenta.
 
