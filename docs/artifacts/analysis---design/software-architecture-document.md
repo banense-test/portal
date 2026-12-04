@@ -1131,16 +1131,6 @@ end note
 
 **Una vista de despliegue que pusiera Keycloak en un nodo en la nube contradiría CON-005.** Este diagrama lo sitúa expresamente dentro del parque interno, junto a AD, porque es el proveedor de identidad interno de la empresa y el login no puede depender de una línea a internet que el alcance no menciona.
 
-### Prerrequisitos del despliegue, quién los cumple y con qué decisión
-
-| Prerrequisito | Decisión que lo fija | Quién lo cumple | Qué obliga al portal |
-|---|---|---|---|
-| Tráfico del portal protegido en tránsito | HTTPS con certificado de servidor de la CA corporativa — decidido por el stakeholder y registrado en SS-F-07 | Infraestructura: emisión, renovación y despliegue del certificado (CON-017) | Ninguna: el portal no gestiona el certificado, igual que no opera el parque |
-| Nombre de host del portal resoluble en la red interna | Se deriva de la misma decisión y del acceso solo interno (CON-010) | Infraestructura, al desplegar | El `redirect_uri` del cliente OIDC se registra contra ese nombre: es un valor de configuración, nunca de código (CON-014) |
-| Cliente OIDC y conexión LDAP del entorno real | CON-004 y CON-006 lo dejan fuera del proyecto; CON-014 obliga a construir contra sustitutos | Infraestructura pone los valores reales en el despliegue; el equipo recibe el feedback de la validación humana antes de que cierre Elaboration (CON-015) | Nada contractual hoy: mientras tanto el equipo construye y prueba contra su emisor OIDC de prueba y su directorio de prueba |
-
-**Lo que esta vista no decide.** No fija el algoritmo de TLS, ni la longitud de clave, ni la política de renovación del certificado: son del parque que opera Infraestructura y ninguna restricción declarada los menciona. Tampoco convierte el certificado en un riesgo del proyecto (CON-016).
-
 ### Los valores de configuración del despliegue, y por qué ninguno está en el código
 
 El portal necesita siete valores para arrancar contra el entorno real, y los siete viven en configuración (SS-F-06, CON-014). Lo que esta vista declara es **qué claves existen y quién pone el valor**; el valor mismo lo pone Infraestructura en el despliegue.
@@ -1168,6 +1158,19 @@ Los valores de la tabla anterior no tienen valor por defecto, y el arranque fall
 **Por qué esto es una propiedad del despliegue y no un detalle de estilo.** Un portal que arranca sin emisor OIDC arranca sin mecanismo de identidad: es exactamente el estado del que salió el defecto de la frontera de identidad, donde el nivel privilegiado se resolvía desde una cabecera. Y un portal que arranca con un mapa de atributos por defecto funciona contra el directorio de prueba y devuelve fichas vacías contra el AD real, que es la forma que toma R004 cuando nadie la detecta. El fallo al arrancar pone las dos cosas delante de quien despliega, en el momento en que puede corregirlas, y no delante del empleado en la primera búsqueda.
 
 **Consecuencia para Infraestructura, que es quien pone los valores reales (CON-014).** El despliegue tiene que entregar las claves `Oidc:*` y `Ldap:*` completas antes de arrancar. La única excepción es el entorno del equipo, donde los valores apuntan a los sustitutos que el propio equipo controla: un emisor OIDC de prueba y un directorio de prueba con los atributos declarados, incluidas las entradas con puesto o extensión vacíos (SS-S-06, R001).
+
+### Nodos y qué despliega cada uno
+
+**Una vista de despliegue que pusiera Keycloak en un nodo en la nube contradiría CON-005.** Este diagrama lo sitúa expresamente dentro del parque interno, junto a AD, porque es el proveedor de identidad interno de la empresa y el login no puede depender de una línea a internet que el alcance no menciona.
+
+| Nodo | Quién lo opera | Qué despliega este proyecto | Qué NO despliega este proyecto |
+|---|---|---|---|
+| Puestos de trabajo (3 oficinas) | El empleado y RRHH, en Chrome y Edge actuales | Nada instalado: la aplicación es web | Ninguna app instalable, ningún service worker (SS-D-09) |
+| Servidor de aplicaciones, Windows Server | Equipo de Infraestructura (CON-017) | Un proceso con el artefacto publicado: `Portal.Web` y los seis módulos con sus dependencias, sobre el runtime .NET 10 | Nada de Keycloak ni de AD |
+| Servidor de base de datos | Equipo de Infraestructura | El esquema de PostgreSQL 18 y sus migraciones | Ninguna herramienta de backup: es de Infraestructura (CON-020) |
+| Servidor de identidad | Equipo de Infraestructura | **Nada.** El cliente OIDC ya está registrado y sus credenciales obran en el equipo (STK-003) | Ningún realm, ningún cliente, ningún hosting (CON-004) |
+| Controladores de dominio | Equipo de Infraestructura | **Nada** | Ninguna escritura ni extensión de esquema (CON-013) |
+| Proveedor SCM alojado | El equipo de desarrollo | Build y pruebas en la CI | Datos ni credenciales de producción; ningún despliegue (CON-008) |
 
 ## Implementation View
 Esta vista fija el número de módulos, su correspondencia uno a uno con los subsistemas y la dirección de las dependencias. `Portal.Web` lleva dos clases de flecha y no una: hacia `Portal.Contracts`, donde usa las interfaces; hacia los seis módulos restantes, que **solo registra** en `Program.cs` como raíz de composición de una solución con un único proceso (ADR-001). Ninguna otra línea de la capa visual usa un tipo de otro módulo.
