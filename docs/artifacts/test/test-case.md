@@ -871,6 +871,99 @@ end note
 
 La prueba corre sobre `feature/E1-R005` porque es el único árbol que porta el prototipo. `iteration/E1` no ha recibido ninguna fusión y `PR #1` sigue abierto con cambios pedidos: **lo que se ha ejecutado no es el incremento integrado, es la rama candidata**. La diferencia importa para quien lea este veredicto: un `success` sobre la rama candidata no dice nada sobre el árbol que la línea base congelaría, y `Issue #2` porta esa compuerta. Si la fusión cambia el árbol, la prueba se repite sobre `iteration/E1` y sus veredictos se re-emiten.
 
+### La falla que cada caso busca, y las que no se ven en pantalla
+
+El criterio de este catálogo es que un caso de prueba se diseña contra una falla concreta, no contra la confirmación de que el camino feliz funciona. Las de abajo son silenciosas: el sistema parece correcto en todas y el defecto solo aparece contando filas, comparando dos instantes, leyendo la configuración del validador o leyendo dos pantallas juntas. Dos de ellas son las que fallan hoy.
+
+```plantuml
+@startuml
+title Cobertura adversarial - las fallas silenciosas que este catalogo existe para demostrar, y el caso que las demuestra
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam classBackgroundColor #F5F5F5
+
+package "Fallas que no se ven en pantalla" {
+  class "Una marca duplicada no se ve:\nla pantalla confirma una sola vez" as S1 <<silencio>>
+  class "Una hora de reconexion parece\nuna hora valida" as S2 <<silencio>>
+  class "Un hueco por techo agotado parece\nun dia sin fichar" as S3 <<silencio>>
+  class "Un directorio vacio y un AD caido\nse ven igual" as S4 <<silencio>>
+  class "Un registro de auditoria de mas\nno rompe ninguna pantalla" as S5 <<silencio>>
+  class "Un token ajeno se acepta:\nnadie mira la audiencia" as S6 <<silencio>>
+  class "PORTAL-RRHH y portal-rrhh\ndan el mismo nivel" as S7 <<silencio>>
+}
+
+package "Casos que las demuestran" {
+  class "TC-005 mismo POST repetido,\nuna sola marca" as C1
+  class "TC-004 reloj desviado,\nsello del clic conservado" as C2
+  class "TC-007 corte de mas de 5 min,\nninguna marca inventada" as C3
+  class "TC-016 AD sin respuesta contra\nTC-018 sin coincidencias" as C4
+  class "TC-009 el fichaje no escribe rastro\ncontra TC-027 la categoria si" as C5
+  class "TC-065 token valido de OTRO\ncliente del realm -- FALLA" as C6
+  class "TC-060 claim que se parece\nal de RRHH -- FALLA" as C7
+}
+
+package "Y las que si se ven, pero se confirman por error" {
+  class "TC-023 rastro que falla sin\nrevertir la marca" as D1
+  class "TC-047 dos marcas de la hora\nrepetida de octubre" as D2
+  class "TC-019 nada cacheado en el cliente" as D3
+  class "TC-026 operacion de RRHH desde\nnivel de empleado" as D4
+  class "TC-058 atomicidad en las\ncuatro rutas restantes" as D5
+  class "TC-025 correccion sobre quien\nno existe en AD -- FALLA" as D6
+}
+
+S1 --> C1
+S2 --> C2
+S3 --> C3
+S4 --> C4
+S5 --> C5
+S6 --> C6
+S7 --> C7
+D1 --> S1 : atomicidad
+D2 --> S2 : ambiguedad
+D3 --> S4 : cache que disfraza
+D4 --> S5 : privilegio
+D5 --> S1 : la mitad que faltaba
+D6 --> S5 : un rastro sobre nadie
+
+note bottom of C4
+  Este par es una sola prueba en dos casos: si los dos
+  estados comparten texto o apariencia, el actor lee
+  «no hay companeros» cuando lo que ocurre es que AD
+  no responde (SS-U-13).
+end note
+
+note bottom of C5
+  El par va junto a proposito. Un molde unico de
+  auditoria hace fallar el primero o el segundo, y
+  ninguno de los dos falla en la pantalla (R006).
+  TC-058 cubre la mitad que TC-027 deja: la
+  atomicidad de las cuatro rutas restantes.
+end note
+
+note bottom of C6
+  La suite esta verde y el defecto dentro: no hay
+  ningun fixture que emita un token para otro cliente
+  del realm. El caso lo nombra; el fixture que lo
+  ejerce, ID-07, no esta construido.
+end note
+
+note bottom of C7
+  Igual que C6: verde por ausencia de fixture, no por
+  ausencia de defecto. ID-05 no esta construido, y
+  la comparacion laxa resuelve el nivel con solo
+  cambiar la capitalizacion.
+end note
+@enduml
+```
+
+**Tres de las nueve se confirman por error y son las que más cuesta ver.** `TC-026` y `TC-051` pasan comprobando que el dominio rechaza un nivel de empleado inyectado por la prueba: verifican que el guardián funciona, no que el nivel se haya obtenido legítimamente — eso lo miran `TC-057`, `TC-060` y `TC-065`, y dos de los tres fallan. `TC-058` y `TC-025` comprueban atomicidad y existencia sobre rutas donde el rastro se escribe igual: un registro de más no rompe ninguna pantalla.
+
+**Las dos fallas que la suite no ve, y por qué.** `TC-060` y `TC-065` tienen el caso escrito, el requisito citado y el resultado esperado declarado, y **cero fixtures que los ejerzan**. Una suite verde sobre un catálogo con dos casos que nadie puede correr no es evidencia de que el canal de identidad esté cerrado: es evidencia de que el catálogo nombra el hueco y la ejecución no lo ha llenado. Es la razón por la que este documento no declara ningún criterio de aceptación verificado.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
