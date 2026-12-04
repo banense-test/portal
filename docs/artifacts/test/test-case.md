@@ -508,6 +508,21 @@ Cada caso lleva su precondición, su dato, el resultado esperado con su criterio
 
 **Columnas del catálogo.** `Falla que busca` es la razón de existir del caso. `Observa en` es el punto de interfaz o artefacto donde el resultado es visible sin leer el código: `INT-NNN` para una frontera del Design Model, `CSV` para el fichero descargado, `BD` para una fila contada en la base de prueba, `UI` para lo que la página muestra.
 
+### Casos que eran ejecutables al diseñarse y no lo fueron al ejecutar
+
+La columna «Estado» de las tablas de arriba se escribió al diseñar el catálogo, contra el punto de costura que cada caso necesitaba. La ejecución encontró quince de esos casos sin prueba guionizada que los ejerciera: tenían el punto de costura pero nadie había escrito el guion, o el guion existe y no es alcanzable desde el proyecto de prueba. Su veredicto es **Blocked**, y no se computan como Pass por el hecho de que el punto de costura exista.
+
+| TC | Estado de diseño | Veredicto | Por qué |
+|---|---|---|---|
+| TC-003, TC-010, TC-021 | Ejecutable | Blocked | Requieren medición en el navegador; no hay banco de medida |
+| TC-004 | Ejecutable | Blocked | El sello del clic lo produce el script; solo se ha comprobado la conservación del instante en el dominio |
+| TC-014, TC-015, TC-046, TC-053, TC-056 | Ejecutable | Blocked | Recorridos de RRHH, exportación desde nivel empleado, reinicio y sesión caducada: sin guion y sin página |
+| TC-018, TC-019, TC-022 | Ejecutable | Blocked | Sus tres estados vacíos solo se distinguen en pantalla, y la capa visual no tiene prueba |
+| TC-027 | Ejecutable | Blocked | Necesita las cinco rutas auditadas ejecutadas; las tres de noticias no existen |
+| TC-054, TC-055 | Ejecutable | Blocked | Revisión de la capa visual y primer uso con persona |
+
+**Un punto de costura no es una prueba.** Que un caso fuera ejecutable al diseñarse significa que existía la frontera sobre la que observarlo, no que la observación se hubiera hecho. Confundir las dos cosas es lo que convierte un catálogo en una declaración de intenciones: la ejecución mide lo que se ejecutó.
+
 ## Test Data
 Los juegos de datos se construyen en los sustitutos y nunca contra los sistemas reales (`CON-014`). El directorio de prueba lleva los huecos desde la primera ejecución: es la única forma de que R001 se manifieste del lado del equipo antes de que aparezca con datos reales.
 
