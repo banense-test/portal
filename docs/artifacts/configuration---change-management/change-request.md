@@ -292,17 +292,80 @@ Las cinco comparten dos propiedades que conviene leer juntas, porque son las que
 **Por qué cuatro CR comparten `priority:high`.** La prioridad se asigna por urgencia y las cuatro tienen la misma urgencia por una razón verificable y no por comodidad: cada una bloquea un criterio de salida de esta iteración. #3 sostiene la evidencia de ejecución (E2), #5 bloquea cuatro casos de AC-005 y con ellos el recorrido completo de UC-001 (E1), #6 deja sin cubrir la mitad de acotación del histórico (E1), #7 deja el rastro de NFR-003 con un actor que no existe (E6). Con prioridad `high`, ninguna se difiere a la iteración siguiente.
 
 ## Decisions and Status
-**Ningún Change Request abierto.** Esta tabla es la única lista de trabajo pendiente por cambio: una fila por issue abierta, con el rol dueño de su ejecución.
+**Cinco Change Request abiertas.** Esta tabla es la única lista de trabajo pendiente por cambio: una fila por issue abierta, con el rol dueño de su ejecución. El estado vivo de cada una —etiquetas, cuerpo y comentarios— está en su issue; aquí consta solo lo que el rol necesita para encontrar su trabajo.
 
 | Issue | Artefacto § sección | Rol dueño | Cambio requerido |
 |---|---|---|---|
-| — | — | — | Ninguno |
+| #3 CI en verde sin ejecutar pruebas | `.github/workflows/ci.yml` — trabajo `Pruebas` | **Integrator** | El trabajo deja de informar de éxito cuando no ha ejecutado ninguna prueba: falla al no encontrar proyecto de prueba, o deja de declararse como evidencia de ejecución |
+| #5 reintento del fichaje sin punto de costura | `CLS-008` del Design Model · `src/Portal.Web/Pages/Fichajes.cshtml` · `tests/Portal.Tests/Portal.Tests.csproj` | **Implementer** | El mecanismo de reintento existe como unidad con enviador inyectable, el proyecto de prueba referencia al que la contiene, y se ejercen sin red real las tres situaciones: red cortada, POST repetido con la misma clave y techo de cinco minutos agotado |
+| #6 acotación por dueño solo en la capa visual | `SS-F-02` · `INT-002` · `src/Portal.Clockings/ServicioDeFichajes.cs` | **Implementer** | El servicio de dominio compara el sujeto de la sesión con el empleado del argumento en las dos operaciones de lectura de marcas |
+| #7 categoría del trabajador sin comprobar existencia en AD | `FR-010` · `NFR-003` · `CON-012` · `INT-004` · `CLS-016` | **Implementer** | La asignación consulta el directorio antes de escribir: un identificador que no resuelve a una persona se rechaza sin escribir ni la fila de categoría ni el registro de auditoría |
+| #4 identidad resuelta desde una cabecera que escribe el cliente | `CON-004` · `SS-F-02` · `NFR-003` · `CLS-009` · `CLS-010` · `INT-001` | **Software Architect — dictamen primero** | Registro del manejador OIDC contra el emisor, validación del token, lectura del claim de grupo y contrato de nivel de permiso cuando el token no trae el claim. El ejecutor de la corrección se nombra cuando el dictamen conste |
+
+**Lo que la tabla significa para quien la lee.** Las cuatro primeras filas son trabajo admitido que espera a su dueño en esta iteración. La quinta no es trabajo de corrección todavía: es un dictamen de arquitectura pendiente, y el cambio que describe no se ejecuta hasta que ese dictamen exista. Un rol que lea la quinta fila y empiece a implementar por su cuenta estaría re-decidie ndo arquitectura, que es lo que la guarda de la CCB existe para impedir.
+
+```plantuml
+@startuml
+title Workflow asignado por la CCB - que rol ejecuta que CR, sobre que artefacto y en que iteracion
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam componentBackgroundColor #F5F5F5
+
+package "Issue del SCM — el CR" {
+  component "#3 CI en verde sin pruebas\nseverity:major · priority:high" as I3
+  component "#4 identidad desde cabecera\nseverity:blocker · priority:critical" as I4
+  component "#5 reintento sin costura\nseverity:major · priority:high" as I5
+  component "#6 acotacion solo en la vista\nseverity:major · priority:high" as I6
+  component "#7 categoria sin comprobar AD\nseverity:major · priority:high" as I7
+}
+
+package "Rol ejecutor" {
+  component "Integrator" as INT
+  component "Implementer" as IMP
+  component "Software Architect\n(dictamen previo)" as ARQ
+}
+
+package "Artefacto destino" {
+  component ".github/workflows/ci.yml" as CI
+  component "Portal.Web +\nPortal.Tests" as WEB
+  component "Portal.Clockings" as CLO
+  component "Portal.Directory" as DIR
+  component "SAD — decision de identidad" as SAD
+}
+
+I3 --> INT
+INT --> CI
+I5 --> IMP
+IMP --> WEB
+I6 --> IMP
+IMP --> CLO
+I7 --> IMP
+IMP --> DIR
+I4 --> ARQ
+ARQ --> SAD
+
+note right of I4
+  Aparcado: needs-architect-review.
+  Sin ejecutor hasta que el dictamen
+  conste. El bloqueo es el mecanismo
+  ausente, no el defecto.
+end note
+note bottom of IMP
+  Un rol, tres CR: el propietario del
+  artefacto destino, leido del Development
+  Case y no elegido aqui.
+end note
+@enduml
+```
 
 ### Lo que el ledger no recoge, y por qué
 
-Un defecto que la revisión de hito registra sobre un artefacto sin etiquetar no es un Change Request y no se abre como issue. Se corrige reescribiendo la sección que lo nombra, y su clave, severidad, dueño y remedio son campos del ledger de hallazgos del Review Record. Este documento no replica ese ledger ni lo resume: nombra un cambio aquí solo cuando una issue del registro lo requiere.
+**Las dos issues que registran la compuerta del SCM no aparecen aquí.** No son peticiones de cambio: no piden modificar un artefacto ni un requisito, registran que la puerta de integración está en una posición concreta —que una revisión está pedida y que una etiqueta no se ha escrito—. Su dueño es el rol que las abrió, su estado es de él, y la CCB no tiene nada que decidir sobre ellas. Meterlas en esta tabla obligaría a un rol a leerlas como trabajo admitido y no lo son.
 
-Un cambio sobre contenido ya etiquetado sí entra por aquí. La primera etiqueta del proyecto se crea al cerrar Elaboration It-1, y desde ese momento un cambio sobre el baseline entra con su issue, su análisis de impacto y su rol dueño asignado.
+**Los hallazgos de la revisión no aparecen aquí.** Un defecto que la revisión de hito registra sobre un artefacto es un hallazgo: su clave, severidad, dueño y remedio viven en el Review Record, y su dueño lo corrige en el artefacto. Entra en este ledger solo cuando alguien lo registra como issue del SCM, y entonces entra como CR con su triaje.
 
 ### Cómo entra un cambio en este registro
 
@@ -313,30 +376,49 @@ title Admision de un cambio — el orden en que el CCM aplica las reglas
 skinparam ActivityBackgroundColor #F5F5F5
 skinparam ActivityDiamondBackgroundColor #FDF6E3
 skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
 
 start
 :Leer la issue y el artefacto que nombra;
-if (¿repite otra issue abierta\nsobre el mismo artefacto y el mismo cambio?) then (si)
-  :cr:rejected, cerrada;
-  note right: el pedido del stakeholder\nnunca es el duplicado
-elseif (¿el cambio ya esta en\nese contenido?) then (si)
-  :cr:complete, cerrada\ncitando artefacto y seccion;
-elseif (¿traza a un elemento\ndeclarado?) then (no)
-  :cr:rejected;\nsi es una adicion no declarada, se registra\ncomo [RECOMMENDATION — requires CR];
+if (¿lleva el titulo Stakeholder rework?) then (si)
+  :Aprobada siempre: es la orden del
+  stakeholder. Nunca se difiere ni se rechaza;
+elseif (¿repite otra issue abierta?) then (si)
+  :cr:rejected, cerrada con el numero
+  de la original en el cuerpo;
+elseif (¿el cambio ya esta en el artefacto?) then (si)
+  :cr:complete, cerrada citando
+  artefacto y seccion;
+elseif (¿traza a un elemento declarado?) then (no)
+  :cr:rejected; si es una adicion no declarada,
+  [RECOMMENDATION — requires CR] en el artefacto;
 else (si)
-  :Analisis de impacto en sus cuatro partes:
-  elementos afectados, coste en las dos monedas,
-  iteracion por nombre, dictamen de arquitectura
-  cuando el cambio la toca;
-  :Prioridad asignada por el CCM, por urgencia;
-  :cr:approved + assigned:<rol-kebab>;
+  :Analisis de impacto en sus cuatro partes;
+  :Prioridad asignada por urgencia;
+  if (¿impact:architectural y sin dictamen?) then (si)
+    :needs-architect-review — aparcada,
+    sin ejecutor, sin aprobar;
+  else (no)
+    :Nombrar el ejecutor desde el Development Case;
+    if (¿hay ejecutor derivable?) then (si)
+      :cr:approved + assigned:<rol>;
+    else (no)
+      :cr:deferred-next-iteration con el motivo;
+    endif
+  endif
 endif
 stop
 
 note bottom
-  Aprobado a mitad de iteracion entra en la
-  SIGUIENTE, salvo priority:critical o priority:high.
+  Aprobar a mitad de iteracion entra en la
+  SIGUIENTE, salvo priority:critical o high.
 end note
 @enduml
 ```
+
+### Por qué ninguna CR se ha cerrado en este turno
+
+El cierre de una CR de código no se verifica leyendo el código: `SS-R-09` prohíbe exactamente esa sustitución. Se verifica contra el PR enlazado fusionado. La lectura del tracker devuelve **un solo pull request abierto y ninguno fusionado**, de modo que ninguna de las cuatro aprobadas tiene implementación que verificar. Las cuatro siguen en `cr:approved` y se reexaminan en la revisión de la iteración siguiente.
+
+Esto no es una omisión del ledger: es el estado correcto de una ronda en la que la CCB acaba de admitir el trabajo. Un ledger que cerrase las CR al aprobarlas daría por corregido lo que nadie ha corregido.
 
