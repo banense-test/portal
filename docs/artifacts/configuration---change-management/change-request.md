@@ -308,56 +308,6 @@ Las cinco comparten dos propiedades que conviene leer juntas, porque son las que
 
 **Los hallazgos de la revisión no aparecen aquí.** Un defecto que la revisión de hito registra sobre un artefacto es un hallazgo: su clave, severidad, dueño y remedio viven en el Review Record, y su dueño lo corrige en el artefacto. Entra en este ledger solo cuando alguien lo registra como issue del SCM, y entonces entra como CR con su triaje.
 
-### Cómo entra un cambio en este registro
-
-```plantuml
-@startuml
-title Admision de un cambio — el orden en que el CCM aplica las reglas
-
-skinparam ActivityBackgroundColor #F5F5F5
-skinparam ActivityDiamondBackgroundColor #FDF6E3
-skinparam shadowing false
-skinparam noteBackgroundColor #FFFBE6
-
-start
-:Leer la issue y el artefacto que nombra;
-if (¿lleva el titulo Stakeholder rework?) then (si)
-  :Aprobada siempre: es la orden del
-  stakeholder. Nunca se difiere ni se rechaza;
-elseif (¿repite otra issue abierta?) then (si)
-  :cr:rejected, cerrada con el numero
-  de la original en el cuerpo;
-elseif (¿el cambio ya esta en el artefacto?) then (si)
-  :cr:complete, cerrada citando
-  artefacto y seccion;
-elseif (¿traza a un elemento declarado?) then (no)
-  :cr:rejected; si es una adicion no declarada,
-  [RECOMMENDATION - requires CR] en el artefacto;
-else (si)
-  :Analisis de impacto en sus cuatro partes;
-  :Prioridad asignada por urgencia, nunca por severidad;
-  if (¿impact:architectural y sin dictamen?) then (si)
-    :needs-architect-review + assigned al
-    dueno del artefacto destino;
-    :NO se aprueba;
-  else (no)
-    :Nombrar el ejecutor desde el Development Case;
-    if (¿hay ejecutor derivable?) then (si)
-      :cr:approved + assigned:<rol>;
-      note right
-        Aprobar a mitad de iteracion entra
-        en la SIGUIENTE, salvo que la
-        prioridad sea critical o high.
-      end note
-    else (no)
-      :cr:deferred-next-iteration con el motivo;
-    endif
-  endif
-endif
-stop
-@enduml
-```
-
 ### Por qué ninguna CR se ha cerrado en este turno
 
 El cierre de una CR de código no se verifica leyendo el código: `SS-R-09` prohíbe exactamente esa sustitución. Se verifica contra el PR enlazado fusionado. La lectura del tracker devuelve **un solo pull request abierto y ninguno fusionado**, de modo que ninguna de las cuatro aprobadas tiene implementación que verificar. Las cuatro siguen en `cr:approved` y se reexaminan en la revisión de la iteración siguiente.
