@@ -5,29 +5,40 @@
 - **Actual del que se pronostica:** Elaboration iteración 1 — 96 735 222 tokens y 2:23:15 de trabajo de agente, con 12:06:51 de cola del stakeholder, reportados aparte y nunca sumados
 
 ## Iteration Objectives
-**Iteración que este plan gobierna: Elaboration, iteración 1.** En Elaboration el incremento verificable es **la arquitectura ejecutándose contra los sustitutos, sosteniendo los tres casos de uso arquitectónicamente significativos y con la prueba ejecutada en la CI**. No es un incremento funcional completo: los diez casos de uso quedan especificados, y los que se ejecutan son UC-001, UC-003 y UC-009, que son los que deciden la estructura.
+**Iteración que este plan gobierna: Elaboration, iteración 2 — la última que la fase tiene planificada.** En Elaboration el incremento verificable es **la arquitectura ejecutándose contra los sustitutos, sosteniendo los tres casos de uso arquitectónicamente significativos y con la prueba ejecutada en la CI**. Elaboration It-1 especificó los diez casos de uso y no ejecutó ninguno: la fase cerró esa iteración con la prueba bloqueada y el veredicto «LCA: se requiere iteración». **Esta iteración existe para producir ese incremento, no para ampliarlo.**
 
 Los objetivos, en el orden en que se persiguen:
 
 | # | Objetivo | Por qué en esta iteración y no después |
 |---|---|---|
-| O1 | Que la arquitectura **se ejecute** contra los sustitutos y sostenga UC-001, UC-003 y UC-009, con su prueba corriendo en la CI del proyecto | Es la diferencia entre una arquitectura candidata y una arquitectura probada, y es el propósito entero de Elaboration. Una arquitectura que sólo se describe no retira ningún riesgo |
-| O2 | Poner en pie el arnés de prueba —emisor OIDC de prueba, directorio de prueba con huecos y un proyecto de prueba por subsistema que la CI ejecute— antes de que el Tester intente nada | Sin arnés, la prueba se declara bloqueada y el incremento no es verificable. Es R009 y se evita aquí o no se evita |
-| O3 | Ejercer los cuatro riesgos Significant contra un escenario, sin confundir «ejercido» con «retirado» | Elaboration es donde los riesgos se convierten en hechos conocidos. Ejercer no retira: la causa de R003, R004 y R005 la fija una restricción declarada que el equipo no cambia |
-| O4 | Cerrar el rework que el hito LCO dejó abierto sobre dos artefactos del baseline: el recuento de rutas auditadas del Software Architecture Document y el recuento del ledger del Test Evaluation Summary | Los dos son Minor y los dos los lee un rol para construir o para dimensionar la prueba. Corregirlos cuesta una línea; dejarlos abiertos los convierte en Major al cierre de la fase |
-| O5 | Especificar los diez casos de uso y fijar en el Design Model las dos formas de auditoría y la representación del instante sin ambigüedad | Es el trabajo que **retira** R006 y R007 —su causa era la ausencia de esa decisión— y sin él la prueba de las cinco rutas auditadas no tiene contra qué escribir sus casos |
-| O6 | Establecer la línea base de arquitectura como primera etiqueta del proyecto | Inception no tuvo ninguna. Una fase que produce arquitectura ejecutable y no la etiqueta deja a Construction sin punto de partida reproducible |
+| O1 | Cerrar el ledger entero de Elaboration It-1 — nueve Major y diez Minor — con el dictamen de arquitectura primero | El stakeholder ordenó corregir todo antes de volver a pedir el paso a otra fase. No es una preferencia de orden: mientras el nivel de permiso se resuelva desde una cabecera que escribe el cliente, ninguna observación sobre las cinco rutas auditadas de NFR-003 significa nada |
+| O2 | Poner en pie el arnés —proyecto de prueba que la CI ejecute, emisor OIDC de prueba y directorio de prueba con huecos— **en paralelo con la corrección de código y no detrás de su puerta de revisión** | Es la corrección de fondo del fracaso de It-1. El arnés colgaba del gate de código, y una revisión con cambios solicitados lo dejó sin levantar. Es R009 y se evita aquí o no se evita en la fase |
+| O3 | Que la arquitectura **se ejecute** contra los sustitutos y sostenga UC-001, UC-003 y UC-009, con la prueba corriendo en la CI del proyecto | Es el criterio que define la fase y el único que convierte una arquitectura candidata en una arquitectura probada. Sigue siendo la diferencia que It-1 no cruzó |
+| O4 | Ejercer los cuatro riesgos Significant contra un escenario, sin confundir «ejercido» con «retirado» | Los cuatro se quedaron en previsión porque ningún escenario corrió. Ejercer no retira: la causa de R003, R004 y R005 la fija una restricción declarada que el equipo no cambia |
+| O5 | Establecer la línea base de arquitectura como primera etiqueta del proyecto | Depende de la integración y por eso no se escribió en It-1. Una fase que produce arquitectura ejecutable y no la etiqueta deja a Construction sin punto de partida reproducible |
+| O6 | Someter la sanción de LCA una sola vez, con el ledger entero dentro de la pregunta | Es el criterio LCA-6 y la transición que cierra la fase. Pedirla con Major abiertos es lo que ya ocurrió dos veces en Inception y una en esta fase |
 
-**Lo que esta iteración NO hace, y por qué.** No implementa los casos de uso de noticias, directorio ni la exportación: su implementación es de Construction y adelantarla sería ejecutar fuera de fase. No mide NFR-001 contra sus umbrales —eso es el criterio de salida de IOC— aunque la prueba de arquitectura deje la ruta de fichar medida de forma que la medición tenga donde apoyarse. No verifica AC-002 ni AC-004 con un empleado real. No añade alcance ni fija un presupuesto de tokens (CON-009 lo prohíbe al equipo). No declara cumplido ningún hito: el de esta iteración es una revisión de iteración, y la sanción de LCA se pide en Elaboration It-2.
+**Lo que esta iteración NO hace, y por qué.** No implementa ningún caso de uso de Construction: UC-010 se adelantó en It-1 y está registrado como `Implementation Model#F9`; adelantar más sería repetir el defecto. No mide NFR-001 contra sus umbrales —eso es criterio de salida de IOC—. No verifica AC-002 ni AC-004 con un empleado real. No añade alcance ni fija un presupuesto de tokens (CON-009 lo prohíbe al equipo). Y no abre superficie nueva: **la iteración cierra lo abierto y no produce documento nuevo salvo el que la corrección exige**, porque el coste de este sistema escala con la superficie viva que cada rol relee.
 
-**Los dos Minor que hereda, con su dueño y su orden.** Se corrigen en el turno siguiente de su dueño, `SAD#F1` primero porque lo lee quien dimensiona la cobertura de rastro, y el segundo después porque nadie lo lee para construir. Ninguno reabre el hito LCO ni exige volver a sancionar la fase.
+**El ledger que esta iteración cierra, con su dueño y su ítem.** Diecinueve claves y cinco Change Request. Las tres claves del Project Manager ya están corregidas en el turno en que se emitieron; las demás entran como trabajo de esta iteración, Major y Minor por igual, porque el stakeholder ordenó las dos severidades.
 
-| Clave | Severidad | Artefacto | Dueño | Qué la cierra | Ítem de este plan |
-|---|---|---|---|---|---|
-| `Software Architecture Document#F1` (lente de gestión) | Minor | Software Architecture Document | Software Architect | La fila «Atomicidad de acción y rastro» enumera las cinco rutas de NFR-003 y concuerda con el párrafo vecino; ninguna celda del documento cuenta rutas o elementos sin coincidir con el requisito que la sostiene | 5 |
-| `Test Evaluation Summary#F2` (lente técnica) | Minor | Test Evaluation Summary | Test Manager | El documento deja de contar los hallazgos del ledger y de relatar sus propias ediciones, conservando la propiedad que esas secciones enuncian | 14 |
+| Clave | Sev. | Dueño | Qué la cierra | Ítem |
+|---|---|---|---|---|
+| `Implementation Model#F3` · CR #4 | Major | Software Architect · Implementer | El dictamen de identidad y, tras él, el nivel de permiso resuelto desde el token validado | 1 · 3 |
+| `Use-Case Model#F2` | Major | System Analyst | Las nueve aristas `Realizes` de COMP-005 y COMP-006 contrastadas contra el contrato vigente | 7 |
+| `Design Model#F1` | Major | Designer | `CON-006` y `CON-012` registrados hacia `INT-011` | 8 |
+| `Implementation Model#F1` (técnica) | Major | Integrator | El incremento integrado y la rama de integración con ejecución de CI | 5 · 6 |
+| `Implementation Model#F1`, `#F2`, `#F4` (código) | Major | Implementer | Grafo de módulos, capa visual de CON-019 y configuración validada al arrancar | 3 |
+| `Implementation Model#F5` · CR #5 | Major | Implementer | La cola de reintento como unidad con enviador inyectable y sus tres situaciones | 4 |
+| `Risk List#F1`, `#F3` · `Iteration Plan#F3`, `#F4` | Minor | Project Manager | **Corregidas en el turno de su dueño, al cerrar It-1** | — |
+| `Software Architecture Document#F6` | Minor | Software Architect | Las dos tablas de riesgo enumeran R009 y R010 | — |
+| `Test Evaluation Summary#F2` | Minor | Test Manager | La frase que relata la corrección anterior del propio documento, retirada | 10 |
+| `Test Case#F1` | Minor | Test Designer | La arista `Tests` de AC-001 registrada | — |
+| `Implementation Model#F6` a `#F9` | Minor | Implementer | Reloj inyectable, conversión fuera de la vista, almacén sin singleton, UC-010 sin adelantar más | 3 |
 
-**R006 y R007 se retiran en esta iteración, y el retiro cita el artefacto.** No se «aceptan mejor» ni se aplazan: la decisión que eliminaba su causa es trabajo de la etapa Designer de esta iteración, y una vez persistida en el Design Model el riesgo sale de la exposición. La Iteration Assessment de la fase registrará si el retiro se sostuvo; este plan no lo declara por su cuenta.
+**Una sola cosa se retira en esta fase, y ya está retirada.** R006 y R007 salieron de la exposición en It-1, y su retiro cita la sección del Software Architecture Document y las clases del Design Model que eliminaron su causa. Esta iteración no retira ningún otro riesgo: los cuatro Significant tienen la causa fijada por una restricción declarada, y R009 y R010 se evitan con el trabajo de los ítems 2 y 3.
+
+**Lo que esta iteración no recorta, porque el stakeholder lo ordenó.** Los diez Minor se corrigen aquí y no se difieren. La condición de la concesión de riesgos de STK-001 —el tratamiento nunca recorta ni aplaza alcance declarado— se cumple sin excepción: ninguna de las diecinueve claves ni de las cinco CR toca una línea de alcance.
 
 ## Plan and Milestones
 ### Roadmap grueso — nueve iteraciones hasta el Product Release
