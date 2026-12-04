@@ -83,7 +83,7 @@ end note
 
 ### Ciclo de vida y flujo de control
 
-La máquina de estados que rige desde esta fase, con las dos guardas que Elaboración añade: **un CR con impacto arquitectónico no se aprueba sin dictamen**, y **un CR aprobado sin `assigned:<rol>` es un estado ilegal**. El procedimiento que la CCB ejecuta en cada ronda, en el orden que las guardas imponen —primero el dictamen si lo hay, luego el ejecutor, luego la transición, y el cierre solo contra una fusión— es el del diagrama de actividad de esta sección.
+La máquina de estados que rige desde esta fase, con las dos guardas que Elaboración añade: **un CR con impacto arquitectónico no se aprueba sin dictamen**, y **un CR aprobado sin `assigned:<rol>` es un estado ilegal**. El procedimiento que la CCB ejecuta en cada ronda, en el orden que las guardas imponen —primero el dictamen si lo hay, luego el ejecutor, luego la transición, y el cierre solo contra una fusión— es el del diagrama de actividad que sigue.
 
 ```plantuml
 @startuml
@@ -170,22 +170,24 @@ partition "Decision: primero el ejecutor, despues la transicion" {
 }
 
 partition "Cierre" {
-  :¿PR enlazado fusionado?;
-  if (si) then (si)
+  :Comprobar si el PR enlazado esta fusionado;
+  note right
+    SS-R-09: el cierre de una CR de codigo
+    nunca se verifica leyendo el codigo.
+  end note
+  if (¿hay PR fusionado?) then (si)
     :cr:complete y se cierra la issue;
   else (no)
     :sigue en cr:approved y se reexamina;
   endif
 }
-note right of "¿PR enlazado fusionado?"
-  SS-R-09: el cierre de una CR de codigo
-  nunca se verifica leyendo el codigo.
-end note
 
 :Republicar el ledger con las CR abiertas y su rol dueno;
 stop
 @enduml
 ```
+
+**La transición de estacionamiento y la de aprobación no son la misma, y confundirlas es el error que la guarda impide.** Un CR `impact:architectural` entra en `needs-architect-review` con dueño —el rol que emite el dictamen— y sin `cr:approved`; cuando el dictamen consta, `architect:concurs` permite la transición a `approved`, y esa transición lleva en el mismo acto el nombre del ejecutor de la corrección. Si el dictamen nombra a otro rol que el dueño del estacionamiento, la etiqueta `assigned:` se sustituye, nunca se acumula: dos dueños en una CR es un rol sin trabajo.
 
 ### Métricas — la consulta, no el recuento
 
