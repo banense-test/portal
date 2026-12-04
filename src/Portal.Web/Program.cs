@@ -4,6 +4,7 @@ using Portal.Contracts;
 using Portal.Directory;
 using Portal.Identity;
 using Portal.Persistence;
+using Portal.Web;
 
 // Portal del Empleado — punto de entrada de la aplicacion web.
 //
@@ -18,6 +19,7 @@ using Portal.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
+builder.Services.AddHttpContextAccessor();
 
 // ---------------------------------------------------------------------------
 // Configuracion: los valores de los sustitutos, nunca en codigo (CON-014).
@@ -48,10 +50,14 @@ var mapaDeGrupos = new MapaDeGruposDeAd
     GrupoDeRrhh = builder.Configuration["Oidc:GrupoDeRrhh"] ?? "portal-rrhh"
 };
 
+// ---------------------------------------------------------------------------
+// Registro de los subsistemas, en el orden de la vista de implementacion.
+// ---------------------------------------------------------------------------
+
 // La frontera de persistencia: una instancia por aplicacion mientras el almacen
 // sea el sustituto en proceso. Al entrar PostgreSQL 18 (CON-003) cambia el
-// registro de esta linea y ninguna otra: los cinco servicios hablan con las
-// mismas cinco interfaces (INT-006 a INT-010).
+// registro de estas seis lineas y ninguna otra: los cinco servicios hablan con
+// las mismas cinco interfaces (INT-006 a INT-010).
 builder.Services.AddSingleton<AlmacenDelPortal>();
 builder.Services.AddSingleton<IUnidadDeTrabajo>(sp => sp.GetRequiredService<AlmacenDelPortal>());
 builder.Services.AddSingleton<IMarcasDeFichaje>(sp => sp.GetRequiredService<AlmacenDelPortal>());
