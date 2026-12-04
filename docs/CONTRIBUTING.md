@@ -65,7 +65,7 @@ Una etiqueta escrita de otra forma que la de esta tabla no llega a ningún rol.
 
 La estrategia de ramificación y las reglas de línea base están en `docs/BRANCHING_STRATEGY.md`, y son del Configuration Manager. La estrategia de despliegue está en `docs/DEPLOYMENT_STRATEGY.md`, y es del Deployment Manager. Este fichero no las repite: las apunta.
 
-La integración continua corre en la CI alojada del proveedor SCM donde vive este repositorio (CON-008). Esa CI construye y prueba; **nunca** guarda datos ni credenciales de producción y **nunca** despliega — despliega el Equipo de Infraestructura.
+La integración continua corre en la CI alojada del proveedor SCM donde vive este repositorio (CON-008). Esa CI construye y prueba; **nunca** guarda datos ni credenciales de producción y **nunca** despliega — despliega el Equipo de Infraestructura. Un trabajo llamado `Pruebas` que no ejecuta ninguna prueba no informa de éxito: un verde sobre un árbol sin proyecto de prueba es indistinguible de «las pruebas pasan» y enmascara su ausencia.
 
 ### 4. Convenciones de código y de prueba
 
@@ -174,6 +174,7 @@ De la sección «Implementation View — Guías de diseño», subsección «Cons
 - Un atributo ausente se devuelve ausente: ni un valor por defecto, ni una cadena vacía con un guion, ni la omisión de la entrada. La ausencia llega hasta la capa visual, que es donde el diseño a medida la pinta.
 - Una AD que no responde produce un error explícito, **nunca una lista vacía**. Una lista vacía es una afirmación sobre la plantilla.
 - La categoría del trabajador se une a la proyección en COMP-003, no en la página.
+- Una operación que escribe sobre una persona comprueba antes que esa persona existe en el directorio: un identificador que no resuelve se rechaza sin escribir ni el dato ni su registro de auditoría. Un rastro de una acción sobre nadie es lo que NFR-003 existe para impedir.
 
 #### 4.8 Capa visual
 
@@ -183,13 +184,14 @@ De la sección «Implementation View — Guías de diseño», subsección «Capa
 - El estado que decide un botón o un banner lo sirve el servidor al renderizar. El script de la página gestiona la cola de reintento y nada más.
 - Los cuatro estados vacíos tienen texto y acción propios. Red caída ofrece reintentar; ausencia real ofrece cambiar el criterio. Fusionarlos hace fallar AC-003 por una razón que no está en la pantalla (SS-U-13).
 - El texto del diseño a medida se implementa salvo cuando afirma un comportamiento que la regla no tiene, y entonces prevalece la regla (SS-U-14). El diseño manda sobre forma, color, orden y rótulo.
+- La capa visual entrega un documento HTML completo con su hoja de estilo: la maqueta del diseño a medida es la fuente de los tokens, y una página que sea un fragmento no la implementa (CON-019).
 
 #### 4.9 Configuración y secretos
 
 De la sección «Deployment View» de la arquitectura, que enumera las claves de configuración y quién pone el valor real.
 
 - Ninguno de los siete valores se versiona con valor real (CON-014). Un literal en código es el defecto que hace fallar CON-014 en el despliegue, cuando ya nadie lo busca.
-- **El arranque falla de forma explícita si falta un valor de configuración obligatorio.** Un valor ausente sustituido por un valor por defecto produce un portal que arranca contra el sistema equivocado.
+- **El arranque falla de forma explícita si falta un valor de configuración obligatorio.** Un valor ausente sustituido por un valor por defecto produce un portal que arranca contra el sistema equivocado. Sin emisor no hay mecanismo de identidad, y un portal que arranca sin él arranca sin identidad (ADR-007).
 - **El mapeo de atributos es el único sitio donde se corrige una divergencia entre el directorio sustituto y el AD real** (R004). No se corrige en código, ni en un módulo de dominio, ni en la vista.
 
 **Las siete claves, con el nombre que la arquitectura les fija.** Una clave escrita de otra forma no la lee nadie, y las cuatro primeras las consume un solo módulo y las tres últimas otro.
@@ -215,6 +217,23 @@ De la sección «Implementation View — Guías de diseño», subsección «Prue
 - **La noche del cambio de hora de octubre tiene su propio caso**, con dos marcas en la hora repetida y el CSV resultante comprobado (R007).
 - **Las dos formas de auditoría se prueban con casos separados**, más un caso que verifique que un fichaje normal no crea registro de auditoría (ADR-004).
 - Sin caché de cliente en ninguna parte: ni PWA, ni service worker, ni app instalable, ni copia local del directorio o de las noticias. Lo único que toca el almacenamiento del navegador es la cola del fichaje (FR-012).
+- **Una propiedad que prohíbe algo se prueba con el caso que intenta lo prohibido.** Buscar el nombre delator en el árbol no distingue el mecanismo del residuo; provocar la situación y exigir la negativa, sí. De la sección «Guidelines and Procedures» del Development Case, y de ADR-007.
+
+#### 4.11 La frontera de identidad
+
+De la sección «Architectural Goals and Constraints», `ADR-007`, que separa las dos piezas que la ausencia de mecanismo confundía. Es la convención más reciente del proyecto y la que más fácilmente se incumple al escribir código nuevo.
+
+| Pieza | ¿Se sustituye? | Regla |
+|---|---|---|
+| Validación del token — firma contra el JWKS del emisor, emisor, audiencia, caducidad | **No, nunca** | Ninguna ruta de código la omite y ninguna configuración la desactiva. Un validador sustituido no es un validador: es la ausencia del mecanismo que CON-004 exige |
+| **Emisor** del token | **Sí — es el sustituto de CON-014** | `Oidc:Authority` vale el emisor de prueba en el entorno del equipo y el Keycloak corporativo en el despliegue. Los dos son emisores OIDC y el código no los distingue |
+| Resolución del nivel de permiso | **No** | Una sola función total sobre los claims de un token **ya validado**, en `Portal.Identity`. Ningún otro módulo lo deriva |
+
+- **Ninguna clase del portal «hace de usuario».** El sustituto de identidad no es un proveedor de identidad: es un emisor. Un proveedor de sustitución dentro del árbol es el mecanismo escrito dos veces, una de ellas sin validar.
+- **La única entrada del nivel de permiso son los claims de grupo de un token validado.** Ni cabecera, ni parámetro de query, ni cookie, ni campo de formulario, ni variable de entorno lo resuelven.
+- **Sin claim de grupo el nivel es empleado**, no un error: FR-001 exige que todo sujeto autenticado pueda fichar. Un valor de grupo no reconocido no aporta nada y nunca escala. **Sin token, o con uno que no valida, no hay nivel y la petición se desafía** — «sin claim» y «sin autenticación» son dos estados distintos.
+- **La función que deriva el nivel es total y monótona:** devuelve siempre uno de los dos niveles declarados y sólo el grupo de RRHH nombrado en configuración eleva a RRHH. No hay tercer nivel ni matriz de roles.
+- **Se resuelve por petición desde el sujeto validado:** no se almacena, no se cachea y no viaja como parámetro que un llamador pueda fijar.
 
 ### 5. Qué comprueba una revisión
 
@@ -223,13 +242,15 @@ Una revisión de código comprueba, en este orden:
 1. Que el cambio ejecuta lo que su petición aprobada pide, y nada más. Un alcance mayor que el declarado se rechaza aunque el código esté bien.
 2. Que respeta las cinco reglas de dependencia de 4.3. Las cuatro primeras se comprueban por el grafo de proyecto y la quinta por el compilador; una referencia que las cruce no se discute, se rechaza.
 3. Que los cuatro paquetes de 4.1 siguen en su línea 10.0.0 y que no se ha añadido ninguna biblioteca para los cinco mecanismos que se resuelven sin una (4.1).
-4. Que no hay ningún valor de sistema real en el código: ni issuer, ni client secret, ni host LDAP, ni credenciales. Todo eso va en configuración con marcadores, bajo las claves de 4.9 (CON-014).
+4. Que no hay ningún valor de sistema real en el código: ni issuer, ni client secret, ni host LDAP, ni credenciales. Todo eso va en configuración con marcadores, bajo las claves de 4.9 (CON-014) — y que el arranque falla de forma explícita cuando falta uno obligatorio.
 5. Que la marca de tiempo del fichaje sigue viniendo del cliente, que el reintento sigue siendo idempotente y que el conflicto de clave devuelve la marca existente con su hora original (CON-021, FR-011).
 6. Que no se copia dato del empleado a la base de datos del portal y que no se escribe en AD (CON-012, CON-013).
 7. Que las dos formas de auditoría siguen separadas: valor anterior y motivo solo donde NFR-003 los pide, ninguna acción auditada sin autor y marca de tiempo, y ningún registro de auditoría en la ruta del fichaje normal (NFR-003, ADR-004).
 8. Que el esquema conserva las tres unicidades de 4.6 y que el destacado sigue siendo una bandera manual sin caducidad ni orden de promoción (SS-U-09, SS-F-12, ADR-006).
 9. Que la interfaz implementa el diseño de `docs/inputs/employee-portal-design.html`, que el texto va en español y que ningún texto del diseño afirma un comportamiento que la regla no tiene (CON-019, CON-023, SS-U-14).
-10. Que la construcción y las pruebas pasan en la CI y que el cambio no introduce credenciales ni datos de producción (CON-008).
-11. Que lo que se afirma en la entrega está respaldado: un resultado de CI, una prueba que corrió, una medición tomada. Una cifra sin fuente se trata como un defecto.
+10. Que el nivel de permiso se deriva sólo de los claims de un token validado, que ningún valor escrito por el cliente lo resuelve, que el validador no es sustituible y que el emisor es lo único sustituible (ADR-007, 4.11).
+11. Que la construcción y las pruebas pasan en la CI y que el cambio no introduce credenciales ni datos de producción (CON-008). Un trabajo de pruebas que no ejecuta ninguna prueba no cuenta como verde.
+12. Que lo que se afirma en la entrega está respaldado: un resultado de CI, una prueba que corrió, una medición tomada. Una cifra sin fuente se trata como un defecto.
+13. Que toda tabla del cambio que enumere o cuente elementos de un registro ajeno coincide con ese registro, y que toda propiedad expresada como prohibición tiene el caso que la intenta (Development Case, «Guidelines and Procedures»).
 
-El veredicto de la revisión es una palabra — aprobado o rechazado — con el hallazgo que lo motiva, y su cierre lo hace la misma revisión que lo emitió.
+El veredicto de la revisión es una palabra — aprobado o rechazado — con el hallazgo que lo motiva, y su cierre lo hace la misma revisión que lo emitió. Un defecto cuya condición de cierre sea una propiedad negativa no se cierra leyendo el código: se cierra con el caso que la intenta, ejecutado, y con su resultado.
