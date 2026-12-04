@@ -939,6 +939,187 @@ Ninguna lente registró un defecto bajo la clave de otra, y ningún defecto del 
 | Iteration Assessment | 0 | Aprobado; no se le exige describir la iteración que este hito revisa |
 | Review Record | — | Este documento; su disposición es la de esta sección |
 
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+#### Implementación del prototipo arquitectónico — PR #1
+
+**Disposición: Changes requested.** 0 Critical, 5 Major, 4 Minor. Los nueve hallazgos están registrados en el Implementation Model con su clave `F1` a `F9`, su criterio y su remediación; aquí consta lo que cada uno alcanza.
+
+```plantuml
+@startuml
+title Distribucion de defectos - PR #1 por severidad y por seccion del repositorio que los porta
+skinparam shadowing false
+skinparam objectBackgroundColor #F5F5F5
+
+object "Major 5" as MAJ
+object "Minor 4" as MIN
+object "Critical 0" as CRI
+
+object "Grafo de proyectos\ny modulos\nF1 Major" as A
+object "Capa visual\nF2 Major" as B
+object "Portal.Identity\nF3 Major" as C
+object "Configuracion y arranque\nF4 Major" as D
+object "Pruebas\ny arnes\nF5 Major" as E
+object "Portal.Clockings\nF6 Minor" as F
+object "Portal.Web / Pages\nF7 Minor" as G
+object "Portal.Persistence\nF8 Minor" as H
+object "Iteration Plan\nF9 Minor" as I
+
+CRI --> MAJ : ninguna puerta\nla bloquea
+MAJ --> A
+MAJ --> B
+MAJ --> C
+MAJ --> D
+MAJ --> E
+MIN --> F
+MIN --> G
+MIN --> H
+MIN --> I
+
+note right of A
+  Major 1 - la tabla de modulos del SAD y las
+  reglas 1, 4 y 5 de CONTRIBUTING 4.3
+end note
+
+note right of B
+  Major 2 - CON-019 y la comprobacion 5.9:
+  no hay hoja de estilo, ni documento HTML,
+  ni tokens del diseno obligatorio
+end note
+
+note right of C
+  Major 3 - el mecanismo de autenticacion
+  federada no esta resuelto: el proveedor
+  sustituto confia en cabeceras del cliente
+end note
+
+note right of D
+  Major 4 - CONTRIBUTING 4.9 y 5.4: nombres de
+  atributo literales en codigo y arranque que
+  no falla con configuracion obligatoria ausente
+end note
+
+note right of E
+  Major 5 - CONTRIBUTING 4.10 y el criterio E2:
+  la cola de reintento y cuatro clases de
+  produccion no tienen ninguna prueba
+end note
+
+note left of F
+  Minor 1 - reloj ambiente en una clase
+  de dominio estatica
+end note
+
+note left of G
+  Minor 2 - la vista convierte instantes y
+  resuelve la zona por su cuenta
+end note
+
+note left of H
+  Minor 3 - almacen singleton compartido entre
+  peticiones frente a CONTRIBUTING 4.6
+end note
+
+note left of I
+  Minor 4 - UC-010 adelantado sobre un plan
+  que lo situa en Construction It-1
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title Mapa anotado del PR #1 - donde aterriza cada hallazgo sobre el grafo de modulos que el SAD fija
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam componentBackgroundColor #F5F5F5
+
+package "Arbol entregado por el PR #1" {
+  component "Portal.Web\nPages/*.cshtml, Program.cs\nProveedorDeIdentidadDeSustituto.cs" as WEB
+  component "Portal.Contracts\nContratos.cs, Tipos.cs" as CONT
+  component "Portal.Identity\nServicioDeSesion.cs, MapaDeGruposDeAd.cs" as IDENT
+  component "Portal.Directory\nClienteLdapDeAtributos.cs, ServicioDeDirectorio.cs" as DIR
+  component "Portal.Clockings\nServicioDeFichajes.cs, CalculadoraDePeriodo.cs" as FIC
+  component "Portal.Audit\nServicioDeAuditoria.cs" as AUD
+  component "Portal.Persistence\nAlmacenDelPortal.cs, Migraciones/*.sql" as PER
+  component "Portal.News\nAUSENTE: CLS-022 a CLS-026, INT-003" as NOT
+}
+
+package "Portal.Tests" {
+  component "Uc001FicharTests\nUc003DirectorioTests\nUc009CorreccionTests\nInstantesYPeriodoTests" as TEST
+}
+
+WEB ..> PER : F1 Major - prohibido por el SAD
+WEB ..> FIC : F1 Major
+WEB ..> DIR : F1 Major
+WEB ..> IDENT : F1 Major
+WEB ..> AUD : F1 Major
+CONT ..> PER : F1 Major - ciclo
+PER ..> CONT
+TEST ..> FIC
+TEST ..> DIR
+TEST ..> AUD
+
+note right of WEB
+  F2 Major - sin Layout, sin wwwroot,
+  sin hoja de estilo: CON-019 sin cumplir
+  F3 Major - el sustituto de identidad lee el
+  nivel de una cabecera del cliente
+  F7 Minor - la vista convierte instantes
+end note
+
+note right of CONT
+  F1 Major - declara INT-006 a INT-010, que el
+  Design Model fija en Portal.Persistence
+end note
+
+note right of IDENT
+  F1 Major - IProveedorDeIdentidad no es INT-NNN
+  F5 Major - sin ninguna prueba propia
+end note
+
+note right of DIR
+  F1 Major - IAtributosDeDirectorio no es INT-NNN
+  F4 Major - sAMAccountName literal en codigo
+  F5 Major - ClienteLdap sin prueba
+end note
+
+note right of FIC
+  F6 Minor - DelDia lee el reloj ambiente
+end note
+
+note right of PER
+  F8 Minor - singleton compartido, candado global
+end note
+
+note bottom of NOT
+  F1 Major - el modulo que el Design Model
+  asigna a COMP-005 no existe en el arbol
+end note
+
+note bottom of TEST
+  F5 Major - la cola de reintento del cliente
+  vive en el .cshtml y no se prueba; el proyecto
+  ni referencia Portal.Web
+end note
+@enduml
+```
+
+**Major — el grafo de proyectos no implementa la vista de implementación del SAD.** `Portal.Web` referencia `Portal.Persistence` y los cuatro módulos de dominio, y `Program.cs` compone el almacén y lee las claves `Ldap:*`: la tabla de módulos del SAD dice que `Portal.Web` no puede depender de la base ni de un módulo de dominio, y §5.2 manda rechazar sin discusión una referencia que cruce las reglas de §4.3. `Portal.Contracts` declara las cinco interfaces de repositorio que el Design Model fija en `Portal.Persistence` y `Portal.Persistence` las vuelve a declarar, de modo que `Portal.Contracts` —la hoja del grafo— deja de ser hoja. `IAtributosDeDirectorio` e `IProveedorDeIdentidad` son interfaces de frontera sin `INT-NNN`. `Portal.News` no existe.
+
+**Major — la capa visual no implementa el diseño obligatorio.** Páginas que son fragmentos `<section>` sin documento HTML; el diff de `Index.cshtml` borra el documento de arranque y lo sustituye por una sección. Sin `wwwroot/`, sin hoja de estilo, sin `_Layout`, sin `_ViewImports`: los tokens de «Patrones de interfaz» del Design Model no existen y los nombres de clase de las vistas no resuelven a nada. CON-019 da al diseño autoridad sobre la capa visual; §4.8 y §5.9 lo exigen.
+
+**Major — el mecanismo de autenticación federada no está resuelto y su sustituto escala privilegios.** El proveedor sustituto toma sujeto y grupos de cabeceras que envía el cliente; con una cabecera, cualquier portador de la red corporativa obtiene el nivel RRHH y con él las tres operaciones de RRHH. No hay manejador OIDC registrado ni claim validado en ningún punto. El paquete anclado se declara en `Portal.Identity.csproj` y no lo usa nadie.
+
+**Major — la configuración no cumple §4.9 ni §5.4.** El atributo del identificador de AD es literal en código, los seis nombres del mapa son valores por defecto en las propiedades, y el arranque sustituye la configuración obligatoria ausente por cadena vacía sin llamar a `Validar()`, de modo que el fallo aparece en la primera búsqueda del directorio y no al arrancar.
+
+**Major — la cobertura de prueba no alcanza el código entregado.** La cola de reintento completa vive dentro de `Fichajes.cshtml` y no tiene prueba; `CLS-008` —cuya firma el Design Model declara para poder probarla con un enviador falso— no existe como clase; `Portal.Tests` no referencia `Portal.Web`. `ClienteLdapDeAtributos`, `ServicioDeSesion`/`MapaDeGruposDeAd` y `ServicioDeAuditoria` no tienen prueba propia.
+
+**Minor.** El reloj ambiente en `CompositorDeDias`; la conversión de instantes dentro de la vista; el almacén singleton con candado global frente a §4.6; y UC-010 adelantado sobre un plan que lo sitúa en Construction It-1. Ninguno retiene la puerta y los cuatro constan para que su dueño los corrija en su siguiente turno.
+
 ## Resolutions and Actions
 ### Reviewer lens
 <!-- review: Inception I4 -->
