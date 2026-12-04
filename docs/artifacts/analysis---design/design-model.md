@@ -3363,88 +3363,95 @@ Las cifras de filas son una estimación aritmética derivada de los 200 empleado
 **El único umbral que este esquema no puede prometer es el de la carga de página completa.** `SS-P-01` mide de `navigationStart` a `load` en el cliente, y en ese intervalo caben el token de Keycloak, la lectura de AD del directorio y el renderizado de Razor. El esquema aporta su parte —ninguna consulta de la tabla anterior sin índice, ninguna ordenación en memoria— y el resto no es de la base. Atribuir el umbral entero a la base sería declarar cumplido algo que se mide en otro sitio.
 
 ## Boundary Classes and Navigation Map
-La navegación del portal y los patrones de interfaz que todo rol implementa. Esta sección es el artefacto de coordinación de la capa visual: el Designer detalla las clases contra él, el Implementer construye contra él y el Technical Writer documenta contra él. Un patrón se publica una vez y no se re-publica cada iteración mientras no aparezca uno nuevo.
+Las clases frontera del portal, la guarda de cada transición y los flujos de interacción de los casos de uso que el Use-Case Model declara arquitectónicamente significativos, más el editorial, que es donde vive el rastro de `NFR-003`. Cada destino y cada transición traza a un paso de un caso de uso; ningún destino existe porque una intranet «lo suele tener». Los patrones de interfaz de esta sección son el contrato que el Designer detalla, el Implementer construye y el Technical Writer documenta.
 
 ### Mapa de frontera y navegación
 
+Seis destinos, y son las seis páginas Razor que `Design Packages and Classes` declara como `CLS-040` a `CLS-045`. La guarda de nivel de `SS-F-02` aparece **en las transiciones**, no en la lista de pantallas: es la única forma de que una vista de RRHH sin guarda se lea como defecto antes de existir en el código.
+
 ```plantuml
 @startuml
-title Navegacion de la cascara del portal - todas las vistas y la guarda de cada transicion (CON-019, SS-F-02, SS-U-01)
+title Topologia de navegacion - las seis paginas, la guarda de cada transicion y los dos finales de sesion (CON-002, CON-004, SS-F-02)
+
 skinparam shadowing false
 skinparam stateBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
 
 [*] --> Autenticando : el navegador abre el portal
-Autenticando --> Principal : token valido con nivel «empleado» o «RRHH» (CON-004)
-Autenticando --> Redirigido : token ausente o invalido
-Redirigido --> [*] : el proveedor de identidad pide las credenciales
+Autenticando --> Principal : token valido, nivel «empleado» o «RRHH»
+Autenticando --> ProveedorDeIdentidad : sin token, caducado o firma invalida
 
-state "Vistas del nivel «empleado»" as EmpleadoVistas {
-  state "Principal\nfichaje de hoy + destacada" as Principal
-  state "Fichajes\nhistorico del mes en curso" as Fichajes
-  state "Noticias\nlista + filtro por categoria" as Noticias
-  state "Directorio\nbusqueda por nombre, departamento,\noficina y categoria" as Directorio
+state "Proveedor de identidad\n«externo al proyecto» CON-004" as ProveedorDeIdentidad
+ProveedorDeIdentidad --> [*] : el proveedor pide las credenciales (CON-005)
+
+state "Portal - las seis paginas Razor (CLS-040 a CLS-045)" as Portal {
+  state "CLS-040 Principal\nfichaje de hoy + destacada" as Principal
+  state "CLS-041 Fichajes\nhistorico del mes en curso\n+ modo correccion [nivel = RRHH]" as Fichajes
+  state "CLS-042 Noticias\nlista + filtro por categoria" as Noticias
+  state "CLS-043 Directorio\nbusqueda por nombre, departamento,\noficina y categoria" as Directorio
+  state "CLS-044 Editorial\nnoticia nueva / noticia publicada" as Editorial
+  state "CLS-045 Informe\nmes natural + descarga CSV" as Informe
+
+  Principal --> Fichajes : barra lateral
+  Principal --> Noticias : barra lateral
+  Principal --> Directorio : barra lateral
+  Principal --> Informe : barra lateral, seccion «Administrador de RRHH»\n[nivel = RRHH]
+  Principal --> Editorial : barra lateral, «Publicar noticia»\n[nivel = RRHH]
+  Fichajes --> Principal : barra lateral
+  Noticias --> Principal : barra lateral
+  Directorio --> Principal : barra lateral
+  Informe --> Principal : barra lateral
+  Noticias --> Directorio : barra lateral
+  Directorio --> Noticias : barra lateral
+  Noticias --> Editorial : abre una publicada y pide editarla\n[nivel = RRHH]
+  Editorial --> Noticias : publica, guarda, despublica o cancela
 }
 
-state "Vistas del nivel «RRHH» - solo con la guarda SS-F-02" as RRHHVistas {
-  state "Publicar noticia\nformulario + destacado" as Publicar
-  state "Gestion de una noticia publicada\neditar, destacar, despublicar" as Gestion
-  state "Informe de fichajes\nmes natural + descarga CSV" as Informe
-  state "Categorias de trabajador\nla misma pantalla del directorio" as Categorias
-}
+Portal --> ProveedorDeIdentidad : el token caduca o se retira\na mitad de la peticion
 
-Principal --> Fichajes : barra lateral
-Principal --> Noticias : barra lateral
-Principal --> Directorio : barra lateral
-Fichajes --> Principal : barra lateral
-Noticias --> Principal : barra lateral
-Directorio --> Principal : barra lateral
-Noticias --> Directorio : barra lateral
-Directorio --> Noticias : barra lateral
+state "Cierre de sesion\nse invalida la sesion OIDC" as Cierre
+Portal --> Cierre : cierra sesion
+Cierre --> ProveedorDeIdentidad
 
-Principal --> Informe : barra lateral, seccion «Administrador de RRHH»\n[nivel = RRHH]
-Principal --> Publicar : barra lateral, seccion «Administrador de RRHH»\n[nivel = RRHH]
-Principal --> Categorias : barra lateral, seccion «Administrador de RRHH»\n[nivel = RRHH]
-Informe --> Principal : barra lateral
-Publicar --> Noticias : noticia publicada
-Categorias --> Directorio : categoria guardada o borrada
+state "Acceso negado\nsin vista propia: devuelve la de Principal" as Negado
+Principal --> Negado : pide por URL un destino de RRHH\n[nivel ≠ RRHH]
+Negado --> Principal : la peticion se niega en el page model
 
-Noticias --> Gestion : abre una noticia y pide editarla\n[nivel = RRHH]
-Gestion --> Noticias : guarda la edicion, o despublica
-Gestion --> Gestion : cambia el destacado
-
-Principal --> [*] : cierra sesion
-Noticias --> [*] : cierra sesion
-Directorio --> [*] : cierra sesion
-
-note right of RRHHVistas
-  La guarda se comprueba en la pagina y en el page model.
-  Ocultar el enlace sin negar la vista es la mitad de la
-  guarda y el defecto tipico de esta topologia.
+note right of Negado
+  No dibuja pantalla propia: el page model niega la
+  peticion y devuelve la vista del empleado. Negar sin
+  ocultar y ocultar sin negar son las dos mitades de
+  SS-F-02 y el defecto tipico de esta topologia.
 end note
 
-note right of Gestion
-  Sin esta transicion, UC-006 y UC-007 no tendrian pantalla
-  alcanzable: RRHH llega a editar y a despublicar desde la
-  misma lista de noticias que lee el empleado. El camino de
-  entrada es lo que la topologia existe para verificar.
+note bottom of Fichajes
+  El modo «Correccion» no es una pagina aparte: la
+  misma CLS-041 invoca CLS-005. Es el destino de
+  UC-009 y su unica entrada es esta pagina, alcanzable
+  desde Principal.
 end note
 
-note bottom of EmpleadoVistas
-  El diseno obligatorio dibuja estas cuatro como secciones de una
-  sola pagina con barra lateral de anclas; las cuatro de RRHH son
-  pantallas propias o modos con formulario. La topologia es la misma
-  en los dos casos: Razor Pages no admite router de cliente (CON-002).
+note bottom of Editorial
+  Una sola pagina en dos modos: UC-005 la abre vacia y
+  UC-006 y UC-007 sobre una noticia ya publicada. Sin
+  esta transicion desde Noticias, editar y despublicar
+  no tendrian pantalla alcanzable.
 end note
 
-note left of Categorias
-  Es la unica vista que comparten dos casos de uso: UC-003 la lee
-  y UC-010 escribe en ella. Comparte pantalla, no actor.
+note right of Portal
+  Seis destinos y ninguno mas: el portal no tiene
+  pantalla de archivo de noticias, ni de reconciliacion,
+  ni de administracion de permisos, ni de estado del
+  sistema. Cada ausencia es una exclusion declarada.
 end note
 @enduml
 ```
 
-**Lo que este mapa verifica, y un listado de pantallas no verificaría.** Cada vista tiene camino de entrada desde al menos un estado, las cuatro de RRHH solo desde la guarda, y los tres estados terminales son explícitos —sesión cerrada, redirección al proveedor—. Una vista sin entrada, o una transición a `Publicar` sin guarda, son defectos que se leen aquí antes de existir en el código.
+**Lo que esta topología verifica, y un listado de pantallas no verificaría.** Las seis páginas tienen camino de entrada desde al menos un estado; las tres de RRHH solo desde una transición con guarda; los destinos terminales son explícitos —sesión cerrada, redirección al proveedor—; y `Editorial` tiene una entrada que no es la barra lateral, sin la cual `UC-006` y `UC-007` quedarían sin pantalla alcanzable desde la lista que el empleado lee. Un listado de nombres no detecta ninguna de las cuatro cosas.
+
+**Dos modos, no dos pantallas de más.** `Fichajes` aloja el modo corrección de `UC-009` y `Directorio` aloja la asignación de categoría de `UC-010`: las dos son la misma página con una acción condicionada. Es lo que fija la página que ya existe, y añadir una pantalla por acción habría dado ocho destinos donde el modelo de clases declara seis.
+
+**Las ausencias son exclusiones declaradas, no huecos de la topología.** No hay destino para archivo de noticias, para reconciliación de datos, para administración de permisos, para estado del sistema ni para siembra o importación. Cada una está excluida por el alcance declarado y una pantalla que las cubriera sería alcance añadido.
 
 ### Patrones de interfaz
 
