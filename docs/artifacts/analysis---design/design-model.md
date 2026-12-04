@@ -3718,7 +3718,7 @@ end note
 
 ### Flujos de interacción del empleado — UC-001 y UC-002
 
-Los dos flujos que el empleado ejecuta en su primer uso y que `AC-001`, `AC-004` y `AC-003` miden. `UC-003` y `UC-010` ya están modelados paso a paso en «El directorio: de una lectura de AD a una raya en pantalla», más arriba en esta sección: no se repiten aquí.
+Los dos flujos que el empleado ejecuta en su primer uso y que `AC-001`, `AC-004` y `AC-003` miden. Los otros dos flujos con pantalla del empleado no se repiten aquí: `UC-003` y `UC-010` están modelados paso a paso, con su rama de AD caída y su escritura de categoría, en «El directorio: de una lectura de AD a una raya en pantalla», dentro de `Design Packages and Classes`.
 
 **UC-001 — fichar, con el reintento de hasta cinco minutos.** El carril del empleado, el de la página y el de la cola de reintento. La rama de red es la que `AC-005` mide y la que ninguna prueba de camino feliz toca.
 
