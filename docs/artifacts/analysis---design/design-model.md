@@ -1931,9 +1931,13 @@ W ..> VP : usa
 
 note right of S
   Las seis dependencias entran por constructor y
-  son interfaces de Portal.Contracts: ninguna es
-  una clase concreta de otro modulo (regla 5). Es
-  el punto de inyeccion que la prueba usa para
+  ninguna es una clase concreta de otro modulo: dos
+  son contratos de subsistema de Portal.Contracts
+  (ISesionDeUsuario, IRegistroDeAuditoria) y tres
+  son la frontera de persistencia de
+  Portal.Persistence (IUnidadDeTrabajo,
+  IMarcasDeFichaje, IRegistrosDeAuditoria). Es el
+  punto de inyeccion que la prueba usa para
   sustituir el reloj y el repositorio.
 end note
 
