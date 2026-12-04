@@ -39,21 +39,23 @@ La escala es la de **magnitud de riesgo de la línea base IARI** — la tabla de
 
 | Probabilidad \ Impacto | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| **5** Muy alta | — | — | R009 | — | — |
+| **5** Muy alta | — | — | — | — | — |
 | **4** Alta | — | R010 | — | — | — |
-| **3** Media | — | R002, R008 | R001, R005 | R003, R004 | — |
+| **3** Media | — | R002, R008 | R001, R005, R009 | R003, R004 | — |
 | **2** Baja | — | — | R006, R007 (retirados) | — | — |
 | **1** Muy baja | — | — | — | — | — |
 
-De los ocho riesgos vigentes, **cinco son Significant** —R001 exposición 9, R003 12, R004 12, R005 9 y R009 15— y **tres son Moderate** —R002 6, R008 6 y R010 8—; ninguno High y ninguno por debajo de Moderate. **Dos riesgos se han retirado** en esta fase con la sección que eliminó su causa. Los cuatro Significant cuya causa fija una restricción declarada llevan la aceptación del stakeholder, que consta en «Risk Mitigation and Contingency»; R009 es Significant y no la lleva, porque el equipo lo evita y un riesgo que se evita no se acepta.
+De los ocho riesgos vigentes, **cinco son Significant** —R001 exposición 9, R003 12, R004 12, R005 9 y R009 9— y **tres son Moderate** —R002 6, R008 6 y R010 8—; ninguno High y ninguno por debajo de Moderate. **Dos riesgos se han retirado** en esta fase con la sección que eliminó su causa.
 
-**R009 es el único del registro cuyo disparo la iteración observó, y su banda lo refleja.** El arnés de prueba no estaba en pie: la rama de integración no registró ninguna ejecución de CI, no había proyecto bajo `tests/`, y el emisor OIDC de prueba y el directorio de prueba no existían en el árbol integrado. Sobre ese hecho su probabilidad no es una previsión sino una observación —5— y su impacto también se cumplió: un objetivo de la iteración pasó a la iteración siguiente que la fase ya planifica. La banda High que resulta no es una aceptación: no hay nada que aceptar en un riesgo que el equipo elimina, y la concesión de STK-001 no se invoca para él.
+Cuatro de los cinco Significant llevan la aceptación del stakeholder, que consta en «Risk Mitigation and Contingency»; **R009 es Significant y no la lleva**, porque el equipo lo evita y un riesgo que se evita no se acepta. Que su banda sea Significant y que no haya aceptación son dos hechos compatibles: la magnitud mide exposición, no estrategia.
+
+**R009 es el único del registro cuyo disparo la iteración observó.** El arnés de prueba no estaba en pie: la rama de integración no registró ninguna ejecución de CI, no había proyecto bajo `tests/`, y el emisor OIDC de prueba y el directorio de prueba no existían en el árbol integrado. Su ficha se redacta sobre ese hecho y no sobre la previsión: la evitación no se produjo y la contingencia se aplicó. La banda no se recalcula —la probabilidad y el impacto ya asignados describen el hecho, y la clasificación que otro rol consume no cambia—, lo que cambia es el tiempo verbal de la ficha.
 
 **Qué decide cada banda, y por qué el recuento importa.** La magnitud decide dos cosas a la vez: si la aceptación la concede el stakeholder y cuánta exposición queda viva al cerrar la fase. Un recuento que no coincida con la tabla esconde una de las dos, así que se cuenta sobre la tabla y contra la escala reproducida, no de memoria.
 
 ### Qué retira un riesgo, y qué no
 
-Un riesgo se retira **sólo** cuando un artefacto elimina su causa y ese artefacto se cita: el fichero, el resultado de la prueba o la sección que la eliminó. Ejercer un riesgo no lo retira — confrontarlo con un escenario lo convierte en un hecho conocido, que es distinto de que su causa deje de existir. Retirar tampoco es aceptar: un riesgo retirado sale de la exposición, uno aceptado sigue en ella con mitigación y contingencia. **Y un riesgo cuyo disparo ya se observó no se describe en futuro:** su ficha vale por lo que ocurrió, no por lo que se previó.
+Un riesgo se retira **sólo** cuando un artefacto elimina su causa y ese artefacto se cita: el fichero, el resultado de la prueba o la sección que la eliminó. Ejercer un riesgo no lo retira — confrontarlo con un escenario lo convierte en un hecho conocido, que es distinto de que su causa deje de existir. Retirar tampoco es aceptar: un riesgo retirado sale de la exposición, uno aceptado sigue en ella con mitigación y contingencia. **Y un riesgo cuyo disparo ya se observó no se describe en futuro:** su ficha vale por lo que ocurrió, no por lo que se previó, y su contingencia se anota como aplicada.
 
 En esta fase el diseño eliminó la causa de **R006** y de **R007**, y el retiro cita la sección del Software Architecture Document que lo hace —su guía «Escritura, transacción y auditoría», regla 2, y su guía «Instantes y zonas horarias», reglas 1 a 3— más las dos clases de auditoría que el Design Model declara. R009, en cambio, se mantiene vigente y se redacta sobre su disparo observado. Los siete riesgos restantes siguen vigentes: ninguno tiene un artefacto que haya eliminado su causa, y el registro no declara retirado lo que sólo se ha nombrado.
 
@@ -73,7 +75,7 @@ class "Riesgo\nRNNN" as RISK {
   + impacto : 1 a 5
   + exposicion : probabilidad x impacto
   + magnitud : banda de la exposicion
-  + estado : vigente, ocurrido o retirado
+  + estado : vigente, disparado o retirado
   + propietario : rol
 }
 
@@ -112,10 +114,10 @@ class "Retiro de un riesgo" as RET {
 }
 
 class "Disparo observado de R009" as OBS {
-  + la probabilidad deja de ser prevision
-  + la evitacion no se produjo en It-1
-  + la contingencia si se aplico
-  + se recalcula sobre el hecho
+  + la evitacion no se produjo
+  + la contingencia se aplico
+  + la ficha se reescribe sobre el hecho
+  + la banda ya calculada se mantiene
 }
 
 class "Puerta humana CON-015\nvalidacion con los sistemas reales" as GATE {
@@ -145,7 +147,8 @@ end note
 note bottom of OBS
   R009 es el caso: su evitacion nombraba la etapa del
   Integrator en esta iteracion y esa etapa no levanto el
-  arnes. La ficha se reescribe sobre el hecho.
+  arnes. La ficha se reescribe sobre el hecho, y ninguna
+  magnitud se mueve: 3 x 3 = 9 sigue describiendolo.
 end note
 
 note bottom of RET
