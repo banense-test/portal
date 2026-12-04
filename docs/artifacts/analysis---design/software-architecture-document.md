@@ -58,7 +58,7 @@ Esta iteración **no cierra el hito de Arquitectura del Ciclo de Vida** y este d
 | NFR-003 — rastro con autor y marca de tiempo, y con valor anterior y motivo solo en la corrección de fichaje | Un subsistema de auditoría propio (COMP-006) con **dos tipos de registro**, no un molde único (ADR-004). La escritura de la acción auditada y la de su rastro van en la misma transacción |
 | CON-021, CON-022, FR-011, AC-005 — la hora la sella el cliente y el reintento tiene techo de 5 minutos | El instante se persiste como instante absoluto y la clave de idempotencia es la que hace que un reintento no cree una segunda marca (ADR-003). El reintento vive en el navegador, no en el servidor: el portal no mantiene estado entre peticiones |
 | CON-012, CON-006, CON-013 — el dato del empleado se lee de AD bajo demanda y nunca se copia | Un único subsistema (COMP-003) conoce los nombres de atributo de AD; la base del portal guarda solo «id de usuario de AD → categoría» (ADR-002). No hay componente de sincronización, ni cola de reconciliación, ni caché |
-| CON-004, CON-005 — Keycloak es proveedor OIDC interno; dos niveles de permiso derivados de claims | Un único punto valida el token y deriva el nivel de permiso (COMP-002). Ningún otro subsistema lee claims. Una divergencia entre el emisor de prueba y el real se corrige en un solo sitio (R004) |
+| CON-004, CON-005 — Keycloak es proveedor OIDC interno; dos niveles de permiso derivados de claims | Un único punto valida el token y deriva el nivel de permiso (COMP-002), y solo ese punto: la validación no es sustituible y el sustituto de CON-014 es un emisor, no un validador (ADR-007). Ningún otro subsistema lee claims |
 | CON-001, CON-002, CON-003, CON-007 — .NET 10, Razor Pages sin SPA, PostgreSQL 18, Windows Server interno | Aplicación web única, renderizada en servidor, con script a nivel de página solo donde el reintento del fichaje lo exige (ADR-001). Sin capa de cliente que mantener, sin router de cliente |
 | CON-019, CON-023 — diseño a medida con autoridad sobre la capa visual, texto en español | COMP-001 implementa `docs/inputs/employee-portal-design.html`; la capa visual no se rediseña. Un control del diseño que ningún FR declare se registra donde vive su elemento (R008) |
 | CON-008, CON-017 — la CI aloja build y pruebas y nunca despliega | La CI no es un nodo de la arquitectura en ejecución: publica el artefacto y despliega Infraestructura |
@@ -125,7 +125,7 @@ Inception nombró cada mecanismo por la capacidad que debía aportar. Elaboratio
 
 | Mecanismo | Capacidad que aporta | Propiedades que debe cumplir | Paquete y versión anclada | Dueño único |
 |---|---|---|---|---|
-| Autenticación federada | Redirigir al proveedor, validar el token y leer los roles de sus claims | Un solo punto valida y deriva el nivel; ningún otro subsistema lee un claim; los valores de conexión vienen de configuración (SS-F-06); el proveedor es sustituible por un emisor de prueba (CON-014) | `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0 | COMP-002 |
+| Autenticación federada | Redirigir al proveedor, validar el token y leer los roles de sus claims | Un solo punto valida y deriva el nivel; ningún otro subsistema lee un claim; los valores de conexión vienen de configuración (SS-F-06); **el emisor es sustituible y la validación no (ADR-007)**; sin claim de grupo el nivel es empleado y sin token se desafía | `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0 | COMP-002 |
 | Lectura de directorio | Consultar AD por LDAP bajo demanda y proyectar sus atributos | Solo lectura, jamás escritura (CON-013); un campo vacío se devuelve vacío (SS-U-08); un AD que no responde se informa, no se disfraza de lista vacía (SS-R-03); host, base DN y nombres de atributo en configuración (R004) | `System.DirectoryServices.Protocols` 10.0.0 | COMP-003 |
 | Persistencia transaccional | Guardar y consultar bajo una transacción | Un solo esquema; una transacción explícita por operación auditada; la acción y su rastro comparten la transacción (ADR-004); sin estado entre peticiones; la transacción la abre el subsistema de dominio (ADR-005) | `Microsoft.EntityFrameworkCore` 10.0.0 y `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.0 | COMP-006 y los cuatro de dominio, a través de la frontera de persistencia |
 | Idempotencia | Que un reintento no cree una segunda marca | La clave es por pulsación; el índice único arbitra en la base y no en memoria; el conflicto devuelve la marca existente con su hora original; un reinicio del proceso no cambia el desenlace | Ninguno: `INSERT ... ON CONFLICT` de PostgreSQL 18 sobre un índice único | COMP-004 |
@@ -183,8 +183,8 @@ M8 --> C1 : FR-012
 note right of M1
   Un unico manejador: ningun otro
   subsistema lee un claim (R004).
-  Los valores de conexion vienen de
-  configuracion (SS-F-06, CON-014).
+  El emisor es sustituible y la
+  validacion no: ADR-007.
 end note
 
 note bottom of M2
@@ -291,15 +291,16 @@ end note
 - **No se elige un motor de acceso a datos alternativo.** Entity Framework Core sobre Npgsql es la línea que acompaña a .NET 10; Dapper o SQL manual serían otra decisión, y ninguna restricción declarada las pide. Lo que la arquitectura exige —transacción explícita por operación auditada e `INSERT ... ON CONFLICT`— se cumple con cualquiera de las tres, y por eso no se reabre.
 - **No se elige una biblioteca de validación, de logging ni de serialización.** Cada una sería una dependencia con una versión que la política no ancla, y ninguna aporta una capacidad que ASP.NET Core no dé.
 - **No se elige el cliente LDAP de Windows (ADSI).** CON-014 obliga a construir y probar contra un directorio de prueba que el equipo controla, y ese sustituto no es un AD sobre Windows. LDAP directo funciona contra los dos, y es lo que deja R004 con un único sitio donde corregirse.
+- **No se elige un proveedor de identidad de sustitución.** ADR-007: lo sustituible es el emisor, y una clase que «hace de usuario» dentro del portal sería el mecanismo de identidad escrito dos veces, una de ellas sin validar.
 - **No se inventa ninguna versión.** Las tres tecnologías declaradas salen de CON-001 a CON-003; las cuatro bibliotecas salen del registro, con su mayor atada al ancla de CON-001.
 
 ### Riesgos y qué retira la arquitectura de cada uno
 
-Cinco riesgos declarados quedan retirados por una decisión estructural ya tomada, y ninguno de ellos necesita comprobación empírica para saber si la decisión está en pie: la decisión lo está por construcción. Los tres restantes no son retirables desde la arquitectura, y este documento lo declara en lugar de prometer una mitigación que no existe.
+Cinco riesgos quedan retirados por una decisión estructural ya tomada, y ninguno de ellos necesita comprobación empírica para saber si la decisión está en pie: la decisión lo está por construcción. Los cinco restantes no son retirables desde la arquitectura, y este documento lo declara en lugar de prometer una mitigación que no existe. **El cuadro enumera los diez del Risk List, incluidos R009 y R010, que esta fase ha levantado.**
 
 ```plantuml
 @startuml
-title Que retira la arquitectura por construccion y que queda para validacion empirica (R001 a R008)
+title Que retira la arquitectura por construccion y que queda para validacion empirica (R001 a R010)
 
 hide empty members
 skinparam classAttributeIconSize 0
@@ -321,12 +322,15 @@ package "Riesgos declarados" {
   class "R006 molde unico de auditoria" as R6 <<risk>>
   class "R007 hora ambigua de octubre" as R7 <<risk>>
   class "R008 controles del diseno sin FR" as R8 <<risk>>
-}
-
-package "No retirado: requiere validacion" {
   class "R001 huecos de atributos en AD" as R1 <<risk>>
   class "R002 adopcion del fichaje" as R2 <<risk>>
   class "R003 cola del gate humano" as R3 <<risk>>
+  class "R009 arnes de prueba no en pie" as R9 <<risk>>
+  class "R010 lectura cruzada del Design Model" as R10 <<risk>>
+}
+
+package "No retirado desde la arquitectura: requiere validacion o tratamiento" {
+  class "R001, R002, R003, R009, R010\nninguno se retira leyendo el modelo" as REST
 }
 
 D2 --> R4 : un unico punto que corregir
@@ -337,20 +341,21 @@ D4 --> R6 : tipos distintos, no campos anulables
 D1 --> R8 : ningun subsistema de dominio depende de COMP-001
 D6 --> R8 : un control del diseno no crea estado de dominio
 
-R1 ..> R1 : la arquitectura solo garantiza\nque el hueco se muestre vacio (SS-U-08)
-R2 ..> R2 : fuera de la arquitectura:\nlo mide la adopcion (BG-003)
-R3 ..> R3 : fuera del equipo:\ngate humano (CON-015)
+R1 ..> REST : hueco mostrado vacio (SS-U-08); la cobertura de AD no es del equipo
+R2 ..> REST : lo mide la adopcion (BG-003)
+R3 ..> REST : gate humano fuera del equipo (CON-015)
+R9 ..> REST : lo cierra ejecutar la prueba, no decidir un mecanismo
+R10 ..> REST : lo cierra la disciplina de lectura, no codigo
 
-note bottom of R1
-  R001 necesita un directorio de prueba con entradas
-  incompletas (CON-014): se comprueba contra un
-  sustituto, no contra el AD real.
+note bottom of R9
+  R009 y R010 son los dos riesgos que esta fase ha levantado.
+  Ninguno pide prototipo: el arnes es infraestructura de prueba
+  y la lectura cruzada es disciplina. Los dos son analisis.
 end note
 
-note bottom of R2
-  Ninguno de los tres pide un prototipo: la validacion
-  empirica es de esta fase y la planifica el Iteration
-  Plan, no este documento.
+note bottom of REST
+  Un riesgo no sale de la exposicion porque la arquitectura lo
+  nombre: sale cuando un artefacto elimina su causa y se cita.
 end note
 @enduml
 ```
@@ -360,32 +365,36 @@ end note
 | R001 — atributos LDAP incompletos en las 3 oficinas | COMP-003 devuelve el campo vacío y la entrada no se oculta (SS-U-08): el portal no puede inventar un dato que AD no tiene | La cobertura real de AD en las 3 oficinas. Se comprueba contra un directorio de prueba con entradas incompletas (CON-014), no contra el AD real |
 | R002 — adopción del fichaje digital | Nada: la arquitectura no gobierna la conducta de 200 personas | Se mide con BG-003. Es riesgo aceptado por STK-001 y su tratamiento no recorta alcance |
 | R003 — cola del gate humano (CON-015) | Nada: es el reloj de una validación humana antes de que cierre Elaboration | Techo de cola y contingencia «otra iteración», en el Risk List. La arquitectura no lo acorta y no lo promete |
-| R004 — divergencia entre el sustituto y el AD real | Un único módulo conoce host, base DN y nombres de atributo (ADR-002); la capa visual no repite ninguno (ADR-001). Corregir la divergencia es un cambio de configuración en `Portal.Directory` | Que los valores reales sean los que Infraestructura ponga en el despliegue (CON-014) |
+| R004 — divergencia entre el sustituto y el AD real | Un único módulo conoce host, base DN y nombres de atributo (ADR-002) y un único punto lee un claim con valores de configuración (ADR-007); la capa visual no repite ninguno (ADR-001). Corregir la divergencia es un cambio de configuración | Que los valores reales sean los que Infraestructura ponga en el despliegue (CON-014) |
 | R005 — reloj de puesto desviado | El instante se sella en el clic y el reintento lo conserva (ADR-003); el servidor no lo reescribe | El desvío mismo, que es del puesto. Aceptado; su contingencia es UC-009 con su rastro completo |
 | R006 — molde único de auditoría | Dos tipos distintos y dos operaciones distintas, en lugar de uno con campos anulables (ADR-004) | Nada observable: la decisión es estructural y el Test Designer la vigila con casos separados |
 | R007 — hora repetida de octubre | `timestamptz` en el almacén y render a Europe/Madrid solo al mostrar y al exportar (ADR-003) | Nada: guardar hora local sería el único modo de crear la ambigüedad, y no se guarda |
 | R008 — controles del diseño sin FR | Ningún subsistema de dominio depende de COMP-001 (ADR-001) y la bandera del banner es la única propiedad de la capa editorial que el diseño puede tocar (ADR-006): un control que el diseño traiga se queda en la capa visual | Qué control trae el diseño. Lo dice `docs/inputs/employee-portal-design.html` y lo registra el rol que lo implemente |
+| R009 — el arnés de prueba no está en pie | Nada, y es deliberado: la arquitectura no levanta un arnés. Lo que sí fija es que las tres piezas que faltan son infraestructura de prueba contra los sustitutos que CON-014 declara, no un mecanismo cuya forma haya que decidir | El arnés en sí: proyecto de prueba que la CI ejecute, emisor OIDC de prueba y directorio de prueba con huecos. Su dueño es el Integrator y su señal de disparo ya se cumplió en esta fase |
+| R010 — la superficie del Design Model y la lectura cruzada | Nada directamente: es un riesgo de práctica de lectura sobre un documento de otro rol. La arquitectura contribuye con una propiedad verificable —ninguna arista de traza del SAD queda en sospecha al cerrar la fase— y con que cada elemento tiene un dueño único | La disciplina de recomposición de las tablas derivadas del Design Model. Su dueño es el Designer |
 
-**Qué no se planifica aquí, y por qué.** El OPTIONAL Architectural Proof-of-Concept no está disparado: su condición es fase Elaboration más un riesgo que exija validación empírica, y el registro del Development Case confirma que ningún riesgo del Risk List la exige. R006 y R007 se retiran en esta iteración por decisión estructural —dos entidades y un tipo de dato—, y una propiedad del esquema no se prueba con un prototipo desechable. R001 se ejerce contra el directorio sustituto con huecos, que es trabajo de prueba y no un prototipo de arquitectura.
+**Qué no se planifica aquí, y por qué.** El OPTIONAL Architectural Proof-of-Concept no está disparado: su condición es fase Elaboration más un riesgo que exija validación empírica, y `get_optional_artifact_triggers` confirma que ningún riesgo del Risk List la exige. R006 y R007 se retiran en esta iteración por decisión estructural —dos entidades y un tipo de dato—, y una propiedad del esquema no se prueba con un prototipo desechable. R001 se ejerce contra el directorio sustituto con huecos, que es trabajo de prueba y no un prototipo de arquitectura.
 
 ### Disposición de retiro de los riesgos — la modalidad decidida, riesgo por riesgo
 
-Los ocho riesgos del registro tienen modalidad de retiro decidida y registrada, para que el Implementer no reciba la arquitectura sin saber qué se espera de él. **Los ocho son `analysis-only`: ninguno exige código desechable, ninguno abre rama de feature y ninguno compite contra otro.** La razón no es que los riesgos sean leves —R001, R003, R004 y R005 son Significant— sino que ninguno se retira ejecutando algo: cinco se retiran por una decisión estructural que se verifica leyendo el modelo, y tres no los retira el equipo en absoluto porque su causa está en la cobertura de AD, en la conducta de la plantilla o en la cola de un gate humano.
+Los diez riesgos del registro tienen modalidad de retiro decidida y registrada, para que el Implementer no reciba la arquitectura sin saber qué se espera de él. **Los diez son `analysis-only`: ninguno exige código desechable, ninguno abre rama de feature y ninguno compite contra otro.** La razón no es que los riesgos sean leves —R001, R003, R004, R005 y R009 son Significant— sino que ninguno se retira ejecutando un mecanismo nuevo: cinco se retiran por una decisión estructural que se verifica leyendo el modelo, dos se cierran con trabajo ya planificado —levantar el arnés y aplicar la disciplina de lectura—, y tres no los retira el equipo en absoluto porque su causa está en la cobertura de AD, en la conducta de la plantilla o en la cola de un gate humano.
 
 | Riesgo | Modalidad registrada | Qué exige del Implementer, y qué no |
 |---|---|---|
 | R001 huecos de atributos en AD | analysis-only | Construir el directorio sustituto con puesto y extensión vacíos desde la primera ejecución (CON-014, SS-S-06) y comprobar que el hueco llega vacío hasta la pantalla (SS-U-08). No construye nada para rellenar AD: no escribe en AD (CON-013) |
 | R002 adopción del fichaje | analysis-only | Nada del mecanismo. El escenario de primer uso sin instrucción (SS-U-10) lo ejerce el Test Manager; la comunicación a la plantilla es de STK-001 |
 | R003 cola del gate humano | analysis-only | Nada. Construye y prueba contra sustitutos y no espera parado: el gate no aparece en el Iteration Plan ni como etapa ni como recurso |
-| R004 divergencia entre sustituto y real | analysis-only | Leer los siete valores de la vista de despliegue de configuración y no versionar ninguno con valor real. Una diferencia que reporte CON-015 se corrige en `Ldap:AttributeMap` u `Oidc:*`; si obliga a tocar código, entra como Change Request |
+| R004 divergencia entre sustituto y real | analysis-only | Leer los valores de la vista de despliegue de configuración y no versionar ninguno con valor real. Una diferencia reportada por CON-015 se corrige en `Ldap:AttributeMap` u `Oidc:*`; si obliga a tocar código, entra como Change Request |
 | R005 reloj del puesto desviado | analysis-only | Nada sobre el puesto. Sella el instante una sola vez en el clic y no lo recalcula al recibirlo (ADR-003); el escenario de reloj desviado lo ejerce el Test Manager |
 | R006 molde único de auditoría | analysis-only | Escribir las dos entidades y las dos operaciones tal como la vista de datos y la interfaz «Auditoria» las fijan. Una sola tabla o una operación con parámetros opcionales reabre el riesgo aunque el esquema se llame igual |
 | R007 hora ambigua de octubre | analysis-only | Persistir el instante como instante y convertir a Europe/Madrid solo al renderizar y al escribir el CSV. Un `string` con formato de fecha reabre el riesgo aunque la columna se llame igual |
 | R008 controles del diseño sin FR declarado | analysis-only | No dar a ningún subsistema de dominio una dependencia de COMP-001. Un control del diseño que ningún FR declare se registra con su origen a la vista donde vive su elemento (CON-019) |
+| R009 el arnés de prueba no está en pie | analysis-only | Levantar las tres piezas del arnés antes de que el Tester intente nada: proyecto de prueba que la CI ejecute, emisor OIDC de prueba y directorio de prueba con huecos. No construye un mecanismo nuevo ni abre rama: el arnés es infraestructura de prueba de la fase |
+| R010 la lectura cruzada del Design Model | analysis-only | Aplicar la comprobación previa a persistir que el Development Case fija y las tres que añadió la revisión del LCO: toda tabla derivada se relee contra la decisión que la fija, el documento se corrige reescribiendo en el sitio y no añadiendo, y ninguna justificación se apoya en la memoria de la iteración anterior |
 
 ```plantuml
 @startuml
-title Disposicion de retiro de los ocho riesgos — los ocho en modalidad analysis-only, y por que ninguno exige prototipo
+title Disposicion de retiro de los diez riesgos — los diez en modalidad analysis-only, y por que ninguno exige prototipo
 
 hide empty members
 skinparam shadowing false
@@ -396,14 +405,14 @@ skinparam noteBackgroundColor #FFFBE6
 
 package "Retirado por una decision estructural ya tomada — se verifica leyendo el modelo, sin ejecutar" {
   class "R004\ndivergencia sustituto-real" as R4 {
-    decision : ADR-002
-    evidencia : los siete valores de configuracion
+    decision : ADR-002 y ADR-007
+    evidencia : los valores de configuracion
     ejecuta : Implementer, en el despliegue
   }
   class "R005\nreloj del puesto" as R5 {
     decision : ADR-003, en la mitad del portal
     evidencia : el instante se sella una vez y no se recalcula
-    ejecuta : Test Manager; el desvio del puesto queda aceptado
+    ejecuta : Test Manager
   }
   class "R006\nmolde unico de auditoria" as R6 {
     decision : ADR-004
@@ -440,19 +449,33 @@ package "No retirable por el equipo — aceptado por STK-001" {
   }
 }
 
-class "MODALIDAD DECIDIDA PARA LOS OCHO" as MODE {
+package "Evitado por el equipo — se cierra ejecutando o leyendo, nunca con prototipo" {
+  class "R009\narnes de prueba no en pie" as R9 {
+    retira : levantar las tres piezas del arnes
+    evidencia : una ejecucion de prueba con resultado
+    ejecuta : Integrator y Tester
+  }
+  class "R010\nlectura cruzada del Design Model" as R10 {
+    retira : comprobacion previa a persistir
+    evidencia : ninguna arista en sospecha al cerrar
+    ejecuta : Designer
+  }
+}
+
+class "MODALIDAD DECIDIDA PARA LOS DIEZ" as MODE {
   modo : analysis-only
   single-mechanism : ninguno
   candidates : ninguno
   ramas_de_feature : ninguna
   prototipo_en_src : ninguno
+  registro : record_poc_decision, R001 a R010
 }
 
 class "ARTEFACTO OPCIONAL NO DISPARADO" as OPT {
   Architectural_Proof-of-Concept : omitido
   condicion : Elaboration + riesgo que exija validacion empirica
   hecho : ningun riesgo del Risk List la exige
-  fuente : registro del Development Case
+  fuente : get_optional_artifact_triggers
 }
 
 R4 --> MODE
@@ -463,16 +486,17 @@ R8 --> MODE
 R1 --> MODE
 R2 --> MODE
 R3 --> MODE
+R9 --> MODE
+R10 --> MODE
 
 MODE --> OPT : no lo dispara
 
 note right of MODE
   Un riesgo cuyo retiro es una propiedad del esquema,
-  de la firma o de la configuracion no se prueba con
-  codigo desechable: se comprueba leyendo el modelo
-  y en revision. Lo que si se ejerce contra los
-  sustitutos es trabajo de prueba ya planificado,
-  no un prototipo de arquitectura.
+  de la firma, de la configuracion o de una ejecucion
+  ya planificada no se prueba con codigo desechable:
+  se comprueba leyendo el modelo, en revision o en la
+  propia prueba de la fase.
 end note
 
 note bottom of OPT
@@ -485,9 +509,20 @@ end note
 
 #### Por qué ninguno exige una prueba empírica, y por qué el artefacto opcional no se produce
 
-La condición del Architectural Proof-of-Concept es fase Elaboration **más** un riesgo que exija validación empírica, y el registro del Development Case confirma que ningún riesgo del registro la exige. La prueba es la naturaleza de cada retiro: el número de tipos de auditoría, el tipo del instante y el número de sitios donde vive un valor de configuración son propiedades que se leen en el modelo y se comprueban en revisión. Un prototipo no las confirmaría —repetiría código de producción sobre un mecanismo ya fijado— y añadiría a la fase un artefacto que nadie consume. Lo que sí se ejecuta contra los sustitutos —el directorio con huecos, el reloj desviado, la noche del cambio de hora, los cinco reintentos de la misma pulsación— es trabajo de prueba de cada iteración, y está planificado como tal.
+La condición del Architectural Proof-of-Concept es fase Elaboration **más** un riesgo que exija validación empírica, y `get_optional_artifact_triggers` confirma que ningún riesgo del registro la exige. La prueba es la naturaleza de cada retiro: el número de tipos de auditoría, el tipo del instante, el número de sitios donde vive un valor de configuración y el número de emisores sustituibles frente a validadores son propiedades que se leen en el modelo y se comprueban en revisión. Un prototipo no las confirmaría —repetiría código de producción sobre un mecanismo ya fijado— y añadiría a la fase un artefacto que nadie consume. Lo que sí se ejecuta contra los sustitutos —el directorio con huecos, el reloj desviado, la noche del cambio de hora, los cinco reintentos de la misma pulsación, una petición con el valor de cabecera de grupos— es trabajo de prueba de cada iteración, y está planificado como tal.
 
-Un riesgo deja de estar en `analysis-only` y pasa a `single-mechanism` o a `candidates` sólo si aparece un mecanismo cuya única forma de saber si funciona es ejecutarlo contra los dos entornos. Hoy no hay ninguno: los siete valores de configuración cubren la divergencia de R004 por construcción, y R001 y R003 no los decide el equipo.
+Un riesgo deja de estar en `analysis-only` y pasa a `single-mechanism` o a `candidates` sólo si aparece un mecanismo cuya única forma de saber si funciona es ejecutarlo contra los dos entornos. Hoy no hay ninguno: los valores de configuración cubren la divergencia de R004 por construcción, el arnés de R009 es infraestructura de prueba que el plan ya ejecuta, y R001 y R003 no los decide el equipo.
+
+### ADR-007 — El sustituto de identidad es un emisor; la validación del token no se sustituye
+
+- **Contexto:** CON-004 fija que el portal es un cliente OIDC —registrar un cliente, redirigir, validar el token y leer los roles de sus claims— y CON-005 sitúa Keycloak dentro de la red corporativa. CON-014 exige construir y probar contra sustitutos que el equipo controla y nombra uno: **un emisor OIDC de prueba**. El árbol del prototipo resolvía el nivel de permiso desde una cabecera que escribe el cliente, sin manejador OIDC registrado y sin token validado en ningún punto (Issue #4). La causa no es que el sustituto estuviera mal configurado: es que ocupaba el lugar del mecanismo en vez de estar detrás de él.
+- **Decisión:** se separan las dos piezas que el defecto confundía.
+  - **La validación del token no es sustituible.** Firma contra el JWKS del emisor, emisor, audiencia y caducidad: ninguna ruta de código la omite y ninguna configuración la desactiva. Un validador sustituido no es un validador: es la ausencia del mecanismo que CON-004 exige.
+  - **El emisor sí es sustituible, y es el sustituto que CON-014 declara.** El portal apunta a `Oidc:Authority`: en el entorno del equipo ese valor es el emisor de prueba, en el despliegue es el Keycloak corporativo de CON-005. Los dos son emisores OIDC y el código no los distingue. Ninguna clase del portal «hace de usuario»: el proveedor de identidad de sustitución no se corrige, **se retira**.
+  - **El nivel de permiso es una función total sobre los claims de un token ya validado**, resuelta en COMP-002 y en ningún otro sitio. Su contrato: la única entrada es el conjunto de claims de grupo validados —ni cabecera, ni parámetro de query, ni cookie, ni campo de formulario, ni variable de entorno—; sin claim de grupo el nivel es empleado, porque FR-001 exige que todo sujeto autenticado pueda fichar; un grupo no reconocido no aporta nada y nunca escala (TC-057); sin token, o con un token que no valida, no hay nivel y la petición se desafía. «Sin claim» y «sin autenticación» son dos estados distintos y el defecto los confundía.
+  - **El arranque falla de forma explícita** si falta cualquiera de los valores `Oidc:*`. No hay autoridad por defecto ni cadena vacía que se sustituya en silencio: un portal que arranca sin emisor arranca sin mecanismo de identidad.
+- **Alternativas consideradas y por qué no:** (a) *un proveedor de identidad de sustitución detrás de una bandera de entorno* — una bandera es exactamente el tipo de valor que queda en la posición equivocada, y deja en el árbol la posibilidad de resolver el nivel desde algo que el cliente escribe; (b) *confiar en una cabecera solo en desarrollo, con la comprobación en un filtro aparte* — reparte la frontera de identidad en dos sitios y deja el nivel privilegiado alcanzable siempre que el filtro no se registre; (c) *derivar el nivel en cada subsistema que lo necesita* — multiplica el punto donde una divergencia de claims produce un nivel equivocado, que es lo que R004 mide; (d) *un tercer nivel de permiso o una matriz de roles* — está fuera del alcance declarado.
+- **Consecuencias:** la frontera de identidad queda en un único punto sustituible por configuración, y R004 mantiene un solo sitio donde corregirse: una diferencia de nombre o de forma del claim frente al Keycloak real es cambio de `Oidc:*` y no de código. La prueba del mecanismo es un caso que **envía** el valor de cabecera y exige nivel empleado: el defecto se cierra con un caso que lo intenta, no con la ausencia del nombre en el código. `INT-001` no cambia de forma —el puerto sigue devolviendo sujeto y grupos— y `CLS-009`, `CLS-010` y `CLS-011` conservan identificador y responsabilidad.
 
 ## Use-Case View
 ### Casos de uso priorizados por significación arquitectónica
