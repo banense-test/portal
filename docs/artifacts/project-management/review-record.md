@@ -56,16 +56,11 @@
 - **Veredicto de este documento:** LCA NO ALCANZADO — `requiresIteration: true`
 
 ### Code Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
 - **Phase:** Elaboración
-- **Status:** Revisión de código del prototipo arquitectónico emitida — disposición **Changes requested** sobre el PR #1; 0 Critical, 5 Major y 4 Minor abiertos de esta lente
-- **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
-- **Iteración y ciclo:** Elaboración, iteración 1, ciclo 1
-- **Lente:** Code Reviewer — revisión de código contra `docs/CONTRIBUTING.md` §5, conformidad con el Software Architecture Document y el Design Model, cobertura de prueba doble, criterios de aceptación y trazabilidad
-- **Tipo de revisión:** Code review por pull request, aplicado al prototipo arquitectónico evolutivo sobre la rama de iteración
-- **PR revisado:** PR #1 — `feature/E1-R005` → `iteration/E1`; 50 ficheros, 4.117 líneas añadidas, 43 borradas
-- **Build:** `.github/workflows/ci.yml`, ejecución `47293745110` sobre el commit `4337b86`, resultado `success`
+- **Status:** Revisión de código de PR #1 cerrada con cambios solicitados — 0 Critical, 4 Major, 1 Minor de esta lente
+- **Milestone Target:** LCA — no alcanzado; esta revisión no lo declara
 
 ## Review Scope and Criteria
 ### Reviewer lens
