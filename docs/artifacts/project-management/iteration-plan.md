@@ -11,7 +11,7 @@ Los objetivos, en el orden en que se persiguen:
 
 | # | Objetivo | Por qué en esta iteración y no después |
 |---|---|---|
-| O1 | Cerrar el ledger entero de Elaboration It-1 — nueve Major y diez Minor — con el dictamen de arquitectura primero | El stakeholder ordenó corregir todo antes de volver a pedir el paso a otra fase. No es una preferencia de orden: mientras el nivel de permiso se resuelva desde una cabecera que escribe el cliente, ninguna observación sobre las cinco rutas auditadas de NFR-003 significa nada |
+| O1 | Cerrar el ledger entero de Elaboration It-1 —nueve Major y diez Minor— con el dictamen de arquitectura primero | El stakeholder ordenó corregir todo antes de volver a pedir el paso a otra fase. No es una preferencia de orden: mientras el nivel de permiso se resuelva desde una cabecera que escribe el cliente, ninguna observación sobre las cinco rutas auditadas de NFR-003 significa nada |
 | O2 | Poner en pie el arnés —proyecto de prueba que la CI ejecute, emisor OIDC de prueba y directorio de prueba con huecos— **en paralelo con la corrección de código y no detrás de su puerta de revisión** | Es la corrección de fondo del fracaso de It-1. El arnés colgaba del gate de código, y una revisión con cambios solicitados lo dejó sin levantar. Es R009 y se evita aquí o no se evita en la fase |
 | O3 | Que la arquitectura **se ejecute** contra los sustitutos y sostenga UC-001, UC-003 y UC-009, con la prueba corriendo en la CI del proyecto | Es el criterio que define la fase y el único que convierte una arquitectura candidata en una arquitectura probada. Sigue siendo la diferencia que It-1 no cruzó |
 | O4 | Ejercer los cuatro riesgos Significant contra un escenario, sin confundir «ejercido» con «retirado» | Los cuatro se quedaron en previsión porque ningún escenario corrió. Ejercer no retira: la causa de R003, R004 y R005 la fija una restricción declarada que el equipo no cambia |
@@ -20,23 +20,23 @@ Los objetivos, en el orden en que se persiguen:
 
 **Lo que esta iteración NO hace, y por qué.** No implementa ningún caso de uso de Construction: UC-010 se adelantó en It-1 y está registrado como `Implementation Model#F9`; adelantar más sería repetir el defecto. No mide NFR-001 contra sus umbrales —eso es criterio de salida de IOC—. No verifica AC-002 ni AC-004 con un empleado real. No añade alcance ni fija un presupuesto de tokens (CON-009 lo prohíbe al equipo). Y no abre superficie nueva: **la iteración cierra lo abierto y no produce documento nuevo salvo el que la corrección exige**, porque el coste de este sistema escala con la superficie viva que cada rol relee.
 
-**El ledger que esta iteración cierra, con su dueño y su ítem.** Diecinueve claves y cinco Change Request. Las tres claves del Project Manager ya están corregidas en el turno en que se emitieron; las demás entran como trabajo de esta iteración, Major y Minor por igual, porque el stakeholder ordenó las dos severidades.
+**El ledger que esta iteración cierra, con su dueño y su ítem.** Diecinueve claves y cinco Change Request, y **cada una de las diecinueve tiene una fila del plan fino que la cierra**: ninguna queda con el guión de «sin ítem», porque una clave sin ítem es una clave que no se cierra y el criterio E1 afirma el cierre del ledger entero. Major y Minor entran por igual, porque el stakeholder ordenó las dos severidades.
 
 | Clave | Sev. | Dueño | Qué la cierra | Ítem |
 |---|---|---|---|---|
 | `Implementation Model#F3` · CR #4 | Major | Software Architect · Implementer | El dictamen de identidad y, tras él, el nivel de permiso resuelto desde el token validado | 1 · 3 |
-| `Use-Case Model#F2` | Major | System Analyst | Las nueve aristas `Realizes` de COMP-005 y COMP-006 contrastadas contra el contrato vigente | 7 |
-| `Design Model#F1` | Major | Designer | `CON-006` y `CON-012` registrados hacia `INT-011` | 8 |
-| `Implementation Model#F1` (técnica) | Major | Integrator | El incremento integrado y la rama de integración con ejecución de CI | 5 · 6 |
-| `Implementation Model#F1`, `#F2`, `#F4` (código) | Major | Implementer | Grafo de módulos, capa visual de CON-019 y configuración validada al arrancar | 3 |
+| `Use-Case Model#F2` | Major | System Analyst | Las nueve aristas `Realizes` de COMP-005 y COMP-006 contrastadas contra el contrato vigente, verificadas por consulta al grafo | 7 |
+| `Design Model#F1` | Major | Designer | `CON-006` y `CON-012` registrados hacia `INT-011`, verificados por consulta al grafo | 8 |
+| `Implementation Model#F1` (lente técnica) | Major | Integrator | El incremento integrado y la rama de integración con ejecución de CI | 5 · 6 |
+| `Implementation Model#F1`, `#F2`, `#F4` (lente de código) | Major | Implementer | Grafo de módulos conforme al SAD, capa visual de CON-019 y configuración validada al arrancar | 3 |
 | `Implementation Model#F5` · CR #5 | Major | Implementer | La cola de reintento como unidad con enviador inyectable y sus tres situaciones | 4 |
-| `Risk List#F1`, `#F3` · `Iteration Plan#F3`, `#F4` | Minor | Project Manager | **Corregidas en el turno de su dueño, al cerrar It-1** | — |
-| `Software Architecture Document#F6` | Minor | Software Architect | Las dos tablas de riesgo enumeran R009 y R010 | — |
+| `Software Architecture Document#F6` | Minor | Software Architect | Las dos tablas de riesgo enumeran R009 a R012 y no ocho riesgos | **14** |
+| `Test Case#F1` | Minor | Test Designer | La arista `Tests` de AC-001 registrada, con la justificación de su destino | **15** |
 | `Test Evaluation Summary#F2` | Minor | Test Manager | La frase que relata la corrección anterior del propio documento, retirada | 10 |
-| `Test Case#F1` | Minor | Test Designer | La arista `Tests` de AC-001 registrada | — |
 | `Implementation Model#F6` a `#F9` | Minor | Implementer | Reloj inyectable, conversión fuera de la vista, almacén sin singleton, UC-010 sin adelantar más | 3 |
+| `Risk List#F1`, `#F3` · `Iteration Plan#F3`, `#F4` | Minor y Major | Project Manager | **Corregidas en el turno de su dueño, con el plan y el registro recompuestos en este documento y en el Risk List** | — |
 
-**Una sola cosa se retira en esta fase, y ya está retirada.** R006 y R007 salieron de la exposición en It-1, y su retiro cita la sección del Software Architecture Document y las clases del Design Model que eliminaron su causa. Esta iteración no retira ningún otro riesgo: los cuatro Significant tienen la causa fijada por una restricción declarada, y R009 y R010 se evitan con el trabajo de los ítems 2 y 3.
+**Una sola cosa se retira en esta fase, y ya está retirada.** R006 y R007 salieron de la exposición en It-1, y su retiro cita la sección del Software Architecture Document y las clases del Design Model que eliminaron su causa. Esta iteración no retira ningún otro riesgo: los cuatro Significant aceptados tienen la causa fijada por una restricción declarada, y R009 y R011 se evitan con el trabajo de los ítems 2 y 14-15.
 
 **Lo que esta iteración no recorta, porque el stakeholder lo ordenó.** Los diez Minor se corrigen aquí y no se difieren. La condición de la concesión de riesgos de STK-001 —el tratamiento nunca recorta ni aplaza alcance declarado— se cumple sin excepción: ninguna de las diecinueve claves ni de las cinco CR toca una línea de alcance.
 
