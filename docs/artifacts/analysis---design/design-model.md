@@ -3009,7 +3009,7 @@ end note
 **El techo de accesibilidad está decidido y no se reabre.** El stakeholder fijó tres cosas a la vez: el portal implementa las cuatro propiedades que el diseño declara, **no** conforma con ningún estándar formal, y la verificación se limita a esas cuatro. La consecuencia para estos patrones es que ningún rol añade un criterio de accesibilidad que no esté en esa lista, ni el Tester ni el Implementer ni una revisión de la capa visual. `SS-U-15` es el requisito completo; un nivel de conformidad nuevo exigiría una decisión del stakeholder y un cambio de alcance, no una interpretación de diseño.
 
 ## Traceability
-Las familias `ACL-NNN` y `SEQ-NNN` las declara este documento. La contribución de la capa visual no declara identificadores: nombra sus clases de trabajo y su correspondencia con los casos de uso está fijada por pantalla y por storyboard en el Use-Case Model, no por identificador.
+Las familias `ACL-NNN`, `CLS-NNN`, `INT-NNN` y `SEQ-NNN` las declara este documento. La contribución de la capa visual no declara identificadores: nombra sus clases de trabajo y su correspondencia con los casos de uso está fijada por pantalla y por storyboard en el Use-Case Model, no por identificador.
 
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
 |---|---|---|---|
@@ -3041,5 +3041,66 @@ Las familias `ACL-NNN` y `SEQ-NNN` las declara este documento. La contribución 
 | SEQ-003 | UC-009 | Realiza | — |
 | SEQ-004 | UC-005, UC-006, UC-007 | Realiza | — |
 | SEQ-005 | UC-004, UC-008 | Realiza | — |
+| CLS-001 | ACL-001, ACL-002 | Deriva | — |
+| CLS-002 | ACL-003 | Deriva | — |
+| CLS-003 | ACL-004 | Deriva | — |
+| CLS-004 | ACL-005 | Deriva | — |
+| CLS-005 | ACL-002 | Deriva | — |
+| CLS-006 | ACL-006 | Deriva | — |
+| CLS-007 | ACL-011 | Deriva | — |
+| CLS-008 | ACL-001, ACL-015, FR-011 | Deriva | — |
+| CLS-009 | ACL-011 | Deriva | — |
+| CLS-010 | ACL-011 | Deriva | — |
+| CLS-011 | ACL-007 | Deriva | — |
+| CLS-012 | ACL-007 | Deriva | — |
+| CLS-013 | ACL-013 | Deriva | — |
+| CLS-014 | ACL-014 | Deriva | — |
+| CLS-015 | ACL-002, ACL-006 | Deriva | — |
+| CLS-016 | ACL-008 | Deriva | — |
+| CLS-017 | ACL-018, ACL-019 | Deriva | — |
+| CLS-018 | ACL-023 | Deriva | — |
+| CLS-019 | ACL-023 | Deriva | — |
+| CLS-020 | ACL-023 | Deriva | — |
+| CLS-021 | ACL-019 | Deriva | — |
+| CLS-022 | ACL-009 | Deriva | — |
+| CLS-023 | ACL-009 | Deriva | — |
+| CLS-024 | ACL-017 | Deriva | — |
+| CLS-025 | ACL-016 | Deriva | — |
+| CLS-026 | ACL-016 | Deriva | — |
+| CLS-027 | ACL-010 | Deriva | — |
+| CLS-028 | ACL-021 | Deriva | — |
+| CLS-029 | ACL-022 | Deriva | — |
+| CLS-030 | ACL-012, ACL-016, ACL-020, ACL-021, ACL-022 | Deriva | — |
+| CLS-031 | ACL-021, ACL-022 | Deriva | — |
+| CLS-032 | ACL-012 | Deriva | — |
+| CLS-033 | ACL-016 | Deriva | — |
+| CLS-034 | ACL-020 | Deriva | — |
+| CLS-035 | ACL-021, ACL-022 | Deriva | — |
+| CLS-036 | ACL-012 | Deriva | — |
+| CLS-037 | ACL-016 | Deriva | — |
+| CLS-038 | ACL-020 | Deriva | — |
+| CLS-039 | ACL-021, ACL-022 | Deriva | — |
+| CLS-040 | ACL-001 | Deriva | — |
+| CLS-041 | ACL-002 | Deriva | — |
+| CLS-042 | ACL-003 | Deriva | — |
+| CLS-043 | ACL-004 | Deriva | — |
+| CLS-044 | ACL-005 | Deriva | — |
+| CLS-045 | ACL-006 | Deriva | — |
+| CLS-046 | ACL-012 | Deriva | — |
+| CLS-047 | ACL-020 | Deriva | — |
+| INT-001 | COMP-002, UC-001 | Realiza | — |
+| INT-002 | COMP-004, UC-001, UC-004, UC-009 | Realiza | — |
+| INT-003 | COMP-005, UC-002, UC-005 | Realiza | — |
+| INT-004 | COMP-003, UC-003, UC-010 | Realiza | — |
+| INT-005 | COMP-006, NFR-003 | Deriva | — |
+| INT-006 | CON-003, NFR-003 | Deriva | — |
+| INT-007 | FR-001, FR-011 | Deriva | — |
+| INT-008 | FR-004, FR-005, FR-007 | Deriva | — |
+| INT-009 | FR-010, CON-012 | Deriva | — |
+| INT-010 | NFR-003 | Deriva | — |
+| INT-011 | CON-006, CON-012, CON-013 | Deriva | — |
 
-**Lo que la tabla no declara, y por qué.** Ninguna clase de análisis lleva fila hacia otra clase: las asociaciones, composiciones y dependencias entre ellas están en los dos diagramas de «Domain Model», que es donde se leen. Las realizaciones no llevan fila hacia las clases que colaboran en ellas: esa colaboración está en cada diagrama de secuencia y en el «Traza desde» de cada clase.
+**Lo que la tabla no declara, y por qué.** Ninguna clase de análisis lleva fila hacia otra clase: las asociaciones, composiciones y dependencias entre ellas están en los diagramas de «Domain Model» y en los de «Design Packages and Classes», que es donde se leen. Las realizaciones no llevan fila hacia las clases que colaboran en ellas: esa colaboración está en cada diagrama de secuencia. Los tipos de valor que no cruzan una frontera —`DiaDeFichaje`, `VentanaDelPeriodo`, `PulsacionPendiente`, `FichaDeEmpleado`— no llevan identificador propio porque no son elementos del modelo de diseño con vida independiente: son la forma del valor de retorno de una operación que sí lo tiene.
+
+**Cada `CLS-NNN` deriva de la `ACL-NNN` que detalla, y esa es la comprobación que importa.** Las veintitrés clases de análisis tienen correspondencia y ninguna desaparece entre modelos. Una `CLS-NNN` que se quedara sin `ACL` de origen sería una clase que nadie pidió; una `ACL` sin `CLS` obligaría al Implementer a inventar la estructura, que es el defecto que este documento existe para impedir.
+
