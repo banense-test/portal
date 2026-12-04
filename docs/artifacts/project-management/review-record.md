@@ -1448,6 +1448,18 @@ El orden no es una preferencia: es el que hace que cada paso signifique algo. Ni
 
 No pide recortar alcance, ni aplazar casos de uso, ni reducir la cobertura de prueba. Los diez casos de uso siguen especificados y los cinco criterios de aceptación siguen en pie; lo que falta es corrección e integración dentro de lo ya declarado. No pide tampoco un tope de gasto: CON-009 lo prohíbe al equipo, y el desvío de It-1 consta registrado en el Iteration Plan como LCA-6 para que lo juzgue el stakeholder. No abre ninguna Change Request: todo lo que estas once acciones ejecutan es trabajo ya admitido en el ledger o corrección de contenido dentro del alcance declarado.
 
+#### Los tres Minor, que no entran en el orden de cierre
+
+No retienen la puerta y no bloquean ninguna de las once acciones anteriores, pero se corrigen en el siguiente turno de su dueño porque el stakeholder ordenó cerrar los menores si se pueden corregir.
+
+| Clave | Dueño | Qué la cierra |
+|---|---|---|
+| `Software Architecture Document#F7` | Software Architect | Retirar el bloque de riesgo duplicado y dejar el que enumera R001 a R012, comprobando el número de filas contra el Risk List persistido |
+| `Iteration Plan#F3` | Project Manager | Sustituir en E9 la enumeración de tres elementos por la propiedad con su alcance real, y ampliar el ítem 7 a las doce aristas hoy en sospecha |
+| `Vision#F1` | System Analyst | Poner los tres campos de Document Control en Elaboración iteración 2, con una línea que declare que el contenido no cambió en esta iteración |
+
+Los dos primeros los nombra un artefacto que forma parte de la evidencia del hito —E9 es el criterio con el que la puerta comprueba la traza, y el cuadro de riesgo del SAD es lo que un lector abre para saber cuánta exposición queda viva—, y por eso conviene corregirlos antes de la solicitud de sanción aunque no la retengan: un criterio que no alcanza a ver el defecto que existe es peor que un criterio ausente, porque afirma haberlo comprobado.
+
 ### Business Reviewer lens
 <!-- review: Elaboration I1 -->
 
