@@ -402,25 +402,31 @@ Las cinco comparten dos propiedades que conviene leer juntas, porque son las que
 **Por qué la fila de #4 nombra dos roles distintos y no es una contradicción con la guarda.** El rol ejecutor de la corrección no se nombra hasta que el dictamen conste — eso es lo que la guarda exige. Lo que sí se nombra es el dueño del paso que toca ahora, que es el dictamen, y sin esa etiqueta el Architect no encontraría la CR al filtrar por su rol. Son dos atributos del ciclo de vida en dos momentos distintos, y el ledger los publica por separado en lugar de forzar uno solo que mentiría sobre uno de los dos.
 
 ## Decisions and Status
-**Cinco Change Request abiertas.** Esta tabla es la única lista de trabajo pendiente por cambio: una fila por issue abierta, con el rol dueño de su ejecución. El estado vivo de cada una —etiquetas, cuerpo y comentarios— está en su issue; aquí consta solo lo que el rol necesita para encontrar su trabajo.
+**Siete Change Request abiertas.** Esta tabla es la única lista de trabajo pendiente por cambio: una fila por issue abierta que sea un CR, con el rol dueño de su ejecución. El estado vivo de cada una —etiquetas, cuerpo y comentarios— está en su issue; aquí consta solo lo que el rol necesita para encontrar su trabajo.
 
 | Issue | Artefacto § sección | Rol dueño | Cambio requerido |
 |---|---|---|---|
-| #3 CI en verde sin ejecutar pruebas | `.github/workflows/ci.yml` — trabajo `Pruebas` | **Integrator** | El trabajo deja de informar de éxito cuando no ha ejecutado ninguna prueba: falla al no encontrar proyecto de prueba, o deja de declararse como evidencia de ejecución |
+| #4 identidad resuelta desde una cabecera del cliente | `CON-004` · `SS-F-02` · `INT-001` · `CLS-009` · `CLS-010` · `src/Portal.Identity` · `src/Portal.Web/Program.cs` | **Implementer** | Manejador OIDC registrado contra `Oidc:Authority` con las cuatro claves obligatorias y arranque que falla si falta alguna; firma, emisor, **audiencia** y caducidad validados; nivel de permiso solo desde los claims de un token validado; `ProveedorDeIdentidadDeSustituto` retirado |
+| #3 CI en verde sin ejecutar pruebas | `.github/workflows/ci.yml` — trabajo `Pruebas` | **Integrator** | El trabajo deja de informar de éxito cuando no ha ejecutado ninguna prueba: falla al no encontrar proyecto de prueba |
 | #5 reintento del fichaje sin punto de costura | `CLS-008` del Design Model · `src/Portal.Web/Pages/Fichajes.cshtml` · `tests/Portal.Tests/Portal.Tests.csproj` | **Implementer** | El mecanismo de reintento existe como unidad con enviador inyectable, el proyecto de prueba referencia al que la contiene, y se ejercen sin red real las tres situaciones: red cortada, POST repetido con la misma clave y techo de cinco minutos agotado |
 | #6 acotación por dueño solo en la capa visual | `SS-F-02` · `INT-002` · `src/Portal.Clockings/ServicioDeFichajes.cs` | **Implementer** | El servicio de dominio compara el sujeto de la sesión con el empleado del argumento en las dos operaciones de lectura de marcas |
 | #7 categoría del trabajador sin comprobar existencia en AD | `FR-010` · `NFR-003` · `CON-012` · `INT-004` · `CLS-016` | **Implementer** | La asignación consulta el directorio antes de escribir: un identificador que no resuelve a una persona se rechaza sin escribir ni la fila de categoría ni el registro de auditoría |
-| #4 identidad resuelta desde una cabecera que escribe el cliente | `CON-004` · `SS-F-02` · `NFR-003` · `CLS-009` · `CLS-010` · `INT-001` | **Software Architect — dictamen primero** | Dictaminar dónde vive el sustituto de CON-014 respecto del mecanismo real y qué contrato de nivel de permiso sobrevive a un token sin claim. La corrección —manejador OIDC registrado, token validado, claim de grupo leído— la ejecuta el rol que el dictamen nombre |
+| #10 el nivel escala con un grupo que solo se parece | `SS-F-02` · `CON-004` · `INT-001` · `CLS-010` · `src/Portal.Identity/MapaDeGruposDeAd.cs` | **Implementer** | Solo el claim del grupo exacto eleva el nivel: una variante de capitalización no escala, y el fixture `ID-05` de `TC-060` se construye |
+| #11 corregir un fichaje no comprueba que el empleado exista | `FR-003` · `NFR-003` · `CON-012` · `INT-002` · `CLS-011` · `src/Portal.Clockings/ServicioDeFichajes.cs` | **Implementer** | El identificador se resuelve contra el directorio antes de abrir la transacción; si no resuelve, se rechaza sin escribir ni la marca ni el registro de corrección |
 
 ### Cómo se lee la tabla
 
-Las cuatro primeras filas son trabajo admitido que espera a su dueño en esta iteración. La quinta no es trabajo de corrección todavía: es un dictamen de arquitectura pendiente, y la corrección que describe no se ejecuta hasta que ese dictamen exista. Un rol que lea la quinta fila y empiece a implementar estaría re-decidiendo arquitectura, que es lo que la guarda de la CCB existe para impedir.
+**Seis de las siete están aprobadas con ejecutor nombrado, y ninguna espera dictamen.** El dictamen que retenía #4 llegó del Software Architect —ADR-007 y su bloque de dictamen en el SAD, sección «Architectural Goals and Constraints»— y la CCB lo aplicó **en la misma transición que aprobó**: sustituyó `assigned:software-architect` por `assigned:implementer` y puso `cr:approved`. Un solo dueño a la vez, que es lo que evita que un rol que lea dos no sepa cuál es su trabajo.
 
-**La quinta fila lleva dueño y no lleva aprobación, y las dos cosas son deliberadas.** `assigned:software-architect` nombra al dueño del artefacto destino —el Software Architecture Document— porque es el único rol que puede hacer lo que esa CR necesita a continuación. `cr:approved` no está, porque aprobar sin ese dictamen es lo que la guarda impide. Sin la etiqueta de asignación la CR sería invisible para el único rol que puede desbloquearla: una CR aparcada y sin dueño no es prudencia, es trabajo perdido. Cuando el dictamen conste, el CCM sustituye el dueño por el ejecutor de la corrección en la misma transición que aprueba: nunca dos dueños a la vez, porque un rol que lea dos dueños no sabe cuál es su trabajo.
+**Cinco filas caen sobre el Implementer y no es una preferencia.** Cada una escribe código en un módulo cuyo propietario, en el Development Case, es el Implementer, incluida #10, que entra en esta iteración por el borde exacto que el propio dictamen de #4 fijó. La sexta es del Integrator porque su artefacto es el flujo de CI. Un rol con cinco filas no tiene cinco trabajos distintos: tiene cinco correcciones en dos módulos.
+
+**#4 va primero, y no por orden de tabla.** Mientras el nivel privilegiado se resuelva con un valor que el cliente escribe o con un token emitido para otro cliente del realm, ninguna observación sobre las cinco rutas auditadas de `NFR-003` significa nada: las otras seis CR no se interpretan hasta que ésta cierre. Es la única `priority:critical` del registro.
+
+**#10 y #11 no abren issues nuevas, y #12 de `Implementation Model` tampoco.** Las tres ya tenían issue: #10 y #11 llegaron como `cr:logged` y se triaron aquí; el hallazgo de audiencia del Code Reviewer (`Implementation Model#F12`) es la misma corrección que #4 en el punto 3 del dictamen, mismo artefacto, mismo ejecutor y misma condición de cierre, de modo que se ejecuta bajo #4 y no se le abre un segundo registro. Un defecto, una issue, hasta `cr:complete`.
 
 ```plantuml
 @startuml
-title Workflow asignado por la CCB - que rol actua sobre que CR y sobre que artefacto
+title Ledger de Elaboracion It-2 - siete CR abiertas, sus dos ejecutores y la compuerta de cierre
 
 skinparam componentStyle rectangle
 skinparam shadowing false
@@ -428,49 +434,36 @@ skinparam packageStyle rectangle
 skinparam noteBackgroundColor #FFFBE6
 skinparam componentBackgroundColor #F5F5F5
 
-package "Issue del SCM — el CR" {
-  component "#3 CI en verde sin pruebas\nseverity:major · priority:high" as I3
-  component "#4 identidad desde cabecera\nseverity:blocker · priority:critical" as I4
-  component "#5 reintento sin costura\nseverity:major · priority:high" as I5
-  component "#6 acotacion solo en la vista\nseverity:major · priority:high" as I6
-  component "#7 categoria sin comprobar AD\nseverity:major · priority:high" as I7
+package "Implementer - seis CR" {
+  component "#4 identidad federada\nseverity:blocker priority:critical" as C4
+  component "#5 reintento con punto de costura\nseverity:major priority:high" as C5
+  component "#6 acotacion en el dominio\nseverity:major priority:high" as C6
+  component "#7 categoria comprueba AD\nseverity:major priority:high" as C7
+  component "#10 solo el grupo exacto escala\nseverity:major priority:high" as C10
+  component "#11 corregir resuelve al empleado\nseverity:major priority:high" as C11
 }
 
-package "Rol que actua ahora" {
-  component "Integrator" as INT
-  component "Implementer" as IMP
-  component "Software Architect\n(dictamen, no correccion)" as ARQ
+package "Integrator - una CR" {
+  component "#3 el trabajo Pruebas falla\nsin proyecto de prueba" as C3
 }
 
-package "Artefacto destino" {
-  component ".github/workflows/ci.yml" as CI
-  component "Portal.Web +\nPortal.Tests" as WEB
-  component "Portal.Clockings" as CLO
-  component "Portal.Directory" as DIR
-  component "SAD — decision de identidad" as SAD
+package "Compuerta de cierre - ninguna la cruza hoy" {
+  component "PR #1 abierto, sin fusion" as PR
 }
 
-I3 --> INT
-INT --> CI
-I5 --> IMP
-IMP --> WEB
-I6 --> IMP
-IMP --> CLO
-I7 --> IMP
-IMP --> DIR
-I4 --> ARQ
-ARQ --> SAD
+C4 --> PR
+C5 --> PR
+C6 --> PR
+C7 --> PR
+C10 --> PR
+C11 --> PR
+C3 --> PR
 
-note right of I4
-  needs-architect-review + assigned al
-  Architect. Sin cr:approved: el dictamen
-  es previo a la aprobacion, no parte de
-  ella.
-end note
-note bottom of IMP
-  Un rol, tres CR: el propietario del
-  artefacto destino, leido del Development
-  Case y no elegido aqui.
+note right of PR
+  cr:approved pasa a cr:complete solo con el
+  PR enlazado fusionado, nunca por lectura del
+  codigo. Un PR abierto deja las siete donde
+  estan.
 end note
 @enduml
 ```
@@ -483,9 +476,13 @@ Esto no es una omisión del ledger: es el estado correcto de una ronda en la que
 
 ### Lo que el ledger no recoge, y por qué
 
-**Dos issues del tracker registran la compuerta del SCM y no aparecen en la tabla: #2 y #8.** No son peticiones de cambio y por eso no llevan `change-request`: ninguna pide modificar un artefacto ni un requisito. Registran que la puerta de integración está en una posición concreta —que la revisión del PR de cierre está pedida y que la etiqueta de línea base no se ha escrito— y nombran la cadena de roles que la desbloquea. Su dueño es el rol que las abrió y su estado es de él, no de esta disciplina.
+**Cuatro issues abiertas registran la posición de una compuerta o una adjudicación, y ninguna es una petición de cambio: #2, #8, #12 y #13.** No piden modificar un artefacto, un requisito ni un código; registran que la integración está detenida en la revisión de `PR #1` (#2), que las etiquetas de línea base de E1 y E2 no se han escrito (#8, #12) y que dos residuos de la raíz quedan declarados no-ítems (#13). Su dueño es el rol que las abrió y su estado es de él, no de esta disciplina. `scm_list_issues(open)` las devuelve con `severity:blocker` y sin `change-request`, y esa combinación es la que hay que leer bien: **un bloqueo del tracker no es una petición de cambio.** Etiquetarlas como CR crearía un segundo registro de hechos que ya tienen dueño —los hallazgos `Implementation Model#F*` son el registro del rework del código y el pedigree de la etiqueta es del Configuration Manager— y obligaría a un rol a leerlas como trabajo admitido cuando no lo son. **Se han triado y se han dejado fuera a propósito; la ausencia consta aquí para que no se lea como omisión.**
 
-`scm_list_issues(open)` las devuelve con `severity:blocker` y sin `change-request`, y esa combinación es la que hay que leer bien: un bloqueo del tracker no es una petición de cambio. Etiquetarlas como CR crearía un segundo registro de hechos que ya tienen dueño —los hallazgos `Implementation Model#F1` a `F9` son el registro del rework del código, y el pedigree de la etiqueta es del Configuration Manager—, y obligaría a un rol a leerlas como trabajo admitido cuando no lo son. **Se han triado y se han dejado fuera a propósito; la ausencia consta aquí para que no se lea como omisión.**
+**Los hallazgos de la revisión de hito no aparecen aquí.** Un defecto que la revisión registra sobre un artefacto es un hallazgo: su clave, severidad, dueño y remedio viven en el Review Record, y su dueño lo corrige en el artefacto. Entra en este ledger solo cuando alguien lo registra como issue del SCM, y entonces entra como CR con su triaje.
 
-**Los hallazgos de la revisión no aparecen aquí.** Un defecto que la revisión de hito registra sobre un artefacto es un hallazgo: su clave, severidad, dueño y remedio viven en el Review Record, y su dueño lo corrige en el artefacto. Entra en este ledger solo cuando alguien lo registra como issue del SCM, y entonces entra como CR con su triaje.
+### Por qué solo una CR se cierra en este turno
+
+El cierre de una CR de código no se verifica leyendo el código: `SS-R-09` prohíbe exactamente esa sustitución. Se verifica contra el PR enlazado fusionado, y la lectura del tracker devuelve **un solo pull request, abierto, y ninguno fusionado**. Las seis aprobadas siguen en `cr:approved` porque ninguna tiene implementación que verificar. Un ledger que las cerrase al aprobarlas daría por corregido lo que nadie ha corregido.
+
+**La que sí se cerró, #9, se cerró por una vía distinta y conviene que se lea así.** Su defecto tenía dos mitades: los dos residuos de la raíz, y los cuatro commits directos a `main`. La primera está resuelta porque `Issue #13` declaró los residuos no-ítems con su ruta y el sha que los creó, y la barrera de auditoría los excluye por nombre; la segunda no tiene transición que la deshaga —`main` no se reescribe— y su remedio es quedar registrada, que es lo que su cuerpo hace. No es una corrección verificada: es una petición de cambio que se quedó sin trabajo pendiente para ningún rol, y una CR así no engorda el recuento abierto. **Su severidad bajó a `minor` en el triaje**: `severity:blocker` significa que el producto, su build o su integración no se pueden usar, y su propio cuerpo registra que `main` construye en verde con el arnés ejecutándose. El peso de un defecto de configuración lo lleva la regla del tablero, no una severidad inflada.
 
