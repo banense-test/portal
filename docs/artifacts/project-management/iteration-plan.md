@@ -514,24 +514,24 @@ Un rol que figura en el perfil de la fase y no en esta tabla no trabaja en esta 
 **Reparto de la iteración por disciplina, y el peso de Analysis & Design.** Analysis & Design es la disciplina Critical de la fase y consume el 42 % del pronóstico de la iteración —14 de 33 M tokens— porque es la que produce y relee el documento más grande: el Design Model, con 47 clases de diseño, 11 interfaces y 5 clases de entidad persistidas. Requirements consume el 15 %, Implementation el 15 %, Test y Deployment el 12 %, Project Management el 6 %, Environment el 5 % y Configuration & Change Management el 5 %. Ese reparto es `[ASSUMPTION — requires validation]`: es la primera iteración de la fase y el gasto real de Elaboration lo sustituye cuando cierre.
 
 ## Use Cases and Scenarios Addressed
-**En esta iteración no se especifica ni se implementa ningún caso de uso, y es deliberado.** Inception iteración 4 no produce incremento funcional: cierra la condición de los defectos que el hito registra sobre el baseline y vuelve a someter la sanción de avance. La identificación de casos de uso que dejó Inception It-1 no se reabre, la especificación no se reescribe y ninguna arista de traza se pone en revisión: la corrección de esta iteración está en el plan y en una tabla de resumen de la arquitectura.
+**Los diez casos de uso quedan especificados en esta iteración. Tres se ejecutan contra los sustitutos, y la selección no cambia.** La elige la significación arquitectónica que el Software Architecture Document declara en su vista de casos de uso, no la preferencia de ningún rol: son los que deciden dónde se sella la marca, cómo se proyecta un dato que no se copia y qué forma tiene el rastro de auditoría. Los siete restantes se implementan en Construction, con su iteración nombrada.
 
-| Caso de uso | Origen | Qué hace esta iteración con él | Iteración en que este plan lo implementa |
-|---|---|---|---|
-| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | Nada. Arquitectónicamente significativo: obliga a decidir dónde se sella la marca y cómo se rechaza un duplicado (CON-021, AC-005) | Elaboration It-1 |
-| UC-002 Leer Noticias | FR-004, FR-012 | Nada | Construction It-1 |
-| UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | Nada. Arquitectónicamente significativo: obliga a decidir cómo se proyecta un dato que no se copia y qué se muestra cuando falta (CON-012, R001) | Elaboration It-1 |
-| UC-004 Consultar Fichajes — 2 escenarios | FR-001 | Nada; su forma escrita hace falta antes de que se detalle el resto, por ser el primero con dos escenarios sobre un mismo proceso | Construction It-1 |
-| UC-005 Publicar Noticia | FR-005, FR-008 | Nada | Construction It-1 |
-| UC-006 Editar Noticia y su Destacado | FR-006, FR-008 | Nada | Construction It-1 |
-| UC-007 Despublicar Noticia | FR-007 | Nada | Construction It-1 |
-| UC-008 Exportar Informe Mensual en CSV | FR-002 | Nada | Construction It-2 |
-| UC-009 Corregir o Insertar un Fichaje | FR-003 | Nada. Arquitectónicamente significativo: obliga a decidir la forma del rastro de auditoría que NFR-003 exige | Elaboration It-1 |
-| UC-010 Asignar la Categoría de un Trabajador | FR-010 | Nada | Construction It-1 |
+| Caso de uso | Origen | Esta iteración | Qué ejerce | Iteración que lo implementa |
+|---|---|---|---|---|
+| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | **Especificado y ejecutado** | El instante sellado por el cliente (CON-021), el rechazo del duplicado por clave de idempotencia y el reintento de hasta cinco minutos (CON-022, AC-005). R005 y R004 | Elaboration It-1 |
+| UC-009 Corregir o Insertar un Fichaje | FR-003 | **Especificado y ejecutado** | La segunda forma de auditoría —autor, instante del acto, valor anterior y motivo— y la atomicidad de acción más rastro. R006 | Elaboration It-1 |
+| UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | **Especificado y ejecutado** | La proyección de AD sin copia (CON-012) y el comportamiento con puesto o extensión vacíos. R001, R004 | Elaboration It-1 |
+| UC-002 Leer Noticias | FR-004, FR-012 | Especificado, no ejecutado | El filtro por categoría y el aviso de sin conexión sin caché local. R008 | Construction It-1 |
+| UC-004 Consultar Fichajes — 2 escenarios | FR-001 | Especificado, no ejecutado | El estado del día como consulta sobre fichajes abiertos. R005 | Construction It-1 |
+| UC-005 Publicar Noticia | FR-005, FR-008 | Especificado, no ejecutado | El destacado como restricción de unicidad sobre una bandera manual. R006, R008 | Construction It-1 |
+| UC-006 Editar Noticia y su Destacado | FR-006, FR-008 | Especificado, no ejecutado | La ruta auditada de la edición, sin valor anterior ni motivo. R006 | Construction It-1 |
+| UC-007 Despublicar Noticia | FR-007 | Especificado, no ejecutado | Despublicar como cambio de estado, nunca borrado. R006 | Construction It-1 |
+| UC-008 Exportar Informe Mensual en CSV | FR-002 | Especificado, no ejecutado | El borde del mes natural en Europe/Madrid y la conversión única. R007 | Construction It-2 |
+| UC-010 Asignar la Categoría de un Trabajador | FR-010 | Especificado, no ejecutado | La única escritura sobre una persona y su rastro de una sola forma. R006, R008 | Construction It-1 |
 
-**Por qué estos tres y no otros deciden la arquitectura.** UC-001, UC-003 y UC-009 fijan lo que el Software Architect no puede cambiar después sin coste: la marca de tiempo del cliente con reintento idempotente, la proyección de AD sin copia y el rastro de auditoría de dos formas distintas. UC-004 entra en la especificación porque tiene dos escenarios sobre un mismo proceso. Los seis restantes se detallan en Elaboración, cuando la arquitectura y la prueba puedan consumirlos.
+**Por qué UC-009 se ejecuta y no sólo se especifica.** Es la única ruta del portal que escribe marca y rastro en la misma transacción, y es donde NFR-003 y ADR-004 se juegan el resultado. Si la atomicidad se descubre rota en Construction, el rastro ya tiene marcas escritas sin su registro de corrección, y eso no se arregla con código: se arregla con datos. Se ejerce en la fase donde corregirlo es barato.
 
-**Ningún caso de uso entra ni sale de la selección por causa de los defectos del hito.** Los defectos abiertos son de lectura de documentos: ninguno toca un requisito, un flujo, una precondición ni una postcondición de caso de uso alguno, y por tanto ninguno mueve la frontera entre esta fase y Elaboration.
+**Por qué UC-008 no se ejecuta en esta fase aunque su riesgo (R007) ya esté retirado.** Retirar el riesgo significa que la decisión sobre la representación del instante está tomada; no significa que el CSV exista. El caso de prueba de la noche del cambio de hora se escribe en esta iteración —ítem 15— y se ejecuta en Construction It-2, sobre la exportación construida. Ejecutarlo ahora sería probar un informe que no se ha construido.
 
 **Casos de uso que no se planifican, y por qué.** No se planifica ningún caso de uso de autenticación, de auditoría ni de sincronización: son restricciones transversales de la Supplementary Specification, incluidas desde cada caso de uso, y tratarlos como procesos de usuario sería añadir alcance que el stakeholder no declaró. No se planifica ningún caso de uso de arranque, de siembra de datos ni de estado del sistema: el portal arranca vacío (CON-018) y no hay nada que cargar.
 
