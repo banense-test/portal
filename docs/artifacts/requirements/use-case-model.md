@@ -680,7 +680,7 @@ endif
 @startuml
 title UC-009 — la unica ruta del portal que escribe marca y rastro en la misma transaccion (SS-R-08, SS-F-08, NFR-003)
 skinparam sequenceMessageAlign left
-skinparam maxMessageSize 160
+skinparam maxMessageSize 170
 
 actor "Administrador\nde RRHH" as RRHH
 participant "Pagina de historico\n(COMP-001)" as WEB
@@ -689,14 +689,14 @@ participant "COMP-006\nRastro de Auditoria" as AUD
 database "PostgreSQL 18" as DB
 
 RRHH -> WEB : corregir o insertar una marca, con motivo
-WEB -> FIC : corregirMarcaje(idAD, dia, tipo, motivo)
+WEB -> FIC : corregir(idAD, dia, tipo, motivo)
 activate FIC
 FIC -> FIC : verificar nivel de permiso RRHH
 FIC -> DB : BEGIN
 FIC -> DB : leer la marca vigente
 DB --> FIC : valor anterior (o ausencia)
 FIC -> DB : UPDATE o INSERT de la marca
-FIC -> AUD : registrarCorreccion(autor, instante, valorAnterior, motivo)
+FIC -> AUD : registrarCorreccionDeFichaje(autor, instante, marca, valorAnterior, motivo)
 activate AUD
 AUD -> DB : INSERT del registro
 deactivate AUD
@@ -706,22 +706,24 @@ deactivate FIC
 WEB --> RRHH : el dia queda completo, con su rastro
 
 note over FIC, AUD
-  Marca y rastro van juntos o no van.
-  Si el registro de auditoria falla, la marca no se
-  confirma: un rastro a medias no es un rastro.
+  Marca y rastro van juntos o no van. La transaccion
+  la abre COMP-004, no la capa visual ni COMP-006: si
+  el registro de auditoria falla, la marca no se
+  confirma. Un rastro a medias no es un rastro.
 end note
 
 note over AUD
-  Dos formas de registro: la comun (autor y hora) para
-  noticias y categoria, y esta, que anade valor anterior
-  y motivo. Solo la correccion o insercion de un fichaje
-  lleva esos dos campos.
+  Dos operaciones con firma distinta. Esta es la de
+  correccion y solo UC-009 la llama. Las otras cuatro
+  rutas auditadas llaman registrarAccion(actor,
+  instante, accion, elemento), que no tiene ni valor
+  anterior ni motivo.
 end note
 
 note over FIC
   Un fichaje normal del empleado NO pasa por aqui:
   escribe una sola marca y ningun registro de auditoria
-  (SS-F-08). Es el unico camino con umbral de 1 segundo,
+  (SS-F-08). Es el unico camino con umbral de 1 segundo
   y no admite una segunda escritura.
 end note
 @enduml
