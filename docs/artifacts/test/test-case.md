@@ -12,6 +12,104 @@
 
 **No cuenta como cubierta una idea cuyo caso no existe.** De las diecisiete ideas de riesgo enumeradas, dieciséis aterrizan en un `TC-NNN` y la de rango 3 —la lectura del atributo en el directorio— no. Su especificación completa está en `### Coverage Gaps`; el identificador lo asigna el Test Designer.
 
+### La falla que cada caso busca, y las que no se ven en pantalla
+
+El criterio de este catálogo es que un caso de prueba se diseña contra una falla concreta, no contra la confirmación de que el camino feliz funciona. Ocho de las de abajo son silenciosas: el sistema parece correcto en todas y el defecto solo aparece contando filas, comparando dos instantes, leyendo la configuración del validador o leyendo dos pantallas juntas. Tres de esas ocho son las que fallan o quedan sin caso hoy.
+
+```plantuml
+@startuml
+title Cobertura adversarial - las fallas silenciosas que este catalogo existe para demostrar, y el caso que las demuestra
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam classBackgroundColor #F5F5F5
+
+package "Fallas que no se ven en pantalla" {
+  class "Una marca duplicada no se ve:\nla pantalla confirma una sola vez" as S1 <<silencio>>
+  class "Una hora de reconexion parece\nuna hora valida" as S2 <<silencio>>
+  class "Un hueco por techo agotado parece\nun dia sin fichar" as S3 <<silencio>>
+  class "Un directorio vacio y un AD caido\nse ven igual" as S4 <<silencio>>
+  class "Un registro de auditoria de mas\nno rompe ninguna pantalla" as S5 <<silencio>>
+  class "Un token ajeno se acepta:\nnadie mira la audiencia" as S6 <<silencio>>
+  class "PORTAL-RRHH y portal-rrhh\ndan el mismo nivel" as S7 <<silencio>>
+  class "Un atributo mal nombrado pierde\nal companero y el directorio\nparece correcto" as S8 <<silencio>>
+}
+
+package "Casos que las demuestran" {
+  class "TC-005 mismo POST repetido,\nuna sola marca" as C1
+  class "TC-004 reloj desviado,\nsello del clic conservado" as C2
+  class "TC-007 corte de mas de 5 min,\nninguna marca inventada" as C3
+  class "TC-016 AD sin respuesta contra\nTC-018 sin coincidencias" as C4
+  class "TC-009 el fichaje no escribe rastro\ncontra TC-027 la categoria si" as C5
+  class "TC-065 token valido de OTRO\ncliente del realm -- FALLA" as C6
+  class "TC-060 claim que se parece\nal de RRHH -- FALLA" as C7
+}
+
+package "Una falla sin caso" {
+  class "Lectura del atributo\nCLS-018 y CLS-019\nsin TC-NNN" as NOCASE
+}
+
+package "Y las que si se ven, pero se confirman por error" {
+  class "TC-023 rastro que falla sin\nrevertir la marca" as D1
+  class "TC-047 dos marcas de la hora\nrepetida de octubre" as D2
+  class "TC-019 nada cacheado en el cliente" as D3
+  class "TC-026 operacion de RRHH desde\nnivel de empleado" as D4
+  class "TC-058 atomicidad en las\ncuatro rutas restantes" as D5
+  class "TC-025 correccion sobre quien\nno existe en AD -- FALLA" as D6
+}
+
+S1 --> C1
+S2 --> C2
+S3 --> C3
+S4 --> C4
+S5 --> C5
+S6 --> C6
+S7 --> C7
+S8 --> NOCASE
+
+D1 --> S1 : atomicidad
+D2 --> S2 : ambiguedad
+D3 --> S4 : cache que disfraza
+D4 --> S5 : privilegio
+D5 --> S1 : la mitad que faltaba
+D6 --> S5 : un rastro sobre nadie
+
+note bottom of C4
+  Este par es una sola prueba en dos casos: si los dos
+  estados comparten texto o apariencia, el actor lee
+  «no hay companeros» cuando lo que ocurre es que AD
+  no responde (SS-U-13).
+end note
+
+note bottom of C5
+  El par va junto a proposito. Un molde unico de
+  auditoria hace fallar el primero o el segundo, y
+  ninguno de los dos falla en la pantalla (R006).
+end note
+
+note bottom of C6
+  La suite esta verde y el defecto dentro: no hay
+  ningun fixture que emita un token para otro cliente
+  del realm. El caso lo nombra; el fixture que lo
+  ejerce, ID-07, no esta construido.
+end note
+
+note bottom of NOCASE
+  La unica falla silenciosa de la lista sin caso que la
+  demuestre. TC-017 construye el hueco ya formado, un
+  escalon despues de donde se produce. Su especificacion
+  esta en Coverage Gaps.
+end note
+@enduml
+```
+
+**Tres de las nueve se confirman por error y son las que más cuesta ver.** `TC-026` y `TC-051` pasan comprobando que el dominio rechaza un nivel de empleado inyectado por la prueba: verifican que el guardián funciona, no que el nivel se haya obtenido legítimamente — eso lo miran `TC-057`, `TC-060` y `TC-065`, y dos de los tres fallan. `TC-025` escribe un rastro sobre una persona inexistente y ninguna pantalla lo delata.
+
+**La octava falla silenciosa no tiene caso y se lee como una más de las cubiertas si no se dice.** Un atributo mal nombrado —o ausente y descartado por el adaptador en vez de devuelto vacío— quita a una persona del directorio sin producir un error: `CLS-018` traduce el nombre, `CLS-019` lee, y ninguno de los dos lo ejerce ningún fichero de `tests/Portal.Tests`. Es la falla que R001 describe y el único punto de esta lista donde no hay `TC-NNN` al que apuntar.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
