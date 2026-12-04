@@ -347,7 +347,9 @@ end note
 | Proyección sin copia | ACL-019, ACL-023 | Un solo subsistema conoce los nombres de atributo de AD; el resto ve fichas (ADR-002) | R001, R004 |
 | Un solo banner | ACL-016 | Bandera manual con unicidad parcial; marcar sustituye a la anterior (ADR-006) | R008 |
 | Persistencia transaccional | ACL-012, ACL-016, ACL-020, ACL-021, ACL-022 | Un esquema, una transacción explícita por operación auditada, abierta por el control de dominio (ADR-005) | — |
-| Dos niveles de permiso | ACL-011 | Un solo punto deriva el nivel; se comprueba en la frontera y en el control (SS-F-02) | R004 |
+| Dos niveles de permiso | ACL-011 | Un solo punto deriva el nivel desde los claims de un token validado, con el emisor como único sustituto de CON-014; se comprueba en la frontera y en el control (ADR-007, SS-F-02) | R004 |
+
+**Cada mecanismo de la tabla se ejerce en una clase de análisis que ya existe, y ninguno deja la decisión de diseño a la implementación.** `ADR-007` es la séptima fila y la única que ha cambiado de contenido: el mecanismo de los dos niveles no se resuelve con un punto que *pueda* leer un claim, sino con uno cuya única entrada son los claims de un token ya validado. Un sustituto de prueba que devolviera grupos sin validar nada no sería una variante de este mecanismo: sería su ausencia, que es lo que el prototipo entregado tenía.
 
 ### La guarda de identidad — la única entrada del nivel de permiso
 
