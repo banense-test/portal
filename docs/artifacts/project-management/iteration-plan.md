@@ -303,24 +303,23 @@ Se mantienen **dos monedas, siempre en paralelo y nunca sumadas**: el trabajo de
 
 **Dos roles con trabajo y sin artefacto propio, y no son una omisión.** El **Database Designer** trabaja y su salida es la sección de persistencia del Design Model: el disparador de Data Model no se cumple —cinco clases de entidad persistidas, por debajo de diez— y su propiedad del CORE no se reasigna. El **User Interface Designer** aparece dos veces en Elaboration porque ejecuta dos etapas distintas —el storyboard y las boundary classes— y ninguna de las dos produce un artefacto propio: la primera toca el Use-Case Model y la segunda el Design Model.
 
-**Roles por tramo de esta iteración.** El perfil de arriba es el de la fase; el reparto del trabajo concreto está en la tabla del plan fino, y las dependencias entre ítems son las de su diagrama.
+**Roles de esta iteración.** El reparto del trabajo concreto está en la tabla del plan fino y las dependencias son las de su diagrama. **Esta iteración trabaja sobre el ledger y no abre etapas nuevas**: los roles que aparecen son los dueños de las diecinueve claves y de las cinco CR.
 
 | Tramo | Disciplina (intensidad) | Rol | Ítems que ejecuta |
 |---|---|---|---|
-| 1 | Project Management (Medium) | Project Manager | 1 |
-| 2 | Requirements (High) | System Analyst · Requirements Specifier · User Interface Designer | 2 · 3 · 4 |
-| 3 | Analysis & Design (Critical) | Software Architect · Designer · Database Designer · User Interface Designer | 5 · 6 · 7 · 8 |
-| 4 | Environment (Medium) | Process Engineer | 9 |
-| 5 | Implementation (Medium) | Implementer · Code Reviewer · Software Architect · Integrator | 10 · 11 · 12 · 13 |
-| 6 | Test (Medium) · Deployment (Low) | Test Manager · Test Designer · Tester · Test Analyst · Deployment Manager | 14 · 15 · 16 · 17 · 18 |
-| 7 | Configuration & Change Management (Medium) | Configuration Manager · Change Control Manager | 19 · 20 |
-| Puerta | Revisión de iteración | Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | 21 |
+| 1 | Analysis & Design (Critical) | Software Architect | 1 — el dictamen de identidad, que desbloquea CR #4 |
+| 2 | Analysis & Design (Critical) · Implementation (Medium) | Integrator · Implementer | 2 · 3 · 4 — el arnés en paralelo con la corrección de código |
+| 3 | Implementation (Medium) · Code Review | Integrator · Code Reviewer | 5 · 6 |
+| 4 | Analysis & Design (Critical) · Test (Medium) | System Analyst · Designer · Tester · Test Manager | 7 · 8 · 9 · 10 |
+| 5 | Configuration & Change Management (Medium) · puerta | Configuration Manager · Management Reviewer · Reviewer · Business Reviewer · ReviewCoordinator | 11 · 12 · 13 |
 
-Un rol que figura en el perfil de la fase y no en esta tabla no trabaja en esta iteración: su trabajo es de otra etapa de la fase.
+Un rol que figura en el perfil de la fase y no en esta tabla no trabaja en esta iteración: Requirements, Environment y Deployment no producen nada aquí porque el baseline de requisitos y el Development Case se sostienen sin cambio y la topología ya está en el Software Architecture Document. **Eso no es un recorte de alcance**: es que su trabajo de la fase está hecho y ninguno de los diecinueve hallazgos los alcanza.
 
-**Paralelismo.** Los ítems 7 y 8 corren en paralelo porque son dos secciones distintas del Design Model con dueños distintos y ninguna lee la de la otra. El ítem 18 corre en paralelo con la cadena de prueba porque produce una sección del Software Architecture Document que la prueba no lee. No se añade ningún rol a la iteración para acortarla: la espera de esta fase está en la puerta humana de CON-015 y en la revisión, no en la cadena de agente, y añadir agentes multiplicaría el gasto sin acortar ninguna de las dos esperas.
+**Paralelismo, y el que esta iteración corrige.** Los ítems 2 y 3 corren en paralelo con el ítem 1 ya resuelto: el arnés y la corrección de código son dos trabajos con dueños distintos y ninguno lee el del otro. **El ítem 2 no depende del ítem 6**, y ésa es la corrección de fondo del fracaso de It-1: el arnés colgaba de la puerta de revisión de código, así que una revisión con cambios solicitados dejaba el arnés sin levantar y la prueba sin nada que ejecutar. El arnés es condición de la prueba y no consecuencia del código aprobado.
 
-**Reparto de la iteración por disciplina, y el peso de Analysis & Design.** Analysis & Design es la disciplina Critical de la fase y consume el 42 % del pronóstico de la iteración —14 de 33 M tokens— porque es la que produce y relee el documento más grande: el Design Model, con 47 clases de diseño, 11 interfaces y 5 clases de entidad persistidas. Requirements consume el 15 %, Implementation el 15 %, Test y Deployment el 12 %, Project Management el 6 %, Environment el 5 % y Configuration & Change Management el 5 %. Ese reparto es `[ASSUMPTION — requires validation]`: es la primera iteración de la fase y el gasto real de Elaboration lo sustituye cuando cierre.
+**No se añade ningún rol a la iteración para acortarla.** El gasto de It-1 fue 96 735 222 tokens con 30 invocaciones de agente, y la superficie de artefacto viva —1 016 729 caracteres— es el coste dominante porque cada rol la relee. Añadir agentes multiplicaría el gasto y no acortaría la espera, que está en la puerta humana de CON-015 y en la revisión. Lo que acorta esta iteración es llegar a la puerta con el ledger cerrado, y eso se consigue con menos superficie abierta, no con más agentes.
+
+**Reparto del pronóstico por tramo.** Sobre el actual de It-1, y marcado `[ASSUMPTION — requires validation]` porque Elaboration no ha cerrado: Tramo 1, 6 M tokens; Tramo 2, 34 M —es donde vive el trabajo pesado, con el arnés y nueve de los hallazgos de código—; Tramo 3, 12 M; Tramo 4, 24 M —la traza, la prueba y su informe—; Tramo 5, 9 M. El reparto sigue la superficie viva que cada tramo relee y no un reparto por número de roles.
 
 ## Use Cases and Scenarios Addressed
 **Los diez casos de uso quedan especificados en esta iteración. Tres se ejecutan contra los sustitutos, y la selección no cambia.** La elige la significación arquitectónica que el Software Architecture Document declara en su vista de casos de uso, no la preferencia de ningún rol: son los que deciden dónde se sella la marca, cómo se proyecta un dato que no se copia y qué forma tiene el rastro de auditoría. Los siete restantes se implementan en Construction, con su iteración nombrada.
