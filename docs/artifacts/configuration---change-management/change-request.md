@@ -414,11 +414,13 @@ end note
 
 **Las siete están aprobadas con ejecutor nombrado, y ninguna espera dictamen.** El dictamen que retenía #4 llegó del Software Architect —ADR-007 y su bloque de dictamen en el SAD, sección «Architectural Goals and Constraints»— y la CCB lo aplicó **en la misma transición que aprobó**: sustituyó `assigned:software-architect` por `assigned:implementer` y puso `cr:approved`. Un solo dueño a la vez, que es lo que evita que un rol que lea dos no sepa cuál es su trabajo.
 
-**Seis filas caen sobre el Implementer y la séptima sobre el Integrator, y ninguna es una preferencia.** Cada una de las seis escribe código en un módulo cuyo propietario, en el Development Case, es el Implementer —#10 incluida, que entra en esta iteración por el borde exacto que el propio dictamen de #4 fijó—; la séptima es del Integrator porque su artefacto es el flujo de CI. Un rol con seis filas no tiene seis trabajos distintos: tiene seis correcciones en tres módulos, dos de ellas en `Portal.Identity` y dos en `Portal.Clockings`.
+**Seis filas caen sobre el Implementer y la séptima sobre el Integrator, y ninguna es una preferencia.** Cada una de las seis escribe código en un módulo cuyo propietario, en el Development Case, es el Implementer —#10 incluida, que entra en esta iteración por el borde exacto que el propio dictamen de #4 fijó—; la séptima es del Integrator porque su artefacto es el flujo de CI. Las seis no son seis trabajos distintos: son seis correcciones repartidas en cuatro módulos —dos en `Portal.Identity`, dos en `Portal.Clockings`, una en `Portal.Directory` y una en `Portal.Web`—, de modo que quien las ejecute puede agruparlas por módulo y no por issue.
 
 **#4 va primero, y no por orden de tabla.** Mientras el nivel privilegiado se resuelva con un valor que el cliente escribe o con un token emitido para otro cliente del realm, ninguna observación sobre las cinco rutas auditadas de `NFR-003` significa nada: las otras seis CR no se interpretan hasta que ésta cierre. Es la única `priority:critical` del registro.
 
-**#10 y #11 no abren issues nuevas, y la audiencia de `Implementation Model#F12` tampoco.** Las tres ya tenían registro: #10 y #11 llegaron como `cr:logged` y se triaron aquí; el hallazgo de audiencia del Code Reviewer es la misma corrección que #4 en el punto 3 del dictamen —mismo artefacto, mismo ejecutor, misma condición de cierre—, de modo que se ejecuta bajo #4 y no se le abre un segundo registro. Un defecto, una issue, hasta `cr:complete`.
+**#10 y #11 no abren issues nuevas, y la audiencia de `Implementation Model#F12` tampoco.** Las tres ya tenían registro: #10 y #11 llegaron como `cr:logged` y se triaron en esta ronda; el hallazgo de audiencia del Code Reviewer es la misma corrección que #4 en el punto 3 del dictamen —mismo artefacto, mismo ejecutor y misma condición de cierre—, de modo que se ejecuta bajo #4 y no se le abre un segundo registro. Un defecto, una issue, hasta `cr:complete`.
+
+**#9 se cerró, y por una vía que conviene entender.** Su defecto tenía dos mitades: los dos residuos de la raíz, y los cuatro commits empujados directos a `main`. La primera está resuelta porque `Issue #13` declaró los residuos no-ítems con su ruta y el sha que los creó, y la barrera de auditoría los excluye por nombre; la segunda no tiene transición que la deshaga —`main` no se reescribe— y su remedio es quedar registrada, que es lo que su cuerpo hace. No es una corrección verificada: es una petición de cambio que se quedó sin trabajo pendiente para ningún rol, y una CR así no engorda el recuento abierto. **Su severidad bajó a `minor` en el triaje**: `severity:blocker` significa que el producto, su build o su integración no se pueden usar, y su propio cuerpo registra que `main` construye en verde con el arnés ejecutándose. El peso de un defecto de configuración lo lleva la regla del board, no una severidad inflada.
 
 ### Por qué solo una CR se cierra en este turno
 
@@ -475,4 +477,8 @@ note right of PR
 end note
 @enduml
 ```
+
+### Por qué ninguna de las siete se cierra en este turno
+
+El cierre de una CR de código no se verifica leyendo el código: `SS-R-09` prohíbe exactamente esa sustitución. Se verifica contra el PR enlazado fusionado, y la lectura del tracker devuelve **un solo pull request, abierto, y ninguno fusionado**. Las siete siguen en `cr:approved` porque ninguna tiene implementación que verificar. Un ledger que las cerrase al aprobarlas daría por corregido lo que nadie ha corregido.
 
