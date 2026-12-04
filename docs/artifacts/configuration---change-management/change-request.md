@@ -208,19 +208,88 @@ El análisis de impacto es obligatorio antes de aprobar, y tiene cuatro partes q
 
 | Dimensión | Cómo se determina | Qué la hace insuficiente |
 |---|---|---|
-| Artefactos y elementos afectados | se leen el artefacto destino y su tabla de trazabilidad, y se nombran los identificadores afectados — `UC-NNN`, `CLS-NNN`, `COMP-NNN`, `FR-NNN`, `NFR-NNN` — nunca el documento por su nombre | nombrar el documento sin nombrar el elemento deja al dueño sin saber qué reescribir |
-| Coste | trabajo de agente en tokens y tiempo transcurrido, con sus dos relojes separados: tiempo de agente y tiempo de espera de persona. Este proyecto **no** produce persona-semana, persona-mes, hora-hombre ni puntos de historia: son unidades que este sistema no mide (CON-009, Development Case § Guidelines and Procedures). Sin cifra medida, se declara `[ASSUMPTION — requires validation]` y se nombra la base | cualquier cifra en una unidad que no se mide, o una cifra sin base declarada |
-| Calendario | la iteración en que el trabajo se ejecuta, por nombre. **Nunca una fecha proyectada**: una fecha calculada a partir de una suposición se lee después como una observación | proyectar una fecha sumando un lapso estimado |
-| Dictamen de arquitectura | obligatorio cuando el cambio toca la marca de tiempo del fichaje y su reintento (CON-021, CON-022), la proyección de AD sin copia (CON-012, CON-006), el rastro de auditoría de dos formas (NFR-003), el despliegue (CON-005, CON-007) o la autenticación OIDC (CON-004). Lo emite el Software Architect sobre el Software Architecture Document | aprobar un cambio con impacto arquitectónico sin ese dictamen |
+| Artefactos y elementos afectados | se leen el artefacto destino y su tabla de trazabilidad, y se nombran los identificadores afectados — `UC-NNN`, `CLS-NNN`, `INT-NNN`, `TC-NNN`, `FR-NNN`, `NFR-NNN`, `CON-NNN` — nunca el documento por su nombre | nombrar el documento sin nombrar el elemento deja al dueño sin saber qué reescribir |
+| Coste | trabajo de agente en tokens y tiempo transcurrido, con sus dos relojes separados: tiempo de agente y tiempo de espera de persona. Este proyecto **no** produce persona-semana, persona-mes, hora-hombre ni puntos de historia (CON-009, Development Case § Guidelines and Procedures). Sin cifra medida, se declara `[ASSUMPTION — requires validation]` y se nombra la base | cualquier cifra en una unidad que no se mide, o una cifra sin base declarada |
+| Calendario | la iteración en que el trabajo se ejecuta, por nombre. **Nunca una fecha proyectada** | proyectar una fecha sumando un lapso estimado |
+| Dictamen de arquitectura | obligatorio cuando el cambio toca la marca de tiempo del fichaje y su reintento (CON-021, CON-022), la proyección de AD sin copia (CON-012, CON-006), el rastro de auditoría (NFR-003), el despliegue (CON-005, CON-007) o la autenticación OIDC (CON-004). Lo emite el Software Architect sobre el Software Architecture Document | aprobar un cambio con impacto arquitectónico sin ese dictamen |
 | Composición de la CCB | técnica: el CCM con el Software Architect. De negocio: el CCM con el Project Manager, y el stakeholder cuando el cambio altera alcance, un criterio de aceptación o una restricción | decidir un cambio de alcance sin el stakeholder |
 
 ### Reglas de admisión, en el orden en que se aplican
 
 1. **Duplicado.** Si la issue repite otra abierta sobre el mismo artefacto y el mismo cambio, se cierra `cr:rejected` con el número de la original en el cuerpo. La excepción es una issue titulada «Stakeholder rework: …»: el pedido del stakeholder nunca es el duplicado de otra cosa.
-2. **Ya corregido.** Si al leer el artefacto y la sección que la issue nombra el cambio ya está en ese contenido, se cierra `cr:complete` citando artefacto y sección. La verificación es leer el artefacto, no esperar un pull request.
-3. **Sin traza.** Si el cambio no traza a un elemento declarado del Work Order —`FR-`, `NFR-`, `CON-`, `AC-`, `BG-`—, no entra como requisito: se cierra `cr:rejected` y, si es una adición no declarada, se registra como `[RECOMMENDATION — requires CR]` en el artefacto que corresponda.
-4. **Trabajo de otra fase.** Si el cambio es trabajo que el proceso ejecuta en una fase posterior, se abre de todos modos con su rol dueño, y el cuerpo nombra la fase y la iteración en que se ejecuta. Ni un plan ni un CR adelantan trabajo que el proceso no corre en esta fase.
-5. **Aprobado a mitad de iteración.** Entra en la iteración siguiente, salvo que su prioridad sea `critical` o `high`.
+2. **Stakeholder rework.** Una issue con ese título es la orden del stakeholder: se aprueba, con cualquier prioridad y con independencia de la capacidad de la iteración. Nunca se difiere ni se rechaza.
+3. **Ya corregido.** Si al leer el artefacto la sección que la issue nombra ya contiene el cambio, se cierra `cr:complete` citando artefacto y sección.
+4. **Sin traza.** Si el cambio no traza a un elemento declarado del Work Order —`FR-`, `NFR-`, `CON-`, `AC-`, `BG-`—, no entra como requisito: se cierra `cr:rejected` y, si es una adición no declarada, se registra como `[RECOMMENDATION — requires CR]` en el artefacto que corresponda.
+5. **Dictamen pendiente.** Un CR con `impact:architectural` y sin `architect:concurs` no se aprueba: se aparca con `needs-architect-review` y espera.
+6. **Ejecutor nombrable.** No se aprueba nada sin un rol que lo ejecute, derivado del propietario del artefacto destino en el Development Case § Roles and Ownership. Sin ejecutor, `cr:deferred-next-iteration` con el motivo.
+7. **Aprobado a mitad de iteración.** Entra en la iteración siguiente, salvo que su prioridad sea `critical` o `high`.
+8. **Trabajo de otra fase.** Si el cambio es trabajo que el proceso ejecuta en una fase posterior, se abre de todos modos con su rol dueño, y el cuerpo nombra la fase en que se ejecuta. Ni un plan ni un CR adelantan trabajo que el proceso no corre en esta fase.
+
+### La clasificación de impacto, y por qué no se decide por gravedad
+
+La clasificación no la decide la severidad del defecto: un defecto `blocker` puede ser `impact:local` y una mejora `minor` puede tocar una decisión de arquitectura. La decide una sola pregunta: **¿el cambio re-decide arquitectura, o implementa una decisión ya tomada?**
+
+```plantuml
+@startuml
+title Clasificacion del impacto - cuando un CR exige dictamen de arquitectura y cuando no
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+start
+:Leer el artefacto que la CR ataca;
+if (¿altera una decision que el SAD fija?) then (si)
+  :impact:architectural;
+  :needs-architect-review;
+elseif (¿el mecanismo que esa decision describe\nno existe en absoluto?) then (si)
+  :impact:architectural;
+  :needs-architect-review;
+elseif (¿toca marca de tiempo o reintento,\nproyeccion de AD sin copia, rastro de\nauditoria, despliegue o autenticacion OIDC?) then (si)
+  :impact:architectural;
+  :needs-architect-review;
+else (no)
+  :impact:local o impact:cross-cutting;
+  :se aprueba con el ejecutor nombrado;
+endif
+
+if (¿aparcado?) then (si)
+  :No se nombra ejecutor todavia:
+  primero el dictamen;
+else (no)
+  :Primero el ejecutor, despues la transicion;
+endif
+stop
+
+note right
+  La diferencia no es la gravedad: es si el
+  cambio re-decide arquitectura o implementa
+  una decision ya tomada. El juicio queda
+  escrito en el cuerpo de la CR para poder
+  auditarlo.
+end note
+@enduml
+```
+
+**La segunda rama es la que decide el caso de esta iteración.** Un mecanismo **ausente** es `impact:architectural` aunque la corrección sea pequeña, porque quién lo construye y dónde vive es una decisión que nadie ha tomado. Un mecanismo **presente cuyo comportamiento no cumple una decisión ya tomada** es `impact:local`, porque no hay nada que decidir: hay algo que implementar. Las cuatro CR aprobadas de este turno son del segundo tipo, y cada una deja escrita la razón en su cuerpo para que la clasificación se pueda auditar.
+
+### El análisis de impacto de las cinco CR de esta iteración
+
+Las cinco comparten dos propiedades que conviene leer juntas, porque son las que hicieron rápida esta ronda:
+
+- **Ninguna toca alcance declarado.** Ninguna añade, recorta ni aplaza un `FR`, un `NFR`, un `AC`, una `CON` ni un `BG`. Son correcciones de la implementación contra requisitos que ya existen, y por eso la CCB que decide es técnica y no se convoca al stakeholder.
+- **Cuatro son `impact:local` y una `impact:architectural`.** Las cuatro locales tienen, cada una, su razón escrita: `CLS-008` ya está en el Design Model (reintento), `SS-F-02` ya fija las dos capas de acotación (histórico), el propietario del flujo ya está asignado (CI) y la decisión de `elemento_afectado` ya está tomada (categoría). La arquitectónica es la identidad, porque el mecanismo que CON-004 describe no existe en el árbol entregado.
+
+| CR | Severidad declarada | Prioridad asignada | Impacto | Disposición de la CCB | Ejecutor |
+|---|---|---|---|---|---|
+| #3 CI en verde sin ejecutar pruebas | `major` | `high` | `local` | Aprobada | Integrator |
+| #4 identidad desde cabecera del cliente | `blocker` | `critical` | `architectural` | **Aparcada** — `needs-architect-review` | sin nombrar hasta el dictamen |
+| #5 reintento sin punto de costura | `major` | `high` | `local` | Aprobada | Implementer |
+| #6 acotación solo en la capa visual | `major` | `high` | `local` | Aprobada | Implementer |
+| #7 categoría sin comprobar existencia | `major` | `high` | `local` | Aprobada | Implementer |
+
+**Por qué cuatro CR comparten `priority:high`.** La prioridad se asigna por urgencia y las cuatro tienen la misma urgencia por una razón verificable y no por comodidad: cada una bloquea un criterio de salida de esta iteración. #3 sostiene la evidencia de ejecución (E2), #5 bloquea cuatro casos de AC-005 y con ellos el recorrido completo de UC-001 (E1), #6 deja sin cubrir la mitad de acotación del histórico (E1), #7 deja el rastro de NFR-003 con un actor que no existe (E6). Con prioridad `high`, ninguna se difiere a la iteración siguiente.
 
 ## Decisions and Status
 **Ningún Change Request abierto.** Esta tabla es la única lista de trabajo pendiente por cambio: una fila por issue abierta, con el rol dueño de su ejecución.
