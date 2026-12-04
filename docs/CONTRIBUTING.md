@@ -101,7 +101,7 @@ De la sección «Implementation View» de la arquitectura, que fija el número d
 | Módulo | Subsistema | Depende de | No puede depender de |
 |---|---|---|---|
 | `Portal.Contracts` | Las cinco interfaces | Nada | Todo lo demás |
-| `Portal.Web` | COMP-001 | `Portal.Contracts` | La base, Keycloak, AD, cualquier módulo de dominio |
+| `Portal.Web` | COMP-001 | `Portal.Contracts` (las usa); los seis módulos restantes, **solo en `Program.cs`** | Keycloak, AD, y cualquier tipo de otro módulo fuera de `Program.cs` |
 | `Portal.Identity` | COMP-002 | `Portal.Contracts`, `Portal.Persistence` | Cualquier otro subsistema de dominio, `Portal.Web` |
 | `Portal.Directory` | COMP-003 | `Portal.Contracts`, `Portal.Persistence` | COMP-001 |
 | `Portal.Clockings` | COMP-004 | `Portal.Contracts`, `Portal.Persistence` | COMP-001, COMP-003, COMP-005 |
@@ -112,15 +112,18 @@ De la sección «Implementation View» de la arquitectura, que fija el número d
 
 Un módulo por subsistema y no una carpeta por subsistema: la diferencia es que el compilador impone la frontera. Una carpeta se puede cruzar con un `using`; un módulo sin referencia de proyecto, no.
 
-#### 4.3 Las cinco reglas de dependencia, comprobables sin leer el diseño
+**`Portal.Web` lleva dos clases de flecha, y por eso su fila tiene dos columnas distintas.** Hacia `Portal.Contracts` las usa. Hacia los seis módulos restantes **solo registra** en `Program.cs`, que es la raíz de composición de una solución con un único proceso (ADR-001): en .NET registrar una implementación en el contenedor exige la referencia de proyecto, y una regla que la prohibiera sin nombrar esa excepción no se incumpliría por descuido sino siempre. Ninguna otra línea de la capa visual usa un tipo de otro módulo, y eso es exactamente lo que mide la regla 1 de 4.3.
+
+#### 4.3 Las seis reglas de dependencia, comprobables sin leer el diseño
 
 De la sección «Implementation View» de la arquitectura. Una revisión las comprueba; el grafo de proyecto las hace compilables.
 
-1. **Ningún fichero de `Portal.Web` es importado por un módulo de dominio.**
-2. **Solo `Portal.Identity` referencia un claim del token.**
+1. **Fuera de `Program.cs`, ningún fichero de `Portal.Web` nombra un tipo de un módulo de dominio, y ningún módulo de dominio referencia `Portal.Web`.**
+2. **Solo `Portal.Identity` referencia el paquete OIDC, registra el manejador y valida el token, y ningún módulo resuelve un nivel de permiso desde otra cosa que no sean los claims de un token validado**: ni cabecera, ni parámetro de query, ni cookie, ni campo de formulario, ni variable de entorno. Es la regla que ADR-007 exige, y se comprueba con un caso que **envía** el valor de cabecera y exige nivel empleado, no con una búsqueda del nombre en el árbol.
 3. **Solo `Portal.Directory` nombra un atributo de AD** y referencia el paquete LDAP.
 4. **Solo `Portal.Persistence` abre una conexión** y declara el contexto de datos. Ningún módulo de dominio lleva su propia cadena de conexión.
 5. **Ningún módulo referencia una clase concreta de otro:** solo `Portal.Contracts`.
+6. **El arranque no arranca si falta un valor obligatorio de `Oidc:*` o `Ldap:*`.** Un valor ausente sustituido por uno por defecto produce un portal que arranca contra el sistema equivocado (ADR-007).
 
 #### 4.4 Dónde vive cada cosa
 
@@ -226,7 +229,7 @@ De la sección «Architectural Goals and Constraints», `ADR-007`, que separa la
 | Pieza | ¿Se sustituye? | Regla |
 |---|---|---|
 | Validación del token — firma contra el JWKS del emisor, emisor, audiencia, caducidad | **No, nunca** | Ninguna ruta de código la omite y ninguna configuración la desactiva. Un validador sustituido no es un validador: es la ausencia del mecanismo que CON-004 exige |
-| **Emisor** del token | **Sí — es el sustituto de CON-014** | `Oidc:Authority` vale el emisor de prueba en el entorno del equipo y el Keycloak corporativo en el despliegue. Los dos son emisores OIDC y el código no los distingue |
+| **Emisor** del token | **SÍ — es el sustituto de CON-014** | `Oidc:Authority` vale el emisor de prueba en el entorno del equipo y el Keycloak corporativo en el despliegue. Los dos son emisores OIDC y el código no los distingue |
 | Resolución del nivel de permiso | **No** | Una sola función total sobre los claims de un token **ya validado**, en `Portal.Identity`. Ningún otro módulo lo deriva |
 
 - **Ninguna clase del portal «hace de usuario».** El sustituto de identidad no es un proveedor de identidad: es un emisor. Un proveedor de sustitución dentro del árbol es el mecanismo escrito dos veces, una de ellas sin validar.
@@ -240,7 +243,7 @@ De la sección «Architectural Goals and Constraints», `ADR-007`, que separa la
 Una revisión de código comprueba, en este orden:
 
 1. Que el cambio ejecuta lo que su petición aprobada pide, y nada más. Un alcance mayor que el declarado se rechaza aunque el código esté bien.
-2. Que respeta las cinco reglas de dependencia de 4.3. Las cuatro primeras se comprueban por el grafo de proyecto y la quinta por el compilador; una referencia que las cruce no se discute, se rechaza.
+2. Que respeta las seis reglas de dependencia de 4.3. Las reglas 1, 3 y 4 se comprueban por el grafo de proyecto, la 5 por el compilador, la 2 con el caso que envía el valor de cabecera y exige nivel empleado, y la 6 arrancando el portal sin una clave obligatoria. Una referencia que las cruce no se discute, se rechaza.
 3. Que los cuatro paquetes de 4.1 siguen en su línea 10.0.0 y que no se ha añadido ninguna biblioteca para los cinco mecanismos que se resuelven sin una (4.1).
 4. Que no hay ningún valor de sistema real en el código: ni issuer, ni client secret, ni host LDAP, ni credenciales. Todo eso va en configuración con marcadores, bajo las claves de 4.9 (CON-014) — y que el arranque falla de forma explícita cuando falta uno obligatorio.
 5. Que la marca de tiempo del fichaje sigue viniendo del cliente, que el reintento sigue siendo idempotente y que el conflicto de clave devuelve la marca existente con su hora original (CON-021, FR-011).
