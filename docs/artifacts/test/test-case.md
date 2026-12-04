@@ -109,6 +109,133 @@ end note
 
 **Un `TC-NNN` con arista es cobertura declarada, no cobertura ejecutada.** Los 64 casos tienen su arista; 22 se ejecutaron. Los 19 Blocked y los 7 diseñados conservan su idea y su destino.
 
+### Por qué AC-001 no tiene un caso propio
+
+`AC-001` enuncia que un empleado ficha entrada y salida sin ayuda de RRHH ni del equipo de desarrollo. Es una propiedad del flujo de `UC-001`, no un proceso que el Use-Case Model declare: el modelo tiene un caso de uso para fichar y el criterio mide cómo se ejecuta. La arista `Tests` va por eso a los dos casos que ya recorren ese flujo:
+
+| Caso | Qué mitad de AC-001 ejerce | Punto de observación |
+|---|---|---|
+| `TC-001` | «sin ayuda de RRHH»: la secuencia completa —dos pulsaciones, el día completo, una marca por acto— se ejecuta sin intervención de nadie | Dominio, sobre `INT-002` y la base de prueba |
+| `TC-055` | «sin ayuda del equipo de desarrollo»: la misma secuencia con un observador que no interviene y sin formación previa | Observación de la persona, `SS-U-10` |
+
+**Un `TC-NNN` propio tendría que inventar el escenario que el modelo no declara.** Repetiría las precondiciones, los pasos y el resultado esperado de `TC-001` añadiendo una sola cosa observable —quién mira—, y esa cosa ya es `TC-055`. Un caso cuya única diferencia con otro sea el observador no añade cobertura: añade una segunda fila que hay que mantener sincronizada con la primera, y las dos fallan a la vez cuando el flujo se rompe.
+
+**Lo que queda fuera de los dos, y no es `AC-001`.** El porcentaje de `AC-004` —el 80 % de 200 empleados completando un fichaje— no lo produce ninguna ejecución de prueba: lo cuenta `STK-001` sobre la población real, y el portal solo debe la ejecución que `TC-055` observa.
+
+**El recorrido que los dos casos ejercen, paso a paso.**
+
+```plantuml
+@startuml
+title AC-001 y SS-U-10 observados de extremo a extremo - por donde pasa cada paso y donde se registra la ayuda (AC-001, AC-004, SS-U-03, SS-U-10, R002)
+
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado real\n(STK-004, sin formacion)" as EMP
+actor "Observador\n(no interviene)" as OBS
+participant "Pagina de fichaje\n(COMP-001)" as PAG
+participant "Frontera de identidad\n(COMP-002)" as ID
+participant "Registro de fichajes\n(COMP-004)" as FIC
+database "PostgreSQL 18" as DB
+participant "Rastro de auditoria\n(COMP-006)" as AUD
+
+OBS -> OBS : recluta y no da instruccion previa
+note right of OBS
+  [PASO 1] AC-001 se ejerce en dos casos:
+  TC-001 ejecuta la secuencia completa de dos
+  pulsaciones y TC-055 la observa sin que nadie
+  del proyecto intervenga. Ninguno es «el caso
+  de AC-001»: el criterio es una propiedad del
+  flujo de UC-001 y no un proceso propio.
+end note
+
+EMP -> PAG : abre la pagina principal
+activate PAG
+note right of PAG
+  [PASO 2] SS-P-01 - menos de 3 s, de
+  navigationStart a load. TC-003 lo cubre
+  y esta Blocked: no hay banco de medida.
+end note
+
+PAG --> EMP : un solo boton, entrada o salida
+note right of EMP
+  [PASO 3] SS-U-06. Aqui el observador mira
+  si el empleado duda: si pregunta, la
+  ejecucion de TC-055 se anota como fallo y
+  ninguna otra ejecucion lo compensa.
+end note
+
+EMP -> PAG : pulsa "Fichar Entrada"
+PAG -> PAG : sella la hora del clic (CON-021)
+PAG -> ID : POST con la clave de idempotencia
+ID -> ID : valida el token y deriva el nivel
+note right of ID
+  [PASO 4] Aqui esta Issue #4: hoy el nivel
+  sale de una cabecera del cliente. TC-057
+  es el unico caso que mira este punto.
+end note
+ID -> FIC : empleado emp-00N, instante del clic
+FIC -> DB : INSERT de una sola marca
+note right of AUD
+  [PASO 5] SS-F-08: ninguna escritura de
+  rastro en esta ruta. TC-009 lo prueba en el
+  dominio; nadie lo mira en la ruta completa
+  con la pagina delante (hueco 1, hoy TC-058).
+end note
+FIC -> AUD : nada: ni una fila
+DB --> FIC : marca creada
+FIC --> PAG : confirmacion con la hora
+PAG --> EMP : Entrada registrada a las HH:MM
+
+EMP -> PAG : pulsa "Fichar Salida"
+PAG -> FIC : POST de la segunda pulsacion
+FIC -> DB : INSERT de la salida
+DB --> FIC
+FIC --> PAG : la jornada queda completa
+PAG --> EMP : Salida registrada a las HH:MM
+deactivate PAG
+
+OBS -> OBS : registra el participante como completado
+note right of OBS
+  [PASO 6] El criterio que decide AC-001:
+  nadie del proyecto toco la pantalla ni
+  respondio una pregunta de uso (SS-U-10).
+  El porcentaje de AC-004 lo mide STK-001
+  sobre la poblacion real; el portal solo
+  debe esta ejecucion.
+end note
+@enduml
+```
+
+**Lo que invalida la observación de `TC-055`.** Cualquier ayuda del proyecto, incluidas las que no parecen ayuda: decir el nombre de la pantalla, señalar el botón, o responder «está arriba». `SS-U-10` lo declara: si necesita ayuda, el criterio falla en esa ejecución. El bloqueo de `TC-055` es de reclutamiento y no de arnés —necesita un participante y un observador— y el catálogo lo sitúa en Transition. `[RECOMMENDATION — requires CR]` El alcance no declara material de formación y `SS-U-03` fija que no hay ninguno, así que la observación es la única forma de detectar que la pantalla no se explica sola.
+
+### Escenarios obligatorios y su aterrizaje en el catálogo
+
+El Development Case fija cuatro escenarios obligatorios en toda iteración de Elaboration. Cada uno aterriza en casos concretos; ninguno se cumple «en conjunto».
+
+| Escenario obligatorio | Origen | Casos que lo cumplen |
+|---|---|---|
+| Corte de red con reintento hasta cinco minutos, marca del cliente y rechazo de duplicados | AC-005, CON-021, CON-022, FR-011 | TC-004, TC-005, TC-006, TC-007, TC-008 y TC-061 — las cuatro propiedades de `SS-R-09` en casos separados, más la forma del fallo que la recarga del navegador añade |
+| Primer uso sin formación previa | AC-001, AC-004, R002, `SS-U-10` | TC-055, TC-036 |
+| Medición de los dos umbrales de NFR-001 | NFR-001, `SS-P-05`, `SS-P-06` | TC-003 (carga), TC-010 (fichar), TC-021 (AC-003) |
+| Noche del cambio de hora de octubre con dos marcas en la hora repetida | R007, `SS-A-04` | TC-047 |
+
+**Las cuatro propiedades de AC-005 no comparten caso, y la razón es que tres de ellas fallan en silencio.** Un solo escenario que ejerciese pérdida, hora, duplicado y conflicto devolvería un rojo sin decir cuál se rompió, y las tres que no se ven en pantalla son precisamente las que más tardan en descubrirse.
+
+### Lo que la ejecución deja sin verificar, y por qué no se rellena
+
+**AC-005 no se ha verificado en ninguna de sus cuatro propiedades.** La marca del clic se conserva en el dominio y el duplicado por clave se absorbe —eso sí se ha ejecutado, en `Un_reintento_de_la_misma_pulsacion_no_crea_una_segunda_marca_y_conserva_la_hora_original` y en `Rama_de_mismo_tipo_sin_clave_repetida_no_crea_una_segunda_marca`—, pero ninguna de las cuatro propiedades se ejerce **con la red caída**, que es lo que el criterio mide. Un reintento probado sin corte no es AC-005: es la idempotencia del dominio.
+
+**NFR-001 no se ha medido.** Ni la carga de la página ni la operación de fichar. `TC-003` y `TC-010` requieren un navegador y una red de referencia, y no hay medida que reportar. Una cifra aquí sería inventada.
+
+**NFR-002 solo se ha ejercido en su mitad del portal.** La transacción que revierte entera con el rastro caído está probada; el reinicio del proceso y la ventana de servicio del parque no.
+
+**Ningún criterio de aceptación se declara cumplido.** `AC-001` y `AC-003` tienen su escenario bloqueado o incompleto; `AC-002` pertenece a Construction; `AC-004` y `AC-005` no se han podido ejercer. Este documento no declara verificado ninguno de los cinco.
+
+**Ninguna cifra de cobertura ni de éxito.** La tasa de éxito se puede calcular sobre los 22 casos ejecutados —18 Pass y 4 Fail—, pero presentarla como cobertura del catálogo sería contar como verificado lo que solo se ha mirado de cerca. Se declara el recuento por veredicto y nada más.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
