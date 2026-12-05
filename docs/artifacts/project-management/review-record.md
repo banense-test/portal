@@ -213,90 +213,26 @@ end note
 | 7 | La no ejecución de la disciplina no deja sin cubrir la derivación a casos de uso de sistema | Requisitos declarados sin caso de uso que los refine, o un `[DERIVED]` sin retirar | Pass | Doce FR con arista `Refines` hacia los diez UC; ninguno huérfano. FR-011 y FR-012 confirmados por el stakeholder y ningún artefacto los trata como pendientes |
 
 ### Management Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-**Punto de revisión:** hito LCA, Elaboración iteración 1, ciclo 1. **Pregunta que responde:** ¿se cumplen los criterios de salida de la fase, con evidencia verificable, para sancionar el paso a Construction?
+Esta lente revisa el hito de LCA en su punto de decisión: si los criterios de salida de la fase se cumplen, si el plan que los persigue es viable y aceptado, y si la aceptación de riesgos y el gasto los juzga quien puede juzgarlos. No revisa contenido técnico —eso lo hacen las lentes técnica y de código— ni el modelo de negocio.
 
-**Artefactos revisados en su contenido persistido de hoy:** Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Change Request, Test Case, Design Model, Iteration Assessment. **Sin leer: ninguno de los doce.** El Implementation Model se lee a través de los hallazgos del Code Reviewer sobre PR #1, que son la lente que lo revisó.
+#### Criterios evaluados, y contra qué evidencia
 
-**Evidencia distinta de los documentos, consultada.** El ledger de hallazgos, artefacto por artefacto y por lente: nueve Major y ocho Minor abiertos al abrir esta pasada, más la clave propia que se cierra abajo. El estado de la integración tal como lo registra el hallazgo del Reviewer sobre el Implementation Model: un solo pull request abierto, en `CHANGES_REQUESTED`, la rama de integración sin ninguna ejecución de CI, y un defecto `severity:blocker` con `priority:critical` aparcado sin dictamen. El gasto medido de las fases cerradas, en la tabla que acompaña a esta revisión.
+| Criterio | Qué se comprueba | Evidencia leída |
+|---|---|---|
+| C-LCA | Los seis criterios de salida que el Iteration Plan declara como la única lista, uno a uno | Iteration Plan §«Los seis criterios de salida de LCA»; Software Architecture Document; Test Evaluation Summary |
+| C-PLAN | El plan es viable en sus tres dimensiones —secuencia, recursos y unidades de medida— y el stakeholder lo acepta | Iteration Plan completo; respuesta del stakeholder a la aceptación |
+| C-RISK | La magnitud de cada riesgo es la banda de su exposición y su tratamiento se registra sobre el hecho, no sobre la previsión | Risk List completo, con la escala reproducida y las doce fichas |
+| C-GASTO | Toda cifra de gasto procede de un registro medido, con los dos relojes separados y sin suma de registros del mismo hecho | Iteration Plan §«Gasto y relojes»; tabla de actuales medidos del ciclo; respuesta del stakeholder al desvío |
+| C-LEDGER | Cada defecto del hito tiene dueño, ítem de trabajo y condición de cierre verificable, y el recuento del plan coincide con el registro que lo posee | Iteration Plan §«El ledger que esta iteración cierra»; Change Request §«Decisions and Status»; Review Record de las otras lentes |
+| C-SANCION | El stakeholder es preguntado con los defectos dentro de la pregunta, y su respuesta queda registrada en sus palabras | Respuesta del stakeholder a esta revisión |
 
-**Las siete comprobaciones que esta lente aplica, y qué las invalidaría.**
+#### Alcance negativo, declarado
 
-| # | Comprobación | Qué la invalidaría | Resultado |
-|---|---|---|---|
-| 1 | Toda banda de magnitud es el producto probabilidad × impacto, recalculado y no leído | Un solo riesgo que no caiga en su banda | Pass — diez de diez. R001 9, R002 6, R003 12, R004 12, R005 9, R006 6, R007 6, R008 6, R009 9, R010 8 |
-| 2 | Toda evitación nombra la etapa que retira la causa, y una etapa que sólo la registra no cuenta | Una evitación que apunte a un documento o a una reunión | Pass con reserva — R006 y R007 nombran la etapa Designer — Design Model y citan la sección que eliminó la causa; R009 y R010 nombran etapa. La reserva es la de `Risk List#F3`: una evitación redactada en futuro cuyo disparo ya ocurrió |
-| 3 | La aceptación de los riesgos Significant consta del stakeholder y no del equipo, con su condición | Una aceptación firmada por un rol del proyecto | Pass — la concesión por adelantado de STK-001 cubre R001, R002, R003, R004 y R005 con su condición, y declara expresamente que no cubre R009 ni R010 porque el equipo los evita |
-| 4 | Ninguna etapa, rol ni criterio de salida del plan es trabajo que el proceso no ejecuta en la fase | Un ítem, un rol o un criterio que adelante trabajo de otra fase | Pass — los veintiún ítems del plan fino corresponden etapa por etapa a las etapas del proceso para Elaboración; Business Modeling y Capsule Designer no aparecen porque sus disciplinas están inactivas; la puerta CON-015 no aparece ni como etapa ni como recurso |
-| 5 | Ningún ítem de trabajo lleva tamaño en una unidad que este sistema no mide, y ninguna fecha se proyecta | Horas, días de esfuerzo, persona-semana, puntos, o una fecha calculada | Pass — ningún ítem lleva tamaño, el «1 day» de los diagramas se declara unidad de trazado del motor, y ninguna fecha se proyecta |
-| 6 | Toda clave del ledger tiene ítem y criterio de salida, y ninguna preservación se apoya en el ledger | Una clave sin ítem, o una preservación afirmada leyendo el registro | Pass — la tabla de cabecera nombra seis claves con su ítem y su criterio, y E4 enuncia la preservación como propiedad del propio plan |
-| 7 | Cada criterio de salida del hito se verifica contra la evidencia que lo sostiene, y el criterio que falla se nombra | Aceptar un criterio por la prosa de un artefacto en vez de por su contenido, o dar por buena una lista de criterios sin comprobar que sea la única | **Fail — `Iteration Plan#F3`** |
-
-**Lo que esta lente no comprueba.** No rejuzga la arquitectura, la calidad de la especificación de casos de uso, el diseño ni el código: cada uno tiene su lente y sus hallazgos constan con su dueño en este mismo documento. Lo que sí hace es verificar que ningún defecto de otra lente queda sin dueño ni sin trabajo asignado, y que el conjunto de criterios con el que se decide la puerta es uno solo.
-
-**La lista de criterios con la que se mide esta puerta, y por qué importa cuál sea.** El Software Architecture Document enumera seis criterios de LCA en su sección «Estado de los criterios del hito, desde la arquitectura». El Iteration Plan enumera cinco en «Hitos y criterios de salida». Los dos conjuntos coinciden en uno solo. Esta revisión verifica contra el del SAD, que es el más completo, y registra el desacuerdo como defecto de gestión del plan —`Iteration Plan#F3`— porque un criterio de hito del que existen dos listas distintas no se puede dar por cumplido ni por incumplido.
-
-```plantuml
-@startuml
-title Alcance de esta revision - las siete comprobaciones de gestion y donde se verifico cada una (LCA, Elaboracion iteracion 1)
-
-hide empty members
-skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam classBackgroundColor #F5F5F5
-skinparam noteBackgroundColor #FFFBE6
-
-package "Riesgo - comprobaciones 1, 2, 3" {
-  class "Diez bandas recalculadas, ninguna elegida" as R1
-  class "Toda evitacion nombra la etapa que retira la causa" as R2
-  class "La aceptacion Significant es del stakeholder, con su condicion" as R3
-}
-
-package "Plan - comprobaciones 4, 5, 6" {
-  class "Ninguna etapa es trabajo que el proceso no ejecute" as P1
-  class "Ningun item con tamano ni fecha proyectada" as P2
-  class "Toda clave del ledger con item y criterio de salida" as P3
-}
-
-package "Hito - comprobacion 7" {
-  class "Cada criterio verificado contra su evidencia,\ny el que falla nombrado" as E2
-  class "Y una sola lista de criterios para la puerta" as E3
-}
-
-package "Verificado contra" {
-  class "Risk List\nmatriz de exposicion\nfichas de mitigacion" as A1
-  class "Iteration Plan\nplan fino de 21 items\ncriterios E1 a E13" as A2
-  class "Software Architecture Document\nseis criterios del hito\ny el estado de la arquitectura" as A3
-  class "Test Evaluation Summary\nveredicto de mision\ny bloqueo de la prueba" as A4
-}
-
-R1 --> A1
-R3 --> A1
-R2 --> A1
-P1 --> A2
-P2 --> A2
-P3 --> A2
-E2 --> A4
-E2 --> A3
-E3 --> A2
-
-note bottom of E3
-  El plan declara cinco criterios de LCA y el SAD seis, y
-  los dos que el SAD atribuye al plan y a la evaluacion
-  no tienen item ni condicion en ninguno. Es el unico
-  Major nuevo de esta lente.
-end note
-
-note bottom of A4
-  Es la evidencia del criterio que define la fase, y su
-  veredicto es «mision no cumplida». No se sustituye por
-  una lectura del codigo.
-end note
-@enduml
-```
+No se revisa el contenido de decisión del Software Architecture Document ni del Design Model: sus ocho ADR, el contrato de cada interfaz y la forma de las clases son materia de las lentes técnica y de código, que los han revisado con el grafo y el árbol delante. No se revisa el modelo de casos de uso como modelo de negocio: la lente de negocio lo cubrió y su único defecto es de la columna de volatilidad. No se reabre la pregunta fuera de ciclo sobre el día sin salida. Y no se emite ningún juicio sobre la cobertura de prueba más allá de leer lo que el Test Evaluation Summary declara, porque la disciplina de prueba informa de su propio resultado.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I1 -->
@@ -572,173 +508,6 @@ Sin defecto de esta lente, y el silencio es el resultado, no una omisión.
 #### Iteration Assessment
 
 No se juzga desde esta lente. Su dueño la escribe en el punto de contacto posterior a esta revisión y su estado no es defecto ni condición de la puerta. Esta revisión no le exige describir la iteración que revisa.
-
-### Management Reviewer lens
-<!-- review: Elaboration I1 -->
-
-<!-- review: Elaboration I1 -->
-
-**1 Major y 2 Minor nuevos de esta lente. 0 Critical, y la ausencia de Critical es una afirmación verificable: ninguna decisión de alcance, presupuesto, seguridad, frontera de integración ni residencia de datos queda abierta desde aquí.**
-
-```plantuml
-@startuml
-title Distribucion de defectos - lente de gestion, LCA Elaboracion iteracion 1, severidad x artefacto
-skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam objectBackgroundColor #F5F5F5
-skinparam noteBackgroundColor #FFFBE6
-
-object "CRITICAL 0" as CRI
-object "MAJOR 1" as MAJ
-object "MINOR 2" as MIN
-
-object "Iteration Plan\nF3 · Major\ndos listas de criterios de LCA" as A1
-
-object "Iteration Plan\nF4 · Minor\nancla de gasto sumada dos veces" as B1
-object "Risk List\nF3 · Minor\nR009 con disparo observado sin registrar" as B2
-
-object "SIN HALLAZGO DE ESTA LENTE" as CLEAN {
-  Software Architecture Document
-  Development Case
-  Vision
-  Use-Case Model
-  Supplementary Specification
-  Change Request
-  Test Evaluation Summary
-}
-
-CRI --> MAJ : ninguno escala\nal stakeholder
-MAJ --> A1
-MIN --> B1
-MIN --> B2
-A1 --> CLEAN : el defecto esta en el plan,\nno en los documentos que verifica
-
-note right of A1
-  El plan declara cinco criterios de LCA y el SAD seis.
-  Dos de los seis no tienen item ni condicion en ninguno:
-  credibilidad del plan de Construction, y gasto real
-  frente al planificado.
-end note
-
-note left of B1
-  19 141 612 + 13 728 122 = 32 869 734: la aritmetica es
-  correcta, la lectura no. Son dos registros de la misma
-  fase, no dos iteraciones.
-end note
-
-note left of B2
-  Su senal de disparo se cumplio: la prueba no se
-  ejecuto por falta de las tres piezas del arnes.
-  El registro la sigue describiendo en futuro.
-end note
-
-note bottom of CLEAN
-  Un artefacto limpio desde una lente no emite
-  hallazgo: consta por ausencia de defecto, no por
-  omision.
-end note
-@enduml
-```
-
-#### Iteration Plan
-
-`Iteration Plan#F3` — Major, criterio `consumed-defect`. El plan declara cinco criterios de salida de LCA y el Software Architecture Document declara seis, y los dos que el SAD atribuye expresamente al plan y a la evaluación no existen en ninguno de los dos artefactos como criterio verificable: **credibilidad del plan de construcción** y **gasto real frente al planificado aceptable**. Los conjuntos coinciden en un solo criterio. El segundo de los huérfanos lo nombra el propio SAD remitiéndolo al Iteration Assessment, que está en estado Inception y no cubre esta fase.
-
-El defecto no es de redacción y no es de alcance. Quien lea el plan para saber qué falta para el LCA —el stakeholder al responder la solicitud de sanción, el ReviewCoordinator al consolidar el veredicto— recibe una lista incompleta y no puede distinguir un criterio cumplido de un criterio que nadie declaró. Y un criterio de hito sin dueño ni ítem es un criterio que no se verificará: el gasto real frente al planificado es justamente el dato con el que el stakeholder decide si el remedio de otra iteración es sostenible bajo CON-009, que prohíbe al equipo fijar un tope pero no le prohíbe informar de lo gastado. Dueño: Project Manager. **Retiene la puerta.**
-
-`Iteration Plan#F4` — Minor, criterio `contained-defect`. El ancla de gasto suma dos registros de la **misma** fase cerrada y presenta el resultado como lo que Inception costó en cuatro iteraciones: «la cifra total sale de los 32 869 734 tokens medidos de Inception» y «la fase cerrada costo 32 869 734 tokens y 59 min de trabajo de agente en dos registros de 33 y 26 min». La aritmética es correcta; la lectura no. El marco de medición lleva un registro por fase cerrada y no por iteración, de modo que sumar dos registros de la misma fase cuenta la misma fase dos veces, y el pronóstico de esta iteración se presenta como anclado en esa suma. No gobierna ninguna puerta —CON-009 prohíbe fijar un tope y el plan declara expresamente que la cifra no lo es—, y por eso no retiene nada; pero afecta a la honestidad del dato que se le da al stakeholder, que es materia de esta lente. Dueño: Project Manager.
-
-**Lo que el plan sí sostiene.** Los veintiún ítems del plan fino corresponden etapa por etapa a las etapas que el proceso ejecuta en Elaboración, y las dos ausencias son las correctas: Business Modeling por `business-process-led = false` y Capsule Designer por `real-time-system = false`. La puerta humana de CON-015 no aparece ni como etapa ni como recurso, y el plan lo declara: «no es trabajo del equipo». Ningún ítem lleva tamaño, el «1 day» de los diagramas se declara unidad de trazado del motor y no duración, y ningún pronóstico se presenta como tope ni como fecha. El objetivo O1 identifica correctamente el incremento de la fase como la arquitectura ejecutándose contra los sustitutos, y O2 nombra el arnés como condición de verificabilidad antes de que el Tester intente nada. La distinción entre «ejercido» y «retirado» que la lente de gestión exigió en Inception se conserva: la tabla riesgo por riesgo declara que ninguno de los cuatro Significant se retira en esta iteración. Y el plan no declara el hito: sitúa la solicitud de sanción de LCA en Elaboración It-2, que es el reparto correcto de una fase de dos iteraciones.
-
-#### Risk List
-
-`Risk List#F3` — Minor, criterio `contained-defect`. El registro describe el tratamiento de R009 en futuro cuando su señal de disparo ya se ha cumplido, y no lo anota. La señal que el propio registro define —«la CI compila un árbol sin proyecto de prueba, o el emisor OIDC de prueba o el directorio de prueba no responden»— se cumplió: el Test Evaluation Summary declara la prueba bloqueada precisamente por esas tres piezas. El registro mantiene R009 con estrategia «Evitar» y una evitación redactada como plan —«la etapa Integrator — Architecture Build de esta iteración levanta las tres piezas que hoy faltan»—, sin anotar que la evitación no se produjo, que la contingencia se activó y que la probabilidad sigue en 3 pese a que el hecho ya no es probable sino observado. La consecuencia es que quien lea el registro para saber cuánta exposición Significant queda viva al cierre recibe un R009 descrito como contenido por una evitación prevista, cuando es el único riesgo del registro cuyo disparo el proyecto ha observado. La magnitud calculada no cambia y la clasificación que otro rol consume es la correcta, así que no retiene la puerta. Dueño: Project Manager.
-
-**Lo que el registro sí sostiene, y es lo que un registro de esta fase tiene que sostener.** Diez bandas recalculadas una a una son el producto probabilidad × impacto y ninguna magnitud se elige. El retiro de R006 y R007 cita la sección del SAD que eliminó la causa y la clase del Design Model que la implementa, y el retiro se sostiene: la decisión es estructural y se verifica leyendo el esquema. Los cuatro Significant aceptados llevan la concesión de STK-001 con su condición, y la concesión declara expresamente que no cubre R009 ni R010 porque el equipo los evita —que es la distinción correcta entre aceptar y evitar—. R003 se acota con techo de 14 días, sin estimación y sin fecha proyectada, que es lo único que un riesgo de cola humana admite. R009 y R010 nacen de hechos de esta fase y no se heredan, con la razón escrita. Y el registro no incluye la disponibilidad, configuración ni propiedad de Keycloak y de AD, como CON-016 exige.
-
-```plantuml
-@startuml
-title Ficha de R009 - lo que el registro declara frente a lo que la iteracion observo
-hide empty members
-skinparam classAttributeIconSize 0
-skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam noteBackgroundColor #FFFBE6
-
-package "Lo que el Risk List declara hoy" {
-  class "R009 — el arnes de prueba no esta en pie" as RR {
-    probabilidad : 3
-    impacto : 3
-    exposicion : 9
-    magnitud : Significant
-    estrategia : Evitar
-    dueno : Integrator
-  }
-  class "Evitacion, en futuro" as EV {
-    texto : la etapa Integrator - Architecture Build
-    texto2 : de esta iteracion levanta las tres piezas
-  }
-  class "Contingencia" as CO {
-    texto : declarar la prueba bloqueada
-    texto2 : y escalar en el mismo turno
-  }
-}
-
-package "Lo que la iteracion observo" {
-  class "Senal de disparo cumplida" as OB {
-    hecho : la rama de integracion no registra CI
-    hecho2 : no hay proyecto bajo tests/
-    hecho3 : emisor OIDC y directorio de prueba ausentes
-    fuente : Test Evaluation Summary
-  }
-}
-
-RR --> EV
-RR --> CO
-OB ..> EV : la evitacion NO se produjo
-OB ..> CO : la contingencia SI se aplico
-
-note bottom of OB
-  La prueba no se sustituyo por una lectura del codigo:
-  eso, el registro lo acierta. Lo que falta es anotar que
-  el disparo ocurrio y recalcular sobre el hecho.
-end note
-
-note bottom of CO
-  Que la contingencia se aplicara bien no convierte el
-  riesgo en contenido: significa que el registro debe
-  decirlo en ese estado, no en el previsto.
-end note
-@enduml
-```
-
-#### Software Architecture Document
-
-Sin defecto nuevo de esta lente, y la ausencia es el resultado de una comprobación. La clave propia de Inception, `Software Architecture Document#F1` —la fila «Atomicidad de acción y rastro» de la tabla «Quality», que enumeraba seis rutas auditadas donde NFR-003 nombra cinco—, se cierra en esta pasada contra el contenido persistido: la celda dice ahora «En las cinco rutas auditadas las dos escrituras van en la misma transacción», y el recuento se comprobó además en los otros dos sitios donde el documento cuenta rutas —la tabla «Las cinco rutas auditadas, nombradas una a una», con cinco filas, y la nota del diagrama «Escrituras por ruta», con esas mismas cinco—. La corrección es de contenido y no toca la decisión: ADR-004 sigue excluyendo el fichaje del empleado de las rutas auditadas y el reparto de NFR-002 entre sus dos mitades no cambió.
-
-**Lo que esta lente confirma del documento, porque es materia de gestión.** Las cinco vistas 4+1 están dibujadas y ninguna queda en prosa. Los seis subsistemas no cambiaron de identificador desde Inception, y el documento declara esa permanencia como la prueba de la descomposición. Las cinco interfaces pasaron de nombre a firma, que es lo que el Designer y el Implementer necesitan. R006 y R007 constan retirados con la sección que eliminó su causa. Y el documento declara en su primera sección que no cierra el hito, que es la postura correcta: un SAD que se declarara baselined con la prueba bloqueada sería el defecto.
-
-**Lo que el documento no sostiene, y no es un defecto suyo.** Su sección «Estado de los criterios del hito, desde la arquitectura» es la lista más completa de criterios de LCA que hay en el proyecto, y por eso esta revisión verifica contra ella. Que el plan tenga otra lista distinta es defecto del plan, y consta arriba como `Iteration Plan#F3` con su dueño. Esta lente no lo registra contra el SAD: registrarlo en los dos artefactos contaría dos veces el mismo defecto.
-
-#### Development Case
-
-Sin defecto de esta lente. Declara sólo deltas y ninguno redefine la línea base: los dieciséis CORE con su propietario, ninguna propiedad reasignada, ningún artefacto fuera del universo CORE + OPTIONAL, ninguna intensidad desviada de la matriz canónica, y los dos roles sin trabajo con su veredicto fundado en hechos del alcance declarado. La reevaluación de los seis OPTIONAL no hereda el veredicto de Inception: recomputa el recuento de entidades del Data Model sobre el Design Model persistido en lugar de arrastrar una cifra de la fase anterior. La política de medición respeta CON-009: dos relojes separados y nunca sumados, ninguna velocidad por iteración, ningún tope de gasto.
-
-#### Vision, Use-Case Model y Supplementary Specification
-
-Sin defecto de esta lente, y la razón de que esta lente las mire es una sola: son los documentos contra los que se comprueba que el alcance declarado no se ha movido. Cero líneas de alcance movidas en cinco iteraciones. Los doce requisitos declarados quedan refinados por diez casos de uso. FR-011 y FR-012, que llegaron marcados `[DERIVED]`, constan confirmados por el stakeholder en su propia respuesta y ningún artefacto los trata como pendientes. La Supplementary Specification acota la accesibilidad a las cuatro propiedades de `SS-U-15` que el stakeholder fijó, sin declarar ningún nivel de conformidad formal, que es el techo correcto y no un mínimo.
-
-#### Change Request
-
-Sin defecto de esta lente. La severidad la declara quien abre y la prioridad la asigna sólo el CCM, como dos ejes que nunca se derivan uno del otro. La guarda de arquitectura funciona: una CR `severity:blocker` con `impact:architectural` queda aparcada sin `cr:approved` y con ejecutor nombrado. Y el ledger no cierra ninguna CR al aprobarla: la regla del proyecto prohíbe verificar leyendo el código, no hay ninguna fusión, y el ledger lo dice en lugar de dar por corregido lo que nadie corrigió. El hallazgo del Reviewer sobre el estado de la integración es de esa lente y consta con su clave y su dueño; esta lente no lo re-registra.
-
-#### Test Evaluation Summary
-
-Sin defecto nuevo de esta lente. El documento que esta lente necesita para juzgar el criterio que define la fase existe, es honesto y no compensa la ausencia: declara «Misión no cumplida», funda el veredicto en tres hechos comprobados del entorno —la rama de integración sin ejecución de CI, el árbol integrado sin el prototipo, y un verde sobre `main` que no es evidencia porque el trabajo de pruebas termina con éxito sin ejecutar prueba alguna—, y afirma que «una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia». Enumera las cuatro piezas del arnés que faltan con su dueño. Un informe que hubiera rellenado esa ausencia con una cifra habría sido el defecto; este no lo hace. Su Minor abierto es de otra lente y no retiene la puerta.
-
-#### Iteration Assessment
-
-No se juzga desde esta lente y no se le exige describir la iteración que esta revisión revisa: su dueño la escribe en el punto de contacto posterior. Su estado no es defecto ni condición de la puerta. Lo que esta lente sí registra es que **el criterio de gasto real frente al planificado no tiene hoy artefacto que lo evalúe** —el Iteration Assessment está en estado Inception— y que esa ausencia es parte de `Iteration Plan#F3`, no un defecto del Iteration Assessment.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I1 -->
