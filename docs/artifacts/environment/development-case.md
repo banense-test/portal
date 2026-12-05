@@ -493,9 +493,11 @@ Un rol que encuentre una carencia del proceso abre un Change Request con `assign
 
 - **R001** — el directorio sustituto lleva puesto y extensión vacíos desde la primera ejecución, y el caso de uso del directorio se ejerce en la prueba de arquitectura de Elaboration, no después de construir la UI.
 - **R002** — AC-004 exige que el 80 % complete un fichaje sin formación previa: los casos de prueba de cada iteración incluyen un escenario de primer uso sin instrucción previa. No hay material de formación en el alcance.
-- **R006 y R007** — su retiro ocurre en la etapa **Designer — Design Model** de esta fase, que es donde se fijan las dos formas de auditoría y la representación del instante sin ambigüedad. Un retiro que apunte a un documento o a una reunión no retira nada.
-- **R009** — el arnés de prueba es infraestructura de la fase y se levanta antes de que el Tester intente nada: proyecto de prueba que la CI ejecute, emisor OIDC de prueba y directorio de prueba con huecos. Su señal de disparo ya se cumplió, de modo que su tratamiento no es un plan a futuro sino el trabajo pendiente que la iteración debe cerrar.
-- **R010** — el Design Model es la superficie que más roles releen entera; la disciplina que lo acota son las tres comprobaciones de esta sección, aplicadas en el turno de quien escribe.
+- **R006 y R007** — retirados en Elaboration iteración 1, con la sección del SAD y las clases del Design Model que eliminaron su causa. Su cobertura de prueba sigue en el alcance del Iteration Plan: lo que desapareció es el riesgo, no la prueba.
+- **R009** — el arnés no se mide por la existencia de sus piezas sino por su resultado. La pieza que faltaba en la iteración 2 no era el orden de las piezas sino el árbol integrado: las piezas se produjeron y la fusión no. Por eso la condición de cierre es la prueba de arquitectura **ejecutada sobre la rama fusionada**, con un resultado y no un bloqueo; una declaración de prueba bloqueada no cierra el riesgo, y `SS-R-09` prohíbe sustituirlo por una lectura del código.
+- **R010** — el Design Model es la superficie que más roles releen entera; la disciplina que lo acota son las comprobaciones de esta sección, aplicadas en el turno de quien escribe.
+- **R011** — el criterio de cobertura del plan nombra **los dos registros** que abarca —las claves abiertas del Review Record y las Change Request abiertas de la tabla «Decisions and Status»— y no una cifra. Una comprobación que se aplica al registro que se estaba mirando vuelve a fallar en cuanto el criterio se apoya en el vecino, que es la forma que tomó su segunda aparición.
+- **R012** — la condición de cierre de un defecto de traza se escribe como **consulta al grafo** y no como afirmación en el documento, y su alcance es la propiedad —toda arista que declare la tabla de traza del Design Model— y no una lista cerrada de elementos.
 
 ### Comprobación antes de persistir un artefacto
 
@@ -582,7 +584,7 @@ Un plan o un informe que declara **preservado** un artefacto está haciendo una 
 
 La regla se aplica al abrir cada iteración: antes de declarar un artefacto preservado se comprueba contra el ledger, no contra la memoria de la iteración anterior. Si el ledger lo alcanza, el artefacto se evoluciona; si no lo alcanza, se declara `PRESERVED` y no se reescribe.
 
-**Este documento no se declara preservado mientras una orden lo alcance.** Su único hallazgo propio —`Development Case#F1`, un Info de la lente de negocio— está cerrado, y las dos lentes que lo revisaron no le registran defecto. Lo que no lo deja quieto es que su materia cambia aunque su texto no: los OPTIONAL se reevalúan cada iteración contra los artefactos persistidos, el registro de riesgos pasó de ocho a diez, y la arquitectura fijó `ADR-007`. Declararlo preservado en ese escenario sería aplicar la regla al revés.
+**Este documento no se declara preservado por su cuenta.** Su materia cambia aunque su texto no: los OPTIONAL se reevalúan cada iteración contra los artefactos persistidos, el registro de riesgos crece, y la arquitectura fija decisiones nuevas que la guía debe publicar. Declararlo preservado en ese escenario sería aplicar la regla al revés; y registrar aquí qué hallazgos constan abiertos sobre él sería repetir el estado que ya lleva su registro.
 
 ### Las tres comprobaciones que la revisión del hito LCO añadió
 
@@ -810,4 +812,52 @@ end note
 **Consiste en resolver una condición leyendo el veredicto de la iteración anterior en lugar de volver a medir el hecho.** Su forma concreta aquí era el disparador de Data Model: su condición es cuantitativa —más de diez entidades— y la cifra vivía en un documento que crecía entre una fase y otra. Una tabla que arrastra una cifra de Inception, cuando el Design Model ya declara sus clases de entidad, no es una decisión: es una cifra vencida con la apariencia de una decisión.
 
 La regla que lo cierra: **una condición cuantitativa se recompone sobre el artefacto persistido, y la recomposición deja escrito su recuento.** Esta iteración la aplicó al disparador de Data Model —cinco clases de entidad persistidas— y al del Architectural Proof-of-Concept, que se recomprobó contra los diez riesgos del registro y no contra los ocho que la tabla anterior nombraba.
+
+### Un contrato que cambia baja a sus consumidores en el mismo turno
+
+Es la clase de defecto que la fase ha registrado tres veces con la misma forma: **un contrato cambia y el dueño de lo que apunta a él no se entera en el mismo turno.** `ADR-008` cambió lo que `INT-002` entrega a la capa visual, y el Design Model siguió declarando el contrato anterior mientras el SAD ya declaraba `DiaPresentable` en `Portal.Contracts`. El resultado se registró dos veces, `Design Model#F2` y `Use-Case Model#F3`, porque el defecto tiene dos caras —el contrato sin bajar, y las aristas de traza que afirmaban lo que el contrato viejo decía— y una sola causa.
+
+La regla: **quien cambia lo que una operación entrega o recibe —una firma, un tipo, una columna— localiza en ese turno los artefactos que declaran ese contrato o construyen contra él y los corrige; y recorre las aristas de traza de la operación cambiada, marcando las que dejen de ser ciertas y nombrando a su dueño.** El contrato que se compila es el del Design Model, así que corregir el árbol contra la firma de hoy obliga a rehacerlo después: el orden es contrato primero, código detrás.
+
+```plantuml
+@startuml
+title Un contrato que cambia baja a sus consumidores en el mismo turno (Environment, soporte durante la iteracion)
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+
+start
+:Un ADR o una correccion cambia lo que una operacion entrega o recibe: una firma, un tipo, una columna;
+:Localizar los artefactos que declaran ese contrato o construyen contra el: el Design Model, la tabla de traza, el arbol y la prueba;
+if (algun consumidor declara todavia la forma anterior?) then (si)
+  :Corregirlo en el mismo turno y no en el siguiente: el contrato que se compila es el del Design Model;
+  :Recorrer las aristas de traza de la operacion cambiada y marcar las que dejen de ser ciertas;
+  :Nombrar al dueno de cada arista marcada;
+else (no)
+  :Todos los consumidores declaran ya la forma nueva: no hay nada que bajar;
+endif
+if (al cierre de la iteracion queda un consumidor con la forma anterior?) then (si)
+  :Hallazgo consumed-defect contra el artefacto que declara la forma vieja;
+else (no)
+  :La decision esta en el arbol y no solo en el documento que la tomo;
+endif
+stop
+
+note right
+  Evidencia: ADR-008 cambio lo que INT-002 entrega y el
+  Design Model siguio declarando el contrato anterior. El
+  defecto se registro dos veces, Design Model#F2 y
+  Use-Case Model#F3, porque tiene dos caras y una causa.
+end note
+@enduml
+```
+
+**Su relación con la regla de la sección anterior, y por qué no la sustituye.** Aquella dice que quien cambia lo que un elemento hace declara el cambio al dueño de la arista. Ésta dice además que **el contrato mismo tiene que bajar**: no basta avisar al dueño de la arista, hay que corregir el artefacto que declara la firma vieja. Avisar sin bajar deja el árbol compilando contra una firma que su propia tabla no admite.
+
+### Una regla citada se reproduce con el número y el contenido de su fuente
+
+`docs/CONTRIBUTING.md` §4.3 cita la vista de implementación del Software Architecture Document y lleva seis reglas de dependencia. La vista numera **`R1` a `R6`**, y el conjunto de la guía no era el suyo: cubría la frontera de `Portal.Web`, la del paquete OIDC y la del LDAP, la de la conexión, la de las clases concretas y la del arranque, y no cubría `R2` —`Portal.Contracts` no depende de nada y no nombra un tipo de dominio—, `R5` —ningún módulo depende de `Portal.Web`— ni `R6` —solo `Portal.Audit` declara los dos tipos de registro de auditoría—. La comprobación 2 de §5 anunciaba verificar «las seis reglas de dependencia de 4.3» y verificaba un conjunto que la arquitectura no fija, mientras las tres reglas que la arquitectura sí numera y la guía omitía eran precisamente las que un revisor no podía deducir del texto.
+
+La regla: **una convención de la guía que cite una sección del Software Architecture Document reproduce el número y el contenido que esa sección fija, incluida la comprobación que la sección asocia a cada regla.** Una paráfrasis propia no es una regla citada: se desincroniza de su fuente sin que nadie la cambie, y dos conjuntos del mismo nombre —«las seis reglas de dependencia»— hacen que un revisor crea haber verificado seis cuando verificó otras seis. Una convención que la arquitectura no fija no se escribe en la guía: se pide a su dueño, y se publica donde su fuente la establece.
 
