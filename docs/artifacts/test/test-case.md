@@ -1156,7 +1156,7 @@ end note
 | TC-022 | UC-003 | Tests | — |
 | TC-023 | UC-009 | Tests | — |
 | TC-024 | UC-009, NFR-003 | Tests | — |
-| TC-025 | UC-009, NFR-003 | Tests | — |
+| TC-025 | UC-009 | Tests | — |
 | TC-026 | UC-009 | Tests | — |
 | TC-027 | UC-009, NFR-003 | Tests | — |
 | TC-028 | UC-002 | Tests | — |
@@ -1196,20 +1196,24 @@ end note
 | TC-062 | UC-005, UC-006, UC-007, FR-008 | Tests | — |
 | TC-063 | UC-008 | Tests | — |
 | TC-064 | UC-002, FR-012 | Tests | — |
-| TC-065 | CON-004, NFR-003 | Tests | — |
+| TC-065 | CON-004 | Tests | — |
 | TC-066 | CON-006, CON-012, R001 | Tests | — |
 | TC-067 | UC-001, AC-001, AC-005 | Tests | — |
 | TC-068 | CON-014, R004 | Tests | — |
+| TC-069 | CON-019 | Tests | — |
 
-**Los cinco criterios de aceptación llevan arista a un caso, y dos la llevan doble.** `AC-001` traza a `TC-001`, que ejecuta la secuencia completa de fichar en el dominio, y a `TC-055`, que ejecuta la misma secuencia sin formación previa con un observador que no interviene; `TC-067` se suma desde esta pasada porque el criterio no se cumple si el fichaje no llega al servidor desde el navegador. `AC-005` traza a `TC-004` a `TC-008`, a `TC-061` y ahora a `TC-067`: las cuatro propiedades del corte de red no dicen nada si el camino que las transporta responde 400. `AC-002` → `TC-036`, `AC-003` → `TC-021`, `AC-004` → `TC-055`.
+**Los cinco criterios de aceptación llevan arista a un caso, y dos la llevan doble.** `AC-001` traza a `TC-001`, que ejecuta la secuencia completa de fichar en el dominio, y a `TC-055`, que ejecuta la misma secuencia sin formación previa con un observador que no interviene; `TC-067` se suma porque el criterio no se cumple si el fichaje no llega al servidor desde el navegador. `AC-005` traza a `TC-004` a `TC-008`, a `TC-061` y a `TC-067`: las cuatro propiedades del corte de red no dicen nada si el camino que las transporta responde 400. `AC-002` → `TC-036`, `AC-003` → `TC-021`, `AC-004` → `TC-055`.
 
-**`CON-006` deja de ser el requisito observable sin caso.** `TC-066` lo traza junto a `CON-012` y a `R001`, y con esa arista la cobertura de las seis `CON-NNN` con comportamiento observable queda completa. La arista de `R001` se reparte ahora en dos escalones: `TC-017` construye el hueco en el campo de la ficha y `TC-066` lo construye en la lectura del atributo, que es donde R001 se manifiesta. La fila de `TC-017` se conserva porque sigue siendo cierta para su escalón.
+**Cada fila de esta tabla es una arista registrada, y se comprueba contra el grafo antes de persistirse.** Las filas de `TC-025` y `TC-065` se reducen a la arista que el grafo sostiene —`UC-009` y `CON-004` respectivamente—: la tabla declaraba además `NFR-003` en las dos y el grafo no las tenía, de modo que la fila y la arista discreparecían. Lo que las dos verifican se declara en su caso y en el bloque de abajo, no en una arista que nadie registró.
 
-**Los casos transversales trazan al requisito que verifican y no a un caso de uso, y eso es deliberado.** TC-053 verifica la mitad del portal de NFR-002; TC-054 las cuatro propiedades que el diseño obliga a implementar (SS-U-15, cuyo origen es CON-019); TC-055 los dos criterios de primer uso y de ejecución sin ayuda; TC-068 la separación entre configuración y código que R004 exige. TC-056, TC-057, TC-060 y TC-065 trazan a CON-004, que es la restricción de autenticación de la que derivan la vigencia del token, su procedencia y los dos niveles de permiso. Ninguno es un escenario de un caso de uso, y forzarles un `UC-NNN` de origen inventaría una trazabilidad que no existe.
+**`TC-069` traza a `CON-019` y no a un `UC-NNN`, y la elección es deliberada.** El caso verifica que la capa visual implementa el diseño obligatorio: que un control que el diseño define con un mínimo de 40 px y color de marca no caiga en el estilo nativo del navegador. Ese requisito es `CON-019` y su lectura concreta es `SS-U-15`, igual que `TC-054`. No es un escenario de ningún caso de uso, y forzarle un `UC-NNN` de origen inventaría una trazabilidad que no existe.
+
+**`CON-006` deja de ser el requisito observable sin caso.** `TC-066` lo traza junto a `CON-012` y a `R001`, y con esa arista la cobertura de las seis `CON-NNN` con comportamiento observable queda completa. La arista de `R001` se reparte en dos escalones: `TC-017` construye el hueco en el campo de la ficha y `TC-066` lo construye en la lectura del atributo, que es donde R001 se manifiesta. La fila de `TC-017` se conserva porque sigue siendo cierta para su escalón.
+
+**Los casos transversales trazan al requisito que verifican y no a un caso de uso, y eso es deliberado.** TC-053 verifica la mitad del portal de NFR-002; TC-054 las cuatro propiedades que el diseño obliga a implementar; TC-055 los dos criterios de primer uso y de ejecución sin ayuda; TC-068 la separación entre configuración y código que R004 exige; TC-069 el par vista-hoja que CON-019 obliga a implementar. TC-056, TC-057, TC-060 y TC-065 trazan a CON-004, que es la restricción de autenticación de la que derivan la vigencia del token, su procedencia y los dos niveles de permiso. Ninguno es un escenario de un caso de uso.
 
 **Los casos acuñados en pasadas anteriores trazan al requisito que atacan, y cuatro de ellos trazan además a más de un caso de uso porque la falla que persiguen vive en el molde común.** `TC-058` recorre las cuatro rutas auditadas restantes y por eso nombra los cuatro casos de uso que las declaran; `TC-062` nombra los tres del ciclo editorial porque el destacado concurrente cruza publicar, editar y despublicar. Trazar solo al primero dejaría tres rutas sin caso declarado.
 
 **Los riesgos alcanzados por un caso llevan su arista.** R001 → `TC-017` y `TC-066`; R002 → `TC-055`; R004 → `TC-068`; R007 → `TC-047`. Ejercer no es retirar: R007 consta retirado por la decisión del Design Model y el caso queda como su regresión. R003, R005, R009, R010, R011, R012 y R013 no llevan arista `Tests`: R003 es la cola de un gate humano, R005 se confronta con el fixture `CLK-01` bajo `TC-004` y `TC-006` —que ya llevan su arista por `CON-021`—, y las cinco restantes describen el estado de la prueba, del plan o de la lectura cruzada y no un comportamiento del producto.
 
-**Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y no son mías.** No las toco. Lo que sí digo es su efecto sobre esta prueba: si `COMP-004` deja de realizar `UC-001`, el caso que lo ejercita conserva su arista `Tests` y pierde su punto de observación. Mientras la marca siga en pie, cada veredicto de esta sección se lee contra el contrato y el almacén y no contra la arista del componente.
-
+**Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y no son mías.** No las toco. Lo que sí digo es su efecto sobre esta prueba: si `COMP-004` deja de realizar `UC-001`, el caso que lo ejercita conserva su arista `Tests` y pierde su punto de observación. Mientras la marca de sospecha siga en pie sobre `INT-002`, cada veredicto de esta sección se lee contra el contrato y el almacén y no contra la arista del componente.
