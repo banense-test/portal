@@ -1205,12 +1205,12 @@ end note
 
 ### Las seis reglas de dependencia, y cómo se comprueba cada una
 
-Cada regla se verifica leyendo el árbol, no la intención. La columna de comprobación es la que un revisor de código ejecuta.
+Cada regla se verifica leyendo el árbol, no la intención. La columna de comprobación es la que un revisor de código ejecuta, y enuncia el **resultado esperado completo** —excepciones y desviaciones declaradas incluidas—, de modo que la comprobación puede pasar o fallar y no admite la lectura de que ya se cumple.
 
 | # | Regla | Qué prohíbe | Cómo se comprueba |
 |---|---|---|---|
-| R1 | Fuera de `Program.cs`, ningún fichero de `Portal.Web` nombra un tipo de un módulo que no sea `Portal.Contracts` | Que la capa visual nombre `Portal.Clockings`, `Portal.News`, `Portal.Directory`, `Portal.Identity`, `Portal.Audit` o `Portal.Persistence` | Buscar en `Portal.Web` los `using` y los nombres de tipo de cada módulo: el único fichero con alguno de ellos es `Program.cs` |
-| R2 | `Portal.Contracts` no depende de ningún módulo y no nombra ningún tipo de dominio | Que un tipo de dominio se filtre al contrato y obligue a la capa visual a nombrarlo | El `.csproj` de `Portal.Contracts` no declara ninguna referencia de proyecto; ningún fichero del módulo menciona un espacio de nombres de dominio |
+| R1 | Fuera de `Program.cs`, ningún fichero de `Portal.Web` nombra un tipo de un módulo que no sea `Portal.Contracts` | Que la capa visual nombre `Portal.Clockings`, `Portal.News`, `Portal.Directory`, `Portal.Identity`, `Portal.Audit` o `Portal.Persistence` | Buscar en `Portal.Web` los `using` y los nombres de tipo de cada módulo. El resultado esperado son **dos** ficheros y ningún otro: `Program.cs`, que es la excepción declarada de ADR-001, y `Pages/Fichajes.cshtml.cs`, que hoy incumple y deja de incumplir cuando `INT-002` entregue `DiaPresentable` —`Design Model#F2`, del Designer—. Un tercer fichero, o el segundo después de que `INT-002` cambie, es el defecto que esta regla detecta |
+| R2 | `Portal.Contracts` no depende de ningún módulo y no nombra ningún tipo de dominio | Que un tipo de dominio se filtre al contrato y obligue a la capa visual a nombrarlo | El `.csproj` de `Portal.Contracts` no declara ninguna referencia de proyecto; ningún fichero del módulo menciona un espacio de nombres de dominio. `DiaPresentable` es la comprobación que importa: se declara aquí y no nombra ningún tipo de `Portal.Clockings` |
 | R3 | Solo `Portal.Identity` referencia el paquete OIDC y solo `Portal.Directory` el paquete LDAP | Que un segundo módulo hable con Keycloak o con AD y R004 tenga dos sitios donde corregirse | Los `.csproj`: el paquete OIDC aparece en uno y el LDAP en otro, y en ningún módulo más |
 | R4 | Solo `Portal.Persistence` abre una conexión y solo él conoce la cadena de conexión | Que un módulo abra su propia conexión y la transacción única de ADR-004 deje de ser alcanzable | Buscar la cadena de conexión y el tipo de conexión en el árbol: aparecen en `Portal.Persistence` y en `Program.cs`, en ningún otro sitio |
 | R5 | Ningún módulo depende de `Portal.Web` | Una dependencia de vuelta que convierta la frontera de compilación en un ciclo | Las referencias de proyecto de los siete módulos restantes: ninguno nombra `Portal.Web` |
@@ -1250,6 +1250,79 @@ R1 no se cumple por declaración: se comprueba leyendo qué nombres usa cada fic
 **Una regla que ningún código puede cumplir no es una regla: es un defecto de la arquitectura.** La versión anterior de esta vista prohibía a la capa visual nombrar un tipo de dominio mientras el reparto de responsabilidad le asignaba calcular el botón de fichaje, de modo que el código natural incumplía la regla siempre y la única salida era eximir a la capa visual —lo que convierte la única frontera que el compilador impone en una convención—. La causa era del SAD y su remedio también: ADR-008 elimina la oposición por el lado correcto, cambiando lo que el contrato entrega, y la tabla «Dónde vive cada cosa» de esta misma vista deja de asignar a la página ningún cálculo de dominio.
 
 **Qué queda por hacer, y de quién es.** `Pages/Fichajes.cshtml.cs` deja de incumplir R1 cuando `INT-002` entregue `DiaPresentable`: eso es `Design Model#F2` del Designer y, detrás, el trabajo del Implementer sobre el page model. Mientras la firma de `INT-002` siga siendo la anterior, el fichero incumple y este documento lo declara en lugar de darlo por cumplido. La conversión a Europe/Madrid conserva entonces exactamente dos sitios —COMP-004 y el escritor del CSV—, que es la condición con la que R007 se retiró, y SS-U-06 se sigue cumpliendo sin reinterpretarlo: se muestra un único botón, «Fichar Entrada» o «Fichar Salida», decidido en el servidor.
+
+### R1 y el page model de fichaje: qué entrega el contrato y qué hace la página
+
+R1 solo es cumplible si el contrato entrega resuelto lo que la página necesita mostrar. Este es el borde exacto que la regla permite, y el único que `Portal.Web` puede nombrar.
+
+```plantuml
+@startuml
+title El borde de R1 en el page model de fichaje — la capa visual nombra solo Portal.Contracts (ADR-008)
+
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Portal.Web — capa visual (COMP-001)" {
+  class "FichajePageModel\nPages/Fichajes.cshtml.cs" as PM {
+    + Dia : DiaPresentable
+    + Historico : DiaPresentable [*]
+    + OnGetAsync()
+    + OnPostFicharAsync()
+  }
+  class "Pages/Fichajes.cshtml" as VIEW
+  class "ReintentoDeFichaje.cs\nscript de pagina" as JS
+}
+
+package "Portal.Contracts — hoja, sin dependencias" {
+  interface "IFichajes" as INT002 {
+    + EstadoDelDiaAsync()
+    + MesEnCursoAsync()
+    + RegistrarAsync()
+  }
+  class "DiaPresentable" as DP {
+    + Fecha : DateOnly
+    + Entrada : string
+    + Salida : string
+    + Estado : string
+    + TipoDeBoton : string
+    + TextoDelBoton : string
+    + ClaseDelBoton : string
+  }
+}
+
+package "Portal.Clockings — COMP-004" {
+  class "ServicioDeFichajes" as SVC
+  class "ValidadorDeSecuencia" as VAL
+  class "CalculadoraDePeriodo" as CAL
+}
+
+VIEW --> PM : renderiza
+PM --> INT002 : unico contrato que nombra
+PM --> DP : recibe resuelto, no calcula
+INT002 ..> DP : entrega
+SVC ..> DP : construye
+SVC --> VAL
+SVC --> CAL
+JS ..> PM : POST con instante y clave
+
+note right of PM
+  R1: este es el unico borde que la capa
+  visual puede nombrar. Ningun tipo de
+  Portal.Clockings aparece en este paquete.
+end note
+
+note bottom of SVC
+  El calculo del boton, la validacion de la
+  secuencia y la conversion a Europe/Madrid
+  viven aqui y no cruzan a la capa visual
+  (ADR-008).
+end note
+@enduml
+```
+
+**Estado de la regla en el árbol de hoy, sin suavizarlo.** `Pages/Fichajes.cshtml.cs` sigue declarando `Dia : DiaDeFichaje` y nombrando `ValidadorDeSecuencia` y `CalculadoraDePeriodo`, de modo que hoy incumple R1. La regla es cumplible y la salida está decidida —ADR-008 cambia lo que `INT-002` entrega—, pero no está cumplida: la corrección es `Design Model#F2` del Designer y el page model del Implementer detrás de él. El criterio de cierre de esta regla no es que la página deje de calcular, sino que **ninguna firma de interfaz de `Portal.Contracts` nombre un tipo de dominio y ningún fichero de `Portal.Web` fuera de `Program.cs` nombre un tipo de otro módulo**: lo primero es lo que hace posible lo segundo.
 
 ## Data View
 Cuatro cosas se persisten y ninguna más. Todo lo que es un atributo del empleado se proyecta de AD en tiempo de lectura (CON-012). En Elaboration la vista deja de nombrar las entidades y pasa a fijar **los tipos de dato y las dos restricciones de unicidad**, que es donde R006 y R007 se retiran de verdad: un comentario en prosa no impide guardar una hora local, y un índice único sí impide dos marcas para la misma pulsación.
