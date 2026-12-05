@@ -202,7 +202,7 @@ end note
 ## Test Data
 Los juegos de datos se construyen en los sustitutos y nunca contra los sistemas reales (`CON-014`). El directorio de prueba lleva los huecos desde la primera ejecución: es la única forma de que R001 se manifieste del lado del equipo antes de que aparezca con datos reales.
 
-**Todo juego tiene un caso que lo consume.** Un fixture que ningún caso consume es un dato que nadie comprueba: parece cobertura y no lo es. `DIR-08` lo consume `TC-066`. Quedan cuatro sin construir —`DIR-07`, `CSV-01`, `NEWS-01` y `NEWS-50`— y los cuatro tienen caso escrito.
+**Todo juego tiene un caso que lo consume.** Un fixture que ningún caso consume es un dato que nadie comprueba: parece cobertura y no lo es. `DIR-08` lo consume `TC-066`. Quedan cuatro sin construir —`DIR-07`, `CSV-01`, `NEWS-01` y `NEWS-50`— y los cuatro tienen caso escrito. **Dos casos no consumen ningún juego y se declara: `TC-069` compara dos ficheros del árbol y `TC-068` lee el validador de arranque.** Un juego de datos para cualquiera de los dos sería un juego inventado.
 
 ```plantuml
 @startuml
@@ -253,6 +253,7 @@ class "TC-044 a TC-047 CSV\nTC-063 formula" as T4
 class "TC-028 a TC-032 noticias\nTC-064 tres vacios" as T5
 class "TC-066 lectura del atributo" as T6
 class "TC-068 configuracion\nobligatoria" as T7
+class "TC-069 par vista-hoja\nningun juego" as T8
 
 D1 --> T2
 D2 --> T2
@@ -309,6 +310,12 @@ note bottom of CFG
   configuracion incompleta no puede producir un
   hueco silencioso (CON-014, R004).
 end note
+
+note bottom of T8
+  Su dato son dos ficheros del arbol, que ya
+  existen. Construir un fixture aqui seria
+  inventar un dato que el caso no usa.
+end note
 @enduml
 ```
 
@@ -342,10 +349,11 @@ end note
 
 **Falta el arnés que ejerce la costura del navegador, y su ausencia es la razón por la que `TC-067` falla.** Los juegos de la tabla de arriba son datos; `TC-067` no necesita un dato nuevo sino un **guion**: la página de fichaje servida por su manejador real. Ningún fixture lo sustituye, y por eso el caso no puede pasar por construcción de datos. La pieza que falta es una prueba que arranque el manejador con y sin el testigo antifalsificación, su dueño es el Implementer, y su condición de cierre está en `Issue #15`.
 
+**`TC-069` no necesita fixture y su ausencia de dato es deliberada.** Su entrada son los ficheros que ya están en el árbol —las vistas `.cshtml` y `wwwroot/css/portal.css`— y lo que comprueba es una propiedad entre ellos: que todo valor de clase que una vista declara resuelve a un selector o consta declarado inerte con su razón. Construir un juego de datos para él sería inventar un dato que el caso no consume; lo que necesita es la comprobación en la CI, y esa comprobación es la acción que cierra `Implementation Model#F15`.
+
 **Ningún dato de prueba es una copia de dato real.** El portal no guarda copia del dato del empleado (`CON-012`) y la prueba tampoco: los fixtures se escriben a mano para los sustitutos y no se extraen del AD real, que además el equipo no opera. Tampoco hay fixture de un AD real ni de un Keycloak real: `CON-014` prohíbe trabajar contra los sistemas reales y `CON-015` sitúa esa validación fuera del equipo.
 
 **Los datos se reinician entre casos.** Cada caso corre sobre una transacción que se revierte o sobre un esquema reconstruido: un contador de filas que arrastra la ejecución anterior convierte TC-005 y TC-009 en casos que pasan por la razón equivocada. `TC-025` se sostiene precisamente en eso: su criterio es que las tres colecciones queden vacías después del rechazo, y un esquema sucio lo pondría en rojo.
-
 ## Traceability
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
 |---|---|---|---|
