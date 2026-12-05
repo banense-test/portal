@@ -2352,11 +2352,11 @@ Cada `ACL-NNN` tiene al menos una `CLS-NNN` que la detalla. Una clase de anális
 
 ### Portal.Web — page models, la guarda de nivel y la cola de reintento
 
-La capa visual de la arquitectura, detallada en clases. Ninguna vista toca la base, ninguna lee un claim y ninguna nombra un atributo de AD.
+La capa visual de la arquitectura, detallada en clases. Ninguna vista toca la base, ninguna lee un claim y ninguna nombra un atributo de AD. El día llega a estas clases en el tipo de `Portal.Contracts` (`ADR-008`), así que ningún page model nombra un tipo de `Portal.Clockings`.
 
 ```plantuml
 @startuml
-title Portal.Web «COMP-001» - page models, la guarda de nivel, la cola de reintento y las seis paginas Razor
+title Portal.Web «COMP-001» - page models, la guarda de nivel, la cola de reintento y las seis paginas Razor (ADR-008)
 hide empty members
 skinparam shadowing false
 skinparam packageStyle rectangle
@@ -2368,7 +2368,7 @@ package "Page models - cada pagina delega en uno y ninguna vista toca la base" {
   class "CLS-001 FichajePageModel" as FPM <<page model>> {
     - fichajes : IRegistroDeFichajes
     - sesion : ISesionDeUsuario
-    + Dia : DiaDeFichaje { get }
+    + Dias : IReadOnlyList<DiaPresentable> { get }
     + Destacada : Noticia? { get }
     + OnGetAsync(ct) : Task<IActionResult>
     + OnPostFicharAsync(tipo : TipoDeMarca, instante : DateTimeOffset, clave : Guid, ct) : Task<IActionResult>
@@ -2444,6 +2444,8 @@ package "Las seis paginas Razor - vistas sin logica de datos" {
   class "CLS-045 PaginaInforme" as P6 <<page>>
 }
 
+class "DiaPresentable\n«Portal.Contracts»" as DP
+
 P1 --> FPM
 P2 --> FPM
 P3 --> NPM
@@ -2453,6 +2455,7 @@ P2 --> CPM
 P6 --> IPM
 P1 --> Q : arranca la cola al cargar
 Q ..> PP : encola y lee
+FPM ..> DP : lee el dia rendido
 
 FPM ..> G : nivel empleado
 DPM ..> G : nivel RRHH al guardar
@@ -2491,9 +2494,10 @@ note bottom of CPM
 end note
 
 note bottom of FPM
-  El boton unico y su texto salen de Dia, servido
-  al renderizar. El script no decide que boton se
-  ve (SS-U-06).
+  Dias es del tipo del contrato y no de un tipo de
+  Portal.Clockings: el boton, su texto y su clase
+  llegan resueltos en DiaPresentable, y la vista los
+  pinta sin calcular nada (ADR-008, SS-U-06).
 end note
 
 note as N2
@@ -2506,6 +2510,8 @@ end note
 ```
 
 **El punto de inyección que la prueba necesita.** Cada page model recibe sus dependencias por constructor y todas son interfaces de `Portal.Contracts`. Sustituir `IRegistroDeFichajes` por un doble es cambiar una línea del registro de servicios; no hay un `new` de un servicio concreto dentro de una página que impida probarla. `CLS-008` es la única clase del modelo cuyo colaborador es una función (`Func<…, Task<bool>>`) y no una interfaz: la prueba de la cola de reintento le pasa un enviador falso y no necesita un navegador.
+
+**`CLS-001` no tiene campo donde recibir un día a medio componer.** `Dias` es `IReadOnlyList<DiaPresentable>` y `DiaPresentable` es de `Portal.Contracts`: fecha, entrada, salida, horas, estado y el botón con su texto y su clase ya rendidos por `COMP-004`. La vista pinta esos tres miembros y no decide ninguno. Es la propiedad que `ADR-008` fija y la que hace que `SS-U-06` sea verificable sobre el render y no sobre la intención: si el page model tuviera el tipo de dominio, tendría los instantes crudos y volvería a derivar el botón, que es justo lo que la decisión de arquitectura saca de esta capa.
 
 ### Portal.Identity «COMP-002» — el único punto que valida un token y deriva el nivel
 
