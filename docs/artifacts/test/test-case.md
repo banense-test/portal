@@ -341,7 +341,7 @@ end note
 
 ### La falla que cada caso busca, y las que no se ven en pantalla
 
-El criterio de este catálogo es que un caso de prueba se diseña contra una falla concreta, no contra la confirmación de que el camino feliz funciona. Ocho de las de abajo son silenciosas: el sistema parece correcto en todas y el defecto solo aparece contando filas, comparando dos instantes, leyendo la configuración del validador o leyendo dos pantallas juntas. Tres de esas ocho son las que fallan o quedan sin caso hoy.
+El criterio de este catálogo es que un caso de prueba se diseña contra una falla concreta, no contra la confirmación de que el camino feliz funciona. Nueve de las de abajo son silenciosas: el sistema parece correcto en todas y el defecto solo aparece contando filas, comparando dos instantes, leyendo la configuración del validador, leyendo dos pantallas juntas o mirando el código HTTP que devuelve el manejador.
 
 ```plantuml
 @startuml
@@ -363,6 +363,7 @@ package "Fallas que no se ven en pantalla" {
   class "Un token ajeno se acepta:\nnadie mira la audiencia" as S6 <<silencio>>
   class "PORTAL-RRHH y portal-rrhh\ndan el mismo nivel" as S7 <<silencio>>
   class "Un atributo mal nombrado pierde\nal companero y el directorio\nparece correcto" as S8 <<silencio>>
+  class "El reintento repite un 400 durante\ncinco minutos y el empleado lee\nlo que CON-022 reserva a la red" as S9 <<silencio>>
 }
 
 package "Casos que las demuestran" {
@@ -371,12 +372,10 @@ package "Casos que las demuestran" {
   class "TC-007 corte de mas de 5 min,\nninguna marca inventada" as C3
   class "TC-016 AD sin respuesta contra\nTC-018 sin coincidencias" as C4
   class "TC-009 el fichaje no escribe rastro\ncontra TC-027 la categoria si" as C5
-  class "TC-065 token valido de OTRO\ncliente del realm - FALLA" as C6
-  class "TC-060 claim que se parece\nal de RRHH - FALLA" as C7
-}
-
-package "Una falla sin caso" {
-  class "Lectura del atributo\nCLS-018 y CLS-019\nsin TC-NNN" as NOCASE
+  class "TC-065 token valido de OTRO\ncliente del realm - PASA" as C6
+  class "TC-060 claim que se parece\nal de RRHH - PASA" as C7
+  class "TC-066 atributo ausente devuelto\nvacío y la persona no se pierde" as C8
+  class "TC-067 el POST contra su manejador\nreal - FALLA" as C9
 }
 
 package "Y las que si se ven, pero se confirman por error" {
@@ -395,7 +394,8 @@ S4 --> C4
 S5 --> C5
 S6 --> C6
 S7 --> C7
-S8 --> NOCASE
+S8 --> C8
+S9 --> C9
 
 D1 --> S1 : atomicidad
 D2 --> S2 : ambiguedad
@@ -411,31 +411,30 @@ note bottom of C4
   no responde (SS-U-13).
 end note
 
-note bottom of C5
-  El par va junto a proposito. Un molde unico de
-  auditoria hace fallar el primero o el segundo, y
-  ninguno de los dos falla en la pantalla (R006).
-end note
-
 note bottom of C6
-  La suite esta verde y el defecto dentro: no hay
-  ningun fixture que emita un token para otro cliente
-  del realm. El caso lo nombra; el fixture que lo
-  ejerce, ID-07, no esta construido.
+  Pasa desde esta pasada: ValidateAudience es true con
+  el client id del cliente, y AudienciaDelTokenTests
+  exige las tres comprobaciones. Era el Fail de #4.
 end note
 
-note bottom of NOCASE
-  La unica falla silenciosa de la lista sin caso que la
-  demuestre. TC-017 construye el hueco ya formado, un
-  escalon despues de donde se produce. Su especificacion
-  esta en Coverage Gaps.
+note bottom of C8
+  Cierra el unico hueco declarado de la fase. El
+  atributo entra por INT-011 con el nombre crudo,
+  que es el escalon donde R001 se manifiesta.
+end note
+
+note bottom of C9
+  La novena falla silenciosa, y la que la fase no
+  habia enumerado: la suite estaba en verde y el
+  fichaje no llegaba al servidor. No es una falla de
+  requisito, es una costura de integracion.
 end note
 @enduml
 ```
 
-**Tres de las nueve se confirman por error y son las que más cuesta ver.** `TC-026` y `TC-051` pasan comprobando que el dominio rechaza un nivel de empleado inyectado por la prueba: verifican que el guardián funciona, no que el nivel se haya obtenido legítimamente — eso lo miran `TC-057`, `TC-060` y `TC-065`, y dos de los tres fallan. `TC-025` escribe un rastro sobre una persona inexistente y ninguna pantalla lo delata.
+**Cuatro de las nueve se confirman por error y son las que más cuesta ver.** `TC-026` y `TC-051` pasan comprobando que el dominio rechaza un nivel de empleado inyectado por la prueba: verifican que el guardián funciona, no que el nivel se haya obtenido legítimamente — eso lo miran `TC-057`, `TC-060` y `TC-065`, y los tres pasan desde esta pasada. `TC-025` escribe un rastro sobre una persona inexistente y ninguna pantalla lo delata. `TC-067` es el cuarto: la pantalla del empleado se ve igual antes y después del 400, y solo el código HTTP y el recuento de marcas lo distinguen.
 
-**La octava falla silenciosa no tiene caso y se lee como una más de las cubiertas si no se dice.** Un atributo mal nombrado —o ausente y descartado por el adaptador en vez de devuelto vacío— quita a una persona del directorio sin producir un error: `CLS-018` traduce el nombre, `CLS-019` lee, y ninguno de los dos lo ejerce ningún fichero de `tests/Portal.Tests`.
+**La novena falla silenciosa no la veía ninguna lista de ideas, y por eso `TC-067` importa más que su fila.** La cobertura se enumeraba por rama de caso de uso y por regla de la especificación; una costura entre dos capas no es ninguna de las dos cosas, de modo que quedó fuera de la enumeración y la suite pudo estar en verde con el defecto dentro. `TC-066` cerró el último hueco de la lista; `TC-067` demuestra que la lista tenía un criterio incompleto, y el criterio queda corregido abajo.
 
 ### Rango de riesgo de cada grupo de ideas
 
