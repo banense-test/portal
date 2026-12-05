@@ -2338,7 +2338,7 @@ Cada `ACL-NNN` tiene al menos una `CLS-NNN` que la detalla. Una clase de anális
 | ACL-010 ControlDeAuditoria | control | CLS-027 ServicioDeAuditoria | Las dos operaciones se conservan y el servicio solo escribe |
 | ACL-011 GuardaDeIdentidad | control | CLS-009 ServicioDeSesion, CLS-010 MapaDeGruposDeAd, CLS-007 GuardaDeNivel | El nivel derivado deja de ser un cálculo y pasa a ser una política cuya única entrada es un token validado |
 | ACL-012 MarcaDeFichaje | entity | CLS-046 MarcaDeFichaje | La clave y el instante pasan a tipos del contrato |
-| ACL-013 DiaDeFichaje | entity | CLS-013 CompositorDeDias más el tipo de valor `DiaDeFichaje` | El estado derivado se calcula en un solo sitio |
+| ACL-013 DiaDeFichaje | entity | CLS-013 CompositorDeDias, que lo compone como intermedio privado y lo rinde a `DiaPresentable` de `Portal.Contracts` | El estado derivado y el botón se calculan en un solo sitio, y el tipo de dominio no cruza la frontera (ADR-008) |
 | ACL-014 PeriodoMensual | entity | CLS-014 CalculadoraDePeriodo más el tipo de valor `PeriodoMensual` | El borde del mes pasa a ser un método con zona horaria explícita |
 | ACL-015 PulsacionPendiente | entity | CLS-008 ColaDeReintento más el tipo de valor `PulsacionPendiente` | El techo de 5 minutos pasa a ser un campo sellado al pulsar |
 | ACL-016 Noticia | entity | CLS-026 Noticia | Las dos banderas se declaran separadas, con su índice parcial |
@@ -2346,9 +2346,13 @@ Cada `ACL-NNN` tiene al menos una `CLS-NNN` que la detalla. Una clase de anális
 | ACL-018 CriterioDeBusqueda | entity | CLS-017 ProyectorDeFichas (`AplicarCriterio`) | El criterio pasa a un tipo del contrato, no a cuatro cadenas sueltas |
 | ACL-019 FichaDeEmpleado | entity | CLS-021 FichaDeEmpleado, CLS-017 ProyectorDeFichas | Los seis campos se declaran anulables donde AD puede no tenerlos |
 | ACL-020 CategoriaDelTrabajador | entity | CLS-047 CategoriaDelTrabajador | La categoría vacía se representa como valor nulo, no como cadena vacía |
-| ACL-021 RegistroDeAccion | entity | CLS-028 RegistroDeAccion | La acción pasa a un enumerado de cuatro valores |
+| ACL-021 RegistroDeAccion | entity | CLS-028 RegistroDeAccion | La acción pasa a un enumerado de cuatro valores y `ElementoAfectado` a `string`, porque nombra una noticia o un empleado |
 | ACL-022 RegistroDeCorreccionDeFichaje | entity | CLS-029 RegistroDeCorreccionDeFichaje | Valor anterior y motivo se declaran no anulables |
 | ACL-023 EntradaDeDirectorio | external | CLS-019 ClienteLdapDeAtributos, CLS-018 MapaDeAtributosDeAd, CLS-020 ConfiguracionDeLdap | La dependencia externa queda tras una interfaz y sus nombres en configuración |
+
+**`ACL-013` es la fila que `ADR-008` cambia, y su cambio no es cosmético.** En análisis, `DiaDeFichaje` es el concepto «un día con sus marcas y su estado», y la clase de frontera lo nombra al pedir el histórico. En diseño hay dos tipos y cada uno tiene su sitio: `DiaPresentable`, en `Portal.Contracts`, es el estado visible con fecha, entrada, salida, horas, estado y el botón con su texto y su clase ya resueltos; `DiaDeFichaje`, dentro de `Portal.Clockings`, es el intermedio privado que `CLS-013` compone de las marcas antes de rendirlo. La consecuencia es que la frontera del día no nombra un tipo de dominio, y una `CLS-001` que recibiera `DiaDeFichaje` no tendría con qué pintar el botón sin volver a decidirlo.
+
+**Ninguna clase de análisis gana ni pierde correspondencia por este cambio.** Lo que cambia es el tipo que cruza, no la estructura: `ACL-013` sigue detallada por `CLS-013`, y lo que se añade es el tipo del contrato que la salida de esa clase tiene que producir.
 
 ### Portal.Web — page models, la guarda de nivel y la cola de reintento
 
