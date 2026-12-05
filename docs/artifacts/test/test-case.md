@@ -917,6 +917,163 @@ El Development Case fija cuatro escenarios obligatorios en toda iteración de El
 
 **Un escenario obligatorio puede cumplirse sin que su criterio se declare cumplido.** El primero es el caso: sus cuatro propiedades se ejercen y pasan contra sustitutos, y `AC-005` no se declara verificado porque la quinta forma del fallo —la pulsación que se pierde al recargar— sigue sin guion.
 
+### Ejecución de la prueba de arquitectura — Elaboración iteración 3
+
+**Entrada a la ejecución, comprobada.** El trabajo `Pruebas` de `.github/workflows/ci.yml` no declara éxito sin ejecutar nada: la rama de cero proyectos de prueba sale con `exit 1` y nombra la pieza que falta, que es lo que `Issue #3` pedía. El árbol que porta el incremento es el de `PR #1`, y la revisión de código de esta iteración informa su cabeza `a872fbc` en verde (run `47499987040`), de modo que la revisión de calidad pudo comenzar sobre un árbol que construye.
+
+**Puntos de observación alcanzables hoy, y los que no.** Alcanzables: los contratos `INT-001` a `INT-012`, la cola de reintento como unidad con enviador y reloj inyectables, el almacén en proceso, la proyección del directorio con el adaptador LDAP separado del protocolo (`FiltroLdap`, `MapeoDeEntradas`) y la derivación del nivel desde los claims del principal validado. No alcanzables: la medición en navegador, la lectura en pantalla de los estados vacíos, PostgreSQL 18 —sustituido por el almacén en proceso, y `CON-008` impide que la CI ejecute migraciones— y la persona real.
+
+```plantuml
+@startuml
+title Como se emite el veredicto de un caso en esta iteracion
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+skinparam shadowing false
+
+start
+:Tomar el caso con la falla que enuncia;
+if (existe un metodo de prueba que ejerza la costura del caso?) then (si)
+  if (el resultado observado es el esperado?) then (si)
+    :Pass, citando el metodo y la ejecucion que lo corrio;
+  else (no)
+    :Fail, con su reproduccion y su issue;
+  endif
+else (no)
+  if (falta la pieza que el caso nombra?) then (si)
+    :Blocked, nombrando la pieza y su dueno;
+  else (no)
+    :Disenado sin veredicto;
+  endif
+endif
+:Registrar el veredicto junto al caso;
+:Cotejar los recuentos con el catalogo y con el grafo;
+stop
+
+note right
+  La costura que decide un veredicto es la que
+  existe en produccion. Un caso que atraviesa una
+  costura distinta de la real pasa sin significar
+  nada: es la leccion de TC-067.
+end note
+@enduml
+```
+
+#### Veredicto por caso
+
+| Veredicto | Cuenta | Casos |
+|---|---|---|
+| Pass | 30 | TC-001, TC-002, TC-004 a TC-009, TC-011, TC-012, TC-013, TC-016, TC-017, TC-020, TC-023, TC-024, TC-026, TC-044, TC-045, TC-047 a TC-052, TC-057, TC-060, TC-065, TC-066, TC-068 |
+| Fail | 2 | TC-025, TC-067 |
+| Blocked | 30 | TC-003, TC-010, TC-014, TC-015, TC-018, TC-019, TC-021, TC-022, TC-027, TC-028 a TC-043, TC-046, TC-053, TC-054, TC-055, TC-056 |
+| Diseñado sin veredicto | 6 | TC-058, TC-059, TC-061, TC-062, TC-063, TC-064 |
+
+**Los Pass y el método que ejerce cada uno.** Un Pass sin método ejecutado que lo sostenga no se declara. De los treinta, veintiocho se sostienen en una ejecución de `tests/Portal.Tests` y dos en evidencia de contrato, que se declara aparte más abajo.
+
+| TC | Evidencia ejecutada |
+|---|---|
+| TC-001 | `Un_empleado_ficha_entrada_y_salida_y_el_dia_queda_completo` · `Rama_de_insercion_la_clave_es_nueva_y_EsReintento_es_falso` |
+| TC-002 | `Rama_de_validacion_pedir_la_salida_de_un_dia_sin_entrada_se_rechaza` |
+| TC-004 | `La_hora_registrada_es_la_que_envio_el_cliente_y_no_la_de_recepcion` · `El_instante_registrado_es_el_del_clic_y_no_el_del_ultimo_intento` |
+| TC-005 | `Un_fichaje_pulsado_sin_red_se_registra_al_volver_la_red_sin_duplicarse` · `Un_reintento_de_la_misma_pulsacion_no_crea_una_segunda_marca_y_conserva_la_hora_original` · `Rama_de_reintento_por_clave_devuelve_la_marca_guardada` |
+| TC-006 | `Un_fichaje_pulsado_sin_red_se_registra_al_volver_la_red_sin_duplicarse` |
+| TC-007 | `Pasados_cinco_minutos_cesa_y_no_escribe_ninguna_marca` |
+| TC-008 | `Un_fichaje_pulsado_sin_red_se_registra_al_volver_la_red_sin_duplicarse` · `Rama_de_exito_al_primer_intento_no_reintenta` |
+| TC-009 | `El_fichaje_normal_del_empleado_no_escribe_ningun_registro_de_auditoria` |
+| TC-011 | `Dos_pulsaciones_del_mismo_empleado_son_dos_actos_y_no_se_pisan` · `Rama_de_acto_ya_registrado_con_otra_clave_devuelve_la_marca_y_no_un_error` |
+| TC-012 | `El_historico_del_mes_en_curso_trae_los_dias_del_empleado` |
+| TC-013 | `Un_empleado_que_pide_las_marcas_de_otro_por_el_contrato_no_las_obtiene` · `Un_empleado_no_puede_leer_el_estado_del_dia_de_otro` · `Un_empleado_si_lee_su_propio_estado_del_dia` · `RRHH_si_lee_el_historico_de_cualquier_empleado` |
+| TC-016 | `Un_AD_que_no_responde_produce_Indisponible_y_no_una_lista_vacia` · `Un_directorio_que_no_responde_no_es_un_directorio_sin_companeros` |
+| TC-017 | `Un_campo_vacio_llega_vacio_y_la_persona_no_desaparece` · `Un_puesto_y_una_extension_vacios_llegan_vacios_y_la_ficha_no_se_omite` |
+| TC-020 | `El_criterio_por_categoria_filtra_sobre_un_dato_que_el_portal_posee` · `El_criterio_por_nombre_no_distingue_mayusculas` · `El_cuarto_control_filtra_sobre_la_categoria_que_el_portal_posee` |
+| TC-023 | `Si_el_rastro_falla_la_accion_no_se_confirma` · `Si_el_rastro_falla_la_marca_no_se_confirma` |
+| TC-024 | `Rrhh_inserta_la_salida_que_faltaba_con_su_motivo_y_queda_rastro` · `Corregir_un_fichaje_escribe_la_unica_forma_que_lleva_valor_anterior_y_motivo` |
+| TC-026 | `Un_empleado_no_puede_corregir_un_fichaje` |
+| TC-044 | `El_informe_mensual_trae_una_fila_por_marca_en_hora_local` · `La_ventana_del_mes_va_de_las_cero_a_las_veintitres_cincuenta_y_nueve_en_Madrid` |
+| TC-045 | `Un_mes_sin_marcas_devuelve_el_csv_con_cabecera_y_sin_filas` |
+| TC-047 | `Las_dos_marcas_de_la_hora_repetida_de_octubre_son_instantes_distintos` · `El_dia_local_se_calcula_en_Europe_Madrid_y_no_en_UTC` |
+| TC-048 | `La_categoria_del_trabajador_se_une_a_la_proyeccion` · `La_asignacion_de_categoria_produce_su_registro_de_accion_y_no_lleva_motivo` · `Cambiar_la_categoria_escribe_RegistroDeAccion_con_autor_y_marca_de_tiempo` |
+| TC-049 | `Dejar_la_categoria_vacia_es_un_valor_y_no_un_error` |
+| TC-050 | Evidencia de contrato: `IAtributosDeDirectorio` sin operación de escritura y `001_tablas_base.sql` sin columna del empleado. Ver la salvedad de abajo |
+| TC-051 | `Un_empleado_no_puede_asignar_categorias` |
+| TC-052 | `Asignar_categoria_a_quien_no_esta_en_AD_se_rechaza_sin_escribir_nada` · `Asignar_categoria_a_quien_si_esta_en_AD_escribe_categoria_y_rastro` |
+| TC-057 | `Una_cabecera_delatora_enviada_por_el_cliente_no_eleva_el_nivel` · `Un_grupo_no_reconocido_no_escala_el_nivel` · `Sin_token_validado_no_hay_sujeto` |
+| TC-060 | `Un_grupo_no_reconocido_no_escala_el_nivel` · la comparación `Ordinal` y el fixture `ID-05` ya construido: `PORTAL-RRHH`, `Portal-Rrhh` y el nombre con un carácter de más dan nivel empleado |
+| TC-065 | `AudienciaDelTokenTests` lee las opciones que el manejador recibe y exige `ValidateAudience`, `ValidateIssuer` y `ValidateLifetime`, con `ValidAudience` igual al `ClientId` de configuración |
+| TC-066 | `DirectorioLdapTests`: escapado de `\`, `*`, `(` y `)` con la cadena `(sAMAccountName=a\2ab\28c\29)`, los siete atributos pedidos frente a una lista fija, el atributo ausente devuelto ausente, el atributo en blanco también ausente, la entrada sin identificador descartada y las dos formas del filtro |
+| TC-068 | Evidencia de arranque y de contrato: `MapaDeAtributosDeAd.Validar()` exige las siete claves y falla nombrando la que falta. Ver la salvedad de abajo |
+
+**Dos Pass no los sostiene una ejecución de escenario y se declara.** `TC-050` verifica una escritura que no ocurre, que no es observable por ejecución: se sostiene en el contrato de `IAtributosDeDirectorio` —sin operación de escritura— y en la DDL —sin tabla de empleados ni columna con nombre, puesto, departamento, oficina, email ni extensión—. `TC-068` verifica que los valores que difieren entre el sustituto y el sistema real viven en configuración: se sostiene en el validador de arranque y en el reparto de módulos del SAD. Los dos son Pass por su criterio literal y su evidencia es de contrato y de arranque, no de escenario. Se cuentan entre los treinta y se leen aparte para que la tasa no se infle.
+
+**El par `TC-060` y `TC-065` cierra el canal de identidad por sus dos defensas.** La primera defiende el valor del claim y la segunda la procedencia del token; un token ajeno con el claim correcto superaba la primera y no la segunda, y hoy las dos pasan con prueba propia. `TC-057` sigue siendo la tercera, sobre el origen del nivel.
+
+#### Los dos casos que fallan, y qué los distingue
+
+```plantuml
+@startuml
+title Los dos casos que fallan y el punto exacto donde el resultado esperado no se produce
+
+skinparam sequenceMessageAlign left
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+skinparam maxMessageSize 150
+
+actor "Portador de la red\ncorporativa" as A
+participant "Script de la pagina\nFichajes.cshtml" as S
+participant "Manejador de pagina" as M
+participant "Registro de fichajes" as F
+participant "Ruta de RRHH" as RH
+
+== TC-067: el POST sin el testigo, y falla ==
+A -> S : pulsa Fichar Entrada
+S -> M : POST por fetch con tipo, instantePulsado y clave
+note right of S
+  [OBS-1] El testigo antifalsificacion solo viaja
+  dentro del formulario que el script neutraliza,
+  y Razor Pages lo exige en todo POST.
+  Implementation Model#F14.
+end note
+M --> S : 400
+S -> S : la cola reintenta el mismo 400 cinco minutos
+S --> A : No se pudo registrar el fichaje
+
+== TC-025: la correccion sobre quien no existe, y falla ==
+A -> RH : CorregirAsync(id ausente de AD) con nivel RRHH
+note right of RH
+  [OBS-2] El servicio no consulta el directorio en
+  ningun punto: escribe marca y registro de
+  correccion para una persona inexistente.
+  Issue #11.
+end note
+RH -> F : INSERT de la marca y del registro
+RH --> A : Registrada: true
+@enduml
+```
+
+| TC | Falla observada | Reproducción | Dueño del defecto |
+|---|---|---|---|
+| TC-067 | El POST por `fetch` no lleva `__RequestVerificationToken`; el manejador responde 400 y la cola lo repite hasta agotar el techo, de modo que el empleado recibe el desenlace que `CON-022` reserva a un corte de red para un fichaje que el servidor nunca miró | Página de fichaje servida por el manejador real: se envía el cuerpo tal como lo arma el script y se lee el código de estado y el recuento de marcas | `Implementation Model#F14` |
+| TC-025 | `CorregirAsync` no consulta `IAtributosDeDirectorio` en ningún punto. Con un identificador ausente de AD escribe la marca y el registro de corrección, con `valor_anterior` y `motivo`, de un acto sobre nadie | Sesión RRHH, `CorregirAsync` sobre un directorio sustituto que no contiene el id: devuelve `Registrada: true` y deja las dos escrituras | `Issue #11` |
+
+**`TC-067` se declara Fail sobre el hecho observado en el árbol, y no se cuenta como ejecución de escenario.** La revisión de código de esta iteración comprobó el mecanismo: el testigo solo viaja dentro del formulario que el script neutraliza, y el manejador valida la antifalsificación en todo POST. El desenlace es determinista y su reproducción está descrita; lo que falta es la prueba que lo recorra, y esa prueba es la mitad de la acción que cierra el defecto. Un caso con el defecto diagnosticado y sin prueba es Fail con dueño, no Pass por lectura.
+
+**`TC-025` no es una regresión y no se le inventó severidad.** Su mitad de la categoría ya está corregida; lo que antes era un defecto en dos rutas es hoy un defecto de una sola ruta, y la corrección de la que falta está aprobada bajo `Issue #11` y sin ejecutar. El caso la espera.
+
+#### Lo que la ejecución deja sin verificar
+
+**`AC-005` tiene sus cuatro propiedades ejercidas y le falta la quinta forma del fallo, y ahora le falta además el camino que las transporta.** No se pierde, conserva la hora del clic, no se duplica con la misma clave y respeta el techo. Lo que sigue sin ejercerse es la pulsación que sobrevive a una **recarga del navegador** —`TC-061`— y el camino completo desde la página hasta el manejador, que es `TC-067` y hoy falla.
+
+**`NFR-001` sigue sin medirse.** Ni la carga de página ni la operación de fichar. `TC-003` y `TC-010` requieren navegador y red de referencia. Una cifra aquí sería inventada.
+
+**`AC-001`, `AC-002`, `AC-003` y `AC-004` no se declaran cumplidos.** `TC-055` está Blocked por reclutamiento; `TC-036` y los casos de noticias están Blocked; `TC-021` necesita un participante y una medición; y `TC-067` impide hoy que `AC-001` se cumpla desde el navegador aunque `TC-001` pase en el dominio. `AC-002` y la adopción de `AC-004` pertenecen además a Construction y a la población real.
+
+**Ningún criterio de aceptación se declara verificado.** Este documento declara qué caso lo ejerce, con qué evidencia y en qué estado, no un veredicto sobre el criterio.
+
+#### El límite que esta ejecución no puede cruzar
+
+La prueba corre sobre la rama de `PR #1` porque es el único árbol que porta el prototipo. `iteration/E1` no ha recibido ninguna fusión y `PR #1` sigue abierto: **lo que se ha ejecutado no es el incremento integrado, es la rama candidata**. Un `success` sobre la rama candidata no dice nada sobre el árbol que la línea base congelaría, y `Implementation Model#F1` porta esa compuerta.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
