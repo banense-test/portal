@@ -1,9 +1,10 @@
 ## Document Control
 - **Phase:** Elaboration
-- **Status:** Baseline de arquitectura de Elaboración iteración 2 — las cinco vistas 4+1 están dibujadas, los mecanismos de diseño están resueltos a capacidad, propiedad y paquete anclado, las interfaces llevan sus operaciones, la frontera de identidad tiene decisión escrita (ADR-007) y el reparto de responsabilidad de la capa visual está resuelto por contrato (ADR-008)
+- **Status:** Baseline de arquitectura de Elaboración iteración 3 — las cinco vistas 4+1 dibujadas; los mecanismos de diseño resueltos a capacidad, propiedad y paquete anclado; las reglas de dependencia separadas en dos listas citables (L1 a L5 entre subsistemas, R1 a R6 entre módulos) y el reparto de responsabilidad entre la página y el subsistema escrito como tabla, de modo que R1 y ADR-008 no se contradicen
 - **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración
-- **Base:** baseline de Elaboración, no candidata. El despiece en subsistemas y las cinco decisiones de Inception se conservan; lo que cambia es la resolución de los mecanismos de abstracto a concreto, la firma de las cinco interfaces, la vista de implementación, la vista de datos con los tipos de auditoría, ADR-007 sobre la frontera de identidad y ADR-008 sobre el día resuelto para presentación
+- **Base:** baseline de Elaboración, no candidata. El despiece en subsistemas se conserva; lo que cambia en esta iteración es la vista de implementación —seis reglas de módulo numeradas, el reparto por responsabilidad y el estado real del árbol frente a R1— y la sección de trazos, que deja un solo cuadro de riesgo con las doce fichas del registro
 - **Riesgos:** los doce del Risk List (R001 a R012): diez vigentes —seis Significant y cuatro Moderate— y dos retirados con la cita del artefacto que eliminó su causa
+
 ## Architectural Representation
 | Vista 4+1 | Qué fija esta iteración | Diagrama | Estado |
 |---|---|---|---|
