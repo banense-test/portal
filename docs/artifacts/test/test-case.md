@@ -889,15 +889,13 @@ La prueba corre sobre la rama de `PR #1` porque es el único árbol que porta el
 **Lo que invalida la observación de `TC-055`.** Cualquier ayuda del proyecto, incluidas las que no parecen ayuda: decir el nombre de la pantalla, señalar el botón, o responder «está arriba». `SS-U-10` lo declara: si necesita ayuda, el criterio falla en esa ejecución. El bloqueo de `TC-055` es de reclutamiento y no de arnés, y el catálogo lo sitúa en Transition. `[RECOMMENDATION — requires CR]` El alcance no declara material de formación y `SS-U-03` fija que no hay ninguno, así que la observación es la única forma de detectar que la pantalla no se explica sola.
 
 ## Test Case Catalog
-Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
+**El catálogo tiene 69 casos.** 31 con veredicto Pass, 2 con veredicto Fail, 30 Blocked y 6 diseñados sin veredicto. Las cuatro cifras cuadran con la tabla de veredictos de `## Test Scope` y con `## Document Control`.
 
-**El catálogo tiene 68 casos.** 31 con veredicto Pass, 1 con veredicto Fail, 30 Blocked y 6 diseñados sin veredicto. Las cuatro cifras cuadran con la tabla de veredictos de `## Test Scope` y con `## Document Control`.
+**Qué es un veredicto y qué no.** `Pass` significa que la falla que el caso persigue se observó ausente en una ejecución cuyo método se cita. `Fail` significa que se produjo, y cada uno lleva su issue o su clave de hallazgo. `Blocked` significa que falta la pieza sobre la que observar —y se nombra la pieza y su dueño—; no es un caso aplazado. `Diseñado sin veredicto` significa que el caso existe y nadie lo ha intentado todavía. Un caso no cambia de estado de diseño al fallar: cambia de veredicto.
 
-**Qué es un veredicto y qué no.** `Pass` significa que la falla que el caso persigue se observó ausente en una ejecución cuyo método se cita. `Fail` significa que se produjo, y cada uno lleva su issue. `Blocked` significa que falta la pieza sobre la que observar —y se nombra la pieza y su dueño—; no es un caso aplazado. `Diseñado sin veredicto` significa que el caso existe y nadie lo ha intentado todavía. Un caso no cambia de estado de diseño al fallar: cambia de veredicto.
+**Los dos casos que fallan, y su defecto.** `TC-067` — `Implementation Model#F14`, `Issue #15`. `TC-069` — `Implementation Model#F15`.
 
-**El caso que falla, y su defecto.** `TC-067` — `Implementation Model#F14`, `Issue #15`.
-
-**Columnas del catálogo.** `Falla que busca` es la razón de existir del caso. `Observa en` es el punto de interfaz o artefacto donde el resultado es visible sin leer el código: `INT-NNN` para una frontera del Design Model, `CSV` para el fichero descargado, `BD` para una fila contada en la base de prueba, `UI` para lo que la página muestra.
+**Columnas del catálogo.** `Falla que busca` es la razón de existir del caso. `Observa en` es el punto de interfaz o artefacto donde el resultado es visible sin leer el código: `INT-NNN` para una frontera del Design Model, `CSV` para el fichero descargado, `BD` para una fila contada en la base de prueba, `UI` para lo que la página muestra, `Estático` para una comparación entre dos ficheros del árbol que no necesita ejecución.
 
 ### Los casos que cambian de veredicto en esta pasada
 
@@ -908,8 +906,9 @@ Cada caso lleva su precondición, su dato, el resultado esperado con su criterio
 | `TC-065` | Fail — `Issue #4` | Pass | `ValidateAudience = true` con `ValidAudience` del cliente; `AudienciaDelTokenTests` exige las tres comprobaciones |
 | `TC-066` | Sin caso | Pass | `DirectorioLdapTests` ejerce el escapado del filtro, los siete atributos pedidos y el atributo ausente devuelto ausente |
 | `TC-067` | Sin caso | Fail | El POST por `fetch` no lleva el testigo antifalsificación y el manejador responde 400 |
+| `TC-069` | Sin caso | Fail | La hoja no define el selector que la vista declara |
 
-**`TC-025` es el cambio de esta pasada y su evidencia es una ejecución, no una lectura.** `Corregir_a_quien_no_esta_en_AD_se_rechaza_sin_escribir_ni_marca_ni_rastro` exige `EmpleadoNoResueltoException` y comprueba que las tres colecciones quedan vacías: correcciones, acciones auditadas y marcas del período. Un rechazo que dejara escrito el rastro lo pondría en rojo. La comprobación previa vive fuera de la transacción, de modo que el rechazo no deja ni la marca ni el registro.
+**`TC-025` pasa porque su evidencia es una ejecución, no una lectura.** `Corregir_a_quien_no_esta_en_AD_se_rechaza_sin_escribir_ni_marca_ni_rastro` exige `EmpleadoNoResueltoException` y comprueba que las tres colecciones quedan vacías: correcciones, acciones auditadas y marcas del período. Un rechazo que dejara escrito el rastro lo pondría en rojo. La comprobación previa vive fuera de la transacción, de modo que el rechazo no deja ni la marca ni el registro.
 
 **`TC-066` es el caso que cierra el último hueco de cobertura declarado.** La lectura del atributo en el directorio —`CLS-018`, `CLS-019` y `CLS-020`— es el escalón donde `R001` se manifiesta, y `TC-017` no lo tocaba porque construía el hueco en el campo de la ficha y no en la traducción del nombre de atributo.
 
@@ -970,6 +969,18 @@ end note
 **Por qué `TC-067` no lo ejercía ningún caso, y qué lo distingue de los que sí pasan.** `ReintentoDeFichajeTests` ejerce `IEnviadorDeFichaje` con un enviador que corta: comprueba la cola con un enviador inyectado y nunca atraviesa el manejador. La costura que se probaba no es la que existe en producción, y por eso la suite estaba en verde mientras el fichaje desde el navegador no llegaba al servidor. `TC-067` es el caso que cierra esa distancia, y su rama A queda como la prueba que debe pasar cuando el testigo viaje.
 
 **`TC-068` verifica la única diferencia declarada entre sustituto y sistema real, y su evidencia no es una ejecución.** `R004` describe que los sustitutos pueden divergir de los sistemas reales en el nombre de los atributos y en la forma de los claims; la mitigación es que esos valores viven en configuración y nunca en código. El caso comprueba que las siete claves del mapa de atributos y las cuatro de la identidad son obligatorias y que un valor ausente detiene el arranque nombrando la clave, de modo que un despliegue con la configuración real sustituye los valores y no el código. Su veredicto es Pass con la misma salvedad que `TC-050`: la evidencia es de contrato y de validador de arranque, no de ejecución, y se declara como tal en vez de contarse entre los Pass ejecutados.
+
+### Los casos acuñados en esta pasada
+
+| Caso | Falla que persigue | Estado | Qué lo decide |
+|---|---|---|---|
+| `TC-069` | Una vista declara una clase que la hoja de estilo no define, y el control pierde la propiedad que esa regla lleva | Fail — `Implementation Model#F15` | `Correccion.cshtml` declara `class="boton-primario"` y `portal.css` define `.btn`, `.btn-primary`, `.btn-ghost`, `.btn-in` y `.btn-out`: ningún selector resuelve |
+
+**`TC-069` es la segunda junta que la enumeración no veía, y su forma es la misma que la de `TC-067`.** La lista de ideas se cerraba sobre requisitos; una clase huérfana en una vista no es un requisito sino la junta entre la vista y su hoja. El defecto no produce ningún error: el botón se dibuja, con el estilo nativo del navegador, sin el `min-height: 40px` ni el color de marca que `SS-U-15` y `CON-019` fijan para esa regla. Es exactamente la clase de defecto que sobrevive a una suite verde y a una revisión que mira el código y no el par vista-hoja.
+
+| Caso | Falla que busca | Precondición y dato | Resultado esperado | Observa en | Veredicto |
+|---|---|---|---|---|---|
+| `TC-069` | Una clase que la vista declara y que ningún selector de la hoja resuelve: el control cae en el estilo nativo y pierde la propiedad que la regla lleva | Las vistas `.cshtml` del portal y `wwwroot/css/portal.css` tal como están en el árbol | Todo valor de clase que una vista declara resuelve a un selector, o consta declarado inerte con su razón | Estático, comparando la hoja con las vistas | Fail |
 
 ## Test Data
 Los juegos de datos se construyen en los sustitutos y nunca contra los sistemas reales (`CON-014`). El directorio de prueba lleva los huecos desde la primera ejecución: es la única forma de que R001 se manifieste del lado del equipo antes de que aparezca con datos reales.
