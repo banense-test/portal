@@ -305,29 +305,87 @@ Una varianza registrada sin su corrección queda abierta para los revisores de l
 
 **Un riesgo se declara en su forma correcta y ninguno se retira.** R006 y R007 siguen retirados desde It-1 con la cita del artefacto que eliminó su causa. De los diez vigentes, ninguno se retira en esta iteración: R001, R003, R004 y R005 tienen la causa fijada por una restricción declarada, y R009 y R011 se evitan con el trabajo que no se completó — y ejercer no es retirar, y aquí no se hizo ninguna de las dos cosas con los cuatro Significant.
 ## Results Relative to Evaluation Criteria
-Una línea por cada criterio de salida que el Iteration Plan de Elaboration It-1 declaró. **Catorce criterios: seis cumplidos y ocho no cumplidos**, ninguno sin abordar.
+Una línea por cada criterio de salida que el Iteration Plan de Elaboration It-2 declaró. **Quince criterios: cinco cumplidos, ocho no cumplidos y dos parciales**, ninguno sin abordar.
 
-| # | Criterio de salida que el plan de It-1 declaró | Veredicto | Qué lo sostiene o lo impide |
+```plantuml
+@startuml
+title Cumplimiento de los quince criterios de salida del plan de Elaboracion It-2
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "CUMPLIDOS - 5" {
+  class "E7 grafo de modulos y CON-019" as E7
+  class "E10 defecto de prueba observado ejecutando" as E10
+  class "E11 riesgos con banda y aceptacion" as E11
+  class "E12 ninguna unidad que el sistema no mida" as E12
+  class "E15 seis criterios de LCA evaluados uno a uno" as E15
+}
+
+package "NO CUMPLIDOS - 8" {
+  class "E1 el ledger cerrado" as E1
+  class "E2 arnes en pie y CI ejecutando" as E2
+  class "E3 la arquitectura ejecutandose" as E3
+  class "E4 cuatro riesgos ejercidos" as E4
+  class "E5 AC-005 AC-001 AC-003 por separado" as E5
+  class "E6 nivel de permiso desde token validado" as E6
+  class "E8 primera etiqueta de linea base" as E8
+  class "E9 ninguna arista en sospecha al cierre" as E9
+}
+
+package "PARCIALES - 2" {
+  class "E13 frontera de fase" as E13
+  class "E14 sancion pedida una sola vez" as E14
+}
+
+class "LA CAUSA, QUE ES UNA SOLA" as C {
+  hechos : cero escenarios de producto
+  piezas : una de cuatro en pie
+  fusion : iteration E1 sin CI y sin merge
+}
+
+E2 --> C
+E3 --> C
+E4 --> C
+E5 --> C
+E8 --> C
+E9 ..> C : el contrato no bajo al Design Model
+E1 ..> C : el ledger no se cierra sin la prueba
+E6 ..> C : correccion abierta, no verificada por ejecucion
+E13 ..> C : UC-010 entregado sobre E13
+E14 ..> C : se pidio bien, se nego por el hecho
+
+note bottom of C
+  Ocho criterios fallan por un hecho que no es documental:
+  la cadena corregir-integrar-probar se detuvo en el
+  eslabon de la integracion, por segunda iteracion.
+end note
+@enduml
+```
+
+| # | Criterio de salida | Veredicto | Qué lo sostiene o lo impide |
 |---|---|---|---|
-| E1 | El ledger del hito LCO está cerrado y ninguna de sus claves queda abierta | **Cumplido** | Las dos Minor que el hito LCO dejó abiertas se releyeron contra el contenido persistido: `Software Architecture Document#F1` se cerró por la lente de gestión. `Test Evaluation Summary#F2` persiste y se re-registra bajo su clave, que es el comportamiento correcto y no un incumplimiento de este criterio: el criterio aplicaba al ledger de Inception |
-| E2 | Un solo roadmap y un solo plan fino, con ítem y criterio para cada clave del ledger | **No cumplido** | Un solo roadmap de nueve iteraciones y un solo plan fino, sí; pero el plan cubrió diecisiete de las diecinueve claves y dos —`Software Architecture Document#F6` y `Test Case#F1`— quedaron sin fila que las ejecutara. Está registrado como R011 con su evitación aplicada en el plan de It-2: quince ítems y ninguna clave sin «Atiende» |
-| E3 | La arquitectura se ejecuta contra los sustitutos y sostiene UC-001, UC-003 y UC-009 | **No cumplido** | La prueba se declaró bloqueada: sin arnés no hubo escenario de producto. Es el criterio que define la fase |
-| E4 | Los cuatro riesgos Significant aceptados están ejercidos y ninguno se declara retirado | **No cumplido** | Ninguno se ejerció, porque el arnés que debía confrontarlos no estaba en pie. R009 y R011 tienen disparo observado y se describen sobre el hecho |
-| E5 | Las cuatro propiedades de AC-005 y las de AC-001 y AC-003 están verificadas contra los sustitutos | **No cumplido** | Los casos existen —57 con su `Traces From` poblado y las cuatro propiedades de AC-005 por separado— y no se ejecutó ninguno |
-| E6 | El nivel de permiso se resuelve desde un token validado y ninguna cabecera que escriba el cliente alcanza el nivel RRHH | **No cumplido** | El proveedor sustituto toma sujeto y grupos de cabeceras que envía el cliente. Es `Implementation Model#F3` y CR #4, y su dictamen es el ítem 1 del plan de It-2 |
-| E7 | El grafo de módulos implementa la vista de implementación del SAD y la capa visual implementa CON-019 | **No cumplido** | `Portal.Web` referencia persistencia y dominio, `Portal.Contracts` deja de ser hoja, `Portal.News` no existe y no hay `_Layout`, hoja de estilo ni tokens del diseño. Son `Implementation Model#F1` y `#F2`, con el ítem 3 del plan de It-2 |
-| E8 | Los diez casos de uso están especificados con sus escenarios y sus umbrales | **Cumplido** | Diez casos contra doce requisitos declarados, sin una línea de alcance añadida; los tres NFR medibles sin inventar cifra |
-| E9 | El Design Model fija las dos formas de auditoría y la representación del instante | **Cumplido** | `CLS-027`, `CLS-028` y `CLS-029` con dos tipos de rastro y sin campos opcionales; el instante en dos únicos puntos de conversión. Queda su traza, `Design Model#F1`, y es verificación y no contenido |
-| E10 | Ninguna arista de traza lleva marca de sospecha al cierre | **No cumplido** | Trece aristas `Realizes` en sospecha al cierre: el documento confirma las cuatro de COMP-004 y no las nueve de COMP-005 y COMP-006. Es `Use-Case Model#F2`, ítem 7 del plan de It-2 |
-| E11 | Existe la primera etiqueta del proyecto como línea base de arquitectura | **No cumplido** | Depende de la integración y no se escribió. Es el ítem 11 del plan de It-2 |
-| E12 | El Test Evaluation Summary informa de una tasa sólo si ha habido ejecuciones | **Cumplido** | Declara «Misión no cumplida», funda el veredicto en tres hechos comprobados del entorno y afirma que una tasa sobre cero ejecuciones es una ausencia y no un cero |
-| E13 | Ninguna etapa ni criterio adelanta trabajo de una fase posterior | **Cumplido con un defecto contenido** | `Implementation Model#F9` registra que UC-010 se adelantó sobre el plan. Ningún otro trabajo de Construction se adelantó y NFR-001 no se midió |
-| E14 | La sanción de LCA se solicita una sola vez, con el ledger entero dentro de la pregunta | **Cumplido** | La sanción se solicitó una sola vez. El stakeholder **no la concedió** y ordenó corregir todo antes de volver a pedirla: el criterio era sobre cómo se pide, no sobre el resultado |
+| E1 | El ledger cerrado: ninguna clave ni ninguna CR abierta sin cerrar, y cada una con fila en «Atiende» | **No cumplido** | Dieciséis claves abiertas —nueve Major y siete Minor— y siete CR abiertas. El criterio se cumplió en su forma anterior y el ledger no se cerró: contaba «cinco Change Request» cuando la tabla devolvía siete. Es `Iteration Plan#F5`, corregido por este rol en esta iteración: el criterio pasa a nombrar los dos registros en lugar de una cifra |
+| E2 | El arnés en pie y la CI ejecutando la prueba, con las tres piezas antes de la puerta de código | **No cumplido** | Una pieza de cuatro. El trabajo `Pruebas` ya falla sin proyecto de prueba, que es una corrección real; el proyecto que corre no referencia ningún módulo del producto, y el emisor OIDC de prueba y el directorio con huecos no existen |
+| E3 | La arquitectura se ejecuta y sostiene UC-001, UC-003 y UC-009 | **No cumplido** | Cero escenarios de producto ejercidos. Es el criterio que define la fase |
+| E4 | Los cuatro riesgos Significant ejercidos y ninguno retirado | **No cumplido en una mitad, cumplido en la otra** | Ninguno se ejerció, porque el arnés no alcanza el producto. Ninguno se declara retirado, que es la mitad que no se puede falsificar |
+| E5 | Las cuatro propiedades de AC-005 y las de AC-001 y AC-003 verificadas por separado | **No cumplido** | AC-005 no es evaluable mientras el proyecto de prueba no alcance la cola de reintento; AC-001 y AC-003 no se ejecutaron |
+| E6 | El nivel de permiso desde un token validado y ninguna cabecera del cliente alcanzando RRHH | **No cumplido, con la corrección hecha y no verificada** | `Implementation Model#F3` se cerró y CR #4 se ejecutó: firma, emisor y caducidad validados y el manejador OIDC registrado. `Implementation Model#F12` re-registra que `ValidateAudience = false` desactiva la comprobación de audiencia, y un token emitido para otro cliente del realm eleva el nivel. Mientras esté abierto, ninguna observación sobre las cinco rutas auditadas es interpretable |
+| E7 | El grafo de módulos y la capa visual con CON-019 | **Cumplido** | `Portal.Contracts` es hoja, las cinco interfaces de persistencia viven en `Portal.Persistence`, `Portal.News` existe, y `_Layout`, `_ViewImports` y la hoja de estilo llevan los tokens del diseño y `SS-U-15`. Seis claves cerradas por el Code Reviewer contra el árbol, fichero por fichero |
+| E8 | La primera etiqueta del proyecto como línea base | **No cumplido** | No existe la etiqueta y depende de la integración, que no ocurrió |
+| E9 | Ninguna arista de traza en sospecha al cierre, comprobado por consulta al grafo | **No cumplido** | Doce aristas `Realizes` en sospecha sobre cinco elementos: las cuatro de `COMP-004`, la de `INT-001` y las tres de `INT-002`. Las nueve de `COMP-005` y `COMP-006` se cerraron contra el contrato de hoy y el marcador se retiró en el grafo; `ADR-008` marcó después las de interfaz y volvió a marcar las de `COMP-004`. `Use-Case Model#F3` |
+| E10 | Todo defecto de prueba observado ejecutando, y tasa sólo si hubo ejecuciones | **Cumplido** | El Test Evaluation Summary no declara ningún defecto de prueba y no reporta tasa: «una tasa calculada sobre cero ejecuciones no es un cero, es una ausencia» |
+| E11 | Los riesgos con banda derivada del producto y toda aceptación Significant con la concesión de STK-001 | **Cumplido** | Seis Significant y cuatro Moderate contados sobre la tabla contra la escala; las cinco aceptaciones citan la concesión de STK-001 con su condición; R009 y R011 se evitan y no invocan la concesión. `Risk List#F4` corregida en esta iteración: los dos disparos de R009 y de R011 constan sobre el hecho observado |
+| E12 | Ningún ítem con tamaño en una unidad que este sistema no mide, y ningún pronóstico como tope ni como fecha | **Cumplido** | Quince ítems sin tamaño; el pronóstico de gasto va en tokens y tiempo de agente, marcado como extrapolación, con la cola humana aparte y sin suma de relojes; ninguna fecha proyectada |
+| E13 | Ninguna etapa ni criterio adelanta trabajo de una fase posterior | **Parcial** | NFR-001 no se midió y AC-002 y AC-004 no se verificaron, que es correcto. `Implementation Model#F10`: UC-010 se entregó implementado y el criterio lo declara prohibido. El código es correcto y está en alcance; lo que se contradice es la frontera entre plan y entrega |
+| E14 | La sanción pedida una sola vez, con el ledger, el plan de Construction y el desvío dentro de la pregunta | **Cumplido, y la sanción fue negada** | Se pidió una sola vez y con todo dentro. El Management Reviewer registró REFUSED y el ReviewCoordinator emitió «LCA: iteration REQUIRED». El criterio gobernaba cómo se pide, no el resultado |
+| E15 | Los seis criterios de LCA evaluados uno a uno, con LCA-5 y LCA-6 pasando por la puerta del ítem 12 | **Cumplido** | LCA-1 y LCA-2 no cumplidos, LCA-3 pendiente de la cola humana, LCA-4 sostenido, LCA-5 sostenido, LCA-6 aceptado por el stakeholder. Los seis con evidencia nombrada y ninguno huérfano |
 
-**Los tres criterios que fallan por la misma causa raíz.** E3, E4 y E5 no fallan por separado: son el mismo hecho —la prueba no se ejecutó— visto desde la arquitectura, desde el riesgo y desde el criterio de aceptación. Y E6, E7 y E10 tampoco: son la misma divergencia entre el código entregado y el diseño ya decidido, que la puerta de código encontró antes de que la arquitectura quedara fija.
+**Ocho criterios fallan por un solo hecho, y no es documental.** E2, E3, E4, E5 y E8 son la misma cadena —el arnés no alcanza el producto, el árbol no se integra, la prueba no tiene qué ejecutar y la etiqueta no se escribe—. E1 no se cierra porque depende de E3. E6 tiene la corrección hecha y no verificada por ejecución. E9 tiene una causa propia y localizada: el contrato de `ADR-008` no bajó al Design Model.
 
-**Ningún criterio se declara cumplido por la existencia del artefacto.** El Software Architecture Document, el Design Model y el Test Case existen y se sostienen; lo que no existe es el incremento ejecutado, y por eso E3, E4 y E5 fallan con los tres documentos en pie. Esa es la lectura correcta de una iteración de Elaboration.
-
+**Ningún criterio se declara cumplido por la existencia del artefacto.** El Software Architecture Document, el Design Model, el Test Case y el Implementation Model existen y en parte se sostienen; lo que no existe es el incremento ejecutado, y por eso E3, E4 y E5 fallan con todos esos documentos en pie. Esa es la lectura correcta de una iteración de Elaboration.
 ## Test Results
 
 **Nada del producto se ha ejecutado en esta iteración, y la causa está declarada.** La prueba de arquitectura se declara **bloqueada** conforme a la contingencia que el Risk List fija para R009, y **no se sustituyó por una lectura del código**.
