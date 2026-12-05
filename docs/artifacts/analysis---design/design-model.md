@@ -3824,6 +3824,24 @@ end note
 
 **Estas tres derivaciones son las tres aristas que la fila `INT-011` de la tabla de trazabilidad declara**, junto con su implementación en `src/Portal.Directory/IAtributosDeDirectorio.cs`. Quien recorra la traza para responder «¿qué elemento hace verificable que no hay copia local del empleado?» encuentra el puerto por las tres.
 
+### Qué tipos cruzan la frontera de Portal.Contracts, y el único que queda abierto
+
+La propiedad que `ADR-008` obliga se comprueba de una vez y su alcance es el día: **ninguna de las tres lecturas de `INT-002` nombra un tipo de `Portal.Clockings`**. `EstadoDelDiaAsync`, `MesEnCursoAsync` e `HistoricoAsync` devuelven `DiaPresentable`, declarado en `Portal.Contracts`, y `DiaPresentable` no nombra ningún tipo de dominio. `CLS-001.Dias` es `IReadOnlyList<DiaPresentable>`, de modo que el page model de fichaje no tiene campo donde recibir un día a medio componer. Esa es la comprobación que `Design Model#F2` pide y se satisface en las tres operaciones, en la clase que las consume y en las cinco realizaciones.
+
+| Interfaz | Tipos que nombran sus firmas | Dónde se declaran | ¿Nombra un tipo de dominio? |
+|---|---|---|---|
+| INT-001 | `IdDeAd`, `NivelDePermiso` | `Portal.Contracts` | No |
+| INT-002 | `IdDeAd`, `TipoDeMarca`, `PeriodoMensual`, `CorreccionDeFichaje`, `ResultadoDeFichaje`, `ResultadoDeCorreccion`, `DiaPresentable` | `Portal.Contracts` | No — es la corrección de `Design Model#F2` |
+| INT-003 | `CategoriaDeNoticia`, `BorradorDeNoticia`, `ResultadoEditorial`, **`Noticia`** | `Portal.Contracts`, salvo `Noticia` | **Sí: `Noticia`** |
+| INT-004 | `CriterioDeBusqueda`, `ResultadoDeDirectorio`, `ResultadoDeCategoria`, `CategoriaDeTrabajador` | `Portal.Contracts` | No |
+| INT-005 | `AccionAuditada`, `DatosDeCorreccionAuditada` | `Portal.Contracts` | No |
+| INT-006 a INT-010 | `MarcaDeFichaje`, `Noticia`, `CategoriaDelTrabajador`, `RegistroDeAccion`, `RegistroDeCorreccionDeFichaje` | `Portal.Persistence` | No aplica: es la frontera de persistencia, donde el SAD admite los tipos de entidad |
+| INT-011 | `AtributosDeAd`, `IdDeAd`, `CriterioDeBusqueda` | `Portal.Contracts` | No |
+
+**`Noticia` es el único tipo de dominio que una firma de `Portal.Contracts` nombra hoy, y no lo resuelve `ADR-008`.** `ADR-008` decide el día de fichaje y solo el día: sus alternativas, sus consecuencias y su diagrama tratan `INT-002` y la pantalla de fichaje. `INT-003` devuelve `Noticia`, que es `CLS-026` de `Portal.News`, y con ello se separa de dos afirmaciones de este documento que hoy no se sostienen a la vez: la de que `Portal.Contracts` no depende de nada, y la de que la regla 1 del SAD no admite un tipo de dominio fuera de `Program.cs`. La consecuencia práctica es la misma que `ADR-008` describe para el día —`NoticiasPageModel` nombra `Portal.News`—, y la decisión que la cerraría es de la misma naturaleza que `ADR-008`: o el contrato de noticias entrega lo que la lista y el banner pintan, o la regla 1 admite una excepción explícita tan razonada como la de la raíz de composición.
+
+**Esa decisión no es de esta sección y no se toma aquí.** Mover `Noticia` a `Portal.Contracts`, dar a `INT-003` un tipo de presentación o abrir una excepción en la regla 1 son tres salidas distintas y las tres cambian el contrato entre `Portal.Web` y `COMP-005`, que es del Software Architect. Queda declarada con su dueño para que no se descubra como divergencia de código: la cierra el Software Architect en el Software Architecture Document, y este modelo baja la que elija en el mismo turno en que se persista.
+
 ## Boundary Classes and Navigation Map
 Las clases frontera del portal, la guarda de cada transición y los flujos de interacción de los casos de uso que el Use-Case Model declara arquitectónicamente significativos, más el editorial, que es donde vive el rastro de `NFR-003`. Cada destino y cada transición traza a un paso de un caso de uso; ningún destino existe porque una intranet «lo suele tener». Los patrones de interfaz de esta sección son el contrato que el Designer detalla, el Implementer construye y el Technical Writer documenta.
 
