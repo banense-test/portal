@@ -303,7 +303,33 @@ hide footbox
 Ninguna de las iteraciones añadidas compra alcance ni adelanta trabajo de otra fase. Si una solicitud de sanción no se concede, el remedio vuelve a ser otra iteración, nunca alcance recortado ni un tope de gasto.
 
 ## Resources
+**Perfil de roles de agente por fase.** El perfil no adelanta trabajo de otra fase y no incluye a ningún rol cuya disciplina el Development Case declare inactiva. Business Modeling no aparece: `business-process-led = false`. Tampoco el Capsule Designer: `real-time-system = false`. La puerta humana de CON-015 no es un recurso del equipo.
+
+| Fase | Roles de agente que trabajan | Iteraciones |
+|---|---|---|
+| Inception | Process Engineer · System Analyst · Project Manager · Software Architect · Integrator · Test Manager · Deployment Manager · Configuration Manager · Change Control Manager · Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | 4 |
+| Elaboration | System Analyst · Requirements Specifier · User Interface Designer · Software Architect · Designer · Database Designer · Process Engineer · Project Manager · Implementer · Code Reviewer · Integrator · Test Manager · Test Designer · Tester · Test Analyst · Deployment Manager · Configuration Manager · Change Control Manager · Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | 3 |
+| Construction | Process Engineer · System Analyst · Requirements Specifier · Designer · Database Designer · User Interface Designer · Software Architect · Implementer · Code Reviewer · Integrator · Test Designer · Tester · Test Analyst · Test Manager · Project Manager · Technical Writer · Configuration Manager · Change Control Manager · Reviewer · Management Reviewer · ReviewCoordinator | 2 |
+| Transition | Process Engineer · Deployment Manager · Technical Writer · Test Designer · Tester · Test Analyst · Test Manager · Project Manager · Implementer · Code Reviewer · Integrator · System Analyst · Designer · Database Designer · Software Architect · Configuration Manager · Change Control Manager · Reviewer · Management Reviewer · ReviewCoordinator | 1 |
+
+**Dos roles con trabajo y sin artefacto propio, y no son una omisión.** El **Database Designer** trabaja y su salida es la sección de persistencia del Design Model: el disparador de Data Model no se cumple —cinco clases de entidad persistidas, por debajo de diez— y su propiedad del CORE no se reasigna. El **User Interface Designer** aparece dos veces en Elaboración porque ejecuta dos etapas distintas —el storyboard y las boundary classes— y ninguna de las dos produce un artefacto propio.
+
+**Roles de esta iteración.** El reparto está en la tabla del plan fino y las dependencias son las de su diagrama. **Esta iteración trabaja sobre el ledger y no abre etapas nuevas**: los roles que aparecen son los dueños de las dieciséis claves y de las siete CR.
+
+| Tramo | Disciplina (intensidad) | Rol | Ítems que ejecuta |
+|---|---|---|---|
+| 1 | Analysis & Design (Critical) | Designer · System Analyst · Software Architect | 1 · 2 · 3 · 4 — el contrato que se compila, la confirmación de traza y la regla 1 del SAD |
+| 2 | Implementation (Medium) · Code Review | Implementer · Code Reviewer | 5 · 6 · 7 · 8 — las siete CR agrupadas por módulo y la puerta de revisión |
+| 3 | Implementation (Medium) · Test (Medium) | Integrator · Tester · Test Manager | 9 · 10 · 11 — la fusión con CI registrada, la prueba ejecutada y su informe |
+| 4 | Configuration & Change Management (Medium) · puerta | Project Manager · Configuration Manager · Management Reviewer · Reviewer · Business Reviewer · ReviewCoordinator | 12 · 13 · 14 · 15 |
+
+Un rol que figura en el perfil de la fase y no en esta tabla no trabaja en esta iteración: Requirements, Environment y Deployment no producen nada aquí porque el baseline de requisitos y el Development Case se sostienen sin cambio y la topología ya está en el Software Architecture Document. **Eso no es un recorte de alcance**: es que su trabajo de la fase está hecho y ninguno de los dieciséis hallazgos los alcanza.
+
+**Paralelismo, y la corrección que esta iteración hace sobre el de It-2.** Los ítems 2, 3 y 4 corren en paralelo con el ítem 1: son tres trabajos con dueños distintos y ninguno lee el del otro. **Lo que no corre en paralelo es la integración: el ítem 9 es condición de la prueba del ítem 10 y no su alternativa.** En It-2 el arnés se levantó en paralelo con la corrección y llegó tarde igualmente, porque lo que faltaba no era el orden de las piezas sino el árbol integrado. Poner la fusión al final de la cadena y no como etapa intermedia es la corrección de fondo.
+
 **No se añade ningún rol a la iteración para acortarla.** It-2 gastó 100 234 443 tokens con 30 invocaciones de agente, y la superficie viva —1 064 536 caracteres en trece artefactos, con el Design Model y la Review Record en el 39 %— es el coste dominante porque cada rol la relee. Añadir agentes multiplicaría el gasto y no acortaría la espera, que está en la puerta humana de CON-015 y en la revisión. Lo que acorta esta iteración es llegar a la puerta con el ledger cerrado, y eso se consigue con menos superficie abierta, no con más agentes. **El número de iteraciones es el recurso, no el número de agentes.**
+
+**Reparto del pronóstico por tramo.** Sobre el actual de It-2 y marcado `[ASSUMPTION — requires validation]` porque Elaboración no ha cerrado: Tramo 1, 14 M tokens —el contrato y la traza, que exigen releer el Design Model entero y el SAD—; Tramo 2, 38 M —siete CR en cuatro módulos y la puerta de revisión—; Tramo 3, 30 M —la integración, la prueba ejecutada y su informe, que es donde el sistema relee el árbol y los escenarios—; Tramo 4, 18 M —el ledger, la etiqueta y la puerta—. El reparto sigue la superficie viva que cada tramo relee y no un reparto por número de roles. Ninguna de estas cifras es un tope: CON-009 lo prohíbe.
 ## Use Cases and Scenarios Addressed
 **Esta iteración ejecuta tres casos de uso y no implementa ninguno.** Los tres son los arquitectónicamente significativos, y siguen siendo los mismos que It-1 especificó y que It-1 e It-2 no llegaron a ejecutar: la selección es por significación arquitectónica y no por lo que quedó pendiente.
 
