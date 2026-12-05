@@ -113,18 +113,16 @@ Es la lista de criterios que la puerta de LCA evalúa, y **la única del proyect
 
 | # | Criterio de salida de LCA | Dueño | Ítem del plan | Evidencia que lo cierra | Estado al cerrar Elaboration It-2 |
 |---|---|---|---|---|---|
-| LCA-1 | La arquitectura se ejecuta contra los sustitutos y sostiene UC-001, UC-003 y UC-009 | Integrator · Tester | 5 · 6 · 9 | Test Case ejecutado; Test Evaluation Summary con la ejecución y sus defectos | **No cumplido** — cero escenarios de producto ejercidos; el incremento no está integrado y la prueba se declaró bloqueada |
-| LCA-2 | R001, R004 y R005 tienen su tratamiento ejercido contra un escenario, con la causa de R004 y R005 aceptada y no retirada; R003 acotado en el Risk List sin mitigación del lado del equipo | Tester · Project Manager | 9 · 10 | Risk List; Test Evaluation Summary | **No cumplido** — ninguno de los cuatro Significant aceptados se ha ejercido; R009 y R011 tienen disparo observado |
-| LCA-3 | El resultado de la validación humana de CON-015 está incorporado como entrada | Project Manager · Software Architect | — (no es trabajo del equipo; entra por el ítem 12 y, si obliga a cambiar algo, por una CR) | Risk List (R003) con el valor real medido y reportado aparte; Change Request con lo que la validación obligue a cambiar | **Pendiente de la cola humana** — la validación la hacen Infraestructura con RRHH y no se planifica como trabajo. Techo de 14 días en R003, sin estimación, no consumido |
-| LCA-4 | Los diez casos de uso están especificados y el Design Model fija las dos formas de auditoría y la representación del instante | System Analyst · Designer | 1 · 2 · 7 · 8 | Use-Case Model; Design Model | **Sostenido en su contenido** — diez casos especificados sin una línea de alcance añadida y las dos formas de auditoría fijadas. Los dos Major del Design Model son del contrato hacia la capa visual y de una columna, no de estas dos decisiones |
-| LCA-5 | **El plan de Construction es creíble** | Project Manager | 12 | La tabla §«Construction baselined» —dos iteraciones con nombre, casos de uso asignados y criterio de cierre, sin que ninguna dependa de trabajo de otra fase— puesta delante del stakeholder dentro de la pregunta del ítem 12, que es donde su credibilidad se contrasta | **Sostenido** — el reparto no depende de trabajo de fase posterior ni de recurso humano del equipo; su credibilidad se confirma cuando la arquitectura ejecutada lo sostenga |
-| LCA-6 | **El gasto real frente al planificado es aceptable** | Project Manager | 11 · 12 | La subsección §«Gasto y relojes» —gasto medido de la iteración, ancla de la que se pronosticó y pronóstico de la siguiente, en tokens y en tiempo de agente, con la cola humana aparte— y el desvío declarado con su causa, puestos en la pregunta del ítem 12 | **Aceptado por el stakeholder** — juzgó aceptable el desvío de It-1 (96 735 222 tokens frente a 33 M) y el pronóstico de It-2 anclado en ese actual, con CON-009 vigente: el desvío no autoriza recortar ni aplazar alcance |
+| LCA-1 | La arquitectura se ejecuta contra los sustitutos y sostiene UC-001, UC-003 y UC-009 | Integrator · Tester | 9 · 10 | Test Case ejecutado; Test Evaluation Summary con la ejecución y sus defectos | **No cumplido** — cero escenarios de producto ejercidos; el incremento no está integrado y la prueba se declaró bloqueada |
+| LCA-2 | R001, R004 y R005 tienen su tratamiento ejercido contra un escenario, con la causa de R004 y R005 aceptada y no retirada; R003 acotado en el Risk List sin mitigación del lado del equipo | Tester · Project Manager | 10 · 11 | Risk List; Test Evaluation Summary | **No cumplido** — ninguno de los cuatro Significant aceptados se ha ejercido; R009 y R011 llevan dos disparos observados y R010 el suyo |
+| LCA-3 | El resultado de la validación humana de CON-015 está incorporado como entrada | Project Manager · Software Architect | — (no es trabajo del equipo; entra por el ítem 14 y, si obliga a cambiar algo, por una CR) | Risk List (R003) con el valor real medido y reportado aparte; Change Request con lo que la validación obligue a cambiar | **Pendiente de la cola humana** — la validación la hacen Infraestructura con RRHH y no se planifica como trabajo. Techo de 14 días en R003, sin estimación, no consumido |
+| LCA-4 | Los diez casos de uso están especificados y el Design Model fija las dos formas de auditoría y la representación del instante | System Analyst · Designer | 1 · 2 · 3 | Use-Case Model; Design Model | **Sostenido en su contenido** — diez casos especificados sin una línea de alcance añadida y las dos formas de auditoría fijadas. Los dos Major del Design Model son del contrato hacia la capa visual y de una columna, no de estas dos decisiones: los ítems 1 y 2 los cierran |
+| LCA-5 | **El plan de Construction es creíble** | Project Manager | 14 | La tabla §«Construction baselined» —dos iteraciones con nombre, casos de uso asignados y criterio de cierre, sin que ninguna dependa de trabajo de otra fase— puesta delante del stakeholder dentro de la pregunta del ítem 14, que es donde su credibilidad se contrasta | **Sostenido** — el reparto no depende de trabajo de fase posterior ni de recurso humano del equipo; su credibilidad se confirma cuando la arquitectura ejecutada lo sostenga |
+| LCA-6 | **El gasto real frente al planificado es aceptable** | Project Manager | 12 · 14 | La subsección §«Gasto y relojes» —gasto medido de la iteración, ancla de la que se pronosticó y pronóstico de la siguiente, en tokens y en tiempo de agente, con la cola humana aparte— y el desvío declarado con su causa, puestos en la pregunta del ítem 14 | **Aceptado por el stakeholder** — juzgó aceptable el desvío de It-1 (96 735 222 tokens frente a 33 M) y el pronóstico anclado en el actual, con CON-009 vigente y sin declarar tope: el desvío no autoriza recortar ni aplazar alcance |
 
-**Por qué LCA-5 y LCA-6 llevan ítem y no sólo artefacto.** Un criterio que se evalúa leyendo un documento que su propio autor escribe no se verifica: se afirma. Los dos tienen dueño —este rol—, un ítem que los somete a la puerta y evidencia nombrada, y por eso son verificables. **LCA-5 se cierra con el ítem 12 porque es ahí donde el plan de Construction se pone delante de quien tiene que creerlo**, y LCA-6 porque es ahí donde el desvío de gasto se somete a quien decide si el remedio de otra iteración es sostenible.
+**Por qué LCA-5 y LCA-6 llevan ítem y no sólo artefacto.** Un criterio que se evalúa leyendo un documento que su propio autor escribe no se verifica: se afirma. Los dos tienen dueño —este rol—, un ítem que los somete a la puerta y evidencia nombrada, y por eso son verificables. **LCA-5 se cierra con el ítem 14 porque es ahí donde el plan de Construction se pone delante de quien tiene que creerlo**, y LCA-6 porque es ahí donde el desvío de gasto se somete a quien decide si el remedio de otra iteración es sostenible.
 
-**El desvío de gasto de It-1, y lo que este plan hace con él.** El plan de It-1 pronosticó 33 M tokens y la iteración consumió **96 735 222**: 2,9 veces su propio pronóstico. La causa no es alcance —no se movió una línea— sino que el coste de este sistema escala con la superficie de artefacto viva por las veces que se relee, y esa superficie pasó de 455 723 a 1 016 729 caracteres en una iteración. Cada hallazgo obliga a su dueño a releer un artefacto entero.
-
-**Una suma de dos registros de la misma fase no es un ancla, y este plan no la usa.** Los 33 M de aquel pronóstico salían de 19 141 612 + 13 728 122 = 32 869 734, y esa suma cuenta Inception dos veces: el marco de medición registra **una fila por fase cerrada**, y los dos registros de Inception son **dos tomas de la misma fase**, no dos iteraciones. Por eso el ancla de este plan es un único registro —**13 728 122 tokens y 26 min de trabajo de agente**, en §«Gasto y relojes»— y el pronóstico de It-2 se ancla en el actual medido de It-1, que es la única cifra que describe el trabajo sobre esta superficie. CON-009 prohíbe al equipo fijar un tope, así que ni el pronóstico ni el desvío autorizan recortar ni aplazar alcance declarado.
+**Una suma de dos registros de la misma fase no es un ancla, y este plan no la usa.** El marco de medición registra **una fila por fase cerrada**, no por iteración: los dos registros de Inception que constan son **dos tomas de la misma fase**, y sumarlos cuenta la fase dos veces. El ancla de fase es un único registro —**13 728 122 tokens y 26 min de trabajo de agente**, en §«Gasto y relojes»— y sobre él se leen los actuales de Elaboration, que son los que gobiernan el pronóstico de It-3. CON-009 prohíbe al equipo fijar un tope, así que ni el pronóstico ni el desvío autorizan recortar ni aplazar alcance declarado.
 
 ### Criterios de aceptación declarados y su iteración
 
@@ -296,17 +294,17 @@ Se mantienen **dos monedas, siempre en paralelo y nunca sumadas**: el trabajo de
 
 | Moneda | Qué es | De dónde sale el número |
 |---|---|---|
-| **Trabajo de agente — tokens** | el gasto de un tramo de agente | El registro de fase cerrada que se toma como ancla es el de **Inception**: **13 728 122 tokens**. Los dos registros de Inception que constan son dos tomas de la misma fase y se lee uno solo, porque sumarlos cuenta la fase dos veces |
-| **Trabajo de agente — tiempo medido** | el reloj del sistema trabajando, con la espera descontada | El mismo registro: **26 min**. El sistema mide la duración de la iteración que ocurra; no se extrapola a una duración esperada |
-| **Cola humana** | espera de una persona, en días de cola | No se pronostica. El único gate acotado es la validación de CON-015 en R003, con techo de **14 días** de cola, sin estimación y sin fecha proyectada. Su valor real se mide y se reporta aparte, y **excluye el gate de aprobación de fin de iteración, que no está medido** |
+| **Trabajo de agente — tokens** | el gasto de un tramo de agente | El ancla de fase es el registro de **Inception: 13 728 122 tokens**, y sobre él se leen los dos actuales de Elaboration: **It-1, 96 735 222** e **It-2, 100 234 443**. El pronóstico de It-3 se apoya en éstos y no en el ancla, porque el hecho ya demostró que la iteración sobre esta superficie cuesta 7,3 veces la fase que producía documentos nuevos |
+| **Trabajo de agente — tiempo medido** | el reloj del sistema trabajando, con la espera descontada | It-1, **2:23:15**; It-2, **2:21:51**. El sistema mide la duración de la iteración que ocurra; no se extrapola a una duración esperada |
+| **Cola humana** | espera de una persona, en días de cola | It-1, **12:06:51**; It-2, **19:52:54**, reportados aparte y nunca sumados con el reloj de agente, que ya tiene la espera descontada. No se pronostica. El único gate acotado es la validación de CON-015 en R003, con techo de **14 días** de cola, sin estimación y sin fecha proyectada |
 
-**Los dos registros de Inception no se suman.** El marco de medición entrega **un registro por fase cerrada**, no por iteración, y los dos registros de Inception que constan —19 141 612 y 13 728 122 tokens— son **dos tomas de la misma fase**: sumarlos cuenta Inception dos veces y produce una cifra de 32 869 734 que ninguna fase gastó. El ancla es el registro de **13 728 122 tokens y 26 min**. El otro registro se lee como lo que es —una toma anterior de la misma fase— y no entra en ninguna aritmética.
+**Los dos registros de Inception no se suman.** El marco de medición entrega **un registro por fase cerrada**, no por iteración, y los dos registros de Inception que constan —19 141 612 y 13 728 122 tokens— son **dos tomas de la misma fase**: sumarlos cuenta Inception dos veces y produce una cifra de 32 869 734 que ninguna fase gastó. El ancla es el registro de **13 728 122 tokens y 26 min**; el otro se lee como una toma anterior y no entra en ninguna aritmética.
 
-**Los actuales de Elaboration It-1 e It-2 no son registros de fase, y por eso no son ancla.** It-1 consumió **96 735 222 tokens** y **2:23:15** de trabajo de agente con **12:06:51** de cola; It-2 consumió **100 234 443 tokens** y **2:21:51** con **19:52:54** de cola. Son cifras de dos iteraciones de una fase que no ha cerrado, así que se registran como lo que ocurrió y **no sustituyen al ancla**: la sustituirá el registro de Elaboration cuando la fase cierre. Su lectura sí gobierna el plan: el pronóstico de It-3 se corrige al alza sobre el hecho, y ninguna corrección autoriza recortar ni aplazar alcance declarado.
+**Los actuales de Elaboration no son registros de fase, y por eso no son ancla.** Son cifras de dos iteraciones de una fase que no ha cerrado, así que se registran como lo que ocurrió y **no sustituyen al ancla**: la sustituirá el registro de Elaboration cuando la fase cierre. Su lectura sí gobierna el plan, y está escrita en §«Los seis criterios de salida de LCA» como LCA-6.
 
-**Por qué el pronóstico de It-3 se parece a It-1 e It-2 y no al ancla de Inception.** It-1 gastó 2,9 veces su pronóstico y 7,0 veces el ancla. La causa está localizada: la superficie de artefacto viva se duplicó en una iteración y cada hallazgo obliga a su dueño a releer un artefacto entero. It-3 corrige defectos sobre esa misma superficie —hoy 1 032 000 caracteres en trece artefactos, con el Design Model y la Review Record como mayores consumidores— de modo que su coste se parece al de las dos iteraciones anteriores y no al de una fase que producía documentos nuevos sobre un baseline pequeño.
+**La corrección de ancla de It-2 se validó con el hecho, y eso es lo que se conserva.** It-2 pronosticó sobre el actual de It-1 y consumió 100 234 443 tokens: un error del 4 %. Un pronóstico apoyado en el ancla de fase habría vuelto a errar por un factor de siete. **El ancla correcta es la iteración sobre esta superficie**, y por eso It-3 pronostica sobre las dos.
 
-**Lo que este plan no hace con ninguna de estas cifras.** No fija un tope —CON-009 prohíbe al equipo fijar uno—, no recorta ni aplaza alcance para caber en ellas, no las presenta como fecha proyectada y no las convierte en velocidad por iteración. Si el stakeholder considera el gasto inaceptable, la decisión es suya y la vía es una petición de cambio; el remedio del equipo ante un retraso sigue siendo otra iteración.
+**Lo que este plan no hace con ninguna de estas cifras.** No fija un tope —CON-009 prohíbe al equipo fijar uno, y el stakeholder declaró además que el gasto es ilimitado—, no recorta ni aplaza alcance para caber en ellas, no las presenta como fecha proyectada y no las convierte en velocidad por iteración. Si el stakeholder considera el gasto inaceptable, la decisión es suya y la vía es una petición de cambio; el remedio del equipo ante un retraso sigue siendo otra iteración.
 
 ### Elaboration iteración 3 — el plan fino que rige
 
@@ -320,12 +318,12 @@ hide footbox
 [01 Designer - DiaPresentable en Portal.Contracts] lasts 1 day
 [02 Designer - ElementoAfectado como string en Portal.Audit] lasts 1 day
 [03 System Analyst - confirmacion de las doce aristas Realizes] lasts 1 day
-[04 Software Architect - regla 1 cumplible y bloque de adjudicacion] lasts 1 day
+[04 Software Architect - regla 1 cumplible y cuadro de riesgo] lasts 1 day
 [05 Implementer - audiencia del token bajo CR 4] lasts 1 day
 [06 Implementer - CR 10 grupo exacto y CR 11 empleado resuelto] lasts 1 day
 [07 Implementer - CR 5 CR 6 CR 7 y adaptador LDAP probado] lasts 1 day
-[08 Code Reviewer - PR 1 a APPROVED] lasts 1 day
-[09 Integrator - CR 3 y fusion con CI en iteration E3] lasts 1 day
+[08 Code Reviewer - PR 1 a APPROVED y UC-010 resuelto] lasts 1 day
+[09 Integrator - CR 3 y fusion con CI en la rama] lasts 1 day
 [10 Tester - prueba de arquitectura ejecutada] lasts 1 day
 [11 Test Manager - Test Evaluation Summary con resultado] lasts 1 day
 [12 Project Manager - ledger cerrado por propiedad] lasts 1 day
@@ -334,15 +332,15 @@ hide footbox
 [15 Revision de hito LCA] lasts 1 day
 
 [03 System Analyst - confirmacion de las doce aristas Realizes] starts at [01 Designer - DiaPresentable en Portal.Contracts]'s end
-[04 Software Architect - regla 1 cumplible y bloque de adjudicacion] starts at [01 Designer - DiaPresentable en Portal.Contracts]'s end
+[04 Software Architect - regla 1 cumplible y cuadro de riesgo] starts at [01 Designer - DiaPresentable en Portal.Contracts]'s end
 [02 Designer - ElementoAfectado como string en Portal.Audit] starts at [01 Designer - DiaPresentable en Portal.Contracts]'s end
 [05 Implementer - audiencia del token bajo CR 4] starts at [02 Designer - ElementoAfectado como string en Portal.Audit]'s end
-[05 Implementer - audiencia del token bajo CR 4] starts at [04 Software Architect - regla 1 cumplible y bloque de adjudicacion]'s end
+[05 Implementer - audiencia del token bajo CR 4] starts at [04 Software Architect - regla 1 cumplible y cuadro de riesgo]'s end
 [06 Implementer - CR 10 grupo exacto y CR 11 empleado resuelto] starts at [05 Implementer - audiencia del token bajo CR 4]'s end
 [07 Implementer - CR 5 CR 6 CR 7 y adaptador LDAP probado] starts at [06 Implementer - CR 10 grupo exacto y CR 11 empleado resuelto]'s end
-[08 Code Reviewer - PR 1 a APPROVED] starts at [07 Implementer - CR 5 CR 6 CR 7 y adaptador LDAP probado]'s end
-[09 Integrator - CR 3 y fusion con CI en iteration E3] starts at [08 Code Reviewer - PR 1 a APPROVED]'s end
-[10 Tester - prueba de arquitectura ejecutada] starts at [09 Integrator - CR 3 y fusion con CI en iteration E3]'s end
+[08 Code Reviewer - PR 1 a APPROVED y UC-010 resuelto] starts at [07 Implementer - CR 5 CR 6 CR 7 y adaptador LDAP probado]'s end
+[09 Integrator - CR 3 y fusion con CI en la rama] starts at [08 Code Reviewer - PR 1 a APPROVED y UC-010 resuelto]'s end
+[10 Tester - prueba de arquitectura ejecutada] starts at [09 Integrator - CR 3 y fusion con CI en la rama]'s end
 [10 Tester - prueba de arquitectura ejecutada] starts at [03 System Analyst - confirmacion de las doce aristas Realizes]'s end
 [11 Test Manager - Test Evaluation Summary con resultado] starts at [10 Tester - prueba de arquitectura ejecutada]'s end
 [12 Project Manager - ledger cerrado por propiedad] starts at [11 Test Manager - Test Evaluation Summary con resultado]'s end
@@ -356,31 +354,31 @@ hide footbox
 |---|---|---|---|---|---|
 | 1 | Declarar `DiaPresentable` en `Portal.Contracts` sin nombrar ningún tipo de `Portal.Clockings`, cambiar las tres operaciones de lectura de `INT-002` y la propiedad y las filas de `CLS-001` a ese tipo | Designer | Design Model | `Design Model#F2` | — |
 | 2 | Declarar `ElementoAfectado : string` en el diagrama de `Portal.Audit`, retirar la frase que difiere la corrección y comprobar que `CLS-029` y su columna `uuid` siguen coherentes | Designer | Design Model | `Design Model#F3` | 1 |
-| 3 | Confirmar **las doce aristas `Realizes` hoy en sospecha** contra el contrato de hoy —con una fila por arista de `INT-001` e `INT-002` y repitiendo el contraste de las cuatro de `COMP-004`— y comprobar la retirada del marcador **en el grafo** | System Analyst | Use-Case Model | `Use-Case Model#F3` · `Use-Case Model#F1` · R012 | 1 |
-| 4 | Resolver la contradicción interna del SAD que hace la regla 1 incumplible: la fila «Dónde vive cada cosa» no puede asignar a la página el cálculo que la regla 1 le prohíbe, y el bloque de adjudicación deja de nombrar un tipo fuera de `Portal.Contracts` | Software Architect | Software Architecture Document | `Implementation Model#F11` · `Software Architecture Document#F7` | 1 |
+| 3 | Confirmar **las doce aristas `Realizes` hoy en sospecha** contra el contrato de hoy —con una fila por arista de `INT-001` e `INT-002` y repitiendo el contraste de las cuatro de `COMP-004`—, comprobar la retirada del marcador **en el grafo**, y sustituir la razón de volatilidad de UC-002 y UC-005 | System Analyst | Use-Case Model | `Use-Case Model#F3` · `Use-Case Model#F1` · R012 | 1 |
+| 4 | Resolver la contradicción interna del SAD que hace la regla 1 incumplible —la fila «Dónde vive cada cosa» no puede asignar a la página el cálculo que la regla 1 le prohíbe— y retirar el bloque de riesgo duplicado dejando el que enumera R001 a R012 | Software Architect | Software Architecture Document | `Implementation Model#F11` · `Software Architecture Document#F7` | 1 |
 | 5 | Validar la audiencia del token —`ValidateAudience = true` con `ValidAudience` del cliente—, prueba del caso negativo con un token de otro cliente y corrección del comentario que hoy afirma lo que el código desmiente. Se ejecuta bajo **CR #4** | Implementer | Implementation Model en el SCM | `Implementation Model#F12` · CR #4 | 2, 4 |
-| 6 | **CR #10:** solo el claim del grupo exacto eleva el nivel —una variante de capitalización no escala— con el fixture `ID-05` de `TC-060` construido. **CR #11:** la corrección de un fichaje resuelve el identificador contra el directorio antes de abrir la transacción, y uno que no resuelve no escribe ni la marca ni el registro de corrección | Implementer | Implementation Model en el SCM | CR #10 · CR #11 · `Implementation Model#F10` | 5 |
-| 7 | **CR #5, #6 y #7** y la prueba propia del adaptador LDAP: el mecanismo de reintento como unidad con enviador inyectable y sus tres situaciones, la acotación por dueño en el servicio de dominio, la categoría comprobando existencia en AD, y las tres pruebas del adaptador —escapado de `*`, `(`, `)`, la lista exacta de siete atributos y el atributo ausente devuelto ausente—; más el mapa de siete atributos de la guía de contribución | Implementer | Implementation Model en el SCM | CR #5 · CR #6 · CR #7 · `Implementation Model#F5` · `Implementation Model#F13` | 6 |
-| 8 | Llevar PR #1 a `APPROVED` con las cinco CR de código ejecutadas y los tres Major de código cerrados | Code Reviewer | Review Record | `Implementation Model#F1` (lente de código) | 7 |
+| 6 | **CR #10:** solo el claim del grupo exacto eleva el nivel, con el fixture `ID-05` de `TC-060` construido. **CR #11:** la corrección de un fichaje resuelve el identificador contra el directorio antes de abrir la transacción, y uno que no resuelve no escribe ni la marca ni el registro de corrección | Implementer | Implementation Model en el SCM | CR #10 · CR #11 | 5 |
+| 7 | **CR #5, #6 y #7** y la prueba propia del adaptador LDAP: el reintento como unidad con enviador inyectable y sus tres situaciones, la acotación por dueño en el servicio de dominio, la categoría comprobando existencia en AD, las tres pruebas del adaptador —escapado de `*`, `(`, `)`, la lista exacta de siete atributos y el atributo ausente devuelto ausente— y el mapa de siete atributos de la guía de contribución | Implementer | Implementation Model en el SCM | CR #5 · CR #6 · CR #7 · `Implementation Model#F5` · `Implementation Model#F13` | 6 |
+| 8 | Llevar PR #1 a `APPROVED` con las siete CR ejecutadas y los tres Major de código cerrados, y dejar **un solo enunciado** sobre si UC-010 existe en esta iteración | Code Reviewer | Review Record | `Implementation Model#F1` (lente de código) · `Implementation Model#F10` | 7 |
 | 9 | **CR #3:** el trabajo `Pruebas` falla cuando no encuentra proyecto de prueba; y fusionar en `iteration/E3` con ejecución de CI registrada después de la fusión | Integrator | Implementation Model en el SCM | CR #3 · `Implementation Model#F1` (lente técnica) · R009 | 8 |
 | 10 | Ejecutar la prueba de arquitectura con el arnés en pie: UC-001, UC-003 y UC-009 recorriendo su camino completo contra los sustitutos, y las cuatro propiedades de AC-005 medidas por separado | Tester | Test Case | LCA-1 · LCA-2 · R001 · R005 | 9, 3 |
 | 11 | Test Evaluation Summary con un resultado en lugar de un bloqueo, y la sección que enuncia la propiedad de sus filas en presente | Test Manager | Test Evaluation Summary | `Test Evaluation Summary#F2` | 10 |
-| 12 | Cerrar el ledger por **propiedad y no por recuento**: ninguna clave del Review Record ni ninguna CR de la tabla «Decisions and Status» queda abierta sin fila en «Atiende», y cada una se verifica contra su registro | Project Manager | Iteration Plan · Risk List · Review Record | E1 · R011 | 11 |
+| 12 | Cerrar el ledger por **propiedad y no por recuento**: ninguna clave del Review Record ni ninguna CR de la tabla «Decisions and Status» queda abierta sin fila en «Atiende», y actualizar el `Document Control` de la Vision | Project Manager | Iteration Plan · Risk List · Review Record | E1 · R011 | 11 |
 | 13 | Primera etiqueta del proyecto como línea base de arquitectura | Configuration Manager | `docs/BRANCHING_STRATEGY.md` | E8 · LCA-6 | 12 |
 | 14 | Solicitud de sanción de LCA con el ledger entero, el plan de Construction y el desvío de gasto dentro de la pregunta, una sola vez | Management Reviewer | veredicto de hito; hallazgos en el Review Record | LCA-5 · LCA-6 · E14 | 13 |
 | 15 | Revisión de hito LCA | Reviewer · Business Reviewer · Management Reviewer · ReviewCoordinator | veredicto de hito | E15 | 14 |
 
 **Por qué esta iteración invierte el orden de It-2, y no es una preferencia.** En It-2 el contrato del Design Model se corrigió después de que el código estuviera escrito contra la firma vieja, y hubo que rehacerlo. El contrato que se compila es el del Design Model y no el del diagrama del SAD, así que los ítems 1 y 2 van antes que cualquier línea de código: un Implementer que ejecute las CR contra la firma de hoy escribe el bloque `Portal.Audit` con un `Guid` que su tabla no admite y un page model que nombra un tipo de dominio. Es el coste que este proyecto ya ha pagado dos veces por recomponer una capa después de la de arriba.
 
-**El ítem 3 se escribe sobre la propiedad y no sobre una lista, y su defecto anterior era exactamente ése.** El plan de It-2 acotaba la corrección de traza a tres elementos —`COMP-005`, `COMP-006` e `INT-011`— y a «las nueve aristas de COMP-005 y COMP-006». El grafo devuelve hoy **doce** aristas en sospecha sobre cinco elementos y tres familias, y las tres que aquel criterio no nombraba son las de interfaz, que aparecieron cuando `ADR-008` cambió lo que `INT-002` entrega. Un verificador que hubiera seguido el criterio al pie de la letra habría consultado los tres elementos nombrados, los habría encontrado limpios y habría declarado E9 cumplido con doce aristas todavía en sospecha. Por eso el criterio E9 y este ítem nombran la propiedad —toda arista que declare la tabla de traza del Design Model— y enumeran los cinco elementos hoy alcanzados como estado, no como alcance.
+**El ítem 3 se escribe sobre la propiedad y no sobre una lista, y su defecto anterior era exactamente ése.** El plan de It-2 acotaba la corrección de traza a tres elementos —`COMP-005`, `COMP-006` e `INT-011`— y a «las nueve aristas de COMP-005 y COMP-006». El grafo devuelve hoy **doce** aristas en sospecha sobre cinco elementos y tres familias, y las tres que aquel criterio no nombraba son las de interfaz, que aparecieron cuando `ADR-008` cambió lo que `INT-002` entrega. Un verificador que hubiera seguido el criterio al pie de la letra habría consultado los tres elementos nombrados, los habría encontrado limpios y habría declarado E9 cumplido con doce aristas todavía en sospecha. Por eso el criterio E9 y este ítem nombran la propiedad y enumeran los cinco elementos hoy alcanzados como estado, no como alcance.
 
 **Los ítems 5, 6 y 7 no son tres trabajos distintos: son las siete CR del ledger agrupadas por módulo.** #4 y #10 viven en `Portal.Identity`; #6 y #11 en `Portal.Clockings`; #7 en `Portal.Directory`; #5 en `Portal.Web`; #3 en el flujo de CI. Agruparlas por módulo evita que un rol relea el mismo fichero cuatro veces, que es el coste dominante de este sistema.
 
 **#4 va primero dentro del bloque de código y su razón es verificable.** Mientras el nivel privilegiado se resuelva con un valor que el cliente escribe o con un token emitido para otro cliente del realm, ninguna observación sobre las cinco rutas auditadas de NFR-003 significa nada. Es la única `priority:critical` del registro.
 
-**#10 y #11 tienen ítem propio en esta iteración porque no lo tuvieron en la anterior.** El plan de It-2 contaba cinco Change Request y cerraba su criterio E1 sobre esa cifra mientras la tabla del Change Request devolvía siete abiertas; las dos que faltaban eran `priority:high`, tenían dueño y no tenían fila. La consecuencia se podía leer en dos puntos: la sanción podía pedirse con E1 cumplido y dos CR de prioridad alta sin corregir, y el escenario de UC-009 que el ítem 9 de It-2 ejecutaba recorría precisamente la comprobación de existencia del empleado que #11 corrige, de modo que la prueba habría acreditado un camino con un defecto aprobado y sin asignar. Es la misma clase que R011 fijó sobre las claves del ledger, reaparecida sobre las CR. **Su contingencia se aplica aquí y no después de la solicitud de sanción:** una CR que la tabla del Change Request enumere como abierta entra como ítem antes de pedir la sanción.
+**#10 y #11 tienen ítem propio en esta iteración porque no lo tuvieron en la anterior.** El plan de It-2 contaba cinco Change Request y cerraba su criterio E1 sobre esa cifra mientras la tabla del Change Request devolvía siete abiertas; las dos que faltaban eran `priority:high`, tenían dueño y no tenían fila. La consecuencia se podía leer en dos puntos: la sanción podía pedirse con E1 cumplido y dos CR de prioridad alta sin corregir, y el escenario de UC-009 que el plan de It-2 ejecutaba recorría precisamente la comprobación de existencia del empleado que #11 corrige — de modo que la prueba habría acreditado un camino con un defecto aprobado y sin asignar. Es la misma clase que R011 fijó sobre las claves del ledger, reaparecida sobre las CR, y su disparo se ha cumplido dos veces. **Su contingencia se aplica aquí y no después de la solicitud de sanción:** una CR que la tabla enumere como abierta entra como ítem antes de pedir la sanción.
 
-**La cadena crítica de esta iteración, y por qué el arnés ya no cuelga de la puerta de código.** El arnés de It-2 se levantó en paralelo y llegó tarde igualmente: lo que faltaba no era el orden de las piezas del arnés sino el árbol integrado. Esta iteración pone el arnés donde su resultado se mide —el ítem 10, sobre la rama fusionada del ítem 9— y adelanta a la cabeza de la cadena lo único que puede hacer que ese árbol compile correctamente: el contrato.
+**La cadena crítica de esta iteración, y por qué su forma es distinta de la de It-2.** El arnés de It-2 se levantó en paralelo y llegó tarde igualmente: lo que faltaba no era el orden de sus piezas sino el árbol integrado. Esta iteración pone el arnés donde su resultado se mide —el ítem 10, sobre la rama fusionada del ítem 9— y adelanta a la cabeza de la cadena lo único que puede hacer que ese árbol compile correctamente: el contrato.
 
 ```plantuml
 @startuml
@@ -392,40 +390,37 @@ skinparam shadowing false
 start
 :Elaboration iteracion 2 cerrada sin sancion - LCA requiere otra iteracion;
 note right
-  Actual medido de It-1: 96 735 222 tokens y 2:21:51 de trabajo
-  de agente, con 19:52:54 de cola del stakeholder, nunca sumados.
-  La extrapolacion de It-3 lleva ASSUMPTION - requires validation:
-  Elaboration no ha cerrado y no hay registro de fase del que
-  pronosticar. No es un tope - CON-009 prohibe fijarlo.
+  Actuales medidos: It-1 96 735 222 tokens y 2:23:15 de agente;
+  It-2 100 234 443 tokens y 2:21:51, con 19:52:54 de cola del
+  stakeholder, nunca sumada. La extrapolacion de It-3 lleva
+  ASSUMPTION - requires validation: Elaboration no ha cerrado y
+  no hay registro de fase del que pronosticar. No es un tope.
 end note
 
-partition "Tramo 1 - el contrato que se compila | Designer, System Analyst, Software Architect" {
+partition "Tramo 1 - el contrato que se compila" {
   :DiaPresentable en Portal.Contracts, sin tipo de dominio;
   :ElementoAfectado como string, coherente con su varchar 128;
   :las doce aristas Realizes confirmadas contra el contrato de hoy;
-  :la regla 1 del SAD cumplible y sin adjudicacion contradictoria;
+  :la regla 1 del SAD cumplible y el cuadro de riesgo unico;
 }
 
-partition "Tramo 2 - el codigo, CR por modulo | Implementer" {
+partition "Tramo 2 - el codigo, siete CR por modulo" {
   :Audiencia del token validada bajo CR 4;
   :CR 10 - solo el grupo exacto eleva el nivel;
   :CR 11 - la correccion resuelve al empleado antes de la transaccion;
   :CR 5, 6 y 7, con el adaptador LDAP probado;
+  :PR 1 a APPROVED y UC-010 resuelto en un solo enunciado;
 }
 
-partition "Tramo 3 - puerta de codigo e integracion | Code Reviewer, Integrator" {
-  :PR 1 a APPROVED;
+partition "Tramo 3 - integracion y prueba" {
   :CR 3 - el trabajo Pruebas falla sin proyecto de prueba;
   :fusion en iteration E3 con CI registrada;
-}
-
-partition "Tramo 4 - la prueba que define la fase | Tester, Test Manager" {
   :UC-001, UC-003 y UC-009 recorriendo su camino completo;
   :las cuatro propiedades de AC-005 medidas por separado;
   :Test Evaluation Summary con un resultado y no con un bloqueo;
 }
 
-partition "Tramo 5 - ledger, etiqueta y puerta | Project Manager, CM, Management Reviewer" {
+partition "Tramo 4 - ledger, etiqueta y puerta" {
   :El ledger cerrado por propiedad, contra su registro;
   :etiqueta de linea base escrita;
   :sancion de LCA solicitada una sola vez;
@@ -440,6 +435,59 @@ end note
 stop
 @enduml
 ```
+
+### Roadmap grueso — diez iteraciones hasta el Product Release
+
+Es el único roadmap del documento, y la fase de Construction queda **baselined** en él: sus dos iteraciones, con el alcance de cada una y su criterio de cierre, no se reabren salvo por una petición de cambio aprobada. El eje del diagrama es el **orden de iteración**, no el calendario: cada tramo ocupa una unidad ordinal porque este sistema no mide la duración de una iteración — mide su gasto en tokens y su tiempo transcurrido, y el pronóstico se ancla en un actual medido, no en una duración. La unidad «1 day» es la unidad de trazado que exige el motor del diagrama, no un tamaño estimado de ninguna iteración ni de ningún ítem de trabajo.
+
+```plantuml
+@startgantt
+title Portal del Empleado - roadmap de diez iteraciones y sus revisiones de hito. El eje es un tramo ordinal, no una duracion medida
+hide footbox
+
+[Inception It-1] lasts 1 day
+[Inception It-2] lasts 1 day
+[Inception It-3] lasts 1 day
+[Inception It-4] lasts 1 day
+[Elaboration It-1] lasts 1 day
+[Elaboration It-2] lasts 1 day
+[Elaboration It-3] lasts 1 day
+[Construction It-1] lasts 1 day
+[Construction It-2] lasts 1 day
+[Transition It-1] lasts 1 day
+
+[Inception It-2] starts at [Inception It-1]'s end
+[Inception It-3] starts at [Inception It-2]'s end
+[Inception It-4] starts at [Inception It-3]'s end
+[Elaboration It-1] starts at [Inception It-4]'s end
+[Elaboration It-2] starts at [Elaboration It-1]'s end
+[Elaboration It-3] starts at [Elaboration It-2]'s end
+[Construction It-1] starts at [Elaboration It-3]'s end
+[Construction It-2] starts at [Construction It-1]'s end
+[Transition It-1] starts at [Construction It-2]'s end
+
+[Revision LCO] happens at [Inception It-4]'s end
+[Revision de iteracion Elaboration It-1] happens at [Elaboration It-1]'s end
+[Revision de iteracion Elaboration It-2] happens at [Elaboration It-2]'s end
+[Revision de hito LCA] happens at [Elaboration It-3]'s end
+[Revision de hito IOC] happens at [Construction It-2]'s end
+[Revision de hito PR] happens at [Transition It-1]'s end
+@endgantt
+```
+
+**Por qué diez iteraciones.** El perfil «goma» del proceso reparte iteraciones como Inception 5 %, Elaboration 20 %, Construction 65 %, Transition 10 %. Ese perfil es un punto de partida para el **número** de iteraciones, corregido contra el riesgo y contra lo ocurrido; no es un reparto de gasto, que se mide y no se reparte.
+
+| Fase | Iteraciones | Estado | Ajuste sobre el perfil y fundamento |
+|---|---|---|---|
+| Inception | 4 | **Cerrada** — LCO concedido | Al alza. Necesitó cuatro iteraciones para llegar a la puerta con sus artefactos en pie. La causa no fue alcance inestable —no se movió una línea en cuatro iteraciones— sino que cada ronda de corrección sobre documentos que se leen enteros produjo defectos vecinos, y cada ronda exigió su propia solicitud de sanción |
+| Elaboration | 3 | It-1 e It-2 cerradas sin sanción; **It-3 es esta iteración y la fase la necesita** | Al alza. Aquí está todo el riesgo real: los dos mecanismos que el Development Case marca como estrictos —marca de tiempo del cliente con reintento idempotente y auditoría de dos juegos de campos— más la proyección de AD sin copia. Además el gate humano de CON-015 llega antes del cierre de la fase, y su cola se absorbe con otra iteración, no recortando alcance. **La tercera iteración se debe a que la cadena corregir-integrar-probar no se ha recorrido**: el incremento de la fase —la arquitectura ejecutándose— sigue sin existir, y el remedio es otra iteración, nunca alcance recortado ni un hito declarado con la prueba bloqueada |
+| Construction | 2 | **Baselined en este plan** | A la baja. Diez casos de uso para 200 empleados en un único destino de despliegue: sin migración (CON-018), sin topología distribuida, sin integración con nóminas, sin app móvil. La superficie de artefactos es pequeña y el código de agente es barato; lo caro es releer la superficie, y con dos iteraciones basta. El riesgo no está aquí: se confronta en Elaboration |
+| Transition | 1 | En el roadmap | Al alza. El feedback de la validación humana (CON-015) llega antes del cierre de Elaboration, así que Transition no espera a nadie: lleva las pruebas de aceptación, la documentación de usuario, las notas de entrega y el PR |
+| **Total** | **10** | | En el límite alto de 6 ± 3. Se alcanza por corrección de documentos en Inception y por la cadena de integración y prueba que no se recorrió en Elaboration, no por alcance: **una undécima iteración no es sobrecarga de proceso, es la señal de que hay que examinar por qué el baseline no converge** |
+
+**Elaboration It-3 es la iteración que la fase necesita, y su causa está en un solo sitio.** Las dos iteraciones anteriores ejecutaron veintiún y quince ítems y ninguna produjo el incremento: los eslabones que convierten arquitectura escrita en arquitectura probada —corregir, integrar, probar, etiquetar— se detuvieron siempre antes de la integración. It-2 diagnosticó el orden de las piezas del arnés y el problema era la existencia de la fusión. El ajuste que gobierna It-3 es por tanto distinto: **el contrato primero, después el código, y la fusión y la prueba ejecutada como condición de cierre del ledger y no como etapa que pueda declararse bloqueada por tercera vez.**
+
+Ninguna de las iteraciones añadidas compra alcance ni adelanta trabajo de otra fase. Si una solicitud de sanción no se concede, el remedio vuelve a ser otra iteración, nunca alcance recortado ni un tope de gasto.
 
 ## Resources
 **Perfil de roles de agente por fase.** El perfil no adelanta trabajo de otra fase y no incluye a ningún rol cuya disciplina el Development Case declare inactiva. Business Modeling no aparece: `business-process-led = false`. Tampoco el Capsule Designer: `real-time-system = false`. La puerta humana de CON-015 no es un recurso del equipo.
