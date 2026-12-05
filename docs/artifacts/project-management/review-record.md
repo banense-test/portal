@@ -1580,99 +1580,95 @@ Las acciones de cierre de esta lente, en orden, con dueño y condición de cierr
 
 ## Disposition
 ### Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-**Disposición de la lente técnica: No-Go.** El hito LCA no se alcanza en esta iteración. Cuatro Major y tres Minor abiertos, ninguno Critical.
+<!-- review: Elaboration I3 -->
+
+**Disposición de esta lente: NO CONFORME para la puerta de LCA.** Seis Major abiertos, dos Minor, ninguno Critical. El hito no se sanciona desde esta lente, y la razón no está en la cuenta de hallazgos: está en que el criterio que define Elaboration —la arquitectura ejecutándose y sosteniendo los casos de uso significativos— no tiene todavía un hecho que lo sostenga. Tres iteraciones han producido corrección de artefactos y ninguna ha producido la ejecución.
 
 ```plantuml
 @startuml
-title Distribucion de defectos de la lente tecnica - severidad por artefacto, LCA Elaboracion iteracion 2
+title Disposicion de la lente tecnica en la puerta de LCA - Elaboracion iteracion 3
 
-hide empty members
 skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam classBackgroundColor #F5F5F5
+skinparam stateBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
 
-package "Major - 4" {
-  class "Use-Case Model\n1 Major\nF3 doce aristas en sospecha" as M1
-  class "Design Model\n2 Major\nF2 INT-002 sin contrato de ADR-008\nF3 CLS-028 Guid frente a varchar" as M2
-  class "Implementation Model\n1 Major\nF1 integracion no probada" as M3
-}
+[*] --> Revision
+state "Revision de los doce artefactos\ny del estado del SCM" as Revision
+state "Conciliacion del ledger propio\n7 abiertas: 4 cerradas, 3 persisten" as Recon
+state "Deteccion\n2 defectos nuevos de contrato" as Deteccion
+state "Veredicto de la lente\n8 abiertos: 6 Major y 2 Minor" as Veredicto
+state "NO CONFORME\nel criterio de la fase no tiene hecho" as NoConf
+state "PR #1\nCHANGES_REQUESTED restablecido" as PR
 
-package "Minor - 3" {
-  class "Software Architecture Document\n1 Minor\nF7 cuadro de riesgo duplicado" as m1
-  class "Iteration Plan\n1 Minor\nF3 E9 nombra tres de doce" as m2
-  class "Vision\n1 Minor\nF1 control de version atrasado" as m3
-}
+Revision --> Recon : las 7 claves de la pasada anterior
+Recon --> Deteccion : leidas las secciones que las claves nombran
+Deteccion --> Veredicto : contadas contra los 12 artefactos
+Veredicto --> NoConf : ningun Critical que escalar
+Veredicto --> PR : el veredicto se emite donde vive la entrega
+NoConf --> [*]
+PR --> [*]
 
-class "Causa comun de tres de los cuatro Major" as CAUSA {
-  adr008 : cambio la forma de INT-002
-  sad : se persiguio el contrato nuevo
-  design : no bajo al Design Model
-  usecase : nadie reviso las aristas
-  efecto : tres artefactos, un solo defecto
-}
-
-M2 --> CAUSA
-M1 --> CAUSA
-
-note right of CAUSA
-  No son tres defectos independientes: son
-  un cambio de contrato que no se propago.
-  Corregir el Design Model y confirmar las
-  aristas cierra los tres Major de contenido.
-  El cuarto Major es de estado de la
-  integracion y se cierra integrando.
+note right of NoConf
+  Cuatro condiciones fallan a la vez y cada
+  una basta: cero escenarios de producto
+  ejercidos, tres Major de contrato en pie,
+  una CR priority:high sin item, y el
+  incremento sin fusion en la rama que se
+  construye.
 end note
 
-note bottom of M3
-  Es el unico Major que no se cierra
-  escribiendo un documento: exige que el
-  arbol se construya, se pruebe y se fusione.
+note bottom of PR
+  Aprobar por encima del CHANGES_REQUESTED
+  borraria el bloqueante de la lente de
+  codigo: una sola identidad de SCM, el
+  ultimo veredicto gana.
 end note
 @enduml
 ```
 
-#### Disposición por artefacto
+#### Veredicto por artefacto
 
-| Artefacto | Disposición de esta lente | Base |
+| Artefacto | Veredicto de esta lente | Lo que lo sostiene |
 |---|---|---|
-| Use-Case Model | **No aprobado** — 1 Major abierto | `F3`: doce aristas `Realizes` en sospecha, tres familias, una causa |
-| Design Model | **No aprobado** — 2 Major abiertos | `F2`: `INT-002` no entrega el contrato que ADR-008 fija. `F3`: `CLS-028` con dos tipos para la misma columna |
-| Implementation Model | **No aprobado** — 1 Major abierto, más los de la lente de código | `F1`: el incremento no está integrado, no se construye en ninguna rama y no se ha probado |
-| Software Architecture Document | **Aprobado con cambios** — 1 Minor | `F7`: cuadro de riesgo duplicado. El contenido de decisión está completo y es coherente |
-| Iteration Plan | **Aprobado con cambios** — 1 Minor | `F3`: E9 nombra tres elementos donde el hecho alcanza doce |
-| Vision | **Aprobado con cambios** — 1 Minor | `F1`: su control de versión describe la iteración anterior y cita el hito LCO |
-| Risk List | **Aprobado** | Sin defecto de esta lente |
-| Supplementary Specification | **Aprobado** | Sin defecto de esta lente |
-| Test Case | **Aprobado** | Sin defecto de esta lente; `AC-001` ya tiene sus dos aristas |
-| Test Evaluation Summary | **Aprobado** | Sin defecto de esta lente; declara la ausencia y no la rellena |
-| Change Request | **Aprobado** | Sin defecto de esta lente |
-| Development Case | **Aprobado** | Sin defecto de esta lente |
+| Use-Case Model | **Rechazado con cambios** | Un Major: diecisiete aristas `Realizes` en sospecha, cuatro familias, ninguna cubierta por la tabla de trazabilidad del documento |
+| Design Model | **Rechazado con cambios** | Un Major: `INT-003` nombra `Noticia` de `Portal.News` desde la hoja del grafo. Las dos claves de la pasada anterior están cerradas y verificadas |
+| Iteration Plan | **Rechazado con cambios** | Un Major: la CR #15 y dos claves de esta pasada sin fila, sobre un recuento que no coincide con sus filas. `#F3` cerrada |
+| Implementation Model | **Rechazado con cambios** | Tres Major: el incremento sin integrar y sin prueba ejecutada, el POST del fichaje que muere en la antifalsificación, y UC-010 contra el criterio E13. Un Minor de hoja de estilo |
+| Software Architecture Document | **Aprobado con cambios** | Un Minor: dos tablas de riesgo vigentes consecutivas. El contenido de decisión está completo y `#F7` se corrige en el turno de su dueño |
+| Vision | **Aprobado** | `#F1` cerrada en esta pasada; sin defecto pendiente de esta lente |
+| Supplementary Specification | **Aprobado** | Sin defecto de esta lente: nueve categorías FURPS+ y toda ausencia declarada |
+| Risk List | **Aprobado** | Sin defecto de esta lente: banda como producto, disparo observado anotado |
+| Test Case | **Aprobado** | Sin defecto de esta lente: los cinco criterios de aceptación con arista `Tests` |
+| Test Evaluation Summary | **Aprobado con cambios** | Sin defecto de esta lente, y su veredicto de bloqueo es correcto: declara la ausencia en lugar de rellenarla |
+| Change Request | **Aprobado** | Sin defecto de esta lente: un dueño por fila y ninguna cerrada por lectura del código |
+| Development Case | **Aprobado** | Sin defecto de esta lente: seis disparadores reevaluados contra los artefactos persistidos |
 
-**Un Minor no retiene la puerta y un aprobado no es una opinión favorable.** Los seis artefactos aprobados lo están porque esta lente no les encontró defecto, no porque su contenido sea exhaustivo: los tres que llevan Minor abierto tienen dueño y se corrigen en su siguiente turno, sin que el hito espere por ellos.
+#### Lo que falta para que esta lente diga conforme
 
-#### Veredicto de disposición sobre PR #1
+La lista es corta y no toca una línea de alcance declarado. Lo que la separa de la conformidad es trabajo de corrección e integración dentro de lo ya declarado.
 
-`scm_get_pull_request_review_state(1)` devolvió `CHANGES_REQUESTED` antes de esta pasada, con los cuatro Major de la lente de código abiertos —`F12` audiencia, `F11` regla 1, `F10` UC-010, `F5` adaptador LDAP sin prueba—. **Esta pasada no aprueba sobre esos bloqueantes**: se ha emitido `request_changes` restableciendo el bloqueo con su lista, porque la revisión consolidada es una sola y aprobar habría borrado el dictamen del Code Reviewer. El PR permanece abierto y converge en la iteración siguiente; retener no es omitir.
+| # | Acción | Dueño | Condición de cierre |
+|---|---|---|---|
+| 1 | Decidir la frontera de `INT-003` en el SAD y bajarla al Design Model, con ítem en el plan fino | Software Architect · Designer · Project Manager | La hoja del grafo no nombra ningún tipo de dominio; `NoticiasPageModel` no nombra `Portal.News`; E7 verificable sobre el grafo |
+| 2 | Añadir al plan la CR #15, `Implementation Model#F14` y `#F15`, y sustituir el recuento por la propiedad contada contra los dos registros | Project Manager | Ninguna clave del Review Record ni CR abierta sin fila en «Atiende», contadas en el momento de persistir |
+| 3 | Enviar el testigo de antifalsificación en el POST del fichaje y probar el manejador real con y sin él | Implementer | 200 y una marca con testigo; 400 y ninguna sin él; la prueba en la CI |
+| 4 | Un solo enunciado sobre UC-010: retirarlo de la entrega o exceptuarlo en E13 y en la tabla de Construction | Code Reviewer · Project Manager | E13 y el árbol dicen lo mismo |
+| 5 | Alinear el flujo de CI de `iteration/E1` con la versión corregida de `main` y fusionar PR #1 con la CI ejecutada sobre el árbol que contiene el trabajo | Integrator | La rama de integración registra una ejecución cuya prueba se ha ejecutado de verdad |
+| 6 | Ejecutar la prueba de arquitectura y sustituir el bloqueo del Test Evaluation Summary por un resultado | Tester · Test Manager | UC-001, UC-003 y UC-009 recorriendo su camino; las cuatro propiedades de AC-005 medidas por separado |
+| 7 | Confirmar las diecisiete aristas contra los contratos ya decididos y comprobar la retirada del marcador en el grafo | System Analyst | `model_query_traces` sobre los seis elementos sin marca de sospecha |
+| 8 | Retirar la tabla de riesgo duplicada del SAD y recomponer el recuento contra el Risk List | Software Architect | Una sola tabla de vigentes; el número de filas coincide con las fichas del registro |
 
-**Lo que la retención no dice.** No dice que el diff esté mal construido ni que el trabajo de la iteración no haya avanzado: cinco claves Major de esta lente están cerradas por verificación en el árbol —el grafo de módulos, la capa visual con su Layout y sus tokens, el mecanismo OIDC con el sustituto retirado, la configuración validada al arrancar sin nombres de atributo en código, y el reloj fuera de la clase de dominio—. Dice que el criterio que define la fase no se cumple mientras el incremento no esté integrado y probado, y que dos artefactos que fijan la forma de lo que se compila tienen defectos que un Implementer tendría que decidir por su cuenta.
+**Ninguna de las ocho acciones mueve un requisito, una restricción ni un criterio de aceptación.** `FR-001` a `FR-012`, `NFR-001` a `NFR-003`, las 23 restricciones y los cinco criterios siguen siendo exactamente los declarados. Lo que falta es corrección de contenido y ejecución, y la condición de la concesión de riesgos de `STK-001` —que el tratamiento nunca recorte ni aplace alcance declarado— se cumple sin excepción.
 
-#### Qué hará que esta lente cambie su veredicto
+#### Por qué este hito no se sanciona aunque el ledger se cierre
 
-1. `Design Model#F2` y `F3` corregidos, con el contrato presentable declarado en `Portal.Contracts` y `ElementoAfectado : string`.
-2. Los cuatro Major de código de PR #1 cerrados con su condición escrita, y las cinco CR `priority:high` ejecutadas.
-3. La contradicción interna del SAD que `F11` señala resuelta por el Software Architect.
-4. PR #1 en `APPROVED`, fusionado en `iteration/E1`, con la CI de esa rama verde después de la fusión.
-5. El Test Evaluation Summary con una ejecución real de los escenarios de producto y las cuatro propiedades de AC-005 medidas por separado.
-6. `Use-Case Model#F3` cerrado con las doce aristas contrastadas y el marcador retirado en el grafo.
+Cerrar los ocho defectos es necesario y no es suficiente. El criterio que define Elaboration no se cumple porque el hecho no existe: cero escenarios de producto ejercidos en tres iteraciones, y el artefacto que debía informarlos declara el bloqueo con su causa medida. Un hito declarado con la prueba bloqueada por tercera vez sería el defecto que esta lente existe para impedir, y por eso la sanción se retiene aquí y no se difiere a la lectura del ledger. **Si la prueba vuelve a no ejecutarse, el remedio sigue siendo otra iteración y nunca un hito declarado con la prueba bloqueada.**
 
-Con los cinco primeros, esta lente levanta el `No-Go` sobre el criterio de fase aunque quede algún Minor. Con el sexto, además, deja de haber arista en sospecha al cierre — que es el criterio E9 del plan y la condición que R012 registra.
+#### Veredicto emitido al pull request
 
-#### Lo que el stakeholder tiene que decidir, y lo que no
-
-Nada de lo que retiene este hito requiere una decisión suya: son correcciones de contenido dentro del alcance ya declarado, y ningún Critical ha escalado desde esta lente. Lo único que esta pasada somete a su juicio es lo que el Iteration Plan ya declara como LCA-6 y que el Management Reviewer pondrá en la pregunta de sanción: el gasto de Elaboración It-1 —96 735 222 tokens frente a los 33 M que su plan pronosticó— y si el remedio de otra iteración es sostenible. CON-009 prohíbe al equipo fijar un tope y ninguna corrección de esta lista recorta alcance para caber en una estimación.
+PR #1 lleva restablecido `CHANGES_REQUESTED` —revisión 6202002121— con los cinco bloqueantes nombrados por su clave y su condición de cierre: la antifalsificación del POST del fichaje con CR #15, UC-010 contra E13, la frontera de `INT-003`, las diecisiete aristas en sospecha y el incremento sin fusionar con un verde que no significa nada. No se aprueba por encima del `CHANGES_REQUESTED` que la lente de código dejó en esta misma pasada: las dos lentes revisan bajo una sola identidad de SCM y el último veredicto gana, de modo que aprobar aquí habría borrado sus bloqueantes. El pull request sigue abierto y converge cuando los cinco estén cerrados; withholding es un veredicto y no una omisión.
 
 ### Business Reviewer lens
 <!-- review: Elaboration I2 -->
