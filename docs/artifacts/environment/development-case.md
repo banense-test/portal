@@ -816,7 +816,7 @@ end note
 
 **Consiste en resolver una condición leyendo el veredicto de la iteración anterior en lugar de volver a medir el hecho.** Su forma concreta aquí era el disparador de Data Model: su condición es cuantitativa —más de diez entidades— y la cifra vivía en un documento que crecía entre una fase y otra. Una tabla que arrastra una cifra de Inception, cuando el Design Model ya declara sus clases de entidad, no es una decisión: es una cifra vencida con la apariencia de una decisión.
 
-La regla que lo cierra: **una condición cuantitativa se recompone sobre el artefacto persistido, y la recomposición deja escrito su recuento.** Esta iteración la aplicó al disparador de Data Model —cinco clases de entidad persistidas— y al del Architectural Proof-of-Concept, que se recomprobó contra los diez riesgos del registro y no contra los ocho que la tabla anterior nombraba.
+La regla que lo cierra: **una condición cuantitativa se recompone sobre el artefacto persistido, y la recomposición deja escrito su recuento.** Esta iteración la aplicó a dos disparadores: el de Data Model, recontado sobre la tabla de traza del Design Model —**cinco clases de entidad persistidas**—, y el del Architectural Proof-of-Concept, recomprobado contra los **doce** riesgos del registro —diez vigentes y dos retirados— y no contra el recuento que la tabla de la iteración anterior nombraba.
 
 ### Un contrato que cambia baja a sus consumidores en el mismo turno
 
