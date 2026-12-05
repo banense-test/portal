@@ -294,406 +294,129 @@ stop
 | Codigo de la iteracion integrado en su rama con CI verde | **No cumple** | PR #1 en CHANGES_REQUESTED, `iteration/E1` sin ninguna fusion y sin ninguna ejecucion de CI |
 
 ### Code Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-Revisión de código del prototipo arquitectónico de Elaboración iteración 2, sobre el único pull request abierto del proyecto. El prototipo es código de producción evolutivo —no es desechable y pasa por la misma compuerta que una entrega de Construction— porque es el árbol sobre el que se apoya la línea base de arquitectura.
+**Qué se revisa.** PR #1, «Prototipo arquitectónico E1 — mecanismo de la rama feature/E1-R005», de `feature/E1-R005` a `iteration/E1`. 71 ficheros, 6 552 adiciones y 50 supresiones: los siete módulos de `src/`, sus migraciones SQL, las ocho páginas de `src/Portal.Web` con su hoja de estilo, el arnés de prueba completo en `tests/Portal.Tests` y la guía de contribución. El prototipo de Elaboration es código de producción evolutivo y se revisa como cualquier entrega de la fase.
 
-| Elemento | Qué se revisó |
-|---|---|
-| Pull request | #1 — `feature/E1-R005` → `iteration/E1`, Prototipo arquitectónico E1 |
-| Commit revisado | `26504f3e64ec17b9a8ea4c30f6c2d1379cfec589` |
-| CI | Ejecución `47315463973` sobre `.github/workflows/ci.yml`, conclusión success |
-| Árbol | 117 entradas: 55 bajo `src/`, 12 bajo `tests/`, más `.github/` y `docs/` |
-| Artefactos contra los que se contrasta | Software Architecture Document (vista de implementación, vista de despliegue, mecanismos), Design Model (INT-001 a INT-011, CLS-008, tokens de «Patrones de interfaz»), Iteration Plan (plan fino, criterios E1 a E15, tabla «Construction baselined») |
-| Reglas invocadas | `docs/CONTRIBUTING.md`, sobre todo las secciones 4.1 a 4.10 y la comprobación 5, que es el checklist de esta revisión |
-| Alcance declarado | FR-001 a FR-012, NFR-001 a NFR-003, CON-001 a CON-023, AC-001 a AC-005 |
-
-**Checklist aplicado, y de dónde sale.** La comprobación 5 de `CONTRIBUTING.md` enumera once puntos y es el checklist de esta lente; se evalúan los once y cada hallazgo cita el punto que incumple. Los cinco primeros son de conformidad con el diseño y las reglas de dependencia; el sexto y el séptimo de dato y auditoría; el octavo de esquema; el noveno de capa visual; el décimo de CI; el undécimo de respaldo de lo que la entrega afirma. Se añade la cobertura de prueba de 4.10 —caja negra y caja blanca sobre cada rama— porque el criterio E2 del plan la exige para esta iteración.
-
-**Método, y por qué importa en una iteración de corrección.** Cada hallazgo previo se resolvió leyendo el fichero que nombraba y comprobando la corrección en su contenido, no aceptando el comentario que la anuncia. Tres casos lo justifican: `ServicioDeIdentidad` declara en su comentario de clase que la audiencia se valida y la línea siguiente la desactiva; `Fichajes.cshtml.cs` declara su propio residuo de conformidad en un `<para>`; y el Iteration Plan registra el cierre de claves que el árbol no ha cerrado. Un cierre leído del texto del propio artefacto habría dado los tres por buenos.
-
-**Lo que esta revisión no evalúa.** No emite veredicto de hito ni de fase —eso es del ReviewCoordinator y del stakeholder—, no sustituye la ejecución de la prueba —eso es del Tester, y `SS-R-09` prohíbe sustituirla por una lectura del código—, y no juzga los hallazgos de las otras tres lentes, que constan con su clave y su dueño en este mismo documento.
+**Contra qué se revisa.** `docs/CONTRIBUTING.md` a la cabeza de la rama (secciones 4.1, 4.4 a 4.10 y la lista de comprobaciones de la sección 5), la vista de implementación del Software Architecture Document, las once fronteras `INT-NNN` y las clases `CLS-NNN` del Design Model, las siete Change Request aprobadas por la CCB que esta iteración ejecuta, y los criterios de salida E7 y E13 del Iteration Plan.
 
 ```plantuml
 @startuml
-title Alcance de la revision - que se leyo y que queda fuera de esta lente
-skinparam shadowing false
-skinparam packageStyle rectangle
+title PR #1 - matriz de cumplimiento de la revisión de código, Elaboration It-3
+skinparam objectBackgroundColor #F7F9FB
 skinparam noteBackgroundColor #FFFBE6
-skinparam classBackgroundColor #F5F5F5
-
-package "Leido y contrastado por esta lente" {
-  class "PR #1 diff y arbol completo\n117 entradas" as L1
-  class "Software Architecture Document\nvista de implementacion, despliegue, mecanismos" as L2
-  class "Design Model\nINT-001 a INT-011, CLS-008, tokens de interfaz" as L3
-  class "Iteration Plan\nplan fino, E1 a E15, Construction baselined" as L4
-  class "CONTRIBUTING.md\nsecciones 4.1 a 4.10 y comprobacion 5" as L5
-  class "Codigo entregado\n14 ficheros leidos linea por linea" as L6
-}
-
-package "Fuera de esta lente" {
-  class "Veredicto de hito LCA\nReviewCoordinator y stakeholder" as O1
-  class "Ejecucion de la prueba\nTester y Test Evaluation Summary" as O2
-  class "Hallazgos de las otras tres lentes\nReviewer, Business, Management" as O3
-}
-
-L1 --> L6
-L5 --> L6 : el checklist que se aplica
-L2 --> L6 : la vista que el grafo debe implementar
-L3 --> L6 : las firmas y los tokens
-L4 --> L6 : la frontera de iteracion
-
-note right of O2
-  SS-R-09 prohibe sustituir la ejecucion por
-  una lectura del codigo. Esta revision no lo
-  hace: no afirma que el incremento funcione,
-  solo que el codigo cumple o no las reglas.
-end note
-
-note bottom of L6
-  Cada cierre se comprobo en el fichero que el
-  hallazgo nombraba, no en el comentario que
-  anuncia la correccion. Tres artefactos de esta
-  entrega declaran un cierre que su contenido
-  desmiente.
-end note
-@enduml
-
-## Findings
-### Reviewer lens
-<!-- review: Elaboration I1 -->
-
-<!-- review: Elaboration I1 -->
-
-**0 Critical · 3 Major · 4 Minor · 0 Info abiertos de esta lente al cerrar la iteración.** Siete claves nuevas. Una clave anterior, `Test Evaluation Summary#F2`, se inspeccionó en esta pasada, no se cerró y se re-registra bajo su propia clave.
-
-```plantuml
-@startuml
-title Distribucion de defectos - lente tecnica, Elaboracion iteracion 1 (LCA), severidad x artefacto
 skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam objectBackgroundColor #F5F5F5
-skinparam noteBackgroundColor #FFFBE6
 
-object "CRITICAL 0" as CRI
-object "MAJOR 3" as MAJ
-object "MINOR 4" as MIN
-
-object "Use-Case Model\nF2 · Major\ntrace-gap" as A1
-object "Design Model\nF1 · Major\ntrace-gap" as A2
-object "Implementation Model\nF1 · Major\nexit-criterion-unmet" as A3
-
-object "Risk List\nF1 · Minor\ncontained-defect" as B1
-object "Software Architecture Document\nF6 · Minor\ncontained-defect" as B2
-object "Test Evaluation Summary\nF2 · Minor · persiste\ncontained-defect" as B3
-object "Test Case\nF1 · Minor\ncontained-defect" as B4
-
-object "SIN HALLAZGO DE ESTA LENTE" as CLEAN {
-  Supplementary Specification
-  Vision
-  Change Request
-  Development Case
-  Iteration Plan
+package "Programación y build" {
+  class "CI verde en la cabeza de la rama" as CI {
+    run 47499987040
+    --
+    PASS
+  }
+  class "Grafo de módulos = vista de implementación" as GRAFO {
+    Portal.Contracts hoja
+    composición solo en Program.cs
+    --
+    PASS
+  }
+  class "Todo fichero dentro del árbol de build" as ARBOL {
+    122 entradas
+    src/ y tests/ cubiertos
+    --
+    PASS
+  }
+  class "Guía de contribución contra el código" as GUIA {
+    4.4 sitio único del cálculo
+    4.9 siete atributos
+    4.10 prueba del adaptador
+    --
+    PASS
+  }
 }
 
-CRI --> MAJ : ninguno escala\nal stakeholder
-MAJ --> A1
-MAJ --> A2
-MAJ --> A3
-MIN --> B1
-MIN --> B2
-MIN --> B3
-MIN --> B4
+package "Cobertura dual" {
+  class "Caja negra: contrato de UC-001, UC-003, UC-009" as CN {
+    Uc001 Uc003 Uc009 DirectorioLdap
+    --
+    PASS
+  }
+  class "Caja blanca: ramas por separado" as CB {
+    rama de inserción / reintento / validación
+    rollback del rastro
+    --
+    PASS
+  }
+  class "Costura real de la capa visual" as COSTURA {
+    fetch de Fichajes.cshtml
+    manejador de la página
+    --
+    FAIL F14
+  }
+}
 
-note right of A1
-  Nueve aristas Realizes de COMP-005 y
-  COMP-006 siguen SUSPECT al cierre de
-  la fase. El documento solo confirmo
-  las cuatro de COMP-004.
+package "Conformidad con diseño y SAD" {
+  class "Audiencia del token validada" as AUD {
+    ValidateAudience true
+    ValidAudience ClientId
+    --
+    PASS F12 cerrado
+  }
+  class "Nivel de permiso desde token, no de cabecera" as NIVEL {
+    Ordinal exacto
+    prueba con cabecera delatora
+    --
+    PASS
+  }
+  class "Contrato DiaPresentable sin tipo de dominio" as CONTRATO {
+    regla 1 del SAD cumplible
+    --
+    PASS F11 cerrado
+  }
+  class "Frontera de iteración del plan" as FRONTERA {
+    E13 prohíbe UC-010
+    el árbol lo entrega
+    --
+    FAIL F10
+  }
+}
+
+package "Capa visual" {
+  class "Diseño obligatorio implementado" as DISENO {
+    Layout, wwroot, tokens
+    foco y objetivo de 40 px
+    --
+    PASS F2 histórico
+  }
+  class "Toda clase usada resuelta por la hoja" as CLASES {
+    boton-primario sin selector
+    --
+    FAIL F15
+  }
+}
+
+CI -right- GRAFO
+AUD -right- NIVEL
+CN -right- CB
+DISENO -right- CLASES
+
+note bottom of FRONTERA
+  Un criterio de salida que el plan
+  sabe incumplido no se verifica:
+  el Tester dimensiona contra el plan.
 end note
 
-note right of A2
-  La fila INT-011 declara tres origenes y
-  el arbol lleva uno: faltan CON-006 y
-  CON-012.
-end note
-
-note right of A3
-  PR #1 en CHANGES_REQUESTED, iteration/E1
-  sin ejecucion de CI, prueba bloqueada y
-  CR #4 blocker abierta.
-end note
-
-note left of B1
-  El recuento por banda dice 4 Significant
-  donde la tabla y la escala dan 5 (R009).
-end note
-
-note left of B2
-  Las dos tablas de riesgo enumeran ocho;
-  el Risk List registra diez.
-end note
-
-note left of B3
-  Persiste una frase que relata la
-  correccion anterior del propio documento.
-end note
-
-note left of B4
-  AC-001 no tiene ninguna arista Tests en
-  el arbol; los otros cuatro AC si.
-end note
-
-note bottom of CLEAN
-  Un artefacto limpio desde una lente no
-  emite hallazgo: no consta por omision
-  sino por ausencia de defecto.
+note bottom of COSTURA
+  El 400 de antifalsificación entra
+  en el bucle de reintento de CON-022
+  y el empleado lee un corte de red
+  que no ocurrió.
 end note
 @enduml
 ```
 
-**Los tres Major, en una frase cada uno.** `Use-Case Model#F2` — trece aristas `Realizes` llevan marca de sospecha al cierre de la fase y el documento sólo confirma las cuatro de COMP-004, así que nueve especificaciones de caso de uso afirman un comportamiento de componente que su dueño no ha revisado contra la versión de hoy. `Design Model#F1` — la fila `INT-011` de la tabla de traza declara tres orígenes y el árbol lleva uno. `Implementation Model#F1` — el incremento de la fase no se ejecuta, no se ha integrado y no se ha probado, y lleva un `severity:blocker` abierto.
+**Las once comprobaciones de la matriz, y su resultado.** Siete pasan. Las cuatro que fallan son dos Major —la frontera de iteración del plan y la costura entre la página y su manejador—, un Minor de hoja de estilo, y una cuarta celda que es la misma que la primera vista desde el árbol: `F10` se contabiliza una sola vez.
 
-**Los cuatro Minor, en una frase cada uno.** `Risk List#F1` — el recuento por banda dice cuatro Significant donde la tabla y la escala dan cinco. `Software Architecture Document#F6` — sus dos tablas de riesgo enumeran ocho riesgos de los diez que el registro declara. `Test Evaluation Summary#F2` — persiste una frase que relata la corrección anterior del propio documento. `Test Case#F1` — AC-001 no tiene ninguna arista `Tests` y los otros cuatro criterios sí.
-
-#### Use-Case Model
-
-`Use-Case Model#F2` — Major, criterio `trace-gap`. Al cierre de Elaboración It-1, trece aristas `Realizes` llevan marca «SUSPECT → System Analyst»: las cuatro de COMP-004, las cuatro de COMP-005 y las cinco de COMP-006. El documento confirma únicamente las cuatro de COMP-004, en su sección «Confirmación de las cuatro aristas `Realizes` de COMP-004», contrastándolas caso por caso contra el contrato vigente del componente. Las nueve restantes no tienen contraste equivalente en ninguna parte del baseline.
-
-El cambio que las movió es localizable y es de esta iteración: el Software Architecture Document añade la arista `NFR-003 → COMP-005` —porque al enumerar en Quality las cinco rutas auditadas quedó a la vista que COMP-005 ejecuta tres de ellas y su derivación faltaba desde Inception— y el Design Model fija en `CLS-027`, `CLS-028` y `CLS-029` las dos formas de auditoría y la firma que impide escribir valor anterior donde NFR-003 no lo pide. Eso cambia lo que COMP-005 y COMP-006 hacen respecto de lo declarado en Inception, y deja nueve especificaciones afirmando un comportamiento que nadie contrastó contra la versión de hoy.
-
-La comprobación de cierre es en el grafo y no en la frase: `model_query_traces(COMP-005, upstream)` y `model_query_traces(COMP-006, upstream)` deben devolver sus aristas `Realizes` sin marca. La remediación está en el hallazgo, con el contraste concreto que cada una de las nueve exige. Dueño: System Analyst. **Retiene la puerta.**
-
-#### Design Model
-
-`Design Model#F1` — Major, criterio `trace-gap`. La fila `INT-011` de la tabla «Traceability» declara tres orígenes —CON-006, CON-012 y CON-013— y el árbol lleva uno. `model_query_traces(INT-011, both)` devuelve dos aristas: la implementación en `src/Portal.Directory/IAtributosDeDirectorio.cs` y `CON-013 → INT-011`. Faltan `CON-006 → INT-011` y `CON-012 → INT-011`.
-
-Las dos que faltan no son las menos importantes: son las que sostienen la razón de existir del puerto. CON-006 fija que el directorio se lee de AD por LDAP y que Keycloak no es un directorio que consultar; CON-012 fija que el dato se lee bajo demanda y nunca se copia, de modo que el portal guarda únicamente «id de AD → categoría». INT-011 es exactamente la frontera que hace posible esa segunda propiedad: el puerto devuelve atributos de AD y no fichas, y por eso el portal no tiene tabla de empleados. Con las dos aristas ausentes, quien recorra la traza para responder «¿qué elemento hace verificable que no hay copia local del empleado?» no encuentra el puerto.
-
-La comprobación está acotada y el resto de la tabla se sostiene: la misma llamada sobre INT-005, INT-009 y CLS-047 devuelve sus filas declaradas. Dueño: Designer. **Retiene la puerta.**
-
-**Lo que este documento sí sostiene, y es lo que un Design Model de Elaboración tiene que sostener.** Cuatro casos de uso gobiernan el análisis y los otros seis no añaden clases. Las veintitrés clases de análisis tienen correspondencia declarada con las cuarenta y siete de diseño, y ninguna desaparece entre modelos. Los ocho mecanismos de la arquitectura se resuelven a una clase concreta y a una restricción de esquema: la idempotencia en `CLS-032` con su índice único, el instante en `DateTimeOffset` más `CLS-014`, la auditoría en dos tipos con dos operaciones y sin campos anulables, la proyección sin copia en `CLS-017` y `CLS-019`, el banner único en el índice parcial de `CLS-037`, la persistencia transaccional en `CLS-031`, los dos niveles en `CLS-009` y `CLS-007`, y la exportación en `CLS-015`. La tabla de módulos del SAD se respeta: `Portal.Contracts` queda hoja y las cinco interfaces de persistencia viven en `Portal.Persistence`, con la razón de por qué no pueden vivir en el paquete de contratos escrita y correcta. El único `DateTimeOffset` que baja a la base baja a `timestamptz`, y la columna `fecha_local` denormalizada está justificada por una razón verificable —`date_trunc` con zona es `STABLE` y no `IMMUTABLE`, así que no se puede indexar— y con su condición de mantenimiento explícita.
-
-**Y lo que el esquema sostiene que ninguna prosa puede sostener.** «Como mucho un banner» y «un reintento no crea una segunda marca» se cumplen por índice único en la base y no por una comprobación en la pantalla, que es la diferencia entre una propiedad y una intención. La nota de que `InsertarSiNoExisteAsync` debe usar `ON CONFLICT DO NOTHING` sin designar la restricción —porque designar la de la clave convertiría un doble clic en una violación no atrapada en la operación con umbral de un segundo— es el tipo de consecuencia que un Implementer no puede deducir del esquema y que aquí está escrita.
-
-#### Software Architecture Document
-
-`Software Architecture Document#F6` — Minor, criterio `contained-defect`. Sus dos tablas de riesgo, «Los dos riesgos que esta iteración retira» y «Los riesgos que esta iteración NO retira», enumeran ocho riesgos y el Risk List registra diez. Faltan R009 y R010, que son los dos que esta fase ha levantado y los dos cuyo propietario es la disciplina que esta arquitectura gobierna.
-
-La omisión no es simétrica. R009 —el arnés de prueba no está en pie, Significant, propietario el Integrator— es el único riesgo Significant cuyo disparo esta iteración ha observado de hecho: la prueba de arquitectura no se ejecutó porque el proyecto de prueba, el emisor OIDC de prueba y el directorio de prueba no existen en el árbol integrado. Un lector del SAD recibe un cuadro de riesgo en el que el riesgo que ha detenido el incremento de la fase no aparece, y en el que la arquitectura declara retirados R006 y R007 por decisión estructural sin que el cuadro mencione que la prueba que debía demostrarlo está bloqueada. Es la tercera vez en dos fases que una tabla derivada deja de coincidir con un registro ajeno cuando éste cambia. Dueño: Software Architect. No retiene la puerta.
-
-**El Major `F5` de Inception se verificó cerrado contra el contenido, no contra el texto del cierre.** La fila «Operación de fichar» de Size and Performance describe ahora «un POST, una transacción inducida por la clave de idempotencia y una sola escritura, la marca, con un índice único que resuelve el reintento sin una segunda pasada», y el barrido que la recomendación pedía está hecho: la fila de Rendimiento de Quality dice «un POST, una transacción y una sola escritura: la marca», la celda de atomicidad acota la atomicidad a las rutas auditadas y declara que el fichaje del empleado no entra en esa táctica, y el párrafo y el diagrama que siguen a la tabla enuncian la misma decisión. Ninguna línea del documento atribuye ya a la ruta de fichar una escritura en COMP-006.
-
-**Las cuatro claves anteriores de esta lente se leyeron contra el contenido persistido y se sostienen.** `F1` (NFR-002 con dos aristas, repartido entre el parque de Infraestructura y las dos propiedades del portal) — el grafo devuelve hoy `NFR-002 → COMP-001` y `NFR-002 → COMP-006`, y la subsección que declara el reparto está en el documento. `F2` (el identificador inventado `COMP-303`) — no sobrevive ningún identificador de tres dígitos que no sea de las familias del catálogo. `F3` (la columna «Iteración propuesta» que contradecía el Iteration Plan) — la tabla de Use-Case View tiene las columnas Orden / Caso de uso / Qué decide / Riesgos, y remite la iteración a su dueño. `F4` (la escritura de auditoría por pulsación en el diagrama de UC-001) — el diagrama no tiene participante AUD y la decisión está declarada.
-
-**Los siete subsistemas mapean a casos de uso y no a capas.** COMP-001 a COMP-006 realizan UC-001 a UC-010, y los dos que no realizan ninguno —COMP-001 y COMP-002— declaran en su razón de existir la restricción que los justifica. Ese es el criterio que el proceso nombra y se cumple en la tabla y en el grafo.
-
-#### Test Evaluation Summary
-
-`Test Evaluation Summary#F2` — Minor, criterio `contained-defect`, **persiste**. De las tres cosas que su recomendación ordenaba retirar, dos están hechas: el recuento del ledger desapareció y la sección «La fila que cambió, y por qué» está retitulada por la propiedad que enuncia. Lo que no está hecho es la tercera: la recomendación nombraba expresamente «Las otras catorce filas no se mueven» entre las oraciones a suprimir, y su equivalente sigue en el documento como «Las otras catorce filas se sostienen sin cambio». Sigue siendo un relato de su propia edición —afirma que las demás filas no cambiaron respecto de una versión anterior del documento, que es historia del artefacto y no su verdad actual—. No lo consume ningún rol para construir y ningún criterio de salida depende de ello, así que sigue siendo Minor y no retiene la puerta. Dueño: Test Manager.
-
-**Lo que el documento hace bien y conviene que no se pierda en la corrección.** Su veredicto es «Misión no cumplida» y lo funda en tres hechos comprobados del entorno, no heredados: la rama de integración no registra ninguna ejecución de CI, el árbol integrado es el de `main`, y un verde sobre `main` no es evidencia de ejecución porque el trabajo `Pruebas` termina con éxito sin ejecutar prueba alguna al no haber proyecto bajo `tests/`. Declara que no existe ninguna prueba automatizada de la que extraer una tasa y que «una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia». Y enumera las cuatro piezas del arnés que faltan con su dueño y el escenario que desbloquea cada una. Un informe que compensara la ausencia con una cifra sería el defecto; éste no lo hace.
-
-#### Risk List
-
-`Risk List#F1` — Minor, criterio `contained-defect`. Dos frases de recuento contradicen la escala que el propio documento reproduce y la fila de registro que resumen. La frase de distribución dice «4 Significant (R001, R003, R004, R005) y 4 Moderate (R002, R008, R009, R010)» y el campo Status de Document Control dice «seis vigentes de magnitud Significant y dos Moderate». Contadas sobre la tabla y contra la escala reproducida —Significant 9–12—, cinco vigentes son Significant: R001 9, R003 12, R004 12, R005 9 y **R009 9**, que la fila del registro marca Significant y cuya sección razona «exposición 9». Y tres son Moderate: R002 6, R008 6 y R010 8.
-
-El desacuerdo se concentra en R009, que es precisamente el riesgo cuyo disparo esta iteración ha observado. La magnitud decide si la aceptación la concede el stakeholder y si el riesgo retiene el hito, así que un recuento equivocado impide saber cuánta exposición Significant queda viva al cierre de la fase. No retiene la puerta: la fila operativa y el razonamiento de R009 son correctos y coinciden con la escala, de modo que la clasificación que otro rol consume es la buena. Dueño: Project Manager.
-
-**El resto del registro se sostiene.** Ocho bandas recalculadas una a una son el producto probabilidad × impacto y ninguna magnitud se elige. R001 y R002 conservan identificador, magnitud y la concesión de STK-001 tal como se declararon. Las dos evitaciones que nombran etapa —R006 y R007 en Designer — Design Model— señalan el sitio donde la causa se elimina y no un documento ni una reunión. R009 y R010 se evitan y no se aceptan, con la razón escrita de por qué un riesgo que el equipo puede eliminar no se acepta. La escala se reproduce para que se pueda auditar sin abrir otra fuente y remite el total de iteraciones a su dueño, el roadmap del Iteration Plan, de modo que no envejece cuando el plan ajusta su roadmap.
-
-#### Test Case
-
-`Test Case#F1` — Minor, criterio `contained-defect`. De los cinco criterios de aceptación declarados, cuatro llevan al menos una arista `Tests` en el árbol —AC-002 por TC-036, AC-003 por TC-021, AC-004 por TC-055 y AC-005 por TC-004 a TC-008— y AC-001 no lleva ninguna: `model_query_traces(AC-001, downstream)` no devuelve nada y la tabla de trazabilidad no lo nombra en ninguna de sus cincuenta y siete filas.
-
-La ausencia no es una decisión razonada: para TC-053, TC-054, TC-056 y TC-057 hay un párrafo que justifica por qué trazan a un requisito y no a un caso de uso, y para AC-001 no hay ninguno. Y es el criterio que más importa: «un empleado puede fichar entrada y salida sin ayuda de RRHH ni del equipo de desarrollo», el criterio del caso de uso central de la fase. La cobertura de fondo existe —TC-001 a TC-011 ejercen UC-001 y el Test Evaluation Summary nombra el método de evidencia de AC-001— así que el defecto no es que falte el escenario sino que la arista no está registrada. Dueño: Test Designer. No retiene la puerta.
-
-**Lo que el catálogo hace bien.** Cincuenta y siete casos con su `Traces From` poblado. Las cuatro propiedades de AC-005 se prueban por separado, como `SS-R-09` exige, y no en un solo escenario compuesto. Los dos grupos de auditoría de NFR-003 tienen casos distintos, de modo que rellenar valor anterior donde no toca sea un fallo visible y no una comodidad. Y las cinco filas transversales están justificadas en lugar de forzadas a un `UC-NNN` inventado.
-
-#### Supplementary Specification, Vision, Change Request, Development Case e Iteration Plan
-
-Sin defecto de esta lente, y el silencio es el resultado, no una omisión.
-
-**Supplementary Specification.** Los tres NFR declarados quedan medibles sin que se invente ninguna cifra: NFR-001 con sus dos umbrales y sus dos puntos de medida, y con el reintento excluido del umbral de un segundo por `SS-P-06` porque dura hasta cinco minutos por decisión declarada; NFR-002 repartido entre la ventana del parque —de Infraestructura— y las dos propiedades del portal, sin objetivo de recuperación; NFR-003 con sus cinco rutas y los dos campos que sólo la corrección de un fichaje lleva. `SS-U-13` es la regla que más valor tiene de todo el documento: un estado vacío por red caída y uno por ausencia real no pueden compartir apariencia, porque el actor lee «no hay compañeros» y `AC-003` falla por una razón que no está en la pantalla. `SS-U-15` es el techo de accesibilidad que el stakeholder fijó —cuatro propiedades y ningún nivel de conformidad formal— y está redactado como techo de verificación y no como mínimo, que es lo que evita que un rol abra hallazgos por criterios que nadie declaró. `SS-U-14` resuelve el conflicto entre el diseño obligatorio y la regla declarada repartiendo la autoridad por materia, y la hace verificable con un caso concreto.
-
-**Vision.** Cubre los doce requisitos declarados y las cinco reglas de negocio sin añadir alcance. BG-001 se declara no verificable porque el stakeholder declara a la vez el 50 % y la ausencia de línea base sobre la que medirlo: inventar la línea base habría sido el defecto y no lo hace. La pregunta fuera de ciclo se deja fuera sin convertirla en requisito, y las exclusiones se reproducen sin tratarlas como huecos.
-
-**Change Request.** El ledger es correcto en lo que más importa: la severidad la declara quien abre la issue y la prioridad la asigna sólo el CCM, como dos ejes que nunca se derivan uno del otro, y las cuatro `priority:high` se justifican una a una por el criterio de salida que cada una bloquea. La guarda de arquitectura funciona: CR #4 es `severity:blocker` con `impact:architectural` y queda aparcada con `needs-architect-review` sin `cr:approved`, con `assigned:software-architect` para que el único rol que puede desbloquearla la vea. La distinción entre «mecanismo ausente» —arquitectónico, porque quién lo construye y dónde vive es una decisión que nadie tomó— y «mecanismo presente cuyo comportamiento no cumple una decisión ya tomada» —local, porque no hay nada que decidir— es la que hace que las cuatro aprobadas y la aparcada estén cada una donde le corresponde. Y el ledger no cierra ninguna CR al aprobarla: `SS-R-09` prohíbe verificar leyendo el código, no hay ninguna fusión, y el ledger lo dice en lugar de dar por corregido lo que nadie corrigió.
-
-**Development Case.** Declara sólo deltas y ninguno redefine la línea base: los dieciséis CORE con su propietario, ninguna propiedad reasignada, ningún artefacto fuera del universo CORE + OPTIONAL, ninguna intensidad desviada de la matriz canónica, y los dos roles sin trabajo con su veredicto fundado en hechos del alcance declarado. La reevaluación de los seis OPTIONAL no hereda el veredicto de Inception: recomputa el recuento de entidades del Data Model sobre el Design Model persistido —cinco de doce— en lugar de arrastrar una cifra de la fase anterior, y deja comprometida esa recomposición para la iteración siguiente porque es el único disparador que el trabajo pendiente puede mover. La decisión de que el Database Designer trabaje sin artefacto propio, con la distinción explícita entre «rol sin trabajo» y «rol cuyo artefacto es una sección de un CORE ajeno», es correcta y está fundada.
-
-**Iteration Plan.** Un solo roadmap y un solo plan fino. Cada clave abierta del ledger tiene ítem de trabajo y criterio de salida, y la preservación se enuncia como propiedad del propio plan —«lo preservado se declara por ausencia de defecto que lo alcance, no por lectura del ledger»— que es lo que la corrige de raíz. El incremento de la fase está bien elegido: la arquitectura ejecutándose contra los sustitutos sosteniendo los tres casos de uso que deciden la estructura, con la prueba corriendo en la CI. O4 hereda los dos Minor de Inception con su dueño y su orden. Y lo que ninguna iteración añadida compra está escrito: compran el trabajo que cada revisión registra y una nueva solicitud de sanción, no alcance.
-
-#### Iteration Assessment
-
-No se juzga desde esta lente. Su dueño la escribe en el punto de contacto posterior a esta revisión y su estado no es defecto ni condición de la puerta. Esta revisión no le exige describir la iteración que revisa.
-
-### Code Reviewer lens
-<!-- review: Elaboration I2 -->
-
-**4 Major y 1 Minor abiertos de esta lente. 0 Critical.** Siete de los nueve hallazgos de la pasada anterior se cierran contra el contenido; cinco quedan abiertos, y tres de ellos son nuevos: los abrió la corrección.
-
-```plantuml
-@startuml
-title Distribucion de defectos - PR #1 Elaboracion iteracion 2, severidad x seccion del repositorio
-skinparam shadowing false
-skinparam objectBackgroundColor #F5F5F5
-skinparam noteBackgroundColor #FFFBE6
-
-object "CRITICAL 0" as CRI
-object "MAJOR 4" as MAJ
-object "MINOR 1" as MIN
-
-object "Portal.Identity\nF12 · Major\ndesign-divergence\nValidateAudience = false" as A
-object "Portal.Web / Pages\nF11 · Major\ndesign-divergence\nFichajes.cshtml.cs nombra dominio" as B
-object "Pruebas\nF5 · Major · persiste\nuntested-delivery\nadaptador LDAP sin prueba" as C
-object "Iteration Plan\nF10 · Major\ndesign-divergence\nUC-010 entregado y prohibido" as D
-object "docs/CONTRIBUTING.md\nF13 · Minor\ncontained-defect\ncinco atributos donde hay siete" as E
-
-object "CERRADAS EN ESTA PASADA - 7" as CER {
-  F1 grafo de modulos
-  F2 capa visual CON-019
-  F3 identidad federada
-  F4 configuracion y arranque
-  F6 reloj inyectable
-  F7 conversion fuera de la vista
-  F8 almacen por peticion
-}
-
-CRI --> MAJ : ninguno escala al stakeholder
-MAJ --> A
-MAJ --> B
-MAJ --> C
-MAJ --> D
-MIN --> E
-CER --> MAJ : la correccion de esta iteracion\nprodujo tres de los cuatro
-
-note right of A
-  El mas grave: un token del mismo emisor
-  emitido para otro cliente del realm se
-  acepta aqui. Con el grupo portal-rrhh,
-  nivel RRHH y con el UC-008, 009 y 010.
-  Es CR #4 abierta por otra puerta.
-end note
-
-note right of B
-  La regla 1 del SAD se endurecio y el page
-  model la incumple en tres puntos. La causa
-  es una contradiccion dentro del SAD, no un
-  descuido del Implementer.
-end note
-
-note right of D
-  El plan asigna UC-010 a Construction It-1
-  y su criterio E13 lo prohibe aqui. El codigo
-  esta en el arbol y es correcto.
-end note
-@enduml
-```
-
-```plantuml
-@startuml
-title Matriz de conformidad - PR #1, los once puntos de la comprobacion 5 de CONTRIBUTING contra el arbol entregado
-hide empty members
-skinparam classAttributeIconSize 0
-skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam noteBackgroundColor #FFFBE6
-skinparam classBackgroundColor #F5F5F5
-
-package "PASS - 6" {
-  class "5.4 Sin valor real en codigo\nmarcadores de CON-014 en appsettings" as P4 {
-    resultado : PASS
-  }
-  class "5.6 Sin copia del empleado, sin escritura en AD\nsolo id de AD -> categoria" as P6 {
-    resultado : PASS
-  }
-  class "5.7 Las dos formas de auditoria separadas\npruebas de las cinco rutas, caso negativo incluido" as P7 {
-    resultado : PASS
-  }
-  class "5.10 Build y pruebas en verde\nrun 47315463973 sobre 26504f3" as P10 {
-    resultado : PASS
-  }
-  class "5.5 Instante del cliente e idempotencia\nReintentoDeFichaje con sus cuatro propiedades" as P5 {
-    resultado : PASS
-  }
-  class "Traza UC-NNN en la entrega\nFR-011 y AC-005 citados en codigo y pruebas" as PT {
-    resultado : PASS
-  }
-}
-
-package "FAIL - 4 Major" {
-  class "5.2 Reglas de dependencia\nPortal.Web fuera de Program.cs nombra dominio - F11" as F2 {
-    resultado : FAIL
-  }
-  class "5.9 Diseno obligatorio CON-019\ny el documento que lo contradice por materia" as F9 {
-    resultado : PASS en visual / FAIL en regla 1
-  }
-  class "Validacion del token OIDC\nla audiencia no se comprueba - F12" as F12 {
-    resultado : FAIL
-  }
-  class "5.1 El cambio ejecuta lo pedido y nada mas\nUC-010 adelantado sobre el plan - F10" as F1 {
-    resultado : FAIL
-  }
-}
-
-package "FAIL - 1 Minor" {
-  class "5.3/5.4 Documentacion de configuracion\n4.9 enumera cinco de siete claves - F13" as F13 {
-    resultado : MINOR
-  }
-}
-
-package "Cobertura de prueba - 4.10" {
-  class "Cola de reintento CLS-008\ncuatro propiedades por separado" as T1 {
-    resultado : PASS
-  }
-  class "Auditoria y sesion\npruebas propias, rama negativa incluida" as T2 {
-    resultado : PASS
-  }
-  class "Identidad\ncabecera delatora enviada de hecho" as T3 {
-    resultado : PASS
-  }
-  class "Adaptador LDAP\nsin ninguna prueba - F5" as T4 {
-    resultado : FAIL
-  }
-}
-
-F1 --> F12 : ambos Major
-F2 --> F12
-F12 --> T4
-
-note bottom of F12
-  Dos de los cuatro Major son de seguridad o de
-  frontera, y los dos nacieron de la correccion de
-  esta iteracion: el arreglo es correcto y su
-  ejecucion abre la puerta vecina.
-end note
-
-note bottom of T1
-  La cobertura dejo de ser el hallazgo de fondo:
-  tres de las cuatro clases antes sin prueba la
-  tienen ahora, y con caja negra y caja blanca.
-end note
-@enduml
-```
-
-#### PR #1 — Prototipo arquitectónico E1
-
-**Disposición: cambios solicitados.** Rama `feature/E1-R005` → `iteration/E1`. CI en verde: ejecución `47315463973`, commit `26504f3`, conclusión success.
-
-**Los cuatro Major, uno por uno.**
-
-`Implementation Model#F12` — `design-divergence`. `src/Portal.Identity/ServicioDeIdentidad.cs` fija `ValidateAudience = false` mientras su comentario de clase declara que el manejador valida «firma contra el JWKS del emisor, emisor, audiencia y caducidad». La segunda mitad es falsa en esa misma línea. CON-005 sitúa Keycloak dentro de la red corporativa como proveedor de identidad de la empresa, con varios clientes en el realm, y el nivel de permiso se deriva del claim de grupos: sin comprobar la audiencia, un token emitido por el mismo emisor para otro cliente se acepta aquí, y si porta el grupo `portal-rrhh` la sesión obtiene nivel RRHH con UC-008, UC-009 y UC-010. Es el canal de escalada que CR #4 cerró por la cabecera, abierto por otra puerta. Dueño: Implementer, con el dictamen de CR #6 si la configuración real del cliente impide fijar la audiencia.
-
-`Implementation Model#F11` — `design-divergence`. La sección «Implementation View» del SAD, reescrita en esta iteración, dice «fuera de `Program.cs`, ningún fichero de `Portal.Web` nombra un tipo de un módulo de dominio». `Fichajes.cshtml.cs` lo incumple en tres puntos: `ValidadorDeSecuencia.TipoEsperado`, `CalculadoraDePeriodo.AHoraLocal` y `using Portal.Clockings`. El fichero declara el residuo en un `<para>`, lo cual es correcto y no lo hace conforme. La causa es una contradicción dentro del SAD: la fila «Un cálculo de qué botón de fichaje mostrar» asigna esa responsabilidad a la página y la subsección «Instantes y zonas horarias» prohíbe que una página convierta un instante. Cumplir las dos exige que la página llame a COMP-004, que es lo que la regla 1 prohíbe. Dueño: Software Architect.
-
-`Implementation Model#F5` — `untested-delivery`, **persiste**. `ClienteLdapDeAtributos.cs` construye el filtro RFC 4515, lo escapa, ejecuta el `SearchRequest` y proyecta siete atributos, y ninguna prueba lo ejerce: `DirectorioSustituto` sustituye el puerto entero. Sustituir el adaptador no prueba el adaptador. Las dos de las tres propiedades de 4.7 que sí se prueban se prueban en `ServicioDeDirectorio`, que las recibe ya resueltas. Queda sin ejercer lo que sólo el adaptador puede romper: que `Escape` neutralice `*`, `(` y `)` antes del filtro, y que el `SearchRequest` pida los siete atributos del mapa. Dueño: Implementer.
-
-`Implementation Model#F10` — `design-divergence`. UC-010 se entrega completo —`AsignarCategoriaAsync` con su `RegistroDeAccion`, el POST de `Directorio.cshtml.cs`, y pruebas propias— y el Iteration Plan lo asigna a Construction It-1, con el criterio E13 declarando que «no hay implementación de UC-010». El código es correcto y está dentro de FR-010; lo que falla es la frontera de iteración, y falla contra un criterio de salida que el propio plan enuncia. Esta clave re-registra el antiguo `F9`, cuya consecuencia escaló de contenida a consumida al convertirse el límite en criterio de salida. Dueño: Implementer o Project Manager, según cuál de las dos salidas se elija.
-
-**El Minor.** `Implementation Model#F13` — la fila de `Ldap:AttributeMap` de `CONTRIBUTING 4.9` enumera cinco atributos y `MapaDeAtributosDeAd` exige siete, de modo que quien siga la tabla al pie de la letra deja el portal sin arrancar. El fallo es ruidoso y nombra la clave, así que no retiene nada. Dueño: Implementer.
-
-**Lo que sí cierra esta pasada, y contra el contenido.** `F1` — `Portal.Contracts` vuelve a ser hoja (INT-001 a INT-005), las cinco interfaces de persistencia viven en `Portal.Persistence` (INT-006 a INT-010), `Portal.News` existe con `ServicioEditorial`, y el SAD declara la raíz de composición como excepción explícita de la regla 1 con su razón escrita en ADR-001. `F2` — `_Layout.cshtml` con documento completo, `_ViewImports`, `_ViewStart` y `wwwroot/css/portal.css` con los tokens literales del diseño (`--brand-900: #0B3D5C`, `--accent: #17A398`, rejilla de 1120 px) y las cuatro propiedades de SS-U-15 implementadas en esa hoja. `F3` — el sustituto de identidad está retirado y no declara ningún tipo; `ServicioDeIdentidad` registra el manejador OIDC con PKCE y `MapInboundClaims = false`; `IdentidadDelPrincipal` lee el principal validado; y la prueba envía de hecho `X-Sustituto-Grupos: portal-rrhh` y exige nivel Empleado. `F4` — ningún nombre de atributo de AD es literal en código, `MapaDeAtributosDeAd` no tiene valores por defecto y `Validar()` falla nombrando el que falta, y `Program.cs` valida OIDC y LDAP antes de `Build()`. `F6` — `CompositorDeDias` recibe `DateOnly hoy` por parámetro y no consulta el reloj ambiente. `F7` — la vista pinta `fila.Entrada` y `fila.Salida` ya rendidos; la conversión vive en el page model con la zona inyectada. `F8` — `AlmacenDelPortal` y las cinco interfaces se registran con ámbito de petición, no como singleton compartido.
+**Qué no se revisa aquí, y por qué.** La validación contra el Keycloak y el AD reales la hacen Infraestructura con RRHH (CON-015) y no es trabajo del equipo; la ejecución de la prueba de arquitectura es del ítem 10 del plan y no de esta lente; el contenido de los artefactos de requisitos y de arquitectura lo revisan sus propias lentes. Esta revisión juzga el código, su prueba y su conformidad con el diseño declarado.
 
 ## Findings
 ### Reviewer lens
