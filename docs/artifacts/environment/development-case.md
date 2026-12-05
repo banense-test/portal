@@ -215,37 +215,9 @@ El contenido de directriz que depende de una disciplina lo aporta su experto y e
 Una convención cuya disciplina aún no la ha establecido no se escribe en ninguno de los dos sitios: un rol que la necesite antes la pide a su dueño. La regla que gobierna la publicación está en «Guidelines and Procedures — Dónde vive cada directriz».
 
 ## Artifacts and Templates
-### Artefactos CORE
-
-Los 16 CORE se producen, con el propietario que fija la línea base. Ningún CORE se omite y ninguna propiedad se reasigna. Deltas operativos:
-
-- El **Implementation Model** se escribe como código en el SCM; nunca se hace upsert sobre él.
-- El **Change Request** es un ledger que el Change Control Manager republica en cada iteración en la que trabaja, mientras la issue del SCM lleva el estado vivo.
-- El **Test Evaluation Summary** es CORE y es lo que informa el resultado de la prueba: **no se produce un Test Plan** (decisión 5), de modo que el alcance de prueba se lee en el Iteration Plan y el resultado en este informe.
-- **Development Case** y **Review Record** se editan en el sitio por secciones, sin acumular una segunda cabecera ni un relato de sus propias ediciones.
-- La **persistencia no tiene artefacto propio**: se especifica en el Design Model, y su dueño sigue siendo el Database Designer (decisión 3).
-
-### Documentos de repositorio y rutas de herramienta
-
-Se referencian por ruta y propietario. Qué contienen y en qué estado están es asunto de su dueño, no de este documento.
-
-| Ruta | Propietario | Papel |
-|---|---|---|
-| `docs/CONTRIBUTING.md` | Process Engineer | Contrato de contribución: cómo se pide un cambio y con qué etiquetas, punteros a las estrategias de ramas y de despliegue, convenciones de código y de prueba, y qué comprueba una revisión. Este Development Case lo referencia y no duplica su contenido. |
-| `docs/BRANCHING_STRATEGY.md` | Configuration Manager | Estrategia de ramificación y líneas base |
-| `docs/DEPLOYMENT_STRATEGY.md` | Deployment Manager | Estrategia de despliegue |
-| `docs/inputs/employee-portal-design.html` | Entrada declarada, con autoridad sobre la capa visual (CON-019) | Diseño a medida que la UI implementa |
-| `.github/workflows/` | Integrator | CI de build y de pruebas del proveedor SCM (CON-008) |
-
-### Plantillas
-
-La plantilla de cada artefacto es el **esqueleto canónico de secciones que el registro de artefactos devuelve a su propietario**: se escribe en ese orden y no se añade ninguna sección fuera de él. No se mantienen ficheros de plantilla aparte, para que no existan dos versiones de la misma estructura.
-
-### Artefactos OPTIONAL: ninguno se produce
-
 Los seis OPTIONAL no se producen en esta iteración. La condición de cada uno, el hecho concreto que la evalúa y el veredicto están en **«Optional Artifact Triggers»**, que es la única tabla de este documento que los enumera; el registro del Process Engineer lleva el conjunto vacío y es lo que leen los roles que generan OPTIONAL.
 
-Esta sección no reproduce esa tabla. Dos tablas del mismo conjunto se desincronizan en cuanto el hecho de una de ellas cambia —es la clase de defecto que la revisión de esta iteración elevó al tablero, con cinco claves nombradas—, y una lista de OPTIONAL vencida haría que un rol produjera un artefacto cuyo disparador no se cumple o dejara de producir uno cuyo disparador sí se cumple.
+Esta sección no reproduce esa tabla. Dos tablas del mismo conjunto se desincronizan en cuanto el hecho de una de ellas cambia —es la clase de defecto que el Review Coordinator elevó al tablero de Configuration and Change Management con cinco claves nombradas—, y una lista de OPTIONAL vencida haría que un rol produjera un artefacto cuyo disparador no se cumple o dejara de producir uno cuyo disparador sí se cumple.
 
 ## Optional Artifact Triggers
 Evaluación de las seis condiciones de §5.2 contra los hechos de este proyecto, **reevaluadas al abrir Elaboración iteración 3**. El conjunto registrado para esta iteración es **vacío**: los seis quedan `[OMITTED — disparador no cumplido]`.
