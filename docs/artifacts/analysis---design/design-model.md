@@ -2895,7 +2895,7 @@ package "Los dos tipos de registro - son dos y no uno" {
     + Actor : IdDeAd
     + InstanteActo : DateTimeOffset
     + Accion : TipoDeAccionAuditada
-    + ElementoAfectado : Guid
+    + ElementoAfectado : string
   }
 
   class "CLS-029 RegistroDeCorreccionDeFichaje" as C <<entity>> {
@@ -2935,6 +2935,16 @@ note bottom of A
   tipos (SS-F-08, ADR-004).
 end note
 
+note right of A
+  ElementoAfectado es string porque la cuarta accion
+  nombra un empleado de AD y las otras tres una
+  noticia: el UUID de la noticia en sus 36 caracteres,
+  o el identificador de AD tal cual. Un tipo unico con
+  clave ajena no puede apuntar a dos dominios de
+  identidad, y no existe conversion de Guid a
+  varchar(128).
+end note
+
 note bottom of C
   Tipo propio y no RegistroDeAccion con dos
   columnas vacias: son los dos unicos campos que
@@ -2959,6 +2969,10 @@ end note
 | `RegistrarCorreccionDeFichajeAsync` | Se invoca desde `CorregirAsync`, dentro de su transacción | Un `RegistroDeCorreccionDeFichaje` con los seis campos de `NFR-003` | No registra acciones editoriales: es el otro tipo |
 
 **La consecuencia que el Implementer no puede saltarse.** `CLS-027` no abre su propia transacción. Escribe sobre la unidad de trabajo que le pasa el subsistema de dominio que lo invoca, y por eso la acción auditada y su rastro son atómicos (`SS-R-08`). Un `ServicioDeAuditoria` que se abriera su transacción compilaría, pasaría la prueba de camino feliz y rompería la propiedad que `ADR-004` fijó en cuanto la segunda escritura fallara.
+
+**Los dos tipos de referencia de las dos clases no son el mismo y la diferencia es la que evita perder el identificador de la persona.** `CLS-028.ElementoAfectado` es `string` y mapea a `registros_de_accion.elemento_afectado : varchar(128) NOT NULL`: la columna aloja el UUID de una noticia **o** el identificador de AD del empleado cuya categoría cambió, que son dos dominios de identidad y no uno. `CLS-029.MarcaAfectada` es `Guid` y mapea a `correcciones_de_fichaje.marca_afectada : uuid FK`, porque apunta a una sola tabla con una sola forma de identidad. Declarar `Guid` en la primera convertiría la ruta de la categoría en una escritura que pierde el identificador de AD, y el rastro de `NFR-003` dejaría de nombrar a la persona sobre la que se actuó.
+
+**Las dos formas canónicas del valor, para que quien consulte el rastro no tenga que adivinarlas.** El UUID de la noticia se escribe en sus 36 caracteres con guiones; el identificador de AD se escribe tal cual, normalizado en minúsculas como en `categorias_del_trabajador`. La columna no admite otra cosa y no hay clave ajena, porque un `uuid` no puede apuntar a dos tablas ni a una persona que no tiene fila en el portal (`CON-012`).
 
 ### Las dos entidades del portal que solo el esquema toca
 
