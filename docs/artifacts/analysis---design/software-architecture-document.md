@@ -1302,7 +1302,7 @@ package "COMP-006 Rastro de Auditoria — dos tipos, no un tipo con campos anula
     - actorIdAD : varchar(128)
     - instanteActo : timestamptz
     - accion : publicar | editar | despublicar | cambiarCategoria
-    - elementoAfectadoId : uuid
+    - elementoAfectado : varchar(128)
   }
   class "RegistroDeCorreccionDeFichaje" as CORRECCION <<entity>> {
     - id : uuid
@@ -1366,10 +1366,11 @@ end note
 | La clave de idempotencia lleva índice único en la base y no una comprobación en memoria | Un reinicio del servidor entre el corte y el reintento no puede convertir un reintento en una segunda marca | R005 |
 | La acción auditada y su registro se escriben en la misma transacción | Una acción auditable no puede quedar sin rastro si el proceso cae entre las dos escrituras | SS-R-08 |
 | La corrección de fichaje es un tipo de auditoría distinto, no una fila con dos columnas anulables | Un molde único iguala los dos grupos y pierde el valor anterior o lo añade donde no toca | R006 |
+| El elemento afectado por una acción auditada se guarda como texto, no como `uuid` | Tres acciones nombran una noticia y la cuarta un empleado de AD; un `uuid` dejaría la cuarta ruta sin poder registrar a quién afectó | NFR-003 |
 | Despublicar pone un estado y nunca borra la fila | Borrar destruiría el rastro de auditoría que NFR-003 exige conservar | FR-007 |
 | La bandera de destacado es una columna booleana con unicidad parcial, no una tabla de «destacados vigentes» | Una tabla aparte introduciría un segundo lugar donde vive el estado editorial y una fecha de vigencia que nadie declaró | R008, SS-F-12 |
 
-**Lo que la vista de datos no fija.** Los nombres físicos de tabla y columna, los tipos exactos de índice, las migraciones y el plan de ejecución son del Designer y del Implementer. Lo que aquí queda fijado es lo que un cambio posterior rompería sin que ningún requisito lo delatara: el tipo del instante, los dos índices únicos y la separación de los dos tipos de auditoría.
+**Lo que la vista de datos no fija.** Los nombres físicos de tabla y columna, los tipos exactos de índice, las migraciones y el plan de ejecución son del Designer y del Implementer. Lo que aquí queda fijado es lo que un cambio posterior rompería sin que ningún requisito lo delatara: el tipo del instante, el tipo del elemento afectado, los dos índices únicos y la separación de los dos tipos de auditoría.
 
 **No hay tabla de empleados, y su ausencia es el diseño.** El portal no guarda nombre, puesto, departamento, oficina, email ni extensión (CON-012). La única tabla que toca a una persona tiene dos columnas: su identificador de AD y su categoría. Un esquema que tuviera una tabla de empleados habría creado el proceso de sincronización que el alcance excluye, y ninguna de las cuatro propiedades que el portal promete lo necesitaría.
 
@@ -1381,6 +1382,19 @@ end note
 | Índice único parcial sobre `Noticia.destacada` con predicado `destacada = true` | La bandera de destacado | Como mucho un banner a la vez (SS-U-09) | Dos administradores publicando a la vez dejarían dos banderas, y la pantalla elegiría una — que es la regla automática que SS-F-12 prohíbe |
 
 **Por qué `CategoriaDelTrabajador.idEmpleadoAD` también es único.** Es la única tabla que el portal posee de una persona, y su clave es el identificador de AD. Sin unicidad, dos asignaciones simultáneas de categoría a la misma persona dejarían dos filas y el directorio uniría con una de ellas por orden arbitrario. Con ella, la segunda asignación es un `UPDATE` y el rastro conserva las dos acciones.
+
+### `elementoAfectado` es texto y no un identificador, y por qué eso es una decisión
+
+Las cuatro acciones de `RegistroDeAccion` no apuntan a una sola tabla: tres nombran una noticia —un `uuid`— y la cuarta nombra un empleado de AD, cuyo identificador es texto opaco (`varchar(128)`). Una columna `uuid` no puede guardar las dos cosas, y una clave foránea a `Noticia` sería falsa para la cuarta.
+
+| Acción | Qué nombra `elementoAfectado` | Forma del identificador |
+|---|---|---|
+| Publicar, editar, despublicar | La noticia afectada | `uuid`, clave de `Noticia.id` |
+| Cambiar la categoría de un trabajador | La persona cuya categoría cambió | `varchar(128)`, el identificador de AD, que no es un `uuid` |
+
+**La consecuencia para quien escriba el bloque es una, y no admite interpretación:** `elementoAfectado` se declara como `varchar(128)` en la entidad y como `varchar(128) NOT NULL` en la tabla, sin conversión. Declararlo `Guid` —o `uuid`— deja fuera la cuarta ruta auditada y el rastro de NFR-003 dejaría de nombrar a la persona sobre la que se actuó. `marcaAfectadaId` de `RegistroDeCorreccionDeFichaje` sí es `uuid`, porque apunta a una sola tabla, y esa diferencia es deliberada.
+
+**Lo que la unicidad no puede hacer aquí, y no hace falta.** `elementoAfectado` no lleva clave foránea ni índice único: una noticia puede auditarse muchas veces y una persona puede cambiar de categoría muchas veces. Lo que el rastro garantiza es que cada acto tiene su fila con su autor y su instante, que es lo que NFR-003 pide.
 
 ## Size and Performance
 | Magnitud | Valor declarado | Lo que la arquitectura hace con ella | Lo que no se fija aquí |
