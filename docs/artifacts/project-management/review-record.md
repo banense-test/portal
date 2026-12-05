@@ -1716,95 +1716,93 @@ Cerrar los defectos es necesario y no es suficiente. El criterio que define Elab
 PR #1 lleva restablecido `CHANGES_REQUESTED` —revisión 6202002121— con los cinco bloqueantes nombrados por su clave y su condición de cierre: la antifalsificación del POST del fichaje con CR #15, UC-010 contra E13, la frontera de `INT-003`, las diecisiete aristas en sospecha y el incremento sin fusionar con un verde que no significa nada. No se aprueba por encima del `CHANGES_REQUESTED` que la lente de código dejó en esta misma pasada: las dos lentes revisan bajo una sola identidad de SCM y el último veredicto gana, de modo que aprobar aquí habría borrado sus bloqueantes. El pull request sigue abierto y converge cuando los cinco estén cerrados; withholding es un veredicto y no una omisión.
 
 ### Business Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-**Veredicto de esta lente: BR-OK-INACTIVE — disciplina NO APLICABLE por §4, sostenido. 0 Critical, 0 Major, 1 Minor. Esta lente no retiene el hito y no lo desbloquea.**
+**Veredicto de la lente de negocio: Aprobado.** Cinco artefactos evaluados contra cinco criterios, cero hallazgos nuevos, la única clave abierta de esta lente cerrada con verificación sobre el contenido persistido, y ninguna acción de negocio abierta para la iteración siguiente.
 
 ```plantuml
 @startuml
-title Veredicto de la lente de negocio - BR-OK-INACTIVE sostenido en el LCA de Elaboracion iteracion 2
-hide empty members
+title Disposicion de la lente de negocio en el hito LCA - Elaboracion iteracion 3
 skinparam shadowing false
 skinparam packageStyle rectangle
-skinparam classBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
+skinparam classBackgroundColor #F5F5F5
 
-class "Lo que esta lente comprueba" as C {
-  c1 : la clasificacion de seccion 4 sostenida por hechos
-  c2 : ninguna familia de negocio huerfana
-  c3 : el puente de derivacion sin hueco
-  c4 : las reglas declaradas con sus cuatro propiedades
-  c5 : ningun mecanismo transversal como caso de uso
+package "Puerta de negocio - APROBADA" {
+  class "Puente de derivacion\nsin hueco" as P1 #E8F5E9 {
+    requisitos_realizados : 12 de 12
+    huerfanos : 0
+    derivados_confirmados : 2 de 2
+    mecanismos_como_uc : 0
+  }
+  class "Reglas de negocio\nestructura completa" as P2 #E8F5E9 {
+    reglas_auditadas : 41
+    sin_identificador : 0
+    sin_origen_citado : 0
+    sin_adjuncion : 0
+    sin_condicion_verificable : 0
+  }
+  class "Inactividad de Business Modeling\nverificada por destino" as P3 #E8F5E9 {
+    familias_producidas : 0
+    familias_con_consumidor_esperando : 0
+    clasificacion : business-process-led = false
+  }
+  class "Alcance no excedido desde la lente de negocio" as P4 #E8F5E9 {
+    capacidad_no_declarada_en_el_modelo : 0
+    clave_que_la_acreditaba : Use-Case Model#F1, cerrada
+  }
 }
 
-class "Lo que esta lente encuentra" as F {
-  critical : 0
-  major : 0
-  minor : 1
-  info : 0
-  defectos_de_negocio : ninguno
+package "Lo que esta lente NO declara" {
+  class "El hito LCA no queda declarado por esta lente" as N1 #FFF6E2 {
+    razon : la sancion es del Review Coordinator
+    criterio_de_fase : la arquitectura ejecutandose
+    estado_del_criterio : no cumplido, ajeno a esta lente
+  }
+  class "Las claves de otras lentes no se tocan" as N2 #FFF6E2 {
+    Use_Case_Model_F3 : lente tecnica
+    Design_Model_F4 : lente tecnica
+    Implementation_Model_F1 : lente tecnica
+    Iteration_Plan_F4 : lente de gestion
+  }
 }
 
-class "Lo que esta lente NO hace" as N {
-  no_desbloquea_el_LCA : retira su objecion, que era ninguna
-  no_certifica_calidad : casos de uso, umbrales,\narquitectura y codigo son de otras lentes
-  no_declara_el_hito : el veredicto consolidado\nes del Review Coordinator
-  no_abre_CR : el ledger no recibe trabajo de aqui
-  no_emite_pregunta : ninguna duda consecuente queda abierta
-}
+P1 --> N1
+P2 --> N1
+P3 --> N1
+P4 --> N1
+N2 --> N1 : ninguna clave ajena\nse re-registra aqui
 
-class "El hito sigue retenido por" as R {
-  lente_tecnica : 4 Major
-  lente_de_codigo : 4 Major
-  lente_de_gestion : el criterio que define la fase
-}
-
-C --> F
-F --> N
-N --> R
-
-note bottom of F
-  Un Minor de negocio no retiene la puerta por la
-  definicion del proceso: no lo consume ningun rol
-  para construir.
+note bottom of N1
+  Un artefacto limpio desde la lente de negocio no
+  compensa un criterio de fase incumplido. Esta lente
+  registra su aprobacion y no la extiende al hito.
 end note
 
-note bottom of R
-  La inactividad de Business Modeling no libera nada
-  que otra lente este reteniendo: son ejes distintos.
+note bottom of P3
+  La inactividad se sostiene porque ninguna familia de
+  negocio tiene hoy un destino esperandola: no porque
+  la tabla del Development Case lo diga.
 end note
 @enduml
 ```
 
-#### Disposición por artefacto desde esta lente
-
-| Artefacto | Disposición | Base |
+| Comprobación de la puerta de negocio | Resultado | Evidencia |
 |---|---|---|
-| Development Case | **Aprobado** | Su única clave de esta lente cerrada; la reevaluación de OPTIONAL ejecutada contra los tres términos y contra los artefactos persistidos |
-| Vision | **Aprobado** | Cubre los doce requisitos y las cinco reglas sin añadir alcance; BG-001 se declara no verificable en lugar de inventar la línea base. `Vision#F1` es de la lente técnica y no se re-registra |
-| Use-Case Model | **Aprobado con cambios** — 1 Minor | `F1`: dos razones de volatilidad acreditan una ampliación del catálogo que SS-F-09 niega. Su Major abierto es de la lente técnica (`F3`) y consta con su dueño |
-| Supplementary Specification | **Aprobado** | Sin defecto de esta lente; `SS-F-08`, `SS-F-14`, `SS-F-15` y `SS-R-10` sostienen las reglas declaradas con sus cuatro propiedades |
-| Glossary | No evaluable | Disparador §5.2 no cumplido; reevaluación ejecutada |
-| BUC, trabajadores, entidades de negocio y realizaciones de BUC | No evaluables | La disciplina está inactiva y ninguna de esas familias existe en el baseline |
+| Escenario de modelado identificado y aplicado | Pass | Business Modeling INACTIVA por DC §4; la revisión se desplaza al puente sobre el modelo de sistema |
+| Puente de derivación sin hueco | Pass | 12 `FR-NNN` a 10 `UC-NNN`; 3 `NFR-NNN` incluidas; 0 huérfanos; FR-011 y FR-012 confirmados |
+| Reglas de negocio con las cuatro propiedades | Pass | 41 reglas con identificador, origen, adjunción e condición verificable, o ausencia declarada como ausencia |
+| Mecanismos transversales fuera del modelo de casos de uso | Pass | OIDC, los dos niveles de permiso, el aviso de sin conexión y la auditoría viven como restricción con `<<include>>` |
+| Ninguna capacidad no declarada en el modelo | Pass tras corrección | `Use-Case Model#F1` cerrada; UC-002 y UC-005 citan CON-019 y SS-F-09 |
+| Inactividad verificada por destino | Pass | Cero familias de negocio producidas y cero consumidores esperándolas |
+| Hallazgos de esta lente abiertos | 0 | Ninguno Critical, Major ni Minor |
+| Acciones de negocio abiertas | 0 | Esta lente no deja trabajo para la iteración siguiente |
 
-**Un Minor no retiene la puerta y un aprobado no es una opinión favorable.** Los tres artefactos aprobados lo están porque esta lente no les encontró defecto de negocio, no porque su contenido sea exhaustivo: la calidad del modelo de casos de uso, de los umbrales no funcionales, de la arquitectura y del código son materia de las lentes técnica, de gestión y de código, y sus hallazgos abiertos constan en este mismo documento con su clave y su dueño.
+**Lo que queda abierto en el hito y no es de esta lente.** Las claves que impiden la sanción son de las lentes técnica, de gestión y de código: `Use-Case Model#F3` —diecisiete aristas `Realizes` en sospecha—, `Design Model#F4` —`INT-003` nombrando un tipo de dominio desde `Portal.Contracts`—, `Iteration Plan#F4` y la CR #15 sin fila, e `Implementation Model#F1`, `#F10`, `#F14` y `#F15`. Ninguna toca una línea de alcance declarado y ninguna es de negocio.
 
-#### Lo que esta lente aporta al veredicto del hito
-
-Una confirmación acotada y una negativa explícita. La inactividad de Business Modeling está fundada en los hechos del alcance declarado y no solo en una fila del Development Case: los seis escenarios de §4 se descartaron uno a uno sobre el contenido de esta iteración, y la no ejecución de la disciplina no deja ninguna familia declarada con contenido de negocio sin destino nombrado en el baseline. **El puente de derivación no tiene hueco: doce requisitos declarados alcanzan diez casos de uso y ninguno queda sin origen.**
-
-#### Lo que este veredicto no dice, para que no se lea de más
-
-- **No desbloquea el LCA.** Retira su propia objeción, que era ninguna. El hito sigue retenido por cuatro Major de la lente técnica, cuatro de la lente de código y el criterio que define la fase, que la lente de gestión declara incumplido.
-- **No certifica la calidad** de los diez casos de uso, ni los umbrales de NFR-001 a NFR-003, ni la arquitectura, ni el plan, ni el registro de riesgos, ni el incremento de código.
-- **No declara alcanzado ningún criterio de salida ni cerrado el hito.** El veredicto consolidado es del Review Coordinator y la sanción es del stakeholder.
-- **No libera nada de lo que otra lente retiene**, porque son ejes distintos: la inactividad de una disciplina no es un juicio sobre la calidad de las demás.
-
-#### Ninguna duda consecuente abierta desde esta lente
-
-El alcance y los objetivos fueron confirmados por el stakeholder, y FR-011 y FR-012 fueron confirmados como requisitos suyos. Ninguno de los defectos abiertos del hito toca una línea de alcance declarado. La pregunta sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión del stakeholder, y esta lente ni la reabre ni la convierte en requisito. **No se emite `REQUIRES_USER_INPUT`.**
+**La condición de avance desde esta lente.** Es una sola y ya se cumple: que Business Modeling permanezca inactiva mientras ninguna familia de negocio tenga consumidor, y que las reglas de negocio sigan viviendo en la Supplementary Specification con identificador y origen. Si en Construction alguna familia de negocio apareciera con un destino esperándola, la clasificación §4 sería el defecto y no la ausencia del artefacto.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
