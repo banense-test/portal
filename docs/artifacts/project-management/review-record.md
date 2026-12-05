@@ -1188,12 +1188,14 @@ Cada cierre se comprobó contra el texto que el artefacto tiene hoy persistido, 
 
 El orden no es una preferencia: cada paso es condición de entrada del siguiente y ninguno se puede saltar sin dejar una observación sin significado.
 
-1. **El contrato antes que el código.** `Design Model#F4` deciden la forma de las firmas contra las que el Implementer escribe. Un módulo escrito contra la firma de hoy se rehace, que es el coste que este proyecto ya pagó dos veces.
+1. **El contrato antes que el código.** `Design Model#F4` decide la forma de las firmas contra las que el Implementer escribe. Un módulo escrito contra la firma de hoy se rehace, que es el coste que este proyecto ya pagó dos veces.
 2. **La frontera de identidad antes que cualquier observación sobre las rutas auditadas.** Ya cerrada en el árbol por `#F12` y su cierre se mantiene verificado: la audiencia se valida y el caso negativo se ejerce.
 3. **El camino del navegador antes que la prueba de arquitectura.** `Implementation Model#F14` impide que la pulsación llegue al servidor; sin él, el escenario de UC-001 mide un 400 y no un fichaje.
 4. **El plan antes de la solicitud de sanción.** `Iteration Plan#F4` se corrige antes de abrir la puerta, porque E1 es el criterio que la puerta evalúa.
 5. **La traza cuando el contrato esté decidido.** `Use-Case Model#F3` no se puede confirmar contra un contrato que aún cambia: las diecisiete aristas se contrastan cuando la frontera de noticias esté resuelta.
 6. **La fusión y la ejecución, que no se sustituyen por nada.** `Implementation Model#F1` se cierra fusionando y ejecutando la prueba, nunca por una declaración de bloqueo ni por lectura del código.
+
+Los tres Minor —`Software Architecture Document#F7`, `Change Request#F1` y `Implementation Model#F15`— no entran en el orden porque no lo condicionan: se corrigen en el turno de su dueño y ninguna acción de las seis depende de ellos. Los tres son, sin embargo, la misma clase de defecto y conviene tratarlos juntos: un documento con dos versiones consecutivas de su propio cuadro. Es la sexta aparición de R013 en la fase y el criterio E16 del plan fino es su comprobación de cierre.
 
 ### Business Reviewer lens
 <!-- review: Elaboration I2 -->
