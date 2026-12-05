@@ -1156,25 +1156,26 @@ end note
 
 <!-- review: Elaboration I3 -->
 
-**Reconciliación del ledger de esta lente: cuatro claves cerradas, tres re-registradas bajo su propia clave, dos nuevas.** Ninguna clave de esta lente queda sin disposición y ninguna se ha cerrado por lectura del código: cada cierre cita el texto persistido del artefacto que la corrección tocaba.
+**Reconciliación del ledger de esta lente: cuatro claves cerradas, tres re-registradas bajo su propia clave, tres nuevas.** Ninguna clave de esta lente queda sin disposición y ninguna se ha cerrado por lectura del código: cada cierre cita el texto persistido del artefacto que la corrección tocaba.
 
 | Clave | Severidad | Disposición | Qué la cierra |
 |---|---|---|---|
-| `Vision#F1` | Minor | **Resuelta** | Document Control en «Baseline de Elaboración iteración 3», hito destino «LCA — no alcanzado», y el campo de alcance declara la ausencia de cambio de contenido en una línea en lugar de enumerar la iteración pasada |
-| `Design Model#F2` | Major | **Resuelta** | `DiaPresentable` en `Portal.Contracts` con los tres miembros del botón; las tres lecturas de `INT-002` lo devuelven; `CLS-001.Dias` es `IReadOnlyList<DiaPresentable>`; `DiaDeFichaje` es intermedio privado que no cruza firma |
-| `Design Model#F3` | Major | **Resuelta** | `CLS-028.ElementoAfectado : string` en el diagrama de `Portal.Audit`, coherente con `varchar(128)`; la frase que difería la corrección retirada; `CLS-029` conserva `Guid` frente a `uuid FK` con su razón |
-| `Iteration Plan#F3` | Minor | **Resuelta** | E9 nombra la propiedad y el alcance de la consulta sobre cada elemento que declara aristas; el ítem 3 se amplió a las doce aristas de entonces nombrando las de interfaz y las de `COMP-004` |
+| `Vision#F1` | Minor | **Resuelta** | Document Control en «Baseline de Elaboración iteración 3», hito destino «LCA — no alcanzado», y el campo de alcance declara la ausencia de cambio de contenido en una línea |
+| `Design Model#F2` | Major | **Resuelta** | `DiaPresentable` en `Portal.Contracts` con los tres miembros del botón; las tres lecturas de `INT-002` lo devuelven; `CLS-001.Dias` es `IReadOnlyList<DiaPresentable>`; `DiaDeFichaje` es intermedio privado |
+| `Design Model#F3` | Major | **Resuelta** | `CLS-028.ElementoAfectado : string` en el diagrama de `Portal.Audit`, coherente con `varchar(128)`; la frase que difería la corrección retirada |
+| `Iteration Plan#F3` | Minor | **Resuelta** | E9 nombra la propiedad y el alcance de la consulta sobre cada elemento que declara aristas; el ítem 3 se amplió a las aristas de interfaz y a las de `COMP-004` |
 | `Use-Case Model#F3` | Major | **Persiste, re-registrada** | Diecisiete aristas en sospecha, cuatro familias; el ítem 3 del plan no se ha ejecutado |
-| `Software Architecture Document#F7` | Minor | **Persiste, re-registrada** | Dos tablas de riesgo vigentes consecutivas —diez y once filas— con la condición de cierre escrita entre las dos |
+| `Software Architecture Document#F7` | Minor | **Persiste, re-registrada** | Dos tablas de riesgo vigentes consecutivas —diez y once filas— con la condición de cierre entre las dos |
 | `Implementation Model#F1` | Major | **Persiste, re-registrada** | PR #1 en CHANGES_REQUESTED, sin fusión; el verde de `iteration/E1` no es evidencia por el `exit 0` de cero proyectos; Issue #16 bloquea la etiqueta |
 | `Design Model#F4` | Major | **Nueva** | `INT-003` nombra `Noticia` de `Portal.News` desde `Portal.Contracts`: la hoja del grafo depende de un módulo de dominio y E7 no puede cumplirse |
 | `Iteration Plan#F4` | Major | **Nueva** | La CR #15, `Implementation Model#F14` y `#F15` sin fila en «Atiende», y un recuento de dieciséis claves sobre trece filas |
+| `Change Request#F1` | Minor | **Nueva** | Dos bloques de cierre consecutivos, de siete y de ocho CR, sobre una cabecera y una tabla de ocho |
 
-**Lo que esta lente no ha cerrado y por qué no lo cierra.** `Implementation Model#F14` y `#F15` las abrió la lente de código en su revisión de PR #1 de esta misma pasada y son suyas: aquí constan como hechos del árbol que afectan a la sanción, no como claves que esta lente pueda cerrar. `Test Evaluation Summary#F2`, `Risk List#F4`, `Use-Case Model#F1` de la lente de negocio e `Implementation Model#F10` pertenecen a sus lentes respectivas.
+**Lo que esta lente no ha cerrado y por qué no lo cierra.** `Implementation Model#F14` y `#F15` las abrió la lente de código en su revisión de PR #1 de esta misma pasada y su cierre es suyo; aquí constan como hechos del árbol que afectan a la sanción, no como claves que esta lente pueda cerrar. `Test Evaluation Summary#F2`, `Risk List#F4`, `Use-Case Model#F1` de la lente de negocio e `Implementation Model#F10` pertenecen a sus lentes respectivas.
 
 #### Las cuatro correcciones verificadas, y contra qué se verificaron
 
-Cada cierre se comprobó contra el texto que el artefacto tiene hoy persistido, no contra la descripción de su propia corrección —la regla que el Code Reviewer aplicó a `F5` y a `F12` en esta misma iteración y que esta lente aplica a los cuatro suyos—.
+Cada cierre se comprobó contra el texto que el artefacto tiene hoy persistido, no contra la descripción de su propia corrección —la regla que el Code Reviewer aplicó a `#F5` y a `#F12` en esta misma iteración y que esta lente aplica a los cuatro suyos—.
 
 | Clave | Se leyó | Y se comprobó |
 |---|---|---|
@@ -1187,11 +1188,11 @@ Cada cierre se comprobó contra el texto que el artefacto tiene hoy persistido, 
 
 El orden no es una preferencia: cada paso es condición de entrada del siguiente y ninguno se puede saltar sin dejar una observación sin significado.
 
-1. **El contrato antes que el código.** `Design Model#F4` y el contrato de `INT-003` deciden la forma de las firmas contra las que el Implementer escribe. Un módulo escrito contra la firma de hoy se rehace, que es el coste que este proyecto ya pagó dos veces.
-2. **La frontera de identidad antes que cualquier observación sobre las rutas auditadas.** Ya cerrada en el árbol por `F12`, y su cierre se mantiene verificado: la audiencia se valida y el caso negativo se ejerce.
+1. **El contrato antes que el código.** `Design Model#F4` deciden la forma de las firmas contra las que el Implementer escribe. Un módulo escrito contra la firma de hoy se rehace, que es el coste que este proyecto ya pagó dos veces.
+2. **La frontera de identidad antes que cualquier observación sobre las rutas auditadas.** Ya cerrada en el árbol por `#F12` y su cierre se mantiene verificado: la audiencia se valida y el caso negativo se ejerce.
 3. **El camino del navegador antes que la prueba de arquitectura.** `Implementation Model#F14` impide que la pulsación llegue al servidor; sin él, el escenario de UC-001 mide un 400 y no un fichaje.
-4. **El plan antes de la solicitud de sanción.** `Iteration Plan#F4` —la CR #15 y sus dos claves sin fila— se corrige antes de abrir la puerta, porque E1 es el criterio que la puerta evalúa.
-5. **La traza al final del contrato.** `Use-Case Model#F3` no se puede confirmar contra un contrato que aún cambia: las diecisiete aristas se contrastan cuando `INT-003` y la frontera de noticias estén decididas.
+4. **El plan antes de la solicitud de sanción.** `Iteration Plan#F4` se corrige antes de abrir la puerta, porque E1 es el criterio que la puerta evalúa.
+5. **La traza cuando el contrato esté decidido.** `Use-Case Model#F3` no se puede confirmar contra un contrato que aún cambia: las diecisiete aristas se contrastan cuando la frontera de noticias esté resuelta.
 6. **La fusión y la ejecución, que no se sustituyen por nada.** `Implementation Model#F1` se cierra fusionando y ejecutando la prueba, nunca por una declaración de bloqueo ni por lectura del código.
 
 ### Business Reviewer lens
