@@ -333,19 +333,19 @@ end note
 
 **Verifica** que cada rama del diagrama de actividad de los diez casos de uso tiene al menos un caso de prueba, incluidos los desenlaces que no son errores —un mes sin fichajes, un directorio con un atributo vacío, un reintento que devuelve la marca ya guardada—. Cada caso enuncia la falla plausible que intenta demostrar: el catálogo es adversarial por construcción.
 
-**Lo que tiene caso y lo que no, contado contra el grafo y no de memoria.** Los doce `FR-NNN`, los tres `NFR-NNN` y los cinco `AC-NNN` llevan arista `Tests`: 20 de 20. De las 23 `CON-NNN`, cinco declaran comportamiento observable y lo tienen, una lo declara sin tenerlo —`CON-006`— y las otras diecisiete no son materia de escenario. Decir que «todo requisito declarado tiene caso» sería falso y el grafo lo desmiente en la primera consulta.
+**Lo que tiene caso y lo que no, contado contra el grafo y no de memoria.** Los doce `FR-NNN`, los tres `NFR-NNN` y los cinco `AC-NNN` llevan arista `Tests`: 20 de 20. De las 23 `CON-NNN`, siete llevan arista —las seis que declaran comportamiento observable y `CON-014`— y las dieciséis restantes no son materia de escenario. Decir que «todo requisito declarado tiene caso» sería falso y el grafo lo desmiente en la primera consulta.
 
-**Y la que no lo tiene es la que más pesa.** `CON-006` enuncia que el directorio se lee de AD por LDAP; el escalón donde esa lectura ocurre no lo ejerce ningún fichero de prueba, y es donde R001 se manifiesta.
+**La que no lo tenía es ya un caso con veredicto.** `CON-006` enuncia que el directorio se lee de AD por LDAP; el escalón donde esa lectura ocurre era el único de la cadena sin prueba y es donde `R001` se manifiesta. `TC-066` lo ejerce por `INT-011` con el nombre de atributo crudo y pasa.
 
 **No verifica** el producto terminado. De los cinco criterios de aceptación, ninguno se ha ejercido por completo. El veredicto del criterio es del Test Evaluation Summary.
 
-**No declara cobertura ejecutada.** De los 65 casos, 29 tienen veredicto —26 Pass y 3 Fail— y los otros 36 están Blocked o diseñados. La tasa sobre los 29 ejecutados —26 de 29— dice cuántas de las fallas que el catálogo persigue se observaron ausentes en los casos que se pudieron correr, y nada sobre el producto.
+**No declara cobertura ejecutada.** De los 68 casos, 32 tienen veredicto —30 Pass y 2 Fail— y los otros 36 están Blocked o diseñados. La tasa sobre los 32 ejecutados —30 de 32— dice cuántas de las fallas que el catálogo persigue se observaron ausentes en los casos que se pudieron correr, y nada sobre el producto. Dos de esos treinta Pass se sostienen en contrato y no en escenario, y se declaran.
 
 **No fija umbrales nuevos.** Los cuatro umbrales que usa —3 s de carga, 1 s de fichar, 10 s de localizar el dato y el techo de 5 minutos— son los que declaran NFR-001, AC-003 y CON-022.
 
-**No confunde una suite verde con un canal cerrado.** `TC-060` y `TC-065` están escritos, citan su requisito y declaran su resultado esperado; los dos fallan, y la suite puede estar verde porque el fixture que provoca la falla no se ha construido. Siete fixtures están sin construir: `DIR-07`, `ID-05`, `ID-06`, `CSV-01`, `NEWS-01` y `NEWS-50` tienen caso escrito y esperan su dato, y `DIR-08` espera además el caso que lo consuma.
+**No confunde una suite verde con un canal cerrado, y esta iteración lo demuestra con un caso que nació fallando.** `TC-067` atraviesa la costura entre la página de fichaje y su manejador, que ningún caso tocaba: la suite estaba en verde porque probaba un enviador inyectado y no el que existe en producción. Siete fixtures siguen sin construir —`DIR-07`, `CSV-01`, `NEWS-01` y `NEWS-50` tienen caso escrito y esperan su dato— y `DIR-08`, que era el octavo, ya está construido y consumido por `TC-066`.
 
-**No cuenta como cubierta una idea cuyo caso no existe.** De las diecisiete ideas de riesgo enumeradas, dieciséis aterrizan en un `TC-NNN` y la de rango 3 no. Su especificación está en `### Coverage Gaps`; el identificador lo asigna el Test Designer.
+**No cuenta como cubierta una idea cuyo caso no existe, y no cuenta como cubierta una costura que ninguna idea enumeraba.** Es la segunda lección de esta iteración y la más cara: la cobertura se enumeraba por rama de caso de uso y por regla de la especificación, de modo que una costura entre dos capas no aparecía en ninguna de las dos listas. El criterio de enumeración queda corregido abajo.
 
 ### La falla que cada caso busca, y las que no se ven en pantalla
 
@@ -568,6 +568,8 @@ end note
 
 Una idea de prueba se enuncia contra la falla que intenta demostrar; una idea sin falla nombrada es una confirmación y no se enumera. Las ideas se ordenan por riesgo = probabilidad de fallo × impacto sobre el valor de un stakeholder concreto, y el rango que llevan es el orden en que se ejecutarían si el presupuesto de prueba no alcanzara para todas.
 
+**Tres fuentes de ideas, y la tercera faltaba.** Las dos primeras son por rama de caso de uso y por regla de la especificación. La tercera, que esta iteración añade: **por cada página que envía algo al servidor, un caso que atraviese su manejador real**. `TC-067` es su primer caso y nació fallando, lo que dice que la fuente faltaba. Una cobertura enumerada solo sobre requisitos no ve una costura de integración, porque una costura no es un requisito: es la junta entre dos piezas que cada una cumple el suyo.
+
 **Quién valora cada dimensión.** STK-004 (200 empleados) valora que el fichaje no le cueste un segundo más de lo que cuesta hoy y que su marca no se pierda; STK-001 (RRHH) valora que el rastro de lo que publicó y corrigió sea íntegro y que una errata no la obligue a republicar; STK-003 (Infraestructura) valora que nada le pida modificar AD.
 
 ```plantuml
@@ -584,6 +586,12 @@ start
 partition "Enumerar" {
   :Por cada caso de uso: una idea por rama\ndel diagrama de actividad, incluidos los\ndesenlaces que no son errores;
   :Por cada regla SS-*: una idea en la\ndimension de calidad que la regla habita;
+  :Por cada pagina que envia algo: una idea que\natraviese su manejador real y no un doble;
+  note right
+    Fuente anadida en esta iteracion. TC-067
+    nace de aqui y nace fallando: la suite
+    estaba en verde con la costura sin probar.
+  end note
   :Enunciar la falla concreta que la idea\nintenta demostrar;
   if (la idea no nombra una falla plausible?) then (si)
     :Descartarla: una idea sin falla\nenunciada es una confirmacion;
@@ -597,13 +605,11 @@ partition "Mapear" {
   if (existe un TC-NNN que la cubre?) then (si)
     :Enriquecer ese TC-NNN con su idea,\nsus valores limite y su resultado esperado;
   else (no)
-    :Escribir la idea bajo Coverage Gaps con\nprecondicion, entrada, resultado esperado,\ncriterio de paso y de fallo, y punto de observacion;
+    :Acunar el TC-NNN con precondicion, entrada,\nresultado esperado, criterio de paso y de fallo,\ny punto de observacion;
     note right
-      Este rol no acuna el identificador: la
-      familia TC-NNN es del Test Designer, que
-      convierte el hueco en caso. Un hueco
-      cubierto con un identificador inventado
-      aqui pareceria trazado y no lo estaria.
+      La familia TC-NNN es de este rol. Un hueco
+      que el Test Analyst declara en Coverage Gaps
+      se convierte aqui en caso con identificador.
     end note
   endif
 }
@@ -617,13 +623,14 @@ partition "Enriquecer" {
 partition "Revisar" {
   :Comprobar contra el grafo que todo UC-NNN,\nNFR-NNN, CON-NNN y AC-NNN con comportamiento\nobservable tiene al menos un caso;
   :Comprobar que ninguna idea de riesgo alto\no medio queda sin caso ni sin fila en\nCoverage Gaps;
+  :Comprobar que cada pagina que envia atraviesa\nsu manejador en algun caso;
 }
 :Persistir Document Control, Test Scope,\nTest Case Catalog, Test Data, Traceability;
 stop
 @enduml
 ```
 
-**Por qué el hueco no se acuña aquí.** La familia `TC-NNN` es del Test Designer: este rol enumera ideas, las ordena por riesgo y las hace aterrizar en los casos que existen. Cuando la idea no tiene caso, lo que este documento debe es dejar la especificación completa para que se convierta sin volver a analizarla, no fabricar un identificador que el grafo registraría como un caso sin autor.
+**Por qué el hueco que el Test Analyst declara se acuña aquí y no allí.** La familia `TC-NNN` es del Test Designer. `### Coverage Gaps` es la especificación que el Test Analyst deja para que el caso se convierta sin volver a analizarla; el identificador lo asigna este rol, y por eso la novena idea era una fila con especificación completa y sin `TC-NNN` hasta esta pasada.
 
 ### El puente de caso de uso a caso de prueba
 
