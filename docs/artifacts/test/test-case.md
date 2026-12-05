@@ -706,7 +706,7 @@ El Development Case fija cuatro escenarios obligatorios en toda iteración de El
 
 **Entrada a la ejecución, comprobada.** El árbol que porta el incremento es el de `feature/E1-R005`, y su build informa `success` en la ejecución `47500120425` sobre el commit `d67ee1519b`. El árbol de `main` no sirve como evidencia de ejecución: contiene únicamente `Portal.Web` —sin los seis módulos de dominio y sin `tests/Portal.Tests`—, de modo que un verde sobre `main` no dice nada sobre el incremento. `iteration/E1` sigue sin recibir ninguna fusión, así que lo ejecutado es la rama candidata de `PR #1`.
 
-**Puntos de observación alcanzables hoy, y los que no.** Alcanzables: los contratos `INT-001` a `INT-012`, la cola de reintento como unidad con enviador y reloj inyectables, el almacén en proceso, la proyección del directorio con el adaptador LDAP separado del protocolo (`FiltroLdap`, `MapeoDeEntradas`), la resolución de existencia de empleado previa a las dos escrituras auditadas y la derivación del nivel desde los claims del principal validado. No alcanzables: la medición en navegador, la lectura en pantalla de los estados vacíos, PostgreSQL 18 —sustituido por el almacén en proceso, y `CON-008` impide que la CI ejecute migraciones— y la persona real.
+**Puntos de observación alcanzables hoy, y los que no.** Alcanzables: los contratos `INT-001` a `INT-012`, la cola de reintento como unidad con enviador y reloj inyectables, el almacén en proceso, la proyección del directorio con el adaptador LDAP separado del protocolo (`FiltroLdap`, `MapeoDeEntradas`), la resolución de existencia de empleado previa a las dos escrituras auditadas, la derivación del nivel desde los claims del principal validado, y el par vista-hoja de estilo por comparación estática. No alcanzables: la medición en navegador, la lectura en pantalla de los estados vacíos, PostgreSQL 18 —sustituido por el almacén en proceso, y `CON-008` impide que la CI ejecute migraciones— y la persona real.
 
 ```plantuml
 @startuml
@@ -726,17 +726,28 @@ if (existe un metodo de prueba que ejerza la costura del caso?) then (si)
     :Fail, con su reproduccion y su issue;
   endif
 else (no)
-  if (falta la pieza que el caso nombra?) then (si)
-    :Blocked, nombrando la pieza y su dueno;
+  if (la costura se puede comprobar sin ejecucion\ny el defecto consta en el arbol?) then (si)
+    :Fail sobre el hecho observado, nombrando la\nclave del hallazgo y sin contarlo como escenario;
+    note right
+      TC-067 y TC-069: el desenlace es
+      determinista y su reproduccion esta
+      descrita. Un defecto diagnosticado y sin
+      prueba es Fail con dueno, no Pass por
+      lectura.
+    end note
   else (no)
-    :Disenado sin veredicto;
+    if (falta la pieza que el caso nombra?) then (si)
+      :Blocked, nombrando la pieza y su dueno;
+    else (no)
+      :Disenado sin veredicto;
+    endif
   endif
 endif
 :Registrar el veredicto junto al caso;
 :Cotejar los recuentos con el catalogo y con el grafo;
 stop
 
-note right
+note bottom
   La costura que decide un veredicto es la que
   existe en produccion. Un caso que atraviesa una
   costura distinta de la real pasa sin significar
@@ -750,7 +761,7 @@ end note
 | Veredicto | Cuenta | Casos |
 |---|---|---|
 | Pass | 31 | TC-001, TC-002, TC-004 a TC-009, TC-011, TC-012, TC-013, TC-016, TC-017, TC-020, TC-023, TC-024, TC-025, TC-026, TC-044, TC-045, TC-047 a TC-052, TC-057, TC-060, TC-065, TC-066, TC-068 |
-| Fail | 1 | TC-067 |
+| Fail | 2 | TC-067, TC-069 |
 | Blocked | 30 | TC-003, TC-010, TC-014, TC-015, TC-018, TC-019, TC-021, TC-022, TC-027, TC-028 a TC-043, TC-046, TC-053, TC-054, TC-055, TC-056 |
 | Diseñado sin veredicto | 6 | TC-058, TC-059, TC-061, TC-062, TC-063, TC-064 |
 
@@ -794,7 +805,7 @@ end note
 
 **El par `TC-060` y `TC-065` cierra el canal de identidad por sus dos defensas.** La primera defiende el valor del claim y la segunda la procedencia del token; un token ajeno con el claim correcto superaba la primera y no la segunda, y hoy las dos pasan con prueba propia. `TC-057` sigue siendo la tercera, sobre el origen del nivel.
 
-#### El caso que falla, y por qué la pantalla no lo delata
+#### Los dos casos que fallan, y por qué la pantalla no los delata
 
 ```plantuml
 @startuml
@@ -844,8 +855,9 @@ end note
 | TC | Falla observada | Reproducción | Dueño del defecto |
 |---|---|---|---|
 | TC-067 | El POST por `fetch` no lleva `__RequestVerificationToken`; el manejador responde 400 y la cola lo repite hasta agotar el techo, de modo que el empleado recibe el desenlace que `CON-022` reserva a un corte de red para un fichaje que el servidor nunca miró | Página de fichaje servida por el manejador real: se envía el cuerpo tal como lo arma el script y se lee el código de estado y el recuento de marcas | `Implementation Model#F14` · `Issue #15` |
+| TC-069 | `Correccion.cshtml` declara `class="boton-primario"` y `portal.css` define `.btn`, `.btn-primary`, `.btn-ghost`, `.btn-in` y `.btn-out`: ningún selector resuelve, el botón de la corrección de RRHH cae en el estilo nativo del navegador y pierde el `min-height: 40px` de `SS-U-15` y el color de marca que `CON-019` obliga a implementar | Se recorren los valores del atributo `class` de cada vista y se resuelven contra los selectores de la hoja; el fallo se nombra por vista | `Implementation Model#F15` |
 
-**`TC-067` se declara Fail sobre el hecho observado en el árbol, y no se cuenta como ejecución de escenario.** El mecanismo está comprobado en el fichero: el cuerpo del `fetch` se compone con `tipo`, `instantePulsado` y `clave`, el formulario declara `asp-page-handler` y su envío se neutraliza con `preventDefault()`, y el manejador no desactiva la comprobación. El desenlace es determinista y su reproducción está descrita; lo que falta es la prueba que lo recorra, y esa prueba es la mitad de la acción que cierra el defecto. Un caso con el defecto diagnosticado y sin prueba es Fail con dueño, no Pass por lectura.
+**`TC-067` y `TC-069` se declaran Fail sobre el hecho observado en el árbol, y no se cuentan como ejecución de escenario.** En los dos el mecanismo está comprobado en los ficheros y el desenlace es determinista. Lo que falta en `TC-067` es la prueba que recorra el manejador, y esa prueba es la mitad de la acción que cierra el defecto. `TC-069` no necesita ningún dato nuevo: su comprobación es una comparación entre dos ficheros del árbol, de modo que puede ejecutarse en la CI como propiedad sin navegador y sin fixture.
 
 #### Por qué `TC-025` pasa en esta pasada
 
@@ -857,11 +869,13 @@ El caso se sostiene en una ejecución, no en una lectura: `Corregir_a_quien_no_e
 
 #### Lo que la ejecución deja sin verificar
 
-**`AC-005` tiene sus cuatro propiedades ejercidas y le falta la quinta forma del fallo, y ahora le falta además el camino que las transporta.** No se pierde, conserva la hora del clic, no se duplica con la misma clave y respeta el techo. Lo que sigue sin ejercerse es la pulsación que sobrevive a una **recarga del navegador** —`TC-061`— y el camino completo desde la página hasta el manejador, que es `TC-067` y hoy falla.
+**`AC-005` tiene sus cuatro propiedades ejercidas y le falta la quinta forma del fallo, y le falta además el camino que las transporta.** No se pierde, conserva la hora del clic, no se duplica con la misma clave y respeta el techo. Lo que sigue sin ejercerse es la pulsación que sobrevive a una **recarga del navegador** —`TC-061`— y el camino completo desde la página hasta el manejador, que es `TC-067` y hoy falla.
 
 **`NFR-001` sigue sin medirse.** Ni la carga de página ni la operación de fichar. `TC-003` y `TC-010` requieren navegador y red de referencia. Una cifra aquí sería inventada.
 
 **`AC-001`, `AC-002`, `AC-003` y `AC-004` no se declaran cumplidos.** `TC-055` está Blocked por reclutamiento; `TC-036` y los casos de noticias están Blocked; `TC-021` necesita un participante y una medición; y `TC-067` impide hoy que `AC-001` se cumpla desde el navegador aunque `TC-001` pase en el dominio. `AC-002` y la adopción de `AC-004` pertenecen además a Construction y a la población real.
+
+**`SS-U-15` no puede declararse implementada en todo el portal mientras `TC-069` siga en rojo.** Tres de sus cuatro propiedades —contraste, foco visible y operación por teclado— se observan en la pantalla que se esté mirando; la cuarta, los objetivos de al menos 40 px, vive en las reglas de la hoja y se pierde en la vista que no las resuelve. Una vista basta para que la propiedad no se cumpla en el portal.
 
 **Ningún criterio de aceptación se declara verificado.** Este documento declara qué caso lo ejerce, con qué evidencia y en qué estado, no un veredicto sobre el criterio.
 
