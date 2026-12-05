@@ -6,6 +6,9 @@ namespace Portal.Tests;
 // ===========================================================================
 // CR #6 — la acotacion por dueno se comprueba en el dominio (SS-F-02).
 // CR #7 — asignar categoria a quien no esta en AD se rechaza (TC-052).
+//
+// El dia cruza como DiaPresentable (ADR-008): el estado y el boton que estas
+// pruebas observan son los rendidos, que es lo que la capa visual recibe.
 // ===========================================================================
 
 /// <summary>
@@ -50,7 +53,8 @@ public sealed class AcotacionPorDuenoTests
 
         var dia = await a.Fichajes.EstadoDelDiaAsync(IdDeAd.Desde("emp-001"));
 
-        Assert.Equal(EstadoDelDia.SinMarcas, dia.Estado);
+        Assert.Equal("Sin fichajes", dia.Estado);
+        Assert.Equal("Entrada", dia.TipoDeBoton);
     }
 
     [Fact]
