@@ -1814,94 +1814,56 @@ end note
 **La condición de avance desde esta lente.** Es una sola y ya se cumple: que Business Modeling permanezca inactiva mientras ninguna familia de negocio tenga consumidor, y que las reglas de negocio sigan viviendo en la Supplementary Specification con identificador y origen. Si en Construction alguna familia de negocio apareciera con un destino esperándola, la clasificación §4 sería el defecto y no la ausencia del artefacto.
 
 ### Management Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-**Veredicto: No-Go.** El hito de Arquitectura del Ciclo de Vida no se alcanza. El criterio que define la fase —la arquitectura ejecutándose contra los sustitutos y sosteniendo los tres casos de uso arquitectónicamente significativos— no se cumple: cero escenarios de producto ejercidos, y tres de las cuatro piezas del arnés de prueba sin existir en el árbol integrado.
+**Disposición de esta lente: No-Go — la arquitectura del ciclo de vida no se acepta en esta iteración.**
 
-**Sanción del stakeholder: REFUSED.** La fase no avanza a Construction.
-
-```plantuml
-@startuml
-title Estado de la puerta de LCA y la transicion unica que puede abrirla
-
-hide empty description
-skinparam shadowing false
-skinparam noteBackgroundColor #FFFBE6
-skinparam state {
-  BackgroundColor #F5F5F5
-  BorderColor #666666
-}
-
-[*] --> LedgerCerrado : Elaboration It-1 cierra con nueve Major y diez Minor
-LedgerCerrado : la tarea del ledger es trabajo obligatorio de It-2
-LedgerCerrado --> ContratoBajado : el Design Model recibe el contrato de ADR-008
-ContratoBajado --> CodigoCorregido : las siete CR y los tres Major de codigo
-CodigoCorregido --> ArnesEnPie : proyecto de prueba, emisor OIDC y directorio
-ArnesEnPie --> IncrementoIntegrado : PR 1 aprobado y fusionado en iteration/E1
-IncrementoIntegrado --> PruebaEjecutada : la prueba corre y su resultado consta
-PruebaEjecutada --> LCASancionado : el stakeholder sanciona con el ledger cerrado
-LCASancionado --> [*]
-
-ArnesEnPie --> PruebaBloqueada : alguna pieza no se levanta
-PruebaBloqueada : se declara bloqueada y se escala en el mismo turno
-PruebaBloqueada --> OtraIteracion : nunca se sustituye por leer el codigo
-IncrementoIntegrado --> PruebaBloqueada : el arbol no compila
-PruebaEjecutada --> OtraIteracion : el resultado muestra defectos
-OtraIteracion : la fase necesita una iteracion que no tenia planificada
-OtraIteracion --> LedgerCerrado : el remedio es otra iteracion, nunca alcance recortado
-
-note right of PruebaBloqueada
-  Es el estado en el que esta iteracion se detuvo:
-  cero escenarios de producto y tres de las cuatro
-  piezas del arnes ausentes.
-end note
-
-note bottom of OtraIteracion
-  CON-009 y la concesion de riesgos de STK-001
-  prohiben pagar el retraso con alcance declarado.
-  El gasto de tokens no es el limite: lo es la
-  prueba ejecutada.
-end note
-@enduml
-```
-
-#### Los quince defectos abiertos, contados por fila del ledger
-
-El recuento se hace por fila y por lente, que es como el ledger numera, y no de memoria. Nueve Major y seis Minor, ningún Critical.
-
-| Lente | Major abiertos | Minor abiertos | Total |
-|---|---|---|---|
-| Reviewer | `Use-Case Model#F3`, `Design Model#F2`, `Design Model#F3`, `Implementation Model#F1` | `Software Architecture Document#F7`, `Iteration Plan#F3`, `Vision#F1` | 7 |
-| Business Reviewer | — | `Use-Case Model#F1` | 1 |
-| Management Reviewer | `Iteration Plan#F5` | `Risk List#F4` | 2 |
-| Code Reviewer | `Implementation Model#F5`, `#F10`, `#F11`, `#F12` | `Implementation Model#F13` | 5 |
-| **Total** | **9** | **6** | **15** |
-
-**Por qué el recuento se publica con su desglose.** Porque el hito no se sanciona sobre una cifra agregada sino sobre lo que cada fila dice, y una cifra sin desglose no se puede auditar. El recuento que esta lente llevó dentro de la pregunta al stakeholder fue menor que el del ledger —enunciaba seis Major y cinco Minor—, y esta tabla es la cifra correcta: la sanción se negó de todos modos, de modo que la respuesta no depende de la diferencia, y la diferencia se declara aquí en lugar de corregirse en silencio.
-
-#### El hito, en una fila
-
-| Concepto | Determinación |
+| Campo | Valor |
 |---|---|
-| Veredicto de esta lente | **No-Go** |
-| Sanción del stakeholder | **REFUSED** — la fase no avanza |
-| Criterios de LCA cumplidos | 3 sostenidos —LCA-4, LCA-5 y LCA-6— de 6 |
-| Criterios de LCA incumplidos | 2 —LCA-1 y LCA-2—, más LCA-3 pendiente de la cola humana de CON-015 |
-| Hallazgos de esta lente | `Iteration Plan#F5` Major y `Risk List#F4` Minor, los dos con dueño y condición de cierre |
-| Hallazgos abiertos del hito | 9 Major y 6 Minor; ningún Critical |
-| Hallazgos cerrados por esta lente | 3, todos de la iteración anterior, verificados contra el contenido persistido |
-| Alcance declarado movido | Cero líneas en cinco iteraciones |
-| Gasto | Desvío de It-1 y pronóstico de It-2 aceptados por el stakeholder en esta revisión |
-| Qué abre la puerta | La prueba de arquitectura ejecutada y su resultado constando, con el ledger cerrado — no una corrección documental |
-| Qué no la abre | Sancionar por presión de calendario, declarar el hito con la prueba bloqueada, o pagar el retraso con alcance declarado |
+| Artefactos revisados | 12 — Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Design Model, Test Case, Test Evaluation Summary, Change Request, Iteration Assessment |
+| Criterios de gestión evaluados | 7, de los cuales 5 pasan y 2 fallan (`G-3` el criterio de salida mide el hecho de la fase; `G-6` el ledger coincide con sus registros) |
+| Criterios de salida de LCA | 4 sostenidos, 1 pendiente de una decisión que no es del equipo, **1 no cumplido** — el que define la fase |
+| Defectos registrados en esta pasada | 2 — `Iteration Plan#F6` (Major) y `Risk List#F5` (Minor) |
+| Claves previas de esta lente cerradas | 2 — `Risk List#F4`, `Iteration Plan#F5` |
+| Claves de esta lente que quedan abiertas | 2 — `Iteration Plan#F6` (Major, rework), `Risk List#F5` (Minor, se corrige en el turno de su dueño) |
+| Veredicto | **No-Go** |
+| Hito | LCA — **no alcanzado**. Este bloque no declara cerrado ningún hito ni ninguna fase |
 
-**Lo que el proyecto tiene a su favor, y esta lente lo registra porque un No-Go no es un informe de fracaso.** El alcance declarado no se ha movido una línea en cinco iteraciones. Los doce requisitos declarados tienen elemento que los realiza. Los diez casos de uso están especificados sin añadir alcance, y FR-011 y FR-012 están confirmados por el stakeholder. R006 y R007 se retiraron con la sección que eliminó su causa. El Design Model fija las dos formas de auditoría sin campos opcionales y el instante en dos puntos de conversión. El Test Evaluation Summary se negó a compensar la ausencia de ejecución con una cifra, que es el defecto que un informe de esta fase comete por defecto. Y el rework del código cerró siete de las doce claves de la lente de código en una sola pasada.
+**Stakeholder confirmation: CONFIRMED** — el Iteration Plan de Elaboración iteración 3 queda aceptado por el stakeholder en su alcance, en su plan fino de quince ítems y en su reparto de agentes.
 
-**Lo que impide sancionar.** Que ese trabajo, todo él real, no ha cruzado la frontera que define la fase: nada de lo construido se ha ejecutado contra el producto. Los tres ítems que fallaron en It-1 —el arnés, la prueba y la etiqueta— son una cadena, y esta iteración ha vuelto a detenerse en el primer eslabón. La causa está localizada y su remedio también: el arnés deja de colgar de la puerta de código —corre en paralelo, ítem 2 del plan— y la prueba no se puede sustituir por una lectura del código. Lo que no puede repetirse es presentar la sanción sobre una prueba bloqueada.
+**Stakeholder sanction: REFUSED** — no se concede el avance más allá del hito de Arquitectura del Ciclo de Vida. La fase no pasa a Construction.
 
-**La orden vigente del stakeholder, en sus palabras.** El gasto de tokens es ilimitado; hay que corregir todos los hallazgos y cerrar las issues abiertas que ya estén solucionadas. Esta lente registra la orden sin ampliarla y sin convertirla en condición nueva: se cumple releyendo el contenido corregido y el PR fusionado, no leyendo el texto de un cierre.
+**Stakeholder acceptance:** el stakeholder confirmó el plan y negó la sanción de avance; su orden fue corregir los Major y cerrarlos, y no avanzar a Construction con ningún hallazgo abierto, y fijó que la vía para consultarle es un cuestionario. Se registra en sus palabras y sin ampliarla: no se le atribuye condición, severidad ni prioridad que no enunciara.
+
+#### Por qué No-Go y no Go condicional
+
+Tres razones, y ninguna es de calendario.
+
+1. **El criterio que define la fase no se cumple, y no es un defecto documental.** Elaboration existe para convertir una arquitectura escrita en una arquitectura probada. Cero escenarios de producto ejercidos significa que la fase ha producido una propuesta durante tres iteraciones consecutivas, y ninguna corrección de documento cambia ese hecho: sólo ejecutar lo cambia.
+2. **La causa se ha repetido y el plan conserva una de sus dos formas.** El eslabón que falla es la integración, y el criterio E2 de este plan todavía comprueba el orden de las piezas que la fase ya refutó — es `Iteration Plan#F6`, el Major de esta lente. Sancionar ahora sería sancionar sobre un criterio que se puede declarar cumplido sin que el hecho ocurra.
+3. **El stakeholder negó la sanción con el veredicto y los siete Major dentro de la pregunta.** La negativa no es una consecuencia del veredicto: es su propia decisión, ya emitida, y esta lente no la reinterpreta.
+
+#### Condiciones que un Go posterior exigiría, y que hoy no se cumplen
+
+No son condiciones nuevas impuestas al equipo: son los criterios de salida de LCA que el plan ya declara, con el estado que esta revisión les da.
+
+| Condición | Estado hoy | Qué la cumpliría |
+|---|---|---|
+| La arquitectura se ejecuta y sostiene UC-001, UC-003 y UC-009 | No cumplida — cero escenarios | La prueba de arquitectura ejecutada sobre la rama de integración fusionada, con las cuatro propiedades de AC-005 medidas por separado |
+| Los riesgos Significant aceptados se ejercen sin declararlos retirados | No cumplida — ninguno ejercido | R001 con huecos de puesto y extensión, R004 con los valores en configuración, R005 con reloj de cliente desviado, R003 acotado en el Risk List |
+| Ningún Major abierto al solicitar la sanción | No cumplida — siete | El cierre de las siete claves por su lente emisora, verificado contra el contenido persistido |
+
+#### Lo que esta lente no hace con el veredicto
+
+- **No lo convierte en una orden de alcance.** Ninguna de las nueve acciones toca una línea de `FR`, `NFR`, `CON`, `AC` o `BG`. Es la condición que la concesión de riesgos de STK-001 pone al tratamiento, y se cumple sin excepción.
+- **No recorta ni aplaza alcance para que el hito cierre.** El recurso de este proyecto ante un retraso es otra iteración, nunca un alcance recortado y nunca un tope de gasto (CON-009).
+- **No registra como defecto la ausencia de una aceptación.** La conformidad del plan y la sanción del avance se obtuvieron preguntando al stakeholder en esta revisión, y sus respuestas son el registro.
+- **No declara el hito.** El veredicto consolidado es del ReviewCoordinator; éste es el de una lente y consta con su razón para que la consolidación lo lea.
+- **No reabre la pregunta fuera de ciclo sobre el día sin salida.** Sigue fuera por decisión del stakeholder, no la resuelve ningún artefacto y esta lente no la eleva a Change Request.
+
+**Un artefacto limpio desde una lente no compensa un criterio de fase incumplido.** Los cuatro criterios de LCA que se sostienen —los diez casos de uso especificados contra doce requisitos sin una línea añadida, las dos formas de auditoría, la credibilidad del plan de Construction y el gasto aceptado por el stakeholder— no se pierden si la fase itera, y no bastan para sancionarla.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I2 -->
