@@ -33,7 +33,7 @@ Las clases de análisis de los diez casos de uso, en tres estereotipos: `<<bound
 
 ```plantuml
 @startuml
-title Clases de analisis de frontera y control - quien inicia, quien ejecuta y quien guarda el nivel de permiso (Elaboration It-1)
+title Clases de analisis de frontera y control - quien inicia, quien ejecuta y quien entrega el dia ya rendido (ADR-008)
 hide empty members
 skinparam shadowing false
 skinparam packageStyle rectangle
@@ -46,10 +46,10 @@ package "«boundary» COMP-001 Portal Web - Razor Pages (CON-002)" {
     + botonDelDia() : Entrada / Salida / ninguno
     + confirmar(instante) : void
     + destacada() : Noticia o ninguna
-    + historicoDelMes() : DiaDeFichaje[]
+    + historicoDelMes() : dia presentable[]
   }
   class "ACL-002\nPantallaFichajes" as B2 <<boundary>> {
-    + historico(empleado, periodo) : DiaDeFichaje[]
+    + historico(empleado, periodo) : dia presentable[]
     + formularioDeCorreccion(dia) : void
     + accionExportar(periodo) : flujo CSV
   }
@@ -77,9 +77,9 @@ package "«boundary» COMP-001 Portal Web - Razor Pages (CON-002)" {
 package "«control» uno por subsistema de dominio" {
   class "ACL-007\nControlDeFichajes" as C7 <<control>> {
     subsistema : COMP-004
-    + estadoDelDia(idAD) : DiaDeFichaje
+    + estadoDelDia(idAD) : dia presentable
     + fichar(idAD, tipo, instante, clave) : MarcaDeFichaje
-    + mesEnCurso(idAD) : DiaDeFichaje[]
+    + mesEnCurso(idAD) : dia presentable[]
     + corregir(idAD, marca, valor, motivo) : void
     + exportarMes(periodo) : flujo CSV
   }
@@ -141,6 +141,15 @@ note bottom of C7
   lo hace en una transaccion (SS-R-08, ADR-004).
 end note
 
+note bottom of B1
+  La frontera no compone el dia ni decide el boton:
+  ACL-007 le entrega fecha, entrada, salida, estado y el
+  boton con su texto ya resueltos (ADR-008, SS-U-06).
+  En diseno ese valor es DiaPresentable, declarado en
+  Portal.Contracts, y ningun tipo de Portal.Clockings
+  aparece en la firma que lo transporta.
+end note
+
 note right of C10
   Dos operaciones y no una con parametros opcionales:
   es la firma lo que impide que valor anterior y motivo
@@ -171,6 +180,10 @@ end note
 | ACL-011 GuardaDeIdentidad | COMP-002 | Los diez | Un solo punto valida el token y deriva el nivel; ningún otro lee un claim (regla de dependencia 3, R004) |
 
 **`ACL-001` y no dos pantallas de fichaje.** El botón único y su texto salen del estado del día que sirve `ACL-007` al renderizar (SS-U-06): una segunda frontera dejaría el estado del día en dos sitios y la pantalla podría contradecir al servidor. `ACL-002` existe aparte porque la corrección de un fichaje ajeno es la única escritura sobre el fichaje de otra persona, con motivo obligatorio y nivel «RRHH» (UC-009).
+
+**Las tres operaciones de lectura de `ACL-007` devuelven el día ya rendido, y la frontera no lo recompone.** `estadoDelDia`, `mesEnCurso` e `historico` entregan la fecha, la entrada, la salida, el estado y el botón con su texto y su clase resueltos (ADR-008). En diseño ese valor es `DiaPresentable`, declarado en `Portal.Contracts`: el día de una sola pulsación y el de un histórico son el mismo tipo, así que `ACL-001` y `ACL-002` no tienen un segundo camino para componer uno y `SS-U-06` se verifica sobre el render y no sobre la intención. Un `ACL-007` que devolviera instantes crudos dejaría la decisión del botón en la frontera, que es donde la arquitectura la prohíbe.
+
+**`ACL-013` describe el día como concepto, y su detalle de diseño son dos tipos.** En análisis, `DiaDeFichaje` es «un día con sus marcas, su estado y su botón». En diseño, ese concepto se parte en `DiaDeFichaje` —el intermedio privado de `COMP-004`— y `DiaPresentable` —el tipo de `Portal.Contracts` que cruza la frontera—. Ninguna clase de análisis gana ni pierde correspondencia por ese corte: lo que cambia es qué tipo cruza, no la estructura.
 
 ### Clases de entidad
 
