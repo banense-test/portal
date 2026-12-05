@@ -1,9 +1,9 @@
 ## Document Control
 - **Phase:** Elaboration
-- **Status:** Baseline de Elaboration iteración 1 — sin cambio de alcance; la declaración de cobertura se actualiza porque los diez casos de uso quedan especificados
+- **Status:** Baseline de Elaboración iteración 3 — sin cambio de alcance
 - **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito
-- **Alcance de esta iteración:** ninguna necesidad, característica, restricción ni exclusión cambia. Los 12 requisitos declarados siguen siendo los mismos y las cinco restricciones de negocio siguen citadas con su identificador. Lo que se actualiza es lo que la sección Features afirma sobre el estado de los casos de uso que realizan cada capacidad.
-- **Sin trabajo de defecto:** la revisión del hito LCO no registró ningún hallazgo sobre este documento, y esta iteración no lo reabre más allá de la declaración de cobertura.
+- **Alcance de esta iteración:** ninguna necesidad, característica, restricción ni exclusión cambia. Los 12 requisitos declarados siguen siendo los mismos y las cinco restricciones de negocio siguen citadas con su identificador. El contenido de este documento no se ha modificado: ninguna revisión de hito de Elaboración ha registrado un hallazgo sobre él, y su única corrección desde Inception fue de control de versión
+
 ## Problem Statement
 
 | | |
