@@ -1,0 +1,212 @@
+@page
+@model Portal.Web.Pages.FichajesModel
+@{
+    ViewData["Title"] = "Fichaje";
+}
+
+<h1 class="page">Tu fichaje de hoy</h1>
+<p class="sub">La hora que se registra es la del boton que pulsas.</p>
+
+<section class="card" aria-labelledby="titulo-fichaje">
+    <div class="hd">
+        <h2 id="titulo-fichaje">Hoy</h2>
+        <span class="status present"><span class="dot"></span>@Model.Dia.Estado</span>
+    </div>
+    <div class="bd">
+        @if (!string.IsNullOrEmpty(Model.Confirmacion))
+        {
+            @* La confirmacion se dibuja EN LA TARJETA donde se pulso, no en un aviso
+               flotante: un mensaje que desaparece deja al empleado sin saber si quedo
+               registrado, y eso es lo que AC-001 prohibe por la via de la duda. *@
+            <p class="confirmacion" role="status">@Model.Confirmacion</p>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.Aviso))
+        {
+            <p class="aviso" role="alert">@Model.Aviso</p>
+        }
+
+        @if (Model.Dia.TipoDeBoton is { } tipo)
+        {
+            @* UN boton y no dos. El texto y el color los decide el servidor al
+               componer el dia (SS-U-06): si el script pudiera cambiarlo, el actor
+               tendria dos verdades sobre su propio estado. *@
+            <form method="post" asp-page-handler="Fichar" id="formulario-fichaje" data-tipo="@tipo">
+                <input type="hidden" name="tipo" value="@tipo" />
+                <input type="hidden" name="instantePulsado" id="instante-pulsado" />
+                <input type="hidden" name="clave" id="clave-idempotencia" />
+                <button type="submit" class="@Model.Dia.ClaseDelBoton">@Model.Dia.TextoDelBoton</button>
+            </form>
+
+            <p class="estado-reintento" id="estado-reintento" role="status" hidden></p>
+        }
+        else
+        {
+            <p class="estado-vacio">Tu jornada de hoy esta registrada: entrada y salida.</p>
+        }
+    </div>
+</section>
+
+<section class="section" aria-labelledby="titulo-historico">
+    <h3 id="titulo-historico">Tu mes en curso</h3>
+
+    <div class="card">
+        @if (Model.Filas.Count == 0)
+        {
+            <div class="bd">
+                @* Estado vacio por ausencia real: ofrece cambiar el criterio, no
+                   reintentar. Fusionarlo con el de red caida hace fallar AC-003 por
+                   una razon que no esta en la pantalla (SS-U-13). *@
+                <p class="estado-vacio">Todavia no tienes fichajes este mes. Pulsa el boton de arriba para registrar el primero.</p>
+            </div>
+        }
+        else
+        {
+            <div class="bd sin-relleno">
+                <table>
+                    <thead>
+                        <tr><th>Dia</th><th>Entrada</th><th>Salida</th><th>Estado</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var fila in Model.Filas)
+                        {
+                            <tr>
+                                <td>@fila.Fecha.ToString("dd/MM/yyyy")</td>
+                                <td>@fila.Entrada</td>
+                                <td>@fila.Salida</td>
+                                <td><span class="tag ok">@fila.Estado</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>
+
+@* El unico script de pagina del portal (CON-002, FR-011).
+
+   Sella el instante y la clave ANTES del POST, de modo que lo que se registra es
+   la hora del clic y no la de recepcion (CON-021). Guarda la pulsacion en
+   localStorage con su caducidad y reintenta el MISMO par hasta cinco minutos;
+   despues cesa y remite a RRHH sin rellenar el hueco por su cuenta (CON-022).
+
+   La logica de la ventana y de la idempotencia vive en CLS-008
+   (src/Portal.Web/ReintentoDeFichaje.cs) y esta probada alli. Este bloque es su
+   conductor en el navegador y no decide nada por su cuenta. No copia nada mas:
+   sin PWA, sin service worker, sin cache del directorio ni de las noticias
+   (FR-012). *@
+<script>
+(function () {
+    'use strict';
+
+    var CLAVE_ALMACEN = 'portal.fichaje.pendiente';
+    var TECHO_MS = 5 * 60 * 1000;
+    var INTERVALO_MS = 5000;
+
+    var formulario = document.getElementById('formulario-fichaje');
+    if (!formulario) { return; }
+
+    var campoInstante = document.getElementById('instante-pulsado');
+    var campoClave = document.getElementById('clave-idempotencia');
+    var estado = document.getElementById('estado-reintento');
+    var reintentando = false;
+
+    function nuevoGuid() {
+        if (window.crypto && window.crypto.randomUUID) { return window.crypto.randomUUID(); }
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+            var r = Math.random() * 16 | 0;
+            var v = c === 'x' ? r : (r & 0x3 | 0x8);
+            return v.toString(16);
+        });
+    }
+
+    function guardar(pulsacion) {
+        try { window.localStorage.setItem(CLAVE_ALMACEN, JSON.stringify(pulsacion)); } catch (e) { }
+    }
+
+    function leer() {
+        try { return JSON.parse(window.localStorage.getItem(CLAVE_ALMACEN) || 'null'); } catch (e) { return null; }
+    }
+
+    function borrar() {
+        try { window.localStorage.removeItem(CLAVE_ALMACEN); } catch (e) { }
+    }
+
+    function enviar(pulsacion) {
+        var cuerpo = new URLSearchParams();
+        cuerpo.set('tipo', pulsacion.tipo);
+        cuerpo.set('instantePulsado', pulsacion.instante);
+        cuerpo.set('clave', pulsacion.clave);
+
+        return fetch(window.location.pathname + '?handler=Fichar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: cuerpo.toString(),
+            credentials: 'same-origin'
+        }).then(function (r) { return r.ok; }).catch(function () { return false; });
+    }
+
+    function reintentar(pulsacion) {
+        reintentando = true;
+        estado.hidden = false;
+
+        function intento() {
+            if (Date.now() >= pulsacion.caduca) {
+                borrar();
+                estado.textContent = 'No se pudo registrar el fichaje. Comunicaselo a RRHH.';
+                reintentando = false;
+                return;
+            }
+
+            estado.textContent = 'Sin conexion. Reintentando el fichaje...';
+
+            enviar(pulsacion).then(function (ok) {
+                if (ok) {
+                    borrar();
+                    window.location.reload();
+                } else {
+                    window.setTimeout(intento, INTERVALO_MS);
+                }
+            });
+        }
+
+        intento();
+    }
+
+    // Una pulsacion que sobrevivio a una recarga sigue pendiente: se reanuda con
+    // SU instante original, y recargar no alarga el plazo.
+    var pendiente = leer();
+    if (pendiente && Date.now() < pendiente.caduca) {
+        reintentar(pendiente);
+    } else if (pendiente) {
+        borrar();
+    }
+
+    formulario.addEventListener('submit', function (evento) {
+        if (reintentando) { evento.preventDefault(); return; }
+
+        var pulsacion = {
+            tipo: formulario.getAttribute('data-tipo'),
+            instante: new Date().toISOString(),
+            clave: nuevoGuid(),
+            caduca: Date.now() + TECHO_MS
+        };
+
+        campoInstante.value = pulsacion.instante;
+        campoClave.value = pulsacion.clave;
+        guardar(pulsacion);
+
+        evento.preventDefault();
+
+        enviar(pulsacion).then(function (ok) {
+            if (ok) {
+                borrar();
+                window.location.reload();
+            } else {
+                reintentar(pulsacion);
+            }
+        });
+    });
+})();
+</script>

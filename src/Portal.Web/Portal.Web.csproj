@@ -2,8 +2,15 @@
 
   <!--
     COMP-001 Portal Web — .NET 10 y Razor Pages (CON-001, CON-002).
-    Sin paquete de terceros: el stakeholder no declaro ninguna biblioteca y la SAD
-    difiere la eleccion del paquete a Elaboration, contra la politica de versiones.
+
+    La unica capa que conoce Razor, el diseno a medida y el script de la cola de
+    reintento. Ningun modulo de dominio la referencia: es la regla 1 de la vista
+    de implementacion del SAD, y el grafo de proyectos la impone.
+
+    Depende de Portal.Contracts, que es donde usa las interfaces, y de los seis
+    modulos restantes SOLO como raiz de composicion en Program.cs. Ninguna otra
+    linea de esta capa usa un tipo de otro modulo: no ve la base, no lee un claim
+    y no nombra un atributo de AD.
   -->
 
   <PropertyGroup>
@@ -14,5 +21,15 @@
     <AssemblyName>Portal.Web</AssemblyName>
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Portal.Contracts\Portal.Contracts.csproj" />
+    <ProjectReference Include="..\Portal.Persistence\Portal.Persistence.csproj" />
+    <ProjectReference Include="..\Portal.Audit\Portal.Audit.csproj" />
+    <ProjectReference Include="..\Portal.Clockings\Portal.Clockings.csproj" />
+    <ProjectReference Include="..\Portal.Directory\Portal.Directory.csproj" />
+    <ProjectReference Include="..\Portal.Identity\Portal.Identity.csproj" />
+    <ProjectReference Include="..\Portal.News\Portal.News.csproj" />
+  </ItemGroup>
 
 </Project>

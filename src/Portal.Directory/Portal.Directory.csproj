@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Portal.Directory — COMP-003 Proyeccion del Directorio (INT-004, INT-011,
+    CLS-016 a CLS-021, CLS-047).
+
+    Es el UNICO modulo que nombra un atributo de AD y el unico que referencia el
+    paquete LDAP del sistema de registro (regla 3 del SAD). Una divergencia entre
+    el directorio sustituto y el AD real se corrige en Ldap:AttributeMap y en
+    ningun otro sitio (R004, CON-014).
+
+    El dato del empleado se lee de AD bajo demanda y NUNCA se copia a la base del
+    portal: aqui no hay tabla de empleados, ni proceso de sincronizacion, ni
+    reconciliacion (CON-012, ADR-002).
+
+    System.DirectoryServices.Protocols 10.0.0 es el paquete que la arquitectura
+    ancla para este mecanismo; su linea mayor no se sube sin una peticion de
+    cambio que mueva CON-001 (CONTRIBUTING 4.1).
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Portal.Directory</RootNamespace>
+    <AssemblyName>Portal.Directory</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.DirectoryServices.Protocols" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Portal.Contracts\Portal.Contracts.csproj" />
+    <ProjectReference Include="..\Portal.Persistence\Portal.Persistence.csproj" />
+  </ItemGroup>
+
+</Project>

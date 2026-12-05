@@ -1,0 +1,47 @@
+@{
+    var titulo = ViewData["Title"] as string ?? "Portal del Empleado";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@titulo · Portal del Empleado</title>
+    <link rel="stylesheet" href="~/css/portal.css" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="container">
+            <div class="brand">
+                <span class="logo" aria-hidden="true">CC</span>
+                Portal del Empleado · Cuba Corp
+            </div>
+            <div class="userchip">
+                <span class="muted">Red corporativa</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="shell">
+            <nav class="nav" aria-label="Navegacion principal">
+                <a asp-page="/Index" class="@(Es("/Index") ? "active" : null)">Inicio</a>
+                <a asp-page="/Fichajes" class="@(Es("/Fichajes") ? "active" : null)">Fichaje</a>
+                <a asp-page="/Directorio" class="@(Es("/Directorio") ? "active" : null)">Directorio</a>
+                <div class="sep"></div>
+                <div class="role-tag">Administracion</div>
+                <a asp-page="/Correccion" class="@(Es("/Correccion") ? "active" : null)">Corregir fichaje</a>
+            </nav>
+
+            <main>
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+</body>
+</html>
+
+@functions {
+    private bool Es(string pagina) =>
+        string.Equals(ViewContext.RouteData.Values["page"] as string, pagina, StringComparison.OrdinalIgnoreCase);
+}

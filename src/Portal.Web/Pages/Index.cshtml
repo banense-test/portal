@@ -1,23 +1,20 @@
 @page
 @model Portal.Web.Pages.IndexModel
 @{
-    ViewData["Title"] = "Portal del Empleado";
+    ViewData["Title"] = "Inicio";
 }
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] — Cuba Corp</title>
-</head>
-<body>
-    <main>
-        <h1>Portal del Empleado</h1>
-        <p>
-            Esqueleto del proyecto. La capa visual implementa el diseno a medida de
-            <code>docs/inputs/employee-portal-design.html</code> (CON-019) y su texto
-            va en espanol (CON-023).
-        </p>
-    </main>
-</body>
-</html>
+
+<h1 class="page">Portal del Empleado</h1>
+<p class="sub">Fichaje, noticias y directorio de Cuba Corp.</p>
+
+<div class="card">
+    <div class="hd"><h2>Que puedes hacer</h2></div>
+    <div class="bd">
+        <p><a asp-page="/Fichajes">Fichar entrada o salida</a> y consultar tu mes en curso.</p>
+        <p><a asp-page="/Directorio">Buscar un companero</a> por nombre, departamento u oficina.</p>
+
+        @* Las secciones de noticias llegan en su iteracion (UC-002, UC-005 a UC-007):
+           el modulo COMP-005 y su clase de dominio ya existen, la capa visual no.
+           No se dibuja una entrada que lleve a una pagina que todavia no existe. *@
+    </div>
+</div>

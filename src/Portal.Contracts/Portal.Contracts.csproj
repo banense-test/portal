@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Portal.Contracts — las cinco interfaces de subsistema (INT-001 a INT-005) y
+    los tipos que cruzan una frontera.
+
+    Es la hoja del grafo de modulos de la vista de implementacion del SAD y no
+    depende de nada. Eso es lo que hace que la regla 5 —ningun modulo referencia
+    una clase concreta de otro— la imponga el compilador y no una revision.
+
+    Sin paquete de terceros (CON-001 basta: .NET 10).
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Portal.Contracts</RootNamespace>
+    <AssemblyName>Portal.Contracts</AssemblyName>
+  </PropertyGroup>
+
+</Project>

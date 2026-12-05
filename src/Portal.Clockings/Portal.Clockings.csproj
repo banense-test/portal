@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Portal.Clockings — COMP-004 Registro de Fichajes (INT-002, CLS-011 a CLS-015,
+    CLS-046).
+
+    Encapsula CON-021 y CON-022: nadie mas sabe que es un fichaje abierto ni
+    donde se sella el instante. Es la unica ruta con umbral de un segundo
+    (SS-P-02), y por eso FicharAsync no escribe auditoria: la marca es ya su
+    propio registro, con autor y hora del clic (SS-F-08, ADR-004).
+
+    Sin paquete de terceros: el instante sin ambiguedad lo resuelven
+    DateTimeOffset y TimeZoneInfo del runtime, y "anadir una biblioteca para los
+    cinco mecanismos que se resuelven sin una" es un defecto de revision (4.1).
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Portal.Clockings</RootNamespace>
+    <AssemblyName>Portal.Clockings</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Portal.Contracts\Portal.Contracts.csproj" />
+    <ProjectReference Include="..\Portal.Persistence\Portal.Persistence.csproj" />
+  </ItemGroup>
+
+</Project>

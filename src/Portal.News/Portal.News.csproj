@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Portal.News — COMP-005 Gestion Editorial de Noticias (INT-003, CLS-022 a CLS-026).
+
+    El modulo existe con su clase de dominio porque la vista de implementacion del
+    SAD le asigna un proyecto y porque el ciclo editorial de COMP-005 es el que
+    hace verificables ADR-006 (una sola bandera de destacado) y R006 (dos formas
+    de auditoria). No incluye pagina: la capa visual de UC-002 y UC-005 a UC-007
+    entra en Construction It-1 segun el Iteration Plan.
+
+    Depende de Portal.Contracts y Portal.Persistence y de ningun otro subsistema
+    de dominio (regla 5 y tabla de modulos del SAD).
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Portal.News</RootNamespace>
+    <AssemblyName>Portal.News</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Portal.Contracts\Portal.Contracts.csproj" />
+    <ProjectReference Include="..\Portal.Persistence\Portal.Persistence.csproj" />
+  </ItemGroup>
+
+</Project>
