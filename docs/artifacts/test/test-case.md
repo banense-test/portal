@@ -26,7 +26,7 @@
 
 ### Coverage Gaps
 
-**Ninguno. Las diez ideas de riesgo alto o medio que esta sección enumera tienen caso con arista `Tests`.**
+**Ninguno. Las once ideas de riesgo alto o medio que esta sección enumera tienen caso con arista `Tests`.**
 
 | Hueco que era | Caso que lo cierra | Requisito que ataca | Riesgo | Estado |
 |---|---|---|---|---|
@@ -40,6 +40,7 @@
 | Procedencia del token: uno válido emitido para otro cliente del realm | `TC-065` | CON-004, NFR-003 | Alto | Pass — `Issue #4` corregido |
 | La lectura del atributo en el directorio: del nombre de atributo de AD al campo de la ficha | `TC-066` | CON-006, CON-012, R001 | Alto | Pass |
 | Un POST reconstruido por script contra un formulario protegido por antifalsificación | `TC-067` | UC-001, AC-001, AC-005, CON-022 | Alto | Fail — `Implementation Model#F14`, `Issue #15` |
+| Una clase que la vista declara y que la hoja de estilo no define | `TC-069` | CON-019, SS-U-15 | Medio | Fail — `Implementation Model#F15` |
 
 **`TC-066` — la lectura de un atributo ausente devuelve vacío y no descarta a la persona.**
 
@@ -67,9 +68,62 @@
 | Punto de observación | `UI` y `BD`, contando marcas |
 | Dueño del defecto | `Implementation Model#F14` · `Issue #15` |
 
-**Lo que un caso no arregla.** De las diez, tres dependen de un guion sobre la capa visual —`TC-061`, `TC-063` y `TC-064`— y dos de la ruta de noticias sin guion —`TC-058` y `TC-062`. Acuñar el caso cierra el hueco de cobertura, no el de ejecución.
+**`TC-069` — la clase que la vista declara y que ningún selector de la hoja resuelve.**
 
-**Un caso nuevo puede abrir un hueco en vez de cerrarlo, y eso ocurrió con la costura del navegador.** La cobertura se contaba por caso de uso y por requisito, y la costura entre la página y su manejador no es ninguna de las dos cosas. Que la suite esté en verde con `Implementation Model#F14` dentro es la prueba de que una lista de ideas cerrada sobre los requisitos no ve una costura de integración. El criterio de enumeración de esta sección incluye ahora, por cada página que envía algo, un caso que atraviese su manejador.
+| Elemento del caso | Contenido |
+|---|---|
+| Precondición | Las vistas `.cshtml` del portal y `wwwroot/css/portal.css`, tal como están en el árbol |
+| Entrada | Cada valor del atributo `class` de cada vista, resuelto contra los selectores que la hoja define |
+| Resultado esperado | Todo valor de clase que una vista declara resuelve a un selector, o consta declarado inerte con su razón |
+| Criterio de paso | Ninguna vista declara una clase sin selector y sin declaración de inercia |
+| Criterio de fallo | Una vista declara una clase que la hoja no define: el control cae en el estilo nativo del navegador y pierde la propiedad que `SS-U-15` fija para esa regla |
+| Punto de observación | La hoja de estilo y las vistas, comparadas estáticamente — sin navegador, de modo que corre en la CI como propiedad |
+| Dueño del defecto | `Implementation Model#F15` |
+
+```plantuml
+@startuml
+title TC-069 - la clase que una vista referencia y el selector que la hoja define
+
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FDF6E3
+skinparam noteBackgroundColor #FFFBE6
+skinparam shadowing false
+
+start
+:Recorrer cada vista .cshtml del portal;
+:Extraer cada valor del atributo class;
+split
+  :Resolver el valor contra los selectores\nde wwwroot/css/portal.css;
+  if (el selector existe?) then (si)
+    :La vista hereda la regla\nde la hoja;
+  else (no)
+    :El control cae en el estilo nativo\ndel navegador;
+    note right
+      [OBSERVADO] Correccion.cshtml declara
+      class="boton-primario" y la hoja define
+      .btn, .btn-primary, .btn-ghost, .btn-in
+      y .btn-out. Ningun selector resuelve.
+      Implementation Model#F15.
+    end note
+    :La propiedad SS-U-15 que la regla\nlleva se pierde en esa vista;
+    :Fail del caso, con la vista nombrada;
+  endif
+split again
+  :Declarar inerte la clase que no tiene\nselector, con su razon;
+  note left
+    Una clase inerte declarada con su razon
+    no es defecto. Una que nadie declaro es
+    la que se pierde en silencio.
+  end note
+end split
+:Registrar el resultado por vista, no por portal;
+stop
+@enduml
+```
+
+**`TC-067` y `TC-069` son la misma falla de enumeración sobre dos juntas distintas.** Las dos ideas faltaban porque la lista se cerraba sobre requisitos y ninguna de las dos es un requisito: una es la junta entre una página y su manejador dentro de `COMP-001`, la otra la junta entre una vista y su hoja de estilo. Las dos se pierden en silencio —el portal se ve funcionar— y las dos se comprueban sin navegador.
+
+**Lo que un caso no arregla.** De las once, tres dependen de un guion sobre la capa visual —`TC-061`, `TC-063` y `TC-064`— y dos de la ruta de noticias sin guion —`TC-058` y `TC-062`. Acuñar el caso cierra el hueco de cobertura, no el de ejecución.
 
 ### Cobertura de ideas por requisito declarado
 
