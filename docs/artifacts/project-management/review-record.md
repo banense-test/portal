@@ -25,17 +25,15 @@
 - **Ledger de esta lente:** una sola clave anterior —`Development Case#F1`, Info, con evento de resolución de Inception iteración 4—; una clave nueva en esta pasada, `Use-Case Model#F1`, Minor
 
 ### Management Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-- **Phase:** Elaboración
-- **Status:** Revisión de hito LCA emitida por esta lente — veredicto **No-Go**; 0 Critical, 1 Major y 2 Minor nuevos de esta lente; la sanción de avance se niega y consta en «Resolutions and Actions»
-- **Milestone Target:** LCA — no alcanzado; cuatro de los seis criterios que el SAD declara se sostienen y el que define Elaboration no se cumple
-- **Iteración y ciclo:** Elaboración, iteración 1, ciclo 1
-- **Lente:** Management Reviewer — criterios de salida de fase, salud del proyecto en cuatro dimensiones, disciplina de riesgo y de plan
-- **Tipo de revisión:** Lifecycle Milestone Review (LCA). Dentro de él se sostienen el Project Planning Review y el PRA Review, que no se calendarizan como evento separado ni como ítem de trabajo de otro rol
-- **Hallazgos de esta lente en esta iteración:** 1 Major nuevo, 2 Minor nuevos; una clave propia anterior cerrada contra el contenido
+- **Revisión:** hito de Arquitectura del Ciclo de Vida (LCA), Elaboración iteración 2
+- **Veredicto de esta lente:** **No-Go** — el criterio que define la fase no se cumple
+- **SanciÃ³n del stakeholder:** **REFUSED** — la fase no avanza a Construction
+- **Criterios de LCA:** 2 no cumplidos, 1 pendiente de la cola humana, 3 sostenidos
+- **Defectos abiertos:** 0 Critical · 6 Major · 5 Minor
 
 ### Review Coordinator lens
 <!-- review: Elaboration I1 -->
