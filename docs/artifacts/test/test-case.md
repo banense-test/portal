@@ -7,104 +7,7 @@
 - **Cobertura:** los doce `FR-NNN`, los tres `NFR-NNN` y los cinco `AC-NNN` tienen caso con arista `Tests`; de las 23 `CON-NNN`, siete llevan arista —las seis con comportamiento observable más `CON-014`— y las dieciséis restantes no son materia de escenario. Ninguna idea de riesgo alto o medio queda sin caso
 - **Veredicto de la iteración:** el dominio y el borde de identidad se sostienen, y las dos rutas de escritura que se auditan quedan corregidas con prueba propia. No se sostienen las dos juntas que ninguna lista de requisitos enumera: la página de fichaje contra su manejador —`TC-067`, `Implementation Model#F14`, `Issue #15`— y la vista contra su hoja de estilo —`TC-069`, `Implementation Model#F15`—. Con la primera, `UC-001` y `AC-005` quedan fuera de alcance en el navegador
 ## Test Scope
-Los doce `FR-NNN`, los tres `NFR-NNN` y los cinco `AC-NNN` tienen al menos un `TC-NNN` con arista `Tests` hacia ellos, y siete de las `CON-NNN` —las seis que declaran comportamiento observable más `CON-014`— también. El diagrama separa cinco cosas: lo que tiene veredicto y pasa, lo que falla, lo que está bloqueado por una pieza, lo que está diseñado y sin intentar, y lo que se sostiene en contrato y no en escenario.
-
-```plantuml
-@startuml
-title Cobertura de requisitos declarados - todo requisito y todo criterio tiene caso, y donde esta cada uno
-
-hide empty members
-skinparam shadowing false
-skinparam classAttributeIconSize 0
-skinparam packageStyle rectangle
-skinparam classBackgroundColor #F5F5F5
-skinparam noteBackgroundColor #FFFBE6
-
-package "Pass - la falla perseguida se observo ausente" {
-  class "UC-001 Fichar\nTC-001 TC-002 TC-009 TC-011" as U1
-  class "AC-005 cola de reintento\nTC-004 TC-005 TC-006 TC-007 TC-008" as A5
-  class "UC-004 Consultar\nTC-012 TC-013" as U4
-  class "UC-003 Directorio\nTC-016 TC-017 TC-020 TC-066" as U3
-  class "UC-008 Informe CSV\nTC-044 TC-045 TC-047" as U8
-  class "UC-009 y UC-010\nTC-023 TC-024 TC-025 TC-026\nTC-048 TC-049 TC-050 TC-051 TC-052" as U9
-  class "Identidad: origen y procedencia\ndel nivel\nTC-057 TC-060 TC-065" as ID
-}
-
-package "Fail - el defecto tiene dueno y tiene clave" {
-  class "TC-067 el POST del navegador\nmuere en la antifalsificacion\nImplementation Model#F14, Issue #15" as F2
-  class "TC-069 la vista declara una clase\nque la hoja no define\nImplementation Model#F15" as F3
-}
-
-package "Blocked - falta la pieza que el caso nombra" {
-  class "Medicion en navegador\nTC-003 TC-010 TC-021" as B1
-  class "Capa visual sin prueba\nTC-018 TC-019 TC-022 TC-054" as B2
-  class "Rutas de RRHH y sesion\nTC-014 TC-015 TC-046 TC-053 TC-056" as B3
-  class "Molde unico y primer uso\nTC-027 TC-055" as B4
-  class "Noticias: el modulo existe,\nfalta el guion\nTC-028 a TC-043" as B5
-}
-
-package "Disenado sin veredicto" {
-  class "TC-058 TC-059 TC-061\nTC-062 TC-063 TC-064" as D
-}
-
-package "Cubierto por evidencia de contrato\ny declarado como tal" {
-  class "TC-050 ninguna copia del empleado" as E1
-  class "TC-068 configuracion y no codigo\nfrente a la divergencia del sustituto" as E2
-}
-
-class "Requirement NFR-001\nTC-003 TC-010\nninguna medida" as P1
-class "Requirement NFR-003\nonce casos, entre ellos TC-025 TC-065 y TC-067\nTC-058 disenado" as N3
-class "Requirement CON-004\nTC-056 TC-057 TC-060 TC-065\nya sin Fall" as C4
-class "Requirement CON-006\nla lectura del atributo es de AD\nTC-066" as C6
-class "Requirement CON-019\nel diseno se implementa y sus cuatro\npropiedades se observan - TC-054 y TC-069" as C19
-
-U1 --> A5
-F2 --> B2 : la costura sin prueba es la\nmisma capa visual
-F3 --> B2 : la hoja que no resuelve es\nla misma capa visual
-B5 --> D : el guion de noticias\nes lo unico que falta
-ID --> C4
-C6 --> U3
-C19 --> F3
-
-note right of A5
-  No se pierde con el corte, conserva el
-  instante del clic, no duplica con la misma
-  clave y cesa al agotar los cinco minutos:
-  las cuatro propiedades, ejercidas por
-  separado y sin red real.
-end note
-
-note bottom of U9
-  TC-025 entra en Pass: la existencia del
-  empleado se resuelve antes de abrir la
-  transaccion y las tres colecciones quedan
-  vacias. CR #11 ejecutada.
-end note
-
-note bottom of F3
-  Segunda junta que la lista de ideas no veia,
-  y la misma leccion que F2: se comprueba
-  comparando dos ficheros, sin navegador, de
-  modo que puede correr en la CI como propiedad.
-end note
-
-note bottom of C6
-  Deja de ser el requisito observable sin caso.
-  TC-066 lo ejerce por el escalon donde R001
-  se manifiesta, que es la lectura del atributo.
-end note
-@enduml
-```
-
-**Los cinco criterios de aceptación, con el caso que los ejerce.** `AC-001` → `TC-001`, `TC-055` y `TC-067`; `AC-002` → `TC-036`; `AC-003` → `TC-021`; `AC-004` → `TC-055`; `AC-005` → `TC-004` a `TC-008`, `TC-061` y `TC-067`. Tener el caso no es haberlo pasado, y `TC-067` demuestra la diferencia: el caso existe, el criterio apunta a él, y hoy falla.
-
-**Un `TC-NNN` con arista es cobertura declarada, no cobertura ejecutada.** Los 69 casos tienen su arista; 33 tienen veredicto.
-
-**Las seis `CON-NNN` con comportamiento observable tienen caso.** `CON-004` → `TC-056`, `TC-057`, `TC-060` y `TC-065`; `CON-006` → `TC-066`; `CON-012` → `TC-050` y `TC-059`; `CON-019` → `TC-054` y `TC-069`; `CON-021` → `TC-004` y `TC-047`; `CON-022` → `TC-007`.
-
-**`CON-014` lleva arista aunque no declare comportamiento de producto.** Exige que los valores de conexión y los nombres de atributo vivan en configuración y nunca en código, y esa divisoria es observable en el arranque: `TC-068` comprueba que las siete claves del mapa y las cuatro de la identidad son obligatorias y que un valor ausente detiene el arranque nombrando la clave. Es también la mitigación de `R004`.
-
-**Las dieciséis `CON-NNN` restantes no son materia de escenario.** Fijan tecnología, hosting, compatibilidad de navegador, idioma, o una frontera operativa que se verifica por configuración del entorno —`CON-008` la CI, `CON-020` la copia de seguridad, `CON-015` el gate humano—. Ninguna se cuenta como cubierta por un caso ni se reclama como hueco.
+Los doce `FR-NNN`, los tres `NFR-NNN` y los cinco `AC-NNN` tienen al menos un `TC-NNN` con arista `Tests` hacia ellos, y siete de las `CON-NNN` —las seis que declaran comportamiento observable más `CON-014`— también. Un `TC-NNN` con arista es cobertura declarada, no cobertura ejecutada: 67 de los 69 tienen su arista registrada en el grafo y 33 tienen veredicto. Las dos filas cuya arista no devuelve el grafo —`TC-065` y `TC-069`— constan nombradas en el bloque de estado de registro de `## Traceability`.
 
 ### Arquitectura de automatización — arnés, sustitutos y dobles
 
@@ -265,6 +168,97 @@ end note
 **`TC-067` no depende de ninguna arista del grafo de componentes y depende de una que el grafo no modela: la página y su manejador.** Esa junta no es un `COMP-NNN` ni un `INT-NNN` de los que el Design Model declara entre módulos; es la frontera que Razor Pages traza dentro de `COMP-001`.
 
 **`TC-069` tampoco depende de una arista de componente, y su junta es la de la vista con su hoja.** No hay `INT-NNN` entre un `.cshtml` y `portal.css`: el enlace es un nombre de clase que solo resuelve si la hoja lo define, y nada en el grafo de diseño lo modela. Es la segunda junta que el grafo no alcanza, y por eso las dos aparecieron fallando en la misma iteración.
+
+### Cobertura de ideas por requisito declarado
+
+El diagrama reparte los 69 casos en seis estados y nombra, para cada uno, dónde vive su veredicto.
+
+```plantuml
+@startuml
+title Cobertura de requisitos declarados - todo requisito y todo criterio tiene caso, y donde esta cada uno
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Pass - la falla perseguida se observo ausente" {
+  class "UC-001 Fichar\nTC-001 TC-002 TC-009 TC-011" as U1
+  class "AC-005 cola de reintento\nTC-004 TC-005 TC-006 TC-007 TC-008" as A5
+  class "UC-004 Consultar\nTC-012 TC-013" as U4
+  class "UC-003 Directorio\nTC-016 TC-017 TC-020 TC-066" as U3
+  class "UC-008 Informe CSV\nTC-044 TC-045 TC-047" as U8
+  class "UC-009 y UC-010\nTC-023 TC-024 TC-025 TC-026\nTC-048 TC-049 TC-050 TC-051 TC-052" as U9
+  class "Identidad: origen y procedencia\ndel nivel\nTC-057 TC-060 TC-065" as ID
+}
+
+package "Fail - el defecto tiene dueno y tiene clave" {
+  class "TC-067 el POST del navegador\nmuere en la antifalsificacion\nImplementation Model#F14, Issue #15" as F2
+  class "TC-069 la vista declara una clase\nque la hoja no define\nImplementation Model#F15" as F3
+}
+
+package "Blocked - falta la pieza que el caso nombra" {
+  class "Medicion en navegador\nTC-003 TC-010 TC-021" as B1
+  class "Capa visual sin prueba\nTC-018 TC-019 TC-022 TC-054" as B2
+  class "Rutas de RRHH y sesion\nTC-014 TC-015 TC-046 TC-053 TC-056" as B3
+  class "Molde unico y primer uso\nTC-027 TC-055" as B4
+  class "Noticias: el modulo existe,\nfalta el guion\nTC-028 a TC-043" as B5
+}
+
+package "Disenado sin veredicto" {
+  class "TC-058 TC-059 TC-061\nTC-062 TC-063 TC-064" as D
+}
+
+package "Cubierto por evidencia de contrato\ny declarado como tal" {
+  class "TC-050 ninguna copia del empleado" as E1
+  class "TC-068 configuracion y no codigo\nfrente a la divergencia del sustituto" as E2
+}
+
+class "Requirement NFR-001\nTC-003 TC-010\nninguna medida" as P1
+class "Requirement NFR-003\nonce casos, entre ellos TC-025 TC-065 y TC-067\nTC-058 disenado" as N3
+class "Requirement CON-004\nTC-056 TC-057 TC-060 TC-065\nya sin Fall" as C4
+class "Requirement CON-006\nla lectura del atributo es de AD\nTC-066" as C6
+class "Requirement CON-019\nel diseno se implementa y sus cuatro\npropiedades se observan - TC-054 y TC-069" as C19
+
+U1 --> A5
+F2 --> B2 : la costura sin prueba es la\nmisma capa visual
+F3 --> B2 : la hoja que no resuelve es\nla misma capa visual
+B5 --> D : el guion de noticias\nes lo unico que falta
+ID --> C4
+C6 --> U3
+C19 --> F3
+
+note right of A5
+  No se pierde con el corte, conserva el
+  instante del clic, no duplica con la misma
+  clave y cesa al agotar los cinco minutos:
+  las cuatro propiedades, ejercidas por
+  separado y sin red real.
+end note
+
+note bottom of U9
+  TC-025 entra en Pass: la existencia del
+  empleado se resuelve antes de abrir la
+  transaccion y las tres colecciones quedan
+  vacias. CR #11 ejecutada.
+end note
+
+note bottom of F3
+  Segunda junta que la lista de ideas no veia,
+  y la misma leccion que F2: se comprueba
+  comparando dos ficheros, sin navegador, de
+  modo que puede correr en la CI como propiedad.
+end note
+
+note bottom of C6
+  Deja de ser el requisito observable sin caso.
+  TC-066 lo ejerce por el escalon donde R001
+  se manifiesta, que es la lectura del atributo.
+end note
+@enduml
+```
 
 ## Test Case Catalog
 **El catálogo tiene 69 casos.** 31 con veredicto Pass, 2 con veredicto Fail, 30 Blocked y 6 diseñados sin veredicto. Las cuatro cifras cuadran con la tabla de veredictos de `## Test Scope` y con `## Document Control`.
