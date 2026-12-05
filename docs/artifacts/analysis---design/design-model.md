@@ -3794,9 +3794,132 @@ end note
 **Estas tres derivaciones son las tres aristas que la fila `INT-011` de la tabla de trazabilidad declara**, junto con su implementación en `src/Portal.Directory/IAtributosDeDirectorio.cs`. Quien recorra la traza para responder «¿qué elemento hace verificable que no hay copia local del empleado?» encuentra el puerto por las tres.
 
 ## Boundary Classes and Navigation Map
+Las clases frontera del portal, la guarda de cada transición y los flujos de interacción de los casos de uso que el Use-Case Model declara arquitectónicamente significativos, más el editorial, que es donde vive el rastro de `NFR-003`. Cada destino y cada transición traza a un paso de un caso de uso; ningún destino existe porque una intranet «lo suele tener». Los patrones de interfaz de esta sección son el contrato que el Designer detalla, el Implementer construye y el Technical Writer documenta.
+
+### Patrones de interfaz
+
+El contrato que todo rol implementa y ninguno redefine. El diseño a medida manda sobre estos valores (CON-019); lo que estos patrones añaden es la lista de **estados obligatorios**, que el diseño dibuja solo en su camino feliz.
+
+```plantuml
+@startuml
+title Contrato de la capa visual: las tres piezas que todo rol implementa y ningun rol redefine (CON-019, SS-U-01, SS-U-14, SS-U-15)
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam noteBackgroundColor #FFFBE6
+
+package "1 · Tokens - valores, no decisiones" {
+  class "Paleta" as PAL {
+    brand900 #0B3D5C cabecera
+    brand500 #1E7FB5 accion primaria
+    accent #17A398 entrada y confirmacion
+    danger #C0392B salida y error
+    warn #E6A817 destacada
+    ink #1B2733 texto
+    muted #5B6B7A texto secundario
+    line #E2E8EE bordes
+  }
+  class "Tipografia" as TIP {
+    familia Segoe UI, system-ui
+    escala 12 14 16 20 28 px
+    interlineado 1.5
+    pesos 400 y 600
+  }
+  class "Forma y rejilla" as FOR {
+    radio tarjeta 8 px, control 6 px, chip 999 px
+    rejilla 1120 px, canal 24 px
+    objetivo tactil >= 40 px
+  }
+}
+
+package "2 · Componentes - se usan, no se reinventan" {
+  class "CascadaDeNavegacion" as CAS {
+    barra superior con usuario y salir
+    barra lateral con seccion RRHH condicionada
+    cuatro estados de sesion en el layout
+  }
+  class "TarjetaFichaje" as TAR {
+    un solo boton, texto y color por estado
+  }
+  class "BannerDestacada" as BAN {
+    como mucho uno; ausente cuando no hay bandera
+  }
+  class "FichaEmpleado" as FIC {
+    seis campos de solo lectura + categoria
+  }
+  class "BandaReintento" as REI {
+    estado Pendiente, no un aviso flotante
+  }
+  class "AvisoDeEstadoVacio" as VAC {
+    texto y accion distintos por causa
+  }
+}
+
+package "3 · Estados obligatorios - la lista que se verifica" {
+  class "Enviando" as S1
+  class "Guardado" as S2
+  class "Rechazado con el campo senalado" as S3
+  class "Sin datos por causa de red" as S4
+  class "Sin datos por ausencia real" as S5
+  class "Sin permiso" as S6
+  class "Sesion caducada y reautenticando" as S7
+  class "Escritura perdida por la caducidad" as S8
+}
+
+PAL --> CAS
+TIP --> CAS
+FOR --> CAS
+CAS --> TAR
+CAS --> BAN
+CAS --> FIC
+CAS --> REI
+CAS --> VAC
+
+TAR --> S1
+TAR --> S4
+BAN --> S5
+FIC --> S4
+FIC --> S5
+VAC --> S4
+VAC --> S5
+S3 --> S6
+CAS --> S7
+CAS --> S8
+
+note right of S4
+  Los dos estados vacios no comparten texto ni
+  accion: uno ofrece reintentar, el otro ofrece
+  cambiar el criterio. Es lo que SS-U-13 exige
+  y lo que AC-003 mide.
+end note
+
+note bottom of PAL
+  Los tokens son del diseno a medida y se copian
+  literalmente. Un color nuevo en una pagina es un
+  defecto de SS-U-01, no una decision de estilo.
+end note
+
+note bottom of S6
+  Sin permiso no es un mensaje de error: la vista de
+  RRHH no se dibuja y la peticion se niega en el
+  page model. Ocultar el enlace es la mitad de la
+  guarda, nunca la guarda entera (SS-F-02).
+end note
+
+note bottom of S7
+  Los dos estados de sesion viven en el layout, una
+  sola vez. Una pagina que dibuje su propio mensaje
+  de sesion caducada es el defecto tipico de esta
+  capa: el actor ve dos avisos distintos para el
+  mismo hecho.
+end note
+@enduml
+```
+
 | Patrón | Regla que los roles aplican | Origen |
 |---|---|---|
 | Un solo botón en la tarjeta de fichaje | La tarjeta muestra «Fichar Entrada» o «Fichar Salida», nunca los dos. El texto y el color llegan en `DiaPresentable` desde `COMP-004`, ya decididos; ni el render ni el script los derivan | FR-001, SS-U-06, CON-019, ADR-008 |
+| El día se pinta, no se deriva | La tarjeta y la tabla de histórico reciben `DiaPresentable` con fecha, entrada, salida, horas, estado y el botón con su texto y su clase. Ninguna vista y ningún page model nombra un tipo de `Portal.Clockings` | ADR-008, SS-U-06 |
 | Un solo banner de destacada | Como mucho una noticia destacada. Sin bandera, la región del banner no se dibuja — no se dibuja vacía con un borde | FR-008, SS-U-09, SS-F-12 |
 | Cuatro estados vacíos distintos | Red caída, ausencia real, filtro sin coincidencias y falta de permiso tienen texto y acción propios. Dos de ellos jamás comparten apariencia | SS-U-13, SS-R-03 |
 | Ausencia que se muestra ausente | Un atributo que AD devuelve vacío se pinta vacío con una raya; no hay valor por defecto ni se oculta la persona | SS-U-08, R001 |
@@ -3806,7 +3929,6 @@ end note
 | Texto que no promete lo que la regla no da | El texto del diseño se reescribe cuando afirma un comportamiento que la regla declarada no tiene; el diseño conserva su autoridad sobre forma, color, orden y rótulo | SS-U-14, CON-019 |
 | Accesibilidad: cuatro propiedades, sin estándar formal | Contraste AA, foco visible, objetivos de al menos 40 px y operación solo con teclado. Esas cuatro y ninguna más: la revisión de la capa visual no abre hallazgos por criterios de un nivel de conformidad que el stakeholder no declaró | SS-U-15, CON-011 |
 | Caducidad de sesión en el layout, una sola vez | El aviso de reautenticación, el reintento en curso, la escritura perdida y el sin permiso se dibujan en la cascada de navegación y no en cada página. La pérdida de una escritura a medio enviar se dice con su propio texto y no se disfraza de error de red | CON-004, SS-F-01, SS-F-02, FR-011, FR-012 |
-| El día se pinta, no se deriva | La tarjeta y la tabla de histórico reciben `DiaPresentable` con fecha, entrada, salida, horas, estado y el botón con su texto y su clase. Ninguna vista y ningún page model nombra un tipo de `Portal.Clockings` | ADR-008, SS-U-06 |
 
 **La caducidad de sesión tiene dos desenlaces y la capa visual los distingue.** Cuando la sesión OIDC caduca, el portal redirige al proveedor y devuelve al actor a la misma página. Lo único que sobrevive a esa ida y vuelta es la pulsación del fichaje, porque `FR-011` guarda su clave y su instante en `localStorage`. El texto de una noticia a medio enviar no sobrevive: `FR-012` excluye la caché de cliente y limita lo guardado a la pulsación del fichaje. Son dos estados con textos distintos y la diferencia es alcance declarado, no un descuido — un actor que lea el mismo mensaje en los dos casos creerá que perdió la noticia por un fallo del portal.
 
@@ -3815,6 +3937,7 @@ end note
 **La tercera, y es la que esta capa comparte con el contrato: recibir un día a medio componer.** Una vista que recibiera los instantes crudos volvería a derivar el tipo de botón, su texto y su color, y el actor tendría dos verdades sobre su propio estado: la que decidió `COMP-004` y la que compuso la pantalla. `SS-U-06` no se cumple porque el render acierte, sino porque no tiene con qué discrepar. Por eso el tipo que cruza es `DiaPresentable` de `Portal.Contracts` y no el de dominio (`ADR-008`), y por eso la comprobación de esta regla es una firma y no una revisión de la vista.
 
 **El techo de accesibilidad está decidido y no se reabre.** El stakeholder fijó tres cosas a la vez: el portal implementa las cuatro propiedades que el diseño declara, **no** conforma con ningún estándar formal, y la verificación se limita a esas cuatro. La consecuencia para estos patrones es que ningún rol añade un criterio de accesibilidad que no esté en esa lista, ni el Tester ni el Implementer ni una revisión de la capa visual. `SS-U-15` es el requisito completo; un nivel de conformidad nuevo exigiría una decisión del stakeholder y un cambio de alcance, no una interpretación de diseño.
+
 ## Traceability
 Las familias `ACL-NNN`, `CLS-NNN`, `INT-NNN` y `SEQ-NNN` las declara este documento. La contribución de la capa visual no declara identificadores: nombra sus clases de trabajo y su correspondencia con los casos de uso está fijada por pantalla y por storyboard en el Use-Case Model, no por identificador.
 
