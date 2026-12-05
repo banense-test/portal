@@ -410,7 +410,7 @@ end note
 
 <!-- review: Elaboration I3 -->
 
-**Ocho defectos abiertos de esta lente: seis Major y dos Minor, ninguno Critical.** Cuatro claves de la revisión anterior se cierran con la corrección verificada contra el texto persistido y tres persisten re-registradas bajo su propia clave; dos son nuevas y las dos son de contrato. La séptima clave que el ledger de esta lente tenía abierta —`Implementation Model#F1`— persiste y es la que decide el hito.
+**Nueve defectos abiertos de esta lente: seis Major, tres Minor, ninguno Critical.** Cuatro claves de la revisión anterior se cierran con la corrección verificada contra el texto persistido y tres persisten re-registradas bajo su propia clave; tres son nuevas. `Implementation Model#F1` persiste y es la que decide el hito.
 
 ```plantuml
 @startuml
@@ -433,17 +433,17 @@ package "FAIL - Major, retiene la puerta" {
 
 package "FAIL - Minor, no retiene" {
   class "Software Architecture Document\n#F7 · dos tablas de riesgo\nvigentes, de diez y de once" as SAD7
+  class "Change Request\n#F1 · dos bloques de cierre\ncon siete y con ocho CR" as CR1
   class "Implementation Model\n#F15 · boton-primario que\nninguna regla resuelve" as IM15
 }
 
 package "PASS - sin defecto de esta lente" {
-  class "Supplementary Specification\nnueve categorias FURPS+\numbral ausente declarado" as SS
-  class "Risk List\ntrece fichas, banda como producto\ndisparo observado anotado" as RL
-  class "Test Case\nlos cinco AC con arista Tests\npropiedades medidas por separado" as TC
-  class "Test Evaluation Summary\nbloqueo declarado, no rellenado\nSS-R-09 respetado" as TES
-  class "Change Request\ncatorce issues abiertas\nun dueno por fila" as CR
-  class "Development Case\nseis disparadores OPTIONAL\nreevaluados contra los artefactos" as DC
-  class "Vision\n#F1 cerrado en esta pasada\nDocument Control en iteracion 3" as VIS
+  class "Supplementary Specification\nnueve categorias FURPS+" as SS
+  class "Risk List\ntrece fichas, banda como producto" as RL
+  class "Test Case\nlos cinco AC con arista Tests" as TC
+  class "Test Evaluation Summary\nbloqueo declarado, no rellenado" as TES
+  class "Development Case\nseis disparadores reevaluados" as DC
+  class "Vision\n#F1 cerrado en esta pasada" as VIS
 }
 
 note right of IM14
@@ -476,33 +476,33 @@ end note
 
 #### Use-Case Model
 
-**Major — `trace-gap`.** Diecisiete aristas `Realizes` marcadas «SUSPECT → System Analyst», en cuatro familias: las cuatro de `COMP-004` a UC-001, UC-004, UC-008 y UC-009; las cinco de `COMP-006` a UC-005, UC-006, UC-007, UC-009 y UC-010; la de `INT-001` a UC-001; las tres de `INT-002` a UC-001, UC-004 y UC-009; y —nuevas en esta pasada— las cuatro de `ACL-007` a UC-001, UC-004, UC-008 y UC-009. La tabla de trazabilidad del documento declara exclusivamente filas `UC-NNN | FR-NNN | Refines` y no contiene la confirmación que las aristas exigen. El plan fino ordenó el trabajo en su ítem 3 y no se ha ejecutado. Mientras el marcador siga en pie no consta que los diez casos de uso sigan siendo ciertos contra los contratos y las clases que hoy los realizan, y el test de la fase heredaría diecisiete especificaciones sin contraste. **Remediación:** ejecutar el ítem 3 sobre la propiedad y no sobre una lista —una fila por arista hoy en sospecha contra el contrato vigente de su elemento, con el veredicto y la regla que lo sostiene—, incluir las cuatro de `ACL-007` que el alcance del ítem no nombraba, comprobar la retirada del marcador con `model_query_traces` sobre los seis elementos y no sobre la relectura de la tabla, y añadir la regla de cierre que corta la quinta repetición: quien cambie la forma de un contrato, un componente o una clase de análisis recorre en su mismo turno las aristas que apuntan a él. Si alguna arista dejara de ser cierta se corrige la especificación, no el contrato.
+**Major — `trace-gap`.** Diecisiete aristas `Realizes` marcadas «SUSPECT → System Analyst», en cuatro familias: las cuatro de `COMP-004` a UC-001, UC-004, UC-008 y UC-009; las cinco de `COMP-006` a UC-005, UC-006, UC-007, UC-009 y UC-010; la de `INT-001` a UC-001; las tres de `INT-002` a UC-001, UC-004 y UC-009; y —nuevas en esta pasada— las cuatro de `ACL-007` a UC-001, UC-004, UC-008 y UC-009. La tabla de trazabilidad del documento declara exclusivamente filas `UC-NNN | FR-NNN | Refines` y no contiene la confirmación que las aristas exigen. El plan fino ordenó el trabajo en su ítem 3 y no se ha ejecutado. Mientras el marcador siga en pie no consta que los diez casos de uso sigan siendo ciertos contra los contratos y las clases que hoy los realizan. **Remediación:** ejecutar el ítem 3 sobre la propiedad y no sobre una lista —una fila por arista hoy en sospecha contra el contrato vigente de su elemento—, incluir las cuatro de `ACL-007` que su alcance no nombraba, comprobar la retirada del marcador con `model_query_traces` sobre los seis elementos, y añadir la regla de cierre que corta la quinta repetición: quien cambie la forma de un contrato, un componente o una clase de análisis recorre en su mismo turno las aristas que apuntan a él.
 
 #### Design Model
 
-**Major — `consumed-defect`.** El contrato que el Implementer compila declara una arista de paquete que el SAD prohíbe. `INT-003`, en `Portal.Contracts`, declara `PublicadasAsync(...) : Task<IReadOnlyList<Noticia>>` y `DestacadaAsync(...) : Task<Noticia?>`, y `Noticia` es `CLS-026` de `Portal.News`. El propio documento lo declara en su tabla de tipos que cruzan la frontera —«**Sí: `Noticia`**»— y en su mapa de paquetes —«Nada, salvo el tipo `Noticia` que `INT-003` nombra»—. Con esa firma la hoja del grafo depende de un módulo de dominio, y `Portal.News` depende de `Portal.Contracts` para las otras tres interfaces: el ciclo que el documento declara imposible para el día de fichaje. `NoticiasPageModel` nombra además un tipo de dominio fuera de `Program.cs`, que es la violación que ADR-008 eliminó para la pantalla de fichaje. El criterio E7 del plan fino no puede cumplirse sobre este contrato. El documento nombra las tres salidas y las atribuye al Software Architect, pero la decisión no consta como clave del ledger ni como ítem del plan: el ítem 3 cubre las aristas y el ítem 4 la regla 1, y ninguno nombra `INT-003`. **Remediación:** resolver la frontera de `INT-003` en el Software Architecture Document y bajarla al Design Model en el mismo turno; la salida que menos reabre es la misma que ADR-008 usó para el día —un tipo de presentación declarado en `Portal.Contracts`—, y cualquiera de las otras dos es válida si queda escrita y con dueño. Añadir el trabajo como ítem del plan fino antes de la solicitud de sanción, porque un defecto declarado sin ítem es la clase que el registro fija como R011.
+**Major — `consumed-defect` (`#F4`, nueva).** El contrato que el Implementer compila declara una arista de paquete que el SAD prohíbe. `INT-003`, en `Portal.Contracts`, declara `PublicadasAsync(...) : Task<IReadOnlyList<Noticia>>` y `DestacadaAsync(...) : Task<Noticia?>`, y `Noticia` es `CLS-026` de `Portal.News`. El propio documento lo declara en su tabla de tipos que cruzan la frontera —«**Sí: `Noticia`**»— y en su mapa de paquetes —«Nada, salvo el tipo `Noticia` que `INT-003` nombra»—. Con esa firma la hoja del grafo depende de un módulo de dominio, y `Portal.News` depende de `Portal.Contracts` para las otras tres interfaces: el ciclo que el documento declara imposible para el día de fichaje. `NoticiasPageModel` nombra además un tipo de dominio fuera de `Program.cs`, que es la violación que ADR-008 eliminó para la pantalla de fichaje. El criterio E7 del plan fino no puede cumplirse sobre este contrato, y la decisión —que el documento nombra y atribuye al Software Architect— no consta como clave del ledger ni como ítem del plan. **Remediación:** resolver la frontera de `INT-003` en el SAD y bajarla al Design Model en el mismo turno; la salida que menos reabre es la de ADR-008 —un tipo de presentación en `Portal.Contracts`—, y cualquiera de las otras dos es válida si queda escrita y con dueño. Añadir el trabajo como ítem antes de la solicitud de sanción.
 
-**Cerrada — `consumed-defect` (`#F2`).** El contrato de `INT-002` es ya el de ADR-008. `DiaPresentable` se declara en `Portal.Contracts` con los cuatro datos del día, el estado rendido y los tres miembros del botón, sin nombrar ningún tipo de `Portal.Clockings`; las tres operaciones de lectura lo devuelven; `CLS-001` declara `Dias : IReadOnlyList<DiaPresentable>` y selecciona el botón con un campo; y `DiaDeFichaje` queda como intermedio privado que no cruza ninguna firma.
+**Cerrada — `consumed-defect` (`#F2`).** El contrato de `INT-002` es ya el de ADR-008. `DiaPresentable` se declara en `Portal.Contracts` con los cuatro datos del día, el estado rendido y los tres miembros del botón, sin nombrar ningún tipo de `Portal.Clockings`; las tres operaciones de lectura lo devuelven; `CLS-001` declara `Dias : IReadOnlyList<DiaPresentable>` y selecciona el botón con un campo; `DiaDeFichaje` queda como intermedio privado que no cruza ninguna firma.
 
 **Cerrada — `consumed-defect` (`#F3`).** `CLS-028.ElementoAfectado` es `string` en el diagrama de `Portal.Audit`, coherente con `elemento_afectado : varchar(128) NOT NULL`, y la frase que difería la corrección ya no está. `CLS-029` conserva `Guid` frente a `uuid FK` con la razón escrita: apunta a una sola tabla con una sola forma de identidad.
 
 #### Software Architecture Document
 
-**Minor — `contained-defect`.** La sección «Traceability» contiene dos tablas de riesgos vigentes consecutivas y se contradice en tres líneas: «Los diez riesgos que esta fase NO retira» enumera diez filas; después la condición de cierre afirma que el registro tiene «trece fichas —R001 a R013—, once vigentes y dos retirados» y que «las dos tablas de arriba suman trece filas»; a continuación «Los once riesgos que esta fase NO retira» enumera once. La condición de cierre se escribió entre las dos versiones en lugar de sobre la equivocada. Es la quinta aparición de R013 en la fase y el criterio E16 del plan la nombra con esas palabras. No lo consume ningún rol para construir —el Risk List es el dueño y lo lleva correcto— y por eso no retiene la puerta. **Remediación:** conservar el bloque de once vigentes con R011, R012 y R013, retirar el de diez completo —título y tabla—, y recomponer el recuento contra el Risk List persistido. El ítem 4 del plan fino ya le asigna este trabajo.
+**Minor — `contained-defect` (`#F7`, persiste).** La sección «Traceability» contiene dos tablas de riesgos vigentes consecutivas y se contradice en tres líneas: «Los diez riesgos que esta fase NO retira» enumera diez filas; después la condición de cierre afirma que el registro tiene «trece fichas —R001 a R013—, once vigentes y dos retirados» y que «las dos tablas de arriba suman trece filas»; a continuación «Los once riesgos que esta fase NO retira» enumera once. La condición de cierre se escribió entre las dos versiones en lugar de sobre la equivocada. Es la quinta aparición de R013 en la fase. **Remediación:** conservar el bloque de once vigentes con R011, R012 y R013, retirar el de diez completo, y recomponer el recuento contra el Risk List persistido. El ítem 4 del plan fino ya le asigna este trabajo.
 
 #### Iteration Plan
 
-**Major — `consumed-defect`.** La tabla del ledger no nombra todo lo abierto y su propio criterio E1 lo prohíbe con esas palabras. Faltan tres: la CR #15 —«el POST del fichaje desde el navegador muere en la antifalsificación», `severity:major`, `priority:high`, aprobada por la CCB con el Implementer como dueño y **iteración: Elaboración iteración 3**—, que no aparece en ninguna fila ni en el recuento de siete; y las dos claves abiertas en esta misma pasada, `Implementation Model#F14` y `Implementation Model#F15`. El recuento «Dieciséis claves y siete Change Request» tampoco coincide con sus filas, que son trece claves distintas. La consecuencia es la que la iteración anterior pagó con #10 y #11: la sanción puede pedirse con E1 cumplido y una CR `priority:high` asignada a esta iteración sin ejecutar, y el escenario de UC-001 de la prueba de arquitectura recorre el camino del navegador que #15 corrige —de modo que la prueba acreditaría un fichaje que el servidor rechaza con 400—. Es la tercera aparición de R011, y el recuento escrito a mano vuelve a envejecer en el momento de persistir. **Remediación:** añadir las tres filas —#15 con la condición de cierre de su CR, `#F14` nombrada en la misma fila porque es la misma corrección, `#F15` en el ítem 8 con la comprobación de que toda clase de un `.cshtml` es un selector de la hoja—, y reescribir el recuento como propiedad contada contra los dos registros en el momento de persistir.
+**Major — `consumed-defect` (`#F4`, nueva).** La tabla del ledger no nombra todo lo abierto y su propio criterio E1 lo prohíbe con esas palabras. Faltan tres: la CR #15 —`severity:major`, `priority:high`, aprobada por la CCB con el Implementer como dueño y **iteración: Elaboración iteración 3**—, que no aparece en ninguna fila ni en el recuento de siete; y las dos claves abiertas en esta misma pasada, `Implementation Model#F14` y `#F15`. El recuento «Dieciséis claves y siete Change Request» tampoco coincide con sus filas, que son trece claves distintas. La consecuencia es la que la iteración anterior pagó con #10 y #11: la sanción puede pedirse con E1 cumplido y una CR `priority:high` asignada a esta iteración sin ejecutar, y el escenario de UC-001 de la prueba de arquitectura recorre el camino del navegador que #15 corrige. Es la tercera aparición de R011. **Remediación:** añadir las tres filas —#15 con la condición de cierre de su CR, `#F14` en la misma fila porque es la misma corrección, `#F15` en el ítem 8— y reescribir el recuento como propiedad contada contra los dos registros en el momento de persistir.
 
-**Cerrada — `contained-defect` (`#F3`).** E9 ya no enumera tres elementos: nombra la propiedad y fija el alcance en cada elemento que declara aristas en la tabla de traza del Design Model, con la frase que impide que la lista envejezca. El ítem 3 se amplió a las doce aristas de entonces, nombrando las de `INT-001` e `INT-002` y las cuatro de `COMP-004`.
+**Cerrada — `contained-defect` (`#F3`).** E9 ya no enumera tres elementos: nombra la propiedad y fija el alcance en cada elemento que declara aristas en la tabla de traza del Design Model, con la frase que impide que la lista envejezca. El ítem 3 se amplió a las doce aristas de entonces.
 
 #### Implementation Model
 
-**Major — `exit-criterion-unmet`.** Persiste por tercera iteración. PR #1 mantiene su revisión en CHANGES_REQUESTED y no ha recibido ninguna fusión, de modo que la rama de integración no contiene el trabajo. Hay una novedad que no cambia el veredicto: `iteration/E1` registra ya una ejecución de CI en verde (run 47500937858, commit b483e03), pero ese verde no es evidencia porque el flujo de esa rama conserva la rama de cero proyectos de prueba con `exit 0` —el defecto de CR #3, sin alinear en la rama según Issue #14—, así que no distingue «las pruebas pasan» de «no hay pruebas». Se añade Issue #16: la línea base de E3 no se puede escribir porque no existe pull request de cierre hacia `main` ni estado APPROVED que la etiqueta pueda citar. El Test Evaluation Summary declara la ejecución de escenarios de producto bloqueada y los cinco criterios de aceptación sin verificar. La consecuencia es doble: el LCA no tiene la evidencia de ejecución que lo sostiene, y mientras la frontera de identidad no esté integrada ninguna observación sobre las cinco rutas auditadas de NFR-003 significa nada.
+**Major — `exit-criterion-unmet` (`#F1`, persiste).** PR #1 mantiene su revisión en CHANGES_REQUESTED y no ha recibido ninguna fusión. `iteration/E1` registra ya una ejecución de CI en verde (run 47500937858, commit b483e03), pero ese verde no es evidencia porque el flujo de esa rama conserva la rama de cero proyectos de prueba con `exit 0` —el defecto de CR #3, sin alinear según Issue #14—, así que no distingue «las pruebas pasan» de «no hay pruebas». Se añade Issue #16: la línea base de E3 no se puede escribir porque no existe pull request de cierre hacia `main` ni estado APPROVED que la etiqueta pueda citar. El Test Evaluation Summary declara la ejecución de escenarios de producto bloqueada y los cinco criterios de aceptación sin verificar. La consecuencia es doble: el LCA no tiene la evidencia de ejecución que lo sostiene, y mientras la frontera de identidad no esté integrada ninguna observación sobre las cinco rutas auditadas de NFR-003 significa nada.
 
-**Major — `untested-delivery` (`#F14`, nueva).** `Fichajes.cshtml` intercepta el envío, llama a `evento.preventDefault()` y hace el POST por `fetch` con un cuerpo que lleva solo `tipo`, `instantePulsado` y `clave`. Razor Pages valida la antifalsificación en todo POST y el testigo solo viaja dentro del formulario que el script neutraliza, así que el manejador responde 400; `enviar` devuelve `r.ok` falso, la página entra en `reintentar` y repite ese 400 durante cinco minutos para acabar mostrando «No se pudo registrar el fichaje. Comunícaselo a RRHH» —el desenlace que CON-022 reserva a un corte de red, aplicado a un fichaje que el servidor nunca miró—. UC-001 y AC-005 quedan fuera del alcance del navegador. La suite no lo detecta porque `ReintentoDeFichajeTests` sustituye el enviador y nunca atraviesa el manejador: la costura que se prueba no es la que existe en producción. **Remediación:** enviar el testigo leído del campo oculto que el `FormTagHelper` ya emite, y añadir una prueba que atraviese el manejador real con y sin él —200 y una marca, 400 y ninguna—. Es la misma corrección de CR #15 y no se abre una segunda fila para ella.
+**Major — `untested-delivery` (`#F14`, nueva).** `Fichajes.cshtml` intercepta el envío, llama a `evento.preventDefault()` y hace el POST por `fetch` con un cuerpo que lleva solo `tipo`, `instantePulsado` y `clave`. Razor Pages valida la antifalsificación en todo POST y el testigo solo viaja dentro del formulario que el script neutraliza, así que el manejador responde 400; `enviar` devuelve `r.ok` falso, la página entra en `reintentar` y repite ese 400 durante cinco minutos para acabar mostrando «No se pudo registrar el fichaje. Comunícaselo a RRHH» —el desenlace que CON-022 reserva a un corte de red, aplicado a un fichaje que el servidor nunca miró—. La suite no lo detecta porque `ReintentoDeFichajeTests` sustituye el enviador y nunca atraviesa el manejador: la costura que se prueba no es la que existe en producción. **Remediación:** enviar el testigo leído del campo oculto que el `FormTagHelper` ya emite, y añadir una prueba que atraviese el manejador real con y sin él —200 y una marca, 400 y ninguna—. Es la misma corrección de CR #15.
 
-**Major — `design-divergence` (`#F10`, persiste).** `ServicioDeDirectorio.AsignarCategoriaAsync` está completo y es correcto, y el criterio E13 del plan declara prohibida su presencia; la tabla «Construction baselined» sigue asignando UC-010 a Construction It-1. El plan reconoce el hecho en «Lo que esta iteración NO hace» y no enmienda E13 ni la tabla, que es lo que el ítem 8 se había comprometido a resolver con un solo enunciado. Un criterio de salida que el artefacto que lo enuncia sabe incumplido en el árbol que revisa no puede verificarse, porque el Tester dimensiona la prueba contra el plan.
+**Major — `design-divergence` (`#F10`, persiste).** `ServicioDeDirectorio.AsignarCategoriaAsync` está completo y es correcto, y el criterio E13 del plan declara prohibida su presencia; la tabla «Construction baselined» sigue asignando UC-010 a Construction It-1. El plan reconoce el hecho en «Lo que esta iteración NO hace» y no enmienda E13 ni la tabla. Un criterio de salida que el artefacto que lo enuncia sabe incumplido en el árbol que revisa no puede verificarse.
 
 **Minor — `contained-defect` (`#F15`, nueva).** `Correccion.cshtml` declara `class="boton-primario"` y `portal.css` define `.btn`, `.btn-primary`, `.btn-ghost`, `.btn-in` y `.btn-out`, no `.boton-primario`. El botón de la corrección de RRHH cae en el estilo nativo del navegador y pierde el `min-height: 40px` de SS-U-15 y el color de marca que CON-019 hace obligatorio. Es la misma clase que `#F2` cerró para el resto de las vistas, sobrevivida en una sola página.
 
@@ -512,7 +512,7 @@ end note
 
 #### Risk List
 
-Sin defecto de esta lente. La banda de cada ficha es el producto de su probabilidad e impacto y no una elección, el recuento por banda coincide con la matriz y con Document Control, las trece fichas están y las claves que la fase ha levantado —R011, R012 y R013— constan con su disparo observado. `Risk List#F4` es de la lente de gestión y no se re-registra aquí.
+Sin defecto de esta lente. Trece fichas con la banda derivada del producto y no elegida, once vigentes y dos retirados, las claves levantadas en la fase —R011, R012 y R013— con su disparo observado, y la regla de recomposición de toda tabla derivada declarada en Document Control. `Risk List#F4` es de la lente de gestión y no se re-registra aquí.
 
 #### Test Case
 
@@ -520,7 +520,7 @@ Sin defecto de esta lente. Los cinco criterios de aceptación tienen arista `Tes
 
 #### Test Evaluation Summary
 
-Sin defecto de esta lente. Las ausencias están declaradas y no rellenadas, no se reporta tasa sobre cero ejecuciones, el bloqueo de la ejecución de escenarios se nombra con su causa medida en el árbol de la rama de integración, y ninguna cifra aparece en una unidad que este sistema no mida. `Test Evaluation Summary#F2` es de otra lente.
+Sin defecto de esta lente. Las ausencias están declaradas y no rellenadas, no se reporta tasa sobre cero ejecuciones, el bloqueo de la ejecución de escenarios se nombra con su causa medida en el árbol de la rama de integración, y ninguna cifra aparece en una unidad que este sistema no mida.
 
 #### Supplementary Specification
 
@@ -528,7 +528,9 @@ Sin defecto de esta lente. Las nueve categorías FURPS+ están cubiertas, todo u
 
 #### Change Request
 
-Sin defecto de esta lente. Las catorce issues abiertas tienen una fila por objeto con un solo dueño, ninguna se cierra por lectura del código —la condición de cierre es el PR fusionado, y el único PR está abierto— y las tres `severity:blocker` de línea base registran el hecho de la compuerta 1 en lugar de declarar la etiqueta escrita. Que la CR #15 no tenga ítem en el plan se registra contra el plan, que es el artefacto que lleva la tabla.
+**Minor — `contained-defect` (`#F1`, nueva).** La sección «Decisions and Status» contiene dos versiones consecutivas del mismo bloque de cierre con recuentos distintos: «Por qué ninguna de las siete se cierra en este turno», con un diagrama de siete componentes, y después de una subsección intermedia «Por qué ninguna de las ocho se cierra en este turno», con ocho y con #15 incluida. La cabecera de la sección y su tabla son de ocho, de modo que el bloque de ocho es el correcto y el de siete quedó de la ronda en que #15 aún no había entrado: se escribió al lado del anterior en lugar de sobre él. El segundo diagrama lleva además la nota de compuerta más precisa —«la compuerta es la fusión, no el árbol»—, que el bloque superviviente no contiene. Es la sexta aparición de R013 en la fase y el criterio E16 del plan la nombra. No lo consume ningún rol —los ocho dueños leen su fila, que es única— y por eso es Minor. **Remediación:** conservar el bloque de ocho con su diagrama y su nota, retirar el de siete completo, y comprobar al persistir que cabecera, tabla y diagramas cuentan el mismo número contra `scm_list_issues(open)` con el filtro `change-request`.
+
+Lo que la sección hace bien y no cambia: la tabla tiene una fila por CR abierta con un solo dueño, la frontera entre CR y hallazgo está declarada, y las ocho siguen en `cr:approved` porque ninguna tiene implementación que verificar —la compuerta es el pull request fusionado y no hay ninguno—.
 
 #### Development Case
 
@@ -573,6 +575,7 @@ C2 --> A2 : PASS
 C3 --> A2 : FAIL
 C4 --> A3 : FAIL
 C4 --> A4 : FAIL
+C4 --> A11 : FAIL
 C5 --> A4 : FAIL
 C6 --> A5 : FAIL
 C6 --> A4 : PASS
@@ -581,7 +584,6 @@ C7 --> A10 : PASS
 C8 --> A6 : PASS
 C1 --> A7 : PASS
 C1 --> A8 : PASS
-C4 --> A11 : PASS
 C4 --> A12 : PASS
 
 note right of C1
@@ -599,10 +601,12 @@ note bottom of C3
   el mismo artefacto.
 end note
 
-note bottom of C6
-  El plan si declara la fusion como
-  condicion de cierre -C6 PASS en A4-;
-  lo que falla es el hecho en A5.
+note bottom of C4
+  Tres FAIL en esta pasada y los tres
+  son la misma clase: el SAD, el plan y
+  el Change Request tienen cada uno dos
+  versiones consecutivas o un recuento
+  que no coincide con su registro.
 end note
 @enduml
 ```
