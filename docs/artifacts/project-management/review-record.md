@@ -242,71 +242,93 @@ Esta lente evalúa dos cosas y las separa: la **viabilidad y aceptabilidad del p
 Una aceptación se obtiene preguntando, no leyendo un documento: la conformidad del stakeholder con el plan y su sanción del avance son el registro por sí mismas y no se exige a ningún rol que las fabrique.
 
 ### Review Coordinator lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-#### Revision de hito LCA — Elaboracion iteracion 2
-
-**Cobertura del evento: catorce artefactos de catorce.** Los trece artefactos persistidos mas el Implementation Model, que vive en el SCM y cuyo ledger de hallazgos se leyo entero. Ninguno quedo sin leer, de modo que el veredicto no se apoya en un subconjunto.
-
-**Lentes que evaluaron, y la que no lo hizo.** Technical/Reviewer, Business/BusinessReviewer y Management/ManagementReviewer ejecutaron y sus bloques constan en este documento; la lente de codigo ejecuto sobre PR #1 con su propia clave. Ninguna disposicion de este bloque se apoya en una lente que no ejecuto. No hay lente inactiva en esta revision.
-
-**Los dieciseis hallazgos abiertos del hito, contados por fila del ledger y por lente.** El recuento se hace contra `read_artifact_findings` artefacto por artefacto, no de memoria.
-
-| Lente | Major abiertos | Minor abiertos | Total |
-|---|---|---|---|
-| Reviewer | `Use-Case Model#F3`, `Design Model#F2`, `Design Model#F3`, `Implementation Model#F1` | `Software Architecture Document#F7`, `Iteration Plan#F3`, `Vision#F1`, `Test Evaluation Summary#F2` | 8 |
-| Business Reviewer | — | `Use-Case Model#F1` | 1 |
-| Management Reviewer | `Iteration Plan#F5` | `Risk List#F4` | 2 |
-| Code Reviewer | `Implementation Model#F5`, `#F10`, `#F11`, `#F12` | `Implementation Model#F13` | 5 |
-| **Total** | **9** | **7** | **16** |
-
-**Cero hallazgos Critical.** Ninguna decision de alcance, de contradiccion declarada ni de aceptacion de riesgo queda reservada al stakeholder por via de escalamiento Critical. Lo que el stakeholder decide en este hito es la sancion de avance, y la nego.
-
-**Los siete cerrados por esta iteracion, verificados contra el contenido y no contra la prosa.** `Use-Case Model#F2`, `Design Model#F1`, `Software Architecture Document#F6`, `Risk List#F1`, `Risk List#F3`, `Test Case#F1`, `Implementation Model#F6` a `#F9`. Cada cierre se comprobo en el grafo o en el artefacto por la lente que lo habia emitido.
+Revisión de hito LCA de Elaboración iteración 3. Evento de revisión de hito (d), con la revisión de aceptación de iteración (f) dentro de él, y la revisión de código del incremento como evento propio sobre PR #1. Los cuatro artefactos que produce el hito son los que se evalúan: los seis criterios de salida de LCA de la lista única del Iteration Plan, y el ledger de defectos de las cuatro lentes.
 
 ```plantuml
 @startuml
-title Cadencia de revisiones de Elaboracion y el punto en que el hito LCA se detiene
-
+title Eventos de revision de la iteracion y lo que cada uno produjo
 skinparam shadowing false
 skinparam activityBackgroundColor #F5F5F5
-skinparam activityBorderColor #666666
 skinparam noteBackgroundColor #FFFBE6
 
-|#EEEEEE|Elaboracion It-1|
 start
-:Revision de plan de iteracion al abrir la fase;
-:Revision de hito LCA - primera solicitud de sancion;
-:Veredicto de la fase - criterio de Elaboration incumplido;
-|#F5F5F5|Elaboracion It-2 - iteracion en curso|
-:Revision de plan de iteracion - Stakeholder confirmation CONFIRMED;
-:Revision de hito LCA - esta revision, consolidada aqui;
+:Iteration Plan Review;
 note right
-  Cada evento se dispara por el cierre de la actividad
-  que lo precede y no por una fecha: si la iteracion se
-  desplaza, la revision se desplaza con ella.
+  Producto: Stakeholder confirmation CONFIRMED
+  Alcance y reparto de agentes aceptados
 end note
-:Veredicto consolidado - hito no alcanzado;
-:Stakeholder sanction REFUSED;
-|#EEEEEE|Siguiente iteracion de la fase - no planificada en el roadmap|
-:Correccion del ledger y ejecucion de la prueba de arquitectura;
-:Revision de criterios de salida antes de cerrar la iteracion;
-:Revision de hito LCA - solicitud siguiente de sancion;
+:PRA Review - cuadro de salud de cuatro ejes;
+:Code Review sobre PR #1;
+note right
+  Conciliacion de 8 claves de la lente de codigo
+  4 cerradas, 2 abiertas, 1 Minor abierta
+end note
+:LCA Milestone Review - lentes convocadas;
+fork
+  :Lente tecnica
+  4 Major y 2 Minor;
+fork again
+  :Lente de negocio
+  0 claves nuevas;
+fork again
+  :Lente de gestion
+  1 Major y 1 Minor
+  mas los seis criterios de LCA;
+end fork
+:Consolidacion del ledger
+12 claves abiertas, 11 cerradas;
+:Solicitud de sancion al stakeholder;
+note right
+  Producto: Stakeholder sanction REFUSED
+end note
+:Veredicto del hito
+no se alcanza;
 stop
 @enduml
 ```
 
-**Los criterios contra los que se evaluo, y su estado uno a uno.**
+#### Participación de las lentes
 
-| Criterio | Estado | Dato del que sale |
+| Lente | Participación en esta revisión | Claves abiertas al cierre |
 |---|---|---|
-| Cero hallazgos Critical abiertos | **Cumple** | Cero en las dieciseis filas abiertas |
-| Todos los artefactos leidos | **Cumple** | Catorce de catorce, cobertura 100 % |
-| Cero hallazgos Major abiertos | **No cumple** | Nueve abiertos, cada uno con su clave y su dueno |
-| Objetivos planificados de la iteracion alcanzados | **No cumple** | Tres de los seis criterios de LCA se sostienen —LCA-4, LCA-5 y LCA-6—; LCA-1 y LCA-2 no, y LCA-3 queda pendiente de la cola humana de CON-015 |
-| Stakeholder confirmation | **Cumple** | CONFIRMED — el plan de Elaboracion It-2 queda aceptado |
-| Stakeholder sanction | **No cumple** | REFUSED — la fase no avanza a Construction |
-| Codigo de la iteracion integrado en su rama con CI verde | **No cumple** | PR #1 en CHANGES_REQUESTED, `iteration/E1` sin ninguna fusion y sin ninguna ejecucion de CI |
+| Técnica (Reviewer) | Ejecutada — 4 Major y 2 Minor | `Use-Case Model#F3`, `Design Model#F4`, `Iteration Plan#F4`, `Implementation Model#F1`, `Software Architecture Document#F7`, `Change Request#F1` |
+| Negocio (Business Reviewer) | Ejecutada — 0 claves nuevas, 1 cerrada | Ninguna |
+| Gestión (Management Reviewer) | Ejecutada — 1 Major y 1 Minor, más los seis criterios de LCA | `Iteration Plan#F6`, `Risk List#F5` |
+| Código (Code Reviewer) | Ejecutada sobre PR #1 — 2 Major y 1 Minor abiertas, 4 cerradas | `Implementation Model#F10`, `#F14`, `#F15` |
+
+Ninguna lente consta como inactiva: las cuatro ejecutaron y cada disposición del ledger se apoya en una lente que evaluó.
+
+#### Criterios de entrada aplicados y su resultado
+
+| Criterio de entrada | Comprobación | Resultado |
+|---|---|---|
+| Los artefactos a revisar están en su estado persistido y no en borrador de trabajo | 14 de 14 leídos en su versión persistida | Cumple |
+| Las cuatro lentes convocadas ejecutaron | Tres lentes de revisión más la de código sobre el incremento | Cumple |
+| El ledger del hito anterior está conciliado clave por clave | 11 claves cerradas con verificación sobre el texto persistido o el árbol; 5 re-registradas bajo su propia clave | Cumple |
+| La aceptación del plan y la sanción del avance se han preguntado al stakeholder | Las dos preguntas constan con su respuesta | Cumple |
+| El incremento está integrado y su CI distingue «las pruebas pasan» de «no hay pruebas» | PR #1 en `CHANGES_REQUESTED`; el flujo de `iteration/E1` conserva el paso que termina en éxito sin ejecutar prueba | **No cumple** |
+
+El criterio de entrada que falla no cancela la revisión: se registra como el hecho que decide el veredicto, que es `Implementation Model#F1`.
+
+#### Criterios de evaluación aplicados a cada artefacto
+
+| Criterio | Qué se comprueba | Se aplicó a |
+|---|---|---|
+| `trace-gap` | Ninguna arista de traza en sospecha al cierre; tabla y grafo coinciden | Use-Case Model, Design Model, Test Case |
+| `consumed-defect` | Ningún contenido que otro rol consuma para construir contradice su fuente | Design Model, Iteration Plan, Software Architecture Document, Change Request, Vision |
+| `exit-criterion-unmet` | Un criterio de salida se verifica contra el hecho y no contra la declaración de quien lo escribió | Implementation Model, Iteration Plan |
+| `untested-delivery` | Lo entregado se ejerce por la costura que existe en producción | Implementation Model |
+| `design-divergence` | El árbol y el diseño que lo gobierna dicen lo mismo | Implementation Model |
+| `contained-defect` | El defecto no sale del artefacto y ningún rol construye sobre él | Los doce artefactos restantes |
+| Los seis criterios de LCA | Uno a uno, con dueño, ítem y evidencia, sin afirmarlos leyendo el documento de su propio autor | El baseline completo |
+
+#### Artefactos fuera del alcance de esta revisión, y por qué
+
+El **Iteration Assessment** no se evalúa como defecto de esta iteración: el Project Manager lo escribe en el punto de evaluación que corre después de esta revisión, de modo que en el momento de revisar no puede describir la iteración que se revisa. Se usa el objetivo declarado del plan y la evidencia de cada uno, que es lo que la revisión de aceptación de iteración exige.
+
+El **Implementation Model** no se lee con `read_artifact_findings`: es código en el SCM y no un artefacto persistido. Sus claves se toman de las lentes que las emitieron —código y técnica— y constan con su dueño y su condición de cierre en el bloque de cada una.
 
 ### Code Reviewer lens
 <!-- review: Elaboration I3 -->
