@@ -2320,12 +2320,18 @@ NOT ..> PER
 AUD ..> PER
 
 note right of CONT
-  Portal.Contracts no depende de nada y lleva las
-  CINCO interfaces de subsistema, las que el SAD
-  declara en su vista de implementacion. Un
+  Portal.Contracts lleva las CINCO interfaces de
+  subsistema y los tipos que cruzan frontera. Un
   subsistema que quiera llamar a otro importa el
   contrato; el compilador impide la clase concreta
   (regla 5).
+
+  Una sola firma suya nombra hoy un tipo de dominio:
+  INT-003 devuelve Noticia, de Portal.News. Ninguna
+  de las tres lecturas de INT-002 lo hace: devuelven
+  DiaPresentable, declarado aqui (ADR-008). Cerrar
+  esa ultima es decision del Software Architect, y
+  esta declarada en la seccion de clases.
 end note
 
 note bottom of PER
@@ -2366,15 +2372,17 @@ end note
 | Paquete | Subsistema | Clases e interfaces | Área de cambio que encapsula | Depende de |
 |---|---|---|---|---|
 | `Portal.Web` | COMP-001 | CLS-001 a CLS-008, CLS-040 a CLS-045 | La capa visual, la navegación y la cola de reintento | `Portal.Contracts` |
-| `Portal.Contracts` | — | INT-001 a INT-005 y los tipos que cruzan frontera | La forma de la frontera entre subsistemas | Nada |
+| `Portal.Contracts` | — | INT-001 a INT-005 y los tipos que cruzan frontera | La forma de la frontera entre subsistemas | Nada, salvo el tipo `Noticia` que `INT-003` nombra (abajo) |
 | `Portal.Identity` | COMP-002 | CLS-009, CLS-010 | Quién es el proveedor de identidad y qué forma tienen sus claims | Contracts, Persistence |
-| `Portal.Clockings` | COMP-004 | CLS-011 a CLS-015, CLS-046 | Cómo se sella, se valida y se deduplica una marca; cómo se corrige y se exporta | Contracts, Persistence |
+| `Portal.Clockings` | COMP-004 | CLS-011 a CLS-015, CLS-046 | Cómo se sella, se valida y se deduplica una marca; cómo se compone y se rinde el día; cómo se corrige y se exporta | Contracts, Persistence |
 | `Portal.Directory` | COMP-003 | CLS-016 a CLS-021, CLS-047, INT-011 | Cómo se lee AD y qué se hace con un campo vacío | Contracts, Persistence |
 | `Portal.News` | COMP-005 | CLS-022 a CLS-026 | El ciclo de vida editorial y la bandera de destacado | Contracts, Persistence |
 | `Portal.Audit` | COMP-006 | CLS-027 a CLS-029 | Qué se registra y con qué campos, en dos formas | Contracts, Persistence |
 | `Portal.Persistence` | La frontera de persistencia | CLS-030 a CLS-039, INT-006 a INT-010 | El esquema, los repositorios y las dos restricciones de unicidad | Contracts |
 
 **El reparto de interfaces es el del SAD, y este modelo no lo mueve.** Las cinco interfaces de subsistema viven en `Portal.Contracts`, que es la hoja del grafo y lo que hace compilable la regla 5. Las cinco de la frontera de persistencia viven en `Portal.Persistence`, que es el único módulo que abre una conexión (regla 4). El puerto LDAP vive en `Portal.Directory`, que es el único módulo que nombra un atributo de AD (regla 3). Mover cualquiera de los tres grupos a otro paquete rompería la regla que lo sostiene.
+
+**`Portal.Contracts` no depende de nada, y hoy tiene una excepción: `INT-003` nombra `Noticia`.** `ADR-008` resolvió esa misma clase de problema para el día de fichaje declarando `DiaPresentable` en el propio contrato, y por eso las tres lecturas de `INT-002` ya no nombran un tipo de dominio. Para las noticias la decisión está tomada a medias: `CategoriaDeNoticia`, `BorradorDeNoticia` y `ResultadoEditorial` viven en `Portal.Contracts`, y `Noticia` no. La consecuencia es que el paquete hoja depende de `Portal.News`, que es lo que la regla 5 prohíbe, y que `NoticiasPageModel` nombra un tipo de dominio igual que lo hacía el page model de fichaje. Las tres salidas —mover el tipo al contrato, dar a `INT-003` un tipo de presentación propio, o abrir en la regla 1 una excepción tan razonada como la de la raíz de composición— cambian el contrato entre `Portal.Web` y `COMP-005` y por tanto son del Software Architect. Quedan declaradas con su dueño para que no se descubran como divergencia de código.
 
 **Por qué las interfaces de repositorio no viven en `Portal.Contracts`.** Una interfaz de repositorio nombra en su firma los tipos de entidad que persiste —`MarcaDeFichaje`, `Noticia`, `CategoriaDelTrabajador`— y esos tipos viven en sus subsistemas de dominio. Llevarla a `Portal.Contracts` obligaría al paquete de contratos a depender de los cinco módulos de dominio, y la regla de que no depende de nada dejaría de ser cierta. La frontera de persistencia es donde el SAD la puso y donde la propiedad se sostiene.
 
