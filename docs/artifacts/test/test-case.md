@@ -222,7 +222,7 @@ end note
 
 ### La falla que cada caso busca, y las que no se ven en pantalla
 
-El criterio de este catálogo es que un caso de prueba se diseña contra una falla concreta, no contra la confirmación de que el camino feliz funciona. Nueve de las de abajo son silenciosas: el sistema parece correcto en todas y el defecto solo aparece contando filas, comparando dos instantes, leyendo la configuración del validador, leyendo dos pantallas juntas o mirando el código HTTP que devuelve el manejador.
+El criterio de este catálogo es que un caso de prueba se diseña contra una falla concreta, no contra la confirmación de que el camino feliz funciona. Diez de las de abajo son silenciosas: el sistema parece correcto en todas y el defecto solo aparece contando filas, comparando dos instantes, leyendo la configuración del validador, leyendo dos pantallas juntas, mirando el código HTTP que devuelve el manejador o resolviendo el atributo `class` de una vista contra su hoja.
 
 ```plantuml
 @startuml
@@ -245,6 +245,7 @@ package "Fallas que no se ven en pantalla" {
   class "PORTAL-RRHH y portal-rrhh\ndan el mismo nivel" as S7 <<silencio>>
   class "Un atributo mal nombrado pierde\nal companero y el directorio\nparece correcto" as S8 <<silencio>>
   class "El reintento repite un 400 durante\ncinco minutos y el empleado lee\nlo que CON-022 reserva a la red" as S9 <<silencio>>
+  class "El boton se dibuja con el estilo\nnativo: ninguna pantalla falla,\nla regla de la hoja no llega" as S10 <<silencio>>
 }
 
 package "Casos que las demuestran, y su veredicto hoy" {
@@ -257,6 +258,7 @@ package "Casos que las demuestran, y su veredicto hoy" {
   class "TC-060 claim que se parece\nal de RRHH - Pass" as C7
   class "TC-066 atributo ausente devuelto\nvacio y la persona no se pierde - Pass" as C8
   class "TC-067 el POST contra su manejador\nreal - Fail, Issue #15" as C9
+  class "TC-069 la clase de la vista resuelta\ncontra la hoja - Fail, F15" as C10
 }
 
 package "Y las que si se ven, pero se confirman por error" {
@@ -277,6 +279,7 @@ S6 --> C6
 S7 --> C7
 S8 --> C8
 S9 --> C9
+S10 --> C10
 
 D1 --> S1 : atomicidad
 D2 --> S2 : ambiguedad
@@ -302,17 +305,17 @@ note bottom of C8
   que es el escalon donde R001 se manifiesta.
 end note
 
-note bottom of D6
-  La comprobacion de existencia ocurre antes de abrir
-  la unidad de trabajo y la prueba exige vacias las tres
-  colecciones. Sigue siendo una falla que no se ve en
-  pantalla, y por eso el caso conserva su sitio como
-  regresion aunque hoy pase.
+note bottom of C10
+  La falla no produce ningun error: el control se dibuja.
+  Se ve comparando el atributo class de cada vista con
+  los selectores de la hoja, y no mirando la pantalla.
 end note
 @enduml
 ```
 
-**Cuatro de las nueve se confirman por error y son las que más cuesta ver.** `TC-026` y `TC-051` pasan comprobando que el dominio rechaza un nivel de empleado inyectado por la prueba: verifican que el guardián funciona, no que el nivel se haya obtenido legítimamente — eso lo miran `TC-057`, `TC-060` y `TC-065`. `TC-025` pasaba por error mientras escribía un rastro sobre una persona inexistente; desde que `CR #11` se ejecutó, el rechazo ocurre antes de la transacción y el caso comprueba las tres colecciones vacías. `TC-067` es el cuarto y el único que sigue fallando: la pantalla del empleado se ve igual antes y después del 400, y solo el código HTTP y el recuento de marcas lo distinguen.
+**Cuatro de las nueve primeras se confirman por error y son las que más cuesta ver.** `TC-026` y `TC-051` pasan comprobando que el dominio rechaza un nivel de empleado inyectado por la prueba: verifican que el guardián funciona, no que el nivel se haya obtenido legítimamente — eso lo miran `TC-057`, `TC-060` y `TC-065`. `TC-025` pasaba por error mientras escribía un rastro sobre una persona inexistente; desde que `CR #11` se ejecutó, el rechazo ocurre antes de la transacción y el caso comprueba las tres colecciones vacías. `TC-067` es el cuarto y sigue fallando.
+
+**`TC-069` no es «una de las que se ven»: es la que ninguna mirada ve.** El botón de la corrección se dibuja, responde a los clics y ejecuta la acción correcta; lo único que pierde es la regla de la hoja que le daba el mínimo de 40 px y el color de marca. Un revisor que abre la página ve un botón, y solo el par vista-hoja revela que el estilo es el nativo del navegador. Por eso su punto de observación es estático y no `UI`.
 
 ### Rango de riesgo de cada grupo de ideas
 
