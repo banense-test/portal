@@ -173,8 +173,8 @@ stop
 | 10 | Test Evaluation Summary con la ejecución y sus defectos | **Cumplido en la forma, no en el hecho que informa** | El informe existe, declara «Misión no cumplida» y no reporta tasa alguna. `Test Evaluation Summary#F2` persiste |
 | 11 | Primera etiqueta del proyecto | **No cumplido** | Depende del ítem 5, que no ocurrió |
 | 12 | Solicitud de sanción de LCA con el ledger entero dentro de la pregunta | **Cumplido en su forma** | Se pidió una sola vez; la respuesta consta como REFUSED con el veredicto dentro de la pregunta |
-| 13 | Revisión de hito LCA | **Cumplido** | Cuatro lentes ejecutaron sobre los catorce artefactos, cobertura 100 % |
-| 14 | Recomponer las dos tablas de riesgo del SAD contra el Risk List | **No cumplido** | `Software Architecture Document#F7`: dos bloques consecutivos, uno que describe ocho vigentes y otro diez. Queda abierto y sin ítem en el plan de It-3 |
+| 13 | Revisión de hito LCA | **Cumplido** | Tres lentes convocadas más la lente de código sobre el PR, sobre los catorce artefactos: cobertura 100 %, ninguna disposición apoyada en una lente que no ejecutó |
+| 14 | Recomponer las dos tablas de riesgo del SAD contra el Risk List | **No cumplido** | `Software Architecture Document#F7`: dos bloques consecutivos, uno que describe ocho vigentes y otro diez. Queda abierto y el plan de It-3 lo asigna al ítem 4 |
 | 15 | Registrar la arista `Tests` de AC-001 | **Cumplido** | `Test Case#F1` cerrada: `model_query_traces(AC-001, both)` devuelve TC-001 y TC-055 |
 
 **Quince ítems ejecutados y once cumplidos no producen un incremento.** Los ítems 2, 5, 9 y 11 son la cadena que convierte arquitectura escrita en arquitectura probada, y fallan en serie: el arnés no alcanza el producto, el árbol no se integra, la prueba no tiene qué ejecutar y la etiqueta no se escribe. Ese es el hecho que gobierna el plan de Elaboration It-3.
