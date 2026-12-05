@@ -637,6 +637,7 @@ Lo que la declaración no hace: no convierte el ítem en parte de la línea base
 | Estado de una petición de cambio y decisiones del comité | Change Control Manager |
 | Topología de despliegue, nodos y prerrequisitos de entrega | `docs/DEPLOYMENT_STRATEGY.md`, del Deployment Manager |
 | Convenciones de código, de prueba y de interfaz | `docs/CONTRIBUTING.md`, del Process Engineer |
+| Convención de autoría de artefactos, incluida la de rehacer una tabla derivada contra el registro del que se deriva | `docs/CONTRIBUTING.md`, del Process Engineer. Este fichero fija qué congela una línea base, no cómo se escribe un artefacto: una comprobación de autoría no es una convención de rama ni de etiqueta |
 | Cuántas iteraciones tiene cada fase y cómo se reparten | Iteration Plan, del Project Manager |
 | Backup y restauración | Práctica de servidores del Equipo de Infraestructura (CON-020) |
 | Alcance, requisitos y criterios de aceptación | Vision, Use-Case Model y Supplementary Specification |
