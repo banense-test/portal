@@ -446,19 +446,19 @@ end note
 
 ### Rango de riesgo de cada grupo de ideas
 
-Diecisiete grupos, ordenados por exposición descendente y sin saltos de orden. La columna «Aterriza en» nombra el `TC-NNN` que ejerce el requisito de destino.
+Dieciocho grupos, ordenados por exposición descendente y sin saltos de orden. La columna «Aterriza en» nombra el `TC-NNN` que ejerce el requisito de destino.
 
 | Rango | Grupo de ideas | P | I | Exp. | Aterriza en | Falla silenciosa que persigue |
 |---|---|---|---|---|---|---|
 | 1 | El nivel de permiso se obtiene de una fuente que el cliente controla, o de un token que no es de este cliente | 5 | 5 | 25 | TC-057, TC-060, TC-065 | Un valor escrito en la petición, un grupo que se le parece o un token ajeno resuelven hacia «RRHH»: ninguna pantalla lo delata |
 | 2 | Las cuatro propiedades de AC-005 con la red caída | 4 | 5 | 20 | TC-004 a TC-008, TC-061 | La marca duplicada, la hora de reconexión y el hueco por techo agotado no se ven en pantalla |
-| 3 | El atributo del directorio se lee y se traduce antes de proyectarse: un atributo ausente o mal nombrado | 4 | 4 | 16 | **Sin caso — `Coverage Gaps`** | El directorio muestra huecos o pierde personas y ninguna pantalla se distingue de un directorio correcto: R001 se manifiesta aquí y en ningún otro sitio |
+| 3 | El atributo del directorio se lee y se traduce antes de proyectarse: un atributo ausente o mal nombrado | 4 | 4 | 16 | **TC-066** | El directorio muestra huecos o pierde personas y ninguna pantalla se distingue de un directorio correcto: R001 se manifiesta aquí y en ningún otro sitio |
 | 4 | La marca lleva la hora del clic y no la de recepción | 4 | 4 | 16 | TC-004, TC-006 | Una marca sellada por el servidor parece una marca válida y registra algo que no ocurrió |
 | 5 | No hay rastro donde NFR-003 no lo pide, y es íntegro donde sí | 4 | 4 | 16 | TC-009, TC-024, TC-033, TC-037, TC-040, TC-048, TC-058 | Un registro de auditoría de más no rompe ninguna pantalla; uno de menos tampoco |
 | 6 | Un empleado no alcanza los datos ni las acciones de otro | 4 | 4 | 16 | TC-013, TC-026, TC-051 | La pantalla acota y el dominio no: el defecto solo aparece llamando al servicio |
-| 7 | Primer uso sin ayuda: AC-001 y SS-U-10 | 4 | 4 | 16 | TC-001, TC-055 | El empleado duda y alguien del equipo explica: el criterio falla |
+| 7 | Primer uso sin ayuda: AC-001 y SS-U-10 | 4 | 4 | 16 | TC-001, TC-055, TC-067 | El empleado duda y alguien del equipo explica, o el fichaje no llega al servidor y la pantalla se ve igual: el criterio falla por dos vías distintas |
 | 8 | La acción auditada y su rastro son atómicos | 3 | 5 | 15 | TC-023, TC-058 | La acción ocurre y el rastro no queda, o el rastro queda de una acción que se revirtió |
-| 9 | El dato del empleado se proyecta y nunca se copia | 3 | 4 | 12 | TC-016, TC-017, TC-050, TC-059 | Una copia silenciosa sirve datos viejos y el directorio parece correcto hasta que alguien cambia un teléfono |
+| 9 | El dato del empleado se proyecta y nunca se copia | 3 | 4 | 12 | TC-016, TC-017, TC-050, TC-059, TC-068 | Una copia silenciosa sirve datos viejos y el directorio parece correcto hasta que alguien cambia un teléfono; un valor de conexión escrito en código hace que el despliegue real no funcione |
 | 10 | «Sin red», «sin resultados» y «sin datos» no se confunden | 4 | 3 | 12 | TC-016, TC-018, TC-019, TC-022, TC-064 | Un directorio vacío y un AD caído se ven igual: el actor lee «no hay compañeros» |
 | 11 | La ventana del mes y la hora repetida de octubre | 3 | 3 | 9 | TC-044, TC-045, TC-047 | Una ventana calculada en UTC pierde la última hora del mes |
 | 12 | Un clic es un acto: ni se pierde ni se duplica | 3 | 3 | 9 | TC-005, TC-011 | Dos clics se leen como uno, o uno como dos |
@@ -467,14 +467,17 @@ Diecisiete grupos, ordenados por exposición descendente y sin saltos de orden. 
 | 15 | La categoría admite vacío y no es un permiso | 2 | 3 | 6 | TC-049, TC-050, TC-051 | Una regla que lea la categoría para decidir algo pasa todos los demás casos |
 | 16 | La capa visual implementa el diseño y sus cuatro propiedades | 3 | 2 | 6 | TC-054 | El portal funciona y no se reconoce el diseño obligatorio |
 | 17 | Un mes sin marcas es un resultado y no un error | 2 | 2 | 4 | TC-045 | Un CSV sin filas se rinde como fallo de la exportación |
+| 18 | Un formulario protegido por antifalsificación rechaza el POST que el cliente reconstruye | 4 | 5 | 20 | **TC-067** | El servidor responde 400 y el cliente lo interpreta como corte de red: el empleado lee el mensaje de CON-022 para un fichaje que nunca llegó a mirarse |
 
-**El grupo 3 es el único de exposición 16 sin caso.** Los otros cinco grupos de 16 tienen `TC-NNN` con veredicto o con diseño completo; éste no tiene ninguno, y su probabilidad no es una hipótesis: R001 declara que los atributos pueden no estar rellenos de forma consistente en las 3 oficinas, y el código que los lee es el único de la cadena que no se ejercita. El impacto es 4 porque el resultado no es un error visible sino un directorio que parece correcto.
+**El grupo 3 deja de ser el único de exposición 16 sin caso, y con eso desaparece la anomalía que esta tabla señalaba.** Su probabilidad no era una hipótesis: R001 declara que los atributos pueden no estar rellenos de forma consistente en las 3 oficinas. `TC-066` lo ejerce y pasa, y el fixture `DIR-08` es el único que atraviesa `CLS-018` y `CLS-019`.
 
-**El grupo 1 no baja de rango por tener dos defensas corregidas de tres.** Su exposición no cambia; lo que cambia es cuántas defensas lo cubren, y dos de las tres fallan.
+**El grupo 18 es nuevo y entra en el rango 2, empatado con el grupo de AC-005.** No lo produjo una lectura de requisitos: lo produjo el hecho de que la suite estuviera en verde y el fichaje no llegara al servidor. Su probabilidad es 4 porque cualquier POST reconstruido por script queda expuesto a la misma protección, y su impacto es 5 porque deja fuera de alcance `UC-001` y `AC-005` enteros en el navegador. Un grupo que se descubre por un defecto observado entra con la probabilidad del hecho, no con la de la hipótesis.
+
+**El grupo 1 no baja de rango por tener las tres defensas corregidas.** Su exposición no cambia: lo que cambia es cuántas defensas lo cubren, y hoy son tres de tres, cada una con prueba propia. Bajar el rango porque hoy pasa sería confundir la exposición con el veredicto.
 
 **El grupo 2 ha pasado de inejecutable a Pass sin moverse de rango.** La exposición mide la falla que el grupo persigue, no el estado de la prueba: que se haya verificado que el corte no pierde la marca no reduce la probabilidad de que una modificación futura la pierda, y por eso el grupo conserva su sitio y sus casos se quedan como regresión.
 
-**El grupo 7 se ejerce en dos casos y ninguno basta solo.** `TC-001` recorre la secuencia completa en el dominio y `TC-055` la observa sin formación previa; el criterio que decide `AC-001` es la segunda mitad.
+**El grupo 7 se ejerce en tres casos y ninguno basta solo.** `TC-001` recorre la secuencia completa en el dominio, `TC-055` la observa sin formación previa y `TC-067` comprueba que el camino desde el navegador existe: el criterio que decide `AC-001` exige las tres, y la tercera falla hoy.
 
 **La fórmula del CSV no tiene grupo propio y sí caso.** Un campo que empieza por `=` se ejecuta al abrir el fichero y no al generarlo: la idea entró por el grupo 10 y su caso es `TC-063`, con el fixture `CSV-01`.
 
