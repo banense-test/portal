@@ -214,7 +214,7 @@ public sealed class ConfiguracionObligatoriaTests
         // Ningun nombre de atributo tiene valor por defecto en la propiedad: un
         // nombre inventado en codigo es el defecto que hace fallar CON-014 en el
         // despliegue (Implementation Model#F4).
-        var mapa = new MapaDeAtributosDeAd
+        var mapa = new Portal.Directory.MapaDeAtributosDeAd
         {
             Identificador = "sAMAccountName",
             Nombre = "displayName"
