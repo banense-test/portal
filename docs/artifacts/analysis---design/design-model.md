@@ -3308,10 +3308,10 @@ El diagrama con las firmas está arriba. Aquí está lo que la firma no puede ex
 | INT-001 | `SujetoActualAsync` | Token validado por el manejador OIDC | El identificador de AD del portador | `NoAutenticadoException` |
 | INT-001 | `NivelDePermisoAsync` | Token validado | `Empleado` o `Rrhh`, y nada más; sin claim de grupo, `Empleado` | `NoAutenticadoException` |
 | INT-001 | `ExigirNivelAsync` | Token validado | Sin efecto si el nivel alcanza el pedido | `AccesoDenegadoException` |
-| INT-002 | `EstadoDelDiaAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | El día de hoy con entrada, salida y estado derivado | `AccesoDenegadoException` |
+| INT-002 | `EstadoDelDiaAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Un `DiaPresentable` del día de hoy con fecha, entrada, salida, horas, estado y el botón con su texto y su clase ya resueltos | `AccesoDenegadoException` |
 | INT-002 | `FicharAsync` | El sujeto de la sesión es el `empleado` del argumento; el tipo es el esperado por la última marca abierta; la clave es la de esta pulsación | Una marca con el instante y la clave recibidos, **o la marca ya guardada** con esa clave. `EsReintento` lo indica | `SecuenciaInvalidaException`, `AccesoDenegadoException` |
-| INT-002 | `MesEnCursoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Los días del mes en curso, lo más reciente primero | `AccesoDenegadoException` |
-| INT-002 | `HistoricoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Los días del empleado y del periodo pedidos | `AccesoDenegadoException` |
+| INT-002 | `MesEnCursoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Los días del mes en curso como `DiaPresentable`, lo más reciente primero | `AccesoDenegadoException` |
+| INT-002 | `HistoricoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Los días del empleado y del periodo pedidos como `DiaPresentable` | `AccesoDenegadoException` |
 | INT-002 | `CorregirAsync` | Nivel `Rrhh`; `Motivo` no vacío; el empleado se resuelve en AD | La marca corregida **y** su `RegistroDeCorreccionDeFichaje`, en una transacción, o ninguna de las dos | `MotivoRequeridoException`, `AccesoDenegadoException`, `EmpleadoNoResueltoException` |
 | INT-002 | `ExportarMesAsync` | Nivel `Rrhh` | Un `Stream` en RFC 4180 con los instantes rendidos en Europe/Madrid; con cabecera y sin filas si el mes no tiene marcas | `AccesoDenegadoException` |
 | INT-003 | `PublicadasAsync` | Token validado | Las publicadas, lo más nuevo primero, filtradas por categoría si se pidió | — |
@@ -3331,6 +3331,8 @@ El diagrama con las firmas está arriba. Aquí está lo que la firma no puede ex
 | INT-010 | `AgregarAccionAsync` / `AgregarCorreccionDeFichajeAsync` | Se invoca dentro de una unidad de trabajo | El registro queda en el contexto, **no confirmado por sí mismo** | — |
 | INT-011 | `LeerAsync` / `BuscarAsync` | — | Los atributos tal como AD los devuelve, con los huecos vacíos; nunca una escritura | — |
 
+**Las tres lecturas de `INT-002` devuelven `DiaPresentable`, y esa es la cláusula que `ADR-008` obliga.** La postcondición dice qué lleva el tipo —fecha, entrada, salida, horas, estado y el botón con su texto y su clase— porque es lo que `UC-001` y `UC-004` piden: el empleado ve el botón ya decidido y cada día del histórico llega rendido. Un `INT-002` que devolviera un tipo de `Portal.Clockings` obligaría a `Portal.Web` a nombrar dominio y a recomponer el día, que es lo que la decisión de arquitectura elimina.
+
 **La acotación por dueño es una precondición de dominio y no una comprobación de la página.** `EstadoDelDiaAsync`, `FicharAsync`, `MesEnCursoAsync` e `HistoricoAsync` reciben el empleado como argumento y **comparan el sujeto de la sesión con ese argumento**; solo el nivel `Rrhh` queda exento, porque la única razón declarada para leer marcas ajenas es la que `FR-001` y `FR-003` dan a RRHH. Que la página pase ya el sujeto de la sesión no satisface la regla: el contrato de subsistema es alcanzable desde cualquier consumidor, y una protección que solo vive en la capa visual es exactamente lo que `SS-F-02` prohíbe. La comprobación no cambia ninguna firma —el argumento se queda— y por eso no es una decisión de arquitectura.
 
 **La postcondición de `FicharAsync` es la que hace verificable `AC-005`.** «Una marca o la ya guardada» significa que cinco reintentos de la misma pulsación dejan exactamente una fila, y que su hora es la del clic y no la del último intento. La firma lo permite porque **recibe** el instante; el índice único lo garantiza porque arbitra en la base.
@@ -3341,9 +3343,11 @@ El diagrama con las firmas está arriba. Aquí está lo que la firma no puede ex
 
 **`Indisponible` y `Disponible` vacío llevan la misma colección vacía y no son lo mismo.** Es la distinción que `SS-R-03` exige para que el actor no lea «no hay compañeros» cuando AD no respondió. El tipo de retorno es el que impide confundirlas; un `IReadOnlyList` desnudo no tenía dónde llevar esa diferencia.
 
-**Las tres primeras filas de `INT-001` cambiaron de precondición, no de firma.** Antes decían «sesión válida»; ahora dicen «token validado por el manejador OIDC», que es lo que `ADR-007` fija: sin token válido no hay sujeto ni nivel, y con token válido sin claim de grupo el nivel es `Empleado` y no un error.
+**Las tres primeras filas de `INT-001` tienen por precondición un token validado, no una «sesión válida».** Es lo que `ADR-007` fija: sin token válido no hay sujeto ni nivel, y con token válido sin claim de grupo el nivel es `Empleado` y no un error.
 
 **Lo que las interfaces no declaran, y es deliberado.** No hay operación de borrado de una noticia (`FR-007`), ni de sincronización o reconciliación (`CON-012`), ni de purga de auditoría (`SS-F-10`), ni de siembra o importación (`CON-018`), ni de escritura en AD (`CON-013`). Cada ausencia es una restricción declarada y no un hueco del contrato.
+
+**Ninguna firma de `Portal.Contracts` nombra un tipo de dominio, y es la propiedad que se comprueba de una vez.** Las seis operaciones de `INT-002`, las cinco de `INT-003` y las dos de `INT-004` nombran tipos declarados en el propio paquete de contratos o tipos del runtime. `DiaPresentable` se declara allí precisamente para que la frontera del día no necesite un tipo de `Portal.Clockings`. Los tipos de dominio —`DiaDeFichaje`, `MarcaDeFichaje`, `Noticia`, `RegistroDeAccion`— aparecen en las firmas de `Portal.Persistence`, que es la frontera donde el SAD los admite.
 
 ### Las once interfaces con su firma completa y el módulo que las declara
 
