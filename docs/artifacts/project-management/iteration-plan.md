@@ -349,6 +349,22 @@ Un rol que figura en el perfil de la fase y no en esta tabla no trabaja en esta 
 ## Evaluation Criteria
 **La iteración cierra cuando todos se cumplen.** Los evalúan los revisores de la iteración; el veredicto de hito lo emite el ReviewCoordinator y la sanción la concede el stakeholder. Ninguno se declara cumplido en este documento.
 
+### Capa (a) — los cinco criterios de aceptación declarados, ninguno ausente
+
+Cada `AC-NNN` del alcance declarado se cita aquí, y ninguno queda sin destino: o se verifica en esta iteración con su evidencia, o queda diferido a una iteración nombrada. **Los cinco constan; ninguno se inventa.**
+
+| AC | Se verifica en Elaboration It-3 | Evidencia que lo cierra en esta iteración |
+|---|---|---|
+| AC-001 | **Sí** — primer recorrido completo contra sustitutos | Prueba de UC-001 con entrada y salida en un solo recorrido, sin intervención de RRHH ni del equipo. Se repite en el PR con un empleado real |
+| AC-002 | No — diferido a Construction It-1 | — |
+| AC-003 | **Sí** — contra el directorio sustituto | Medición de la restricción de usabilidad de UC-003: del acceso al directorio al dato encontrado. Se repite en el PR con un empleado real |
+| AC-004 | No — diferido a Construction It-2 y al PR | — |
+| AC-005 | **Sí** — las cuatro propiedades medidas por separado | Escenario de corte de red con marca de tiempo del cliente, POST repetido con la misma clave de idempotencia y techo de cinco minutos agotado (CON-021, CON-022, FR-011) |
+
+**Verificar contra un sustituto no declara el criterio cumplido.** AC-001, AC-003 y AC-005 se ejercen aquí contra los sustitutos que CON-014 obliga a usar, y ese ejercicio prueba que el mecanismo funciona, no que funcione para un empleado. La declaración de cumplido es del PR, con personas reales. **AC-002 y AC-004 no tienen evidencia posible en Elaboration y no se simulan**: su primera oportunidad es Construction, y declararlos aquí sería adelantar trabajo de una fase posterior —lo que E13 prohíbe.
+
+### Capa (b) — los criterios de salida de esta iteración
+
 | # | Criterio de salida | Evidencia |
 |---|---|---|
 | E1 | El ledger de Elaboration está cerrado: **ninguna clave que el Review Record enumere como abierta y ninguna Change Request que la tabla «Decisions and Status» del Change Request enumere como abierta queda sin cerrar, y cada una tiene una fila del plan fino que la nombra en «Atiende»**, Major y Minor por igual | Review Record con la resolución de cada clave por su lente emisora; la tabla «Decisions and Status» del Change Request, recompuesta contra `scm_list_issues(open)` con el filtro `change-request`; la columna «Atiende» del plan fino. Se escribe como propiedad y no como recuento: una cifra dentro del criterio deja de coincidir con su registro el día en que se abre una CR, y ese día llegó —#10 y #11— sin que el criterio se diera por incumplido |
@@ -370,7 +386,7 @@ Un rol que figura en el perfil de la fase y no en esta tabla no trabaja en esta 
 
 **E1 nombra los dos registros y no un recuento, y ese cambio de forma es la corrección de un defecto real.** El plan contaba «cinco Change Request» y cerraba el universo sobre esa cifra mientras la tabla «Decisions and Status» devolvía siete abiertas y aprobadas con ejecutor nombrado. Las dos que faltaban —#10, «solo el claim del grupo exacto eleva el nivel», y #11, «corregir un fichaje resuelve al empleado contra el directorio antes de abrir la transacción»— son `priority:high`, y las dos quedaban sin fila en «Atiende». La consecuencia era verificable: la sanción podía pedirse con E1 cumplido y dos CR de prioridad alta sin corregir, sobre un escenario —UC-009— que recorre precisamente la comprobación de existencia del empleado que #11 corrige. Es la misma clase que R011 fijó sobre las claves del ledger, reaparecida sobre las CR, y por eso el criterio deja de contar: cuenta el registro que tiene dueño.
 
-**E9 nombra el alcance real de la consulta, y su defecto era el mismo.** El criterio anterior mandaba consultar tres elementos —`COMP-005`, `COMP-006` e `INT-011`— y las aristas de `COMP-004` y de las dos interfaces no estaban en la lista. Un verificador que siguiera el criterio al pie de la letra los habría encontrado limpios y habría declarado E9 cumplido con aristas todavía en sospecha: un criterio que no alcanza a ver el defecto que existe es peor que un criterio ausente, porque afirma haberlo comprobado. Hoy el grafo devuelve aristas en sospecha sobre cinco elementos y tres familias, y las de `INT-001` e `INT-002` son de esta iteración: aparecieron cuando `ADR-008` cambió lo que `INT-002` entrega. La comprobación es la consulta sobre los cinco, y el ítem 7 del plan fino se ha ampliado a la misma propiedad.
+**E9 nombra el alcance real de la consulta, y su defecto era el mismo.** El criterio anterior mandaba consultar tres elementos —`COMP-005`, `COMP-006` e `INT-011`— y las aristas de `COMP-004` y de las dos interfaces no estaban en la lista. Un verificador que siguiera el criterio al pie de la letra los habría encontrado limpios y habría declarado E9 cumplido con aristas todavía en sospecha: un criterio que no alcanza a ver el defecto que existe es peor que un criterio ausente, porque afirma haberlo comprobado. Hoy el grafo devuelve aristas en sospecha sobre cinco elementos y tres familias, y las de `INT-001` e `INT-002` son de esta iteración: aparecieron cuando `ADR-008` cambió lo que `INT-002` entrega. La comprobación es la consulta sobre los cinco, y el ítem 3 del plan fino se ha ampliado a la misma propiedad.
 
 **E16 es el criterio que cierra R013, y existe porque la clase se ha cumplido cinco veces.** El cuadro de riesgo del SAD escrito dos veces, el recuento de cinco CR sobre un registro de siete, el criterio E9 que alcanzaba tres elementos de doce, el mapa de cinco atributos donde el código exige siete y el Test Evaluation Summary comparándose consigo mismo: cinco artefactos, una sola forma. Un riesgo Significant sin criterio de salida que lo cierre es un riesgo que se registra y no se trata, así que E16 se verifica contando, no leyendo. **El ítem 12 es el que lo produce** y su comprobación es la misma: el número de elementos ubicados coincide con el número de filas del registro.
 
@@ -381,3 +397,4 @@ Un rol que figura en el perfil de la fase y no en esta tabla no trabaja en esta 
 **E15 existe porque dos criterios de hito vivían sin artefacto que los evaluara.** La credibilidad del plan de Construction y el gasto real frente al planificado los nombraba el Software Architecture Document remitiéndolos a artefactos que no los recogían. Ahora son LCA-5 y LCA-6 con dueño e ítem, y E15 comprueba que la puerta los evaluó en vez de darlos por buenos.
 
 **Ninguna Change Request se abre por estos criterios.** Todo lo que esta iteración hace es trabajo ya admitido en el ledger o corrección de contenido dentro del alcance declarado. Si la validación de CON-015 obligara a cambiar algo del baseline, entraría como Change Request con su alcance declarado y la decide el Change Control Manager.
+
