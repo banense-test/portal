@@ -439,135 +439,97 @@ end note
 **Ninguna marca abierta desde este rol.** La pregunta fuera de ciclo sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera por decisión del stakeholder: no se decide, no condiciona ningún caso de uso y no se eleva a Change Request. Ningún `[SCOPE_QUESTION]`, ningún `[DERIVED]` y ningún `[ASSUMPTION]` sobre alcance, presupuesto, seguridad, frontera de integración o residencia de datos queda pendiente en los artefactos de este rol.
 
 ## Rework Required
-**Diecinueve claves abiertas y cinco Change Request: veinticuatro piezas de trabajo, cada una con su dueño.** La orden del stakeholder es corregirlas todas antes de volver a pedir el paso a otra fase, así que las diecinueve —Major y Minor— son alcance obligatorio de Elaboration It-2.
+**Dieciséis hallazgos abiertos y siete Change Request: veintitrés piezas de trabajo, cada una con su dueño.** La orden del stakeholder es corregirlas todas —y cerrar las issues ya solucionadas— antes de volver a pedir el paso a otra fase, así que las veintitrés son alcance obligatorio de Elaboration It-3.
 
-**Las tres claves de este rol están cerradas, y la cuarta que lo alcanza tiene dueño ajeno.** `Iteration Plan#F3` —dos listas de criterios de LCA— la cierra este plan con una sola lista de seis criterios, cada uno con dueño, ítem y evidencia. `Iteration Plan#F4` —el ancla de gasto sumada dos veces— la cierra §«Gasto y relojes» con un único registro de fase como ancla y la explicación de por qué los dos registros de Inception no se suman. `Risk List#F1` y `Risk List#F3` las cierra el Risk List: el recuento por banda se cuenta sobre la tabla contra la escala, y R009 se describe sobre el disparo observado. `Software Architecture Document#F6` es del Software Architect y tiene ítem propio —el 14— en el plan de It-2, con `Test Case#F1` —ítem 15— por la misma razón: las dos eran las únicas claves que el plan anterior dejó sin fila que las ejecutara, y eso está registrado como R011 con su evitación aplicada.
+**Las tres claves de este rol están dispuestas, y una se cierra aquí.** `Iteration Plan#F5` —dos CR de prioridad alta sin ítem y un criterio E1 que contaba cinco de siete— la cierra este plan en esta iteración: E1 deja de contar y nombra los dos registros, y el plan fino de It-3 asigna las siete CR a los ítems 5, 6 y 7 agrupadas por módulo. `Iteration Plan#F3` —E9 y el ítem 7 acotados a tres elementos donde el hecho alcanza doce— la cierra el criterio E9 reescrito sobre la propiedad y el ítem 3 ampliado a las doce aristas. `Risk List#F4` —R009 sin el segundo disparo— la cierra el Risk List: R009 y R011 constan sobre los dos hechos observados, y el barrido de R008, R010 y R012 está hecho —R010 tiene también su señal cumplida y su ficha se reescribe sobre ella.
 
 ```plantuml
 @startuml
-title Rework abierto al cerrar Elaboracion iteracion 1 - dueno, artefacto y el ajuste que cada clave fuerza
+title Rework abierto al cerrar Elaboracion iteracion 2 - dieciseis hallazgos y siete CR, por bloque de cierre y no por severidad
 hide empty members
-skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
 
-package "System Analyst y Designer - la traza" {
-  class "Use-Case Model F2 - Major" as S1 {
-    ajuste : contrastar las nueve aristas Realizes de COMP-005 y COMP-006
-             contra el contrato vigente del componente
-    retiene_la_puerta : si
-  }
-  class "Design Model F1 - Major" as D1 {
-    ajuste : registrar CON-006 y CON-012 hacia INT-011
-    razon : es el puerto que hace verificable que no hay copia local
-    retiene_la_puerta : si
-  }
+package "BLOQUE 1 - el contrato que se compila, antes de cualquier codigo" {
+  class "Design Model F2 - Major\nDiaPresentable en Portal.Contracts" as B1
+  class "Design Model F3 - Major\nElementoAfectado como string" as B2
+  class "Use-Case Model F3 - Major\ndoce aristas Realizes en sospecha" as B3
+  class "Implementation Model F11 - Major\nla regla 1 del SAD se contradice" as B4
+  class "Use-Case Model F1 - Minor\nrazon de volatilidad de UC-002 y UC-005" as B5
 }
 
-package "Implementer y Software Architect - el codigo" {
-  class "Implementation Model F1, F2, F4 - Major" as I1 {
-    ajuste : grafo de modulos conforme al SAD, capa visual conforme a CON-019,
-             configuracion validada al arrancar
-  }
-  class "Implementation Model F3 - Major, CR 4" as I2 {
-    ajuste : dictamen de identidad primero; despues, nivel de permiso desde el token
-    orden : primero de todos, porque sin el nada mas significa nada
-  }
-  class "Implementation Model F5 - Major" as I3 {
-    ajuste : cola de reintento con enviador inyectable y sus tres situaciones
-  }
-  class "Implementation Model F6 a F9 - Minor" as I4 {
-    ajuste : reloj inyectable, conversion fuera de la vista, almacen sin singleton,
-             UC-010 sin adelantar mas
-  }
+package "BLOQUE 2 - el codigo, siete CR por modulo" {
+  class "Implementation Model F12 - Major\naudiencia del token, bajo CR 4" as C0
+  class "CR 10 y CR 11 - priority high\ngrupo exacto y empleado resuelto" as C1
+  class "CR 5 CR 6 CR 7 e Implementation Model F5\nreintento dominio directorio" as C2
+  class "Implementation Model F10 - Major\nUC-010 frente al criterio E13" as C3
+  class "Implementation Model F13 - Minor\nmapa de siete atributos" as C4
 }
 
-package "Integrator" {
-  class "Implementation Model F1 - Major" as IN1 {
-    ajuste : integrar el incremento y hacer que la rama registre CI
-  }
+package "BLOQUE 3 - integracion y la prueba que define la fase" {
+  class "CR 3 e Implementation Model F1 - Major\nfusion con CI y etiqueta de linea base" as D1
+  class "Test Evaluation Summary F2 - Minor\nel relato de su propia edicion" as D2
 }
 
-package "Test" {
-  class "Test Evaluation Summary F2 - Minor" as TM1 {
-    ajuste : enunciar la propiedad de las filas en presente
-  }
-  class "Test Case F1 - Minor" as TD1 {
-    ajuste : registrar la arista Tests de AC-001 - item 15
-  }
+package "BLOQUE 4 - lectura de documentos, no retienen" {
+  class "Software Architecture Document F7 - Minor\ncuadro de riesgo duplicado" as E1
+  class "Vision F1 - Minor\nDocument Control atrasado" as E2
 }
 
-package "Project Manager - este rol, cerrado" {
-  class "Iteration Plan F3 - Major" as P1 {
-    ajuste : una sola lista de seis criterios de LCA, con dueno, item y evidencia
-  }
-  class "Iteration Plan F4 - Minor" as P2 {
-    ajuste : el ancla es un registro de fase, no la suma de dos
-  }
-  class "Risk List F1 y F3 - Minor" as P3 {
-    ajuste : recuento por banda contra la escala, y R009 sobre el disparo observado
-  }
-}
-
-package "Ajeno a este rol, con item propio" {
-  class "Software Architecture Document F6 - Minor" as A2 {
-    ajuste : las dos tablas de riesgo enumeran R009 a R012
-    dueno : Software Architect
-    item : 14
-  }
-}
-
-class "Limite que ningun ajuste cruza" as LIM {
+class "LIMITE QUE NINGUN BLOQUE CRUZA" as L {
   alcance : no se recorta ni se aplaza - CON-009 y la concesion de STK-001
-  retraso : el recurso es otra iteracion
-  orden : el dictamen de arquitectura primero, el arnes en paralelo
-  sancion : se pide cuando el ledger entero este cerrado
+  retraso : el recurso es otra iteracion, Elaboration It-3
+  sancion : se pide cuando el ledger entero este cerrado y la prueba ejecutada
+  cierre : una CR se cierra con el PR fusionado, nunca por lectura del codigo
 }
 
-S1 --> LIM
-D1 --> LIM
-I2 --> LIM
-IN1 --> LIM
-P1 --> LIM
-A2 --> LIM
+B1 --> B3 : sin el contrato bajado\nno hay nada que contrastar
+B1 --> L
+C0 --> L
+D1 --> L
+E1 --> L
 
-note bottom of TD1
-  Las dos claves que el plan anterior dejo sin item son F6 del SAD y
-  F1 del Test Case: las dos tienen ahora fila propia, y por eso el
-  criterio E1 puede afirmar el cierre del ledger entero.
+note right of C0
+  Primera del bloque de codigo aunque no sea la
+  primera por severidad: mientras la audiencia no se
+  valide, ninguna observacion sobre las cinco rutas
+  auditadas de NFR-003 significa nada.
 end note
 
-note bottom of LIM
-  Diecinueve claves y cinco CR no compran alcance nuevo:
-  compran que la arquitectura se ejecute, que es el criterio
-  que define la fase.
+note bottom of D1
+  La cadena que la fase mide se detuvo aqui dos
+  iteraciones seguidas. Es el unico bloque cuyo
+  resultado es el criterio de la fase.
+end note
+
+note bottom of L
+  Dieciseis hallazgos y siete CR no compran alcance
+  nuevo: compran que la arquitectura se ejecute y su
+  resultado conste.
 end note
 @enduml
 ```
 
-| Clave | Sev. | Artefacto | Dueño | Qué remedia | It-2 |
-|---|---|---|---|---|---|
-| `Use-Case Model#F2` | Major | Use-Case Model | System Analyst | Nueve aristas `Realizes` de COMP-005 y COMP-006 sin contrastar contra el contrato vigente del componente | Ítem 7 |
-| `Design Model#F1` | Major | Design Model | Designer | La fila `INT-011` declara tres orígenes y el árbol lleva uno: faltan `CON-006` y `CON-012` | Ítem 8 |
-| `Implementation Model#F1` (lente técnica) | Major | Implementation Model | Integrator | El incremento no está integrado, no está probado y la rama de integración no registra CI | Ítems 5 y 6 |
-| `Implementation Model#F1` (lente de código) | Major | Implementation Model | Implementer | El grafo de proyectos no implementa la vista de implementación del SAD: `Portal.Web` referencia persistencia y dominio, `Portal.Contracts` deja de ser hoja, `Portal.News` no existe | Ítem 3 |
-| `Implementation Model#F2` | Major | Implementation Model | Implementer | La capa visual no implementa el diseño obligatorio: sin `_Layout`, sin hoja de estilo, sin los tokens de CON-019 | Ítem 3 |
-| `Implementation Model#F3` | Major | Implementation Model | Software Architect · Implementer | El nivel de permiso se resuelve desde una cabecera que escribe el cliente: con una cabecera, cualquiera alcanza el nivel RRHH | Ítems 1 y 3 · CR #4 |
-| `Implementation Model#F4` | Major | Implementation Model | Implementer | Nombres de atributo de AD literales en código y arranque que no falla con configuración obligatoria ausente | Ítem 3 |
-| `Implementation Model#F5` | Major | Implementation Model | Implementer | La cola de reintento vive en el `.cshtml` sin prueba; cuatro clases de producción sin prueba propia | Ítem 4 · CR #5 |
-| `Iteration Plan#F3` | Major | Iteration Plan | Project Manager | Dos listas de criterios de LCA, cinco en el plan y seis en el SAD, sin dueño ni evidencia los dos huérfanos | **Cerrada** — seis criterios con dueño, ítem y evidencia |
-| `Risk List#F1` | Minor | Risk List | Project Manager | El recuento por banda decía cuatro Significant donde la tabla da cinco | **Cerrada** — seis Significant y cuatro Moderate, contados sobre la tabla |
-| `Risk List#F3` | Minor | Risk List | Project Manager | R009 descrito en futuro con su disparo ya cumplido | **Cerrada** — R009 y R011 sobre su disparo observado |
-| `Iteration Plan#F4` | Minor | Iteration Plan | Project Manager | El ancla de gasto sumaba dos registros de la misma fase | **Cerrada** — un solo registro de fase como ancla |
-| `Software Architecture Document#F6` | Minor | Software Architecture Document | Software Architect | Sus dos tablas de riesgo enumeran ocho riesgos y el registro declara doce: faltan R009 a R012 | Ítem 14 |
-| `Test Evaluation Summary#F2` | Minor | Test Evaluation Summary | Test Manager | Persiste una sección que relata la corrección anterior del propio documento | Ítem 10 |
-| `Test Case#F1` | Minor | Test Case | Test Designer | AC-001 no tiene ninguna arista `Tests` y los otros cuatro criterios sí | Ítem 15 |
-| `Implementation Model#F6` a `#F9` | Minor | Implementation Model | Implementer | Reloj ambiente en una clase de dominio estática; la vista convierte instantes; almacén singleton compartido; UC-010 adelantado sobre el plan | Ítem 3 |
+### Los cuatro bloques de cierre, en el orden en que pueden ejecutarse
 
-**Las cinco Change Request son trabajo admitido que espera a su dueño.** #3 —la CI en verde sin ejecutar pruebas— la ejecuta el Integrator; #5, #6 y #7 —el reintento sin punto de costura, la acotación por dueño solo en la capa visual y la categoría sin comprobar existencia en AD— las ejecuta el Implementer; #4 —la identidad resuelta desde una cabecera— espera el dictamen del Software Architect antes de que nadie implemente, porque un rol que lea esa fila y empiece a implementar estaría re-deciendo arquitectura.
+El orden no es una preferencia: es el que hace que cada paso signifique algo. **El bloque 1 va antes que el código** porque el contrato que se compila es el del Design Model y no el del diagrama del SAD: quien ejecute las CR contra la firma de hoy escribe el bloque de auditoría con un `Guid` que su tabla no admite y un page model que nombra un tipo de dominio, y las dos correcciones habrían que rehacerse. Es el coste que este proyecto ya ha pagado dos veces.
 
-**Ninguna de las diecinueve claves ni de las cinco CR toca una línea de alcance declarado, presupuesto, seguridad como decisión de política, frontera de integración ni residencia de datos.** Es la condición que la concesión de riesgos de STK-001 pone al tratamiento: nunca recortar ni aplazar alcance declarado. Y es la razón por la que el rework entra como trabajo planificado de la fase y no como petición de cambio de alcance.
+| Bloque | Claves | Dueño | Qué lo cierra |
+|---|---|---|---|
+| **1 · El contrato** | `Design Model#F2`, `#F3` · `Use-Case Model#F3` · `Implementation Model#F11` · `Use-Case Model#F1` | Designer · System Analyst · Software Architect | `DiaPresentable` en `Portal.Contracts` sin nombrar tipos de dominio y las tres lecturas de `INT-002` sobre él; `ElementoAfectado : string` frente a su `varchar(128)`; las doce aristas confirmadas contra el contrato de hoy y el marcador retirado en el grafo; la regla 1 del SAD cumplible |
+| **2 · El código** | `Implementation Model#F12`, `#F10`, `#F5`, `#F13` · CR #4, #10, #11, #5, #6, #7 | Implementer · Code Reviewer | `ValidateAudience = true` con el caso negativo probado; #10 con solo el grupo exacto elevando el nivel; #11 con el empleado resuelto antes de la transacción; las siete CR con su PR fusionado, nunca por lectura del código |
+| **3 · La integración y la prueba** | `Implementation Model#F1` · CR #3 · `Test Evaluation Summary#F2` | Integrator · Tester · Test Manager | CR #3 corrigida, PR #1 a `APPROVED`, fusión en la rama de It-3 con CI registrada, la prueba de arquitectura **ejecutada** con UC-001, UC-003 y UC-009 y las cuatro propiedades de AC-005 por separado, y la etiqueta de línea base |
+| **4 · Lectura de documentos** | `Software Architecture Document#F7` · `Vision#F1` | Software Architect · System Analyst | El cuadro de riesgo duplicado retirado y el que enumera R001 a R012 conservado, comprobando el número de filas contra el Risk List; el `Document Control` de la Vision en Elaboración iteración 2 |
 
-**Lo que este documento no hace.** No declara el hito: el veredicto es del ReviewCoordinator y es «LCA: se requiere iteración». No cierra la fase: el stakeholder no la ha sancionado. No declara verificado ningún criterio de aceptación: ninguno se ejecutó. No compensa la ausencia de prueba con una cifra. Y no propone más agentes ni más paralelismo como remedio: el remedio es Elaboration It-2 con el ledger cerrado y con cada clave cubierta por un ítem, y si no basta, otra iteración.
+**`Implementation Model#F12` es la primera del bloque de código aunque no sea la primera por severidad.** Mientras la audiencia del token no se valide, ninguna observación sobre las cinco rutas auditadas de NFR-003 significa nada, porque el nivel RRHH se alcanza con un token emitido para otro cliente del realm. No asciende a Critical —el producto no está desplegado y ninguna sesión real existe— pero es la primera acción de código por esa razón.
+
+**`Implementation Model#F11` tiene dueño ajeno al Implementer y eso importa.** La contradicción está en el SAD: su regla 1 prohíbe que `Portal.Web` nombre un tipo de dominio y su fila «Dónde vive cada cosa» le asigna a la página un cálculo de dominio. Mientras no se resuelva, la regla 1 no es cumplible por ningún código y el criterio E7 no se puede verificar sobre la pantalla de fichaje. `ADR-008` ya contiene la respuesta.
+
+**El bloque 3 es el único cuyo resultado es el criterio que define la fase**, y por eso no puede adelantarse por presión de calendario. Una prueba no se ejecuta sobre un árbol que no está integrado, y el árbol no se integra mientras su revisión esté con cambios pedidos. La cadena que el hito mide se detuvo en ese eslabón dos iteraciones seguidas.
+
+**Ninguna de las veintitrés piezas toca una línea de alcance declarado, presupuesto, seguridad como decisión de política, frontera de integración ni residencia de datos.** Es la condición que la concesión de riesgos de STK-001 pone al tratamiento: nunca recortar ni aplazar alcance declarado. Y es la razón por la que el rework entra como trabajo planificado de la fase y no como petición de cambio de alcance.
+
+**Lo que este documento no hace.** No declara el hito: el veredicto es del ReviewCoordinator y es «LCA: iteration REQUIRED». No cierra la fase: el stakeholder no la ha sancionado. No declara verificado ningún criterio de aceptación: ninguno se ejecutó. No compensa la ausencia de prueba con una cifra. **Y no propone más agentes ni más paralelismo como remedio**: el remedio es Elaboration It-3 con la fusión como condición de cierre y la prueba ejecutada, y si eso no basta, otra iteración — porque el recurso de este proyecto ante un retraso es el número de iteraciones, nunca el alcance ni el gasto.
 
