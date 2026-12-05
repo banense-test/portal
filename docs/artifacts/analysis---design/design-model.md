@@ -210,6 +210,7 @@ package "COMP-004 Registro de Fichajes" {
     entrada : MarcaDeFichaje o ninguna
     salida : MarcaDeFichaje o ninguna
     estado : completo / enProgreso / corregido
+    boton : entrada / salida / ninguno
     + horasComputadas() : duracion
   }
   class "ACL-014\nPeriodoMensual" as E14 <<entity>> {
@@ -269,12 +270,12 @@ package "COMP-006 Rastro de Auditoria - dos tipos, no uno con campos anulables" 
     actorIdAD : id de AD del autor
     instanteActo : instante absoluto
     accion : publicar / editar / despublicar / cambiarCategoria
-    elementoAfectado : referencia
+    elementoAfectado : texto, uuid de noticia o id de AD
   }
   class "ACL-022\nRegistroDeCorreccionDeFichaje" as E22 <<entity>> {
     actorIdAD : id de AD del autor
     instanteActo : instante absoluto
-    marcaAfectada : referencia
+    marcaAfectada : referencia a una sola tabla
     valorAnterior : texto
     motivo : texto obligatorio
   }
@@ -303,10 +304,16 @@ note bottom of E23
   creado el proceso que el alcance excluye.
 end note
 
+note bottom of E13
+  El estado y el boton se derivan al componer y no se guardan,
+  y se derivan dentro de COMP-004: el dia sale de su subsistema
+  ya resuelto para presentacion (ADR-008). El instante de sus
+  marcas es absoluto, nunca hora local: es lo unico que deja las
+  dos marcas de la hora repetida de octubre distinguibles (R007).
+end note
+
 note bottom of E12
-  El instante es absoluto, nunca hora local: es lo unico que deja
-  las dos marcas de la hora repetida de octubre distinguibles
-  (R007). La clave por pulsacion lleva indice unico: un reintento
+  La clave por pulsacion lleva indice unico: un reintento
   no crea una segunda marca (ADR-003, AC-005).
 end note
 
@@ -322,6 +329,14 @@ note bottom of E22
   de un fichaje (R006, ADR-004).
 end note
 
+note right of E21
+  elementoAfectado es texto y no una referencia unica: las tres
+  acciones editoriales nombran una noticia y la cuarta un
+  empleado de AD, cuyo identificador no es un uuid. Un solo tipo
+  de referencia para dos dominios de identidad convertiria la
+  ruta de la categoria en un rastro que no nombra a la persona.
+end note
+
 note bottom of E15
   La unica escritura en el cliente (SS-I-05, SS-D-09). No es una
   entidad del portal: vive en localStorage y no se sincroniza con
@@ -334,7 +349,7 @@ end note
 | Clase de entidad | Qué es | ¿Se persiste? | Qué la fija |
 |---|---|---|---|
 | ACL-012 MarcaDeFichaje | La marca de una pulsación | Sí | CON-021, CON-022, FR-011 |
-| ACL-013 DiaDeFichaje | La composición de un día con sus marcas y su estado | No: se compone al leer | FR-001, SS-F-08 |
+| ACL-013 DiaDeFichaje | La composición de un día con sus marcas, su estado y su botón | No: se compone al leer | FR-001, SS-F-08 |
 | ACL-014 PeriodoMensual | La ventana de un mes natural en Europe/Madrid | No: es un valor | FR-002 |
 | ACL-015 PulsacionPendiente | La pulsación sellada esperando reintento | No: vive en el navegador | FR-011, CON-021, SS-I-05 |
 | ACL-016 Noticia | La noticia publicada, con su estado y su bandera | Sí | FR-004 a FR-008 |
@@ -348,7 +363,9 @@ end note
 
 **Cinco clases de entidad se persisten y siete no, y la frontera es la que el alcance declara.** Las que no se persisten se componen o se proyectan en tiempo de lectura; convertir cualquiera de ellas en tabla crearía el proceso de sincronización que el alcance excluye (CON-012). `ACL-019` es el caso que más tienta —una tabla de empleados «para no consultar AD en cada búsqueda»— y es exactamente la que CON-012 prohíbe.
 
-**`ACL-013` no es una tabla y su estado no se guarda.** El estado de un día —completo, en progreso, corregido— se deriva de sus marcas al leer. Guardarlo obligaría a mantenerlo consistente con cada corrección de RRHH, y la corrección ya deja su propio rastro: el estado derivado no puede desviarse de las marcas porque no existe aparte de ellas.
+**`ACL-013` no es una tabla y su estado no se guarda.** El estado de un día —completo, en progreso, corregido— y el botón que de él se deriva se calculan al leer. Guardarlos obligaría a mantenerlos consistentes con cada corrección de RRHH, y la corrección ya deja su propio rastro: lo derivado no puede desviarse de las marcas porque no existe aparte de ellas.
+
+**`ACL-021.elementoAfectado` es texto y no una referencia de un solo tipo, y es la única forma de que el rastro nombre a la persona.** Las tres acciones editoriales nombran una noticia y la cuarta nombra un empleado de AD, cuyo identificador no es un uuid: un tipo de referencia único obligaría a convertir una de las dos y perdería el identificador de AD en la ruta de la categoría. `ACL-022.marcaAfectada` sí es una referencia de un solo tipo porque apunta a una sola tabla con una sola forma de identidad. Las dos clases no comparten el tipo de su referencia porque sus referencias no apuntan a lo mismo.
 
 ### De la clase de análisis al mecanismo de diseño ya fijado
 
