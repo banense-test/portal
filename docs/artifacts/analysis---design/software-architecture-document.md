@@ -450,14 +450,14 @@ end note
 
 ### ADR-008 — El día de fichaje llega resuelto para presentación
 
-- **Contexto:** la regla 1 de la vista de implementación prohíbe que, fuera de `Program.cs`, un fichero de `Portal.Web` nombre un tipo de un módulo de dominio. La pantalla de fichaje necesita dos cosas que hoy obtiene violando esa regla: saber **qué** botón ofrecer —un único botón, «Fichar Entrada» o «Fichar Salida», según el estado actual del empleado (SS-U-06), renderizado en el servidor (CON-002, ADR-001)— y **qué hora** enseñar de cada marca. Con un día que transporta instantes crudos el page model solo tiene dos salidas: nombrar `ValidadorDeSecuencia` para decidir el tipo esperado —lo que hace hoy, y es la violación— o convertir el instante para saber qué hora enseñar, lo que crearía el tercer punto de conversión a Europe/Madrid que el retiro de R007 declara inexistente, porque la guía de zonas horarias prohíbe que una página convierta.
+- **Contexto:** R1 de la vista de implementación prohíbe que, fuera de `Program.cs`, un fichero de `Portal.Web` nombre un tipo de un módulo de dominio. La pantalla de fichaje necesita dos cosas: saber **qué** botón ofrecer —un único botón, «Fichar Entrada» o «Fichar Salida», según el estado actual del empleado (SS-U-06), renderizado en el servidor (CON-002, ADR-001)— y **qué hora** enseñar de cada marca. Con un día que transporta instantes crudos el page model solo tiene dos salidas: nombrar `ValidadorDeSecuencia` para decidir el tipo esperado —lo que hacía, y era la violación— o convertir el instante para saber qué hora enseñar, lo que crearía el tercer punto de conversión a Europe/Madrid que el retiro de R007 declara inexistente, porque la guía de zonas horarias prohíbe que una página convierta.
 - **Decisión:** el contrato de INT-002 entrega el día y el histórico **ya resueltos para presentación**. `COMP-004` decide el tipo de botón y rinde las dos horas en Europe/Madrid; el día llega a la capa visual con fecha, entrada, salida y estado como texto ya formateado, más el tipo de botón, su texto y su clase. La página **selecciona** el control que dibuja a partir de esos campos; no calcula ninguno y no nombra ningún tipo de `Portal.Clockings`. La conversión a Europe/Madrid conserva exactamente dos sitios: COMP-004 y el escritor del CSV.
-- **Alternativas consideradas y por qué no:** (a) *eximir a la capa visual de la regla 1* — convierte la única frontera que el compilador impone en una convención, y el mismo defecto reaparece con la página siguiente; (b) *dejar que la página convierta a Europe/Madrid* — mete el tercer punto de conversión en el árbol y reabre R007, que se retiró precisamente por tener dos; (c) *devolver solo un texto y quitar a la página toda decisión* — deja la capa visual sin nada que seleccionar y ata el rótulo del control al dominio, que es donde el diseño a medida deja de poder cambiarlo (CON-019).
-- **Consecuencias:** `INT-002` cambia de forma en las dos operaciones de lectura —el día y el histórico—, y el Designer actualiza el puerto y las clases que lo consumen. `FichajesModel` deja de nombrar `ValidadorDeSecuencia` y `CalculadoraDePeriodo`. **SS-U-06 se sigue cumpliendo sin reinterpretarlo:** la página muestra un único botón, «Fichar Entrada» o «Fichar Salida», según el estado del empleado, y la decisión se toma en el servidor; lo que cambia es dónde se calcula, no qué se ve ni quién lo decide. La regla 1 vuelve a ser verificable: el único fichero de `Portal.Web` que nombra otro módulo es `Program.cs`.
+- **Alternativas consideradas y por qué no:** (a) *eximir a la capa visual de R1* — convierte la única frontera que el compilador impone en una convención, y el mismo defecto reaparece con la página siguiente; (b) *dejar que la página convierta a Europe/Madrid* — mete el tercer punto de conversión en el árbol y reabre R007, que se retiró precisamente por tener dos; (c) *devolver solo un texto y quitar a la página toda decisión* — deja la capa visual sin nada que seleccionar y ata el rótulo del control al dominio, que es donde el diseño a medida deja de poder cambiarlo (CON-019); (d) *asignar a la página el cálculo del botón y prohibirlo a la vez* — el reparto y la regla se contradicen, y el código natural incumple R1 siempre: una regla que ningún código puede cumplir no es una regla.
+- **Consecuencias:** `INT-002` cambia de forma en las dos operaciones de lectura —el día y el histórico—, y el Designer actualiza el puerto y las clases que lo consumen. `FichajesModel` deja de nombrar `ValidadorDeSecuencia` y `CalculadoraDePeriodo`. **SS-U-06 se sigue cumpliendo sin reinterpretarlo:** la página muestra un único botón, «Fichar Entrada» o «Fichar Salida», según el estado del empleado, y la decisión se toma en el servidor; lo que cambia es dónde se calcula, no qué se ve ni quién lo decide. R1 vuelve a ser verificable: el único fichero de `Portal.Web` que nombra otro módulo es `Program.cs`. El reparto completo por responsabilidad consta en la tabla «Dónde vive cada cosa» de la vista de implementación, y ninguna de sus filas asigna a `Portal.Web` un cálculo de dominio.
 
 ```plantuml
 @startuml
-title Regla 1 resuelta por contrato — lo que la pagina puede nombrar y lo que INT-002 entrega ya resuelto para presentacion
+title ADR-008 resuelto por contrato — lo que la pagina puede nombrar y lo que INT-002 entrega ya resuelto para presentacion
 
 hide empty members
 skinparam shadowing false
@@ -465,7 +465,7 @@ skinparam packageStyle rectangle
 skinparam classBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
 
-package "Portal.Contracts — lo unico que Portal.Web puede nombrar (reglas 1 y 5)" {
+package "Portal.Contracts — lo unico que Portal.Web puede nombrar (R1, R2)" {
   interface "IRegistroDeFichajes «INT-002»" as INT2
   class "DiaPresentable" as DIA {
     + fecha : string
@@ -489,6 +489,7 @@ package "Portal.Clockings — modulo de dominio, fuera del alcance de Portal.Web
 
 INT2 --> DIA : devuelve
 PM ..> INT2 : usa
+PM ..> DIA : selecciona el boton\ncon un campo, no un calculo
 VAL ..> DIA : decide el tipo de boton\ndentro de COMP-004
 CAL ..> DIA : rinde la hora en Europe/Madrid\ndentro de COMP-004
 
