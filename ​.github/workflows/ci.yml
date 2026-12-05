@@ -1,43 +1,31 @@
 name: CI
 
-# ---------------------------------------------------------------------------
-# Entorno de build del Portal del Empleado.
-#
-# Propietario: Integrator. La CI aloja build y pruebas y nunca guarda datos ni
-# credenciales de produccion; nunca despliega: despliega Infraestructura
-# (CON-008, CON-017). Los valores de conexion con los sustitutos viven en
-# configuracion, nunca en este fichero ni en codigo (CON-014).
+# Entorno de build del Portal del Empleado. Propietario: Integrator.
+# La CI aloja build y pruebas y nunca guarda datos ni credenciales de
+# produccion; nunca despliega: despliega Infraestructura (CON-008, CON-017).
+# Los valores de conexion con los sustitutos viven en configuracion, nunca en
+# este fichero ni en codigo (CON-014).
 #
 # Stack: .NET 10 y Razor Pages 10 (CON-001, CON-002), con PostgreSQL 18 como
 # unico almacen (CON-003). El runtime objetivo es Windows Server interno
 # (CON-007); el build es independiente de la plataforma, porque la aplicacion
 # es ASP.NET Core y el artefacto lo despliega Infraestructura.
 #
-# Orden de integracion que sigue este proyecto: las hojas del grafo de
-# subsistemas primero, segun la vista de implementacion de la SAD.
-#
-#   COMP-006 Rastro de Auditoria (sin dependencias)
-#   COMP-002 Frontera de Identidad
-#   COMP-003 Proyeccion del Directorio
-#   COMP-004 Registro de Fichajes
-#   COMP-005 Gestion Editorial de Noticias
-#   COMP-001 Portal Web (ultimo)
+# Orden de integracion: las hojas del grafo de subsistemas primero, segun la
+# vista de implementacion de la SAD. COMP-006 (sin dependencias) -> COMP-002,
+# COMP-003, COMP-004, COMP-005 -> COMP-001 Portal Web, ultimo.
 #
 # Un merge por rama aprobada, con la CI del resultado en verde antes del
-# siguiente. Frecuencia objetivo: al menos una ejecucion verde al dia durante
-# Construction y una por cada merge en la rama de iteracion. Un rojo detiene la
-# integracion y se abre una issue de integration-regression.
+# siguiente. Un rojo detiene la integracion y se abre una issue de
+# integration-regression.
 #
 # El build recorre el arbol, no una lista de proyectos: todo proyecto que
 # aparezca bajo src/ o tests/ entra en la solucion y se compila sin editar este
-# fichero. Un manifiesto que enumera proyectos se sincroniza en cada ejecucion
-# para que no pueda quedarse atras respecto al codigo integrado.
+# fichero.
 #
-# Las familias de rama que disparan este flujo son las de
-# docs/BRANCHING_STRATEGY.md 2.1, las seis con trabajo de codigo: main,
-# iteration/**, feature/**, chore/**, hotfix/** y release/** de la fase de
-# entrega. Toda rama de codigo del proceso obtiene su CI en su propia rama, no
-# solo cuando se abre una pull request.
+# Familias de rama que disparan el flujo: main, iteration/**, feature/**,
+# chore/**, hotfix/** y release/**. Toda rama de codigo obtiene su CI en su
+# propia rama, no solo cuando se abre una pull request.
 # ---------------------------------------------------------------------------
 
 on:
@@ -99,11 +87,11 @@ jobs:
         shell: bash
         run: dotnet build Portal.sln --configuration Release --nologo
 
-  # Este trabajo solo es evidencia si ha ejecutado alguna prueba. Un verde sobre
-  # un arbol sin proyecto de prueba no distingue "las pruebas pasan" de "no hay
-  # pruebas", y SS-R-09 prohibe sustituir la ejecucion por una lectura del
-  # codigo (Issue #3, criterio de salida E2). Por eso la rama de cero proyectos
-  # falla y nombra la pieza que falta, en lugar de salir con exit 0.
+  # Este trabajo solo es evidencia si ha ejecutado alguna prueba. Un verde
+  # sobre un arbol sin proyecto de prueba no distingue "las pruebas pasan" de
+  # "no hay pruebas", y SS-R-09 prohibe sustituir la ejecucion por una lectura
+  # del codigo (Issue #3, criterio de salida E2). Por eso la rama de cero
+  # proyectos falla y nombra la pieza que falta, en lugar de salir con exit 0.
   pruebas:
     name: Pruebas
     needs: build
