@@ -100,7 +100,7 @@ De la sección «Implementation View» de la arquitectura, que fija el número d
 
 | Módulo | Subsistema | Depende de | No puede depender de |
 |---|---|---|---|
-| `Portal.Contracts` | Las cinco interfaces | Nada | Todo lo demás |
+| `Portal.Contracts` | Las interfaces de frontera | Nada | Todo lo demás |
 | `Portal.Web` | COMP-001 | `Portal.Contracts` | La base, Keycloak, AD, cualquier módulo de dominio |
 | `Portal.Identity` | COMP-002 | `Portal.Contracts`, `Portal.Persistence` | Cualquier otro subsistema de dominio, `Portal.Web` |
 | `Portal.Directory` | COMP-003 | `Portal.Contracts`, `Portal.Persistence` | COMP-001 |
@@ -133,7 +133,8 @@ De la sección «Implementation View — Guías de diseño», subsección «Dón
 | Un claim del token | COMP-002 | Ningún otro módulo |
 | Una regla de permiso | COMP-002, más una comprobación en el subsistema que ejecuta la operación | Solo en la página |
 | Una escritura de auditoría | El subsistema de dominio, dentro de su transacción | La capa visual, y nunca en su propia transacción |
-| Un cálculo de qué botón de fichaje mostrar | La página, al renderizar | El script de cliente |
+| Un cálculo de qué botón de fichaje mostrar, con su texto y su clase | COMP-004, que lo entrega resuelto en `DiaPresentable` | La página, que solo selecciona el control que dibuja; y el script de cliente |
+| La decisión de si una persona existe antes de escribir sobre ella | El subsistema que escribe, a través de la frontera de existencia | La página, que solo decide qué dibujar |
 | La clave de idempotencia y el instante sellado | La página, al pulsar | El servidor, que los recibe y no los recalcula |
 
 #### 4.5 Instantes y zonas horarias
@@ -144,6 +145,7 @@ De la sección «Implementation View — Guías de diseño», subsección «Inst
 - La conversión a Europe/Madrid ocurre en **exactamente dos sitios**: al renderizar para el actor y al escribir el CSV. Un tercer sitio es un defecto.
 - El instante de un fichaje es el que envía el cliente y **no se corrige al recibirlo**. Si el servidor lo reescribe para arreglarlo, rompe CON-021 y el rastro registra algo que no ocurrió.
 - La ventana de un mes natural se calcula en Europe/Madrid y sus bordes son `00:00:00.000000` y `23:59:59.999999` del día. Un borde calculado en UTC pierde o duplica marcas en la última hora del mes.
+- El tipo que cruza hacia la capa visual lleva la hora ya escrita y ningún instante absoluto: `DiaPresentable` es el único sitio donde el día llega rendido, y no nombra ningún tipo de dominio (ADR-008).
 
 #### 4.6 Escritura, transacción y auditoría
 
@@ -153,6 +155,7 @@ De la sección «Implementation View — Guías de diseño», subsección «Escr
 - **El tipo de auditoría lo elige la acción, no el programador.** Corrección de fichaje usa `RegistroDeCorreccionDeFichaje`; las otras cuatro usan `RegistroDeAccion`. Una llamada con un campo opcional relleno a mano es el molde único que ADR-004 evita.
 - **Un rechazo no deja rastro:** si la validación falla, no ocurrió el acto que NFR-003 audita.
 - **El fichaje del empleado no escribe ningún registro de auditoría.** NFR-003 audita la corrección o inserción de RRHH, no la pulsación del empleado: la marca es ya su propio registro, con autor y hora del clic. Un registro añadido ahí es una quinta ruta que ningún requisito nombra y carga el único camino con umbral de 1 s (SS-P-02).
+- **Una escritura sobre una persona resuelve antes el identificador contra el directorio.** Si no resuelve, se rechaza sin escribir ni la fila ni el registro de auditoría: un rastro de un acto sobre nadie es lo que NFR-003 existe para impedir (CR #7, CR #11). La resolución ocurre fuera de la unidad de trabajo, de modo que el rechazo no deja nada a medias.
 - Despublicar cambia `publicada` a `false`; **nunca ejecuta un `DELETE`**. El portal no tiene ninguna operación de borrado de una noticia ni de un registro de auditoría.
 - **El conflicto de la clave de idempotencia es una respuesta correcta, no un error.** Se devuelve la marca existente con su hora original y con el mismo código de resultado que un reintento exitoso. La inserción es `INSERT ... ON CONFLICT (clave) DO NOTHING`: cuando no hay fila, se relee la marca por su clave. El árbitro del duplicado es el índice único de la base, nunca una comprobación en memoria, de modo que un reinicio del proceso entre el corte y el reintento no convierte un reintento en una segunda marca.
 - **Un `DbContext` por petición y ninguna instancia compartida entre peticiones.** El portal no guarda estado entre peticiones (NFR-002); un contexto compartido reintroduce el estado de sesión que nadie declaró y sirve a dos actores el mismo dato rancio.
@@ -180,6 +183,7 @@ De la sección «Implementation View — Guías de diseño», subsección «Cons
 De la sección «Implementation View — Guías de diseño», subsección «Capa visual» de la arquitectura.
 
 - Una página no habla con la base, no lee claims y no nombra un atributo de AD. Habla con su *page model*, y el *page model* con la interfaz del subsistema.
+- **Fuera de `Program.cs`, ningún fichero de `Portal.Web` nombra un tipo de otro módulo que no sea `Portal.Contracts`.** La regla es cumplible porque el contrato entrega resuelto lo que la página necesita mostrar; un page model que tenga que calcular un dato de dominio es el defecto que esta regla detecta, y su arreglo es el contrato y no una excepción.
 - El estado que decide un botón o un banner lo sirve el servidor al renderizar. El script de la página gestiona la cola de reintento y nada más.
 - Los cuatro estados vacíos tienen texto y acción propios. Red caída ofrece reintentar; ausencia real ofrece cambiar el criterio. Fusionarlos hace fallar AC-003 por una razón que no está en la pantalla (SS-U-13).
 - El texto del diseño a medida se implementa salvo cuando afirma un comportamiento que la regla no tiene, y entonces prevalece la regla (SS-U-14). El diseño manda sobre forma, color, orden y rótulo.
@@ -188,21 +192,33 @@ De la sección «Implementation View — Guías de diseño», subsección «Capa
 
 De la sección «Deployment View» de la arquitectura, que enumera las claves de configuración y quién pone el valor real.
 
-- Ninguno de los siete valores se versiona con valor real (CON-014). Un literal en código es el defecto que hace fallar CON-014 en el despliegue, cuando ya nadie lo busca.
+- Ninguno de los valores de esta sección se versiona con valor real (CON-014). Un literal en código es el defecto que hace fallar CON-014 en el despliegue, cuando ya nadie lo busca.
 - **El arranque falla de forma explícita si falta un valor de configuración obligatorio.** Un valor ausente sustituido por un valor por defecto produce un portal que arranca contra el sistema equivocado.
 - **El mapeo de atributos es el único sitio donde se corrige una divergencia entre el directorio sustituto y el AD real** (R004). No se corrige en código, ni en un módulo de dominio, ni en la vista.
 
-**Las siete claves, con el nombre que la arquitectura les fija.** Una clave escrita de otra forma no la lee nadie, y las cuatro primeras las consume un solo módulo y las tres últimas otro.
+**Las claves, con el nombre que la arquitectura les fija.** Una clave escrita de otra forma no la lee nadie, y las primeras las consume un solo módulo y las últimas otro.
 
 | Clave de configuración | Qué configura | Módulo que la lee |
 |---|---|---|
 | `Oidc:Authority` | El issuer del proveedor | `Portal.Identity` |
 | `Oidc:ClientId` / `Oidc:ClientSecret` | El cliente OIDC ya registrado | `Portal.Identity` |
 | `Oidc:RedirectUri` | La URL de retorno, registrada contra el nombre de host que fije Infraestructura | `Portal.Identity` |
+| `Oidc:ReclamacionDeGrupos` / `Oidc:GrupoDeRrhh` | El nombre de la reclamación de grupos y el grupo que eleva el nivel | `Portal.Identity` |
 | `Ldap:Host` / `Ldap:Port` | El controlador de dominio | `Portal.Directory` |
 | `Ldap:BaseDn` | La raíz de búsqueda | `Portal.Directory` |
 | `Ldap:BindUser` / `Ldap:BindPassword` | La cuenta de enlace de solo lectura | `Portal.Directory` |
-| `Ldap:AttributeMap` | Los nombres de atributo de AD: puesto, departamento, oficina, email, extensión | `Portal.Directory` |
+
+**Los siete atributos del mapa, y los siete son obligatorios.** `Ldap:AttributeMap` tiene una clave por atributo y **ninguna tiene valor por defecto**: el arranque falla nombrando la que falte. Quien configure cinco deja el portal sin arrancar (Implementation Model#F13).
+
+| Clave del mapa | Atributo que resuelve |
+|---|---|
+| `Ldap:AttributeMap:Identificador` | La clave de la persona en AD; sin él no hay ficha |
+| `Ldap:AttributeMap:Nombre` | El nombre que muestra el directorio |
+| `Ldap:AttributeMap:Puesto` | El puesto; puede faltar en AD y se muestra ausente |
+| `Ldap:AttributeMap:Departamento` | El departamento, y uno de los criterios de búsqueda |
+| `Ldap:AttributeMap:Oficina` | La oficina, y uno de los criterios de búsqueda |
+| `Ldap:AttributeMap:Email` | El email de la ficha |
+| `Ldap:AttributeMap:Extension` | La extensión; puede faltar en AD y se muestra ausente |
 
 #### 4.10 Prueba
 
@@ -210,10 +226,12 @@ De la sección «Implementation View — Guías de diseño», subsección «Prue
 
 - **Un proyecto de prueba por subsistema** (`Portal.Tests`, con xUnit), y la prueba de un subsistema no necesita arrancar la capa visual.
 - **El directorio de prueba trae entradas con puesto y extensión vacíos desde la primera ejecución** (CON-014): es cómo R001 aparece del lado del equipo antes de aparecer con datos reales.
+- **El adaptador LDAP tiene prueba propia sin red real.** Las dos mitades que no exigen conexión —la construcción del filtro con su escapado de RFC 4515 y la lectura de una entrada— se ejercen contra un diccionario: el escapado de `*`, `(` y `)`, la lista exacta de los siete atributos pedidos y el atributo ausente devuelto ausente. Es donde vive R001 y donde una prueba de camino feliz no llega (Implementation Model#F5).
 - Cada iteración incluye, como mínimo: el escenario de corte de red con reintento hasta 5 minutos, marca del cliente y sin duplicado (AC-005, CON-021, CON-022); el de primer uso sin formación previa (AC-004); y la medición de los umbrales de carga de página y de la operación de fichar (NFR-001). Todo contra sustitutos.
 - **Las cuatro propiedades de AC-005 se prueban por separado**, y una marca duplicada o una hora de reconexión no se detectan leyendo el código.
 - **La noche del cambio de hora de octubre tiene su propio caso**, con dos marcas en la hora repetida y el CSV resultante comprobado (R007).
 - **Las dos formas de auditoría se prueban con casos separados**, más un caso que verifique que un fichaje normal no crea registro de auditoría (ADR-004).
+- **La audiencia del token se prueba sobre las opciones que el manejador recibe**, no leyendo el código: un token emitido para otro cliente del mismo emisor no produce nivel (CR #4, Implementation Model#F12).
 - Sin caché de cliente en ninguna parte: ni PWA, ni service worker, ni app instalable, ni copia local del directorio o de las noticias. Lo único que toca el almacenamiento del navegador es la cola del fichaje (FR-012).
 
 ### 5. Qué comprueba una revisión
