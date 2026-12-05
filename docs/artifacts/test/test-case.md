@@ -506,13 +506,13 @@ NFR-001 declara dos latencias y ninguna otra magnitud. Lo que sigue traduce esas
 
 ### Lo que esta cobertura hereda del grafo
 
-**Las aristas `Tests` de este documento sostienen el mapeo de cada idea a su caso.** Las 65 filas de `## Traceability` son la lista.
+**Las aristas `Tests` de este documento sostienen el mapeo de cada idea a su caso.** Las 68 filas de `## Traceability` son la lista.
 
-**El grafo y la enumeración no coinciden en un punto, y ese punto es el hueco abierto.** La cadena de la proyección del directorio tiene tres escalones y solo dos están alcanzados por un fichero de prueba:
+**La cadena de la proyección del directorio tiene tres escalones y los tres están alcanzados desde esta pasada.** `TC-066` entró por el escalón que faltaba.
 
 ```plantuml
 @startuml
-title Cadena de la proyeccion del directorio - donde hay prueba y donde no la hay
+title Cadena de la proyeccion del directorio - los tres escalones, y cual ejerce cada caso
 
 hide empty members
 skinparam shadowing false
@@ -522,50 +522,49 @@ skinparam noteBackgroundColor #FFFBE6
 
 package "Alcanzado desde un fichero de prueba" {
   class "CLS-016 ServicioDeDirectorio\nTC-016 TC-020 TC-052" as S
-  class "CLS-017 ProyectorDeFichas\nTC-017 construye el hueco de puesto\ny de extension" as P
-}
-
-package "No alcanzado por ningun fichero de prueba" {
-  class "CLS-018 MapaDeAtributosDeAd\nnombre de atributo -> campo de la ficha" as M
-  class "CLS-019 ClienteLdapDeAtributos\nlectura del directorio por LDAP" as C
-  class "CLS-020 ConfiguracionDeLdap\nhost, base DN y cuenta de enlace" as G
+  class "CLS-017 ProyectorDeFichas\nTC-017 construye el hueco de puesto\ny de extension en el campo" as P
+  class "CLS-018 MapaDeAtributosDeAd\nTC-066 TC-068" as M
+  class "CLS-019 ClienteLdapDeAtributos\nTC-066" as C
+  class "CLS-020 ConfiguracionDeLdap\nTC-068" as G
 }
 
 class "CON-006 la lectura es de AD por LDAP\nR001 atributos no rellenos en las 3 oficinas" as R
-class "TC-017 ejercita el hueco\nsobre un dato que ya llega con forma" as T
+class "TC-066 entra con el nombre de atributo\ncrudo, que es donde el hueco se produce" as T
 
 S --> P
 C --> M : el atributo crudo entra aqui
 M --> P : el campo de la ficha sale de aqui
 G --> C
-P --> T
+R --> C
+T --> C
 
 note right of M
   Una tabla de nombres equivocada, o un
   atributo ausente que el adaptador descarta
   en vez de devolver vacio, produce un
-  directorio con huecos y la prueba del
-  proyector pasa: el sustituto ya le entrega
-  el campo con el nombre que espera.
+  directorio con huecos. TC-017 no lo ve
+  porque el sustituto ya le entrega el campo
+  con el nombre que espera; TC-066 si.
 end note
 
-note bottom of R
-  R001 no se manifiesta donde se ejercita hoy.
-  Se manifiesta en la lectura del atributo, que
-  es el unico escalon de la cadena sin prueba.
+note bottom of C
+  DirectorioLdapTests ejerce el escalado del
+  filtro, los siete atributos pedidos y el
+  atributo ausente devuelto ausente. La
+  separacion de FiltroLdap y MapeoDeEntradas
+  del protocolo es lo que lo hace observable
+  sin red real.
 end note
 @enduml
 ```
 
-**`TC-017` construye el hueco, pero un escalón después de donde se produce.** El sustituto le entrega a `CLS-017` un objeto que ya tiene la forma que la proyección espera; el atributo ausente o mal nombrado se pierde antes, en `CLS-018` y `CLS-019`. El caso que falta tiene que entrar por `INT-011` con el atributo tal como llega del directorio, y su especificación está en `### Coverage Gaps`.
+**`TC-017` construye el hueco, pero un escalón después de donde se produce, y por eso no bastaba.** El sustituto le entrega a `CLS-017` un objeto que ya tiene la forma que la proyección espera; el atributo ausente o mal nombrado se pierde antes, en `CLS-018` y `CLS-019`. `TC-066` entra por `INT-011` con el atributo tal como llega del directorio, y es el único caso que atraviesa los dos.
 
-**Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y no son mías.** No las toco. Lo que sí hago es decir qué efecto tienen sobre esta prueba: `UC-001`, `UC-004`, `UC-008` y `UC-009` hacia `COMP-004`, y `INT-002` hacia esa misma frontera, siguen en sospecha; no cambian ningún veredicto ya emitido —los Pass se sostienen en los contratos `INT-001` a `INT-012` y en el almacén, no en la arista del componente— pero sí la lectura de la cobertura: si `COMP-004` deja de realizar `UC-001`, el caso que lo ejercita conserva su arista `Tests` y pierde su punto de observación. Y `COMP-005` está en el árbol, de modo que los dieciséis casos de noticias son Blocked por falta de guion y no por falta de incremento.
+**`TC-068` alcanza los dos extremos de la cadena sin ejercer una lectura.** Comprueba que el mapa de atributos y la configuración de LDAP son obligatorios y que un valor ausente detiene el arranque nombrando la clave: es la divisoria entre configuración y código que `CON-014` exige y la mitigación de `R004`, y su evidencia es de arranque, no de escenario.
 
-**Lo que este documento no hace con esa marca.** No la retira, no la confirma y no la traslada a un `TC-NNN`: su dueño es el System Analyst, y una arista en sospecha al cierre de la fase es un Major `trace-gap` contra el artefacto que la declara.
+**Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y no son mías.** No las toco. Lo que sí hago es decir qué efecto tienen sobre esta prueba: si `COMP-004` deja de realizar `UC-001`, el caso que lo ejercita conserva su arista `Tests` y pierde su punto de observación. Mientras la marca siga en pie, cada veredicto de esta sección se lee contra el contrato y el almacén y no contra la arista del componente.
 
-**Las aristas `Tests` de `TC-065` no están en el grafo.** La fila de `## Traceability` declara que traza a `CON-004` y a `NFR-003`, y el registro devuelve el caso sin destino. La arista se registra desde esa fila y no se reescribe el destino: un token emitido para otro cliente del mismo realm alcanza las cinco rutas auditadas, y la procedencia del token es lo que separa un rastro con actor legítimo de uno con actor ajeno.
-
-**El grupo 1 no depende de ninguna arista en sospecha y es el que más pesa.** Se ejerce sobre `COMP-002`, cuyo contrato está entregado, y concentra dos de los tres Fail. Un lector que vea dos Pass y dos Fail en el mismo subsistema debe leer que la frontera de identidad funciona en el origen del nivel y no en la exactitud de la comparación ni en la procedencia del token.
+**`TC-067` no depende de ninguna arista del grafo de componentes y depende de una que el grafo no modela: la página y su manejador.** Esa junta no es un `COMP-NNN` ni un `INT-NNN` de los que el Design Model declara entre módulos; es la frontera que Razor Pages traza dentro de `COMP-001`. Por eso ningún requisito la enumeraba y por eso el caso tuvo que nacer de una fuente de ideas distinta.
 
 ### Criterio de enumeración y orden por riesgo
 
@@ -661,14 +660,14 @@ else (no)
 endif
 :Asignar TC-NNN y fijar precondicion, dato\nde entrada, resultado esperado y criterio\nde paso y de fallo;
 :Declarar el punto de costura que el caso necesita\ny el fixture que lo ejerce;
-if (existe hoy el punto de costura y el fixture?) then (si)
-  :Marcar el caso con su estado de diseno;
+if (el punto de costura es el de produccion?) then (si)
+  :El caso atraviesa la costura real\ny su veredicto significa algo;
 else (no)
-  :Marcar el caso BLOQUEADO y nombrar\nla pieza que falta y su dueno;
+  :Reescribir el caso para que atraviese\nla costura real, o declararlo Blocked\nnombrando la pieza que falta;
   note right
-    Un caso con el punto de costura pero sin
-    fixture es el que deja la suite verde con
-    el defecto dentro: TC-060 y TC-065.
+    TC-067 es la leccion: probar un enviador
+    inyectado dejo la suite verde con el
+    fichaje roto en el navegador.
   end note
 endif
 :Registrar el TC-NNN en el catalogo\ny su arista Tests;
