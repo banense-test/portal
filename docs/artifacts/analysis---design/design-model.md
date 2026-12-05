@@ -3547,10 +3547,10 @@ package "Servicio de aplicacion - el unico punto de entrada del subsistema" {
     - sesion : ISesionDeUsuario
     - reloj : TimeProvider
     - zonaMadrid : TimeZoneInfo
-    + EstadoDelDiaAsync(empleado : IdDeAd, ct) : Task<DiaDeFichaje>
+    + EstadoDelDiaAsync(empleado : IdDeAd, ct) : Task<DiaPresentable>
     + FicharAsync(empleado : IdDeAd, tipo : TipoDeMarca, instante : DateTimeOffset, clave : Guid, ct) : Task<ResultadoDeFichaje>
-    + MesEnCursoAsync(empleado : IdDeAd, ct) : Task<IReadOnlyList<DiaDeFichaje>>
-    + HistoricoAsync(empleado : IdDeAd, periodo : PeriodoMensual, ct) : Task<IReadOnlyList<DiaDeFichaje>>
+    + MesEnCursoAsync(empleado : IdDeAd, ct) : Task<IReadOnlyList<DiaPresentable>>
+    + HistoricoAsync(empleado : IdDeAd, periodo : PeriodoMensual, ct) : Task<IReadOnlyList<DiaPresentable>>
     + CorregirAsync(empleado : IdDeAd, correccion : CorreccionDeFichaje, ct) : Task<ResultadoDeCorreccion>
     + ExportarMesAsync(periodo : PeriodoMensual, ct) : Task<Stream>
     - ExigirPropiedadAsync(empleado : IdDeAd, ct) : Task
@@ -3564,8 +3564,12 @@ package "Logica de la marca" {
   }
 
   class "CLS-013 CompositorDeDias" as C <<domain>> {
-    + {static} Componer(marcas : IReadOnlyList<MarcaDeFichaje>, zona : TimeZoneInfo) : IReadOnlyList<DiaDeFichaje>
-    + {static} DelDia(marcas : IReadOnlyList<MarcaDeFichaje>, zona : TimeZoneInfo) : DiaDeFichaje
+    + {static} Componer(marcas : IReadOnlyList<MarcaDeFichaje>, zona : TimeZoneInfo) : IReadOnlyList<DiaPresentable>
+    + {static} DelDia(marcas : IReadOnlyList<MarcaDeFichaje>, zona : TimeZoneInfo) : DiaPresentable
+    - {static} EstadoDerivado(dia : DiaDeFichaje) : EstadoDelDiaPresentable
+    - {static} Boton(dia : DiaDeFichaje) : BotonDelDia
+    - {static} TextoDelBoton(boton : BotonDelDia) : string
+    - {static} ClaseDelBoton(boton : BotonDelDia) : string
   }
 }
 
@@ -3585,7 +3589,7 @@ package "Serializacion del informe - RFC 4180 y hora local" {
   }
 }
 
-package "Tipos de valor del subsistema - viven con la regla, no en el contrato" {
+package "Tipos internos del subsistema - ninguno cruza la frontera" {
   class "DiaDeFichaje" as D <<value>> {
     + FechaLocal : DateOnly
     + Entrada : MarcaDeFichaje?
@@ -3599,33 +3603,32 @@ package "Tipos de valor del subsistema - viven con la regla, no en el contrato" 
   }
 }
 
+class "DiaPresentable\n«Portal.Contracts»" as DP
+
 S ..> V : valida el tipo
-S ..> C : compone los dias
+S ..> C : compone y rinde los dias
 S ..> P : acota el periodo
 S ..> W : escribe el CSV
-S ..> D : devuelve
-C ..> D : produce
+S ..> DP : devuelve el tipo del contrato
+C ..> D : compone el intermedio
+C ..> DP : rinde
 P ..> VP : calcula
 W ..> VP : usa
 
 note right of S
   Las seis dependencias entran por constructor y
   ninguna es una clase concreta de otro modulo: dos
-  son contratos de subsistema de Portal.Contracts
-  (ISesionDeUsuario, IRegistroDeAuditoria) y tres
-  son la frontera de persistencia de
-  Portal.Persistence (IUnidadDeTrabajo,
-  IMarcasDeFichaje, IRegistrosDeAuditoria). Es el
-  punto de inyeccion que la prueba usa para
-  sustituir el reloj y el repositorio.
+  son contratos de subsistema y tres son la frontera
+  de persistencia. Es el punto de inyeccion que la
+  prueba usa para sustituir el reloj y el repositorio.
 end note
 
 note bottom of S
   FicharAsync NO invoca la auditoria: la marca es
-  su propio registro (SS-F-08, ADR-004) y es la
-  unica escritura de la ruta con umbral de 1 s
-  (SS-P-02). CorregirAsync si la invoca, y solo
-  ella, dentro de la misma unidad de trabajo.
+  su propio registro (SS-F-08) y es la unica
+  escritura de la ruta con umbral de 1 s (SS-P-02).
+  CorregirAsync si la invoca, y solo ella, dentro de
+  la misma unidad de trabajo.
 end note
 
 note bottom of V
@@ -3645,33 +3648,42 @@ note bottom of P
 end note
 
 note bottom of D
-  Estado se DERIVA de las marcas al componer y no
-  se guarda: no existe aparte de ellas y no puede
-  desviarse tras una correccion.
+  Intermedio privado del subsistema: se compone de
+  las marcas y se rinde a DiaPresentable dentro de
+  CLS-013. No aparece en ninguna firma de
+  Portal.Contracts ni la vista lo nombra (ADR-008).
+end note
+
+note bottom of DP
+  El unico tipo por el que el dia sale de COMP-004.
+  Lleva fecha, entrada, salida, horas, estado y el
+  boton con su texto y su clase ya resueltos: la
+  vista pinta y no decide (ADR-008, SS-U-06).
 end note
 
 note as N1
   Ni reloj propio ni interfaz de reloj: la
   arquitectura fija TimeProvider y TimeZoneInfo
   del runtime de .NET 10 como mecanismo del
-  instante sin ambiguedad. Un reloj propio seria
-  una dependencia que nadie declaro.
+  instante sin ambiguedad.
 end note
 @enduml
 ```
 
 | Operación | Precondición | Postcondición | Qué NO hace |
 |---|---|---|---|
-| `EstadoDelDiaAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Devuelve el día con su entrada, su salida y su estado derivado | No decide qué botón se pinta: devuelve el dato |
+| `EstadoDelDiaAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Devuelve el día rendido en `DiaPresentable`, con su botón, su texto y su clase | No decide qué botón se pinta: devuelve el valor ya decidido |
 | `FicharAsync` | El sujeto de la sesión es el `empleado` del argumento; el tipo es el esperado por `CLS-012`; la clave es la de esta pulsación | Una marca con el instante recibido, o la ya guardada si la clave existía | No sella el instante, no genera la clave y no escribe auditoría |
-| `MesEnCursoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Las marcas del mes en curso del empleado | No abre meses anteriores |
-| `HistoricoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Los días del empleado y del periodo pedidos | No admite un periodo abierto |
+| `MesEnCursoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Los días del mes en curso del empleado, rendidos | No abre meses anteriores |
+| `HistoricoAsync` | **El sujeto de la sesión es el `empleado` del argumento**, o el nivel es `Rrhh` | Los días del empleado y del periodo pedidos, rendidos | No admite un periodo abierto |
 | `CorregirAsync` | Nivel `Rrhh`; `Motivo` no vacío; el empleado se resuelve en AD | La marca corregida **y** su registro de corrección, o ninguna de las dos | No admite corrección sin motivo y no escribe el rastro fuera de la transacción |
 | `ExportarMesAsync` | Nivel `Rrhh` | Un `Stream` en RFC 4180 con los instantes rendidos en Europe/Madrid | No materializa el mes en memoria y no filtra por empleado |
 
 **`ExigirPropiedadAsync` es privada y es la que `SS-F-02` exige en el dominio.** Compara el sujeto de la sesión con el empleado del argumento, y solo deja pasar sin comparar cuando el nivel es `Rrhh`. `MesEnCursoAsync`, `HistoricoAsync`, `EstadoDelDiaAsync` y `FicharAsync` la invocan antes de leer o escribir. Que la página pase ya el sujeto de la sesión no satisface la regla: el contrato de subsistema es alcanzable desde cualquier consumidor, y una protección que solo vive en la capa visual es exactamente el defecto. La firma no cambia —el argumento se queda— y por eso no es una decisión de arquitectura.
 
-**Por qué `CLS-012`, `CLS-013`, `CLS-014` y `CLS-015` son clases estáticas y sin estado.** Cada una encapsula una regla que se puede probar sin base, sin reloj y sin sesión: la secuencia esperada de un día, la composición de marcas en días, el borde del mes natural y el formato del CSV. Un servicio con esas cuatro reglas dentro tendría cuatro motivos de cambio y una prueba que necesitaría un doble para todo. Separadas, la prueba de `VentanaEnMadrid` es una llamada con dos fechas.
+**`CLS-013` es donde el día se rinde, y es el único sitio que decide el botón.** `DiaDeFichaje` es el intermedio privado del subsistema —fecha, dos marcas, estado y horas— y no cruza ninguna frontera. `Componer` y `DelDia` lo toman y devuelven `DiaPresentable`: además de los cuatro datos, calculan `EstadoDerivado`, `Boton` y `TextoDelBoton` con su clase. Concentrar esos tres en una clase estática es lo que hace verificable `SS-U-06` —el texto y el color del botón dicen el estado del día— sin que la vista derive nada del instante crudo, y lo que permite probar la decisión del botón con una llamada y sin navegador.
+
+**Por qué `CLS-012`, `CLS-013`, `CLS-014` y `CLS-015` son clases estáticas y sin estado.** Cada una encapsula una regla que se puede probar sin base, sin reloj y sin sesión: la secuencia esperada de un día, la composición y el rendido de marcas en días, el borde del mes natural y el formato del CSV. Un servicio con esas cuatro reglas dentro tendría cuatro motivos de cambio y una prueba que necesitaría un doble para todo. Separadas, la prueba de `VentanaEnMadrid` es una llamada con dos fechas.
 
 **La corrección de un fichaje y el instante que recibe.** `CorregirAsync` recibe `HoraLocal` como `TimeOnly` y `FechaLocal` como `DateOnly`, no un instante. Es deliberado: RRHH escribe «las 16:52 del 18 de junio», no un punto absoluto en el tiempo, y el servicio compone esos dos valores contra `TimeZoneInfo` en un solo sitio. Si recibiera un `DateTimeOffset` construido por el navegador, la ambigüedad de la hora repetida de octubre entraría por la puerta de la corrección después de haberla cerrado en la del fichaje.
 
