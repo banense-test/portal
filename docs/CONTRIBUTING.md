@@ -163,6 +163,7 @@ De la sección «Implementation View — Guías de diseño», subsección «Escr
 
 - La transacción la abre el subsistema de dominio. El rastro se escribe dentro de ella; nunca abre la suya y nunca la abre la página.
 - **El tipo de auditoría lo elige la acción, no el programador.** Corrección de fichaje usa `RegistroDeCorreccionDeFichaje`; las otras cuatro usan `RegistroDeAccion`. Una llamada con un campo opcional relleno a mano es el molde único que ADR-004 evita.
+- **`elementoAfectado` se declara como texto, y no admite interpretación.** `varchar(128)` en la entidad y `varchar(128) NOT NULL` en su tabla, sin conversión: las cuatro acciones auditadas no apuntan a una sola tabla —tres nombran una noticia y la cuarta un empleado de AD, cuyo identificador es texto opaco—, de modo que declararlo `Guid` o `uuid` deja la cuarta ruta sin poder registrar a quién afectó y el rastro de NFR-003 dejaría de nombrar a la persona sobre la que se actuó. `marcaAfectadaId` de `RegistroDeCorreccionDeFichaje` sí es `uuid`, porque apunta a una sola tabla, y esa diferencia es deliberada. De la vista de datos de la arquitectura.
 - **Un rechazo no deja rastro:** si la validación falla, no ocurrió el acto que NFR-003 audita.
 - **El fichaje del empleado no escribe ningún registro de auditoría.** NFR-003 audita la corrección o inserción de RRHH, no la pulsación del empleado: la marca es ya su propio registro, con autor y hora del clic. Un registro añadido ahí es una quinta ruta que ningún requisito nombra y carga el único camino con umbral de 1 s (SS-P-02).
 - Despublicar cambia `publicada` a `false`; **nunca ejecuta un `DELETE`**. El portal no tiene ninguna operación de borrado de una noticia ni de un registro de auditoría.
@@ -230,7 +231,7 @@ De la sección «Deployment View» de la arquitectura, que enumera las claves de
 | `Email` | El correo corporativo | Configuración |
 | `Extension` | La extensión telefónica, que puede llegar vacía (R001) | Configuración |
 
-Ninguno de los siete lleva valor por defecto en la propiedad: un nombre inventado en código es el defecto que hace fallar CON-014 en el despliegue, cuando ya nadie lo busca. `Puesto` y `Extensión` pueden llegar **vacíos en el dato** y no en la configuración: la entrada existe y su valor está ausente, y así se devuelve hasta la capa visual.
+Ninguno de los siete lleva valor por defecto en la propiedad: un nombre inventado en código es el defecto que hace fallar CON-014 en el despliegue, cuando ya nadie lo busca. `Puesto` y `Extension` pueden llegar **vacíos en el dato** y no en la configuración: la entrada existe y su valor está ausente, y así se devuelve hasta la capa visual.
 
 #### 4.10 Prueba
 
@@ -247,7 +248,7 @@ De la sección «Implementation View — Guías de diseño», subsección «Prue
 
 #### 4.11 La frontera de identidad
 
-De la sección «Architectural Goals and Constraints», `ADR-007`, que separa las dos piezas que la ausencia de mecanismo confundía. Es la convención más reciente del proyecto y la que más fácilmente se incumple al escribir código nuevo.
+De la sección «Architectural Goals and Constraints», `ADR-007`, y de su dictamen sobre CR #4, que separan las dos piezas que la ausencia de mecanismo confundía. Es la convención más reciente del proyecto y la que más fácilmente se incumple al escribir código nuevo.
 
 | Pieza | ¿Se sustituye? | Regla |
 |---|---|---|
@@ -255,6 +256,7 @@ De la sección «Architectural Goals and Constraints», `ADR-007`, que separa la
 | **Emisor** del token | **SÍ — es el sustituto de CON-014** | `Oidc:Authority` vale el emisor de prueba en el entorno del equipo y el Keycloak corporativo en el despliegue. Los dos son emisores OIDC y el código no los distingue |
 | Resolución del nivel de permiso | **No** | Una sola función total sobre los claims de un token **ya validado**, en `Portal.Identity`. Ningún otro módulo lo deriva |
 
+- **La audiencia se comprueba contra `Oidc:ClientId`.** `ValidateAudience = true` con `ValidAudience` tomado de esa clave: aceptar un token emitido para otro cliente del mismo realm deja el nivel privilegiado al alcance de quien tenga ese otro cliente, y la primera fila de esta tabla deja de significar lo que dice. Si el emisor de prueba no puede emitir con esa audiencia, el remedio es cambiar el emisor de prueba y nunca el validador — es la frontera que CON-014 y ADR-007 trazan.
 - **Ninguna clase del portal «hace de usuario».** El sustituto de identidad no es un proveedor de identidad: es un emisor. Un proveedor de sustitución dentro del árbol es el mecanismo escrito dos veces, una de ellas sin validar.
 - **La única entrada del nivel de permiso son los claims de grupo de un token validado.** Ni cabecera, ni parámetro de query, ni cookie, ni campo de formulario, ni variable de entorno lo resuelven.
 - **Sin claim de grupo el nivel es empleado**, no un error: FR-001 exige que todo sujeto autenticado pueda fichar. Un valor de grupo no reconocido no aporta nada y nunca escala. **Sin token, o con uno que no valida, no hay nivel y la petición se desafía** — «sin claim» y «sin autenticación» son dos estados distintos.
@@ -271,10 +273,10 @@ Una revisión de código comprueba, en este orden:
 4. Que no hay ningún valor de sistema real en el código: ni issuer, ni client secret, ni host LDAP, ni credenciales. Todo eso va en configuración con marcadores, bajo las claves de 4.9 (CON-014) — y que el arranque falla de forma explícita cuando falta uno obligatorio, incluidos los siete nombres de `Ldap:AttributeMap`.
 5. Que la marca de tiempo del fichaje sigue viniendo del cliente, que el reintento sigue siendo idempotente y que el conflicto de clave devuelve la marca existente con su hora original (CON-021, FR-011).
 6. Que no se copia dato del empleado a la base de datos del portal y que no se escribe en AD (CON-012, CON-013).
-7. Que las dos formas de auditoría siguen separadas: valor anterior y motivo solo donde NFR-003 los pide, ninguna acción auditada sin autor y marca de tiempo, y ningún registro de auditoría en la ruta del fichaje normal (NFR-003, ADR-004).
+7. Que las dos formas de auditoría siguen separadas: valor anterior y motivo solo donde NFR-003 los pide, ninguna acción auditada sin autor y marca de tiempo, ningún registro de auditoría en la ruta del fichaje normal (NFR-003, ADR-004), y que cada clase persistida declara por columna el mismo tipo que su tabla —`elementoAfectado` como texto, `marcaAfectadaId` como `uuid`— (4.6).
 8. Que el esquema conserva las tres unicidades de 4.6 y que el destacado sigue siendo una bandera manual sin caducidad ni orden de promoción (SS-U-09, SS-F-12, ADR-006).
 9. Que la interfaz implementa el diseño de `docs/inputs/employee-portal-design.html`, que el texto va en español y que ningún texto del diseño afirma un comportamiento que la regla no tiene (CON-019, CON-023, SS-U-14).
-10. Que el nivel de permiso se deriva sólo de los claims de un token validado, que ningún valor escrito por el cliente lo resuelve, que el validador no es sustituible y que el emisor es lo único sustituible (ADR-007, 4.11).
+10. Que el nivel de permiso se deriva sólo de los claims de un token validado, que ningún valor escrito por el cliente lo resuelve, que la audiencia se comprueba contra `Oidc:ClientId`, que el validador no es sustituible y que el emisor es lo único sustituible (ADR-007, 4.11).
 11. Que la construcción y las pruebas pasan en la CI y que el cambio no introduce credenciales ni datos de producción (CON-008). Un trabajo de pruebas que no ejecuta ninguna prueba no cuenta como verde.
 12. Que lo que se afirma en la entrega está respaldado: un resultado de CI, una prueba que corrió, una medición tomada. Una cifra sin fuente se trata como un defecto.
 13. Que toda tabla del cambio que enumere o cuente elementos de un registro ajeno coincide con ese registro, y que toda propiedad expresada como prohibición tiene el caso que la intenta (Development Case, «Guidelines and Procedures»).
