@@ -1816,6 +1816,23 @@ end note
 
 **Ninguna de las diecisiete aristas exige a su elemento una operación que su contrato no declare.** La única ruta que escribe marca y rastro juntos es UC-009 y así está en el contrato de COMP-004; las cuatro rutas de noticias y categoría escriben una sola forma de registro y así está en el contrato de COMP-006; las tres lecturas acotadas y la corrección rechazable están en el contrato de INT-002; y el sujeto y el nivel salen de un token validado en el de INT-001. Lo que el contraste confirma no es la existencia de la arista sino que la especificación publicada pide al elemento exactamente lo que su contrato declara hoy.
 
+### Lo que las tres especificaciones toman del contrato vigente
+
+`ADR-007` y `ADR-008` cambiaron lo que `INT-001`, `INT-002` y `COMP-004` entregan. Tres de las diez especificaciones consumen ese cambio, y aquí consta qué toma cada una. Ninguna de las tres pide al elemento algo distinto de lo que su contrato declara hoy; lo que se fija es la propiedad que el contraste de aristas usa como criterio.
+
+| Caso de uso | Lo que toma del contrato | Elemento | Cláusula de la especificación que lo sostiene |
+|---|---|---|---|
+| UC-001 | El **estado del día, el tipo de botón, su texto y su clase** llegan ya resueltos para presentación. La página los pinta y no calcula ninguno | COMP-004 (ADR-008) | Flujo principal: «ve un único botón, Fichar Entrada o Fichar Salida, con su tipo, texto y clase ya decididos por COMP-004 según el estado de su día». La especificación no encarga a la página ninguna decisión sobre el estado ni sobre el tipo |
+| UC-001 | El **sujeto y el nivel de permiso** llegan resueltos por `INT-001`. La especificación no nombra ningún claim, ni la página lo lee, ni el nivel puede salir de un valor que el cliente escriba | INT-001 (ADR-007) | Precondición: «Sesión OIDC válida con sus credenciales corporativas». Es la única cláusula de identidad del bloque, y el flujo dibuja `INT-001` resolviendo el sujeto y el nivel **antes** de que la página pinte nada |
+| UC-004 | **Cada día del histórico llega rendido** —fecha, entrada, salida, horas computadas y estado—, y la vista no compone nada | COMP-004 (ADR-008) | Postcondición de éxito: «Cada día llega rendido —fecha, entrada, salida, horas computadas y estado— y la vista no compone nada» |
+| UC-004 | Una petición del nivel «empleado» sobre otra persona **se rechaza dentro de la operación**, no en la vista | INT-002 (SS-F-15) | Postcondición de fallo: «El escenario 1 **rechaza** una petición cuyo empleado no es el sujeto de la sesión», con el diagrama de secuencia que sitúa la comparación antes de tocar el almacén |
+| UC-009 | **La marca vigente y su valor anterior se leen dentro de la transacción**, antes de escribir | COMP-004 | Flujo principal: «captura el valor anterior de la marca dentro de la transacción» precede a «abre una transacción única» |
+| UC-009 | **El empleado se resuelve en el directorio antes de abrir la transacción**; si no resuelve, no se escribe ni la marca ni el registro | INT-002 (`EmpleadoNoResueltoException`) | Precondición: «el empleado existe en AD y su id se ha resuelto»; postcondición de fallo: «con un empleado que no se resuelve en el directorio, la operación se rechaza y no se escribe ni marca ni registro» |
+
+**Ninguna de las tres especificaciones necesita corrección de fondo, y la comprobación es esta.** `ADR-008` saca de la capa visual el cálculo del estado y del tipo de botón: ninguna de las diez especificaciones pedía ese cálculo, y UC-001 pide el botón ya decidido. `ADR-007` hace que el nivel salga solo de un token validado: ninguna especificación nombra un claim, y la única cláusula de identidad de UC-001 es la sesión OIDC válida. El contrato de `INT-002` añade dos rechazos: UC-004 ya declaraba el rechazo de la petición ajena como postcondición de fallo y UC-009 ya declaraba la existencia del empleado como precondición.
+
+**Lo que sí se fija aquí, y no estaba escrito en ninguna de las tres.** Que UC-001 **no lee ningún claim**. La especificación no lo afirmaba ni lo negaba, y es la propiedad que `ADR-007` necesita que sea cierta: si la página leyera el claim por su cuenta, `INT-001` dejaría de ser el único punto de derivación (regla 2 del SAD) y el nivel podría salir de un valor que el cliente escribe. Queda escrito para que el Tester lo verifique sobre la ruta y no sobre la intención.
+
 ## Traceability
 
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
