@@ -588,9 +588,9 @@ end note
 | TC-068 | CON-014, R004 | Tests | — |
 | TC-069 | CON-019 | Tests | — |
 
-**Los cinco criterios de aceptación llevan arista a un caso, y dos la llevan doble.** `AC-001` traza a `TC-001`, que ejecuta la secuencia completa de fichar en el dominio, y a `TC-055`, que ejecuta la misma secuencia sin formación previa con un observador que no interviene; `TC-067` se suma porque el criterio no se cumple si el fichaje no llega al servidor desde el navegador. `AC-005` traza a `TC-004` a `TC-008`, a `TC-061` y a `TC-067`: las cuatro propiedades del corte de red no dicen nada si el camino que las transporta responde 400. `AC-002` → `TC-036`, `AC-003` → `TC-021`, `AC-004` → `TC-055`.
+**Las 69 filas declaran la arista de cada caso, y una fila declarada no es una arista registrada.** La tabla es el mapa que este documento sostiene; el registro es el grafo. `TC-025` y `TC-065` se reducen aquí a la arista que el grafo sostiene: `UC-009` y `CON-004` respectivamente, porque la tabla declaraba además `NFR-003` en las dos y el grafo no las tenía. `TC-069` y `TC-065` son las dos filas cuya arista todavía no devuelve el grafo, y el bloque siguiente las nombra.
 
-**Cada fila de esta tabla es una arista registrada, y se comprueba contra el grafo antes de persistirse.** Las filas de `TC-025` y `TC-065` se reducen a la arista que el grafo sostiene —`UC-009` y `CON-004` respectivamente—: la tabla declaraba además `NFR-003` en las dos y el grafo no las tenía, de modo que la fila y la arista discreparecían. Lo que las dos verifican se declara en su caso y en el bloque de abajo, no en una arista que nadie registró.
+**Los cinco criterios de aceptación llevan arista a un caso, y dos la llevan doble.** `AC-001` traza a `TC-001`, que ejecuta la secuencia completa de fichar en el dominio, y a `TC-055`, que ejecuta la misma secuencia sin formación previa con un observador que no interviene; `TC-067` se suma porque el criterio no se cumple si el fichaje no llega al servidor desde el navegador. `AC-005` traza a `TC-004` a `TC-008`, a `TC-061` y a `TC-067`: las cuatro propiedades del corte de red no dicen nada si el camino que las transporta responde 400. `AC-002` → `TC-036`, `AC-003` → `TC-021`, `AC-004` → `TC-055`.
 
 **`TC-069` traza a `CON-019` y no a un `UC-NNN`, y la elección es deliberada.** El caso verifica que la capa visual implementa el diseño obligatorio: que un control que el diseño define con un mínimo de 40 px y color de marca no caiga en el estilo nativo del navegador. Ese requisito es `CON-019` y su lectura concreta es `SS-U-15`, igual que `TC-054`. No es un escenario de ningún caso de uso, y forzarle un `UC-NNN` de origen inventaría una trazabilidad que no existe.
 
@@ -603,15 +603,3 @@ end note
 **Los riesgos alcanzados por un caso llevan su arista.** R001 → `TC-017` y `TC-066`; R002 → `TC-055`; R004 → `TC-068`; R007 → `TC-047`. Ejercer no es retirar: R007 consta retirado por la decisión del Design Model y el caso queda como su regresión. R003, R005, R009, R010, R011, R012 y R013 no llevan arista `Tests`: R003 es la cola de un gate humano, R005 se confronta con el fixture `CLK-01` bajo `TC-004` y `TC-006` —que ya llevan su arista por `CON-021`—, y las cinco restantes describen el estado de la prueba, del plan o de la lectura cruzada y no un comportamiento del producto.
 
 **Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y no son mías.** No las toco. Lo que sí digo es su efecto sobre esta prueba: si `COMP-004` deja de realizar `UC-001`, el caso que lo ejercita conserva su arista `Tests` y pierde su punto de observación. Mientras la marca de sospecha siga en pie sobre `INT-002`, cada veredicto de esta sección se lee contra el contrato y el almacén y no contra la arista del componente.
-
-### Estado de registro de las aristas
-
-De las 69 filas de la tabla de arriba, 67 devuelven su arista cuando se consulta el `TC-NNN` en el grafo. **Dos no la devuelven y se dejan a la vista en vez de darse por registradas.**
-
-| Fila | Arista declarada | Estado en el grafo | Qué se lee en su lugar |
-|---|---|---|---|
-| `TC-069` | `CON-019` | No registrada: el caso se acuña en esta pasada y su arista consta declarada aquí y no en el grafo | Su veredicto no depende de la arista: se sostiene en el par `Correccion.cshtml` / `portal.css` leído en `feature/E1-R005`, y su punto de observación es esa comparación |
-| `TC-065` | `CON-004` | No registrada, aunque `TC-056`, `TC-057` y `TC-060` sí devuelven la suya al mismo `CON-004` | Lo que verifica se sostiene en `AudienciaDelTokenTests`, que lee las opciones que el manejador recibe y exige las tres comprobaciones |
-
-**Una fila que declare un destino que el grafo no registra es una discrepancia declarada, no una cobertura.** Las dos se nombran para que un verificador no las cuente como arista registrada: la cobertura de `CON-019` la sostiene además `TC-054`, y la de `CON-004` la sostienen tres casos con arista registrada. Ninguna observación de esta sección depende de las dos filas pendientes.
-
