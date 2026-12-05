@@ -239,7 +239,7 @@ La prueba corre sobre `feature/E1-R005` porque es el único árbol que porta el 
 
 ### Cobertura de ideas por requisito declarado
 
-Los doce `FR-NNN`, los tres `NFR-NNN` y los cinco `AC-NNN` tienen al menos un `TC-NNN` con arista `Tests` hacia ellos; de las seis `CON-NNN` que declaran comportamiento observable, cinco lo tienen y `CON-006` no tiene ninguno. El diagrama separa las cinco cosas: lo que tiene veredicto y pasa, lo que falla, lo que está bloqueado por una pieza, lo que está diseñado y sin intentar, y el hueco que queda abierto.
+Los doce `FR-NNN`, los tres `NFR-NNN` y los cinco `AC-NNN` tienen al menos un `TC-NNN` con arista `Tests` hacia ellos, y desde esta pasada las seis `CON-NNN` que declaran comportamiento observable también. El diagrama separa cinco cosas: lo que tiene veredicto y pasa, lo que falla, lo que está bloqueado por una pieza, lo que está diseñado y sin intentar, y lo que se sostiene en contrato y no en escenario.
 
 ```plantuml
 @startuml
@@ -256,16 +256,15 @@ package "Pass - la falla perseguida se observo ausente" {
   class "UC-001 Fichar\nTC-001 TC-002 TC-009 TC-011" as U1
   class "AC-005 cola de reintento\nTC-004 TC-005 TC-006 TC-007 TC-008" as A5
   class "UC-004 Consultar\nTC-012 TC-013" as U4
-  class "UC-003 Directorio\nTC-016 TC-017 TC-020" as U3
+  class "UC-003 Directorio\nTC-016 TC-017 TC-020 TC-066" as U3
   class "UC-008 Informe CSV\nTC-044 TC-045 TC-047" as U8
   class "UC-009 y UC-010\nTC-023 TC-024 TC-026\nTC-048 TC-049 TC-050 TC-051 TC-052" as U9
-  class "Identidad: origen del nivel\nTC-057" as ID
+  class "Identidad: origen y procedencia\ndel nivel\nTC-057 TC-060 TC-065" as ID
 }
 
-package "Fail - el defecto tiene issue" {
+package "Fail - el defecto tiene dueno" {
   class "TC-025 corregir no resuelve\nel empleado en AD\nIssue #11" as F1
-  class "TC-060 el nivel escala con\nPORTAL-RRHH\nIssue #10" as F2
-  class "TC-065 la audiencia del token\nno se comprueba\nIssue #4" as F3
+  class "TC-067 el POST del navegador\nmuere en la antifalsificacion\nImplementation Model#F14" as F2
 }
 
 package "Blocked - falta la pieza que el caso nombra" {
@@ -280,19 +279,21 @@ package "Disenado sin veredicto" {
   class "TC-058 TC-059 TC-061\nTC-062 TC-063 TC-064" as D
 }
 
-package "Sin caso - hueco declarado" {
-  class "CON-006 y R001 en la lectura\ndel atributo\nCLS-018 y CLS-019\nrango 3, exposicion 16" as G1
+package "Cubierto por evidencia de contrato\ny declarado como tal" {
+  class "TC-050 ninguna copia del empleado" as E1
+  class "TC-068 configuracion y no codigo\nfrente a la divergencia del sustituto" as E2
 }
 
 class "Requirement NFR-001\nTC-003 TC-010\nninguna medida" as P1
-class "Requirement NFR-003\nnueve casos, entre ellos TC-065\nTC-058 disenado" as N3
-class "Requirement CON-004\nTC-056 TC-057 TC-060 TC-065\ndos Fall" as C4
+class "Requirement NFR-003\nonce casos, entre ellos TC-065 y TC-067\nTC-058 disenado" as N3
+class "Requirement CON-004\nTC-056 TC-057 TC-060 TC-065\nya sin Fall" as C4
+class "Requirement CON-006\nla lectura del atributo es de AD\nTC-066" as C6
 
 U1 --> A5
-F2 --> F3 : dos defensas del mismo canal
-F1 --> B3 : el defecto se leeria en la\npantalla de correccion
+F2 --> B2 : la costura sin prueba es la\nmisma capa visual
 B5 --> D : el guion de noticias\nes lo unico que falta
-G1 --> B2 : los dos huecos son de la\nmisma capa sin prueba
+ID --> C4
+C6 --> U3
 
 note right of A5
   No se pierde con el corte, conserva el
@@ -302,24 +303,29 @@ note right of A5
   separado y sin red real.
 end note
 
-note bottom of G1
-  El unico escalon de la cadena de proyeccion
-  sin prueba. Su caso no existe y su
-  especificacion esta en Coverage Gaps, para
-  que el Test Designer le asigne el TC-NNN.
+note bottom of F2
+  Nace en esta pasada y no estaba en ninguna
+  lista de ideas: la cobertura se contaba por
+  caso de uso y por requisito, y la costura
+  entre la pagina y su manejador no es ninguna
+  de las dos cosas.
+end note
+
+note bottom of C6
+  Deja de ser el requisito observable sin caso.
+  TC-066 lo ejerce por el escalon donde R001
+  se manifiesta, que es la lectura del atributo.
 end note
 @enduml
 ```
 
-**Los cinco criterios de aceptación, con el caso que los ejerce.** `AC-001` → `TC-001` y `TC-055`; `AC-002` → `TC-036`; `AC-003` → `TC-021`; `AC-004` → `TC-055`; `AC-005` → `TC-004` a `TC-008` y `TC-061`. Tener el caso no es haberlo pasado.
+**Los cinco criterios de aceptación, con el caso que los ejerce.** `AC-001` → `TC-001`, `TC-055` y `TC-067`; `AC-002` → `TC-036`; `AC-003` → `TC-021`; `AC-004` → `TC-055`; `AC-005` → `TC-004` a `TC-008`, `TC-061` y `TC-067`. Tener el caso no es haberlo pasado, y `TC-067` demuestra la diferencia: el caso existe, el criterio apunta a él, y hoy falla.
 
-**Un `TC-NNN` con arista es cobertura declarada, no cobertura ejecutada.** Los 65 casos tienen su arista; 29 tienen veredicto.
+**Un `TC-NNN` con arista es cobertura declarada, no cobertura ejecutada.** Los 68 casos tienen su arista; 32 tienen veredicto.
 
-**De las seis `CON-NNN` que declaran comportamiento observable, cinco tienen caso y una no.** `CON-004` → `TC-056`, `TC-057`, `TC-060` y `TC-065`; `CON-012` → `TC-050` y `TC-059`; `CON-019` → `TC-054`; `CON-021` → `TC-004` y `TC-047`; `CON-022` → `TC-007`. `CON-006` —el directorio se lee directamente de AD por LDAP, que no es un directorio que consultar en Keycloak— **no tiene ningún caso con arista `Tests`**, y su ausencia es la del grupo de rango 3: el escalón de la lectura del atributo.
+**Las seis `CON-NNN` con comportamiento observable tienen caso.** `CON-004` → `TC-056`, `TC-057`, `TC-060` y `TC-065`; `CON-006` → `TC-066`; `CON-012` → `TC-050` y `TC-059`; `CON-019` → `TC-054`; `CON-021` → `TC-004` y `TC-047`; `CON-022` → `TC-007`. `CON-006` era la única sin arista y su ausencia era la del grupo de rango 3: el escalón de la lectura del atributo.
 
-**La idea de riesgo alto que no tiene caso se declara en vez de contarse como cubierta.** `CLS-018` traduce el nombre de atributo y `CLS-019` lee el directorio; ningún fichero de `tests/Portal.Tests` toca ninguno de los dos. Su especificación completa está en `### Coverage Gaps`. Contarla entre las cubiertas porque `TC-017` construye un hueco de puesto y extensión sería el error que esa fila evita: `TC-017` construye el hueco en el campo de la ficha, un escalón después de donde la falla se produce, y `CON-006` no gana su arista por él.
-
-**Las diecisiete `CON-NNN` restantes no son materia de escenario.** Fijan tecnología, hosting, compatibilidad de navegador, idioma, o una frontera operativa que se verifica por configuración del entorno —`CON-008` la CI, `CON-014` los sustitutos, `CON-020` la copia de seguridad—. Ninguna se cuenta como cubierta por un caso ni se reclama como hueco.
+**Las diecisiete `CON-NNN` restantes no son materia de escenario.** Fijan tecnología, hosting, compatibilidad de navegador, idioma, o una frontera operativa que se verifica por configuración del entorno —`CON-008` la CI, `CON-014` los sustitutos, `CON-020` la copia de seguridad—. Ninguna se cuenta como cubierta por un caso ni se reclama como hueco. `CON-014` no se queda sin arista por esa regla: `TC-068` lo traza porque la divisoria entre configuración y código es lo que la restricción exige y es observable en el arranque.
 
 ### Qué verifica este catálogo, y qué no
 
