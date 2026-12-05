@@ -235,6 +235,8 @@ Un patch superior a `1` se justifica en dos casos y en ninguno más: una **vuelt
 
 **Trabajo normal no sube el patch.** Una iteración que corrige defectos, añade mecanismos o cierra hallazgos no produce `-v2` de la iteración anterior: produce la `-v1` de la suya. Subir el patch de una iteración cerrada para alojar trabajo posterior convertiría la numeración en un contador de commits y dejaría de identificar un cierre.
 
+**El patch no cuenta iteraciones.** La cifra `{n}` cuenta iteraciones dentro de la fase y cada una estrena su `v1`: la segunda iteración de Elaboration es `baseline-elaboration-E2-v1` y nunca `baseline-elaboration-E1-v2`. Los dos ejes del nombre son independientes —`n` dice qué iteración cerró, `patch` dice cuántas veces se corrigió esa misma línea base— y confundirlos dejaría el nombre sin decir cuál de los dos cambió.
+
 ### 3.3 Una iteración que cierra sin línea base
 
 Una línea base se escribe sobre un commit que contiene el incremento de su iteración. Si el pull request de cierre no existe, o existe y no supera las compuertas del apartado 4, ese commit no está en `main` y la etiqueta no se escribe. La iteración cierra **sin** etiqueta, y el hueco lo lleva una issue `severity:blocker` + `nature:defect`; no lo tapa una etiqueta escrita sobre el `main` de la iteración anterior, que congelaría un commit sin arquitectura ejecutable y afirmaría en su mensaje una fusión y una aprobación que no existen.
@@ -290,6 +292,41 @@ Tres reglas, y ninguna otra:
 1. **Una iteración sin línea base no se reetiqueta después.** La etiqueta se escribe sobre el commit que su pull request de cierre fusionó; cuando la iteración siguiente cierra, ese commit ya no es el HEAD y una etiqueta escrita entonces nombraría otro contenido. El hueco no se repara: se absorbe.
 2. **La etiqueta siguiente consolida las iteraciones que quedaron sin la suya, y su mensaje lo dice.** Nombra las iteraciones consolidadas y la issue que causó cada hueco. Nombra el commit que congela y no afirma que cada iteración consolidada superase sus propias compuertas: eso lo dice su issue, no la etiqueta.
 3. **El trabajo de la iteración siguiente no depende de la etiqueta ausente.** Ninguna rama espera a una etiqueta para abrirse, y ningún rol cierra trabajo pendiente escribiendo una etiqueta que no le corresponde. El estado del bloqueo se lee de la issue.
+
+```plantuml
+@startuml
+title Que numero lleva la etiqueta cuando una iteracion consolida los huecos de las anteriores
+skinparam shadowing false
+skinparam stateBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> E1
+state "Iteracion E1 - su PR de cierre no supera las compuertas" as E1
+state "Iteracion E2 - tampoco" as E2
+state "Iteracion E3 - su PR de cierre APPROVED y el CI en verde" as E3
+state "baseline-elaboration-E3-v1\nel numero de la iteracion que la escribe, nunca un rango" as TAG
+state "El mensaje nombra E1 y E2 como consolidadas\ny la issue que causo cada hueco" as MSG
+
+E1 --> E2 : cierra sin etiqueta
+E2 --> E3 : cierra sin etiqueta
+E3 --> TAG
+TAG --> MSG
+MSG --> [*]
+
+note right of TAG
+  E1 y E2 no se reetiquetan despues: su commit
+  dejo de ser el HEAD cuando cerro la siguiente.
+end note
+
+note bottom of MSG
+  La etiqueta no afirma que cada iteracion
+  consolidada superase sus compuertas. Eso lo
+  dice su issue, no la etiqueta.
+end note
+@enduml
+```
+
+**El nombre no se convierte en un rango.** El número que lleva la etiqueta es el de la iteración que la escribe, nunca una lista ni un intervalo (`E1-E3` no es una etiqueta válida): la convención del apartado 3 no tiene grafía para un rango, y una etiqueta que la inventara dejaría de poder comprobarse contra su patrón. Lo que consolida lo dice el mensaje, que es prosa y no nombre.
 
 ## 4. Compuertas antes de etiquetar
 
@@ -356,11 +393,63 @@ end note
 Las dos compuertas se verifican contra las herramientas, en este orden y antes de escribir la etiqueta:
 
 1. **Compuerta 1 — revisión.** El estado consolidado de la pull request de cierre es `APPROVED`. `NONE` significa que el Software Architect no ha revisado: la etiqueta reclamaría una aprobación que no existe. `CHANGES_REQUESTED` significa que la ha bloqueado. Y si **no existe pull request de cierre**, la compuerta no se ha superado: un CI verde sobre `main` no la sustituye.
-2. **Compuerta 2 — construcción.** El CI de `main` está verde **después** de la fusión. Una etiqueta sobre un commit cuya construcción en `main` está roja envenena a quien la herede; se espera al verde.
+2. **Compuerta 2 — construcción.** El CI de `main` está verde **después** de la fusión, y ese verde cumple lo que el apartado 4.1 exige. Una etiqueta sobre un commit cuya construcción en `main` está roja envenena a quien la herede; se espera al verde.
 
 Si una compuerta no se cumple: **issue con `severity:blocker` + `nature:defect`** y una etiqueta de clase — `missing-approval` o `ci-broken-on-main`, o `release-blocker` si lo que bloquea es una entrega. **No se escribe la etiqueta.** La etiqueta se escribe cuando la condición se corrige y ambas compuertas se vuelven a verificar.
 
-**El mensaje de la etiqueta es el acta de auditoría** y lleva, en ese orden: número de la pull request de cierre y sha del commit de cabeza; identificador de la revisión del Software Architect que aprobó; URL del run de CI de `main` en el momento de etiquetar; y los hallazgos que importen —violaciones de nombre, partidas diferidas, justificación de una reetiqueta—. Corto y comprobable: cada línea se puede llevar a la herramienta que la demuestra. La etiqueta se escribe con la grafía del apartado 3 y ninguna otra.
+**El mensaje de la etiqueta es el acta de auditoría** y lleva, en ese orden: número de la pull request de cierre y sha del commit de cabeza; identificador de la revisión del Software Architect que aprobó; URL del run de CI que satisfizo la compuerta 2 en el momento de etiquetar; y los hallazgos que importen —violaciones de nombre, partidas diferidas, justificación de una reetiqueta, iteraciones consolidadas del apartado 3.3—. Corto y comprobable: cada línea se puede llevar a la herramienta que la demuestra. La etiqueta se escribe con la grafía del apartado 3 y ninguna otra.
+
+### 4.1 Qué verde satisface la compuerta 2
+
+Un build en `success` no es un verde que etiquete. Un trabajo de prueba que informa de éxito sin haber ejecutado ninguna prueba tiene exactamente el mismo color que uno que ejecutó ciento veinte y las pasó, y esa indistinción es la que envenena una línea base: quien la herede leerá el verde como cobertura y no como ausencia de arnés.
+
+```plantuml
+@startuml
+title Que verde satisface la compuerta 2 - el run cuya prueba se ejecuto, y el que no lo dice
+skinparam shadowing false
+skinparam stateBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> Run
+state "Run de CI sobre el commit que se va a etiquetar" as Run
+state decide <<choice>>
+state "El trabajo de prueba ejecuto al menos un proyecto de prueba" as Ejecuto
+state "El trabajo de prueba no encontro proyecto y salio en exito" as NoEjecuto
+state "Compuerta 2 superada - el run se cita en el mensaje" as OK
+state "Compuerta 2 NO superada - el verde no es evidencia" as KO
+state "Issue severity:blocker + nature:defect + ci-broken-on-main" as ISS
+
+Run --> decide
+decide --> Ejecuto : hay proyecto bajo tests y se ejecuto
+decide --> NoEjecuto : cero proyectos
+Ejecuto --> OK
+NoEjecuto --> KO
+KO --> ISS
+OK --> [*]
+ISS --> [*]
+
+note right of NoEjecuto
+  Un verde sin prueba es indistinguible de
+  las pruebas pasan: enmascara la ausencia
+  del arnes y no se cita como evidencia de
+  ninguna compuerta.
+end note
+
+note bottom of OK
+  El mensaje de la etiqueta cita la url de ese
+  run y no otra: la que el lector puede abrir
+  para comprobar que la prueba corrio.
+end note
+@enduml
+```
+
+Tres condiciones, y las tres se leen del run que el mensaje va a citar:
+
+1. **El run es de un commit que la fusión del cierre dejó en `main`**, no de la rama de trabajo ni del `main` anterior a la fusión. Un verde sobre el `main` de la iteración previa no dice nada del incremento que la etiqueta congela.
+2. **El run ejecutó al menos un proyecto de prueba.** Un trabajo de prueba con una rama de salida en éxito para el caso «no hay proyecto de prueba», o con una condición que lo omite, no supera la compuerta: la ausencia de ejecución no se compensa con ninguna otra evidencia, porque no existe otra.
+3. **Todos los trabajos obligatorios del run están en verde.** Un trabajo omitido por condición no es un trabajo verde; se lee como lo que es, y si el flujo lo omite, el flujo es el defecto.
+
+El verde que no cumple las tres se trata como rojo a los efectos del apartado 4: issue `severity:blocker` + `nature:defect` + `ci-broken-on-main` y sin etiqueta. Corregir el flujo es trabajo de su dueño y no de esta disciplina; lo que esta disciplina no hace es citar como evidencia un verde que no la es.
 
 ## 5. Políticas de gestión de configuración
 
@@ -471,7 +560,8 @@ endif
 :Al cerrar la iteracion, verifica las dos\ncompuertas sobre el PR de cierre;
 note right
   Compuerta 1: estado de revision del PR.
-  Compuerta 2: CI de main despues de la fusion.
+  Compuerta 2: CI de main despues de la fusion,
+  con la prueba ejecutada (apartado 4.1).
   Una issue severity:blocker sustituye a la etiqueta
   mientras una compuerta no se cumpla.
 end note
@@ -497,12 +587,13 @@ La auditoría comprueba que lo etiquetado es lo aprobado, no que el producto fun
 |---|---|---|---|
 | Pedigree de la etiqueta | ¿La pull request del commit etiquetado está `APPROVED`? | Estado consolidado de revisión de la pull request | Issue `severity:blocker` + `nature:defect` + `missing-approval` |
 | Construcción de la etiqueta | ¿El CI de `main` está verde en el commit etiquetado? | Estado de construcción de `main` | Issue `severity:blocker` + `nature:defect` + `ci-broken-on-main` |
+| Evidencia de prueba de la etiqueta | ¿El run que el mensaje cita ejecutó al menos un proyecto de prueba, o su verde es el de un flujo sin ejecución? (apartado 4.1) | El run citado en el mensaje, y el fichero de flujo de ese commit | Issue `severity:blocker` + `nature:defect` + `ci-broken-on-main` |
 | Nombres | ¿Toda rama nueva sigue el apartado 2.1? | Listado de ramas y pull requests | Issue `severity:minor` + `nature:defect` + `naming-violation` |
 | Autoría de la rama | ¿Solo el Integrator ha escrito `iteration/*` o `release/*`? ¿Y todo lo que ha llegado a `main` pertenece a una de las tres familias que lo alcanzan: una fusión suya, un artefacto de su dueño o un documento de repositorio de su dueño? (§2.3) | Historia de la rama | Issue `severity:blocker` + `nature:defect` |
 | Contenido prohibido | ¿Hay un valor real de emisor, secreto o host LDAP, o datos de producción, en un ítem del repositorio? | El ítem, y el registro de la revisión que lo aprobó | Issue `severity:major` + `nature:defect` |
 | Ítem sin traza | ¿Hay en el árbol un ítem que no pertenece a ninguna de las seis familias del apartado 1? | El árbol, y la petición de cambio que lo declara no-ítem (apartado 6.1) | Issue `severity:minor` + `nature:defect` |
 | Integridad del ítem | ¿El ítem que la línea base congela es el que la revisión aprobó? | Comparación del commit etiquetado con la pull request | Issue `severity:blocker` + `nature:defect` + `release-blocker` si es una entrega |
-| Grafía de la etiqueta | ¿La etiqueta escrita sigue la convención del apartado 3, sin otra grafía? | Nombre y mensaje de la etiqueta | Issue `severity:minor` + `nature:defect` + `naming-violation` |
+| Grafía de la etiqueta | ¿La etiqueta escrita sigue la convención del apartado 3, sin otra grafía, y su número es el de la iteración que la escribe y no un rango? | Nombre y mensaje de la etiqueta | Issue `severity:minor` + `nature:defect` + `naming-violation` |
 
 **Cómo se lee una auditoría limpia.** Ausencia de issues no es un informe: es la ausencia de defectos que el barrido encontró. El estado agregado —cuántas ramas, qué etiquetas, qué issues abiertas— se lee de las herramientas del SCM y de los paneles que las consultan. **Esta estrategia no lleva un informe de estado de configuración**: un documento así envejece entre dos turnos y se lee como si fuera cierto.
 
