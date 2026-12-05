@@ -1,8 +1,9 @@
 ## Document Control
 - **Phase:** Elaboración
-- **Status:** Registro vivo — doce riesgos identificados: diez vigentes (seis de magnitud Significant y cuatro Moderate) y dos retirados con la cita del artefacto que eliminó su causa; **R009 y R011 se describen sobre dos disparos observados cada uno y R010 sobre el suyo**; escala de magnitud tomada de la línea base IARI y reproducida para poder auditarla; el hito LCA no se declara alcanzado
+- **Status:** Registro vivo — doce riesgos identificados: diez vigentes (seis de magnitud Significant y cuatro Moderate) y dos retirados con la cita del artefacto que eliminó su causa; R009 y R011 llevan dos disparos observados y R010 el suyo, todos descritos sobre el hecho y sin mover su banda; escala de magnitud tomada de la línea base IARI y reproducida para poder auditarla; el hito LCA no se declara alcanzado
 - **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito
 - **Aceptación de riesgos:** concedida por adelantado por STK-001 y citada en «Risk Mitigation and Contingency»; cubre los riesgos Significant que el equipo acepta y **no** cubre los que el equipo evita
+- **Regla de la ficha que dispara:** una ficha con disparo observado se reescribe cada vez que la señal vuelve a cumplirse, con la cita del hecho y en el mismo tiempo verbal que el primer disparo; la evitación se describe por su resultado y no por su intención
 ## Risk Classification
 La escala es la de **magnitud de riesgo de la línea base IARI** — la tabla de probabilidad 1–5, impacto 1–5 y banda por exposición que el proceso define, y no una escala propia de este documento. Este documento no define ninguna escala: la reproduce para que la clasificación se pueda auditar sin abrir otra fuente, y la magnitud de un riesgo **es** la banda en la que cae su exposición (probabilidad × impacto); no se elige.
 
