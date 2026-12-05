@@ -239,7 +239,7 @@ La prueba corre sobre `feature/E1-R005` porque es el único árbol que porta el 
 
 ### Cobertura de ideas por requisito declarado
 
-Los doce `FR-NNN`, los tres `NFR-NNN` y los cinco `AC-NNN` tienen al menos un `TC-NNN` con arista `Tests` hacia ellos, y desde esta pasada las seis `CON-NNN` que declaran comportamiento observable también. El diagrama separa cinco cosas: lo que tiene veredicto y pasa, lo que falla, lo que está bloqueado por una pieza, lo que está diseñado y sin intentar, y lo que se sostiene en contrato y no en escenario.
+Los doce `FR-NNN`, los tres `NFR-NNN` y los cinco `AC-NNN` tienen al menos un `TC-NNN` con arista `Tests` hacia ellos, y siete de las `CON-NNN` —las seis que declaran comportamiento observable más `CON-014`— también. El diagrama separa cinco cosas: lo que tiene veredicto y pasa, lo que falla, lo que está bloqueado por una pieza, lo que está diseñado y sin intentar, y lo que se sostiene en contrato y no en escenario.
 
 ```plantuml
 @startuml
@@ -325,7 +325,9 @@ end note
 
 **Las seis `CON-NNN` con comportamiento observable tienen caso.** `CON-004` → `TC-056`, `TC-057`, `TC-060` y `TC-065`; `CON-006` → `TC-066`; `CON-012` → `TC-050` y `TC-059`; `CON-019` → `TC-054`; `CON-021` → `TC-004` y `TC-047`; `CON-022` → `TC-007`. `CON-006` era la única sin arista y su ausencia era la del grupo de rango 3: el escalón de la lectura del atributo.
 
-**Las diecisiete `CON-NNN` restantes no son materia de escenario.** Fijan tecnología, hosting, compatibilidad de navegador, idioma, o una frontera operativa que se verifica por configuración del entorno —`CON-008` la CI, `CON-014` los sustitutos, `CON-020` la copia de seguridad—. Ninguna se cuenta como cubierta por un caso ni se reclama como hueco. `CON-014` no se queda sin arista por esa regla: `TC-068` lo traza porque la divisoria entre configuración y código es lo que la restricción exige y es observable en el arranque.
+**`CON-014` lleva arista aunque no declare comportamiento de producto.** Exige que los valores de conexión y los nombres de atributo vivan en configuración y nunca en código, y esa divisoria es observable en el arranque: `TC-068` comprueba que las siete claves del mapa y las cuatro de la identidad son obligatorias y que un valor ausente detiene el arranque nombrando la clave. Es también la mitigación de `R004`.
+
+**Las dieciséis `CON-NNN` restantes no son materia de escenario.** Fijan tecnología, hosting, compatibilidad de navegador, idioma, o una frontera operativa que se verifica por configuración del entorno —`CON-008` la CI, `CON-020` la copia de seguridad, `CON-015` el gate humano—. Ninguna se cuenta como cubierta por un caso ni se reclama como hueco.
 
 ### Qué verifica este catálogo, y qué no
 
