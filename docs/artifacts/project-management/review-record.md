@@ -14,15 +14,19 @@
 - **Milestone Target:** LCA — no alcanzado; esta lente no declara cerrado ningún hito
 
 ### Management Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-- **Revisión:** hito de Arquitectura del Ciclo de Vida (LCA), Elaboración iteración 2
-- **Veredicto de esta lente:** **No-Go** — el criterio que define la fase no se cumple
-- **Sanción del stakeholder:** **REFUSED** — la fase no avanza a Construction
-- **Criterios de LCA:** 2 no cumplidos, 1 pendiente de la cola humana, 3 sostenidos
-- **Defectos abiertos en el hito:** 0 Critical · 9 Major · 6 Minor, contados por fila del ledger y desglosados en §«Disposition»
+| Campo | Valor |
+|---|---|
+| Revisión | Revisión de hito LCA — Elaboración, iteración 3, ciclo 1 |
+| Fecha de la revisión | 2026-12-05 |
+| Lente | Management Reviewer (Project Management) |
+| Artefactos revisados | Development Case · Vision · Use-Case Model · Supplementary Specification · Risk List · Iteration Plan · Software Architecture Document · Design Model · Test Case · Test Evaluation Summary · Change Request · Iteration Assessment |
+| Defectos de esta lente | 2 registrados en esta pasada (1 Major, 1 Minor); 2 claves previas cerradas |
+| Veredicto de esta lente | **No-Go** |
+| Hito | LCA — **no alcanzado**; este bloque no declara cerrado ningún hito ni ninguna fase |
 
 ### Review Coordinator lens
 <!-- review: Elaboration I2 -->
