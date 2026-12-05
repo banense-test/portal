@@ -1113,6 +1113,7 @@ Los flujos con pantalla de los diez casos de uso, dibujados en el orden en que e
 | SB-08 Fichajes, exportación y corrección | UC-004, UC-008, UC-009 | `#admin-clockings`, `#clocking-history` | — |
 | SB-09 Ciclo de vida editorial y destacado | UC-005, UC-006, UC-007 | `#admin-news`, `#news` | AC-002 |
 | SB-10 Sesión caducada y errores transversales | UC-001 a UC-010 | `nav` + página en curso | AC-001, AC-005 |
+| SB-11 El día rendido | UC-001, UC-004 | `#clocking`, `#clocking-history` | SS-U-06, AC-001 |
 
 #### SB-01 · Tarjeta de fichaje (UC-001)
 
@@ -1173,7 +1174,7 @@ end note
 
 #### SB-02 · Navegación completa de la cascada
 
-Este storyboard **no se dibuja aquí**: la topología de navegación —todas las pantallas, sus transiciones y la guarda de cada una— es la de la sección «Boundary Classes and Navigation Map» del Design Model, que es su dueño. Reproducirla en dos artefactos la deja divergir en cuanto uno de los dos cambie, y para el stakeholder la pregunta es la misma que ya responde ese mapa. Lo que este storyboard aporta al conjunto es la garantía de que las pantallas de los otros nueve bloques tienen camino de entrada: cada una de ellas aparece en ese mapa.
+Este storyboard **no se dibuja aquí**: la topología de navegación —todas las pantallas, sus transiciones y la guarda de cada una— es la de la sección «Boundary Classes and Navigation Map» del Design Model, que es su dueño. Reproducirla en dos artefactos la deja divergir en cuanto uno de los dos cambie, y para el stakeholder la pregunta es la misma que ya responde ese mapa. Lo que este storyboard aporta al conjunto es la garantía de que las pantallas de los otros diez bloques tienen camino de entrada: cada una de ellas aparece en ese mapa.
 
 #### SB-03 · Pantalla principal: fichaje, destacada e histórico
 
@@ -1651,6 +1652,76 @@ end note
 
 **La asimetría que el diagrama hace explícita, y que ningún otro bloque dibuja.** `ColaViva` y `EditorialVacio` son dos desenlaces distintos del mismo hecho —la sesión caduca a mitad de una escritura— y la diferencia no es un descuido: el fichaje conserva su pulsación porque `FR-011` la guarda en `localStorage` con su clave y su instante, y el texto de una noticia no se guarda porque `FR-012` excluye la caché de cliente y limita lo guardado a esa pulsación. El actor tiene que leer los dos desenlaces con textos distintos, o creerá que perdió la noticia por un fallo del portal cuando en realidad la perdió por el alcance declarado. Si el stakeholder quiere que el texto del formulario sobreviva a la caducidad, eso es un cambio de requisito y no una decisión de pantalla.
 
+#### SB-11 · El día rendido: del contrato a lo que el actor ve y pulsa
+
+El storyboard que `ADR-008` hace posible y que faltaba. `COMP-004` entrega el día **ya resuelto para presentación** y `INT-002` lo devuelve en `DiaPresentable`, un tipo de `Portal.Contracts` con fecha, entrada, salida, horas, estado y los tres miembros del botón. Lo que sigue es el paso de ese valor a lo que el empleado ve, y es donde `SS-U-06` se vuelve verificable sobre el render.
+
+```plantuml
+@startuml
+title SB-11 · El dia rendido - del DiaPresentable del contrato a lo que el actor ve y pulsa (ADR-008, SS-U-06, FR-001, AC-001, AC-005)
+skinparam shadowing false
+skinparam stateBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> Recibiendo : CLS-001 pide el dia a INT-002
+
+state "Recibiendo\nIReadOnlyList<DiaPresentable>\nde Portal.Contracts" as Recibiendo
+state "SinMarcas\nBoton = FicharEntrada\n«Fichar Entrada» en verde" as SinMarcas
+state "EnProgreso\nBoton = FicharSalida\n«Fichar Salida» en rojo" as EnProgreso
+state "Completo\nBoton = Ninguno\nsin boton de fichaje" as Completo
+state "Corregido\nBoton = Ninguno\ncon la marca del autor a la vista" as Corregido
+
+Recibiendo --> SinMarcas : Estado = SinMarcas
+Recibiendo --> EnProgreso : Estado = EnProgreso
+Recibiendo --> Completo : Estado = Completo y EsElDiaDeHoy
+Recibiendo --> Corregido : Estado = Corregido
+
+SinMarcas --> EnProgreso : pulsa, el POST responde\ny vuelve a pedir el dia
+EnProgreso --> Completo : pulsa, el POST responde\ny vuelve a pedir el dia
+EnProgreso --> Corregido : RRHH corrige el dia (UC-009)
+
+note right of Recibiendo
+  La vista recibe los cuatro datos del dia, su estado y
+  los tres miembros del boton. No recibe un instante
+  crudo, asi que no tiene con que derivar el boton ni el
+  color: eso es lo que hace SS-U-06 verificable sobre el
+  render y no sobre la intencion.
+end note
+
+note bottom of SinMarcas
+  TextoDelBoton y ClaseDelBoton llegan decididos por
+  COMP-004. Un texto compuesto en la vista daria dos
+  verdades sobre el mismo estado del dia.
+end note
+
+note bottom of EnProgreso
+  Las horas computadas llegan rendidas: en un dia en
+  progreso la columna se pinta con una raya y no se
+  calcula. Es el mismo criterio con el que el directorio
+  pinta un atributo vacio de AD (SS-U-08).
+end note
+
+note bottom of Completo
+  EsElDiaDeHoy distingue el dia cerrado de un dia pasado
+  completo: ninguno de los dos ofrece ya un boton, que es
+  lo que impide una segunda entrada en el mismo dia.
+end note
+
+note bottom of Corregido
+  Se deriva dentro de COMP-004 de que alguna marca tenga
+  Origen = CorreccionRrhh. La vista no guarda ni recalcula
+  el estado: una correccion posterior de RRHH no puede
+  dejarlo desviado de las marcas.
+end note
+@enduml
+```
+
+**Lo que este storyboard impide, y ningún otro bloque lo hace.** Un page model que recibiera un tipo de dominio tendría los instantes crudos y volvería a derivar el botón, el texto y el color: aparecerían dos verdades sobre el mismo estado del día, y `SS-U-06` dejaría de ser comprobable sobre el render. Recibiendo `DiaPresentable`, la vista no tiene de dónde derivar nada, y la comprobación es una lectura de los tres miembros, no una inferencia.
+
+**`Completo`, `Corregido` y el día cerrado no ofrecen botón, y `SinMarcas` sí.** El estado del día y no la hora decide qué se ofrece, y por eso `BotonDelDia` tiene un valor `Ninguno`: la tarjeta de una jornada cerrada no dibuja un botón deshabilitado, no dibuja ninguno. Un botón gris invita a intentarlo y a preguntarse por qué no funciona.
+
+**Estados del día y estados de la tarjeta no son la misma lista, y el storyboard lo deja ver.** `SB-01` dibuja los estados *de la tarjeta*, que incluyen `Pendiente` y `Agotado` —el reintento en curso y su techo—, que no son estados del día sino del envío. `SB-11` dibuja los estados *del día* que `COMP-004` rinde. Un día en progreso con un envío pendiente muestra las dos cosas a la vez: el botón que corresponde al día y la banda de reintento. Fundir las dos listas haría que el actor leyera su día como «sin fichar» mientras su salida espera en la cola.
+
 ### Qué se valida con estos storyboards, y quién
 
 | Storyboard | Qué se le pregunta al stakeholder | A quién |
@@ -1660,6 +1731,7 @@ end note
 | SB-05, SB-06 | Que las tres ausencias del directorio se distinguen entre sí, y que el cuarto control —categoría del trabajador— es el que RRHH espera encontrar ahí | STK-001, STK-004 |
 | SB-02 | Que no hay ninguna pantalla que un actor eche en falta para el trabajo declarado | STK-001 |
 | SB-10 | Que la pérdida del texto de una noticia al caducar la sesión es aceptable y es consecuencia de la exclusión de caché de cliente, no un defecto que el equipo deba corregir | STK-001, STK-002 |
+| SB-11 | Que el estado del día y el botón que se ofrece se leen sin explicación, y que la jornada cerrada no ofrezca botón es lo que RRHH y el empleado esperan | STK-001, STK-004 |
 | Todos | Que el diseño a medida se reconoce implementado, y dónde su texto se reescribe para no prometer un comportamiento que la regla declarada no tiene (SS-U-14) | STK-001, STK-002 |
 
 **Sin feedback registrado todavía.** Esta sección es el instrumento de validación, no su resultado: cada respuesta que el stakeholder dé se contrasta contra el requisito que el storyboard expone y, si lo contradice, se convierte en cambio de requisito mientras Elaboration sigue abierta. Una respuesta que no cambie nada también se registra, porque confirma el estado del artefacto que el Implementer va a construir.
