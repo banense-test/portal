@@ -333,21 +333,21 @@ end note
 | El stakeholder consideró **aceptable** el desvío de gasto de It-1 —96 735 222 tokens frente a 33 M, 2,9 veces— y el pronóstico de It-2 anclado en ese actual | Stakeholder (STK-001), preguntado por el Management Reviewer | Cierra LCA-6. El desvío consta aceptado y no autoriza recortar ni aplazar alcance. It-3 pronostica sobre los dos actuales de Elaboration, no sobre el ancla de Inception |
 | El stakeholder declaró que **el gasto de tokens es ilimitado** | Stakeholder (STK-001) | Coincide con lo que CON-009 ya declara y no cambia ninguna cifra: ningún pronóstico se convierte en tope. La orden de corregirlo todo se registra sin ampliarla ni atribuirle condición que el stakeholder no enunciara |
 | `ADR-008` cambió lo que `INT-002` entrega: el día llega a la capa visual ya resuelto para presentación, en un tipo de `Portal.Contracts` | Software Architect, en el Software Architecture Document | Marca doce aristas `Realizes` en sospecha y deja dos Major abiertos en el Design Model. Es la causa de `Use-Case Model#F3`, `Design Model#F2` y del Major de este rol sobre la cobertura del ledger |
-| El CCM trió dos CR nuevas —#10 y #11— y las aprobó con el Implementer como ejecutor | Change Control Manager | El ledger pasa de cinco a siete abiertas. El plan de It-2 no las recogió y `Iteration Plan#F5` lo registra; el plan de It-3 las asigna a los ítems 5 y 6 |
+| El CCM trió dos CR nuevas —#10 y #11— y las aprobó con el Implementer como ejecutor | Change Control Manager | El ledger pasa de cinco a siete abiertas. El plan de It-2 no las recogió y `Iteration Plan#F5` lo registra; el plan de It-3 las asigna a los ítems 6 |
 | Las cinco CR de código `priority:high` y los tres Major de código siguen aprobadas y sin ejecutar | Change Control Manager | Ninguna se cierra por lectura del código (`SS-R-09`): la condición de cierre de las siete es el PR fusionado, y el único PR está abierto |
 
 ### Gasto y relojes de la iteración — dos monedas, nunca sumadas
 
 | Moneda | Qué se midió en Elaboration It-2 | Cómo se lee |
 |---|---|---|
-| **Trabajo de agente — tokens** | **100 234 443 tokens** | 1,04 veces el actual de It-1 —96 735 222— y 3,0 veces el ancla de fase, 13 728 122. El pronóstico de It-2 se cumplió con un error del 4 %, y eso valida la corrección de ancla que hizo el plan: la iteración sobre esta superficie se parece a la iteración anterior, no a la fase que producía documentos nuevos |
+| **Trabajo de agente — tokens** | **100 234 443 tokens** | 1,04 veces el actual de It-1 —96 735 222— y 7,3 veces el ancla de fase, 13 728 122. El pronóstico de It-2 se cumplió con un error del 4 %, y eso valida la corrección de ancla que hizo el plan: la iteración sobre esta superficie se parece a la iteración anterior, no a la fase que producía documentos nuevos |
 | **Trabajo de agente — tiempo medido** | **2:21:51** | El reloj del sistema trabajando, con la espera ya descontada |
 | **Cola humana — espera del stakeholder** | **19:52:54** | Es tiempo de espera, no de trabajo, y **no se suma con el reloj de agente**: la cifra anterior ya tiene la cola descontada y este tiempo excluye el gate de aprobación de fin de iteración, que no está medido |
 | **Gasto de la fase** | No declarado | Elaboration no ha cerrado. El registro de fase que sustituirá al ancla de Inception se escribe cuando la fase cierre, y no antes |
 
 **Por qué las dos cifras van separadas y no se suman.** Suman 22:14:45 de duraciones distintas: veinte minutos de una persona decidiendo cuándo sentarse y dos horas veintiún minutos de agentes trabajando sin contar esa espera. Sumarlas produciría una duración que no describe ni el trabajo ni la espera.
 
-**Catorce artefactos, 1 032 000 caracteres de superficie viva.** El Design Model —236 656— y la Review Record —180 709— concentran el 40 %, y esa concentración es la causa declarada del coste de la fase: cada hallazgo obliga a su dueño a releer un artefacto entero. No es una métrica de calidad: se registra porque es lo que explica el gasto y lo que gobierna el pronóstico de It-3.
+**Trece artefactos, 1 064 536 caracteres de superficie viva.** El Design Model —236 656— y la Review Record —180 709— concentran el 39 %, y esa concentración es la causa declarada del coste de la fase: cada hallazgo obliga a su dueño a releer un artefacto entero. No es una métrica de calidad: se registra porque es lo que explica el gasto y lo que gobierna el pronóstico de It-3.
 
 **Lo que no ha cambiado.** El alcance declarado no se movió: cero líneas en seis iteraciones. FR-011 y FR-012 están confirmados por el stakeholder y no llevan marca de derivación. No hay presupuesto de tokens declarado y CON-009 prohíbe al equipo fijar uno. La validación contra los sistemas reales (CON-015) sigue siendo de Infraestructura con RRHH y no se planifica como trabajo del equipo; su cola se acota en R003 con techo de 14 días, sin estimación y sin fecha proyectada, y el techo no se ha consumido.
 
