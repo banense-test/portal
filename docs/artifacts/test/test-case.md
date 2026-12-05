@@ -647,9 +647,9 @@ El Development Case fija cuatro escenarios obligatorios en toda iteración de El
 
 ### Ejecución de la prueba de arquitectura — Elaboración iteración 3
 
-**Entrada a la ejecución, comprobada.** El trabajo `Pruebas` de `.github/workflows/ci.yml` no declara éxito sin ejecutar nada: la rama de cero proyectos de prueba sale con `exit 1` y nombra la pieza que falta, que es lo que `Issue #3` pedía. El árbol que porta el incremento es el de `PR #1`, y la revisión de código de esta iteración informa su cabeza `a872fbc` en verde (run `47499987040`), de modo que la revisión de calidad pudo comenzar sobre un árbol que construye.
+**Entrada a la ejecución, comprobada.** El árbol que porta el incremento es el de `feature/E1-R005`, y su build informa `success` en la ejecución `47500120425` sobre el commit `d67ee1519b`. El árbol de `main` no sirve como evidencia de ejecución: contiene únicamente `Portal.Web` —sin los seis módulos de dominio y sin `tests/Portal.Tests`—, de modo que un verde sobre `main` no dice nada sobre el incremento. `iteration/E1` sigue sin recibir ninguna fusión, así que lo ejecutado es la rama candidata de `PR #1`.
 
-**Puntos de observación alcanzables hoy, y los que no.** Alcanzables: los contratos `INT-001` a `INT-012`, la cola de reintento como unidad con enviador y reloj inyectables, el almacén en proceso, la proyección del directorio con el adaptador LDAP separado del protocolo (`FiltroLdap`, `MapeoDeEntradas`) y la derivación del nivel desde los claims del principal validado. No alcanzables: la medición en navegador, la lectura en pantalla de los estados vacíos, PostgreSQL 18 —sustituido por el almacén en proceso, y `CON-008` impide que la CI ejecute migraciones— y la persona real.
+**Puntos de observación alcanzables hoy, y los que no.** Alcanzables: los contratos `INT-001` a `INT-012`, la cola de reintento como unidad con enviador y reloj inyectables, el almacén en proceso, la proyección del directorio con el adaptador LDAP separado del protocolo (`FiltroLdap`, `MapeoDeEntradas`), la resolución de existencia de empleado previa a las dos escrituras auditadas y la derivación del nivel desde los claims del principal validado. No alcanzables: la medición en navegador, la lectura en pantalla de los estados vacíos, PostgreSQL 18 —sustituido por el almacén en proceso, y `CON-008` impide que la CI ejecute migraciones— y la persona real.
 
 ```plantuml
 @startuml
@@ -692,12 +692,12 @@ end note
 
 | Veredicto | Cuenta | Casos |
 |---|---|---|
-| Pass | 30 | TC-001, TC-002, TC-004 a TC-009, TC-011, TC-012, TC-013, TC-016, TC-017, TC-020, TC-023, TC-024, TC-026, TC-044, TC-045, TC-047 a TC-052, TC-057, TC-060, TC-065, TC-066, TC-068 |
-| Fail | 2 | TC-025, TC-067 |
+| Pass | 31 | TC-001, TC-002, TC-004 a TC-009, TC-011, TC-012, TC-013, TC-016, TC-017, TC-020, TC-023, TC-024, TC-025, TC-026, TC-044, TC-045, TC-047 a TC-052, TC-057, TC-060, TC-065, TC-066, TC-068 |
+| Fail | 1 | TC-067 |
 | Blocked | 30 | TC-003, TC-010, TC-014, TC-015, TC-018, TC-019, TC-021, TC-022, TC-027, TC-028 a TC-043, TC-046, TC-053, TC-054, TC-055, TC-056 |
 | Diseñado sin veredicto | 6 | TC-058, TC-059, TC-061, TC-062, TC-063, TC-064 |
 
-**Los Pass y el método que ejerce cada uno.** Un Pass sin método ejecutado que lo sostenga no se declara. De los treinta, veintiocho se sostienen en una ejecución de `tests/Portal.Tests` y dos en evidencia de contrato, que se declara aparte más abajo.
+**Los Pass y el método que ejerce cada uno.** Un Pass sin método ejecutado que lo sostenga no se declara. De los treinta y uno, veintinueve se sostienen en una ejecución de `tests/Portal.Tests` y dos en evidencia de contrato, que se declara aparte más abajo.
 
 | TC | Evidencia ejecutada |
 |---|---|
@@ -717,6 +717,7 @@ end note
 | TC-020 | `El_criterio_por_categoria_filtra_sobre_un_dato_que_el_portal_posee` · `El_criterio_por_nombre_no_distingue_mayusculas` · `El_cuarto_control_filtra_sobre_la_categoria_que_el_portal_posee` |
 | TC-023 | `Si_el_rastro_falla_la_accion_no_se_confirma` · `Si_el_rastro_falla_la_marca_no_se_confirma` |
 | TC-024 | `Rrhh_inserta_la_salida_que_faltaba_con_su_motivo_y_queda_rastro` · `Corregir_un_fichaje_escribe_la_unica_forma_que_lleva_valor_anterior_y_motivo` |
+| TC-025 | `Corregir_a_quien_no_esta_en_AD_se_rechaza_sin_escribir_ni_marca_ni_rastro` — exige `EmpleadoNoResueltoException` y las tres colecciones vacías: correcciones, acciones y marcas del período |
 | TC-026 | `Un_empleado_no_puede_corregir_un_fichaje` |
 | TC-044 | `El_informe_mensual_trae_una_fila_por_marca_en_hora_local` · `La_ventana_del_mes_va_de_las_cero_a_las_veintitres_cincuenta_y_nueve_en_Madrid` |
 | TC-045 | `Un_mes_sin_marcas_devuelve_el_csv_con_cabecera_y_sin_filas` |
@@ -732,61 +733,70 @@ end note
 | TC-066 | `DirectorioLdapTests`: escapado de `\`, `*`, `(` y `)` con la cadena `(sAMAccountName=a\2ab\28c\29)`, los siete atributos pedidos frente a una lista fija, el atributo ausente devuelto ausente, el atributo en blanco también ausente, la entrada sin identificador descartada y las dos formas del filtro |
 | TC-068 | Evidencia de arranque y de contrato: `MapaDeAtributosDeAd.Validar()` exige las siete claves y falla nombrando la que falta. Ver la salvedad de abajo |
 
-**Dos Pass no los sostiene una ejecución de escenario y se declara.** `TC-050` verifica una escritura que no ocurre, que no es observable por ejecución: se sostiene en el contrato de `IAtributosDeDirectorio` —sin operación de escritura— y en la DDL —sin tabla de empleados ni columna con nombre, puesto, departamento, oficina, email ni extensión—. `TC-068` verifica que los valores que difieren entre el sustituto y el sistema real viven en configuración: se sostiene en el validador de arranque y en el reparto de módulos del SAD. Los dos son Pass por su criterio literal y su evidencia es de contrato y de arranque, no de escenario. Se cuentan entre los treinta y se leen aparte para que la tasa no se infle.
+**Dos Pass no los sostiene una ejecución de escenario y se declara.** `TC-050` verifica una escritura que no ocurre, que no es observable por ejecución: se sostiene en el contrato de `IAtributosDeDirectorio` —sin operación de escritura— y en la DDL —sin tabla de empleados ni columna con nombre, puesto, departamento, oficina, email ni extensión—. `TC-068` verifica que los valores que difieren entre el sustituto y el sistema real viven en configuración: se sostiene en el validador de arranque y en el reparto de módulos del SAD. Los dos son Pass por su criterio literal y su evidencia es de contrato y de arranque, no de escenario. Se cuentan entre los treinta y uno y se leen aparte para que la tasa no se infle.
 
 **El par `TC-060` y `TC-065` cierra el canal de identidad por sus dos defensas.** La primera defiende el valor del claim y la segunda la procedencia del token; un token ajeno con el claim correcto superaba la primera y no la segunda, y hoy las dos pasan con prueba propia. `TC-057` sigue siendo la tercera, sobre el origen del nivel.
 
-#### Los dos casos que fallan, y qué los distingue
+#### El caso que falla, y por qué la pantalla no lo delata
 
 ```plantuml
 @startuml
-title Los dos casos que fallan y el punto exacto donde el resultado esperado no se produce
+title TC-067 - el POST del navegador contra el manejador real de la pagina de fichaje
 
 skinparam sequenceMessageAlign left
 skinparam shadowing false
 skinparam noteBackgroundColor #FFFBE6
-skinparam maxMessageSize 150
+skinparam maxMessageSize 160
 
-actor "Portador de la red\ncorporativa" as A
-participant "Script de la pagina\nFichajes.cshtml" as S
-participant "Manejador de pagina" as M
-participant "Registro de fichajes" as F
-participant "Ruta de RRHH" as RH
+actor "Empleado\n(STK-004)" as E
+participant "Fichajes.cshtml\nscript de la pagina" as S
+participant "FichajesModel\nOnPostFicharAsync" as M
+participant "ServicioDeFichajes" as F
+database "Almacen de prueba" as DB
 
-== TC-067: el POST sin el testigo, y falla ==
-A -> S : pulsa Fichar Entrada
-S -> M : POST por fetch con tipo, instantePulsado y clave
-note right of S
-  [OBS-1] El testigo antifalsificacion solo viaja
-  dentro del formulario que el script neutraliza,
-  y Razor Pages lo exige en todo POST.
-  Implementation Model#F14.
+== Rama A: el testigo antifalsificacion viaja en el cuerpo ==
+E -> S : pulsa Fichar Entrada
+S -> S : sella el instante del clic (CON-021)
+S -> M : POST tipo, instantePulsado, clave, __RequestVerificationToken
+M -> M : valida la antifalsificacion
+M -> F : FicharAsync con el instante del clic
+F -> DB : INSERT de una sola marca
+M --> S : 200 con la confirmacion
+S --> E : Entrada registrada a las HH:MM
+note right of M
+  [ESPERADO] 200 y una sola marca. Es la rama
+  que debe pasar cuando el testigo viaje.
 end note
+
+== Rama B: el cuerpo sin el testigo, y lo observado ==
+E -> S : pulsa Fichar Salida
+S -> M : POST tipo, instantePulsado, clave
 M --> S : 400
-S -> S : la cola reintenta el mismo 400 cinco minutos
-S --> A : No se pudo registrar el fichaje
-
-== TC-025: la correccion sobre quien no existe, y falla ==
-A -> RH : CorregirAsync(id ausente de AD) con nivel RRHH
-note right of RH
-  [OBS-2] El servicio no consulta el directorio en
-  ningun punto: escribe marca y registro de
-  correccion para una persona inexistente.
-  Issue #11.
+S -> S : la cola repite el mismo 400 durante cinco minutos
+S --> E : No se pudo registrar el fichaje. Comunicaselo a RRHH.
+note right of S
+  [OBSERVADO EN EL ARBOL] enviar() compone el cuerpo
+  con tres campos y ninguno es el testigo; el
+  FormTagHelper ya lo emite dentro del formulario
+  que preventDefault neutraliza.
+  Implementation Model#F14, Issue #15.
 end note
-RH -> F : INSERT de la marca y del registro
-RH --> A : Registrada: true
 @enduml
 ```
 
 | TC | Falla observada | Reproducción | Dueño del defecto |
 |---|---|---|---|
-| TC-067 | El POST por `fetch` no lleva `__RequestVerificationToken`; el manejador responde 400 y la cola lo repite hasta agotar el techo, de modo que el empleado recibe el desenlace que `CON-022` reserva a un corte de red para un fichaje que el servidor nunca miró | Página de fichaje servida por el manejador real: se envía el cuerpo tal como lo arma el script y se lee el código de estado y el recuento de marcas | `Implementation Model#F14` |
-| TC-025 | `CorregirAsync` no consulta `IAtributosDeDirectorio` en ningún punto. Con un identificador ausente de AD escribe la marca y el registro de corrección, con `valor_anterior` y `motivo`, de un acto sobre nadie | Sesión RRHH, `CorregirAsync` sobre un directorio sustituto que no contiene el id: devuelve `Registrada: true` y deja las dos escrituras | `Issue #11` |
+| TC-067 | El POST por `fetch` no lleva `__RequestVerificationToken`; el manejador responde 400 y la cola lo repite hasta agotar el techo, de modo que el empleado recibe el desenlace que `CON-022` reserva a un corte de red para un fichaje que el servidor nunca miró | Página de fichaje servida por el manejador real: se envía el cuerpo tal como lo arma el script y se lee el código de estado y el recuento de marcas | `Implementation Model#F14` · `Issue #15` |
 
-**`TC-067` se declara Fail sobre el hecho observado en el árbol, y no se cuenta como ejecución de escenario.** La revisión de código de esta iteración comprobó el mecanismo: el testigo solo viaja dentro del formulario que el script neutraliza, y el manejador valida la antifalsificación en todo POST. El desenlace es determinista y su reproducción está descrita; lo que falta es la prueba que lo recorra, y esa prueba es la mitad de la acción que cierra el defecto. Un caso con el defecto diagnosticado y sin prueba es Fail con dueño, no Pass por lectura.
+**`TC-067` se declara Fail sobre el hecho observado en el árbol, y no se cuenta como ejecución de escenario.** El mecanismo está comprobado en el fichero: el cuerpo del `fetch` se compone con `tipo`, `instantePulsado` y `clave`, el formulario declara `asp-page-handler` y su envío se neutraliza con `preventDefault()`, y el manejador no desactiva la comprobación. El desenlace es determinista y su reproducción está descrita; lo que falta es la prueba que lo recorra, y esa prueba es la mitad de la acción que cierra el defecto. Un caso con el defecto diagnosticado y sin prueba es Fail con dueño, no Pass por lectura.
 
-**`TC-025` no es una regresión y no se le inventó severidad.** Su mitad de la categoría ya está corregida; lo que antes era un defecto en dos rutas es hoy un defecto de una sola ruta, y la corrección de la que falta está aprobada bajo `Issue #11` y sin ejecutar. El caso la espera.
+#### Por qué `TC-025` pasa en esta pasada
+
+`CorregirAsync` resuelve ahora la existencia del empleado contra el directorio **antes** de abrir la unidad de trabajo, y lanza `EmpleadoNoResueltoException` cuando el identificador no resuelve. La comprobación usa `IExistenciaDeEmpleado`, que `Program.cs` resuelve contra el mismo `ServicioDeDirectorio` que la proyección de la ficha: la comprobación previa a la escritura y la lectura del directorio no pueden discrepar.
+
+El caso se sostiene en una ejecución, no en una lectura: `Corregir_a_quien_no_esta_en_AD_se_rechaza_sin_escribir_ni_marca_ni_rastro` exige la excepción y comprueba que quedan **vacías las tres colecciones** —correcciones, acciones auditadas y marcas del período—. Un rechazo que dejara escrito el rastro lo pondría en rojo.
+
+**Lo que este Pass no dice.** No dice que `UC-009` esté verificado de extremo a extremo: dice que la postcondición de fallo de la ruta se cumple en el dominio. La corrección vista desde la pantalla de RRHH sigue sin caso con guion ejecutado.
 
 #### Lo que la ejecución deja sin verificar
 
