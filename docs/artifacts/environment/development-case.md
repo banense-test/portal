@@ -199,10 +199,14 @@ El contenido de directriz que depende de una disciplina lo aporta su experto y e
 
 | Disciplina | Qué estableció su experto | Dónde se publica |
 |---|---|---|
-| Analysis & Design | La vista de implementación, las guías de diseño, las cinco reglas de dependencia y, en esta fase, `ADR-007` sobre la frontera de identidad | `docs/CONTRIBUTING.md` §4.2 a §4.9 y §4.11, cada una citando su sección del Software Architecture Document |
+| Analysis & Design | La vista de implementación, las guías de diseño, las **seis reglas de dependencia `R1` a `R6`** con la comprobación que la arquitectura fija para cada una, `ADR-007` sobre la frontera de identidad y `ADR-008` sobre lo que el contrato entrega a la capa visual | `docs/CONTRIBUTING.md` §4.1 a §4.9 y §4.11, cada una citando su sección del Software Architecture Document |
 | Test | Los cuatro escenarios mínimos por iteración, la separación de las dos formas de auditoría y el caso de la hora repetida | `docs/CONTRIBUTING.md` §4.10 |
 | User Interface Designer | Las cuatro propiedades de accesibilidad de `SS-U-15` y la autoridad del diseño a medida sobre la capa visual | `docs/CONTRIBUTING.md` §4.8 |
 | Configuration & Change Management | El contrato de etiquetas y ramas | `docs/CONTRIBUTING.md` §2 y §3 |
+
+**Las reglas numeradas se reproducen con el número y el contenido de su fuente.** `R1` a `R6` son de la vista de implementación del Software Architecture Document, y la guía de contribución las cita conservando su numeración y la comprobación que esa vista fija para cada una. Una regla que la guía enunciara con su propio número y su propia paráfrasis verificaría un conjunto que la arquitectura no fija, y la comprobación 2 de §5 pasaría sin cubrir las reglas que la fuente sí numera.
+
+**`ADR-008` es el caso que esta regla de integración tuvo que aprender esta fase.** Cambió lo que `INT-002` entrega a la capa visual y la convención que de ahí sale —«la página selecciona, el subsistema calcula», con el día llegando resuelto en `DiaPresentable`— no estaba en la guía cuando el contrato cambió. La consecuencia de proceso no es una convención más: es la decisión 14, que obliga a bajar un contrato cambiado a sus consumidores en el mismo turno.
 
 Una convención cuya disciplina aún no la ha establecido no se escribe en ninguno de los dos sitios: un rol que la necesite antes la pide a su dueño. La regla que gobierna la publicación está en «Guidelines and Procedures — Dónde vive cada directriz».
 
