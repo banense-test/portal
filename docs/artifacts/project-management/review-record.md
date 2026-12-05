@@ -33,7 +33,7 @@
 - **Veredicto de esta lente:** **No-Go** — el criterio que define la fase no se cumple
 - **Sanción del stakeholder:** **REFUSED** — la fase no avanza a Construction
 - **Criterios de LCA:** 2 no cumplidos, 1 pendiente de la cola humana, 3 sostenidos
-- **Defectos abiertos:** 0 Critical · 6 Major · 5 Minor
+- **Defectos abiertos en el hito:** 0 Critical · 9 Major · 6 Minor, contados por fila del ledger y desglosados en §«Disposition»
 
 ### Review Coordinator lens
 <!-- review: Elaboration I1 -->
