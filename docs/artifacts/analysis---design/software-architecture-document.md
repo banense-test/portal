@@ -31,7 +31,7 @@ Los dos diagramas que cruzan vistas y por eso no se asignan a una sola: el de **
 Vistas que el alcance no pide y por qué: no se dibuja vista de estado del dominio —los estados que un actor ve son de pantalla y viven en el Design Model, que es donde el User Interface Designer ya los publicó—; no se dibuja diagrama de tiempo real, porque no hay plazo duro en el alcance y el único techo temporal de 5 minutos es una política de cliente, no un requisito de tiempo real.
 
 ## Architectural Goals and Constraints
-Esta sección fija lo que la arquitectura no puede negociar: las consecuencias estructurales de cada objetivo y restricción declarados, las versiones ancladas, las ocho decisiones que gobiernan el resto del diseño, los mecanismos resueltos a capacidad, propiedad y paquete, el dictamen sobre CR #4 y el estado de los doce riesgos del registro (R001 a R012): diez vigentes y dos retirados. Lo que aquí queda fijado, un rol posterior no lo cambia sin reabrir la arquitectura.
+Esta sección fija lo que la arquitectura no puede negociar: las consecuencias estructurales de cada objetivo y restricción declarados, las versiones ancladas, las ocho decisiones que gobiernan el resto del diseño, los mecanismos resueltos a capacidad, propiedad y paquete, el dictamen sobre CR #4 y el estado de los trece riesgos del registro (R001 a R013): once vigentes y dos retirados. Lo que aquí queda fijado, un rol posterior no lo cambia sin reabrir la arquitectura.
 
 ### Del objetivo a la consecuencia estructural
 
@@ -278,11 +278,11 @@ end note
 
 ### Riesgos y qué retira la arquitectura de cada uno
 
-**Dos riesgos quedan retirados** —R006 y R007— porque el diseño eliminó su causa y el retiro cita la sección que lo hace. **Los otros diez siguen vigentes**, y este documento declara cuál es la relación de la arquitectura con cada uno en lugar de prometer una mitigación que no existe: a tres los acota sin retirarlos, y a siete no los alcanza ninguna decisión suya. El cuadro y la tabla que siguen enumeran **los doce del Risk List, R001 a R012**, con el mismo recuento que el registro: seis Significant, cuatro Moderate vigentes y dos retirados.
+**Dos riesgos quedan retirados** —R006 y R007— porque el diseño eliminó su causa y el retiro cita la sección que lo hace. **Los otros once siguen vigentes**, y este documento declara cuál es la relación de la arquitectura con cada uno en lugar de prometer una mitigación que no existe: a tres los acota sin retirarlos, y a ocho no los alcanza ninguna decisión suya. El cuadro y la tabla que siguen enumeran **los trece del Risk List, R001 a R013**, con el mismo recuento que el registro: siete Significant, cuatro Moderate vigentes y dos retirados.
 
 ```plantuml
 @startuml
-title Que retira la arquitectura, que acota y que no alcanza — los doce riesgos del registro (R001 a R012)
+title Que retira la arquitectura, que acota y que no alcanza — los trece riesgos del registro (R001 a R013)
 
 hide empty members
 skinparam classAttributeIconSize 0
@@ -309,6 +309,7 @@ package "Fuera de lo que una decision de la arquitectura alcanza" {
   class "R010 lectura cruzada del Design Model" as R10 <<risk>>
   class "R011 clave del ledger sin item de plan" as R11 <<risk>>
   class "R012 arista declarada en la tabla y no en el grafo" as R12 <<risk>>
+  class "R013 tabla derivada que deja de coincidir con su registro" as R13 <<risk>>
 }
 
 package "Decisiones y trabajo que los retiran o acotan" {
@@ -321,6 +322,7 @@ package "Decisiones y trabajo que los retiran o acotan" {
   class "ADR-008 el dia llega resuelto para presentacion" as D8 <<decision>>
   class "Arnes de prueba: item 2 del plan fino" as ARN <<work>>
   class "Cobertura del ledger y consulta al grafo: E9" as E9 <<work>>
+  class "Recomposicion de toda tabla derivada contra su registro" as TB <<work>>
 }
 
 D4 --> R6 : dos tipos, no campos anulables
@@ -336,6 +338,7 @@ ARN --> R9 : levanta las tres piezas
 E9 --> R10 : tabla derivada releida contra su dueno
 E9 --> R11 : toda clave con item y criterio
 E9 --> R12 : ninguna arista en sospecha al cierre
+TB --> R13 : el recuento de filas es la comprobacion
 
 note right of R6
   Retirados por decision estructural: la causa
@@ -349,12 +352,13 @@ note bottom of R4
   dano y no elimina la causa. Acotar no es retirar.
 end note
 
-note bottom of R12
-  Dos retirados y diez vigentes —seis Significant
+note bottom of R13
+  Dos retirados y once vigentes —siete Significant
   y cuatro Moderate—: el mismo recuento que el
   Risk List. Una tabla derivada que cuente distinto
-  que su registro es el defecto que este cuadro
-  existe para no cometer.
+  que su registro es exactamente el defecto que
+  R013 describe, y este cuadro lo evita contando
+  contra el registro y no de memoria.
 end note
 @enduml
 ```
@@ -373,12 +377,13 @@ end note
 | R010 — la superficie del Design Model y la lectura cruzada | Nada directamente: es un riesgo de práctica de lectura sobre un documento de otro rol. La arquitectura contribuye con una propiedad verificable —ninguna arista de traza del SAD queda en sospecha al cerrar la fase— y con que cada elemento tiene un dueño único | La disciplina de recomposición de las tablas derivadas del Design Model. Su dueño es el Designer |
 | R011 — una clave del ledger sin ítem de plan | Nada: el riesgo es de cobertura del plan y su dueño es el Project Manager. La arquitectura aporta la condición que hace la cobertura verificable —cada decisión de este documento tiene una clave de traza y un solo dueño— | Que el plan fino declare un ítem por clave abierta. Su dueño es el Project Manager y su señal de disparo ya se cumplió al abrir esta iteración |
 | R012 — arista declarada en la tabla y no en el grafo | Nada directamente: mide una diferencia entre un documento y el grafo. La arquitectura contribuye con las seis etiquetas de componente y su relación declarada, de modo que lo que el grafo debe devolver está escrito aquí antes de que nadie lo consulte | Que el dueño de cada fila registre la arista en lugar de satisfacerse con la fila. Su dueño es el System Analyst y se comprueba consultando el grafo, no releyendo la tabla |
+| R013 — una tabla derivada que deja de coincidir con su registro | Nada que impida que un registro ajeno cambie después de que este documento se escriba. Lo que sí aporta es la condición que hace la discrepancia detectable: cada tabla derivada se recompone contra su registro y su comprobación de cierre es el recuento de filas, que es la que esta sección aplica sobre las trece fichas del Risk List | Que la comprobación se ejecute en cada documento que enumere o cuente elementos de un registro ajeno. Su dueño es el Project Manager |
 
-**Un riesgo no sale de la exposición porque la arquitectura lo nombre: sale cuando un artefacto elimina su causa y se cita.** Por eso R006 y R007 figuran como retirados y los otros diez no. Acotar la exposición de un riesgo —que es lo que ADR-002, ADR-003 y ADR-007 hacen con R004 y R005— no lo retira, y este cuadro no lo presenta como si lo hiciera.
+**Un riesgo no sale de la exposición porque la arquitectura lo nombre: sale cuando un artefacto elimina su causa y se cita.** Por eso R006 y R007 figuran como retirados y los otros once no. Acotar la exposición de un riesgo —que es lo que ADR-002, ADR-003 y ADR-007 hacen con R004 y R005— no lo retira, y este cuadro no lo presenta como si lo hiciera.
 
 ### Disposición de retiro de los riesgos — la modalidad decidida, riesgo por riesgo
 
-Los doce riesgos del registro tienen modalidad de retiro decidida y registrada, para que el Implementer no reciba la arquitectura sin saber qué se espera de él. **Los doce son `analysis-only`: ninguno exige código desechable, ninguno abre rama de feature y ninguno compite contra otro.** La razón no es que los riesgos sean leves —R001, R003, R004, R005, R009 y R011 son Significant— sino que ninguno se retira ejecutando un mecanismo nuevo: **dos** se retiran porque una decisión estructural ya persistida eliminó su causa —R006 y R007—, **tres** los acota una decisión estructural sin retirarlos —R004, R005 y R008—, y **siete** no los alcanza ninguna decisión de la arquitectura porque su causa está en la cobertura de AD, en la conducta de la plantilla, en la cola de un gate humano, en la disciplina de lectura y de traza de otros roles o en la cobertura del plan.
+Los trece riesgos del registro tienen modalidad de retiro decidida y registrada, para que el Implementer no reciba la arquitectura sin saber qué se espera de él. **Los trece son `analysis-only`: ninguno exige código desechable, ninguno abre rama de feature y ninguno compite contra otro.** La razón no es que los riesgos sean leves —R001, R003, R004, R005, R009, R011 y R013 son Significant— sino que ninguno se retira ejecutando un mecanismo nuevo: **dos** se retiran porque una decisión estructural ya persistida eliminó su causa —R006 y R007—, **tres** los acota una decisión estructural sin retirarlos —R004, R005 y R008—, y **ocho** no los alcanza ninguna decisión de la arquitectura porque su causa está en la cobertura de AD, en la conducta de la plantilla, en la cola de un gate humano, en la disciplina de lectura y de traza de otros roles, en la cobertura del plan o en la recomposición de una tabla derivada.
 
 | Riesgo | Modalidad registrada | Qué exige del Implementer, y qué no |
 |---|---|---|
@@ -394,6 +399,7 @@ Los doce riesgos del registro tienen modalidad de retiro decidida y registrada, 
 | R010 la lectura cruzada del Design Model | analysis-only | Aplicar la comprobación previa a persistir que el Development Case fija y las tres que añadió la revisión del LCO: toda tabla derivada se relee contra la decisión que la fija, el documento se corrige reescribiendo en el sitio y no añadiendo, y ninguna justificación se apoya en la memoria de la iteración anterior |
 | R011 una clave del ledger sin ítem de plan | analysis-only | Nada: es cobertura del plan. Lo que sí hace el Implementer es no cerrar una clave por lectura del documento corregido: la condición de cierre de las claves de traza es una consulta al grafo |
 | R012 una arista en la tabla y no en el grafo | analysis-only | Nada nuevo: declarar los componentes con las seis etiquetas que el grafo espera, que ya están en la vista lógica de este documento |
+| R013 una tabla derivada que deja de coincidir con su registro | analysis-only | Nada del mecanismo. Al tocar un esquema o una firma que otro documento enumera, declarar el cambio para que su dueño recomponga la tabla derivada, en lugar de dejar que la discrepancia la encuentre la revisión |
 
 **Por qué ninguno exige una prueba empírica, y por qué el artefacto opcional no se produce.** La condición del Architectural Proof-of-Concept es fase Elaboration **más** un riesgo que exija validación empírica, y `get_optional_artifact_triggers` confirma que ningún riesgo del registro la exige. La prueba es la naturaleza de cada retiro: el número de tipos de auditoría, el tipo del instante, el número de sitios donde vive un valor de configuración y el número de emisores sustituibles frente a validadores son propiedades que se leen en el modelo y se comprueban en revisión. Un prototipo no las confirmaría —repetiría código de producción sobre un mecanismo ya fijado— y añadiría a la fase un artefacto que nadie consume. Lo que sí se ejecuta contra los sustitutos —el directorio con huecos, el reloj desviado, la noche del cambio de hora, los cinco reintentos de la misma pulsación, una petición con el valor de cabecera de grupos y un token de otra audiencia— es trabajo de prueba de cada iteración, y está planificado como tal.
 
