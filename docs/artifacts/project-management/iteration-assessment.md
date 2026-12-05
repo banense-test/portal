@@ -387,26 +387,28 @@ end note
 
 **Ningún criterio se declara cumplido por la existencia del artefacto.** El Software Architecture Document, el Design Model, el Test Case y el Implementation Model existen y en parte se sostienen; lo que no existe es el incremento ejecutado, y por eso E3, E4 y E5 fallan con todos esos documentos en pie. Esa es la lectura correcta de una iteración de Elaboration.
 ## Test Results
-
 **Nada del producto se ha ejecutado en esta iteración, y la causa está declarada.** La prueba de arquitectura se declara **bloqueada** conforme a la contingencia que el Risk List fija para R009, y **no se sustituyó por una lectura del código**.
 
 | Hecho del entorno | Cómo se comprobó | Consecuencia para la prueba |
 |---|---|---|
-| La rama de integración `iteration/E1` no registra ninguna ejecución de CI | Consulta del estado de la CI del proyecto sobre esa rama | El árbol integrado no se ha construido ni probado una sola vez. No hay resultado sobre el que emitir veredicto |
-| El árbol integrado es el de `main` | El registro de issues del SCM nombra el hecho que detiene el merge en `Issue #2` | Nada del prototipo arquitectónico está en la rama sobre la que se emitiría el veredicto |
-| Un build en verde sobre `main` no es evidencia de ejecución de prueba | Lectura de `.github/workflows/ci.yml`: el trabajo de pruebas busca proyectos bajo `tests/` y, al no encontrarlos, termina con éxito sin ejecutar prueba alguna | Un verde sobre `main` no dice nada de los escenarios de esta misión, y no se cita como resultado de prueba |
+| La rama de integración `iteration/E1` no registra ninguna ejecución de CI y no ha recibido ninguna fusión | Estado de la CI del proyecto sobre esa rama y registro de pull requests del SCM | El árbol integrado no se ha construido ni probado una sola vez. No hay resultado sobre el que emitir veredicto |
+| El build en verde que se informa es el de `main`, sobre un árbol sin el incremento | Estado de la CI sobre la rama por defecto | Un verde sobre `main` no dice nada de los escenarios de esta misión y no se cita como resultado de prueba |
+| PR #1 va de `feature/E1-R005` a `iteration/E1` y su revisión consolidada es `CHANGES_REQUESTED` | Revisión consolidada del pull request | La puerta de código no ha admitido el incremento, y por eso el ítem 5 no produjo la fusión |
+| El proyecto de prueba que la CI ejecuta no referencia ningún módulo del producto | `tests/Portal.Harness` se ejecuta y no referencia `Portal.Clockings`, `Portal.Directory`, `Portal.Audit` ni `Portal.Web`; `tests/Portal.Tests` no está en el árbol | Aunque hubiera fusión, la CI no ejercería el producto |
 
 | Qué | Estado | Lectura correcta |
 |---|---|---|
-| Escenarios de AC-001, AC-003 y AC-005 contra los sustitutos | **No ejecutados** | Estaban escritos y el arnés no los podía correr. Tres de los cinco criterios de aceptación siguen sin verificar, y su repetición en el PR sigue en pie |
-| Los cuatro escenarios de riesgo de R001, R004 y R005 | **No ejecutados** | Ninguno de los tres riesgos se convirtió en hecho conocido. Ejercer no es retirar, y aquí no se hizo ninguna de las dos cosas |
+| Escenarios de AC-001, AC-003 y AC-005 contra los sustitutos | **No ejecutados** | Estaban escritos y el arnés no los podía correr. Tres de los cinco criterios de aceptación siguen sin verificar |
+| Los escenarios de riesgo de R001, R004 y R005 | **No ejecutados** | Ninguno de los tres se convirtió en hecho conocido. Ejercer no es retirar, y aquí no se hizo ninguna de las dos cosas |
 | NFR-001 — 3 s de carga y 1 s de fichaje | **No medido** | Ningún umbral declarado se declara cumplido; la medición es criterio de salida de IOC |
-| NFR-002 | **No medido en su mitad del portal** | La ventana L–V 7:00–19:00 es del parque y de Infraestructura (CON-016) |
-| Registro de defectos del SCM | Cinco Change Request abiertas | Un registro de defectos de prueba vacío sobre cero ejecuciones mide la ausencia de pruebas, no la ausencia de defectos |
-| Test Case | 57 casos con su `Traces From` poblado | Es la aportación sostenida de la disciplina de prueba: el catálogo existe y está listo para correr en It-2. Queda `Test Case#F1`, la arista `Tests` de AC-001 |
+| NFR-002 | **No medido en su mitad del portal** | La ventana L–V 7:00–19:00 es del parque y de Infraestructura (CON-016); la prueba la declara fuera de su alcance y no fabrica el criterio |
+| NFR-003 — las cinco rutas auditadas | **No verificadas** | No porque falten escenarios, sino porque mientras `Implementation Model#F12` esté abierto ninguna observación sobre esas rutas es interpretable: el nivel RRHH se alcanza con un token emitido para otro cliente del realm |
+| Registro de defectos de prueba | **Vacío** | Un registro vacío sobre cero escenarios ejercidos mide la ausencia de pruebas, no la ausencia de defectos. No se presenta como buena noticia |
+| Test Case | 57 casos con su `Traces From` poblado | Es la aportación sostenida de la disciplina de prueba: el catálogo existe y está listo para correr. `Test Case#F1` cerrada —AC-001 tiene sus dos aristas `Tests`, TC-001 y TC-055— |
 
-**Lo que el Test Evaluation Summary hace bien y conviene que no se pierda en su corrección.** Su veredicto es «Misión no cumplida» y lo funda en hechos comprobados del entorno, no heredados. Declara que «una tasa calculada sobre cero ejecuciones no es un cero: es una ausencia» y se niega a reportar ninguna. Enumera las cuatro piezas del arnés que faltan con su dueño y el escenario que desbloquea cada una. Un informe que hubiera compensado la ausencia con una cifra habría sido el defecto; éste no lo hace.
+**Lo que el Test Evaluation Summary hace bien y conviene que no se pierda en su corrección.** Su veredicto es «Misión no cumplida» y lo funda en hechos comprobados del entorno, no heredados. Declara que una tasa sobre cero ejecuciones es una ausencia y no un cero, y se niega a reportar ninguna. Enumera las cuatro piezas del arnés con su dueño y el escenario que desbloquea cada una. Un informe que hubiera compensado la ausencia con una cifra habría sido el defecto; éste no lo hace. Su único defecto abierto —`Test Evaluation Summary#F2`— es una frase que relata su propia edición anterior, y no afecta a ninguna cifra.
 
+**El desvío entre lo que el plan prometió a la prueba y lo que la prueba pudo dar es de entrada, no de ejecución.** El plan prometió que el arnés dejaría de colgar de la puerta de código y levantó las piezas en paralelo. Lo que el plan no prometió —porque lo daba por consecuencia— es que el árbol estuviera integrado. La prueba no falló: no tuvo qué probar, y lo dijo.
 ## External Changes
 
 | Qué cambió | Quién lo decidió | Efecto sobre el plan |
