@@ -737,11 +737,11 @@ end note
 
 Los criterios son del proceso, no del plan: el Iteration Plan dice **qué** se hace en la iteración, esta sección dice **cuándo** la iteración puede abrirse y cuándo cumple. Un criterio de entrada que falle no se compensa trabajando: se escala al dueño que lo satisface.
 
-**Estas seis condiciones no son los criterios de aceptación del hito LCA, y no compiten con la lista que los enumera.** La lista de criterios del hito es una sola y su dueño es el Iteration Plan; el Software Architecture Document la contrasta en su sección de estado de los criterios. Tres listas del mismo conjunto es exactamente la clase de defecto que `Iteration Plan#F3` registra —dos conjuntos de criterios de la misma puerta, cada uno con su propia justificación— y este documento no la añade: lo que sigue son condiciones de proceso que se cumplen o no se cumplen sobre los artefactos, no criterios de aceptación del hito.
+**Estas siete condiciones no son los criterios de aceptación del hito LCA, y no compiten con la lista que los enumera.** La lista de criterios del hito es una sola y su dueño es el Iteration Plan; el Software Architecture Document la contrasta en su sección de estado de los criterios. Tres listas del mismo conjunto es exactamente la clase de defecto que `Iteration Plan#F3` registra —dos conjuntos de criterios de la misma puerta, cada uno con su propia justificación— y este documento no la añade: lo que sigue son condiciones de proceso que se cumplen o no se cumplen sobre los artefactos, no criterios de aceptación del hito.
 
 ```plantuml
 @startuml
-title Criterios de entrada y de salida de la iteracion de Elaboracion (Environment, iteracion 2)
+title Criterios de entrada y de salida de la iteracion de Elaboracion (Environment, iteracion 3)
 
 skinparam ActivityBackgroundColor #F5F5F5
 skinparam ActivityDiamondBackgroundColor #FDF6E3
@@ -764,9 +764,9 @@ partition "Salida - lo que la iteracion debe cumplir" {
   else (no)
     :El Development Case no esta listo:\nse completa antes de cerrar la fase;
   endif
-  if (todo requisito declarado alcanzado por un elemento\nque lo realiza o del que deriva?) then (si)
+  if (todo contrato cambiado en la fase bajo a todos\nsus consumidores: firma, tipo y columna?) then (si)
   else (no)
-    :Hallazgo de traza contra el artefacto que la declara;
+    :Hallazgo consumed-defect contra el artefacto\nque declara la forma anterior;
   endif
   if (queda alguna arista de traza con marca de sospecha?) then (si)
     :Major trace-gap: la confirma su dueno\nantes de cerrar la fase;
@@ -789,13 +789,14 @@ partition "Salida - lo que la iteracion debe cumplir" {
 stop
 
 note right
-  Las dos comprobaciones intermedias son las que esta
-  iteracion anade: la primera sale del patron
-  sistemico que el Review Coordinator elevo al CCB,
-  la segunda de ADR-007. Un Minor no retiene el
-  hito; un Critical escala siempre al stakeholder.
-  Estas seis condiciones no sustituyen ni duplican
-  los criterios de aceptacion del hito: esa lista
+  Las dos comprobaciones intermedias son las que la fase
+  anadio: la primera sale del patron sistemico que el
+  Review Coordinator elevo al CCB, la segunda de ADR-007.
+  La de contrato bajado a sus consumidores es la que esta
+  iteracion anade, tras Design Model#F2 y Use-Case Model#F3.
+  Un Minor no retiene el hito; un Critical escala siempre
+  al stakeholder. Estas siete condiciones no sustituyen ni
+  duplican los criterios de aceptacion del hito: esa lista
   es una sola y su dueno es el Iteration Plan.
 end note
 @enduml
@@ -803,9 +804,9 @@ end note
 
 **Las cuatro condiciones de entrada, y por qué cada una dejaría el trabajo sin sentido si faltara.** El Development Case desactualizado hace que los roles no sepan qué artefacto producir. La línea base sin sancionar deja el trabajo de la fase apoyado en un hito que el stakeholder no concedió. Sin sustitutos, el equipo queda esperando sistemas que no opera —y CON-014 prohíbe trabajar contra los reales—. Sin el diseño a medida, la capa visual no tiene fuente y R008 deja de ser detectable.
 
-**Las seis condiciones de salida, con las dos que esta iteración añade.** La primera es la condición propia de Elaboración: toda disciplina activa con su sección. La segunda y la tercera son la mitad de traza que el criterio del hito mide sobre el árbol, no sobre las tablas. La cuarta cierra el patrón sistémico que la revisión elevó al tablero: una tabla que enumera elementos de un registro ajeno se recompone contra ese registro, y su incumplimiento es un defecto contenido de la tabla. La quinta viene de `ADR-007`: una propiedad expresada como negación necesita el caso que la intenta, y sin él no hay evidencia de que se cumpla. La sexta decide si el hito se sanciona, y su dueño es el Management Reviewer.
+**Las siete condiciones de salida.** La primera es la condición propia de Elaboración: toda disciplina activa con su sección. La segunda es la que esta iteración añade, y su evidencia es la de la fase: `ADR-008` cambió lo que `INT-002` entrega y el Design Model siguió declarando el contrato anterior. La tercera mide la traza como propiedad y no como lista. La cuarta cierra el patrón sistémico que la revisión elevó al tablero: una tabla que enumera elementos de un registro ajeno se recompone contra ese registro. La quinta viene de `ADR-007`: una propiedad expresada como negación necesita el caso que la intenta. La sexta decide si el hito se sanciona, y su dueño es el Management Reviewer.
 
-**Lo que ninguna de las seis condiciones hace.** Ninguna exige producción nueva de artefacto, ninguna reabre una decisión de alcance, ninguna retiene el hito por un Minor y ninguna enumera criterios de aceptación del hito en competencia con su dueño.
+**Lo que ninguna de las siete condiciones hace.** Ninguna exige producción nueva de artefacto, ninguna reabre una decisión de alcance, ninguna retiene el hito por un Minor y ninguna enumera criterios de aceptación del hito en competencia con su dueño.
 
 ### La clase de defecto que esta fase añade: el veredicto heredado
 
