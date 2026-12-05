@@ -207,9 +207,9 @@ Concesión que cubre las aceptaciones, otorgada por STK-001 antes de esta iterac
 
 **Condición que acompaña a toda aceptación:** el tratamiento de un riesgo nunca recorta ni aplaza alcance declarado. Un tratamiento que exigiera recortar alcance no es una aceptación válida y se escala.
 
-**Qué riesgos cubre esta concesión y qué riesgos no.** Cubre los riesgos que el equipo **acepta** porque su mecanismo lo fijan las restricciones declaradas o queda fuera de su control: R001, R002, R003, R004 y R005. **No cubre** R009, R011 ni R012, que el equipo **evita**: un riesgo que el equipo puede eliminar no se acepta, y la concesión no se invoca para él. Tampoco cubre R006 ni R007, que ya no están en la exposición porque su causa fue eliminada.
+**Qué riesgos cubre esta concesión y qué riesgos no.** Cubre los riesgos que el equipo **acepta** porque su mecanismo lo fijan las restricciones declaradas o queda fuera de su control: R001, R002, R003, R004 y R005. **No cubre** R009, R011, R012 ni R013, que el equipo **evita**: un riesgo que el equipo puede eliminar no se acepta, y la concesión no se invoca para él. Tampoco cubre R006 ni R007, que ya no están en la exposición porque su causa fue eliminada.
 
-**Una ficha por riesgo y ninguna duplicada.** Los doce riesgos aparecen una sola vez: los diez vigentes con su tratamiento en presente, y R006 y R007 como retirados, con la cita del artefacto que eliminó su causa y sin mitigación ni contingencia que mantener, porque no queda exposición.
+**Una ficha por riesgo y ninguna duplicada.** Los trece riesgos aparecen una sola vez: los once vigentes con su tratamiento en presente, y R006 y R007 como retirados, con la cita del artefacto que eliminó su causa y sin mitigación ni contingencia que mantener, porque no queda exposición.
 
 ### R001 — Huecos en los atributos de AD
 
@@ -316,6 +316,16 @@ El caso de prueba de la noche del cambio de hora —dos marcas en la hora repeti
 - **Contingencia:** si la revisión de iteración abre una clave o una CR nueva, entra como ítem del plan antes de la solicitud de sanción, y no después. Una solicitud presentada con una clave sin ítem repite el No-Go anterior.
 - **Señal de disparo:** una clave del ledger o una Change Request del registro sin ítem de plan que la cierre.
 - **Por qué su magnitud es Significant:** exposición 12. Una clave o una CR huérfana de plan retiene el hito y obliga a una iteración que la fase no planifica, porque la orden vigente del stakeholder es corregirlas todas antes de volver a pedir el paso de fase. No la acepta el stakeholder porque el equipo la evita.
+
+### R013 — La tabla derivada que deja de coincidir con su registro · DISPARO OBSERVADO
+
+- **Estrategia:** evitar. Recomponer una tabla contra el registro que resume es trabajo de su autor y su coste es una relectura; no hay a quién transferirlo y no se invoca la concesión de STK-001.
+- **Estado: la señal de disparo se ha cumplido cinco veces en esta fase.** Lo que sigue es lo que ocurrió: el cuadro de riesgo del Software Architecture Document quedó escrito dos veces —una versión con ocho vigentes y otra con diez— porque al añadirse R011 y R012 se recompuso al lado del anterior en vez de sobre él (`Software Architecture Document#F7`); el plan fino de It-2 contó «cinco Change Request» sobre un registro de siete abiertas y las dos que faltaban eran `priority:high` (`Iteration Plan#F5`); el criterio E9 de ese plan nombró tres elementos donde el grafo alcanzaba doce; el mapa de siete atributos de la guía de contribución enumeró cinco; y el Test Evaluation Summary comparó sus filas con su propia versión anterior en lugar de con el baseline de hoy. Cinco apariciones, cinco artefactos distintos, una sola clase.
+- **La evitación, aplicada en los artefactos de esta disciplina y exigible a los demás:** toda tabla que enumere o cuente elementos de otro registro se recompone contra ese registro **antes de persistir**, y su comprobación de cierre es que el número de elementos ubicados coincida con el número de filas del registro. En este documento se aplica a los recuentos por banda, a la matriz de exposición y al encabezado, y se verifica contando las tres cosas contra las filas del Risk Register. En el Iteration Plan se aplica al criterio E1 y a la columna «Atiende», que nombran los dos registros y no una cifra propia.
+- **Contingencia:** una tabla que no coincida con su registro se corrige en la misma iteración en que se detecta y no se difiere; si la discrepancia hace que un criterio de salida se declare cumplido sobre una cifra errónea, el criterio se reabre y el hito no se sanciona sobre él.
+- **Señal de disparo:** una tabla derivada cuyo recuento o enumeración no coincida con el registro que resume, o dos versiones consecutivas del mismo cuadro en un documento.
+- **Por qué es Significant y no Moderate:** exposición 12. Cinco apariciones en una fase convierten la clase en un hecho que se repite en cada documento que resume a otro, y el coste no es el de la corrección —una relectura— sino el de la ronda de revisión que la encuentra: cada aparición ha retenido el hito o lo ha puesto en duda, que es la banda de Impacto 4.
+- **Por qué no la acepta el stakeholder:** porque el equipo la evita. La concesión de STK-001 no se invoca para un riesgo que el equipo puede eliminar, y este se elimina con una comprobación previa a persistir.
 
 ## Traceability
 | Elemento | Traza desde | Tipo de enlace | Traza hacia |
