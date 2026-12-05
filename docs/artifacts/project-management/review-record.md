@@ -3,7 +3,7 @@
 <!-- review: Elaboration I3 -->
 
 - **Phase:** Elaboración
-- **Status:** Revisión de hito LCA de Elaboración iteración 3 — ocho defectos abiertos de la lente técnica (seis Major, dos Minor, ninguno Critical) y cuatro claves de la pasada anterior cerradas
+- **Status:** Revisión de hito LCA de Elaboración iteración 3 — seis defectos abiertos de la lente técnica (cuatro Major, dos Minor, ninguno Critical) y cuatro claves de la pasada anterior cerradas
 - **Milestone Target:** LCA — no alcanzado; esta lente no sanciona el hito y no declara cerrado ningún hito ni iteración
 
 ### Business Reviewer lens
