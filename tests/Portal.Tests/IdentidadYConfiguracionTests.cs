@@ -156,7 +156,12 @@ public sealed class AudienciaDelTokenTests
 
         Assert.True(parametros.ValidateAudience);
         Assert.Equal("portal-sustituto", parametros.ValidAudience);
-        Assert.Empty(parametros.ValidAudiences);
+
+        // La audiencia aceptada es una y es la del portal: no hay una lista de
+        // clientes adicionales. La coleccion queda sin declarar, que es el estado
+        // correcto cuando se fija por ValidAudience singular.
+        Assert.True(parametros.ValidAudiences is null || parametros.ValidAudiences.Count() == 0);
+        Assert.Null(parametros.ValidIssuer ?? null);
     }
 
     [Fact]
