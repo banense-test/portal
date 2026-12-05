@@ -410,7 +410,18 @@ end note
 
 <!-- review: Elaboration I3 -->
 
-**Nueve defectos abiertos de esta lente: seis Major, tres Minor, ninguno Critical.** Cuatro claves de la revisión anterior se cierran con la corrección verificada contra el texto persistido y tres persisten re-registradas bajo su propia clave; tres son nuevas. `Implementation Model#F1` persiste y es la que decide el hito.
+**Seis defectos abiertos de esta lente: cuatro Major y dos Minor, ninguno Critical.** Cuatro claves de la revisión anterior se cierran con la corrección verificada contra el texto persistido, tres persisten re-registradas bajo su propia clave y tres son nuevas.
+
+| Producido por esta lente | Clave | Severidad |
+|---|---|---|
+| Persistente | `Use-Case Model#F3` | Major |
+| Persistente | `Implementation Model#F1` | Major |
+| Nueva | `Design Model#F4` | Major |
+| Nueva | `Iteration Plan#F4` | Major |
+| Persistente | `Software Architecture Document#F7` | Minor |
+| Nueva | `Change Request#F1` | Minor |
+
+**Lo que los bloques de abajo informan y no es de esta lente.** Los cuatro artefactos donde esta lente no encuentra defecto constan con esa declaración explícita, y el artefacto donde el defecto es de otra lente se informa como hecho, no como hallazgo propio: en el Implementation Model, `#F10`, `#F14` y `#F15` son claves de la lente de código y su cierre es suyo. Constan aquí porque dos de ellas impiden que el incremento se demuestre y la tercera afecta a la sanción, y porque el lector del hito necesita verlas juntas con `#F1`, que sí es de esta lente.
 
 ```plantuml
 @startuml
@@ -427,14 +438,17 @@ package "FAIL - Major, retiene la puerta" {
   class "Design Model\n#F4 · INT-003 nombra Noticia\ndesde Portal.Contracts" as DM4
   class "Iteration Plan\n#F4 · la CR #15 y F14 y F15\nsin fila en Atiende" as IP4
   class "Implementation Model\n#F1 · el incremento sin fusion\nni prueba ejecutada" as IM1
-  class "Implementation Model\n#F14 · el POST del fichaje\nmuere en la antifalsificacion" as IM14
-  class "Implementation Model\n#F10 · UC-010 entregado\ncontra el criterio E13" as IM10
 }
 
 package "FAIL - Minor, no retiene" {
   class "Software Architecture Document\n#F7 · dos tablas de riesgo\nvigentes, de diez y de once" as SAD7
   class "Change Request\n#F1 · dos bloques de cierre\ncon siete y con ocho CR" as CR1
-  class "Implementation Model\n#F15 · boton-primario que\nninguna regla resuelve" as IM15
+}
+
+package "HECHOS DE LA LENTE DE CODIGO - no son claves de esta" {
+  class "Implementation Model #F14\nuntested-delivery · el POST muere\nen la antifalsificacion" as IM14
+  class "Implementation Model #F10\ndesign-divergence · UC-010\ncontra el criterio E13" as IM10
+  class "Implementation Model #F15\ncontained-defect · boton-primario\nsin selector" as IM15
 }
 
 package "PASS - sin defecto de esta lente" {
@@ -498,13 +512,9 @@ end note
 
 #### Implementation Model
 
-**Major — `exit-criterion-unmet` (`#F1`, persiste).** PR #1 mantiene su revisión en CHANGES_REQUESTED y no ha recibido ninguna fusión. `iteration/E1` registra ya una ejecución de CI en verde (run 47500937858, commit b483e03), pero ese verde no es evidencia porque el flujo de esa rama conserva la rama de cero proyectos de prueba con `exit 0` —el defecto de CR #3, sin alinear según Issue #14—, así que no distingue «las pruebas pasan» de «no hay pruebas». Se añade Issue #16: la línea base de E3 no se puede escribir porque no existe pull request de cierre hacia `main` ni estado APPROVED que la etiqueta pueda citar. El Test Evaluation Summary declara la ejecución de escenarios de producto bloqueada y los cinco criterios de aceptación sin verificar. La consecuencia es doble: el LCA no tiene la evidencia de ejecución que lo sostiene, y mientras la frontera de identidad no esté integrada ninguna observación sobre las cinco rutas auditadas de NFR-003 significa nada.
+**Major — `exit-criterion-unmet` (`#F1`, persiste y es de esta lente).** PR #1 mantiene su revisión en CHANGES_REQUESTED y no ha recibido ninguna fusión. `iteration/E1` registra ya una ejecución de CI en verde (run 47500937858, commit b483e03), pero ese verde no es evidencia porque el flujo de esa rama conserva la rama de cero proyectos de prueba con `exit 0` —el defecto de CR #3, sin alinear según Issue #14—, así que no distingue «las pruebas pasan» de «no hay pruebas». Se añade Issue #16: la línea base de E3 no se puede escribir porque no existe pull request de cierre hacia `main` ni estado APPROVED que la etiqueta pueda citar. El Test Evaluation Summary declara la ejecución de escenarios de producto bloqueada y los cinco criterios de aceptación sin verificar. La consecuencia es doble: el LCA no tiene la evidencia de ejecución que lo sostiene, y mientras la frontera de identidad no esté integrada ninguna observación sobre las cinco rutas auditadas de NFR-003 significa nada.
 
-**Major — `untested-delivery` (`#F14`, nueva).** `Fichajes.cshtml` intercepta el envío, llama a `evento.preventDefault()` y hace el POST por `fetch` con un cuerpo que lleva solo `tipo`, `instantePulsado` y `clave`. Razor Pages valida la antifalsificación en todo POST y el testigo solo viaja dentro del formulario que el script neutraliza, así que el manejador responde 400; `enviar` devuelve `r.ok` falso, la página entra en `reintentar` y repite ese 400 durante cinco minutos para acabar mostrando «No se pudo registrar el fichaje. Comunícaselo a RRHH» —el desenlace que CON-022 reserva a un corte de red, aplicado a un fichaje que el servidor nunca miró—. La suite no lo detecta porque `ReintentoDeFichajeTests` sustituye el enviador y nunca atraviesa el manejador: la costura que se prueba no es la que existe en producción. **Remediación:** enviar el testigo leído del campo oculto que el `FormTagHelper` ya emite, y añadir una prueba que atraviese el manejador real con y sin él —200 y una marca, 400 y ninguna—. Es la misma corrección de CR #15.
-
-**Major — `design-divergence` (`#F10`, persiste).** `ServicioDeDirectorio.AsignarCategoriaAsync` está completo y es correcto, y el criterio E13 del plan declara prohibida su presencia; la tabla «Construction baselined» sigue asignando UC-010 a Construction It-1. El plan reconoce el hecho en «Lo que esta iteración NO hace» y no enmienda E13 ni la tabla. Un criterio de salida que el artefacto que lo enuncia sabe incumplido en el árbol que revisa no puede verificarse.
-
-**Minor — `contained-defect` (`#F15`, nueva).** `Correccion.cshtml` declara `class="boton-primario"` y `portal.css` define `.btn`, `.btn-primary`, `.btn-ghost`, `.btn-in` y `.btn-out`, no `.boton-primario`. El botón de la corrección de RRHH cae en el estilo nativo del navegador y pierde el `min-height: 40px` de SS-U-15 y el color de marca que CON-019 hace obligatorio. Es la misma clase que `#F2` cerró para el resto de las vistas, sobrevivida en una sola página.
+**Hechos de la lente de código, que esta lente no re-registra.** `#F14` —el POST del fichaje muere en la antifalsificación y la página repite el 400 durante cinco minutos— es la razón por la que el escenario de UC-001 no puede medir un fichaje desde el navegador. `#F10` —UC-010 entregado contra el criterio E13 del plan— es la razón por la que el Tester no puede dimensionar la prueba contra el plan. `#F15` —la clase `boton-primario` de `Correccion.cshtml` que ninguna regla de la hoja resuelve— es un Minor de la capa visual. Las tres tienen dueño y condición de cierre escritos en su propia clave y no se cuentan dos veces en esta.
 
 #### Vision
 
@@ -528,7 +538,7 @@ Sin defecto de esta lente. Las nueve categorías FURPS+ están cubiertas, todo u
 
 #### Change Request
 
-**Minor — `contained-defect` (`#F1`, nueva).** La sección «Decisions and Status» contiene dos versiones consecutivas del mismo bloque de cierre con recuentos distintos: «Por qué ninguna de las siete se cierra en este turno», con un diagrama de siete componentes, y después de una subsección intermedia «Por qué ninguna de las ocho se cierra en este turno», con ocho y con #15 incluida. La cabecera de la sección y su tabla son de ocho, de modo que el bloque de ocho es el correcto y el de siete quedó de la ronda en que #15 aún no había entrado: se escribió al lado del anterior en lugar de sobre él. El segundo diagrama lleva además la nota de compuerta más precisa —«la compuerta es la fusión, no el árbol»—, que el bloque superviviente no contiene. Es la sexta aparición de R013 en la fase y el criterio E16 del plan la nombra. No lo consume ningún rol —los ocho dueños leen su fila, que es única— y por eso es Minor. **Remediación:** conservar el bloque de ocho con su diagrama y su nota, retirar el de siete completo, y comprobar al persistir que cabecera, tabla y diagramas cuentan el mismo número contra `scm_list_issues(open)` con el filtro `change-request`.
+**Minor — `contained-defect` (`#F1`, nueva).** La sección «Decisions and Status» contiene dos versiones consecutivas del mismo bloque de cierre con recuentos distintos: «Por qué ninguna de las siete se cierra en este turno», con un diagrama de siete componentes, y después de una subsección intermedia «Por qué ninguna de las ocho se cierra en este turno», con ocho y con #15 incluida. La cabecera de la sección y su tabla son de ocho, de modo que el bloque de ocho es el correcto y el de siete quedó de la ronda en que #15 aún no había entrado: se escribió al lado del anterior en lugar de sobre él. El segundo diagrama lleva además la nota de compuerta más precisa —«la compuerta es la fusión, no el árbol»—, que el bloque superviviente no contiene. Es la sexta aparición de R013 en la fase y el criterio E16 del plan la nombra. **Remediación:** conservar el bloque de ocho con su diagrama y su nota, retirar el de siete completo, y comprobar al persistir que cabecera, tabla y diagramas cuentan el mismo número contra `scm_list_issues(open)` con el filtro `change-request`.
 
 Lo que la sección hace bien y no cambia: la tabla tiene una fila por CR abierta con un solo dueño, la frontera entre CR y hallazgo está declarada, y las ocho siguen en `cr:approved` porque ninguna tiene implementación que verificar —la compuerta es el pull request fusionado y no hay ninguno—.
 
