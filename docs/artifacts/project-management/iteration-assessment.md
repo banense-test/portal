@@ -282,28 +282,28 @@ Una varianza registrada sin su corrección queda abierta para los revisores de l
 **Ningún ajuste recorta ni aplaza alcance declarado.** Es la condición de la concesión de riesgos de STK-001 y lo que CON-009 prohíbe al equipo. El retraso se absorbe con Elaboration It-3, que es una iteración que la fase no tenía planificada y que el roadmap registra como consumida.
 
 ## Use Cases and Scenarios Implemented
+**Tres casos de uso estaban listos para ejecutarse y ninguno se ejecutó; ninguno se implementó.** La diferencia entre especificar, ejecutar e implementar importa y no se disimula: la especificación es el trabajo de requisitos y existe; la ejecución es el criterio de la fase y no ocurrió; la implementación es de Construction y esta fase no la hace.
 
-**Tres casos de uso se especificaron y se prepararon para ejecutarse; ninguno se ejecutó.** La diferencia importa y no se disimula: la especificación es el trabajo de requisitos y existe; la ejecución es el criterio de la fase y no ocurrió.
+| Caso de uso | Origen | Especificado | Traza hacia el componente que lo realiza | Ejecutado contra los sustitutos | Implementado |
+|---|---|---|---|---|---|
+| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | Sí | `INT-002` → UC-001, contrato de hoy con `ADR-008` (`Use-Case Model#F3`) | **No** — bloqueado, cero escenarios de producto | No |
+| UC-002 Leer Noticias | FR-004, FR-012 | Sí | COMP-005 | No — es de Construction It-1 | No |
+| UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | Sí | COMP-003 | **No** — bloqueado, cero escenarios de producto | No |
+| UC-004 Consultar Fichajes | FR-001 | Sí | `INT-002` → UC-004 (`Use-Case Model#F3`) | No — es de Construction It-1 | No |
+| UC-005 Publicar Noticia | FR-005, FR-008 | Sí | COMP-005 | No — es de Construction It-1 | No |
+| UC-006 Editar Noticia y su Destacado | FR-006, FR-008 | Sí | COMP-005 | No — es de Construction It-1 | No |
+| UC-007 Despublicar Noticia | FR-007 | Sí | COMP-005 | No — es de Construction It-1 | No |
+| UC-008 Exportar Informe Mensual en CSV | FR-002 | Sí | COMP-004 | No — es de Construction It-2 | No |
+| UC-009 Corregir o Insertar un Fichaje | FR-003 | Sí | `INT-002` → UC-009 (`Use-Case Model#F3`) | **No** — bloqueado, cero escenarios de producto | No |
+| UC-010 Asignar la Categoría de un Trabajador | FR-010 | Sí | COMP-003 | No — es de Construction It-1 | No |
 
-| Caso de uso | Origen | Especificado | Traza hacia el componente que lo realiza | Ejecutado contra los sustitutos |
-|---|---|---|---|---|
-| UC-001 Fichar Entrada/Salida | FR-001, FR-011 | Sí | COMP-004, arista `Realizes` en sospecha (`Use-Case Model#F2`) | **No** — bloqueado por el arnés |
-| UC-002 Leer Noticias | FR-004, FR-012 | Sí | COMP-005, arista en sospecha (`Use-Case Model#F2`) | No — es de Construction It-1 |
-| UC-003 Buscar Compañeros en el Directorio | FR-009, FR-012 | Sí | COMP-003, arista en sospecha (`Use-Case Model#F2`) | **No** — bloqueado por el arnés |
-| UC-004 Consultar Fichajes | FR-001 | Sí | COMP-004, arista en sospecha | No — es de Construction It-1 |
-| UC-005 Publicar Noticia | FR-005, FR-008 | Sí | COMP-005, arista en sospecha | No — es de Construction It-1 |
-| UC-006 Editar Noticia y su Destacado | FR-006, FR-008 | Sí | COMP-005, arista en sospecha | No — es de Construction It-1 |
-| UC-007 Despublicar Noticia | FR-007 | Sí | COMP-005, arista en sospecha | No — es de Construction It-1 |
-| UC-008 Exportar Informe Mensual en CSV | FR-002 | Sí | COMP-004, arista en sospecha | No — es de Construction It-2 |
-| UC-009 Corregir o Insertar un Fichaje | FR-003 | Sí | COMP-004, arista en sospecha (`Use-Case Model#F2`) | **No** — bloqueado por el arnés |
-| UC-010 Asignar la Categoría de un Trabajador | FR-010 | Sí | COMP-003, arista en sospecha (`Use-Case Model#F2`) | No — es de Construction It-1 |
+**Los tres casos de uso arquitectónicamente significativos —UC-001, UC-003 y UC-009— están especificados y no ejecutados.** Es exactamente la frontera que esta iteración tampoco cruzó. La especificación se hizo en It-1 y sigue en pie; lo que el criterio de la fase exige es la ejecución, y el arnés no alcanza el producto.
 
-**Los tres casos de uso arquitectónicamente significativos —UC-001, UC-003 y UC-009— están especificados y no ejecutados.** Es exactamente la frontera que esta iteración no cruzó: la especificación es de esta fase y se hizo; la ejecución es lo que el criterio de la fase exige y no ocurrió. El plan no cambia la selección: siguen siendo los tres que deciden la estructura, y son los tres que It-2 debe ejecutar.
+**UC-010 se entregó implementado y el plan lo sitúa en Construction It-1: es el conflicto que `Implementation Model#F10` registra.** El código es correcto y está en alcance; lo que se contradice es la frontera entre el plan y la entrega. El Code Reviewer y el Implementer eligen una de las dos salidas en It-3 —retirarlo de la entrega o corregir E13 y la tabla «Construction baselined»— y dejan un solo enunciado verificado contra el árbol. No se resuelve aquí porque la elección no es de este rol y las dos salidas están dentro de lo declarado.
 
-**Un caso de uso se adelantó sobre el plan, y está registrado como defecto.** `Implementation Model#F9` — Minor de la lente de código— anota que UC-010 se implementó cuando el plan lo sitúa en Construction It-1. El hallazgo no reabre la asignación de casos de uso a iteraciones: registra que el código entregado contiene trabajo de una fase posterior, y su dueño lo resuelve en su siguiente turno. Es la única violación de la frontera de fase que la revisión encontró.
+**Los cinco criterios de aceptación siguen sin verificarse, y es correcto.** AC-001 y AC-003 se iban a verificar contra los sustitutos y no se verificaron; su repetición en el PR con empleado real sigue en pie. AC-005 tampoco es evaluable mientras el proyecto de prueba no alcance la cola de reintento. AC-002 y AC-004 no son de esta fase. **Ninguno se declara verificado, y este documento no compensa la ausencia con una lectura del código.**
 
-**Los cinco criterios de aceptación siguen sin verificarse, y es correcto.** AC-001, AC-003 y AC-005 se iban a verificar aquí contra sustitutos y no se verificaron; su repetición en el PR con empleado real sigue en pie. AC-002 y AC-004 no son de esta fase. **Ninguno se declara verificado, y este documento no compensa la ausencia con una lectura del código.**
-
+**Un riesgo se declara en su forma correcta y ninguno se retira.** R006 y R007 siguen retirados desde It-1 con la cita del artefacto que eliminó su causa. De los diez vigentes, ninguno se retira en esta iteración: R001, R003, R004 y R005 tienen la causa fijada por una restricción declarada, y R009 y R011 se evitan con el trabajo que no se completó — y ejercer no es retirar, y aquí no se hizo ninguna de las dos cosas con los cuatro Significant.
 ## Results Relative to Evaluation Criteria
 Una línea por cada criterio de salida que el Iteration Plan de Elaboration It-1 declaró. **Catorce criterios: seis cumplidos y ocho no cumplidos**, ninguno sin abordar.
 
