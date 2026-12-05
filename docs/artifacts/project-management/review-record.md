@@ -7,19 +7,11 @@
 - **Milestone Target:** LCA — no alcanzado; esta lente no sanciona el hito y no declara cerrado ningún hito ni iteración
 
 ### Business Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2 -->
-
-- **Phase:** Elaboración
-- **Status:** Revisión de hito LCA emitida desde la lente de negocio — veredicto **BR-OK-INACTIVE** sostenido; 0 Critical, 0 Major, **1 Minor** y 0 Info. El Minor no retiene la puerta
-- **Milestone Target:** LCA — no alcanzado; este documento no declara cerrado ningún hito ni ninguna iteración, y esta lente no lo declara
-- **Iteración y ciclo:** Elaboración, iteración 2, ciclo 1
-- **Lente:** Business Reviewer — aplicabilidad de Business Modeling y, cuando aplica, auditoría de sus artefactos
-- **Tipo de revisión:** Lifecycle Milestone Review (LCA) por el criterio de aplicabilidad de disciplina y por la cobertura de destino de sus familias
-- **Clasificación leída del registro, no de la prosa:** `isBusinessProcessLed = false`, reevaluada por el Process Engineer al abrir Elaboración iteración 2 contra el alcance declarado y los artefactos persistidos
-- **Artefactos revisados:** Development Case, Vision, Use-Case Model, Supplementary Specification; Glossary no producido (disparador §5.2 no cumplido)
-- **Ledger de esta lente:** una sola clave anterior —`Development Case#F1`, Info, con evento de resolución de Inception iteración 4—; una clave nueva en esta pasada, `Use-Case Model#F1`, Minor
+- **Phase:** Elaboration
+- **Status:** Revisión de hito LCA — lente de negocio ejecutada. Un hallazgo previo de esta lente cerrado en esta pasada; cero hallazgos nuevos. La disciplina de Business Modeling sigue inactiva y su inactividad queda verificada por destino, no por la tabla del Development Case
+- **Milestone Target:** LCA — no alcanzado; esta lente no declara cerrado ningún hito
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
