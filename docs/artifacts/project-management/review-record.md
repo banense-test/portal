@@ -1588,7 +1588,7 @@ Las acciones de cierre de esta lente, en orden, con dueño y condición de cierr
 
 <!-- review: Elaboration I3 -->
 
-**Disposición de esta lente: NO CONFORME para la puerta de LCA.** Seis Major abiertos, dos Minor, ninguno Critical. El hito no se sanciona desde esta lente, y la razón no está en la cuenta de hallazgos: está en que el criterio que define Elaboration —la arquitectura ejecutándose y sosteniendo los casos de uso significativos— no tiene todavía un hecho que lo sostenga. Tres iteraciones han producido corrección de artefactos y ninguna ha producido la ejecución.
+**Disposición de esta lente: NO CONFORME para la puerta de LCA.** Seis Major abiertos, tres Minor, ninguno Critical. El hito no se sanciona desde esta lente, y la razón no está en la cuenta de hallazgos: está en que el criterio que define Elaboration —la arquitectura ejecutándose y sosteniendo los casos de uso significativos— no tiene todavía un hecho que lo sostenga. Tres iteraciones han producido corrección de artefactos y ninguna ha producido la ejecución.
 
 ```plantuml
 @startuml
@@ -1601,14 +1601,14 @@ skinparam noteBackgroundColor #FFFBE6
 [*] --> Revision
 state "Revision de los doce artefactos\ny del estado del SCM" as Revision
 state "Conciliacion del ledger propio\n7 abiertas: 4 cerradas, 3 persisten" as Recon
-state "Deteccion\n2 defectos nuevos de contrato" as Deteccion
-state "Veredicto de la lente\n8 abiertos: 6 Major y 2 Minor" as Veredicto
+state "Deteccion\n3 defectos nuevos" as Deteccion
+state "Veredicto de la lente\n9 abiertos: 6 Major y 3 Minor" as Veredicto
 state "NO CONFORME\nel criterio de la fase no tiene hecho" as NoConf
 state "PR #1\nCHANGES_REQUESTED restablecido" as PR
 
 Revision --> Recon : las 7 claves de la pasada anterior
 Recon --> Deteccion : leidas las secciones que las claves nombran
-Deteccion --> Veredicto : contadas contra los 12 artefactos
+Deteccion --> Veredicto : contados contra los 12 artefactos
 Veredicto --> NoConf : ningun Critical que escalar
 Veredicto --> PR : el veredicto se emite donde vive la entrega
 NoConf --> [*]
@@ -1641,12 +1641,12 @@ end note
 | Iteration Plan | **Rechazado con cambios** | Un Major: la CR #15 y dos claves de esta pasada sin fila, sobre un recuento que no coincide con sus filas. `#F3` cerrada |
 | Implementation Model | **Rechazado con cambios** | Tres Major: el incremento sin integrar y sin prueba ejecutada, el POST del fichaje que muere en la antifalsificación, y UC-010 contra el criterio E13. Un Minor de hoja de estilo |
 | Software Architecture Document | **Aprobado con cambios** | Un Minor: dos tablas de riesgo vigentes consecutivas. El contenido de decisión está completo y `#F7` se corrige en el turno de su dueño |
+| Change Request | **Aprobado con cambios** | Un Minor: dos bloques de cierre consecutivos, de siete y de ocho CR. La tabla de trabajo y su frontera con el ledger de hallazgos están bien |
 | Vision | **Aprobado** | `#F1` cerrada en esta pasada; sin defecto pendiente de esta lente |
 | Supplementary Specification | **Aprobado** | Sin defecto de esta lente: nueve categorías FURPS+ y toda ausencia declarada |
-| Risk List | **Aprobado** | Sin defecto de esta lente: banda como producto, disparo observado anotado |
+| Risk List | **Aprobado** | Sin defecto de esta lente: banda como producto, disparo observado anotado, trece fichas |
 | Test Case | **Aprobado** | Sin defecto de esta lente: los cinco criterios de aceptación con arista `Tests` |
 | Test Evaluation Summary | **Aprobado con cambios** | Sin defecto de esta lente, y su veredicto de bloqueo es correcto: declara la ausencia en lugar de rellenarla |
-| Change Request | **Aprobado** | Sin defecto de esta lente: un dueño por fila y ninguna cerrada por lectura del código |
 | Development Case | **Aprobado** | Sin defecto de esta lente: seis disparadores reevaluados contra los artefactos persistidos |
 
 #### Lo que falta para que esta lente diga conforme
@@ -1662,13 +1662,13 @@ La lista es corta y no toca una línea de alcance declarado. Lo que la separa de
 | 5 | Alinear el flujo de CI de `iteration/E1` con la versión corregida de `main` y fusionar PR #1 con la CI ejecutada sobre el árbol que contiene el trabajo | Integrator | La rama de integración registra una ejecución cuya prueba se ha ejecutado de verdad |
 | 6 | Ejecutar la prueba de arquitectura y sustituir el bloqueo del Test Evaluation Summary por un resultado | Tester · Test Manager | UC-001, UC-003 y UC-009 recorriendo su camino; las cuatro propiedades de AC-005 medidas por separado |
 | 7 | Confirmar las diecisiete aristas contra los contratos ya decididos y comprobar la retirada del marcador en el grafo | System Analyst | `model_query_traces` sobre los seis elementos sin marca de sospecha |
-| 8 | Retirar la tabla de riesgo duplicada del SAD y recomponer el recuento contra el Risk List | Software Architect | Una sola tabla de vigentes; el número de filas coincide con las fichas del registro |
+| 8 | Retirar la tabla de riesgo duplicada del SAD, el bloque de siete del Change Request y el selector inexistente de `Correccion.cshtml` | Software Architect · Change Control Manager · Implementer | Un solo cuadro por documento, contado contra su registro; toda clase de un `.cshtml` es un selector de la hoja |
 
 **Ninguna de las ocho acciones mueve un requisito, una restricción ni un criterio de aceptación.** `FR-001` a `FR-012`, `NFR-001` a `NFR-003`, las 23 restricciones y los cinco criterios siguen siendo exactamente los declarados. Lo que falta es corrección de contenido y ejecución, y la condición de la concesión de riesgos de `STK-001` —que el tratamiento nunca recorte ni aplace alcance declarado— se cumple sin excepción.
 
 #### Por qué este hito no se sanciona aunque el ledger se cierre
 
-Cerrar los ocho defectos es necesario y no es suficiente. El criterio que define Elaboration no se cumple porque el hecho no existe: cero escenarios de producto ejercidos en tres iteraciones, y el artefacto que debía informarlos declara el bloqueo con su causa medida. Un hito declarado con la prueba bloqueada por tercera vez sería el defecto que esta lente existe para impedir, y por eso la sanción se retiene aquí y no se difiere a la lectura del ledger. **Si la prueba vuelve a no ejecutarse, el remedio sigue siendo otra iteración y nunca un hito declarado con la prueba bloqueada.**
+Cerrar los nueve defectos es necesario y no es suficiente. El criterio que define Elaboration no se cumple porque el hecho no existe: cero escenarios de producto ejercidos en tres iteraciones, y el artefacto que debía informarlos declara el bloqueo con su causa medida. Un hito declarado con la prueba bloqueada por tercera vez sería el defecto que esta lente existe para impedir, y por eso la sanción se retiene aquí y no se difiere a la lectura del ledger. **Si la prueba vuelve a no ejecutarse, el remedio sigue siendo otra iteración y nunca un hito declarado con la prueba bloqueada.**
 
 #### Veredicto emitido al pull request
 
