@@ -1163,22 +1163,137 @@ Los valores de la tabla anterior no tienen valor por defecto, y el arranque fall
 **Lo que esta vista no decide.** No fija el algoritmo de TLS, ni la longitud de clave, ni la política de renovación del certificado: son del parque que opera Infraestructura y ninguna restricción declarada los menciona. Tampoco convierte el certificado en un riesgo del proyecto (CON-016).
 
 ## Implementation View
-Esta vista fija el número de módulos, su correspondencia uno a uno con los subsistemas y la dirección de las dependencias. `Portal.Web` lleva dos clases de flecha y no una: hacia `Portal.Contracts`, donde usa las interfaces; hacia los seis módulos restantes, que **solo registra** en `Program.cs` como raíz de composición de una solución con un único proceso (ADR-001). Ninguna otra línea de la capa visual usa un tipo de otro módulo, y desde ADR-008 esa propiedad incluye la pantalla de fichaje: el día y el histórico llegan resueltos para presentación, de modo que el page model decide qué botón dibujar leyendo un campo de un tipo de `Portal.Contracts` y no llamando a una clase de `Portal.Clockings`.
+Esta vista fija los ocho módulos, su correspondencia uno a uno con los subsistemas, la dirección única de las dependencias y las **seis reglas** que una revisión de código comprueba. `Portal.Web` lleva dos clases de flecha y no una: hacia `Portal.Contracts`, donde usa las interfaces; hacia los seis módulos restantes, que **solo registra** en `Program.cs`, la raíz de composición de una solución con un único proceso (ADR-001).
+
+```plantuml
+@startuml
+title Vista de implementacion — ocho modulos, una solucion, y la direccion unica de las dependencias (ADR-001)
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam componentBackgroundColor #F5F5F5
+
+package "Portal.sln — una solucion, un proceso, un despliegue (ADR-001)" {
+
+  component "Portal.Web\nCOMP-001\nRazor Pages + script de pagina" as WEB
+  component "Portal.Contracts\nlas cinco interfaces y los tipos que cruzan" as CON
+  component "Portal.Identity\nCOMP-002" as IDENT
+  component "Portal.Directory\nCOMP-003" as DIR
+  component "Portal.Clockings\nCOMP-004" as FIC
+  component "Portal.News\nCOMP-005" as NOT
+  component "Portal.Audit\nCOMP-006" as AUD
+  component "Portal.Persistence\nfrontera de persistencia" as PER
+}
+
+package "Pruebas" {
+  component "tests/Portal.Tests\npruebas propias por modulo" as TESTS
+}
+
+WEB ..> CON : R1 — el unico contrato que nombra
+WEB ..> IDENT : solo en Program.cs
+WEB ..> DIR : solo en Program.cs
+WEB ..> FIC : solo en Program.cs
+WEB ..> NOT : solo en Program.cs
+WEB ..> AUD : solo en Program.cs
+
+IDENT ..> CON
+DIR ..> CON
+FIC ..> CON
+NOT ..> CON
+AUD ..> CON
+PER ..> CON
+
+IDENT ..> PER : R4
+DIR ..> PER
+FIC ..> PER
+NOT ..> PER
+AUD ..> PER
+
+TESTS ..> CON
+
+note right of WEB
+  R1: fuera de Program.cs —raiz de composicion—
+  ningun fichero de Portal.Web nombra un tipo de
+  otro modulo que no sea Portal.Contracts.
+  El dia de fichaje llega resuelto por INT-002 y
+  la pagina selecciona el control, no lo calcula
+  (ADR-008).
+end note
+
+note bottom of CON
+  R2: Portal.Contracts no depende de nada y no
+  nombra ningun tipo de dominio. Todo lo que
+  cruza una frontera se declara aqui.
+end note
+
+note bottom of PER
+  R4: ningun otro modulo abre conexion. La
+  transaccion la abre el subsistema de dominio
+  que ejecuta la accion auditada (ADR-005).
+end note
+@enduml
+```
 
 ### La regla 1 en el árbol, fichero por fichero
 
-La regla 1 no se cumple por declaración: se comprueba leyendo qué nombres usa cada fichero de `Portal.Web`. Este es el resultado de esa lectura, que es lo que un revisor de código verifica.
+R1 no se cumple por declaración: se comprueba leyendo qué nombres usa cada fichero de `Portal.Web`. Este es el resultado de esa lectura.
 
 | Fichero de `Portal.Web` | Nombra un tipo de otro módulo | Qué se hace |
 |---|---|---|
 | `Program.cs` | Sí, y es la excepción declarada de ADR-001: registra las implementaciones en el contenedor | Se queda: es la raíz de composición |
-| `Pages/Fichajes.cshtml.cs` | Sí: `ValidadorDeSecuencia` y `CalculadoraDePeriodo`, de `Portal.Clockings` | **Se corrige por ADR-008.** `INT-002` entrega el día y el histórico resueltos, y el page model deja de nombrar los dos tipos |
-| `Pages/Correccion.cshtml.cs`, `Pages/Directorio.cshtml.cs`, `Pages/Index.cshtml.cs` | No | Se quedan |
-| `Pages/*.cshtml`, `Pages/Shared/_Layout.cshtml` | No | Se quedan |
-| `ReintentoDeFichaje.cs` | No: es el script de página que sella el instante y la clave, y no conoce ningún tipo de dominio | Se queda (CON-002) |
+| `Pages/Fichajes.cshtml.cs` | **No.** Nombra `IRegistroDeFichajes`, `ISesionDeUsuario` y `DiaPresentable`, los tres de `Portal.Contracts`; el tipo del botón y las horas llegan resueltos | Cumple R1. El page model consume la forma que ADR-008 fija para INT-002 |
+| `Pages/Correccion.cshtml.cs`, `Pages/Directorio.cshtml.cs`, `Pages/Index.cshtml.cs` | No | Cumplen R1 |
+| `Pages/*.cshtml`, `Pages/Shared/_Layout.cshtml` | No | Cumplen R1 |
+| `ReintentoDeFichaje.cs` | No: es el script de página que sella el instante y la clave, y no conoce ningún tipo de dominio | Cumple R1 (CON-002) |
 | `ProveedorDeIdentidadDeSustituto.cs` | No declara ningún tipo: el proveedor de identidad de sustitución se retiró (ADR-007) | Se queda como está, sin código |
 
-**Una violación declarada no es una violación tolerada.** El page model de fichaje nombra hoy dos tipos de `Portal.Clockings`, y el defecto no se resuelve eximiendo a la capa visual de la regla 1 —eso convertiría la única frontera que el compilador impone en una convención y el mismo defecto reaparecería con la página siguiente—, sino cambiando lo que el contrato entrega: con el día resuelto (ADR-008), la página decide el botón leyendo un campo y no calculándolo, y la conversión a Europe/Madrid sigue teniendo exactamente dos sitios, COMP-004 y el escritor del CSV, que es la condición con la que R007 se retiró.
+**Una regla que ningún código puede cumplir no es una regla: es un defecto de la arquitectura.** La versión anterior de esta vista prohibía a la capa visual nombrar un tipo de dominio mientras la tabla de reparto le asignaba calcular el botón de fichaje, de modo que el código natural incumplía la regla siempre y la única salida era eximir a la capa visual —lo que convierte la única frontera que el compilador impone en una convención—. ADR-008 elimina la oposición por el lado correcto: cambia lo que el contrato entrega. La página selecciona el control leyendo un campo de `DiaPresentable` y no calcula ninguno, la conversión a Europe/Madrid sigue teniendo exactamente dos sitios —COMP-004 y el escritor del CSV—, que es la condición con la que R007 se retiró, y SS-U-06 se sigue cumpliendo sin reinterpretarlo: se muestra un único botón, «Fichar Entrada» o «Fichar Salida», decidido en el servidor.
+
+### Los ocho módulos y su correspondencia con los subsistemas
+
+| Módulo | Subsistema | Qué contiene | Qué NO contiene |
+|---|---|---|---|
+| `Portal.Web` | COMP-001 | Las páginas Razor, `Program.cs` y el script de página del reintento | Ninguna regla de dominio: el día y el histórico le llegan resueltos (ADR-008) |
+| `Portal.Contracts` | — | Las cinco interfaces y los tipos que cruzan una frontera, `DiaPresentable` entre ellos | Ningún tipo de dominio y ninguna dependencia: es hoja |
+| `Portal.Identity` | COMP-002 | La validación del token y la derivación del nivel de permiso | Ningún otro módulo lee un claim (ADR-007) |
+| `Portal.Directory` | COMP-003 | El cliente LDAP, el mapa de atributos y la proyección de fichas | Ninguna escritura en AD (CON-013) y ninguna copia del dato (CON-012) |
+| `Portal.Clockings` | COMP-004 | El sellado, la idempotencia, la corrección y la exportación | Ninguna noción de pantalla: `DiaPresentable` es la que rinde |
+| `Portal.News` | COMP-005 | El ciclo de vida editorial y la bandera del destacado | Ninguna regla que promueva una noticia por su cuenta (SS-F-12) |
+| `Portal.Audit` | COMP-006 | Los dos tipos de registro y sus dos operaciones | Valor anterior y motivo fuera de la corrección de fichaje (ADR-004) |
+| `Portal.Persistence` | — | El `DbContext` por petición, las cinco interfaces de persistencia y las migraciones | Ninguna decisión de dominio: abre transacción, no la decide (ADR-005) |
+
+### Las seis reglas de dependencia, y cómo se comprueba cada una
+
+Cada regla se verifica leyendo el árbol, no la intención. La columna de comprobación es la que un revisor de código ejecuta.
+
+| # | Regla | Qué prohíbe | Cómo se comprueba |
+|---|---|---|---|
+| R1 | Fuera de `Program.cs`, ningún fichero de `Portal.Web` nombra un tipo de un módulo que no sea `Portal.Contracts` | Que la capa visual nombre `Portal.Clockings`, `Portal.News`, `Portal.Directory`, `Portal.Identity`, `Portal.Audit` o `Portal.Persistence` | Buscar en `Portal.Web` los `using` y los nombres de tipo de cada módulo: el único fichero con alguno de ellos es `Program.cs` |
+| R2 | `Portal.Contracts` no depende de ningún módulo y no nombra ningún tipo de dominio | Que un tipo de dominio se filtre al contrato y obligue a la capa visual a nombrarlo | El `.csproj` de `Portal.Contracts` no declara ninguna referencia de proyecto; ningún fichero del módulo menciona un espacio de nombres de dominio |
+| R3 | Solo `Portal.Identity` referencia el paquete OIDC y solo `Portal.Directory` el paquete LDAP | Que un segundo módulo hable con Keycloak o con AD y R004 tenga dos sitios donde corregirse | Los `.csproj`: el paquete OIDC aparece en uno y el LDAP en otro, y en ningún módulo más |
+| R4 | Solo `Portal.Persistence` abre una conexión y solo él conoce la cadena de conexión | Que un módulo abra su propia conexión y la transacción única de ADR-004 deje de ser alcanzable | Buscar la cadena de conexión y el tipo de conexión en el árbol: aparecen en `Portal.Persistence` y en `Program.cs`, en ningún otro sitio |
+| R5 | Ningún módulo depende de `Portal.Web` | Una dependencia de vuelta que convierta la frontera de compilación en un ciclo | Las referencias de proyecto de los siete módulos restantes: ninguno nombra `Portal.Web` |
+| R6 | Solo `Portal.Audit` declara los dos tipos de registro de auditoría | Un molde único por módulo, que es el defecto que R006 describe | Buscar los dos nombres de tipo en el árbol: se declaran en `Portal.Audit` y se consumen por la interfaz de `Portal.Contracts` |
+
+### Dónde vive cada cosa: el reparto entre la página y el subsistema
+
+Esta tabla es la que decide qué lado de la frontera hace cada cosa, y su criterio es único: **la página selecciona, el subsistema calcula.** Ninguna fila asigna a `Portal.Web` un cálculo de dominio, porque R1 lo prohíbe y ADR-008 le da la salida: INT-002 entrega el día ya resuelto.
+
+| Responsabilidad | Dónde vive | Por qué no vive al otro lado |
+|---|---|---|
+| Decidir qué botón de fichaje mostrar y con qué texto y clase | **COMP-004**, que lo entrega en `DiaPresentable.tipoDeBoton`, `textoDelBoton` y `claseDelBoton` | En la página exigiría nombrar `ValidadorDeSecuencia` y violaría R1; el cálculo es de dominio y la página no puede tenerlo (ADR-008) |
+| Seleccionar qué control dibujar con esos campos y renderizarlo | **COMP-001**, `Pages/Fichajes.cshtml.cs` | Es la única parte que conoce HTML y el diseño a medida (CON-019); no calcula nada, lee un campo |
+| Convertir un instante a hora local de Europe/Madrid | **COMP-004** al servir, y el escritor del CSV al exportar | Sería el tercer punto de conversión y reabre R007, que se retiró por tener exactamente dos |
+| Sellar el instante del clic y generar la clave de idempotencia | **El script de la página**, en el navegador (`ReintentoDeFichaje.cs`) | Es la única escritura en el cliente (SS-I-05) y la hora debe ser la que el empleado vivió (CON-021) |
+| Validar la secuencia de la marca y rechazar un tipo que no corresponde | **COMP-004** | La página puede estar mostrando un estado de hace cinco minutos; el servidor no puede fiarse de ella |
+| Derivar el nivel de permiso de los claims | **COMP-002** | Ningún otro módulo lee un claim (ADR-007) |
+| Decidir si una operación de RRHH se ejecuta | **El subsistema de dominio que la ejecuta**, además de la página | Un control solo en la página deja la operación al alcance de quien construya la petición |
+| Abrir y cerrar la transacción de una acción auditada | **El subsistema de dominio**, con COMP-006 escribiendo dentro | Abrirla la página dejaría el rastro fuera (ADR-004, ADR-005) |
+| Proyectar los atributos de AD y unir la categoría del trabajador | **COMP-003** | En la página duplicaría el identificador de AD y la regla de lectura del directorio |
+
+**Por qué esta tabla existe y por qué su ausencia produjo un defecto.** Sin ella, la regla R1 y el reparto de responsabilidad podían decir cosas incompatibles sin que nadie lo notara: la página de fichaje nombraba dos tipos de `Portal.Clockings` para decidir el botón y ninguna regla le daba otra salida. Con la tabla, cada responsabilidad tiene un solo dueño y R1 es cumplible: lo que la página necesita lo recibe resuelto.
 
 ## Data View
 Cuatro cosas se persisten y ninguna más. Todo lo que es un atributo del empleado se proyecta de AD en tiempo de lectura (CON-012). En Elaboration la vista deja de nombrar las entidades y pasa a fijar **los tipos de dato y las dos restricciones de unicidad**, que es donde R006 y R007 se retiran de verdad: un comentario en prosa no impide guardar una hora local, y un índice único sí impide dos marcas para la misma pulsación.
