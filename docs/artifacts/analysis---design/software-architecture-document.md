@@ -1241,18 +1241,20 @@ end note
 
 ### La regla 1 en el árbol, fichero por fichero
 
-R1 no se cumple por declaración: se comprueba leyendo qué nombres usa cada fichero de `Portal.Web`. Este es el resultado de esa lectura.
+R1 no se cumple por declaración: se comprueba leyendo qué nombres usa cada fichero de `Portal.Web`. Este es el resultado de esa lectura sobre el árbol de `feature/E1-R005`.
 
-| Fichero de `Portal.Web` | Nombra un tipo de otro módulo | Qué se hace |
+| Fichero de `Portal.Web` | Nombra un tipo de otro módulo | Estado frente a R1 |
 |---|---|---|
-| `Program.cs` | Sí, y es la excepción declarada de ADR-001: registra las implementaciones en el contenedor | Se queda: es la raíz de composición |
-| `Pages/Fichajes.cshtml.cs` | **No.** Nombra `IRegistroDeFichajes`, `ISesionDeUsuario` y `DiaPresentable`, los tres de `Portal.Contracts`; el tipo del botón y las horas llegan resueltos | Cumple R1. El page model consume la forma que ADR-008 fija para INT-002 |
+| `Program.cs` | Sí, y es la excepción declarada de ADR-001: registra las implementaciones en el contenedor | Es la excepción, y no un incumplimiento |
+| `Pages/Fichajes.cshtml.cs` | **Sí: `ValidadorDeSecuencia` y `CalculadoraDePeriodo`, de `Portal.Clockings`, y la propiedad `Dia : DiaDeFichaje`** | **Incumple R1.** Es el fichero que `Implementation Model#F11` nombra. Se corrige cuando `INT-002` cambie de forma según ADR-008: el page model pasa a recibir `DiaPresentable` y deja de nombrar los dos tipos |
 | `Pages/Correccion.cshtml.cs`, `Pages/Directorio.cshtml.cs`, `Pages/Index.cshtml.cs` | No | Cumplen R1 |
 | `Pages/*.cshtml`, `Pages/Shared/_Layout.cshtml` | No | Cumplen R1 |
 | `ReintentoDeFichaje.cs` | No: es el script de página que sella el instante y la clave, y no conoce ningún tipo de dominio | Cumple R1 (CON-002) |
 | `ProveedorDeIdentidadDeSustituto.cs` | No declara ningún tipo: el proveedor de identidad de sustitución se retiró (ADR-007) | Se queda como está, sin código |
 
-**Una regla que ningún código puede cumplir no es una regla: es un defecto de la arquitectura.** La versión anterior de esta vista prohibía a la capa visual nombrar un tipo de dominio mientras la tabla de reparto le asignaba calcular el botón de fichaje, de modo que el código natural incumplía la regla siempre y la única salida era eximir a la capa visual —lo que convierte la única frontera que el compilador impone en una convención—. ADR-008 elimina la oposición por el lado correcto: cambia lo que el contrato entrega. La página selecciona el control leyendo un campo de `DiaPresentable` y no calcula ninguno, la conversión a Europe/Madrid sigue teniendo exactamente dos sitios —COMP-004 y el escritor del CSV—, que es la condición con la que R007 se retiró, y SS-U-06 se sigue cumpliendo sin reinterpretarlo: se muestra un único botón, «Fichar Entrada» o «Fichar Salida», decidido en el servidor.
+**Una regla que ningún código puede cumplir no es una regla: es un defecto de la arquitectura.** La versión anterior de esta vista prohibía a la capa visual nombrar un tipo de dominio mientras el reparto de responsabilidad le asignaba calcular el botón de fichaje, de modo que el código natural incumplía la regla siempre y la única salida era eximir a la capa visual —lo que convierte la única frontera que el compilador impone en una convención—. La causa era del SAD y su remedio también: ADR-008 elimina la oposición por el lado correcto, cambiando lo que el contrato entrega, y la tabla «Dónde vive cada cosa» de esta misma vista deja de asignar a la página ningún cálculo de dominio.
+
+**Qué queda por hacer, y de quién es.** `Pages/Fichajes.cshtml.cs` deja de incumplir R1 cuando `INT-002` entregue `DiaPresentable`: eso es `Design Model#F2` del Designer y, detrás, el trabajo del Implementer sobre el page model. Mientras la firma de `INT-002` siga siendo la anterior, el fichero incumple y este documento lo declara en lugar de darlo por cumplido. La conversión a Europe/Madrid conserva entonces exactamente dos sitios —COMP-004 y el escritor del CSV—, que es la condición con la que R007 se retiró, y SS-U-06 se sigue cumpliendo sin reinterpretarlo: se muestra un único botón, «Fichar Entrada» o «Fichar Salida», decidido en el servidor.
 
 ### Los ocho módulos y su correspondencia con los subsistemas
 
