@@ -1,8 +1,7 @@
 ## Document Control
 - **Phase:** Elaboración
-- **Status:** Evaluación de Elaboración iteración 1, emitida con el veredicto de hito ya dictado; sus tres claves propias de rework están cerradas por su dueño y el ajuste está aplicado en el plan de It-2
-- **Milestone Target:** LCA — **no alcanzado**. El veredicto es del ReviewCoordinator —«LCA: se requiere iteración»— y este documento lo registra; no lo emite y no declara cerrado ningún hito ni ninguna fase
-
+- **Status:** Evaluación de Elaboración iteración 2, emitida después del veredicto de hito y no antes
+- **Milestone Target:** LCA — **no alcanzado**. El veredicto es del ReviewCoordinator —«LCA: iteration REQUIRED»— y este documento lo registra; no lo emite y no declara cerrado ningún hito ni ninguna fase
 ## Iteration Objectives Reached
 Los cuatro objetivos que la fase declara se evalúan contra lo que la revisión de iteración encontró y contra lo que el esfuerzo de prueba declaró, no contra la existencia de los artefactos. **Un artefacto que existe y no se sostiene no cumple su objetivo**, y un objetivo que la iteración no abordó no se cumple por omisión.
 
