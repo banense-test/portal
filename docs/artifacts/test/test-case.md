@@ -687,7 +687,7 @@ stop
 
 ### Arquitectura de automatización — arnés, sustitutos y dobles
 
-`tests/Portal.Tests` es un solo proyecto con once ficheros y referencia los seis módulos de dominio y `Portal.Web`. Esa referencia es lo que hace observable la cola de reintento.
+`tests/Portal.Tests` es un solo proyecto que referencia los seis módulos de dominio y `Portal.Web`. Esa referencia es lo que hace observable la cola de reintento y, desde esta pasada, el adaptador LDAP.
 
 ```plantuml
 @startuml
@@ -698,12 +698,13 @@ skinparam shadowing false
 skinparam packageStyle rectangle
 skinparam noteBackgroundColor #FFFBE6
 
-package "Prueba - tests/Portal.Tests, un proyecto, once ficheros" {
+package "Prueba - tests/Portal.Tests" {
   component "Uc001FicharTests\nUc009CorreccionTests" as T_FIC
   component "Uc003DirectorioTests\nDirectorioYProyeccionTests" as T_DIR
+  component "DirectorioLdapTests\nFiltroLdap y MapeoDeEntradas\nseparados del protocolo" as T_LDAP
   component "AcOtacionYCategoriasTests" as T_ACOT
   component "AuditoriaYSesionTests" as T_AUD
-  component "IdentidadYConfiguracionTests" as T_IDENT
+  component "IdentidadYConfiguracionTests\nAudienciaDelTokenTests" as T_IDENT
   component "InstantesYPeriodoTests" as T_PER
   component "ReintentoDeFichajeTests\nenviador que corta, reloj que avanza" as T_RET
 }
@@ -714,17 +715,18 @@ package "Sustitutos que el equipo controla (CON-014)" {
   database "AlmacenDelPortal en proceso\nsustituye a PostgreSQL 18" as DB
 }
 
-package "Bajo prueba - los subsistemas del Software Architecture Document" {
+package "Bajo prueba - los subsistemas del Architecture Document" {
   component "COMP-002 Frontera de Identidad" as C2
   component "COMP-003 Proyeccion del Directorio" as C3
   component "COMP-004 Registro de Fichajes" as C4
   component "COMP-005 Gestion Editorial de Noticias" as C5
   component "COMP-006 Rastro de Auditoria" as C6
-  component "COMP-001 Portal Web\nReintentoDeFichaje (CLS-008)" as C1
+  component "COMP-001 Portal Web\nReintentoDeFichaje (CLS-008)\ny el manejador de Fichajes" as C1
 }
 
 T_IDENT --> C2
 T_DIR --> C3
+T_LDAP --> C3
 T_FIC --> C4
 T_ACOT --> C4
 T_ACOT --> C3
@@ -743,28 +745,34 @@ note right of STUB_LDAP
 end note
 
 note bottom of T_RET
-  La cola ya esta separada de la pagina: CLS-008
-  existe como clase con enviador y reloj
-  inyectables, y las cuatro propiedades de AC-005
-  se ejercen sin red real y sin navegador.
-  Lo que sigue sin probarse es su conductor en el
-  navegador -localStorage y recarga-, que es TC-061.
+  La cola ya esta separada de la pagina y las
+  cuatro propiedades de AC-005 se ejercen sin
+  red real. Lo que este fichero NO ejerce es el
+  conductor en el navegador: prueba un enviador
+  inyectado y no el manejador, y por eso la
+  suite puede estar en verde con TC-067 fallando.
 end note
 
 note bottom of C5
-  Portal.News esta en el arbol y ningun fichero de
-  Portal.Tests lo ejercita: los dieciseis casos de
-  noticias estan Blocked por falta de guion y su
-  dueno es el Tester.
+  Portal.News esta en el arbol con su servicio
+  editorial y ningun fichero de Portal.Tests lo
+  ejercita: los dieciseis casos de noticias estan
+  Blocked por falta de guion y su dueno es el Tester.
+end note
+
+note bottom of T_LDAP
+  Es el fichero que cierra TC-066: separar el
+  filtro y el mapeo del protocolo es lo que los
+  hace observables sin red real.
 end note
 @enduml
 ```
 
-**Lo que el arnés alcanza y lo que no.** El almacén en proceso sustituye a PostgreSQL 18 sin violar `CON-003`: los casos verifican el efecto —una fila, no dos— y no el motor. Lo que el arnés **no** alcanza es la capa visual: `Portal.Web` está referenciado para llegar a `ReintentoDeFichaje`, y ninguno de los once ficheros construye un `PageModel`, abre una vista ni toca `localStorage`. Ese es el hueco que bloquea `TC-018`, `TC-019`, `TC-022` y `TC-054`.
+**Lo que el arnés alcanza y lo que no.** El almacén en proceso sustituye a PostgreSQL 18 sin violar `CON-003`: los casos verifican el efecto —una fila, no dos— y no el motor. Lo que el arnés **no** alcanza es la capa visual: `Portal.Web` está referenciado para llegar a `ReintentoDeFichaje`, y ningún fichero construye un `PageModel`, abre una vista o toca `localStorage`. Ese es el hueco que bloquea `TC-018`, `TC-019`, `TC-022` y `TC-054`, y es la misma frontera que hace que `TC-067` no pudiera pasar por construcción de datos.
 
-**Los dobles no sustituyen al validador.** El emisor OIDC de prueba emite tokens de verdad y el manejador los valida de verdad; lo único sustituido es la autoridad. Es la frontera que ADR-007 traza, y por eso `TC-057` puede pasar sin ninguna clase que «haga de usuario».
+**Los dobles no sustituyen al validador.** El emisor OIDC de prueba emite tokens de verdad y el manejador los valida de verdad; lo único sustituido es la autoridad. Es la frontera que ADR-007 traza, y por eso `TC-057`, `TC-060` y `TC-065` pueden pasar sin ninguna clase que «haga de usuario».
 
-**El directorio de prueba tiene su propio borde sin cubrir.** `STUB_LDAP` entrega un resultado que el adaptador traduce, y `TC-017` consume el sustituto **por encima** de esa traducción. El caso que falta es el que mete el atributo con el nombre crudo y comprueba que la traducción no lo pierde.
+**El directorio de prueba tenía su propio borde sin cubrir y ya lo está.** `STUB_LDAP` entrega un resultado que el adaptador traduce, y `TC-017` consumía el sustituto **por encima** de esa traducción. `DirectorioLdapTests` ejerce ahora la traducción —el filtro escapado, la lista de siete atributos y el atributo ausente devuelto ausente— y `TC-066` la consume.
 
 ### Ciclo de vida de un caso de prueba
 
@@ -926,13 +934,13 @@ El Development Case fija cuatro escenarios obligatorios en toda iteración de El
 | Escenario obligatorio | Origen | Casos que lo cumplen | Estado de ejecución |
 |---|---|---|---|
 | Corte de red con reintento hasta cinco minutos, marca del cliente y rechazo de duplicados | AC-005, CON-021, CON-022, FR-011 | TC-004, TC-005, TC-006, TC-007, TC-008 y TC-061 — las cuatro propiedades de `SS-R-09` en casos separados, más la forma del fallo que la recarga del navegador añade | Los cinco primeros Pass; `TC-061` diseñado |
-| Primer uso sin formación previa | AC-001, AC-004, R002, `SS-U-10` | TC-055, TC-036 | Los dos Blocked |
+| Primer uso sin formación previa | AC-001, AC-004, R002, `SS-U-10` | TC-055, TC-036 y TC-067 | Los dos primeros Blocked; `TC-067` Fail |
 | Medición de los dos umbrales de NFR-001 | NFR-001, `SS-P-05`, `SS-P-06` | TC-003 (carga), TC-010 (fichar), TC-021 (AC-003) | Los tres Blocked: no hay banco de medida |
 | Noche del cambio de hora de octubre con dos marcas en la hora repetida | R007, `SS-A-04` | TC-047 | Pass |
 
 **Las cuatro propiedades de AC-005 no comparten caso, y la razón es que tres de ellas fallan en silencio.** Un solo escenario que ejerciese pérdida, hora, duplicado y conflicto devolvería un rojo sin decir cuál se rompió.
 
-**Un escenario obligatorio puede cumplirse sin que su criterio se declare cumplido.** El primero es el caso: sus cuatro propiedades se ejercen y pasan contra sustitutos, y `AC-005` no se declara verificado porque la quinta forma del fallo —la pulsación que se pierde al recargar— sigue sin guion.
+**Un escenario obligatorio puede cumplirse sin que su criterio se declare cumplido, y esta iteración lo muestra en el segundo.** El primero no es el caso: sus cuatro propiedades se ejercen y pasan contra sustitutos, y `AC-005` no se declara verificado porque la quinta forma del fallo —la pulsación que se pierde al recargar— sigue sin guion. El segundo lo es por una vía que ninguna ejecución anterior había mirado: `TC-067` falla, de modo que `AC-001` no se cumple desde el navegador aunque `TC-001` pase en el dominio.
 
 ### Ejecución de la prueba de arquitectura — Elaboración iteración 3
 
@@ -1090,6 +1098,22 @@ RH --> A : Registrada: true
 #### El límite que esta ejecución no puede cruzar
 
 La prueba corre sobre la rama de `PR #1` porque es el único árbol que porta el prototipo. `iteration/E1` no ha recibido ninguna fusión y `PR #1` sigue abierto: **lo que se ha ejecutado no es el incremento integrado, es la rama candidata**. Un `success` sobre la rama candidata no dice nada sobre el árbol que la línea base congelaría, y `Implementation Model#F1` porta esa compuerta.
+
+### Por qué AC-001 se ejerce en tres casos y no en uno propio
+
+`AC-001` enuncia que un empleado ficha entrada y salida sin ayuda de RRHH ni del equipo de desarrollo. Es una propiedad del flujo de `UC-001`, no un proceso que el Use-Case Model declare: el modelo tiene un caso de uso para fichar y el criterio mide cómo se ejecuta. La arista `Tests` va por eso a los casos que ya recorren ese flujo:
+
+| Caso | Qué mitad de AC-001 ejerce | Punto de observación |
+|---|---|---|
+| `TC-001` | «sin ayuda de RRHH»: la secuencia completa —dos pulsaciones, el día completo, una marca por acto— se ejecuta sin intervención de nadie | Dominio, sobre `INT-002` y la base de prueba |
+| `TC-055` | «sin ayuda del equipo de desarrollo»: la misma secuencia con un observador que no interviene y sin formación previa | Observación de la persona, `SS-U-10` |
+| `TC-067` | «puede fichar»: el camino que el empleado usa de verdad, la página contra su manejador, responde y crea la marca | `UI` y `BD` contando marcas |
+
+**Un `TC-NNN` propio tendría que inventar el escenario que el modelo no declara.** Repetiría las precondiciones, los pasos y el resultado esperado de `TC-001` añadiendo una sola cosa observable —quién mira—, y esa cosa ya es `TC-055`. Un caso cuya única diferencia con otro sea el observador no añade cobertura: añade una segunda fila que hay que mantener sincronizada con la primera, y las dos fallan a la vez cuando el flujo se rompe.
+
+**`TC-067` sí añade algo, y por eso entra en la misma arista.** No repite el escenario: ejercita una costura que `TC-001` no toca, y su veredicto es distinto del de `TC-001` en la misma iteración —Pass contra Fail—. Eso es exactamente lo que distingue un caso que añade cobertura de un caso que duplica una fila.
+
+**Lo que queda fuera de los tres, y no es `AC-001`.** El porcentaje de `AC-004` —el 80 % de 200 empleados completando un fichaje— no lo produce ninguna ejecución de prueba: lo cuenta `STK-001` sobre la población real, y el portal solo debe la ejecución que `TC-055` observa.
 
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
