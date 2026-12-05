@@ -4022,6 +4022,360 @@ end note
 
 **El techo de accesibilidad está decidido y no se reabre.** El stakeholder fijó tres cosas a la vez: el portal implementa las cuatro propiedades que el diseño declara, **no** conforma con ningún estándar formal, y la verificación se limita a esas cuatro. La consecuencia para estos patrones es que ningún rol añade un criterio de accesibilidad que no esté en esa lista, ni el Tester ni el Implementer ni una revisión de la capa visual. `SS-U-15` es el requisito completo; un nivel de conformidad nuevo exigiría una decisión del stakeholder y un cambio de alcance, no una interpretación de diseño.
 
+### Topología de navegación — destinos, guardas y estados obligatorios
+
+Siete destinos de pantalla y cinco estados que no son pantallas. Cada arista traza a un paso de un caso de uso o a una regla declarada; ningún destino existe porque una intranet «lo suele tener». Los estados —sin permiso, sesión caducada, sin conexión, escritura perdida y rechazado— son destinos de primera clase porque cada uno tiene texto y acción propios y ninguno comparte apariencia con otro (`SS-U-13`, `SS-R-03`).
+
+```plantuml
+@startuml
+title Topologia de navegacion del Portal del Empleado - destino, guarda y transicion; cada arista traza a un paso de un caso de uso
+skinparam shadowing false
+skinparam stateBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> SinSesion
+
+state "Sin sesion\nfuera del portal" as SinSesion
+state "Autenticando\nredireccion OIDC (CON-004)" as Autenticando
+state "P01 Pagina principal\nfichar, noticias y banner" as P01
+state "P02 Mis fichajes\nmes en curso" as P02
+state "P03 Noticias\nlista y filtro por categoria" as P03
+state "P04 Directorio\nbusqueda y ficha" as P04
+state "P05 Editorial RRHH\npublicar, editar, despublicar" as P05
+state "P06 Informe CSV RRHH\nmes natural" as P06
+state "P07 Correccion de fichaje RRHH\nsobre CLS-041, control CLS-005" as P07
+state "Sin permiso\nla vista no se dibuja" as SP
+state "Sesion caducada\nreautenticando" as SC
+state "Sin conexion\nsolo P03 y P04" as SX
+state "Escritura perdida\nel texto no sobrevive" as EP
+state "Rechazado\nvalidacion con el campo senalado" as RE
+
+SinSesion --> Autenticando : pide cualquier destino sin sesion valida (SS-F-01)
+Autenticando --> P01 : token valido y nivel empleado o rrhh (INT-001)
+Autenticando --> SinSesion : token invalido o consentimiento cancelado
+
+P01 --> P01 : pulsa el unico boton de la tarjeta (UC-001)
+P01 --> P02 : abre su historico (UC-004)
+P02 --> P01 : vuelve
+P01 --> P03 : abre noticias (UC-002)
+P03 --> P03 : filtra por categoria (UC-002)
+P03 --> P01 : vuelve
+P01 --> P04 : abre directorio (UC-003)
+P04 --> P04 : cambia el criterio de busqueda (UC-003)
+P04 --> P01 : vuelve
+
+P03 --> P05 : nivel Rrhh y pulsa nueva noticia (UC-005)
+P03 --> P05 : nivel Rrhh y pulsa editar (UC-006)
+P05 --> P03 : publica, edita o despublica con exito (UC-005, UC-006, UC-007)
+P05 --> P03 : marca o retira el destacado (UC-006, FR-008)
+P03 --> SP : nivel empleado pide una ruta editorial
+SP --> P01 : vuelve a la pagina principal
+
+P05 --> RE : validacion falla (SS-F-09)
+RE --> P05 : corrige el campo senalado
+P02 --> P06 : nivel Rrhh y pide el informe (UC-008)
+P06 --> P02 : descarga el CSV en RFC 4180
+P02 --> P07 : nivel Rrhh y abre la correccion (UC-009)
+P07 --> P02 : corrige o inserta con motivo (UC-009)
+P02 --> SP : nivel empleado pide una ruta de RRHH
+
+P03 --> SX : el portal o la red no responden (UC-002, FR-012)
+P04 --> SX : AD no responde (UC-003, FR-012)
+SX --> P03 : reintenta y la red vuelve
+SX --> P04 : reintenta y la red vuelve
+SX --> P01 : abandona la consulta
+
+P01 --> SC : el token caduca (SS-F-01)
+P02 --> SC : el token caduca (SS-F-01)
+P03 --> SC : el token caduca (SS-F-01)
+P04 --> SC : el token caduca (SS-F-01)
+P05 --> SC : el token caduca (SS-F-01)
+P07 --> SC : el token caduca (SS-F-01)
+SC --> Autenticando : relanza el desafio OIDC
+SC --> EP : la editorial tenia texto sin enviar (FR-012)
+EP --> P05 : vuelve al formulario, sin el texto
+
+P01 --> [*] : salir
+
+note right of P05
+  Los cuatro destinos de RRHH —P05, P06, P07 y la
+  asignacion de categoria en P04— se alcanzan solo con
+  nivel Rrhh derivado de un token validado (SS-F-02,
+  SS-F-15). La guarda oculta el enlace y niega la vista;
+  ocultar sin negar es el defecto que SS-F-02 prohibe.
+end note
+
+note bottom of P07
+  P02 y P07 son dos destinos servidos por la misma pagina
+  CLS-041: P02 con CLS-001 y P07 con CLS-005. Se separan
+  para que la guarda de nivel no dependa de que accion se
+  invoco. Son destinos distintos y no dos pantallas.
+end note
+
+note bottom of SX
+  El directorio y las noticias necesitan red y no copian
+  nada en local: sin cache de cliente, sin PWA y sin
+  service worker (FR-012, CON-002). Por eso SX es un
+  estado con texto y accion propios y no una lista vacia.
+end note
+
+note bottom of EP
+  Lo unico que sobrevive a la caducidad es la pulsacion
+  del fichaje, porque FR-011 guarda su clave y su instante
+  en localStorage. El texto de una noticia no sobrevive:
+  son dos textos distintos y el actor que leyera el mismo
+  mensaje en los dos casos creeria que perdio la noticia
+  por un fallo del portal.
+end note
+
+note top of P01
+  No hay destino de archivo de noticias ni de panel de
+  estado: lo mas nuevo primero mas el filtro por categoria
+  es toda la navegacion (SS-F-13), y el portal no declara
+  siembra ni diagnostico (CON-018).
+end note
+@enduml
+```
+
+| Destino | Control que lo sirve | Guarda de entrada | Caso de uso que lo origina | Salidas |
+|---|---|---|---|---|
+| P01 Página principal | `CLS-001 FichajePageModel` | Token válido; cualquier nivel | UC-001, UC-002 | P01, P02, P03, P04, SC, salir |
+| P02 Mis fichajes | `CLS-001`, `CLS-005` | Sujeto de la sesión es el dueño del histórico, o nivel `Rrhh` | UC-004 | P01, P06, P07, SP, SC |
+| P03 Noticias | `CLS-002 NoticiasPageModel` | Token válido; cualquier nivel | UC-002 | P01, P05, SX, SP, SC |
+| P04 Directorio | `CLS-003 DirectorioPageModel` | Token válido; la escritura de categoría exige nivel `Rrhh` | UC-003, UC-010 | P01, SX, SC |
+| P05 Editorial | `CLS-004 EditorialPageModel` | Nivel `Rrhh` | UC-005, UC-006, UC-007, FR-008 | P03, RE, SC, EP |
+| P06 Informe CSV | `CLS-006 InformePageModel` | Nivel `Rrhh` | UC-008 | P02, SC |
+| P07 Corrección de fichaje | `CLS-005 CorreccionPageModel` | Nivel `Rrhh` | UC-009 | P02, SC |
+| SP Sin permiso | `CLS-007 GuardaDeNivel` | Nivel insuficiente | `SS-F-02`, `SS-F-15` | P01 |
+| SC Sesión caducada | La cascada de navegación, una sola vez | Token caducado | `SS-F-01`, `CON-004` | Autenticando, EP |
+| SX Sin conexión | `AvisoSinConexion` | Red o AD no responden | `FR-012` | P03, P04, P01 |
+| EP Escritura perdida | La cascada de navegación | Caducidad con texto sin enviar | `FR-012` | P05 |
+| RE Rechazado | La página que envió el formulario | Validación fallida | `SS-F-09` | P05 |
+
+**Completitud: ningún destino inalcanzable y ningún final muerto sin intención.** Los doce destinos se alcanzan desde `Autenticando`. Las únicas transiciones sin retorno son «salir» desde P01 —final deliberado del actor— y la descarga de P06, que devuelve al histórico porque la respuesta es un flujo de fichero y no una pantalla. Todo estado de error tiene al menos una salida hacia el destino del que vino; ningún estado de error navega a otro estado de error, que es la trampa circular que esta topología existe para descartar.
+
+**Cuatro destinos y no siete llevan guarda de nivel.** P05, P06, P07 y la escritura de categoría dentro de P04 exigen nivel `Rrhh`; P01, P02 y P03 no distinguen nivel de lectura porque el alcance no declara ninguna diferencia entre empleado y RRHH sobre noticias ni directorio, y P02 acota por dueño y no por nivel. Una guarda sobre un destino que no la necesita es tan defectuosa como su ausencia: oculta al empleado una pantalla que el alcance le da.
+
+**Lo que la topología no tiene, y su ausencia es alcance declarado.** No hay destino de archivo de noticias (`SS-F-13`: lo más nuevo primero más el filtro de categoría es toda la navegación), ni de administración de permisos —los dos niveles se derivan de grupos de AD y no se editan desde el portal (`SS-F-02`)—, ni de reconciliación o sincronización (`CON-012`), ni de siembra o carga inicial (`CON-018`), ni de borrado de una noticia (`FR-007`: despublicar oculta). Cada una de las cinco ausencias es una restricción declarada y no un hueco de la topología.
+
+### Clases frontera y flujo de interacción de los casos de uso críticos
+
+Las clases frontera del portal, el control que cada una invoca y la guarda que las atraviesa. Ninguna vista habla con la base, lee un claim o nombra un atributo de AD: habla con su *page model*, y el *page model* con la interfaz del subsistema que posee el dato.
+
+```plantuml
+@startuml
+title Clases frontera del portal - vista, control, guarda y el caso de uso que cada una realiza (COMP-001, SS-F-02, CON-002)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam componentStyle rectangle
+skinparam componentBackgroundColor #F5F5F5
+skinparam boundaryBackgroundColor #EAF3F8
+skinparam controlBackgroundColor #FFF6E5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Destinos de nivel empleado - alcanzables con cualquier token valido" {
+  boundary "CLS-040 PaginaPrincipal\n«page» P01\nboton unico + historico + banner" as B40
+  boundary "CLS-041 PaginaFichajes\n«page» P02\nmes en curso y correccion" as B41
+  boundary "CLS-042 PaginaNoticias\n«page» P03\nlista, banner y filtro" as B42
+  boundary "CLS-043 PaginaDirectorio\n«page» P04\nbusqueda y ficha" as B43
+}
+
+package "Destinos de nivel RRHH - guarda SS-F-02 en la vista y en el control" {
+  boundary "CLS-044 PaginaEditorial\n«page» P05\npublicar, editar, despublicar" as B44
+  boundary "CLS-045 PaginaInforme\n«page» P06\nmes natural en CSV" as B45
+}
+
+package "Vistas parciales - se usan, no se reinventan" {
+  boundary "TarjetaFichaje\n«view»" as VT
+  boundary "BannerDestacada\n«view»" as VB
+  boundary "TablaHistorico\n«view»" as VH
+  boundary "FichaEmpleado\n«view»" as VF
+  boundary "AvisoSinConexion\n«view»" as VX
+  boundary "BandaReintento\n«view»" as VR
+}
+
+package "Controles de pagina - uno por destino, ninguno comparte estado" {
+  control "CLS-001 FichajePageModel\n«page model»" as C1
+  control "CLS-002 NoticiasPageModel\n«page model»" as C2
+  control "CLS-003 DirectorioPageModel\n«page model»" as C3
+  control "CLS-004 EditorialPageModel\n«page model»" as C4
+  control "CLS-005 CorreccionPageModel\n«page model»" as C5
+  control "CLS-006 InformePageModel\n«page model»" as C6
+  control "CLS-007 GuardaDeNivel\n«guard»" as C7
+  control "CLS-008 ColaDeReintento\n«script»" as C8
+}
+
+package "Frontera de subsistema - lo unico que un control invoca" {
+  interface "INT-001 ISesionDeUsuario" as I1
+  interface "INT-002 IRegistroDeFichajes" as I2
+  interface "INT-003 IGestionEditorial" as I3
+  interface "INT-004 IDirectorioDeEmpleados" as I4
+}
+
+component "DiaPresentable\n«Portal.Contracts»\nel dia ya rendido" as DP
+
+B40 --> C1
+B40 --> VT
+B40 --> VH
+B40 --> VB
+B41 --> C1
+B41 --> C5
+B41 --> VH
+B42 --> C2
+B42 --> VB
+B42 --> VX
+B43 --> C3
+B43 --> VF
+B43 --> VX
+B44 --> C4
+B45 --> C6
+
+VT --> C8 : la cola es el unico script\na nivel de pagina (CON-002)
+VR --> C8
+C8 ..> I2 : reintenta el MISMO POST
+
+C1 ..> I2
+C1 ..> C8
+C2 ..> I3
+C3 ..> I4
+C4 ..> I3
+C5 ..> I2
+C6 ..> I2
+C1 ..> DP
+C1 ..> C7 : nivel al leer
+C3 ..> C7 : nivel al guardar la categoria
+C4 ..> C7 : nivel RRHH
+C5 ..> C7 : nivel RRHH
+C6 ..> C7 : nivel RRHH
+C7 ..> I1
+
+note bottom of C8
+  Unica pieza de cliente del portal: guarda la pulsacion
+  con su clave y su techo de 5 minutos en localStorage y
+  reintenta el mismo POST (FR-011, CON-022). No es un
+  router ni un framework: Razor Pages lo admite y
+  CON-002 lo declara expresamente.
+end note
+
+note bottom of C7
+  Oculta el enlace Y niega la vista. La comprobacion se
+  repite en el servicio de dominio (SS-F-02): una
+  proteccion que solo vive en la capa visual no es una
+  proteccion.
+end note
+
+note right of DP
+  El page model de fichaje no tiene campo donde recibir un
+  dia a medio componer: Dias es IReadOnlyList<DiaPresentable>
+  y los tres miembros del boton llegan resueltos (ADR-008,
+  SS-U-06). La vista pinta y no decide.
+end note
+
+note bottom of B43
+  El empleado lee la categoria (UC-003) y solo RRHH la
+  escribe (UC-010) desde la misma pagina: dos ramas de
+  actor sobre una pantalla, no dos pantallas.
+end note
+@enduml
+```
+
+| Clase frontera | Control | Vistas parciales | Caso de uso que realiza | Lo que la guarda impide |
+|---|---|---|---|---|
+| `CLS-040 PaginaPrincipal` | `CLS-001` | TarjetaFichaje, TablaHistorico, BannerDestacada | UC-001, UC-002 | Que la tarjeta ofrezca dos botones o ninguno en jornada abierta |
+| `CLS-041 PaginaFichajes` | `CLS-001`, `CLS-005` | TablaHistorico | UC-004, UC-009 | Que la acción de corrección se dibuje sin nivel `Rrhh` |
+| `CLS-042 PaginaNoticias` | `CLS-002` | BannerDestacada, AvisoSinConexion | UC-002 | Que una lista vacía por red caída se lea como «no hay noticias» |
+| `CLS-043 PaginaDirectorio` | `CLS-003` | FichaEmpleado, AvisoSinConexion | UC-003, UC-010 | Que el control de categoría se dibuje al nivel «empleado» |
+| `CLS-044 PaginaEditorial` | `CLS-004` | — | UC-005, UC-006, UC-007, FR-008 | Que el formulario de publicación se alcance sin nivel `Rrhh` |
+| `CLS-045 PaginaInforme` | `CLS-006` | — | UC-008 | Que el informe se pida sin nivel `Rrhh` |
+| `CLS-007 GuardaDeNivel` | — | — | `SS-F-02`, `SS-F-15` | Que ocultar el enlace se tome por la guarda entera |
+
+**La frontera que estas clases respetan.** Una página no habla con la base, no lee claims y no conoce el nombre de un atributo de AD. La razón no es estética: `COMP-006` escribe el rastro dentro de la transacción del subsistema de dominio, así que una vista que escribiera auditoría por su cuenta abriría una segunda escritura fuera de esa transacción y rompería `SS-R-08` sin que ningún diagrama de dominio lo delatara.
+
+**Un solo destino con dos controles, y no dos pantallas.** P02 y P07 se sirven de `CLS-041`, pero P07 se alcanza solo con nivel `Rrhh` y su control es `CLS-005` porque es la única escritura sobre el fichaje de otra persona, con motivo obligatorio. Separar el control es lo que hace que la guarda no dependa de qué acción se invocó.
+
+El flujo de interacción del caso de uso arquitectónicamente significativo que decide el instante y el reintento. Los otros dos significativos tienen su secuencia en las secciones del subsistema que los sirve; este es el que la capa visual posee, porque el techo de cinco minutos vive en el navegador.
+
+```plantuml
+@startuml
+title UC-001 Fichar Entrada/Salida - flujo de interaccion con carriles de actor y de sistema, y el reintento de FR-011
+skinparam shadowing false
+skinparam activityBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+skinparam swimlaneWidth 260
+
+|Empleado|
+start
+:P01 abre la pagina principal (SS-F-01);
+note right
+  P01 llega con EstadoDelDiaAsync ya
+  rendido: el boton, su texto y su clase
+  vienen decididos en DiaPresentable
+  (ADR-008, SS-U-06).
+end note
+
+|Sistema|
+:INT-002 EstadoDelDiaAsync(empleado);
+:CLS-007 GuardaDeNivel comprueba el nivel;
+:CLS-013 Componer rinde el dia;
+if (el dia tiene boton?) then (si)
+  :la tarjeta dibuja UN boton;
+else (no, jornada cerrada)
+  :la tarjeta no ofrece boton;
+  stop
+endif
+
+|Empleado|
+:pulsa el boton;
+:el script sella instantePulsado = ahora;
+:genera la clave de idempotencia;
+:guarda la pulsacion y su techo de 5 min\nen localStorage (CLS-008);
+
+|Sistema|
+:POST FicharAsync(empleado, tipo, instante, clave);
+if (hay red?) then (si)
+  :INT-007 InsertarSiNoExisteAsync;
+  if (la clave ya existia?) then (si)
+    :devuelve la marca guardada;
+    note right
+      EsReintento: cinco pulsaciones de la
+      misma clave dejan UNA fila y su hora es
+      la del clic, no la del ultimo intento
+      (AC-005, ADR-003).
+    end note
+  else (no)
+    :inserta la marca con el instante recibido;
+  endif
+  :CLS-008 Borrar() limpia el almacen;
+  :la tarjeta confirma con la hora registrada\nen el sitio donde se actuo;
+  stop
+else (no, corte de red)
+  :la banda de reintento muestra Pendiente;
+  note right
+    Es un estado de la tarjeta y no un aviso
+    flotante: el actor tiene que poder ver que
+    su pulsacion sigue viva (FR-011).
+  end note
+  repeat
+    |Sistema|
+    :espera y reintenta el MISMO POST\ncon la misma clave;
+    |Empleado|
+    :no hace nada: la pulsacion ya esta guardada;
+  repeat while (red vuelve antes del techo?) is (si) -> no
+  |Sistema|
+  if (han pasado 5 minutos?) then (si)
+    :la banda pasa a Cesado;\nno se rellena la salida (SS-R-10, CON-022);
+    :el dia queda EnProgreso y su dueno es RRHH;\nRRHH lo corrige con UC-009;
+    stop
+  endif
+endif
+@enduml
+```
+
+**Cómo se mide esta topología contra los umbrales declarados.** `AC-003` exige encontrar el teléfono o el email de un compañero en menos de diez segundos: el camino es P01 → P04 → criterio → ficha, tres transiciones y una lectura; el estado «sin conexión» no consume ese presupuesto porque no entrega dato. `AC-001` exige fichar sin ayuda: el camino es P01 → pulsar, dos transiciones contando el retorno a la misma pantalla, y la confirmación se ve donde se actuó. `SS-P-02` mide la operación de fichar en menos de un segundo, y por eso el reintento no bloquea la interfaz: el actor ve el estado `Pendiente` y no un indicador de espera modal. `SS-P-01` mide la carga de página y ningún destino encadena una segunda lectura de subsistema en el render salvo P01, que hace dos —el día y la destacada— y las dos están presupuestadas.
+
+**La accesibilidad de esta topología son las cuatro propiedades de `SS-U-15` y ninguna más.** Contraste AA, foco visible, objetivos de al menos 40 px y operación solo con teclado. La consecuencia para los destinos: todo estado transitorio —`SX`, `SC`, `EP`, `RE`, `SP`— se anuncia en una región que recibe el foco, porque un estado que aparece sin mover el foco es invisible para quien opera con teclado. No se declara ningún nivel de conformidad formal: el stakeholder fijó que la verificación se limita a esas cuatro.
+
 ## Traceability
 Las familias `ACL-NNN`, `CLS-NNN`, `INT-NNN` y `SEQ-NNN` las declara este documento. La contribución de la capa visual no declara identificadores: nombra sus clases de trabajo y su correspondencia con los casos de uso está fijada por pantalla y por storyboard en el Use-Case Model, no por identificador.
 
