@@ -485,7 +485,7 @@ Cinco realizaciones. Cuatro son los casos de uso arquitectónicamente significat
 
 ```plantuml
 @startuml
-title SEQ-001 UC-001 Fichar Entrada/Salida - instante del cliente, idempotencia y corte de red (FR-001, FR-011, CON-021, CON-022, AC-005)
+title SEQ-001 UC-001 Fichar Entrada/Salida - instante del cliente, idempotencia y corte de red (FR-001, FR-011, CON-021, CON-022, AC-005, ADR-008)
 skinparam sequenceMessageAlign left
 skinparam maxMessageSize 175
 skinparam shadowing false
@@ -507,11 +507,18 @@ P -> FIC : estadoDelDia(idAD)
 activate FIC
 FIC -> DB : marcas sin salida del dia
 DB --> FIC : marcas
-FIC -> DIA : compone el dia
-DIA --> FIC : entrada abierta o ninguna
-FIC --> P : DiaDeFichaje
+FIC -> DIA : compone el dia y deriva estado y boton
+DIA --> FIC : dia presentable: fecha, entrada, salida,\nestado y boton con su texto y su clase
+FIC --> P : dia presentable
 deactivate FIC
 P --> E : «Fichar Entrada» o «Fichar Salida»\nun solo boton (SS-U-06)
+note right of P
+  La frontera pinta los tres miembros del boton y no
+  decide ninguno: el tipo de boton lo resuelve COMP-004
+  al componer el dia (ADR-008). Un dia con instantes
+  crudos obligaria a esta clase a derivarlo, que es lo
+  que la regla 1 le prohibe.
+end note
 
 E -> P : pulsa el boton
 P -> LS : sella el instante y genera una clave\npor pulsacion; guarda el par
@@ -578,6 +585,8 @@ end note
 ```
 
 **Lo que el diagrama obliga a decidir y no admite otra colocación.** El sellado del instante ocurre en `ACL-001` y no en `ACL-011`: la frontera de identidad no tiene nada que ver con el reloj del puesto. La idempotencia se resuelve en la base y no en memoria del proceso. La validación del tipo contra el último fichaje abierto se hace en `ACL-007`, no en la pantalla, porque la pantalla puede estar mostrando un estado de hace cinco minutos.
+
+**El día llega a `ACL-001` ya rendido, y por eso la frontera no puede derivar el botón.** `estadoDelDia` devuelve la fecha, la entrada, la salida, el estado y el botón con su texto y su clase resueltos (`ADR-008`). La consecuencia para `UC-001` es que `SS-U-06` se verifica sobre el render: la página pinta un único botón cuyo texto y color vienen del servidor, y no tiene los instantes crudos con los que podría contradecirlo.
 
 ### SEQ-002 · UC-003 y UC-010 Directorio
 
@@ -884,7 +893,7 @@ end note
 
 ```plantuml
 @startuml
-title SEQ-005 UC-004 Consultar Fichajes y UC-008 Exportar el CSV - dos rutas de solo lectura y el mes natural en hora local (FR-001, FR-002, SS-R-07, SS-A-03)
+title SEQ-005 UC-004 Consultar Fichajes y UC-008 Exportar el CSV - dos rutas de solo lectura y el mes natural en hora local (FR-001, FR-002, SS-R-07, SS-A-03, ADR-008)
 skinparam sequenceMessageAlign left
 skinparam maxMessageSize 175
 skinparam shadowing false
@@ -921,7 +930,7 @@ end
 activate FIC
 FIC -> DB : marcas del periodo acotado
 DB --> FIC : marcas
-FIC -> DIA : compone cada dia con entrada,\nsalida y estado
+FIC -> DIA : compone cada dia con entrada,\nsalida, estado y boton
 note right of DIA
   Completo: las dos marcas. En progreso: el dia en curso
   con entrada y sin salida. Corregido: la marca la corrigio
@@ -930,7 +939,7 @@ note right of DIA
   consistente con cada correccion, y la correccion ya deja
   su propio rastro.
 end note
-DIA --> FIC : DiaDeFichaje[]
+DIA --> FIC : dia presentable[]: cada fila llega rendida,\ncon su boton o con ninguno
 FIC --> P : historico compuesto
 deactivate FIC
 P --> A : una fila por dia, lo mas reciente primero
