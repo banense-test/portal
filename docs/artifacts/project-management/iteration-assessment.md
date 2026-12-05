@@ -3,84 +3,100 @@
 - **Status:** Evaluación de Elaboración iteración 2, emitida después del veredicto de hito y no antes
 - **Milestone Target:** LCA — **no alcanzado**. El veredicto es del ReviewCoordinator —«LCA: iteration REQUIRED»— y este documento lo registra; no lo emite y no declara cerrado ningún hito ni ninguna fase
 ## Iteration Objectives Reached
-Los cuatro objetivos que la fase declara se evalúan contra lo que la revisión de iteración encontró y contra lo que el esfuerzo de prueba declaró, no contra la existencia de los artefactos. **Un artefacto que existe y no se sostiene no cumple su objetivo**, y un objetivo que la iteración no abordó no se cumple por omisión.
+Los cuatro objetivos que la fase declara y los seis que el plan de esta iteración se comprometió a cumplir se evalúan contra lo que las cuatro lentes encontraron y contra lo que el esfuerzo de prueba declaró, no contra la existencia de los artefactos. **Un artefacto que existe y no se sostiene no cumple su objetivo**, y un objetivo que la iteración no abordó no se cumple por omisión.
 
 ```plantuml
 @startuml
-title Objetivos de Elaboracion iteracion 1 y su veredicto, dados el veredicto del ReviewCoordinator y el Test Evaluation Summary
+title Objetivos de Elaboracion iteracion 2 y su veredicto, dados el veredicto del ReviewCoordinator y el Test Evaluation Summary
 hide empty members
 skinparam shadowing false
-skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
 
-package "Objetivos de la fase - 4" {
-  class "OF-1 Establecer la linea base de arquitectura" as G1 {
+package "NO CUMPLIDOS" {
+  class "OF-1 Establecer la linea base de arquitectura" as O1 {
     veredicto : NO CUMPLIDO
     existe : SAD con las cinco rutas auditadas y Design Model con las dos formas de auditoria
-    falta : el incremento no se ha integrado ni ejecutado; la primera etiqueta no se ha escrito
-    evidencia : Implementation Model F1 de las dos lentes; Test Evaluation Summary
+    falta : el incremento no se integro ni se ejecuto; la primera etiqueta no se escribio
+    claves : Design Model F2 y F3 ; Implementation Model F1
   }
-  class "OF-2 Abordar los elementos de alto riesgo" as G2 {
+  class "OF-2 Abordar los elementos de alto riesgo" as O2 {
     veredicto : NO CUMPLIDO
-    cumplido : R006 y R007 retirados con la seccion que elimino su causa
-    falta : ninguno de los cuatro Significant aceptados se ha ejercido; R009 tiene disparo observado
-    evidencia : Risk List; Test Evaluation Summary
+    hecho : R006 y R007 siguen retirados con la seccion que elimino su causa
+    falta : R001, R004 y R005 sin ejercer contra ningun escenario
+    observado : R009 y R011 con el disparo cumplido dos iteraciones seguidas
   }
-  class "OF-3 Refinar los requisitos" as G3 {
+}
+
+package "CUMPLIDO" {
+  class "OF-3 Refinar los requisitos" as O3 {
     veredicto : CUMPLIDO
-    existe : diez casos de uso especificados contra doce FR declarados, sin alcance anadido
-    pendiente : Use-Case Model F2 es confirmacion de aristas, no refinamiento
-  }
-  class "OF-4 Desarrollar el plan detallado" as G4 {
-    veredicto : NO CUMPLIDO
-    existe : roadmap de nueve iteraciones y un solo plan fino
-    falta : el plan declaro cinco criterios de LCA y el SAD seis, y sumo dos registros de la misma fase como ancla de gasto
-    estado : las dos claves cerradas por su dueno; el ajuste rige el plan de It-2
+    hecho : diez casos de uso contra doce FR declarados, sin una linea de alcance anadido
+    pendiente : Use-Case Model F1 es una razon de volatilidad y F3 es traza
   }
 }
 
-class "Lo que este documento no declara" as N {
-  hito : no se declara - el veredicto es del ReviewCoordinator
-  fase : no se cierra - el stakeholder no sanciona
-  alcance : no se recorta - la orden es corregir todo antes de volver a pedir
+package "PARCIAL" {
+  class "OF-4 Desarrollar el plan detallado" as O4 {
+    veredicto : PARCIAL
+    hecho : un roadmap de nueve iteraciones, un solo plan fino, seis criterios de LCA con dueno
+    falta : dos CR priority high sin item y un criterio E1 que contaba cinco de siete
+    clave : Iteration Plan F5, corregida por este rol en esta iteracion
+  }
 }
 
-G1 --> N
-G2 --> N
-G3 --> N
-G4 --> N
+class "EL HECHO QUE DECIDE EL VEREDICTO" as H {
+  escenarios_de_producto : cero
+  piezas_del_arnes : una de cuatro
+  etiqueta_de_linea_base : no existe
+  veredicto_del_reviewcoordinator : LCA requiere iteracion
+  sancion_del_stakeholder : negada
+}
 
-note bottom of G1
-  Una arquitectura que se describe y no se ejecuta no es una
-  linea base: es una propuesta. El criterio que define la fase
-  no se cumple por existir el documento.
+O1 --> H
+O2 --> H
+O4 --> H
+O3 ..> H : el unico objetivo cumplido, y no compensa
+
+note bottom of H
+  OF-1 y OF-2 no fallan por separado: son un solo hecho visto dos
+  veces. Una arquitectura que se describe y no se ejecuta no es una
+  linea base, es una propuesta.
 end note
 
-note bottom of G2
-  Ejercer no es retirar, y aqui no se ha hecho ninguna de las
-  dos cosas con los cuatro Significant aceptados: el arnes que
-  debia ejercerlos no esta en pie.
-end note
-
-note bottom of G4
-  El plan es el artefacto de este rol y su defecto es suyo: la
-  evaluacion lo registra como no cumplido al veredicto, y el
-  plan que rige It-2 ya no tiene dos listas ni un ancla doble.
+note bottom of O4
+  El plan es el artefacto de este rol y su defecto es suyo: la clave
+  Major de esta iteracion lo registra, y esta correccion la cierra.
 end note
 @enduml
 ```
 
+### Los cuatro objetivos de la fase
+
 | Objetivo de la fase | Veredicto | Qué lo sostiene | Qué lo impidió |
 |---|---|---|---|
-| OF-1 Establecer la línea base de arquitectura | **No cumplido** | El Software Architecture Document tiene las cinco vistas y las cinco rutas auditadas nombradas una a una; el Design Model fija las dos formas de auditoría y la representación del instante. **Eso no es una línea base**: el incremento no se ha integrado, no se ha ejecutado y la primera etiqueta del proyecto no se ha escrito | La rama de integración `iteration/E1` no registró ninguna ejecución de CI y el árbol integrado sigue siendo el de `main`; PR #1 está en `CHANGES_REQUESTED` con cinco Major de divergencia de diseño; CR #4 es `severity:blocker` y está aparcada sin dictamen de arquitectura |
-| OF-2 Abordar los elementos de alto riesgo | **No cumplido, con un avance real** | R006 y R007 están retirados, y el retiro cita la sección del SAD y las clases del Design Model que eliminaron su causa —la decisión de diseño se tomó y se persistió, que es trabajo real de la fase | Los cuatro riesgos Significant aceptados —R001, R003, R004, R005— **no se han ejercido contra ningún escenario**, porque el arnés que debía ejercerlos no está en pie. R009, uno de los dos Significant que el equipo evita, tiene su disparo observado |
-| OF-3 Refinar los requisitos | **Cumplido** | Los diez casos de uso están especificados contra los doce requisitos declarados, sin una línea de alcance añadida y con FR-011 y FR-012 confirmados por el stakeholder; el cuarto criterio de búsqueda del directorio está registrado con su origen como implementación obligatoria de CON-019 y no como requisito nuevo | Nada que impida el objetivo. `Use-Case Model#F2` es confirmación de aristas `Realizes` contra el contrato de un componente, que es verificación y no refinamiento |
-| OF-4 Desarrollar el plan detallado | **No cumplido** | El plan tiene un solo roadmap de nueve iteraciones y un solo plan fino, y cada clave del ledger tiene hoy ítem que la cierra | `Iteration Plan#F3` — el plan declaró cinco criterios de LCA contra los seis del SAD, y los dos huérfanos no tenían dueño, ítem ni evidencia. `Iteration Plan#F4` — el ancla de gasto sumaba dos registros de la misma fase cerrada. Las dos claves las cerró este rol, y el plan que rige Elaboration It-2 ya tiene una sola lista de seis criterios con dueño, ítem y evidencia, y un ancla de un único registro |
+| OF-1 Establecer la línea base de arquitectura | **No cumplido** | El Software Architecture Document tiene las cinco vistas, ocho ADR completos y las cinco rutas auditadas de NFR-003 nombradas una a una; el Design Model fija las dos formas de auditoría y la representación del instante. **Eso no es una línea base**: el incremento no se ha integrado, no se ha ejecutado y la primera etiqueta del proyecto no se ha escrito | PR #1 sigue en `CHANGES_REQUESTED`; `iteration/E1` no registra ninguna ejecución de CI y no ha recibido ninguna fusión; el build en verde que se informa es el de `main`, sobre un árbol sin el incremento. `Implementation Model#F1` de la lente técnica, más dos Major nuevos del Design Model —`#F2` y `#F3`— que el código no admite todavía |
+| OF-2 Abordar los elementos de alto riesgo | **No cumplido, con un avance sostenido** | R006 y R007 siguen retirados y su retiro cita la sección del SAD y las clases del Design Model que eliminaron su causa. Los dos Major de traza de It-1 —`Use-Case Model#F2` y `Design Model#F1`— se cerraron por consulta al grafo y no por lectura | Los cuatro riesgos Significant aceptados —R001, R003, R004, R005— **no se han ejercido contra ningún escenario**, porque el arnés no alcanza el producto. **R009 y R011 tienen el disparo cumplido por segunda iteración consecutiva**: tres de las cuatro piezas del arnés siguen sin existir y el plan volvió a dejar dos CR de prioridad alta sin ítem |
+| OF-3 Refinar los requisitos | **Cumplido** | Los diez casos de uso están especificados contra los doce requisitos declarados, sin una línea de alcance añadida y con FR-011 y FR-012 confirmados por el stakeholder. Las nueve categorías FURPS+ están cubiertas y todo umbral que un caso de uso consume tiene punto de medida o ausencia declarada | Nada que impida el objetivo. Las dos claves abiertas sobre el Use-Case Model son de una razón de volatilidad mal escrita y de doce aristas de traza: ninguna es refinamiento pendiente |
+| OF-4 Desarrollar el plan detallado | **Parcial** | El plan tiene un solo roadmap, un solo plan fino y una sola lista de seis criterios de LCA con dueño, ítem y evidencia; el ancla de gasto es un único registro de fase y los dos relojes van separados | `Iteration Plan#F5` — el plan fino contó «cinco Change Request» y su criterio E1 cerró el universo sobre esa cifra mientras la tabla del Change Request devolvía siete, y las dos que faltaban eran `priority:high` y sin fila. Corregido por este rol en esta iteración |
 
 **Por qué OF-1 y OF-2 fallan juntos y no por separado.** Son el mismo hecho visto dos veces. La arquitectura no se ejecutó, de modo que los riesgos que sólo la ejecución puede convertir en hechos conocidos siguen siendo previsiones. Una iteración de Elaboration que produce arquitectura y no la ejecuta ha producido una propuesta; el criterio que define la fase es la diferencia entre las dos.
 
-**Lo que la iteración sí compró, y no es poco.** El Design Model de 47 clases con las dos formas de auditoría y sin campos opcionales es el trabajo que retira R006; la representación del instante en dos únicos puntos de conversión es el que retira R007; el diseño a medida se convirtió en una decisión de frontera verificable con CON-019 y no en una preferencia. Y el esfuerzo de prueba se negó a compensar la ausencia de ejecución con una cifra, que es el defecto que un informe de esta fase suele cometer.
+### Los seis objetivos que el plan de esta iteración se comprometió a cumplir
+
+| Objetivo comprometido en el plan de It-2 | Veredicto | Qué lo sostiene o lo impide |
+|---|---|---|
+| O1 Cerrar el ledger entero de Elaboration It-1 —nueve Major y diez Minor— con el dictamen de arquitectura primero | **No cumplido** | Siete claves se cerraron y cada cierre se verificó en el árbol o en el grafo, no en el texto del cierre. Quedan **dieciséis abiertas**: nueve Major y siete Minor. Los cierres reales son cinco Major del Implementation Model, uno de traza y dos Minor. El ledger no se cerró |
+| O2 Poner en pie el arnés **en paralelo** con la corrección de código y no detrás de su puerta | **Parcial — una pieza de cuatro** | El trabajo `Pruebas` de la CI ya falla cuando no encuentra proyecto, que es una corrección real: antes un trabajo llamado así podía estar en verde sin ejecutar nada. Y el proyecto que corre no toca el producto: `tests/Portal.Harness` no referencia ningún módulo y `tests/Portal.Tests` no existe. El emisor OIDC de prueba y el directorio con huecos tampoco |
+| O3 Que la arquitectura **se ejecute** contra los sustitutos y sostenga UC-001, UC-003 y UC-009 | **No cumplido** | Cero escenarios de producto ejercidos. Es el criterio que define la fase y el único que convierte una arquitectura candidata en una arquitectura probada |
+| O4 Ejercer los cuatro riesgos Significant aceptados contra un escenario, sin confundir «ejercido» con «retirado» | **No cumplido** | Ninguno de los cuatro se ejerció. La mitad correcta se cumple: ninguno se declara retirado. Ejercer no es retirar, y aquí no se hizo ninguna de las dos cosas |
+| O5 Establecer la línea base de arquitectura como primera etiqueta del proyecto | **No cumplido** | No existe la etiqueta y depende de la integración, que no ocurrió |
+| O6 Someter la sanción de LCA una sola vez, con el ledger entero dentro de la pregunta | **Cumplido en su forma, y la sanción fue negada** | La sanción se pidió una sola vez, con el veredicto y sus defectos dentro de la pregunta, y el Management Reviewer registró la respuesta como REFUSED. El criterio gobernaba cómo se pide, no el resultado |
+
+**Lo que la iteración sí compró, y no es poco.** Siete claves cerradas con verificación en el árbol o en el grafo; el cambio de contrato de `ADR-008` bajado al SAD; un dictamen de identidad real que sustituyó el proveedor sustituto por un manejador OIDC con firma, emisor y caducidad validados; CR #4 ejecutada con la audiencia hoy a la vista, que es la corrección más importante del ledger porque mientras el nivel privilegiado se resolviera desde un valor que el cliente escribe, ninguna observación sobre las cinco rutas auditadas significaba nada. Y el Test Evaluation Summary se negó a compensar la ausencia de ejecución con una cifra, que es el defecto que un informe de esta fase suele cometer.
+
+**Lo que esta iteración compró a la vez que abría superficie, y por eso no se lee como progreso neto.** Tres de los nueve Major abiertos son nuevos y nacen de que la iteración hizo lo correcto: endurecer la regla 1 del SAD hasta que nombre lo que la frontera necesita es lo que hace visible que el page model nombra dominio, y activar el mecanismo OIDC real es lo que deja la comprobación de audiencia a la vista. Un arreglo que no abriera la puerta vecina no habría tocado el fondo. Lo que no puede pasar es que los dos queden abiertos, y quedaron.
 
 ## Adherence to Plan
 ### Lo planificado frente a lo ocurrido
