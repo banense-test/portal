@@ -1031,6 +1031,116 @@ end note
 | Los cinco candidatos que la lente de negocio examino y no son defecto | Constan en su bloque con la razon escrita; no son hallazgos y no entran al ledger |
 | `Use-Case Model#F1` de la lente de negocio frente a `#F3` de la tecnica | Objetos distintos —una columna de volatilidad frente a doce aristas de traza— sobre el mismo artefacto, con dueno distinto por clave |
 
+### Code Reviewer lens
+<!-- review: Elaboration I3 -->
+
+#### PR #1 — Prototipo arquitectónico E1
+
+**Disposición:** `REQUEST_CHANGES` — revisión 6201777391. Build de la cabeza `a872fbc` en verde (run 47499987040), de modo que la revisión de calidad podía comenzar.
+
+##### Conciliación del ledger de esta lente
+
+Cuatro claves abiertas quedan cerradas en esta pasada, con la corrección verificada en el árbol de la cabeza.
+
+| Clave | Criterio | Qué se verificó en el árbol |
+|---|---|---|
+| `Implementation Model#F5` | `untested-delivery` | `FiltroLdap` y `MapeoDeEntradas` se separaron del protocolo para poder ejercerse sin red. `DirectorioLdapTests` ejerce el escapado de `\`, `*`, `(` y `)` con la cadena de filtro exacta `(sAMAccountName=a\2ab\28c\29)`, los siete atributos pedidos frente a una lista fija, el atributo ausente devuelto ausente, el atributo en blanco también ausente, la entrada sin identificador descartada y las dos formas del filtro de búsqueda |
+| `Implementation Model#F11` | `design-divergence` | `Fichajes.cshtml.cs` nombra solo `Portal.Contracts`, no queda `using Portal.Clockings` ni invocación a `ValidadorDeSecuencia` ni a `CalculadoraDePeriodo`, y el botón se selecciona con `Model.Dia.TipoDeBoton`. La contradicción del SAD está resuelta en la guía: el cálculo del botón es de COMP-004 y la página solo dibuja |
+| `Implementation Model#F12` | `design-divergence` | `ValidateAudience = true` con `ValidAudience = configuracion.ClientId`, más `ValidateIssuer` y `ValidateLifetime`. `AudienciaDelTokenTests` lee las opciones que el manejador recibe y exige las tres. El comentario de clase ya no afirma una comprobación que el código desmiente |
+| `Implementation Model#F13` | `contained-defect` | La guía de 4.9 enumera las siete claves del mapa con su significación, declara que ninguna tiene valor por defecto y advierte que configurar cinco deja el portal sin arrancar. Coincide con `MapaDeAtributosDeAd.Validar()` y con `appsettings.json` |
+
+##### Hallazgos abiertos
+
+```plantuml
+@startuml
+title Distribución de defectos por severidad y por zona del árbol — revisión de código Elaboration It-3
+skinparam objectBackgroundColor #F7F9FB
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+package "Critical — 0" {
+  class "ninguno" as C0 #E8F5E9 {
+    ninguna decisión es del stakeholder
+  }
+}
+
+package "Major — 2 abiertos, 4 cerrados en esta pasada" {
+  class "F10 design-divergence" as M1 #FDECEA {
+    Iteration Plan E13 vs árbol
+    zona: plan / contrato de iteración
+  }
+  class "F14 untested-delivery" as M2 #FDECEA {
+    POST por fetch sin antifalsificación
+    zona: Portal.Web / Pages / Fichajes
+  }
+  class "F5 untested-delivery" as M5 #E8F5E9 {
+    adaptador LDAP probado
+    CERRADO
+  }
+  class "F11 design-divergence" as M11 #E8F5E9 {
+    regla 1 cumplible
+    CERRADO
+  }
+  class "F12 design-divergence" as M12 #E8F5E9 {
+    audiencia del token
+    CERRADO
+  }
+}
+
+package "Minor — 1 abierto, 1 cerrado en esta pasada" {
+  class "F15 contained-defect" as m1 #FFF6E2 {
+    boton-primario sin selector
+    zona: Portal.Web / wwwroot
+  }
+  class "F13 contained-defect" as m13 #E8F5E9 {
+    siete atributos en 4.9
+    CERRADO
+  }
+}
+
+package "Fuera de esta lente" {
+  class "F1 exit-criterion-unmet" as O1 {
+    lente Reviewer, no se toca
+  }
+}
+
+M1 -[hidden]- M2
+M2 -[hidden]- M5
+M5 -[hidden]- M11
+M11 -[hidden]- M12
+m1 -[hidden]- m13
+
+note bottom of M2
+  Zona del árbol donde se concentran
+  los dos Major abiertos: la costura
+  entre la página y el manejador, y la
+  frontera entre lo que el plan declara
+  y lo que el árbol entrega. Ninguna
+  de las dos es una regla de negocio.
+end note
+
+note bottom of m1
+  Misma clase que F2 cerró para el resto
+  de las vistas: una clase CSS que nadie
+  resuelve. Sobrevive en una sola página.
+end note
+@enduml
+```
+
+**`Implementation Model#F10` — Major, `design-divergence`. Persiste, y su corrección no es de código.** `ServicioDeDirectorio.AsignarCategoriaAsync` está completo y es correcto: exige nivel RRHH, resuelve la existencia del empleado contra el directorio antes de abrir la unidad de trabajo, escribe categoría y rastro en la misma transacción, y tiene pruebas propias. El defecto está en la frontera que lo declara. El criterio E13 del Iteration Plan dice «no hay implementación de UC-002 a UC-008 ni de UC-010» y la tabla «Construction baselined» asigna UC-010 a Construction It-1, mientras el árbol lo entrega. El plan reconoce el hecho en la sección «Lo que esta iteración NO hace» y lo registra como esta misma clave, pero no enmienda E13 ni la tabla: reconocer el incumplimiento no lo convierte en cumplimiento, y el ítem 8 del plan fino se había comprometido a «dejar un solo enunciado sobre si UC-010 existe en esta iteración». Un criterio de salida que el artefacto que lo enuncia sabe incumplido en el árbol que revisa no puede verificarse, porque el Tester dimensiona la prueba contra el plan y el plan y la entrega dicen cosas distintas.
+
+**`Implementation Model#F14` — Major, `untested-delivery`. Nueva, y rompe el fichaje desde el navegador.** `Fichajes.cshtml` intercepta el envío, llama a `evento.preventDefault()` y hace el POST por `fetch` con un cuerpo que lleva solo `tipo`, `instantePulsado` y `clave`. Razor Pages valida la antifalsificación en todo POST y el testigo solo viaja dentro del formulario que el script neutraliza, así que el manejador responde 400; `enviar` devuelve `r.ok` falso, la página entra en `reintentar` y repite el mismo 400 durante cinco minutos para acabar mostrando «No se pudo registrar el fichaje. Comuníqueselo a RRHH». Es el desenlace que CON-022 reserva a un corte de red, aplicado a un fichaje que el servidor nunca llegó a mirar, y deja UC-001 y AC-005 fuera del alcance del navegador. La consecuencia sobre la cobertura es la misma que sobre el producto: «ReintentoDeFichajeTests» ejerce `IEnviadorDeFichaje` con `EnviadorQueCorta` y nunca atraviesa el manejador, de modo que la costura que se prueba no es la que existe en producción.
+
+**`Implementation Model#F15` — Minor, `contained-defect`.** `Correccion.cshtml` declara `class="boton-primario"` y `portal.css` no define ese selector: define `.btn`, `.btn-primary`, `.btn-ghost`, `.btn-in` y `.btn-out`. El botón de la corrección de RRHH cae en el estilo nativo del navegador y pierde el `min-height: 40px` que SS-U-15 declara y el color de marca que CON-019 hace obligatorio. Es la misma clase de defecto que F2 cerró para el resto de las vistas, sobrevivida en una sola página.
+
+##### Observaciones
+
+**El defecto cerrado `F12` tenía un gemelo, y esta pasada lo busca y no lo encuentra.** La escalada que CR #4 cerró por la cabecera reapareció por la audiencia del token; se ha comprobado que no queda una tercera vía: el nivel se deriva únicamente del claim de grupos del principal validado, la comparación del nombre de grupo es `Ordinal` y el fixture de variantes de capitalización, espacios y un carácter de más no eleva el nivel.
+
+**La rama de la entrega que más riesgo corre no es la que más prueba tiene.** Los siete módulos de dominio tienen prueba de caja negra y de caja blanca por separado; el punto donde el mecanismo se convierte en algo que un empleado usa —el `fetch` de la página contra su manejador— no tenía ninguna, y es exactamente donde F14 aparece. No es una falta de cobertura por volumen: es una costura elegida al revés, y conviene que la iteración siguiente la cubra como propiedad y no como caso.
+
+**El hallazgo `Implementation Model#F1` de la lente técnica no se toca desde aquí.** Sigue abierto, es de otra lente, y mientras conste en `CHANGES_REQUESTED` esta no aprueba por encima de él: las dos lentes revisan bajo una sola identidad de SCM y el último veredicto gana. El veredicto que se emite restablece los bloqueantes propios y no borra los ajenos.
+
 ## Resolutions and Actions
 ### Reviewer lens
 <!-- review: Elaboration I2 -->
