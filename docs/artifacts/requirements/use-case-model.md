@@ -1099,6 +1099,8 @@ Los flujos con pantalla de los diez casos de uso, dibujados en el orden en que e
 
 **Por qué aquí y no en un User-Interface Prototype.** El disparador §5.2 de ese artefacto no se cumple —el diseño a medida ya tiene autoridad sobre la capa visual y ningún riesgo declarado es de UI— y su producción está declarada omitida. Estos storyboards son la referencia de interacción que el Implementer construye y el Tester verifica; no son una propuesta de diseño visual.
 
+**Lo que estos diagramas añaden a las especificaciones de arriba.** Un flujo de UC dice qué hace el sistema; un storyboard dice **qué ve el actor en cada momento y qué transiciones existen entre esos estados**. La diferencia no es cosmética: es donde aparecen los estados que ningún flujo de caso de uso nombra —el vacío por falta de red frente al vacío por falta de resultados, el reintento en curso, la jornada ya cerrada, la noticia sin banner— y son los que el actor lee mal cuando no existen.
+
 | Storyboard | Casos de uso | Pantalla del diseño a medida | Criterio que expone |
 |---|---|---|---|
 | SB-01 Tarjeta de fichaje | UC-001 | `#clocking` | AC-001, AC-005 |
