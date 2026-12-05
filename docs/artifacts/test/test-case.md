@@ -102,6 +102,102 @@ end note
 
 **Las dieciséis `CON-NNN` restantes no son materia de escenario.** Fijan tecnología, hosting, compatibilidad de navegador, idioma, o una frontera operativa que se verifica por configuración del entorno —`CON-008` la CI, `CON-020` la copia de seguridad, `CON-015` el gate humano—. Ninguna se cuenta como cubierta por un caso ni se reclama como hueco.
 
+### La falla que cada caso busca, y las que no se ven en pantalla
+
+El criterio de este catálogo es que un caso de prueba se diseña contra una falla concreta, no contra la confirmación de que el camino feliz funciona. Nueve de las de abajo son silenciosas: el sistema parece correcto en todas y el defecto solo aparece contando filas, comparando dos instantes, leyendo la configuración del validador, leyendo dos pantallas juntas o mirando el código HTTP que devuelve el manejador.
+
+```plantuml
+@startuml
+title Cobertura adversarial - las fallas silenciosas que este catalogo existe para demostrar
+
+hide empty members
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+skinparam classBackgroundColor #F5F5F5
+
+package "Fallas que no se ven en pantalla" {
+  class "Una marca duplicada no se ve" as S1 <<silencio>>
+  class "Una hora de reconexion parece\nuna hora valida" as S2 <<silencio>>
+  class "Un hueco por techo agotado parece\nun dia sin fichar" as S3 <<silencio>>
+  class "Un directorio vacio y un AD caido\nse ven igual" as S4 <<silencio>>
+  class "Un registro de auditoria de mas\nno rompe ninguna pantalla" as S5 <<silencio>>
+  class "Un token ajeno se acepta:\nnadie mira la audiencia" as S6 <<silencio>>
+  class "PORTAL-RRHH y portal-rrhh\ndan el mismo nivel" as S7 <<silencio>>
+  class "Un atributo mal nombrado pierde\nal companero y el directorio\nparece correcto" as S8 <<silencio>>
+  class "El reintento repite un 400 durante\ncinco minutos y el empleado lee\nlo que CON-022 reserva a la red" as S9 <<silencio>>
+}
+
+package "Casos que las demuestran, y su veredicto hoy" {
+  class "TC-005 mismo POST repetido,\nuna sola marca - Pass" as C1
+  class "TC-004 reloj desviado,\nsello del clic conservado - Pass" as C2
+  class "TC-007 corte de mas de 5 min,\nninguna marca inventada - Pass" as C3
+  class "TC-016 AD sin respuesta contra\nTC-018 sin coincidencias" as C4
+  class "TC-009 el fichaje no escribe rastro\ncontra TC-027 la categoria si" as C5
+  class "TC-065 token valido de OTRO\ncliente del realm - Pass" as C6
+  class "TC-060 claim que se parece\nal de RRHH - Pass" as C7
+  class "TC-066 atributo ausente devuelto\nvacio y la persona no se pierde - Pass" as C8
+  class "TC-067 el POST contra su manejador\nreal - Fail, Issue #15" as C9
+}
+
+package "Y las que si se ven, pero se confirman por error" {
+  class "TC-023 rastro que falla sin\nrevertir la marca - Pass" as D1
+  class "TC-047 dos marcas de la hora\nrepetida de octubre - Pass" as D2
+  class "TC-019 nada cacheado en el cliente\nBlocked" as D3
+  class "TC-026 operacion de RRHH desde\nnivel de empleado - Pass" as D4
+  class "TC-058 atomicidad en las\ncuatro rutas restantes - Disenado" as D5
+  class "TC-025 correccion sobre quien\nno existe en AD - Pass desde\nque CR #11 se ejecuto" as D6
+}
+
+S1 --> C1
+S2 --> C2
+S3 --> C3
+S4 --> C4
+S5 --> C5
+S6 --> C6
+S7 --> C7
+S8 --> C8
+S9 --> C9
+
+D1 --> S1 : atomicidad
+D2 --> S2 : ambiguedad
+D3 --> S4 : cache que disfraza
+D4 --> S5 : privilegio
+D5 --> S1 : la mitad que faltaba
+D6 --> S5 : un rastro sobre nadie
+
+note bottom of C4
+  Este par es una sola prueba en dos casos: si los dos
+  estados comparten texto o apariencia, el actor lee
+  «no hay companeros» cuando lo que ocurre es que AD
+  no responde (SS-U-13).
+end note
+
+note bottom of C6
+  ValidateAudience es true con el client id del cliente
+  y AudienciaDelTokenTests exige las tres comprobaciones.
+end note
+
+note bottom of C8
+  El atributo entra por INT-011 con el nombre crudo,
+  que es el escalon donde R001 se manifiesta.
+end note
+
+note bottom of D6
+  La comprobacion de existencia ocurre antes de abrir
+  la unidad de trabajo y la prueba exige vacias las tres
+  colecciones. Sigue siendo una falla que no se ve en
+  pantalla, y por eso el caso conserva su sitio como
+  regresion aunque hoy pase.
+end note
+@enduml
+```
+
+**Cuatro de las nueve se confirman por error y son las que más cuesta ver.** `TC-026` y `TC-051` pasan comprobando que el dominio rechaza un nivel de empleado inyectado por la prueba: verifican que el guardián funciona, no que el nivel se haya obtenido legítimamente — eso lo miran `TC-057`, `TC-060` y `TC-065`. `TC-025` pasaba por error mientras escribía un rastro sobre una persona inexistente; desde que `CR #11` se ejecutó, el rechazo ocurre antes de la transacción y el caso comprueba las tres colecciones vacías. `TC-067` es el cuarto y el único que sigue fallando: la pantalla del empleado se ve igual antes y después del 400, y solo el código HTTP y el recuento de marcas lo distinguen.
+
+**La novena falla silenciosa la descubrió un defecto observado, no una lista de ideas.** La cobertura se enumeraba por rama de caso de uso y por regla de la especificación; una costura entre dos capas no es ninguna de las dos cosas, de modo que quedó fuera de la enumeración y la suite pudo estar en verde con el defecto dentro. El criterio de enumeración está abajo, corregido.
+
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
