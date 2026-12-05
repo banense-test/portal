@@ -888,13 +888,15 @@ end note
 
 ### Reglas de dependencia
 
-1. **Ningún subsistema depende de COMP-001.** La capa visual es la única que conoce a los demás; ninguno la conoce a ella. Es lo que permite cambiar el diseño a medida sin tocar una regla.
-2. **Todo acceso a la base pasa por la frontera de persistencia.** Cuatro subsistemas leen y escriben; ninguno abre una conexión por su cuenta. Sin esto, la transacción única de acción + rastro de ADR-004 no sería alcanzable.
-3. **Solo COMP-002 habla con Keycloak y solo COMP-003 habla con AD.** Son las dos únicas dependencias externas del portal, y cada una tiene un solo dueño. Es la propiedad que hace que R004 tenga un único sitio donde corregirse.
-4. **COMP-006 no depende de ningún subsistema de dominio:** recibe lo que se le pasa. Si dependiera de ellos, cada uno podría auditarse a sí mismo de una forma distinta y el molde único que ADR-004 evita reaparecería por la puerta de atrás.
-5. **Ningún subsistema depende de otro por una clase concreta.** Los límites del diagrama son interfaces. Una dependencia directa entre clases de dos subsistemas distintos es un defecto de la vista, no un atajo.
+Las reglas de esta vista se numeran **L1 a L5** y gobiernan las relaciones entre subsistemas. Las reglas de la vista de implementación se numeran **R1 a R6** y gobiernan las relaciones entre módulos y ficheros. Las dos listas se citan por su prefijo en todo el documento: una referencia a «la regla 1» sin prefijo es ambigua entre las dos y por eso no se usa.
 
-**La quinta regla dejó de ser una convención y pasó a ser compilable.** Las cinco interfaces viven en un módulo de contratos propio —`Portal.Contracts`, en la vista de implementación— que no depende de nada. Un subsistema que quiera llamar a otro importa el contrato; el compilador impide la clase concreta. Lo que en Inception era una regla que alguien tenía que recordar en revisión, en Elaboration es una frontera de compilación.
+1. **L1 — Ningún subsistema depende de COMP-001.** La capa visual es la única que conoce a los demás; ninguno la conoce a ella. Es lo que permite cambiar el diseño a medida sin tocar una regla.
+2. **L2 — Todo acceso a la base pasa por la frontera de persistencia.** Cuatro subsistemas leen y escriben; ninguno abre una conexión por su cuenta. Sin esto, la transacción única de acción + rastro de ADR-004 no sería alcanzable.
+3. **L3 — Solo COMP-002 habla con Keycloak y solo COMP-003 habla con AD.** Son las dos únicas dependencias externas del portal, y cada una tiene un solo dueño. Es la propiedad que hace que R004 tenga un único sitio donde corregirse.
+4. **L4 — COMP-006 no depende de ningún subsistema de dominio:** recibe lo que se le pasa. Si dependiera de ellos, cada uno podría auditarse a sí mismo de una forma distinta y el molde único que ADR-004 evita reaparecería por la puerta de atrás.
+5. **L5 — Ningún subsistema depende de otro por una clase concreta.** Los límites del diagrama son interfaces. Una dependencia directa entre clases de dos subsistemas distintos es un defecto de la vista, no un atajo.
+
+**L5 dejó de ser una convención y pasó a ser compilable.** Las cinco interfaces viven en un módulo de contratos propio —`Portal.Contracts`, en la vista de implementación— que no depende de nada. Un subsistema que quiera llamar a otro importa el contrato; el compilador impide la clase concreta. Lo que en Inception era una regla que alguien tenía que recordar en revisión, en Elaboration es una frontera de compilación, y R2 es la regla de implementación que la hace verificable.
 
 ### Mecanismos de arquitectura
 
