@@ -1580,32 +1580,6 @@ NFR-002 es el único requisito declarado que no se realiza desde un solo subsist
 
 **COMP-001** responde por la mitad que se puede observar: el portal es una aplicación sin estado entre peticiones, sin planificador y sin proceso en segundo plano, de modo que un reinicio del servidor de aplicaciones no tiene estado propio que perder y no altera la marca de tiempo de ninguna pulsación pendiente. **COMP-006** responde por la otra: la acción auditada y su rastro se escriben en la misma transacción, así que una caída entre las dos escrituras no puede producir una acción sin rastro ni un rastro sin acción (SS-R-08). Ni una arista ni la otra prometen un objetivo de recuperación ni un nivel de redundancia, porque NFR-002 no los declara y una cifra aquí sería inventada.
 
-### Los dos riesgos que esta iteración retira, y cómo
-
-De los diez riesgos del Risk List, esta iteración retira dos: R006 y R007. Las tablas de esta sección enumeran los diez, no un subconjunto: un cuadro de riesgo que deje fuera un registro del Risk List esconde justamente el riesgo que el lector necesita ver.
-
-| Riesgo | Qué lo retira | Dónde, verificable |
-|---|---|---|
-| R006 — un molde único de auditoría iguala los dos grupos de campos | Dos entidades distintas en la vista de datos y dos operaciones distintas en la interfaz «Auditoria»; una sola operación con campos opcionales no compila contra el rastro correcto | Vista de datos, `RegistroDeAccion` y `RegistroDeCorreccionDeFichaje`; interfaz «Auditoria» de la vista lógica |
-| R007 — la hora local repetida de octubre deja una marca ambigua | El instante se persiste como `timestamptz` y se rinde en Europe/Madrid solo al mostrar y al escribir el CSV | Vista de datos, `MarcaDeFichaje.instantePulsacion`; mecanismo «Instante sin ambigüedad» |
-
-**Los dos se retiran por decisión estructural, no por prueba empírica, y por eso no disparan el Architectural Proof-of-Concept.** Una entidad de dos columnas y un tipo de dato son propiedades que se leen en el esquema y se comprueban en revisión; ninguna necesita un prototipo ejecutable para saber si está en pie. Los dos siguen siendo del Designer en la etapa de Design Model —es él quien escribe el modelo y las migraciones—, y esta arquitectura es la que le fija lo que no puede cambiar.
-
-### Los riesgos que esta iteración NO retira, y quién los sigue
-
-Los ocho restantes del Risk List siguen vigentes, y ninguno se retira desde la arquitectura. Los dos últimos —R009 y R010— son los que esta fase ha levantado, y su inclusión importa: R009 es el único riesgo Significant cuyo disparo esta iteración ha observado de hecho, y omitirlo dejaría al lector con un cuadro en el que el riesgo que detuvo el incremento de la fase no aparece.
-
-| Riesgo | Por qué la arquitectura no lo retira | Quién lo trata, y con qué |
-|---|---|---|
-| R001 — atributos LDAP incompletos en las 3 oficinas | La arquitectura solo garantiza que el hueco se muestre vacío y que la entrada no se oculte (SS-U-08); la cobertura real de AD no la controla el equipo | El Implementer, contra el directorio de prueba con puesto y extensión vacíos desde la primera ejecución (CON-014, SS-S-06) |
-| R002 — adopción del fichaje digital | La arquitectura no gobierna la conducta de 200 personas | El Test Manager, con el escenario de primer uso sin instrucción (SS-U-10); la comunicación es de STK-001 |
-| R003 — cola del gate humano de validación | Es el reloj de una validación humana antes de que cierre Elaboration | El Project Manager, con el techo de 14 días del Risk List; la contingencia es otra iteración |
-| R004 — divergencia entre el sustituto y el AD real | La arquitectura reduce el coste de la divergencia a un cambio de configuración en un punto por frontera —`Ldap:AttributeMap` y `Oidc:*`—; no puede impedir que exista | El Implementer, con los valores de configuración de la vista de despliegue; la validación de CON-015 lo detecta |
-| R005 — reloj de puesto desviado | El instante se sella en el clic y el reintento lo conserva; el desvío es del puesto | El Test Manager, con el escenario de reloj desviado; la contingencia es UC-009 con su rastro |
-| R008 — controles del diseño sin FR declarado | La arquitectura garantiza que un control del diseño no obligue a un subsistema de dominio a depender de la capa visual; qué control trae el diseño lo dice el fichero | El User Interface Designer, que ya registró el cuarto control del directorio en el Use-Case Model |
-| R009 — el arnés de prueba no está en pie | La arquitectura no levanta un arnés y no puede: no es un mecanismo cuya forma haya que decidir, es infraestructura de prueba contra los sustitutos que CON-014 declara. Su disparo ya se cumplió en esta fase y el criterio del prototipo ejecutable depende de él | El Integrator y el Tester: proyecto de prueba que la CI ejecute, emisor OIDC de prueba y directorio de prueba con huecos, antes de que el Tester intente nada |
-| R010 — la superficie del Design Model y la lectura cruzada | Es un riesgo de práctica de lectura sobre un documento de otro rol. La arquitectura aporta una propiedad verificable —ninguna arista de traza del SAD queda en sospecha al cerrar la fase— y un dueño único por elemento | El Designer, aplicando la comprobación previa a persistir que el Development Case fija |
-
 ### Los dos riesgos que esta fase retira, y cómo
 
 De los doce riesgos del Risk List, esta fase retira dos: R006 y R007. Las dos tablas que siguen enumeran **los doce del registro, R001 a R012**, y no un subconjunto: un cuadro de riesgo que deje fuera un registro del Risk List esconde justamente el riesgo que el lector necesita ver.
@@ -1633,4 +1607,8 @@ Ninguno de los diez se retira desde la arquitectura, y cada uno tiene dueño y m
 | R010 — la superficie del Design Model y la lectura cruzada | Es un riesgo de práctica de lectura sobre un documento de otro rol. La arquitectura aporta una propiedad verificable —ninguna arista de traza del SAD en sospecha al cerrar la fase— y un dueño único por elemento | El Designer, aplicando la comprobación previa a persistir que el Development Case fija |
 | R011 — una clave del ledger sin ítem de plan | Es cobertura del plan fino y su causa no está en ninguna decisión de arquitectura. La arquitectura aporta lo que la hace verificable: cada decisión de este documento tiene clave de traza y un solo dueño | El Project Manager, con un ítem de plan por clave abierta y una condición de salida que se comprueba consultando el grafo |
 | R012 — una arista declarada en la tabla y no en el grafo | Mide una diferencia entre un documento y el grafo. La arquitectura deja escritas las seis etiquetas de componente y sus aristas, de modo que lo que el grafo debe devolver consta aquí antes de que nadie lo consulte | El System Analyst, registrando la arista en lugar de satisfacerse con la fila de la tabla |
+
+### Condición de cierre de esta sección
+
+Toda tabla de riesgo de este documento se recompone contra el Risk List persistido antes de publicarse, nunca de memoria: **el número de filas de la tabla de retirados más el de la tabla de vigentes coincide con el número de fichas del registro**, y cada fila nombra un riesgo que el registro declara. Una tabla derivada que enumere o cuente elementos de un registro ajeno se recompone contra ese registro cada vez que el registro cambia, y el documento se reescribe en el sitio en lugar de añadir una segunda versión al lado de la primera.
 
