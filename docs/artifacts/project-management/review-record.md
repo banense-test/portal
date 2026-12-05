@@ -1598,7 +1598,7 @@ Las acciones de cierre de esta lente, en orden, con dueño y condición de cierr
 
 <!-- review: Elaboration I3 -->
 
-**Disposición de esta lente: NO CONFORME para la puerta de LCA.** Seis Major abiertos, tres Minor, ninguno Critical. El hito no se sanciona desde esta lente, y la razón no está en la cuenta de hallazgos: está en que el criterio que define Elaboration —la arquitectura ejecutándose y sosteniendo los casos de uso significativos— no tiene todavía un hecho que lo sostenga. Tres iteraciones han producido corrección de artefactos y ninguna ha producido la ejecución.
+**Disposición de esta lente: NO CONFORME para la puerta de LCA.** Cuatro Major propios y dos Minor propios abiertos, ninguno Critical. El hito no se sanciona desde esta lente, y la razón no está en la cuenta de hallazgos: está en que el criterio que define Elaboration —la arquitectura ejecutándose y sosteniendo los casos de uso significativos— no tiene todavía un hecho que lo sostenga. Tres iteraciones han producido corrección de artefactos y ninguna ha producido la ejecución.
 
 ```plantuml
 @startuml
@@ -1612,7 +1612,7 @@ skinparam noteBackgroundColor #FFFBE6
 state "Revision de los doce artefactos\ny del estado del SCM" as Revision
 state "Conciliacion del ledger propio\n7 abiertas: 4 cerradas, 3 persisten" as Recon
 state "Deteccion\n3 defectos nuevos" as Deteccion
-state "Veredicto de la lente\n9 abiertos: 6 Major y 3 Minor" as Veredicto
+state "Veredicto de la lente\n6 abiertos: 4 Major y 2 Minor" as Veredicto
 state "NO CONFORME\nel criterio de la fase no tiene hecho" as NoConf
 state "PR #1\nCHANGES_REQUESTED restablecido" as PR
 
@@ -1627,7 +1627,7 @@ PR --> [*]
 note right of NoConf
   Cuatro condiciones fallan a la vez y cada
   una basta: cero escenarios de producto
-  ejercidos, tres Major de contrato en pie,
+  ejercidos, los Major de contrato en pie,
   una CR priority:high sin item, y el
   incremento sin fusion en la rama que se
   construye.
@@ -1646,18 +1646,20 @@ end note
 
 | Artefacto | Veredicto de esta lente | Lo que lo sostiene |
 |---|---|---|
-| Use-Case Model | **Rechazado con cambios** | Un Major: diecisiete aristas `Realizes` en sospecha, cuatro familias, ninguna cubierta por la tabla de trazabilidad del documento |
-| Design Model | **Rechazado con cambios** | Un Major: `INT-003` nombra `Noticia` de `Portal.News` desde la hoja del grafo. Las dos claves de la pasada anterior están cerradas y verificadas |
-| Iteration Plan | **Rechazado con cambios** | Un Major: la CR #15 y dos claves de esta pasada sin fila, sobre un recuento que no coincide con sus filas. `#F3` cerrada |
-| Implementation Model | **Rechazado con cambios** | Tres Major: el incremento sin integrar y sin prueba ejecutada, el POST del fichaje que muere en la antifalsificación, y UC-010 contra el criterio E13. Un Minor de hoja de estilo |
-| Software Architecture Document | **Aprobado con cambios** | Un Minor: dos tablas de riesgo vigentes consecutivas. El contenido de decisión está completo y `#F7` se corrige en el turno de su dueño |
-| Change Request | **Aprobado con cambios** | Un Minor: dos bloques de cierre consecutivos, de siete y de ocho CR. La tabla de trabajo y su frontera con el ledger de hallazgos están bien |
+| Use-Case Model | **Rechazado con cambios** | Un Major propio: diecisiete aristas `Realizes` en sospecha, cuatro familias, ninguna cubierta por la tabla de trazabilidad del documento |
+| Design Model | **Rechazado con cambios** | Un Major propio: `INT-003` nombra `Noticia` de `Portal.News` desde la hoja del grafo. Las dos claves de la pasada anterior están cerradas y verificadas |
+| Iteration Plan | **Rechazado con cambios** | Un Major propio: la CR #15 y dos claves de esta pasada sin fila, sobre un recuento que no coincide con sus filas. `#F3` cerrada |
+| Implementation Model | **Rechazado con cambios** | Un Major propio: el incremento sin integrar y sin prueba ejecutada. La lente de código mantiene además tres claves sobre el mismo artefacto, y dos de ellas son condición de esta |
+| Software Architecture Document | **Aprobado con cambios** | Un Minor propio: dos tablas de riesgo vigentes consecutivas. El contenido de decisión está completo y `#F7` se corrige en el turno de su dueño |
+| Change Request | **Aprobado con cambios** | Un Minor propio: dos bloques de cierre consecutivos, de siete y de ocho CR. La tabla de trabajo y su frontera con el ledger de hallazgos están bien |
 | Vision | **Aprobado** | `#F1` cerrada en esta pasada; sin defecto pendiente de esta lente |
 | Supplementary Specification | **Aprobado** | Sin defecto de esta lente: nueve categorías FURPS+ y toda ausencia declarada |
 | Risk List | **Aprobado** | Sin defecto de esta lente: banda como producto, disparo observado anotado, trece fichas |
 | Test Case | **Aprobado** | Sin defecto de esta lente: los cinco criterios de aceptación con arista `Tests` |
 | Test Evaluation Summary | **Aprobado con cambios** | Sin defecto de esta lente, y su veredicto de bloqueo es correcto: declara la ausencia en lugar de rellenarla |
 | Development Case | **Aprobado** | Sin defecto de esta lente: seis disparadores reevaluados contra los artefactos persistidos |
+
+Ningún artefacto del inventario queda sin veredicto y ninguno se aprueba por omisión: los seis artefactos limpios constan con la declaración de que esta lente no les encuentra defecto, que es distinto de no haberlos leído.
 
 #### Lo que falta para que esta lente diga conforme
 
@@ -1666,7 +1668,7 @@ La lista es corta y no toca una línea de alcance declarado. Lo que la separa de
 | # | Acción | Dueño | Condición de cierre |
 |---|---|---|---|
 | 1 | Decidir la frontera de `INT-003` en el SAD y bajarla al Design Model, con ítem en el plan fino | Software Architect · Designer · Project Manager | La hoja del grafo no nombra ningún tipo de dominio; `NoticiasPageModel` no nombra `Portal.News`; E7 verificable sobre el grafo |
-| 2 | Añadir al plan la CR #15, `Implementation Model#F14` y `#F15`, y sustituir el recuento por la propiedad contada contra los dos registros | Project Manager | Ninguna clave del Review Record ni CR abierta sin fila en «Atiende», contadas en el momento de persistir |
+| 2 | Añadir al plan la CR #15 y las claves de código de esta pasada, y sustituir el recuento por la propiedad contada contra los dos registros | Project Manager | Ninguna clave del Review Record ni CR abierta sin fila en «Atiende», contadas en el momento de persistir |
 | 3 | Enviar el testigo de antifalsificación en el POST del fichaje y probar el manejador real con y sin él | Implementer | 200 y una marca con testigo; 400 y ninguna sin él; la prueba en la CI |
 | 4 | Un solo enunciado sobre UC-010: retirarlo de la entrega o exceptuarlo en E13 y en la tabla de Construction | Code Reviewer · Project Manager | E13 y el árbol dicen lo mismo |
 | 5 | Alinear el flujo de CI de `iteration/E1` con la versión corregida de `main` y fusionar PR #1 con la CI ejecutada sobre el árbol que contiene el trabajo | Integrator | La rama de integración registra una ejecución cuya prueba se ha ejecutado de verdad |
@@ -1678,7 +1680,7 @@ La lista es corta y no toca una línea de alcance declarado. Lo que la separa de
 
 #### Por qué este hito no se sanciona aunque el ledger se cierre
 
-Cerrar los nueve defectos es necesario y no es suficiente. El criterio que define Elaboration no se cumple porque el hecho no existe: cero escenarios de producto ejercidos en tres iteraciones, y el artefacto que debía informarlos declara el bloqueo con su causa medida. Un hito declarado con la prueba bloqueada por tercera vez sería el defecto que esta lente existe para impedir, y por eso la sanción se retiene aquí y no se difiere a la lectura del ledger. **Si la prueba vuelve a no ejecutarse, el remedio sigue siendo otra iteración y nunca un hito declarado con la prueba bloqueada.**
+Cerrar los defectos es necesario y no es suficiente. El criterio que define Elaboration no se cumple porque el hecho no existe: cero escenarios de producto ejercidos en tres iteraciones, y el artefacto que debía informarlos declara el bloqueo con su causa medida. Un hito declarado con la prueba bloqueada por tercera vez sería el defecto que esta lente existe para impedir, y por eso la sanción se retiene aquí y no se difiere a la lectura del ledger. **Si la prueba vuelve a no ejecutarse, el remedio sigue siendo otra iteración y nunca un hito declarado con la prueba bloqueada.**
 
 #### Veredicto emitido al pull request
 
