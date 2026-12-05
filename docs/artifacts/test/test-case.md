@@ -16,13 +16,13 @@
 
 **No verifica** el producto terminado. De los cinco criterios de aceptación, ninguno se ha ejercido por completo. El veredicto del criterio es del Test Evaluation Summary.
 
-**No declara cobertura ejecutada.** De los 68 casos, 32 tienen veredicto —31 Pass y 1 Fail— y los otros 36 están Blocked o diseñados. La tasa sobre los 32 ejecutados —31 de 32— dice cuántas de las fallas que el catálogo persigue se observaron ausentes en los casos que se pudieron correr, y nada sobre el producto. Dos de esos treinta y uno Pass se sostienen en contrato y no en escenario, y se declaran.
+**No declara cobertura ejecutada.** De los 69 casos, 33 tienen veredicto —31 Pass y 2 Fail— y los otros 36 están Blocked o diseñados. La tasa sobre los 33 ejecutados —31 de 33— dice cuántas de las fallas que el catálogo persigue se observaron ausentes en los casos que se pudieron correr, y nada sobre el producto. Dos de esos treinta y uno Pass se sostienen en contrato y no en escenario, y se declaran.
 
 **No fija umbrales nuevos.** Los cuatro umbrales que usa —3 s de carga, 1 s de fichar, 10 s de localizar el dato y el techo de 5 minutos— son los que declaran NFR-001, AC-003 y CON-022.
 
 **No confunde una suite verde con un canal cerrado.** `TC-067` atraviesa la costura entre la página de fichaje y su manejador, que ningún otro caso toca: la suite está en verde porque prueba un enviador inyectado y no el que existe en producción. Cuatro fixtures siguen sin construir —`DIR-07`, `CSV-01`, `NEWS-01` y `NEWS-50` tienen caso escrito y esperan su dato—; `DIR-08` ya está construido y lo consume `TC-066`.
 
-**No cuenta como cubierta una idea cuyo caso no existe, ni una costura que ninguna idea enumeraba.** La cobertura se enumeraba por rama de caso de uso y por regla de la especificación, de modo que una costura entre dos capas no aparecía en ninguna de las dos listas. El criterio de enumeración está corregido abajo.
+**No cuenta como cubierta una idea cuyo caso no existe, ni una costura que ninguna idea enumeraba.** La cobertura se enumeraba por rama de caso de uso y por regla de la especificación, de modo que una costura entre dos capas no aparecía en ninguna de las dos listas. Las fuentes de enumeración están abajo.
 
 ### Coverage Gaps
 
