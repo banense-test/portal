@@ -317,7 +317,7 @@ end note
 
 ### Rango de riesgo de cada grupo de ideas
 
-Dieciocho grupos, ordenados por exposición descendente y sin saltos de orden. La columna «Aterriza en» nombra el `TC-NNN` que ejerce el requisito de destino.
+Diecinueve grupos, ordenados por exposición descendente y sin saltos de orden. La columna «Aterriza en» nombra el `TC-NNN` que ejerce el requisito de destino.
 
 | Rango | Grupo de ideas | P | I | Exp. | Aterriza en | Falla silenciosa que persigue |
 |---|---|---|---|---|---|---|
@@ -335,10 +335,11 @@ Dieciocho grupos, ordenados por exposición descendente y sin saltos de orden. L
 | 11 | La ventana del mes y la hora repetida de octubre | 3 | 3 | 9 | TC-044, TC-045, TC-047 | Una ventana calculada en UTC pierde la última hora del mes |
 | 12 | Un clic es un acto: ni se pierde ni se duplica | 3 | 3 | 9 | TC-005, TC-011 | Dos clics se leen como uno, o uno como dos |
 | 13 | Un solo banner, y su ausencia es un estado legítimo | 3 | 3 | 9 | TC-032, TC-034, TC-038, TC-041, TC-062 | Dos noticias marcadas a la vez, o el banner promocionando la siguiente sin que RRHH la marcara |
-| 14 | La validación rechaza lo vacío y no inventa límites | 3 | 2 | 6 | TC-035, TC-039 | Un límite de longitud que nadie declaró rechaza el comunicado largo de RRHH |
-| 15 | La categoría admite vacío y no es un permiso | 2 | 3 | 6 | TC-049, TC-050, TC-051 | Una regla que lea la categoría para decidir algo pasa todos los demás casos |
-| 16 | La capa visual implementa el diseño y sus cuatro propiedades | 3 | 2 | 6 | TC-054 | El portal funciona y no se reconoce el diseño obligatorio |
-| 17 | Un mes sin marcas es un resultado y no un error | 2 | 2 | 4 | TC-045 | Un CSV sin filas se rinde como fallo de la exportación |
+| 14 | La vista declara una clase que la hoja no define, y la propiedad que esa regla lleva se pierde | 3 | 2 | 6 | **TC-069** | El control cae en el estilo nativo del navegador: el portal funciona y pierde el mínimo de 40 px o el color de marca que CON-019 y SS-U-15 exigen, y no hay error que lo delate |
+| 15 | La validación rechaza lo vacío y no inventa límites | 3 | 2 | 6 | TC-035, TC-039 | Un límite de longitud que nadie declaró rechaza el comunicado largo de RRHH |
+| 16 | La categoría admite vacío y no es un permiso | 2 | 3 | 6 | TC-049, TC-050, TC-051 | Una regla que lea la categoría para decidir algo pasa todos los demás casos |
+| 17 | La capa visual implementa el diseño y sus cuatro propiedades | 3 | 2 | 6 | TC-054, TC-069 | El portal funciona y no se reconoce el diseño obligatorio |
+| 18 | Un mes sin marcas es un resultado y no un error | 2 | 2 | 4 | TC-045 | Un CSV sin filas se rinde como fallo de la exportación |
 
 **El grupo 1 no baja de rango por tener las tres defensas corregidas.** Su exposición no cambia: lo que cambia es cuántas defensas lo cubren, y hoy son tres de tres, cada una con prueba propia. Bajar el rango porque hoy pasa sería confundir la exposición con el veredicto.
 
@@ -433,7 +434,7 @@ end note
 
 Una idea de prueba se enuncia contra la falla que intenta demostrar; una idea sin falla nombrada es una confirmación y no se enumera. Las ideas se ordenan por riesgo = probabilidad de fallo × impacto sobre el valor de un stakeholder concreto, y el rango que llevan es el orden en que se ejecutarían si el presupuesto de prueba no alcanzara para todas.
 
-**Tres fuentes de ideas, y la tercera faltaba.** Las dos primeras son por rama de caso de uso y por regla de la especificación. La tercera: **por cada página que envía algo al servidor, un caso que atraviese su manejador real**. `TC-067` es su primer caso y nació fallando, lo que dice que la fuente faltaba. Una cobertura enumerada solo sobre requisitos no ve una costura de integración, porque una costura no es un requisito: es la junta entre dos piezas que cada una cumple el suyo.
+**Cuatro fuentes de ideas, y las dos últimas aparecieron fallando.** Las dos primeras son por rama de caso de uso y por regla de la especificación. La tercera: **por cada página que envía algo al servidor, un caso que atraviese su manejador real** —`TC-067` es su primer caso y nació en rojo—. La cuarta: **por cada valor de clase que una vista declara, el selector que debe resolverlo** —`TC-069` es su primer caso y también nació en rojo—. Una cobertura enumerada solo sobre requisitos no ve una junta entre dos piezas que cada una cumple lo suyo, porque una junta no es un requisito.
 
 **Quién valora cada dimensión.** STK-004 (200 empleados) valora que el fichaje no le cueste un segundo más de lo que cuesta hoy y que su marca no se pierda; STK-001 (RRHH) valora que el rastro de lo que publicó y corrigió sea íntegro y que una errata no la obligue a republicar; STK-003 (Infraestructura) valora que nada le pida modificar AD.
 
@@ -456,6 +457,12 @@ partition "Enumerar" {
     Fuente anadida al verse que la suite estaba
     en verde con la costura sin probar. TC-067
     nace de aqui y nace fallando.
+  end note
+  :Por cada clase que una vista declara: el\nselector que debe resolverla en la hoja;
+  note right
+    Segunda vez que una junta falta a la lista.
+    TC-069 nace de aqui y nace fallando: la vista
+    se ve, el estilo no llega.
   end note
   :Enunciar la falla concreta que la idea\nintenta demostrar;
   if (la idea no nombra una falla plausible?) then (si)
@@ -488,7 +495,7 @@ partition "Enriquecer" {
 partition "Revisar" {
   :Comprobar contra el grafo que todo UC-NNN,\nNFR-NNN, CON-NNN y AC-NNN con comportamiento\nobservable tiene al menos un caso;
   :Comprobar que ninguna idea de riesgo alto\no medio queda sin caso ni sin fila en\nCoverage Gaps;
-  :Comprobar que cada pagina que envia atraviesa\nsu manejador en algun caso;
+  :Comprobar que cada pagina que envia atraviesa\nsu manejador y que cada clase de vista resuelve;
 }
 :Persistir Document Control, Test Scope,\nTest Case Catalog, Test Data, Traceability;
 stop
