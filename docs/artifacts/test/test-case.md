@@ -204,6 +204,68 @@ end note
 
 **Los dobles no sustituyen al validador.** El emisor OIDC de prueba emite tokens de verdad y el manejador los valida de verdad; lo único sustituido es la autoridad. Es la frontera que ADR-007 traza, y por eso `TC-057`, `TC-060` y `TC-065` pueden pasar sin ninguna clase que «haga de usuario».
 
+### Lo que esta cobertura hereda del grafo
+
+**Las aristas `Tests` de este documento sostienen el mapeo de cada idea a su caso.** Las 69 filas de `## Traceability` son la lista, y cada fila se comprueba contra el grafo antes de persistirse: una fila que declare un destino que el grafo no registra es una discrepancia y se corrige, no se anota.
+
+```plantuml
+@startuml
+title Cadena de la proyeccion del directorio - los tres escalones, y cual ejerce cada caso
+
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Alcanzado desde un fichero de prueba" {
+  class "CLS-016 ServicioDeDirectorio\nTC-016 TC-020 TC-052" as S
+  class "CLS-017 ProyectorDeFichas\nTC-017 construye el hueco de puesto\ny de extension en el campo" as P
+  class "CLS-018 MapaDeAtributosDeAd\nTC-066 TC-068" as M
+  class "CLS-019 ClienteLdapDeAtributos\nTC-066" as C
+  class "CLS-020 ConfiguracionDeLdap\nTC-068" as G
+}
+
+class "CON-006 la lectura es de AD por LDAP\nR001 atributos no rellenos en las 3 oficinas" as R
+class "TC-066 entra con el nombre de atributo\ncrudo, que es donde el hueco se produce" as T
+
+S --> P
+C --> M : el atributo crudo entra aqui
+M --> P : el campo de la ficha sale de aqui
+G --> C
+R --> C
+T --> C
+
+note right of M
+  Una tabla de nombres equivocada, o un
+  atributo ausente que el adaptador descarta
+  en vez de devolver vacio, produce un
+  directorio con huecos. TC-017 no lo ve
+  porque el sustituto ya le entrega el campo
+  con el nombre que espera; TC-066 si.
+end note
+
+note bottom of C
+  DirectorioLdapTests ejerce el escapado del
+  filtro, los siete atributos pedidos y el
+  atributo ausente devuelto ausente. La
+  separacion de FiltroLdap y MapeoDeEntradas
+  del protocolo es lo que lo hace observable
+  sin red real.
+end note
+@enduml
+```
+
+**`TC-017` construye el hueco, pero un escalón después de donde se produce, y por eso no bastaba.** El sustituto le entrega a `CLS-017` un objeto que ya tiene la forma que la proyección espera; el atributo ausente o mal nombrado se pierde antes, en `CLS-018` y `CLS-019`. `TC-066` entra por `INT-011` con el atributo tal como llega del directorio, y es el único caso que atraviesa los dos.
+
+**`TC-068` alcanza los dos extremos de la cadena sin ejercer una lectura.** Comprueba que el mapa de atributos y la configuración de LDAP son obligatorios y que un valor ausente detiene el arranque nombrando la clave: es la divisoria entre configuración y código que `CON-014` exige y la mitigación de `R004`, y su evidencia es de arranque, no de escenario.
+
+**Las aristas `Realizes` de `UC-NNN` a `COMP-NNN` son del System Analyst y no son mías.** No las toco. Lo que sí hago es decir qué efecto tienen sobre esta prueba: si `COMP-004` deja de realizar `UC-001`, el caso que lo ejercita conserva su arista `Tests` y pierde su punto de observación.
+
+**`TC-067` no depende de ninguna arista del grafo de componentes y depende de una que el grafo no modela: la página y su manejador.** Esa junta no es un `COMP-NNN` ni un `INT-NNN` de los que el Design Model declara entre módulos; es la frontera que Razor Pages traza dentro de `COMP-001`.
+
+**`TC-069` tampoco depende de una arista de componente, y su junta es la de la vista con su hoja.** No hay `INT-NNN` entre un `.cshtml` y `portal.css`: el enlace es un nombre de clase que solo resuelve si la hoja lo define, y nada en el grafo de diseño lo modela. Es la segunda junta que el grafo no alcanza, y por eso las dos aparecieron fallando en la misma iteración.
+
 ## Test Case Catalog
 **El catálogo tiene 69 casos.** 31 con veredicto Pass, 2 con veredicto Fail, 30 Blocked y 6 diseñados sin veredicto. Las cuatro cifras cuadran con la tabla de veredictos de `## Test Scope` y con `## Document Control`.
 
