@@ -1190,23 +1190,6 @@ end note
 @enduml
 ```
 
-### La regla 1 en el árbol, fichero por fichero
-
-R1 no se cumple por declaración: se comprueba leyendo qué nombres usa cada fichero de `Portal.Web`. Este es el resultado de esa lectura sobre el árbol de `feature/E1-R005`.
-
-| Fichero de `Portal.Web` | Nombra un tipo de otro módulo | Estado frente a R1 |
-|---|---|---|
-| `Program.cs` | Sí, y es la excepción declarada de ADR-001: registra las implementaciones en el contenedor | Es la excepción, y no un incumplimiento |
-| `Pages/Fichajes.cshtml.cs` | **Sí: `ValidadorDeSecuencia` y `CalculadoraDePeriodo`, de `Portal.Clockings`, y la propiedad `Dia : DiaDeFichaje`** | **Incumple R1.** Es el fichero que `Implementation Model#F11` nombra. Se corrige cuando `INT-002` cambie de forma según ADR-008: el page model pasa a recibir `DiaPresentable` y deja de nombrar los dos tipos |
-| `Pages/Correccion.cshtml.cs`, `Pages/Directorio.cshtml.cs`, `Pages/Index.cshtml.cs` | No | Cumplen R1 |
-| `Pages/*.cshtml`, `Pages/Shared/_Layout.cshtml` | No | Cumplen R1 |
-| `ReintentoDeFichaje.cs` | No: es el script de página que sella el instante y la clave, y no conoce ningún tipo de dominio | Cumple R1 (CON-002) |
-| `ProveedorDeIdentidadDeSustituto.cs` | No declara ningún tipo: el proveedor de identidad de sustitución se retiró (ADR-007) | Se queda como está, sin código |
-
-**Una regla que ningún código puede cumplir no es una regla: es un defecto de la arquitectura.** La versión anterior de esta vista prohibía a la capa visual nombrar un tipo de dominio mientras el reparto de responsabilidad le asignaba calcular el botón de fichaje, de modo que el código natural incumplía la regla siempre y la única salida era eximir a la capa visual —lo que convierte la única frontera que el compilador impone en una convención—. La causa era del SAD y su remedio también: ADR-008 elimina la oposición por el lado correcto, cambiando lo que el contrato entrega, y la tabla «Dónde vive cada cosa» de esta misma vista deja de asignar a la página ningún cálculo de dominio.
-
-**Qué queda por hacer, y de quién es.** `Pages/Fichajes.cshtml.cs` deja de incumplir R1 cuando `INT-002` entregue `DiaPresentable`: eso es `Design Model#F2` del Designer y, detrás, el trabajo del Implementer sobre el page model. Mientras la firma de `INT-002` siga siendo la anterior, el fichero incumple y este documento lo declara en lugar de darlo por cumplido. La conversión a Europe/Madrid conserva entonces exactamente dos sitios —COMP-004 y el escritor del CSV—, que es la condición con la que R007 se retiró, y SS-U-06 se sigue cumpliendo sin reinterpretarlo: se muestra un único botón, «Fichar Entrada» o «Fichar Salida», decidido en el servidor.
-
 ### Los ocho módulos y su correspondencia con los subsistemas
 
 | Módulo | Subsistema | Qué contiene | Qué NO contiene |
@@ -1250,6 +1233,23 @@ Esta tabla es la que decide qué lado de la frontera hace cada cosa, y su criter
 | Proyectar los atributos de AD y unir la categoría del trabajador | **COMP-003** | En la página duplicaría el identificador de AD y la regla de lectura del directorio |
 
 **Por qué esta tabla existe y por qué su ausencia produjo un defecto.** Sin ella, la regla R1 y el reparto de responsabilidad podían decir cosas incompatibles sin que nadie lo notara: la página de fichaje nombraba dos tipos de `Portal.Clockings` para decidir el botón y ninguna regla le daba otra salida. Con la tabla, cada responsabilidad tiene un solo dueño y R1 es cumplible: lo que la página necesita lo recibe resuelto.
+
+### R1 en el árbol, fichero por fichero
+
+R1 no se cumple por declaración: se comprueba leyendo qué nombres usa cada fichero de `Portal.Web`. Este es el resultado de esa lectura sobre el árbol de `feature/E1-R005`.
+
+| Fichero de `Portal.Web` | Nombra un tipo de otro módulo | Estado frente a R1 |
+|---|---|---|
+| `Program.cs` | Sí, y es la excepción declarada de ADR-001: registra las implementaciones en el contenedor | Es la excepción, y no un incumplimiento |
+| `Pages/Fichajes.cshtml.cs` | **Sí: `ValidadorDeSecuencia` y `CalculadoraDePeriodo`, de `Portal.Clockings`, y la propiedad `Dia : DiaDeFichaje`** | **Incumple R1.** Es el fichero que `Implementation Model#F11` nombra. Se corrige cuando `INT-002` cambie de forma según ADR-008: el page model pasa a recibir `DiaPresentable` y deja de nombrar los dos tipos |
+| `Pages/Correccion.cshtml.cs`, `Pages/Directorio.cshtml.cs`, `Pages/Index.cshtml.cs` | No | Cumplen R1 |
+| `Pages/*.cshtml`, `Pages/Shared/_Layout.cshtml` | No | Cumplen R1 |
+| `ReintentoDeFichaje.cs` | No: es el script de página que sella el instante y la clave, y no conoce ningún tipo de dominio | Cumple R1 (CON-002) |
+| `ProveedorDeIdentidadDeSustituto.cs` | No declara ningún tipo: el proveedor de identidad de sustitución se retiró (ADR-007) | Se queda como está, sin código |
+
+**Una regla que ningún código puede cumplir no es una regla: es un defecto de la arquitectura.** La versión anterior de esta vista prohibía a la capa visual nombrar un tipo de dominio mientras el reparto de responsabilidad le asignaba calcular el botón de fichaje, de modo que el código natural incumplía la regla siempre y la única salida era eximir a la capa visual —lo que convierte la única frontera que el compilador impone en una convención—. La causa era del SAD y su remedio también: ADR-008 elimina la oposición por el lado correcto, cambiando lo que el contrato entrega, y la tabla «Dónde vive cada cosa» de esta misma vista deja de asignar a la página ningún cálculo de dominio.
+
+**Qué queda por hacer, y de quién es.** `Pages/Fichajes.cshtml.cs` deja de incumplir R1 cuando `INT-002` entregue `DiaPresentable`: eso es `Design Model#F2` del Designer y, detrás, el trabajo del Implementer sobre el page model. Mientras la firma de `INT-002` siga siendo la anterior, el fichero incumple y este documento lo declara en lugar de darlo por cumplido. La conversión a Europe/Madrid conserva entonces exactamente dos sitios —COMP-004 y el escritor del CSV—, que es la condición con la que R007 se retiró, y SS-U-06 se sigue cumpliendo sin reinterpretarlo: se muestra un único botón, «Fichar Entrada» o «Fichar Salida», decidido en el servidor.
 
 ## Data View
 Cuatro cosas se persisten y ninguna más. Todo lo que es un atributo del empleado se proyecta de AD en tiempo de lectura (CON-012). En Elaboration la vista deja de nombrar las entidades y pasa a fijar **los tipos de dato y las dos restricciones de unicidad**, que es donde R006 y R007 se retiran de verdad: un comentario en prosa no impide guardar una hora local, y un índice único sí impide dos marcas para la misma pulsación.
