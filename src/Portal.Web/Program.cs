@@ -102,13 +102,19 @@ builder.Services.AddSingleton(ZonaDeMadrid.Resolver());
 
 // ---------------------------------------------------------------------------
 // Dominios. Solo se registran: ninguna otra linea de esta capa los usa.
+//
+// INT-012 se resuelve contra el mismo servicio de directorio y no contra una
+// segunda implementacion: la pregunta «existe esta persona» y la proyeccion de
+// la ficha leen el mismo puerto LDAP y no pueden discrepar (CR #11).
 // ---------------------------------------------------------------------------
 
 builder.Services.AddSingleton(configuracionDeLdap);
 builder.Services.AddScoped<IRegistroDeAuditoria, ServicioDeAuditoria>();
-builder.Services.AddScoped<IRegistroDeFichajes, ServicioDeFichajes>();
-builder.Services.AddScoped<IDirectorioDeEmpleados, ServicioDeDirectorio>();
 builder.Services.AddScoped<IAtributosDeDirectorio, ClienteLdapDeAtributos>();
+builder.Services.AddScoped<ServicioDeDirectorio>();
+builder.Services.AddScoped<IDirectorioDeEmpleados>(sp => sp.GetRequiredService<ServicioDeDirectorio>());
+builder.Services.AddScoped<IExistenciaDeEmpleado>(sp => sp.GetRequiredService<ServicioDeDirectorio>());
+builder.Services.AddScoped<IRegistroDeFichajes, ServicioDeFichajes>();
 builder.Services.AddScoped<IGestionEditorial, ServicioEditorial>();
 
 var app = builder.Build();

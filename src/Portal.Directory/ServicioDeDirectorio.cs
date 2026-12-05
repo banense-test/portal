@@ -11,7 +11,7 @@ namespace Portal.Directory;
 /// (CON-012, ADR-002). No hay proceso de sincronizacion ni reconciliacion que
 /// escribir, y ninguna operacion escribe en AD (CON-013).
 /// </summary>
-public sealed class ServicioDeDirectorio : IDirectorioDeEmpleados
+public sealed class ServicioDeDirectorio : IDirectorioDeEmpleados, IExistenciaDeEmpleado
 {
     private readonly IUnidadDeTrabajo _unidad;
     private readonly ICategoriasDelTrabajador _categorias;
@@ -63,6 +63,18 @@ public sealed class ServicioDeDirectorio : IDirectorioDeEmpleados
     }
 
     /// <summary>
+    /// INT-012. Responde si el identificador nombra a alguien, sin proyectar ni
+    /// escribir: es la pregunta que COMP-004 hace antes de corregir un fichaje y
+    /// esta clase antes de asignar una categoria (CR #11, CR #7).
+    /// </summary>
+    public async Task<bool> ExisteAsync(IdDeAd empleado, CancellationToken ct = default)
+    {
+        var resueltos = await _atributos.LeerAsync([empleado], ct);
+
+        return resueltos.Any(a => a.Identificador == empleado);
+    }
+
+    /// <summary>
     /// UC-010. La unica escritura del portal sobre una persona, y va a la base
     /// del portal, nunca a AD (CON-012, CON-013, SS-F-11).
     ///
@@ -75,7 +87,7 @@ public sealed class ServicioDeDirectorio : IDirectorioDeEmpleados
     /// UC-010, cuyo resto de pantalla y cuyo caso de uso siguen en Construction
     /// It-1. Retirar la operacion habria dejado sin corregir lo que la CR manda
     /// corregir en esta fase.
-    /// </para>
+    /// </para>>
     ///
     /// <para>
     /// La operacion consulta el directorio ANTES de escribir: si el identificador
@@ -93,8 +105,7 @@ public sealed class ServicioDeDirectorio : IDirectorioDeEmpleados
     {
         await _sesion.ExigirNivelAsync(NivelDePermiso.Rrhh, ct);
 
-        var resueltos = await _atributos.LeerAsync([empleado], ct);
-        if (resueltos.Count == 0)
+        if (!await ExisteAsync(empleado, ct))
         {
             throw new EmpleadoNoResueltoException(empleado);
         }

@@ -15,16 +15,23 @@ public interface ISesionDeUsuario
 }
 
 /// <summary>
-/// INT-002 — COMP-004. FicharAsync recibe el instante y la clave y no los
-/// genera: es CON-021 y ADR-003 convertidos en firma, porque no hay de donde
-/// tomarlos dentro del servidor.
+/// INT-002 — COMP-004.
+///
+/// Las tres operaciones de lectura devuelven <see cref="DiaPresentable"/> y no un
+/// tipo de dominio: el dia llega con fecha, entrada, salida, estado y boton ya
+/// resueltos, de modo que la capa visual no tiene campo donde recibir un dia a
+/// medio componer y no puede derivar el boton por su cuenta (ADR-008, regla 1
+/// del SAD).
+///
+/// FicharAsync recibe el instante y la clave y no los genera: es CON-021 y ADR-003
+/// convertidos en firma, porque no hay de donde tomarlos dentro del servidor.
 ///
 /// CorregirAsync recibe un CorreccionDeFichaje, cuyo Motivo no es anulable: una
 /// correccion sin motivo no es representable.
 /// </summary>
 public interface IRegistroDeFichajes
 {
-    Task<DiaDeFichaje> EstadoDelDiaAsync(IdDeAd empleado, CancellationToken ct = default);
+    Task<DiaPresentable> EstadoDelDiaAsync(IdDeAd empleado, CancellationToken ct = default);
 
     Task<ResultadoDeFichaje> FicharAsync(
         IdDeAd empleado,
@@ -33,9 +40,9 @@ public interface IRegistroDeFichajes
         Guid clave,
         CancellationToken ct = default);
 
-    Task<IReadOnlyList<DiaDeFichaje>> MesEnCursoAsync(IdDeAd empleado, CancellationToken ct = default);
+    Task<IReadOnlyList<DiaPresentable>> MesEnCursoAsync(IdDeAd empleado, CancellationToken ct = default);
 
-    Task<IReadOnlyList<DiaDeFichaje>> HistoricoAsync(IdDeAd empleado, PeriodoMensual periodo, CancellationToken ct = default);
+    Task<IReadOnlyList<DiaPresentable>> HistoricoAsync(IdDeAd empleado, PeriodoMensual periodo, CancellationToken ct = default);
 
     Task<ResultadoDeCorreccion> CorregirAsync(IdDeAd empleado, CorreccionDeFichaje correccion, CancellationToken ct = default);
 
@@ -67,6 +74,23 @@ public interface IDirectorioDeEmpleados
     Task<ResultadoDeDirectorio> BuscarAsync(CriterioDeBusqueda criterio, CancellationToken ct = default);
 
     Task<ResultadoDeCategoria> AsignarCategoriaAsync(IdDeAd empleado, CategoriaDeTrabajador? categoria, CancellationToken ct = default);
+}
+
+/// <summary>
+/// INT-012 — la resolucion de una persona antes de escribir sobre ella.
+///
+/// Existe como contrato porque dos subsistemas tienen que comprobar la misma
+/// propiedad y ninguno puede alcanzar al otro: COMP-003 la necesita antes de
+/// asignar una categoria (CR #7) y COMP-004 antes de corregir un fichaje
+/// (CR #11). Sin este puerto, COMP-004 ganaria una arista hacia Portal.Directory
+/// y el grafo de modulos dejaria de ser el de la vista de implementacion (R5).
+///
+/// Es una PREGUNTA y no una lectura de atributos: quien la usa no proyecta la
+/// ficha, solo decide si el identificador nombra a alguien.
+/// </summary>
+public interface IExistenciaDeEmpleado
+{
+    Task<bool> ExisteAsync(IdDeAd empleado, CancellationToken ct = default);
 }
 
 /// <summary>

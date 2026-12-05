@@ -10,7 +10,7 @@
 <section class="card" aria-labelledby="titulo-fichaje">
     <div class="hd">
         <h2 id="titulo-fichaje">Hoy</h2>
-        <span class="status present"><span class="dot"></span>@Model.EstadoDelDiaTexto</span>
+        <span class="status present"><span class="dot"></span>@Model.Dia.Estado</span>
     </div>
     <div class="bd">
         @if (!string.IsNullOrEmpty(Model.Confirmacion))
@@ -26,16 +26,16 @@
             <p class="aviso" role="alert">@Model.Aviso</p>
         }
 
-        @if (Model.TipoDelBoton is { } tipo)
+        @if (Model.Dia.TipoDeBoton is { } tipo)
         {
-            @* UN boton y no dos. El texto y el color los decide el estado del dia
-               servido al renderizar (SS-U-06): si el script pudiera cambiarlo, el
-               actor tendria dos verdades sobre su propio estado. *@
+            @* UN boton y no dos. El texto y el color los decide el servidor al
+               componer el dia (SS-U-06): si el script pudiera cambiarlo, el actor
+               tendria dos verdades sobre su propio estado. *@
             <form method="post" asp-page-handler="Fichar" id="formulario-fichaje" data-tipo="@tipo">
                 <input type="hidden" name="tipo" value="@tipo" />
                 <input type="hidden" name="instantePulsado" id="instante-pulsado" />
                 <input type="hidden" name="clave" id="clave-idempotencia" />
-                <button type="submit" class="@Model.ClaseDelBoton">@Model.TextoDelBoton</button>
+                <button type="submit" class="@Model.Dia.ClaseDelBoton">@Model.Dia.TextoDelBoton</button>
             </form>
 
             <p class="estado-reintento" id="estado-reintento" role="status" hidden></p>
@@ -71,7 +71,7 @@
                         @foreach (var fila in Model.Filas)
                         {
                             <tr>
-                                <td>@fila.Fecha</td>
+                                <td>@fila.Fecha.ToString("dd/MM/yyyy")</td>
                                 <td>@fila.Entrada</td>
                                 <td>@fila.Salida</td>
                                 <td><span class="tag ok">@fila.Estado</span></td>

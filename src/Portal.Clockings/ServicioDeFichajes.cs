@@ -6,9 +6,13 @@ namespace Portal.Clockings;
 /// <summary>
 /// CLS-011 — COMP-004, implementa INT-002.
 ///
-/// Las seis dependencias entran por constructor y ninguna es una clase concreta
-/// de otro modulo: dos son contratos de subsistema de Portal.Contracts y dos son
+/// Las siete dependencias entran por constructor y ninguna es una clase concreta
+/// de otro modulo: tres son contratos de subsistema de Portal.Contracts y dos son
 /// la frontera de persistencia de Portal.Persistence.
+///
+/// Las tres operaciones de lectura devuelven DiaPresentable y no el dia de
+/// dominio: la fecha, la entrada, la salida, el estado y el boton salen resueltos
+/// de aqui, y la capa visual no deriva ninguno (ADR-008, regla 1 del SAD).
 ///
 /// FicharAsync NO invoca la auditoria. Es deliberado y es la propiedad que mas
 /// facil se rompe: NFR-003 audita la correccion o insercion de RRHH, no la
@@ -22,10 +26,13 @@ namespace Portal.Clockings;
 /// </summary>
 public sealed class ServicioDeFichajes : IRegistroDeFichajes
 {
+    private const string FormatoDeHora = "HH:mm";
+
     private readonly IUnidadDeTrabajo _unidad;
     private readonly IMarcasDeFichaje _marcas;
     private readonly IRegistroDeAuditoria _auditoria;
     private readonly ISesionDeUsuario _sesion;
+    private readonly IExistenciaDeEmpleado _existencia;
     private readonly TimeProvider _reloj;
     private readonly TimeZoneInfo _zona;
 
@@ -34,6 +41,7 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
         IMarcasDeFichaje marcas,
         IRegistroDeAuditoria auditoria,
         ISesionDeUsuario sesion,
+        IExistenciaDeEmpleado existencia,
         TimeProvider reloj,
         TimeZoneInfo zona)
     {
@@ -41,18 +49,20 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
         _marcas = marcas;
         _auditoria = auditoria;
         _sesion = sesion;
+        _existencia = existencia;
         _reloj = reloj;
         _zona = zona;
     }
 
-    public async Task<DiaDeFichaje> EstadoDelDiaAsync(IdDeAd empleado, CancellationToken ct = default)
+    public async Task<DiaPresentable> EstadoDelDiaAsync(IdDeAd empleado, CancellationToken ct = default)
     {
         await AcotarAsync(empleado, ct);
 
         var hoy = CalculadoraDePeriodo.DiaLocal(_reloj.GetUtcNow(), _zona);
         var ventana = CalculadoraDePeriodo.VentanaDelDia(hoy, _zona);
         var marcas = await _marcas.DelPeriodoAsync(empleado, ventana.Desde, ventana.Hasta, ct);
-        return CompositorDeDias.DelDia(marcas, _zona, hoy);
+
+        return CompositorDeDias.APresentable(CompositorDeDias.DelDia(marcas, _zona, hoy), _zona);
     }
 
     /// <summary>
@@ -77,7 +87,7 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
         var yaRegistrada = await _marcas.PorClaveAsync(clave, ct);
         if (yaRegistrada is not null)
         {
-            return new ResultadoDeFichaje(yaRegistrada, EsReintento: true);
+            return new ResultadoDeFichaje(yaRegistrada, EsReintento: true, HoraLocal(yaRegistrada));
         }
 
         var fechaLocal = CalculadoraDePeriodo.DiaLocal(instantePulsado, _zona);
@@ -88,7 +98,7 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
         var mismoTipo = delDia.FirstOrDefault(m => m.Tipo == tipo);
         if (mismoTipo is not null)
         {
-            return new ResultadoDeFichaje(mismoTipo, EsReintento: true);
+            return new ResultadoDeFichaje(mismoTipo, EsReintento: true, HoraLocal(mismoTipo));
         }
 
         if (!ValidadorDeSecuencia.Admite(dia, tipo))
@@ -108,10 +118,10 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
 
         var persistida = await _marcas.InsertarSiNoExisteAsync(marca, ct);
 
-        return new ResultadoDeFichaje(persistida, EsReintento: persistida.Id != marca.Id);
+        return new ResultadoDeFichaje(persistida, EsReintento: persistida.Id != marca.Id, HoraLocal(persistida));
     }
 
-    public async Task<IReadOnlyList<DiaDeFichaje>> MesEnCursoAsync(IdDeAd empleado, CancellationToken ct = default)
+    public async Task<IReadOnlyList<DiaPresentable>> MesEnCursoAsync(IdDeAd empleado, CancellationToken ct = default)
     {
         await AcotarAsync(empleado, ct);
 
@@ -119,10 +129,13 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
         var periodo = CalculadoraDePeriodo.MesDeHoy(_reloj.GetUtcNow(), _zona);
         var ventana = CalculadoraDePeriodo.VentanaEnMadrid(periodo, _zona);
         var marcas = await _marcas.DelPeriodoAsync(empleado, ventana.Desde, ventana.Hasta, ct);
-        return CompositorDeDias.Componer(marcas, _zona, hoy);
+
+        return CompositorDeDias.Componer(marcas, _zona, hoy)
+            .Select(d => CompositorDeDias.APresentable(d, _zona))
+            .ToList();
     }
 
-    public async Task<IReadOnlyList<DiaDeFichaje>> HistoricoAsync(
+    public async Task<IReadOnlyList<DiaPresentable>> HistoricoAsync(
         IdDeAd empleado,
         PeriodoMensual periodo,
         CancellationToken ct = default)
@@ -132,14 +145,20 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
         var hoy = CalculadoraDePeriodo.DiaLocal(_reloj.GetUtcNow(), _zona);
         var ventana = CalculadoraDePeriodo.VentanaEnMadrid(periodo, _zona);
         var marcas = await _marcas.DelPeriodoAsync(empleado, ventana.Desde, ventana.Hasta, ct);
-        return CompositorDeDias.Componer(marcas, _zona, hoy);
+
+        return CompositorDeDias.Componer(marcas, _zona, hoy)
+            .Select(d => CompositorDeDias.APresentable(d, _zona))
+            .ToList();
     }
 
     /// <summary>
     /// UC-009. La unica ruta de escritura sobre el fichaje de otra persona.
-    /// Corregir de quien no existe en AD se rechaza antes de abrir transaccion:
-    /// una correccion sobre un identificador sin resolver deja un rastro de un
-    /// acto sobre nadie (INT-002, CR #7).
+    ///
+    /// Corregir a quien no existe en AD se rechaza ANTES de abrir la unidad de
+    /// trabajo: una correccion sobre un identificador sin resolver dejaria un
+    /// rastro de un acto sobre nadie, que es lo que NFR-003 existe para impedir
+    /// (CR #11). El rechazo ocurre fuera de la transaccion, de modo que no queda
+    /// ni la marca ni el registro de correccion.
     /// </summary>
     public async Task<ResultadoDeCorreccion> CorregirAsync(
         IdDeAd empleado,
@@ -147,6 +166,11 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
         CancellationToken ct = default)
     {
         await _sesion.ExigirNivelAsync(NivelDePermiso.Rrhh, ct);
+
+        if (!await _existencia.ExisteAsync(empleado, ct))
+        {
+            throw new EmpleadoNoResueltoException(empleado);
+        }
 
         var instanteCorregido = CalculadoraDePeriodo.Componer(correccion.FechaLocal, correccion.HoraLocal, _zona);
         var ventana = CalculadoraDePeriodo.VentanaDelDia(correccion.FechaLocal, _zona);
@@ -196,6 +220,9 @@ public sealed class ServicioDeFichajes : IRegistroDeFichajes
         flujo.Position = 0;
         return flujo;
     }
+
+    private string HoraLocal(MarcaDeFichaje marca) =>
+        CalculadoraDePeriodo.AHoraLocal(marca.InstantePulsacion, _zona).ToString(FormatoDeHora);
 
     /// <summary>
     /// SS-F-02: la acotacion por dueno se comprueba en la pagina Y en el dominio.

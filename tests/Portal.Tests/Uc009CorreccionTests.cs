@@ -25,8 +25,8 @@ public sealed class Uc009Tests
         Assert.True(resultado.Registrada);
 
         var dia = await a.Fichajes.EstadoDelDiaAsync(yo);
-        Assert.Equal(EstadoDelDia.Corregido, dia.Estado);
-        Assert.NotNull(dia.Salida);
+        Assert.Equal("Corregido por RRHH", dia.Estado);
+        Assert.NotEqual("\u2014", dia.Salida);
 
         var rastro = await a.Almacen.CorreccionesAsync(resultado.MarcaId);
         var registro = Assert.Single(rastro);
@@ -55,6 +55,33 @@ public sealed class Uc009Tests
             a.Fichajes.CorregirAsync(
                 Arnés.Empleado(),
                 new CorreccionDeFichaje(TipoDeMarca.Salida, new DateOnly(2026, 6, 18), new TimeOnly(14, 0), "motivo")));
+    }
+
+    [Fact]
+    public async Task Corregir_a_quien_no_esta_en_AD_se_rechaza_sin_escribir_ni_marca_ni_rastro()
+    {
+        // CR #11: el identificador se resuelve contra el directorio ANTES de abrir
+        // la transaccion. Un rastro de un acto sobre nadie es lo que NFR-003
+        // existe para impedir.
+        var directorio = new DirectorioSustituto(
+            [new AtributosDeAd(IdDeAd.Desde("emp-001"), "Ana", null, "IT", "Havana", null, null)]);
+
+        var a = new Arnés(nivel: NivelDePermiso.Rrhh, sujeto: "rrhh-01", directorio: directorio);
+        var fantasma = IdDeAd.Desde("no-existe");
+
+        await Assert.ThrowsAsync<EmpleadoNoResueltoException>(() =>
+            a.Fichajes.CorregirAsync(
+                fantasma,
+                new CorreccionDeFichaje(TipoDeMarca.Entrada, new DateOnly(2026, 6, 18), new TimeOnly(8, 0), "motivo")));
+
+        Assert.Empty(await a.Almacen.CorreccionesAsync());
+        Assert.Empty(await a.Almacen.AccionesAsync());
+
+        var marcas = await a.Almacen.DelPeriodoAsync(
+            fantasma,
+            new DateTimeOffset(2026, 6, 17, 22, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 6, 18, 21, 59, 59, TimeSpan.Zero));
+        Assert.Empty(marcas);
     }
 
     [Fact]
@@ -93,8 +120,8 @@ public sealed class Uc009Tests
                 new CorreccionDeFichaje(TipoDeMarca.Salida, new DateOnly(2026, 6, 18), new TimeOnly(14, 0), "motivo")));
 
         var dia = await a.Fichajes.EstadoDelDiaAsync(yo);
-        Assert.Null(dia.Salida);
-        Assert.Equal(EstadoDelDia.EnProgreso, dia.Estado);
+        Assert.Equal("\u2014", dia.Salida);
+        Assert.Equal("En progreso", dia.Estado);
     }
 
     [Fact]

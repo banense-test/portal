@@ -57,7 +57,8 @@ internal sealed class RelojFijo : TimeProvider
 /// datos reales (SS-S-06, CON-014).
 ///
 /// LeerAsync responde con las entradas cuyo identificador se pregunta: es la
-/// operacion que CR #7 necesita para rechazar un identificador ausente de AD.
+/// operacion que CR #7 y CR #11 necesitan para rechazar un identificador ausente
+/// de AD.
 /// </summary>
 internal sealed class DirectorioSustituto : IAtributosDeDirectorio
 {
@@ -131,16 +132,22 @@ internal sealed class Arnés
         Reloj = new RelojFijo(ahora ?? new DateTimeOffset(2026, 6, 18, 6, 0, 0, TimeSpan.Zero));
         Zona = ZonaDeMadrid.Resolver();
 
+        var atributos = directorio ?? new DirectorioSustituto(DirectorioPorDefecto);
         var rastro = auditoria ?? new ServicioDeAuditoria(Almacen, Sesion, Reloj);
 
-        Fichajes = new ServicioDeFichajes(Almacen, Almacen, rastro, Sesion, Reloj, Zona);
-        Directorio = new ServicioDeDirectorio(
-            Almacen,
-            Almacen,
-            directorio ?? new DirectorioSustituto(DirectorioPorDefecto),
-            rastro,
-            Sesion);
+        Fichajes = new ServicioDeFichajes(Almacen, Almacen, rastro, Sesion, new ExistenciaDeEmpleadoEnDirectorio(atributos), Reloj, Zona);
+        Directorio = new ServicioDeDirectorio(Almacen, Almacen, atributos, rastro, Sesion);
     }
+
+    /// <summary>El constructor de siete argumentos de ServicioDeFichajes, expuesto para las pruebas de doble del puerto INT-012.</summary>
+    internal static ServicioDeFichajes FichajesCon(
+        AlmacenDelPortal almacen,
+        SesionFalsa sesion,
+        IRegistroDeAuditoria rastro,
+        IExistenciaDeEmpleado existencia,
+        TimeProvider reloj,
+        TimeZoneInfo zona) =>
+        new(almacen, almacen, rastro, sesion, existencia, reloj, zona);
 
     public AlmacenDelPortal Almacen { get; }
 

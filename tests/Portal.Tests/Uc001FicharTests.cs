@@ -5,6 +5,11 @@ namespace Portal.Tests;
 
 // ===========================================================================
 // UC-001 Fichar Entrada/Salida — FR-001, FR-011, CON-021, CON-022, AC-005
+//
+// Las lecturas devuelven DiaPresentable (ADR-008), asi que el dia se comprueba
+// sobre lo que la capa visual recibe: la hora ya rendida en Europe/Madrid, el
+// estado y el boton. Es tambien la unica forma de que la prueba no dependa de un
+// tipo de dominio que ya no cruza la frontera.
 // ===========================================================================
 
 /// <summary>
@@ -14,28 +19,35 @@ namespace Portal.Tests;
 /// </summary>
 public sealed class Uc001CajaNegraTests
 {
+    // 06:14 UTC de junio son las 08:14 en Madrid (UTC+2).
+    private static readonly DateTimeOffset EntradaPulsada = new(2026, 6, 18, 6, 14, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset SalidaPulsada = new(2026, 6, 18, 14, 2, 0, TimeSpan.Zero);
+
     [Fact]
     public async Task Un_empleado_ficha_entrada_y_salida_y_el_dia_queda_completo()
     {
         var a = new Arnés();
         var yo = Arnés.Empleado();
 
-        var entrada = await a.Fichajes.FicharAsync(
-            yo, TipoDeMarca.Entrada, new DateTimeOffset(2026, 6, 18, 6, 14, 0, TimeSpan.Zero), Guid.NewGuid());
+        var entrada = await a.Fichajes.FicharAsync(yo, TipoDeMarca.Entrada, EntradaPulsada, Guid.NewGuid());
 
         Assert.False(entrada.EsReintento);
         Assert.Equal(TipoDeMarca.Entrada, entrada.Marca.Tipo);
+        Assert.Equal("08:14", entrada.HoraLocal);
 
-        var salida = await a.Fichajes.FicharAsync(
-            yo, TipoDeMarca.Salida, new DateTimeOffset(2026, 6, 18, 14, 2, 0, TimeSpan.Zero), Guid.NewGuid());
+        var salida = await a.Fichajes.FicharAsync(yo, TipoDeMarca.Salida, SalidaPulsada, Guid.NewGuid());
 
         Assert.Equal(TipoDeMarca.Salida, salida.Marca.Tipo);
 
         var dia = await a.Fichajes.EstadoDelDiaAsync(yo);
-        Assert.NotNull(dia.Entrada);
-        Assert.NotNull(dia.Salida);
-        Assert.Equal(EstadoDelDia.Completo, dia.Estado);
-        Assert.NotNull(dia.HorasComputadas);
+        Assert.Equal("08:14", dia.Entrada);
+        Assert.Equal("16:02", dia.Salida);
+        Assert.Equal("Completo", dia.Estado);
+
+        // Con la jornada cerrada no hay boton que dibujar, y la ausencia del
+        // boton es un dato del contrato y no una decision de la pagina.
+        Assert.Null(dia.TipoDeBoton);
+        Assert.Null(dia.TextoDelBoton);
     }
 
     [Fact]
@@ -45,11 +57,11 @@ public sealed class Uc001CajaNegraTests
         // algo que no ocurrio. El reloj del servidor esta a otra hora a
         // proposito; la marca tiene que conservar la del cliente.
         var a = new Arnés(ahora: new DateTimeOffset(2026, 6, 18, 9, 30, 0, TimeSpan.Zero));
-        var pulsado = new DateTimeOffset(2026, 6, 18, 6, 14, 7, TimeSpan.Zero);
 
-        var resultado = await a.Fichajes.FicharAsync(Arnés.Empleado(), TipoDeMarca.Entrada, pulsado, Guid.NewGuid());
+        var resultado = await a.Fichajes.FicharAsync(Arnés.Empleado(), TipoDeMarca.Entrada, EntradaPulsada, Guid.NewGuid());
 
-        Assert.Equal(pulsado, resultado.Marca.InstantePulsacion);
+        Assert.Equal(EntradaPulsada, resultado.Marca.InstantePulsacion);
+        Assert.Equal("08:14", resultado.HoraLocal);
     }
 
     [Fact]
@@ -60,25 +72,27 @@ public sealed class Uc001CajaNegraTests
         var a = new Arnés();
         var yo = Arnés.Empleado();
         var clave = Guid.NewGuid();
-        var pulsado = new DateTimeOffset(2026, 6, 18, 6, 14, 0, TimeSpan.Zero);
 
-        await a.Fichajes.FicharAsync(yo, TipoDeMarca.Entrada, pulsado, clave);
+        await a.Fichajes.FicharAsync(yo, TipoDeMarca.Entrada, EntradaPulsada, clave);
 
         for (var intento = 1; intento <= 4; intento++)
         {
             var reintento = await a.Fichajes.FicharAsync(
                 yo,
                 TipoDeMarca.Entrada,
-                pulsado.AddSeconds(intento * 30),
+                EntradaPulsada.AddSeconds(intento * 30),
                 clave);
 
             Assert.True(reintento.EsReintento);
-            Assert.Equal(pulsado, reintento.Marca.InstantePulsacion);
+            Assert.Equal(EntradaPulsada, reintento.Marca.InstantePulsacion);
+            Assert.Equal("08:14", reintento.HoraLocal);
         }
 
         var dia = await a.Fichajes.EstadoDelDiaAsync(yo);
-        Assert.Equal(pulsado, dia.Entrada!.InstantePulsacion);
-        Assert.Null(dia.Salida);
+        Assert.Equal("08:14", dia.Entrada);
+        Assert.Equal("\u2014", dia.Salida);
+        Assert.Equal("En progreso", dia.Estado);
+        Assert.Equal("Salida", dia.TipoDeBoton);
     }
 
     [Fact]
@@ -90,10 +104,8 @@ public sealed class Uc001CajaNegraTests
         var a = new Arnés();
         var yo = Arnés.Empleado();
 
-        var entrada = await a.Fichajes.FicharAsync(
-            yo, TipoDeMarca.Entrada, new DateTimeOffset(2026, 6, 18, 6, 0, 0, TimeSpan.Zero), Guid.NewGuid());
-        var salida = await a.Fichajes.FicharAsync(
-            yo, TipoDeMarca.Salida, new DateTimeOffset(2026, 6, 18, 14, 0, 0, TimeSpan.Zero), Guid.NewGuid());
+        var entrada = await a.Fichajes.FicharAsync(yo, TipoDeMarca.Entrada, EntradaPulsada, Guid.NewGuid());
+        var salida = await a.Fichajes.FicharAsync(yo, TipoDeMarca.Salida, SalidaPulsada, Guid.NewGuid());
 
         Assert.False(entrada.EsReintento);
         Assert.False(salida.EsReintento);
@@ -114,8 +126,8 @@ public sealed class Uc001CajaNegraTests
         var mes = await a.Fichajes.MesEnCursoAsync(yo);
 
         Assert.Single(mes);
-        Assert.Equal(new DateOnly(2026, 6, 17), mes[0].FechaLocal);
-        Assert.Equal(EstadoDelDia.Completo, mes[0].Estado);
+        Assert.Equal(new DateOnly(2026, 6, 17), mes[0].Fecha);
+        Assert.Equal("Completo", mes[0].Estado);
     }
 }
 
@@ -173,7 +185,7 @@ public sealed class Uc001CajaBlancaTests
         Assert.Equal(primera.Marca.Id, segunda.Marca.Id);
 
         var dia = await a.Fichajes.EstadoDelDiaAsync(yo);
-        Assert.Equal(pulsado, dia.Entrada!.InstantePulsacion);
+        Assert.Equal("08:00", dia.Entrada);
     }
 
     [Fact]
@@ -233,7 +245,8 @@ public sealed class Uc001CajaBlancaTests
         Assert.True(dos.EsReintento);
 
         var dia = await a.Fichajes.EstadoDelDiaAsync(yo);
-        Assert.Equal(uno.Marca.Id, dia.Entrada!.Id);
+        Assert.Equal("En progreso", dia.Estado);
+        Assert.Equal("Salida", dia.TipoDeBoton);
     }
 
     [Fact]

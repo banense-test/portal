@@ -5,7 +5,8 @@ using Xunit;
 namespace Portal.Tests;
 
 // ===========================================================================
-// CLS-013 y CLS-014 — el instante sin ambiguedad y la ventana del mes.
+// CLS-013 y CLS-014 — el instante sin ambiguedad, la ventana del mes y la
+// rendicion del dia al tipo del contrato.
 // R007: la noche del cambio de hora de octubre tiene su propio caso.
 // ===========================================================================
 
@@ -76,5 +77,22 @@ public sealed class InstantesYPeriodoTests
 
         Assert.Equal(hoy, dia.FechaLocal);
         Assert.Equal(EstadoDelDia.SinMarcas, dia.Estado);
+    }
+
+    [Fact]
+    public void Un_dia_sin_marcas_se_rinde_sin_horas_y_con_el_boton_de_entrada()
+    {
+        // ADR-008: la rendicion decide el boton y el texto, y ese es el unico
+        // sitio donde el tipo de boton se calcula.
+        var hoy = new DateOnly(2026, 12, 24);
+
+        var dia = CompositorDeDias.APresentable(CompositorDeDias.DelDia([], Madrid, hoy), Madrid);
+
+        Assert.Equal("\u2014", dia.Entrada);
+        Assert.Equal("\u2014", dia.Salida);
+        Assert.Equal("Sin fichajes", dia.Estado);
+        Assert.Equal("Entrada", dia.TipoDeBoton);
+        Assert.Equal("Fichar Entrada", dia.TextoDelBoton);
+        Assert.Equal("btn btn-in", dia.ClaseDelBoton);
     }
 }

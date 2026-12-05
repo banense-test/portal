@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Portal.Clockings;
 using Portal.Contracts;
 
 namespace Portal.Web.Pages;
@@ -14,8 +13,9 @@ namespace Portal.Web.Pages;
 /// «RRHH». La guarda y el formulario se separan para que la comprobacion de nivel
 /// no dependa de que accion se invoco.
 ///
-/// RRHH escribe una hora LOCAL y no un instante: el servicio la compone contra
-/// Europe/Madrid en un solo sitio (SS-R-07).
+/// Nombra unicamente Portal.Contracts (regla 1 del SAD): RRHH escribe una hora
+/// LOCAL y el servicio la compone contra Europe/Madrid en un solo sitio, de modo
+/// que esta pagina no convierte ningun instante (SS-R-07, ADR-008).
 /// </summary>
 public sealed class CorreccionModel : PageModel
 {
@@ -35,10 +35,10 @@ public sealed class CorreccionModel : PageModel
     public TipoDeMarca Tipo { get; set; } = TipoDeMarca.Salida;
 
     [BindProperty]
-    public DateOnly Fecha { get; set; }
+    public DateOnly? Fecha { get; set; }
 
     [BindProperty]
-    public TimeOnly Hora { get; set; }
+    public TimeOnly? Hora { get; set; }
 
     [BindProperty]
     public string Motivo { get; set; } = string.Empty;
@@ -56,16 +56,25 @@ public sealed class CorreccionModel : PageModel
             return Forbid();
         }
 
-        var hoy = CalculadoraDePeriodo.DiaLocal(DateTimeOffset.UtcNow, ZonaDeMadrid.Resolver());
-        Fecha = hoy;
         return Page();
     }
 
     public async Task<IActionResult> OnPostAsync(CancellationToken ct)
     {
+        if (await _sesion.NivelDePermisoAsync(ct) != NivelDePermiso.Rrhh)
+        {
+            return Forbid();
+        }
+
         try
         {
-            var correccion = new CorreccionDeFichaje(Tipo, Fecha, Hora, Motivo);
+            if (Fecha is null || Hora is null)
+            {
+                Aviso = "La correccion exige la fecha y la hora del fichaje.";
+                return Page();
+            }
+
+            var correccion = new CorreccionDeFichaje(Tipo, Fecha.Value, Hora.Value, Motivo);
 
             await _fichajes.CorregirAsync(IdDeAd.Desde(Empleado), correccion, ct);
 
@@ -75,6 +84,11 @@ public sealed class CorreccionModel : PageModel
         catch (MotivoRequeridoException)
         {
             Aviso = "La correccion exige un motivo.";
+            return Page();
+        }
+        catch (EmpleadoNoResueltoException)
+        {
+            Aviso = "Ese identificador no corresponde a ninguna persona del directorio.";
             return Page();
         }
         catch (AccesoDenegadoException)

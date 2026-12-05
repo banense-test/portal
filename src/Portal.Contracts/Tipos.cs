@@ -5,6 +5,10 @@ namespace Portal.Contracts;
 // de subsistema o de persistencia los nombra en su firma; si vivieran en el
 // modulo de dominio que los produce, el grafo de modulos tendria un ciclo
 // dominio <-> persistencia y la regla 5 del SAD dejaria de ser compilable.
+//
+// Ninguno de estos tipos es un tipo de dominio: el intermedio con el que COMP-004
+// compone un dia —DiaDeFichaje— no aparece aqui, y vive en Portal.Clockings
+// (ADR-008, regla 2 del SAD).
 // ---------------------------------------------------------------------------
 
 /// <summary>
@@ -25,15 +29,25 @@ public sealed record MarcaDeFichaje(
     OrigenDeMarca Origen);
 
 /// <summary>
-/// Un dia compuesto con sus marcas. NO se persiste: se compone al leer, y por
-/// eso su estado no puede desviarse tras una correccion (CLS-013).
+/// El dia tal como lo consume la capa visual (ADR-008).
+///
+/// Llega RENDIDO: la fecha, la entrada y la salida en hora local de Europe/Madrid,
+/// el estado como texto, y el boton con su tipo, su texto y su clase ya resueltos.
+/// Ningun miembro es un tipo de dominio y ninguno es un instante absoluto, de modo
+/// que la pagina selecciona el control y no calcula nada — ni el boton, ni la
+/// conversion horaria, ni el estado (regla 1 del SAD, SS-U-06).
+///
+/// Los tres miembros del boton son nulos cuando la jornada ya tiene las dos
+/// marcas: no hay boton que dibujar, y esa es la unica lectura de «ninguno».
 /// </summary>
-public sealed record DiaDeFichaje(
-    DateOnly FechaLocal,
-    MarcaDeFichaje? Entrada,
-    MarcaDeFichaje? Salida,
-    EstadoDelDia Estado,
-    TimeSpan? HorasComputadas);
+public sealed record DiaPresentable(
+    DateOnly Fecha,
+    string Entrada,
+    string Salida,
+    string Estado,
+    string? TipoDeBoton,
+    string? TextoDelBoton,
+    string? ClaseDelBoton);
 
 /// <summary>La ventana de un mes natural (FR-002).</summary>
 public readonly record struct PeriodoMensual
@@ -113,8 +127,12 @@ public sealed record CorreccionDeFichaje
     public Guid? MarcaId { get; }
 }
 
-/// <summary>Resultado de fichar. EsReintento es true cuando la clave ya existia: es respuesta correcta, no error.</summary>
-public sealed record ResultadoDeFichaje(MarcaDeFichaje Marca, bool EsReintento);
+/// <summary>
+/// Resultado de fichar. EsReintento es true cuando la clave ya existia: es
+/// respuesta correcta, no error. HoraLocal viene rendida por el subsistema, que
+/// es el unico que convierte: la pagina la imprime y no la calcula (ADR-008).
+/// </summary>
+public sealed record ResultadoDeFichaje(MarcaDeFichaje Marca, bool EsReintento, string HoraLocal);
 
 /// <summary>Resultado de una correccion de RRHH.</summary>
 public sealed record ResultadoDeCorreccion(Guid MarcaId, bool Registrada);
