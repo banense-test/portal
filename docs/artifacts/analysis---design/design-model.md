@@ -959,11 +959,11 @@ Las cinco `SEQ-NNN` de arriba están trazadas a las clases de análisis. Cada un
 | SEQ-002 | UC-003, UC-010 | CLS-043, CLS-003, CLS-016, CLS-019, CLS-021, CLS-034, CLS-027 | El puerto LDAP entrega atributos y `CLS-021` proyecta; la categoría se une en el servicio y solo se escribe si la persona resuelve en AD |
 | SEQ-003 | UC-009 | CLS-041, CLS-005, CLS-007, CLS-011, CLS-031, CLS-027, CLS-032, CLS-035 | `CLS-011` abre la unidad de trabajo y `CLS-027` escribe dentro de ella |
 | SEQ-004 | UC-005, UC-006, UC-007 | CLS-044, CLS-004, CLS-022, CLS-023, CLS-025, CLS-033, CLS-037 | La unicidad de la bandera la impone `CLS-037`, no la pantalla |
-| SEQ-005 | UC-004, UC-008 | CLS-041, CLS-045, CLS-001, CLS-006, CLS-011, CLS-013, CLS-014, CLS-015 | El estado del día se deriva en `CLS-013`; el borde del mes se calcula en `CLS-014` |
+| SEQ-005 | UC-004, UC-008 | CLS-041, CLS-045, CLS-001, CLS-006, CLS-011, CLS-013, CLS-014, CLS-015 | El estado del día y el botón se rinden en `CLS-013`; el borde del mes se calcula en `CLS-014` |
 
 ```plantuml
 @startuml
-title SEQ-001 en objetos de diseno - UC-001 con las clases reales, la frontera de la transaccion y el reintento del cliente (FR-001, FR-011, CON-021, AC-005)
+title SEQ-001 en objetos de diseno - UC-001 con las clases reales, la frontera de la transaccion y el reintento del cliente (FR-001, FR-011, CON-021, AC-005, ADR-008)
 skinparam sequenceMessageAlign left
 skinparam maxMessageSize 165
 skinparam shadowing false
@@ -976,6 +976,7 @@ participant "CLS-008\nColaDeReintento\n«script» localStorage" as Q
 participant "CLS-009\nServicioDeSesion\n«service» COMP-002" as ID
 participant "CLS-011\nServicioDeFichajes\n«service» COMP-004" as FIC
 participant "CLS-012\nValidadorDeSecuencia\n«domain»" as VAL
+participant "CLS-013\nCompositorDeDias\n«domain»" as COMP
 participant "CLS-032\nRepositorioDeMarcas\n«persistence»" as REPO
 database "CLS-030 ContextoDelPortal\nPostgreSQL 18" as DB
 
@@ -988,9 +989,11 @@ FIC -> REPO : UltimaDelDiaAsync(empleado, ventana, ct) [INT-007]
 REPO -> DB : SELECT ultima marca del dia local
 DB --> REPO : marca o ninguna
 REPO --> FIC : la marca vigente
-FIC --> PM : DiaDeFichaje con su estado derivado
-PM --> PG : Dia y Destacada
-PG --> E : un solo boton «Fichar Entrada» o «Fichar Salida»
+FIC -> COMP : DelDia(marcas, zonaMadrid)
+COMP --> FIC : DiaPresentable con estado, boton, texto y clase
+FIC --> PM : DiaPresentable [Portal.Contracts]
+PM --> PG : Dias : IReadOnlyList<DiaPresentable>
+PG --> E : un solo boton, con el texto y el color\nya decididos
 
 E -> PG : pulsa el boton
 PG -> Q : Encolar(PulsacionPendiente)
@@ -1028,6 +1031,14 @@ else 0 filas - la clave ya existia
   PM --> E : confirmacion con la hora original
 end
 deactivate FIC
+
+note over FIC, COMP
+  Lo que cruza hacia CLS-001 es DiaPresentable, declarado en
+  Portal.Contracts, y no DiaDeFichaje: ningun tipo de dominio
+  aparece en la firma de INT-002 ni en el page model (ADR-008).
+  DiaDeFichaje se queda dentro de COMP-004 como el intermedio que
+  CLS-013 compone antes de rendirlo.
+end note
 
 note over FIC, DB
   Esta ruta NO toca INT-005: la marca es su propio registro
@@ -1143,7 +1154,8 @@ end note
 note over AUD
   RegistroDeAccion, no RegistroDeCorreccionDeFichaje: cambiar la
   categoria lleva autor y hora y NO lleva valor anterior ni motivo
-  (NFR-003, ADR-004, R006).
+  (NFR-003, ADR-004, R006). El elemento afectado es el identificador
+  de AD y viaja como string, que es el tipo de la columna.
 end note
 @enduml
 ```
@@ -1319,7 +1331,7 @@ deactivate NOT
 
 ```plantuml
 @startuml
-title SEQ-005 en objetos de diseno - UC-004 y UC-008, dos rutas de solo lectura y el mes natural en hora local (FR-001, FR-002, SS-R-07)
+title SEQ-005 en objetos de diseno - UC-004 y UC-008, dos rutas de solo lectura y el mes natural en hora local (FR-001, FR-002, SS-R-07, ADR-008)
 skinparam sequenceMessageAlign left
 skinparam maxMessageSize 165
 skinparam shadowing false
@@ -1360,13 +1372,15 @@ REPO -> DB : SELECT marcas del periodo
 DB --> REPO : marcas
 REPO --> FIC : las marcas
 FIC -> COMP : Componer(marcas, zonaMadrid)
-COMP --> FIC : DiaDeFichaje[] con estado derivado
+COMP --> FIC : DiaPresentable[] con estado, boton,\ntexto y clase ya rendidos
 note right of COMP
   El estado (Completo, EnProgreso, Corregido) se DERIVA
   de las marcas y no se guarda: no puede desviarse tras
-  una correccion porque no existe aparte de ellas.
+  una correccion porque no existe aparte de ellas. Cada
+  dia de la tabla llega con su boton y su clase, o con
+  Boton = Ninguno si la jornada esta cerrada.
 end note
-FIC --> PM1 : los dias
+FIC --> PM1 : IReadOnlyList<DiaPresentable> [Portal.Contracts]
 deactivate FIC
 PM1 --> A : una fila por dia, lo mas reciente primero
 
@@ -1409,7 +1423,9 @@ end note
 @enduml
 ```
 
-**La frontera de transacción, que es lo que estas cinco realizaciones añaden a las cinco de análisis.** `CLS-011` y `CLS-016` y `CLS-022` abren la unidad de trabajo con `INT-006`; `CLS-027` escribe dentro de ella con `INT-010` y no abre nada. La consecuencia es que `SEQ-003` y `SEQ-004` muestran `BEGIN` y `COMMIT` explícitos alrededor de dos escrituras, y `SEQ-001` no muestra ninguno: la ruta de fichar hace un solo `INSERT`, que es su propia unidad atómica y no necesita una transacción explícita. Esa asimetría es `ADR-004` y `ADR-005` leídos juntos, y no una inconsistencia.
+**La frontera de transacción, que es lo que estas cinco realizaciones añaden a las cinco de análisis.** `CLS-011`, `CLS-016` y `CLS-022` abren la unidad de trabajo con `INT-006`; `CLS-027` escribe dentro de ella con `INT-010` y no abre nada. La consecuencia es que `SEQ-003` y `SEQ-004` muestran `BEGIN` y `COMMIT` explícitos alrededor de dos escrituras, y `SEQ-001` no muestra ninguno: la ruta de fichar hace un solo `INSERT`, que es su propia unidad atómica y no necesita una transacción explícita. Esa asimetría es `ADR-004` y `ADR-005` leídos juntos, y no una inconsistencia.
+
+**El día cruza a `CLS-001` como `DiaPresentable` y ese es el cambio que `ADR-008` imprime en estas dos realizaciones.** `SEQ-001` y `SEQ-005` muestran que `CLS-011` compone el día con `CLS-013` y lo devuelve en el tipo de `Portal.Contracts`, con el estado, el botón, su texto y su clase ya resueltos. `DiaDeFichaje` no aparece en ninguna firma que `Portal.Web` alcance: se queda dentro de `COMP-004` como el intermedio que `CLS-013` compone antes de rendirlo. La consecuencia verificable es que `CLS-001` no tiene campo donde recibir un día a medio componer, y por tanto no puede derivar el botón por su cuenta.
 
 **La segunda escritura que UC-010 gana antes de la transacción.** `AsignarCategoriaAsync` resuelve el identificador contra `INT-011` **antes** de abrir la unidad de trabajo, y el rechazo ocurre fuera de ella. No es una lectura redundante con la que hizo la pantalla al listar: el contrato de subsistema es alcanzable sin pasar por la pantalla, y una categoría escrita para un identificador que AD no resuelve dejaría en `registros_de_accion` un rastro de un acto sobre nadie. La comprobación usa el puerto que la clase ya tiene y no añade ni contrato ni nivel.
 
