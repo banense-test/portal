@@ -3049,9 +3049,11 @@ end note
 
 ### Las dos entidades del portal que solo el esquema toca
 
+Las dos entidades persistidas que no tienen regla propia, en la correspondencia exacta entre atributo y columna. Es la comprobación que `Design Model#F3` exige y su alcance es de las dos entidades: `CLS-046` con sus siete columnas y `CLS-047` con sus dos, una por una y en los dos sentidos.
+
 ```plantuml
 @startuml
-title Las dos entidades que se persisten y no tienen regla propia - solo su forma y su clave (CON-012, ADR-005)
+title Las dos entidades que se persisten y no tienen regla propia - un atributo por columna, en los dos sentidos (CON-012, ADR-005, ADR-008)
 hide empty members
 skinparam shadowing false
 skinparam packageStyle rectangle
@@ -3059,19 +3061,19 @@ skinparam classAttributeIconSize 0
 skinparam classBackgroundColor #F5F5F5
 skinparam noteBackgroundColor #FFFBE6
 
-package "Portal.Clockings «COMP-004»" {
+package "Portal.Clockings COMP-004 - tabla marcas_de_fichaje" {
   class "CLS-046 MarcaDeFichaje" as M <<entity>> {
     + Id : Guid
     + Empleado : IdDeAd
     + Tipo : TipoDeMarca
+    + FechaLocal : DateOnly
     + InstantePulsacion : DateTimeOffset
     + ClaveIdempotencia : Guid
     + Origen : OrigenDeMarca
-    + IdRegistroCorreccion : Guid?
   }
 }
 
-package "Portal.Directory «COMP-003»" {
+package "Portal.Directory COMP-003 - tabla categorias_del_trabajador" {
   class "CLS-047 CategoriaDelTrabajador" as C <<entity>> {
     + Empleado : IdDeAd
     + Categoria : CategoriaDeTrabajador?
@@ -3100,30 +3102,41 @@ M --> O
 C --> CT
 
 note bottom of M
-  Origen separa la marca del empleado de la que
-  inserto RRHH, y es lo que deja derivar el estado
-  «Corregido» de un dia sin guardarlo. Clave
-  unica: es la unica propiedad que hace que un
-  reintento no cree una segunda marca.
+  Siete atributos y siete columnas: id, empleado_id_ad,
+  tipo, fecha_local, instante_pulsacion,
+  clave_idempotencia, origen. FechaLocal no es un
+  derivado de comodidad: es la columna NOT NULL que
+  hace exigible UQ_marcas_dia_tipo, porque una
+  conversion de zona no es IMMUTABLE y no se puede
+  indexar (ADR-003). Ningun atributo apunta de vuelta
+  a la correccion: el vinculo lo declara
+  correcciones_de_fichaje.marca_afectada.
 end note
 
 note bottom of C
-  Dos columnas y nada mas: el identificador de AD
-  y la categoria. Categoria admite nulo porque
-  FR-010 permite dejarla vacia, y vacia es nulo y
-  no cadena vacia.
+  Dos atributos y dos columnas: empleado_id_ad como
+  clave primaria y categoria anulable. Vacia es nulo y
+  no cadena vacia, porque FR-010 permite dejarla sin
+  categoria y la fila sigue existiendo para que el
+  rastro nombre a quien RRHH toco.
 end note
 
 note as N1
-  Estas dos clases no tienen operacion: son las
-  entidades que el esquema persiste y su unica
-  regla es la de su clave y sus indices, que viven
-  en CLS-036 y CLS-038. Toda la logica que las
-  toca esta en los servicios y en las clases sin
-  estado de su paquete.
+  Esta vista no declara operacion: las dos entidades no
+  tienen regla propia y toda la logica que las toca
+  esta en los servicios y en las clases sin estado de
+  su paquete. Lo que si declara, y es lo unico que
+  puede divergir, es la correspondencia atributo a
+  columna en los dos sentidos (Design Model#F3).
 end note
 @enduml
 ```
+
+**Un atributo por columna, y ninguna columna sin atributo.** `CLS-046` declara los siete campos que `marcas_de_fichaje` tiene y ningún otro: un atributo que no mapea a una columna obliga al Implementer a inventar el mapeo, y una columna que ningún atributo recoge deja la fila a medio escribir. La regla vale también al revés para `CLS-047`, que con dos atributos y dos columnas no admite ninguna ambigüedad.
+
+**`FechaLocal` es el atributo que no se puede omitir, y su razón está en la columna.** `UQ_marcas_dia_tipo` es la restricción que impide dos entradas para el mismo día y el mismo tipo cuando el doble clic genera dos claves de idempotencia distintas. PostgreSQL 18 no admite indexar `date_trunc(..., AT TIME ZONE ...)` porque la función es `STABLE` y no `IMMUTABLE`, así que la columna `fecha_local date NOT NULL` existe para que la unicidad sea una restricción y no una carrera entre dos transacciones. Es la única denormalización del esquema y su condición de mantenimiento está declarada en «Esquema físico de las cinco tablas»: todo camino que inserte una marca la escribe, calculada en un solo punto con el mismo `TimeZoneInfo` que usa `CLS-014`, y ningún camino la recalcula después.
+
+**`CLS-046` no lleva ninguna referencia a la corrección que la corrigió.** El vínculo vive en `correcciones_de_fichaje.marca_afectada`, con `ON DELETE RESTRICT`, y no en la marca. Una corrección es un hecho posterior a la marca y la marca no debe cambiar cuando se la corrige: una columna en la marca obligaría a actualizarla en cada corrección y haría mutar la fila auditada.
 
 ### Portal.Persistence — el contexto, los repositorios y los dos índices
 
