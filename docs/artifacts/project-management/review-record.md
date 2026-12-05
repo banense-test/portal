@@ -1564,84 +1564,24 @@ end note
 | Gasto de la iteracion | No se declara: la fase no ha cerrado y su gasto medido se registra en el Iteration Assessment cuando cierre. El desvio de It-1 —96 735 222 tokens frente a los 33 M que su plan pronostico— y el pronostico de It-2 anclado en ese actual fueron juzgados aceptables por el stakeholder en esta revision, con la cola humana reportada aparte y sin suma de relojes | No se convierte en tope: CON-009 lo prohibe al equipo |
 
 ### Code Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-Cada cierre de esta pasada se hizo contra el contenido del árbol y no contra el texto del cierre: el código de la rama `feature/E1-R005` se leyó fichero por fichero antes de resolver, y la resolución cita la línea o la prueba que la sostiene.
+Las acciones de cierre de esta lente, en orden, con dueño y condición de cierre verificable. Ninguna toca alcance declarado: cero líneas de FR, NFR, CON, AC o BG se mueven.
 
-| Clave previa | Criterio | Decisión | Qué lo sostiene |
-|---|---|---|---|
-| `Implementation Model#F1` | `design-divergence` | **Resuelta** | `Portal.Contracts` es hoja (INT-001 a INT-005); las cinco de persistencia en `Portal.Persistence` (INT-006 a INT-010); `Portal.News` presente; el SAD declara la raíz de composición como excepción de la regla 1 con su razón en ADR-001 |
-| `Implementation Model#F2` | `design-divergence` | **Resuelta** | `_Layout.cshtml`, `_ViewImports`, `_ViewStart` y `wwwroot/css/portal.css` con los tokens literales del diseño y SS-U-15 |
-| `Implementation Model#F3` | `design-divergence` | **Resuelta** | Sustituto retirado sin declarar tipo; manejador OIDC registrado; nivel sólo desde el principal validado; prueba con cabecera delatora |
-| `Implementation Model#F4` | `design-divergence` | **Resuelta** | Ningún literal de atributo en código; mapa sin valores por defecto con `Validar()`; arranque valida antes de `Build()` |
-| `Implementation Model#F5` | `untested-delivery` | **Re-registrada, persiste** | Tres de las cuatro clases ya se prueban; el adaptador LDAP no, y es donde vive R001 |
-| `Implementation Model#F6` | `contained-defect` | **Resuelta** | `CompositorDeDias` recibe `DateOnly hoy`; no consulta el reloj ambiente |
-| `Implementation Model#F7` | `contained-defect` | **Resuelta** | La vista pinta `FilaDeHistorico`; la conversión está en el page model |
-| `Implementation Model#F8` | `contained-defect` | **Resuelta** | `AlmacenDelPortal` y las cinco interfaces con ámbito de petición |
-| `Implementation Model#F9` | `contained-defect` | **Rechazada y re-registrada como F10** | El defecto no era inválido: su consecuencia escaló de contenida a consumida al convertirse el límite en el criterio de salida E13 |
+| # | Acción | Dueño | Cierra | Condición de cierre |
+|---|---|---|---|---|
+| 1 | Enmendar el Iteration Plan: E13 exceptúa UC-010 con su motivo —CR #7, aprobada por la CCB, toca exactamente esa operación y retirarla la dejaría sin corregir— y su fila pasa de «Construction baselined» a «adelantado en Elaboration It-3». Si se prefiere la otra salida, retirar UC-010 de la entrega y dejarlo en Construction It-1 | Project Manager · Implementer | `Implementation Model#F10` | E13 y el árbol dicen lo mismo sobre si UC-010 existe en esta iteración |
+| 2 | Añadir `__RequestVerificationToken` al cuerpo del `fetch` de `Fichajes.cshtml`, leído del campo oculto que el FormTagHelper ya emite | Implementer | `Implementation Model#F14` | El POST por `fetch` responde 200 y crea la marca |
+| 3 | Añadir la prueba que atraviesa el manejador real de la página de fichaje con y sin testigo: 200 y marca creada en el primero, 400 en el segundo | Implementer | `Implementation Model#F14` | La prueba existe, se ejecuta en la CI y mide la costura que existe en producción |
+| 4 | Cambiar `class="boton-primario"` por `class="btn btn-primary"` en `Correccion.cshtml` | Implementer | `Implementation Model#F15` | El botón resuelve el `min-height: 40px` y el color de marca de la hoja |
+| 5 | Añadir a la lista de comprobaciones de la revisión que toda clase usada en un `.cshtml` existe como selector en `portal.css` o se declara inerte con su razón | Implementer | `Implementation Model#F15` (prevención) | La comprobación consta en la guía de contribución |
+| 6 | Volver a revisar PR #1 con las acciones 1 a 4 ejecutadas y llevarlo a `APPROVED` | Code Reviewer | `Implementation Model#F1` de la lente técnica · `Implementation Model#F10` · `Implementation Model#F14` | Revisión emitida con estado `APPROVED` y cero Major propios abiertos |
 
-**Por qué F9 se rechaza en lugar de cerrarse.** El defecto sigue vivo en el árbol y la corrección no lo tocó. Lo que cambió es su consecuencia: cuando la única consecuencia era un desajuste entre la entrega y un plan que asignaba UC-010 a Construction It-1, el defecto no lo consumía ningún rol y era Minor. En esta iteración el plan convirtió ese límite en criterio de salida —E13—, de modo que ahora el Tester dimensiona la prueba contra un criterio que el árbol incumple. Un criterio no puede cambiar de severidad conservando su clave, así que se rechaza la clave con la razón escrita y se re-registra el mismo defecto bajo su criterio correcto.
+**El orden importa y no es el de severidad.** Las acciones 2 y 3 van antes que la 1 aunque las dos sean Major, porque F14 impide que el incremento de la fase se demuestre desde el navegador y ninguna otra cosa de esta iteración importa mientras UC-001 no llegue al servidor. La acción 1 es de contenido del plan y su dueño natural es el Project Manager, con el Implementer eligiendo la salida: es corrección de un criterio, no de una línea de código.
 
-**Los tres Major nuevos y de dónde salen.** `F12`, `F11` y buena parte de `F10` no vienen de trabajo descuidado: vienen de que esta iteración hizo lo correcto. Endurecer la regla 1 del SAD para que nombre lo que la frontera necesita —quién valida el token y de dónde puede salir el nivel— es lo que hace visible que el page model nombra dominio; y activar el mecanismo OIDC real es lo que deja la comprobación de audiencia a la vista. Un arreglo que no abriera la puerta vecina habría sido un arreglo que no tocó el fondo. Lo que no puede pasar es que los dos queden abiertos: el de audiencia, porque es un control de seguridad desactivado sobre el canal del que sale el nivel privilegiado; el de la regla 1, porque mientras el SAD se contradiga consigo mismo el criterio E7 no es verificable por nadie.
+**Lo que la acción 4 no puede llevarse por delante.** Ninguna de estas acciones reabre `Implementation Model#F5`, `#F11`, `#F12` ni `#F13`: las cuatro están cerradas con evidencia en el árbol y volver a tocarlas es retrabajo. La acción 3 añade una prueba; no retira ninguna de las que ya pasan.
 
-```plantuml
-@startuml
-title Estado del ledger de esta lente sobre el Implementation Model al cerrar la revision de PR #1
-skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam classBackgroundColor #F5F5F5
-skinparam noteBackgroundColor #FFFBE6
-
-package "Cerradas en esta pasada - 7" {
-  class "F1 grafo de modulos\nResuelta" as C1
-  class "F2 capa visual CON-019\nResuelta" as C2
-  class "F3 identidad federada\nResuelta" as C3
-  class "F4 configuracion y arranque\nResuelta" as C4
-  class "F6 reloj inyectable\nResuelta" as C5
-  class "F7 conversion fuera de la vista\nResuelta" as C6
-  class "F8 almacen por peticion\nResuelta" as C7
-}
-
-package "Abiertas - 5, cuatro Major" {
-  class "F12 audiencia del token\nMajor · nuevo\nbloquea el nivel privilegiado" as O1
-  class "F11 regla 1 fuera de Program.cs\nMajor · nuevo\nSAD se contradice consigo mismo" as O2
-  class "F5 adaptador LDAP\nMajor · persiste\ndonde vive R001" as O3
-  class "F10 UC-010 sobre E13\nMajor · re-registrada\nfrontera de iteracion" as O4
-  class "F13 4.9 enumera cinco de siete\nMinor · nuevo\nderiva documental" as O5
-}
-
-package "Sustituida - 1" {
-  class "F9 contained-defect\nRechazada: su consecuencia escalo\nel defecto vive en F10" as S1
-}
-
-C1 --> O1 : el arreglo endurecio\nla regla 1 y activo\nel mecanismo real
-O1 --> S1 : un criterio que cambia\nde consecuencia no conserva su clave
-
-note right of O1
-  Primero en el orden de rework: mientras el
-  valor de audiencia no se compruebe, ninguna
-  observacion sobre las rutas de RRHH significa
-  nada, porque el nivel se alcanza con un token
-  ajeno al portal.
-end note
-
-note right of O2
-  Su dueño no es el Implementer: es el Software
-  Architect. La regla 1 pide algo que las dos
-  filas del SAD se prohiben entre si.
-end note
-
-note bottom of O3
-  Cierra el ultimo hueco de cobertura real. Las
-  otras tres clases que F5 nombraba ya tienen
-  prueba propia, de caja negra y de caja blanca.
-end note
-@enduml
-```
-
-**Orden de cierre recomendado, y por qué ese.** `F12` primero: es un control de seguridad desactivado sobre el canal del que sale el nivel privilegiado, y mientras esté abierto ninguna observación sobre las cinco rutas auditadas de NFR-003 es interpretable, porque el nivel RRHH se alcanza con un token emitido para otro cliente del realm. `F11` segundo, y su dueño es el Software Architect y no el Implementer: la regla 1 pide algo que dos filas del SAD se prohíben entre sí, y el arreglo es una decisión de contrato —que `INT-002` entregue el día ya resuelto para presentación— o una excepción tan explícita como la de la raíz de composición. `F10` tercero y es el más barato de los cuatro: una línea de código o una línea de plan, y las dos son correctas. `F5` cuarto, porque es el único que no bloquea ninguna interpretación y sí cierra el último hueco de cobertura real. `F13` al final, con `F5`, porque es documentación.
-
-**Ninguno de los cinco exige una decisión del stakeholder.** Los cinco son corrección de contenido dentro del alcance declarado: no tocan requisito, exclusión ni restricción. `F10` podría parecerlo —cambia qué se construye en qué iteración— pero las dos salidas que propone están dentro de lo declarado y la elección es del equipo, no del patrocinador.
+**Lo que esta lente no cierra y no es suyo.** El defecto de ejecución de la CI sin proyecto de prueba lo posee el Integrator bajo CR #3; la ejecución de la prueba de arquitectura es del Tester; la etiqueta de línea base es del Configuration Manager. La revisión de código es una puerta y no el cierre de la iteración.
 
 ## Disposition
 ### Reviewer lens
