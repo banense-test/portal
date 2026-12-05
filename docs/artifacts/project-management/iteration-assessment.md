@@ -99,6 +99,86 @@ end note
 **Lo que esta iteración compró a la vez que abría superficie, y por eso no se lee como progreso neto.** Tres de los nueve Major abiertos son nuevos y nacen de que la iteración hizo lo correcto: endurecer la regla 1 del SAD hasta que nombre lo que la frontera necesita es lo que hace visible que el page model nombra dominio, y activar el mecanismo OIDC real es lo que deja la comprobación de audiencia a la vista. Un arreglo que no abriera la puerta vecina no habría tocado el fondo. Lo que no puede pasar es que los dos queden abiertos, y quedaron.
 
 ## Adherence to Plan
+El plan fino de Elaboration It-2 declaró quince ítems. Se ejecutaron los quince y ninguno se quedó sin empezar. **Lo que no se cumplió no fue la ejecución del plan: fue el resultado de tres de sus ítems finales.** El ítem 5 no produjo la fusión, el ítem 9 no tuvo árbol integrado sobre el que ejecutar y el ítem 11 no pudo escribir la etiqueta.
+
+```plantuml
+@startuml
+title Elaboracion iteracion 2 - la cadena corregir integrar probar etiquetar y el eslabon donde se detuvo cada eslabon
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+skinparam shadowing false
+
+start
+:Elaboration iteracion 1 cerrada sin sancion - LCA requiere iteracion;
+partition "Eslabon 1 - el contrato y el codigo" {
+  :Dictamen de identidad y ADR-008 fijados en el SAD;
+  :Grafo de modulos, capa visual y configuracion corregidos;
+  note right
+    PARCIAL: las cinco claves de codigo que ya estaban abiertas se
+    cerraron, y el cambio de contrato de ADR-008 abrio dos Major
+    nuevos en el Design Model que el codigo todavia no admite.
+  end note
+}
+partition "Eslabon 2 - el arnes" {
+  :El trabajo Pruebas falla sin proyecto de prueba;
+  note right
+    PARCIAL: una pieza de cuatro en pie. El proyecto que corre no
+    referencia ningun modulo del producto, y el emisor OIDC de prueba
+    y el directorio con huecos no existen en el arbol.
+  end note
+}
+partition "Eslabon 3 - la integracion" {
+  :PR 1 a APPROVED y fusion en iteration E1 con CI registrada;
+  note right
+    NO SE EJECUTO: PR 1 sigue en CHANGES_REQUESTED, iteration E1 no
+    registra ninguna ejecucion de CI y el verde informado es el de
+    main, sobre un arbol sin el incremento.
+  end note
+}
+partition "Eslabon 4 - la prueba" {
+  :UC-001, UC-003 y UC-009 recorriendo su camino completo;
+  note right
+    NO SE EJECUTO: cero escenarios de producto. La prueba se declara
+    bloqueada y no se sustituye por una lectura del codigo.
+  end note
+}
+partition "Eslabon 5 - la etiqueta" {
+  :Primera etiqueta del proyecto como linea base;
+  note right
+    NO SE EJECUTO: depende de la integracion, que no ocurrio.
+  end note
+}
+:Veredicto del ReviewCoordinator - LCA requiere iteracion;
+:El stakeholder no sanciona y ordena corregir todo antes de volver a pedir;
+note right
+  La cadena se detiene en el eslabon 3 por segunda iteracion
+  consecutiva. El remedio es otra iteracion, nunca alcance
+  recortado ni un hito declarado con la prueba bloqueada.
+end note
+stop
+@enduml
+```
+
+| # | Ítem planificado | Veredicto | Evidencia |
+|---|---|---|---|
+| 1 | Dictamen de identidad y contrato de nivel de permiso superviviente a un token sin claim | **Cumplido** | `ADR-007` y su bloque de dictamen en el SAD; `Implementation Model#F3` cerrada por la lente de código contra el árbol |
+| 2 | Las tres piezas del arnés antes de la puerta de código | **No cumplido — una pieza de cuatro** | El trabajo `Pruebas` falla sin proyecto de prueba (`Issue #3`); el proyecto ejecutado no referencia el producto y las otras dos piezas no existen |
+| 3 | Grafo de módulos, capa visual, configuración validada y los cuatro Minor de código | **Cumplido** | `Implementation Model#F1`, `#F2`, `#F4`, `#F6` a `#F9` cerradas por el Code Reviewer contra el árbol, fichero por fichero |
+| 4 | Cola de reintento con enviador inyectable y sus tres situaciones | **Parcial** | La cola existe como unidad con enviador inyectable; `Implementation Model#F5` se re-registra porque el adaptador LDAP sigue sin prueba propia y es donde vive R001 |
+| 5 | Integrar el incremento y registrar CI en la rama de integración | **No cumplido** | PR #1 en `CHANGES_REQUESTED`; `iteration/E1` sin fusión y sin ejecución de CI |
+| 6 | Revisión del PR de cierre | **Cumplido** | Cinco Major y un Minor nuevos registrados, siete claves cerradas con verificación en el árbol |
+| 7 | Confirmar las nueve aristas `Realizes` de COMP-005 y COMP-006 por consulta al grafo | **Cumplido, y desbordado por el hecho** | Las nueve se confirmaron y el marcador se retiró en el grafo; `ADR-008` marcó además las tres de interfaz y volvió a marcar las cuatro de `COMP-004`, de modo que el hecho alcanza doce aristas sobre cinco elementos. `Use-Case Model#F3` |
+| 8 | Registrar `CON-006` y `CON-012` hacia `INT-011` | **Cumplido** | `Design Model#F1` cerrada: `model_query_traces(INT-011, both)` devuelve cuatro aristas |
+| 9 | Ejecución de la prueba de arquitectura contra los sustitutos | **No cumplido — bloqueado, y declarado como tal** | Cero escenarios de producto; el Test Evaluation Summary funda el veredicto en hechos comprobados del entorno, sin sustituir la ejecución por una lectura del código |
+| 10 | Test Evaluation Summary con la ejecución y sus defectos | **Cumplido en la forma, no en el hecho que informa** | El informe existe, declara «Misión no cumplida» y no reporta tasa alguna. `Test Evaluation Summary#F2` persiste |
+| 11 | Primera etiqueta del proyecto | **No cumplido** | Depende del ítem 5, que no ocurrió |
+| 12 | Solicitud de sanción de LCA con el ledger entero dentro de la pregunta | **Cumplido en su forma** | Se pidió una sola vez; la respuesta consta como REFUSED con el veredicto dentro de la pregunta |
+| 13 | Revisión de hito LCA | **Cumplido** | Cuatro lentes ejecutaron sobre los catorce artefactos, cobertura 100 % |
+| 14 | Recomponer las dos tablas de riesgo del SAD contra el Risk List | **No cumplido** | `Software Architecture Document#F7`: dos bloques consecutivos, uno que describe ocho vigentes y otro diez. Queda abierto y sin ítem en el plan de It-3 |
+| 15 | Registrar la arista `Tests` de AC-001 | **Cumplido** | `Test Case#F1` cerrada: `model_query_traces(AC-001, both)` devuelve TC-001 y TC-055 |
+
+**Quince ítems ejecutados y once cumplidos no producen un incremento.** Los ítems 2, 5, 9 y 11 son la cadena que convierte arquitectura escrita en arquitectura probada, y fallan en serie: el arnés no alcanza el producto, el árbol no se integra, la prueba no tiene qué ejecutar y la etiqueta no se escribe. Ese es el hecho que gobierna el plan de Elaboration It-3.
+
 ### Lo planificado frente a lo ocurrido
 
 El plan fino de Elaboration It-1 declaró 21 ítems. Se ejecutaron los 21 y ninguno se quedó sin empezar. **Lo que no se cumplió no fue la ejecución del plan: fue el resultado de dos de sus ítems finales.** El ítem 13 —el arnés— produjo el build y no las tres piezas; el ítem 16 —la ejecución de la prueba— no tuvo nada que ejecutar.
@@ -186,74 +266,20 @@ stop
 
 ### Las varianzas de esta iteración, con su causa y el ajuste que fuerzan
 
-Una varianza registrada sin su corrección queda abierta para los revisores de la iteración siguiente. Se escriben juntas, y cada una nombra el ajuste ya aplicado en el plan de Elaboration It-2.
+Una varianza registrada sin su corrección queda abierta para los revisores de la iteración siguiente. Se escriben juntas, y cada una nombra el ajuste ya aplicado en el plan de Elaboration It-3.
 
-| # | Lo que el plan decía | Lo que ocurrió | Causa raíz | Ajuste que fuerza en Elaboration It-2 |
+| # | Lo que el plan decía | Lo que ocurrió | Causa raíz | Ajuste que fuerza en Elaboration It-3 |
 |---|---|---|---|---|
-| V1 | El ítem 13 produce el arnés y el ítem 16 ejecuta la prueba sobre él | El arnés no se levantó y la prueba no ejecutó nada: cero ejecuciones sobre el producto | **El arnés colgaba de la puerta de código.** El ítem 13 dependía del ítem 12 —el gate del arquitecto—, y el gate pasa por la revisión de código, que respondió con cambios solicitados. Una revisión con hallazgos dejaba el arnés sin levantar y la prueba sin nada que correr | **El arnés deja de colgar de la puerta de código**: es un tramo que corre en paralelo con la corrección de los defectos de código, no después de ella. Es el ítem 2 del plan de It-2 y no depende del ítem 6 |
-| V2 | El plan pronosticó 33 M tokens, anclado en la fase cerrada | La iteración consumió **96 735 222 tokens**: 2,9 veces el pronóstico y 7,0 veces el ancla | La superficie de artefacto viva pasó de 455 723 a 1 016 729 caracteres, y cada hallazgo obliga a su dueño a releer un artefacto entero —el Review Record solo son 184 523 caracteres—. El coste de este sistema escala con la superficie releída, no con el código emitido | **El pronóstico de It-2 se apoya en el actual de It-1 y no en el ancla de Inception**, porque el hecho ya desmintió el ancla. No se fija tope: CON-009 lo prohíbe y el desvío no autoriza recortar alcance |
-| V3 | El plan declaraba que ni él ni el SAD tendrían dos listas de criterios de hito | El plan declaró cinco criterios de LCA y el SAD seis, y dos de estos —credibilidad del plan de Construction y gasto real frente al planificado— no tenían dueño ni evidencia en ningún artefacto | Una lista de criterios de hito escrita en dos documentos deriva: cada uno cuenta lo que su autor recuerda, y el criterio que nadie posee no se verifica | **Una sola lista de seis criterios con dueño y evidencia**, en el plan, y el SAD verifica contra ella sin declarar criterios propios. Los dos huérfanos entran como LCA-5 y LCA-6, y LCA-6 es el criterio que esta evaluación satisface |
-| V4 | La revisión de iteración encontraría defectos de contenido en los artefactos del baseline | Encontró además **nueve Major y diez Minor**, de los cuales siete Major son divergencia entre el código entregado y el diseño ya decidido | La puerta de código revisó el incremento antes que la arquitectura: el prototipo se escribió sobre un diseño que la revisión de esta misma iteración todavía estaba fijando | **El dictamen de arquitectura va primero** en el plan de It-2 —ítem 1— porque mientras el nivel de permiso se resuelva desde una cabecera que escribe el cliente, ninguna observación sobre las cinco rutas auditadas significa nada |
-| V5 | Las cuatro lentes cerrarían los dos Minor que el hito LCO dejó abiertos | `Software Architecture Document#F1` se cerró releyendo el contenido. `Test Evaluation Summary#F2` **persiste**, con una de sus tres correcciones hecha y una frase que relata la edición anterior del propio documento | Corregir un documento que se lee entero mueve el defecto de sitio: la corrección de un ancla vencido se hizo añadiendo texto que relata el estado anterior | Entra como ítem del ledger de It-2 con su dueño —Test Manager—. **Ajuste de práctica:** la comprobación previa a persistir se aplica a toda sección que se reescriba, incluida la que se reescribe para corregir otra cosa |
-| V6 | El stakeholder sancionaría el avance sobre la evidencia de la iteración | **No sancionó**, y ordenó corregir todo —Major y Minor— antes de volver a pedir el paso a otra fase | El criterio de la fase —la arquitectura ejecutándose— no se cumplía, y la sanción no es una formalidad que se concede sobre un baseline en estado `changes requested` | **It-2 no pide la sanción hasta que el ledger esté cerrado**, Major y Minor, porque el stakeholder ordenó los dos. Los diez Minor se tratan como trabajo obligatorio de It-2 y no como cola diferible |
+| V1 | El ítem 2 levanta el arnés **en paralelo** con la corrección y por eso no cuelga de la puerta de código | Las piezas del arnés se levantaron parcialmente y el resultado fue el mismo: cero escenarios de producto ejecutados | **El arnés no colgaba de la puerta de código: colgaba del árbol integrado, y el árbol no se integró.** El plan de It-2 diagnosticó el orden de las piezas y el problema era la existencia de la fusión. Un cambio de forma que no cambia el resultado no es una evitación que funcionó | **La prueba ejecutada sobre la rama fusionada es condición de cierre del ledger y no una etapa que pueda declararse bloqueada por tercera vez.** El ítem 10 del plan de It-3 exige un resultado y no un bloqueo, y depende del ítem 9 —la fusión con CI registrada— y no de las piezas del arnés por separado |
+| V2 | El plan se ancló en el actual medido de It-1 y pronosticó sobre él | La iteración consumió **100 234 443 tokens**: 1,04 veces el actual de It-1 y 3,0 veces el ancla de fase | La superficie de artefacto viva siguió creciendo —trece artefactos, 1 032 000 caracteres— y el Design Model, la Review Record y el Use Case Model concentran el 43 %. El coste escala con la superficie releída y no con el código emitido | **El pronóstico de It-3 se apoya en los dos actuales de Elaboration y no en el ancla de Inception.** El error del pronóstico de It-1 se corrigió y el de It-2 fue del 4 %: el ancla correcta es la iteración sobre esta superficie. No se fija tope —CON-009 lo prohíbe— y el desvío no autoriza recortar alcance |
+| V3 | El criterio E1 cerraría el ledger entero sobre «cinco Change Request» | El criterio se cumplió por su letra y el ledger no se cerró: la tabla del Change Request devolvía **siete** abiertas y las dos que faltaban eran `priority:high` | **El criterio de cierre contaba un registro ajeno en vez de leerlo.** Una cifra dentro de un criterio deja de coincidir con su registro el día en que se abre una CR, y ese día llegó sin que el criterio se diera por incumplido. Es R011 por segunda vez, sobre las CR y no sobre las claves | **E1 nombra los dos registros y no un recuento**, y el plan de It-3 declara un ítem por bloque de CR con las siete nombradas dentro. La comprobación es contra la tabla del Change Request, no contra el plan |
+| V4 | El ítem 8 confirmaría las nueve aristas de `COMP-005` y `COMP-006` | Las nueve se confirmaron y el grafo devuelve **doce** aristas en sospecha sobre cinco elementos: aparecieron las tres de interfaz y se volvieron a marcar las cuatro de `COMP-004` | **`ADR-008` cambió lo que `INT-002` entrega y el contrato no bajó al Design Model en el mismo turno.** Es `Design Model#F2` y su consecuencia en la traza es `Use-Case Model#F3`: un solo defecto con dos caras | **El contrato primero: los ítems 1 y 2 del plan de It-3 —`DiaPresentable` y `ElementoAfectado : string`— van antes que cualquier línea de código.** Y el alcance de la comprobación de traza pasa a ser la propiedad —toda arista que declare la tabla de traza— y no una lista |
+| V5 | La corrección de los defectos de código cerraría las claves de código abiertas | Se cerraron siete claves y **se abrieron tres Major nuevos**, dos de ellas en un artefacto que en It-1 solo tenía un Major | **Los tres no vienen de trabajo descuidado: vienen de que la iteración hizo lo correcto.** Endurecer la regla 1 del SAD es lo que hace visible que el page model nombra dominio, y activar el OIDC real es lo que deja la audiencia a la vista | **El ledger no se lee como un recuento que baja o sube.** La pregunta que gobierna It-3 no es cuántas claves quedan sino si la cadena corregir-integrar-probar se recorre: si vuelve a no recorrerse, el remedio sigue siendo otra iteración |
+| V6 | El stakeholder confirmó el plan y su reparto de agentes | **Confirmó el plan y negó la sanción de avance**, con 0 Critical, 6 Major y 5 Minor abiertos, y ordenó corregir todos los hallazgos y cerrar las issues ya solucionadas | El criterio de la fase no se cumple por un defecto documental que una relectura pudiera corregir: **cero escenarios de producto ejercidos**. Una arquitectura que se describe y no se ejecuta no es una línea base | **It-3 no pide la sanción hasta que el ledger entero esté cerrado y la prueba ejecutada**, Major y Minor por igual, porque el stakeholder ordenó los dos y porque presentarla de nuevo sobre el mismo hecho repetiría el No-Go |
 
-```plantuml
-@startuml
-title Varianza entre lo comprometido y lo ocurrido en Elaboracion iteracion 1 - causa y ajuste
-hide empty members
-skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam noteBackgroundColor #FFFBE6
+**La varianza que importa, y es una sola.** V1, V4 y V6 describen el mismo hecho desde tres ángulos: la cadena que convierte arquitectura escrita en arquitectura probada se detuvo en el eslabón de la integración por segunda iteración consecutiva. Los ajustes de It-2 atacaron el orden de las piezas, el ancla de gasto y la cobertura del ledger — y los tres se cumplieron. Ninguno atacó el eslabón que falla, porque el plan lo daba por consecuencia de los otros. En It-3 la fusión y la ejecución son condición de cierre y no etapa intermedia.
 
-class "PLAN - 21 items, con el arnes como item 13\ny la prueba como 16" as P {
-  afirmado : la arquitectura se ejecutara contra los sustitutos
-  afirmado2 : los cuatro Significant quedaran ejercidos
-  afirmado3 : 33 M tokens, anclados en la fase cerrada
-}
-
-class "HECHO - cero ejecuciones, 96,7 M tokens,\nnueve Major y diez Minor abiertos" as H {
-  ejecutado : ningun escenario de producto
-  integrado : el arbol sigue siendo el de main
-  arnes : ninguna de las tres piezas en pie
-  gasto : 2,9x el pronostico
-  veredicto : LCA requiere otra iteracion
-  sancion : negada, con orden de corregir todo
-}
-
-class "VARIACION" as V {
-  clase : el plan se ejecuto y el incremento no se produjo
-  causa_1 : el arnes colgaba de la puerta de codigo
-  causa_2 : el coste escala con la superficie releida, no con el codigo
-  causa_3 : dos listas de criterios de hito en dos documentos
-  causa_4 : el codigo se reviso antes de que la arquitectura quedara fija
-}
-
-class "AJUSTE QUE GOBIERNA Elaboration It-2" as A {
-  regla_1 : el arnes en paralelo con la correccion, nunca detras de ella
-  regla_2 : el pronostico se apoya en el actual de It-1, sin tope y sin recorte
-  regla_3 : una sola lista de seis criterios de LCA, con dueno y evidencia
-  regla_4 : el dictamen de arquitectura primero
-  regla_5 : los diez Minor se corrigen tambien - los ordeno el stakeholder
-  limite : el retraso se absorbe con otra iteracion, nunca con alcance recortado
-}
-
-P --> V
-H --> V
-V --> A
-
-note right of H
-  Que el plan se ejecute entero y el incremento no exista
-  no es una contradiccion: los items posteriores no
-  encontraron lo que los anteriores debian haber dejado.
-end note
-
-note bottom of A
-  Ningun ajuste recorta ni aplaza alcance declarado, que es
-  la condicion de la aceptacion de riesgos de STK-001 y lo
-  que CON-009 prohibe.
-end note
-@enduml
-```
+**Ningún ajuste recorta ni aplaza alcance declarado.** Es la condición de la concesión de riesgos de STK-001 y lo que CON-009 prohíbe al equipo. El retraso se absorbe con Elaboration It-3, que es una iteración que la fase no tenía planificada y que el roadmap registra como consumida.
 
 ## Use Cases and Scenarios Implemented
 
