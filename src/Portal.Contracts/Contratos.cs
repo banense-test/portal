@@ -27,7 +27,8 @@ public interface ISesionDeUsuario
 /// convertidos en firma, porque no hay de donde tomarlos dentro del servidor.
 ///
 /// CorregirAsync recibe un CorreccionDeFichaje, cuyo Motivo no es anulable: una
-/// correccion sin motivo no es representable.
+/// correccion sin motivo no es representable. La resolucion del empleado antes de
+/// escribir llega por <see cref="IExistenciaDeEmpleado"/> (CR #11).
 /// </summary>
 public interface IRegistroDeFichajes
 {
@@ -77,16 +78,20 @@ public interface IDirectorioDeEmpleados
 }
 
 /// <summary>
-/// INT-012 — la resolucion de una persona antes de escribir sobre ella.
+/// La pregunta de si un identificador nombra a alguien, antes de escribir sobre esa
+/// persona.
 ///
-/// Existe como contrato porque dos subsistemas tienen que comprobar la misma
-/// propiedad y ninguno puede alcanzar al otro: COMP-003 la necesita antes de
-/// asignar una categoria (CR #7) y COMP-004 antes de corregir un fichaje
-/// (CR #11). Sin este puerto, COMP-004 ganaria una arista hacia Portal.Directory
-/// y el grafo de modulos dejaria de ser el de la vista de implementacion (R5).
+/// Existe como contrato de Portal.Contracts porque dos subsistemas tienen que
+/// comprobar la misma propiedad y ninguno puede alcanzar al otro: COMP-003 antes de
+/// asignar una categoria (CR #7, FR-010) y COMP-004 antes de corregir un fichaje
+/// (CR #11, FR-003). Sin esta frontera, COMP-004 ganaria una arista hacia
+/// Portal.Directory y el grafo de modulos dejaria de ser el de la vista de
+/// implementacion (R5).
 ///
-/// Es una PREGUNTA y no una lectura de atributos: quien la usa no proyecta la
-/// ficha, solo decide si el identificador nombra a alguien.
+/// Es una PREGUNTA y no una lectura de atributos: quien la usa no proyecta la ficha,
+/// solo decide si el identificador nombra a alguien. La contesta COMP-003 leyendo el
+/// puerto LDAP bajo demanda, de modo que el portal no copia el dato del empleado
+/// (CON-012).
 /// </summary>
 public interface IExistenciaDeEmpleado
 {

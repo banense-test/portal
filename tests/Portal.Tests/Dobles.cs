@@ -139,7 +139,7 @@ internal sealed class Arnés
         Directorio = new ServicioDeDirectorio(Almacen, Almacen, atributos, rastro, Sesion);
     }
 
-    /// <summary>El constructor de siete argumentos de ServicioDeFichajes, expuesto para las pruebas de doble del puerto INT-012.</summary>
+    /// <summary>El constructor de siete argumentos de ServicioDeFichajes, expuesto para las pruebas del puerto de existencia.</summary>
     internal static ServicioDeFichajes FichajesCon(
         AlmacenDelPortal almacen,
         SesionFalsa sesion,
