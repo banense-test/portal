@@ -16,6 +16,11 @@ namespace Portal.Identity;
 /// configuracion la desactiva. Por eso no hay ninguna clase del portal que «haga
 /// de usuario», y por eso el arranque falla si falta un valor.
 ///
+/// La audiencia se valida contra Oidc:ClientId y no contra cualquier cliente del
+/// realm (CR #4, Implementation Model#F12): sin esa comprobacion un token
+/// emitido para otro cliente del mismo emisor eleva el nivel de RRHH, porque el
+/// nivel sale de un claim del token.
+///
 /// MapInboundClaims = false conserva el nombre literal de la reclamacion: el
 /// grupo se lee como «groups» y el sujeto como «sub», que es lo que la
 /// configuracion nombra. Sin esto, la reclamacion se renombra y R004 dejaria de
@@ -52,7 +57,10 @@ public static class ServicioDeIdentidad
             opciones.MapInboundClaims = false;
 
             opciones.TokenValidationParameters.ValidateIssuer = true;
-            opciones.TokenValidationParameters.ValidateAudience = false;
+            // El cliente del portal y ningun otro del realm: ValidAudience es el
+            // ClientId y no una lista vacia (CR #4, F12).
+            opciones.TokenValidationParameters.ValidateAudience = true;
+            opciones.TokenValidationParameters.ValidAudience = configuracion.ClientId;
             opciones.TokenValidationParameters.ValidateLifetime = true;
             opciones.TokenValidationParameters.NameClaimType = "sub";
             opciones.TokenValidationParameters.RoleClaimType = configuracion.ReclamacionDeGrupos;

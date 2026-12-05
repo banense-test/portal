@@ -12,6 +12,11 @@ namespace Portal.Identity;
 /// La reclamacion y el grupo son configuracion y no literales: es el otro punto
 /// donde una divergencia con el proveedor real se corrige sin tocar codigo
 /// (R004, CON-014).
+///
+/// La comparacion es Ordinal y NO OrdinalIgnoreCase (CR #10): el proveedor de
+/// identidad entrega el nombre del grupo tal como esta dado de alta, y aceptar
+/// una variante de capitalizacion convierte un grupo que se PARECE al de RRHH en
+/// el grupo de RRHH. Un unico caracter de diferencia no puede elevar el nivel.
 /// </summary>
 public sealed class MapaDeGruposDeAd
 {
@@ -20,7 +25,7 @@ public sealed class MapaDeGruposDeAd
     public string GrupoDeRrhh { get; init; } = "portal-rrhh";
 
     public NivelDePermiso Nivel(IReadOnlyCollection<string> grupos) =>
-        grupos.Any(g => string.Equals(g, GrupoDeRrhh, StringComparison.OrdinalIgnoreCase))
+        grupos.Any(g => string.Equals(g, GrupoDeRrhh, StringComparison.Ordinal))
             ? NivelDePermiso.Rrhh
             : NivelDePermiso.Empleado;
 }

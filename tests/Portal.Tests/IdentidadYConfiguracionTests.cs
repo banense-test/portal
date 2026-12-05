@@ -1,5 +1,9 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Portal.Contracts;
 using Portal.Identity;
 using Xunit;
@@ -90,6 +94,82 @@ public sealed class IdentidadDelPrincipalTests
 }
 
 /// <summary>
+/// CR #10 — solo el claim del grupo EXACTO eleva el nivel. Una variante de
+/// capitalizacion no es el grupo de RRHH: es un grupo que se le parece.
+/// </summary>
+public sealed class MapaDeGruposDeAdTests
+{
+    private static MapaDeGruposDeAd Mapa() => new() { Reclamacion = "groups", GrupoDeRrhh = "portal-rrhh" };
+
+    [Theory]
+    [InlineData("PORTAL-RRHH")]
+    [InlineData("Portal-Rrhh")]
+    [InlineData("portal-rrhh ")]
+    [InlineData("portal-rrhhh")]
+    public void Una_variante_de_capitalizacion_no_eleva_el_nivel(string variante)
+    {
+        // El fixture ID-05 de TC-060.
+        Assert.Equal(NivelDePermiso.Empleado, Mapa().Nivel([variante]));
+    }
+
+    [Fact]
+    public void El_grupo_exacto_entre_otros_si_eleva_el_nivel()
+    {
+        Assert.Equal(NivelDePermiso.Rrhh, Mapa().Nivel(["portal-admin", "portal-rrhh"]));
+    }
+}
+
+/// <summary>
+/// CR #4 y Implementation Model#F12 — la audiencia del token se comprueba. Un
+/// token firmado por el mismo emisor para OTRO cliente del realm no vale aqui:
+/// el nivel de RRHH sale de un claim de ese token.
+/// </summary>
+public sealed class AudienciaDelTokenTests
+{
+    private static OpenIdConnectOptions Opciones()
+    {
+        var configuracion = new ConfiguracionDeOidc
+        {
+            Authority = "https://emisor-de-prueba.local/realms/portal",
+            ClientId = "portal-sustituto",
+            ClientSecret = "marcador",
+            RedirectUri = "https://portal-de-prueba.local/signin-oidc",
+            ReclamacionDeGrupos = "groups",
+            GrupoDeRrhh = "portal-rrhh"
+        };
+
+        var servicios = new ServiceCollection();
+        servicios.AddLogging();
+        servicios.AgregarIdentidadDelPortal(configuracion);
+
+        var proveedor = servicios.BuildServiceProvider();
+
+        return proveedor
+            .GetRequiredService<IOptionsMonitor<OpenIdConnectOptions>>()
+            .Get(OpenIdConnectDefaults.AuthenticationScheme);
+    }
+
+    [Fact]
+    public void La_audiencia_del_token_se_valida_y_es_la_del_cliente_del_portal()
+    {
+        var parametros = Opciones().TokenValidationParameters;
+
+        Assert.True(parametros.ValidateAudience);
+        Assert.Equal("portal-sustituto", parametros.ValidAudience);
+        Assert.Empty(parametros.ValidAudiences);
+    }
+
+    [Fact]
+    public void La_firma_el_emisor_y_la_caducidad_siguen_validandose()
+    {
+        var parametros = Opciones().TokenValidationParameters;
+
+        Assert.True(parametros.ValidateIssuer);
+        Assert.True(parametros.ValidateLifetime);
+    }
+}
+
+/// <summary>
 /// CONTRIBUTING 4.9: el arranque falla de forma explicita si falta un valor
 /// obligatorio. Un valor ausente sustituido en silencio produce un portal que
 /// arranca contra el sistema equivocado.
@@ -134,7 +214,7 @@ public sealed class ConfiguracionObligatoriaTests
         // Ningun nombre de atributo tiene valor por defecto en la propiedad: un
         // nombre inventado en codigo es el defecto que hace fallar CON-014 en el
         // despliegue (Implementation Model#F4).
-        var mapa = new Portal.Directory.MapaDeAtributosDeAd
+        var mapa = new MapaDeAtributosDeAd
         {
             Identificador = "sAMAccountName",
             Nombre = "displayName"

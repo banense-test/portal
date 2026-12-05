@@ -12,9 +12,11 @@ namespace Portal.Directory;
 /// configuracion, en ningun otro sitio: ningun nombre de atributo es literal en
 /// este fichero, ni siquiera el del identificador (CONTRIBUTING 4.9).
 ///
-/// La consulta LLEVA el filtro y no trae el directorio para filtrarlo en memoria:
-/// con 200 empleados el resultado seria el mismo y el defecto quedaria oculto
-/// hasta una oficina mas grande (CONTRIBUTING 4.7).
+/// Del adaptador quedan aqui solo las dos cosas que exigen red: abrir la conexion
+/// y recorrer la respuesta. La construccion del filtro vive en <see cref="FiltroLdap"/>
+/// y la lectura de una entrada en <see cref="MapeoDeEntradas"/>: son las dos
+/// mitades que se ejercen contra un directorio sustituto, sin red y sin AD real
+/// (CON-014, Implementation Model#F5).
 ///
 /// Solo lectura: no hay ninguna operacion que modifique AD (CON-013).
 /// </summary>
@@ -37,43 +39,16 @@ public sealed class ClienteLdapDeAtributos : IAtributosDeDirectorio
             return Task.FromResult<IReadOnlyList<AtributosDeAd>>([]);
         }
 
-        var atributoId = _configuracion.MapaDeAtributos.Identificador;
-
-        var filtro = empleados.Count == 1
-            ? $"({atributoId}={Escape(empleados.First().Valor)})"
-            : $"(|{string.Join(string.Empty, empleados.Select(e => $"({atributoId}={Escape(e.Valor)})"))})";
+        var filtro = FiltroLdap.PorIdentificadores(empleados, _configuracion.MapaDeAtributos.Identificador);
 
         return EjecutarAsync(filtro, ct);
     }
 
     public Task<IReadOnlyList<AtributosDeAd>> BuscarAsync(CriterioDeBusqueda criterio, CancellationToken ct = default)
     {
-        var mapa = _configuracion.MapaDeAtributos;
-        var partes = new List<string>();
-
-        if (!string.IsNullOrWhiteSpace(criterio.Nombre))
-        {
-            partes.Add($"({mapa.Nombre}=*{Escape(criterio.Nombre!.Trim())}*)");
-        }
-
-        if (!string.IsNullOrWhiteSpace(criterio.Departamento))
-        {
-            partes.Add($"({mapa.Departamento}={Escape(criterio.Departamento!.Trim())})");
-        }
-
-        if (!string.IsNullOrWhiteSpace(criterio.Oficina))
-        {
-            partes.Add($"({mapa.Oficina}={Escape(criterio.Oficina!.Trim())})");
-        }
-
         // La categoria del trabajador NO entra en el filtro LDAP: es un dato que
         // el portal posee en su propia base y se aplica sobre la proyeccion.
-        var filtro = partes.Count switch
-        {
-            0 => "(objectClass=user)",
-            1 => partes[0],
-            _ => $"(&{string.Join(string.Empty, partes)})"
-        };
+        var filtro = FiltroLdap.DeBusqueda(criterio, _configuracion.MapaDeAtributos);
 
         return EjecutarAsync(filtro, ct);
     }
@@ -95,63 +70,42 @@ public sealed class ClienteLdapDeAtributos : IAtributosDeDirectorio
                     _configuracion.BaseDn,
                     filtro,
                     SearchScope.Subtree,
-                    mapa.Identificador,
-                    mapa.Nombre,
-                    mapa.Puesto,
-                    mapa.Departamento,
-                    mapa.Oficina,
-                    mapa.Email,
-                    mapa.Extension);
+                    FiltroLdap.AtributosSolicitados(mapa));
 
                 var respuesta = (SearchResponse)conexion.SendRequest(peticion);
                 var lista = new List<AtributosDeAd>(respuesta.Entries.Count);
 
                 foreach (SearchResultEntry entrada in respuesta.Entries)
                 {
-                    var identificador = Texto(entrada, mapa.Identificador);
-                    if (string.IsNullOrWhiteSpace(identificador))
+                    var valores = ValoresDeLaEntrada(entrada, mapa);
+                    var proyectada = MapeoDeEntradas.Proyectar(valores, mapa);
+                    if (proyectada is not null)
                     {
-                        continue;
+                        lista.Add(proyectada);
                     }
-
-                    // Un atributo ausente se devuelve ausente: ni valor por
-                    // defecto, ni cadena vacia con un guion, ni la omision de la
-                    // entrada (SS-U-08, CONTRIBUTING 4.7).
-                    lista.Add(new AtributosDeAd(
-                        IdDeAd.Desde(identificador),
-                        Texto(entrada, mapa.Nombre) ?? identificador,
-                        Texto(entrada, mapa.Puesto),
-                        Texto(entrada, mapa.Departamento),
-                        Texto(entrada, mapa.Oficina),
-                        Texto(entrada, mapa.Email),
-                        Texto(entrada, mapa.Extension)));
                 }
 
                 return (IReadOnlyList<AtributosDeAd>)lista;
             },
             ct);
 
-    private static string? Texto(SearchResultEntry entrada, string atributo)
+    private static IReadOnlyDictionary<string, string?> ValoresDeLaEntrada(
+        SearchResultEntry entrada,
+        MapaDeAtributosDeAd mapa)
     {
-        if (!entrada.Attributes.Contains(atributo))
+        var valores = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var atributo in FiltroLdap.AtributosSolicitados(mapa))
         {
-            return null;
+            if (!entrada.Attributes.Contains(atributo))
+            {
+                continue;
+            }
+
+            var leidos = entrada.Attributes[atributo].GetValues(typeof(string));
+            valores[atributo] = leidos.Length > 0 ? leidos[0] as string : null;
         }
 
-        var valores = entrada.Attributes[atributo].GetValues(typeof(string));
-        if (valores.Length == 0)
-        {
-            return null;
-        }
-
-        return valores[0] as string;
+        return valores;
     }
-
-    /// <summary>RFC 4515: un valor con caracteres especiales se escapa antes de entrar en el filtro.</summary>
-    private static string Escape(string valor) => valor
-        .Replace("\\", "\\5c", StringComparison.Ordinal)
-        .Replace("*", "\\2a", StringComparison.Ordinal)
-        .Replace("(", "\\28", StringComparison.Ordinal)
-        .Replace(")", "\\29", StringComparison.Ordinal)
-        .Replace("\0", "\\00", StringComparison.Ordinal);
 }
