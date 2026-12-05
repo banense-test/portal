@@ -105,6 +105,105 @@ end note
 **`CON-014` lleva arista aunque no declare comportamiento de producto.** Exige que los valores de conexión y los nombres de atributo vivan en configuración y nunca en código, y esa divisoria es observable en el arranque: `TC-068` comprueba que las siete claves del mapa y las cuatro de la identidad son obligatorias y que un valor ausente detiene el arranque nombrando la clave. Es también la mitigación de `R004`.
 
 **Las dieciséis `CON-NNN` restantes no son materia de escenario.** Fijan tecnología, hosting, compatibilidad de navegador, idioma, o una frontera operativa que se verifica por configuración del entorno —`CON-008` la CI, `CON-020` la copia de seguridad, `CON-015` el gate humano—. Ninguna se cuenta como cubierta por un caso ni se reclama como hueco.
+
+### Arquitectura de automatización — arnés, sustitutos y dobles
+
+`tests/Portal.Tests` es un solo proyecto que referencia los siete módulos de dominio, `Portal.News` y `Portal.Web`. Esa referencia es lo que hace observables la cola de reintento y el adaptador LDAP, y es la que `CR #5` hizo falta añadir.
+
+```plantuml
+@startuml
+title Arquitectura de automatizacion de la prueba - arnes, sustitutos y dobles (CON-014)
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam noteBackgroundColor #FFFBE6
+
+package "Prueba - tests/Portal.Tests" {
+  component "Uc001FicharTests\nUc009CorreccionTests" as T_FIC
+  component "Uc003DirectorioTests\nDirectorioYProyeccionTests" as T_DIR
+  component "DirectorioLdapTests\nFiltroLdap y MapeoDeEntradas\nseparados del protocolo" as T_LDAP
+  component "AcOtacionYCategoriasTests" as T_ACOT
+  component "AuditoriaYSesionTests" as T_AUD
+  component "IdentidadYConfiguracionTests\nAudienciaDelTokenTests" as T_IDENT
+  component "InstantesYPeriodoTests" as T_PER
+  component "ReintentoDeFichajeTests\nenviador que corta, reloj que avanza" as T_RET
+  component "Comprobacion de clases vista-hoja\nrecorre .cshtml y portal.css\nsin navegador - TC-069" as T_CSS <<propiedad>>
+}
+
+package "Sustitutos que el equipo controla (CON-014)" {
+  component "Emisor OIDC de prueba\nissuer, client id y secret de marcador" as STUB_OIDC
+  component "Directorio de prueba LDAP\ncon puesto y extension vacios" as STUB_LDAP
+  database "AlmacenDelPortal en proceso\nsustituye a PostgreSQL 18" as DB
+}
+
+package "Bajo prueba - los subsistemas del Architecture Document" {
+  component "COMP-002 Frontera de Identidad" as C2
+  component "COMP-003 Proyeccion del Directorio" as C3
+  component "COMP-004 Registro de Fichajes" as C4
+  component "COMP-005 Gestion Editorial de Noticias" as C5
+  component "COMP-006 Rastro de Auditoria" as C6
+  component "COMP-001 Portal Web\nReintentoDeFichaje (CLS-008)\ny el manejador de Fichajes" as C1
+}
+
+T_IDENT --> C2
+T_DIR --> C3
+T_LDAP --> C3
+T_FIC --> C4
+T_ACOT --> C4
+T_ACOT --> C3
+T_AUD --> C6
+T_PER --> C4
+T_RET --> C1 : el enviador y el reloj\nentran por constructor
+C2 --> STUB_OIDC
+C3 --> STUB_LDAP
+C4 --> DB
+C6 --> DB
+
+note right of STUB_LDAP
+  Los huecos de puesto y extension se
+  construyen en el sustituto, no se
+  esperan del AD real (R001).
+end note
+
+note bottom of T_RET
+  La cola ya esta separada de la pagina y las
+  cuatro propiedades de AC-005 se ejercen sin
+  red real. Lo que este fichero NO ejerce es el
+  conductor en el navegador: prueba un enviador
+  inyectado y no el manejador, y por eso la
+  suite puede estar en verde con TC-067 fallando.
+end note
+
+note bottom of T_CSS
+  No necesita navegador ni fixture: compara el
+  atributo class de cada vista con los selectores
+  que la hoja define. Es la comprobacion que
+  cierra TC-069 y la que evita que la clase
+  huerfana sobreviva en la siguiente vista.
+end note
+
+note bottom of C5
+  Portal.News esta en el arbol con su servicio
+  editorial y ningun fichero de Portal.Tests lo
+  ejercita: los dieciseis casos de noticias estan
+  Blocked por falta de guion.
+end note
+
+note bottom of T_LDAP
+  Es el fichero que sostiene TC-066: separar el
+  filtro y el mapeo del protocolo es lo que los
+  hace observables sin red real.
+end note
+@enduml
+```
+
+**Lo que el arnés alcanza y lo que no.** El almacén en proceso sustituye a PostgreSQL 18 sin violar `CON-003`: los casos verifican el efecto —una fila, no dos— y no el motor. Lo que el arnés **no** alcanza es la capa visual: `Portal.Web` está referenciado para llegar a `ReintentoDeFichaje`, y ningún fichero construye un `PageModel`, abre una vista o toca `localStorage`. Ese es el hueco que bloquea `TC-018`, `TC-019`, `TC-022` y `TC-054`, y la razón por la que `TC-067` no puede pasar por construcción de datos.
+
+**La comprobación vista-hoja es la excepción, y no cruza esa frontera.** `TC-069` no ejecuta la capa visual: lee los ficheros que la componen y compara dos conjuntos de nombres. Por eso puede vivir en `tests/Portal.Tests` sin que el arnés sepa construir una página, y por eso es una **propiedad** y no un caso manual: se cumple para todas las vistas o falla nombrando la que no cumple.
+
+**Los dobles no sustituyen al validador.** El emisor OIDC de prueba emite tokens de verdad y el manejador los valida de verdad; lo único sustituido es la autoridad. Es la frontera que ADR-007 traza, y por eso `TC-057`, `TC-060` y `TC-065` pueden pasar sin ninguna clase que «haga de usuario».
+
 ## Test Case Catalog
 **El catálogo tiene 69 casos.** 31 con veredicto Pass, 2 con veredicto Fail, 30 Blocked y 6 diseñados sin veredicto. Las cuatro cifras cuadran con la tabla de veredictos de `## Test Scope` y con `## Document Control`.
 
