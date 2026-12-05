@@ -3325,11 +3325,11 @@ El diagrama con las firmas está arriba. Aquí está lo que la firma no puede ex
 
 ### Las once interfaces con su firma completa y el módulo que las declara
 
-Cinco cruzan una frontera de subsistema y viven en `Portal.Contracts`; cinco son la frontera de persistencia y viven en `Portal.Persistence`; una es el puerto hacia AD y vive en `Portal.Directory`. El reparto es el de la vista de implementación del Software Architecture Document.
+Cinco cruzan una frontera de subsistema y viven en `Portal.Contracts`; cinco son la frontera de persistencia y viven en `Portal.Persistence`; una es el puerto hacia AD y vive en `Portal.Directory`. El reparto es el de la vista de implementación del Software Architecture Document. `Portal.Contracts` aloja además `DiaPresentable` y sus dos enumerados, que es el tipo por el que el día cruza hacia la capa visual (`ADR-008`).
 
 ```plantuml
 @startuml
-title Las once interfaces y el modulo que las declara, con firma completa en C# 13 sobre .NET 10 (ADR-001, reglas 1 a 5)
+title Las once interfaces y el modulo que las declara, con firma completa en C# 13 sobre .NET 10 (ADR-001, ADR-008, reglas 1 a 5)
 hide empty members
 skinparam shadowing false
 skinparam packageStyle rectangle
@@ -3338,17 +3338,17 @@ skinparam classBackgroundColor #F5F5F5
 skinparam interfaceBackgroundColor #EAF3F8
 skinparam noteBackgroundColor #FFFBE6
 
-package "Portal.Contracts - las cinco interfaces de subsistema (SAD, vista de implementacion)" {
+package "Portal.Contracts - las cinco interfaces de subsistema y el tipo que cruza la frontera del dia" {
   interface "INT-001 ISesionDeUsuario\n«Sesion» COMP-002" as I1 {
     + SujetoActualAsync(ct : CancellationToken) : Task<IdDeAd>
     + NivelDePermisoAsync(ct : CancellationToken) : Task<NivelDePermiso>
     + ExigirNivelAsync(nivel : NivelDePermiso, ct : CancellationToken) : Task
   }
   interface "INT-002 IRegistroDeFichajes\n«Fichajes» COMP-004" as I2 {
-    + EstadoDelDiaAsync(empleado : IdDeAd, ct : CancellationToken) : Task<DiaDeFichaje>
+    + EstadoDelDiaAsync(empleado : IdDeAd, ct : CancellationToken) : Task<DiaPresentable>
     + FicharAsync(empleado : IdDeAd, tipo : TipoDeMarca, instantePulsado : DateTimeOffset, clave : Guid, ct : CancellationToken) : Task<ResultadoDeFichaje>
-    + MesEnCursoAsync(empleado : IdDeAd, ct : CancellationToken) : Task<IReadOnlyList<DiaDeFichaje>>
-    + HistoricoAsync(empleado : IdDeAd, periodo : PeriodoMensual, ct : CancellationToken) : Task<IReadOnlyList<DiaDeFichaje>>
+    + MesEnCursoAsync(empleado : IdDeAd, ct : CancellationToken) : Task<IReadOnlyList<DiaPresentable>>
+    + HistoricoAsync(empleado : IdDeAd, periodo : PeriodoMensual, ct : CancellationToken) : Task<IReadOnlyList<DiaPresentable>>
     + CorregirAsync(empleado : IdDeAd, correccion : CorreccionDeFichaje, ct : CancellationToken) : Task<ResultadoDeCorreccion>
     + ExportarMesAsync(periodo : PeriodoMensual, ct : CancellationToken) : Task<Stream>
   }
@@ -3366,6 +3366,31 @@ package "Portal.Contracts - las cinco interfaces de subsistema (SAD, vista de im
   interface "INT-005 IRegistroDeAuditoria\n«Auditoria» COMP-006" as I5 {
     + RegistrarAccionAsync(accion : AccionAuditada, ct : CancellationToken) : Task
     + RegistrarCorreccionDeFichajeAsync(correccion : DatosDeCorreccionAuditada, ct : CancellationToken) : Task
+  }
+}
+
+package "El dia que cruza la frontera - declarado aqui, nunca en Portal.Clockings (ADR-008)" {
+  class "DiaPresentable" as DP {
+    + FechaLocal : DateOnly
+    + Entrada : string?
+    + Salida : string?
+    + HorasComputadas : string?
+    + Estado : EstadoDelDiaPresentable
+    + Boton : BotonDelDia
+    + TextoDelBoton : string
+    + ClaseDelBoton : string
+    + EsElDiaDeHoy : bool
+  }
+  enum "EstadoDelDiaPresentable" as ED {
+    SinMarcas
+    EnProgreso
+    Completo
+    Corregido
+  }
+  enum "BotonDelDia" as BD {
+    FicharEntrada
+    FicharSalida
+    Ninguno
   }
 }
 
@@ -3407,6 +3432,9 @@ package "Portal.Directory - el puerto hacia el sistema de registro externo" {
   }
 }
 
+I2 ..> DP : devuelve en sus tres lecturas
+DP --> ED
+DP --> BD
 I2 ..> I6 : abre la transaccion\npor su cuenta
 I2 ..> I7
 I3 ..> I6
@@ -3448,18 +3476,42 @@ note right of I6
   dentro (ADR-004, SS-R-08).
 end note
 
+note bottom of DP
+  Los tres miembros que la tarjeta necesita pintar sin
+  calcular nada: Boton, TextoDelBoton y ClaseDelBoton.
+  El tipo no nombra ningun tipo de Portal.Clockings ni
+  de otro modulo de dominio: sus miembros son tipos de
+  Portal.Contracts y valores ya rendidos, que es lo que
+  ADR-008 exige de la frontera del dia.
+end note
+
+note bottom of ED
+  Cuatro estados rendidos, los mismos que la tarjeta y
+  la tabla de historico pintan. El estado se deriva de
+  las marcas dentro de COMP-004 y aqui llega resuelto:
+  la vista no lo calcula (ADR-008).
+end note
+
+note bottom of BD
+  Ninguno existe para la jornada ya cerrada: la tarjeta
+  no ofrece un segundo boton, lo que impide una segunda
+  entrada en el mismo dia.
+end note
+
 note as N1
   El reparto en modulos es el de la vista de
   implementacion del SAD y no una decision de este
   documento: Portal.Contracts lleva las cinco
-  interfaces de subsistema, Portal.Persistence las
-  cinco de su frontera, y Portal.Directory su puerto
-  LDAP. Los cuatro modulos de dominio dependen de
-  Portal.Contracts y de Portal.Persistence, como el
-  SAD fija (regla 4).
+  interfaces de subsistema y el tipo del dia,
+  Portal.Persistence las cinco de su frontera, y
+  Portal.Directory su puerto LDAP.
 end note
 @enduml
 ```
+
+**`DiaPresentable` es el tipo que `ADR-008` pide y no existía en ninguna de las once interfaces.** Lleva los cuatro datos del día, su estado rendido, y los tres miembros que la tarjeta necesita pintar sin calcular nada: el botón, su texto y su clase. Nombra `DateOnly`, `string` y dos enumerados de `Portal.Contracts`, y **ningún tipo de `Portal.Clockings`**: el día llega a la capa visual ya resuelto, y `Portal.Web` deja de nombrar tipos de dominio. Es la propiedad que el Implementer comprueba al escribir el page model de fichaje y la que el contraste de aristas del Use-Case Model usa como criterio para las tres lecturas de `INT-002`.
+
+**Las tres lecturas de `INT-002` devuelven ese tipo, y por eso `UC-001` y `UC-004` pueden pedir el día rendido.** `EstadoDelDiaAsync`, `MesEnCursoAsync` e `HistoricoAsync` lo devuelven. La consecuencia para la especificación es que «cada día llega rendido y la vista no compone nada» deja de ser una intención y pasa a ser una firma: el page model recibe `IReadOnlyList<DiaPresentable>` y no tiene de dónde componer un día.
 
 **Por qué `FicharAsync` recibe `instantePulsado` y `clave` como parámetros y no los genera.** Es `CON-021` y `ADR-003` convertidos en firma. Una operación que sellara el instante dentro del servidor no podría cumplir el requisito, y el compilador no lo impediría: la firma sí, porque no hay de dónde tomarlo.
 
