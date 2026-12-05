@@ -71,6 +71,8 @@ La integración continua corre en la CI alojada del proveedor SCM donde vive est
 
 Cada convención de esta sección nombra la sección del Software Architecture Document de la que sale, y el requisito o la restricción que esa sección cita. Lo que ninguna fuente establece no se escribe aquí: sería una preferencia, y una preferencia se abandona en la primera prisa. El formato, el nombrado de símbolos y la organización de ficheros dentro de un módulo los fija el equipo con las herramientas del lenguaje; ninguna restricción declarada los menciona.
 
+**Una regla que la arquitectura numera se reproduce aquí con su número y su contenido**, no con una paráfrasis propia: un conjunto parafraseado se desincroniza de su fuente sin que nadie lo cambie, y dos listas del mismo nombre hacen que una revisión crea haber verificado una cuando verificó otra.
+
 #### 4.1 Stack y límites declarados
 
 Estas no vienen de una decisión de diseño: las fija el alcance declarado, y las recoge la sección «Stack y límites declarados» de la arquitectura.
@@ -100,7 +102,7 @@ De la sección «Implementation View» de la arquitectura, que fija el número d
 
 | Módulo | Subsistema | Depende de | No puede depender de |
 |---|---|---|---|
-| `Portal.Contracts` | Las cinco interfaces | Nada | Todo lo demás |
+| `Portal.Contracts` | Las cinco interfaces y los tipos que cruzan | Nada | Todo lo demás |
 | `Portal.Web` | COMP-001 | `Portal.Contracts` (las usa); los seis módulos restantes, **solo en `Program.cs`** | Keycloak, AD, y cualquier tipo de otro módulo fuera de `Program.cs` |
 | `Portal.Identity` | COMP-002 | `Portal.Contracts`, `Portal.Persistence` | Cualquier otro subsistema de dominio, `Portal.Web` |
 | `Portal.Directory` | COMP-003 | `Portal.Contracts`, `Portal.Persistence` | COMP-001 |
@@ -112,32 +114,39 @@ De la sección «Implementation View» de la arquitectura, que fija el número d
 
 Un módulo por subsistema y no una carpeta por subsistema: la diferencia es que el compilador impone la frontera. Una carpeta se puede cruzar con un `using`; un módulo sin referencia de proyecto, no.
 
-**`Portal.Web` lleva dos clases de flecha, y por eso su fila tiene dos columnas distintas.** Hacia `Portal.Contracts` las usa. Hacia los seis módulos restantes **solo registra** en `Program.cs`, que es la raíz de composición de una solución con un único proceso (ADR-001): en .NET registrar una implementación en el contenedor exige la referencia de proyecto, y una regla que la prohibiera sin nombrar esa excepción no se incumpliría por descuido sino siempre. Ninguna otra línea de la capa visual usa un tipo de otro módulo, y eso es exactamente lo que mide la regla 1 de 4.3.
+**`Portal.Web` lleva dos clases de flecha, y por eso su fila tiene dos columnas distintas.** Hacia `Portal.Contracts` las usa. Hacia los seis módulos restantes **solo registra** en `Program.cs`, que es la raíz de composición de una solución con un único proceso (ADR-001): en .NET registrar una implementación en el contenedor exige la referencia de proyecto, y una regla que la prohibiera sin nombrar esa excepción no se incumpliría por descuido sino siempre.
 
-#### 4.3 Las seis reglas de dependencia, comprobables sin leer el diseño
+#### 4.3 Las seis reglas de dependencia R1 a R6
 
-De la sección «Implementation View» de la arquitectura. Una revisión las comprueba; el grafo de proyecto las hace compilables.
+De la sección «Implementation View» de la arquitectura, que numera estas seis reglas y fija para cada una la comprobación que un revisor ejecuta —con el resultado esperado completo, excepciones y desviaciones declaradas incluidas, de modo que la comprobación puede pasar o fallar—. El grafo de proyecto las hace compilables; la revisión las comprueba.
 
-1. **Fuera de `Program.cs`, ningún fichero de `Portal.Web` nombra un tipo de un módulo de dominio, y ningún módulo de dominio referencia `Portal.Web`.**
-2. **Solo `Portal.Identity` referencia el paquete OIDC, registra el manejador y valida el token, y ningún módulo resuelve un nivel de permiso desde otra cosa que no sean los claims de un token validado**: ni cabecera, ni parámetro de query, ni cookie, ni campo de formulario, ni variable de entorno. Es la regla que ADR-007 exige, y se comprueba con un caso que **envía** el valor de cabecera y exige nivel empleado, no con una búsqueda del nombre en el árbol.
-3. **Solo `Portal.Directory` nombra un atributo de AD** y referencia el paquete LDAP.
-4. **Solo `Portal.Persistence` abre una conexión** y declara el contexto de datos. Ningún módulo de dominio lleva su propia cadena de conexión.
-5. **Ningún módulo referencia una clase concreta de otro:** solo `Portal.Contracts`.
-6. **El arranque no arranca si falta un valor obligatorio de `Oidc:*` o `Ldap:*`.** Un valor ausente sustituido por uno por defecto produce un portal que arranca contra el sistema equivocado (ADR-007).
+| # | Regla | Qué prohíbe | Cómo se comprueba |
+|---|---|---|---|
+| **R1** | Fuera de `Program.cs`, ningún fichero de `Portal.Web` nombra un tipo de un módulo que no sea `Portal.Contracts` | Que la capa visual nombre `Portal.Clockings`, `Portal.News`, `Portal.Directory`, `Portal.Identity`, `Portal.Audit` o `Portal.Persistence` | Buscar en `Portal.Web` los `using` y los nombres de tipo de cada módulo. El resultado esperado son **dos** ficheros y ningún otro: `Program.cs`, que es la excepción declarada de ADR-001, y `Pages/Fichajes.cshtml.cs`, que hoy incumple y deja de incumplir cuando `INT-002` entregue `DiaPresentable`. Un tercer fichero, o el segundo después de que `INT-002` cambie, es el defecto que esta regla detecta |
+| **R2** | `Portal.Contracts` no depende de ningún módulo y no nombra ningún tipo de dominio | Que un tipo de dominio se filtre al contrato y obligue a la capa visual a nombrarlo | El `.csproj` de `Portal.Contracts` no declara ninguna referencia de proyecto; ningún fichero del módulo menciona un espacio de nombres de dominio. `DiaPresentable` es la comprobación que importa: se declara aquí y no nombra ningún tipo de `Portal.Clockings` |
+| **R3** | Solo `Portal.Identity` referencia el paquete OIDC y solo `Portal.Directory` el paquete LDAP | Que un segundo módulo hable con Keycloak o con AD y R004 tenga dos sitios donde corregirse | Los `.csproj`: el paquete OIDC aparece en uno y el LDAP en otro, y en ningún módulo más |
+| **R4** | Solo `Portal.Persistence` abre una conexión y solo él conoce la cadena de conexión | Que un módulo abra su propia conexión y la transacción única de ADR-004 deje de ser alcanzable | Buscar la cadena de conexión y el tipo de conexión en el árbol: aparecen en `Portal.Persistence` y en `Program.cs`, en ningún otro sitio |
+| **R5** | Ningún módulo depende de `Portal.Web` | Una dependencia de vuelta que convierta la frontera de compilación en un ciclo | Las referencias de proyecto de los siete módulos restantes: ninguno nombra `Portal.Web` |
+| **R6** | Solo `Portal.Audit` declara los dos tipos de registro de auditoría | Un molde único por módulo, que es el defecto que R006 describe | Buscar los dos nombres de tipo en el árbol: se declaran en `Portal.Audit` y se consumen por la interfaz de `Portal.Contracts` |
 
-#### 4.4 Dónde vive cada cosa
+**R1 tiene hoy un incumplimiento declarado, y su dueño y su salida constan.** `Pages/Fichajes.cshtml.cs` nombra dos tipos de `Portal.Clockings` —`ValidadorDeSecuencia` y `CalculadoraDePeriodo`— y declara la propiedad `Dia : DiaDeFichaje`. Deja de incumplir cuando `INT-002` entregue `DiaPresentable` según ADR-008. La regla no se exime: se declara el fichero que incumple y la condición que lo corrige.
 
-De la sección «Implementation View — Guías de diseño», subsección «Dónde vive cada cosa» de la arquitectura.
+#### 4.4 Dónde vive cada cosa: la página selecciona, el subsistema calcula
+
+De la sección «Implementation View», subsección «Dónde vive cada cosa» de la arquitectura, que decide qué lado de la frontera hace cada cosa. Su criterio es único y es el que hace R1 cumplible: **la página selecciona, el subsistema calcula.** Ninguna fila asigna a `Portal.Web` un cálculo de dominio, porque R1 lo prohíbe y ADR-008 le da la salida: el contrato entrega el día ya resuelto.
 
 | Si el código trata de… | Vive en | No vive en |
 |---|---|---|
-| Una hora y su conversión a Europe/Madrid | COMP-004, en un solo punto de conversión | Ninguna página; ninguna otra parte del dominio |
+| Decidir qué botón de fichaje mostrar y con qué texto y clase | COMP-004, que lo entrega en `DiaPresentable.tipoDeBoton`, `textoDelBoton` y `claseDelBoton` | La página, que lo nombraría como tipo de dominio y violaría R1 |
+| Seleccionar qué control dibujar con esos campos y renderizarlo | COMP-001 | El subsistema, que no conoce HTML ni el diseño a medida |
+| Una hora y su conversión a Europe/Madrid | COMP-004, en un solo punto de conversión, y el escritor del CSV al exportar | Ninguna página; ninguna otra parte del dominio |
+| Sellar el instante del clic y generar la clave de idempotencia | El script de la página, en el navegador | El servidor, que los recibe y no los recalcula |
+| Validar la secuencia de la marca y rechazar un tipo que no corresponde | COMP-004 | La página, que puede estar mostrando un estado de hace cinco minutos |
 | Un nombre de atributo de AD | COMP-003, leído de configuración | Ningún otro módulo, y nunca un literal en código |
-| Un claim del token | COMP-002 | Ningún otro módulo |
-| Una regla de permiso | COMP-002, más una comprobación en el subsistema que ejecuta la operación | Solo en la página |
-| Una escritura de auditoría | El subsistema de dominio, dentro de su transacción | La capa visual, y nunca en su propia transacción |
-| Un cálculo de qué botón de fichaje mostrar | La página, al renderizar | El script de cliente |
-| La clave de idempotencia y el instante sellado | La página, al pulsar | El servidor, que los recibe y no los recalcula |
+| Un claim del token y la derivación del nivel de permiso | COMP-002 | Ningún otro módulo (ADR-007) |
+| Decidir si una operación de RRHH se ejecuta | El subsistema de dominio que la ejecuta, además de la página | Solo la página, que deja la operación al alcance de quien construya la petición |
+| Abrir y cerrar la transacción de una acción auditada | El subsistema de dominio, con COMP-006 escribiendo dentro | La página, que dejaría el rastro fuera |
+| Proyectar los atributos de AD y unir la categoría del trabajador | COMP-003 | La página, que duplicaría el identificador de AD |
 
 #### 4.5 Instantes y zonas horarias
 
@@ -161,7 +170,7 @@ De la sección «Implementation View — Guías de diseño», subsección «Escr
 - **Un `DbContext` por petición y ninguna instancia compartida entre peticiones.** El portal no guarda estado entre peticiones (NFR-002); un contexto compartido reintroduce el estado de sesión que nadie declaró y sirve a dos actores el mismo dato rancio.
 - **El destacado es una bandera manual con unicidad parcial, no una regla.** `Noticia.destacada` es una columna booleana con índice único parcial sobre el predicado `destacada = true`, y marcar retira la bandera anterior en la misma transacción (ADR-006). No hay tabla de «destacados vigentes», ni columna de caducidad, ni contador de lecturas, ni orden de promoción (SS-F-12). El segundo administrador cuya marca choca recibe un conflicto y su transacción reintenta retirando la anterior; el resultado es una sola bandera.
 
-**Las tres unicidades del esquema, y ninguna es opcional.** De la vista de datos de la arquitectura. Son la forma que toman R005, R006 y R007 en el esquema: una propiedad de índice se verifica leyendo el esquema, y un comentario en prosa no impide duplicar una marca.
+**Las tres unicidades del esquema, y ninguna es opcional.** De la vista de datos de la arquitectura. Una propiedad de índice se verifica leyendo el esquema, y un comentario en prosa no impide duplicar una marca.
 
 | Unicidad | Sobre qué | Qué garantiza |
 |---|---|---|
@@ -191,13 +200,13 @@ De la sección «Implementation View — Guías de diseño», subsección «Capa
 
 #### 4.9 Configuración y secretos
 
-De la sección «Deployment View» de la arquitectura, que enumera las claves de configuración y quién pone el valor real.
+De la sección «Deployment View» de la arquitectura, que enumera las claves de configuración, el módulo que las lee y quién pone el valor real.
 
-- Ninguno de los siete valores se versiona con valor real (CON-014). Un literal en código es el defecto que hace fallar CON-014 en el despliegue, cuando ya nadie lo busca.
+- Ninguno de estos valores se versiona con valor real (CON-014). Un literal en código es el defecto que hace fallar CON-014 en el despliegue, cuando ya nadie lo busca.
 - **El arranque falla de forma explícita si falta un valor de configuración obligatorio.** Un valor ausente sustituido por un valor por defecto produce un portal que arranca contra el sistema equivocado. Sin emisor no hay mecanismo de identidad, y un portal que arranca sin él arranca sin identidad (ADR-007).
 - **El mapeo de atributos es el único sitio donde se corrige una divergencia entre el directorio sustituto y el AD real** (R004). No se corrige en código, ni en un módulo de dominio, ni en la vista.
 
-**Las siete claves, con el nombre que la arquitectura les fija.** Una clave escrita de otra forma no la lee nadie, y las cuatro primeras las consume un solo módulo y las tres últimas otro.
+**Las claves de configuración, con el nombre que la arquitectura les fija.** Una clave escrita de otra forma no la lee nadie.
 
 | Clave de configuración | Qué configura | Módulo que la lee |
 |---|---|---|
@@ -207,7 +216,21 @@ De la sección «Deployment View» de la arquitectura, que enumera las claves de
 | `Ldap:Host` / `Ldap:Port` | El controlador de dominio | `Portal.Directory` |
 | `Ldap:BaseDn` | La raíz de búsqueda | `Portal.Directory` |
 | `Ldap:BindUser` / `Ldap:BindPassword` | La cuenta de enlace de solo lectura | `Portal.Directory` |
-| `Ldap:AttributeMap` | Los nombres de atributo de AD: puesto, departamento, oficina, email, extensión | `Portal.Directory` |
+| `Ldap:AttributeMap` | Los nombres de los siete atributos de AD, uno por entrada | `Portal.Directory` |
+
+**`Ldap:AttributeMap` declara siete nombres, y los siete son obligatorios.** `MapaDeAtributosDeAd` los exige uno a uno y `Validar()` lanza si alguno llega en blanco: un mapa con un nombre ausente deja el portal sin arrancar. Los siete son el identificador de la cuenta, el nombre, y los cinco atributos que la ficha del directorio muestra —puesto, departamento, oficina, email y extensión—.
+
+| Atributo del mapa | Qué es | De dónde sale su valor |
+|---|---|---|
+| `Identificador` | El id de usuario de AD | Configuración, como los otros seis |
+| `Nombre` | El nombre de la persona | Configuración |
+| `Puesto` | El puesto, que puede llegar vacío (R001) | Configuración |
+| `Departamento` | El departamento | Configuración |
+| `Oficina` | La oficina | Configuración |
+| `Email` | El correo corporativo | Configuración |
+| `Extension` | La extensión telefónica, que puede llegar vacía (R001) | Configuración |
+
+Ninguno de los siete lleva valor por defecto en la propiedad: un nombre inventado en código es el defecto que hace fallar CON-014 en el despliegue, cuando ya nadie lo busca. `Puesto` y `Extensión` pueden llegar **vacíos en el dato** y no en la configuración: la entrada existe y su valor está ausente, y así se devuelve hasta la capa visual.
 
 #### 4.10 Prueba
 
@@ -243,9 +266,9 @@ De la sección «Architectural Goals and Constraints», `ADR-007`, que separa la
 Una revisión de código comprueba, en este orden:
 
 1. Que el cambio ejecuta lo que su petición aprobada pide, y nada más. Un alcance mayor que el declarado se rechaza aunque el código esté bien.
-2. Que respeta las seis reglas de dependencia de 4.3. Las reglas 1, 3 y 4 se comprueban por el grafo de proyecto, la 5 por el compilador, la 2 con el caso que envía el valor de cabecera y exige nivel empleado, y la 6 arrancando el portal sin una clave obligatoria. Una referencia que las cruce no se discute, se rechaza.
+2. Que respeta las seis reglas de dependencia `R1` a `R6` de 4.3. Cada una se comprueba por el procedimiento que su fila fija: `R1` buscando los tipos de cada módulo en `Portal.Web`, `R2` leyendo el `.csproj` y los espacios de nombres de `Portal.Contracts`, `R3` y `R5` por los `.csproj`, `R4` buscando la conexión y la cadena en el árbol, y `R6` buscando los dos tipos de registro de auditoría. Una referencia o un tipo que las cruce no se discute, se rechaza.
 3. Que los cuatro paquetes de 4.1 siguen en su línea 10.0.0 y que no se ha añadido ninguna biblioteca para los cinco mecanismos que se resuelven sin una (4.1).
-4. Que no hay ningún valor de sistema real en el código: ni issuer, ni client secret, ni host LDAP, ni credenciales. Todo eso va en configuración con marcadores, bajo las claves de 4.9 (CON-014) — y que el arranque falla de forma explícita cuando falta uno obligatorio.
+4. Que no hay ningún valor de sistema real en el código: ni issuer, ni client secret, ni host LDAP, ni credenciales. Todo eso va en configuración con marcadores, bajo las claves de 4.9 (CON-014) — y que el arranque falla de forma explícita cuando falta uno obligatorio, incluidos los siete nombres de `Ldap:AttributeMap`.
 5. Que la marca de tiempo del fichaje sigue viniendo del cliente, que el reintento sigue siendo idempotente y que el conflicto de clave devuelve la marca existente con su hora original (CON-021, FR-011).
 6. Que no se copia dato del empleado a la base de datos del portal y que no se escribe en AD (CON-012, CON-013).
 7. Que las dos formas de auditoría siguen separadas: valor anterior y motivo solo donde NFR-003 los pide, ninguna acción auditada sin autor y marca de tiempo, y ningún registro de auditoría en la ruta del fichaje normal (NFR-003, ADR-004).
@@ -255,5 +278,6 @@ Una revisión de código comprueba, en este orden:
 11. Que la construcción y las pruebas pasan en la CI y que el cambio no introduce credenciales ni datos de producción (CON-008). Un trabajo de pruebas que no ejecuta ninguna prueba no cuenta como verde.
 12. Que lo que se afirma en la entrega está respaldado: un resultado de CI, una prueba que corrió, una medición tomada. Una cifra sin fuente se trata como un defecto.
 13. Que toda tabla del cambio que enumere o cuente elementos de un registro ajeno coincide con ese registro, y que toda propiedad expresada como prohibición tiene el caso que la intenta (Development Case, «Guidelines and Procedures»).
+14. Que un contrato que el cambio modifica —una firma, un tipo, una columna— ha bajado a todos sus consumidores en el mismo cambio: al Design Model, a la tabla de traza, al árbol y a la prueba. Un consumidor que declara todavía la forma anterior es un defecto, y el contrato que se compila es el del Design Model.
 
 El veredicto de la revisión es una palabra — aprobado o rechazado — con el hallazgo que lo motiva, y su cierre lo hace la misma revisión que lo emitió. Un defecto cuya condición de cierre sea una propiedad negativa no se cierra leyendo el código: se cierra con el caso que la intenta, ejecutado, y con su resultado.
