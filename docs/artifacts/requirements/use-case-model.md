@@ -1666,19 +1666,21 @@ end note
 
 ### Confirmación de las aristas `Realizes` de COMP-004, COMP-005, COMP-006, INT-001 e INT-002
 
-Las **diecisiete** aristas `Realizes` que este modelo declara se contrastan una a una contra el contrato vigente de cada elemento, con una fila por arista. No hay lectura heredada: cada contrato se lee en el Design Model de hoy y cada arista se comprueba en el grafo con `model_query_traces`.
+Las **diecisiete** aristas `Realizes` que este modelo declara se contrastan una a una contra el contrato vigente de cada elemento, con una fila por arista. No hay lectura heredada: cada contrato se lee en el Design Model de hoy y cada arista se cuenta en el grafo. Diecisiete aristas sobre cinco elementos: cuatro de `COMP-004`, una de `INT-001`, tres de `INT-002`, cuatro de `COMP-005` y cinco de `COMP-006`.
 
-**Qué cambió en los contratos, y qué caso de uso alcanza.** `ADR-008` decide que `COMP-004` entrega el día y el histórico **ya resueltos para presentación** —fecha, entrada, salida, estado y el tipo, texto y clase del botón como valores listos—, y que es el único sitio donde se decide el tipo de botón y donde se convierte a Europe/Madrid junto al escritor del CSV. `ADR-007` hace que `INT-001` derive el sujeto y el nivel de los claims de un token **ya validado**, con `Empleado` cuando no hay claim de grupo. El contrato de `INT-002` añade la acotación por sujeto dentro de la operación y `EmpleadoNoResueltoException` en la corrección.
+**Qué cambió en los contratos, y qué caso de uso alcanza.** `ADR-008` decide que `COMP-004` entrega el día y el histórico **ya resueltos para presentación** —fecha, entrada, salida, estado y el tipo, texto y clase del botón como valores listos—, que es el único sitio donde se decide el tipo de botón y donde se convierte a Europe/Madrid junto al escritor del CSV, y que el tipo con el que el día cruza hacia la capa visual es `DiaPresentable`, declarado en `Portal.Contracts` sin nombrar ningún tipo de dominio. Ese tipo alcanza las tres lecturas de `INT-002`, que es la frontera por la que UC-001 y UC-004 reciben el día. `ADR-007` hace que `INT-001` derive el sujeto y el nivel de los claims de un token **ya validado**, con `Empleado` cuando no hay claim de grupo. El contrato de `INT-002` añade además la acotación por sujeto dentro de la operación y `EmpleadoNoResueltoException` en la corrección.
 
-**Los contratos vigentes de los cinco elementos, tal como están declarados hoy.**
+**El criterio del contraste es ADR-008 y no la firma que el Design Model tuviera antes.** El contrato que un caso de uso debe respetar es el que la decisión de arquitectura fija; una firma anterior a `ADR-008` que devolviera un tipo de `Portal.Clockings` no es el contrato vigente y no puede citarse como tal. Lo que aquí se comprueba es que ninguna especificación pide al elemento algo distinto de lo que `ADR-008` y `ADR-007` declaran.
+
+**Los contratos vigentes de los cinco elementos.**
 
 | Elemento | Contrato que el caso de uso tiene que respetar |
 |---|---|
-| COMP-004 · Registro de Fichajes | `estadoDelDia` y `mesEnCurso` devuelven el día y el histórico **resueltos para presentación**: fecha, entrada, salida, estado y el tipo, texto y clase del botón como valores listos (ADR-008). `fichar` **recibe** el instante y la clave del cliente y no los calcula ni los corrige (CON-021). `corregir` es la **única** operación del portal que escribe marca y rastro en una misma transacción, y la transacción la abre este subsistema. `exportarMes` escribe en flujo con el instante rendido a Europe/Madrid |
+| COMP-004 · Registro de Fichajes | `estadoDelDia` y `mesEnCurso` devuelven el día y el histórico **resueltos para presentación**: fecha, entrada, salida, estado y el tipo, texto y clase del botón como valores listos, en `DiaPresentable` de `Portal.Contracts` (ADR-008). `fichar` **recibe** el instante y la clave del cliente y no los calcula ni los corrige (CON-021). `corregir` es la **única** operación del portal que escribe marca y rastro en una misma transacción, y la transacción la abre este subsistema. `exportarMes` escribe en flujo con el instante rendido a Europe/Madrid |
 | COMP-005 · Noticias | Ejecuta tres de las cinco rutas auditadas —publicar, editar, despublicar— y cada una escribe su `RegistroDeAccion` en la misma transacción que la acción. «Como mucho un banner» se garantiza con un índice único parcial sobre `Noticia.destacada`, no en la capa de aplicación, y marcar retira la bandera anterior en la misma transacción (ADR-006). No hay columna de caducidad, ni contador de lecturas, ni orden de promoción |
 | COMP-006 · Auditoría | **Dos** operaciones con firma distinta: `registrarAccion`, sin valor anterior ni motivo, y `registrarCorreccionDeFichaje`, con los dos. La vista de datos declara dos entidades separadas en lugar de una con campos anulables (ADR-004). De las cinco rutas auditadas, cuatro escriben `RegistroDeAccion` y solo UC-009 escribe `RegistroDeCorreccionDeFichaje` |
 | INT-001 · Sesión | `SujetoActualAsync`, `NivelDePermisoAsync` y `ExigirNivelAsync` tienen por precondición un **token validado por el manejador OIDC**: sin claim de grupo el nivel es `Empleado` y no un error, un grupo no reconocido nunca escala, y sin token válido la petición se desafía (ADR-007). La firma y las tres operaciones no cambian |
-| INT-002 · Registro de Fichajes | `EstadoDelDiaAsync`, `MesEnCursoAsync` e `HistoricoAsync` tienen por precondición que **el sujeto de la sesión sea el empleado del argumento, o el nivel sea `RRHH`** (SS-F-02, SS-F-15); `CorregirAsync` lanza `EmpleadoNoResueltoException` si el empleado no resuelve en AD. Las firmas no cambian |
+| INT-002 · Registro de Fichajes | `EstadoDelDiaAsync`, `MesEnCursoAsync` e `HistoricoAsync` devuelven **`DiaPresentable` de `Portal.Contracts`** (ADR-008) y tienen por precondición que **el sujeto de la sesión sea el empleado del argumento, o el nivel sea `RRHH`** (SS-F-02, SS-F-15); `CorregirAsync` lanza `EmpleadoNoResueltoException` si el empleado no resuelve en AD. Las firmas no cambian |
 
 ```plantuml
 @startuml
@@ -1689,79 +1691,68 @@ skinparam packageStyle rectangle
 skinparam classAttributeIconSize 0
 skinparam noteBackgroundColor #FFFBE6
 
-package "COMP-004 Registro de Fichajes — dia y historico ya resueltos (ADR-008)" {
-  class "estadoDelDia y mesEnCurso\ndevuelven el dia con fecha, entrada,\nsalida, estado y el tipo, texto y\nclase del boton ya resueltos" as C4A
-  class "fichar(idAD, tipo, instante, clave)\nrecibe instante y clave, no los\ncalcula ni los corrige" as C4B
-  class "corregir(...)\nunica operacion que escribe marca\ny rastro en una transaccion" as C4C
-  class "exportarMes\nen flujo, rindiendo a Europe/Madrid" as C4D
-}
+class "COMP-004 · Registro de Fichajes\nestadoDelDia y mesEnCurso devuelven el dia ya resuelto (ADR-008)\nfichar recibe instante y clave del cliente, no los calcula\ncorregir escribe marca y rastro en una transaccion\nexportarMes rinde a Europe/Madrid" as C4
+class "INT-001 · Sesion\nSujetoActualAsync y NivelDePermisoAsync\nprecondicion: token validado; sin claim de grupo el nivel es Empleado" as I1
+class "INT-002 · Registro de Fichajes\nlas tres lecturas devuelven DiaPresentable de Portal.Contracts (ADR-008)\nacotan el sujeto dentro de la operacion\nCorregirAsync lanza EmpleadoNoResueltoException" as I2
+class "COMP-005 · Noticias\npublicar, editar y despublicar escriben su RegistroDeAccion\nen la misma transaccion; el banner unico va por indice parcial" as C5
+class "COMP-006 · Auditoria\nregistrarAccion sin valor anterior ni motivo\nregistrarCorreccionDeFichaje con valor anterior y motivo" as C6
 
-package "INT-001 Sesion — el nivel sale de un token validado (ADR-007)" {
-  class "SujetoActualAsync y NivelDePermisoAsync\nprecondicion: token validado por el\nmanejador OIDC; sin claim de grupo\nel nivel es Empleado" as I1A
-}
+usecase "UC-001 Fichar Entrada/Salida" as U1
+usecase "UC-002 Leer Noticias" as U2
+usecase "UC-004 Consultar Fichajes" as U4
+usecase "UC-005 Publicar Noticia" as U5
+usecase "UC-006 Editar Noticia y su Destacado" as U6
+usecase "UC-007 Despublicar Noticia" as U7
+usecase "UC-008 Exportar Informe en CSV" as U8
+usecase "UC-009 Corregir o Insertar un Fichaje" as U9
+usecase "UC-010 Categoria del Trabajador" as U10
 
-package "INT-002 Registro de Fichajes — acotacion y resolucion" {
-  class "EstadoDelDiaAsync, MesEnCursoAsync e\nHistoricoAsync: el sujeto de la sesion\nes el empleado del argumento, o el\nnivel es RRHH" as I2A
-  class "CorregirAsync\nEmpleadoNoResueltoException si el\nempleado no resuelve en AD" as I2B
-}
+C4 --> U1 : coincide
+C4 --> U4 : coincide
+C4 --> U8 : coincide
+C4 --> U9 : coincide
+I1 --> U1 : coincide
+I2 --> U1 : coincide
+I2 --> U4 : coincide
+I2 --> U9 : coincide
+C5 --> U2 : coincide
+C5 --> U5 : coincide
+C5 --> U6 : coincide
+C5 --> U7 : coincide
+C6 --> U5 : coincide
+C6 --> U6 : coincide
+C6 --> U7 : coincide
+C6 --> U9 : coincide
+C6 --> U10 : coincide
 
-package "COMP-005 Noticias — tres rutas auditadas" {
-  class "publicar, editar y despublicar\nescriben su RegistroDeAccion en la\nmisma transaccion" as C5A
-  class "lectura sin rastro, sin caducidad\ny sin orden de promocion" as C5B
-}
-
-package "COMP-006 Auditoria — dos firmas distintas" {
-  class "registrarAccion sin valor\nanterior ni motivo" as C6A
-  class "registrarCorreccionDeFichaje con\nvalor anterior y motivo: solo UC-009" as C6B
-}
-
-package "Casos de uso del portal" {
-  usecase "UC-001 Fichar" as U1
-  usecase "UC-002 Leer Noticias" as U2
-  usecase "UC-004 Consultar Fichajes" as U4
-  usecase "UC-005 Publicar Noticia" as U5
-  usecase "UC-006 Editar Noticia" as U6
-  usecase "UC-007 Despublicar Noticia" as U7
-  usecase "UC-008 Exportar CSV" as U8
-  usecase "UC-009 Corregir un Fichaje" as U9
-  usecase "UC-010 Categoria del Trabajador" as U10
-}
-
-C4A --> U1 : coincide
-C4B --> U1 : coincide
-C4D --> U4 : coincide
-C4D --> U8 : coincide
-C4C --> U9 : coincide
-I1A --> U1 : coincide
-I2A --> U1 : coincide
-I2A --> U4 : coincide
-I2B --> U9 : coincide
-C5A --> U5 : coincide
-C5A --> U6 : coincide
-C5A --> U7 : coincide
-C5B --> U2 : coincide
-C6A --> U5 : coincide
-C6A --> U6 : coincide
-C6A --> U7 : coincide
-C6A --> U10 : coincide
-
-note right of I1A
-  UC-001 no lee ningun claim: el sujeto y el
-  nivel llegan ya resueltos por INT-001 y la
-  pagina solo los consume.
+note right of C4
+  Cuatro aristas, una por caso de uso. La pagina
+  pinta el dia, el boton y el historico ya
+  resueltos y no compone nada (ADR-008).
 end note
 
-note bottom of C4A
-  ADR-008: el dia y el historico llegan resueltos
-  para presentacion y es COMP-004 el unico sitio
-  donde se decide el tipo de boton. UC-001 y
-  UC-004 reciben valores, no instantes crudos.
+note right of I1
+  UC-001 no lee ningun claim: el sujeto y el nivel
+  llegan resueltos y la pagina solo los consume
+  (ADR-007).
 end note
 
-note bottom of I2B
-  El rechazo ocurre antes de abrir la transaccion:
-  un identificador que no resuelve no escribe ni
-  la marca ni el registro de correccion.
+note bottom of I2
+  El rechazo de una correccion sobre un empleado
+  que no resuelve ocurre antes de abrir la
+  transaccion: no escribe ni marca ni rastro.
+end note
+
+note bottom of C6
+  De las cinco rutas auditadas, cuatro escriben
+  registrarAccion y solo UC-009 escribe
+  registrarCorreccionDeFichaje.
+end note
+
+note left of C5
+  Ninguna lectura escribe rastro y no hay columna
+  de caducidad, contador de lecturas ni orden de
+  promocion.
 end note
 @enduml
 ```
@@ -1770,7 +1761,7 @@ end note
 
 | Arista | Qué pide el caso de uso | Contrato de COMP-004 de hoy | Resultado |
 |---|---|---|---|
-| COMP-004 → UC-001 | Que el estado del día y el **tipo, texto y clase del botón** lleguen ya decididos, para que la página solo los pinte; una sola marca por pulsación, con la hora del clic; ningún registro de auditoría | `estadoDelDia` devuelve el día resuelto para presentación con el tipo y el texto del botón (ADR-008); `fichar` recibe el instante y la clave del cliente, hace una única inserción y no escribe rastro | Coincide |
+| COMP-004 → UC-001 | Que el estado del día y el **tipo, texto y clase del botón** lleguen ya decididos, para que la página solo los pinte; una sola marca por pulsación, con la hora del clic; ningún registro de auditoría | `estadoDelDia` devuelve el día resuelto para presentación en `DiaPresentable`, con el tipo y el texto del botón (ADR-008); `fichar` recibe el instante y la clave del cliente, hace una única inserción y no escribe rastro | Coincide |
 | COMP-004 → UC-004 | Que **cada día del histórico llegue rendido** —fecha, entrada, salida, estado y horas computadas— y que la consulta no escriba nada | `mesEnCurso` e `historico` devuelven el día ya resuelto para presentación, y la lectura no escribe | Coincide |
 | COMP-004 → UC-008 | Nada escrito: la exportación es de solo lectura, con las marcas rendidas en hora local de Europe/Madrid | `exportarMes` escribe en flujo con el instante rendido a Europe/Madrid | Coincide |
 | COMP-004 → UC-009 | Marca **y** registro de auditoría con valor anterior y motivo, en una misma transacción; y que **el empleado se resuelva antes de abrirla** | `corregir` es la única operación que escribe las dos cosas, abre la transacción ella, y lanza `EmpleadoNoResueltoException` si el identificador no resuelve | Coincide |
@@ -1787,11 +1778,13 @@ end note
 
 | Arista | Qué pide el caso de uso | Contrato de INT-002 de hoy | Resultado |
 |---|---|---|---|
-| INT-002 → UC-001 | Registrar la marca de quien ficha, con el sujeto de la sesión acotado a ese mismo empleado | `FicharAsync` y `EstadoDelDiaAsync` exigen que el sujeto de la sesión sea el empleado del argumento, o el nivel `RRHH` (SS-F-15) | Coincide |
-| INT-002 → UC-004 | Que una petición del nivel «empleado» sobre otra persona se **rechace**, no que devuelva una lista vacía | `EstadoDelDiaAsync`, `MesEnCursoAsync` e `HistoricoAsync` comparan el sujeto con el argumento **dentro de la operación** y rechazan la petición ajena | Coincide |
+| INT-002 → UC-001 | Registrar la marca de quien ficha, con el sujeto de la sesión acotado a ese mismo empleado, y recibir el estado de su día ya resuelto para presentación | `EstadoDelDiaAsync` y `FicharAsync` exigen que el sujeto de la sesión sea el empleado del argumento, o el nivel `RRHH` (SS-F-15); la lectura del día devuelve `DiaPresentable` de `Portal.Contracts` (ADR-008) | Coincide |
+| INT-002 → UC-004 | Que cada día llegue rendido en el tipo del contrato, y que una petición del nivel «empleado» sobre otra persona se **rechace**, no que devuelva una lista vacía | `EstadoDelDiaAsync`, `MesEnCursoAsync` e `HistoricoAsync` devuelven `DiaPresentable` (ADR-008) y comparan el sujeto con el argumento **dentro de la operación**, rechazando la petición ajena | Coincide |
 | INT-002 → UC-009 | Corregir un fichaje **solo si la persona existe**, con la marca vigente y su valor anterior leídos antes de escribir, y sin escribir nada si no resuelve | `CorregirAsync` lanza `EmpleadoNoResueltoException` si el empleado no resuelve en AD, antes de abrir la transacción; el valor anterior se lee dentro de ella | Coincide |
 
 **La corrección de un empleado que no resuelve no escribe ni la marca ni el rastro, y el contrato lo dice antes que la especificación.** UC-009 declara los dos rechazos —motivo vacío y empleado que no resuelve— como postcondición de fallo; `INT-002` los expresa como excepción antes de la transacción. Las dos formulaciones coinciden porque la especificación no pide nada que la firma no permita: el rechazo ocurre fuera de la transacción porque no hay nada que revertir.
+
+**Que el día cruce como `DiaPresentable` es una condición de UC-004, no un detalle de la firma.** UC-004 exige que «cada día llegue rendido y la vista no componga nada»; si `INT-002` devolviera un tipo de `Portal.Clockings`, la capa visual tendría que nombrar un tipo de dominio para recibirlo y volvería a componer lo que la especificación prohíbe. Es exactamente la razón por la que `ADR-008` declara el tipo en `Portal.Contracts`, y la arista no se sostiene sin él.
 
 #### COMP-005 — cuatro aristas
 
@@ -1814,7 +1807,7 @@ end note
 
 **Lo que rompería el contraste, y ninguna especificación lo hace.** Seis cosas habrían dejado una arista sin sostener: que UC-001 pidiera auditar el fichaje normal —contradiría SS-F-08 y añadiría una segunda escritura al único camino con umbral de un segundo—; que UC-001 pidiera a la página decidir el tipo de botón o leer un claim —reintroduciría el cálculo que ADR-008 saca de la capa visual y la segunda fuente de nivel que ADR-007 cierra—; que una acción sobre noticias o sobre la categoría del trabajador pidiera valor anterior y motivo —introduciría en `registrarAccion` dos campos que NFR-003 solo pide a la corrección de un fichaje—; que UC-009 pidiera que la capa visual o COMP-006 abrieran la transacción —la abriría un componente que no la posee—; que UC-009 escribiera una corrección para un identificador que no resuelve en el directorio —dejaría un rastro de un acto sobre nadie—; y que UC-005, UC-006 o UC-007 pidieran una promoción del banner por su cuenta —la unicidad vive en el esquema, no en una regla de aplicación—. Ninguna de las diecisiete aristas pide nada de eso.
 
-**Ninguna de las diecisiete aristas exige a su elemento una operación que su contrato no declare.** La única ruta que escribe marca y rastro juntos es UC-009 y así está en el contrato de COMP-004; las cuatro rutas de noticias y categoría escriben una sola forma de registro y así está en el contrato de COMP-006; las tres lecturas acotadas y la corrección rechazable están en el contrato de INT-002; y el sujeto y el nivel salen de un token validado en el de INT-001. Lo que el contraste confirma no es la existencia de la arista sino que la especificación publicada pide al elemento exactamente lo que su contrato declara hoy.
+**Ninguna de las diecisiete aristas exige a su elemento una operación que su contrato no declare.** La única ruta que escribe marca y rastro juntos es UC-009 y así está en el contrato de COMP-004; las cuatro rutas de noticias y categoría escriben una sola forma de registro y así está en el contrato de COMP-006; las tres lecturas acotadas y la corrección rechazable están en el contrato de INT-002; el día cruza en el tipo del contrato y no en uno de dominio (ADR-008); y el sujeto y el nivel salen de un token validado en el de INT-001. Lo que el contraste confirma no es la existencia de la arista sino que la especificación publicada pide al elemento exactamente lo que su contrato declara hoy.
 
 ### Lo que las tres especificaciones toman del contrato vigente
 
