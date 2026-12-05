@@ -2010,14 +2010,31 @@ end note
 @enduml
 ```
 
+#### Los quince defectos abiertos, contados por fila del ledger
+
+El recuento se hace por fila y por lente, que es como el ledger numera, y no de memoria. Nueve Major y seis Minor, ningún Critical.
+
+| Lente | Major abiertos | Minor abiertos | Total |
+|---|---|---|---|
+| Reviewer | `Use-Case Model#F3`, `Design Model#F2`, `Design Model#F3`, `Implementation Model#F1` | `Software Architecture Document#F7`, `Iteration Plan#F3`, `Vision#F1` | 7 |
+| Business Reviewer | — | `Use-Case Model#F1` | 1 |
+| Management Reviewer | `Iteration Plan#F5` | `Risk List#F4` | 2 |
+| Code Reviewer | `Implementation Model#F5`, `#F10`, `#F11`, `#F12` | `Implementation Model#F13` | 5 |
+| **Total** | **9** | **6** | **15** |
+
+**Por qué el recuento se publica con su desglose.** Porque el hito no se sanciona sobre una cifra agregada sino sobre lo que cada fila dice, y una cifra sin desglose no se puede auditar. El recuento que esta lente llevó dentro de la pregunta al stakeholder fue menor que el del ledger —enunciaba seis Major y cinco Minor—, y esta tabla es la cifra correcta: la sanción se negó de todos modos, de modo que la respuesta no depende de la diferencia, y la diferencia se declara aquí en lugar de corregirse en silencio.
+
+#### El hito, en una fila
+
 | Concepto | Determinación |
 |---|---|
 | Veredicto de esta lente | **No-Go** |
 | Sanción del stakeholder | **REFUSED** — la fase no avanza |
 | Criterios de LCA cumplidos | 3 sostenidos —LCA-4, LCA-5 y LCA-6— de 6 |
 | Criterios de LCA incumplidos | 2 —LCA-1 y LCA-2—, más LCA-3 pendiente de la cola humana de CON-015 |
-| Hallazgos de esta lente | 1 Major y 1 Minor, los dos con dueño y condición de cierre |
-| Hallazgos abiertos del hito | 6 Major y 5 Minor; ningún Critical |
+| Hallazgos de esta lente | `Iteration Plan#F5` Major y `Risk List#F4` Minor, los dos con dueño y condición de cierre |
+| Hallazgos abiertos del hito | 9 Major y 6 Minor; ningún Critical |
+| Hallazgos cerrados por esta lente | 3, todos de la iteración anterior, verificados contra el contenido persistido |
 | Alcance declarado movido | Cero líneas en cinco iteraciones |
 | Gasto | Desvío de It-1 y pronóstico de It-2 aceptados por el stakeholder en esta revisión |
 | Qué abre la puerta | La prueba de arquitectura ejecutada y su resultado constando, con el ledger cerrado — no una corrección documental |
