@@ -225,44 +225,71 @@ Esta lente revisa el hito de LCA en su punto de decisión: si los criterios de s
 No se revisa el contenido de decisión del Software Architecture Document ni del Design Model: sus ocho ADR, el contrato de cada interfaz y la forma de las clases son materia de las lentes técnica y de código, que los han revisado con el grafo y el árbol delante. No se revisa el modelo de casos de uso como modelo de negocio: la lente de negocio lo cubrió y su único defecto es de la columna de volatilidad. No se reabre la pregunta fuera de ciclo sobre el día sin salida. Y no se emite ningún juicio sobre la cobertura de prueba más allá de leer lo que el Test Evaluation Summary declara, porque la disciplina de prueba informa de su propio resultado.
 
 ### Review Coordinator lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I1 -->
+#### Revision de hito LCA — Elaboracion iteracion 2
 
-**Qué consolida esta lente y qué no.** Consolida el proceso del evento: que las tres lentes convocadas ejecutaran, que el ledger esté completo con dueño y condición de cierre, que los conflictos entre lentes queden arbitrados, que el rework remanente tenga precedencia declarada y que la decisión del hito salga de datos del ledger. No evalúa la calidad de los artefactos, no re-registra hallazgos ajenos y no cierra ninguno: cada cierre lo materializa la lente que emitió el defecto.
+**Cobertura del evento: catorce artefactos de catorce.** Los trece artefactos persistidos mas el Implementation Model, que vive en el SCM y cuyo ledger de hallazgos se leyo entero. Ninguno quedo sin leer, de modo que el veredicto no se apoya en un subconjunto.
 
-**Punto de revisión:** hito LCA, Elaboración iteración 1, ciclo 1. **Pregunta que responde:** ¿dejan los hallazgos de este hito al proyecto en condiciones de sancionar el paso a Construction, y qué queda abierto?
+**Lentes que evaluaron, y la que no lo hizo.** Technical/Reviewer, Business/BusinessReviewer y Management/ManagementReviewer ejecutaron y sus bloques constan en este documento; la lente de codigo ejecuto sobre PR #1 con su propia clave. Ninguna disposicion de este bloque se apoya en una lente que no ejecuto. No hay lente inactiva en esta revision.
 
-**Estado de partida, antes de esta consolidación.** El ledger se leyó artefacto por artefacto con `read_artifact_findings`, no por la prosa de los bloques de revisión. Quince claves llevaban objeto de resolución; diecinueve no. Una clave —`Test Evaluation Summary#F2`— persistía desde Inception con dos de las tres correcciones hechas y se re-registró bajo su propia clave en lugar de cerrarse.
+**Los dieciseis hallazgos abiertos del hito, contados por fila del ledger y por lente.** El recuento se hace contra `read_artifact_findings` artefacto por artefacto, no de memoria.
 
-**Los siete criterios de entrada, comprobados antes de consolidar.**
+| Lente | Major abiertos | Minor abiertos | Total |
+|---|---|---|---|
+| Reviewer | `Use-Case Model#F3`, `Design Model#F2`, `Design Model#F3`, `Implementation Model#F1` | `Software Architecture Document#F7`, `Iteration Plan#F3`, `Vision#F1`, `Test Evaluation Summary#F2` | 8 |
+| Business Reviewer | — | `Use-Case Model#F1` | 1 |
+| Management Reviewer | `Iteration Plan#F5` | `Risk List#F4` | 2 |
+| Code Reviewer | `Implementation Model#F5`, `#F10`, `#F11`, `#F12` | `Implementation Model#F13` | 5 |
+| **Total** | **9** | **7** | **16** |
 
-| Criterio de entrada | Qué lo invalidaría | Estado |
+**Cero hallazgos Critical.** Ninguna decision de alcance, de contradiccion declarada ni de aceptacion de riesgo queda reservada al stakeholder por via de escalamiento Critical. Lo que el stakeholder decide en este hito es la sancion de avance, y la nego.
+
+**Los siete cerrados por esta iteracion, verificados contra el contenido y no contra la prosa.** `Use-Case Model#F2`, `Design Model#F1`, `Software Architecture Document#F6`, `Risk List#F1`, `Risk List#F3`, `Test Case#F1`, `Implementation Model#F6` a `#F9`. Cada cierre se comprobo en el grafo o en el artefacto por la lente que lo habia emitido.
+
+```plantuml
+@startuml
+title Cadencia de revisiones de Elaboracion y el punto en que el hito LCA se detiene
+
+skinparam shadowing false
+skinparam activityBackgroundColor #F5F5F5
+skinparam activityBorderColor #666666
+skinparam noteBackgroundColor #FFFBE6
+
+|#EEEEEE|Elaboracion It-1|
+start
+:Revision de plan de iteracion al abrir la fase;
+:Revision de hito LCA - primera solicitud de sancion;
+:Veredicto de la fase - criterio de Elaboration incumplido;
+|#F5F5F5|Elaboracion It-2 - iteracion en curso|
+:Revision de plan de iteracion - Stakeholder confirmation CONFIRMED;
+:Revision de hito LCA - esta revision, consolidada aqui;
+note right
+  Cada evento se dispara por el cierre de la actividad
+  que lo precede y no por una fecha: si la iteracion se
+  desplaza, la revision se desplaza con ella.
+end note
+:Veredicto consolidado - hito no alcanzado;
+:Stakeholder sanction REFUSED;
+|#EEEEEE|Siguiente iteracion de la fase - no planificada en el roadmap|
+:Correccion del ledger y ejecucion de la prueba de arquitectura;
+:Revision de criterios de salida antes de cerrar la iteracion;
+:Revision de hito LCA - solicitud siguiente de sancion;
+stop
+@enduml
+```
+
+**Los criterios contra los que se evaluo, y su estado uno a uno.**
+
+| Criterio | Estado | Dato del que sale |
 |---|---|---|
-| Los trece artefactos persistidos están en su estado de destino, ninguno en marcador de posición | Un artefacto en borrador vacío o un artefacto ausente del inventario | Cumple — trece de trece, más el Implementation Model leído por la lente de código |
-| Las tres lentes convocadas ejecutaron y sus bloques constan | Una lente sin bloque o marcada inactiva | Cumple — las tres, en las cuatro secciones de este documento |
-| El ledger está particionado por artefacto y lente emisora | Dos lentes registrando el mismo defecto bajo dos claves, o una clave sin lente | Cumple — 34 claves, cada una con su lente y su criterio |
-| Toda clave abierta lleva dueño nombrado y condición de cierre escrita | Una clave abierta sin dueño o sin remedio | Cumple — las 19 abiertas nombran rol y condición verificable |
-| La evidencia del SCM se leyó y no se dedujo | Un veredicto sobre integración sin leer el estado del repositorio | Cumple — la lente de código y la técnica lo leyeron; su resultado consta en sus bloques |
-| La clasificación de disciplina vigente está registrada | Una clasificación sin reevaluar al abrir la fase | Cumple — `business-process-led = false` y `real-time-system = false`, reevaluadas y comprobadas por la lente de negocio |
-| El alcance y los objetivos están confirmados por el stakeholder | Una confirmación retirada o nunca dada | Cumple — confirmados en Inception It-1 y no reabiertos; FR-011 y FR-012 confirmados como requisitos suyos |
-
-**Las siete clases de revisión y la actividad que dispara cada una.** Este hito es un solo evento con las tres lentes en paralelo sobre el mismo baseline y esta consolidación al final; las clases que no son un hito se declaran con su disparador para que no se inventen como eventos sueltos.
-
-| Clase de revisión | Actividad que la dispara | Cuándo aplica | Participantes | Criterio de entrada | Criterio de salida |
-|---|---|---|---|---|---|
-| Project Approval Review | Project Initiation | Dentro del LCO — ejecutado en Inception, no es evento separado | Management Reviewer, STK-001, Review Coordinator | Vision y Risk List persistidos | Alcance acordado o denegado, con su registro |
-| Project Planning Review | Project Initiation | Dentro del LCO — ejecutado en Inception | Management Reviewer, Project Manager | Development Case y roadmap persistidos | Roadmap y tailoring aceptados |
-| Iteration Plan Review | Plan for Next Iteration | Al abrir cada iteración de Elaboración | Management Reviewer, Project Manager | Iteration Plan del ciclo con ítem y criterio por clave del ledger | Plan aceptado antes de empezar — **Stakeholder confirmation: CONFIRMED** en esta iteración |
-| PRA Review | Manage Iteration | En el punto medio de la iteración | Management Reviewer | Iteration Plan vigente y ledger del ciclo | Salud del proyecto registrada; no sustituye a un hito |
-| Iteration Evaluation Criteria Review | Manage Iteration | Antes de cerrar la iteración | Reviewer, Management Reviewer | Criterios de salida con su evidencia | Criterios verificados uno a uno — **seis criterios, cuatro cumplidos, uno falla, uno huérfano** |
-| Iteration Acceptance Review | Manage Iteration | Al cerrar la iteración | Management Reviewer, STK-001, Review Coordinator | Entregables de la iteración en su baseline | Aceptación formal — **no convocada**: el incremento no está integrado ni probado, y una aceptación sobre él afirmaría lo que no ocurrió |
-| Lifecycle Milestone Review (LCA) | Close-Out Phase | Elaboración, al cerrar la iteración | Reviewer, BusinessReviewer, ManagementReviewer, Review Coordinator | Trece artefactos persistidos; evidencia del SCM | Veredicto del hito y sanción del stakeholder — **No-Go, sanción REFUSED** |
-| Project Acceptance Review | Close-Out Phase | Transition, al cerrar el proyecto | Management Reviewer, STK-001, Review Coordinator | Entregables finales en su baseline | Aceptación del proyecto — pertenece a Transition |
-
-**Cadencia del hito en esta iteración, y por qué no hubo iteración sin revisión.** Elaboración It-1 recorrió su gate completo: plan revisado y aceptado al abrir, PRA en el punto medio, criterios de salida verificados antes de cerrar, revisión de código sobre el PR del incremento, y las tres lentes de hito sobre el mismo baseline. La auto-iteración que este veredicto abre no es un evento nuevo: es el rework de la fase, y vuelve a pasar por el mismo gate con las mismas lentes.
-
-**Lo que esta lente no juzga, y por qué.** No rejuzga la arquitectura, el diseño, la especificación de casos de uso ni el código: cada uno tiene su lente y sus hallazgos constan con su dueño. La Iteration Assessment no se juzga desde aquí: su dueño la escribe en el punto de contacto posterior a esta revisión y su estado no es condición de la puerta. La pregunta fuera de ciclo sobre el día sin salida sigue fuera por decisión del stakeholder y esta revisión no la reabre.
+| Cero hallazgos Critical abiertos | **Cumple** | Cero en las dieciseis filas abiertas |
+| Todos los artefactos leidos | **Cumple** | Catorce de catorce, cobertura 100 % |
+| Cero hallazgos Major abiertos | **No cumple** | Nueve abiertos, cada uno con su clave y su dueno |
+| Objetivos planificados de la iteracion alcanzados | **No cumple** | Tres de los seis criterios de LCA se sostienen —LCA-4, LCA-5 y LCA-6—; LCA-1 y LCA-2 no, y LCA-3 queda pendiente de la cola humana de CON-015 |
+| Stakeholder confirmation | **Cumple** | CONFIRMED — el plan de Elaboracion It-2 queda aceptado |
+| Stakeholder sanction | **No cumple** | REFUSED — la fase no avanza a Construction |
+| Codigo de la iteracion integrado en su rama con CI verde | **No cumple** | PR #1 en CHANGES_REQUESTED, `iteration/E1` sin ninguna fusion y sin ninguna ejecucion de CI |
 
 ### Code Reviewer lens
 <!-- review: Elaboration I2 -->
@@ -498,152 +525,6 @@ Sin defecto de esta lente, y el silencio es el resultado, no una omisión.
 #### Iteration Assessment
 
 No se juzga desde esta lente. Su dueño la escribe en el punto de contacto posterior a esta revisión y su estado no es defecto ni condición de la puerta. Esta revisión no le exige describir la iteración que revisa.
-
-### Review Coordinator lens
-<!-- review: Elaboration I1 -->
-
-<!-- review: Elaboration I1 -->
-
-**Línea de hallazgos de la que sale este veredicto, para que sea auditable.**
-
-`[FINDINGS] read=Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Change Request, Iteration Assessment, Review Record, Design Model, Test Case, Implementation Model; unread=none; open Critical=0; open Major=9; open Minor=10`
-
-Un hallazgo cuenta como abierto si su campo `resolution` es nulo. El texto de un artefacto que dice «resuelto» no es una resolución y no se ha contado como tal.
-
-**Ledger consolidado del hito.** Copiado de `read_artifact_findings` artefacto por artefacto, sin reclasificar severidad ni reasignar dueño. La columna «Estado» refleja el campo `resolution`.
-
-| # | Clave | Lente | Severidad | Criterio | Artefacto | Dueño del rework | Estado |
-|---|---|---|---|---|---|---|---|
-| 1 | `Use-Case Model#F2` | Reviewer | Major | `trace-gap` | Use-Case Model | System Analyst | **Abierto** |
-| 2 | `Design Model#F1` | Reviewer | Major | `trace-gap` | Design Model | Designer | **Abierto** |
-| 3 | `Implementation Model#F1` | Reviewer | Major | `exit-criterion-unmet` | Implementation Model | Integrator · Tester | **Abierto** |
-| 4 | `Implementation Model#F1` | Code Reviewer | Major | `design-divergence` | Implementation Model | Implementer | **Abierto** |
-| 5 | `Implementation Model#F2` | Code Reviewer | Major | `design-divergence` | Implementation Model | Implementer | **Abierto** |
-| 6 | `Implementation Model#F3` | Code Reviewer | Major | `design-divergence` | Implementation Model | Software Architect · Implementer | **Abierto** |
-| 7 | `Implementation Model#F4` | Code Reviewer | Major | `design-divergence` | Implementation Model | Implementer | **Abierto** |
-| 8 | `Implementation Model#F5` | Code Reviewer | Major | `untested-delivery` | Implementation Model | Implementer | **Abierto** |
-| 9 | `Iteration Plan#F3` | Management Reviewer | Major | `consumed-defect` | Iteration Plan | Project Manager | **Abierto** |
-| 10 | `Iteration Plan#F4` | Management Reviewer | Minor | `contained-defect` | Iteration Plan | Project Manager | **Abierto** |
-| 11 | `Risk List#F1` | Reviewer | Minor | `contained-defect` | Risk List | Project Manager | **Abierto** |
-| 12 | `Risk List#F3` | Management Reviewer | Minor | `contained-defect` | Risk List | Project Manager | **Abierto** |
-| 13 | `Software Architecture Document#F6` | Reviewer | Minor | `contained-defect` | Software Architecture Document | Software Architect | **Abierto** |
-| 14 | `Test Evaluation Summary#F2` | Reviewer | Minor | `contained-defect` | Test Evaluation Summary | Test Manager | **Abierto** (ocurrencia 2) |
-| 15 | `Test Case#F1` | Reviewer | Minor | `contained-defect` | Test Case | Test Designer | **Abierto** |
-| 16 | `Implementation Model#F6` | Code Reviewer | Minor | `contained-defect` | Implementation Model | Implementer | **Abierto** |
-| 17 | `Implementation Model#F7` | Code Reviewer | Minor | `contained-defect` | Implementation Model | Implementer | **Abierto** |
-| 18 | `Implementation Model#F8` | Code Reviewer | Minor | `contained-defect` | Implementation Model | Implementer | **Abierto** |
-| 19 | `Implementation Model#F9` | Code Reviewer | Minor | `contained-defect` | Implementation Model | Implementer · Project Manager | **Abierto** |
-| 20 | `Use-Case Model#F1` | Reviewer | Major | `trace-gap` | Use-Case Model | System Analyst | Cerrado (Inception It-3) |
-| 21 | `Software Architecture Document#F1` | Reviewer | Major | `trace-gap` | Software Architecture Document | Software Architect | Cerrado (Inception It-2) |
-| 22 | `Software Architecture Document#F5` | Reviewer | Major | `consumed-defect` | Software Architecture Document | Software Architect | Cerrado (Inception It-4) |
-| 23 | `Iteration Plan#F1` | Management Reviewer | Major | `consumed-defect` | Iteration Plan | Project Manager | Cerrado (Inception It-2) |
-| 24 | `Iteration Plan#F2` | Management Reviewer | Major | `consumed-defect` | Iteration Plan | Project Manager | Cerrado (Inception It-4, ocurrencia 2) |
-| 25 | `Iteration Plan#F2` | Reviewer | Major | `consumed-defect` | Iteration Plan | Project Manager | Cerrado (Inception It-4) |
-| 26 | `Iteration Plan#F1` | Reviewer | Minor | `contained-defect` | Iteration Plan | Project Manager | Cerrado (Inception It-3) |
-| 27 | `Software Architecture Document#F1` | Management Reviewer | Minor | `contained-defect` | Software Architecture Document | Software Architect | Cerrado (Elaboración It-1) |
-| 28 | `Software Architecture Document#F2` | Reviewer | Minor | `contained-defect` | Software Architecture Document | Software Architect | Cerrado (Inception It-2) |
-| 29 | `Software Architecture Document#F3` | Reviewer | Minor | `contained-defect` | Software Architecture Document | Software Architect | Cerrado (Inception It-2) |
-| 30 | `Software Architecture Document#F4` | Reviewer | Minor | `contained-defect` | Software Architecture Document | Software Architect | Cerrado (Inception It-2) |
-| 31 | `Risk List#F1` | Management Reviewer | Minor | `contained-defect` | Risk List | Project Manager | Cerrado (Inception It-2) |
-| 32 | `Risk List#F2` | Management Reviewer | Minor | `contained-defect` | Risk List | Project Manager | Cerrado (Inception It-4) |
-| 33 | `Test Evaluation Summary#F1` | Reviewer | Minor | `contained-defect` | Test Evaluation Summary | Test Manager | Cerrado (Inception It-4) |
-| 34 | `Development Case#F1` | Business Reviewer | Info | `observation` | Development Case | Process Engineer | Cerrado (Inception It-4) |
-
-Las claves 3 y 4 comparten `Implementation Model#F1` porque son hallazgos de lentes distintas sobre el mismo artefacto: el ledger está particionado por artefacto y por lente emisora, y un `#F1` de dos lentes son dos hallazgos. La clave 14 figura con ocurrencia 2 porque el defecto se re-registró bajo su clave al persistir; un defecto que persiste se re-registra, no se duplica.
-
-```plantuml
-@startuml
-title Ledger consolidado del hito LCA al cerrar Elaboracion iteracion 1 — lente emisora, severidad y estado leido del campo resolution
-
-skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam classBackgroundColor #F5F5F5
-skinparam noteBackgroundColor #FFFBE6
-
-package "Critical — 0" {
-  class "Ninguna decision reservada al stakeholder\nqueda sin preguntar" as CR
-}
-
-package "Major — 9, todos abiertos" {
-  class "Use-Case Model F2\nReviewer · trace-gap\nnueve aristas Realizes en sospecha" as M1
-  class "Design Model F1\nReviewer · trace-gap\nINT-011 declara tres origenes, el arbol lleva uno" as M2
-  class "Implementation Model F1\nReviewer · exit-criterion-unmet\nel incremento no esta integrado ni probado" as M3
-  class "Implementation Model F1\nCode Reviewer · design-divergence\ngrafo de modulos contra la vista del SAD" as M4
-  class "Implementation Model F2\nCode Reviewer · design-divergence\nla capa visual no implementa CON-019" as M5
-  class "Implementation Model F3\nCode Reviewer · design-divergence\nnivel de permiso resuelto desde el cliente" as M6
-  class "Implementation Model F4\nCode Reviewer · design-divergence\nconfiguracion y arranque" as M7
-  class "Implementation Model F5\nCode Reviewer · untested-delivery\ncobertura de prueba insuficiente" as M8
-  class "Iteration Plan F3\nManagement Reviewer · consumed-defect\ndos listas de criterios de LCA" as M9
-}
-
-package "Minor — 10, todos abiertos" {
-  class "Software Architecture Document F6\nReviewer · tablas de riesgo incompletas" as m1
-  class "Risk List F1 · Reviewer\nrecuento por banda erroneo" as m2
-  class "Risk List F3 · Management Reviewer\nR009 con disparo observado sin registrar" as m3
-  class "Iteration Plan F4 · Management Reviewer\nancla de gasto sumada dos veces" as m4
-  class "Test Evaluation Summary F2 · Reviewer\nrelato de su propia edicion" as m5
-  class "Test Case F1 · Reviewer\nAC-001 sin arista Tests" as m6
-  class "Implementation Model F6 a F9\nCode Reviewer · cuatro defectos contenidos" as m7
-}
-
-package "Cerradas por su lente — 15" {
-  class "Software Architecture Document F1 a F5\nF1 cerrada en Elaboracion por la lente de gestion" as C1
-  class "Iteration Plan F1 y F2 de las dos lentes\ncuatro claves cerradas en Inception 2, 3 y 4" as C2
-  class "Use-Case Model F1 · Risk List F1 y F2\nTest Evaluation Summary F1 · Development Case F1" as C3
-}
-
-class "ESTADO DEL HITO" as S {
-  claves_totales : 34
-  cerradas : 15
-  abiertas_major : 9
-  abiertas_minor : 10
-  retienen_la_puerta : 9
-  lentes_que_ejecutaron : 3 de 3
-}
-
-M1 --> S
-M9 --> S
-m1 --> S
-m7 --> S
-C1 --> S
-
-note bottom of M6
-  Primero en el orden de rework: mientras el nivel
-  privilegiado se resuelva desde una cabecera que el
-  cliente escribe, ninguna observacion sobre las cinco
-  rutas auditadas de NFR-003 significa nada.
-end note
-
-note bottom of m5
-  Unico Minor que persiste desde Inception: se
-  re-registro bajo su propia clave y no se cerro.
-end note
-
-note bottom of S
-  Un hallazgo cuenta como abierto si su campo
-  resolution es nulo. El texto de un artefacto que
-  dice resuelto no es una resolucion.
-end note
-@enduml
-```
-
-**Los nueve Major, en una frase cada uno, y qué artefacto construye sobre el defecto.**
-
-| Clave | Qué está mal | Quién construye sobre ello |
-|---|---|---|
-| `Use-Case Model#F2` | Nueve aristas `Realizes` de COMP-005 y COMP-006 llevan marca de sospecha y el documento sólo confirma las cuatro de COMP-004 | El Test Designer de Construction It-1 hereda nueve especificaciones sobre un componente cuyo comportamiento cambió sin contraste |
-| `Design Model#F1` | La fila `INT-011` declara tres orígenes y el árbol lleva uno: faltan `CON-006` y `CON-012 → INT-011` | El Implementer y el Tester que recorren la traza para saber qué hace verificable que no hay copia local del empleado no encuentran el puerto |
-| `Implementation Model#F1` (Reviewer) | El incremento no está integrado, no está probado y la rama de integración no registra ejecución de CI | El stakeholder, que decide la sanción leyendo si la arquitectura se ejecutó |
-| `Implementation Model#F1` (Code Reviewer) | El grafo de proyectos no implementa la vista de implementación del SAD: `Portal.Web` referencia la persistencia y los módulos de dominio, `Portal.Contracts` deja de ser hoja, `Portal.News` no existe | El Software Architect en la compuerta de arquitectura y cualquier rol que lea el grafo para saber dónde vive una frontera |
-| `Implementation Model#F2` (Code Reviewer) | La capa visual no implementa el diseño obligatorio: sin `_Layout`, sin hoja de estilo, sin los tokens de «Patrones de interfaz» | El User Interface Designer y el Tester que verifica las cuatro propiedades de `SS-U-15` |
-| `Implementation Model#F3` (Code Reviewer) | El mecanismo de autenticación federada no está resuelto y el sustituto toma el nivel de permiso de una cabecera que escribe el cliente | Todo rol que lea una prueba de las rutas de RRHH: con la cabecera, cualquiera alcanza el nivel privilegiado |
-| `Implementation Model#F4` (Code Reviewer) | Nombres de atributo de AD literales en código y arranque que no falla con configuración obligatoria ausente | El Equipo de Infraestructura, que pone los valores reales en el despliegue y descubre el fallo en la primera búsqueda |
-| `Implementation Model#F5` (Code Reviewer) | La cola de reintento vive en el `.cshtml` sin prueba, y el cliente LDAP, la auditoría y el nivel de permiso no se prueban contra su implementación real | El Tester que debe demostrar las cuatro propiedades de AC-005 por separado |
-| `Iteration Plan#F3` | El plan declara cinco criterios de LCA y el SAD seis; dos de ellos no tienen ítem ni condición en ninguno | El stakeholder al responder la sanción y esta consolidación al emitir el veredicto: reciben dos listas para la misma puerta |
-
-**Los diez Minor, agrupados por la clase de defecto que son.** Cuatro son recuentos o tablas derivadas que dejaron de coincidir con su dueño (`Risk List#F1`, `Risk List#F3`, `Software Architecture Document#F6`, `Iteration Plan#F4`); dos son traza declarada que el árbol no respalda o al revés (`Test Case#F1`, y la mitad contenida de `Design Model#F1`); uno es un documento que relata su propia edición (`Test Evaluation Summary#F2`); y cuatro son defectos contenidos en el código entregado (`Implementation Model#F6` a `F9`). Ninguno retiene la puerta por la definición del proceso: no lo consume ningún rol para construir y de ninguno depende un criterio de salida.
-
-**Ninguno de los diecinueve hallazgos abiertos es Critical, y la razón importa.** Ninguno exige una decisión que sólo el stakeholder pueda tomar: cero líneas de alcance declarado se mueven, y ninguno toca presupuesto, seguridad en el sentido de una decisión de política, frontera de integración ni residencia de datos. La pregunta fuera de ciclo sobre qué ve el empleado la mañana siguiente a un fichaje sin salida sigue fuera de este ciclo por decisión suya y esta consolidación no la reabre.
 
 ### Code Reviewer lens
 <!-- review: Elaboration I2 -->
