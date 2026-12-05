@@ -40,7 +40,7 @@ package "CUMPLIDO" {
 package "PARCIAL" {
   class "OF-4 Desarrollar el plan detallado" as O4 {
     veredicto : PARCIAL
-    hecho : un roadmap de nueve iteraciones, un solo plan fino, seis criterios de LCA con dueno
+    hecho : un roadmap de diez iteraciones, un solo plan fino, seis criterios de LCA con dueno
     falta : dos CR priority high sin item y un criterio E1 que contaba cinco de siete
     clave : Iteration Plan F5, corregida por este rol en esta iteracion
   }
@@ -87,14 +87,14 @@ end note
 
 | Objetivo comprometido en el plan de It-2 | Veredicto | Qué lo sostiene o lo impide |
 |---|---|---|
-| O1 Cerrar el ledger entero de Elaboration It-1 —nueve Major y diez Minor— con el dictamen de arquitectura primero | **No cumplido** | Siete claves se cerraron y cada cierre se verificó en el árbol o en el grafo, no en el texto del cierre. Quedan **dieciséis abiertas**: nueve Major y siete Minor. Los cierres reales son cinco Major del Implementation Model, uno de traza y dos Minor. El ledger no se cerró |
+| O1 Cerrar el ledger entero de Elaboration It-1 —nueve Major y diez Minor— con el dictamen de arquitectura primero | **No cumplido** | Siete claves se cerraron en la iteración, y cada cierre se verificó en el árbol o en el grafo, no en el texto que lo anunciaba. Quedan **dieciséis abiertas**: nueve Major y siete Minor. El ledger no se cerró |
 | O2 Poner en pie el arnés **en paralelo** con la corrección de código y no detrás de su puerta | **Parcial — una pieza de cuatro** | El trabajo `Pruebas` de la CI ya falla cuando no encuentra proyecto, que es una corrección real: antes un trabajo llamado así podía estar en verde sin ejecutar nada. Y el proyecto que corre no toca el producto: `tests/Portal.Harness` no referencia ningún módulo y `tests/Portal.Tests` no existe. El emisor OIDC de prueba y el directorio con huecos tampoco |
 | O3 Que la arquitectura **se ejecute** contra los sustitutos y sostenga UC-001, UC-003 y UC-009 | **No cumplido** | Cero escenarios de producto ejercidos. Es el criterio que define la fase y el único que convierte una arquitectura candidata en una arquitectura probada |
 | O4 Ejercer los cuatro riesgos Significant aceptados contra un escenario, sin confundir «ejercido» con «retirado» | **No cumplido** | Ninguno de los cuatro se ejerció. La mitad correcta se cumple: ninguno se declara retirado. Ejercer no es retirar, y aquí no se hizo ninguna de las dos cosas |
 | O5 Establecer la línea base de arquitectura como primera etiqueta del proyecto | **No cumplido** | No existe la etiqueta y depende de la integración, que no ocurrió |
 | O6 Someter la sanción de LCA una sola vez, con el ledger entero dentro de la pregunta | **Cumplido en su forma, y la sanción fue negada** | La sanción se pidió una sola vez, con el veredicto y sus defectos dentro de la pregunta, y el Management Reviewer registró la respuesta como REFUSED. El criterio gobernaba cómo se pide, no el resultado |
 
-**Lo que la iteración sí compró, y no es poco.** Siete claves cerradas con verificación en el árbol o en el grafo; el cambio de contrato de `ADR-008` bajado al SAD; un dictamen de identidad real que sustituyó el proveedor sustituto por un manejador OIDC con firma, emisor y caducidad validados; CR #4 ejecutada con la audiencia hoy a la vista, que es la corrección más importante del ledger porque mientras el nivel privilegiado se resolviera desde un valor que el cliente escribe, ninguna observación sobre las cinco rutas auditadas significaba nada. Y el Test Evaluation Summary se negó a compensar la ausencia de ejecución con una cifra, que es el defecto que un informe de esta fase suele cometer.
+**Lo que la iteración sí compró, y no es poco.** Siete claves cerradas con verificación en el árbol o en el grafo; el cambio de contrato de `ADR-008` fijado en el SAD; un dictamen de identidad real que sustituyó el proveedor sustituto por un manejador OIDC con firma, emisor y caducidad validados; y CR #4 ejecutada, que es la corrección más importante del ledger porque mientras el nivel privilegiado se resolviera desde un valor que el cliente escribe, ninguna observación sobre las cinco rutas auditadas significaba nada. Y el Test Evaluation Summary se negó a compensar la ausencia de ejecución con una cifra, que es el defecto que un informe de esta fase suele cometer.
 
 **Lo que esta iteración compró a la vez que abría superficie, y por eso no se lee como progreso neto.** Tres de los nueve Major abiertos son nuevos y nacen de que la iteración hizo lo correcto: endurecer la regla 1 del SAD hasta que nombre lo que la frontera necesita es lo que hace visible que el page model nombra dominio, y activar el mecanismo OIDC real es lo que deja la comprobación de audiencia a la vista. Un arreglo que no abriera la puerta vecina no habría tocado el fondo. Lo que no puede pasar es que los dos queden abiertos, y quedaron.
 
