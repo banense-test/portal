@@ -1963,7 +1963,7 @@ El alcance y los objetivos fueron confirmados por el stakeholder, y FR-011 y FR-
 
 **Veredicto: No-Go.** El hito de Arquitectura del Ciclo de Vida no se alcanza. El criterio que define la fase —la arquitectura ejecutándose contra los sustitutos y sosteniendo los tres casos de uso arquitectónicamente significativos— no se cumple: cero escenarios de producto ejercidos, y tres de las cuatro piezas del arnés de prueba sin existir en el árbol integrado.
 
-**SanciÃ³n del stakeholder: REFUSED.** La fase no avanza a Construction.
+**Sanción del stakeholder: REFUSED.** La fase no avanza a Construction.
 
 ```plantuml
 @startuml
