@@ -923,22 +923,11 @@ end note
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
 
-**El catálogo tiene 68 casos.** 30 con veredicto Pass, 2 con veredicto Fail, 30 Blocked y 6 diseñados sin veredicto. Las cuatro cifras cuadran con la tabla de veredictos de `## Test Scope` y con `## Document Control`.
+**El catálogo tiene 68 casos.** 31 con veredicto Pass, 1 con veredicto Fail, 30 Blocked y 6 diseñados sin veredicto. Las cuatro cifras cuadran con la tabla de veredictos de `## Test Scope` y con `## Document Control`.
 
 **Qué es un veredicto y qué no.** `Pass` significa que la falla que el caso persigue se observó ausente en una ejecución cuyo método se cita. `Fail` significa que se produjo, y cada uno lleva su issue. `Blocked` significa que falta la pieza sobre la que observar —y se nombra la pieza y su dueño—; no es un caso aplazado. `Diseñado sin veredicto` significa que el caso existe y nadie lo ha intentado todavía. Un caso no cambia de estado de diseño al fallar: cambia de veredicto.
 
-**Los dos casos que fallan, y su defecto.** `TC-025` (`Issue #11`) y `TC-067` (`Implementation Model#F14`).
-
-**Cuatro casos cambian de veredicto en esta pasada, y los cuatro por un hecho del árbol.** `TC-060` y `TC-065` pasan de Fail a Pass porque las dos mitades que fallaban están corregidas y con prueba propia; `TC-066` nace Pass y cierra el único hueco de cobertura que quedaba declarado; `TC-067` nace Fail y es el defecto que la lente de código abre en esta iteración.
-
-| Caso | Antes | Ahora | Qué lo decide |
-|---|---|---|---|
-| TC-060 | Fail — `Issue #10` | Pass | La comparación del nombre de grupo es `Ordinal`, y las variantes de capitalización, espacios y un carácter de más no elevan el nivel |
-| TC-065 | Fail — `Issue #4` | Pass | `ValidateAudience = true` con `ValidAudience` del cliente; `AudienciaDelTokenTests` exige las tres comprobaciones |
-| TC-066 | Sin caso | Pass | `DirectorioLdapTests` ejerce el escapado del filtro, los siete atributos pedidos y el atributo ausente devuelto ausente |
-| TC-067 | Sin caso | Fail | El POST por `fetch` no lleva el testigo antifalsificación y el manejador responde 400 |
-
-**Una idea de riesgo alto dejó de estar sin caso y una costura sin prueba se cubre.** La lectura del atributo en el directorio —`CLS-018`, `CLS-019` y `CLS-020`— es `TC-066`; la costura entre la página de fichaje y su manejador es `TC-067`. La segunda nace fallando y su valor es precisamente ese: la suite estaba en verde con el defecto dentro porque ningún caso atravesaba esa costura.
+**El caso que falla, y su defecto.** `TC-067` — `Implementation Model#F14`, `Issue #15`.
 
 **Columnas del catálogo.** `Falla que busca` es la razón de existir del caso. `Observa en` es el punto de interfaz o artefacto donde el resultado es visible sin leer el código: `INT-NNN` para una frontera del Design Model, `CSV` para el fichero descargado, `BD` para una fila contada en la base de prueba, `UI` para lo que la página muestra.
 
@@ -1002,6 +991,76 @@ end note
 **Por qué `TC-067` no lo ejercía ningún caso, y qué lo distingue de los once que sí pasaban.** `ReintentoDeFichajeTests` ejerce `IEnviadorDeFichaje` con un enviador que corta: comprueba la cola con un enviador inyectado y nunca atraviesa el manejador. La costura que se probaba no es la que existe en producción, y por eso la suite estaba en verde mientras el fichaje desde el navegador no llegaba al servidor. `TC-067` es el caso que cierra esa distancia, y su rama A queda como la prueba que debe pasar cuando el testigo viaje.
 
 **`TC-068` verifica la única diferencia declarada entre sustituto y sistema real, y su evidencia no es una ejecución.** `R004` describe que los sustitutos pueden divergir de los sistemas reales en el nombre de los atributos y en la forma de los claims; la mitigación es que esos valores viven en configuración y nunca en código. El caso comprueba que las siete claves del mapa de atributos y las cuatro de la identidad son obligatorias y que un valor ausente detiene el arranque nombrando la clave, de modo que un despliegue con la configuración real sustituye los valores y no el código. Su veredicto es Pass con la misma salvedad que `TC-050`: la evidencia es de contrato y de validador de arranque, no de ejecución, y se declara como tal en vez de contarse entre los Pass ejecutados.
+
+### Los casos que cambian de veredicto en esta pasada
+
+| Caso | Antes | Ahora | Qué lo decide |
+|---|---|---|---|
+| `TC-025` | Fail — `Issue #11` | Pass | `CorregirAsync` resuelve la existencia del empleado contra el directorio antes de abrir la unidad de trabajo, y su prueba exige vacías las tres colecciones |
+| `TC-060` | Fail — `Issue #10` | Pass | La comparación del nombre de grupo es `Ordinal`, y las variantes de capitalización, espacios y un carácter de más no elevan el nivel |
+| `TC-065` | Fail — `Issue #4` | Pass | `ValidateAudience = true` con `ValidAudience` del cliente; `AudienciaDelTokenTests` exige las tres comprobaciones |
+| `TC-066` | Sin caso | Pass | `DirectorioLdapTests` ejerce el escapado del filtro, los siete atributos pedidos y el atributo ausente devuelto ausente |
+| `TC-067` | Sin caso | Fail | El POST por `fetch` no lleva el testigo antifalsificación y el manejador responde 400 |
+
+**`TC-025` es el cambio de esta pasada y su evidencia es una ejecución, no una lectura.** `Corregir_a_quien_no_esta_en_AD_se_rechaza_sin_escribir_ni_marca_ni_rastro` exige `EmpleadoNoResueltoException` y comprueba que las tres colecciones quedan vacías: correcciones, acciones auditadas y marcas del período. Un rechazo que dejara escrito el rastro lo pondría en rojo. La comprobación previa vive fuera de la transacción, de modo que el rechazo no deja ni la marca ni el registro.
+
+**`TC-066` es el caso que cierra el último hueco de cobertura declarado.** La lectura del atributo en el directorio —`CLS-018`, `CLS-019` y `CLS-020`— es el escalón donde `R001` se manifiesta, y `TC-017` no lo tocaba porque construía el hueco en el campo de la ficha y no en la traducción del nombre de atributo.
+
+| Caso | Falla que busca | Precondición y dato | Resultado esperado | Observa en | Veredicto |
+|---|---|---|---|---|---|
+| `TC-025` | Una corrección de RRHH se acepta para un identificador que no resuelve en el directorio, y deja un rastro de un acto sobre nadie | Sesión de nivel RRHH; directorio sustituto sin el identificador | La operación se rechaza antes de abrir la transacción y no escribe ni la marca ni el registro de corrección | `BD`, contando las tres colecciones | Pass |
+| `TC-066` | Un atributo ausente o mal nombrado quita a una persona del directorio en vez de devolver el campo vacío: el hueco se produce en la traducción y no en la ficha | Directorio de prueba con `DIR-08`: el puesto y la extensión llegan con el nombre de atributo del directorio, uno presente y otro ausente del resultado; mapa de siete atributos cargado desde configuración | Los dos campos llegan vacíos y la persona sigue en la proyección; el adaptador no lanza y no descarta la entrada. Segunda rama: el mapa sin la clave del atributo de extensión detiene el arranque nombrando la clave | `INT-011` sobre `CLS-019`, con `CLS-018` resolviendo el nombre | Pass |
+| `TC-067` | El POST del navegador muere en la antifalsificación y el reintento repite el 400 hasta agotar los cinco minutos, de modo que el empleado recibe el desenlace que `CON-022` reserva a un corte de red | Página de fichaje servida por el manejador real; sesión de empleado | Rama A: con el testigo en el cuerpo, 200 y una sola marca creada. Rama B: sin el testigo, 400 y ninguna marca | `UI` y `BD` contando marcas | Fail |
+
+```plantuml
+@startuml
+title TC-067 - el POST del navegador contra el manejador real de la pagina de fichaje
+
+skinparam sequenceMessageAlign left
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+skinparam maxMessageSize 160
+
+actor "Empleado\n(STK-004)" as E
+participant "Fichajes.cshtml\nscript de la pagina" as S
+participant "Manejador de pagina\nFichajesModel" as M
+participant "Registro de fichajes\n(COMP-004)" as F
+database "Almacen de prueba" as DB
+
+== Rama A: el testigo antifalsificacion viaja en el cuerpo ==
+E -> S : pulsa Fichar Entrada
+S -> S : sella el instante del clic (CON-021)
+S -> M : POST tipo, instantePulsado, clave, __RequestVerificationToken
+M -> M : valida la antifalsificacion
+M -> F : registrar el empleado con el instante del clic
+F -> DB : INSERT de una sola marca
+M --> S : 200 con la marca
+S --> E : Entrada registrada a las HH:MM
+note right of M
+  [ESPERADO] 200 y una sola marca.
+  La costura que se ejercita es la del
+  navegador contra su manejador: la que
+  existe en produccion.
+end note
+
+== Rama B: el cuerpo sin el testigo ==
+E -> S : pulsa Fichar Salida
+S -> M : POST tipo, instantePulsado, clave
+M --> S : 400
+S -> S : la cola reintenta durante cinco minutos
+S --> E : No se pudo registrar el fichaje
+note right of S
+  [OBSERVADO EN EL ARBOL] El script no envia el
+  testigo y el manejador responde 400, de modo
+  que el reintento repite el 400 hasta agotar el
+  techo y el empleado recibe el desenlace que
+  CON-022 reserva a un corte de red.
+  Implementation Model#F14, Issue #15.
+end note
+@enduml
+```
+
+**Por qué `TC-067` no lo ejercía ningún caso, y qué lo distingue de los que sí pasan.** `ReintentoDeFichajeTests` ejerce `IEnviadorDeFichaje` con un enviador que corta: comprueba la cola con un enviador inyectado y nunca atraviesa el manejador. La costura que se probaba no es la que existe en producción, y por eso la suite estaba en verde mientras el fichaje desde el navegador no llegaba al servidor. `TC-067` es el caso que cierra esa distancia, y su rama A queda como la prueba que debe pasar cuando el testigo viaje.
 
 ## Test Data
 Los juegos de datos se construyen en los sustitutos y nunca contra los sistemas reales (`CON-014`). El directorio de prueba lleva los huecos desde la primera ejecución: es la única forma de que R001 se manifieste del lado del equipo antes de que aparezca con datos reales.
