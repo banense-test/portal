@@ -395,6 +395,13 @@ note bottom of DC
 end note
 @enduml
 ```
+
+### Una regla que ningún código puede cumplir se corrige en el artefacto que la fija
+
+Cuando una regla de un artefacto es incompatible con otra sección del mismo artefacto, el código natural la incumple siempre y la única salida aparente es eximir la capa que la regla protege. Es la forma que tomó esta fase: la regla `R1` del Software Architecture Document prohibía a `Portal.Web` nombrar un tipo de dominio mientras su propia tabla «Dónde vive cada cosa» le asignaba calcular el tipo de botón de fichaje. Quien escribía el page model no tenía salida; el defecto no estaba en su código sino en la contradicción del documento.
+
+La regla de reparto: **una contradicción dentro de un artefacto la corrige su dueño, no el rol que descubre que no puede cumplirla.** El Implementer no reescribe la regla ni se exime de ella; registra el caso y sigue el camino que la decisión vigente ya fija. `ADR-008` resolvió esa contradicción por el lado correcto —cambiando lo que el contrato entrega— y la tabla del mismo documento dejó de asignar a la página un cálculo de dominio. Mientras una contradicción así esté abierta, el criterio de salida que la verifica no es comprobable por nadie, y decirlo es más útil que declararlo cumplido.
+
 ## Guidelines and Procedures
 El Review Coordinator elevó al tablero de Configuration and Change Management un **patrón sistémico** con cinco claves nombradas: `Software Architecture Document#F6` —dos tablas de riesgo que enumeraban menos riesgos que el registro—, `Risk List#F1` —dos recuentos por banda que contradicen la escala que el propio documento reproduce—, `Iteration Plan#F4` —un ancla de gasto que suma dos registros de la misma fase cerrada—, más dos recuentos de la misma clase que Inception ya registró. La causa no es de rol ni de redacción: **cada tabla derivada se recompone de memoria al reescribir el documento vecino.** Una tabla de resumen, de mecanismos o de recuento describe un conjunto que otro artefacto registra, y el registro cambia sin que la tabla lo sepa.
 
