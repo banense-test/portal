@@ -92,7 +92,7 @@ node "Red corporativa de Cuba Corp - unica via de acceso (CON-010)" as CORP {
 
     node "Servidor de aplicaciones - Windows Server (CON-007)" as APPL {
       component "IIS con Modulo ASP.NET Core\ntermina TLS en el puerto 443\ncertificado de la CA corporativa" as IIS
-      artifact "Artefacto del release\nPortal.Web + Portal.Contracts + seis modulos + Portal.Persistence\nun solo proceso, ADR-001" as APPART
+      artifact "Artefacto del release\nun solo proceso con los ocho modulos (ADR-001)\nPortal.Web es la raiz de composicion: registra, no usa" as APPART
       artifact "Configuracion del despliegue\ncuatro familias de claves, todas con valor de marcador (CON-014)\nvalidadas por la raiz de composicion antes de construir" as CFG
     }
 
@@ -165,7 +165,7 @@ end note
 | Controladores de dominio | Infraestructura | **Nada** | Ninguna escritura, ninguna extensión de esquema (CON-013) | Una cuenta de enlace de solo lectura y la base DN |
 | Proveedor SCM alojado | El equipo de desarrollo | Build, pruebas, el tag de release y el artefacto publicado | Datos ni credenciales de producción; ningún despliegue (CON-008) | — |
 
-**Los ocho módulos forman un artefacto y no ocho.** ADR-001 fija una solución, un despliegue y un proceso: la raíz de composición de `Portal.Web` registra las implementaciones de los demás módulos, y nada de eso sobrevive al despliegue como servicio aparte. Desplegar cada módulo por separado obligaría a inventar ocho puntos de entrada y ocho configuraciones para una aplicación que atiende a 200 empleados en una intranet, y contradiría el aislamiento entre módulos que el compilador ya impone.
+**El artefacto se cuenta por el número de módulos que la solución tiene, y son los ocho que esta tabla enumera.** ADR-001 fija una solución, un despliegue y un proceso: la raíz de composición de `Portal.Web` registra las implementaciones de los demás módulos, y nada de eso sobrevive al despliegue como servicio aparte. Desplegar cada módulo por separado obligaría a inventar ocho puntos de entrada y ocho configuraciones para una aplicación que atiende a 200 empleados en una intranet, y contradiría el aislamiento entre módulos que el compilador ya impone.
 
 **Keycloak está dentro de la red corporativa, junto a AD.** Una topología que lo colocara en un nodo en la nube contradiría CON-005: es el proveedor de identidad interno de la empresa, el redirect OIDC es una llamada dentro de la red y el login funciona sin línea a internet. El nodo «proveedor SCM alojado» del diagrama es la cadena de herramientas de desarrollo, no un nodo del portal en ejecución (CON-008).
 
