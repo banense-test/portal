@@ -55,65 +55,54 @@
 
 ## Review Scope and Criteria
 ### Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-Esta pasada aplica la lente técnica de la revisión de hito LCA: si la arquitectura puede ejecutarse y probarse, si los contratos que el Software Architecture Document fija han bajado al Design Model con su forma, y si el árbol entregado y el grafo de traza coinciden con lo que los artefactos declaran. No evalúa la conformidad de proceso —esa es la lente del Management Reviewer— ni la validez del alcance declarado.
+<!-- review: Elaboration I3 -->
 
-**Artefactos revisados y criterio aplicado a cada uno.**
+**Revisión de hito LCA — lente técnica.** Doce artefactos evaluados de doce en el inventario, los doce leídos, ninguno evaluado por su descripción. La revisión de los artefactos técnicos producidos en la fase, más el estado del SCM como evidencia: un pull request abierto, catorce issues abiertas y el estado de CI de las dos ramas.
 
-| Artefacto | Criterio que se le aplica | Resultado |
+| Dimensión | Lo que esta revisión hace |
+|---|---|
+| Punto del ciclo de vida | Cierre de fase y puerta de LCA: la pregunta no es si los artefactos están completos, sino si la arquitectura se ejecuta y sostiene los casos de uso que la fase tenía que demostrar |
+| Artefactos del inventario | Development Case · Vision · Use-Case Model · Supplementary Specification · Risk List · Iteration Plan · Software Architecture Document · Design Model · Test Case · Test Evaluation Summary · Change Request · Implementation Model (en el SCM) |
+| Artefactos fuera del inventario | El Data Model, el Glossary, el Architectural Proof-of-Concept, el Deployment Model, la User-Interface Prototype y el Test Plan no se producen: ningún disparador §5.2 se cumple. La ausencia se comprueba contra el Development Case y no se emite hallazgo por ella |
+| Lectura que esta lente no hace | No revisa el contenido de decisión de los ocho ADR ni la sustitución de un mecanismo por su dueño: eso es la lente de arquitectura. Revisa que el contrato que se compila sea el que el SAD y el Design Model declaran |
+
+#### Los ocho criterios de esta lente, y qué defecto detecta cada uno
+
+Un defecto se declara contra el criterio cuyo test incumple, y de ahí sale su severidad. Los ocho se aplicaron a los doce artefactos; los que ninguna fila de la matriz de cumplimiento cubre no están en silencio, están en el bloque de cada artefacto sin defecto.
+
+| # | Criterio | Test que aplica | Nivel del defecto |
+|---|---|---|---|
+| C1 | Traza sin arista en sospecha al cierre | Toda arista que declara una fila de la tabla de traza se consulta en el grafo y ninguna lleva marca de sospecha | Major — `trace-gap` |
+| C2 | El contrato del SAD bajado al Design Model | Toda decisión de arquitectura que cambia la forma de un contrato tiene su forma en la firma del Design Model, y ninguna firma nombra un tipo que la decisión saca de esa capa | Major — `consumed-defect` |
+| C3 | Paquete hoja sin tipo de dominio | Ninguna interfaz de `Portal.Contracts` nombra un tipo de un módulo de dominio; el grafo de paquetes implementa la vista de implementación del SAD | Major — `consumed-defect` |
+| C4 | Tabla derivada coincide con su registro | Toda tabla que enumere o cuente elementos de un registro ajeno coincide con ese registro, contada en el momento de persistir, y no hay dos versiones consecutivas de la misma tabla | Minor si nadie construye sobre ella, Major si algún rol la consume |
+| C5 | Criterio de salida verificable contra el hecho | El criterio nombra la propiedad y su alcance real, de modo que un verificador que lo siga al pie de la letra no puede declararlo cumplido con el defecto vivo | Minor en el criterio, Major cuando el criterio cierra un universo que tiene más elementos |
+| C6 | Incremento integrado con CI que signifique algo | El árbol que se construye y se prueba contiene el trabajo de la iteración, y el verde de esa rama ejecuta prueba | Major — `exit-criterion-unmet` |
+| C7 | Ausencia declarada y no rellenada | Lo que no se ha podido medir consta como ausencia con su causa, y ninguna cifra se presenta en una unidad que este sistema no mida | Minor, o Major si la fabricación sostiene una decisión |
+| C8 | El documento describe la iteración en curso | Los campos de control de versión apuntan a la iteración y al hito que se revisa | Minor — `contained-defect` |
+
+#### Entrada de la revisión: lo que se comprobó antes de empezar
+
+| Condición de entrada | Estado |
+|---|---|
+| Los doce artefactos del inventario existen y se pueden leer | Cumple — doce de doce |
+| El Software Architecture Document existe, que es la base sin la que la puerta de LCA no se puede evaluar | Cumple |
+| Los hallazgos de esta lente de la iteración anterior están disponibles con su resolución | Cumple — siete claves abiertas al abrir la pasada, siete dispuestas al cerrarla |
+| El estado del SCM es observable: pull requests, revisiones y CI | Cumple — un PR abierto en CHANGES_REQUESTED, catorce issues, dos ramas consultadas |
+| El Change Request tiene su tabla «Decisions and Status» para contar las CR abiertas | Cumple — catorce issues con etiqueta de CR o de línea base |
+| El Test Evaluation Summary de la iteración existe con su veredicto | Cumple — declara la ejecución bloqueada con su causa medida |
+| El Iteration Assessment describe la iteración que se revisa | **No aplica y no es un defecto.** El Project Manager lo escribe en el tramo de evaluación que corre después de esta revisión, de modo que en el momento de revisar no puede describir la iteración revisada |
+
+#### Fuera del alcance de esta lente, con su dueño
+
+| Materia | Dueño | Por qué no la revisa esta lente |
 |---|---|---|
-| Software Architecture Document | Las cuatro más una vistas resueltas, cada mecanismo con paquete, propietario y propiedad; los ADR con contexto, alternativas y consecuencias; y cada tabla derivada coincidente con la fuente que la sostiene | Con defecto Minor |
-| Design Model | Toda interfaz con firma completa y módulo; el contrato de cada interfaz igual al que el SAD declara; cada clase persistida con el mismo tipo que su columna; ninguna clase de análisis sin clase de diseño | Con dos defectos Major |
-| Use-Case Model | Cada caso de uso con sus flujos, precondiciones y postcondiciones; y cada arista `Realizes` contrastada contra el contrato vigente de su componente, verificada en el grafo y no en la frase | Con defecto Major |
-| Implementation Model | El criterio de salida de la fase: la arquitectura integrada en una rama que se construye y se prueba, con el build y la prueba citables | Con defecto Major, re-registrado |
-| Iteration Plan | Cada criterio de salida verificable contra un hecho y no contra una afirmación; cada clave del ledger con un ítem que la cierra | Con defecto Minor |
-| Risk List | Escala aplicada, banda derivada del producto y no elegida, recuento por banda coincidente con el registro, y disparo observado redactado en presente | Sin defecto |
-| Test Case | Cada criterio de aceptación con al menos una arista `Tests` registrada; cada caso con su precondición y su postcondición de fallo | Sin defecto |
-| Test Evaluation Summary | La ausencia declarada y no rellenada; ninguna tasa sin ejecución; ninguna cifra en unidad que este sistema no mida | Sin defecto |
-| Change Request | Una fila por issue abierta que sea CR, con dueño único; ninguna cerrada sin fusión verificable | Sin defecto |
-| Development Case | Los seis disparadores OPTIONAL reevaluados contra los artefactos persistidos y no contra la tabla de la iteración anterior | Sin defecto |
-
-**Lo que esta lente no juzga, y por qué.** Los hallazgos de la lente de código sobre el Implementation Model —`F5` del adaptador LDAP sin prueba, `F10` de UC-010 sobre el criterio E13, `F11` de la regla 1 del SAD y `F12` de la audiencia del token— son de otro lens y no se re-registran aquí: tienen su clave, su criterio y su dueño, y constan abiertos. Esta lente registra sobre ese artefacto un solo defecto, el del estado de la integración, porque es el criterio que define la fase y ninguno de los cuatro anteriores lo cubre.
-
-**Lo que se verifica por consulta y no por lectura.** Las aristas de traza se comprueban con `model_query_traces` sobre los elementos que las declaran, y el estado de la integración con `scm_get_pull_request_review_state`, `scm_get_build_status` y `scm_list_issues`. Una afirmación de un artefacto sobre su propio estado no se acepta como evidencia de ese estado.
-
-```plantuml
-@startuml
-title Alcance de la revision de hito LCA - que juzga la lente tecnica y que no
-
-hide empty members
-skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam classBackgroundColor #F5F5F5
-skinparam noteBackgroundColor #FFFBE6
-
-package "Juzgado por esta lente" {
-  class "Arquitectura ejecutable y probada" as J1
-  class "Contratos del SAD bajados al Design Model" as J2
-  class "Tablas derivadas frente a su fuente" as J3
-  class "Arbol y grafo coincidentes" as J4
-  class "Criterio de salida verificable contra un hecho" as J5
-}
-
-package "Juzgado por otra lente, citado y no re-registrado" {
-  class "Conformidad con el baseline IARI" as O1
-  class "Alcance declarado y su validez" as O2
-  class "Nueve hallazgos de codigo sobre PR 1" as O3
-}
-
-J1 --> O3 : el estado de la integracion
-J2 --> O3 : F11 y F12 son de codigo
-J4 --> O3 : F5 y F10 son de codigo
-
-note right of J1
-  Unica superposicion deliberada: el estado
-  de la integracion es criterio de fase y
-  no defecto de codigo, y por eso si se
-  registra aqui.
-end note
-@enduml
-```
+| El contenido de decisión de los ocho ADR y la elección de un mecanismo | Software Architect · lente de gestión | Esta lente verifica que el contrato que se compila sea el que se declara; la decisión de qué contrato se declara es de su autor |
+| Las cinco CR `priority:high` sin ejecutar y el desvío de gasto | Management Reviewer | Son materia de gestión; esta lente las cita como hecho porque sostienen la sanción, no como defecto propio |
+| Los defectos de código de la rama de entrega | Code Reviewer | Su revisión de PR #1 los lleva con su propia clave; aquí constan sólo los dos que impiden que el incremento se demuestre |
+| El modelo de casos de uso como negocio | Business Reviewer | La disciplina de negocio está inactiva y ninguna familia `BUC-NNN` existe en el baseline |
 
 ### Business Reviewer lens
 <!-- review: Elaboration I2 -->
