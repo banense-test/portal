@@ -879,81 +879,19 @@ note bottom of IFIC
   cliente: el servidor no los calcula (CON-021).
   corregir es la unica operacion del portal que
   escribe marca y rastro en una transaccion.
+  estadoDelDia y mesEnCurso entregan el dia ya
+  resuelto para presentacion (ADR-008).
 end note
 
 note bottom of WEB
-  Ninguna dependencia apunta a COMP-001: la capa
-  visual es la unica que conoce a los demas
-  subsistemas (regla 1).
+  L1: ninguna dependencia apunta a COMP-001.
+  La capa visual es la unica que conoce a los
+  demas subsistemas. Que ficheros pueden nombrar
+  que tipos lo fija R1 en la vista de
+  implementacion.
 end note
 @enduml
 ```
-
-### Los seis subsistemas y el área de cambio que cada uno encapsula
-
-| Componente | Área de cambio que encapsula | Por qué no es una capa ni una función | Interfaz que ofrece |
-|---|---|---|---|
-| COMP-001 Portal Web | La capa visual y la navegación: CON-019 tiene autoridad sobre ella y puede cambiar sin tocar ninguna regla | Es el único elemento que conoce HTML, el diseño a medida y el estado de la pantalla | Ninguna: es la entrada del actor |
-| COMP-002 Frontera de Identidad Corporativa | Quién es el proveedor de identidad y qué forma tienen sus claims | Concentra las dos únicas cosas que el portal sabe de Keycloak. CON-004 prohíbe cualquier trabajo sobre el proveedor, y eso se cumple porque nada más lo toca | «Sesion» |
-| COMP-003 Proyeccion del Directorio | Cómo se lee AD y qué se hace con un campo vacío | No es «la capa de integración»: es el área donde R001 y R004 viven. Su cambio típico es un nombre de atributo o un criterio de búsqueda | «Directorio» |
-| COMP-004 Registro de Fichajes | Cómo se sella, se valida y se deduplica una marca, cómo se corrige y cómo se exporta | Encapsula CON-021, CON-022 y FR-003, que son las dos reglas más estrictas del proyecto. Ningún otro subsistema sabe qué es un fichaje abierto | «Fichajes» |
-| COMP-005 Gestion Editorial de Noticias | El ciclo de vida editorial y el destacado manual | Separa el contenido de la pantalla que lo muestra. Su cambio típico es una categoría nueva | «Noticias» |
-| COMP-006 Rastro de Auditoria | Qué se registra y con qué campos, en dos formas | Es el área donde NFR-003 y R006 viven. Su cambio típico lo dicta una auditoría nueva, no una pantalla nueva | «Auditoria» |
-
-### Reglas de dependencia
-
-Las reglas de esta vista se numeran **L1 a L5** y gobiernan las relaciones entre subsistemas. Las reglas de la vista de implementación se numeran **R1 a R6** y gobiernan las relaciones entre módulos y ficheros. Las dos listas se citan por su prefijo en todo el documento: una referencia a «la regla 1» sin prefijo es ambigua entre las dos y por eso no se usa.
-
-1. **L1 — Ningún subsistema depende de COMP-001.** La capa visual es la única que conoce a los demás; ninguno la conoce a ella. Es lo que permite cambiar el diseño a medida sin tocar una regla.
-2. **L2 — Todo acceso a la base pasa por la frontera de persistencia.** Cuatro subsistemas leen y escriben; ninguno abre una conexión por su cuenta. Sin esto, la transacción única de acción + rastro de ADR-004 no sería alcanzable.
-3. **L3 — Solo COMP-002 habla con Keycloak y solo COMP-003 habla con AD.** Son las dos únicas dependencias externas del portal, y cada una tiene un solo dueño. Es la propiedad que hace que R004 tenga un único sitio donde corregirse.
-4. **L4 — COMP-006 no depende de ningún subsistema de dominio:** recibe lo que se le pasa. Si dependiera de ellos, cada uno podría auditarse a sí mismo de una forma distinta y el molde único que ADR-004 evita reaparecería por la puerta de atrás.
-5. **L5 — Ningún subsistema depende de otro por una clase concreta.** Los límites del diagrama son interfaces. Una dependencia directa entre clases de dos subsistemas distintos es un defecto de la vista, no un atajo.
-
-**L5 dejó de ser una convención y pasó a ser compilable.** Las cinco interfaces viven en un módulo de contratos propio —`Portal.Contracts`, en la vista de implementación— que no depende de nada. Un subsistema que quiera llamar a otro importa el contrato; el compilador impide la clase concreta. Lo que en Inception era una regla que alguien tenía que recordar en revisión, en Elaboration es una frontera de compilación, y R2 es la regla de implementación que la hace verificable.
-
-### Mecanismos de arquitectura
-
-Un mecanismo es la solución común a un problema común. Aquí se nombran por la **capacidad** que deben aportar y las **propiedades** que deben cumplir; el producto concreto se elige en Elaboration contra la política de versiones.
-
-| Mecanismo | Capacidad requerida | Propiedades que debe cumplir | Subsistema que lo posee | Origen |
-|---|---|---|---|---|
-| Autenticación federada | Redirigir al proveedor, validar el token y leer los roles de sus claims | Ningún otro subsistema lee claims; los valores de conexión viven en configuración y nunca en código (SS-F-06); **el emisor es sustituible y la validación no** (ADR-007); el arranque falla si falta un valor `Oidc:*` | COMP-002 | CON-004, CON-005, SS-I-01 |
-| Autorización de dos niveles | Derivar «empleado» o «RRHH» del claim de grupo | Exactamente dos niveles, derivados solo de claims de un token validado: ni cabecera, ni parámetro, ni cookie, ni campo de formulario resuelven un nivel; sin claim de grupo el nivel es empleado y sin token se desafía; un grupo no reconocido no escala (TC-057); ninguna regla lee la categoría del trabajador (SS-F-03); se comprueba en la página y en el dominio | COMP-002 | SS-F-02 |
-| Lectura de directorio | Consultar AD por LDAP bajo demanda y proyectar atributos | Solo lectura, jamás escritura (CON-013); un campo vacío se devuelve vacío (SS-U-08); una AD que no responde se informa, no se disfraza de lista vacía (SS-R-03); nombres de atributo en configuración (R004) | COMP-003 | CON-006, SS-I-02, R001 |
-| Idempotencia | Que un reintento no cree una segunda marca | La clave es por pulsación; el conflicto devuelve la marca existente con la misma hora; el instante sellado sobrevive al reintento | COMP-004 | FR-011, SS-R-04, AC-005 |
-| Sellado del instante | Registrar la hora en que el empleado pulsó el botón | Se persiste como instante absoluto; se rinde en Europe/Madrid solo al mostrar y al exportar; dos marcas de la hora repetida de octubre son distinguibles | COMP-004 | CON-021, SS-R-05, R007 |
-| Auditoría de dos formas | Registrar la acción auditable con autor y marca de tiempo | Audita exactamente lo que NFR-003 enumera —publicar, editar, despublicar y cambiar la categoría— más la corrección o inserción de un fichaje; **un fichaje normal no produce registro**, porque no está en esa lista y la marca ya es su propio registro; una forma común y una forma de corrección que añade valor anterior y motivo; escritura en la misma transacción que la acción; nunca se borra ni se sobrescribe un registro | COMP-006 | NFR-003, R006, SS-R-08 |
-| Persistencia transaccional | Guardar y consultar bajo una transacción | Un solo esquema; acción y rastro atómicos; sin capa de cliente que guarde dato alguno más allá de la pulsación pendiente | COMP-006 y los cuatro de dominio | CON-003, ADR-005 |
-| Exportación tabular | Producir el CSV de un mes natural | Formato RFC 4180 (SS-A-03), ventana de 00:00 del primer día a 23:59:59 del último en Europe/Madrid (SS-R-07), sin umbral de tiempo declarado (SS-P-04) | COMP-004 | FR-002 |
-| Aviso de sin conexión | Decirle al actor que no hay red | No copia nada en local; sin caché, sin PWA, sin service worker (SS-D-09); es solo un mensaje | COMP-001 | FR-012, SS-U-07 |
-
-**Un mecanismo deliberadamente ausente: la sincronización.** No hay mecanismo de sincronización, de reconciliación ni de resolución de conflictos, y su ausencia es una decisión, no un hueco: CON-012 hace de AD el sistema de registro y el portal no guarda copia. Un mecanismo de sincronización sería el que un diseño entusiasta añadiría primero —«para que el directorio vaya más rápido»— y es exactamente el que el alcance excluye.
-
-### El contrato de las cinco interfaces, operación por operación
-
-| Interfaz | Operación | Qué garantiza | Quién la consume | Qué NO hace |
-|---|---|---|---|---|
-| «Sesion» | `sujetoActual()` | Devuelve el identificador de AD del portador del token, validado | COMP-001 y los cuatro subsistemas de dominio | No devuelve nombre, puesto ni departamento: eso es «Directorio» |
-| «Sesion» | `nivelDePermiso()` | Devuelve «empleado» o «RRHH» y nada más; con token validado y sin claim de grupo devuelve «empleado», y un grupo no reconocido nunca escala (ADR-007) | COMP-001 para decidir qué pantalla dibujar | No lee la categoría del trabajador: no es un permiso (SS-F-03) |
-| «Sesion» | `exigeNivel(nivel)` | Lanza si el portador no alcanza el nivel | Todo subprograma que ejecute una operación de RRHH | No sustituye la comprobación de COMP-001: son dos, y las dos hacen falta |
-| «Fichajes» | `estadoDelDia(idAD)` | El día **ya resuelto para presentación** (ADR-008): fecha, entrada, salida y estado como texto, más el tipo de botón, su texto y su clase. Exige que el sujeto de la sesión sea el empleado del argumento o que el nivel sea «RRHH» (SS-F-02) | COMP-001 | No deja a la página calcular el botón ni convertir un instante: el tipo y la hora local los decide COMP-004 |
-| «Fichajes» | `mesEnCurso(idAD)` | Las marcas del mes en curso **ya resueltas para presentación** (ADR-008), con la ausencia de marca rendida como raya y no como cadena vacía (SS-U-08). Misma exigencia de sujeto que `estadoDelDia` | COMP-001 (UC-004, escenario 1) | No abre meses anteriores: el alcance del empleado es el mes en curso; no deja a la página convertir un instante |
-| «Fichajes» | `fichar(idAD, tipo, instante, clave)` | Una marca por clave; si la clave existe, devuelve la guardada con su hora original | COMP-001 | No sella el instante ni genera la clave: los recibe (CON-021) |
-| «Fichajes» | `corregir(idAD, marca, valor, motivo)` | Marca corregida **y** su registro de corrección, o ninguna de las dos; exige nivel «RRHH» y lanza si el empleado no resuelve en AD (CR #7) | COMP-001 (solo nivel «RRHH») | No admite motivo vacío y no escribe rastro fuera de la transacción |
-| «Fichajes» | `exportarMes(anio, mes)` | Flujo CSV de un mes natural en hora local | COMP-001 (solo nivel «RRHH») | No filtra por empleado: el informe es de todos |
-| «Directorio» | `buscar(criterio)` | Fichas proyectadas de AD más la categoría, con los huecos vacíos | COMP-001 | No devuelve lista vacía cuando AD no responde |
-| «Directorio» | `asignarCategoria(idAD, categoria)` | El par guardado y su registro de acción, en una transacción; rechaza un identificador que no resuelve a una persona sin escribir ni la categoría ni el rastro (CR #7) | COMP-001 (solo nivel «RRHH») | No escribe en AD y no toca ningún otro campo (CON-013) |
-| «Noticias» | `publicadas(categoria?)` | Las publicadas y no despublicadas, lo más nuevo primero | COMP-001 | No pagina ni archiva: el alcance no declara archivo |
-| «Noticias» | `destacada()` | La que lleva la bandera, o nulo | COMP-001 | No elige por ningún criterio: si nadie la marcó, no hay (SS-F-12) |
-| «Noticias» | `publicar(...)` / `editar(...)` / `despublicar(id)` | El cambio **y** su registro de acción en la misma transacción | COMP-001 (solo nivel «RRHH») | No borra: despublicar cambia estado (FR-007); no promociona la siguiente |
-| «Auditoria» | `registrarAccion(actor, instante, accion, elemento)` | Un registro con autor, instante, acción y elemento | COMP-003, COMP-005 | No lleva valor anterior ni motivo |
-| «Auditoria» | `registrarCorreccionDeFichaje(actor, instante, marca, valorAnterior, motivo)` | Un registro con los seis campos que NFR-003 exige a este grupo | COMP-004 | No lleva acciones de noticias: es el otro tipo |
-| «Persistencia» | `unidadDeTrabajo()` | Una transacción explícita sobre un solo esquema | Los cinco subsistemas anteriores | No expone un contexto compartido entre peticiones |
-
-**Por qué la capa visual recibe el día resuelto y no lo calcula.** La pantalla de fichaje necesita dos cosas que hoy obtiene violando la regla 1: qué botón ofrecer —uno solo, «Fichar Entrada» o «Fichar Salida», según el estado del empleado (SS-U-06), renderizado en el servidor (CON-002)— y qué hora enseñar de cada marca. Con un día que transporta instantes crudos la página solo tiene dos salidas: nombrar un tipo de `Portal.Clockings` para decidir el tipo esperado, o convertir el instante y crear el tercer punto de conversión a Europe/Madrid que el retiro de R007 declara inexistente. ADR-008 resuelve la oposición entregando el día ya resuelto: la página selecciona el control leyendo un campo, y el cálculo sigue donde la regla de zona lo fija.
-
-**Por qué «Auditoria» tiene dos operaciones y no una con parámetros opcionales.** Una sola operación con `valorAnterior?` y `motivo?` compila, funciona y es exactamente el molde único que R006 describe: el día que alguien pase un motivo al publicar una noticia, el compilador no dirá nada y el rastro llevará un campo que NFR-003 reserva a otra acción. Con dos operaciones, el error no se puede escribir.
 
 ## Process View
 El portal es una aplicación web sin estado entre peticiones. No hay planificador, ni proceso en segundo plano, ni servicio que se despierte solo. Lo único que se ejecuta en paralelo a una petición es la cola de reintento del fichaje, y vive en el navegador.
