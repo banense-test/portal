@@ -220,26 +220,25 @@ end note
 ```
 
 ### Management Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-Esta lente revisa el hito de LCA en su punto de decisión: si los criterios de salida de la fase se cumplen, si el plan que los persigue es viable y aceptado, y si la aceptación de riesgos y el gasto los juzga quien puede juzgarlos. No revisa contenido técnico —eso lo hacen las lentes técnica y de código— ni el modelo de negocio.
+#### Criterios de esta revisión
 
-#### Criterios evaluados, y contra qué evidencia
+Esta lente evalúa dos cosas y las separa: la **viabilidad y aceptabilidad del plan** (revisión de planificación) y el **cumplimiento de los criterios de salida de LCA** (revisión de hito). No evalúa la corrección técnica de un diagrama ni la calidad del código: eso lo hacen las lentes técnica y de código, y esta lente cita sus claves cuando su estado decide una puerta.
 
-| Criterio | Qué se comprueba | Evidencia leída |
-|---|---|---|
-| C-LCA | Los seis criterios de salida que el Iteration Plan declara como la única lista, uno a uno | Iteration Plan §«Los seis criterios de salida de LCA»; Software Architecture Document; Test Evaluation Summary |
-| C-PLAN | El plan es viable en sus tres dimensiones —secuencia, recursos y unidades de medida— y el stakeholder lo acepta | Iteration Plan completo; respuesta del stakeholder a la aceptación |
-| C-RISK | La magnitud de cada riesgo es la banda de su exposición y su tratamiento se registra sobre el hecho, no sobre la previsión | Risk List completo, con la escala reproducida y las doce fichas |
-| C-GASTO | Toda cifra de gasto procede de un registro medido, con los dos relojes separados y sin suma de registros del mismo hecho | Iteration Plan §«Gasto y relojes»; tabla de actuales medidos del ciclo; respuesta del stakeholder al desvío |
-| C-LEDGER | Cada defecto del hito tiene dueño, ítem de trabajo y condición de cierre verificable, y el recuento del plan coincide con el registro que lo posee | Iteration Plan §«El ledger que esta iteración cierra»; Change Request §«Decisions and Status»; Review Record de las otras lentes |
-| C-SANCION | El stakeholder es preguntado con los defectos dentro de la pregunta, y su respuesta queda registrada en sus palabras | Respuesta del stakeholder a esta revisión |
+| Criterio de gestión | Qué exige |
+|---|---|
+| G-1 Los seis criterios de LCA evaluados uno a uno | Cada criterio con veredicto, evidencia y dueño; ninguno huérfano ni afirmado |
+| G-2 El plan es viable y está aceptado | Un solo roadmap y un solo plan fino; cada ítem con dueño y criterio de salida; aceptación del stakeholder obtenida preguntando |
+| G-3 El criterio de salida mide el hecho que la fase necesita | Un criterio que se puede declarar cumplido sin que el hecho ocurra es un criterio que no verifica |
+| G-4 La magnitud de un riesgo es la banda de su exposición | P × I según la escala de la línea base, con tratamiento descrito sobre el hecho y no sobre la intención |
+| G-5 Toda cifra sale de un registro medido, con los dos relojes aparte | Ninguna suma de dos registros de la misma fase; ninguna unidad que este sistema no mide; ninguna fecha proyectada |
+| G-6 El ledger del plan coincide con sus registros | Ninguna clave del Review Record ni CR de la tabla «Decisions and Status» sin fila que la cierre |
+| G-7 El stakeholder es preguntado con los defectos dentro de la pregunta | La sanción se pide una vez, con el veredicto y el recuento de defectos abiertos en el enunciado |
 
-#### Alcance negativo, declarado
-
-No se revisa el contenido de decisión del Software Architecture Document ni del Design Model: sus ocho ADR, el contrato de cada interfaz y la forma de las clases son materia de las lentes técnica y de código, que los han revisado con el grafo y el árbol delante. No se revisa el modelo de casos de uso como modelo de negocio: la lente de negocio lo cubrió y su único defecto es de la columna de volatilidad. No se reabre la pregunta fuera de ciclo sobre el día sin salida. Y no se emite ningún juicio sobre la cobertura de prueba más allá de leer lo que el Test Evaluation Summary declara, porque la disciplina de prueba informa de su propio resultado.
+Una aceptación se obtiene preguntando, no leyendo un documento: la conformidad del stakeholder con el plan y su sanción del avance son el registro por sí mismas y no se exige a ningún rol que las fabrique.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I2 -->
