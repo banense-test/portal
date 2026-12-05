@@ -814,9 +814,101 @@ La prueba corre sobre la rama de `PR #1` porque es el único árbol que porta el
 
 **Un `TC-NNN` propio tendría que inventar el escenario que el modelo no declara.** Repetiría las precondiciones, los pasos y el resultado esperado de `TC-001` añadiendo una sola cosa observable —quién mira—, y esa cosa ya es `TC-055`. Un caso cuya única diferencia con otro sea el observador no añade cobertura: añade una segunda fila que hay que mantener sincronizada con la primera, y las dos fallan a la vez cuando el flujo se rompe.
 
-**`TC-067` sí añade algo, y por eso entra en la misma arista.** No repite el escenario: ejercita una costura que `TC-001` no toca, y su veredicto es distinto del de `TC-001` en la misma iteración —Pass contra Fail—. Eso es exactamente lo que distingue un caso que añade cobertura de un caso que duplica una fila.
+**`TC-067` sí añade algo, y por eso entra en la misma arista.** No repite el escenario: ejercita una costura que `TC-001` no toca, y su veredicto es distinto del de `TC-001` en la misma iteración —Pass contra Fail—. Eso es lo que distingue un caso que añade cobertura de un caso que duplica una fila.
 
 **Lo que queda fuera de los tres, y no es `AC-001`.** El porcentaje de `AC-004` —el 80 % de 200 empleados completando un fichaje— no lo produce ninguna ejecución de prueba: lo cuenta `STK-001` sobre la población real, y el portal solo debe la ejecución que `TC-055` observa.
+
+```plantuml
+@startuml
+title AC-001 observado de extremo a extremo - donde pasa cada paso y donde se detiene hoy
+
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 175
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
+
+actor "Empleado real\n(STK-004, sin formacion)" as EMP
+actor "Observador\n(no interviene)" as OBS
+participant "Pagina de fichaje\n(COMP-001)" as PAG
+participant "Frontera de identidad\n(COMP-002)" as ID
+participant "Registro de fichajes\n(COMP-004)" as FIC
+database "Almacen de prueba" as DB
+participant "Rastro de auditoria\n(COMP-006)" as AUD
+
+OBS -> OBS : recluta y no da instruccion previa
+note right of OBS
+  [PASO 1] AC-001 se ejerce en tres casos:
+  TC-001 recorre la secuencia en el dominio,
+  TC-055 la observa sin que nadie del proyecto
+  intervenga y TC-067 comprueba que el camino
+  del navegador existe. Ninguno es «el caso de
+  AC-001»: el criterio es una propiedad del
+  flujo de UC-001 y no un proceso propio.
+end note
+
+EMP -> PAG : abre la pagina principal
+activate PAG
+note right of PAG
+  [PASO 2] SS-P-01 - menos de 3 s, de
+  navigationStart a load. TC-003 lo cubre
+  y esta Blocked: no hay banco de medida.
+end note
+
+PAG --> EMP : un solo boton, entrada o salida
+note right of EMP
+  [PASO 3] SS-U-06. El observador mira si el
+  empleado duda: si pregunta, TC-055 se anota
+  como fallo y ninguna otra ejecucion lo compensa.
+end note
+
+EMP -> PAG : pulsa Fichar Entrada
+PAG -> PAG : el script sella la hora del clic (CON-021)
+PAG -> ID : POST por fetch
+note right of PAG
+  [PASO 4] Aqui se detiene el camino hoy.
+  El cuerpo no lleva el testigo antifalsificacion
+  y el manejador valida en todo POST, de modo que
+  responde 400 y la cola lo repite cinco minutos.
+  TC-067 lo declara Fail: Implementation Model#F14.
+end note
+ID -> ID : valida firma, emisor, caducidad y audiencia
+note right of ID
+  [PASO 5] Desde esta pasada las tres defensas
+  de la identidad pasan con prueba propia:
+  TC-057 el origen del nivel, TC-060 el valor del
+  claim y TC-065 la procedencia del token.
+end note
+ID -> FIC : empleado, instante del clic
+FIC -> DB : INSERT de una sola marca
+note right of AUD
+  [PASO 6] SS-F-08: ninguna escritura de rastro
+  en esta ruta. TC-009 lo prueba en el dominio;
+  nadie lo mira con la pagina delante (TC-058).
+end note
+FIC -> AUD : nada: ni una fila
+DB --> FIC : marca creada
+FIC --> PAG : confirmacion con la hora
+PAG --> EMP : Entrada registrada a las HH:MM
+
+EMP -> PAG : pulsa Fichar Salida
+PAG -> FIC : POST de la segunda pulsacion
+FIC -> DB : INSERT de la salida
+DB --> FIC
+FIC --> PAG : la jornada queda completa
+PAG --> EMP : Salida registrada a las HH:MM
+deactivate PAG
+
+OBS -> OBS : registra el participante como completado
+note right of OBS
+  [PASO 7] El criterio que decide AC-001.
+  El porcentaje de AC-004 lo mide STK-001 sobre
+  la poblacion real; el portal solo debe esta
+  ejecucion.
+end note
+@enduml
+```
+
+**Lo que invalida la observación de `TC-055`.** Cualquier ayuda del proyecto, incluidas las que no parecen ayuda: decir el nombre de la pantalla, señalar el botón, o responder «está arriba». `SS-U-10` lo declara: si necesita ayuda, el criterio falla en esa ejecución. El bloqueo de `TC-055` es de reclutamiento y no de arnés, y el catálogo lo sitúa en Transition. `[RECOMMENDATION — requires CR]` El alcance no declara material de formación y `SS-U-03` fija que no hay ninguno, así que la observación es la única forma de detectar que la pantalla no se explica sola.
 
 ## Test Case Catalog
 Cada caso lleva su precondición, su dato, el resultado esperado con su criterio de paso y de fallo, y el punto de interfaz sobre el que se observa.
