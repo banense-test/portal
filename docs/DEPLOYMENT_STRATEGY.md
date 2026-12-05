@@ -3,10 +3,10 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | Portal — Cuba Corp |
-| Fase e iteración | Elaboration, iteración 2 |
-| Fecha | 2026-12-04 |
+| Fase e iteración | Elaboration, iteración 3 |
+| Fecha | 2026-12-05 |
 | Propietario | Deployment Manager |
-| Estado | Topología refinada contra el baseline de arquitectura. No declara cerrado ningún hito ni ninguna iteración |
+| Estado | Topología refinada contra el baseline de arquitectura y contra la raíz de composición del incremento. No declara cerrado ningún hito ni ninguna iteración |
 | Alcance de este documento | Modo de despliegue, comunidad de usuarios, entornos, topología, prerrequisitos del destino, restricciones, riesgos y las dos puertas de aceptación |
 | Lo que no está aquí | Ningún procedimiento de instalación, ninguna cifra de esfuerzo, ninguna fecha proyectada y ningún despliegue ejecutado |
 
@@ -70,8 +70,9 @@ desviaría del primero, y la Puerta 1 dejaría de probar el paquete que la Puert
 
 La topología de Inception era correcta en los nodos y no decía nada de cómo se reparte el producto
 dentro del nodo de aplicación. Elaboración la refina contra la vista de implementación del Software
-Architecture Document: **una solución, un solo proceso y un solo artefacto** (ADR-001), tres nodos
-del parque, dos sistemas externos y un cliente que no instala nada.
+Architecture Document y contra la raíz de composición del incremento: **una solución, un solo proceso
+y un solo artefacto** (ADR-001), tres nodos del parque, dos sistemas externos y un cliente que no
+instala nada.
 
 ```plantuml
 @startuml
@@ -92,7 +93,7 @@ node "Red corporativa de Cuba Corp - unica via de acceso (CON-010)" as CORP {
     node "Servidor de aplicaciones - Windows Server (CON-007)" as APPL {
       component "IIS con Modulo ASP.NET Core\ntermina TLS en el puerto 443\ncertificado de la CA corporativa" as IIS
       artifact "Artefacto del release\nPortal.Web + Portal.Contracts + seis modulos + Portal.Persistence\nun solo proceso, ADR-001" as APPART
-      artifact "Configuracion del despliegue\nsiete claves del SAD + cadena de conexion\ncon valor de marcador (CON-014)" as CFG
+      artifact "Configuracion del despliegue\ncuatro familias de claves, todas con valor de marcador (CON-014)\nvalidadas por la raiz de composicion antes de construir" as CFG
     }
 
     node "Servidor de base de datos" as DBSRV {
@@ -117,7 +118,7 @@ node "Proveedor SCM alojado - cadena de herramientas de desarrollo (CON-008)" as
 
 BROWSER --> IIS : HTTPS puerto 443\nsolo desde la red interna
 IIS --> APPART : modulo ASP.NET Core\nmismo nodo, sin puerto de red
-APPART --> CFG : lee las claves
+APPART --> CFG : lee y valida las claves\nantes de construir el contenedor
 APPART --> PG : TCP puerto 5432\ncredenciales en la configuracion
 APPART ..> KC : HTTPS puerto 443 - OIDC\nel redirect no cruza la frontera (CON-005)
 APPART ..> AD : LDAPS puerto 636\nsolo lectura (CON-006)
@@ -126,17 +127,18 @@ CI --> REL : produce
 REL ..> APPART : lo instala Infraestructura
 REL ..> SCRIPTS : viajan en el mismo release
 
+note right of CFG
+  Cuatro familias y no una lista de claves
+  sueltas: identidad OIDC, conexion LDAP,
+  mapa de atributos de AD y cadena de
+  conexion. El recuento lo fija el arranque
+  que valida, no esta tabla.
+end note
+
 note right of KCSRV
   Keycloak esta DENTRO de la red corporativa,
   junto a AD. El proyecto no lo despliega, no lo
   aprovisiona y no lo opera (CON-004, CON-005).
-end note
-
-note bottom of IIS
-  Modelo de alojamiento fijado en Elaboracion.
-  El mismo artefacto publicado corre sobre Kestrel
-  sin IIS: la eleccion no toca el codigo, solo la
-  terminacion de TLS y la configuracion del nodo.
 end note
 
 note bottom of SCM
@@ -182,9 +184,24 @@ Cada camino con su protocolo, su puerto y de dónde sale la credencial que lo cr
 
 **Ninguna credencial de C3, C4 ni C5 se versiona con valor real.** Las tres viajan en configuración con valor de marcador y las pone Infraestructura al desplegar (CON-014). Lo que la topología fija es **qué camino existe y qué clave lo alimenta**, no el valor.
 
-**Las claves de configuración son siete más una, y el recuento importa para desplegar.** El Software Architecture Document fija siete —tres `Oidc:*` y cuatro `Ldap:*`—; la cadena de conexión de C3 es la octava y no aparece en esa tabla porque su forma la decide el destino, no la arquitectura. Un despliegue que reciba solo las siete arranca sin base de datos, y el arranque falla de forma explícita en vez de arrancar a medias (ADR-007).
-
 **Lo que no existe como camino, y su ausencia es una decisión.** No hay camino desde internet (CON-010), ni desde el navegador a la base de datos, ni desde el navegador a Keycloak: el redirect lo inicia el servidor y el token lo valida el servidor. Tampoco hay camino de escritura hacia AD (CON-013) ni desde la CI hacia ningún nodo del parque (CON-008).
+
+### 3.3 Las claves de configuración, por familia
+
+El portal necesita configuración para arrancar contra el entorno real, y ningún valor se escribe en código (CON-014, SS-F-06). Lo que este documento declara es **qué familias de claves existen, quién pone el valor y qué manifiesta su ausencia**; el valor mismo lo pone Infraestructura en el despliegue.
+
+| Familia | Claves que la componen | Quién pone el valor real | Qué manifiesta su ausencia |
+|---|---|---|---|
+| Identidad OIDC (`Oidc:*`) | Authority, ClientId, ClientSecret, RedirectUri, Reclamación de grupos y nombre del grupo de RRHH | Infraestructura, sobre el cliente OIDC ya registrado (STK-003, CON-004) | El arranque falla y nombra la clave que falta. Un emisor por defecto produciría un portal sin mecanismo de identidad (ADR-007) |
+| Conexión LDAP (`Ldap:*` de conexión) | Host, puerto, base DN, cuenta de enlace y contraseña de enlace | Infraestructura, con la cuenta de enlace de solo lectura (CON-013) | El arranque falla. Con un host de marcador el portal apunta a un directorio que no existe en el parque |
+| Mapa de atributos de AD (`Ldap:AttributeMap:*`) | Identificador, nombre, puesto, departamento, oficina, email y extensión | Infraestructura. Es el único sitio donde una divergencia contra el AD real se corrige sin tocar código (ADR-002, R004) | El arranque falla. Un mapa por defecto devolvería fichas vacías contra el AD real y rellenas contra el sustituto: la forma que toma R004 cuando nadie la detecta |
+| Persistencia | La cadena de conexión a PostgreSQL 18 | Infraestructura | El arranque falla. Sin cadena no hay base de datos (CON-003) |
+
+**El recuento de claves no se escribe en este documento, y es una corrección de esta iteración.** La versión anterior fijaba «siete claves del SAD más la cadena de conexión», y ese número no se sostiene contra su dueño: la tabla de configuración del Software Architecture Document tiene tres filas de `Oidc:*` y cuatro de `Ldap:*`, y las siete filas contienen más claves que filas —`ClientId` y `ClientSecret` comparten fila, `Host` y `Port` también, `BindUser` y `BindPassword` también, y el mapa de atributos es una fila que contiene siete nombres—; la raíz de composición del incremento valida seis claves de identidad, cinco de conexión LDAP y los siete nombres del mapa, antes de construir el contenedor. Un recuento escrito aquí se desactualiza en cuanto el arranque cambie, y un despliegue que reciba exactamente el número escrito en el documento arranca a medias. Lo que gobierna es la propiedad: **el nodo recibe completas las cuatro familias y el arranque rechaza el conjunto incompleto nombrando la clave ausente.** El recuento efectivo se lee del arranque y lo ejerce G1.3.
+
+**Una divergencia registrada, con dueño.** El Software Architecture Document declara siete valores de configuración en su vista de despliegue; el arranque del incremento valida dieciocho claves más la cadena de conexión. Las dos cifras describen superficies distintas y la del SAD es la incompleta. Este documento no la corrige —la vista de despliegue del SAD es del Software Architect— y no la copia: registra que el destino se dimensiona por el arranque, que es lo que la Puerta 2 ejerce.
+
+**Un valor con defecto por defecto, y es del incremento en revisión.** El puerto LDAP se lee con `389` como valor de reserva cuando la clave falta o no es numérica, mientras las demás claves de la familia fallan de forma explícita si faltan. Contra el AD real, que se consume por LDAPS en el 636 (C5), una clave de puerto ausente no falla: conecta en claro al 389, y el portal arranca con un camino que la Puerta 2 no espera. La corrección es del Implementer y no de este documento; lo que el despliegue hace con ello es que P10 entrega el valor y G2.2 lo comprueba sobre el AD real.
 
 ## 4. Prerrequisitos del entorno destino
 
@@ -202,6 +219,7 @@ condiciones que Infraestructura declara cumplidas o que se escalan antes de la P
 | P7 | Copia de seguridad de la instancia de PostgreSQL, con restauración verificada | Infraestructura, por escrito (CON-020) | CON-020 |
 | P8 | Un único destino de despliegue: una instancia, sin balanceo ni réplica declarada | Infraestructura | ADR-001, NFR-002 |
 | P9 | Datos de zona horaria de Europe/Madrid disponibles en el servidor de aplicaciones y en la instancia de PostgreSQL | Ya presentes en el parque que Infraestructura opera; se comprueban antes de la Puerta 2 | FR-002 |
+| P10 | Las cuatro familias de claves de configuración entregadas completas al nodo de aplicación antes del primer arranque, con el valor real de cada una y sin ninguna sustituida por un valor de reserva | Infraestructura, con los valores que STK-003 le entrega para el cliente OIDC | CON-014; sección 3.3 |
 
 **P2 y P5 son condiciones del destino, no decisiones pendientes.** El stakeholder declaró el hosting
 en Windows Server (CON-007) y el runtime .NET 10 (CON-001), y decidió que el portal se sirva por HTTPS
@@ -218,6 +236,8 @@ al desplegar y presentar el certificado. El portal no gestiona el cliente ni lo 
 lleva el valor en configuración, nunca en código (CON-014), y la coherencia entre el valor configurado
 y el registrado en el cliente se comprueba en la Puerta 2. Un `redirect_uri` que no coincide se
 manifiesta como un login que no vuelve, y el portal no puede arreglarlo desde dentro.
+
+**P10 no repite P3: cierra el paso entre lo que el equipo tiene y lo que el nodo necesita.** Las credenciales del cliente OIDC obran en el equipo de desarrollo y sirven para construir; el nodo de producción necesita además el resto de la familia de identidad —el issuer, la dirección de retorno y el nombre del grupo que eleva el nivel— y las tres familias restantes. P10 declara que llegan completas antes del primer arranque, de modo que el fallo de configuración aparece delante de quien despliega y no delante del empleado.
 
 **P9 no fija dónde se hace la conversión de hora.** El requisito es que el destino resuelva
 Europe/Madrid de forma inequívoca en el mes de octubre; si la conversión ocurre en código o en la
@@ -356,7 +376,7 @@ instala.
 | G1.0 | El arnés está en pie: proyecto de prueba que la CI ejecuta, emisor OIDC de prueba y directorio de prueba con puesto y extensión vacíos, los mismos que levanta el entorno 3 | Ejecución de CI que corre el proyecto de prueba, y respuesta de los dos sustitutos (CON-014, R009). **Sin G1.0 no se abre ningún otro criterio: no hay contra qué ejercerlos** |
 | G1.1 | El release existe como tag del SCM y su artefacto se reconstruye desde ese tag | Tag y build de la CI sobre el tag |
 | G1.2 | La instalación se hace desde cero sobre una base vacía, sin pasos que solo el equipo conoce | Recorrido de instalación en el entorno 3 |
-| G1.3 | La aplicación arranca con los ocho valores de configuración en marcador —las siete claves del SAD y la cadena de conexión— y falla de forma explícita si falta uno obligatorio | Fichero de configuración de marcador (CON-014) y arranque fallido con una clave ausente |
+| G1.3 | La aplicación arranca con las cuatro familias de configuración en valor de marcador —identidad OIDC, conexión LDAP, mapa de atributos de AD y cadena de conexión— y falla de forma explícita nombrando la clave ausente cuando se retira cualquiera de las obligatorias | Fichero de configuración de marcador (CON-014) y arranque fallido tras retirar una clave de cada familia. El recuento que se comprueba es el que el arranque exige, no una lista escrita en este documento (sección 3.3) |
 | G1.4 | Los cinco criterios declarados se ejercen contra los sustitutos | AC-001 a AC-005 ejecutados |
 | G1.5 | El directorio de prueba incluye entradas con puesto y extensión vacíos y se muestran vacías | Resultado de UC-003 sobre el sustituto (R001, SS-U-08) |
 | G1.6 | El escenario de primer uso sin formación previa se completa | Resultado de SS-U-03 (R002, AC-004) |
@@ -374,7 +394,7 @@ los de la Puerta 1 a propósito.
 
 | # | Criterio | Evidencia |
 |---|---|---|
-| G2.1 | El portal se instala en el parque con los valores reales, puestos en configuración por Infraestructura | Despliegue realizado por Infraestructura |
+| G2.1 | El portal se instala en el parque con los valores reales de las cuatro familias, puestos en configuración por Infraestructura | Despliegue realizado por Infraestructura (P10) |
 | G2.2 | El login funciona contra el Keycloak real, con el `redirect_uri` registrado en el cliente coincidente con el nombre de host interno, el nivel de permiso derivado de los claims reales **y la audiencia del token validada antes de derivarlo** | Validación de CON-015 / STK-003. La audiencia es el control que `Implementation Model#F12` nombra, y sin ella el nivel privilegiado se alcanza con un token emitido para otro cliente del realm |
 | G2.3 | El directorio lee el AD real y los hallazgos de R001 quedan a la vista, sin campos inventados | Validación de CON-015 |
 | G2.4 | El portal solo es alcanzable desde la red corporativa (CON-010) | Comprobación de red de Infraestructura |
@@ -420,7 +440,7 @@ esperados, no un inventario: los lock files del repositorio serán el inventario
 |---|---|---|---|
 | M1 | Artefacto publicado de la aplicación: los ocho módulos sobre ASP.NET Core 10 | Build de la CI sobre el tag de release | Integrator |
 | M2 | Scripts de esquema aplicables sobre una base vacía, en orden | Generados desde el Design Model | Database Designer |
-| M3 | Plantilla de configuración con marcadores: issuer, client id, client secret, `redirect_uri`, host LDAP, cuenta de enlace, base DN y cadena de conexión | Con marcadores, nunca con valores reales (CON-014) | Implementer |
+| M3 | Plantilla de configuración con marcadores para las cuatro familias de la sección 3.3: identidad OIDC, conexión LDAP, mapa de atributos de AD y cadena de conexión | Con marcadores, nunca con valores reales (CON-014). Sin valores de reserva en las claves obligatorias | Implementer |
 | M4 | Notas de entrega del release | Draft en Transition; no existe antes (DC §5.1) | Deployment Manager |
 | M5 | Documentación de usuario y guía de operación | En Construction y Transition | Technical Writer |
 | M6 | Tag y versión del release | Al crear la release | Configuration Manager |
@@ -432,13 +452,14 @@ nadie declaró.
 
 ## 10. Decisiones de despliegue, y cuáles siguen abiertas
 
-Inception fijó el rumbo. Elaboración cerró las dos decisiones de despliegue que dependían de que la
+Inception fijó el rumbo. Elaboración cerró las decisiones de despliegue que dependían de que la
 arquitectura existiera; las demás siguen esperando al paquete real.
 
 | Decisión | Estado | Fundamento |
 |---|---|---|
 | **Modelo de alojamiento en el servidor** | **Fijada:** el artefacto publicado se aloja en **IIS con el Módulo ASP.NET Core**, que termina TLS en el puerto 443 con el certificado de la corporación | ADR-001 fija un solo proceso y un solo artefacto, y el Módulo ASP.NET Core es la forma de alojar ese proceso en el parque que Infraestructura ya opera, sin plataforma de tipo nuevo. El mismo artefacto corre sobre Kestrel como servicio de Windows sin cambiar una línea de código: si Infraestructura prefiere esa variante, cambia la configuración del nodo y el prerrequisito P2, no el paquete |
 | **Cómo se aplica el esquema** | **Fijada:** los **scripts de esquema viajan en el release** y los aplica Infraestructura sobre la base vacía **antes del primer arranque** de la aplicación | Una sola instalación (CON-018) y un único entorno de ejecución: aplicar el esquema al arrancar daría a la aplicación una credencial de DDL que no necesita en operación, y dejaría el orden de aplicación fuera del control de quien despliega. Con scripts, el fallo de esquema aparece antes de que el portal atienda a nadie, que es lo que G1.7 comprueba |
+| **Qué configuración recibe el nodo** | **Fijada como propiedad:** las cuatro familias de la sección 3.3, completas y con valor real o de marcador; el arranque rechaza el conjunto incompleto nombrando la clave ausente. **El recuento no se fija aquí** | El conjunto lo define el arranque que valida, no una tabla de este documento: un recuento escrito envejece contra su dueño. Lo ejerce G1.3 |
 | **Quién valida la audiencia del token** | **Fijada:** el servidor, antes de derivar de los claims cualquier nivel de permiso; el cliente no participa en la decisión | El nivel de permiso de RRHH sale de un claim, y un token emitido para otro cliente del realm lleva claims igual de válidos. La comprobación es del manejador OIDC del servidor y la ejerce G2.2 sobre el Keycloak real |
 | Dónde se resuelve Europe/Madrid: conversión en código o en la base de datos | Abierta, y no es de este documento | Es la decisión que hace inequívoco el mes de octubre y su dueño es el Design Model. El despliegue solo exige que el destino tenga los datos de zona horaria (P9) |
 | Formato exacto del artefacto entregable | Transition | Depende de la primera decisión, ya fijada |
@@ -451,14 +472,6 @@ es la **terminación** del TLS —si el certificado lo presenta IIS en el servid
 dispositivo delante de él—: es una elección de Infraestructura sobre su parque, no cambia ninguna
 decisión de esta estrategia y no altera el camino C1.
 
-**Por qué la topología no se duplica en un modelo aparte.** Tres nodos del parque, dos sistemas
-externos que ya opera Infraestructura, un único entorno en ejecución y un solo artefacto: la sección 3
-con sus dos tablas agota lo que un modelo de despliegue separado añadiría. No hay balanceador, ni
-clúster, ni réplica, ni preproducción con topología distinta que describir, y un segundo documento
-repetiría este diagrama y divergiría en cuanto uno de los dos cambiara.
+**Por qué la topología no se duplica en un modelo aparte.** El disparador del Deployment Model no se ha cumplido para este proyecto y su decisión consta en el Development Case: tres nodos del parque, dos sistemas externos que ya opera Infraestructura, un único entorno en ejecución y un solo artefacto. La sección 3 con sus tablas agota lo que un modelo de despliegue separado añadiría —no hay balanceador, ni clúster, ni réplica, ni preproducción con topología distinta que describir— y un segundo documento repetiría este diagrama y divergiría en cuanto uno de los dos cambiara.
 
-**Lo que queda fuera de este documento porque no es suyo.** El diseño de backup, las herramientas de
-restauración, la monitorización y el parcheo son de Infraestructura (CON-017, CON-020). La validación
-contra los sistemas reales la hacen personas, no el equipo (CON-015). El contenido de la documentación
-de usuario lo escribe el Technical Writer: el Deployment Manager la lee antes del despliegue de
-producción, no la redacta.
+**Lo que queda fuera de este documento porque no es suyo.** El diseño de backup, las herramientas de restauración, la monitorización y el parcheo son de Infraestructura (CON-017, CON-020). La validación contra los sistemas reales la hacen personas, no el equipo (CON-015). El contenido de la documentación de usuario lo escribe el Technical Writer: el Deployment Manager la lee antes del despliegue de producción, no la redacta.
