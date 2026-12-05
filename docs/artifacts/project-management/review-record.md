@@ -1545,116 +1545,122 @@ Ordenadas por dependencia técnica y no por severidad, porque cada paso es condi
 **El criterio que decide la próxima revisión, y que hoy no se cumple.** No es un hallazgo documental: es que la prueba de arquitectura se ejecute y su resultado conste. Si vuelve a no ejecutarse, el remedio sigue siendo otra iteración y no un alcance recortado ni un hito declarado con la prueba bloqueada, que es la sustitución que `SS-R-09` prohíbe y que el Test Evaluation Summary de esta iteración se negó a hacer.
 
 ### Review Coordinator lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-#### Revision de hito LCA — Elaboracion iteracion 2
+#### Las doce acciones de cierre, en el orden en que pueden ejecutarse
 
-**Las dieciseis acciones de cierre, en el orden en que pueden ejecutarse.** El orden no es una preferencia: es el que hace que cada paso signifique algo. Ninguna toca alcance declarado, ninguna recorta ni aplaza una exigencia del stakeholder y ninguna fija un tope de gasto (CON-009). La orden vigente del stakeholder —corregir todos los hallazgos y cerrar las issues abiertas ya solucionadas— abarca las dieciseis filas y las siete Change Request abiertas.
+El orden no es una preferencia: cada paso es condición de entrada del siguiente y ninguno se puede saltar sin dejar una observación sin significado. El primer bloque se ejecuta antes de pedir la sanción porque el contrato y el plan son lo que la puerta evalúa.
 
 ```plantuml
 @startuml
-title Ciclo de vida de un hallazgo en el ledger de este hito
-
+title Cadena de cierre de los siete Major - cada paso es condicion de entrada del siguiente
 skinparam shadowing false
-skinparam stateBackgroundColor #F5F5F5
-skinparam stateBorderColor #666666
+skinparam activityBackgroundColor #F5F5F5
+skinparam activityBorderColor #666666
 skinparam noteBackgroundColor #FFFBE6
 
-[*] --> Registrado : una lente emite el hallazgo con criterio, severidad y dueno
-Registrado --> Abierto : sin objeto resolution en el ledger
-Abierto --> EnCorreccion : su dueno corrige el artefacto o el arbol
-EnCorreccion --> Verificado : el contenido persistido o el grafo lo sostiene
-EnCorreccion --> Abierto : la correccion no toca el defecto
-Verificado --> Cerrado : solo la lente que lo emitio lo cierra
-Verificado --> ReRegistrado : el defecto persiste, con la misma clave
-
-state "Rechazada con razon escrita" as Rechazada
-Abierto --> Rechazada : la consecuencia escalo y el criterio cambia
-Rechazada --> [*] : el defecto vive en la clave nueva
-
-Abierto --> Escalado : severidad Critical
-Escalado --> EnCorreccion : el stakeholder aporta la decision
-
-Cerrado --> [*]
-ReRegistrado --> Abierto
-
-note right of Cerrado
-  Un cierre exige llamada de resolucion de la lente
-  emisora. Una frase del Review Record que diga
-  resuelto no cierra nada.
-end note
-
-note bottom of Rechazada
-  F9 del Implementation Model: un criterio que cambia
-  de consecuencia no conserva su clave, de modo que
-  el mismo defecto se re-registro como F10.
-end note
-
-note bottom of Escalado
-  Cero hallazgos Critical en este hito, de modo que
-  ninguna decision quedo reservada al stakeholder.
-end note
+start
+partition "Bloque 1 - el contrato que se compila" {
+  :Design Model F4
+  frontera de INT-003 resuelta en el SAD;
+  note right
+    Primero porque es la firma contra la
+    que el Implementer escribe esta pasada
+  end note
+}
+partition "Bloque 2 - el plan antes de la sancion" {
+  :Iteration Plan F6
+  E2 reescrito sobre su resultado;
+  :Iteration Plan F4
+  CR-15 y F14 y F15 con fila;
+}
+partition "Bloque 3 - el camino del navegador" {
+  :Implementation Model F14 y CR-15
+  testigo en el fetch y prueba del manejador real;
+  note right
+    Antes que la prueba de arquitectura:
+    sin esto UC-001 mide un 400
+  end note
+  :Implementation Model F10
+  E13 y la tabla dicen lo mismo que el arbol;
+}
+partition "Bloque 4 - integracion y ejecucion" {
+  :Implementation Model F1
+  PR-1 fusionado con CI significativa y etiqueta;
+  :Use-Case Model F3
+  las 17 aristas contra el contrato ya decidido;
+}
+partition "Bloque 5 - el criterio que define la fase" {
+  :Prueba de arquitectura ejecutada
+  UC-001 UC-003 UC-009 con AC-005 medido;
+  :Solicitud de sancion
+  con el ledger cerrado;
+}
+:Veredicto del hito LCA;
+stop
 @enduml
 ```
 
-#### Bloque 1 — El contrato que se compila, antes de cualquier codigo
+#### Bloque 1 — El contrato que se compila, antes de cualquier código
 
-| # | Accion | Clave | Dueño | Que la cierra |
+| # | Acción | Clave | Dueño | Qué la cierra |
 |---|---|---|---|---|
-| 1 | Declarar `DiaPresentable` en `Portal.Contracts` sin nombrar ningun tipo de `Portal.Clockings`, cambiar las tres operaciones de lectura de `INT-002` y la propiedad y las filas de `CLS-001` a ese tipo | `Design Model#F2` | Designer | Ninguna firma de interfaz de `Portal.Contracts` nombra un tipo de dominio y ningun page model nombra un tipo fuera de `Portal.Contracts` |
-| 2 | Declarar `ElementoAfectado : string` en el diagrama de `Portal.Audit`, retirar la frase que difiere la correccion y comprobar que `CLS-029` y su columna `uuid` siguen coherentes | `Design Model#F3` | Designer | Toda clase persistida declara, por columna, el mismo tipo que su tabla |
-| 3 | Confirmar las doce aristas hoy en sospecha contra el contrato de hoy —una fila por arista de `INT-001` e `INT-002`—, repetir el contraste de las cuatro de `COMP-004` y comprobar la retirada del marcador en el grafo | `Use-Case Model#F3` | System Analyst | `model_query_traces` sobre los elementos que declaran las aristas devuelve todas sin marca de sospecha |
-| 4 | Resolver la contradiccion interna del SAD que hace la regla 1 incumplible: la fila «Donde vive cada cosa» no puede asignar a la pagina el calculo que la regla 1 le prohibe | `Implementation Model#F11` | Software Architect | Una regla cumplible y verificable sobre el page model de fichaje; ADR-008 ya fija la forma de la solucion |
+| 1 | Resolver la frontera de `INT-003` en el SAD y bajarla al Design Model en el mismo turno. La salida que menos reabre es la de ADR-008 —un tipo de presentación en `Portal.Contracts`—; las otras dos son válidas si quedan escritas y con dueño | `Design Model#F4` | Software Architect · Designer | Ninguna firma de `Portal.Contracts` nombra un tipo de `Portal.News`; `Portal.Contracts` vuelve a ser hoja y el criterio E7 es verificable sobre el grafo |
+| 2 | Reescribir E2 sobre su resultado —la rama de integración fusionada registra una ejecución de CI que ejecuta la prueba y la prueba alcanza los módulos del producto— con las tres piezas nombradas como estado y no como secuencia | `Iteration Plan#F6` | Project Manager | Un verificador aplica E2 y no puede declararlo cumplido sin que exista la fusión |
+| 3 | Dar ítem a las dos piezas que no lo tienen: el emisor OIDC de prueba y el directorio de prueba con huecos, en el tramo 3 con el Integrator como dueño | `Iteration Plan#F6` | Project Manager · Integrator | Las tres piezas del arnés que E2 nombra tienen un ítem que las produce y un dueño |
+| 4 | Añadir las tres filas que faltan a la tabla del ledger: la CR #15 con su condición de cierre, `#F14` en la misma fila porque es la misma corrección, y `#F15` en el ítem de los Minor de código. Reescribir el recuento como propiedad contada contra los dos registros al persistir | `Iteration Plan#F4` | Project Manager | Ninguna CR `priority:high` ni ninguna clave abierta queda sin fila en «Atiende», contadas contra el Review Record y la tabla «Decisions and Status» |
 
-**Por que el bloque 1 va antes que el codigo.** El contrato que se compila es el del Design Model, no el del diagrama del SAD. Quien ejecute las CR contra la firma de hoy escribe el bloque de auditoria con un `Guid` que su tabla no admite y un page model que nombra un tipo de dominio, y las dos correcciones habrian que rehacerse: es el coste que este proyecto ya ha pagado dos veces por recomponer una capa despues de la de arriba.
+#### Bloque 2 — El camino del navegador y el código
 
-#### Bloque 2 — El codigo y su prueba
-
-| # | Accion | Clave | Dueño | Que la cierra |
+| # | Acción | Clave | Dueño | Qué la cierra |
 |---|---|---|---|---|
-| 5 | Validar la audiencia del token: `ValidateAudience = true` con `ValidAudience` del cliente, prueba del caso negativo con un token de otro cliente, y corregir el comentario que hoy afirma lo que el codigo desmiente. Se ejecuta bajo CR #4 | `Implementation Model#F12` | Implementer | Un token firmado por el mismo emisor con `aud` de otro cliente no produce nivel RRHH |
-| 6 | Elegir una de las dos salidas de UC-010 y dejarla escrita —retirarlo de la entrega o corregir E13 y la tabla «Construction baselined»— de modo que plan y entrega digan lo mismo | `Implementation Model#F10` | Code Reviewer · Implementer | Un solo enunciado sobre si UC-010 existe en esta iteracion, verificado contra el arbol |
-| 7 | Probar `ClienteLdapDeAtributos` contra un directorio sustituto: el escapado de `*`, `(` y `)` en el filtro, la lista exacta de siete atributos y el atributo ausente devuelto ausente | `Implementation Model#F5` | Implementer | Tres pruebas propias del adaptador, sin red real; es donde vive R001 |
-| 8 | Ejecutar las seis CR del Implementer —#4 incluida la audiencia— y las restantes `priority:high`: #5, #6, #7, #10, #11, cada una con la condicion de cierre que su fila escribe | Siete CR del ledger | Implementer | El PR enlazado fusionado, nunca la lectura del codigo (SS-R-09) |
-| 9 | Corregir #3: el trabajo `Pruebas` falla cuando no encuentra proyecto de prueba en lugar de informar de exito | CR #3 | Integrator | Un verde de CI que signifique algo |
-| 10 | Asignar item a #10 y #11 en el plan fino, reescribir E1 sobre la tabla del Change Request y no sobre un recuento propio, y barrer las dos menciones de «cinco Change Request» | `Iteration Plan#F5` | Project Manager | Ninguna CR que la tabla enumere como abierta queda sin fila en «Atiende», y E1 se comprueba contra esa tabla |
+| 5 | Añadir `__RequestVerificationToken` al cuerpo del `fetch` de `Fichajes.cshtml`, leído del campo oculto que el `FormTagHelper` ya emite. Se ejecuta bajo la CR #15 | `Implementation Model#F14` | Implementer | El POST por `fetch` responde 200 y crea la marca |
+| 6 | Añadir la prueba que atraviesa el manejador real de la página de fichaje con y sin testigo: 200 y marca en el primero, 400 y sin marca en el segundo | `Implementation Model#F14` | Implementer | La prueba existe, corre en la CI y mide la costura que existe en producción, no el enviador sustituido |
+| 7 | Enmendar el plan sobre UC-010: bien exceptuar UC-010 de E13 con su motivo —la CR #7 toca exactamente esa operación y retirarla la dejaría sin corregir— y pasar su fila a «adelantado en Elaboration It-3», bien retirarlo de la entrega | `Implementation Model#F10` | Project Manager · Implementer | E13 y el árbol dicen lo mismo sobre si UC-010 existe en esta iteración |
 
-#### Bloque 3 — La integracion y la prueba que definen la fase
+#### Bloque 3 — La integración y la prueba que definen la fase
 
-| # | Accion | Clave | Dueño | Que la cierra |
+| # | Acción | Clave | Dueño | Qué la cierra |
 |---|---|---|---|---|
-| 11 | Llevar PR #1 a APPROVED despues de los pasos 5 a 8; fusionar en `iteration/E1` y comprobar la CI de esa rama despues de la fusion | `Implementation Model#F1` | Code Reviewer · Integrator | La rama de integracion registra una ejecucion de CI en verde, sobre un arbol que contiene el incremento |
-| 12 | Ejecutar la prueba de arquitectura con el arnes en pie: UC-001, UC-003 y UC-009 recorriendo su camino completo contra los sustitutos, y las cuatro propiedades de AC-005 medidas por separado | LCA-1 y LCA-2 | Tester · Test Manager | Un resultado en lugar de un bloqueo; SS-R-09 prohibe sustituirlo por lectura del codigo |
-| 13 | Ejercer R001, R004 y R005 con un escenario y declarar cual se retira y cual no, distinguiendo ejercido de retirado | LCA-2 | Test Manager · Test Designer | La tabla de riesgos del plan coincide con el Risk List |
-| 14 | Abrir el pull request de cierre `iteration/E1 -> main` y escribir la etiqueta de linea base | CR #12 y E8 | Integrator · Configuration Manager | La linea base existe y su pedigree consta |
-| 15 | Anotar el segundo disparo de R009 con la cita del hecho observado y barrer R008, R010, R011 y R012 | `Risk List#F4` | Project Manager | La ficha describe el hecho observado y no una evitacion en futuro |
-| 16 | Corregir los cinco Minor de lectura de documento: el cuadro de riesgo duplicado del SAD, E9 sobre la propiedad y su alcance real, el Document Control de la Vision, la razon de volatilidad de UC-002 y UC-005, la frase de edicion del Test Evaluation Summary y el mapa de siete atributos de la guia de contribucion | `Software Architecture Document#F7`, `Iteration Plan#F3`, `Vision#F1`, `Use-Case Model#F1`, `Test Evaluation Summary#F2`, `Implementation Model#F13` | Software Architect · Project Manager · System Analyst · Test Manager · Implementer | Cada uno releyendo el contenido corregido en el artefacto, no el anuncio del cambio |
+| 8 | Corregir CR #3 —el trabajo de pruebas falla cuando no encuentra proyecto de prueba en lugar de informar de éxito— y llevar PR #1 a `APPROVED`; fusionar en `iteration/E1` y registrar la CI de esa rama después de la fusión; escribir la etiqueta de línea base | `Implementation Model#F1` · CR #3 · Issue #16 | Integrator · Code Reviewer · Configuration Manager | La rama de integración registra una ejecución en verde sobre un árbol que contiene el incremento, y la etiqueta puede citarla |
+| 9 | Ejecutar la prueba de arquitectura con el arnés en pie: UC-001, UC-003 y UC-009 recorriendo su camino completo contra los sustitutos, y las cuatro propiedades de AC-005 medidas por separado | LCA-1 y LCA-2 | Tester · Test Manager | Un resultado en lugar de un bloqueo; SS-R-09 prohíbe sustituirlo por lectura del código |
+| 10 | Ejercer R001, R004 y R005 con un escenario y declarar cuál se retira y cuál no, distinguiendo ejercido de retirado | LCA-2 | Test Manager · Test Designer | La tabla de riesgos del plan coincide con el Risk List |
+| 11 | Confirmar las diecisiete aristas `Realizes` en sospecha contra el contrato ya decidido —una fila por arista, incluidas las cuatro de `ACL-007`— y comprobar la retirada del marcador en el grafo con `model_query_traces` sobre cada elemento | `Use-Case Model#F3` | System Analyst | El grafo devuelve las aristas sin marca de sospecha; no basta la tabla del documento |
+| 12 | Corregir los cinco Minor, cada uno en el turno de su dueño y releyendo el contenido persistido: el cuadro de riesgo duplicado del SAD, el bloque de siete del Change Request, la enumeración de exclusiones del Risk List, la frase de edición del Test Evaluation Summary y la clase del botón de `Correccion.cshtml` con la comprobación de que toda clase usada en un `.cshtml` exista en `portal.css` | `Software Architecture Document#F7` · `Change Request#F1` · `Risk List#F5` · `Test Evaluation Summary#F2` · `Implementation Model#F15` | Software Architect · Change Control Manager · Project Manager · Test Manager · Implementer | Cada uno con la condición que su propia clave escribe. No retienen la puerta y se ejecutan detrás de los Major |
 
-**Por que el bloque 3 va al final y no puede adelantarse.** Una prueba no se ejecuta sobre un arbol que no esta integrado, y el arbol no se integra mientras su revision este con cambios pedidos. La cadena que el hito mide —corregir, integrar, probar, etiquetar— se detuvo en el primer eslabon en It-1 y otra vez en It-2; el plan ya tiene la causa localizada: el arnes corre en paralelo a la puerta de codigo y no detras de ella.
+#### Lo que este hito no ordena, y por qué
+
+| No ordenado | Razón |
+|---|---|
+| Producir el Glossary | Su disparador §5.2 no se cumple: la reevaluación contra los tres términos con nombre propio está ejecutada y consta en el Development Case |
+| Crear la familia `BR-NNN` | Las reglas de negocio viven en la Supplementary Specification con identificador, origen, adjunción y condición verificable. Una segunda familia duplicaría reglas existentes |
+| Reabrir el alcance declarado | Cero líneas de FR, NFR, CON, AC o BG se mueven en esta iteración. Ninguna de las doce acciones toca capacidad, exclusión ni restricción |
+| Fijar un tope de gasto | CON-009 lo prohíbe al equipo. El gasto medido de It-1 e It-2 consta aceptado por el stakeholder y el remedio de la fase es otra iteración, nunca un alcance recortado |
+| Declarar retirados R001, R004 o R005 sin escenario | Es la sustitución que SS-R-09 prohíbe y que el Test Evaluation Summary se negó a hacer |
+| Tratar la cola de CON-015 como defecto del equipo | La validación la hacen Infraestructura con RRHH. Se acota en R003 con techo de 14 días y el techo no se ha consumido |
 
 #### Escalamiento
 
-| Comprobacion | Resultado | Accion |
+| Comprobación | Resultado | Acción |
 |---|---|---|
-| Hallazgo fuera de plazo | Ninguno — la iteracion acaba de cerrar y el ledger no registra vencimientos | Sin escalamiento por plazo |
-| Non-compliance de procedimiento | Ninguna — las tres lentes convocadas ejecutaron y los catorce artefactos estaban en su estado persistido | Sin escalamiento por procedimiento |
-| Hallazgo Critical | Cero | Ningun estado de escalamiento al stakeholder por esta via |
-| Patron sistemico | **Si.** Quinta aparicion de la clase «tabla derivada que deja de coincidir con su dueño cuando este cambia»: `Software Architecture Document#F7` la registra por tercera vez en el mismo cuadro, y `Iteration Plan#F5` reproduce sobre las CR la misma forma que R011 fijo sobre las claves | **Se eleva al Configuration and Change Management Board como riesgo de proceso**, con las claves nombradas. La causa es de practica y no de rol: cada tabla derivada se recompone de memoria al reescribir el documento vecino. El remedio propuesto es una comprobacion previa a persistir —toda tabla que enumere o cuente elementos de un registro ajeno se recompone contra ese registro— y no un cambio de alcance |
-| Hallazgo de seguridad | `Implementation Model#F12` — audiencia del token sin validar, sobre el canal del que sale el nivel privilegiado | Escalado en el propio ledger con prioridad de ejecucion 5, primera del bloque de codigo. No asciende a Critical porque el producto no esta desplegado y ninguna sesion real existe; asciende a primera accion de codigo porque mientras este abierto ninguna observacion sobre las rutas auditadas es interpretable |
+| Hallazgo fuera de plazo | Ninguno — la iteración acaba de cerrar y el ledger no registra vencimientos | Sin escalamiento por plazo |
+| Non-compliance de procedimiento | Ninguna — las cuatro lentes ejecutaron y los catorce artefactos estaban en su estado persistido | Sin escalamiento por procedimiento |
+| Hallazgo Critical | Cero | Ningún estado de escalamiento por esa vía; ninguna decisión queda reservada al stakeholder |
+| Hallazgo de seguridad | Ninguno abierto. `Implementation Model#F12` —audiencia del token sin validar— se cerró con verificación en el árbol: `ValidateAudience = true`, `ValidAudience` del cliente y el caso negativo ejercido | Cerrado. No se reabre |
+| Patrón sistémico | **Sí.** Sexta aparición de la clase «tabla derivada que deja de coincidir con su dueño cuando éste cambia»: `Software Architecture Document#F7`, `Change Request#F1` e `Iteration Plan#F4` son tres manifestaciones en la misma iteración | **Se eleva al Configuration and Change Management Board como riesgo de proceso**, con las claves nombradas. La causa es de práctica y no de rol, y el remedio propuesto es una comprobación previa a persistir: toda tabla que enumere o cuente elementos de un registro ajeno se recompone contra ese registro en el momento de persistir |
+| Cola humana de CON-015 | No consumida. Techo de 14 días declarado en R003, sin estimación y sin fecha proyectada; al vencer, el proceso se suspende y no se rellena con nada | Vigilancia en R003, sin escalamiento hoy |
 
-#### Efectividad del evento, y su lectura
+#### Estado de las condiciones de cierre del hito
 
-| Indicador | Valor | Lectura |
+| Condición | Estado | Evidencia |
 |---|---|---|
-| Cobertura de artefactos | 14 de 14 — 100 % | Es la condicion de entrada, no un logro: el hito no se decide sobre un subconjunto |
-| Lentes convocadas y ejecutadas | 3 de 3, mas la lente de codigo sobre el PR | Ninguna disposicion se apoya en una lente que no ejecuto |
-| Hallazgos abiertos por artefacto | Implementation Model 6, Design Model 2, Use-Case Model 2, Iteration Plan 2, Software Architecture Document 1, Risk List 1, Vision 1, Test Evaluation Summary 1 | La concentracion en el Implementation Model se sostiene: es el unico artefacto que produce codigo, y el codigo se revisa contra un diseno concreto. El Design Model con dos Major es nuevo y su causa es una sola: ADR-008 no bajo al contrato |
-| Hallazgos cerrados en la iteracion | 7 | Cinco Major del Implementation Model, uno de traza y dos Minor. Cada cierre verificado en el arbol o en el grafo por la lente que lo emitio |
-| Tendencia frente a Elaboracion It-1 | De 19 abiertos —9 Major y 10 Minor— a 16 —9 Major y 7 Minor— | Los Major no bajan y los Minor bajan en tres. No es deterioro del proceso de revision: es que el contrato del Design Model entro en crisis al cambiar ADR-008, y las dos claves Major que lo registran son nuevas. Lo que no bajo es lo que decide la fase: el estado de la integracion y de la prueba, que es el mismo que en It-1 |
-| Densidad de defectos | No calculable — se exige por pagina o por KLOC y ninguna de las dos cifras se ha medido en este hito | No se inventa |
-| Eficiencia de eliminacion de defectos | No calculable — exige defectos hallados en prueba frente a defectos hallados en revision, y la prueba no se ejecuto. Una tasa sobre cero ejecuciones es una ausencia, no un cero | No se inventa |
-| Esfuerzo de rework | No calculable — exige horas medidas, unidad que este sistema no produce | No se inventa |
-| Gasto de la iteracion | No se declara: la fase no ha cerrado y su gasto medido se registra en el Iteration Assessment cuando cierre. El desvio de It-1 —96 735 222 tokens frente a los 33 M que su plan pronostico— y el pronostico de It-2 anclado en ese actual fueron juzgados aceptables por el stakeholder en esta revision, con la cola humana reportada aparte y sin suma de relojes | No se convierte en tope: CON-009 lo prohibe al equipo |
+| Cero hallazgos Critical abiertos | Cumple | Cero en las cuatro lentes |
+| Cero hallazgos Major abiertos | **No cumple** | Siete, nombrados en el ledger con dueño y condición de cierre |
+| Todos los artefactos leídos | Cumple | 14 de 14, más el incremento por la lente de código |
+| Objetivos de la iteración alcanzados | **No cumple** | Cero escenarios de producto ejecutados; la prueba de arquitectura se declara bloqueada |
+| Código integrado en la línea base de la iteración con CI significativa | **No cumple** | PR #1 sin fusión, el flujo de pruebas de la rama conserva el `exit 0`, e Issue #16 bloquea la etiqueta |
+| Confirmación del stakeholder sobre lo revisado | Cumple | Stakeholder confirmation: CONFIRMED — el plan de la iteración queda aceptado |
+| Sanción del stakeholder para avanzar | **No cumple** | Stakeholder sanction: REFUSED — la fase no avanza a Construction |
 
 ### Code Reviewer lens
 <!-- review: Elaboration I3 -->
