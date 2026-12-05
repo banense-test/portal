@@ -1995,14 +1995,89 @@ No es un hallazgo documental ni un recuento. Es que la prueba de arquitectura se
 **Requiere iteracion: si.** La fase necesita una iteracion que el roadmap no tenia planificada. El remedio a un hito que no cierra es otra iteracion, nunca alcance recortado ni un hito declarado cerrado sin la prueba.
 
 ### Code Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-**PR #1 — cambios solicitados.** Terminado con veredicto terminal: `scm_request_changes_on_pull_request(1)` devolvió la revisión `6187362713`. El pull request no queda sin disposición y el Integrator no puede fusionarlo en este estado.
+**Disposición de esta lente: `REQUEST_CHANGES` sobre PR #1.** La revisión 6201777391 consta en el SCM y el PR queda con decisión terminal. Cero Critical, dos Major y un Minor propios; cuatro claves anteriores cerradas en la misma pasada.
 
-**Lo que esta lente sostiene como veredicto de gate.** El árbol entregado no entra en `iteration/E1` todavía, y no por su calidad general sino por un defecto concreto: la comprobación de audiencia del token está desactivada y el nivel de permiso de RRHH se deriva del claim de grupos de ese token. Mientras eso siga así, ninguna afirmación sobre las rutas privilegiadas del portal es verificable, porque el nivel se alcanza con un token emitido por el mismo emisor para otro cliente del realm. Es la misma razón por la que CR #4 bloqueó la entrega anterior por la cabecera: el vector cambió de sitio y no desapareció.
+```plantuml
+@startuml
+title PR #1 - módulos tocados por la entrega, con la anotación de la revisión
+skinparam componentBackgroundColor #F7F9FB
+skinparam shadowing false
+skinparam noteBackgroundColor #FFFBE6
 
-**Lo que el árbol sí tiene, y merece decirse porque cambia el punto de partida de la iteración siguiente.** Siete de los nueve hallazgos anteriores están cerrados contra el contenido, y no son cosmética: el grafo de módulos se alineó con la vista de implementación y `Portal.Contracts` volvió a ser hoja; la capa visual implementa el diseño obligatorio con sus tokens literales y las cuatro propiedades de SS-U-15; el proveedor de identidad de sustitución no se corrigió, se retiró, que es la respuesta correcta; la configuración dejó de tener literales y el arranque falla antes de construir cuando falta un valor; y la cobertura de prueba pasó de tres clases de producción sin ejercer a una sola, con caja negra y caja blanca sobre las cuatro propiedades de AC-005. Ese trabajo es Evolutionary y sostiene Construction.
+package "src/" {
+  [Portal.Contracts] as CON
+  [Portal.Persistence] as PER
+  [Portal.Audit] as AUD
+  [Portal.Clockings] as CLO
+  [Portal.Directory] as DIR
+  [Portal.Identity] as IDE
+  [Portal.News] as NEW
+  [Portal.Web] as WEB
+}
 
-**Lo que este veredicto no dice.** No dice que el incremento de la fase esté probado: eso es del Tester y del Test Evaluation Summary, y esta revisión no lo sustituye. No dice que el ledger del hito esté cerrado: los hallazgos de las otras tres lentes siguen con su dueño y su clave. Y no dice que el LCA se haya alcanzado: ningún artefacto de este proyecto lo declara, y esta revisión no lo declara tampoco.
+package "tests/" {
+  [Portal.Tests] as TST
+}
 
-**Condición de la siguiente pasada, y es acotada.** Cuatro remediaciones, todas dentro del alcance declarado y ninguna de ellas una decisión del stakeholder: comprobar la audiencia del token y probarlo con un token de otro cliente; resolver en el SAD la contradicción que hace la regla 1 incumplible en el page model de fichaje; elegir una de las dos salidas de UC-010 y dejarla escrita; y probar el adaptador LDAP o sus dos funciones puras. Cuando las cuatro estén, esta lente vuelve a revisar el pull request y su disposición puede ser aprobado.
+CON <-- PER
+CON <-- AUD
+CON <-- CLO
+CON <-- DIR
+CON <-- IDE
+CON <-- NEW
+CON <-- WEB
+PER <-- AUD
+PER <-- CLO
+PER <-- DIR
+PER <-- IDE
+PER <-- NEW
+PER <-- WEB
+WEB ..> AUD : composición en Program.cs
+WEB ..> CLO : composición en Program.cs
+WEB ..> DIR : composición en Program.cs
+WEB ..> IDE : composición en Program.cs
+WEB ..> NEW : composición en Program.cs
+
+TST ..> WEB : referencia de proyecto
+TST ..> CON
+TST ..> DIR
+TST ..> IDE
+
+note right of WEB
+  F14 — la ruta de la pulsación
+  sella instante y clave y hace POST
+  por fetch sin el testigo de
+  antifalsificación: 400 y bucle de
+  reintento. La costura probada
+  (IEnviadorDeFichaje) no es la que
+  existe en producción.
+end note
+
+note left of DIR
+  F5 CERRADO — FiltroLdap y
+  MapeoDeEntradas separados del
+  protocolo para poder ejercerse
+  contra un diccionario.
+end note
+
+note bottom of IDE
+  F12 CERRADO — audiencia validada
+  contra el ClientId del portal.
+end note
+
+note top of CON
+  F11 CERRADO — DiaPresentable
+  entrega el día rendido: la regla 1
+  del SAD deja de tener excepciones
+  fuera de Program.cs.
+end note
+@enduml
+```
+
+**Qué sostiene la entrega.** El grafo de módulos implementa la vista de implementación: `Portal.Contracts` es hoja y las cinco fronteras de persistencia viven en `Portal.Persistence`, sin el ciclo que F1 cerró; la composición está confinada a `Program.cs` como excepción declarada en el SAD y en la guía; los siete módulos, las tres migraciones y el arnés de prueba caen dentro del árbol que el build compila. El mecanismo de identidad valida emisor, audiencia, caducidad y firma, y el nivel de permiso no se resuelve desde nada que el cliente escriba. El contrato entrega el día rendido y la capa visual no calcula un dato de dominio. Las dos formas de auditoría se distinguen por tipo y no por columnas anulables, y la marca del empleado no escribe rastro.
+
+**Por qué no es `APPROVED`.** F14 impide que el incremento que la fase tiene que demostrar se demuestre: la pulsación no llega al servidor desde el navegador y la página lo interpreta como un corte de red. F10 no es un defecto de la entrega sino de la frontera que la declara, y su corrección es de contenido del plan. Ninguna de las dos exige una decisión de arquitectura nueva, un cambio de alcance ni una línea de un requisito declarado.
+
+**Efecto sobre el hito.** Esta lente no declara alcanzado el LCA ni cerrada la iteración. Con dos Major abiertos, el hito no está en condiciones de someterse a sanción; ejecutadas las seis acciones de §«Resolutions and Actions», PR #1 se puede aprobar y el resto de la cadena —fusión con CI registrada, prueba ejecutada, etiqueta— queda expedita.
