@@ -31,7 +31,7 @@
 
 - **Revisión:** hito de Arquitectura del Ciclo de Vida (LCA), Elaboración iteración 2
 - **Veredicto de esta lente:** **No-Go** — el criterio que define la fase no se cumple
-- **SanciÃ³n del stakeholder:** **REFUSED** — la fase no avanza a Construction
+- **Sanción del stakeholder:** **REFUSED** — la fase no avanza a Construction
 - **Criterios de LCA:** 2 no cumplidos, 1 pendiente de la cola humana, 3 sostenidos
 - **Defectos abiertos:** 0 Critical · 6 Major · 5 Minor
 
