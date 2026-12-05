@@ -1182,6 +1182,130 @@ end note
 @enduml
 ```
 
+### Review Coordinator lens
+<!-- review: Elaboration I2 -->
+
+#### Revision de hito LCA — Elaboracion iteracion 2
+
+**Ledger consolidado: dieciseis hallazgos abiertos, nueve Major y siete Minor, ninguno Critical.** Cada fila se copia del registro del artefacto con la clave que su lente le dio; ninguno se renumera y none se registra dos veces.
+
+```plantuml
+@startuml
+title Ledger consolidado del hito LCA - dieciseis hallazgos abiertos por artefacto y lente, ninguno Critical
+
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #F5F5F5
+skinparam noteBackgroundColor #FFFBE6
+
+package "Major abiertos - 9, retienen la puerta" {
+  class "Use-Case Model - F3\nReviewer\ndoce aristas Realizes en sospecha" as M1
+  class "Design Model - F2\nReviewer\nINT-002 sin el contrato de ADR-008" as M2
+  class "Design Model - F3\nReviewer\nCLS-028 Guid frente a varchar 128" as M3
+  class "Iteration Plan - F5\nManagement Reviewer\ndos CR de prioridad alta sin item" as M4
+  class "Implementation Model - F1\nReviewer\nincremento sin integrar ni probar" as M5
+  class "Implementation Model - F5\nCode Reviewer\nadaptador LDAP sin prueba" as M6
+  class "Implementation Model - F10\nCode Reviewer\nUC-010 frente al criterio E13" as M7
+  class "Implementation Model - F11\nCode Reviewer\nregla 1 del SAD incumplible" as M8
+  class "Implementation Model - F12\nCode Reviewer\naudiencia del token sin validar" as M9
+}
+
+package "Minor abiertos - 7, no retienen" {
+  class "Use-Case Model - F1\nBusiness Reviewer\nrazon de volatilidad" as m1
+  class "Software Architecture Document - F7\nReviewer\ncuadro de riesgo duplicado" as m2
+  class "Iteration Plan - F3\nReviewer\nE9 nombra tres de doce" as m3
+  class "Risk List - F4\nManagement Reviewer\nR009 sin el segundo disparo" as m4
+  class "Vision - F1\nReviewer\ncontrol de version atrasado" as m5
+  class "Test Evaluation Summary - F2\nReviewer\nrelato de su propia edicion" as m6
+  class "Implementation Model - F13\nCode Reviewer\nmapa de siete atributos" as m7
+}
+
+class "Critical abiertos - 0" as C {
+  decision_reservada_al_stakeholder : ninguna
+  consecuencia : no hay estado de escalamiento Critical
+}
+
+class "Condiciones del cierre" as G {
+  critical_abiertos : cumple
+  major_abiertos : NO cumple
+  artefactos_leidos : cumple, catorce de catorce
+  objetivos_de_la_iteracion : NO cumple
+  confirmacion_stakeholder : CONFIRMED
+  sancion_stakeholder : REFUSED
+  codigo_integrado_con_CI_verde : NO cumple
+}
+
+M1 --> G
+M2 --> G
+M3 --> G
+M4 --> G
+M5 --> G
+M6 --> G
+M7 --> G
+M8 --> G
+M9 --> G
+C --> G : descarta un unico estado del veredicto
+
+note right of G
+  Cuatro condiciones fallan, y la sancion del
+  stakeholder ya consta negada. Cada una basta
+  por si sola para descartar el estado de
+  alcance completo.
+end note
+
+note bottom of C
+  El recuento se hace por fila del ledger y lente,
+  que es como el ledger numera, y no de memoria.
+end note
+@enduml
+```
+
+#### Hallazgos Major — retienen la puerta
+
+| Clave | Lente | Criterio | Defecto | Dueño |
+|---|---|---|---|---|
+| `Use-Case Model#F3` | Reviewer | `trace-gap` | Doce aristas `Realizes` en sospecha tras ADR-008: las cuatro de `COMP-004`, la de `INT-001` y las tres de `INT-002`. La seccion de confirmacion del documento solo contrasta las aristas de subsistema | System Analyst |
+| `Design Model#F2` | Reviewer | `consumed-defect` | El contrato de `INT-002` es el anterior a ADR-008: declara `DiaDeFichaje` de `Portal.Clockings` donde ADR-008 fija un tipo de `Portal.Contracts`, y `CLS-001` nombra el tipo de dominio desde el page model | Designer |
+| `Design Model#F3` | Reviewer | `consumed-defect` | `CLS-028.ElementoAfectado : Guid` frente a `elemento_afectado : varchar(128) NOT NULL` en su propia vista de datos, sin conversion posible y con la cuarta ruta auditada nombrando un identificador de AD | Designer |
+| `Iteration Plan#F5` | Management Reviewer | `consumed-defect` | El plan fino cuenta cinco Change Request y E1 cierra el universo sobre esa cifra, mientras el ledger tiene siete abiertas; #10 y #11 son `priority:high`, tienen dueno y no tienen fila que las atienda | Project Manager |
+| `Implementation Model#F1` | Reviewer | `exit-criterion-unmet` | El incremento no esta integrado en ninguna rama que se construya ni se pruebe: PR #1 en CHANGES_REQUESTED, `iteration/E1` sin fusion y sin ejecucion de CI, y el verde que se informa es el de `main` sobre un arbol sin el incremento | Integrator |
+| `Implementation Model#F5` | Code Reviewer | `untested-delivery` | El adaptador LDAP no tiene prueba propia y es donde vive R001: el filtro escapado, la lista de siete atributos del `SearchRequest` y el atributo ausente devuelto ausente no se ejercen | Implementer |
+| `Implementation Model#F10` | Code Reviewer | `design-divergence` | UC-010 se entrega implementado y el criterio E13 del plan lo declara prohibido; el codigo es correcto y esta en alcance, y la frontera entre plan y entrega se contradice | Code Reviewer · Implementer |
+| `Implementation Model#F11` | Code Reviewer | `design-divergence` | El page model de fichaje nombra dos tipos de `Portal.Clockings`, y la regla 1 del SAD lo prohibe mientras su fila «Donde vive cada cosa» le asigna el calculo: una regla que el codigo natural incumple siempre | Software Architect |
+| `Implementation Model#F12` | Code Reviewer | `design-divergence` | `ValidateAudience = false` desactiva la comprobacion de audiencia del token mientras el comentario de clase afirma que se valida: un token emitido para otro cliente del realm eleva el nivel de RRHH | Implementer |
+
+#### Hallazgos Minor — no retienen la puerta, se corrigen en el turno siguiente de su dueño
+
+| Clave | Lente | Criterio | Defecto | Dueño |
+|---|---|---|---|---|
+| `Use-Case Model#F1` | Business Reviewer | `contained-defect` | UC-002 y UC-005 justifican su volatilidad con una ampliacion del catalogo que SS-F-09 niega | System Analyst |
+| `Software Architecture Document#F7` | Reviewer | `contained-defect` | Dos versiones consecutivas del cuadro de riesgo: una describe ocho vigentes y otra diez, y la primera cita un total que el registro no tiene | Software Architect |
+| `Iteration Plan#F3` | Reviewer | `contained-defect` | E9 y el item 7 acotan la correccion de traza a tres elementos donde el hecho alcanza doce, de modo que el criterio puede declararse cumplido con doce aristas en sospecha | Project Manager |
+| `Risk List#F4` | Management Reviewer | `contained-defect` | La ficha de R009 registra el disparo de It-1 y describe la evitacion de It-2 en futuro, sin anotar que la misma senal se ha vuelto a cumplir | Project Manager |
+| `Vision#F1` | Reviewer | `contained-defect` | El Document Control describe Elaboracion iteracion 1 y cita el hito LCO | System Analyst |
+| `Test Evaluation Summary#F2` | Reviewer | `contained-defect` | Persiste el relato de su propia edicion: «Las otras catorce filas se sostienen sin cambio» compara con la version anterior del documento en vez de afirmar el contraste contra el baseline de hoy | Test Manager |
+| `Implementation Model#F13` | Code Reviewer | `contained-defect` | La tabla de la guia de contribucion enumera cinco atributos de AD donde el codigo exige siete, y quien la siga deja el portal sin arrancar | Implementer |
+
+#### Conflictos entre lentes: cinco, los cinco arbitrados, ninguno vivo
+
+| Conflicto | Lentes | Arbitraje |
+|---|---|---|
+| `Implementation Model#F1` consta con dos criterios distintos | Reviewer y Code Reviewer | No hay conflicto de juicio. El del Reviewer es el estado de la integracion —sin fusion y sin CI— y las cinco claves del Code Reviewer son divergencias del arbol contra el SAD y contra el diseno. Son defectos independientes y ninguna compensa a la otra: alinear el grafo no integra el arbol, e integrar el arbol no cierra `F12` |
+| Que va primero: `Implementation Model#F12` o la ejecucion de las CR de codigo | Reviewer, Management Reviewer y Code Reviewer | Las tres lentes coinciden y la razon es la misma desde tres angulos: mientras la audiencia del token no se valide, ninguna observacion sobre las cinco rutas auditadas de NFR-003 significa nada, porque el nivel RRHH se alcanza con un token de otro cliente. Se arbitra `F12` primero, sin cambios |
+| Que va primero: el contrato del Design Model o la ejecucion de las CR | Reviewer y Management Reviewer | Ambas coinciden en el contrato primero, y la razon es que el contrato que se compila es el del Design Model: ejecutar las CR contra la firma de hoy obliga a rehacer `Portal.Audit` y el page model. Se arbitra en ese orden |
+| `Use-Case Model#F3` frente a `Design Model#F2`: cual es la causa | Reviewer, ambas claves de la misma lente | No hay conflicto entre lentes; son dos caras del mismo defecto y se ordenan por dependencia: sin el contrato bajado al Design Model no hay nada que contrastar, de modo que `Design Model#F2` precede a `Use-Case Model#F3` y ninguna se cierra por la otra |
+| Quien posee el defecto de la regla 1 incumplible | Code Reviewer y Reviewer | Ambas coinciden y la particion se respeta: el Code Reviewer lo registra como `Implementation Model#F11` y el Reviewer lo trata como evidencia de `Implementation Model#F1`. Un solo defecto, una sola clave, y su dueno es el Software Architect porque la contradiccion esta en el SAD y no en el codigo |
+
+#### Duplicados descartados antes de consolidar
+
+| Caso | Razon por la que no se cuenta dos veces |
+|---|---|
+| `Implementation Model#F9` | Rechazada por su lente con la razon escrita: su consecuencia escalo de contenida a consumida y el mismo defecto vive ahora en `F10`. Contarla seria contar el mismo defecto dos veces |
+| `Test Evaluation Summary#F1` | Cerrada; su sucesora `F2` recoge lo que queda del defecto con clave propia |
+| `Implementation Model#F6` a `#F9` | Cerradas y verificadas contra el arbol, no contra el texto del cierre |
+| Los cinco candidatos que la lente de negocio examino y no son defecto | Constan en su bloque con la razon escrita; no son hallazgos y no entran al ledger |
+| `Use-Case Model#F1` de la lente de negocio frente a `#F3` de la tecnica | Objetos distintos —una columna de volatilidad frente a doce aristas de traza— sobre el mismo artefacto, con dueno distinto por clave |
+
 ## Resolutions and Actions
 ### Reviewer lens
 <!-- review: Elaboration I2 -->
