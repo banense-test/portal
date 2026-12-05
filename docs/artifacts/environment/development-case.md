@@ -250,71 +250,16 @@ Esta sección no reproduce esa tabla. Dos tablas del mismo conjunto se desincron
 ## Optional Artifact Triggers
 Evaluación de las seis condiciones de §5.2 contra los hechos de este proyecto, **reevaluadas al abrir Elaboración iteración 3**. El conjunto registrado para esta iteración es **vacío**: los seis quedan `[OMITTED — disparador no cumplido]`.
 
-Esta reevaluación se hizo contra los **artefactos persistidos**, no contra la tabla de la iteración anterior. El registro de riesgos tiene hoy **doce** —diez vigentes y dos retirados, `R006` y `R007`— y el disparador del Architectural Proof-of-Concept se recomprobó contra esos doce leídos del registro y no contra los diez que esta tabla nombraba. El recuento de entidades del disparador de Data Model se releyó de la tabla de traza del Design Model persistido.
+Esta reevaluación se hizo contra los **artefactos persistidos**, no contra la tabla de la iteración anterior. El registro de riesgos tiene hoy **doce** —diez vigentes y dos retirados, `R006` y `R007`— y el disparador del Architectural Proof-of-Concept se recomprobó contra esos doce leídos del registro. El recuento de entidades del disparador de Data Model se releyó de la tabla de traza del Design Model persistido.
 
 | OPTIONAL | Condición §5.2 | Evaluación contra los hechos del proyecto | ¿Disparado? |
 |---|---|---|---|
 | Glossary | Vocabulario especialista que exija definiciones validadas por el stakeholder | **Comprobado otra vez contra el alcance, término por término.** Los tres términos con nombre propio que el compromiso de apertura obligaba a mirar siguen fijados por el alcance declarado, cada uno con su valor cerrado, y ninguno exige una ronda de validación de vocabulario: la **categoría del trabajador** con sus cuatro valores y la posibilidad de quedar vacía (FR-010); la **noticia destacada** como bandera manual que puede no existir (FR-005, FR-008), con su unicidad garantizada en el esquema por `ADR-006`; y los **estados del día de fichaje** (FR-001, FR-003), que el Design Model deriva de las marcas y no guarda aparte. Un Glossary aquí repetiría definiciones que ya existen con su origen citado. | No |
-| Architectural Proof-of-Concept | Fase Elaboration **y** algún riesgo técnico del Risk List que exija validación empírica | **La condición de fase se cumple; la de riesgo no, y se comprobó contra los doce riesgos del registro.** Ninguno de los doce exige un prototipo desechable. Los seis Significant aceptados —`R001`, `R003`, `R004`, `R005`— y los dos que el equipo evita pero siguen vigentes —`R009`, `R011`— se cierran por otra vía: `R009` se cierra levantando las piezas del arnés y **ejecutándolas sobre la rama fusionada**, que es infraestructura de prueba que el plan ya ejecuta —hoy `tests/Portal.Tests` con once ficheros de prueba y `tests/Portal.Harness` existen en el árbol de la rama de trabajo—, y no un mecanismo que se construya para averiguar algo y se tire. `R010` se cierra con la comprobación previa a persistir que este documento fija, que cuesta abrir el registro que la tabla resume. Un PoC no retiraría la causa de ninguno de los doce. | No |
+| Architectural Proof-of-Concept | Fase Elaboration **y** algún riesgo técnico del Risk List que exija validación empírica | **La condición de fase se cumple; la de riesgo no, y se comprobó contra los doce riesgos del registro.** Ninguno de los doce exige un prototipo desechable. Los cuatro Significant que el stakeholder acepta —`R001`, `R003`, `R004`, `R005`— y los dos que el equipo evita y siguen vigentes —`R009`, `R011`— se tratan por otra vía: `R009` se cierra levantando las piezas del arnés y **ejecutándolas sobre la rama fusionada**, que es infraestructura de prueba que el plan ya ejecuta y no un mecanismo que se construya para averiguar algo y se tire; `R010` se cierra con la comprobación previa a persistir que este documento fija, que cuesta abrir el registro que la tabla resume. Un PoC no retiraría la causa de ninguno de los doce. | No |
 | Data Model | Sistema centrado en datos, **o** más de 10 entidades, **o** migración en alcance | **Recontado en esta iteración sobre la tabla de traza del Design Model persistido, que es lo que el compromiso de la iteración anterior exigía.** De las clases de entidad que el documento declara, **cinco se persisten** —`ACL-012`, `ACL-016`, `ACL-020`, `ACL-021` y `ACL-022`— y `CLS-030` deriva exactamente de esas cinco y de ninguna otra, que es el mapeo que lo confirma; las demás se componen o se proyectan en tiempo de lectura. Cinco no supera el umbral de diez; el sistema no es centrado en datos —son tres áreas funcionales con su rastro de auditoría— y no hay migración (CON-018). Convertir cualquiera de las proyectadas en tabla crearía el proceso de sincronización que CON-012 excluye. | No |
-| Deployment Model | Fase Elaboration **y** topología distribuida o multi-nodo, **o** multi-entorno no trivial | **La condición de fase se cumple; la de topología no.** El Software Architecture Document declara la vista de despliegue completa: los nodos y quién los opera, qué se despliega en cada uno desde este proyecto y qué no, los siete valores de configuración con quién pone el valor real, y los prerrequisitos con la decisión que los fija. Un **único entorno en ejecución**: sin balanceador, sin clúster, sin réplica y sin preproducción con topología distinta. Un segundo documento repetiría ese diagrama y esas tablas, y divergiría en cuanto uno de los dos cambiara. | No |
+| Deployment Model | Fase Elaboration **y** topología distribuida o multi-nodo, **o** multi-entorno no trivial | **La condición de fase se cumple; la de topología no.** El Software Architecture Document declara la vista de despliegue completa: los nodos y quién los opera, qué se despliega en cada uno desde este proyecto y qué no, las claves de configuración con quién pone el valor real, y los prerrequisitos con la decisión que los fija. Un **único entorno en ejecución**: sin balanceador, sin clúster, sin réplica y sin preproducción con topología distinta. Un segundo documento repetiría ese diagrama y esas tablas, y divergiría en cuanto uno de los dos cambiara. | No |
 | User-Interface Prototype | UX crítica, **o** complejidad de UI que exija validación del stakeholder antes de implementar | La capa visual y su estructura están fijadas por un diseño a medida con autoridad (CON-019), y la única pregunta de alcance visual que quedaba está resuelta por el stakeholder: las cuatro propiedades de accesibilidad de `SS-U-15`, sin nivel de conformidad formal. No queda nada que un prototipo tuviera que validar. Ningún riesgo declarado es de UI: `R008` es de traza y `R002` es de adopción. | No |
 | Test Plan | Entrega formal, auditoría regulatoria o reporte contractual de pruebas | NFR-003 exige trazabilidad de auditoría de las **acciones del portal**, no del proceso de prueba. No hay entrega formal, contrato de pruebas ni auditoría regulatoria. El Iteration Plan fija el alcance de prueba de cada iteración y el Test Evaluation Summary —CORE— informa el resultado en lugar de un plan. Un Test Plan aquí duplicaría a los dos. | No |
-
-### Cómo se reevalúa, y qué queda comprometido para la siguiente iteración
-
-La reevaluación es una actividad de cada iteración, no una lectura de esta tabla: un Change Request puede hacer que una condición pase a cumplirse, y entonces el artefacto se produce. El registro —no la prosa de este documento— es lo que leen los roles que generan OPTIONAL.
-
-```plantuml
-@startuml
-title Reevaluacion de los seis disparadores OPTIONAL al abrir cada iteracion (Environment)
-
-skinparam ActivityBackgroundColor #F5F5F5
-skinparam ActivityDiamondBackgroundColor #FDF6E3
-skinparam noteBackgroundColor #FFFBE6
-
-start
-:Leer los hechos de la iteracion:\nalcance declarado, Risk List, Design Model, fase abierta;
-partition "Condicion independiente de la fase" {
-  :Evaluar Glossary, Data Model,\nUser-Interface Prototype y Test Plan\ncontra el hecho que los dispara;
-  note right
-    El recuento de entidades del disparador
-    de Data Model se lee de la tabla de traza
-    del Design Model persistido, no de esta tabla.
-  end note
-}
-partition "Condicion que exige Elaboration" {
-  if (la fase abierta es Elaboration\no posterior) then (si)
-    :Evaluar Architectural Proof-of-Concept\ncontra los riesgos del Risk List leidos
-    del registro, hoy doce —diez vigentes
-    y dos retirados— y no diez;
-    :Evaluar Deployment Model\ncontra la topologia declarada;
-  else (no)
-    :No puede cumplirse: la condicion de fase falla;
-  endif
-}
-if (alguna condicion se cumple hoy) then (si)
-  :Marcarlo como disparado y registrarlo\n(record_optional_artifact_triggers);
-  :El rol generador lo produce\ncuando alcanza la etapa que lo escribe;
-else (no)
-  :Registrar el conjunto vacio;\nlos seis quedan [OMITTED — disparador no cumplido];
-endif
-stop
-
-note right
-  El registro, no la prosa de este documento,
-  es lo que leen los roles que generan OPTIONAL.
-  Un Change Request puede hacer que una condicion
-  pase a cumplirse: por eso se vuelve a registrar
-  en cada iteracion. Y el conjunto que alimenta la
-  condicion se lee de su registro, no de esta tabla.
-end note
-@enduml
-```
-
-**El compromiso de la iteración anterior está cumplido, y esto es lo que devolvió.** La iteración 2 quedó comprometida a recontar el disparador de **Data Model** sobre la tabla de traza persistida del Design Model, y no a confirmarlo leyendo esta tabla. El recuento se hizo: **cinco clases de entidad persistidas**, las cinco con su `CLS-NNN` de detalle y las cinco solas en el origen de `CLS-030`. El disparador sigue sin cumplirse y la cifra queda escrita aquí para que la próxima iteración la recompruebe contra el documento y no contra esta línea.
-
-**Lo que queda comprometido para la siguiente iteración.** El disparador de **Data Model** sigue siendo el único que puede cambiar de veredicto sin que cambie el alcance declarado, porque su condición cuantitativa depende de un documento que sigue creciendo. Al abrir la próxima iteración se recontará sobre su tabla de traza persistida y **no se confirmará como no cumplido leyendo esta tabla**; si el recuento supera diez, el artefacto se produce con su dueño de la línea base. El del **Architectural Proof-of-Concept** no queda comprometido a recomposición: sus dos mitades están fijadas —la fase está abierta y el registro declara la modalidad de retiro de sus doce riesgos— y sólo un riesgo nuevo que exija validación empírica podría moverlo.
 
 ## Roles and Ownership
 El roster de 26 roles y la propiedad de cada CORE son los de la línea base. Deltas de este proyecto:
