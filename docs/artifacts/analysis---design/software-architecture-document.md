@@ -8,16 +8,28 @@
 ## Architectural Representation
 | Vista 4+1 | Qué fija esta iteración | Diagrama | Estado |
 |---|---|---|---|
-| Lógica | Seis subsistemas, cada uno encapsulando un área de cambio, las cinco interfaces con sus operaciones y las dos dependencias externas | Diagrama de componentes | Dibujada |
+| Lógica | Seis subsistemas, cada uno encapsulando un área de cambio, las cinco interfaces con sus operaciones, las dos dependencias externas y las cinco reglas de dependencia entre subsistemas (L1 a L5) | Diagrama de componentes | Dibujada |
 | De proceso | El único elemento asíncrono del portal y el único estado de cliente; la concurrencia que el esquema arbitra y la que no existe | Diagrama de actividad | Dibujada |
 | De despliegue | Parque interno de Windows Server, los dos sistemas externos dentro de la red, HTTPS con certificado de la CA corporativa, y los valores de configuración `Ldap:*` y `Oidc:*` | Diagrama de despliegue | Dibujada |
 | De casos de uso | Cuatro escenarios arquitectónicamente significativos atravesando los subsistemas: UC-001, UC-003, UC-005 y UC-009 | Cuatro diagramas de secuencia | Dibujada |
-| De implementación | Ocho módulos de una solución, la dirección de las dependencias y las seis reglas que una revisión de código comprueba | Diagrama de componentes | Dibujada |
+| De implementación | Ocho módulos de una solución, la dirección única de las dependencias, las seis reglas que una revisión de código comprueba (R1 a R6) y el reparto de responsabilidad entre la página y el subsistema | Diagrama de componentes | Dibujada |
 | De datos | Las cuatro cosas que el portal persiste, las dos formas de auditoría como tipos distintos y las dos restricciones de unicidad | Diagrama de clases | Dibujada |
+
+### Las dos familias de reglas, y por qué se citan con prefijo
+
+Este documento declara reglas en dos niveles distintos, y cada familia lleva su prefijo. **Una referencia a «la regla N» sin prefijo es ambigua entre las dos y por eso no se usa.**
+
+| Familia | Prefijo | Qué gobierna | Dónde consta |
+|---|---|---|---|
+| Reglas entre subsistemas | **L1 a L5** | Las relaciones entre los seis subsistemas de la vista lógica: quién conoce a quién, quién habla con los sistemas externos y quién abre la persistencia | Vista lógica, «Reglas de dependencia» |
+| Reglas entre módulos y ficheros | **R1 a R6** | Lo que un fichero de la solución puede nombrar y lo que un `.csproj` puede referenciar: es lo que una revisión de código comprueba | Vista de implementación, «Las seis reglas de dependencia» |
+
+Las dos familias no se contradicen porque no hablan del mismo objeto: L1 dice que ningún subsistema depende de COMP-001, y R1 dice qué ficheros de `Portal.Web` pueden nombrar tipos de otros módulos. La propiedad que las une es ADR-008: lo que la capa visual necesita del dominio le llega resuelto por el contrato, de modo que R1 es cumplible sin eximir a la capa visual y L1 se sostiene sin excepción.
 
 Los dos diagramas que cruzan vistas y por eso no se asignan a una sola: el de **frontera de transacción y exclusión mutua** está en «Architectural Goals and Constraints», junto a los mecanismos de diseño, porque describe cómo se comporta el mecanismo de persistencia y no una vista del sistema; y el de **escrituras por ruta** está en «Size and Performance», porque su propósito es dimensionar la ruta con umbral de un segundo.
 
 Vistas que el alcance no pide y por qué: no se dibuja vista de estado del dominio —los estados que un actor ve son de pantalla y viven en el Design Model, que es donde el User Interface Designer ya los publicó—; no se dibuja diagrama de tiempo real, porque no hay plazo duro en el alcance y el único techo temporal de 5 minutos es una política de cliente, no un requisito de tiempo real.
+
 ## Architectural Goals and Constraints
 Esta sección fija lo que la arquitectura no puede negociar: las consecuencias estructurales de cada objetivo y restricción declarados, las versiones ancladas, las ocho decisiones que gobiernan el resto del diseño, los mecanismos resueltos a capacidad, propiedad y paquete, el dictamen sobre CR #4 y el estado de los doce riesgos del registro (R001 a R012): diez vigentes y dos retirados. Lo que aquí queda fijado, un rol posterior no lo cambia sin reabrir la arquitectura.
 
