@@ -6,10 +6,13 @@
 |---|---|
 | Fase | Inception |
 | Iteración | 1 (Ciclo 1) |
-| Estado | Revisión de hito emitida — el hito LCO no puede cerrarse mientras el hallazgo Crítico esté sin respuesta |
+| Estado | Revisión de hito emitida — el hito LCO no puede cerrarse mientras los cuatro hallazgos Major y el Crítico de esta lente sigan abiertos |
 | Hito objetivo | Lifecycle Objectives (LCO) |
 | Lente | Reviewer — revisión técnica (base genérica: Requirements, Design y Architecture Reviewer) |
 | Alcance revisado | 8 artefactos de la iteración + estado SCM |
+
+Todas las preguntas al stakeholder derivadas de esta revisión están respondidas. Lo que queda abierto es trabajo del
+equipo, no decisiones pendientes.
 
 ## Review Scope and Criteria
 ### Reviewer lens
