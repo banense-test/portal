@@ -277,7 +277,6 @@ Los seis campos del directorio no viven en la base de datos: se leen de AD por L
 Escala declarada: 200 empleados en 3 oficinas, pico esperado en los cambios de jornada. Objetivos declarados únicamente: carga de página menor de 3 s medida como la vive el empleado, incluido el script de la página de fichaje (NFR-001); respuesta del fichaje menor de 1 s (NFR-001); búsqueda en directorio bajo 10 s (AC-003). Sin objetivos de throughput declarados no se fabrican otros. La página es Razor server-side con script mínimo por página (CON-018): la vía natural para el umbral de 3 s; la verificación empírica corresponde a la cobertura de Test de Elaboration.
 
 ## Quality
-
 | Atributo | Táctica arquitectónica en este esbozo | Refinamiento |
 |---|---|---|
 | Disponibilidad (NFR-002) | L-V 7:00-19:00, tolerancia a fallos dentro de la red: topología de 2 nodos gestionados + identidad operada, operación y parcheo de Infraestructura (CON-003, CON-028), backups confirmados (CON-031); no 24/7 | análisis de fallos y de concurrencia en la Vista de Proceso de Elaboration |
@@ -285,6 +284,20 @@ Escala declarada: 200 empleados en 3 oficinas, pico esperado en los cambios de j
 | Seguridad | autenticación OIDC delegada en Keycloak (CON-020); dos niveles por grupos de AD evaluados en servidor (CON-026); credenciales solo en configuración (CON-027); exposición solo intranet (CON-024) | contratos API detallados en Elaboration |
 | Usabilidad | la capa visual la fija el diseño a medida obligatorio (CON-030) — la arquitectura lo preserva sin decisiones de UI | implementación fiel en Construction |
 | Soportabilidad | parche flotante de PostgreSQL 18 (CON-019); pruebas contra sustitutos (CON-027); lectura directa de auditoría sin herramientas nuevas (NFR-003) | operación por Infraestructura (CON-028) |
+
+### Anexo del plan de pruebas de concepto (PoC) — Inception
+
+El artefacto Arquitectural Proof-of-Concept no se produce en Inception: su disparador DC §5.2 es de Elaboration y se re-evalúa cada iteración. Este anexo fija ya el alcance y el criterio de éxito de cada PoC candidato para que Elaboration ejecute o declare OMITTED de forma fundada.
+
+| Riesgo (Risk List) | ¿PoC en Elaboration? | Alcance | Criterio de éxito (medible) | Disparador |
+|---|---|---|---|---|
+| R003 — mecanismo de reintento del fichaje sin ensayo real | Sí — primera prioridad | Flujo A1 de UC-001 en los navegadores objetivo reales (Chrome y Edge actuales, CON-025) con la red realmente cortada: script de página con localStorage, clave de idempotencia y reintento del POST hasta 5 min; servidor que acepta la marca de tiempo del cliente y rechaza el duplicado (FR-013) | AC-005: el fichaje hecho con la red caída hasta 5 minutos no se pierde, se registra con la hora exacta de la pulsación y sin duplicados — demostrado en Chrome y en Edge | Riesgo del equipo con estrategia Evitar (dueño Test Designer / Test Manager); el Risk List ya nombra la PoC arquitectónica como primer banco de ensayo si su trigger salta |
+| R001 — atributos LDAP (puesto, extensión) inconsistentes en las 3 oficinas | Sí | Lectura del directorio de prueba CON-027 en COMP-005, con entradas con puesto o extensión vacíos y entradas de las tres oficinas; pantalla del directorio y fila de exportación construidas sobre lo obtenido | El directorio muestra huecos en blanco, sin valor inventado (CON-011, CON-013), la búsqueda sigue operando (AC-003) y la columna WorkerCategory se exporta conforme CON-006 con EmployeeId = sAMAccountName (CON-004) | R001 es propio del Software Architect; el Risk List ya fija la PoC como candidato natural en cuanto el disparador §5.2 salte (re-evaluación por iteración) |
+| R002 — adopción del fichaje digital | No | Dominio de personas y comunicación: la mitigación es la campaña de STK-001, no un comportamiento técnico | No aplica — sin comportamiento técnico que validar empíricamente | — |
+| R004 — línea base de BG-001 sin dueño de medición | No | Medición operativa transferida a STK-001 por la Risk List; sin riesgo técnico subyacente | No aplica | — |
+| R005 — cola humana de validación y revisión de hito | No | De calendario del proceso, aceptada por CON-032; el remedio declarado es otra iteración | No aplica | — |
+
+Presupuesto y secuencia: el PoC de R003 precede al de R001 — el fichaje es el UC ancla y su flujo A1 protege el único dato que el portal no puede perder; ambos comparten los sustitutos declarados por CON-027 y no despliegan Keycloak ni AD reales (los reales los valida Infraestructura con RRHH antes del cierre de Elaboration, trabajo fuera del plan del equipo).
 
 ## Traceability
 
