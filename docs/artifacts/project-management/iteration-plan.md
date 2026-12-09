@@ -147,12 +147,11 @@ package "Construction (C1-C3)" {
 - Elaboration y Construction: los roles de la secuencia del proceso en cada fase (Elaboration añade Requirements Specifier, UI Designer, Designer, Implementer, Code Reviewer y la cadena de Test; Construction añade Technical Writer; el Database Designer solo entra si el disparador del Modelo de Datos salta en su re-evaluación por iteración).
 - No hay sizing: el único reloj del proyecto es el gasto de agente medido en tokens y tiempo transcurrido por fase cerrada, y los días de cola humanos de cada puerta (R005) — ambos se registran al ocurrir, nunca se presupuestan (CON-023).
 ## Use Cases and Scenarios Addressed
-
 La iteración analiza la totalidad del alcance declarado — el conjunto seleccionado es la lista completa:
 
 | CU | Nombre | Fuente | Tratamiento en It-1 |
 |---|---|---|---|
-| UC-001 | Fichar entrada o salida | FR-001, FR-013 | Detalle completo (flujo principal + A1 offline + A2 duplicado + A3 par incompleto) — el RS ya lo especificó; el flujo A1 es el insumo de R003 |
+| UC-001 | Fichar entrada o salida | FR-001, FR-013 | Detalle completo (flujo principal + A1 offline + A2 duplicado + A3 par incompleto) — Use-Case Model (Inception) |
 | UC-002 | Consultar histórico mensual de fichajes | FR-002 | Encuesta (prioridad Must) |
 | UC-003 | Consultar fichajes de todos los empleados | FR-003 | Encuesta (Must) |
 | UC-004 | Exportar informe mensual CSV | FR-004 | Encuesta (Must, volatilidad Media — formato fijado por CON-006) |
@@ -160,13 +159,12 @@ La iteración analiza la totalidad del alcance declarado — el conjunto selecci
 | UC-006 | Leer noticias de RRHH | FR-006 | Encuesta (Must) |
 | UC-007 | Publicar noticia | FR-007 | Encuesta (Must) |
 | UC-008 | Editar noticia publicada | FR-008 | Encuesta (Must) |
-| UC-009 | Despublicar noticia | FR-009 | Detalle completo (invariante CON-009) — el RS ya lo especificó |
+| UC-009 | Despublicar noticia | FR-009 | Detalle completo (invariante CON-009) — Use-Case Model (Inception) |
 | UC-010 | Destacar noticia | FR-010 | Encuesta (Must, invariante CON-009 compartida con UC-009) |
 | UC-011 | Buscar empleados en el directorio | FR-011 | Encuesta (Must, volatilidad Media por R001) |
 | UC-012 | Asignar categoría del trabajador | FR-012 | Encuesta (Must, lista cerrada CON-010) |
 
-Los detalles de Inception (10-20 %) ya fijan la frontera: UC-001 (complejidad offline + umbral NFR-001) y UC-009 (invariante global de la destacada) son los dos CU arquitectónicamente significativos; los 10 restantes reciben detalle en Elaboration. El mapeo de la implementación por iteración de Construction está en la hoja de ruta gruesa de arriba.
-
+Los detalles de Inception (10-20 %) ya fijan la frontera: UC-001 (complejidad offline + umbral NFR-001) y UC-009 (invariante global de la destacada) son los dos CU arquitectónicamente significativos; los 10 restantes reciben detalle en Elaboration (E1). El mapeo de la implementación por iteración de Construction está en la hoja de ruta gruesa de arriba.
 ## Evaluation Criteria
 
 ### Cobertura de los criterios de aceptación declarados (AC-001..AC-005)
