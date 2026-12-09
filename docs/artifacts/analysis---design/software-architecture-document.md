@@ -1,0 +1,297 @@
+## Document Control
+
+| Campo | Valor |
+|---|---|
+| Fase | Inception |
+| Iteración | 1 (Ciclo 1) |
+| Estado | Borrador — pendiente de revisión de hito (LCO) |
+| Hito objetivo | Lifecycle Objectives (LCO) |
+
+## Architectural Representation
+
+El SAD es una colección de vistas organizadas por el modelo 4+1, donde cada vista es un diagrama UML validado y la prosa cubre solo lo que el diagrama no expresa. Esta versión de Inception IT-1 es la arquitectura candidata (boceto para la revisión LCO):
+
+- **Vista Lógica** — diagrama de componentes (capas + subsistemas + interfaces).
+- **Vista de Despliegue / Implementación** — diagrama de topología física.
+- **Vista de Casos de Uso** — priorización de los 12 UC por significancia arquitectónica y cobertura de realización.
+
+Las Vistas de Proceso y de Datos quedan en esbozo y se completan en Elaboration con los diagramas de secuencia de los tres UC principales, los paquetes detallados del Design Model y el esquema físico del Diseñador de Base de Datos.
+
+## Architectural Goals and Constraints
+
+Objetivo arquitectónico: una única aplicación web (CON-003) que unifique los tres procesos declarados — fichaje, noticias y directorio — con estas cualidades acopladas a los objetivos declarados: auditoría íntegra (NFR-003), tiempos de respuesta vividos por el empleado (NFR-001), disponibilidad en horario laboral ampliado (NFR-002) y una sola casa para el dato de persona (CON-012).
+
+| Restricción | Consecuencia arquitectónica |
+|---|---|
+| CON-003 | Aplicación .NET sobre el parque de Windows Server interno ya operado por Infraestructura (STK-003): nada de plataforma de tipo nuevo |
+| CON-016, CON-017, CON-018, CON-019 | Pila declarada y fijada por el stakeholder: .NET 10, API REST, Razor Pages sin SPA (script a nivel de página permitido donde la página lo necesita), PostgreSQL 18 con el parche flotante y la mayor fijada |
+| CON-020, CON-021, CON-027 | Keycloak: cliente OIDC ya registrado, dentro de la red corporativa, externo al proyecto; valores reales en configuración; el equipo construye y prueba contra sustitutos |
+| CON-001, CON-012 | AD: solo lectura, sin modificar; casa única del dato de persona; lo único local es la categoría del trabajador en una tabla de dos columnas |
+| CON-024, CON-022 | El portal vive solo en la red corporativa; la CI del proveedor SCM corre build y tests, nunca despliega ni guarda datos o credenciales de producción |
+| CON-014, CON-015 | Zona horaria única Europe/Madrid: fichajes guardados en UTC, mostrados en Madrid |
+| CON-029 | Sin migración de datos: el portal arranca vacío |
+| CON-030 | La capa visual la fija el diseño a medida obligatorio: la arquitectura no decide UI |
+| CON-026 | Autorización en dos niveles por pertenencia a grupos de AD: sin matriz de roles, sin pantallas de permisos |
+| CON-004, CON-005, CON-006, CON-007, CON-008, CON-009, CON-010, CON-011 | Reglas de negocio fijadas que el núcleo impone en el servidor — nunca convenciones de pantalla |
+
+[ASSUMPTION] Ningún sobre el alcance técnico: la pila y la topología derivan de restricciones declaradas. La línea base de BG-001 que mide el 50% se registra al arrancar el proyecto (assumption del Vision, dueño STK-001 — R004).
+
+### Mecanismos de análisis
+
+| Mecanismo | Capacidad que aporta | Propiedades exigidas | Producto/equipo declarado |
+|---|---|---|---|
+| Persistencia | almacenamiento transaccional de fichajes, noticias, categorías y auditoría | ACID por operación; marcas en UTC (CON-015); rastro de auditoría no destructivo; backup por la práctica existente de Infraestructura (CON-031) | PostgreSQL 18 (CON-019) |
+| Identidad y federación | autenticar al empleado y a RRHH, aportar la identidad autenticada (sAMAccountName) y la pertenencia al grupo HR | token OIDC validado en el servidor; rol leído de claims (CON-020, CON-026); credenciales en configuración (CON-027); sustitutos en desarrollo | Keycloak + Active Directory (externos, ya funcionando — CON-020, CON-001) |
+| Seguridad: autorización | dos niveles (Empleado / Personal de RRHH) evaluados en el servidor en cada operación de escritura y en cada cu de gestión | evaluación por pertenencia al grupo HR de AD, heredable al empleado (CON-026) | claims de Keycloak que federan AD |
+| Auditoría | registro uniforme de quién, cuándo — y valor anterior y motivo solo en correcciones de fichaje — legible directamente de la base de datos | escritura en la misma transacción de la operación; sin pantalla de consulta (CON-008, NFR-003) | tablas del propio PostgreSQL |
+| Conectividad del cliente web (reintento del fichaje) | proteger la pulsación del fichaje con la red caída y reintentarla hasta 5 min | localStorage + clave de idempotencia + marca de tiempo del cliente; sin framework de cliente ni service worker (FR-013, CON-018, CON-025) | navegadores corporativos Chrome/Edge |
+| Integración REST | contrato de API por familia de datos que consume el frontend Razor Pages | endpoints con identidad y autorización incluidas; detalle en Elaboration (CON-017) | API REST .NET 10 |
+
+## Use-Case View
+
+Priorización de los 12 UC por significancia arquitectónica (riesgo + cobertura + criticidad) — insumo de planificación para el Project Manager: los cuatro primeros conducen la arquitectura de Elaboration y son los candidatos a diagramas de secuencia.
+
+| Cu | Por qué es arquitectónicamente significativo | Riesgo / restricción asociada | Subsistema que lo realiza |
+|---|---|---|---|
+| UC-001 Fichar entrada o salida | El flujo A1 (red caída) es el único comportamiento distribuido del sistema: localStorage + reintento + idempotencia + marca del cliente; umbral NFR-001 de 1 s | FR-013 (Vol: High), R003, AC-005 | COMP-001 y COMP-002 |
+| UC-004 Exportar informe mensual CSV | Contracto de formato exacto (columnas y formatos fijos) y EmployeeId = sAMAccountName leído de la sesión — toca el dato la casa única | CON-006, CON-004, R001 | COMP-002 |
+| UC-005 Corregir o insertar un fichaje | Régimen de correcciones: original conservado, valor anterior y motivo, auditado — define el rastro del dato | CON-008, NFR-003 | COMP-002 y COMP-006 |
+| UC-010 Destacar noticia | Invariante global de una sola destacada, impuesta en el núcleo para cualquier camino de cambio | CON-009 | COMP-003 |
+| UC-011 Buscar empleados en el directorio | Lectura LDAP de seis atributos, huecos mostrados en blanco — superficie de R001 y del dato de casa única | CON-012, CON-001, R001 | COMP-004 y COMP-005 |
+| UC-012 Asignar categoría | Única escritura del portal sobre una persona: lista cerrada de cuatro valores, auditada | CON-010, CON-012, NFR-003 | COMP-004 y COMP-006 |
+| UC-002, UC-003, UC-006 | Lecturas estables (histórico del mes, fichajes de todos, listado con filtro) | — | COMP-002 / COMP-003 |
+| UC-007, UC-008, UC-009 | Ciclo de vida de noticias con auditoría y no-borrado; sin volatile adicional | FR-008, FR-009, NFR-003 | COMP-003 y COMP-006 |
+
+Cobertura: los 12 UC de la Use-Case Model quedan realizados por los subsistemas COMP-001 a COMP-004 (tabla Traceability). Los tres diagramas de secuencia de los UC principales se producen en Elaboration como validación de las vistas.
+
+## Logical View
+
+La descomposición sigue el eje de cambio declarado, no la lista de funciones: cada subsistema encapsula una familia de datos y sus reglas volátiles (reglas de negocio CON-004 a CON-011, FR-013). El límite entre subsistemas es siempre por interfaz (REST del portal, contexto de identidad autenticada, lectura LDAP); ninguna dependencia de clase a clase cruza subsistema. La casa única del dato de persona (CON-012) es la restricción que sostiene la forma: IDENTIDAD vive aislado porque AD es de solo lectura y todo consumo pasa por su interfaz.
+
+```plantuml
+@startuml Portal_SAD_Logic_Inception
+title Vista Lógica — capas, subsistemas e interfaces: arquitectura candidata (Inception IT-1)
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+top to bottom direction
+
+actor "Empleado (STK-004) / Personal de RRHH (STK-001)\nnavegador corporativo Chrome y Edge (CON-025)" as STK
+
+package "Capa de Presentación — Razor Pages\n(CON-018; capa visual fijada por CON-030)" {
+  component "COMP-001\nPortal Web" as COMP001 <<subsystem>>
+}
+
+package "Capa de Aplicación — API REST (CON-017)" {
+  component "COMP-002\nAPI de Fichajes" as COMP002 <<subsystem>>
+  component "COMP-003\nAPI de Noticias" as COMP003 <<subsystem>>
+  component "COMP-004\nAPI de Directorio" as COMP004 <<subsystem>>
+  component "COMP-006\nRegistro de Auditoría" as COMP006 <<mecanismo>>
+}
+
+package "Capa de Integración de Identidad\n(casa única del dato de persona — CON-012)" {
+  component "COMP-005\nIntegración de Identidad\n(OIDC y LDAP)" as COMP005 <<subsystem>>
+}
+
+component "Keycloak\n<<externo al proyecto>> — YA FUNCIONANDO (CON-020)" as KC #FDEBD0
+component "Active Directory (LDAP)\n<<externo al proyecto>>\n— sin modificar (CON-001)" as AD #FDEBD0
+
+database "PostgreSQL 18\n(CON-019)" as PGDB
+
+interface "REST del portal (CON-017)" as IREST
+interface "Contexto de identidad autenticada\n(claims de grupos de AD — CON-020, CON-026)" as IAUT
+interface "Lectura LDAP del directorio\n(CON-012, CON-004)" as ILDAP
+
+STK ..> COMP001 : navega y opera (CON-025)
+
+COMP002 - IREST : provee
+COMP003 - IREST : provee
+COMP004 - IREST : provee
+COMP001 ..> IREST : consume
+
+COMP005 - IAUT : provee
+COMP001 ..> IAUT : consume
+COMP002 ..> IAUT : consume
+COMP003 ..> IAUT : consume
+COMP004 ..> IAUT : consume
+
+COMP005 - ILDAP : provee
+COMP004 ..> ILDAP : consume
+
+COMP002 ..> COMP006 : escribe auditoría
+COMP003 ..> COMP006 : escribe auditoría
+COMP004 ..> COMP006 : escribe auditoría
+
+COMP002 --> PGDB : fichajes y correcciones (CON-008)
+COMP003 --> PGDB : noticias — nunca se borran (FR-009)
+COMP004 --> PGDB : categoría del trabajador (CON-012)
+COMP006 --> PGDB : rastro de auditoría (NFR-003)
+
+COMP005 ..> KC : redirect OIDC — llamada dentro de la red (CON-021)
+COMP005 ..> AD : LDAP, solo lectura (CON-001)
+
+note bottom of COMP001
+  Script de la página de fichaje (FR-013): localStorage
+  + reintento del POST hasta 5 minutos, con clave de
+  idempotencia y marca de tiempo de la pulsación.
+  Sin framework de cliente (CON-018).
+end note
+
+note bottom of COMP002
+  Reglas volátiles encapsuladas: formatos de la exportación
+  CSV (CON-006), régimen de correcciones (CON-008),
+  idempotencia y marca del cliente (FR-013),
+  un par por empleado y día (CON-007).
+end note
+
+note bottom of COMP003
+  La invariante de una sola noticia destacada (CON-009)
+  se impone aquí — nunca en la pantalla — igual que
+  el no-borrado al despublicar (FR-009).
+end note
+
+note bottom of COMP004
+  Única escritura del portal sobre una persona: la categoría,
+  lista cerrada de cuatro valores (CON-010, CON-012).
+end note
+
+note bottom of COMP005
+  Solo lectura (CON-001); valores en configuración, nunca
+  en código (CON-027); se construye y prueba contra
+  sustitutos (CON-027) — R001 se valida en esta superficie.
+end note
+
+note bottom of COMP006
+  Entrada uniforme: quién y cuándo; valor anterior y motivo
+  solo en correcciones de fichaje (NFR-003). Se lee
+  directamente de la base de datos: sin pantalla en el portal.
+end note
+@enduml
+```
+
+Reglas que el núcleo impone en el servidor (nunca en la pantalla): la invariante de una sola destacada (CON-009) en COMP-003; el no-borrado al despublicar (FR-009) en COMP-003; el régimen de correcciones con original conservado (CON-008) y la rechazo de duplicados por idempotencia (FR-013) en COMP-002; la lista cerrada de cuatro categorías y la tabla local de dos columnas (CON-010, CON-012) en COMP-004; la pureza de solo lectura (CON-001) en COMP-005.
+
+## Process View
+
+Esbozo de Inception — se completa en Elaboration con los diagramas de secuencia y de actividad de concurrencia. Declaraciones candidatas:
+
+- Un único proceso de ejecución .NET sirve todo el portal: no hay procesas concurrentes entre subsistemas, solo solicitudes concurrentes del mismo pool de navegadores (pico de cambios de jornada, 200 usuarios).
+- No hay trabajos programados ni actores de tiempo en el alcance: el modelo de casos de uso los excluye de forma explícita; la exportación CSV es bajo demanda de RRHH.
+- El único comportamiento asíncrono está en el navegador: el script del reintento del fichaje (FR-013) — un POST con estado en localStorage y una clave de idempotencia; nada que reconciliar del lado servidor.
+- Los invariantes concurrentes se imponen en el núcleo con transacciones y unicidad: la clave de idempotencia es única (rechazo de duplicados, FR-013), la invariante de destacada se impone en la actualización (CON-009), la auditoría se escribe en la misma transacción de la operación (NFR-003).
+
+## Deployment View
+
+```plantuml
+@startuml Portal_SAD_Deploy_Inception
+title Vista de Despliegue — topología física: red corporativa única, cero en la nube (Inception IT-1)
+
+skinparam nodeStyle rectangle
+skinparam shadowing false
+top to bottom direction
+
+node "Oficinas — 3 sedes de Cuba Corp (CON-014)" as OFF {
+  node "Puesto del empleado (200)\nChrome y Edge actuales (CON-025)" as WS {
+    artifact "Páginas Razor\nscript de fichaje con\nlocalStorage y reintento (FR-013)" as RAZOR
+  }
+}
+
+node "Red Corporativa Interna — única frontera (CON-024)" as INTRANET {
+  node "Windows Server A\nparque interno operado por STK-003 (CON-003)" as APPSRV {
+    artifact "Portal del Empleado (.NET 10)\nCOMP-001 a COMP-006" as PORTAL
+  }
+  node "Windows Server B\nparque interno operado por STK-003 (CON-019)" as DBSRV {
+    database "PostgreSQL 18\nparche flotante, mayor fijada (CON-019)" as PG
+  }
+  node "Windows Server C\n(operado por STK-003 — ya funcionando)" as IDSRV {
+    component "Keycloak\n<<externo al proyecto>> (CON-020)" as KC #FDEBD0
+    component "Active Directory\n<<externo al proyecto>> (CON-001)" as AD #FDEBD0
+  }
+}
+
+cloud "Internet" as INT
+note bottom of INT
+  Sin acceso: el portal no cruza la frontera corporativa
+  (CON-024); el login es una llamada dentro de la red (CON-021).
+end note
+
+WS -- INTRANET : red corporativa
+RAZOR .. PORTAL : POST del fichaje / páginas
+APPSRV -- DBSRV : conexión interna (CON-003, CON-031)
+PORTAL -- PG : fichajes, noticias,\ncategorías, auditoría
+APPSRV -- IDSRV : OIDC (CON-020) y LDAP (CON-001)
+PORTAL .. KC : validate token, redirección interna
+PORTAL .. AD : lectura de atributos, solo lectura
+
+note bottom of PG
+  Backup por la práctica existente de STK-003
+  (CON-031): nada de diseño de backup en el proyecto.
+end note
+
+note bottom of IDSRV
+  Keycloak y AD NO se despliegan ni se aprovisionan
+  en este proyecto: ya corren; se sustituyen con dobles
+  de prueba en el desarrollo (CON-027).
+end note
+
+note as N_CI
+  Cadena de desarrollador aparte: repositorio y CI del proveedor SCM
+  alojado (CON-022) — corre build y tests, nunca guarda datos ni credenciales
+  de producción y nunca despliega: el despliegue es del equipo de Infraestructura.
+end note
+note bottom of INTRANET : N_CI
+@enduml
+```
+
+Lectura de la Vista: el portal despliega en un nodo Windows del parque interno como una única aplicación .NET 10 (COMP-001 a COMP-006), con PostgreSQL 18 en otro nodo bajo la práctica de backup existente (CON-031); Keycloak y AD corren en el tercer nodo y quedan fuera del despliegue del proyecto (CON-020, CON-001): el portal solo configura cliente OIDC y cuenta LDAP, con valores reales que Infraestructura pone en el despliegue (CON-027). El despliegue, la monitorización y el parcheo en producción son de Infraestructura (CON-028).
+
+[OMITTED: Deployment Model — trigger no disparado: la topología es un nodo de aplicación + un nodo de base de datos + un nodo de identidad ajeno al proyecto, sin entornos multiesenario no triviales; la Vista de Despliegue de este SAD la cubre de forma completa]
+
+## Implementation View
+
+Repositorio único con el portal: una solución .NET 10 cuyo mapeo sigue los subsistemas (un proyecto por subsistema COMP-001 a COMP-006, con los de la API REST en el mismo runtime según el diagrama de componentes). Las pruebas corren contra los sustitutos declarados — emisor OIDC de prueba y directorio LDAP de prueba con entradas con el puesto o la extensión vacíos (CON-027). La build y los tests corren en la CI alojada del proveedor SCM (CON-022): nunca despliega, nunca guarda datos o credenciales de producción. La estructura fina de paquetes la fija el Diseñador en Elaboration.
+
+## Data View
+
+Cuatro familias de datos, todas en PostgreSQL 18 (CON-019), sin migración de datos (CON-029):
+
+1. **Fichajes y su régimen de correcciones** — un par por empleado y fecha natural como máximo (CON-007); el original de una corrección/inserto nunca se sobrescribe ni se borra (CON-008); marcas en UTC (CON-015).
+2. **Noticias** — ciclo publicar/editar/despublicar/destacar; jamás se borra una noticia (FR-009); invariante de una sola destacada impuesta en la transacción (CON-009).
+3. **Categoría del trabajador** — la excepción del patrón: la única escritura del portal sobre una persona, en una tabla local de dos columnas (id de usuario de AD → categoría, CON-012); lista cerrada de cuatro valores (CON-010); sin categoría, blanco — sin valor por defecto (CON-011).
+4. **Rastro de auditoría** — quién, cuándo en todas las escrituras de gestión; valor anterior y motivo solo en correcciones de fichaje (NFR-003); se lee directamente de la base de datos, sin pantalla en el portal.
+
+Los seis campos del directorio no viven en la base de datos: se leen de AD por LDAP y son de solo lectura (CON-001, CON-012). El esquema físico (tablas, índices, unicidad de idempotencia) lo fija el Diseñador de Base de Datos en el Design Model de Elaboration [el trigger del artefactor Data Model no se dispara: el dato queda inline en el Design Model según DC §5.2].
+
+## Size and Performance
+
+Escala declarada: 200 empleados en 3 oficinas, pico esperado en los cambios de jornada. Objetivos declarados únicamente: carga de página menor de 3 s medida como la vive el empleado, incluido el script de la página de fichaje (NFR-001); respuesta del fichaje menor de 1 s (NFR-001); búsqueda en directorio bajo 10 s (AC-003). Sin objetivos de throughput declarados no se fabrican otros. La página es Razor server-side con script mínimo por página (CON-018): la vía natural para el umbral de 3 s; la verificación empírica corresponde a la cobertura de Test de Elaboration.
+
+## Quality
+
+| Atributo | Táctica arquitectónica en este esbozo | Refinamiento |
+|---|---|---|
+| Disponibilidad (NFR-002) | L-V 7:00-19:00, tolerancia a fallos dentro de la red: topología de 2 nodos gestionados + identidad operada, operación y parcheo de Infraestructura (CON-003, CON-028), backups confirmados (CON-031); no 24/7 | análisis de fallos y de concurrencia en la Vista de Proceso de Elaboration |
+| Auditabilidad (NFR-003) | COMP-006 único punto de escritura del rastro, en la misma transacción de la operación | detalle de tablas en Design Model / Data View |
+| Seguridad | autenticación OIDC delegada en Keycloak (CON-020); dos niveles por grupos de AD evaluados en servidor (CON-026); credenciales solo en configuración (CON-027); exposición solo intranet (CON-024) | contratos API detallados en Elaboration |
+| Usabilidad | la capa visual la fija el diseño a medida obligatorio (CON-030) — la arquitectura lo preserva sin decisiones de UI | implementación fiel en Construction |
+| Soportabilidad | parche flotante de PostgreSQL 18 (CON-019); pruebas contra sustitutos (CON-027); lectura directa de auditoría sin herramientas nuevas (NFR-003) | operación por Infraestructura (CON-028) |
+
+## Traceability
+
+| Elemento | Traces From | Link Type | Traces To |
+|---|---|---|---|
+| COMP-001 | UC-001, UC-002, UC-006, UC-011 | Realizes | — |
+| COMP-002 | UC-001, UC-002, UC-003, UC-004, UC-005 | Realizes | — |
+| COMP-003 | UC-006, UC-007, UC-008, UC-009, UC-010 | Realizes | — |
+| COMP-004 | UC-011, UC-012 | Realizes | — |
+| COMP-001 | — | DependsOn | COMP-005, COMP-006 |
+| COMP-002 | — | DependsOn | COMP-005, COMP-006 |
+| COMP-003 | — | DependsOn | COMP-005, COMP-006 |
+| COMP-004 | — | DependsOn | COMP-005, COMP-006 |
+| COMP-006 | — | DependsOn | — |
+| NFR-001 | — | Derives | COMP-001 |
+| NFR-001 | — | Derives | COMP-002 |
+| NFR-003 | — | Derives | COMP-006 |
+| FR-013 | — | Derives | COMP-001 |
+| FR-013 | — | Derives | COMP-002 |
+| CON-001 | — | Derives | COMP-005 |
