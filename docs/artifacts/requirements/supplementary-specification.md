@@ -105,12 +105,10 @@ end note
 - Despliegue, monitorización y parcheo en producción quedan a cargo de Infraestructura (CON-028); el equipo de desarrollo entrega al final de Transition.
 
 ## Performance
-
 - **Carga de página (NFR-001):** la página carga en menos de 3 segundos en la red corporativa, medido como lo vive el empleado: desde la petición del navegador hasta la página mostrada y usable, incluido el script de la página de fichaje.
 - **Operación de fichar (NFR-001):** respuesta en menos de 1 segundo. El tiempo de respuesta del servidor es el objetivo de ingeniería que hace posible el umbral, no un sustituto del criterio.
-- **Búsqueda en directorio:** encontrar el teléfono o email de un compañero en menos de 10 segundos (AC-003) — objetivo de usabilidad + rendimiento a verificar en la cobertura de Test.
+- **Búsqueda en directorio:** encontrar el teléfono o email de un compañero en menos de 10 segundos (AC-003) — objetivo de usabilidad + rendimiento a verificar en la cobertura de Test. El objetivo de uso ya vive en su sección (Usability); aquí no se recalcula.
 - **Escala declarada:** 200 empleados (STK-004) en 3 oficinas; pico esperado en los cambios de jornada. Sin objetivos de throughput declarados más allá de NFR-001 — no se fabrican.
-
 ## Supportability
 
 - **Versiones:** .NET 10 (CON-016); PostgreSQL 18 con el parche flotante y la mayor fijada (CON-019). El parcheo en producción es de Infraestructura (CON-028).
