@@ -279,8 +279,9 @@ La cola humana se declara como riesgo y nunca como estimación, conforme a CON-0
 ### Reviewer lens
 <!-- review: Inception I1 -->
 
-Esta es la primera revisión de esta lente sobre el proyecto: no hay hallazgos previos que reconciliar. La
-verificación de cierre se materializa en el siguiente ciclo de esta lente, con una llamada por hallazgo.
+Primera revisión de esta lente sobre el proyecto: no hay hallazgos de ciclos anteriores que reconciliar. La
+verificación de cierre de los ocho hallazgos de este ciclo se materializa en el siguiente ciclo de esta lente, con
+una llamada por hallazgo.
 
 **Distribución de los hallazgos registrados:**
 
@@ -343,22 +344,32 @@ end note
 @enduml
 ```
 
-**Acciones abiertas para el siguiente ciclo:**
+**Decisiones del stakeholder recibidas en este ciclo:**
+
+| Pregunta | Respuesta | Efecto sobre los hallazgos |
+|---|---|---|
+| ¿Se audita destacar una noticia o quitarle el destacado? | «No vamos a auditar destacar una noticia o quitarle el destacado» | SS F1 deja de ser una opción abierta y pasa a ser una corrección ordenada: el texto que impone esa auditoría debe eliminarse del artefacto |
+
+**Acciones abiertas:**
 
 | Acción | Propietario | Bloquea la puerta |
 |---|---|---|
-| Responder a SS F1 y ajustar el alcance de auditoría a la respuesta | System Analyst, con la respuesta del stakeholder | Sí |
+| Eliminar la auditoría del destacado del artefacto y alinear la entrada de NFR-003 con la lista cerrada del stakeholder | System Analyst | Sí |
 | Publicar volatilidades coherentes por UC y avisar al Software Architect | System Analyst | Sí — habilita SAD F1 |
 | Rehacer la Vista Lógica sobre el eje de cambio | Software Architect | Sí |
+| Retirar del diseño y de los objetos verificables la auditoría del destacado que se había heredado | Software Architect, Test Manager | Sí — arrastre de SS F1 |
 | Publicar el artefacto Change Request con el ledger operativo | Change Control Manager | Sí |
 | Retirar la cifra de esfuerzo de prueba o marcarla como supuesto | Test Manager | Sí |
 | Corregir la tabla de trazabilidad del SAD | Software Architect | No |
 | Corregir el recuento de requisitos del Test Evaluation Summary | Test Manager | No |
 | Corregir el fundamento del disparador del Modelo de Datos | Process Engineer | No |
 
-**Una dependencia entre acciones que conviene no romper:** la reelaboración de la Vista Lógica (SAD F1) consume las
-volatilidades corregidas (UCM F1). Si el Software Architect rehace la partición antes de que el Use-Case Model
-publique una sola volatilidad High, la rehará sobre el mismo insumo vacío y el defecto se reproducirá.
+**Dos dependencias entre acciones que conviene no romper.** La primera: la reelaboración de la Vista Lógica
+(SAD F1) consume las volatilidades corregidas (UCM F1); rehacer la partición antes de que el Use-Case Model
+publique una sola volatilidad High la rehará sobre el mismo insumo vacío y reproducirá el defecto. La segunda: la
+corrección de SS F1 no se limita al artefacto que la contiene — el Software Architect ya hace que COMP-003 escriba
+auditoría en cada operación de noticias y el Test Manager la hereda como objeto verificable, así que ambos deben
+retirarla de su trabajo aunque el texto haya desaparecido de la especificación.
 
 ## Disposition
 ### Reviewer lens
