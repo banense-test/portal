@@ -122,8 +122,9 @@ DC --> UCM : tailoring
 SAD --> TES : arquitectura bajo prueba
 
 note top of SS
-  SS F1 Critical — la auditoria de «destacar» se anade a
-  NFR-003 sin marca [DERIVED] y sin respuesta del stakeholder.
+  SS F1 Critical — la auditoria de «destacar» se anadio a NFR-003.
+  El stakeholder la declino (turno 2 de esta revision):
+  el texto debe eliminarse del artefacto.
 end note
 note bottom of UCM
   UCM F1 Major — ningun UC en «Volatility: High»; UC-001 se declara
@@ -152,19 +153,23 @@ end note
 
 #### Supplementary Specification — SS F1 (Critical)
 
-La sección Functionality amplía la obligación de auditoría a una operación que NFR-003 no enumera: «La operación
-de destacar o quitar el destacado de una noticia se audita con la terna igual que publicar, editar y despublicar
-(deriva del principio de FR-008...)». NFR-003 fija la lista cerrada de lo que se audita —publicación, edición,
-despublicación, cambio de categoría de trabajador, y corrección/inserto de fichaje— y no incluye el destacado.
-La ampliación se razona en el propio texto y aun así se escribe como obligación, sin la marca
-`[DERIVED — de NFR-003, pendiente de confirmación del stakeholder]` que la regla de alcance exige. Es una
-derivación promovida en silencio a alcance declarado: el Software Architect ya la trata como requisito (COMP-003
-escribe auditoría en cada operación) y nada la devolverá a pregunta abierta.
+El stakeholder resolvió la pregunta que este hallazgo elevaba: **no se audita destacar una noticia ni quitarle el
+destacado** — «No vamos a auditar destacar una noticia o quitarle el destacado». La sección Functionality sigue
+afirmando lo contrario: «La operación de destacar o quitar el destacado de una noticia se audita con la terna igual
+que publicar, editar y despublicar (deriva del principio de FR-008...)». NFR-003 nunca enumeró esa operación, la
+Especificación la añadió por razonamiento propio sin marca `[DERIVED]`, y la respuesta del stakeholder confirma que
+esa derivación no se concede. El defecto es ahora una orden de corrección, no una opción: el texto debe
+desaparecer. Mientras siga escrito, el Software Architect —que ya hace que COMP-003 escriba auditoría en cada
+operación de noticias— y el Test Manager, que hereda la obligación como objeto verificable, construirán y probarán
+un rastro que el stakeholder no quiere.
 
-**Remediación:** o restituir el alcance declarado eliminando el destacado de la obligación, o conservarla marcada
-`[DERIVED — de NFR-003, pendiente de confirmación del stakeholder]` con su arista registrada y la pregunta elevada
-al stakeholder en este ciclo. La segunda es la recomendada — es coherente con el propósito de NFR-003 y de coste
-bajo — pero la elección no es del System Analyst.
+**Remediación:** eliminar de la sección Functionality la frase que obliga a auditar destacar y quitar el destacado,
+y dejar la entrada de Auditoría (NFR-003) con la lista cerrada del stakeholder: publicación, edición,
+despublicación, cambio de categoría de trabajador y corrección/inserto de fichaje, con valor anterior y motivo solo
+en la corrección de fichaje. No sustituirla por una marca `[DERIVED]` — la derivación fue declinada, no está
+pendiente. Eliminar cualquier otra referencia heredada al destacado como operación auditada. Destacar sigue en
+alcance como función (FR-010, CON-009): lo que sale del alcance es únicamente su auditoría. Avisar al Software
+Architect y al Test Manager de que el alcance de auditoría se estrechó.
 
 #### Use-Case Model — UCM F1 (Major)
 
