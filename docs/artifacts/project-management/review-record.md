@@ -694,3 +694,46 @@ casos de uso, sin un FR ni un UC sin realización—; la cadena de integración 
 `main` en verde y ningún pull request ni defecto abierto; los contratos de repositorio existen; y el Risk List
 puntúa sus cinco riesgos en la escala del Development Case y ancla su aceptación en CON-032 sin recortar alcance.
 El esbozo es factible; no es todavía consumible aguas abajo.
+
+### Business Reviewer lens
+<!-- review: Inception I1 -->
+
+**Dictamen: `BR-OK-INACTIVE` — Business Modeling NO APLICABLE en este proyecto, veredicto §4 sostenido. Sin
+hallazgos, sin acciones, sin bloqueo de puerta por causa de esta disciplina.**
+
+**Evaluación del disparador de §4, contra los hechos del alcance declarado:**
+
+| Criterio §4 | Evidencia | Resultado |
+|---|---|---|
+| Los requisitos llegan formulados como casos de uso de sistema | FR-001..FR-013 llegan cada uno con su UC01/UC02/UC03 asignado en el Work Order | Se cumple |
+| Las áreas de alcance sustituyen procesos ya automatizados, uno a uno | Hojas de Excel compartidas → fichajes; correo masivo → noticias; PDF desactualizado → directorio | Se cumple |
+| El rediseño de proceso está fuera de alcance | Scope Statement y las once exclusiones de «Not in scope» | Se cumple |
+| No queda ninguna decisión de negocio para el portal | CON-004..CON-011 y CON-026 fijan granularidad del par, régimen de correcciones, invariante de destacada, lista cerrada de categorías y los dos niveles de autorización | Ninguna pendiente |
+
+**Conclusión:** el Business Process Analyst no tiene trabajo que producir en ninguna fase, y su no participación no deja
+hueco. Audité las dos consecuencias que un vacío de Business Modeling podría dejar aguas abajo y ninguna se materializa:
+el reparto de autorización no depende de trabajadores de negocio modelados —CON-026 da el modelo entero en dos niveles—;
+y la propiedad del dato no depende de entidades de negocio mapeadas —CON-012 fija una casa única por familia de dato y
+la tabla local de la categoría del trabajador tiene dos columnas y nada más—. El puente negocio→sistema lo cruzan los
+13 FR declarados contra UC-001..UC-012, cada uno con su actor.
+
+**Lo que esta lente NO aprueba ni desaprueba**, porque pertenece a otro portador y ya está registrado por la lente
+técnica en este mismo artefacto: `Supplementary Specification#F1` (Critical — auditoría del destacado añadida a
+NFR-003 y declinada por el stakeholder) y `Use-Case Model#F1` (Major — volatilidad contradictoria en UC-001). Ninguno
+de los dos es un defecto de modelado de negocio, y el segundo no debe resolverse reabriendo la derivación de negocio:
+se corrige en la columna de volatilidad del propio Use-Case Model.
+
+**Disposición por artefacto, desde esta lente:**
+
+| Artefacto | Disposición | Fundamento |
+|---|---|---|
+| Development Case | Aprobado | Veredicto §4 correcto y verificado contra el alcance; la inactividad está declarada con razón |
+| Vision | Aprobado | Objetivos de negocio BG-001..BG-003 cuantificados; su único supuesto de cuantificación marcado `[ASSUMPTION]` |
+| Use-Case Model | Aprobado desde la lente de negocio | 0 secciones de negocio, que es el estado correcto; el defecto de volatilidad es de la lente técnica |
+| Supplementary Specification | Aprobado desde la lente de negocio | Las reglas de negocio CON llegan identificadas, con fuente y adjuntas a lo que constriñen |
+| Glossary | No aplica | Excluido para siempre por CON-033 — no es un vacío, es una decisión declarada |
+
+**Sobre la puerta LCO:** esta lente no aporta ninguna razón para bloquearla ni para sancionarla. El dictamen del hito
+lo componen las tres lentes; la de negocio llega sin hallazgos y con la disciplina correctamente fuera de alcance. Lo
+que sí queda establecido como base de Elaboration es que no hay deuda de modelado de negocio pendiente que pueda
+aflorar más tarde como trabajo no planificado.
