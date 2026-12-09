@@ -14,6 +14,22 @@
 Todas las preguntas al stakeholder derivadas de esta revisión están respondidas. Lo que queda abierto es trabajo del
 equipo, no decisiones pendientes.
 
+### Business Reviewer lens
+<!-- review: Inception I1 -->
+
+| Campo | Valor |
+|---|---|
+| Fase | Inception |
+| Iteración | 1 (Ciclo 1) |
+| Estado | Revisión de hito emitida — dictamen `BR-OK-INACTIVE`, sin hallazgos de la lente de negocio |
+| Hito objetivo | Lifecycle Objectives (LCO) |
+| Lente | Business Reviewer — juicio de calidad sobre Business Modeling |
+| Escenario de Business Modeling | Ninguno aplicable — disciplina INACTIVA por §4 del Development Case |
+| Artefactos auditados | Development Case (§4 y Disciplinas), Vision, Use-Case Model, Supplementary Specification, Glosario (excluido) |
+| Secciones de negocio encontradas | 0 de 0 esperadas — casos de uso de negocio 0, trabajadores 0, entidades 0, realizaciones 0 |
+
+Esta lente no abre preguntas al stakeholder: la evaluación de disparo se resuelve contra lo ya declarado en el Work Order.
+
 ## Review Scope and Criteria
 ### Reviewer lens
 <!-- review: Inception I1 -->
