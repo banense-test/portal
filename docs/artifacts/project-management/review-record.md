@@ -389,16 +389,21 @@ cuatro son menores o no bloquean— sino por tres defectos que ocupan posiciones
 | Software Architecture Document | Aprobado con cambios | SAD F1 — Major; SAD F2 es menor |
 | Iteration Plan | Aprobado con cambios | IP F1 — Major, pero el defecto es la ausencia del Change Request, no el plan |
 | Test Evaluation Summary | Aprobado con cambios | TES F1 — Major; TES F2 es menor |
-| Supplementary Specification | Rechazado | SS F1 — Critical, pendiente de decisión del stakeholder |
+| Supplementary Specification | Rechazado | SS F1 — el stakeholder decidió que no se audita el destacado; el texto que lo impone sigue en el artefacto |
 
-**Por qué el hito no se sanciona.** El primer defecto es el Crítico: la obligación de auditar el destacado se
-añadió a NFR-003 sin la respuesta de quien fijó NFR-003, y solo el stakeholder puede resolverla — o retirarla, o
-confirmarla. Ningún rol interno puede cerrarla. El segundo es la partición en subsistemas: la arquitectura
-candidata se organiza hoy por capa y por área funcional, de modo que Elaboration no tiene un eje de cambio que
-heredar; y su causa —la ausencia de cualquier volatilidad alta en el modelo de casos de uso— es un Major del
-documento que la alimenta, así que la corrección atraviesa dos roles y no puede hacerse a mitad de la puerta. El
-tercero es de proceso y está en el plan mismo: su criterio de salida 6 exige el ledger de Peticiones de Cambio y
-ese ledger no existe, ni como artefacto ni como entrada en el tracker.
+**Por qué el hito no se sanciona.** El primer defecto es SS F1, y su naturaleza cambió con la respuesta del
+stakeholder sin dejar de bloquear: ya no hay ninguna decisión pendiente —el stakeholder dijo que no se audita
+destacar ni quitar el destacado— pero el artefacto sigue afirmando esa obligación, de modo que la corrección está
+ordenada y sin ejecutar, y arrastra al Software Architect y al Test Manager, que ya la heredaron en el diseño y en
+los objetos verificables. El segundo es la partición en subsistemas: la arquitectura candidata se organiza hoy por
+capa y por área funcional, de modo que Elaboration no tiene un eje de cambio que heredar; y su causa —la ausencia
+de cualquier volatilidad alta en el modelo de casos de uso— es un Major del documento que la alimenta, así que la
+corrección atraviesa dos roles y no puede hacerse a mitad de la puerta. El tercero es de proceso y está en el plan
+mismo: su criterio de salida 6 exige el ledger de Peticiones de Cambio y ese ledger no existe, ni como artefacto ni
+como entrada en el tracker.
+
+Ninguno de los tres requiere una nueva decisión del stakeholder. Los tres son trabajo del equipo en el siguiente
+ciclo.
 
 Lo que sí queda demostrado y sirve de base a la siguiente iteración: el alcance declarado está modelado sin una
 sola derivación promovida en silencio —12 CU, cada uno citando su FR, sin mecanismos transversales convertidos en
