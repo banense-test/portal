@@ -395,6 +395,104 @@ ancla en CON-032 y se cita el párrafo que la concede, R003 y R004 no invocan ac
 requiere, y las cinco filas de trazabilidad llevan sus aristas `DependsOn` tal como el árbol de trazas las recoge.
 La cola humana se declara como riesgo y nunca como estimación, conforme a CON-023.
 
+### Business Reviewer lens
+<!-- review: Inception I1 -->
+
+**Ningún hallazgo registrado por esta lente.** No es una abstención: es el resultado de auditar los artefactos. Bajo
+`business-process-led = false` verificado, las clases de defecto que esta lente existe para detectar no tienen
+portador — no hay caso de uso de negocio que juzgar por completitud, ni trabajador del que exigir una disposición de
+automatización, ni entidad de la que exigir un mapeo a clase de análisis, ni realización de la que cuantificar
+cobertura. Registro únicamente lo que verifiqué y las dos ausencias que sí son revisables en este proyecto.
+
+```plantuml
+@startuml BusinessReviewerLCO_DerivationBridge
+title Puente de derivacion negocio -> sistema: la capa de negocio no existe y no falta
+skinparam shadowing false
+left to right direction
+skinparam componentStyle rectangle
+
+package "Capa de NEGOCIO — DC 4: disciplina inactiva" #EEEEEE {
+  component "BUC-NNN\n0 casos de uso de negocio" as BUC #EEEEEE
+  component "Trabajadores de negocio\n0 (sin disposicion de automatizacion que anotar)" as BW #EEEEEE
+  component "Entidades de negocio\n0 (sin mapeo a clases de analisis que anotar)" as BE #EEEEEE
+}
+
+package "Input declarado — la fuente de la derivacion" #DAE8FC {
+  component "FR-001 .. FR-013\n13 requisitos funcionales declarados" as FR #DAE8FC
+  component "CON-004 .. CON-011, CON-026\nreglas de negocio ya fijadas por el stakeholder" as CON #DAE8FC
+}
+
+package "Capa de SISTEMA — Use-Case Model" #D5E8D4 {
+  component "UC-001 .. UC-012\n12 casos de uso de sistema, cada uno citando su FR" as UC #D5E8D4
+  component "Actores de sistema\nEmpleado, Personal de RRHH\n+ Keycloak y AD como participantes" as ACT #D5E8D4
+}
+
+FR --> UC : Refines (13 FR -> 12 UC)
+CON --> UC : regla ya resuelta, sin trabajo de negocio
+BUC ..> UC : NO MEDIA — no hay BUC que derivar
+BW ..> ACT : NO MEDIA — el actor sale del grupo HR de AD (CON-026)
+BE ..> UC : NO MEDIA — la categoria del trabajador ya esta fijada (CON-010, CON-012)
+
+note bottom of BUC
+  Un puente roto se diagnostica por lo que FALTA aguas abajo.
+  Aqui nada falta: cada FR declarado tiene su UC y cada UC su actor.
+  Las tres lineas discontinuas son ausencias CORRECTAS, no huecos.
+end note
+note bottom of CON
+  Comprobado uno a uno: ninguna de las reglas CON-004..CON-011 ni
+  CON-026 deja una decision de negocio abierta — todas fijan ya el
+  comportamiento (granularidad del par, correcciones, destacada,
+  categorias cerradas, dos niveles de autorizacion).
+end note
+@enduml
+```
+
+#### Development Case — veredicto §4 sostenido (sin hallazgo)
+
+El veredicto «Business Modeling INACTIVA» es correcto y su fundamento resiste la auditoría: los requisitos llegan ya
+formulados como casos de uso de sistema (FR-001..FR-013 citan UC01/UC02/UC03 en el propio Work Order), las tres áreas
+de alcance sustituyen procesos ya automatizados uno a uno (hojas de Excel para fichajes, correo masivo para noticias,
+PDF de teléfonos para el directorio), el rediseño de proceso está excluido de forma explícita, y ninguna regla de
+negocio queda abierta: CON-004..CON-011 y CON-026 fijan por adelantado granularidad del par, régimen de correcciones,
+invariante de destacada, lista cerrada de categorías y los dos niveles de autorización. Sin decisión de negocio
+pendiente no hay trabajo de negocio que producir.
+
+Un defecto de forma queda ya registrado por la lente técnica en este mismo artefacto (`Development Case#F1`, Minor) y
+se refiere a otra cosa — el fundamento del disparador del Modelo de Datos —; esta lente no lo duplica.
+
+#### Use-Case Model — sin secciones de negocio, correctamente (sin hallazgo)
+
+Cero casos de uso de negocio, cero trabajadores, cero entidades, cero realizaciones. **Esa ausencia es el estado
+correcto, no el defecto que esta lente persigue.** El modelo contiene 12 casos de uso de sistema, y la comprobación que
+sí corresponde a esta lente —que el puente negocio→sistema no quede cortado— pasa por otra vía: los 13 FR declarados
+refinan a UC-001..UC-012, cada UC nombra su actor primario, y las dos ausencias estructurales tienen sustituto
+declarado. Los actores no se derivan de trabajadores de negocio porque el modelo de autorización completo son dos
+niveles de pertenencia a grupos de AD (CON-026). La categoría del trabajador no se deriva de una entidad de negocio
+porque ya está fijada como lista cerrada de cuatro valores (CON-010) sobre una tabla local de dos columnas (CON-012).
+
+El defecto `Use-Case Model#F1` (Major, volatilidad contradictoria en UC-001) es de la lente técnica y queda allí: es un
+defecto de la columna de volatilidad, no de la forma de los casos de uso.
+
+#### Vision — sin hallazgo desde esta lente
+
+Los objetivos de negocio BG-001..BG-003 llegan declarados y cuantificados, que es exactamente lo que esta lente
+verificaría si hubiera modelado de negocio: BG-001 con su 50 %, BG-002 con su 100 %, BG-003 con su 80 % sobre 200
+empleados. No hay sección de contexto de negocio que auditar porque la organización no se modela — el contexto llega
+como Problem Statement con su causa raíz y sus afectados. La única cifra sin cuantificar (línea base del tiempo de
+gestión de RRHH de la que BG-001 mide el 50 %) ya está marcada `[ASSUMPTION]` en el artefacto.
+
+#### Ausencias verificadas y su cobertura — las dos que sí importan
+
+Esta lente no aprueba por vacío: comprueba que lo que Business Modeling habría aportado tiene sustituto declarado.
+
+| Lo que la disciplina habría producido | Ausencia en este proyecto | Cobertura verificada |
+|---|---|---|
+| Trabajadores de negocio y su disposición de automatización | 0 trabajadores | El reparto de autorización lo fija CON-026 (grupo HR de AD frente al resto); la automatización es total por definición del producto (aplicación web interna) |
+| Entidades de negocio y su mapeo a clases de análisis | 0 entidades | CON-012 fija la casa única por familia de dato y CON-010/CON-011 el único dato propio del portal; el Architect no hereda ambigüedad de propiedad |
+| Reglas de negocio con identificador, fuente, adjunción y condición verificable | 0 documentos de reglas de negocio | CON-004..CON-013, CON-026 y CON-027 llegan ya identificadas y adjuntas desde el Work Order — el estándar se cumple sin artefacto que lo produzca |
+| Volatilidad de proceso anotada para la arquitectura | 0 anotaciones de negocio | La volatilidad la publica el Use-Case Model por caso de uso de sistema; su defecto actual está registrado como `Use-Case Model#F1` por la lente técnica |
+| Glosario de vocabulario especializado | Excluido | CON-033 excluye el Glosario para siempre; los identificadores técnicos no se traducen y no hay vocabulario de dominio que definir |
+
 ## Resolutions and Actions
 ### Reviewer lens
 <!-- review: Inception I1 -->
