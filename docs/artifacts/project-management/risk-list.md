@@ -1,0 +1,117 @@
+## Document Control
+
+| Campo | Valor |
+|---|---|
+| Fase | Inception |
+| Iteración | 1 (Ciclo 1) |
+| Estado | Borrador — pendiente de revisión de hito (LCO) |
+| Hito objetivo | Lifecycle Objectives (LCO) |
+
+## Risk Classification
+
+```plantuml
+@startuml PortalRiskClassification
+title Clasificación de riesgos — escala IARI Development Case §9.10: probabilidad × impacto = magnitud
+
+skinparam classAttributeIconSize 0
+
+class "Escala de probabilidad" as PE <<escala>> {
+  1 Muy baja — 10 % o menos
+  2 Baja — 11 % a 30 %
+  3 Media — 31 % a 50 %
+  4 Alta — 51 % a 70 %
+  5 Muy alta — más de 70 %
+}
+
+class "Escala de impacto" as IM <<escala>> {
+  1 Muy bajo — sin desviación registrable
+  2 Bajo — trabajo extra en la iteración, objetivos intactos
+  3 Medio — un objetivo se desliza a otra iteración prevista por la fase
+  4 Alto — el hito se retrasa: la fase necesita una iteración no prevista
+  5 Muy alto — éxito en peligro: requisito o restricción declarados incumplibles
+}
+
+class "Magnitud (exposición P × I)" as MG <<banda>> {
+  Baja — 1 a 2
+  Menor — 3 a 4
+  Moderada — 5 a 8
+  Significativa — 9 a 12
+  Alta — 15 a 25
+}
+
+class "Estrategias y aceptación" as EG <<regla>> {
+  Evitar — nombra la etapa que elimina la causa
+  Transferir — nombra quién la asume
+  Aceptar — mitigación + contingencia
+  Alta o Significativa aceptada: solo con la
+  respuesta del stakeholder — aquí CON-032,
+  concesión previa de la patrocinadora
+}
+
+class "Registro de Inception It-1" as RG <<registro>> {
+  R001 atributos LDAP (puesto, extensión)
+     P3 × I3 = 9 — Significativa
+  R002 adopción del fichaje digital
+     P3 × I2 = 6 — Moderada
+  R003 reintento del fichaje (FR-013) en navegadores reales
+     P2 × I4 = 8 — Moderada
+  R004 línea base de BG-001 sin dueño de medición
+     P2 × I2 = 4 — Menor
+}
+
+PE "1..5" -- "1..5" IM : un valor de cada escala por riesgo
+IM -- MG : la exposición cae en su banda
+MG -- EG : la banda fija quién puede aceptar
+MG .. RG : cada riesgo cae donde su exposición manda
+
+note right of MG
+  Ninguna escala propia: la escala citada es la
+  del IARI Development Case §9.10 (veredicto del
+  Development Case: por matriz canónica, sin delta).
+end note
+@enduml
+```
+
+## Risk Register
+
+Riesgos declarados en el Work Order (R001, R002 — el Project Manager los puntúa; su probabilidad e impacto declarados coinciden con la escala del IARI Development Case §9.10) y riesgos identificados por el equipo en su orden de levantamiento (R003, R004 — serie CON-032, misma probabilidad, impacto, mitigación y contingencia). Ningún riesgo con mecanismo de organización de desarrollo: aquí no existe tal organización — el sistema con LLM agent, el humano es solo el stakeholder — se retiran sin clasificar antes del registro.
+
+| Riesgo | Descripción | Categoría | P | I | Exposición | Magnitud | Estrategia | Propietario |
+|---|---|---|---|---|---|---|---|---|
+| R001 | Integración con Active Directory: los atributos LDAP que lee el directorio pueden no estar rellenos de forma consistente en las 3 oficinas (puesto, extensión). Si no se prueba pronto, el directorio muestra huecos | Técnico | 3 (Media) | 3 (Medio) | 9 | Significativa | Aceptar (concesión CON-032) | Software Architect |
+| R002 | Adopción del fichaje digital: algunos empleados pueden seguir usando Excel por costumbre si el cambio no se comunica bien | Negocio (dominio: personas que el sistema sirve) | 3 (Media) | 2 (Bajo) | 6 | Moderada | Aceptar (concesión CON-032) | Project Manager |
+| R003 | El mecanismo de reintento del fichaje (FR-013, AC-005) falla en los navegadores corporativos reales (Chrome/Edge, CON-025): script de página con localStorage e idempotencia no probado empíricamente contra la conducta real del navegador — no contra un suplente | Técnico | 2 (Baja) | 4 (Alto — el hito se retrasa: la fase necesita una iteración no prevista) | 8 | Moderada | Evitar | Test Designer / Test Manager |
+| R004 | La línea base del tiempo de gestión manual de RRHH que BG-001 mide (el 50 % del que se parte) no tiene dueño de medición: sin ella el objetivo no es verificable en Transición | Negocio (dominio: la operación que el sistema sirve) | 2 (Baja) | 2 (Bajo — trabajo extra del Proyecto de elaboración, dentro de sus objetivos) | 4 | Menor | Transferir | STK-001 (Laura Gómez) |
+
+Clasificación de los riesgos identificados por el equipo (mitigación y contingencia en la sección siguiente): R003 — probabilidad 2 (Baja: el mecanismo está enteramente fijado por FR-013 — localStorage, clave de idempotencia, POST reintentado, marca de tiempo del cliente — y el navegador objetivo está acotado a Chrome/Edge actuales, CON-025, lo que deja fuera la fragmentación de plataformas), impacto 4 (Alto: UC-001 es el CU ancla del portal — su flujo A1 protege el único fichaje que de otro modo se perdería, y la fase necesitaría una iteración no prevista para re-parar el mecanismo; ningún objetivo de la fase lo retira por defecto). R004 — probabilidad 2 (Baja: la medición al arrancar es una práctica de una sola toma y STK-001 puede ejercerla), impacto 2 (Bajo: el trabajo extra — registrar la práctica actual — cabe dentro de la iteración que arranca la medición).
+
+Riesgos retirados como NO APLICABLES — la organización de desarrollo no existe aquí y sus características no pueden materializarse:
+- Rotación y disponibilidad del equipo humano (clásico recurso/competencias/rotación): no hay personas que asignar, formar o retener — el sistema ejecuta con LLM agent.
+- Moral, fatiga y fricción entre miembros del equipo: mismo mecanismo — no hay grupo humano con Moral que desmoronar.
+- Curva de aprendizaje de la pila (.NET 10, PostgreSQL 18, Keycloak): los roles técnicos ejecutan con el conocimiento disponible; el resto no entra al alcance.
+
+Riesgos nombrados y no abiertos (la cadena causal los cierra, no es necesario un registro propio):
+- Disponibilidad, configuración y propiedad de Keycloak y de AD: CON-032 las excluye del riesgo de este proyecto — su operador es Infraestructura (STK-003), y la validación humana contra los reales (CON-027) llega antes del cierre de Elaboration; la cola humana no se presupuesta (CON-023) y el remedio si retrasa un hito es otra iteración.
+- Duplicados del fichaje por reintentos concurrentes: la idempotencia de FR-013 es el mecanismo diseñado, no un riesgo; su fallo se abre como R003 solo si falla en navegador real.
+- Pérdida de fichajes con la red caída más de 5 minutos: fuera de alcance — pasado el límite el empleado comunica a RRHH (UC-005, FR-013).
+- Huecos del directorio por atributos vacíos: la conducta está fijada (campo vacío, sin valor inventado, CON-011) — el riesgo no es el hueco, es R001 (la medición empírica temprana).
+
+## Risk Mitigation and Contingency
+
+| Riesgo | Acción de mitigación | Contingencia |
+|---|---|---|
+| R001 | El Software Architect valida empíricamente los atributos LDAP (puesto y extensión) contra el directorio de pruebas con entradas vacías declaradas (CON-027) en la construcción de la arquitectura de Elaboration: la Prueba de Concepto Arquitectónica es el candidato natural en cuanto la fase lo permita y el disparador §5.2 salte (re-evaluación por iteración según Development Case) | Si un atributo llega vacío o inconsistente en algunas de las 3 oficinas, el directorio lo muestra en blanco (CON-011, CON-013 — sin valor inventado): la conducta del sistema no cambia; lo que se reajusta es la expectativa del stakeholder en la revisión del hito |
+| R002 | La campaña de comunicación del nuevo canal la conduce STK-001 (patrocinadora): anuncio previo del corte del Excel para fichajes nuevos (BG-002) y del canal único (portal) — sin trabajo del equipo de desarrollo en la campaña | Si el hábito del Excel persiste en fichajes nuevos, el criterio de éxito se mide después de 3 meses (BG-003 deja la ventana temporal); la aceptadora reevalúa la comunicación o amplía la adopción — el alcance declarado no se recorta ni se aplaza |
+| R003 | El Test Designer diseña los casos de prueba del flujo A1 de UC-001 sobre los navegadores objetivo (Chrome y Edge actuales, CON-025) con la red real cortada — no sobre un suplente del navegador ni sobre red simulada: la Prueba de Concepto Arquitectónica de Elaboration es el primer banco de ensayo del mecanismo si su disparador salta; la cobertura de la fase Test de Inception (Test Manager — Plan de Pruebas) ya nombra el escenario | Si el mecanismo falla en navegador real en Elaboration, el flujo A1 se rediseña dentro de la misma fase (otra iteración de Elaboration la absorbe: el remedio declarado por CON-032 cuando un hito se retrasa) — el mecanismo no se abandona: FR-013 y AC-005 son requisitos declarados |
+| R004 | El Project Manager incluye medir la línea base (práctica actual: Excel + correos + PDF) en la planificación de Transición — su registro es requisito de entrada de la comprobación de BG-001 en la revisión del hito de Transición | Si la línea base no se registró, el criterio de BG-001 no es verificable y la revisión del hito de Transición lo lee como pendiente: la medición se hace retrospectiva con los registros que STK-001 conserve — el criterio no se sustituye ni se rebaja |
+
+Feasibilidad: el proyecto es viable — la infraestructura externa está operada y la validación humana contra Keycloak y AD reales (CON-027) la conduce Infraestructura con RRHH antes del cierre de Elaboration, fuera del plan del equipo (CON-032): el riesgo de proyecto se concentra en el trabajo del equipo (R003) y en la medición que otro conduce (R004). Alternativas consideradas: (a) desplegar el mecanismo de reintento en Elaboration sin esperas a Test — evitado: la fase Elaboration de Inception no ejecuta Test, y el banco de ensayo del mecanismo es la Prueba de Concepto Arquitectónica si su disparador §5.2 salta; (b) pedir a la patrocinadora otra aceptación expresa distinta de la del CON-032 — evitado: la concesión ya cubre de primera clase cada riesgo que el equipo levante y cuyo mecanismo fijan las restricciones declaradas.
+
+## Traceability
+
+| Elemento | Traces From | Link Type | Traces To |
+|---|---|---|---|
+| R001 | — | DependsOn | UC-011, UC-004 |
+| R002 | — | DependsOn | UC-001, BG-003 |
+| R003 | — | DependsOn | UC-001 |
+| R004 | — | DependsOn | BG-001 |
