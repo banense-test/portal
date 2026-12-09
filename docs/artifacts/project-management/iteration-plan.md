@@ -17,7 +17,6 @@ Inception It-1 deja lista la línea base que la puerta LCO juzga:
 5. Entorno de build y contrato de repositorio: pipeline CI bajo `.github/workflows` (CON-022 — nunca despliega, sin datos ni credenciales de producción), docs/CONTRIBUTING.md, docs/BRANCHING_STRATEGY.md, docs/DEPLOYMENT_STRATEGY.md y el ledger de Peticiones de Cambio — Integrator, Process Engineer, Deployment Manager, Configuration Manager, Change Control Manager.
 6. El Iteration Assessment no se produce este ciclo: se escribe al cierre de la iteración, después de que los revisores juzguen la puerta LCO.
 ## Plan and Milestones
-
 Secuencia de hitos a lo largo del proyecto — LCO cierra Inception, LCA cierra Elaboration, IOC cierra Construction, PR cierra Transition — una iteración por fase (Development Case, DC #8).
 
 ```plantuml
@@ -95,7 +94,7 @@ Profundidad de la cadena: 7 tramos secuenciales de agente (PM → Integrator →
 | 3 | Planificación del proyecto | Project Manager | Risk List (R001..R005), Iteration Plan — este documento |
 | 4 | Arquitectura candidata | Software Architect | SAD (esqueleto, mecanismos transversales, vista de despliegue) |
 | 5 | Entorno de build (CI) | Integrator | Implementation Model en el SCM (pipeline, CON-022) |
-| 6 | Plan de pruebas y estrategia de despliega y ramas | Test Manager (Test Plan no disparó: alcance de pruebas por iteración) + Deployment Manager + Configuration Manager | Test Evaluation Summary; docs/DEPLOYMENT_STRATEGY.md; docs/BRANCHING_STRATEGY.md |
+| 6 | Plan de pruebas y estrategia de despliegue y ramas | Test Manager (Test Plan no disparó: alcance de pruebas por iteración) + Deployment Manager + Configuration Manager | Test Evaluation Summary; docs/DEPLOYMENT_STRATEGY.md; docs/BRANCHING_STRATEGY.md |
 | 7 | Ledger de cambios desde Inception | Change Control Manager | Change Request (estados en etiquetas de SCM) |
 | 8 | Revisión del hito LCO | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | Review Record; el Management Reviewer pregunta al stakeholder lo que la puerta revisa |
 
