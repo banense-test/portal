@@ -8,14 +8,13 @@
 | Hito objetivo | Lifecycle Objectives (LCO) |
 
 ## Risk Classification
-
 ```plantuml
 @startuml PortalRiskClassification
 title Clasificación de riesgos — escala IARI Development Case §9.10: probabilidad × impacto = magnitud
 
 skinparam classAttributeIconSize 0
 
-class "Escala de probabilidad" as PE <<escala>> {
+class "Esla de probabilidad" as PE <<escala>> {
   1 Muy baja — 10 % o menos
   2 Baja — 11 % a 30 %
   3 Media — 31 % a 50 %
@@ -46,17 +45,21 @@ class "Estrategias y aceptación" as EG <<regla>> {
   Alta o Significativa aceptada: solo con la
   respuesta del stakeholder — aquí CON-032,
   concesión previa de la patrocinadora
+  (cada riesgo del equipo: primera clase,
+  misma prob., impacto, mitigación y contingencia)
 }
 
 class "Registro de Inception It-1" as RG <<registro>> {
   R001 atributos LDAP (puesto, extensión)
-     P3 × I3 = 9 — Significativa
-  R002 adopción del fichaje digital
-     P3 × I2 = 6 — Moderada
-  R003 reintento del fichaje (FR-013) en navegadores reales
-     P2 × I4 = 8 — Moderada
+     P3 × I3 = 9 — Significativa — Aceptar (CON-032)
+  R002 adopción de fichaje digital
+     P3 × I2 = 6 — Moderada — Aceptar (CON-032)
+  R003 reintento del fichaje (FR-013) sin ensayo real
+     P2 × I4 = 8 — Moderada — Evitar
   R004 línea base de BG-001 sin dueño de medición
-     P2 × I2 = 4 — Menor
+     P2 × I2 = 4 — Menor — Transferir a STK-001
+  R005 cola humana de validación y revisión de hito
+     P4 × I3 = 12 — Significativa — Aceptar (CON-032)
 }
 
 PE "1..5" -- "1..5" IM : un valor de cada escala por riesgo
@@ -71,7 +74,6 @@ note right of MG
 end note
 @enduml
 ```
-
 ## Risk Register
 
 Riesgos declarados en el Work Order (R001, R002 — el Project Manager los puntúa; su probabilidad e impacto declarados coinciden con la escala del IARI Development Case §9.10) y riesgos identificados por el equipo en su orden de levantamiento (R003, R004 — serie CON-032, misma probabilidad, impacto, mitigación y contingencia). Ningún riesgo con mecanismo de organización de desarrollo: aquí no existe tal organización — el sistema con LLM agent, el humano es solo el stakeholder — se retiran sin clasificar antes del registro.
