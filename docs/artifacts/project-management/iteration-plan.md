@@ -8,7 +8,6 @@
 | Hito objetivo | Lifecycle Objectives (LCO) |
 
 ## Iteration Objectives
-
 Inception It-1 deja lista la línea base que la puerta LCO juzga:
 
 1. Alcance modelado: los 12 CU candidatos trazados 1:1 a los FR declarados (UC-001..UC-012), con detalle de los dos arquitectónicamente significativos (UC-001 por la complejidad offline de FR-013 y el umbral NFR-001; UC-009 por la invariante CON-009) — Use-Case Model.
@@ -16,8 +15,7 @@ Inception It-1 deja lista la línea base que la puerta LCO juzga:
 3. Riesgos estructurados: 5 riesgos (R001..R005) con probabilidad, impacto, magnitud, estrategia, mitigación y contingencia; la cola humana de las revisiones de hito acotada en la Lista de Riesgos (R005), nunca pronosticada en el plan (CON-023) — Risk List (este ciclo: entregada por el Project Manager).
 4. Arquitectura candidata: SAD con el esqueleto de componentes, los mecanismos transversales (auth OIDC por Keycloak, auditoría, reintento del fichaje) y la vista de despliegue interna (CON-021) — Software Architect.
 5. Entorno de build y contrato de repositorio: pipeline CI bajo `.github/workflows` (CON-022 — nunca despliega, sin datos ni credenciales de producción), docs/CONTRIBUTING.md, docs/BRANCHING_STRATEGY.md, docs/DEPLOYMENT_STRATEGY.md y el ledger de Peticiones de Cambio — Integrator, Process Engineer, Deployment Manager, Configuration Manager, Change Control Manager.
-6. El Project Assessment no se produce este ciclo: se escribe al cierre de la iteración, después de que los revisores juzguen la puerta LCO.
-
+6. El Iteration Assessment no se produce este ciclo: se escribe al cierre de la iteración, después de que los revisores juzguen la puerta LCO.
 ## Plan and Milestones
 
 Secuencia de hitos a lo largo del proyecto — LCO cierra Inception, LCA cierra Elaboration, IOC cierra Construction, PR cierra Transition — una iteración por fase (Development Case, DC #8).
