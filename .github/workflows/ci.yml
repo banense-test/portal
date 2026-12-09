@@ -1,0 +1,87 @@
+# .github/workflows/ci.yml — pipeline de build + test del Portal del Empleado
+#
+# Disparadores: push y pull_request en TODAS las familias de rama del proceso
+# (main, iteration/**, chore/**, feature/**, hotfix/**) — cada rol recibe el
+# feedback de CI en su propia rama, no solo cuando un PR se abre más tarde.
+#
+# La CI nunca guarda datos ni credenciales de producción y nunca despliega
+# (CON-022): el despliegue lo hace Infraestructura (CON-028).
+#
+# Cadencia objetivo: >= 1 build/día hacia el cierre de iteración (mínimo 1/semana).
+#
+# Jerarquía de dependencias que fija el ORDEN de integración (hojas primero;
+# se afina en Elaboration con el SAD):
+#
+#   @startuml
+#   component "Portal (Razor Pages + API REST)" as Portal
+#   component "Fichajes" as Clocking
+#   component "Noticias" as News
+#   component "Directorio" as Directory
+#   database "PostgreSQL 18" as DB
+#   node "Keycloak" as IdP
+#   node "Active Directory" as AD
+#   Portal --> Clocking
+#   Portal --> News
+#   Portal --> Directory
+#   Clocking --> DB
+#   News --> DB
+#   Directory ..> AD : LDAP solo lectura
+#   Portal ..> IdP : OIDC
+#   @enduml
+
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+      - 'iteration/**'
+      - 'chore/**'
+      - 'feature/**'
+      - 'hotfix/**'
+  pull_request:
+    branches:
+      - main
+      - 'iteration/**'
+      - 'chore/**'
+      - 'feature/**'
+      - 'hotfix/**'
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Sincronizar Portal.sln con el árbol src/ + tests/
+        run: |
+          mapfile -t projs < <(find src tests -name '*.csproj' | sort)
+          existing="$(dotnet sln Portal.sln list | tr '\\' '/' | sort -u)"
+          for proj in "${projs[@]}"; do
+            grep -qx "$proj" <<<"$existing" || dotnet sln Portal.sln add "$proj"
+          done
+      - name: Compilar
+        run: dotnet build Portal.sln -c Release
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Sincronizar Portal.sln con el árbol src/ + tests/
+        run: |
+          mapfile -t projs < <(find src tests -name '*.csproj' | sort)
+          existing="$(dotnet sln Portal.sln list | tr '\\' '/' | sort -u)"
+          for proj in "${projs[@]}"; do
+            grep -qx "$proj" <<<"$existing" || dotnet sln Portal.sln add "$proj"
+          done
+      - name: Ejecutar tests
+        run: dotnet test Portal.sln -c Release
