@@ -1,0 +1,392 @@
+## Document Control
+### Reviewer lens
+<!-- review: Inception I1 -->
+
+| Campo | Valor |
+|---|---|
+| Fase | Inception |
+| Iteración | 1 (Ciclo 1) |
+| Estado | Revisión de hito emitida — el hito LCO no puede cerrarse mientras el hallazgo Crítico esté sin respuesta |
+| Hito objetivo | Lifecycle Objectives (LCO) |
+| Lente | Reviewer — revisión técnica (base genérica: Requirements, Design y Architecture Reviewer) |
+| Alcance revisado | 8 artefactos de la iteración + estado SCM |
+
+## Review Scope and Criteria
+### Reviewer lens
+<!-- review: Inception I1 -->
+
+Revisión técnica de la puerta LCO sobre todo artefacto de la iteración. El criterio de la puerta es el de
+criterios de salida de fase, no de completitud: en Inception se juzga si el esbozo es factible y si la línea
+base que Elaboration consumirá es correcta — no si está acabada.
+
+**Artefactos revisados (8):** Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List,
+Iteration Plan, Software Architecture Document, Test Evaluation Summary. Leídos en su integridad; los cinco
+artefactos de los que dependen (Vision → Use-Case Model → SAD → Test Evaluation Summary; Risk List → Iteration Plan)
+se leyeron antes de juzgar a sus consumidores.
+
+**Estado SCM verificado como evidencia, en lugar de aceptar lo que los artefactos declaran:**
+
+- Pull requests abiertos: ninguno. Nada que disponer en la puerta.
+- Build de la rama por defecto: `success` — pipeline `.github/workflows/ci.yml`, run 48380359101, sobre `main`.
+- Defectos abiertos en el tracker: ninguno.
+- Contratos de repositorio presentes y legibles: `docs/CONTRIBUTING.md`, `docs/BRANCHING_STRATEGY.md`,
+  `docs/DEPLOYMENT_STRATEGY.md`.
+- Change Request: no existe como artefacto ni como entrada en el tracker — se registra abajo contra el criterio
+  de salida 6 del Iteration Plan, que lo exige.
+- Fase: Inception no produce código de producto. Ningún PR con código, ningún tag de baseline — conforme.
+
+**Lista de verificación aplicada por tipo de artefacto:**
+
+| Artefacto | Lista aplicada |
+|---|---|
+| Development Case | Conformidad con la línea base IARI (roster, propiedad, universo CORE+opcionales) y justificación de cada disparador declarado |
+| Vision | Claridad de la propuesta, stakeholders como actores, trazabilidad de objetivos, supuestos declarados |
+| Use-Case Model | Forma de los casos de uso, fuente declarada por CU, cobertura de requisitos, volatilidad como insumo de la arquitectura |
+| Supplementary Specification | Mecanismos transversales fuera del modelo de CU, alcance de los NFR, trazabilidad de derivaciones |
+| Risk List | Escala del DC, puntuación, estrategias, aceptación fundamentada, aristas de trazabilidad |
+| Iteration Plan | Ejecutabilidad del plan contra el proceso de la fase, criterios de salida verificables, unidades de medida |
+| Software Architecture Document | Partición en subsistemas, coherencia entre vistas, trazabilidad, integridad del esbozo |
+| Test Evaluation Summary | Verificabilidad por requisito, aritmética de cobertura, cifras con fuente |
+
+**Trazabilidad verificada contra el árbol de trazas del proyecto:** 35 raíces, 109 nodos, 0 aristas `SUSPECT`.
+Los 13 FR declarados refinan a UC-001..UC-012, todo UC es realizado por al menos un componente, ningún FR, NFR
+ni UC queda `«LEAF»`. Los 5 riesgos registrados llevan sus aristas `DependsOn`. La matriz de cumplimiento de abajo
+es el resultado de la lente sobre cada criterio.
+
+```plantuml
+@startuml ReviewerLCO_ComplianceMatrix
+title Matriz de cumplimiento — lente tecnica en la puerta LCO (Inception It-1)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+package "PASS — criterio satisfecho" #D5E8D4 {
+  class "Conformidad con el DC base\nroster, propiedad, universo CORE" as P1
+  class "Disparadores de opcionales\n0 de 6, 6 condiciones auditadas" as P2
+  class "Forma de los casos de uso\nninguna mecanismo transversal como UC" as P3
+  class "Fuente de cada UC\n12 de 12 citan un FR declarado" as P4
+  class "Cobertura FR -> UC\n13 de 13 FR con UC, 0 LEAF" as P5
+  class "Contratos de repositorio\nCONTRIBUTING, BRANCHING, DEPLOYMENT" as P6
+  class "Build en la rama por defecto\nsuccess, run 48380359101" as P7
+  class "Estado SCM\n0 PR abiertos, 0 defectos abiertos" as P8
+  class "Trazabilidad de riesgos\n5 riesgos puntuados, 7 aristas, CON-032" as P9
+  class "Vista de Despliegue\nKeycloak y AD dentro de la red, 2 nodos" as P10
+}
+
+package "FAIL — hallazgo registrado" #F8CECC {
+  class "SS F1\nAuditoria del destacado anadida a NFR-003" as F1
+  class "UCM F1\nNingun UC en Volatility: High" as F2
+  class "SAD F1\nParticion por capa y por area" as F3
+  class "SAD F2\nAristas copiadas, fila vacia" as F4
+  class "IP F1\nCriterio de salida 6 sin el ledger CR" as F5
+  class "TES F1\nEsfuerzo de prueba 30-50 % sin fuente" as F6
+  class "TES F2\nRecuento 13 frente a 16 requisitos" as F7
+  class "DC F1\nFundamento del Modelo de Datos" as F8
+}
+
+note bottom of F1
+  Un defecto se evalua una sola vez, en el paquete de su resultado.
+  El veredicto de la puerta no se deduce del numero de celdas:
+  ver la seccion Disposition.
+end note
+@enduml
+```
+
+## Findings
+### Reviewer lens
+<!-- review: Inception I1 -->
+
+Ocho hallazgos sobre ocho artefactos revisados. El mapa de abajo los sitúa en la cadena de consumo: dónde se
+sienta cada defecto y qué rol lo hereda si nadie lo corrige.
+
+```plantuml
+@startuml ReviewerLCO_AnnotatedChain
+title Donde se sienta cada hallazgo en la cadena de artefactos
+skinparam shadowing false
+left to right direction
+skinparam componentStyle rectangle
+
+component "Vision" as V #D5E8D4
+component "Use-Case Model" as UCM #F8CECC
+component "Supplementary Specification" as SS #F8CECC
+component "Risk List" as RL #D5E8D4
+component "Iteration Plan" as IP #F8CECC
+component "Software Architecture Document" as SAD #F8CECC
+component "Test Evaluation Summary" as TES #F8CECC
+component "Development Case" as DC #FFF2CC
+
+V --> UCM : FR-NNN
+UCM --> SAD : UC-NNN y volatilidad
+SS --> SAD : NFR y mecanismos
+RL --> IP : riesgos
+DC --> UCM : tailoring
+SAD --> TES : arquitectura bajo prueba
+
+note top of SS
+  SS F1 Critical — la auditoria de «destacar» se anade a
+  NFR-003 sin marca [DERIVED] y sin respuesta del stakeholder.
+end note
+note bottom of UCM
+  UCM F1 Major — ningun UC en «Volatility: High»; UC-001 se declara
+  Low en la encuesta y su propio detalle cita Vol: High. El SAD reparte
+  COMP-001 y COMP-002 sobre ese High.
+end note
+note right of SAD
+  SAD F1 Major — subsistemas en paquetes por capa
+  (Presentacion / Aplicacion / Integracion) y por area funcional.
+  SAD F2 Minor — aristas copiadas y fila vacia en su trazabilidad.
+end note
+note bottom of IP
+  IP F1 Major — el criterio de salida 6 exige el ledger de Peticiones
+  de Cambio: no existe el artefacto ni una entrada en el tracker.
+end note
+note bottom of TES
+  TES F1 Major — «30-50 % del esfuerzo del proyecto» sin fuente ni
+  [ASSUMPTION]. TES F2 Minor — 13 requisitos donde hay 16.
+end note
+note bottom of DC
+  DC F1 Minor — el fundamento del opcional Modelo de Datos afirma que
+  PostgreSQL solo guarda la categoria del trabajador.
+end note
+@enduml
+```
+
+#### Supplementary Specification — SS F1 (Critical)
+
+La sección Functionality amplía la obligación de auditoría a una operación que NFR-003 no enumera: «La operación
+de destacar o quitar el destacado de una noticia se audita con la terna igual que publicar, editar y despublicar
+(deriva del principio de FR-008...)». NFR-003 fija la lista cerrada de lo que se audita —publicación, edición,
+despublicación, cambio de categoría de trabajador, y corrección/inserto de fichaje— y no incluye el destacado.
+La ampliación se razona en el propio texto y aun así se escribe como obligación, sin la marca
+`[DERIVED — de NFR-003, pendiente de confirmación del stakeholder]` que la regla de alcance exige. Es una
+derivación promovida en silencio a alcance declarado: el Software Architect ya la trata como requisito (COMP-003
+escribe auditoría en cada operación) y nada la devolverá a pregunta abierta.
+
+**Remediación:** o restituir el alcance declarado eliminando el destacado de la obligación, o conservarla marcada
+`[DERIVED — de NFR-003, pendiente de confirmación del stakeholder]` con su arista registrada y la pregunta elevada
+al stakeholder en este ciclo. La segunda es la recomendada — es coherente con el propósito de NFR-003 y de coste
+bajo — pero la elección no es del System Analyst.
+
+#### Use-Case Model — UCM F1 (Major)
+
+El modelo se contradice en la única columna de la que depende el reparto de la arquitectura. La tabla Use-Case
+Survey asigna a UC-001 «Volatilidad: Low»; la especificación del mismo UC-001 se rotula, unas líneas después,
+«[Volatilidad: Low — Vol: High del flujo offline cubierto por el CU, mecanismo ya fijado]». Ningún UC queda
+marcado «Volatility: High»: UC-001 y UC-009, los dos que el documento trata como arquitectónicamente
+significativos, se declaran Low, y los Medium lo son por reglas de negocio fijadas, no por volatilidad. El SAD ya
+consumió ese insumo: su Vista de Casos de Uso ordena la priorización sobre estas volatilidades y su Vista Lógica
+reparte COMP-001 y COMP-002 —Presentación y API de Fichajes— sobre el flujo offline de UC-001 que la encuesta
+declara Low. Sin un solo High, la regla de partición de subsistemas no tiene de dónde derivarse.
+
+**Remediación:** fijar una sola volatilidad por UC en todo el documento, elegida por exposición al cambio del
+proceso y no por estabilidad del mecanismo: UC-001 es High —su propio detalle lo dice, es el objeto de R003 y el
+único comportamiento distribuido del sistema—; UC-009 y UC-010 sostienen la invariante global CON-009 y merecen al
+menos Medium. Corregir la encuesta y el rótulo, publicar la columna como fuente única y avisar al Software
+Architect de que el insumo cambió.
+
+#### Software Architecture Document — SAD F1 (Major) y SAD F2 (Minor)
+
+**SAD F1 (Major) — partición en subsistemas.** Los tres paquetes de la Vista Lógica son capas
+—Presentación / Aplicación / Integración de Identidad— y cinco de los seis componentes se nombran por capa
+(COMP-001 Portal Web), por la familia de datos que atienden (API de Fichajes, API de Noticias, API de Directorio)
+o por el mecanismo que implementan (COMP-006 Registro de Auditoría). El documento declara la regla contraria dos
+párrafos antes —«la descomposición sigue el eje de cambio declarado, no la lista de funciones»— y no la cumple;
+ningún subsistema se ancla a un caso de uso de volatilidad alta, y la causa próxima es el hallazgo UCM F1. El
+consumidor inmediato es el Designer: el Design Model de Elaboration hereda estos seis límites, y un límite trazado
+por capa obliga a tocar todos los subsistemas cuando cambia una sola regla de negocio volátil.
+
+**Remediación:** rehacer la Vista Lógica sobre el eje de cambio, con un subsistema por cúmulo de reglas volátiles
+declaradas y nombrado por lo que encapsula —«Registro de Jornada» (CON-007, CON-008, FR-013), «Ciclo de Vida de
+Noticias» (CON-009, FR-008, FR-009), «Categoría del Trabajador» (CON-010, CON-012), «Lectura de Directorio»
+(CON-001, CON-012, R001)— dejando auth y auditoría como mecanismos transversales y no como subsistemas, y
+expresando las capas como decisión de empaquetado y despliegue. Cada subsistema nombra en su nota la regla volátil
+que lo justifica. Hacerlo junto con UCM F1.
+
+**SAD F2 (Minor) — aristas copiadas.** La tabla Traceability pone inputs declarados (NFR-001, NFR-003, FR-013,
+CON-001) en la columna Elemento y escribe la arista en Traces To con Link Type Derives, cuando la arista pertenece
+a la fila del componente que deriva de ese input, con el input en Traces From y solo DependsOn en Traces To.
+Además la fila «COMP-006 | — | DependsOn | —» no declara ninguna arista. No hay contradicción con el grafo —el
+árbol de trazas sí lleva esas aristas— así que el defecto es de forma.
+
+**Remediación:** una fila por elemento con sus propias aristas; mover NFR-001, NFR-003, FR-013 y CON-001 a la
+columna Traces From de sus componentes; eliminar la fila vacía.
+
+#### Iteration Plan — IP F1 (Major)
+
+El criterio de salida 6 del propio plan no se cumple. Exige «El Change Request (ledger) está abierto: los estados
+CR vivos como etiquetas en el SCM en Inception» y lo cuenta entre los objetivos de la iteración atribuyéndolo al
+Change Control Manager; ni el artefacto Change Request existe en el proyecto ni el tracker SCM registra una sola
+issue. Es un artefacto CORE, producido desde Inception por la etapa Change Control Manager — Change Request
+Management del proceso de la fase: sin él ninguna Petición de Cambio puede abrirse, clasificarse ni asignarse, y
+el mecanismo que gobierna todo cambio posterior no está en pie en la puerta LCO.
+
+**Remediación:** no rebajar el criterio. El Change Control Manager produce el artefacto Change Request en esta
+iteración, con su sección de decisiones y estado vacía pero operativa y el régimen de etiquetas `cr:*` que
+`docs/CONTRIBUTING.md` ya define, y lo publica antes de la puerta. Si no llega, el criterio queda no satisfecho en
+la evaluación de cierre y el Management Reviewer lo lleva a la pregunta de sanción del hito.
+
+#### Test Evaluation Summary — TES F1 (Major) y TES F2 (Minor)
+
+**TES F1 (Major) — cifra sin fuente.** «El coste de prueba se planifica en el rango 30–50 % del esfuerzo del
+proyecto» no cita fuente del stakeholder ni lleva marca `[ASSUMPTION — requires validation]`. Ningún input
+declarado contiene ese porcentaje, y el proyecto no tiene unidad de esfuerzo que lo haga medible: CON-023 registra
+tokens y tiempo de iteraciones cerradas y no hay ninguna fase cerrada. Aguas abajo se lee como compromiso de
+planificación y se compara contra lo real en cada revisión de hito.
+
+**Remediación:** sustituir la cifra por la obligación cualitativa —regresión obligatoria en cada iteración de
+Construction, la PoC del flujo A1 como objetivo prioritario de Elaboration— sin porcentaje; si se conserva el
+orden de magnitud como intención, marcarlo `[ASSUMPTION — requires validation]` con su base nombrada.
+
+**TES F2 (Minor) — recuento.** «Los 13 requisitos declarados (FR-001 a FR-013, NFR-001 a NFR-003, más AC-001 a
+AC-005)» suma mal: son 13 FR, 3 NFR y 5 AC — 16 requisitos declarados y 21 objetos exigibles. La tabla de objetos
+de Test Scope sí enumera los ocho objetos correctos, así que el veredicto de verificabilidad es correcto; falla la
+cifra que lo resume.
+
+**Remediación:** separar las tres familias en el resumen y hacer que la cifra coincida con la tabla.
+
+#### Development Case — DC F1 (Minor)
+
+El veredicto «Modelo de Datos sin disparo» es correcto en su conclusión y falso en su premisa: afirma que «el
+portal posee solo la categoría del trabajador en su base de datos PostgreSQL», cuando el SAD declara cuatro
+familias de datos en PostgreSQL 18 —fichajes y correcciones, noticias, categoría del trabajador y rastro de
+auditoría— y NFR-003 exige que ese rastro se escriba y se lea de la misma base. Una re-evaluación posterior del
+disparador leería esa premisa como hecho establecido. Aparte, Disciplines and Intensity enumera tres viñetas de
+Business Modeling, la tercera una tautología que no añade decisión a la segunda.
+
+**Remediación:** fundamentar el veredicto sobre las cuatro familias reales, contando el umbral de entidades sobre
+ellas; y dejar una sola viñeta de Business Modeling.
+
+#### Vision — sin hallazgo
+
+Cierra sin defecto desde esta lente. Declara su único supuesto de cuantificación —la línea base de BG-001— como
+`[ASSUMPTION]`, sus stakeholders se corresponden uno a uno con los declarados y se usan como actores, sus objetivos
+citan BG-001..BG-003 y sus exclusiones reproducen las once del Scope Statement. La cifra de 200 empleados y 3
+oficinas viene del input declarado.
+
+#### Risk List — sin hallazgo
+
+Cierra sin defecto desde esta lente. Los cinco riesgos se puntúan en la escala del Development Case sin inventar
+una propia, la magnitud se deriva del producto P×I en lugar de elegirse, la aceptación de R001, R002 y R005 se
+ancla en CON-032 y se cita el párrafo que la concede, R003 y R004 no invocan aceptación porque su estrategia no la
+requiere, y las cinco filas de trazabilidad llevan sus aristas `DependsOn` tal como el árbol de trazas las recoge.
+La cola humana se declara como riesgo y nunca como estimación, conforme a CON-023.
+
+## Resolutions and Actions
+### Reviewer lens
+<!-- review: Inception I1 -->
+
+Esta es la primera revisión de esta lente sobre el proyecto: no hay hallazgos previos que reconciliar. La
+verificación de cierre se materializa en el siguiente ciclo de esta lente, con una llamada por hallazgo.
+
+**Distribución de los hallazgos registrados:**
+
+```plantuml
+@startuml ReviewerLCO_DefectDistribution
+title Distribucion de hallazgos — severidad por artefacto (lente tecnica, Inception It-1)
+skinparam shadowing false
+left to right direction
+
+class "Supplementary Specification" as SS #F8CECC {
+  Critical : 1 — SS F1
+  Major : 0
+  Minor : 0
+}
+class "Use-Case Model" as UCM #F8CECC {
+  Critical : 0
+  Major : 1 — UCM F1
+  Minor : 0
+}
+class "Software Architecture Document" as SAD #F8CECC {
+  Critical : 0
+  Major : 1 — SAD F1
+  Minor : 1 — SAD F2
+}
+class "Iteration Plan" as IP #F8CECC {
+  Critical : 0
+  Major : 1 — IP F1
+  Minor : 0
+}
+class "Test Evaluation Summary" as TES #F8CECC {
+  Critical : 0
+  Major : 1 — TES F1
+  Minor : 1 — TES F2
+}
+class "Development Case" as DC #FFF2CC {
+  Critical : 0
+  Major : 0
+  Minor : 1 — DC F1
+}
+class "Vision" as V #D5E8D4 {
+  Critical : 0
+  Major : 0
+  Minor : 0
+}
+class "Risk List" as RL #D5E8D4 {
+  Critical : 0
+  Major : 0
+  Minor : 0
+}
+
+note bottom of V
+  Vision y Risk List cierran sin hallazgo: el primero declara su
+  supuesto de linea base como [ASSUMPTION]; el segundo puntua los
+  cinco riesgos en la escala del DC y ancla su aceptacion en CON-032.
+end note
+note bottom of IP
+  El Change Request no aparece como fila: no existe como artefacto.
+  Su ausencia se registra contra el criterio de salida 6 de este plan.
+end note
+@enduml
+```
+
+**Acciones abiertas para el siguiente ciclo:**
+
+| Acción | Propietario | Bloquea la puerta |
+|---|---|---|
+| Responder a SS F1 y ajustar el alcance de auditoría a la respuesta | System Analyst, con la respuesta del stakeholder | Sí |
+| Publicar volatilidades coherentes por UC y avisar al Software Architect | System Analyst | Sí — habilita SAD F1 |
+| Rehacer la Vista Lógica sobre el eje de cambio | Software Architect | Sí |
+| Publicar el artefacto Change Request con el ledger operativo | Change Control Manager | Sí |
+| Retirar la cifra de esfuerzo de prueba o marcarla como supuesto | Test Manager | Sí |
+| Corregir la tabla de trazabilidad del SAD | Software Architect | No |
+| Corregir el recuento de requisitos del Test Evaluation Summary | Test Manager | No |
+| Corregir el fundamento del disparador del Modelo de Datos | Process Engineer | No |
+
+**Una dependencia entre acciones que conviene no romper:** la reelaboración de la Vista Lógica (SAD F1) consume las
+volatilidades corregidas (UCM F1). Si el Software Architect rehace la partición antes de que el Use-Case Model
+publique una sola volatilidad High, la rehará sobre el mismo insumo vacío y el defecto se reproducirá.
+
+## Disposition
+### Reviewer lens
+<!-- review: Inception I1 -->
+
+**Disposición del hito: NO SANCIONABLE en el estado revisado.** No por volumen de hallazgos —ocho, de los cuales
+cuatro son menores o no bloquean— sino por tres defectos que ocupan posiciones que la puerta no puede saltarse.
+
+**Disposición por artefacto:**
+
+| Artefacto | Disposición | Fundamento |
+|---|---|---|
+| Vision | Aprobado | Sin hallazgo |
+| Risk List | Aprobado | Sin hallazgo |
+| Development Case | Aprobado | Solo un menor, que su dueño corrige en su siguiente turno |
+| Use-Case Model | Aprobado con cambios | UCM F1 — Major, y es el insumo del reparto arquitectónico |
+| Software Architecture Document | Aprobado con cambios | SAD F1 — Major; SAD F2 es menor |
+| Iteration Plan | Aprobado con cambios | IP F1 — Major, pero el defecto es la ausencia del Change Request, no el plan |
+| Test Evaluation Summary | Aprobado con cambios | TES F1 — Major; TES F2 es menor |
+| Supplementary Specification | Rechazado | SS F1 — Critical, pendiente de decisión del stakeholder |
+
+**Por qué el hito no se sanciona.** El primer defecto es el Crítico: la obligación de auditar el destacado se
+añadió a NFR-003 sin la respuesta de quien fijó NFR-003, y solo el stakeholder puede resolverla — o retirarla, o
+confirmarla. Ningún rol interno puede cerrarla. El segundo es la partición en subsistemas: la arquitectura
+candidata se organiza hoy por capa y por área funcional, de modo que Elaboration no tiene un eje de cambio que
+heredar; y su causa —la ausencia de cualquier volatilidad alta en el modelo de casos de uso— es un Major del
+documento que la alimenta, así que la corrección atraviesa dos roles y no puede hacerse a mitad de la puerta. El
+tercero es de proceso y está en el plan mismo: su criterio de salida 6 exige el ledger de Peticiones de Cambio y
+ese ledger no existe, ni como artefacto ni como entrada en el tracker.
+
+Lo que sí queda demostrado y sirve de base a la siguiente iteración: el alcance declarado está modelado sin una
+sola derivación promovida en silencio —12 CU, cada uno citando su FR, sin mecanismos transversales convertidos en
+casos de uso, sin un FR ni un UC sin realización—; la cadena de integración declarada funciona, con la build de
+`main` en verde y ningún pull request ni defecto abierto; los contratos de repositorio existen; y el Risk List
+puntúa sus cinco riesgos en la escala del Development Case y ancla su aceptación en CON-032 sin recortar alcance.
+El esbozo es factible; no es todavía consumible aguas abajo.
