@@ -191,7 +191,6 @@ Esbozo de Inception — se completa en Elaboration con los diagramas de secuenci
 - Los invariantes concurrentes se imponen en el núcleo con transacciones y unicidad: la clave de idempotencia es única (rechazo de duplicados, FR-013), la invariante de destacada se impone en la actualización (CON-009), la auditoría se escribe en la misma transacción de la operación (NFR-003).
 
 ## Deployment View
-
 ```plantuml
 @startuml Portal_SAD_Deploy_Inception
 title Vista de Despliegue — topología física: red corporativa única, cero en la nube (Inception IT-1)
@@ -207,10 +206,10 @@ node "Oficinas — 3 sedes de Cuba Corp (CON-014)" as OFF {
 }
 
 node "Red Corporativa Interna — única frontera (CON-024)" as INTRANET {
-  node "Windows Server A\nparque interno operado por STK-003 (CON-003)" as APPSRV {
+  node "Windows Server A — nodo del portal\nparque interno operado por STK-003 (CON-003)" as APPSRV {
     artifact "Portal del Empleado (.NET 10)\nCOMP-001 a COMP-006" as PORTAL
   }
-  node "Windows Server B\nparque interno operado por STK-003 (CON-019)" as DBSRV {
+  node "Windows Server B — nodo de la base de datos\nparque interno operado por STK-003 (CON-019)" as DBSRV {
     database "PostgreSQL 18\nparche flotante, mayor fijada (CON-019)" as PG
   }
   node "Windows Server C\n(operado por STK-003 — ya funcionando)" as IDSRV {
@@ -253,10 +252,9 @@ note bottom of INTRANET : N_CI
 @enduml
 ```
 
-Lectura de la Vista: el portal despliega en un nodo Windows del parque interno como una única aplicación .NET 10 (COMP-001 a COMP-006), con PostgreSQL 18 en otro nodo bajo la práctica de backup existente (CON-031); Keycloak y AD corren en el tercer nodo y quedan fuera del despliegue del proyecto (CON-020, CON-001): el portal solo configura cliente OIDC y cuenta LDAP, con valores reales que Infraestructura pone en el despliegue (CON-027). El despliegue, la monitorización y el parcheo en producción son de Infraestructura (CON-028).
+Lectura de la Vista: el portal despliega en un nodo Windows del parque interno como una única aplicación .NET 10 (COMP-001 a COMP-006), con PostgreSQL 18 en un segundo nodo distinto — topología de **dos servidores separados (portal y base de datos)** adoptada y confirmada por el stakeholder (ADR-005; su respuesta literal: «Dos servidores separados (portal y base de datos). Así lo ha configurado Infra»). Keycloak y AD corren en el tercer nodo y quedan fuera del despliegue del proyecto (CON-020, CON-001): el portal solo configura cliente OIDC y cuenta LDAP, con valores reales que Infraestructura pone en el despliegue (CON-027). El despliegue, la monitorización y el parcheo en producción son de Infraestructura (CON-028).
 
 [OMITTED: Deployment Model — trigger no disparado: la topología es un nodo de aplicación + un nodo de base de datos + un nodo de identidad ajeno al proyecto, sin entornos multiesenario no triviales; la Vista de Despliegue de este SAD la cubre de forma completa]
-
 ## Implementation View
 
 Repositorio único con el portal: una solución .NET 10 cuyo mapeo sigue los subsistemas (un proyecto por subsistema COMP-001 a COMP-006, con los de la API REST en el mismo runtime según el diagrama de componentes). Las pruebas corren contra los sustitutos declarados — emisor OIDC de prueba y directorio LDAP de prueba con entradas con el puesto o la extensión vacíos (CON-027). La build y los tests corren en la CI alojada del proveedor SCM (CON-022): nunca despliega, nunca guarda datos o credenciales de producción. La estructura fina de paquetes la fija el Diseñador en Elaboration.
