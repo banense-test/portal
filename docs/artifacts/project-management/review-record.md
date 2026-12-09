@@ -589,6 +589,71 @@ corrección de SS F1 no se limita al artefacto que la contiene — el Software A
 auditoría en cada operación de noticias y el Test Manager la hereda como objeto verificable, así que ambos deben
 retirarla de su trabajo aunque el texto haya desaparecido de la especificación.
 
+### Business Reviewer lens
+<!-- review: Inception I1 -->
+
+Primer ciclo de esta lente sobre el proyecto: no existen hallazgos propios anteriores que reconciliar, y por tanto
+ninguna llamada de cierre. Los dos hallazgos vivos del proyecto (`Supplementary Specification#F1` Critical y
+`Use-Case Model#F1` Major) los emitió la lente técnica y solo esa lente los cierra; esta lente no los toca.
+
+**Acciones abiertas de esta lente: ninguna.** No hay trabajo pendiente del Business Process Analyst que bloquee la
+puerta, y no hay acción que encomendar a otro rol por causa de esta disciplina.
+
+```plantuml
+@startuml BusinessReviewerLCO_DefectDistribution
+title Distribucion de hallazgos — lente de negocio, severidad por artefacto (Inception It-1)
+skinparam shadowing false
+left to right direction
+
+class "Development Case" as DC #D5E8D4 {
+  Critical : 0
+  Major : 0
+  Minor : 0
+  nota : veredicto 4 sostenido
+}
+class "Use-Case Model" as UCM #D5E8D4 {
+  Critical : 0
+  Major : 0
+  Minor : 0
+  nota : 0 secciones de negocio, correctamente
+}
+class "Vision" as VIS #D5E8D4 {
+  Critical : 0
+  Major : 0
+  Minor : 0
+  nota : BG-001..BG-003 cuantificados
+}
+class "Supplementary Specification" as SS #D5E8D4 {
+  Critical : 0
+  Major : 0
+  Minor : 0
+  nota : reglas CON ya fijadas por el stakeholder
+}
+class "Glossary" as GL #EEEEEE {
+  estado : excluido por CON-033
+  hallazgos : no aplica
+}
+
+note bottom of DC
+  Total de hallazgos de la lente de negocio en la puerta LCO: 0.
+  El diagrama no muestra un paquete FAIL porque no hay ninguno:
+  las clases de defecto de esta lente no tienen portador en un
+  proyecto con business-process-led = false verificado.
+end note
+note bottom of SS
+  Los hallazgos abiertos del proyecto (SS#F1 Critical, UCM#F1 Major)
+  pertenecen a la lente tecnica y se evaluan alli, una sola vez,
+  en el paquete de su resultado.
+end note
+@enduml
+```
+
+**Lo que esta lente audita en el siguiente ciclo** (solo si el hecho cambia, no por rutina): si una Petición de Cambio
+o una expansión de alcance introduce rediseño de proceso, validación de vocabulario de dominio o decisiones de negocio
+que hoy llegan resueltas, el veredicto §4 deja de sostenerse y Business Modeling pasa a activa. En ese momento esta
+lente sí exige el modelo de negocio completo —casos de uso de negocio, realizaciones y anotaciones de automatización—
+y su ausencia pasaría a ser el defecto principal.
+
 ## Disposition
 ### Reviewer lens
 <!-- review: Inception I1 -->
