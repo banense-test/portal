@@ -133,6 +133,6 @@ El cuerpo de cada tag `baseline-*` contiene, en texto plano y sin narrativa:
 
 - **Pedigrí primero:** el flujo de cerrojos de arriba es incondicional; sin `APPROVED` + CI verde no existe baseline.
 - **Status en herramientas, no en documentos:** progreso, envejecimiento y distribución de ramas/PRs/tags/Issues los leen los dashboards del grafo SCM directamente; no se escribe informe de estado.
-- **Nomenclatura verificada por barrido:** el.Configuration Manager barre las ramas activas (p. ej. vía `scm_list_branches_with_label`) y registra toda violación como Issue; no renombra en silencio.
+- **Nomenclatura verificada por barrido:** el Configuration Manager barre las ramas activas (p. ej. vía `scm_list_branches_with_label`) y registra toda violación como Issue; no renombra en silencio.
 - **CRs fuera de tu alcance:** el estado de la Petición de Cambio (`cr:new` → `cr:approved` → `cr:complete`) lo gobierna el Change Control Manager; este archivo no lo duplica. El Configuration Manager solo consume las ramas y PRs que el CCM autoriza.
 - **Etiquetas de cerrojo:** las cuatro etiquetas de fallo del Configuration Manager (`missing-approval`, `ci-broken-on-main`, `release-blocker`, `naming-violation`) se aplican tal como las define la tabla de etiquetas de `docs/CONTRIBUTING.md`, que manda en el vocabulario de etiquetas.
