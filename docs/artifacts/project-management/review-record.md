@@ -110,6 +110,107 @@ end note
 @enduml
 ```
 
+### Business Reviewer lens
+<!-- review: Inception I1 -->
+
+Revisión de la puerta LCO desde la disciplina de Business Modeling. El criterio no es la completitud del modelo de
+negocio —es el criterio de salida de fase aplicado a una disciplina cuya activación está condicionada por el
+Development Case—. La pregunta que esta lente responde es una sola: **¿está Business Modeling correctamente inactiva,
+y su ausencia deja algún hueco en la base que Elaboration consumirá?**
+
+El veredicto del Development Case se auditó contra el alcance declarado en lugar de aceptarse por declaración del
+autor. Los cuatro criterios de §4 se comprobaron uno a uno, y el inventario de secciones de negocio se hizo sobre los
+artefactos reales, no sobre lo que el DC afirma.
+
+```plantuml
+@startuml BusinessReviewerLCO_Inactive
+title Evaluacion de la disciplina Business Modeling en la puerta LCO (Inception It-1)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+package "Criterios de disparo DC 4 - auditados contra el alcance declarado" #D5E8D4 {
+  class "Criterio 1\nRequisitos llegan como UC de sistema" as C1 {
+    evidencia : FR-001 .. FR-013
+    resultado : SE CUMPLE
+  }
+  class "Criterio 2\nProcesos ya automatizados, mapeo 1:1" as C2 {
+    evidencia : Excel / correo masivo / PDF -> portal
+    resultado : SE CUMPLE
+  }
+  class "Criterio 3\nRediseno de proceso fuera de alcance" as C3 {
+    evidencia : Scope Statement y exclusiones
+    resultado : SE CUMPLE
+  }
+  class "Criterio 4\nDecisiones de negocio pendientes" as C4 {
+    evidencia : reglas ya fijadas CON-004..CON-011, CON-026
+    resultado : NINGUNA PENDIENTE
+  }
+}
+
+package "Inventario de secciones de negocio en los artefactos" #F8CECC {
+  class "Use-Case Model" as UCM {
+    casos de uso de negocio : 0
+    trabajadores de negocio : 0
+    entidades de negocio : 0
+    realizaciones de CU de negocio : 0
+    casos de uso de SISTEMA : 12 (UC-001..UC-012)
+  }
+  class "Glossary" as GL {
+    estado : excluido por CON-033
+    terminos de negocio : 0
+  }
+  class "Vision" as VIS {
+    secciones de contexto de negocio : 0
+    objetivos declarados : BG-001..BG-003
+  }
+}
+
+package "Veredicto" #D5E8D4 {
+  class "BR-OK-INACTIVE\ndisciplina NO APLICABLE" as V {
+    hallazgos de la lente de negocio : 0
+    secciones de negocio por auditar : 0
+    riesgo residual : ninguno
+  }
+}
+
+C1 --> V
+C2 --> V
+C3 --> V
+C4 --> V
+UCM --> V
+GL --> V
+VIS --> V
+
+note bottom of UCM
+  La ausencia de secciones de negocio es CORRECTA en este proyecto,
+  no un hueco: el modelo contiene 12 casos de uso de SISTEMA, cada
+  uno citando su FR declarado.
+end note
+note bottom of V
+  Un vacio de Business Modeling solo es defecto si la disciplina esta
+  ACTIVA. Con business-process-led = false verificado, no hay BUC del
+  que exigir realizacion, ni trabajador del que exigir disposicion de
+  automatizacion: el puente negocio -> sistema lo cruzan los FR
+  declarados y UC-001..UC-012.
+end note
+@enduml
+```
+
+**Lista de verificación aplicada a esta disciplina (la de Business Modeling, adaptada a una disciplina inactiva):**
+
+| Criterio de la disciplina | Estándar | Resultado |
+|---|---|---|
+| Selección de escenario de modelado | El escenario aplicable debe estar identificado y ser el correcto | No aplicable — sin disciplina activa no hay escenario que elegir; la ausencia está fundada |
+| Veredicto §4 verificado contra el alcance, no aceptado por declaración | Los cuatro criterios deben sostenerse con evidencia del Work Order | Pass — auditados los cuatro |
+| Completitud de casos de uso de negocio (iniciado por actor, valor medible, extremo a extremo) | Cada BUC evaluado por identificador | No aplicable — 0 BUC, y su ausencia es correcta |
+| Adecuación de realizaciones de CU de negocio | N de M BUC significativos con colaboración completa | No aplicable — 0 BUC; exigirlas en Inception sería además un error de fase |
+| Puente de derivación negocio → sistema | Trabajador → actor de sistema; entidad → clase de análisis | Pass por vía alternativa — el puente lo cruzan los 13 FR declarados contra UC-001..UC-012, todos con actor |
+| Principio de recurso único (un trabajador/entidad por un solo tipo de recurso) | Sin roles solapados ni almacenes incompatibles | Pass — CON-012 fija una casa única por familia de dato; la categoría del trabajador es la única escritura del portal sobre una persona |
+| Misma técnica de modelado en el nivel de negocio (estereotipos `<<business …>>`) | Sin estereotipos de software en el modelo de negocio | Pass — no existe capa de negocio donde confluyan niveles; el Use-Case Model usa estereotipos de sistema (`<<sistema externo>>`) en un modelo de sistema |
+| Cobertura de representación de interesados | Todas las partes significativas de la organización representadas | Pass — STK-001..STK-004 los cuatro declarados, y el modelo de autorización CON-026 cubre los dos niveles reales |
+| Reglas de negocio como restricciones formales (ID, fuente, adjunción, condición verificable) | Cada regla con las cuatro propiedades | Pass — CON-004..CON-013 y CON-026/027 llevan identificador declarado, fuente en el Work Order, adjunción explícita al caso de uso o entidad que constriñen y condición verificable |
+| Presencia de UML | Diagramas como evidencia primaria del modelo | Pass en el modelo de sistema (diagrama de CU con límite y dos de actividad); sin diagramas de negocio porque no hay modelo de negocio |
+
 ## Findings
 ### Reviewer lens
 <!-- review: Inception I1 -->
