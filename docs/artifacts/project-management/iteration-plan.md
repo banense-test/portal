@@ -102,8 +102,7 @@ Profundidad de la cadena: 7 tramos secuenciales de agente (PM → Integrator →
 | 8 | Revisión del hito LCO | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | Review Record; el Management Reviewer pregunta al stakeholder lo que la puerta revisa |
 
 ## Resources
-
-El profile de roles por fase sale del proceso del Development Case (fases y etapas del IARI DEVELOPMENT PROCESS, con las inactividades registradas: BusinessProcessAnalyst y CapsuleDesigner no trabajan en este proyecto).
+El perfil de roles por fase sale del proceso del Development Case (fases y etapas del IARI DEVELOPMENT PROCESS, con las inactividades registradas: BusinessProcessAnalyst y CapsuleDesigner no trabajan en este proyecto).
 
 ```plantuml
 @startuml PortalRoleProfileRoadmap
@@ -144,14 +143,11 @@ package "Construction (C1-C3)" {
 [Integrator] .> [Implementer] : E y C
 [TestManager] .> [TestDesigner] : E, C y T
 @enduml
-
-@enduml
 ```
 
-- Inception: los 13 roles de la etapa listados en la cadena crítica; sin Implementer (la fase no ejecuta su etapa — la build la monta el Integrator), sin Tester (el Test Plan opcional no disparó y Test trabaja a intensidad Low con Test Manager).
-- Elaboration y Construction: los roles de la secuencia del proceso (System Analyst con detalle de 10 CU, Requirements Specifier, UI Designer, Designer, Implementer, Code Reviewer, cadena Test, Database Designer si el disparo del Data Model cambia en esos hitos).
-- No hay sizing: el único reloj del proyecto es el gasto de agente medido en tokens y tiempo transcurrido por fase cerrada, y los días de cola humanos de cada puerta (R005) — ambos se registran, nunca se presupuestan (CON-023).
-
+- Inception: los roles de la cadena crítica y de los tramos listados arriba. Sin Implementer: la fase de Inception su trabajo de SCM lo ejecuta el Integrator (etapa Acondicionamiento del entorno de build); el Implementer entra en Elaboration (arquitectura ejecutable). Sin Tester: la fase de Test de Inception trabaja a intensidad Low con Test Manager (el artefacto opcional Plan de Pruebas no disparó — el alcance de pruebas de cada iteración lo fija el plan); Test Designer y Tester entran en Elaboration.
+- Elaboration y Construction: los roles de la secuencia del proceso en cada fase (Elaboration añade Requirements Specifier, UI Designer, Designer, Implementer, Code Reviewer y la cadena de Test; Construction añade Technical Writer; el Database Designer solo entra si el disparador del Modelo de Datos salta en su re-evaluación por iteración).
+- No hay sizing: el único reloj del proyecto es el gasto de agente medido en tokens y tiempo transcurrido por fase cerrada, y los días de cola humanos de cada puerta (R005) — ambos se registran al ocurrir, nunca se presupuestan (CON-023).
 ## Use Cases and Scenarios Addressed
 
 La iteración analiza la totalidad del alcance declarado — el conjunto seleccionado es la lista completa:
