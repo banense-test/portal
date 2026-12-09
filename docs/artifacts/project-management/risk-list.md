@@ -117,10 +117,4 @@ La cola humana: el plan la declara como riesgo (R005), nunca como estimación �
 Feasibilidad: el proyecto es viable — la infraestructura externa está operada y la validación humana contra Keycloak y AD reales (CON-027) la conduce Infraestructura con RRHH antes del cierre de Elaboration, fuera del plan del equipo (CON-032): el riesgo de proyecto se concentra en el trabajo del equipo (R003) y en la medición que otro conduce (R004). Alternativas consideradas: (a) desplegar el mecanismo de reintento en Elaboration sin esperas a Test — evitado: la fase Elaboration de Inception no ejecuta Test, y el banco de ensayo del mecanismo es la Prueba de Concepto Arquitectónica si su disparador §5.2 salta; (b) pedir a la patrocinadora otra aceptación expresa distinta de la del CON-032 — evitado: la concesión ya cubre de primera clase cada riesgo que el equipo levante y cuyo mecanismo fijan las restricciones declaradas.
 
 ## Traceability
-
-| Elemento | Traces From | Link Type | Traces To |
-|---|---|---|---|
-| R001 | — | DependsOn | UC-011, UC-004 |
-| R002 | — | DependsOn | UC-001, BG-003 |
-| R003 | — | DependsOn | UC-001 |
-| R004 | — | DependsOn | BG-001 |
+Feasibilidad: el proyecto es viable — la infraestructura externa está operada y la validación humana contra Keycloak y AD reales (CON-027) la conduce Infraestructura con RRHH antes del cierre de Elaboration, fuera del plan del equipo (CON-032): el riesgo del proyecto se concentra en el trabajo del equipo (R003) y en las dos colas medibles (R005 y la línea base de R004). Alternativas consideradas y descartadas: (a) desplegar el mecanismo de reintento en Inception sin esperar a Test — descartada: la fase Inception ejecuta Test a intensidad Low (solo Test Manager) y el banco de ensayo del mecanismo es la Prueba de Concepto Arquitectónica de Elaboration si su disparador salta; (b) pedir a la patrocinadora otra concesión de aceptación distinta de la del CON-032 — descartada: el texto del CON-032 ya cubre de primera clase cada riesgo que el equipo levante cuyo mecanismo fijan las restricciones declaradas o queda fuera del control del equipo y que no pueda transferirse; (c) acotar o pronosticar la cola humana en el plan — descartada: CON-023 prohíbe presupuestarla y CON-032 declara el remedio.
