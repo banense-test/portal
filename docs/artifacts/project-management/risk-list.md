@@ -75,29 +75,36 @@ end note
 @enduml
 ```
 ## Risk Register
-
-Riesgos declarados en el Work Order (R001, R002 — el Project Manager los puntúa; su probabilidad e impacto declarados coinciden con la escala del IARI Development Case §9.10) y riesgos identificados por el equipo en su orden de levantamiento (R003, R004 — serie CON-032, misma probabilidad, impacto, mitigación y contingencia). Ningún riesgo con mecanismo de organización de desarrollo: aquí no existe tal organización — el sistema con LLM agent, el humano es solo el stakeholder — se retiran sin clasificar antes del registro.
+Riesgos declarados en el Work Order (R001, R002 — el Project Manager los puntúa; su probabilidad e impacto declarados coinciden con la escala del IARI Development Case §9.10) y riesgos identificados por el equipo en su orden de levantamiento (R003, R004, R005 — serie CON-032, misma probabilidad, impacto, mitigación y contingencia). Ningún riesgo con mecanismo de organización de desarrollo: aquí no existe tal organización — el sistema ejecuta con agentes LLM, el humano es solo el stakeholder — se retiran sin clasificar antes del registro (Motivo del retiro: la organización de desarrollo que el mecanismo requiere no existe — no hay personal que asignar, formar o retener).
 
 | Riesgo | Descripción | Categoría | P | I | Exposición | Magnitud | Estrategia | Propietario |
 |---|---|---|---|---|---|---|---|---|
-| R001 | Integración con Active Directory: los atributos LDAP que lee el directorio pueden no estar rellenos de forma consistente en las 3 oficinas (puesto, extensión). Si no se prueba pronto, el directorio muestra huecos | Técnico | 3 (Media) | 3 (Medio) | 9 | Significativa | Aceptar (concesión CON-032) | Software Architect |
-| R002 | Adopción del fichaje digital: algunos empleados pueden seguir usando Excel por costumbre si el cambio no se comunica bien | Negocio (dominio: personas que el sistema sirve) | 3 (Media) | 2 (Bajo) | 6 | Moderada | Aceptar (concesión CON-032) | Project Manager |
-| R003 | El mecanismo de reintento del fichaje (FR-013, AC-005) falla en los navegadores corporativos reales (Chrome/Edge, CON-025): script de página con localStorage e idempotencia no probado empíricamente contra la conducta real del navegador — no contra un suplente | Técnico | 2 (Baja) | 4 (Alto — el hito se retrasa: la fase necesita una iteración no prevista) | 8 | Moderada | Evitar | Test Designer / Test Manager |
-| R004 | La línea base del tiempo de gestión manual de RRHH que BG-001 mide (el 50 % del que se parte) no tiene dueño de medición: sin ella el objetivo no es verificable en Transición | Negocio (dominio: la operación que el sistema sirve) | 2 (Baja) | 2 (Bajo — trabajo extra del Proyecto de elaboración, dentro de sus objetivos) | 4 | Menor | Transferir | STK-001 (Laura Gómez) |
+| R001 | Integración con Active Directory: los atributos LDAP que lee el directorio pueden no estar rellenos de forma consistente en las 3 oficinas (puesto, extensión). Si no se prueba pronto, el directorio muestra huecos | Técnico | 3 (Media) | 3 (Medio) | 9 | Significativa | Aceptar (CON-032) | Software Architect |
+| R002 | Adopción del fichaje digital: algunos empleados pueden seguir usando Excel por costumbre si el cambio no se comunica bien | Negocio (dominio: personas que el sistema sirve) | 3 (Media) | 2 (Bajo) | 6 | Moderada | Aceptar (CON-032) | Project Manager |
+| R003 | El mecanismo de reintento del fichaje (FR-013, AC-005) falla en los navegadores corporativos reales (Chrome/Edge, CON-025): script de página con localStorage e idempotencia no probado empíricamente contra la conducta real del navegador — nunca contra un suplente del navegador ni contra red simulada | Técnico | 2 (Baja) | 4 (Alto — el hito se retrasa: la fase necesita una iteración no prevista) | 8 | Moderada | Evitar | Test Designer / Test Manager |
+| R004 | La línea base del tiempo de gestión manual de RRHH que BG-001 mide (el 50 % del que se parte) no tiene dueño de medición: sin ella el objetivo no es verificable en Transición | Negocio (dominio: la operación que el sistema sirve) | 2 (Baja) | 2 (Bajo — trabajo extra dentro de la iteración, objetivos intactos) | 4 | Menor | Transferir | STK-001 (Laura Gómez) |
+| R005 | La cola humana de validación contra el Keycloak y el AD reales (CON-027) y de las revisiones de hito retrasa el calendario del proyecto: los días de cola se registran al ocurrir, nunca se acotan ni se pronostican (CON-023); si un hito se retrasa, el remedio declarado es otra iteración (CON-032) | Operacional | 4 (Alta) | 3 (Medio) | 12 | Significativa | Aceptar (CON-032) | Project Manager |
 
-Clasificación de los riesgos identificados por el equipo (mitigación y contingencia en la sección siguiente): R003 — probabilidad 2 (Baja: el mecanismo está enteramente fijado por FR-013 — localStorage, clave de idempotencia, POST reintentado, marca de tiempo del cliente — y el navegador objetivo está acotado a Chrome/Edge actuales, CON-025, lo que deja fuera la fragmentación de plataformas), impacto 4 (Alto: UC-001 es el CU ancla del portal — su flujo A1 protege el único fichaje que de otro modo se perdería, y la fase necesitaría una iteración no prevista para re-parar el mecanismo; ningún objetivo de la fase lo retira por defecto). R004 — probabilidad 2 (Baja: la medición al arrancar es una práctica de una sola toma y STK-001 puede ejercerla), impacto 2 (Bajo: el trabajo extra — registrar la práctica actual — cabe dentro de la iteración que arranca la medición).
+Clasificación de los riesgos del equipo (mitigación y contingencia en la sección siguiente):
+
+- **R003** — P2 (Baja: el mecanismo está enteramente fijado por FR-013 — localStorage, clave de idempotencia, POST reintentado, marca de tiempo del cliente — y el navegador objetivo está acotado a Chrome/Edge actuales, CON-025, lo que deja fuera la fragmentación de plataformas), I4 (Alto: UC-001 es el CU ancla del portal — su flujo A1 protege el único fichaje que de otro modo se perdería, y el re-paro del mecanismo consume una iteración de Elaboration no prevista).
+- **R004** — P2 (Baja: la medición de la práctica actual es una toma única que STK-001 puede ejercer), I2 (Bajo: el trabajo de registrar la práctica actual cabe dentro de la iteración que arranca la medición).
+- **R005** — P4 (Alta: la revisión por cadena de cuatro revisores al cierre de cada iteración y la validación humana CON-027 son estructurales del proceso — toda iteración cierra con una cola humana, y su ocurrencia como días de calendario es alta por estructura), I3 (Medio: la cola desliza un objetivo de iteración a la siguiente que la fase ya prevé — el remedio declarado por CON-032 es otra iteración; ningún hito cae mientras el remedio no se agote).
+
+Aceptación del registro: R001, R002 y R005 — aceptados por CON-032: la patrocinadora STK-001 pre-concede en la entrada declarada la aceptación de R001, R002 «y todo riesgo que identifique el equipo cuyo mecanismo fijan estas restricciones o queda fuera del control del equipo — Infraestructura, RRHH, los stakeholders — y que no pueda transferirse», siempre que el tratamiento nunca recorte ni aplaze alcance declarado — condición que aquí no se invoca: ninguna mitigación ni contingencia de este registro recorta alcance. R003 (evitar) y R004 (transferir) no requieren aceptación.
 
 Riesgos retirados como NO APLICABLES — la organización de desarrollo no existe aquí y sus características no pueden materializarse:
-- Rotación y disponibilidad del equipo humano (clásico recurso/competencias/rotación): no hay personas que asignar, formar o retener — el sistema ejecuta con LLM agent.
-- Moral, fatiga y fricción entre miembros del equipo: mismo mecanismo — no hay grupo humano con Moral que desmoronar.
-- Curva de aprendizaje de la pila (.NET 10, PostgreSQL 18, Keycloak): los roles técnicos ejecutan con el conocimiento disponible; el resto no entra al alcance.
+- Rotación, disponibilidad y competencias del equipo humano: no hay personas que asignar, formar o retener — el sistema ejecuta con agentes LLM.
+- Moral, fatiga y fricción entre miembros del equipo: mismo mecanismo — no hay grupo humano con moral que descender.
+- Curva de aprendizaje de la pila (.NET 10, PostgreSQL 18, Keycloak): los roles técnicos ejecutan con el conocimiento disponible; la formación no entra al alcance.
 
-Riesgos nombrados y no abiertos (la cadena causal los cierra, no es necesario un registro propio):
-- Disponibilidad, configuración y propiedad de Keycloak y de AD: CON-032 las excluye del riesgo de este proyecto — su operador es Infraestructura (STK-003), y la validación humana contra los reales (CON-027) llega antes del cierre de Elaboration; la cola humana no se presupuesta (CON-023) y el remedio si retrasa un hito es otra iteración.
-- Duplicados del fichaje por reintentos concurrentes: la idempotencia de FR-013 es el mecanismo diseñado, no un riesgo; su fallo se abre como R003 solo si falla en navegador real.
-- Pérdida de fichajes con la red caída más de 5 minutos: fuera de alcance — pasado el límite el empleado comunica a RRHH (UC-005, FR-013).
-- Huecos del directorio por atributos vacíos: la conducta está fijada (campo vacío, sin valor inventado, CON-011) — el riesgo no es el hueco, es R001 (la medición empírica temprana).
+Riesgos nombrados y no abiertos (la cadena causal los cierra):
+- Disponibilidad, configuración y propiedad de Keycloak y AD: CON-032 las excluye del riesgo de este proyecto — su operador es Infraestructura (STK-003); la validación humana contra los reales (CON-027) llega antes del cierre de Elaboration, y su cola humana es R005 (abierto — el calendario, no la propiedad, es el riesgo).
+- Duplicados del fichaje por reintentos concurrentes: la idempotencia de FR-013 es el mecanismo diseñado, no un riesgo; su fallo en navegador real es R003.
+- Pérdida de fichajes con la red caída más de 5 minutos: fuera de alcance — pasado el límite el empleado comunica el fichaje a RRHH (UC-005, FR-013).
+- Huecos del directorio por atributos vacíos: la conducta está fijada (campo vacío, sin valor inventado, CON-011) — el riesgo es R001 (la medición empírica temprana), no el hueco.
 
+La cola humana: el plan la declara como riesgo (R005), nunca como estimación — CON-023 y CON-032.
 ## Risk Mitigation and Contingency
 
 | Riesgo | Acción de mitigación | Contingencia |
