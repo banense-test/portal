@@ -524,6 +524,99 @@ La adjudicación se ancla a la medición de las tres lentes, no a una lectura de
 | Major | Otro rol construye sobre contenido erróneo, o un criterio de salida del hito falla | 0 |
 | Minor | El defecto queda dentro de su artefacto: ningún rol construye sobre la parte errónea y ningún criterio depende de ella | 3 |
 
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+<!-- review: Elaboration I1 -->
+
+#### PR #3 — jornada laboral y auditoría de fichajes (COMP-002)
+
+**Disposición: CAMBIOS SOLICITADOS** (review 6285750462). 2 Mayores, 2 Menores. CI en verde: run 48614629143 sobre `e14aa426`, 50 s.
+
+Módulos de la Vista de Implementación del SAD que el PR toca, inspeccionados uno a uno — 6 de 6:
+
+| Módulo | Archivos | Resultado |
+|---|---|---|
+| COMP-006 Registro de Auditoría | `Portal.Auditoria/*` | Sin defecto |
+| COMP-005 Integración de Identidad | `Portal.Identidad/*` | F7 (autoría duplicada) |
+| COMP-002 Registro de Jornada | `Portal.Jornada/*` | F1, F2, F3 |
+| Vista de Datos | `docs/data-model/001_baseline.sql` | F1 |
+| Host desplegable | `src/Portal/{Program.cs,Portal.csproj,appsettings.json}` | Integración correcta |
+| CI y solución | `.github/workflows/ci.yml`, `Portal.sln` | Sin defecto |
+
+#### PR #4 — identidad y autorización AD/Keycloak (COMP-005)
+
+**Disposición: CAMBIOS SOLICITADOS** (review 6285750851). 3 Mayores, 1 Menor. CI en verde: run 48610021602 sobre `ed26d702`, 44 s.
+
+| Módulo | Archivos | Resultado |
+|---|---|---|
+| COMP-005 Integración de Identidad | `Portal.Identidad/*` | F4, F5, F6 |
+| Host desplegable | `src/Portal/{Program.cs,Portal.csproj,appsettings.json}` | F4 |
+| Sustitutos de prueba | `tests/Portal.Tests/*` | F7 |
+
+#### Checklist aplicado
+
+```plantuml
+@startuml CR_ElaborationE1_ComplianceMatrix
+title Matriz de cumplimiento — checklist de revisión de código, PR #3 y PR #4 (base iteration/E1)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "PR #3 — COMP-002 / COMP-005 / COMP-006 + DDL + host" as P3 #DAE8FC {
+  class "Guías de contribución\ndocs/CONTRIBUTING.md" as A1 <<PASA>>
+  class "Cobertura dual\ncaja negra + caja blanca" as A2 <<PASA con Menor F3>>
+  class "Conformidad SAD\n+ Design Model" as A3 <<FALLA — F1>>
+  class "Criterios de aceptación\nde NFR-003" as A4 <<FALLA — F2>>
+  class "Trazabilidad UC-NNN\nen cuerpo y commits" as A5 <<PASA>>
+  class "Cobertura del árbol\nde build (src/ + tests/)" as A6 <<PASA>>
+  class "Elemento entregado\nen el camino del producto" as A7 <<PASA>>
+  class "CI en verde\nrun 48614629143" as A8 <<PASA>>
+}
+
+package "PR #4 — COMP-005 + host + tests" as P4 #D5E8D4 {
+  class "Guías de contribución\ndocs/CONTRIBUTING.md" as B1 <<PASA>>
+  class "Cobertura dual\ncaja negra + caja blanca" as B2 <<FALLA — F4>>
+  class "Conformidad SAD\n+ Design Model" as B3 <<FALLA — F5>>
+  class "Criterios de aceptación\nde CON-004" as B4 <<FALLA — F6>>
+  class "Trazabilidad UC-NNN\nen cuerpo y commits" as B5 <<PASA>>
+  class "Cobertura del árbol\nde build (src/ + tests/)" as B6 <<PASA>>
+  class "Elemento entregado\nen el camino del producto" as B7 <<FALLA — F4>>
+  class "CI en verde\nrun 48610021602" as B8 <<PASA>>
+}
+
+note bottom of A3
+  F1: la corrección de un extremo de UC-005 choca con
+  uq_fichajes_par_empleado_dia y la prueba consagra el fallo.
+end note
+note bottom of A4
+  F2: el inserto del par escribe dos filas en TBL-001
+  y una sola en rastro_correcciones (NFR-003).
+end note
+note bottom of B2
+  F4: las pruebas de identidad se aprueban sobre un
+  principal fabricado dentro de la prueba; el producto
+  nunca lo produce.
+end note
+note bottom of B3
+  F5: LdapLector singleton con LdapConnection compartida,
+  sin seguridad de hilos, sostiene INT-002 para 200 empleados.
+end note
+note bottom of B4
+  F6: RequiereSAM cae a Identity.Name y escribe en el CSV
+  un EmployeeId distinto del sAMAccountName que fija CON-004.
+end note
+@enduml
+```
+
+**Guías de contribución.** `docs/CONTRIBUTING.md` se cargó una vez antes de leer los diffs y cada hallazgo de estilo se contrasta contra él; no se emite ningún hallazgo de gusto personal. Las cuatro convenciones que el PR podía violar se cumplen: `.NET 10` en todos los proyectos (CON-016), una biblioteca por subsistema con las dependencias sólo por interfaz (INT-001/INT-002/INT-003), las reglas de negocio en el núcleo del servidor y no en la pantalla, y los valores OIDC/LDAP en configuración con marcadores (CON-027).
+
+**Cobertura del árbol de build.** Todo archivo cambiado en los dos PR cae dentro de `src/` o `tests/`, el árbol que compila `Portal.sln` y que la CI cubre entera. No hay segundo manifiesto ni árbol paralelo.
+
+**Elemento entregado.** Cada prueba nombra el elemento que ejerce. La excepción es la que produce F4: las pruebas de identidade jercen `ContextoIdentidad` sobre un principal que la prueba construye y que el producto no produce, porque el host no instala middleware OIDC. La regla que aplico — lo verificado es lo que el producto ejecuta — no se cumple allí.
+
+**Lo que no es hallazgo.** La ausencia de pantalla de consulta de auditoría es correcta (NFR-003: se lee de la base). La ausencia de migración de datos históricos es correcta (CON-029). Que los PR apunten a `iteration/E1` y no a `main` es correcto, y la base la fijé yo: no es materia de hallazgo contra el Implementer.
+
 ## Findings
 ### Reviewer lens
 <!-- review: Inception I4 -->
