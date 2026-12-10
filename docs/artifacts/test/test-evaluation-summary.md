@@ -1,12 +1,10 @@
 ## Document Control
-
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 1 (Ciclo 1) |
-| Estado | Borrador — pendiente de revisión de hito (LCO) |
+| Iteración | 2 (Ciclo 1) |
+| Estado | Borrador — pendiente de la segunda revisión del hito LCO |
 | Hito objetivo | Lifecycle Objectives (LCO) |
-
 ## Test Scope
 
 ### Misión de evaluación de Inception IT-1
