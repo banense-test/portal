@@ -21,54 +21,110 @@ La revisión de la CR es analítica en Inception y se ejecuta a partir de esa en
 Criterio de aprobación: ninguna CR se abre sin afectar artefactos y su propietario de rol de trabajo de la fase. Regla de alcance: el impacto debe mantenerse en el alcance declarado del Work Order; una CR que amplíe el alcance se remite al stakeholder antes de abrirse.
 
 ## Decisions and Status
-Registro de decisiones de la junta de cambio (Change Control Manager) — vigente en Inception It-4. Estado vivo en las etiquetas del Issue del tracker del SCM (single source of truth); esta lista es el punto de lectura de los roles. Esquema de etiquetas del régimen `cr:*` de este proyecto: `change-request`, `cr:logged`, `cr:approved`, `cr:complete`, `cr:rejected`, `assigned:<rol-en-kebab>`, junto a `severity:<nivel>` del remitente y `priority:<nivel>` de la junta. Toda CR abierta contra un artefacto aparece en la tabla con su propietario; los roles leen aquí su work order.
+El estado de cada Petición de Cambio vive en las etiquetas de su Issue del tracker del SCM — single source of truth; esta sección lista exactamente las CR abiertas de la convocatoria con su rol propietario y es el work order que cada rol lee. Contrato del régimen en Elaboration: una CR es UN Issue para TODO su ciclo de vida — triaje, análisis de impacto, decisión de la junta, revisión del Architect y cierre son transiciones de etiquetas (`scm_update_issue`) y appends al cuerpo de ese mismo Issue; nunca se abre un Issue nuevo para un paso del ciclo de una CR existente. El análisis de impacto de cada CR vive en el cuerpo de su Issue, no en este artefacto. La máquina de estados que gobierna las transiciones (válida por el validador PlantUML):
 
 ```plantuml
-@startuml Portal_CRLedger_It4
-title Régimen cr:* - máquina de estados de una Petición de Cambio y estado medido del tracker en Inception It-4
+@startuml Portal_CCM_CRStateMachine_Elab
+title Regimen cr:* de Elaboration E1 — estados, guardas y transiciones de una Peticion de Cambio
 skinparam shadowing false
 state "cr:logged" as LOGGED
-state "cr:approved" as APPROVED
-state "cr:complete" as COMPLETE
+state "needs-architect-review\n(impact:architectural en espera)" as PARKED
+state "cr:approved + assigned:<rol-kebab>" as APPROVED
+state "cr:deferred-next-iteration" as DEFERRED
 state "cr:rejected" as REJECTED
-[*] --> LOGGED : nueva CR en el tracker\n(change-request + cr:logged)
-LOGGED --> APPROVED : la junta la abre\n(cr:approved + assigned:<rol>)
-LOGGED --> REJECTED : duplicada, o ya corregida\nen la sección citada del artefacto
-APPROVED --> COMPLETE : corrección verificada\nen la sección citada
-COMPLETE --> [*]
+state "cr:complete" as COMPLETE
+
+[*] --> LOGGED : Issue de CR admitida en el tracker\n(change-request + cr:logged)
+LOGGED --> PARKED : guarda: impact:architectural\nsin decision del Architect
+PARKED --> LOGGED : architect:concurs\ny mecanismo ratificado
+PARKED --> REJECTED : architect:rejects\n(razon del Architect = rationale)
+LOGGED --> REJECTED : fuera de alcance / duplicada / invalida
+LOGGED --> DEFERRED : guarda: priority medium/low\no high sin capacidad en la convocatoria
+LOGGED --> APPROVED : guarda: no en parked y ejecutor derivable\n(1) nombrar ejecutor leyendo el artefacto objetivo\n(2) transicionar llevando assigned:<rol-kebab>
+DEFERRED --> LOGGED : nueva convocatoria —\nla junta la re-decide
+APPROVED --> COMPLETE : guarda: correccion verificada\n(artefacto corregido leido en su seccion,\no PR linked cerrado Y fusionado)
 REJECTED --> [*]
+COMPLETE --> [*]
+
+note right of PARKED
+  Guarda arquitectonica (RUP Ch.13 CCB): el concurrence
+  del Architect se exige a toda CR impact:architectural
+  sin titulo «Stakeholder rework:». El park no ejecuta
+  trabajo: la CR queda en cr:logged y la junta NO la aprueba.
+end note
+
+note right of APPROVED
+  Estado ILEGAL: cr:approved sin assigned:<rol-kebab> —
+  el ejecutor filtra por esa etiqueta; una CR aprobada
+  sin ella es invisible para el unico rol que la implementaria.
+  Aprobacion en DOS actos en ese orden: ejecutor primero,
+  transicion despues. Nunca juntos en una sola lista.
+end note
+
+note bottom of DEFERRED
+  Nunca priority:critical (retiene el release y es urgente).
+  El cuerpo del Issue nombra la fase/iteracion donde entra
+  ese trabajo la primera vez que el proceso lo corre.
+end note
+
 note bottom of COMPLETE
-  Estado medido del tracker del SCM en It-4
-  (scm_list_issues en estado all): una única entrada,
-  la Issue #2, cerrada con cr:complete dentro de su
-  ciclo de vida; cero Peticiones de Cambio abiertas.
+  Verificacion con las manos: el artefacto corregido leido
+  en la seccion nombrada, o el PR linked cerrado Y fusionado.
+  Un PR abierto o cerrado sin fusion mantiene la CR abierta.
 end note
 @enduml
 ```
 
-Estado medido del tracker en Inception It-4 (consulta `scm_list_issues` en estado `all`, sin filtro de etiquetas): una única entrada, la Issue #2, cerrada con `cr:complete`; cero Issues abiertas. Ninguna CR entró al tracker desde que la junta cerró la única en Inception It-2.
-
 ### Peticiones de Cambio abiertas
 
-Ninguna. La tabla de CR abiertas hacia un artefacto queda vacía en esta convocatoria:
+Cinco CR en la convocatoria de Elaboration E1 — cuatro aprobadas con ejecutor, una en park sin aprobación:
 
 | Petición | Artefacto § sección | Propietario | Cambio requerido |
 |---|---|---|---|
-| (ninguna) | — | — | — |
-
-Los tres hallazgos de revisión registrados en la tercera convocatoria del hito (`Software Architecture Document#F4` y `Software Architecture Document#F5`, propietario Software Architect; `Test Evaluation Summary#F4`, propietario Test Manager) no entraron al tracker como CR: la lente que los emitió los registró en el Review Record con propietario y acción — ninguno excede el contenido que su propietario ya posee, ninguno amplía alcance declarado y ninguno exige decisión del stakeholder. Cuando un hallazgo de revisión exceda ese contenido, entra al tracker como CR y esta tabla lo lista con su propietario.
+| Issue #10 | `docs/BRANCHING_STRATEGY.md` § Pedigrí de baseline: los dos cerrojos | Configuration Manager | Con PR #5 en APPROVED y CI verde en `main`, escribir el tag `baseline-elaboration-E1-v1` — `priority:critical`, severidad `blocker`, impact local; verificación del cierre: tag escrito o PR #5 fusionado |
+| Issue #9 | Implementation Model (SCM) — COMP-005, `ContextoIdentidad` (PR #4) | Implementer | Eliminar la caída a `Identity.Name` y fallar sin el claim `sAMAccountName` (CON-004); cubrir `nameType = sAMAccountName` si el host lo configura; TC-011 gira a veredicto real tras la remediación — `priority:high`, `major`, local |
+| Issue #8 | Implementation Model (SCM) — `tests/Portal.Tests` + job de test de CI (CON-022) | Implementer (helper); Integrator (provisión en el job) | `Assert.Skip` explícito o fallo cuando falta la base, y provisionar instancia VACÍA de PostgreSQL para los TC de integración (CON-029) — `priority:medium`, `minor`, local |
+| Issue #7 | Implementation Model (SCM) — COMP-002, `FichajeService.InsertarCorreccion` (PR #3) | Implementer | UN rastro por cada fichaje corregido o insertado — DOS en el inserto del par — con la forma declarada de TBL-002; sustituir el aserto de TC-006 — `priority:high`, `major`, local |
+| Issue #6 | Design Model (esquema inline TBL-001/TBL-002) + DDL `docs/data-model/001_baseline.sql` + SAD Vista de Datos | En park — la junta NO la aprueba hasta el concurrence del Architect | Decidir la forma del dato entre (a) índice único parcial sólo sobre filas vigentes y (b) valor corregido en TBL-002 sin fila nueva — `priority:high`, `major`, impact architectural (abajo) |
 
 ### Registro de decisiones de la junta
 
-| Petición | Artefacto § sección | Propietario | Cambio requerido |
-|---|---|---|---|
-| `Issue #2` | Change Request § Decisions and Status | Change Control Manager | None — CR cerrada `cr:complete`; su remedio (registrar la infracción de nomenclatura conforme a `docs/BRANCHING_STRATEGY.md`, sin renombrar el historial ni re-etiquetar) es el registro mismo; el análisis de impacto en el cuerpo del Issue y los cinco ejes a cero lo cierran. |
+CRs cerradas — el registro acumulativo de disposiciones:
 
-Única CR del historial del proyecto. Su ciclo de vida corrió íntegro dentro del régimen `cr:*` — nueva, logged, aprobada, asignada, completa — sin estado saltado (diagrama arriba).
+| Petición | Disposición | Efecto |
+|---|---|---|
+| Issue #2 | Aprobada como CR de registro en Inception It-2 (clasificación del remitente conservada; `priority:low`); cerrada `cr:complete` | El remedio es el registro mismo: la infracción de nomenclatura de PR #1 permanece en el historial fusionado conforme a `docs/BRANCHING_STRATEGY.md` — sin renombrar, sin re-etiquetar, sin efecto sobre baseline |
+
+Un defecto de revisión no abre CR por sí mismo: una corrección de contenido que no excede lo que su propietario ya posee es orden del Review Record para su propietario (los tres Menores de REV-04 corrieron así, y F4, F5 y F7); entra al tracker como CR cuando excede ese contenido, amplía, recorta o aplaza alcance declarado, exige decisión del stakeholder o de otro rol en un artefacto ajeno al propietario del defecto.
 
 ### Evidencia de la condición de salida
 
 | Condición de salida | Evidencia |
 |---|---|
 | Condición de salida #2 del Iteration Plan (LCO-7): el ledger de CR abierto con etiquetas `cr:*` de SCM | Materializada en Inception It-2 y re-verificada en It-4 con la misma consulta `all`: el historial completo contiene una única CR (`Issue #2`) cerrada con `cr:complete` dentro de su ciclo de vida; cero Issues abiertas en el tracker y cero CR aprobadas pendientes de corrección o de verificación. |
+
+### Issue #6 — en espera del Architect (park, sin aprobación)
+
+La CR de impacto arquitectónico queda en park con `needs-architect-review`: la junta no la aprueba hasta que el Software Architect registra su concurrence en el Issue — etiqueta `architect:concurs` (o `architect:rejects` con su razón) sobre Issue #6 y en ningún Issue nuevo. La pregunta de la junta: ratificar la opción (a) — índice único parcial sólo sobre filas vigentes — como mecanismo: conserva CON-008 (original nunca sobrescrito, rastro con valor anterior y motivo), mantiene CON-007 leído sobre filas vivas y preserva la semántica declarada de exportación de UC-004 (CON-005, CON-006); la opción (b) cambia la forma del dato y la lectura del CSV. La remediación de Issue #7 queda en la misma cadena y se ajusta a la opción que el Architect ratifique. Mientras la CR esté en park, UC-005 no se presenta como entregado — orden ya vigente del Code Reviewer en su registro de remedios. Una vez registrada la etiqueta del Architect, la junta decide en la siguiente invocación.
+
+Los siete defectos de la revisión de código de Elaboration I1 viven en el ledger del Implementation Model con su `findingKey`: cuatro entraron además al tracker como CR (F1, F2, F3, F6 — las que bloquean la entrega de un UC, tocan forma del dato o infraestructura de prueba de producto) y la junta las gobierna; F4, F5 y F7 quedan como correcciones del propietario en el tramo de remediación que la revisión ya abrió — su corrección no excede el tramo del Implementer y ninguna la gobierna con CR.
+
+### Métricas de la convocatoria (medidas 2026-12-10, Elaboration E1)
+
+Consulta base: `scm_list_issues(projectId)` con estados `open` / `all` y filtro por etiqueta — se recalcula por demanda en cada invocación; este artefacto no persiste métricas.
+
+| Señal | Medida |
+|---|---|
+| CR abiertas | 5 |
+| Aprobadas con ejecutor | 4 |
+| En park (espera del Architect) | 1 |
+| CR cerradas (histórico) | 1 — Issue #2, `cr:complete` |
+| Envejecimiento | 5 de 5 abiertas con 0 días (todas admitidas 2026-12-10) |
+| Por prioridad | 1 `critical` · 3 `high` · 1 `medium` |
+| Por severidad | 1 `blocker` · 3 `major` · 1 `minor` |
+| Por impacto | 4 `local` · 1 `architectural` |
+| Aprobadas sin ejecutor (estado ilegal) | 0 — barrido del arranque de la convocatoria |
+| CR cerradas sin verificación | 0 |
+
+Contratos de filtro de la siguiente invocación: abiertas = `state="open"`; aprobadas pendientes de cierre = `state="open", labels="cr:approved"`; parco arquitectónico = `state="open", labels="needs-architect-review"`; cerradas = `state="closed"`. Inception cerró con cero CR abiertas; Elaboration E1 abre su convocatoria con cinco.
 
