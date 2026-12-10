@@ -1441,62 +1441,59 @@ end note
 **Ninguna de las tres acciones requiere una decisión del stakeholder**, y por eso esta lente no emite `REQUIRES_USER_INPUT`: las tres son trabajo de sus propietarios sobre contenido que ya poseen. Ninguna recorta, aplaza ni reabre alcance declarado, y ninguna contradice la instrucción del stakeholder de no reabrir el alcance ni los objetivos ya confirmados — la confirmación de esta convocatoria se mantiene y LCO-1 sigue en MET.
 
 ### Business Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-<!-- review: Inception I2 -->
-
-**Acciones abiertas de esta lente: ninguna.** No hay hallazgo propio que cerrar —el ledger no registra ninguno emitido por esta lente en la convocatoria anterior— y no hay trabajo pendiente del Business Process Analyst que bloquee la puerta, ni acción que encomendar a otro rol por causa de esta disciplina.
-
-**Reconciliación de la convocatoria anterior.** Cero cierres por esta lente, y por una razón que conviene dejar escrita: los defectos de REV-01 los emitieron las lentes técnica y de gestión, y solo la lente que los emitió puede cerrarlos. Esta lente no toca hallazgos ajenos, ni los re-emite, ni los rebaja.
+**Acciones abiertas de esta lente: ninguna.** El ledger no registra ningún hallazgo emitido por esta lente con resolución nula, de modo que no hay cierre propio que verificar y no hay trabajo del Business Process Analyst que bloquee la puerta. Esta lente no encomienda acción a ningún rol.
 
 ```plantuml
-@startuml BRLCO2_Disposition
-title Disposicion de la lente de negocio — segunda convocatoria LCO
+@startuml BRLCO3_Disposition
+title Disposicion de la lente de negocio - tercera convocatoria LCO
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
 package "VEREDICTO: BR-OK-INACTIVE sostenido" #D5E8D4 {
   class "Business Modeling NO APLICABLE" as V {
-    veredicto 4 : re-verificado contra el alcance
-    veredicto 10 : no afecta a esta lente
+    criterios seccion 4 re-auditados : 4 de 4 PASS
     CR abierta que re-dispare : 0
-    hallazgos de esta lente : 0
+    hallazgos propios con resolucion nula : 0
+    acciones encomendadas a otros roles : 0
     preguntas al stakeholder : 0
   }
 }
 
 package "Aprobados desde la lente de negocio" #D5E8D4 {
   class "Development Case" as DC {
-    veredicto : APROBADO
-    fundamento : 4 criterios de la seccion 4 auditados
+    disposicion : sin hallazgo
+    fundamento : 4 criterios de la seccion 4
   }
   class "Vision" as VIS {
-    veredicto : APROBADO
-    fundamento : BG-001..BG-003 cuantificados, base marcada
+    disposicion : sin hallazgo
+    fundamento : BG cuantificados, linea base decidida
   }
   class "Use-Case Model" as UCM {
-    veredicto : APROBADO
-    fundamento : 0 secciones de negocio, estado correcto
+    disposicion : sin hallazgo
+    fundamento : 12 filas Refines, 0 huerfanas
   }
   class "Supplementary Specification" as SS {
-    veredicto : APROBADO
-    fundamento : 9 reglas con ID, fuente, adjuncion
+    disposicion : sin hallazgo
+    fundamento : 10 reglas auditables, orden ejecutada
+  }
+  class "Change Request" as CR {
+    disposicion : sin hallazgo
+    fundamento : 0 CR abiertas hacia un artefacto
   }
 }
 
-package "Fuera del alcance de esta lente" #EEEEEE {
-  class "Glossary" as GL {
+package "Fuera del alcance de esta lente - citados" #EEEEEE {
+  class "Hallazgos abiertos del hito" as OTH {
+    portadores : Vision, SAD, TES
+    lentes emisoras : tecnica y de gestion
+    esta lente : no los re-emite ni los cierra
+  }
+  class "Glosario" as GL {
     estado : excluido por CON-033
     disposicion : no aplica
-  }
-  class "Vision#F1 columna Volatilidad" as F1 {
-    lente emisora : tecnica
-    esta lente : no la re-emite
-  }
-  class "SAD#F3 · IP#F2 · TES#F3 · RL#F1" as OTHER {
-    lente emisora : tecnica
-    esta lente : no los re-emite
   }
 }
 
@@ -1510,8 +1507,6 @@ package "Efecto sobre la puerta LCO" #FFF2CC {
   }
   class "Deuda de negocio para Elaboration" as DEBT {
     cuenta : 0
-    nota : ningun modelado de negocio puede aflorar
-    nota : mas tarde como trabajo no planificado
   }
 }
 
@@ -1519,26 +1514,23 @@ V --> DC
 V --> VIS
 V --> UCM
 V --> SS
-F1 --> NO
-OTHER --> NO
+V --> CR
+OTH --> NO
 DEBT --> YES
 
-note bottom of V
-  La orden prioritaria del stakeholder — retirar la auditoria
-  del destacado — esta verificada ejecutada en el artefacto:
-  la entrada de Auditoria declara la lista cerrada y el
-  diagrama de alcance marca la rama como NO se audita.
+note bottom of NO
+  La orden prioritaria del stakeholder - no reabrir alcance ni
+  objetivos ya confirmados - se respeta: esta lente no emite
+  hallazgo que toque alcance, objetivos ni exclusiones.
 end note
 note bottom of DEBT
-  Dictamen de esta lente en la puerta: ni bloquea ni sanciona.
-  Llega sin hallazgos y con la disciplina correctamente fuera
-  de alcance, que es todo lo que el modelado de negocio
-  puede aportar a este hito.
+  Dictamen de esta lente: ni bloquea ni sanciona. Llega sin
+  hallazgos y con la disciplina correctamente fuera de alcance.
 end note
 @enduml
 ```
 
-**Acciones que esta lente deja a los demás, sin emitirlas como propias.** El orden de corrección confirmado por el stakeholder —empezar retirando la auditoría del destacado— está ejecutado en la Especificación Complementaria y arrastrado fuera del Software Architecture Document y del Test Evaluation Summary, que es lo que esta lente podía verificar por su cuenta. Lo que queda abierto son las cuatro citas de la columna de volatilidad y las ocho aristas de trazabilidad, con propietario y lente emisora ya asignados. Business Modeling no participa en ninguna de ellas: activarla para corregir una columna de volatilidad sería exactamente el error que el veredicto §4 existe para evitar.
+**Reconciliación de la convocatoria anterior.** Cero cierres por esta lente, y por una razón que conviene dejar escrita: los defectos de REV-02 los emitieron las lentes técnica y de gestión, y solo la lente que los emitió puede cerrarlos. Esta lente no toca hallazgos ajenos, ni los re-emite, ni los rebaja.
 
 **Condición de re-disparo, registrada para que no se pierda.** Esta lente vuelve a tener trabajo si una Petición de Cambio o una expansión de alcance introduce rediseño de proceso, exige validación de vocabulario de dominio, o deja una decisión de negocio sin resolver que hoy llega resuelta. En ese momento el veredicto §4 deja de sostenerse, Business Modeling pasa a activa y su ausencia se convierte en el defecto principal, con la exigencia del modelo de negocio completo —casos de uso de negocio, realizaciones con trabajadores y entidades, y anotaciones de automatización—. Mientras el ledger no registre tal CR, la condición no se cumple.
 
