@@ -1,12 +1,10 @@
 ## Document Control
-
 | Campo | Valor |
 |---|---|
-| Fase | Inception |
-| Iteración | 4 (Ciclo 1) |
-| Estado | Borrador — plan vigente, pendiente de la cuarta convocatoria de la revisión de hito (LCO) |
-| Hito objetivo | Lifecycle Objectives (LCO) |
-
+| Fase | Elaboration |
+| Iteración | 1 (Ciclo 1) |
+| Estado | Borrador — plan de E1 vigente para la convocatoria de fin de iteración de Elaboration; el plan fino de E2 se compone en la transición, no en este turno (PLAN-HORIZON — no planifica más allá del horizonte) |
+| Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
 ## Iteration Objectives
 
 It-4 es la iteración de corrección y cierre ordenada por el stakeholder («Podéis corregir y cerrar los findings?») tras la tercera convocatoria — su contabilidad está en la Iteration Assessment del cierre, no aquí:
