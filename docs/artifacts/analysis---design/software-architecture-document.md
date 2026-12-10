@@ -29,8 +29,6 @@ Objetivo arquitectónico: una única aplicación web (CON-003) que unifique los 
 | CON-026 | Autorización en dos niveles por pertenencia a grupos de AD: sin matriz de roles, sin pantallas de permisos |
 | CON-004, CON-005, CON-006, CON-007, CON-008, CON-009, CON-010, CON-011 | Reglas de negocio fijadas que el núcleo impone en el servidor — nunca convenciones de pantalla |
 
-[ASSUMPTION] Ningún sobre el alcance técnico: la pila y la topología derivan de restricciones declaradas. La línea base de BG-001 que mide el 50% se registra al arrancar el proyecto (assumption del Vision, dueño STK-001 — R004).
-
 ### Mecanismos de análisis
 
 | Mecanismo | Capacidad que aporta | Propiedades exigidas | Producto/equipo declarado |
