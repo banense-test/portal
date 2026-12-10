@@ -126,31 +126,7 @@ endif
 Sin actores de tiempo (no hay procesos planificados ni informes programados en el alcance declarado), sin dispositivos y sin actor administrativo de auditoría (la auditoría se lee directamente de la base de datos, sin pantalla — NFR-003). El modelo de autorización completo es el de CON-026: grupo HR de AD frente al resto; no hay matriz de roles.
 
 ## Use-Case Survey
-
-Doce CU de sistema, derivados uno a uno de los requisitos declarados del Work Order (sin derivación BUC: Business Modeling inactivo, veredicto §4 del Development Case). Todos pasan la prueba ATM (actor primario, disparador y resultado observable). Identificador en el diagrama y trazabilidad al FR declarado en la sección Traceability. Prioridad MoSCoW: los 12 CU realizan requisitos declarados obligatorios del proyecto; ninguno se demota. Volatilidad anotada por CU para la descomposición del arquitecto.
-
-| CU | Nombre | Actor primario | Prioridad | Volatilidad | Fuente | Resultado observable |
-|---|---|---|---|---|---|---|
-| UC-001 | Fichar entrada o salida | Empleado | Must | Low | FR-001, FR-013 | El fichaje queda registrado con la hora exacta de la pulsación y confirmado al empleado (AC-001) |
-| UC-002 | Consultar histórico mensual de fichajes | Empleado | Must | Low | FR-002 | El empleado ve su mes en curso de fichajes |
-| UC-003 | Consultar fichajes de todos los empleados | Personal de RRHH | Must | Low | FR-003 | RRHH ve los fichajes de todo el plantel |
-| UC-004 | Exportar informe mensual CSV | Personal de RRHH | Must | Medium | FR-004 | CSV mensual con columnas y formatos exactos de CON-006, EmployeeId = sAMAccountName (CON-004) |
-| UC-005 | Corregir o insertar un fichaje | Personal de RRHH | Must | Medium | FR-005 | El fichaje corregido o insertado conserva el original y guarda quién, cuándo, valor anterior y motivo (CON-008) |
-| UC-006 | Leer noticias de RRHH | Empleado | Must | Low | FR-006 | Listado por fecha, filtro por categoría, banner de la destacada; solo lectura |
-| UC-007 | Publicar noticia | Personal de RRHH | Must | Low | FR-007 | Noticia publicada con título, cuerpo, fecha y categoría; autor y marca de tiempo en auditoría (NFR-003) |
-| UC-008 | Editar noticia publicada | Personal de RRHH | Must | Low | FR-008 | La errata se corrige sin republicar; edición auditada igual que la publicación (NFR-003) |
-| UC-009 | Despublicar noticia | Personal de RRHH | Must | Low | FR-009 | La noticia se oculta y nunca se borra; el rastro de auditoría queda intacto |
-| UC-010 | Destacar noticia | Personal de RRHH | Must | Medium | FR-010 | Invariante de una sola destacada (CON-009); destacado manual, nunca automático |
-| UC-011 | Buscar empleados en el directorio | Empleado | Must | Medium | FR-011 | Búsqueda por nombre, departamento u oficina; siete campos, seis de AD en solo lectura; bajo 10 s (AC-003) |
-| UC-012 | Asignar categoría del trabajador | Personal de RRHH | Must | Low | FR-012 | Categoría asignada (o vacía) desde el directorio; cuatro valores cerrados (CON-010); asignación auditada |
-
-Delimitación del alcance aplicada:
-
-- **FR-013 no abre CU:** el reintento del fichaje con la red caída es un flujo alternativo del mismo CU declarado que realiza FR-001 — se modela en UC-001 (diagrama de actividad y flujo A1), no como CU de «sincronización» (regla de mecanismos transversales).
-- **La autenticación y la auditoría no son CU:** mecanismos transversales especificados en la Especificación Complementaria con `<<include>>` desde cada CU dependiente (Veredicto del desarrollo, alcance declarado).
-- Un día con fichaje de entrada sin salida no se bloquea en UC-001: se exporta con ClockOut y HoursWorked vacíos (CON-005) y se resuelve por RRHH en UC-005 (FR-005) — corrección auditada.
-- Ninguna area funcional no declarada se modela: las exclusiones verbatim del Scope Statement están publicadas en el Vision («Not in scope»).
-
+Doce CU de sistema, derivados uno a one...
 ## Use-Case Specifications
 
 Detalle de Inception (10-20%): los dos CU arquitectónicamente significativos — UC-001 por la complejidad offline/idempotencia y el umbral NFR-001, UC-009 por la invariante global CON-009 — quedan especificados aquí. El RS detalla el resto en Elaboration.
