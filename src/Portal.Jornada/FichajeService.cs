@@ -89,24 +89,23 @@ public sealed class FichajeService(
         }
 
         // ADR-003: dato + rastro en LA MISMA transacción; si algo cae, nada queda huérfano.
-        long idPrimero;
+        var idsEscritos = new List<long>();
         using (var alcance = new TransactionScope(
                    TransactionScopeOption.Required,
                    new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted },
                    TransactionScopeAsyncFlowOption.Enabled))
         {
-            var ids = new List<long>();
             if (entradaUtc is not null)
-                ids.Add(fichajes.Insertar(new ClockingRecord(0, cmd.SamEmpleado, "entrada", entradaUtc.Value, cmd.FechaNatural, ClaveIdempotencia: null)));
+                idsEscritos.Add(fichajes.Insertar(new ClockingRecord(0, cmd.SamEmpleado, "entrada", entradaUtc.Value, cmd.FechaNatural, ClaveIdempotencia: null)));
             if (salidaUtc is not null)
-                ids.Add(fichajes.Insertar(new ClockingRecord(0, cmd.SamEmpleado, "salida", salidaUtc.Value, cmd.FechaNatural, ClaveIdempotencia: null)));
+                idsEscritos.Add(fichajes.Insertar(new ClockingRecord(0, cmd.SamEmpleado, "salida", salidaUtc.Value, cmd.FechaNatural, ClaveIdempotencia: null)));
 
             // TBL-002 (CON-008): id_fichaje_original y valor_anterior SOLO en la corrección de un extremo existente.
             // PUNTO DE REWORK (feedback al Designer, no se rodea): la sustitución de un extremo existente
             // choca con uq_fichajes_par_empleado_dia (TBL-001) — CON-008 (original conservado) y CON-007
             // (un par por día) no coexisten con el índice parcial actual. La transacción única garantiza
             // que el caso caiga LIMPIO — ni dato ni rastro quedan escritos.
-            fichajes.InsertarCorreccion(idOriginal, ids[0], valorAnterior, cmd.Motivo, autor);
+            fichajes.InsertarCorreccion(idOriginal, idsEscritos[0], valorAnterior, cmd.Motivo, autor);
 
             // NFR-003, lista cerrada: esta operación SÍ escribe rastro uniforme, misma transacción.
             rastro.Record(new EntradaRastro(
@@ -118,12 +117,11 @@ public sealed class FichajeService(
                 ValorAnterior: valorAnterior,
                 Motivo: cmd.Motivo));
 
-            idPrimero = ids[0];
             alcance.Complete();
         }
 
         // COMP-005 por INT-002 (CON-004/CON-012): el nombre de AD, sin copia local.
-        return new ResultadoCorreccion(cmd.SamEmpleado, cmd.FechaNatural, directorio.GetFullName(cmd.SamEmpleado), [idPrimero]);
+        return new ResultadoCorreccion(cmd.SamEmpleado, cmd.FechaNatural, directorio.GetFullName(cmd.SamEmpleado), idsEscritos);
     }
 
     private DateTimeOffset? ConvertirSiCorresponde(DateTimeOffset? marcaMadrid, DateOnly fechaNatural)
