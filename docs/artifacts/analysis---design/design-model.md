@@ -405,7 +405,7 @@ Ocho patrones observables, cada uno extraído del documento CON-030 o de una dec
 
 La asignación de categoría (UC-012) y la corrección de fichaje (UC-005) viven dentro de las pantallas madre del diseño y del guard de RRHH: el diseño las coloca ahí (nota de implementación del archivo CON-030), y las cuatro pantallas derivadas figuran sancionadas tal como están modeladas (decisión del stakeholder — arriba y en el storyboard).
 
-```plantsalt
+```salt
 @startsalt CorrectionFormView_Elements
 title Correction form (pantalla derivada 4) — campos y acciones sancionados, visual de CON-030
 {#
