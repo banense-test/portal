@@ -1,6 +1,11 @@
 -- 001_baseline.sql — línea base TBL-001..TBL-005 (idempotente: sin DROP; el portal arranca vacío, CON-029)
 -- PostgreSQL 18 (CON-019). Motor declarado: sin él, sin DDL.
 -- Evolución: solo una Petición de Cambio altera estructuras (p. ej. un quinto valor de categoría, CON-010).
+-- REWORK FEEDBACK (Implementer, Elaboration E1 — la prueba PG lo demostró): la restricción parcial
+-- de CON-009 se declaraba inline como CONSTRAINT ... WHERE, sintaxis que PostgreSQL rechaza
+-- (42601): la forma declarada de la Vista de Datos del SAD — uq_noticias_destacada
+-- UNIQUE (destacada) WHERE (destacada = true) — se materializa como índice único parcial
+-- tras la tabla. Semántica idéntica: como máximo UNA destacada, impuesta al dato (CON-009).
 BEGIN;
 
 -- TBL-001 fichajes — persiste CLS-019 ClockingRecord (COMP-002)
@@ -42,9 +47,12 @@ CREATE TABLE IF NOT EXISTS noticias (
   fecha_publicacion   date   NOT NULL,
   categoria           varchar(16) NOT NULL CHECK (categoria IN ('General', 'RRHH', 'IT', 'Eventos')),
   estado              varchar(16) NOT NULL CHECK (estado IN ('publicada', 'despublicada')),
-  destacada           boolean NOT NULL DEFAULT false,
-  CONSTRAINT uq_noticias_destacada UNIQUE (destacada) WHERE (destacada = true)  -- CON-009 impuesta al dato
+  destacada           boolean NOT NULL DEFAULT false
 );
+
+-- CON-009 impuesta al dato: como máximo UNA destacada en cada momento.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_noticias_destacada
+  ON noticias (destacada) WHERE (destacada = true);
 
 CREATE INDEX IF NOT EXISTS idx_noticias_publicadas_fecha
   ON noticias (fecha_publicacion DESC) WHERE (estado = 'publicada');    -- listado UC-006 (FR-006, NFR-001)
