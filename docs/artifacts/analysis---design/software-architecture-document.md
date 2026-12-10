@@ -215,8 +215,8 @@ Esbozo de Inception — se completa en Elaboration con los diagramas de secuenci
 - Los invariantes concurrentes se imponen en el núcleo con transacciones y unicidad: la clave de idempotencia es única (rechazo de duplicados, FR-013), la invariante de destacada se impone en la transacción (CON-009), la auditoría se escribe en la misma transacción de la operación con el alcance de la lista cerrada de NFR-003 (destacar y quitar el destacado no generan rastro — decisión del stakeholder en la revisión LCO).
 ## Deployment View
 ```plantuml
-@startuml Portal_SAD_Deploy_Inception_IT2
-title Vista de Despliegue — dos servidores separados (portal y base de datos), confirmado por el stakeholder (Inception IT-2)
+@startuml Portal_SAD_Deploy_Candidate
+title Vista de Despliegue — dos servidores separados (portal y base de datos), confirmado por el stakeholder
 
 skinparam nodeStyle rectangle
 skinparam shadowing false
