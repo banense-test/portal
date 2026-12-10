@@ -1,20 +1,18 @@
 ## Document Control
 ### Reviewer lens
-<!-- review: Inception I3 -->
-
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 3 (Ciclo 1) |
-| Estado | Revisión de hito emitida — disposición APROBADO CON CAMBIOS; el hito LCO no puede cerrarse mientras los dos hallazgos Mayor de esta lente sigan abiertos |
-| Hito objetivo | Lifecycle Objectives (LCO), tercera convocatoria |
+| Iteración | 4 (Ciclo 1) |
+| Estado | Revisión emitida — disposición APROBADO CON CAMBIOS; ningún defecto Mayor de esta lente queda abierto |
+| Hito objetivo | Lifecycle Objectives (LCO), cuarta convocatoria |
 | Lente | Reviewer — revisión técnica sobre Requirements, Analysis & Design, Test y Configuration Management |
-| Artefactos evaluados | 11 persistidos + estado SCM (build del proyecto, pull requests, tracker de issues, árbol de trazas) |
-| Hallazgos de esta lente reconciliados | 5 de 5 cerrados (Resolved) — Vision#F1, Risk List#F1, Iteration Plan#F2, Software Architecture Document#F3, Test Evaluation Summary#F3 |
-| Hallazgos nuevos de esta pasada | 2 Mayor (`Software Architecture Document#F4`, `Test Evaluation Summary#F4`), 1 Menor (`Software Architecture Document#F5`) |
-| Preguntas al stakeholder | Ninguna — los dos Mayores se cierran publicando una arista que falta y midiendo un estado que ya está medido; ninguna decisión es del stakeholder |
+| Artefactos evaluados | 11 persistidos, más el estado medido: árbol de trazas completo, build del proyecto, tracker de issues y pull requests |
+| Hallazgos de esta lente reconciliados | 3 de 3 cerrados (Resolved) — Software Architecture Document#F4, Software Architecture Document#F5, Test Evaluation Summary#F4 |
+| Hallazgos nuevos de esta pasada | 1 Menor (`Test Evaluation Summary#F5`); 0 Críticos, 0 Mayores |
+| Preguntas al stakeholder | Ninguna — ningún defecto de esta lente exige una decisión suya ni reabre alcance u objetivos |
 
 ### Business Reviewer lens
 <!-- review: Inception I3 -->
