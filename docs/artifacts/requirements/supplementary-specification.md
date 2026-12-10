@@ -2,8 +2,8 @@
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 2 (Ciclo 1) |
-| Estado | Borrador — pendiente de la segunda revisión del hito LCO; corrige Supplementary Specification#F1 (auditoría del destacado eliminada — decisión del stakeholder) |
+| Iteración | 3 (Ciclo 1) |
+| Estado | Borrador — pendiente de la tercera convocatoria del hito LCO |
 | Hito objetivo | Lifecycle Objectives (LCO) |
 ## Functionality
 - **Autenticación (seguridad):** portal como cliente OIDC del Keycloak existente, que federa Active Directory. El portal solo: registrar cliente, redirigir al login, validar el token y leer los roles de sus claims (CON-020). Keycloak corre dentro de la red corporativa y queda fuera del proyecto (CON-021). Cliente ya registrado con credenciales en poder del equipo (CON-002): la autenticación puede probarse desde el primer día.
