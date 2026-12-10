@@ -1162,98 +1162,98 @@ Ninguna de las dos siguientes exige una decisión del stakeholder, ninguna reabr
 Ninguno de los dos es un riesgo del proyecto: son condiciones de la revisión. No se escalan al CCB porque no describen un fallo del proceso sino la razón por la que se vuelve a medir.
 
 ### Business Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-**Acciones abiertas de esta lente: ninguna.** El ledger no registra ningún hallazgo emitido por esta lente con resolución nula, de modo que no hay cierre propio que verificar y no hay trabajo del Business Process Analyst que bloquee la puerta. Esta lente no encomienda acción a ningún rol.
+<!-- review: Inception I4 -->
+
+**Acciones abiertas de esta lente: ninguna.** El ledger no registra ningún hallazgo emitido por esta lente con resolución nula en ninguna de las cuatro convocatorias, de modo que no hay cierre propio que materializar y no hay trabajo del Business Process Analyst que bloquee la puerta. Esta lente no encomienda acción a ningún rol.
 
 ```plantuml
-@startuml BRLCO3_Disposition
-title Disposicion de la lente de negocio - tercera convocatoria LCO
+@startuml BRLCO4_Resolutions
+title Acciones de la lente de negocio - ledger propio y alcance de la orden del stakeholder
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
-package "VEREDICTO: BR-OK-INACTIVE sostenido" #D5E8D4 {
-  class "Business Modeling NO APLICABLE" as V {
-    criterios seccion 4 re-auditados : 4 de 4 PASS
-    CR abierta que re-dispare : 0
-    hallazgos propios con resolucion nula : 0
-    acciones encomendadas a otros roles : 0
-    preguntas al stakeholder : 0
+package "Ledger propio de esta lente - cuatro convocatorias" #D5E8D4 {
+  class "Hallazgos emitidos" as L1 {
+    REV-01 : 0
+    REV-02 : 0
+    REV-03 : 0
+    REV-04 : 0
+    total acumulado : 0
+  }
+  class "Cierres que materializar" as L2 {
+    con resolucion nula : 0
+    llamadas resolve_artifact_finding : 0
+    motivo : no existe hallazgo propio abierto
+  }
+  class "Acciones encomendadas a otros roles" as L3 {
+    al Business Process Analyst : 0
+    a cualquier otro rol : 0
+    motivo : la disciplina permanece inactiva
   }
 }
 
-package "Aprobados desde la lente de negocio" #D5E8D4 {
-  class "Development Case" as DC {
-    disposicion : sin hallazgo
-    fundamento : 4 criterios de la seccion 4
+package "Orden del stakeholder en esta convocatoria" #DAE8FC {
+  class "Texto de la orden" as O1 {
+    contenido : corregir y cerrar los hallazgos
+    alcanza : los hallazgos abiertos de las otras lentes
+    no alcanza a esta lente : no tiene ninguno que cerrar
   }
-  class "Vision" as VIS {
-    disposicion : sin hallazgo
-    fundamento : BG cuantificados, linea base decidida
-  }
-  class "Use-Case Model" as UCM {
-    disposicion : sin hallazgo
-    fundamento : 12 filas Refines, 0 huerfanas
-  }
-  class "Supplementary Specification" as SS {
-    disposicion : sin hallazgo
-    fundamento : 10 reglas auditables, orden ejecutada
-  }
-  class "Change Request" as CR {
-    disposicion : sin hallazgo
-    fundamento : 0 CR abiertas hacia un artefacto
+  class "Lo que la orden no autoriza" as O2 {
+    reabrir alcance : no
+    reabrir objetivos : no
+    reabrir exclusiones : no
+    crear hallazgo para tener algo que cerrar : no
   }
 }
 
-package "Fuera del alcance de esta lente - citados" #EEEEEE {
-  class "Hallazgos abiertos del hito" as OTH {
-    portadores : Vision, SAD, TES
-    lentes emisoras : tecnica y de gestion
-    esta lente : no los re-emite ni los cierra
+package "Ordenacion de los defectos abiertos del hito" #FFF2CC {
+  class "Propietarios y su trabajo" as P1 {
+    Software Architecture Document : Software Architect
+    Test Evaluation Summary : Test Manager
+    Development Case : Process Engineer
+    Test Evaluation Summary menor : Test Manager
+    esta lente : ninguno
   }
-  class "Glosario" as GL {
-    estado : excluido por CON-033
-    disposicion : no aplica
-  }
-}
-
-package "Efecto sobre la puerta LCO" #FFF2CC {
-  class "Razon para bloquear" as NO {
-    cuenta : 0
-  }
-  class "Razon para sancionar" as YES {
-    cuenta : 0
-    nota : el dictamen lo componen las tres lentes
-  }
-  class "Deuda de negocio para Elaboration" as DEBT {
-    cuenta : 0
+  class "Retencion del hito" as P2 {
+    Mayores abiertos : 0
+    Menores abiertos : 3
+    efecto : un Menor no retiene el hito
   }
 }
 
-V --> DC
-V --> VIS
-V --> UCM
-V --> SS
-V --> CR
-OTH --> NO
-DEBT --> YES
+L1 -[hidden]- L2
+L2 -[hidden]- L3
+O1 -[hidden]- O2
 
-note bottom of NO
-  La orden prioritaria del stakeholder - no reabrir alcance ni
-  objetivos ya confirmados - se respeta: esta lente no emite
-  hallazgo que toque alcance, objetivos ni exclusiones.
+L2 ..> O1 : la orden no crea trabajo aqui
+P1 ..> P2
+
+note bottom of L1
+  Cero hallazgos en cuatro convocatorias no es una cuenta
+  vacia por omision: cada convocatoria re-audito la causa de
+  la inactividad y el puente negocio->sistema antes de firmar.
 end note
-note bottom of DEBT
-  Dictamen de esta lente: ni bloquea ni sanciona. Llega sin
-  hallazgos y con la disciplina correctamente fuera de alcance.
+note bottom of P2
+  Esta lente no reclama para si ningun defecto ajeno: la
+  severidad es del criterio y el criterio ya se aplico una vez.
 end note
 @enduml
 ```
 
-**Reconciliación de la convocatoria anterior.** Cero cierres por esta lente, y por una razón que conviene dejar escrita: los defectos de REV-02 los emitieron las lentes técnica y de gestión, y solo la lente que los emitió puede cerrarlos. Esta lente no toca hallazgos ajenos, ni los re-emite, ni los rebaja.
+#### Reconciliación de la convocatoria anterior
 
-**Condición de re-disparo, registrada para que no se pierda.** Esta lente vuelve a tener trabajo si una Petición de Cambio o una expansión de alcance introduce rediseño de proceso, exige validación de vocabulario de dominio, o deja una decisión de negocio sin resolver que hoy llega resuelta. En ese momento el veredicto §4 deja de sostenerse, Business Modeling pasa a activa y su ausencia se convierte en el defecto principal, con la exigencia del modelo de negocio completo —casos de uso de negocio, realizaciones con trabajadores y entidades, y anotaciones de automatización—. Mientras el ledger no registre tal CR, la condición no se cumple.
+Cero cierres por esta lente, y por una razón que conviene dejar escrita: el ledger de la cuarta convocatoria no contiene ningún hallazgo emitido por la lente de negocio. Los defectos que la tercera convocatoria dejó abiertos los emitieron las lentes técnica y de gestión, y solo la lente que los emitió puede cerrarlos. Esta lente no toca hallazgos ajenos, ni los re-emite, ni los rebaja.
+
+#### Acciones que esta lente ordena para esta pasada
+
+Ninguna sobre artefactos propios ni ajenos. Los cinco artefactos con contenido de negocio auditados en esta convocatoria —Development Case, Vision, Use-Case Model, Supplementary Specification y Change Request— no portan defecto desde la lente de negocio y no requieren corrección para sostener el dictamen de inactividad ni el puente negocio→sistema.
+
+#### Condición de re-disparo, registrada para que no se pierda
+
+Esta lente vuelve a tener trabajo si una Petición de Cambio o una expansión de alcance introduce rediseño de proceso, exige validación de vocabulario de dominio, o deja sin resolver una decisión de negocio que hoy llega resuelta. En ese momento el veredicto §4 deja de sostenerse, Business Modeling pasa a activa y su ausencia se convierte en el defecto principal, con la exigencia del modelo de negocio completo: casos de uso de negocio, realizaciones con trabajadores y entidades, y anotaciones de reparto de automatización sobre cada trabajador. Mientras el ledger de Peticiones de Cambio no registre tal CR, la condición no se cumple.
 
 ### Management Reviewer lens
 <!-- review: Inception I3 -->
