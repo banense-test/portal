@@ -321,10 +321,11 @@ end note
 
 La composición del directorio valida la Vista Lógica (COMP-004 consume ILDAP y COMP-007 por interfaz) y la superficie de R001 queda donde la encierra la vista: en la lectura LDAP de COMP-005, cuya interfaz permite probar contra el sustituto de CON-027 con las entradas vacías declaradas — la conducta del sistema con el hueco (guión, CON-011) es la que el diagrama fija y el Test Designer la verifica con la red real y el sustituto.
 ## Deployment View
-```plantuml
-@startuml Portal_SAD_Deploy_Candidate
-title Vista de Despliegue — dos servidores separados (portal y base de datos), confirmado por el stakeholder
+Topología de **dos servidores separados (portal y base de datos)**, adoptada y confirmada por el stakeholder (ADR-005; su respuesta literal: «Dos servidores separados (portal y base de datos). Así lo ha configurado Infra»): el portal despliega en el nodo Windows A del parque interno como único artefacto .NET 10 — los cuatro subsistemas (COMP-002..COMP-007) y los dos mecanismos (COMP-005, COMP-006) más la capa Razor en un mismo runtime, siguiendo ADR-001 —, con PostgreSQL 18 en el nodo B. Keycloak y AD corren en el nodo C y quedan fuera del despliegue del proyecto (CON-020, CON-001, CON-021): el portal solo configura cliente OIDC y cuenta LDAP, con valores reales que Infraestructura pone en el despliegue (CON-027). Despliegue, monitorización y parcheo en producción son de Infraestructura (CON-028); el backup de la instancia lo cubre su práctica existente (CON-031).
 
+```plantuml
+@startuml Portal_SAD_DeploymentView
+title Vista de Despliegue — dos servidores separados (portal y base de datos), confirmado por el stakeholder (ADR-005)
 skinparam nodeStyle rectangle
 skinparam shadowing false
 top to bottom direction
@@ -337,7 +338,7 @@ node "Oficinas — 3 sedes (CON-014)" as OFF {
 
 node "Red Corporativa Interna — única frontera (CON-024)" as INTRANET {
   node "Windows Server A — nodo del portal\noperado por STK-003 (CON-003)" as APPSRV {
-    artifact "Portal del Empleado (.NET 10)\nsubsistemas COMP-002..COMP-007\n+ mecanismos COMP-005, COMP-006 en runtime\n+ capa de Presentación Razor (12 UC)" as PORTAL
+    artifact "Portal del Empleado (.NET 10)\nhost desplegable único (ADR-001):\nCOMP-002..COMP-007 + capa Razor (12 UC)" as PORTAL
   }
   node "Windows Server B — nodo de la base de datos\noperado por STK-003 (CON-019) · ADR-005" as DBSRV {
     database "PostgreSQL 18\nparche flotante, mayor fijada (CON-019)" as PG
@@ -349,34 +350,38 @@ node "Red Corporativa Interna — única frontera (CON-024)" as INTRANET {
 }
 
 WS -- INTRANET : red corporativa
-RAZOR .. PORTAL : POST del fichaje
+RAZOR .. PORTAL : REST del portal (CON-017)\nla marca del cliente cruza ESTE límite\ny se convierte a UTC en el servidor (ADR-008, CON-015)
 APPSRV -- DBSRV : conexión interna
-PORTAL -- PG : fichajes, noticias,\ncategorías (tabla de 2 columnas), auditoría
+PORTAL -- PG : fichajes (UTC), noticias,\ncategoría (tabla de 2 columnas), rastro
 APPSRV -- IDSRV : OIDC (CON-020) y LDAP (CON-001)
 
 note bottom of PG
-  Backup por la práctica existente de STK-003
-  (CON-031): sin diseño de backup en el proyecto.
+  Backup por la práctica existente de STK-003 (CON-031):
+  sin diseño de backup en el proyecto.
+  El rastro de auditoría se lee directamente de esta base
+  por quien lo necesite — sin pantalla en el portal (NFR-003).
 end note
 
 note bottom of IDSRV
   Keycloak y AD: NO se despliegan ni se aprovisionan
-  en este proyecto; el desarrollo prueba contra
-  sustitutos (CON-027).
+  en este proyecto. En desarrollo y prueba el portal
+  apunta a SUSTITUTOS (emisor OIDC de prueba y directorio
+  LDAP de prueba, CON-027) montados en el entorno del
+  equipo — jamás contra los reales. La validación contra
+  los reales la hacen personas (Infraestructura con RRHH)
+  antes del cierre de Elaboration (CON-027).
 end note
 
 note as N_CI
   CI del proveedor SCM (CON-022): corre build y tests,
-  nunca despliega ni guarda datos o credenciales
-  de producción. Despliega Infraestructura (CON-028).
+  nunca despliega ni guarda datos o credenciales de
+  producción. Despliega Infraestructura (CON-028).
 end note
 note bottom of INTRANET : N_CI
 @enduml
 ```
 
-Lectura de la Vista: el portal despliega en el nodo Windows A del parque interno como única aplicación .NET 10 — los cuatro subsistemas (COMP-002..COMP-007) y los dos mecanismos (COMP-005, COMP-006) en un mismo runtime, siguiendo ADR-001 —, con PostgreSQL 18 en el nodo B, topología de **dos servidores separados (portal y base de datos)** adoptada y confirmada por el stakeholder (ADR-005; su respuesta literal: «Dos servidores separados (portal y base de datos). Así lo ha configurado Infra»). Keycloak y AD corren en el nodo C y quedan fuera del despliegue del proyecto (CON-020, CON-001, CON-021): el portal solo configura cliente OIDC y cuenta LDAP, con valores reales que Infraestructura pone en el despliegue (CON-027). Despliegue, monitorización y parcheo en producción son de Infraestructura (CON-028); el backup de la instancia lo cubre su práctica existente (CON-031).
-
-[OMITTED: Deployment Model — trigger no disparado: la topología es un nodo de aplicación + un nodo de base de datos + un nodo de identidad ajeno al proyecto, sin escenarios multi-entorno no triviales; la Vista de Despliegue de este SAD la cubre de forma completa (re-evaluado en It-3, sigue sin dispararse)]
+Lectura de la vista: el navegador vive en el parque de oficinas y toca el portal SOLO por la red corporativa (CON-024); la marca del cliente del fichaje es la única pieza que cruza el límite REST ya formada — el servidor la convierte a UTC (CON-015, ADR-008) y la persiste; ninguna otra pieza de cliente guarda estado: noticias y directorio necesitan red (FR-013). El portal consume identidad y directorio dentro de la red (el redirect OIDC no cruza la frontera corporativa, CON-021). [OMITTED: Deployment Model — trigger no disparado: la topología es un nodo de aplicación + un nodo de base de datos + un nodo de identidad ajeno al proyecto, sin escenarios multi-entorno no triviales; esta Vista la cubre de forma completa (re-evaludado en Elaboration It-1, sigue sin dispararse).]
 ## Implementation View
 Repositorio único, medido en el árbol real del repo (45 entradas, rama default): una solución `Portal.sln` — auto-sincronizada antes de build, la CI la cubre entera — con un **host desplegable** `src/Portal` (Program.cs + Pages/, Razor Pages — CON-003) más una biblioteca por subsistema y por mecanismo, y las pruebas en `tests/Portal.Tests`. La estructura fina de paquetes el Designer la fija en el Design Model; la vista fija el mapeo runtime y sus invariantes: ninguna referencia de clase cruzada entre bibliotecas de subsistemas — solo por interfaz (REST del portal CON-017, contexto de identidad, entrada uniforme del rastro, lectura LDAP) — y el host consume por interfaz. El diseño obligatorio (CON-030) vive en el repo en `docs/inputs/employee-portal-design.html` y es autoridad sobre la capa visual: la arquitectura lo preserva sin decidir UI.
 
