@@ -1,12 +1,10 @@
 ## Document Control
-
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 2 (Ciclo 1) |
-| Estado | Borrador — pendiente de la segunda convocatoria de la revisión de hito (LCO) |
+| Iteración | 3 (Ciclo 1) |
+| Estado | Borrador — plan vigente, pendiente de la tercera convocatoria de la revisión de hito (LCO) |
 | Hito objetivo | Lifecycle Objectives (LCO) |
-
 ## Iteration Objectives
 It-2 es la iteración de corrección que la sanción denegada de REV-01 ordenó — su contabilidad está en la Iteration Assessment, no aquí:
 
