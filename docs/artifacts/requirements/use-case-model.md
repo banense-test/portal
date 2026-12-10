@@ -2,8 +2,8 @@
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 3 (Ciclo 1) |
-| Estado | Borrador — pendiente de la tercera convocatoria del hito LCO |
+| Iteración | 4 (Ciclo 1) |
+| Estado | Borrador — pendiente de la cuarta convocatoria del hito LCO |
 | Hito objetivo | Lifecycle Objectives (LCO) |
 ## Use-Case Diagram
 
