@@ -2,8 +2,8 @@
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 3 (Ciclo 1) |
-| Estado | Borrador — registro vigente, pendiente de la tercera convocatoria de la revisión de hito (LCO) |
+| Iteración | 4 (Ciclo 1) |
+| Estado | Borrador — registro vigente, pendiente de la cuarta convocatoria de la revisión de hito (LCO) |
 | Hito objetivo | Lifecycle Objectives (LCO) |
 ## Risk Classification
 ```plantuml
