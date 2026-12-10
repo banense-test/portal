@@ -1992,3 +1992,99 @@ La fase que empieza recibe tres Menores en el ledger y cinco condiciones verific
 | La tendencia de los riesgos | Project Manager | En LCA ya hay prototipo y arquitectura ejecutable: una lista que no se mueva en LCA es una lista estática, y ésa es la señal que esta puerta perseguirá entonces |
 | La regla de coste y de calendario | Project Manager | Ninguna caja de tokens y ningún recorte de alcance contra una estimación (CON-023); ninguna fecha proyectada desde un supuesto |
 | AC-004 y BG-003 fuera del ciclo de vida | Project Manager | Siguen siendo resultado de negocio posterior, medido por STK-002 fuera del proyecto |
+
+### Review Coordinator lens
+<!-- review: Inception I4 -->
+
+<!-- review: Inception I4 -->
+
+#### Disposición del hito: GO — sancionado
+
+**Veredicto consolidado: GO.** Ocho de ocho criterios de salida en MET, medidos en esta convocatoria por las tres lentes que ejecutaron. Cero Críticos y cero Mayores abiertos en el ledger de los once artefactos. Tres Menores abiertos, cada uno con propietario y plazo, ninguno con consumidor y ninguno con efecto sobre un criterio de salida. La sanción del stakeholder está concedida y el alcance y los objetivos quedan confirmados por cuarta vez consecutiva.
+
+```plantuml
+@startuml PortalLCO4_GateClosure
+title Cierre del hito LCO - cuarta convocatoria: de la consolidacion a la decision de fase
+skinparam shadowing false
+skinparam activityDiamondBackgroundColor #FFF2CC
+
+|#LightYellow|ReviewCoordinator|
+start
+:Ledger del hito copiado de read_artifact_findings sobre los once artefactos;
+:Reconciliar los cierres de las tres lentes y los conflictos entre ellas;
+if (Critico abierto en el ledger?) then (si)
+  :Escalar al stakeholder y registrar la fase como iterativa;
+  stop
+else (no)
+  :Continuar la consolidacion;
+endif
+if (Mayor abierto, o sancion o confirmacion ausentes?) then (si)
+  :Solicitar la contribucion del stakeholder y registrar la fase como iterativa;
+  stop
+else (no)
+  :Adjudicar LCO-1 a LCO-8 sobre la medicion de las tres lentes;
+endif
+|#LightGreen|Stakeholder STK-001|
+:Confirmacion CONFIRMED y sancion GRANTED en esta convocatoria;
+|#LightYellow|ReviewCoordinator|
+:Registrar el veredicto de alcance de fase completo;
+:Traspasar los tres Menores a sus propietarios dentro de Elaboration;
+stop
+@enduml
+```
+
+#### Base de la decisión, medida no juzgada
+
+| Condición del veredicto | Estado medido en esta consolidación | Fuente de la medición |
+|---|---|---|
+| Artefactos del proyecto leídos en el ledger de findings | 11 de 11, ninguno sin leer | `read_artifact_findings` sobre los once artefactos persistidos |
+| Críticos abiertos | 0 | Ledger del hito, tabla de Findings |
+| Mayores abiertos | 0 | Ledger del hito, tabla de Findings; los dos de REV-03 con resolución emitida por la lente técnica |
+| Menores abiertos | 3, tres propietarios, ninguno con consumidor | Ledger del hito, tabla de Findings |
+| Alcance planificado de la fase | Completo: 13 FR, 3 NFR, 5 AC, 3 BG y 11 exclusiones, sin área funcional no declarada | Vision, Use-Case Model, Supplementary Specification, Iteration Plan |
+| Criterios de salida del hito | 8 de 8 en MET | Adjudicación de Review Scope and Criteria; medición de las tres lentes |
+| `Stakeholder confirmation` | `CONFIRMED` | Disposición de la lente de autoridad, emitida en esta convocatoria |
+| `Stakeholder sanction` | `GRANTED` | Disposición de la lente de autoridad, emitida en esta convocatoria |
+| Código integrado en una línea base de iteración | No aplica en Inception — la fase no produce código de producto; el Implementation Model solo registra el entorno de construcción | Implementation Model, estado medido |
+
+#### Participación de lentes y su efecto
+
+| Lente | Ejecutó | Aportación al veredicto | Efecto |
+|---|---|---|---|
+| Reviewer (técnica) | Sí | 0 Crítico, 0 Mayor, 2 Menor; los tres cierres de REV-03 verificados en el contenido y en el grafo | Habilita LCO-2 y LCO-8 en MET |
+| BusinessReviewer (negocio) | Sí | 0 hallazgos en las cuatro convocatorias; dictamen `BR-OK-INACTIVE` re-auditado contra el alcance declarado | Retira una causa de bloqueo, no aporta ninguna |
+| ManagementReviewer (autoridad) | Sí | 0 Crítico, 0 Mayor, 1 Menor; veredicto Go y sanción del stakeholder concedida | Es la autoridad que abre la fase siguiente |
+| CodeReviewer | No convocada | Inception no produce código de producto que revisar | INACTIVA — did not evaluate this review |
+
+#### Lo que este veredicto no hace
+
+- **No fija fecha, duración ni presupuesto** para Elaboration. CON-023 declara que no hay presupuesto ni tope y que el equipo no debe fijarlo; el gasto medido de Inception se mide y se pronostica, no se convierte en caja.
+- **No reabre alcance, objetivos ni exclusiones.** El stakeholder los confirmó en esta convocatoria como en las tres anteriores.
+- **No declara cerrado ningún hallazgo.** Los tres Menores siguen abiertos en el ledger con su propietario y su plazo; los cierra la lente que los emitió, no la sanción del hito.
+- **No sustituye la sanción del stakeholder.** El veredicto es de esta coordinación; la habilitación de la fase siguiente la concede únicamente la autoridad que puede darla, y la concedió.
+- **No escribe el Iteration Assessment ni el gasto medido de la iteración.** Corresponden al Project Manager en el punto de evaluación posterior.
+
+#### Herencia que Elaboration recibe
+
+| Elemento heredado | Propietario | Cómo se verifica en la primera convocatoria de LCA |
+|---|---|---|
+| `Test Evaluation Summary#F5` — cláusula de estado presente | Test Manager | La sección publica una medición fechada o el hecho estable, no una cláusula de la forma «la build vigente es» |
+| `Development Case#F2` — el veredicto del Glosario se apoya en una prohibición que CON-033 no contiene | Process Engineer | El veredicto NOT-FIRED se apoya en su condición §5.2 y la atribución a CON-033 ha desaparecido |
+| `Risk List#F2` — la mitigación de R003 cita un artefacto que el proyecto no produce | Project Manager | La mitigación cita los insumos de prueba de Elaboration del Test Evaluation Summary y ningún artefacto no disparado |
+| La arista NFR-002 → COMP-002 | Software Architect, declarada vigente por el System Analyst | El árbol de trazas, raíz NFR-002, repetido en la convocatoria: una re-partición de subsistemas puede dejarla sin extremo |
+| La tendencia de los riesgos | Project Manager | En LCA ya hay prototipo y arquitectura ejecutable: una lista que no se mueva en LCA es una lista estática |
+| AC-004 y BG-003 fuera del ciclo de vida | Project Manager | Siguen siendo resultado de negocio posterior, medido por STK-002 fuera del proyecto |
+| Ninguna caja de tokens, ninguna fecha proyectada | Project Manager | CON-023 no cambia de fase a fase |
+
+#### Registro del veredicto
+
+| Campo | Valor |
+|---|---|
+| Evento | REV-04, cuarta convocatoria del hito Lifecycle Objectives |
+| Veredicto consolidado | GO |
+| Criterios de salida | 8 de 8 en MET |
+| Defectos de severidad retenedora abiertos | 0 Críticos, 0 Mayores |
+| Defectos traspasados | 3 Menores, 3 propietarios, plazo el siguiente turno dentro de Elaboration |
+| `Stakeholder confirmation` | `CONFIRMED` |
+| `Stakeholder sanction` | `GRANTED` |
+| Alcance planificado de la fase | Completo |
