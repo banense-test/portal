@@ -1,18 +1,18 @@
 ## Document Control
 ### Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 1 (Ciclo 1) |
-| Estado | Revisión de hito emitida — el hito LCO no puede cerrarse mientras los cuatro hallazgos Major y el Crítico de esta lente sigan abiertos |
-| Hito objetivo | Lifecycle Objectives (LCO) |
-| Lente | Reviewer — revisión técnica (base genérica: Requirements, Design y Architecture Reviewer) |
-| Alcance revisado | 8 artefactos de la iteración + estado SCM |
-
-Todas las preguntas al stakeholder derivadas de esta revisión están respondidas. Lo que queda abierto es trabajo del
-equipo, no decisiones pendientes.
+| Iteración | 2 (Ciclo 1) |
+| Estado | Revisión de hito emitida — disposición APROBADO CON CAMBIOS; el hito LCO no puede cerrarse mientras los cuatro hallazgos Mayor de esta lente sigan abiertos |
+| Hito objetivo | Lifecycle Objectives (LCO), segunda convocatoria |
+| Lente | Reviewer — revisión técnica sobre Requirements, Analysis & Design y Configuration Management |
+| Alcance revisado | 11 artefactos persistidos + estado SCM (build, pull requests, tracker de issues) |
+| Hallazgos del ledger REV-01 de esta lente | 8 de 8 cerrados (Resolved), 0 diferidos, 0 rechazados |
+| Hallazgos nuevos de esta pasada | 4 Mayor, 1 Menor |
+| Preguntas al stakeholder | Ninguna — los cuatro Mayor se cierran corrigiendo citas contra artefactos ya correctos; no hay decisión que solo el stakeholder pueda tomar |
 
 ### Business Reviewer lens
 <!-- review: Inception I1 -->
