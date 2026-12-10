@@ -310,9 +310,15 @@ Cuatro familias de datos, todas en PostgreSQL 18 (CON-019), sin migración de da
 
 Los seis campos del directorio no viven en la base de datos: se leen de AD por LDAP a través de la interfaz de COMP-005 y son de solo lectura (CON-001, CON-012) — no hay nada que auditar ahí (NFR-003). El esquema físico (tablas, índices, unicidad de idempotencia) lo fija el Diseñador de Base de Datos en el Design Model de Elaboration [el trigger del artefacto Data Model no se dispara: el dato queda inline en el Design Model según DC §5.2].
 ## Size and Performance
+Escala declarada: 200 empleados (STK-004) en 3 oficinas, pico esperado en los cambios de jornada, con la búsqueda de directorio exigida bajo 10 s del AC-003 y los picos resueltos con un runtime en un nodo (ADR-001: sin balanceo ni clúster) y la base de datos en otro (ADR-005). Objetivos declarados únicamente, medidos como los vive el empleado:
 
-Escala declarada: 200 empleados en 3 oficinas, pico esperado en los cambios de jornada. Objetivos declarados únicamente: carga de página menor de 3 s medida como la vive el empleado, incluido el script de la página de fichaje (NFR-001); respuesta del fichaje menor de 1 s (NFR-001); búsqueda en directorio bajo 10 s (AC-003). Sin objetivos de throughput declarados no se fabrican otros. La página es Razor server-side con script mínimo por página (CON-018): la vía natural para el umbral de 3 s; la verificación empírica corresponde a la cobertura de Test de Elaboration.
+| Objetivo | Umbral | Táctica que lo hace posible |
+|---|---|---|
+| Carga de página (NFR-001) | < 3 s, desde la petición del navegador hasta la página mostrada y usable, incluido el script de la página de fichaje | HTML server-side de Razor Pages sin framework de cliente (CON-018): payload mínimo |
+| Respuesta del fichaje (NFR-001) | < 1 s | registro con idempotencia en COMP-002 como operación de respuesta crítica; el objetivo de ingeniería del servidor respalda el umbral, no lo sustituye |
+| Búsqueda en directorio (AC-003) | < 10 s | lectura LDAP por la interfaz de COMP-005, compuesta por COMP-004 con la columna de COMP-007 |
 
+Sin objetivos de throughput declarados, no se fabrican otros: cualquier objetivo adicional exige un cambio. La verificación empírica corresponde a la cobertura de Test de Elaboration.
 ## Quality
 | Atributo | Táctica arquitectónica en este esbozo | Refinamiento |
 |---|---|---|
