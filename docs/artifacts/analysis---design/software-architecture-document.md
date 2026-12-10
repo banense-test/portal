@@ -6,15 +6,13 @@
 | Estado | Borrador — correcciones de la revisión LCO It-1 aplicadas; pendiente de segunda convocatoria |
 | Hito objetivo | Lifecycle Objectives (LCO) |
 ## Architectural Representation
+El SAD es una colección de vistas organizadas por el modelo 4+1, donde cada vista es un diagrama UML validado y la prosa cubre solo lo que el diagrama no expresa. Versión Inception IT-2: la Vista Lógica re-hecha sobre el eje de cambio con la columna de Volatilidad corregida del Use-Case Model (corrige Software Architecture Document#F1), la Vista de Despliegue con la topología de dos servidores confirmada por el stakeholder (ADR-005) y la tabla de Traceability re-escrita (corrige #F2). Esta es la arquitectura candidata para la segunda convocatoria del hito LCO:
 
-El SAD es una colección de vistas organizadas por el modelo 4+1, donde cada vista es un diagrama UML validado y la prosa cubre solo lo que el diagrama no expresa. Esta versión de Inception IT-1 es la arquitectura candidata (boceto para la revisión LCO):
-
-- **Vista Lógica** — diagrama de componentes (capas + subsistemas + interfaces).
-- **Vista de Despliegue / Implementación** — diagrama de topología física.
+- **Vista Lógica** — diagrama de componentes: 4 subsistemas por eje de cambio + 2 mecanismos transversales, capas como empaquetado.
+- **Vista de Despliegue** — diagrama de topología física: dos servidores separados (portal y base de datos), identidad externa al proyecto.
 - **Vista de Casos de Uso** — priorización de los 12 UC por significancia arquitectónica y cobertura de realización.
 
 Las Vistas de Proceso y de Datos quedan en esbozo y se completan en Elaboration con los diagramas de secuencia de los tres UC principales, los paquetes detallados del Design Model y el esquema físico del Diseñador de Base de Datos.
-
 ## Architectural Goals and Constraints
 Objetivo arquitectónico: una única aplicación web (CON-003) que unifique los tres procesos declarados — fichaje, noticias y directorio — con estas cualidades acopladas a los objetivos declarados: auditoría íntegra (NFR-003), tiempos de respuesta vividos por el empleado (NFR-001), disponibilidad en horario laboral ampliado (NFR-002) y una sola casa para el dato de persona (CON-012).
 
