@@ -1882,3 +1882,21 @@ El veredicto es mío; la sanción no. El stakeholder es la única autoridad que 
 #### Si la sanción se concede
 
 Inception cierra con tres Menores en el ledger y la fase de Elaboration hereda cinco condiciones verificables que esta lente medirá en su hito: los tres Menores corregidos en el siguiente turno de su propietario; la arista de NFR-002 vigente y sin que una re-partición de subsistemas la rompa; los riesgos con tendencia decreciente — en LCA ya hay prototipo y arquitectura ejecutable, de modo que una lista que no se mueva será la señal que esta puerta perseguirá entonces; ninguna caja de tokens ni recorte de alcance contra una estimación; y AC-004 y BG-003 fuera del ciclo de vida.
+
+#### Sanción del stakeholder
+
+<!-- review: Inception I4 -->
+
+Stakeholder confirmation: CONFIRMED
+Stakeholder sanction: GRANTED
+
+| Pregunta | Respuesta del stakeholder |
+|---|---|
+| ¿Sigue aceptando el alcance y los objetivos del proyecto tal como están declarados (13 requisitos funcionales, 3 no funcionales, 5 criterios de aceptación, 3 objetivos de negocio y las once exclusiones)? | Yes |
+| Revisión LCO (cuarta convocatoria) — veredicto Go, 0 Críticos y 0 Mayores abiertos, tres Menores que no retienen el hito, LCO-2 y LCO-8 en MET medidos en esta convocatoria: ¿sanciona avanzar más allá del hito Lifecycle Objectives y cerrar Inception para entrar en Elaboration? | Yes |
+
+**Stakeholder acceptance:** Yes a las dos preguntas, con los tres Menores abiertos y el veredicto Go dentro de la pregunta. La aceptación del alcance y de los objetivos queda confirmada por cuarta vez consecutiva, y la sanción del hito queda concedida por la única autoridad que puede darla.
+
+La pregunta sobre la corrección de los tres Menores antes de cerrar Inception no recibió respuesta. No se le atribuye ninguna: el silencio no es una orden, y los tres siguen con el propietario y el plazo que les asignó `Resolutions and Actions` — el siguiente turno de cada uno, dentro de la fase que ahora empieza. Ninguno requiere una decisión del stakeholder para corregirse.
+
+La sanción se registra tal como se dio, sin condición, límite ni prohibición añadida: el stakeholder no enunció ninguna y este documento no las inventa. El hito LCO queda sancionado y la fase de Elaboration queda habilitada. El cierre formal de Inception y la consolidación del ledger son del Review Coordinator; el Iteration Assessment y el gasto medido de la iteración son del Project Manager. Esta lente no los escribe ni los declara.
