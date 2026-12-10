@@ -2,9 +2,10 @@
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 2 (Ciclo 1) |
-| Estado | Borrador — pendiente de la segunda revisión del hito LCO |
+| Iteración | 3 (Ciclo 1) |
+| Estado | Borrador — pendiente de la tercera revisión del hito LCO |
 | Hito objetivo | Lifecycle Objectives (LCO) |
+
 ## Problem Statement
 
 Los procesos internos de fichaje, comunicación y consultas de personal de Cuba Corp (200 empleados, 3 oficinas) se ejecutan hoy con herramientas no diseñadas para ello: hojas de Excel compartidas para los fichajes, correos masivos para las noticias de RRHH y un PDF desactualizado de teléfonos como directorio.
@@ -15,7 +16,7 @@ Afectados: la Dirección de RRHH (STK-001), que dedica tiempo de gestión manual
 
 Criterio de éxito declarado: reducir 50% el tiempo de gestión de RRHH (BG-001), eliminar el 100% del Excel para fichajes nuevos (BG-002) y alcanzar 80% de adopción de empleados en 3 meses (BG-003).
 
-[ASSUMPTION] Línea base del tiempo de gestión manual de RRHH del que BG-001 mide el 50%: no está cuantificada en la entrada declarada; se mide al arrancar el proyecto sobre la práctica actual (Excel + correos + PDF).
+La medición de la línea base del tiempo de gestión manual de RRHH (insumo de BG-001) se hace fuera de este proyecto, una vez entregado, como verificación retrospectiva — decisión del stakeholder registrada en la revisión de Inception It-2. BG-001 sigue siendo un objetivo declarado del proyecto.
 
 ## Product Position Statement
 
@@ -140,24 +141,27 @@ Exclusiones declaradas por el stakeholder, verbatim del Scope Statement:
 
 ## Features
 
-| # | Función | Trazabilidad | Criterio de éxito observable | Volatilidad |
+| # | Función | Trazabilidad | Casos de uso que la realizan | Criterio de éxito observable |
 |---|---|---|---|---|
-| F-01 | Fichar entrada y salida: la pantalla muestra el botón correspondiente al estado actual y registra la hora exacta | FR-001; STK-004 | AC-001 (fichar sin ayuda de RRHH ni del equipo) y AC-004 (80% completa un fichaje sin formación); sirve a BG-002 | Low — proceso declarado estable |
-| F-02 | Reintento del fichaje con la red caída: la pulsación se guarda en localStorage y reintenta su POST hasta 5 min; servidor acepta la marca de tiempo del cliente y rechaza duplicados por idempotencia | FR-013; STK-004 | AC-005 (el fichaje con red caída hasta 5 min no se pierde, hora exacta de la pulsación, sin duplicados) | Medium — depende de las capacidades del navegador corporativo (CON-025); el mecanismo está fijado |
-| F-03 | Histórico mensual de fichajes del empleado | FR-002; STK-004 | El empleado consulta su mes en curso sin ayuda (evaluado con la adopción, BG-003) | Low |
-| F-04 | Gestión de fichajes de RRHH: consulta de todos los empleados, exportación CSV mensual en columnas fijas, corrección/inserto auditado exclusivo de RRHH (valor anterior + motivo, original conservado) | FR-003, FR-004, FR-005; STK-001 | Formato de exportación conforme a CON-006; régimen de correcciones conforme a CON-008; sirve a BG-001 y BG-002 | Low — el formato y el régimen están fijados por regla declarada |
-| F-05 | Lectura de noticias: listado por fecha, filtro de categoría (General, RRHH, IT, Eventos), banner de la destacada | FR-006; STK-004 | Las noticias reemplazan al correo masivo (BG-001); solo lectura | Low |
-| F-06 | Ciclo de vida de noticias por RRHH: publicar, editar (auditado como la publicación), despublicar (nunca borrar), destacar manualmente con invariante de una sola destacada | FR-007, FR-008, FR-009, FR-010; STK-001 | AC-002 (publicar sin asistencia técnica); auditoría completa conforme a NFR-003; invariante CON-009 verificable en todos los caminos | Low — ciclo de vida declarado con reglas fijas |
-| F-07 | Directorio corporativo: búsqueda por nombre, departamento u oficina; siete campos por entrada, de los cuales seis son de solo lectura vía LDAP | FR-011; STK-004 | AC-003 (encontrar teléfono o email en menos de 10 segundos) | Medium — R001: los atributos LDAP pueden no estar rellenos de forma consistente en las 3 oficinas; el hueco se muestra como campo vacío, sin valor inventado (CON-011) |
-| F-08 | Asignación de categoría del trabajador por RRHH desde el directorio; lista cerrada de cuatro valores (Full-time, Part-time, Contractor, Intern) o vacía | FR-012; STK-001 | Asignación auditable (NFR-003); única escritura del portal sobre una persona (CON-012) | Low — lista cerrada invariable (CON-010) |
+| F-01 | Fichar entrada y salida: la pantalla muestra el botón correspondiente al estado actual y registra la hora exacta | FR-001; STK-004 | UC-001 | AC-001 (fichar sin ayuda de RRHH ni del equipo) y AC-004 (80% completa un fichaje sin formación); sirve a BG-002 |
+| F-02 | Reintento del fichaje con la red caída: la pulsación se guarda en localStorage y reintenta su POST hasta 5 min; servidor acepta la marca de tiempo del cliente y rechaza duplicados por idempotencia | FR-013; STK-004 | UC-001 (flujo A1) | AC-005 (el fichaje con red caída hasta 5 min no se pierde, hora exacta de la pulsación, sin duplicados) |
+| F-03 | Histórico mensual de fichajes del empleado | FR-002; STK-004 | UC-002 | El empleado consulta su mes en curso sin ayuda (evaluado con la adopción, BG-003) |
+| F-04 | Gestión de fichajes de RRHH: consulta de todos los empleados, exportación CSV mensual en columnas fijas, corrección/inserto auditado exclusivo de RRHH (valor anterior + motivo, original conservado) | FR-003, FR-004, FR-005; STK-001 | UC-003, UC-004, UC-005 | Formato de exportación conforme a CON-006; régimen de correcciones conforme a CON-008; sirve a BG-001 y BG-002 |
+| F-05 | Lectura de noticias: listado por fecha, filtro de categoría (General, RRHH, IT, Eventos), banner de la destacada | FR-006; STK-004 | UC-006 | Las noticias reemplazan al correo masivo (BG-001); solo lectura |
+| F-06 | Ciclo de vida de noticias por RRHH: publicar, editar (auditado como la publicación), despublicar (nunca borrar), destacar manualmente con invariante de una sola destacada | FR-007, FR-008, FR-009, FR-010; STK-001 | UC-007, UC-008, UC-009, UC-010 | AC-002 (publicar sin asistencia técnica); auditoría completa conforme a NFR-003; invariante CON-009 verificable en todos los caminos |
+| F-07 | Directorio corporativo: búsqueda por nombre, departamento u oficina; siete campos por entrada, de los cuales seis son de solo lectura vía LDAP | FR-011; STK-004 | UC-011 | AC-003 (encontrar teléfono o email en menos de 10 segundos) |
+| F-08 | Asignación de categoría del trabajador por RRHH desde el directorio; lista cerrada de cuatro valores (Full-time, Part-time, Contractor, Intern) o vacía | FR-012; STK-001 | UC-012 | Asignación auditable (NFR-003); única escritura del portal sobre una persona (CON-012) |
+
+La volatilidad se declara por caso de uso en la columna única del Use-Case Model — la fuente única del proyecto y el insumo de la descomposición del arquitecto; esta tabla no publica valores propios y remite a cada UC.
 
 Funciones fuera de alcance (todas con CR si se pidieran): las once exclusiones de «Not in scope»; las pantallas de consulta de auditoría (fuera de alcance según NFR-003) y la pantalla de creación o renombrado de categorías (CON-010).
 
 ## Assumptions and Dependencies
 
+Medición de la línea base de BG-001 (decisión del stakeholder, Inception It-2): las mediciones se hacen fuera de este proyecto, una vez entregado, como verificación retrospectiva. BG-001 sigue siendo un objetivo declarado del proyecto.
+
 Supuestos provisionales:
 
-- [ASSUMPTION] La línea base del tiempo de gestión manual de RRHH (insumo de BG-001) no está cuantificada; se mide al arrancar el proyecto.
 - El inventario de necesidades de los actores se considera completo con los cuatro stakeholders declarados; no hay disparadores por tiempo ni dispositivos declarados en el alcance.
 
 Dependencias externas (todas declaradas; ninguna es riesgo de este proyecto, CON-032):
