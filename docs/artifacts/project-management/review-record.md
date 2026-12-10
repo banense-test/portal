@@ -1605,98 +1605,115 @@ El orden no es de preferencia: cada tramo desbloquea el siguiente.
 **Lo que esta lente no ordena.** Ninguna corrección recorta ni aplaza alcance declarado, y ninguna es una decisión reservada al stakeholder: los diecisiete hallazgos tienen propietario interno y remedio interno. CON-032 fija que si las correcciones consumen más tiempo del que queda a la fase, el remedio declarado es otra iteración — nunca un recorte. El patrón que esta convocatoria muestra no es de diseño: la arquitectura, el modelo de diseño y los casos de prueba son sólidos; lo que falla es la disciplina de publicar estado medido, que es la única cosa que la puerta no puede corregir por su cuenta.
 
 ### Business Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-**Acciones abiertas de esta lente: ninguna.** El ledger no registra ningún hallazgo emitido por esta lente con resolución nula en ninguna de las cuatro convocatorias, de modo que no hay cierre propio que materializar y no hay trabajo del Business Process Analyst que bloquee la puerta. Esta lente no encomienda acción a ningún rol.
+**Cierres de esta lente en esta convocatoria: 0.** No hay ningún hallazgo emitido por la lente de negocio con resolución nula —ni en las cuatro convocatorias LCO ni en el hito LCA—, de modo que no hay nada que cerrar y no se ha re-emitido ningún defecto ajeno para tener algo que cerrar. La orden del stakeholder de corregir y cerrar los hallazgos alcanza a los defectos abiertos del hito, que pertenecen a otras lentes y a otros propietarios.
 
 ```plantuml
-@startuml BRLCO4_Resolutions
-title Acciones de la lente de negocio - ledger propio y alcance de la orden del stakeholder
+@startuml BR_LCA_Actions
+title Registro de acciones de la lente de negocio — cierres propios y defectos ajenos que solo se citan
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
-package "Ledger propio de esta lente - cuatro convocatorias" #D5E8D4 {
-  class "Hallazgos emitidos" as L1 {
-    REV-01 : 0
-    REV-02 : 0
-    REV-03 : 0
-    REV-04 : 0
-    total acumulado : 0
+package "Cierres de esta lente en la convocatoria" #D5E8D4 {
+  class "Hallazgos propios con resolucion nula" as C1 {
+    cuenta : 0 — en las cuatro convocatorias LCO
+    ni en el hito LCA
+    nada que cerrar, nada que re-emitir
   }
-  class "Cierres que materializar" as L2 {
-    con resolucion nula : 0
-    llamadas resolve_artifact_finding : 0
-    motivo : no existe hallazgo propio abierto
-  }
-  class "Acciones encomendadas a otros roles" as L3 {
-    al Business Process Analyst : 0
-    a cualquier otro rol : 0
-    motivo : la disciplina permanece inactiva
+  class "Correcciones encomendadas por esta lente" as C2 {
+    cuenta : 0
+    ninguna regla sin fuente o sin adjuncion
+    ninguna decision de negocio sin resolver
   }
 }
 
-package "Orden del stakeholder en esta convocatoria" #DAE8FC {
-  class "Texto de la orden" as O1 {
-    contenido : corregir y cerrar los hallazgos
-    alcanza : los hallazgos abiertos de las otras lentes
-    no alcanza a esta lente : no tiene ninguno que cerrar
+package "Abierto en el ledger, ajeno a esta lente" #F8CECC {
+  class "Use-Case Model#F2 · Mayor" as A1 {
+    propietario : System Analyst
+    materia : once especificaciones sin publicar
+    consumidores : SAD, Design Model, Test Case
   }
-  class "Lo que la orden no autoriza" as O2 {
-    reabrir alcance : no
-    reabrir objetivos : no
-    reabrir exclusiones : no
-    crear hallazgo para tener algo que cerrar : no
+  class "Use-Case Model#F3 · Menor" as A2 {
+    propietario : System Analyst
+    materia : NPR-003 en la nota de UC-008
   }
-}
-
-package "Ordenacion de los defectos abiertos del hito" #FFF2CC {
-  class "Propietarios y su trabajo" as P1 {
-    Software Architecture Document : Software Architect
-    Test Evaluation Summary : Test Manager
-    Development Case : Process Engineer
-    Test Evaluation Summary menor : Test Manager
-    esta lente : ninguno
+  class "Supplementary Specification#F2 · Menor" as A3 {
+    propietario : Requirements Specifier
+    materia : aristas del SAD copiadas
   }
-  class "Retencion del hito" as P2 {
-    Mayores abiertos : 0
-    Menores abiertos : 3
-    efecto : un Menor no retiene el hito
+  class "Development Case#F3 · Mayor" as A4 {
+    propietario : Process Engineer
+    materia : disparadores sobre cero CR inexistente
+  }
+  class "Risk List#F2 · Mayor" as A5 {
+    propietario : Project Manager
+    materia : retiro de R001 sin la evidencia que lo retira
   }
 }
 
-L1 -[hidden]- L2
-L2 -[hidden]- L3
-O1 -[hidden]- O2
+package "Lo que esta lente declara para el cierre de fase" #FFF2CC {
+  class "Criterio de salida con lectura de negocio" as D1 {
+    ninguno depende de esta lente
+    el puente negocio a sistema no tiene defecto abierto
+    su cierre no esta condicionado por negocio
+  }
+  class "Re-disparo vigente para Construction" as D2 {
+    condicion : CR o expansion de alcance que
+    introduzca rediseno de proceso o deje una
+    decision de negocio sin resolver
+    estado en esta convocatoria : no se cumple
+  }
+}
 
-L2 ..> O1 : la orden no crea trabajo aqui
-P1 ..> P2
+C1 -[hidden]- C2
+A1 -[hidden]- A2
+A2 -[hidden]- A3
+A3 -[hidden]- A4
+A4 -[hidden]- A5
 
-note bottom of L1
-  Cero hallazgos en cuatro convocatorias no es una cuenta
-  vacia por omision: cada convocatoria re-audito la causa de
-  la inactividad y el puente negocio->sistema antes de firmar.
+A1 ..> D1 : se cita, no se duplica
+A4 ..> D2 : ninguno de los cinco re-dispara
+
+note bottom of C1
+  Un defecto tiene una lente y un propietario. Re-emitir
+  desde aqui cualquiera de los cinco lo contaria dos veces
+  con dos duenos, y el segundo no podria cerrarlo: el
+  manejador rechaza el cierre entre lentes.
 end note
-note bottom of P2
-  Esta lente no reclama para si ningun defecto ajeno: la
-  severidad es del criterio y el criterio ya se aplico una vez.
+note bottom of D2
+  La condicion se re-audita en cada convocatoria contra el
+  contenido de cada Peticion de Cambio, no contra su recuento.
 end note
 @enduml
 ```
 
-#### Reconciliación de la convocatoria anterior
+#### Hallazgos propios cerrados en esta convocatoria
 
-Cero cierres por esta lente, y por una razón que conviene dejar escrita: el ledger de la cuarta convocatoria no contiene ningún hallazgo emitido por la lente de negocio. Los defectos que la tercera convocatoria dejó abiertos los emitieron las lentes técnica y de gestión, y solo la lente que los emitió puede cerrarlos. Esta lente no toca hallazgos ajenos, ni los re-emite, ni los rebaja.
+Ninguno. Esta lente no tenía ninguno abierto al abrir la convocatoria: sus dos hallazgos de Inception quedaron cerrados con resolución emitida por ella misma en su momento, y no ha emitido ninguno nuevo. Cerrar un hallazgo exige la llamada de la lente que lo emitió; escribir «Resolved» aquí sin esa llamada dejaría el estado inconsistente.
 
-#### Acciones que esta lente ordena para esta pasada
+#### Hallazgos ajenos que esta lente cita y no cierra
 
-Ninguna sobre artefactos propios ni ajenos. Los cinco artefactos con contenido de negocio auditados en esta convocatoria —Development Case, Vision, Use-Case Model, Supplementary Specification y Change Request— no portan defecto desde la lente de negocio y no requieren corrección para sostener el dictamen de inactividad ni el puente negocio→sistema.
+Los cinco hallazgos abiertos del hito figuran en el diagrama con su propietario y su materia. Esta lente no los cierra —solo la lente emisora puede— ni los re-emite —el manejador rechaza el cierre entre lentes y el defecto quedaría contado dos veces con dos dueños, el segundo incapaz de cerrarlo—. Su corrección es trabajo de sus propietarios en el tramo de remediación que el hito ya abrió.
 
-#### Condición de re-disparo, registrada para que no se pierda
+| Hallazgo | Propietario | Cómo lo verifica su lente emisora |
+|---|---|---|
+| `Use-Case Model#F2` (Mayor) | System Analyst | Las doce especificaciones publicadas en el texto, o la apertura corregida y la cita a la V3 retirada del SAD, del Design Model y del Test Case |
+| `Use-Case Model#F3` (Menor) | System Analyst | `NPR-003` sustituido por `NFR-003` y el resto de los diagramas revisado por la misma causa |
+| `Supplementary Specification#F2` (Menor) | Requirements Specifier | El diagrama de remisión sin Link Type ni extremo trazado |
+| `Development Case#F3` (Mayor) | Process Engineer | Las tres apariciones del cero de CR sustituidas por el estado medido y su efecto real sobre cada disparador |
+| `Risk List#F2` (Mayor) | Project Manager | El retiro de R001 apoyado en la validación de CON-027, separado de la conducta frente al hueco que el sustituto sí prueba |
 
-Esta lente vuelve a tener trabajo si una Petición de Cambio o una expansión de alcance introduce rediseño de proceso, exige validación de vocabulario de dominio, o deja sin resolver una decisión de negocio que hoy llega resuelta. En ese momento el veredicto §4 deja de sostenerse, Business Modeling pasa a activa y su ausencia se convierte en el defecto principal, con la exigencia del modelo de negocio completo: casos de uso de negocio, realizaciones con trabajadores y entidades, y anotaciones de reparto de automatización sobre cada trabajador. Mientras el ledger de Peticiones de Cambio no registre tal CR, la condición no se cumple.
+#### Lo que esta lente encomienda para el cierre de fase
+
+Nada que dependa de ella. Ningún criterio de salida del hito tiene lectura de negocio pendiente: el puente negocio→sistema no tiene defecto abierto —trece requisitos con camino, doce filas `Refines`, ningún huérfano—, las diez reglas declaradas son auditables, y la cobertura de modelado de negocio es 0 de 0 con sustituto verificado. El cierre de Elaboration no queda condicionado por esta lente.
+
+#### Condición de re-disparo trasladada a Construction
+
+La disciplina vuelve a tener trabajo si una Petición de Cambio o una expansión de alcance introduce rediseño de proceso, exige validación de vocabulario de dominio, o deja sin resolver una decisión de negocio que hoy llega resuelta. En esta convocatoria la condición no se cumple, medida contra el contenido de las cinco CR abiertas y no contra su recuento. Es una condición viva: una CR de Construction que amplíe alcance la reabre, y el Development Case es el oráculo que los demás roles leen para saberlo.
 
 ### Management Reviewer lens
 <!-- review: Inception I4 -->
