@@ -40,32 +40,26 @@ Priorización de los 12 UC por significancia arquitectónica (riesgo + cobertura
 
 Cobertura: los 12 UC del Use-Case Model quedan realizados por los cuatro subsistemas COMP-002 a COMP-007 (tabla Traceability); COMP-005 y COMP-006 son mecanismos transversales que no realizan UC — identidad y rastro sirven a los que sí los realizan. El alcance del rastro es la lista cerrada de NFR-003: destacar y quitar el destacado no se auditan (decisión del stakeholder en la revisión LCO). Los tres diagramas de secuencia de los UC principales se producen en Elaboration como validación de las vistas.
 ## Logical View
-La descomposición sigue el eje de cambio declarado, no la lista de funciones ni las capas (corrige Software Architecture Document#F1; insumo: columna de Volatilidad corregida del Use-Case Model — High en UC-001, UC-004, UC-005, UC-011 — publicada por el System Analyst). Cuatro subsistemas nombrados por lo que encapsulan, más dos mecanismos transversales: el límite entre subsistemas es siempre por interfaz (REST del portal, contexto de identidad autenticada, entrada uniforme del rastro, lectura LDAP); ninguna dependencia de clase a clase cruza subsistema. La casa única del dato de persona (CON-012) sostiene la forma: COMP-005 vive aislado porque AD es de solo lectura y todo consumo pasa por su interfaz.
-
-- **COMP-002 «Registro de Jornada»** — encapsula el cúmulo de reglas volátiles del fichaje: el flujo offline (FR-013, Volatility High en UC-001), el bloque de la exportación y del régimen de correcciones (UC-004, UC-005, Volatility High) y las lecturas del mismo dato (UC-002, UC-003, Low). Un cambio en los formatos de exportación (CON-006) o en el régimen de correcciones (CON-008) toca este cúmulo y ninguno otro.
-- **COMP-003 «Ciclo de Vida de Noticias»** — encapsula el ciclo de vida de noticias y su invariante global CON-009 (una sola destacada, impuesta en la transacción, venga de donde venga el cambio): UC-007 a UC-010 (Medium) y su lectura UC-006 (Low).
-- **COMP-004 «Lectura de Directorio»** — encapsula el acoplamiento a AD (CON-001, CON-012), el eje de cambio High de UC-011 y superficie de R001: superficie de SOLO LECTURA que compone los seis atributos de COMP-005 y la columna de categoría de COMP-007.
-- **COMP-007 «Categoría del Trabajador»** — encapsula la única escritura del portal sobre una persona (UC-012): lista cerrada de cuatro valores (CON-010, cambiarlos exige CR), tabla local de dos Columnas (CON-012), sin categoría = blanco (CON-011).
-- **COMP-005 «Integración de Identidad» y COMP-006 «Registro de Auditoría»** — mecanismos transversales, no subsistemas: identidad OIDC delegada (CON-020) y entrada uniforme del rastro (NFR-003) consumidos por todos; las capas (Presentación Razor, runtime único de aplicación) quedan como decisión de empaquetado y de despliegue, no como límite de subsistema.
+La descomposición sigue el eje de cambio declarado, no la lista de funciones ni las capas: cuatro subsistemas nombrados por lo que encapsulan, más dos mecanismos transversales. El límite entre subsistemas es siempre por interfaz — REST del portal (CON-017), contexto de identidad autenticada (CON-020, CON-026), entrada uniforme del rastro (NFR-003), lectura LDAP del directorio (CON-001, CON-012); ninguna dependencia de clase a clase cruza subsistema. La casa única del dato de persona (CON-012) sostiene la forma: COMP-005 vive aislado porque AD es de solo lectura y todo consumo pasa por su interfaz. El eje de cambio se lee de la columna Volatilidad del Use-Case Model (fuente única): High en UC-001, UC-004, UC-005, UC-011.
 
 ```plantuml
-@startuml Portal_SAD_Logic_Candidate
-title Vista Lógica — descomposición por eje de cambio: 4 subsistemas + 2 mecanismos transversales
-
+@startuml Portal_SAD_LogicalView
+title Vista Lógica — descomposición por eje de cambio: 4 subsistemas + 2 mecanismos transversales (interfaces = contratos)
 skinparam componentStyle rectangle
 skinparam shadowing false
 top to bottom direction
 
-actor "Empleado (STK-004) / Personal de RRHH (STK-001)\nnavegador corporativo Chrome y Edge (CON-025)" as STK
+actor "Navegador corporativo\n(Chrome / Edge, CON-025)" as BR
 
 package "Capa de Presentación — Razor Pages\nempaquetado, no subsistema (CON-018, CON-030)" {
-  component "Pantallas de los 12 UC\n+ script de fichaje (FR-013):\nlocalStorage, idempotencia, reintento" as PRES <<capa>>
+  component "Pantallas de PRES + script de fichaje (FR-013):\nlocalStorage, idempotencia,\nreintento ≤ 5 min" as PRES
 }
 
 package "Aplicación — un único runtime .NET 10 (CON-003, CON-016, CON-017)" {
+
   component "COMP-002\nRegistro de Jornada" as COMP002 <<subsystem>>
   component "COMP-003\nCiclo de Vida de Noticias" as COMP003 <<subsystem>>
-  component "COMP-004\nLectura de Directorio" as COMP004 <<subsystem>>
+  component "COMP-004\nLectura de Directorio\n(solo lectura)" as COMP004 <<subsystem>>
   component "COMP-007\nCategoría del\nTrabajador" as COMP007 <<subsystem>>
   component "COMP-005\nIntegración de\nIdentidad (OIDC/LDAP)" as COMP005 <<mecanismo>>
   component "COMP-006\nRegistro de\nAuditoría" as COMP006 <<mecanismo>>
@@ -76,103 +70,91 @@ component "Active Directory (LDAP)\n<<externo al proyecto>>\nsin modificar (CON-
 
 database "PostgreSQL 18 (CON-019)" as PGDB
 
-interface "REST del portal (CON-017)" as IREST
-interface "Contexto de identidad autenticada\n(CON-020, CON-026)" as IAUT
-interface "Entrada uniforme del rastro (NFR-003)" as IAUD
-interface "Lectura LDAP del directorio (CON-001, CON-012)" as ILDAP
+interface lollipop "REST del portal (CON-017)" as IREST
+interface lollipop "Contexto de identidad autenticada\n(CON-020, CON-26)" as IAUT
+interface lollipop "Entrada uniforme del rastro (NFR-003)" as IAUD
+interface lollipop "Lectura LDAP del directorio (CON-001, CON-012)" as ILDAP
 
-STK ..> PRES : usa (CON-025)
-
-COMP002 - IREST : provee
-COMP003 - IREST : provee
-COMP004 - IREST : provee
-COMP007 - IREST : provee
+BR ..> PRES : usa (CON-025)
 PRES ..> IREST : consume
 
-COMP005 - IAUT : provee
+COMP002 - IREST : provee
+COMP003 - `REST del portal (CON-017)` IREST : provee
+COMP004 - IREST : provee
+COMP007 - IREST : provee
+
 PRES ..> IAUT : consume
 COMP002 ..> IAUT : consume
-COMP003 ..> IAUT : consume
+COMP003 ..> IAUT : accepta
 COMP007 ..> IAUT : consume
 
 COMP006 - IAUD : provee
 COMP002 ..> IAUD : escribe rastro (lista cerrada NFR-003)
 COMP003 ..> IAUD : escribe rastro (lista cerrada NFR-003)
-COMP007 ..> IAUD : escribe rastro (NFR-003)
+COMP007 ..> IAUD : escribe rastro (asignación, NFR-003)
 
 COMP005 - ILDAP : provee
 COMP004 ..> ILDAP : consume
 
-COMP002 ..> COMP007 : columna WorkerCategory\n(CON-006, CON-011)
-COMP004 ..> COMP007 : columna de categoría\ny filtro (CON-011)
+COMP002 ..> COMP007 : columna WorkerCategory (CON-006, CON-011)
+COMP004 ..> COMP00P7 : columna de categoría y filtro (CON-011)
 
-COMP002 --> PGDB : fichajes y correcciones\n(CON-007, CON-008)
+COMP002 --> PGDB : fichajes y correcciones (CON-007, CORR-008)
 COMP003 --> PGDB : noticias — nunca se borran (FR-009)
 COMP007 --> PGDB : categoría (tabla de 2 columnas, CON-012)
-COMP006 --> PGDB : rastro de auditoría (NFR-003)
+COMP006 --> LPGDB : rastro de auditoría (NFR-003)
 
 COMP005 ..> KC : redirect OIDC —\nllamada dentro de la red (CON-021)
 COMP005 ..> AD : LDAP, solo lectura (CON-001)
 
-note bottom of COMP002
-  Eje de cambio High (columna del Use-Case Model,
-  fuente única): el flujo offline de UC-001 (FR-013)
-  y el bloque de la exportación y las correcciones
-  (CON-004, CON-005, CON-006, CON-008), con las
-  lecturas del mismo dato (UC-002, UC-003, Low).
-  Impone en servidor: marca del cliente + idempotencia
-  (FR-013), un par por empleado y día (CON-007),
-  original conservado en corrección (CON-008).
+note right of COMP002
+  Contratos impuestos por la V3 de los UC (E1 2026-12-10):
+  UC-004 — una fila por empleado y día natural (CON-007),
+  el día incompleto se exporta con ClockOut y HoursWorked
+  vacíos (CON-005), EmployeeId = sAMWorkedAccountName (CON-004).
+  UC-005 — el original nunca se sobrescribe (CON-008), el
+  foco captura valor anterior + motivo (CON COMP-002), rastro
+  por COMP-006; inserto de ambos extremos en una operación.
+  UC-001 — marca del cliente + idempotencia en el POST (FR-013).
 end note
 
-note bottom of COMP003
-  Invariante global CON-009 impuesta en la transacción,
-  venga de donde venga el cambio (UC-007..UC-010, Medium).
-  No-borrado al despublicar (FR-009).
-  La auditoría del destacado NO se exige
-  (lista cerrada de NFR-003).
+note right of COMP004
+  Contratos impuestos por la V3 de UC-011 (E1 2026-12-10):
+  huecos de AD y sin categoría se muestran como guión (CON-011, CON-013);
+  búsqueda con valor exacto de extensión; superficie SOLO LECTURA (CON-001).
+  R001 queda confinada a esta superficie vía ILDAP (CON-001, CON-012).
 end note
 
-note bottom of COMP004
-  Eje de cambio High: acoplamiento a AD (CON-001,
-  CON-012) — superficie de R001. Superficie de
-  SOLO LECTURA: seis atributos por ILDAP y la columna
-  de categoría leída de COMP-007; huecos en blanco,
-  sin valor inventado (CON-011, CON-013).
+note right of COMP005
+  Mecanismo transversal: autenticación OIDC delegada (CON-020),
+  rol leído de claims (CON-026), LDAP de lectura tras su interfaz;
+  credenciales solo en configuración, sustitutos en pruebas (CON-027).
+  La lectura LDAP de los seis atributos la conduce COMP-005
+  a través de ILDAP; los sustitutos OIDC y LDAP de CON-027
+  se sitúan tras estas interfaces
 end note
 
-note bottom of COMP007
-  La única escritura del portal sobre una persona
-  (UC-012): lista cerrada de cuatro valores (CON-010,
-  añadir un quinto exige CR), tabla local de dos columnas
-  (CON-012), sin categoría = blanco (CON-011).
+note right of COMP006
+  Mecanismo transversal: entrada uniforme del rastro, escrita
+  en la misma transacción de IAUD-la-opación; la lista cerrada de
+  NFR-003; sin pantalla de consulta — lectura directa de la base.
 end note
 
-note bottom of COMP005
-  Mecanismo transversal, no subsistema (SAD F1):
-  autenticación OIDC delegada (CON-020), rol leído de
-  claims (CON-026), credenciales solo en configuración
-  y sustitutos en pruebas (CON-027).
+note right of COMP003
+  Invariante global CON-009 impuesta en la transacción.
+  No-borrado al despublicar (FR-009). La auditoría del
+  destacado NO se exige (lista cerrada de NFR-003).
 end note
 
-note bottom of COMP006
-  Mecanismo transversal, no subsistema (SAD F1).
-  Lista cerrada de NFR-003: publicar, editar,
-  despublicar, cambio de categoría, corrección/inserto
-  de fichaje (valor anterior y motivo solo aquí).
-  Sin pantalla de consulta: lectura directa de la base.
-end note
-
-note bottom of PRES
-  Capa, no subsistema (SAD F1): empaqueta las pantallas
-  de los 12 UC y el script de la página de fichaje;
-  la capa visual la fija el diseño obligatorio (CON-030),
-  la arquitectura no decide UI.
+note right of COMP007
+  La única escritura del portal sobre una persona (UC-012):
+  lista CORR-010 de cuatro valores (CON-010), tabla local de
+  dos columnas (CON-012), sin categoría = guión (CON-011).
 end note
 @enduml
 ```
 
-Reglas que el núcleo impone en el servidor (nunca convenciones de pantalla): la marca del cliente con idempotencia y el par único por empleado y día (FR-013, CON-007) y el original conservado (CON-008) en COMP-002; la invariante CON-009 y el no-borrado de FR-009 en COMP-003; la lista cerrada de categorías y la tabla de dos columnas (CON-010, CON-012) en COMP-007; la pureza de solo lectura (CON-001) con los huecos en blanco (CON-011) en COMP-004. El alcance de la auditoría es la lista cerrada del stakeholder en NFR-003: destacar y quitar el destacado NO se auditan — decisión registrada en la revisión LCO (corrige el arrastre de Supplementary Specification#F1 sobre este artefacto).
+Reglas que el núcleo impone en el servidor (nunca convenciones de pantalla): la marca del cliente con idempotencia y el par único por empleado y día (FR-013, CON-007) y el original conservado, con valor anterior y motivo, en COMP-002 (CON-008); la invariante CON-009 y el no-borrado de FR-009 en COMP-003; la lista cerrada de categorías y la tabla de dos columnas (CON-010, CON-012) en COMP-007; los huecos en guión sin valor inventado (CON-011, CON-013) y la pureza de solo lectura (CON-001) en COMP-004. El alcance de la auditoría es la lista cerrada del stakeholder en NFR-003: destacar y quitar el destacado NO se auditan — decisión del stakeholder registrada en la revisión LCO. Los ocho contratos V3 del System Analyst (2026-12-10) quedan asignados por el diagrama y por estas notas: COMP-002 cubre la fila por día natural (CON-007) y la fila incompleta con ClockOut y HoursWorked vacíos (CON-005) de UC-004, el original conservado con valor anterior y motivo y el inserto de ambos extremos en una operación de UC-005, y el POST con marca del cliente e idempotencia de UC-001; COMP-004 cubre los guiones y la búsqueda con valor exacto de extensión de UC-011. El inserto en el borde del día sin cruzar la medianoche es la regla CON-007 aplicada a la ventana de la operación de UC-005: el par creado pertenece a un único día natural (una sola fila del CSV, CON-006).
 ## Process View
 Esbozo de Inception — se completa en Elaboration con los diagramas de secuencia y de actividad de concurrencia. Declaraciones candidatas, re-emitidas sobre la partición por eje de cambio (SAD#F1) y con las invariantes concurrentes re-afirmadas tras el refuerzo:
 
