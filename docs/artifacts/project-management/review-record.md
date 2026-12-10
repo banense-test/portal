@@ -934,171 +934,236 @@ end note
 **Veredicto de esta lente: aprobado.** Sin hallazgos nuevos. El artefacto está en fase Inception y no cambió en esta iteración; sus dos entradas históricas están cerradas y la columna de volatilidad ya no se reproduce en él. No se le exige nada en Elaboration: su contenido alimenta el criterio «la visión del producto es estable», que esta lente juzga en el SAD y no aquí.
 
 ### Business Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-**Ningún hallazgo emitido por esta lente en esta convocatoria.** No es abstención: es el resultado de auditar. Las clases de defecto que esta lente existe para detectar no tienen portador en este proyecto — no hay caso de uso de negocio que juzgar por completitud, ni trabajador del que exigir un reparto de automatización, ni entidad de negocio de la que exigir un mapeo, ni realización de la que cuantificar cobertura. Lo que se registra abajo es lo que sí se verificó y la evidencia que lo sostiene.
+**Ningún hallazgo emitido por esta lente en esta convocatoria: 0 Crítico, 0 Mayor, 0 Menor.** No es abstención: es el resultado de auditar diez reglas de negocio, trece aristas requisito→caso de uso, cuatro interesados, tres objetivos de negocio y cinco Peticiones de Cambio antes de firmar el cero.
 
 ```plantuml
-@startuml BRLCO4_DerivationBridge
-title Puente negocio a sistema - que declara el negocio y donde aterriza en el modelo de casos de uso
+@startuml BR_LCA_Compliance
+title Matriz de cumplimiento — checklist de la lente de negocio en la puerta LCA
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
-package "Declarado por el stakeholder (13 requisitos)" #DAE8FC {
-  class "Fichaje" as D_FICH {
-    FR-001 entrada y salida
-    FR-002 historico mensual
-    FR-013 reintento con red caida
+package "Criterio de activacion" #DAE8FC {
+  class "business-process-led = false, releido del registro" as A1 <<Pass>>
+  class "Cuatro criterios de la seccion 4 del Development Case" as A2 <<Pass>>
+  class "Escenario de modelado elegido entre los seis" as A3 <<Pass>>
+  class "Re-disparo por Peticion de Cambio" as A4 <<Pass>>
+}
+
+package "Puente negocio a sistema" #D5E8D4 {
+  class "Requisito declarado con caso de uso que lo refina" as B1 <<Pass>>
+  class "Caso de uso sin requisito de origen" as B2 <<Pass>>
+  class "Mecanismos transversales fuera del modelo de UC" as B3 <<Pass>>
+  class "Multiples actores sobre un mismo proceso declarado" as B4 <<Pass>>
+}
+
+package "Reglas de negocio" #D5E8D4 {
+  class "Identificador unico por regla" as C1 <<Pass>>
+  class "Fuente citada por regla" as C2 <<Pass>>
+  class "Adjuncion al UC o a la entidad que constrine" as C3 <<Pass>>
+  class "Condicion verificable" as C4 <<Pass>>
+  class "Lista cerrada de auditoria de NFR-003 ejecutada" as C5 <<Pass>>
+}
+
+package "Interesados y objetivos" #D5E8D4 {
+  class "Partes de la organizacion representadas" as D1 <<Pass>>
+  class "Objetivo de negocio cuantificado con dueno de medicion" as D2 <<Pass>>
+}
+
+package "Disposicion de esta lente" #EEEEEE {
+  class "Hallazgos propios" as E1 {
+    critico : 0 · mayor : 0 · menor : 0
   }
-  class "Gestion de RRHH sobre fichajes" as D_RRHH {
-    FR-003 consulta de todos
-    FR-004 exportacion CSV
-    FR-005 correccion o inserto
+  class "Deuda de negocio transferida a Construction" as E2 {
+    cuenta : 0
   }
-  class "Noticias" as D_NOT {
-    FR-006 lectura por el empleado
-    FR-007 publicar
-    FR-008 editar
-    FR-009 despublicar
-    FR-010 destacar
+  class "Criterios LCA adjudicados por esta lente" as E3 {
+    ninguno : autoridad del Management Reviewer
   }
-  class "Directorio" as D_DIR {
-    FR-011 buscar empleados
-    FR-012 asignar categoria
+  class "Hallazgos de otras lentes re-emitidos" as E4 {
+    cuenta : 0 : se citan, no se duplican
   }
 }
 
-package "Modelado como casos de uso de sistema (12)" #D5E8D4 {
-  class "UC-001" as U1 {
-    realiza FR-001 y FR-013
-    flujo A1 cubre el reintento
+A1 -[hidden]- A2
+A2 -[hidden]- A3
+A3 -[hidden]- A4
+B1 -[hidden]- B2
+B2 -[hidden]- B3
+B3 -[hidden]- B4
+C1 -[hidden]- C2
+C2 -[hidden]- C3
+C3 -[hidden]- C4
+C4 -[hidden]- C5
+
+note bottom of A4
+  Las cinco Peticiones de Cambio de la convocatoria se leyeron
+  una a una por su contenido: ninguna introduce rediseno de
+  proceso ni deja una decision de negocio sin resolver. Todas
+  deciden forma del dato, rastro, infraestructura de prueba,
+  identidad o baseline — materia de otras lentes.
+end note
+note bottom of D1
+  Cuatro interesados declarados cubren las tres areas de alcance
+  y las dos partes externas que las habilitan; el modelo de
+  autorizacion completo son dos niveles de grupo de AD.
+end note
+@enduml
+```
+
+#### Criterio de activación — auditado, no heredado
+
+El veredicto `isBusinessProcessLed = false` se releyó del registro del proyecto, no de la prosa del Development Case, y se re-auditó contra el alcance declarado. Los cuatro criterios de §4 resisten: los trece requisitos llegan formulados como casos de uso de sistema —FR-001 a FR-013 nombran UC01/UC02/UC03 en el propio Work Order—; las tres áreas de alcance sustituyen procesos ya automatizados uno a uno; el rediseño de proceso está excluido por las once exclusiones del Scope Statement; y ninguna decisión de negocio queda abierta, porque CON-004 a CON-013 y CON-026 fijan por adelantado granularidad del par, régimen de correcciones, invariante de destacada, lista cerrada de categorías, propiedad del dato del empleado y los dos niveles de autorización. Sin decisión de negocio pendiente no hay trabajo de negocio que producir.
+
+#### Cobertura de interesados — verificada contra la organización, no contra la afirmación del modelador
+
+Las tres áreas de alcance tienen dueño declarado y las dos partes externas que las habilitan también: STK-001 es a la vez patrocinadora y usuario de gestión de RRHH (noticias, correcciones, categorías, exportaciones); STK-004 son los 200 empleados de las tres oficinas que fichan, leen noticias y consultan el directorio; STK-003 opera Active Directory y Keycloak —las dos dependencias externas del portal— y STK-002 resuelve las dudas de ingeniería. Ninguna parte de la organización que el alcance toca queda sin representar, y ninguna ausencia de representación tiene consecuencia sobre un requisito declarado.
+
+#### Auditoría de las reglas de negocio — cuatro propiedades por regla
+
+Las diez reglas declaradas pasan las cuatro propiedades de auditabilidad. Ninguna queda sin fuente ni sin adjunción, y todas tienen condición verificable:
+
+| Regla | Identificador y fuente | Adjunta a | Condición verificable |
+|---|---|---|---|
+| CON-004 | Declarada por el stakeholder; EmployeeId = `sAMAccountName` | UC-004 | El campo escrito coincide con el login de red de la sesión |
+| CON-005 | Declarada; día sin salida se exporta vacío | UC-004 | ClockOut y HoursWorked vacíos, fila presente |
+| CON-006 | Declarada; especificación del CSV | UC-004 | Ocho columnas en orden fijo, formatos de fecha, hora y horas decimales |
+| CON-007 | Declarada; granularidad del par | UC-001, UC-004 | Un par por empleado y fecha natural, ninguno cruza medianoche |
+| CON-008 | Declarada; régimen de correcciones | UC-005 | Original conservado, autor, cuándo, valor anterior y motivo |
+| CON-009 | Declarada; invariante de destacada | UC-009, UC-010 | Como máximo una destacada, nunca automática |
+| CON-010 | Declarada; lista cerrada de cuatro valores | UC-011, UC-012 | Solo Full-time, Part-time, Contractor, Intern; no configurables |
+| CON-011 | Declarada; categoría descriptiva | UC-004, UC-011 | No manda en acceso; vacía se muestra en blanco, sin valor por defecto |
+| CON-013 | Declarada; sin información personal privada | UC-011, UC-012 | Solo datos corporativos |
+| CON-026 | Declarada; dos niveles de grupo de AD | Todos los de gestión | Grupo HR gestiona; el resto lee |
+
+Una regla que el stakeholder no fijó habría sido una decisión de negocio inventada dentro de la capa que esta disciplina modelaría si estuviera activa. La lista cerrada de auditoría de NFR-003 es la suya exacta —publicar, editar, despublicar, cambiar categoría, corregir/insertar fichaje, con valor anterior y motivo solo en la corrección—, destacar figura expresamente como no auditado sin marca de derivación pendiente, y la decisión está escrita en el texto del artefacto, verificada en Functionality y no en un registro de cierre.
+
+#### Defectos del hito ajenos a esta lente — citados, no re-emitidos
+
+Cinco hallazgos abiertos tienen portador y lente propios: `Use-Case Model#F2` (Mayor, cobertura de especificación 1 de 12), `Use-Case Model#F3` (Menor, identificador `NPR-003`), `Supplementary Specification#F2` (Menor, aristas del SAD copiadas), `Development Case#F3` (Mayor, disparadores apoyados en un cero de CR inexistente) y `Risk List#F2` (Mayor, retiro de R001 sin la evidencia que lo retira). Ninguno es un defecto de modelado de negocio y ninguno se resuelve activando Business Modeling. La severidad es del criterio y el criterio ya se aplicó una vez: re-emitirlos desde aquí contaría el mismo defecto dos veces con dos propietarios, y el segundo propietario no podría cerrarlo.
+
+```plantuml
+@startuml BR_LCA_LedgerAttribution
+title Atribucion del ledger de la convocatoria LCA — que hallazgo pertenece a que lente y por que ninguno es de negocio
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Hallazgos abiertos de la lente tecnica — citados, no re-emitidos" #F8CECC {
+  class "Use-Case Model#F2" as T1 {
+    criterio : exit-criterion-unmet · Mayor
+    materia : cobertura de especificacion 1 de 12
+    lente de negocio : no lo porta ni lo cierra
   }
-  class "UC-002" as U2 {
-    realiza FR-002
+  class "Use-Case Model#F3" as T2 {
+    criterio : contained-defect · Menor
+    materia : NPR-003 no pertenece a ninguna familia
+    lente de negocio : identificador, no modelado
   }
-  class "UC-003, UC-004, UC-005" as U345 {
-    realizan FR-003, FR-004, FR-005
-  }
-  class "UC-006 a UC-010" as U6_10 {
-    realizan FR-006 a FR-010
-  }
-  class "UC-011, UC-012" as U1112 {
-    realizan FR-011 y FR-012
+  class "Supplementary Specification#F2" as T3 {
+    criterio : trace-copied · Menor
+    materia : aristas del SAD copiadas en un diagrama
+    lente de negocio : arista, no regla de negocio
   }
 }
 
-package "Reglas que fijan la conducta antes de modelar" #FFF2CC {
-  class "Granularidad del fichaje" as R1 {
-    CON-007 : un par por empleado y fecha natural
-  }
-  class "Regimen de correcciones" as R2 {
-    CON-008 : original conservado, valor anterior y motivo
-  }
-  class "Exportacion" as R3 {
-    CON-004, CON-005, CON-006 : EmployeeId, dias incompletos, formatos
-  }
-  class "Autorizacion" as R4 {
-    CON-026 : dos niveles por grupos de AD
-  }
-  class "Invariante de destacada" as R5 {
-    CON-009 : una sola, nunca automatica
+package "Hallazgo que si toca dos reglas declaradas" #FFF2CC {
+  class "Design Model#F1 y Issue #6" as D1 {
+    materia : CON-007 frente a CON-008
+    dos reglas declaradas en tension
+    resolucion : mecanismo tecnico que el Architect ratifica
+    lente de negocio : verifica que existe camino de
+    resolucion, no adjudica la forma del dato
   }
 }
 
-package "Sin trabajo de negocio que producir" #EEEEEE {
-  class "No existe" as N1 {
-    caso de uso de negocio : 0
-    trabajador de negocio : 0
-    entidad de negocio : 0
-    realizacion que cuantificar : 0
-    anotacion de automatizacion : no aplica
+package "Hallazgos propios de la lente de negocio" #D5E8D4 {
+  class "Critico" as B1 {
+    cuenta : 0
+    ninguna contradiccion en lo declarado
+    exige decision del stakeholder
+  }
+  class "Mayor" as B2 {
+    cuenta : 0
+    ningun rol construye sobre un modelado
+    de negocio inexistente
+  }
+  class "Menor" as B3 {
+    cuenta : 0
+    ninguna regla sin fuente, sin adjuncion
+    o sin condicion verificable
   }
 }
 
-D_FICH --> U1
-D_FICH --> U2
-D_RRHH --> U345
-D_NOT --> U6_10
-D_DIR --> U1112
+package "Regla de atribucion aplicada" #EEEEEE {
+  class "Un defecto, una lente, un propietario" as R {
+    re-emitir desde aqui un defecto ajeno
+    lo contaria dos veces con dos duenos
+    y el segundo dueno no podria cerrarlo
+  }
+  class "Cero no es abstencion" as R2 {
+    se auditaron 10 reglas, 13 aristas FR a UC,
+    4 interesados, 3 objetivos y 5 Peticiones
+    de Cambio antes de firmar el cero
+  }
+}
 
-R1 ..> U1
-R2 ..> U345
-R3 ..> U345
-R4 ..> U6_10
-R5 ..> U6_10
+T1 -[hidden]- T2
+T2 -[hidden]- T3
+B1 -[hidden]- B2
+B2 -[hidden]- B3
+D1 ..> R : su forma de dato no es de esta lente
+R --> R2
+T3 ..> B3 : retirado del inventario propio
 
-N1 ..> R5 : la decision ya esta tomada
-
-note bottom of N1
-  Las cinco clases de regla de esta vista son lo que
-  sustituye al modelado de negocio: cada decision que el
-  BPA habria tenido que resolver llega resuelta y anclada
-  a un requisito declarado. Por eso la disciplina no tiene
-  material que producir, y por eso la ausencia de casos de
-  uso de negocio no es un hueco sino el estado correcto.
+note bottom of D1
+  La tension es real y esta declarada, pero su resolucion
+  es una decision de forma del dato: indice unico parcial
+  sobre filas vivas o valor corregido sin fila nueva. La
+  ratifica el Software Architect en Issue #6. Esta lente
+  confirma que el camino existe; no elige el mecanismo.
+end note
+note bottom of R2
+  El cero de esta lente es una medicion con metodo, no la
+  ausencia de medicion: cada clase del inventario tiene su
+  recuento y cada ausencia su sustituto verificado.
 end note
 @enduml
 ```
 
 #### Development Case
 
-Sin hallazgo desde esta lente. El veredicto «Business Modeling INACTIVA» resiste la auditoría de esta cuarta convocatoria, y resiste contra el alcance declarado, no contra la declaración de su autor. Los cuatro criterios de §4 se sostienen: los trece requisitos llegan formulados como casos de uso de sistema (FR-001..FR-013 nombran UC01/UC02/UC03 en el propio Work Order); las tres áreas de alcance sustituyen procesos ya automatizados uno a uno; el rediseño de proceso está excluido por las once exclusiones del Scope Statement; y ninguna decisión de negocio queda abierta, porque CON-004 a CON-013 y CON-026 fijan por adelantado granularidad del par, régimen de correcciones, invariante de destacada, lista cerrada de categorías, propiedad del dato del empleado y los dos niveles de autorización. Sin decisión de negocio pendiente no hay trabajo de negocio que producir.
-
-La comprobación de re-disparo que esta lente debe repetir cada convocatoria da negativo contra el ledger de esta iteración: cero Peticiones de Cambio abiertas hacia un artefacto, y ninguna ha introducido rediseño de proceso ni una decisión de negocio sin resolver desde la convocatoria anterior.
-
-El `#F2` que la lente técnica mantiene abierto sobre el fundamento del veredicto del Glosario pertenece a esa lente y a su propietario; esta lente no lo re-emite ni lo cierra. Su conclusión —el Glosario no dispara— coincide con la que esta lente alcanzaría por la condición §5.2: el dominio no usa vocabulario especializado, porque fichar, noticias y directorio se nombran con términos de uso común y los identificadores y valores técnicos llegan ya definidos en el Work Order.
+Sin hallazgo desde esta lente. El veredicto «Business Modeling INACTIVA» resiste la auditoría en su doble dirección: la conclusión es correcta y el fundamento que esta convocatoria publica también — el no-disparo del Glosario se apoya en la condición §5.2 real y la atribución a CON-033 ha desaparecido, que es lo que `Development Case#F2` exigía. La re-evaluación de disparadores sí tiene un defecto de premisa —el cero de CR que `Development Case#F3` registra— pero su conclusión, cero de seis, es la que esta lente alcanzaría por su cuenta y ninguna Petición de Cambio de la convocatoria re-dispara la disciplina.
 
 #### Vision
 
-Sin hallazgo desde esta lente. Los tres objetivos de negocio llegan declarados y cuantificados —BG-001 con su 50 %, BG-002 con su 100 %, BG-003 con el 80 % sobre 200 empleados—, que es exactamente lo que esta lente verificaría si hubiera modelado de negocio. Ninguna cifra cuantitativa queda sin fuente y ninguna conserva un marcador de supuesto que haya sobrevivido a su propia respuesta: la línea base de BG-001 tiene la decisión escrita en Problem Statement y en Assumptions and Dependencies —medición fuera del proyecto, una vez entregado, como verificación retrospectiva— y la frase que situaba la captura en el arranque no figura en ninguna línea.
-
-La tabla Features ya no publica columna de volatilidad propia: remite a la columna única del Use-Case Model, de modo que el documento que el patrocinador lee para confirmar la frontera del alcance no da una segunda respuesta a una pregunta que el modelo de casos de uso ya responde. Es lo que esta lente habría exigido por coherencia del insumo y está verificado en el texto, no en el registro de cierre.
+Sin hallazgo desde esta lente. Los tres objetivos de negocio llegan cuantificados —BG-001 con su 50 %, BG-002 con su 100 %, BG-003 con el 80 % sobre 200 empleados— y ninguno conserva un marcador de supuesto que haya sobrevivido a su propia respuesta: la línea base de BG-001 tiene la decisión escrita en Problem Statement y en Assumptions and Dependencies —medición fuera del proyecto, una vez entregado, como verificación retrospectiva— y la frase que situaba la captura en el arranque no figura en ninguna línea. La tabla Features no publica columna de volatilidad propia y remite a la columna única del Use-Case Model, de modo que el documento que el patrocinador lee para confirmar la frontera no da una segunda respuesta a una pregunta que el modelo de casos de uso ya responde.
 
 #### Use-Case Model
 
-Sin hallazgo desde esta lente. Cero casos de uso de negocio, cero trabajadores, cero entidades, cero realizaciones — y esa ausencia es el estado correcto, no el defecto que esta lente persigue. El puente negocio→sistema que a esta lente corresponde verificar está íntegro: la tabla Traceability publica doce filas `Refines`, una por UC, cada una con su requisito declarado en `Traces From`; los trece requisitos tienen camino y ningún UC queda sin origen. FR-001 y FR-013 convergen en UC-001, que es la forma correcta de modelar dos requisitos sobre el mismo proceso —una acción, una cola, una entidad— sin abrir un caso de uso de sincronización.
+Sin hallazgo desde esta lente. Cero casos de uso de negocio, cero trabajadores, cero entidades, cero realizaciones — y esa ausencia es el estado correcto, no el defecto que esta lente persigue. El puente está íntegro: la tabla Traceability publica doce filas `Refines`, una por caso de uso, cada una con su requisito declarado en `Traces From`; los trece requisitos tienen camino y ningún caso de uso queda sin origen. FR-001 y FR-013 convergen en UC-001, que es la forma correcta de modelar dos requisitos sobre el mismo proceso —una acción, una cola, una entidad— sin abrir un caso de uso de sincronización. Las dos ausencias estructurales tienen sustituto declarado: los actores no derivan de trabajadores de negocio porque el modelo de autorización completo son dos niveles de grupo de AD (CON-026), y la categoría del trabajador no deriva de una entidad de negocio porque ya está fijada como lista cerrada de cuatro valores (CON-010) sobre una tabla local de dos columnas (CON-012).
 
-Las dos ausencias estructurales tienen sustituto declarado y verificado. Los actores no se derivan de trabajadores de negocio porque el modelo de autorización completo son dos niveles de pertenencia a grupos de AD (CON-026). La categoría del trabajador no se deriva de una entidad de negocio porque ya está fijada como lista cerrada de cuatro valores (CON-010) sobre una tabla local de dos columnas (CON-012).
-
-La columna de volatilidad se sostiene como fuente única, coherente entre la encuesta y las especificaciones, con cuatro High (UC-001, UC-004, UC-005, UC-011). No es juicio de esta lente, pero es el insumo del que depende que la ausencia de modelado de negocio no deje al arquitecto sin dato: lo que el negocio no modela, el eje de cambio del caso de uso lo declara.
+Los dos defectos abiertos del artefacto —`#F2` de cobertura y `#F3` del identificador `NPR-003`— son de la lente técnica y de su propietario. Esta lente no los re-emite ni los cierra.
 
 #### Supplementary Specification
 
-Sin hallazgo desde esta lente. La lista cerrada de auditoría de NFR-003 se corresponde exactamente con lo que el stakeholder fijó, y su decisión está escrita en el texto del artefacto, verificada en Functionality y no en el registro de cierre: publicar, editar y despublicar noticias, cambiar la categoría del trabajador (autor y marca de tiempo en todos ellos) y corregir o insertar un fichaje (quién, cuándo, valor anterior y motivo, solo en la corrección). Destacar y quitar el destacado figuran expresamente como no auditados, sin marca de derivación pendiente, porque la derivación fue declinada y no está en espera. El diagrama de alcance de auditoría marca esa rama como no auditada y sitúa la respuesta del stakeholder en su nota.
-
-Esto importa desde la lente de negocio por una razón precisa: una obligación de auditoría que el stakeholder no pidió habría sido una decisión de negocio inventada dentro de la capa que esta disciplina habría modelado si estuviera activa. Ya no está, y destacar sigue en alcance como función (FR-010, CON-009).
-
-Las diez reglas de negocio declaradas pasan las cuatro propiedades de auditabilidad —identificador, fuente, adjunción a los casos de uso o a la entidad que constriñen, y condición verificable—. Ninguna regla aparece sin fuente y ninguna queda sin adjunción: CON-004, CON-005 y CON-006 se adjuntan a UC-004; CON-007 a UC-001 y UC-004; CON-008 a UC-005; CON-009 a UC-009 y UC-010; CON-010 y CON-013 a UC-011 y UC-012; CON-011 a UC-004 y UC-011; CON-026 a todos los casos de uso de gestión.
+Sin hallazgo desde esta lente. La lista cerrada de auditoría de NFR-003 se corresponde exactamente con lo que el stakeholder fijó, verificada en el texto de Functionality y no en un registro de cierre, y destacar figura como no auditado por decisión suya, sin marca de derivación pendiente porque la derivación fue declinada. Las diez reglas declaradas pasan las cuatro propiedades de auditabilidad (arriba). El `#F2` de este artefacto —aristas del SAD copiadas en un diagrama de remisión— es de la lente técnica: es un defecto de trazabilidad, no de regla de negocio.
 
 #### Change Request
 
-Sin hallazgo desde esta lente. El ledger está operativo con el régimen `cr:*` y cero Peticiones de Cambio abiertas hacia un artefacto. Es la lectura que sostiene la condición de re-disparo de la disciplina: ninguna CR ha introducido rediseño de proceso, ninguna ha dejado una decisión de negocio sin resolver y ninguna ha ampliado alcance hacia vocabulario de dominio que exigiera definiciones validadas. Mientras siga así, el veredicto §4 no se mueve.
+Sin hallazgo desde esta lente. Las cinco Peticiones de Cambio abiertas se leyeron por su contenido, que es lo que la condición de re-disparo exige —no por su recuento—: la Issue #6 decide la forma del dato entre CON-007 y CON-008, ambas reglas declaradas; la #7 la forma del rastro por fichaje contra NFR-003; la #8 la provisión de base de pruebas; la #9 el EmployeeId sin caída a `Identity.Name`; la #10 la escritura del tag de línea base. Ninguna introduce rediseño de proceso, ninguna deja una decisión de negocio sin resolver y ninguna amplía alcance hacia vocabulario de dominio que exigiera definiciones validadas. El veredicto §4 no se mueve.
 
 #### Riesgos leídos desde la lente de negocio
 
-R001 (atributos LDAP no rellenos de forma consistente en las tres oficinas) es el único riesgo con contenido de negocio de esta disciplina: afecta a la calidad del dato de directorio que el portal lee, no a un modelado de negocio inexistente. Su tratamiento está anclado en la concesión previa de la patrocinadora (CON-032) y la validación contra el AD real la hacen Infraestructura con RRHH antes del cierre de Elaboration (CON-027), fuera del trabajo planificable del equipo. R002 (adopción del fichaje digital) es un resultado de negocio posterior a la entrega y comparte destino con BG-003 y AC-004, medidos fuera del proyecto por STK-002. Ninguno de los dos exige activar Business Modeling: activarla no rellenaría un atributo de AD ni cambiaría un hábito de uso.
+R001 —atributos LDAP no rellenos de forma consistente en las tres oficinas— es el único riesgo con contenido de negocio de esta disciplina: afecta a la calidad del dato de directorio que el portal lee, no a un modelado de negocio inexistente. Su tratamiento está anclado en la concesión previa de la patrocinadora (CON-032) y su retiro exige la validación contra el AD real, que hacen Infraestructura con RRHH antes del cierre de Elaboration (CON-027), fuera del trabajo planificable del equipo; el `Risk List#F2` de la lente de gestión registra precisamente que el directorio de sustitución no puede retirarlo. R002 —adopción del fichaje digital— es un resultado de negocio posterior a la entrega y comparte destino con BG-003 y AC-004, medidos fuera del proyecto por STK-002. Ninguno de los dos exige activar Business Modeling: activarla no rellenaría un atributo de AD ni cambiaría un hábito de uso.
 
 #### Glosario — ausencia registrada, no defecto
 
 El Glosario es un artefacto opcional cuya condición de disparo no se cumple: el dominio no usa vocabulario especializado que exija definiciones validadas por el stakeholder. No es una ausencia por omisión ni una prohibición de ninguna regla declarada. Un Glosario de términos comunes sería un objeto sin usuario.
-
-#### Defectos del hito ajenos a esta lente
-
-Los defectos abiertos pertenecen a sus portadores y ya están emitidos por la lente que puede cerrarlos: `Test Evaluation Summary#F5` y `Development Case#F2`, ambos Menores de la lente técnica, con Test Manager y Process Engineer como propietarios. Ninguno es un defecto de modelado de negocio y ninguno se resuelve activando Business Modeling. La severidad es del criterio y el criterio ya se aplicó una vez: re-emitirlos desde aquí contaría el mismo defecto dos veces con dos propietarios. Esta lente no los aprueba ni los desaprueba.
-
-#### Estado del puente medido en esta convocatoria
-
-| Señal | Estado medido | Efecto en esta lente |
-|---|---|---|
-| Requisitos declarados con caso de uso que los refina | 13 de 13 | Pass — ningún requisito declarado queda sin camino al modelo |
-| Casos de uso con requisito declarado en `Traces From` | 12 de 12, sin huérfano | Pass — ningún caso de uso sin origen declarado |
-| Reglas de negocio con las cuatro propiedades de auditabilidad | 10 de 10 | Pass — ninguna regla sin fuente ni sin adjunción |
-| Objetivos de negocio cuantificados con propietario de la medición | 3 de 3 | Pass — BG-001 fuera del proyecto, BG-003 y AC-004 por STK-002 |
-| Peticiones de Cambio abiertas que re-disparen la disciplina | 0 | Pass — el veredicto §4 no se mueve |
-| Casos de uso de negocio, trabajadores, entidades y realizaciones | 0 / 0 / 0 / 0 — cobertura 0 de 0 | Pass — ausencia con sustituto verificado, no defecto |
 
 ### Management Reviewer lens
 <!-- review: Inception I4 -->
