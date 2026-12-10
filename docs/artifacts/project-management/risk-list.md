@@ -117,12 +117,6 @@ La cola humana: el plan la declara como riesgo (R005), nunca como estimación �
 Feasibilidad: el proyecto es viable — la infraestructura externa está operada y la validación humana contra Keycloak y AD reales (CON-027) la conduce Infraestructura con RRHH antes del cierre de Elaboration, fuera del plan del equipo (CON-032): el riesgo de proyecto se concentra en el trabajo del equipo (R003) y en la medición que otro conduce (R004). Alternativas consideradas: (a) desplegar el mecanismo de reintento en Elaboration sin esperas a Test — evitado: la fase Elaboration de Inception no ejecuta Test, y el banco de ensayo del mecanismo es la Prueba de Concepto Arquitectónica si su disparador §5.2 salta; (b) pedir a la patrocinadora otra aceptación expresa distinta de la del CON-032 — evitado: la concesión ya cubre de primera clase cada riesgo que el equipo levante y cuyo mecanismo fijan las restricciones declaradas.
 
 ## Traceability
-| Elemento | Traces From | Link Type | Traces To |
-|---|---|---|---|
-| R001 | — | DependsOn | UC-011, UC-004 |
-| R002 | — | DependsOn | UC-001, BG-003 |
-| R003 | — | DependsOn | UC-001 |
-| R004 | — | DependsOn | BG-001 |
-| R005 | — | DependsOn | UC-001 |
+Siete aristas DependsOn registradas: cada riesgo apunta a los elementos declarados que amenaza (en el diagrama de casos de uso del Use-Case Model y en los objetivos de negocio BG-001 y BG-003 del Vision). R001 y R002 dependen también de las restricciones fijadas en su mitigación (CON-027 para R003 vía UC-001, la campaña de STK-001 para R002), citadas en Risk Mitigation and Contingency por identificador.
 
-Siete aristas DependsOn registradas: cada riesgo apunta a los elementos declarados que amenaza (en el diagrama de casos de uso del Use-Case Model y en los objetivos de negocio BG-001 y BG-003 del Vision). R001 y R002 también dependen de sus restricciones fijadas en el mecanismo de mitigación (CON-027 para R003, la campaña de STK-001 para R002), citadas en la sección Risk Mitigation and Contingency por identificador.
+Estado de las aristas tras It-2: las tres aristas hacia UC-001 (R002, R003, R005) salieron SUSPECT por el cambio de volatilidad que el System Analyst declaró sobre UC-001 (`Use-Case Model#F1`: Low→High, columna fuente única) y fueron verificadas y limpiadas la primera es la primera acción de It-2 — el extremo riesgo de las tres sobrevive a la reclasificación: R002 sigue apuntando al canal de fichaje cuya adopción BG-002 mide; el blanco de R003 es el flujo A1, que la columna corregida declara ahora High (la corrección refuerza la arista); R005 sigue concentrado en la cara de identidad de UC-001 (OIDC+LDAP, CON-027). El resto de aristas permanecen como en It-1 — artefacto aprobado por las tres lentes sin hallazgo (REV-01).
