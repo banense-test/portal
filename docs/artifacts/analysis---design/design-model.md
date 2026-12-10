@@ -415,7 +415,7 @@ else miembro del grupo HR
   activate SVC
   SVC -> ENT : carga la noticia (estado publicada: FR-009 nunca borra)
   alt destacar = true
-    SVC -> PG : BEGIN — desmarcar la anterior y marcar esta (como máximo UNA, CON-009)
+    SVC -> PG : BEGIN — desmarca la anterior y marca esta (como máximo UNA, CON-009)
   else destacar = false — deja ninguna: el banner desaparece (FR-010)
     SVC -> PG : BEGIN — desmarcar esta
   end
