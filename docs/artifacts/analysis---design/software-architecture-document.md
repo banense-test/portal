@@ -316,21 +316,11 @@ El artefacto Arquitectural Proof-of-Concept no se produce en Inception: su dispa
 Presupuesto y secuencia: el PoC de R003 precede al de R001 — el fichaje es el UC ancla y su flujo A1 protege el único dato que el portal no puede perder; ambos comparten los sustitutos declarados por CON-027 y no despliegan Keycloak ni AD reales (los reales los valida Infraestructura con RRHH antes del cierre de Elaboration, trabajo fuera del plan del equipo).
 
 ## Traceability
-
 | Elemento | Traces From | Link Type | Traces To |
 |---|---|---|---|
-| COMP-001 | UC-001, UC-002, UC-006, UC-011 | Realizes | — |
-| COMP-002 | UC-001, UC-002, UC-003, UC-004, UC-005 | Realizes | — |
-| COMP-003 | UC-006, UC-007, UC-008, UC-009, UC-010 | Realizes | — |
-| COMP-004 | UC-011, UC-012 | Realizes | — |
-| COMP-001 | — | DependsOn | COMP-005, COMP-006 |
-| COMP-002 | — | DependsOn | COMP-005, COMP-006 |
-| COMP-003 | — | DependsOn | COMP-005, COMP-006 |
-| COMP-004 | — | DependsOn | COMP-005, COMP-006 |
-| COMP-006 | — | DependsOn | — |
-| NFR-001 | — | Derives | COMP-001 |
-| NFR-001 | — | Derives | COMP-002 |
-| NFR-003 | — | Derives | COMP-006 |
-| FR-013 | — | Derives | COMP-001 |
-| FR-013 | — | Derives | COMP-002 |
-| CON-001 | — | Derives | COMP-005 |
+| COMP-002 | UC-001, UC-002, UC-003, UC-004, UC-005; FR-013, NFR-001 | Realizes / Derives | COMP-007, COMP-005, COMP-006 (DependsOn) |
+| COMP-003 | UC-006, UC-007, UC-008, UC-009, UC-010 | Realizes | COMP-005, COMP-006 (DependsOn) |
+| COMP-004 | UC-011 | Realizes | COMP-005, COMP-006, COMP-007 (DependsOn) |
+| COMP-005 | CON-001 | Derives | — |
+| COMP-006 | NFR-003 | Derives | — |
+| COMP-007 | UC-012 | Realizes | COMP-006, COMP-005 (DependsOn) |
