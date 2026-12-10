@@ -6,10 +6,9 @@
 | Estado | Borrador — pendiente de la convocatoria de fin de iteración de Elaboration |
 | Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
 ## Use-Case Diagram
-
 ```plantuml
 @startuml PortalVisionSystemBoundary
-title Portal del Empleado — límite del sistema: actores y casos de uso candidatos (Inception)
+title Portal del Empleado — límite del sistema: actores y casos de uso
 left to right direction
 skinparam packageStyle rectangle
 
@@ -70,48 +69,7 @@ end note
 @enduml
 ```
 
-```plantuml
-@startuml Portal_UC001_Activity
-title UC-001 Fichar entrada o salida — flujo principal y flujo alternativo con red caida (FR-001, FR-013)
-|#LightBlue|Empleado|
-start
-:Abre el portal en el navegador corporativo (CON-025) y se autentica por OIDC contra Keycloak (mecanismo transversal, CON-020);
-|#LightYellow|Portal|
-:Calcula el estado del dia — como maximo un par por empleado y fecha natural (CON-007);
-|#LightBlue|Empleado|
-:Pulsa el boton correspondiente a su estado: Fichar Entrada o Fichar Salida (FR-001);
-|#LightYellow|Portal|
-if (¿La red corporativa responde?) then (sí)
-  :Recibe el POST del fichaje;
-  if (¿La clave de idempotencia ya se registro?) then (sí)
-    :Rechaza el duplicado (FR-013) y confirma el fichaje original;
-    |#LightBlue|Empleado|
-    :Ve la confirmacion con la hora exacta de la pulsacion;
-    stop
-  else (no)
-    :Registra el fichaje en UTC (CON-015) aceptando la marca de tiempo del cliente — la hora en que el empleado pulso (FR-013);
-    |#LightBlue|Empleado|
-    :Ve la confirmacion con la hora exacta de la pulsacion;
-    stop
-  endif
-else (no — FR-013, AC-005)
-  |#LightBlue|Script de la pagina (CON-018)|
-  :Guarda la pulsacion en localStorage con la marca de tiempo de la pulsacion y una clave de idempotencia (FR-013);
-  repeat
-    :Reintenta el POST — el servidor aplica la misma idempotencia y la marca de tiempo del cliente;
-  repeat while (¿Sin confirmacion y menor de 5 minutos?) is (sí)
-  if (¿Confirmado en los 5 minutos?) then (sí)
-    |#LightBlue|Empleado|
-    :Ve la confirmacion con la hora exacta de la pulsacion;
-    stop
-  else (no)
-    :Comunica el fichaje a RRHH (RRHH lo inserta en UC-005, FR-013);
-    stop
-  endif
-endif
-@enduml
-```
-
+Doce casos de uso dentro del límite, cuatro actores (dos humanos con especialización CON-026, dos sistemas externos participantes). Ningún UC ni actor añadido en esta iteración: los doce cubren FR-001..FR-013 y el grafo lo imprime (37 aristas Business, los doce `Refines` limpios). Los flujos detallados viven en Use-Case Specifications: UC-004, UC-005 y UC-011 llevan su diagrama de actividad; UC-001 y UC-008/UC-010 sus diagramas de secuencia.
 ## Actors
 | Actor | Tipo | Descripción y autorización | Casos de uso |
 |---|---|---|---|
