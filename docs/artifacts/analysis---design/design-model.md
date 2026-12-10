@@ -193,6 +193,59 @@ end note
 
 ## Design Packages and Classes
 Clases de diseño del núcleo con firmas completas, organizadas por subsistema del Software Architecture Document (paquete = biblioteca de la Vista de Implementación): Portal.Jornada (COMP-002), Portal.Noticias (COMP-003), Portal.Directorio (COMP-004), Portal.Categorias (COMP-007), Portal.Identidad (COMP-005) y Portal.Auditoria (COMP-006). Pila declarada: .NET 10 (CON-016), API REST (CON-017), PostgreSQL 18 (CON-019). Ninguna dependencia de clase cruza subsistema — todo por INT-001..INT-007; los sustitutos OIDC y LDAP (CON-027) se sitúan tras INT-001/INT-002.
+
+### Organización de paquetes y límites de subsistema
+
+Las bibliotecas de la Vista de Implementación del SAD son los paquetes del Design Model; sus dependencias son siempre por interfaz — la numeración INT-001..INT-007 la fija este modelo:
+
+```plantuml
+@startuml Portal_DMPackages
+title Organización del Design Model — paquetes por subsistema del SAD, dependencias solo por interfaz
+skinparam packageStyle rectangle
+skinparam shadowing false
+top to bottom direction
+
+package "Host desplegable: src/Portal (Razor Pages, CON-003/CON-018)" as HOST {
+  [Pages + wwwroot/script de fichaje ACL-003 (FR-013)]
+}
+
+package "Portal.Jornada" as PJ #DAE8FC
+note bottom of PJ : COMP-002 — CLS-001..CLS-006, CLS-010
+package "Portal.Noticias" as PN #D5E8D4
+note bottom of PN : COMP-003 — CLS-011..CLS-014 (CLS-013 en el mecanismo de auditoría)
+package "Portal.Directorio" as PD #FFF2CC
+note bottom of PD : COMP-004 — CLS-007, CLS-008
+package "Portal.Categorias" as PC #E1D5E7
+note bottom of PC : COMP-007 — CLS-009, CLS-015
+package "Portal.Identidad" as PI #FDEBD0
+note bottom of PI : COMP-005 — CLS-016..CLS-018
+package "Portal.Auditoria" as PA #D5E8D4
+note bottom of PA : COMP-006 — CLS-013
+
+HOST ..> PJ : REST del portal (CON-017)
+HOST ..> PN : REST del portal
+HOST ..> PD : REST del portal
+HOST ..> PC : REST del portal
+
+PJ ..> PI : INT-001 (identidad, CON-020/026) e INT-002 (LDAP, CON-001/012)
+PJ ..> PA : INT-003 (rastro, NFR-003/ADR-003)
+PJ ..> PC : INT-004 (WorkerCategory, CON-006/CON-011)
+PN ..> PI : INT-001
+PN ..> PA : INT-003
+PD ..> PI : INT-001 + INT-002
+PD ..> PC : INT-004
+PC ..> PI : INT-001
+PC ..> PA : INT-003
+
+note as N1
+  Ninguna flecha de clase a clase entre bibliotecas de subsistemas:
+  todas las dependencias cruzan por interfaz — la forma de ADR-007
+  (contexto de identidad, lectura LDAP, entrada uniforme del rastro,
+  APIs REST por subsistema) es la que este modelo numera INT-001..INT-007.
+end note
+@enduml
+```
+
 ## Design Packages and Classes — clases del núcleo con firmas completas
 
 ### Clases de UI (realización de la capa de presentación)
