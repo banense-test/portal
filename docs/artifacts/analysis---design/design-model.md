@@ -130,11 +130,6 @@ end note
 
 Los seis campos del directorio NO son entidades del portal: vienen de AD por LDAP a través de la interfaz de COMP-005 (CON-001, CON-012) — no hay nada que auditar ahí y ninguna copia local (R001 queda confinada a esa superficie). La auditoría del destacado no existe (NFR-003, decisión del stakeholder): no se modela campo ni operación para ella.
 ## Use-Case Realizations
-
-Realizaciones por secuencia de los casos de uso arquitectónicamente significativos: la traducción del flujo del caso de uso en una colaboración de objetos de diseño — carriles de la capa de presentación (ACL del User-Interface Designer), clases del núcleo por subsistema (CLS-001..CLS-018) e interfaces en los límites (INT-001..INT-007). Responsabilidades según GRASP: Controller en el ApiController, Information Expert en el Service, persistencia tras el Repositorio. Invariantes impuestas en el servidor, nunca como convención de pantalla.
-
-### UC-001 — Fichar entrada o salida (FR-001, FR-013)
-
 Realización por colaboración con tres carriles: el script de página (ACL-003), COMP-002 en el servidor y el contexto de identidad (COMP-005, por INT-001). Flujo principal y flujo A1 en una sola secuencia — el único comportamiento distribuido del sistema (R003):
 
 ```plantuml
@@ -148,7 +143,7 @@ participant "INT-005 «API de Jornada»\nCLS-001 FichajesApiController" as API
 participant "CLS-002 FichajeService —\nInformation Expert del régimen del par" as SVC
 participant "INT-001 «Contexto de identidad»\n(COMP-005, CON-020/CON-026)" as ID
 participant "CLS-006\nRepositorioFichajes" as REP
-participant "ACL-012 ClockingRecord" as ENT
+participant "CLS-019 ClockingRecord" as ENT
 database "PostgreSQL 18 — TBL-001" as PG
 
 == Flujo principal — red corporativa operativa ==
@@ -170,7 +165,7 @@ else clave nueva
   SVC -> REP : ObtenerJornadaAbierta(sAMAccountName, hoy)
   REP --> SVC : par abierto o ninguno (CON-007)
   SVC -> SVC : extremo = entrada si no hay par abierto, salida en otro caso;\nun par nunca cruza la medianoche (CON-007); máximo un par por empleado y día (CON-007)
-  SVC -> ENT : nuevo ClockingRecord { marca_utc, fecha_natural, extremo, clave única, sAMAccountName }
+  SVC -> ENT : nuevo CLS-019 ClockingRecord { marca_utc, fecha_natural, extremo, clave única, sAMAccountName }
   SVC -> REP : Insertar(ENT)
   REP -> PG : INSERT
   SVC --> API : Confirmación { extremo, hora mostrada en Europe/Madrid }
@@ -210,239 +205,6 @@ end note
 ```
 
 Lo que el diagrama no expresa — **responsabilidades (GRASP):** ACL-003 posee el único estado de cliente del portal (buffer localStorage, FR-013, CON-018); CLS-001 es el Controller del sistema para UC-001..UC-005; CLS-002 es el Information Expert del régimen del par (CON-007) y hace la conversión Europe/Madrid → UTC en la frontera (ADR-008, CON-015). **Invariantes en el servidor:** clave de idempotencia única con deduplicación como éxito (FR-013); par de un solo día natural, máximo un par por empleado y día (CON-007). **Fuera de alcance por diseño:** sin rastro para UC-001 (NFR-003); la deduplicación no consulta LDAP (CON-020) — camino corto para NFR-001.
-
-### UC-004 — Exportar informe mensual CSV (FR-004)
-
-Realización por colaboración: ACL-009, COMP-002 como servidor (CLS-001 + CLS-003), COMP-005 por INT-002 (FullName, CON-004) y COMP-007 por INT-004 (columna WorkerCategory, CON-011):
-
-```plantuml
-@startuml UC004_Realization
-title Realización de UC-004 — exportar informe mensual CSV: contrato exacto (CON-004, CON-005, CON-006, CON-007)
-skinparam shadowing false
-actor "Personal de RRHH\n(STK-001, grupo HR de AD)" as RRH
-participant "ACL-009\nClockingReportController" as REP
-participant "INT-005 «API de Jornada»\nCLS-001 FichajesApiController" as API
-participant "CLS-003 ExpCsvService —\nInformation Expert del formato" as CSV
-participant "INT-002 «Lectura LDAP»\n(COMP-005, solo lectura)" as LDAP
-participant "INT-004 «Categoría del Trabajador»\nCLS-009 ServicioCategorias (COMP-007)" as CAT
-participant "CLS-006\nRepositorioFichajes" as FIC
-database "PostgreSQL 18 — TBL-001/TBL-002" as PG
-
-RRH -> REP : acción «Export CSV» — mes natural YYYY-MM (CON-006)
-REP -> API : GET /api/clockings/export?month=YYYY-MM
-activate API
-API -> ID : IsGrupoHR() — guarda de gestión en servidor (CON-026)
-alt no es miembro del grupo HR
-  API --> REP : 403 (CON-026)
-else miembro del grupo HR
-  API -> CSV : Exportar(mes, autorSesion)
-  activate CSV
-  CSV -> FIC : LeerMesConCorrecciones(mes)
-  FIC -> PG : SELECT agrupado por empleado y fecha_natural (CON-007)
-  CSV -> LDAP : GetFullName(sAMAccountName) por empleado (CON-004)
-  LDAP --> CSV : FullName (CON-012: solo lectura, hueco posible — R001)
-  CSV -> CAT : GetCategorias(sAMAccountNames)
-  CAT --> CSV : valor de la lista cerrada o SIN CATEGORÍA (CON-010, CON-011)
-  CSV -> CSV : compone filas — UNA por empleado y día natural con al menos un fichaje (CON-007):\n EmployeeId = sAMAccountName tal cual (CON-004, sin tabla de correspondencia)\n FullName de AD; WorkerCategory o vacío sin valor inventado (CON-011)\n Date en ISO 8601; ClockIn/ClockOut en HH:mm de 24 h, Europe/Madrid (CON-006)\n HoursWorked con dos decimales DESDE las marcas registradas (CON-006)\n Corrected = Y si hubo corrección o inserto ese día, N en otro caso (CON-006)
-  alt día sin fichaje de salida
-    CSV -> CSV : ClockOut y HoursWorked VACÍOS — un 0 afirmaría que no trabajó (CON-005);\nla fila se exporta igualmente (CON-005)
-  end
-  CSV --> API : CsvStream UTF-8 — columnas y orden fijos (CON-006)
-  deactivate CSV
-  API --> REP : 200 file/csv
-end
-deactivate API
-REP --> RRH : descarga — la resolución manual de días incompletos es de RRHH, fuera del portal (CON-005)
-
-note over CSV
-  El EmployeeId es el sAMAccountName del empleado en su fichaje, no el de
-  la sesión de RRHH (CON-004). La exportación es una LECTURA: no escribe
-  rastro — la lista cerrada de NFR-003 no la incluye. Bajo demanda de RRHH.
-end note
-@enduml
-```
-
-Lo que el diagrama no expresa: UC-004 acumula las reglas volátiles CON-004..CON-007 — todas impuestas en CLS-003 (Information Expert del formato), nunca como convención de pantalla. La exportación es una lectura pura (sin rastro) y su corrección es comprobable con datos de regla fija contra el sustituto LDAP de CON-027, incluidas sus entradas con puesto o extensión vacíos — la superficie de R001.
-
-### UC-005 — Corregir o insertar un fichaje (FR-005, CON-008, NFR-003)
-
-Realización por colaboración: ACL-010 (foco de corrección sancionado), COMP-002 como servidor, COMP-005 por INT-001 (autorización) y COMP-006 por INT-003 (rastro en la misma transacción, ADR-003):
-
-```plantuml
-@startuml UC005_Realization
-title Realización de UC-005 — corregir o insertar un fichaje: original conservado y rastro en la MISMA transacción (CON-008, NFR-003, ADR-003)
-skinparam shadowing false
-actor "Personal de RRHH\n(STK-001, grupo HR de AD)" as RRH
-participant "ACL-010\nCorrectionFormView\n(pantalla derivada 4 sancionada)" as UI
-participant "INT-005 «API de Jornada»\nCLS-001 FichajesApiController" as API
-participant "CLS-002 FichajeService —\nInformation Expert del régimen de correcciones" as SVC
-participant "INT-001 «Contexto de identidad»\n(COMP-005)" as ID
-participant "INT-003 «Entrada uniforme del rastro»\nCLS-013 AuditoriaService (COMP-006)" as AUD
-participant "ACL-013 CorrectionRecord" as COR
-participant "ACL-012 ClockingRecord" as ENT
-database "PostgreSQL 18 — TBL-001 + TBL-002 + TBL-005" as PG
-
-RRH -> UI : abre el foco desde Clocking report (CREP→CFORM)
-UI -> API : GET /api/clockings/{empleado}/{fecha} — estado para el valor anterior
-UI --> RRH : valor anterior de solo lectura + motivo en texto libre exigido (CON-008)
-
-alt inserto por fichaje perdido del empleado
-  RRH -> UI : inserta ambos extremos del par en UNA operación
-else corrección de hora errónea
-  RRH -> UI : corrige la hora — el original visible de solo lectura
-end
-
-UI -> API : POST /api/clockings/corrections { empleado, fechaNatural,\nextremos, valorAnterior?, motivo exigido }
-activate API
-API -> ID : IsGrupoHR() — SOLO RRHH corrige o inserta (CON-008, CON-026)
-alt no es miembro del grupo HR
-  API --> UI : 403 — sin autoservicio de correcciones (CON-008)
-else miembro del grupo HR
-  API -> SVC : CorregirOInsertar(comando, autorSesion)
-  activate SVC
-  SVC -> REP : CargarPar(empleado, fechaNatural) — el ORIGINAL se lee, nunca se sobrescribe (CON-008)
-  SVC -> SVC : validación: el par pertenece a UN solo día natural, ningún\nextremo cruza la medianoche (CON-007); el inserto en el borde del día\nproduce un par nuevo de una única fecha natural (CON-006)
-  SVC -> COR : nuevo CorrectionRecord { idFichajeOriginal, valorAnterior, motivo, autor, marcaUtc }
-  SVC -> ENT : nuevo ClockingRecord corregido/insertado
-  SVC -> PG : BEGIN
-  SVC -> REP : Insertar(ENT) + InsertarCorreccion(COR) — original NO sobrescrito ni borrado (CON-008)
-  SVC -> AUD : Record(entradaRastro) — rastro EN LA MISMA TRANSACCIÓN (ADR-003)
-  activate AUD
-  AUD -> PG : INSERT TBL-005 { corregir_o_insertar_fichaje, autor, marca_utc } —\nvalor anterior y motivo SOLO aquí (NFR-003, CON-008)
-  AUD --> SVC : rastro asentado
-  deactivate AUD
-  SVC -> PG : COMMIT — si la operación cae, el rastro no queda huérfano;\nsi el rastro cae, la operación no queda sin él (invariante ADR-003)
-  SVC --> API : Confirmación
-  deactivate SVC
-  API --> UI : 200
-end
-deactivate API
-UI --> RRH : confirmación visible; el original solo vive en el rastro (CON-008)
-
-note over COR
-  valorAnterior y motivo nacen aquí: la lista cerrada de NFR-003 los exige
-  SOLO en la corrección/inserto de fichaje. ACL-016 AuditTrailEntry lleva
-  la entrada uniforme (quién, cuándo, operación); ACL-013 (CON-008).
-end note
-note over SVC, AUD
-  Aquí termina la ventana agotada del flujo A1 de UC-001: el empleado
-  comunica el fichaje y RRHH lo inserta con valor anterior y motivo.
-end note
-@enduml
-```
-
-Lo que el diagrama no expresa: los tres flujos — corrección, inserto de la salida perdida, inserto completo del par — comparten la única transacción de dato y rastro; el foco de captura es la pantalla derivada 4 sancionada por el stakeholder. Solo RRHH pasa la guarda (CON-008). CLS-002 valida CON-007 antes de escribir.
-
-### UC-011 — Buscar empleados en el directorio (FR-011, AC-003, R001)
-
-Realización por colaboración: ACL-007, COMP-004 como servidor (CLS-008 + CLS-007), COMP-005 por sus dos interfaces (INT-001 identidad, INT-002 lectura LDAP) y COMP-007 por INT-004 (columna de categoría):
-
-```plantuml
-@startuml UC011_Realization
-title Realización de UC-011 — buscar empleados en el directorio: composición LDAP + categoría, huecos sin valor inventado (FR-011, AC-003, R001)
-skinparam shadowing false
-actor "Empleado\n(STK-004)" as EMP
-participant "ACL-007\nDirectoryView" as UI
-participant "INT-006 «API de Directorio»\nCLS-008 DirectorioController" as API
-participant "CLS-007 DirectorioService —\nInformation Expert de la composición" as SVC
-participant "INT-002 «Lectura LDAP»\n(COMP-005, solo lectura, CON-001/CON-012)" as LDAP
-participant "Active Directory\n<<externo al proyecto>>\nsin modificar (CON-001)" as AD
-participant "INT-004 «Categoría del Trabajador»\nCLS-009 ServicioCategorias (COMP-007)" as CAT
-participant "ACL-011\nOfflineNoticeView (FR-013)" as OFF
-
-EMP -> UI : busca por nombre, departamento u oficina (FR-011)
-alt red corporativa operativa
-  UI -> API : GET /api/directory?filter=...
-  activate API
-  API -> ID : ObtenerSesion() (CON-020)
-  API -> SVC : Buscar(filtros)
-  activate SVC
-  SVC -> LDAP : BuscarEmpleados(filtros) — bind con cuenta de enlace y base DN en configuración (CON-027)
-  activate LDAP
-  LDAP -> AD : lectura de solo lectura — 6 atributos + sAMAccountName (CON-012, CON-004)
-  AD --> LDAP : entradas con huecos declarados (puesto o extensión vacíos: R001, CON-027)
-  LDAP --> SVC : resultados
-  deactivate LDAP
-  SVC -> CAT : GetCategorias(sAMAccountNames) — UNA lectura local (CON-012)
-  CAT --> SVC : categorías o SIN CATEGORÍA (CON-010, CON-011)
-  SVC -> SVC : composición por tarjeta: 6 campos de AD + WorkerCategory;\nhuecos → «—», sin valor por defecto inventado (CON-011, CON-013)
-  SVC --> API : TarjetaDirectorio[]
-  deactivate SVC
-  API --> UI : 200 { tarjetas }
-  deactivate API
-  UI --> EMP : tarjetas; búsqueda < 10 s (AC-003); campos de AD solo lectura (CON-001, CON-012)
-else red corporativa caída (FR-013)
-  UI -> OFF : instancia el aviso — mensaje, SIN copia local (FR-013)
-  OFF --> EMP : mensaje de «sin conexión»; nada se guarda en el navegador
-end
-
-note over SVC
-  La superficie de R001 queda confinada a la lectura tras INT-002:
-  la conducta con el hueco (guión, CON-011) la verifica el Test Designer
-  contra el sustituto LDAP de CON-027 con las entradas vacías.
-  Superficie SOLO LECTURA: el portal nunca escribe en AD (CON-001);
-  la única escritura sobre una persona es la categoría (UC-012, COMP-007).
-end note
-@enduml
-```
-
-Lo que el diagrama no expresa: la composición es una lectura LDAP más una lectura local (tabla de dos columnas, CON-012) — el par de lecturas que sostiene el objetivo de AC-003 (< 10 s). CLS-007 nunca inventa un valor (CON-011, CON-013) y nunca escribe en AD (CON-001). El ramal sin conexión (FR-013) instancia ACL-011, que muestra el mensaje sin copiar nada a local.
-
-### UC-010 — Destacar noticia (FR-010, CON-009) — patrón común de UC-007 a UC-010
-
-Realización por colaboración: ACL-006, COMP-003 como servidor (CLS-011 + CLS-012), COMP-005 por INT-001 y COMP-006 por INT-003 (donde la lista cerrada de NFR-003 lo exige):
-
-```plantuml
-@startuml UC010_Realization
-title Realización de UC-010 — destacar noticia: invariante global CON-009 impuesta en la transacción (patrón común de UC-007 a UC-010)
-skinparam shadowing false
-actor "Personal de RRHH\n(STK-001, grupo HR de AD)" as RRH
-participant "ACL-006\nNewsAdminController" as UI
-participant "INT-007 «API de Noticias»\nCLS-011 NoticiasController" as API
-participant "CLS-012 NewsService —\nInformation Expert del ciclo de noticias" as SVC
-participant "INT-001 «Contexto de identidad»\n(COMP-005)" as ID
-participant "INT-003 «Entrada uniforme del rastro»\nCLS-013 AuditoriaService (COMP-006)" as AUD
-participant "ACL-014 NewsArticle (entidad)" as ENT
-database "PostgreSQL 18 — TBL-003 + TBL-005" as PG
-
-RRH -> UI : acción «Featured» — destacar o quitar (FR-010, desde Publish news)
-UI -> API : PUT /api/news/{id}/featured { destacada: true | false }
-activate API
-API -> ID : IsGrupoHR() — guarda en servidor (CON-026)
-alt no es miembro del grupo HR
-  API --> UI : 403 (CON-026)
-else miembro del grupo HR
-  API -> SVC : MarcarDestacada(id, destacada, autorSesion)
-  activate SVC
-  SVC -> ENT : carga la noticia (estado publicada: FR-009 nunca borra)
-  alt destacar = true
-    SVC -> PG : BEGIN — desmarca la anterior y marca esta (como máximo UNA, CON-009)
-  else destacar = false — deja ninguna: el banner desaparece (FR-010)
-    SVC -> PG : BEGIN — desmarca esta
-  end
-  SVC -> PG : COMMIT — la invariante vive EN la transacción:\ncomo máximo UNA destacada, venga de donde venga el cambio (CON-009)
-  SVC -> AUD : ¿Record(entradaRastro)?
-  activate AUD
-  AUD --> SVC : NO se registra rastro — lista cerrada de NFR-003, decisión del stakeholder
-  deactivate AUD
-  SVC --> API : Confirmación { destacada vigente }
-  deactivate SVC
-  API --> UI : 200
-end
-deactivate API
-UI --> RRH : el listado muestra el cambio; el banner de Home (UC-006) lo refleja
-
-note over ENT, PG
-  El mismo esquema sirve a UC-007 (publicar), UC-008 (editar reabriendo el
-  formulario — FR-008) y UC-009 (despublicar: oculta y nunca borra — FR-009),
-  con dos diferencias: esas TRES operaciones SÍ escriben rastro (autor + marca
-  de tiempo, NFR-003) y despublicar la destacada le quita el destacado (CON-009).
-end note
-@enduml
-```
-
-Lo que el diagrama no expresa: CLS-012 es el Information Expert del ciclo (CON-009 en servidor, FR-009 no-borrado); la auditoría de publicar/editar/despublicar usa la MISMA INT-003 en la misma transacción; despublicar la destacada le quita el destacado y ninguna otra asciende (CON-009).
-
 ## Design Packages and Classes
 
 ### Clases de UI (realización de la capa de presentación)
