@@ -338,3 +338,5 @@ Los objetivos numéricos y su escala viven en Size and Performance: un solo luga
 | COMP-005 | CON-001 (Derives) | Derives | — |
 | COMP-006 | NFR-003 | Derives | — |
 | COMP-007 | UC-012 | Realizes | COMP-005, COMP-006 (DependsOn) |
+
+Revisión de la custodia de trazas sobre las aristas de realización (2026-12-10, Inception It-3, cierra Software Architecture Document#F3): las ocho aristas Realizes que la re-partición por eje de cambio tocó (COMP-002 → UC-002..UC-005; COMP-003 → UC-006..UC-008; COMP-004 → UC-011, tras el paso de UC-012 a COMP-007) se verificaron una a una contra esta Vista Lógica vigente y el grafo de trazas las imprime sin marca SUSPECT en esta fecha. El mapeo se sostiene por el dato que cada componente encapsula: las cuatro aristas de COMP-004 (y la que pasó a COMP-007) tratan el mismo dato de jornada y las mismas reglas volátiles del día; las cinco de COMP-003, el ciclo de vida de noticias y su invariante CON-009; la de COMP-004, la lectura del directorio y el acoplamiento a AD que R001 vigila. Ninguna arista se corrigió ni se retiró: todas sostienen. La marca de la re-partición It-2 (SAD#F1) y su revisión quedan así cerradas.
