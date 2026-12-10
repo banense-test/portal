@@ -306,9 +306,11 @@ Presupuesto y secuencia: el PoC de R003 precede al de R001 — el fichaje es el 
 ## Traceability
 | Elemento | Traces From | Link Type | Traces To |
 |---|---|---|---|
-| COMP-002 | UC-001, UC-002, UC-003, UC-004, UC-005; FR-013, NFR-001 | Realizes / Derives | COMP-007, COMP-005, COMP-006 (DependsOn) |
+| COMP-002 | UC-001, UC-002, UC-003, UC-004, UC-005; FR-013, NFR-001 | Realizes / Derives | COMP-005, COMP-006, COMP-007 (DependsOn) |
 | COMP-003 | UC-006, UC-007, UC-008, UC-009, UC-010 | Realizes | COMP-005, COMP-006 (DependsOn) |
+| CON-001 | — | Derives | COMP-005 |
 | COMP-004 | UC-011 | Realizes | COMP-005, COMP-006, COMP-007 (DependsOn) |
-| COMP-005 | CON-001 | Derives | — |
-| COMP-006 | NFR-003 | Derives | — |
-| COMP-007 | UC-012 | Realizes | COMP-006, COMP-005 (DependsOn) |
+| COMP-005 | — | Derives | COMP-002, COMP-003, COMP-004, COMP-007 (DependsOn) |
+| COMP-005 | — | Derives | COMP-002, COMP-003, COMP-004, COMP-007 (DependsOn) |
+| COMP-006 | — | Derives | COMP-002, COMP-003, COMP-004, COMP-007 (DependsOn) |
+| COMP-007 | UC-012 | Realizes | COMP-005, COMP-006 (DependsOn)
