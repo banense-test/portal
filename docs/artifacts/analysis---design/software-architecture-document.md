@@ -220,69 +220,61 @@ Esbozo de Inception — se completa en Elaboration con los diagramas de secuenci
 
 ## Deployment View
 ```plantuml
-@startuml Portal_SAD_Deploy_Inception
-title Vista de Despliegue — topología física: red corporativa única, cero en la nube (Inception IT-1)
+@startuml Portal_SAD_Deploy_Inception_IT2
+title Vista de Despliegue — dos servidores separados (portal y base de datos), confirmado por el stakeholder (Inception IT-2)
 
 skinparam nodeStyle rectangle
 skinparam shadowing false
 top to bottom direction
 
-node "Oficinas — 3 sedes de Cuba Corp (CON-014)" as OFF {
+node "Oficinas — 3 sedes (CON-014)" as OFF {
   node "Puesto del empleado (200)\nChrome y Edge actuales (CON-025)" as WS {
-    artifact "Páginas Razor\nscript de fichaje con\nlocalStorage y reintento (FR-013)" as RAZOR
+    artifact "Páginas Razor + script de fichaje\nlocalStorage, idempotencia,\nreintento hasta 5 min (FR-013)" as RAZOR
   }
 }
 
 node "Red Corporativa Interna — única frontera (CON-024)" as INTRANET {
-  node "Windows Server A — nodo del portal\nparque interno operado por STK-003 (CON-003)" as APPSRV {
-    artifact "Portal del Empleado (.NET 10)\nCOMP-001 a COMP-006" as PORTAL
+  node "Windows Server A — nodo del portal\noperado por STK-003 (CON-003)" as APPSRV {
+    artifact "Portal del Empleado (.NET 10)\nsubsistemas COMP-002..COMP-007\n+ mecanismos COMP-005, COMP-006 en runtime\n+ capa de Presentación Razor (12 UC)" as PORTAL
   }
-  node "Windows Server B — nodo de la base de datos\nparque interno operado por STK-003 (CON-019)" as DBSRV {
+  node "Windows Server B — nodo de la base de datos\noperado por STK-003 (CON-019) · ADR-005" as DBSRV {
     database "PostgreSQL 18\nparche flotante, mayor fijada (CON-019)" as PG
   }
-  node "Windows Server C\n(operado por STK-003 — ya funcionando)" as IDSRV {
-    component "Keycloak\n<<externo al proyecto>> (CON-020)" as KC #FDEBD0
-    component "Active Directory\n<<externo al proyecto>> (CON-001)" as AD #FDEBD0
+  node "Windows Server C (STK-003, ya funcionando)" as IDSRV {
+    component "Keycloak <<externo al proyecto>> (CON-020)" as KC #FDEBD0
+    component "Active Directory <<externo al proyecto>> (CON-001)" as AD #FDEBD0
   }
 }
 
-cloud "Internet" as INT
-note bottom of INT
-  Sin acceso: el portal no cruza la frontera corporativa
-  (CON-024); el login es una llamada dentro de la red (CON-021).
-end note
-
 WS -- INTRANET : red corporativa
-RAZOR .. PORTAL : POST del fichaje / páginas
-APPSRV -- DBSRV : conexión interna (CON-003, CON-031)
-PORTAL -- PG : fichajes, noticias,\ncategorías, auditoría
+RAZOR .. PORTAL : POST del fichaje
+APPSRV -- DBSRV : conexión interna
+PORTAL -- PG : fichajes, noticias,\ncategorías (tabla de 2 columnas), auditoría
 APPSRV -- IDSRV : OIDC (CON-020) y LDAP (CON-001)
-PORTAL .. KC : validate token, redirección interna
-PORTAL .. AD : lectura de atributos, solo lectura
 
 note bottom of PG
   Backup por la práctica existente de STK-003
-  (CON-031): nada de diseño de backup en el proyecto.
+  (CON-031): sin diseño de backup en el proyecto.
 end note
 
 note bottom of IDSRV
-  Keycloak y AD NO se despliegan ni se aprovisionan
-  en este proyecto: ya corren; se sustituyen con dobles
-  de prueba en el desarrollo (CON-027).
+  Keycloak y AD: NO se despliegan ni se aprovisionan
+  en este proyecto; el desarrollo prueba contra
+  sustitutos (CON-027).
 end note
 
 note as N_CI
-  Cadena de desarrollador aparte: repositorio y CI del proveedor SCM
-  alojado (CON-022) — corre build y tests, nunca guarda datos ni credenciales
-  de producción y nunca despliega: el despliegue es del equipo de Infraestructura.
+  CI del proveedor SCM (CON-022): corre build y tests,
+  nunca despliega ni guarda datos o credenciales
+  de producción. Despliega Infraestructura (CON-028).
 end note
 note bottom of INTRANET : N_CI
 @enduml
 ```
 
-Lectura de la Vista: el portal despliega en un nodo Windows del parque interno como una única aplicación .NET 10 (COMP-001 a COMP-006), con PostgreSQL 18 en un segundo nodo distinto — topología de **dos servidores separados (portal y base de datos)** adoptada y confirmada por el stakeholder (ADR-005; su respuesta literal: «Dos servidores separados (portal y base de datos). Así lo ha configurado Infra»). Keycloak y AD corren en el tercer nodo y quedan fuera del despliegue del proyecto (CON-020, CON-001): el portal solo configura cliente OIDC y cuenta LDAP, con valores reales que Infraestructura pone en el despliegue (CON-027). El despliegue, la monitorización y el parcheo en producción son de Infraestructura (CON-028).
+Lectura de la Vista: el portal despliega en el nodo Windows A del parque interno como única aplicación .NET 10 — los cuatro subsistemas (COMP-002..COMP-007) y los dos mecanismos (COMP-005, COMP-006) en un mismo runtime, siguiendo ADR-001 —, con PostgreSQL 18 en el nodo B, topología de **dos servidores separados (portal y base de datos)** adoptada y confirmada por el stakeholder (ADR-005; su respuesta literal: «Dos servidores separados (portal y base de datos). Así lo ha configurado Infra»). Keycloak y AD corren en el nodo C y quedan fuera del despliegue del proyecto (CON-020, CON-001, CON-021): el portal solo configura cliente OIDC y cuenta LDAP, con valores reales que Infraestructura pone en el despliegue (CON-027). Despliegue, monitorización y parcheo en producción son de Infraestructura (CON-028); el backup de la instancia lo cubre su práctica existente (CON-031).
 
-[OMITTED: Deployment Model — trigger no disparado: la topología es un nodo de aplicación + un nodo de base de datos + un nodo de identidad ajeno al proyecto, sin entornos multiesenario no triviales; la Vista de Despliegue de este SAD la cubre de forma completa]
+[OMITTED: Deployment Model — trigger no disparado: la topología es un nodo de aplicación + un nodo de base de datos + un nodo de identidad ajeno al proyecto, sin escenarios multi-entorno no triviales; la Vista de Despliegue de este SAD la cubre de forma completa (re-evaluado en It-2, sigue sin dispararse)]
 ## Implementation View
 
 Repositorio único con el portal: una solución .NET 10 cuyo mapeo sigue los subsistemas (un proyecto por subsistema COMP-001 a COMP-006, con los de la API REST en el mismo runtime según el diagrama de componentes). Las pruebas corren contra los sustitutos declarados — emisor OIDC de prueba y directorio LDAP de prueba con entradas con el puesto o la extensión vacíos (CON-027). La build y los tests corren en la CI alojada del proveedor SCM (CON-022): nunca despliega, nunca guarda datos o credenciales de producción. La estructura fina de paquetes la fija el Diseñador en Elaboration.
