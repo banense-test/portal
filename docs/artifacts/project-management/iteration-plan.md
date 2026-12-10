@@ -65,22 +65,6 @@ end note
 - La comprobación de BG-001 la mide el stakeholder fuera de este proyecto, una vez entregado, como verificación retrospectiva: ninguna etapa del ciclo de vida la alberga y ningún criterio de este plan la programa (R004).
 - El plan fino de Elaboration E1 se compone al entrar en Elaboration — no se planifica más allá del horizonte; la frontera de fase del Gantt es el compromiso grueso.
 
-### Tramos y propietarios de It-2 (instancia del proceso del Development Case, orden confirmado del Review Record REV-01)
-
-Estado de los tramos: la puerta juzga el artefacto, no el tramo — el estado verificable de cada artefacto es el que registran su Document Control y el Review Record REV-02, dueños de ese estado; esta tabla no declara ninguno (corrección del hallazgo PLAN F2).
-
-| Orden | Trabajo (etapa del proceso de Inception) | Propietario | Produce |
-|---|---|---|---|
-| 1 | Retirar de la Supplementary Specification la auditoría del destacado y alinear NFR-003 con la lista cerrada del stakeholder | System Analyst | Supplementary Specification corregido |
-| 1 | Retirar el rastro heredado: COMP-003 del SAD y el objeto verificable del TES | Software Architect, Test Manager | SAD y TES sin la auditoría declinada |
-| 1b | Publicar una sola volatilidad por UC, UC-001 en High, columna fuente única | System Analyst | Use-Case Model corregido |
-| 2 | Rehacer la Vista Lógica del SAD sobre el eje de cambio — después de la columna de volatilidad | Software Architect | SAD corregido |
-| 3 | Publicar el artefacto Change Request: ledger operativo y régimen de etiquetas cr:* | Change Control Manager | Change Request |
-| 4 | Incorporar al Iteration Plan la decisión AC-004/BG-003 y los estados verificables de los tramos (este documento) | Project Manager | Iteration Plan corregido |
-| 5 | Retirar la cifra de esfuerzo de prueba o marcarla `[ASSUMPTION]` con la base nombrada | Test Manager | Test Evaluation Summary corregido |
-| 6 | Menores sin bloqueo: trazabilidad del SAD (`#F2`), recuento del TES (`#F2`), fundamento del Modelo de Datos en el DC (`#F1`), estados del plan (PLAN F2) | Software Architect, Test Manager, Process Engineer, Project Manager | Cada artefacto corregido en los puntos que su hallazgo nombra |
-| 7 | Segunda convocatoria de la puerta LCO: los 10 hallazgos reconciliados uno a uno | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | Review Record REV-02; cola humana registrada al ocurrir (R005) |
-
 ### Cadena crítica de Inception It-3: los tramos del Project Manager
 
 ```plantuml
