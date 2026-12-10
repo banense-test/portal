@@ -360,7 +360,6 @@ La iteración analiza la totalidad del alcance declarado — el conjunto selecci
 
 La frontera se conserva del detalle de Inception: UC-001 y UC-009 son los dos CU arquitectónicamente significativos; los diez restantes reciben su detalle completo en E1 (cobertura ≥ 80 %, objetivo de fase). Los ocho contratos V3 del System Analyst (2026-12-10) aterrizan en las responsabilidades de contrato vigentes del SAD y del Design Model — el blanco de la validación empírica de R001 y R003.
 ## Evaluation Criteria
-
 ### Cobertura de los criterios de aceptación declarados (AC-001..AC-005)
 
 | AC | Evidencia que lo cierra | Producción iterativa |
@@ -381,3 +380,28 @@ BG-003 comparte el destino de AC-004 (medición por STK-002 fuera del proyecto).
 4. El Test Manager reescribe las señales SCM del TES sobre el estado medido — Issue #2 cerrado con `cr:complete` y cero abiertas; run 48513561171, `success` sobre `9b0d4c9f` en `main` —, retira los dos runs superados sin conservarlos como referencia y contrasta la fila con el Change Request § Decisions and Status antes de publicar.
 5. La cuarta convocatoria de la puerta LCO verifica cada cierre contra el estado medido — el grafo de trazas y el estado del SCM del día —, reconcilia los 3 hallazgos uno a uno y se pronuncia sobre LCO-2 y LCO-8: el objetivo es que se lean en MET y sancione el cierre de la fase — si rehúsa, el remedio declarado es otra iteración (CON-032), nunca recorte de alcance ni aumento de paralelismo.
 6. El Project Manager registra el Plan de It-4 y la Lista de Riesgos como insumo de la evaluación de cierre, con el gasto de agente medido (tokens + tiempo) y los días de cola de la cuarta convocatoria, cada reloj aparte (CON-023).
+
+### Cobertura de los criterios de aceptación declarados (AC-001 a AC-005)
+
+| AC | Evidencia que lo cierra | Producción iterativa |
+|---|---|---|
+| AC-001 | Un empleado ficha entrada y salida sin ayuda de RRHH ni del equipo — demostración del sistema desplegado | Construction C1 (ejecutable + test) y verificación final en Transition T1 |
+| AC-002 | Un Administrador de RRHH publica una noticia sin asistencia técnica — demostración en el sistema desplegado | Construction C2 (ejecutable + test) y Transition T1 |
+| AC-003 | Cualquier empleado encuentra el teléfono o el email de un compañero en el directorio en menos de 10 s — medición en el sistema desplegado | Construction C3 (rendimiento + test) y Transition T1 |
+| AC-004 | El 80 % de los empleados completa al menos un fichaje sin formación previa — no es compuerta de ningún hito del proyecto: resultado de negocio post-proyecto, medido por STK-002 (Miguel Torres) con el equipo de Infraestructura, fuera del proyecto; el hito PR se cierra sin esperar la ventana de 3 meses (decisión del stakeholder en la 1ª convocatoria LCO) | Fuera del ciclo de vida — ventana posterior a la entrega (CON-028); se registra en la revisión del hito PR como seguimiento de negocio |
+| AC-005 | Un fichaje con la red caída hasta 5 min no se pierde, con la hora exacta de la pulsación y sin duplicados — test de integración del flujo A1 contra navegador real (R003) | Elaboration E1 (prueba de arquitectura: navegador real con red cortada, mecanismo diseñado por ADR-007) y Construction C1 (cobertura de test); verificación final en Transition T1 |
+
+BG-003 comparte el destino de AC-004 (medición por STK-002 fuera del proyecto). BG-001: su comprobación es verificación retrospectiva del stakeholder, fuera de este proyecto y una vez entregado (decisión en la 2ª convocatoria; el riesgo es R004, transferida a STK-001) — ninguna etapa del ciclo de vida la alberga. BG-002 (criterio operable dentro del ciclo) conserva su lugar en el Vision, no en este plan.
+
+### Criterios de salida propios de Elaboration E1
+
+1. **Cobertura de especificación ≥ 80 % del Use-Case Model** — los 12 UC con sus flujos principales, alternativos y precondiciones; ningún umbral NFR distinto de los declarados (NFR-001 y NFR-002 como objetivos vividos por el empleado, NFR-003 como lista cerrada de auditoría).
+2. **El SAD pasa de candidato a línea base** — seis vistas incrustadas, ocho ADR vigentes (ADR-001 a ADR-008), partición por eje de cambio consolidada (ADR-006), mecanismos de diseño (ADR-007) y la arista NFR-002 → COMP-002 vigente en tabla y grafo.
+3. **Arquitectura ejecutable construida contra los sustitutos** (CON-027) y Architecture Build en la CI (CON-022); revisión del mecanismo arquitectónico evolutivo del Code Reviewer en el Review Record y Baseline Gate del Software Architect superadas.
+4. **Prueba de arquitectura ejecutada con productos reales** — navegadores Chrome y Edge reales y red corporativa realmente cortada (CON-025); sustituto LDAP con entradas vacías declaradas (CON-027, superficie de R001). El Test Evaluation Summary registra el veredicto: R003 EVITADO o reclasificado con evidencia — la puerta LCA lo juzga.
+5. **Ningún UC sin realizar el flujo que define** — las doce realizaciones UC → COMP limpias en el árbol de trazas, sin SUSPECT ni UNKNOWN; las aristas del bloque volátil (CON-004 a CON-008 → COMP-002) registradas.
+6. **Los dos Menores de REV-04 corregidos en el turno de su propietario** — `Test Evaluation Summary#F5` (Test Manager) y `Development Case#F2` (Process Engineer), verificados en contenido; ninguno retiene el hito.
+7. **Registro del gasto medido de la fase** en la Iteration Assessment del cierre — dos relojes aparte (tokens y tiempo transcurrido del agente; cola humana de la LCA registrada al ocurrir, jamás pronosticada — CON-023).
+
+**Regla operativa de REV-04, vigente para la LCA:** cada criterio se mide contra el estado del día (árbol de trazas, tracker, build), no contra la lista heredada. Los AC-001 a AC-005 no son compuertas de Elaboration; su cobertura vive en la tabla de arriba. Sin caja de tokens (CON-023); el remedio si la puerta rehúsa es otra iteración (CON-032) — nunca recorte de alcance declarado ni aumento de paralelismo.
+
