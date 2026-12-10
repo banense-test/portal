@@ -3,7 +3,7 @@
 |---|---|
 | Fase | Elaboration |
 | Iteración | 1 (Ciclo 1) |
-| Estado | Línea base de diseño consolidada (Elaboration It-1, Designer): Domain Model (5 entidades), 4 realizaciones por secuencia (UC-001, UC-004, UC-005, UC-011, UC-010), 4 paquetes del núcleo con firmas completas (CLS-001..CLS-018), 7 contratos INT con pre/postcondiciones, máquina de estados de NewsArticle, Persistent Data Classes con puntos de prueba; secciones UI del User-Interface Designer preservadas; trazas CLS→UC y mecanismo→CON/NFR registradas en el grafo |
+| Estado | Línea base de diseño consolidada (Elaboration It-1, Designer): Domain Model (5 entidades CLS-019..023), 5 realizaciones por secuencia (UC-001, UC-004, UC-005, UC-011, UC-010), 4 paquetes del núcleo con firmas completas (CLS-001..CLS-018), 7 contratos INT con pre/postcondiciones, máquina de estados de la entidad CLS-021 NewsArticle, Persistent Data Classes con puntos de prueba; secciones UI del User-Interface Designer preservadas; tabla Traceability casada arista a arista con el grafo medido (consolidación: 10 aristas citadas registradas en el grafo — 4 Refines a entidades, 2 Derives a INT-001, 4 Realizes de CLS-001 a UC-002..UC-005; rótulo de la máquina de estados corregido a la entidad CLS-021; operación de asignación mostrada en CLS-008 donde INT-006 ya la declaraba) |
 | Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
 ## Design Overview
 
