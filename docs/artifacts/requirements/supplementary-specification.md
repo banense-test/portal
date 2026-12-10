@@ -47,11 +47,11 @@ stop
 - Documentación de usuario: no declarada; el diseño a medida y la simplicidad del modelo (botón único de fichaje) son la guía de uso. Sin requisitos de i18n ni de accesibilidad declarados.
 
 ## Reliability
-
-- **Disponibilidad (NFR-002):** horario laboral ampliado, lunes a viernes de 7:00 a 19:00, con tolerancia a fallos dentro de la red corporativa. No se requiere 24/7.
-- **Reintento del fichaje (FR-013, AC-005):** un fichaje hecho con la red caída no se pierde — guardado en el navegador y reintentado hasta 5 minutos; pasados 5 minutos, el empleado lo comunica a RRHH (UC-005). Solo el fichaje opera sin red; directorio y noticias requieren conexión.
+- **Disponibilidad (NFR-002):** horario laboral ampliado, lunes a viernes de 7:00 a 19:00, con tolerancia a fallos dentro de la red corporativa. No se requiere 24/7. El umbral se verifica como vivencia del empleado dentro de esa ventana — un fallo fuera de ella no la mide.
+- **Reintento del fichaje (FR-013, AC-005) — método de verificación:** la ventana de 5 minutos corre en el navegador del empleado, no en el servidor: la pulsación con la red caída se guarda en localStorage con su marca de tiempo y clave de idempotencia y se reintenta hasta que prospera o se agota la ventana. Se verifica con red corporativa real cortada durante el fichaje y restablecida antes de agotar los 5 minutos: el fichaje se registra con la hora exacta de la pulsación, exactamente una vez — el POST repetido se rechaza por idempotencia y no crea un segundo registro. Sin conexión, el umbral de 1 segundo de NFR-001 no aplica: lo que se mide es que el reintento aterriza dentro de su ventana.
+- **Ramas sin red no acotadas por el reintento:** solo el fichaje opera sin red; el directorio (UC-011) y las noticias (UC-006) requieren conexión y muestran el mensaje de «sin conexión» — nada se copia a local. Ese mensaje es la conducta verificable de ambos UC; ninguna caché de cliente existe.
 - **Continuidad de datos (CON-031):** la práctica de backup existente de Infraestructura cubre la instancia PostgreSQL de forma restaurable (confirmado con prueba de restauración); el diseño de backup, sus herramientas y la restauración NO forman parte del proyecto.
-- Despliegue, monitorización y parcheo en producción quedan a cargo de Infraestructura (CON-028); el equipo de desarrollo entrega al final de Transition.
+- **Despliegue, monitorización y parcheo** en producción quedan a cargo de Infraestructura (CON-028); el equipo de desarrollo entrega al final de Transition.
 
 ## Performance
 - **Carga de página (NFR-001):** la página carga en menos de 3 segundos en la red corporativa, medido como lo vive el empleado: desde la petición del navegador hasta la página mostrada y usable, incluido el script de la página de fichaje.
