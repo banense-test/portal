@@ -8,7 +8,39 @@
 | Hito objetivo | Lifecycle Objectives (LCO) |
 
 ## Functionality
-- **Autenticación (seguridad):** portal como cliente OIDC del Keycloak esxistente...
+- **Autenticación (seguridad):** portal como cliente OIDC del Keycloak existente, que federa Active Directory. El portal solo: registrar cliente, redirigir al login, validar el token y leer los roles de sus claims (CON-020). Keycloak corre dentro de la red corporativa y queda fuera del proyecto (CON-021). Cliente ya registrado con credenciales en poder del equipo (CON-002): la autenticación puede probarse desde el primer día.
+- **Autorización (seguridad):** dos niveles por pertenencia a grupos de AD (CON-026): grupo HR gestiona noticias, categorías y fichajes de RRHH; el resto es Empleado (lectura de directorio y noticias, sus propios fichajes). No hay matriz de roles, ni pantalla de permisos, ni regla por categoría.
+- **Auditoría (NFR-003):** trazabilidad obligatoria de quién publica, edita y despublica noticias y quién cambia la categoría de un trabajador (en todos los casos: autor + marca de tiempo), y de cada fichaje que RRHH corrige o inserta (quién, cuándo, valor anterior, motivo en texto libre — solo en la corrección/insertado de fichaje se guarda valor anterior y motivo). **La lista es cerrada y es la del stakeholder: destacar una noticia o quitarle el destacado NO se audita** — decisión del stakeholder registrada en la revisión LCO: «No vamos a auditar destacar una noticia o quitarle el destacado». La derivación que la Especificación añadía por su cuenta en la iteración anterior fue declinada; no queda pendiente. Los campos del empleado vienen de AD en solo lectura: no hay nada que auditar ahí (NFR-003). La auditoría se escribe para cumplimiento y se lee directamente de la base de datos: sin pantalla de consulta en el portal (fuera de alcance). Sin régimen de cumplimiento externo ni periodo de retención exigido.
+
+```plantuml
+@startuml
+title Alcance de auditoría — lista cerrada del stakeholder (NFR-003)
+skinparam shadowing false
+start
+:RRHH ejecuta una operación de escritura sobre noticias, categoría o fichajes;
+switch (Operación)
+case (Publicar / Editar / Despublicar noticia)
+  :Audita autor + marca de tiempo (NFR-003);
+case (Destacar o quitar el destacado)
+  #F8CECC:NO se audita — decisión del stakeholder;
+  note right
+    «No vamos a auditar destacar
+    una noticia o quitarle el destacado»
+  end note
+case (Asignar categoría del trabajador)
+  :Audita autor + marca de tiempo (NFR-003);
+case (Corregir o insertar fichaje)
+  :Audita quién, cuándo, valor anterior y motivo (CON-008);
+endswitch
+:Escribe el rastro en la base de datos;
+:Se lee directamente de la base — sin pantalla de auditoría en el portal (NFR-003);
+stop
+@enduml
+```
+
+- **Integridad del fichaje (FR-013):** el servidor acepta la marca de tiempo que envía el cliente — la hora de la pulsación, no la de recepción — y rechaza duplicados por clave de idempotencia; una acción, una cola, una entidad, sin reconciliación ni resolución de conflictos. El reintento (localStorage + POST hasta 5 minutos) vive en UC-001; el directorio y las noticias necesitan red y muestran un mensaje de «sin conexión», sin copia local.
+- **Integridad del rastro de noticias:** despublicar oculta y nunca borra (FR-009); la edición de una noticia se audita exactamente igual que la publicación original (FR-008, NFR-003). Destacar sigue en alcance como función (FR-010, CON-009): lo que queda fuera del alcance de auditoría es únicamente su rastro (decisión del stakeholder en NFR-003, arriba).
+- **Reglas de negocio fijadas:** las categorías de trabajador son una lista cerrada de cuatro valores, no configurables (CON-010); la categoría no manda en el acceso (CON-011); el EmployeeId de la exportación es el sAMAccountName (CON-004); sin filas por días sin fichaje (CON-007); ningún fichaje cruza la medianoche (CON-007); el original de un fichaje corregido no se sobrescribe ni se borra (CON-008).
 ## Usability
 
 - **Diseño visual obligatorio:** el diseño a medida de `docs/inputs/employee-portal-design.html` tiene autoridad sobre la capa visual y estructural de la UI — el portal DEBE implementarlo tal cual (CON-030). No hay decisiones de UI que validar: el diseño llegó.
