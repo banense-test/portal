@@ -390,3 +390,36 @@ end note
 
 Las pantallas derivadas 1, 2 y 4 quedan sancionadas por el stakeholder tal como están modeladas: (1) y (2) son el comportamiento exigible de FR-013, (3) es la ventana temporal que AC-005 verifica y ACL-003 la realiza, y (4) es el único punto en que CON-008 exige capturar valor anterior y motivo — sin una vista de captura, RRHH no puede ejecutar UC-005. Las condiciones de las bifurcaciones del storyboard son interrogaciones simples; el rastro identificativo (FR-NNN, CON-NNN, NFR-NNN) vive en las acciones, y las notificaciones de las condiciones en las notas de diagrama.
 
+### Patrones de UI
+
+Ocho patrones observables, cada uno extraído del documento CON-030 o de una decisión del stakeholder ya registrada, todos citados con su requisito declarado para que cada rol actúe sobre lo mismo:
+
+1. **Un estado — un botón.** El widget de fichaje muestra un único botón conmutante: «Clock In» en `--accent--` con la jornada cerrada, «Clock Out» en `--danger--` con la jornada abierta (CON-030). El usuario no elige entrada o salida: FR-001.
+2. **Confirmación con la hora pulsada.** Toda confirmación de fichaje muestra la hora exacta de la pulsación, nunca la de recepción (FR-013, AC-005 — el literal del widget: «Clock-in recorded today at 08:02», CON-030). Cuando el POST aterriza dentro de la ventana de reintento, la confirmación es la misma con esa hora.
+3. **Estados de red explícitos, sin copia local.** Las dos pantallas derivadas de pérdida de red sancionadas (News sin conexión, Directory sin conexión) muestran el mensaje y nada se copia a local (FR-013); el reintento del POST queda en la página de fichaje sola (ACL-003, CON-018). Las pantallas derivadas 1 y 2 quedan sancionadas por el stakeholder: son el comportamiento exigible de FR-013.
+4. **Guard de rol por entrada de menú.** Las acciones de gestión existen como entradas del menú RRHH del diseño (Publish news, Clocking report, asignación de categoría desde la pantalla del directorio CON-030); cada transición lleva la guarda «grupo HR de AD» (CON-026). Sin matriz de roles, sin pantalla de permisos (CON-026).
+5. **Invariante visible.** La destacada aparece solo en el banner (CON-030); si RRHH la quita, el banner desaparece y nada asciende a su lugar (CON-009, FR-010) — la invariante se lee en la pantalla y la impone el servidor.
+6. **Solo lectura con guion.** En el directorio, los huecos de AD y la ausencia de categoría se muestran como «—», sin valor por defecto inventado (CON-011, CON-013, R001); los seis campos de AD no llevan formulario de edición (CON-001, CON-012).
+7. **Una pantalla — un ciclo.** Publish news sostiene publicar, editar reabriendo el formulario, despublicar y destacar/quitar destacado (UC-007..UC-010); la corrección de fichaje abre su foco desde Clocking report (transición CREP→CFORM del mapa). El rastro de auditoría y su lectura por base de datos nunca aparecen en pantalla (NFR-003: la auditoría se lee directamente de la base — construirla está fuera de alcance).
+8. **Terminología declarada.** Las etiquetas de los elementos del canvas son las del diseño y las reglas: Clock In, Clock Out, Featured, Worker category, Export CSV (HR), chips de categoría (All, General, HR, IT, Events), los cuatro valores de categoría (Full-time, Part-time, Contractor, Intern) y las columnas de la exportación (EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected). La prosa del proyecto es en español (CON-033) y los componentes de la interfaz de usuario se nombran así en el código y en la documentación técnica.
+
+La asignación de categoría (UC-012) y la corrección de fichaje (UC-005) viven dentro de las pantallas madre del diseño y del guard de RRHH: el diseño las coloca ahí (nota de implementación del archivo CON-030), y las cuatro pantallas derivadas figuran sancionadas tal como están modeladas (decisión del stakeholder — arriba y en el storyboard).
+
+```plantsalt
+@startsalt CorrectionFormView_Elements
+title Correction form (pantalla derivada 4) — campos y acciones sancionados, visual de CON-030
+{#
+"Correction — [Nombre] · [YYYY-MM-DD]" | [Close]
+--
+"Registered entry (read-only)" | "08:02"
+"Clock Out submitted (read-only)" | "17:30"
+"Previous value (read-only)" | "Clock In: 08:02 — Clock Out: (missing)"
+--
+"Reason (required — free text)" | [                     ]
+"                           " | [                     ]
+--
+[  Save correction  ] | [ Cancel ]
+}
+@endsalt
+```
+
