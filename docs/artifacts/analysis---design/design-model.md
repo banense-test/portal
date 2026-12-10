@@ -133,7 +133,6 @@ end note
 Los seis campos del directorio NO son entidades del portal: vienen de AD por LDAP a través de la interfaz de COMP-005 (CON-001, CON-012) — no hay nada que auditar ahí y ninguna copia local (R001 queda confinada a esa superficie). La auditoría del destacado no existe (NFR-003, decisión del stakeholder): no se modela campo ni operación para ella.
 
 ## Use-Case Realizations
-
 Pendiente de elaborar por el Designer en esta iteración (Elaboration It-1 en curso): realizaciones por secuencia de los casos de uso arquitectónicamente significativos (UC-001 con su flujo A1, UC-005, UC-011, UC-010).
 
 ## Design Packages and Classes
