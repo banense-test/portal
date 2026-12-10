@@ -1406,8 +1406,37 @@ stop
 
 Los dos diagramas validados por el System Analyst en la especificación de UC-008 (actividad con carriles `|Personal de RRHH|`/`|Portal|`) y el de alcance de auditoría de la Especificación Complementaria se conservan como insumos: este storyboard no los duplica, los extiende a los caminos de pantalla. El mapeo de la capa de presentación sobre la estructura de Componentes del Software Architecture Document (COMP-002..COMP-007) vive en Design Packages and Classes.
 ## Traceability
+Tabla de trazas del Design Model — una fila por elemento declarado en este artefacto, arista a arista con el grafo de trazas (medido: cero UNKNOWN). Las once filas ACL son la sección persistida del User-Interface Designer (realizaciones de pantalla); las filas CLS (núcleo y entidades), INT e intermedias del Designer.
+
+| Elemento | Traces From | Link Type | Traces To |
+|---|---|---|---|
+| ACL-001 HomeView | UC-001, UC-006 | Realizes | — |
+| ACL-002 ClockingWidgetController | UC-001 | Realizes | — |
+| ACL-003 ClockPageScript | UC-001 (FR-013, AC-005) | Realizes | — |
+| ACL-004 ClockingHistoryView | UC-002 | Realizes | — |
+| ACL-005 NewsListView | UC-006 | Realizes | — |
+| ACL-006 NewsAdminController | UC-007, UC-008, UC-009, UC-010 | Realizes | — |
+| ACL-007 DirectoryView | UC-011 | Realizes | — |
+| ACL-008 CategoryAssignController | UC-012 | Realizes | — |
+| ACL-009 ClockingReportController | UC-003, UC-004 | Realizes | — |
+| ACL-010 CorrectionFormView | UC-005 | Realizes | — |
+| ACL-011 OfflineNoticeView | UC-006, UC-011 (estado de pérdida de red, FR-013) | Realizes | — |
+| CLS-001 FichajesApiController | UC-001, UC-002, UC-003, UC-004, UC-005 | Realizes | — |
+| CLS-002 FichajeService | UC-001, UC-005 | Realizes | — |
+| CLS-003 ExpCsvService | UC-004 | Realizes | — |
+| CLS-007 DirectorioService | UC-011 | Realizes | — |
+| CLS-012 NewsService | UC-007, UC-008, UC-009, UC-010 | Realizes | — |
 | CLS-019 ClockingRecord (entidad) | CON-007, FR-013 | Refines | — |
 | CLS-020 CorrectionRecord (entidad) | CON-008, NFR-003 | Refines | — |
 | CLS-021 NewsArticle (entidad) | FR-009, CON-009 | Refines | — |
 | CLS-022 WorkerCategory (entidad) | CON-010, CON-012 | Refines | — |
 | CLS-023 AuditTrailEntry (entidad) | NFR-003 | Refines | — |
+| INT-001 IContextoIdentidad | CON-020, CON-026 | Derives | COMP-005 (DependsOn) |
+| INT-002 ILecturaLdapDirectorio | CON-001 | Derives | COMP-005 (DependsOn) |
+| INT-003 IEntradaRastro | NFR-003 | Derives | COMP-006 (DependsOn) |
+| INT-004 IServicioCategorias | formas de ADR-007 del SAD | DependsOn | COMP-007 |
+| INT-005 «API de Jornada» | formas de ADR-007 del SAD | DependsOn | COMP-002 |
+| INT-006 «API de Directorio» | formas de ADR-007 del SAD | DependsOn | COMP-004 |
+| INT-007 «API de Noticias» | formas de ADR-007 del SAD | DependsOn | COMP-003 |
+
+Custodia de trazas del Designer (Elaboration It-1): las once filas ACL del User-Interface Designer se conservan; todas sus aristas están registradas en el grafo (17 Realizes ACL→UC, 5 Realizes CLS→UC, 3 Derives CON/NFR→INT-001..003 y CON-001→INT-002, 5 Refines CON/NFR→entidades CLS-019..023, 5 DependsOn INT→COMP). Las entidades del dominio llevan la familia CLS del Designer (CLS-019..023): la banda ACL pertenece exclusivamente a las clases de interfaz de usuario de la sección del UID. Las dos marcas SUSPECT vigentes del grafo (R001→UC-004 y R001→UC-011, DependsOn) pertenecen al extremo cambiado por el System Analyst (especificación V3) y su custodia es del Project Manager sobre R001: ninguna toca un elemento de este artefacto. Las pantallas derivadas sancionadas por el stakeholder quedan registradas en Boundary Classes and Navigation Map y en Patrones de UI.
