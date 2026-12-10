@@ -1367,65 +1367,122 @@ Ninguna sobre artefactos propios ni ajenos. Los cinco artefactos con contenido d
 Esta lente vuelve a tener trabajo si una Petición de Cambio o una expansión de alcance introduce rediseño de proceso, exige validación de vocabulario de dominio, o deja sin resolver una decisión de negocio que hoy llega resuelta. En ese momento el veredicto §4 deja de sostenerse, Business Modeling pasa a activa y su ausencia se convierte en el defecto principal, con la exigencia del modelo de negocio completo: casos de uso de negocio, realizaciones con trabajadores y entidades, y anotaciones de reparto de automatización sobre cada trabajador. Mientras el ledger de Peticiones de Cambio no registre tal CR, la condición no se cumple.
 
 ### Management Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-**Los dos hallazgos de esta lente, cerrados en el ledger.** Ambos se verificaron contra la sección corregida del artefacto y, donde el hallazgo lo pedía, contra el grafo de trazas — no contra la afirmación de cierre del propietario.
+<!-- review: Inception I4 -->
 
-| Hallazgo | Verificación que sostiene el cierre | Evidencia |
-|---|---|---|
-| `Vision#F1` (gestión, Mayor) | El marcador `[ASSUMPTION]` desapareció y la decisión del stakeholder está escrita en dos secciones del artefacto; la frase «se mide al arrancar el proyecto» no figura en ninguna línea, y ninguna otra línea sitúa la captura dentro del proyecto | Problem Statement y Assumptions and Dependencies abren con la medición fuera del proyecto, una vez entregado, como verificación retrospectiva; BG-001 sigue declarado |
-| `Risk List#F1` (gestión, Mayor) | El tratamiento de R004 se reescribió sobre la decisión; la puntuación se recalculó y el propietario se transfirió; no queda la planificación de Transición ni el Project Manager como ejecutor, ni un segundo punto de captura | Risk Mitigation and Contingency, R004: «Ninguna dentro del proyecto»; Risk Register: R004 transferida a STK-001, P3×I2=6 |
-
-**Los siete hallazgos heredados de la convocatoria anterior, reconciliados.** Se verificaron en el artefacto, no en el registro de cierre: los cinco de la lente técnica y los dos de esta lente están corregidos y cerrados por la lente que los emitió.
+Ningún hallazgo emitido por esta lente tenía resolución nula al abrir esta convocatoria: los dos Mayores que esta lente emitió en convocatorias anteriores fueron cerrados por ella misma al verificar el artefacto corregido. Esta convocatoria no tuvo por tanto cierre propio que materializar, y su trabajo fue medir de nuevo en lugar de comprobar que la lista estuviera tachada.
 
 ```plantuml
-@startuml MRLCO3_ClosureOrder
-title Cierre de los siete hallazgos heredados y verificacion de esta lente - orden consolidado de REV-02
+@startuml MRLCO4_ClosureAndActions
+title Cierres verificados por la lente de gestion y acciones que deja abiertas
 skinparam shadowing false
-skinparam activityDiamondBackgroundColor #FFF2CC
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
 
-|#MediumSpringGreen|System Analyst|
-start
-:Cerrar Vision F1 tecnica y Vision F1 de gestion en el mismo turno (G1);
-|#LightBlue|Project Manager|
-:Cerrar Iteration Plan F2, Risk List F1 de gestion y Risk List F1 tecnica (G2);
-|#LightGreen|Test Manager|
-:Cerrar Test Evaluation Summary F3 (G3);
-|#MediumSpringGreen|System Analyst|
-:Cerrar Software Architecture Document F3 contra la Vista Logica corregida (G4, tras G1);
-|#LightYellow|Management Reviewer|
-:Verificar los siete contra la seccion del artefacto, no contra el registro de cierre;
-note right
-  La precedencia G1 antes de G4 existe porque el custodio de trazas
-  cuenta sobre la columna de volatilidad que la Vision cita: revisar
-  las aristas antes de esa correccion habria sellado una cobertura
-  medida contra un valor viejo.
+package "CERRADO por esta lente - ledger propio a cero" #D5E8D4 {
+  class "Vision#F1 de gestion" as C1 {
+    severidad : Mayor ; criterio : consumed-defect
+    verificado en : Problem Statement y Assumptions
+    decision escrita en dos secciones
+    marcador de supuesto : ausente
+    estado : Resolved
+  }
+  class "Risk List#F1 de gestion" as C2 {
+    severidad : Mayor ; criterio : consumed-defect
+    verificado en : Risk Mitigation y Risk Register
+    captura dentro del proyecto : ninguna
+    propietario : STK-001
+    estado : Resolved
+  }
+}
+
+package "Abierto al cerrar esta convocatoria - 3 Menores, 3 propietarios" #FFF2CC {
+  class "Risk List#F2" as N1 {
+    lente : gestion ; severidad : Menor
+    defecto : cita al Plan de Pruebas en R003
+    propietario : Project Manager
+    retiene el hito : no
+  }
+  class "Test Evaluation Summary#F5" as N2 {
+    lente : tecnica ; severidad : Menor
+    defecto : clausula de estado presente
+    propietario : Test Manager
+    retiene el hito : no
+  }
+  class "Development Case#F2" as N3 {
+    lente : tecnica ; severidad : Menor
+    defecto : fundamento del Glosario en CON-033
+    propietario : Process Engineer
+    retiene el hito : no
+  }
+}
+
+package "Ajena a esta lente - no se re-emite" #EEEEEE {
+  class "Los tres defectos de REV-03" as X1 {
+    Software Architecture Document#F4 : cerrado
+    Software Architecture Document#F5 : cerrado
+    Test Evaluation Summary#F4 : cerrado
+    emisor : lente tecnica
+    esta lente : solo verifica su efecto
+  }
+}
+
+C1 -[hidden]- C2
+N1 -[hidden]- N2
+N2 -[hidden]- N3
+N3 -[hidden]- X1
+
+note bottom of C1
+  Un cierre se sostiene en la lectura del artefacto
+  corregido, nunca en la afirmacion de cierre de su
+  propietario ni en el paso de la iteracion.
 end note
-if (los siete estan corregidos?) then (si)
-  :Resolver los dos hallazgos de esta lente en el ledger;
-  :Adjudicar los ocho criterios de salida del hito;
-else (no)
-  :Re-registrar el defecto bajo su findingKey, sin duplicarlo;
-  note right
-    La verificacion fue contra la seccion corregida y contra el grafo,
-    no contra la afirmacion del propietario.
-  end note
-endif
-stop
-
+note bottom of N1
+  Los tres Menores comparten forma: una cita que
+  apunta a un hecho que envejecio o a un artefacto
+  que el proyecto no produce. Ninguno tiene consumidor.
+end note
 @enduml
 ```
 
-**Acciones que esta lente ordena para la siguiente pasada.** Ninguna sobre artefactos propios: esta lente no deja defecto abierto. Las dos condiciones de la puerta tienen propietario y no dependen de una decisión del stakeholder.
+#### Cierres verificados de esta lente
 
-| Orden | Acción | Propietario | Cierra |
+| Hallazgo | Criterio | Cómo se verificó el cierre | Resultado |
 |---|---|---|---|
-| 1 | Publicar en la tabla Traceability del SAD la arista que falta para NFR-002, con NFR-002 en `Traces From` del componente que la soporta y `Derives` como tipo de enlace, y registrarla en el grafo para que el árbol la imprima | System Analyst (custodio de trazas) | `Software Architecture Document#F4` — LCO-2 |
-| 2 | Reescribir el párrafo de señales SCM del Test Evaluation Summary sobre el estado medido: el tracker contiene la Issue #2 cerrada con `cr:complete` y ninguna abierta, y la build vigente es la del run 48513561171 sobre el commit `9b0d4c9f`; retirar los dos números de run superados | Test Manager | `Test Evaluation Summary#F4` — LCO-8 |
-| 3 | Llevar la prosa de Architectural Representation al estado vigente, sin fechar la versión del documento en la prosa | Software Architect | `Software Architecture Document#F5` (Menor) |
-| 4 | Convocar la cuarta convocatoria de la puerta LCO sobre los artefactos corregidos | Review Coordinator | Cierre de la fase |
+| `Vision#F1` (gestión, Mayor) | `consumed-defect` | La decisión del stakeholder sobre la línea base de BG-001 está escrita en Problem Statement y en Assumptions and Dependencies, en los mismos términos; ningún marcador `[ASSUMPTION]` sobrevive y la frase que situaba la captura en el proyecto no figura en ninguna línea | Resolved |
+| `Risk List#F1` (gestión, Mayor) | `consumed-defect` | La mitigación de R004 declara «Ninguna dentro del proyecto», R004 figura transferida a STK-001 con P3×I2=6, no queda planificación de Transición ni el Project Manager como ejecutor, y la arista R004 → BG-001 se mantiene | Resolved |
 
-**Lo que esta lente no ordena y no puede ordenar.** No ordena reabrir el alcance ni los objetivos: el stakeholder los confirmó en esta convocatoria, como en las dos anteriores. No ordena corregir el Iteration Plan por no nombrar los hallazgos de esta iteración — llegan al plan en el punto de evaluación posterior, por diseño del proceso. No ordena producir el Iteration Assessment, que se escribe después de esta revisión. No ordena ningún trabajo para Keycloak ni para Active Directory, que están fuera de este proyecto. No fija fecha, duración ni presupuesto para la siguiente pasada.
+Los dos se cerraron contra la sección corregida del artefacto, no contra el registro de cierre del propietario. `Risk List#F1` lleva dos ocurrencias: se re-registró una vez bajo su misma clave mientras el defecto persistía y se cerró cuando dejó de existir.
+
+#### Acciones abiertas al cerrar esta convocatoria
+
+| Hallazgo | Lente emisora | Propietario | Acción ordenada | Retiene el hito |
+|---|---|---|---|---|
+| `Risk List#F2` (Menor, `contained-defect`) | Gestión | Project Manager | Sustituir en la mitigación de R003 la cita al Plan de Pruebas por los insumos de prueba de Elaboration del Test Evaluation Summary, que ya nombran el escenario, y retirar toda referencia a un artefacto que la selección del proyecto excluye en todas las fases | No |
+| `Test Evaluation Summary#F5` (Menor, `contained-defect`) | Técnica | Test Manager | Sustituir la cláusula «la build vigente es …» por una medición fechada o por el hecho estable que la sección necesita, y hacer lo mismo con la fila del tracker | No |
+| `Development Case#F2` (Menor, `contained-defect`) | Técnica | Process Engineer | Apoyar el veredicto del Glosario en su condición real —el dominio no usa vocabulario especializado— y retirar la atribución a CON-033 | No |
+
+Ninguna de las tres exige una decisión del stakeholder, ninguna amplía, recorta ni aplaza alcance declarado, y ninguna abre Petición de Cambio: son correcciones de contenido que su propietario ya posee. Los tres comparten forma — una cita que apunta a un hecho que envejeció o a un artefacto que el proyecto no produce — y ninguno tiene consumidor: ningún rol construye sobre la parte errónea y ningún criterio de salida depende de ella. Por eso son Menores por el criterio y no por indulgencia, y por eso no retienen la puerta.
+
+#### Lo que esta lente no ordena y no puede ordenar
+
+- **No reabre el alcance ni los objetivos.** El stakeholder los confirmó en esta convocatoria como en las tres anteriores.
+- **No ordena corregir el Iteration Plan** por no nombrar los hallazgos de esta iteración: llegan al plan en el punto de evaluación posterior, por diseño del proceso.
+- **No ordena producir el Iteration Assessment**: se escribe después de esta revisión.
+- **No ordena trabajo para Keycloak ni para Active Directory**: están fuera de este proyecto por CON-020, CON-021 y CON-032.
+- **No fija fecha, duración ni presupuesto** para Elaboration. CON-023 declara que no hay tope y que el equipo no debe fijarlo; el gasto medido de Inception se pronostica, no se convierte en caja.
+- **No re-emite ni cierra los hallazgos de las otras lentes.** Los tres Menores citados arriba pertenecen a sus emisores; esta lente solo declara su efecto sobre los criterios de salida.
+
+#### Condiciones que esta lente verificará en el hito LCA
+
+| Condición | Qué se medirá | Por qué queda registrada ahora |
+|---|---|---|
+| Los tres Menores, corregidos en el siguiente turno de su propietario | La sección corregida de cada artefacto, no el registro de cierre | Un Menor que sobrevive a su turno deja de ser Menor cuando la fase que lo consume empieza a construir sobre él |
+| NFR-002 con arista vigente y sin redefinición de componentes que la rompa | El árbol de trazas, raíz NFR-002, repetido en la convocatoria | La arista se publicó en esta convocatoria; una re-partición de subsistemas en Elaboration puede dejarla sin extremo |
+| Riesgos con tendencia decreciente, no solo con estructura correcta | Las bandas de R001, R002, R003 y R005 contra las de esta convocatoria | En Inception ningún riesgo puede bajar de banda porque no hay producto que retire su causa. En LCA sí hay prototipo y arquitectura ejecutable: una lista que no se mueve en LCA es una lista estática, y ésa es la señal que esta puerta perseguirá entonces |
+| Sin caja de tokens ni recorte de alcance contra una estimación | Iteration Plan de la fase, Risk List y Test Evaluation Summary | CON-023 no cambia de fase a fase |
+| AC-004 y BG-003 siguen fuera del ciclo de vida | El Iteration Plan de Elaboration y el Test Evaluation Summary | Es la decisión del stakeholder y ninguna fase la revisa por su cuenta |
 
 ### Review Coordinator lens
 <!-- review: Inception I3 -->
