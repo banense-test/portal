@@ -205,14 +205,12 @@ end note
 
 Reglas que el núcleo impone en el servidor (nunca convenciones de pantalla): la marca del cliente con idempotencia y el par único por empleado y día (FR-013, CON-007) y el original conservado (CON-008) en COMP-002; la invariante CON-009 y el no-borrado de FR-009 en COMP-003; la lista cerrada de categorías y la tabla de dos columnas (CON-010, CON-012) en COMP-007; la pureza de solo lectura (CON-001) con los huecos en blanco (CON-011) en COMP-004. El alcance de la auditoría es la lista cerrada del stakeholder en NFR-003: destacar y quitar el destacado NO se auditan — decisión registrada en la revisión LCO (corrige el arrastre de Supplementary Specification#F1 sobre este artefacto).
 ## Process View
+Esbozo de Inception — se completa en Elaboration con los diagramas de secuencia y de actividad de concurrencia. Declaraciones candidatas, re-emitidas sobre la partición por eje de cambio (SAD#F1) y con las invariantes concurrentes re-afirmadas tras el refuerzo:
 
-Esbozo de Inception — se completa en Elaboration con los diagramas de secuencia y de actividad de concurrencia. Declaraciones candidatas:
-
-- Un único proceso de ejecución .NET sirve todo el portal: no hay procesas concurrentes entre subsistemas, solo solicitudes concurrentes del mismo pool de navegadores (pico de cambios de jornada, 200 usuarios).
+- Un único proceso de ejecución .NET sirve todo el portal: no hay procesos concurrentes entre subsistemas, solo solicitudes concurrentes del mismo pool de navegadores (pico de cambios de jornada, 200 usuarios). Los cuatro subsistemas y los dos mecanismos transversales (COMP-002..COMP-007) comparten el runtime único de ADR-001.
 - No hay trabajos programados ni actores de tiempo en el alcance: el modelo de casos de uso los excluye de forma explícita; la exportación CSV es bajo demanda de RRHH.
-- El único comportamiento asíncrono está en el navegador: el script del reintento del fichaje (FR-013) — un POST con estado en localStorage y una clave de idempotencia; nada que reconciliar del lado servidor.
-- Los invariantes concurrentes se imponen en el núcleo con transacciones y unicidad: la clave de idempotencia es única (rechazo de duplicados, FR-013), la invariante de destacada se impone en la actualización (CON-009), la auditoría se escribe en la misma transacción de la operación (NFR-003).
-
+- La única ejecución de fondo declarada es puramente de cliente: el script del reintento del fichaje (FR-013) — un POST con estado en localStorage, sin framework de cliente ni service worker (CON-018); nada que reconciliar del lado servidor.
+- Los invariantes concurrentes se imponen en el núcleo con transacciones y unicidad: la clave de idempotencia es única (rechazo de duplicados, FR-013), la invariante de destacada se impone en la transacción (CON-009), la auditoría se escribe en la misma transacción de la operación con el alcance de la lista cerrada de NFR-003 (destacar y quitar el destacado no generan rastro — decisión del stakeholder en la revisión LCO).
 ## Deployment View
 ```plantuml
 @startuml Portal_SAD_Deploy_Inception_IT2
