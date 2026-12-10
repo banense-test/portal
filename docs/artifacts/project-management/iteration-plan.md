@@ -234,7 +234,6 @@ La iteración analiza la totalidad del alcance declarado — el conjunto selecci
 
 Los detalles de Inception fijan la frontera: UC-001 y UC-009 son los dos CU arquitectónicamente significativos; los 10 restantes reciben detalle en Elaboration (E1). El mapeo de la implementación por iteración de Construction está en la hoja de ruta gruesa.
 ## Evaluation Criteria
-
 ### Cobertura de los criterios de aceptación declarados (AC-001..AC-005)
 
 | AC | Evidencia que lo cierra | Producción iterativa |
@@ -242,10 +241,10 @@ Los detalles de Inception fijan la frontera: UC-001 y UC-009 son los dos CU arqu
 | AC-001 | Un empleado ficha entrada y salida sin ayuda ni de RRHH ni del equipo — demostración del sistema desplegado | Construction C1 (ejecutable + Test) y Transition T1 (verificación final) |
 | AC-002 | Un Administrador de RRHH publica una noticia sin asistencia técnica — demostración en el sistema desplegado | Construction C2 (ejecutable + Test) y Transition T1 |
 | AC-003 | Cualquier empleado encuentra teléfono o email de un compañero en menos de 10 s — medición en el sistema desplegado | Construction C3 (rendimiento + Test) y Transition T1 |
-| AC-004 | El 80 % de los empleados completa al menos un fichaje sin formación — **no es compuerta de ningún hito del proyecto**: resultado de negocio posterior al proyecto, medido por STK-002 (Miguel Torres) con el equipo de Infraestructura, fuera del proyecto; el hito PR se cierra sin esperar la ventana de 3 meses (decisión del stakeholder, incorporada en It-2 — corrección de `Iteration Plan#F1`, lente de gestión) | Fuera del ciclo de vida — ventana posterior a la entrega (CON-028); se registra en la revisión del hito PR como seguimiento de negocio |
+| AC-004 | El 80 % de los empleados completa al menos un fichaje sin formación — **no es compuerta de ningún hito del proyecto**: resultado de negocio posterior al proyecto, medido por STK-002 (Miguel Torres) con el equipo de Infraestructura, fuera del proyecto; el hito PR se cierra sin esperar la ventana de 3 meses (decisión del stakeholder en la primera convocatoria) | Fuera del ciclo de vida — ventana posterior a la entrega (CON-028); se registra en la revisión del hito PR como seguimiento de negocio |
 | AC-005 | Un fichaje con la red caída hasta 5 min no se pierde, con la hora exacta de la pulsación y sin duplicados — Test de integración del flujo A1 contra navegador real (R003) | Elaboration E1/E2 (si el PoC dispara, primer banco de ensayo del mecanismo) y Construction C1 (cobertura de Test); verificación final en Transition T1 |
 
-BG-003 comparte el destino de AC-004 (medición por STK-002 fuera del proyecto); BG-001 (menor, transferido a STK-001 — R004) y BG-002 (criterio operable dentro de Construction) conservan su lugar en el Vision, no en este plan.
+BG-003 comparte el destino de AC-004 (medición por STK-002 fuera del proyecto). BG-001: su comprobación es verificación retrospectiva del stakeholder, fuera de este proyecto y una vez entregado (decisión en la segunda convocatoria; el riesgo es R004, transferida a STK-001) — ninguna etapa del ciclo de vida la alberga. BG-002 (criterio operable dentro de Construction) conserva su lugar en el Vision, no en este plan.
 
 ### Criterios de salida propios de Inception It-2
 
@@ -257,3 +256,14 @@ BG-003 comparte el destino de AC-004 (medición por STK-002 fuera del proyecto);
 6. Los cuatro menores (SAD #F2, TES #F2, DC #F1, PLAN F2) corregidos en los puntos que sus hallazgos nombran.
 7. Los 8 criterios LCO de la revisión quedan MET en la segunda convocatoria: los tres NO MET de It-1 (LCO-6, LCO-7, LCO-8) y los dos PARCIAL (LCO-4, LCO-5) — el Review Record REV-02 lo registra.
 8. El Project Manager registra el Plan de It-2 y la Lista de Riesgos como insumo de la evaluación de cierre It-2, con el gasto de agente medido (tokens + tiempo) y los días de cola humanos de la segunda convocatoria, cada reloj aparte (CON-023).
+
+### Criterios de salida propios de Inception It-3
+
+1. Los 7 hallazgos del ledger REV-02 quedan corregidos en artefactos, cada uno por su propietario y en el orden consolidado del Review Coordinator — G1 (Vision) cierra antes de G4 (custodia de trazas); los tres grupos independientes se ejecutan en el mismo ciclo.
+2. Los hallazgos en artefactos del Project Manager quedan corregidos en este mismo turno: `Iteration Plan#F2` (tabla de CU sin valor de volatilidad propio — solo tratamiento, remitiendo a la columna única del Use-Case Model; frase de la sección corregida para describir lo que la tabla hace) y los dos `Risk List#F1` (R004 reescrito sobre la decisión del stakeholder: sin captura dentro del proyecto, sin etapa de Transición, sin Project Manager como ejecutor, magnitud Moderada P3×I2=6 transferida a STK-001; Document Control a It-3 y nodo del diagrama sin iteración en el título).
+3. El cambio de significado de R004 declarado en el grafo de trazas; su única arista (R004 → BG-001) verificada limpia contra el árbol; las siete aristas `DependsOn` del registro revisadas y sin SUSPECT.
+4. La Visión publica sus dos correcciones (G1) antes de la revisión de las ocho aristas `Realizes` (G4) — el custodio de trazas confirma cobertura contando sobre los casos de uso que la columna de volatilidad nombra contra una sola fuente.
+5. El Test Manager corrige las cuatro menciones del TES a «único CU en High» por los cuatro reales (UC-001, UC-004, UC-005, UC-011) y re-direcciona los insumos de prueba de Elaboration (G3).
+6. La tercera convocatoria de la puerta LCO reconcilia los 7 hallazgos uno a uno y se pronuncia sobre LCO-2, LCO-3 y LCO-8: el objetivo es que queden MET y sancione el cierre de la fase — si rehúsa, el remedio declarado es otra iteración (CON-032), nunca recorte de alcance ni aumento de paralelismo.
+7. El Project Manager registra el Plan de It-3 y la Lista de Riesgos como insumo de la evaluación de cierre, con el gasto de agente medido (tokens + tiempo) y los días de cola humanos de la tercera convocatoria, cada reloj aparte (CON-023).
+
