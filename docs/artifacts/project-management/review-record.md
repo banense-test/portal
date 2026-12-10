@@ -6,7 +6,7 @@
 |---|---|
 | Fase | Elaboration |
 | Iteración | 1 (Ciclo 1) |
-| Estado | Revisión de hito LCA en curso — lente técnica (Reviewer): 0 Críticos, 11 Mayores y 5 Menores abiertos en esta convocatoria; sanción retenida |
+| Estado | Revisión de hito LCA en curso — lente técnica (Reviewer): 0 Críticos, 11 Mayores y 6 Menores abiertos en esta convocatoria; sanción retenida; los tres pull requests abiertos con veredicto terminal |
 | Hito objetivo | Elaboration milestone (Lifecycle Architecture) — en curso, no alcanzado |
 | Idioma | Español (CON-033), identificadores y valores declarados no se traducen |
 
