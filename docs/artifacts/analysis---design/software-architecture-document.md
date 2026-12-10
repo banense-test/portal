@@ -378,37 +378,83 @@ Lectura de la Vista: el portal despliega en el nodo Windows A del parque interno
 
 [OMITTED: Deployment Model — trigger no disparado: la topología es un nodo de aplicación + un nodo de base de datos + un nodo de identidad ajeno al proyecto, sin escenarios multi-entorno no triviales; la Vista de Despliegue de este SAD la cubre de forma completa (re-evaluado en It-3, sigue sin dispararse)]
 ## Implementation View
-Repositorio único con el portal: una solución .NET 10 cuyo mapeo sigue la re-partición por eje de cambio (SAD#F1) — un proyecto por subsistema COMP-002 a COMP-007, con COMP-005 y COMP-006 como mecanismos transversales del mismo runtime (ADR-001: despliegue como un único artefacto; la estructura fina de paquetes la fija el Diseñador en Elaboration). Las pruebas corren contra los sustitutos declarados — emisor OIDC de prueba y directorio LDAP de prueba con entradas con el puesto o la extensión vacíos (CON-027). La build y los tests corren en la CI alojada del proveedor SCM (CON-022): nunca despliega, nunca guarda datos o credenciales de producción.
+Repositorio único, medido en el árbol real del repo (45 entradas, rama default): una solución `Portal.sln` — auto-sincronizada antes de build, la CI la cubre entera — con un **host desplegable** `src/Portal` (Program.cs + Pages/, Razor Pages — CON-003) más una biblioteca por subsistema y por mecanismo, y las pruebas en `tests/Portal.Tests`. La estructura fina de paquetes el Designer la fija en el Design Model; la vista fija el mapeo runtime y sus invariantes: ninguna referencia de clase cruzada entre bibliotecas de subsistemas — solo por interfaz (REST del portal CON-017, contexto de identidad, entrada uniforme del rastro, lectura LDAP) — y el host consume por interfaz. El diseño obligatorio (CON-030) vive en el repo en `docs/inputs/employee-portal-design.html` y es autoridad sobre la capa visual: la arquitectura lo preserva sin decidir UI.
 
 ```plantuml
-@startuml Portal_SAD_Implementation
-title Vista de Implementación — repositorio único, un proyecto por subsistema
+@startuml Portal_SAD_ImplementationView
+title Vista de Implementación — solución .NET 10 medida en el repositorio: host desplegable + biblioteca por subsistema
 skinparam shadowing false
 left to right direction
+skinparam componentStyle rectangle
 
-folder "Repositorio SCM — branch main (CON-022)" as REPO {
+folder "Repositorio SCM — rama main (CON-022)" as REPO {
+  file "Portal.sln\n(auto-sincronizada antes de build)" as SLN
   folder "src/" as SRC {
-    artifact "Portal.Web (Razor Pages)\nCapa de Presentación: pantallas 12 UC\n+ script de fichaje (FR-013)" as WEB
-    artifact "Portal.Jornada (COMP-002)\nRegistro de Jornada" as JOR
-    artifact "Portal.Noticias (COMP-003)\nCiclo de Vida de Noticias" as NOT
-    artifact "Portal.Directorio (COMP-004)\nLectura de Directorio — solo lectura" as DIR
-    artifact "Portal.Categorias (COMP-007)\nCategoría del Trabajador" as CAT
-    artifact "Portal.Identidad (COMP-005)\nmecanismo transversal" as IDE
-    artifact "Portal.Auditoria (COMP-006)\nmecanismo transversal" as AUD
+    component "src/Portal — HOST Razor Pages\nProgram.cs + Pages/ (pantallas de los 12 UC)\n+ wwwroot: script de fichaje ACL-003 (FR-013)\n<<desplegable único — ADR-001>>" as HOST
+    artifact "Portal.Jornada\nCOMP-002" as JOR
+    artifact "Portal.Noticias\nCOMP-003" as NOT
+    artifact "Portal.Directorio\nCOMP-004 — solo lectura" as DIR
+    artifact "Portal.Categorias\nCOMP-007" as CAT
+    artifact "Portal.Identidad\nCOMP-005 — mecanismo" as IDE
+    artifact "Portal.Auditoria\nCOMP-006 — mecanismo" as AUD
   }
   folder "tests/" as TESTS {
-    artifact "Pruebas contra sustitutos OIDC\ny LDAP (CON-027)" as TST
+    artifact "Portal.Tests\n+ sustitutos OIDC y LDAP (CON-027)" as TST
   }
-  file "docs/CONTRIBUTING.md\ncontrato de ramas y convenciones (config-as-code)" as CONTRIB
+  folder "docs/" as DOCS {
+    file "inputs/employee-portal-design.html\nCON-030 — autoridad visual" as DESIGN
+    file "CONTRIBUTING.md\ncontrato de ramas y convenciones" as CONTRIB
+  }
+  file ".github/workflows/ci.yml\nbuild + tests en la CI alojada;\nnunca despliega, nunca guarda\ndatos ni credenciales de producción (CON-022)" as CIYML
 }
 
-cloud "CI del proveedor SCM (CON-022)" as CI
-CI --> REPO : build + tests
-CI ..> CONTRIB : nunca despliega,\nnunca guarda datos o credenciales de producción
+HOST ..> JOR : REST del portal (CON-017)
+HOST ..> NOT : REST del portal
+HOST ..> DIR : REST del portal
+HOST ..> CAT : REST del portal
+JOR ..> IDE : contexto de identidad
+JOR ..> AUD : rastro en la misma transacción
+JOR ..> CAT : WorkerCategory (CON-006, CON-011)
+NOT ..> IDE : contexto de identidad
+NOT ..> AUD : rastro (NFR-003)
+DIR ..> IDE : contexto + lectura LDAP (CON-012)
+DIR ..> AUD : rastro de cambio de categoría
+DIR ..> CAT : columna de categoría y filtro (CON-011)
+CAT ..> IDE : contexto de identidad
+CAT ..> AUD : rastro de asignación (NFR-003)
+TST ..> IDE : pruebas contra sustitutos
+TST ..> JOR
+TST ..> NOT
+TST ..> DIR
+TST ..> CAT
+DESIGN ..> HOST : la capa visual la fija el diseño (CON-030)
+CIYML --> SLN : build + tests de toda la solución
+CIYML ..> CONTRIB : el contrato gobierna las ramas
+
+note bottom of HOST
+  Host único desplegable: compila como EL artefacto que
+  Infraestructura despliega en el nodo del portal (ADR-001,
+  CON-028). Las pantallas de los 12 UC viven como páginas
+  Razor aquí (CON-018); el único estado de cliente del portal
+  es el script de la página de fichaje (FR-013).
+end note
+
+note bottom of JOR
+  Ninguna referencia de clase cruzada entre bibliotecas de
+  subsistemas: solo por interfaz — igual que la Vista Lógica.
+  La estructura fina de paquetes la fija el Designer en el
+  Design Model.
+end note
+
+note bottom of TST
+  El equipo construye y prueba contra los sustitutos:
+  emisor OIDC de prueba y directorio LDAP de prueba con
+  entradas con el puesto o la extensión vacíos (CON-027).
+end note
 @enduml
 ```
 
-El mapeo runtime sigue la Vista Lógica: Portal.Web consume los contratos REST de los cuatro subsistemas; Portal.Identidad y Portal.Auditoría los sirven a todos; ninguna referencia de clase cruzada entre proyectos de subsistemas — solo por interfaz. Este esbozo se refina en Elaboration junto con los paquetes del Design Model.
+El mapeo runtime sigue la Vista Lógica: el host consume los contratos REST de los cuatro subsistemas; Portal.Identidad y Portal.Auditoría los sirven a todos. Los sustitutos OIDC y LDAP de CON-027 viven como piezas de prueba en `tests/Portal.Tests`. La build y los tests corren en la CI alojada del proveedor SCM (CON-022): nunca despliega, nunca guarda datos o credenciales de producción — despliega Infraestructura (CON-028). ADR-007 añade la separación de la marca del cliente (CON-015) en este mapeo: la conversión Europe/Madrid → UTC ocurre en el límite REST de cada biblioteca de subsistema, no en la presentación.
 ## Data View
 Cuatro familias de datos, todas en PostgreSQL 18 (CON-019), sin migración de datos (CON-029):
 
