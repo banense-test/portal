@@ -280,59 +280,220 @@ end note
 | Presencia de UML | Diagramas como evidencia primaria del modelo | Pass en el modelo de sistema; sin diagramas de negocio porque no hay modelo de negocio que dibujar |
 
 ### Management Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-Revisión de la puerta LCO con el lente de criterios de salida: la pregunta no es si los artefactos están acabados, sino si la línea base es **consumible por Elaboration** y si el proyecto merece el gasto de la siguiente fase. Revisados los nueve artefactos de la iteración en su integridad, con los cinco de los que dependen leídos antes de juzgar a sus consumidores, y el estado del repositorio y del tracker como evidencia en lugar de aceptar lo que los artefactos declaran.
-
-**Artefactos revisados (9):** Vision, Use-Case Model, Supplementary Specification, Software Architecture Document, Risk List, Iteration Plan, Iteration Assessment, Test Evaluation Summary, Development Case.
-
-**Criterio de la puerta**, aplicado en este orden:
-
-1. ¿El alcance y los objetivos declarados están modelados sin invención y sin derivación promovida en silencio?
-2. ¿Los riesgos están puntuados, aceptados por quien puede aceptarlos, y su tratamiento respeta el techo de alcance?
-3. ¿El plan es ejecutable, está libre de unidades que este proyecto no produce, y sus propios criterios de salida son verificables dentro del ciclo de vida?
-4. ¿La arquitectura candidata es factible y sostenible por las restricciones declaradas?
-5. ¿Los criterios de aceptación tienen un camino de verificación alcanzable antes de que el proyecto entregue la operación?
-6. ¿Existe el gobierno del cambio antes de que algo cambie?
+Segunda convocatoria de la puerta LCO. Once artefactos en alcance, ocho criterios de salida evaluados uno a uno. Cinco en MET, uno en PARCIAL y dos en NO MET: la línea base no se sanciona.
 
 ```plantuml
-@startuml MRLCO_ReviewSequence
-title Autoridad de la puerta LCO — secuencia de la revisión y de la sanción (Inception It-1)
+@startuml MRLCO2_Compliance
+title Matriz de cumplimiento de los criterios de salida del hito LCO — Inception It-2
 skinparam shadowing false
-skinparam sequenceMessageAlign left
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
 
-actor "Stakeholder\nSTK-001 (patrocinadora)" as STK
-participant "Reviewer\n(lente técnica)" as REV
-participant "Business Reviewer" as BR
-participant "Management Reviewer\n(PRA)" as MR
-participant "Review Coordinator" as RC
+package "MET — 5" #D5E8D4 {
+  class "LCO-1 Alcance y objetivos confirmados" as LCO1 {
+    estado : MET
+    evidencia : 13 FR refinan a UC-001..UC-012 en el arbol
+    evidencia : 11 exclusiones publicadas, BG-001..BG-003 declarados
+    evidencia : alcance y objetivos confirmados por el stakeholder en REV-02
+  }
+  class "LCO-4 Plan de fases ejecutable" as LCO4 {
+    estado : MET
+    evidencia : 8 iteraciones y 4 puertas, sin fecha ni duracion
+    evidencia : criterio de salida 6 cumplido por el ledger Change Request
+    cierra : Iteration Plan F1 tecnica (Resolved REV-02)
+  }
+  class "LCO-5 Arquitectura candidata factible" as LCO5 {
+    estado : MET
+    evidencia : Vista Logica sobre el eje de cambio, 4 subsistemas
+    evidencia : Vista de Despliegue de dos nodos confirmada por el stakeholder
+    evidencia : Keycloak y AD fuera del despliegue, dentro de la red (CON-021)
+    cierra : Software Architecture Document F1 (Resolved REV-02)
+  }
+  class "LCO-6 Criterios de aceptacion verificables" as LCO6 {
+    estado : MET
+    evidencia : AC-004/BG-003 fuera del ciclo, medidos por STK-002
+    evidencia : AC-001, AC-002, AC-003, AC-005 con evidencia por iteracion
+    cierra : Iteration Plan F1 gestion (Resolved REV-02)
+  }
+  class "LCO-7 Gobierno del cambio en pie" as LCO7 {
+    estado : MET
+    evidencia : Change Request publicado con el regimen de etiquetas cr:*
+    cierra : Iteration Plan F1 tecnica (Resolved REV-02)
+  }
+}
 
-REV -> MR : Review Record — 1 Crítico + 7 hallazgos, línea base no consumible
-BR -> MR : dictamen BR-OK-INACTIVE — sin hallazgos de negocio
-MR -> MR : evaluar los 8 criterios de salida LCO
-note right of MR
-  3 criterios NO MET
-  2 criterios PARCIAL
-  3 criterios MET
-  -> veredicto que se somete: NO-GO
+package "NO MET — 2" #F8CECC {
+  class "LCO-2 Frontera del alcance y trazabilidad" as LCO2 {
+    estado : NO MET
+    defecto : 8 aristas Realizes SUSPECT al cierre de la fase
+    defecto : el custodio de trazas no reviso la Vista Logica corregida
+    hallazgo : Software Architecture Document F3 (Mayor, otra lente)
+  }
+  class "LCO-8 Linea base sin Critico ni Mayor abierto" as LCO8 {
+    estado : NO MET
+    defecto : 4 Mayores abiertos sobre 3 artefactos al cierre
+    defecto : Vision F1, SAD F3, TES F3, Risk List F1
+    hallazgo : ninguno cerrado en esta convocatoria
+  }
+}
+
+package "PARCIAL — 1" #FFF2CC {
+  class "LCO-3 Riesgos puntuados y aceptados" as LCO3 {
+    estado : PARCIAL
+    evidencia : R001..R005 con P x I y banda correcta
+    evidencia : R001, R002, R005 anclados en CON-032
+    defecto : linea base de BG-001 sin punto de captura unico
+    hallazgo : Risk List F1 (Mayor, esta lente)
+  }
+}
+
+LCO2 -[hidden]- LCO8
+
+note bottom of LCO8
+  Veredicto de esta convocatoria: NO-GO. Un criterio no se
+  cumple por el estado de otro artefacto y otro solo en parte.
+  Tres de los cuatro Mayores son correcciones de cita contra
+  artefactos ya correctos; el cuarto es la revision del custodio
+  de trazas. Son trabajo de un turno, no un replanteo.
 end note
-MR -> STK : ¿acepta alcance y objetivos?\n(con los defectos abiertos por delante)
-STK --> MR : Yes — confirmación registrada
-MR -> STK : ¿sanciona avanzar más allá de LCO?\n(veredicto declarado: NO-GO)
-STK --> MR : No — sanción NEGADA
-MR -> STK : ¿cómo se verifica AC-004 / BG-003?
-STK --> MR : resultado de negocio posterior,\nmedido por STK-002 con Infraestructura
-MR -> MR : registrar la decisión en el artefacto\nque la dejó abierta
-MR -> RC : veredicto NO-GO + 5 condiciones de cierre
-RC -> RC : nueva iteración de Inception\n(CON-032: el remedio es otra iteración)
+note bottom of LCO3
+  La puntuacion de R004 como I2 no sobrevive a que la linea base
+  de BG-001 no tenga punto de captura: el stakeholder decidio en
+  REV-02 que se mide fuera del proyecto, y el registro sigue
+  programando la captura en Transicion.
+end note
 @enduml
 ```
 
-**Estado del repositorio y del tracker, leído en esta revisión:** build de la rama por defecto en `success` (run 48380359101 sobre `main`); cero pull requests abiertos; cero defectos en el tracker; los contratos de repositorio presentes. La cadena de integración funciona y el tracker arranca limpio — nada de eso sostiene la puerta, pero descarta la sospecha de línea base roja. **El artefacto Change Request no existe, ni como artefacto ni como entrada en el tracker:** es el criterio de salida 6 del propio plan y el fundamento del gobierno del cambio de todo el proyecto.
+#### Criterio por criterio
 
-Cada hallazgo previo vivo se evaluó una sola vez, en el paquete de su resultado: los ocho de la lente técnica y de negocio ya están emitidos sobre sus artefactos y esta lente no los duplica ni los rebaja. Lo que esta lente añade es el juicio de puerta que ninguna de las dos lentes puede emitir — la de negocio declara Business Modeling fuera de alcance y la técnica juzga artefacto a artefacto; la pregunta de si el conjunto habilita la siguiente fase es de esta lente.
+| Criterio | Estado | Evidencia que lo sostiene | Defecto |
+|---|---|---|---|
+| LCO-1 — Alcance y objetivos confirmados | MET | 13 FR refinan a UC-001..UC-012; 11 exclusiones publicadas; alcance y objetivos confirmados por el stakeholder en esta revisión (`Stakeholder confirmation: CONFIRMED`) | Ninguno |
+| LCO-2 — Frontera del alcance y trazabilidad | NO MET | El árbol de trazas recorre las tres familias sin elemento huérfano | Ocho aristas `Realizes` en SUSPECT al cierre (`Software Architecture Document#F3`) |
+| LCO-3 — Riesgos puntuados y aceptados | PARCIAL | Cinco riesgos con probabilidad, impacto y banda del producto; R001, R002 y R005 anclados en CON-032; R003 evita con etapa nombrada; R004 transferido | La línea base de BG-001 no tiene punto de captura único (`Risk List#F1`) |
+| LCO-4 — Plan de fases ejecutable | MET | Ocho iteraciones y cuatro puertas, sin fecha ni duración inventada; criterio de salida 6 materializado por el ledger Change Request | Ninguno — `Iteration Plan#F1` (técnica) cerrada |
+| LCO-5 — Arquitectura candidata factible | MET | Vista Lógica sobre el eje de cambio; Vista de Despliegue de dos nodos confirmada por el stakeholder; Keycloak y AD fuera del despliegue y dentro de la red (CON-021) | Ninguno — `Software Architecture Document#F1` cerrada |
+| LCO-6 — Criterios de aceptación verificables en el ciclo de vida | MET | AC-004 y BG-003 fuera del ciclo de vida, medidos por STK-002 con Infraestructura; AC-001, AC-002, AC-003 y AC-005 con evidencia por iteración | Ninguno — `Iteration Plan#F1` (gestión) cerrada |
+| LCO-7 — Gobierno del cambio en pie | MET | Change Request publicado con el régimen de etiquetas `cr:*` y el Issue del tracker como estado vivo | Ninguno |
+| LCO-8 — Línea base sin Crítico ni Mayor abierto | NO MET | — | Cuatro Mayores abiertos sobre tres artefactos al cierre |
+
+#### Ejes de salud evaluados
+
+```plantuml
+@startuml MRLCO2_HealthScorecard
+title Scorecard de salud del proyecto — cuatro ejes, puerta LCO Inception It-2
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "VERDE — Alcance" #D5E8D4 {
+  class "ScopeAxis" as SCOPE {
+    estado : VERDE
+    evidencia : 13 FR refinan a UC-001..UC-012
+    evidencia : 11 exclusiones publicadas, sin elemento no declarado
+    evidencia : alcance y objetivos confirmados por el stakeholder en REV-02
+    riesgo : ninguno
+  }
+}
+
+package "AMARILLO — Calendario" #FFF2CC {
+  class "ScheduleAxis" as SCHED {
+    estado : AMARILLO
+    evidencia : 8 iteraciones y 4 puertas, sin fecha ni duracion inventada
+    evidencia : REV-01 denegada abrio una segunda iteracion de Inception
+    causa : contingencia declarada de R005, no desvio de alcance
+    riesgo : R005 cola humana, registrada al ocurrir
+  }
+}
+
+package "SIN MEDICION — Coste" #EEEEEE {
+  class "CostAxis" as COST {
+    estado : SIN MEDICION
+    evidencia : CON-023 sin presupuesto ni tope declarado
+    evidencia : ninguna fase cerrada, ningun gasto por fase registrado
+    regla : tokens y tiempo transcurrido, los dos relojes aparte
+    riesgo : ninguno — no hay caja contra la que desviarse
+  }
+}
+
+package "ROJO — Calidad" #F8CECC {
+  class "QualityAxis" as QUAL {
+    estado : ROJO
+    evidencia : Vision F1 y Risk List F1 de esta lente sin corregir
+    evidencia : Software Architecture Document F3 y Test Evaluation
+    evidencia : Summary F3 sin corregir
+    defecto : LCO-2 y LCO-8 en NO MET, LCO-3 en PARCIAL
+    riesgo : ninguna correccion pendiente es de alcance,
+    riesgo : calendario ni presupuesto
+  }
+}
+
+SCOPE -[hidden]- SCHED
+SCHED -[hidden]- COST
+
+note bottom of QUAL
+  Un proyecto verde en tres ejes y rojo en uno NO es un proyecto
+  verde. El eje rojo es el que impide la sancion, y es tambien el
+  mas barato de cerrar: las cuatro correcciones son citas contra
+  artefactos ya correctos mas la revision del custodio de trazas.
+end note
+note bottom of SCHED
+  El calendario no tiene desvio porque no tiene compromiso de fecha:
+  las barras del plan marcan orden y frontera de fase, y la duracion
+  de los tramos no esta medida (CON-023).
+end note
+@enduml
+```
+
+#### Riesgos: estado y tratamiento
+
+```plantuml
+@startmindmap
+title Estado de los riesgos del proyecto en la puerta LCO — Inception It-2
+skinparam shadowing false
+
+* Riesgos vigentes\n5 riesgos, exposicion total 39
+** Significativa — aceptada por CON-032 #F8CECC
+*** R005 P4 x I3 = 12\nCola humana de validacion y revision de hito
+**** Estado: abierto, aceptado
+**** Evidencia medida: 0,49 dias en la primera convocatoria LCO
+**** Contingencia: otra iteracion — materializada en It-2
+*** R001 P3 x I3 = 9\nAtributos LDAP vacios en las 3 oficinas
+**** Estado: abierto, aceptado
+**** Tratamiento: PoC del directorio en Elaboration
+**** Tendencia: sin dato previo contra el que comparar
+** Moderada #FFF2CC
+*** R003 P2 x I4 = 8\nReintento del fichaje sin ensayo en navegador real
+**** Estado: abierto, EVITAR
+**** Etapa nombrada: PoC del flujo A1 en Elaboration
+**** Navegadores reales Chrome/Edge, red real cortada (CON-025)
+*** R002 P3 x I2 = 6\nAdopcion del fichaje digital
+**** Estado: abierto, aceptado
+**** Mitigacion: campana de STK-001, sin trabajo del equipo
+**** Verificacion: fuera del proyecto, ventana de BG-003
+** Menor #D5E8D4
+*** R004 P2 x I2 = 4\nLinea base de BG-001
+**** Estado: abierto, TRANSFERIDO a STK-001
+**** Decision del stakeholder en REV-02: medicion fuera
+**** del proyecto, una vez entregado, retrospectiva
+**** DEFECTO: el registro sigue programando la captura
+**** en Transicion, con el Project Manager como ejecutor
+** Sin abrir — causa cerrada por restriccion declarada
+*** Disponibilidad y configuracion de Keycloak y AD\nCON-032 las excluye — operador STK-003
+*** Duplicados por reintento concurrente\nla idempotencia de FR-013 es el mecanismo
+*** Perdida con la red caida mas de 5 minutos\nfuera de alcance: el empleado comunica a RRHH
+*** Huecos del directorio por atributo vacio\nconducta fijada por CON-011 — el riesgo es R001
+@endmindmap
+```
+
+**Lectura del retiro de riesgos.** Segundo registro, y sigue sin poder leerse una tendencia de retiro: ningún riesgo ha bajado de banda entre las dos convocatorias. Lo que esta puerta sí verifica es la calidad del tratamiento, y el tratamiento es correcto en cuatro de los cinco — R003 evita nombrando la etapa y el navegador real, R001 se acepta con la PoC del directorio como mitigación, R002 se acepta con la campaña de STK-001 fuera del equipo, R005 se acepta y su contingencia declarada («otra iteración») es exactamente lo que la sanción denegada de REV-01 materializó. El quinto, R004, queda desalineado de una decisión que el stakeholder tomó en esta revisión: el registro programa la captura de la línea base en Transición con el Project Manager como ejecutor, y el stakeholder decidió que la medición se hace fuera del proyecto, una vez entregado, como verificación retrospectiva. R004 es el único defecto de riesgo de esta puerta y no es de puntuación sino de tratamiento.
+
+**R005 es el riesgo que esta puerta confirma.** La sanción denegada es su contingencia declarada en acción, no un riesgo nuevo: dos convocatorias de la puerta LCO son dos colas humanas, y la primera está medida (0,49 días). Ninguna decisión nueva se requiere por ello.
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->
