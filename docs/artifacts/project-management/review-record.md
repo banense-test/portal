@@ -2014,85 +2014,54 @@ El siguiente turno de cada propietario, dentro de esta iteración de Elaboration
 
 ## Disposition
 ### Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-**Disposición de esta lente: APROBADO CON CAMBIOS.** Los tres defectos que la tercera convocatoria dejó abiertos están corregidos de verdad, verificados en el contenido y en el estado medido del proyecto: NFR-002 tiene arista y el árbol la imprime, el rótulo de versión del SAD desapareció de la prosa, y la evidencia SCM del Test Evaluation Summary se reescribió coincidiendo con el Change Request. Lo que impide un cierre limpio es un Menor nuevo del Test Evaluation Summary —su cláusula de estado presente envejece sola entre turnos— y un Menor del Development Case, el mismo modo de fallo ya corregido antes en ese documento: un veredicto acertado apoyado en una regla que no dice lo que se le atribuye. Ninguno de los dos retiene el hito.
+**Veredicto de la lente técnica: el hito Lifecycle Architecture no se sanciona en esta convocatoria. 0 Críticos, 11 Mayores, 6 Menores.**
 
-**Lo que esta lente aporta al veredicto del hito.** Cero Críticos, cero Mayores, dos Menores. Ningún defecto exige una decisión del stakeholder y por eso esta lente no emite `REQUIRES_USER_INPUT`: los dos se cierran con una frase en el artefacto de su propio propietario.
+No hay defecto Crítico: ninguno de los diecisiete hallazgos exige una decisión del stakeholder, ninguno abre una contradicción en lo declarado y ninguno pide aceptar un riesgo que solo él pueda aceptar. Las dos cuestiones que en Inception lo eran —la auditoría del destacado y la medición de AC-004— están cerradas por sus respuestas y ningún artefacto las reabre. Que no haya Críticos no levanta la sanción: la levanta cerrar los Mayores.
 
-```plantuml
-@startuml ReviewerLCO4_Disposicion
-title Disposicion de la lente tecnica - que verifique y que juzgo
-skinparam shadowing false
-skinparam classAttributeIconSize 0
-skinparam packageStyle rectangle
+**Veredicto por artefacto**
 
-package "Hallazgos que esta pasada verifica en el contenido" #D5E8D4 {
-  class "Software Architecture Document#F4" as C1 {
-    criterio : trace-gap
-    verificado : fila de COMP-002 y salida del arbol
-    extremo elegido : runtime del portal
-  }
-  class "Test Evaluation Summary#F4" as C2 {
-    criterio : consumed-defect
-    verificado : tracker y build medidos
-    cotejado con : Change Request
-  }
-  class "Software Architecture Document#F5" as C3 {
-    criterio : contained-defect
-    verificado : prosa sin cifra de version
-    dueno del campo : Document Control
-  }
-}
+| Artefacto | Lente técnica | Mayores | Menores |
+|---|---|---|---|
+| Software Architecture Document | No aprobado | 3 | 1 |
+| Design Model | No aprobado | 2 | 1 |
+| Use-Case Model | No aprobado | 1 | 1 |
+| Test Evaluation Summary | No aprobado | 2 | — |
+| Iteration Plan | No aprobado | 1 | — |
+| Risk List | No aprobado | 1 | — |
+| Development Case | No aprobado | 1 | — |
+| Supplementary Specification | Aprobado con Menores | — | 1 |
+| Test Case | Aprobado con Menores | — | 2 |
+| Change Request | Aprobado | — | — |
+| Vision | Aprobado | — | — |
 
-package "Lo que esta lente juzga de la puerta" #DAE8FC {
-  class "LCO-2 trazabilidad" as K2 {
-    veredicto : MET
-    base : las trece FR, los tres NFR y los doce UC
-  }
-  class "LCO-7 gobierno del cambio" as K7 {
-    veredicto : MET
-    base : ledger operativo con el regimen cr
-  }
-  class "LCO-8 baseline sin Mayores" as K8 {
-    veredicto : MET
-    base : ninguna lente deja defecto Mayor en el hito
-  }
-}
+**Lectura de los criterios de salida de la fase**
 
-package "Lo que queda en pie de esta lente" #F8CECC {
-  class "Test Evaluation Summary#F5" as N1 {
-    criterio : contained-defect
-    defecto : cita de build superada por la vigente
-    efecto en la puerta : ninguno - un Menor no retiene el hito
-  }
-  class "Ningun Critico" as N2 {
-    preguntas al stakeholder : ninguna
-    decision pendiente : ninguna
-  }
-}
+| Criterio LCA | Veredicto medido | Fundamento |
+|---|---|---|
+| La visión del producto es estable | Pass | Vision sancionada en las cuatro convocatorias LCO y sin cambios en esta fase; las cinco CR abiertas no tocan el alcance declarado — la Issue #6 decide la forma del dato, las #7, #8 y #9 son defectos de implementación y la #10 es el bloqueo del tag |
+| La arquitectura es estable | Pass | La partición por eje de cambio absorbió la especificación de los UC volátiles sin re-partición; seis vistas con diagrama incrustado y ocho ADR anclados en restricciones declaradas; la tabla Traceability del SAD casa con el grafo |
+| Los riesgos mayores están crediblemente resueltos | **Open** | R001 y R003 tienen estrategia y mecanismo, y ninguno tiene la evidencia que los retira: 26 de 26 casos en BLOCKED, incremento sin integrar. El retiro de R001 exige además la validación humana de CON-027 que no ha ocurrido (`Risk List#F2`) |
+| El plan de construcción está suficientemente detallado | **Open** | La priorización de la Vista de Casos de Uso es un insumo válido, pero el pronóstico de la fase que lo sostiene parte de un gasto medido inflado por dos (`Iteration Plan#F3`) |
+| Hay acuerdo de todos los stakeholders | Open | No es de esta lente: la pregunta de sanción es del Management Reviewer |
+| El gasto real frente al planificado es aceptable | Open | Sin caja de tokens (CON-023) el criterio se lee sobre el gasto medido, y la base publicada no es la medida (`Iteration Plan#F3`) |
+| Cobertura de especificación ≥ 80 % y realizaciones limpias | **Fail** | Una de doce especificaciones publicadas (`Use-Case Model#F2`); trece clases sin fila de trazabilidad (`Design Model#F2`) |
+| Prueba de arquitectura ejecutada con productos reales | **Fail** | Cero de veintiséis casos ejecutados; la suite publica verde sin asertos de producto (Issue #8) |
 
-C1 -[hidden]- C2
-C2 -[hidden]- C3
-K2 -[hidden]- K7
-K7 -[hidden]- K8
+**Disposición de los pull requests — los tres llevan veredicto terminal, ninguno queda sin él**
 
-note bottom of N1
-  El propietario lo corrige en su siguiente turno;
-  el artefacto queda aprobado por defecto.
-end note
-note bottom of N2
-  Ningun defecto de esta lente reabre alcance,
-  objetivos ni una decision del stakeholder.
-end note
-@enduml
-```
+| PR | Rama → base | Estado al revisar | Veredicto de esta convocatoria | Motivo |
+|---|---|---|---|---|
+| #3 | `feature/E1-comp002-jornada-auditoria` → `iteration/E1` | CHANGES_REQUESTED | Cambios solicitados | F1 (Issue #6, park arquitectónico), F2 (Issue #7) y F3 (Issue #8) abiertos en el diff |
+| #4 | `feature/E1-comp005-identidad` → `iteration/E1` | CHANGES_REQUESTED | Cambios solicitados | F6 (Issue #9), F4 y F5 abiertos en el diff |
+| #5 | `iteration/E1` → `main` | CHANGES_REQUESTED | Cambios solicitados — sanción retenida | Los criterios de salida de la fase no se sostienen sobre lo medido; el detalle por artefacto va en la reseña de la PR |
 
-**Criterios de salida que esta lente juzga.** LCO-2, frontera del alcance y trazabilidad, pasa a MET: el árbol de trazas, medido en esta convocatoria con raíz Business, imprime las trece FR con su caso de uso descendiente, los tres NFR con su componente —NFR-002 incluido— y los doce CU con el componente que los realiza, sin una sola marca SUSPECT ni una etiqueta UNKNOWN. Era el único requisito declarado sin camino de verificación y ya lo tiene. LCO-7 se mantiene en MET: el ledger de cambios está operativo con su régimen `cr:*` y su estado vivo en el tracker, que registra una única entrada cerrada y ninguna abierta. LCO-8, línea base sin Mayores abiertos, depende de las tres lentes y no solo de esta: lo que aporto es que mi lente no deja ningún Mayor en el hito.
+Los tres PR pertenecen a la línea de integración de la iteración —los dos primeros apuntan a `iteration/E1` y el tercero cierra la iteración contra `main`— y ninguno se juzga como violación de disciplina de fase: son el mecanismo arquitectónico evolutivo que Elaboration ejecuta. Lo que no procede es aprobarlos: los tres están en CHANGES_REQUESTED por defectos que siguen en el diff, y un APPROVED sobre un CHANGES_REQUESTED abierto lo borra, porque todos los roles revisan bajo una sola identidad en el SCM y el último veredicto gana.
 
-**Lo que esta lente no decide.** La sanción del hito es del stakeholder y la consolidación del Review Coordinator; esta lente no las interpreta ni las sustituye. Tampoco juzga el gasto medido ni el cierre de la iteración, que se escriben después de esta revisión.
+**Sobre el tag de línea base.** La Issue #10 declara que `baseline-elaboration-E1-v1` no se escribe mientras PR #5 esté en CHANGES_REQUESTED, y esta convocatoria mantiene ese estado. El razonamiento del Configuration Manager es correcto y esta lente lo confirma: una etiqueta sobre una PR con cambios solicitados alegaría una firma arquitectónica que no existe. Ninguna corrección de esta lente pide escribir el tag.
 
-**Estado de la fase.** Inception no cierra por esta revisión. La cuarta convocatoria juzga los artefactos corregidos y la sanción sigue siendo del stakeholder.
+**Qué haría falta para sancionar.** No una reescritura: los artefactos de diseño están en pie y la arquitectura no cambia. Hace falta que cada uno de los once Mayores se corrija en el artefacto que lo porta y que la fase produzca la evidencia que hoy declara tener —la prueba de arquitectura ejecutada sobre el incremento integrado y la validación humana de CON-027—. Eso es trabajo de una iteración, con dueños internos y sin decisión del stakeholder pendiente; CON-032 fija que el remedio si el hito se retrasa es otra iteración.
 
 ### Business Reviewer lens
 <!-- review: Inception I4 -->
