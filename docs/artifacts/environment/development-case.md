@@ -190,20 +190,147 @@ end note
 - **Sin declaración:** el rol de Discovery (el proyecto no se construye sobre un sistema existente; la regla del DC base es la regla sin delta).
 
 ## Guidelines and Procedures
-- **[Elaboration It-1] Integración mandatoria de expertos por disciplina:** la salida de Elaboration exige una sección de adaptación por disciplina activa. Los expertos por disciplina declaran sus convenciones; el Process Engineer las integra en este documento y en `docs/CONTRIBUTING.md` sin duplicar la regla: la guía vive por ruta en la sección que nombra su fuente. Nada se difiere a Construction.
-  - *Requirements* (System Analyst, Requirements Specifier, UI Designer del storyboard): convenciones UC (formato de nombre, marcadores de alcance, diagrama por especificación, cobertura 80%), NFR umbral solo declarado
-  - *Analysis & Design* (Software Architect, Designer, UI Designer): convenciones SAD (vistas 4+1, ADR numerados, partición por eje de cambio, trazabilidad COMP→UC/NFR)
-  - *Design Model* (Designer, Database Designer, UI Designer): clases de frontera/control/entidad, navegación, esquema physical inline
-  - *Business Modeling* (System Analyst): regla de no-inventar BUC — los elementos de negocio llegan etiquetados del Work Order
-  - *Test* (Test Manager, Test Designer, Tester, Test Analyst): convenciones TC, diseño primero en UC volátil (Volatilidad High), ejecución contra sustitutos y navegadores reales (CON-027, CON-025)
-  - *Deployment* (Deployment Manager): topología solo en la Vista de Despliegue del SAD, Modelo de Despliegue solo si dispara
-  - *Configuration & Change Management* (Configuration Manager, Change Control Manager): ramas sobre `docs/BRANCHING_STRATEGY.md`, régimen `cr:*` vivo
-  - *Implementation* (Implementer, Integrator): arquitectura executable contra sustitutos; la CI la posee el Integrator (CON-022) — este documento solo la referencia por ruta
+- **[Elaboration It-1] Integración de expertos por disciplina (mandatoria en esta fase):** la salida de Elaboration exige una sección de tailoring por disciplina activa — este es su registro: cada disciplina activa nombra su rol experto, sus convenciones y la fuente de la regla; el Development Case nunca duplica el contenido, lo referencia por ruta (Regla 4). Las convenciones vivan en `docs/CONTRIBUTING.md` (referenciado abajo) o en los artefactos donde su experto las fija por identificador.
 - **Referencias a la configuración de herramientas (por ruta y rol propietario; el Development Case nunca registra su existencia ni su estado):**
   - CI — `.github/workflows/` bajo propiedad del **Integrator** (CON-022) — la build y los tests corren en la CI alojada del proveedor SCM de este espacio; la CI nunca despliega y no guarda datos ni credenciales de producción: Infraestructura despliega.
-- **Medición:** ver Tailoring Overview.
-- **`docs/CONTRIBUTING.md`:** contiene las convenciones; el Development Case lo referencia y no duplica su contenido (Regla 4).
-- **Restricción rectora del proyecto:** el alcance declarado es el techo — Prohibido añadir funciones fuera de lo declarado; los elementos derivados llevan marca `[DERIVED — de FR-NNN, pendiente de confirmación del stakeholder]` y una pregunta al stakeholder en el mismo turno; los mecanismos transversales (audit, auth, retry) viven en la Especificación Complementaria con `<<include>>` desde cada UC dependiente — nunca como UC; los marcadores se retiran solo con la respuesta del stakeholder.
-- **Registro del veredicto (no re-evaluar):** los dos veredictos (business-process-led = **no**, real-time-system = **no**) se registraron por `record_dc_classification` con sus rationales. **Una fuente de verdad:** la sección Panorama de Personalización de este documento y el registro; los roles condicionados por disparador lo leen del registro (los insumos de la fase ya los fijan).
-- **Disparadores de opcionales (re-evaluar SIEMPRE en cada iteración):** el registro (`record_optional_artifact_triggers`) es la puerta de producción de opcionales — un upsert de opcional sin registro previo la rechazará; un disparador puede saltar nuevo con una Petición de Cambio o una expansión de alcance: re-check cada vez, no confiar en el registro anterior. En Elaboration re-evalúan obligatoriamente: Prueba de Concepto Arquitectónica (condición de fase cumple aquí por primera vez, y su condición de riesgo no — ver Disparadores), Modelo de Despliegue (igual) y el resto contra los hechos del proyecto en ese punto. Glosario, Modelo de Datos y Plan de Pruebas quedan sin disparo en TODAS las fases (recuento declarado en Disparadores).
-- **Política de versiones (pins del stakeholder; registra `record_version_policy` y el SoftwareArchitect los ancla en el SAD):** .NET 10 (CON-016) y PostgreSQL 18 con el parche flotante y la mayor fijada (CON-19) — sin otros pins declarados; el parche de la mayor flotante es la política del propio pin. La política se formalizó en Inception; esta referencia la hace legible desde el Development Case (cero CRs abiertas, sin re-registro esta iteración).
+  - `docs/BRANCHING_STRATEGY.md` — Configuration Manager; `docs/DEPLOYMENT_STRATEGY.md` — Deployment Manager: referenciados por ruta cada uno en su disciplina abajo.
+- **Medición:** ver Tailoring Overview (CON-023: gasto medido y pronóstico desde lo medido; sin caja de tokens ni persona-semana — dos relojes, nunca sumados).
+- **`docs/CONTRIBUTING.md`:** contiene las convenciones; el Development Case lo referencia y no duplica su contenido (Regla 4: el contenido lo integran los expertos de cada disciplina).
+
+```plantuml
+@startuml PortalDC_RoleArtifactMatrix
+title Matriz rol-artefacto de Elaboration It-1 — quién produce qué y qué fuente fija sus convenciones
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+top to bottom direction
+
+class "Development Case\noverride delta" as DC <<CORE>>
+class "docs/CONTRIBUTING.md\ncontrato del repo" as CONTRIB <<repo>>
+
+package "Requirements — High" #DAE8FC {
+  class "System Analyst" as SA <<rol>>
+  class "Requirements Specifier" as RS <<rol>>
+  class "Use-Case Model" as UCM <<CORE>>
+  class "Supplementary Specification" as SUPS <<CORE>>
+}
+
+package "Analysis & Design — Critical" #D5E8D4 {
+  class "Software Architect" as SARC <<rol>>
+  class "Designer" as DES <<rol>>
+  class "Database Designer" as DBD <<rol>>
+  class "User Interface Designer" as UID <<rol>>
+  class "Software Architecture Document" as SAD <<CORE>>
+  class "Design Model" as DMOD <<CORE>>
+}
+
+package "Environment — Medium" #FFF2CC {
+  class "Process Engineer" as PE <<rol>>
+}
+
+package "Project Management — Medium" #F5F5F5 {
+  class "Project Manager" as PM <<rol>>
+  class "Iteration Plan" as IP <<CORE>>
+  class "Risk List" as RL <<CORE>>
+}
+
+package "Implementation — Medium" #E8F5E9 {
+  class "Implementer" as IMP <<rol>>
+  class "Code Reviewer" as CDREV <<rol>>
+  class "Integrator" as INTG <<rol>>
+  class "Implementation Model\nen el SCM" as IMPL <<SCM>>
+  class "Review Record" as RR <<CORE>>
+}
+
+package "Test — Medium" #FFE0B2 {
+  class "Test Manager" as TM <<rol>>
+  class "Test Designer" as TDES <<rol>>
+  class "Tester" as TE <<rol>>
+  class "Test Analyst" as TA <<rol>>
+  class "Test Evaluation Summary" as TES <<CORE>>
+  class "Test Case" as TC <<CORE>>
+}
+
+package "Deployment — Low" #ECEFF1 {
+  class "Deployment Manager" as DEM <<rol>>
+}
+
+package "Configuration & Change Management — Medium" #F3E5F5 {
+  class "Configuration Manager" as CMG <<rol>>
+  class "Change Control Manager" as CCMG <<rol>>
+  class "Change Request" as CRE <<CORE>>
+  class "docs/BRANCHING_STRATEGY.md" as BR <<repo>>
+}
+
+SA --> UCM : especifica
+RS --> UCM : detalla (80 pct)
+RS --> SUPS : umbrales NFR declarados
+UID --> UCM : storyboard CON-030
+SARC --> SAD : linea base
+SARC --> DMOD : formas ADR-007
+DES --> DMOD : clases y realizaciones
+DBD --> DMOD : dato inline
+UID --> DMOD : frontera y navegacion
+PE --> DC : override delta
+PE --> CONTRIB : publica
+PM --> IP : pronostico del gasto medido
+PM --> RL
+IMP --> IMPL : arquitectura executable CON-027
+CDREV --> RR : revision del mecanismo
+INTG --> IMPL : build CON-022
+TM --> TES : mision de evaluacion
+TDES --> TC : primero UC High
+TE --> TC : ejecuta real
+TA --> TC : cobertura
+CMG --> BR : baseline
+CCMG --> CRE : regimen cr
+
+note bottom of SAD
+  Convenciones que fija (fuentes): particion por eje
+  de cambio (Use-Case View), ADR-001..ADR-008,
+  conversion horaria en el limite REST (ADR-008),
+  rastro en la misma transaccion (ADR-003)
+end note
+
+note bottom of DMOD
+  Los INT-NNN los numera el Designer; el esquema fisico
+  vive inline: Modelo de Datos SIN DISPARO; las clases
+  de frontera ACL son seccion del UI Designer
+end note
+
+note bottom of TC
+  Diseno primero en los UC de volatilidad High;
+  sustitutos CON-027 y navegadores reales con la red
+  realmente cortada CON-025 (R003)
+end note
+
+note bottom of DEM
+  Modelo de Despliegue SIN DISPARO:
+  la topologia vive en la Vista de Despliegue del SAD
+end note
+
+note bottom of DC
+  Roles inactivos: BusinessProcessAnalyst (DC 4) y
+  CapsuleDesigner (DC 10); rol de Discovery sin declaracion
+end note
+@enduml
+```
+
+**Referencias por fuente de regla — cada sección designa al experto por disciplina el propietario de los artefactos de su disciplina:**
+
+- **Requirements (High)** — System Analyst, Requirements Specifier, User Interface Designer (storyboard): especificación completa de los 12 UC en Elaboration (objetivo ~80 % de detalle por UC con flujos alternativos y precondiciones; el diagrama no se duplica en el documento); los umbrales NFR se mantienen idénticos a los declarados del Work Order (NFR-001 y NFR-002 como objetivos vividos por el empleado, NFR-003 como lista cerrada de auditoría) y ningún umbral se deriva de práctica de otra fase; el storyboard de UC se fija en el Design Model bajo la autoridad visual de CON-030, con las pantallas derivadas ya sancionadas por el stakeholder tal como están modeladas.
+- **Analysis & Design (Critical)** — Software Architect, Designer, Database Designer, User Interface Designer: convenciones que el SAD fija en sus puntos de anclaje — partición por eje de cambio (Vista Lógica), la numeración INT-001..INT-007 es del Designer en el Design Model; las firmas y el esquema físico inline lo fija el Designer en el Design Model (el esquema es inline — el trigger de Modelo de Datos no se dispara, datos en el Design Model); el esquema de datos (TBL-001..TBL-005) lo publica el Database Designer en los formatos TBL de la Vista de Datos del SAD inline (Modelo de Datos SIN DISPARO); las clases de frontera/con controlador del ciclo son del User-Interface Designer en las secciones UI del Design Model.
+- **Business Modeling** — System Analyst: regla de no-inventar BUC (la disciplina está desactivada por el veredicto DC §4 — los elementos de negocio llegan ya etiquetados del Work Order, sin elementos BUC).
+- **Implementation (Medium)** — Implementer, Integrator: la arquitectura executable se construye contra los sustitutos OIDC y LDAP declarados en CON-027 — nunca contra los reales; la validación humana contra los reales corre fuera del plan del equipo (CON-032), con Infraestructura y RRHH antes del cierre de la fase; la CI la posee el Integrator (CON-022) — este Development Case solo la referencia por ruta (`.github/workflows/`), nunca la publica ni la verifica; el Implementer fija los puntos de costura de instrumentación en el Design Model (los puntos de prueba DM) — la guía de convención de código vive en `docs/CONTRIBUTING.md`.
+- **Test (Medium)** — Test Manager, Test Designer, Tester, Test Analyst: el diseño convierte primero en los UC de volatilidad High (columna fuente del Use-Case Model: UC-001, UC-004, UC-005, UC-011) y después el bloque de la invariante destacada (UC-009, UC-010); la ejecución es real contra Chrome y Edge reales y la red realmente cortada (CON-025 — R003: ni suplentes del navegador ni red simulada); rastros y verificaciones contra los sustitutos de CON-027, y no contra el Keycloak y el AD reales; el Plan de Pruebas no se produce — el alcance de prueba por iteración lo fija el Iteration Plan; la regresión es obligación de cierre de cada iteración de Construction (Test Evaluation Summary) y el alcance de prueba de Elaboration es solo la ejecución de prueba de arquitectura.
+- **Deployment (Low)** — Deployment Manager: la topología vive en la Vista de Despliegue del SAD (Modelo de Despliegue SIN DISPARO — topología de un artefacto desplegable único sobre dos hosts gestionados más un nodo de identidad externo al proyecto, ADR-001 y ADR-005); `docs/DEPLOYMENT_STRATEGY.md` es la estrategia de despliegue del repo — referencia por ruta, no la duplica.
+- **Configuration & Change Management (Medium)** — Configuration Manager y Change Control Manager: el baseline de arquitectura de la fase se ancla sobre `docs/BRANCHING_STRATEGY.md` (referencia por ruta — Configuration Manager); el régimen `cr:*` lo lleva el Change Request como su sección Decisions and Status y su reflejo en los issues del SCM (regimen vivo, cero CRs abiertas en esta convocatoria — el Review Record lo mide, no este documento).
+- **Project Management (Medium)** — Project Manager: planificación de Elaboration desde el gasto medido de las fases cerradas (14.109.934 + 12.818.459 tokens en Inception, medido — pronóstico del ya medido, [ASSUMPTION — requires validation] si se extrapola a una fase aún no ejecutada, CON-023); ninguna tarea de la planificación depende de la cola humana de CON-027 (R005: la cola se registra al ocurrir, nunca se acota ni se pronostica); la cola no recorta ni aplaza alcance declarado (CON-032): si el hito se retrasa, el remedio declarado es otra iteración.
+
+**Restricción rectora del proyecto:** el alcance declarado es el techo — prohibido añadir funciones fuera de lo declarado; los mecanismos transversales (auditoría, autenticación, reintento) viven en la Especificación Complementaria con `<<include>>` desde cada UC dependiente — nunca como UC; los marcadores `[DERIVED]`/`[SCOPE_QUESTION]` se retiran solo con la respuesta del stakeholder; el gasto medido pronostica, no recorta (CON-023).
+
+**Registro del veredicto (no re-evaluar):** los dos veredictos (business-process-led = **no**, real-time-system = **no**) se registraron por `record_dc_classification` con sus rationale registrados — el §4 apuntando a UC de sistema con reglas en restricciones y a las tres áreas de alcance como mapeo directo de procesos ya automatizados; el §10 a la ausencia de plazos duros — NFR-001 son objetivos, FR-013 reintento idempotente — y a la cola no transaccional. **Una fuente de verdad:** la sección Panorama de Personalización de este documento y el registro; los roles condicionados por disparador lo leen del registro (herramienta `get_dc_classification`).
+
+**Disparadores de opcionales (re-evaluar SIEMPRE en cada iteración):** el registro (`record_optional_artifact_triggers`) es la puerta de producción de opcionales — un upsert de opcional sin registro previo la rechazará; un disparador puede saltar con una Petición de Cambio o una expansión de alcance: re-evaluación completa cada iteración; no confiar en el registro anterior. En Elaboration re-evalúan obligatoriamente PoC y Modelo de Despliegue (condición de fase ya cumplida — no salta en esta iteración por condición de riesgo/topología fija, ver la sección Disparadores); Glosario, Modelo de Datos y Plan de Pruebas quedan sin disparo en TODAS las fases.
+
+**Política de versiones (pins del stakeholder, formalizados con `record_version_policy` en Inception; el SoftwareArchitect los ancla en el SAD):** pin de framework .NET 10 (CON-016) y pin de producto PostgreSQL 18 con el parche flotante y la mayor fijada (CON-019). Sin otros pins declarados; la política ya formalizada rige para toda la fase — ninguna versión nueva entra sin Petición de Cambio.
