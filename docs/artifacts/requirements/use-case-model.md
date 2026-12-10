@@ -107,7 +107,7 @@ Delimitación del alcance aplicada:
 - Un día con fichaje de entrada sin salida no se bloquea en UC-001: se exporta con ClockOut y HoursWorked vacíos (CON-005) y se resuelve por RRHH en UC-005 (FR-005) — corrección auditada.
 - Ninguna area funcional no declarada se modela: las exclusiones verbatim del Scope Statement están publicadas en el Vision («Not in scope»).
 ## Use-Case Specifications
-Estado del detalle (objetivo de Elaboration ~80%): quedan especificados aquí los cinco CU con regla de negocio exigente o mecanismo distribuido — los cuatro de Volatilidad High de la encuesta (UC-001, UC-004, UC-005, UC-011), UC-009 y UC-010 por la invariante global CON-009, UC-012 por ser la única escritura del portal sobre una persona (CON-012) — más los CU de ciclo de noticias restantes de este bloque. Los cuatro restantes (UC-002, UC-003, UC-006, UC-007, UC-008, Volatilidad Low/Medium, comportamiento de lectura y de escritura de noticias sin regla pendiente) se detallan en los turnos siguientes de Elaboration según la prioridad que consume el Responsable de Especificación. Cada especificación lleva su flujo principal (3-9 pasos), sus flujos alternativos y su anotación de volatilidad taken de la columna única de la encuesta.
+Estado del detalle (objetivo de Elaboration ~80%): quedan especificados aquí los siete CU con regla de negocio exigente, mecanismo distribuido o invariante global — los cuatro de Volatilidad High de la encuesta (UC-001, UC-004, UC-005, UC-011), los CU de ciclo de noticias ligados a la invariante CON-009 (UC-009, UC-010) y UC-012, la única escritura del portal sobre una persona (CON-012). Los cinco restantes de la encuesta (UC-002, UC-003, UC-006, UC-007, UC-008 — Volatilidad Low/Medium, comportamiento de lectura y de escritura de noticias sin regla pendiente) se detallan en los turnos siguientes de Elaboration según la prioridad que consume el Responsable de Especificación. Cada especificación lleva su flujo principal (3-9 pasos), sus flujos alternativos y su anotación de volatilidad tomada de la columna única de la encuesta.
 
 ### UC-001 Fichar Entrada o Salida
 
@@ -295,14 +295,14 @@ stop
 
 ### Esquema de secuencias compartidas: UC-009 y UC-010 (invariante CON-009)
 
-Dos CU comparten el mismo efecto sobre la destacada: despublicar la destacada (UC-009) y quitarle el destacado (UC-010) —y también destacar otra— dejan el conjunto con exactamente una destacada o ninguna, y el banner de la página principal refleja ese estado. Un único diagrama de secuencia sirve a los dos especificaciones; cada una remite a él:
+Dos CU comparten el mismo efecto sobre la destacada: despublicar la destacada (UC-009) y quitarle el destacado (UC-010) —y también destacar otra— dejan el conjunto con exactamente una destacada o ninguna, y el banner de la página principal refleja ese estado. Un único diagrama de secuencia sirve a las dos especificaciones; cada una remite a él:
 
 ```plantuml
 @startuml UC009_010_Secuencia
 title UC-009 A2 + UC-010 - cambio de la destacada y efecto en el banner (invariante CON-009)
 actor "Personal de RRHH\n(STK-001)" as RRH
 participant "UI de gestión\nde noticias" as UI
-participant "Portal\n(lógica de cycle de vida)" as PORTAL
+participant "Portal\n(lógica de ciclo de vida)" as PORTAL
 participant "Auditoría\n(mecanismo incluido)" as AUD
 RRH -> UI : despublicar la noticia destacada (UC-009)\no quitarle el destacado (UC-010)\no destacar otra (UC-010)
 UI -> PORTAL : orden de escritura sobre la destacada
