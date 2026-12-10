@@ -1877,7 +1877,7 @@ Ninguno de los cuatro es un riesgo que esta lente introduzca: los cuatro están 
 
 #### La sanción no es de esta lente
 
-El veredicto es mío; la sanción no. El stakeholder es la única autoridad que puede conceder el paso a Elaboration, y la pregunta se le ha formulado en esta convocatoria con el veredicto y con los tres defectos abiertos dentro de la pregunta, no fuera de ella. Su respuesta se registra como el hecho que decide el hito, y ninguna afirmación de este documento la sustituye: un veredicto favorable sin sanción no abre la fase, y una sanción sin veredicto favorable no la habría abierto tampoco.
+El veredicto es mío; la sanción no. El stakeholder es la única autoridad que puede conceder el paso a Elaboration, y la pregunta se le formuló con el veredicto y con los tres defectos abiertos dentro de la pregunta, no fuera de ella. La respuesta llegó: confirmó el alcance y concedió la sanción, y esa respuesta es el hecho que decide el hito. Un veredicto favorable sin sanción no abre la fase, y una sanción sin veredicto favorable no la habría abierto tampoco; aquí concurren las dos.
 
 #### Si la sanción se concede
 
@@ -1900,3 +1900,17 @@ Stakeholder sanction: GRANTED
 La pregunta sobre la corrección de los tres Menores antes de cerrar Inception no recibió respuesta. No se le atribuye ninguna: el silencio no es una orden, y los tres siguen con el propietario y el plazo que les asignó `Resolutions and Actions` — el siguiente turno de cada uno, dentro de la fase que ahora empieza. Ninguno requiere una decisión del stakeholder para corregirse.
 
 La sanción se registra tal como se dio, sin condición, límite ni prohibición añadida: el stakeholder no enunció ninguna y este documento no las inventa. El hito LCO queda sancionado y la fase de Elaboration queda habilitada. El cierre formal de Inception y la consolidación del ledger son del Review Coordinator; el Iteration Assessment y el gasto medido de la iteración son del Project Manager. Esta lente no los escribe ni los declara.
+
+#### Lo que Elaboration hereda
+
+La fase que empieza recibe tres Menores en el ledger y cinco condiciones verificables que esta lente medirá en su hito:
+
+| Lo heredado | Propietario | Cómo se verifica en Elaboration |
+|---|---|---|
+| `Risk List#F2` — la mitigación de R003 cita el Plan de Pruebas, artefacto que el proyecto no produce | Project Manager | La mitigación de R003 cita los insumos de prueba de Elaboration del Test Evaluation Summary y ningún artefacto no disparado |
+| `Test Evaluation Summary#F5` — cláusula de estado presente («la build vigente es») | Test Manager | La sección publica una medición fechada o el hecho estable, no una cláusula de estado que envejece entre turnos |
+| `Development Case#F2` — el veredicto del Glosario se apoya en una prohibición que CON-033 no contiene | Process Engineer | El veredicto NOT-FIRED se apoya en su condición real y la atribución a CON-033 ha desaparecido |
+| La arista de NFR-002 | Software Architect, declarada vigente por el System Analyst | El árbol de trazas, raíz NFR-002, repetido en la convocatoria: una re-partición de subsistemas puede dejarla sin extremo |
+| La tendencia de los riesgos | Project Manager | En LCA ya hay prototipo y arquitectura ejecutable: una lista que no se mueva en LCA es una lista estática, y ésa es la señal que esta puerta perseguirá entonces |
+| La regla de coste y de calendario | Project Manager | Ninguna caja de tokens y ningún recorte de alcance contra una estimación (CON-023); ninguna fecha proyectada desde un supuesto |
+| AC-004 y BG-003 fuera del ciclo de vida | Project Manager | Siguen siendo resultado de negocio posterior, medido por STK-002 fuera del proyecto |
