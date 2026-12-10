@@ -133,12 +133,69 @@ end note
 Los seis campos del directorio NO son entidades del portal: vienen de AD por LDAP a través de la interfaz de COMP-005 (CON-001, CON-012) — no hay nada que auditar ahí y ninguna copia local (R001 queda confinada a esa superficie). La auditoría del destacado no existe (NFR-003, decisión del stakeholder): no se modela campo ni operación para ella.
 
 ## Use-Case Realizations
-**Lo que el diagrama no expresa (UC-004):** UC-004 acumula las reglas volátiles CON-004..CON-007 — todas impuestas en CLS-003 (Information Expert del formato), nunca como convención de pantalla. La exportación es una lectura pura (sin rastro) y su corrección es comprobable con datos de regla fija contra el sustituto LDAP de CON-027, incluidas sus entradas conpuesto o extensión vacíos — la superficie de R001 (CON-027, R001).
+```plantuml
+@startuml UC005_Realization
+title Realización de UC-005 — corregir o insertar un fichaje: original conservado y rastro en la MISMA transacción (CON-008, NFR-003, ADR-003)
+skinparam shadowing false
+actor "Personal de RRHH\n(STK-001, grupo HR de AD)" as RRH
+participant "ACL-010\nCorrectionFormView\n(pantalla derivada 4 sancionada)" as UI
+participant "INT-005 «API de Jornada»\nCLS-001 FichajesApiController" as API
+participant "CLS-002\nFichajeService" as SVC
+participant "INT-001 «Contexto de identidad»\n(COMP-005)" as ID
+participant "INT-003 «Entrada uniforme del rastro»\nCLS-010 AuditoriaService (COMP-006)" as AUD
+participant "CLS-006\nRepositorioFichajes" as REP
+participant "ACL-012\nClockingRecord" as ENT
+participant "ACL-013\nCorrectionRecord" as COR
+database "PostgreSQL 18 —\nTBL-001 + TBL-002 + TBL-005" as PG
 
-### UC-005 — Corregir o insertar un fichaje (FR-005, CON-008, NFR-003)
+RRH -> UI : abre el foco desde Clocking report (CREP→CFORM)
+UI -> API : GET /api/clockings/{empleado}/{fecha} — estado para valor anterior
+UI --> RRH : valor anterior de solo lectura + motivo en texto libre (CON-008)
 
-**Realización por colaboración:** ACL-010 (foco de corrección, pantalla derivada 4 sancionada), COMP-002 como servidor, COMP-005 por interfaz (autorización) y COMP-006 por interfaz (rastro en la misma transacción, ADR-003). El original nunca se sobrescribe en su sitio ni se borra (CON-008):
+alt inserto por fichaje perdido del empleado
+  RRH -> UI : inserta ambos extremos del par en UNA operación
+else corrección de hora errónea
+  RRH -> UI : corrige la hora — el original visible de solo lectura
+end
 
+UI -> API : POST /api/clockings/corrections { empleado, fechaNatural,\nextremos, valorAnterior?, motivo exigido }
+activate API
+API -> ID : IsGrupoHR() — SOLO RRHH corrige o inserta (CON-008, CON-026)
+alt no es miembro del grupo HR
+  API --> UI : 403 — el empleado no tiene autoservicio de correcciones (CON-008)
+else miembro del grupo HR
+  API -> SVC : CorregirOInsertar(comando, autorSesion)
+  activate SVC
+  SVC -> REP : CargarPar(empleado, fechaNatural) — el ORIGINAL se lee, nunca se sobrescribe (CON-008)
+  SVC -> SVC : validación: el par pertenece a UN solo día natural;\nningún extremo cruza la medianoche (CON-007); el inserto en el borde\ndel día produce un par nuevo de una única fecha natural (CON-006)
+  SVC -> COR : nuevo CorrectionRecord { idFichajeOriginal, valorAnterior, motivo, autor, marcaUtc }
+  SVC -> ENT : nuevo ClockingRecord corregido/insertado
+  SVC -> PG : BEGIN
+  SVC -> REP : Insertar(ENT) + Insertar(COR) — original NO sobrescrito ni borrado (CON-008)
+  SVC -> AUD : Record(entradaRastro) — rastro EN LA MISMA TRANSACCIÓN (ADR-003)
+  activate AUD
+  AUD -> PG : INSERT TBL-005 { corregir_o_insertar_fichaje, autor, marca_utc }\n— valor anterior y motivo SOLO en la corrección (NFR-003, CON-008)
+  AUD --> SVC : rastro asentado
+  deactivate AUD
+  SVC -> PG : COMMIT — si la operación cae, el rastro no queda huérfano;\nsi el rastro cae, la operación no queda sin él (invariante ADR-003)
+  SVC --> API : Confirmación { par corregido en el histórico }
+  deactivate SVC
+  API --> UI : 200
+end
+deactivate API
+UI --> RRH : confirmación visible; el original solo vive en el rastro (CON-008)
+
+note over COR
+  valorAnterior y motivo nacen aquí: la lista cerrada de NFR-003
+  los exige SOLO en la corrección/inserto de fichaje. ACL-016
+  AuditTrailEntry lleva la entrada uniforme (quién, cuándo, operación).
+end note
+note over SVC, AUD
+  Aquí termina la ventana agotada del flujo A1 de UC-001:
+  el empleado comunica el fichaje y RRHH lo inserta con valor anterior y motivo.
+end note
+@enduml
+```
 ## Design Packages and Classes
 
 ### Clases de UI (realización de la capa de presentación)
