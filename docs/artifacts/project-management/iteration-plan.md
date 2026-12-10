@@ -17,86 +17,103 @@ Inception It-1 deja lista la línea base que la puerta LCO juzga:
 5. Entorno de build y contrato de repositorio: pipeline CI bajo `.github/workflows` (CON-022 — nunca despliega, sin datos ni credenciales de producción), docs/CONTRIBUTING.md, docs/BRANCHING_STRATEGY.md, docs/DEPLOYMENT_STRATEGY.md y el ledger de Peticiones de Cambio — Integrator, Process Engineer, Deployment Manager, Configuration Manager, Change Control Manager.
 6. El Iteration Assessment no se produce este ciclo: se escribe al cierre de la iteración, después de que los revisores juzguen la puerta LCO.
 ## Plan and Milestones
-Secuencia de hitos a lo largo del proyecto — LCO cierra Inception, LCA cierra Elaboration, IOC cierra Construction, PR cierra Transition — una iteración por fase (Development Case, DC #8).
+Secuencia de hitos a lo largo del proyecto — LCO cierra Inception, LCA cierra Elaboration, IOC cierra Construction, PR cierra Transition.
 
 ```plantuml
 @startgantt PortalRoadmapUnanchored
-title Secuencia de iteraciones y puertas humanas — sin fecha de arranque: nada midió aún duración; las barras marcan orden, no calendario
+title Hoja de ruta gruesa 2+2+3+1 — sin fecha de arranque: la cola humana está medida (R005), la duración de los tramos no; las barras marcan orden, no calendario
 
 -- Inception --
-[Inception It-1: línea base de requisitos, riesgos, plan, SAD candidato, CI, contratos de repo] lasts 1 day
-[Puerta humana LCO] lasts 1 day
-[Puerta humana LCO] is colored in #F8CBAD
+[It-1: línea base del proyecto — REV-01: 10 hallazgos, sanción denegada] lasts 1 day
+[It-2: corrección del Review Record REV-01 en el orden confirmado] lasts 1 day
+[Segunda convocatoria de la puerta humana LCO] lasts 1 day
+[Segunda convocatoria de la puerta humana LCO] is colored in #F8CBAD
 -- Elaboration --
-[Elaboration E1: sustitutos OIDC/LDAP, PoC si dispara (R001·R003), detalle de los 10 CU restantes] lasts 1 day
-[Elaboration E2: arquitectura ejecutable + feedback CON-027 de Infraestructura y RRHH] lasts 1 day
+[E1: sustitutos OIDC/LDAP, PoC si dispara (R001·R003), detalle de los 10 CU restantes] lasts 1 day
+[E2: arquitectura ejecutable + feedback CON-027 de Infraestructura y RRHH] lasts 1 day
 [Puerta humana LCA] lasts 1 day
 [Puerta humana LCA] is colored in #F8CBAD
 -- Construction --
-[Construction C1: fichajes - UC-001..UC-005, flujo A1 + idempotencia (AC-001, AC-005)] lasts 1 day
-[Construction C2: noticias - UC-006..UC-010, ciclo completo + auditoria (AC-002)] lasts 1 day
-[Construction C3: directorio - UC-011·UC-012 + rendimiento NFR-001/002 (AC-003)] lasts 1 day
+[C1: fichajes - UC-001..UC-005, flujo A1 + idempotencia (AC-001, AC-005)] lasts 1 day
+[C2: noticias - UC-006..UC-010, ciclo completo + auditoria (AC-002)] lasts 1 day
+[C3: directorio - UC-011·UC-012 + rendimiento NFR-001/002 (AC-003)] lasts 1 day
 [Puerta humana IOC] lasts 1 day
 [Puerta humana IOC] is colored in #F8CBAD
 -- Transition --
-[Transition T1: despliegue en producción, aceptacion (AC-001..AC-005), cierre] lasts 1 day
+[T1: despliegue en producción, aceptacion y cierre] lasts 1 day
 [Puerta humana PR - una sola pregunta al stakeholder] lasts 1 day
 [Puerta humana PR - una sola pregunta al stakeholder] is colored in #F8CBAD
 
 note bottom
-  Barras de igual duración = marcadores de orden y de frontera de fase: no hay duración medida ni prevista
-  por tramo (nada del proyecto ha cerrado; CON-023 prohíbe inventar previsión y no hay presupuesto declarado).
-  Las puertas humanas (barras salmón) son sucesos entre tramos: los días de cola se REGISTRAN al ocurrir,
-  nunca se pronostican ni se acotan (CON-032 — R005 en la Lista de Riesgos; el remedio declarado es otra iteración).
+  AC-004 y BG-003 no esperan ninguna puerta: resultado de negocio posterior,
+  medido por STK-002 (Miguel Torres) con el equipo de Infraestructura, fuera
+  del proyecto (decision del stakeholder, incorporada en It-2).
+  Las puertas humanas (salmón) son sucesos entre tramos: sus dias de cola se
+  REGISTRAN al ocurrir (R005 — primer valor medido: 0,49 dias en la primera
+  convocatoria LCO), nunca se pronostican ni se acotan (CON-023).
+  Barras de igual duración = marcadores de orden y de frontera de fase:
+  ninguna duración por tramo está medida y CON-023 prohibe inventarla.
 end note
 @endgantt
 ```
 
 ### Hoja de ruta gruesa: secuencia de iteraciones y puertas humanas
 
-- Total: 8 iteraciones (1+2+3+1) — dentro de la regla 6±3.
-- Regla de perfil de goma aplicada al RECUENTO (no al gasto): 1 iteración en Inception para un proyecto de riesgo técnico bajo, novedad de proceso alta (primera ejecución del pipeline); 2 en Elaboration porque la arquitectura es el único frente técnico nuevo (OIDC+LDAP frente a sustitutos y el flujo offline A1 de UC-001); 3 en Construction por tres familias de CU con un ciclo de vida estable cada una; 1 en Transition porque el despliegue lo opera Infraestructura y no hay formación del usuario.
-- El plan fino de la siguiente iteración (Elaboration E1) se compone al entrar en Elaboration — no se planifica más allá del horizonte; la frontera de fase del Gantt es el compromiso grueso.
+- **Total: 8 iteraciones (2+2+3+1)** — dentro de la regla 6±3. Revisada en It-2: la sanción denegada de REV-01 materializó la contingencia declarada de R005 («el remedio es otra iteración») y abre la segunda iteración de Inception; las demás fronteras quedan como en It-1 — los 10 hallazgos del ledger son correcciones de artefactos existentes, no replanteo del proyecto (el stakeholder confirmó el alcance sin matices: LCO-1 y LCO-2 MET).
+- Regla de perfil de goma aplicada al RECUENTO (no al gasto): 2 en Inception porque la primera convocatoria dejó la línea base aprobada en su frontera salvo los 10 hallazgos del ledger y el gobierno del cambio (criterio LCO-7) sin ledger; 2 en Elaboration porque la arquitectura es el único frente técnico nuevo (OIDC+LDAP contra sustitutos y el flujo offline A1 de UC-001); 3 en Construction por tres familias de CU con un ciclo de vida estable cada una; 1 en Transition porque el despliegue lo opera Infraestructura y no hay formación de usuarios.
+- El plan fino de Elaboration E1 se compone al entrar en Elaboration — no se planifica más allá del horizonte; la frontera de fase del Gantt es el compromiso grueso.
 
-### Cadena crítica de Inception It-1
+### Cadena crítica de Inception It-2: los tramos del Project Manager
 
 ```plantuml
-@startuml PortalInceptionCriticalChain
-title Inception It-1 — cadena crítica: tramos secuenciales de agente desde el arranque de la iteración hasta la puerta LCO
+@startuml PortalIt2_ManagementChain
+title Inception It-2 — cadena del tramo del Project Manager: prioridades del orden confirmado del Review Record REV-01 que tocan este plan, hasta la segunda convocatoria de la puerta LCO
 
 |#LightBlue|ProjectManager|
 start
-:Planifica la iteración — Iteration Plan (objetivos, hoja de ruta, cadena crítica, criterios de salida) + Lista de Riesgos;
-|#LightYellow|Integrator|
-:Acondiciona el entorno de build: pipeline CI bajo .github/workflows (CON-022 — la CI nunca despliega) — Implementation Model en el SCM;
-|#MediumSpringGreen|SoftwareArchitect|
-:SAD candidato — componentes, mecanismos transversales, vista de despliegue interna, política de versiones (.NET 10, PostgreSQL 18);
-|#MediumSpringGreen|DeploymentManager|
-:docs/DEPLOYMENT_STRATEGY.md — referencia el contrato de ramas (se escribe en el repositorio, nunca se sube como artefacto);
-|#MediumSpringGreen|ConfigurationManager|
-:docs/BRANCHING_STRATEGY.md — contrato de ramificación (se escribe en el repositorio, nunca se sube como artefacto);
-|#MediumSpringGreen|ChangeControlManager|
-:Ledger de Peticiones de Cambio desde Inception (Change Request — estados vivos como etiquetas en el SCM);
-|#LightBlue|ReviewCoordinator|
-:Puerta LCO — revisión en cadena: Reviewer -> Business Reviewer -> Management Reviewer -> Review Coordinator (cola humana: días de cola registrados al ocurrir, no pronosticados — R005);
+:Incorpora la decisión del stakeholder al Iteration Plan:
+AC-004/BG-003 resultado de negocio posterior, medido por STK-002
+fuera del proyecto — ningún hito del ciclo de vida se bloquea (PLAN F1, gestión);
+:Retira del plan los estados «listo» no verificados:
+la tabla de tramos remite al Document Control de cada artefacto
+y al Review Record, dueños de ese estado (PLAN F2, Menor);
+:Actualiza la hoja de ruta gruesa a 2+2+3+1 (8 iteraciones totales):
+la sanción denegada materializó la contingencia declarada de R005;
+:Registra en la Lista de Riesgos lo ya cerrado por restricción declarada:
+la cola humana de la segunda convocatoria es R005, no un riesgo nuevo;
+|#LightYellow|ReviewCoordinator|
+:Segunda convocatoria de la puerta LCO — las 10 acciones del ledger
+reconciliadas una a una en el orden confirmado (cola humana se registra al ocurrir, R005);
 stop
+
+note right
+  El Review Record fija la precedencia global de It-2 (el Crítico va
+  primero; la Vista Lógica consume la columna de volatilidad) — tramos
+  del System Analyst, Software Architect, Change Control Manager y
+  Test Manager, en la tabla de tramos de abajo. Ningún gasto por tramo
+  anotado: CON-023 — sin presupuesto declarado, sin tope impuesto, el
+  gasto se mide al ocurrir y la Iteration Assessment lo registra.
+end note
 @enduml
 ```
 
-Profundidad de la cadena: 7 tramos secuenciales de agente (PM → Integrator → Architect → Deployment Manager → Configuration Manager → CCM → coordinación de revisión). Sin cifras de gasto por tramo: ninguna fase ha cerrado y ningún tramo ha medido su consumo (CON-023). Nada aquí es paralelo: la cola de revisión es el único tramo humano de la cadena.
+Profundidad de la cadena: 4 estiramientos secuenciales del agente más el tramo humano de revisión, cada reloj aparte (CON-023). Sin cifras de gasto anotadas: ningún tramo de It-2 ha medido su consumo y ninguna fase de corrección ha cerrado — el gasto se registra al ocurrir, en la Iteration Assessment del cierre.
 
-### Tramos y propietarios de It-1 (instancia del proceso del Development Case)
+### Tramos y propietarios de It-2 (instancia del proceso del Development Case, orden confirmado del Review Record REV-01)
+
+Estado de los tramos: la puerta juzga el artefacto, no el tramo — el estado verificable de cada artefacto es el que registran su Document Control y el Review Record REV-02, dueños de ese estado; esta tabla no declara ninguno (corrección del hallazgo PLAN F2: ningún «listo» sin la comprobación detrás).
 
 | Orden | Trabajo (etapa del proceso de Inception) | Propietario | Produce |
 |---|---|---|---|
-| 1 | Acondicionamiento del proyecto y contrato de contribución | Process Engineer | Development Case, docs/CONTRIBUTING.md — listo (comprobado en S1) |
-| 2 | Visión, modelo de casos de uso y especificación complementaria | System Analyst | Vision, Use-Case Model (12 CU), Supplementary Specification — listo (comprobado en S1) |
-| 3 | Planificación del proyecto | Project Manager | Risk List (R001..R005), Iteration Plan — este documento |
-| 4 | Arquitectura candidata | Software Architect | SAD (esqueleto, mecanismos transversales, vista de despliegue) |
-| 5 | Entorno de build (CI) | Integrator | Implementation Model en el SCM (pipeline, CON-022) |
-| 6 | Plan de pruebas y estrategia de despliegue y ramas | Test Manager (Test Plan no disparó: alcance de pruebas por iteración) + Deployment Manager + Configuration Manager | Test Evaluation Summary; docs/DEPLOYMENT_STRATEGY.md; docs/BRANCHING_STRATEGY.md |
-| 7 | Ledger de cambios desde Inception | Change Control Manager | Change Request (estados en etiquetas de SCM) |
-| 8 | Revisión del hito LCO | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | Review Record; el Management Reviewer pregunta al stakeholder lo que la puerta revisa |
+| 1 | Retirar de la Especificación Complementaria la auditoría del destacado y alinear NFR-003 con la lista cerrada del stakeholder | System Analyst | Supplementary Specification corregido |
+| 1 | Retirar el rastro heredado: COMP-003 del SAD y el objeto verificable del TES | Software Architect, Test Manager | SAD y TES sin la auditoría declinada |
+| 1b | Publicar una sola volatilidad por UC, UC-001 en High, columna fuente única | System Analyst | Use-Case Model corregido |
+| 2 | Rehacer la Vista Lógica del SAD sobre el eje de cambio — después de la columna de volatilidad | Software Architect | SAD corregido |
+| 3 | Publicar el artefacto Change Request: ledger operativo y régimen de etiquetas cr:* | Change Control Manager | Change Request |
+| 4 | Incorporar al Iteration Plan la decisión AC-004/BG-003 y los estados verificables de los tramos (este documento) | Project Manager | Iteration Plan corregido |
+| 5 | Retirar la cifra de esfuerzo de prueba o marcarla `[ASSUMPTION]` con la base nombrada | Test Manager | Test Evaluation Summary corregido |
+| 6 | Menores sin bloqueo: trazabilidad del SAD (`#F2`), recuento del TES (`#F2`), fundamento del Modelo de Datos en el DC (`#F1`), estados del plan (PLAN F2) | Software Architect, Test Manager, Process Engineer, Project Manager | Cada artefacto corregido en los puntos que su hallazgo nombra |
+| 7 | Segunda convocatoria de la puerta LCO: los 10 hallazgos reconciliados uno a uno | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | Review Record REV-02; cola humana registrada al ocurrir (R005) |
 
 ## Resources
 El perfil de roles por fase sale del proceso del Development Case (fases y etapas del IARI DEVELOPMENT PROCESS, con las inactividades registradas: BusinessProcessAnalyst y CapsuleDesigner no trabajan en este proyecto).
