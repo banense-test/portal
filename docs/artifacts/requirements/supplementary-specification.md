@@ -1,12 +1,10 @@
 ## Document Control
-
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 1 (Ciclo 1) |
-| Estado | Borrador — pendiente de revisión de hito (LCO) |
+| Iteración | 2 (Ciclo 1) |
+| Estado | Borrador — pendiente de la segunda revisión del hito LCO; corrige Supplementary Specification#F1 (auditoría del destacado eliminada — decisión del stakeholder) |
 | Hito objetivo | Lifecycle Objectives (LCO) |
-
 ## Functionality
 - **Autenticación (seguridad):** portal como cliente OIDC del Keycloak existente, que federa Active Directory. El portal solo: registrar cliente, redirigir al login, validar el token y leer los roles de sus claims (CON-020). Keycloak corre dentro de la red corporativa y queda fuera del proyecto (CON-021). Cliente ya registrado con credenciales en poder del equipo (CON-002): la autenticación puede probarse desde el primer día.
 - **Autorización (seguridad):** dos niveles por pertenencia a grupos de AD (CON-026): grupo HR gestiona noticias, categorías y fichajes de RRHH; el resto es Empleado (lectura de directorio y noticias, sus propios fichajes). No hay matriz de roles, ni pantalla de permisos, ni regla por categoría.
