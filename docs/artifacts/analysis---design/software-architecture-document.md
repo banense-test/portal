@@ -6,13 +6,17 @@
 | Estado | Borrador — custodia de trazas vigente, fila de NFR-002 publicada en la tabla Traceability (Software Architecture Document#F4) y rótulo de versión de la prosa corregido (#F5); pendiente de la cuarta convocatoria LCO |
 | Hito objetivo | Lifecycle Objectives (LCO) |
 ## Architectural Representation
-El SAD es una colección de vistas organizadas por el modelo 4+1, donde cada vista es un diagrama UML validado y la prosa cubre solo lo que el diagrama no expresa. El campo de iteración y el estado del documento los publica el Document Control; ninguna otra sección fecha la versión:
+El SAD es una colección de vistas organizadas por el modelo 4+1, donde cada vista es un diagrama UML validado y la prosa cubre solo lo que el diagrama no expresa. El campo de iteración y el estado del documento los publica el Document Control; ninguna otra sección fecha la versión. Inventario de la línea base de Elaboration It-1 (seis diagramas, todos con fuente validada e incrustada):
 
-- **Vista Lógica** — diagrama de componentes: 4 subsistemas por eje de cambio + 2 mecanismos transversales, capas como empaquetado.
-- **Vista de Despliegue** — diagrama de topología física: dos servidores separados (portal y base de datos), identidad externa al proyecto.
-- **Vista de Casos de Uso** — priorización de los 12 UC por significancia arquitectónica y cobertura de realización.
+- **Vista de Casos de Uso** — priorización de los 12 UC por significancia arquitectónica con las fases de validación de Elaboration It-1 (insumo de planificación del Project Manager); la Volatilidad citada es la columna única del Use-Case Model.
+- **Vista Lógica** — diagrama de componentes por interfaz: cuatro subsistemas por eje de cambio (COMP-002, COMP-003, COMP-004, COMP-007) + dos mecanismos transversales (COMP-005, COMP-006), con los contratos impuestos por la especificación V3 de los UC volátiles.
+- **Vista de Proceso** — tres diagramas de secuencia de los escenarios arquitectónicamente significativos: UC-001 con su flujo A1 de reintento (FR-013, AC-005, R003), UC-005 con la transacción única de dato y rastro (CON-008, NFR-003) y UC-011 con la lectura LDAP y los huecos en blanco (R001), más las declaraciones de concurrencia del runtime único.
+- **Vista de Implementación** — mapa de la solución contra el árbol medido del repositorio: host desplegable único (`src/Portal`) + biblioteca por subsistema, pruebas con los sustitutos de CON-027, CI sin despliegue.
+- **Vista de Despliegue** — topología de dos servidores separados (portal y base de datos) confirmada por el stakeholder (ADR-005), nodo de identidad ajeno al proyecto, sustitutos en desarrollo.
+- **Vista de Datos** — cuatro familias en PostgreSQL 18 con sus invariantes en el dato (idempotencia única, par por día natural, no-borrado de noticias, tabla de categoría de dos columnas) y las casas del dato (CON-004, CON-012).
+- **Vistas de tamaño, calidad y trazabilidad** — objetivos medibles (NFR-001, NFR-002, AC-003), tácticas por atributo y el grafo de aristas por componente.
 
-Las Vistas de Proceso y de Datos quedan en esbozo y se completan en Elaboration con los diagramas de secuencia de los tres UC principales, los paquetes detallados del Design Model y el esquema físico del Diseñador de Base de Datos.
+Los mecanismos de diseño derivados de los mecanismos de análisis viven en Architectural Goals and Constraints; las decisiones registradas (ADR-001 a ADR-008) también.
 ## Architectural Goals and Constraints
 Mecanismos de análisis vigentes (Inception) → mecanismos de diseño (Elaboration It-1). Cada análisis se vuelve concreto: la capacidad y las propiedades exigidas se conservan; la forma de la solución se especifica hasta el límite donde empieza el detalle del Designer (los contratos REST, los nombres de clase y los INT-NNN del Design Model). A ningún mecanismo se le añade un producto no declarado.
 
