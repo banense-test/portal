@@ -59,6 +59,10 @@ Las decisiones del esbozo candidata, cada una anclada en restricciones declarada
 
 Dado que ninguna arista que apuntaba a los componentes de la re-partición It-2 cayó en el grafo (revisadas 8/8 en It-3 — *Software Architecture Document#F3*), toda arista apoyada en el dato que cada subsistema encapsula, por su parte de destino y su punto de partida: **el registro de trazas no reproduce el mapeo que la tabla Traceability del SAD declara — reproduce lo que sus consumidores leen desde los subsistemas reales.**
 
+### Custodia de trazas (revisión de las aristas SUSPECT)
+
+Revisión del custodio de trazas sobre las ocho aristas Realizes SUSPECT (2026-12-10, Inception It-3): las aristas con extremo en COMP-002, COMP-003 y COMP-004 — UC-002, UC-003, UC-004 y UC-005 caen en COMP-002 porque las cuatro tratan el mismo dato de jornada; UC-006, UC-007 y UC-008 caen en COMP-003 por el ciclo de vida de noticias; y UC-011 cae en COMP-004 por la lectura del directorio — se constataron una a una contra la Vista Lógica corregida de la re-partición por eje de cambio. El mapeo es verificable y se sostiene: ninguna arista exige corrección, ninguna fila de la Vista Lógica cambia. La fecha de esta revisión del custodio queda registrada en la tabla Traceability para que una redefinición futura de componentes no vuelva a dejar el grafo sin dueño. Con esta revisión el hallazgo Software Architecture Document#F3 queda resuelto.
+
 ## Use-Case View
 Priorización de los 12 UC por significancia arquitectónica (riesgo + cobertura + criticidad) — insumo de planificación para el Project Manager; la columna Volatilidad citada es la publicada en la encuesta del Use-Case Model, fuente única (corrige Use-Case Model#F1). Los cuatro primeros conducen la arquitectura de Elaboration y son los candidatos a diagramas de secuencia.
 
