@@ -1530,44 +1530,91 @@ esta revisión no fija ninguno.
 
 ## Disposition
 ### Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-**Disposición del hito: NO SANCIONABLE en el estado revisado.** No por volumen de hallazgos —ocho, de los cuales
-cuatro son menores o no bloquean— sino por tres defectos que ocupan posiciones que la puerta no puede saltarse.
+**Disposición de esta lente: APROBADO CON CAMBIOS.** Los ocho defectos de la primera convocatoria están corregidos de verdad — no reetiquetados — y las dos correcciones de mayor peso, la retirada de la auditoría declinada y la reconstrucción de la Vista Lógica sobre el eje de cambio, se ejecutaron en todos los artefactos a los que arrastraban, no solo en el que portaba el hallazgo. Lo que impide el cierre limpio es un defecto nuevo, y su forma es lo que lo hace reseñable: el Use-Case Model publicó por fin la columna de volatilidad como fuente única y correcta, y tres artefactos que la citan la reescribieron con valores incompatibles mientras declaraban no reproducirla. La corrección de fondo funcionó; su propagación no.
 
-**Disposición por artefacto:**
+**Lo que esta lente aporta al veredicto del hito.** Cuatro Mayores abiertos, ninguno Crítico. Ninguno exige una decisión del stakeholder: los cuatro se cierran corrigiendo una cita contra un artefacto que ya está bien, o revisando un registro de trazas contra una vista ya corregida. No hay pregunta que elevar — y por eso esta lente no emite `REQUIRES_USER_INPUT`.
 
-| Artefacto | Disposición | Fundamento |
-|---|---|---|
-| Vision | Aprobado | Sin hallazgo |
-| Risk List | Aprobado | Sin hallazgo |
-| Development Case | Aprobado | Solo un menor, que su dueño corrige en su siguiente turno |
-| Use-Case Model | Aprobado con cambios | UCM F1 — Major, y es el insumo del reparto arquitectónico |
-| Software Architecture Document | Aprobado con cambios | SAD F1 — Major; SAD F2 es menor |
-| Iteration Plan | Aprobado con cambios | IP F1 — Major, pero el defecto es la ausencia del Change Request, no el plan |
-| Test Evaluation Summary | Aprobado con cambios | TES F1 — Major; TES F2 es menor |
-| Supplementary Specification | Rechazado | SS F1 — el stakeholder decidió que no se audita el destacado; el texto que lo impone sigue en el artefacto |
+**Los criterios de salida del hito que esta lente puede juzgar.** LCO-2 (frontera del alcance y trazabilidad) en NO MET por las ocho aristas SUSPECT: el grafo marca la cadena como no revisada y la puerta no puede afirmar cobertura que el propio árbol no confirma. LCO-7 (gobierno del cambio) pasa a MET: el Change Request existe, el ledger opera y el régimen `cr:*` está vivo en el tracker. LCO-8 (baseline sin Crítico ni Mayor abierto) en NO MET por los cuatro Mayores de arriba, además de lo que registren las otras lentes. LCO-1, LCO-3, LCO-4 y LCO-5 se sostienen con los defectos contenidos que la matriz de `Review Scope and Criteria` detalla.
 
-**Por qué el hito no se sanciona.** El primer defecto es SS F1, y su naturaleza cambió con la respuesta del
-stakeholder sin dejar de bloquear: ya no hay ninguna decisión pendiente —el stakeholder dijo que no se audita
-destacar ni quitar el destacado— pero el artefacto sigue afirmando esa obligación, de modo que la corrección está
-ordenada y sin ejecutar, y arrastra al Software Architect y al Test Manager, que ya la heredaron en el diseño y en
-los objetos verificables. El segundo es la partición en subsistemas: la arquitectura candidata se organiza hoy por
-capa y por área funcional, de modo que Elaboration no tiene un eje de cambio que heredar; y su causa —la ausencia
-de cualquier volatilidad alta en el modelo de casos de uso— es un Major del documento que la alimenta, así que la
-corrección atraviesa dos roles y no puede hacerse a mitad de la puerta. El tercero es de proceso y está en el plan
-mismo: su criterio de salida 6 exige el ledger de Peticiones de Cambio y ese ledger no existe, ni como artefacto ni
-como entrada en el tracker.
+```plantuml
+@startuml ReviewerLCO2_Disposition
+title Disposición de la lente técnica ante la segunda convocatoria LCO
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
 
-Ninguno de los tres requiere una nueva decisión del stakeholder. Los tres son trabajo del equipo en el siguiente
-ciclo.
+package "Lo que la corrección de It-2 logró" #D5E8D4 {
+  class "8 de 8 cerrados" as CLOSED {
+    sin reetiquetar : cifra de esfuerzo eliminada, no marcada
+    sin reetiquetar : auditoria retirada de los 4 artefactos
+    sin reetiquetar : Vista Logica rehecha, no renombrada
+  }
+  class "Arrastres ejecutados" #D5E8D4 {
+    SS#F1 arrastro : retirado del SAD Data View
+    SS#F1 arrastro : retirado de COMP-003 y del TES
+    UCM#F1 arrastro : SAD, IP y TES citan la columna nueva
+  }
+  class "Gobierno del cambio en pie" as CRG {
+    Change Request : ledger + cr:* vivo
+    Issue #2 : cr:complete
+    criterio de salida 6 : materializado
+  }
+}
 
-Lo que sí queda demostrado y sirve de base a la siguiente iteración: el alcance declarado está modelado sin una
-sola derivación promovida en silencio —12 CU, cada uno citando su FR, sin mecanismos transversales convertidos en
-casos de uso, sin un FR ni un UC sin realización—; la cadena de integración declarada funciona, con la build de
-`main` en verde y ningún pull request ni defecto abierto; los contratos de repositorio existen; y el Risk List
-puntúa sus cinco riesgos en la escala del Development Case y ancla su aceptación en CON-032 sin recortar alcance.
-El esbozo es factible; no es todavía consumible aguas abajo.
+package "Lo que impide el cierre limpio" #F8CECC {
+  class "4 Mayores abiertos" as OPEN {
+    Vision#F1 : columna republicada con valores falsos
+    IP#F2 : UC-011 Medium donde es High
+    TES#F3 : «unico High» donde son cuatro
+    SAD#F3 : 8 aristas SUSPECT
+  }
+  class "1 Menor abierto" as MINOR {
+    Risk List#F1 : Document Control atrasado
+  }
+  class "0 Criticos" as CRIT {
+    ninguna pregunta al stakeholder
+    los 4 se cierran corrigiendo citas
+  }
+}
+
+package "Criterios LCO juzgados por esta lente" #FFF2CC {
+  class "LCO-2 trazabilidad" as LCO2 {
+    estado : NO MET
+    causa : 8 aristas SUSPECT
+  }
+  class "LCO-7 gobierno del cambio" as LCO7 {
+    estado : MET
+    causa : ledger operativo publicado
+  }
+  class "LCO-8 baseline limpia" as LCO8 {
+    estado : NO MET
+    causa : 4 Mayores + 1 Menor de esta lente
+  }
+}
+
+CLOSED -[hidden]- OPEN
+LCO2 -[hidden]- LCO7
+
+note bottom of OPEN
+  Tres de los cuatro son el mismo defecto:
+  la columna de volatilidad republicada
+  por quien ya no es su fuente.
+  Se cierran contra el Use-Case Model,
+  que ya esta correcto.
+end note
+note bottom of CRIT
+  Ningun hallazgo de esta lente exige
+  decision del stakeholder.
+  No se emite REQUIRES_USER_INPUT.
+end note
+@enduml
+```
+
+**Por qué no es un veredicto de rechazo.** Un rechazo devolvería la baseline al punto de partida; los defectos que quedan son de cita y de registro, y la sustancia que la primera convocatoria puso en duda — el alcance de auditoría, la partición en subsistemas, la fuente de la volatilidad, la cifra de esfuerzo, el ledger de cambios — está resuelta y verificable en los artefactos. Lo que falta es que el resto de la baseline lea la fuente corregida en vez de rescribirla, y que el custodio de trazas revise una vista que cambió de componentes. Eso es trabajo de una pasada corta, no de otra iteración de replanteo.
+
+**Por qué no es un veredicto de aprobación.** Los cuatro Mayores son de contenido consumido: cada uno tiene un rol aguas abajo que hereda el valor equivocado. El Test Designer de Elaboration hereda un recorte de insumos de prueba que omite tres de los cuatro casos de uso volátiles; el Project Manager hereda un UC-011 degradado que sale de la lista de los que conducen la arquitectura; el stakeholder lee en el Vision una volatilidad que contradice la del modelo; y el grafo de trazas no confirma la cobertura que la puerta debe leer. Aprobar con esos cuatro abiertos sería declarar cumplido un criterio — LCO-8 — que no lo está.
 
 ### Business Reviewer lens
 <!-- review: Inception I1 -->
