@@ -11,20 +11,22 @@
 | Idioma | Español (CON-033), identificadores y valores declarados no se traducen |
 
 ### Business Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
 | Campo | Valor |
 |---|---|
-| Fase | Inception |
-| Iteración | 4 (Ciclo 1) |
-| Estado | Revisión emitida — dictamen `BR-OK-INACTIVE` sostenido; 0 hallazgos de esta lente |
-| Hito objetivo | Lifecycle Objectives (LCO), cuarta convocatoria |
+| Fase | Elaboration |
+| Iteración | 1 (Ciclo 1) |
+| Estado | Revisión de hito emitida — lente de negocio: dictamen `BR-OK-INACTIVE` sostenido; 0 hallazgos de esta lente |
+| Hito objetivo | Elaboration milestone (Lifecycle Architecture) — en curso, no alcanzado |
+| Idioma | Español (CON-033), identificadores y valores declarados no se traducen |
 | Lente | Business Reviewer — juicio de calidad sobre Business Modeling y sobre el puente negocio→sistema |
 | Escenario de modelado de negocio | Ninguno de los seis aplica — disciplina INACTIVA por §4 del Development Case, re-auditada contra el alcance declarado en esta convocatoria |
-| Artefactos auditados | Development Case (§4 y Disciplines and Intensity), Vision (Problem Statement, Features, Assumptions and Dependencies), Use-Case Model (Use-Case Survey, Use-Case Specifications, Traceability), Supplementary Specification (Functionality), Change Request (Decisions and Status) |
-| Hallazgos previos de esta lente reconciliados | 0 — el ledger no registra hallazgo alguno emitido por esta lente en ninguna convocatoria |
+| Artefactos auditados | Development Case (§4, Disciplines and Intensity, Optional Artifact Triggers), Vision (Problem Statement, Features, Assumptions and Dependencies), Use-Case Model (Use-Case Survey, Use-Case Specifications, Traceability), Supplementary Specification (Functionality), Change Request (Decisions and Status) |
+| Cobertura de modelado de negocio | 0 de 0 — cero BUC, cero trabajadores, cero entidades, cero realizaciones; cada ausencia con sustituto verificado |
+| Hallazgos previos de esta lente reconciliados | 0 — el ledger no registra hallazgo de esta lente con resolución nula |
 | Hallazgos nuevos de esta lente | 0 Crítico, 0 Mayor, 0 Menor |
 | Acciones encomendadas a otros roles | Ninguna |
 | Preguntas al stakeholder | Ninguna — no hay decisión de negocio pendiente que responder |
