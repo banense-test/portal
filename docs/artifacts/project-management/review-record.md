@@ -613,7 +613,7 @@ end note
 
 **Cobertura del árbol de build.** Todo archivo cambiado en los dos PR cae dentro de `src/` o `tests/`, el árbol que compila `Portal.sln` y que la CI cubre entera. No hay segundo manifiesto ni árbol paralelo.
 
-**Elemento entregado.** Cada prueba nombra el elemento que ejerce. La excepción es la que produce F4: las pruebas de identidade jercen `ContextoIdentidad` sobre un principal que la prueba construye y que el producto no produce, porque el host no instala middleware OIDC. La regla que aplico — lo verificado es lo que el producto ejecuta — no se cumple allí.
+**Elemento entregado.** Cada prueba nombra el elemento que ejerce. La excepción es la que produce F4: las pruebas de identidad ejercen `ContextoIdentidad` sobre un principal que la prueba construye y que el producto no produce, porque el host no instala middleware OIDC. La regla que aplico — lo verificado es lo que el producto ejecuta — no se cumple allí.
 
 **Lo que no es hallazgo.** La ausencia de pantalla de consulta de auditoría es correcta (NFR-003: se lee de la base). La ausencia de migración de datos históricos es correcta (CON-029). Que los PR apunten a `iteration/E1` y no a `main` es correcto, y la base la fijé yo: no es materia de hallazgo contra el Implementer.
 
