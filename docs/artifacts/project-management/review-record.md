@@ -1100,169 +1100,139 @@ Aprobados por esta lente; ninguno porta defecto nuevo ni reabre un hallazgo prop
 - **Supplementary Specification.** La lista cerrada de auditoría de NFR-003 coincide exactamente con lo que el stakeholder fijó — publicar, editar, despublicar, cambiar la categoría del trabajador y corregir/insertar un fichaje, con valor anterior y motivo solo en la corrección — y destacar figura expresamente como no auditado, sin marca de derivación pendiente. La orden prioritaria del stakeholder de retirar la auditoría del destacado está ejecutada en el texto, verificada en Functionality.
 
 ### Review Coordinator lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-Ledger consolidado del hito, copiado del ledger SCM (`read_artifact_findings` sobre los once artefactos). Un finding está abierto mientras no lleve objeto de resolución: los siete heredados de REV-02 llevan la suya y están cerrados; los tres de esta convocatoria no. Cero Críticos, dos Mayores, un Menor.
+<!-- review: Inception I4 -->
+
+#### Ledger consolidado del hito
+
+Ledger copiado de `read_artifact_findings` sobre los once artefactos persistidos en esta convocatoria. Un finding está abierto mientras no lleve objeto de resolución. Cero Críticos, cero Mayores y tres Menores abiertos al cierre.
 
 ```plantuml
-@startuml PortalLCO3_ConsolidatedLedger
-title Ledger consolidado del hito LCO - tercera convocatoria: 3 abiertos con propietario, 7 cierres verificados
+@startuml PortalLCO4_ConsolidatedLedger
+title Ledger consolidado del hito LCO - cuarta convocatoria: cero abiertos de severidad retenedora
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
-package "ABIERTOS al cierre de REV-03" #F8CECC {
-  class "Software Architecture Document#F4" as A1 {
+package "ABIERTO al cierre de REV-04 - 3 Menores, 3 propietarios" #FFF2CC {
+  class "Test Evaluation Summary#F5" as M1 {
     lente : Reviewer
-    criterio : trace-gap
-    severidad : Mayor
-    defecto : NFR-002 sin arista ni fila
-    propietario : Software Architect
-    verifica : System Analyst (custodia)
-    mueve : LCO-2 y LCO-8
-  }
-  class "Test Evaluation Summary#F4" as A2 {
-    lente : Reviewer
-    criterio : consumed-defect
-    severidad : Mayor
-    defecto : evidencia SCM contra el estado medido
+    criterio : contained-defect ; severidad : Menor
+    defecto : clausula de estado presente en la senal de build
     propietario : Test Manager
-    mueve : LCO-8
+    consumidor : ninguno
   }
-  class "Software Architecture Document#F5" as A3 {
+  class "Development Case#F2" as M2 {
     lente : Reviewer
-    criterio : contained-defect
-    severidad : Menor
-    defecto : rotulo de version en la prosa
-    propietario : Software Architect
-    mueve : ningun criterio
+    criterio : contained-defect ; severidad : Menor
+    defecto : veredicto del Glosario apoyado en CON-033
+    propietario : Process Engineer
+    consumidor : ninguno
+  }
+  class "Risk List#F2" as M3 {
+    lente : Management Reviewer
+    criterio : contained-defect ; severidad : Menor
+    defecto : mitigacion de R003 cita el Plan de Pruebas
+    propietario : Project Manager
+    consumidor : ninguno
   }
 }
 
-package "CERRADOS en REV-03 - 7 de 7 heredados de REV-02" #D5E8D4 {
-  class "Lente tecnica - 5 cierres" as C1 {
-    Vision F1 : columna de volatilidad retirada
-    Risk List F1 : Document Control y nodo sin iteracion
-    Iteration Plan F2 : sin volatilidad por fila
-    Software Architecture Document F3 : 8 aristas limpias
-    Test Evaluation Summary F3 : cuatro High
+package "CERRADOS en REV-04 - 3 de 3 heredados de REV-03" #D5E8D4 {
+  class "Software Architecture Document#F4" as C1 {
+    lente : Reviewer ; criterio : trace-gap ; Mayor
+    verificado : fila de COMP-002 y arbol NFR-002 hacia COMP-002
+    resultado : Resolved
   }
-  class "Lente de gestion - 2 cierres" as C2 {
-    Vision F1 : decision de BG-001 escrita
-    Risk List F1 : R004 transferida a STK-001
+  class "Test Evaluation Summary#F4" as C2 {
+    lente : Reviewer ; criterio : consumed-defect ; Mayor
+    verificado : tracker y build medidos, cotejados con Change Request
+    resultado : Resolved
+  }
+  class "Software Architecture Document#F5" as C3 {
+    lente : Reviewer ; criterio : contained-defect ; Menor
+    verificado : Architectural Representation sin cifra de version
+    resultado : Resolved
   }
 }
 
 package "Lentes ejecutadas en esta convocatoria" #DAE8FC {
   class "Reviewer - tecnica" as L1 {
-    hallazgos : 2 Mayor y 1 Menor
+    hallazgos : 0 Critico, 0 Mayor, 2 Menor
     disposicion : APROBADO CON CAMBIOS
   }
-  class "BusinessReviewer - negocio" as L2 {
+  class "Business Reviewer - negocio" as L2 {
     hallazgos : 0
     dictamen : BR-OK-INACTIVE
   }
-  class "ManagementReviewer - autoridad" as L3 {
-    hallazgos propios : 0
-    veredicto : No-Go
-    sancion : REFUSED
+  class "Management Reviewer - autoridad" as L3 {
+    hallazgos : 0 Critico, 0 Mayor, 1 Menor
+    veredicto : Go ; sancion GRANTED
   }
 }
 
-package "Criterios de salida del hito" #FFF2CC {
-  class "MET - 6 de 8" as K1 {
-    LCO-1 Alcance y objetivos
-    LCO-3 Riesgos puntuados y aceptados
-    LCO-4 Plan de fases
-    LCO-5 Arquitectura candidata
-    LCO-6 Aceptacion verificable
-    LCO-7 Gobierno del cambio
-  }
-  class "NO MET - 2 de 8" as K2 {
-    LCO-2 : NFR-002 sin camino de verificacion
-    LCO-8 : dos Mayor abiertos
+package "Criterios de salida adjudicados" #D5E8D4 {
+  class "MET - 8 de 8" as K1 {
+    LCO-1 alcance y objetivos
+    LCO-2 trazabilidad
+    LCO-3 riesgos
+    LCO-4 plan de fases
+    LCO-5 arquitectura candidata
+    LCO-6 aceptacion verificable
+    LCO-7 gobierno del cambio
+    LCO-8 linea base sin Mayores
   }
 }
 
-A1 -[hidden]- A2
-A2 -[hidden]- A3
+M1 -[hidden]- M2
+M2 -[hidden]- M3
 C1 -[hidden]- C2
-K1 -[hidden]- K2
+C2 -[hidden]- C3
+L1 -[hidden]- L2
+L2 -[hidden]- L3
 
-A1 --> K2
-A2 --> K2
-L1 --> A1
-L3 --> K2
+C1 --> K1 : mueve LCO-2 y LCO-8 a MET
+C2 --> K1
+L3 --> K1
 
-note bottom of A1
-  Propietario resuelto en esta consolidacion: el Software Architect
-  publica la fila por ser dueno del artefacto; el System Analyst la
-  declara vigente como custodio de trazas.
-end note
-note bottom of L2
-  Cero hallazgos no es abstencion: la lente audito el veredicto de
-  inactividad y el puente negocio->sistema, y no re-emite defectos
-  ajenos ni los aprueba.
+note bottom of M1
+  Los tres Menores comparten forma y ninguno tiene
+  consumidor: su correccion no mueve ningun criterio
+  de salida ni requiere decision del stakeholder.
 end note
 @enduml
 ```
 
-#### Ledger consolidado del hito
-
-| # | Hallazgo | Lente emisora | Criterio | Severidad | Propietario | Plazo | Efecto |
+| # | Hallazgo | Lente emisora | Criterio | Severidad | Propietario | Plazo | Efecto sobre la puerta |
 |---|---|---|---|---|---|---|---|
-| 1 | `Software Architecture Document#F4` | Reviewer | `trace-gap` | Mayor | Software Architect | Inception It-4, antes de la cuarta convocatoria | LCO-2 NO MET y LCO-8 NO MET |
-| 2 | `Test Evaluation Summary#F4` | Reviewer | `consumed-defect` | Mayor | Test Manager | Inception It-4, antes de la cuarta convocatoria | LCO-8 NO MET |
-| 3 | `Software Architecture Document#F5` | Reviewer | `contained-defect` | Menor | Software Architect | Siguiente turno del propietario | Ninguno — no bloquea la puerta |
+| 1 | `Test Evaluation Summary#F5` | Reviewer | `contained-defect` | Menor | Test Manager | Siguiente turno del propietario, dentro de Elaboration | Ninguno — no retiene el hito |
+| 2 | `Development Case#F2` | Reviewer | `contained-defect` | Menor | Process Engineer | Siguiente turno del propietario, dentro de Elaboration | Ninguno — no retiene el hito |
+| 3 | `Risk List#F2` | Management Reviewer | `contained-defect` | Menor | Project Manager | Siguiente turno del propietario, dentro de Elaboration | Ninguno — no retiene el hito |
 
-Ninguno de los tres exige una decisión del stakeholder: los tres son correcciones de contenido que su propietario ya posee. Ninguno es de alcance, de calendario ni de presupuesto, y ninguno abre Petición de Cambio — coherente con el ledger del Change Control Manager, que registra cero CR abiertas hacia un artefacto.
+**Hallazgos cerrados en esta convocatoria.** `Software Architecture Document#F4` (Mayor, `trace-gap`), `Test Evaluation Summary#F4` (Mayor, `consumed-defect`) y `Software Architecture Document#F5` (Menor, `contained-defect`), los tres con resolución emitida por la lente que los registró. Ninguno se cerró por orden recibida, por decisión del CCB ni por el paso de la iteración: cada cierre se apoya en una lectura del artefacto corregido y en una medición repetida en esta convocatoria.
 
-#### Software Architecture Document — Software Architecture Document#F4 (Major)
-
-NFR-002 es el único requisito declarado sin arista en el grafo ni fila en la tabla `Traces From`. El árbol de trazas imprime NFR-001 → COMP-002 y NFR-003 → COMP-006; NFR-002 no aparece ni como raíz ni como extremo. El artefacto sí afirma la cualidad —la tabla Quality le dedica su primera fila y ADR-001 y ADR-005 la usan como criterio de la topología de dos nodos—, de modo que un requisito declarado conduce decisiones arquitectónicas sin que el grafo registre dónde se realiza. Mientras la arista no exista, LCO-2 no puede leerse en MET y el Test Evaluation Summary se ve obligado a asignarle fase de verificación sin poder nombrar el componente que la soporta.
-
-**Remediación.** Publicar la fila de NFR-002 en la tabla Traceability del SAD con NFR-002 en `Traces From` del componente que la soporta y Link Type `Derives` —el runtime de COMP-002, cuya disponibilidad se mide, y/o el nodo de base de datos de ADR-005 si el arquitecto juzga que la cualidad se reparte—, registrarla en el grafo para que el árbol la imprima, y comprobar en el mismo movimiento que las filas de `Traces From` cubren los tres NFR declarados. No basta con nombrarla en Quality: la tabla publica las aristas.
-
-**Propietario y verificación.** El Software Architect publica la fila por ser dueño del artefacto; el System Analyst la declara vigente como custodio de trazas, y el cierre lo materializa la llamada `resolve_artifact_finding` de la lente técnica. La lente de gestión asignó el mismo defecto al custodio de trazas: la consolidación lo resuelve abajo, en Conflictos, sin duplicar el hallazgo.
-
-#### Test Evaluation Summary — Test Evaluation Summary#F4 (Major)
-
-La evidencia SCM que el documento publica no corresponde al estado observable. Afirma que el tracker de issues no registra ninguna entrada cuando registra el Issue #2, cerrado con `cr:complete`, y cita dos builds superadas por el run vigente 48513561171 sobre el commit `9b0d4c9f`. El defecto alcanza a la puerta entera: el artefacto Change Request del mismo hito declara cero Issues abiertas con una única CR cerrada y apoya en ello la materialización de LCO-7, de modo que dos artefactos de la misma convocatoria publican hechos contradictorios sobre si el ledger de cambios existe. La conclusión cualitativa —la cadena de integración funciona— sigue siendo cierta; la evidencia que la sostiene está mal transcrita.
-
-**Remediación.** Reescribir el párrafo de señales SCM sobre el estado medido: el tracker contiene el Issue #2 cerrado con `cr:complete` y ninguna abierta; la build vigente del pipeline `.github/workflows/ci.yml` es el run 48513561171 en `success` sobre `9b0d4c9f` en `main`. Retirar los dos números de run superados sin conservarlos como referencia, y contrastar la fila con el Change Request § Decisions and Status antes de publicar.
-
-**Propietario.** Test Manager; cierra la lente técnica.
-
-#### Software Architecture Document — Software Architecture Document#F5 (Minor)
-
-Architectural Representation abre con «Versión Inception IT-2» y cierra con «arquitectura candidata para la segunda convocatoria del hito LCO», mientras el Document Control del mismo artefacto declara Iteración 3 y la sección Custodia de trazas registra trabajo fechado en It-3. La arquitectura que se lleva a la puerta incluye la revisión de esta iteración, de modo que la cifra de la prosa la sitúa en la convocatoria equivocada. Ningún otro rol construye sobre ese rótulo y ningún criterio de salida depende de él: el campo de iteración pertenece al Document Control.
-
-**Remediación.** Llevar la prosa al estado vigente y hacer que cualquier referencia a IT-2 describa solo lo que se estableció entonces, sin fechar la versión del documento en la prosa. Se corrige en el mismo turno y sobre el mismo artefacto que el hallazgo 1.
-
-**Propietario.** Software Architect; cierra la lente técnica. No bloquea la puerta.
+**Un defecto no es una remediación.** Los tres Menores citados son obligaciones de corrección de sus propietarios y no abren Petición de Cambio: ninguno amplía, recorta ni aplaza alcance declarado, y ninguno requiere una decisión del stakeholder. Coincide con el ledger del Change Control Manager, que en esta convocatoria registra cero CR abiertas hacia un artefacto.
 
 #### Conflictos entre lentes resueltos en esta consolidación
 
-**Conflicto 1 — el propietario del `Software Architecture Document#F4` difiere entre dos lentes.** La lente técnica lo asigna al Software Architect; la lente de gestión, al System Analyst como custodio de trazas. Ambas lecturas describen trabajo real y distinto: uno es dueño del artefacto y de su tabla, el otro es dueño del grafo. Resolución: el Software Architect publica la fila en la tabla —es su sección y ninguna otra lente puede escribirla—, el System Analyst declara vigente la arista como custodio, y el cierre pertenece a la lente que emitió el hallazgo, la técnica. Se registra un solo propietario de la acción y un verificador nombrado, no dos propietarios del mismo defecto.
+**Conflicto 1 — la atribución de los tres Menores al cierre.** Las lentes técnica y de autoridad coinciden en el universo —dos Menores de la lente técnica más uno de la lente de gestión—, pero la lente de negocio afirmó en su Disposición que «los tres Menores abiertos del hito pertenecen a la lente técnica». Es una afirmación de atribución, no de severidad, y es incorrecta contra el ledger: `Risk List#F2` lo registró la lente de gestión y su propietario es el Project Manager. **Resolución:** la consolidación se ancla al ledger, que atribuye dos Menores a la lente técnica y uno a la de gestión; cada propietario figura en la tabla de arriba y ninguno queda duplicado. La afirmación de la lente de negocio no se propaga al veredicto y no se convierte en hallazgo: no describe un defecto de artefacto y ningún rol construye sobre ella.
 
-**Conflicto 2 — la lente de gestión cita dos Mayores y el ledger registra dos Mayores, pero no el mismo conjunto.** La lente de gestión cita `Software Architecture Document#F4` y `Test Evaluation Summary#F4`; el ledger SCM coincide exactamente. No hay discrepancia de universo en esta convocatoria, a diferencia de REV-02, donde la narrativa citaba cuatro y el ledger seis. Resolución: la cuenta de la consolidación se ancla al ledger —dos Mayores y un Menor— y se verifica que coincide con la que la autoridad adjudica a la puerta. Que coincidan es lo que permite afirmar que ningún Mayor quedó fuera del veredicto.
+**Conflicto 2 — la lente técnica y la de gestión declaran disposiciones distintas sobre los mismos artefactos.** La lente técnica deja `Test Evaluation Summary#F5` y `Development Case#F2` abiertos y considera aprobados por esta lente el SAD y el Use-Case Model; la lente de gestión no re-emite ni cierra ninguno de los dos y declara en cambio abierto uno propio, `Risk List#F2`. **Resolución:** no hay conflicto de contenido sino de competencia. Cada hallazgo pertenece a la lente que lo emitió y solo ella lo cierra; la consolidación no adjudica a una lente el defecto de otra. El recuento del hito suma las tres aportaciones sin fusionarlas.
 
-**Conflicto 3 — LCO-3 pasa de PARCIAL a MET.** En REV-02 la lente técnica lo declaraba PASS y la de gestión PARCIAL, y prevaleció PARCIAL porque `Risk List#F1` de gestión seguía abierto. Ese hallazgo está cerrado: el tratamiento de R004 declara «Ninguna dentro del proyecto», R004 figura transferida a STK-001 con P3×I2, y ninguna etapa del ciclo de vida alberga la captura. Resolución: LCO-3 pasa a MET, y el cambio de adjudicación se sostiene en un cierre verificado en el artefacto, no en una relectura del criterio. Es la única adjudicación que se mueve de PARCIAL a MET en esta convocatoria.
+**Conflicto 3 — REV-03 declaraba dos criterios en NO MET y REV-04 los declara en MET.** No es una relectura del criterio: LCO-2 y LCO-8 estaban en NO MET por dos Mayores concretos, y esta convocatoria mide que ambos están cerrados y que la arista NFR-002 → COMP-002 se imprime en el árbol. **Resolución:** el cambio de adjudicación se sostiene en un cierre verificado en el artefacto y en el grafo, no en la desaparición del defecto por el paso de la iteración. Es el único movimiento de NO MET a MET de esta puerta y afecta a dos de los ocho criterios.
 
-**Conflicto 4 — LCO-2 y LCO-8 siguen en NO MET por una causa distinta de la de REV-02.** En REV-02 se debían a ocho aristas `Realizes` en SUSPECT y a seis Mayores. Las ocho aristas están limpias y verificadas contra el grafo, y seis de los siete hallazgos están cerrados. Resolución: el veredicto se mantiene en NO MET, pero no por arrastre: NFR-002 nunca estuvo en la lista heredada de nadie y sigue sin arista. Se registra explícitamente que un criterio puede seguir incumplido por una causa nueva, para que la cuarta convocatoria no se lea como una repetición de la tercera.
-
-**Conflicto 5 — la lente de negocio no emitió hallazgos.** No es abstención ni lente inactiva: auditó el veredicto §4 del Development Case contra el alcance declarado, verificó el puente negocio→sistema con trece FR, doce UC y doce filas `Refines`, y comprobó en el texto de la Especificación Complementaria que la orden prioritaria del stakeholder —retirar la auditoría del destacado— está ejecutada. Resolución: cuenta como lente ejecutada con cero hallazgos; no se le atribuye aprobación ni desaprobación de los defectos de las otras lentes, que declara expresamente ajenos, y no se le pide cerrar ninguno.
+**Conflicto 4 — la lente de negocio no emitió hallazgos en ninguna de las cuatro convocatorias.** No es abstención ni lente inactiva: re-auditó los cuatro criterios de §4 del Development Case contra el alcance declarado, verificó el puente negocio→sistema con trece FR y doce filas `Refines`, y comprobó en el texto de la Especificación Complementaria que la lista cerrada de auditoría es la del stakeholder. **Resolución:** cuenta como lente ejecutada con cero hallazgos y sin condición; no se le atribuye aprobación ni desaprobación de los defectos de las otras lentes, que declara expresamente ajenos.
 
 #### Ausencias registradas sin convertirlas en hallazgo
 
 | Ausencia | Por qué no es hallazgo | Dónde queda registrada |
 |---|---|---|
-| Iteration Assessment en plantilla | Se escribe en el punto de evaluación posterior a esta revisión, por diseño del proceso | Ninguna acción |
-| Iteration Plan no nombra los hallazgos de It-3 | Llegan al plan en el punto de evaluación posterior | Ninguna acción |
-| Glosario no producido | Excluido por CON-033 — decisión declarada, no vacío | Development Case, disparadores opcionales |
-| Modelo de Datos, Modelo de Despliegue, Prueba de Concepto, Prototipo de UI y Plan de Pruebas no producidos | Los seis disparadores se auditaron contra su condición; ninguno salta en Inception y los sujetos a fase se re-evalúan en Elaboration | Development Case, disparadores opcionales |
-| Sin código de producto ni baseline etiquetada | Inception no produce código; no hay nada que integrar | Ninguna acción |
-| CodeReviewer no convocada | No hay código de producto que revisar en la fase | Document Control, participación |
+| `Iteration Assessment` en plantilla | Se escribe en el punto de evaluación posterior a esta revisión, por diseño del proceso | Ninguna acción |
+| `Iteration Plan` no nombra los hallazgos de It-4 | Llegan al plan en el punto de evaluación posterior | Ninguna acción |
+| `Glossary` no producido | Su condición §5.2 no se cumple — el dominio no usa vocabulario especializado. La prohibición que el Development Case le atribuía a CON-033 es `Development Case#F2` y no convierte la ausencia en defecto | Development Case, disparadores opcionales |
+| `Data Model`, `Deployment Model`, `Architectural Proof-of-Concept`, `User-Interface Prototype` y `Test Plan` no producidos | Los seis disparadores se auditaron contra su condición; ninguno salta en Inception y los sujetos a fase se re-evalúan en Elaboration | Development Case, disparadores opcionales |
+| Sin código de producto ni línea base etiquetada | Inception no produce código; no hay nada que integrar ni que revisar por la lente de código | Document Control, participación |
 
 ## Resolutions and Actions
 ### Reviewer lens
