@@ -1337,124 +1337,93 @@ stop
 **Lo que esta lente no ordena y no puede ordenar.** No ordena reabrir el alcance ni los objetivos: el stakeholder los confirmó en esta convocatoria, como en las dos anteriores. No ordena corregir el Iteration Plan por no nombrar los hallazgos de esta iteración — llegan al plan en el punto de evaluación posterior, por diseño del proceso. No ordena producir el Iteration Assessment, que se escribe después de esta revisión. No ordena ningún trabajo para Keycloak ni para Active Directory, que están fuera de este proyecto. No fija fecha, duración ni presupuesto para la siguiente pasada.
 
 ### Review Coordinator lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-#### Acciones priorizadas para la tercera convocatoria
-
-Siete acciones abiertas en tres grupos independientes entre sí y una sola precedencia. El orden no es preferencia de estilo: invertir la precedencia reproduce el defecto que la corrección persigue.
+Siete cierres verificados y tres acciones abiertas en dos propietarios. Una sola precedencia: las dos acciones del SAD se ejecutan en el mismo turno y la del TES corre en paralelo porque no comparte artefacto ni fuente.
 
 ```plantuml
-@startuml PortalLCO2_CorrectionChain
-title Orden de correccion para la tercera convocatoria del hito LCO - precedencias que no deben romperse
+@startuml PortalLCO3_CorrectionChain
+title Ruta de correccion para la cuarta convocatoria del hito LCO
 skinparam shadowing false
 skinparam activityDiamondBackgroundColor #FFF2CC
 
 |#LightYellow|ReviewCoordinator|
 start
-:Consolidar el ledger de REV-02: 10 cerrados, 7 abiertos;
-:Tres grupos independientes entre si;
-
-fork
-  |#MediumSpringGreen|System Analyst|
-  :G1 - Vision: retirar la columna Volatilidad de Features\n( Vision#F1 tecnica ) y el marcador ASSUMPTION\nde la linea base de BG-001 ( Vision#F1 gestion );
-  :Ambas correcciones en el mismo turno:\nun solo propietario, un solo artefacto;
-fork again
-  |#LightBlue|Project Manager|
-  :G2 - corregir las dos citas de volatilidad del Plan\n( UC-011 High, UC-012 Low - Iteration Plan#F2 )\ny reescribir el tratamiento de R004\n( Risk List#F1 gestion ), mas su Document Control;
-fork again
-  |#LightBlue|Test Manager|
-  :G3 - sustituir «unico CU en High» por los cuatro\ny corregir los insumos de prueba de Elaboration\n( Test Evaluation Summary#F3 );
-end fork
-
+:Consolidar el ledger de REV-03: 7 cerrados y 3 abiertos;
+:Tres acciones, dos propietarios, una sola precedencia;
+|#LightBlue|Software Architect|
+:Paso 1 - publicar la fila de NFR-002 en la tabla Traceability con Link Type Derives\ny registrarla en el grafo para que el arbol la imprima;
+note right
+  Software Architecture Document#F4
+  Mayor, trace-gap: mueve LCO-2 y LCO-8
+end note
+:Paso 2 - llevar el rotulo de Architectural Representation al estado vigente,\nsin cifra de iteracion en la prosa;
+note right
+  Software Architecture Document#F5
+  Menor, contained-defect: mismo turno, coste cero
+end note
 |#MediumSpringGreen|System Analyst|
-:UNICA PRECEDENCIA - G1 cierra antes de G4;
-:G4 - revisar las ocho aristas Realizes SUSPECT\ncontra la Vista Logica corregida y declararlas limpias\n( Software Architecture Document#F3 );
+:Declarar vigente la arista nueva como custodio de trazas;
+|#LightGreen|Test Manager|
+:Paso 3 - reescribir la evidencia SCM sobre el estado medido de la iteracion;
 note right
-  La precedencia existe porque el custodio de trazas
-  confirma cobertura contando sobre los UC que la
-  columna de volatilidad nombra. Revisar las aristas
-  mientras el Vision publica otra columna reproduce
-  la ambiguedad que el hallazgo senala.
+  Test Evaluation Summary#F4
+  Mayor, consumed-defect: independiente, en paralelo
 end note
-
-|#LightGreen|Reviewer / Management Reviewer|
-:Cerrar cada hallazgo con la llamada de la lente que lo emitio:
-note right
-  Una frase del Review Record que diga «resuelto»
-  no cierra nada. Cierra resolve_artifact_finding
-  de la lente emisora: Reviewer para F3 y F2 tecnicas,
-  ManagementReviewer para los dos de gestion.
-end note
-
+|#LightGreen|Reviewer|
+:Cerrar los tres con resolve_artifact_finding de la lente que los emitio;
 |#LightYellow|ReviewCoordinator|
-:Tercera convocatoria del hito LCO\ncon los siete hallazgos reconciliados uno a uno;
-:LCO-2 y LCO-8 pueden pasar a MET;
-:LCO-3 pasa a MET con Risk List#F1 gestion cerrado;
-stop
-@enduml
-```
-
-#### Acciones, propietarios y verificación de cierre
-
-| Grupo | Hallazgo | Acción que lo cierra | Propietario | Verifica el cierre |
-|---|---|---|---|---|
-| G1 | `Vision#F1` (técnica) | Retirar la columna Volatilidad de la tabla Features en vez de reescribirla — es juicio arquitectónico que este artefacto no posee — y sustituirla por la remisión al UC que realiza cada función: F-01 y F-02 → UC-001; F-04 → UC-003, UC-004, UC-005; F-07 → UC-011 | System Analyst | Reviewer |
-| G1 | `Vision#F1` (gestión) | Retirar el marcador `[ASSUMPTION]` de la línea base de BG-001 y escribir la decisión del stakeholder — medición fuera del proyecto, una vez entregado, como verificación retrospectiva — eliminando la frase «se mide al arrancar el proyecto» | System Analyst | Management Reviewer |
-| G2 | `Iteration Plan#F2` | Eliminar el valor de volatilidad de las filas de la tabla y dejar solo el tratamiento, remitiendo a la columna única del Use-Case Model; corregir la frase que declara no reproducirla para que describa lo que la tabla hace | Project Manager | Reviewer |
-| G2 | `Risk List#F1` (gestión) | Reescribir el tratamiento de R004 sobre la decisión del stakeholder: sin captura dentro del proyecto, sin planificación de Transición en la mitigación, sin el Project Manager como ejecutor; recalcular magnitud y propietario | Project Manager | Management Reviewer |
-| G2 | `Risk List#F1` (técnica) | Document Control a Iteración 2 con el estado real, y el nodo del diagrama de clasificación rotulado por lo que es, sin iteración en el título | Project Manager | Reviewer |
-| G3 | `Test Evaluation Summary#F3` | Sustituir las cuatro menciones a «único CU en Volatility: High» por los cuatro reales — UC-001, UC-004, UC-005 y UC-011 — y corregir los insumos de prueba de Elaboration para que nombren el detalle de los cuatro, además de UC-009 y UC-010 por CON-009 | Test Manager | Reviewer |
-| G4 | `Software Architecture Document#F3` | Revisar las ocho aristas `Realizes` SUSPECT una a una contra la Vista Lógica corregida y declararlas limpias en el registro de trazas, añadiendo la fecha de la revisión del custodio a la tabla | System Analyst (custodio de trazas) | Reviewer |
-
-**Precedencia única — G4 después de G1.** El custodio de trazas confirma cobertura contando sobre los casos de uso que la columna de volatilidad nombra. Mientras el Vision publique una columna incompatible con la del Use-Case Model, la revisión de las aristas se hace contra dos fuentes que se contradicen y el defecto `trace-gap` se reproduce aunque cada arista quede confirmada. G1 cierra primero; G4 después. Las demás acciones no dependen entre sí: las tres de G2 y la de G3 se corrigen contra el Use-Case Model, que ya está correcto y cerrado, de modo que son correcciones de cita y pueden ejecutarse en paralelo.
-
-**Qué se conserva verificado y no se rehace.** Diez de los once artefactos llegan sin defecto abierto, y cinco de ellos — Use-Case Model, Supplementary Specification, Development Case, Change Request e Iteration Assessment — no tienen ninguna acción en esta lista. La columna de volatilidad del Use-Case Model es la fuente única y correcta contra la que se corrigen los tres artefactos que la citan; la Vista Lógica rehecha sobre el eje de cambio sostiene la arquitectura candidata y no se toca; el ledger de Change Request opera bajo el régimen `cr:*` y materializa el criterio de salida 6. Nada de eso se replantea.
-
-#### Riesgo de revisión y escalado
-
-```plantuml
-@startuml PortalLCO2_Escalation
-title Ruta de escalado de la deuda de revision - estado en la segunda convocatoria
-skinparam shadowing false
-
-|#LightYellow|ReviewCoordinator|
-start
-:Asignar propietario, severidad y plazo\na cada hallazgo en la consolidacion;
-if (Algun Critico abierto?) then (no)
-  :0 Criticos en el ledger;
-else (si)
-  :REQUIRES_USER_INPUT al stakeholder;
-  stop
-endif
-
-:6 Mayores y 1 Menor abiertos con propietario;
-
-if (Algun plazo incumplido al cierre de It-3?) then (si)
-  :Aviso escrito al Project Manager\nen 1 dia habil;
-  :Registrar como riesgo de revision\nde la Iteration Assessment;
-  if (El mismo defecto reaparece\nsin correccion?) then (si)
-    :Elevar como riesgo de proceso\nal CCB;
-  else (no)
-    :Reprogramar con el propietario;
-  endif
+if (Queda algun Critico o Mayor abierto?) then (si)
+  :La convocatoria siguiente no se sanciona\ny la fase itera de nuevo;
 else (no)
-  :Los siete se ejecutan en el turno de su propietario;
+  :LCO-2 y LCO-8 pueden leerse en MET\ny la sancion vuelve al stakeholder;
 endif
-
-|#LightGreen|Reviewer / Management Reviewer|
-:Cerrar con la llamada de la lente emisora;
-|#LightYellow|ReviewCoordinator|
-:Tercera convocatoria del hito LCO;
 stop
-
-note bottom
-  La deuda de revision actual es 7 de 7 con propietario
-  asignado y ninguna vencida: los plazos se fijan en esta
-  consolidacion. Un hallazgo vencido no se cierra por
-  antiguedad, se escala.
-end note
 @enduml
 ```
+
+#### Cierres verificados en esta convocatoria
+
+Siete hallazgos de REV-02 cerrados por la lente que los emitió, verificados en el contenido corregido y no en el registro de cierre.
+
+| Hallazgo | Lente | Severidad previa | Qué se corrigió, y dónde se verificó |
+|---|---|---|---|
+| `Vision#F1` | Reviewer | Mayor | La columna Volatilidad desapareció de la tabla Features: sus columnas son `#`, Función, Trazabilidad, Casos de uso que la realizan y Criterio de éxito observable, y la nota que cierra la tabla declara que la volatilidad se lee en la columna única del Use-Case Model. Los motivos rechazados («el mecanismo está fijado», «formato y régimen fijados por regla declarada») ya no aparecen. Verificado en Features. |
+| `Vision#F1` | Management Reviewer | Mayor | El marcador `[ASSUMPTION]` de la línea base de BG-001 desapareció y la decisión del stakeholder está escrita en Problem Statement y en Assumptions and Dependencies. «Se mide al arrancar el proyecto» no figura en ninguna línea. Verificado en ambas secciones. |
+| `Risk List#F1` | Reviewer | Menor | Document Control en «Iteración 3 (Ciclo 1)» con el estado real, y el nodo del diagrama de clasificación rotulado «Registro de riesgos vigente», sin iteración en el título. Verificado en Document Control y Risk Classification. |
+| `Risk List#F1` | Management Reviewer | Mayor | Mitigación de R004 en «Ninguna dentro del proyecto»; R004 transferida a STK-001 con P3×I2=6; sin planificación de Transición y sin el Project Manager como ejecutor; la arista R004 → BG-001 se mantiene. Verificado en Risk Mitigation and Contingency y Risk Register. |
+| `Iteration Plan#F2` | Reviewer | Major | La tabla «Use Cases and Scenarios Addressed» tiene columnas CU, Nombre, Fuente y Tratamiento, sin valor de volatilidad por fila; UC-011 y UC-012 figuran como «Encuesta (Must)». La prosa ahora describe lo que la tabla hace. Verificado en esa sección. |
+| `Software Architecture Document#F3` | Reviewer | Mayor | Las ocho aristas de realización dejaron de estar SUSPECT: UC-002..UC-005 → COMP-002, UC-006..UC-008 → COMP-003 y UC-011 → COMP-004, todas `Realizes` limpias, sin rol pendiente. La tabla Traceability y Custodia de trazas registran la revisión fechada 2026-12-10. Verificado en el grafo y en ambas secciones. |
+| `Test Evaluation Summary#F3` | Reviewer | Mayor | Las cuatro menciones a un único CU en High se sustituyeron por los cuatro reales —UC-001, UC-004, UC-005 y UC-011— en Test Summary, Test Scope, Estrategia de cobertura y el diagrama de misión; los insumos de prueba de Elaboration nombran el detalle de los cuatro y después UC-009 y UC-010 por CON-009. Verificado en esas secciones. |
+
+#### Acciones abiertas y orden de corrección
+
+| Orden | Hallazgo | Acción que lo cierra | Propietario | Cierra |
+|---|---|---|---|---|
+| 1 | `Software Architecture Document#F4` | Publicar la fila de NFR-002 en la tabla Traceability con NFR-002 en `Traces From` del componente que la soporta y Link Type `Derives`, registrarla en el grafo y comprobar que las filas cubren los tres NFR declarados | Software Architect | Reviewer |
+| 2 | `Software Architecture Document#F5` | Llevar la prosa de Architectural Representation a la tercera convocatoria, sin cifra de iteración fuera del Document Control | Software Architect | Reviewer |
+| 3 | `Test Evaluation Summary#F4` | Reescribir la evidencia SCM sobre el estado medido: Issue #2 cerrado con `cr:complete` y ninguna abierta; run 48513561171 en `success` sobre `9b0d4c9f`; retirar los dos runs superados | Test Manager | Reviewer |
+
+**Precedencia.** El orden 1 va primero: es el único que mueve un criterio de salida y su corrección es una fila de tabla más el registro de la arista. El orden 2 se ejecuta en el mismo turno y sobre el mismo artefacto, sin coste añadido y sin dependencia con el primero. El orden 3 es independiente y corre en paralelo: no toca artefacto compartido y su fuente es el estado del SCM. El System Analyst, como custodio de trazas, declara vigente la arista del orden 1 después de publicada — no publica la fila, y esa distinción es la que evita que el mismo defecto tenga dos propietarios.
+
+**Ninguna de las tres acciones requiere una decisión del stakeholder.** Las tres son trabajo de sus propietarios sobre contenido que ya poseen, ninguna recorta, aplaza ni reabre alcance declarado, y ninguna contradice la instrucción del stakeholder de ejecutar el orden priorizado sin reabrir el alcance ni los objetivos ya confirmados.
+
+#### Métricas de efectividad de la revisión
+
+| Indicador | REV-01 | REV-02 | REV-03 | Lectura |
+|---|---|---|---|---|
+| Artefactos en alcance con revisión formal | 11 de 11 | 11 de 11 | 11 de 11 | Cobertura completa en las tres convocatorias; ningún artefacto de la fase llega a la puerta sin revisión formal |
+| Hallazgos heredados cerrados en la convocatoria siguiente | — | 10 de 10 | 7 de 7 | El cierre se mantiene en el 100 %: ningún defecto de una convocatoria sobrevive a la siguiente |
+| Hallazgos nuevos por convocatoria | 12 | 7 | 3 | Defectos nuevos en descenso monótona a lo largo de la fase |
+| Hallazgos nuevos con propietario y plazo asignados | 12 de 12 | 7 de 7 | 3 de 3 | Ningún hallazgo queda sin dueño ni sin plazo al cerrar el evento |
+| Hallazgos vencidos al cierre | 0 | 0 | 0 | Ninguna deuda de revisión escalada al Project Manager |
+| Críticos abiertos al cierre | 1 | 0 | 0 | El único Crítico de la fase —la auditoría del destacado— se cerró en REV-02 y no ha reabierto |
+| Artefactos con hallazgo abierto al cierre | 6 | 5 | 2 | Concentración decreciente de la deuda de revisión |
+| Defectos de reapertura (mismo defecto re-emitido) | — | 0 | 0 | Los cierres se verifican en el contenido, no en el registro: ninguna corrección resultó cosmética |
+
+**Interpretación.** La fase converge: en tres convocatorias los defectos nuevos cayeron de 12 a 3, los artefactos con deuda de 6 a 2, y el 100 % de los hallazgos de cada convocatoria se cerró en la siguiente sin reapertura. La caída no es señal de un proceso que pierde rigor sino de un proceso que se está agotando el universo de defectos: los dos Mayores que quedan no estaban en ninguna lista heredada y se encontraron midiendo el estado real —el grafo y el SCM— en lugar de comprobar que la lista se hubiera tachado. Eso es precisamente lo que la tercera convocatoria probó que se puede hacer; también es la razón por la que la cuarta debe repetir la medición y no limitarse a verificar los tres cierres.
+
+El coste de la revisión se mantiene fuera de toda unidad de esfuerzo humano: el proyecto no tiene presupuesto declarado de tokens (CON-023) y ninguna fase ha cerrado, de modo que no hay gasto medido que pronosticar y no se reporta ninguno. Los días de cola humana de las tres sanciones se registran al ocurrir en la Risk List, no aquí.
 
 ## Disposition
 ### Reviewer lens
