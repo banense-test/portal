@@ -157,12 +157,58 @@ end note
 
 Reglas que el núcleo impone en el servidor (nunca convenciones de pantalla): la marca del cliente con idempotencia y el par único por empleado y día (FR-013, CON-007) y el original conservado, con valor anterior y motivo, en COMP-002 (CON-008); la invariante CON-009 y el no-borrado de FR-009 en COMP-003; la lista cerrada de categorías y la tabla de dos columnas (CON-010, CON-012) en COMP-007; los huecos en guión sin valor inventado (CON-011, CON-013) y la pureza de solo lectura (CON-001) en COMP-004. El alcance de la auditoría es la lista cerrada del stakeholder en NFR-003: destacar y quitar el destacado NO se auditan — decisión del stakeholder registrada en la revisión LCO. Los ocho contratos V3 del System Analyst (2026-12-10) quedan asignados por el diagrama y por las notas del diagrama: COMP-002 cubre la fila por día natural (CON-007) y la fila incompleta con ClockOut y HoursWorked vacíos (CON-005) de UC-004, el original conservado con valor anterior y motivo y el inserto de ambos extremos en una operación de UC-005, y el POST con marca del cliente e idempotencia de UC-001; COMP-004 cubre los guiones y la búsqueda con valor exacto de extensión de UC-011. El inserto en el borde del día sin cruzar la medianoche es la regla CON-007 aplicada a la ventana de la operación de UC-005: el par creado pertenece a un único día natural (una sola fila del CSV, CON-006).
 ## Process View
-Esbozo de Inception — se completa en Elaboration con los diagramas de secuencia y de actividad de concurrencia. Declaraciones candidatas, re-emitidas sobre la partición por eje de cambio (SAD#F1) y con las invariantes concurrentes re-afirmadas tras el refuerzo:
+Uso en la Vista de Proceso: un único proceso de ejecución .NET 10 sirve el portal — no hay procesos concurrentes entre subsistemas, solo solicitudes concurrentes del mismo pool de navegadores (pico en los cambios de jornada, 200 empleados). No hay trabajos programados ni actores de tiempo en el alcance: la exportación CSV es bajo demanda de RRHH (CON-006). La única ejecución de fondo declarada es puramente de cliente: el script del reintento del fichaje (FR-013) — un POST con estado en localStorage, sin framework de cliente ni service worker (CON-018); nada que reconciliar del lado servidor. Los invariantes concurrentes se imponen en el núcleo con transacciones y unicidad: la clave de idempotencia es única (rechazo de duplicados, FR-013), la invariante de destacada se impone en la transacción (CON-009), la auditoría se escribe en la misma transacción de la operación según la lista cerrada de NFR-003. Los tres diagramas de secuencia validan los tres escenarios arquitectónicamente significativos contra esta vista; la ejecución concurre en un runtime único (ADR-001) y la topología de dos servidores (ADR-005) no exige balanceo ni clúster para NFR-002.
 
-- Un único proceso de ejecución .NET sirve todo el portal: no hay procesos concurrentes entre subsistemas, solo solicitudes concurrentes del mismo pool de navegadores (pico de cambios de jornada, 200 usuarios). Los cuatro subsistemas y los dos mecanismos transversales (COMP-002..COMP-007) comparten el runtime único de ADR-001.
-- No hay trabajos programados ni actores de tiempo en el alcance: el modelo de casos de uso los excluye de forma explícita; la exportación CSV es bajo demanda de RRHH.
-- La única ejecución de fondo declarada es puramente de cliente: el script del reintento del fichaje (FR-013) — un POST con estado en localStorage, sin framework de cliente ni service worker (CON-018); nada que reconciliar del lado servidor.
-- Los invariantes concurrentes se imponen en el núcleo con transacciones y unicidad: la clave de idempotencia es única (rechazo de duplicados, FR-013), la invariante de destacada se impone en la transacción (CON-009), la auditoría se escribe en la misma transacción de la operación con el alcance de la lista cerrada de NFR-003 (destacar y quitar el destacado no generan rastro — decisión del stakeholder en la revisión LCO).
+```plantuml
+@startuml Portal_SAD_UC001_Sequence
+title UC-001 Fichar entrada o salida (FR-001) con flujo A1 de reintento (FR-013, AC-005)
+skinparam shadowing false
+actor "Empleado" as EMP
+participant "Página Clock — widget\nACL-001 / ACL-002" as UI
+participant "ClockPageScript\nACL-003 (script de página)" as SCR
+participant "COMP-002\nRegistro de Jornada" as C2
+participant "COMP-005\nContexto de identidad" as C5
+database "PostgreSQL 18" as PG
+
+EMP -> SCR : pulsa the button — la pantalla muestra el estado (FR-001)
+SCR -> SCR : marca la hora exacta de la pulsación; genera la clave de idempotencia (FR-013)
+
+alt La red corporativa es operativa — flujo principal
+  SCR -> C2 : POST { marcaCliente, claveIdempotencia, extremo }
+  activate C2
+  C2 -> C5 : identidad autenticada + rol (CON-020, CON-026)
+  C5 --> C2 : sAMAccountName / no-RHH
+  C2 -> C2 : par único por empleado y día natural (CON-007)
+  C2 -> PG : INSERT con marcas en UTC (CON-015)
+  C2 --> SCR : confirmación con la hora pulsada (NFR-001 < 1 s)
+  deactivate C2
+  SCR -> EMP : confirmación visible (CON-030)
+else La red corporativa está caída — flujo A1 (FR-013)
+  SCR -> SCR : guarda la pulsación en localStorage { marca, clave, payload } — sin service worker (CON-018)
+  loop reintento del POST hasta agotar la ventana de 5 minutos
+    SCR -> C2 : POST con LA MISMA clave de idempotencia
+    activate C2
+    alt primera vez que el POST aterriza
+      C2 -> PG : INSERT (marcas en UTC)
+      C2 --> SCR : confirmación con la hora pulsada
+    else POST ya procesado — duplicado
+      C2 --> SCR : LA MISMA confirmación — deduplicación por clave, ni error ni segundo registro (FR-013)
+    end
+    deactivate C2
+  end
+  SCR -> EMP : confirmación con la hora de la pulsación (AC-005)
+end
+
+note over C2
+  El servidor acepta la marca del cliente (FR-013):
+  el rastro registra lo que ocurrió, no cuándo el servidor lo recibió.
+  UC-001 NO escribe rastro de auditoría: la lista cerrada de
+  NFR-003 no incluye el fichaje del empleado.
+end note
+@enduml
+```
+
+El flujo principal aterriza la marca en menos de 1 segundo (NFR-001); el flujo A1 corre en segundo plano — no es una respuesta interactiva — acotado por la ventana de 5 minutos de FR-013 y verificado por AC-005: con red corporativa real cortada durante el fichaje y restablecida antes de agotar la ventana, el fichaje se registra UNA VEZ con la hora exacta de la pulsación. La deduplicación por clave de idempotencia es un éxito con resultado conocido: el POST repetido recibe la misma confirmación, no un error — una acción, una cola, una entidad, nada que reconciliar.
 ## Deployment View
 ```plantuml
 @startuml Portal_SAD_Deploy_Candidate
