@@ -320,28 +320,28 @@ end note
 
 ### UC-012 Asignar categoría del trabajador
 
-**UC-012 | Source: FR-012** — [Volatilidad: Low — la de la columna de la encuesta: la regla está cerrada por CON-010 y CON-011, lista cerrada de cuatro valores y dos usos exactos]
+**UC-012 | Source: FR-012** — [Volatilidad: Low — la de la columna de la encuesta, fuente única de este artefacto: la regla está cerrada por CON-010 y CON-011 — lista cerrada de cuatro valores y exactamente dos sitios de uso]
 
 - **Descripción:** RRHH asigna a un empleado una categoría — o la deja vacía — desde la propia pantalla del directorio. Es la única escritura que hace el portal sobre una persona.
 - **Actor primario:** Personal de RRHH (STK-001).
-- **Disparador:** cambia la relación laboral del trabajador o RRHH necesita completar la columna de la exportación y del filtro del directorio.
-- **Precondiciones:** sesión del grupo HR de AD (CON-026); el empleado aparece en el directorio (datos de AD, entrada UC-011).
-- **Postcondiciones:** la tabla local de dos columnas (id usuario de AD → categoría) queda actualizada (CON-012); la asignación queda auditada — quién cambió la categoría y cuándo (NFR-003); directorio (UC-011) y exportación (UC-004) reflejan el valor.
+- **Disparador:** cambia la relación laboral del trabajador, o RRHH necesita completar la columna que filtra el directorio y alimenta la exportación.
+- **Precondiciones:** sesión del grupo HR de AD (CON-026); el empleado aparece en el directorio — sus seis campos de persona vienen de AD (CON-012).
+- **Postcondiciones:** la fila de la tabla local de dos columnas (id de usuario de AD → categoría) queda con la categoría elegida o vacía (CON-012); el cambio queda auditado — quién cambió la categoría y cuándo (NFR-003); el directorio (UC-011) y la exportación (UC-004) reflejan el valor.
 
 **Flujo principal:**
 
-1. El personal de RRHH abre el directorio y localiza al empleado: búsqueda por nombre, departamento u oficina (UC-011, FR-011).
+1. El personal de RRHH abre el directorio y localiza al empleado por búsqueda (UC-011, FR-011).
 2. RRHH abre la asignación desde la propia pantalla del directorio (FR-012).
 3. RRHH elige uno de los cuatro valores cerrados — Full-time, Part-time, Contractor, Intern — o lo deja vacío (CON-010).
-4. El sistema valida la pertenencia a la lista cerrada: sin quinto valor, sin pantalla de creación ni renombrado (CON-010).
-5. El sistema escribe la asignación en la tabla local de dos columnas: id de usuario de AD → categoría, nada más (CON-012).
-6. El sistema audita: quién cambó la categoría y cuándo — autor + marca de tiempo (NFR-003).
-7. El directorio muestra la categoría resultante; la exportación la escribe en WorkerCategory — en su único segundo sitio de uso (CON-11); el diagrama de actividad de esta especificación realiza el flujo.
+4. El sistema valida la pertenencia a la lista cerrada: sin quinto valor posible, sin pantalla de creación ni renombrado (CON-010).
+5. El sistema guarda la asignación en la tabla local de dos columnas: id de usuario de AD → categoría, nada más (CON-012).
+6. El sistema audita el cambio: quién y cuándo — autor + marca de tiempo (NFR-003).
+7. El directorio muestra la categoría resultante y la exportación la escribe en WorkerCategory — sus únicos dos sitios de uso (CON-011); el diagrama de actividad de esta especificación realiza el flujo.
 
 **Flujos alternativos:**
 
-- **A1 — Dejar la categoría vacía (CON-011):** RRHH vacía la categoría; sin valor por defecto inventado, el empleado sigue apareciendo en directorio y exportación con el campo en blanco.
-- **A2 — Empleado sin entrada en el directorio (CON-012):** sin entrada en AD no hay a quién asignar; RRHH resuelve la entrada en AD con Infraestructura — el portal no crea personas.
+- **A1 — Dejar la categoría vacía (CON-011):** RRHH la vacía; el cambio se audita igual; sin valor por defecto inventado, el empleado sigue apareciendo en directorio y exportación con el campo en blanco.
+- **A2 — Empleado sin entrada en el directorio (CON-012):** sin entrada en AD no hay ficha desde la que asignar; RRHH resuelve la alta en AD con Infraestructura — el portal no crea personas.
 
 ```plantuml
 @startuml UC012_Actividad
@@ -349,12 +349,12 @@ title UC-012 - Asignar categoría del trabajador (FR-012, CON-010, CON-011)
 |Personal de RRHH|
 start
 :Abre el directorio y localiza al empleado
-por búsqueda (UC-0 cross-011) — sesión grupo HR (CON-026);
+por búsqueda (UC-011) — sesión grupo HR (CON-026);
 :Abre la asignación desde la propia pantalla del directorio (FR-012);
-if (¿Asigna una categoría?) izquierda/sí)
+if (¿Asigna una categoría?) then (sí)
   :Elige uno de los cuatro valores cerrados:\nFull-time, Part-time, Contractor, Intern (CON-010);
   |Portal|
-  :Valida la pertenencia a la lista cerrada (CON-010);
+  :Valida: pertenece a la lista cerrada;
   :Escribe la asignación en la tabla local\nde dos columnas: id usuario AD → categoría (CON-012);
   :Audita: quién cambió la categoría y cuándo\n— autor + marca de tiempo (NFR-003);
   :El directorio refleja la categoría;\nla exportación CSV la escribe en WorkerCategory (CON-011);
