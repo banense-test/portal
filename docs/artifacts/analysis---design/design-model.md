@@ -135,6 +135,62 @@ Los seis campos del directorio NO son entidades del portal: vienen de AD por LDA
 ## Use-Case Realizations
 **Lo que el diagrama no expresa (UC-011):** la composición es una lectura LDAP más una lectura local (la tabla de dos columnas de CON-012) — ese par de lecturas es el camino que sostiene el objetivo de AC-003 (< 10 s). CLS-007 DirectorioService es el Information Expert de la composición de tarjetas: nunca inventa un valor (CON-011, CON-013) y nunca escribe en AD (CON-001). El ramal sin conexión (FR-013) instancia ACL-011, que muestra el mensaje sin copiar nada a local.
 
+### UC-010 — Destacar noticia (FR-010, CON-009) — patrón común de UC-007 a UC-010
+
+**Realización por colaboración:** ACL-006 (NewsAdminController), COMP-003 como servidor (API + servicio), COMP-005 por interfaz (autorización) y COMP-006 por interfaz (rastro, donde la lista cerrada de NFR-003 lo exige). La invariante CON-009 vive EN la transacción, no en la pantalla:
+
+```plantuml
+@startuml UC010_Realization
+title Realización de UC-010 — destacar noticia: invariante global CON-009 impuesta en la transacción (patrón común de UC-007 a UC-010)
+skinparam shadowing false
+actor "Personal de RRHH\n(STK-001, grupo HR de AD)" as RRH
+participant "ACL-006\nNewsAdminController" as UI
+participant "INT-007 «API de Noticias»\nCLS-011 NoticiasController" as API
+participant "CLS-012\nNewsService" as SVC
+participant "INT-001 «Contexto de identidad»\n(COMP-005)" as ID
+participant "INT-003 «Entrada uniforme del rastro»\nCLS-013 AuditoriaService (COMP-006)" as AUD
+participant "ACL-014\nNewsArticle (entidad)" as ENT
+database "PostgreSQL 18 — TBL-003 + TBL-005" as PG
+
+RRH -> UI : acción «Featured» — destacar o quitar (FR-010, desde Publish news)
+UI -> API : PUT /api/news/{id}/featured { destacada: true | false }
+activate API
+API -> ID : IsGrupoHR() — guarda de gestión en servidor (CON-026)
+alt no es miembro del grupo HR
+  API --> UI : 403 (CON-026)
+else miembro del grupo HR
+  API -> SVC : MarcarDestacada(id, destacada, autorSesion)
+  activate SVC
+  SVC -> ENT : carga la noticia (estado publicada: FR-009 nunca borra)
+  alt destacar = true
+    SVC -> PG : BEGIN — desmarca la anterior y marca esta\n(como máximo UNA, CON-009)
+  else destacar = false — deja ninguna: el banner desaparece (FR-010)
+    SVC -> PG : BEGIN — desmarca esta
+  end
+  SVC -> PG : COMMIT — la invariante vive EN la transacción:\ncomo máximo UNA destacada en cada momento, venga de donde venga el cambio (CON-009)
+  SVC -> AUD : ¿Record(entradaRastro)?
+  activate AUD
+  AUD --> SVC : NO se registra rastro — lista cerrada de NFR-003,\ndecisión del stakeholder
+  deactivate AUD
+  SVC --> API : Confirmación { destacada vigente }
+  deactivate SVC
+  API --> UI : 200
+end
+deactivate API
+UI --> RRH : el listado muestra el cambio; el banner de Home (UC-006) lo refleja
+
+note over ENT, PG
+  El mismo esquema de colaboración sirve a UC-007 (publicar), UC-008
+  (editar reabriendo el formulario — FR-008) y UC-009 (despublicar:
+  oculta y nunca borra — FR-009), con dos diferencias: esas TRES
+  operaciones SÍ escriben rastro (autor + marca de tiempo, NFR-003)
+  y despublicar la destacada le quita el destacado (CON-009).
+end note
+@enduml
+```
+
+**Lo que el diagrama no expresa (UC-010..UC-007):** CLS-012 NewsService es el Information Expert del ciclo (CON-009 en servidor, FR-009 no-borrado); la auditoría de publicar/editar/despublicar (NFR-003) usa la MISMA interfaz INT-003 en la misma transacción; despublicar la destacada le quita el destacado y ninguna otra noticia asciende (CON-009); las noticias despublicadas permanecen con rastro íntegro (FR-009).
+
 ## Design Packages and Classes
 
 ### Clases de UI (realización de la capa de presentación)
