@@ -15,20 +15,22 @@
 | Preguntas al stakeholder | Ninguna — los cuatro Mayor se cierran corrigiendo citas contra artefactos ya correctos; no hay decisión que solo el stakeholder pueda tomar |
 
 ### Business Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
+
+<!-- review: Inception I2 -->
 
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 1 (Ciclo 1) |
-| Estado | Revisión de hito emitida — dictamen `BR-OK-INACTIVE`, sin hallazgos de la lente de negocio |
-| Hito objetivo | Lifecycle Objectives (LCO) |
+| Iteración | 2 (Ciclo 1) |
+| Estado | Revisión de hito emitida — dictamen `BR-OK-INACTIVE` sostenido; 0 hallazgos de esta lente |
+| Hito objetivo | Lifecycle Objectives (LCO), segunda convocatoria |
 | Lente | Business Reviewer — juicio de calidad sobre Business Modeling |
-| Escenario de Business Modeling | Ninguno aplicable — disciplina INACTIVA por §4 del Development Case |
-| Artefactos auditados | Development Case (§4 y Disciplinas), Vision, Use-Case Model, Supplementary Specification, Glosario (excluido) |
-| Secciones de negocio encontradas | 0 de 0 esperadas — casos de uso de negocio 0, trabajadores 0, entidades 0, realizaciones 0 |
-
-Esta lente no abre preguntas al stakeholder: la evaluación de disparo se resuelve contra lo ya declarado en el Work Order.
+| Escenario de Business Modeling | Ninguno aplicable — disciplina INACTIVA por §4 del Development Case, re-verificado esta iteración |
+| Artefactos auditados | Development Case (§4, Disciplinas, Disparadores), Vision, Use-Case Model, Supplementary Specification, Change Request (ledger) |
+| Hallazgos previos de esta lente reconciliados | 0 abiertos — el ledger no registra ninguno emitido por esta lente |
+| Hallazgos nuevos de esta lente | 0 Crítico, 0 Mayor, 0 Menor |
+| Preguntas al stakeholder | Ninguna — no hay decisión de negocio pendiente que responder |
 
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
