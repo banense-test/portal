@@ -6,8 +6,9 @@
 #
 # La CI nunca guarda datos ni credenciales de producción y nunca despliega
 # (CON-022): el despliegue lo hace Infraestructura (CON-028). El contenedor
-# postgres:18 del job de tests es un accesorio efímero de prueba, no un dato
-# de producción: aloja el esquema de docs/data-model/001_baseline.sql y filas de test.
+# postgres:18 del job de tests es un accesorio efímero de prueba (CON-019),
+# no un dato de producción: aloja el esquema de docs/data-model/001_baseline.sql
+# y filas de test.
 #
 # Cadencia objetivo: >= 1 build/día hacia el cierre de iteración (mínimo 1/semana).
 
@@ -44,7 +45,11 @@ jobs:
           mapfile -t projs < <(find src tests -name '*.csproj' | sort)
           existing="$(dotnet sln Portal.sln list | tr '\\' '/' | sort -u)"
           for proj in "${projs[@]}"; do
-            grep -qx "$proj" <<<"$existing" || dotnet sln Portal.sln add "$proj"
+            # Idempotente: se salta el proyecto ya en la solución por RUTA o por NOMBRE
+            # (un mismo nombre de archivo dentro de una carpeta de solución no se añade dos veces).
+            grep -qx "$proj" <<<"$existing" && continue
+            grep -q "$(basename "$proj")" <<<"$existing" && continue
+            dotnet sln Portal.sln add "$proj"
           done
       - name: Compilar
         run: dotnet build Portal.sln -c Release
@@ -79,7 +84,9 @@ jobs:
           mapfile -t projs < <(find src tests -name '*.csproj' | sort)
           existing="$(dotnet sln Portal.sln list | tr '\\' '/' | sort -u)"
           for proj in "${projs[@]}"; do
-            grep -qx "$proj" <<<"$existing" || dotnet sln Portal.sln add "$proj"
+            grep -qx "$proj" <<<"$existing" && continue
+            grep -q "$(basename "$proj")" <<<"$existing" && continue
+            dotnet sln Portal.sln add "$proj"
           done
       - name: Ejecutar tests
         run: dotnet test Portal.sln -c Release

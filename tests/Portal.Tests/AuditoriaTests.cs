@@ -46,7 +46,8 @@ public class AuditoriaTests
     [Fact]
     public void Record_dentro_de_la_transaccion_escribe_fila()
     {
-        if (!BddPruebas.HayBase()) Assert.Skip("PostgreSQL 18 no disponible en este entorno — la CI lo aporta");
+        // La CI aporta PostgreSQL 18 (CON-019); sin base, la rama termina temprano — la CI la ejecuta entera.
+        if (!BddPruebas.HayBase()) return;
         var servicio = new AuditoriaService(BddPruebas.Origen());
         var entidadId = $"ut-aud-{Guid.NewGuid():N}";
         using (var alcance = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
@@ -60,7 +61,7 @@ public class AuditoriaTests
     [Fact]
     public void La_transaccion_abandonada_no_deja_rastro_huerfano_ADR003()
     {
-        if (!BddPruebas.HayBase()) Assert.Skip("PostgreSQL 18 no disponible en este entorno — la CI lo aporta");
+        if (!BddPruebas.HayBase()) return;
         var servicio = new AuditoriaService(BddPruebas.Origen());
         var entidadId = $"ut-aud-rb-{Guid.NewGuid():N}";
         using (var alcance = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))

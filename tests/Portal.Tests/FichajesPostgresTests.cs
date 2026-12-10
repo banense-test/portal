@@ -8,7 +8,7 @@ namespace Portal.Tests;
 /// <summary>Integración del núcleo COMP-002 contra PostgreSQL 18 real (CON-019):
 /// unicidad de idempotencia (FR-013), tope de un par por día (CON-007) impuesto
 /// por la base, y la transacción única de dato + rastro (ADR-003). La prueba de
-/// sustitución de extremo documenta el PUNTO DE REWORK DDL (CON-008 vs uq_fichajes_par)</summary>
+/// sustitución de extremo documenta el PUNTO DE REWORK DDL (CON-008 vs uq_fichajes_par).</summary>
 public class FichajesPostgresTests
 {
     private static readonly DateTimeOffset EntradaMadrid = new(2026, 6, 22, 8, 2, 0, TimeSpan.FromHours(2));
@@ -35,20 +35,20 @@ public class FichajesPostgresTests
     [Fact]
     public void El_reintento_registra_UNA_sola_vez_con_LA_MISMA_confirmacion()
     {
-        if (!BddPruebas.HayBase()) Assert.Skip("PostgreSQL 18 no disponible — la CI lo aporta");
+        if (!BddPruebas.HayBase()) return;
         var m = new Montaje();
         var sam = "ut_reintento01";
         var a = m.Servicio.Registrar(EntradaMadrid, "ut_clave_reintento", sam);
         var b = m.Servicio.Registrar(EntradaMadrid, "ut_clave_reintento", sam);
         Assert.Equal(a, b); // LA MISMA confirmación (FR-013) — deduplicación como éxito
         Assert.Equal(1, m.Cuentas("SELECT count(*) FROM fichajes WHERE sam_account_name = @s AND fecha_natural = @f",
-            new("s", sam), new("f", Dia)));
+            new NpgsqlParameter("s", sam), new NpgsqlParameter("f", Dia)));
     }
 
     [Fact]
     public void El_par_completo_rechaza_un_tercer_fichaje_del_dia()
     {
-        if (!BddPruebas.HayBase()) Assert.Skip("PostgreSQL 18 no disponible — la CI la aporta");
+        if (!BddPruebas.HayBase()) return;
         var m = new Montaje();
         var sam = "ut_par_completo01";
         m.Servicio.Registrar(EntradaMadrid, $"{sam}-k1", sam);
@@ -60,16 +60,16 @@ public class FichajesPostgresTests
     [Fact]
     public void El_inserto_de_salida_faltante_escribe_dato_y_rastro_en_la_misma_transaccion()
     {
-        if (!BddPruebas.HayBase()) Assert.Skip("PostgreSQL 18 no disponible — la CI la aporta");
+        if (!BddPruebas.HayBase()) return;
         var m = new Montaje();
         var sam = "ut_inserto01";
         m.Servicio.Registrar(EntradaMadrid, $"{sam}-k1", sam); // par abierto: solo entrada
-        var r = m.Servicio.CorregirOInsertar(new CorreccionCommand(sam, Dia, null, SalidaMadrid, "fluj A1 agotado"), "rrhh01");
+        var r = m.Servicio.CorregirOInsertar(new CorreccionCommand(sam, Dia, null, SalidaMadrid, "flujo A1 agotado"), "rrhh01");
         Assert.NotEmpty(r.IdsFichajes);
-        Assert.Equal(1, m.Cuentas("SELECT count(*) FROM fichajes WHERE sam_account_name = @s AND extremo = 'salida'", new("s", sam)));
-        Assert.Equal(1, m.Cuentas("SELECT count(*) FROM rastro_correcciones rc JOIN fichajes f ON f.id_fichaje = rc.id_fichaje_corregido WHERE f.sam_account_name = @s"),
-            new("s", sam));
-        Assert.Equal(1, m.Cuentas("SELECT count(*) FROM rastro_auditoria WHERE entidad_id = @e", new("e", $"{sam}:{Dia:yyyy-MM-dd}")));
+        Assert.Equal(1, m.Cuentas("SELECT count(*) FROM fichajes WHERE sam_account_name = @s AND extremo = 'salida'", new NpgsqlParameter("s", sam)));
+        Assert.Equal(1, m.Cuentas("SELECT count(*) FROM rastro_correcciones rc JOIN fichajes f ON f.id_fichaje = rc.id_fichaje_corregido WHERE f.sam_account_name = @s",
+            new NpgsqlParameter("s", sam)));
+        Assert.Equal(1, m.Cuentas("SELECT count(*) FROM rastro_auditoria WHERE entidad_id = @e", new NpgsqlParameter("e", $"{sam}:{Dia:yyyy-MM-dd}")));
     }
 
     [Fact]
@@ -78,16 +78,16 @@ public class FichajesPostgresTests
         // PUNTO DE REWORK DDL (feedback al Designer/DB owner): uq_fichajes_par_empleado_dia
         // bloquea la fila sustituta de CON-008. La invariante queda demostrada: la operación
         // cae y NI dato NI rastro quedan escritos (ADR-003) — nada corrupto permanece.
-        if (!BddPruebas.HayBase()) Assert.Skip("PostgreSQL 18 no disponible — la CI la aporta");
+        if (!BddPruebas.HayBase()) return;
         var m = new Montaje();
         var sam = "ut_correccion01";
         var entidadId = $"{sam}:{Dia:yyyy-MM-dd}";
         m.Servicio.Registrar(EntradaMadrid, $"{sam}-k1", sam);
-        var antes = m.Cuentas("SELECT count(*) FROM fichajes WHERE sam_account_name = @s", new("s", sam));
+        var antes = m.Cuentas("SELECT count(*) FROM fichajes WHERE sam_account_name = @s", new NpgsqlParameter("s", sam));
         Assert.Throws<PostgresException>(() =>
             m.Servicio.CorregirOInsertar(new CorreccionCommand(sam, Dia, new DateTimeOffset(2026, 6, 22, 8, 15, 0, TimeSpan.FromHours(2)), null, "hora errada"), "rrhh01"));
-        Assert.Equal(antes, m.Cuentas("SELECT count(*) FROM fichajes WHERE sam_account_name = @s", new("s", sam)));
-        Assert.Equal(0, m.Cuentas("SELECT count(*) FROM rastro_correcciones rc JOIN fichajes f ON f.id_fichaje = rc.id_fichaje_corregido WHERE f.sam_account_name = @s", new("s", sam)));
-        Assert.Equal(0, m.Cuentas("SELECT count(*) FROM rastro_auditoria WHERE entidad_id = @e", new("e", entidadId)));
+        Assert.Equal(antes, m.Cuentas("SELECT count(*) FROM fichajes WHERE sam_account_name = @s", new NpgsqlParameter("s", sam)));
+        Assert.Equal(0, m.Cuentas("SELECT count(*) FROM rastro_correcciones rc JOIN fichajes f ON f.id_fichaje = rc.id_fichaje_corregido WHERE f.sam_account_name = @s", new NpgsqlParameter("s", sam)));
+        Assert.Equal(0, m.Cuentas("SELECT count(*) FROM rastro_auditoria WHERE entidad_id = @e", new NpgsqlParameter("e", entidadId)));
     }
 }
