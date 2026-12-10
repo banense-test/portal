@@ -2,9 +2,10 @@
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 2 (Ciclo 1) |
-| Estado | Borrador — pendiente de la segunda revisión del hito LCO |
+| Iteración | 3 (Ciclo 1) |
+| Estado | Borrador — pendiente de la tercera revisión del hito LCO |
 | Hito objetivo | Lifecycle Objectives (LCO) |
+
 ## Test Scope
 ### Objetos exigibles y su verificabilidad
 
