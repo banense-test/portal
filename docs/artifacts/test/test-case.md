@@ -1,9 +1,9 @@
 ## Document Control
 | Campo | Valor |
-|---|
+|---|---|
 | Fase | Elaboration |
 | Iteración | 1 (Ciclo 1) |
-| Estado | Diseño de casos de prueba completado — 26 TC con precondiciones, datos de regla fija, resultado esperado y criterio de fallo; cada TC trazado por arista Tests; pendiente de la convocatoria de fin de iteración de Elaboration |
+| Estado | 26 TC diseñados y primera ronda de ejecución de arquitectura registrada: 26 BLOCKED (incremento sin fusionar en iteration/E1) con defectos F1, F2, F3 y F6 formalizados como Issues #6..#9; pendiente la re-ejecución del propio TC tras la remediación en It-2 |
 | Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
 ## Test Scope
 Objetivo de esta iteración, tomado del Test Evaluation Summary (misión de evaluación de Elaboration It-1, umbral M2 «diseño de cobertura de los seis UC significativos … insumo esperado del próximo turno del Test Designer») y del Iteration Plan (tramo 5 de E1: «Test Designer: casos UC volátiles (flujos A1..A3, CON-006, CON-008, R001)»): los 26 casos de prueba de este catálogo diseñan la verificación de los seis casos de uso arquitectónicamente significativos — UC-001 con sus flujos A1 (FR-013, AC-005, R003), A2 (duplicado, FR-013) y A3 (par incompleto, CON-005/CON-007), UC-004 y UC-005 (el bloque de reglas volátiles CON-004..CON-008), UC-009 y UC-010 (invariante CON-009), UC-011 (huecos de R001, CON-011) — más UC-012 y UC-026-guarda de CON-026 en el servidor, cubiertas de forma adversarial. Los siete UC de cobertura estable llevan la cobertura de humo por TC en esta iteración (UC-002 por TC-004, UC-003 por TC-025, UC-006 por TC-026, UC-007/UC-008 guardas por TC-025); su cobertura completa llega en Construction, donde ese código se construye.
