@@ -818,6 +818,166 @@ La tabla «Tramos y propietarios de It-1» declara un estado de terminación que
 
 **Iteration Assessment.** En estado de plantilla, por diseño: el Project Manager la escribe en el punto de evaluación que corre después de esta revisión, y en este momento no podría describir la iteración que se está revisando. Su ausencia no es un hallazgo ni una condición de la puerta.
 
+### Review Coordinator lens
+<!-- review: Inception I1 -->
+
+#### Ledger consolidado del hito
+
+Diez hallazgos abiertos sobre seis artefactos, copiados del ledger SCM (`read_artifact_findings`),
+cada uno con propietario, severidad y plazo asignados en esta consolidación. Ninguno lleva objeto
+de resolución: diez abiertos, cero cerrados.
+
+| # | Hallazgo | Criterio | Severidad | Propietario | Plazo |
+|---|---|---|---|---|---|
+| 1 | `Supplementary Specification#F1` | `undeclared-scope` | Crítico | System Analyst | Inception It-2, antes de la segunda convocatoria |
+| 2 | `Use-Case Model#F1` | `consumed-defect` | Mayor | System Analyst | Inception It-2, antes de `Software Architecture Document#F1` |
+| 3 | `Software Architecture Document#F1` | `subsystem-partition` | Mayor | Software Architect | Inception It-2, tras la columna de volatilidad |
+| 4 | `Iteration Plan#F1` (lente técnica) | `exit-criterion-unmet` | Mayor | Change Control Manager | Inception It-2, antes de la segunda convocatoria |
+| 5 | `Iteration Plan#F1` (lente de gestión) | `consumed-defect` | Mayor | Project Manager | Inception It-2, antes de la segunda convocatoria |
+| 6 | `Test Evaluation Summary#F1` | `unsourced-figure` | Mayor | Test Manager | Inception It-2, antes de la segunda convocatoria |
+| 7 | `Software Architecture Document#F2` | `trace-copied` | Menor | Software Architect | Siguiente turno del propietario |
+| 8 | `Iteration Plan#F2` | `contained-defect` | Menor | Project Manager | Siguiente turno del propietario |
+| 9 | `Test Evaluation Summary#F2` | `contained-defect` | Menor | Test Manager | Siguiente turno del propietario |
+| 10 | `Development Case#F1` | `contained-defect` | Menor | Process Engineer | Siguiente turno del propietario |
+
+```plantuml
+@startuml PortalLCOConsolidatedLedger
+title Ledger consolidado del hito LCO - 10 hallazgos abiertos sobre 6 artefactos, una sola evaluacion por defecto
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Critico - 1" #F8CECC {
+  class "Supplementary Specification#F1" as SS1 {
+    criterio : undeclared-scope
+    defecto : la auditoria de destacar sigue escrita
+    decision del stakeholder : registrada
+    propietario : System Analyst
+    arrastre : Software Architect, Test Manager
+  }
+}
+
+package "Mayor - 5" #FFE0E0 {
+  class "Use-Case Model#F1" as UCM1 {
+    criterio : consumed-defect
+    defecto : UC-001 Low en la encuesta, High en su detalle
+    propietario : System Analyst
+  }
+  class "Software Architecture Document#F1" as SAD1 {
+    criterio : subsystem-partition
+    defecto : particion por capa y por area funcional
+    propietario : Software Architect
+  }
+  class "Iteration Plan#F1 [tecnica]" as IP1 {
+    criterio : exit-criterion-unmet
+    defecto : criterio de salida 6 sin el ledger CR
+    propietario : Change Control Manager
+  }
+  class "Iteration Plan#F1 [gestion]" as IP2 {
+    criterio : consumed-defect
+    defecto : AC-004 y BG-003 asignados a Transition T1
+    propietario : Project Manager
+  }
+  class "Test Evaluation Summary#F1" as TES1 {
+    criterio : unsourced-figure
+    defecto : 30-50 por ciento de esfuerzo sin fuente
+    propietario : Test Manager
+  }
+}
+
+package "Menor - 4" #FFF2CC {
+  class "Software Architecture Document#F2" as SAD2 {
+    criterio : trace-copied
+    propietario : Software Architect
+  }
+  class "Iteration Plan#F2" as IP3 {
+    criterio : contained-defect
+    propietario : Project Manager
+  }
+  class "Test Evaluation Summary#F2" as TES2 {
+    criterio : contained-defect
+    propietario : Test Manager
+  }
+  class "Development Case#F1" as DC1 {
+    criterio : contained-defect
+    propietario : Process Engineer
+  }
+}
+
+package "Sin hallazgo - aprobados" #D5E8D4 {
+  class "Vision" as V {
+    0 hallazgos en las tres lentes
+  }
+  class "Risk List" as RL {
+    0 hallazgos en las tres lentes
+  }
+  class "Iteration Assessment" as IA {
+    plantilla por diseno
+  }
+}
+
+SS1 -[hidden]- UCM1
+UCM1 -[hidden]- SAD1
+IP1 -[hidden]- IP2
+V -[hidden]- RL
+
+note bottom of SS1
+  Es el unico Critico del ledger. La pregunta que lo elevo
+  ya fue respondida: lo abierto es la correccion, no una
+  decision. No se reabre.
+end note
+note bottom of IP1
+  Dos lentes emitieron un F1 sobre el Iteration Plan. Son
+  defectos distintos sobre el mismo artefacto y se cuentan
+  por separado: no hay duplicado que fusionar.
+end note
+note bottom of IA
+  No evaluada por diseno: se escribe despues de la puerta.
+  No cuenta como cobertura perdida.
+end note
+@enduml
+```
+
+#### Conflictos entre lentes resueltos en esta consolidación
+
+**Conflicto 1 — dos `#F1` sobre el mismo artefacto, propietarios distintos.** Las lentes técnica y
+de gestión emitieron cada una un `#F1` sobre el Iteration Plan. No son duplicados ni compiten: el
+de la lente técnica tiene por propietario al Change Control Manager (el artefacto ausente) y el de
+la lente de gestión al Project Manager (la asignación de AC-004). Resolución: se conservan los dos
+como entradas separadas del ledger, y el artefacto recibe dos acciones con propietarios distintos.
+Fundirlos habría dejado una de las dos sin dueño.
+
+**Conflicto 2 — el mismo defecto visto desde dos criterios.** `Use-Case Model#F1` y
+`Software Architecture Document#F1` describen la misma causa próxima (`consumed-defect` y
+`subsystem-partition`). Resolución: no se fusionan — cada artefacto tiene su propio defecto y su
+propio propietario — pero se fija una precedencia de ejecución: la partición de subsistemas no se
+rehace antes de que la columna de volatilidad esté corregida. Ejecutar la segunda sobre el insumo
+antiguo reproduce el defecto y consume el turno del Software Architect.
+
+**Conflicto 3 — alcance de auditoría, declarado y derivado.** La Especificación Complementaria
+añadió la auditoría del destacado por razonamiento propio; el stakeholder la declinó en esta
+revisión. Resolución: prevalece la lista cerrada de NFR-003 tal como el stakeholder la fijó. La
+derivación no queda pendiente de confirmación — fue declinada — de modo que no procede marcarla
+`[DERIVED]`. Destacar sigue en alcance como función (`FR-010`, `CON-009`): sale del alcance
+únicamente su auditoría.
+
+**Conflicto 4 — el Business Reviewer no emitió hallazgos.** No es una lente que se abstuvo ni que
+dejó de evaluar: auditó el veredicto de §4 del Development Case contra el alcance declarado,
+inventarió las secciones de negocio de los artefactos y cerró con dictamen `BR-OK-INACTIVE`. Bajo
+`business-process-led = false` verificado, las clases de defecto de esa lente no tienen portador en
+este proyecto. Resolución: cuenta como lente que evaluó, con cero hallazgos; no se le atribuye
+aprobación de los defectos de las otras lentes, que declara expresamente ajenos.
+
+#### Ausencias que la puerta registra sin convertirlas en hallazgo
+
+| Ausencia | Por qué no es un hallazgo | Dónde queda registrada |
+|---|---|---|
+| Change Request no producido | Es un defecto, y ya está emitido | `Iteration Plan#F1` (técnica) |
+| Iteration Assessment en plantilla | Se escribe después de esta revisión, por diseño del proceso | Ninguna acción |
+| Glosario no producido | Excluido para siempre por `CON-033` — decisión declarada, no vacío | Development Case, sección Disparadores |
+| Modelo de Datos, Modelo de Despliegue, PoC, Prototipo de UI, Plan de Pruebas no producidos | Los seis disparadores se auditaron y ninguno salta en Inception | Development Case, sección Disparadores |
+| Sin código de producto ni baseline etiquetada | Inception no produce código; no hay nada que integrar todavía | Ninguna acción |
+
 ## Resolutions and Actions
 ### Reviewer lens
 <!-- review: Inception I1 -->
