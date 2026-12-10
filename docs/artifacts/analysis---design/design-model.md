@@ -135,6 +135,42 @@ Los seis campos del directorio NO son entidades del portal: vienen de AD por LDA
 ## Use-Case Realizations
 Pendiente de elaborar por el Designer en esta iteración (Elaboration It-1 en curso): realizaciones por secuencia de los casos de uso arquitectónicamente significativos (UC-001 con su flujo A1, UC-005, UC-011, UC-010).
 
+### UC-001 — Fichar entrada o salida (FR-001, FR-013)
+
+**Realización por colaboración con tres carriles: el script de página (ACL-003), el subsistema COMP-002 en el servidor y el contexto de identidad (COMP-005).** El diagrama muestra flujo principal y flujo A1 en una sola secuencia — el único comportamiento distribuido del sistema (R003).
+
+```plantuml
+@startuml UC001_Realization
+title Realización UC-001 — fichar entrada o salida: flujo principal (FR-001) y flujo A1 (FR-013, AC-005)
+skinparam shadowing INT-005 no visible
+skinparam shadowing false
+actor "Empleado\n(STK- lifeguard" as EMP
+participant "ACL-001/ACL-002\nHomeView / ClockingWidgetController" as W
+participant "INT-005 «API de Jornada»\nCLS-001 FichajesApiController — COMP-002" as API
+participant "CLS-002\nFichajeService — COMP-002" as SVC
+participant "INT-001 «Contexto de identidad» (COMP-005)" as ID
+participant "CLS-006 RepositorioFichajes (COMP-002)" as REP
+participant "ACL-012 ClockingRecord" as ENT
+database "PostgreSQL 18 — TBL-001" as PG
+
+== Flujo principal — red corporativa operativa ==
+EMP -> W : pulsa el botón único del widget (FR-001, CON-030)
+W -> SCR : onClick de la acción activa
+SCR -> SCR : marcaCliente = hora exacta of pulsación; new clave de English
+SCR -> API : POST /api/clockings { marcaCliente, claveIdempotencia } (CON-018)
+activate API
+API -> ID : ObtenerSesion() — sesión ya autenticada (CON-020)
+ID --> API : sAMAccountName (CON- LDAP
+ID --> API : sAM garbled
+```
+
+**Resumen de la colaboración** — *prose cannot capture this: the diagram IS the design; prose only states what the diagram cannot express:*
+
+- **Responsabilidades asignadas (GRASP):** ACL-003 ClockPageScript — Generar-clave + buffer localStorage (único estado de cliente, FR-013, CON-018); CLS-001 FichajesApiController — Controller (GRASP Controller): recibe el POST con la marca del cliente y la clave (FR-0 CLS-011...); CLS-002 FichajeService — Information Expert en el régimen del par (CON- decides extremo del par abierto (CON-007), valida medianoche, impone el máximo un par por empleado y día natural, convierte Europe/Madrid → UTC en la frontera (ADR-008, COR-015?) COR —
+- **Invariants imposed server-side:** idempotency-key UNIQUE — deduplicación como éxito con resultado conocido: el POST repetido recibe LA MISMA confirmación (FR-013); un par nunca cruza medianoche (CON-007); máximo un par por empleado y día natural (CON- UC-001 no escribe rastro de auditoría — fuera de la lista cerrada de NFR-003; the dedup path does NOT touch LDAP — short path for NFR-001.
+
+**Rational/notes beyond the diagram:** ADR-008 (marca del cliente aceptada y convertida at the REST border, CON-15), GRASP Controller/Expert assignments (CLS-001/CLS-002), the client buffer is the ONLY client state in the portal (FR-0 prose cannot capture this: the diagram IS the design
+
 ## Design Packages and Classes
 
 ### Clases de UI (realización de la capa de presentación)
