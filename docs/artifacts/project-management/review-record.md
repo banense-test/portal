@@ -1851,6 +1851,80 @@ La orden recibida fue «Podéis corregir y cerrar los findings?». Alcanzó a lo
 
 La orden no sustituye la verificación: corregir es trabajo del propietario sobre su artefacto, cerrar es la llamada de la lente que emitió el hallazgo. Esta consolidación no declara cerrado ningún hallazgo que el ledger no materialice, y los tres que quedan abiertos lo están porque el ledger no registra su resolución.
 
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+<!-- review: Elaboration I1 -->
+
+#### Remediaciones y quién las ejecuta
+
+| # | Remediación que el autor puede aplicar sin preguntar | Propietario | Verificación en la próxima pasada |
+|---|---|---|---|
+| F1 | Llevar CON-007 / CON-008 a una Petición de Cambio que decida entre (a) índice único parcial sólo sobre filas vigentes o (b) valor corregido en TBL-002 sin fila nueva en TBL-001. Mientras no se decida, marcar `[DEFERRED — requiere actualización del Design Model en la próxima iteración]` y no presentar UC-005 como entregado | Implementer con el Database Designer y el Designer; la decisión de alcance del dato, por Change Request | La corrección de un extremo existente termina con éxito y la prueba ya no fija el fallo como esperado |
+| F2 | Una fila en `rastro_correcciones` por cada fila escrita en TBL-001 — o declarar en el Design Model que el inserto del par es una única operación auditada y ajustar TBL-002 en la misma cadena. En ambos casos, sustituir el aserto que cuenta una sola corrección | Implementer | El inserto completo del par deja dos fichajes y dos rastros, o la forma de TBL-002 publica la operación única |
+| F3 | `Assert.Skip` explícito (xUnit v3) o fallo cuando no hay base | Implementer | Un verde fuera de CI no puede confundirse con cobertura |
+| F4 | Registrar el cliente OIDC contra el emisor de prueba de CON-027 (`AddAuthentication` + `AddOpenIdConnect` con Emisor/ClientId/ClientSecret en configuración, más `UseAuthentication`/`UseAuthorization`) y probar `ContextoIdentidad` sobre el principal que produce ese middleware | Implementer | Una petición al host produce un `HttpContext.User` que `ContextoIdentidad` lee, sin principal fabricado en la prueba |
+| F5 | Conexión (o pool acotado) por operación, con bind y dispose en la misma unidad de trabajo, más una prueba de peticiones concurrentes contra el sustituto | Implementer | El registro deja de ser singleton con estado compartido; la prueba concurrente pasa |
+| F6 | Eliminar la caída a `Identity.Name` y fallar cuando el claim no llega; si el host configura `nameType = sAMAccountName`, declararlo en esa configuración y cubrirlo | Implementer | Un token sin sAMAccountName produce error, no un EmployeeId inventado |
+| F7 | Integrar primero PR #4 y rebasar PR #3 sobre él, o declarar que los archivos de COMP-005 llegan por merge de PR #4 | Integrator e Implementer | El segundo merge es un no-op confirmado |
+
+**Lo que NO es remediación de esta lente.** Ninguna de las siete toca alcance, objetivos ni exclusiones: el stakeholder los confirmó por cuarta vez en el cierre de Inception y esta revisión no los reabre. Ninguna exige una estimación en tokens ni una fecha de entrega — CON-023 prohíbe fijar un tope de gasto y el pronóstico lo escribe el Project Manager. Ninguna introduce trabajo para Keycloak ni para AD: son externos al proyecto y el equipo prueba contra los sustitutos de CON-027 (CON-020, CON-021, CON-027, CON-032).
+
+```plantuml
+@startuml CR_ElaborationE1_RemediationFlow
+title De la revisión de código a la línea base de iteration/E1 — que desbloquea cada paso
+skinparam shadowing false
+skinparam activityDiamondBackgroundColor #FFF2CC
+
+|#LightYellow|Code Reviewer|
+start
+:PR #3 y PR #4 abiertos contra iteration/E1;
+:Diff y estado de CI leidos por modulo;
+if (CI en rojo?) then (si)
+  :request_changes con el unico hallazgo del build;
+  stop
+else (no)
+  :Aplicar el checklist a cada modulo tocado;
+endif
+:Registrar los siete defectos en el Implementation Model;
+:request_changes en los dos PR;
+|#LightBlue|Implementer|
+:F3 y F7 — corregibles de inmediato;
+:F2 y F6 — corregibles en el codigo;
+:F4 y F5 — exigen conectar y rehacer el registro;
+|#Pink|Change Request|
+:F1 — decidir la forma del dato entre CON-007 y CON-008;
+|#LightBlue|Implementer|
+:Nueva rama ready-for-review sobre iteration/E1;
+|#LightYellow|Code Reviewer|
+:Reconciliar los siete findingKey en el ledger;
+if (alguna correccion deja el defecto?) then (si)
+  :Re-registrar bajo el MISMO findingKey;
+  stop
+else (no)
+  :Resolver los siete y aprobar;
+endif
+|#LightGreen|Integrator|
+:scm_get_pull_request_review_state = APPROVED;
+:merge a iteration/E1;
+stop
+@enduml
+```
+
+#### Plazo
+
+El siguiente turno de cada propietario, dentro de esta iteración de Elaboration. Ningún defecto de esta lente es de los que se difieren a la fase siguiente: los cinco Mayores están en código que otro rol consumirá —la exportación CSV, el directorio del Test Designer, la auditoría de la base— y un Mayor que sobrevive a la fase que construye sobre él deja de ser Mayor.
+
+#### Lo que el estado medido aporta a esta disposición
+
+| Hecho observado | Valor | De dónde |
+|---|---|---|
+| Build de PR #3 | success, run 48614629143, `e14aa426` | `scm_get_build_status` |
+| Build de PR #4 | success, run 48610021602, `ed26d702` | `scm_get_build_status` |
+| PR abiertos antes de esta revisión | 0 — las dos ramas esperaban PR; los abrí yo con base `iteration/E1` | `scm_list_pull_requests`, `scm_list_branches_with_label` |
+| Estado de revisión previo de los PR | `NONE` en ambos — ninguna otra lente había dictaminado, nada que esta lente pudiera borrar al aprobar | `scm_get_pull_request_review_state` |
+| Hallazgos previos de esta lente en el Implementation Model | 0 — el ledger se abre con esta revisión | `read_artifact_findings` |
+
 ## Disposition
 ### Reviewer lens
 <!-- review: Inception I4 -->
