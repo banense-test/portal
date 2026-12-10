@@ -65,83 +65,126 @@ El hito Lifecycle Objectives **no se sanciona** en el estado revisado. La confir
 
 ## Review Scope and Criteria
 ### Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-Revisión técnica de la puerta LCO sobre todo artefacto de la iteración. El criterio de la puerta es el de
-criterios de salida de fase, no de completitud: en Inception se juzga si el esbozo es factible y si la línea
-base que Elaboration consumirá es correcta — no si está acabada.
+Segunda convocatoria de la puerta LCO — lente técnica. Se revisan los once artefactos persistidos del proyecto y el estado del SCM, con el conjunto de comprobaciones que sigue. La primera convocatoria (REV-01) emitió ocho hallazgos de esta lente; los ocho se reconcilian en `Resolutions and Actions`.
 
-**Artefactos revisados (8):** Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List,
-Iteration Plan, Software Architecture Document, Test Evaluation Summary. Leídos en su integridad; los cinco
-artefactos de los que dependen (Vision → Use-Case Model → SAD → Test Evaluation Summary; Risk List → Iteration Plan)
-se leyeron antes de juzgar a sus consumidores.
-
-**Estado SCM verificado como evidencia, en lugar de aceptar lo que los artefactos declaran:**
-
-- Pull requests abiertos: ninguno. Nada que disponer en la puerta.
-- Build de la rama por defecto: `success` — pipeline `.github/workflows/ci.yml`, run 48380359101, sobre `main`.
-- Defectos abiertos en el tracker: ninguno.
-- Contratos de repositorio presentes y legibles: `docs/CONTRIBUTING.md`, `docs/BRANCHING_STRATEGY.md`,
-  `docs/DEPLOYMENT_STRATEGY.md`.
-- Change Request: no existe como artefacto ni como entrada en el tracker — se registra abajo contra el criterio
-  de salida 6 del Iteration Plan, que lo exige.
-- Fase: Inception no produce código de producto. Ningún PR con código, ningún tag de baseline — conforme.
-
-**Lista de verificación aplicada por tipo de artefacto:**
-
-| Artefacto | Lista aplicada |
-|---|---|
-| Development Case | Conformidad con la línea base IARI (roster, propiedad, universo CORE+opcionales) y justificación de cada disparador declarado |
-| Vision | Claridad de la propuesta, stakeholders como actores, trazabilidad de objetivos, supuestos declarados |
-| Use-Case Model | Forma de los casos de uso, fuente declarada por CU, cobertura de requisitos, volatilidad como insumo de la arquitectura |
-| Supplementary Specification | Mecanismos transversales fuera del modelo de CU, alcance de los NFR, trazabilidad de derivaciones |
-| Risk List | Escala del DC, puntuación, estrategias, aceptación fundamentada, aristas de trazabilidad |
-| Iteration Plan | Ejecutabilidad del plan contra el proceso de la fase, criterios de salida verificables, unidades de medida |
-| Software Architecture Document | Partición en subsistemas, coherencia entre vistas, trazabilidad, integridad del esbozo |
-| Test Evaluation Summary | Verificabilidad por requisito, aritmética de cobertura, cifras con fuente |
-
-**Trazabilidad verificada contra el árbol de trazas del proyecto:** 35 raíces, 109 nodos, 0 aristas `SUSPECT`.
-Los 13 FR declarados refinan a UC-001..UC-012, todo UC es realizado por al menos un componente, ningún FR, NFR
-ni UC queda `«LEAF»`. Los 5 riesgos registrados llevan sus aristas `DependsOn`. La matriz de cumplimiento de abajo
-es el resultado de la lente sobre cada criterio.
+**Insumos leídos antes de emitir juicio:** los once artefactos (Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Iteration Assessment, Software Architecture Document, Test Evaluation Summary, Change Request, Review Record), el árbol de trazas con raíz en Business (35 raíces, 105 nodos), el registro de decisiones de la junta y el estado de build del proyecto. Sin lectura de un artefacto aguas arriba no se emite hallazgo sobre el que depende de él: la columna de volatilidad del Use-Case Model es el insumo contra el que se juzgan el Vision, el Iteration Plan, el SAD y el TES.
 
 ```plantuml
-@startuml ReviewerLCO_ComplianceMatrix
-title Matriz de cumplimiento — lente tecnica en la puerta LCO (Inception It-1)
+@startuml ReviewerLCO2_ComplianceMatrix
+title Matriz de cumplimiento — criterios de salida LCO y checklist técnico (Inception It-2, lente técnica)
 skinparam shadowing false
 skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
 
-package "PASS — criterio satisfecho" #D5E8D4 {
-  class "Conformidad con el DC base\nroster, propiedad, universo CORE" as P1
-  class "Disparadores de opcionales\n0 de 6, 6 condiciones auditadas" as P2
-  class "Forma de los casos de uso\nninguna mecanismo transversal como UC" as P3
-  class "Fuente de cada UC\n12 de 12 citan un FR declarado" as P4
-  class "Cobertura FR -> UC\n13 de 13 FR con UC, 0 LEAF" as P5
-  class "Contratos de repositorio\nCONTRIBUTING, BRANCHING, DEPLOYMENT" as P6
-  class "Build en la rama por defecto\nsuccess, run 48380359101" as P7
-  class "Estado SCM\n0 PR abiertos, 0 defectos abiertos" as P8
-  class "Trazabilidad de riesgos\n5 riesgos puntuados, 7 aristas, CON-032" as P9
-  class "Vista de Despliegue\nKeycloak y AD dentro de la red, 2 nodos" as P10
+package "PASS — criterio cumplido" #D5E8D4 {
+  class "DC-conformance" as DCON {
+    veredicto : PASS
+    comprobado : 26 roles sin redefinir, propiedad CORE intacta
+    comprobado : 0 artefactos fuera del universo CORE+opcional
+    comprobado : 0 de 6 disparadores opcionales justificados
+  }
+  class "optional-trigger" as OT {
+    veredicto : PASS
+    comprobado : los 6 veredictos auditados uno a uno
+    comprobado : umbral de entidades sobre las 4 familias reales
+  }
+  class "uc-shape" as UCS {
+    veredicto : PASS
+    comprobado : 12 UC, 1:1 con FR declarados
+    comprobado : auth y auditoria como mecanismos, no como UC
+    comprobado : actores multiples del mismo proceso = 1 UC
+  }
+  class "undeclared-scope" as UND {
+    veredicto : PASS
+    comprobado : 0 UC sin FR-NNN de origen
+    comprobado : 0 marcador DERIVED promovido en silencio
+    comprobado : auditoria de destacar retirada de los 4 artefactos
+  }
+  class "unsourced-figure" as UNS {
+    veredicto : PASS
+    comprobado : cifra 30-50 por ciento eliminada del TES
+    comprobado : Vision marca [ASSUMPTION] en la linea base de BG-001
+  }
+  class "LCO-7 gobierno del cambio" as LCO7 {
+    veredicto : PASS
+    comprobado : Change Request publicado con ledger operativo
+    comprobado : regimen cr:* vivo en el tracker
+    comprobado : Issue #2 con cr:complete
+  }
+  class "SCM — estado observado" as SCM {
+    veredicto : PASS
+    comprobado : build CI success, run 48496674117, main
+    comprobado : 0 pull requests abiertos
+    comprobado : 0 defectos abiertos fuera del registro de CR
+  }
 }
 
-package "FAIL — hallazgo registrado" #F8CECC {
-  class "SS F1\nAuditoria del destacado anadida a NFR-003" as F1
-  class "UCM F1\nNingun UC en Volatility: High" as F2
-  class "SAD F1\nParticion por capa y por area" as F3
-  class "SAD F2\nAristas copiadas, fila vacia" as F4
-  class "IP F1\nCriterio de salida 6 sin el ledger CR" as F5
-  class "TES F1\nEsfuerzo de prueba 30-50 % sin fuente" as F6
-  class "TES F2\nRecuento 13 frente a 16 requisitos" as F7
-  class "DC F1\nFundamento del Modelo de Datos" as F8
+package "FAIL — defecto abierto de esta lente" #F8CECC {
+  class "LCO-2 trazabilidad" as LCO2 {
+    veredicto : FAIL
+    defecto : 8 aristas Realizes SUSPECT al cierre de fase
+    hallazgo : Software Architecture Document F3 (Major)
+  }
+  class "LCO-8 baseline limpia" as LCO8 {
+    veredicto : FAIL
+    defecto : 4 Mayores y 1 Menor abiertos de esta lente
+    defecto : mas los hallazgos de las otras lentes del hito
+  }
+  class "single-source volatility" as VOL {
+    veredicto : FAIL
+    defecto : 3 artefactos republican la columna con valores falsos
+    hallazgo : Vision F1, Iteration Plan F2, TES F3 (Major)
+  }
 }
 
-note bottom of F1
-  Un defecto se evalua una sola vez, en el paquete de su resultado.
-  El veredicto de la puerta no se deduce del numero de celdas:
-  ver la seccion Disposition.
+package "PASS con defecto contenido" #FFF2CC {
+  class "LCO-1 alcance y objetivos" as LCO1 {
+    veredicto : PASS con reserva
+    nota : Vision F1 no toca alcance ni objetivos
+    nota : afecta la columna de volatilidad del articulo
+  }
+  class "LCO-3 riesgos" as LCO3 {
+    veredicto : PASS
+    nota : escala canonica, magnitud derivada de P x I
+    nota : aceptacion anclada en CON-032
+    defecto : Risk List F1 (Minor, Document Control)
+  }
+  class "LCO-4 plan de fases" as LCO4 {
+    veredicto : PASS
+    nota : criterio de salida 6 materializado por el ledger
+    defecto : Iteration Plan F2 (Major, columna reproducida)
+  }
+  class "LCO-5 arquitectura candidata" as LCO5 {
+    veredicto : PASS
+    nota : particion rehecha sobre el eje de cambio
+    nota : 4 subsistemas + 2 mecanismos transversales
+    defecto : trazas sin revisar (SAD F3)
+  }
+}
+
+LCO1 -[hidden]- LCO2
+LCO3 -[hidden]- LCO4
+LCO5 -[hidden]- LCO8
+
+note bottom of LCO8
+  La puerta no puede cerrarse con Major abierto de esta lente.
+  Los 5 hallazgos de It-2 son de contenido consumido:
+  tres nacen de la misma causa — la columna de volatilidad
+  republicada donde ya no es fuente.
+end note
+note bottom of VOL
+  El Use-Case Model ya es la fuente unica y esta correcto.
+  El defecto esta en los tres artefactos que la citan
+  y la reescriben con valores incompatibles.
 end note
 @enduml
 ```
+
+**Lo que esta lente verifica sobre el estado del SCM, como evidencia y no como suposición.** Build del proyecto en `success`: pipeline `.github/workflows/ci.yml`, run 48496674117, commit `4ca5e91041b2f9f0df9a6173582565e82e40a4ac` sobre `main`. Ningún pull request abierto en este momento, de modo que no hay trabajo sin integrar que la puerta deba disponer. El tracker registra un Issue con estado cerrado y etiqueta `cr:complete` — el CR de registro de nomenclatura del Issue #2 — y ningún defecto abierto de producto. En Inception no existe código de producto que juzgar: estas señales prueban que la cadena de integración declarada funciona y que el gobierno del cambio arranca vacío y operativo, nada más.
+
+**Lo que esta lente NO comprueba en esta fase, y por qué no es una omisión.** El Iteration Assessment se escribe en el punto de evaluación que corre después de esta revisión y no puede describir la iteración que se revisa: su ausencia no es hallazgo ni condición de la puerta. El Test Plan es opcional no disparado (`[OMITTED]` en el Development Case y en el Test Evaluation Summary). Glosario, Modelo de Datos, Modelo de Despliegue, Prueba de Concepto y Prototipo de UI: los cinco restantes del universo opcional se auditaron y sus condiciones §5.2 no se cumplen en Inception — los tres sujetos a fase se re-evalúan en Elaboration.
 
 ### Business Reviewer lens
 <!-- review: Inception I1 -->
