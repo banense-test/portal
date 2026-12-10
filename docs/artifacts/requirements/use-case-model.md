@@ -1,12 +1,10 @@
 ## Document Control
-
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 1 (Ciclo 1) |
-| Estado | Borrador — pendiente de revisión de hito (LCO) |
+| Iteración | 2 (Ciclo 1) |
+| Estado | Borrador — pendiente de la segunda revisión del hito LCO; corrige Use-Case Model#F1 (columna de volatilidad única, UC-001 en High) |
 | Hito objetivo | Lifecycle Objectives (LCO) |
-
 ## Use-Case Diagram
 
 ```plantuml
