@@ -833,6 +833,143 @@ que hoy llegan resueltas, el veredicto §4 deja de sostenerse y Business Modelin
 lente sí exige el modelo de negocio completo —casos de uso de negocio, realizaciones y anotaciones de automatización—
 y su ausencia pasaría a ser el defecto principal.
 
+### Management Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+Primera revisión de esta lente sobre el proyecto: no hay hallazgos propios de ciclos anteriores que reconciliar, y no se cierra ninguno ajeno — la propiedad de lente es estricta. Lo que sigue son las decisiones del stakeholder recibidas en esta revisión, el estado de cada defecto abierto con su dueño, y la distribución de los hallazgos por severidad y artefacto.
+
+**Decisiones del stakeholder en esta revisión:**
+
+| Pregunta | Respuesta registrada | Efecto |
+|---|---|---|
+| ¿Acepta el alcance y los objetivos declarados? | Sí | `Stakeholder confirmation: CONFIRMED` — la frontera del alcance queda acordada (LCO-1, LCO-2) |
+| ¿Sanciona avanzar más allá del hito LCO? | No | `Stakeholder sanction: REFUSED` — la fase no avanza; el remedio es otra iteración de Inception |
+| ¿Cómo se verifica AC-004 y BG-003? | El hito PR se cierra con la adopción tratada como resultado de negocio posterior, medido por RRHH fuera del proyecto; lo medirá Miguel Torres con el equipo de Infraestructura | AC-004 deja de ser un gate de Transition y deja de tener un responsable inexistente — ver Plan F1 |
+
+**Acciones abiertas y propietarios:**
+
+| Acción | Propietario | Severidad | Bloquea la puerta |
+|---|---|---|---|
+| Eliminar del artefacto la auditoría de destacar y quitar el destacado que el stakeholder declinó, y alinear la entrada de NFR-003 con la lista cerrada | System Analyst | Crítica | Sí |
+| Retirar del diseño y de los objetos verificables la auditoría heredada del destacado | Software Architect, Test Manager | Crítica (arrastre) | Sí |
+| Publicar volatilidades coherentes por UC, con UC-001 en High | System Analyst | Mayor | Sí |
+| Rehacer la Vista Lógica sobre el eje de cambio, tras corregir las volatilidades | Software Architect | Mayor | Sí |
+| Publicar el artefacto Change Request con el ledger operativo y el régimen de etiquetas `cr:*` | Change Control Manager | Mayor | Sí |
+| Retirar del Test Evaluation Summary el 30-50 % de esfuerzo de prueba o marcarlo como supuesto | Test Manager | Mayor | Sí |
+| Incorporar al Iteration Plan la decisión de AC-004/BG-003 y retirar su asignación a Transition T1 | Project Manager | Mayor | Sí |
+| Corregir la tabla de trazabilidad del SAD — aristas en la fila del componente que deriva del input | Software Architect | Menor | No |
+| Corregir el recuento de requisitos del Test Evaluation Summary — 13 FR, 3 NFR, 5 AC | Test Manager | Menor | No |
+| Corregir el fundamento del disparador del Modelo de Datos sobre las cuatro familias reales | Process Engineer | Menor | No |
+| Retirar del Iteration Plan los estados «listo» que la puerta no ha verificado | Project Manager | Menor | No |
+
+**Dependencias entre acciones que no deben romperse.** La reelaboración de la Vista Lógica consume las volatilidades corregidas: rehacer la partición antes de que el Use-Case Model publique un solo UC en High la rehará sobre el mismo insumo vacío. La retirada de la auditoría del destacado no se agota en la especificación: el Software Architect y el Test Manager la heredaron y deben retirarla de su trabajo aunque el texto desaparezca.
+
+```plantuml
+@startmindmap
+title Riesgos de la Lista de Riesgos — magnitud, tendencia y estado de retiro en la puerta LCO
+skinparam shadowing false
+
+* Riesgos Inception It-1\n5 riesgos, exposicion total 39
+** Significativa (aceptada por CON-032) #F8CECC
+*** R005 P4 x I3 = 12\nCola humana de validacion y revision de hito
+**** Tendencia: primera puntuacion\n(no hay tendencia que medir)
+**** Estado: abierto, aceptado\nmitigacion: se registra al ocurrir\ncontingencia: otra iteracion
+*** R001 P3 x I3 = 9\nAtributos LDAP vacios en las 3 oficinas
+**** Tendencia: primera puntuacion
+**** Estado: abierto, aceptado\nmitigacion: PoC del directorio en Elaboration\ncontingencia: campo en blanco, sin valor inventado
+** Moderada
+*** R003 P2 x I4 = 8\nReintento del fichaje sin ensayo en navegador real
+**** Tendencia: primera puntuacion
+**** Estado: abierto, EVITAR\netapa nombrada: PoC del flujo A1 en Elaboration\nsobre Chrome y Edge reales con red cortada
+*** R002 P3 x I2 = 6\nAdopcion del fichaje digital
+**** Tendencia: primera puntuacion
+**** Estado: abierto, aceptado\nmitigacion: campana de STK-001, sin trabajo del equipo
+** Menor
+*** R004 P2 x I2 = 4\nLinea base de BG-001 sin dueno de medicion
+**** Tendencia: primera puntuacion
+**** Estado: abierto, TRANSFERIDO a STK-001
+**** contingencia: medicion retrospectiva, criterio no rebajado
+** No abiertos — causa cerrada por restriccion declarada
+*** Disponibilidad y configuracion de Keycloak y AD\nCON-032 las excluye; operador STK-003
+*** Duplicados por reintento concurrente\nla idempotencia de FR-013 es el mecanismo disenado
+*** Perdida con red caida mas de 5 minutos\nfuera de alcance: el empleado lo comunica a RRHH
+*** Huecos del directorio por atributo vacio\nconducta fijada por CON-011; el riesgo es R001
+@endmindmap
+```
+
+**Lectura del retiro de riesgos.** Es la primera puntuación de este registro —no existe tendencia porque nada ha cerrado— de modo que la prueba que esta puerta exige no es la pendiente sino la calidad del tratamiento: R003 se evita con una etapa nombrada y fechada por fase, R004 se transfiere a quien puede ejercer la medición, y R001/R002/R005 se aceptan con mitigación y contingencia declaradas bajo la concesión previa de la patrocinadora. El riesgo de proceso que esta puerta confirma es **R005**: la sanción negada materializa su contingencia declarada —otra iteración— y no requiere ninguna decisión nueva.
+
+**Distribución de hallazgos por artefacto (todas las lentes del hito):**
+
+```plantuml
+@startuml MRLCO_DefectDistribution
+title Distribucion de hallazgos abiertos del hito LCO por artefacto y severidad
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class "Supplementary Specification" as SS #F8CECC {
+  Critico : 1 — SS F1
+  Mayor : 0
+  Menor : 0
+}
+class "Use-Case Model" as UCM #F8CECC {
+  Critico : 0
+  Mayor : 1 — UCM F1
+  Menor : 0
+}
+class "Software Architecture Document" as SAD #F8CECC {
+  Critico : 0
+  Mayor : 1 — SAD F1
+  Menor : 1 — SAD F2
+}
+class "Iteration Plan" as IP #FFF2CC {
+  Critico : 0
+  Mayor : 2 — IP F1 (tecnica), Plan F1 (esta lente)
+  Menor : 1 — Plan F2 (esta lente)
+}
+class "Test Evaluation Summary" as TES #F8CECC {
+  Critico : 0
+  Mayor : 1 — TES F1
+  Menor : 1 — TES F2
+}
+class "Development Case" as DC #FFF2CC {
+  Critico : 0
+  Mayor : 0
+  Menor : 1 — DC F1
+}
+class "Vision" as V #D5E8D4 {
+  Critico : 0
+  Mayor : 0
+  Menor : 0
+}
+class "Risk List" as RL #D5E8D4 {
+  Critico : 0
+  Mayor : 0
+  Menor : 0
+}
+class "Change Request" as CR #EEEEEE {
+  estado : el artefacto no existe
+  se registra contra el criterio de salida 6
+  del Iteration Plan (IP F1)
+}
+
+note bottom of V
+  Vision y Risk List son los dos artefactos que esta puerta
+  aprueba sin reservas: el primero declara su supuesto de linea
+  base; el segundo puntua, acepta y transfiere dentro de la
+  concesion de CON-032 sin recortar alcance.
+end note
+note bottom of IP
+  El umbral del hito no lo fija el numero de hallazgos: cuatro
+  de los nueve artefactos no se sancionan por un defecto cada uno,
+  y el Critico de la especificacion es una orden de correccion
+  del stakeholder sin ejecutar.
+end note
+@enduml
+```
+
 ## Disposition
 ### Reviewer lens
 <!-- review: Inception I1 -->
