@@ -196,22 +196,20 @@ end note
 ```
 
 ## Test Data
-
 Datos de regla fija: todos derivados de las declaraciones del Work Order (CON-004..CON-015) — ningún valor inventado. El directorio de prueba de CON-027 construye el DS-02 y el SustitutoOIDC monta las sesiones del DS-06; el Implementer los construye (Vista de Implementación del SAD: Sustitutos de prueba en tests/Portal.Tests, clase CLS-018).
 
 | DS | Contenido | Fuente |
-|---|---|
+|---|---|---|
 | DS-01 | Empleado de marcador `test.emp1` (sAMAccountName), sin categoría asignada — para la verificación del EmployeeId = sAMAccountName exacto y de la celda WorkerCategory vacía | CON-004, CON-011 |
 | DS-02 | Directorio LDAP de prueba: entradas de las 3 oficinas; al menos una entrada con el puesto VACÍO y una con la extensión VACÍA; el resto con los seis atributos rellenos | CON-027, R001 |
-| DS-03 | Par de fichajes para idempotencia: clave de idempotencia `clock-test.emp1-<epochMillis>`; dos POST con LA MISMA clave; expectativa: UNA fila, LA MISMA respuesta | FR-013, CLS-004 |
-| DS-04 | Mes de exportación con días de regla: 2026-06 con (a) día par completo 08:02-17:30 → HoursWorked 9.47, (b) día con entrada sin salida → ClockOut y HoursWorked VACÍOS, Corrected N; (c) un día con corrección de RRHH → Corrected Y, (d) día sin fichaje (fin de semana) → SIN fila | CON-006, CON-005, CON-007 |
-| DS-05 | Par para corrección de RRHH: fichaje original 08:02, corrección a 08:20, motivo «Llegada retrasada, olvido de fichaje» — el original queda visible en el rastro (valorAnterior "08:02") | CON-008, NFR-003 |
+| DS-03 | Par para idempotencia: clave `clock-test.emp1-<epochMillis>`; dos POST con LA MISMA clave; expectativa: UNA fila, LA MISMA respuesta (éxito con resultado conocido) | FR-013, CLS-004 |
+| DS-04 | Mes de exportación con días de regla: 2026-06 con (a) par completo 08:02-17:30 → 9.47, (b) día con entrada sin salida → ClockOut y HoursWorked VACÍOS, Corrected N, (c) un día con corrección de RRHH → Corrected Y, (d) día sin fichaje → SIN fila | CON-006, CON-005, CON-007 |
+| DS-05 | Fichaje original 08:02 corregido a 08:20, motivo «Llegada retrasada, olvido de fichaje» — el original queda visible en el rastro (valorAnterior "08:02") | CON-008, NFR-003 |
 | DS-06 | Sesiones del SustitutoOIDC: (a) RRHH (miembro del grupo HR de AD), (b) empleado sin grupo HR, (c) token sin claim sAMAccountName — para TC-011, sin valor de caída permitido | CON-026, CON-004, F6 |
-| DS-07 | Categorías de la lista cerrada: Full-time, Part-time, Contractor, Intern — asignación de cada una y su lectura en exportación y directorio; intento de valor quinto rechazado | CON-010, CON-011 |
-| DS-08 | Noticias del ciclo: cuatro noticias A, B, C, D en categorías General/RRHH/IT/Eventos; A publicada y luego destacada, luego B publicada y destacada (desmarca A), C con errata que RC corrige con edición auditada, D despublicada tras destacar (deja cero destacadas) | CON-009, FR-008, FR-009, FR-010 |
-| DS-09 | Red del banco de ensayo: enlace interno navegador-servidor cortado físicamente durante el fichaje y restaurado antes de agotar 5 minutos; TC solo manual el TC-002 y TC-021..TC-024 de CON-025 | CON-025, FR-013 |
-| DS-10 | Fechas en Europe/Madrid: las marcas del empleado se registran en la zona local del navegador (Europe/Madrid) y se guardan en UTC — un fichaje a las 23:58 local con salida 00:03 lanza la validación de CON-007 (TC-017) | CON-014, CON-015, CON-007 |
-
+| DS-07 | Lista cerrada: Full-time, Part-time, Contractor, Intern — asignación de cada valor y su lectura en exportación y directorio; un quinto valor entra solo por CR (CON-010) | CON-010, CON-011 |
+| DS-08 | Cuatro noticias A..D en General/RRHH/IT/Eventos: A destacada, luego B destacada (desmarca A, CON-009); C con errata corregida con edición auditada (FR-008); D despublicada tras destacar (deja cero destacadas, FR-009) | CON-009, FR-008, FR-009, FR-010 |
+| DS-09 | Red del banco: enlace navegador-servidor cortado físicamente durante el fichaje y restaurado antes de agotar la ventana de 5 min — la condición física real, no simulada | CON-025, FR-013 |
+| DS-10 | Fechas en Europe/Madrid: fichaje 23:58 con salidas 00:03 del día siguiente — la validación de CON-007 lanza (TC-017) | CON-014, CON-015, CON-007 |
 ## Traceability
 | Elemento | Traces From | Link Type | Traces To |
 |---|---|---|---|
