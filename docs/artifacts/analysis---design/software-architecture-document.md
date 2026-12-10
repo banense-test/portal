@@ -274,8 +274,8 @@ Lectura de la Vista: el portal despliega en el nodo Windows A del parque interno
 Repositorio único con el portal: una solución .NET 10 cuyo mapeo sigue la re-partición por eje de cambio (SAD#F1) — un proyecto por subsistema COMP-002 a COMP-007, con COMP-005 y COMP-006 como mecanismos transversales del mismo runtime (ADR-001: despliegue como un único artefacto; la estructura fina de paquetes la fija el Diseñador en Elaboration). Las pruebas corren contra los sustitutos declarados — emisor OIDC de prueba y directorio LDAP de prueba con entradas con el puesto o la extensión vacíos (CON-027). La build y los tests corren en la CI alojada del proveedor SCM (CON-022): nunca despliega, nunca guarda datos o credenciales de producción.
 
 ```plantuml
-@startuml Portal_SAD_Implementation_IT2
-title Vista de Implementación — repositorio único, un proyecto por subsistema (Inception IT-2)
+@startuml Portal_SAD_Implementation
+title Vista de Implementación — repositorio único, un proyecto por subsistema
 skinparam shadowing false
 left to right direction
 
