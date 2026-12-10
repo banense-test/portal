@@ -12,14 +12,17 @@ El registro de las CR ES el tracker del SCM: cada Issue que reporta un defecto o
 
 Estado medido del tracker en Elaboration E1 (consulta `scm_list_issues(projectId, state=all)` del 2026-12-10): cinco Issues abiertas — las cuatro CR aprobadas con ejecutor (Issues #7, #8, #9, #10) y la una CR en park a la espera del Architect (Issue #6) — y una cerrada en todo el historial (Issue #2, `cr:complete`). Las CR abiertas con su propietario se listan en Decisions and Status; las métricas de la convocatoria, también allí.
 ## Impact Analysis
-La revisión de la CR es analítica en Inception y se ejecuta a partir de esa entrada en el tracker del SCM. Cada CR abierta registra aquí su análisis: los artefactos afectados, el coste, el calendario, el impacto en la arquitectura y si la orden de trabajo de un rol del flujo de la fase requiere modificaciones.
+El análisis de impacto de cada Petición de Cambio es obligatorio antes de su aprobación (RUP Ch.13) y vive en el cuerpo de su Issue del tracker — triaje con los cinco ejes del estado, los artefactos afectados, el coste, el calendario y el veredicto de arquitectura. Esta sección ya no duplica el análisis por fila: el Issue es la única fuente; el registro por CR de Inception se retiró con la versión It-4. La junta ejecuta el análisis analítico desde el tracker: el cuerpo del Issue es su entrada.
 
-| CR | Artefacto y sección | Artefactos afectados | Coste | Calendario | Arquitectura | Análisis resumido |
-|---|---|---|---|---|---|---|
-| (ninguna) | — | — | — | — | — | — |
+| CR | Disposición de la junta | Análisis (dónde vive) |
+|---|---|---|
+| Issue #10 | Aprobada — `priority:critical`; ejecutor Configuration Manager | En el cuerpo del Issue (triage + CCB appends, 2026-12-10) |
+| Issue #9 | Aprobada — `priority:high`; ejecutor Implementer | En el cuerpo del Issue (triage + CCB appends, 2026-12-10) |
+| Issue #8 | Aprobada — `priority:medium`; ejecutor Implementer | En el cuerpo del Issue (triage + CCB appends, 2026-12-10) |
+| Issue #7 | Aprobada — `priority:high`; ejecutor Implementer | En el cuerpo del Issue (triage + CCB appends, 2026-12-10) |
+| Issue #6 | En park — `needs-architect-review`, sin aprobación | En el cuerpo del Issue (triage con la pregunta al Architect, 2026-12-10) |
 
-Criterio de aprobación: ninguna CR se abre sin afectar artefactos y su propietario de rol de trabajo de la fase. Regla de alcance: el impacto debe mantenerse en el alcance declarado del Work Order; una CR que amplíe el alcance se remite al stakeholder antes de abrirse.
-
+Criterio de admisión vigente: ninguna CR se aprueba sin análisis de impacto en su Issue — artefactos afectados y su propietario de rol del flujo de la fase, coste, calendario y veredicto de arquitectura. Regla de alcance: el impacto debe mantenerse en el alcance declarado del Work Order; una CR que amplíe el alcance se remite al stakeholder antes de abrirse.
 ## Decisions and Status
 El estado de cada Petición de Cambio vive en las etiquetas de su Issue del tracker del SCM — single source of truth; esta sección lista exactamente las CR abiertas de la convocatoria con su rol propietario y es el work order que cada rol lee. Contrato del régimen en Elaboration: una CR es UN Issue para TODO su ciclo de vida — triaje, análisis de impacto, decisión de la junta, revisión del Architect y cierre son transiciones de etiquetas (`scm_update_issue`) y appends al cuerpo de ese mismo Issue; nunca se abre un Issue nuevo para un paso del ciclo de una CR existente. El análisis de impacto de cada CR vive en el cuerpo de su Issue, no en este artefacto. La máquina de estados que gobierna las transiciones (válida por el validador PlantUML):
 
