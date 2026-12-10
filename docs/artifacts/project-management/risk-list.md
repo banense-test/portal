@@ -12,7 +12,7 @@ title Clasificación de riesgos — escala IARI Development Case §9.10: probabi
 
 skinparam classAttributeIconSize 0
 
-class "Esla de probabilidad" as PE <<escala>> {
+class "Escala de probabilidad" as PE <<escala>> {
   1 Muy baja — 10 % o menos
   2 Baja — 11 % a 30 %
   3 Media — 31 % a 50 %
@@ -36,27 +36,25 @@ class "Magnitud (exposición P × I)" as MG <<banda>> {
   Alta — 15 a 25
 }
 
-class "Estrategias y aceptación" as EG <<regla>> {
+class "Estrategia y aceptación" as EG <<regla>> {
   Evitar — nombra la etapa que elimina la causa
   Transferir — nombra quién la asume
   Aceptar — mitigación + contingencia
   Alta o Significativa aceptada: solo con la
   respuesta del stakeholder — aquí CON-032,
   concesión previa de la patrocinadora
-  (cada riesgo del equipo: primera clase,
-  misma prob., impacto, mitigación y contingencia)
 }
 
-class "Registro de Inception It-1" as RG <<registro>> {
+class "Registro de riesgos vigente" as RG <<registro>> {
   R001 atributos LDAP (puesto, extensión)
      P3 × I3 = 9 — Significativa — Aceptar (CON-032)
-  R002 adopción de fichaje digital
+  R002 adopción del fichaje digital
      P3 × I2 = 6 — Moderada — Aceptar (CON-032)
-  R003 reintento del fichaje (FR-013) sin ensayo real
+  R003 reintentos del fichaje (FR-013)
      P2 × I4 = 8 — Moderada — Evitar
-  R004 línea base de BG-001 sin dueño de medición
-     P2 × I2 = 4 — Menor — Transferir a STK-001
-  R005 cola humana de validación y revisión de hito
+  R004 comprobación de BG-001 fuera del proyecto
+     P3 × I2 = 6 — Moderada — Transferir (STK-001)
+  R005 cola humana de puerta
      P4 × I3 = 12 — Significativa — Aceptar (CON-032)
 }
 
@@ -66,9 +64,16 @@ MG -- EG : la banda fija quién puede aceptar
 MG .. RG : cada riesgo cae donde su exposición manda
 
 note right of MG
-  Ninguna escala propia: la escala citada es la
-  del IARI Development Case §9.10 (veredicto del
+  Ninguna escala propia: la escala citada es la del
+  IARI Development Case §9.10 (veredicto del
   Development Case: por matriz canónica, sin delta).
+end note
+
+note bottom of RG
+  R004 ya no programa ninguna captura dentro del proyecto:
+  la comprobación de BG-001 es verificación retrospectiva
+  del stakeholder, una vez entregado — transferida a STK-001
+  (decisión del stakeholder en la segunda convocatoria LCO).
 end note
 @enduml
 ```
