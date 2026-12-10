@@ -1,11 +1,9 @@
 ## Document Control
-
 | Campo | Valor |
 |---|---|
-| Fase | Inception, iteración 2 |
-| Estado | Borrador — corrección `Development Case#F1` aplicada; pendiente de la segunda revisión de hito (LCO) |
+| Fase | Inception, iteración 3 (Ciclo 1) |
+| Estado | Vigente — pendiente de la sanción del hito LCO en la tercera convocatoria |
 | Hito objetivo | Lifecycle Objectives (LCO) |
-
 ## Tailoring Overview
 
 ```plantuml
