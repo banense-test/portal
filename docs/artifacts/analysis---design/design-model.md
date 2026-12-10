@@ -1418,7 +1418,7 @@ stop
 
 Los dos diagramas validados por el System Analyst en la especificación de UC-008 (actividad con carriles `|Personal de RRHH|`/`|Portal|`) y el de alcance de auditoría de la Especificación Complementaria se conservan como insumos: este storyboard no los duplica, los extiende a los caminos de pantalla. El mapeo de la capa de presentación sobre la estructura de Componentes del Software Architecture Document (COMP-002..COMP-007) vive en Design Packages and Classes.
 ## Traceability
-Tabla de trazas del Design Model — una fila por elemento declarado en este artefacto, arista a arista con el grafo de trazas (medido: cero UNKNOWN). Las once filas ACL son la sección persistida del User-Interface Designer (realizaciones de pantalla); las filas CLS (núcleo y entidades), INT e intermedias del Designer.
+Tabla de trazas del Design Model — una fila por elemento declarado en este artefacto, arista a arista con el grafo de trazas (medido en esta iteración: cero UNKNOWN; ninguna marca SUSPECT toca un elemento de este artefacto). Las filas ACL son la sección persistida del User-Interface Designer (realizaciones de pantalla); las filas CLS (núcleo y entidades), INT e intermedias del Designer.
 
 | Elemento | Traces From | Link Type | Traces To |
 |---|---|---|---|
@@ -1437,7 +1437,7 @@ Tabla de trazas del Design Model — una fila por elemento declarado en este art
 | CLS-002 FichajeService | UC-001, UC-005 | Realizes | — |
 | CLS-003 ExpCsvService | UC-004 | Realizes | — |
 | CLS-007 DirectorioService | UC-011 | Realizes | — |
-| CLS-012 NewsService | UC-007, UC-008, UC-009, UC-010 | Realizes | — |
+| CLS-012 NewsService | UC-010 | Realizes | — |
 | CLS-019 ClockingRecord (entidad) | CON-007, FR-013 | Refines | — |
 | CLS-020 CorrectionRecord (entidad) | CON-008, NFR-003 | Refines | — |
 | CLS-021 NewsArticle (entidad) | FR-009, CON-009 | Refines | — |
@@ -1451,4 +1451,4 @@ Tabla de trazas del Design Model — una fila por elemento declarado en este art
 | INT-006 «API de Directorio» | formas de ADR-007 del SAD | DependsOn | COMP-004 |
 | INT-007 «API de Noticias» | formas de ADR-007 del SAD | DependsOn | COMP-003 |
 
-Custodia de trazas del Designer (Elaboration It-1): las once filas ACL del User-Interface Designer se conservan; todas sus aristas están registradas en el grafo (17 Realizes ACL→UC, 5 Realizes CLS→UC, 3 Derives CON/NFR→INT-001..003 y CON-001→INT-002, 5 Refines CON/NFR→entidades CLS-019..023, 5 DependsOn INT→COMP). Las entidades del dominio llevan la familia CLS del Designer (CLS-019..023): la banda ACL pertenece exclusivamente a las clases de interfaz de usuario de la sección del UID. Las dos marcas SUSPECT vigentes del grafo (R001→UC-004 y R001→UC-011, DependsOn) pertenecen al extremo cambiado por el System Analyst (especificación V3) y su custodia es del Project Manager sobre R001: ninguna toca un elemento de este artefacto. Las pantallas derivadas sancionadas por el stakeholder quedan registradas en Boundary Classes and Navigation Map y en Patrones de UI.
+Custodia de trazas del Designer (Elaboration It-1, consolidación): completadas las diez aristas que la tabla citaba y el grafo no imprimía — cuatro `Refines` hacia las entidades (FR-013 → CLS-019, NFR-003 → CLS-020, FR-009 → CLS-021, CON-012 → CLS-022), dos `Derives` hacia INT-001 (CON-020, CON-026) y cuatro `Realizes` de CLS-001 hacia UC-002, UC-003, UC-004 y UC-005. Sin marca de cambio en ningún elemento: ninguna firma, precondición, postcondición ni responsabilidad del Design Model cambió en esta pasada; la corrección del rótulo `ACL-014` → entidad CLS-021 en la máquina de estados es de denominación, no de significado, y la operación `AsignarCategoria` de CLS-008 ya existía publicada en INT-006 — la clase ahora la muestro donde el contrato ya la declaraba. Las dos marcas SUSPECT vigentes (R001 → UC-004 y R001 → UC-011, DependsOn) pertenecen al extremo cambiado por el System Analyst (especificación V3) y su custodia es del Project Manager sobre R001: ninguna toca un elemento de este artefacto. Las pantallas derivadas sancionadas por el stakeholder quedan registradas en Boundary Classes and Navigation Map y en Patrones de UI.
