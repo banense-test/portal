@@ -6,72 +6,6 @@
 | Estado | Vigente — refinación de la línea base de Inception: hallazgo `Development Case#F2` aplicado (Glosario sobre condición §5.2, sin atribución a CON-033), disparadores de opcionales re-evaluados en Elaboration It-1 (0 de 6 disparados), referencia de la política de versiones añadida |
 | Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
 ## Tailoring Overview
-
-```plantuml
-@startuml DevelopmentCaseOrgBaseline
-title Línea base de la organización y propiedad de herramientas — deltas del Development Case del Portal
-
-class "Development Case" as DC <<override delta>> {
-  businessProcessLed = false
-  realTimeSystem = false
-  disparadores opcionales = 0 de 6
-  medición = gasto registrado, sin tope (CON-023)
-  idioma = español (CON-033)
-}
-
-class "Process Engineer" as PE <<agente>> {
-  autor del override
-  registra veredictos y política
-  publica docs/CONTRIBUTING.md
-}
-
-class "Software Architect" as SA <<agente>> {
-  ancla la política de versiones en el SAD
-  PoC en Elaboration si el disparador salta (R001)
-}
-
-class "Project Manager" as PM <<agente>> {
-  planifica con el gasto medido (CON-023)
-}
-
-class "Integrator" as INT <<agente>> {
-  propietario de .github/workflows (CON-022)
-}
-
-class "BusinessProcessAnalyst" as BPA <<inactivo>>
-class "CapsuleDesigner" as CAP <<inactivo>>
-
-class "Decisiones humanas" as HUM <<stakeholders>> {
-  STK-001 RRHH - patrocinadora
-  STK-002 Ingeniería - duda técnica
-  STK-003 Infraestructura - opera AD, Keycloak, .NET, PostgreSQL
-  STK-004 200 empleados
-  en cada hito: confirma lo revisado y sanciona avanzar
-}
-
-class "Validación fuera del plan del equipo" as VAL <<CON-027>> {
-  Keycloak y AD reales: personal de Infraestructura
-  feedback antes del cierre de Elaboration
-  propiedad y disponibilidad: fuera del riesgo del proyecto (CON-032)
-}
-
-class "Política de versiones" as VP <<pins declarados>> {
-  .NET 10 (CON-016)
-  PostgreSQL 18 - el parche flota (CON-019)
-}
-
-BPA ..> DC : el veredicto §4 lo desactiva
-CAP ..> DC : el veredicto §10 lo desactiva
-PE ..> DC : autoriza y registra
-DC ..> SA : política de versiones
-DC ..> PM : política de medición
-DC ..> INT : herramienta referenciada por ruta
-HUM ..> DC : decisión en cada hito
-VAL ..> DC : trabajo humano no planificado por el equipo
-PE ..> VP : registra las fijaciones declaradas
-@enduml
-```
-
 Decisiones registradas sobre el DC base IARI (el catálogo de 26 roles, los 16 CORE y la matriz canónica no se redefinen aquí — rigen tal cual; este documento declara solo deltas, conforme a la regla de override §8.0):
 
 - **Proceso NO dirigido por proceso de negocio (DC §4, veredicto registrado por `record_dc_classification`).** El alcance declarado presenta los procesos de la empresa como hechos estables ya automatizados en su lógica (Excel, correo, PDF) que el portal sustituye uno a uno; los requisitos llegan ya formulados como UC de sistema (UC01 Fichar, UC02 Noticias, UC03 Directorio) con sus flujos y sus reglas en las restricciones. No hay decisión de negocio que tomar para el portal: las tres áreas son un mapeo directo. El rediseño de procesos está fuera de alcance y el Business Modeling no participa. *Business Modeling es el único descubrimiento cuyo vacío no se puede llenar con la matriz canónica de otra disciplina, y por eso el Development Case lo registra explícitamente aquí; Discovery no se registra porque no le corresponde declararlo a este proyecto — su rol no trabaja aquí y su declaración no es un delta de este Development Case.*
@@ -79,7 +13,65 @@ Decisiones registradas sobre el DC base IARI (el catálogo de 26 roles, los 16 C
 - **Discovery: sin declaración.** El proyecto no se construye sobre un sistema existente — arranca en repositorio nuevo; la regla de la sección Descubrimiento del DC base es la regla sin delta que añadir.
 - **Intensidad: por matriz canónica — confirmada, no asignada.** (Ley de intensidades de la IARI DC baseline.)
 - **Medición.** Las dos únicas magnitudes de IARI (tokens consumidos y tiempo transcurrido, repartido en tiempo de agente y tiempo en cola humana) se registran tal como fija el DC base — no es un delta. Delta del Portal: la cola humana NO se presupuesta, NO se acota a 14 días y NO se planifica — CON-032 la transfiere: si la validación humana contra el Keycloak y el AD reales (CON-027) retrasa un hito, el remedio es otra iteración, lo que reduce la cola a un suceso registrado. Delta de uso: el PM pronostica la siguiente iteración desde el gasto medido de la cerrada (CON-023); el gasto previsto es pronóstico del ya medido, no una estimación nueva.
-- **Idioma: español** — CON-033: regla de prosa del proyecto; los identificadores y valores técnicamente declarados no se traducen. Excluye Glosario para siempre (Regla 2, Veredicto 4 — ver la sección Disparadores).
+- **Idioma: español** — CON-033: regla de prosa del proyecto; los identificadores y valores técnicamente declarados no se traducen. El Glosario queda SIN DISPARO en todas las fases por la propia condición §5.2: el dominio usa vocabulario común y los términos técnicos llegan ya definidos en el Work Order — ver la sección Disparadores.
+
+### Refinación de Elaboration It-1 (deltas de proceso de esta fase)
+
+```plantuml
+@startuml PortalDC_ElaborationFlow
+title Iteracion de Elaboration en el Portal - etapas del proceso IARI y los deltas del Development Case
+|#E8F4FD|Requirements (High)|
+start
+:System Analyst - especificacion completa de los 12 UC;
+:Requirements Specifier - detalle de UC y umbrales NFR, solo los declarados;
+:UI Designer - storyboard de UC bajo la autoridad visual CON-030;
+|#E8F5E9|Analysis & Design (Critical)|
+:Software Architect - linea base de arquitectura y decision PoC;
+:Designer - clases de analisis y Design Model;
+:Database Designer - esquema fisico inline en el Design Model;
+:UI Designer - clases de frontera y mapa de navegacion (pantallas derivadas sancionadas);
+note right
+  Modelo de Datos no se dispara: el dato
+  vive inline en el Design Model (DC 5.2)
+end note
+note left
+  Capsule Designer no trabaja: sistema no
+  en tiempo real, veredicto registrado (DC 10)
+end note
+|#FFF9C4|Environment (Medium)|
+:Process Engineer - Development Case (delta) y docs/CONTRIBUTING.md;
+|#FFF9C4|Project Management (Medium)|
+:Project Manager - planificacion de Elaboration desde el gasto medido (CON-023);
+|#F5F5F5|Business Modeling (INACTIVA)|
+:la etapa detallada de negocio no la ejecuta nadie - proceso no dirigido por proceso de negocio, veredicto registrado (DC 4);
+|#E8F5E9|Implementation (Medium)|
+:Implementer - arquitectura executable contra los sustitutos CON-027;
+:Code Reviewer - revision del mecanismo arquitectonico evolutivo;
+:Integrator - build de arquitectura (CON-022);
+:Software Architect - puerta de linea base;
+|#FFF9C4|Test (Medium)|
+:Test Manager - mision de evaluacion (sin Plan de Pruebas - disparador no disparado);
+:Test Designer - casos de los UC volatiles: flujos A1..A3 de UC-001, CON-006, CON-008, R001;
+:Tester - ejecucion de prueba de arquitectura: navegadores reales y red realmente cortada (R003, CON-025);
+:Test Analyst - ideas de prueba y cobertura;
+|#FFF9C4|Deployment (Low)|
+if (Disparador del Modelo de Despliegue?) then (no)
+  :la topologia vive como Vista de Despliegue del SAD;
+else (sí)
+  :Deployment Manager - Modelo de Despliegue;
+endif
+|#FFF9C4|Configuration & Change Management (Medium)|
+:Configuration Manager - linea base de arquitectura sobre la estrategia de ramas;
+:Change Control Manager - regimen cr:* vivo;
+:revision de hito LCA al cierre de la iteracion;
+stop
+@enduml
+```
+
+- **Colaboración mandatoria de experto por disciplina (REGLA DE ESTA FASE):** la salida de Elaboration exige una sección de adaptación por disciplina activa — ver la nueva sección Guidelines and Procedures. Los expertos por disciplina declaran sus propias convenciones; el Process Engineer las integra en el Development Case y sus fuentes de regla (docs/CONTRIBUTING.md, Especificación de Lint) sin duplicarlas; nada de esto se defiere a Construction.
+- **Disparadores re-evaluados en Elaboration It-1 — el registro se re-plantea en cada iteración (la puerta sustituye el conjunto de Inception):** cero CRs abiertas en el tracker en esta convocatoria; Prueba de Concepto Arquitectónica SIN DISPARO (condición de fase cumple, condición de riesgo no — ver Disparadores); Modelo de Despliegue SIN DISPARO (análisis completo en la Vista de Despliegue del SAD). Ninguna re-definición de rol (los 26 son ley) y ninguna re-asignación de propiedad CORE.
+- **Colas humanas y estimaciones (R005/CON-032/CON-023, sin cambios):** ninguna tarea planificable de Elaboration dependerá de la cola de validación humana de CON-027 (Infraestructura con RRHH, fuera del plan, antes del cierre de la fase); si la cola retrasa el hito, el remedio es otra iteración (CON-032).
+- **Alineación por disciplina para el cierre de fase — criterios de salida (los verifica el Review Record, no este documento):** cobertura de especificación del 80% alcanzada en el Use-Case Model; el SAD pasa de candidato a línea base; el Test Evaluation Summary pasa a ejecución real de arquitectura con productos de prueba reales (Chrome y Edge reales, red realmente cortada, CON-025) — R003 queda EVITADO o se reclasifica con evidencia; ningún UC sin realizar el flujo que define; la integración de expertos de disciplina, arriba.
 
 ## Disciplines and Intensity
 
