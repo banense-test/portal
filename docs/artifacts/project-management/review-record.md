@@ -1425,6 +1425,20 @@ Siete hallazgos de REV-02 cerrados por la lente que los emitió, verificados en 
 
 El coste de la revisión se mantiene fuera de toda unidad de esfuerzo humano: el proyecto no tiene presupuesto declarado de tokens (CON-023) y ninguna fase ha cerrado, de modo que no hay gasto medido que pronosticar y no se reporta ninguno. Los días de cola humana de las tres sanciones se registran al ocurrir en la Risk List, no aquí.
 
+#### Orden del stakeholder para la cuarta convocatoria
+
+El stakeholder ordena sobre esta convocatoria: «Podéis corregir y cerrar los findings?»
+
+La orden alcanza a los tres hallazgos abiertos y a nada más. No añade condición, límite ni prohibición, no reordena la precedencia ya fijada y no reabre alcance ni objetivos. Los dos propietarios la ejecutan así:
+
+| Orden | Hallazgo | Lo que la orden pide | Propietario |
+|---|---|---|---|
+| 1 | `Software Architecture Document#F4` | Corregir la ausencia de arista de NFR-002 y cerrar el hallazgo | Software Architect |
+| 2 | `Software Architecture Document#F5` | Corregir el rótulo de versión y cerrar el hallazgo | Software Architect |
+| 3 | `Test Evaluation Summary#F4` | Corregir la evidencia SCM y cerrar el hallazgo | Test Manager |
+
+**La orden no sustituye la verificación.** Corregir es trabajo del propietario sobre su artefacto; cerrar es la llamada `resolve_artifact_finding` de la lente que emitió el hallazgo, después de comprobar que el defecto dejó de existir. La coordinación no declara cerrado ningún hallazgo por orden recibida, y este documento no registrará un cierre que el ledger SCM no materialice.
+
 ## Disposition
 ### Reviewer lens
 <!-- review: Inception I3 -->
