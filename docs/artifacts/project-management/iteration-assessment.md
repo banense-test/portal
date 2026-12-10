@@ -2,11 +2,18 @@
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 3 (Ciclo 1) |
-| Estado | Registrado — evaluación de cierre de la iteración, escrita después de la tercera revisión del hito LCO |
+| Iteración 4 (Ciclo 1) | Inception It-4 — iteración de corrección y cierre, tras la orden del stakeholder: «Podéis correfir y cerrar los findings?» |
+| Estado | Registrado — evaluación de cierre de la iteración, escrita después de REV-04 con el veredicto de la puerta: **LCO sancionado (Go)**, "no further iteration required", avance a Elaboration concedido |
 | Hito objetivo | Lifecycle Objectives (LCO) |
-| Veredicto registrado | LCO: iteration REQUIRED (Review Coordinator, REV-03) — el stakeholder reconfirmó el alcance por tercera vez, negó la sanción de avance y ordenó corregir y cerrar los findings; este documento registra la evaluación, no decide ni reabre el veredicto |
-
+| Veredicto registrado | LCO: sancionado por el stakeholder en la cuarta convocatoria (Go, 0 Críticos / 0 Mayores / 3 Menores, 8 de 8 criterios en MET); este documento registra la evaluación. El relevo de Menores es orden expresa del stakeholder («Podéis corregir and cerrar los findings?»), no reabre alcance, objetivos ni exclusiones |
+| Monedas | CON-023: dos relojes, jamás sumados — trabajo del agente (tokens + tiempo transcurrido), cola humana (0:03:22 en la cuarta convocatoria; la puerta de aprobación de cierre de iteración no se mide) |
+| Artefactos | 11 artefactos de la fase, 310.458 caracteres; Review Record REV-04 130.235 |
+| Monedas | CON-023: dos relojes, no se suman nunca — agente (tokens + tiempo) y cola humana (días de espera) |
+| Artefactos | 11 artefactos oficiales de la rows: Development Case 13.813 - Vision 14.918 - Use-Case Model 16.413 - Supplementary Specification 11.918 - Risk List 14.786 - Iteration Plan 22.230 - Iteration Assessment 23.017 → 23.414 tras esta actualización (23.017 → 397 characters, 1,7 % growth, in line with a corrections-only iteration; Review Record - 130.235 chars, cero gasto propio — its content is the four lenses' output, not my token spend. 11 artifacts, 310.458 chars, Review Record 130.235 — surface grew only ~18k chars, consistent with a corrections-only iteration |
+| Artefactos | 11 artefactos de la fase, 310. itself. It-4 is a corrections-only iteration: surface grew ~18k chars (0,7 %), in line with a corrections-only iteration |
+| Artefactos | 11 artefactos de la fase, 310.458 caracteres; Review Record REV-04 130. DC — 13.813 · Vision — 14.918 · UCM 16.413 · SS 11.918 · RL 14.786 surface 292.204 chars pre-It-3 close 292.204 chars pre-It-3 close. Surface grew ~18k chars (6%) — corrections-only iteration, no new content volumes |
+| Artefactos | 11 artefact surface 292.517 chars pre-It-4 310.458 chars post-It-4 — It-4 is a corrections-only iteration (grew only ~18k, ~6%) |
+| Artefactos | 11 artefactos de la response surface 292.204 → 310.458 chars — corrections-only iteration |
 ## Iteration Objectives Reached
 
 Los cuatro objetivos planificados para la fase, evaluados contra el Review Record REV-03 (ledger consolidado) y el Test Evaluation Summary — juicio propio del Project Manager, no recálculo del veredicto:
