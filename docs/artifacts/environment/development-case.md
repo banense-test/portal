@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fase | Inception |
-| Estado | Borrador — en revisión de hito (LCO) |
+| Fase | Inception, iteración 2 |
+| Estado | Borrador — corrección `Development Case#F1` aplicada; pendiente de la segunda revisión de hito (LCO) |
 | Hito objetivo | Lifecycle Objectives (LCO) |
 
 ## Tailoring Overview
@@ -88,7 +88,6 @@ Decisiones registradas sobre el DC base IARI (el catálogo de 26 roles, los 16 C
 - **Disciplinas inactivas:**
   - *Business Modeling:* INACTIVA — proceso no dirigido por proceso de negocio (veredicto §4 registrado; ver Tailoring Overview). Cuando la matriz canónica pida "High" en Inception y Elaboration y "Low" en Construction, el trabajo de esa disciplina no lo ejecuta nadie: su rol (BusinessProcessAnalyst) no participa en ninguna fase; el Glosario que sus etapas producían quedó excluido por CON-033 y los elementos de negocio que sus entregables trazaban llegan ya etiquetados en el Work Order.
   - *Discovery:* sin declaración — el proyecto no se construye sobre un sistema existente (regla del DC base).
-  - *Business Modeling (resumen):* INACTIVA para Business Modeling (ver Tailoring Overview).
 
 ## Artifacts and Templates
 
@@ -107,72 +106,81 @@ La matriz de artefactos es la del DC base IARI — los 16 CORE fijan propiedad d
 Disparadores evaluados: **0 de 6 disparados**. Glosario, Prueba de Concepto Arquitectónica, Modelo de Datos, Modelo de Despliegue, Prototipo de Interfaz de Usuario, Plan de Pruebas. Condiciones y veredictos contra los hechos del proyecto (`record_optional_artifact_triggers` los registra; el generador de opcionales consume el registro):
 
 ```plantuml
-@startuml DevelopmentCaseOptionalTriggers
-title Disparadores de opcionales — cada veredicto contra la condición DC §5.2 y su evidencia
-
+@startuml
+title Disparadores de opcionales del Portal - cada veredicto contra la condición DC §5.2
 skinparam classAttributeIconSize 0
 
 class "Glosario" as G <<Opcional>>
 G : SIN DISPARO
-G : condición del DC §5.2: dominio con vocabulario
-G : especializado que exige definiciones validadas
+G : condición: dominio con vocabulario especializado
+G : que exige definiciones validadas por el stakeholder
 G : los tres procesos son comunes (fichar, noticias,
-G : directorio) - CON-033 gobierna la prosa y prohíbe
-G : construir un Glosario de definiciones de términos
-G : técnicos; una condición excluida por regla
-G : declarada no dispara en ninguna fase
+G : directorio); CON-033 gobierna la prosa y prohíbe
+G : un Glosario de términos técnicos
+G : una condición excluida por regla declarada
+G : no dispara en ninguna fase
 
 class "Prueba de Concepto Arquitectónica" as POC <<Opcional>>
 POC : SIN DISPARO AHORA
-POC : condición del DC §5.2: fase Elaboration + un
-POC : riesgo técnico que exige validación empírica
-POC : (por la Lista de Riesgos)
+POC : condición: fase Elaboration + un riesgo técnico
+POC : que exige validación empírica (por la Lista de Riesgos)
 POC : Inception no cumple la fase; re-evaluar en Elaboration
-POC : R001 y los que el equipo levante (R003 en adelante,
-POC : CON-032) deciden - riesgo LDAP real (R001),
-POC : si el SAD fija un riesgo que exige PoC, salta
+POC : deciden R001 (integración LDAP) y los que el equipo
+POC : levante (R003 en adelante, CON-032), según fije el SAD
 
 class "Modelo de Datos" as DM <<Opcional>>
 DM : SIN DISPARO
-DM : condición del DC §5.2: sistema centrado en datos,
-DM : >10 entidades o migración en alcance
-DM : fichajes + noticias + categoría + auditoría
-DM : con una casa única por familia de datos (CON-012):
-DM : el portal posee solo la categoría del trabajador en
-DM : su base de datos PostgreSQL; los seis campos del
-DM : directorio no son suyos (CON-012) - bajo el umbral
-DM : CON-029: sin migración - los datos viven en el
-DM : Design Model (línea base del DC)
+DM : condición: sistema centrado en datos, más de
+DM : 10 entidades, o migración en alcance
+DM : datos propios en PostgreSQL 18 (CON-019):
+DM : cuatro familias - fichajes y correcciones,
+DM : noticias, categoría del trabajador,
+DM : rastro de auditoría (NFR-003)
+DM : una casa por familia (CON-012): los seis campos
+DM : del directorio son de AD, no del portal
+DM : entidades que las familias declaran: Fichaje
+DM : (CON-007), Corrección con valor anterior
+DM : y motivo (CON-008), Auditoría (NFR-003),
+DM : Noticia (FR-006..FR-010), Vínculo de Categoría
+DM : (CON-012): cinco, bajo el umbral de diez
+DM : sin migración (CON-029)
+DM : los datos viven en el Design Model (línea base DC)
 
 class "Modelo de Despliegue" as DEMO <<Opcional>>
 DEMO : SIN DISPARO AHORA
-DEMO : condición del DC §5.2: Elaboration + topología
-DEMO : distribuida o multinodo / despliegue no trivial
+DEMO : condición: Elaboration + topología distribuida
+DEMO : o multinodo, o despliegue no trivial
 DEMO : Inception no cumple la fase; el despliegue es una
-DEMO : sección del SAD: app .NET en el parque de Windows
-DEMO : Server interno + PostgreSQL + Keycloak y AD ya
-DEMO : operados por Infraestructura (CON-020/021) - sin
-DEMO : multinodo; re-evaluar en Elaboration
+DEMO : sección del SAD: dos nodos del parque interno ya
+DEMO : operado por Infraestructura (portal .NET, base de
+DEMO : datos PostgreSQL), identidad (Keycloak + AD) fuera
+DEMO : del proyecto (CON-020, CON-021); despliega
+DEMO : Infraestructura, la CI nunca despliega (CON-022);
+DEMO : re-evaluar en Elaboration
 
 class "Prototipo de Interfaz de Usuario" as UIP <<Opcional>>
 UIP : SIN DISPARO
-UIP : condición del DC §5.2: crítica UX o UI que
-UIP : exige validación del stakeholder antes de
-UIP : implementar
-UIP : CON-030 fija el diseño a medida del HTML de
-UIP : entrada como la autoridad visual obligatoria - no
-UIP : hay decisión de UI que llevar a validación: el
-UIP : diseño A LLEGÓ y manda
+UIP : condición: UX crítica o UI que exige validación
+UIP : del stakeholder antes de implementar
+UIP : CON-030: el diseño del HTML de entrada es la
+UIP : autoridad visual obligatoria que hay que
+UIP : implementar; no hay decisión de UI para llevar
+UIP : a validación
 
 class "Plan de Pruebas" as TP <<Opcional>>
 TP : SIN DISPARO
-TP : condición del DC §5.2: entrega formal o auditoría
-TP : regulatoria o reporte contractual de pruebas
-TP : NFR-003 registra auditoría como dato escrito a
-TP : base de datos sin pantalla y sin régimen externo
-TP : de cumplimiento - sin auditoría regulatoria ni
-TP : reporte contractual: el plan de cada iteración
-TP : fija el alcance de pruebas de la iteración
+TP : condición: entrega formal, auditoría regulatoria
+TP : o reporte contractual de pruebas
+TP : NFR-003: auditoría como dato escrito y leído en
+TP : base de datos, sin pantalla ni régimen externo
+TP : de cumplimiento; el alcance de pruebas lo fija
+TP : el plan de cada iteración
+
+note bottom of DM
+  Recuento implícito en lo declarado: la lista cerrada de
+  categorías (CON-010), una casa por familia (CON-012)
+  y ausencia de migración (CON-029) no lo acercan al umbral.
+end note
 @enduml
 ```
 
