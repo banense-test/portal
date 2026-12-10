@@ -2,8 +2,8 @@
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 3 (Ciclo 1) |
-| Estado | Borrador — plan vigente, pendiente de la tercera convocatoria de la revisión de hito (LCO) |
+| Iteración | 4 (Ciclo 1) |
+| Estado | Borrador — plan vigente, pendiente de la cuarta convocatoria de la revisión de hito (LCO) |
 | Hito objetivo | Lifecycle Objectives (LCO) |
 ## Iteration Objectives
 It-3 es la iteración de corrección que la sanción denegada de REV-02 ordenó — su contabilidad está en la Iteration Assessment del cierre, no aquí:
