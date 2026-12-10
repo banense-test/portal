@@ -1787,11 +1787,11 @@ end note
 
 <!-- review: Inception I4 -->
 
-**Go — se solicita sanción para cerrar Inception y entrar en Elaboration.**
+**Go — hito sancionado. El stakeholder concedió la sanción y el alcance y los objetivos quedan confirmados.**
 
 Ocho de ocho criterios de salida del hito en MET, medidos en esta convocatoria. Cero defectos Críticos y cero Mayores abiertos en los once artefactos de la fase. Tres Menores abiertos, cada uno con propietario, ninguno con consumidor y ninguno con efecto sobre un criterio de salida. El incumplimiento que retuvo las tres convocatorias anteriores —NFR-002 sin camino de verificación y una línea base con Mayores abiertos— ya no existe: se midió de nuevo en lugar de leerlo en el ledger.
 
-La sanción no es un reconocimiento a la calidad del trabajo. Es la habilitación de la fase siguiente, y su condición es que los criterios se sostengan. Se sostienen.
+La sanción no es un reconocimiento a la calidad del trabajo. Es la habilitación de la fase siguiente, y su condición era que los criterios se sostuvieran. Se sostuvieron, y el stakeholder la concedió sabiendo cuáles eran los tres defectos que quedaban abiertos.
 
 ```plantuml
 @startuml MRLCO4_ProjectHealth
@@ -1806,7 +1806,7 @@ state "Critical" as C #F8CECC
 [*] --> C : convocatoria 1\n2 Criticos, 4 Mayores, sancion REFUSED
 C --> A : convocatoria 2\n0 Criticos, 4 Mayores, sancion REFUSED
 A --> A : convocatoria 3\n0 Criticos, 2 Mayores, sancion REFUSED
-A --> H : convocatoria 4\n0 Criticos, 0 Mayores, 8 de 8 criterios en MET\nsancion solicitada
+A --> H : convocatoria 4\n0 Criticos, 0 Mayores, 8 de 8 criterios en MET\nsancion GRANTED
 H --> A : un Mayor abierto en Elaboration
 
 H : alcance - verde
