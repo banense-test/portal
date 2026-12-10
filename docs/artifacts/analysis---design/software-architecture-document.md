@@ -1,12 +1,10 @@
 ## Document Control
-
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 1 (Ciclo 1) |
-| Estado | Borrador — pendiente de revisión de hito (LCO) |
+| Iteración | 2 (Ciclo 1) |
+| Estado | Borrador — correcciones de la revisión LCO It-1 aplicadas; pendiente de segunda convocatoria |
 | Hito objetivo | Lifecycle Objectives (LCO) |
-
 ## Architectural Representation
 
 El SAD es una colección de vistas organizadas por el modelo 4+1, donde cada vista es un diagrama UML validado y la prosa cubre solo lo que el diagrama no expresa. Esta versión de Inception IT-1 es la arquitectura candidata (boceto para la revisión LCO):
