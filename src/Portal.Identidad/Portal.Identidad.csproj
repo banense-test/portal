@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Portal.Identidad</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- El mecanismo COMP-005 lee la identidad del pipeline HTTP del host (CON-020):
+         IHttpContextAccessor, IServiceCollection e IConfiguration viven en el framework compartido. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="System.DirectoryServices.Protocols" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Cobertura white-box en tests/Portal.Tests (CLS-018, CON-027). -->
+    <InternalsVisibleTo Include="Portal.Tests" />
+  </ItemGroup>
+
+</Project>

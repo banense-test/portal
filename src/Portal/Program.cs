@@ -1,5 +1,8 @@
+using Portal.Identidad;
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages();
+builder.Services.AddIdentidad(builder.Configuration);
 
 var app = builder.Build();
 

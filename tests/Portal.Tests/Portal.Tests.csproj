@@ -9,8 +9,15 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
-    <PackageReference Include="xunit" Version="2.*" />
+    <PackageReference Include="xunit" Version="2.9.*" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Portal.Identidad\Portal.Identidad.csproj" />
+    <ProjectReference Include="..\..\src\Portal.Auditoria\Portal.Auditoria.csproj" />
+    <ProjectReference Include="..\..\src\Portal.Jornada\Portal.Jornada.csproj" />
+    <ProjectReference Include="..\..\src\Portal\Portal.csproj" />
   </ItemGroup>
 
 </Project>
