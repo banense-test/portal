@@ -1794,28 +1794,23 @@ end note
 **Estado de la fase.** Inception no cierra con esta revisión. La tercera convocatoria del hito LCO juzga los artefactos corregidos, y la sanción sigue siendo del stakeholder: esta lente no la interpreta ni la sustituye.
 
 ### Business Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-<!-- review: Inception I2 -->
+**Disposición de la lente de negocio: BR-OK-INACTIVE sostenido.** Business Modeling no aplicable en esta convocatoria por el veredicto §4 del Development Case, re-auditado contra el alcance declarado y contra el ledger de esta iteración. Cero hallazgos, cero acciones encomendadas, cero preguntas al stakeholder.
 
-**Dictamen de esta lente: `BR-OK-INACTIVE` — Business Modeling NO APLICABLE, veredicto §4 sostenido. Sin hallazgos, sin acciones, sin bloqueo de la puerta por causa de esta disciplina, y sin razón que esta lente pueda oponer a la sanción de las otras.**
-
-**Veredicto del hito desde el ángulo de negocio.** Esta lente no aporta ninguna de las dos cosas que una lente aporta en una puerta: ni una razón para bloquear —porque no hay defecto de negocio que registrar— ni una razón para sancionar —porque el dictamen del hito lo componen las tres lentes y la de negocio llega sin reservas propias—. Lo que sí deja establecido, y es lo único que su disciplina puede dar a este hito, es que **no queda deuda de modelado de negocio pendiente que pueda aflorar más tarde como trabajo no planificado**: ni un caso de uso de negocio sin realizar, ni un trabajador sin disposición de automatización, ni una entidad sin dueño, ni una decisión de negocio sin resolver que Elaboration vaya a descubrir por su cuenta.
-
-**Disposición por artefacto, desde esta lente:**
-
-| Artefacto | Disposición | Fundamento |
+| Dimensión | Resultado | Fundamento |
 |---|---|---|
-| Development Case | Aprobado | Veredicto §4 correcto y re-verificado contra el alcance; inactividad declarada con razón; ninguna CR lo re-dispara |
-| Vision | Aprobado desde la lente de negocio | BG-001..BG-003 cuantificados; su único supuesto de cuantificación marcado `[ASSUMPTION]`; el defecto `Vision#F1` es de la lente técnica |
-| Use-Case Model | Aprobado desde la lente de negocio | 0 secciones de negocio, que es el estado correcto; el puente negocio→sistema lo cruzan 13 FR contra UC-001..UC-012 |
-| Supplementary Specification | Aprobado desde la lente de negocio | Las reglas de negocio llegan identificadas, con fuente y adjuntas; la auditoría del destacado está retirada, que era la orden prioritaria del stakeholder |
-| Change Request | Sin hallazgo desde esta lente | El ledger no registra CR abierta; ninguna introduce rediseño de proceso que active la disciplina |
-| Glossary | No aplica | Excluido para siempre por CON-033 — decisión declarada, no vacío |
+| Escenario de modelado de negocio | Ninguno de los seis aplica | Procesos sustituidos uno a uno sin rediseño; decisiones de negocio ya fijadas por CON-004..CON-013 y CON-026 |
+| Completitud de casos de uso de negocio | No aplica, 0 BUC | La ausencia tiene sustituto declarado y verificado, no es un hueco |
+| Cobertura de realizaciones | 0 de 0 | Ninguna exigible en Inception y ninguna posible sin BUC |
+| Puente de derivación negocio→sistema | Íntegro | 13 FR declarados, 12 UC, 12 filas `Refines`, 0 huérfanas en ningún sentido; trabajadores y entidades no aplican por CON-026 y CON-012 |
+| Reglas de negocio | 10 de 10 auditables | Cada una con ID, fuente, adjunción a UC y condición verificable |
+| Cobertura de interesados | Completa para el alcance | Los cuatro STK cubren las tres áreas y a las dos partes que las habilitan |
+| Orden prioritaria del stakeholder | Ejecutada y verificada en el texto | La auditoría del destacado está retirada; nada queda marcado pendiente |
 
-**Sobre la puerta LCO.** Los cuatro hallazgos Mayores y el Menor que el hito tiene abiertos pertenecen a la lente técnica y a sus propietarios; esta lente los cita y no los duplica, porque la severidad es del criterio y cada criterio se aplica una sola vez. Ninguno de ellos se resolvería activando Business Modeling: los cuatro primeros se cierran corrigiendo citas contra artefactos ya correctos, y el quinto actualizando un campo de Document Control. La disciplina de negocio no tiene nada que aportar a su corrección, y decirlo es el contenido de esta disposición.
+**Efecto sobre la puerta LCO.** Esta lente no aporta razón para bloquear ni razón para sancionar: el dictamen de la puerta lo componen las tres lentes y el de negocio llega sin defecto. Lo que aporta es la retirada de una causa de bloqueo que en la primera convocatoria sí existía —la obligación de auditoría no declarada— y la constancia de que ninguno de los defectos abiertos del hito se resolvería activando esta disciplina.
 
-**Lo que esta lente verificó de la orden del stakeholder.** La única instrucción que el stakeholder dio para esta pasada —ejecutar el orden de corrección empezando por retirar la auditoría del destacado que él declinó— está ejecutada allí donde esta lente alcanza a comprobarlo: la entrada de Auditoría de la Especificación Complementaria declara la lista cerrada de NFR-003 y afirma que destacar no se audita, sin marca `[DERIVED]`; su diagrama de alcance marca esa rama como no auditada; y el Use-Case Model dejó de exigir esa auditoría en UC-010. Destacar sigue en alcance como función (FR-010, CON-009); lo que salió del alcance es únicamente su rastro, que es exactamente lo que el stakeholder decidió.
+**Deuda de negocio para Elaboration: cero.** Ningún modelado de negocio puede aflorar más tarde como trabajo no planificado mientras el ledger no registre la condición de re-disparo descrita en `Resolutions and Actions`.
 
 ### Management Reviewer lens
 <!-- review: Inception I2 -->
