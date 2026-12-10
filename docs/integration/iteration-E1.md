@@ -26,7 +26,7 @@ Fijado por el remedio F7 de la lente de código y coherente con el grafo del SAD
 ## Referencias medidas
 
 - `main`: run 48600980629, success, commit a2a6fe3 (pipeline `.github/workflows/ci.yml`).
-- Pipeline en `iteration/**`: armado (push + pull_request); primer run de esta rama disparado por el commit de este ledger.
+- Pipeline en `iteration/**`: armado (push + pull_request). Medición del commit de este ledger: **no disparó run** — los commits de datos vía API del Integrator no disparan la CI; el primer run de esta rama se producirá con el primer merge de PR de It-2.
 - Hallazgos F1..F7 y sus remediaciones: Review Record, lente Code Reviewer (Elaboration I1).
 
 ## Consumidores
