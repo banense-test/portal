@@ -133,61 +133,7 @@ end note
 Los seis campos del directorio NO son entidades del portal: vienen de AD por LDAP a través de la interfaz de COMP-005 (CON-001, CON-012) — no hay nada que auditar ahí y ninguna copia local (R001 queda confinada a esa superficie). La auditoría del destacado no existe (NFR-003, decisión del stakeholder): no se modela campo ni operación para ella.
 
 ## Use-Case Realizations
-**Lo que el diagrama no expresa (UC-005):** los tres flujos — corrección, inserto de la salida perdida, inserto completo del par — comparten la única transacción de dato y rastro; el foco de captura (valor anterior + motivo exigido) es la pantalla derivada 4 sancionada por el stakeholder. Solo RRHH pasa la guarda (CON-008). CLS-002 FichajeService valida CON-007 antes de escribir: par de un solo día natural, sin cruce de medianoche, inserto en el borde del día produce un par nuevo — una sola fila del CSV (CON-006).
-
-### UC-011 — Buscar empleados en el directorio (FR-011, AC-003, R001)
-
-**Realización por colaboración:** ACL-007 (DirectoryView), COMP-004 como servidor (API + servicio de composición), COMP-005 por sus dos interfaces (contexto de identidad INT-001 y lectura LDAP INT-002) y COMP-007 por interfaz (columna de categoría). La superficie de R001 queda confinada tras INT-002:
-
-```plantuml
-@startuml UC011_Realization
-title Realización de UC-011 — buscar empleados en el directorio: composición LDAP + categoría, huecos sin valor inventado (FR-011, AC-003, R001)
-skinparam shadowing false
-actor "Empleado\n(STK-004)" as EMP
-participant "ACL-007\nDirectoryView" as UI
-participant "INT-006 «API de Directorio»\nCLS-008 DirectorioController" as API
-participant "CLS-007\nDirectorioService" as SVC
-participant "INT-001 «Contexto de identidad»\n(COMP-005)" as ID
-participant "INT-002 «Lectura LDAP»\n(COMP-005, solo lectura, CON-001/CON-012)" as LDAP
-participant "Active Directory\n<<externo al proyecto>>\nsin modificar (CON-001)" as AD
-participant "INT-004 «Categoría del Trabajador»\nCLS-009 ServicioCategorias (COMP-007)" as CAT
-participant "ACL-011\nOfflineNoticeView\n(FR-013)" as OFF
-
-EMP -> UI : busca por nombre, departamento u oficina (FR-011)
-alt red corporativa operativa
-  UI -> API : GET /api/directory?filter=...
-  activate API
-  API -> ID : ObtenerSesion() — sesión autenticada (CON-020)
-  API -> SVC : Buscar(filtros)
-  activate SVC
-  SVC -> LDAP : BuscarEmpleados(filtros) — bind con cuenta de enlace y DN base en configuración (CON-027)
-  activate LDAP
-  LDAP -> AD : búsqueda LDAP de solo lectura\n— 6 atributos + sAMAccountName (CON-012, CON-004)
-  AD --> LDAP : entradas con huecos declarados (puesto o extensión vacíos: R001, CON-027)
-  LDAP --> SVC : resultados
-  deactivate LDAP
-  SVC -> CAT : GetCategorias(sAMAccountNames) — UNA lectura local de la tabla de 2 columnas (CON-012)
-  CAT --> SVC : categorías o SIN CATEGORÍA (CON-010, CON-011)
-  SVC -> SVC : composición por tarjeta: 6 campos de AD + WorkerCategory;\nhuecos → «—», sin valor por defecto inventado (CON-011, CON-013)
-  SVC --> API : TarjetaDirectorio[]
-  deactivate SVC
-  API --> UI : 200 { tarjetas }
-  deactivate API
-  UI --> EMP : tarjetas en pantalla; búsqueda < 10 s (AC-003);\nlos 6 campos de AD son de solo lectura: sin formulario de edición (CON-001, CON-012)
-else red corporativa caída (FR-013)
-  UI -> OFF : instancia el aviso sin conexión — mensaje, SIN copia local (FR-013)
-  OFF --> EMP : mensaje de «sin conexión»; nada se guarda en el navegador
-end
-
-note over SVC
-  La superficie de R001 queda confinada a la lectura tras INT-002:
-  la conducta con el hueco (guión, CON-011) la verifica el Test Designer
-  contra el sustituto LDAP de CON-027 con las entradas vacías.
-  Superficie SOLO LECTURA: el portal nunca escribe en AD (CON-001);
-  la única escritura sobre una persona es la categoría (UC-012, COMP-007).
-end note
-@enduml
-```
+**Lo que el diagrama no expresa (UC-011):** la composición es una lectura LDAP más una lectura local (la tabla de dos columnas de CON-012) — ese par de lecturas es el camino que sostiene el objetivo de AC-003 (< 10 s). CLS-007 DirectorioService es el Information Expert de la composición de tarjetas: nunca inventa un valor (CON-011, CON-013) y nunca escribe en AD (CON-001). El ramal sin conexión (FR-013) instancia ACL-011, que muestra el mensaje sin copiar nada a local.
 
 ## Design Packages and Classes
 
