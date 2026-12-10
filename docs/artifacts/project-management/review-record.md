@@ -569,222 +569,366 @@ end note
 
 ## Findings
 ### Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-#### Matriz de cumplimiento
+Total de la convocatoria: **0 Críticos · 11 Mayores · 5 Menores**. Cada entrada lleva el criterio con el que se juzgó y por qué alcanza ese nivel.
+
+**Matriz de cumplimiento — checklist por artefacto**
 
 ```plantuml
-@startuml ReviewerLCO4_Compliance
-title Matriz de cumplimiento - lente tecnica, cuarta convocatoria LCO (Inception It-4)
-skinparam shadowing false
+@startuml RR_Elab_ComplianceMatrix
+title Matriz de cumplimiento — checklist tecnico por artefacto (Revision LCA, Elaboration It-1)
 skinparam classAttributeIconSize 0
+skinparam shadowing false
 skinparam packageStyle rectangle
 
-package "Verificado contra el arbol de trazas" #D5E8D4 {
-  class "Cobertura del grafo" as T1 {
-    raiz Business : 36 raices, 107 nodos
-    FR-001..FR-013 : las trece con UC descendiente
-    NFR-001, NFR-002, NFR-003 : las tres con componente
-    UC-001..UC-012 : los doce con componente que los realiza
-    marcas SUSPECT : ninguna
-    etiquetas UNKNOWN : ninguna
-    resultado : Pass
-  }
-  class "Arista de NFR-002" as T2 {
-    fila de COMP-002 : NFR-002 en Traces From, Derives
-    arbol : NFR-002 hacia COMP-002
-    resultado : Pass - Software Architecture Document#F4
-  }
-  class "Rotulo de version del SAD" as T3 {
-    Architectural Representation : sin cifra propia
-    Document Control : dueno unico del campo
-    resultado : Pass - Software Architecture Document#F5
-  }
+package "Software Architecture Document" #F8CECC {
+  class "4+1 vistas con diagrama e incrustadas" as A1 <<Pass>>
+  class "Subsistemas por eje de cambio, no por capa" as A2 <<Pass>>
+  class "Mecanismos transversales declarados" as A3 <<Pass>>
+  class "ADR anclados en restricciones declaradas" as A4 <<Pass>>
+  class "Tabla Traceability casa arista a arista" as A5 <<Pass>>
+  class "Estado del hito medido sobre el dia" as A6 <<Fail>>
+  class "Riesgos mayores con evidencia de retiro" as A7 <<Fail>>
+  class "Recuento del grafo re-ejecutado" as A8 <<Fail>>
+  class "Sin duplicacion de parrafos" as A9 <<Fail>>
 }
 
-package "Verificado contra los hechos medidos del proyecto" #FFF2CC {
-  class "Evidencia SCM del Test Evaluation Summary" as T4 {
-    tracker : Issue #2, cero abiertas
-    Change Request : publica el mismo hecho
-    build : success en la rama main
-    resultado : Pass - Test Evaluation Summary#F4
-  }
-  class "Disparadores opcionales del Development Case" as T5 {
-    veredicto : 0 de 6
-    Glosario : excluido por CON-033
-    PoC y Modelo de Despliegue : fase no cumplida
-    Modelo de Datos : cinco entidades, sin migracion
-    Prototipo de UI : CON-030 fija el diseno
-    Plan de Pruebas : sin entrega formal
-    resultado : Pass
-  }
-  class "Baseline del Development Case" as T6 {
-    intensidades : por matriz canonica
-    Business Modeling : INACTIVA con veredicto declarado
-    Discovery : sin declaracion
-    universo : CORE mas los seis opcionales
-    resultado : Pass
-  }
-  class "Forma de los casos de uso" as T7 {
-    autenticacion y auditoria : mecanismos, no CU
-    FR-013 : flujo A1 de UC-001, no CU propio
-    auditoria del destacado : retirada por el stakeholder
-    resultado : Pass
-  }
-  class "Pull requests abiertos" as T8 {
-    ninguno : sin disposicion pendiente
-    resultado : Pass
-  }
+package "Design Model" #F8CECC {
+  class "Realizaciones para los UC High" as B1 <<Pass>>
+  class "Clases con firmas y pre/postcondiciones" as B2 <<Pass>>
+  class "INT-001..INT-007 en cada limite" as B3 <<Pass>>
+  class "Entidades y esquema fisico inline" as B4 <<Pass>>
+  class "Coherencia CON-007 frente a CON-008" as B5 <<Fail>>
+  class "Una fila Traceability por clase declarada" as B6 <<Fail>>
+  class "Maquinas de estado con invariantes correctas" as B7 <<Fail>>
 }
 
-package "Defecto nuevo de esta pasada" #F8CECC {
-  class "Cita de build desactualizada" as N1 {
-    artefacto : Test Evaluation Summary
-    criterio : contained-defect
-    build vigente medida : 48565934430 sobre e5063c4e
-    build citada : 48513561171 sobre 9b0d4c9f
-    resultado : Fail
-  }
+package "Use-Case Model" #F8CECC {
+  class "12 UC derivados uno a uno de FR declarados" as C1 <<Pass>>
+  class "Mecanismos transversales fuera del modelo" as C2 <<Pass>>
+  class "Columna de volatilidad unica y coherente" as C3 <<Pass>>
+  class "Cobertura de especificacion >= 80 por ciento" as C4 <<Fail>>
+  class "Identificadores citados del alcance declarado" as C5 <<Fail>>
 }
 
-T1 -[hidden]- T2
-T2 -[hidden]- T3
-T4 -[hidden]- T5
-T5 -[hidden]- T6
-T6 -[hidden]- T7
-T7 -[hidden]- T8
-T3 -[hidden]- T4
+package "Supplementary Specification" #FFF2CC {
+  class "FURPS+ acotado a lo declarado" as D1 <<Pass>>
+  class "NFR cuantificados y verificables" as D2 <<Pass>>
+  class "Sin aristas copiadas del SAD" as D3 <<Fail>>
+}
 
-note bottom of T1
-  La cobertura se lee en el arbol, no en la prosa:
-  es la medicion que la tercera convocatoria
-  no podia sostener para NFR-002.
+package "Test Case" #FFF2CC {
+  class "26 TC con datos de regla fija y criterio de fallo" as E1 <<Pass>>
+  class "Cobertura de los seis UC significativos" as E2 <<Pass>>
+  class "Veredicto Blocked en vez de verde sin aserto" as E3 <<Pass>>
+  class "Filas Tests con origen real" as E4 <<Fail>>
+  class "Recuento de defectos del ledger unico" as E5 <<Fail>>
+}
+
+package "Test Evaluation Summary" #F8CECC {
+  class "Umbrales M1..M5 con evidencia declarada" as F1 <<Pass>>
+  class "Medicion fechada en vez de estado presente" as F2 <<Pass>>
+  class "Mision declarada satisfecha solo si lo esta" as F3 <<Fail>>
+  class "Recuento del tracker medido esta convocatoria" as F4 <<Fail>>
+}
+
+package "Iteration Plan" #F8CECC {
+  class "Instancia del proceso IARI de la fase" as G1 <<Pass>>
+  class "Cola humana como riesgo, no como estimacion" as G2 <<Pass>>
+  class "Criterios de salida declarados y medibles" as G3 <<Pass>>
+  class "Pronostico desde el gasto medido real" as G4 <<Fail>>
+}
+
+package "Risk List" #F8CECC {
+  class "Escala IARI, magnitud por producto" as H1 <<Pass>>
+  class "Aceptacion por CON-032 citada" as H2 <<Pass>>
+  class "Mitigaciones con etapa que el proceso ejecuta" as H3 <<Pass>>
+  class "Retiro de riesgo con evidencia que lo retira" as H4 <<Fail>>
+}
+
+package "Development Case" #F8CECC {
+  class "Delta sobre la baseline, sin redefinirla" as I1 <<Pass>>
+  class "26 roles sin fusion ni reasignacion" as I2 <<Pass>>
+  class "Disparadores opcionales re-evaluados" as I3 <<Pass>>
+  class "Re-evaluacion sobre hecho medido veraz" as I4 <<Fail>>
+}
+
+package "Change Request" #D5E8D4 {
+  class "Reginen cr vivo, un Issue por CR" as J1 <<Pass>>
+  class "Analisis de impacto por CR" as J2 <<Pass>>
+  class "Estado publicado coincide con el tracker" as J3 <<Pass>>
+}
+
+note bottom of A6
+  28 Pass · 17 Fail sobre 45 items de checklist.
+  Fail concentrado donde el artefacto publica
+  un estado medido que la convocatoria no reproduce.
+end note
+@enduml
+```
+
+**Distribución de defectos — severidad por artefacto**
+
+```plantuml
+@startuml RR_Elab_DefectDistribution
+title Distribucion de defectos — severidad por artefacto (Revision LCA, Elaboration It-1)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+class "Critico" as CRIT {
+  Solo el stakeholder desbloquea
+  Rework: si
+}
+class "Mayor" as MAJ {
+  Otro rol construye sobre el defecto
+  o un criterio de salida falla
+  Rework: si
+}
+class "Menor" as MIN {
+  Contenido contenido en el artefacto
+  Rework: no
+}
+
+package "Software Architecture Document — 2 Mayor · 1 Menor" #F8CECC {
+  class "F6 recuento de CR abiertas falso" as SAD6 <<Major>>
+  class "F7 riesgos declarados retirados sin prueba" as SAD7 <<Major>>
+  class "F8 grafo medido: 42/114 y tres SUSPECT inexistentes" as SAD8 <<Major>>
+  class "F9 parrafo de apertura duplicado" as SAD9 <<Minor>>
+}
+
+package "Design Model — 2 Mayor · 1 Menor" #F8CECC {
+  class "F1 CON-007 y CON-008 sin decision de forma del dato" as DM1 <<Major>>
+  class "F2 trece clases sin fila de trazabilidad" as DM2 <<Major>>
+  class "F3 transicion NUNCA a estado final" as DM3 <<Minor>>
+}
+
+package "Use-Case Model — 1 Mayor · 1 Menor" #F8CECC {
+  class "F2 cobertura 80 por ciento declarada, una de doce especificaciones" as UCM2 <<Major>>
+  class "F3 NPR-003 no pertenece al catalogo" as UCM3 <<Minor>>
+}
+
+package "Test Evaluation Summary — 2 Mayor" #F8CECC {
+  class "F6 mision satisfecha con dos umbrales en curso" as TES6 <<Major>>
+  class "F7 tracker vacio contra cinco CR abiertas" as TES7 <<Major>>
+}
+
+package "Iteration Plan — 1 Mayor" #F8CECC {
+  class "F3 gasto medido de Inception inflado por dos" as IP3 <<Major>>
+}
+
+package "Risk List — 1 Mayor" #F8CECC {
+  class "F2 retiro de R001 contra el sustituto que no lo retira" as RL2 <<Major>>
+}
+
+package "Development Case — 1 Mayor" #F8CECC {
+  class "F3 disparadores evaluados sobre cero CR inexistente" as DC3 <<Major>>
+}
+
+package "Supplementary Specification — 1 Menor" #FFF2CC {
+  class "F2 aristas del SAD copiadas en el diagrama" as SS2 <<Minor>>
+}
+
+package "Test Case — 2 Menor" #FFF2CC {
+  class "F1 TC-015 trazado a UC-005" as TC1 <<Minor>>
+  class "F2 recuento de defectos: seis frente a siete" as TC2 <<Minor>>
+}
+
+package "Vision · Change Request · Review Record — limpios" #D5E8D4 {
+  class "Sin hallazgos nuevos de esta lente" as CLEAN <<Pass>>
+}
+
+MAJ --> SAD6
+MAJ --> SAD7
+MAJ --> SAD8
+MAJ --> DM1
+MAJ --> DM2
+MAJ --> UCM2
+MAJ --> TES6
+MAJ --> TES7
+MAJ --> IP3
+MAJ --> RL2
+MAJ --> DC3
+MIN --> SAD9
+MIN --> DM3
+MIN --> UCM3
+MIN --> SS2
+MIN --> TC1
+MIN --> TC2
+
+note bottom of MAJ
+  Total de la convocatoria: 0 Criticos · 11 Mayores · 5 Menores.
+  Once Mayores retienen la sancion LCA: cada uno es un estado
+  publicado que la medicion de la convocatoria no reproduce, o un
+  criterio de salida leido en MET sin la evidencia que lo sostiene.
+end note
+@enduml
+```
+
+**Mapa anotado — dónde cae cada hallazgo sobre la cadena**
+
+```plantuml
+@startuml RR_Elab_AnnotatedMap
+title Mapa anotado — donde cae cada hallazgo sobre la cadena de artefactos de Elaboration It-1
+skinparam componentStyle rectangle
+skinparam shadowing false
+top to bottom direction
+
+package "Requirements (High)" #DAE8FC {
+  component "Use-Case Model\n12 UC · columna de volatilidad unica" as UCM
+  component "Supplementary Specification\nNFR-001..NFR-003 · FURPS+" as SUPS
+}
+
+package "Analysis & Design (Critical)" #D5E8D4 {
+  component "Software Architecture Document\n4+1 vistas · ADR-001..ADR-008 · COMP-002..COMP-007" as SAD
+  component "Design Model\nACL-001..ACL-011 · CLS-001..CLS-023 · INT-001..INT-007" as DMOD
+}
+
+package "Implementation (Medium) — en el SCM" #E8F5E9 {
+  component "PR #3 · COMP-002\nCHANGES_REQUESTED" as PR3
+  component "PR #4 · COMP-005\nCHANGES_REQUESTED" as PR4
+  component "PR #5 · cierre de iteration/E1\nCHANGES_REQUESTED" as PR5
+}
+
+package "Test (Medium)" #FFE0B2 {
+  component "Test Case\n26 TC · 26 BLOCKED" as TC
+  component "Test Evaluation Summary\nM1..M5" as TES
+}
+
+package "Project Management (Medium)" #F5F5F5 {
+  component "Iteration Plan\nE1 · 7 criterios de salida" as IP
+  component "Risk List\nR001..R005" as RL
+}
+
+package "Environment (Medium)" #FFF2CC {
+  component "Development Case\n6 disparadores · 0 disparados" as DC
+}
+
+package "Configuration & Change Management (Medium)" #F3E5F5 {
+  component "Change Request\n5 CR abiertas · 1 en park" as CR
+}
+
+UCM --> SAD : contratos V3 citados
+SAD --> DMOD : limites e INT
+DMOD --> PR3 : implementado
+DMOD --> PR4 : implementado
+TC --> PR3 : 26 BLOCKED
+TC --> PR4 : 26 BLOCKED
+PR3 --> PR5 : sin fusionar
+PR4 --> PR5 : sin fusionar
+TES --> TC : veredictos
+IP --> TES : criterios de salida
+RL --> SAD : evidencia de retiro
+DC --> CR : disparadores
+CR --> PR5 : bloquea el tag
+
+note right of UCM
+  UCM F2 · F3 — la cobertura de especificacion
+  declarada no esta en el texto: una de doce.
+end note
+note right of SAD
+  SAD F6 · F7 · F8 · F9 — el estado del hito,
+  el retiro de riesgos y el recuento del grafo
+  no coinciden con la medicion de la convocatoria.
+end note
+note left of DMOD
+  DM F1 · F2 · F3 — CON-007 frente a CON-008
+  sin decision; trece clases sin fila de traza.
+end note
+note left of TES
+  TES F6 · F7 — mision declarada satisfecha con
+  M2 y M3 en curso; tracker vacio contra cinco CR.
+end note
+note bottom of PR5
+  Los tres PR abiertos en CHANGES_REQUESTED: el
+  incremento de producto no esta integrado y la
+  sancion LCA se retiene.
+end note
+note bottom of IP
+  IP F3 — el pronostico parte de 54.951.951 tokens
+  cuando lo medido de Inception es 26.928.393.
 end note
 @enduml
 ```
 
 #### Software Architecture Document
 
-Aprobado por esta lente. Los dos defectos que la tercera convocatoria dejó abiertos están corregidos en el contenido y en el grafo.
+**Veredicto de esta lente: no aprobado.** 2 Mayores y 1 Menor. La arquitectura en sí es sólida —la partición por eje de cambio se sostiene, los ocho ADR están anclados en restricciones declaradas y la tabla Traceability casa arista a arista con el grafo— y los tres defectos caen en las secciones que publican estado, no en las que publican diseño.
 
-- `#F4` (Mayor, `trace-gap`) — cerrado. La fila de COMP-002 cita NFR-002 en `Traces From` con `Derives`, y el árbol imprime `NFR-002 → COMP-002 [Derives]`. Las filas de `Traces From` cubren ya los tres NFR declarados: NFR-001 y NFR-002 sobre COMP-002, NFR-003 sobre COMP-006. El extremo elegido —el runtime del portal, no el nodo de base de datos— está justificado en la nota de custodia publicada en la propia tabla, y ninguna arista existente se retiró.
-- `#F5` (Menor, `contained-defect`) — cerrado. Architectural Representation abre declarando que el campo de iteración y el estado los publica el Document Control y que ninguna otra sección fecha la versión; el rótulo `Versión Inception IT-2` y la referencia a la segunda convocatoria desaparecieron. El Document Control es ya el único dueño del campo, de modo que no puede volver a quedar atrás respecto del cuerpo.
-- Partición de subsistemas: sostenida. Los cuatro subsistemas encapsulan su eje de cambio (COMP-002 Registro de Jornada, COMP-003 Ciclo de Vida de Noticias, COMP-004 Lectura de Directorio, COMP-007 Categoría del Trabajador) y COMP-005 y COMP-006 figuran como mecanismos transversales, no como subsistemas.
-- Aristas del grafo: las doce realizaciones UC → COMP y las tres derivaciones NFR → COMP están limpias, sin una sola marca SUSPECT.
+**SAD#F6 — `consumed-defect`, Mayor.** La tabla de preparación del hito da «Pass» a la estabilidad de la visión sobre «cero Peticiones de Cambio abiertas en el tracker», y el tracker registra cinco abiertas. El Management Reviewer y el Review Coordinator leen el criterio contra un ledger que el artefacto declara vacío, mientras el Change Request de la misma puerta publica las cinco. Remediación: publicar el estado medido y defender el Pass por la razón que lo sostiene —ninguna CR toca el alcance declarado—, nunca por un cero inexistente.
 
-#### Test Evaluation Summary
+**SAD#F7 — `exit-criterion-unmet`, Mayor.** La fila de riesgos mayores se lee «Pass, por diseño y estrategia declarada» con R003 «evitada» y R001 «confinada». La evidencia que los retiraría no existe: 26 de 26 casos cerrados en BLOCKED, cero ejecutados, y el incremento de producto sin integrar. El Risk List sujeta el retiro a «la prueba ejecutada» y el criterio de salida 4 del Iteration Plan exige productos reales y un veredicto con evidencia. Remediación: leer esa fila en Open hasta que exista la ejecución; rellenarla con los hechos medidos.
 
-Aprobado con cambios. Un defecto Mayor cerrado, uno Menor abierto; el Menor no retiene el hito.
+**SAD#F8 — `consumed-defect`, Mayor.** Las mediciones de custodia publican «42 raíces, 114 nodos, cero UNKNOWN» y a continuación «las tres marcas SUSPECT vigentes — R001 → UC-004 y R001 → UC-011», anunciando tres y nombrando dos. La medición de esta convocatoria da 47 raíces, 268 nodos y cero SUSPECT. El criterio de salida 5 del plan exige «sin SUSPECT ni UNKNOWN»: quien lee el SAD para juzgarlo concluye lo contrario de lo medido. Remediación: re-medir en el turno que escribe y no publicar recuentos de marcas no re-ejecutados.
 
-- `#F4` (Mayor, `consumed-defect`) — cerrado. El párrafo de señales SCM se reescribió sobre el estado medido y coincide con lo que publica el Change Request de la misma convocatoria: el tracker contiene una entrada, el Issue #2, cerrada con `cr:complete`, y cero Issues abiertas —verificado en esta pasada—. Los dos números de run superados desaparecieron y con ellos la afirmación de un tracker vacío, que era lo que hacía leer LCO-7 como incumplido.
-- `#F5` (Menor, `contained-defect`) — **abierto**. La cláusula de estado presente «la build vigente … es el run 48513561171» es falsa por construcción en el turno siguiente a su escritura: la build vigente medida en esta convocatoria es el run 48565934430, success sobre `e5063c4e` en `main`. El hecho que la sección necesita —la cadena de integración funciona— no depende de qué run sea el último. Remedio: describir la señal como una medición fechada o como el hecho estable, y no publicar ninguna cláusula de la forma «la build vigente es».
-- Verificabilidad de los requisitos declarados: sostenida. Las tres familias están separadas (13 FR, 3 NFR, 5 AC — 16 requisitos declarados, 21 objetos exigibles) y cada objeto tiene fase y método de verificación. AC-004 y BG-003 figuran correctamente como resultado de negocio posterior al proyecto, medido por STK-002 fuera del proyecto.
-- Cifras de esfuerzo: ninguna. La acotación porcentual que el artefacto traía en It-1 no reapareció.
+**SAD#F9 — `contained-defect`, Menor.** La Vista de Casos de Uso abre con el mismo párrafo dos veces, la segunda intercalando una referencia a un hallazgo cerrado. No cambia ninguna afirmación y ningún rol construye sobre ese párrafo. Remediación: dejar una sola apertura y retirar la referencia histórica.
 
-#### Development Case
+#### Design Model
 
-Aprobado con cambios. Ningún defecto de baseline; un Menor abierto por un fundamento falso.
+**Veredicto de esta lente: no aprobado.** 2 Mayores y 1 Menor. Es el artefacto técnicamente más completo de la fase —cinco realizaciones por secuencia, veintitrés clases con firmas, siete contratos con precondiciones y postcondiciones— y su defecto mayor es el único que ya tiene consecuencia medida en código.
 
-- Baseline: conforme. Las intensidades se declaran por matriz canónica sin desviaciones, Business Modeling figura INACTIVA con su veredicto declarado, Discovery sin declaración como corresponde, ninguna propiedad de artefacto CORE está reasignada y el universo se limita a los CORE más los seis opcionales. Cero hallazgos `dc-baseline`.
-- Disparadores opcionales: los seis veredictos NOT-FIRED se comprobaron contra su condición §5.2 y contra los hechos del proyecto, y ninguno sobre-dispara. El Modelo de Datos apoya su veredicto en las cuatro familias de datos reales con cinco entidades, bajo el umbral de diez, y en la ausencia de migración (CON-029) — la premisa corregida en una convocatoria anterior se sostiene.
-- `#F2` (Menor, `contained-defect`) — **abierto**. El veredicto del Glosario es acertado por la condición §5.2 real —el dominio no usa vocabulario especializado—, pero el artefacto lo sostiene sobre una regla que no dice lo que le atribuye: afirma que CON-033 «prohíbe un Glosario de términos técnicos» y lo presenta como «condición excluida por regla declarada», cuando CON-033 solo gobierna el idioma de la prosa y la no traducción de identificadores y valores técnicos, sin prohibir ningún artefacto. Es el mismo modo de fallo ya corregido antes en este documento: un veredicto válido sobre una premisa falsa que queda como hecho establecido para quien re-evalúe el disparador en una fase posterior. Remedio: apoyar el NOT-FIRED en la condición §5.2 y retirar la atribución a CON-033.
+**DM#F1 — `consumed-defect`, Mayor.** El modelo declara satisfacibles a la vez las dos reglas que la implementación demostró incompatibles: la realización de UC-005 escribe fila nueva conservando el original (CON-008) mientras CLS-019 impone «máximo un par por empleado y fecha_natural» (CON-007). El resultado medido es que toda corrección de un extremo revierte —defecto F1 de código, Issue #6, en park esperando la ratificación del Software Architect—. El artefacto que debe contener la decisión de la forma del dato no la contiene. Remediación: resolverla aquí y en el DDL, con una de las dos opciones sobre la mesa, y registrarla en Issue #6 para que la junta levante el park.
+
+**DM#F2 — `trace-gap`, Mayor.** Trece de las veintitrés clases declaradas no tienen fila en su propia tabla Traceability: CLS-004, CLS-005, CLS-006, CLS-008, CLS-009, CLS-010, CLS-013, CLS-014, CLS-015, CLS-016, CLS-017 y CLS-018. Entre las ausentes están los dos mecanismos que el SAD declara como anclaje de R001 y de NFR-003 (CLS-016, CLS-017, CLS-013), el objeto de valor que porta CON-007 (CLS-005) y el servicio de la única escritura del portal sobre una persona (CLS-009). La consulta directa de CLS-009 no devuelve enlace alguno. Remediación: una fila por clase con su vínculo y su extremo, verificada después contra el grafo.
+
+**DM#F3 — `contained-defect`, Menor.** La máquina de estados de CLS-021 dibuja una transición de la noticia despublicada a estado final etiquetada «NUNCA». En UML una arista a `[*]` afirma que ese final es alcanzable: el diagrama publica lo contrario de FR-009. Nadie construye sobre esa arista —CLS-014 no tiene DELETE y el Implementer ya lo implementó así—. Remediación: eliminar la transición y portar la invariante en la nota.
 
 #### Use-Case Model
 
-Aprobado por esta lente. Doce CU de sistema, cada uno con su fuente FR declarada y su fila `Refines` en la tabla Traceability; ninguna fila huérfana y ningún UC sin requisito declarado que lo origine. Los mecanismos transversales quedan fuera del modelo como corresponde: autenticación y auditoría se especifican en la Especificación Complementaria, y FR-013 se modela como flujo A1 de UC-001 en vez de abrir un CU de sincronización. La auditoría del destacado aparece declarada como no exigida, coherente con la decisión del stakeholder. La columna de volatilidad se sostiene como fuente única, con cuatro High (UC-001, UC-004, UC-005, UC-011) que son los que la arquitectura consume.
+**Veredicto de esta lente: no aprobado.** 1 Mayor y 1 Menor. Los doce casos de uso siguen derivándose uno a uno de requisitos declarados, ningún mecanismo transversal se modeló como UC y la columna de volatilidad sigue siendo única y coherente — los tres defectos de esta lente en Inception están cerrados.
+
+**UCM#F2 — `exit-criterion-unmet`, Mayor.** La sección Use-Case Specifications abre declarando que «quedan especificados aquí los doce CU» con el objetivo ~80 % de la fase alcanzado, y contiene exactamente una especificación: UC-008. Faltan once, incluidas las tres cuya «V3» el SAD, el Design Model y el Test Case citan como fuente de ocho contratos. El criterio de salida 1 del Iteration Plan —12 UC con flujos principales, alternativos y precondiciones— no puede leerse en MET. Remediación: publicar las once o declarar el estado real y retirar de los tres artefactos consumidores la cita a unos contratos que el modelo no contiene.
+
+**UCM#F3 — `contained-defect`, Menor.** La nota del diagrama de UC-008 cita «NPR-003», identificador que no pertenece a ninguna familia del alcance declarado. El requisito que la nota quiere citar es NFR-003. Remediación: corregir el identificador y revisar el resto de los diagramas por la misma causa.
 
 #### Supplementary Specification
 
-Aprobado por esta lente. La lista cerrada de auditoría de NFR-003 se corresponde exactamente con lo que el stakeholder fijó —publicar, editar, despublicar, cambiar la categoría del trabajador y corregir/insertar un fichaje, con valor anterior y motivo solo en la corrección— y destacar figura expresamente como no auditado. Reliability declara NFR-002 y el mecanismo de reintento de FR-013 en los términos del alcance declarado: el reintento es un flujo del fichaje, no el trabajo de sincronización que el alcance excluye. Sin hallazgo.
+**Veredicto de esta lente: aprobado con un Menor.** Los NFR están cuantificados, acotados a lo declarado y verificables; la lista cerrada de auditoría del stakeholder está correctamente ejecutada tras el cierre de `Supplementary Specification#F1`.
+
+**SS#F2 — `trace-copied`, Menor.** El diagrama «Cobertura de compatibilidad con el SAD» dibuja las aristas Derives y Realizes que pertenecen a la tabla del SAD, inmediatamente después de declarar en una nota que no las redefine. Una arista se escribe una sola vez, en la fila del elemento que deriva o realiza —aquí el componente—; la Especificación no declara familias de etiquetas y no alberga tabla Traceability. Remediación: dejar el diagrama como remisión, sin Link Type ni extremo trazado.
+
+#### Test Case
+
+**Veredicto de esta lente: aprobado con dos Menores.** Los 26 casos están bien diseñados —datos de regla fija, criterio de fallo adversarial, umbral por objetivo— y el veredicto 26 BLOCKED con cero ejecutados es exactamente la conducta que la disciplina exige frente a una suite que no puede aserta nada. Ese veredicto es, además, la evidencia que sostiene SAD#F7 y TES#F6.
+
+**TC#F1 — `contained-defect`, Menor.** TC-015 figura trazado a UC-005 cuando verifica la señal de la infraestructura de prueba (F3, Issue #8), como su propia columna «Fuente UC / regla» declara. La arista da a UC-005 una cobertura que no tiene. Remediación: retirar la fila y alinear las demás filas cuyo origen no es un UC.
+
+**TC#F2 — `contained-defect`, Menor.** El artefacto fija en «siete» y en «seis» el número de defectos del ledger de código, y su tabla enumera seis; el Change Request cita siete. Remediación: tomar el número del ledger del Implementation Model y usarlo en las dos apariciones con su lista de claves.
+
+#### Test Evaluation Summary
+
+**Veredicto de esta lente: no aprobado.** 2 Mayores. La reescritura de las señales SCM como medición fechada —la remediación de `Test Evaluation Summary#F5`, cerrada en esta convocatoria— está bien hecha; los dos defectos nuevos son de otra materia.
+
+**TES#F6 — `exit-criterion-unmet`, Mayor.** El documento declara satisfecha la misión de evaluación mientras su propia tabla deja M2 y M3 «En curso» y ninguno de los 26 casos se ejecutó, y añade que «el portal es viable para continuar hacia Construction». Un umbral abierto declarado abierto no retiene el hito; un umbral abierto declarado cerrado descalifica el resumen, y el Management Reviewer lee este documento como la evidencia de verificabilidad de la arquitectura en la puerta. Remediación: publicar el veredicto como misión no alcanzada en esta iteración, con M1 y M4 en MET, M5 sobre estado medido y M2 y M3 abiertos con dueño, y retirar la afirmación de viabilidad.
+
+**TES#F7 — `consumed-defect`, Mayor.** El umbral M5 y las señales de calidad afirman «cero Issues abiertas» y una entrada histórica única; el tracker registra cinco abiertas, entre ellas la Issue #10 con `severity:blocker` y `priority:critical`. M5 es precisamente «ningún defecto de producto de criticidad alta o crítica abierto», y su evidencia publicada lo deja cumplido por ausencia de entradas. Remediación: sustituir el recuento por lo medido y sostener M5 por la naturaleza de las CR abiertas —el bloqueo del tag es de proceso—, no por su ausencia.
+
+#### Iteration Plan
+
+**Veredicto de esta lente: no aprobado.** 1 Mayor. El plan es una instancia correcta del proceso IARI de la fase, la cola humana está tratada como riesgo y los siete criterios de salida están bien declarados y son medibles.
+
+**IP#F3 — `consumed-defect`, Mayor.** El plan publica en tres lugares, como única base de pronóstico, «Inception: 54.951.951 tokens, 3:50:29, 70 llamadas»; lo medido es 26.928.393 tokens, 1:45:00 y 34 llamadas —el doble en las tres magnitudes—. CON-023 hace que el pronóstico de la fase siguiente salga del gasto medido: con esta base, el pronóstico que leen el Project Manager de Elaboration y el de Construction está inflado por un factor de dos, y el Management Reviewer compara el gasto real contra un número que no existió. Remediación: sustituir las tres apariciones por el gasto medido, con la cola humana aparte y nunca sumada.
+
+#### Risk List
+
+**Veredicto de esta lente: no aprobado.** 1 Mayor. Cinco riesgos con escala IARI, magnitud por producto P×I y aceptación citada por CON-032; el tratamiento de R004 ya no programa captura dentro del proyecto.
+
+**RL#F2 — `consumed-defect`, Mayor.** La mitigación de R001 declara que el retiro o la reclasificación de la banda se pronuncia «contra la evidencia de esa prueba ejecutada» —la ejecución contra el directorio de sustitución con entradas vacías—. R001 no es un riesgo de mecanismo sino del dato real: que los atributos de puesto y extensión estén rellenos en las tres oficinas. Un directorio de sustitución contiene por definición los huecos que se le ponen y confirma la conducta ante el hueco (CON-011), no el estado del AD. La única evidencia que puede retirar R001 es la validación humana de CON-027 con Infraestructura y RRHH, que el registro nombra solo como cola de R005. El SAD comete la misma atribución. Remediación: separar los dos tramos y nombrar la validación real como la evidencia de R001; si no llega antes del hito, el remedio de CON-032 es otra iteración, nunca una reclasificación sin evidencia.
+
+#### Development Case
+
+**Veredicto de esta lente: no aprobado.** 1 Mayor. El delta no redefine la baseline: 26 roles sin fusión ni reasignación, propiedad CORE intacta, catálogo sin añadidos, y el veredicto del Glosario ya se sostiene sobre su condición §5.2 real —`Development Case#F2` cerrado en esta convocatoria—.
+
+**DC#F3 — `consumed-defect`, Mayor.** La re-evaluación de los seis disparadores opcionales se apoya tres veces en «cero CRs abiertas en el tracker», y hay cinco, una con `impact:architectural` en park y otra `blocker`/`critical`. El Development Case es el oráculo que los demás roles leen: un cambio de alcance introducido por una CR es precisamente el camino por el que un disparador puede volver a saltar, y el artefacto cierra esa puerta con un cero que no existe. La conclusión —cero de seis— puede seguir siendo correcta, pero no sobre esta premisa. Remediación: reescribir con el estado medido y su efecto real sobre cada disparador —ninguna CR amplía ni recorta alcance—, de modo que la re-evaluación se sostenga sobre esa razón.
 
 #### Change Request
 
-Aprobado por esta lente. El ledger está operativo con el régimen `cr:*` y su estado vivo en las etiquetas del tracker, que en esta convocatoria registra una única entrada —el Issue #2, cerrada con `cr:complete`— y cero Peticiones de Cambio abiertas. La sección Decisions and Status publica el mismo hecho observable que el Test Evaluation Summary, de modo que las dos fuentes de la puerta no discrepan. El diagrama de máquina de estados del régimen y la tabla de CR abiertas vacía son coherentes entre sí. Sin hallazgo.
+**Veredicto de esta lente: aprobado.** Régimen `cr:*` vivo con un Issue por CR y su análisis de impacto en el cuerpo; las cinco CR abiertas están clasificadas con los ejes de la junta, cuatro con ejecutor nombrado y una en park arquitectónico con la guarda declarada; el estado publicado coincide con el tracker medido. El artefacto no tiene defecto de esta lente.
 
-#### Vision, Risk List, Iteration Plan, Iteration Assessment
+#### Vision
 
-Aprobados por esta lente; ninguno porta defecto nuevo ni reabre un hallazgo propio. Los hallazgos técnicos que esta lente emitió contra ellos en convocatorias anteriores están cerrados y su corrección se sostiene en el contenido: la tabla Features no publica columna de volatilidad propia y remite al Use-Case Model; el Iteration Plan no reproduce valor de volatilidad por fila y nombra solo el tratamiento; el Document Control del Risk List está al día; y la cobertura de AC-004 y BG-003 los sitúa fuera del ciclo de vida del proyecto, medidos por STK-002. El Risk List mantiene cinco riesgos con propietario y tratamiento, y la mitigación de R004 ya no programa ninguna captura dentro del proyecto.
-
-#### Estado del proyecto medido en esta convocatoria
-
-| Señal | Estado medido | Efecto en esta lente |
-|---|---|---|
-| Árbol de trazas | 36 raíces Business, 107 nodos, cero marcas SUSPECT, cero etiquetas UNKNOWN | Pass — ningún requisito ni caso de uso declarado queda sin camino |
-| Tracker de issues | 1 entrada, el Issue #2, cerrada con `cr:complete`; cero abiertas | Pass — el ledger de cambios existe y está operativo |
-| Build del proyecto | `.github/workflows/ci.yml`, run 48565934430, success, commit `e5063c4e` en `main` | Pass — la cadena de integración funciona; el defecto `Test Evaluation Summary#F5` es de cita, no de hecho |
-| Pull requests abiertos | Ninguno | Pass — ningún PR queda sin disposición terminal |
-| Defectos `priority:critical` o `priority:high` abiertos | Ninguno | Pass |
-
-#### Distribución de defectos
-
-```plantuml
-@startuml ReviewerLCO4_DefectDistribution
-title Distribucion de defectos - cuarta convocatoria LCO, cuatro lentes
-skinparam shadowing false
-skinparam classAttributeIconSize 0
-skinparam packageStyle rectangle
-
-package "Estado del hito al cerrar la tercera convocatoria" #F8CECC {
-  class "Software Architecture Document" as SAD3 {
-    Mayor : 1 (NFR-002 sin arista)
-    Menor : 1 (rotulo IT-2)
-    total : 2
-  }
-  class "Test Evaluation Summary" as TES3 {
-    Mayor : 1 (evidencia SCM)
-    Menor : 0
-    total : 1
-  }
-}
-
-package "Cerrado por esta lente en esta convocatoria" #D5E8D4 {
-  class "Software Architecture Document" as SAD4 {
-    Mayor : 1 Resolved
-    Menor : 1 Resolved
-    total : 2
-  }
-  class "Test Evaluation Summary" as TES4 {
-    Mayor : 1 Resolved
-    Menor : 0
-    total : 1
-  }
-}
-
-package "Abierto al cerrar esta convocatoria" #FFF2CC {
-  class "Test Evaluation Summary" as TES5 {
-    Menor : 1 (F5, cita de build)
-    Mayor : 0 ; Critico : 0
-    retiene el hito : no
-  }
-  class "Development Case" as DC {
-    Menor : 1 (F2, fundamento del Glosario)
-    Mayor : 0 ; Critico : 0
-    retiene el hito : no
-  }
-  class "Recuento de la lente" as TOTAL {
-    Criticos : 0
-    Mayores : 0
-    Menores : 2
-    preguntas al stakeholder : ninguna
-  }
-}
-
-SAD3 -[hidden]- TES3
-SAD4 -[hidden]- TES4
-TES5 -[hidden]- DC
-DC -[hidden]- TOTAL
-
-note bottom of SAD4
-  Los tres cierres se verificaron en el contenido
-  y en el arbol de trazas, no en el registro de cierre.
-end note
-note bottom of TOTAL
-  Un Menor no retiene el hito y el artefacto
-  queda aprobado por defecto: el propietario
-  lo corrige en su siguiente turno.
-end note
-@enduml
-```
+**Veredicto de esta lente: aprobado.** Sin hallazgos nuevos. El artefacto está en fase Inception y no cambió en esta iteración; las dos entradas históricas de esta lente y de la lente de gestión están cerradas, y la columna de volatilidad ya no se reproduce en él. No se le exige nada en Elaboration: su contenido alimenta el criterio «la visión del producto es estable», que esta lente juzga en el SAD y no aquí.
 
 ### Business Reviewer lens
 <!-- review: Inception I4 -->
