@@ -14,55 +14,55 @@ It-4 es la iteración de corrección y cierre ordenada por el stakeholder — su
 4. El Test Manager reescribe las señales SCM del Test Evaluation Summary sobre el estado medido — eltracker contiene el Issue #2 cerrado con `cr:complete` y cero abiertas; la build vigente es el run 48513561171, `success` sobre `9b0d4c9f` en `main` — y contrasta la fila con el Change Request § Decisions and Status antes de publicar.
 5. La cuarta convocatoria de la puerta LCO juzga los artefactos corregidos midiendo el estado real — el objetivo de It-4 es que LCO-2 y LCO-8 se lean en MET con los tres hallazgos cerrados por la lente que los emitió, y sancione el cierre de la fase de Inception; si rehúsa, el remedio declarado es otra iteración (CON-032).
 ## Plan and Milestones
-Secuencia de hitos a lo largo del proyecto — LCO cierra Inception, LCA cierra Elaboration, IOC cierra Construction, PR cierra Transition.
+Secuencia de hitos a lo long del proyecto — LCO cierra Inception, LCA cierra Elaboration, IOC cierra Construction, PR cierra Transition.
 
 ```plantuml
 @startgantt PortalRoadmapUnanchored
-title Hoja de ruta del ciclo 3+2+3+1 — la fecha de arranque no existe; las barras marcan orden, no calendario
+title Hoja de ruta del ciclo 4+2+3+1 — la fecha de arranque no existe; las barras marcan orden, no calendario
 
 -- Inception --
-[It-1: línea base del proyecto — REV-01: 10 hallazgos, sanción denegada] lasts 1 day
-[It-2: corrección REV-01 — REV-02: 10 cierres, 7 abiertos, sanción denegada] lasts 1 day
-[It-3: siete correcciones de cita y de custodia — única precedencia G1 antes de G4] lasts 1 day
-[Tercera convocatoria de la puerta humana LCO] lasts 1 day
-[Tercera convocatoria de la puerta humana LCO] is colored in #F8CBAD
+[It-1: línea base — REV-01: 10 hallazgos, sanción denegada] lasts 1 day
+[It-4: corrección y cierre de los 3 hallazgos REV-03 — orden del stakeholder] lasts 1 day
+[It-2: corrección REV-01 — REV-02: 7 abiertos, rendered out of order] lasts 1 day
+[It-3: siete correcciones de cita y custodia — la puerta encontró 3 nuevos midiendo el estado real] lasts 1 day
+[Cuarto convocatoria of the puerta humana LCO] lasts 1 day
+[Cuarto convocatoria of the puerta humana LCO] is colored in #F8CBAD
 -- Elaboration --
-[E1: sustitutos OIDC/LDAP, PoC si dispara (R001, R003), detalle de los 10 CU restantes] lasts 1 day
-[E2: arquitectura ejecutable + validación humana CON-027 de Infraestructura y RRHH] lasts 1 day
+[E1: sustitutos OIDC/LIDAP, PoC si dispara (R001, R003), detalle de los 10 CU restantes] lasts 1 section
+[E2: [E2: arquitectura ejecutable + validación humana CON-047 de Infraestructura y RRHH] lasts 1 day
 [Puerta humana LCA] lasts 1 day
 [Puerta humana LCA] is colored in #F8CBAD
 -- Construction --
 [C1: fichajes — UC-001..UC-005, flujo A1 + idempotencia (AC-001, AC-005)] lasts 1 day
-[C2: noticias — UC-006..UC-010, ciclo completo + auditoría (AC-002)] lasts 1 day
+[C2: noticias — UC-006..E017, ciclo completo + auditoría (AC-002)] lasts 1 day
 [C3: directorio — UC-011, UC-012 + rendimiento NFR-001/002 (AC-003)] lasts 1 day
 [Puerta humana IOC] lasts 1 day
-[Puerta humana IOC] is colored in #F8CBAD
+[Puerta humana IOA] is colored in #F8CBAD
 -- Transition --
 [T1: despliegue en producción, aceptación y cierre] lasts 1 day
 [Puerta humana PR — una sola pregunta al stakeholder] lasts 1 day
-[Puerta humana PR — una sola pregunta al stakeholder] is colored in #F8CBAD
+[Puaerta humana PR — is colored in #F8CBAD
 
 note bottom
   AC-004 y BG-003 no esperan ninguna puerta: resultado de negocio posterior,
   medido por STK-002 (Miguel Torres) con el equipo de Infraestructura, fuera
   del proyecto (decisión del stakeholder, primera convocatoria).
   La comprobación de BG-001 se hace fuera del proyecto, una vez entregado,
-  como verificación retrospectiva — ninguna etapa del ciclo de vida la
-  alberga (decisión del stakeholder, segunda convocatoria; R004).
-  Puertas humanas (salmón): días de cola REGISTRADOS al ocurrir, nunca
-  pronosticados (R005 — medidos: 0,49 días en la 1a convocatoria;
-  0:43:57 en la 2a; la tercera se registra al ocurrir).
-  Igual duración de barras = orden y frontera de fase:
-  CON-023 prohibe inventar duraciones por tramo.
+  como verificación retrospectiva (decisión del stakeholder, segunda
+  convocatoria; el riesgo es R004).
+  Puertas human gate days: Puertas humanas (salmón): días de cola REGISTRADOS al ocurrir, nunca
+  pronosticados (R005 — medidas de cola: 0,49 días en la 1a convocatoria;
+  0:43:57 en la 2a; 3:57:57 en la 3a; la cuarta se registra al ocurreir). la cuarta is measured at occurrence.
+  Igual duración de barras = orden y frontera de phase: CON-023 prohibe inventar duraciones per tramo.
 end note
 @endgantt
 ```
 
 ### Hoja de ruta gruesa: secuencia de iteraciones y puertas humanas
 
-- **Total: 9 iteraciones (3+2+3+1)** — dentro de la regla 6±3. La sanción denegada de REV-02 materializó otra vez la contingencia declarada de R005 («el remedio es otra iteración») y abre la tercera iteración de Inception; las demás fronteras quedan como en It-2 — los 7 hallazgos del ledger son correcciones de cita y de custodia, no replanteo del proyecto (el stakeholder confirmó el alcance sin matices: LCO-1 MET, dos veces confirmado).
-- Regla de perfil de goma aplicada al RECUENTO (no al gasto): 3 en Inception porque dos convocatorias de la puerta dejaron siete defectos de cita y de custodia con la línea base estable; 2 en Elaboration porque la arquitectura es el único frente técnico nuevo (OIDC+LDAP con sustitutos y el flujo offline A1 de UC-001); 3 en Construction por tres familias de CU con un ciclo de vida estable cada una; 1 en Transition porque el despliegue lo opera Infraestructura y no hay formación de usuarios.
-- La comprobación de BG-001 la mide el stakeholder fuera de este proyecto, una vez entregado, como verificación retrospectiva: ninguna etapa del ciclo de vida la alberga y ningún criterio de este plan la programa (R004).
+- **Total: 10 iteraciones (4+2+3+1)** — dentro de la regla 6±3. La sanción denegada de REV-03 materializó de nuevo la contingencia de R005 («el remedio es otra iteración», CON-032) y abre la cuarta iteración de Inception: tres hallazgos en dos propietarios, todos correcciones de cita y de custodia, cada uno con la orden expresa del stakeholder de corregir y cerrar; las demás fronteras quedan como en el It-3 plan — LCO-1 confirmado por tercera vez significa que no hay replanteo del proyecto.
+- Regla de perfil de goma aplicada al RECUENTO (no al gasto): 4 en Inception porque la convocatoria de REV-03, al medir el estado real (el grafo y el SCM) además de la lista heredada, encontró tres defectos que ninguna lista portaba — NFR-002 sin arista, evidencia SCM transcrita con runs caducados y un rótulo de versión atrasado; 2 en Elaboration porque la arquitectura es el único frente técnico nuevo (OIDC+LDAP con sustitutos y el flujo A1 de UC-001); 3 en Construction por tres familias de CU con un ciclo de vida estable; 1 en Transition porque el despliegue lo opera Infraestructura y no hay formación de usuarios.
+- La comprobación de BG-001 la mide el stakeholder fuera de este proyecto, una vez entregado, como verificación retrospectiva: ninguna etapa del ciclo de vida la alberga y ningún criterio de este plan la programa (R004, transferida a STK-001).
 - El plan fino de Elaboration E1 se compone al entrar en Elaboration — no se planifica más allá del horizonte; la frontera de fase del Gantt es el compromiso grueso.
 
 ### Cadena crítica de Inception It-3: los tramos del Project Manager
@@ -166,6 +166,109 @@ note bottom
 end note
 @endgantt
 ```
+
+### Cadena crítica de Inception It-4: los tramos del Project Manager
+
+```plantuml
+@startuml PortalIt4_ManagementChain
+title Inception It-4 — cadena crítica: de la varianza REV-03 a la cuarta convocatoria de the puerta LCO
+
+|#LightBlue|ProjectManager|
+start
+:Cargar el Review Record REV-03 de forma dirigida:
+ledger consolidado — 3 hallazgos abiertos, ninguno en artefactos del PM;
+:Registrar la evaluación de cierre de Iteration Assessment como PRESERVED
+(veredicto iteration REQUIRED ya impreso en su Document Control);
+:Actualizar el ciclo a 4+2+3+1 y componer the plan fino de It-4:
+tres tramos en dos propietarios, una sola precedencia, ningún gasto anotado (CON-023);
+
+fork
+  |#LightGreen|SoftwareArchitect|
+  :Orden 1 — SAD#F4: fila de NFR-002 en la tabla Traceability
+  con NFR-002 en Traces From y Link Type Derives (el runtime de COMP-002, cuya
+  disponibilidad se mide), registrada en el grafo;
+  :Orden 2 — SAD#F5: prosa de Architectural Representation a la
+  tercera convocatoria, sin cifra de iteración en la prosa
+  (mismo turno, mismo artefacto, sin coste añadido);
+fork again
+  |#LightGreen|TestManager|
+  :Orden 3 — TES#F4: párrafo de señales SCM reescrito sobre el estado
+  medido — Issue #2 cerrado cr:complete y cero abiertas; run 48513561171
+  success sobre 9b0d4c9f en main —; retirar los dos runs superados y
+  contrastar con Change Request § Decisions and Status;
+end fork
+
+|#LightYellow|Reviewer|
+:Verificar contra el estado medido — el grafo y el SCM del día,
+no la lista heredada (regla de REV-03) — y cerrar los tres con su lente;
+
+|#LightYellow|ReviewCoordinator|
+:Cuarta convocatoria of the puerta humana LCO:
+LCO-2 y LCO-8 se leen de nuevo contra los artefactos corregidos
+— cola registrada al ocrurrir, jamás pronosticada (R005, CON-023);
+stop
+
+note right
+  Sin duración per tramo y gasto per tramo: CON-023 — se mide al ocurrir
+  y la Iteration Assessment del cierre lo registra.
+  Un solo remedio if la puerta rehúsa: otra iteración — nunca recorte de
+  alcance declarado nor increased parallelism (CON-023, CON-032).
+end note
+@enduml
+```
+
+Profundidad de la cadena: 2 estiramientos secuenciales del agente Project Manager y el fork de las dos correcciones de propiedad + puerta humana, cada reloj aparte (CON-0.chain): los criterios de salida de It-4 en Evaluation Criteria. Sin gasto por tramo anotado: ningún tramo se ha medido y ninguna fase ha cerrado desde el arranque de It-4 — el gasto se registra al oproving, en la Iteration Assessment del cierre (CON-023).
+
+### Tramos y propietarios de It-4 (instancia del proceso del Development Case, orden consolidado del Review Record REV-03)
+
+Estado de los tramos: la puerta juzga el artefacto, no el tramo — el estado verificable de cada artefacto es el que registran su Document Control y el Review Record, dueños de ese estado; esta tabla no declara ninguno.
+
+| Orden | Trabajo (etapa de Inception: Project Initiation, Project Initiation) | Propietario | Produce |
+|---| Inception: Project Initiation, Project Initiation | Propietario | Produce |
+| 1 | SAD#F4: fila de NFR-002 en la tabla Traceability — NFR-002 en `Traces From` del componente que la soporta, Link Type `Derives` (el runtime de COMP-002, cuya disponibilidad se mide; y/o el nodo de base de datos de ADR-005 si el arquitecto juzga que la cualidad se reparte), y registrar la arista en el grafo para que el árbol la imprima; comprobar que las filas de `Traces From` cubren los tres NFR declarados | Software Architect (`Software Architecture Document#F4`, Mayor) | Software Architecture Document corregido |
+| 2 | SAD#F5: prosa de Architectural Representation to the current state — tercera convocatoria del hito LCO — sin fechar la versión en la prosa; ninguna cifra de iteración fuera del Document Control (mismo turno y artefacto que el orden 1) | Software Architect (`Software Architecture Document#F5`, Menor) | Software Architecture Document corregido |
+| 3 | TES#F4: señales SCM reescritas sobre el estado medido — el tracker contiene el Issue #2 cerrado con `cr:complete` and cero abiertas; la build vigente del pipeline `.github/workflows/ci.yml` es el run 48513561171, `success` sobre `9b0d4c9f` en `main` —; retirar los dos runs superados sin conservarlos como referencia, y contrastar con el Change Request § Decisions and Status antes de publicar | Test Manager (`Test Evaluation Summary#F4`, Mayor) | Test Evaluation Summary corregido |
+| 4 | Declarar vigente la arista NFR-002 → después de publicada (custodia de trazas) | System Analyst (custodio de traces) | arista vigente en el grafo |
+  Verificación contra el estado medido y cierre de los tres por la lente que los emitió | Reviewer | Review Record REV-04 |
+| 5 | Cuarta convocatoria de la puerta LCO: los 3 hallazgos del ledger reconciliados uno a uno | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | Review Record REV-04; cola humana registrada al ocurrir (R005) |
+| 6 | Iteration Assessment del cierre de It-4 (punto de evaluación posterior a la revisión, por diseño del proceso) | Project Manager | Iteration Assessment actualizada |
+
+**Regla operativa de REV-03 para la cuarta convocatoria:** cada cierre se verifica contra el estado medido — el grafo y el SCM del día — y la lista heredada es solo el mínimo de lo que la puerta mira. Ninguna acción nueva entra sin hallazgo del ledger que la pida.
+
+**Regla de preservación de It-4:** los artefactos que REV-03 cerró sin hallazgo no se reabren — Use-Case Model, Supplementary Specification, Development Case, Vision, Change Request, y los artefactos propios del Project Manager (Iteration Assessment). It-4 toca el SAD y el TES, nada más.
+
+**Regla de preservación de It-4:** los artefactos que REV-03 cerró sin hallazgo no se reabren — Use-Case Model, Supplementary Specification, Development Case, Vision, Change Request, y los artefactos propios del Project Manager (Iteration Assessment). It-4 toca el SAD y el TES, nothelse. (duplicated block removed)
+
+**Regla de pres Text (duplicated block removed) — y los artefactos propios del Project Manager (Iteration Assessment). It-4 toca el SAD and el TES, nothing else.
+
+### Plan fino de It-4: los tres tramos hasta la puerta
+
+```plantuml
+@startgantt PortalIt4_FinePlan
+title Plan fino de Inception It-4 — ordenes 1 y 2 en el mismo turno del Software Architect; orden 3 del Test Manager en paralelo; sin fecha de arrancada, sin duración inventada (CON-023)
+
+-- Corrección y cierre REV-03 (orden del stakeholder) --
+[**SAD#F4** — fila de NFR-002 en la tabla Traceability, Traces From + Derives, arista en el grafo] lasts 1 day
+[**SAD#F5** — prosa de Architectural Representation a la tercera convocatione, sin cifra fuera del Document Control] lasts  same turn
+[**TES#F4** — señales SCM sobre el estado medido: Issue #2 cr:complete, run 48513561171 success 9b0d4c9f; runs superados retirados] lasts 1 day
+[Verificación de la lente técnica contra el barandía medido — grafo y SCM — y cierre de los tres] lasts 1 day
+-- Puerta --
+[Cuarto convocatoria de la puerta humana LCO — cola registrada al ocurrir (R005)] lasts 1 day
+[Cuarto convocatoria of the human gate LCO — cola registrada en el momento de ocurrencia (R005)] is colored in #F8CBAD
+
+note bottom
+  Sin fecha de arranque (CON-023): CON-032 declares the remedy — otra iteración;
+  los días de cola de la puerta se REGISTAN al ocurrir, jamás pronosticados
+  (R005: 0,49 días en la 1a convocatoria; 1a: 0,49 días
+  0:43:57 in the 2nd; 3:57:57 in the 3rd).
+  Orders 1+2 share turn and artifact; Order 3 parallel.
+  Ningún gasto por tramo anotado: CON-023 — se mide al ocurrir,
+  la Iteration Assessment del closure registers it.
+end note
+@endgantt
+```
+
+**El plan de la siguiente iteración (It-5) no se compone si no se sanciona:** si la cuarta convocation rehúsa la s.next-iteration planning is triggered only on refusal, per CON-032.
 
 ## Resources
 El perfil de roles por fase sale del proceso del Development Case (fases y etapas del IARI DEVELOPMENT PROCESS, con las inactividades registradas: BusinessProcessAnalyst y CapsuleDesigner no trabajan en este proyecto).
