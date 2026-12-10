@@ -76,112 +76,11 @@ Priorización de los 12 UC por significancia arquitectónica (riesgo + cobertura
 Cobertura: los 12 UC de la Use-Case Model quedan realizados por los subsistemas COMP-001 a COMP-004 (tabla Traceability). Los tres diagramas de secuencia de los UC principales se producen en Elaboration como validación de las vistas.
 
 ## Logical View
+La descomposición sigue el eje de cambio declarado, no la lista de funciones ni las capas (corrige Software Architecture Document#F1, sobre la columna de volatilidad corregida del Use-Case Model — fuentes de insumo corregidas por System Analyst):
 
-La descomposición sigue el eje de cambio declarado, no la lista de funciones: cada subsistema encapsula una familia de datos y sus reglas volátiles (reglas de negocio CON-004 a CON-011, FR-013). El límite entre subsistemas es siempre por interfaz (REST del portal, contexto de identidad autenticada, lectura LDAP); ninguna dependencia de clase a clase cruza subsistema. La casa única del dato de persona (CON-012) es la restricción que sostiene la forma: IDENTIDAD vive aislado porque AD es de solo lectura y todo consumo pasa por su interfaz.
-
-```plantuml
-@startuml Portal_SAD_Logic_Inception
-title Vista Lógica — capas, subsistemas e interfaces: arquitectura candidata (Inception IT-1)
-
-skinparam componentStyle rectangle
-skinparam shadowing false
-top to bottom direction
-
-actor "Empleado (STK-004) / Personal de RRHH (STK-001)\nnavegador corporativo Chrome y Edge (CON-025)" as STK
-
-package "Capa de Presentación — Razor Pages\n(CON-018; capa visual fijada por CON-030)" {
-  component "COMP-001\nPortal Web" as COMP001 <<subsystem>>
-}
-
-package "Capa de Aplicación — API REST (CON-017)" {
-  component "COMP-002\nAPI de Fichajes" as COMP002 <<subsystem>>
-  component "COMP-003\nAPI de Noticias" as COMP003 <<subsystem>>
-  component "COMP-004\nAPI de Directorio" as COMP004 <<subsystem>>
-  component "COMP-006\nRegistro de Auditoría" as COMP006 <<mecanismo>>
-}
-
-package "Capa de Integración de Identidad\n(casa única del dato de persona — CON-012)" {
-  component "COMP-005\nIntegración de Identidad\n(OIDC y LDAP)" as COMP005 <<subsystem>>
-}
-
-component "Keycloak\n<<externo al proyecto>> — YA FUNCIONANDO (CON-020)" as KC #FDEBD0
-component "Active Directory (LDAP)\n<<externo al proyecto>>\n— sin modificar (CON-001)" as AD #FDEBD0
-
-database "PostgreSQL 18\n(CON-019)" as PGDB
-
-interface "REST del portal (CON-017)" as IREST
-interface "Contexto de identidad autenticada\n(claims de grupos de AD — CON-020, CON-026)" as IAUT
-interface "Lectura LDAP del directorio\n(CON-012, CON-004)" as ILDAP
-
-STK ..> COMP001 : navega y opera (CON-025)
-
-COMP002 - IREST : provee
-COMP003 - IREST : provee
-COMP004 - IREST : provee
-COMP001 ..> IREST : consume
-
-COMP005 - IAUT : provee
-COMP001 ..> IAUT : consume
-COMP002 ..> IAUT : consume
-COMP003 ..> IAUT : consume
-COMP004 ..> IAUT : consume
-
-COMP005 - ILDAP : provee
-COMP004 ..> ILDAP : consume
-
-COMP002 ..> COMP006 : escribe auditoría
-COMP003 ..> COMP006 : escribe auditoría
-COMP004 ..> COMP006 : escribe auditoría
-
-COMP002 --> PGDB : fichajes y correcciones (CON-008)
-COMP003 --> PGDB : noticias — nunca se borran (FR-009)
-COMP004 --> PGDB : categoría del trabajador (CON-012)
-COMP006 --> PGDB : rastro de auditoría (NFR-003)
-
-COMP005 ..> KC : redirect OIDC — llamada dentro de la red (CON-021)
-COMP005 ..> AD : LDAP, solo lectura (CON-001)
-
-note bottom of COMP001
-  Script de la página de fichaje (FR-013): localStorage
-  + reintento del POST hasta 5 minutos, con clave de
-  idempotencia y marca de tiempo de la pulsación.
-  Sin framework de cliente (CON-018).
-end note
-
-note bottom of COMP002
-  Reglas volátiles encapsuladas: formatos de la exportación
-  CSV (CON-006), régimen de correcciones (CON-008),
-  idempotencia y marca del cliente (FR-013),
-  un par por empleado y día (CON-007).
-end note
-
-note bottom of COMP003
-  La invariante de una sola noticia destacada (CON-009)
-  se impone aquí — nunca en la pantalla — igual que
-  el no-borrado al despublicar (FR-009).
-end note
-
-note bottom of COMP004
-  Única escritura del portal sobre una persona: la categoría,
-  lista cerrada de cuatro valores (CON-010, CON-012).
-end note
-
-note bottom of COMP005
-  Solo lectura (CON-001); valores en configuración, nunca
-  en código (CON-027); se construye y prueba contra
-  sustitutos (CON-027) — R001 se valida en esta superficie.
-end note
-
-note bottom of COMP006
-  Entrada uniforme: quién y cuándo; valor anterior y motivo
-  solo en correcciones de fichaje (NFR-003). Se lee
-  directamente de la base de datos: sin pantalla en el portal.
-end note
-@enduml
-```
-
-Reglas que el núcleo impone en el servidor (nunca en la pantalla): la invariante de una sola destacada (CON-009) en COMP-003; el no-borrado al despublicar (FR-009) en COMP-003; el régimen de correcciones con original conservado (CON-008) y la rechazo de duplicados por idempotencia (FR-013) en COMP-002; la lista cerrada de cuatro categorías y la tabla local de dos columnas (CON-010, CON-012) en COMP-004; la pureza de solo lectura (CON-001) en COMP-005.
-
+- **COMP-002 «Registro de Jornada»** — encapsula el cúmulo de reglas volátiles del fichaje: el flujo offline (FR-013, Volatility High en UC-001), el bloque de la exportación y del régimen de correcciones (UC-004, UC-005, Volatility High), y las lecturas del mismo dato (UC-002, UC-003, Low). Un cambio en los formatos de la exportación (CON-006) o en el régimen de correcciones (CON-008) toca UN subconjunto y ninguno otro.
+- **COMP-003 «Ciclo de Vida de Noticias»** — encapsula el ciclo de vida y la invariante global CON-009 (una sola destacada), impuesta en la transacción, venga de donde venga el cambio (UC-007 a UC-010, Medium; UC-006 lectura, Low).
+- **COMP-00 bullets:** la sección sigue…
 ## Process View
 
 Esbozo de Inception — se completa en Elaboration con los diagramas de secuencia y de actividad de concurrencia. Declaraciones candidatas:
