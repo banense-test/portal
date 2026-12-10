@@ -420,6 +420,59 @@ stop
 @enduml
 ```
 
+### UC-007 Publicar noticia
+
+**UC-007 | Source: FR-007** — [Volatilidad: Medium — la de la columna de la encuesta, fuente única de este artefacto: escritura de RRHH ligada a la invariante global CON-009]
+
+- **Descripción:** RRHH publica noticias y comunicados internos con título, cuerpo, fecha y categoría; la publicación queda auditada y la noticia aparece en el listado de los empleados.
+- **Actor primario:** Personal de RRHH (STK-001).
+- **Disparador:** RRHH tiene un comunicado interno que difundir al plantel.
+- **Precondiciones:** sesión del grupo HR de AD (CON-026); los cuatro campos del alta definidos — título, cuerpo, fecha, categoría (FR-007).
+- **Postcondiciones:** la noticia queda publicada y visible en el listado de los empleados (UC-006); la auditoría registra quién la publica y cuándo (NFR-003); el conjunto de destacadas queda coherente con la invariante CON-009.
+
+**Flujo principal:**
+
+1. El personal de RRHH abre la gestión de noticias (inclusión de autorización, CON-026).
+2. RRHH inicia el alta de la noticia (FR-007).
+3. RRHH introduce título, cuerpo, fecha y categoría — la categoría entre los valores declarados: General, RRHH, IT, Eventos (FR-006).
+4. El sistema comprueba que los campos definidos están completos (FR-007).
+5. El sistema registra la noticia como publicada.
+6. El sistema audita la publicación: quién y cuándo (NFR-003).
+7. La noticia aparece en el listado de los empleados ordenado por fecha, de más nueva a más antigua (UC-006); el diagrama de actividad de esta especificación realiza el flujo.
+
+**Flujos alternativos:**
+
+- **A1 — Alta marcada como destacada (FR-010, CON-009):** en el paso 4 RRHH marca además la noticia como destacada; el sistema desmarca la destacada anterior — como máximo una destacada en cada momento (CON-009) — y el banner de la página principal pasa a mostrarla (UC-006). El marcado no genera rastro de auditoría: lista cerrada de NFR-003, decisión del stakeholder.
+- **A2 — Campos incompletos:** en el paso 4 el sistema no registra la publicación hasta que los campos definidos (título, cuerpo, fecha y categoría) están completos; una noticia incompleta no se publica.
+- **A3 — Abandono antes de publicar:** RRHH cancela el alta antes del registro; no se crea noticia, no hay auditoría — la publicación que no ocurre no deja rastro.
+
+```plantuml
+@startuml UC007_Actividad
+title UC-007 - Publicar noticia (FR-007)
+|Personal de RRHH|
+start
+:Abre la gestión de noticias con sesión del grupo HR (CON-026);
+:Inicia el alta de la noticia (FR-007);
+:Introduce título, cuerpo, fecha y categoría\n(General, RRHH, IT, Eventos — FR-006, FR-007);
+|Portal|
+if (¿Faltan campos obligatorios?) then (sí)
+  :Rechaza la publicación hasta completarlos\n— no se publica una noticia incompleta;
+  |Personal de RRHH|
+  :Completa los campos;
+  |Portal|
+endif
+if (¿La publica destacada?) then (sí)
+  :Desmarca la destacada anterior\n— invariante: como máximo una (CON-009);
+else (no)
+  :Sin cambio en la destacada vigente;
+endif
+:Registra la noticia publicada;
+:Audita la publicación: quién y cuándo (NFR-003);
+:La noticia aparece en el listado de los empleados\npor fecha; si es la destacada, sube al banner (UC-006);
+stop
+@enduml
+```
+
 ## Traceability
 
 | Elemento | Traces From | Link Type | Traces To |
