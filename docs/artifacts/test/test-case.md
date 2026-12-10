@@ -234,4 +234,4 @@ Datos de regla fija: todos derivados de las declaraciones del Work Order (CON-00
 | TC-022 | UC-009 | Tests | — |
 | TC-023 | UC-010 | Tests | — |
 | TC-024 | UC-011 | Tests | — |
-| TC-025 | UC-012, UC-004, UC-005 | Tests | — |
+| TC-025 | UC-012, UC-004, UC-005, UC-003, UC-007, UC-008, UC-009, UC-010 | Tests | — |
