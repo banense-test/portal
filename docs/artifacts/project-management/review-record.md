@@ -15,19 +15,22 @@
 | Preguntas al stakeholder | Ninguna — ningún defecto de esta lente exige una decisión suya ni reabre alcance u objetivos |
 
 ### Business Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
+
+<!-- review: Inception I4 -->
 
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 3 (Ciclo 1) |
-| Estado | Revisión de hito emitida — dictamen `BR-OK-INACTIVE` sostenido; 0 hallazgos de esta lente |
-| Hito objetivo | Lifecycle Objectives (LCO), tercera convocatoria |
-| Lente | Business Reviewer — juicio de calidad sobre Business Modeling |
-| Escenario de Business Modeling | Ninguno aplicable — disciplina INACTIVA por §4 del Development Case, re-auditada contra el alcance declarado en esta iteración |
-| Artefactos auditados | Development Case (§4 y Disciplinas), Vision (Assumptions and Dependencies), Use-Case Model (Traceability), Supplementary Specification (Functionality), Change Request (Decisions and Status) |
-| Hallazgos previos de esta lente reconciliados | 0 abiertos — el ledger no registra ninguno emitido por esta lente en ninguna convocatoria |
+| Iteración | 4 (Ciclo 1) |
+| Estado | Revisión emitida — dictamen `BR-OK-INACTIVE` sostenido; 0 hallazgos de esta lente |
+| Hito objetivo | Lifecycle Objectives (LCO), cuarta convocatoria |
+| Lente | Business Reviewer — juicio de calidad sobre Business Modeling y sobre el puente negocio→sistema |
+| Escenario de modelado de negocio | Ninguno de los seis aplica — disciplina INACTIVA por §4 del Development Case, re-auditada contra el alcance declarado en esta convocatoria |
+| Artefactos auditados | Development Case (§4 y Disciplines and Intensity), Vision (Problem Statement, Features, Assumptions and Dependencies), Use-Case Model (Use-Case Survey, Use-Case Specifications, Traceability), Supplementary Specification (Functionality), Change Request (Decisions and Status) |
+| Hallazgos previos de esta lente reconciliados | 0 — el ledger no registra hallazgo alguno emitido por esta lente en ninguna convocatoria |
 | Hallazgos nuevos de esta lente | 0 Crítico, 0 Mayor, 0 Menor |
+| Acciones encomendadas a otros roles | Ninguna |
 | Preguntas al stakeholder | Ninguna — no hay decisión de negocio pendiente que responder |
 
 ### Management Reviewer lens
