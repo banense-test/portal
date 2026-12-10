@@ -109,6 +109,57 @@ Delimitación del alcance aplicada:
 ## Use-Case Specifications
 Estado del detalle (objetivo de Elaboration ~80% alcanzado): quedan especificados aquí los doce CU del modelo. Los cinco con regla de negocio exigente o mecanismo distribuido llegaron detallados en Inception — los cuatro de Volatilidad High de la encuesta (UC-001, UC-004, UC-005, UC-011) y UC-009 por la invariante global CON-009. Los siete restantes llegan detallados en Elaboration: UC-010 y UC-008 (invariante CON-009), UC-012 (la única escritura del portal sobre una persona, CON-012), UC-007 (ciclo de noticias con auditoría), UC-006, UC-002 y UC-003 (lectura). Cada especificación lleva su flujo principal (3-9 pasos), sus flujos alternativos y su anotación de volatilidad tomada de la columna única de la encuesta; UC-004, UC-005, UC-011 y UC-009 remiten a los diagramas de actividad y secuencia ya publicados en las especificaciones de Inception (la sección Use-Case Diagram del modelo los imprime).
 
+### UC-008 Editar noticia publicada
+
+**UC-008 | Source: FR-008** — [Volatilidad: Medium — la de la columna de la encuesta, fuente única de este artefacto: comportamiento de escritura de RRHH cuyo detalle puede seguir refinándose (relación con la destacada vigente, CON-009)]
+
+- **Descripción:** RRHH edita una noticia después de publicarla — una errata no obliga a republicar. La edición se audita exactamente igual que la publicación original, para que el rastro no registre únicamente la versión final.
+- **Actor primario:** Personal de RRHH (STK-001).
+- **Disparador:** se detecta un error en el contenido publicado (errata, dato equivocado) o cambia el contenido vigente del comunicado.
+- **Precondiciones:** sesión del grupo HR de AD (CON-026); la noticia está publicada (FR-008 cubre la edición de la publicada).
+- **Postcondiciones:** la versión corregida queda publicada en su lugar — sin nueva entrada ni republicación; la auditoría registra la edición: quién y cuándo (FR-008, NFR-003); la destacada vigente queda coherente con la invariante CON-009.
+
+**Flujo principal:**
+
+1. El personal de RRHH abre la gestión de noticias (inclusión de autorización, CON-026).
+2. El sistema lista las noticias con su estado.
+3. RRHH localiza y selecciona la noticia publicada a editar (FR-008).
+4. RRHH corrige los campos — título, cuerpo, fecha y categoría entre los valores declarados (General, RRHH, IT, Eventos, FR-006).
+5. El sistema aplica los cambios sobre la noticia ya publicada: los empleados ven la versión corregida en el listado (UC-006) — sin nueva publicación.
+6. El sistema audita la edición exactamente igual que la publicación: quién y cuándo (FR-008, NFR-003).
+7. RRHH ve la versión corregida; el diagrama de actividad de esta especificación realiza el flujo.
+
+**Flujos alternativos:**
+
+- **A1 — La edición cambia el destacado (FR-010, CON-009):** desde la propia edición RRHH puede marcar la noticia como destacada o quitarle el destacado. Si la marca, el sistema desmarca la anterior — como máximo una destacada (CON-009); si deja ninguna, el banner desaparece. El marcado no genera rastro de auditoría — lista cerrada de NFR-003, decisión del stakeholder.
+- **A2 — La noticia editada es la destacada y lo sigue siendo:** la edición no altera el destacado; el banner (UC-006) muestra el contenido corregido — la invariante CON-009 no se mueve porque la destacada sigue siendo la misma.
+
+```plantuml
+@startuml UC008_Actividad
+title UC-008 - Editar noticia publicada (FR-008)
+|Personal de RRHH|
+start
+:Abre la gestión de noticias con sesión del grupo HR (CON-026);
+:Localiza la noticia publicada a editar (FR-008);
+:Corrige título, cuerpo, fecha o categoría;\nla edición no obliga a republicar (FR-008);
+if (¿Se marca como destacada en la edición?) then (sí)
+  |Portal|
+  :Desmarca la destacada anterior\n— invariante: como máximo una (CON-009);
+  note right
+    El marcado no se audita: decisión
+    del stakeholder sobre NPR-003
+  end note
+else (no)
+  :La destacada vigente no cambia;
+endif
+:Aplica los cambios conservando el rastro:
+la edición se audita exactamente igual que la publicación
+— quién y cuándo (FR-008, NFR-003);
+:Los empleados ven la versión corregida en el listado (UC-006);
+stop
+@enduml
+```
+
 ## Traceability
 
 | Elemento | Traces From | Link Type | Traces To |
