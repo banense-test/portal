@@ -213,7 +213,6 @@ Datos de regla fija: todos derivados de las declaraciones del Work Order (CON-00
 | DS-10 | Fechas en Europe/Madrid: las marcas del empleado se registran en la zona local del navegador (Europe/Madrid) y se guardan en UTC — un fichaje a las 23:58 local con salida 00:03 lanza la validación de CON-007 (TC-017) | CON-014, CON-015, CON-007 |
 
 ## Traceability
-
 | Elemento | Traces From | Link Type | Traces To |
 |---|---|---|---|
 | TC-001 | UC-001 | Tests | — |
@@ -230,7 +229,7 @@ Datos de regla fija: todos derivados de las declaraciones del Work Order (CON-00
 | TC-012 | UC-004 | Tests | — |
 | TC-013 | UC-004 | Tests | — |
 | TC-014 | UC-004 | Tests | — |
-| TC-015 | UC-004 | Tests | — |
+| TC-015 | UC-005 | Tests | — |
 | TC-016 | UC-011 | Tests | — |
 | TC-017 | UC-001 | Tests | — |
 | TC-018 | UC-004 | Tests | — |
