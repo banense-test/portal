@@ -65,42 +65,6 @@ end note
 - La comprobación de BG-001 la mide el stakeholder fuera de este proyecto, una vez entregado, como verificación retrospectiva: ninguna etapa del ciclo de vida la alberga y ningún criterio de este plan la programa (R004).
 - El plan fino de Elaboration E1 se compone al entrar en Elaboration — no se planifica más allá del horizonte; la frontera de fase del Gantt es el compromiso grueso.
 
-### Cadena crítica de Inception It-2: los tramos del Project Manager
-
-```plantuml
-@startuml PortalIt2_ManagementChain
-title Inception It-2 — cadena del tramo del Project Manager: prioridades del orden confirmado del Review Record REV-01 que tocan este plan, hasta la segunda convocatoria de la puerta LCO
-
-|#LightBlue|ProjectManager|
-start
-:Incorpora la decisión del stakeholder al Iteration Plan:
-AC-004/BG-003 resultado de negocio posterior, medido por STK-002
-fuera del proyecto — ningún hito del ciclo de vida se bloquea (PLAN F1, gestión);
-:Retira del plan los estados «listo» no verificados:
-la tabla de tramos remite al Document Control de cada artefacto
-y al Review Record, dueños de ese estado (PLAN F2, Menor);
-:Actualiza la hoja de ruta gruesa a 2+2+3+1 (8 iteraciones totales):
-la sanción denegada materializó la contingencia declarada de R005;
-:Registra en la Lista de Riesgos lo ya cerrado por restricción declarada:
-la cola humana de la segunda convocatoria es R005, no un riesgo nuevo;
-|#LightYellow|ReviewCoordinator|
-:Segunda convocatoria de la puerta LCO — las 10 acciones del ledger
-reconciliadas una a una en el orden confirmado (cola humana se registra al ocurrir, R005);
-stop
-
-note right
-  El Review Record fija la precedencia global de It-2 (el Crítico va
-  primero; la Vista Lógica consume la columna de volatilidad) — tramos
-  del System Analyst, Software Architect, Change Control Manager y
-  Test Manager, en la tabla de tramos de abajo. Ningún gasto por tramo
-  anotado: CON-023 — sin presupuesto declarado, sin tope impuesto, el
-  gasto se mide al ocurrir y la Iteration Assessment lo registra.
-end note
-@enduml
-```
-
-Profundidad de la cadena: 4 estiramientos secuenciales del agente más el tramo humano de revisión, cada reloj aparte (CON-023). Sin cifras de gasto anotadas: ningún tramo de It-2 ha medido su consumo y ninguna fase de corrección ha cerrado — el gasto se registra al ocurrir, en la Iteration Assessment del cierre.
-
 ### Tramos y propietarios de It-2 (instancia del proceso del Development Case, orden confirmado del Review Record REV-01)
 
 Estado de los tramos: la puerta juzga el artefacto, no el tramo — el estado verificable de cada artefacto es el que registran su Document Control y el Review Record REV-02, dueños de ese estado; esta tabla no declara ninguno (corrección del hallazgo PLAN F2).
