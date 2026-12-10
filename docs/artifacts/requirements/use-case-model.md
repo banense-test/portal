@@ -107,7 +107,7 @@ Delimitación del alcance aplicada:
 - Un día con fichaje de entrada sin salida no se bloquea en UC-001: se exporta con ClockOut y HoursWorked vacíos (CON-005) y se resuelve por RRHH en UC-005 (FR-005) — corrección auditada.
 - Ninguna area funcional no declarada se modela: las exclusiones verbatim del Scope Statement están publicadas en el Vision («Not in scope»).
 ## Use-Case Specifications
-Estado del detalle (objetivo de Elaboration ~80%): quedan especificados aquí los cinco CU con regla de negocio exigente o mecanismo distribuido — los cuatro de Volatilidad High de la encuesta (UC-001, UC-004, UC-005, UC-011), que son el set arquitectónicamente significativo que consume la descomposición, más UC-009 por la invariante global CON-009. Los siete restantes (Volatilidad Low/Medium, comportamiento de lectura y de ciclo de noticias sin regla pendiente) se detallan en los turnos siguientes de Elaboration según la prioridad que consume el Responsable de Especificación. Cada especificación lleva su flujo principal (3-9 pasos), sus flujos alternativos y su anotación de volatilidad tomada de la columna única de la encuesta.
+Estado del detalle (objetivo de Elaboration ~80%): quedan especificados aquí los seis CU con regla de negocio exigente o mecanismo distribuido — los cuatro de Volatilidad High de la encuesta (UC-001, UC-004, UC-005, UC-011), UC-009 y UC-010 por la invariante global CON-009 — más los CU de ciclo de noticias restantes de este bloque. Los seis restantes (UC-002, UC-003, UC-006, UC-007, UC-008, UC-012, Volatilidad Low/Medium, comportamiento de lectura y de escritura simple sin regla pendiente) se detallan en los turnos siguientes de Elaboration según la prioridad que consume el Responsable de Especificación. Cada especificación lleva su flujo principal (3-9 pasos), sus flujos alternativos y su anotación de volatilidad tomada de la columna única de la encuesta.
 
 ### UC-001 Fichar Entrada o Salida
 
@@ -239,6 +239,84 @@ Estado del detalle (objetivo de Elaboration ~80%): quedan especificados aquí lo
 
 - **A1 — La noticia no está publicada (ya despublicada):** la acción de despublicar no altera su estado (idempotente); el rastro de auditoría no registra esta operación.
 - **A2 — Despublicar la destacada (CON-009):** cubierta en el paso 5; después del despublicado el banner deja de aparecer hasta que RRHH destaque otra noticia en UC-010.
+
+### UC-010 Destacar noticia
+
+**UC-010 | Source: FR-010** — [Volatilidad: Medium — la de la columna de la encuesta, fuente única de este artefacto: es el extremo activo de la invariante global CON-009 y su detalle puede seguir refinándose en Elaboration]
+
+- **Descripción:** RRHH marca manualmente la noticia destacada — al publicar, al editar o desde la gestión de noticias — o le quita el destacado y deja ninguna: entonces el banner no aparece. La operación es siempre manual, nunca automática.
+- **Actor primario:** Personal de RRHH (STK-001).
+- **Disparador:** RRHH decide qué comunicado se resalta en la página principal o retira el resalto vigente.
+- **Precondiciones:** sesión del grupo HR de AD (CON-026); la noticia a destacar se encuentra publicada (una despublicada no muestra banner — UC-009).
+- **Postcondiciones:** en el sistema hay exactamente una destacada o ninguna (invariante CON-009, cumplida venga de donde venga el cambio); el banner de la página principal (UC-006) refleja el estado resultante; la operación no genera rastro de auditoría — la lista cerrada de NFR-003, decisión del stakeholder, no incluye destacar ni quitar el destacado.
+
+**Flujo principal:**
+
+1. El personal de RRHH abre la gestión de noticias (inclusión de autorización, CON-026).
+2. RRHH marca una noticia publicada como destacada, desde el propio alta o edición (UC-007, UC-008) o desde la gestión (FR-010).
+3. El sistema aplica la invariante: desmarca la destacada anterior — como máximo hay una noticia destacada en cada momento (CON-009).
+4. El banner de la página principal pasa a mostrar la nueva destacada (UC-006).
+5. El sistema no registra auditoría del marcado (NFR-003, decisión del stakeholder); el diagrama de actividad de esta especificación realiza el flujo.
+
+**Flujos alternativos:**
+
+- **A1 — Quitar el destacado y dejar ninguna (FR-010):** RRHH retira el destacado a la noticia destacada; el banner desaparece y ninguna otra noticia asciende a ocupar su sitio — rama derecha del diagrama de actividad.
+- **A2 — No había destacada previa:** en el paso 3 no hay nada que desmarcar; la elegida queda como única.
+
+```plantuml
+@startuml UC010_Actividad
+title UC-010 - Destacar noticia (FR-010, invariante CON-009)
+|Personal de RRHH|
+start
+:Abre la gestión de noticias con sesión del grupo HR (CON-026);
+if (¿Marca una nueva destacada?) then (sí)
+  :Elige la noticia publicada a destacar\n— manual, nunca automático (FR-010);
+  |Portal|
+  if (¿Había noticia destacada?) then (sí)
+    :Desmarca la anterior\n— como máximo una destacada (CON-009);
+  else (no)
+    :No había destacada que desmarcar;
+  endif
+  :Queda destacada la elegida;
+  note right
+    Sin rastro de auditoría del marcado:
+    decisión del stakeholder sobre NFR-003
+  end note
+  :El banner de la página principal pasa a la nueva (UC-006);
+else (quitar la marca)
+  |Portal|
+  :Quita el destacado a la noticia destacada;
+  :Conjunto sin destacada: el banner desaparece\ny ninguna otra noticia asciende (FR-010);
+endif
+|Personal de RRHH|
+stop
+@enduml
+```
+
+### Esquema de secuencias compartidas: UC-009 y UC-010 (invariante CON-009)
+
+Dos CU comparten el mismo efecto sobre la destacada: despublicar la destacada (UC-009) y quitarle el destacado (UC-010) —y también destacar otra— dejan el conjunto con exactamente una destacada o ninguna, y el banner de la página principal refleja ese estado. Un único diagrama de secuencia sirve a los dos especificaciones; cada una remite a él:
+
+```plantuml
+@startuml UC009_010_Secuencia
+title UC-009 A2 + UC-010 - cambio de la destacada y efecto en el banner (invariante CON-009)
+actor "Personal de RRHH\n(STK-001)" as RRH
+participant "UI de gestión\nde noticias" as UI
+participant "Portal\n(lógica de cycle de vida)" as PORTAL
+participant "Auditoría\n(mecanismo incluido)" as AUD
+RRH -> UI : despublicar la noticia destacada (UC-009)\no quitarle el destacado (UC-010)\no destacar otra (UC-010)
+UI -> PORTAL : orden de escritura sobre la destacada
+PORTAL -> PORTAL : aplica la invariante CON-009:\nel conjunto queda con exactamente una destacada o ninguna
+PORTAL -> AUD : si la operación es despublicar (UC-009):\nregistra quién y cuándo (NFR-003)\nsi es destacar o quitar el destacado (UC-010):\nno registra rastro — lista cerrada del stakeholder
+PORTAL --> UI : estado resultante
+UI -> RRH : confirmación visible
+note over PORTAL, UI
+  El banner de la página principal (UC-006) lee el estado:
+  muestra la destacada, o deja de aparecer si no hay ninguna —
+  ninguna otra noticia asciende por su cuenta (FR-009, FR-010).
+end note
+@enduml
+```
 
 ## Traceability
 
