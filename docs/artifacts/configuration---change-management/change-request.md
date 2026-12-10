@@ -8,9 +8,9 @@
 | Propietario | Change Control Manager |
 | Idioma | Español (CON-033), identificadores y valores declarados no se traducen |
 ## Change Request Log
+El registro de las CR ES el tracker del SCM: cada Issue que reporta un defecto o solicita un cambio a un artefacto es una CR del régimen `cr:*` — desde su admisión (`change-request` + `cr:logged`) hasta su cierre (`cr:complete` o `cr:rejected`). El estado de cada CR vive en las etiquetas de su Issue — single source of truth — y el análisis de impacto vive en el cuerpo de su propio Issue; ni esta sección ni ninguna otra duplican esos hechos.
 
-Todos los Issues del tracker del SCM que reportan un defecto o solicitan un cambio a un artefacto, de Inception It-2 en adelante. Estado vivo en las etiquetas del Issue; esta tabla es el registro del ledger.
-
+Estado medido del tracker en Elaboration E1 (consulta `scm_list_issues(projectId, state=all)` del 2026-12-10): cinco Issues abiertas — las cuatro CR aprobadas con ejecutor (Issues #7, #8, #9, #10) y la una CR en park a la espera del Architect (Issue #6) — y una cerrada en todo el historial (Issue #2, `cr:complete`). Las CR abiertas con su propietario se listan en Decisions and Status; las métricas de la convocatoria, también allí.
 ## Impact Analysis
 La revisión de la CR es analítica en Inception y se ejecuta a partir de esa entrada en el tracker del SCM. Cada CR abierta registra aquí su análisis: los artefactos afectados, el coste, el calendario, el impacto en la arquitectura y si la orden de trabajo de un rol del flujo de la fase requiere modificaciones.
 
