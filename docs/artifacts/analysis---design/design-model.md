@@ -194,122 +194,201 @@ end note
 ## Design Packages and Classes
 ### COMP-002 «Registro de Jornada» — paquete `Portal.Jornada`
 
-Firmas .NET (CON-016), API REST (CON-017), persistencia PostgreSQL 18 por NpgsqlDataSource (CON-019). Ninguna dependencia de clase cruza subsistema: todo por INT-001..INT-004 (Vista Lógica del SAD):
+Firmas .NET (CON-016), API REST (CLEAN-017), persistencia PostgreSQL 18 por NpgsqlDataSource (CON-019) — Ninguna dependencia de clase cruza subsistema: todo por INT-001..INT-004 (Vista Lógica del SAD):
 
 ```plantuml
 @startuml COMP002_Classes
 title COMP-002 «Registro de Jornada» — clases de diseño con firmas completas (.NET 10, API REST, PostgreSQL 18)
 skinparam classAttributeIconSize 0
 skinparam shadowing false
+top to bare bottom direction
+```
+
+### COMP-003 «Ciclo de Vida de Noticias» — paquete `Portal.Noticias`
+
+Ciclo completo (publicar, editar, despublicar, destacar) con la invariante CON-009 impuesta en la transacción de NewsService y auditoría POR INT-003:
+
+```plantuml
+@startuml COMP003_Classes
+title COMP-003 «Ciclo de Vida de Noticias» — clases de diseño con firmas completas
+skinparam classAttributeIconSize 0
+skinparam shadowing false
 top to bottom direction
 
-package "Portal.Jornada — COMP-002 (ADR-001)" #DAE-8FC">
-  class "CLS-001 FichajesApiController\n<<controller>>" as CLS001 {
+package "Portal.Noticias — COMP-003 (ADR-001)" #D5E8D4 {
+  class "CLS-011 NoticiasController\n<<controller>>" as CLS011 {
     - INT-001 _identidad : IContextoIdentidad
     - INT-003 _auditoria : IEntradaRastro
-    + RegistrarFichaje(ClockInCommand cmd) : ActionResult<ConfirmacionFichaje>
-    + ObtenerHistoricoMes(string sAMAccountName, int anio, byte mes) : ActionResult<FilaHistorico[]>
-    + ObtenerFichajesDeTodos(int anio, byte mes) : ActionResult<FilaHistorico[]>
-    + ExportarCsv(int anio, byte mes) : FileResult
-    + CorregirOInsertar(CorreccionCommand cmd) : ActionResult<ResultadoCorreccion>
+    + Publicar(PublicacionCommand cmd) : ActionResult<NoticiaDto>
+    + Editar(EdicionCommand cmd) : ActionResult<NoticiaDto>
+    + Despublicar(long idNoticia) : ActionResult
+    + Destacar(long idNoticia, bool destacada) : ActionResult
+    + Listar(byte? categoriaFiltro) : ActionResult<NoticiaDto[]>
+    + GetDestacada() : ActionResult<NoticiaDto?>
   }
-  class "CLS-002 FichajeService\n<<service>>" as CLS002 {
-    - CLS-006 _fichajes : IRepositorioFichajes
-    - Int-002 _ldap : ILecturaLdapDirectorio
-    + Registrar(marcaCliente : DateTimeOffset, clave : string, sAMAccountName : string) : ConfirmacionFichaje
-    + CorregirOInsertar(comando : CorreccionCommand, autor : string) : ResultadoCorreccion
-    - ComponePar(sAMAccountName : string, par : ParJornada) : FilaHistorico
-    - EuropeMadridAUtc(m : DateTimeOffset) : DateTimeOffset
+  class "CLS-012 NewsService\n<<service>>" as CLS012 {
+    - CLS-014 RepositorioNoticias _repo
+    - INT-003 _auditoria : IEntradaRastro
+    + Publicar(cmd, autor) : NoticiaDto
+    + Editar(id, cmd, autor) : NoticiaDto
+    + Despublicar(id, autor) : void
+    + MarcarDestacada(id, destacada, autor) : void
+    - ImponeInvariantesEnTransaccion()
   }
-  class "CLS-003 ExpCsvService\n<<service>>" as CLS003 {
-    - CLS-006 _fichajes : IRepositorioFichajes
-    - INT-002 _ldap : ILecturaLapsoDirectorio
-    - INT-004 _categorias : IServicioCategorias
-    + Exportar(anio : int, mes : byte) : CsvStream
-    - FilaDelDia(RegistroDiario) : FilaCsv
-    - HorasTrabajadas(ParJornada) : decimal? — dos decimales desde las marcas registradas (CON-006)
-  }
-  class "CLS-004 ClockRetryBufferSpec\n<<client-buffer-spec>>" as CLS004 {
-    + WindowMinutes = 5 (FR-013)
-    + KeyFormat : "clock-{sAMAccountName}-{epochMillis}"
-    + PayloadShape : { marcaCliente, claveIdempotencia, extremo }
-  }
-  class "CLS-005 ParJornada\n<<value object>>" as CLS005 {
-    + SAMAccountName : string
-    + FechaNatural : DateOnly
-    + Entrada : DateTimeOffset?
-    + Salida : DateTimeOffset?
-    <<invariant>> el par nunca cruza la medianoche (CON-007)
-  }
-  class "CLS-006 RepositorioFichajes\n<<repository>>" as CLS006 {
+  class "CLS-014 RepositorioNoticias\n<<repository>>" as CLS014 {
     - NpgsqlDataSource _dataSource
-    + Insertar(ClockingRecord) : Task<long>
-    + ObtenerPorClaveIdempotencia(string) : Task<ClockingRecord?>
-    + ObtenerJornadaAbierta(repo string, DateOnly) : Task<ParJornada?>
-    + CargarPar(string, DateOnly) : Task<ParJornada?>
-    + InsertarCorreccion(CorrectionRecord) : Task
-    + LeerMes(int, byte) : Task<RegistroDiario[]>
-    + LeerMesConCorrecciones(int, byte) : Task<RegistroDiario[]>
-    + Insertar(ParJornada) : Task
+    + Insertar(NewsArticle n) : Task<long>
+    + ActualizarContenido(NewsArticle n) : Task
+    + Despublicar(long id) : Task
+    + MarcarDestacadaYDesmarcarOtras(long id) : Task<long>
+    + QuitarDestacado(long id) : Task
+    + ListarPublicadas(byte? categoriaFiltro) : Task<NewsArticle[]>
+    + GetDestacada() : Task<NewsArticle?>
   }
   interface "INT-001 IContextoIdentidad\n(COMP-005)" as INT001 {
     + ObtenerSesion() : SesionAutenticada
     + IsGrupoHR() : bool
     + GetSAMAccountName() : string
   }
-  interface "INT-002 ILecturaLdapDirectorio\n(COMP-005)" as INT002 {
-    + BuscarEmpleados(filtros : FiltrosDirectorio) : TarjetaDirectorio[]
-    + GetFullName(sAMAccountName : string) : string
-  }
   interface "INT-003 IEntradaRastro\n(COMP-006)" as INT003 {
     + Record(EntradaRastro) : void
   }
-  interface "INT-004 IServicioCategorias\n(COMP-007)" as INT004 {
-    + GetCategoria(string) : WorkerCategoryKind?
-    + GetCategorias(string[]) : IReadOnlyDictionary<string, WorkerCategoryKind?>
-    + Asignar(string sAMAccountName, WorkerCategoryKind? categoria) : void
-  }
 }
 
-CLS001 ..> INT001 : identidad por operación (CON-020, CON-026)
-CLS001 ..> INT003 : rastro (NFR-003)
-CLS002 ..> INT002 : FullName del histórico de RRHH (CON-012)
-CLS003 ..> INT002 : FullName de la exportación (CON-004)
-CLS003 ..> INT004 : columna WorkerCategory (CON-006, CON-011)
+CLS011 ..> INT001 : guarda de gestión CON-026 en cada operación de escritura
+CLS011 ..> INT003 : NFR-003
+CLS011 --> CLS012
+CLS012 --> CLS014 : persistencia
+CLS012 ..> INT003 : rastro EN LA MISMA TRANSACCIÓN (ADR-003)\n— publicar, editar y despublicar SÍ;
+destacar NO (NFR-03, decisión del stakeholder)
 
-CLS001 --> CLS002 : Registrar / CorregirOInsertar
-CLS001 --> CLS003 : ExportarCsv
-CLS002 --> CLS006 : persistencia
-CLS003 --> CLS006 : lectura del mes
-CLS002 --> CLS005 : compone y valida el par (CON-007)
-CLS003 --> CLS005 : filas del CSV por día natural (CON-007)
-CLS001 ..> CLS004 : sirve el contrato del buffer (FR-013) al script de página
-
-note bottom of CLS004
-  Único contrato cliente-servidor del portal (FR-013): localStorage +
-  ventana de 5 minutos + clave de idempotencia. El servidor lo impone:
-  la clave es única y el POST repetido recibe LA MISMA confirmación (FR-013).
+note bottom of CLS012
+  Information Expert del ciclo: la invariante CON-009 vive en la transacción
+  (MarcarDestacadaYDesmarcarOtras), no en la pantalla; despublicar la destacada
+  le quita el destacado y ninguna otra asciende (CON-009); ninguna noticia se
+  borra — FR-009. La auditoría alcanza publicar, editar y despublicar;
+  destacar/quitar el destacado NO se rastrean (lista cerrada de NFR-003,
+  decisión del stakeholder); edición auditada igual que la publicación (FR-008).
 end note
 
-note bottom of CLS-002
-  Information Expert del régimen del par: decide extremo según el par abierto
-  (CON-007), valida no-medianoche y máximo un par por empleado y día,
-  convierte Europe/Madrid → UTC en la frontera (ADR-008, CON-015).
-  Solo RRHH corrige (CON-008) — la guarda la evalúa el ApiController con INT-001.IsGrupoHR().
-end note
-
-note bottom of CLS-003
-  Information Expert de la exportación: columnas y formatos exactos (CON-006);
-  una fila por empleado y día natural con al menos un fichaje (CON-007);
-  el día incompleto se exporta con ClockOut y HoursWorked VACÍOS (CON-005).
-end note
-
-note bottom of CLS-006
-  Persistencia en PostgreSQL 18 (CON-019) sobre TBL-001/TBL-002;
-  clave de idempotencia UNIQUE (FR-013); marcas en UTC (CON-015).
+note bottom of CLS014
+  TBL-003: ningún DELETE (FR-009); el estado {publicada|despublicada}
+  gobierna la visibilidad; única destacada por transacción
+  (CON-009, invariante en el dato).
 end note
 @enduml
 ```
+
+### COMP-004 «Lectura de Directorio» — paquete `Portal.Directorio`
+
+Subsistema de solo lectura (CON-001): compone tarjetas de AD por INT-002 y la columna de categoría por INT-004; nunca escribe en AD; huecos → guión sin valor inventado:
+
+```plantuml
+@startuml COMP004_007_Classes
+title COMP-004 «Lectura de Directorio» + COMP-007 «Categoría del Trabajador» — clases de diseño con firmas completas
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+top to bottom direction
+
+package "Portal.Directorio — COMP-004 (ADR-001, solo lectura CON-001)" #FFF2CC {
+  class "CLS-008 DirectorioController\n<<controller>>" as CLS008 {
+    - INT-001 _identidad : IContextoIdentidad
+    + Buscar(FiltrosDirectorio filtros) : ActionResult<TarjetaDirectorio[]>
+  }
+  class "CLS-007 DirectorioService\n<<service>>" as CLS007 {
+    - INT-002 _ldap : ILecturaLdapDirectorio
+    - INT-004 _categorias : IServicioCategorias
+    + Buscar(filtros) : TarjetaDirectorio[]
+    - ComponeTarjeta(entradaLdap, categoria) : TarjetaDirectorio
+    - HuecoComoGuion(valor) : string — sin valor inventado (CON-011, CON-013)
+  }
+}
+
+package "Portal.Categorias — COMP-007" #E1D5E7 {
+  class "CLS-009 ServicioCategorias\n<<service>>" as CLS009 {
+    - CLS-015 RepositorioCategorias _repo
+    - INT-003 _auditoria : IEntrarRastro
+    + Asignar(sAMAccountName, WorkerCategoryKind?, autor) : void
+    + GetCategoria(sAMAccountName) : WorkerCategoryKind?
+    + GetCategorias(sAMAccountNames) : IReadOnlyDictionary<string, WorkerCategoryKind?>
+  }
+  class "CLS-015 RepositorioCategorias\n<<repository>>" as CLS015 {
+    - NpgsqlDataSource _dataSource
+    + Upsert(adUserId, WorkerCategoryKind?, autor, marcaUtc) : Task
+    + Obtener(adUserId) : Task<WorkerCategoryKind?>
+    + ObtenerPorLote(string[]) : Task<IReadOnlyDictionary<string, WorkerCategoryKind?>>
+  }
+}
+
+CLS007 ..> INT002 : lectura de AD (CON-001, CON-012)
+CLS007 ..> INT004 : columna WorkerCategory (CON-011)
+CLS008 --> CLS007
+CLS009 ..> INT003 : rastro de la asignación (NFR-003) — la ÚNICA escritura sobre una persona (CON-012)
+
+note bottom of CLS009
+  Information Expert de la única escritura del portal sobre una persona:
+  lista cerrada de cuatro valores (CON-010), sin categoría = NULL (CON-011),
+  audita quién y cuándo (NFR-003); tabla local de DOS columnas y nada más (CON-012).
+end note
+
+note bottom of CLS015
+  TBL-004: dos columnas (adUserId, categoria NULL) — sin sincronización
+  con AD, sin reconciliación, sin conflicto (CON-012).
+end note
+@enduml
+```
+
+### COMP-005 «Integración de Identidad» y COMP-006 «Registro de Auditoría» — paquetes de mecanismo
+
+Los mecanismos transversales: OIDC/LDAP tras sus interfaces (los sustitutos de CON-027 se sitúan detrás), rastro con una sola operación:
+
+```plantuml
+@startuml COMP005_006_Classes
+title COMP-005 «Integración de Identidad» + COMP-006 «Registro de Auditoría» — mecanismos transversales con firmas
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+top to bottom direction
+
+package "Portal.Identidad — COMP-005 (mecanismo)" #FDEBD0 {
+  class "CLS-016 ContextoIdentidad : IContextoIdentidad\n<<mechanism>>" as CLS016 {
+    - IConfiguration _config — issuer, client id, secret, host LDAP, cuenta de enlace, base DN (CON-027)
+    + ObtenerSesion() : SesionAutenticada
+    + IsGrupoHR() : bool
+    + GetSAMAccountName() : string
+  }
+  class "CLS-017 LdapLector : ILecturaLdapDirectorio\n<<mechanism>>" as CLS017 {
+    - IConfiguration _config
+    + BuscarEmpleados(FiltrosDirectorio) : TarjetaDirectorio[]
+    + GetFullName(sAMAccountName) : string
+  }
+  class "CLS-018 SustitutosOidcLdap\n<<test-double>>" as CLS018 {
+    + emisor OIDC de prueba (CON-027)
+    + directorio LDAP de prueba con entradas declaradas,\nincluidas las con puesto o extensión vacíos (R001)
+  }
+}
+
+package "Portal.Auditoria — COMP-006 (mecanismo)" #E1D5E7 {
+  class "CLS-013 AuditoriaService : IEntradaRastro\n<<mechanism>>" as CLS013 {
+    - NpgsqlDataSource _dataSource
+    + Record(EntradaRastro) : void
+  }
+}
+
+note bottom of CLS013
+  Una sola operación (forma de ADR-007): la entrada uniforme del rastro
+  se compone en la MISMA transacción de la operación negocial (ADR-003);
+  alcance = lista cerrada de NFR-003; se lee directamente de la base (NFR-003).
+end note
+
+note bottom of CLS016
+  CON-020: el portal solo valida el token y lee roles de claims;
+  CON-021: Keycloak interno a la red; CON-027: valores reales solo en
+  configuración — el equipo prueba contra sustitutos (CLS-018).
+end note
+@enduml
+```
+
+**Lo que los diagramas no expresan:** los sustitutos OIDC y LDAP (CLS-018) implementan INT-001 e INT-002 en `tests/Portal.Tests` — el equipo construye y prueba contra ellos sin tocar el resto del sistema (CON-027). Los repositorios exponen Task (E/S asíncrona estándar .NET 10) y NpgsqlDataSource por operación — sin transacciones de larga duración, con la transacción de dato+rastro abierta solo dentro del método del Service (ADR-003).
 
 ## Design Packages and Classes — clases del núcleo con firmas completas
 
