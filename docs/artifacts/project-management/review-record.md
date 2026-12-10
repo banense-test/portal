@@ -1879,10 +1879,6 @@ Ninguno de los cuatro es un riesgo que esta lente introduzca: los cuatro están 
 
 El veredicto es mío; la sanción no. El stakeholder es la única autoridad que puede conceder el paso a Elaboration, y la pregunta se le formuló con el veredicto y con los tres defectos abiertos dentro de la pregunta, no fuera de ella. La respuesta llegó: confirmó el alcance y concedió la sanción, y esa respuesta es el hecho que decide el hito. Un veredicto favorable sin sanción no abre la fase, y una sanción sin veredicto favorable no la habría abierto tampoco; aquí concurren las dos.
 
-#### Si la sanción se concede
-
-Inception cierra con tres Menores en el ledger y la fase de Elaboration hereda cinco condiciones verificables que esta lente medirá en su hito: los tres Menores corregidos en el siguiente turno de su propietario; la arista de NFR-002 vigente y sin que una re-partición de subsistemas la rompa; los riesgos con tendencia decreciente — en LCA ya hay prototipo y arquitectura ejecutable, de modo que una lista que no se mueva será la señal que esta puerta perseguirá entonces; ninguna caja de tokens ni recorte de alcance contra una estimación; y AC-004 y BG-003 fuera del ciclo de vida.
-
 #### Sanción del stakeholder
 
 <!-- review: Inception I4 -->
