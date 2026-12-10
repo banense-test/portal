@@ -176,7 +176,7 @@ title Perfil de roles por ciclo — los roles del proceso se abren fase a fase; 
 left to right direction
 skinparam packageStyle rectangle
 
-package "Inception (It-1-It-2)" {
+package "Inception (It-1..It-3)" {
   [ProjectManager]
   [SystemAnalyst]
   [ProcessEngineer]
@@ -201,20 +201,15 @@ package "Elaboration (E1-E2)" {
   [TestAnalyst]
   [Tester]
 }
-package "Construction (C1-C3)" {
-  [TechnicalWriter]
-}
-[ProjectManager] .> [SystemAnalyst] : sigue en todas las fases
-[SoftwareArchitect] .> [Designer] : E y C
-[Integrator] .> [Implementer] : E y C
+package "Construction (Inception (It-1..It-3)" package "Inception (It-1..It-3)" [Integrator .> [Implementer] : E y C
 [TestManager] .> [TestDesigner] : E, C y T
+[ProjectManager] .> [SystemAnalyst] : sigue en todas las fases
 @enduml
 ```
 
-- Inception: los roles de la cadena crítica y de los tramos listados en Plan and Milestones. Sin Implementer: el trabajo de SCM de Inception lo ejecuta el Integrator (etapa Acondicionamiento del entorno de build); el Implementer entra en Elaboration (arquitectura ejecutable). Sin Tester: la fase de Test de Inception trabaja a intensidad Low con Test Manager (el Plan de Pruebas no disparó — el alcance de pruebas de cada iteración lo fija el plan); Test Designer y Tester entran en Elaboration. Sin Deployment Manager ni Configuration Manager como tramos de It-2: sus documentos (DEPLOYMENT_STRATEGY, BRANCHING_STRATEGY) quedaron en línea base en It-1 — sus roles vuelven en Elaboration y Construction conforme al proceso.
-- Elaboration y Construction: los roles de la secuencia del proceso en cada fase (Elaboration añade Requirements Specifier, UI Designer, Designer, Implementer, Code Reviewer y la cadena de Test; Construction añade Technical Writer; el Database Designer solo entra si el disparador del Modelo de Datos salta en su re-evaluación por iteración — It-2 lo re-evaluó y no salta: ORACLE en la verificación de este mismo ciclo).
-- No hay sizing: el único reloj del proyecto es el gasto de agente medido en tokens y tiempo transcurrido por fase cerrada, y los días de cola humanos de cada puerta (R005) — ambos se registran al ocurrir, nunca se presupuestan (CON-023).
-
+- Inception It-3: los roles de la cadena crítica y de los tramos listados en Plan and Milestones. Sin Implementer: el trabajo de SCM de Inception lo ejecuta el Integrator (Acondicionamiento del entorno de build); el Implementer entra en Elabilitiesation. Test Designer y Tester entran en Elaboration (la fase Test de Inception trabaja a intensidad Low con el Test Manager; el Plan de Pruebas no disparó — el alcance de pruebas por iteración lo fija el plan).
+- Elaboration y Construction: los roles de la secuencia del proceso en cada fase (Elaboration añade Requirements Specifier, UI Designer, Designer, Implementer, broken-line, Code Reviewer y la cadena de Test; Construction añade Technical Writer; el Database Designer solo con el disparador del Modelo de Datos, re-evaluado por iteración — It-3 re-evaluó: sin disparo, 0/6 disparadores opcionales disparados).
+- No hay sizing: el único reloj del proyecto es el gasto de agente medido en tokens + tiempo transcurrido por fase cerrada, y los días de cola humanos de cada puerta (R005) — ambos se registran al ocurrir, nunca presupuestados (CON-023), jamás en unidades de equipo humano.
 ## Use Cases and Scenarios Addressed
 La iteración analiza la totalidad del alcance declarado — el conjunto seleccionado es la lista completa. Los 12 CU quedaron detallados o encuestados en It-1; la única modificación en It-2 es la columna de volatilidad (una sola volatilidad por UC, UC-001 en High — `Use-Case Model#F1`, System Analyst):
 
