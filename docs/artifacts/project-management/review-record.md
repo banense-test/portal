@@ -299,6 +299,137 @@ RC -> RC : nueva iteración de Inception\n(CON-032: el remedio es otra iteració
 
 Cada hallazgo previo vivo se evaluó una sola vez, en el paquete de su resultado: los ocho de la lente técnica y de negocio ya están emitidos sobre sus artefactos y esta lente no los duplica ni los rebaja. Lo que esta lente añade es el juicio de puerta que ninguna de las dos lentes puede emitir — la de negocio declara Business Modeling fuera de alcance y la técnica juzga artefacto a artefacto; la pregunta de si el conjunto habilita la siguiente fase es de esta lente.
 
+### Review Coordinator lens
+<!-- review: Inception I1 -->
+
+#### Marco de revisión aplicado en el hito LCO
+
+El Portal ejecuta siete tipos de revisión. En Inception solo dos tienen portador, y ambos ocurren
+DENTRO del evento REV-01: nunca como eventos separados, nunca como trabajo de otro rol.
+
+| Tipo de revisión | Actividad del proceso que la dispara | Participantes requeridos | Criterio de entrada | Criterio de salida | Artefacto de salida |
+|---|---|---|---|---|---|
+| Project Approval Review | Cierre de fase — hito LCO | ManagementReviewer, stakeholder STK-001 | Vision con objetivos BG-001..BG-003 y Risk List puntuada | Frontera del alcance confirmada por el stakeholder | Review Record, Disposition |
+| Project Planning Review | Cierre de fase — hito LCO | ManagementReviewer, Reviewer | Development Case con tailoring y Iteration Plan con hoja de ruta | Plan factible y aceptable, criterios de salida verificables | Review Record, Disposition |
+| Iteration Plan Review | Planificación de la iteración | Reviewer, Project Manager | Iteration Plan con objetivos y criterios de salida | Plan de iteración aceptado antes de que empiece | Review Record |
+| PRA Review | Ejecución de la iteración | ManagementReviewer | Artefactos del tramo en estado objetivo | Salud del proyecto evaluada, riesgos revisados | Review Record |
+| Iteration Evaluation Criteria Review | Cierre de la iteración | Reviewer | Criterios de salida de la iteración declarados | Criterios verificados uno a uno | Review Record |
+| Iteration Acceptance Review | Cierre de la iteración | Reviewer, ManagementReviewer | Entregables de la iteración producidos | Entregables aceptados formalmente | Review Record |
+| Project Acceptance Review | Cierre del proyecto — hito PR | ManagementReviewer, stakeholder STK-001 | Release Notes y Test Evaluation Summary final | Proyecto aceptado | Release Notes, Review Record |
+
+```plantuml
+@startuml PortalReviewFrameworkLCO
+title Marco de revisiones del Portal - actividad disparadora, criterio de entrada y criterio de salida
+skinparam shadowing false
+
+|#LightBlue|Actividad del proceso|
+start
+:Una etapa del proceso produce un artefacto;
+|#LightYellow|ReviewCoordinator|
+if (Que actividad lo dispara?) then (Cierre de fase)
+  :Hito de ciclo de vida LCO / LCA / IOC / PR\n(en LCO: Project Approval Review y\nProject Planning Review DENTRO del hito);
+elseif (Planificacion de la iteracion)
+  :Iteration Plan Review;
+elseif (Cierre de la iteracion)
+  :Iteration Evaluation Criteria Review\nmas Iteration Acceptance Review;
+else (Ejecucion de la iteracion)
+  :PRA Review de salud del proyecto;
+endif
+:Verificar criterio de entrada en este orden:\nartefacto en estado objetivo, revisores asignados,\nagenda y criterios distribuidos 48 h antes;
+if (Criterio de entrada cumplido?) then (si)
+  |#LightGreen|Reviewer / BusinessReviewer / ManagementReviewer|
+  :Evaluar contra los criterios;\nregistrar hallazgos con criterio y severidad;
+  |#LightYellow|ReviewCoordinator|
+  :Consolidar los hallazgos de las tres lentes;\nasignar propietario, severidad y plazo;
+  :Emitir el Review Record firmado y archivarlo;
+else (no)
+  :Devolver el artefacto a su autor;\nla revision no se celebra;
+endif
+stop
+@enduml
+```
+
+#### Calendario de revisiones
+
+```plantuml
+@startuml PortalReviewCalendarInception
+title Calendario de revisiones - Inception It-1 y su continuacion hasta la puerta LCO
+skinparam shadowing false
+skinparam activityDiamondBackgroundColor #FFF2CC
+
+|#LightBlue|Inception It-1 (esta iteracion)|
+start
+:Etapas del proceso de Inception ejecutadas\n(Development Case, requisitos, plan, SAD, CI, contratos);
+|#LightYellow|ReviewCoordinator|
+:REV-01 Revision del hito LCO - evento unico\nProject Approval Review + Project Planning Review\nDENTRO del hito, nunca como eventos aparte;
+note right
+  Participantes: Reviewer (tecnica), BusinessReviewer
+  (negocio), ManagementReviewer (autoridad de sancion).
+  Criterio de entrada: 9 artefactos en estado objetivo,
+  agenda y criterios distribuidos.
+end note
+:Consolidar hallazgos de las tres lentes en un solo ledger;
+:Emitir el Review Record del hito - este documento;
+
+|#LightGreen|Stakeholder STK-001|
+:Confirmar alcance y objetivos - CONFIRMED;
+:Sancionar el avance - REFUSED;
+
+|#LightYellow|ReviewCoordinator|
+if (Puerta LCO sancionada?) then (no)
+  |#LightBlue|Inception It-2|
+  :Trabajo de correccion: cinco condiciones de cierre\n(ver Resolutions and Actions);
+  :REV-02 Re-evaluacion de los artefactos corregidos;
+  |#LightYellow|ReviewCoordinator|
+  :REV-01 Revision del hito LCO - segunda convocatoria;
+  |#LightGreen|Stakeholder STK-001|
+  :Confirmar y sancionar;
+  |#LightYellow|ReviewCoordinator|
+  if (Sancionada?) then (si)
+    :LCO cerrado - Elaboration habilitada;
+  else (no)
+    :Nueva iteracion de Inception (CON-032);
+  endif
+else (si)
+  :LCO cerrado - Elaboration habilitada;
+endif
+
+|#LightBlue|Elaboration (por iteracion)|
+:REV-03 Iteration Plan Review al cerrar la planificacion;
+:REV-04 PRA Review durante la ejecucion;
+:REV-05 Iteration Evaluation Criteria Review al cerrar;
+:REV-06 Iteration Acceptance Review de los entregables;
+|#LightYellow|ReviewCoordinator|
+:REV-07 Revision del hito LCA al salir de la fase;
+stop
+@enduml
+```
+
+#### Artefactos elegibles para esta revisión y cobertura efectiva
+
+| Artefacto | Estado en la puerta | Revisado por |
+|---|---|---|
+| Development Case | Producido, borrador | Reviewer, BusinessReviewer, ManagementReviewer |
+| Vision | Producido, borrador | Reviewer, BusinessReviewer, ManagementReviewer |
+| Use-Case Model | Producido, borrador | Reviewer, BusinessReviewer, ManagementReviewer |
+| Supplementary Specification | Producido, borrador | Reviewer, BusinessReviewer, ManagementReviewer |
+| Risk List | Producido, borrador | Reviewer, BusinessReviewer, ManagementReviewer |
+| Iteration Plan | Producido, borrador | Reviewer, ManagementReviewer |
+| Software Architecture Document | Producido, borrador | Reviewer, ManagementReviewer |
+| Test Evaluation Summary | Producido, borrador | Reviewer, ManagementReviewer |
+| Review Record | Producido en esta revisión | Consolidación de las tres lentes |
+| Change Request | No producido | No revisable — `Iteration Plan#F1` (técnica) |
+| Iteration Assessment | Plantilla por diseño | Se escribe tras esta revisión |
+
+Los contratos de repositorio `docs/CONTRIBUTING.md`, `docs/BRANCHING_STRATEGY.md` y
+`docs/DEPLOYMENT_STRATEGY.md` son documentos del repositorio y no artefactos del proyecto: se
+verificó su presencia, no se juzgó su contenido.
+
+Criterio de entrada de esta revisión: cumplido en 9 de los 10 artefactos planificados. La revisión
+se convocó igualmente porque la ausencia del décimo es en sí misma materia de la puerta — su
+criterio de salida 6 lo exige — y no un artefacto en estado no objetivo que debiera devolverse
+a su autor.
+
 ## Findings
 ### Reviewer lens
 <!-- review: Inception I1 -->
