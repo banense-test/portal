@@ -423,3 +423,19 @@ title Correction form (pantalla derivada 4) — campos y acciones sancionados, v
 @endsalt
 ```
 
+## Traceability
+| Elemento | Traces From | Link Type | Traces To |
+|---|---|---|---|
+| ACL-001 HomeView | UC-001, UC-006 | Realizes | — |
+| ACL-002 ClockingWidgetController | UC-001 | Realizes | — |
+| ACL-003 ClockPageScript | UC-001 (FR-013, AC-005) | Realizes | — |
+| ACL-004 ClockingHistoryView | UC-002 | Realizes | — |
+| ACL-005 NewsListView | UC-006 | Realizes | — |
+| ACL-006 NewsAdminController | UC-007, UC-008, UC-009, UC-010 | Realizes | — |
+| ACL-007 DirectoryView | UC-011 | Realizes | — |
+| ACL-008 CategoryAssignController | UC-012 | Realizes | — |
+| ACL-009 ClockingReportController | UC-003, UC-004 | Realizes | — |
+| ACL-010 CorrectionFormView | UC-005 | Realizes | — |
+| ACL-011 OfflineNoticeView | UC-006, UC-011 (estado de pérdida de red, FR-013) | Realizes | — |
+
+Custodia de las cuatro pantallas derivadas: las tres pantallas derivadas que la tabla cubre (News sin conexión y Directory sin conexión en ACL-011, foco de corrección en ACL-010) y el estado de fichaje en cola (realizado por ACL-003 y ACL-002) quedan sancionadas por el stakeholder tal como están modeladas — decisión registrada en la sección Boundary Classes and Navigation Map y en Patrones de UI de este mismo artefacto. Las aristas de consumo REST y la composición de la capa de presentación sobre los subsistemas COMP-002..COMP-007 del Software Architecture Document viven en el diagrama de la sección Design Packages and Classes; esta tabla registra la realización de casos de uso.
