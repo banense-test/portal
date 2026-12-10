@@ -157,7 +157,7 @@ end note
 
 Reglas que el núcleo impone en el servidor (nunca convenciones de pantalla): la marca del cliente con idempotencia y el par único por empleado y día (FR-013, CON-007) y el original conservado, con valor anterior y motivo, en COMP-002 (CON-008); la invariante CON-009 y el no-borrado de FR-009 en COMP-003; la lista cerrada de categorías y la tabla de dos columnas (CON-010, CON-012) en COMP-007; los huecos en guión sin valor inventado (CON-011, CON-013) y la pureza de solo lectura (CON-001) en COMP-004. El alcance de la auditoría es la lista cerrada del stakeholder en NFR-003: destacar y quitar el destacado NO se auditan — decisión del stakeholder registrada en la revisión LCO. Los ocho contratos V3 del System Analyst (2026-12-10) quedan asignados por el diagrama y por las notas del diagrama: COMP-002 cubre la fila por día natural (CON-007) y la fila incompleta con ClockOut y HoursWorked vacíos (CON-005) de UC-004, el original conservado con valor anterior y motivo y el inserto de ambos extremos en una operación de UC-005, y el POST con marca del cliente e idempotencia de UC-001; COMP-004 cubre los guiones y la búsqueda con valor exacto de extensión de UC-011. El inserto en el borde del día sin cruzar la medianoche es la regla CON-007 aplicada a la ventana de la operación de UC-005: el par creado pertenece a un único día natural (una sola fila del CSV, CON-006).
 ## Process View
-Uso en la Vista de Proceso: un único proceso de ejecución .NET 10 sirve el portal — no hay procesos concurrentes entre subsistemas, solo solicitudes concurrentes del mismo pool de navegadores (pico en los cambios de jornada, 200 empleados). No hay trabajos programados ni actores de tiempo en el alcance: la exportación CSV es bajo demanda de RRHH (CON-006). La única ejecución de fondo declarada es puramente de cliente: el script del reintento del fichaje (FR-013) — un POST con estado en localStorage, sin framework de cliente ni service worker (CON-018); nada que reconciliar del lado servidor. Los invariantes concurrentes se imponen en el núcleo con transacciones y unicidad: la clave de idempotencia es única (FR-013), la invariante de destacada se impone en la transacción (CON-009), el rastro de auditoría se escribe en la misma transacción de la operación según la lista cerrada de NFR-003.
+Uso en la Vista de Proceso: un único proceso de ejecución .NET 10 sirve el portal — no hay procesos concurrentes entre subsistemas, solo solicitudes concurrentes del mismo pool de navegadores (pico en los cambios de jornada, 200 empleados). No hay trabajos programados ni actores de tiempo en el alcance: la exportación CSV es bajo demanda de RRHH (CON-006). La única ejecución de fondo declarada es puramente de cliente: el script del reintento del fichaje (FR-013) — un POST con estado en localStorage, sin framework de cliente ni service worker (CON-018); nada que reconciliar del lado servidor. Los invariantes concurrentes se impone en el núcleo con transacciones y unicidad: la clave de idempotencia es única (FR-013), la invariante de destacada se impone en la transacción (CON-009), el rastro de auditoría se escribe en la misma transacción de la operación según la lista cerrada de NFR-003.
 
 ```plantuml
 @startuml Portal_SAD_UC001_Sequence
@@ -259,13 +259,67 @@ end note
 
 note over C7
   La columna WorkerCategory y el FullName que la exportación
-  UC-004 compone la trae COMP-002 por el DependsOn COMP-002 → COMP-007;
+  UC-004 compone los trae COMP-002 por el DependsOn COMP-002 → COMP-007;
   sin categoría, el campo va vacío (CON-011).
 end note
 @enduml
 ```
 
 La validez del par se impone en el servidor antes de escribir: el inserto en el borde del día sin cruzar la medianoche es la regla CON-007 aplicada a la ventana de la operación, y la inserción de ambos extremos del par en una operación produce un único par con un único día natural — una sola fila del CSV. La transacción única cubre dato y rastro: si la operación cae, el rastro no queda huérfano y si el rastro cae, la operación no queda sin él (invariante de ADR-003).
+
+```plantuml
+@startuml Portal_SAD_UC011_Sequence
+title UC-011 Buscar empleados en el directorio (FR-011) — composición, huecos en blanco (R001), categoría
+skinparam shadowing false
+actor "Empleado / Personal de RRHH (CON-026)" as USR
+participant "DirectoryView\nACL-007" as UI
+participant "COMP-004\nLectura de Directorio" as C4
+participant "COMP-005\nIntegración de Identidad\n(LDAP y contexto)" as C5
+participant "COMP-007\nCategoría del Trabajador" as C7
+participant "Active Directory (LDAP)\n<<externo>>\nsin modificar (CON-001)" as AD
+
+USR -> UI : busca por nombre, departamento u oficina\n— o extensión con valor exacto (V3, E1)
+UI -> C4 : GET búsqueda { filtros }
+activate C4
+C4 -> C5 : identidad autenticada (CON-020)
+C5 --> C4 : identidad de la sesión
+
+C4 -> C5 : consulta los seis atributos de solo lectura (CON-012)
+activate C5
+C5 -> AD : LDAP — bind con la cuenta de enlace (CON-027)
+AD --> C5 : seis atributos + sAMAccountName (CON-004)
+deactivate C5
+
+alt atributo vacío en AD (superficie de R001)
+  C5 --> C4 : atributo vacío
+  C4 --> UI : hueco mostrado como guión, sin valor inventado (CON-011, CON-013)
+else atributo relleno
+  C5 --> C4 : atributo relleno
+  C4 --> UI : atributo mostrado tal cual
+end
+
+C4 -> C7 : categoría del trabajador (el portal la posee — CON-012)
+C7 --> C4 : valor o sin categoría
+C4 --> UI : composición por tarjeta: seis campos de AD + columna WorkerCategory
+deactivate C4
+
+note over C4
+  Búsqueda < 10 s (AC-003): la composición es una lectura
+  LDAP + una lectura local de la tabla de dos columnas.
+  Superficie SOLO LECTURA: el portal nunca escribe en AD
+  (CON-001) — la única escritura sobre una persona es
+  la categoría (UC-012, COMP-007).
+end note
+
+note over AD
+  Los sustitutos LDAP de CON-027 se sitúan tras ILDAP
+  («Lectura LDAP del directorio»); los valores reales los
+  pone Infraestructura en el despliegue.
+end note
+@enduml
+```
+
+La composición del directorio valida la Vista Lógica (COMP-004 consume ILDAP y COMP-007 por interfaz) y la superficie de R001 queda donde la encierra la vista: en la lectura LDAP de COMP-005, cuya interfaz permite probar contra el sustituto de CON-027 con las entradas vacías declaradas — la conducta del sistema con el hueco (guión, CON-011) es la que el diagrama fija y el Test Designer la verifica con la red real y el sustituto.
 ## Deployment View
 ```plantuml
 @startuml Portal_SAD_Deploy_Candidate
