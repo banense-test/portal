@@ -43,14 +43,17 @@ jobs:
       - name: Sincronizar Portal.sln con el árbol src/ + tests/
         run: |
           mapfile -t projs < <(find src tests -name '*.csproj' | sort)
-          existing="$(dotnet sln Portal.sln list | tr '\\' '/' | sort -u)"
+          existing="$(dotnet sln Portal.sln list | sed -e 's#\\#/#g' | sort -u)"
+          nuevos=()
           for proj in "${projs[@]}"; do
-            # Idempotente: se salta el proyecto ya en la solución por RUTA o por NOMBRE
-            # (un mismo nombre de archivo dentro de una carpeta de solución no se añade dos veces).
-            grep -qx "$proj" <<<"$existing" && continue
-            grep -q "$(basename "$proj")" <<<"$existing" && continue
-            dotnet sln Portal.sln add "$proj"
+            # Matching EXACTO de ruta (los ya presentes no se tocan).
+            grep -Fxq "$proj" <<<"$existing" || nuevos+=("$proj")
           done
+          # UNA sola invocación: add separados por proyecto pueden duplicar la
+          # carpeta de solución en el fichero y romper la siguiente sincronización.
+          if [ ${#nuevos[@]} -gt 0 ]; then
+            dotnet sln Portal.sln add "${nuevos[@]}"
+          fi
       - name: Compilar
         run: dotnet build Portal.sln -c Release
 
@@ -82,11 +85,13 @@ jobs:
       - name: Sincronizar Portal.sln con el árbol src/ + tests/
         run: |
           mapfile -t projs < <(find src tests -name '*.csproj' | sort)
-          existing="$(dotnet sln Portal.sln list | tr '\\' '/' | sort -u)"
+          existing="$(dotnet sln Portal.sln list | sed -e 's#\\#/#g' | sort -u)"
+          nuevos=()
           for proj in "${projs[@]}"; do
-            grep -qx "$proj" <<<"$existing" && continue
-            grep -q "$(basename "$proj")" <<<"$existing" && continue
-            dotnet sln Portal.sln add "$proj"
+            grep -Fxq "$proj" <<<"$existing" || nuevos+=("$proj")
           done
+          if [ ${#nuevos[@]} -gt 0 ]; then
+            dotnet sln Portal.sln add "${nuevos[@]}"
+          fi
       - name: Ejecutar tests
         run: dotnet test Portal.sln -c Release
