@@ -867,7 +867,10 @@ top to bottom direction
 package "Portal.Directorio — COMP-004 (ADR-001, solo lectura CON-001)" #FFF2CC {
   class "CLS-008 DirectorioController\n<<controller>>" as CLS008 {
     - _identidad : IContextoIdentidad (INT-001)
+    - _servicio : IDirectorioService
     + Buscar(FiltrosDirectorio filtros) : ActionResult<TarjetaDirectorio[]>
+    + AsignarCategoria(string sAMAccountName, WorkerCategoryKind? categoria) : ActionResult
+    + GetCategorias(string[] sAMAccountNames) : ActionResult<IReadOnlyDictionary<string, WorkerCategoryKind?>>
   }
   class "CLS-007 DirectorioService\n<<service>>" as CLS007 {
     - _ldap : ILecturaLdapDirectorio (INT-002)
@@ -894,10 +897,21 @@ package "Portal.Categorias — COMP-007" #E1D5E7 {
   }
 }
 
+CLS008 --> CLS007 : composición de la búsqueda (GET /api/directory)
+CLS008 ..> INT004 : AsignarCategoria y GetCategorias —\nendpoints PUT /api/worker-categories/{sam}\ny lectura de lote por la interfaz de COMP-007
+interface "INT-004 IServicioCategorias\n(COMP-007)" as INT004
 CLS007 ..> INT002 : lectura de AD (CON-001, CON-012)
-CLS007 ..> INT004 : columna WorkerCategory (CON-011)
-CLS008 --> CLS007
+interface "INT-002 ILecturaLdapDirectorio\n(COMP-005)" as INT002
 CLS009 ..> INT003 : rastro de la asignación (NFR-003) — la ÚNICA escritura sobre una persona (CON-012)
+interface "INT-003 IEntradaRastro\n(COMP-006)" as INT003
+
+note bottom of CLS008
+  Directorio de lectura (Buscar) + el endpoint de ASIGNACIÓN
+  (INT-006, PUT /api/worker-categories/{sam}) cuya pantalla vive
+  aquí (CON-030) y cuya escritura recae DELEGADA en INT-004:
+  CLS-008 no persiste ni audita — CLS-009 es el Information Expert
+  de la única escritura del portal sobre una persona.
+end note
 
 note bottom of CLS009
   Information Expert de la única escritura del portal sobre una persona:
