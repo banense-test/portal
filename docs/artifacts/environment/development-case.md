@@ -1,11 +1,14 @@
+# Development Case — Portal (override delta sobre el DC base IARI)
+
 ## Document Control
 | Campo | Valor |
 |---|---|
-| Fase | Elaboration |
-| Iteración | 1 (Ciclo 1) |
-| Estado | Vigente — refinación de la línea base de Inception: hallazgo `Development Case#F2` aplicado (Glosario sobre condición §5.2, sin atribución a CON-033), disparadores de opcionales re-evaluados en Elaboration It-1 (0 de 6 disparados), referencia de la política de versiones añadida |
-| Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
+| Fase | Inception, iteración 4 (Ciclo 1) |
+| Estado | Borrador — refine en curso (hallazgo `Development Case#F2` aplicado, disparadores re-evaluados en Elaboration It-1) |
+| Hito objetivo | Lifecycle Objectives (LCO) |
+
 ## Tailoring Overview
+
 Decisiones registradas sobre el DC base IARI (el catálogo de 26 roles, los 16 CORE y la matriz canónica no se redefinen aquí — rigen tal cual; este documento declara solo deltas, conforme a la regla de override §8.0):
 
 - **Proceso NO dirigido por proceso de negocio (DC §4, veredicto registrado por `record_dc_classification`).** El alcance declarado presenta los procesos de la empresa como hechos estables ya automatizados en su lógica (Excel, correo, PDF) que el portal sustituye uno a uno; los requisitos llegan ya formulados como UC de sistema (UC01 Fichar, UC02 Noticias, UC03 Directorio) con sus flujos y sus reglas en las restricciones. No hay decisión de negocio que tomar para el portal: las tres áreas son un mapeo directo. El rediseño de procesos está fuera de alcance y el Business Modeling no participa. *Business Modeling es el único descubrimiento cuyo vacío no se puede llenar con la matriz canónica de otra disciplina, y por eso el Development Case lo registra explícitamente aquí; Discovery no se registra porque no le corresponde declararlo a este proyecto — su rol no trabaja aquí y su declaración no es un delta de este Development Case.*
@@ -50,7 +53,7 @@ end note
 :Integrator - build de arquitectura (CON-022);
 :Software Architect - puerta de linea base;
 |#FFF9C4|Test (Medium)|
-:Test Manager - mision de evaluacion (sin Plan de Pruebas - disparador no disparado);
+:Test Manager - mision de evaluacion (sin Plan de Pruebas - disparador not disparado);
 :Test Designer - casos de los UC volatiles: flujos A1..A3 de UC-001, CON-006, CON-008, R001;
 :Tester - ejecucion de prueba de arquitectura: navegadores reales y red realmente cortada (R003, CON-025);
 :Test Analyst - ideas de prueba y cobertura;
@@ -68,20 +71,18 @@ stop
 @enduml
 ```
 
-- **Colaboración mandatoria de experto por disciplina (REGLA DE ESTA FASE):** la salida de Elaboration exige una sección de adaptación por disciplina activa — ver la nueva sección Guidelines and Procedures. Los expertos por disciplina declaran sus propias convenciones; el Process Engineer las integra en el Development Case y sus fuentes de regla (docs/CONTRIBUTING.md, Especificación de Lint) sin duplicarlas; nada de esto se defiere a Construction.
-- **Disparadores re-evaluados en Elaboration It-1 — el registro se re-plantea en cada iteración (la puerta sustituye el conjunto de Inception):** cero CRs abiertas en el tracker en esta convocatoria; Prueba de Concepto Arquitectónica SIN DISPARO (condición de fase cumple, condición de riesgo no — ver Disparadores); Modelo de Despliegue SIN DISPARO (análisis completo en la Vista de Despliegue del SAD). Ninguna re-definición de rol (los 26 son ley) y ninguna re-asignación de propiedad CORE.
+- **Colaboración mandatoria de experto por disciplina (REGLA DE ESTA FASE):** la salida de Elaboration exige una sección de adaptación por disciplina activa — ver la sección Guidelines and Procedures. Los expertos por disciplina declaran sus propias convenciones; el Process Engineer las integra en el Development Case y sus fuentes de regla (docs/CONTRIBUTING.md, Especificación de Lint) sin duplicarlas; nada de esto se defiere a Construction.
+- **Disparadores re-evaluados en Elaboration It-1 — el registro se re-plantea en cada iteración:** cero CRs abiertas en el tracker en esta convocatoria; PoC y Modelo de Despliegue SIN DISPARO (condición de fase cumple, condición de riesgo/topología no — ver Disparadores). Ninguna re-definición de rol (los 26 son ley) y ninguna re-asignación de propiedad CORE.
 - **Colas humanas y estimaciones (R005/CON-032/CON-023, sin cambios):** ninguna tarea planificable de Elaboration dependerá de la cola de validación humana de CON-027 (Infraestructura con RRHH, fuera del plan, antes del cierre de la fase); si la cola retrasa el hito, el remedio es otra iteración (CON-032).
-- **Alineación por disciplina para el cierre de fase — criterios de salida (los verifica el Review Record, no este documento):** cobertura de especificación del 80% alcanzada en el Use-Case Model; el SAD pasa de candidato a línea base; el Test Evaluation Summary pasa a ejecución real de arquitectura con productos de prueba reales (Chrome y Edge reales, red realmente cortada, CON-025) — R003 queda EVITADO o se reclasifica con evidencia; ningún UC sin realizar el flujo que define; la integración de expertos de disciplina, arriba.
+- **Alineación por disciplina para el cierre de fase — criterios de salida (los verifica el Review Record, no este documento):** cobertura de especificación del 80% alcanzada en el Use-Case Model; el SAD pasa de candidato a línea base; el Test Evaluation Summary pasa a ejecución real de arquitectura con productos de prueba reales (Chrome y Edge reales, red realmente cortada, CON-025) — R003 queda EVITADO o se reclasifica con evidencia; ningún UC sin realizar el flujo que define; integración de expertos de disciplina arriba.
 
 ## Disciplines and Intensity
-
 - **Intensidades: por matriz canónica.** Este proyecto no registra ninguna desviación por disciplina ni por fase.
 - **Disciplinas inactivas:**
-  - *Business Modeling:* INACTIVA — proceso no dirigido por proceso de negocio (veredicto §4 registrado; ver Tailoring Overview). Cuando la matriz canónica pida "High" en Inception y Elaboration y "Low" en Construction, el trabajo de esa disciplina no lo ejecuta nadie: su rol (BusinessProcessAnalyst) no participa en ninguna fase; el Glosario que sus etapas producían quedó excluido por CON-033 y los elementos de negocio que sus entregables trazaban llegan ya etiquetados en el Work Order.
+  - *Business Modeling:* INACTIVA — proceso no dirigido por proceso de negocio (veredicto §4 registrado; ver Tailoring Overview). Cuando la matriz canónica pida "High" en Inception y Elaboration y "Low" en Construction, el trabajo de esa disciplina no lo ejecuta nadie: su rol (BusinessProcessAnalyst) no participa en ninguna fase; el Glosario que sus etapas producían quedó excluido en las re-evaluaciones de disparadores por la propia condición §5.2 (el dominio no usa vocabulario especializado — ver Disparadores) y los elementos de negocio que sus entregables trazaban llegan ya etiquetados en el Work Order.
   - *Discovery:* sin declaración — el proyecto no se construye sobre un sistema existente (regla del DC base).
 
 ## Artifacts and Templates
-
 La matriz de artefactos es la del DC base IARI — los 16 CORE fijan propiedad de forma invariable y las plantillas son las del DC base; el Development Case no las reenumera, no las reasigna y no lista la matriz completa. Deltas de alcance de este proyecto:
 
 - **Opcionales: 0 de 6 disparan** — sección Disparadores.
@@ -93,100 +94,116 @@ La matriz de artefactos es la del DC base IARI — los 16 CORE fijan propiedad d
 - La sección Document Control del Development Case se mantiene por `upsert_artifact(section: "Document Control")` en cada iteración — una única cabecera, editada en el sitio.
 
 ## Optional Artifact Triggers
-
-Disparadores evaluados: **0 de 6 disparados**. Glosario, Prueba de Concepto Arquitectónica, Modelo de Datos, Modelo de Despliegue, Prototipo de Interfaz de Usuario, Plan de Pruebas. Condiciones y veredictos contra los hechos del proyecto (`record_optional_artifact_triggers` los registra; el generador de opcionales consume el registro):
+Disparadores evaluados en Elaboration It-1 en su umbral §5.2 real: **0 de 6 disparados** (re-evaluación completa en cada iteración; el registro sustituye al de Inception). Condición de fase de la Prueba de Concepto Arquitectónica y del Modelo de Despliegue ya alcanzada (fase corriente es Elaboration); se audita en su segunda mitad de condición y NO salta. Cero CRs abiertas en el tracker (medido esta convocatoria): ningún re-disparo introducido por cambio de alcance.
 
 ```plantuml
-@startuml
-title Disparadores de opcionales del Portal - cada veredicto contra la condición DC §5.2
+@startuml PortalDC_Triggers
+title Disparadores de opcionales del Portal - evaluados en Elaboration It-1
 skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
 
 class "Glosario" as G <<Opcional>>
-G : SIN DISPARO
-G : condición: dominio con vocabulario especializado
-G : que exige definiciones validadas por el stakeholder
-G : los tres procesos son comunes (fichar, noticias,
-G : directorio); CON-033 gobierna la prosa y prohíbe
-G : un Glosario de términos técnicos
-G : una condición excluida por regla declarada
-G : no dispara en ninguna fase
+G : SIN DISPARO (permanente)
+G : condicion §5.2 no cumple: el dominio
+G : no usa vocabulario especializado que
+G : exija definiciones validadas por el
+G : stakeholder - fichar, noticia y directorio
+G : se nombran con terminos de uso comun y
+G : los terminos tecnicos llegan ya definidos
+G : en el Work Order (CON-004, CON-006, CON-010,
+G : CON-020); ninguna regla declarada altera
+G : esta evaluacion
 
 class "Prueba de Concepto Arquitectónica" as POC <<Opcional>>
-POC : SIN DISPARO AHORA
-POC : condición: fase Elaboration + un riesgo técnico
-POC : que exige validación empírica (por la Lista de Riesgos)
-POC : Inception no cumple la fase; re-evaluar en Elaboration
-POC : deciden R001 (integración LDAP) y los que el equipo
-POC : levante (R003 en adelante, CON-032), según fije el SAD
+POC : SIN DISPARO (fase cumple, riesgo no)
+POC : fase: SI (Elaboration en curso)
+POC : ¿riesgo tecnico que exija validacion
+POC : empirica por prototipo? NO - R001 y R003
+POC : llevan su validacion empirica a la
+POC : arquitectura executable y a la ejecucion
+POC : de prueba de esta misma fase: R001 contra
+POC : el sustituto LDAP con entradas vacias
+POC : declaradas (CON-027); R003 con navegadores
+POC : reales y red realmente cortada (CON-025)
+POC : - el mecanismo de FR-013 llega fijado
+POC : por ADR-007, no abierto a decision
 
 class "Modelo de Datos" as DM <<Opcional>>
-DM : SIN DISPARO
-DM : condición: sistema centrado en datos, más de
-DM : 10 entidades, o migración en alcance
-DM : datos propios en PostgreSQL 18 (CON-019):
-DM : cuatro familias - fichajes y correcciones,
-DM : noticias, categoría del trabajador,
-DM : rastro de auditoría (NFR-003)
-DM : una casa por familia (CON-012): los seis campos
-DM : del directorio son de AD, no del portal
-DM : entidades que las familias declaran: Fichaje
-DM : (CON-007), Corrección con valor anterior
-DM : y motivo (CON-008), Auditoría (NFR-003),
-DM : Noticia (FR-006..FR-010), Vínculo de Categoría
-DM : (CON-012): cinco, bajo el umbral de diez
-DM : sin migración (CON-029)
-DM : los datos viven en el Design Model (línea base DC)
+DM : SIN DISPARO (permanente)
+DM : condicion: sistema centrado en datos,
+DM : mas de 10 entidades o migracion en alcance
+DM : cinco entidades en cuatro familias
+DM : (TBL-001..TBL-005, Vista de Datos del
+DM : SAD), bajo el umbral de diez; cero
+DM : migracion (CON-029); el dato vive con
+DM : el Design Model (linea base DC)
 
 class "Modelo de Despliegue" as DEMO <<Opcional>>
-DEMO : SIN DISPARO AHORA
-DEMO : condición: Elaboration + topología distribuida
-DEMO : o multinodo, o despliegue no trivial
-DEMO : Inception no cumple la fase; el despliegue es una
-DEMO : sección del SAD: dos nodos del parque interno ya
-DEMO : operado por Infraestructura (portal .NET, base de
-DEMO : datos PostgreSQL), identidad (Keycloak + AD) fuera
-DEMO : del proyecto (CON-020, CON-021); despliega
-DEMO : Infraestructura, la CI nunca despliega (CON-022);
-DEMO : re-evaluar en Elaboration
+DEMO : SIN DISPARO (fase cumple, topologia no)
+DEMO : fase: SI (Elaboration en curso)
+DEMO : topologia distribuida/multinodo o
+DEMO : despliegue multi-entorno no trivial: NO -
+DEMO : un artefacto desplegable unico (ADR-001)
+DEMO : sobre dos hosts gestionados (nodo portal
+DEMO : y nodo de datos, ADR-005) mas un nodo de
+DEMO : identidad externo al proyecto (CON-020,
+DEMO : CON-021); el mapeo completo vive en la
+DEMO : Vista de Despliegue del SAD
 
 class "Prototipo de Interfaz de Usuario" as UIP <<Opcional>>
 UIP : SIN DISPARO
-UIP : condición: UX crítica o UI que exige validación
-UIP : del stakeholder antes de implementar
-UIP : CON-030: el diseño del HTML de entrada es la
-UIP : autoridad visual obligatoria que hay que
-UIP : implementar; no hay decisión de UI para llevar
-UIP : a validación
+UIP : condicion: UX critica o UI que exija
+UIP : validacion de stakeholder antes de
+UIP : implementar. NO - CON-030 fija la capa
+UIP : visual con el diseno a medida ya
+UIP : entregado en el repo (docs/inputs/
+UIP : employee-portal-design.html); las cuatro
+UIP : pantallas derivadas ya fueron sancionadas
+UIP : por el stakeholder (Elaboration It-1)
 
 class "Plan de Pruebas" as TP <<Opcional>>
-TP : SIN DISPARO
-TP : condición: entrega formal, auditoría regulatoria
-TP : o reporte contractual de pruebas
-TP : NFR-003: auditoría como dato escrito y leído en
-TP : base de datos, sin pantalla ni régimen externo
-TP : de cumplimiento; el alcance de pruebas lo fija
-TP : el plan de cada iteración
+TP : SIN DISPARO (permanente)
+TP : condicion: entrega formal, auditoria
+TP : regulatoria o reporte contractual. NO -
+TP : sin entrega formal ni regimen externo de
+TP : cumplimiento (NFR-003: rastro leido
+TP : directamente de la base, sin pantalla;
+TP : CON-031: backup ya cubierto por la
+TP : practica de STK-003); el alcance de prueba
+TP : lo fija el Iteration Plan de cada iteracion
 
-note bottom of DM
-  Recuento implícito en lo declarado: la lista cerrada de
-  categorías (CON-010), una casa por familia (CON-012)
-  y ausencia de migración (CON-029) no lo acercan al umbral.
+note bottom of POC
+  El banco de ensayo que la condicion PoC
+  pediria: la ejecucion de prueba de Elaboration
+  (Tester) sobre la arquitectura executable
+  (Implementer) ya lo porta - productos declarados
+  de esta fase con evidencia medible, sin prototipo
+  paralelo que no compite con ninguna decision.
 end note
 @enduml
 ```
 
 ## Roles and Ownership
-
 - **Roster: el del DC base IARI — 26 roles, sin redefinición. Ownership primario: el de la lista de permitidos del servicio — fijo e inalterable.** Este proyecto no añade ni fusiona roles; contribuciones por proyecto: ninguna adicional a las del DC base.
 - **Inactivos:** BusinessProcessAnalyst (proceso no dirigido por proceso de negocio, veredicto §4 registrada vía `record_dc_classification`); CapsuleDesigner (sistema no en tiempo real, veredicto §10 registrada).
 - **Sin declaración:** el rol de Discovery (el proyecto no se construye sobre un sistema existente; la regla del DC base es la regla sin delta).
 
 ## Guidelines and Procedures
-
+- **[Elaboration It-1] Integración mandatoria de expertos por disciplina:** la salida de Elaboration exige una sección de adaptación por disciplina activa. Los expertos por disciplina declaran sus convenciones; el Process Engineer las integra en este documento y en `docs/CONTRIBUTING.md` sin duplicar la regla: la guía vive por ruta en la sección que nombra su fuente. Nada se difiere a Construction.
+  - *Requirements* (System Analyst, Requirements Specifier, UI Designer del storyboard): convenciones UC (formato de nombre, marcadores de alcance, diagrama por especificación, cobertura 80%), NFR umbral solo declarado
+  - *Analysis & Design* (Software Architect, Designer, UI Designer): convenciones SAD (vistas 4+1, ADR numerados, partición por eje de cambio, trazabilidad COMP→UC/NFR)
+  - *Design Model* (Designer, Database Designer, UI Designer): clases de frontera/control/entidad, navegación, esquema physical inline
+  - *Business Modeling* (System Analyst): regla de no-inventar BUC — los elementos de negocio llegan etiquetados del Work Order
+  - *Test* (Test Manager, Test Designer, Tester, Test Analyst): convenciones TC, diseño primero en UC volátil (Volatilidad High), ejecución contra sustitutos y navegadores reales (CON-027, CON-025)
+  - *Deployment* (Deployment Manager): topología solo en la Vista de Despliegue del SAD, Modelo de Despliegue solo si dispara
+  - *Configuration & Change Management* (Configuration Manager, Change Control Manager): ramas sobre `docs/BRANCHING_STRATEGY.md`, régimen `cr:*` vivo
+  - *Implementation* (Implementer, Integrator): arquitectura executable contra sustitutos; la CI la posee el Integrator (CON-022) — este documento solo la referencia por ruta
 - **Referencias a la configuración de herramientas (por ruta y rol propietario; el Development Case nunca registra su existencia ni su estado):**
   - CI — `.github/workflows/` bajo propiedad del **Integrator** (CON-022) — la build y los tests corren en la CI alojada del proveedor SCM de este espacio; la CI nunca despliega y no guarda datos ni credenciales de producción: Infraestructura despliega.
 - **Medición:** ver Tailoring Overview.
-- **`docs/CONTRIBUTING.md`:** contiene las convenciones; el Development Case lo referencia y no duplica su contenido (Regla 4: el contenido lo integran los expertos de cada disciplina).
+- **`docs/CONTRIBUTING.md`:** contiene las convenciones; el Development Case lo referencia y no duplica su contenido (Regla 4).
 - **Restricción rectora del proyecto:** el alcance declarado es el techo — Prohibido añadir funciones fuera de lo declarado; los elementos derivados llevan marca `[DERIVED — de FR-NNN, pendiente de confirmación del stakeholder]` y una pregunta al stakeholder en el mismo turno; los mecanismos transversales (audit, auth, retry) viven en la Especificación Complementaria con `<<include>>` desde cada UC dependiente — nunca como UC; los marcadores se retiran solo con la respuesta del stakeholder.
-- **Registro del veredicto (no re-evaluar):** los dos veredictos (business-process-led = **no**, real-time-system = **no**) se registraron por `record_dc_classification` con su rationales (el §4 apuntando a UC de sistema con reglas en las restricciones y a las tres áreas de alcance como mapeo directo de procesos ya automatizados; el §10 a la ausencia de plazos duros — NFR-001 son objetivos; FR-013 reintento idempotente — y a la cola no transaccional): **una fuente de verdad — la Sección de Panorama de Personalización de este documento y el registro; los roles condicionados por disparador lo leen del registro** (herramienta `get_dc_classification`).
-- **Disparadores de opcionales (re-evaluar SIEMPRE en cada iteración):** el registro (`record_optional_artifact_triggers`) es la puerta de producción de opcionales — un upsert de opcional sin registro previo lo rechaza la puerta; un disparador puede saltar nuevo por un Petición de Cambio o una expansión de alcance: re-check cada vez, no confiar en el registro anterior. En Elaboration re-evalúan como mínimo: Prueba de Concepto Arquitectónica (fase + riesgo técnico en la Lista de Riesgos — R001 es el candidato natural), Modelo de Despliegue (fase + topología multicapa con Keycloak interno y AD ya operados) y el resto contra los hechos del proyecto en ese punto. Ningún disparador está cerrado para siempre salvo Glosario (excluido por CON-033 en el Veredicto 4 de la Regla 2 — ver Tailoring Overview).
+- **Registro del veredicto (no re-evaluar):** los dos veredictos (business-process-led = **no**, real-time-system = **no**) se registraron por `record_dc_classification` con sus rationales. **Una fuente de verdad:** la sección Panorama de Personalización de este documento y el registro; los roles condicionados por disparador lo leen del registro (los insumos de la fase ya los fijan).
+- **Disparadores de opcionales (re-evaluar SIEMPRE en cada iteración):** el registro (`record_optional_artifact_triggers`) es la puerta de producción de opcionales — un upsert de opcional sin registro previo la rechazará; un disparador puede saltar nuevo con una Petición de Cambio o una expansión de alcance: re-check cada vez, no confiar en el registro anterior. En Elaboration re-evalúan obligatoriamente: Prueba de Concepto Arquitectónica (condición de fase cumple aquí por primera vez, y su condición de riesgo no — ver Disparadores), Modelo de Despliegue (igual) y el resto contra los hechos del proyecto en ese punto. Glosario, Modelo de Datos y Plan de Pruebas quedan sin disparo en TODAS las fases (recuento declarado en Disparadores).
+- **Política de versiones (pins del stakeholder; registra `record_version_policy` y el SoftwareArchitect los ancla en el SAD):** .NET 10 (CON-016) y PostgreSQL 18 con el parche flotante y la mayor fijada (CON-19) — sin otros pins declarados; el parche de la mayor flotante es la política del propio pin. La política se formalizó en Inception; esta referencia la hace legible desde el Development Case (cero CRs abiertas, sin re-registro esta iteración).
