@@ -7,4 +7,10 @@
     <RootNamespace>Portal</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Raíz de composición del host único (ADR-001): solo aquí se registra el
+         mecanismo COMP-005 por sus interfaces INT-001/INT-002 (Implementation View del SAD). -->
+    <ProjectReference Include="..\Portal.Identidad\Portal.Identidad.csproj" />
+  </ItemGroup>
+
 </Project>
