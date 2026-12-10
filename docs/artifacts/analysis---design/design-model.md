@@ -578,8 +578,65 @@ end note
 **Lo que el diagrama no expresa:** CLS-004 no es una clase ejecutable: es el contrato del buffer de reintento que COMP-002 sirve al script de página (ACL-003) — la única variant «interrupción» del catálogo de ADR-007. Los servicios (CLS-002, CLS-003) y el repositorio (CLS-006) quedan registrados ante el host por inyección de dependencias — los puntos de prueba del Implementer (sustitutos de CON-027 tras INT-001/INT-002).
 
 ## Interface Contracts
+Contratos en cada límite de subsistema — la numeración INT-001..INT-007 que el SAD traspasó a este modelo (ADR-007: las formas las fija la arquitectura; los INT-NNN y endpoints finos, este modelo). Firma, precondiciones y postcondiciones. Ningún stub sin resolver: estos contratos son la especificación completa para el Implementer.
 
-Pendiente de elaborar por el Designer en esta iteración: numeración INT-NNN, contratos REST por subsistema con precondiciones y postcondiciones (traspasados del SAD por ADR-007).
+### INT-001 IContextoIdentidad — COMP-005 (CON-020, CON-026)
+
+| Operación | Firma | Precondiciones | Postcondiciones |
+|---|---|---|---|
+| ObtenerSesion | `SesionAutenticada ObtenerSesion()` | El middleware OIDC validó el token de la petición (CON-020) | Devuelve la identidad de la sesión; NUNCA consulta AD sincrónicamente en el camino del fichaje (camino corto de NFR-001) |
+| IsGrupoHR | `bool IsGrupoHR()` | Token validado, rol federado en claims (CON-026) | true solo si la pertenencia al grupo HR de AD viaja en claims; la guarda la evalúa el ApiController en cada escritura |
+| GetSAMAccountName | `string GetSAMAccountName()` | Sesión autenticada | Devuelve el sAMAccountName de la sesión — el EmployeeId de la exportación (CON-004) |
+
+### INT-002 ILecturaLdapDirectorio — COMP-005 (CON-001, CON-012, CON-027; superficie de R001)
+
+| Operación | Firma | Precondiciones | Postcondiciones |
+|---|---|---|---|
+| BuscarEmpleados | `TarjetaDirectorio[] BuscarEmpleados(FiltrosDirectorio filtros)` | Host LDAP, cuenta de enlace y base DN en configuración (CON-027); filtros solo con los campos declarados de FR-011 | Solo lectura (CON-001): devuelve entradas de AD con huecos tal cual (puesto/extensión vacíos posibles — R001); el bind fallido NO inventa valores: propaga el fallo |
+| GetFullName | `string GetFullName(string sAMAccountName)` | sAMAccountName existente en AD | FullName o cadena vacía si el atributo no está relleno (CON-011: sin valor inventado) |
+
+### INT-003 IEntradaRastro — COMP-006 (NFR-003, ADR-003)
+
+| Operación | Firma | Precondiciones | Postcondiciones |
+|---|---|---|---|
+| Record | `void Record(CLS-010 EntradaRastro entrada)` | Llamada DENTRO de la transacción de la operación negocial (ADR-003); origen en la lista cerrada de NFR-003 — publicar, editar y despublicar noticias, cambio de categoría, corrección/inserto de fichaje. Destacar/quitar el destacado NO la invocan (decisión del stakeholder) | La entrada queda escrita con autor + marca de tiempo; valor anterior y motivo SOLO en la corrección de fichaje (CON-008); si la transacción cae, el rastro NO queda huérfano: cae con la operación |
+
+### INT-004 IServicioCategorias — COMP-007 (CON-010, CON-011, CON-012)
+
+| Operación | Firma | Precondiciones | Postcondiciones |
+|---|---|---|---|
+| GetCategoria | `WorkerCategoryKind? GetCategoria(string sAMAccountName)` | sAMAccountName de la sesión o del empleado del registro | Devuelve un valor de la lista cerrada de cuatro (CON-010) o null — sin valor por defecto inventado (CON-011) |
+| GetCategorias | `IReadOnlyDictionary<string, WorkerCategoryKind?> GetCategorias(string[] sAMAccountNames)` | — | Una lectura de la tabla de dos columnas (CON-012); sin categoría → null en el diccionario |
+| Asignar | `void Asignar(string sAMAccountName, WorkerCategoryKind? categoria)` | Pertenencia al grupo HR evaluada en servidor (CON-026); valor NULL o de la lista cerrada (CON-010); llamada junto a la composición del rastro (NFR-003) | Upsert en la tabla de DOS columnas y nada más (CON-012); la asignación queda auditada (autor + marca de tiempo, NFR-003) |
+
+### INT-005 «API de Jornada» — COMP-002 (CON-017, FR-013, CON-007, CON-005..CON-008)
+
+| Endpoint | Firma | Precondiciones | Postcondiciones |
+|---|---|---|---|
+| POST /api/clockings | `RegistrarFichaje(ClockInCommand { marcaCliente: DateTimeOffset, claveIdempotencia: string }) : ConfirmacionFichaje` | Token OIDC válido; marca del cliente y clave presentes (FR-013) | Accepts la marca del cliente y la convierte a UTC en la frontera (ADR-008, CON-015); par por día natural sin cruzar medianoche, máximo un par por empleado y día (CON-007); clave de idempotencia única: el POST repetido recibe LA MISMA confirmación (FR-013); NO escribe rastro (NFR-003) |
+| GET /api/clockings/{sam}/{year}/{month} | `ObtenerHistoricoMes(...) : FilaHistorico[]` | Token válido; solo el propio empleado (CON-026) | Filas del mes en curso; par abierto se muestra como In progress |
+| GET /api/clockings/all/{year}/{month} | `ObtenerFichajesDeTodos(...) : FilaHistorico[]` | Grupo HR (CON-026) | Fichajes de todo el plantel del mes (FR-003) |
+| GET /api/clockings/export?month=YYYY-MM | `ExportarCsv(...) : FileResult` | Grupo HR (CON-026); mes natural (CON-006) | CSV UTF-8 con columnas y formatos exactos (CON-006); fila por empleado y día natural con al menos un fichaje (CON-007); día incompleto con ClockOut y HoursWorked vacíos (CON-005); EmployeeId = sAMAccountName (CON-004) |
+| POST /api/clockings/corrections | `CorregirOInsertar(CorreccionCommand) : ResultadoCorreccion` | Grupo HR (CON-008, CON-026); motivo en texto libre exigido; par de un solo día natural (CON-007) | Transacción única de dato + rastro (ADR-003); original nunca sobrescrito ni borrado (CON-008); valor anterior y motivo guardados (NFR-003) |
+
+### INT-006 «API de Directorio» — COMP-004 (CON-017, FR-011, AC-003)
+
+| Endpoint | Firma | Precondiciones | Postcondiciones |
+|---|---|---|---|
+| GET /api/directory?filter=... | `Buscar(FiltrosDirectorio) : TarjetaDirectorio[]` | Token válido (CON-020); filtros solo con los campos declarados (FR-011) | Composición por tarjeta: 6 campos de AD + WorkerCategory; huecos → «—» (CON-011, CON-013); solo lectura (CON-001); respuesta soporta el objetivo de AC-003 (< 10 s) — una lectura LDAP + una lectura local |
+
+### INT-007 «API de Noticias» — COMP-003 (CON-017, FR-006..FR-010, CON-009, NFR-003)
+
+| Endpoint | Firma | Precondiciones | Postcondiciones |
+|---|---|---|---|
+| POST /api/news | `Publicar(PublicacionCommand) : NoticiaDto` | Grupo HR (CON-026); título, cuerpo, fecha y categoría declaradas (FR-006/FR-007); destacada opcional | Noticia publicada y auditada (autor + marca de tiempo, NFR-003); si nace destacada: desmarca la anterior en la misma transacción (CON-009) |
+| PUT /api/news/{id} | `Editar(EdicionCommand) : NoticiaDto` | Grupo HR; la noticia está publicada (precondición UC-008) | Versión corregida publicada en su lugar sin republicar (FR-008); edición auditada igual que la publicación (NFR-003); si cambia el destacado en la edición: invariante CON-009 impuesta en la transacción; el cambio de destacado no se rastrea (NFR-003) |
+| PUT /api/news/{id}/publish=false | `Despublicar(id) : ActionResult` | Grupo HR (CON-026) | Noticia oculta y NO borrada (FR-009); auditada (NFR-003); si era la destacada: el destacado cae con ella y ninguna otra asciende (CON-009) |
+| PUT /api/news/{id}/featured | `Destacar(id, destacada: bool) : ActionResult` | Grupo HR (CON-026); destacada: true o false | Invariante CON-009 impuesta EN la transacción, venga de donde venga el cambio; NO se rastrea (NFR-003, decisión del stakeholder) |
+| GET /api/news | `Listar(categoriaFiltro?) : NoticiaDto[]` | Token válido | Solo noticias publicadas, de más nueva a más antigua (FR-006); filtro por las cuatro categorías declaradas |
+| GET /api/news/featured | `GetDestacada() : NoticiaDto?` | Token válido | La destacada vigente o ninguna — el banner no aparece si no existe (CON-009, FR-010) |
+
+**Nota sobre INT-004:** las operaciones de categoría se exponen al frontend por el endpoint de directorio (INT-006) — la asignación vive en la misma pantalla del directorio (CON-030 sanción: la asignación sucede en la pantalla): el endpoint PUT /api/worker-categories/{sam} la materializa para el frontend con guarda de grupo HR.
 
 ## Persistent Data Classes
 
