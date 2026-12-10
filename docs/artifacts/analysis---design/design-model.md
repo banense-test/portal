@@ -3,8 +3,9 @@
 |---|---|
 | Fase | Elaboration |
 | Iteración | 1 (Ciclo 1) |
-| Estado | Línea base de diseño consolidada (Elaboration It-1, Designer): Domain Model (5 entidades CLS-019..023), 5 realizaciones por secuencia (UC-001, UC-004, UC-005, UC-011, UC-010), 4 paquetes del núcleo con firmas completas (CLS-001..CLS-018), 7 contratos INT con pre/postcondiciones, máquina de estados de la entidad CLS-021 NewsArticle, Persistent Data Classes con puntos de prueba; secciones UI del User-Interface Designer preservadas; tabla Traceability casada arista a arista con el grafo medido (consolidación: 10 aristas citadas registradas en el grafo — 4 Refines a entidades, 2 Derives a INT-001, 4 Realizes de CLS-001 a UC-002..UC-005; rótulo de la máquina de estados corregido a la entidad CLS-021; operación de asignación mostrada en CLS-008 donde INT-006 ya la declaraba) |
+| Estado | Línea base de diseño consolidada (Elaboration It-1, Designer): Domain Model (5 entidades CLS-019..023), 5 realizaciones por secuencia (UC-001, UC-004, UC-005, UC-011, UC-010), 4 paquetes del núcleo con firmas completas (CLS-001..CLS-018), 7 contratos INT con pre/postcondiciones, máquina de estados de la entidad CLS-021 NewsArticle, Persistent Data Classes con puntos de prueba; secciones UI del User-Interface Designer preservadas verbatim en la pasada de consolidación; tabla Traceability casada arista a arista con el grafo medido |
 | Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
+
 ## Design Overview
 
 Modelo de diseño único para el portal: un runtime .NET 10 monolítico modular (ADR-001) cuya organización por subsistemas la fija el Software Architecture Document — COMP-002 «Registro de Jornada», COMP-003 «Ciclo de Vida de Noticias», COMP-004 «Lectura de Directorio», COMP-007 «Categoría del Trabajador», con COMP-005 «Integración de Identidad» y COMP-006 «Registro de Auditoría» como mecanismos transversales. Este modelo de diseño NO re-decide nada de eso: refina. Las decisiones que hereda tal cual:
@@ -129,6 +130,7 @@ end note
 | CLS-023 AuditTrailEntry | COMP-006 | NFR-003 | TBL-005 RastroAuditoria |
 
 Los seis campos del directorio NO son entidades del portal: vienen de AD por LDAP a través de la interfaz de COMP-005 (CON-001, CON-012) — no hay nada que auditar ahí y ninguna copia local (R001 queda confinada a esa superficie). La auditoría del destacado no existe (NFR-003, decisión del stakeholder): no se modela campo ni operación para ella.
+
 ## Use-Case Realizations
 Realizaciones por secuencia de los casos de uso arquitectónicamente significativos: la traducción del flujo del caso de uso en una colaboración de objetos de diseño — carriles de la capa de presentación (ACL del User-Interface Designer), clases del núcleo por subsistema (CLS-001..CLS-018) e interfaces en los límites (INT-001..INT-007). Responsabilidades según GRASP: Controller en el ApiController, Information Expert en el Service, persistencia tras el Repositorio. Invariantes impuestas en el servidor, nunca como convención de pantalla.
 
@@ -443,6 +445,7 @@ end note
 Lo que el diagrama no expresa: CLS-012 es el Information Expert del ciclo (CON-009 en servidor, FR-009 no-borrado); la auditoría de publicar/editar/despublicar usa la MISMA INT-003 en la misma transacción; despublicar la destacada le quita el destacado y ninguna otra asciende (CON-009).
 
 ## Design Packages and Classes
+
 ### Clases de UI (realización de la capa de presentación)
 
 Once clases de análisis UI (ACL-001..ACL-011), cada una trazada al UC que realiza y al subsistema del Software Architecture Document que la aloja: la capa de Presentación es empaquetado (CON-018) y ningún límite de subsistema se cruza por referencia de clase a clase — solo por la interfaz REST del portal (CON-017), igual que en la Vista Lógica del SAD. El estado de cliente existe en un solo lugar: el script de página del fichaje ACL-003 ({localStorage, marca de la pulsación, clave de idempotencia, reintento de 5 minutos} — FR-013, CON-018); el resto de las vistas no guardan nada a local (FR-013: ni el directorio ni las noticias se copian). ACL-010 y ACL-011 realizan las pantallas derivadas sancionadas por el stakeholder tal como están modeladas. La capa visual la fija el diseño obligatorio (CON-030): estas clases definen estructura y conducta, no apariencia.
@@ -562,7 +565,7 @@ end note
 | ACL-007 DirectoryView | `<<view>>` | COMP-004 | UC-011 | FR-011, CON-011, CON-012, CON-013 |
 | ACL-008 CategoryAssignController | `<<controller>>` | COMP-007 | UC-012 | FR-012, CON-010, NFR-003 |
 | ACL-009 ClockingReportController | `<<controller>>` | COMP-002 | UC-003, UC-004 | FR-003, FR-004, CON-004..CON-007 |
-| ACL-010 CorrectionFormView | `<<view>>` | CORE-002 | UC-005 (pantalla derivada 4) | FR-005, CON-008 |
+| ACL-010 CorrectionFormView | `<<view>>` | COMP-002 | UC-005 (pantalla derivada 4) | FR-005, CON-008 |
 | ACL-011 OfflineNoticeView | `<<view>>` | COMP-004 (instancia por NewsListView, COMP-003) | pantallas derivadas 1 y 2 | FR-013 |
 
 Las pantallas derivadas quedan sancionadas por el stakeholder tal como están modeladas: (1) y (2) son el comportamiento exigible de FR-013, (3) es la ventana temporal que AC-005 verifica y ACL-003 la realiza, y (4) es el único punto en que CON-008 exige capturar valor anterior y motivo — sin una vista de captura, RRHH no puede ejecutar UC-005.
@@ -1157,6 +1160,7 @@ V2 --> I2
 V3 --> I1
 @enduml
 ```
+
 ## Boundary Classes and Navigation Map
 
 ### Use-Case Storyboard
@@ -1417,6 +1421,9 @@ stop
 ```
 
 Los dos diagramas validados por el System Analyst en la especificación de UC-008 (actividad con carriles `|Personal de RRHH|`/`|Portal|`) y el de alcance de auditoría de la Especificación Complementaria se conservan como insumos: este storyboard no los duplica, los extiende a los caminos de pantalla. El mapeo de la capa de presentación sobre la estructura de Componentes del Software Architecture Document (COMP-002..COMP-007) vive en Design Packages and Classes.
+## Capsules, Protocols and Signals
+Cero cápsulas, cero protocolos y cero señales en este modelo — ausencia declarada, no omisión. El Development Case declara el Capsule Designer INACTIVO (veredicto de Inception: sin sistema de tiempo real y sin modelado guiado por proceso de negocio) y la Vista de Proceso del SAD fija un único runtime .NET 10 sin procesos concurrentes entre subsistemas y sin actores de tiempo ni trabajo programado en el alcance. La única concurrencia del sistema se impone en el núcleo con transacciones y unicidad — la clave de idempotencia única (FR-013, CON-007), la invariante de una sola destacada en la transacción (CON-009), el rastro en la misma transacción de la operación (ADR-003, NFR-003) — y el único proceso de fondo declarado es de cliente: el script de reintento del fichaje (ACL-003 con el contrato CLS-004, FR-013), sin service worker (CON-018). Ninguna máquina de estados de UML-RT, ningún protocolo ni señal tiene portador en el alcance declarado.
+
 ## Traceability
 Tabla de trazas del Design Model — una fila por elemento declarado en este artefacto, arista a arista con el grafo de trazas (medido en esta iteración: cero UNKNOWN; ninguna marca SUSPECT toca un elemento de este artefacto). Las filas ACL son la sección persistida del User-Interface Designer (realizaciones de pantalla); las filas CLS (núcleo y entidades), INT e intermedias del Designer.
 
@@ -1451,4 +1458,4 @@ Tabla de trazas del Design Model — una fila por elemento declarado en este art
 | INT-006 «API de Directorio» | formas de ADR-007 del SAD | DependsOn | COMP-004 |
 | INT-007 «API de Noticias» | formas de ADR-007 del SAD | DependsOn | COMP-003 |
 
-Custodia de trazas del Designer (Elaboration It-1, consolidación): completadas las diez aristas que la tabla citaba y el grafo no imprimía — cuatro `Refines` hacia las entidades (FR-013 → CLS-019, NFR-003 → CLS-020, FR-009 → CLS-021, CON-012 → CLS-022), dos `Derives` hacia INT-001 (CON-020, CON-026) y cuatro `Realizes` de CLS-001 hacia UC-002, UC-003, UC-004 y UC-005. Sin marca de cambio en ningún elemento: ninguna firma, precondición, postcondición ni responsabilidad del Design Model cambió en esta pasada; la corrección del rótulo `ACL-014` → entidad CLS-021 en la máquina de estados es de denominación, no de significado, y la operación `AsignarCategoria` de CLS-008 ya existía publicada en INT-006 — la clase ahora la muestro donde el contrato ya la declaraba. Las dos marcas SUSPECT vigentes (R001 → UC-004 y R001 → UC-011, DependsOn) pertenecen al extremo cambiado por el System Analyst (especificación V3) y su custodia es del Project Manager sobre R001: ninguna toca un elemento de este artefacto. Las pantallas derivadas sancionadas por el stakeholder quedan registradas en Boundary Classes and Navigation Map y en Patrones de UI.
+Custodia de trazas del Designer (Elaboration It-1, consolidación): completadas las diez aristas que la tabla citaba y el grafo no imprimía — cuatro `Refines` hacia las entidades (FR-013 → CLS-019, NFR-003 → CLS-020, FR-009 → CLS-021, CON-012 → CLS-022), dos `Derives` hacia INT-001 (CON-020, CON-026) y cuatro `Realizes` de CLS-001 hacia UC-002, UC-003, UC-004 y UC-005. Sin marca de cambio en ningún elemento: ninguna firma, precondición, postcondición ni responsabilidad del Design Model cambió en esta pasada; la corrección del rótulo `ACL-014` → entidad CLS-021 en la máquina de estados es de denominación, no de significado, y la operación `AsignarCategoria` de CLS-008 ya existía publicada en INT-006 — la clase ahora la muestra donde el contrato ya la declaraba. Las dos marcas SUSPECT vigentes (R001 → UC-004 y R001 → UC-011, DependsOn) pertenecen al extremo cambiado por el System Analyst (especificación V3) y su custodia es del Project Manager sobre R001: ninguna toca un elemento de este artefacto. Las pantallas derivadas sancionadas por el stakeholder quedan registradas en Boundary Classes and Navigation Map y en Patrones de UI.
