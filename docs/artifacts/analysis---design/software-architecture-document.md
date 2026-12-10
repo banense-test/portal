@@ -1,10 +1,10 @@
 ## Document Control
 | Campo | Valor |
 |---|---|
-| Fase | Inception |
-| Iteración | 4 (Ciclo 1) |
-| Estado | Borrador — custodia de trazas vigente, fila de NFR-002 publicada en la tabla Traceability (Software Architecture Document#F4) y rótulo de versión de la prosa corregido (#F5); pendiente de la cuarta convocatoria LCO |
-| Hito objetivo | Lifecycle Objectives (LCO) |
+| Fase | Elaboration |
+| Iteración | 1 (Ciclo 1) |
+| Estado | Línea base de arquitectura persistida — seis vistas con diagramas incrustados, ocho ADR vigentes (ADR-001 a ADR-008), mecanismos de diseño derivados y tabla de trazabilidad coincidente con el grafo; pendiente de la convocatoria de fin de iteración de Elaboration |
+| Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
 ## Architectural Representation
 El SAD es una colección de vistas organizadas por el modelo 4+1, donde cada vista es un diagrama UML validado y la prosa cubre solo lo que el diagrama no expresa. El campo de iteración y el estado del documento los publica el Document Control; ninguna otra sección fecha la versión. Inventario de la línea base de Elaboration It-1 (seis diagramas, todos con fuente validada e incrustada):
 
