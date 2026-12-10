@@ -1,18 +1,14 @@
 ## Document Control
 ### Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
 | Campo | Valor |
 |---|---|
-| Fase | Inception |
-| Iteración | 4 (Ciclo 1) |
-| Estado | Revisión emitida — disposición APROBADO CON CAMBIOS; ningún defecto Mayor de esta lente queda abierto |
-| Hito objetivo | Lifecycle Objectives (LCO), cuarta convocatoria |
-| Lente | Reviewer — revisión técnica sobre Requirements, Analysis & Design, Test y Configuration Management |
-| Artefactos evaluados | 11 persistidos, más el estado medido: árbol de trazas completo, build del proyecto, tracker de issues y pull requests |
-| Hallazgos de esta lente reconciliados | 3 de 3 cerrados (Resolved) — Software Architecture Document#F4, Software Architecture Document#F5, Test Evaluation Summary#F4 |
-| Hallazgos nuevos de esta pasada | 1 Menor (`Test Evaluation Summary#F5`); 0 Críticos, 0 Mayores |
-| Preguntas al stakeholder | Ninguna — ningún defecto de esta lente exige una decisión suya ni reabre alcance u objetivos |
+| Fase | Elaboration |
+| Iteración | 1 (Ciclo 1) |
+| Estado | Revisión de hito LCA en curso — lente técnica (Reviewer): 0 Críticos, 11 Mayores y 5 Menores abiertos en esta convocatoria; sanción retenida |
+| Hito objetivo | Elaboration milestone (Lifecycle Architecture) — en curso, no alcanzado |
+| Idioma | Español (CON-033), identificadores y valores declarados no se traducen |
 
 ### Business Reviewer lens
 <!-- review: Inception I4 -->
