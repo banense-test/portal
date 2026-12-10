@@ -3,9 +3,8 @@
 |---|---|
 | Fase | Elaboration |
 | Iteración | 1 (Ciclo 1) |
-| Estado | Línea base de diseño consolidada (Elaboration It-1): Domain Model, 4 realizaciones, paquetes con firmas, 7 INT, máquina de estados, secciones UI del UID preservadas y reubicadas en orden canónico |
+| Estado | Línea base de diseño consolidada (Elaboration It-1, Designer): Domain Model (5 entidades), 4 realizaciones por secuencia (UC-001, UC-004, UC-005, UC-011, UC-010), 4 paquetes del núcleo con firmas completas (CLS-001..CLS-018), 7 contratos INT con pre/postcondiciones, máquina de estados de NewsArticle, Persistent Data Classes con puntos de prueba; secciones UI del User-Interface Designer preservadas; trazas CLS→UC y mecanismo→CON/NFR registradas en el grafo |
 | Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
-
 ## Design Overview
 
 Modelo de diseño único para el portal: un runtime .NET 10 monolítico modular (ADR-001) cuya organización por subsistemas la fija el Software Architecture Document — COMP-002 «Registro de Jornada», COMP-003 «Ciclo de Vida de Noticias», COMP-004 «Lectura de Directorio», COMP-007 «Categoría del Trabajador», con COMP-005 «Integración de Identidad» y COMP-006 «Registro de Auditoría» como mecanismos transversales. Este modelo de diseño NO re-decide nada de eso: refina. Las decisiones que hereda tal cual:
