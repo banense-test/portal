@@ -25,20 +25,66 @@ Mecanismos de análisis vigentes (Inception) → mecanismos de diseño (Elaborat
 | Conectividad del cliente web (reintento del fichaje) | proteger la pulsación con la red caída y reintentarla hasta 5 minutos | localStorage + clave de idempotencia + marca de tiempo del cliente; sin framework de cliente ni service worker (FR-013, CON-018, CON-025) | Forma «interrupción» en el buffer de reintento del script de página (estado: marca del cliente + clave + payload; ventana 5 min; el POST repetido recibe LA MISMA confirmación — no un error — porque la deduplicación es un éxito con resultado conocido: FR-013, una acción una cola una entidad) — la única variante de todo el catálogo | Capa de Presentación (ACL-003 del Design Model) |
 | Persistencia | almacenamiento transaccional de las cuatro familias | ACID por operación; marcas en UTC (CON-015); rastro no destructivo; backup de STK-003 (CON-031) | Se concreta como ADR-003 vigente y en el esquema físico que el Database Designer fija en el Design Model [el trigger del artefacto Data Model no se dispara: el dato queda inline en el Design Model según DC §5.2]. Sin decisión de producto nueva: PostgreSQL 18 declarado (CON-019) | PostgreSQL 18, nodo Windows Server B (ADR-005) |
 ## Use-Case View
-Priorización de los 12 UC por significancia arquitectónica (riesgo + cobertura + criticidad) — insumo de planificación para el Project Manager; la columna Volatilidad citada es la publicada en la encuesta del Use-Case Model, fuente única (corrige Use-Case Model#F1). Los cuatro primeros conducen la arquitectura de Elaboration y son los candidatos a diagramas de secuencia.
+Priorización de los 12 UC por significancia arquitectónica (riesgo + cobertura + criticidad) — insumo de planificación para el Project Manager; la columna Volatilidad citada es la publicada en la encuesta del Use-Case Model, fuente única. Los cuatro UC de Volatilidad High (UC-001, UC-004, UC-005, UC-011) conducen la arquitectura y sus realizaciones e interfaces son lo que los diagramas de la Vista de Proceso validan. La secuenciación en fases es la de Elaboration It-1: el primer fichaje con red real cortada y el primer directorio contra el sustituto LDAP (ambos bancos de ensayo de ADR-006 y ADR-008), después el bloque de reglas volátiles (CON-004..CON-008), después las escrituras auditadas y por último las lecturas estables.
 
-| Cu | Por qué es arquitectónicamente significativo | Riesgo / restricción asociada | Dónde se realiza |
-|---|---|---|---|
-| UC-001 Fichar entrada o salida | El flujo A1 (red caída) es el único comportamiento distribuido del sistema: localStorage + reintento + idempotencia + marca del cliente; umbral NFR-001 de 1 s | FR-013 (Volatility High), R003, AC-005 | COMP-002 en el servidor; el script de la página vive en la capa de Presentación (FR-013) |
-| UC-004 Exportar informe mensual CSV | Contrato de formato exacto (columnas y formatos fijos, CON-006) y EmployeeId = sAMAccountName leído de la sesión (CON-004) — toca la casa única del dato | CON-006, CON-004, R001 | COMP-002 |
-| UC-005 Corregir o insertar un fichaje | Régimen de correcciones: original conservado, valor anterior y motivo, auditado — define el rastro del dato | CON-008, NFR-003 | COMP-002; rastro por COMP-006 |
-| UC-011 Buscar empleados en el directorio | Lectura LDAP de seis atributos, huecos en blanco — superficie de R001 y del dato de casa única | CON-012, CON-001, R001 (Volatility High) | COMP-004, con COMP-005 (LDAP) y COMP-007 (columna de categoría) |
-| UC-010 Destacar noticia | Invariante global de una sola destacada impuesta en la transacción, venga de donde venga el cambio | CON-009 | COMP-003 |
-| UC-012 Asignar categoría del trabajador | La única escritura del portal sobre una persona: lista cerrada de cuatro valores, auditada | CON-010, CON-012, NFR-003 | COMP-007 (escritura y rastro); la pantalla vive en COMP-004 |
-| UC-007, UC-008, UC-009 | Ciclo de vida de noticias con auditoría y no-borrado | FR-008, FR-009, NFR-003 | COMP-003; rastro por COMP-006 |
-| UC-002, UC-003, UC-006 | Lecturas estables (histórico del mes, fichajes de todos, listado con filtro) | — | COMP-002 / COMP-003 |
+```plantuml
+@startuml Portal_SAD_UseCaseView
+title Vista de Casos de Uso — priorización por significancia arquitectónica y fases de validación de Elaboration It-1
+skinparam shadowing false
+left to right direction
+skinparam packageStyle rectangle
 
-Cobertura: los 12 UC del Use-Case Model quedan realizados por los cuatro subsistemas COMP-002 a COMP-007 (tabla Traceability); COMP-005 y COMP-006 son mecanismos transversales que no realizan UC — identidad y rastro sirven a los que sí los realizan. El alcance del rastro es la lista cerrada de NFR-003: destacar y quitar el destacado no se auditan (decisión del stakeholder en la revisión LCO). Los tres diagramas de secuencia de los UC principales se producen en Elaboration como validación de las vistas.
+actor "Empleado / RRHH\n(STK-004 / STK-001, CON-026)" as ACT
+
+rectangle "Fase 1 — primer fichaje + primer directorio\n(riesgo: ADR-006, ADR-008, R003)" #D5E8D4 {
+  usecase "UC-001 Fichar entrada o salida\ncon flujo A1 (FR-001, FR-013, AC-005, R003)" as UC001
+  usecase "UC-011 Buscar en el directorio\n(FR-011, AC-003, R001)" as UC011
+}
+
+rectangle "Fase 2 — el bloque de reglas volátiles de fichajes\n(volatilidad High declarada: UC-004, UC-005)" #FFF2CC {
+  usecase "UC-004 Exportar CSV\n(FR-004, CON-004, CON-005, CON-006, CON-007)" as UC004
+  usecase "UC-005 Corregir o insertar\n(FR-005, CON-008, NFR-003)" as UC005
+}
+
+rectangle "Fase 3 — escrituras auditadas de noticias y categoría\n(NFR-003: COMP-006, CON-026)" #DAE8FC {
+  usecase "UC-007..UC-010 Ciclo de vida de noticias\n(FR-007..FR-010, CON-009)" as UC610
+  usecase "UC-012 Asignar categoría\n(FR-012, CON-010, CON-012)" as UC012
+}
+
+rectangle "Fase 4 — lecturas estables" #F5F5F5 {
+  usecase "UC-002 Histórico mensual (FR-002)" as UC002
+  usecase "UC-003 Fichajes de todos (FR-003)" as UC003
+  usecase "UC-006 Leer noticias (FR-006)" as UC006
+}
+
+ACT --> UC001
+ACT --> UC002
+ACT --> UC003
+ACT --> UC004
+ACT --> UC005
+ACT --> UC006
+ACT --> UC011
+ACT --> UC012
+
+note bottom of UC001
+  Los cuatro UC de Volatilidad High (columna del Use-Case Model,
+  fuente única) conducen la arquitectura: UC-001, UC-004, UC-005,
+  UC-011. Sus realizaciones y las interfaces que los componen son
+  lo que el prototipo debe demostrar.
+end note
+
+note as N_POC
+  La Prueba de Concepto Arquitectónica NO se dispara esta iteración
+  (oráculo DC §5.2: sin riesgo técnico que exija validación empírica
+  fuera de las decisiones ya razonadas): la estrategia de R003 es
+  de Test Designer (casos del flujo A1 con la red real cortada,
+  CON-025) y la de R001 es la validación contra el sustituto LDAP
+  con entradas vacías (CON-027) — ver Risk List.
+end note
+@enduml
+```
+
+Cobertura: los 12 UC del Use-Case Model quedan realizados por los subsistemas COMP-002, COMP-003, COMP-004 y COMP-007 (tabla Traceability); COMP-005 y COMP-006 son mecanismos transversales que no realizan UC — identidad y rastro sirven a los que sí los realizan. El alcance del rastro es la lista cerrada de NFR-003: destacar y quitar el destacado no se auditan (decisión del stakeholder).
 ## Logical View
 La descomposición sigue el eje de cambio declarado, no la lista de funciones ni las capas: cuatro subsistemas nombrados por lo que encapsulan, más dos mecanismos transversales. El límite entre subsistemas es siempre por interfaz — REST del portal (CON-017), contexto de identidad autenticada (CON-020, CON-026), entrada uniforme del rastro (NFR-003), lectura LDAP del directorio (CON-001, CON-012); ninguna dependencia de clase a clase cruza subsistema. La casa única del dato de persona (CON-012) sostiene la forma: COMP-005 vive aislado porque AD es de solo lectura y todo consumo pasa por su interfaz. El eje de cambio se lee de la columna Volatilidad del Use-Case Model (fuente única): High en UC-001, UC-004, UC-005, UC-011.
 
