@@ -113,16 +113,14 @@ endif
 ```
 
 ## Actors
-
 | Actor | Tipo | Descripción y autorización | Casos de uso |
 |---|---|---|---|
 | Empleado (STK-004) | Humano, primario | Cualquiera de las 200 personas de las 3 oficinas. Acceso de lectura al directorio y a las noticias más sus propios fichajes (CON-026) | UC-001, UC-002, UC-006, UC-011 |
-| Personal de RRHH (STK-001) | Humano, primario; especializa Empleado | Miembros del grupo HR de Active Directory (CON-026): añade operaciones de gestión — todos los CU de gestión exigen la pertenencia al grupo y la auditan cuando escriben (NFR-003). Hereda los CU del Empleado (también fichan) | UC-003, UC-004, UC-005, UC-007, UC-008, UC-009, UC-010, UC-012 |
+| Personal de RRHH (STK-001) | Humano, primario; especializa Empleado | Miembros del grupo HR de Active Directory (CON-026): añade operaciones de gestión — todos los CU de gestión exigen la pertenencia al grupo. Las escrituras que se auditan son exactamente las que enumera NFR-003: publicar, editar y despublicar noticias, cambiar la categoría del trabajador (autor + marca de tiempo) y corregir/insertar fichaje (quién, cuándo, valor anterior y motivo); destacar o quitar el destacado NO se audita (decisión del stakeholder, revisión LCO). Hereda los CU del Empleado (también fichan) | UC-003, UC-004, UC-005, UC-007, UC-008, UC-009, UC-010, UC-012 |
 | Keycloak | Sistema externo, participante | Proveedor de identidad OIDC que federa Active Directory; YA FUNCIONA y queda fuera del proyecto: el portal solo valida el token y lee roles de sus claims (CON-020, CON-021). Participa en la autenticación incluida desde cada CU — no tiene CU propio | (participa en la autenticación de todos los CU) |
 | Active Directory vía LDAP | Sistema externo, participante | Origen de lectura de los seis campos del directorio (CON-012) y del sAMAccountName que el portal escribe como EmployeeId en la exportación (CON-004); solo lectura, sin escritura del portal (CON-001) | (participa en UC-011, UC-004 y en toda sesión) |
 
 Sin actores de tiempo (no hay procesos planificados ni informes programados en el alcance declarado), sin dispositivos y sin actor administrativo de auditoría (la auditoría se lee directamente de la base de datos, sin pantalla — NFR-003). El modelo de autorización completo es el de CON-026: grupo HR de AD frente al resto; no hay matriz de roles.
-
 ## Use-Case Survey
 Doce CU de sistema, derivados uno a uno de los requisitos declarados del Work Order (sin derivación BUC: Business Modeling inactivo, veredicto §4 del Development Case). Todos pasan la prueba ATM (actor primario, disparador y resultado observable). Identificador en el diagrama y trazabilidad al FR declarado en la sección Traceability. Prioridad MoSCoW: los 12 CU realizan requisitos declarados obligatorios del proyecto; ninguno se demota.
 
