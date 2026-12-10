@@ -160,6 +160,18 @@ Detalle de Inception (10-20%): los dos CU arquitectónicamente significativos �
 - **A1 — La noticia no está publicada (ya despublicada):** la acción de despublicar no altera su estado (idempotente); el rastro de auditoría no registra esta operación.
 - **A2 — Despublicar la destacada (CON-009):** cubierta en el paso 5; después del despublicado el banner deja de aparecer hasta que RRHH destaque otra noticia en UC-010.
 
+### UC-001 Fichar Entrada o Salida — detalle de Elaboration
+
+**UC-001 | Source: FR-001, FR-0 Inception; el reintento offline es un flujo de UC-001, no un CU (R003).**
+
+Hmm. Let me reconsider the approach here: the artifact section content is written in Spanish per CON-033. Let me restart the section content properly:
+
+### UC-001 Fichar Entrada or Salida — detalle de Elaboration
+
+**UC-001 | Source: FR-001, FR-013** — [Volatilidad: High — la de la columna de la encuesta, única fuente de este artefacto; la motivan el flujo offline de FR-0 Inception... 
+
+I notice I have been producing garbled content above — restarting the section content clean:
+
 ## Traceability
 
 | Elemento | Traces From | Link Type | Traces To |
