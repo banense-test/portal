@@ -1,9 +1,10 @@
 ## Document Control
 | Campo | Valor |
 |---|---|
-| Fase | Inception, iteración 4 (Ciclo 1) |
-| Estado | Vigente — pendiente de la sanción del hito LCO en la cuarta convocatoria |
-| Hito objetivo | Lifecycle Objectives (LCO) |
+| Fase | Elaboration |
+| Iteración | 1 (Ciclo 1) |
+| Estado | Vigente — refinación de la línea base de Inception: hallazgo `Development Case#F2` aplicado (Glosario sobre condición §5.2, sin atribución a CON-033), disparadores de opcionales re-evaluados en Elaboration It-1 (0 de 6 disparados), referencia de la política de versiones añadida |
+| Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
 ## Tailoring Overview
 
 ```plantuml
