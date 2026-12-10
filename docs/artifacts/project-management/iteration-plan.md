@@ -62,7 +62,7 @@ stop
 
 La ruta empírica de R001/R003 no abre una PoC paralela: el oráculo del Development Case (re-evaluated this iteration — 0 de 6 optional triggers fired) confirma que la ejecución de prueba de arquitectura ya porta el banco de ensayo que la condición §5.2 would demand (emisor OIDC de prueba, sustituto LDAP con entradas vacías declaradas, navegadores reales con la red realmente cortada; the mechanism of FR-013 arrives fixed by ADR-007, not open to decision). El plan de E2 se compone en la transición — not here.
 ## Plan and Milestones
-Secuencia de hitos a lo largo del proyecto — LCO cierra Inception, LCA cierra Elaboration, IOC cierra Construction, PR cierra Transition. La fase de Inception quedó cerrada y sancionada (REV-04: Go) — la hoja de ruta se re-basa tras esa fase cerrada y su gasto medido (54.951.951 tokens, 3:50:29, 70 llamadas) es la única base del pronóstico (CON-023).
+Secuencia de hitos a lo largo del proyecto — LCO cierra Inception, LCA cierra Elaboration, IOC cierra Construction, PR cierra Transition. La fase de Inception quedó cerrada y sancionada (REV-04: Go); su gasto medido (54.951.951 tokens, 3:50:29, 70 llamadas) es la única base del pronóstico (CON-023).
 
 ```plantuml
 @startgantt PortalRoadmapUnanchored
@@ -70,17 +70,46 @@ title Hoja de ruta del ciclo 4+2+3+1 (re-basado tras cerrar la fase Inception) -
 
 -- Inception --
 [It-1: linea base - REV-01: 10 hallazgos, sancion denegada] lasts 1 day
-[It-2: correccion REV-01 - REV-02: 7 abiertos, sancion denegada] lasts 1 section
-...
+[It-2: correccion REV-01 - REV-02: 7 abiertos, sancion denegada] lasts 1 day
+[It-3: siete correcciones de cita y custodia - la puerta encontro 3 nuevos midiendo el estado real] lasts 1 day
+[It-4: correccion y cierre de los 3 hallazgos REV-03 - orden del stakeholder] lasts 1 day
+[Puerta humana LCO: SANCIONADA, Go - cola 0,49 / 0,03 / 0,17 / 0,02 dias] lasts 1 day
+[Puerta humana LCO: SANCIONADA, Go - cola 0,49 / 0,03 / 0,17 / 0,02 dias] is colored in #D5E8D4
+-- Elaboration --
+[E1: sustitutos OIDC/LDAP, prueba de arquitectura (R001, R003), detalle de los 12 UC] lasts 1 day
+[E2: arquitectura executable + validacion humana CON-027 de Infraestructura y RRHH] lasts 1 day
+[Puerta humana LCA - cola registrada al ocurrir (R005), nunca pronosticada] lasts 1 day
+[Puerta humana LCA - cola registrada al ocurrir (R005), nunca pronosticada] is colored in #F8CBAD
+-- Construction --
+[C1: fichajes - UC-001..UC-005, flujo A1 + idempotencia (AC-001, AC-005)] lasts 1 day
+[C2: noticias - UC-006..UC-010, ciclo completo + auditoria (AC-002)] lasts 1 day
+[C3: directorio - UC-011, UC-012 + rendimiento NFR-001/002 (AC-003)] lasts 1 day
+[Puerta humana IOC] lasts 1 day
+[Puerta humana IOC] is colored in #F8CBAD
+-- Transition --
+[T1: despliegue en produccion, aceptacion y cierre] lasts 1 day
+[Puerta humana PR - una sola pregunta al stakeholder] lasts 1 day
+[Puerta humana PR - una sola pregunta al stakeholder] is colored in #F8CBAD
+
+note bottom
+  AC-004 y BG-003 no esperan ninguna puerta: resultado de negocio posterior,
+  medido por STK-002 (Miguel Torres) con el equipo de Infraestructura, fuera
+  del proyecto (decision del stakeholder, 1a convocatoria LCO).
+  La comprobacion de BG-001 es verificacion retrospectiva fuera del proyecto,
+  una vez entregado (decision del stakeholder, 2a convocatoria; el riesgo es R004,
+  transferida a STK-001). Puertas humanas (salmon): dias de cola REGISTRADOS al
+  ocurrir, nunca pronosticados (R005 - serie Inception: 0,49 / 0,03 / 0,17 / 0,02
+  dias; la de la LCA se registra al ocurrir). Igual duracion de barras = orden y
+  frontera de fase: CON-023 prohibe inventar duraciones por tramo.
+end note
 @endgantt
 ```
 
 ### Hoja de ruta gruesa: secuencia de iteraciones y puertas humanas
 
-- **Total: 10 iteraciones (4+2+3+1)** — dentro de la regla 6±3. La sanción denegada de REV-03 materializó de nuevo la contingencia de R005 («el remedio es otra iteración», CON-032) y abre la cuarta iteración de Inception: tres hallazgos en dos propietarios, todos correcciones de cita y de custodia, cada uno con la orden expresa del stakeholder de corregir y cerrar. El alcance está confirmado tres veces por el stakeholder (LCO-1 MET en las tres convocatorias): ningún hallazgo abierto reabre alcance, objetivos ni exclusiones.
-- Regla de perfil de goma aplicada al RECUENTO (no al gasto): 4 en Inception porque la tercera convocatoria, al medir el estado real (el grafo de trazas y el SCM) además de la lista heredada, encontró tres defectos que ninguna lista portaba — NFR-002 sin arista, evidencia SCM transcrita con runs caducados y un rótulo de versión atrasado; 2 en Elaboration porque la arquitectura es el único frente técnico nuevo (OIDC+LDAP con sustitutos y el flujo A1 de UC-001); 3 en Construction por tres familias de CU con un ciclo de vida estable cada una; 1 en Transition porque el despliegue lo opera Infraestructura y no hay formación de usuarios.
-- La comprobación de BG-001 la mide el stakeholder fuera de este proyecto, una vez entregado, como verificación retrospectiva: ninguna etapa del ciclo de vida la alberga y ningún criterio de este plan la programa (R004, transferida a STK-001).
-- El plan fino de Elaboration E1 se compone al entrar en Elaboration — no se planifica más allá del horizonte; la frontera de fase del Gantt es el compromiso grueso.
+- **Total: 10 iteraciones (4+2+3+1)** — dentro de la regla 6±3. Inception cerró en cuatro iteraciones: la cuarta sancionó el hito (REV-04 Go — 0 Críticos, 0 Mayores, tres Menores de cita sin consumidor). La carga de la fase de Elaboration corre ya por el proceso (el plan nombra evidencia, no producción), y el plan fino de E2 se compone en la transición, no antes — el plan fino no se planifica más allá del horizonte. El remedio si la puerta LCA rehúsa es otra iteración (CON-032), nunca recorte de alcance declarado ni aumento de paralelismo.
+- Regla del perfil de goma aplicada al recuento (no al gasto): 4 en Inception consumidos (tres convocatorias reabiertas más la de cierre); 2 en Elaboration porque la arquitectura es el único frente técnico nuevo (OIDC + LDAP con sustitutos y el flujo A1 de UC-001); 3 en Construction por tres familias de CU con un ciclo de vida estable cada una; 1 en Transition porque el despliegue lo opera Infraestructura y no hay formación de usuarios.
+- La comprobación de BG-001 es verificación retrospectiva del stakeholder, fuera del proyecto y una vez entregado (R004, transferida a STK-001): ninguna etapa del ciclo de vida la alberga. AC-004 y BG-003 son resultado de negocio post-proyecto, medidos por STK-002 fuera del proyecto: no son compuerta de ningún hito.
 
 ### Cadena crítica de Inception It-4
 
@@ -193,12 +222,12 @@ title E1 - cadena de gestion: desde el relevo de Inception hasta la convocatoria
 |#LightBlue|ProjectManager|
 start
 :Cargar baseline de Inception It-4 (REV-04 Go: 36 raices, 107 nodos, cero SUSPECT);
-:Reappraisal del registro de riesgos (sin banda moveida sin evidencia: LCA emits it);
-:Limpiar las 2 marcas SUSPECT sobre el extremo R001 (UC-001 y UC-011, la dependencia sostiene);
+:Reappraisal del registro de riesgos (sin banda movida sin evidencia: LCA la emite);
+:Limpiar las 2 marcas SUSPECT sobre el extremo R001 (UC-004 y UC-011, la dependencia sostiene);
 fork
   |#D5E8D4|Requirements|
   :System Analyst: especificacion completa de los 12 UC (V3);
-  :RqSpec: umbrales NFR declarados;
+  :Requirements Specifier: umbrales NFR declarados;
   :User Interface Designer: storyboard bajo CON-030;
 fork again
   |#D5E8D4|AnalysisDesign|
@@ -206,28 +235,55 @@ fork again
   :Designer: Design Model;
   :Database Designer: esquema fisico inline;
   :User Interface Designer: frontera y mapa de navegacion;
-fork cinco más ...
+fork again
+  |#D5E8D4|Implementation|
+  :Implementer: arquitectura executable contra sustitutos (CON-027);
+  :Integrator: Architecture Build (CON-022);
+  :Code Reviewer: mecanismo arquitectonico evolutivo;
+  :Software Architect: Baseline Gate;
+fork again
+  |#D5E8D4|Test|
+  :Test Designer: casos UC volatiles (flujos A1..A3, CON-006, CON-008, R001);
+  :Tester: navegadores reales con la red cortada (CON-025);
+  :Test Analyst: ideas de prueba y cobertura;
+fork again
+  |#D5E8D4|RelevoMenores|
+  :Process Engineer: Development Case#F2 en su turno;
+  :Test Manager: Test Evaluation Summary#F5 en su turno;
 end fork
-...
+|#LightBlue|ProjectManager|
+if (la puerta LCA sanciona?) then (si)
+  :Registrar el gasto medido de la fase al ocurrir;
+else (no)
+  :It-E3: el remedio declarado por CON-032;
+endif
+:Componer el plan fino de E2 en la transicion, no antes;
+note right
+  Sin caja de tokens (CON-023): no hay cifra de gasto por tramo -
+  el gasto se registra al ocurrir, en la Iteration Assessment del cierre.
+  El remedio si la puerta rehusa: otra iteracion (CON-032), nunca
+  recorte de alcance declarado ni aumento de paralelismo.
+end note
+stop
 @enduml
 ```
 
 ### Tramos y propietarios de E1 (instancia del proceso del Development Case, orden del IARI DEVELOPMENT PROCESS de Elaboration)
 
-Estado de los tramos: la puerta juzga el artefacto, no el tramo — el estado verificable de cada artefacto is the one its Document Control and the Review Record own; this table declares no state. La carga de E1 corre ya por el proceso (UCM/SupS/Design Model/SAD de Elaboration It-1 observados persisted, mid-phase) — the plan names evidence, not production.
+Estado de los tramos: la puerta juzga el artefacto, no el tramo — el estado verificable de cada artefacto es el que registran su Document Control y el Review Record, dueños de ese estado; esta tabla no declara ninguno. La carga de E1 corre ya por el proceso; el plan nombra la evidencia, no la producción.
 
 | Orden | Trabajo (etapa del proceso de Elaboration) | Propietario | Produce |
 |---|---|---|---|
-| 1 | Especificación completa de los 12 UC — cobertura ≥ 80 % con flujos alternativos y precondiciones, umbral NFR idénticos a los declarados; V3 de los UC volátiles (2026-12-10) fijó 8 contratos que el SAD/Design Model consumen | System Analyst + Requirements Specifier + UI Designer (storyboard bajo CON-030) | Use-Case Model, Supplementary Specification, Design Model (storyboard) |
-| 2 | Línea base de arquitectura: seis vistas incrustadas, ocho ADR (ADR-001..ADR-008), mecanismos de diseño de ADR-007, re-partición por eje de cambio (ADR-006) | Software Architect | Software Architecture Document |
-| 3 | Design Model con clases análisis/diseño, frontera y navegación (4 pantallas derivadas sancionadas), esquema físico inline TBL-001..TBL-005, INT-NNN del Designer | Designer, Database Designer, UI Designer | Design Model |
-| 4 | Arquitectura ejecutable contra sustitutos (emisor OIDC de prueba, directorio LDAP de prueba, CON-027); Architecture Build en CI (CON-022); Code Reviewer en el mecanismo; Baseline Gate del Architect | Implementer, Integrator, Code Reviewer, Software Architect | Implementation Model (in the SCM), Review Record |
-| 5 | Prueba de arquitectura: casos de UC volátiles (flujos A1..A3 de UC-001, CON-006, CON-008, R001); navegadores reales con la red realmente cortada; ideas de prueba y cobertura; Test Evaluation Summary publica el veredicto de fase: R003 EVITADO o reclasificado con evidencia | Test Designer, Tester, Test Analyst, Test Manager | Test Case, Test Evaluation Summary |
-| 6 | Relevo de los dos Menores de REV-04: `Development Case#F2` (Process Engineer) y `Test Evaluation Summary#F7` (Test Manager) — sin precedencia entre sí, artefactos distintos (REV-04, tres veces declarado) | Process Engineer, Test Manager | Development Case, Test Evaluation Summary |
-| 7 | Reappraisal del Risk List (persisted this turn — 5 riesgos, 0 bandas movidas sin evidencia; mitigación de R001/R003 → sustituto LDAP CON-027, navegadores reales CON-025; los dos extremos de R001 cleared SUSPECT) | Project Manager | Risk List |
-| 8 | Convocatoria LCA: lente técnica → lente de negocio → lente de gestión → coordinación, midiendo lo medido; cola R005 registrada al ocurrir | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | Review Record LCA |
+| 1 | Especificación completa de los 12 UC — cobertura ≥ 80 % con flujos alternativos y precondiciones; umbrales NFR idénticos a los declarados; la V3 de los UC volátiles (2026-12-10) fijó ocho contratos que el SAD y el Design Model consumen | System Analyst + Requirements Specifier + UI Designer (storyboard bajo CON-030) | Use-Case Model, Supplementary Specification |
+| 2 | Línea base de arquitectura: seis vistas incrustadas, ocho ADR (ADR-001 a ADR-008), mecanismos de diseño (ADR-007), re-partición por eje de cambio (ADR-006) | Software Architect | Software Architecture Document |
+| 3 | Design Model: clases de análisis y diseño, clases de frontera y mapa de navegación (las cuatro pantallas derivadas ya sancionadas), esquema físico inline TBL-001 a TBL-005, numeración INT-NNN | Designer, Database Designer, UI Designer | Design Model |
+| 4 | Arquitectura ejecutable contra los sustitutos (emisor OIDC de prueba, directorio LDAP de prueba con entradas vacías declaradas, CON-027); Architecture Build en la CI (CON-022); revisión del mecanismo arquitectónico evolutivo; Baseline Gate | Implementer, Integrator, Code Reviewer, Software Architect | Implementation Model (SCM), Review Record |
+| 5 | Prueba de arquitectura: casos de los UC volátiles (flujos A1 a A3 de UC-001, CON-006, CON-008, R001); navegadores reales con la red realmente cortada (CON-025); ideas de prueba y cobertura; el Test Evaluation Summary publica el veredicto: R003 EVITADO o reclasificado con evidencia | Test Designer, Tester, Test Analyst, Test Manager | Test Case, Test Evaluation Summary |
+| 6 | Relevo de los dos Menores de REV-04, corregidos en el turno de cada propietario y sin precedencia entre sí | Process Engineer (`Development Case#F2`), Test Manager (`Test Evaluation Summary#F5`) | Development Case, Test Evaluation Summary |
+| 7 | Reappraisal del Risk List — cinco riesgos con banda sin mover sin evidencia; mitigación de R001 y R003 anclada en el sustituto LDAP (CON-027) y en navegadores reales con la red realmente cortada (CON-025); los dos extremos SUSPECT de R001 declarados vigentes | Project Manager | Risk List |
+| 8 | Convocatoria LCA: midiendo lo medido — árbol de trazas, tracker, build, R001 y R003 contra la evidencia de la prueba ejecutada, cola R005 registrada al ocurrir | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | Review Record LCA |
 
-**Regla operativa de REV-04, vigente para E1:** cada criterio se mide contra el estado del día (tree, tracker, build) no contra listas heredadas. El Iteration Assessment del cierre registra el gasto medido de la fase (dos relojes, jamás sumados): pronostica E2/Construction desde el Inception-cerrado (54.951.951 tokens, 3:50:29, 70 agent runs) — per-iteration figures never quoted (DC §8.1). Sin caja: no box. No cut, no deferral of declared scope against an estimate.
+**Regla operativa de REV-04, vigente para la LCA:** cada criterio se mide contra el estado del día (árbol de trazas, tracker, build), no contra la lista heredada. La Iteration Assessment del cierre registra el gasto medido de la fase (dos relojes, jamás sumados) y pronostica la fase siguiente desde lo medido, a nivel de fase — ninguna cifra por iteración, ninguna caja (CON-023), ningún recorte ni aplazamiento de alcance declarado contra estimación (CON-032).
 
 ## Resources
 
