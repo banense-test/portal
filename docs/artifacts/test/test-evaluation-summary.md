@@ -1,10 +1,10 @@
 ## Document Control
 | Campo | Valor |
 |---|---|
-| Fase | Inception |
-| Iteración | 4 (Ciclo 1) |
-| Estado | Borrador — insumo de la cuarta revisión del hito LCO |
-| Hito objetivo | Lifecycle Objectives (LCO) |
+| Fase | Elaboration |
+| Iteración | 1 (Ciclo 1) |
+| Estado | Borrador — evolución de la línea base de Inception It-4; prepara y no declara la sanción del hito LCA |
+| Hito objetivo | Elaboration milestone (Lifecycle Architecture) — en curso, no alcanzado |
 ## Test Scope
 ### Objetos exigibles y su verificabilidad
 
