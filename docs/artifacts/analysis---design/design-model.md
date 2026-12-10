@@ -135,6 +135,90 @@ Los seis campos del directorio NO son entidades del portal: vienen de AD por LDA
 ## Use-Case Realizations
 **Lo que el diagrama no expresa:** los tres flujos — corrección, inserto de la salida perdida, inserto completo del par — comparten la única transacción de dato y rastro; el foco de captura (valor anterior + motivo exigido) es la pantalla derivada 4 sancionada por el stakeholder. Solo RRHH pasa la guarda (CON-008: la corrección es exclusiva de RRHH, sin autoservicio del empleado). CLS-002 FichajeService valida CON-007 antes de escribir: par de un solo día natural, sin cruce de medianoche, inserto en el borde del día produce un par nuevo — una sola fila (CON-006).
 
+### UC-001 — Fichar entrada o salida (FR-001, FR-013)
+
+**Realización por colaboración contres carriles:** el script de página (ACL-003), COMP-002 en el servidor y el contexto de identidad (COMP-005, por interfaz INT-001). El diagrama muestra flujo principal y flujo A1 en una sola secuencia — el único comportamiento distribuido del sistema (R003):
+
+```plantuml
+@startuml UC001_Realization
+title Realización de UC-001 — fichar entrada o salida: flujo principal (FR-001) y flujo A1 de reintento (FR-013, AC-005)
+skinparam shadowing false
+actor "Empleado\n(STK-004)" as EMP
+participant "ACL-001/ACL-002\nHomeView / ClockingWidgetController" as W
+participant "ACL-003\nClockPageScript" as SCR
+participant "INT-005 «API de Jornada»\nCLS-001 FichajesApiController" as API
+participant "CLS-002\nFichajeService" as SVC
+participant "INT-001 «Contexto de identidad»\n(COMP-005, CON-020/CON-026)" as ID
+participant "CLS-006\nRepositorioFichajes" as REP
+participant "ACL-012\nClockingRecord" as ENT
+database "PostgreSQL 18 — TBL-001" as PG
+
+== Flujo principal — red corporativa operativa ==
+EMP -> W : pulsa el botón único del widget — estado visible (FR-001, CON-030)
+W -> SCR : onClick de la acción activa
+SCR -> SCR : marcaCliente = hora exacta de la pulsación;\nnueva clave de idempotencia (FR-013)
+SCR -> API : POST /api/clockings { marcaCliente, claveIdempotencia }\n(script a nivel de página sobre página renderizada — CON-018)
+activate API
+API -> ID : ObtenerSesion() — identidad de la sesión ya autenticada (CON-020)
+ID --> API : sAMAccountName del empleado
+API -> SVC : Registrar(marcaCliente, claveIdempotencia, sAMAccountName)
+activate SVC
+SVC -> SVC : marcaUtc = Europe/Madrid → UTC — conversión en la frontera REST (ADR-008, CON-015)
+SVC -> REP : ObtenerPorClaveIdempotencia(clave)
+alt clave ya registrada — POST duplicado (FR-0 rama duplicado (FR-013)
+  REP --> SVC : confirmación previa
+  SVC --> API : LA MISMA confirmación — deduplicación como ÉXITO con resultado conocido
+else clave nueva
+  SVC -> REP : ObtenerJornadaAbierta(sAMAccountName, hoy)
+  REP --> SVC : par abierto o ninguno (CON-007)
+  SVC -> SVC : extremo = entrada si no hay par abierto, salida en otro caso;\nvalida el mismo día natural — un par nunca cruza la medianoche (CON-007),\nmáximo un par por empleado y día natural (CON-007)
+  SVC -> ENT : nuevo ClockingRecord { marca_utc, fecha_natural, extremo, clave única, sAMAccountName }
+  SVC -> REP : Insertar(ENT)
+  REP -> PG : INSERT
+  SVC --> API : Confirmación { extremo, hora mostrada en Europe/Madrid }
+end
+deactivate SVC
+API --> SCR : 200 { confirmación } — NFR-001 < 1 s
+deactivate API
+SCR --> EMP : confirmación with LA HORA PULSADA — «Clock-in recorded today at 08:02» (CON-030, FR-013)
+```
+
+**Realización por colaboración con tres carriles:** (continúa en el flujo A1 — el diagrama anterior muestra flujo principal + flujo A1 en una sola secuencia):
+
+```plantuml
+@codeblock
+@startuml UC001_FlowA1
+title UC-001 flujo A1 — red caída: buffer localStorage y reintento ≤ 5 min (FR-013, AC-005)
+skinparam shadowing false
+actor "Empleado" as EMP
+participant "ACL-003\nClockPageScript" as SCR
+participant "INT-005\nCLS-001 FichajesApiController" as API
+participant "CLS-002\nFichajeService" as SVC
+database "PostgreSQL 18" as PG
+
+EMP -> SCR : pulsa el botón con la red caída — la página sigue usable
+SCR -> SCR : marcaCliente + clave de idempotencia — las mismas que viajarán en cada POST
+SCR -> SCR : guarda en localStorage { marcaCliente, claveIdempotencia, extremo }\n— ÚNICO estado de cliente del portal; sin PWA ni service worker (CON-018)
+loop reintento del POST hasta agotar la ventana de 5 minutos (FR-0 UC-001 flujo A1
+  SCR -> API : POST { LA MISMA marcaCliente, LA MISMA claveIdempotencia }
+  alt sin red todavía
+    API -x SCR : fallo network — reintento temporizado dentro de la ventana
+  else el POST aterriza (registro original)
+    API -> SCR : confirmación con la marca del cliente — se registra UNA vez
+    SCR -> A1-SCR : borra la participant A1-SCR?
+SCR -> A1-SCR : borra la participant A1-SCR?
+SCR -> A1-SEF : borra la participant A1-SEF?
+SCR -> A1-SEF : borra the entry
+end
+end
+note over SVC
+  Ventana agotada tras 5 minutos sin aterrizar: el buffer se retira y el
+  empleado COMUNICA el flujo A1 a RRHH (FR-013 hacia FR-005, CON-008).
+end note
+@enduml
+@endcodeblock
+```
+
 ## Design Packages and Classes
 
 ### Clases de UI (realización de la capa de presentación)
