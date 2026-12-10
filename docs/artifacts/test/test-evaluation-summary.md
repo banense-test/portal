@@ -6,14 +6,6 @@
 | Estado | Borrador — pendiente de la segunda revisión del hito LCO |
 | Hito objetivo | Lifecycle Objectives (LCO) |
 ## Test Scope
-### Misión de evaluación de Inception IT-1
-
-Evaluar, para la revisión del hito Lifecycle Objectives, si el esbozo de fase define un esfuerzo de prueba verificable: que los 12 casos de uso derivados de los requisitos declarados sean verificables contra sus reglas fijadas, que los riesgos identificados conduzcan el objetivo de cada iteración subsiguiente y que la infraestructura de prueba declarada baste para las verificaciones previstas. La misión de esta fase es de proceso, no de producto: en Inception no se ejecutan casos contra el producto ni se emite su veredicto de calidad — ese veredicto llega en Elaboration y Construction.
-
-Criterios de salida de esta fase (aceptables, no perfectos — sin 100% de cobertura esperado): misión registrada, riesgos de prueba identificados con dueño, cada requisito declarado clasificado según su verificabilidad, infraestructura de prueba identificada con los sistemas de sustitución declarados y veredicto por cada AC registrable sin producto. Los umbrales go/no-go por iteración se fijan en la fase que ejecuta la verificación, no aquí.
-
-[OMITTED: Test Plan — el artefacto opcional no se produce: su disparador DC §5.2 (entrega formal / auditoría regulatoria / informe contractual de pruebas) no salta en este proyecto y el Development Case lo decide; el alcance de prueba por iteración lo declara el Iteration Plan del Project Manager. Esta sección conserva la misión de evaluación y la estrategia iniciales.]
-
 ### Objetos exigibles y su verificabilidad
 
 Declaración del desarrollo case: 13 requisitos funcionales (FR-001 a FR-013), 3 no funcionales (NFR-001 a NFR-003) y 5 criterios de aceptación (AC-001 a AC-005); el conjunto de objetos exigibles suma 21. En el ámbito de la auditoría de destacar/quitar destacado: la auditoría ya no es objeto exigible tras la segunda convocatoria del stakeholder (criterio "no auditar"; la función FR-010 y la invariante CON-009 permanecen en alcance, pero su traza de auditoría no).
