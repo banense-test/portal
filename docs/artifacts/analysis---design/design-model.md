@@ -265,3 +265,128 @@ stop
 
 Los dos diagramas validados por el System Analyst en la especificación de UC-008 (actividad con carriles `|Personal de RRHH|`/`|Portal|`) y el de alcance de auditoría de la Especificación Complementaria se conservan como insumos: este storyboard no los duplica, los extiende a los caminos de pantalla. El mapeo de la capa de presentación sobre la estructura de Componentes del Software Architecture Document (COMP-002..COMP-007) entra en la sección siguiente.
 
+## Design Packages and Classes
+### Clases de UI (realización de la capa de presentación)
+
+Once clases de análisis UI (ACL-001..ACL-011), cada una trazada al UC que realiza y al subsistema del Software Architecture Document que la aloja: la capa de Presentación es empaquetado (CON-018) y ningún límite de subsistema se cruza por referencia de clase a clase — solo por la interfaz REST del portal (CON-017), igual que en la Vista Lógica del SAD. El estado de cliente existe en un solo lugar: el script de página del fichaje ACL-003 ({localStorage, marca de la pulsación, clave de idempotencia, reintento de 5 minutos} — FR-013, CON-018); el resto de las vistas no guardan nada a local (FR-013: ni el directorio ni las noticias se copian). ACL-010 y ACL-011 realizan las cuatro pantallas derivadas sancionadas por el stakeholder tal como están modeladas. La capa visual la fija el diseño obligatorio (CON-030): estas clases definen estructura y conducta, no apariencia.
+
+```plantuml
+@startuml Portal_UI_Classes
+title Clases UI (ACL) — vistas y controladores por UC, empaquetados por subsistema del SAD (COMP-002..COMP-007)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+package "Capa de Presentación — Razor Pages, empaquetado (CON-018, CON-030)" {
+  package "COMP-002 Registro de Jornada" #DAE8FC {
+    class "HomeView" as ACL001 <<view>> {
+      Widget de fichaje (CON-030)
+      Banner de destacada (CON-030)
+    }
+    class "ClockingWidgetController" as ACL002 <<controller>> {
+      Lee el estado de la jornada abierta o cerrada
+      Muestra Clock In en acento y Clock Out en peligro
+      Confirmación visible en menos de 1 s (NFR-001)
+    }
+    class "ClockPageScript" as ACL003 <<controller>> {
+      Timestamp de la pulsación del cliente (FR-013)
+      Idempotency key (FR-013)
+      Retry hasta 5 min (AC-005)
+      Sin service worker y sin SPA (CON-018)
+    }
+    class "ClockingHistoryView" as ACL004 <<view>> {
+      Tabla del mes en curso (UC-002)
+      Etiqueta In progress o Complete
+    }
+    class "ClockingReportController" as ACL009 <<controller>> {
+      Fichajes de todos (UC-003)
+      Export CSV con columnas exactas (CON-006)
+      EmployeeId = sAMAccountName (CON-004)
+      Fila del día sin salida exporta vacía (CON-005)
+    }
+    class "CorrectionFormView" as ACL010 <<view>> {
+      Pantalla derivada 4 sancionada por el stakeholder
+      Valor anterior de solo lectura (CON-008)
+      Motivo en texto libre (NFR-003)
+    }
+  }
+  package "COMP-003 Ciclo de Vida de Noticias" #D5E8D4 {
+    class "NewsListView" as ACL005 <<view>> {
+      Listado de más nueva a más antigua (FR-006)
+      Chips de categoría del diseño (CON-030)
+    }
+    class "NewsAdminController" as ACL006 <<controller>> {
+      Publicar editar despublicar destacar (UC-007 a UC-010)
+      Como máximo una destacada (CON-009)
+      Audita publicar editar despublicar (NFR-003)
+    }
+  }
+  package "COMP-004 Lectura de Directorio — solo lectura" #FFF2CC {
+    class "DirectoryView" as ACL007 <<view>> {
+      Búsqueda por nombre departamento u oficina (FR-011)
+      Seis campos LDAP de solo lectura (CON-012)
+      Huecos mostrados como guion (CON-011, CON-013)
+    }
+    class "OfflineNoticeView" as ACL011 <<view>> {
+      Pantallas derivadas 1 y 2 sancionadas
+      Mensaje sin conexión (FR-013)
+      Nada se copia a local (FR-013)
+    }
+  }
+  package "COMP-007 Categoría del Trabajador" #E1D5E7 {
+    class "CategoryAssignController" as ACL008 <<controller>> {
+      Lista cerrada de cuatro valores (CON-010)
+      Asignación audita quién y cuándo (NFR-003)
+      Única escritura del portal (CON-012)
+    }
+  }
+}
+
+interface "REST del portal (CON-017)" as IREST
+
+ACL002 ..> IREST : POST /api/clockings
+ACL003 ..> ACL002 : encola la pulsación
+ACL004 ..> IREST
+ACL009 ..> IREST : consulta + exportación CSV
+ACL005 ..> IREST
+ACL006 ..> IREST : CRUD de noticias
+ACL007 ..> IREST : directorio + categorías
+ACL008 ..> IREST : worker-categories
+ACL010 ..> IREST : corrección con valor y motivo
+
+ACL001 ..> ACL005 : banner de la destacada
+ACL009 ..> ACL010 : abre el foco (transición CREP a CFORM)
+ACL005 ..> ACL011 : instancia si la red falla
+ACL007 ..> ACL011 : instancia si la red falla
+
+note bottom of ACL003
+  El único estado de cliente del portal: el script de página del fichaje (FR-013)
+  por CON-018 — el servidor acepta la marca del cliente y rechaza el POST
+  repetido por idempotencia; una acción una cola una entidad.
+end note
+note bottom of ACL011
+  Pantallas derivadas 1 y 2 (News sin conexión y Directory sin conexión):
+  la conducta exigible de FR-013 según la sanción del stakeholder.
+end note
+note bottom of ACL010
+  Pantalla derivada 4 (foco de corrección dentro de Clocking report),
+  sancionada por el stakeholder: sin ella RRHH no puede ejecutar UC-005.
+end note
+@enduml
+```
+
+| Clase | Estereotipo | Subsistema (SAD) | UC que realiza | Fuente declarada |
+|---|---|---|---|---|
+| ACL-001 HomeView | `<<view>>` | capa (empaqueta) | Home de la topología | CON-030, UC-001, UC-006 |
+| ACL-002 ClockingWidgetController | `<<controller>>` | COMP-002 | UC-001 (flujo principal) | FR-001, NFR-001 |
+| ACL-003 ClockPageScript | `<<controller>>` | capa (script de página) | UC-001 flujo A1 | FR-013, CON-018, AC-005 |
+| ACL-004 ClockingHistoryView | `<<view>>` | COMP-002 | UC-002 | FR-002 |
+| ACL-005 NewsListView | `<<view>>` | COMP-003 | UC-006 | FR-006, CON-030 |
+| ACL-006 NewsAdminController | `<<controller>>` | COMP-003 | UC-007 a UC-010 | FR-007..FR-010, CON-009, NFR-003 |
+| ACL-007 DirectoryView | `<<view>>` | COMP-004 | UC-011 | FR-011, CON-011, CON-012, CON-013 |
+| ACL-008 CategoryAssignController | `<<controller>>` | COMP-007 | UC-012 | FR-012, CON-010, NFR-003 |
+| ACL-009 ClockingReportController | `<<controller>>` | COMP-002 | UC-003, UC-004 | FR-003, FR-004, CON-004..CON-007 |
+| ACL-010 CorrectionFormView | `<<view>>` | COMP-002 | UC-005 (pantalla derivada 4) | FR-005, CON-008 |
+| ACL-011 OfflineNoticeView | `<<view>>` | COMP-004 (instancia por NewsListView, COMP-003) | pantallas derivadas 1 y 2 | FR-013 |
+
+Las pantallas derivadas 1, 2 y 4 quedan sancionadas por el stakeholder tal como están modeladas: (1) y (2) son el comportamiento exigible de FR-013, (3) es la ventana temporal que AC-005 verifica y ACL-003 la realiza, y (4) es el único punto en que CON-008 exige capturar valor anterior y motivo — sin una vista de captura, RRHH no puede ejecutar UC-005. Las condiciones de las bifurcaciones del storyboard son interrogaciones simples; el rastro identificativo (FR-NNN, CON-NNN, NFR-NNN) vive en las acciones, y las notificaciones de las condiciones en las notas de diagrama.
+
