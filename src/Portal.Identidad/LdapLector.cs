@@ -93,7 +93,11 @@ public sealed class LdapLector : ILecturaLdapDirectorio, IDisposable
 
     private static string EsPersona() => "(objectCategory=person)";
     private static string Igual(string atributo, string valor) => $"({atributo}={Escapa(valor)})";
-    private static string ComponeAnd(IEnumerable<string> clausulas) => $"(&{string.Concat(clausulas)})";
+
+    /// <summary>Una sola cláusula no se envuelve: (&...) sin contenido extra
+    /// es igual de válida pero menos legible; dos o más se conjuntan.</summary>
+    private static string ComponeAnd(IReadOnlyList<string> clausulas) =>
+        clausulas.Count == 1 ? clausulas[0] : $"(&{string.Concat(clausulas)})";
 
     private static string Escapa(string valor) =>
         valor.Replace("\\", "\\5c").Replace("*", "\\2a")
