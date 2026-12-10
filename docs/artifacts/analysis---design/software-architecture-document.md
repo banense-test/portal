@@ -2,8 +2,8 @@
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 3 (Ciclo 1) |
-| Estado | Borrador — custodia de trazas verificada (Software Architecture Document#F3); pendiente de la tercera convocatoria LCO |
+| Iteración | 4 (Ciclo 1) |
+| Estado | Borrador — custodia de trazas vigente, fila de NFR-002 publicada en la tabla Traceability (Software Architecture Document#F4) y rótulo de versión de la prosa corregido (#F5); pendiente de la cuarta convocatoria LCO |
 | Hito objetivo | Lifecycle Objectives (LCO) |
 ## Architectural Representation
 El SAD es una colección de vistas organizadas por el modelo 4+1, donde cada vista es un diagrama UML validado y la prosa cubre solo lo que el diagrama no expresa. Versión Inception IT-2: la Vista Lógica re-hecha sobre el eje de cambio con la columna de Volatilidad corregida del Use-Case Model (corrige Software Architecture Document#F1), la Vista de Despliegue con la topología de dos servidores confirmada por el stakeholder (ADR-005) y la tabla de Traceability re-escrita (corrige #F2). Esta es la arquitectura candidata para la segunda convocatoria del hito LCO:
