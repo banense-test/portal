@@ -1374,141 +1374,52 @@ end note
 **Condición de re-disparo, registrada para que no se pierda.** Esta lente vuelve a tener trabajo si una Petición de Cambio o una expansión de alcance introduce rediseño de proceso, exige validación de vocabulario de dominio, o deja una decisión de negocio sin resolver que hoy llega resuelta. En ese momento el veredicto §4 deja de sostenerse, Business Modeling pasa a activa y su ausencia se convierte en el defecto principal, con la exigencia del modelo de negocio completo —casos de uso de negocio, realizaciones con trabajadores y entidades, y anotaciones de automatización—. Mientras el ledger no registre tal CR, la condición no se cumple.
 
 ### Management Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-Primera revisión de esta lente sobre el proyecto: no hay hallazgos propios de ciclos anteriores que reconciliar, y no se cierra ninguno ajeno — la propiedad de lente es estricta. Lo que sigue son las decisiones del stakeholder recibidas en esta revisión, el estado de cada defecto abierto con su dueño, y la distribución de los hallazgos por severidad y artefacto.
+#### Cierres de esta lente en REV-02
 
-**Decisiones del stakeholder en esta revisión:**
+Los dos hallazgos de gestión de la primera convocatoria están cerrados, verificados en el artefacto corregido y no en la declaración de su autor.
+
+| Hallazgo | Severidad previa | Qué lo cierra | Evidencia en el artefacto corregido |
+|---|---|---|---|
+| `Iteration Plan#F1` (gestión) | Mayor | La fila AC-004 declara que no es compuerta de ningún hito: resultado de negocio posterior, medido por STK-002 con Infraestructura fuera del proyecto; BG-003 comparte ese destino y la nota del Gantt lo repite | «no es compuerta de ningún hito del proyecto: resultado de negocio posterior al proyecto, medido por STK-002 (Miguel Torres) con el equipo de Infraestructura, fuera del proyecto; el hito PR se cierra sin esperar la ventana de 3 meses» |
+| `Iteration Plan#F2` | Menor | La tabla de tramos no declara estado de terminación de ningún tramo y remite al Document Control de cada artefacto y al Review Record, dueños de ese estado; la columna «Estado» y la afirmación «listo (comprobado en S1)» desaparecieron | «Estado de los tramos: la puerta juzga el artefacto, no el tramo — el estado verificable de cada artefacto es el que registran su Document Control y el Review Record REV-02 … esta tabla no declara ninguno» |
+
+#### Acciones abiertas que esta convocatoria deja
+
+| Acción | Propietario | Severidad | Cierra cuando |
+|---|---|---|---|
+| Retirar el marcador `[ASSUMPTION]` de la línea base de BG-001 y escribir la decisión del stakeholder: medición fuera del proyecto, una vez entregado, retrospectiva | System Analyst | Mayor | La Vision no afirma ningún punto de captura dentro del proyecto |
+| Reescribir el tratamiento de R004 sobre esa decisión; retirar la planificación de Transición y al Project Manager como ejecutor; recalcular magnitud y propietario | Project Manager | Mayor | El registro no programa captura dentro del proyecto y R004 deja de figurar como riesgo moderado propio del equipo |
+| Revisar las ocho aristas `Realizes` SUSPECT contra la Vista Lógica corregida y declararlas limpias | System Analyst (custodio de trazas) | Mayor | El árbol no marca SUSPECT en ninguna arista de realización — `Software Architecture Document#F3` |
+| Sustituir «único CU en Volatility: High» por los cuatro reales y corregir los insumos de prueba de Elaboration | Test Manager | Mayor | Las menciones coinciden con la columna del Use-Case Model — `Test Evaluation Summary#F3` |
+| Actualizar el Document Control del registro de riesgos y el rótulo del nodo del diagrama | Project Manager | Menor | `Risk List#F1` (lente técnica) cerrado |
+
+**Precedencia.** Los dos hallazgos de esta lente se cierran juntos y contra la misma decisión: el Vision deja de marcar el supuesto y la Lista de Riesgos deja de programar la captura. No dependen de los otros dos Mayores, ni éstos de ellos. El Menor del registro de riesgos pertenece a la lente técnica y se corrige en el turno de su propietario.
+
+**Lo que esta puerta verifica y sostiene — sin hallazgo de esta lente.**
+
+**Change Request.** El ledger existe, su registro de decisiones declara que no hay Peticiones de Cambio abiertas hacia un artefacto, y remite al Issue del tracker como estado vivo bajo el régimen `cr:*` que el plan exige en su criterio de salida 6. Con él, LCO-7 pasa a MET.
+
+**Iteration Plan, además de los dos cierres.** Ocho iteraciones y cuatro puertas sin fecha de arranque ni duración inventada por tramo; las puertas humanas figuran como sucesos de cola medida y no como estimación (R005, CON-023); no se recorta ni se aplaza alcance declarado en ningún criterio de salida.
+
+**Risk List, además del defecto de R004.** Cinco riesgos con probabilidad e impacto en la escala del Development Case y magnitud igual a la banda de su producto, sin escala propia; R001, R002 y R005 anclados en la concesión previa de la patrocinadora citando su párrafo; R003 evita nombrando la etapa que elimina su causa —la PoC del flujo A1 sobre Chrome y Edge reales con red real cortada— y R004 transfiere al propietario correcto. Ninguna mitigación ni contingencia recorta o aplaza alcance declarado. Las aristas `DependsOn` de R001..R005 hacia UC-001, UC-004, UC-011, BG-001 y BG-003 están en el árbol y limpias.
+
+**Development Case.** Conformidad con la línea base verificada por esta lente: la disciplina de Business Modeling figura inactiva con su veredicto fundado, la de Discovery no aplica por regla del proyecto, la propiedad primaria de los artefactos CORE está intacta y no se lista ningún artefacto fuera del universo CORE más opcionales.
+
+**Iteration Assessment.** No evaluada por diseño: el Project Manager la escribe en el punto de evaluación posterior a esta revisión y no podría describir la iteración que se revisa. Su ausencia no es hallazgo ni condición de la puerta.
+
+#### Decisiones del stakeholder en esta revisión
 
 | Pregunta | Respuesta registrada | Efecto |
 |---|---|---|
-| ¿Acepta el alcance y los objetivos declarados? | Sí | `Stakeholder confirmation: CONFIRMED` — la frontera del alcance queda acordada (LCO-1, LCO-2) |
-| ¿Sanciona avanzar más allá del hito LCO? | No | `Stakeholder sanction: REFUSED` — la fase no avanza; el remedio es otra iteración de Inception |
-| ¿Cómo se verifica AC-004 y BG-003? | El hito PR se cierra con la adopción tratada como resultado de negocio posterior, medido por RRHH fuera del proyecto; lo medirá Miguel Torres con el equipo de Infraestructura | AC-004 deja de ser un gate de Transition y deja de tener un responsable inexistente — ver Plan F1 |
+| ¿Sigue aceptando el alcance y los objetivos declarados? | Sí | `Stakeholder confirmation: CONFIRMED` — LCO-1 se mantiene en MET; la frontera del alcance sigue acordada |
+| ¿Sanciona avanzar más allá del hito LCO? | No | `Stakeholder sanction: REFUSED` — la fase no avanza; el remedio es otra iteración de Inception, contingencia declarada de R005 |
+| ¿Dónde se captura la línea base que BG-001 mide? | Las mediciones se harán fuera de este proyecto, una vez entregado, como verificación retrospectiva | Retira el supuesto del Vision y obliga a reescribir el tratamiento de R004 — los dos hallazgos nuevos de esta lente |
 
-**Acciones abiertas y propietarios:**
-
-| Acción | Propietario | Severidad | Bloquea la puerta |
-|---|---|---|---|
-| Eliminar del artefacto la auditoría de destacar y quitar el destacado que el stakeholder declinó, y alinear la entrada de NFR-003 con la lista cerrada | System Analyst | Crítica | Sí |
-| Retirar del diseño y de los objetos verificables la auditoría heredada del destacado | Software Architect, Test Manager | Crítica (arrastre) | Sí |
-| Publicar volatilidades coherentes por UC, con UC-001 en High | System Analyst | Mayor | Sí |
-| Rehacer la Vista Lógica sobre el eje de cambio, tras corregir las volatilidades | Software Architect | Mayor | Sí |
-| Publicar el artefacto Change Request con el ledger operativo y el régimen de etiquetas `cr:*` | Change Control Manager | Mayor | Sí |
-| Retirar del Test Evaluation Summary el 30-50 % de esfuerzo de prueba o marcarlo como supuesto | Test Manager | Mayor | Sí |
-| Incorporar al Iteration Plan la decisión de AC-004/BG-003 y retirar su asignación a Transition T1 | Project Manager | Mayor | Sí |
-| Corregir la tabla de trazabilidad del SAD — aristas en la fila del componente que deriva del input | Software Architect | Menor | No |
-| Corregir el recuento de requisitos del Test Evaluation Summary — 13 FR, 3 NFR, 5 AC | Test Manager | Menor | No |
-| Corregir el fundamento del disparador del Modelo de Datos sobre las cuatro familias reales | Process Engineer | Menor | No |
-| Retirar del Iteration Plan los estados «listo» que la puerta no ha verificado | Project Manager | Menor | No |
-
-**Dependencias entre acciones que no deben romperse.** La reelaboración de la Vista Lógica consume las volatilidades corregidas: rehacer la partición antes de que el Use-Case Model publique un solo UC en High la rehará sobre el mismo insumo vacío. La retirada de la auditoría del destacado no se agota en la especificación: el Software Architect y el Test Manager la heredaron y deben retirarla de su trabajo aunque el texto desaparezca.
-
-```plantuml
-@startmindmap
-title Riesgos de la Lista de Riesgos — magnitud, tendencia y estado de retiro en la puerta LCO
-skinparam shadowing false
-
-* Riesgos Inception It-1\n5 riesgos, exposicion total 39
-** Significativa (aceptada por CON-032) #F8CECC
-*** R005 P4 x I3 = 12\nCola humana de validacion y revision de hito
-**** Tendencia: primera puntuacion\n(no hay tendencia que medir)
-**** Estado: abierto, aceptado\nmitigacion: se registra al ocurrir\ncontingencia: otra iteracion
-*** R001 P3 x I3 = 9\nAtributos LDAP vacios en las 3 oficinas
-**** Tendencia: primera puntuacion
-**** Estado: abierto, aceptado\nmitigacion: PoC del directorio en Elaboration\ncontingencia: campo en blanco, sin valor inventado
-** Moderada
-*** R003 P2 x I4 = 8\nReintento del fichaje sin ensayo en navegador real
-**** Tendencia: primera puntuacion
-**** Estado: abierto, EVITAR\netapa nombrada: PoC del flujo A1 en Elaboration\nsobre Chrome y Edge reales con red cortada
-*** R002 P3 x I2 = 6\nAdopcion del fichaje digital
-**** Tendencia: primera puntuacion
-**** Estado: abierto, aceptado\nmitigacion: campana de STK-001, sin trabajo del equipo
-** Menor
-*** R004 P2 x I2 = 4\nLinea base de BG-001 sin dueno de medicion
-**** Tendencia: primera puntuacion
-**** Estado: abierto, TRANSFERIDO a STK-001
-**** contingencia: medicion retrospectiva, criterio no rebajado
-** No abiertos — causa cerrada por restriccion declarada
-*** Disponibilidad y configuracion de Keycloak y AD\nCON-032 las excluye; operador STK-003
-*** Duplicados por reintento concurrente\nla idempotencia de FR-013 es el mecanismo disenado
-*** Perdida con red caida mas de 5 minutos\nfuera de alcance: el empleado lo comunica a RRHH
-*** Huecos del directorio por atributo vacio\nconducta fijada por CON-011; el riesgo es R001
-@endmindmap
-```
-
-**Lectura del retiro de riesgos.** Es la primera puntuación de este registro —no existe tendencia porque nada ha cerrado— de modo que la prueba que esta puerta exige no es la pendiente sino la calidad del tratamiento: R003 se evita con una etapa nombrada y fechada por fase, R004 se transfiere a quien puede ejercer la medición, y R001/R002/R005 se aceptan con mitigación y contingencia declaradas bajo la concesión previa de la patrocinadora. El riesgo de proceso que esta puerta confirma es **R005**: la sanción negada materializa su contingencia declarada —otra iteración— y no requiere ninguna decisión nueva.
-
-**Distribución de hallazgos por artefacto (todas las lentes del hito):**
-
-```plantuml
-@startuml MRLCO_DefectDistribution
-title Distribucion de hallazgos abiertos del hito LCO por artefacto y severidad
-skinparam shadowing false
-skinparam classAttributeIconSize 0
-
-class "Supplementary Specification" as SS #F8CECC {
-  Critico : 1 — SS F1
-  Mayor : 0
-  Menor : 0
-}
-class "Use-Case Model" as UCM #F8CECC {
-  Critico : 0
-  Mayor : 1 — UCM F1
-  Menor : 0
-}
-class "Software Architecture Document" as SAD #F8CECC {
-  Critico : 0
-  Mayor : 1 — SAD F1
-  Menor : 1 — SAD F2
-}
-class "Iteration Plan" as IP #FFF2CC {
-  Critico : 0
-  Mayor : 2 — IP F1 (tecnica), Plan F1 (esta lente)
-  Menor : 1 — Plan F2 (esta lente)
-}
-class "Test Evaluation Summary" as TES #F8CECC {
-  Critico : 0
-  Mayor : 1 — TES F1
-  Menor : 1 — TES F2
-}
-class "Development Case" as DC #FFF2CC {
-  Critico : 0
-  Mayor : 0
-  Menor : 1 — DC F1
-}
-class "Vision" as V #D5E8D4 {
-  Critico : 0
-  Mayor : 0
-  Menor : 0
-}
-class "Risk List" as RL #D5E8D4 {
-  Critico : 0
-  Mayor : 0
-  Menor : 0
-}
-class "Change Request" as CR #EEEEEE {
-  estado : el artefacto no existe
-  se registra contra el criterio de salida 6
-  del Iteration Plan (IP F1)
-}
-
-note bottom of V
-  Vision y Risk List son los dos artefactos que esta puerta
-  aprueba sin reservas: el primero declara su supuesto de linea
-  base; el segundo puntua, acepta y transfiere dentro de la
-  concesion de CON-032 sin recortar alcance.
-end note
-note bottom of IP
-  El umbral del hito no lo fija el numero de hallazgos: cuatro
-  de los nueve artefactos no se sancionan por un defecto cada uno,
-  y el Critico de la especificacion es una orden de correccion
-  del stakeholder sin ejecutar.
-end note
-@enduml
-```
+**Stakeholder acceptance:** el stakeholder confirmó el alcance y los objetivos declarados en esta revisión; su respuesta es la aceptación registrada.
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->
