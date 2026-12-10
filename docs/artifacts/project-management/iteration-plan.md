@@ -341,26 +341,24 @@ end note
 - **La cola humana no es un tramo planificable:** la validación humana contra el Keycloak y el AD reales (CON-027) corre fuera del plan del equipo (Infraestructura con RRHH, antes del cierre de la fase); si retrasa el hito, el remedio declarado es otra iteración (CON-032) — la cola se registra al ocurrir (R005), nunca se acota ni se pronostica.
 - **Roles por etapa de E1** — la tabla de tramos vive en Plan and Milestones; los roles fuera de fase no trabajan aquí: el plan no nombra trabajo que el proceso no corre en la fase.
 ## Use Cases and Scenarios Addressed
+La iteración analiza la totalidad del alcance declarado — el conjunto seleccionado es la lista completa de 12 UC. La especificación completa de Elaboration (objetivo ≥ 80 % de detalle por UC) corre ya por el proceso; la columna Volatilidad del Use-Case Model es fuente única — este plan nombra solo el tratamiento y remite a la fuente, sin reproducir valor con motivo propio (corrección `Iteration Plan#F2` de REV-03):
 
-La iteración analiza la totalidad del alcance declarado — el conjunto seleccionado es la lista completa. Los 12 CU quedaron detallados o encuestados en It-1; It-4 no modifica tratamiento ni frontera: la corrección de `Iteration Plan#F2` (REV-03) retiró el valor de volatilidad de las filas — el valor de cada CU se lee en la columna única del Use-Case Model: UC-011 High y UC-012 Low entre ellas; este plan no reproduce valor alguno con motivo propio, nombra el tratamiento y remite a la fuente.
-
-| CU | Nombre | Fuente | Tratamiento |
+| CU | Nombre | Fuente | Tratamiento en E1 |
 |---|---|---|---|
-| UC-001 | Fichar entrada o salida | FR-001, FR-013 | Detalle completo (flujo principal + A1 offline + A2 duplicado + A3 par incompleto) |
-| UC-002 | Consultar histórico mensual propio | FR-002 | Encuesta (prioridad Must) |
-| UC-003 | Consultar fichajes de todos los empleados | FR-003 | Encuesta (Must) |
-| UC-004 | Exportar informe mensual CSV | FR-004 | Encuesta (Must) |
-| UC-005 | Corregir o insertar fichaje | FR-005 | Encuesta (Must) |
-| UC-006 | Leer noticias | FR-006 | Encuesta (Must) |
-| UC-007 | Publicar noticia | FR-007 | Encuesta (Must) |
-| UC-008 | Editar noticia | FR-008 | Encuesta (Must) |
-| UC-009 | Despublicar noticia | FR-009 | Detalle completo (invariante global CON-009) |
-| UC-010 | Destacar noticia | FR-010 | Encuesta (Must) — misma invariante CON-009 |
-| UC-011 | Buscar empleados en el directorio | FR-011 | Encuesta (Must) |
-| UC-012 | Asignar categoría del trabajador | FR-012 | Encuesta (Must) |
+| UC-001 | Fichar entrada o salida | FR-001, FR-013 | Detalle completo — flujo principal + A1 offline + A2 duplicado + A3 par incompleto; ancla de la prueba de arquitectura (R003, AC-005) |
+| UC-002 | Consultar histórico mensual propio | FR-002 | Detalle completo (V3 de 2026-12-10) — realización por COMP-002 |
+| UC-003 | Consultar fichajes de todos los empleados | FR-003 | Detalle completo (V3) — realización por COMP-002 |
+| UC-004 | Exportar informe mensual CSV | FR-004 | Detalle completo (V3) — tres alternativas nuevas; realización por COMP-002; superficie de R001 (extremo declarado vigente) |
+| UC-005 | Corregir o insertar fichaje | FR-005 | Detalle completo (V3) — régimen CON-008; realización por COMP-002 con rastro de COMP-006 |
+| UC-006 | Leer noticias | FR-006 | Detalle en curso — realización por COMP-003 |
+| UC-007 | Publicar noticia | FR-007 | Detalle en curso — realización por COMP-003 |
+| UC-008 | Editar noticia | FR-008 | Detalle en curso — realización por COMP-003 |
+| UC-009 | Despublicar noticia | FR-009 | Detalle completo (invariante global CON-009) — realización por COMP-003 |
+| UC-010 | Destacar noticia | FR-010 | Detalle en curso — misma invariante CON-009 |
+| UC-011 | Buscar empleados en el directorio | FR-011 | Detalle completo (V3) — realización por COMP-004; superficie de R001 (extremo declarado vigente) |
+| UC-012 | Asignar categoría del trabajador | FR-012 | Detalle en curso — realización por COMP-007 |
 
-Los detalles de Inception fijan la frontera: UC-001 y UC-009 son los dos CU arquitectónicamente significativos; los 10 restantes reciben detalle en Elaboration (E1). El mapeo de la implementación por iteración de Construction está en la hoja de ruta gruesa.
-
+La frontera se conserva del detalle de Inception: UC-001 y UC-009 son los dos CU arquitectónicamente significativos; los diez restantes reciben su detalle completo en E1 (cobertura ≥ 80 %, objetivo de fase). Los ocho contratos V3 del System Analyst (2026-12-10) aterrizan en las responsabilidades de contrato vigentes del SAD y del Design Model — el blanco de la validación empírica de R001 y R003.
 ## Evaluation Criteria
 
 ### Cobertura de los criterios de aceptación declarados (AC-001..AC-005)
