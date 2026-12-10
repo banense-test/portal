@@ -14,4 +14,9 @@
     <PackageReference Include="System.DirectoryServices.Protocols" Version="8.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Cobertura white-box en tests/Portal.Tests (CLS-018, CON-027). -->
+    <InternalsVisibleTo Include="Portal.Tests" />
+  </ItemGroup>
+
 </Project>
