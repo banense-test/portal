@@ -475,187 +475,108 @@ a su autor.
 
 ## Findings
 ### Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-Ocho hallazgos sobre ocho artefactos revisados. El mapa de abajo los sitúa en la cadena de consumo: dónde se
-sienta cada defecto y qué rol lo hereda si nadie lo corrige.
+Ocho hallazgos cerrados de la primera convocatoria y cinco nuevos en la segunda, sobre once artefactos evaluados. El mapa de abajo sitúa los nuevos en la cadena de consumo: dónde se sienta cada defecto y qué rol lo hereda si nadie lo corrige.
 
 ```plantuml
-@startuml ReviewerLCO_AnnotatedChain
-title Donde se sienta cada hallazgo en la cadena de artefactos
+@startuml ReviewerLCO2_AnnotatedChain
+title Dónde se sienta cada hallazgo de It-2 en la cadena de consumo
 skinparam shadowing false
 left to right direction
 skinparam componentStyle rectangle
 
-component "Vision" as V #D5E8D4
-component "Use-Case Model" as UCM #F8CECC
-component "Supplementary Specification" as SS #F8CECC
-component "Risk List" as RL #D5E8D4
-component "Iteration Plan" as IP #F8CECC
+component "Use-Case Model\ncolumna Volatilidad\nFUENTE ÚNICA — correcta" as UCM #D5E8D4
+component "Vision" as V #F8CECC
 component "Software Architecture Document" as SAD #F8CECC
+component "Iteration Plan" as IP #F8CECC
 component "Test Evaluation Summary" as TES #F8CECC
-component "Development Case" as DC #FFF2CC
+component "Risk List" as RL #FFF2CC
+component "Supplementary Specification" as SS #D5E8D4
+component "Development Case" as DC #D5E8D4
+component "Change Request\nledger operativo" as CR #D5E8D4
 
-V --> UCM : FR-NNN
-UCM --> SAD : UC-NNN y volatilidad
-SS --> SAD : NFR y mecanismos
-RL --> IP : riesgos
+UCM --> SAD : UC-NNN y volatilidad (citada, no reproducida)
+UCM --> IP : volatilidad por CU
+UCM --> TES : volatilidad por CU
+SS --> SAD : mecanismos y NFR
 DC --> UCM : tailoring
-SAD --> TES : arquitectura bajo prueba
+RL --> IP : riesgos
+CR --> IP : criterio de salida 6
 
-note top of SS
-  SS F1 Critical — la auditoria de «destacar» se anadio a NFR-003.
-  El stakeholder la declino (turno 2 de esta revision):
-  el texto debe eliminarse del artefacto.
-end note
-note bottom of UCM
-  UCM F1 Major — ningun UC en «Volatility: High»; UC-001 se declara
-  Low en la encuesta y su propio detalle cita Vol: High. El SAD reparte
-  COMP-001 y COMP-002 sobre ese High.
-end note
-note right of SAD
-  SAD F1 Major — subsistemas en paquetes por capa
-  (Presentacion / Aplicacion / Integracion) y por area funcional.
-  SAD F2 Minor — aristas copiadas y fila vacia en su trazabilidad.
+note bottom of V
+  Vision F1 Major — columna Volatilidad propia.
+  F-01 y F-02 «Low/Medium» donde UC-001 es High;
+  F-04 «Low» donde UC-004 y UC-005 son High;
+  F-07 «Medium» donde UC-011 es High.
 end note
 note bottom of IP
-  IP F1 Major — el criterio de salida 6 exige el ledger de Peticiones
-  de Cambio: no existe el artefacto ni una entrada en el tracker.
+  IP F2 Major — reproduce la columna.
+  UC-011 Medium (real High), UC-012 Medium (real Low),
+  bajo una frase que afirma no reproducirla.
 end note
 note bottom of TES
-  TES F1 Major — «30-50 % del esfuerzo del proyecto» sin fuente ni
-  [ASSUMPTION]. TES F2 Minor — 13 requisitos donde hay 16.
+  TES F3 Major — «unico CU en High», cuatro veces.
+  Los insumos de prueba de Elaboration omiten
+  los tres High restantes.
 end note
-note bottom of DC
-  DC F1 Minor — el fundamento del opcional Modelo de Datos afirma que
-  PostgreSQL solo guarda la categoria del trabajador.
+note right of SAD
+  SAD F3 Major — 8 aristas Realizes SUSPECT.
+  La Vista Logica cambio COMP-002/003/004 de contenido
+  y el custodio de trazas no reviso las aristas.
 end note
+note bottom of RL
+  Risk List F1 Minor — Document Control en Iteracion 1,
+  cuerpo ya en It-2; nodo del diagrama rotulado It-1.
+end note
+
+V -[hidden]-SAD
 @enduml
 ```
 
-#### Supplementary Specification — SS F1 (Critical)
+#### Vision — Vision#F1 (Major)
 
-El stakeholder resolvió la pregunta que este hallazgo elevaba: **no se audita destacar una noticia ni quitarle el
-destacado** — «No vamos a auditar destacar una noticia o quitarle el destacado». La sección Functionality sigue
-afirmando lo contrario: «La operación de destacar o quitar el destacado de una noticia se audita con la terna igual
-que publicar, editar y despublicar (deriva del principio de FR-008...)». NFR-003 nunca enumeró esa operación, la
-Especificación la añadió por razonamiento propio sin marca `[DERIVED]`, y la respuesta del stakeholder confirma que
-esa derivación no se concede. El defecto es ahora una orden de corrección, no una opción: el texto debe
-desaparecer. Mientras siga escrito, el Software Architect —que ya hace que COMP-003 escriba auditoría en cada
-operación de noticias— y el Test Manager, que hereda la obligación como objeto verificable, construirán y probarán
-un rastro que el stakeholder no quiere.
+La tabla Features publica una columna Volatilidad propia que contradice el insumo único que el proyecto ya corrigió, y sobrevivió a la corrección sin tocarse. El Use-Case Model declara su columna «la fuente única de volatilidad cuadro por cuadro: es el insumo de la descomposición del arquitecto», y el SAD y el Iteration Plan dicen citarla y no reproducirla. El Vision hace lo contrario: la reproduce por función y con valores incompatibles — F-01 y F-02 declaran Low y Medium cuando el CU que ambas realizan (UC-001) es High; F-04 declara Low cuando UC-004 y UC-005 son High; F-07 declara Medium cuando UC-011 es High. Peor que el desacuerdo es su motivo: F-02 y F-04 se declaran estables porque «el mecanismo está fijado» y «el formato y el régimen están fijados por regla declarada», que es exactamente el criterio que `Use-Case Model#F1` rechazó — la volatilidad se elige por exposición al cambio del proceso, no por la estabilidad del mecanismo que lo implementa. El Vision es el artefacto que el stakeholder lee para confirmar la frontera del alcance (LCO-1 y LCO-2), de modo que la baseline publica ahora dos respuestas distintas a la misma pregunta, y la equivocada está en el documento que se lleva a la confirmación del patrocinador.
 
-**Remediación:** eliminar de la sección Functionality la frase que obliga a auditar destacar y quitar el destacado,
-y dejar la entrada de Auditoría (NFR-003) con la lista cerrada del stakeholder: publicación, edición,
-despublicación, cambio de categoría de trabajador y corrección/inserto de fichaje, con valor anterior y motivo solo
-en la corrección de fichaje. No sustituirla por una marca `[DERIVED]` — la derivación fue declinada, no está
-pendiente. Eliminar cualquier otra referencia heredada al destacado como operación auditada. Destacar sigue en
-alcance como función (FR-010, CON-009): lo que sale del alcance es únicamente su auditoría. Avisar al Software
-Architect y al Test Manager de que el alcance de auditoría se estrechó.
+**Remediación:** retirar la columna Volatilidad de la tabla Features — es un juicio arquitectónico que este artefacto no posee y que el Use-Case Model ya publica como fuente única — y sustituirla por la remisión al UC que realiza cada función (F-01 y F-02 → UC-001; F-04 → UC-003, UC-004, UC-005; F-07 → UC-011), dejando que la volatilidad se lea donde se declara. Si el Vision necesita conservar la señal, que la copie literal del Use-Case Model sin reescribir su motivo: High en F-01/F-02 (por UC-001), en F-04 (por UC-004 y UC-005) y en F-07 (por UC-011). No repetir el razonamiento «el mecanismo está fijado»: fue el criterio rechazado en `Use-Case Model#F1`.
 
-#### Use-Case Model — UCM F1 (Major)
+#### Software Architecture Document — SAD#F3 (Major)
 
-El modelo se contradice en la única columna de la que depende el reparto de la arquitectura. La tabla Use-Case
-Survey asigna a UC-001 «Volatilidad: Low»; la especificación del mismo UC-001 se rotula, unas líneas después,
-«[Volatilidad: Low — Vol: High del flujo offline cubierto por el CU, mecanismo ya fijado]». Ningún UC queda
-marcado «Volatility: High»: UC-001 y UC-009, los dos que el documento trata como arquitectónicamente
-significativos, se declaran Low, y los Medium lo son por reglas de negocio fijadas, no por volatilidad. El SAD ya
-consumió ese insumo: su Vista de Casos de Uso ordena la priorización sobre estas volatilidades y su Vista Lógica
-reparte COMP-001 y COMP-002 —Presentación y API de Fichajes— sobre el flujo offline de UC-001 que la encuesta
-declara Low. Sin un solo High, la regla de partición de subsistemas no tiene de dónde derivarse.
+Ocho aristas de realización de la tabla Traceability siguen SUSPECT al cierre de la fase: UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008 y UC-011 apuntan a componentes (COMP-002, COMP-003, COMP-004) cuyo extremo cambió en esta misma iteración, y el rol señalado —System Analyst, custodio del repositorio de trazas— no ha revisado el cambio. La Vista Lógica se rehizo por completo en It-2: COMP-002 pasó de «API de Fichajes» a «Registro de Jornada» absorbiendo cinco UC, COMP-003 de «API de Noticias» a «Ciclo de Vida de Noticias» absorbiendo cinco, y COMP-004 de «API de Directorio» a «Lectura de Directorio»; el Software Architect republicó las aristas sobre los componentes nuevos sin que el dueño de los casos de uso confirmara que cada UC sigue cayendo donde su fila dice. Una arista SUSPECT abierta al cierre de fase es la definición del hallazgo: el grafo no afirma ni niega la cobertura, y el criterio LCO-2 —frontera del alcance y trazabilidad— no puede leerse en MET mientras el propio árbol marque la cadena como no revisada. Las aristas de riesgo hacia UC-001 (R002, R003, R005) sí quedaron verificadas y limpias y no entran en este hallazgo.
 
-**Remediación:** fijar una sola volatilidad por UC en todo el documento, elegida por exposición al cambio del
-proceso y no por estabilidad del mecanismo: UC-001 es High —su propio detalle lo dice, es el objeto de R003 y el
-único comportamiento distribuido del sistema—; UC-009 y UC-010 sostienen la invariante global CON-009 y merecen al
-menos Medium. Corregir la encuesta y el rótulo, publicar la columna como fuente única y avisar al Software
-Architect de que el insumo cambió.
+**Remediación:** que el System Analyst revise las ocho aristas una a una contra la Vista Lógica corregida y las declare limpias en el registro de trazas — el mapeo es verificable y debería sostenerse: UC-002..UC-005 caen en COMP-002 porque las cuatro tratan el mismo dato de jornada, UC-006..UC-008 en COMP-003 por el ciclo de vida de noticias, y UC-011 en COMP-004 por la lectura del directorio. Si alguna no se sostiene, la arista se corrige en la tabla del componente que la posee, no se deja la marca. Añadir a la tabla Traceability la fecha de la revisión del custodio, para que una redefinición futura de componentes no vuelva a dejar el grafo sin dueño.
 
-#### Software Architecture Document — SAD F1 (Major) y SAD F2 (Minor)
+#### Iteration Plan — Iteration Plan#F2 (Major)
 
-**SAD F1 (Major) — partición en subsistemas.** Los tres paquetes de la Vista Lógica son capas
-—Presentación / Aplicación / Integración de Identidad— y cinco de los seis componentes se nombran por capa
-(COMP-001 Portal Web), por la familia de datos que atienden (API de Fichajes, API de Noticias, API de Directorio)
-o por el mecanismo que implementan (COMP-006 Registro de Auditoría). El documento declara la regla contraria dos
-párrafos antes —«la descomposición sigue el eje de cambio declarado, no la lista de funciones»— y no la cumple;
-ningún subsistema se ancla a un caso de uso de volatilidad alta, y la causa próxima es el hallazgo UCM F1. El
-consumidor inmediato es el Designer: el Design Model de Elaboration hereda estos seis límites, y un límite trazado
-por capa obliga a tocar todos los subsistemas cuando cambia una sola regla de negocio volátil.
+El plan afirma que ya no reproduce la columna de volatilidad y acto seguido la reproduce con dos valores falsos. Su tabla «Use Cases and Scenarios Addressed» asigna a UC-011 «volatilidad Medium por R001» y a UC-012 «Medium — lista cerrada CON-010», cuando la columna corregida del Use-Case Model declara UC-011 High (el acoplamiento a AD es uno de los cuatro ejes de cambio) y UC-012 Low. La frase que debía impedirlo —«La columna de volatilidad corregida es la fuente única — este plan ya no la reproduce como insumo»— está escrita justo debajo de la tabla que la reproduce, de modo que el plan se autoriza a sí mismo a no repetirla y la repite mal. El daño es de consumo: el plan es el artefacto del que el Project Manager arranca Elaboration (E1 detalla los diez CU restantes), y un UC-011 degradado a Medium sale de la lista de los que conducen la arquitectura, mientras UC-012 sube a Medium sin motivo; el SAD ya había establecido que UC-011 es el eje de cambio del acoplamiento a AD y la superficie de R001.
 
-**Remediación:** rehacer la Vista Lógica sobre el eje de cambio, con un subsistema por cúmulo de reglas volátiles
-declaradas y nombrado por lo que encapsula —«Registro de Jornada» (CON-007, CON-008, FR-013), «Ciclo de Vida de
-Noticias» (CON-009, FR-008, FR-009), «Categoría del Trabajador» (CON-010, CON-012), «Lectura de Directorio»
-(CON-001, CON-012, R001)— dejando auth y auditoría como mecanismos transversales y no como subsistemas, y
-expresando las capas como decisión de empaquetado y despliegue. Cada subsistema nombra en su nota la regla volátil
-que lo justifica. Hacerlo junto con UCM F1.
+**Remediación:** sustituir la columna de tratamiento de la tabla por la referencia al Use-Case Model sin reescribir el valor — UC-011 High y UC-012 Low —, o, mejor y coherente con lo que el propio plan declara, eliminar el valor de volatilidad de las filas y dejar solo el tratamiento (detalle completo / encuesta), remitiendo a la columna única. Corregir en el mismo movimiento la frase que declara no reproducirla, para que describa lo que la tabla hace.
 
-**SAD F2 (Minor) — aristas copiadas.** La tabla Traceability pone inputs declarados (NFR-001, NFR-003, FR-013,
-CON-001) en la columna Elemento y escribe la arista en Traces To con Link Type Derives, cuando la arista pertenece
-a la fila del componente que deriva de ese input, con el input en Traces From y solo DependsOn en Traces To.
-Además la fila «COMP-006 | — | DependsOn | —» no declara ninguna arista. No hay contradicción con el grafo —el
-árbol de trazas sí lleva esas aristas— así que el defecto es de forma.
+#### Test Evaluation Summary — Test Evaluation Summary#F3 (Major)
 
-**Remediación:** una fila por elemento con sus propias aristas; mover NFR-001, NFR-003, FR-013 y CON-001 a la
-columna Traces From de sus componentes; eliminar la fila vacía.
+El documento afirma en cuatro lugares que UC-001 es el único caso de uso en Volatility: High, y esa cifra es falsa contra el artefacto que él mismo cita como fuente única. La columna corregida del Use-Case Model declara cuatro High — UC-001 (flujo offline), UC-004 y UC-005 (el bloque de reglas CON-004, CON-005, CON-006 y CON-008) y UC-011 (el acoplamiento a AD) —, y el SAD construye sobre esos cuatro: su Vista de Casos de Uso declara que «los cuatro primeros conducen la arquitectura de Elaboration». El Test Manager corrigió en esta iteración dos insumos consumidos —el alcance de auditoría y la asignación de AC-004— y no corrigió el tercero, que es el que gobierna qué se prueba primero. La consecuencia es concreta y cae fuera de este artefacto: los «Insumos de prueba previstos en Elaboration» nombran UC-001, UC-009 y UC-010, de modo que los tres High restantes —los dos de la exportación y las correcciones, y el del directorio— no entran en el detalle de prueba de la fase que la columna señala como volátil, mientras UC-009 y UC-010 sí entran siendo Medium. El Test Designer de Elaboration hereda ese recorte como su alcance.
 
-#### Iteration Plan — IP F1 (Major)
+**Remediación:** sustituir las cuatro menciones a «único CU en Volatility: High» por la cifra real de la columna — cuatro: UC-001, UC-004, UC-005 y UC-011 — y corregir los insumos de prueba de Elaboration para que nombren el detalle de los cuatro High (UC-001 por el flujo A1 y R003, UC-004 y UC-005 por los formatos de CON-006 y el régimen de CON-008, UC-011 por los huecos de R001), además de UC-009 y UC-010 por la invariante CON-009. Revisar el resto del documento por la misma causa: las menciones restantes a la volatilidad deben coincidir con la columna del Use-Case Model o remitir a ella sin calificarla.
 
-El criterio de salida 6 del propio plan no se cumple. Exige «El Change Request (ledger) está abierto: los estados
-CR vivos como etiquetas en el SCM en Inception» y lo cuenta entre los objetivos de la iteración atribuyéndolo al
-Change Control Manager; ni el artefacto Change Request existe en el proyecto ni el tracker SCM registra una sola
-issue. Es un artefacto CORE, producido desde Inception por la etapa Change Control Manager — Change Request
-Management del proceso de la fase: sin él ninguna Petición de Cambio puede abrirse, clasificarse ni asignarse, y
-el mecanismo que gobierna todo cambio posterior no está en pie en la puerta LCO.
+#### Risk List — Risk List#F1 (Minor)
 
-**Remediación:** no rebajar el criterio. El Change Control Manager produce el artefacto Change Request en esta
-iteración, con su sección de decisiones y estado vacía pero operativa y el régimen de etiquetas `cr:*` que
-`docs/CONTRIBUTING.md` ya define, y lo publica antes de la puerta. Si no llega, el criterio queda no satisfecho en
-la evaluación de cierre y el Management Reviewer lo lleva a la pregunta de sanción del hito.
+El Document Control del registro declara Iteración 1 mientras el cuerpo ya contiene decisiones de It-2. La sección de trazabilidad publica el estado de las aristas tras It-2 y la mitigación de R005 registra su primer valor medido en la primera convocatoria de la puerta LCO; el diagrama de clasificación, a su vez, rotula el nodo del registro «Registro de Inception It-1». Ninguna de esas afirmaciones es falsa por separado, pero juntas dejan al lector de la puerta sin saber en qué iteración está el registro que aprueba, y el Document Control es precisamente el campo cuya función es responder eso. No afecta a la puntuación, a la estrategia ni a la aceptación de ningún riesgo, y ningún otro rol construye sobre el campo de iteración.
 
-#### Test Evaluation Summary — TES F1 (Major) y TES F2 (Minor)
+**Remediación:** actualizar el Document Control a «Iteración 2 (Ciclo 1)» con el estado real — registro vigente, pendiente de la segunda convocatoria LCO — y renombrar el nodo del diagrama de clasificación por lo que el nodo es («Registro de riesgos vigente», sin iteración en el título), de modo que no vuelva a quedar atrás en la siguiente iteración.
 
-**TES F1 (Major) — cifra sin fuente.** «El coste de prueba se planifica en el rango 30–50 % del esfuerzo del
-proyecto» no cita fuente del stakeholder ni lleva marca `[ASSUMPTION — requires validation]`. Ningún input
-declarado contiene ese porcentaje, y el proyecto no tiene unidad de esfuerzo que lo haga medible: CON-023 registra
-tokens y tiempo de iteraciones cerradas y no hay ninguna fase cerrada. Aguas abajo se lee como compromiso de
-planificación y se compara contra lo real en cada revisión de hito.
+#### Lo que esta lente verifica y sostiene — sin hallazgo
 
-**Remediación:** sustituir la cifra por la obligación cualitativa —regresión obligatoria en cada iteración de
-Construction, la PoC del flujo A1 como objetivo prioritario de Elaboration— sin porcentaje; si se conserva el
-orden de magnitud como intención, marcarlo `[ASSUMPTION — requires validation]` con su base nombrada.
+**Development Case.** Conformidad con la línea base IARI verificada: 26 roles sin redefinir, propiedad primaria de los artefactos CORE intacta, ningún artefacto fuera del universo CORE más opcionales, ninguna fusión de roles, y los dos veredictos de clasificación — proceso no dirigido por proceso de negocio, sistema no en tiempo real — registrados con su fundamento. Los seis disparadores opcionales se auditaron uno a uno contra su condición §5.2: los seis «sin disparo» se sostienen, y el del Modelo de Datos se sostiene ahora sobre el hecho real — cuatro familias de datos, cinco entidades contadas, sin migración (CON-029) — y no sobre la premisa falsa que `Development Case#F1` señalaba.
 
-**TES F2 (Minor) — recuento.** «Los 13 requisitos declarados (FR-001 a FR-013, NFR-001 a NFR-003, más AC-001 a
-AC-005)» suma mal: son 13 FR, 3 NFR y 5 AC — 16 requisitos declarados y 21 objetos exigibles. La tabla de objetos
-de Test Scope sí enumera los ocho objetos correctos, así que el veredicto de verificabilidad es correcto; falla la
-cifra que lo resume.
+**Use-Case Model.** Cerrado sin defecto. Doce CU, cada uno citando su FR declarado, sin un solo UC huérfano; la autenticación, la auditoría y el reintento viven donde deben — mecanismos transversales especificados en la Especificación Complementaria, no casos de uso — y FR-013 se modela como flujo A1 de UC-001 en vez de abrir un CU de sincronización. Ningún actor múltiple del mismo proceso declarado se partió en CU separados. La columna de volatilidad publica un solo valor por UC, declara su criterio de elección y es la fuente que el resto de la baseline debe citar; es el insumo mejor resuelto de esta puerta.
 
-**Remediación:** separar las tres familias en el resumen y hacer que la cifra coincida con la tabla.
+**Supplementary Specification.** Cerrado sin defecto. La lista de auditoría es la cerrada del stakeholder — publicar, editar, despublicar, asignar categoría y corregir/insertar fichaje, con valor anterior y motivo solo en la corrección — y declara expresamente que destacar no se audita, sin marca `[DERIVED]`, porque la derivación fue declinada y no está pendiente. El arrastre que ese defecto tenía sobre el SAD y el TES se retiró de ambos.
 
-#### Development Case — DC F1 (Minor)
+**Software Architecture Document, vistas distintas de la Lógica y la Trazabilidad.** La Vista de Despliegue adopta la topología de dos servidores que el stakeholder confirmó y deja Keycloak y AD en un nodo interno, fuera del despliegue del proyecto — el login no cruza la frontera corporativa (CON-021). La Vista de Datos declara las cuatro familias con una casa por familia, sin migración. La Vista de Casos de Uso prioriza sobre la columna corregida. La Vista Lógica se rehizo sobre el eje de cambio: cuatro subsistemas nombrados por lo que encapsulan (COMP-002 Registro de Jornada, COMP-003 Ciclo de Vida de Noticias, COMP-004 Lectura de Directorio, COMP-007 Categoría del Trabajador), cada uno anclado al UC de volatilidad alta o a la invariante global que soporta, con COMP-005 y COMP-006 declarados mecanismos transversales y las capas degradadas a decisión de empaquetado. `Software Architecture Document#F1` queda cerrado.
 
-El veredicto «Modelo de Datos sin disparo» es correcto en su conclusión y falso en su premisa: afirma que «el
-portal posee solo la categoría del trabajador en su base de datos PostgreSQL», cuando el SAD declara cuatro
-familias de datos en PostgreSQL 18 —fichajes y correcciones, noticias, categoría del trabajador y rastro de
-auditoría— y NFR-003 exige que ese rastro se escriba y se lea de la misma base. Una re-evaluación posterior del
-disparador leería esa premisa como hecho establecido. Aparte, Disciplines and Intensity enumera tres viñetas de
-Business Modeling, la tercera una tautología que no añade decisión a la segunda.
+**Change Request.** Cerrado sin defecto. El ledger existe, publica el registro de decisiones de la junta con su sección de análisis de impacto, remite al Issue del tracker como estado vivo y opera bajo el régimen de etiquetas `cr:*` que el plan exige en su criterio de salida 6. Es el mecanismo que faltaba en REV-01, y con él el criterio LCO-7 pasa a cumplirse.
 
-**Remediación:** fundamentar el veredicto sobre las cuatro familias reales, contando el umbral de entidades sobre
-ellas; y dejar una sola viñeta de Business Modeling.
-
-#### Vision — sin hallazgo
-
-Cierra sin defecto desde esta lente. Declara su único supuesto de cuantificación —la línea base de BG-001— como
-`[ASSUMPTION]`, sus stakeholders se corresponden uno a uno con los declarados y se usan como actores, sus objetivos
-citan BG-001..BG-003 y sus exclusiones reproducen las once del Scope Statement. La cifra de 200 empleados y 3
-oficinas viene del input declarado.
-
-#### Risk List — sin hallazgo
-
-Cierra sin defecto desde esta lente. Los cinco riesgos se puntúan en la escala del Development Case sin inventar
-una propia, la magnitud se deriva del producto P×I en lugar de elegirse, la aceptación de R001, R002 y R005 se
-ancla en CON-032 y se cita el párrafo que la concede, R003 y R004 no invocan aceptación porque su estrategia no la
-requiere, y las cinco filas de trazabilidad llevan sus aristas `DependsOn` tal como el árbol de trazas las recoge.
-La cola humana se declara como riesgo y nunca como estimación, conforme a CON-023.
+**Iteration Assessment.** No evaluada por diseño: el Project Manager la escribe en el punto de evaluación posterior a esta revisión y no podría describir la iteración que se revisa. Su ausencia no es hallazgo ni condición de la puerta.
 
 ### Business Reviewer lens
 <!-- review: Inception I1 -->
