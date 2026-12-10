@@ -39,7 +39,7 @@
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Estado | Revisión de hito emitida — cuarta convocatoria LCO, pendiente de la sanción del stakeholder |
+| Estado | Revisión de hito emitida — cuarta convocatoria LCO: veredicto Go, sanción del stakeholder concedida |
 | Hito objetivo | Lifecycle Objectives (LCO) |
 
 ### Review Coordinator lens
