@@ -1,7 +1,5 @@
 # CONTRIBUTING — Cuba Corp Employee Portal
 
-[ASSUMPTION — requires validation] Target branch for this commit: the default branch reported by the repository (main). If the repository reports a different default branch, this guide moves unchanged to that branch.
-
 ## Working with IARI
 
 For how a change is requested, labelled and reviewed in this repository, this file holds over any other guide in it.
@@ -66,7 +64,7 @@ The branching contract is `docs/BRANCHING_STRATEGY.md`; the deployment contract 
 Only what a declared source establishes:
 
 - Language of project artifacts: Spanish prose; identifiers and technically declared values are NOT translated — CSV export columns (EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected), sAMAccountName, localStorage, product names (.NET 10, Keycloak, PostgreSQL) and the four worker category values (Full-time, Part-time, Contractor, Intern) [CON-033].
-- Version floors: backend .NET 10 [CON-016]; PostgreSQL 18, minor pinned, patch floating [CON-019]. Browsers: current Chrome and Edge [CON-025]. The rest comes with the architecture in Elaboration — a convention enters here only with its declared source.
+- Version floors: backend .NET 10 [CON-016]; PostgreSQL 18 — the latest stable major at project start: the major is fixed, the patch floats [CON-019]. Browsers: current Chrome and Edge [CON-025]. The rest comes with the architecture in Elaboration — a convention enters here only with its declared source.
 
 ### What a review checks
 
