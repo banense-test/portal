@@ -1,12 +1,10 @@
 ## Document Control
-
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 1 (Ciclo 1) |
-| Estado | Borrador — pendiente de revisión de hito (LCO) |
+| Iteración | 2 (Ciclo 1) |
+| Estado | Borrador — pendiente de la segunda revisión del hito LCO |
 | Hito objetivo | Lifecycle Objectives (LCO) |
-
 ## Problem Statement
 
 Los procesos internos de fichaje, comunicación y consultas de personal de Cuba Corp (200 empleados, 3 oficinas) se ejecutan hoy con herramientas no diseñadas para ello: hojas de Excel compartidas para los fichajes, correos masivos para las noticias de RRHH y un PDF desactualizado de teléfonos como directorio.
