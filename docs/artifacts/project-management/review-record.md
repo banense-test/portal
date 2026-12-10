@@ -944,99 +944,137 @@ aprobación de los defectos de las otras lentes, que declara expresamente ajenos
 
 ## Resolutions and Actions
 ### Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-Primera revisión de esta lente sobre el proyecto: no hay hallazgos de ciclos anteriores que reconciliar. La
-verificación de cierre de los ocho hallazgos de este ciclo se materializa en el siguiente ciclo de esta lente, con
-una llamada por hallazgo.
-
-**Distribución de los hallazgos registrados:**
+Las ocho acciones que la primera convocatoria abrió contra esta lente están cerradas, cada una con su `resolve_artifact_finding` y con la evidencia del artefacto corregido. La distribución de abajo cuenta los dos movimientos del ledger: lo que se cierra y lo que esta pasada abre.
 
 ```plantuml
-@startuml ReviewerLCO_DefectDistribution
-title Distribucion de hallazgos — severidad por artefacto (lente tecnica, Inception It-1)
+@startuml ReviewerLCO2_DefectDistribution
+title Distribución de defectos — Inception It-2, lente técnica: 8 cerrados del ledger REV-01, 5 nuevos
 skinparam shadowing false
-left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
 
-class "Supplementary Specification" as SS #F8CECC {
-  Critical : 1 — SS F1
-  Major : 0
-  Minor : 0
-}
-class "Use-Case Model" as UCM #F8CECC {
-  Critical : 0
-  Major : 1 — UCM F1
-  Minor : 0
-}
-class "Software Architecture Document" as SAD #F8CECC {
-  Critical : 0
-  Major : 1 — SAD F1
-  Minor : 1 — SAD F2
-}
-class "Iteration Plan" as IP #F8CECC {
-  Critical : 0
-  Major : 1 — IP F1
-  Minor : 0
-}
-class "Test Evaluation Summary" as TES #F8CECC {
-  Critical : 0
-  Major : 1 — TES F1
-  Minor : 1 — TES F2
-}
-class "Development Case" as DC #FFF2CC {
-  Critical : 0
-  Major : 0
-  Minor : 1 — DC F1
-}
-class "Vision" as V #D5E8D4 {
-  Critical : 0
-  Major : 0
-  Minor : 0
-}
-class "Risk List" as RL #D5E8D4 {
-  Critical : 0
-  Major : 0
-  Minor : 0
+package "CERRADOS en It-2 — 8 de 8 del ledger REV-01" #D5E8D4 {
+  class "Supplementary Specification#F1" as C1 {
+    severidad previa : Critico
+    criterio : undeclared-scope
+    cierre : Resolved — auditoria de destacar retirada
+  }
+  class "Use-Case Model#F1" as C2 {
+    severidad previa : Mayor
+    criterio : consumed-defect
+    cierre : Resolved — columna unica, UC-001 High
+  }
+  class "Software Architecture Document#F1" as C3 {
+    severidad previa : Mayor
+    criterio : subsystem-partition
+    cierre : Resolved — 4 subsistemas por eje de cambio
+  }
+  class "Iteration Plan#F1 [tecnica]" as C4 {
+    severidad previa : Mayor
+    criterio : exit-criterion-unmet
+    cierre : Resolved — ledger Change Request publicado
+  }
+  class "Test Evaluation Summary#F1" as C5 {
+    severidad previa : Mayor
+    criterio : unsourced-figure
+    cierre : Resolved — cifra eliminada
+  }
+  class "Software Architecture Document#F2" as C6 {
+    severidad previa : Menor
+    criterio : trace-copied
+    cierre : Resolved — tabla reescrita
+  }
+  class "Test Evaluation Summary#F2" as C7 {
+    severidad previa : Menor
+    criterio : contained-defect
+    cierre : Resolved — 16 requisitos, 21 objetos
+  }
+  class "Development Case#F1" as C8 {
+    severidad previa : Menor
+    criterio : contained-defect
+    cierre : Resolved — 4 familias reales
+  }
 }
 
-note bottom of V
-  Vision y Risk List cierran sin hallazgo: el primero declara su
-  supuesto de linea base como [ASSUMPTION]; el segundo puntua los
-  cinco riesgos en la escala del DC y ancla su aceptacion en CON-032.
+package "NUEVOS en It-2 — lente tecnica" #F8CECC {
+  class "Vision#F1" as N1 {
+    severidad : Mayor
+    criterio : consumed-defect
+    defecto : columna Volatilidad propia, valores falsos
+    propietario : System Analyst
+  }
+  class "Iteration Plan#F2" as N2 {
+    severidad : Mayor
+    criterio : consumed-defect
+    defecto : UC-011 Medium (real High), UC-012 Medium (real Low)
+    propietario : Project Manager
+  }
+  class "Software Architecture Document#F3" as N3 {
+    severidad : Mayor
+    criterio : trace-gap
+    defecto : 8 aristas Realizes SUSPECT al cierre
+    propietario : System Analyst (custodio de trazas)
+  }
+  class "Test Evaluation Summary#F3" as N4 {
+    severidad : Mayor
+    criterio : consumed-defect
+    defecto : «unico CU en High» — son cuatro
+    propietario : Test Manager
+  }
+  class "Risk List#F1" as N5 {
+    severidad : Menor
+    criterio : contained-defect
+    defecto : Document Control en Iteracion 1, cuerpo en It-2
+    propietario : Project Manager
+  }
+}
+
+C1 -[hidden]- C2
+C3 -[hidden]- C4
+N1 -[hidden]- N2
+N3 -[hidden]- N4
+
+note bottom of N1
+  Tres de los cuatro Mayores nuevos son el MISMO defecto
+  visto en tres artefactos: la columna de volatilidad
+  republicada por quien ya no es su fuente.
+  Se registran por separado porque cada uno tiene
+  su propietario y su propio lector aguas abajo.
 end note
-note bottom of IP
-  El Change Request no aparece como fila: no existe como artefacto.
-  Su ausencia se registra contra el criterio de salida 6 de este plan.
+note bottom of N3
+  El unico Major que no nace de la columna.
+  Nace de que la Vista Logica cambio de componentes
+  y el custodio de las trazas no reviso el cambio.
 end note
 @enduml
 ```
 
-**Decisiones del stakeholder recibidas en este ciclo:**
+#### Cierres de la primera convocatoria — uno por hallazgo
 
-| Pregunta | Respuesta | Efecto sobre los hallazgos |
-|---|---|---|
-| ¿Se audita destacar una noticia o quitarle el destacado? | «No vamos a auditar destacar una noticia o quitarle el destacado» | SS F1 deja de ser una opción abierta y pasa a ser una corrección ordenada: el texto que impone esa auditoría debe eliminarse del artefacto |
+| Hallazgo | Severidad previa | Qué lo cierra | Evidencia en el artefacto corregido |
+|---|---|---|---|
+| `Supplementary Specification#F1` | Crítico | La frase que obligaba a auditar destacar y quitar el destacado desapareció; la entrada de Auditoría enumera la lista cerrada del stakeholder, sin marca `[DERIVED]` | Sección Functionality, entrada Auditoría: «La lista es cerrada y es la del stakeholder: destacar una noticia o quitarle el destacado NO se audita» |
+| `Use-Case Model#F1` | Mayor | Un solo valor de volatilidad por UC; UC-001 High en la encuesta y en su especificación, cuatro High declarados con su criterio de elección | Use-Case Survey: «| UC-001 | Fichar entrada o salida | Empleado | Must | High | FR-001, FR-013 |» |
+| `Software Architecture Document#F1` | Mayor | Vista Lógica rehecha sobre el eje de cambio: cuatro subsistemas por lo que encapsulan, dos mecanismos transversales, capas degradadas a empaquetado | Logical View: «Cuatro subsistemas nombrados por lo que encapsulan, más dos mecanismos transversales»; paquete de Presentación rotulado «empaquetado, no subsistema» |
+| `Iteration Plan#F1` (técnica) | Mayor | El artefacto Change Request existe con su ledger operativo y el régimen `cr:*` vivo en el tracker | Change Request, Decisions and Status: «el criterio de salida 6 del Iteration Plan … queda materializado»; Issue #2 con `cr:complete` |
+| `Test Evaluation Summary#F1` | Mayor | La cifra de esfuerzo relativo fue eliminada, no reetiquetada; la carga se planifica por iteración con los umbrales de cada Iteration Plan | Estrategia de cobertura: «sin acotación previa por porcentaje» |
+| `Software Architecture Document#F2` | Menor | Una fila por elemento, inputs declarados solo en Traces From, Traces To únicamente `DependsOn`, sin fila vacía | Traceability: seis filas, ninguna vacía |
+| `Test Evaluation Summary#F2` | Menor | Recuento separado en sus tres familias: 13 FR, 3 NFR, 5 AC — 16 requisitos y 21 objetos exigibles | Test Summary: «16 requisitos declarados, 21 objetos exigibles» |
+| `Development Case#F1` | Menor | El veredicto del Modelo de Datos se funda sobre las cuatro familias reales y cuenta cinco entidades; una sola viñeta de Business Modeling | Optional Artifact Triggers, Modelo de Datos: «cuatro familias … cinco, bajo el umbral de diez» |
 
-**Acciones abiertas:**
+#### Acciones abiertas que esta pasada abre
 
-| Acción | Propietario | Bloquea la puerta |
-|---|---|---|
-| Eliminar la auditoría del destacado del artefacto y alinear la entrada de NFR-003 con la lista cerrada del stakeholder | System Analyst | Sí |
-| Publicar volatilidades coherentes por UC y avisar al Software Architect | System Analyst | Sí — habilita SAD F1 |
-| Rehacer la Vista Lógica sobre el eje de cambio | Software Architect | Sí |
-| Retirar del diseño y de los objetos verificables la auditoría del destacado que se había heredado | Software Architect, Test Manager | Sí — arrastre de SS F1 |
-| Publicar el artefacto Change Request con el ledger operativo | Change Control Manager | Sí |
-| Retirar la cifra de esfuerzo de prueba o marcarla como supuesto | Test Manager | Sí |
-| Corregir la tabla de trazabilidad del SAD | Software Architect | No |
-| Corregir el recuento de requisitos del Test Evaluation Summary | Test Manager | No |
-| Corregir el fundamento del disparador del Modelo de Datos | Process Engineer | No |
+| Hallazgo | Severidad | Propietario | Acción que lo cierra |
+|---|---|---|---|
+| `Vision#F1` | Mayor | System Analyst | Retirar la columna Volatilidad de Features o copiarla literal del Use-Case Model, con la remisión al UC de cada función |
+| `Software Architecture Document#F3` | Mayor | System Analyst (custodio de trazas) | Revisar las ocho aristas `Realizes` SUSPECT contra la Vista Lógica corregida y declararlas limpias en el registro |
+| `Iteration Plan#F2` | Mayor | Project Manager | Corregir UC-011 a High y UC-012 a Low, o retirar el valor de la tabla; ajustar la frase que declara no reproducir la columna |
+| `Test Evaluation Summary#F3` | Mayor | Test Manager | Sustituir «único CU en High» por los cuatro High reales y corregir los insumos de prueba de Elaboration |
+| `Risk List#F1` | Menor | Project Manager | Document Control a Iteración 2 y nodo del diagrama sin iteración en el título |
 
-**Dos dependencias entre acciones que conviene no romper.** La primera: la reelaboración de la Vista Lógica
-(SAD F1) consume las volatilidades corregidas (UCM F1); rehacer la partición antes de que el Use-Case Model
-publique una sola volatilidad High la rehará sobre el mismo insumo vacío y reproducirá el defecto. La segunda: la
-corrección de SS F1 no se limita al artefacto que la contiene — el Software Architect ya hace que COMP-003 escriba
-auditoría en cada operación de noticias y el Test Manager la hereda como objeto verificable, así que ambos deben
-retirarla de su trabajo aunque el texto haya desaparecido de la especificación.
+**Precedencia entre las cuatro Mayores.** Las tres que nacen de la columna — `Vision#F1`, `Iteration Plan#F2` y `Test Evaluation Summary#F3` — se resuelven contra el Use-Case Model, que ya está correcto: son correcciones de cita, no de juicio, y no dependen entre sí. `Software Architecture Document#F3` va después: la revisión de las aristas debe hacerse sobre la Vista Lógica ya corregida, que es el estado actual, de modo que puede ejecutarse en el mismo ciclo sin esperar a las otras tres. El Menor del Risk List no bloquea nada y se corrige en el siguiente turno de su propietario.
 
 ### Business Reviewer lens
 <!-- review: Inception I1 -->
