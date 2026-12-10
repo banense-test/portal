@@ -1513,37 +1513,29 @@ end note
 
 ## Resolutions and Actions
 ### Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-#### Cierres materializados en esta convocatoria
+**Cerrado en esta convocatoria — dos entradas de esta lente que seguían abiertas al cerrar Inception**
 
-Los tres hallazgos abiertos de esta lente se cerraron con `resolve_artifact_finding` tras verificar el defecto en el contenido del artefacto y en el estado medido —no en el registro de cierre—. La orden del stakeholder de corregir y cerrar los hallazgos queda ejecutada en lo que a esta lente corresponde.
-
-| Hallazgo | Criterio | Cómo se verificó el cierre | Resultado |
-|---|---|---|---|
-| `Software Architecture Document#F4` | `trace-gap` (Mayor) | Fila de COMP-002 en la tabla Traceability con NFR-002 en `Traces From` y `Derives`; `get_trace_chain` con raíz NFR-002 devuelve `NFR-002 → COMP-002 [Derives]` | Resolved |
-| `Software Architecture Document#F5` | `contained-defect` (Menor) | Architectural Representation sin cifra de versión propia; el Document Control como único dueño del campo; sin rastro del rótulo IT-2 en la prosa | Resolved |
-| `Test Evaluation Summary#F4` | `consumed-defect` (Mayor) | Párrafo reescrito: tracker con una entrada cerrada con `cr:complete` y cero abiertas —verificado con `scm_list_issues(state=all)`—, coincidente con el Change Request; los dos runs superados retirados | Resolved |
-
-Ningún cierre de esta lente se hizo por orden recibida, por decisión del CCB ni por el paso de la iteración: cada uno se apoya en una lectura del artefacto corregido y en una medición repetida en esta convocatoria. El cierre y el texto del artefacto coinciden en los tres casos.
-
-#### Acciones que esta lente deja abiertas
-
-Ninguna de las dos siguientes exige una decisión del stakeholder, ninguna reabre alcance ni objetivos, y ninguna retiene el hito: un Menor no sostiene la sanción y su propietario lo corrige en su siguiente turno.
-
-| Hallazgo | Propietario | Acción ordenada | Efecto si no se corrige |
-|---|---|---|---|
-| `Test Evaluation Summary#F5` (Menor, `contained-defect`) | Test Manager | Sustituir la cláusula «la build vigente es …» por una medición fechada o por el hecho estable que la sección necesita, y hacer lo mismo con la fila del tracker | La sección vuelve a quedar desactualizada sola entre turnos; ningún criterio de salida depende de ella y la conclusión cualitativa sigue siendo cierta |
-| `Development Case#F2` (Menor, `contained-defect`) | Process Engineer | Apoyar el veredicto del Glosario en su condición §5.2 —el dominio no usa vocabulario especializado— y retirar la atribución a CON-033 | Una re-evaluación del disparador en una fase posterior leería una prohibición que CON-033 no contiene; el veredicto NOT-FIRED es correcto y no cambia |
-
-#### Riesgo de revisión que esta convocatoria deja abierto
-
-| Riesgo | Condición que lo materializa | Tratamiento |
+| Hallazgo | Disposición | Evidencia de la corrección |
 |---|---|---|
-| Un cierre verificado como texto puede volver a ser falso por el paso del tiempo | El `#F5` de hoy nació de una corrección correcta en su turno que envejeció entre turnos | Las señales SCM se publican como mediciones fechadas o como hechos estables, nunca como estado presente — es el remedio que la acción pide |
-| Una lente puede declarar limpio un artefacto por no volver a medir | Los dos Mayores de la tercera convocatoria nacieron de medir, no de la lista heredada | Esta convocatoria repitió las tres mediciones (árbol de trazas, tracker, build); la siguiente debe repetirlas igual antes de declarar LCO-2 y LCO-8 en MET |
+| `Development Case#F2` (Menor, `contained-defect`) | Resuelto | El veredicto del Glosario ya no atribuye a CON-033 prohibición alguna; el no-disparo se sostiene sobre su condición §5.2 real —vocabulario común y términos técnicos definidos en el Work Order— y el diagrama de disparadores declara que ninguna regla declarada altera la evaluación |
+| `Test Evaluation Summary#F5` (Menor, `contained-defect`) | Resuelto | La cláusula «la build vigente es» desapareció: las señales SCM se publican como medición fechada —run 48600980629, commit `a2a6fe3e`, 2026-12-10T17:12:54Z, medido en esta convocatoria— más el hecho estable que no envejece |
 
-Ninguno de los dos es un riesgo del proyecto: son condiciones de la revisión. No se escalan al CCB porque no describen un fallo del proceso sino la razón por la que se vuelve a medir.
+Ninguna entrada de esta lente queda sin disposición al abrir la convocatoria LCA.
+
+**Acciones ordenadas para la siguiente iteración, en el orden en que deben ejecutarse**
+
+El orden no es de preferencia: cada tramo desbloquea el siguiente.
+
+1. **Decidir la forma del dato de UC-005 — `Design Model#F1`, y con él la Issue #6.** Es el único defecto que bloquea a la vez el diseño, el esquema físico, los dos PR de producto y el cierre de UC-005. El Software Architect ratifica la opción en el Issue #6 —índice único parcial sobre filas vigentes, o valor corregido en TBL-002 sin fila nueva—, la junta levanta el park y el Design Model y el DDL recogen la decisión. Propietarios: Software Architect (ratificación), Designer y Database Designer (artefacto), Change Control Manager (levar el park).
+2. **Cerrar los tres pull requests y las cinco CR abiertas — Issues #7, #8, #9 y #10.** El Implementer remedia F2 (un rastro por fichaje insertado), F6 (sin caída de identidad), F4 (middleware OIDC en el camino del producto) y F5 (ciclo de vida de la conexión LDAP); el Integrator provisiona la instancia vacía de PostgreSQL en el job de test para que la suite ejecute asertos de producto. Solo cuando las CR estén `cr:complete` procede el merge en `iteration/E1`, y solo con `iteration/E1` y `main` en verde procede el tag `baseline-elaboration-E1-v1` (Issue #10).
+3. **Ejecutar la prueba de arquitectura — Test Designer y Tester.** Los 26 casos están diseñados y hoy están todos BLOCKED. Es la evidencia que retira o reclasifica R001, R003 y el criterio de salida 4; sin ella la puerta no tiene nada que medir en materia de prueba.
+4. **Re-medir y republicar todo estado — SAD#F6, SAD#F7, SAD#F8, TES#F6, TES#F7, IP#F3, DC#F3, RL#F2.** Cada artefacto publica hoy una cifra o un veredicto que esta convocatoria no reproduce, y en cinco de los ocho casos el número que publica es el doble, el cero o el contrario del medido. La regla que los correcciones comparten: **un estado se mide en el turno que lo escribe, y lo que no se ha re-ejecutado no se publica en presente**.
+5. **Completar la cobertura de especificación — `Use-Case Model#F2`.** Once especificaciones por publicar, o la declaración del estado real más la retirada de la cita a la «V3» en los tres artefactos que la consumen.
+6. **Cerrar los cuatro Menores — `Design Model#F2`, `Use-Case Model#F3`, `Supplementary Specification#F2`, `Test Case#F1` y `Test Case#F2`, `Software Architecture Document#F9`, `Design Model#F3`.** No retienen el hito y se corrigen en el turno del propietario.
+
+**Lo que esta lente no ordena.** Ninguna corrección recorta ni aplaza alcance declarado, y ninguna es una decisión reservada al stakeholder: los diecisiete hallazgos tienen propietario interno y remedio interno. CON-032 fija que si las correcciones consumen más tiempo del que queda a la fase, el remedio declarado es otra iteración — nunca un recorte. El patrón que esta convocatoria muestra no es de diseño: la arquitectura, el modelo de diseño y los casos de prueba son sólidos; lo que falla es la disciplina de publicar estado medido, que es la única cosa que la puerta no puede corregir por su cuenta.
 
 ### Business Reviewer lens
 <!-- review: Inception I4 -->
