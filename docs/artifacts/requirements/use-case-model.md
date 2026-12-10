@@ -473,6 +473,64 @@ stop
 @enduml
 ```
 
+### UC-006 Leer noticias de RRHH
+
+**UC-006 | Source: FR-006** — [Volatilidad: Low — la de la columna de la encuesta, fuente única de este artefacto: lectura sin regla pendiente; su conducta frente a la invariante CON-009 es reflejar la destacada vigente]
+
+- **Descripción:** los empleados ven en la página principal las noticias publicadas por RRHH ordenadas por fecha, filtran por categoría y ven el banner de la destacada. Solo lectura: sin comentarios ni reacciones.
+- **Actor primario:** Empleado (STK-004).
+- **Disparador:** el empleado abre la página principal del portal.
+- **Precondiciones:** sesión autenticada OIDC (mecanismo incluido, CON-020); sin copia local de noticias — el contenido necesita red (FR-013, exclusión del Scope Statement: ningún modo offline más allá del reintento del fichaje).
+- **Postcondiciones:** el empleado lee el listado publicado; ningún dato se escribe ni se guarda en su navegador.
+
+**Flujo principal:**
+
+1. El empleado abre la página principal del portal con sesión autenticada (CON-020).
+2. El sistema muestra el listado de noticias publicadas ordenado de más nueva a más antigua (FR-006).
+3. El sistema muestra el banner de la noticia destacada en la parte superior (FR-006, CON-009).
+4. El empleado filtra por categoría — General, RRHH, IT, Eventos (FR-006).
+5. El sistema presenta las noticias del resultado; el diagrama de actividad de esta especificación realiza el flujo.
+
+**Flujos alternativos:**
+
+- **A1 — Sin noticia destacada (FR-010, CON-009):** el banner no aparece; ninguna noticia asciende a ocupar su sitio — la página simplemente no lo muestra.
+- **A2 — Sin conexión:** el portal muestra el mensaje de «sin conexión» — las noticias necesitan red; nada se copia a local ni se cachea en el navegador (exclusión del Scope Statement).
+- **A3 — Categoría sin resultados:** el filtro no arroja noticias; el listado se presenta vacío y el empleado cambia de filtro.
+
+```plantuml
+@startuml UC006_Actividad
+title UC-006 - Leer noticias de RRHH (FR-006)
+|Empleado|
+start
+:Abre la página principal del portal
+con sesión autenticada (CON-020);
+|Portal|
+if (¿Hay conexión con el portal?) then (sí)
+  :Sirve el listado de noticias publicadas,\nordenado de más nueva a más antigua (FR-006);
+  if (¿Hay noticia destacada?) then (sí)
+    :Muestra el banner de la destacada\nen la parte superior (FR-006, CON-009);
+  else (no)
+    :Sin banner: ninguna noticia ocupa su sitio (FR-010);
+  endif
+  |Empleado|
+  if (¿Filtra por categoría?) then (sí)
+    |Portal|
+    :Aplica el filtro: General, RRHH, IT o Eventos (FR-006);
+    |Empleado|
+    :Lee las noticias del resultado;
+  else (no)
+    |Empleado|
+    :Lee el listado completo;
+  endif
+else (sin conexión)
+  |Empleado|
+  :El portal muestra el mensaje «sin conexión» —\nlas noticias necesitan red; nada se copia
+  a local (FR-013, exclusión del Scope Statement);
+endif
+stop
+@enduml
+```
+
 ## Traceability
 
 | Elemento | Traces From | Link Type | Traces To |
