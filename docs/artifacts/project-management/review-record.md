@@ -1392,94 +1392,85 @@ La orden alcanza a los tres hallazgos abiertos y a nada más. No añade condici�
 
 ## Disposition
 ### Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-<!-- review: Inception I3 -->
+**Disposición de esta lente: APROBADO CON CAMBIOS.** Los tres defectos que la tercera convocatoria dejó abiertos están corregidos de verdad, verificados en el contenido y en el estado medido del proyecto: NFR-002 tiene arista y el árbol la imprime, el rótulo de versión del SAD desapareció de la prosa, y la evidencia SCM del Test Evaluation Summary se reescribió coincidiendo con el Change Request. Lo que impide un cierre limpio es un Menor nuevo del Test Evaluation Summary —su cláusula de estado presente envejece sola entre turnos— y un Menor del Development Case, el mismo modo de fallo ya corregido antes en ese documento: un veredicto acertado apoyado en una regla que no dice lo que se le atribuye. Ninguno de los dos retiene el hito.
 
-**Disposición de esta lente: APROBADO CON CAMBIOS.** Los cinco defectos que esta lente dejó abiertos en REV-02 están corregidos de verdad — verificados en el contenido, no en el registro de cierre —, y las dos correcciones de mayor peso, la fuente única de volatilidad y la revisión de las aristas de traza, se ejecutaron hasta el final: los cuatro artefactos que citaban la columna dejaron de reescribirla, y el árbol de trazas ya no imprime una sola marca SUSPECT. Lo que impide un cierre limpio son dos defectos que ninguna lista heredada contenía, y su forma es lo que los hace reseñables: los cinco cierres despejaron el camino pero no barrieron el universo. NFR-002 nunca estuvo en la lista de nadie y sigue sin arista; y la evidencia SCM del Test Evaluation Summary se escribió contra un estado que ya no era el vigente.
-
-**Lo que esta lente aporta al veredicto del hito.** Dos Mayores y un Menor abiertos, ningún Crítico. Ninguno exige una decisión del stakeholder: uno se cierra publicando una fila que falta, otro midiendo un estado que ya está medido, y el tercero llevando un rótulo al día. No hay pregunta que elevar, y por eso esta lente no emite `REQUIRES_USER_INPUT`.
+**Lo que esta lente aporta al veredicto del hito.** Cero Críticos, cero Mayores, dos Menores. Ningún defecto exige una decisión del stakeholder y por eso esta lente no emite `REQUIRES_USER_INPUT`: los dos se cierran con una frase en el artefacto de su propio propietario.
 
 ```plantuml
-@startuml ReviewerLCO3_Disposition
-title Disposicion de la lente tecnica ante la tercera convocatoria LCO
+@startuml ReviewerLCO4_Disposicion
+title Disposicion de la lente tecnica - que verifique y que juzgo
 skinparam shadowing false
-skinparam packageStyle rectangle
 skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
 
-package "Lo que los cierres de It-3 lograron" #D5E8D4 {
-  class "5 de 5 cerrados" as CLOSED {
-    sin reetiquetar : columna de volatilidad retirada de los 4 artefactos
-    sin reetiquetar : Document Control con nodo sin iteracion
-    sin reetiquetar : aristas revisadas, no solo declaradas
-    verificacion : contenido leido, arbol de trazas consultado
+package "Hallazgos que esta pasada verifica en el contenido" #D5E8D4 {
+  class "Software Architecture Document#F4" as C1 {
+    criterio : trace-gap
+    verificado : fila de COMP-002 y salida del arbol
+    extremo elegido : runtime del portal
   }
-  class "Fuente unica restablecida" as SSOT {
-    Use-Case Model : cuatro High publicados
-    Vision : sin columna propia
-    Iteration Plan : sin valor por fila
-    Test Evaluation Summary : cuatro High en todo el documento
+  class "Test Evaluation Summary#F4" as C2 {
+    criterio : consumed-defect
+    verificado : tracker y build medidos
+    cotejado con : Change Request
   }
-  class "Gobierno del cambio en pie" as CRG {
-    Change Request : ledger + cr:* vivo
-    Issue #2 : cr:complete, cero abiertas
-    build del proyecto : success, run 48513561171
-    pull requests abiertos : ninguno
+  class "Software Architecture Document#F5" as C3 {
+    criterio : contained-defect
+    verificado : prosa sin cifra de version
+    dueno del campo : Document Control
   }
 }
 
-package "Lo que impide el cierre limpio" #F8CECC {
-  class "2 Mayores abiertos" as OPEN {
-    SAD F4 : NFR-002 sin arista en el grafo
-    TES F4 : evidencia SCM contra el estado medido
+package "Lo que esta lente juzga de la puerta" #DAE8FC {
+  class "LCO-2 trazabilidad" as K2 {
+    veredicto : MET
+    base : las trece FR, los tres NFR y los doce UC
   }
-  class "1 Menor abierto" as MINOR {
-    SAD F5 : rotulo IT-2 frente a un DC en It-3
+  class "LCO-7 gobierno del cambio" as K7 {
+    veredicto : MET
+    base : ledger operativo con el regimen cr
   }
-  class "0 Criticos" as CRIT {
-    ninguna pregunta al stakeholder
-    las tres acciones son de sus propietarios
-  }
-}
-
-package "Criterios LCO juzgados por esta lente" #FFF2CC {
-  class "LCO-2 trazabilidad" as LCO2 {
-    estado : NO MET
-    causa : NFR-002 sin camino de verificacion
-    nota : las 8 aristas SUSPECT ya no existen
-  }
-  class "LCO-7 gobierno del cambio" as LCO7 {
-    estado : MET
-    causa : ledger operativo, cero CR abiertas
-  }
-  class "LCO-8 baseline limpia" as LCO8 {
-    estado : NO MET
-    causa : 2 Mayores y 1 Menor de esta lente
+  class "LCO-8 baseline sin Mayores" as K8 {
+    veredicto : MET
+    base : ninguna lente deja defecto Mayor en el hito
   }
 }
 
-CLOSED -[hidden]- OPEN
-LCO2 -[hidden]- LCO7
+package "Lo que queda en pie de esta lente" #F8CECC {
+  class "Test Evaluation Summary#F5" as N1 {
+    criterio : contained-defect
+    defecto : cita de build superada por la vigente
+    efecto en la puerta : ninguno - un Menor no retiene el hito
+  }
+  class "Ningun Critico" as N2 {
+    preguntas al stakeholder : ninguna
+    decision pendiente : ninguna
+  }
+}
 
-note bottom of CLOSED
-  Este es el cambio de fondo respecto de REV-02:
-  alli los cierres eran de cita y la propagacion fallaba;
-  aqui la propagacion se ejecuto y la fuente unica
-  vuelve a ser el Use-Case Model en los cuatro artefactos.
+C1 -[hidden]- C2
+C2 -[hidden]- C3
+K2 -[hidden]- K7
+K7 -[hidden]- K8
+
+note bottom of N1
+  El propietario lo corrige en su siguiente turno;
+  el artefacto queda aprobado por defecto.
 end note
-note bottom of CRIT
-  Ningun hallazgo de esta lente exige decision del
-  stakeholder ni reabre alcance u objetivos.
-  No se emite REQUIRES_USER_INPUT.
+note bottom of N2
+  Ningun defecto de esta lente reabre alcance,
+  objetivos ni una decision del stakeholder.
 end note
 @enduml
 ```
 
-**Por qué no es un veredicto de rechazo.** Un rechazo devolvería la baseline al punto de partida por dos defectos que son una fila de tabla y un párrafo. La sustancia que las dos convocatorias anteriores pusieron en duda — el alcance de auditoría, la partición en subsistemas, la fuente de la volatilidad, la cifra de esfuerzo, el ledger de cambios, la revisión de las aristas — está resuelta y verificable. Lo que falta es que el grafo registre un requisito que ya conduce decisiones arquitectónicas, y que la evidencia SCM de un artefacto se mida en la iteración que ese artefacto describe.
+**Criterios de salida que esta lente juzga.** LCO-2, frontera del alcance y trazabilidad, pasa a MET: el árbol de trazas, medido en esta convocatoria con raíz Business, imprime las trece FR con su caso de uso descendiente, los tres NFR con su componente —NFR-002 incluido— y los doce CU con el componente que los realiza, sin una sola marca SUSPECT ni una etiqueta UNKNOWN. Era el único requisito declarado sin camino de verificación y ya lo tiene. LCO-7 se mantiene en MET: el ledger de cambios está operativo con su régimen `cr:*` y su estado vivo en el tracker, que registra una única entrada cerrada y ninguna abierta. LCO-8, línea base sin Mayores abiertos, depende de las tres lentes y no solo de esta: lo que aporto es que mi lente no deja ningún Mayor en el hito.
 
-**Por qué no es un veredicto de aprobación.** Los dos Mayores son de contenido consumido. El de NFR-002 es el más caro de los dos: mientras la arista no exista, LCO-2 no puede declararse cumplido, y la puerta no puede afirmar que todo requisito declarado tiene camino de verificación cuando el árbol no lo muestra para uno de los tres NFR. El del TES alcanza a la puerta entera: dos artefactos del mismo hito publican hechos contradictorios sobre si el ledger de cambios existe, y ese es precisamente el hecho del que depende LCO-7. Aprobar con esos dos abiertos sería declarar cumplidos dos criterios que los propios artefactos del hito no sostienen.
+**Lo que esta lente no decide.** La sanción del hito es del stakeholder y la consolidación del Review Coordinator; esta lente no las interpreta ni las sustituye. Tampoco juzga el gasto medido ni el cierre de la iteración, que se escriben después de esta revisión.
 
-**Estado de la fase.** Inception no cierra con esta revisión. La tercera convocatoria del hito LCO juzga los artefactos corregidos, y la sanción sigue siendo del stakeholder: esta lente no la interpreta ni la sustituye.
+**Estado de la fase.** Inception no cierra por esta revisión. La cuarta convocatoria juzga los artefactos corregidos y la sanción sigue siendo del stakeholder.
 
 ### Business Reviewer lens
 <!-- review: Inception I3 -->
