@@ -1862,66 +1862,56 @@ Inception no cierra. La sanción denegada es la contingencia declarada de R005 �
 `Stakeholder confirmation: CONFIRMED` · `Stakeholder sanction: REFUSED` · Veredicto de esta lente: **NO-GO**.
 
 ### Review Coordinator lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-#### Veredicto de la puerta LCO: el hito no se sanciona — la fase requiere otra iteración
+#### Veredicto consolidado de la puerta LCO: NO-GO — la fase requiere otra iteración de Inception
 
-La sanción del stakeholder está registrada como `REFUSED` y esta consolidación no la reinterpreta:
-el hito Lifecycle Objectives no se cierra en el estado revisado, y el remedio es otra iteración de
-Inception, que es exactamente el que `CON-032` declara para este caso. El alcance declarado no se
-recorta ni se aplaza para que la puerta pase (`CON-023`).
+La sanción del stakeholder está registrada como `REFUSED` y esta consolidación no la reinterpreta: el hito Lifecycle Objectives no se cierra en el estado revisado. El remedio es otra iteración de Inception, que es la contingencia que `CON-032` declara para este caso. Ningún alcance declarado se recorta ni se aplaza para que la puerta pase (`CON-023`).
 
 ```plantuml
-@startuml PortalLCO_VerdictPath
-title Veredicto de la puerta LCO - la ruta que se ejecuto y la que no
+@startuml PortalLCO2_VerdictPath
+title Veredicto de la puerta LCO en REV-02 - la ruta que se ejecuto
 skinparam shadowing false
 skinparam activityDiamondBackgroundColor #FFF2CC
 
 |#LightYellow|ReviewCoordinator|
 start
-:Leer el ledger de hallazgos de los artefactos de la fase;
-:Leer las lentes que evaluaron y las que no;
+:Leer el ledger de los once artefactos;
+[FINDINGS] read=11, unread=none,
+open Critical=0, open Major=6, open Minor=1;
+:Leer la participacion de las lentes;
 note right
   Reviewer EXECUTED
   BusinessReviewer EXECUTED
   ManagementReviewer EXECUTED
   Ninguna lente inactiva en este hito.
 end note
-if (Hay algun Critico sin resolver?) then (si)
-  if (La pregunta que lo elevo ya fue respondida\npor el stakeholder?) then (si)
-    :No se reabre: la decision esta registrada\ny lo que queda es trabajo del equipo;
-    :Ruta de contribucion;
-  else (no)
-    :Ruta de escalado al stakeholder\n(REQUIRES_USER_INPUT obligatorio);
-    :El hito no se registra como completo;
-    stop
-  endif
-else (no)
+if (Algun Critico sin resolver?) then (no)
   :Ruta de contribucion;
+else (si)
+  :Escalado al stakeholder;
+  stop
 endif
 
 if (Algun Mayor abierto?) then (si)
   :Ruta de contribucion;
 else (no)
-  if (El alcance planificado esta completo?) then (no)
+  if (Alcance planificado completo?) then (no)
     :Ruta de contribucion;
   else (si)
-    if (El stakeholder sanciona el avance?) then (no)
-      :Ruta de contribucion;
-    else (si)
-      :Ruta de cierre - registro de hito completado;
-      stop
-    endif
+    :Ruta de cierre - consultar la sancion;
   endif
 endif
 
 :Ruta de contribucion - ESTADO ACTUAL;
-:Registrar la iteracion como requerida\nsin decidir por el stakeholder;
-:Preguntar que falta o que corregir para la siguiente pasada;
+:Registrar la fase como no sancionada\ny la iteracion como requerida;
+:Preguntar al stakeholder que falta\no que corregir para la siguiente pasada;
 note right
-  Lo que se registra aqui: la fase necesita
-  otra iteracion de Inception. No se recorta
-  alcance ni se aplaza trabajo para que quepa.
+  La sancion REFUSED ya esta registrada.
+  Lo que se pide aqui no es otra sancion:
+  es la contribucion del stakeholder para
+  la tercera convocatoria. No se recorta
+  alcance ni se aplaza trabajo.
 end note
 stop
 @enduml
@@ -1931,83 +1921,150 @@ stop
 
 | Hecho | Valor | Fuente |
 |---|---|---|
-| Artefactos de la iteración leídos en el ledger | 10 | `read_artifact_findings` sobre los diez artefactos |
+| Artefactos en el ledger | 11 leídos | `read_artifact_findings` sobre los once artefactos |
 | Artefactos sin leer | ninguno | igual |
-| Críticos abiertos | 1 — `Supplementary Specification#F1` | igual |
-| Mayores abiertos | 5 | igual |
-| Menores abiertos | 4 | igual |
-| Hallazgos cerrados en esta revisión | 0 — ninguna lente ha verificado corrección alguna | igual |
+| Críticos abiertos | 0 | igual — el Crítico de REV-01 está cerrado |
+| Mayores abiertos | 6 | igual |
+| Menores abiertos | 1 | igual |
+| Hallazgos cerrados en REV-02 | 10, todos con resolución de su lente emisora | igual |
 | Lentes que evaluaron | 3 de 3 — técnica, negocio, gestión | participación registrada en el Work Order |
 | Lentes inactivas | ninguna | igual |
+| Criterios LCO en MET | 5 — LCO-1, LCO-4, LCO-5, LCO-6, LCO-7 | adjudicación consolidada en Review Scope and Criteria |
+| Criterios LCO en NO MET | 2 — LCO-2 y LCO-8 | igual |
+| Criterios LCO en PARCIAL | 1 — LCO-3 | igual |
 | Confirmación del alcance por el stakeholder | `Stakeholder confirmation: CONFIRMED` | respuesta registrada en esta revisión |
 | Sanción para avanzar | `Stakeholder sanction: REFUSED` | respuesta registrada en esta revisión |
-| Orden de corrección de la siguiente pasada | el de este documento, priorizado | respuesta registrada en esta revisión |
-| Artefacto CORE ausente | Change Request | `Iteration Plan#F1` (técnica) |
 | Alcance planificado de la fase | incompleto — la puerta que lo cierra no está sancionada | igual |
 
-#### Por qué el Crítico no se reabre como pregunta al stakeholder
+#### Por qué el veredicto es contribución y no escalado por Crítico
 
-`Supplementary Specification#F1` sigue abierto y es Crítico, pero la pregunta que lo elevó ya fue
-respondida dos veces —una al declinar la auditoría del destacado, y otra al confirmar que la
-corrección se ejecuta empezando por ahí—. La premisa del escalado, que el equipo no puede
-desbloquear el defecto por sí mismo, no se cumple: lo que resta es una corrección ordenada del
-System Analyst, más la retirada del rastro heredado en el Software Architect y en el Test Manager.
-Volver a preguntarlo reabriría una decisión tomada y haría retroceder la revisión. Lo que sí se hace
-es no registrar la fase como completa mientras el hallazgo siga abierto, y eso es precisamente lo
-que este veredicto registra.
+El hito entra en esta convocatoria sin ningún Crítico abierto: el único del ledger REV-01 — `Supplementary Specification#F1` — está cerrado con resolución de la lente técnica y verificado en el artefacto. La pregunta que lo había elevado fue respondida por el stakeholder y no se reabre. Lo que queda son seis Mayores y un Menor, y ninguno exige una decisión que solo el stakeholder pueda tomar: tres son correcciones de cita contra el Use-Case Model, que ya está correcto; uno es la revisión de un registro de trazas contra una vista ya corregida; uno es reescribir un tratamiento de riesgo sobre una decisión ya tomada; y uno es un campo de Document Control. Por eso esta lente no emite `REQUIRES_USER_INPUT` por defecto y registra la iteración como requerida.
 
 #### Disposición por artefacto
 
 | Artefacto | Disposición | Fundamento |
 |---|---|---|
-| Vision | Aprobado | Cero hallazgos en las tres lentes |
-| Risk List | Aprobado | Cero hallazgos; puntuación, aceptación y transferencia conformes |
-| Development Case | Aprobado por defecto | Un Menor que su dueño corrige en su siguiente turno; no bloquea la puerta |
-| Use-Case Model | Rechazado — requiere reelaboración | Mayor: es el insumo del reparto arquitectónico y hoy se contradice |
-| Software Architecture Document | Rechazado — requiere reelaboración | Mayor en la partición; el Menor de trazabilidad lo acompaña |
-| Iteration Plan | Rechazado — requiere reelaboración | Dos Mayores con propietarios distintos: el ledger CR ausente y la asignación de AC-004 |
-| Test Evaluation Summary | Rechazado — requiere reelaboración | Mayor: cifra de esfuerzo sin fuente; el Menor de recuento lo acompaña |
-| Supplementary Specification | Rechazado | Crítico: la corrección ordenada por el stakeholder sigue sin ejecutar |
-| Change Request | No producido | Artefacto CORE ausente; su ausencia es `Iteration Plan#F1` (técnica) |
-| Iteration Assessment | No evaluado | Se escribe tras esta revisión, por diseño del proceso |
+| Use-Case Model | Aprobado | Cero hallazgos abiertos; es la fuente única y correcta de la volatilidad contra la que se corrigen los demás |
+| Supplementary Specification | Aprobado | Cerró su Crítico en REV-02; la lista de auditoría es la cerrada del stakeholder |
+| Development Case | Aprobado | Cerró su Menor; conformidad con la línea base y los seis disparadores auditados |
+| Change Request | Aprobado | Cero hallazgos; el ledger opera bajo el régimen `cr:*` y materializa el criterio de salida 6 |
+| Iteration Assessment | No evaluado | Se escribe tras esta revisión, por diseño del proceso; no es cobertura perdida |
+| Vision | Rechazado — requiere reelaboración | Dos Mayores de lentes distintas: la columna de volatilidad republicada y el supuesto de la línea base de BG-001 |
+| Iteration Plan | Rechazado — requiere reelaboración | Un Mayor: reproduce la columna de volatilidad con dos valores falsos bajo la frase que declara no reproducirla |
+| Risk List | Rechazado — requiere reelaboración | Un Mayor de tratamiento (R004) y un Menor de Document Control |
+| Software Architecture Document | Rechazado — requiere reelaboración | Un Mayor: ocho aristas `Realizes` SUSPECT al cierre de la fase |
+| Test Evaluation Summary | Rechazado — requiere reelaboración | Un Mayor: cuatro menciones falsas a la volatilidad y un recorte de los insumos de prueba de Elaboration |
 
-Cuatro de los nueve artefactos revisados no se sancionan, y cada uno por un defecto propio. El
-umbral del hito no lo fija el número de hallazgos: lo fija que ninguno de esos cuatro puede
-consumirse aguas abajo en su estado actual.
+Cinco de los diez artefactos evaluados se sancionan sin reserva. El umbral del hito no lo fija el número de hallazgos: lo fija que LCO-8 exige una línea base sin Crítico ni Mayor abierto y que hoy quedan seis.
 
-#### Lo que esta revisión deja establecido como base de la siguiente iteración
+#### Métricas de efectividad del evento
 
-El esbozo de Inception es factible y el alcance es el correcto; lo que falta es que la línea base
-sea consumible. Queda verificado y no se rehace: los 13 requisitos declarados se modelan en 12
-casos de uso sin una sola derivación promovida en silencio y sin mecanismos transversales
-convertidos en casos de uso; ningún requisito ni caso de uso queda hoja en el árbol de trazas; la
-Lista de Riesgos puntúa sus cinco riesgos en la escala declarada, ancla la aceptación en la
-concesión previa de la patrocinadora y nombra la etapa que evita el riesgo técnico principal
-(`R003`); el Development Case sostiene sus dos veredictos de clasificación y los seis disparadores
-opcionales contra los hechos del proyecto; y la cadena de integración declarada está en pie, con la
-build de la rama por defecto en verde, ningún pull request abierto y ningún defecto en el tracker.
+```plantuml
+@startuml PortalLCO2_Effectiveness
+title Efectividad de la revision en la segunda convocatoria LCO - metricas del evento
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
 
-#### Estado de la revisión en el proceso
+package "Cobertura - 11 de 11 artefactos" #D5E8D4 {
+  class "Artefactos del proyecto" as ALL {
+    total : 11
+    revisados : 11
+    cobertura : 100 por ciento
+  }
+  class "Revisados por las tres lentes" as THREE {
+    artefactos : 9
+    lentes : tecnica, negocio, gestion
+  }
+  class "Revisados por una o dos lentes" as PART {
+    artefactos : 2
+    detalle : Iteration Plan y Test Evaluation Summary,
+    detalle : sin hallazgo de la lente de negocio
+  }
+  class "No evaluado por diseno" as IA {
+    artefacto : Iteration Assessment
+    causa : se escribe tras la puerta
+    cuenta como : no es cobertura perdida
+  }
+}
 
-Registro de esta convocatoria: hito no sancionado, fase no completa, iteración de Inception
-requerida. La segunda convocatoria (REV-02 → REV-01) reconcilia los diez hallazgos uno a uno con su
-lente emisora antes de volver a someter la puerta al stakeholder, y ejecuta las correcciones en el
-orden confirmado por el stakeholder.
+package "Movimiento del ledger entre convocatorias" #DAE8FC {
+  class "Cerrados en REV-02" as CLOSED {
+    total : 10
+    criticos : 1
+    mayores : 6
+    menores : 3
+    verificacion : resolve_artifact_finding de la lente emisora
+  }
+  class "Abiertos al cierre de REV-02" as OPEN {
+    mayores : 6
+    menores : 1
+    criticos : 0
+  }
+  class "Hallazgos emitidos en REV-02" as NEW {
+    total : 7
+    mayores : 6
+    menores : 1
+    causa dominante : la columna de volatilidad republicada
+    causa : en tres artefactos (3 de 6 mayores)
+  }
+}
+
+package "Indicadores no calculables en Inception" #EEEEEE {
+  class "Eficiencia de retirada de defectos" as N1 {
+    estado : NO CALCULABLE
+    causa : Inception no produce producto ejecutable
+    causa : no hay defectos de prueba que comparar
+  }
+  class "Esfuerzo de retrabajo" as N2 {
+    estado : NO MEDIDO
+    causa : la iteracion no ha cerrado su gasto
+    unidad : tokens y tiempo transcurrido, los dos relojes aparte
+  }
+  class "Densidad por pagina o por KLOC" as N3 {
+    estado : NO CALCULABLE
+    causa : ninguna magnitud de tamano medida en la revision
+  }
+}
+
+ALL --> THREE
+THREE --> PART
+CLOSED --> OPEN
+
+note bottom of CLOSED
+  Diez cierres contra siete aperturas: el ledger se contrae.
+  No es una tendencia entre iteraciones — es el saldo de un
+  solo evento de revision sobre el ledger de REV-01.
+end note
+note bottom of NEW
+  Los siete abiertos son todos de cita o de registro:
+  ninguna correccion cuesta alcance, calendario ni
+  presupuesto. Es el motivo por el que el remedio es
+  otra iteracion corta y no un replanteo.
+end note
+@enduml
+```
+
+| Indicador | Valor | Lectura |
+|---|---|---|
+| Cobertura de revisión | 100 % — 11 de 11 artefactos con revisión formal | El Change Request que faltaba en REV-01 existe y se revisó; la cobertura pasa de 90 % a 100 % |
+| Artefactos con tres lentes | 9 de 11 | Iteration Plan y Test Evaluation Summary no generaron hallazgo de negocio; no es cobertura perdida |
+| Cierres verificados | 10 | Cada uno con la llamada de la lente que lo emitió, no por declaración |
+| Hallazgos abiertos | 7 — 0 Críticos, 6 Mayores, 1 Menor | Todos con propietario y plazo; ninguno vencido |
+| Densidad por artefacto | 7 abiertos en 5 artefactos de 11 | El Use-Case Model y la Especificación Complementaria, que son los insumos de los que dependen los demás, están limpios |
+| Causa dominante de los nuevos | 3 de 6 Mayores por la misma causa | La propagación falló, no la corrección: la fuente está bien y quien la cita la reescribió |
+| Eficiencia de retirada de defectos | No calculable | Inception no produce producto ejecutable; no hay defectos de prueba contra los que comparar |
+| Esfuerzo de retrabajo | No medido | Se registra al cerrar la iteración, en tokens y tiempo transcurrido, con los dos relojes separados (`CON-023`) |
+| Densidad por página o por KLOC | No calculable | Ninguna magnitud de tamaño de artefacto se ha medido en esta revisión |
 
 #### Confirmación del stakeholder en esta convocatoria
 
-Preguntado por lo que quisiera añadir a la siguiente pasada, el stakeholder respondió:
+`Stakeholder confirmation: CONFIRMED` · `Stakeholder sanction: REFUSED` · Veredicto consolidado de la puerta: **NO-GO**.
 
-> Sin observaciones: ejecutar el orden de corrección del Review Record tal como está priorizado,
-> empezando por retirar la auditoría del destacado que yo decliné.
+| Pregunta | Respuesta registrada | Efecto en la consolidación |
+|---|---|---|
+| ¿Sigue aceptando el alcance y los objetivos declarados? | Sí | LCO-1 se mantiene en MET; la frontera del alcance sigue acordada |
+| ¿Sanciona avanzar más allá del hito LCO? | No | La fase no avanza; el remedio es otra iteración de Inception, contingencia declarada de R005 |
+| ¿Dónde se captura la línea base que BG-001 mide? | Fuera del proyecto, una vez entregado, como verificación retrospectiva | Retira el supuesto del Vision y obliga a reescribir el tratamiento de R004 — los dos Mayores de la lente de gestión |
 
-**Stakeholder finding:** el orden de corrección de la sección Resolutions and Actions se ejecuta tal
-como está priorizado, y la primera acción es retirar del artefacto la auditoría del destacado, que
-el propio stakeholder declinó. La prioridad 1 de la cadena de corrección queda así confirmada por
-quien la ordenó, no solo asignada por esta coordinación.
-
-La respuesta no introduce ninguna condición, límite ni prohibición adicional, y no contradice
-ningún artefacto: la retirada de la auditoría del destacado ya figuraba, como primera prioridad,
-en `Supplementary Specification#F1` y en el arrastre hacia el Software Architect y el Test Manager.
-No hay por tanto corrección que aplicar distinta de la ya ordenada, ni marcador que retirar en
-ningún artefacto.
+La sanción denegada no abre una decisión nueva: es la contingencia declarada de R005 en acción, y la tercera convocatoria del hito LCO juzga los artefactos corregidos.
