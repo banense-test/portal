@@ -157,7 +157,7 @@ end note
 
 Reglas que el núcleo impone en el servidor (nunca convenciones de pantalla): la marca del cliente con idempotencia y el par único por empleado y día (FR-013, CON-007) y el original conservado, con valor anterior y motivo, en COMP-002 (CON-008); la invariante CON-009 y el no-borrado de FR-009 en COMP-003; la lista cerrada de categorías y la tabla de dos columnas (CON-010, CON-012) en COMP-007; los huecos en guión sin valor inventado (CON-011, CON-013) y la pureza de solo lectura (CON-001) en COMP-004. El alcance de la auditoría es la lista cerrada del stakeholder en NFR-003: destacar y quitar el destacado NO se auditan — decisión del stakeholder registrada en la revisión LCO. Los ocho contratos V3 del System Analyst (2026-12-10) quedan asignados por el diagrama y por las notas del diagrama: COMP-002 cubre la fila por día natural (CON-007) y la fila incompleta con ClockOut y HoursWorked vacíos (CON-005) de UC-004, el original conservado con valor anterior y motivo y el inserto de ambos extremos en una operación de UC-005, y el POST con marca del cliente e idempotencia de UC-001; COMP-004 cubre los guiones y la búsqueda con valor exacto de extensión de UC-011. El inserto en el borde del día sin cruzar la medianoche es la regla CON-007 aplicada a la ventana de la operación de UC-005: el par creado pertenece a un único día natural (una sola fila del CSV, CON-006).
 ## Process View
-Uso en la Vista de Proceso: un único proceso de ejecución .NET 10 sirve el portal — no hay procesos concurrentes entre subsistemas, solo solicitudes concurrentes del mismo pool de navegadores (pico en los cambios de jornada, 200 empleados). No hay trabajos programados ni actores de tiempo en el alcance: la exportación CSV es bajo demanda de RRHH (CON-006). La única ejecución de fondo declarada es puramente de cliente: el script del reintento del fichaje (FR-013) — un POST con estado en localStorage, sin framework de cliente ni service worker (CON-018); nada que reconciliar del lado servidor. Los invariantes concurrentes se imponen en el núcleo con transacciones y unicidad: la clave de idempotencia es única (rechazo de duplicados, FR-013), la invariante de destacada se impone en la transacción (CON-009), la auditoría se escribe en la misma transacción de la operación según la lista cerrada de NFR-003. Los tres diagramas de secuencia validan los tres escenarios arquitectónicamente significativos contra esta vista; la ejecución concurre en un runtime único (ADR-001) y la topología de dos servidores (ADR-005) no exige balanceo ni clúster para NFR-002.
+Uso en la Vista de Proceso: un único proceso de ejecución .NET 10 sirve el portal — no hay procesos concurrentes entre subsistemas, solo solicitudes concurrentes del mismo pool de navegadores (pico en los cambios de jornada, 200 empleados). No hay trabajos programados ni actores de tiempo en el alcance: la exportación CSV es bajo demanda de RRHH (CON-006). La única ejecución de fondo declarada es puramente de cliente: el script del reintento del fichaje (FR-013) — un POST con estado en localStorage, sin framework de cliente ni service worker (CON-018); nada que reconciliar del lado servidor. Los invariantes concurrentes se imponen en el núcleo con transacciones y unicidad: la clave de idempotencia es única (FR-013), la invariante de destacada se impone en la transacción (CON-009), el rastro de auditoría se escribe en la misma transacción de la operación según la lista cerrada de NFR-003.
 
 ```plantuml
 @startuml Portal_SAD_UC001_Sequence
@@ -170,8 +170,8 @@ participant "COMP-002\nRegistro de Jornada" as C2
 participant "COMP-005\nContexto de identidad" as C5
 database "PostgreSQL 18" as PG
 
-EMP -> SCR : pulsa the button — la pantalla muestra el estado (FR-001)
-SCR -> SCR : marca la hora exacta de la pulsación; genera la clave de idempotencia (FR-013)
+EMP -> SCR : pulsa el botón visible (Clock In o Clock Out, FR-001)
+SCR -> SCR : marca la hora exacta de la pulsación;\ngenera la clave de idempotencia (FR-013)
 
 alt La red corporativa es operativa — flujo principal
   SCR -> C2 : POST { marcaCliente, claveIdempotencia, extremo }
@@ -184,7 +184,7 @@ alt La red corporativa es operativa — flujo principal
   deactivate C2
   SCR -> EMP : confirmación visible (CON-030)
 else La red corporativa está caída — flujo A1 (FR-013)
-  SCR -> SCR : guarda la pulsación en localStorage { marca, clave, payload } — sin service worker (CON-018)
+  SCR -> SCR : guarda la pulsación en localStorage\n{ marca, clave, payload } — sin service worker (CON-018)
   loop reintento del POST hasta agotar la ventana de 5 minutos
     SCR -> C2 : POST con LA MISMA clave de idempotencia
     activate C2
@@ -192,7 +192,7 @@ else La red corporativa está caída — flujo A1 (FR-013)
       C2 -> PG : INSERT (marcas en UTC)
       C2 --> SCR : confirmación con la hora pulsada
     else POST ya procesado — duplicado
-      C2 --> SCR : LA MISMA confirmación — deduplicación por clave, ni error ni segundo registro (FR-013)
+      C2 --> SCR : LA MISMA confirmación — deduplicación por clave,\nni error ni segundo registro (FR-013)
     end
     deactivate C2
   end
@@ -208,7 +208,64 @@ end note
 @enduml
 ```
 
-El flujo principal aterriza la marca en menos de 1 segundo (NFR-001); el flujo A1 corre en segundo plano — no es una respuesta interactiva — acotado por la ventana de 5 minutos de FR-013 y verificado por AC-005: con red corporativa real cortada durante el fichaje y restablecida antes de agotar la ventana, el fichaje se registra UNA VEZ con la hora exacta de la pulsación. La deduplicación por clave de idempotencia es un éxito con resultado conocido: el POST repetido recibe la misma confirmación, no un error — una acción, una cola, una entidad, nada que reconciliar.
+El flujo principal aterriza la marca en menos de 1 segundo (NFR-001); el flujo A1 corre en segundo plano — no es una respuesta interactiva — acotado por la ventana de 5 minutos de FR-013 y verificado por AC-005 con la red corporativa real cortada. La deduplicación por clave de idempotencia es un éxito con resultado conocido: el POST repetido recibe la misma confirmación, no un error — una acción, una cola, una entidad, nada que reconciliar.
+
+```plantuml
+@startuml Portal_SAD_UC005_Sequence
+title UC-005 Corregir o insertar un fichaje (FR-005) — validación, original conservado y rastro en la misma transacción
+skinparam shadowing false
+actor "Personal de RRHH\n(grupo HR de AD, CON-026)" as RRH
+participant "CorrectionFormView\nACL-010 (foco de captura)" as UI
+participant "COMP-002\nRegistro de Jornada" as C2
+participant "COMP-005\nContexto de identidad" as C5
+participant "COMP-007\nCategoría (FullName, CON-006)" as C7
+participant "COMP-006\nEntrada uniforme del rastro" as C6
+database "PostgreSQL 18" as PG
+
+RRH -> UI : abre el foco desde Clocking report (pantalla derivada 4 — sancionada)
+
+alt inserto por fichaje perdido del empleado
+  RRH -> UI : inserta ambos extremos del par en una operación
+else corrección de hora errónea con valor anterior
+  RRH -> UI : corrige la hora — la vista muestra el valor anterior de solo lectura
+end
+
+UI -> C2 : POST { empleado, fecha, extremos, valorAnterior?, motivo }
+activate C2
+C2 -> C5 : identidad autenticada + rol (CON-020, CON-026)
+C5 --> C2 : sAMAccountName de RRHH (grupo HR)
+C2 -> C2 : validación de entrada: el par pertenece a UN solo día natural,\nningún extremo cruza la medianoche (CON-007)
+
+alt validación fallida — extremo fuera del borde del día
+  C2 --> UI : rechazo con la regla violada — nada se escribe
+else validación correcta
+  C2 -> C2 : carga el ORIGINAL — nunca se sobrescribe en su sitio (CON-008)
+  C2 -> PG : transacción única: INSERT del fichaje corregido/insertado\n+ INSERT del rastro
+  C2 -> C6 : entrada uniforme del rastro en LA MISMA transacción
+  activate C6
+  C6 --> C2 : rastro asentado { quién, cuándo, valor anterior, motivo } (CON-008, NFR-003)
+  deactivate C6
+  C2 -> C7 : FullName del empleado
+  C7 --> C2 : nombre de AD vía LDAP (CON-012, solo lectura)
+  C2 --> UI : confirmación — el par corregido queda en el histórico;\nel original solo vive en el rastro (CON-008)
+end
+deactivate C2
+
+note over C6
+  La lista cerrada de NFR-003 exige valor anterior y motivo
+  SOLO en la corrección o inserto de fichaje — aquí se capturan.
+  El rastro se lee directamente de la base: sin pantalla de consulta.
+end note
+
+note over C7
+  La columna WorkerCategory y el FullName que la exportación
+  UC-004 compone la trae COMP-002 por el DependsOn COMP-002 → COMP-007;
+  sin categoría, el campo va vacío (CON-011).
+end note
+@enduml
+```
+
+La validez del par se impone en el servidor antes de escribir: el inserto en el borde del día sin cruzar la medianoche es la regla CON-007 aplicada a la ventana de la operación, y la inserción de ambos extremos del par en una operación produce un único par con un único día natural — una sola fila del CSV. La transacción única cubre dato y rastro: si la operación cae, el rastro no queda huérfano y si el rastro cae, la operación no queda sin él (invariante de ADR-003).
 ## Deployment View
 ```plantuml
 @startuml Portal_SAD_Deploy_Candidate
