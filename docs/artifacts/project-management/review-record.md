@@ -1910,8 +1910,7 @@ note right
   La sancion REFUSED ya esta registrada.
   Lo que se pide aqui no es otra sancion:
   es la contribucion del stakeholder para
-  la tercera convocatoria. No se recorta
-  alcance ni se aplaza trabajo.
+  la tercera convocatoria, ya recibida.
 end note
 stop
 @enduml
@@ -2067,4 +2066,12 @@ end note
 | ¿Sanciona avanzar más allá del hito LCO? | No | La fase no avanza; el remedio es otra iteración de Inception, contingencia declarada de R005 |
 | ¿Dónde se captura la línea base que BG-001 mide? | Fuera del proyecto, una vez entregado, como verificación retrospectiva | Retira el supuesto del Vision y obliga a reescribir el tratamiento de R004 — los dos Mayores de la lente de gestión |
 
-La sanción denegada no abre una decisión nueva: es la contingencia declarada de R005 en acción, y la tercera convocatoria del hito LCO juzga los artefactos corregidos.
+#### Contribución del stakeholder para la tercera convocatoria
+
+Preguntado por lo que quisiera añadir a la siguiente pasada — una prioridad distinta, una corrección vista, un requisito olvidado — el stakeholder respondió:
+
+> Sin observaciones: ejecutar el orden ya priorizado, empezando por el Vision, y no reabrir el alcance ni los objetivos ya confirmados.
+
+**Stakeholder finding:** el orden de corrección de `Resolutions and Actions` se ejecuta tal como está priorizado, G1 primero — el Vision, con las dos correcciones de la lente técnica y de la lente de gestión en el mismo turno — y después G4, la revisión de las aristas por el custodio de trazas. El alcance y los objetivos declarados no se reabren: la confirmación del stakeholder en esta convocatoria (`Stakeholder confirmation: CONFIRMED`) se mantiene, y LCO-1 sigue en MET sin volver a someterse.
+
+La respuesta no introduce condición, límite ni prohibición adicional, y no ordena corrección distinta de la ya priorizada. Coincide con el orden que esta consolidación fijó: la precedencia única — G4 después de G1 — queda confirmada por quien la pidió, y los cinco hallazgos restantes se ejecutan en paralelo en el turno de su propietario. Ningún artefacto de la baseline requiere corrección por esta respuesta.
