@@ -120,127 +120,129 @@ Revisión técnica del hito Lifecycle Architecture — los artefactos que Elabor
 **Método de verificación de la trazabilidad.** Para cada artefacto que declara etiquetas se contrastó su tabla Traceability contra el árbol de trazas, arista a arista, y contra la consulta directa de enlaces de los elementos declarados que la tabla no publica. Cuatro elementos se consultaron por separado: INT-005 e INT-004 devuelven su `DependsOn` al componente que los ofrece; CLS-016 devuelve su `Implements` a código; CLS-009 no devuelve enlace alguno. Este último resultado es el que sostiene `Design Model#F2`.
 
 ### Business Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-**Veredicto de lente: `BR-OK-INACTIVE` sostenido.** Business Modeling no aplicable; cero hallazgos. La pregunta de esta lente en una puerta de ciclo de vida no es «¿está el modelo de negocio bien hecho?» sino dos más precisas: ¿sigue sin haber trabajo de negocio que producir, y el puente negocio→sistema está íntegro sin él? Ambas se responden auditando el alcance declarado y el modelo de casos de uso, no releyendo la declaración de inactividad de su autor.
+Revisión de criterios de salida de hito (Lifecycle Milestone), lente de negocio. Se juzgan dos cosas y ninguna otra: si sigue sin haber trabajo de modelado de negocio que producir, y si el puente negocio→sistema está íntegro sin él. Ambas se responden midiendo el alcance declarado y el modelo de casos de uso de esta convocatoria, no releyendo la declaración de inactividad de su autor.
 
-**Escenario de modelado de negocio: ninguno de los seis aplica.** No se revisa contra estándar de Organization Chart, Domain Modeling, One Business Many Systems, Generic Business Model, New Business ni Revamp. La razón no es que falte el artefacto: las tres áreas de alcance sustituyen procesos ya automatizados uno a uno (Excel de fichajes, correo masivo de noticias, PDF de teléfonos) sin rediseñar ninguno, y toda decisión de negocio llega fijada por regla declarada (CON-004..CON-013, CON-026). Elegir un escenario aquí produciría defectos falsos al aplicar estándares de completitud a un modelado que el alcance no pide.
+**Escenario de modelado de negocio: ninguno de los seis aplica.** No se revisa contra estándar de Organization Chart, Domain Modeling, One Business Many Systems, Generic Business Model, New Business ni Revamp. Las tres áreas de alcance sustituyen procesos ya automatizados uno a uno —Excel de fichajes, correo masivo de noticias, PDF de teléfonos— sin rediseñar ninguno, y toda decisión de negocio llega fijada por regla declarada (CON-004 a CON-013, CON-026). Aplicar aquí un estándar de completitud de negocio produciría defectos falsos sobre un modelado que el alcance no pide.
 
 ```plantuml
-@startuml BRLCO4_Compliance
-title Matriz de cumplimiento - lente de negocio, cuarta convocatoria LCO (Inception It-4)
+@startuml BR_LCA_BMCoverage
+title Cobertura del modelado de negocio — puente negocio a sistema medido en la convocatoria LCA (Elaboration It-1)
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
-package "Escenario de modelado y activacion (DC seccion 4)" #DAE8FC {
-  class "business-process-led = false" as A1 {
-    fuente : clasificacion del DC releida del registro
-    criterios seccion 4 : 4 de 4 sin disparar
-    Business Modeling : INACTIVA en todas las fases
-    resultado : Pass
-  }
-}
-
-package "Puente negocio a sistema" #D5E8D4 {
-  class "FR declarados con camino" as B1 {
-    FR-001 a FR-013 : 13 de 13 con UC descendiente
-    filas Refines : 12, una por UC
-    UC sin FR de origen : 0
-    resultado : Pass
-  }
-  class "Mecanismos transversales fuera del modelo" as B2 {
-    autenticacion OIDC : especificacion, no UC
-    auditoria : especificacion, no UC
-    FR-013 : flujo A1 de UC-001
-    resultado : Pass
-  }
-}
-
-package "Reglas de negocio auditables" #D5E8D4 {
-  class "Diez reglas declaradas" as C1 {
-    CON-004, CON-005, CON-006 : ID, fuente, adjuncion, condicion
-    CON-007, CON-008, CON-009 : ID, fuente, adjuncion, condicion
-    CON-010, CON-011, CON-013 : ID, fuente, adjuncion, condicion
-    CON-026 : ID, fuente, adjuncion, condicion
-    regla sin fuente o sin adjuncion : 0
-    resultado : Pass
-  }
-}
-
-package "Objetivos de negocio" #D5E8D4 {
-  class "BG-001, BG-002, BG-003" as D1 {
-    cuantificacion : 50 por ciento, 100 por ciento, 80 por ciento de 200
-    BG-001 : medicion fuera del proyecto, escrita en el Vision
-    BG-003 y AC-004 : resultado posterior, medido por STK-002
-    cifra cuantitativa sin fuente : 0
-    resultado : Pass
-  }
-}
-
-package "Re-disparo de la disciplina" #D5E8D4 {
-  class "Peticiones de Cambio abiertas" as E1 {
-    ledger It-4 : cero CR abiertas hacia un artefacto
-    rediseno de proceso introducido : no
-    decision de negocio sin resolver : ninguna
-    resultado : Pass
-  }
-}
-
-package "Hallazgos de esta lente en esta convocatoria" #EEEEEE {
-  class "Criticos" as H1 {
+package "Exigible solo con la disciplina activa — inventario medido" #F8CECC {
+  class "BUC-NNN casos de uso de negocio" as BUC {
     cuenta : 0
+    prueba de completitud por actor iniciador,
+    valor entregado y proceso extremo a extremo : no aplica
   }
-  class "Mayores" as H2 {
+  class "Trabajadores de negocio" as BW {
     cuenta : 0
+    reparto de automatizacion por trabajador : no aplica
   }
-  class "Menores" as H3 {
+  class "Entidades de negocio" as BE {
     cuenta : 0
+    candidato a clase de analisis : no aplica
   }
-  class "Acciones encomendadas a otros roles" as H4 {
+  class "Realizaciones de BUC" as REAL {
     cuenta : 0
+    cobertura cuantificada : 0 de 0
   }
 }
 
-A1 -[hidden]- B1
-B1 -[hidden]- C1
-C1 -[hidden]- D1
-D1 -[hidden]- E1
-H1 -[hidden]- H2
-H2 -[hidden]- H3
-H3 -[hidden]- H4
+package "Lo que ocupa su lugar y se midio en esta convocatoria" #D5E8D4 {
+  class "13 requisitos declarados" as FR {
+    con caso de uso descendiente : 13 de 13
+    filas Refines publicadas : 12
+    UC sin requisito de origen : 0
+  }
+  class "10 reglas de negocio declaradas" as BR {
+    CON-004 005 006 007 008 009 010 011 013 026
+    con identificador y fuente : 10 de 10
+    con adjuncion a UC o entidad : 10 de 10
+    con condicion verificable : 10 de 10
+  }
+  class "4 interesados declarados" as STK {
+    STK-001 RRHH · STK-002 ingenieria
+    STK-003 infraestructura · STK-004 empleados
+    partes de la organizacion sin representar : 0
+  }
+  class "3 objetivos de negocio" as BG {
+    BG-001 50 por ciento · BG-002 100 por ciento
+    BG-003 80 por ciento de 200 empleados
+    cifra sin fuente o sin dueno de medicion : 0
+  }
+}
 
-note bottom of A1
-  Una disciplina inactiva con cero hallazgos no es
-  una lente que se abstiene: es una lente que audita
-  la causa de su propia inactividad antes de firmar.
+package "Re-disparo auditado sobre el ledger de cambios" #FFF2CC {
+  class "Issue #6 forma del dato" as CR6 {
+    CON-007 frente a CON-008 : dos reglas declaradas
+    decision nueva de negocio : ninguna
+    re-dispara la disciplina : no
+  }
+  class "Issue #7 rastro por fichaje" as CR7 {
+    forma de TBL-002 frente a NFR-003
+    decision nueva de negocio : ninguna
+    re-dispara la disciplina : no
+  }
+  class "Issue #8, Issue #9, Issue #10" as CR8910 {
+    #8 provision de base de pruebas
+    #9 EmployeeId sin caida a Identity.Name
+    #10 escritura del tag de baseline
+    re-dispara la disciplina : no, ninguna de las tres
+  }
+}
+
+package "Veredicto de esta lente" #D5E8D4 {
+  class "BR-OK-INACTIVE sostenido" as V {
+    escenario de modelado aplicable : ninguno de los seis
+    hallazgos : 0 critico · 0 mayor · 0 menor
+    efecto sobre LCA : retira una causa de bloqueo,
+    no aporta ninguna
+  }
+}
+
+FR --> BW : sustituye la derivacion desde trabajador
+BR --> BUC : la regla llega fijada antes de modelar
+CR6 ..> BUC : auditado, no re-dispara
+CR7 ..> BE : auditado, no re-dispara
+CR8910 ..> REAL : auditado, no re-dispara
+REAL ..> V : ausencia con sustituto verificado
+
+note bottom of REAL
+  Una cobertura de 0 de 0 no es cobertura incompleta: es la
+  forma que toma la ausencia cuando cada decision que el
+  modelado de negocio habria resuelto llega resuelta por
+  una regla declarada antes de modelar.
 end note
-note bottom of H2
-  Cero Mayores es el resultado de auditar diez reglas,
-  trece aristas FR-UC y tres objetivos cuantificados;
-  ningun defecto de otra lente se re-emite desde aqui.
+note bottom of V
+  Esta lente no adjudica los criterios de salida del hito:
+  su dictamen retira una causa de bloqueo, no aporta una
+  de sancion.
 end note
 @enduml
 ```
 
-| Criterio de esta lente | Método aplicado en esta convocatoria | Artefacto donde se verificó |
+**Entrada medida en esta convocatoria.** Releídos para esta revisión: la clasificación del Development Case desde el registro del proyecto —`isBusinessProcessLed = false`, con los cuatro criterios de §4 evaluados y sin disparar—, el Use-Case Model completo (Use-Case Survey, Use-Case Specifications, Traceability), la Especificación Complementaria en Functionality, las cinco Peticiones de Cambio abiertas con su contenido, y el ledger de hallazgos de los cuatro artefactos que esta lente toca. El cero de esta lente es una medición con método: cada clase del inventario tiene su recuento y cada ausencia su sustituto verificado.
+
+| Criterio de esta lente | Método aplicado | Artefacto donde se verificó |
 |---|---|---|
-| Escenario de modelado | Re-auditar los cuatro criterios de §4 del Development Case contra el alcance declarado —no contra la declaración de su autor— y comprobar que ninguno salta | Development Case, Disciplines and Intensity; clasificación §4 releída del registro del proyecto |
-| Completitud de casos de uso de negocio | Inventario de BUC, trabajadores y entidades, con sustituto declarado por cada ausencia (0 de 0) | Use-Case Model, Use-Case Survey |
-| Cobertura de realizaciones | Cobertura declarada 0 de 0 BUC; ninguna realización exigible en Inception y ninguna posible sin BUC | Use-Case Model, Use-Case Specifications |
-| Puente de derivación negocio→sistema | Trece FR declarados, doce UC, doce filas `Refines` sin huérfano en ningún sentido; sin trabajadores que anotar ni entidades que mapear, por CON-026 y CON-012 | Use-Case Model, Traceability |
-| Reglas de negocio | Cada regla declarada evaluada por sus cuatro propiedades: identificador, fuente, adjunción a CU o entidad, condición verificable | Supplementary Specification, Functionality; Vision, Constraints |
-| Objetivos de negocio | Cuantificación presente, propietario de la medición declarado, ninguna cifra sin fuente ni marcador de supuesto superviviente a su respuesta | Vision, Problem Statement y Assumptions and Dependencies |
-| Cobertura de interesados | Los cuatro STK declarados cubren las tres áreas y las dos partes externas que las habilitan | Vision, Stakeholder Summary; Work Order |
-| Re-disparo por cambio | Ledger de Peticiones de Cambio leído en esta convocatoria: cero CR abiertas hacia un artefacto, sin rediseño de proceso introducido | Change Request, Decisions and Status |
-| Forma del modelo de casos de uso | Mecanismos transversales fuera del modelo; multi-actor sobre el mismo proceso en un solo CU; FR-013 como flujo, no como CU de sincronización | Use-Case Model, Use-Case Survey y Traceability |
-| Disposición de artefactos de negocio ausentes | Cada ausencia con sustituto declarado y verificado, y ninguna convertida en defecto por no producirse | Development Case, Optional Artifact Triggers |
-
-**Verificación de entrada.** Leídos en esta convocatoria: Development Case (Disciplines and Intensity), Vision (Problem Statement, Features, Assumptions and Dependencies), Use-Case Model (Use-Case Survey, Use-Case Specifications, Traceability), Supplementary Specification (Functionality), Change Request (Decisions and Status), más el ledger de hallazgos de los cuatro artefactos portadores. La clasificación del Development Case se releyó del registro del proyecto, no de la prosa del artefacto: `isBusinessProcessLed = false`, con los cuatro criterios de §4 evaluados y sin disparar.
-
-**Alcance de la orden del stakeholder en esta lente.** La orden recibida —corregir y cerrar los hallazgos— alcanza a los defectos abiertos del hito, que pertenecen a otras lentes y a otros propietarios. Esta lente no tiene ninguno que cerrar y no crea un hallazgo para tener algo que cerrar. La orden no autoriza reabrir alcance, objetivos ni exclusiones, y esta lente no lo hace.
+| Criterio de activación | Re-auditar los cuatro criterios de §4 contra el alcance declarado y comprobar que ninguno salta | Development Case, Disciplines and Intensity; clasificación §4 releída del registro |
+| Escenario de modelado | Comprobar cuál de los seis aplica y juzgar contra ese estándar, no contra otro | Work Order, Scope Statement; Vision |
+| Completitud de casos de uso de negocio | Inventario de BUC, trabajadores y entidades con sustituto declarado por cada ausencia (0 de 0) | Use-Case Model, Use-Case Survey |
+| Cobertura de realizaciones | Cobertura declarada 0 de 0 BUC; ninguna realización exigible sin BUC | Use-Case Model, Use-Case Specifications |
+| Puente de derivación negocio→sistema | Trece requisitos declarados, doce casos de uso, doce filas `Refines` sin huérfano en ningún sentido | Use-Case Model, Traceability |
+| Reglas de negocio | Cada una de las diez reglas declaradas evaluada por sus cuatro propiedades de auditabilidad | Supplementary Specification, Functionality; Work Order, Constraints |
+| Objetivos de negocio | Cuantificación presente y dueño de la medición declarado; ninguna cifra sin fuente | Vision, Problem Statement y Assumptions and Dependencies |
+| Cobertura de interesados | Las partes de la organización relevantes al alcance representadas por los cuatro STK declarados | Work Order, Stakeholders; Vision, Stakeholder Summary |
+| Re-disparo por cambio | Cada una de las cinco CR abiertas leída por su contenido, no contada | Change Request, Decisions and Status |
+| Forma del modelo de casos de uso | Mecanismos transversales fuera del modelo; FR-013 como flujo y no como caso de uso de sincronización | Use-Case Model, Use-Case Survey y Traceability |
+| Artefactos de negocio ausentes | Cada ausencia con sustituto declarado y verificado, ninguna convertida en defecto por no producirse | Development Case, Optional Artifact Triggers |
 
 ### Management Reviewer lens
 <!-- review: Inception I4 -->
