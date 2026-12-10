@@ -1,117 +1,135 @@
-# Estrategia de Despliegue — Portal del Empleado (Cuba Corp)
-
-## Document Control
+# Estrategia de Despliegue — Portal del Empleado
 
 | Campo | Valor |
 |---|---|
-| Fase | Inception |
-| Iteración | 3 (Ciclo 1) |
-| Estado | Borrador — evolucionada sobre It-2, pendiente de la tercera revisión del hito LCO |
-| Hito objetivo | Lifecycle Objectives (LCO) |
-
-## Documentación hermana (cómo se reparte)
-
-Estrategia y topología objetivo viven aquí, publicadas en Inception y refinadas en Elaboration contra la Vista de Despliegue del SAD.
-
-- **Vista de Despliegue del SAD** — la topología en su casa arquitectónica (ADR-001, ADR-005): `Software Architecture Document`.
-- **Release Notes** — [OMITTED: Release Notes — entra en Transition (DC §5.1); el BOM y el veredicto de aceptación viven dentro de esas Release Notes].
-- **Deployment Model** — [OMITTED: Deployment Model — trigger DC §5.2 no disparado en It-3, re-evaluado esta iteración contra el Development Case: dos nodos de ejecución propiedad del proyecto más un nodo de identidad ajeno al proyecto, sin multiservidor no trivial ni multi-entorno; la Vista de Despliegue del SAD la cubre]. Re-evaluación por el Process Engineer en cada iteración.
-- **User Documentation** — [OMITTED: User Documentation — artefacto del TechnicalWriter].
-- **Producto** — el producto no se documenta aquí: es la release de SCM (tag + código, `scm_create_release`), creada en Transition.
+| Fase | Inception (Ciclo 1) |
+| Iteración | 4 |
+| Propietario | Deployment Manager |
+| Estado | Baseline publicada en Inception — los procedimientos detallados se definen a partir de Elaboration; Release Notes en Transition (DC §5.1) |
 
 ## Modo de despliegue
 
-**Custom-built**. Cliente único conocido (Cuba Corp), instalación a cargo de Infraestructura (STK-003, CON-028) sobre su propio parque Windows Server interno (CON-003). No hay distribuidor ni empaquetado de canal (descarta Shrink-wrapped) ni descarga de consumidor con configuración por su cuenta (descarta Downloadable): los valores de configuración reales los pone Infraestructura en el despliegue (CON-027) y el acceso es solo de intranet (CON-024).
+**Custom-built.** El portal es una aplicación web interna a medida para Cuba Corp, desplegada por el equipo de Infraestructura (STK-003) sobre su parque de Windows Server interno (CON-003): no es shrink-wrapped (no existe instalación por el cliente final) ni downloadable (no hay distribución a terceros: el portal solo es accesible desde la red corporativa, CON-024). Este modo gobierna todas las decisiones de empaquetado: el artefacto desplegable es una aplicación .NET 10 (CON-016) cuya instalación, monitorización y parcheo en producción son responsabilidad de Infraestructura (CON-028).
 
-## Topología objetivo y unidad de despliegue
+## Comunidad de usuarios objetivo
+
+| Usuario | Rol |
+|---|---|
+| STK-004 — Empleados de Cuba Corp (200 personas, 3 oficinas) | Fichan (UC-001, UC-002), leen noticias (UC-006) y consultan el directorio (UC-011) desde el navegador corporativo Chrome/Edge (CON-025) |
+| STK-001 — RRHH | Opera la gestión: fichajes de todos (UC-003, UC-004, UC-005), ciclo de noticias (UC-007..UC-010) y categorías (UC-012) |
+| STK-003 — Infraestructura | Opera el portal en producción igual que ya opera AD y Keycloak (CON-028) |
+
+Todos los usuarios acceden desde la red corporativa interna: ninguna vía de acceso externa está declarada (CON-024).
+
+## Entornos objetivo
+
+| Entorno | Anfitrión | Contenido | Responsable de desplegar |
+|---|---|---|---|
+| Desarrollo y prueba (equipo) | Parque del equipo | El portal contra sustitutos: emisor OIDC de prueba y directorio LDAP de prueba (CON-027) | Equipo de desarrollo |
+| Producción (única) | Windows Server A (portal .NET 10) y Windows Server B (PostgreSQL 18) del parque interno de Infraestructura | El portal en ejecución; Keycloak y AD corren ya en el parque (nodo de identidad) y NO se despliegan en este proyecto (CON-020, CON-021) | Infraestructura (STK-003, CON-028) |
+
+No hay entorno de staging declarado: el salto de prueba a producción lo cubre la validación de Infraestructura con RRHH contra el Keycloak y el AD reales, antes del cierre de Elaboration (CON-027) — su feedback es puerta, no trabajo del equipo. La CI del proveedor SCM corre build y tests y NUNCA despliega ni guarda datos o credenciales de producción (CON-022): el paso a producción es una instalación manual de Infraestructura.
+
+## Topología objetivo (Inception)
+
+Dos servidores separados — portal y base de datos —, adoptada y confirmada por el stakeholder (respuesta literal: «Dos servidores separados (portal y base de datos). Así lo ha configurado Infra»); el Software Architecture Document la declara en su Vista de Despliegue (ADR-001, ADR-005). La disponibilidad del sistema (NFR-002, horario laboral ampliado L–V 7:00–19:00) se sostiene sobre esta topología y sobre la tolerancia a fallos dentro de la red corporativa.
 
 ```plantuml
-@startuml Portal_Deploy_Strategy_Topology_Inception
-title Topología inicial de despliegue — entornos, nodos y unidad de despliegue (Inception)
+@startuml Portal_DEP_Strategy_Topology
+title Estrategia de despliegue — topología inicial (Inception, It-4)
 
 skinparam nodeStyle rectangle
 skinparam shadowing false
 top to bottom direction
 
-cloud "Entorno de build y test — CI alojada del proveedor SCM (CON-022)" as CIENV {
-  node "CI del proveedor SCM" as CIRUN {
-    artifact "Build del portal (.NET 10)\n+ tests contra sustitutos (CON-027)" as BART
+node "Puestos de empleado\n200 usuarios, 3 oficinas (STK-004)\nChrome y Edge actuales (CON-025)" as WS
+actor "Infraestructura (STK-003)\ndespliega y opera (CON-028)" as INFRA
+
+node "Red Corporativa Interna — única frontera del portal (CON-024)" {
+  node "Windows Server A\nnodo del portal (STK-003)" as SRVA {
+    artifact "Portal del Empleado\n.NET 10 (CON-016)\nRazor Pages + API REST (CON-017, CON-018)" as APP
+  }
+  node "Windows Server B\nnodo de base de datos (STK-003)" as SRVB {
+    database "PostgreSQL 18\n(CON-019)" as PG
+  }
+  node "Windows Server C\nya en operación (STK-003)" as SRVC {
+    component "Keycloak" as KC
+    component "Active Directory" as AD
   }
 }
 
-node "Red Corporativa Interna — única frontera (CON-024)" as INTRA {
-  node "Windows Server A — nodo del portal\noperado por STK-003 (CON-003)" as APP {
-    artifact "Portal del Empleado (.NET 10)\núnico desplegable: monolito modular\n(componentes por la Vista Lógica del SAD)" as APPART
-  }
-  node "Windows Server B — nodo de la base de datos\noperado por STK-003 (CON-019)" as DB {
-    database "PostgreSQL 18\nparche flotante, mayor fijada" as PG
-  }
-  node "Windows Server C — identidad (ya funcionando)\nexterno al proyecto: no se despliega (CON-020, CON-001)" as IDN {
-    component "Keycloak" as KC #FDEBD0
-    component "Active Directory (LDAP)" as AD #FDEBD0
-  }
-  node "Puestos de los empleados (STK-004)\n200 usuarios — 3 oficinas, Europe/Madrid (CON-014)" as WSN {
-    artifact "Chrome y Edge actuales (CON-025)" as BBR
-  }
-}
+node "CI del proveedor SCM\nbuild y tests, nunca despliega (CON-022)" as CI
 
-CIRUN ..> APP : Infraestructura toma la build verificada\ny la despliega — la CI nunca despliega\n(CON-022, CON-028)
+WS --> SRVA : HTTPS solo red interna
+SRVA --> SRVB : conexión interna
+SRVA --> SRVC : OIDC (CON-020) y LDAP (CON-001)
+CI ..> INFRA : artefacto versionado y etiquetado
+INFRA ..> SRVA : instalación manual en producción
+INFRA ..> SRVB : instalación manual en producción
 
-BBR --> APP : HTTP/HTTPS de intranet (CON-024)
-APP --> PG : conexión interna\nfichajes, noticias,\ncategoría, auditoría
-APP ..> KC : validación OIDC\ndentro de la red (CON-021)
-APP ..> AD : lectura LDAP, solo lectura (CON-001)
-
-note bottom of PG
-  Backup por la práctica existente de STK-003,
-  con prueba de restauración verificada (CON-031).
+note bottom of SRVC
+  Externo al proyecto: no se despliega ni se
+  aprovisiona (CON-020); dentro de la red (CON-021).
 end note
 
-note bottom of IDN
-  Sin migración de datos al arranque (CON-029):
-  el portal arranca vacío. Nada se aprovisiona aquí.
+note bottom of PG
+  Backup: práctica existente de STK-003 (CON-031).
+  Sin migración de datos: arranca vacío (CON-029).
 end note
 @enduml
 ```
 
-Dos servidores separados (Windows Server A: portal .NET 10; Windows Server B: PostgreSQL 18) — decisión confirmada por el stakeholder (Vista de Despliegue del SAD: «Dos servidores separados (portal y base de datos). Así lo ha configurado Infra»). Un único desplegable: la aplicación monolítica modular, cuyos componentes define la Vista Lógica del SAD. Keycloak y AD (Windows Server C) ya funcionan y quedan fuera del despliegue del proyecto (CON-020, CON-001): el portal solo lleva valores configurados del cliente OIDC y de la conexión LDAP, que Infraestructura fija en el despliegue (CON-027).
+## Restricciones que gobiernan el despliegue
 
-Sin migración de datos al arranque (CON-029): la base arranca vacía y el primer fichaje se registra desde la primera hora de producción — no hay cuadratura de datos históricos, ni script de carga, ni ventana de migración en el calendario de despliegue.
-
-## Entornos
-
-- **CI (build y test)** — infraestructura alojada del proveedor SCM (CON-022): build y tests del proyecto, contra sustitutos de Keycloak y AD (CON-027); nunca guarda datos ni credenciales de producción, nunca despliega.
-- **Producción** — Windows Server A y B del parque interno, operados por STK-003 (CON-028). Único entorno ejecutado del proyecto: sin staging ni pre-prod declarados; el despliegue lo ejecuta Infraestructura a partir de la build verificada.
-- **Cliente (STK-004)** — los navegadores corporativos Chrome y Edge actuales (CON-025) en las 3 oficinas; Europe/Madrid única (CON-014).
-
-## Restricciones y riesgos de despliegue
-
-| Elemento | Efecto en despliegue |
+| Restricción | Consecuencia de despliegue |
 |---|---|
-| CON-003, CON-019 | Nodos existentes: .NET 10 en Windows Server A, PostgreSQL 18 (mayor fijada, parche flotante) en Windows Server B; sin plataforma de tipo nuevo |
-| CON-028 | Despliegue, monitorización y parcheo: Infraestructura; el equipo entrega al final de Transition |
-| CON-022 | La CI nunca despliega: el paso a producción es manual de STK-003 sobre la build verificada |
-| CON-024, CON-021 | Solo red corporativa; login OIDC dentro de la red, sin cruces de frontera ni dependencia de internet |
-| CON-027 | Credenciales de Keycloak y LDAP solo en configuración del despliegue — nunca en código ni en la CI |
-| CON-029, CON-031 | Sin migración de datos: arranque vacío; backup en producción con la práctica existente de Infraestructura, con prueba de restauración verificada |
-| CON-020 | Keycloak NO se despliega ni se aprovisiona: ya funciona, externo al proyecto |
-| R003 | El flujo offline del fichaje y su idempotencia deben ensayarse en el navegador real (Chrome/Edge, CON-025) con la red cortada — no contra suplente del navegador ni red simulada: es la condición previa al primer día de producción declarada en AC-005 |
-| R005 | Los despliegues y la validación contra Keycloak y AD reales atraviesan la cola humana de Infraestructura (CON-027): los días de cola se registran al ocurrir, nunca se pronostican (CON-023) |
-| R001 | Lectura LDAP con atributos posiblemente huecos (puesto, extensión): el directorio muestra blancos, sin valores inventados; validada contra el sustituto CON-027 con entradas vacías antes de ir a los AD reales |
-| R002 | Adopción: el arranque vacío (CON-029) y la campaña de comunicación de STK-001 deben preceder al primer día de producción; el portal es el único canal de nuevos fichajes (BG-002) |
+| CON-024 | Solo red corporativa: sin balanceo por internet, sin CDN, sin acceso remoto |
+| CON-021, CON-020, CON-001 | El login OIDC es una llamada interna; Keycloak y AD quedan fuera del alcance del despliegue: el portal configura cliente y cuenta LDAP con valores que Infraestructura pone en producción (CON-027) |
+| CON-003, CON-016, CON-018 | Instalación como aplicación .NET 10 sobre Windows Server ya operado: sin plataforma nueva que aprovisionar |
+| CON-019, CON-031 | PostgreSQL 18 con parche flotante; backup cubierto por la práctica existente de Infraestructura, ya verificado con prueba de restauración |
+| CON-022 | CI nunca despliega: la unidad de despliegue es el release etiquetado del repositorio; Infraestructura lo instala |
+| CON-029 | Sin migración de datos: el portal arranca vacío; las hojas de Excel históricas quedan como archivo de solo lectura en la unidad compartida |
+| CON-028 | El equipo entrega al final de Transition; operación posterior (parcheo, monitorización) es de Infraestructura |
+| CON-005..CON-010, CON-014, CON-015 | Reglas con reflejo en producción: formato CSV fijo, correcciones auditadas, invariante de destacada, categorías cerradas, zona única Europe/Madrid, fichajes en UTC mostrados en Europe/Madrid |
 
-## Requisitos de la comunidad de usuarios, aceptación y beta
+## Riesgos con reflejo en el despliegue
 
-Comunidad: los 200 empleados de STK-004 (3 oficinas, navegador corporativo) y los miembros del grupo HR de AD de STK-001 (CON-026). **Aceptable en dos puertas, la de desarrollo primero:** (1) puerta del sitio de desarrollo — build y tests verdes en CI contra sustitutos (CON-022, CON-027); (2) puerta del sitio de instalación — validación humana del despliegue contra los Keycloak y AD reales por Infraestructura con RRHH (CON-027, CON-032), previa a las Release Notes de Transition. Cada puerta tiene criterios propios y distintos: la primera verifica el software contra los sustitutos que controla el equipo; la segunda verifica la instalación y la configuración reales (issuer, client id, secret, host LDAP, cuenta de enlace, base DN puestos por Infraestructura).
+Fuente: Risk List (fuente única). Los de exposición sobre la operación del portal en su entorno real:
 
-Beta con participación de empleados reales (STK-004), para AC-001, AC-003 y AC-005 (fichar y encontrar datos sin ayuda; el fichaje con red caída no se pierde), con canal de feedback a RRHH (STK-001): se planifica en el Iteration Plan y se ejecuta en Transition.
+- **R001** — calidad del dato LDAP leído en las tres oficinas (puesto, extensión): efecto sobre el directorio en producción; aceptación previa por la patrocinadora (CON-032). Su tratamiento operativo es la validación de Infraestructura con RRHH contra el AD real antes del cierre de Elaboration (CON-027).
+- **R002** — adopción del fichaje digital frente a la costumbre de Excel: tras el despliegue se verifica con BG-002 (100% de fichajes nuevos en el portal) y BG-003/AC-004 (80% de adopción en 3 meses), medidos fuera del proyecto por el stakeholder; aceptación previa (CON-032).
+- **R003** — precondición de navegador real (no sustituto de HTTP) para validar como lo vive el empleado: se respeta en las pruebas de aceptación del entorno real NFR-001 (< 3 s de carga medida en red corporativa).
+- **R005** — cola humana de registro de decisiones del stakeholder: la disponibilidad de las personas que validan (STK-001, STK-003) es hoy la única cola con capacidad de retrasar una puerta; su remediación declarada es otra iteración (CON-032).
 
-Resolución sobre adopción — decisión del stakeholder en la revisión del hito (It-1): la verificación de AC-004 (80% completa un fichaje sin formación) y de BG-003 (80% de adopción en 3 meses) es un resultado de negocio posterior al proyecto: el hito PR se cierra sin esperar la ventana de 3 meses y ningún hito del proyecto se bloquea por esa medición. La mide Miguel Torres (STK-002) con el equipo de Infraestructura, fuera del proyecto. Por tanto la beta de Transition NO lleva AC-004 entre sus criterios y ninguna puerta de aceptación de este plan la incluye.
+Ningún riesgo de despliegue se remedia recortando o aplazando alcance declarado (CON-032).
 
-## Contenido del paquete de despliegue (borrador de BOM en Transition)
+## Programa de beta (estructura; procedimiento se define en Elaboration/Transition)
 
-La release de SCM (tag + código, `scm_create_release`) es el producto; el BOM de Transition: release del portal, notas de instalación a Infraestructura (config CON-027: issuer, client id, client secret, host LDAP, cuenta de enlace, base DN), Release Notes con BOM inline, Operations Guide del TechnicalWriter, y backup ya cubierto por Infraestructura (CON-031).
+| Elemento | Declaración |
+|---|---|
+| Participantes | RRHH (STK-001) y una muestra de empleados (STK-004); la validación técnica del entorno real la hacen Infraestructura con RRHH (CON-027) |
+| Mecanismo de feedback | Recogida estructurada de incidencias y observaciones de los usuarios piloto; el portal no incluye pantallas de gestión de incidencias (fuera de alcance según NFR-003): el canal es el equipo, no el producto |
+| Criterios de éxito | AC-001 (fichar sin ayuda), AC-002 (publicar sin asistencia técnica), AC-003 (encontrar contacto < 10 s), AC-004 (80% completa un fichaje sin formación — resultado posterior medido fuera del proyecto), AC-005 (el fichaje con red caída hasta 5 min no se pierde) |
 
-## Evolución
+## Puertas de aceptación (dos; la del entorno de desarrollo primero)
 
-Elaboration: refinamiento de esta topología contra la Vista de Despliegue del SAD (contratos, puertos, protocolos de las conexiones entre nodos) y re-evaluación del trigger del Deployment Model. Transition: Release Notes (DC §5.1) con el veredicto de aceptación de las dos puertas, BOM inline, lecciones y referencias a escenarios de UC — no listas de componentes técnicos, y la release de SCM como unidad de despliegue.
+| Puerta | Dónde | Criterio distinto |
+|---|---|---|
+| 1 — Sitio de desarrollo | Entorno del equipo contra sustitutos (CON-027) | Los casos de uso implementados pasan sus pruebas contra los sustitutos declarados; NFR-001 se mide con precondición de navegador real (R003) |
+| 2 — Sitio de instalación | Tras la instalación de Infraestructura en los dos servidores de producción | La misma batería de aceptación contra Keycloak y AD reales, con RRHH validando (CON-027); solo cuando ambas puertas pasan, la beta de empleados arranca |
+
+La puerta 2 es un trámite formal si la 1 pasó y los valores reales de producción están configurados (CON-027); un retraso en la validación humana contra el entorno real se remedia con otra iteración, no recortando alcance (CON-032).
+
+## Empaquetado y material de soporte
+
+| Entregable | Estado |
+|---|---|
+| Aplicación .NET 10 (portal) | Código y release etiquetado en el repositorio SCM en Transition — el release es la unidad de despliegue |
+| PostgreSQL 18 | Instalación de Infraestructura en el nodo B (CON-019); sin migración de datos (CON-029) |
+| Release Notes (Bill of Materials inline, notas de migración, problemas conocidos) | Se elaboran y evolucionan en Transition; en Inception no se producen |
+| Guía de instalación | Operación asumida por Infraestructura (CON-028): el material que el equipo produzca se coordina con ellos en Elaboration/Transition |
+| Formación | Ninguna exigida al empleado (AC-004 se verifica sin formación previa); material mínimo para RRHH decidido en Transition |
+
+## Próxima revisión
+
+La estrategia se refina en Elaboration contra la Vista de Despliegue consolidada del SAD y contra el disparador del Deployment Model (re-evaluación en cada iteración; hoy no disparado: la topología no es distribuida multi-nodo ni multi-entorno no trivial — la Vista de Despliegue del SAD cubre el despliegue completo).
