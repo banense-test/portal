@@ -1449,8 +1449,6 @@ end note
 ### Management Reviewer lens
 <!-- review: Inception I3 -->
 
-[EXIT] S3 complete: records emitted=0, LCO verdict=No-Go.
-
 **Los dos hallazgos de esta lente, cerrados en el ledger.** Ambos se verificaron contra la sección corregida del artefacto y, donde el hallazgo lo pedía, contra el grafo de trazas — no contra la afirmación de cierre del propietario.
 
 | Hallazgo | Verificación que sostiene el cierre | Evidencia |
