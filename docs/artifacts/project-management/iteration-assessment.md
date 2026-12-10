@@ -2,59 +2,59 @@
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 2 (Ciclo 1) |
-| Estado | Registrado — evaluación de cierre de la iteración, escrita después de la segunda revisión del hito LCO |
+| Iteración | 3 (Ciclo 1) |
+| Estado | Registrado — evaluación de cierre de la iteración, escrita después de la tercera revisión del hito LCO |
 | Hito objetivo | Lifecycle Objectives (LCO) |
-| Veredicto registrado | LCO: iteration REQUIRED (Review Coordinator, REV-02) — el stakeholder reconfirmó el alcance y negó de nuevo la sanción de avance; este documento registra la evaluación, no decide ni reabre el veredicto |
+| Veredicto registrado | LCO: iteration REQUIRED (Review Coordinator, REV-03) — el stakeholder reconfirmó el alcance por tercera vez, negó la sanción de avance y ordenó corregir y cerrar los findings; este documento registra la evaluación, no decide ni reabre el veredicto |
 
 ## Iteration Objectives Reached
 
-Los cuatro objetivos planificados para la fase, evaluados contra el Review Record REV-02 (ledger consolidado) y el Test Evaluation Summary — juicio propio del Project Manager, no recálculo del veredicto:
+Los cuatro objetivos planificados para la fase, evaluados contra el Review Record REV-03 (ledger consolidado) y el Test Evaluation Summary — juicio propio del Project Manager, no recálculo del veredicto:
 
 | Objetivo planificado | Resultado | Evidencia |
 |---|---|---|
-| Definir el alcance del proyecto | **Alcanzado y reconfirmado** | El stakeholder volvió a declarar «Yes» a la aceptación del alcance en esta revisión (LCO-1 en MET); 13 FR → UC-001..UC-012, 0 CU huérfanos, las once exclusiones publicadas; el Use-Case Model y la Especificación Complementaria cerraron la segunda convocatoria sin defecto abierto |
-| Identificar los riesgos críticos | **Alcanzado en escala, corrección pendiente en un tratamiento** | R001..R005 puntuados en la escala del Development Case y magnitud como banda del producto; la lente de gestión levantó el defecto del tratamiento de R004 — programa una captura en Transición que el stakeholder asignó fuera del proyecto (`Risk List#F1`, Mayor) — y la lente técnica un Document Control atrasado (`Risk List#F1`, Menor); la escala y el anclaje en CON-032 quedaron sin hallazgo |
-| Ajustar el proceso de desarrollo | **Alcanzado** | Development Case sin hallazgo abierto: los seis disparadores opcionales se auditaron uno a uno contra su condición §5.2 y los seis «sin disparo» se sostienen sobre hechos reales (Modelo de Datos: cuatro familias, cinco entidades, sin migración — CON-029) |
-| Establecer la viabilidad | **Alcanzado en esencia, línea base aún no consumible** | Viable sí: la lente de gestión sostiene el alcance correcto y el esbozo factible; la sanción denegada de nuevo no cuestiona la viabilidad — exige que la línea base consumible limpie los cinco Mayores restantes (dos en Vision, uno en el SAD, uno en el TES, el de R004) y el Menor |
+| Definir el alcance del proyecto | **Alcanzado y reconfirmado tres veces** | El stakeholder respondió «Yes» a la aceptación del alcance en esta convocatoria (LCO-1 en MET, tercera vez); 13 FR → UC-001..UC-012, 0 CU huérfanos, las once exclusiones respetadas; la lente técnica cerró el Use-Case Model sin defecto — doce filas `Refines` recorridas sin elemento huérfano — y la lente de negocio verificó el puente negocio→sistema. Cero hallazgos de alcance en la fase |
+| Identificar los riesgos críticos | **Alcanzado** | R001..R005 publican probabilidad, impacto y la banda que su producto manda, sin escala propia y sin unidad de esfuerzo humano; el tratamiento de R004 quedó reescrito sobre la decisión del stakeholder (captura fuera del proyecto, transferida a STK-001) — su hallazgo de gestión cerró en REV-03 verificado en el contenido (`Risk List#F1` gestión); LCO-3 pasa de PARCIAL a MET en la consolidación de REV-03; ninguno de los cinco riesgos levantó hallazgo nuevo |
+| Ajustar el proceso de desarrollo | **Alcanzado** | Development Case sin hallazgo en la tercera convocatoria: la lente técnica verificó la conformidad con la línea base IARI y la lente de negocio re-auditó el veredicto §4 de inactividad de Business Modeling contra el alcance declarado (4 de 4 criterios PASS); los seis disparadores opcionales siguen sin salto y ninguno se declaró encendido sin condición |
+| Establecer la viabilidad | **Alcanzada en esencia; la puerta la retiene por dos defectos ajenos a la viabilidad** | Viable sí: la cadena de integración declarada funciona — build vigente medida en `success` (run 48513561171, commit `9b0d4c9f` en `main`) —, el esbozo define un esfuerzo de prueba verificable (veredicto del Test Evaluation Summary) y la lente de gestión confirma cero defectos de alcance, calendario ni presupuesto. La sanción denegada de nuevo no cuestiona la viabilidad: la bloquean dos Mayores y un Menor en dos artefactos que el Project Manager no posee — una arista de trazas, una evidencia SCM y un rótulo de versión |
 
-La estructura del veredicto cambió de forma: los ocho defectos de REV-01 cerraron (incluido el Crítico `Supplementary Specification#F1`, y con él el gobierno de cambios LCO-7 pasó a MET) y la segunda convocatoria solo levantó defectos de cita o de custodia — la columna de volatilidad republicada con valores falsos en tres artefactos, el supuesto de la línea base de BG-001 que sobrevivió a su respuesta, las ocho aristas Realizes SUSPECT y el Document Control del registro. El fondo (alcance, riesgos en escala, proceso, viabilidad técnica por sustitutos) es estable; quedan las copias.
+La tendencia de la fase es el fondo de la evaluación: los defectos nuevos cayeron de 12 (REV-01) a 7 (REV-02) a 3 (REV-03) y los artefactos con deuda de 6 a 5 a 2, con el 100 % de los hallazgos de cada convocatoria cerrado en la siguiente y cero reaperturas. Los tres defectos de hoy no estaban en ninguna lista heredada: nacieron de volver a MEDIR el estado real — el grafo de trazas y el SCM — en lugar de comprobar que la lista se hubiera tachado. Ese es el hallazgo de gestión de la iteración: el proceso de corrección funciona, y la cuarta convocatoria debe repetir la medición, no solo verificar los cierres.
 
 ## Adherence to Plan
 
-**Gasto medido de la fase** (CON-023 — dos relojes, jamás sumados; sin presupuesto declarado, sin tope impuesto, y el alcance declarado sin recorte ni aplazamiento en ninguna decisión de la iteración):
+**Gasto medido de la fase** (CON-023 — dos relojes, jamás sumados; sin presupuesto declarado, sin tope impuesto; el alcance declarado sin recorte ni aplazamiento en ninguna decisión de la iteración):
 
 | Moneda | Valor |
 |---|---|
-| Trabajo del agente — tokens | 15.751.037 |
-| Trabajo del agente — tiempo transcurrido | 0:58:38 |
+| Trabajo del agente — tokens | 14.109.934 |
+| Trabajo del agente — tiempo transcurrido | 0:58:04 |
 | Llamadas al agente | 17 |
 | Interacciones con el stakeholder | 19 |
-| Cola humana de la puerta LCO | 0:43:57 de espera en la segunda convocatoria (~0,03 días) — segundo valor medido de R005; el registro excluye siempre la puerta de aprobación de cierre de iteración, que no se mide |
-| Superficie de artefactos | 11 artefactos, 289.552 caracteres; Review Record 125.368 |
+| Cola humana de la puerta LCO | 3:59:04 de espera en la tercera convocatoria (~0,17 días) — tercer valor medido de R005; el registro excluye siempre la puerta de aprobación de cierre de iteración, que no se mide |
+| Superficie de artefactos | 11 artefactos, 292.204 caracteres; Review Record 114.363 |
 
-It-1 cerrada: 12.272.521 tokens, 1:06:52, 17 invocaciones, 22 interacciones, 0,49 días de cola. Dos fases cerradas aportan los únicos datos de previsión que el plan de It-3 construye — sin cifra supuesta en ningún plan (CON-023).
+It-1 cerrada: 12.272.521 tokens, 1:06:52, 17 invocaciones, 22 interacciones, 0,49 días de cola. It-2 cerrada: 15.751.037 tokens, 0:58:38, 17 invocaciones, 19 interacciones, ~0,03 días de cola. Acumulado de tres iteraciones: 42.133.492 tokens, 3:03:34 de agente, 0,69 días de cola humano. Ninguna fase ha cerrado, de modo que no hay previsión de fase — el plan de It-4 se compone sin caja (CON-023).
 
 ```plantuml
-@startuml PortalIt2_MetricsModel
-title Inception It-2 - medicion con proposito: objetivo -> metrica -> medida primitiva, con los unicos datos medidos del proyecto (CON-023); los dos relojes jamas se suman
+@startuml PortalIt3_MetricsModel
+title Inception It-3 - medicion con proposito: objetivo -> metrica -> medida primitiva (CON-023); los dos relojes jamas se suman
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 
-class "It-2: iteracion de correccion, cerrada tras la segunda convocatoria (REV-02)" as IT <<iteracion>> {
+class "It-3: iteracion de correccion y custodia, cerrada tras la tercera convocatoria (REV-03)" as IT <<iteracion>> {
   cuatro objetivos de fase
-  ocho criterios de salida 1..8
+  siete criterios de salida
 }
 
-class "Objetivo de medicion 1 - cerrar la puerta LCO en la tercera convocatoria" as GO1 <<meta>> {
+class "Objetivo de medicion 1 - cerrar la puerta LCO en la cuarta convocatoria" as GO1 <<meta>> {
   decision habilitada: sancionar o repetir la iteracion
 }
 
 class "Metrica 1: hallazgos abiertos del hito por severidad" as ME1 <<metrica>> {
-  fuente: Review Record REV-02, ledger consolidado (125.368 caracteres)
+  fuente: Review Record REV-03, ledger consolidado (114.363 caracteres)
 }
 
-class "Medida 1: 0 Criticos - 6 Mayores - 1 Menor\n7 de 7 con propietario y plazo It-3\ncero preguntas de alcance abiertas" as PR1 <<medida>> {}
+class "Medida 1: 0 Criticos - 2 Mayores - 1 Menor\n7 de 7 cierres heredados verificados\ndescenso 12 -> 7 -> 3" as PR1 <<medida>> {}
 
 class "Objetivo de medicion 2 - mantener R005 como riesgo, nunca como estimacion" as GO2 <<meta>> {
   decision habilitada: registrar la cola al ocurrir (CON-023)
@@ -64,18 +64,18 @@ class "Metrica 2: dias de cola humano por convocatoria" as ME2 <<metrica>> {
   dias de espera, jamas tiempo de agente
 }
 
-class "Medida 2: 2a convocatoria 0:43:57 (~0,03 dias)\n1a convocatoria 0,49 dias - acumulado R005: 0,52 dias\nexcluida la puerta de aprobacion de cierre (no se mide)" as PR2 <<medida>> {}
+class "Medida 2: 3a convocatoria 3:59:04 (~0,17 dias)\nmedidas: 0,49 - 0,03 - 0,17 dias - acumulado 0,69 dias\nexcluida la puerta de aprobacion de cierre (no se mide)" as PR2 <<medida>> {}
 
-class "Objetivo de medicion 3 - componer It-3 desde lo medido" as GO3 <<meta>> {
-  decision habilitada: plan fino sin caja y sin prevision (CON-023)
+class "Objetivo de medicion 3 - componer It-4 desde lo medido" as GO3 <<meta>> {
+  decision habilitada: plan fino sin caja y sin prevision de fase (CON-023)
 }
 
 class "Metrica 3: gasto del agente por iteracion cerrada" as ME3 <<metrica>> {
   tokens + tiempo transcurrido, aparte de la cola humana
 }
 
-class "Medida 3: tokens 15.751.037 - tiempo 0:58:38\n17 invocaciones - 19 interacciones\nsuperficie 11 artefactos = 289.552 caracteres" as PR3 <<medida>> {
-  It-1, fase cerrada: 12.272.521 tokens - 1:06:52
+class "Medida 3: tokens 14.109.934 - tiempo 0:58:04\n17 invocaciones - 19 interacciones\nsuperficie 11 artefactos = 292.204 caracteres" as PR3 <<medida>> {
+  tres iteraciones cerradas: 42.133.492 tokens - 3:03:34
 }
 
 IT -- GO1 : se evalua con
@@ -91,153 +91,107 @@ ME2 .. PR3 : jamas se suma al reloj del agente
 
 note bottom of IT
   Cada fila existe porque una decision la usa (medicion con proposito).
-  Dos iteraciones cerradas y su gasto medido - sin cifra supuesta en plan alguno.
-  El remedio del veredicto es la tercera iteracion: nunca recorte de alcance
-  (CON-023, CON-032), nunca aumento de paralelismo como palanca.
+  Tres iteraciones cerradas y su gasto medido - ninguna fase cerrada, luego
+  sin prevision de fase: el plan de It-4 se compone sin caja (CON-023).
+  El remedio del veredicto es la cuarta iteracion: nunca recorte de alcance,
+  nunca aumento de paralelismo (CON-023, CON-032).
 end note
 @enduml
 ```
 
-**Tendencia con propósito:** la superficie de artefactos creció de 10 a 11 artefactos y de 105.717 a 289.552 caracteres (+174 %) mientras el gasto del agente creció solo +28 % — la relectura del artefacto acumulado domina el gasto, y el Review Record (125.368 caracteres, el 43 % de la superficie) es su mayor consumidor. Cada puerta adicional cuesta re-lecturas más caras: la evidencia directa de que el remedio del veredicto debe ser cerrar defectos, no abrir convocatorias (el gasto rige la previsión, nunca el alcance: CON-023).
+**Tendencia con propósito:** el gasto del agente se mantuvo plano entre It-2 e It-3 (15,75 M → 14,11 M tokens, tiempo idéntico 0:58) mientras la superficie creció de 289.552 a 292.204 caracteres — la fase está corrigiendo copias sobre una línea base estable, no produciendo volumen nuevo. La cola humana, en cambio, escaló dos órdenes de magnitud entre la segunda y la tercera convocatoria (0:43:57 → 3:59:04): tres órdenes de sanción negada acumulan 0,69 días en la cola de R005, y la cola es ya el componente dominante del reloj humano — la evidencia para mantenerla como riesgo puntuable, jamás como estimación, y para que la cuarta convocatoria sea la convocatoria limpia.
 
-**Desviaciones respecto al plan de It-2, cada una con su causa raíz y el ajuste que fuerza en It-3 — registrado en el mismo paso (`PortalIt3_AdjustmentChain` abajo):**
+**Desviaciones respecto al plan de It-3, cada una con su causa raíz y el ajuste que fuerza en It-4 — el diagrama de ajuste está en Rework Required:**
 
-| Varianza | Desviación | Causa raíz | Ajuste en It-3 |
+| Varianza | Desviación | Causa raíz | Ajuste en It-4 |
 |---|---|---|---|
-| D1 | El criterio de salida 7 del plan de It-2 («los 8 criterios LCO quedan MET en la segunda convocatoria: los tres NO MET de It-1 y los dos PARCIAL») quedó incumplido: LCO-2 sigue parcial (trazabilidad con aristas SUSPECT), LCO-8 y LCO-3 no MET | La fase pasó la segunda puerta con los artefactos re-corregidos pero tres citas nuevas levantadas: la columna de volatilidad se corrigió en el Use-Case Model y se republicó falsa en tres lectores; los componentes re-hechos dejaron sus aristas sin custodiar; y la respuesta del stakeholder sobre la línea base de BG-001 llegó en la misma puerta pero los artefactos que la citan se escribieron antes de ella | Seis Mayores y un Menor, propietarios ya asignados, única precedencia G1 antes de G4: los seis de cita se corrigen leyendo el artefacto fuente (Use-Case Model correcto; la decisión del stakeholder, ya dada) en el mismo turno en que se escriben, y el custodio de trazas revisa las ocho aristas después — no hay una sola pregunta para el stakeholder |
-| D2 | Las tres acciones del grupo G2 del plan de It-3 no estaban en su propio ledger — era el plan de otra iteración y este documento no las contiene como criterios | El plan de It-2 no pudo comprometer acciones de una revisión que aún no había ocurrido: su criterio de cierre (8) pedía solo plan, riesgo y gasto medido | El plan fino de It-3 se compone al entrar It-3 por los tres propietarios (System Analyst, Test Manager, Project Manager) — sin caja, sin prevision, sin tamaño por tramo |
+| D1 | El criterio de salida 6 del plan de It-3 («la tercera convocatoria reconcilia los 7 hallazgos, el objetivo es que LCO-2, LCO-3 y LCO-8 queden MET y sancione») quedó incumplido: LCO-2 y LCO-8 siguen en NO MET, sanción REFUSED | El plan ejecutó las siete correcciones que REV-02 enumeraba — los 7 cierres se verificaron en el contenido corregido — pero la lista de REV-02 era el universo conocido, no el real: NFR-002 nunca estuvo en la lista de nadie, la evidencia SCM del TES se transcribió con runs superados caducados y el rótulo del SAD quedó atrás. El defecto no estaba en lo que el equipo corrigió, sino en lo que nadie volvió a medir | Los tres hallazgos nuevos van al plan de It-4 por la orden expresa del stakeholder («corregir y cerrar los findings»), con la regla operativa nueva: cada cierre se verifica contra el estado medido (grafo + SCM), no contra la lista heredada |
+| D2 | La cola humana de la tercera convocatoria llegó a 3:59:04, un orden de magnitud sobre la segunda y muy por encima de las anteriores (R005: techo de 14 días aún no amenazado, pero la pendiente es la señal) | El escalado no se debe al trabajo del agente — plano — sino al número de convocatorias de la puerta acumuladas sobre la misma fase: cada convocatoria reabre la cola completa | La cuarta convocatoria se convoca sobre los tres cierres verificados y nada más; ninguna acción nueva entra sin hallazgo del ledger que la pida — la forma de frenar la pendiente es acortar el ciclo de convocatoria, no añadir trabajo |
 
 ## Use Cases and Scenarios Implemented
 
-La iteración corregió los insumos del alcance, no su producto: Inception no produce código y el veredicto de calidad del producto sigue sin emitirse hasta que exista producto (Elaboration: PoC).
+La iteración cerró los insumos de alcance y de custodia en la tercera convocatoria; no su producto: Inception no produce código y el veredicto de calidad del producto sigue sin emitirse hasta que exista producto (Elaboration: PoC).
 
-| CU | Nombre | Fuente | Producción de It-2 |
+| CU | Nombre | Fuente | Producción de It-3 |
 |---|---|---|---|
-| UC-001 | Fichar entrada o salida | FR-001, FR-013 | Sin cambio de detalle (fijado en It-1); su volatilidad quedó declarada High por la columna fuente única (`Use-Case Model#F1` cerrado en REV-02) |
-| UC-002..UC-008 | Encuesta del alcance | FR-002..FR-008 | Encuesta confirmada por REV-02 sin hallazgo |
-| UC-009, UC-010 | Despublicar y destacar noticia | FR-009, FR-010 | Sin hallazgo en REV-02; la auditoría del destacado sigue retirada del alcance (decisión del stakeholder en REV-01), la invariante CON-009 queda como en It-1 |
-| UC-011 | Buscar empleados en el directorio | FR-011 | Su volatilidad real es High — la columna corregida del Use-Case Model lo declara; el Iteration Plan y el TES la citaron falsa (Medium) y su corrección es It-3 (`Iteration Plan#F2`, `Test Evaluation Summary#F3`) |
-| UC-012 | Asignar categoría del trabajador | FR-012 | Su volatilidad real es Low — la columna corregida lo declara; el Iteration Plan la elevó a «Medium» sin motivo y su corrección es It-3 (`Iteration Plan#F2`) |
-| AC-001..AC-003, AC-005 | Mapa de verificación | Work Order | Sin cambio de fase ni método; AC-004 sigue fuera de la vida del proyecto, medido por STK-002 con Infraestructura |
+| UC-001..UC-012 | Encuesta completa del alcance (12 CU, 12 filas `Refines`) | FR-001..FR-013, CON-009 | Cerrados sin hallazgo por la lente técnica: ninguna fila huérfana, ningún FR sin realización, la columna única de volatilidad (cuatro High) citada ya con literalidad corregida por el TES y el plan |
+| UC-001 | Fichar entrada o salida (con flujo A1 de reintento) | FR-001, FR-013 | Sin cambio; su volatilidad High sostiene el objetivo de prueba prioritario de Elaboration (R003, PoC del flujo A1) |
+| UC-004, UC-005, UC-011 | Exportación CSV, correcciones, directorio | FR-004, FR-005, FR-011 | Sin cambio; High por formato y régimen (CON-006, CON-008) y por hueco de dato (R001) |
+| AC-001..AC-003, AC-005 | Mapa de verificación | Work Order | Sin cambio; AC-004 sigue fuera de la vida del proyecto, medido por STK-002 con Infraestructura (tercera confirmación del stakeholder) |
 
 ## Results Relative to Evaluation Criteria
 
-Los ocho criterios de salida que el Iteration Plan de It-2 declaró, uno por línea (el estado de cada artefacto lo fija el ledger del Review Record REV-02, no este documento):
+Los siete criterios de salida que el Iteration Plan de It-3 declaró, uno por línea (el estado de cada artefacto lo fija el ledger del Review Record REV-03, no este documento):
 
-| # | Criterio de salida de It-2 | Resultado | Evidencia |
+| # | Criterio de salida de It-3 | Resultado | Evidencia |
 |---|---|---|---|
-| 1 | Los 10 hallazgos del ledger REV-01 corregidos en artefactos, cada uno por su propietario y en el orden confirmado — el Crítico primero, con su arrastre retirado del SAD y del TES | Cumplido | Los 10 del ledger REV-01 llevan objeto de resolución y están cerrados por la lente que los emitió; la retirada de la auditoría del destacado está verificada ejecutada en la Especificación Complementaria y en su arrastre (SAD, TES) |
-| 2 | El Change Request (ledger) existe como artefacto con su régimen `cr:*` — el criterio LCO-7 deja de estar en NO MET | Cumplido | El ledger está operativo, sin Peticiones de Cambio abiertas; el Issue #2 cerró como CR de registro (`cr:complete`) y LCO-7 pasa a MET en esta convocatoria |
-| 3 | Una sola volatilidad por UC con UC-001 en High (`Use-Case Model#F1` cerrado) y la Vista Lógica del SAD re-hecha sobre ella después (`Software Architecture Document#F1`) | Cumplido con un defecto de custodia | La columna fuente única está publicada y la Vista Lógica se rehízo sobre ella — pero las ocho aristas Realizes quedaron SUSPECT tras el rehacerse los componentes (`Software Architecture Document#F3`, Mayor) |
-| 4 | Ningún criterio del plan coloca AC-004/BG-003 dentro del ciclo de vida | Cumplido | La tabla de cobertura mantiene AC-004 fuera de toda compuerta; el TES corrigió su fila en el mismo sentido |
-| 5 | El Project Manager declara el estado verificable de cada tramo — nunca «listo» sin verificación detrás | Cumplido | La tabla de tramos de It-2 declara ningún estado y remite al Document Control de cada artefacto y al Review Record, dueños de ese estado |
-| 6 | Los cuatro menores del ledger REV-01 corregidos en los puntos que sus hallazgos nombran | Cumplido | Trazabilidad del SAD (`#F2`), recuento del TES (`#F2`), fundamento del Modelo de Datos en el DevelopmenCase (`#F1`) y estados del plan (PLAN F2): los cuatro cerrados en REV-02 |
-| 7 | Los 8 criterios LCO quedan MET en la segunda convocatoria | **No cumplido** | El veredicto de REV-02: LCO-2 en MET parcial (trazabilidad), LCO-3 y LCO-8 NO MET — seis Mayores y un Menor abiertos; sanción REFUSED — **iteration REQUIRED** |
-| 8 | El Project Manager registra el Plan de It-2 y la Lista de Riesgos como insumo de la evaluación de cierre, con el gasto del agente y los días de cola humanos, cada reloj aparte | Cumplido | Este documento — el gasto medido arriba (tokens 15.751.037, tiempo 0:58:38), la cola humana aparte (0:43:57) |
+| 1 | Los 7 hallazgos del ledger REV-02 corregidos en artefactos por su propietario, con G1 (Vision) cerrado antes de G4 (custodia de trazas) | **Cumplido** | Los 7 cierres verificados en el contenido corregido y en el grafo — tabla Features sin columna propia, R004 transferido, tabla de CU sin volatilidad propia, cuatro High en el TES, las 8 aristas Realizes limpias con custodia fechada 2026-12-10 (`Vision#F1` ×2, `Risk List#F1` ×2, `Iteration Plan#F2`, `Software Architecture Document#F3`, `Test Evaluation Summary#F3`) |
+| 2 | Los hallazgos en artefactos del Project Manager corregidos en este mismo turno: `Iteration Plan#F2` y los dos `Risk List#F1` | **Cumplido** | Ambos artefactos corregidos en el turno del propietario y cerrados por la lente que los emitió — sin hallazgo de re-emisión en REV-03 sobre ninguno de ellos |
+| 3 | El cambio de significado de R004 declarado en el grafo; su arista única verificada limpia; las aristas `DependsOn` del registro sin SUSPECT | **Cumplido** | El cambio declarado, la arista R004 → BG-001 vigente y el registro sin arista en SUSPECT — verificado contra el grafo por el custodio y confirmado por la consolidación de REV-03 |
+| 4 | La Visión publica sus dos correcciones antes de la revisión de las ocho aristas | **Cumplido** | Precedencia G1 antes de G4 ejecutada y verificada — las aristas se revisaron contando sobre la columna fuente única ya corregida |
+| 5 | El Test Manager corrige las cuatro menciones a «único CU en High» y redirige los insumos de Elaboration | **Cumplido** | Los cuatro High reales (UC-001, UC-004, UC-005, UC-011) en Test Summary, Test Scope, Estrategia de cobertura y el diagrama de misión — cierre verificado en el contenido (`Test Evaluation Summary#F3`) |
+| 6 | La tercera convocatoria reconcilia los 7 hallazgos y LCO-2, LCO-3 y LCO-8 quedan MET con sanción | **No cumplido** | La convocatoria reconcilió los 7 — pero LCO-2 quedó NO MET por un hallazgo nuevo (`Software Architecture Document#F4`, NFR-002 sin arista) y LCO-8 por dos (`Software Architecture Document#F4`, `Test Evaluation Summary#F4`); LCO-3 SÍ pasa a MET; sanción REFUSED — **iteration REQUIRED** |
+| 7 | El Project Manager registra Plan y Lista de Riesgos como insumo de la evaluación de cierre, con el gasto del agente medido y los días de cola de la tercera convocatoria, cada reloj aparte | **Cumplido** | Este documento — gasto medido arriba (tokens 14.109.934, tiempo 0:58:04), cola humana aparte (3:59:04) |
 
-**Resultados relativos al plan de la iteración:** 7 de 8 criterios cumplidos, 1 no cumplido (el criterio de puerta). La sanción negada de nuevo materializa otra vez la contingencia declarada de R005: la fase abre su tercera iteración — nunca recorte de alcance declarado, nunca aumento de paralelismo como remedio.
+**Resultados relativos al plan de la iteración:** 6 de 7 criterios cumplidos, 1 no cumplido (el criterio de puerta). La sanción negada por tercera vez materializa otra vez la contingencia declarada de R005 («el remedio es otra iteración», CON-032): la fase abre su cuarta iteración — nunca recorte de alcance declarado (el stakeholder lo confirmó por tercera vez), nunca aumento de paralelismo como remedio.
 
 ## Test Results
 
-Del Test Evaluation Summary (insumo que REV-02 evaluó y sobre el que quedó un Mayor):
+Del Test Evaluation Summary, sobre el estado SCM medido esta iteración (CON-022) — el hallazgo `Test Evaluation Summary#F4` (Mayor, Test Manager, It-4) exige que su párrafo de señales se reescriba sobre exactamente este estado, que esta evaluación mide en el mismo turno para dejarle la evidencia lista:
 
-- **Verificabilidad:** todos los requisitos declarados clasificados con fase y método — 13 FR, 3 NFR, 5 AC; 16 requisitos y 21 objetos exigibles; 12 de 12 CU con cobertura declarada. Ningún requisito sin camino de verificación.
-- **Señales de calidad:** build de `main` en success (run 48380359101, commit 48267f79294c5880da48677f9e8038be45f71cde, 2026-12-09T18:59:30Z) y el tracker sin issues — la misma señal de Inception: la cadena de integración funciona; nada de producto que verificar todavía.
-- **Defecto abierto sobre este artefacto:** `Test Evaluation Summary#F3` (Mayor, Test Manager, It-3) — el documento declara UC-001 «único CU en Volatility: High» y son cuatro (UC-001, UC-004, UC-005, UC-011 en la columna fuente única), y sus insumos de prueba de Elaboration detallan solo el 001 más los 009/010 Medium: los tres High restantes quedan fuera del detalle de la fase que la columna señala volátil.
-- **Objetivo de prueba prioritario de Elaboration (sin cambio):** la PoC del flujo A1 de UC-001 sobre Chrome y Edge reales con la red realmente cortada (R003, Evitar), si su disparador DC §5.2 salta; el banco incluye entradas LDAP con puesto o extensión vacíos (R001, CON-027).
+- **Señales de calidad observadas (estado medido hoy):** la build vigente del pipeline `.github/workflows/ci.yml` es el run 48513561171, `success` sobre el commit `9b0d4c9f0430fd918bc0dc402acf9c4e2f1d8d12` en `main`, completada 2026-12-10 09:21:15Z. Los dos runs que el artefacto cita como vigentes (48380359101 y 48379080922) están superados — ese es el contenido de la corrección de `Test Evaluation Summary#F4`.
+- **Defecto abierto sobre este artefacto:** `Test Evaluation Summary#F4` (Mayor, Test Manager, It-4, plazo antes de la cuarta convocatoria) — publica como señal vigente un tracker vacío y dos builds superadas, contra lo medido: el tracker registra el Issue #2 cerrado con `cr:complete` y cero abiertas, y la build vigente es la del run 48513561171 sobre `9b0d4c9f`. La conclusión cualitativa — la cadena de integración funciona — sigue siendo cierta; la evidencia está mal transcrita.
+- **Verificabilidad (sin cambio):** 13 FR, 3 NFR y 5 AC clasificados con fase y método — 16 requisitos, 21 objetos exigibles; 12 de 12 CU con cobertura declarada. Ningún requisito sin camino de verificación — un camino que LCO-2 exige trazado también en el grafo, y ahí es exactamente donde la arista de NFR-002 falta (`Software Architecture Document#F4`).
+- **Objetivo de prueba prioritario de Elaboration (sin cambio):** la PoC del flujo A1 de UC-001 sobre Chrome y Edge reales con la red realmente cortada (R003, Evitar), si su disparador DC §5.2 salta; el banco incluye entradas LDAP con puesto o extensión vacíos (R001, CON-027). Inception sigue sin producto de los 12 CU que verificar: las señales prueban que la cadena de integración funciona, nada más.
 
 ## External Changes
 
-Sin Petición de Cambio: la junta registra ninguna abierta y ninguna nueva en esta convocatoria — los tres cambios registrados por el stakeholder en REV-01 quedan ya integrados y esta revisión añadió dos decisiones, ambas ya integradas o en camino de corrección:
+Sin Petición de Cambio: la junta registra cero CR abiertas hacia un artefacto (el historial completo contiene la única CR, la Issue #2, cerrada `cr:complete`) — los tres hallazgos nuevos son findings del ledger de revisión, no órdenes de cambio. Las decisiones del stakeholder registradas en esta convocatoria:
 
-| Cambio registrado en esta revisión | Efecto sobre el alcance | Propietario del ajuste |
+| Cambio registrado en esta convocatoria | Efecto sobre el alcance | Propietario del ajuste |
 |---|---|---|
-| El stakeholder reconfirma el alcance y los objetivos declarados («Yes» en la misma pregunta de REV-01) | Ningún cambio: frontera confirmada dos veces | Sin ajuste |
-| El stakeholder decide dónde se captura la línea base que BG-001 mide: «esas mediciones las haremos fuera de este proyecto una vez entregado como verificación retrospectiva» | Se estrecha el alcance del equipo: ninguna captura dentro del proyecto — el supuesto del Vision y el tratamiento de R004 se reescriben (`Vision#F1` gestión, `Risk List#F1` gestión, ambos en It-3) | System Analyst y Project Manager |
-| El stakeholder rehúsa la sanción de avance (0 Críticos, 4 Mayores de su lente: 0 Críticos de lente propia) | Ningún cambio de alcance — orden de ejecución: la tercera iteración de Inception | Review Coordinator — orden confirmado sin observaciones |
-
-La lista cerrada de auditoría de NFR-003 quedó fijada por decisión del stakeholder en la revisión anterior («no vamos a auditar destacar una noticia o quitarle el destacado») y REV-02 la verificó ejecutada: la función FR-010 y la invariante CON-009 permanecen en alcance, solo su rastro de auditoría está fuera.
+| El stakeholder reconfirma el alcance y los objetivos declarados («Yes», tercera vez consecutiva) | Ningún cambio: frontera confirmada tres veces | Sin ajuste |
+| El stakeholder rehúsa la sanción por tercera vez (0 Críticos, 2 Mayores del hito, ninguno de su lente propia) y ordena: «Podéis corregir y cerrar los findings?» | Ningún cambio de alcance — orden de corrección y cierre de los tres hallazgos, sin condición, límite ni reordenación de la precedencia ya fijada, y sin reabrir alcance ni objetivos | Software Architect (los dos del SAD), Test Manager (el del TES); cierre por la lente técnica |
+| La orden del Review Coordinator de la convocatoria anterior («ejecutar el orden ya priorizado, empezando por el Vision») quedó ejecutada | Sin acción pendiente de esa orden | — |
 
 ## Rework Required
 
-Trabajo de corrección para It-3 en el orden consolidado del Review Coordinator (tres grupos independientes, una sola precedencia G1 antes de G4) — el diagrama registra cada varianza con su causa raíz y su corrección en el mismo paso:
+Trabajo de corrección para It-4 — los tres hallazgos abiertos del ledger REV-03, ya con la orden del stakeholder de corregirlos y cerrarlos, con la única precedencia que la consolidación fija (los dos del SAD en el mismo turno del propietario; el del TES corre en paralelo):
 
 ```plantuml
-@startuml PortalIt3_AdjustmentChain
-title It-2 - de la varianza registrada al ajuste de It-3: una sola precedencia, tres grupos independientes, ninguna duracion por tramo medida
-skinparam shadowing false
-skinparam activityDiamondBackgroundColor #FFF2CC
-
-start
-:Registrar el veredicto de REV-02 en el punto de evaluacion posterior:\nsancion REFUSED (lens: 0 Criticos, 4 Mayores), fase necesita It-3;
-partition "Ajuste A - hoja de ruta" #FFF2CC {
-  :La ruta pasa de 2+2+3+1 a 3+2+3+1 (9 iteraciones, regla 6+-3):\nla tercera iteracion de Inception es la materializacion de R005;
-  :It-3 repite las tres acciones de G2; sin accion propia, el plan de It-3\nqueda en manos de sus tres propietarios (corrector de citas);
-}
-partition "Ajuste B - citas de este plan (Iteration Plan#F2)" #F8CECC {
-  :La seccion UC deja el valor de volatilidad de sus filas:\nsolo tratamiento, remitiendo a la columna unica del Use-Case Model\n(UC-011 High y UC-012 Low - valores que la cita dejo falsos);
-  :La frase que decia no reproducir la columna se reescribe\npara describir lo que la tabla hace;
-}
-:It-3 - tercera convocatoria del hito LCO con los 7 hallazgos del ledger reconciliados;\nG1 cierra antes de G4: la precedencia entre grupos manda;
-stop
-@enduml
-```
-
-**Acciones con propietario y precedencia** (CON-023 — sin recorte ni aplazamiento de alcance declarado en ninguna):
-
-| Grupo | Hallazgo | Acción que lo cierra | Propietario |
-|---|---|---|---|
-| G1 | `Vision#F1` (lente técnica) | Retirar la columna Volatilidad de la tabla Features del Vision — juicio arquitectónico que ese artefacto no posee — y sustituirla por la remisión al UC que realiza cada función (F-01/F-02 → UC-001; F-04 → UC-003..UC-005; F-07 → UC-011) | System Analyst |
-| G1 | `Vision#F1` (lente de gestión) | Retirar el `[ASSUMPTION]` de la línea base de BG-001 y escribir la decisión del stakeholder: medición fuera de este proyecto, una vez entregado, como verificación retrospectiva — sin frase «se mide al arrancar el proyecto» | System Analyst |
-| G2 | `Iteration Plan#F2` | Eliminar el valor de volatilidad de las filas de la tabla de CU (solo tratamiento: detalle completo / encuesta), remitiendo a la columna única del Use-Case Model; corregir la frase que declara no reproducirla | Project Manager |
-| G2 | `Risk List#F1` (lente de gestión) | Reescribir el tratamiento de R004 sobre la decisión del stakeholder: sin captura dentro del proyecto, sin planificación de Transición en la mitigación, sin el Project Manager como ejecutor; recalcular magnitud y propietario (STK-001) | Project Manager |
-| G2 | `Risk List#F1` (lente técnica, Menor) | Document Control a la iteración vigente y nodo del diagrama de clasificación rotulado por lo que es (sin iteración en el título) | Project Manager |
-| G3 | `Test Evaluation Summary#F3` | Sustituir «único CU en Volatility: High» por los cuatro reales (UC-001, UC-004, UC-005, UC-011) y corregir los insumos de prueba de Elaboration para que nombren el detalle de los cuatro High, además de UC-009/UC-010 por la invariante CON-009 | Test Manager |
-| G4 | `Software Architecture Document#F3` | Revisar las ocho aristas Realizes SUSPECT (UC-002..UC-005, UC-006..UC-008, UC-011 contra COMP-002, COMP-003, COMP-004) contra la Vista Lógica corregida y declararlas limpias, con fecha de revisión del custodio en la tabla — **solo después de G1** | System Analyst (custodio de trazas) |
-
-```plantuml
-@startgantt PortalRoadmapUnanchored
-title Hoja de ruta del ciclo tras REV-02 - 3+2+3+1: la cola humana esta medida y la fase abre una tercera iteracion; las barras marcan orden, no calendario
-
+@startgantt PortalIt4_AdjustmentChain
+title It-3 - de la varianza REV-03 al ajuste de It-4: dos Mayores y un Menor en dos propietarios, los tres con la orden del stakeholder de corregir y cerrar
 -- Inception --
-[It-1: linea base - REV-01: 10 hallazgos, sancion denegada] lasts 1 day
-[It-2: correccion REV-01 - REV-02: 10 cierres, 7 abiertos, sancion denegada] lasts 1 day
-[It-3: siete correcciones de cita y custodia en el orden consolidado - precedencia unica G1 antes de G4] lasts 1 day
-[Tercera convocatoria de la puerta humana LCO] lasts 1 day
-[Tercera convocatoria de la puerta humana LCO] is colored in #F8CBAD
--- Elaboration --
-[E1: sustitutos OIDC/LDAP, PoC si dispara (R001, R003), detalle de los 10 CU restantes] lasts 1 day
-[E2: arquitectura ejecutable + feedback CON-027 de Infraestructura y RRHH] lasts 1 day
-[Puerta humana LCA] lasts 1 day
-[Puerta humana LCA] is colored in #F8CBAD
--- Construction --
-[C1: fichajes - UC-001..UC-005, flujo A1 + idempotencia (AC-001, AC-005)] lasts 1 day
-[C2: noticias - UC-006..UC-010, ciclo completo + auditoria (AC-002)] lasts 1 day
-[C3: directorio - UC-011, UC-012 + rendimiento NFR-001/002 (AC-003)] lasts 1 day
-[Puerta humana IOC] lasts 1 day
-[Puerta humana IOC] is colored in #F8CBAD
--- Transition --
-[T1: despliegue en produccion, aceptacion y cierre] lasts 1 day
-[Puerta humana PR - una sola pregunta al stakeholder] lasts 1 day
-[Puerta humana PR - una sola pregunta al stakeholder] is colored in #F8CBAD
+[It-4: dos Mayores (SAD#F4, TES#F4) y un Menor (SAD#F5), en dos propietarios] lasts 1 day
+-- Puerta --
+[Cuarta convocatoria de la puerta humana LCO — cola registrada al ocurrir (R005)] lasts 1 day
+[Cuarta convocatoria de la puerta humana LCO — cola registrada al ocurrir (R005)] is colored in #F8CBAD
 
 note bottom
-  AC-004 y BG-003 no esperan ninguna puerta: resultado de negocio posterior,
-  medido por STK-002 (Miguel Torres) con el equipo de Infraestructura, fuera
-  del proyecto (decision del stakeholder en la primera convocatoria).
-  La linea base de BG-001 se mide fuera del proyecto, una vez entregado, como
-  verificacion retrospectiva (decision del stakeholder en la segunda convocatoria).
-  Puertas humanas (salmon): dias de cola REGISTRADOS al ocurrir, nunca pronosticados
-  (R005 - valores medidos: 0,49 dias en la 1a convocatoria; 0:43:57 en la 2a).
-  Igual duracion de barras = orden y frontera de fase: CON-023 prohibe inventar duraciones.
+  It-3 cerro los 7 heredados (verificados en contenido y grafo) y la puerta
+  encontro 3 nuevos midiendo el estado real - el grafo y el SCM - no la
+  lista heredada. Los tres llevan la orden del stakeholder: corregir y cerrar.
+  La fase itera una cuarta vez (remedio de CON-032); sin caja y sin prevision
+  de fase (CON-023). Puerta humana (salmon): dias de cola REGISTRADOS al
+  ocurrir, jamas pronosticados (R005 - medidas: 0,49 - 0,03 - 0,17 dias).
 end note
 @endgantt
 ```
 
-**Lecciones aprendidas para It-3 y Elaboration:**
+| Orden | Hallazgo | Acción que lo cierra | Propietario | Cierra |
+|---|---|---|---|---|
+| 1 | `Software Architecture Document#F4` (Mayor, `trace-gap`) | Publicar la fila de NFR-002 en la tabla Traceability del SAD — NFR-002 en `Traces From` del componente que la soporta, Link Type `Derives` (el runtime de COMP-002, cuya disponibilidad se mide; y/o el nodo de base de datos de ADR-005 si la cualidad se reparte) — y registrar la arista en el grafo para que el árbol la imprima; comprobar en el mismo movimiento que las filas de `Traces From` cubren los tres NFR declarados | Software Architect | Reviewer — desbloquea LCO-2 y su causa de LCO-8 |
+| 2 | `Software Architecture Document#F5` (Menor, `contained-defect`) | Llevar la prosa de Architectural Representation al estado vigente — tercera convocatoria del hito LCO — sin fechar la versión del documento fuera del Document Control; ninguna cifra de iteración en la prosa | Software Architect — mismo turno y artefacto que el orden 1 | Reviewer — no bloquea la puerta |
+| 3 | `Test Evaluation Summary#F4` (Mayor, `consumed-defect`) | Reescribir el párrafo de señales SCM sobre el estado medido en It-3 — el tracker contiene el Issue #2 cerrado con `cr:complete` y cero abiertas; la build vigente del pipeline `.github/workflows/ci.yml` es el run 48513561171, `success` sobre `9b0d4c9f` en `main` (la evidencia de esta evaluación, sección Test Results, deja a Test Manager el estado exacto ya medido) —; retirar los dos números de run superados sin conservarlos como referencia, y contrastar la fila con el Change Request § Decisions and Status antes de publicar | Test Manager | Reviewer — desbloquea su causa de LCO-8 |
 
-1. **Corregir la fuente y citar, no reproducir, el juicio que la fuente posee.** La columna de volatilidad se corrigió en su fuente (Use-Case Model) y tres artefactos la republicaron con valores propios falsos — el defecto se materializa en el que cita. La regla operativa para el resto del proyecto: el que consume un juicio declarado en otro artefacto lo cita por identificador (UC-011, columna única) y no transcribe su valor con motivo propio; si su tabla necesita la señal, la remite. Cuando el consumidor necesite un valor escrito, la copia es literal de la fuente que ya corrigió.
-2. **La decisión del stakeholder llega en la puerta; los artefactos que la citan no pueden haberse escrito antes.** El supuesto de la línea base BG-001 y el tratamiento de R004 se escribieron antes de la respuesta y la sobrevivieron — leen tres puntos de captura distintos. La regla en It-3: la pregunta ya respondida se retira del artefacto en el turno siguiente a la puerta y con las palabras del stakeholder, sin punto de captura que el declarante no enunció.
-3. **El custo de las trazas se paga después de cada rehacerse del vendedor de las aristas.** Cambiado el contenido de un componente, las aristas quedan sin dueño (SUSPECT) hasta que su custodio las revise contra el estado corregido — con el defecto de cita cerrado primero: la precedencia G1 antes de G4.
-4. **El gasto medido manda la previsión y nunca el alcance.** Dos fases cerradas: 27,0 millones de tokens, 2:05:30 de agente y 0,52 días de cola acumulados; cada convocatoria relee una superficie cada vez mayor (el Review Record ya es el 43 % de la superficie). It-3 es cerrar siete defectos de cita — la convocatoria de cierre de la fase, no una re-lectura completa; el remedio al slip es la iteración, nunca recortar alcance ni añadir paralelismo.
-5. **Los diez artefactos que REV-02 cerró limpios no se rehacen:** Use-Case Model, Supplementary Specification, Development Case, Change Request, y los correctos de las demás lentes; It-3 toca cinco artefactos con siete acciones y una precedencia.
+El cierre lo materializa la llamada `resolve_artifact_finding` de la lente técnica, después de verificar contra el estado medido — el grafo y el SCM —, no contra la afirmación del propietario. La revisión del orden 1 no depende de ninguna decisión del stakeholder.
+
+**Criterios de salida de It-4, en la forma que la fase requiere:** los tres hallazgos corregidos y cerrados por su lente; LCO-2 legible en MET con los tres NFR cubiertos en la tabla; LCO-8 sin ningún Mayor abierto; la cuarta convocatoria verifica contra el estado medido y sanciona — si rehúsa, el remedio declarado sigue siendo otra iteración (CON-032), jamás recorte de alcance ni aumento de paralelismo.
+
+**Lecciones aprendidas para It-4 y Elaboration:**
+
+1. **Verificar contra el estado medido, no contra la lista heredada.** La tercera convocatoria cerró el 100 % de la lista que heredó y no estuvo limpia: los tres defectos nuevos existían fuera de toda lista — NFR-002 no estaba en la lista de nadie, el TES citaba runs superados, el SAD se rotuló atrasado. La regla operativa que la cuarta convocatoria fija para la puerta: cada cierre se comprueba contra el grafo de trazas y el estado del SCM del día, y la lista heredada es solo el mínimo de lo que se mira.
+2. **Aristas del grafo y filas de tabla van juntas.** Una cualidad declarada (NFR-002) condujo decisiones arquitectónicas verosímiles — la tabla Quality y dos ADR la citan — sin tener camino en el grafo; el consumo lo detectó el TES, obligado a asignarle fase sin componente. La regla en It-4: una fila `Traces From` que añada una arista la registra en el grafo en el mismo turno, y ningún requisito declarado queda solo en prosa.
+3. **Evidencia SCM: el run vigente se midió, no se releyó de la iteración anterior.** Los dos runs citados caducaron antes de la iteración que el documento describe. La regla: la señal que un artefacto publica se consulta en el turno en que se escribe y se contrasta contra la otra fuente de la misma puerta (Change Request § Decisions and Status) antes de publicar.
+4. **La cola humana escala con las convocatorias, no con el trabajo.** Gasto plano (0:58 en It-2 e It-3) y cola multiplicada por dos órdenes de magnitud entre la segunda y la tercera convocatoria: cada convocatoria extra paga la cola entera de nuevo. La palanca de control que este dato arma no es de alcance ni de paralelismo: es cerrar el ciclo de convocatoria — convocatoria limpia, verificación contra lo medido, sanción — y conservar la cola como riesgo puntuable (R005: 0,69 días acumulados).
+5. **Los artefactos sin hallazgo no se tocan (preservación).** Use-Case Model, Supplementary Specification, Development Case, Vision, Change Request y los artefactos propios del Project Manager (Iteration Plan, Risk List) cerraron limpios o sin defecto en REV-03: It-4 no los reabre — toca dos artefactos con tres acciones y una precedencia.
