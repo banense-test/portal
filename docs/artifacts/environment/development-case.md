@@ -3,10 +3,9 @@
 ## Document Control
 | Campo | Valor |
 |---|---|
-| Fase | Inception, iteración 4 (Ciclo 1) |
-| Estado | Borrador — refine en curso (hallazgo `Development Case#F2` aplicado, disparadores re-evaluados en Elaboration It-1) |
-| Hito objetivo | Lifecycle Objectives (LCO) |
-
+| Fase | Elaboration, iteración 1 (Ciclo 1) |
+| Estado | Línea base de proceso de Elaboration persistida — hallazgo `Development Case#F2` aplicado (veredicto del Glosario apoyado en su condición §5.2 real, sin atribución a CON-033), disparadores re-evaluados y re-registrados (0 de 6), tailoring por disciplina integrado, convocatoria de fin de iteración pendiente |
+| Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
 ## Tailoring Overview
 
 Decisiones registradas sobre el DC base IARI (el catálogo de 26 roles, los 16 CORE y la matriz canónica no se redefinen aquí — rigen tal cual; este documento declara solo deltas, conforme a la regla de override §8.0):
