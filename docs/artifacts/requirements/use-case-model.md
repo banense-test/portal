@@ -107,11 +107,11 @@ Delimitación del alcance aplicada:
 - Un día con fichaje de entrada sin salida no se bloquea en UC-001: se exporta con ClockOut y HoursWorked vacíos (CON-005) y se resuelve por RRHH en UC-005 (FR-005) — corrección auditada.
 - Ninguna area funcional no declarada se modela: las exclusiones verbatim del Scope Statement están publicadas en el Vision («Not in scope»).
 ## Use-Case Specifications
-Detalle de Inception (10-20%): los dos CU arquitectónicamente significativos — UC-001 por la complejidad offline/idempotencia y el umbral NFR-001, UC-009 por la invariante global CON-009 — quedan especificados aquí. El RS detalla el resto en Elaboration.
+Estado del detalle (objetivo de Elaboration ~80%): quedan especificados aquí los cinco CU con regla de negocio exigente o mecanismo distribuido — los cuatro de Volatilidad High de la encuesta (UC-001, UC-004, UC-005, UC-011), que son el set arquitectónicamente significativo que consume la descomposición, más UC-009 por la invariante global CON-009. Los siete restantes (Volatilidad Low/Medium, comportamiento de lectura y de ciclo de noticias sin regla pendiente) se detallan en los turnos siguientes de Elaboration según la prioridad que consume el Responsable de Especificación. Cada especificación lleva su flujo principal (3-9 pasos), sus flujos alternativos y su anotación de volatilidad tomada de la columna única de la encuesta.
 
 ### UC-001 Fichar Entrada o Salida
 
-**UC-001 | Source: FR-001, FR-013** — [Detalle arquitectónicamente significativo] **[Volatilidad: High — la de la columna de la encuesta, fuente única de este artefacto; la motiva el flujo offline de FR-013 (objeto de R003) y el hecho de ser el único comportamiento distribuido del sistema]**
+**UC-001 | Source: FR-001, FR-013** — [Volatilidad: High — la de la columna de la encuesta, fuente única de este artefacto; la motiva el flujo offline de FR-013 (objeto de R003) y el hecho de ser el único comportamiento distribuido del sistema]
 
 - **Descripción:** el empleado registra su entrada o su salida y ve la confirmación con la hora exacta de la pulsación. Con la red caída, el fichaje se protege en el navegador y se reintenta (FR-013).
 - **Actor primario:** Empleado (STK-004).
@@ -131,8 +131,8 @@ Detalle de Inception (10-20%): los dos CU arquitectónicamente significativos �
 
 **Flujos alternativos:**
 
-- **A1 — Fichaje con la red corporativa caída (FR-013, AC-005):** en el paso 4 el POST no prospera. El script de la página (CON-018) guarda la pulsación en localStorage con su marca de tiempo y clave de idempotencia y reintenta el POST durante un máximo de 5 minutos; el servidor aplica la misma idempotencia y acepta la marca de tiempo del cliente. Pasados los 5 minutos sin confirmación, el empleado comunica el fichaje a RRHH, que lo registra en UC-005. Una acción, una cola, una entidad: nada que reconciliar. Cubre el escenario declarado (diagrama de actividad en la sección Use-Case Diagram).
-- **A2 — Duplicado por reintento (FR-013):** un POST cuyo identificador de idempotencia ya se registró se rechaza sin crear un segundo fichaje; el empleado recibe la confirmación del fichaje original.
+- **A1 — Fichaje con la red corporativa caída (FR-013, AC-005):** en el paso 4 el POST no prospera. El script de la página (CON-018) guarda la pulsación en localStorage con su marca de tiempo y clave de idempotencia y reintenta el POST durante un máximo de 5 minutos; el servidor aplica la misma idempotencia y acepta la marca de tiempo del cliente. Pasados los 5 minutos sin confirmación, el empleado comunica el fichaje a RRHH, que lo registra en UC-005. Una acción, una cola, una entidad: nada que reconciliar. La interacción completa (reintento, guardado en localStorage, idempotencia y marca del cliente) está en el diagrama de secuencia de la sección Use-Case Diagram.
+- **A2 — Duplicado por reintento (FR-013):** un POST cuyo identificador de idempotencia ya se registró se rechaza sin crear un segundo fichaje; el empleado recibe la confirmación del fichaje original. La alternativa A2 es la rama de rechazo del diagrama de secuencia.
 - **A3 — Par incompleto (FR-005, CON-005):** el empleado terminó su jornada sin fichar salida; no hay autocorrección (excluida del alcance por el Scope Statement). Al día siguiente lo pide a RRHH: la inserción en UC-005 se audita (CON-008) y la fila del día se exporta igualmente con ClockOut y HoursWorked vacíos (CON-005).
 
 ### UC-009 Despublicar Noticia
@@ -160,17 +160,91 @@ Detalle de Inception (10-20%): los dos CU arquitectónicamente significativos �
 - **A1 — La noticia no está publicada (ya despublicada):** la acción de despublicar no altera su estado (idempotente); el rastro de auditoría no registra esta operación.
 - **A2 — Despublicar la destacada (CON-009):** cubierta en el paso 5; después del despublicado el banner deja de aparecer hasta que RRHH destaque otra noticia en UC-010.
 
-### UC-001 Fichar Entrada o Salida — detalle de Elaboration
-
-**UC-001 | Source: FR-001, FR-0 Inception; el reintento offline es un flujo de UC-001, no un CU (R003).**
-
-Hmm. Let me reconsider the approach here: the artifact section content is written in Spanish per CON-033. Let me restart the section content properly:
-
 ### UC-001 Fichar Entrada or Salida — detalle de Elaboration
 
 **UC-001 | Source: FR-001, FR-013** — [Volatilidad: High — la de la columna de la encuesta, única fuente de este artefacto; la motivan el flujo offline de FR-0 Inception... 
 
 I notice I have been producing garbled content above — restarting the section content clean:
+
+### UC-004 Exportar informe mensual CSV
+
+**UC-004 | Source: FR-004** — [Volatilidad: High — la de la columna de la encuesta: concentra el bloque de reglas CON-004, CON-005, CON-006 y CON-007 — identificador, días incompletos, formatos exactos y granularidad]
+
+- **Descripción:** RRHH genera el informe mensual de fichajes de todo el plantel en CSV, con columnas y formatos exactos, para su tratamiento externo al portal (nómina y control están fuera del alcance).
+- **Actor primario:** Personal de RRHH (STK-001).
+- **Disparador:** RRHH necesita el informe mensual de fichajes (cierre de mes, tarea de gestión).
+- **Precondiciones:** sesión del grupo HR de AD (CON-026); fichajes registrados en el mes a exportar.
+- **Postcondiciones:** archivo CSV de un mes natural con las ocho columnas en orden fijo y los formatos de CON-006; los días incompletos quedan visibles en el informe con ClockOut y HoursWorked vacíos — el incidente no se esconde a quien debe resolverlo.
+
+**Flujo principal:**
+
+1. El personal de RRHH abre la exportación con sesión del grupo HR (inclusión de autorización, CON-026).
+2. RRHH selecciona el mes natural a exportar (FR-004).
+3. El sistema delimita la ventana: de las 00:00 del primer día a las 23:59:59 del último, en Europe/Madrid (CON-006).
+4. El sistema lee los fichajes del mes — guardados en UTC, presentados en hora local (CON-015).
+5. El sistema agrupa: una fila por empleado y día con al menos un fichaje; un día sin fichaje (fin de semana, festivo, anterior a la incorporación) no produce fila (CON-007).
+6. Por cada fila el sistema escribe: EmployeeId = sAMAccountName registrado al fichar, tal cual y sin tabla de correspondencia (CON-004); FullName; WorkerCategory — vacía si el trabajador no tiene categoría, sin valor por defecto (CON-011); Date en ISO 8601; ClockIn y ClockOut en HH:mm de 24 horas, hora local Europe/Madrid (CON-006).
+7. Si falta el fichaje de salida del día, ClockOut y HoursWorked van VACÍOS — un 0 afirmaría que el empleado no trabajó; vacío dice que el valor se desconoce (CON-005).
+8. HoursWorked en horas decimales con dos decimales, calculadas desde las horas registradas — no desde los valores redondeados al minuto mostrados (CON-006); Corrected = Y si RRHH corrigió o insertó algún fichaje de ese día, N en otro caso (CON-006).
+9. El sistema entrega el CSV con las ocho columnas en su orden fijo: EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected (CON-006); el diagrama de actividad de la sección Use-Case Diagram realiza este flujo.
+
+**Flujos alternativos:**
+
+- **A1 — Mes sin fichajes:** la ventana delimitada no contiene filas; el CSV se genera solo con la fila de cabecera y el sistema lo informa a RRHH.
+- **A2 — Día vencido con par incompleto resuelto después (CON-007, CON-005):** el empleado ficha salida el día siguiente (escenario: salida a las 00:15 tras entrar el día anterior a las 23:58). La fila de exportación es la del DÍA NATURAL de la entrada, indexada por esa fecha; el par nunca cruza la medianoche, y si RRHH no ha insertado aún la salida, la fila sigue saliendo con ClockOut y HoursWorked vacíos hasta la corrección en UC-005.
+- **A3 — Empleado sin categoría asignada (CON-011):** WorkerCategory se exporta vacío; el empleado aparece igualmente en directorio y exportación — la categoría vacía no elimina la fila ni inventa un valor.
+
+### UC-005 Corregir o insertar un fichaje
+
+**UC-005 | Source: FR-005** — [Volatilidad: High — la de la columna de la encuesta: es el extremo del régimen de correcciones CON-008 y el corrector de los días incompletos de CON-005]
+
+- **Descripción:** RRHH corrige un fichaje registrado o inserta uno que falta — única vía, porque el autoservicio del empleado está excluido del Scope Statement. Toda operación conserva el registro original y queda auditada.
+- **Actor primario:** Personal de RRHH (STK-001).
+- **Disparador:** un empleado comunica a RRHH un fichaje perdido (A3 de UC-001, A1 del reintento de FR-013) o un dato erróneo, o RRHH detecta el error en su consulta (UC-003) o en la exportación (UC-004).
+- **Precondiciones:** sesión del grupo HR de AD (CON-026); el empleado está registrado en el portal.
+- **Postcondiciones:** el fichaje correcto queda registrado (o insertado) con granularidad CON-007; el registro original NO se sobrescribe en su sitio ni se borra (CON-008); la auditoría contiene quién, cuándo, valor anterior y motivo (NFR-003); el día queda marcado Corrected = Y para la exportación (CON-006).
+
+**Flujo principal:**
+
+1. El personal de RRHH abre la ficha del empleado desde su consulta de fichajes (inclusión de autorización, CON-026).
+2. RRHH identifica el fichaje a corregir o el día con el fichaje ausente.
+3. Si es un inserto, RRHH selecciona el día natural con el fichaje ausente.
+4. RRHH introduce la hora correcta y el motivo en texto libre (CON-008, NFR-003).
+5. El sistema verifica la granularidad: como máximo un par por empleado y fecha natural, el par nunca cruza la medianoche (CON-007).
+6. El sistema aplica el cambio conservando el registro original — nunca sobrescrito en su sitio, nunca borrado (CON-008).
+7. El sistema audita: quién corrigió, cuándo, el valor anterior y el motivo (CON-008, NFR-003); el diagrama de actividad de la sección Use-Case Diagram realiza este flujo.
+
+**Flujos alternativos:**
+
+- **A1 — Inserción por fichaje perdido del empleado (FR-005, FR-013):** el empleado olvidó fichar la salida o la red caída superó los 5 minutos del reintento; lo pide a RRHH, que lo inserta por el flujo principal — el motivo deja constancia del origen de la petición.
+- **A2 — Inserción de ambos extremos del par:** un empleado no fichó nada un día laborable; RRHH inserta entrada y salida del mismo día natural en la misma operación auditada; la fila de exportación pasa a existir ese día (sin fila si la corrección no llega — CON-007).
+- **A3 — Corrección de un fichaje erróneo existente:** RRHH corrige la hora de un fichaje ya registrado (paso 6); el valor anterior queda en la auditoría y el original permanece.
+- **A4 — Inserción en el borde del día:** la corrección respeta la pertenencia del par a una única fecha natural (CON-007): la salida a las 00:15 posterior a una entrada del día anterior se inserta dentro del par de ese día anterior — el par no cruza la medianoche y la fila se indexa por la fecha de su entrada.
+
+### UC-011 Buscar empleados en el directorio
+
+**UC-011 | Source: FR-011** — [Volatilidad: High — la de la columna de la encuesta: acoplamiento de solo lectura a AD (CON-012), huecos de atributos reales (R001) y el objetivo de búsqueda AC-003]
+
+- **Descripción:** el empleado busca compañeros por nombre, departamento u oficina y obtiene la ficha corporativa completa, con los seis campos de AD en solo lectura y la categoría del trabajador del portal.
+- **Actor primario:** Empleado (STK-004).
+- **Disparador:** el empleado necesita localizar a un compañero (teléfono, email, oficina).
+- **Precondiciones:** sesión autenticada OIDC (CON-020); el directorio es de dominio corporativo completo (todas las oficinas).
+- **Postcondiciones:** el empleado encuentra la entrada buscada con sus siete campos en menos de 10 segundos (AC-003); nada se escribe en AD (CON-001); sin copia local de los campos de AD (CON-012, exclusión del Scope Statement).
+
+**Flujo principal:**
+
+1. El empleado abre el directorio con sesión autenticada (inclusión de autenticación OIDC, CON-020).
+2. El empleado introduce el criterio de búsqueda: nombre, departamento u oficina (FR-011).
+3. El sistema consulta active Directory por LDAP con la cuenta de enlace y el base DN de configuración (CON-027) — la búsqueda admite el valor exacto (escenario: buscar por extensión «42localiza al titular de esa extensión»).
+4. El sistema presenta cada entrada con los siete campos: nombre, puesto, departamento, oficina, email, teléfono de extensión y categoría del trabajador — columna filtrable (FR-011, CON-011).
+5. Los seis campos de AD son de solo lectura: sin formulario de edición y sin copia local — cambiarlos es cambiarlos en AD, operado por Infraestructura (CON-012); solo datos corporativos, sin información personal privada (CON-013).
+6. El diagrama de actividad de la sección Use-Case Diagram realiza este flujo y su objetivo AC-003.
+
+**Flujos alternativos:**
+
+- **A1 — Atributos de AD vacíos (R001, CON-027):** puesto o extensión llegan vacíos en algunas oficinas; la entrada se muestra con el hueco del atributo vacío — la lectura nunca fabrica el dato. El directorio de sustituto de prueba incluye entradas con el puesto o la extensión vacíos (CON-027); la conducta frente al AD real la validan personas (Infraestructura con RRHH) antes del cierre de Elaboration.
+- **A2 — Trabajador sin categoría (CON-010, CON-011):** la columna de categoría aparece vacía; sin valor por defecto inventado; el campo sigue filtrable para los que sí la tienen.
+- **A3 — Sin resultados:** el sistema muestra ausencia de resultados sin sugerencias automáticas; el empleado refina el criterio.
 
 ## Traceability
 
