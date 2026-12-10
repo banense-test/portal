@@ -1303,137 +1303,122 @@ end note
 
 ## Resolutions and Actions
 ### Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-Las ocho acciones que la primera convocatoria abrió contra esta lente están cerradas, cada una con su `resolve_artifact_finding` y con la evidencia del artefacto corregido. La distribución de abajo cuenta los dos movimientos del ledger: lo que se cierra y lo que esta pasada abre.
+<!-- review: Inception I3 -->
+
+Cinco cierres de esta lente, todos verificados en el contenido corregido y no en el registro de cierre. Los tres hallazgos abiertos de hoy se asignan con propietario y se ordenan por precedencia única.
 
 ```plantuml
-@startuml ReviewerLCO2_DefectDistribution
-title Distribución de defectos — Inception It-2, lente técnica: 8 cerrados del ledger REV-01, 5 nuevos
+@startuml ReviewerLCO3_ResolutionLedger
+title Cierres y acciones abiertas de la lente tecnica - Inception It-3
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
-package "CERRADOS en It-2 — 8 de 8 del ledger REV-01" #D5E8D4 {
-  class "Supplementary Specification#F1" as C1 {
-    severidad previa : Critico
-    criterio : undeclared-scope
-    cierre : Resolved — auditoria de destacar retirada
+package "CERRADOS en REV-03 - verificados en el contenido" #D5E8D4 {
+  class "Vision F1 - Resolved" as R1 {
+    evidencia : tabla Features sin columna Volatilidad
+    evidencia : nota que remite al UC de cada funcion
+    verificado en : seccion Features leida
   }
-  class "Use-Case Model#F1" as C2 {
-    severidad previa : Mayor
-    criterio : consumed-defect
-    cierre : Resolved — columna unica, UC-001 High
+  class "Risk List F1 - Resolved" as R2 {
+    evidencia : Document Control en Iteracion 3
+    evidencia : nodo «Registro de riesgos vigente»
+    verificado en : Document Control y Risk Classification
   }
-  class "Software Architecture Document#F1" as C3 {
-    severidad previa : Mayor
-    criterio : subsystem-partition
-    cierre : Resolved — 4 subsistemas por eje de cambio
+  class "Iteration Plan F2 - Resolved" as R3 {
+    evidencia : tabla de CU con columnas CU, Nombre, Fuente, Tratamiento
+    evidencia : UC-011 y UC-012 sin valor de volatilidad
+    verificado en : Use Cases and Scenarios Addressed
   }
-  class "Iteration Plan#F1 [tecnica]" as C4 {
-    severidad previa : Mayor
-    criterio : exit-criterion-unmet
-    cierre : Resolved — ledger Change Request publicado
+  class "Software Architecture Document F3 - Resolved" as R4 {
+    evidencia : arbol de trazas sin SUSPECT en las 8 aristas
+    evidencia : custodia fechada 2026-12-10 en la tabla Traceability
+    verificado en : get_trace_chain + seccion Traceability
   }
-  class "Test Evaluation Summary#F1" as C5 {
-    severidad previa : Mayor
-    criterio : unsourced-figure
-    cierre : Resolved — cifra eliminada
-  }
-  class "Software Architecture Document#F2" as C6 {
-    severidad previa : Menor
-    criterio : trace-copied
-    cierre : Resolved — tabla reescrita
-  }
-  class "Test Evaluation Summary#F2" as C7 {
-    severidad previa : Menor
-    criterio : contained-defect
-    cierre : Resolved — 16 requisitos, 21 objetos
-  }
-  class "Development Case#F1" as C8 {
-    severidad previa : Menor
-    criterio : contained-defect
-    cierre : Resolved — 4 familias reales
+  class "Test Evaluation Summary F3 - Resolved" as R5 {
+    evidencia : cuatro High nombrados en Test Summary, Test Scope,
+    evidencia : Estrategia de cobertura y diagrama de mision
+    evidencia : insumos de Elaboration redirigidos a los cuatro
+    verificado en : secciones Test Summary y Test Scope leidas
   }
 }
 
-package "NUEVOS en It-2 — lente tecnica" #F8CECC {
-  class "Vision#F1" as N1 {
-    severidad : Mayor
-    criterio : consumed-defect
-    defecto : columna Volatilidad propia, valores falsos
-    propietario : System Analyst
-  }
-  class "Iteration Plan#F2" as N2 {
-    severidad : Mayor
-    criterio : consumed-defect
-    defecto : UC-011 Medium (real High), UC-012 Medium (real Low)
-    propietario : Project Manager
-  }
-  class "Software Architecture Document#F3" as N3 {
-    severidad : Mayor
+package "ABIERTOS en REV-03 - lente tecnica" #F8CECC {
+  class "Software Architecture Document F4 - Mayor" as A1 {
     criterio : trace-gap
-    defecto : 8 aristas Realizes SUSPECT al cierre
-    propietario : System Analyst (custodio de trazas)
+    defecto : NFR-002 sin arista en el grafo ni en la tabla
+    propietario : Software Architect
+    plazo : antes de la tercera convocatoria del hito
+    accion : publicar la fila Derives de NFR-002
   }
-  class "Test Evaluation Summary#F3" as N4 {
-    severidad : Mayor
+  class "Test Evaluation Summary F4 - Mayor" as A2 {
     criterio : consumed-defect
-    defecto : «unico CU en High» — son cuatro
+    defecto : evidencia SCM contra el estado medido
     propietario : Test Manager
+    plazo : antes de la tercera convocatoria del hito
+    accion : reescribir la fila sobre el run 48513561171
   }
-  class "Risk List#F1" as N5 {
-    severidad : Menor
+  class "Software Architecture Document F5 - Menor" as A3 {
     criterio : contained-defect
-    defecto : Document Control en Iteracion 1, cuerpo en It-2
-    propietario : Project Manager
+    defecto : prosa rotulada IT-2 y segunda convocatoria
+    propietario : Software Architect
+    plazo : siguiente turno del propietario
+    accion : llevar el rotulo a la tercera convocatoria
   }
 }
 
-C1 -[hidden]- C2
-C3 -[hidden]- C4
-N1 -[hidden]- N2
-N3 -[hidden]- N4
+package "Precedencia" #FFF2CC {
+  class "Orden de ejecucion" as P {
+    paso 1 : SAD F4 - la arista que falta mueve LCO-2
+    paso 2 : SAD F5 - mismo artefacto, mismo turno, sin coste
+    paso 3 : TES F4 - independiente, se ejecuta en paralelo
+    ninguna : requiere decision del stakeholder
+  }
+}
 
-note bottom of N1
-  Tres de los cuatro Mayores nuevos son el MISMO defecto
-  visto en tres artefactos: la columna de volatilidad
-  republicada por quien ya no es su fuente.
-  Se registran por separado porque cada uno tiene
-  su propietario y su propio lector aguas abajo.
+R1 --> A1 : mismo turno distinto, sin dependencia
+A1 --> A3 : mismo artefacto, se corrigen juntos
+A2 --> P
+A1 --> P
+A3 --> P
+
+note bottom of R4
+  Este cierre no se apoya en el registro de la custodia:
+  se apoya en que el arbol de trazas, consultado hoy,
+  no imprime una sola marca SUSPECT en las ocho aristas
+  de realizacion. Es el grafo el que confirma la revision.
 end note
-note bottom of N3
-  El unico Major que no nace de la columna.
-  Nace de que la Vista Logica cambio de componentes
-  y el custodio de las trazas no reviso el cambio.
+note bottom of P
+  Ningun hallazgo abierto de esta lente pide una decision
+  que solo el stakeholder pueda tomar. Por eso esta lente
+  no emite REQUIRES_USER_INPUT.
 end note
 @enduml
 ```
 
-#### Cierres de la primera convocatoria — uno por hallazgo
+#### Cierres verificados de esta lente
 
-| Hallazgo | Severidad previa | Qué lo cierra | Evidencia en el artefacto corregido |
+| Hallazgo | Severidad previa | Criterio | Qué se corrigió, y dónde se verificó |
 |---|---|---|---|
-| `Supplementary Specification#F1` | Crítico | La frase que obligaba a auditar destacar y quitar el destacado desapareció; la entrada de Auditoría enumera la lista cerrada del stakeholder, sin marca `[DERIVED]` | Sección Functionality, entrada Auditoría: «La lista es cerrada y es la del stakeholder: destacar una noticia o quitarle el destacado NO se audita» |
-| `Use-Case Model#F1` | Mayor | Un solo valor de volatilidad por UC; UC-001 High en la encuesta y en su especificación, cuatro High declarados con su criterio de elección | Use-Case Survey: «| UC-001 | Fichar entrada o salida | Empleado | Must | High | FR-001, FR-013 |» |
-| `Software Architecture Document#F1` | Mayor | Vista Lógica rehecha sobre el eje de cambio: cuatro subsistemas por lo que encapsulan, dos mecanismos transversales, capas degradadas a empaquetado | Logical View: «Cuatro subsistemas nombrados por lo que encapsulan, más dos mecanismos transversales»; paquete de Presentación rotulado «empaquetado, no subsistema» |
-| `Iteration Plan#F1` (técnica) | Mayor | El artefacto Change Request existe con su ledger operativo y el régimen `cr:*` vivo en el tracker | Change Request, Decisions and Status: «el criterio de salida 6 del Iteration Plan … queda materializado»; Issue #2 con `cr:complete` |
-| `Test Evaluation Summary#F1` | Mayor | La cifra de esfuerzo relativo fue eliminada, no reetiquetada; la carga se planifica por iteración con los umbrales de cada Iteration Plan | Estrategia de cobertura: «sin acotación previa por porcentaje» |
-| `Software Architecture Document#F2` | Menor | Una fila por elemento, inputs declarados solo en Traces From, Traces To únicamente `DependsOn`, sin fila vacía | Traceability: seis filas, ninguna vacía |
-| `Test Evaluation Summary#F2` | Menor | Recuento separado en sus tres familias: 13 FR, 3 NFR, 5 AC — 16 requisitos y 21 objetos exigibles | Test Summary: «16 requisitos declarados, 21 objetos exigibles» |
-| `Development Case#F1` | Menor | El veredicto del Modelo de Datos se funda sobre las cuatro familias reales y cuenta cinco entidades; una sola viñeta de Business Modeling | Optional Artifact Triggers, Modelo de Datos: «cuatro familias … cinco, bajo el umbral de diez» |
+| `Vision#F1` | Mayor | `consumed-defect` | La columna Volatilidad desapareció de la tabla Features: sus columnas son `#`, Función, Trazabilidad, Casos de uso que la realizan y Criterio de éxito observable; la nota que cierra la tabla declara que la volatilidad se lee en la columna única del Use-Case Model y que el artefacto no publica valores propios. Los motivos rechazados («el mecanismo está fijado», «formato y régimen fijados por regla declarada») ya no aparecen. Verificado en la sección Features. |
+| `Risk List#F1` | Menor | `contained-defect` | El Document Control declara «Iteración 3 (Ciclo 1)» con el estado real, y el nodo del diagrama de clasificación pasó a «Registro de riesgos vigente», sin iteración en el título, de modo que no volverá a quedar atrás. Verificado en Document Control y Risk Classification. |
+| `Iteration Plan#F2` | Mayor | `consumed-defect` | La tabla «Use Cases and Scenarios Addressed» ya no publica valor de volatilidad: sus columnas son CU, Nombre, Fuente y Tratamiento. Los dos valores falsos desaparecieron (UC-011 donde es High, UC-012 donde es Low) y la frase que autorizaba al plan a no reproducir la columna ahora describe lo que la tabla hace. Verificado en esa sección. |
+| `Software Architecture Document#F3` | Mayor | `trace-gap` | Las ocho aristas de realización dejaron de estar SUSPECT: el árbol de trazas devuelve UC-002 a UC-005 → COMP-002, UC-006 a UC-008 → COMP-003 y UC-011 → COMP-004, todas `Realizes` limpias, sin marca ni rol pendiente. La tabla Traceability y la sección Custodia de trazas registran la revisión del custodio fechada 2026-12-10. Verificado en el grafo y en ambas secciones. |
+| `Test Evaluation Summary#F3` | Mayor | `consumed-defect` | Las cuatro menciones a un único CU en Volatility: High se sustituyeron por la cifra real — cuatro: UC-001 (flujos A1, A2 y A3, con R003 en el A1), UC-004 y UC-005 (formatos de CON-006 y régimen de CON-008) y UC-011 (huecos de R001) — en Test Summary, Test Scope, Estrategia de cobertura y el diagrama de misión. Los insumos de prueba de Elaboration se corrigieron en consecuencia. Verificado en esas secciones. |
 
-#### Acciones abiertas que esta pasada abre
+#### Acciones abiertas de esta lente
 
-| Hallazgo | Severidad | Propietario | Acción que lo cierra |
-|---|---|---|---|
-| `Vision#F1` | Mayor | System Analyst | Retirar la columna Volatilidad de Features o copiarla literal del Use-Case Model, con la remisión al UC de cada función |
-| `Software Architecture Document#F3` | Mayor | System Analyst (custodio de trazas) | Revisar las ocho aristas `Realizes` SUSPECT contra la Vista Lógica corregida y declararlas limpias en el registro |
-| `Iteration Plan#F2` | Mayor | Project Manager | Corregir UC-011 a High y UC-012 a Low, o retirar el valor de la tabla; ajustar la frase que declara no reproducir la columna |
-| `Test Evaluation Summary#F3` | Mayor | Test Manager | Sustituir «único CU en High» por los cuatro High reales y corregir los insumos de prueba de Elaboration |
-| `Risk List#F1` | Menor | Project Manager | Document Control a Iteración 2 y nodo del diagrama sin iteración en el título |
+| # | Hallazgo | Criterio | Severidad | Propietario | Acción | Plazo |
+|---|---|---|---|---|---|---|
+| 1 | `Software Architecture Document#F4` | `trace-gap` | Mayor | Software Architect | Publicar la fila de NFR-002 en la tabla Traceability con el Link Type `Derives` y registrarla en el grafo, de modo que el árbol la imprima | Antes de la tercera convocatoria del hito |
+| 2 | `Test Evaluation Summary#F4` | `consumed-defect` | Mayor | Test Manager | Reescribir la evidencia SCM sobre el estado medido: Issue #2 cerrado con `cr:complete` y cero abiertas; run 48513561171 en `success` sobre `9b0d4c9f`. Retirar los dos runs superados | Antes de la tercera convocatoria del hito |
+| 3 | `Software Architecture Document#F5` | `contained-defect` | Menor | Software Architect | Llevar el rótulo de Architectural Representation a la tercera convocatoria; ninguna cifra de iteración fuera del Document Control | Siguiente turno del propietario |
 
-**Precedencia entre las cuatro Mayores.** Las tres que nacen de la columna — `Vision#F1`, `Iteration Plan#F2` y `Test Evaluation Summary#F3` — se resuelven contra el Use-Case Model, que ya está correcto: son correcciones de cita, no de juicio, y no dependen entre sí. `Software Architecture Document#F3` va después: la revisión de las aristas debe hacerse sobre la Vista Lógica ya corregida, que es el estado actual, de modo que puede ejecutarse en el mismo ciclo sin esperar a las otras tres. El Menor del Risk List no bloquea nada y se corrige en el siguiente turno de su propietario.
+**Precedencia.** El hallazgo 1 va primero: es el único que mueve un criterio de salida — LCO-2 no puede leerse en MET mientras un requisito declarado no tenga camino en el grafo — y su corrección es una fila en la tabla más el registro de la arista. El hallazgo 3 se corrige en el mismo turno del mismo propietario y sobre el mismo artefacto, sin coste añadido y sin dependencia con el primero. El hallazgo 2 es independiente de los otros dos y se ejecuta en paralelo: no toca ningún artefacto compartido y su fuente es el estado del SCM, no el SAD.
+
+**Ninguna de las tres acciones requiere una decisión del stakeholder**, y por eso esta lente no emite `REQUIRES_USER_INPUT`: las tres son trabajo de sus propietarios sobre contenido que ya poseen. Ninguna recorta, aplaza ni reabre alcance declarado, y ninguna contradice la instrucción del stakeholder de no reabrir el alcance ni los objetivos ya confirmados — la confirmación de esta convocatoria se mantiene y LCO-1 sigue en MET.
 
 ### Business Reviewer lens
 <!-- review: Inception I2 -->
