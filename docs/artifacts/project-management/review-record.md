@@ -1,18 +1,20 @@
 ## Document Control
 ### Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
+
+<!-- review: Inception I3 -->
 
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 2 (Ciclo 1) |
-| Estado | Revisión de hito emitida — disposición APROBADO CON CAMBIOS; el hito LCO no puede cerrarse mientras los cuatro hallazgos Mayor de esta lente sigan abiertos |
-| Hito objetivo | Lifecycle Objectives (LCO), segunda convocatoria |
-| Lente | Reviewer — revisión técnica sobre Requirements, Analysis & Design y Configuration Management |
-| Alcance revisado | 11 artefactos persistidos + estado SCM (build, pull requests, tracker de issues) |
-| Hallazgos del ledger REV-01 de esta lente | 8 de 8 cerrados (Resolved), 0 diferidos, 0 rechazados |
-| Hallazgos nuevos de esta pasada | 4 Mayor, 1 Menor |
-| Preguntas al stakeholder | Ninguna — los cuatro Mayor se cierran corrigiendo citas contra artefactos ya correctos; no hay decisión que solo el stakeholder pueda tomar |
+| Iteración | 3 (Ciclo 1) |
+| Estado | Revisión de hito emitida — disposición APROBADO CON CAMBIOS; el hito LCO no puede cerrarse mientras los dos hallazgos Mayor de esta lente sigan abiertos |
+| Hito objetivo | Lifecycle Objectives (LCO), tercera convocatoria |
+| Lente | Reviewer — revisión técnica sobre Requirements, Analysis & Design, Test y Configuration Management |
+| Artefactos evaluados | 11 persistidos + estado SCM (build del proyecto, pull requests, tracker de issues, árbol de trazas) |
+| Hallazgos de esta lente reconciliados | 5 de 5 cerrados (Resolved) — Vision#F1, Risk List#F1, Iteration Plan#F2, Software Architecture Document#F3, Test Evaluation Summary#F3 |
+| Hallazgos nuevos de esta pasada | 2 Mayor (`Software Architecture Document#F4`, `Test Evaluation Summary#F4`), 1 Menor (`Software Architecture Document#F5`) |
+| Preguntas al stakeholder | Ninguna — los dos Mayores se cierran publicando una arista que falta y midiendo un estado que ya está medido; ninguna decisión es del stakeholder |
 
 ### Business Reviewer lens
 <!-- review: Inception I2 -->
