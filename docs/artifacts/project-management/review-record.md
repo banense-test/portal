@@ -1344,6 +1344,78 @@ end note
 | `Data Model`, `Deployment Model`, `Architectural Proof-of-Concept`, `User-Interface Prototype` y `Test Plan` no producidos | Los seis disparadores se auditaron contra su condición; ninguno salta en Inception y los sujetos a fase se re-evalúan en Elaboration | Development Case, disparadores opcionales |
 | Sin código de producto ni línea base etiquetada | Inception no produce código; no hay nada que integrar ni que revisar por la lente de código | Document Control, participación |
 
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+<!-- review: Elaboration I1 -->
+
+#### Defectos del código revisado
+
+Siete defectos, ninguno Crítico: ningún defecto de esta lente exige una decisión del stakeholder ni reabre alcance u objetivos. Los siete están en el ledger del Implementation Model con su `findingKey`, su criterio y su propietario.
+
+| # | Criterio | Sev. | PR | Ubicación | Defecto |
+|---|---|---|---|---|---|
+| F1 | `design-divergence` | Mayor | #3 | `FichajeService.CorregirOInsertar` + `uq_fichajes_par_empleado_dia` | La corrección de un extremo existente no puede completarse: la fila sustituta que exige CON-008 es rechazada por el índice único que impone CON-007. Toda corrección cae; sólo el inserto puro funciona. El comentario «PUNTO DE REWORK» no es la marca `[DEFERRED]` que el proceso admite, y la prueba consagra el fallo como conducta esperada |
+| F2 | `consumed-defect` | Mayor | #3 | `FichajeService.CorregirOInsertar` → `InsertarCorreccion(..., idsEscritos[0], ...)` | El inserto del par escribe dos filas en TBL-001 y una sola en `rastro_correcciones`: la salida insertada queda sin rastro propio, contra NFR-003 y contra la forma de TBL-002. El comentario del método afirma lo contrario de lo que el código hace |
+| F3 | `contained-defect` | Menor | #3 | `BddPruebas.HayBase()` en las pruebas de integración | Sin `PORTAL_PG_CONN` las pruebas salen por `return` y la ejecución se registra en verde sin haber afirmado nada |
+| F4 | `untested-delivery` | Mayor | #4 | `src/Portal/Program.cs` + `IdentidadWhiteBoxTests.ContextoDe` | El host no instala middleware OIDC: `Emisor`/`ClientId` se validan y nadie los consume, `ClientSecret` ni se valida, y ningún camino del producto alcanza `ContextoIdentidad`. Las pruebas se aprueban sobre un principal fabricado dentro de la prueba |
+| F5 | `consumed-defect` | Mayor | #4 | `LdapLector` registrado `AddSingleton` | Una `LdapConnection` perezosa compartida durante toda la vida del proceso, sin seguridad de hilos, sirviendo a 200 empleados en horario ampliado (NFR-002) |
+| F6 | `consumed-defect` | Mayor | #4 | `ContextoIdentidad.RequiereSAM` | Cae a `user.Identity?.Name` cuando falta el claim `sAMAccountName`, escribiendo en el CSV un EmployeeId distinto del declarado en CON-004, en vez de exponer la carencia |
+| F7 | `contained-defect` | Menor | #3, #4 | `src/Portal.Identidad/*`, cuatro archivos de `tests/Portal.Tests` | Las dos ramas publican el mismo subsistema COMP-005: el segundo merge deja de ser un cambio verificable |
+
+```plantuml
+@startuml CR_ElaborationE1_DefectDistribution
+title Distribución de defectos — severidad x módulo de la Vista de Implementación (Elaboration E1)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+package "Severidad (criterio, no sensación)" #EEEEEE {
+  class "Mayor — 5\nrework obligatorio antes de consumirse" as MAJ #F8CECC
+  class "Menor — 2\ndentro del propio artefacto" as MIN #FFF2CC
+  class "Crítico — 0\nninguna decisión del stakeholder" as CRI #D5E8D4
+}
+
+package "Módulo donde vive el defecto" #DAE8FC {
+  class "COMP-002 Portal.Jornada\nF1 design-divergence\nF2 consumed-defect\nF3 contained-defect" as M2
+  class "COMP-005 Portal.Identidad\nF4 untested-delivery\nF5 consumed-defect\nF6 consumed-defect" as M5
+  class "Host src/Portal\nF4 untested-delivery\n(Program.cs sin middleware OIDC)" as MH
+  class "docs/data-model\nF1 design-divergence\n(uq_fichajes_par_empleado_dia)" as MD
+  class "Autoría entre ramas\nF7 contained-defect\n(COMP-005 en dos PR)" as MA
+  class "COMP-006 Portal.Auditoria\nsin defecto" as M6 #D5E8D4
+  class "CI / Portal.sln\nsin defecto" as MCI #D5E8D4
+}
+
+MAJ --> M2
+MAJ --> M5
+MAJ --> MH
+MAJ --> MD
+MIN --> M2
+MIN --> MA
+
+note bottom of M5
+  F4 tiene dos extremos: el contrato INT-001 no se conecta
+  al pipeline y la prueba no lo ejerce. Se cuenta una vez.
+end note
+note bottom of MD
+  F1 se cuenta en COMP-002 (el código que no puede completar
+  la operación) y en el DDL (el índice que la bloquea):
+  un defecto lógico, dos sedes, una sola remediación.
+end note
+note bottom of M6
+  Lo que no tiene defecto también se mide: COMP-006 impone
+  ADR-003 y la lista cerrada de NFR-003 dentro del mecanismo.
+end note
+@enduml
+```
+
+**F1 y el límite que no cruzo.** La contradicción entre CON-007 y CON-008 la decide una Petición de Cambio sobre el DDL o el Design Model; no es mía. Lo que sí es mío es que el código no puede presentar UC-005 como entregado mientras la corrección no se complete, y que una prueba verde sobre esa caída no es cobertura: es un aserto sobre un defecto.
+
+**F2 y la lectura de NFR-003.** NFR-003 dice «de cada fichaje que RRHH corrige o inserta». Un inserto completo del par inserta dos fichajes; TBL-002 declara `id_fichaje_corregido NOT NULL` y una fila por fichaje corregido. Quien lee la auditoría directamente de la base no ve la salida insertada. No es interpretación: es la forma del dato contra el requisito.
+
+**F4 y la regla que lo decide todo.** Un test cubre un elemento sólo cuando el producto construye ese elemento y lo llama en el camino que su escenario recorre. `ContextoIdentidad` no está en ningún camino del producto: ningún `HttpContext.User` lo puebla el portal. Las pruebas de identidad miden la clase, que es correcta en sí misma; no miden la entrega, que no existe todavía. Es la diferencia entre un subsistema probado y un subsistema conectado, y este PR entrega el primero sin el segundo.
+
+**Lo que esta lente no hace.** No revisa código sobre un CI rojo: los dos builds están en success y la revisión procedió. No elige severidades por sensación: cada fila cita el criterio que cumple. No emite hallazgo de estilo que `docs/CONTRIBUTING.md` no establezca. No convierte una preferencia de diseño mía en defecto del Implementer.
+
 ## Resolutions and Actions
 ### Reviewer lens
 <!-- review: Inception I4 -->
