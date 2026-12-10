@@ -247,15 +247,14 @@ end note
 - **Roles por etapa de E1** — la tabla de tramos vive en Plan and Milestones; los roles fuera de fase no trabajan aquí: el plan no nombra trabajo que el proceso no corre en la fase.
 
 ## Use Cases and Scenarios Addressed
-
 La iteración analiza la totalidad del alcance declarado — el conjunto seleccionado es la lista completa de 12 UC. La especificación completa de Elaboration (objetivo ≥ 80 % de detalle por UC) corre ya por el proceso; la columna Volatilidad del Use-Case Model es fuente única — este plan nombra solo el tratamiento y remite a la fuente, sin reproducir valor con motivo propio (corrección `Iteration Plan#F2` de REV-03):
 
 | CU | Nombre | Fuente | Tratamiento en E1 |
 |---|---|---|---|
 | UC-001 | Fichar entrada o salida | FR-001, FR-013 | Detalle completo — flujo principal + A1 offline + A2 duplicado + A3 par incompleto; ancla de la prueba de arquitectura (R003, AC-005) |
-| UC-002 | Consultar histórico mensual propio | FR-002 | Detalle completo (V3 de 2026-12-10) — realización por COMP-002 |
-| UC-003 | Consultar fichajes de todos los empleados | FR-003 | Detalle completo (V3) — realización por COMP-002 |
-| UC-004 | Exportar informe mensual CSV | FR-004 | Detalle completo (V3) — tres alternativas nuevas; realización por COMP-002; superficie de R001 (extremo declarado vigente) |
+| UC-002 | Consultar histórico mensual propio | FR-002 | Detalle en curso — realización por COMP-002 |
+| UC-003 | Consultar fichajes de todos los empleados | FR-003 | Detalle en curso — realización por COMP-002 |
+| UC-004 | Exportar informe mensual CSV | FR-004 | Detalle completo (V3 de 2026-12-10) — tres alternativas nuevas; realización por COMP-002; superficie de R001 (extremo declarado vigente) |
 | UC-005 | Corregir o insertar fichaje | FR-005 | Detalle completo (V3) — régimen CON-008; realización por COMP-002 con rastro de COMP-006 |
 | UC-006 | Leer noticias | FR-006 | Detalle en curso — realización por COMP-003 |
 | UC-007 | Publicar noticia | FR-007 | Detalle en curso — realización por COMP-003 |
@@ -265,8 +264,7 @@ La iteración analiza la totalidad del alcance declarado — el conjunto selecci
 | UC-011 | Buscar empleados en el directorio | FR-011 | Detalle completo (V3) — realización por COMP-004; superficie de R001 (extremo declarado vigente) |
 | UC-012 | Asignar categoría del trabajador | FR-012 | Detalle en curso — realización por COMP-007 |
 
-La frontera se conserva del detalle de Inception: UC-001 y UC-009 son los dos CU arquitectónicamente significativos; los diez restantes reciben su detalle completo en E1 (cobertura ≥ 80 %, objetivo de fase). Los ocho contratos V3 del System Analyst (2026-12-10) aterrizan en las responsabilidades de contrato vigentes del SAD y del Design Model — el blanco de la validación empírica de R001 y R003.
-
+La frontera se conserva del detalle de Inception: UC-001 y UC-009 son los dos CU arquitectónicamente significativos. Ya detallados: UC-001, UC-009 (detalle de Inception) y UC-004, UC-005, UC-011 (V3 del System Analyst, 2026-12-10 — ocho contratos que aterrizan en las responsabilidades de contrato vigentes del SAD y del Design Model, el blanco de la validación empírica de R001 y R003). Los siete restantes — UC-002, UC-003, UC-006, UC-007, UC-008, UC-010, UC-012 — reciben su detalle completo en E1 (cobertura ≥ 80 %, objetivo de fase).
 ## Evaluation Criteria
 
 ### Cobertura de los criterios de aceptación declarados (AC-001 a AC-005)
