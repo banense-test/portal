@@ -194,14 +194,136 @@ end note
 ## Design Packages and Classes
 ### COMP-002 «Registro de Jornada» — paquete `Portal.Jornada`
 
-Firmas .NET (CON-016), API REST (CLEAN-017), persistencia PostgreSQL 18 por NpgsqlDataSource (CON-019) — Ninguna dependencia de clase cruza subsistema: todo por INT-001..INT-004 (Vista Lógica del SAD):
+Firmas .NET (CON-016), API REST (CON-017), persistencia PostgreSQL 18 por NpgsqlDataSource (CON-019). Ninguna dependencia de clase cruza subsistema: todo por INT-001..INT-004 (Vista Lógica del SAD):
 
 ```plantuml
 @startuml COMP002_Classes
 title COMP-002 «Registro de Jornada» — clases de diseño con firmas completas (.NET 10, API REST, PostgreSQL 18)
 skinparam classAttributeIconSize 0
 skinparam shadowing false
-top to bare bottom direction
+top to bottom direction
+
+package "Portal.Jornada — COMP-002 (ADR-001)" #DAE8FC {
+  class "CLS-001 FichajesApiController\n<<controller>>" as CLS001 {
+    - _identidad : IContextoIdentidad (INT-001)
+    - _auditoria : IEntradaRastro (INT-003)
+    + RegistrarFichaje(ClockInCommand cmd) : ActionResult<ConfirmacionFichaje>
+    + ObtenerHistoricoMes(string sAMAccountName, int anio, byte mes) : ActionResult<FilaHistorico[]>
+    + ObtenerFichajesDeTodos(int anio, byte mes) : ActionResult<FilaHistorico[]>
+    + ExportarCsv(int anio, byte mes) : FileResult
+    + CorregirOInsertar(CorreccionCommand cmd) : ActionResult<ResultadoCorreccion>
+  }
+  class "CLS-002 FichajeService\n<<service>>" as CLS002 {
+    - _fichajes : IRepositorioFichajes (CLS-006)
+    - _ldap : ILecturaLdapDirectorio (INT-002)
+    + Registrar(marcaCliente : DateTimeOffset, clave : string, sAMAccountName : string) : ConfirmacionFichaje
+    + CorregirOInsertar(comando : CorreccionCommand, autor : string) : ResultadoCorreccion
+    - ComponePar(sAMAccountName : string, par : ParJornada) : FilaHistorico
+    - EuropeMadridAUtc(m : DateTimeOffset) : DateTimeOffset
+  }
+  class "CLS-003 ExpCsvService\n<<service>>" as CLS003 {
+    - _fichajes : IRepositorioFichajes (CLS-006)
+    - _ldap : ILecturaLdapDirectorio (INT-002)
+    - _categorias : IServicioCategorias (INT-004)
+    + Exportar(anio : int, mes : byte) : CsvStream
+    - FilaDelDia(registro : RegistroDiario) : FilaCsv
+    - HorasTrabajadas(par : ParJornada) : decimal?
+  }
+  class "CLS-004 ClockRetryBufferSpec\n<<client-buffer-spec>>" as CLS004 {
+    + WindowMinutes = 5 (FR-013)
+    + KeyFormat : "clock-{sAMAccountName}-{epochMillis}"
+    + PayloadShape : { marcaCliente, claveIdempotencia, extremo }
+  }
+  class "CLS-005 ParJornada\n<<value object>>" as CLS005 {
+    + SAMAccountName : string
+    + FechaNatural : DateOnly
+    + Entrada : DateTimeOffset?
+    + Salida : DateTimeOffset?
+    <<invariant>> el par nunca cruza la medianoche (CON-007)
+  }
+  class "CLS-010 EntradaRastro\n<<value object>>" as CLS010 {
+    + Autor : string
+    + MarcaUtc : DateTimeOffset
+    + Operacion : AuditOperationKind
+    + EntidadNombre : string
+    + EntidadId : string
+    + ValorAnterior? : string — SOLO en corrección de fichaje (CON-008)
+    + Motivo? : string — SOLO en corrección de fichaje (CON-008)
+  }
+  class "CLS-006 RepositorioFichajes\n<<repository>>" as CLS006 {
+    - NpgsqlDataSource _dataSource
+    + Insertar(r : ClockingRecord) : Task<long>
+    + ObtenerPorClaveIdempotencia(clave : string) : Task<ClockingRecord?>
+    + ObtenerJornadaAbierta(sAMAccountName : string, fechaNatural : DateOnly) : Task<ParJornada?>
+    + CargarPar(sAMAccountName : string, fechaNatural : DateOnly) : Task<ParJornada?>
+    + InsertarCorreccion(c : CorrectionRecord) : Task
+    + LeerMes(anio : int, mes : byte) : Task<RegistroDiario[]>
+    + LeerMesConCorrecciones(anio : int, mes : byte) : Task<RegistroDiario[]>
+    + InsertarPar(par : ParJornada) : Task
+  }
+  interface "INT-001 IContextoIdentidad\n(COMP-005)" as INT001 {
+    + ObtenerSesion() : SesionAutenticada
+    + IsGrupoHR() : bool
+    + GetSAMAccountName() : string
+  }
+  interface "INT-002 ILecturaLdapDirectorio\n(COMP-005)" as INT002 {
+    + BuscarEmpleados(filtros : FiltrosDirectorio) : TarjetaDirectorio[]
+    + GetFullName(sAMAccountName : string) : string
+  }
+  interface "INT-003 IEntradaRastro\n(COMP-006)" as INT003 {
+    + Record(entrada : CLS-010 EntradaRastro) : void
+  }
+  interface "INT-004 IServicioCategorias\n(COMP-007)" as INT004 {
+    + GetCategoria(sAMAccountName : string) : WorkerCategoryKind?
+    + GetCategorias(sAMAccountNames : string[]) : IReadOnlyDictionary<string, WorkerCategoryKind?>
+    + Asignar(sAMAccountName : string, categoria : WorkerCategoryKind?) : void
+  }
+}
+
+CLS001 ..> INT001 : identidad por operación (CON-020, CON-026)
+CLS001 ..> INT003 : rastro (NFR-003)
+CLS002 ..> INT002 : FullName del histórico de RRHH (CON-012)
+CLS003 ..> INT002 : FullName de la exportación (CON-004)
+CLS003 ..> INT004 : columna WorkerCategory (CON-006, CON-011)
+
+CLS001 --> CLS002 : Registrar / CorregirOInsertar
+CLS001 --> CLS003 : ExportarCsv
+CLS002 --> CLS006 : persistencia
+CLS003 --> CLS006 : lectura del mes
+CLS002 --> CLS005 : compone y valida el par (CON-007)
+CLS003 --> CLS005 : filas del CSV por día natural (CON-007)
+CLS001 ..> CLS004 : sirve el contrato del buffer (FR-013) al script de página
+
+note bottom of CLS004
+  Único contrato cliente-servidor del portal (FR-013): localStorage +
+  ventana de 5 minutos + clave de idempotencia. El servidor lo impone:
+  la clave es única y el POST repetido recibe LA MISMA confirmación (FR-013).
+end note
+
+note bottom of CLS002
+  Information Expert del régimen del par: decide extremo según el par abierto
+  (CON-007), valida no-medianoche y máximo un par por empleado y día,
+  convierte Europe/Madrid → UTC en la frontera (ADR-008, CON-015).
+  Solo RRHH corrige (CON-008) — la guarda la evalúa el ApiController con INT-001.IsGrupoHR().
+end note
+
+note bottom of CLS003
+  Information Expert de la exportación: columnas y formatos exactos (CON-006);
+  una fila por empleado y día natural con al menos un fichaje (CON-007);
+  el día incompleto se exporta con ClockOut y HoursWorked VACÍOS (CON-005).
+end note
+
+note bottom of CLS010
+  La entrada uniforme del rastro: Autor y MarcaUtc en TODAS las operaciones
+  de la lista cerrada de NFR-003; ValorAnterior y Motivo SOLO en la
+  corrección/inserto de fichaje (CON-008) — NULL en las demás fuentes.
+end note
+
+note bottom of CLS006
+  Persistencia en PostgreSQL 18 (CON-019) sobre TBL-001/TBL-002;
+  clave de idempotencia UNIQUE (FR-013); marcas en UTC (CON-015).
+end note
+@enduml
 ```
 
 ### COMP-003 «Ciclo de Vida de Noticias» — paquete `Portal.Noticias`
