@@ -226,6 +226,61 @@ end note
 | CLS-006 RepositorioFichajes | CLS (COMP-002) | persistencia sobre TBL-001 (PostgreSQL 18) |
 | ACL-003 ClockPageScript | script de página — capa de presentación | buffer de reintento (localStorage, ventana 5 min, AC-005) |
 
+### UC-004 — Exportar informe mensual CSV (FR-004)
+
+**Realización por colaboración:** ACL-009 (controlador RRHH), COMP-002 como servidor (API + servicio de exportación), COMP-005 por interfaz (FullName de AD, CON-004) y COMP-007 por interfaz (columna WorkerCategory, CON-011). El contrato exacto de la exportación (CON-006) lo impone CLS-003 en el servidor:
+
+```plantuml
+@startuml UC004_Realization
+title Realización de UC-004 — exportar informe mensual CSV: contrato exacto (CON-004, CON-005, CON-006, CON-007)
+skinparam shadowing false
+actor "Personal de RRHH\n(STK-001, grupo HR de AD)" as RRH
+participant "ACL-009\nClockingReportController" as REP
+participant "INT-005 «API de Jornada»\nCLS-001 FichajesApiController" as API
+participant "CLS-003\nExpCsvService" as CSV
+participant "INT-001 «Contexto de identidad»\n(COMP-005)" as ID
+participant "CLS-006\nRepositorioFichajes" as FIC
+participant "INT-002 «Lectura LDAP»\n(COMP-005, solo lectura)" as LDAP
+participant "INT-004 «Categoría del Trabajador»\nCLS-009 ServicioCategorias (COMP-007)" as CAT
+database "PostgreSQL 18 — TBL-001/TBL-002" as PG
+
+RRH -> REP : acción «Export CSV» del Clocking report — mes natural YYYY-MM (CON-006)
+REP -> API : GET /api/clockings/export?month=YYYY-MM
+activate API
+API -> ID : IsGrupoHR() — guarda de gestión evaluada en servidor (CON-026)
+alt no es miembro del grupo HR
+  API --> REP : 403 — operación negada (CON-026: sin matriz de roles, solo el grupo HR)
+else miembro del grupo HR
+  API -> CSV : Exportar(mes, autorSesion)
+  activate CSV
+  CSV -> FIC : LeerMes(mes) — fichajes + marcas de corrección del mes
+  FIC -> PG : SELECT fichajes del mes agrupados por empleado y fecha_natural (CON-007)\n+ marcas de corrección (rastro con id_fichaje_original)
+  CSV -> LDAP : GetFullName(sAMAccountName) por empleado del mes (CON-004)
+  LDAP --> CSV : FullName (CON-012: solo lectura, hueco posible — R001)
+  CSV -> CAT : GetCategoria(sAMAccountName) por empleado
+  CAT --> CSV : valor de la lista cerrada o SIN CATEGORÍA (CON-010, CON-011)
+  CSV -> CSV : compone filas — UNA por empleado y día natural CON al menos un fichaje (CON-007):\n EmployeeId = sAMAccountName tal cual (CON-004, sin tabla de correspondencia)\n FullName de AD; WorkerCategory o vacío sin valor inventado (CON-011)\n Date en ISO 8601; ClockIn/ClockOut en HH:mm de 24 h, hora local Europe/Madrid (CON-006)\n HoursWorked con dos decimales DESDE las marcas registradas, no de las mostradas (CON-006)\n Corrected = Y si hubo corrección o inserto ese día, N en otro caso (CON-006)
+  alt día sin fichaje de salida
+    CSV -> CSV : ClockOut y HoursWorked VACÍOS — un 0 afirmaría que no trabajó (CON-005)\nla fila se exporta igualmente: quitarla escondería el incidente (CON-005)
+  end
+  CSV --> API : CsvStream UTF-8 — columnas y orden fijos (CON-006)
+  deactivate CSV
+  API --> REP : 200 file/csv
+end
+deactivate API
+REP --> RRH : descarga del informe — resolución manual de días incompletos por RRHH, fuera del portal (CON-005)
+
+note over CSV, LDAP
+  El EmployeeId es el sAMAccountName del empleado en su fichaje, no el de
+  la sesión de RRHH (CON-004). La exportación es una LECTURA: no escribe
+  rastro — la lista cerrada de NFR-003 no la incluye. Bajo demanda de RRHH:
+  sin actor de tiempo ni tarea programada en el alcance.
+end note
+@enduml
+```
+
+**Lo que el diagrama no expresa:** UC-004 es la acumulación de las reglas volátiles CON-004..CON-007 — todas impuestas en CLS-003 (Information Expert del formato), nunca como convención de pantalla. The export is a pure read (no audit trail); its correctness is testable with fixed-rule data against the substitute LDAP directory with the empty-position entries declared by CON-027 (the R001 surface).
+
 ## Design Packages and Classes
 
 ### Clases de UI (realización de la capa de presentación)
