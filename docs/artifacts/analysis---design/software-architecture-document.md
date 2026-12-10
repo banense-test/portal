@@ -82,8 +82,8 @@ La descomposición sigue el eje de cambio declarado, no la lista de funciones ni
 - **COMP-005 «Integración de Identidad» y COMP-006 «Registro de Auditoría»** — mecanismos transversales, no subsistemas: identidad OIDC delegada (CON-020) y entrada uniforme del rastro (NFR-003) consumidos por todos; las capas (Presentación Razor, runtime único de aplicación) quedan como decisión de empaquetado y de despliegue, no como límite de subsistema.
 
 ```plantuml
-@startuml Portal_SAD_Logic_Inception_IT2
-title Vista Lógica — descomposición por eje de cambio: 4 subsistemas + 2 mecanismos transversales (Inception IT-2)
+@startuml Portal_SAD_Logic_Candidate
+title Vista Lógica — descomposición por eje de cambio: 4 subsistemas + 2 mecanismos transversales
 
 skinparam componentStyle rectangle
 skinparam shadowing false
