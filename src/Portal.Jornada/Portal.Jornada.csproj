@@ -9,8 +9,10 @@
 
   <ItemGroup>
     <PackageReference Include="Npgsql" Version="9.0.*" />
+    <!-- AddJornada (IServiceCollection) y System.Transactions viven en el framework compartido. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <!-- Acoplamiento solo por interfaz (Logical View del SAD): COMP-002 consume
-         INT-001/INT-002 de COMP-005, INT-003 de COMP-006 — nunca clases de otro subsistema. -->
+         INT-001/INT-002 de COMP-005 y INT-003 de COMP-006 — nunca clases de otro subsistema. -->
     <ProjectReference Include="..\Portal.Identidad\Portal.Identidad.csproj" />
     <ProjectReference Include="..\Portal.Auditoria\Portal.Auditoria.csproj" />
   </ItemGroup>
