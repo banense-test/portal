@@ -13,4 +13,9 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.*" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Portal.Identidad\Portal.Identidad.csproj" />
+    <ProjectReference Include="..\..\src\Portal\Portal.csproj" />
+  </ItemGroup>
+
 </Project>
