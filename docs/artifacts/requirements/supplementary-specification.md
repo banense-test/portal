@@ -39,6 +39,53 @@ stop
 - **Integridad del fichaje (FR-013):** el servidor acepta la marca de tiempo que envía el cliente — la hora de la pulsación, no la de recepción — y rechaza duplicados por clave de idempotencia; una acción, una cola, una entidad, sin reconciliación ni resolución de conflictos. El reintento (localStorage + POST hasta 5 minutos) vive en UC-001; el directorio y las noticias necesitan red y muestran un mensaje de «sin conexión», sin copia local.
 - **Integridad del rastro de noticias:** despublicar oculta y nunca borra (FR-009); la edición de una noticia se audita exactamente igual que la publicación original (FR-008, NFR-003). Destacar sigue en alcance como función (FR-010, CON-009): lo que queda fuera del alcance de auditoría es únicamente su rastro (decisión del stakeholder en NFR-003, arriba).
 - **Reglas de negocio fijadas:** las categorías de trabajador son una lista cerrada de cuatro valores, no configurables (CON-010); la categoría no manda en el acceso (CON-011); el EmployeeId de la exportación es el sAMAccountName (CON-004); sin filas por días sin fichaje (CON-007); ningún fichaje cruza la medianoche (CON-007); el original de un fichaje corregido no se sobrescribe ni se borra (CON-008).
+
+### Cobertura de las especificaciones por el Software Architecture Document (COMP-002..COMP-007)
+
+El Software Architect consume este artefacto y el Use-Case Model detallado; esta vista cita los identificadores de la partición vigente del SAD y no los redefine:
+
+```plantuml
+@startuml Portal_SAD_Compatibility
+title Cobertura de compatibilidad con el SAD (COMP-002..COMP-007)
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+package "Requisitos de comportamiento detallados" #DAE8FC {
+  class "UC-001..UC-005\n(fichajes)" as U1
+  class "UC-006..UC-010\n(noticias)" as U2
+  class "UC-011..UC-012\n(directorio)" as U3
+}
+
+package "Especificación Complementaria" #D5E8D4 {
+  class "NFR-001\n<3s / <1s" as N1
+  class "NFR-002\nL-V 7:00-19:00\nno 24/7" as N2
+  class "NFR-003\nlista cerrada\nauditoría" as N3
+  class "FR-013\nreintento 5 min" as F13
+}
+
+package "SAD (Software Architect)" as S {
+  class "COMP-002\nRegistro de Jornada" as C2
+  class "COMP-003\nCiclo de Vida Noticias" as C3
+  class "COMP-004\nLectura de Directorio" as C4
+  class "COMP-007\nCategoría del Trabajador" as C7
+  class "COMP-005, COMP-006\nmecanismos transversales" as C56
+}
+
+U1 --> C2
+U2 --> C3
+U3 --> C4
+N3 --> C56
+N1 --> C2
+N2 --> C2
+F13 --> C2
+
+note bottom of S
+  La arista NFR-002 -> COMP-002 pertenece al SAD:
+  esta vista cita sus identificadores y no los redefine.
+end note
+@enduml
+```
+
 ## Usability
 
 - **Diseño visual obligatorio:** el diseño a medida de `docs/inputs/employee-portal-design.html` tiene autoridad sobre la capa visual y estructural de la UI — el portal DEBE implementarlo tal cual (CON-030). No hay decisiones de UI que validar: el diseño llegó.
