@@ -340,10 +340,10 @@ Realización por colaboración: ACL-007, COMP-004 como servidor (CLS-008 + CLS-0
 title Realización de UC-011 — buscar empleados en el directorio: composición LDAP + categoría, huecos sin valor inventado (FR-011, AC-003, R001)
 skinparam shadowing false
 actor "Empleado\n(STK-004)" as EMP
-participant "ACL-001/ACL-002" as W
 participant "ACL-007\nDirectoryView" as UI
 participant "INT-006 «API de Directorio»\nCLS-008 DirectorioController" as API
 participant "CLS-007 DirectorioService —\nInformation Expert de la composición" as SVC
+participant "INT-001 «Contexto de identidad»\n(COMP-005)" as ID
 participant "INT-002 «Lectura LDAP»\n(COMP-005, solo lectura, CON-001/CON-012)" as LDAP
 participant "Active Directory\n<<externo al proyecto>>\nsin modificar (CON-001)" as AD
 participant "INT-004 «Categoría del Trabajador»\nCLS-009 ServicioCategorias (COMP-007)" as CAT
