@@ -107,7 +107,7 @@ Delimitación del alcance aplicada:
 - Un día con fichaje de entrada sin salida no se bloquea en UC-001: se exporta con ClockOut y HoursWorked vacíos (CON-005) y se resuelve por RRHH en UC-005 (FR-005) — corrección auditada.
 - Ninguna area funcional no declarada se modela: las exclusiones verbatim del Scope Statement están publicadas en el Vision («Not in scope»).
 ## Use-Case Specifications
-Estado del detalle (objetivo de Elaboration ~80%): quedan especificados aquí los seis CU con regla de negocio exigente o mecanismo distribuido — los cuatro de Volatilidad High de la encuesta (UC-001, UC-004, UC-005, UC-011), UC-009 y UC-010 por la invariante global CON-009 — más los CU de ciclo de noticias restantes de este bloque. Los seis restantes (UC-002, UC-003, UC-006, UC-007, UC-008, UC-012, Volatilidad Low/Medium, comportamiento de lectura y de escritura simple sin regla pendiente) se detallan en los turnos siguientes de Elaboration según la prioridad que consume el Responsable de Especificación. Cada especificación lleva su flujo principal (3-9 pasos), sus flujos alternativos y su anotación de volatilidad tomada de la columna única de la encuesta.
+Estado del detalle (objetivo de Elaboration ~80%): quedan especificados aquí los cinco CU con regla de negocio exigente o mecanismo distribuido — los cuatro de Volatilidad High de la encuesta (UC-001, UC-004, UC-005, UC-011), UC-009 y UC-010 por la invariante global CON-009, UC-012 por ser la única escritura del portal sobre una persona (CON-012) — más los CU de ciclo de noticias restantes de este bloque. Los cuatro restantes (UC-002, UC-003, UC-006, UC-007, UC-008, Volatilidad Low/Medium, comportamiento de lectura y de escritura de noticias sin regla pendiente) se detallan en los turnos siguientes de Elaboration según la prioridad que consume el Responsable de Especificación. Cada especificación lleva su flujo principal (3-9 pasos), sus flujos alternativos y su anotación de volatilidad taken de la columna única de la encuesta.
 
 ### UC-001 Fichar Entrada o Salida
 
@@ -315,6 +315,57 @@ note over PORTAL, UI
   muestra la destacada, o deja de aparecer si no hay ninguna —
   ninguna otra noticia asciende por su cuenta (FR-009, FR-010).
 end note
+@enduml
+```
+
+### UC-012 Asignar categoría del trabajador
+
+**UC-012 | Source: FR-012** — [Volatilidad: Low — la de la columna de la encuesta: la regla está cerrada por CON-010 y CON-011, lista cerrada de cuatro valores y dos usos exactos]
+
+- **Descripción:** RRHH asigna a un empleado una categoría — o la deja vacía — desde la propia pantalla del directorio. Es la única escritura que hace el portal sobre una persona.
+- **Actor primario:** Personal de RRHH (STK-001).
+- **Disparador:** cambia la relación laboral del trabajador o RRHH necesita completar la columna de la exportación y del filtro del directorio.
+- **Precondiciones:** sesión del grupo HR de AD (CON-026); el empleado aparece en el directorio (datos de AD, entrada UC-011).
+- **Postcondiciones:** la tabla local de dos columnas (id usuario de AD → categoría) queda actualizada (CON-012); la asignación queda auditada — quién cambió la categoría y cuándo (NFR-003); directorio (UC-011) y exportación (UC-004) reflejan el valor.
+
+**Flujo principal:**
+
+1. El personal de RRHH abre el directorio y localiza al empleado: búsqueda por nombre, departamento u oficina (UC-011, FR-011).
+2. RRHH abre la asignación desde la propia pantalla del directorio (FR-012).
+3. RRHH elige uno de los cuatro valores cerrados — Full-time, Part-time, Contractor, Intern — o lo deja vacío (CON-010).
+4. El sistema valida la pertenencia a la lista cerrada: sin quinto valor, sin pantalla de creación ni renombrado (CON-010).
+5. El sistema escribe la asignación en la tabla local de dos columnas: id de usuario de AD → categoría, nada más (CON-012).
+6. El sistema audita: quién cambó la categoría y cuándo — autor + marca de tiempo (NFR-003).
+7. El directorio muestra la categoría resultante; la exportación la escribe en WorkerCategory — en su único segundo sitio de uso (CON-11); el diagrama de actividad de esta especificación realiza el flujo.
+
+**Flujos alternativos:**
+
+- **A1 — Dejar la categoría vacía (CON-011):** RRHH vacía la categoría; sin valor por defecto inventado, el empleado sigue apareciendo en directorio y exportación con el campo en blanco.
+- **A2 — Empleado sin entrada en el directorio (CON-012):** sin entrada en AD no hay a quién asignar; RRHH resuelve la entrada en AD con Infraestructura — el portal no crea personas.
+
+```plantuml
+@startuml UC012_Actividad
+title UC-012 - Asignar categoría del trabajador (FR-012, CON-010, CON-011)
+|Personal de RRHH|
+start
+:Abre el directorio y localiza al empleado
+por búsqueda (UC-0 cross-011) — sesión grupo HR (CON-026);
+:Abre la asignación desde la propia pantalla del directorio (FR-012);
+if (¿Asigna una categoría?) izquierda/sí)
+  :Elige uno de los cuatro valores cerrados:\nFull-time, Part-time, Contractor, Intern (CON-010);
+  |Portal|
+  :Valida la pertenencia a la lista cerrada (CON-010);
+  :Escribe la asignación en la tabla local\nde dos columnas: id usuario AD → categoría (CON-012);
+  :Audita: quién cambió la categoría y cuándo\n— autor + marca de tiempo (NFR-003);
+  :El directorio refleja la categoría;\nla exportación CSV la escribe en WorkerCategory (CON-011);
+else (la deja vacía)
+  |Portal|
+  :Vacía la categoría: sin valor por defecto,\nla fila aparece en blanco en directorio y CSV (CON-011);
+  :Audita el cambio: autor + marca de tiempo (NFR-003);
+endif
+|Personal de RRHH|
+:Ve la categoría resultante en la ficha del directorio;
+stop
 @enduml
 ```
 
