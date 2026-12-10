@@ -255,7 +255,7 @@ REP --> RRH : descarga — la resolución manual de días incompletos es de RRHH
 note over CSV
   El EmployeeId es el sAMAccountName del empleado en su fichaje, no el de
   la sesión de RRHH (CON-004). La exportación es una LECTURA: no escribe
-  rastro — la lista cerrada de NFR-003 no la incluye. Bondo demanda de RRHH.
+  rastro — la lista cerrada de NFR-003 no la incluye. Bajo demanda de RRHH.
 end note
 @enduml
 ```
