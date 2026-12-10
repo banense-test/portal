@@ -6,7 +6,7 @@
 | Estado | Borrador — plan de E1 vigente para la convocatoria de fin de iteración de Elaboration; el plan fino de E2 se compone en la transición, no en este turno (PLAN-HORIZON — no planifica más allá del horizonte) |
 | Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
 ## Iteration Objectives
-Los cuatro objetivos de Elaboration y sus rutas de evidencia — el plan de la fase armado por E1; la convocatoria LCA mide, no redeclara. La hoja de ruta de iteraciones se compone desde el gasto medido de la fase cerrada (Inception: 54.951.951 tokens, 3:50:29, 70 llamadas de agente — la única base de pronóstico, CON-023), no desde una cuota supuesta:
+Los cuatro objetivos de Elaboration y sus rutas de evidencia — el plan de fase armado por E1; la convocatoria LCA mide, no redeclara. La hoja de ruta de iteraciones y el tramo del plan fino viven en Plan and Milestones: este plan se compone desde el gasto medido de la fase cerrada (Inception: 54.951.951 tokens, 3:50:29, 70 llamadas de agente — la única base de pronóstico, CON-023), no desde una cuota supuesta.
 
 ```plantuml
 @startuml PortalE1_ObjectivesActivity
@@ -16,27 +16,27 @@ start
 note right
   E1 corre ya por el proceso IARI de la fase (UCM, SupS,
   Design Model, SAD, arquitectura executable y prueba
-  de arquitectura): la carga esta en marcha at tiempo de
+  de arquitectura): la carga esta en marcha al tiempo de
   escritura, el plan no abre etapa alguna nueva.
 end note
 fork
   :Arquitectura establecida como linea base;
 note right
   Los ocho ADR vigentes (ADR-001 a ADR-008), la vista de
-  casos de uso prioriza las fases de validacion y consume
-  la columno de Volatilidad del Use-Case Model (fuente unica).
+  casos de uso prioriza las fases of validacion y consume
+  la columna de Volatilidad del Use-Case Model (fuente unica).
 end note
 fork again
-  :Arquitecture executable contra los sustitutos;
+  :Arquitectura executable contra los sustitutos;
 note right
   Implementer contra el emisor OIDC de prueba y el directorio
   LDAP de prueba (CON-027), Integrator ejecuta la Architecture
   Build (CON-022), Software Architect en la Baseline Gate.
 end note
-fork again
+fork activity activity
   :Retiro de R001 y R003 via la ejecucion de prueba;
 note right
-  Casos del flujo A1 de UC-001 (Test discipline), Chrome y Edge
+  Casos del flujo A1 de UC-001 (Test Designer), Chrome y Edge
   reales con la red realmente cortada (Tester, CON-025) y R001
   contra el sustituto LDAP con entradas vacias declaradas; el
   Test Evaluation Summary registra el veredicto con evidencia.
@@ -51,16 +51,16 @@ end fork
 :Convocatoria de fin de iteracion ante la puerta LCA;
 note right
   La puerta mide lo medido: arbol de trazas, tracker y build,
-  la cola R005 registrada al ocurrir, R003 contra la evidencia
+  la cola R005 registrada al stocurring, R003 contra la evidencia
   de la prueba ejecutada. Los AC-001 a AC-005 no son compuerta
-  de Elaboration (Evaluation Criteria); opcionales 0 de 6
+  of Elaboration (Evaluation Criteria); opcionales 0 de 6
   disparados (Development Case). Sin caja de tokens (CON-023).
 end note
 stop
 @enduml
 ```
 
-La ruta empírica de R001/R003 no abre una PoC paralela: el oráculo del Development Case (re-evaluated this iteration — 0 de 6 optional triggers fired) confirma que la ejecución de prueba de arquitectura ya porta el banco de ensayo que la condición §5.2 would demand (emisor OIDC de prueba, sustituto LDAP con entradas vacías declaradas, navegadores reales con la red realmente cortada; the mechanism of FR-013 arrives fixed by ADR-007, not open to decision). El plan de E2 se compone en la transición — not here.
+La ruta empírica de R001/R003 no abre una PoC paralela: el oráculo del Development Case (re-evaluated in Elaboration It-1 — cero de seis disparadores opcionales disparados) confirma que la ejecución de prueba de arquitectura ya porta el banco de ensayo que la condición §5.2 would demand (emisor OIDC de prueba, sustituto LDAP con entradas vacías declaradas, navegadores reales con la red realmente cortada; el mecanismo FR-013 llega fijado por ADR-007, no abierto a decisión). El plan fino de E2 se compone en la transición — no aquí.
 ## Plan and Milestones
 Secuencia de hitos a lo largo del proyecto — LCO cierra Inception, LCA cierra Elaboration, IOC cierra Construction, PR cierra Transition. La fase de Inception quedó cerrada y sancionada (REV-04: Go); su gasto medido (54.951.951 tokens, 3:50:29, 70 llamadas) es la única base del pronóstico (CON-023).
 
