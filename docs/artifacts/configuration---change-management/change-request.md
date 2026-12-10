@@ -97,12 +97,6 @@ CRs cerradas — el registro acumulativo de disposiciones:
 
 Un defecto de revisión no abre CR por sí mismo: una corrección de contenido que no excede lo que su propietario ya posee es orden del Review Record para su propietario (los tres Menores de REV-04 corrieron así, y F4, F5 y F7); entra al tracker como CR cuando excede ese contenido, amplía, recorta o aplaza alcance declarado, exige decisión del stakeholder o de otro rol en un artefacto ajeno al propietario del defecto.
 
-### Evidencia de la condición de salida
-
-| Condición de salida | Evidencia |
-|---|---|
-| Condición de salida #2 del Iteration Plan (LCO-7): el ledger de CR abierto con etiquetas `cr:*` de SCM | Materializada en Inception It-2 y re-verificada en It-4 con la misma consulta `all`: el historial completo contiene una única CR (`Issue #2`) cerrada con `cr:complete` dentro de su ciclo de vida; cero Issues abiertas en el tracker y cero CR aprobadas pendientes de corrección o de verificación. |
-
 ### Issue #6 — en espera del Architect (park, sin aprobación)
 
 La CR de impacto arquitectónico queda en park con `needs-architect-review`: la junta no la aprueba hasta que el Software Architect registra su concurrence en el Issue — etiqueta `architect:concurs` (o `architect:rejects` con su razón) sobre Issue #6 y en ningún Issue nuevo. La pregunta de la junta: ratificar la opción (a) — índice único parcial sólo sobre filas vigentes — como mecanismo: conserva CON-008 (original nunca sobrescrito, rastro con valor anterior y motivo), mantiene CON-007 leído sobre filas vivas y preserva la semántica declarada de exportación de UC-004 (CON-005, CON-006); la opción (b) cambia la forma del dato y la lectura del CSV. La remediación de Issue #7 queda en la misma cadena y se ajusta a la opción que el Architect ratifique. Mientras la CR esté en park, UC-005 no se presenta como entregado — orden ya vigente del Code Reviewer en su registro de remedios. Una vez registrada la etiqueta del Architect, la junta decide en la siguiente invocación.
