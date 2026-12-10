@@ -18,19 +18,18 @@ Modelo de diseño único para el portal: un runtime .NET 10 monolítico modular 
 Las clases del núcleo con sus firmas, las realizaciones de los casos de uso arquitectónicamente significativos y los contratos de interfaz viven en sus secciones propias; la sección Design Packages and Classes aloja tanto las once clases UI (ACL-001..ACL-011, sección del User-Interface Designer) como los paquetes del núcleo (CLS-001..CLS-018). Diagrama-dominante: cada sección abre con su diagrama y la prosa cubre solo lo que el diagrama no expresa.
 
 ## Domain Model
-
-Entidades del dominio, una por familia de datos de la Vista de Datos del Software Architecture Document (TBL-001..TBL-005 como forma): las invariantes declaradas viven en estas clases y el núcleo las impone en el servidor. Cada entidad lleva el estereotipo `<<entity>>` y su subsistema de alojamiento según ADR-001.
+Entidades del dominio, una por familia de datos de la Vista de Datos del Software Architecture Document (TBL-001..TBL-005 como forma): las invariantes declaradas viven en estas clases y el núcleo las impone en el servidor. Numeradas en la familia CLS del Designer (CLS-019..CLS-023) — la banda ACL pertenece al User-Interface Designer.
 
 ```plantuml
 @startuml Portal_DM_DomainModel
-title Diagrama de dominio — entidades (ACL-012..ACL-016) por subsistema, con invariantes en el dato
+title Diagrama de dominio — entidades (CLS-019..CLS-023) por subsistema, con invariantes en el dato
 skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam packageStyle rectangle
 top to bottom direction
 
 package "COMP-002 Registro de Jornada" #DAE8FC {
-  class "ACL-012 ClockingRecord" as ACL012 <<entity>> {
+  class "CLS-019 ClockingRecord" as E19 <<entity>> {
     idFichaje : long
     sAMAccountName : string
     endpoint : ClockEndpointKind
@@ -38,7 +37,7 @@ package "COMP-002 Registro de Jornada" #DAE8FC {
     naturalDate : DateOnly
     idempotencyKey : string
   }
-  class "ACL-013 CorrectionRecord" as ACL013 <<entity>> {
+  class "CLS-020 CorrectionRecord" as E20 <<entity>> {
     idCorreccion : long
     idFichajeOriginal : long
     valorAnterior : string
@@ -49,7 +48,7 @@ package "COMP-002 Registro de Jornada" #DAE8FC {
 }
 
 package "COMP-003 Ciclo de Vida de Noticias" #D5E8D4 {
-  class "ACL-014 NewsArticle" as ACL014 <<entity>> {
+  class "CLS-021 NewsArticle" as E21 <<entity>> {
     idNoticia : long
     title : string
     body : string
@@ -61,14 +60,14 @@ package "COMP-003 Ciclo de Vida de Noticias" #D5E8D4 {
 }
 
 package "COMP-007 Categoria del Trabajador" #E1D5E7 {
-  class "ACL-015 WorkerCategory" as ACL015 <<entity>> {
+  class "CLS-022 WorkerCategory" as E22 <<entity>> {
     adUserId : string
     category : WorkerCategoryKind nullable
   }
 }
 
 package "COMP-006 Registro de Auditoria" #FDEBD0 {
-  class "ACL-016 AuditTrailEntry" as ACL016 <<entity>> {
+  class "CLS-023 AuditTrailEntry" as E23 <<entity>> {
     idRastro : long
     auditOperation : AuditOperationKind
     entityName : string
@@ -78,9 +77,9 @@ package "COMP-006 Registro de Auditoria" #FDEBD0 {
   }
 }
 
-ACL013 ..> ACL012 : conserva el fichaje original (CON-008)
+E20 ..> E19 : conserva el fichaje original (CON-008)
 
-note bottom of ACL012
+note bottom of E19
   Un par nunca cruza la medianoche (CON-007): el par
   pertenece a una unica fecha natural y hay como maximo
   un par por empleado y dia. idempotencyKey UNICA (FR-013):
@@ -89,48 +88,47 @@ note bottom of ACL012
   (CON-015, CON-014).
 end note
 
-note bottom of ACL013
+note bottom of E20
   Solo RRHH corrige o inserta (CON-008). valorAnterior y
   motivo solo viven aqui: la lista cerrada de NFR-003 no
   pide mas. El original nunca se sobrescribe en su sitio
   ni se borra (CON-008).
 end note
 
-note bottom of ACL014
+note bottom of E21
   Despublicar oculta y nunca borra (FR-009): el rastro
   queda intacto. Invariante global: como maximo UNA destacada
   en cada momento (CON-009), impuesta en la transaccion,
   venga de donde venga el cambio. Destacar nunca es automatico.
 end note
 
-note bottom of ACL015
+note bottom of E22
   Dos columnas y nada mas (CON-012): enlace id de usuario
   de AD hacia categoria. Lista cerrada de exactamente cuatro
   valores: Full-time, Part-time, Contractor, Intern (CON-010).
   Sin categoria = NULL, sin valor por defecto inventado (CON-011).
 end note
 
-note bottom of ACL016
+note bottom of E23
   Alcance = lista cerrada de NFR-003: publicar, editar y
   despublicar noticias, cambiar la categoria del trabajador,
   corregir/insertar fichaje (valor anterior y motivo solo en
-  la correccion, que vive en ACL-013). Destacar y quitar el
+  la correccion, que vive en CLS-020). Destacar y quitar el
   destacado NO se auditan: decision del stakeholder. Se lee
   directamente de la base: sin pantalla en el portal (NFR-003).
 end note
 @enduml
 ```
 
-| Entidad | Estereotipo | Subsistema (SAD) | Invariantes que portan | Forma en la Vista de Datos |
-|---|---|---|---|---|
-| ACL-012 ClockingRecord | `<<entity>>` | COMP-002 | CON-007, FR-013, CON-015 | TBL-001 Fichajes |
-| ACL-013 CorrectionRecord | `<<entity>>` | COMP-002 | CON-008, NFR-003 | TBL-002 Rastro de correcciones |
-| ACL-014 NewsArticle | `<<entity>>` | COMP-003 | FR-009, CON-009 | TBL-003 Noticias |
-| ACL-015 WorkerCategory | `<<entity>>` | COMP-007 | CON-010, CON-011, CON-012 | TBL-004 CategoriaTrabajador |
-| ACL-016 AuditTrailEntry | `<<entity>>` | COMP-006 | NFR-003 | TBL-005 RastroAuditoria |
+| Entidad | Subsistema (SAD) | Invariantes que portan | Forma en la Vista de Datos |
+|---|---|---|---|
+| CLS-019 ClockingRecord | COMP-002 | CON-007, FR-013, CON-015 | TBL-001 Fichajes |
+| CLS-020 CorrectionRecord | COMP-002 | CON-008, NFR-003 | TBL-002 Rastro de correcciones |
+| CLS-021 NewsArticle | COMP-003 | FR-009, CON-009 | TBL-003 Noticias |
+| CLS-022 WorkerCategory | COMP-007 | CON-010, CON-011, CON-012 | TBL-004 CategoriaTrabajador |
+| CLS-023 AuditTrailEntry | COMP-006 | NFR-003 | TBL-005 RastroAuditoria |
 
 Los seis campos del directorio NO son entidades del portal: vienen de AD por LDAP a través de la interfaz de COMP-005 (CON-001, CON-012) — no hay nada que auditar ahí y ninguna copia local (R001 queda confinada a esa superficie). La auditoría del destacado no existe (NFR-003, decisión del stakeholder): no se modela campo ni operación para ella.
-
 ## Use-Case Realizations
 
 Realizaciones por secuencia de los casos de uso arquitectónicamente significativos: la traducción del flujo del caso de uso en una colaboración de objetos de diseño — carriles de la capa de presentación (ACL del User-Interface Designer), clases del núcleo por subsistema (CLS-001..CLS-018) e interfaces en los límites (INT-001..INT-007). Responsabilidades según GRASP: Controller en el ApiController, Information Expert en el Service, persistencia tras el Repositorio. Invariantes impuestas en el servidor, nunca como convención de pantalla.
