@@ -1502,23 +1502,113 @@ end note
 **Estado de la fase.** Inception no cierra por esta revisión. La cuarta convocatoria juzga los artefactos corregidos y la sanción sigue siendo del stakeholder.
 
 ### Business Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-**Disposición de la lente de negocio: BR-OK-INACTIVE sostenido.** Business Modeling no aplicable en esta convocatoria por el veredicto §4 del Development Case, re-auditado contra el alcance declarado y contra el ledger de esta iteración. Cero hallazgos, cero acciones encomendadas, cero preguntas al stakeholder.
+<!-- review: Inception I4 -->
 
-| Dimensión | Resultado | Fundamento |
-|---|---|---|
-| Escenario de modelado de negocio | Ninguno de los seis aplica | Procesos sustituidos uno a uno sin rediseño; decisiones de negocio ya fijadas por CON-004..CON-013 y CON-026 |
-| Completitud de casos de uso de negocio | No aplica, 0 BUC | La ausencia tiene sustituto declarado y verificado, no es un hueco |
-| Cobertura de realizaciones | 0 de 0 | Ninguna exigible en Inception y ninguna posible sin BUC |
-| Puente de derivación negocio→sistema | Íntegro | 13 FR declarados, 12 UC, 12 filas `Refines`, 0 huérfanas en ningún sentido; trabajadores y entidades no aplican por CON-026 y CON-012 |
-| Reglas de negocio | 10 de 10 auditables | Cada una con ID, fuente, adjunción a UC y condición verificable |
-| Cobertura de interesados | Completa para el alcance | Los cuatro STK cubren las tres áreas y a las dos partes que las habilitan |
-| Orden prioritaria del stakeholder | Ejecutada y verificada en el texto | La auditoría del destacado está retirada; nada queda marcado pendiente |
+**Veredicto: `BR-OK-INACTIVE` — Business Modeling no aplicable; disposición sin hallazgos, sin condiciones y sin preguntas al stakeholder.**
 
-**Efecto sobre la puerta LCO.** Esta lente no aporta razón para bloquear ni razón para sancionar: el dictamen de la puerta lo componen las tres lentes y el de negocio llega sin defecto. Lo que aporta es la retirada de una causa de bloqueo que en la primera convocatoria sí existía —la obligación de auditoría no declarada— y la constancia de que ninguno de los defectos abiertos del hito se resolvería activando esta disciplina.
+```plantuml
+@startuml BRLCO4_Disposition
+title Disposicion de la lente de negocio - cuarta convocatoria LCO (Inception It-4)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
 
-**Deuda de negocio para Elaboration: cero.** Ningún modelado de negocio puede aflorar más tarde como trabajo no planificado mientras el ledger no registre la condición de re-disparo descrita en `Resolutions and Actions`.
+package "VEREDICTO: BR-OK-INACTIVE sostenido" #D5E8D4 {
+  class "Business Modeling NO APLICABLE" as V {
+    causa : business-process-led = false, seccion 4 del DC
+    criterios seccion 4 re-auditados : 4 de 4 sin disparar
+    CR abierta que re-dispare : 0
+    escenario de modelado aplicable : ninguno de los seis
+  }
+}
+
+package "Disposicion por artefacto" #D5E8D4 {
+  class "Development Case" as DC {
+    disposicion : sin hallazgo desde negocio
+    fundamento : los cuatro criterios de la seccion 4
+  }
+  class "Vision" as VIS {
+    disposicion : sin hallazgo desde negocio
+    fundamento : tres BG cuantificados, BG-001 decidido
+  }
+  class "Use-Case Model" as UCM {
+    disposicion : sin hallazgo desde negocio
+    fundamento : doce filas Refines, cero huerfanas
+  }
+  class "Supplementary Specification" as SS {
+    disposicion : sin hallazgo desde negocio
+    fundamento : lista cerrada de NFR-003 respetada
+  }
+  class "Change Request" as CR {
+    disposicion : sin hallazgo desde negocio
+    fundamento : cero CR abiertas hacia un artefacto
+  }
+}
+
+package "Fuera de esta lente - citados, no re-emitidos" #EEEEEE {
+  class "Defectos de otras lentes" as OTH {
+    Test Evaluation Summary F5 : Menor, tecnica
+    Development Case F2 : Menor, tecnica
+    esta lente : no los re-emite ni los cierra
+  }
+  class "Glosario" as GLO {
+    estado : disparador sin cumplir
+    condicion : el dominio no usa vocabulario especializado
+    disposicion : no aplica, no es defecto
+  }
+}
+
+package "Efecto sobre la puerta LCO" #FFF2CC {
+  class "Razon para bloquear" as NO {
+    cuenta : 0
+    nota : ningun defecto de negocio en el hito
+  }
+  class "Criterios que esta lente no adjudica" as ADJ {
+    LCO-1 a LCO-8 : autoridad del Management Reviewer
+    esta lente : aporta dictamen, no veredicto
+  }
+  class "Deuda de negocio para Elaboration" as DEBT {
+    cuenta : 0
+    condicion de re-disparo : registrada abajo
+  }
+}
+
+V --> DC
+V --> VIS
+V --> UCM
+V --> SS
+V --> CR
+OTH --> NO
+DEBT --> ADJ
+
+note bottom of GLO
+  El Glosario no se produce porque su condicion de disparo no
+  se cumple — el vocabulario del dominio es de uso comun y los
+  identificadores llegan definidos en el Work Order —, no porque
+  ninguna regla lo prohiba.
+end note
+note bottom of DEBT
+  Esta lente vuelve a tener trabajo si una Peticion de Cambio o
+  una expansion de alcance introduce rediseno de proceso, exige
+  validacion de vocabulario de dominio, o deja sin resolver una
+  decision de negocio que hoy llega resuelta.
+end note
+@enduml
+```
+
+| Criterio de disposición | Resultado |
+|---|---|
+| Escenario de modelado de negocio | Ninguno de los seis aplica; el dictamen §4 se re-auditó contra el alcance declarado |
+| Hallazgos de esta lente en esta convocatoria | 0 Crítico, 0 Mayor, 0 Menor, 0 Info |
+| Hallazgos de esta lente con resolución nula | 0 en las cuatro convocatorias |
+| Acciones encomendadas por esta lente | 0 |
+| Preguntas al stakeholder emitidas por esta lente | 0 — no hay decisión de negocio pendiente |
+| Efecto sobre los criterios de salida del hito | 0 — esta lente no adjudica LCO-1 a LCO-8; su dictamen retira una causa de bloqueo, no aporta una de sanción |
+| Deuda de negocio transferida a Elaboration | 0 |
+
+**Lo que esta disposición afirma y lo que no.** Afirma que el proyecto no tiene trabajo de modelado de negocio que producir, que el puente entre lo declarado y el modelo de casos de uso está íntegro sin él, y que ninguna de las decisiones de negocio que el proyecto consume queda sin resolver. No afirma que los artefactos estén libres de defectos: los tres Menores abiertos del hito pertenecen a la lente técnica y sus propietarios los corrigen, y esta lente no los avala ni los obstruye. No afirma tampoco que la puerta LCO pueda sancionarse: eso lo adjudica la autoridad de revisión sobre los criterios de salida, y la lente de negocio llega sin hallazgo y sin condición, que es todo lo que puede aportar.
 
 ### Management Reviewer lens
 <!-- review: Inception I3 -->
