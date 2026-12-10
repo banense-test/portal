@@ -1871,7 +1871,7 @@ Tres dimensiones en verde y una con deuda no hacen un proyecto verde por sí mis
 | R005 — la cola humana de validación y de revisiones retrasa el calendario | Es estructural del proceso: toda iteración cierra con una cola humana | Aceptado por CON-032; los días de cola se registran al ocurrir, nunca se pronostican |
 | R003 — el mecanismo de reintento puede fallar en navegador real | En Inception no hay producto que lo pruebe: ningún riesgo puede bajar de banda en esta fase | Evitado: casos del flujo A1 sobre Chrome y Edge con red real cortada, con la Prueba de Concepto de Elaboration como primer banco de ensayo |
 | R001 — atributos LDAP no rellenos de forma consistente | Su validación contra el AD real es de Infraestructura con RRHH, fuera del trabajo planificable del equipo | Aceptado en CON-032; el directorio muestra el campo vacío sin inventar valor |
-| Que la cuarta iteración de Inception no sea la última | Es una posibilidad real y no se disimula: si la sanción se niega, el remedio declarado es otra iteración | CON-032, sin recorte de alcance ni fecha prometida |
+| R002 — adopción del fichaje digital | No es una entrega del proyecto: es un resultado de negocio posterior, medido fuera del ciclo de vida | Aceptado por CON-032; la comunicación la conduce STK-001 y la medición la hace STK-002 |
 
 Ninguno de los cuatro es un riesgo que esta lente introduzca: los cuatro están en el registro con propietario y tratamiento, y el veredicto los cita porque una sanción que se concediera fingiendo que no existen no sería una sanción, sería una omisión.
 
