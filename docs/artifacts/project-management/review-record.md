@@ -274,108 +274,141 @@ end note
 **Alcance de la orden del stakeholder en esta lente.** La orden recibida —corregir y cerrar los hallazgos— alcanza a los defectos abiertos del hito, que pertenecen a otras lentes y a otros propietarios. Esta lente no tiene ninguno que cerrar y no crea un hallazgo para tener algo que cerrar. La orden no autoriza reabrir alcance, objetivos ni exclusiones, y esta lente no lo hace.
 
 ### Management Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-Tercera convocatoria de la puerta LCO. La lente de gestión juzga criterios de salida, no la madurez de un producto: Inception no produce producto que verificar. Once artefactos evaluados, ocho criterios de salida adjudicados uno a uno, doce comprobaciones de gestión ejecutadas contra el artefacto y contra el grafo de trazas.
+<!-- review: Inception I4 -->
 
-**Insumos leídos.** Development Case (tailoring y disparadores opcionales), Vision, Use-Case Model (columna de volatilidad y Traceability), Supplementary Specification, Software Architecture Document, Iteration Plan (hoja de ruta y criterios de salida), Risk List (registro, puntuación, tratamiento y aristas), Test Evaluation Summary, Change Request (Decisions and Status), Iteration Assessment y el ledger de hallazgos de los once artefactos. El estado de las aristas se verificó consultando el grafo del proyecto, no leyendo la prosa que el artefacto publica sobre él.
+**Actividad de revisión:** Lifecycle Milestone Review — hito LCO, cuarta convocatoria. Verificación de los ocho criterios de salida de la fase contra los artefactos y contra el estado medido, no contra el registro de cierre de la convocatoria anterior.
 
-**Comprobaciones de gestión aplicadas, además de los ocho criterios de salida.** Conformidad del Development Case con la línea base IARI; justificación de cada disparador opcional contra su condición; puntuación de los cinco riesgos contra la escala del producto y aceptación anclada en CON-032; ausencia de cifras sin fuente; ausencia de unidades de esfuerzo humano y de fechas proyectadas; coherencia entre la decisión del stakeholder sobre la línea base de BG-001 y los tres artefactos que la mencionan; propiedad de medición de cada objetivo de negocio; completitud de las cuatro dimensiones de salud.
+**Autoridad que ejerce esta lente:** representación de la organización ante la que responde el Project Manager. El veredicto es una sanción o su negativa — no una opinión sobre la calidad del trabajo.
+
+**Alcance:** los once artefactos de la fase. La lente de gestión no re-emite ni cierra defectos de las otras lentes: la severidad es del criterio y el criterio ya se aplicó una vez.
 
 ```plantuml
-@startuml MRLCO3_Compliance
-title Criterios de salida del hito LCO - Inception It-3, tercera convocatoria
+@startuml MRLCO4_ComplianceMatrix
+title Matriz de cumplimiento LCO - cuarta convocatoria, lente de gestion
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
-package "MET - 6 de 8" #D5E8D4 {
-  class "LCO-1 Alcance y objetivos" as L1 {
-    estado : MET
-    13 FR refinan a UC-001..UC-012
-    11 exclusiones publicadas
-    confirmacion del stakeholder en esta convocatoria
+package "Criterios de salida del hito - veredicto de esta lente" #D5E8D4 {
+  class "LCO-1 Alcance y objetivos" as K1 {
+    criterio : frontera y objetivos confirmados por el stakeholder
+    evidencia : 13 FR, 3 NFR, 5 AC, 3 BG, 11 exclusiones
+    sin elemento no declarado en ningun artefacto
+    veredicto : MET
   }
-  class "LCO-3 Riesgos puntuados y aceptados" as L3 {
-    estado : MET
-    5 riesgos con P x I y banda del producto
-    R001 9, R002 6, R003 8, R004 6, R005 12
-    R004 sin captura en el proyecto, transferida a STK-001
-    cierra : Risk List F1 de gestion
+  class "LCO-2 Trazabilidad" as K2 {
+    medicion : arbol de trazas, raiz Business
+    raices : 36 ; nodos : 107
+    SUSPECT : 0 ; UNKNOWN LABEL : 0
+    FR con UC : 13 de 13
+    NFR con componente : 3 de 3
+    veredicto : MET
   }
-  class "LCO-4 Plan de fases" as L4 {
-    estado : MET
-    9 iteraciones 3+2+3+1 y 4 puertas humanas
-    sin fecha ni duracion inventada (CON-023)
-    sin recorte de alcance para caber en una estimacion
+  class "LCO-3 Riesgos" as K3 {
+    medicion : Risk Register, cinco riesgos
+    puntuados con P x I y banda del producto : 5 de 5
+    aceptacion anclada en CON-032 : R001, R002, R005
+    tratamiento con etapa nombrada : 5 de 5
+    veredicto : MET
   }
-  class "LCO-5 Arquitectura candidata" as L5 {
-    estado : MET
-    4 subsistemas sobre el eje de cambio
-    topologia de 2 nodos confirmada por el stakeholder
-    Keycloak y AD fuera del despliegue, dentro de la red
+  class "LCO-4 Plan de fases" as K4 {
+    medicion : Iteration Plan, hoja de ruta y Gantt
+    iteraciones : nueve ; puertas humanas : cuatro
+    sin fecha proyectada ; sin duracion por tramo
+    veredicto : MET
   }
-  class "LCO-6 Aceptacion verificable" as L6 {
-    estado : MET
-    AC-001, AC-002, AC-003 y AC-005 con evidencia por iteracion
-    AC-004 y BG-003 fuera del ciclo, medidos por STK-002
+  class "LCO-5 Arquitectura candidata" as K5 {
+    medicion : SAD, Vista Logica y ADR
+    subsistemas : cuatro por eje de cambio
+    mecanismos transversales : COMP-005, COMP-006
+    veredicto : MET
   }
-  class "LCO-7 Gobierno del cambio" as L7 {
-    estado : MET
-    ledger Change Request con regimen cr:*
-    ninguna CR abierta hacia un artefacto
+  class "LCO-6 Aceptacion verificable" as K6 {
+    medicion : cinco AC con produccion y evidencia
+    AC-004 y BG-003 : resultado de negocio posterior
+    AC-004 y BG-003 : medidos por STK-002 fuera del proyecto
+    veredicto : MET
+  }
+  class "LCO-7 Gobierno del cambio" as K7 {
+    medicion : Change Request y tracker del SCM
+    regimen cr:* vivo ; una CR historica, cerrada
+    CR abiertas : 0
+    veredicto : MET
+  }
+  class "LCO-8 Linea base sin Mayores" as K8 {
+    medicion : ledger de findings de los once artefactos
+    Criticos abiertos : 0
+    Mayores abiertos : 0
+    Menores abiertos : 3
+    veredicto : MET
   }
 }
 
-package "NO MET - 2 de 8" #F8CECC {
-  class "LCO-2 Frontera y trazabilidad" as L2 {
-    estado : NO MET
-    NFR-002 sin enlace en el grafo del proyecto
-    tabla Traceability sin NFR-002 en Traces From
-    hallazgo : Software Architecture Document F4
+package "Menores abiertos - no retienen el hito" #FFF2CC {
+  class "Test Evaluation Summary#F5" as M1 {
+    propietario : Test Manager
+    defecto : clausula de estado presente
+    efecto sobre los criterios : ninguno
   }
-  class "LCO-8 Baseline sin Critico ni Mayor" as L8 {
-    estado : NO MET
-    dos Mayores registrados en esta convocatoria
-    hallazgo : Software Architecture Document F4
-    hallazgo : Test Evaluation Summary F4
+  class "Development Case#F2" as M2 {
+    propietario : Process Engineer
+    defecto : fundamento del Glosario en CON-033
+    efecto sobre los criterios : ninguno
+  }
+  class "Risk List#F2" as M3 {
+    propietario : Project Manager
+    defecto : cita al Plan de Pruebas en R003
+    efecto sobre los criterios : ninguno
   }
 }
 
-L1 -[hidden]- L3
-L3 -[hidden]- L4
-L4 -[hidden]- L5
-L5 -[hidden]- L6
-L6 -[hidden]- L7
-L2 -[hidden]- L8
+K1 -[hidden]- K2
+K2 -[hidden]- K3
+K3 -[hidden]- K4
+K4 -[hidden]- K5
+K5 -[hidden]- K6
+K6 -[hidden]- K7
+K7 -[hidden]- K8
+M1 -[hidden]- M2
+M2 -[hidden]- M3
 
-note bottom of L2
-  Verificado contra el grafo del proyecto y no contra la prosa
-  del artefacto: NFR-002 no figura como origen ni como extremo
-  de ninguna arista, aunque Quality y ADR-005 la usen como
-  criterio de la topologia.
+M1 ..> K8 : no lo mueve
+M2 ..> K8 : no lo mueve
+M3 ..> K8 : no lo mueve
+
+note bottom of K2
+  La cobertura se lee en el arbol, no en la prosa:
+  NFR-002 hacia COMP-002 [Derives] es lo que la
+  tercera convocatoria no podia imprimir.
 end note
-note bottom of L8
-  La linea base no esta libre de Mayores, y por eso la fase no
-  se sanciona. Los dos hallazgos son de la lente tecnica y no
-  se re-emiten aqui: la severidad es del criterio y el criterio
-  ya se aplico una vez.
+note bottom of K8
+  Ocho de ocho criterios en MET es el resultado de
+  medir cada uno en esta convocatoria, no de leer
+  la lista de la anterior tachada.
 end note
 @enduml
 ```
 
-| Criterio de salida | Estado | Evidencia que lo sostiene |
-|---|---|---|
-| LCO-1 — Alcance y objetivos confirmados | MET | 13 FR refinan a UC-001..UC-012; doce UC sin huérfano en ningún sentido; once exclusiones publicadas; ninguna funcionalidad no declarada; alcance y objetivos confirmados por el stakeholder en esta convocatoria (`Stakeholder confirmation: CONFIRMED`) |
-| LCO-2 — Frontera del alcance y trazabilidad | NO MET | El grafo no registra ninguna arista para NFR-002 — ni de origen ni de destino —, aunque la tabla Quality y ADR-005 la usan como criterio de la topología de dos nodos; el requisito declarado no tiene camino de verificación (`Software Architecture Document#F4`) |
-| LCO-3 — Riesgos puntuados y aceptados | MET | Cinco riesgos con probabilidad, impacto y banda del producto (R001 9 Significativa, R002 6 Moderada, R003 8 Moderada, R004 6 Moderada, R005 12 Significativa); R001, R002 y R005 aceptados al amparo de CON-032; R003 evita con etapa nombrada; R004 transferida a STK-001 sin captura en ninguna etapa del ciclo de vida — cierra `Risk List#F1` de esta lente |
-| LCO-4 — Plan de fases ejecutable | MET | Nueve iteraciones 3+2+3+1 y cuatro puertas humanas; ninguna fecha de arranque ni duración por tramo proyectada (CON-023); ningún presupuesto de tokens fijado por el equipo; ningún recorte ni aplazamiento de alcance declarado |
-| LCO-5 — Arquitectura candidata factible | MET | Cuatro subsistemas nombrados por lo que encapsulan y anclados a su caso de uso o invariante; identidad y auditoría como mecanismos transversales; topología de dos nodos confirmada por el stakeholder; Keycloak y AD fuera del despliegue y dentro de la red (CON-021) |
-| LCO-6 — Criterios de aceptación verificables en el ciclo de vida | MET | AC-001, AC-002, AC-003 y AC-005 con producción y evidencia asignadas por iteración; AC-004 y BG-003 como resultado de negocio posterior medido por STK-002 con Infraestructura, fuera del proyecto |
-| LCO-7 — Gobierno del cambio en pie | MET | Change Request publicado con el régimen `cr:*` vivo y el Issue del tracker como estado vivo; ninguna Petición de Cambio abierta hacia un artefacto |
-| LCO-8 — Línea base sin Crítico ni Mayor abierto | NO MET | Dos Mayores abiertos en dos artefactos al cierre de esta convocatoria (`Software Architecture Document#F4`, `Test Evaluation Summary#F4`); cero Críticos |
+#### Criterio de severidad aplicado
 
-**Criterio del punto del ciclo de vida.** Esta es una revisión de criterios de salida, no de completitud del producto ni de retrospectiva de la iteración. El Iteration Assessment se escribe en el punto de evaluación que corre después de esta revisión y no puede describir la iteración que se revisa: su ausencia de contenido de cierre no es hallazgo ni condición de la puerta. Lo mismo vale para el Iteration Plan y lo que nació después de escribirse: los hallazgos y las Peticiones de Cambio abiertos en esta iteración llegan al plan en el punto de evaluación posterior, y que el plan no los nombre no es defecto suyo. Los seis artefactos opcionales se auditaron contra su condición de disparo y ninguno salta en Inception; los sujetos a fase se re-evalúan en Elaboration.
+| Nivel | Qué significa en esta puerta | Cuántos hay abiertos |
+|---|---|---|
+| Critical | Solo el stakeholder puede desbloquearlo: alcance, contradicción en lo declarado, o un riesgo que solo él puede aceptar | 0 |
+| Major | Otro rol construye sobre contenido erróneo, o un criterio de salida del hito falla | 0 |
+| Minor | El defecto queda dentro de su artefacto: ningún rol construye sobre la parte errónea y ningún criterio depende de ella | 3 |
+
+#### Qué se midió en esta convocatoria y con qué
+
+| Señal | Instrumento de medición | Resultado |
+|---|---|---|
+| Cobertura del grafo de trazas | `get_trace_chain`, raíz Business, profundidad 10 | 36 raíces, 107 nodos, cero SUSPECT, cero UNKNOWN LABEL |
+| Arista de NFR-002 | `model_query_traces` descendente desde NFR-002 | `NFR-002 → COMP-002 [Derives]` |
+| Ledger de findings de los once artefactos | `read_artifact_findings` artefacto por artefacto | 0 Críticos, 0 Mayores, 3 Menores abiertos |
+| Estado del ledger de cambios | Change Request, Decisions and Status | régimen `cr:*` operativo, una CR histórica cerrada, cero abiertas |
+| Puntuación y aceptación de riesgos | Risk List, Risk Register y Risk Mitigation | cinco riesgos, cinco con P×I y banda, cinco con tratamiento |
+| Disparadores opcionales | Development Case, Optional Artifact Triggers | 0 de 6 disparados, auditados uno a uno |
 
 ### Review Coordinator lens
 <!-- review: Inception I3 -->
