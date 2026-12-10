@@ -417,171 +417,75 @@ end note
 **Criterio del punto del ciclo de vida.** Esta es una revisión de criterios de salida, no de completitud del producto ni de retrospectiva de la iteración. El Iteration Assessment se escribe en el punto de evaluación que corre después de esta revisión y no puede describir la iteración que se revisa: su ausencia de contenido de cierre no es hallazgo ni condición de la puerta. Lo mismo vale para el Iteration Plan y lo que nació después de escribirse: los hallazgos y las Peticiones de Cambio abiertos en esta iteración llegan al plan en el punto de evaluación posterior, y que el plan no los nombre no es defecto suyo. Los seis artefactos opcionales se auditaron contra su condición de disparo y ninguno salta en Inception; los sujetos a fase se re-evalúan en Elaboration.
 
 ### Review Coordinator lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-#### Alcance del evento de revisión
-
-Segunda convocatoria del hito LCO, sobre los once artefactos persistidos del proyecto y el estado del SCM. Criterio de entrada cumplido en 11 de 11: todos los artefactos planificados existen, ninguna lente quedó sin artefacto que evaluar y la agenda se distribuyó antes del evento. La entrada que la primera convocatoria no pudo cumplir — el Change Request ausente — está cubierta en esta.
+Tercera convocatoria del hito LCO sobre los once artefactos persistidos y el estado observable del SCM. El evento se convocó sobre artefactos corregidos, no sobre un plan de corrección: siete de los siete hallazgos que REV-02 dejó abiertos están cerrados en el ledger por la lente que los emitió. Las tres lentes ejecutaron; ninguna quedó inactiva.
 
 ```plantuml
-@startuml PortalLCO2_ReviewCalendar
-title Ciclo de revision del hito LCO - dos convocatorias y la ruta que sigue abierta
+@startuml PortalLCO3_GateRoute
+title Ciclo de convocatorias de la puerta LCO - tres celebradas y la ruta abierta
 skinparam shadowing false
 skinparam activityDiamondBackgroundColor #FFF2CC
 
 |#LightBlue|Inception It-1|
 start
 |#LightYellow|ReviewCoordinator|
-:REV-01 Revision del hito LCO - primera convocatoria\nProject Approval Review + Project Planning Review\nDENTRO del hito;
+:REV-01 - primera convocatoria del hito LCO;
 |#LightGreen|Stakeholder STK-001|
-:Confirmar alcance y objetivos - CONFIRMED;
-:Sancionar el avance - REFUSED;
-|#LightYellow|ReviewCoordinator|
-:Registrar iteracion requerida - fase sin sancion;
-
+:Confirmacion CONFIRMED; sancion REFUSED;
 |#LightBlue|Inception It-2|
-:Etapas de correccion ejecutadas por los propietarios;
 |#LightYellow|ReviewCoordinator|
-:REV-02 Revision del hito LCO - segunda convocatoria;
-note right
-  Criterio de entrada: 11 de 11 artefactos producidos.
-  Tres lentes ejecutadas: tecnica, negocio, gestion.
-  Una entrada que REV-01 no pudo cumplir - el ledger
-  de Change Request - queda cubierta en esta.
-end note
+:REV-02 - segunda convocatoria: 6 Mayor y 1 Menor abiertos;
 |#LightGreen|Stakeholder STK-001|
-:Confirmar alcance y objetivos - CONFIRMED;
-:Sancionar el avance - REFUSED;
-
+:Confirmacion CONFIRMED; sancion REFUSED;
+|#LightBlue|Inception It-3|
 |#LightYellow|ReviewCoordinator|
-:Consolidar el ledger - este documento;
-if (Puerta LCO sancionada?) then (no)
-  |#LightBlue|Inception It-3|
-  :Trabajo de correccion de los siete hallazgos abiertos\nsegún el orden de la seccion Resolutions and Actions;
-  |#LightYellow|ReviewCoordinator|
-  :Tercera convocatoria del hito LCO;
-else (si)
-  :LCO cerrado - Elaboration habilitada;
-endif
+:REV-03 - tercera convocatoria: 2 Mayor y 1 Menor abiertos;
+|#LightGreen|Stakeholder STK-001|
+:Confirmacion CONFIRMED; sancion REFUSED;
+|#LightYellow|ReviewCoordinator|
+:Registrar la iteracion requerida - la fase no se sanciona;
+|#LightBlue|Inception It-4|
+:Correccion de las tres acciones por sus propietarios;
+|#LightYellow|ReviewCoordinator|
+:REV-04 - cuarta convocatoria sobre los artefactos corregidos;
 stop
-
-note bottom
-  La ruta de salida no la fija la coordinacion: la fija la
-  sancion del stakeholder, que en REV-02 esta REFUSED. Lo que
-  la coordinacion aporta es que los siete defectos abiertos
-  son todos de cita o de registro, ninguno de alcance.
-end note
 @enduml
 ```
 
-#### Criterios de salida del hito y su adjudicación consolidada
+#### Participación y asignación de revisores
 
-```plantuml
-@startuml PortalLCO2_CriteriaAdjudication
-title Adjudicacion consolidada de los ocho criterios de salida LCO - segunda convocatoria
-skinparam shadowing false
-skinparam classAttributeIconSize 0
-skinparam packageStyle rectangle
+| Lente | Rol | Dominio que juzga | Ejecutó | Hallazgos propios en REV-03 |
+|---|---|---|---|---|
+| Técnica | Reviewer | Requirements, Analysis & Design, Test, Configuration Management | Sí | 2 Mayor, 1 Menor |
+| Negocio | BusinessReviewer | Business Modeling y el puente negocio→sistema | Sí | 0 |
+| Autoridad | ManagementReviewer | Alcance, riesgos, calendario, coste, criterios de salida, sanción | Sí | 0 |
+| — | CodeReviewer | Código de producto | No convocada | Inception no produce código |
 
-package "MET - 5 criterios, sin contradiccion entre lentes" #D5E8D4 {
-  class "LCO-1 Alcance y objetivos" as L1 {
-    veredicto consolidado : MET
-    lentes : tecnica y gestion coinciden
-    evidencia : 13 FR refinan a UC-001..UC-012
-    evidencia : once exclusiones publicadas
-    evidencia : confirmacion del stakeholder CONFIRMED
-  }
-  class "LCO-4 Plan de fases ejecutable" as L4 {
-    veredicto consolidado : MET
-    lentes : tecnica y gestion coinciden
-    evidencia : ocho iteraciones y cuatro puertas
-    evidencia : criterio de salida 6 materializado por el ledger
-  }
-  class "LCO-5 Arquitectura candidata" as L5 {
-    veredicto consolidado : MET
-    lentes : tecnica y gestion coinciden
-    evidencia : cuatro subsistemas sobre el eje de cambio
-    evidencia : despliegue de dos nodos confirmado
-  }
-  class "LCO-6 Criterios de aceptacion verificables" as L6 {
-    veredicto consolidado : MET
-    lentes : gestion adjudica; tecnica no objeta
-    evidencia : AC-004 y BG-003 fuera del ciclo, medidos por STK-002
-  }
-  class "LCO-7 Gobierno del cambio" as L7 {
-    veredicto consolidado : MET
-    lentes : tecnica y gestion coinciden
-    evidencia : Change Request publicado, regimen cr:* vivo
-  }
-}
+La experticia está concordada con el artefacto: el diseño se juzga por la lente técnica, el modelado de negocio por la lente de negocio, y la sanción de fase solo por la autoridad que puede concederla. Business Modeling está inactiva por `business-process-led = false`, pero su lente evaluó igualmente: su dictamen de inactividad es una afirmación auditable, no un supuesto.
 
-package "NO MET - 2 criterios" #F8CECC {
-  class "LCO-2 Frontera y trazabilidad" as L2 {
-    veredicto consolidado : NO MET
-    lentes : tecnica y gestion coinciden
-    defecto : ocho aristas Realizes SUSPECT al cierre
-    hallazgo : Software Architecture Document#F3
-  }
-  class "LCO-8 Linea base sin Critico ni Mayor" as L8 {
-    veredicto consolidado : NO MET
-    lentes : tecnica y gestion coinciden
-    defecto : seis Mayor y un Menor abiertos al cierre
-    hallazgo : los siete hallazgos del ledger consolidado
-  }
-}
+#### Criterio de entrada aplicado al evento
 
-package "PARCIAL - 1 criterio, conflicto resuelto" #FFF2CC {
-  class "LCO-3 Riesgos puntuados y aceptados" as L3 {
-    veredicto consolidado : PARCIAL
-    lente tecnica : PASS con defecto contenido
-    lente de gestion : PARCIAL
-    resolucion : prevalece PARCIAL
-    causa : el tratamiento de R004 contradice la decision
-    causa : del stakeholder, no su puntuacion
-  }
-}
+| Criterio | Estándar | Cumplimiento en REV-03 |
+|---|---|---|
+| Artefactos en estado objetivo | Producidos, no plantilla | Pass — 11 de 11 producidos; el Iteration Assessment es plantilla por diseño del proceso y no cuenta como defecto |
+| Revisores asignados con experticia concordante | Cada lente sobre su dominio | Pass — tres lentes, tres dominios |
+| Agenda y criterios distribuidos antes del evento | Anterior a la revisión | Pass |
+| Lente inactiva registrada como no evaluada | Nunca como aprobada | Pass — ninguna lente inactiva; CodeReviewer no convocada y sin artefacto en la fase |
+| Hallazgos de la convocatoria anterior reconciliados | Cerrados en el artefacto, no en el registro | Pass — 7 de 7 cerrados con la llamada de su lente emisora |
 
-L1 -[hidden]- L4
-L4 -[hidden]- L5
-L2 -[hidden]- L8
-
-note bottom of L8
-  Seis Mayor y un Menor abiertos, contados del ledger SCM.
-  La narrativa de la lente de gestion cita cuatro Mayor:
-  es el conjunto que esa lente adjudica, no el total.
-  La consolidacion ancla la cuenta al ledger.
-end note
-note bottom of L3
-  Un criterio que solo se cumple en parte no se declara MET.
-  La lente tecnica lo marco PASS por la puntuacion, que es
-  correcta; la de gestion lo bajo por el tratamiento de R004,
-  que es el defecto abierto. Prevalece la lectura mas estricta
-  porque Risk List#F1 (gestion) sigue en el ledger sin resolver.
-end note
-@enduml
-```
+#### Criterios de salida del hito y adjudicación consolidada
 
 | Criterio | Veredicto consolidado | Sustento |
 |---|---|---|
-| LCO-1 — Alcance y objetivos confirmados | MET | 13 FR refinan a UC-001..UC-012; once exclusiones publicadas; alcance y objetivos confirmados por el stakeholder (`Stakeholder confirmation: CONFIRMED`) |
-| LCO-2 — Frontera del alcance y trazabilidad | NO MET | Ocho aristas `Realizes` en SUSPECT al cierre de la fase |
-| LCO-3 — Riesgos puntuados y aceptados | PARCIAL | Puntuación y escala conformes en los cinco; el tratamiento de R004 contradice la decisión del stakeholder sobre la línea base de BG-001 |
-| LCO-4 — Plan de fases ejecutable | MET | Ocho iteraciones y cuatro puertas sin fecha ni duración inventada; criterio de salida 6 materializado por el ledger |
-| LCO-5 — Arquitectura candidata factible | MET | Vista Lógica sobre el eje de cambio; despliegue de dos nodos; Keycloak y AD fuera del despliegue y dentro de la red |
-| LCO-6 — Criterios de aceptación verificables en el ciclo de vida | MET | AC-004 y BG-003 medidos por STK-002 fuera del proyecto; AC-001, AC-002, AC-003 y AC-005 con evidencia por iteración |
-| LCO-7 — Gobierno del cambio en pie | MET | Change Request publicado con el régimen `cr:*` vivo |
-| LCO-8 — Línea base sin Crítico ni Mayor abierto | NO MET | Seis Mayores y un Menor abiertos al cierre |
-
-#### Criterio de entrada y de salida aplicados a este evento
-
-| Criterio | Estándar | Cumplimiento en REV-02 |
-|---|---|---|
-| Artefactos en estado objetivo | Producidos, no plantilla | Pass — 11 de 11 producidos; el Iteration Assessment es plantilla por diseño del proceso y no se cuenta como artefacto en estado no objetivo |
-| Revisores asignados con experticia concordante | Técnica sobre requisitos y diseño; negocio sobre modelado; gestión sobre autoridad de sanción | Pass — tres lentes, cada una sobre su dominio |
-| Agenda y criterios de evaluación distribuidos | Antes del evento | Pass |
-| Lentes inactivas registradas como no evaluadas | Nunca registradas como aprobadas | Pass — ninguna lente inactiva en este hito |
-| Hallazgos con propietario, severidad y plazo | Asignados antes de cerrar el evento | Pass — siete hallazgos, siete propietarios, en la sección Resolutions and Actions |
-| Veredicto anclado a la sanción del stakeholder | La sanción no se interpreta, se registra | Pass — `REFUSED`, la fase no avanza |
+| LCO-1 — Alcance y objetivos confirmados | MET | 13 FR refinan a UC-001..UC-012; doce UC sin huérfano en ningún sentido; once exclusiones publicadas y respetadas; alcance y objetivos confirmados por el stakeholder en esta convocatoria |
+| LCO-2 — Frontera del alcance y trazabilidad | NO MET | El grafo no registra arista alguna para NFR-002, y la tabla Traceability del SAD no lo cita en `Traces From` — un requisito declarado sin camino de verificación (`Software Architecture Document#F4`) |
+| LCO-3 — Riesgos puntuados y aceptados | MET | Cinco riesgos con probabilidad, impacto y banda del producto (R001 9, R002 6, R003 8, R004 6, R005 12); R001, R002 y R005 aceptados al amparo de CON-032; R003 evita con etapa nombrada; R004 transferida a STK-001 sin captura en el ciclo de vida — la condición que en REV-02 lo dejó en PARCIAL está cerrada |
+| LCO-4 — Plan de fases ejecutable | MET | Nueve iteraciones 3+2+3+1 y cuatro puertas humanas; ninguna fecha de arranque, duración ni presupuesto de tokens fijado por el equipo (CON-023) |
+| LCO-5 — Arquitectura candidata factible | MET | Cuatro subsistemas sobre el eje de cambio y dos mecanismos transversales; topología de dos nodos confirmada por el stakeholder; Keycloak y AD fuera del despliegue y dentro de la red (CON-021) |
+| LCO-6 — Criterios de aceptación verificables en el ciclo de vida | MET | AC-001, AC-002, AC-003 y AC-005 con producción y evidencia por iteración; AC-004 y BG-003 como resultado de negocio posterior medido por STK-002 fuera del proyecto |
+| LCO-7 — Gobierno del cambio en pie | MET | Change Request publicado con el régimen `cr:*` vivo y el Issue del tracker como estado vivo; cero Peticiones de Cambio abiertas hacia un artefacto |
+| LCO-8 — Línea base sin Crítico ni Mayor abierto | NO MET | Dos Mayores abiertos en dos artefactos (`Software Architecture Document#F4`, `Test Evaluation Summary#F4`); cero Críticos |
 
 ## Findings
 ### Reviewer lens
