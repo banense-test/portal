@@ -81,89 +81,43 @@
 
 ## Review Scope and Criteria
 ### Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-#### Alcance y criterios de esta lente
+Revisión técnica del hito Lifecycle Architecture — los artefactos que Elaboration It-1 produce y los tres pull requests abiertos de la fase. Se evalúan contra los criterios de salida de la fase y contra la evidencia medida en esta convocatoria: árbol de trazas, tracker de issues, estado de build, diffs de PR y contenido persistido de cada artefacto.
 
-Cuarta convocatoria del hito LCO, lente técnica. Evalúo los once artefactos persistidos del proyecto contra los criterios de salida de la fase y contra el estado medido del proyecto, no contra la prosa de los artefactos. La distinción importa en esta convocatoria: los tres defectos que traía la tercera se cerraron, y el método que los detectó —volver a medir el grafo y el SCM— es el que aplico aquí.
+**Punto de revisión y lente aplicada.** Revisión de criterios de salida de hito (Lifecycle Milestone), no de completitud de iteración. No se juzga si el equipo terminó su trabajo: se juzga si los artefactos que se llevan a la puerta sostienen la transición de Elaboration a Construction. Un artefacto correcto en su estructura que publica un estado medido que la convocatoria no reproduce falla ese criterio, porque la puerta decide sobre lo que el artefacto afirma.
 
-| Criterio de comprobación | Método | Artefactos alcanzados |
+**Estado de la línea base heredada.** Las cinco entradas de esta lente emitidas en Inception quedaron cerradas: SAD#F1 (partición por eje de cambio), SAD#F2 (aristas copiadas), SAD#F3 (ocho aristas SUSPECT), SAD#F4 (NFR-002 sin arista), SAD#F5 (rótulo de versión en la prosa), Use-Case Model#F1 (columna de volatilidad contradictoria), Supplementary Specification#F1 (auditoría del destacado declinada por el stakeholder), Risk List#F1 (Document Control atrasado), Iteration Plan#F1 (ledger de CR inexistente) e Iteration Plan#F2 (volatilidad reproducida con valores falsos), Test Evaluation Summary#F1 a #F4 y Development Case#F1. En esta iteración se cerraron además las dos que seguían abiertas al final de Inception: `Development Case#F2` y `Test Evaluation Summary#F5`. Ninguna entrada de esta lente queda sin disposición al abrir la convocatoria.
+
+**Checklist aplicada, por tipo de artefacto**
+
+| Artefacto | Checklist | Qué se verifica |
 |---|---|---|
-| Cobertura del árbol de trazas | `get_trace_chain` con raíz Business, profundidad 10: cada FR con UC descendiente, cada NFR con componente, cada UC con componente que lo realiza, sin marcas SUSPECT ni etiquetas UNKNOWN | Use-Case Model, Software Architecture Document |
-| Forma de los casos de uso | Mecanismos transversales fuera del modelo de CU; multi-actor sobre el mismo proceso declarado en un solo CU; cada UC con fuente FR declarada | Use-Case Model |
-| Partición de subsistemas | Cada componente anclado a un UC o regla volátil de su eje de cambio, no a capas ni a familias de datos | Software Architecture Document |
-| Baseline del Development Case | Intensidades por matriz canónica, disciplinas inactivas con veredicto declarado, universo limitado a los CORE más los seis opcionales, sin reasignar propiedad | Development Case |
-| Justificación de disparadores opcionales | Cada veredicto FIRED/NOT-FIRED contra su condición §5.2 y contra los hechos del proyecto | Development Case |
-| Evidencia SCM | `scm_list_issues`, `scm_get_build_status`, `scm_list_pull_requests` medidos en esta convocatoria, cotejados con lo que publican los artefactos | Test Evaluation Summary, Change Request, Implementation Model |
-| Verificabilidad de los requisitos declarados | Cada FR, NFR y AC con fase y método de verificación, y todo requisito declarado con camino en el grafo | Test Evaluation Summary, Supplementary Specification |
-| Cifras y unidades | Ninguna magnitud sin fuente del stakeholder o sin marca [ASSUMPTION]; ninguna unidad que el sistema no mida | Test Evaluation Summary, Iteration Plan, Risk List |
+| Software Architecture Document | Arquitectura | 4+1 vistas con diagrama válido e incrustado; subsistemas por eje de cambio y no por capa ni familia de datos; mecanismos transversales declarados y no elevados a subsistema; ADR anclados en restricciones declaradas; tabla Traceability con una fila por componente y Traces To solo DependsOn; estado del hito medido sobre el día |
+| Design Model | Diseño | Realización por secuencia para cada UC de volatilidad High; firmas completas con precondiciones y postcondiciones; INT-NNN en cada límite de subsistema; entidades y esquema físico inline coherentes con la Vista de Datos del SAD; una fila Traceability por elemento declarado; invariantes de las máquinas de estado correctas en notación UML |
+| Use-Case Model | Requisitos | Doce UC derivados uno a uno de requisitos declarados; mecanismos transversales fuera del modelo; columna de volatilidad única y coherente; cobertura de especificación del objetivo de fase verificable en el texto publicado; identificadores citados pertenecientes al alcance declarado |
+| Supplementary Specification | No funcionales | FURPS+ acotado a lo declarado; NFR cuantificados, verificables y sin umbral inventado; sin aristas de trazabilidad copiadas de otro artefacto |
+| Test Case | Pruebas | Un caso por escenario significativo con datos de regla fija y criterio de fallo adversarial; cobertura de los UC de volatilidad High; veredicto Blocked declarado en vez de verde sin aserto; filas Tests con origen real |
+| Test Evaluation Summary | Pruebas | Umbrales de misión con evidencia y estado medido; ninguna cláusula de estado presente que envejezca sola; misión declarada satisfecha solo cuando lo está; recuentos medidos en la convocatoria que los publica |
+| Iteration Plan | Gestión | Instancia del proceso IARI de la fase sin nombrar trabajo que la fase no corre; cola humana tratada como riesgo y nunca como estimación; criterios de salida medibles; pronóstico desde el gasto medido real |
+| Risk List | Gestión | Escala IARI y magnitud por producto P×I; aceptación citada por CON-032; mitigaciones con etapa que el proceso ejecuta y artefacto que el proyecto produce; retiro de riesgo con evidencia que efectivamente lo retira |
+| Development Case | Baseline | Delta sobre la baseline IARI sin redefinir roster, propiedad ni catálogo; disparadores opcionales re-evaluados sobre hechos medidos veraces |
+| Change Request | Governance | Régimen `cr:*` vivo, un Issue por CR con su análisis de impacto; estado publicado coincidente con el tracker |
+| Pull requests | Fase e integración | Ningún PR fuera de la línea de integración de la iteración; ningún PR con defectos abiertos que se declare integrable |
 
-La revisión de esta lente no reabre alcance, objetivos ni decisiones ya tomadas por el stakeholder. El alcance está confirmado en las tres convocatorias anteriores y la orden recibida para esta pasada es corregir y cerrar los hallazgos abiertos; ninguna de mis comprobaciones toca lo confirmado.
+**Evidencia medida en esta convocatoria**
 
-```plantuml
-@startuml ReviewerLCO4_Scope
-title Alcance medido de la cuarta convocatoria - que se leyo y contra que
-skinparam shadowing false
-skinparam classAttributeIconSize 0
-skinparam packageStyle rectangle
+| Señal | Medición | Instrumento |
+|---|---|---|
+| Árbol de trazas | 47 raíces Business, 268 nodos, cero SUSPECT, cero UNKNOWN LABEL | `get_trace_chain(rootLevel=Business)` |
+| Tracker de cambios | 6 Issues: 5 abiertas (#6, #7, #8, #9, #10) y #2 cerrada con `cr:complete` | `scm_list_issues(state=all)` |
+| Build de `main` | run 48600980629, success, commit `a2a6fe3e`, completado 2026-12-10T17:12:54Z | `scm_get_build_status` |
+| PR #3 (COMP-002) y PR #4 (COMP-005) | ambos abiertos en CHANGES_REQUESTED, sin fusionar en `iteration/E1` | `scm_get_pull_request_review_state` |
+| PR #5 (cierre de iteration/E1) | abierto en CHANGES_REQUESTED | `scm_get_pull_request_review_state` |
+| Ejecución de prueba | 26 TC diseñados, 26 BLOCKED, 0 ejecutados, 0 fallidos | Test Case, § Resultados de ejecución |
+| Riesgos | R001..R005; ninguno tiene evidencia de retiro en esta fase | Risk List, § Risk Register |
 
-package "Artefactos juzgados" #DAE8FC {
-  class "Requisitos" as REQ {
-    Vision
-    Use-Case Model
-    Supplementary Specification
-  }
-  class "Diseno" as DES {
-    Software Architecture Document
-  }
-  class "Prueba" as TST {
-    Test Evaluation Summary
-  }
-  class "Gestion" as PM {
-    Iteration Plan
-    Risk List
-    Iteration Assessment
-  }
-  class "Entorno y cambio" as ENV {
-    Development Case
-    Change Request
-  }
-}
-
-package "Estado medido, no publicado" #D5E8D4 {
-  class "Arbol de trazas" as TREE {
-    raiz : Business
-    profundidad : 10
-    nodos : 107
-    SUSPECT : ninguno
-  }
-  class "SCM" as SCM {
-    tracker : 1 issue, cero abiertas
-    build : success en main
-    pull requests abiertos : ninguno
-  }
-}
-
-package "Fuera de este juicio" #EEEEEE {
-  class "Lo que no juzgo aqui" as OUT {
-    la sancion del hito : stakeholder
-    el veredicto de gestion : Management Reviewer
-    la consolidacion : Review Coordinator
-    el gasto medido : Iteration Assessment
-  }
-}
-
-REQ -[hidden]- DES
-DES -[hidden]- TST
-TST -[hidden]- PM
-PM -[hidden]- ENV
-
-note bottom of OUT
-  Esta lente aporta hallazgos y criterios;
-  no sustituye la sancion ni la consolidacion.
-end note
-@enduml
-```
+**Método de verificación de la trazabilidad.** Para cada artefacto que declara etiquetas se contrastó su tabla Traceability contra el árbol de trazas, arista a arista, y contra la consulta directa de enlaces de los elementos declarados que la tabla no publica. Cuatro elementos se consultaron por separado: INT-005 e INT-004 devuelven su `DependsOn` al componente que los ofrece; CLS-016 devuelve su `Implements` a código; CLS-009 no devuelve enlace alguno. Este último resultado es el que sostiene `Design Model#F2`.
 
 ### Business Reviewer lens
 <!-- review: Inception I4 -->
