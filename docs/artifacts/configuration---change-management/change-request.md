@@ -1,10 +1,10 @@
 ## Document Control
 | Campo | Valor |
 |---|---|
-| Fase | Inception |
-| Iteración | 4 (Ciclo 1) |
-| Estado | Activo |
-| Hito objetivo | End-of-Inception (LCO), cuarta convocatoria |
+| Fase | Elaboration |
+| Iteración | 1 (Ciclo 1) |
+| Estado | Activo — régimen cr:* vivo en Elaboration E1: cinco Peticiones de Cambio en la convocatoria (cuatro aprobadas con propietario, una en park sin aprobación a la espera del Architect); detalle en Decisions and Status |
+| Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
 | Propietario | Change Control Manager |
 | Idioma | Español (CON-033), identificadores y valores declarados no se traducen |
 ## Change Request Log
