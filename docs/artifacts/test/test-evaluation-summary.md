@@ -108,11 +108,9 @@ Veredicto de la misión de esta fase:
 - Insumo consumido corregido — volatilidad: UC-001 es el único caso de uso en Volatility: High en la columna única del Use-Case Model; este documento la cita como insumo, no la vuelve a declarar. R003 vive en el flujo A1 de ese CU y el ancla de prueba no cambia.
 - Insumo consumido corregido — AC-004 y BG-003: resultado de negocio posterior al proyecto. Ningún hito del proyecto se bloquea por su medición; la mide Miguel Torres (STK-002) con el equipo de Infraestructura, fuera del proyecto y fuera de cualquier iteración — este documento no la asigna a la iteración T1 de Transición ni a ninguna otra. La decisión del stakeholder queda registrada y ejecutada en la tabla de objetos exigibles.
 ## Defects and Incidents
-
-- Defectos: ninguno. El tracker SCM del repositorio no registra ninguna issue (consulta en estado all, sin filtro de etiquetas) — observación directa, no suposición. Los primeros defectos de producto se esperan en Elaboration, a partir de la PoC del flujo A1 de UC-001 (R003), y desde entonces el conteo de esta sección se alimenta del tracker — única fuente de verdad (CON-022).
-- Incidentes: ninguno registrado. La cola humana de validación contra los sistemas reales (CON-027) permanece como riesgo R005 — no como incidente; se registrará como incidente solo si el calendario la materializa.
-- El run 48379080922 de la CI terminó en success: la build es una señal de calidad recogida en Test Summary, no un incidente.
-
+- Defectos: ninguno. El tracker SCM del repositorio no registra ninguna issue (consulta en estado all, sin filtro de etiquetas, esta iteración) — observación directa, no suposición (CON-022). Los primeros defectos de producto se esperan en Elaboration, a partir de la PoC del flujo A1 de UC-001 (R003), y desde entonces el conteo de esta sección se alimenta del tracker — única fuente de verdad.
+- Incidentes: ninguno registrado. La cola humana de validación contra los sistemas reales (CON-027) permanece como riesgo R005 — no como incidente; se registrará como incidente solo si el calendario la materializa. La sanción REFUSED de la primera revisión del hito ya llevó su remedio declarado: esta segunda convocatoria es la materialización de «otra iteración» (CON-032) — proceso, no incidente.
+- El run 48380359101 de la CI terminó en success (commit 48267f79294c5880da48677f9e8038be45f71cde, 2026-12-09T18:59:30Z): la build es una señal de calidad recogida en Test Summary, no un incidente.
 ## Conclusions
 
 - Veredicto de la disciplina de pruebas para esta fase: el esbozo de Inception define un esfuerzo de prueba verificable — la misión de evaluación de proceso se satisface, los riesgos de prueba tienen dueño y estrategia, y la infraestructura declarada basta para las verificaciones previstas bajo el régimen de sistemas de sustitución de CON-027. El portal es viable desde la óptica de pruebas para continuar a Elaboration.
