@@ -571,7 +571,7 @@ end note
 ### Reviewer lens
 <!-- review: Elaboration I1 -->
 
-Total de la convocatoria: **0 Críticos · 11 Mayores · 5 Menores**. Cada entrada lleva el criterio con el que se juzgó y por qué alcanza ese nivel.
+Total de la convocatoria: **0 Críticos · 11 Mayores · 6 Menores = 17 hallazgos**. Cada entrada lleva el criterio con el que se juzgó y por qué alcanza ese nivel.
 
 **Matriz de cumplimiento — checklist por artefacto**
 
@@ -655,15 +655,16 @@ package "Development Case" #F8CECC {
 }
 
 package "Change Request" #D5E8D4 {
-  class "Reginen cr vivo, un Issue por CR" as J1 <<Pass>>
+  class "Regimen cr vivo, un Issue por CR" as J1 <<Pass>>
   class "Analisis de impacto por CR" as J2 <<Pass>>
   class "Estado publicado coincide con el tracker" as J3 <<Pass>>
 }
 
 note bottom of A6
-  28 Pass · 17 Fail sobre 45 items de checklist.
-  Fail concentrado donde el artefacto publica
-  un estado medido que la convocatoria no reproduce.
+  27 Pass · 18 Fail sobre 45 items de checklist.
+  Todo Fail cae donde el artefacto publica un estado
+  medido que la convocatoria no reproduce, o donde una
+  regla declarada no esta decidida.
 end note
 @enduml
 ```
@@ -677,21 +678,21 @@ skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam packageStyle rectangle
 
-class "Critico" as CRIT {
+class "Critico — 0" as CRIT {
   Solo el stakeholder desbloquea
   Rework: si
 }
-class "Mayor" as MAJ {
+class "Mayor — 11" as MAJ {
   Otro rol construye sobre el defecto
   o un criterio de salida falla
   Rework: si
 }
-class "Menor" as MIN {
+class "Menor — 6" as MIN {
   Contenido contenido en el artefacto
   Rework: no
 }
 
-package "Software Architecture Document — 2 Mayor · 1 Menor" #F8CECC {
+package "Software Architecture Document — 3 Mayor · 1 Menor" #F8CECC {
   class "F6 recuento de CR abiertas falso" as SAD6 <<Major>>
   class "F7 riesgos declarados retirados sin prueba" as SAD7 <<Major>>
   class "F8 grafo medido: 42/114 y tres SUSPECT inexistentes" as SAD8 <<Major>>
@@ -735,7 +736,7 @@ package "Test Case — 2 Menor" #FFF2CC {
   class "F2 recuento de defectos: seis frente a siete" as TC2 <<Minor>>
 }
 
-package "Vision · Change Request · Review Record — limpios" #D5E8D4 {
+package "Vision · Change Request — limpios" #D5E8D4 {
   class "Sin hallazgos nuevos de esta lente" as CLEAN <<Pass>>
 }
 
@@ -758,10 +759,10 @@ MIN --> TC1
 MIN --> TC2
 
 note bottom of MAJ
-  Total de la convocatoria: 0 Criticos · 11 Mayores · 5 Menores.
-  Once Mayores retienen la sancion LCA: cada uno es un estado
-  publicado que la medicion de la convocatoria no reproduce, o un
-  criterio de salida leido en MET sin la evidencia que lo sostiene.
+  Los once Mayores retienen la sancion LCA: cada uno es un estado
+  publicado que la medicion de la convocatoria no reproduce, un
+  criterio de salida leido en MET sin la evidencia que lo sostiene,
+  o una regla declarada sin decidir.
 end note
 @enduml
 ```
@@ -854,7 +855,7 @@ end note
 
 #### Software Architecture Document
 
-**Veredicto de esta lente: no aprobado.** 2 Mayores y 1 Menor. La arquitectura en sí es sólida —la partición por eje de cambio se sostiene, los ocho ADR están anclados en restricciones declaradas y la tabla Traceability casa arista a arista con el grafo— y los tres defectos caen en las secciones que publican estado, no en las que publican diseño.
+**Veredicto de esta lente: no aprobado.** 3 Mayores y 1 Menor. La arquitectura en sí es sólida —la partición por eje de cambio se sostiene, los ocho ADR están anclados en restricciones declaradas y la tabla Traceability casa arista a arista con el grafo— y los tres defectos caen en las secciones que publican estado, no en las que publican diseño.
 
 **SAD#F6 — `consumed-defect`, Mayor.** La tabla de preparación del hito da «Pass» a la estabilidad de la visión sobre «cero Peticiones de Cambio abiertas en el tracker», y el tracker registra cinco abiertas. El Management Reviewer y el Review Coordinator leen el criterio contra un ledger que el artefacto declara vacío, mientras el Change Request de la misma puerta publica las cinco. Remediación: publicar el estado medido y defender el Pass por la razón que lo sostiene —ninguna CR toca el alcance declarado—, nunca por un cero inexistente.
 
@@ -928,7 +929,7 @@ end note
 
 #### Vision
 
-**Veredicto de esta lente: aprobado.** Sin hallazgos nuevos. El artefacto está en fase Inception y no cambió en esta iteración; las dos entradas históricas de esta lente y de la lente de gestión están cerradas, y la columna de volatilidad ya no se reproduce en él. No se le exige nada en Elaboration: su contenido alimenta el criterio «la visión del producto es estable», que esta lente juzga en el SAD y no aquí.
+**Veredicto de esta lente: aprobado.** Sin hallazgos nuevos. El artefacto está en fase Inception y no cambió en esta iteración; sus dos entradas históricas están cerradas y la columna de volatilidad ya no se reproduce en él. No se le exige nada en Elaboration: su contenido alimenta el criterio «la visión del producto es estable», que esta lente juzga en el SAD y no aquí.
 
 ### Business Reviewer lens
 <!-- review: Inception I4 -->
