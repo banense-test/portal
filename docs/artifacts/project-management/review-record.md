@@ -1741,3 +1741,101 @@ end note
 
 ### Management Reviewer lens
 <!-- review: Inception I3 -->
+
+**Veredicto: No-Go.** Seis de los ocho criterios de salida se cumplen; LCO-2 y LCO-8 no. La línea base no está libre de Mayores y la fase no avanza a Elaboration.
+
+Stakeholder confirmation: CONFIRMED
+
+Stakeholder sanction: REFUSED
+
+Stakeholder acceptance: Yes — el stakeholder acepta el alcance y los objetivos del proyecto tal como están declarados (13 requisitos funcionales, 3 no funcionales, 5 criterios de aceptación, 3 objetivos de negocio y las once exclusiones), y responde No a la pregunta de sanción sabiendo el veredicto y los dos defectos Mayores abiertos. Sin observaciones adicionales para el equipo.
+
+**Qué mueve el veredicto.** Dos Mayores y ningún Crítico. La puerta no escala al stakeholder por ambigüedad ni por contradicción: los dos defectos son correcciones de una línea en artefactos cuyo contenido es correcto, y ninguno depende de una decisión suya. La sanción se deniega por el estado de la línea base, no por el estado del proyecto: el alcance está confirmado por tercera vez, el plan es ejecutable, la arquitectura es factible, los riesgos están puntuados y aceptados, y el gobierno del cambio funciona.
+
+```plantuml
+@startuml MRLCO3_HealthScorecard
+title Scorecard de salud del proyecto - cuatro ejes, puerta LCO Inception It-3
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "VERDE - Alcance" #D5E8D4 {
+  class "Eje de alcance" as SCOPE {
+    estado : VERDE
+    13 FR refinan a UC-001..UC-012 ; 12 UC sin huerfano
+    11 exclusiones publicadas ; ningun elemento no declarado
+    cero defectos de alcance en las tres convocatorias
+    alcance y objetivos confirmados por el stakeholder
+  }
+}
+
+package "AMARILLO - Calendario" #FFF2CC {
+  class "Eje de calendario" as SCHED {
+    estado : AMARILLO
+    9 iteraciones 3+2+3+1 y 4 puertas humanas
+    sin fecha de arranque ni duracion por tramo (CON-023)
+    tercera convocatoria LCO : contingencia declarada de R005
+    desvio de alcance : ninguno
+  }
+}
+
+package "SIN MEDICION - Coste" #EEEEEE {
+  class "Eje de coste" as COST {
+    estado : SIN MEDICION
+    CON-023 : sin presupuesto ni tope declarado
+    ninguna fase cerrada ; ningun gasto por fase medido
+    tokens y tiempo transcurrido, los dos relojes aparte
+    nada que recortar para caber en una estimacion
+  }
+}
+
+package "ROJO - Calidad" #F8CECC {
+  class "Eje de calidad" as QUAL {
+    estado : ROJO
+    LCO-2 NO MET : NFR-002 sin arista en el grafo
+    LCO-8 NO MET : 2 Mayores abiertos en 2 artefactos
+    cero Criticos : la puerta no escala, se deniega
+    LCO-1 LCO-3 LCO-4 LCO-5 LCO-6 LCO-7 en MET
+  }
+}
+
+package "Riesgos - tratamiento por estructura, no por tendencia" #DAE8FC {
+  class "Retiro de riesgos" as RISK {
+    R001 9 Significativa aceptada CON-032
+    R002 6 Moderada aceptada CON-032
+    R003 8 Moderada evitar, etapa nombrada
+    R004 6 Moderada transferida a STK-001
+    R005 12 Significativa aceptada CON-032
+    ninguna banda mejora : sin producto que retire causa
+  }
+}
+
+SCOPE -[hidden]- SCHED
+SCHED -[hidden]- COST
+COST -[hidden]- QUAL
+
+note bottom of QUAL
+  Un proyecto verde en tres ejes y rojo en uno no es un proyecto
+  verde. El eje rojo es el que impide la sancion, y es el mas
+  barato de cerrar: dos correcciones de una linea en artefactos
+  ya correctos, ninguna de alcance, calendario ni presupuesto.
+end note
+note bottom of RISK
+  En Inception ningun riesgo mejora de banda porque no hay
+  producto ni prototipo que retire su causa: el juicio del hito
+  es sobre la estructura del tratamiento, y los cinco la tienen
+  - mitigacion con etapa nombrada o transferencia con propietario.
+end note
+@enduml
+```
+
+| Eje | Estado | Sustento |
+|---|---|---|
+| Alcance | VERDE | Trece requisitos declarados y doce casos de uso sin huérfano en ningún sentido; once exclusiones publicadas y respetadas; ningún elemento no declarado; alcance y objetivos confirmados por el stakeholder en las tres convocatorias |
+| Calendario | AMARILLO | Nueve iteraciones y cuatro puertas humanas sin fecha de arranque ni duración por tramo (CON-023); la tercera iteración de Inception es la contingencia declarada de R005 materializada, no un desvío de alcance |
+| Coste | SIN MEDICIÓN | CON-023 no declara presupuesto ni tope y el equipo no ha fijado ninguno; ninguna fase ha cerrado, de modo que no hay gasto medido que pronosticar; no hay caja contra la que desviarse y no se ha recortado alcance para caber en una estimación |
+| Calidad | ROJO | LCO-2 y LCO-8 en NO MET por dos Mayores abiertos; ningún defecto de calidad es de alcance, calendario o coste |
+
+**Ruta de salida.** Cuarta convocatoria de la puerta LCO sobre los artefactos corregidos, tras las acciones de `Resolutions and Actions`. El remedio para un hito que se retrasa es otra iteración, declarado por CON-032 y consistente con la contingencia de R005; el alcance declarado no se recorta ni se aplaza para acortar la fase, y no se añade una fecha ni un presupuesto que el proyecto no tiene declarados. Si la cuarta convocatoria encuentra LCO-2 y LCO-8 en MET, la fase de Inception se sanciona y Elaboration queda habilitada.
+
+**Alcance de este juicio.** El veredicto se pronuncia sobre los once artefactos persistidos y sobre el grafo de trazas del proyecto en esta convocatoria. No se pronuncia sobre la Iteration Assessment, que se escribe después de esta revisión. El Iteration Assessment, el Review Coordinator y el Project Manager registran el cierre de la iteración y el gasto medido; esta lente registra la puerta.
