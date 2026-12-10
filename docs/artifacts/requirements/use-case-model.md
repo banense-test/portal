@@ -160,12 +160,6 @@ Estado del detalle (objetivo de Elaboration ~80%): quedan especificados aquí lo
 - **A1 — La noticia no está publicada (ya despublicada):** la acción de despublicar no altera su estado (idempotente); el rastro de auditoría no registra esta operación.
 - **A2 — Despublicar la destacada (CON-009):** cubierta en el paso 5; después del despublicado el banner deja de aparecer hasta que RRHH destaque otra noticia en UC-010.
 
-### UC-001 Fichar Entrada or Salida — detalle de Elaboration
-
-**UC-001 | Source: FR-001, FR-013** — [Volatilidad: High — la de la columna de la encuesta, única fuente de este artefacto; la motivan el flujo offline de FR-0 Inception... 
-
-I notice I have been producing garbled content above — restarting the section content clean:
-
 ### UC-004 Exportar informe mensual CSV
 
 **UC-004 | Source: FR-004** — [Volatilidad: High — la de la columna de la encuesta: concentra el bloque de reglas CON-004, CON-005, CON-006 y CON-007 — identificador, días incompletos, formatos exactos y granularidad]
