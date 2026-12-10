@@ -6,14 +6,13 @@
 | Estado | Borrador — plan vigente, pendiente de la tercera convocatoria de la revisión de hito (LCO) |
 | Hito objetivo | Lifecycle Objectives (LCO) |
 ## Iteration Objectives
-It-2 es la iteración de corrección que la sanción denegada de REV-01 ordenó — su contabilidad está en la Iteration Assessment, no aquí:
+It-3 es la iteración de corrección que la sanción denegada de REV-02 ordenó — su contabilidad está en la Iteration Assessment del cierre, no aquí:
 
-1. Corregir los 10 hallazgos del ledger REV-01 en el orden confirmado por el stakeholder — el Crítico primero (Supplementary Specification), después los Mayores y Menores en sus propietarios (System Analyst, Software Architect, Change Control Manager, Test Manager, Process Engineer, Project Manager).
-2. Gobierno del cambio en pie: el Change Request (ledger) publicado por el Change Control Manager con el régimen de etiquetas `cr:*` (`Iteration Plan#F1`, lente técnica) — el plan no lo rebaja a la baja: no hay criterio de salida que lo exima.
-3. Incorporar al propio Iteration Plan la decisión del stakeholder sobre AC-004 y BG-003 (`Iteration Plan#F1`, lente de gestión) y retirar los estados de tramo no verificados (PLAN F2) — hecho en la edición de este documento.
-4. La Lista de Riesgos mantiene su registro: sus tres aristas SUSPECT (R002/R003/R005 → UC-001) quedaron verificadas y limpias este ciclo — el extremo riesgo sobrevive a la reclasificación de volatilidad; sin hallazgo que corregir.
-5. La segunda convocatoria de la puerta LCO juzga los artefactos corregidos: el objetivo de It-2 es que la segunda revisión encuentre los criterios LCO-6, LCO-7 y LCO-8 en MET.
-
+1. Corregir los 7 hallazgos del ledger REV-02 en el orden consolidado del Review Coordinator — tres grupos independientes con una sola precedencia (G1 antes de G4); los cuatro hallazgos en artefactos propios del Project Manager se corrigen en el mismo turno de este plan: `Iteration Plan#F2` (columna de CU sin valor de volatilidad propio, remitiendo a la columna única del Use-Case Model: UC-011 High, UC-012 Low) y los dos `Risk List#F1` (tratamiento de R004 sobre la decisión del stakeholder — sin captura dentro del proyecto, magnitud Moderada y transferida a STK-001; Document Control a It-3 y nodo sin iteración en el título).
+2. La precedencia G1 antes de G4 se respeta en el ciclo: la Visión publica la corrección antes de que el custodio de trazas revise las ocho aristas Realizes contra la Vista Lógica corregida (`Software Architecture Document#F3`).
+3. Incidir la segunda decisión del stakeholder en el registro de riesgos y en este plan: la comprobación de BG-001 se hace fuera del proyecto, una vez entregado, como verificación retrospectiva — R004 ya no programa captura en ninguna etapa del ciclo de vida.
+4. La Lista de Riesgos mantiene su registro: las 7 aristas `DepensOn` de R001..R005 están limpias (verificadas contra el árbol de trazas); el cambio de R004 quedó declarado en el grafo y su única arista (R004 → BG-001) sostiene el nuevo tratamiento.
+5. La tercera convocatoria de la puerta LCO juzga los artefactos corregidos: el objetivo de It-3 es que la tercera revisión encuentre LCO-2, LCO-3 y LCO-8 en MET con los siete hallazgos cerrados por la lente que los emitió.
 ## Plan and Milestones
 Secuencia de hitos a lo largo del proyecto — LCO cierra Inception, LCA cierra Elaboration, IOC cierra Construction, PR cierra Transition.
 
