@@ -1447,52 +1447,67 @@ end note
 **Condición de re-disparo, registrada para que no se pierda.** Esta lente vuelve a tener trabajo si una Petición de Cambio o una expansión de alcance introduce rediseño de proceso, exige validación de vocabulario de dominio, o deja una decisión de negocio sin resolver que hoy llega resuelta. En ese momento el veredicto §4 deja de sostenerse, Business Modeling pasa a activa y su ausencia se convierte en el defecto principal, con la exigencia del modelo de negocio completo —casos de uso de negocio, realizaciones con trabajadores y entidades, y anotaciones de automatización—. Mientras el ledger no registre tal CR, la condición no se cumple.
 
 ### Management Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-<!-- review: Inception I2 -->
+[EXIT] S3 complete: records emitted=0, LCO verdict=No-Go.
 
-#### Cierres de esta lente en REV-02
+**Los dos hallazgos de esta lente, cerrados en el ledger.** Ambos se verificaron contra la sección corregida del artefacto y, donde el hallazgo lo pedía, contra el grafo de trazas — no contra la afirmación de cierre del propietario.
 
-Los dos hallazgos de gestión de la primera convocatoria están cerrados, verificados en el artefacto corregido y no en la declaración de su autor.
-
-| Hallazgo | Severidad previa | Qué lo cierra | Evidencia en el artefacto corregido |
-|---|---|---|---|
-| `Iteration Plan#F1` (gestión) | Mayor | La fila AC-004 declara que no es compuerta de ningún hito: resultado de negocio posterior, medido por STK-002 con Infraestructura fuera del proyecto; BG-003 comparte ese destino y la nota del Gantt lo repite | «no es compuerta de ningún hito del proyecto: resultado de negocio posterior al proyecto, medido por STK-002 (Miguel Torres) con el equipo de Infraestructura, fuera del proyecto; el hito PR se cierra sin esperar la ventana de 3 meses» |
-| `Iteration Plan#F2` | Menor | La tabla de tramos no declara estado de terminación de ningún tramo y remite al Document Control de cada artefacto y al Review Record, dueños de ese estado; la columna «Estado» y la afirmación «listo (comprobado en S1)» desaparecieron | «Estado de los tramos: la puerta juzga el artefacto, no el tramo — el estado verificable de cada artefacto es el que registran su Document Control y el Review Record REV-02 … esta tabla no declara ninguno» |
-
-#### Acciones abiertas que esta convocatoria deja
-
-| Acción | Propietario | Severidad | Cierra cuando |
-|---|---|---|---|
-| Retirar el marcador `[ASSUMPTION]` de la línea base de BG-001 y escribir la decisión del stakeholder: medición fuera del proyecto, una vez entregado, retrospectiva | System Analyst | Mayor | La Vision no afirma ningún punto de captura dentro del proyecto |
-| Reescribir el tratamiento de R004 sobre esa decisión; retirar la planificación de Transición y al Project Manager como ejecutor; recalcular magnitud y propietario | Project Manager | Mayor | El registro no programa captura dentro del proyecto y R004 deja de figurar como riesgo moderado propio del equipo |
-| Revisar las ocho aristas `Realizes` SUSPECT contra la Vista Lógica corregida y declararlas limpias | System Analyst (custodio de trazas) | Mayor | El árbol no marca SUSPECT en ninguna arista de realización — `Software Architecture Document#F3` |
-| Sustituir «único CU en Volatility: High» por los cuatro reales y corregir los insumos de prueba de Elaboration | Test Manager | Mayor | Las menciones coinciden con la columna del Use-Case Model — `Test Evaluation Summary#F3` |
-| Actualizar el Document Control del registro de riesgos y el rótulo del nodo del diagrama | Project Manager | Menor | `Risk List#F1` (lente técnica) cerrado |
-
-**Precedencia.** Los dos hallazgos de esta lente se cierran juntos y contra la misma decisión: el Vision deja de marcar el supuesto y la Lista de Riesgos deja de programar la captura. No dependen de los otros dos Mayores, ni éstos de ellos. El Menor del registro de riesgos pertenece a la lente técnica y se corrige en el turno de su propietario.
-
-**Lo que esta puerta verifica y sostiene — sin hallazgo de esta lente.**
-
-**Change Request.** El ledger existe, su registro de decisiones declara que no hay Peticiones de Cambio abiertas hacia un artefacto, y remite al Issue del tracker como estado vivo bajo el régimen `cr:*` que el plan exige en su criterio de salida 6. Con él, LCO-7 pasa a MET.
-
-**Iteration Plan, además de los dos cierres.** Ocho iteraciones y cuatro puertas sin fecha de arranque ni duración inventada por tramo; las puertas humanas figuran como sucesos de cola medida y no como estimación (R005, CON-023); no se recorta ni se aplaza alcance declarado en ningún criterio de salida.
-
-**Risk List, además del defecto de R004.** Cinco riesgos con probabilidad e impacto en la escala del Development Case y magnitud igual a la banda de su producto, sin escala propia; R001, R002 y R005 anclados en la concesión previa de la patrocinadora citando su párrafo; R003 evita nombrando la etapa que elimina su causa —la PoC del flujo A1 sobre Chrome y Edge reales con red real cortada— y R004 transfiere al propietario correcto. Ninguna mitigación ni contingencia recorta o aplaza alcance declarado. Las aristas `DependsOn` de R001..R005 hacia UC-001, UC-004, UC-011, BG-001 y BG-003 están en el árbol y limpias.
-
-**Development Case.** Conformidad con la línea base verificada por esta lente: la disciplina de Business Modeling figura inactiva con su veredicto fundado, la de Discovery no aplica por regla del proyecto, la propiedad primaria de los artefactos CORE está intacta y no se lista ningún artefacto fuera del universo CORE más opcionales.
-
-**Iteration Assessment.** No evaluada por diseño: el Project Manager la escribe en el punto de evaluación posterior a esta revisión y no podría describir la iteración que se revisa. Su ausencia no es hallazgo ni condición de la puerta.
-
-#### Decisiones del stakeholder en esta revisión
-
-| Pregunta | Respuesta registrada | Efecto |
+| Hallazgo | Verificación que sostiene el cierre | Evidencia |
 |---|---|---|
-| ¿Sigue aceptando el alcance y los objetivos declarados? | Sí | `Stakeholder confirmation: CONFIRMED` — LCO-1 se mantiene en MET; la frontera del alcance sigue acordada |
-| ¿Sanciona avanzar más allá del hito LCO? | No | `Stakeholder sanction: REFUSED` — la fase no avanza; el remedio es otra iteración de Inception, contingencia declarada de R005 |
-| ¿Dónde se captura la línea base que BG-001 mide? | Las mediciones se harán fuera de este proyecto, una vez entregado, como verificación retrospectiva | Retira el supuesto del Vision y obliga a reescribir el tratamiento de R004 — los dos hallazgos nuevos de esta lente |
+| `Vision#F1` (gestión, Mayor) | El marcador `[ASSUMPTION]` desapareció y la decisión del stakeholder está escrita en dos secciones del artefacto; la frase «se mide al arrancar el proyecto» no figura en ninguna línea, y ninguna otra línea sitúa la captura dentro del proyecto | Problem Statement y Assumptions and Dependencies abren con la medición fuera del proyecto, una vez entregado, como verificación retrospectiva; BG-001 sigue declarado |
+| `Risk List#F1` (gestión, Mayor) | El tratamiento de R004 se reescribió sobre la decisión; la puntuación se recalculó y el propietario se transfirió; no queda la planificación de Transición ni el Project Manager como ejecutor, ni un segundo punto de captura | Risk Mitigation and Contingency, R004: «Ninguna dentro del proyecto»; Risk Register: R004 transferida a STK-001, P3×I2=6 |
 
-**Stakeholder acceptance:** el stakeholder confirmó el alcance y los objetivos declarados en esta revisión; su respuesta es la aceptación registrada.
+**Los siete hallazgos heredados de la convocatoria anterior, reconciliados.** Se verificaron en el artefacto, no en el registro de cierre: los cinco de la lente técnica y los dos de esta lente están corregidos y cerrados por la lente que los emitió.
+
+```plantuml
+@startuml MRLCO3_ClosureOrder
+title Cierre de los siete hallazgos heredados y verificacion de esta lente - orden consolidado de REV-02
+skinparam shadowing false
+skinparam activityDiamondBackgroundColor #FFF2CC
+
+|#MediumSpringGreen|System Analyst|
+start
+:Cerrar Vision F1 tecnica y Vision F1 de gestion en el mismo turno (G1);
+|#LightBlue|Project Manager|
+:Cerrar Iteration Plan F2, Risk List F1 de gestion y Risk List F1 tecnica (G2);
+|#LightGreen|Test Manager|
+:Cerrar Test Evaluation Summary F3 (G3);
+|#MediumSpringGreen|System Analyst|
+:Cerrar Software Architecture Document F3 contra la Vista Logica corregida (G4, tras G1);
+|#LightYellow|Management Reviewer|
+:Verificar los siete contra la seccion del artefacto, no contra el registro de cierre;
+note right
+  La precedencia G1 antes de G4 existe porque el custodio de trazas
+  cuenta sobre la columna de volatilidad que la Vision cita: revisar
+  las aristas antes de esa correccion habria sellado una cobertura
+  medida contra un valor viejo.
+end note
+if (los siete estan corregidos?) then (si)
+  :Resolver los dos hallazgos de esta lente en el ledger;
+  :Adjudicar los ocho criterios de salida del hito;
+else (no)
+  :Re-registrar el defecto bajo su findingKey, sin duplicarlo;
+  note right
+    La verificacion fue contra la seccion corregida y contra el grafo,
+    no contra la afirmacion del propietario.
+  end note
+endif
+stop
+
+@enduml
+```
+
+**Acciones que esta lente ordena para la siguiente pasada.** Ninguna sobre artefactos propios: esta lente no deja defecto abierto. Las dos condiciones de la puerta tienen propietario y no dependen de una decisión del stakeholder.
+
+| Orden | Acción | Propietario | Cierra |
+|---|---|---|---|
+| 1 | Publicar en la tabla Traceability del SAD la arista que falta para NFR-002, con NFR-002 en `Traces From` del componente que la soporta y `Derives` como tipo de enlace, y registrarla en el grafo para que el árbol la imprima | System Analyst (custodio de trazas) | `Software Architecture Document#F4` — LCO-2 |
+| 2 | Reescribir el párrafo de señales SCM del Test Evaluation Summary sobre el estado medido: el tracker contiene la Issue #2 cerrada con `cr:complete` y ninguna abierta, y la build vigente es la del run 48513561171 sobre el commit `9b0d4c9f`; retirar los dos números de run superados | Test Manager | `Test Evaluation Summary#F4` — LCO-8 |
+| 3 | Llevar la prosa de Architectural Representation al estado vigente, sin fechar la versión del documento en la prosa | Software Architect | `Software Architecture Document#F5` (Menor) |
+| 4 | Convocar la cuarta convocatoria de la puerta LCO sobre los artefactos corregidos | Review Coordinator | Cierre de la fase |
+
+**Lo que esta lente no ordena y no puede ordenar.** No ordena reabrir el alcance ni los objetivos: el stakeholder los confirmó en esta convocatoria, como en las dos anteriores. No ordena corregir el Iteration Plan por no nombrar los hallazgos de esta iteración — llegan al plan en el punto de evaluación posterior, por diseño del proceso. No ordena producir el Iteration Assessment, que se escribe después de esta revisión. No ordena ningún trabajo para Keycloak ni para Active Directory, que están fuera de este proyecto. No fija fecha, duración ni presupuesto para la siguiente pasada.
 
 ### Review Coordinator lens
 <!-- review: Inception I2 -->
