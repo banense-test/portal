@@ -316,65 +316,19 @@ Escala declarada: 200 empleados en 3 oficinas, pico esperado en los cambios de j
 ## Quality
 | Atributo | Táctica arquitectónica en este esbozo | Refinamiento |
 |---|---|---|
-| Disponibilidad (NFR-002) | L-V 7:00-19:00, tolerancia a fallos dentro de la red: topología de 2 nodos gestionados + identidad operada, operación y parcheo de Infraestructura (CON-003, CON-028), backups confirmados (CON-031); no 24/7 | análisis de fallos y de concurrencia en la Vista de Proceso de Elaboration |
-| Auditabilidad (NFR-003) | COMP-006 único punto de escritura del rastro, en la misma transacción de la operación | detalle de tablas en Design Model / Data View |
-| Seguridad | autenticación OIDC delegada en Keycloak (CON-020); dos niveles por grupos de AD evaluados en servidor (CON-026); credenciales solo en configuración (CON-027); exposición solo intranet (CON-024) | contratos API detallados en Elaboration |
+| Disponibilidad (NFR-002) | L-V 7:00-19:00, tolerancia a fallos dentro de la red: topología de 2 nodos gestionados (ADR-005) + identidad operada por STK-003, operación y parcheo de Infraestructura (CON-003, CON-028), backups confirmados (CON-031); no 24/7 | análisis de fallos y de concurrencia en la Vista de Proceso de Elaboration |
+| Auditabilidad (NFR-003) | COMP-006 único punto de escritura del rastro, en la misma transacción de la operación; alcance = lista cerrada del stakeholder (publicar, editar, despublicar, cambio de categoría, corrección/inserto de fichaje; destacar NO se audita) | detalle de tablas en Design Model / Data View |
+| Seguridad | autenticación OIDC delegada en Keycloak (CON-020); dos niveles por grupos de AD evaluados en servidor (CON-026); credenciales solo en configuración (CON-027); superficie AD de solo lectura tras la interfaz de COMP-005; exposición solo intranet (CON-024) | contratos API detallados en Elaboration |
 | Usabilidad | la capa visual la fija el diseño a medida obligatorio (CON-030) — la arquitectura lo preserva sin decisiones de UI | implementación fiel en Construction |
 | Soportabilidad | parche flotante de PostgreSQL 18 (CON-019); pruebas contra sustitutos (CON-027); lectura directa de auditoría sin herramientas nuevas (NFR-003) | operación por Infraestructura (CON-028) |
 
-### Anexo del plan de pruebas de concepto (PoC) — Inception
+| Escala | Objetivo | Táctica |
+|---|---|---|
+| Carga de página (NFR-001) | < 3 s medido como lo vive el empleado, incluido el script de la página de fichaje | Razor server-side con script mínimo por página (CON-018): payload mínimo; PostgreSQL y el portal en nodos separados sin sobrecarga entre ellos |
+| Respuesta del fichaje (NFR-001) | < 1 s | registro con idempotencia como operación de respuesta crítica en COMP-002; sin trabajos programados en el runtime |
+| Búsqueda en directorio (AC-003) | < 10 s | lectura LDAP indexada por nombre, departamento u oficina; verificación empírica en Elaboration |
 
-El artefacto Architectural Proof-of-Concept no se produce en Inception: su disparador es de Elaboration y se re-evalúa cada iteración (re-consultado en It-2: `fired=false`; se emite [OMITTED]). Este anexo fija ya el alcance y el criterio de éxito de cada PoC candidato para que Elaboration ejecute o declare OMITTED de forma fundada:
-
-```plantuml
-@startuml Portal_SAD_PoC_Plan_IT2
-title Plan de PoC — alcance, criterio de éxito y secuencia por riesgo (Inception IT-2)
-skinparam shadowing false
-left to right direction
-
-rect #E8F6F3 {
-  card "PoC-1 · R003 (primera prioridad)" as POC1 {
-    card "Flujo A1 de UC-001 en navegadores reales:\nChrome y Edge con la red cortada" as P1A
-    card "Script de página: localStorage +\nidempotencia + reintento ≤5 min (FR-013)\nServidor: acepta marca del cliente,\nrechaza duplicado" as P1B
-    card "Criterio = AC-005: el fichaje con la red caída\nhasta 5 min no se pierde, registra la hora exacta\nde la pulsación y sin duplicados — demostrado\nen Chrome Y en Edge" as P1C
-  }
-}
-
-rect #FEF9E7 {
-  card "PoC-2 · R001 (comparte sustitutos)" as POC2 {
-    card "Lectura del directorio de prueba (CON-027)\nen la interfaz de COMP-005, consumida por COMP-004" as P2A
-    card "Entradas con puesto o extensión vacíos,\nde las tres oficinas" as P2B
-    card "Criterio: directorio muestra huecos en blanco\nsin valor inventado (CON-011, CON-013), búsqueda\noperativa bajo 10 s (AC-003), fila de exportación\nconforme a CON-006 con EmployeeId = sAMAccountName\n(CON-004)" as P2C
-  }
-}
-
-card "R002 — adopción: mitigación de personas\n(campaña de STK-001). Sin PoC." as R2 #F4ECF7
-card "R004 — línea base BG-001: medición transferida\na STK-001. Sin PoC." as R4 #F4ECF7
-card "R005 — cola humana de validación: riesgo de\nproceso aceptado (CON-032); remedio otra iteración.\nSin PoC." as R5 #F4ECF7
-
-POC1 -[hidden]-> POC2
-POC2 -[hidden]-> R2
-
-note bottom of POC2
-  Secuencia: PoC-1 precede a PoC-2 — el fichaje es el UC ancla
-  y protege el único dato que el portal no puede perder.
-  Ambos comparten los sustitutos declarados (CON-027) y no
-  despliegan Keycloak ni AD reales (los reales los valida
-  Infraestructura con RRHH, trabajo fuera del plan del equipo).
-end note
-@enduml
-```
-
-| Riesgo (Risk List) | ¿PoC en Elaboration? | Alcance | Criterio de éxito (medible) | Disparador |
-|---|---|---|---|---|
-| R003 — mecanismo de reintento del fichaje sin ensayo real | Sí — primera prioridad | Flujo A1 de UC-001 en los navegadores objetivo reales (Chrome y Edge actuales, CON-025) con la red realmente cortada: script de página con localStorage, clave de idempotencia y reintento del POST hasta 5 min; servidor que acepta la marca de tiempo del cliente y rechaza el duplicado (FR-013) | AC-005: el fichaje hecho con la red caída hasta 5 minutos no se pierde, se registra con la hora exacta de la pulsación y sin duplicados — demostrado en Chrome y en Edge | Riesgo del equipo con estrategia Evitar (dueño Test Designer / Test Manager); el Risk List ya nombra la PoC arquitectónica como primer banco de ensayo si su trigger salta |
-| R001 — atributos LDAP (puesto, extensión) inconsistentes en las 3 oficinas | Sí | Lectura del directorio de prueba CON-027 a través de la interfaz de COMP-005, consumida por COMP-004, con entradas con puesto o extensión vacíos y entradas de las tres oficinas; pantalla del directorio y fila de exportación construidas sobre lo obtenido | El directorio muestra huecos en blanco, sin valor inventado (CON-011, CON-013), la búsqueda sigue operando bajo 10 s (AC-003) y la columna WorkerCategory se exporta conforme CON-006 con EmployeeId = sAMAccountName (CON-004) | R001 es propio del Software Architect; el Risk List ya fija la PoC como candidato natural en cuanto el disparador §5.2 salte (re-evaluación por iteración) |
-| R002 — adopción del fichaje digital | No | Dominio de personas y comunicación: la mitigación es la campaña de STK-001, no un comportamiento técnico | No aplica — sin comportamiento técnico que validar empíricamente | — |
-| R004 — línea base de BG-001 sin dueño de medición | No | Medición operativa transferida a STK-001 por la Risk List; sin riesgo técnico subyacente | No aplica | — |
-| R005 — cola humana de validación y revisión de hito | No | De calendario del proceso, aceptada por CON-032; el remedio declarado es otra iteración | No aplica | — |
-
-Presupuesto y secuencia: el PoC de R003 precede al de R001 — el fichaje es el UC ancla y su flujo A1 protege el único dato que el portal no puede perder; ambos comparten los sustitutos declarados por CON-027 y no despliegan Keycloak ni AD reales (los reales los valida Infraestructura con RRHH antes del cierre de Elaboration, trabajo fuera del plan del equipo).
-
+Escala declarada: 200 empleados en 3 oficinas, pico esperado en los cambios de jornada. Sin objetivos de throughput declarados, no se fabrican otros: ningún objetivo más allá de los tres arriba. La verificación empírica corresponde a la cobertura de Test de Elaboration.
 ## Traceability
 | Elemento | Traces From | Link Type | Traces To |
 |---|---|---|---|
