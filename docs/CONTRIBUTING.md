@@ -65,6 +65,10 @@ Only what a declared source establishes:
 
 - Language of project artifacts: Spanish prose; identifiers and technically declared values are NOT translated — CSV export columns (EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected), sAMAccountName, localStorage, product names (.NET 10, Keycloak, PostgreSQL) and the four worker category values (Full-time, Part-time, Contractor, Intern) [CON-033].
 - Version floors: backend .NET 10 [CON-016]; PostgreSQL 18 — the latest stable major at project start: the major is fixed, the patch floats [CON-019]. Browsers: current Chrome and Edge [CON-025]. The rest comes with the architecture in Elaboration — a convention enters here only with its declared source.
+- Implementation layout: one deployable host `src/Portal` (Razor Pages pages plus the clock page script) and one library per subsystem — Portal.Jornada (COMP-002), Portal.Noticias (COMP-003), Portal.Directorio (COMP-004, read-only), Portal.Categorias (COMP-007), Portal.Identidad (COMP-005), Portal.Auditoria (COMP-006) — plus `tests/Portal.Tests` holding the OIDC and LDAP substitutes [Implementation View of the Software Architecture Document].
+- Interface-only coupling: no class-to-class reference crosses subsystem library boundaries; dependencies cross only by interface (portal REST, authenticated identity context, audit trail entry, directory LDAP read) — interfaces numbered INT-001..INT-007 by the Designer [Logical View of the Software Architecture Document].
+- Time handling: Europe/Madrid → UTC conversion happens at the REST boundary of each subsystem library; neither the presentation layer nor the database converts [ADR-008 of the Software Architecture Document, applying CON-015].
+- Audit trail: the audit entry is written inside the same transaction as the business operation, never after it [ADR-003 of the Software Architecture Document, applying NFR-003].
 
 ### What a review checks
 
