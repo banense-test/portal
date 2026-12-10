@@ -145,14 +145,14 @@ participant "ACL-001/ACL-002\nHomeView / ClockingWidgetController" as W
 participant "ACL-003\nClockPageScript" as SCR
 participant "INT-005 «API de Jornada»\nCLS-001 FichajesApiController" as API
 participant "CLS-002 FichajeService —\nInformation Expert del régimen del par" as SVC
-participant "INT-001 «Contexto de identidad»\n(COMP-005, CON-020/CON-06)" as ID
+participant "INT-001 «Contexto de identidad»\n(COMP-005, CON-020/CON-026)" as ID
 participant "CLS-006\nRepositorioFichajes" as REP
 participant "CLS-019 ClockingRecord" as ENT
 database "PostgreSQL 18 — TBL-001" as PG
 
 == Flujo principal — red corporativa operativa ==
 EMP -> W : pulsa el botón único del widget (FR-001, CON-030)
-W -> SCR : onClick de the acción activa
+W -> SCR : onClick de la acción activa
 SCR -> SCR : marcaCliente = hora exacta de la pulsación;\nnueva clave de idempotencia (FR-013)
 SCR -> API : POST /api/clockings { marcaCliente, claveIdempotencia } (CON-018)
 activate API
@@ -174,7 +174,6 @@ else clave nueva
   REP -> PG : INSERT
   SVC --> API : Confirmación { extremo, hora mostrada en Europe/Madrid }
 end
-destando SVC
 deactivate SVC
 API --> SCR : 200 { confirmación } — NFR-001 < 1 s
 deactivate API
@@ -190,14 +189,14 @@ loop reintento del POST hasta agotar la ventana de 5 minutos (FR-013)
   else el POST aterriza (registro original)
     API -> SCR : confirmación con la marca del cliente — se registra UNA vez
     SCR -> SCR : borra la entrada del buffer
-  else el POST agravio aterriza (duplicado — reintento ya procesado)
+  else el POST aterriza (duplicado — reintento ya procesado)
     API -> SCR : LA MISMA confirmación — ni error ni segundo registro (FR-013)
     SCR -> SCR : borra la entrada del buffer
   end
 end
 note over SCR
   Ventana agotada tras 5 minutos: el buffer se retira y el empleado
-  COMUNICA el fichaje a HRHH (FR-013 hacia FR-005: UC-005 lo inserta
+  COMUNICA el fichaje a RRHH (FR-013 hacia FR-005: UC-005 lo inserta
   con valor anterior y motivo, CON-008).
 end note
 note over API, ID
