@@ -55,9 +55,11 @@ stop
 
 ## Performance
 - **Carga de página (NFR-001):** la página carga en menos de 3 segundos en la red corporativa, medido como lo vive el empleado: desde la petición del navegador hasta la página mostrada y usable, incluido el script de la página de fichaje.
-- **Operación de fichar (NFR-001):** respuesta en menos de 1 segundo. El tiempo de respuesta del servidor es el objetivo de ingeniería que hace posible el umbral, no un sustituto del criterio.
+- **Operación de fichar (NFR-001):** respuesta en menos de 1 segundo — umbral del camino interactivo: la pulsación con la red operativa hasta la confirmación visible. El tiempo de respuesta del servidor es el objetivo de ingeniería que hace posible el umbral, no un sustituto del criterio.
+- **Relación con el ciclo de reintento (FR-013):** el ciclo de reintento con la red caída no es una respuesta interactiva y no está sujeto al umbral de 1 segundo: corre en segundo plano, acotado por la ventana de retención de 5 minutos que declara FR-013. Ambos valores son declarados — NFR-001 acota la experiencia interactiva, FR-013 acota la resiliencia offline; Test verifica cada uno contra su ventana (camino normal < 1 s; rellamada aceptada antes de agotar los 5 minutos, AC-005).
 - **Búsqueda en directorio:** encontrar el teléfono o email de un compañero en menos de 10 segundos (AC-003) — objetivo de usabilidad + rendimiento a verificar en la cobertura de Test. El objetivo de uso ya vive en su sección (Usability); aquí no se recalcula.
 - **Escala declarada:** 200 empleados (STK-004) en 3 oficinas; pico esperado en los cambios de jornada. Sin objetivos de throughput declarados más allá de NFR-001 — no se fabrican.
+
 ## Supportability
 
 - **Versiones:** .NET 10 (CON-016); PostgreSQL 18 con el parche flotante y la mayor fijada (CON-019). El parcheo en producción es de Infraestructura (CON-028).
