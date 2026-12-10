@@ -34,21 +34,13 @@
 | Preguntas al stakeholder | Ninguna — no hay decisión de negocio pendiente que responder |
 
 ### Management Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 3 (Ciclo 1) |
-| Evento de revisión | Revisión de hito de ciclo de vida (LCO) — tercera convocatoria |
-| Lente | Management Reviewer (autoridad de revisión del proyecto) |
-| Artefactos evaluados | 11 de 11 |
-| Defectos nuevos de esta lente | 0 |
-| Defectos heredados cerrados por esta lente | 2 de 2 |
-| Defectos abiertos en el hito | 0 Críticos, 2 Mayores, 1 Menor |
-| Veredicto | No-Go |
-| Sanción del stakeholder | REFUSED |
-| Estado | Convocatoria cerrada sin sanción — la fase no avanza a Elaboration |
+| Estado | Revisión de hito emitida — cuarta convocatoria LCO, pendiente de la sanción del stakeholder |
+| Hito objetivo | Lifecycle Objectives (LCO) |
 
 ### Review Coordinator lens
 <!-- review: Inception I3 -->
