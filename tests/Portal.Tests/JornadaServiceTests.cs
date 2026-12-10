@@ -55,12 +55,12 @@ public class JornadaServiceTests
         public void Record(EntradaRastro entrada) => Entradas.Add(entrada);
     }
 
-    private static (FichajeService Svc, RepoEnMemoria Repo, RastroEspia Rastro) Monta()
+    private static (FichajeService Svc, RepoEnMemoria Repo, RastroEspia Rastro) Monta() =>
     {
         var repo = new RepoEnMemoria();
         var rastro = new RastroEspia();
         return (new FichajeService(repo, rastro, SustitutoLdap.PlantelConHuecos()), repo, rastro);
-    }
+    };
 
     // ---- UC-001: régimen del par (CON-007) y deduplicación (FR-013) ----
 
@@ -165,7 +165,7 @@ public class JornadaServiceTests
         Assert.Equal(2, repo.Filas.Count);
         Assert.Equal(2, r.IdsFichajes.Count);
         var correccion = Assert.Single(repo.Correcciones);
-        Assert.Null(correccion.Original);       // inserto puro: sin original (DDL CON-008)
+        Assert.Null(correccion.Original);       // inserto puro: sin original (CON-008)
         Assert.Null(correccion.ValorAnterior);  // y sin valor anterior
         Assert.Equal("olvido total", correccion.Motivo);
         var entrada = Assert.Single(rastro.Entradas); // NFR-003: SÍ rastro, misma transacción
@@ -188,11 +188,11 @@ public class JornadaServiceTests
     }
 
     [Fact]
-    public void Correccion_de_un_extremo_existente_registra_valor_anterior()
+    public void Correccion_de_un_extremo_existente_registra_valor_anterior_y_fila_nueva()
     {
         var (svc, repo, rastro) = Monta();
         svc.Registrar(EntradaMadrid, "k1", "empleado01"); // par abierto: solo entrada
-        var r = svc.CorregirOInsertar(new CorreccionCommand("empleado01", Dia, new DateTimeOffset(2026, 6, 22, 8, 15, 0, TimeSpan.FromHours(2)), null, "hora errada"), "rrhh01");
+        svc.CorregirOInsertar(new CorreccionCommand("empleado01", Dia, new DateTimeOffset(2026, 6, 22, 8, 15, 0, TimeSpan.FromHours(2)), null, "hora errada"), "rrhh01");
         var entrada = Assert.Single(rastro.Entradas);
         Assert.Equal("entrada 08:02", entrada.ValorAnterior); // CON-008: el valor anterior solo aquí
         Assert.Equal(2, repo.Filas.Count);                    // el original NO se sobrescribe: fila nueva

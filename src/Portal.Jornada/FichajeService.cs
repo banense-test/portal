@@ -42,11 +42,11 @@ public sealed class FichajeService(
         {
             idFichaje = fichajes.Insertar(nuevo);
         }
-        catch (UniqueViolationException)
+        catch (PostgresException ex) when (ex.SqlState == "23505")
         {
             // Carrera del reintento: otra copia del mismo POST aterrizó primero (FR-013).
             var ganadora = fichajes.ObtenerPorClaveIdempotencia(claveIdempotencia)
-                ?? throw new FichajeReglaException("CON-007: la carrera del reintento chocó con el tope de un par por día (CON-007).");
+                ?? throw new FichajeReglaException("CON-007: la carrera del reintento chocó con el tope de un par por día natural.");
             return ConfirmacionDe(ganadora);
         }
 
@@ -64,7 +64,7 @@ public sealed class FichajeService(
         if (entradaUtc is null && salidaUtc is null)
             throw new FichajeReglaException("UC-005: al menos un extremo del par es necesario.");
         if (entradaUtc is not null && salidaUtc is not null && salidaUtc.Value < entradaUtc.Value)
-            throw new FichajeReglaException("CON-006: el par debe ser coherente (la salida no precede a la entrada).");
+            throw new FichajeReglaException("UC-005: el par debe ser coherente — la salida no precede a la entrada.");
 
         var parOriginal = fichajes.CargarPar(cmd.SamEmpleado, cmd.FechaNatural);
         var reemplazaEntrada = entradaUtc is not null && parOriginal?.EntradaUtc is not null;
@@ -88,39 +88,42 @@ public sealed class FichajeService(
             valorAnterior = Describe("salida", parOriginal!.SalidaUtc!.Value);
         }
 
-        // ADR-003: dato + rastro en LA MISMA transacción; si algo cae, nada queda huéfano.
-        using var alcance = new TransactionScope(
-            TransactionScopeOption.Required,
-            new TransactionOptions { IsolationLevel = System.Transactions.IsolationLevel.ReadCommitted },
-            TransactionScopeAsyncFlowOption.Enabled);
+        // ADR-003: dato + rastro en LA MISMA transacción; si algo cae, nada queda huérfano.
+        long idPrimero;
+        using (var alcance = new TransactionScope(
+                   TransactionScopeOption.Required,
+                   new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted },
+                   TransactionScopeAsyncFlowOption.Enabled))
+        {
+            var ids = new List<long>();
+            if (entradaUtc is not null)
+                ids.Add(fichajes.Insertar(new ClockingRecord(0, cmd.SamEmpleado, "entrada", entradaUtc.Value, cmd.FechaNatural, ClaveIdempotencia: null)));
+            if (salidaUtc is not null)
+                ids.Add(fichajes.Insertar(new ClockingRecord(0, cmd.SamEmpleado, "salida", salidaUtc.Value, cmd.FechaNatural, ClaveIdempotencia: null)));
 
-        var ids = new List<long>();
-        if (entradaUtc is not null)
-            ids.Add(fichajes.Insertar(new ClockingRecord(0, cmd.SamEmpleado, "entrada", entradaUtc.Value, cmd.FechaNatural, ClaveIdempotencia: null)));
-        if (salidaUtc is not null)
-            ids.Add(fichajes.Insertar(new ClockingRecord(0, cmd.SamEmpleado, "salida", salidaUtc.Value, cmd.FechaNatural, ClaveIdempotencia: null)));
+            // TBL-002 (CON-008): id_fichaje_original y valor_anterior SOLO en la corrección de un extremo existente.
+            // PUNTO DE REWORK (feedback al Designer, no se rodea): la sustitución de un extremo existente
+            // choca con uq_fichajes_par_empleado_dia (TBL-001) — CON-008 (original conservado) y CON-007
+            // (un par por día) no coexisten con el índice parcial actual. La transacción única garantiza
+            // que el caso caiga LIMPIO — ni dato ni rastro quedan escritos.
+            fichajes.InsertarCorreccion(idOriginal, ids[0], valorAnterior, cmd.Motivo, autor);
 
-        // TBL-002 (CON-008): id_fichaje_original y valor_anterior SOLO en la corrección de un extremo existente.
-        // PUNTO DE REWORK (feedback al Designer): la sustitución de un extremo existente choca con
-        // uq_fichajes_par_empleado_dia (TBL-001) — CON-008 (original conservado) y CON-007 (un par/día)
-        // no coexisten con el índice parcial actual; la vía empírica queda aquí y el conflicto se
-        // reporta, no se rodea.
-        fichajes.InsertarCorreccion(idOriginal, ids[0], valorAnterior, cmd.Motivo, autor);
+            // NFR-003, lista cerrada: esta operación SÍ escribe rastro uniforme, misma transacción.
+            rastro.Record(new EntradaRastro(
+                OperacionesRastro.CorregirOInsertarFichaje,
+                "fichajes",
+                $"{cmd.SamEmpleado}:{cmd.FechaNatural:yyyy-MM-dd}",
+                autor,
+                DateTimeOffset.UtcNow,
+                ValorAnterior: valorAnterior,
+                Motivo: cmd.Motivo));
 
-        // NFR-003, lista cerrada: esta operación SÍ escribe rastro uniforme, misma transacción.
-        rastro.Record(new EntradaRastro(
-            OperacionesRastro.CorregirOInsertarFichaje,
-            "fichajes",
-            $"{cmd.SamEmpleado}:{cmd.FechaNatural:yyyy-MM-dd}",
-            autor,
-            DateTimeOffset.UtcNow,
-            ValorAnterior: valorAnterior,
-            Motivo: cmd.Motivo));
-
-        alcance.Complete();
+            idPrimero = ids[0];
+            alcance.Complete();
+        }
 
         // COMP-005 por INT-002 (CON-004/CON-012): el nombre de AD, sin copia local.
-        return new ResultadoCorreccion(cmd.SamEmpleado, cmd.FechaNatural, directorio.GetFullName(cmd.SamEmpleado), ids);
+        return new ResultadoCorreccion(cmd.SamEmpleado, cmd.FechaNatural, directorio.GetFullName(cmd.SamEmpleado), [idPrimero]);
     }
 
     private DateTimeOffset? ConvertirSiCorresponde(DateTimeOffset? marcaMadrid, DateOnly fechaNatural)
