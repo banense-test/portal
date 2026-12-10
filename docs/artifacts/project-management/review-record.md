@@ -47,19 +47,24 @@
 | Fecha | 2026-12-10 |
 
 ### Review Coordinator lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 1 (Ciclo 1) |
-| Estado | Revisión de hito consolidada — LCO no sancionado; la fase requiere otra iteración |
-| Hito objetivo | Lifecycle Objectives (LCO) |
+| Estado | Revisión de hito consolidada — NO-GO; el hito LCO no se sanciona y la fase requiere otra iteración de Inception |
+| Hito objetivo | Lifecycle Objectives (LCO) — segunda convocatoria, iteración It-2 |
 | Lente | Review Coordinator — coordinación del hito y consolidación de las tres lentes |
-| Evento de revisión | REV-01 Revisión del hito LCO — primer y único evento de revisión del proyecto hasta la fecha |
-| Lentes que evaluaron | Reviewer (técnica), BusinessReviewer (negocio), ManagementReviewer (autoridad de sanción PRA) |
-| Lentes inactivas | Ninguna — las tres lentes participaron |
-| Artefactos revisados | 9 de 10 planificados; Change Request no se produjo y por tanto no fue revisable |
+| Evento de revisión | REV-02, segunda convocatoria del hito LCO sobre el conjunto de artefactos de It-2 |
+| Lentes que evaluaron | Reviewer (técnica), BusinessReviewer (negocio), ManagementReviewer (autoridad de sanción) |
+| Lentes inactivas | Ninguna de las tres — todas ejecutaron y emitieron dictamen |
+| Artefactos en alcance | 11 persistidos; 11 con revisión formal |
+| Críticos abiertos | 0 |
+| Mayores abiertos | 6 |
+| Menores abiertos | 1 |
+| Cierres verificados en REV-02 | 10, todos con `resolve_artifact_finding` de la lente emisora |
+| Confirmación del stakeholder | `Stakeholder confirmation: CONFIRMED` |
+| Sanción para avanzar | `Stakeholder sanction: REFUSED` |
 
 ## Review Scope and Criteria
 ### Reviewer lens
