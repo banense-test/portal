@@ -1847,18 +1847,20 @@ stop
 | Lentes inactivas | ninguna | igual |
 | Confirmación del alcance por el stakeholder | `Stakeholder confirmation: CONFIRMED` | respuesta registrada en esta revisión |
 | Sanción para avanzar | `Stakeholder sanction: REFUSED` | respuesta registrada en esta revisión |
+| Orden de corrección de la siguiente pasada | el de este documento, priorizado | respuesta registrada en esta revisión |
 | Artefacto CORE ausente | Change Request | `Iteration Plan#F1` (técnica) |
 | Alcance planificado de la fase | incompleto — la puerta que lo cierra no está sancionada | igual |
 
 #### Por qué el Crítico no se reabre como pregunta al stakeholder
 
 `Supplementary Specification#F1` sigue abierto y es Crítico, pero la pregunta que lo elevó ya fue
-respondida en esta revisión: no se audita destacar una noticia ni quitarle el destacado. La
-premisa del escalado —que el equipo no puede desbloquear el defecto por sí mismo— ya no se cumple:
-lo que resta es una corrección ordenada del System Analyst, más la retirada del rastro heredado en
-el Software Architect y en el Test Manager. Volver a preguntarlo reabriría una decisión tomada y
-haría retroceder la revisión. Lo que sí se hace es no registrar la fase como completa mientras el
-hallazgo siga abierto, y eso es precisamente lo que este veredicto registra.
+respondida dos veces —una al declinar la auditoría del destacado, y otra al confirmar que la
+corrección se ejecuta empezando por ahí—. La premisa del escalado, que el equipo no puede
+desbloquear el defecto por sí mismo, no se cumple: lo que resta es una corrección ordenada del
+System Analyst, más la retirada del rastro heredado en el Software Architect y en el Test Manager.
+Volver a preguntarlo reabriría una decisión tomada y haría retroceder la revisión. Lo que sí se hace
+es no registrar la fase como completa mientras el hallazgo siga abierto, y eso es precisamente lo
+que este veredicto registra.
 
 #### Disposición por artefacto
 
@@ -1895,4 +1897,23 @@ build de la rama por defecto en verde, ningún pull request abierto y ningún de
 
 Registro de esta convocatoria: hito no sancionado, fase no completa, iteración de Inception
 requerida. La segunda convocatoria (REV-02 → REV-01) reconcilia los diez hallazgos uno a uno con su
-lente emisora antes de volver a someter la puerta al stakeholder.
+lente emisora antes de volver a someter la puerta al stakeholder, y ejecuta las correcciones en el
+orden confirmado por el stakeholder.
+
+#### Confirmación del stakeholder en esta convocatoria
+
+Preguntado por lo que quisiera añadir a la siguiente pasada, el stakeholder respondió:
+
+> Sin observaciones: ejecutar el orden de corrección del Review Record tal como está priorizado,
+> empezando por retirar la auditoría del destacado que yo decliné.
+
+**Stakeholder finding:** el orden de corrección de la sección Resolutions and Actions se ejecuta tal
+como está priorizado, y la primera acción es retirar del artefacto la auditoría del destacado, que
+el propio stakeholder declinó. La prioridad 1 de la cadena de corrección queda así confirmada por
+quien la ordenó, no solo asignada por esta coordinación.
+
+La respuesta no introduce ninguna condición, límite ni prohibición adicional, y no contradice
+ningún artefacto: la retirada de la auditoría del destacado ya figuraba, como primera prioridad,
+en `Supplementary Specification#F1` y en el arrastre hacia el Software Architect y el Test Manager.
+No hay por tanto corrección que aplicar distinta de la ya ordenada, ni marcador que retirar en
+ningún artefacto.
