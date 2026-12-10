@@ -5,29 +5,11 @@
 # feedback de CI en su propia rama, no solo cuando un PR se abre más tarde.
 #
 # La CI nunca guarda datos ni credenciales de producción y nunca despliega
-# (CON-022): el despliegue lo hace Infraestructura (CON-028).
+# (CON-022): el despliegue lo hace Infraestructura (CON-028). El contenedor
+# postgres:18 del job de tests es un accesorio efímero de prueba, no un dato
+# de producción: aloja el esquema de docs/data-model/001_baseline.sql y filas de test.
 #
 # Cadencia objetivo: >= 1 build/día hacia el cierre de iteración (mínimo 1/semana).
-#
-# Jerarquía de dependencias que fija el ORDEN de integración (hojas primero;
-# se afina en Elaboration con el SAD):
-#
-#   @startuml
-#   component "Portal (Razor Pages + API REST)" as Portal
-#   component "Fichajes" as Clocking
-#   component "Noticias" as News
-#   component "Directorio" as Directory
-#   database "PostgreSQL 18" as DB
-#   node "Keycloak" as IdP
-#   node "Active Directory" as AD
-#   Portal --> Clocking
-#   Portal --> News
-#   Portal --> Directory
-#   Clocking --> DB
-#   News --> DB
-#   Directory ..> AD : LDAP solo lectura
-#   Portal ..> IdP : OIDC
-#   @enduml
 
 name: ci
 
@@ -70,6 +52,22 @@ jobs:
   test:
     name: test
     runs-on: ubuntu-latest
+    services:
+      postgres18:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: portal_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PORTAL_PG_CONN: Host=localhost;Port=5432;Database=portal_test;Username=postgres;Password=postgres
     steps:
       - uses: actions/checkout@v4
       - name: Instalar .NET 10
