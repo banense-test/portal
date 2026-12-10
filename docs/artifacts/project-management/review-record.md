@@ -881,110 +881,101 @@ El defecto vivo sobre el Vision (`Vision#F1`, Mayor) es la columna Volatilidad r
 Los defectos abiertos del hito pertenecen a sus portadores y ya están emitidos: `Vision#F1`, `Software Architecture Document#F3`, `Iteration Plan#F2`, `Test Evaluation Summary#F3` y `Risk List#F1`. Ninguno de los cinco es un defecto de modelado de negocio y ninguno se resuelve activando Business Modeling: los cuatro primeros se cierran corrigiendo citas contra artefactos ya correctos, y el quinto actualizando un campo de Document Control. La severidad es del criterio y el criterio ya se aplicó una vez.
 
 ### Management Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-Dos hallazgos nuevos emitidos por esta lente, ambos sobre el Iteration Plan; los demás defectos del proyecto ya están registrados por la lente técnica sobre sus artefactos y se citan sin duplicarlos. La matriz de cumplimiento de abajo es el resultado de la evaluación de la puerta, criterio por criterio.
+Dos hallazgos nuevos de esta lente, ambos sobre la misma causa: una decisión que el stakeholder tomó en esta revisión y que dos artefactos todavía contradicen. Los dos defectos de las otras lentes que bloquean la puerta se citan, no se re-emiten — la severidad es del criterio y el criterio ya se aplicó una vez.
 
 ```plantuml
-@startuml MRLCO_Compliance
-title Matriz de cumplimiento de los criterios de salida del hito LCO (Inception It-1)
+@startuml MRLCO2_DefectDistribution
+title Hallazgos de la lente de gestión — Inception It-2: 2 cerrados, 2 nuevos
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
-package "MET" #D5E8D4 {
-  class "LCO-1 Alcance y objetivos confirmados" as LCO1 {
-    estado : MET
-    evidencia : Vision declara BG-001..BG-003, STK-001..STK-004
-    evidencia : respuesta del stakeholder en esta revision - CONFIRMED
+package "CERRADOS en REV-02 — 2 de 2 del ledger de gestión" #D5E8D4 {
+  class "Iteration Plan F1 gestion" as C1 {
+    severidad previa : Mayor
+    criterio : consumed-defect
+    defecto previo : AC-004 y BG-003 asignados a Transition T1
+    cierre : Resolved — resultado de negocio posterior,
+    cierre : medido por STK-002 fuera del proyecto
   }
-  class "LCO-2 Frontera del alcance y trazabilidad" as LCO2 {
-    estado : MET
-    evidencia : 13 FR refinan a UC-001..UC-012, 0 LEAF en el arbol
-    evidencia : 11 exclusiones publicadas en el Vision
-  }
-  class "LCO-3 Riesgos puntuados y aceptados" as LCO3 {
-    estado : MET
-    evidencia : R001..R005 con P x I y banda correcta
-    evidencia : R001, R002, R005 anclados en CON-032
-    evidencia : R003 Evitar con la etapa nombrada, R004 Transferir con dueno
+  class "Iteration Plan F2" as C2 {
+    severidad previa : Menor
+    criterio : contained-defect
+    defecto previo : estados «listo» no verificados en los tramos
+    cierre : Resolved — la tabla no declara estado de tramo
   }
 }
 
-package "PARCIAL" #FFF2CC {
-  class "LCO-4 Plan de fases ejecutable" as LCO4 {
-    estado : PARCIAL
-    evidencia : 8 iteraciones y 4 puertas, sin fecha ni duracion inventada
-    defecto : su propio criterio de salida 6 no se cumple
-    hallazgo : Iteration Plan F1 (Major, otra lente)
+package "NUEVOS en REV-02 — lente de gestión" #F8CECC {
+  class "Vision F1" as N1 {
+    severidad : Mayor
+    criterio : consumed-defect
+    defecto : el supuesto de la linea base de BG-001
+    defecto : sigue abierto y con punto de captura
+    defecto : que el stakeholder no decidio
+    decision del stakeholder : medicion fuera del proyecto,
+    decision del stakeholder : una vez entregado, retrospectiva
+    propietario : System Analyst
   }
-  class "LCO-5 Arquitectura candidata factible" as LCO5 {
-    estado : PARCIAL
-    evidencia : SAD con Vista Logica, Vista de Despliegue y mecanismos transversales
-    evidencia : Keycloak y AD dentro de la red, dos servidores confirmados
-    defecto : particion en subsistemas por capa y por area funcional
-    hallazgo : Software Architecture Document F1 (Major, otra lente)
-  }
-}
-
-package "NO MET" #F8CECC {
-  class "LCO-6 Criterios de aceptacion verificables en el ciclo de vida" as LCO6 {
-    estado : NO MET
-    defecto : AC-004 y BG-003 asignados a Transition T1
-    defecto : la ventana de 3 meses no cabe antes de la entrega a Infraestructura
-    hallazgo : Iteration Plan F2 (Major, esta lente)
-  }
-  class "LCO-7 Gobierno del cambio en pie" as LCO7 {
-    estado : NO MET
-    defecto : el artefacto CORE Change Request no existe
-    defecto : el tracker del SCM no registra ninguna entrada
-    hallazgo : Iteration Plan F1 (Major, otra lente)
-  }
-  class "LCO-8 Linea base sin Critico ni Mayor abierto" as LCO8 {
-    estado : NO MET
-    defecto : 1 Critico y 4 Mayores abiertos sobre cuatro artefactos
-    defecto : Supplementary Specification F1 ordenado y sin ejecutar
+  class "Risk List F1" as N2 {
+    severidad : Mayor
+    criterio : consumed-defect
+    defecto : R004 programa la captura en Transicion
+    defecto : con el Project Manager como ejecutor
+    decision del stakeholder : medicion fuera del proyecto,
+    decision del stakeholder : una vez entregado, retrospectiva
+    propietario : Project Manager
   }
 }
 
-LCO6 -[hidden]- LCO7
-LCO7 -[hidden]- LCO8
+package "Citados, no re-emitidos — otras lentes" #EEEEEE {
+  class "Software Architecture Document F3" as O1 {
+    severidad : Mayor
+    criterio : trace-gap
+    defecto : 8 aristas Realizes SUSPECT al cierre
+    lente emisora : tecnica
+  }
+  class "Test Evaluation Summary F3" as O2 {
+    severidad : Mayor
+    criterio : consumed-defect
+    defecto : «unico CU en High» — son cuatro
+    lente emisora : tecnica
+  }
+}
 
-note bottom of LCO8
-  Veredicto de esta revision: NO-GO. El hito LCO no se sanciona
-  en el estado revisado: tres criterios no se cumplen y dos solo
-  en parte. Las correcciones son trabajo del equipo; la unica
-  decision pendiente de AC-004 la tomo el stakeholder en esta
-  revision y queda registrada en el Review Record.
+C1 -[hidden]- C2
+N1 -[hidden]- N2
+
+note bottom of N1
+  Los dos hallazgos nuevos nacen del mismo acto: el stakeholder
+  respondio la pregunta de esta lente sobre donde se captura la
+  linea base de BG-001, y los dos artefactos que la mencionan
+  siguen afirmando otra cosa. La respuesta retira un supuesto;
+  ningun artefacto puede seguir marcandolo como pendiente.
+end note
+note bottom of O1
+  Estos dos Mayores no son de esta lente y no se pueden cerrar
+  desde ella. Cuentan en LCO-8 — que es un criterio de gestion —
+  y por eso la puerta no se sanciona aunque el defecto sea ajeno.
 end note
 @enduml
 ```
 
-#### Iteration Plan — Plan F1 (Major)
+#### Vision — Vision#F1 (Mayor)
 
-El plan sitúa la verificación de **AC-004** y de **BG-003** en la iteración Transition T1, y esa ubicación no puede ejecutarse nunca. La tabla de cobertura de los criterios de aceptación asigna a AC-004 «Transition T1 — ventana posterior al despliegue», mientras BG-003 fija esa ventana en 3 meses. T1 cierra con el hito PR, y en ese hito el equipo entrega a Infraestructura y deja de operar el portal (CON-028): la ventana de 3 meses empieza precisamente cuando la iteración que debía medirla ya terminó, y el plan no nombra a ningún rol que la mida después de la entrega. El defecto se propaga — el Test Evaluation Summary hereda la asignación y el Project Manager de Transition Planning volverá a escribirla en el plan de esa fase — de modo que un objetivo de negocio declarado y su criterio de aceptación atraviesan el ciclo de vida sin responsable de medición. Por este motivo falla el criterio de salida LCO 6. **La decisión del stakeholder ya existe y no está incorporada al artefacto.**
+El supuesto que la Vision publica sobre la línea base de BG-001 quedó respondido por el stakeholder en esta revisión y el artefacto lo sigue marcando pendiente, además con un punto de captura contrario al decidido. La línea `[ASSUMPTION] La línea base del tiempo de gestión manual de RRHH (insumo de BG-001) no está cuantificada; se mide al arrancar el proyecto` afirma dos cosas que ya no se sostienen: que la cuestión está abierta —dejó de estarlo cuando el stakeholder decidió que las mediciones se harán fuera del proyecto, una vez entregado, como verificación retrospectiva— y que el punto de captura es el arranque del proyecto, que es una decisión que el stakeholder no tomó. El consumo ya se materializó: la mitigación de R004 en la Lista de Riesgos sitúa la captura en la planificación de Transición, el Iteration Plan remite BG-001 al Vision como su casa y ningún artefacto registra el valor; tres lectores leen tres puntos de captura distintos, y el artefacto que el patrocinador lee para confirmar los objetivos es este.
 
-**Remediación:** incorporar la decisión del stakeholder sin reinterpretarla: el hito PR se cierra con la adopción tratada como resultado de negocio posterior al proyecto, medida por Miguel Torres (STK-002) con el equipo de Infraestructura, fuera del proyecto. Retirar de AC-004 la referencia a Transition T1 como iteración que la cierra y dejar explícito que ningún hito del proyecto se bloquea por ella; nombrar a STK-002 como responsable de la medición y no al equipo de desarrollo, para que Transition Planning no vuelva a asignarla a una iteración. Avisar al Test Manager de que AC-004 no es un gate de Transition.
+**Remediación:** retirar el marcador `[ASSUMPTION]` y escribir en su lugar la decisión del stakeholder en sus propias palabras: la medición se hace fuera de este proyecto, una vez entregado, como verificación retrospectiva. Retirar en el mismo movimiento la frase «se mide al arrancar el proyecto». Dejar BG-001 como objetivo declarado y medido fuera del ciclo de vida, en los mismos términos que ya usan el Iteration Plan y este Review Record para AC-004 y BG-003, sin añadir condición, límite ni prohibición que el stakeholder no enunció.
 
-#### Iteration Plan — Plan F2 (Minor)
+#### Risk List — Risk List#F1 (Mayor)
 
-La tabla «Tramos y propietarios de It-1» declara un estado de terminación que la evidencia de esta misma puerta contradice: su fila 2 afirma «Vision, Use-Case Model (12 CU), Supplementary Specification — listo (comprobado en S1)», mientras los tres artefactos siguen en Borrador, ninguno ha pasado la revisión de hito, y la Supplementary Specification es justamente el artefacto que la puerta rechaza por un hallazgo Crítico abierto. El plan publica «listo» sin la comprobación que dice haber hecho, y deja al lector sin saber qué columnas son evidencia y cuáles una expectativa.
+La mitigación de R004 programa la captura de la línea base que BG-001 mide en un punto que el stakeholder decidió de otro modo, y el tratamiento entero de R004 queda fuera de esa decisión. La mitigación sitúa el trabajo en «la planificación de Transición» con el Project Manager como ejecutor, mientras el stakeholder decidió que esas mediciones se harán fuera del proyecto, una vez entregado, como verificación retrospectiva; el Vision a su vez la sitúa al arrancar el proyecto. Ninguno de los tres puntos coincide y ningún artefacto registra el valor. El consumo es doble: el Project Manager de Elaboration y el de Transition Planning planifican contra una mitigación que ya no es el tratamiento decidido, y la puntuación de R004 como I2 —«trabajo extra dentro de la iteración, objetivos intactos»— se apoya en ese plan; con la medición fuera del proyecto, lo que R004 registra ya no es trabajo del equipo sino la verificación posterior que el stakeholder asume. La contingencia —medición retrospectiva con los registros que STK-001 conserve— describe exactamente lo que el stakeholder decidió, de modo que el registro contiene ya el tratamiento correcto en la casilla equivocada.
 
-**Remediación:** sustituir la columna de estado por el estado verificable de cada tramo —«producido, pendiente de la revisión de hito»— o retirarla de la tabla y remitir al Document Control de cada artefacto y al Review Record, que son sus dueños. No declarar «listo» un artefacto mientras la puerta que lo juzga no haya cerrado.
-
-#### Lo que esta puerta verifica y sostiene — sin hallazgo de esta lente
-
-**Vision.** Sin defecto. Declara su único supuesto de cuantificación —la línea base de BG-001— como `[ASSUMPTION]`; los cuatro stakeholders declarados se usan como actores; los objetivos citan BG-001..BG-003 y las exclusiones reproducen las once del Scope Statement. Toda cifra viene del input declarado o está marcada: no hay hallazgo `unsourced-figure`.
-
-**Risk List.** Sin defecto, y con una comprobación que es la de mayor peso en esta puerta: los cinco riesgos se puntúan en la escala del Development Case sin inventar una propia, la magnitud es la banda del producto P×I en los cinco casos, R001/R002/R005 se anclan en la concesión previa de la patrocinadora citando su párrafo, y R003 (Evitar) nombra la etapa que elimina su causa —la Prueba de Concepto del flujo A1 en navegadores reales— en lugar de limitarse a registrar el riesgo. Ninguna mitigación ni contingencia recorta o aplaza alcance declarado. Las cinco filas de trazabilidad llevan sus aristas `DependsOn` tal como el árbol las recoge. R004 transfiere la medición de la línea base a STK-001, que es el dueño correcto; ver Plan F1 para la consecuencia de que esa transferencia aún no esté en el plan.
-
-**Development Case.** Conformidad con la línea base verificada por esta lente: 26 roles sin redefinir, propiedad primaria de los artefactos CORE intacta, ningún artefacto fuera del universo CORE+opcionales, ninguna fusión de roles, y los dos veredictos de clasificación —proceso no dirigido por proceso de negocio, sistema no en tiempo real— registrados con su fundamento. Los seis disparadores opcionales se auditaron uno a uno contra su condición: los seis «sin disparo» se sostienen, incluido el Modelo de Despliegue, cuya condición exige topología distribuida o multiescenario no trivial y aquí son dos nodos más un nodo de identidad ajeno al proyecto, cubiertos por la Vista de Despliegue del SAD. Un defecto de forma queda ya registrado por la lente técnica (`Development Case#F1`, Minor) — el fundamento del disparador del Modelo de Datos afirma que PostgreSQL guarda solo la categoría del trabajador, cuando el SAD declara cuatro familias de datos. Esta lente no lo duplica; anota que no afecta al veredicto de este disparador, que se sostiene por la ausencia de migración (CON-029) y de sistema centrado en datos.
-
-**Use-Case Model, Supplementary Specification, Software Architecture Document, Test Evaluation Summary.** Los defectos de estos cuatro artefactos están registrados por la lente técnica y son el contenido de las condiciones de cierre de esta revisión. Esta lente no los re-emite: la severidad es del criterio y el criterio ya se aplicó una vez.
-
-**Iteration Assessment.** En estado de plantilla, por diseño: el Project Manager la escribe en el punto de evaluación que corre después de esta revisión, y en este momento no podría describir la iteración que se está revisando. Su ausencia no es un hallazgo ni una condición de la puerta.
+**Remediación:** reescribir el tratamiento de R004 sobre la decisión del stakeholder, sin añadir nada que él no enunció: la línea base de BG-001 se mide fuera de este proyecto, una vez entregado, como verificación retrospectiva; el trabajo de planificación de Transición desaparece de la mitigación y el Project Manager deja de figurar como ejecutor de una captura que no ocurre en el proyecto. Revisar en el mismo movimiento la puntuación de R004 y su propietario: si el riesgo pasa a ser la verificación posterior que asume el stakeholder, la magnitud se recalcula y el propietario es STK-001. Comprobar la coherencia con R002 y R005, que ya citan la medición posterior a la entrega, y no dejar dos puntos de captura distintos para la misma línea base.
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->
