@@ -5,8 +5,8 @@
 | Campo | Valor |
 |---|---|
 | Fase | Inception |
-| Iteración | 2 (Ciclo 1) |
-| Estado | Borrador — evolucionada sobre It-1, pendiente de la segunda revisión del hito LCO |
+| Iteración | 3 (Ciclo 1) |
+| Estado | Borrador — evolucionada sobre It-2, pendiente de la tercera revisión del hito LCO |
 | Hito objetivo | Lifecycle Objectives (LCO) |
 
 ## Documentación hermana (cómo se reparte)
@@ -15,7 +15,7 @@ Estrategia y topología objetivo viven aquí, publicadas en Inception y refinada
 
 - **Vista de Despliegue del SAD** — la topología en su casa arquitectónica (ADR-001, ADR-005): `Software Architecture Document`.
 - **Release Notes** — [OMITTED: Release Notes — entra en Transition (DC §5.1); el BOM y el veredicto de aceptación viven dentro de esas Release Notes].
-- **Deployment Model** — [OMITTED: Deployment Model — trigger DC §5.2 no disparado en It-2: dos nodos de ejecución propiedad del proyecto más un nodo de identidad ajeno al proyecto, sin multiservidor no trivial ni multi-entorno; la Vista de Despliegue del SAD la cubre]. Re-evaluación por el Process Engineer en cada iteración.
+- **Deployment Model** — [OMITTED: Deployment Model — trigger DC §5.2 no disparado en It-3, re-evaluado esta iteración contra el Development Case: dos nodos de ejecución propiedad del proyecto más un nodo de identidad ajeno al proyecto, sin multiservidor no trivial ni multi-entorno; la Vista de Despliegue del SAD la cubre]. Re-evaluación por el Process Engineer en cada iteración.
 - **User Documentation** — [OMITTED: User Documentation — artefacto del TechnicalWriter].
 - **Producto** — el producto no se documenta aquí: es la release de SCM (tag + código, `scm_create_release`), creada en Transition.
 
@@ -27,7 +27,7 @@ Estrategia y topología objetivo viven aquí, publicadas en Inception y refinada
 
 ```plantuml
 @startuml Portal_Deploy_Strategy_Topology_Inception
-title Topología inicial de despliegue — entornos, nodos y unidad de despliegue (Inception It-2)
+title Topología inicial de despliegue — entornos, nodos y unidad de despliegue (Inception)
 
 skinparam nodeStyle rectangle
 skinparam shadowing false
@@ -75,6 +75,8 @@ end note
 ```
 
 Dos servidores separados (Windows Server A: portal .NET 10; Windows Server B: PostgreSQL 18) — decisión confirmada por el stakeholder (Vista de Despliegue del SAD: «Dos servidores separados (portal y base de datos). Así lo ha configurado Infra»). Un único desplegable: la aplicación monolítica modular, cuyos componentes define la Vista Lógica del SAD. Keycloak y AD (Windows Server C) ya funcionan y quedan fuera del despliegue del proyecto (CON-020, CON-001): el portal solo lleva valores configurados del cliente OIDC y de la conexión LDAP, que Infraestructura fija en el despliegue (CON-027).
+
+Sin migración de datos al arranque (CON-029): la base arranca vacía y el primer fichaje se registra desde la primera hora de producción — no hay cuadratura de datos históricos, ni script de carga, ni ventana de migración en el calendario de despliegue.
 
 ## Entornos
 
