@@ -1,10 +1,10 @@
 ## Document Control
 | Campo | Valor |
 |---|---|
-| Fase | Inception |
-| Iteración | 4 (Ciclo 1) |
-| Estado | Borrador — registro vigente, pendiente de la cuarta convocatoria de la revisión de hito (LCO) |
-| Hito objetivo | Lifecycle Objectives (LCO) |
+| Fase | Elaboration |
+| Iteración | 1 (Ciclo 1) |
+| Estado | Borrador — registro reappraisado en Elaboration E1 (cinco riesgos, ninguna banda movida sin evidencia: la puerta LCA emite el retiro de R001/R003 contra la prueba ejecutada), pendiente de la convocatoria de fin de iteración (LCA) |
+| Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
 ## Risk Classification
 ```plantuml
 @startuml PortalRiskClassification
