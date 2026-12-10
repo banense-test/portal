@@ -1,10 +1,10 @@
 ## Document Control
 | Campo | Valor |
 |---|---|
-| Fase | Inception |
-| Iteración | 4 (Ciclo 1) |
-| Estado | Borrador — pendiente de la cuarta convocatoria del hito LCO |
-| Hito objetivo | Lifecycle Objectives (LCO) |
+| Fase | Elaboration |
+| Iteración | 1 (Ciclo 1) |
+| Estado | Borrador — pendiente de la convocatoria de fin de iteración de Elaboration |
+| Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
 ## Use-Case Diagram
 
 ```plantuml
