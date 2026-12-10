@@ -1,6 +1,6 @@
 # BRANCHING STRATEGY — Portal del Empleado (Cuba Corp)
 
-Contrato de ramas del proyecto. Este archivo es la autoridad sobre cómo se nombran las ramas y cómo se congelan los baselines; ningún otro documento lo duplica (docs/CONTRIBUTING.md lo declara así). Publicado por el Configuration Manager; su evolución se hace con commit directo a main — es documentación, no código fuente, y no abre PR.
+Contrato de ramas del proyecto. Este archivo es la autoridad sobre cómo se nombran las ramas, cómo se identifican los items de configuración y cómo se congelan los baselines; ningún otro documento lo duplica (docs/CONTRIBUTING.md lo declara así). Publicado por el Configuration Manager; su evolución se hace con commit directo a main — es documentación, no código fuente, y no abre PR.
 
 Regla de contenido: este archivo lleva convenciones y políticas, nunca estado de configuración (estado de CI, resultado de build, sha): el estado se lee de las herramientas (`scm_get_build_status`, `scm_get_pull_request_review_state`, `scm_list_issues`) en el momento de decidir.
 
@@ -23,8 +23,69 @@ Prefijos válidos: `feature/`, `iteration/`, `hotfix/`, `chore/` y, solo si un s
 
 - `baseline-{phase}{n}-v{x}` con `phase` ∈ {elaboration, construction, transition}: `baseline-elaboration-E1-v1`, `baseline-construction-C2-v1`, `baseline-transition-T1-v1`.
 - `x` (parche) empieza en 1. Un re-tag `v2, v3…` exige justificación explícita: rollback del baseline o corrección crítica pos-baseline en la rama de iteración. El trabajo normal de una iteración apunta al tag de la SIGUIENTE iteración, nunca a re-tagear la anterior.
-- No hay baseline en Inception: la arquitectura todavía no es stable y no existe producto que congelar; este contrato es config-as-code, no un baseline de producto.
+- No hay baseline en Inception: la arquitectura todavía no es estable y no existe producto que congelar; este contrato es config-as-code, no un baseline de producto.
 - Un baseline se crea SOLO al cerrar una iteración, nunca a mitad de iteración.
+
+## Identificación de items de configuración
+
+El perímetro del CM de este proyecto es este repositorio y sus tags: toda clase de item vive en una de las rutas de abajo y nada fuera de ellas entra en el control de cambios del proyecto. La autoridad operativa sobre Keycloak, Active Directory y la instancia de PostgreSQL 18 es de Infraestructura [STK-003]: sus parámetros reales (issuer, client id, client secret, host LDAP, cuenta de enlace, base DN) salen del despliegue y no de este repo — el código y la configuración llevan solo valores de marcador [CON-020, CON-027]; ninguna credencial real entra al repositorio.
+
+| Clase de CI | Ubicación | Puerta de entrada | Identidad de versión |
+|---|---|---|---|
+| Documentos de gobernanza del repo | `docs/*.md` (este archivo, `docs/CONTRIBUTING.md`, guías) | Commit directo a `main` por su dueño; la documentación no abre PR (invariante 4) | Hash de Git del commit |
+| Artefactos RUP | Registro de artefactos del proyecto | Upsert del rol dueño; la revisión la documenta el Review Record | Hash de Git del commit del upsert |
+| Código de producto | `src/**` (nace en Elaboration; en Inception no existe) | Ramas del Modelo por fase; PR con estado APPROVED, fusionado por el Integrator | Hash de Git del merge |
+| Configuración de CI | `.github/workflows/*` | Como código de producto: rama `chore/*` y PR revisado [CON-022] | Hash de Git del merge |
+| Baselines | Tag Git `baseline-{phase}{n}-v{x}` | El doble cerrojo (Pedigrí), y únicamente él | Identidad propia: el tag es la versión |
+
+La identidad de versión de un CI de archivo es el hash de Git que fija su ruta; ninguna clase se auto-versiona. El tag `baseline-*` congela el conjunto de las clases existentes en ese HEAD — documents, artefactos, code y workflow CI — y un re-tag solo con rollback o corrección crítica pos-baseline justificados.
+
+```plantuml
+@startuml iari-configuration-items
+title Identificación de items de configuración — clase de CI, ubicación y puerta de entrada al main
+skinparam shadowing false
+left to right direction
+skinparam componentStyle rectangle
+
+component "docs/*.md\nGobernanza del repo:\neste archivo, CONTRIBUTING.md, guías" as CI001 <<documento>>
+component "Artefacto RUP\nidentificado por su nombre canónico\nversionado por el tooling\nde artefactos del proyecto" as CI002 <<artefacto>>
+component "src/**\nCódigo de producto\n(nace en Elaboration)\n[CON-016]" as CI003 <<codigo>>
+component ".github/workflows/*\nBuild y tests de CI\nalimenta el cerrojo de CI\n[CON-022]" as CI004 <<ci-config>>
+component "Git tag baseline-{phase}{n}-v{x}\n(anotado; el mensaje\nes el registro de auditoría)" as CI005 <<baseline>>
+cloud "Parque de Infraestructura\nKeycloak · AD · PostgreSQL 18\n(STK-003)" as CI006 <<externo>>
+
+component "main\nbaseline de documentación en Inception\nlínea de baselines desde Elaboration" as MAIN01 <<main>>
+
+CI001 ..> MAIN01 : commit directo — sin PR\n(invariante 4)
+CI002 ..> MAIN01 : upsert del rol dueño\nrevisión en el Review Record
+CI003 ..> MAIN01 : feature/* → PR APPROVED\nfusión del Integrator
+CI004 ..> MAIN01 : chore/* → PR revisado
+CI005 ..> MAIN01 : SOLO tras el doble cerrojo\n(APPROVED + CI verde)
+
+note top of CI003
+  Versión de un CI de archivo:
+  el SHA de Git que fija su ruta.
+  Una clase de CI nunca fija su
+  propia versión: la fija Git.
+end note
+
+note bottom of CI006
+  Fuera del perímetro de CM de este repo:
+  issuer, client id, secret, host LDAP,
+  cuenta de enlace y base DN los
+  despacha Infraestructura en el
+  despliegue [CON-020, CON-027].
+  Ninguna credencial entra a este
+  repositorio.
+end note
+
+note bottom of CI005
+  El tag congela todas las clases
+  existentes en ese HEAD; re-tag
+  solo con rollback justificado.
+end note
+@enduml
+```
 
 ## Topología de ramas
 
