@@ -55,22 +55,20 @@ Las decisiones del esbozo candidata, cada una anclada en restricciones declarada
 | ADR-005 Topología de despliegue | La Vista de Despliegue candidata dibuja dos Windows Server del parque interno que Infraestructura ya opera: uno para el portal (.NET 10, CON-003) y otro para PostgreSQL 18 (CON-019); alternativa de un solo servidor con ambos roles en consideración — la decisión es del stakeholder porque los dos servidores son máquinas que Infraestructura opera | Topología de dos servidores separados (portal y base de datos), adoptada por el stakeholder: «Dos servidores separados (portal y base de datos). Así lo ha configurado Infra» | Un único servidor con ambos roles: menos nodos que operar, pero sin separación de la base de datos — descartada | Los dos nodos ya existen en el parque de STK-003 (CON-003, CON-019); separar la base de datos del portal permite mantener cada rol sin afectar al otro; el despliegue, la monitorización y el parcheo siguen de Infraestructura (CON-028); el backup de la instancia la cubre su práctica existente (CON-031) |
 
 ## Use-Case View
+Priorización de los 12 UC por significancia arquitectónica (riesgo + cobertura + criticidad) — insumo de planificación para el Project Manager; la columna Volatilidad citada es la publicada en la encuesta del Use-Case Model, fuente única (corrige Use-Case Model#F1). Los cuatro primeros conducen la arquitectura de Elaboration y son los candidatos a diagramas de secuencia.
 
-Priorización de los 12 UC por significancia arquitectónica (riesgo + cobertura + criticidad) — insumo de planificación para el Project Manager: los cuatro primeros conducen la arquitectura de Elaboration y son los candidatos a diagramas de secuencia.
-
-| Cu | Por qué es arquitectónicamente significativo | Riesgo / restricción asociada | Subsistema que lo realiza |
+| Cu | Por qué es arquitectónicamente significativo | Riesgo / restricción asociada | Dónde se realiza |
 |---|---|---|---|
-| UC-001 Fichar entrada o salida | El flujo A1 (red caída) es el único comportamiento distribuido del sistema: localStorage + reintento + idempotencia + marca del cliente; umbral NFR-001 de 1 s | FR-013 (Vol: High), R003, AC-005 | COMP-001 y COMP-002 |
-| UC-004 Exportar informe mensual CSV | Contracto de formato exacto (columnas y formatos fijos) y EmployeeId = sAMAccountName leído de la sesión — toca el dato la casa única | CON-006, CON-004, R001 | COMP-002 |
-| UC-005 Corregir o insertar un fichaje | Régimen de correcciones: original conservado, valor anterior y motivo, auditado — define el rastro del dato | CON-008, NFR-003 | COMP-002 y COMP-006 |
-| UC-010 Destacar noticia | Invariante global de una sola destacada, impuesta en el núcleo para cualquier camino de cambio | CON-009 | COMP-003 |
-| UC-011 Buscar empleados en el directorio | Lectura LDAP de seis atributos, huecos mostrados en blanco — superficie de R001 y del dato de casa única | CON-012, CON-001, R001 | COMP-004 y COMP-005 |
-| UC-012 Asignar categoría | Única escritura del portal sobre una persona: lista cerrada de cuatro valores, auditada | CON-010, CON-012, NFR-003 | COMP-004 y COMP-006 |
+| UC-001 Fichar entrada o salida | El flujo A1 (red caída) es el único comportamiento distribuido del sistema: localStorage + reintento + idempotencia + marca del cliente; umbral NFR-001 de 1 s | FR-013 (Volatility High), R003, AC-005 | COMP-002 en el servidor; el script de la página vive en la capa de Presentación (FR-013) |
+| UC-004 Exportar informe mensual CSV | Contrato de formato exacto (columnas y formatos fijos, CON-006) y EmployeeId = sAMAccountName leído de la sesión (CON-004) — toca la casa única del dato | CON-006, CON-004, R001 | COMP-002 |
+| UC-005 Corregir o insertar un fichaje | Régimen de correcciones: original conservado, valor anterior y motivo, auditado — define el rastro del dato | CON-008, NFR-003 | COMP-002; rastro por COMP-006 |
+| UC-011 Buscar empleados en el directorio | Lectura LDAP de seis atributos, huecos en blanco — superficie de R001 y del dato de casa única | CON-012, CON-001, R001 (Volatility High) | COMP-004, con COMP-005 (LDAP) y COMP-007 (columna de categoría) |
+| UC-010 Destacar noticia | Invariante global de una sola destacada impuesta en la transacción, venga de donde venga el cambio | CON-009 | COMP-003 |
+| UC-012 Asignar categoría del trabajador | La única escritura del portal sobre una persona: lista cerrada de cuatro valores, auditada | CON-010, CON-012, NFR-003 | COMP-007 (escritura y rastro); la pantalla vive en COMP-004 |
+| UC-007, UC-008, UC-009 | Ciclo de vida de noticias con auditoría y no-borrado | FR-008, FR-009, NFR-003 | COMP-003; rastro por COMP-006 |
 | UC-002, UC-003, UC-006 | Lecturas estables (histórico del mes, fichajes de todos, listado con filtro) | — | COMP-002 / COMP-003 |
-| UC-007, UC-008, UC-009 | Ciclo de vida de noticias con auditoría y no-borrado; sin volatile adicional | FR-008, FR-009, NFR-003 | COMP-003 y COMP-006 |
 
-Cobertura: los 12 UC de la Use-Case Model quedan realizados por los subsistemas COMP-001 a COMP-004 (tabla Traceability). Los tres diagramas de secuencia de los UC principales se producen en Elaboration como validación de las vistas.
-
+Cobertura: los 12 UC del Use-Case Model quedan realizados por los cuatro subsistemas COMP-002 a COMP-007 (tabla Traceability); COMP-005 y COMP-006 son mecanismos transversales que no realizan UC — identidad y rastro sirven a los que sí los realizan. El alcance del rastro es la lista cerrada de NFR-003: destacar y quitar el destacado no se auditan (decisión del stakeholder en la revisión LCO). Los tres diagramas de secuencia de los UC principales se producen en Elaboration como validación de las vistas.
 ## Logical View
 La descomposición sigue el eje de cambio declarado, no la lista de funciones ni las capas (corrige Software Architecture Document#F1; insumo: columna de Volatilidad corregida del Use-Case Model — High en UC-001, UC-004, UC-005, UC-011 — publicada por el System Analyst). Cuatro subsistemas nombrados por lo que encapsulan, más dos mecanismos transversales: el límite entre subsistemas es siempre por interfaz (REST del portal, contexto de identidad autenticada, entrada uniforme del rastro, lectura LDAP); ninguna dependencia de clase a clase cruza subsistema. La casa única del dato de persona (CON-012) sostiene la forma: COMP-005 vive aislado porque AD es de solo lectura y todo consumo pasa por su interfaz.
 
