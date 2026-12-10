@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Portal.Identidad;
 
@@ -24,10 +25,7 @@ public static class ServiceCollectionExtensions
 
         servicios.AddSingleton<IContextoIdentidad, ContextoIdentidad>();
         servicios.AddSingleton<ILecturaLdapDirectorio>(sp =>
-        {
-            var opciones = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<OpcionesLdap>>().Value;
-            return new LdapLector(opciones);
-        });
+            new LdapLector(sp.GetRequiredService<IOptions<OpcionesLdap>>().Value));
 
         return servicios;
     }

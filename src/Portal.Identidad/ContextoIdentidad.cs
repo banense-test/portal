@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Portal.Identidad;
 
@@ -22,10 +24,15 @@ public sealed class ContextoIdentidad(IHttpContextAccessor accessor) : IContexto
         return new SesionAutenticada(
             SamAccountName: RequiereSAM(user),
             NombreCompleto: RequiereNombre(user),
-            MiembroGrupoHr: user.IsInRole(RoleClaimGrupoHr));
+            MiembroGrupoHr: IsGrupoHR());
     }
 
-    public bool IsGrupoHR() => RequiereUsuario().IsInRole(RoleClaimGrupoHr);
+    public bool IsGrupoHR()
+    {
+        var user = RequiereUsuario();
+        var rol = RoleClaimGrupoHr();
+        return rol is not null && user.IsInRole(rol);
+    }
 
     public string GetSAMAccountName() => RequiereSAM(RequiereUsuario());
 
@@ -36,17 +43,13 @@ public sealed class ContextoIdentidad(IHttpContextAccessor accessor) : IContexto
     private static string RequiereSAM(ClaimsPrincipal user) =>
         user.FindFirstValue("sAMAccountName")
             ?? user.Identity?.Name
-            ?? throw new InvalidOperationException("Sesión sin sAMAccountName en claims: token no valido por OIDC (CON-020).");
+            ?? throw new InvalidOperationException("Sesión sin sAMAccountName en claims: token no validado por OIDC (CON-020).");
 
     private static string RequiereNombre(ClaimsPrincipal user) =>
         user.FindFirstValue("name") ?? string.Empty;
 
-    private string? RoleClaimGrupoHr => accessor.HttpContext?.RequestServices
-        .GetRequiredService<IConfiguration>().GetSection(OpcionesOidc.Seccion)["RoleGrupoHR"];
-}
-
-file static class GetRequiredServiceExtensions
-{
-    public static T GetRequiredService<T>(this IServiceProvider? provider) where T : notnull =>
-        provider?.GetService<T>() ?? throw new InvalidOperationException($"Servicio no registrado: {typeof(T).Name}");
+    /// <summary>El nombre del rol del grupo HR se lee de configuración en cada
+    /// evaluación (CON-027): valores reales solo en el despliegue de Infraestructura.</summary>
+    private string? RoleClaimGrupoHr() =>
+        accessor.HttpContext?.RequestServices?.GetRequiredService<IConfiguration>()[OpcionesOidc.Seccion + ":RoleGrupoHR"];
 }

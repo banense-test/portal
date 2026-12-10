@@ -5,19 +5,22 @@ namespace Portal.Identidad;
 /// biblioteca de subsistema (ADR-008, CON-015). Ni la presentación ni la base
 /// de datos convierten; la marca del cliente del fichaje (FR-013) cruza el
 /// límite ya formada y se guarda en UTC. Cono horario único (CON-014): no hay
-/// normalización multizona. Compila en Portal.Identidad y la reimplementación
-/// de subsistema (si la hubiera) debe citar esta clase, no duplicarla.
+/// normalización multizona.
 /// </summary>
 public static class HorasMadrid
 {
     public static readonly TimeZoneInfo Zona = CargaZona();
 
+    /// <summary>Convierte una marca Europe/Madrid a UTC. La marca debe llevar
+    /// el offset Europe/Madrid de su propia fecha — el servidor no adivina la
+    /// zona (FR-013, ADR-008): un offset ajeno se rechaza, nunca se tolera.</summary>
     public static DateTimeOffset MadridAUtc(DateTimeOffset marcaMadrid)
     {
-        var desplazamiento = Zona.GetUtcOffset(marcaMadrid);
-        return marcaMadrid.ToUniversalTime() - desplazamiento - marcaMadrid.Offset != TimeSpan.Zero
-            ? throw new ArgumentException("La marca debe llevar el offset Europe/Madrid de esa fecha.", nameof(marcaMadrid))
-            : new DateTimeOffset(marcaMadrid.DateTime, desplazamiento).ToUniversalTime();
+        var desplazamiento = Zona.GetUtcOffset(marcaMadrid); // la pared del reloj manda, no el offset del valor
+        if (marcaMadrid.Offset != desplazamiento)
+            throw new ArgumentException(
+                "La marca debe llevar el offset Europe/Madrid de su fecha (FR-013, ADR-008).", nameof(marcaMadrid));
+        return new DateTimeOffset(marcaMadrid.DateTime, desplazamiento).ToUniversalTime();
     }
 
     public static DateTimeOffset UtcAMadrid(DateTimeOffset marcaUtc) =>

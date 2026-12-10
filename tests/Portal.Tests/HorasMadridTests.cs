@@ -4,8 +4,7 @@ using Xunit;
 namespace Portal.Tests;
 
 /// <summary>Dual coverage de la conversión ADR-008 (CON-015): la marca del
-/// cliente del fichaje cruza el límite REST y se guarda en UTC.
-/// White-box: cada rama de offset (verano +2, invierno +1) y las inválidas.</summary>
+/// cliente del fichaje cruza el límite REST y se guarda en UTC./// White-box: cada rama de offset (verano +2, invierno +1) y las inválidas.</summary>
 public class HorasMadridTests
 {
     [Theory]
@@ -27,7 +26,7 @@ public class HorasMadridTests
     }
 
     [Fact]
-    public void El_medianoche_del_borde_de_un_par_conserva_la_fecha_natural_madrilena()
+    public void La_pared_de_medianoche_conserva_su_fecha_natural_madrilena()
     {
         // CON-007: un par nunca cruza medianoche — la fecha natural vive en Madrid.
         var midnightMadrid = new DateTimeOffset(2026, 6, 22, 0, 0, 0, TimeSpan.FromHours(2)); // verano
@@ -36,19 +35,17 @@ public class HorasMadridTests
     }
 
     [Fact]
-    public void Una_marca_con_offset_forenco_rechaza()
+    public void Una_marca_con_offset_ajeno_se_rechaza()
     {
-        // El servidor no inventa la zona: la marca llega ya formada como Europe/Madrid (FR-013, ADR-008).
+        // El servidor no adivina la zona: la marca llega ya formada como Europe/Madrid (FR-013, ADR-008).
         Assert.Throws<ArgumentException>(
             () => HorasMadrid.MadridAUtc(new DateTimeOffset(2026, 6, 22, 8, 2, 0, TimeSpan.Zero)));
     }
 
     [Fact]
-    public void La_zona_Europe_Madrid_resuelve_en_linux_y_windows()
+    public void La_zona_carga_con_offset_base_CET()
     {
-        Assert.Equal("Europe/Madrid", TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, HorasMadrid.Zona).ToString() is _ ? _ : _);
-        // la rama alternativa "W. Europe Standard Time" cubre el despliegue Windows (CON-003);
-        // Assert solo que la zona se carga: cualquiera de las dos IDs.
-        Assert.All(new[] { HorasMadrid.Zona.BaseUtcOffset }, offset => Assert.True(offset == TimeSpan.FromHours(1)));
+        // Rama de carga: IANA en CI/Linux, alternativa "W. Europe Standard Time" en el despliegue Windows (CON-003).
+        Assert.Equal(TimeSpan.FromHours(1), HorasMadrid.Zona.BaseUtcOffset);
     }
 }

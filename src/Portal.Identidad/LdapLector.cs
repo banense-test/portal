@@ -13,7 +13,7 @@ public sealed class LdapLector : ILecturaLdapDirectorio, IDisposable
 {
     /// <summary>Atributos LDAP que portan los seis campos del directorio (CON-012):
     /// nombre, puesto, departamento, oficina, email y teléfono de extensión.
-    /// sAMAccountName completo el EmployeeId (CON-004).</summary>
+    /// sAMAccountName completa la tarjeta y carga el EmployeeId (CON-004).</summary>
     internal static readonly string[] AtributosDirectorio =
     [
         "sAMAccountName", "displayName", "title", "department",
@@ -32,10 +32,9 @@ public sealed class LdapLector : ILecturaLdapDirectorio, IDisposable
 
     public IReadOnlyList<TarjetaDirectorio> BuscarEmpleados(FiltrosDirectorio filtros)
     {
-        var filtro = ComponeFiltroLdap(filtros);
         var peticion = new SearchRequest(
             _opciones.BaseDn,
-            filtro,
+            ComponeFiltroLdap(filtros),
             SearchScope.Subtree,
             AtributosDirectorio)
         { SizeLimit = 200 }; // plantel declarado: 200 empleados (STK-004)
@@ -60,7 +59,6 @@ public sealed class LdapLector : ILecturaLdapDirectorio, IDisposable
 
     public string GetFullName(string sAMAccountName)
     {
-        var filtro = ComponeFiltroLdap(new FiltrosDirectorio()) with { };
         var peticion = new SearchRequest(
             _opciones.BaseDn,
             ComponeAnd([EsPersona(), Igual("sAMAccountName", sAMAccountName)]),

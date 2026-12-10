@@ -8,6 +8,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- El mecanismo COMP-005 lee la identidad del pipeline HTTP del host (CON-020):
+         IHttpContextAccessor, IServiceCollection e IConfiguration viven en el framework compartido. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="System.DirectoryServices.Protocols" Version="8.0.0" />
   </ItemGroup>
 

@@ -14,8 +14,8 @@ public sealed class SustitutoOidc : IContextoIdentidad
 
     private SustitutoOidc(SesionAutenticada sesion) => _sesion = sesion;
 
-    public static SustitutoOidc Empleado(string sam = " empleado01") =>
-        new(new SesionAutenticada(sam.Trim(), "Empleado Uno", MiembroGrupoHr: false));
+    public static SustitutoOidc Empleado(string sam = "empleado01") =>
+        new(new SesionAutenticada(sam, "Empleado Uno", MiembroGrupoHr: false));
 
     public static SustitutoOidc PersonalRRHH(string sam = "rrhh01") =>
         new(new SesionAutenticada(sam, "RRHH Uno", MiembroGrupoHr: true));
@@ -25,11 +25,11 @@ public sealed class SustitutoOidc : IContextoIdentidad
     public string GetSAMAccountName() => _sesion.SamAccountName;
 
     /// <summary>El principal de claims que fabricaría el middleware OIDC real
-    /// (CON-20) — útil para probar ContextoIdentidad contra claims reales.</summary>
+    /// (CON-020) — útil para probar ContextoIdentidad contra claims reales.</summary>
     public static ClaimsPrincipal PrincipalDe(SesionAutenticada sesion)
     {
         var identidad = new ClaimsIdentity(
-            authenticationType: " OIDC-test",
+            authenticationType: "OIDC-test",
             nameType: "sAMAccountName",
             roleType: "http://schemas.microsoft.com/ws/2008/06/identity/claims/role");
         identidad.AddClaim(new Claim("sAMAccountName", sesion.SamAccountName));
@@ -58,7 +58,7 @@ public sealed class SustitutoLdap : ILecturaLdapDirectorio
     /// con huecos (R001) en las tres oficinas (CON-014).</summary>
     public static SustitutoLdap PlantelConHuecos() => new(
         new TarjetaDirectorio("empleado01", "Ana Álvarez", "Analista", "IT", "Madrid", "ana@cubacorp.local", "1101"),
-        new TarjetaDirectorio("empleado02", "Bruno Báez", null, "IT", "Madrid", "bruno@cubacorp.local", "1102"),   // puesto vacío (R001)
+        new TarjetaDirectorio("empleado02", "Bruno Báez", null, "IT", "Madrid", "bruno@cubacorp.local", "1102"),    // puesto vacío (R001)
         new TarjetaDirectorio("empleado03", "Carla Cruz", "Contable", "Finanzas", "Barcelona", "carla@cubacorp.local", null), // extensión vacía (R001)
         new TarjetaDirectorio("rrhh01", "Diana Duarte", "Directora RRHH", "RRHH", "Madrid", "diana@cubacorp.local", "2101"));
 
