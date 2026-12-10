@@ -1635,3 +1635,46 @@ end note
 **Ruta de salida.** Cuarta convocatoria de la puerta LCO sobre los artefactos corregidos, tras las acciones de `Resolutions and Actions`. El remedio para un hito que se retrasa es otra iteración, declarado por CON-032 y consistente con la contingencia de R005; el alcance declarado no se recorta ni se aplaza para acortar la fase, y no se añade una fecha ni un presupuesto que el proyecto no tiene declarados. Si la cuarta convocatoria encuentra LCO-2 y LCO-8 en MET, la fase de Inception se sanciona y Elaboration queda habilitada.
 
 **Alcance de este juicio.** El veredicto se pronuncia sobre los once artefactos persistidos y sobre el grafo de trazas del proyecto en esta convocatoria. No se pronuncia sobre la Iteration Assessment, que se escribe después de esta revisión. El Iteration Assessment, el Review Coordinator y el Project Manager registran el cierre de la iteración y el gasto medido; esta lente registra la puerta.
+
+### Review Coordinator lens
+<!-- review: Inception I3 -->
+
+**Disposición del hito: NO-GO.** Seis de los ocho criterios de salida se cumplen; LCO-2 y LCO-8 no. La línea base no está libre de Mayores y la fase no avanza a Elaboration. El stakeholder confirmó el alcance y los objetivos y denegó la sanción sabiendo el veredicto.
+
+Stakeholder confirmation: CONFIRMED
+
+Stakeholder sanction: REFUSED
+
+**Fundamento de la disposición.** Dos Mayores y ningún Crítico. La puerta no escala al stakeholder por ambigüedad ni por contradicción: los tres defectos son correcciones de contenido que su propietario ya posee, y ninguno depende de una decisión suya. La sanción se deniega por el estado de la línea base, no por el estado del proyecto: el alcance está confirmado por tercera vez, el plan es ejecutable, la arquitectura es factible, los riesgos están puntuados y aceptados, y el gobierno del cambio funciona.
+
+**Lo que esta convocatoria probó, y lo que la siguiente debe repetir.** Los siete hallazgos heredados se cerraron en el artefacto y no en el registro, y eso despejó el camino sin barrer el universo: NFR-002 nunca estuvo en la lista de nadie y sigue sin arista, y la evidencia SCM del Test Evaluation Summary se escribió contra un estado que ya no era el vigente. La cuarta convocatoria no puede limitarse a comprobar que los tres cierres se produjeron — tiene que volver a medir el grafo y el SCM, que es de donde salieron los dos Mayores de hoy.
+
+#### Deuda de revisión al cierre de la convocatoria
+
+| Indicador | Valor | Estado |
+|---|---|---|
+| Hallazgos abiertos con propietario asignado | 3 de 3 | Pass |
+| Hallazgos abiertos con plazo asignado | 3 de 3 | Pass |
+| Hallazgos vencidos | 0 de 3 | Pass — no procede escalado al Project Manager |
+| Hallazgos que exigen decisión del stakeholder | 0 de 3 | Pass — la puerta no escala |
+| Críticos abiertos | 0 | Pass |
+| Criterio de salida `LCO-8` | NO MET | Fail — dos Mayores abiertos |
+
+La deuda de revisión es de tres hallazgos, ninguno vencido y ninguno sin dueño. La regla de escalado no se activa: un hallazgo vencido se escala al Project Manager en un día hábil y se registra como riesgo de revisión; un defecto que reaparece sin corrección se eleva como riesgo de proceso al CCB. Ninguna de las dos condiciones se cumple aquí.
+
+#### Riesgo de revisión que esta convocatoria deja abierto
+
+| Riesgo | Condición que lo materializa | Tratamiento |
+|---|---|---|
+| El universo de defectos no se agota midiendo solo lo corregido | Dos de los tres hallazgos de hoy nacieron de volver a medir, no de la lista heredada | La cuarta convocatoria repite la medición del grafo y del SCM, no solo la verificación de los tres cierres |
+| Un criterio puede seguir en NO MET por causa nueva y leerse como repetición | LCO-2 y LCO-8 ya no se deben a las ocho aristas SUSPECT ni a los seis Mayores de REV-02 | El fundamento de cada criterio se registra contra la causa vigente, no contra la de la convocatoria anterior |
+
+Ninguno de los dos es un riesgo del proyecto: son condiciones de la revisión, y su tratamiento es la forma en que se convoca la siguiente. No se escalan al CCB porque no describen un fallo del proceso sino la razón por la que la fase itera.
+
+#### Ruta de salida
+
+Cuarta convocatoria de la puerta LCO sobre los artefactos corregidos, tras las tres acciones de `Resolutions and Actions`. El remedio para un hito que se retrasa es otra iteración, declarado por CON-032 y consistente con la contingencia de R005; el alcance declarado no se recorta ni se aplaza para acortar la fase, y no se añade una fecha ni un presupuesto que el proyecto no tiene declarados (CON-023). Si la cuarta convocatoria encuentra LCO-2 y LCO-8 en MET con la línea base libre de Críticos y Mayores, la sanción vuelve al stakeholder y Elaboration queda habilitada.
+
+#### Alcance de este juicio
+
+La disposición se pronuncia sobre los once artefactos persistidos y sobre el grafo de trazas del proyecto en esta convocatoria, con las tres lentes que ejecutaron. No se pronuncia sobre el Iteration Assessment, que se escribe después de esta revisión, ni sobre el Iteration Plan en lo que respecta a los hallazgos de esta iteración, que llegan al plan en el punto de evaluación posterior por diseño del proceso.
