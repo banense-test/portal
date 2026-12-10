@@ -226,6 +226,10 @@ end note
 | CLS-006 RepositorioFichajes | CLS (COMP-002) | persistencia sobre TBL-001 (PostgreSQL 18) |
 | ACL-003 ClockPageScript | script de página — capa de presentación | buffer de reintento (localStorage, ventana de 5 minutos, AC-005) |
 
+### UC-004 — Exportar informe mensual CSV (FR-004)
+
+**Realización por colaboración:** ACL-009 (controlador RRHH), COMP-002 como servidor, COMP-005 por interfaz (FullName de AD, CON-004) y COMP-007 por interfaz (columna WorkerCategory, CON-011). El contrato exacto de la exportación (CON-006) lo impone CLS-003 en el servidor:
+
 ## Design Packages and Classes
 
 ### Clases de UI (realización de la capa de presentación)
