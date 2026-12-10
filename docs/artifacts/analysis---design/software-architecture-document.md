@@ -507,14 +507,100 @@ end note
 
 El mapeo runtime sigue la Vista Lógica: el host consume los contratos REST de los cuatro subsistemas; Portal.Identidad y Portal.Auditoría los sirven a todos. Los sustitutos OIDC y LDAP de CON-027 viven como piezas de prueba en `tests/Portal.Tests`. La build y los tests corren en la CI alojada del proveedor SCM (CON-022): nunca despliega, nunca guarda datos o credenciales de producción — despliega Infraestructura (CON-028). ADR-007 añade la separación de la marca del cliente (CON-015) en este mapeo: la conversión Europe/Madrid → UTC ocurre en el límite REST de cada biblioteca de subsistema, no en la presentación.
 ## Data View
-Cuatro familias de datos, todas en PostgreSQL 18 (CON-019), sin migración de datos (CON-029):
+Cuatro familias de datos, todas en PostgreSQL 18 (CON-019), sin migración de datos (CON-029). La forma del esquema físico el Database Designer la fija en el Design Model (la Vista de Datos fija el mapeo por familia, las invariantes de transacción y la única casa de cada dato); este mapeo compone la base de datos que ADR-003 manda — una sola base con las cuatro familias — y las reglas de negocio en el dato:
 
-1. **Fichajes y su régimen de correcciones** (COMP-002) — un par por empleado y fecha natural como máximo (CON-007); el original de una corrección/inserto nunca se sobrescribe ni se borra (CON-008); marcas en UTC (CON-015); clave de idempotencia única para el reintento del POST (FR-013).
-2. **Noticias** (COMP-003) — ciclo publicar/editar/despublicar/destacar; jamás se borra una noticia (FR-009); invariante de una sola destacada impuesta en la transacción (CON-009).
-3. **Categoría del trabajador** (COMP-007) — la excepción del patrón: la única escritura del portal sobre una persona, en una tabla local de dos columnas (id de usuario de AD → categoría, CON-012); lista cerrada de cuatro valores (CON-010); sin categoría, blanco — sin valor por defecto (CON-011).
-4. **Rastro de auditoría** (COMP-006) — el rastro del ciclo de vida de noticias y de las otras escrituras de gestión se escribe por la entrada uniforme de COMP-006; NFR-003 lista lo que se rastrea y la lista es la cerrada del stakeholder: publicación, edición y despublicación de noticias (FR-007, FR-008, FR-009), cambio de categoría de trabajador (FR-012) y corrección/inserto de fichaje — solo este último con valor anterior y motivo (CON-008). **Destacar una noticia y quitarle el destacado NO se auditan** — el stakeholder declinó explícitamente esa auditoría (decisión registrada en la revisión LCO; corrige el arrastre de Supplementary Specification#F1 sobre este artefacto). Se escribe en la misma transacción de la operación para cumplimiento y se lee directamente de la base de datos: sin pantalla de consulta en el portal (NFR-003).
+```plantuml
+@startuml Portal_SAD_DataView
+title Vista de Datos — cuatro familias en PostgreSQL 18 (CON-019), mapeo por subsistema y casas del dato
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+top to bottom direction
 
-Los seis campos del directorio no viven en la base de datos: se leen de AD por LDAP a través de la interfaz de COMP-005 y son de solo lectura (CON-001, CON-012) — no hay nada que auditar ahí (NFR-003). El esquema físico (tablas, índices, unicidad de idempotencia) lo fija el Diseñador de Base de Datos en el Design Model de Elaboration [el trigger del artefacto Data Model no se dispara: el dato queda inline en el Design Model según DC §5.2].
+package "PostgreSQL 18 (CON-019) — nodo Windows Server B (ADR-005)" as PGDB {
+
+  package "Familia 1 — Fichajes y su régimen de correcciones (COMP-002)" #DAE8FC {
+    class "TBL-001 Fichajes" as T1 {
+      id_fichaje : PK
+      sAMAccountName : varchar  (CON-004)
+      extremo : enum { entrada, salida }
+      marca_utc : timestamptz  (CON-015 — UTC)
+      fecha_natural : date      (CON-007)
+      clave_idempotencia : varchar UNIQUE  (FR-013)
+      id_empleado_ad : varchar  (CON-012 — enlace, único campo de persona local en familia 1)
+    }
+    class "TBL-002 Rastro de correcciones de fichaje" as T2 {
+      id_rastro : PK
+      id_fichaje_original : FK
+      valor_anterior : varchar  (CON-008)
+      motivo : texto_libre
+      autor, marca_utc : timestamptz
+    }
+  }
+
+  package "Familia 2 — Noticias (COMP-003)" #D5E8D4 {
+    class "TBL-003 Noticias" as T3 {
+      id_noticia : PK
+      titulo, cuerpo, fecha_publicacion, categoria : enum { General, RRHH, IT, Eventos }
+      estado : enum { publicada, despublicada }  (FR-009 — nunca se borra)
+      destacada : boolean  — invariante CON-009: max 1 en transacción
+    }
+  }
+
+  package "Familia 3 — Categoría del Trabajador (COMP-007)" #E1D5E7 {
+    class "TBL-004 CategoriaTrabajador" as T4 {
+      id_empleado_ad : varchar PK  (CON-012 — enlace id de usuario de AD)
+      categoria : enum { Full-time, Part-time, Contractor, Intern } NULL  (CON-010, CON-011)
+    }
+  }
+
+  package "Familia 4 — Rastro de auditoría (COMP-006)" #FDEBD0 {
+    class "TBL-005 RastroAuditoria" as T5 {
+      id_rastro : PK
+      operacion : enum { publicar, editar, despublicar, asignar_categoria }
+      entidad, entidad_id
+      autor, marca_utc (NFR-003 — autor + marca de tiempo en todos)
+    }
+  }
+}
+
+note bottom of T4
+  La excepción del patrón: la única escritura sobre una
+  persona. Dos columnas y NADA más (CON-012) — sin
+  sincronización, sin reconciliación, sin conflicto.
+  Los SEIS campos del directorio NO viven aquí:
+  se leen de AD por LDAP a través de ILDAP (COMP-005).
+end note
+
+note bottom of T3
+  Las categorías de noticia (General, RRHH, IT, Eventos) son
+  las de FR-006 — distintas de las cuatro categorías de
+  trabajador de CON-010 (TBL-004). Sin borrado (FR-009).
+  Destacar NO escribe rastro (lista cerrada de NFR-003).
+end note
+
+note bottom of T1
+  Un par nunca cruza la medianoche (CON-007): el par pertenece
+  a una fecha_natural única y la fila del CSV se indexa por ella.
+  El POST repetido con LA MISMA clave de idempotencia recibe
+  LA MISMA confirmación — un solo registro (FR-013).
+  La fila del día incompleto se EXPORTA con ClockOut y
+  HoursWorked vacíos (CON-005): la semántica vive en la
+  exportación, no en el dato.
+end note
+
+note bottom of T5
+  Lista cerrada de NFR-003: publicación, edición y
+  despublicación de noticias, cambio de categoría de trabajador,
+  corrección/inserto de fichaje. Destacar y quitar el destacado
+  NO se rastrean (decisión del stakeholder). Valor anterior y
+  motivo SOLO en la corrección (CON-008) — TBL-002.
+  La auditoría se lee directamente de la base: sin pantalla (NFR-003).
+end note
+@enduml
+```
+
+Lectura del mapeo: la fila del fichaje pertenece a un día natural y su clave de idempotencia es única — la deduplicación es un éxito con resultado conocido (el POST repetido recibe LA MISMA confirmación, FR-013); la fila incompleta se exporta con ClockOut y HoursWorked vacíos — la semántica de CON-005 vive en la exportación, no en el dato; ninguna noticia se borra (FR-009) y la invariante de destacada se impone en la transacción (CON-009); la tabla de categoría es la excepción del patrón: dos columnas y nada más (CON-012). Los seis campos del directorio no viven en la base: se leen de AD por LDAP a través de ILDAP (CON-001, CON-012) — no hay nada que auditar ahí. El esquema físico (tablas, índices, unicidad de idempotencia, TBL-001..TBL-005 como forma) lo fija el Database Designer en el Design Model de Elaboration [el trigger del artefacto Data Model no se dispara: el dato queda inline en el Design Model según DC §5.2].
 ## Size and Performance
 Escala declarada: 200 empleados (STK-004) en 3 oficinas, pico esperado en los cambios de jornada, con la búsqueda de directorio exigida bajo 10 s del AC-003 y los picos resueltos con un runtime en un nodo (ADR-001: sin balanceo ni clúster) y la base de datos en otro (ADR-005). Objetivos declarados únicamente, medidos como los vive el empleado:
 
