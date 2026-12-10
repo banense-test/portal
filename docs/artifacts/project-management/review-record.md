@@ -1656,7 +1656,7 @@ Stakeholder sanction: REFUSED
 | Hallazgos abiertos con propietario asignado | 3 de 3 | Pass |
 | Hallazgos abiertos con plazo asignado | 3 de 3 | Pass |
 | Hallazgos vencidos | 0 de 3 | Pass — no procede escalado al Project Manager |
-| Hallazgos que exigen decisión del stakeholder | 0 de 3 | Pass — la puerta no escala |
+| Hallazgos que exigen decisión del stakeholder | 0 de 3 | Pass — la orden recibida confirma que no la requieren |
 | Críticos abiertos | 0 | Pass |
 | Criterio de salida `LCO-8` | NO MET | Fail — dos Mayores abiertos |
 
@@ -1673,8 +1673,24 @@ Ninguno de los dos es un riesgo del proyecto: son condiciones de la revisión, y
 
 #### Ruta de salida
 
-Cuarta convocatoria de la puerta LCO sobre los artefactos corregidos, tras las tres acciones de `Resolutions and Actions`. El remedio para un hito que se retrasa es otra iteración, declarado por CON-032 y consistente con la contingencia de R005; el alcance declarado no se recorta ni se aplaza para acortar la fase, y no se añade una fecha ni un presupuesto que el proyecto no tiene declarados (CON-023). Si la cuarta convocatoria encuentra LCO-2 y LCO-8 en MET con la línea base libre de Críticos y Mayores, la sanción vuelve al stakeholder y Elaboration queda habilitada.
+Cuarta convocatoria de la puerta LCO sobre los artefactos corregidos, tras las tres acciones de `Resolutions and Actions` y la orden de corrección y cierre que el stakeholder acaba de dar. El remedio para un hito que se retrasa es otra iteración, declarado por CON-032 y consistente con la contingencia de R005; el alcance declarado no se recorta ni se aplaza para acortar la fase, y no se añade una fecha ni un presupuesto que el proyecto no tiene declarados (CON-023). Si la cuarta convocatoria encuentra LCO-2 y LCO-8 en MET con la línea base libre de Críticos y Mayores, la sanción vuelve al stakeholder y Elaboration queda habilitada.
 
 #### Alcance de este juicio
 
 La disposición se pronuncia sobre los once artefactos persistidos y sobre el grafo de trazas del proyecto en esta convocatoria, con las tres lentes que ejecutaron. No se pronuncia sobre el Iteration Assessment, que se escribe después de esta revisión, ni sobre el Iteration Plan en lo que respecta a los hallazgos de esta iteración, que llegan al plan en el punto de evaluación posterior por diseño del proceso.
+
+#### Orden del stakeholder sobre esta convocatoria
+
+El stakeholder responde a la consolidación de REV-03: «Podéis corregir y cerrar los findings?»
+
+La orden se registra tal como se enuncia: corregir los tres hallazgos abiertos y cerrarlos. No añade condición, límite ni prohibición, no reordena las prioridades ya fijadas y no reabre alcance ni objetivos — coherente con su instrucción de las dos convocatorias anteriores de ejecutar el orden priorizado.
+
+Qué significa en la práctica para cada propietario:
+
+| Hallazgo | Acción ordenada | Propietario | Cierre |
+|---|---|---|---|
+| `Software Architecture Document#F4` (Mayor) | Corregir: publicar la fila de NFR-002 con `Derives` y registrarla en el grafo | Software Architect | Reviewer, con `resolve_artifact_finding` tras verificar la arista en el árbol |
+| `Test Evaluation Summary#F4` (Mayor) | Corregir: reescribir la evidencia SCM sobre el estado medido | Test Manager | Reviewer, con `resolve_artifact_finding` tras cotejar con el Change Request |
+| `Software Architecture Document#F5` (Menor) | Corregir: llevar el rótulo de Architectural Representation al estado vigente | Software Architect | Reviewer, con `resolve_artifact_finding` |
+
+La orden del stakeholder no sustituye la verificación: un hallazgo se cierra cuando el defecto deja de existir en el artefacto y la lente que lo emitió lo materializa en el ledger. Escribir «corregido» en este documento no cierra nada, y la coordinación no declara cerrado ningún hallazgo por orden recibida.
