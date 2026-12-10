@@ -8,9 +8,73 @@
 | Propietario | Change Control Manager |
 | Idioma | Español (CON-033), identificadores y valores declarados no se traducen |
 ## Change Request Log
-El registro de las CR ES el tracker del SCM: cada Issue que reporta un defecto o solicita un cambio a un artefacto es una CR del régimen `cr:*` — desde su admisión (`change-request` + `cr:logged`) hasta su cierre (`cr:complete` o `cr:rejected`). El estado de cada CR vive en las etiquetas de su Issue — single source of truth — y el análisis de impacto vive en el cuerpo de su propio Issue; ni esta sección ni ninguna otra duplican esos hechos.
+Flujo de revisión de la junta (CCB) — el ciclo completo de la CR en la convocatoria, desde la admisión del remitente en el tracker hasta el cierre verificado, con las dos guardas (park arquitectónico, deferimiento) y la verificación del cierre:
 
-Estado medido del tracker en Elaboration E1 (consulta `scm_list_issues(projectId, state=all)` del 2026-12-10): cinco Issues abiertas — las cuatro CR aprobadas con ejecutor (Issues #7, #8, #9, #10) y la una CR en park a la espera del Architect (Issue #6) — y una cerrada en todo el historial (Issue #2, `cr:complete`). Las CR abiertas con su propietario se listan en Decisions and Status; las métricas de la convocatoria, también allí.
+```plantuml
+@startuml Portal_CCM_CCBWorkflow_Elab
+title Flujo de revision de la junta (CCB) — de la admision de la CR en el tracker a su cierre verificado
+skinparam shadowing false
+skinparam activityDiamondBackgroundColor #FFF2CC
+
+|#LightYellow|Remitente|
+start
+:Abre UN Issue de CR en el tracker\n(change-request + cr:logged);
+:Declara la severidad por consecuencia\n(blocker | major | minor | trivial);
+|#D5E8D4|Change Control Manager|
+:Triaje — asigna los ejes de la junta\npriority (urgencia) + nature + impact;
+if (¿los cuatro ejes en las etiquetas?) then (no)
+  :completa los ejes en el mismo Issue\n(nunca un Issue nuevo);
+else (sí)
+endif
+if (¿impact:architectural\nsin decision del Architect?) then (sí)
+  :Park — etiqueta needs-architect-review;
+  note right
+    La junta NO aprueba: guarda arquitectonica
+    (RUP Ch.13 CCB — concurrence del Architect).
+    A la espera de architect:concurs / architect:rejects.
+  end note
+  |#DAE8FC|Software Architect|
+  :Registra su decision en EL MISMO Issue;
+  if (¿ratifica el mecanismo?) then (concurs)
+    |#D5E8D4|Change Control Manager|
+    :Park levantado — vuelve a cr:logged;
+    :Acto 1: nombrar el ejecutor;
+    :Acto 2: cr:approved + assigned:<rol>;
+  else (rejects)
+    |#D5E8D4|Change Control Manager|
+    :cr:rejected con la razon del Architect;
+    stop
+  endif
+else (no)
+endif
+|#D5E8D4|Change Control Manager|
+if (¿prioridad medium/low, o high sin capacidad?) then (sí)
+  :cr:deferred-next-iteration;
+  note right
+    nunca critical — retiene el release.
+    El cuerpo nombra la fase/iteracion de entrada.
+  end note
+  stop
+else (no — entra en la convocatoria)
+  :APROBADA — cr:approved + assigned:<rol>;
+endif
+|#E8F5E9|Ejecutor asignado|
+:Implementa la correccion en su tramo;
+:Abre el PR referenciando #<issue>;
+|#D5E8D4|Change Control Manager|
+:Verificacion del cierre;
+if (¿artefacto corregido O PR linked cerrado Y fusionado?) then (sí)
+  :cr:complete — cierra el Issue;
+  note right
+    un PR abierto o cerrado sin fusion
+    mantiene la CR abierta.
+  end note
+else (no)
+  :la CR sigue abierta bajo su ejecutor;
+endif
+stop
+@enduml
+```
 ## Impact Analysis
 El análisis de impacto de cada Petición de Cambio es obligatorio antes de su aprobación (RUP Ch.13) y vive en el cuerpo de su Issue del tracker — triaje con los cinco ejes del estado, los artefactos afectados, el coste, el calendario y el veredicto de arquitectura. Esta sección ya no duplica el análisis por fila: el Issue es la única fuente; el registro por CR de Inception se retiró con la versión It-4. La junta ejecuta el análisis analítico desde el tracker: el cuerpo del Issue es su entrada.
 
