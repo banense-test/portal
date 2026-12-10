@@ -2344,3 +2344,95 @@ stop
 | `Stakeholder confirmation` | `CONFIRMED` |
 | `Stakeholder sanction` | `GRANTED` |
 | Alcance planificado de la fase | Completo |
+
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+<!-- review: Elaboration I1 -->
+
+**Disposición de esta lente: CAMBIOS SOLICITADOS en los dos PR — ningún código de producto entra en `iteration/E1` por esta revisión.**
+
+Cinco Mayores y dos Menores. Cero Críticos: ningún defecto exige una decisión del stakeholder y por eso esta lente no emite `REQUIRES_USER_INPUT`. El mecanismo es bueno y el defecto es de entrega: COMP-006 impone ADR-003 y la lista cerrada de NFR-003 dentro del propio mecanismo —incluida la ausencia de auditoría del destacado que el stakeholder declinó—, COMP-002 impone CON-007 y la deduplicación de FR-013 en el servidor y no en la pantalla, y la conversión horaria vive en la frontera REST como ADR-008 manda. Lo que impide aprobar es que dos de los tres mecanismos entregados no están todavía donde el producto los ejecuta: COMP-005 no se conecta al pipeline y la corrección de UC-005 no puede completarse.
+
+```plantuml
+@startuml CR_ElaborationE1_Disposition
+title Disposición de la lente de código — qué se verificó, qué impide aprobar, qué no decide
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Entregado y verificado en el producto" #D5E8D4 {
+  class "COMP-006 AuditoriaService" as G1 {
+    ADR-003 : se niega a escribir fuera de transaccion
+    NFR-003 : lista cerrada, destacar no audita
+    prueba : transaccion abandonada no deja rastro
+  }
+  class "COMP-002 regimen del par" as G2 {
+    CON-007 : un par por empleado y dia, sin medianoche
+    FR-013 : misma clave, misma confirmacion
+    ADR-008 : Madrid a UTC en la frontera REST
+  }
+  class "Sustitutos de prueba CON-027" as G3 {
+    puesto y extension vacios plantados (R001)
+    escape de metacaracteres LDAP cubierto
+  }
+}
+
+package "Rechazado: lo que impide aprobar" #F8CECC {
+  class "F4 COMP-005 sin conectar" as R1 {
+    criterio : untested-delivery
+    efecto : ninguna ruta del producto alcanza INT-001
+  }
+  class "F1 UC-005 no completa" as R2 {
+    criterio : design-divergence
+    efecto : la correccion de un extremo cae siempre
+  }
+  class "F2 rastro del inserto del par" as R3 {
+    criterio : consumed-defect
+    efecto : una fila de dos queda sin rastro
+  }
+  class "F5 y F6" as R4 {
+    F5 : LdapConnection compartida sin seguridad de hilos
+    F6 : EmployeeId sustituido por Identity.Name
+  }
+}
+
+package "Lo que esta lente no decide" #EEEEEE {
+  class "La forma del dato" as N1 {
+    CON-007 contra CON-008 : Peticion de Cambio
+    esta lente no la adjudica
+  }
+  class "Sancion del hito LCA" as N2 {
+    autoridad : Management Reviewer y stakeholder
+    esta lente aporta disposición, no veredicto de fase
+  }
+  class "Gasto y cierre de iteracion" as N3 {
+    propietario : Project Manager
+    CON-023 : ninguna caja de tokens
+  }
+}
+
+G1 --> R1
+G2 --> R2
+G3 --> R3
+R1 --> N1
+R2 --> N1
+R3 --> N2
+R4 --> N3
+
+note bottom of R1
+  Un subsistema probado y un subsistema conectado no son
+  lo mismo: este PR entrega el primero sin el segundo.
+end note
+note bottom of N1
+  Mientras la Peticion de Cambio no se decida, la marca
+  [DEFERRED] es lo que el proceso admite, no un comentario.
+end note
+@enduml
+```
+
+**Qué significa esta disposición para la iteración.** El gate está cerrado en los dos PR hasta que los siete defectos tengan resolución. No es un retraso del calendario —CON-032 nombra otra iteración como remedio de un hito que se retrasa— ni un recorte de alcance: es el criterio aplicado, un Mayor en código que otro rol va a consumir. La exportación CSV consumirá F6; el Test Designer construirá sobre F5; el Database Designer tendrá que decidir F1. Aprobar con esos tres dentro propagaría el defecto a un artefacto que ningún PR de código puede corregir después.
+
+**Qué no hace esta lente.** No reabre alcance, objetivos ni exclusiones. No fija fecha, duración ni coste. No adjudica la forma del dato entre CON-007 y CON-008 — eso es de una Petición de Cambio. No revisa código sobre un CI rojo, y los dos builds están en success. No sustituye la sanción del hito LCA ni el cierre de la iteración.
+
+**Estado de la fase.** Elaboration no cierra por esta revisión: cinco Mayores abiertos en el Implementation Model. La iteración tiene trabajo de corrección con propietario y plazo, y esta lente vuelve sobre los mismos siete `findingKey` en la próxima convocatoria.
