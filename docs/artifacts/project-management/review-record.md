@@ -1100,122 +1100,37 @@ Architectural Representation abre con «Versión Inception IT-2» y cierra con �
 
 ## Resolutions and Actions
 ### Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-<!-- review: Inception I3 -->
+#### Cierres materializados en esta convocatoria
 
-Cinco cierres de esta lente, todos verificados en el contenido corregido y no en el registro de cierre. Los tres hallazgos abiertos de hoy se asignan con propietario y se ordenan por precedencia única.
+Los tres hallazgos abiertos de esta lente se cerraron con `resolve_artifact_finding` tras verificar el defecto en el contenido del artefacto y en el estado medido —no en el registro de cierre—. La orden del stakeholder de corregir y cerrar los hallazgos queda ejecutada en lo que a esta lente corresponde.
 
-```plantuml
-@startuml ReviewerLCO3_ResolutionLedger
-title Cierres y acciones abiertas de la lente tecnica - Inception It-3
-skinparam shadowing false
-skinparam classAttributeIconSize 0
-skinparam packageStyle rectangle
-
-package "CERRADOS en REV-03 - verificados en el contenido" #D5E8D4 {
-  class "Vision F1 - Resolved" as R1 {
-    evidencia : tabla Features sin columna Volatilidad
-    evidencia : nota que remite al UC de cada funcion
-    verificado en : seccion Features leida
-  }
-  class "Risk List F1 - Resolved" as R2 {
-    evidencia : Document Control en Iteracion 3
-    evidencia : nodo «Registro de riesgos vigente»
-    verificado en : Document Control y Risk Classification
-  }
-  class "Iteration Plan F2 - Resolved" as R3 {
-    evidencia : tabla de CU con columnas CU, Nombre, Fuente, Tratamiento
-    evidencia : UC-011 y UC-012 sin valor de volatilidad
-    verificado en : Use Cases and Scenarios Addressed
-  }
-  class "Software Architecture Document F3 - Resolved" as R4 {
-    evidencia : arbol de trazas sin SUSPECT en las 8 aristas
-    evidencia : custodia fechada 2026-12-10 en la tabla Traceability
-    verificado en : get_trace_chain + seccion Traceability
-  }
-  class "Test Evaluation Summary F3 - Resolved" as R5 {
-    evidencia : cuatro High nombrados en Test Summary, Test Scope,
-    evidencia : Estrategia de cobertura y diagrama de mision
-    evidencia : insumos de Elaboration redirigidos a los cuatro
-    verificado en : secciones Test Summary y Test Scope leidas
-  }
-}
-
-package "ABIERTOS en REV-03 - lente tecnica" #F8CECC {
-  class "Software Architecture Document F4 - Mayor" as A1 {
-    criterio : trace-gap
-    defecto : NFR-002 sin arista en el grafo ni en la tabla
-    propietario : Software Architect
-    plazo : antes de la tercera convocatoria del hito
-    accion : publicar la fila Derives de NFR-002
-  }
-  class "Test Evaluation Summary F4 - Mayor" as A2 {
-    criterio : consumed-defect
-    defecto : evidencia SCM contra el estado medido
-    propietario : Test Manager
-    plazo : antes de la tercera convocatoria del hito
-    accion : reescribir la fila sobre el run 48513561171
-  }
-  class "Software Architecture Document F5 - Menor" as A3 {
-    criterio : contained-defect
-    defecto : prosa rotulada IT-2 y segunda convocatoria
-    propietario : Software Architect
-    plazo : siguiente turno del propietario
-    accion : llevar el rotulo a la tercera convocatoria
-  }
-}
-
-package "Precedencia" #FFF2CC {
-  class "Orden de ejecucion" as P {
-    paso 1 : SAD F4 - la arista que falta mueve LCO-2
-    paso 2 : SAD F5 - mismo artefacto, mismo turno, sin coste
-    paso 3 : TES F4 - independiente, se ejecuta en paralelo
-    ninguna : requiere decision del stakeholder
-  }
-}
-
-R1 --> A1 : mismo turno distinto, sin dependencia
-A1 --> A3 : mismo artefacto, se corrigen juntos
-A2 --> P
-A1 --> P
-A3 --> P
-
-note bottom of R4
-  Este cierre no se apoya en el registro de la custodia:
-  se apoya en que el arbol de trazas, consultado hoy,
-  no imprime una sola marca SUSPECT en las ocho aristas
-  de realizacion. Es el grafo el que confirma la revision.
-end note
-note bottom of P
-  Ningun hallazgo abierto de esta lente pide una decision
-  que solo el stakeholder pueda tomar. Por eso esta lente
-  no emite REQUIRES_USER_INPUT.
-end note
-@enduml
-```
-
-#### Cierres verificados de esta lente
-
-| Hallazgo | Severidad previa | Criterio | Qué se corrigió, y dónde se verificó |
+| Hallazgo | Criterio | Cómo se verificó el cierre | Resultado |
 |---|---|---|---|
-| `Vision#F1` | Mayor | `consumed-defect` | La columna Volatilidad desapareció de la tabla Features: sus columnas son `#`, Función, Trazabilidad, Casos de uso que la realizan y Criterio de éxito observable; la nota que cierra la tabla declara que la volatilidad se lee en la columna única del Use-Case Model y que el artefacto no publica valores propios. Los motivos rechazados («el mecanismo está fijado», «formato y régimen fijados por regla declarada») ya no aparecen. Verificado en la sección Features. |
-| `Risk List#F1` | Menor | `contained-defect` | El Document Control declara «Iteración 3 (Ciclo 1)» con el estado real, y el nodo del diagrama de clasificación pasó a «Registro de riesgos vigente», sin iteración en el título, de modo que no volverá a quedar atrás. Verificado en Document Control y Risk Classification. |
-| `Iteration Plan#F2` | Mayor | `consumed-defect` | La tabla «Use Cases and Scenarios Addressed» ya no publica valor de volatilidad: sus columnas son CU, Nombre, Fuente y Tratamiento. Los dos valores falsos desaparecieron (UC-011 donde es High, UC-012 donde es Low) y la frase que autorizaba al plan a no reproducir la columna ahora describe lo que la tabla hace. Verificado en esa sección. |
-| `Software Architecture Document#F3` | Mayor | `trace-gap` | Las ocho aristas de realización dejaron de estar SUSPECT: el árbol de trazas devuelve UC-002 a UC-005 → COMP-002, UC-006 a UC-008 → COMP-003 y UC-011 → COMP-004, todas `Realizes` limpias, sin marca ni rol pendiente. La tabla Traceability y la sección Custodia de trazas registran la revisión del custodio fechada 2026-12-10. Verificado en el grafo y en ambas secciones. |
-| `Test Evaluation Summary#F3` | Mayor | `consumed-defect` | Las cuatro menciones a un único CU en Volatility: High se sustituyeron por la cifra real — cuatro: UC-001 (flujos A1, A2 y A3, con R003 en el A1), UC-004 y UC-005 (formatos de CON-006 y régimen de CON-008) y UC-011 (huecos de R001) — en Test Summary, Test Scope, Estrategia de cobertura y el diagrama de misión. Los insumos de prueba de Elaboration se corrigieron en consecuencia. Verificado en esas secciones. |
+| `Software Architecture Document#F4` | `trace-gap` (Mayor) | Fila de COMP-002 en la tabla Traceability con NFR-002 en `Traces From` y `Derives`; `get_trace_chain` con raíz NFR-002 devuelve `NFR-002 → COMP-002 [Derives]` | Resolved |
+| `Software Architecture Document#F5` | `contained-defect` (Menor) | Architectural Representation sin cifra de versión propia; el Document Control como único dueño del campo; sin rastro del rótulo IT-2 en la prosa | Resolved |
+| `Test Evaluation Summary#F4` | `consumed-defect` (Mayor) | Párrafo reescrito: tracker con una entrada cerrada con `cr:complete` y cero abiertas —verificado con `scm_list_issues(state=all)`—, coincidente con el Change Request; los dos runs superados retirados | Resolved |
 
-#### Acciones abiertas de esta lente
+Ningún cierre de esta lente se hizo por orden recibida, por decisión del CCB ni por el paso de la iteración: cada uno se apoya en una lectura del artefacto corregido y en una medición repetida en esta convocatoria. El cierre y el texto del artefacto coinciden en los tres casos.
 
-| # | Hallazgo | Criterio | Severidad | Propietario | Acción | Plazo |
-|---|---|---|---|---|---|---|
-| 1 | `Software Architecture Document#F4` | `trace-gap` | Mayor | Software Architect | Publicar la fila de NFR-002 en la tabla Traceability con el Link Type `Derives` y registrarla en el grafo, de modo que el árbol la imprima | Antes de la tercera convocatoria del hito |
-| 2 | `Test Evaluation Summary#F4` | `consumed-defect` | Mayor | Test Manager | Reescribir la evidencia SCM sobre el estado medido: Issue #2 cerrado con `cr:complete` y cero abiertas; run 48513561171 en `success` sobre `9b0d4c9f`. Retirar los dos runs superados | Antes de la tercera convocatoria del hito |
-| 3 | `Software Architecture Document#F5` | `contained-defect` | Menor | Software Architect | Llevar el rótulo de Architectural Representation a la tercera convocatoria; ninguna cifra de iteración fuera del Document Control | Siguiente turno del propietario |
+#### Acciones que esta lente deja abiertas
 
-**Precedencia.** El hallazgo 1 va primero: es el único que mueve un criterio de salida — LCO-2 no puede leerse en MET mientras un requisito declarado no tenga camino en el grafo — y su corrección es una fila en la tabla más el registro de la arista. El hallazgo 3 se corrige en el mismo turno del mismo propietario y sobre el mismo artefacto, sin coste añadido y sin dependencia con el primero. El hallazgo 2 es independiente de los otros dos y se ejecuta en paralelo: no toca ningún artefacto compartido y su fuente es el estado del SCM, no el SAD.
+Ninguna de las dos siguientes exige una decisión del stakeholder, ninguna reabre alcance ni objetivos, y ninguna retiene el hito: un Menor no sostiene la sanción y su propietario lo corrige en su siguiente turno.
 
-**Ninguna de las tres acciones requiere una decisión del stakeholder**, y por eso esta lente no emite `REQUIRES_USER_INPUT`: las tres son trabajo de sus propietarios sobre contenido que ya poseen. Ninguna recorta, aplaza ni reabre alcance declarado, y ninguna contradice la instrucción del stakeholder de no reabrir el alcance ni los objetivos ya confirmados — la confirmación de esta convocatoria se mantiene y LCO-1 sigue en MET.
+| Hallazgo | Propietario | Acción ordenada | Efecto si no se corrige |
+|---|---|---|---|
+| `Test Evaluation Summary#F5` (Menor, `contained-defect`) | Test Manager | Sustituir la cláusula «la build vigente es …» por una medición fechada o por el hecho estable que la sección necesita, y hacer lo mismo con la fila del tracker | La sección vuelve a quedar desactualizada sola entre turnos; ningún criterio de salida depende de ella y la conclusión cualitativa sigue siendo cierta |
+| `Development Case#F2` (Menor, `contained-defect`) | Process Engineer | Apoyar el veredicto del Glosario en su condición §5.2 —el dominio no usa vocabulario especializado— y retirar la atribución a CON-033 | Una re-evaluación del disparador en una fase posterior leería una prohibición que CON-033 no contiene; el veredicto NOT-FIRED es correcto y no cambia |
+
+#### Riesgo de revisión que esta convocatoria deja abierto
+
+| Riesgo | Condición que lo materializa | Tratamiento |
+|---|---|---|
+| Un cierre verificado como texto puede volver a ser falso por el paso del tiempo | El `#F5` de hoy nació de una corrección correcta en su turno que envejeció entre turnos | Las señales SCM se publican como mediciones fechadas o como hechos estables, nunca como estado presente — es el remedio que la acción pide |
+| Una lente puede declarar limpio un artefacto por no volver a medir | Los dos Mayores de la tercera convocatoria nacieron de medir, no de la lista heredada | Esta convocatoria repitió las tres mediciones (árbol de trazas, tracker, build); la siguiente debe repetirlas igual antes de declarar LCO-2 y LCO-8 en MET |
+
+Ninguno de los dos es un riesgo del proyecto: son condiciones de la revisión. No se escalan al CCB porque no describen un fallo del proceso sino la razón por la que se vuelve a medir.
 
 ### Business Reviewer lens
 <!-- review: Inception I3 -->
