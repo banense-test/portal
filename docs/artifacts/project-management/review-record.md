@@ -1663,6 +1663,8 @@ Stakeholder sanction: REFUSED
 
 **Lo que esta convocatoria probó, y lo que la siguiente debe repetir.** Los siete hallazgos heredados se cerraron en el artefacto y no en el registro, y eso despejó el camino sin barrer el universo: NFR-002 nunca estuvo en la lista de nadie y sigue sin arista, y la evidencia SCM del Test Evaluation Summary se escribió contra un estado que ya no era el vigente. La cuarta convocatoria no puede limitarse a comprobar que los tres cierres se produjeron — tiene que volver a medir el grafo y el SCM, que es de donde salieron los dos Mayores de hoy.
 
+**Orden del stakeholder.** El stakeholder ordena corregir y cerrar los tres hallazgos abiertos. La orden y su reparto por propietario están en `Resolutions and Actions`; esta sección registra el efecto que tiene sobre la puerta, que es ninguno por sí misma: la disposición se mantiene en NO-GO hasta que los tres defectos dejen de existir en los artefactos y la lente que los emitió los cierre en el ledger.
+
 #### Deuda de revisión al cierre de la convocatoria
 
 | Indicador | Valor | Estado |
