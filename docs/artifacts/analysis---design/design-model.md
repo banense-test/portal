@@ -279,7 +279,7 @@ end note
 @enduml
 ```
 
-**Lo que el diagrama no expresa:** UC-004 es la acumulación de las reglas volátiles CON-004..CON-007 — todas impuestas en CLS-003 (Information Expert del formato), nunca como convención de pantalla. The export is a pure read (no audit trail); its correctness is testable with fixed-rule data against the substitute LDAP directory with the empty-position entries declared by CON-027 (the R001 surface).
+**Lo que el diagrama no expresa:** UC-004 acumula las reglas volátiles CON-004..CON-007 — todas impuestas en CLS-003 (Information Expert del formato), nunca como convención de pantalla. La exportación es una lectura pura (sin rastro) y su corrección es comprobable con datos de regla fija contra el sustituto LDAP de CON-027, incluidas sus entradas con puesto o extensión vacíos — la superficie de R001 (CON-027, R001).
 
 ## Design Packages and Classes
 
