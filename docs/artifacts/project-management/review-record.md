@@ -2148,15 +2148,19 @@ Los tres PR pertenecen a la línea de integración de la iteración —los dos p
 **Qué haría falta para sancionar.** No una reescritura: los artefactos de diseño están en pie y la arquitectura no cambia. Hace falta que cada uno de los once Mayores se corrija en el artefacto que lo porta y que la fase produzca la evidencia que hoy declara tener —la prueba de arquitectura ejecutada sobre el incremento integrado y la validación humana de CON-027—. Eso es trabajo de una iteración, con dueños internos y sin decisión del stakeholder pendiente; CON-032 fija que el remedio si el hito se retrasa es otra iteración.
 
 ### Business Reviewer lens
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-<!-- review: Inception I4 -->
+<!-- review: Elaboration I1 -->
 
-**Veredicto: `BR-OK-INACTIVE` — Business Modeling no aplicable; disposición sin hallazgos, sin condiciones y sin preguntas al stakeholder.**
+**Veredicto de la lente de negocio: `BR-OK-INACTIVE` — Business Modeling no aplicable. Sin hallazgos, sin condiciones y sin preguntas al stakeholder.**
+
+Business Modeling sigue correctamente INACTIVA. El proyecto no exhibe características de proceso de negocio: los trece requisitos declarados llegan ya formulados como casos de uso de sistema, las tres áreas de alcance sustituyen procesos ya automatizados uno a uno sin rediseñar ninguno, y no queda ninguna decisión de negocio abierta que el modelado de negocio tendría que resolver. Ninguna sección de modelado de negocio se produjo durante Elaboration, y su ausencia es el estado correcto.
+
+**Ningún criterio de salida se apoya en esta lente y ninguno queda retenido por ella.** El puente negocio→sistema está íntegro sin modelado de negocio: trece requisitos declarados con camino, doce casos de uso con su fila `Refines`, ninguno huérfano, diez reglas de negocio auditables en sus cuatro propiedades. Su dictamen retira una causa de bloqueo; no aporta ninguna de sanción.
 
 ```plantuml
-@startuml BRLCO4_Disposition
-title Disposicion de la lente de negocio - cuarta convocatoria LCO (Inception It-4)
+@startuml BR_LCA_Disposition
+title Disposicion de la lente de negocio — hito LCA, Elaboration It-1
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
@@ -2165,8 +2169,8 @@ package "VEREDICTO: BR-OK-INACTIVE sostenido" #D5E8D4 {
   class "Business Modeling NO APLICABLE" as V {
     causa : business-process-led = false, seccion 4 del DC
     criterios seccion 4 re-auditados : 4 de 4 sin disparar
-    CR abierta que re-dispare : 0
     escenario de modelado aplicable : ninguno de los seis
+    secciones de negocio producidas en Elaboration : 0
   }
 }
 
@@ -2185,18 +2189,19 @@ package "Disposicion por artefacto" #D5E8D4 {
   }
   class "Supplementary Specification" as SS {
     disposicion : sin hallazgo desde negocio
-    fundamento : lista cerrada de NFR-003 respetada
+    fundamento : diez reglas auditables, NFR-003 respetada
   }
   class "Change Request" as CR {
     disposicion : sin hallazgo desde negocio
-    fundamento : cero CR abiertas hacia un artefacto
+    fundamento : cinco CR leidas por contenido, cero re-disparo
   }
 }
 
-package "Fuera de esta lente - citados, no re-emitidos" #EEEEEE {
+package "Fuera de esta lente - citados, no re-emitidos" #F8CECC {
   class "Defectos de otras lentes" as OTH {
-    Test Evaluation Summary F5 : Menor, tecnica
-    Development Case F2 : Menor, tecnica
+    Use-Case Model F2 Mayor · F3 Menor
+    Supplementary Specification F2 Menor
+    Development Case F3 Mayor · Risk List F2 Mayor
     esta lente : no los re-emite ni los cierra
   }
   class "Glosario" as GLO {
@@ -2206,18 +2211,21 @@ package "Fuera de esta lente - citados, no re-emitidos" #EEEEEE {
   }
 }
 
-package "Efecto sobre la puerta LCO" #FFF2CC {
-  class "Razon para bloquear" as NO {
-    cuenta : 0
-    nota : ningun defecto de negocio en el hito
+package "Estado medido del puente" #D5E8D4 {
+  class "Requisito declarado con camino" as M1 {
+    13 de 13 con caso de uso descendiente
   }
-  class "Criterios que esta lente no adjudica" as ADJ {
-    LCO-1 a LCO-8 : autoridad del Management Reviewer
-    esta lente : aporta dictamen, no veredicto
+  class "Caso de uso sin origen declarado" as M2 {
+    0 de 12
   }
-  class "Deuda de negocio para Elaboration" as DEBT {
-    cuenta : 0
-    condicion de re-disparo : registrada abajo
+  class "Regla de negocio con las cuatro propiedades" as M3 {
+    10 de 10
+  }
+  class "Interesado declarado" as M4 {
+    4 de 4 cubren las tres areas y las dos partes externas
+  }
+  class "Peticion de Cambio que re-dispare" as M5 {
+    0 de 5 leidas por contenido
   }
 }
 
@@ -2226,8 +2234,10 @@ V --> VIS
 V --> UCM
 V --> SS
 V --> CR
-OTH --> NO
-DEBT --> ADJ
+M1 --> M2
+M2 --> M3
+M3 --> M4
+M4 --> M5
 
 note bottom of GLO
   El Glosario no se produce porque su condicion de disparo no
@@ -2235,26 +2245,25 @@ note bottom of GLO
   identificadores llegan definidos en el Work Order —, no porque
   ninguna regla lo prohiba.
 end note
-note bottom of DEBT
-  Esta lente vuelve a tener trabajo si una Peticion de Cambio o
-  una expansion de alcance introduce rediseno de proceso, exige
-  validacion de vocabulario de dominio, o deja sin resolver una
-  decision de negocio que hoy llega resuelta.
+note bottom of OTH
+  Re-emitir desde aqui cualquiera de los cinco contaria el mismo
+  defecto dos veces con dos duenos, y el segundo no podria
+  cerrarlo. Se citan con su propietario y su materia.
 end note
 @enduml
 ```
 
 | Criterio de disposición | Resultado |
 |---|---|
-| Escenario de modelado de negocio | Ninguno de los seis aplica; el dictamen §4 se re-auditó contra el alcance declarado |
+| Escenario de modelado de negocio | Ninguno de los seis aplica; el dictamen §4 se re-auditó contra el alcance declarado, no contra la declaración de su autor |
 | Hallazgos de esta lente en esta convocatoria | 0 Crítico, 0 Mayor, 0 Menor, 0 Info |
-| Hallazgos de esta lente con resolución nula | 0 en las cuatro convocatorias |
+| Hallazgos de esta lente con resolución nula | 0 — ninguna en las cuatro convocatorias LCO ni en el hito LCA |
 | Acciones encomendadas por esta lente | 0 |
-| Preguntas al stakeholder emitidas por esta lente | 0 — no hay decisión de negocio pendiente |
-| Efecto sobre los criterios de salida del hito | 0 — esta lente no adjudica LCO-1 a LCO-8; su dictamen retira una causa de bloqueo, no aporta una de sanción |
-| Deuda de negocio transferida a Elaboration | 0 |
+| Preguntas al stakeholder emitidas por esta lente | 0 — ninguna decisión de negocio pendiente |
+| Efecto sobre los criterios de salida del hito | 0 — esta lente no adjudica los criterios de LCA; su dictamen retira una causa de bloqueo, no aporta una de sanción |
+| Deuda de negocio transferida a Construction | 0, con la condición de re-disparo registrada en Resolutions and Actions |
 
-**Lo que esta disposición afirma y lo que no.** Afirma que el proyecto no tiene trabajo de modelado de negocio que producir, que el puente entre lo declarado y el modelo de casos de uso está íntegro sin él, y que ninguna de las decisiones de negocio que el proyecto consume queda sin resolver. No afirma que los artefactos estén libres de defectos: los tres Menores abiertos del hito pertenecen a la lente técnica y sus propietarios los corrigen, y esta lente no los avala ni los obstruye. No afirma tampoco que la puerta LCO pueda sancionarse: eso lo adjudica la autoridad de revisión sobre los criterios de salida, y la lente de negocio llega sin hallazgo y sin condición, que es todo lo que puede aportar.
+**Lo que esta disposición afirma y lo que no.** Afirma que el proyecto no tiene trabajo de modelado de negocio que producir, que el puente entre lo declarado y el modelo de casos de uso está íntegro sin él, y que ninguna de las decisiones de negocio que el proyecto consume queda sin resolver. No afirma que los artefactos estén libres de defectos: los cinco hallazgos abiertos del hito pertenecen a otras lentes y a otros propietarios, y esta lente no los avala ni los obstruye. No afirma tampoco que la puerta LCA pueda sancionarse: eso lo adjudica la autoridad de revisión sobre los criterios de salida, y la lente de negocio llega sin hallazgo y sin condición, que es todo lo que puede aportar.
 
 ### Management Reviewer lens
 <!-- review: Inception I4 -->
