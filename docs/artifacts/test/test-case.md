@@ -82,7 +82,7 @@ Niveles y cobertura: los casos de nivel sistema (TC-001, TC-002, TC-003, TC-021,
 
 Objetivos medibles, cada uno con umbral: (G1) el fichaje aterriza en menos de 1 s de pulsación a confirmación con red operativa (NFR-001); (G2) el fichaje en cola no se pierde: registro con la marca del cliente, exactamente una vez, dentro de la ventana de 5 min (FR-013, AC-005); (G3) el CSV es byte-fiel al formato de CON-006 con EmployeeId = sAMAccountName (CON-004) y fila vacía en el día incompleto (CON-005); (G4) la corrección/inserto conserva el original, exige motivo, escribe dato y rastro en una misma transacción (CON-008, ADR-003, NFR-003); (G5) como máximo una destacada en cada momento, venga el cambio de UC-007/UC-008/UC-009/UC-010 (CON-009); (G6) los huecos de AD y sin categoría se muestran como «—» sin valor inventado (CON-011, CON-013); (G7) la búsqueda de directorio aterriza en menos de 10 s (AC-003); (G8) las escrituras de gestión son inaccesibles para el rol de empleado (CON-026) — verificado 403, no por ausencia del botón.
 ## Test Case Catalog
-Catálogo completo: 25 casos. Cada TC de aquí abajo lleva precondiciones, datos de entrada (DS-xx del Test Data), pasos del procedimiento, resultado esperado, criterio de fallo (pass/fail adversarial) e interfaz observable del punto de vista del caso, para que la regresión de Construction reutilice tal cual. TC-002 es el objetivo prioritario de la fase (R003, AC-005): su detalle de flujo de trabajo va diagramado después del catálogo.
+Catálogo completo: 26 casos. Cada TC de aquí abajo lleva precondiciones, datos de entrada (DS-xx del Test Data), pasos del procedimiento, resultado esperado, criterio de fallo (pass/fail adversarial) e interfaz observable del punto de vista del caso, para que la regresión de Construction reutilice tal cual. TC-002 es el objetivo prioritario de la fase (R003, AC-005): su detalle de flujo de trabajo va diagramado después del catálogo.
 
 | TC | Nombre | Fuente UC / regla | Nivel | Objetivo adversarial | Umbral |
 |---|---|---|---|---|---|
@@ -90,7 +90,7 @@ Catálogo completo: 25 casos. Cada TC de aquí abajo lleva precondiciones, datos
 | TC-002 | Fichar con la red realmente cortada — flujo A1 | UC-001 A1 (FR-013, AC-005, R003) | Sistema | Registro UNA vez con LA marca de pulsación, no la de recepción | Ventana 5 min (FR-013) |
 | TC-003 | Doble POST con la misma clave (A2) en navegador real | UC-001 A2 (FR-013) | Sistema | LA MISMA confirmación, UNA fila en la base, sin error al usuario | Determinista |
 | TC-004 | Par completo y par incompleto en la base | UC-001/UC-002 (FR-001, CON-007) | Integración | El par de un día natural no cruza medianoche; como máximo un par por empleado y día | Aserto en la fila |
-| TC-005 | Corrección atómica: si el rastro cae, todo cae | UC-005 (CON-008, ADR-003) | Integración | Con un stub de INT-003 que lanza en la misma transacción, NADA se escribe: ni fichaje ni rastro — TBL-001, TBL-002 y TBL-005 quedan vacíos | Atomicidad (ADR-003) |
+| TC-005 | Corrección atómica: si el rastro cae, todo cae | UC-005 (CON-008, ADR-003) | Integración | Con un stub de INT-003 que lanza en la misma transacción, NADA se escribe: ni fichaje ni rastro — TBL-001, TBL-002 y TBL-005 vacíos | Atomicidad (ADR-003) |
 | TC-006 | Inserto del par: dos fichajes, dos rastros (F2) | UC-005 (CON-008, NFR-003, F2) | Integración | El inserto completo deja DOS fichajes y DOS entradas de rastro — la salida insertada sin rastro es el defecto F2 | Dos rastros |
 | TC-007 | El original sobrevive a la corrección | UC-005 (CON-008) | Integración | Tras corregir, el CLS-019 original permanece sin sobrescribir ni borrar; el nuevo registro es otra fila | Fila original intacta |
 | TC-008 | El rastro cae, la operación cae | UC-005 (ADR-003) | Integración | Con un stub de INT-003 que lanza en la misma transacción, la operación entera se revierte | Atomicidad |
@@ -102,7 +102,7 @@ Catálogo completo: 25 casos. Cada TC de aquí abajo lleva precondiciones, datos
 | TC-014 | Corrected por día corregido o insertado | UC-004 (CON-006, CON-008) | Integración | Corrected = Y si el día llevaba corrección o inserto, N en otro caso; sin corrección en el resto del mes | Determinista |
 | TC-015 | Los TC no salen verdes sin aserto (F3) | Infra de prueba (F3) | Integración | Sin PostgreSQL de prueba o sin sustituto, el estado del TC es Blocked, nunca Passed — la salida silenciosa por return es el defecto F3 | Estado Blocked |
 | TC-016 | Los huecos de AD se muestran como «—» | UC-011 (CON-011, CON-013, R001) | Integración | Con el sustituto LDAP con huecos declarados (DS-02), ninguna tarjeta presenta valor por defecto inventado | Guión |
-| TC-017 | Par que cruza la medianoche lanza la validación de CON-007 | UC-001 (CON-007) | Unitario | Un par con entrada 23:58 y salida 00:03 del día siguiente LANZA — no se guarda | Excepción |
+| TC-017 | Par que cruza la medianoche lanza la validación de CON-007 (F1 en el código vigente) | UC-005 (CON-007, CON-008, F1) | Integración | Un par 23:58→00:03 LANZA — no se guarda. Contra el código vigente el TC FALLA: la remediación de F1 es del Implementer y el TC la verifica en su re-ejecución | Excepción |
 | TC-018 | Un solo día natural por par | UC-004 (CON-007) | Unitario | Un par con dos fechas naturales es imposible de componer — el objeto de valor no se construye | Excepción |
 | TC-019 | Destacar una desmarca la anterior (CON-009 en transacción) | UC-010 (CON-009) | Integración | Tras destacar la noticia B, la A deja de estar destacada — exactamente UNA | Una única |
 | TC-020 | Despublicar la destacada deja NINGUNA | UC-009 (FR-009, CON-009) | Integración | Tras despublicar la destacada, el destacado cae con ella y ninguna otra asciende: el banner desaparece | Cero destacadas |
@@ -110,7 +110,8 @@ Catálogo completo: 25 casos. Cada TC de aquí abajo lleva precondiciones, datos
 | TC-022 | El rastro de auditoría queda intacto tras despublicar | UC-009 (FR-009, NFR-003) | Sistema | Las entradas de rastro de la noticia persisten tras despublicar — nunca se eliminan | Rastro intacto |
 | TC-023 | Destacar NO escribe rastro | UC-010 (NFR-003, decisión del stakeholder) | Sistema | Tras destacar y quitar el destacado, TBL-005 NO gana ninguna fila — la lista cerrada de NFR-003 es la norma del stakeholder | Cero filas |
 | TC-024 | Los huecos en la UI real del directorio | UC-011 (CON-011, R001) | Sistema | En Chrome y Edge reales contra el sustituto LDAP con huecos, las tarjetas muestran «—» y son legibles — no hay valor inventado ni error en la página | Página renderiza |
-| TC-025 | Autorizaciones del servidor — CON-026 | UC-003, UC-004, UC-005, UC-007, UC-008, UC-009, UC-010, UC-012 (CON-026) | Integración | Con sesión de marcador de empleado (no-RRHH), toda operación de gestión responde 403 y NO escribe nada | 403 sin escritura |
+| TC-025 | Autorizaciones del servidor — CON-026 | UC-012, UC-004, UC-005, UC-003, UC-007, UC-008, UC-009, UC-010 (CON-026) | Integración | Con sesión de marcador de empleado (no-RRHH), toda operación de gestión responde 403 y NO escribe nada | 403 sin escritura |
+| TC-026 | Lectura de noticias — humo (listado, filtro, banner, aviso sin conexión) | UC-006 (FR-006, FR-013) | Integración | Listado de más nueva a más antigua; filtro por categoría; banner solo con destacada vigente (CON-009); con la red caída, el aviso sin copia local (pantallas derivadas 1 y 2 sancionadas) | Página renderiza |
 
 ### TC-002 — flujo de trabajo del objetivo prioritario (R003, AC-005)
 
@@ -136,15 +137,8 @@ end note
 :Ejecutar el paso 4 — pulsar Fichar Entrada;
 :ACTIVAR la condición física: cortar el enlace interno\nentre navegador y servidor (DS-09);
 :Observar el estado en cola: pulsación guardada en\nlocalStorage (DevTools), página usable — sin copia local\nen el resto (FR-013, CON-018);
-:RESTAURAR el enlace ANTES de agotar 5 min (DS-09);
-if (¿El POST aterriza dentro de la ventana?) then (no — no aterrizó)
-  #F8CECC:Resultado FAIL — registro con hora de recepción\no sin registro: vulnera FR-013 y AC-005;
-  :Registrar defecto en el tracker SCM (CON-022) — estado Nueva;
-  |#FFF2CC|Implementer|
-  :Corregir el defecto;
-  |#D5E8D4|TestDesigner|
-  :Re-ejecutar TC-002 — única transición Corregida a Verificada;
-else (sí — aterrizó)
+:Variante a) restaurar el enlace ANTES de agotar 5 min;\nvariante b) esperar la ventana completa sin restaurar;
+if (¿El POST aterriza dentro de la ventana?) then (sí — aterrizó)
   :Assert A: registro UNA vez con LA marca de pulsación\n(UTC en la base, CON-015) — no la hora de recepción (FR-013);
   :Ejecutar paso 9 — re-lanzar el POST con LA MISMA clave\n(idempotencia de DS-03);
   :Assert B: LA MISMA confirmación — ni error ni segundo\nregistro (el POST repetido es un ÉXITO con resultado\nconocido): una fila en TBL-001;
@@ -152,13 +146,24 @@ else (sí — aterrizó)
   if (¿A y B y C cumplen?) then (no — alguno falló)
     #F8CECC:Resultado FAIL — el fallo señala la regla vulnerada\n(FR-013, AC-005, CON-015 o CON-030);
     :Registrar defecto en el tracker SCM (CON-022);
+    stop
   else (sí — los tres cumplen)
     #D5E8D4:Resultado PASS — AC-005 y R003 con evidencia registrada;
     :Publicar el resultado en la iteración para el\nTest Evaluation Summary;
     stop
   endif
+else (no — no aterrizó)
+  if (¿la ventana se agotó con la red realmente caída?) then (sí — agotamiento diseñado)
+    :Verificar la conducta de agotamiento: el buffer se retira\ny el empleado recibe el mensaje de comunicar el fichaje\na RRHH (FR-013 hacia UC-005, CON-008);
+    :Verificar que NADA se registró y que ningún POST tardío\nguardó la hora de recepción — un registro tardío o con\nhora del servidor es FAIL (FR-013, AC-005);
+    #D5E8D4:Resultado PASS de la variante de agotamiento —\nla ruta queda en UC-005 (DS-05, CON-008);
+    stop
+  else (no — la red ya está restaurada y no aterriza)
+    #F8CECC:Resultado FAIL — el POST no aterriza con la red restaurada:\nvulnera FR-013 y AC-005;
+    :Registrar defecto en el tracker SCM (CON-022) — estado Nueva;
+    stop
+  endif
 endif
-stop
 @enduml
 ```
 
@@ -168,13 +173,13 @@ stop
 @startuml Portal_TC_Lifecycle
 title Ciclo de vida de cada TC — regresión lista desde el diseño (E1 itera; Construction hereda la suite)
 skinparam shadowing false
-state "TC diseñado\n— fuente trazada, DS fijado, umbral y\ncriterio de fallo declarados\n(estado inicial de los 25 de esta iteración)" as DESIGNED
+state "TC diseñado\n— fuente trazada, DS fijado, umbral y\ncriterio de fallo declarados\n(estado inicial de los 26 de esta iteración)" as DESIGNED
 state "TC ejecutable contra el\nnivel que le corresponde" as READY
 state "TC ejecutado en esta\niteración: Passed o\nFailed en el registro" as EXECUTED
 state "TC bloqueado en la\niteración: su infraestructura\nno llegó — Blocked" as BLOCKED
 
 [*] --> DESIGNED
-DESIGNED --> READY : la implementación de su nivel existe —\nTC-004..TC-016, TC-019, TC-020, TC-025 contra el incremento\nde iteration/E1;\nTC-001..TC-003, TC-021..TC-024 en el banco físico
+DESIGNED --> READY : la implementación de su nivel existe —\nTC-004..TC-016, TC-019, TC-020, TC-025, TC-026 contra el\nincremento de iteration/E1;\nTC-001..TC-003, TC-021..TC-024 en el banco físico
 READY --> EXECUTED : ejecución registrada con su aserto\n— Passed o Failed
 READY --> BLOCKED : su infraestructura no existe todavía\n— el estado es Blocked, nunca verde sin aserto\n(lección Implementation Model#F3)
 BLOCKED --> READY : la infraestructura llega en la siguiente\niteración — reanuda sin rediseño
