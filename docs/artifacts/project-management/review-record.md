@@ -413,75 +413,99 @@ end note
 | Disparadores opcionales | Development Case, Optional Artifact Triggers | 0 de 6 disparados, auditados uno a uno |
 
 ### Review Coordinator lens
-<!-- review: Inception I3 -->
+<!-- review: Inception I4 -->
 
-Tercera convocatoria del hito LCO sobre los once artefactos persistidos y el estado observable del SCM. El evento se convocó sobre artefactos corregidos, no sobre un plan de corrección: siete de los siete hallazgos que REV-02 dejó abiertos están cerrados en el ledger por la lente que los emitió. Las tres lentes ejecutaron; ninguna quedó inactiva.
+<!-- review: Inception I4 -->
+
+#### Alcance, participantes y criterios de entrada del evento
+
+Cuarta convocatoria del hito Lifecycle Objectives sobre los once artefactos persistidos y el estado medido del proyecto. El evento se convocó sobre artefactos corregidos por sus propietarios, no sobre un plan de corrección: los tres hallazgos que REV-03 dejó abiertos están cerrados en el ledger por la lente que los emitió. Las tres lentes convocadas ejecutaron; ninguna quedó inactiva.
+
+| Lente | Rol | Dominio que juzga | Ejecutó | Hallazgos propios en REV-04 |
+|---|---|---|---|---|
+| Técnica | Reviewer | Requirements, Analysis & Design, Test, Configuration & Change Management | Sí | 0 Crítico, 0 Mayor, 2 Menor |
+| Negocio | BusinessReviewer | Business Modeling y el puente negocio→sistema | Sí | 0 Crítico, 0 Mayor, 0 Menor |
+| Autoridad | ManagementReviewer | Alcance, riesgos, calendario, coste, criterios de salida y sanción | Sí | 0 Crítico, 0 Mayor, 1 Menor |
+| — | CodeReviewer | Código de producto | No convocada — Inception no produce código | No aplica |
+
+**Concordancia experticia–artefacto.** El diseño se juzga por la lente técnica, el modelado de negocio por la lente de negocio, y la sanción de fase solo por la autoridad que puede concederla. Business Modeling está inactiva por `business-process-led = false`, y su lente evaluó igualmente: su dictamen de inactividad es una afirmación auditable, no un supuesto heredado.
+
+| Criterio de entrada | Estándar | Cumplimiento en REV-04 |
+|---|---|---|
+| Artefactos en estado objetivo | Producidos, no plantilla | Pass — 11 de 11 producidos |
+| Revisores asignados con experticia concordante | Cada lente sobre su dominio | Pass — tres lentes, tres dominios |
+| Agenda y criterios distribuidos antes del evento | Anterior a la revisión | Pass |
+| Lente inactiva registrada como no evaluada | Nunca como aprobada | Pass — ninguna lente inactiva; CodeReviewer no convocada y sin artefacto en la fase |
+| Hallazgos de la convocatoria anterior reconciliados | Cerrados en el artefacto, no en el registro de cierre | Pass — 3 de 3 cerrados con la llamada de su lente emisora |
+
+#### Calendario del evento y secuencia de convocatorias
 
 ```plantuml
-@startuml PortalLCO3_GateRoute
-title Ciclo de convocatorias de la puerta LCO - tres celebradas y la ruta abierta
+@startuml PortalLCO4_ReviewSchedule
+title Calendario de revisiones del hito LCO - cuatro convocatorias sobre el mismo evento de fase
 skinparam shadowing false
 skinparam activityDiamondBackgroundColor #FFF2CC
 
 |#LightBlue|Inception It-1|
-start
 |#LightYellow|ReviewCoordinator|
-:REV-01 - primera convocatoria del hito LCO;
-|#LightGreen|Stakeholder STK-001|
-:Confirmacion CONFIRMED; sancion REFUSED;
+:REV-01 convocada sobre once artefactos producidos;
+|#LightGreen|Lentes|
+:Reviewer, BusinessReviewer y ManagementReviewer evaluan en ese orden;
+|#LightYellow|ReviewCoordinator|
+:Consolidar y elevar la pregunta de sancion;
+|#LightPink|Stakeholder|
+:Confirmacion CONFIRMED ; sancion REFUSED;
 |#LightBlue|Inception It-2|
 |#LightYellow|ReviewCoordinator|
-:REV-02 - segunda convocatoria: 6 Mayor y 1 Menor abiertos;
-|#LightGreen|Stakeholder STK-001|
-:Confirmacion CONFIRMED; sancion REFUSED;
+:REV-02 sobre los artefactos corregidos;
+|#LightGreen|Lentes|
+:Las tres lentes reevaluan y miden de nuevo;
+|#LightPink|Stakeholder|
+:Confirmacion CONFIRMED ; sancion REFUSED;
 |#LightBlue|Inception It-3|
 |#LightYellow|ReviewCoordinator|
-:REV-03 - tercera convocatoria: 2 Mayor y 1 Menor abiertos;
-|#LightGreen|Stakeholder STK-001|
-:Confirmacion CONFIRMED; sancion REFUSED;
-|#LightYellow|ReviewCoordinator|
-:Registrar la iteracion requerida - la fase no se sanciona;
+:REV-03 sobre los artefactos corregidos;
+|#LightGreen|Lentes|
+:Las tres lentes reevaluan y miden de nuevo;
+|#LightPink|Stakeholder|
+:Confirmacion CONFIRMED ; sancion REFUSED;
 |#LightBlue|Inception It-4|
-:Correccion de las tres acciones por sus propietarios;
 |#LightYellow|ReviewCoordinator|
-:REV-04 - cuarta convocatoria sobre los artefactos corregidos;
+:REV-04 sobre los artefactos corregidos;
+|#LightGreen|Lentes|
+:Tres lentes ejecutan ; CodeReviewer no convocada, sin codigo en la fase;
+|#LightPink|Stakeholder|
+:Confirmacion CONFIRMED ; sancion GRANTED;
+|#LightYellow|ReviewCoordinator|
+:Consolidacion final y veredicto de alcance de la fase;
 stop
 @enduml
 ```
 
-#### Participación y asignación de revisores
+Las cuatro convocatorias son eventos del mismo hito de fase, no iteraciones de revisión independientes: cada una se convocó sobre los artefactos corregidos por la anterior y ninguna sustituyó un criterio de salida por otro. El número de convocatorias no es un indicador de proceso fallido — REV-01 y REV-02 hallaron defectos de fondo y los propietarios los corrigieron; REV-03 halló dos defectos nuevos midiendo el grafo y el SCM en lugar de verificar la lista heredada; REV-04 los encontró cerrados y solo dejó defectos de cita.
 
-| Lente | Rol | Dominio que juzga | Ejecutó | Hallazgos propios en REV-03 |
-|---|---|---|---|---|
-| Técnica | Reviewer | Requirements, Analysis & Design, Test, Configuration Management | Sí | 2 Mayor, 1 Menor |
-| Negocio | BusinessReviewer | Business Modeling y el puente negocio→sistema | Sí | 0 |
-| Autoridad | ManagementReviewer | Alcance, riesgos, calendario, coste, criterios de salida, sanción | Sí | 0 |
-| — | CodeReviewer | Código de producto | No convocada | Inception no produce código |
+#### Criterios de salida adjudicados en esta consolidación
 
-La experticia está concordada con el artefacto: el diseño se juzga por la lente técnica, el modelado de negocio por la lente de negocio, y la sanción de fase solo por la autoridad que puede concederla. Business Modeling está inactiva por `business-process-led = false`, pero su lente evaluó igualmente: su dictamen de inactividad es una afirmación auditable, no un supuesto.
+La adjudicación se ancla a la medición de las tres lentes, no a una lectura del criterio. La lente de autoridad midió los ocho y la lente técnica midió de nuevo los tres que dependen del grafo y del SCM; ambas mediciones coinciden.
 
-#### Criterio de entrada aplicado al evento
-
-| Criterio | Estándar | Cumplimiento en REV-03 |
+| Criterio | Veredicto consolidado | Sustento medido |
 |---|---|---|
-| Artefactos en estado objetivo | Producidos, no plantilla | Pass — 11 de 11 producidos; el Iteration Assessment es plantilla por diseño del proceso y no cuenta como defecto |
-| Revisores asignados con experticia concordante | Cada lente sobre su dominio | Pass — tres lentes, tres dominios |
-| Agenda y criterios distribuidos antes del evento | Anterior a la revisión | Pass |
-| Lente inactiva registrada como no evaluada | Nunca como aprobada | Pass — ninguna lente inactiva; CodeReviewer no convocada y sin artefacto en la fase |
-| Hallazgos de la convocatoria anterior reconciliados | Cerrados en el artefacto, no en el registro | Pass — 7 de 7 cerrados con la llamada de su lente emisora |
+| LCO-1 — Alcance y objetivos confirmados | MET | 13 FR, 3 NFR, 5 AC, 3 BG y 11 exclusiones declaradas; ningún artefacto añade área funcional no declarada; alcance y objetivos confirmados por el stakeholder en esta convocatoria |
+| LCO-2 — Frontera del alcance y trazabilidad | MET | Árbol de trazas con raíz Business: 36 raíces, 107 nodos, cero SUSPECT, cero etiquetas UNKNOWN; 13 FR con UC descendiente y 3 NFR con componente, incluida la arista NFR-002 → COMP-002 que REV-03 no podía imprimir |
+| LCO-3 — Riesgos puntuados y aceptados | MET | Cinco riesgos con P×I y banda del producto (R001 9, R002 6, R003 8, R004 6, R005 12), cinco con tratamiento estructurado; R001, R002 y R005 aceptados al amparo de CON-032 sin recortar alcance |
+| LCO-4 — Plan de fases ejecutable | MET | Hoja de ruta de nueve iteraciones y cuatro puertas humanas; ninguna fecha proyectada, ninguna duración por tramo y ninguna caja de tokens (CON-023) |
+| LCO-5 — Arquitectura candidata factible | MET | Cuatro subsistemas por eje de cambio y dos mecanismos transversales declarados como tales; topología de dos nodos confirmada por el stakeholder; Keycloak y AD dentro de la red y fuera del despliegue (CON-021) |
+| LCO-6 — Criterios de aceptación verificables | MET | AC-001 a AC-005 con producción y evidencia asignadas; AC-004 y BG-003 situados como resultado de negocio posterior, medido por STK-002 fuera del proyecto |
+| LCO-7 — Gobierno del cambio en pie | MET | Régimen `cr:*` operativo con una CR histórica cerrada y cero abiertas; Change Request y Test Evaluation Summary publican el mismo hecho observable sobre el tracker |
+| LCO-8 — Línea base sin Crítico ni Mayor abierto | MET | Cero Críticos y cero Mayores abiertos en el ledger de los once artefactos; tres Menores, ninguno con consumidor ni con efecto sobre un criterio |
 
-#### Criterios de salida del hito y adjudicación consolidada
+#### Criterio de severidad aplicado
 
-| Criterio | Veredicto consolidado | Sustento |
+| Nivel | Qué significa en esta puerta | Abiertos al cierre |
 |---|---|---|
-| LCO-1 — Alcance y objetivos confirmados | MET | 13 FR refinan a UC-001..UC-012; doce UC sin huérfano en ningún sentido; once exclusiones publicadas y respetadas; alcance y objetivos confirmados por el stakeholder en esta convocatoria |
-| LCO-2 — Frontera del alcance y trazabilidad | NO MET | El grafo no registra arista alguna para NFR-002, y la tabla Traceability del SAD no lo cita en `Traces From` — un requisito declarado sin camino de verificación (`Software Architecture Document#F4`) |
-| LCO-3 — Riesgos puntuados y aceptados | MET | Cinco riesgos con probabilidad, impacto y banda del producto (R001 9, R002 6, R003 8, R004 6, R005 12); R001, R002 y R005 aceptados al amparo de CON-032; R003 evita con etapa nombrada; R004 transferida a STK-001 sin captura en el ciclo de vida — la condición que en REV-02 lo dejó en PARCIAL está cerrada |
-| LCO-4 — Plan de fases ejecutable | MET | Nueve iteraciones 3+2+3+1 y cuatro puertas humanas; ninguna fecha de arranque, duración ni presupuesto de tokens fijado por el equipo (CON-023) |
-| LCO-5 — Arquitectura candidata factible | MET | Cuatro subsistemas sobre el eje de cambio y dos mecanismos transversales; topología de dos nodos confirmada por el stakeholder; Keycloak y AD fuera del despliegue y dentro de la red (CON-021) |
-| LCO-6 — Criterios de aceptación verificables en el ciclo de vida | MET | AC-001, AC-002, AC-003 y AC-005 con producción y evidencia por iteración; AC-004 y BG-003 como resultado de negocio posterior medido por STK-002 fuera del proyecto |
-| LCO-7 — Gobierno del cambio en pie | MET | Change Request publicado con el régimen `cr:*` vivo y el Issue del tracker como estado vivo; cero Peticiones de Cambio abiertas hacia un artefacto |
-| LCO-8 — Línea base sin Crítico ni Mayor abierto | NO MET | Dos Mayores abiertos en dos artefactos (`Software Architecture Document#F4`, `Test Evaluation Summary#F4`); cero Críticos |
+| Critical | Solo el stakeholder puede desbloquearlo: alcance, contradicción en lo declarado, o un riesgo que solo él puede aceptar | 0 |
+| Major | Otro rol construye sobre contenido erróneo, o un criterio de salida del hito falla | 0 |
+| Minor | El defecto queda dentro de su artefacto: ningún rol construye sobre la parte errónea y ningún criterio depende de ella | 3 |
 
 ## Findings
 ### Reviewer lens
