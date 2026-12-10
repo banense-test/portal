@@ -7,9 +7,9 @@
 | Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
 
 ## Test Scope
-Objetivo de esta iteración, tomado del Test Evaluation Summary (misión de evaluación de Elaboration It-1, umbral M2 «diseño de cobertura de los seis UC significativos … insumo esperado del próximo turno del Test Designer») y del Iteration Plan (tramo 5 de E1: «Test Designer: casos UC volátiles (flujos A1..A3, CON-006, CON-008, R001)»): los 25 casos de prueba de este catálogo diseñan la verificación de los seis casos de uso arquitectónicamente significativos — UC-001 con sus flujos A1 (FR-013, AC-005, R003), A2 (duplicado, FR-013) y A3 (par incompleto, CON-005/CON-007), UC-004 y UC-005 (el bloque de reglas volátiles CON-004..CON-008), UC-009 y UC-010 (invariante CON-009), UC-011 (huecos de R001, CON-011) — más UC-012 (la única escritura del portal sobre una persona, CON-010) y las autorizaciones de CON-026, cubiertas adversarialmente. Los siete UC de cobertura estable (UC-002, UC-003, UC-006, UC-007, UC-008, y las lecturas) llevan una cobertura de humo por TC en esta iteración; su cobertura completa llega en Construction, donde ese código se construye.
+Objetivo de esta iteración, tomado del Test Evaluation Summary (misión de evaluación de Elaboration It-1, umbral M2 «diseño de cobertura de los seis UC significativos … insumo esperado del próximo turno del Test Designer») y del Iteration Plan (tramo 5 de E1: «Test Designer: casos UC volátiles (flujos A1..A3, CON-006, CON-008, R001)»): los 26 casos de prueba de este catálogo diseñan la verificación de los seis casos de uso arquitectónicamente significativos — UC-001 con sus flujos A1 (FR-013, AC-005, R003), A2 (duplicado, FR-013) y A3 (par incompleto, CON-005/CON-007), UC-004 y UC-005 (el bloque de reglas volátiles CON-004..CON-008), UC-009 y UC-010 (invariante CON-009), UC-011 (huecos de R001, CON-011) — más UC-012 y UC-026-guarda de CON-026 en el servidor, cubiertas de forma adversarial. Los siete UC de cobertura estable llevan la cobertura de humo por TC en esta iteración (UC-002 por TC-004, UC-003 por TC-025, UC-006 por TC-026, UC-007/UC-008 guardas por TC-025); su cobertura completa llega en Construction, donde ese código se construye.
 
-Método de la disciplina — inversión: cada caso no comprueba que el sistema funciona, intenta demonstrar que no funciona. Los objetivos adversariales específicos de esta iteración son los siete defectos que el Code Reviewer publicó en el Review Record de Elaboration It-1 (Implementation Model, PR #3 y PR #4): TC-005/TC-006 y TC-025 existen para registrar el fallo del código vigente en F1 y F2 (régimen de correcciones CON-007/CON-008), TC-011 para F6 (caída del EmployeeId), TC-003 para F4/F5 (middleware OIDC y LDAP singleton en el host), TC-015 para F3 (verde sin aserto). Un PASS hoy de estos casos ante el código actual sería una señal falsa; sus estados de resultado se registran como Failed esperado en esta iteración y la verificación de la remediación es del Implementer en el re-ejecutar del propio TC (ciclo de vida del defecto del Test Evaluation Summary). Los doce casos unitarios e integración se diseñan para regresión desde hoy: mismos precondiciones reproducibles (instancia arrancada VACÍA, CON-029), datos fijos y asertos deterministas.
+Método de la disciplina — inversión: cada caso no comprueba que el sistema funciona, intenta demonstrar que no funciona. Los objetivos adversariales específicos de esta iteración son los siete defectos que el Code Reviewer publicó en el Review Record de Elaboration It-1 (Implementation Model, PR #3 y PR #4): TC-005/TC-006/TC-008 y TC-025 existen para registrar el fallo del código vigente en F1 y F2 (régimen de correcciones CON-007/CON-008 y transacción), TC-011 para F6 (caída del EmployeeId), TC-003 para F4/F5 (middleware OIDC y LDAP singleton en el host), TC-015 para F3 (verde sin aserto). Un PASS hoy de estos casos ante el código actual sería una señal falsa; sus estados de resultado se registran como Failed esperado en esta iteración y la verificación de la remediación es del Implementer en la re-ejecución del propio TC (ciclo de vida del defecto del Test Evaluation Summary). Los doce casos unitarios e integración se diseñan para regresión desde hoy: precondiciones reproducibles (instancia arrancada VACÍA, CON-029), datos fijos y asertos deterministas.
 
 ```plantuml
 @startuml Portal_TC_Automation
@@ -20,7 +20,7 @@ top to bottom direction
 
 package "Driver: CI alojada del proveedor SCM (CON-022)" as CI {
   component "Run de build + tests de la solución\n(cada commit sobre iteration/E1)" as CIRUN
-  component "tests/Portal.Tests (xUnit v3)\nunit: TC-017, TC-018\nintegración: TC-004..TC-016,\nTC-019, TC-020, TC-025" as TESTS
+  component "tests/Portal.Tests (xUnit v3)\nunit: TC-017, TC-018\nintegración: TC-004..TC-016,\nTC-019, TC-020, TC-025, TC-026" as TESTS
 }
 
 package "Sustitutos CON-027 (CLS-018) — situados tras sus interfaces" as SUB {
@@ -29,13 +29,13 @@ package "Sustitutos CON-027 (CLS-018) — situados tras sus interfaces" as SUB {
 }
 
 package "Banco de ensayo del equipo — manual (nivel sistema)" as BENCH {
-  component "Chrome y Edge actuales (CON-025)\nnavegadores objetivo reales\nTC-001..TC-003, TC-021, TC-022,\nTC-023, TC-024" as BROWSERS
+  component "Chrome y Edge actuales (CON-025)\nnavegadores objetivo reales\nTC-001..TC-003, TC-021..TC-024" as BROWSERS
   component "Conmutador de red del banco\nDS-09: enlace interno cortado/restaurado\ncondición física real, no simulada" as NET
 }
 
 component "Portal bajo prueba\nsrc/Portal (.NET 10, CON-016)\nhost desplegable + bibliotecas por subsistema" as SUT
 database "PostgreSQL 18 de prueba\ninstancia arrancada VACÍA (CON-029)\nparche flotante, mayor fijada (CON-019)" as PGTEST
-component "Stub de INT-003 que lanza\npara el aserto de atomicidad\nde TC-008" as AUDSTUB
+component "Stub de INT-003 que lanza\npara el aserto de atomicidad\n(TC-005, TC-008)" as AUDSTUB
 
 interface "INT-001 IContextoIdentidad (COMP-005)" as I1
 interface "INT-002 ILecturaLdapDirectorio (COMP-005)" as I2
@@ -72,13 +72,13 @@ end note
 
 note as N_DEF
   Todo Failed registra defecto de producto en el tracker SCM (CON-022):
-  Nueva, En análisis, Corregida y Verificada por re-ejecución del propio
+  Nueva, En análisis, Corregida e Verificada por re-ejecución del propio
   TC — ciclo de vida publicado en Test Evaluation Summary.
 end note
 @enduml
 ```
 
-Niveles y cobertura: los casos de nivel sistema (TC-001, TC-002, TC-003, TC-021, TC-022, TC-023, TC-024) se ejecutan sobre navegadores Chrome y Edge reales con la red corporativa realmente cortada donde el caso lo exige (CON-025) — un simulador de HTTP no ejercita el flujo A1; los de integración (TC-004..TC-016, TC-019, TC-020, TC-025) corren en CI contra la API REST completa con sus asertos directamente sobre TBL-001..TBL-005; los unitarios (TC-017, TC-018) verifican la lógica pura. No se diseñan casos de aceptación en Elaboration: AC-001..AC-003 y AC-005 se verifican con usuarios reales en Transition (Test Evaluation Summary, tabla de objetos exigibles); AC-004 es resultado de negocio posterior al proyecto, medido por STK-002 fuera del proyecto — ningún TC lo cubre.
+Niveles y cobertura: los casos de nivel sistema (TC-001, TC-002, TC-003, TC-021, TC-022, TC-023, TC-024) se ejecutan sobre navegadores Chrome y Edge reales con la red corporativa realmente cortada donde el caso lo exige (CON-025) — un simulador de HTTP no ejercita el flujo A1; los de integración corren en CI contra la API REST completa con asertos directamente sobre TBL-001..TBL-005; los unitarios (TC-017, TC-018) verifican la lógica pura del régimen del par. No se diseñan casos de aceptación en Elaboration: AC-001..AC-003 y AC-005 se verifican con usuarios reales en Transition (Test Evaluation Summary, tabla de objetos exigibles); AC-004 es resultado de negocio posterior al proyecto, medido por STK-002 fuera del proyecto — ningún TC lo cubre. En Elaboration no hay producto desplegado que recibirlos: nivel aceptación no se diseña aquí.
 
 Objetivos medibles, cada uno con umbral: (G1) el fichaje aterriza en menos de 1 s de pulsación a confirmación con red operativa (NFR-001); (G2) el fichaje en cola no se pierde: registro con la marca del cliente, exactamente una vez, dentro de la ventana de 5 min (FR-013, AC-005); (G3) el CSV es byte-fiel al formato de CON-006 con EmployeeId = sAMAccountName (CON-004) y fila vacía en el día incompleto (CON-005); (G4) la corrección/inserto conserva el original, exige motivo, escribe dato y rastro en una misma transacción (CON-008, ADR-003, NFR-003); (G5) como máximo una destacada en cada momento, venga el cambio de UC-007/UC-008/UC-009/UC-010 (CON-009); (G6) los huecos de AD y sin categoría se muestran como «—» sin valor inventado (CON-011, CON-013); (G7) la búsqueda de directorio aterriza en menos de 10 s (AC-003); (G8) las escrituras de gestión son inaccesibles para el rol de empleado (CON-026) — verificado 403, no por ausencia del botón.
 ## Test Case Catalog
