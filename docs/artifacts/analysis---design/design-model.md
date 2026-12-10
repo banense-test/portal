@@ -246,6 +246,57 @@ end note
 @enduml
 ```
 
+### máquinas de estado
+
+Solo una clase de diseño tiene un ciclo de vida con 3+ estados: ACL-014 NewsArticle (publicada / despublicada + destacada o no). Las demás entidades no tienen ciclo: ClockingRecord vive con su par completo o incompleto por CON-007 y nunca cambia de estado una vez escrito (el original vive en el rastro, CON-008); la categoría es un valor NULL o de la lista cerrada (CON-010).
+
+```plantuml
+@startuml ACL014_NewsArticle_StateMachine
+title NewsArticle (ACL-014) — máquina de estados del ciclo de noticias (FR-007 a FR-010, CON-009)
+skinparam shadowing false
+
+state "Publicación creada\n(NoPublicada)" as DRAFT
+note right of DRAFT
+  Estado interno de la transacción de publicación:
+  la noticia nace publicada al terminar UC-007 (FR-007)
+  — sin flujo de borradores visible para RRHH ni
+  para el empleado. Existe solo dentro de la operación.
+end note
+
+state "Publicada" as PUBLISHED {
+  state "No destacada" as NOT_FEATURED
+  state "Destacada (banner en UC-006)" as FEATURED
+  NOT_FEATURED --> FEATURED : UC-010 destacar (FR-010)\n[desmarca la anterior: CON-009, en la transacción]
+  FEATURED --> NOT_FEATURED : UC-010 quitar el destacado\n[deja ninguna: el banner desaparece, FR-010/CON-009]
+}
+
+state "Despublicada (visible solo en gestión de RRHH)\n— nunca se borra (FR-009)" as UNPUBLISHED
+
+[*] --> DRAFT : UC-007 Publicar (FR-007)\n+ opción de destacada en el mismo formulario
+DRAFT --> PUBLISHED : COMMIT de UC-007 — [si se marca destacada al publicar: desmarca la anterior, CON-009]
+
+PUBLISHED --> PUBLISHED : UC-008 Editar (FR-008)\n[audita quién y cuándo — NFR-003; sin republicar: la errata no obliga, FR-008]
+PUBLISHED --> UNPUBLISHED : UC-009 Despublicar (FR-009)\n[oculta, nunca borra, rastro intacto; SI era la destacada: le quita el destacado (CON-009),\nel banner desaparece y ninguna otra asciende (FR-009)]
+UNPUBLISHED --> [*] : NUNCA — ninguna transición elimina la noticia ni su rastro (FR-009, NFR-003)
+
+note bottom of FEATURED
+  La transición a destacada vive EN la transacción con su
+  invariante: como máximo UNA noticia destacada en cada
+  momento (CON-009), venga de donde venga el cambio.
+  Marcado manual, nunca automático (CON-009).
+  Destacar y quitar el destacado NO se auditan (NFR-003,
+  decisión del stakeholder).
+end note
+
+note bottom of UNPUBLISHED
+  El rastro de auditoría queda intacto al despublicar (FR-009):
+  el estado cambia, la fila no se elimina. La edición de una
+  noticia despublicada no existe en el alcance (UC-008 solo edita
+  la publicada — precondición de la especificación UC-008).
+end note
+@enduml
+```
+
 ## Design Packages and Classes — clases del núcleo con firmas completas
 
 ### Clases de UI (realización de la capa de presentación)
