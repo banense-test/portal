@@ -1074,7 +1074,80 @@ Contratos en cada límite de subsistema — numeración INT-001..INT-007 fijada 
 | GET /api/news/featured | `GetDestacada() : NoticiaDto?` | Token válido | La destacada vigente o ninguna — el banner no aparece si no existe (CON-009, FR-010) |
 
 ## Persistent Data Classes
+El dato persistido vive inline en este modelo (el trigger del artefacto Data Model no se dispara — cinco entidades, sin migración; DC §5.2). Las cinco entidades del Domain Model mapean a las formas TBL-001..TBL-005 de la Vista de Datos del SAD, y las invariantes declaradas quedan impuestas como transacciones e índices del núcleo:
+
+| Entidad (Domain Model) | Forma (Vista de Datos del SAD) | Invariantes impuestas en el dato |
+|---|---|---|
+| ACL-012 ClockingRecord | TBL-001 Fichajes | clave de idempotencia UNIQUE (FR-013); un par nunca cruza la medianoche y máximo un par por empleado y fecha_natural (CON-007); marcas en UTC (CON-015) |
+| ACL-013 CorrectionRecord | TBL-002 Rastro de correcciones | valor anterior + motivo SOLO aquí (CON-008); referencia a ACL-012 (idFichajeOriginal) sin sobrescribir ni borrar el original (CON-008) |
 | ACL-014 NewsArticle | TBL-003 Noticias | estado {publicada, despublicada} — ningún DELETE (FR-009); destacada única impuesta EN la transacción (CON-009): desmarcar las demás y marcar esta como una única operación atómica |
+| ACL-015 WorkerCategory | TBL-004 CategoriaTrabajador | DOS columnas y nada más (CON-012); lista cerrada de cuatro valores (CON-010); NULL sin categoría, sin valor inventado (CON-011) |
+| ACL-016 AuditTrailEntry | TBL-005 RastroAuditoria | alcance = lista cerrada de NFR-003 (publicar, editar, despublicar, cambiar categoría, corregir/insertar fichaje); destacar y quitar el destacado NO escriben fila (decisión del stakeholder); escrita en la MISMA transacción de la operación (ADR-003) |
+
+```plantuml
+@startuml DM_Testability
+title Design Model — puntos de prueba e instrumentación (insumo para el Test Designer y el Implementer)
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+package "Sustitutos tras interfaces (CON-027) — en tests/Portal.Tests" #FFF2CC {
+  class "SustitutoOIDC : IContextoIdentidad (INT-001)" as T1 {
+    emisor OIDC de prueba controlado por el equipo
+    sesiones con y sin grupo HR (CON-026)
+  }
+  class "SustitutoLDAP : ILecturaLdapDirectorio (INT-002)" as T2 {
+    directorio de prueba con entradas declaradas,
+    incluidas las con puesto o extensión VACÍOS (R001, CON-027)
+  }
+}
+
+package "Costuras de comportamiento verificables (Test Designer)" #D5E8D4 {
+  class "INT-005 POST /api/clockings" as V1 {
+    verificación ADR-008: la fila queda con marca_utc de
+    LA PULSACIÓN, no de la recepción (FR-013, CON-015)
+    deduplicación: 2 POST, LA MISMA clave -> 1 fila,
+    LA MISMA respuesta (FR-013, AC-005)
+  }
+  class "INT-005 POST /api/clockings/corrections" as V2 {
+    transacción única: corregir sin rastro causa el fallo de la operación (CON-008, ADR-003)
+    el ORIGINAL permanece (CON-008)
+  }
+  class "INT-007 PUT /api/news/{id}/featured" as V3 {
+    destacar una desmarca la anterior (CON-009)
+    despublicar la destacada deja NINGUNA (FR-009 + CON-009)
+    destacar NO escribe rastro (NFR-003, decisión del stakeholder)
+    publicar/editar/despublicar SÍ lo escriben (NFR-003)
+  }
+  class "INT-005 GET /api/clockings/export" as V4 {
+    columnas y formatos exactos (CON-006)
+    día incompleto: ClockOut y HoursWorked VACÍOS (CON-005)
+    EmployeeId = sAMAccountName (CON-004)
+    Corrected = Y/N por día corregido o insertado (CON-006)
+  }
+  class "INT-006 GET /api/directory" as V5 {
+    huecos mostrados como «—» sin valor inventado (CON-011, CON-013)
+    búsqueda bajo 10 s (AC-003)
+  }
+}
+
+package "Instrumentación declarada (Implementer)" #DAE8FC {
+  class "ILogger en cada ApiController" as I1 {
+    los logs de aplicación NO sustituyen al rastro de auditoría:
+    NFR-003 se lee de la BASE, sin pantalla (fuera de alcance)
+  }
+  class "Relojes e idempotencia" as I2 {
+    clave de idempotencia UNIQUE en PostgreSQL (FR-013)
+    marcas siempre en UTC en la base (CON-015)
+  }
+}
+
+T1 --> I1 : las pruebas se montan contra sustitutos
+T2 --> V5 : el sustituto con huecos verifica la conducta
+V1 --> I2
+V2 --> I2
+V3 --> I1
+@enduml
+```
 ## Boundary Classes and Navigation Map
 
 ### Use-Case Storyboard
