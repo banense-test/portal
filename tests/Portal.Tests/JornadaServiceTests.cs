@@ -55,12 +55,12 @@ public class JornadaServiceTests
         public void Record(EntradaRastro entrada) => Entradas.Add(entrada);
     }
 
-    private static (FichajeService Svc, RepoEnMemoria Repo, RastroEspia Rastro) Monta() =>
+    private static (FichajeService Svc, RepoEnMemoria Repo, RastroEspia Rastro) Monta()
     {
         var repo = new RepoEnMemoria();
         var rastro = new RastroEspia();
         return (new FichajeService(repo, rastro, SustitutoLdap.PlantelConHuecos()), repo, rastro);
-    };
+    }
 
     // ---- UC-001: régimen del par (CON-007) y deduplicación (FR-013) ----
 
