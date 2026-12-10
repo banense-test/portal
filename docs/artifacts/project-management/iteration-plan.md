@@ -246,17 +246,6 @@ Los detalles de Inception fijan la frontera: UC-001 y UC-009 son los dos CU arqu
 
 BG-003 comparte el destino de AC-004 (medición por STK-002 fuera del proyecto). BG-001: su comprobación es verificación retrospectiva del stakeholder, fuera de este proyecto y una vez entregado (decisión en la segunda convocatoria; el riesgo es R004, transferida a STK-001) — ninguna etapa del ciclo de vida la alberga. BG-002 (criterio operable dentro de Construction) conserva su lugar en el Vision, no en este plan.
 
-### Criterios de salida propios de Inception It-2
-
-1. Los 10 hallazgos del ledger REV-01 quedan corregidos en artefactos, cada uno por su propietario y en el orden confirmado — el Crítico (Supplementary Specification#F1) primero, con su arrastre retirado del SAD y del TES.
-2. El Change Request (ledger) existe como artefacto con su régimen de etiquetas `cr:*` — el criterio LCO-7 deja de estar en NO MET.
-3. La columna de volatilidad publica una sola volatilidad por UC con UC-001 en High (`Use-Case Model#F1` cerrado) y la Vista Lógica del SAD re-hecha sobre ella después (`Software Architecture Document#F1`).
-4. Ningún criterio de este plan coloca AC-004/BG-003 dentro del ciclo de vida — cerrado por la decisión del stakeholder arriba.
-5. El Project Manager declara el estado verificable de cada tramo (nunca «listo» sin la verificación detrás — PLAN F2 cerrado).
-6. Los cuatro menores (SAD #F2, TES #F2, DC #F1, PLAN F2) corregidos en los puntos que sus hallazgos nombran.
-7. Los 8 criterios LCO de la revisión quedan MET en la segunda convocatoria: los tres NO MET de It-1 (LCO-6, LCO-7, LCO-8) y los dos PARCIAL (LCO-4, LCO-5) — el Review Record REV-02 lo registra.
-8. El Project Manager registra el Plan de It-2 y la Lista de Riesgos como insumo de la evaluación de cierre It-2, con el gasto de agente medido (tokens + tiempo) y los días de cola humanos de la segunda convocatoria, cada reloj aparte (CON-023).
-
 ### Criterios de salida propios de Inception It-3
 
 1. Los 7 hallazgos del ledger REV-02 quedan corregidos en artefactos, cada uno por su propietario y en el orden consolidado del Review Coordinator — G1 (Vision) cierra antes de G4 (custodia de trazas); los tres grupos independientes se ejecutan en el mismo ciclo.
