@@ -30,6 +30,24 @@ equipo, no decisiones pendientes.
 
 Esta lente no abre preguntas al stakeholder: la evaluación de disparo se resuelve contra lo ya declarado en el Work Order.
 
+### Management Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+| Campo | Valor |
+|---|---|
+| Fase | Inception |
+| Iteración | 1 (Ciclo 1) |
+| Estado | Revisión de hito emitida — veredicto NO-GO |
+| Hito objetivo | Lifecycle Objectives (LCO) |
+| Lente | Management Reviewer — autoridad de revisión del proyecto (PRA) |
+| Alcance revisado | 9 artefactos de la iteración + estado del repositorio y del tracker |
+| Stakeholder confirmation | CONFIRMED |
+| Stakeholder sanction | REFUSED |
+
+El hito Lifecycle Objectives **no se sanciona** en el estado revisado. La confirmación del alcance por el stakeholder está registrada; la sanción para avanzar fue negada, y las razones de la negativa son el contenido de esta revisión.
+
 ## Review Scope and Criteria
 ### Reviewer lens
 <!-- review: Inception I1 -->
