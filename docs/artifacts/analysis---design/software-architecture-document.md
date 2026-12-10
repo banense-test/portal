@@ -269,9 +269,37 @@ Lectura de la Vista: el portal despliega en el nodo Windows A del parque interno
 
 [OMITTED: Deployment Model — trigger no disparado: la topología es un nodo de aplicación + un nodo de base de datos + un nodo de identidad ajeno al proyecto, sin escenarios multi-entorno no triviales; la Vista de Despliegue de este SAD la cubre de forma completa (re-evaluado en It-2, sigue sin dispararse)]
 ## Implementation View
+Repositorio único con el portal: una solución .NET 10 cuyo mapeo sigue la re-partición por eje de cambio (SAD#F1) — un proyecto por subsistema COMP-002 a COMP-007, con COMP-005 y COMP-006 como mecanismos transversales del mismo runtime (ADR-001: despliegue como un único artefacto; la estructura fina de paquetes la fija el Diseñador en Elaboration). Las pruebas corren contra los sustitutos declarados — emisor OIDC de prueba y directorio LDAP de prueba con entradas con el puesto o la extensión vacíos (CON-027). La build y los tests corren en la CI alojada del proveedor SCM (CON-022): nunca despliega, nunca guarda datos o credenciales de producción.
 
-Repositorio único con el portal: una solución .NET 10 cuyo mapeo sigue los subsistemas (un proyecto por subsistema COMP-001 a COMP-006, con los de la API REST en el mismo runtime según el diagrama de componentes). Las pruebas corren contra los sustitutos declarados — emisor OIDC de prueba y directorio LDAP de prueba con entradas con el puesto o la extensión vacíos (CON-027). La build y los tests corren en la CI alojada del proveedor SCM (CON-022): nunca despliega, nunca guarda datos o credenciales de producción. La estructura fina de paquetes la fija el Diseñador en Elaboration.
+```plantuml
+@startuml Portal_SAD_Implementation_IT2
+title Vista de Implementación — repositorio único, un proyecto por subsistema (Inception IT-2)
+skinparam shadowing false
+left to right direction
 
+folder "Repositorio SCM — branch main (CON-022)" as REPO {
+  folder "src/" as SRC {
+    artifact "Portal.Web (Razor Pages)\nCapa de Presentación: pantallas 12 UC\n+ script de fichaje (FR-013)" as WEB
+    artifact "Portal.Jornada (COMP-002)\nRegistro de Jornada" as JOR
+    artifact "Portal.Noticias (COMP-003)\nCiclo de Vida de Noticias" as NOT
+    artifact "Portal.Directorio (COMP-004)\nLectura de Directorio — solo lectura" as DIR
+    artifact "Portal.Categorias (COMP-007)\nCategoría del Trabajador" as CAT
+    artifact "Portal.Identidad (COMP-005)\nmecanismo transversal" as IDE
+    artifact "Portal.Auditoria (COMP-006)\nmecanismo transversal" as AUD
+  }
+  folder "tests/" as TESTS {
+    artifact "Pruebas contra sustitutos OIDC\ny LDAP (CON-027)" as TST
+  }
+  file "docs/CONTRIBUTING.md\ncontrato de ramas y convenciones (config-as-code)" as CONTRIB
+}
+
+cloud "CI del proveedor SCM (CON-022)" as CI
+CI --> REPO : build + tests
+CI ..> CONTRIB : nunca despliega,\nnunca guarda datos o credenciales de producción
+@enduml
+```
+
+El mapeo runtime sigue la Vista Lógica: Portal.Web consume los contratos REST de los cuatro subsistemas; Portal.Identidad y Portal.Auditoría los sirven a todos; ninguna referencia de clase cruzada entre proyectos de subsistemas — solo por interfaz. Este esbozo se refina en Elaboration junto con los paquetes del Design Model.
 ## Data View
 El rastro del ciclo de vida de noticias y de las otras escrituras de gestión se escribe por la entrada uniforme de COMP-006 — NFR-003 lista lo que se rastrea. La lista es la cerrada del stakeholder: publicación, edición, despublicación de noticias (NFR-003, FR-007, FR-008, FR-009), cambio de categoría de trabajador (NFR-003, FR-012) y corrección/inserto de fichaje — solo este último con valor anterior y motivo (NFR-003, CON-008). **Destacar una noticia y quitarle el destacado NO se auditan** — el stakeholder declinó explícitamente esa auditoría (decisión registrada en la revisión LCO; corrige el arrastre de Supplementary Specification#F1 sobre este artefacto). Los campos del empleado vienen de AD en solo lectura: no hay nada que auditar ahí (NFR-003). La auditoría se escribe en la misma transacción de la operación para cumplimiento; se lee directamente de la base de datos — sin pantalla de consulta en el portal (NFR-003).
 ## Size and Performance
