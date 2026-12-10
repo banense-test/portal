@@ -324,7 +324,7 @@ note over COR
 end note
 note over SVC, AUD
   Aquí termina la ventana agotada del flujo A1 de UC-001: el empleado
-  comunica el fichaje y RRHH lo inserta con valor anterior and motivo.
+  comunica el fichaje y RRHH lo inserta con valor anterior y motivo.
 end note
 @enduml
 ```
