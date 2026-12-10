@@ -116,7 +116,7 @@ public sealed class LdapLector : ILecturaLdapDirectorio, IDisposable
         };
         conexion.SessionOptions.ProtocolVersion = 3;
         conexion.Timeout = TimeSpan.FromSeconds(5); // objetivo AC-003: < 10 s vivido
-        conexion.Bind(_opciones.CuentaEnlace, _opciones.PasswordEnlace);
+        conexion.Bind(new System.Net.NetworkCredential(_opciones.CuentaEnlace, _opciones.PasswordEnlace));
         return conexion;
     }
 
