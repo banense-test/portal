@@ -1124,69 +1124,106 @@ end note
 **Precedencia entre las cuatro Mayores.** Las tres que nacen de la columna — `Vision#F1`, `Iteration Plan#F2` y `Test Evaluation Summary#F3` — se resuelven contra el Use-Case Model, que ya está correcto: son correcciones de cita, no de juicio, y no dependen entre sí. `Software Architecture Document#F3` va después: la revisión de las aristas debe hacerse sobre la Vista Lógica ya corregida, que es el estado actual, de modo que puede ejecutarse en el mismo ciclo sin esperar a las otras tres. El Menor del Risk List no bloquea nada y se corrige en el siguiente turno de su propietario.
 
 ### Business Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-Primer ciclo de esta lente sobre el proyecto: no existen hallazgos propios anteriores que reconciliar, y por tanto
-ninguna llamada de cierre. Los dos hallazgos vivos del proyecto (`Supplementary Specification#F1` Critical y
-`Use-Case Model#F1` Major) los emitió la lente técnica y solo esa lente los cierra; esta lente no los toca.
+<!-- review: Inception I2 -->
 
-**Acciones abiertas de esta lente: ninguna.** No hay trabajo pendiente del Business Process Analyst que bloquee la
-puerta, y no hay acción que encomendar a otro rol por causa de esta disciplina.
+**Acciones abiertas de esta lente: ninguna.** No hay hallazgo propio que cerrar —el ledger no registra ninguno emitido por esta lente en la convocatoria anterior— y no hay trabajo pendiente del Business Process Analyst que bloquee la puerta, ni acción que encomendar a otro rol por causa de esta disciplina.
+
+**Reconciliación de la convocatoria anterior.** Cero cierres por esta lente, y por una razón que conviene dejar escrita: los defectos de REV-01 los emitieron las lentes técnica y de gestión, y solo la lente que los emitió puede cerrarlos. Esta lente no toca hallazgos ajenos, ni los re-emite, ni los rebaja.
 
 ```plantuml
-@startuml BusinessReviewerLCO_DefectDistribution
-title Distribucion de hallazgos — lente de negocio, severidad por artefacto (Inception It-1)
+@startuml BRLCO2_Disposition
+title Disposicion de la lente de negocio — segunda convocatoria LCO
 skinparam shadowing false
-left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
 
-class "Development Case" as DC #D5E8D4 {
-  Critical : 0
-  Major : 0
-  Minor : 0
-  nota : veredicto 4 sostenido
-}
-class "Use-Case Model" as UCM #D5E8D4 {
-  Critical : 0
-  Major : 0
-  Minor : 0
-  nota : 0 secciones de negocio, correctamente
-}
-class "Vision" as VIS #D5E8D4 {
-  Critical : 0
-  Major : 0
-  Minor : 0
-  nota : BG-001..BG-003 cuantificados
-}
-class "Supplementary Specification" as SS #D5E8D4 {
-  Critical : 0
-  Major : 0
-  Minor : 0
-  nota : reglas CON ya fijadas por el stakeholder
-}
-class "Glossary" as GL #EEEEEE {
-  estado : excluido por CON-033
-  hallazgos : no aplica
+package "VEREDICTO: BR-OK-INACTIVE sostenido" #D5E8D4 {
+  class "Business Modeling NO APLICABLE" as V {
+    veredicto 4 : re-verificado contra el alcance
+    veredicto 10 : no afecta a esta lente
+    CR abierta que re-dispare : 0
+    hallazgos de esta lente : 0
+    preguntas al stakeholder : 0
+  }
 }
 
-note bottom of DC
-  Total de hallazgos de la lente de negocio en la puerta LCO: 0.
-  El diagrama no muestra un paquete FAIL porque no hay ninguno:
-  las clases de defecto de esta lente no tienen portador en un
-  proyecto con business-process-led = false verificado.
+package "Aprobados desde la lente de negocio" #D5E8D4 {
+  class "Development Case" as DC {
+    veredicto : APROBADO
+    fundamento : 4 criterios de la seccion 4 auditados
+  }
+  class "Vision" as VIS {
+    veredicto : APROBADO
+    fundamento : BG-001..BG-003 cuantificados, base marcada
+  }
+  class "Use-Case Model" as UCM {
+    veredicto : APROBADO
+    fundamento : 0 secciones de negocio, estado correcto
+  }
+  class "Supplementary Specification" as SS {
+    veredicto : APROBADO
+    fundamento : 9 reglas con ID, fuente, adjuncion
+  }
+}
+
+package "Fuera del alcance de esta lente" #EEEEEE {
+  class "Glossary" as GL {
+    estado : excluido por CON-033
+    disposicion : no aplica
+  }
+  class "Vision#F1 columna Volatilidad" as F1 {
+    lente emisora : tecnica
+    esta lente : no la re-emite
+  }
+  class "SAD#F3 · IP#F2 · TES#F3 · RL#F1" as OTHER {
+    lente emisora : tecnica
+    esta lente : no los re-emite
+  }
+}
+
+package "Efecto sobre la puerta LCO" #FFF2CC {
+  class "Razon para bloquear" as NO {
+    cuenta : 0
+  }
+  class "Razon para sancionar" as YES {
+    cuenta : 0
+    nota : el dictamen lo componen las tres lentes
+  }
+  class "Deuda de negocio para Elaboration" as DEBT {
+    cuenta : 0
+    nota : ningun modelado de negocio puede aflorar
+    nota : mas tarde como trabajo no planificado
+  }
+}
+
+V --> DC
+V --> VIS
+V --> UCM
+V --> SS
+F1 --> NO
+OTHER --> NO
+DEBT --> YES
+
+note bottom of V
+  La orden prioritaria del stakeholder — retirar la auditoria
+  del destacado — esta verificada ejecutada en el artefacto:
+  la entrada de Auditoria declara la lista cerrada y el
+  diagrama de alcance marca la rama como NO se audita.
 end note
-note bottom of SS
-  Los hallazgos abiertos del proyecto (SS#F1 Critical, UCM#F1 Major)
-  pertenecen a la lente tecnica y se evaluan alli, una sola vez,
-  en el paquete de su resultado.
+note bottom of DEBT
+  Dictamen de esta lente en la puerta: ni bloquea ni sanciona.
+  Llega sin hallazgos y con la disciplina correctamente fuera
+  de alcance, que es todo lo que el modelado de negocio
+  puede aportar a este hito.
 end note
 @enduml
 ```
 
-**Lo que esta lente audita en el siguiente ciclo** (solo si el hecho cambia, no por rutina): si una Petición de Cambio
-o una expansión de alcance introduce rediseño de proceso, validación de vocabulario de dominio o decisiones de negocio
-que hoy llegan resueltas, el veredicto §4 deja de sostenerse y Business Modeling pasa a activa. En ese momento esta
-lente sí exige el modelo de negocio completo —casos de uso de negocio, realizaciones y anotaciones de automatización—
-y su ausencia pasaría a ser el defecto principal.
+**Acciones que esta lente deja a los demás, sin emitirlas como propias.** El orden de corrección confirmado por el stakeholder —empezar retirando la auditoría del destacado— está ejecutado en la Especificación Complementaria y arrastrado fuera del Software Architecture Document y del Test Evaluation Summary, que es lo que esta lente podía verificar por su cuenta. Lo que queda abierto son las cuatro citas de la columna de volatilidad y las ocho aristas de trazabilidad, con propietario y lente emisora ya asignados. Business Modeling no participa en ninguna de ellas: activarla para corregir una columna de volatilidad sería exactamente el error que el veredicto §4 existe para evitar.
+
+**Condición de re-disparo, registrada para que no se pierda.** Esta lente vuelve a tener trabajo si una Petición de Cambio o una expansión de alcance introduce rediseño de proceso, exige validación de vocabulario de dominio, o deja una decisión de negocio sin resolver que hoy llega resuelta. En ese momento el veredicto §4 deja de sostenerse, Business Modeling pasa a activa y su ausencia se convierte en el defecto principal, con la exigencia del modelo de negocio completo —casos de uso de negocio, realizaciones con trabajadores y entidades, y anotaciones de automatización—. Mientras el ledger no registre tal CR, la condición no se cumple.
 
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
