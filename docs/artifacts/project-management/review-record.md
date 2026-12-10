@@ -1782,3 +1782,103 @@ end note
 <!-- review: Inception I4 -->
 
 <!-- review: Inception I4 -->
+
+#### Veredicto del hito
+
+<!-- review: Inception I4 -->
+
+**Go — se solicita sanción para cerrar Inception y entrar en Elaboration.**
+
+Ocho de ocho criterios de salida del hito en MET, medidos en esta convocatoria. Cero defectos Críticos y cero Mayores abiertos en los once artefactos de la fase. Tres Menores abiertos, cada uno con propietario, ninguno con consumidor y ninguno con efecto sobre un criterio de salida. El incumplimiento que retuvo las tres convocatorias anteriores —NFR-002 sin camino de verificación y una línea base con Mayores abiertos— ya no existe: se midió de nuevo en lugar de leerlo en el ledger.
+
+La sanción no es un reconocimiento a la calidad del trabajo. Es la habilitación de la fase siguiente, y su condición es que los criterios se sostengan. Se sostienen.
+
+```plantuml
+@startuml MRLCO4_ProjectHealth
+title Maquina de estados de la salud del proyecto - medido en la cuarta convocatoria LCO
+skinparam shadowing false
+skinparam stateBackgroundColor #F8F8F8
+
+state "Healthy" as H #D5E8D4
+state "At-Risk" as A #FFF2CC
+state "Critical" as C #F8CECC
+
+[*] --> C : convocatoria 1\n2 Criticos, 4 Mayores, sancion REFUSED
+C --> A : convocatoria 2\n0 Criticos, 4 Mayores, sancion REFUSED
+A --> A : convocatoria 3\n0 Criticos, 2 Mayores, sancion REFUSED
+A --> H : convocatoria 4\n0 Criticos, 0 Mayores, 8 de 8 criterios en MET\nsancion solicitada
+H --> A : un Mayor abierto en Elaboration
+
+H : alcance - verde
+H : calendario - verde
+H : coste - verde
+H : calidad - verde con tres Menores de cita
+
+A : alcance - verde
+A : calendario - verde
+A : coste - verde
+A : calidad - ambar
+
+C : alcance - ambar
+C : calendario - ambar
+C : coste - verde
+C : calidad - rojo
+
+note right of H
+  Las cuatro dimensiones se miden por separado:
+  un proyecto no es verde por estarlo en tres.
+  La cuarta convocatoria no mueve alcance, calendario
+  ni coste: mueve la dimension de calidad, porque
+  es la unica que tenia deuda abierta.
+end note
+note bottom of H
+  Dos convocatorias consecutivas en At-Risk con
+  descenso monotono de defectos no es estancamiento:
+  es convergencia. La fase se cierra cuando la
+  causa desaparece, no cuando el calendario lo pide.
+end note
+@enduml
+```
+
+#### Salud del proyecto en sus cuatro dimensiones
+
+| Dimensión | Estado | Evidencia medida | Qué la mueve |
+|---|---|---|---|
+| Alcance | Verde | Trece requisitos declarados, doce casos de uso, ninguna funcionalidad no declarada en ningún artefacto; once exclusiones publicadas y respetadas; ninguna derivación promovida silenciosamente ni marca de derivación pendiente de respuesta | Nada. El stakeholder confirmó alcance y objetivos en las cuatro convocatorias |
+| Calendario | Verde | Nueve iteraciones y cuatro puertas humanas, sin fecha proyectada, sin duración por tramo, sin fecha de fin. La cuarta iteración de Inception es la contingencia declarada de R005 y el remedio que CON-032 nombra para un hito que se retrasa | Un hito que se retrase se absorbe con otra iteración — nunca recortando alcance, nunca aumentando paralelismo |
+| Coste | Verde | Ninguna caja de tokens en ningún artefacto: CON-023 declara que no hay presupuesto ni tope y que el equipo no debe fijarlo. Ninguna decisión de alcance tomada contra una estimación. Los dos relojes — tiempo de agente y días de cola humana — se mantienen separados y no se suman en ninguna línea | Nada. El gasto medido de Inception se pronostica, no se convierte en límite |
+| Calidad | Verde con deuda de cita | Cero Críticos y cero Mayores abiertos; tres Menores abiertos, todos de la misma forma — una cita que apunta a un hecho que envejeció o a un artefacto que el proyecto no produce —, ninguno con consumidor | Los tres se corrigen en el siguiente turno de su propietario. Si uno sobrevive a la fase que empieza a construir sobre él, deja de ser Menor |
+
+Tres dimensiones en verde y una con deuda no hacen un proyecto verde por sí mismas: hacen un proyecto verde porque la dimensión con deuda está medida, su deuda está enumerada, cada elemento tiene propietario y ninguno de ellos toca un criterio de salida. Un Menor que no retiene el hito no es indulgencia: es el criterio aplicado — el defecto queda dentro de su artefacto, ningún rol construye sobre la parte errónea y ningún criterio depende de ella.
+
+#### Lo que este veredicto verifica, criterio por criterio
+
+| Criterio | Veredicto | Base de la medición |
+|---|---|---|
+| LCO-1 Alcance y objetivos | MET | Trece FR, tres NFR, cinco AC, tres BG y once exclusiones declaradas; el stakeholder los confirmó y ningún artefacto añade un área funcional que no haya declarado |
+| LCO-2 Trazabilidad | MET | Árbol de trazas con 36 raíces y 107 nodos, cero SUSPECT, cero etiquetas inventadas; trece FR con caso de uso y tres NFR con componente, incluida la arista NFR-002 → COMP-002 que faltaba |
+| LCO-3 Riesgos | MET | Cinco riesgos, cinco puntuados con la banda que su producto manda, cinco con tratamiento estructurado; aceptación anclada en CON-032 sin recortar alcance |
+| LCO-4 Plan de fases | MET | Hoja de ruta de nueve iteraciones con cuatro puertas humanas; ninguna fecha proyectada, ninguna duración inventada, ninguna unidad de esfuerzo humano |
+| LCO-5 Arquitectura candidata | MET | Cuatro subsistemas por eje de cambio, dos mecanismos transversales declarados como tales, topología de dos nodos aprobada por el stakeholder y decisiones arquitectónicas registradas |
+| LCO-6 Aceptación verificable | MET | Cinco criterios con producción y evidencia asignadas; AC-004 y BG-003 correctamente situados fuera del ciclo de vida, medidos por STK-002 |
+| LCO-7 Gobierno del cambio | MET | Régimen `cr:*` operativo, una CR histórica cerrada con su ciclo completo, cero CR abiertas; el ledger y el Test Evaluation Summary publican el mismo hecho |
+| LCO-8 Línea base sin Mayores | MET | Cero Críticos y cero Mayores abiertos en el ledger de los once artefactos; tres Menores, ninguno con efecto sobre un criterio |
+
+#### Riesgos que este veredicto asume y no puede retirar
+
+| Riesgo | Por qué no lo retira esta puerta | Dónde se trata |
+|---|---|---|
+| R005 — la cola humana de validación y de revisiones retrasa el calendario | Es estructural del proceso: toda iteración cierra con una cola humana | Aceptado por CON-032; los días de cola se registran al ocurrir, nunca se pronostican |
+| R003 — el mecanismo de reintento puede fallar en navegador real | En Inception no hay producto que lo pruebe: ningún riesgo puede bajar de banda en esta fase | Evitado: casos del flujo A1 sobre Chrome y Edge con red real cortada, con la Prueba de Concepto de Elaboration como primer banco de ensayo |
+| R001 — atributos LDAP no rellenos de forma consistente | Su validación contra el AD real es de Infraestructura con RRHH, fuera del trabajo planificable del equipo | Aceptado en CON-032; el directorio muestra el campo vacío sin inventar valor |
+| Que la cuarta iteración de Inception no sea la última | Es una posibilidad real y no se disimula: si la sanción se niega, el remedio declarado es otra iteración | CON-032, sin recorte de alcance ni fecha prometida |
+
+Ninguno de los cuatro es un riesgo que esta lente introduzca: los cuatro están en el registro con propietario y tratamiento, y el veredicto los cita porque una sanción que se concediera fingiendo que no existen no sería una sanción, sería una omisión.
+
+#### La sanción no es de esta lente
+
+El veredicto es mío; la sanción no. El stakeholder es la única autoridad que puede conceder el paso a Elaboration, y la pregunta se le ha formulado en esta convocatoria con el veredicto y con los tres defectos abiertos dentro de la pregunta, no fuera de ella. Su respuesta se registra como el hecho que decide el hito, y ninguna afirmación de este documento la sustituye: un veredicto favorable sin sanción no abre la fase, y una sanción sin veredicto favorable no la habría abierto tampoco.
+
+#### Si la sanción se concede
+
+Inception cierra con tres Menores en el ledger y la fase de Elaboration hereda cinco condiciones verificables que esta lente medirá en su hito: los tres Menores corregidos en el siguiente turno de su propietario; la arista de NFR-002 vigente y sin que una re-partición de subsistemas la rompa; los riesgos con tendencia decreciente — en LCA ya hay prototipo y arquitectura ejecutable, de modo que una lista que no se mueva será la señal que esta puerta perseguirá entonces; ninguna caja de tokens ni recorte de alcance contra una estimación; y AC-004 y BG-003 fuera del ciclo de vida.
