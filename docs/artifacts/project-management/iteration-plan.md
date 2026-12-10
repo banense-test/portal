@@ -286,66 +286,60 @@ Estado de los tramos: la puerta juzga el artefacto, no el tramo — el estado ve
 **Regla operativa de REV-04, vigente para la LCA:** cada criterio se mide contra el estado del día (árbol de trazas, tracker, build), no contra la lista heredada. La Iteration Assessment del cierre registra el gasto medido de la fase (dos relojes, jamás sumados) y pronostica la fase siguiente desde lo medido, a nivel de fase — ninguna cifra por iteración, ninguna caja (CON-023), ningún recorte ni aplazamiento de alcance declarado contra estimación (CON-032).
 
 ## Resources
-
-El perfil de roles por fase sale del proceso del Development Case (fases y etapas del IARI DEVELOPMENT PROCESS, con las inactividades registradas: BusinessProcessAnalyst y CapsuleDesigner no trabajan en este proyecto).
+El perfil de roles por fase sale del proceso del Development Case (etapas del IARI DEVELOPMENT PROCESS de Elaboration, con las inactividades registradas: BusinessProcessAnalyst y CapsuleDesigner no trabajan en este proyecto).
 
 ```plantuml
-@startuml PortalRoleProfileRoadmap
-title Perfil de roles por ciclo — los roles del proceso se abren fase a fase; ninguno se asigna antes de su fase
-left to right direction
+@startuml PortalE1_RoleProfile
+title Perfil de roles de Elaboration - los roles que el proceso de la fase abre, con inactividades registradas
+skinparam shadowing false
 skinparam packageStyle rectangle
 
-package "Inception (It-1..It-4)" {
-  [ProjectManager]
+package "Activos en Elaboration (proceso IARI de la fase)" {
   [SystemAnalyst]
-  [ProcessEngineer]
+  [RequirementsSpecifier]
+  [UserInterfaceDesigner]
   [SoftwareArchitect]
+  [Designer]
+  [DatabaseDesigner]
+  [Implementer]
   [Integrator]
-  [DeploymentManager]
+  [CodeReviewer]
+  [TestManager]
+  [TestDesigner]
+  [Tester]
+  [TestAnalyst]
   [ConfigurationManager]
   [ChangeControlManager]
-  [TestManager]
+  [ProjectManager]
   [Reviewer]
   [BusinessReviewer]
   [ManagementReviewer]
   [ReviewCoordinator]
 }
-package "Elaboration (E1-E2)" {
-  [ReqSpec]
-  [UIDesigner]
-  [Designer]
-  [Implementer]
-  [CodeReviewer]
-  [TestDesigner]
-  [TestAnalyst]
-  [Tester]
+package "Inactivos en todo el proyecto" #EEEEEE {
+  [BusinessProcessAnalyst]
+  [CapsuleDesigner]
 }
-package "Construction (C1-C3)" {
-  [TechnicalWriter]
-}
-[ProjectManager] .> [SystemAnalyst] : sigue en todas las fases
-[SoftwareArchitect] .> [Designer] : E y C
-[Integrator] .> [Implementer] : E y C
-[TestManager] .> [TestDesigner] : E, C y T
+[DatabaseDesigner] ..> [Designer] : dato inline en el Design Model
+[Integrator] ..> [Implementer] : build CON-022
+[CodeReviewer] ..> [Implementer] : mecanismo evolutivo
+[ProjectManager] ..> [ReviewCoordinator] : plan y riesgos a la puerta
 
-note bottom of ProjectManager
-  Inception It-4: los únicos tramos de producción son los del Software
-  Architect (SAD#F4 y SAD#F5, mismo turno y artefacto) y el del Test
-  Manager (TES#F4, en paralelo). El Project Manager mantiene el registro
-  de riesgos y el plan; el custodio de trazas del SystemAnalyst declara
-  vigente la arista nueva después de publicada — no la publica.
-  Sin Implementer ni Tester en Inception (Test a intensidad Low, Plan
-  de Pruebas sin disparador; el trabajo SCM de la fase lo ejecuta el
-  Integrator). 0/6 disparadores opcionales disparados — la re-evaluación
-  por iteración los mantiene en cero.
+note bottom of BusinessProcessAnalyst
+  Inactivos por veredicto registrado (Development Case):
+  Business Modeling sin disparo (proceso no dirigido por
+  proceso de negocio, DC 4) y Capsule Designer sin trabajo
+  (sistema no en tiempo real, DC 10). Ninguno de los seis
+  disparadores opcionales salta en Elaboration It-1
+  (0 de 6): PoC y Modelo de Despliegue re-evaluados sin
+  salto; el resto sin disparo en todas las fases.
 end note
 @enduml
 ```
 
-- Inception It-4: los roles de la cadena crítica y de los tramos listados en Plan and Milestones. Sin Implementer: el trabajo de SCM de Inception lo ejecuta el Integrator (etapa Acondicionamiento del entorno de build); el Implementer entra en Elaboration (arquitectura ejecutable). Sin Tester: la fase de Test de Inception trabaja a intensidad Low con el Test Manager (el Plan de Pruebas no disparó — el alcance de pruebas de cada iteración lo fija el plan); Test Designer y Tester entran en Elaboration. Sin Deployment Manager ni Configuration Manager como tramos de It-4: sus documentos (`docs/DEPLOYMENT_STRATEGY.md`, `docs/BRANCHING_STRATEGY.md`) quedaron en línea base en It-1 — sus roles vuelven en Elaboration y Construction conforme al proceso.
-- Elaboration y Construction: los roles de la secuencia del proceso en cada fase (Elaboration añade Requirements Specifier, UI Designer, Designer, Implementer, Code Reviewer y la cadena de Test; Construction añade Technical Writer; el Database Designer solo entra si el disparador del Modelo de Datos salta en su re-evaluación por iteración — re-evaluated en It-3 y sin salto: 0/6 disparadores opcionales disparados).
-- No hay sizing: el único reloj del proyecto es el gasto de agente medido en tokens y tiempo transcurrido por fase cerrada, y los días de cola humanos de cada puerta (R005) — ambos se registran al ocurrir, nunca se presupuestan (CON-023), jamás en unidades de equipo humano.
-
+- **Sin sizing, jamás en unidades de equipo humano:** el único reloj del proyecto es el gasto de agente medido en tokens y tiempo transcurrido por fase cerrada, y los días de cola humana de cada puerta (R005) — ambos se registran al ocurrir, nunca se presupuestan (CON-023), jamás en persona-semana, persona-día ni cualquier otra unidad de equipo humano. El pronóstico de la fase parte del único real medido: Inception cerrada (54.951.951 tokens, 3:50:29, 70 llamadas) — pronóstico del ya medido, no estimación nueva.
+- **La cola humana no es un tramo planificable:** la validación humana contra el Keycloak y el AD reales (CON-027) corre fuera del plan del equipo (Infraestructura con RRHH, antes del cierre de la fase); si retrasa el hito, el remedio declarado es otra iteración (CON-032) — la cola se registra al ocurrir (R005), nunca se acota ni se pronostica.
+- **Roles por etapa de E1** — la tabla de tramos vive en Plan and Milestones; los roles fuera de fase no trabajan aquí: el plan no nombra trabajo que el proceso no corre en la fase.
 ## Use Cases and Scenarios Addressed
 
 La iteración analiza la totalidad del alcance declarado — el conjunto seleccionado es la lista completa. Los 12 CU quedaron detallados o encuestados en It-1; It-4 no modifica tratamiento ni frontera: la corrección de `Iteration Plan#F2` (REV-03) retiró el valor de volatilidad de las filas — el valor de cada CU se lee en la columna única del Use-Case Model: UC-011 High y UC-012 Low entre ellas; este plan no reproduce valor alguno con motivo propio, nombra el tratamiento y remite a la fuente.
