@@ -9,6 +9,8 @@
 
   <ItemGroup>
     <PackageReference Include="Npgsql" Version="9.0.*" />
+    <!-- El registro AddAuditoria y System.Transactions viven en el framework compartido. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
 </Project>
