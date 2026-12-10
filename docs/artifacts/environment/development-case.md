@@ -1,8 +1,8 @@
 ## Document Control
 | Campo | Valor |
 |---|---|
-| Fase | Inception, iteración 3 (Ciclo 1) |
-| Estado | Vigente — pendiente de la sanción del hito LCO en la tercera convocatoria |
+| Fase | Inception, iteración 4 (Ciclo 1) |
+| Estado | Vigente — pendiente de la sanción del hito LCO en la cuarta convocatoria |
 | Hito objetivo | Lifecycle Objectives (LCO) |
 ## Tailoring Overview
 
