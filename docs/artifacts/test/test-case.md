@@ -393,20 +393,21 @@ end note
 **Consumo downstream.** El Test Evaluation Summary (Test Manager) publica este bloque como las ejecuciones y veredictos de Elaboration It-1; el Iteration Assessment evalúa la misión de evaluación contra estos veredictos; el Project Manager lee la designación expected-FAIL como el costo conocido de It-2, no como defecto nuevo.
 
 ## Test Data
-Datos de regla fija: todos derivados de las declaraciones del Work Order (CON-004..CON-015) — ningún valor inventado. El directorio de prueba de CON-027 construye el DS-02 y el SustitutoOIDC monta las sesiones del DS-06; el Implementer los construye (Vista de Implementación del SAD: Sustitutos de prueba en tests/Portal.Tests, clase CLS-018).
-
 | DS | Contenido | Fuente |
 |---|---|---|
 | DS-01 | Empleado de marcador `test.emp1` (sAMAccountName), sin categoría asignada — para la verificación del EmployeeId = sAMAccountName exacto y de la celda WorkerCategory vacía | CON-004, CON-011 |
 | DS-02 | Directorio LDAP de prueba: entradas de las 3 oficinas; al menos una entrada con el puesto VACÍO y una con la extensión VACÍA; el resto con los seis atributos rellenos | CON-027, R001 |
 | DS-03 | Par para idempotencia: clave `clock-test.emp1-<epochMillis>`; dos POST con LA MISMA clave; expectativa: UNA fila, LA MISMA respuesta (éxito con resultado conocido) | FR-013, CLS-004 |
-| DS-04 | Mes de exportación con días de regla: 2026-06 con (a) par completo 08:02-17:30 → 9.47, (b) día con entrada sin salida → ClockOut y HoursWorked VACÍOS, Corrected N, (c) un día con corrección de RRHH → Corrected Y, (d) día sin fichaje → SIN fila | CON-006, CON-005, CON-007 |
+| DS-04 | Mes de exportación con días de regla: 2026-06 con (a) par completo 08:02–17:30 → 9.47, (b) día con entrada sin salida → ClockOut y HoursWorked VACÍOS, Corrected N, (c) un día con corrección de RRHH → Corrected Y, (d) día sin fichaje → SIN fila | CON-006, CON-005, CON-007 |
 | DS-05 | Fichaje original 08:02 corregido a 08:20, motivo «Llegada retrasada, olvido de fichaje» — el original queda visible en el rastro (valorAnterior "08:02") | CON-008, NFR-003 |
 | DS-06 | Sesiones del SustitutoOIDC: (a) RRHH (miembro del grupo HR de AD), (b) empleado sin grupo HR, (c) token sin claim sAMAccountName — para TC-011, sin valor de caída permitido | CON-026, CON-004, F6 |
 | DS-07 | Lista cerrada: Full-time, Part-time, Contractor, Intern — asignación de cada valor y su lectura en exportación y directorio; un quinto valor entra solo por CR (CON-010) | CON-010, CON-011 |
-| DS-08 | Cuatro noticias A..D en General/RRHH/IT/Eventos: A destacada, luego B destacada (desmarca A, CON-009); C con errata corregida con edición auditada (FR-008); D despublicada tras destacar (deja cero destacadas, FR-009) | CON-009, FR-008, FR-009, FR-010 |
+| DS-08 | Cuatro noticias A..D en General/RRHH/IT/Eventos: A destacada, luego B destacada (desmarca A, CON-009); C con errata editada con edición auditada (FR-008); D despublicada tras destacar (deja cero destacadas, FR-009) | CON-009, FR-008, FR-009, FR-010 |
 | DS-09 | Red del banco: enlace navegador-servidor cortado físicamente durante el fichaje y restaurado antes de agotar la ventana de 5 min — la condición física real, no simulada | CON-025, FR-013 |
-| DS-10 | Fechas en Europe/Madrid: fichaje 23:58 con salidas 00:03 del día siguiente — la validación de CON-007 lanza (TC-017) | CON-014, CON-015, CON-007 |
+| DS-10 | Fechas en Europe/Madrid: fichaje 23:58 con salida 00:03 del día siguiente — la validación de CON-007 lanza (TC-017) | CON-014, CON-015, CON-007 |
+| DS-11 | Provisión de la base de prueba: variable `PORTAL_PG_CONN` apuntando a la instancia PostgreSQL 18 arrancada VACÍA (CON-029) aplicando `docs/data-model/001_baseline.sql`; sin ella el estado de todo TC de nivel integración es Blocked, nunca Passed | CON-019, CON-029, Issue #8 |
+
+**Hecho medido sobre la infraestructura de prueba de esta iteración.** El job de test de la pipeline (`dotnet test Portal.sln -c Release`, run 48616718379 sobre iteration/E1) ejecuta un único aserto constante (`SanityTests`) y no provisiona ninguna instancia de PostgreSQL de prueba — la suite sale verde sin haber afirmado nada de producto. Es el estado exacto que TC-015 declara deficiente y la razón por la que el build verde de esta iteración no valida ningún aserto de producto: registro en Issue #8 (F3), precondición formalizada como DS-11.
 ## Traceability
 | Elemento | Traces From | Link Type | Traces To |
 |---|---|---|---|
