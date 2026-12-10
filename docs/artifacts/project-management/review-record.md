@@ -1784,161 +1784,89 @@ end note
 **Lo que esta lente verificó de la orden del stakeholder.** La única instrucción que el stakeholder dio para esta pasada —ejecutar el orden de corrección empezando por retirar la auditoría del destacado que él declinó— está ejecutada allí donde esta lente alcanza a comprobarlo: la entrada de Auditoría de la Especificación Complementaria declara la lista cerrada de NFR-003 y afirma que destacar no se audita, sin marca `[DERIVED]`; su diagrama de alcance marca esa rama como no auditada; y el Use-Case Model dejó de exigir esa auditoría en UC-010. Destacar sigue en alcance como función (FR-010, CON-009); lo que salió del alcance es únicamente su rastro, que es exactamente lo que el stakeholder decidió.
 
 ### Management Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-**Veredicto del hito Lifecycle Objectives: NO-GO — el hito no se sanciona.**
-
-`Stakeholder confirmation: CONFIRMED` — el stakeholder acepta el alcance y los objetivos declarados.
-`Stakeholder sanction: REFUSED` — el stakeholder no sanciona avanzar más allá del hito.
-
-La sanción negada coincide con el veredicto que esta revisión le sometió, y la negativa no deja el proyecto sin salida: no hay ninguna decisión pendiente, y todo lo que bloquea la puerta es trabajo del equipo en una iteración más de Inception. El alcance declarado no se recorta ni se aplaza (CON-023).
-
-**Criterios de salida, en una línea cada uno:**
-
-| Criterio | Estado | Razón |
-|---|---|---|
-| LCO-1 Alcance y objetivos confirmados | Met | Confirmación del stakeholder en esta revisión; objetivos de negocio y exclusiones declarados |
-| LCO-2 Frontera del alcance y trazabilidad | Met | 13 FR refinan a UC-001..UC-012; ningún FR ni UC hoja; 11 exclusiones publicadas |
-| LCO-3 Riesgos puntuados y aceptados | Met | R001..R005 en la escala declarada, banda del producto correcta, aceptación anclada en CON-032 |
-| LCO-4 Plan de fases ejecutable | Parcial | Sin fecha ni duración inventada, pero su propio criterio de salida 6 no se cumple |
-| LCO-5 Arquitectura candidata factible | Parcial | Vistas y mecanismos presentes y coherentes con las restricciones; partición en subsistemas por capa |
-| LCO-6 Criterios de aceptación verificables en el ciclo de vida | No met | AC-004 y BG-003 sin verificación posible dentro del proyecto (Plan F1) |
-| LCO-7 Gobierno del cambio en pie | No met | El artefacto CORE Change Request no existe; el tracker no registra ninguna entrada |
-| LCO-8 Línea base sin Crítico ni Mayor abierto | No met | 1 Crítico y 4 Mayores sobre cuatro artefactos |
-
-**Disposición por artefacto:**
-
-| Artefacto | Disposición | Fundamento |
-|---|---|---|
-| Vision | Aprobado | Sin hallazgo de ninguna lente |
-| Risk List | Aprobado | Sin hallazgo; puntuación, aceptación y transferencia conformes |
-| Development Case | Aprobado | Un menor de forma (`Development Case#F1`), que su dueño corrige sin bloquear |
-| Use-Case Model | Aprobado con cambios | `Use-Case Model#F1` — Major; es el insumo del reparto arquitectónico |
-| Software Architecture Document | Aprobado con cambios | `Software Architecture Document#F1` — Major; F2 es menor |
-| Iteration Plan | Aprobado con cambios | `Iteration Plan#F1` y Plan F1 — Major; Plan F2 es menor |
-| Test Evaluation Summary | Aprobado con cambios | `Test Evaluation Summary#F1` — Major; F2 es menor |
-| Supplementary Specification | Rechazado | `Supplementary Specification#F1` — Crítico: orden de corrección del stakeholder sin ejecutar |
-| Change Request | No producido | Artefacto CORE ausente; su ausencia es `Iteration Plan#F1` |
-| Iteration Assessment | No evaluado | Plantilla por diseño; se escribe tras esta revisión |
+**Veredicto: NO-GO. La línea base del hito Lifecycle Objectives no se sanciona.**
 
 ```plantuml
-@startuml MRLCO_HealthScorecard
-title Tarjeta de salud en cuatro ejes — puerta LCO, Inception It-1
-skinparam shadowing false
-skinparam classAttributeIconSize 0
-skinparam packageStyle rectangle
-
-package "ALCANCE — VERDE" #D5E8D4 {
-  class "Cobertura declarada" as S1 {
-    13 FR : 13 con UC (Refines)
-    12 UC : 12 con componente que los realiza
-    FR, NFR, UC hoja : 0
-    exclusiones publicadas : 11 de 11
-    derivaciones promovidas en silencio : 0
-  }
-}
-
-package "CALENDARIO — AMARILLO" #FFF2CC {
-  class "Secuencia de fases" as S2 {
-    iteraciones : 8 en 4 fases
-    duracion declarada : ninguna
-    fecha proyectada : ninguna
-    criterio de salida 6 del plan : NO CUMPLIDO
-    cola humana : riesgo R005, se registra al ocurrir
-  }
-}
-
-package "COSTE — VERDE" #D5E8D4 {
-  class "Politica de medicion" as S3 {
-    presupuesto declarado : ninguno (CON-023)
-    tope impuesto por el equipo : ninguno
-    alcance recortado por coste : ninguno
-    cifras de esfuerzo sin fuente : 1 (TES F1, otra lente)
-    relojes mezclados : no
-  }
-}
-
-package "CALIDAD — ROJO" #F8CECC {
-  class "Linea base revisable" as S4 {
-    Criticos abiertos : 1 (SS F1)
-    Mayores abiertos : 4 (UCM, SAD, IP, TES)
-    Menores abiertos : 3 (SAD, TES, DC)
-    build de main : success
-    pull requests abiertos : 0
-    defectos en tracker : 0
-    artefactos CORE ausentes : 1 — Change Request
-  }
-}
-
-S1 -[hidden]- S2
-S3 -[hidden]- S4
-
-note bottom of S4
-  Tres ejes en verde y uno en rojo NO es un proyecto verde:
-  el eje de calidad es el que puerta el avance, porque es
-  el contenido que Elaboration consumiria.
-end note
-note bottom of S2
-  El calendario no es defectuoso por falta de estimacion —
-  CON-023 prohibe inventarla. Es defectuoso porque su propio
-  criterio de salida 6 exige un artefacto que no existe.
-end note
-@enduml
-```
-
-```plantuml
-@startuml MRLCO_HealthState
-title Estado de salud del proyecto en la puerta LCO — maquina de estados con la transicion real de esta revision
+@startuml MRLCO2_HealthState
+title Estado de salud del proyecto en la puerta LCO — Inception It-2
 skinparam shadowing false
 
-[*] --> Healthy : arranque de Inception It-1\n(alcance declarado, sin linea base previa)
-Healthy --> AtRisk : Review Record de esta revision\n1 Critico + 4 Mayores abiertos
-AtRisk --> Critical : el stakeholder sanciona el avance\ncon defectos criticos abiertos
-AtRisk --> NoGo : el stakeholder NO sanciona\nESTADO ACTUAL - respuesta registrada
-NoGo --> AtRisk : el equipo cierra el Critico\n(SS F1) y el Mayor de gobierno (IP F1)
-AtRisk --> Healthy : se cierran los cuatro Mayores\ny el criterio AC-004 queda asignado
-Healthy --> [*] : hito LCO sancionado\n-> Elaboration
+[*] --> Healthy : linea base entregada en REV-01
 
-state NoGo #F8CECC {
-  NoGo : 2 Criticos, 4 Mayores abiertos
-  NoGo : 3 de 8 criterios de salida no se cumplen
-  NoGo : sin decision pendiente del stakeholder
-  NoGo : la correccion es trabajo del equipo
+state "Healthy" as Healthy {
+  Healthy : los 8 criterios LCO en MET
+  Healthy : sin Critico ni Mayor abierto
 }
-state Critical #F8CECC {
-  Critical : sancion emitida con Critico abierto
-  Critical : riesgo de construir lo que el stakeholder declino
+
+state "At-Risk" as AtRisk {
+  AtRisk : un criterio de salida deja de cumplirse
+  AtRisk : Mayores abiertos, con propietario y plazo
 }
-state AtRisk #FFF2CC {
-  AtRisk : defectos acotados y con propietario
-  AtRisk : alcance modelado sin derivacion silenciosa
+
+state "No-Go" as NoGo {
+  NoGo : criterio de salida NO MET al cierre de la fase
+  NoGo : la sancion del stakeholder se deniega
 }
-state Healthy #D5E8D4 {
-  Healthy : linea base consumible por Elaboration
+
+state "Stopped" as Stopped {
+  Stopped : la sancion se deniega dos veces sin correccion
+  Stopped : el proceso se suspende hasta decision del stakeholder
 }
+
+Healthy --> AtRisk : un artefacto entra en revision con defecto abierto
+AtRisk --> NoGo : la fase cierra con un Mayor sin cerrar
+NoGo --> AtRisk : los hallazgos se cierran con resolve_artifact_finding
+AtRisk --> Healthy : los ocho criterios pasan a MET
+NoGo --> NoGo : nueva convocatoria sin las correcciones
+NoGo --> Stopped : el stakeholder deniega y no hay correccion en la fase
+Stopped --> [*] : el stakeholder decide el destino del proyecto
 
 note right of NoGo
-  El No-Go NO es una Crisis: el proyecto no esta en estado
-  Critical. El stakeholder confirmo alcance y objetivos
-  (CONFIRMED) y rechazo sancionar el avance (REFUSED)
-  porque la linea base todavia no es consumible aguas abajo.
-  El remedio declarado por CON-032 - otra iteracion - es
-  exactamente la transicion que este veredicto habilita.
+  Estado actual: NO-GO (Inception It-2). La fase cierra con cuatro
+  Mayores abiertos y LCO-2 y LCO-8 en NO MET. El stakeholder es la
+  unica autoridad que sanciona y su respuesta fija el estado.
+end note
+note bottom of AtRisk
+  El proyecto no esta en Healthy desde REV-01: los cuatro Mayores
+  son tres correcciones de cita contra artefactos ya correctos
+  mas la revision del custodio de trazas. Ningun criterio falla
+  por alcance, calendario ni presupuesto.
 end note
 @enduml
 ```
 
-**Condiciones para que la siguiente revisión pueda sancionar.** Cinco, todas verificables sobre los artefactos y ninguna sujeta a interpretación:
+#### Fundamento del veredicto
 
-1. La auditoría del destacado ha desaparecido de la Supplementary Specification y el alcance de NFR-003 coincide con la lista cerrada del stakeholder, sin marca `[DERIVED]` — la derivación fue declinada, no está pendiente.
-2. El Use-Case Model publica una sola volatilidad por UC, con UC-001 en High, y el Software Architecture Document ha rehecho su Vista Lógica sobre el eje de cambio a partir de esa columna.
-3. El artefacto Change Request existe con su ledger operativo y el régimen de etiquetas `cr:*` que `docs/CONTRIBUTING.md` define.
-4. El Iteration Plan incorpora la decisión del stakeholder sobre AC-004 y BG-003 —resultado de negocio posterior al proyecto, medido por STK-002 con Infraestructura— y ningún hito del proyecto se bloquea por esa medición.
-5. El Test Evaluation Summary y el Software Architecture Document retiran la auditoría del destacado de su trabajo, y el primero retira o marca como supuesto su cifra de esfuerzo.
+El hito no se sanciona por dos razones objetivas y una de forma.
 
-**Lo que esta revisión sí establece como base firme de la siguiente iteración:** el alcance declarado está modelado sin una sola derivación promovida en silencio —trece FR, doce casos de uso, cada uno citando su fuente, sin mecanismos transversales convertidos en casos de uso, sin un requisito ni un caso de uso sin realización—; la Lista de Riesgos puntúa sus cinco riesgos en la escala declarada, ancla su aceptación en la concesión de la patrocinadora y nombra la etapa que evita el riesgo técnico principal; los contratos de repositorio existen y la build de `main` está en verde con el tracker vacío. El esbozo es factible y el alcance es el correcto. Lo que falta es que la línea base sea consumible, y esa es una iteración de trabajo, no una reconsideración del proyecto.
+**LCO-8 — la línea base tiene cuatro Mayores abiertos al cierre.** `Vision#F1`, `Software Architecture Document#F3`, `Test Evaluation Summary#F3` y `Risk List#F1`. El criterio exige una línea base sin Crítico ni Mayor abierto y no se cumple: es el criterio que el hito aplica a sí mismo, y declararlo MET con cuatro defectos abiertos sería exactamente la capitulación ante la presión del calendario que esta puerta existe para resistir.
+
+**LCO-2 — la trazabilidad no se puede leer.** Ocho aristas de realización —UC-002 a UC-008 y UC-011— siguen marcadas SUSPECT en el árbol al cierre de la fase. Mientras el propio árbol marque la cadena como no revisada, la frontera del alcance no está verificada: la cubre un grafo que no afirma ni niega la cobertura. Las aristas de riesgo hacia UC-001 y hacia los objetivos de negocio sí quedaron verificadas y limpias, y esa parte del criterio se sostiene.
+
+**LCO-3 — los riesgos están puntuados pero su tratamiento quedó desalineado en un riesgo.** Cuatro de los cinco se tratan correctamente. R004 no: el registro programa la captura de la línea base de BG-001 en la planificación de Transición con el Project Manager como ejecutor, y el stakeholder decidió en esta revisión que la medición se hace fuera del proyecto, una vez entregado, como verificación retrospectiva. Un criterio que sólo se cumple en parte no se declara MET.
+
+**Lo que NO bloquea la puerta, y conviene decirlo.** Ninguno de los cuatro Mayores es un defecto de alcance, de calendario ni de presupuesto. Tres son correcciones de cita contra artefactos ya correctos —la columna de volatilidad del Use-Case Model, la cifra de cuatro casos de uso en volatilidad alta— y el cuarto es una revisión de aristas cuyo mapeo el propio hallazgo declara verificable. No hay replanteo de arquitectura, ni requisito retirado, ni objetivo de negocio abandonado. El eje rojo del scorecard es el más barato de cerrar de los cuatro.
+
+#### Condiciones que el hito pone para la siguiente convocatoria
+
+1. Las ocho aristas `Realizes` revisadas contra la Vista Lógica corregida y declaradas limpias en el registro de trazas, con la fecha de la revisión del custodio en la tabla.
+2. `Vision#F1` cerrado: el supuesto de la línea base de BG-001 retirado y sustituido por la decisión del stakeholder en sus propias palabras.
+3. `Risk List#F1` cerrado: el tratamiento de R004 reescrito sobre esa decisión, sin captura dentro del proyecto y sin el Project Manager como ejecutor.
+4. `Test Evaluation Summary#F3` cerrado: los cuatro casos de uso en volatilidad alta nombrados, y los insumos de prueba de Elaboration ajustados a ellos.
+5. `Risk List#F1` de la lente técnica cerrado: Document Control del registro en la iteración vigente y el nodo del diagrama sin iteración en el título.
+6. Los ocho criterios de salida evaluados de nuevo, con LCO-2, LCO-3 y LCO-8 en MET.
+
+Ninguna de estas condiciones recorta ni aplaza alcance declarado, y ninguna exige una decisión que el stakeholder no haya tomado ya: las cinco son trabajo de los roles propietarios.
+
+#### Estado de la fase
+
+Inception no cierra. La sanción denegada es la contingencia declarada de R005 —«si un hito se retrasa, el remedio declarado es otra iteración»— y no requiere decisión nueva alguna. La tercera convocatoria de la puerta LCO juzga los artefactos corregidos.
+
+`Stakeholder confirmation: CONFIRMED` · `Stakeholder sanction: REFUSED` · Veredicto de esta lente: **NO-GO**.
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->
