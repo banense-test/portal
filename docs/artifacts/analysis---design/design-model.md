@@ -1,11 +1,13 @@
+## Document Control
 | Campo | Valor |
 |---|---|
 | Fase | Elaboration |
 | Iteración | 1 (Ciclo 1) |
-| Estado | Borrador — pendiente de la convocatoria de fin de iteración de Elaboration |
+| Estado | Borrador — storyboard de casos de uso y secciones UI persistidas por el User-Interface Designer; secciones de clases, contratos e instrumentos de dominio y persistencia corresponden al Designer y al Database Designer |
 | Hito objetivo | Elaboration milestone (LCA) — en curso, no alcanzado |
 
 ## Boundary Classes and Navigation Map
+
 ### Use-Case Storyboard
 
 Storyboard de los caminos de interacción de los doce casos de uso, sobre las pantallas que el diseño obligatorio declara (CON-030): los tres carriles de navegación del usuario — Home con widget de fichaje y banner de destacada, Clock In/Out con histórico, News, Directory — y las tres entradas del menú de gestión de RRHH del mismo diseño — Publish news, Clocking report (con la corrección/inserto desde él) y asignación de categoría desde la propia pantalla del directorio. Las cuatro pantallas derivadas del diseño — «News sin conexión» y «Directory sin conexión» (FR-013), el estado de fichaje en cola con localStorage y reintento de 5 minutos (FR-013, FR-005) y el formulario de corrección de fichaje como foco puntual dentro de Clocking report (FR-005, CON-008) — quedan sancionadas por el stakeholder tal como están modeladas: (1) y (2) son el comportamiento exigible de FR-013 («muestran un mensaje de sin conexión, sin que nada se copie a local»); (3) es la ventana temporal que AC-005 verifica; y (4) es el único punto en que CON-008 exige capturar valor anterior y motivo — sin una vista de captura, RRHH no puede ejecutar UC-005. Ninguna otra pantalla se añade.
@@ -263,12 +265,13 @@ stop
 @enduml
 ```
 
-Los dos diagramas validados por el System Analyst en la especificación de UC-008 (actividad con carriles `|Personal de RRHH|`/`|Portal|`) y el de alcance de auditoría de la Especificación Complementaria se conservan como insumos: este storyboard no los duplica, los extiende a los caminos de pantalla. El mapeo de la capa de presentación sobre la estructura de Componentes del Software Architecture Document (COMP-002..COMP-007) entra en la sección siguiente.
+Los dos diagramas validados por el System Analyst en la especificación de UC-008 (actividad con carriles `|Personal de RRHH|`/`|Portal|`) y el de alcance de auditoría de la Especificación Complementaria se conservan como insumos: este storyboard no los duplica, los extiende a los caminos de pantalla. El mapeo de la capa de presentación sobre la estructura de Componentes del Software Architecture Document (COMP-002..COMP-007) vive en Design Packages and Classes.
 
 ## Design Packages and Classes
+
 ### Clases de UI (realización de la capa de presentación)
 
-Once clases de análisis UI (ACL-001..ACL-011), cada una trazada al UC que realiza y al subsistema del Software Architecture Document que la aloja: la capa de Presentación es empaquetado (CON-018) y ningún límite de subsistema se cruza por referencia de clase a clase — solo por la interfaz REST del portal (CON-017), igual que en la Vista Lógica del SAD. El estado de cliente existe en un solo lugar: el script de página del fichaje ACL-003 ({localStorage, marca de la pulsación, clave de idempotencia, reintento de 5 minutos} — FR-013, CON-018); el resto de las vistas no guardan nada a local (FR-013: ni el directorio ni las noticias se copian). ACL-010 y ACL-011 realizan las cuatro pantallas derivadas sancionadas por el stakeholder tal como están modeladas. La capa visual la fija el diseño obligatorio (CON-030): estas clases definen estructura y conducta, no apariencia.
+Once clases de análisis UI (ACL-001..ACL-011), cada una trazada al UC que realiza y al subsistema del Software Architecture Document que la aloja: la capa de Presentación es empaquetado (CON-018) y ningún límite de subsistema se cruza por referencia de clase a clase — solo por la interfaz REST del portal (CON-017), igual que en la Vista Lógica del SAD. El estado de cliente existe en un solo lugar: el script de página del fichaje ACL-003 ({localStorage, marca de la pulsación, clave de idempotencia, reintento de 5 minutos} — FR-013, CON-018); el resto de las vistas no guardan nada a local (FR-013: ni el directorio ni las noticias se copian). ACL-010 y ACL-011 realizan las pantallas derivadas sancionadas por el stakeholder tal como están modeladas. La capa visual la fija el diseño obligatorio (CON-030): estas clases definen estructura y conducta, no apariencia.
 
 ```plantuml
 @startuml Portal_UI_Classes
@@ -388,7 +391,7 @@ end note
 | ACL-010 CorrectionFormView | `<<view>>` | COMP-002 | UC-005 (pantalla derivada 4) | FR-005, CON-008 |
 | ACL-011 OfflineNoticeView | `<<view>>` | COMP-004 (instancia por NewsListView, COMP-003) | pantallas derivadas 1 y 2 | FR-013 |
 
-Las pantallas derivadas 1, 2 y 4 quedan sancionadas por el stakeholder tal como están modeladas: (1) y (2) son el comportamiento exigible de FR-013, (3) es la ventana temporal que AC-005 verifica y ACL-003 la realiza, y (4) es el único punto en que CON-008 exige capturar valor anterior y motivo — sin una vista de captura, RRHH no puede ejecutar UC-005. Las condiciones de las bifurcaciones del storyboard son interrogaciones simples; el rastro identificativo (FR-NNN, CON-NNN, NFR-NNN) vive en las acciones, y las notificaciones de las condiciones en las notas de diagrama.
+Las pantallas derivadas quedan sancionadas por el stakeholder tal como están modeladas: (1) y (2) son el comportamiento exigible de FR-013, (3) es la ventana temporal que AC-005 verifica y ACL-003 la realiza, y (4) es el único punto en que CON-008 exige capturar valor anterior y motivo — sin una vista de captura, RRHH no puede ejecutar UC-005. Las condiciones de las bifurcaciones del storyboard son interrogaciones simples; el rastro identificativo (FR-NNN, CON-NNN, NFR-NNN) vive en las acciones, y las notificaciones de las condiciones en las notas de diagrama.
 
 ### Patrones de UI
 
@@ -424,6 +427,7 @@ title Correction form (pantalla derivada 4) — campos y acciones sancionados, v
 ```
 
 ## Traceability
+
 | Elemento | Traces From | Link Type | Traces To |
 |---|---|---|---|
 | ACL-001 HomeView | UC-001, UC-006 | Realizes | — |
