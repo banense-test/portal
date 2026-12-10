@@ -11,3 +11,12 @@
 ## Change Request Log
 
 Todos los Issues del tracker del SCM que reportan un defecto o solicitan un cambio a un artefacto, de Inception It-2 en adelante. Estado vivo en las etiquetas del Issue; esta tabla es el registro del ledger.
+
+## Impact Analysis
+La revisión de la CR es analítica en Inception y se ejecuta a partir de esa entrada en el tracker del SCM. Cada CR abierta registra aquí su análisis: los artefactos afectados, el coste, el calendario, el impacto en la arquitectura y si la orden de trabajo de un rol del flujo de la fase requiere modificaciones.
+
+| CR | Artefacto y sección | Artefactos afectados | Coste | Calendario | Arquitectura | Análisis resumido |
+|---|---|---|---|---|---|---|
+| (ninguna) | — | — | — | — | — | — |
+
+Criterio de aprobación: ninguna CR se abre sin afectar artefactos y su propietario de rol de trabajo de la fase. Regla de alcance: el impacto debe mantenerse en el alcance declarado del Work Order; una CR que amplíe el alcance se remite al stakeholder antes de abrirse.
