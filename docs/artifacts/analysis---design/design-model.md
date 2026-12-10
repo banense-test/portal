@@ -133,11 +133,98 @@ end note
 Los seis campos del directorio NO son entidades del portal: vienen de AD por LDAP a través de la interfaz de COMP-005 (CON-001, CON-012) — no hay nada que auditar ahí y ninguna copia local (R001 queda confinada a esa superficie). La auditoría del destacado no existe (NFR-003, decisión del stakeholder): no se modela campo ni operación para ella.
 
 ## Use-Case Realizations
-**Lo que el diagrama no expresa:** los tres flujos — corrección, inserto de la salida perdida, inserto completo del par — comparten la única transacción de dato y rastro; el foco de captura (valor anterior + motivo exigido) es la pantalla derivada 4 sancionada por el stakeholder. Solo RRHH pasa la guarda (CON-008: la corrección es exclusiva de RRHH, sin autoservicio del empleado). CLS-002 FichajeService valida CON-007 antes de escribir: par de un solo día natural, sin cruce de medianoche, inserto en el borde del día produce un par nuevo — una sola fila (CON-006).
+Realizaciones por secuencia de los casos de uso arquitectónicamente significativos. Cada realización es la traducción del flujo del caso de uso en una colaboración de objetos de diseño: carriles de la capa de presentación (ACL del User-Interface Designer), clases del núcleo por subsistema (CLS-001..CLS-013) e interfaces en los límites de subsistema (INT-001..INT-007). Las responsabilidades siguen GRASP: Controller en el ApiController, Information Expert en el Service, persistencia tras el Repositorio. Las invariantes declaradas se imponen en el servidor, nunca como convención de pantalla.
 
 ### UC-001 — Fichar entrada o salida (FR-001, FR-013)
 
-**Realización por colaboración con tres carriles:** el script de página (ACL-003), COMP-002 en el servidor y el contexto de identidad (COMP-005, por interfaz INT-001). El diagrama muestra flujo principal y flujo A1 en una sola secuencia — el único behavior distribuido del sistema (R003):
+**Realización por colaboración con tres carriles:** el script de página (ACL-003), COMP-002 en el servidor y el contexto de identidad (COMP-005, por interfaz INT-001). El diagrama muestra el flujo principal y el flujo A1 en una sola secuencia — el único comportamiento distribuido del sistema (R003):
+
+```plantuml
+@startuml UC001_Realization
+title Realización de UC-001 — fichar entrada o salida: flujo principal (FR-001) y flujo A1 de reintento (FR-013, AC-005)
+skinparam shadowing false
+actor "Empleado\n(STK-004)" as EMP
+participant "ACL-001/ACL-002\nHomeView / ClockingWidgetController" as W
+participant "ACL-003\nClockPageScript" as SCR
+participant "INT-005 «API de Jornada»\nCLS-001 FichajesApiController" as API
+participant "CLS-002\nFichajeService" as SVC
+participant "INT-001 «Contexto de identidad»\n(COMP-005, CON-020/CON-026)" as ID
+participant "CLS-006\nRepositorioFichajes" as REP
+participant "ACL-012\nClockingRecord" as ENT
+database "PostgreSQL 18 — TBL-001" as PG
+
+== Flujo principal — red corporativa operativa ==
+EMP -> W : pulsa el botón único del widget — estado visible (FR-001, CON-030)
+W -> SCR : onClick de la acción activa
+SCR -> SCR : marcaCliente = hora exacta de la pulsación;\nnueva clave de idempotencia (FR-013)
+SCR -> API : POST /api/clockings { marcaCliente, claveIdempotencia }\n(script a nivel de página sobre página renderizada — CON-018)
+activate API
+API -> ID : ObtenerSesion() — identidad de la sesión ya autenticada (CON-020)
+ID --> API : sAMAccountName del empleado
+API -> SVC : Registrar(marcaCliente, claveIdempotencia, sAMAccountName)
+activate SVC
+SVC -> SVC : marcaUtc = Europe/Madrid → UTC — conversión en la frontera REST (ADR-008, CON-015)
+SVC -> REP : ObtenerPorClaveIdempotencia(clave)
+alt clave ya registrada — POST duplicado (FR-013)
+  REP --> SVC : confirmación previa
+  SVC --> API : LA MISMA confirmación — deduplicación como ÉXITO con resultado conocido
+else clave nueva
+  SVC -> REP : ObtenerJornadaAbierta(sAMAccountName, hoy)
+  REP --> SVC : par abierto o ninguno (CON-007)
+  SVC -> SVC : extremo = entrada si no hay par abierto, salida en otro caso;\nvalida el mismo día natural — un par nunca cruza la medianoche (CON-007),\nmáximo un par por empleado y día natural (CON-007)
+  SVC -> ENT : nuevo ClockingRecord { marca_utc, fecha_natural, extremo, clave única, sAMAccountName }
+  SVC -> REP : Insertar(ENT)
+  REP -> PG : INSERT
+  SVC --> API : Confirmación { extremo, hora mostrada en Europe/Madrid }
+end
+deactivate SVC
+API --> SCR : 200 { confirmación } — NFR-001 < 1 s
+deactivate API
+SCR --> EMP : confirmación con LA HORA PULSADA — «Clock-in recorded today at 08:02» (CON-030, FR-013)
+
+== Flujo A1 — red corporativa caída (FR-013, AC-005, R003) ==
+EMP -> SCR : pulsa el botón con la red caída — la página sigue usable
+SCR -> SCR : marcaCliente + clave de idempotencia — las mismas que viajarán en cada POST
+SCR -> SCR : guarda en localStorage { marcaCliente, claveIdempotencia, extremo }\n— ÚNICO estado de cliente del portal; sin PWA ni service worker (CON-018)
+loop reintento del POST hasta agotar la ventana de 5 minutos (FR-013)
+  SCR -> API : POST { LA MISMA marcaCliente, LA MISMA claveIdempotencia }
+  alt sin red todavía
+    API -x SCR : fallo de red — reintento temporizado dentro de la ventana
+  else el POST aterriza (registro original)
+    API -> SCR : confirmación con la marca del cliente — se registra UNA vez
+    SCR -> SCR : borra la entrada del buffer
+  else el POST aterriza (duplicado — reintento ya procesado)
+    API -> SCR : LA MISMA confirmación — ni error ni segundo registro (FR-013)
+    SCR -> SCR : borra la entrada del buffer
+  end
+end
+note over SCR
+  Ventana agotada tras 5 minutos sin aterrizar: el buffer se retira
+  y el empleado COMUNICA el fichaje a RRHH (FR-013 hacia FR-005:
+  UC-005 lo inserta con valor anterior y motivo, CON-008).
+end note
+note over API, ID
+  UC-001 NO escribe rastro de auditoría: el fichaje del empleado está fuera
+  de la lista cerrada de NFR-003. La deduplicación no consulta LDAP: la
+  identidad ya vive en la sesión — camino corto para el umbral de NFR-001.
+end note
+@enduml
+```
+
+**Lo que el diagrama no expresa:**
+
+- **Responsabilidades (GRASP):** ACL-003 ClockPageScript posee el único estado de cliente del portal (buffer localStorage: marca pulsada + clave de idempotencia; FR-013, CON-018) y reenvía el POST con la MISMA clave en cada reintento. CLS-001 FichajesApiController es el Controller (GRASP) del sistema para UC-001..UC-005: recibe la marca del cliente y la clave; CLS-002 FichajeService es el Information Expert del régimen del par (CON-007): decide el extremo según el par abierto, valida que el par no cruza la medianoche y el máximo un par por empleado y día natural, y hace la conversión Europe/Madrid → UTC en la frontera REST (ADR-008, CON-015).
+- **Invariantes impuestas en el servidor:** clave de idempotencia UNICA — la deduplicación es un ÉXITO con resultado conocido (el POST repetido recibe LA MISMA confirmación, FR-013); un par nunca cruza la medianoche y máximo un par por empleado y día natural (CON-007). ACL-012 ClockingRecord se instancia con marca en UTC (CON-015) y fecha natural derivada de la marca (CON-007).
+- **Fuera de alcance por diseño:** UC-001 no escribe rastro de auditoría (lista cerrada de NFR-003); la deduplicación no consulta LDAP (la identidad vive en la sesión, CON-020) — camino corto para el umbral de NFR-001.
+
+| Elemento de la realización | Identificador | Rol en la colaboración |
+|---|---|---|
+| INT-001 «Contexto de identidad» | interfaz de COMP-005 | ObtenerSesion(), IsGrupoHR(), GetSAMAccountName() (CON-020, CON-026) |
+| INT-005 «API de Jornada» | interfaz REST de COMP-002 | POST /api/clockings — el resto de sus operaciones sirven a UC-002..UC-005 |
+| CLS-001 FichajesApiController | CLS (COMP-002) | Controller GRASP de UC-001..UC-005 |
+| CLS-002 FichajeService | CLS (COMP-002) | Expert del régimen del par (CON-007) e idempotencia (FR-013) |
+| CLS-006 RepositorioFichajes | CLS (COMP-002) | persistencia sobre TBL-001 (PostgreSQL 18) |
+| ACL-003 ClockPageScript | script de página — capa de presentación | buffer de reintento (localStorage, ventana de 5 minutos, AC-005) |
 
 ## Design Packages and Classes
 
