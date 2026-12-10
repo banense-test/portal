@@ -8,76 +8,21 @@
 ## Test Scope
 ### Objetos exigibles y su verificabilidad
 
-Declaración del Development Case: 13 requisitos funcionales (FR-001 a FR-013), 3 no funcionales (NFR-001 a NFR-003) y 5 criterios de aceptación (AC-001 a AC-005); el conjunto de objetos exigibles suma 21. En el ámbito de la auditoría de destacar/quitar destacado: la auditoría ya no es objeto exigible tras la decisión del stakeholder en la revisión de It-1 (criterio «no auditar»; la función FR-010 y la invariante CON-009 permanecen en alcance, pero su traza de auditoría no).
+Declaración del Development Case: 13 requisitos funcionales (FR-001 a FR-013), 3 no funcionales (NFR-001 a NFR-003) y 5 criterios de aceptación (AC-001 a AC-005); el conjunto de objetos exigibles suma 21. En el ámbito de la auditoría: destacar y quitar el destacado NO son objeto exigible de auditoría tras la decisión del stakeholder (la función FR-010 y la invariante CON-009 permanecen en alcance; la lista cerrada de NFR-003 es la norma).
 
 | Objeto exigible | Reglas fijadas que lo hacen verificable | Fuente | Fase de verificación |
 |---|---|---|---|
-| FR-001 a FR-013, caso por caso (12 casos de uso derivados) | Flujos principales y alternativos fijados por caso de uso | Work Order (FR) | Cobertura funcional y regresión en cada iteración de Construction; verificación funcional con la CI (CON-022) |
-| NFR-001 — carga < 3 s, fichaje < 1 s, como lo vive el empleado | Especificación Complementaria, sección Performance | Suplemento (NFR) | Construction y Transition, medición en la red corporativa |
-| NFR-002 — disponibilidad L-V 7:00–19:00 | Especificación Complementaria, sección Reliability | Suplemento (NFR) | Transition y operación de Infraestructura (CON-028) |
-| NFR-003 — auditoría de escrituras de gestión: lista cerrada de publicar, editar y despublicar noticias, cambiar la categoría del trabajador y corregir/insertar un fichaje (valor anterior y motivo solo en la corrección/inserto); rastro PostgreSQL escrito en la misma transacción, lectura directa de base de datos | La lista cerrada del objeto es la norma: destacar y quitar el destacado no es un objeto exigible de auditoría (decisión del stakeholder — la función FR-010 y la invariante CON-009 permanecen en alcance, sin traza de auditoría) | Suplemento (NFR) | Construction, verificación directa en base de datos |
+| FR-001 a FR-013, caso por caso (12 casos de uso derivados) | Flujos principales y alternativos fijados por caso de uso; reglas de negocio CON-004 a CON-011 y CON-026 impuestas en el servidor | Work Order (FR) | Cobertura funcional y regresión en cada iteración de Construction con la CI (CON-022); en Elaboration la verificación alcanza el primer incremento ejecutable — sustitutos de CON-027 y la API de COMP-002 (el código `FichajeService` medido en la Vista de Implementación del SAD) — sin producto desplegado |
+| NFR-001 — carga < 3 s, fichaje < 1 s, como lo vive el empleado | Especificación Complementaria, Performance; objetivo de ingeniería del servidor respalda el umbral y no lo sustituye | Suplemento (NFR) | Construction y Transition, medición en la red corporativa; ruta con extremo medida: NFR-001 → COMP-002 [Derives] |
+| NFR-002 — disponibilidad L-V 7:00–19:00 | Especificación Complementaria, Reliability | Suplemento (NFR) | Transition y operación de Infraestructura (CON-028); ruta con extremo medida: NFR-002 → COMP-002 [Derives] |
+| NFR-003 — auditoría de la lista cerrada: publicar, editar y despublicar noticias, cambiar la categoría del trabajador y corregir/insertar un fichaje (valor anterior y motivo solo en la corrección/inserto) | Lista cerrada como norma; rastro escrito en la misma transacción; lectura directa de la base; destacar NO se audita | Suplemento (NFR) | Construction, verificación directa en la base de datos por SQL — sin pantalla de consulta; ruta con extremo medida: NFR-003 → COMP-006 [Derives] + INT-003 |
 | AC-001 — fichar sin ayuda de RRHH ni del equipo | Flujo principal de UC-001 | Work Order (AC) | Transition, con usuarios reales |
 | AC-002 — publicar noticia sin asistencia técnica | Flujo principal de UC-007 | Work Order (AC) | Transition, con usuarios reales |
-| AC-003 — teléfono o email en menos de 10 segundos | UC-011, búsqueda por nombre, departamento u oficina | Work Order (AC) | Transition, con usuarios reales |
-| AC-004 — 80% completa un fichaje sin formación | AC-001 más el hábito adoptado — necesita población real; resultado de negocio posterior al proyecto, medido por Miguel Torres (STK-002) con el equipo de Infraestructura fuera del proyecto — ningún hito del proyecto lo bloquea, ni Transition T1 lo cierra | Work Order (AC); decisión del stakeholder en la revisión de It-1 (Review Record); BG-003 permanece con su ventana de 3 meses | Post-proyecto, medición externa — no es criterio de salida del hito PR ni de ninguna iteración |
-| AC-005 — fichaje con red caída hasta 5 min no se pierde | Flujo A1 de UC-001: localStorage, clave de idempotencia, reintento del POST, hora exacta de la pulsación | Work Order (AC); FR-013 fija el mecanismo | Elaboration (PoC: navegador real y red real cortada, CON-025, CON-027); Transition |
+| AC-003 — encontrar teléfono o email en < 10 s | UC-011, búsqueda por nombre, departamento u oficina | Work Order (AC) | Transition, con usuarios reales |
+| AC-004 — 80% completa un fichaje sin formación | Resultado de negocio posterior al proyecto; medido por STK-002 con Infraestructura fuera del proyecto — ningún hito lo bloquea (decisión del stakeholder, revisión LCO It-1 de Inception) | Work Order (AC) | Post-proyecto, medición externa |
+| AC-005 — fichaje con red caída ≤ 5 min no se pierde: hora exacta de la pulsación, sin duplicados | Flujo A1 de UC-001: localStorage, clave de idempotencia, reintento del POST, hora del cliente aceptada por el servidor | Work Order (AC); FR-013 fija el mecanismo | Elaboration y Transition: TC del flujo A1 sobre Chrome y Edge reales (CON-025) con la red corporativa realmente cortada, contra el primer incremento ejecutable y los sustitutos de CON-027; la deduplicación es un éxito con resultado conocido — el POST repetido recibe LA MISMA confirmación |
 
-Fuera de la verificabilidad de esta fase, sin umbrales que inventar: BG-001 (el 50% exige la línea base de la práctica manual actual — la medición se hace fuera del proyecto, una vez entregado, como verificación retrospectiva, decisión del stakeholder en la revisión de It-2; R004 queda transferida a STK-001), BG-002 (exige población real fichando) y BG-003 (ventana de 3 meses, cuyo extremo queda posterior al hito PR, decisión del stakeholder ya registrada). Cobertura por CU: 12 de 12, todos derivados de requisitos declarados obligatorios del Work Order — base suficiente para que Elaboration especifique primero el detalle de los cuatro CU en Volatility: High de la columna única del Use-Case Model (UC-001: los flujos A1, A2 y A3; UC-004 y UC-005: los formatos de CON-006 y el régimen de correcciones de CON-008; UC-011: los huecos de R001) y después el de UC-009 y de UC-010 (la invariante de una sola destacada, CON-009) antes del detalle de los diez restantes. Insumos de prueba previstos en Elaboration: TC-NNN de los cuatro CU en Volatility: High — UC-001 (flujos A1, A2 y A3), UC-004 y UC-005 (formatos de CON-006 y régimen de correcciones de CON-008), UC-011 (huecos de R001) —, además de los de UC-009 y UC-010 por la invariante de una sola destacada (CON-009), y la PoC del flujo A1 contra los navegadores objetivo.
-
-Riesgos que estructuran el esfuerzo (Risk List): R003 (Evitar — dueño Test Designer / Test Manager) fija el objetivo de prueba más importante de Elaboration y vive en el flujo A1 de UC-001, primero de los cuatro CU en Volatility: High de la columna única del Use-Case Model (UC-001, UC-004, UC-005, UC-011); R001 fija la clase del banco del directorio y es el mismo riesgo que da a UC-011 su volatilidad High (entradas de las 3 oficinas con puesto o extensión vacíos, CON-027); R005 condiciona el calendario de la validación humana contra los sistemas reales — CON-032 acepta su cola y el remedio declarado es otra iteración.
-
-```plantuml
-@startuml Portal_TES_MisionEvaluacion
-title Mision de evaluacion por fase - flujo de prueba del ciclo de vida (Test Manager, Inception)
-|#LightBlue|Inception|
-start
-:Se carga el contexto: Vision, Use-Case Model, Especificacion Complementaria, SAD y Risk List;
-if (¿Disparador del Test Plan salta - Development Case §5.2?) then (sí)
-  :Se produce el Test Plan (mision, estrategia, recursos, cronograma);
-else (no - veredicto registrado)
-  :La mision de evaluacion se registra en el Test Evaluation Summary;
-endif
-:Se valora la verificabilidad de cada requisito declarado (FR-001 a FR-013, NFR-001 a NFR-003, AC-001 a AC-005);
-note right
-  Riesgos de prueba de la Risk List: R003 encabeza
-  (Evitar - dueño Test Designer / Test Manager), vive en el
-  flujo A1 de UC-001 (primero de los cuatro CU en
-  Volatility: High de la columna del Use-Case Model:
-  UC-001, UC-004, UC-005, UC-011);
-  R001 condiciona el banco del directorio y el detalle
-  de UC-011 (entradas con puesto o extension vacios);
-  R005 (cola humana) condiciona el calendario -
-  el remedio declarado es otra iteracion (CON-032).
-end note
-:Infraestructura de prueba: sustitutos OIDC y LDAP (CON-027), navegadores Chrome y Edge (CON-025), PostgreSQL 18 (CON-019), CI del proveedor SCM (CON-022);
-|#LightYellow|Elaboration|
-:El Test Designer especifica primero el detalle de los cuatro CU en Volatility: High (UC-001: flujos A1, A2 y A3 - el A1 con R003; UC-004 y UC-005: formatos CON-006 y régimen CON-008; UC-011: huecos de R001) y despues el de UC-009 y de UC-010 (invariante CON-009);
-if (¿Disparador PoC salta?) then (sí)
-  :PoC de R003: red real cortada en Chrome y Edge (CON-025) - primer banco de ensayo del mecanismo;
-  :PoC de R001: directorio de prueba (CON-027) con entradas de las 3 oficinas y campos vacios;
-else (no)
-  :El banco de ensayo se ejecuta con el primer producto de Construction;
-endif
-|#LightGreen|Construction (cada iteracion)|
-repeat
-  :Prueba de funcion de los CU de la iteracion (Test Designer);
-  :Regresion obligatoria de lo construido en iteraciones previas;
-  :Insumo del veredicto: metricas del tracker SCM y estado de la build CI (CON-022);
-repeat while (¿Falta cubrir CU o quedan defectos prioritarios abiertos?) is (sí)
--> no;
-|#Red|Transition|
-:Verificacion de AC-001, AC-002, AC-003 y AC-005 con usuarios reales (despliegue de Infraestructura, CON-028);
-:Medicion de NFR-001 como la vive el empleado (carga < 3 s, fichaje < 1 s);
-:AC-004 y BG-003: resultado de negocio posterior al proyecto, medido por STK-002 con Infraestructura - ningun hito lo bloquea;
-if (¿Mision de evaluacion satisfecha?) then (sí)
-  :Recomendacion de despliegue a Infraestructura (CON-028);
-else (no)
-  :Otra iteracion - remedio declarado (CON-032);
-  :El alcance declarado jamas se recorta ni se aplaza;
-endif
-stop
-@enduml
-```
+Fuera de la verificabilidad de esta fase, sin umbrales que inventar: BG-001 (verificación retrospectiva fuera del proyecto con dueño STK-001 — R004 transferido), BG-002 y BG-003 (exigen población real; BG-003 con ventana de 3 meses posterior al hito PR). Cobertura por CU: 12 de 12 con camino de verificación; el diseño de este ciclo prioriza los seis significativos — UC-001 (flujos A1, A2, A3), UC-004, UC-005 (reglas de CON-006 y CON-008), UC-009 y UC-010 (invariante CON-009) y UC-011 (huecos de R001) —, primero de los cuatro de Volatilidad: High de la columna única del Use-Case Model.
 
 ### Infraestructura de prueba
 
@@ -100,6 +45,109 @@ Evaluar, para la revisión del hito Lifecycle Objectives, si el esbozo de fase d
 Criterios de salida de esta fase (aceptables, no perfectos — sin 100% de cobertura esperado): misión registrada, riesgos de prueba identificados con dueño, cada requisito declarado clasificado según su verificabilidad, infraestructura de prueba identificada con los sistemas de sustitución declarados y veredicto por cada AC registrable sin producto. Los umbrales go/no-go por iteración se fijan en la fase que ejecuta la verificación, no aquí.
 
 [OMITTED: Test Plan — el artefacto opcional no se produce: su disparador DC §5.2 (entrega formal / auditoría regulatoria / informe contractual de pruebas) no salta en este proyecto y el Development Case lo decide; el alcance de prueba por iteración lo declara el Iteration Plan del Project Manager. Esta sección conserva la misión de evaluación y la estrategia iniciales.]
+
+### Misión de evaluación de Elaboration It-1
+
+Dar a la convocatoria de revisión del hito LCA la medición de que la arquitectura candidata es verificable: que las tres NFR declaradas tengan ruta de verificación con extremo, que la cobertura de los casos de uso arquitectónicamente significativos esté diseñada con datos de regla fija, que el entorno de prueba declarado esté en pie y que la regresión quede declarada como obligación de cierre de las iteraciones de Construction. La misión es de arquitectura, no de producto: el veredicto de calidad sobre cada UC llega en Construction, cuando exista producto que lo reciba. El artefacto prepara la evaluación de la puerta y no la declara: la sanción del hito es de la convocatoria de revisión.
+
+`[OMITTED: Test Plan — trigger not fired; per-iteration testing scope lives in the Iteration Plan]`
+
+El disparador del artefacto opcional Test Plan —entrega formal, auditoría regulatoria o informe contractual de pruebas— no salta para este proyecto. Re-evaluado con el oráculo del Development Case en Elaboration It-1: `fired: false`. El alcance de prueba por iteración lo declara el Iteration Plan del Project Manager; este documento publica la misión, la estrategia, las configuraciones, los umbrales aceptables y el ciclo de vida del defecto, y sus umbrales go/no-go por iteración los fijan las puertas que ejecutan la verificación, nunca este documento.
+
+### Configuraciones de prueba
+
+| Configuración | Piezas | Restricción declarada |
+|---|---|---|
+| CFG-1 Navegación | Chrome y Edge actuales, única zona Europe/Madrid (CON-014), red corporativa operativa y red corporativa realmente cortada — solo para los TC del flujo A1 | CON-025 |
+| CFG-2 Servidor de identidad y directorio | Emisor OIDC de prueba con el cliente registrado de marcador; directorio LDAP de prueba con los atributos declarados, incluidas entradas de las 3 oficinas con puesto o extensión vacíos | CON-027 — jamais los sistemas reales durante construcción y verificación automática; la validación contra los reales la hacen personas (CON-027, CON-032) |
+| CFG-3 Base de datos | PostgreSQL 18 con el parche flotante y la mayor fijada, instancia que arranca vacía | CON-019, CON-029; backup por la práctica existente de Infraestructura (CON-031) |
+| CFG-4 CI | Run de build y tests de toda la solución en la CI alojada del proveedor; nunca guarda datos ni credenciales de producción y nunca despliega | CON-022 |
+
+### Umbrales aceptables de la misión (M1..M5)
+
+La misión de esta fase se satisface — criterio de la disciplina: alcanzar una misión aceptable, no cobertura perfecta — con estos cinco umbrales medibles, todos con estado medido y sin valor FALSE a su cierre:
+
+| Umbral | Afirmación que el umbral exige | Estado medido | Evidencia |
+|---|---|---|---|
+| M1 | Las tres NFR declaradas tienen ruta de verificación con extremo | MET | Grafo de trazas re-medido esta iteración: 46 raíces Business, 198 nodos, cero UNKNOWN — NFR-001 → COMP-002, NFR-002 → COMP-002, NFR-003 → COMP-006 [Derives] |
+| M2 | Diseño de cobertura de los seis UC significativos producido con datos de regla fija (TC-NNN del Test Designer) | En curso — insumo esperado del próximo turno del Test Designer | Sin FAIL |
+| M3 | Entorno de prueba en pie: sustitutos CON-027 construidos y CI success | En curso — CI success medida esta iteración; sustitutos pendientes del Implementer | Build run 48600980629, success sobre el commit `a2a6fe3e` en `main`, completado 2026-12-10T17:12:54Z |
+| M4 | Regresión declarada como obligación de cierre de cada iteración de Construction | MET | La declara la estrategia de cobertura de este documento y el flujo maestro de prueba |
+| M5 | Ningún defecto de producto de severidad crítica o alta abierto en el tracker al cierre de la fase | MET hoy sobre el estado medido del tracker — su veredicto final compete a la convocatoria | Tracker: una entrada, la Issue #2 de registro, cerrada con `cr:complete`; cero Issues abiertas — consulta en estado all, esta iteración |
+
+### Flujo maestro de prueba
+
+```plantuml
+@startuml Portal_TES_FlujoMaestroE1
+title Flujo maestro de prueba por iteración — del diseño del TC al insumo de veredicto (sin PoC: el primer incremento ejecutable es el banco)
+|#D5E8D4|Test Designer|
+start
+:Consume la especificación del caso de uso\ny diseña los TC-NNN con datos de regla fija\n— los seis UC arquitectónicamente significativos:\nUC-001 (flujos A1, A2, A3), UC-004, UC-005,\nUC-009, UC-010, UC-011;
+|#FFF2CC|Implementer|
+:Construye los sustitutos de CON-027 —\nemisor OIDC de prueba y directorio LDAP de prueba\ncon entradas de las 3 oficinas y campos vacíos;
+:Publica el incremento en iteration/E1;
+|#EEEEEE|CI (CON-022)|
+:Build y tests automáticos de la solución;
+if (¿build success?) then (no)
+  :Devolución al Implementer con el único hallazgo del build;
+  stop
+else (sí)
+endif
+repeat
+|#D5E8D4|Test Designer|
+  :Ejecuta el TC contra los sustitutos\nsobre Chrome y Edge actuales (CON-025);
+  if (¿defecto de producto?) then (sí)
+    :Registra el defecto en el tracker SCM (CON-022)\ncon entrada en estado Nueva;
+    |#FFF2CC|Implementer|
+    :Corrige el defecto;
+    |#D5E8D4|Test Designer|
+    :Re-ejecuta el caso que lo descubrió —\nverificación (Corregida → Verificada);
+  else (no)
+  endif
+|#D5E8D4|Test Designer|
+  :Regresión obligatoria de lo construido\nen las iteraciones previas;
+|#F8CECC|Test Manager|
+  :Coteja los veredictos M1..M5 de la misión\nde evaluación contra la evidencia;
+repeat while (¿algún umbral aceptable sin alcanzar?) is (sí) not (no)
+|Test Manager|
+:Publica el veredicto de la misión como insumo\nde la puerta — Test Evaluation Summary;
+stop
+@enduml
+```
+
+### Ciclo de vida del defecto
+
+Vocabulario adoptado: Nueva, En análisis, Corregida, Verificada, Rechazada, Aplazada — con transición única de Corregida a Verificada a cargo de la re-ejecución del caso que lo descubrió. El tracker SCM del repositorio (CON-022) es la única fuente de verdad del conteo de defectos; ningún registro paralelo duplica sus números. El diagrama lo imprime con su mapeo al ciclo canónico de la disciplina (New → Assigned → Fixed → Verified → Closed).
+
+```plantuml
+@startuml Portal_TES_CicloVidaDefecto
+title Ciclo de vida del defecto — el tracker SCM del repositorio como única fuente de verdad (CON-022)
+state "En análisis" as Analisis
+[*] --> Nueva : defecto observado al ejecutar el TC
+Nueva --> Analisis : tríage — severidad y propietario asignados
+Nueva --> Rechazada : el tríage juzga que no es defecto de producto\n(duplicada; funciona según especificación)
+Analisis --> Corregida : corrección registrada por el Implementer\n— Assigned → Fixed del ciclo canónico
+Analisis --> Aplazada : aplazamiento registrado con su decisión —\nnunca recorta ni aplaza alcance declarado (CON-032)
+Analisis --> Rechazada : análisis en profundidad confirma la no incidencia
+Corregida --> Verificada : única transición Corregida → Verificada —\nla re-ejecución del caso que lo descubrió
+Verificada --> Analisis : la re-ejecución vuelve a fallar — se reabre
+Verificada --> Cerrada : verificación confirmada y registrada
+Rechazada --> Cerrada : cierre con la justificación del tríage en el registro
+Aplazada --> Analisis : la iteración que la recoge la reabre
+Cerrada --> [*]
+note bottom of Verificada
+  El tracker SCM es la única fuente del conteo de defectos
+  (CON-022); ningún registro paralelo duplica sus números.
+end note
+note as N_Map
+  Equivale al ciclo canónico de la disciplina:
+  Nueva = New, En análisis = Assigned, Corregida = Fixed,
+  Verificada = Verified, Cerrada = Closed;
+  Rechazada y Aplazada son las salidas laterales de
+  tríage y aplazo que este proyecto ya declaró adoptadas.
+end note
+@enduml
+```
 
 ## Test Summary
 Veredicto de la misión de esta fase:
