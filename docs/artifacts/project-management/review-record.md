@@ -1766,3 +1766,133 @@ end note
 5. El Test Evaluation Summary y el Software Architecture Document retiran la auditoría del destacado de su trabajo, y el primero retira o marca como supuesto su cifra de esfuerzo.
 
 **Lo que esta revisión sí establece como base firme de la siguiente iteración:** el alcance declarado está modelado sin una sola derivación promovida en silencio —trece FR, doce casos de uso, cada uno citando su fuente, sin mecanismos transversales convertidos en casos de uso, sin un requisito ni un caso de uso sin realización—; la Lista de Riesgos puntúa sus cinco riesgos en la escala declarada, ancla su aceptación en la concesión de la patrocinadora y nombra la etapa que evita el riesgo técnico principal; los contratos de repositorio existen y la build de `main` está en verde con el tracker vacío. El esbozo es factible y el alcance es el correcto. Lo que falta es que la línea base sea consumible, y esa es una iteración de trabajo, no una reconsideración del proyecto.
+
+### Review Coordinator lens
+<!-- review: Inception I1 -->
+
+#### Veredicto de la puerta LCO: el hito no se sanciona — la fase requiere otra iteración
+
+La sanción del stakeholder está registrada como `REFUSED` y esta consolidación no la reinterpreta:
+el hito Lifecycle Objectives no se cierra en el estado revisado, y el remedio es otra iteración de
+Inception, que es exactamente el que `CON-032` declara para este caso. El alcance declarado no se
+recorta ni se aplaza para que la puerta pase (`CON-023`).
+
+```plantuml
+@startuml PortalLCO_VerdictPath
+title Veredicto de la puerta LCO - la ruta que se ejecuto y la que no
+skinparam shadowing false
+skinparam activityDiamondBackgroundColor #FFF2CC
+
+|#LightYellow|ReviewCoordinator|
+start
+:Leer el ledger de hallazgos de los artefactos de la fase;
+:Leer las lentes que evaluaron y las que no;
+note right
+  Reviewer EXECUTED
+  BusinessReviewer EXECUTED
+  ManagementReviewer EXECUTED
+  Ninguna lente inactiva en este hito.
+end note
+if (Hay algun Critico sin resolver?) then (si)
+  if (La pregunta que lo elevo ya fue respondida\npor el stakeholder?) then (si)
+    :No se reabre: la decision esta registrada\ny lo que queda es trabajo del equipo;
+    :Ruta de contribucion;
+  else (no)
+    :Ruta de escalado al stakeholder\n(REQUIRES_USER_INPUT obligatorio);
+    :El hito no se registra como completo;
+    stop
+  endif
+else (no)
+  :Ruta de contribucion;
+endif
+
+if (Algun Mayor abierto?) then (si)
+  :Ruta de contribucion;
+else (no)
+  if (El alcance planificado esta completo?) then (no)
+    :Ruta de contribucion;
+  else (si)
+    if (El stakeholder sanciona el avance?) then (no)
+      :Ruta de contribucion;
+    else (si)
+      :Ruta de cierre - registro de hito completado;
+      stop
+    endif
+  endif
+endif
+
+:Ruta de contribucion - ESTADO ACTUAL;
+:Registrar la iteracion como requerida\nsin decidir por el stakeholder;
+:Preguntar que falta o que corregir para la siguiente pasada;
+note right
+  Lo que se registra aqui: la fase necesita
+  otra iteracion de Inception. No se recorta
+  alcance ni se aplaza trabajo para que quepa.
+end note
+stop
+@enduml
+```
+
+#### Hechos sobre los que se apoya el veredicto
+
+| Hecho | Valor | Fuente |
+|---|---|---|
+| Artefactos de la iteración leídos en el ledger | 10 | `read_artifact_findings` sobre los diez artefactos |
+| Artefactos sin leer | ninguno | igual |
+| Críticos abiertos | 1 — `Supplementary Specification#F1` | igual |
+| Mayores abiertos | 5 | igual |
+| Menores abiertos | 4 | igual |
+| Hallazgos cerrados en esta revisión | 0 — ninguna lente ha verificado corrección alguna | igual |
+| Lentes que evaluaron | 3 de 3 — técnica, negocio, gestión | participación registrada en el Work Order |
+| Lentes inactivas | ninguna | igual |
+| Confirmación del alcance por el stakeholder | `Stakeholder confirmation: CONFIRMED` | respuesta registrada en esta revisión |
+| Sanción para avanzar | `Stakeholder sanction: REFUSED` | respuesta registrada en esta revisión |
+| Artefacto CORE ausente | Change Request | `Iteration Plan#F1` (técnica) |
+| Alcance planificado de la fase | incompleto — la puerta que lo cierra no está sancionada | igual |
+
+#### Por qué el Crítico no se reabre como pregunta al stakeholder
+
+`Supplementary Specification#F1` sigue abierto y es Crítico, pero la pregunta que lo elevó ya fue
+respondida en esta revisión: no se audita destacar una noticia ni quitarle el destacado. La
+premisa del escalado —que el equipo no puede desbloquear el defecto por sí mismo— ya no se cumple:
+lo que resta es una corrección ordenada del System Analyst, más la retirada del rastro heredado en
+el Software Architect y en el Test Manager. Volver a preguntarlo reabriría una decisión tomada y
+haría retroceder la revisión. Lo que sí se hace es no registrar la fase como completa mientras el
+hallazgo siga abierto, y eso es precisamente lo que este veredicto registra.
+
+#### Disposición por artefacto
+
+| Artefacto | Disposición | Fundamento |
+|---|---|---|
+| Vision | Aprobado | Cero hallazgos en las tres lentes |
+| Risk List | Aprobado | Cero hallazgos; puntuación, aceptación y transferencia conformes |
+| Development Case | Aprobado por defecto | Un Menor que su dueño corrige en su siguiente turno; no bloquea la puerta |
+| Use-Case Model | Rechazado — requiere reelaboración | Mayor: es el insumo del reparto arquitectónico y hoy se contradice |
+| Software Architecture Document | Rechazado — requiere reelaboración | Mayor en la partición; el Menor de trazabilidad lo acompaña |
+| Iteration Plan | Rechazado — requiere reelaboración | Dos Mayores con propietarios distintos: el ledger CR ausente y la asignación de AC-004 |
+| Test Evaluation Summary | Rechazado — requiere reelaboración | Mayor: cifra de esfuerzo sin fuente; el Menor de recuento lo acompaña |
+| Supplementary Specification | Rechazado | Crítico: la corrección ordenada por el stakeholder sigue sin ejecutar |
+| Change Request | No producido | Artefacto CORE ausente; su ausencia es `Iteration Plan#F1` (técnica) |
+| Iteration Assessment | No evaluado | Se escribe tras esta revisión, por diseño del proceso |
+
+Cuatro de los nueve artefactos revisados no se sancionan, y cada uno por un defecto propio. El
+umbral del hito no lo fija el número de hallazgos: lo fija que ninguno de esos cuatro puede
+consumirse aguas abajo en su estado actual.
+
+#### Lo que esta revisión deja establecido como base de la siguiente iteración
+
+El esbozo de Inception es factible y el alcance es el correcto; lo que falta es que la línea base
+sea consumible. Queda verificado y no se rehace: los 13 requisitos declarados se modelan en 12
+casos de uso sin una sola derivación promovida en silencio y sin mecanismos transversales
+convertidos en casos de uso; ningún requisito ni caso de uso queda hoja en el árbol de trazas; la
+Lista de Riesgos puntúa sus cinco riesgos en la escala declarada, ancla la aceptación en la
+concesión previa de la patrocinadora y nombra la etapa que evita el riesgo técnico principal
+(`R003`); el Development Case sostiene sus dos veredictos de clasificación y los seis disparadores
+opcionales contra los hechos del proyecto; y la cadena de integración declarada está en pie, con la
+build de la rama por defecto en verde, ningún pull request abierto y ningún defecto en el tracker.
+
+#### Estado de la revisión en el proceso
+
+Registro de esta convocatoria: hito no sancionado, fase no completa, iteración de Inception
+requerida. La segunda convocatoria (REV-02 → REV-01) reconcilia los diez hallazgos uno a uno con su
+lente emisora antes de volver a someter la puerta al stakeholder.
