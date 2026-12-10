@@ -229,6 +229,61 @@ end note
 | Reglas de negocio como restricciones formales (ID, fuente, adjunción, condición verificable) | Cada regla con las cuatro propiedades | Pass — CON-004..CON-013 y CON-026/027 llevan identificador declarado, fuente en el Work Order, adjunción explícita al caso de uso o entidad que constriñen y condición verificable |
 | Presencia de UML | Diagramas como evidencia primaria del modelo | Pass en el modelo de sistema (diagrama de CU con límite y dos de actividad); sin diagramas de negocio porque no hay modelo de negocio |
 
+### Management Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+Revisión de la puerta LCO con el lente de criterios de salida: la pregunta no es si los artefactos están acabados, sino si la línea base es **consumible por Elaboration** y si el proyecto merece el gasto de la siguiente fase. Revisados los nueve artefactos de la iteración en su integridad, con los cinco de los que dependen leídos antes de juzgar a sus consumidores, y el estado del repositorio y del tracker como evidencia en lugar de aceptar lo que los artefactos declaran.
+
+**Artefactos revisados (9):** Vision, Use-Case Model, Supplementary Specification, Software Architecture Document, Risk List, Iteration Plan, Iteration Assessment, Test Evaluation Summary, Development Case.
+
+**Criterio de la puerta**, aplicado en este orden:
+
+1. ¿El alcance y los objetivos declarados están modelados sin invención y sin derivación promovida en silencio?
+2. ¿Los riesgos están puntuados, aceptados por quien puede aceptarlos, y su tratamiento respeta el techo de alcance?
+3. ¿El plan es ejecutable, está libre de unidades que este proyecto no produce, y sus propios criterios de salida son verificables dentro del ciclo de vida?
+4. ¿La arquitectura candidata es factible y sostenible por las restricciones declaradas?
+5. ¿Los criterios de aceptación tienen un camino de verificación alcanzable antes de que el proyecto entregue la operación?
+6. ¿Existe el gobierno del cambio antes de que algo cambie?
+
+```plantuml
+@startuml MRLCO_ReviewSequence
+title Autoridad de la puerta LCO — secuencia de la revisión y de la sanción (Inception It-1)
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+
+actor "Stakeholder\nSTK-001 (patrocinadora)" as STK
+participant "Reviewer\n(lente técnica)" as REV
+participant "Business Reviewer" as BR
+participant "Management Reviewer\n(PRA)" as MR
+participant "Review Coordinator" as RC
+
+REV -> MR : Review Record — 1 Crítico + 7 hallazgos, línea base no consumible
+BR -> MR : dictamen BR-OK-INACTIVE — sin hallazgos de negocio
+MR -> MR : evaluar los 8 criterios de salida LCO
+note right of MR
+  3 criterios NO MET
+  2 criterios PARCIAL
+  3 criterios MET
+  -> veredicto que se somete: NO-GO
+end note
+MR -> STK : ¿acepta alcance y objetivos?\n(con los defectos abiertos por delante)
+STK --> MR : Yes — confirmación registrada
+MR -> STK : ¿sanciona avanzar más allá de LCO?\n(veredicto declarado: NO-GO)
+STK --> MR : No — sanción NEGADA
+MR -> STK : ¿cómo se verifica AC-004 / BG-003?
+STK --> MR : resultado de negocio posterior,\nmedido por STK-002 con Infraestructura
+MR -> MR : registrar la decisión en el artefacto\nque la dejó abierta
+MR -> RC : veredicto NO-GO + 5 condiciones de cierre
+RC -> RC : nueva iteración de Inception\n(CON-032: el remedio es otra iteración)
+@enduml
+```
+
+**Estado del repositorio y del tracker, leído en esta revisión:** build de la rama por defecto en `success` (run 48380359101 sobre `main`); cero pull requests abiertos; cero defectos en el tracker; los contratos de repositorio presentes. La cadena de integración funciona y el tracker arranca limpio — nada de eso sostiene la puerta, pero descarta la sospecha de línea base roja. **El artefacto Change Request no existe, ni como artefacto ni como entrada en el tracker:** es el criterio de salida 6 del propio plan y el fundamento del gobierno del cambio de todo el proyecto.
+
+Cada hallazgo previo vivo se evaluó una sola vez, en el paquete de su resultado: los ocho de la lente técnica y de negocio ya están emitidos sobre sus artefactos y esta lente no los duplica ni los rebaja. Lo que esta lente añade es el juicio de puerta que ninguna de las dos lentes puede emitir — la de negocio declara Business Modeling fuera de alcance y la técnica juzga artefacto a artefacto; la pregunta de si el conjunto habilita la siguiente fase es de esta lente.
+
 ## Findings
 ### Reviewer lens
 <!-- review: Inception I1 -->
