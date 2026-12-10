@@ -192,6 +192,125 @@ end note
 **Lo que el diagrama no expresa (UC-010..UC-007):** CLS-012 NewsService es el Information Expert del ciclo (CON-009 en servidor, FR-009 no-borrado); la auditoría de publicar/editar/despublicar (NFR-003) usa la MISMA interfaz INT-003 en la misma transacción; despublicar la destacada le quita el destacado y ninguna otra noticia asciende (CON-009); las noticias despublicadas permanecen con rastro íntegro (FR-009).
 
 ## Design Packages and Classes
+### COMP-002 «Registro de Jornada» — paquete `Portal.Jornada`
+
+Firmas .NET (CON-016), API REST (CON-017), persistencia PostgreSQL 18 por NpgsqlDataSource (CON-019). Ninguna dependencia de clase cruza subsistema: todo por INT-001..INT-004 (Vista Lógica del SAD):
+
+```plantuml
+@startuml COMP002_Classes
+title COMP-002 «Registro de Jornada» — clases de diseño con firmas completas (.NET 10, API REST, PostgreSQL 18)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+top to bottom direction
+
+package "Portal.Jornada — COMP-002 (ADR-001)" #DAE-8FC">
+  class "CLS-001 FichajesApiController\n<<controller>>" as CLS001 {
+    - INT-001 _identidad : IContextoIdentidad
+    - INT-003 _auditoria : IEntradaRastro
+    + RegistrarFichaje(ClockInCommand cmd) : ActionResult<ConfirmacionFichaje>
+    + ObtenerHistoricoMes(string sAMAccountName, int anio, byte mes) : ActionResult<FilaHistorico[]>
+    + ObtenerFichajesDeTodos(int anio, byte mes) : ActionResult<FilaHistorico[]>
+    + ExportarCsv(int anio, byte mes) : FileResult
+    + CorregirOInsertar(CorreccionCommand cmd) : ActionResult<ResultadoCorreccion>
+  }
+  class "CLS-002 FichajeService\n<<service>>" as CLS002 {
+    - CLS-006 _fichajes : IRepositorioFichajes
+    - Int-002 _ldap : ILecturaLdapDirectorio
+    + Registrar(marcaCliente : DateTimeOffset, clave : string, sAMAccountName : string) : ConfirmacionFichaje
+    + CorregirOInsertar(comando : CorreccionCommand, autor : string) : ResultadoCorreccion
+    - ComponePar(sAMAccountName : string, par : ParJornada) : FilaHistorico
+    - EuropeMadridAUtc(m : DateTimeOffset) : DateTimeOffset
+  }
+  class "CLS-003 ExpCsvService\n<<service>>" as CLS003 {
+    - CLS-006 _fichajes : IRepositorioFichajes
+    - INT-002 _ldap : ILecturaLapsoDirectorio
+    - INT-004 _categorias : IServicioCategorias
+    + Exportar(anio : int, mes : byte) : CsvStream
+    - FilaDelDia(RegistroDiario) : FilaCsv
+    - HorasTrabajadas(ParJornada) : decimal? — dos decimales desde las marcas registradas (CON-006)
+  }
+  class "CLS-004 ClockRetryBufferSpec\n<<client-buffer-spec>>" as CLS004 {
+    + WindowMinutes = 5 (FR-013)
+    + KeyFormat : "clock-{sAMAccountName}-{epochMillis}"
+    + PayloadShape : { marcaCliente, claveIdempotencia, extremo }
+  }
+  class "CLS-005 ParJornada\n<<value object>>" as CLS005 {
+    + SAMAccountName : string
+    + FechaNatural : DateOnly
+    + Entrada : DateTimeOffset?
+    + Salida : DateTimeOffset?
+    <<invariant>> el par nunca cruza la medianoche (CON-007)
+  }
+  class "CLS-006 RepositorioFichajes\n<<repository>>" as CLS006 {
+    - NpgsqlDataSource _dataSource
+    + Insertar(ClockingRecord) : Task<long>
+    + ObtenerPorClaveIdempotencia(string) : Task<ClockingRecord?>
+    + ObtenerJornadaAbierta(repo string, DateOnly) : Task<ParJornada?>
+    + CargarPar(string, DateOnly) : Task<ParJornada?>
+    + InsertarCorreccion(CorrectionRecord) : Task
+    + LeerMes(int, byte) : Task<RegistroDiario[]>
+    + LeerMesConCorrecciones(int, byte) : Task<RegistroDiario[]>
+    + Insertar(ParJornada) : Task
+  }
+  interface "INT-001 IContextoIdentidad\n(COMP-005)" as INT001 {
+    + ObtenerSesion() : SesionAutenticada
+    + IsGrupoHR() : bool
+    + GetSAMAccountName() : string
+  }
+  interface "INT-002 ILecturaLdapDirectorio\n(COMP-005)" as INT002 {
+    + BuscarEmpleados(filtros : FiltrosDirectorio) : TarjetaDirectorio[]
+    + GetFullName(sAMAccountName : string) : string
+  }
+  interface "INT-003 IEntradaRastro\n(COMP-006)" as INT003 {
+    + Record(EntradaRastro) : void
+  }
+  interface "INT-004 IServicioCategorias\n(COMP-007)" as INT004 {
+    + GetCategoria(string) : WorkerCategoryKind?
+    + GetCategorias(string[]) : IReadOnlyDictionary<string, WorkerCategoryKind?>
+    + Asignar(string sAMAccountName, WorkerCategoryKind? categoria) : void
+  }
+}
+
+CLS001 ..> INT001 : identidad por operación (CON-020, CON-026)
+CLS001 ..> INT003 : rastro (NFR-003)
+CLS002 ..> INT002 : FullName del histórico de RRHH (CON-012)
+CLS003 ..> INT002 : FullName de la exportación (CON-004)
+CLS003 ..> INT004 : columna WorkerCategory (CON-006, CON-011)
+
+CLS001 --> CLS002 : Registrar / CorregirOInsertar
+CLS001 --> CLS003 : ExportarCsv
+CLS002 --> CLS006 : persistencia
+CLS003 --> CLS006 : lectura del mes
+CLS002 --> CLS005 : compone y valida el par (CON-007)
+CLS003 --> CLS005 : filas del CSV por día natural (CON-007)
+CLS001 ..> CLS004 : sirve el contrato del buffer (FR-013) al script de página
+
+note bottom of CLS004
+  Único contrato cliente-servidor del portal (FR-013): localStorage +
+  ventana de 5 minutos + clave de idempotencia. El servidor lo impone:
+  la clave es única y el POST repetido recibe LA MISMA confirmación (FR-013).
+end note
+
+note bottom of CLS-002
+  Information Expert del régimen del par: decide extremo según el par abierto
+  (CON-007), valida no-medianoche y máximo un par por empleado y día,
+  convierte Europe/Madrid → UTC en la frontera (ADR-008, CON-015).
+  Solo RRHH corrige (CON-008) — la guarda la evalúa el ApiController con INT-001.IsGrupoHR().
+end note
+
+note bottom of CLS-003
+  Information Expert de la exportación: columnas y formatos exactos (CON-006);
+  una fila por empleado y día natural con al menos un fichaje (CON-007);
+  el día incompleto se exporta con ClockOut y HoursWorked VACÍOS (CON-005).
+end note
+
+note bottom of CLS-006
+  Persistencia en PostgreSQL 18 (CON-019) sobre TBL-001/TBL-002;
+  clave de idempotencia UNIQUE (FR-013); marcas en UTC (CON-015).
+end note
+@enduml
+```
+
 ## Design Packages and Classes — clases del núcleo con firmas completas
 
 ### Clases de UI (realización de la capa de presentación)
