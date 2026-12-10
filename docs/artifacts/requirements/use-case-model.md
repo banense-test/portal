@@ -531,6 +531,99 @@ stop
 @enduml
 ```
 
+### UC-002 Consultar histórico mensual de fichajes
+
+**UC-002 | Source: FR-002** — [Volatilidad: Low — la de la columna de la encuesta, fuente única de este artefacto: lectura del propio dato declarado, sin regla pendiente]
+
+- **Descripción:** el empleado consulta su histórico de fichajes del mes en curso.
+- **Actor primario:** Empleado (STK-004).
+- **Disparador:** el empleado quiere revisar sus fichajes del mes — por ejemplo tras una corrección de RRHH — o antes de una consulta a nómina (fuera del alcance).
+- **Precondiciones:** sesión autenticada OIDC (CON-020); el empleado consulta su propio registro.
+- **Postcondiciones:** el empleado ve su mes en curso; ningún dato se escribe ni se guarda en su navegador (ningún modo offline más allá del reintento del fichaje — Scope Statement).
+
+**Flujo principal:**
+
+1. El empleado abre el portal con sesión autenticada (CON-020).
+2. El empleado navega a su histórico de fichajes (FR-002).
+3. El sistema presenta los fichajes del mes en curso del propio empleado: una fila por día con al menos un fichaje — un día sin fichaje (fin de semana, festivo) no produce fila (CON-007).
+4. El sistema aplica la zona horaria: las marcas se muestran en Europe/Madrid, guardadas en UTC (CON-015).
+5. El empleado consulta el estado del día: si RRHH corrigió o insertó algún fichaje, la fila muestra el fichaje vigente — el original no se sobrescribe ni se borra (CON-008); el detalle del rastro (quién, cuándo, valor anterior, motivo) vive en la base de datos, sin pantalla de auditoría en el portal (NFR-003).
+6. El diagrama de actividad de esta especificación realiza el flujo.
+
+**Flujos alternativos:**
+
+- **A1 — Día con entrada sin salida (CON-005):** la fila del día se muestra con la salida sin rellenar — no se oculta la fila ni se inventa valor; resolverlo es tarea de RRHH en UC-005.
+- **A2 — Mes sin fichajes:** el histórico se presenta vacío — el empleado consulta su propio registro, sin ayuda de RRHH.
+- **A3 — El empleado quiere meses anteriores:** el alcance declarado es el mes en curso (FR-002); el histórico de meses anteriores no está en el alcance — si se pidiera, llega por CR.
+
+```plantuml
+@startuml UC002_Actividad
+title UC-002 - Consultar histórico mensual de fichajes (FR-002)
+|Empleado|
+start
+:Abre el portal con sesión autenticada (CON-020);
+:Navega a su histórico de fichajes (FR-002);
+|Portal|
+:Lee los fichajes del mes en curso del propio empleado —
+una fila por día con al menos un fichaje (CON-007);
+:Día con entrada sin salida: se muestra sin salida
+— la fila no se oculta ni se inventa valor (CON-005);
+:Aplica la zona horaria: las marcas se leen
+en Europe/Madrid, guardadas en UTC (CON-015);
+|Empleado|
+:Consulta la fila del día corregido por RRHH;
+if (¿El día fue corregido o insertado por RRHH?) then (sí)
+  |Portal|
+  :El histórico muestra el fichaje vigente
+— el original no se sobrescribe ni se borra (CON-008);
+endif
+|Empleado|
+stop
+@enduml
+```
+
+### UC-003 Consultar fichajes de todos los empleados
+
+**UC-003 | Source: FR-003** — [Volatilidad: Low — la de la columna de la encuesta, fuente única de este artefacto: lectura de gestión sin regla pendiente; su valor es alimentar el régimen de correcciones de UC-005]
+
+- **Descripción:** RRHH consulta los fichajes de todos los empleados del portal.
+- **Actor primario:** Personal de RRHH (STK-001).
+- **Disparador:** RRHH revisa los fichajes del plantel — detección de días incompletos, verificación de correcciones, control diario.
+- **Precondiciones:** sesión del grupo HR de AD (CON-026).
+- **Postcondiciones:** RRHH ve los fichajes de todo el plantel, por empleado y día; el punto de partida de una corrección queda localizado para UC-005.
+
+**Flujo principal:**
+
+1. El personal de RRHH abre la consulta de fichajes con sesión del grupo HR (CON-026).
+2. El sistema lee el registro de fichajes del portal: una fila por empleado y día con al menos un fichaje — un día sin fichaje no produce fila (CON-007).
+3. El sistema aplica la zona horaria: las marcas se leen en Europe/Madrid, guardadas en UTC (CON-015).
+4. El sistema presenta la fila por empleado y día, con la marca de corrección donde la haya (CON-008).
+5. RRHH examina la fila a corregir — la consulta alimenta UC-005; el diagrama de actividad de esta especificación realiza el flujo.
+
+**Flujos alternativos:**
+
+- **A1 — Día con entrada sin salida (CON-005):** la fila se muestra con la salida sin rellenar — visible para quien debe resolverlo, sin valor inventado.
+- **A2 — Empleado sin fichajes en el periodo consultado:** no se fabrican filas; el plantel con fichajes aparece y el día vacío no se lista (CON-007: el portal registra fichajes, no ausencias).
+
+```plantuml
+@startuml UC003_Actividad
+title UC-003 - Consultar fichajes de todos los empleados (FR-003)
+|Personal de RRHH|
+start
+:Abre la consulta de fichajes con sesión del grupo HR (CON-026);
+|Portal|
+:Lee el registro de fichajes del portal —
+una fila por empleado y día con al menos un fichaje (CON-007);
+:Aplica la zona horaria: marcas leídas en Europe/Madrid,
+guardadas en UTC (CON-015);
+:Presenta la fila por empleado y día,
+con marca de corrección donde la haya (CON-008);
+|Personal de RRHH|
+:Examina la fila a corregir — la consulta alimenta UC-005;
+stop
+@enduml
+```
+
 ## Traceability
 
 | Elemento | Traces From | Link Type | Traces To |
