@@ -137,39 +137,94 @@ Pendiente de elaborar por el Designer en esta iteración (Elaboration It-1 en cu
 
 ### UC-001 — Fichar entrada o salida (FR-001, FR-013)
 
-**Realización por colaboración con tres carriles: el script de página (ACL-003), el subsistema COMP-002 en el servidor y el contexto de identidad (COMP-005).** El diagrama muestra flujo principal y flujo A1 en una sola secuencia — el único comportamiento distribuido del sistema (R003).
+**Realización por colaboración con tres carriles:** el script de página (ACL-003), el subsistema COMP-002 en el servidor y el contexto de identidad (COMP-005, por interfaz INT-001). El diagrama muestra flujo principal y flujo A1 en una sola secuencia — el único comportamiento distribuido del sistema (R003):
 
 ```plantuml
 @startuml UC001_Realization
-title Realización UC-001 — fichar entrada o salida: flujo principal (FR-001) y flujo A1 (FR-013, AC-005)
-skinparam shadowing INT-005 no visible
+title Realización de UC-001 — fichar entrada o salida: flujo principal (FR-001) y flujo A1 de reintento (FR-013, AC-005)
 skinparam shadowing false
-actor "Empleado\n(STK- lifeguard" as EMP
+actor "Empleado\n(STK-004)" as EMP
 participant "ACL-001/ACL-002\nHomeView / ClockingWidgetController" as W
-participant "INT-005 «API de Jornada»\nCLS-001 FichajesApiController — COMP-002" as API
-participant "CLS-002\nFichajeService — COMP-002" as SVC
-participant "INT-001 «Contexto de identidad» (COMP-005)" as ID
-participant "CLS-006 RepositorioFichajes (COMP-002)" as REP
-participant "ACL-012 ClockingRecord" as ENT
+participant "ACL-003\nClockPageScript" as SCR
+participant "INT-005 «API de Jornada»\nCLS-001 FichajesApiController" as API
+participant "CLS-002\nFichajeService" as SVC
+participant "INT-001 «Contexto de identidad»\n(COMP-005, CON-020/CON-026)" as ID
+participant "CLS-006\nRepositorioFichajes" as REP
+participant "ACL-012\nClockingRecord" as ENT
 database "PostgreSQL 18 — TBL-001" as PG
 
 == Flujo principal — red corporativa operativa ==
-EMP -> W : pulsa el botón único del widget (FR-001, CON-030)
+EMP -> W : pulsa el botón único del widget — estado visible (FR-001, CON-030)
 W -> SCR : onClick de la acción activa
-SCR -> SCR : marcaCliente = hora exacta of pulsación; new clave de English
-SCR -> API : POST /api/clockings { marcaCliente, claveIdempotencia } (CON-018)
+SCR -> SCR : marcaCliente = hora exacta de la pulsación;\nnueva clave de idempotencia (FR-013)
+SCR -> API : POST /api/clockings { marcaCliente, claveIdempotencia }\n(script a nivel de página sobre página renderizada — CON-018)
 activate API
-API -> ID : ObtenerSesion() — sesión ya autenticada (CON-020)
-ID --> API : sAMAccountName (CON- LDAP
-ID --> API : sAM garbled
+API -> ID : ObtenerSesion() — identidad de la sesión ya autenticada (CON-020)
+ID --> API : sAMAccountName del empleado
+API -> SVC : Registrar(marcaCliente, claveIdempotencia, sAMAccountName)
+activate SVC
+SVC -> SVC : marcaUtc = Europe/Madrid → UTC — conversión en la frontera REST (ADR-008, CON-015)
+SVC -> REP : ObtenerPorClaveIdempotencia(clave)
+alt clave ya registrada — POST duplicado (FR-013)
+  REP --> SVC : confirmación previa
+  SVC --> API : LA MISMA confirmación — deduplicación como ÉXITO con resultado conocido
+else clave nueva
+  SVC -> REP : ObtenerJornadaAbierta(sAMAccountName, hoy)
+  REP --> SVC : par abierto o ninguno (CON-007)
+  SVC -> SVC : extremo = entrada si no hay par abierto, salida en otro caso;\nvalida el mismo día natural — un par nunca cruza la medianoche (CON-007),\nmáximo un par por empleado y día natural (CON-007)
+  SVC -> ENT : nuevo ClockingRecord { marca_utc, fecha_natural, extremo, clave única, sAMAccountName }
+  SVC -> REP : Insertar(ENT)
+  REP -> PG : INSERT
+  SVC --> API : Confirmación { extremo, hora mostrada en Europe/Madrid }
+end
+deactivate SVC
+API --> SCR : 200 { confirmación } — NFR-001 < 1 s
+deactivate API
+SCR --> EMP : confirmación con LA HORA PULSADA — «Clock-in recorded today at 08:02» (CON-030, FR-013)
+
+== Flujo A1 — red corporativa caída (FR-013, AC-005, R003) ==
+EMP -> SCR : pulsa el botón con la red caída — la página sigue usable
+SCR -> SCR : marcaCliente + clave de idempotencia — las mismas que viajarán en cada POST
+SCR -> SCR : guarda en localStorage { marcaCliente, claveIdempotencia, extremo }\n— ÚNICO estado de cliente del portal; sin PWA ni service worker (CON-018)
+loop reintento del POST hasta agotar la ventana de 5 minutos (FR-013)
+  SCR -> API : POST { LA MISMA marcaCliente, LA MISMA claveIdempotencia }
+  alt sin red todavía
+    API -x SCR : fallo de red — reintento temporizado dentro de la ventana
+  else el POST aterriza (registro original)
+    API -> SCR : confirmación con la marca del cliente — se registra UNA vez
+    SCR -> SCR : borra la entrada del buffer
+  else el POST aterriza (duplicado — reintento ya procesado)
+    API -> SCR : LA MISMA confirmación — ni error ni segundo registro (FR-013)
+    SCR -> SCR : borra la entrada del buffer
+  end
+end
+note over SCR
+  Ventana agotada tras 5 minutos sin aterrizar: el buffer se retira
+  y el empleado COMUNICA el fichaje a RRHH (FR-013 hacia FR-005:
+  UC-005 lo inserta con valor anterior y motivo, CON-008).
+end note
+note over API, ID
+  UC-001 NO escribe rastro de auditoría: el fichaje del empleado está fuera
+  de la lista cerrada de NFR-003. La deduplicación no consulta LDAP: la
+  identidad ya vive en la sesión — camino corto para el umbral de NFR-001.
+end note
+@enduml
 ```
 
-**Resumen de la colaboración** — *prose cannot capture this: the diagram IS the design; prose only states what the diagram cannot express:*
+**Lo que el diagrama no expresa:**
 
-- **Responsabilidades asignadas (GRASP):** ACL-003 ClockPageScript — Generar-clave + buffer localStorage (único estado de cliente, FR-013, CON-018); CLS-001 FichajesApiController — Controller (GRASP Controller): recibe el POST con la marca del cliente y la clave (FR-0 CLS-011...); CLS-002 FichajeService — Information Expert en el régimen del par (CON- decides extremo del par abierto (CON-007), valida medianoche, impone el máximo un par por empleado y día natural, convierte Europe/Madrid → UTC en la frontera (ADR-008, COR-015?) COR —
-- **Invariants imposed server-side:** idempotency-key UNIQUE — deduplicación como éxito con resultado conocido: el POST repetido recibe LA MISMA confirmación (FR-013); un par nunca cruza medianoche (CON-007); máximo un par por empleado y día natural (CON- UC-001 no escribe rastro de auditoría — fuera de la lista cerrada de NFR-003; the dedup path does NOT touch LDAP — short path for NFR-001.
+- **Responsabilidades (GRASP):** ACL-003 ClockPageScript posee el único estado de cliente del portal (buffer localStorage: marca pulsada + clave de idempotencia; FR-013, CON-018) y reenvía el POST con la MISMA clave en cada reintento. CLS-001 FichajesApiController es el Controller (GRASP) del sistema para UC-001: recibe la marca del cliente y la clave; CLS-002 FichajeService es el Information Expert del régimen del par (CON-007): decide el extremo según el par abierto, valida que el par no cruce la medianoche y el máximo un par por empleado y día natural, y hace la conversión Europe/Madrid → UTC en la frontera REST (ADR-008, CON-015).
+- **Invariantes impuestas en el servidor:** clave de idempotencia UNICA — la deduplicación es un ÉXITO con resultado conocido (el POST repetido recibe la misma confirmación, FR-013); un par nunca cruza la medianoche y máximo un par por empleado y día natural (CON-007). ACL-012 ClockingRecord se instancia con marca en UTC (CON-015) y fecha natural deriada de la marca (CON-007).
+- **Fuera de alcance por diseño:** UC-001 no escribe rastro de auditoría (lista cerrada de NFR-003); la deduplicación no consulta LDAP (la identidad vive en la sesión, CON-020) — camino corto para NFR-001.
 
-**Rational/notes beyond the diagram:** ADR-008 (marca del cliente aceptada y convertida at the REST border, CON-15), GRASP Controller/Expert assignments (CLS-001/CLS-002), the client buffer is the ONLY client state in the portal (FR-0 prose cannot capture this: the diagram IS the design
+| Elemento de la realización | Identificador | Rol en la colaboración |
+|---|---|---|
+| INT-001 «Contexto de identidad» | interfaz de COMP-005 | ObtenerSesion(), IsGrupoHR(), GetSAMAccountName() (CON-020, CON-026) |
+| INT-005 «API de Jornada» | interfaz REST de COMP-002 | POST /api/clockings — el resto de sus operaciones sirven UC-002..UC-005 |
+| CLS-001 FichajesApiController | CLS (COMP-002) | Controller GRASP de UC-001..UC-005 |
+| CLS-002 FichajeService | CLS (COMP-002) | Expert del régimen del par (CON-007) e idempotencia (FR-013) |
+| CLS-006 RepositorioFichajes | CLS (COMP-002) | persistencia sobre TBL-001 (PostgreSQL 18) |
+| ACL-003 ClockPageScript | script de página — capa de presentación | buffer de reintento (localStorage, ventana 5 min, AC-005) |
 
 ## Design Packages and Classes
 
