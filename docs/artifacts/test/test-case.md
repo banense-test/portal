@@ -196,6 +196,202 @@ end note
 @enduml
 ```
 
+### Resultados de ejecución — Elaboration It-1 (convocatoria 2026-12-10)
+
+Builds contra las que se evalúa — pipeline `.github/workflows/ci.yml`: `main` run 48600980629, success, commit a2a6fe3; `iteration/E1` run 48616718379, success, commit 093dba47. PRs de producto medidos: PR #3 run 48615044531, commit e14aa426 (COMP-002); PR #4 run 48615052671, commit ed26d702 (COMP-005). Humo superado en ambas ramas antes de cualquier trabajo detallado. El incremento de producto no está integrado: los dos PR permanecen abiertos en CHANGES_REQUESTED según el ledger de integración (`docs/integration/iteration-E1.md`, cero merges de producto en iteration/E1).
+
+```plantuml
+@startuml Portal_TC_EvalFlowE1
+title Flujo de evaluación de la ejecución de pruebas — Elaboration It-1
+skinparam shadowing false
+skinparam activityDiamondBackgroundColor #FFF2CC
+
+|Tester|
+start
+:Humo: builds de main y iteration/E1\nmediante scm_get_build_status;
+if (¿ambos success?) then (sí)
+  :main = run 48600980629 (a2a6fe3e)\niteration/E1 = run 48616718379 (093dba47);
+else (no)
+  #F8CECC:Detener: sin build estable no hay\nejecución detallada de pruebas;
+  stop
+endif
+:Inspección del incremento integrado:\nárbol de iteration/E1 + Program.cs +\nSanityTests + DDL de docs/data-model;
+note right
+  El árbol integrado no contiene código de producto:
+  COMP-002 y COMP-005 viven solo en PR #3 y PR #4,
+  abiertos con CHANGES_REQUESTED según el ledger de
+  integración (docs/integration/iteration-E1.md).
+end note
+if (¿el código bajo cada TC está integrado?) then (no — 26 de 26)
+  #F8CECC:Veredicto BLOCKED para los 26 TC;\nnunca Passed sin aserto sobre el\nsistema (regla TC-015);
+else (sí)
+  #D5E8D4:Ejecutar cada TC por nivel con sus\nasertos y registrar Passed/Failed;
+endif
+:Contrastar los TC de designación expected-FAIL\ncon los defectos F1..F6 del\nledger del Code Reviewer;
+:Formalizar como Peticiones de Cambio los defectos\ncuyo tracking no existe todavía:\nchange-request, cr:logged, nature:defect,\nseverity según consecuencia;
+note right
+  El FAIL real se registra en It-2: la re-ejecución
+  del propio TC contra el código fusionado gira la
+  designación a Passed tras la remediación.
+end note
+:Registrar el veredicto en el Test Case\n(sub-bloque Resultados de ejecución) y\nentregarlo al Test Evaluation Summary;
+stop
+@enduml
+```
+
+**Veredicto global: 26 PASS? No — 26 BLOCKED, 0 ejecutados, 0 fallidos.** El árbol integrado de `iteration/E1` contiene solo el bootstrap: host esqueleto (`Program.cs` sin middleware OIDC), `SanityTests` con un aserto `true` constante y el DDL de línea base. Ninguno de los 26 TC puede ejecutarse contra el sistema; registrar un Passed sería la señal falsa exacta que TC-015 existe para impedir. Los TC de designación expected-FAIL (TC-003, TC-005, TC-006, TC-008, TC-011, TC-015, TC-017, TC-025) contrastados con la inspección del código de los PR mantienen su designación: el código vigente falla por construcción los regímenes CON-007/CON-008, la identidad de CON-004 y la señal de TC-015.
+
+```plantuml
+@startuml Portal_TC_BlockedMapE1
+title Mapa de veredictos — por qué cada uno de los 26 TC no se ejecutó esta iteración
+skinparam shadowing false
+
+state "Bloqueados por ausencia de integración\n(código del TC fuera de iteration/E1) — 7 TC" as GROUP_A {
+  state "TC-001, TC-002, TC-003, TC-021,\nTC-022, TC-023, TC-024\nnivel sistema — banco físico" as A1
+  A1 : requiere el host con middleware OIDC,\nlas páginas Razor reales y el script
+  A1 : iteration/E1 solo contiene el skeleton\ny el punto /health
+}
+
+state "Bloqueados por ausencia de base de datos de prueba\nen la pipeline (CON-029: instancia vacía) — 17 TC" as GROUP_B {
+  state "TC-004..TC-016, TC-019, TC-020,\nTC-025, TC-026\nnivel integración en CI" as B1
+  B1 : dotnet test corre sin PORTAL_PG_CONN
+  B1 : sin PostgreSQL de prueba el TC es\nBlocked, nunca Passed (regla TC-015)
+  B1 : con el código vigente (PR #3 y PR #4)\nlos TC de expected-FAIL fallarían
+}
+
+state "Bloqueados por el mismo fondo\n(lógica del par en PR #3, sin integrar) — 2 TC" as GROUP_C {
+  state "TC-017, TC-018" as C1
+  C1 : la lógica que compone y valida el par\nno está en iteration/E1
+}
+
+note bottom of GROUP_A
+  TC-002 exige además el corte físico
+  de red (DS-09) — no corre en CI.
+end note
+
+note bottom of GROUP_B
+  Los sustitutos de CON-027 (SustitutoOIDC,
+  SustitutoLDAP) son precondición de DS-02 y DS-06.
+end note
+@enduml
+```
+
+**Hallazgos de producto formalizados como Peticiones de Cambio.** De los seis defectos que el Code Reviewer publicó en el ledger del Implementation Model (Elaboration I1), cuatro carecían de entrada en el tracker SCM y se formalizaron hoy; los otros dos (F4, F5) conservan el registro que ya tienen — su hallazgo formal y su remediación viven en el Implementation Model con el Implementer como propietario, y abrir una segunda entrada los contaría dos veces. La falta de tracker de un defecto es lo que hoy convierte en CR; no la gravedad.
+
+| Defecto | Issue | TC que lo registra | Severidad | Regla vulnerada |
+|---|---|---|---|---|
+| F1 — la corrección de un extremo nunca puede completarse (CON-007 bloquea la fila sustituta de CON-008) | Issue #6 | TC-017, TC-005, TC-009, TC-010 | major | CON-007, CON-008, FR-005 |
+| F2 — el inserto del par deja la salida sin rastro propio | Issue #7 | TC-006, TC-005, TC-008 | major | NFR-003, CON-008 |
+| F3 — salida verde sin aserto cuando falta la base de prueba | Issue #8 | TC-015 | minor | señal de prueba (regla TC-015) |
+| F6 — el CSV cae a Identity.Name sin claim sAMAccountName | Issue #9 | TC-011 | major | CON-004, FR-004 |
+| F4 — ContextoIdentidad en ningún camino del producto | — (ledger del Implementation Model, propietario Implementer) | TC-001..TC-003 (bloqueados) | major | untested-delivery |
+| F5 — LdapConnection singleton compartida durante la vida del proceso | — (ledger del Implementation Model, propietario Implementer) | afecta a los TC de directorio | major | NFR-002 |
+
+```plantuml
+@startuml Portal_TC_DefectClassification
+title Clasificación de los defectos hallados hoy — consecuencia × subsistema (criterio RUP Ch.13)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+package "Formalizados hoy por el Tester — 4" #F8CECC {
+  class "F1 — la corrección de un extremo\nnunca puede completarse" as F1 {
+    severity : major
+    defecto : design-divergence
+    subsistema : COMP-002 + índice uq_fichajes_par_empleado_dia
+    Issue : #6
+  }
+  class "F2 — el inserto del par deja\nla salida sin rastro propio" as F2 {
+    severity : major
+    defecto : consumed-defect
+    subsistema : COMP-002 → TBL-002
+    Issue : #7
+  }
+  class "F3 — salida verde sin aserto\ncuando falta la base de prueba" as F3 {
+    severity : minor
+    defecto : contained-defect
+    subsistema : tests/Portal.Tests
+    Issue : #8
+  }
+  class "F6 — el CSV cae a Identity.Name\nsin claim sAMAccountName" as F6 {
+    severity : major
+    defecto : consumed-defect
+    subsistema : COMP-005
+    Issue : #9
+  }
+}
+
+package "Con registro en el ledger del Code Reviewer — no duplico el hallazgo" #FFF2CC {
+  class "F4 — ContextoIdentidad en\nningún camino del producto" as F4 {
+    severity : major
+    subsistema : COMP-005 + Program.cs
+    TC afectado hoy : TC-001..TC-003 (Blocked)
+    propietario : Implementer
+  }
+  class "F5 — LdapConnection singleton\ncompartida durante la vida\ndel proceso" as F5 {
+    severity : major
+    subsistema : COMP-005
+    afecta : NFR-002 (200 empleados horario ampliado)
+    propietario : Implementer
+  }
+}
+
+F1 -[hidden]- F2
+F2 -[hidden]- F3
+F3 -[hidden]- F6
+F4 -[hidden]- F5
+
+note bottom of F1
+  Major: una función declarada (FR-005, CON-008)
+  no se realiza — la corrección cae siempre.
+end note
+
+note bottom of F3
+  Minor: la función no está afectada dentro de la
+  prueba; el daño es la señal del propio TC (TC-015).
+end note
+
+note bottom of F6
+  Major: el dato exportado es incorrecto
+  frente a CON-004 — el informe sale mal.
+end note
+@enduml
+```
+
+**Veredicto por caso de prueba — Elaboration It-1**
+
+| TC | Veredicto | Motivo registrado |
+|---|---|---|
+| TC-001 | BLOCKED | Código UC-001 en PR #3/#4 sin fusionar; host sin middleware OIDC |
+| TC-002 | BLOCKED | Código UC-001 sin fusionar + banco físico con conmutador de red (DS-09) — no corre en CI |
+| TC-003 | BLOCKED | ídem; designación expected-FAIL (A2 del código vigente) |
+| TC-004 | BLOCKED | Sin base de prueba en la pipeline; código de persistencia sin fusionar |
+| TC-005 | BLOCKED | ídem; designación expected-FAIL contra F1/F2 (Issue #6, Issue #7) |
+| TC-006 | BLOCKED | ídem; designación expected-FAIL contra F2 (Issue #7) |
+| TC-007 | BLOCKED | Sin base de prueba; código sin fusionar |
+| TC-008 | BLOCKED | ídem; designación expected-FAIL (atomicidad ADR-003) |
+| TC-009 | BLOCKED | ídem; designación expected-FAIL (corrección cae por F1, Issue #6) |
+| TC-010 | BLOCKED | ídem; designación expected-FAIL (validación CON-007) |
+| TC-011 | BLOCKED | ídem; designación expected-FAIL contra F6 (Issue #9) |
+| TC-012 | BLOCKED | Sin base de prueba; exportación sin fusionar |
+| TC-013 | BLOCKED | ídem; designación esperada PASS tras remediación |
+| TC-014 | BLOCKED | ídem |
+| TC-015 | BLOCKED | El propio estado que el caso declara está activo: la suite verde actual no ejecuta asertos — defecto F3 (Issue #8) |
+| TC-016 | BLOCKED | Sin base de prueba ni SustitutoLDAP con huecos (DS-02) |
+| TC-017 | BLOCKED | Lógica del par en PR #3 sin fusionar; designación expected-FAIL contra F1 (Issue #6) |
+| TC-018 | BLOCKED | ídem |
+| TC-019..TC-023 | BLOCKED | Sin base de prueba ni subsistemas COMP-003/COMP-006 construidos |
+| TC-024 | BLOCKED | Banco físico + SustitutoLDAP con huecos — no corre en CI |
+| TC-025 | BLOCKED | Sin base de prueba; designación expected-FAIL (CON-026 no guardada en el servidor según el Code Reviewer) |
+| TC-026 | BLOCKED | Sin base de prueba; COMP-003 sin construir |
+
+**Acoplamiento tracker-veredicto exigido a It-2.** Ningún TC puede girar a Passed sin: (1) código fusionado en `iteration/E1` con CI verde sobre el merge, (2) base de prueba o sustituto presente (fin de la salida por `return` — Issue #8), y (3) para los TC de designación expected-FAIL, la re-ejecución del propio TC tras la remediación de su Issue. Un verde de CI que cumpla solo (1) sigue sin validar los asertos de producto: la pipeline actual no provisiona la base de prueba de CON-029 y su job de test ejecuta un único aserto constante.
+
+**Cobertura de regreso de la iteración.** Cero casos de regreso que ejecutar: no existe resultado Passed previo de ninguna iteración de Elaboration (primera ejecución de arquitectura); la suite de Inception era solo `SanityTests`. Los 26 casos diseñados quedan preparados como suite de regreso de Construction sin rediseño (precondiciones reproducibles, datos fijos DS-01..DS-10, asertos deterministas).
+
+**Materialización del código de prueba.** Co-owned `tests/Portal.Tests/` contiene hoy un único `SanityTests` sin rastro a TC alguno; ningún archivo de prueba materializa el procedimiento de sus TC. La capacidad de push de código no es herramienta de este rol: la materialización queda señalada al Implementer junto con la remediación de F3 — cada archivo debe citar el ID de su TC.
+
+**Consumo downstream.** El Test Evaluation Summary (Test Manager) publica este bloque como las ejecuciones y veredictos de Elaboration It-1; el Iteration Assessment evalúa la misión de evaluación contra estos veredictos; el Project Manager lee la designación expected-FAIL como el costo conocido de It-2, no como defecto nuevo.
+
 ## Test Data
 Datos de regla fija: todos derivados de las declaraciones del Work Order (CON-004..CON-015) — ningún valor inventado. El directorio de prueba de CON-027 construye el DS-02 y el SustitutoOIDC monta las sesiones del DS-06; el Implementer los construye (Vista de Implementación del SAD: Sustitutos de prueba en tests/Portal.Tests, clase CLS-018).
 
