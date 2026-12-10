@@ -317,18 +317,12 @@ Escala declarada: 200 empleados en 3 oficinas, pico esperado en los cambios de j
 | Atributo | Táctica arquitectónica en este esbozo | Refinamiento |
 |---|---|---|
 | Disponibilidad (NFR-002) | L-V 7:00-19:00, tolerancia a fallos dentro de la red: topología de 2 nodos gestionados (ADR-005) + identidad operada por STK-003, operación y parcheo de Infraestructura (CON-003, CON-028), backups confirmados (CON-031); no 24/7 | análisis de fallos y de concurrencia en la Vista de Proceso de Elaboration |
-| Auditabilidad (NFR-003) | COMP-006 único punto de escritura del rastro, en la misma transacción de la operación; alcance = lista cerrada del stakeholder (publicar, editar, despublicar, cambio de categoría, corrección/inserto de fichaje; destacar NO se audita) | detalle de tablas en Design Model / Data View |
+| Auditabilidad (NFR-003) | COMP-006 único punto de escritura del rastro, en la misma transacción de la operación; alcance = lista cerrada del stakeholder (publicar, editar, despublicar, cambio de categoría, corrección/inserto de fichaje; destacar NO se audita — decisión del stakeholder en la revisión LCO) | detalle de tablas en Design Model / Data View |
 | Seguridad | autenticación OIDC delegada en Keycloak (CON-020); dos niveles por grupos de AD evaluados en servidor (CON-026); credenciales solo en configuración (CON-027); superficie AD de solo lectura tras la interfaz de COMP-005; exposición solo intranet (CON-024) | contratos API detallados en Elaboration |
 | Usabilidad | la capa visual la fija el diseño a medida obligatorio (CON-030) — la arquitectura lo preserva sin decisiones de UI | implementación fiel en Construction |
 | Soportabilidad | parche flotante de PostgreSQL 18 (CON-019); pruebas contra sustitutos (CON-027); lectura directa de auditoría sin herramientas nuevas (NFR-003) | operación por Infraestructura (CON-028) |
 
-| Escala | Objetivo | Táctica |
-|---|---|---|
-| Carga de página (NFR-001) | < 3 s medido como lo vive el empleado, incluido el script de la página de fichaje | Razor server-side con script mínimo por página (CON-018): payload mínimo; PostgreSQL y el portal en nodos separados sin sobrecarga entre ellos |
-| Respuesta del fichaje (NFR-001) | < 1 s | registro con idempotencia como operación de respuesta crítica en COMP-002; sin trabajos programados en el runtime |
-| Búsqueda en directorio (AC-003) | < 10 s | lectura LDAP indexada por nombre, departamento u oficina; verificación empírica en Elaboration |
-
-Escala declarada: 200 empleados en 3 oficinas, pico esperado en los cambios de jornada. Sin objetivos de throughput declarados, no se fabrican otros: ningún objetivo más allá de los tres arriba. La verificación empírica corresponde a la cobertura de Test de Elaboration.
+Los objetivos numéricos y su escala viven en Size and Performance: un solo lugar para el hecho.
 ## Traceability
 | Elemento | Traces From | Link Type | Traces To |
 |---|---|---|---|
