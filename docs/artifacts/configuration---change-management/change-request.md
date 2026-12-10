@@ -20,3 +20,6 @@ La revisión de la CR es analítica en Inception y se ejecuta a partir de esa en
 | (ninguna) | — | — | — | — | — | — |
 
 Criterio de aprobación: ninguna CR se abre sin afectar artefactos y su propietario de rol de trabajo de la fase. Regla de alcance: el impacto debe mantenerse en el alcance declarado del Work Order; una CR que amplíe el alcance se remite al stakeholder antes de abrirse.
+
+## Decisions and Status
+Registro de decisiones de la junta (Change Control Manager) sobre las Peticiones de Cambio. Estado vivo en las etiquetas del Issue del tracker del SCM (single source of truth); esta lista es el punto de lectura de the roles.
