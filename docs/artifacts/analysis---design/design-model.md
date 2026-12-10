@@ -443,7 +443,6 @@ end note
 Lo que el diagrama no expresa: CLS-012 es el Information Expert del ciclo (CON-009 en servidor, FR-009 no-borrado); la auditoría de publicar/editar/despublicar usa la MISMA INT-003 en la misma transacción; despublicar la destacada le quita el destacado y ninguna otra asciende (CON-009).
 
 ## Design Packages and Classes
-
 ### Clases de UI (realización de la capa de presentación)
 
 Once clases de análisis UI (ACL-001..ACL-011), cada una trazada al UC que realiza y al subsistema del Software Architecture Document que la aloja: la capa de Presentación es empaquetado (CON-018) y ningún límite de subsistema se cruza por referencia de clase a clase — solo por la interfaz REST del portal (CON-017), igual que en la Vista Lógica del SAD. El estado de cliente existe en un solo lugar: el script de página del fichaje ACL-003 ({localStorage, marca de la pulsación, clave de idempotencia, reintento de 5 minutos} — FR-013, CON-018); el resto de las vistas no guardan nada a local (FR-013: ni el directorio ni las noticias se copian). ACL-010 y ACL-011 realizan las pantallas derivadas sancionadas por el stakeholder tal como están modeladas. La capa visual la fija el diseño obligatorio (CON-030): estas clases definen estructura y conducta, no apariencia.
@@ -963,11 +962,11 @@ end note
 
 ### Máquinas de estado
 
-Solo una clase de diseño tiene ciclo con 3+ estados: ACL-014 NewsArticle. Las demás no tienen ciclo: ClockingRecord queda con su par completo o incompleto por CON-007 y nunca cambia una vez escrito (el original vive en el rastro, CON-008); la categoría es un valor NULL o de la lista cerrada (CON-010).
+Solo una entidad del Domain Model tiene ciclo con 3+ estados: CLS-021 NewsArticle (familia CLS del Designer). ClockingRecord (CLS-019) no tiene ciclo: queda con su par completo o incompleto por CON-007 y nunca cambia una vez escrito (el original vive en el rastro, CON-008); CorrectionRecord (CLS-020) y AuditTrailEntry (CLS-023) nacen y permanecen; WorkerCategory (CLS-022) es un valor NULL o de la lista cerrada de cuatro (CON-010), sin estados.
 
 ```plantuml
-@startuml ACL014_NewsArticle_StateMachine
-title NewsArticle (ACL-014) — máquina de estados del ciclo de noticias (FR-007 a FR-010, CON-009)
+@startuml CLS021_NewsArticle_StateMachine
+title NewsArticle (CLS-021, entidad del Domain Model) — máquina de estados del ciclo de noticias (FR-007 a FR-010, CON-009)
 skinparam shadowing false
 
 state "Publicación creada (NoPublicada)" as DRAFT
