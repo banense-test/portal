@@ -1,0 +1,267 @@
+## Document Control
+
+- Phase: Inception
+- Status: Draft — Inception iteration 1
+- Milestone Target: Lifecycle Objectives (LCO)
+
+## Tailoring Overview
+
+Portal is an internal web portal for Cuba Corp: clocking (FR-001, FR-010, FR-011), internal news (FR-002 to FR-006), corporate directory (FR-007, FR-008) and the monthly CSV export (FR-009). This document holds only the project's deltas from the IARI Development Case baseline; the baseline holds the roster, the CORE catalog, the canonical intensity matrix and the ownership map, and is not restated here.
+
+**Organization assessment (S1).** The development organization is the engine's 26-role roster, one agent per role, every role invoked once per stage of the iteration sequence. No human developer is on the team: the technical roles build and test against the stand-ins named in CON-017, and the real Keycloak and AD are validated by Infrastructure and HR, not by the team. There is no budget cap on token spend (CON-016) — iteration spend is measured and forecast, never used to cut scope. Process maturity: the baseline's discipline ordering, exit criteria and milestone reviews hold unchanged; no discipline is added, no milestone criterion is added.
+
+**What this project changes.** Three thin plug-ins, one structural classification, and project references. No structural plug-in alters the process shape beyond the classification recorded in § Disciplines and Intensity.
+
+```plantuml
+@startuml
+title Portal — process configuration: baseline, thin plug-ins, project configuration
+
+component "RUP Library" as LIB
+component "IARI DC baseline\n26 roles · 16 CORE artifacts · 6 OPTIONAL artifacts\ncanonical intensity matrix" as BASE
+component "Thin plug-in A\nbusiness-process-led = false" as PA
+component "Thin plug-in B\nreal-time-system = false" as PB
+component "Thin plug-in C\nno OPTIONAL artifact trigger fires" as PC
+component "Project record\nversion policy: .NET 10 · PostgreSQL 18" as PD
+component "Portal Development Case\n(delta only — this document)" as DC
+component "docs/CONTRIBUTING.md\ncontribution guide" as CG
+component ".github/workflows\nCI workflow — owned by Integrator" as CI
+
+LIB --> BASE : instantiated by
+BASE --> PA
+BASE --> PB
+BASE --> PC
+BASE --> PD
+PA --> DC
+PB --> DC
+PC --> DC
+PD --> DC
+DC ..> CG : references
+DC ..> CI : references by path and owner
+@enduml
+```
+
+**Classification (DC §4 and §10).**
+
+- **business-process-led = false.** Cuba Corp does not ask the portal to model, document or redesign a business process. The three declared employee/HR goals (FR-001, FR-002, FR-007 and their derived companions) are system use cases the portal supports by recording clockings, publishing news and reading AD (CON-006). There is no business-rule set, no business vocabulary and no to-be process for the Business Process Analyst to assess; the Business Modeling discipline is inactive and the Business Process Analyst does not take a turn. The rules the stakeholder declared (CON-001 to CON-005, CON-021) are constraints and NFRs, carried by the Supplementary Specification.
+- **real-time-system = false.** No hard deadline and no concurrent event-driven or reactive behaviour is declared. NFR-001 sets response-time thresholds (page under 3 s, clocking under 1 s), and AC-005 sets a 5-minute browser retry window for one clocking press — both are response-time and retry requirements of a request/response Razor Pages application (CON-012), not a real-time system. The Capsule Designer does not take a turn.
+
+```plantuml
+@startuml
+title Portal — departures from the IARI baseline, Inception iteration 1
+
+start
+:Process Engineer — Development Case;
+note right
+  S1 organization assessment:
+  26-role roster all assigned by the engine;
+  no human developer on the team —
+  technical roles work against stand-ins (CON-017)
+end note
+
+:Business Modeling discipline;
+if (business-process-led ?) then (false — no BUC, no OBJ, no BR)
+  :SKIP: Business Process Analyst\nBusiness Context Assessment;
+  :SKIP: Glossary (trigger not fired);
+else (true)
+  :run baseline;
+endif
+
+:Optional artifact triggers — evaluated for all 6;
+note right
+  Data Model NOT TRIGGERED: no data migration (CON-018),
+  below the >10-entity threshold
+  User-Interface Prototype NOT TRIGGERED:
+  design is fixed and mandatory (CON-019)
+  Test Plan NOT TRIGGERED: no formal delivery/audit
+  reporting is declared (NFR-003)
+end note
+
+:Reference .github/workflows by path,\nowner Integrator — not its state;
+:Publish docs/CONTRIBUTING.md\n"Working with IARI" section;
+
+:Requirements discipline — baseline stages run unchanged;
+stop
+@enduml
+```
+
+## Disciplines and Intensity
+
+Discipline intensity per phase is the canonical matrix, unchanged. This project states no deviation from it and none is granted.
+
+- **Inactive: Business Modeling** — `business-process-led = false` (§ Tailoring Overview). The Business Process Analyst takes no turn. The Glossary optional artifact, whose trigger is specialist vocabulary, is not fired.
+- **Discovery is not declared here**: this project is not built on an existing system, and its role does not work here.
+- **Active: Requirements, Analysis & Design, Implementation, Test, Deployment, Configuration & Change Management, Project Management, Environment** — the eight always-active disciplines, each at the canonical matrix intensity for the phase in progress.
+
+```plantuml
+@startuml
+title Portal — optional artifact triggers and discipline activation
+
+package "Inactive on Portal" {
+  class "Business Modeling discipline" as BM
+  class "SoftwareArchaeologist role" as SA
+}
+note bottom of BM : business-process-led = false
+note bottom of SA : Discovery inactive — not built on an existing system
+
+package "OPTIONAL artifacts — all NOT TRIGGERED" as OPT {
+  class "Glossary" as GL
+  class "Architectural Proof-of-Concept" as POC
+  class "Data Model" as DM
+  class "Deployment Model" as DEP
+  class "User-Interface Prototype" as UIP
+  class "Test Plan" as TP
+}
+note right of GL : no specialist vocabulary requiring\nstakeholder-validated definitions
+note right of POC : Inception — trigger is Elaboration\nplus a technical risk needing empirical validation
+note right of DM : CON-018 no migration; entity count\ntraced to the Design Model
+note right of DEP : trigger is Elaboration —\ntopology is a section of the SAD
+note right of UIP : CON-019 design is fixed and mandatory
+note right of TP : no formal delivery, regulatory\naudit or contractual test reporting
+
+package "Active disciplines — per canonical matrix" as ACT {
+  class "Requirements" as RQ
+  class "Analysis & Design" as AD
+  class "Implementation" as IM
+  class "Test" as TS
+  class "Deployment" as DP
+  class "Cfg & Change Mgmt" as CM
+  class "Project Management" as PM
+  class "Environment" as EN
+}
+@enduml
+```
+
+## Artifacts and Templates
+
+All 16 CORE artifacts are produced, each with the baseline's primary owner. No CORE artifact is omitted, no ownership is reassigned, and no artifact outside the CORE + OPTIONAL universe is produced.
+
+Project-specific templates and forms:
+
+- **Employee data is AD-owned** (CON-006, CON-007). Where the Design Model or the Supplementary Specification describes the directory, the six non-category fields are read-only projections of AD and the portal's own person record is the two-column link `AD user id → category`. No local employee entity, no synchronisation, no reconciliation is modelled.
+- **CSV export contract** (FR-009, CON-009): column order `EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected`; the contract is stated once, in the Supplementary Specification.
+- **UI visual layer** (CON-019): `docs/inputs/employee-portal-design.html` is the mandatory authoritative design. UI artifacts reference it rather than re-deriving a visual language.
+- **Test Cases**: each traces to the UC it verifies (`Tests`) and covers its alternative flow; AC-005's 5-minute retry and duplicate rejection is a mandatory test case.
+- **Traceability** is written once, in the row of the more concrete element's author (§6.2 of the baseline). This document carries none.
+
+## Optional Artifact Triggers
+
+All six OPTIONAL artifacts were evaluated against this project's real facts; none fires. The trigger evaluation is re-run every iteration and recorded with the optional-artifact trigger record.
+
+**Glossary — NOT TRIGGERED.** No specialist vocabulary requiring stakeholder-validated definitions is declared. The closed value lists (CON-005 four worker categories, CON-021 four news categories) are constraints in the Supplementary Specification, not a glossary.
+
+**Architectural Proof-of-Concept — NOT TRIGGERED.** Its condition requires the Elaboration phase plus a technical risk needing empirical validation. This is Inception. The two declared risks are R001 (AD attribute gaps — Significant) and R002 (adoption habits — Moderate); R001 is tested early against the stand-in directory (CON-017) inside the baseline's own design work, and neither risk asks for a proof-of-concept competition.
+
+**Data Model — NOT TRIGGERED.** No data migration is in scope (CON-018: the portal starts empty), and the entity count does not exceed ten: the portal's own store is the worker-category link (CON-007), clockings (CON-001), news items (FR-003, FR-004, CON-004), and the audit records of NFR-003. Data lives inline in the Design Model. If the Design Model's entity count crosses ten, the trigger is re-evaluated in that iteration.
+
+**Deployment Model — NOT TRIGGERED.** Its condition requires the Elaboration phase plus a distributed or multi-node topology, or a non-trivial multi-environment. This is Inception, and the topology is one internal Windows Server estate operated by Infrastructure (CON-010, CON-013): the portal and PostgreSQL run there, AD and Keycloak are internal to the corporate network and not installed by this project (CON-014, CON-017). Deployment is a section of the Software Architecture Document. Re-evaluated in Elaboration.
+
+**User-Interface Prototype — NOT TRIGGERED.** The visual layer is fixed and mandatory — `docs/inputs/employee-portal-design.html` (CON-019) — and NFR-008, NFR-009 settle contrast, focus, target size, keyboard operability and language. There is nothing for a prototype to elicit from the stakeholder.
+
+**Test Plan — NOT TRIGGERED.** No formal delivery, regulatory audit or contractual test reporting is declared. NFR-003 states no external compliance regime applies and no retention period is mandated, and it explicitly excludes an in-portal audit view. The Iteration Plan defines per-iteration testing scope.
+
+```plantuml
+@startuml
+title Portal — optional artifact triggers and discipline activation
+
+package "Inactive on Portal" {
+  class "Business Modeling discipline" as BM
+  class "SoftwareArchaeologist role" as SA
+}
+note bottom of BM : business-process-led = false
+note bottom of SA : Discovery inactive — not built on an existing system
+
+package "OPTIONAL artifacts — all NOT TRIGGERED" as OPT {
+  class "Glossary" as GL
+  class "Architectural Proof-of-Concept" as POC
+  class "Data Model" as DM
+  class "Deployment Model" as DEP
+  class "User-Interface Prototype" as UIP
+  class "Test Plan" as TP
+}
+note right of GL : no specialist vocabulary requiring\nstakeholder-validated definitions
+note right of POC : Inception — trigger is Elaboration\nplus a technical risk needing empirical validation
+note right of DM : CON-018 no migration; entity count\ntraced to the Design Model
+note right of DEP : trigger is Elaboration —\ntopology is a section of the SAD
+note right of UIP : CON-019 design is fixed and mandatory
+note right of TP : no formal delivery, regulatory\naudit or contractual test reporting
+
+package "Active disciplines — per canonical matrix" as ACT {
+  class "Requirements" as RQ
+  class "Analysis & Design" as AD
+  class "Implementation" as IM
+  class "Test" as TS
+  class "Deployment" as DP
+  class "Cfg & Change Mgmt" as CM
+  class "Project Management" as PM
+  class "Environment" as EN
+}
+@enduml
+```
+
+## Roles and Ownership
+
+The 26-role roster and the fixed primary ownership per artifact are the baseline's; this project neither merges nor reassigns them.
+
+Role deltas:
+
+- **Business Process Analyst — no turn.** Inactive discipline (`business-process-led = false`).
+- **SoftwareArchaeologist — no turn.** Discovery is inactive.
+- **Capsule Designer — no turn.** `real-time-system = false`: no capsule, protocol or signal is designed.
+- **Project Manager** scores R001 and R002 and numbers every team-identified risk from R003 onwards, as the risk acceptance policy requires.
+- **ChangeControlManager** owns the Change Request ledger from Inception onwards and is the only role that assigns priority; a `[DERIVED]` element carries its marker until the stakeholder confirms it — no CCB approval retires the marker.
+- **SoftwareArchitect** anchors the recorded version policy (.NET 10, PostgreSQL 18) in the Software Architecture Document; the Process Engineer records the policy, the SoftwareArchitect resolves it against the registry.
+
+## Guidelines and Procedures
+
+**Measurement policy for this project.** Two quantities are tracked — tokens consumed, and elapsed time split into agent time and human queue time. This project's use of them, since no budget cap or cap on spend exists (CON-016):
+
+| Quantity | What this project does with it | Who reads it |
+|---|---|---|
+| Tokens consumed per iteration | Recorded at iteration close; forecasts the next iteration's spend; never used to cut, defer or re-scope declared scope | Project Manager (Iteration Plan, Iteration Assessment) |
+| Elapsed time — agent time | Shows which discipline stage holds the iteration open | Project Manager, Process Engineer |
+| Elapsed time — human queue time | A human gate (stakeholder answer, Infrastructure validation per CON-017) measured in days of queue time; a human gate is a risk, bounded in the Risk List, never forecast | Project Manager (Risk List) |
+
+No metric is tracked for which a decision cannot be named.
+
+**Tool references (by path and owning role).**
+
+| Tool configuration | Path | Owning role |
+|---|---|---|
+| CI workflow | `.github/workflows/` | Integrator |
+| Contribution guide and conventions | `docs/CONTRIBUTING.md` | Process Engineer |
+| Branching strategy | `docs/BRANCHING_STRATEGY.md` | Configuration Manager |
+| Deployment strategy | `docs/DEPLOYMENT_STRATEGY.md` | Deployment Manager |
+| Authoritative UI design | `docs/inputs/employee-portal-design.html` | Project input |
+
+**Version policy.** Recorded for this project and enforced over the registry's latest: `.NET 10` (CON-011), `PostgreSQL 18` — major pinned, patch level floats (CON-013), and the browser target current Chrome and Edge (NFR-006).
+
+**Contribution contract.** `docs/CONTRIBUTING.md` holds the one authoritative statement of how a change is requested, labelled, branched and reviewed in this repository. Its label vocabulary, branch rules and review checklist govern every role's handoff; where another guide in the repository differs, `docs/CONTRIBUTING.md` holds.
+
+**Iteration preparation (repeats every iteration).**
+
+```plantuml
+@startuml
+title Portal — Prepare Environment for an Iteration (every iteration)
+
+start
+:Process Engineer reads the prior iteration findings;
+if (any finding, CR or suspect trace targets the Development Case?) then (yes)
+  :Evolve the Development Case — delta only;
+else (no)
+  :PRESERVED: Development Case —\nno changes requested;
+endif
+
+:Re-evaluate all 6 OPTIONAL triggers;
+:record_optional_artifact_triggers;
+:Re-record record_dc_classification\n(business-process-led, real-time-system);
+:Re-record record_version_policy\n(.NET 10 · PostgreSQL 18);
+
+:Confirm docs/CONTRIBUTING.md\nstill carries "Working with IARI";
+note right : a finding or a stakeholder order\nis the only reason to rewrite it
+
+:Downstream roles read the Development Case\nbefore their own stage;
+stop
+@enduml
+```
+
+**Process support during the iteration.** Questions of how a guideline applies, a template that proves ambiguous, and tool misbehaviour are Process Engineer work within the iteration in which they arise; a blocking process question is escalated in the same turn it is raised, never carried to the next iteration.
