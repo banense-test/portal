@@ -156,19 +156,6 @@ The Build on green state (R011) is one fact with one owner — the Risk List's R
 ### Reviewer lens
 <!-- review: Inception I3 -->
 
-#### Per-artifact inspection entry, iteration 3 (Reviewer lens — LCO milestone review)
-
-| Artifact | Points | Pass | Fail | NotApplicable | Failing points and their findings; N/A basis |
-|---|---|---|---|---|---|
-| Development Case | 12 | 12 | 0 | 0 | none — 12 of 12 Pass |
-| Vision | 11 | 11 | 0 | 0 | none — 11 of 11 Pass (prior VIS#F1 closed) |
-| Use-Case Model | 28 | 21 | 0 | 7 | none failing; the 7 NotApplicable are the BIZ-* points — Business Modeling inactive (business-process-led = false, Development Case § Disciplines and Intensity) |
-| Supplementary Specification | 9 | 9 | 0 | 0 | none — every NFR-001..NFR-009 carried; every requirement cites its declared source id; consistency verified against Vision, UCM, SAD |
-| Risk List | 10 | 10 | 0 | 0 | none — prior RSK#F1/F2 closed; RSK-* and IARI-* all pass on the iterated register |
-| Iteration Plan | 12 | 12 | 0 | 0 | none — 12 of 12 Pass |
-| Software Architecture Document | 15 | 15 | 0 | 0 | none — 15 of 15 Pass; prior SAD#F4 closed; SAD#F5 Info stands |
-| Test Evaluation Summary | 8 | 7 | 1 | 0 | TES-UNCOVERED — TES#F3 (Minor, contained-defect): SS-01..SS-11 stated, twelve declared. Prior TES#F1/F2 closed this milestone |
-
 #### LCO exit criteria, iteration 3 (Reviewer lens read)
 
 | Exit criterion | Verdict | Basis this lens verified |
