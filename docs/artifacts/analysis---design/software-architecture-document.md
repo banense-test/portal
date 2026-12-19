@@ -346,12 +346,11 @@ end note
 ```
 
 ## Logical View
-
 ### Component diagram — layers, components and interfaces
 
 ```plantuml
 @startuml
-title Portal — candidate architecture: components, layers and interfaces (Logical view, Inception iteration 1)
+title Portal — candidate architecture: components, layers and interfaces (Logical view)
 
 skinparam componentStyle rectangle
 
@@ -381,6 +380,10 @@ package "Persistence" {
   component "COMP-011\nPortal Data Store\nPostgreSQL 18" as COMP011
 }
 
+package "Hosting boundary — internal network only (NFR-007)" {
+  component "COMP-012\nPortal Host and\nPublication Boundary" as COMP012
+}
+
 interface "Clocking" as ICLK
 interface "HRClocking" as IHRC
 interface "ClockingExport" as IEXP
@@ -391,6 +394,7 @@ interface "Authorisation" as IAUTH
 interface "AuditTrail" as IAUD
 interface "ADDirectoryRead" as IAD
 interface "PortalStore" as ISTORE
+interface "PortalEndpoint" as IEND
 
 COMP002 -up- ICLK
 COMP003 -up- IHRC
@@ -402,6 +406,7 @@ COMP008 -up- IAUTH
 COMP009 -up- IAUD
 COMP010 -up- IAD
 COMP011 -up- ISTORE
+COMP012 -up- IEND
 
 COMP001 --> ICLK
 COMP001 --> IHRC
@@ -417,7 +422,6 @@ COMP005 ..> IAUTH
 COMP006 ..> IAUTH
 COMP007 ..> IAUTH
 
-COMP002 ..> IAUD
 COMP003 ..> IAUD
 COMP005 ..> IAUD
 COMP007 ..> IAUD
@@ -439,8 +443,10 @@ note bottom of COMP010
   stand-in directory carrying empty job title and extension (R001).
 end note
 note bottom of COMP009
-  NFR-003: append-only; written in the same transaction as the audited
-  change; read directly from the database. No in-portal view.
+  NFR-003, SS-03: append-only; written in the same transaction as the
+  audited change; read directly from the database. No in-portal view.
+  Its consumers are COMP-003, COMP-005 and COMP-007 only — the
+  employee's own clocking press (COMP-002) is not an audited event.
 end note
 note bottom of COMP005
   CON-003: at most one featured item — enforced in the data store so it
@@ -449,6 +455,13 @@ end note
 note bottom of COMP011
   Four record families only: clockings, news items, the worker-category
   link (CON-007), audit records. No employee table, no sync state.
+end note
+note bottom of COMP012
+  NFR-007: the one ASP.NET Core process is published on the internal
+  estate only — its HTTPS endpoint is bound to the internal network,
+  no external endpoint and no cloud node exists. PortalEndpoint is
+  consumed by the corporate browser (Deployment view); no internal
+  component calls it.
 end note
 @enduml
 ```
@@ -465,9 +478,10 @@ end note
 | COMP-006 Directory Search | Searches AD by name, department or office, joins the category by id, applies the category filter | The shape of the LDAP read and the behaviour on empty attributes (R001, CON-006) |
 | COMP-007 Worker Category Registry | Reads, assigns and clears the two-column category link | The one person field the portal owns and its closed list (CON-005, CON-007) |
 | COMP-008 Identity and Authorisation | Resolves session identity and the two AD-group authorisation levels; enforces them per request | The authorisation model — two AD-group levels and nothing more (NFR-005) |
-| COMP-009 Audit Trail | Appends audit records for every audited action | The audit record shape and its append-only, same-transaction property (NFR-003) |
+| COMP-009 Audit Trail | Appends audit records for the events SS-03 names — news publish, edit, unpublish, worker-category change, HR clocking correction or insertion | The audit record shape and its append-only, same-transaction property (NFR-003) |
 | COMP-010 AD Directory Gateway | Reads the six AD-owned fields and group membership over LDAP | The isolation of the AD integration: placeholders in configuration, stand-in in test, read-only always (CON-006, CON-017) |
 | COMP-011 Portal Data Store | Persists the four record families and enforces their invariants | Persistence on PostgreSQL 18 with invariants held in the store, not in one code path (CON-013, CON-003, AC-005) |
+| COMP-012 Portal Host and Publication Boundary | Publishes the one application process on the internal estate with no external endpoint | Where the portal is reachable from — the internal network only, with no other serving surface (NFR-007) |
 
 ### Interfaces
 
@@ -480,16 +494,18 @@ end note
 | DirectorySearch | COMP-006 | Search by name, department or office; optional category filter; return the six AD fields plus category |
 | CategoryRegistry | COMP-007 | Read, assign or clear the category of an AD user id from the closed list |
 | Authorisation | COMP-008 | Resolve the caller's identity and the HR/employee level; refuse a non-HR caller on HR operations |
-| AuditTrail | COMP-009 | Append an audit record for an audited action; no read path is offered in the portal |
+| AuditTrail | COMP-009 | Append an audit record for an event SS-03 names; no read path is offered in the portal |
 | ADDirectoryRead | COMP-010 | Read the six AD-owned fields and group membership over LDAP; read only |
 | PortalStore | COMP-011 | Persist and query the four record families |
+| PortalEndpoint | COMP-012 | Serve the portal over HTTPS to the corporate browser, bound to the internal network only (NFR-007) |
 
 ### Dependency rules
 
 - A component depends only on the interfaces of the components it uses; no component holds a reference to another component's concrete types (the diagram shows interface dependencies only).
 - COMP-001 depends on the six application interfaces; it never reaches COMP-009, COMP-010 or COMP-011 directly.
 - COMP-010 is the only component that speaks to AD, and COMP-008 is the only component that resolves the authorisation level.
-- COMP-011 is the only component that speaks SQL; the audit write of COMP-009 and the clocking insert of COMP-002 share one transaction through it.
+- COMP-011 is the only component that speaks SQL. The audit append of COMP-009 and the change it records — including the HR correction of COMP-003 — share one transaction through it; a clocking press through COMP-002 is one insert with no audit write on its path (SS-03).
+- COMP-012 is the only publication boundary: every request enters through it and nothing outside the internal network can reach it (NFR-007).
 
 ## Process View
 
