@@ -12,11 +12,12 @@
 <!-- review: Inception I1 -->
 
 - Phase: Inception
-- Status: Draft — LCO milestone review, Inception iteration 1, cycle 1
-- Milestone Target: Lifecycle Objectives (LCO) — not achieved; the sanction question is not yet asked
+- Status: LCO milestone review, Inception iteration 1, cycle 1 — Gate A asked once and answered; verdict recorded
+- Milestone Target: Lifecycle Objectives (LCO) — not achieved: sanction REFUSED at Gate A; Inception iterates
 - Lens: Management Reviewer, Project Management discipline — Work Order 2026-12-19
-- Inspected set at this milestone: Vision, Risk List, Iteration Plan — all three recorded, none previously inspected by this lens
-- Sanction: withheld until asked — this lens asks STK-001 once, after the Review Coordinator finds the review satisfactory and the conditions in Disposition hold
+- Inspected set at this milestone: Vision, Risk List, Iteration Plan — 33/33 inspection points Pass
+- Gate A: STK-001 confirmation CONFIRMED (scope acceptance: Yes); sanction REFUSED (advance into Elaboration: No) — no reason given, none recorded
+- Disposition: Recommendation to advance — NO, under the refused sanction; basis and diagrams in Disposition
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->
