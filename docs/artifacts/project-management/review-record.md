@@ -376,20 +376,219 @@ TESf -[norank]-> TOT
 Nine findings stand: one Major (UCM#F2 — the System Analyst's trace-registration work), six Minor, two Info. Four closures and one withdrawal were recorded this gate: Development Case#F1, Use-Case Model#F1, Software Architecture Document#F1 and #F2 Resolved; Software Architecture Document#F3 Rejected. The Review Record is complete on my lens; the gate question is asked once, by the Management Reviewer, with this record.
 
 ### Management Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-**No management-lens finding was recorded this milestone.** [PLAN] management artifacts with NEW defects: none — TOTAL defects: 0. [EXIT] S3 complete: records emitted=0, LCO verdict=Conditional (Recommendation to advance).
+**Findings of this lens, LCO milestone review, iteration 2.**
 
-The four questions the exit criteria turn on, each verified where it was answered:
+Work-universe anchors: [PLAN] management artifacts with NEW defects: Vision: [dated diagram title in Product Overview], Risk List: [dangling "Development Case §9.10" scale citation], Iteration Plan: [] — TOTAL defects: 2.
 
-1. **Scope agreement** — the Vision carries the declared exclusion list verbatim under Not in scope and all 21 constraints (CON-001..CON-021); UC-001..UC-011 refine FR-001..FR-011 one-to-one and the trace tree carries every declared row; the one open question of the cycle, whether news categories are a closed list, is settled — CON-021 records the stakeholder's answer in the artifact.
-2. **Risk identification with magnitude, not concerns** — R001..R011 all carry IARI probability and impact with their magnitude read off the exposure band; every accepted risk of Significant magnitude cites the pre-granted acceptance policy of STK-001 and the class it falls in, so no acceptance rides on the Project Manager's authority alone; R011's avoid names the stage, role and phase that removes the cause. No risk mechanism needs a development organization of people; no risk was claimed retired without the artifact or result that removes it.
-3. **Feasibility** — the Iteration Assessment records the four phase objectives with criteria evidence; the one honest gap is the build state: the declared successful run stands at an earlier commit than the head of main. The Risk List carries that gap as R011 (Significant, avoid) whose remedy stage is the Integrator's first work in Elaboration, before anything rests on it; no declared requirement or constraint is touched. Declared scope was never cut or deferred — the assessment says so and the plan's allocation table shows no use case dropped.
-4. **The plan against the IARI DEVELOPMENT PROCESS** — all 16 Inception work items are stages this process runs in this phase, each owned by its role; Resources shows the roles at work only where the process runs them (Requirements Specifier and the construction-era design and test roles carry no Inception turn; no role added to recover slip); no work item is sized in a unit this system does not measure; no spend figure predates the first phase close; the two currencies are reported apart, never summed; the four human gates are bounded in R004, a risk, never a forecast.
+| Key | Artifact | Criterion | Severity | Finding | Owner, and when |
+|---|---|---|---|---|---|
+| Vision#F1 | Vision | contained-defect | Minor | The system-boundary diagram in Product Overview self-dates "(Inception iteration 1)" on an artifact whose Document Control reads "Draft — Inception iteration 2" — a line of the artifact dates itself to a superseded iteration | System Analyst, next SA turn (after the open Major) |
+| Risk List#F1 | Risk List | contained-defect | Minor | Risk Classification cites the scoring scale as "the IARI risk scale (Development Case §9.10)" — the Development Case carries no §9.10; the scale's authority is the IARI baseline's risk-magnitude scales, which the register correctly restates | Project Manager, next PM turn (after the open Major) |
 
-**Findings of other lenses are not restated here.** The SAD's two findings (SAD#F1, SAD#F2) and the two Minors on the Development Case and the Use-Case Model are the Reviewer lens's record with their own owners and criteria; the NFR-002 and NFR-007 no-trace state is owned by SAD#F2 and is not recorded again from this lens — one defect, one finding.
+[EXIT] S3 complete: records emitted=2, LCO verdict=Conditional (Approved with Changes at the lens level). Both defects are Minor: each stays inside its artifact, no role builds on the wrong part of either, no exit criterion depends on them — both artifacts stand approved by default pending their owners' routine fixes. The failing points Vision IARI-DOC and Risk List IARI-DOC carry these keys on the recorded inspections. The defect on the Vision is the same defect the Reviewer lens records as its Vision#F1 and the defect on the Risk List its Risk List#F1; one fix by the owner closes both lenses' copies.
+
+Also recorded this milestone by this lens: no new defect on the Iteration Plan — 12 of 12 points Pass. My lens's prior findings: none (iteration 1 recorded none on these three artifacts; iteration 2's ledgers at entry carried only the Reviewer lens's findings, none of which is mine to close — reconciliation state completed with 0 of 0).
+
+#### Compliance Matrix
+
+```plantuml
+@startuml
+title LCO milestone review, iteration 2 - Management Reviewer compliance matrix: artifacts x inspection points
+
+skinparam classAttributeIconSize 0
+
+class "Vision" as VIS {
+  points : 11
+  Pass : 10
+  Fail : 1
+  NotApplicable : 0
+  failing : IARI-DOC -> F1 Minor, contained-defect
+  note : dated diagram title in Product Overview
+}
+
+class "Risk List" as RSK {
+  points : 10
+  Pass : 9
+  Fail : 1
+  NotApplicable : 0
+  failing : IARI-DOC -> F1 Minor, contained-defect
+  note : scale citation names a Development Case section that does not exist
+  note : trace rows verified against the tree - all carried
+}
+
+class "Iteration Plan" as ITP {
+  points : 12
+  Pass : 12
+  Fail : 0
+  NotApplicable : 0
+  note : process-true; units, spend, risks, AC binding all pass
+}
+
+class "Totals, this lens" as TOT {
+  artifacts : 3
+  points : 33
+  Pass : 31
+  Fail : 2
+  findings : 2 Minor, both recorded by this lens
+  previous milestone : 33 of 33 Pass, 0 findings
+}
+
+VIS -[norank]-> TOT
+RSK -[norank]-> TOT
+ITP -[norank]-> TOT
+@enduml
+```
+
+#### Defect Distribution
+
+```plantuml
+@startuml
+title LCO milestone review, iteration 2 - Management Reviewer defect distribution: findings of this lens by severity x artifact
+
+skinparam classAttributeIconSize 0
+
+class "Vision" as VISf {
+  Critical : 0
+  Major : 0
+  Minor : 1
+  key : Vision#F1 this lens - contained-defect - dated diagram title
+  sameDefectOpenAlsoAs : Reviewer lens Vision#F1 - one fix closes both
+  owner : System Analyst, next SA turn
+}
+
+class "Risk List" as RSKf {
+  Critical : 0
+  Major : 0
+  Minor : 1
+  key : Risk List#F1 this lens - contained-defect - dangling section citation
+  sameDefectOpenAlsoAs : Reviewer lens Risk List#F1 - one fix closes both
+  owner : Project Manager, next PM turn
+}
+
+class "Iteration Plan" as ITPf {
+  Critical : 0
+  Major : 0
+  Minor : 0
+  verdict : 12 of 12 points Pass
+}
+
+class "This lens totals" as TOT {
+  thisMilestone : 2 Minor, 0 Major, 0 Critical
+  previousMilestone : 0 findings, 33 of 33 points Pass
+  needsRework : no - both Minors hold no milestone, artifacts approved by default
+}
+
+class "Project-wide open at this milestone, referenced not restated" as REF {
+  Major : 1 - UCM#F2, suspect edge COMP-002 to UC-001, Reviewer lens record, System Analyst to re-register
+  Minor : 6 Reviewer lens + 2 this lens
+  Info : 2
+  Critical : 0
+}
+
+VISf -[norank]-> TOT
+RSKf -[norank]-> TOT
+ITPf -[norank]-> TOT
+REF ..[norank].. TOT
+@enduml
+```
+
+#### Risk register state read by this lens
+
+```plantuml
+@startmindmap
+title Risk register state at the LCO re-review (iteration 2) - this lens's read of the Risk List
+
+* Portal risk register (R001..R012, all open, none retired)
+** Declared input
+*** R001 AD integration - P3 x I3 = 9, Significant - accepted, pre-granted (STK-001)
+*** R002 clocking adoption - P3 x I2 = 6, Moderate - accepted (PM)
+** Team-identified, iterated register
+*** R003 human validation of real Keycloak/AD (CON-017) - Significant - accepted, pre-granted
+*** R004 human gate queue - Significant - accepted, pre-granted - ceiling 14 days
+*** R005 credential leak - Moderate - accepted (PM)
+*** R006 retry script vs NFR-001 thresholds - Moderate - accepted, pre-granted
+*** R007 rising spend without milestone - Significant - accepted, pre-granted
+*** R008 duplicate clocking day - Moderate - accepted (PM)
+*** R009 pinned versions vs registry - Moderate - accepted (PM)
+*** R010 ACs close on humans, not CI - Significant - accepted, pre-granted
+*** R011 build state stale vs head of main - RE-SCORED UPWARD (Moderate to Significant, P4 x I3 = 12)
+**** avoid, stage named: Integrator, Architecture Build, Elaboration E-1
+**** watch item - an honest upward re-score is working scoring, not failed retirement
+*** R012 stakeholder withholds sanction (materialised at the I-1 gate) - Moderate - accepted, pre-granted
+** Evidence quality this lens verified
+*** every Significant acceptance cites the pre-granted policy and its class - no self-grant
+*** no risk retired without the artifact or observation that removes its cause
+*** R011 is the only magnitude that moved in I-2, and it moved on an SCM observation
+@endmindmap
+```
+
+#### Gate progression
+
+```plantuml
+@startuml
+title LCO gate progression, iteration 2 - where the review stands and what each next step requires
+
+[*] --> S_INSP : LCO re-review opens on the corrected baseline
+
+state "Inspections recorded by the executing lenses" as S_INSP
+S_INSP : Reviewer lens - complete, 8 of 8 artifacts recorded
+S_INSP : Management Reviewer - complete, Vision, Risk List, Iteration Plan - 33 of 33 points
+S_INSP : Business Reviewer - nothing to inspect, Business Modeling inactive
+
+S_INSP --> CRIT2 : all work-order artifacts carry this milestone's inspection
+
+state "LCO exit criteria assessed by this lens" as CRIT2 {
+  [*] --> ScopeAgreement
+  ScopeAgreement : Vision boundary verbatim; CON-001..CON-021 carried; UC-001..UC-011 trace 1:1 to FR-001..FR-011; CON-021 settled; scope confirmed by the stakeholder at Gate A iteration 1
+  [*] --> RiskIdentification
+  RiskIdentification : R001..R012 scored on the IARI scale with magnitude bands; acceptances cite the STK-001 pre-grant; R011 avoid names its stage
+  [*] --> Feasibility
+  Feasibility : corrected candidate architecture inside pinned versions; build gap carried as R011 with the Elaboration E-1 remedy; roadmap carries I-2; no scope cut
+  [*] --> PlanProcessTrue
+  PlanProcessTrue : 12 of 12 plan points Pass - stages, roles, units, spend, AC binding all process-true
+}
+
+CRIT2 --> MOD : criteria assessed, lens block written
+
+state "Review Coordinator moderation" as MOD {
+  MOD : raises concerns on verdicts; answers owed by the questioned lens
+  MOD : one open Major stands - UCM#F2, suspect edge COMP-002 to UC-001, System Analyst to re-register
+}
+
+MOD --> GATE : [moderation satisfactory and no unresolved Critical]
+MOD --> ITER2 : [concerns unresolved after two calls]
+
+state "Gate A - sanction ask, held by this lens" as GATE {
+  GATE : asked once, after a satisfactory review, by the Management Reviewer
+  GATE : NOT asked in iteration 2 yet - this turn makes no ask
+}
+
+GATE --> ADVANCE : [stakeholder confirms and sanctions]
+GATE --> HOLD : [stakeholder withholds]
+
+state "Advance to Elaboration" as ADVANCE
+ADVANCE : condition carried - the open Major UCM#F2 is cleared and re-verified first
+
+state "Hold - Inception iterates, gate re-asked next review" as HOLD
+
+state "Phase iterates without asking the stakeholder" as ITER2
+
+HOLD --> [*]
+ITER2 --> [*]
+ADVANCE --> [*]
+
+note bottom of GATE
+  Lens disposition at this milestone: Approved with Changes -
+  no Critical and no Major of this lens on the planning
+  artifacts; recommendation on advancing: Conditional Go -
+  proceed once the open Major is cleared and re-verified.
+end note
+@enduml
+```
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->
