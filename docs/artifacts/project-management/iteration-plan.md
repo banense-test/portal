@@ -302,6 +302,8 @@ Elaboration iteration 1 — built now because its dependencies are resolved by t
 | 21 | Baseline Identification Scheme | Configuration Manager | Configuration & Change Management — Medium | `docs/BRANCHING_STRATEGY.md` |
 | 22 | Change Control | Change Control Manager | Configuration & Change Management — Medium | Change Request ledger, once a change request exists |
 
+**Two standing adjustments carried in from the Inception assessments.** (a) Work item 14 re-runs the project build at the then-head of `main` before any component or architecture build rests on it — R011's avoid stage, at Moderate as the register now reads. (b) Work item 16 evolves the Test Evaluation Summary from the Inception mission rather than creating it, its mission and testability basis preserved and its Test Summary section recording the first executed results.
+
 **The one question Elaboration 1 must answer.** Whether the architecture baselined on UC-001, UC-007 and UC-009 holds the three things the register is scored against: the clocking page's page-level script inside Razor Pages without an SPA (R006, AC-005, NFR-001), the read-only LDAP read with empty AD attributes (R001, CON-006), and the CSV export contract (FR-009, CON-009). Its exit criteria are written when it becomes the current plan — this plan is not fine-grained beyond one iteration.
 
 ```plantuml
@@ -369,7 +371,8 @@ legend right
   (.NET 10, PostgreSQL 18 major pinned) against the registry (R009).
   The Architectural Proof-of-Concept, the Deployment Model and the
   User-Interface Prototype are OPTIONAL artifacts whose triggers did not fire
-  (Development Case, Optional Artifact Triggers).
+  (Development Case, Optional Artifact Triggers): no PoC candidate exists and
+  no standalone Deployment Model is written — topology is a section of the SAD.
   Business Modeling is inactive; Capsule Designer: real-time-system = false.
 endlegend
 @enduml
