@@ -319,18 +319,6 @@ TESf -[norank]-> TOT
 @enduml
 ```
 
-#### Moderation round 2 — the Review Coordinator's two concerns on this lens's inspection, iteration 3 (Reviewer lens — LCO milestone review)
-
-Both concerns stand on one mismatch — two examined artifacts restating a build observation their owning artifact supersedes. Both were examined from the artifacts and a live SCM read this round, never from memory; both answered as **upheld**, each with the finding recorded for it and the inspection of its artifact re-recorded. The review is now satisfactory for this lens — round 2 of at most 2.
-
-| Concern | Artifact | Point questioned | What the concern showed, and the verification behind the answer | Answer | Finding recorded | Point re-verdicted |
-|---|---|---|---|---|
-| 1 | Iteration Plan | IARI-COPY (my round-1 Pass) | Work items 5 and 8 and the I-3 critical-chain legend restate "latest main run 50524225789 at ab57b…" | UPHELD | Iteration Plan#F1 (this lens's record of the defect the MR lens carries under the same key; Minor, contained-defect) | Fail, naming Iteration Plan#F1 |
-| 1 | Test Evaluation Summary | IARI-SCM (my round-1 Pass with evidence) | The Test Summary's per-iteration read names run 50524225789 at ab5379b, completed 18:34:53Z; the SCM shows run 50531663753 at 47818c55, success, completed 19:47:26Z — already complete when this artifact's read was recorded | UPHELD | Test Evaluation Summary#F4 (Minor, contained-defect) | Fail, naming TES#F4 |
-| 2 | — | — | — | — | — | — |
-
-The round-1 table had an empty "answer" slot for the Test Evaluation Summary row — the concern arrived after the Findings block was written — and the Iteration Plan row pointed at the Management Reviewer lens's record instead of this lens's own. This entry replaces those two rows with this lens's own keys (ITP#F1 of this lens, TES#F4) and fills the answer slots: both UPHELD, each with its key.
-
 #### Moderation round 2 — the Review Coordinator's two concerns on this lens's inspection, anti-iteration 3 (Reviewer lens — LCO milestone review)
 
 Both concerns stand on one mismatch — two examined artifacts restating a build observation their owning artifact supersedes. Both were examined from the artifacts and a live SCM read this round, never from memory; both answered as **upheld**, each with the finding recorded for it and the inspection of its artifact re-recorded. The review is now satisfactory for this lens — round 2 of at most 2.
