@@ -183,16 +183,5 @@ Every risk below is accepted; each carries a mitigation action and a contingency
 | R010 | Test Manager | Each acceptance criterion is bound to the iteration whose exit criteria name it and to the evidence that closes it (Iteration Plan, Evaluation Criteria); the AC-005 outage path is exercised at the 5-minute boundary against the stand-in; human validation is recorded as queue time, not as agent work | A human validation round that does not complete inside the phase does not let the phase close early; the remedy is another iteration | Accepted — pre-granted, STK-001 |
 
 ## Traceability
+| R004 | — | DependsOn | BG-003, AC-004 |
 
-| Element | Traces From | Link Type | Traces To |
-|---|---|---|---|
-| R001 | — | DependsOn | CON-006, CON-017, FR-007, UC-007 |
-| R002 | — | DependsOn | BG-003, AC-004, FR-001, UC-001 |
-| R003 | — | DependsOn | CON-017, NFR-004, UC-007 |
-| R004 | — | DependsOn | — |
-| R005 | — | DependsOn | CON-015, CON-017 |
-| R006 | — | DependsOn | AC-005, NFR-001, CON-012, UC-001 |
-| R007 | — | DependsOn | CON-016 |
-| R008 | — | DependsOn | AC-005, CON-001, UC-001 |
-| R009 | — | DependsOn | CON-011, CON-013, NFR-006 |
-| R010 | — | DependsOn | AC-001, AC-002, AC-003, AC-004, AC-005 |
