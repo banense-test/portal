@@ -602,79 +602,36 @@ end note
 ```
 
 ### Review Coordinator lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-**Consolidated finding ledger of this milestone** — copied verbatim from the artifacts' finding records (`read_artifact_findings`, resolutions null); a finding is the lens's record, not mine; I count and track it.
+#### Findings — consolidated ledger of the LCO milestone review, iteration 2 (moderation round 1)
 
-| Artifact | Key | Severity | Criterion | Finding verbatim | Lens that recorded it | Owner to correct | Deadline |
-|---|---|---|---|---|---|---|---|
-| Software Architecture Document | F1 | Major | `consumed-defect` | The UC-001 sequence diagram shows every ordinary clocking press appending an audit record with 'who, when, previous value, reason', and the Process View states the clocking transaction as 'clocking + its audit row'. This contradicts NFR-003 and SS-03: the audited events are publish, edit, unpublish, worker-category change, and clocking correction or insertion by HR — the employee's own press is not one, and only corrections keep a previous value and a reason. The Designer realizes UC-001 from this sequence and would build an audit write onto the 1-second clocking path. | Reviewer | Software Architect | Before any role consumes the SAD again |
-| Software Architecture Document | F2 | Major | `trace-gap` | Two declared requirements are untraced: NFR-002 (extended-hours availability) and NFR-007 (internal-network-only access). The SAD's own Architectural Goals table names the architectural response for each — COMP-011 for NFR-002 (one application process backed by the one PostgreSQL instance on the estate) and the deployment topology for NFR-007 — but neither appears in the document's Traceability table, so the trace tree carries both as NO TRACE. A requirement nothing derives from is silent at every later realization check. | Reviewer | Software Architect | Before any role consumes the SAD again |
-| Development Case | F1 | Minor | `contained-defect` | The same PlantUML diagram ("Portal — optional artifact triggers and discipline activation") is embedded twice verbatim: once under "Disciplines and Intensity" and once under "Optional Artifact Triggers". One fact stated in two places; a future trigger re-evaluation edited in only one copy would leave the artifact self-contradictory. | Reviewer | Process Engineer | Next Process Engineer turn (after Major) |
-| Use-Case Model | F1 | Minor | `contained-defect` | The UC-001 activity diagram does not show alternative A1 (employee already has a complete pair today — button reflects the completed day, a new press is refused). The text of A1 and the diagram disagree: UCM-DIAGRAM requires the diagram to show the same alternatives and exceptions as the text. | Reviewer | System Analyst | Next System Analyst turn (after Major) |
+**Ledger reads.** All ten artifacts' finding ledgers read in one pass (`read_artifact_findings` per artifact): Development Case, Vision, Use-Case Model, Supplementary Specification (empty), Risk List, Iteration Plan (empty), Software Architecture Document, Test Evaluation Summary, Iteration Assessment (empty), Review Record (empty). A finding is open unless its record carries a resolution object; a resolution is the recording lens's act, verified by me, never performed by me.
 
-**Round-1 counts line of this review:** [FINDINGS] read=Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Iteration Assessment, Review Record, unread=none, open Critical=0, open Major=2; open Minor=2 (Development Case#F1, Use-Case Model#F1). **No open Critical exists — nothing to list as CONFIRMED**; the milestone's holding findings are the two Majors above, which hold the gate while open. Management Reviewer findings: none on its three inspected artifacts. Business Reviewer findings: none (nothing to inspect).
+**Copied from the ledgers, verbatim.**
 
-**Findings' premise verified at the source this round:** the trace-tree projection (66 Business roots, 190 nodes) shows NFR-002 and NFR-007 as its only two «NO TRACE» entries — the gap `Software Architecture Document#F2` records is real in the tree, not only in the document's table.
+| Artifact | Key | Lens | Severity | Criterion | Finding verbatim (abridged where marked) | Owner to correct | Resolution in ledger |
+|---|---|---|---|---|---|---| from the ledger |
+| Software Architecture Document | F1 | Reviewer | Major | consumed-defect | The UC-001 sequence diagram shows every ordinary clocking press appending an audit record… the employee's own press is not [an audited event], and only corrections keep a previous value and a reason. | Software Architect | Resolved, verified in the artifact: the sequence carries "No audit row is written on this path. SS-03 is the audited-event authority…" and the Process View states "clocking press: one insert, no audit row" |
+| Software Architecture Document | F2 | Reviewer | Major | trace-gap | Two declared requirements are untraced: NFR-002… and NFR-007… neither appears in the document's Traceability table, so the trace tree carries both as NO TRACE. | Software Architect | Resolved, verified in the artifact and the trace tree: "COMP-011 \| NFR-002 \| Derives" and "COMP-012 \| NFR-007 \| Derives" registered; the tree carries both edges, neither requirement NO TRACE |
+| Software Architecture Document | F3 | Reviewer | Major | trace-gap | NFR-006… is the one declared requirement with neither a Realizes nor a Derives edge — the trace tree marks it «LEAF»… | Reviewer itself | Rejected (withdrawn) — NFR-006's single registered edge is R009's DependsOn, and a declared input only a risk points at is a leaf by nature, which the leaf rule does not judge; the substance carried as SAD#F5 (Info) |
+| Software Architecture Document | F4 | Reviewer | Minor | contained-defect | Three additional diagrams date themselves to a superseded iteration… the UC-007 sequence title, the UC-009 sequence title and the Data view title — each carrying "(Inception iteration 1)". | Software Architect | — open — |
+| Software Architecture Document | F5 | Reviewer | Info | observation | The Architectural Goals table asserts NFR-006's architectural response as COMP-001… no Derives row carries it… the observation is for the Elaboration baseline. | — | — (Info: no action required) |
+| Development Case | F1 | Reviewer | Minor | contained-defect | The same PlantUML diagram ("Portal — optional artifact triggers and discipline activation") is embedded twice verbatim… | Process Engineer | Resolved, verified: one copy under Optional Artifact Triggers; "Disciplines and Intensity" references it — "drawn once, in the diagram of § Optional Artifact Triggers" |
+| Use-Case Model | F1 | Reviewer | Minor | contained-defect | The UC-001 activity diagram does not show alternative A1… | System Analyst | Resolved, verified: the diagram carries the branch "Has a complete pair for today? (yes — A1)" refusing a new press under CON-001, matching the A1 text |
+| Use-Case Model | F2 | Reviewer | Major | trace-gap | The Realizes edge COMP-002 → UC-001 stands «SUSPECT → System Analyst» in the trace tree… UC-001 changed this iteration and the System Analyst, steward of the trace, has not reviewed the edge since the change. | System Analyst | **OPEN — the milestone's one open Major** |
+| Use-Case Model | F3 | Reviewer | Minor | contained-defect | The use-case diagram title reads "Portal — Use-Case Model, Inception iteration 1 (system boundary, actors, use cases)" although the document is at "Draft — Inception iteration 2"… | System Analyst | — open — |
+| Vision | F1 (Reviewer lens) | Reviewer | Minor | contained-defect | The system-boundary diagram title reads "Portal — system boundary, actors and use cases (Initeration 1)"... let the finding text stand as the ledger carries it: a superseded dating line. | System Analyst | — open — |
+| Vision | F1 (Management lens) | Management Reviewer | Minor | same defect, the ledger's same defect | …confirmed by this lens's inspection — one fix by the owner closes both lenses' copies. | System Analyst | — open — |
+| Risk List | F1 (Reviewer lens) | Reviewer | Minor | contained-defect | The Risk Classification section cites the scoring scale as "the IARI risk scale (Development Case §9.10)", but the Development Case carries no §9.10… | Project Manager | — open — |
+| Risk List | F1 (lens) | Management Reviewer | Minor | same defect across lenses | …the dangling pointer is the citation defect carried on the IARI-DOC point as Risk-list#F1 of this lens. | Project Manager | — open — |
+| Test Evaluation Summary | F1 | Reviewer | Minor | contained-defec | The observation surface is stale for this milestone: Document Control names Inception iteration 1… the build observation names run 50516470407 at 77 typos... the SCM now shows the declared build of record as run 50516901981 at 0c1a5bab and the latest main-branch run as 50524225789 at ab5379b, success. | Test Manager | — open — |
+| Test Evaluation Summary | F2 | Reviewer | Minor | contained-defect | The Test Scope section enumerates "the eleven components COMP-001..COMP-011"… but the SAD declares twelve (COMP-012 derives from NF-007 is not). | Test Manager | — open — |
+| Risk List | F2 | Reviewer | Info | observation | A newer main-branch run 50524225789 at ab5379b (success, completed 18:34:53Z) was observed at review time; R011's avoid stage stands as registered. |
+| Software Architecture Document | F5... | — | — | — | (already indexed above as SAD#F5) | — | — |
 
-**Reviewers' inspection compliance, as recorded** (points × verdicts per lens per artifact — no lens inspection unanswered):
-
-```plantuml
-@startuml
-title LCO review, round-1 moderation — inspection compliance: artifacts x inspection-list points
-
-skinparam classAttributeIconSize 0
-
-class "Development Case" as DC {
-  Reviewer : 12 Pass / 0 Fail / 0 N/A
-  holds : yes — 1 Minor stands (DC#F1)
-}
-class "Vision" as VIS {
-  Reviewer : 11 Pass / 0 Fail / 0 N/A
-  ManagementReviewer : 11 Pass / 0 Fail / 0 N/A
-  holds : yes
-}
-class "Use-Case Model" as UCM {
-  Reviewer : 18 Pass / 1 Fail / 9 N/A
-  holds : yes — Fail UCM-DIAGRAM carries UCM#F1
-}
-class "Supplementary Specification" as SSS {
-  Reviewer : 8 Pass / 0 Fail / 1 N/A
-  N : SSP-VERIFIABLE — phase-gated to Elaboration
-  holds : yes
-}
-class "Risk List" as RSK {
-  Reviewer : 10 Pass / 0 Fail / 0 N/A
-  ManagementReviewer : 10 Pass / 0 Fail / 0 N/A
-  holds : yes
-}
-class "Iteration Plan" as ITP {
-  Reviewer : 12 Pass / 0 Fail / 0 N/A
-  ManagementReviewer : 12 Pass / 0 Fail / 0 N/A
-  holds : yes
-}
-class "Software Architecture Document" as SAD {
-  Reviewer : 12 Pass / 2 Fail / 1 N/A
-  N : SAD-PROCESS — phase-gated to Elaboration
-  holds : yes — Fail IARI-COPY carries SAD#F1,
-  Fail IARI-TRACE carries SAD#F2
-}
-class "Test Evaluation Summary" as TES {
-  Reviewer : 8 Pass / 0 Fail / 0 N/A
-  holds : yes
-}
-
-note bottom of SAD
-  The two Major findings hold the gate:
-  rework before any role consumes the SAD again;
-  the milestone is not sanctioned while open.
-end note
-@enduml
-```
-
-**Two consolidation notes for the lenses' next pass** (narrative corrections, not point verdicts — they defeat no verdict and raise no concern):
-1. The Reviewer lens's Disposition line "105 inspection points answered (94 Pass, 3 Fail, 10 NotApplicable)" states the total correctly but the split incorrectly: the recorded inspections of its eight artifacts total 105 points = 91 Pass (12+11+18+8+10+12+12+8) + 3 Fail (1 UCM, 2 SAD) + 11 NotApplicable (9 UCM, 1 SS, 1 SAD). The per-artifact tables and the recorded inspections are the count of truth; the narrative line is corrected to them.
-2. The Reviewer lens's Test Evaluation Summary evidence observed the SCM build state at review time — run 50516901981 on commit `0c1a5bab` green at the head of `main`. That observation supersedes risk R011's stale-green premise materially without contradicting anything the Test Evaluation Summary claims; the registered avoid stage (the Integrator re-runs the build at the head of `main` as the first work of Elaboration) stands regardless and is unchanged.
+**Counts line of this round** — copied from this moderation's ledger reads, authoritative:
+`[FINDINGS] read=Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Findings section of the Review Record
 
 ## Resolutions and Actions
 ### Reviewer lens
