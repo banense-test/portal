@@ -1,6 +1,6 @@
 ## Document Control
 - Phase: Inception
-- Status: Draft — Inception iteration 1 record closed; iteration 2 in progress
+- Status: Draft — Inception iteration 2 record, written before the milestone review reads it
 - Milestone Target: Lifecycle Objectives (LCO)
 ## Iteration Objectives Reached
 **Inception iteration 1 — the four phase objectives this iteration was planned against.** Judged against the exit criteria of the Iteration Plan (EC-1..EC-11) and the Test Evaluation Summary; the evidence for each is the artifact or test result named beside it.
