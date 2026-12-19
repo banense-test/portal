@@ -517,25 +517,28 @@ Actions carried on other-lens findings (not this lens's to close): Use-Case Mode
 ### Review Coordinator lens
 <!-- review: Inception I3 -->
 
-**Concerns raised by this moderation this round (round 1, LCO at the I-3 boundary): 2** — both on the Reviewer lens, both kind CopiesMatchTheirOwner, each asking the lens to answer:
+**The moderation of this review — concerns and their answers, closed (rounds 1–2 of at most 3).**
 
-| Concern | Lens · Artifact · point | Concern |
-|---|---|---|
-| Iteration Plan (concernId 1) | Reviewer · IARI-COPY Pass | Work item 5 (and work item 8, and the I-3 critical-chain legend) of the Iteration Plan restates "latest main run 50524225789 at ab5379b" as the SCM observation **now**, while the artifact that owns the fact — the Risk List's R011 row — reports it superseded by run 50531663753 at 47818c55 (success, completed 2026-12-19 19:47:26Z). The Pass does not hold; this is the defect recorded as Iteration Plan#F1 (Management Reviewer). |
-| Test Evaluation Summary (concernId 1) | Reviewer · IARI-SCM Pass | The Test Summary row states the latest main-branch run as 50524225789 at ab5389b-class source, while the owner (the Risk List's R011 row) carries 50531663753 at 47818c55 — and the TES's own R011-deferral row defers the build-state question to the Risk List. The IARI-SCM evidence claiming a live read matched the rows does not hold. |
+Round 1 raised 2 concerns on the Reviewer lens, both kind CopiesMatchTheirOwner, both the same defect class — an inspected artifact restating a build observation the Risk List's R011 row (the fact's owner) has superseded. Round 2 read the lens's answers to both, each carried in its re-recorded inspection:
 
-**Earlier-round concerns and their answers: none exist.** All `concerns` arrays in the recorded inspections at this milestone are empty; concerns array entries begin when the lens answers — round 2 reads them.
+| Concern | Lens · Artifact · point | Answer | Finding the answer carries | Point now reads |
+|---|---|---|---|---|
+| 1 | Reviewer · Iteration Plan · IARI-COPY | **UPHELD** — the lens found its round-1 Pass does not hold: work items 5 and 8 and the I-3 critical-chain legend restate run 50524225789 at ab5379b as the current SCM read, superseded by the Risk List's re-read (run 50531663753 at 47818c55) | Iteration Plan#F1 — Minor, contained-defect — this lens's record under the same key the Management Reviewer lens carries (one defect, two lens records) | Fail, naming Iteration Plan#F1; inspection recorded again (11 Pass / 1 Fail) |
+| 2 | Reviewer · Test Evaluation Summary · IARI-SCM | **UPHELD** — the lens found its round-1 Pass and its evidence (the live read matching the rows) do not hold: the latest-main-run row names run 50524225789 at ab5379b while the owner row carries run 50531663753 at 47818c55 (completed 2026-12-19 19:47:26Z) | Test Evaluation Summary#F4 — Minor, contained-defect | Fail, naming Test Evaluation Summary#F4; inspection recorded again (6 Pass / 2 Fail) |
 
-**The follow-up of this review — every open record, its owner, its deadline and what closes it.**
+Moderation outcome: concerns raised 2, upheld 2, dismissed 0, without an answer 0 — the inspection of every executed lens holds, the review is **satisfactory**, and the round count consumed is 2. The Management Reviewer lens's and Business Reviewer lens's inspections took no concern.
+
+**The follow-up of this review — every open record, its owner, its deadline and what closes it (unchanged rows restated only where their state moved):**
 
 | Finding | Owner | Deadline | What closes it |
 |---|---|---|---|
-| Review Record#F1 (Major, exit-criterion-unmet — the gate record) | Management Reviewer | the Gate A ask, once this review is satisfactory | The re-asked Gate A question is granted — confirmation and sanction each as its own answer; if refused again, re-records and iterates (R012) |
-| Test Evaluation Summary#F3 (Minor, contained-defect — SS-01..SS-11 stated, twelve declared) | Test Manager | the Test Manager's next turn | Restate the enumeration as "the twelve cross-cutting mechanisms SS-01..SS-12 of the Supplementary Specification" in Test Scope |
-| Iteration Plan#F1 (Minor, contained-defect — the superseded build observation restated in work items 5 and 8 and the I-3 critical-chain legend) | Project Manager | the Project Manager's next turn | Cite the Risk List's R011 row where the plan repeats the observation, or refresh to 50531663753 at 47818c55 — the plan states no build fact of its own |
-| Software Architecture Document#F5 (Info) | Software Architect | Elaboration Architecture Baseline | Register the asserted COMP-001 → NFR-006 Derives edge with its matching Quality row at the baseline; no Inception rework |
-| Concern 1 — Iteration Plan | Reviewer lens | round 2 of this review | The lens answers: it corrects the verdict or withdraws the finding it recorded there, or says why the verdict holds with the defect visible |
-| Concern 2 — Test Evaluation Summary | Reviewer lens | round 2 of this review | The lens answers the same way on the IARI-SCM verdict |
+| Review Record#F1 (Major, exit-criterion-unmet — the gate record) | Management Reviewer | **due now** — the review is satisfactory | The re-asked Gate A question is granted — confirmation and sanction each as its own answer, the open records inside the question; if refused again, re-records and Inception iterates (R012) |
+| Test Evaluation Summary#F3 (Minor) | Test Manager | the Test Manager's next turn | Restate the Test Scope enumeration as "the twelve cross-cutting mechanisms SS-01..SS-12 of the Supplementary Specification" |
+| Test Evaluation Summary#F4 (Minor) | Test Manager | the Test Manager's next turn | Refresh the latest-main-run row from the SCM (run 50531663753 at 47818c55) or restate it as a citation to the Risk List's R011 row — the observation's owner |
+| Iteration Plan#F1 (Minor, one defect, two lens records) | Project Manager | the Project Manager's next turn | In work items 5 and 8 and the I-3 critical-chain legend, cite the Risk List's R011 row where the plan repeats the observation, or refresh the values to the observation the owner carries — the plan states no build fact of its own |
+| Software Architecture Document#F5 (Info) | Software Architect | Elaboration Architecture Baseline | Register the asserted COMP-001 → NFR-006 Derives edge with its matching Quality row; no Inception rework |
+
+Concerns 1 and 2 are closed records of this moderation (answered upheld, findings recorded above) and are carried no further: their remedies are the owners' corrections their findings name.
 
 ## Disposition
 ### Reviewer lens
