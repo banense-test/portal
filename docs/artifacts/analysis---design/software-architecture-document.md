@@ -624,10 +624,9 @@ end note
 
 NFR-007 is realized here at topology level and carried at component level by COMP-012: the portal has exactly one publication surface, bound to the internal corporate network, with no external endpoint and no internet node in the topology. No other node or path reaches the portal.
 ## Implementation View
-
 ```plantuml
 @startuml
-title Portal — Implementation view: static source organisation (Inception iteration 1)
+title Portal — Implementation view: static source organisation
 
 skinparam componentStyle rectangle
 
@@ -643,6 +642,7 @@ package "src/" {
     component "Clocking" as A_CLK
     component "News" as A_NEWS
     component "Directory" as A_DIR
+    component "HRClocking" as A_HR
     component "Reconciliation? no sync (CON-007)" as A_NONE
   }
   package "Portal.Domain" {
@@ -652,7 +652,7 @@ package "src/" {
     component "LdapDirectoryAdapter\n(CON-006, CON-017)" as INF_LDAP
     component "OidcAuthentication\n(NFR-004)" as INF_OIDC
     component "NpgsqlPersistence\n(CON-013)" as INF_DB
-    component "AuditWriter\n(NFR-003)" as INF_AUD
+    component "AuditWriter\n(NFR-003, SS-03)" as INF_AUD
   }
 }
 
@@ -665,15 +665,19 @@ package "tests/" {
 P_CLK --> A_CLK
 P_NEWS --> A_NEWS
 P_DIR --> A_DIR
-P_HR --> A_CLK
+P_HR --> A_HR
 P_JS ..> P_CLK : embedded on the page
 A_CLK --> DOM
 A_NEWS --> DOM
 A_DIR --> DOM
+A_HR --> DOM
 DOM --> INF_DB
 A_DIR --> INF_LDAP
 A_CLK --> INF_OIDC
-INF_DB --> INF_AUD
+A_NEWS --> INF_AUD
+A_DIR --> INF_AUD
+A_HR --> INF_AUD
+INF_AUD --> INF_DB
 T_INT ..> INF_LDAP
 T_INT ..> INF_DB
 T_ACC ..> P_CLK
@@ -683,6 +687,12 @@ note bottom of INF_LDAP
   LDAP host, bind account, base DN (CON-017). Infrastructure writes
   the real values at deployment.
 end note
+note bottom of INF_AUD
+  SS-03 is the audited-event authority: AuditWriter is called only by
+  news publish/edit/unpublish, worker-category change and HR clocking
+  correction or insertion. The ordinary clocking press — Pages/Clocking
+  to Clocking, UC-001 — does not go through AuditWriter.
+end note
 note bottom of T_INT
   Every adapter is exercised against the team's stand-ins, never the
   real Keycloak or AD (CON-017). CI builds and tests only; it never
@@ -691,8 +701,7 @@ end note
 @enduml
 ```
 
-The static organisation mirrors the Logical view: one web area, one API area, one domain area, one infrastructure area, and a test area that exercises every adapter against the CON-017 stand-ins. `Reconciliation` is drawn absent on purpose — there is no sync job and no conflict to resolve (CON-007). The build environment the Integrator stands up owns the concrete project file layout; this is its candidate shape.
-
+The static organisation mirrors the Logical view: one web area, one API area, one domain area, one infrastructure area, and a test area that exercises every adapter against the CON-017 stand-ins. `Reconciliation` is drawn absent on purpose — there is no sync job and no conflict to resolve (CON-007). `AuditWriter` is an infrastructure dependency of the news, directory-category and HR-clocking areas only (SS-03): the ordinary clocking press reaches persistence through the domain rules without passing through it. The build environment the Integrator stands up owns the concrete project file layout; this is its candidate shape.
 ## Data View
 
 The Data Model optional artifact is not produced — its trigger has not fired; the record families are sketched here and refined in the Design Model.
