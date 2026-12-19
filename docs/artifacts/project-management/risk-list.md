@@ -3,7 +3,7 @@
 - Status: Draft — Inception iteration 2
 - Milestone Target: Lifecycle Objectives (LCO)
 ## Risk Classification
-Every risk is scored on the IARI risk scale (Development Case §9.10). This register defines no scale of its own. Magnitude is the band its exposure (probability × impact) falls in — read off, never chosen.
+Every risk is scored on the risk-magnitude scale of the IARI baseline — probability 1–5 and impact 1–5, with the magnitude being the band the exposure (probability × impact) falls in. This register defines no scale of its own; it restates the baseline's scale for readability only. Magnitude is read off the exposure, never chosen.
 
 | Probability | Level | Means |
 |---|---|---|
@@ -33,11 +33,9 @@ Every risk is scored on the IARI risk scale (Development Case §9.10). This regi
 
 **Risks needing a development organization.** None. Every mechanism named below has an actor inside this project's declared constraints — the team working against the stand-ins of CON-017, the hosted CI, the human gates, or the declared data quality. No risk was retired as not applicable.
 
-**Risks retired by an artifact, a test result or an observation.** None. Every risk of the register stands open. R011 is re-scored upward on the observation the SCM makes at this close: the head of `main` is commit 33b0ec20, whose run 50524126436 ended cancelled, while the declared build of record is run 50516901981 on the earlier commit 0c1a5bab — the gap its row names sits at the head of the branch now, and no artifact removes its cause. R001's empty-attribute path is carried by the stand-in directory the Supplementary Specification declares, not yet built; R009's version policy is anchored in the Software Architecture Document's technology baseline, not yet resolved against the registry. R006 and R008 stay open at their scoring: the corrected UC-001 sequence keeps the idempotency key on the store and writes no audit row on the ordinary press, which is the design those two mitigations rely on and removes neither cause.
+**Risks retired by an artifact, a test result or an observation.** None. Every risk of the register stands open. R011 is re-read against the build state the SCM reports now: the latest observed main-branch run is 50524225789 at commit ab5379b, success (completed 2026-12-19 18:34:53Z), while the declared build of record is run 50516901981 at commit 0c1a5bab — the gap the row names is narrower than at the last close and its cause is not removed, so the row stands at Significant on a lowered probability, its avoid stage unchanged: the Integrator's Architecture Build in Elaboration E-1 re-establishes a successful run of the project build at the then-head before any component build rests on it. R012's mechanism materialised at the LCO re-review — the stakeholder withheld the sanction with one Major finding open (Use-Case Model#F2) — and R012 is re-scored upward on that answer; the remedy the policy names, another iteration of the phase, is the iteration this plan carries. R001's empty-attribute path is carried by the stand-in directory the Supplementary Specification declares, not yet built; R009's version policy is anchored in the Software Architecture Document's technology baseline, not yet resolved against the registry. R006 and R008 stay open at their scoring: the corrected UC-001 sequence keeps the idempotency key on the store and writes no audit row on the ordinary press, which is the design those two mitigations rely on and removes neither cause.
 
-**Risks raised this iteration.** None. R012, raised when the gate closed Inception iteration 1, stands open at its recorded scoring — its mechanism, the stakeholder's answer at a milestone gate, is unchanged; the findings that refusal turned on are corrected in the artifacts and the question is asked again, once, at the close of this iteration.
-
-**Scale of the register.** Both declared risks (R001, R002) are scored below, together with ten team-identified risks (R003–R012), raised in the order they were identified.
+**Risks raised this iteration.** None. Twelve risks stand in the series R001–R012: both declared inputs and ten team-identified risks raised in the order they were identified.
 
 ```plantuml
 @startuml
@@ -92,7 +90,8 @@ RISK --> M : exposure = P x I\nband read off
 RISK --> T : DependsOn (Traces To)
 
 note right of RISK
-  Scale is the IARI baseline (Development Case §9.10).
+  Scale is the risk-magnitude scale of the IARI baseline
+  (probability 1-5 x impact 1-5; magnitude is the band of the product).
   This register defines none of its own.
   A declared risk with no stated probability or impact
   is unscored until the Project Manager scores it.
@@ -118,7 +117,7 @@ if (does its mechanism need a development organization —
 staffing, skills, morale, friction between people?) then (yes)
   :RETIRE as not applicable — record the reason;
 else (no — every mechanism has an actor in this project)
-  :score probability 1..5 and impact 1..5 on the IARI scale;
+  :score probability 1..5 and impact 1..5 on the IARI baseline's scale;
   :magnitude = the band of the product — never chosen;
 
   if (strategy is avoid?) then (yes)
