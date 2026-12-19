@@ -217,7 +217,27 @@ Inspection recorded: 12 Pass, 2 Fail (IARI-COPY, IARI-TRACE on findings F1 and F
 Inspection recorded: 8/8 points Pass. Repository facts verified against the SCM tools at review time: no issue in any state; the Integrator's declared build (run 50516470407, commit 7737fb2f) is success, and the latest run at the head of main (run 50516901981, commit 0c1a5bab) is also success — the R011 stale-green premise is materially superseded without contradicting anything the summary claims. The summary claims no result for behaviour that does not exist and binds every declared item to an evidence source.
 
 ## Resolutions and Actions
+### Reviewer lens
+<!-- review: Inception I1 -->
 
+**Prior findings of this lens:** none existed (`read_artifact_findings` returned the empty set at review entry) — there was nothing to close, defer or re-record; S_RECONCILE closed zero findings.
+
+**Findings recorded this milestone and their owners:**
+
+| Finding | Key | Severity | Owner to correct | By when |
+|---|---|---|---|---:|
+| Duplicate trigger-activation diagram | Development Case#F1 | Minor | Process Engineer | Next Process Engineer turn (after Major) |
+| UC-001 activity diagram omits A1 | Use-Case Model#F1 | Minor | System Analyst | Next System Analyst turn (after Major) |
+| False audit row on the ordinary clocking press | Software Architecture Document#F1 | Major | Software Architect | Before any role consumes the SAD again |
+| NFR-002 and NFR-007 unregistered | Software Architecture Document#F2 | Major | Software Architect | Before any role consumes the SAD again |
+
+**Actions:**
+1. **Software Architect** — correct the SAD for both Major findings: remove the audit append from the ordinary-press path (cite SS-03 as the audited-event authority; the stored clocking row already carries who and when) and register the two untraced declared requirements in the Traceability table. The Design Model must not be realized from the false sequence until F1 is closed.
+2. **System Analyst** — add the A1 branch to the UC-001 activity diagram (Elaboration E-1 specification turn or a correction before it).
+3. **Process Engineer** — remove the duplicate diagram from the Development Case at its next turn.
+4. **Reviewer** — closes each of these four findings via `resolve_artifact_finding` in the review cycle where the defect is addressed; a defect that still stands at the next milestone review is re-recorded under its findingKey and stays open.
+
+**No Critical findings:** the milestone question can be asked once the two Major findings are corrected — no stakeholder escalation is required; the two Minors do not hold the gate.
 
 ## Disposition
 
