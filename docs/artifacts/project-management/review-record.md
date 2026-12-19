@@ -205,7 +205,7 @@ Also recorded this milestone: SAD#F3 (trace-gap on NFR-006) was withdrawn as Rej
 | Software Architecture Document | 15 | 13 | 1 | 1 | IARI-DOC — SAD#F4 (Minor): three diagram titles self-date iteration 1. SAD-PROCESS phase-gated to Elaboration (NotApplicable). The retracted SAD#F3 held no point failing |
 | Test Evaluation Summary | 8 | 5 | 3 | 0 | IARI-DOC and IARI-SCM — TES#F1 (Minor): iteration-1 dating and superseded build row; IARI-COPY — TES#F2 (Minor): eleven-vs-twelve component enumeration |
 
-Compliance at a glance: 105 points answered across 8 artifacts — 90 Pass, 6 Fail, 9 NotApplicable (Business Modeling inactive, phase-gated points only). Every Fail carries its findingKey. 9 findings of this lens recorded this milestone: 8 new (1 Major, 6 Minor, 2 Info... of the 8 new findings: 1 Major, 6 Minor, 1 Info... 2 Info) and 1 withdrawn (SAD#F3, Rejected).
+Compliance at a glance: 105 points answered across 8 artifacts — 90 Pass, 6 Fail, 9 NotApplicable (Business Modeling inactive, phase-gated points only). Every Fail carries its findingKey. Findings of this lens at this milestone: 8 recorded (1 Major, 6 Minor, 2 Info — counted with the 2 Info among the 8) plus 1 withdrawn (SAD#F3, Rejected).
 
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
