@@ -528,13 +528,13 @@ out-of-scope for the LCO milestone.
 
 <!-- review: Inception I1 -->
 
-**Disposition of the Management Reviewer — Recommendation to advance: YES, conditional.** The LCO criteria are met on this lens's evidence; the advance to Elaboration is recommended under two conditions, both already owned: the two SAD findings (SAD#F1, SAD#F2) closed by the Reviewer lens before any role consumes that artifact again, and this milestone's sanction asked once of STK-001 after the Review Coordinator finds the review satisfactory — the answer is the project's approval, and this record holds the ask.
+**Disposition of the Management Reviewer — Recommendation to advance: NO — the sanction was refused.** The stakeholder confirmed the scope ("Yes") and refused the sanction to advance into Elaboration ("No") at Gate A, asked once, with the verdict (Conditional; 0 Critical, 2 Major) and every open Major inside the question. The recommendation to advance was mine, and the recommendation died with the refusal — what survives and governs is the refused sanction: **the phase does not advance; Inception iterates**. The two open Majors on the SAD remain the gate's holding defects; they are re-inspected — and the gate is re-asked — at the next LCO milestone review, after their correction by the Software Architect and closure by the Reviewer lens.
 
-**LCO compliance** (exit criteria × inspected artifacts):
+**LCO compliance** (exit criteria × Gate A answer):
 
 ```plantuml
 @startuml
-title LCO milestone — Management Reviewer compliance: exit criteria and inspected artifacts
+title LCO milestone — Management Reviewer compliance: exit criteria and Gate A answer
 
 skinparam classAttributeIconSize 0
 
@@ -544,6 +544,7 @@ class "LCO exit criteria" as LCO {
   approach_feasibility : pinned versions, stand-ins, green declared run — PASS
   initial_plan : 16 items are process stages, no invented unit — PASS
   approval_readiness : no Critical; question asked at Gate A only
+  gate_answer : confirmation CONFIRMED / sanction REFUSED
 }
 
 class "Vision (11 points)" as VIS {
@@ -555,11 +556,13 @@ class "Risk List (10 points)" as RSK {
   Pass : 10
   Fail : 0
   NotApplicable : 0
+  note : Gate A answer arrived after these inspections
 }
 class "Iteration Plan (12 points)" as ITP {
   Pass : 12
   Fail : 0
   NotApplicable : 0
+  note : refusal consequences belong to this level
 }
 class "Management-lens findings, open" as MFO {
   Critical : 0
@@ -573,12 +576,11 @@ LCO --> RSK : judged from
 LCO --> ITP : judged from
 MFO ..> LCO : does not hold the gate
 
-note bottom of MFO
-  The two open Majors on the SAD belong to the
-  Reviewer lens (SAD#F1, SAD#F2): rework before any
-  role consumes the SAD again, closed by that lens.
-  This lens found no defect on Vision, Risk List or
-  Iteration Plan; their inspections are the record.
+note bottom of LCO
+  The refusal consequence is recorded HERE (this level):
+  the phase iterates; declared scope is never cut or
+  deferred (CON-016). The next LCO milestone review
+  re-inspects and asks again.
 end note
 @enduml
 ```
@@ -587,14 +589,13 @@ end note
 
 ```plantuml
 @startuml
-title LCO milestone — project health state machine as of this review
+title LCO milestone — project health state machine at Gate A answer (sanction refused)
 
 [*] --> Healthy
 
 state "Healthy — scope agreed, risks answered, plan process-true" as Healthy {
   Healthy : Vision 11/11; Risk List 10/10; Iteration Plan 12/12
   Healthy : no management-lens finding on any inspected artifact
-  Healthy : two SAD Majors belong to the Reviewer lens
 }
 
 state "At-Risk — open Major holds the sanction" as AtRisk {
@@ -608,58 +609,65 @@ state "No-Go — open Critical suspends everything" as NoGo {
   NoGo : record_milestone_auto_iterate(false) is rejected
 }
 
+state "Iterate — Gate A answered: sanction REFUSED, Inception continues" as Iterate {
+  Iterate : scope confirmation: CONFIRMED (answer Yes)
+  Iterate : sanction: REFUSED (answer No)
+  Iterate : requiresIteration = true, recorded by this lens
+}
+
 Healthy --> AtRisk : Reviewer lens records a Major
 AtRisk --> Healthy : that lens resolves its finding
 Healthy --> NoGo : a Critical is recorded
 AtRisk --> NoGo : a Critical is recorded
 NoGo --> Healthy : stakeholder answers REQUIRES_USER_INPUT
 
-Healthy --> [*] : Gate A — sanction asked once,\nreview found satisfactory by the Review Coordinator
+Healthy --> Iterate : Gate A — confirmation and sanction asked of STK-001 once
+AtRisk --> Iterate : Gate A — the ask ran with the two Majors open, as this gate's rules permit
 
-note bottom of AtRisk
-  This milestone: the phase does not advance while the
-  SAD Majors stand. They are concrete and confined to one
-  artifact; their remediation is stated in the Reviewer's
-  record. No declared scope is touched by their correction.
+note bottom of Iterate
+  No reason was stated with either answer and none
+  is invented; the refusal carries no new condition.
+  The next LCO milestone review re-inspects and asks
+  again; requiresIteration = true is recorded.
 end note
 
 note right of NoGo
-  Empty this milestone. No Critical finding exists on
-  any artifact; nothing requires a stakeholder decision
-  to unblock the review itself.
+  Empty this milestone as before: no Critical finding
+  exists on any artifact; the gate was asked with
+  zero open Critical.
 end note
 @enduml
 ```
 
-**Where the gate stands:**
+**Where the gate stands (gantt):**
 
 ```plantuml
 @startgantt
-title LCO milestone — where the gate stands (unanchored: no calendar date)
+title LCO milestone — Gate A answered: sanction REFUSED, Inception continues (unanchored: no calendar date)
 
 [I-1 baseline] lasts 1 days
 [LCO milestone review] lasts 1 days
 [Reviewer lens - two SAD Majors open] lasts 1 days
 [Management lens - 0 findings on inspected set] lasts 1 days
-[Review Coordinator moderation] lasts 1 days
-[Gate A - stakeholder confirmation] lasts 1 days
+[Review Coordinator moderation - satisfactory] lasts 1 days
+[Gate A - STK-001 asked: confirmation CONFIRMED, sanction REFUSED] lasts 1 days
+[Next LCO milestone review - re-inspect, ask again] lasts 1 days
 
 [LCO milestone review] starts at [I-1 baseline]'s end
 [Reviewer lens - two SAD Majors open] starts at [LCO milestone review]'s end
-[Review Coordinator moderation] starts at [Reviewer lens - two SAD Majors open]'s end
-[Gate A - stakeholder confirmation] happens at [Review Coordinator moderation]'s end
+[Review Coordinator moderation - satisfactory] starts at [Reviewer lens - two SAD Majors open]'s end
+[Gate A - STK-001 asked: confirmation CONFIRMED, sanction REFUSED] happens at [Review Coordinator moderation - satisfactory]'s end
+[Next LCO milestone review - re-inspect, ask again] starts at [Gate A - STK-001 asked: confirmation CONFIRMED, sanction REFUSED]'s end
 
 @endgantt
 ```
 
-**Basis of the recommendation:**
-1. Scope agreement is genuine: eleven use cases refine the eleven declared requirements one-to-one, the exclusion list is carried verbatim and policed, and CON-021's settled answer sits in the constraint it settles. Nothing on the boundary is ambiguous enough to need a stakeholder decision this round.
-2. The risk register answers the LCO question, not just lists it: scores, bands, strategies, owners, mitigations and contingencies; Significant acceptances cite the pre-granted policy of STK-001; R011's stale-build gap carries its own removal stage in Elaboration. No risk on this register awaits an answer only the stakeholder can give.
-3. Feasibility holds: the candidate architecture stays inside the pinned technology policy, the CON-017 stand-in strategy leaves no stage waiting on Infrastructure, and the budget discipline (CON-016, two currencies apart, no forecast before a phase close) is kept in both the plan and the assessment. The build state at the head of main is the one open operational gap and is already managed as R011.
-4. The plan is process-true: every work item is a stage the process runs in Inception, sizes are absent rather than invented, and no exit criterion names work the process does not run here.
-5. Nothing in the reviewed set creates a Critical decision for the stakeholder: the gate question will be whether STK-001 confirms what the LCO reviews and sanctions advancing — asked once, at Gate A, not before.
-
-[BUDGET: 8/56] — states complete; awaiting Review Coordinator moderation; on re-call, this lens answers concerns and then asks the sanction question at Gate A.
+**Basis of the recommendation, under the refusal:**
+1. **What the confirmation means.** Scope, objectives, boundary, eleven use cases, AC-001..AC-005 — confirmed. The LCO exit criteria this lens verified (scope agreement, risk registration with IARI magnitudes and pre-granted policy classes, feasibility, process-true plan) stand verified; my inspection set stands 33/33 Pass. The confirmation is the recorded acceptance.
+2. **What the refusal means.** Not a scope objection: the confirmation and the refusal are answers to the two separate questions this gate asked; a refusal states no reason and invents none. Its consequence is recorded HERE (at the milestone-lens level): `requiresIteration = true`, the phase iterates. Declared scope is never cut or deferred (CON-016); the remedy never schedules, approves or requires work the process does not run in Inception.
+3. **What advances.** Nothing — the sanctioned advance to Elaboration does not start work: `requiresIteration = true` is the record, and the LCO gate rules hold the phase. The four LCO criteria remain met on this lens's evidence; the refusal states no contradiction of the criteria and no condition, so none is recorded.
+4. **The two Majors are the gate's holding defects.** Their correction is the Software Architect's and their closure is the Reviewer lens's act, unchanged by the refusal; nothing in the reviewed set or in the refusal creates a Critical decision for the stakeholder — no reason was given, and none is invented.
+5. **This record captures the sanction, it does not flag it** — asked once, answered; the ask runs again only as part of the NEXT LCO milestone review, never as an open work item of this one. What governs is the refused sanction: the phase does not advance; my lens's three inspections stand as recorded.
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->
