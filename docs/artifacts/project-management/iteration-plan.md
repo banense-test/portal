@@ -1,6 +1,6 @@
 ## Document Control
 - Phase: Inception
-- Status: Draft — Inception iteration 2
+- Status: Draft — Inception iteration 3
 - Milestone Target: Lifecycle Objectives (LCO)
 ## Iteration Objectives
 **Inception, iteration 2 — the correction iteration.** The stakeholder withheld the sanction to advance past the LCO with two Major findings open on the Software Architecture Document (Software Architecture Document#F1, Software Architecture Document#F2) and two Minors recorded on other artifacts. This iteration closes those findings and returns the corrected baseline to the LCO review; it adds no scope.
