@@ -256,3 +256,14 @@ The Inception iteration 1 baseline is approved by this lens with the two Major f
 **Compliance at a glance:** 8 of 8 artifacts of the Work Order inspected; 105 inspection points answered (94 Pass, 3 Fail, 10 NotApplicable — NotApplicable only where Business Modeling is inactive or a point is phase-gated); 4 findings (2 Major, 2 Minor); 0 Critical; 0 Info beyond the recorded criteria; no open pull request; no suspect trace.
 
 **What must be true before the LCO gate is asked:** SAD#F1 and SAD#F2 corrected and their artifacts re-consumable; this lens closes both findings in the review cycle where they are addressed. The Minors ride their owners' next turns but no gate waits on them.
+
+### Business Reviewer lens
+<!-- review: Inception I1 -->
+
+**Verdict: [BR-OK-INACTIVE] — Discipline NOT APPLICABLE per DC §4**
+
+DC §4 classification recorded by the Process Engineer: the project is not business-process-led ("business-process-led = false: Cuba Corp does not ask the portal to model, document or redesign a business process. The three declared goals (FR-001, FR-002, FR-007) and their derived companions are system use cases the portal supports by recording clockings, publishing news and reading Active Directory over LDAP (CON-006); there is no business-rule set, no business vocabulary and no to-be process for the Business Process Analyst to assess, so Business Modeling is inactive and the Business Process Analyst does not take a turn." — classification recorded 2026-12-19T16:58Z; criteria triggered: no business process assessed, redesigned or documented; no business-rule set, business vocabulary or to-be process declared, the declared rules CON-001 to CON-005 and CON-021 being constraints carried by the Supplementary Specification).
+
+Conclusion: BPA + BR are correctly INACTIVE for this engagement. No findings, no
+recommendations. Downstream reviewers (MR, RC) may treat the BM discipline as
+out-of-scope for the LCO milestone.
