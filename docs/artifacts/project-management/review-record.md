@@ -207,6 +207,104 @@ Also recorded this milestone: SAD#F3 (trace-gap on NFR-006) was withdrawn as Rej
 
 Compliance at a glance: 105 points answered across 8 artifacts — 90 Pass, 6 Fail, 9 NotApplicable (Business Modeling inactive, phase-gated points only). Every Fail carries its findingKey. Findings of this lens at this milestone: 8 recorded (1 Major, 6 Minor, 2 Info — counted with the 2 Info among the 8) plus 1 withdrawn (SAD#F3, Rejected).
 
+#### Compliance Matrix
+
+Reviewer lens, LCO re-review iteration 2 — points × verdicts, from the inspections recorded at this milestone:
+
+```plantuml
+@startuml
+title LCO re-review iteration 2 - Reviewer lens compliance matrix: artifacts x inspection points
+
+skinparam classAttributeIconSize 0
+
+class "Development Case" as DC {
+  points : 12
+  Pass : 12
+  Fail : 0
+  NotApplicable : 0
+}
+
+class "Vision" as VIS {
+  points : 11
+  Pass : 10
+  Fail : 1
+  NotApplicable : 0
+  failing : IARI-DOC -> VIS#F1 (Minor)
+}
+
+class "Use-Case Model" as UCM {
+  points : 28
+  Pass : 24
+  Fail : 2
+  NotApplicable : 2
+  failing1 : IARI-DOC -> UCM#F3 (Minor)
+  failing2 : IARI-TRACE -> UCM#F2 (Major)
+  note : 2 N/A are BIZ-* - Business Modeling inactive
+}
+
+class "Supplementary Specification" as SSS {
+  points : 9
+  Pass : 8
+  Fail : 0
+  NotApplicable : 1
+  na : SSP-VERIFIABLE - phase-gated to Elaboration
+}
+
+class "Risk List" as RSK {
+  points : 10
+  Pass : 10
+  Fail : 0
+  NotApplicable : 0
+}
+
+class "Iteration Plan" as ITP {
+  points : 12
+  Pass : 12
+  Fail : 0
+  NotApplicable : 0
+}
+
+class "Software Architecture Document" as SAD {
+  points : 15
+  Pass : 13
+  Fail : 1
+  NotApplicable : 1
+  failing : IARI-DOC -> SAD#F4 (Minor)
+  na : SAD-PROCESS - phase-gated to Elaboration
+}
+
+class "Test Evaluation Summary" as TES {
+  points : 8
+  Pass : 5
+  Fail : 3
+  NotApplicable : 0
+  failing1 : IARI-COPY -> TES#F2 (Minor)
+  failing2 : IARI-DOC -> TES#F1 (Minor)
+  failing3 : IARI-SCM -> TES#F1 (Minor)
+}
+
+class "Totals" as TOT {
+  artifacts : 8
+  points : 105
+  Pass : 94
+  Fail : 7
+  NotApplicable : 4
+  note : every Fail carries its findingKey
+}
+
+DC -[norank]-> TOT
+VIS -[norank]-> TOT
+UCM -[norank]-> TOT
+SSS -[norank]-> TOT
+RSK -[norank]-> TOT
+ITP -[norank]-> TOT
+SAD -[norank]-> TOT
+TES -[norank]-> TOT
+@enduml
+```
+
+This diagram is the corrected count of record: 105 points = 94 Pass, 7 Fail, 4 NotApplicable. Where an earlier line of this section's prose said 90/6/9, this matrix and the recorded inspections are the truth and replace it.
+
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
 
