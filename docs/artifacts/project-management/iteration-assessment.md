@@ -225,6 +225,64 @@ Fourteen of the sixteen planned work items had run when this assessment was writ
 | Risk List | 14,567 | Project Management |
 
 **What the two clocks say.** Agent time 0:27:53, stakeholder queue time 0:00:00 — reported apart and never added. The queue figure covers the questions answered inside the iteration; the end-of-iteration confirmation gate was asked after this assessment and its queue time is not measured here — it is the queue R004 bounds at a ceiling of 14 days. No token cap exists and none is set (CON-016): the token figure is a measured spend, not a budget, and no declared scope was cut or deferred to fit it. No calendar date is projected from either figure.
+
+### Inception iteration 2 — adherence to the plan
+
+Fourteen of the sixteen planned work items had run when this assessment was written; items 15 and 16 — the LCO milestone review and the stakeholder confirmation gate — follow it. Thirteen of the fourteen ran as the plan carried them. One showed variance: the build state at the head of `main` did not stay green (variance C, recorded above).
+
+| Planned work item | Owner | As executed | Variance |
+|---|---|---|---|
+| 1 Prepare Environment for an Iteration | Process Engineer | Development Case corrected — the trigger-activation diagram is embedded once under Optional Artifact Triggers and referenced from Disciplines and Intensity; all six triggers re-evaluated `fired = false` | None |
+| 2 Vision & Glossary | System Analyst | Vision stands as baselined — no finding, no change | None |
+| 3 Use-Case Model | System Analyst | UC-001 activity diagram corrected — the A1 branch is shown and agrees with its flow text; no other use case touched | None |
+| 4 Supplementary Specification | System Analyst | SS-03 stands as the audited-event authority the SAD correction cites; no finding, no change requested | None |
+| 5 Project Initiation — Risk List | Project Manager | R011 re-scored upward on the cancelled run at the head of `main`; R001–R010 and R012 re-read, none retired | Variance C |
+| 6 Project Initiation — Iteration Plan | Project Manager | Roadmap carries I-2 and the gate that ordered it; current plan is I-2's, next plan is E-1's | None |
+| 7 Candidate Architecture | Software Architect | SAD corrected for both Major findings — no audit append on the ordinary clocking press path, SS-03 cited as the audited-event authority; NFR-002 registered on COMP-011 and NFR-007 on COMP-012 | None |
+| 8 Build Environment Setup | Integrator | The build is declared from run 50516901981 (success, commit 0c1a5bab on `main`); a later run at the head, 50524126436 on commit 33b0ec20, ended cancelled | Variance C |
+| 9 Test Plan stage | Test Manager | No test executed; the Test Evaluation Summary stands as baselined and claims no result for behaviour that does not exist | None |
+| 10 Deployment Strategy | Deployment Manager | `docs/DEPLOYMENT_STRATEGY.md` stands — no change requested | None |
+| 11 CM Strategy Setup | Configuration Manager | `docs/BRANCHING_STRATEGY.md` stands — no change requested | None |
+| 12 Change Request Management | Change Control Manager | No change request exists; the ledger is not opened | None |
+| 13 Iteration close — merge and tag | Integrator | Iteration-close handling ran before this assessment | None |
+| 14 Iteration close — Iteration Assessment | Project Manager | this artifact | None |
+| 15 LCO milestone review | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | Runs after this assessment; re-inspects the four findings open at this assessment | Follows this record |
+| 16 LCO confirmation gate | stakeholder (STK-001) | Asked once by the Management Reviewer after a satisfactory review; days of queue time, bounded by R004 | Follows the review |
+
+**Spend, in the two currencies, never summed.** Agent work is tokens and elapsed time; the stakeholder gate is days of queue time. The two are reported side by side and never added.
+
+```plantuml
+@startsalt
+{
+  {+ <b>Metric goal - the decision the measurement enables</b> | <b>Metric</b> | <b>Primitive measure, Inception iteration 2</b>
+   What forecast base the phase close gives Elaboration | Token spend of agent work | 13,030,511 tokens
+   Whether the iteration's clock was held by agent work or by a human queue | Elapsed time, the two clocks apart | agent 0:29:42; stakeholder queue 0:00:00 - never summed; the queue figure excludes the end-of-iteration approval gate, whose queue time is not measured here
+   Whether the live artifact surface grows without a milestone passing (R007) | Artifact count and surface | 10 artifacts, 284,020 characters
+   Whether a stage had to be re-invoked inside the iteration | Agent invocations | 13
+   Whether a human answered inside the iteration | User interactions | 13
+   Whether an Elaboration build can rest on the head of main (R011) | Build of the project at the head of main | run 50524126436, cancelled, commit 33b0ec20, branch main - the declared build is run 50516901981, success, commit 0c1a5bab
+  }
+}
+@endsalt
+```
+
+| Artifact | Characters | Owner discipline |
+|---|---|---|
+| Software Architecture Document | 55,660 | Analysis & Design |
+| Review Record | 49,996 | Review |
+| Iteration Plan | 37,656 | Project Management |
+| Supplementary Specification | 29,137 | Requirements |
+| Iteration Assessment | 25,911 | Project Management |
+| Vision | 19,331 | Requirements |
+| Risk List | 18,464 | Project Management |
+| Use-Case Model | 17,692 | Requirements |
+| Test Evaluation Summary | 15,188 | Test |
+| Development Case | 14,985 | Environment |
+
+**What the two clocks say.** Agent time 0:29:42 across the iteration; measured stakeholder queue time 0:00:00, reported apart and never added — the figure covers the questions answered inside the iteration, and the end-of-iteration confirmation gate was asked after this assessment, its queue time not measured here. That gate is the queue R004 bounds at a ceiling of 14 days. No token cap exists and none is set (CON-016): the token figure is a measured spend, not a budget, and no declared scope was cut or deferred to fit it. No calendar date is projected from either figure.
+
+**What the surface says.** Ten artifacts and 284,020 characters against the 8 artifacts and 195,747 characters of iteration 1: this iteration added no artifact and no scope — it corrected four artifacts and registered one observation. The rise is the content the corrections and the re-scoring carried, not a growth of the declared boundary (R007 is the risk this measures).
+
 ## Use Cases and Scenarios Implemented
 
 No functional behaviour is implemented in Inception; the Implementation discipline runs here for Build Environment Setup only. What the iteration delivers is the use-case baseline, three use cases carried far enough to drive the candidate architecture and the risks scored against them, and the scenarios named there — none implemented, none executed.
