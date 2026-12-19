@@ -534,6 +534,63 @@ TESf -[norank]-> TOT
 @enduml
 ```
 
+#### Moderation round 2 — the Review Coordinator's two concerns on this lens's inspection, iteration 3 (Reviewer lens — LCO milestone review)
+
+The Review Coordinator questioned this lens's round-1 inspection on two concerns, both the same defect class: an examined artifact restating a build observation the artifact that owns it (the Risk List's R011 row) has superseded. Both concerns were examined from the artifacts and a live `scm_get_build_status` read this round, never from memory. Both concerns are answered **upheld** — where a concern shows a verdict of this lens was wrong, this lens records the finding and records the inspection of that artifact again; round 2 of at most 2 was consumed and the review of this lens is now satisfactory.
+
+| Concern | Artifact | Point questioned | What the concern showed, and the verification behind the answer | Answer | Finding recorded | Point re-verdicted |
+|---|---|---|---|---|---|---|
+| 1 | Iteration Plan | IARI-COPY (round-1 Pass) | Work items 5 and 8 and the I-3 critical-chain legend restate the build observation as the current SCM read ("latest main run 50524225789 at ab5379b, success") while the Risk List — the R011 row's owner — re-reads against run 50531663753 at 47818c55, success (completed 2026-12-19 19:47:26Z). Verified: the live SCM read of this round returns run 50531663753, commit 47818c55, success on `main` — the concern's premise holds and the round-1 Pass does not. | UPHELD | Iteration Plan#F1 — this lens's record, Minor, contained-defect (one defect, two lens records; the Management Reviewer lens carries its own Iteration Plan#F1 on the same defect) | Fail, naming Iteration Plan#F1 |
+| 2 | Test Evaluation Summary | IARI-SCM (round-1 Pass, with evidence that the live read matched the Test Summary rows) | The Test Summary's per-iteration read names "Latest `main`-branch run of the same workflow: run 50524225789 at ab5379b, success, completed 2026-12-19 18:34:53Z" while the Risk List's R011 row reports that observation superseded by run 50531663753 at 47818c55, success (completed 19:47:26Z). Verified against the same live SCM read — the newer run had already completed when this artifact's read was recorded (the TES#F1 resolution is timestamped 19:56:04Z), so the round-1 Pass and its evidence do not hold. | UPHELD | Test Evaluation Summary#F4 — Minor, contained-defect | Fail, naming TES#F4 |
+
+**What the round re-records and what it does not.** The inspections of the Iteration Plan and the Test Evaluation Summary were recorded again this round: the Iteration Plan now reads 11 Pass / 1 Fail and the Test Evaluation Summary 6 Pass / 2 Fail — all three Fails Minor, each naming its findingKey, none holding a milestone. All unaffected points and all other artifacts' inspections stand as recorded at the round-1 inspection. The declared build-of-record fact (run 50516901981 at 0c1a5bab, success) is current in both artifacts and was never the defect; only the latest-main-run observation copies a fact the Risk List's R011 row owns. The remediation each finding names is one fact, one place: the owning artifact (the Risk List's R011 row) carries the observation; the consumers cite it.
+
+```plantuml
+@startuml
+title Reviewer lens - moderation round 2 (LCO, Inception iteration 3): the two concerns and their answers
+
+class "Concern 1 - Iteration Plan" as C1 {
+  quote : work item 5, work item 8, I-3 chain legend
+  restated : latest main run 50524225789 at ab5379b
+  owning artifact : Risk List - R011 row
+  owner carries : run 50531663753 at 47818c55, success
+  scm read : run 50531663753 confirmed live
+  answer : UPHELD
+  finding : Iteration Plan#F1 - Minor, contained-defect
+  point re-verdicted : IARI-COPY Pass -> Fail
+  owner role : Project Manager
+}
+
+class "Concern 2 - Test Evaluation Summary" as C2 {
+  quote : latest main run 50524225789 at ab5379b
+  owning artifact : Risk List - R011 row
+  owner carries : run 50531663753 at 47818c55, success
+  scm read : run 50531663753 confirmed live
+  answer : UPHELD
+  finding : Test Evaluation Summary#F4 - Minor, contained-defect
+  point re-verdicted : IARI-SCM Pass -> Fail
+  owner role : Test Manager
+}
+
+class "Moderation outcome" as OUT {
+  rounds : 2 of at most 2
+  verdict on the review : satisfactory
+  open of this lens : 3 Minors - TES#F3, TES#F4, ITP#F1
+  open project Major : 1 - Review Record#F1, the gate record
+  ask : Management Reviewer re-asks Gate A once
+}
+
+C1 --> OUT : answered with its key
+C2 --> OUT : answered with its key
+
+note bottom of OUT
+  One fact, one place: both defects repeat the build
+  observation the Risk List owns. Remedies cite the R011
+  row instead of restating a run id.
+end note
+@enduml
+```
+
 ### Management Reviewer lens
 <!-- review: Inception I3 -->
 
