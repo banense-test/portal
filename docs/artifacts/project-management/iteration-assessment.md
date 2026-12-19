@@ -705,7 +705,7 @@ endlegend
 
 **The LCO milestone review ran after that assessment was written, and the stakeholder withheld the sanction.** The review recorded four findings and no Critical: two Major on the Software Architecture Document that held the gate, and two Minor that did not.
 
-| Finding | Severity | Owner | Where the remedy landed |
+| Finding | Severity | Owner | Where the remedy lands |
 |---|---|---|---|
 | Software Architecture Document#F1 | Major | Software Architect | Inception I-2, Candidate Architecture stage |
 | Software Architecture Document#F2 | Major | Software Architect | Inception I-2, Candidate Architecture stage |
@@ -714,7 +714,7 @@ endlegend
 
 **Consequence for the plan.** A Major finding is reworked before any role consumes the artifact again and the milestone is not sanctioned while it is open. The next iteration was therefore Inception I-2 — the correction iteration, not Elaboration E-1 — with EC-12..EC-19 as its exit criteria (Iteration Plan).
 
-**Variance A — cancelled run at the head of `main`.** Registered at that assessment as R011 (Significant, avoid), then re-scored on the run the SCM observed green at the head (50516901981 on commit 0c1a5bab). At the close of I-2 the head carried commit 33b0ec20 with run 50524126436 cancelled, and R011 was re-scored upward again — see variance C.
+**Variance A — cancelled run at the head of `main`.** Registered at that assessment as R011 (Significant, avoid), then re-scored on the run the SCM observed green at the head (50516901981 on commit 0c1a5bab). At the close of I-2 the head carries commit 33b0ec20 with run 50524126436 cancelled, and R011 is re-scored upward again — see variance C above.
 
 **Variance B — the Test Evaluation Summary exists where the plan expected nothing.** Accepted; its adjustment lands in the Elaboration E-1 Test Plan work item, which evolves the summary from the Inception mission.
 
@@ -722,11 +722,68 @@ endlegend
 
 ### Inception iteration 2 — rework required as recorded
 
-**The findings open at that assessment.** Four findings stood open in the findings ledger as that assessment was written: Software Architecture Document#F1 and #F2 (Major, Software Architect), Development Case#F1 (Minor, Process Engineer), Use-Case Model#F1 (Minor, System Analyst). Their corrections were in the artifacts; their closure was the Reviewer lens's act in the review that followed. No Critical was open.
+**The findings open at that assessment.** Four findings stood open in the findings ledger as that assessment was written. The milestone review that followed re-inspected every one. The corrections they ordered were already in the artifacts; whether the defect was gone was the Reviewer lens's verdict, not that record's.
 
-**Variance C — the cancelled run at the head of `main`.** Registered as R011 at Significant (P=4, I=3, exposure 12), strategy `avoid`; the avoid stage the Integrator's Architecture Build in Elaboration E-1.
+| Finding | Severity | Owner | Where the correction landed |
+|---|---|---|---|
+| Software Architecture Document#F1 — the UC-001 sequence and the Process View put an audit append (who, when, previous value, reason) on the ordinary clocking press, contradicting NFR-003 / SS-03 | Major | Software Architect | Software Architecture Document — Process View, Use-Case View UC-001 sequence, Logical View dependency rules: the press is one insert with no audit row on its path; SS-03 cited as the audited-event authority; the append-only insert sits on the UC-011 correction path and the news and category paths |
+| Software Architecture Document#F2 — NFR-002 and NFR-007 carried no trace in the tree; the SAD's Architectural Goals named the response for each but registered neither in its Traceability table | Major | Software Architect | Software Architecture Document — Traceability: `COMP-011 \| NFR-002 \| Derives` and `COMP-012 \| NFR-007 \| Derives`; the trace tree returns both edges |
+| Development Case#F1 — the trigger-activation diagram embedded verbatim twice | Minor | Process Engineer | Development Case — one copy under Optional Artifact Triggers; Disciplines and Intensity references it |
+| Use-Case Model#F1 — the UC-001 activity diagram omits alternative A1 | Minor | System Analyst | Use-Case Model — Use-Case Specifications, UC-001 activity diagram: the A1 branch is drawn and agrees with its flow text |
 
-**Scope and plan adjustments for the next iteration.** No declared scope was cut or deferred, and no agent role was added to recover any gate answer: the E-1 forecast built from the measured actual; R011 carried to the Architecture Build; R001, R003, R004, R006, R007, R008, R009, R010 and R012 open at their recorded scoring; no change request existed; the Test Manager evolved the Test Evaluation Summary from the Inception mission.
+**No Critical finding was open.** No finding was recorded as closed by that iteration: closure belongs to the Reviewer lens, in the review that followed. No finding named a scope change, so none was a work order on scope.
 
-**Whether the phase advanced was not that record's to declare.** The LCO milestone review re-inspected the four open findings and the stakeholder was asked at Gate A, once — and withheld the sanction, which is the gate this iteration returns to.
+**Variance C — the cancelled run at the head of `main`.** Registered as R011 at Significant (P=4, I=3, exposure 12), strategy `avoid`. Not a finding: no artifact is defective for it. Its avoid stage is the Integrator's Architecture Build in Elaboration E-1, which re-establishes a successful run of the project build at the head of `main` before any component build or architecture build rests on it.
+
+**Scope and plan adjustments for the next iteration.** No declared scope is cut or deferred, and no agent role is added to recover any gate answer.
+
+1. **The Integrator's Architecture Build (Elaboration E-1 work item 14) carries R011 at Significant** — a successful run of `.github/workflows/ci.yml` at the head of `main` established before any component build or architecture build rests on it. This is the first work item of Implementation in E-1 that the build state constrains.
+2. **The E-1 forecast is built from the measured actual, not from an assumption.** Inception is not closed until the milestone review and the gate rule; the phase's measured figures are the ones that assessment records for I-2 (13,030,511 tokens, agent 0:29:42) alongside I-1's (8,301,832 tokens, agent 0:27:53). Stakeholder queue time is reported apart, never added. No token cap is set (CON-016).
+3. **R001, R003, R004, R006, R007, R008, R009, R010 and R012 stay open at their recorded scoring** — no artifact of that iteration cites the removal of any of their causes. R006 and R008 keep their mitigations: the corrected UC-001 sequence keeps the idempotency key on the store and writes no audit row on the ordinary press.
+4. **No change request exists**, so no CCB work is scheduled into E-1. The Change Control Manager's Elaboration work item proceeds on the same terms.
+5. **The Test Manager evolves the Test Evaluation Summary** from the Inception mission (variance B, carried from I-1) — its Testability basis preserved and its Test Summary section recording the first executed results.
+
+**Whether the phase advanced was not that record's to declare.** The LCO milestone review re-inspected the four open findings on the corrected baseline and the stakeholder was asked at Gate A, once, by the Management Reviewer — and withheld the sanction, which is the gate this iteration returns to.
+
+```plantuml
+@startuml
+title Portal — Inception I-2 closing record: what stands open as the milestone review reads this assessment
+
+start
+
+:Four findings open in the findings ledger at this assessment;
+:Two Major — Software Architecture Document F1 and F2;
+:Two Minor — Development Case F1, Use-Case Model F1;
+
+:Corrections landed in the artifacts;
+note right
+  SAD: no audit row on the ordinary press path;
+  NFR-002 on COMP-011, NFR-007 on COMP-012.
+  Development Case: one trigger diagram copy.
+  Use-Case Model: the UC-001 A1 branch drawn.
+  Closure is the Reviewer lens's verdict.
+end note
+
+:Variance C — the head-of-main run 50524126436 is cancelled;
+note right
+  R011 re-scored Significant, strategy avoid.
+  Avoid stage: Integrator, Architecture Build,
+  Elaboration E-1 — a green run at the head first.
+end note
+
+:No change request exists — no CCB work scheduled;
+
+:LCO milestone review — re-inspects the four findings;
+:Stakeholder LCO confirmation gate — asked once, by the Management Reviewer;
+
+stop
+
+legend right
+  Declared scope is never cut and no agent role is added.
+  The remedy for a phase that does not close is another iteration.
+  Tokens and elapsed time are agent work; the gate is days of queue time —
+  reported apart, never summed.
+endlegend
+@enduml
+```
 
