@@ -286,6 +286,17 @@ The four questions the exit criteria turn on, each verified where it was answere
 
 **No Critical findings:** the milestone question can be asked once the two Major findings are corrected — no stakeholder escalation is required; the two Minors do not hold the gate.
 
+### Management Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+**Prior findings of this lens:** none existed — the findings ledgers of Vision, Risk List and Iteration Plan returned empty at review entry, so there was nothing of this lens to close, defer or re-record. [EXIT] S_RECONCILE complete: closed=0, deferred=0, rejected=0, recorded-again=0. Total: 0 of 0.
+
+**Findings recorded this milestone:** none — there is no management-lens defect to close in any later cycle, and no condition of this milestone can be closed by resolving one.
+
+**Actions:** none assigned by this lens. The open findings on the SAD and the two Minors elsewhere belong to the Reviewer lens's record, with their owners and remediations stated there; their closure is that lens's act. At Gate A this lens asks STK-001 once, with its answer the record of the project's approval to proceed to Elaboration.
+
 ## Disposition
 ### Reviewer lens
 <!-- review: Inception I1 -->
