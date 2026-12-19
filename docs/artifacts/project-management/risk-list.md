@@ -33,11 +33,11 @@ Every risk is scored on the IARI risk scale (Development Case §9.10). This regi
 
 **Risks needing a development organization.** None. Every mechanism named below has an actor inside this project's declared constraints — the team working against the stand-ins of CON-017, the hosted CI, the human gates, or the declared data quality. No risk was retired as not applicable.
 
-**Risks retired by an Artifact, a test result or a section.** None. Every risk of the register stands open: no artifact of the Inception baseline cites the removal of its cause. Two causes are narrowed and neither closed — the empty-attribute path of R001 is carried by the stand-in directory the Supplementary Specification declares, not yet built; the version policy of R009 is anchored in the Software Architecture Document's technology baseline, not yet resolved against the registry.
+**Risks retired by an artifact, a test result or an observation.** R011 is retired: its cause — a green state describing an earlier commit than the head of `main` — is removed by the run the SCM observes at the head of `main`, run 50516901981 on commit `0c1a5bab`, success. Its row stays in the register with its trace intact. Every other risk of the register stands open: no artifact, result or observation cites the removal of its cause. Two causes are narrowed and neither closed — the empty-attribute path of R001 is carried by the stand-in directory the Supplementary Specification declares, not yet built; the version policy of R009 is anchored in the Software Architecture Document's technology baseline, not yet resolved against the registry.
 
-**Risks raised by this iteration.** R011, raised from the build state the iteration leaves: the run the Integrator declared succeeded at commit `7737fb2f` while a later run at the head of `main`, `d72c5431`, ended cancelled. Mechanism set by a declared constraint (CON-015), so it falls in the pre-granted class and carries strategy `avoid`.
+**Risks raised this iteration.** R012, from the gate that closed Inception iteration 1: the stakeholder's answer to the LCO milestone review was to withhold the sanction, so the phase takes a second iteration its roadmap did not plan. The mechanism is the stakeholder's answer alone, outside the team's control, so it falls in the pre-granted class.
 
-**Scale of the register.** Both declared risks (R001, R002) are scored below, together with nine team-identified risks (R003–R011), raised in the order they were identified.
+**Scale of the register.** Both declared risks (R001, R002) are scored below, together with ten team-identified risks (R003–R012), raised in the order they were identified. One (R011) is retired; eleven stand open.
 
 ```plantuml
 @startuml
@@ -142,8 +142,8 @@ else (no — every mechanism has an actor in this project)
   endif
 endif
 
-:numbered in the declared series — R001, R002 declared;
-R003 onwards in the order raised;
+:numbered in the declared series — R001, R002 declared
+and R003 onwards in the order raised;
 
 :model_add_trace DependsOn — RNNN to each element
 its mechanism threatens;
@@ -151,7 +151,6 @@ its mechanism threatens;
 stop
 @enduml
 ```
-
 ## Risk Register
 | ID | Risk | P | I | Exposure | Magnitude | Strategy | Traces To |
 |---|---|---|---|---|---|---|---|
