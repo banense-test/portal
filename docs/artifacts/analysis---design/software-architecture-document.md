@@ -700,13 +700,12 @@ No throughput, concurrency or resource-usage threshold is invented. The one cach
 | Operability | CON-010, CON-020 | One .NET application and one PostgreSQL instance on the existing estate; no new platform kind for Infrastructure |
 
 ## Traceability
-
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
 | COMP-001 | UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-010, UC-011 | Realizes | — |
-| COMP-001 | NFR-008, NFR-009, CON-012, CON-019, R006 | Derives | — |
+| COMP-001 | NFR-001, NFR-008, NFR-009, CON-012, CON-019, R006 | Derives | — |
 | COMP-002 | UC-001 | Realizes | — |
-| COMP-002 | AC-005, CON-001, R008 | Derives | — |
+| COMP-002 | NFR-001, AC-005, CON-001, R008 | Derives | — |
 | COMP-003 | UC-010, UC-011 | Realizes | — |
 | COMP-003 | CON-002, NFR-003 | Derives | — |
 | COMP-004 | UC-009 | Realizes | — |
@@ -721,3 +720,5 @@ No throughput, concurrency or resource-usage threshold is invented. The one cach
 | COMP-009 | NFR-003, CON-002 | Derives | — |
 | COMP-010 | CON-006, CON-017 | Derives | — |
 | COMP-011 | CON-013, CON-007, R009 | Derives | — |
+| COMP-011 | — | DependsOn | — |
+
