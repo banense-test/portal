@@ -156,39 +156,6 @@ The Build on green state (R011) is one fact with one owner — the Risk List's R
 ### Reviewer lens
 <!-- review: Inception I3 -->
 
-#### Reviewer lens, iteration 3 (Reviewer lens — LCO milestone review, work order 2026-12-19)
-
-Inspected: all 8 artifacts the Work Order names — Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary. Open pull requests: none (S1B vacuous — no PR carries work its phase does not produce).
-
-**Reconciliation anchors (prior lens findings, resolution==null, 9 total):**
-[PLAN] artifacts × prior findings of this lens with resolution==null: Vision: [0], Use-Case Model: [1,2], Risk List: [0,1], Software Architecture Document: [3,4], Test Evaluation Summary: [0,1]. TOTAL: 9.
-[EXIT] S_RECONCILE complete: closed=8 (Resolved), deferred=0, rejected=0, re-recorded=1. Total disposed: 9 of 9.
-
-**Closures (resolve_artifact_finding, 8 Resolved):**
-
-| Key | Artifact | Severity | Criterion | What was fixed — evidence in the corrected artifact |
-|---|---|---|---|---|
-| Vision#F1 | Vision | Minor | contained-defect | The Product Overview diagram title drops the iteration stamp: "Portal — system boundary, actors and use cases" — Document Control alone carries the dating. |
-| Use-Case Model#F2 | Use-Case Model | Major | trace-gap | The suspect edge COMP-002 → UC-001 is cleared: the edge reads [Realizes] with no «SUSPECT» marker in the milestone trace tree, and the milestone facts record "Trace links awaiting review: none". The System Analyst's formal trace registration is done. |
-| Use-Case Model#F3 | Use-Case Model | Minor | contained-defect | The Use-Case Diagram title drops the iteration stamp. |
-| Software Architecture Document#F4 | Software Architecture Document | Minor | contained-defect | None of the SAD's diagrams carries an iteration stamp any more: the UC-007 and UC-009 sequence titles read "…— candidate architecture exercised (Use-Case view)" and the Data view "Portal — Data view: the record families the portal owns"; Document Control alone carries the dating. |
-| Risk List#F1 | Risk List | Minor | contained-defect | Risk Classification cites "the risk-magnitude scale of the IARI baseline… This register defines no scale of its own"; the dangling "Development Case §9.10" pointer is gone. |
-| Risk List#F2 | Risk List | Info | observation | The R011 row now re-reads the build state the SCM reports at every close, in the row itself (latest observed run 50531663753 at 47818c55, success), keeping the open state with the avoid stage unchanged — what the observation asked. |
-| Test Evaluation Summary#F1 | Test Evaluation Summary | Minor | contained-defect | Document Control reads iteration 3; the Test Summary table carries the per-iteration SCM read (declared run 50516901981 at 0c1a5bab, latest run read 50524225789 at ab5379b). |
-| Test Evaluation Summary#F2 | Test Evaluation Summary | Minor | contained-defect | Test Scope enumerates the twelve components COMP-001..COMP-012 with COMP-012's PortalEndpoint seam named; the enumeration matches the SAD's declaration. |
-
-**Re-recorded standing (record_artifact_finding, under its key, 1):**
-
-| Key | Artifact | Severity | Criterion | Why it stands |
-|---|---|---|---|---|
-| SAD#F5 | Software Architecture Document | Info | observation | Stands unchanged: the Architectural Goals table still asserts the COMP-001 response for NFR-006 that no Derives row registers; NFR-006's only registered edge is R009's DependsOn — a declared input only a risk points at is a leaf by nature, which the leaf rule does not judge. For the Elaboration Architecture Baseline: register the asserted COMP-001 — NFR-006 Derives row there, with the matching Quality row. No Inception rework is required. |
-
-**New findings this milestone (record_artifact_finding, 1 Minor):**
-
-| Key | Artifact | Severity | Criterion | Finding | Owner |
-|---|---|---|---|---|---|
-| Test Evaluation Summary#F3 | Test Evaluation Summary | Minor | contained-defect | The Test Scope scopes the effort to "the eleven cross-cutting mechanisms SS-01..SS-11 of the Supplementary Specification", but that specification declares twelve — SS-12 (Clocking correction rule, from CON-002; the mechanism the TES's own Testability paths and R008/R010 rows exercise). The mission's surface is under-counted while the mission claims whole-boundary coverage (objectives M1/M2). Its IARI-SCM point passes: the build and issue-tracker facts are read live this milestone (run 50531663753 at 47818c55 success; issue tracker empty in all states). | Test Manager, next Test Manager turn |
-
 #### Per-artifact inspection entry, iteration 3 (Reviewer lens — LCO milestone review)
 
 | Artifact | Points | Pass | Fail | NotApplicable | Failing points and their findings; N/A basis |
