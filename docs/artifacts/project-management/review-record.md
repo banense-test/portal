@@ -1,10 +1,14 @@
 ## Document Control
 ### Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
 - Phase: Inception
-- Status: Draft — LCO milestone review, Inception iteration 1
-- Milestone Target: Lifecycle Objectives (LCO)
+- Status: Draft — LCO milestone review, Inception iteration 2 (Reviewer lens complete)
+- Milestone Target: Lifecycle Objectives (LCO) — iteration 1's refusal ordered this iteration's corrections; the gate question is asked again, once, after a satisfactory review
+- Lens: Reviewer, Project Management discipline — Work Order 2026-12-19
+- Inspected set: 8 artifacts — Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary
+- Prior-lens findings reconciled at the gate: 4 of 4 closed Resolved (Development Case#F1, Use-Case Model#F1, Software Architecture Document#F1, #F2) — iteration 1's holding Majors are corrected in the artifacts and closed by this lens; no Critical exists
+- New state of this lens at this milestone: 2 Major trace findings (Use-Case Model#F2; Software Architecture Document#F4 — see Findings), 6 Minor, 2 Info, and 1 finding withdrawn on re-assessment (SAD#F3, Rejected under the phase leaf rule)
 
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
