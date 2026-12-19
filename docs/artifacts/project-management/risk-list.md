@@ -197,4 +197,4 @@ Each risk carries a mitigation action and a contingency. R001–R010 and R012 ar
 | R009 | — | DependsOn | CON-011, CON-013, NFR-006 |
 | R010 | — | DependsOn | AC-001, AC-002, AC-003, AC-004, AC-005 |
 | R011 | — | DependsOn | CON-015 |
-
+| R012 | — | DependsOn | BG-001, BG-002, BG-003, AC-004 |
