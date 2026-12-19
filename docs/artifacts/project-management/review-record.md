@@ -182,27 +182,26 @@ Inspected: all 8 artifacts the Work Order names — Development Case, Vision, Us
 
 **Reconciliation anchors (prior lens findings, resolution==null, 9 total):**
 [PLAN] artifacts × prior findings of this lens with resolution==null: Vision: [0], Use-Case Model: [1,2], Risk List: [0,1], Software Architecture Document: [3,4], Test Evaluation Summary: [0,1]. TOTAL: 9.
-[PROGRESS] artifact=Vision (1/5), finding index=0 (1/9 total), decision=Resolved.
-[PROGRESS] artifact=Use-Case Model (2/5), finding index=1 (2/9 total), decision=Resolved.
-[EXIT] S_RECONCILE complete: closed=7 (Resolved), deferred=0, rejected=0, recorded-again=2. Total disposed: 9 of 9.
+[EXIT] S_RECONCILE complete: closed=8 (Resolved), deferred=0, rejected=0, re-recorded=1. Total disposed: 9 of 9.
 
-**Closures (resolve_artifact_finding, 7 Resolved):**
+**Closures (resolve_artifact_finding, 8 Resolved):**
 
 | Key | Artifact | Severity | Criterion | What was fixed — evidence in the corrected artifact |
 |---|---|---|---|---|
 | Vision#F1 | Vision | Minor | contained-defect | The Product Overview diagram title drops the iteration stamp: "Portal — system boundary, actors and use cases" — Document Control alone carries the dating. |
 | Use-Case Model#F2 | Use-Case Model | Major | trace-gap | The suspect edge COMP-002 → UC-001 is cleared: the edge reads [Realizes] with no «SUSPECT» marker in the milestone trace tree, and the milestone facts record "Trace links awaiting review: none". The System Analyst's formal trace registration is done. |
 | Use-Case Model#F3 | Use-Case Model | Minor | contained-defect | The Use-Case Diagram title drops the iteration stamp. |
+| Software Architecture Document#F4 | Software Architecture Document | Minor | contained-defect | None of the SAD's diagrams carries an iteration stamp any more: the UC-007 and UC-009 sequence titles read "…— candidate architecture exercised (Use-Case view)" and the Data view "Portal — Data view: the record families the portal owns"; Document Control alone carries the dating. |
 | Risk List#F1 | Risk List | Minor | contained-defect | Risk Classification cites "the risk-magnitude scale of the IARI baseline… This register defines no scale of its own"; the dangling "Development Case §9.10" pointer is gone. |
 | Risk List#F2 | Risk List | Info | observation | The R011 row now re-reads the build state the SCM reports at every close, in the row itself (latest observed run 50531663753 at 47818c55, success), keeping the open state with the avoid stage unchanged — what the observation asked. |
 | Test Evaluation Summary#F1 | Test Evaluation Summary | Minor | contained-defect | Document Control reads iteration 3; the Test Summary table carries the per-iteration SCM read (declared run 50516901981 at 0c1a5bab, latest run read 50524225789 at ab5379b). |
 | Test Evaluation Summary#F2 | Test Evaluation Summary | Minor | contained-defect | Test Scope enumerates the twelve components COMP-001..COMP-012 with COMP-012's PortalEndpoint seam named; the enumeration matches the SAD's declaration. |
 
-**Re-recorded standing (record_artifact_finding, under its key):**
+**Re-recorded standing (record_artifact_finding, under its key, 1):**
 
 | Key | Artifact | Severity | Criterion | Why it stands |
 |---|---|---|---|---|
-| SAD#F5 | Software Architecture Document | Info | observation | Stands unchanged: the Architectural Goals table still asserts the COMP-001 response for NFR-006 that no Derives row registers; NFR-006's only registered edge is R009's DependsOn — a declared input only a risk points at is a leaf by nature, which the leaf rule does not judge. For the Elaboration Architecture Baseline: register the asserted COMP-001 | NFR-006 Derives row there, with the matching Quality row. No Inception rework is required. |
+| SAD#F5 | Software Architecture Document | Info | observation | Stands unchanged: the Architectural Goals table still asserts the COMP-001 response for NFR-006 that no Derives row registers; NFR-006's only registered edge is R009's DependsOn — a declared input only a risk points at is a leaf by nature, which the leaf rule does not judge. For the Elaboration Architecture Baseline: register the asserted COMP-001 — NFR-006 Derives row there, with the matching Quality row. No Inception rework is required. |
 
 **New findings this milestone (record_artifact_finding, 1 Minor):**
 
@@ -342,6 +341,7 @@ class "Use-Case Model" as UCMf {
 
 class "Supplementary Specification" as SSSf {
   findings : 0
+  note : no finding ever recorded on it
 }
 
 class "Risk List" as RSKf {
@@ -356,7 +356,7 @@ class "Iteration Plan" as ITPf {
 class "Software Architecture Document" as SADf {
   Info : 1
   keys : SAD#F5 observation
-  note : re-recorded at this milestone; for the Elaboration baseline
+  note : SAD#F4 closed Resolved iter 3; SAD#F5 re-recorded standing, for the Elaboration baseline
 }
 
 class "Test Evaluation Summary" as TESf {
@@ -367,9 +367,9 @@ class "Test Evaluation Summary" as TESf {
 
 class "Totals of this lens" as TOT {
   open : 2 (1 Minor, 1 Info)
-  newly recorded this milestone : 2
-  closed this milestone : 7 (7 Resolved)
-  re-recorded standing : 2
+  newly recorded this milestone : 2 (1 Minor, 1 Info)
+  closed this milestone : 8 (8 Resolved)
+  re-recorded standing : 1 (SAD#F5)
   open Critical : 0
   open Major : 0
 }
