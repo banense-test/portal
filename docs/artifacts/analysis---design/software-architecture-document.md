@@ -299,7 +299,7 @@ end note
 
 ```plantuml
 @startuml
-title UC-009 Export Monthly Clocking CSV — candidate architecture exercised (Use-Case view, Inception iteration 1)
+title UC-009 Export Monthly Clocking CSV — candidate architecture exercised (Use-Case view)
 
 actor "HR Administrator\nHR AD group — NFR-005" as HR
 participant "COMP-001\nPortal Pages" as PAGES
