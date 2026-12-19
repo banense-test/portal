@@ -85,8 +85,7 @@ endlegend
 ```
 
 ## Adherence to Plan
-
-Fifteen of the sixteen planned work items ran as the plan carried them, in the process order the IARI DEVELOPMENT PROCESS sets for Inception. One produced more than the plan expected for it (variance B); one exit condition holds only at an earlier commit than the head of the branch (variance A).
+Fourteen of the sixteen planned work items had run when this assessment was written; items 15 and 16 — the LCO milestone review and the stakeholder confirmation gate — follow it and are not this iteration's to close. Twelve of the fourteen ran as the plan carried them. Two showed variance: one produced more than the plan expected for it (variance B), one exit condition holds only at an earlier commit than the head of the branch (variance A).
 
 | Planned work item | Owner | As executed | Variance |
 |---|---|---|---|
