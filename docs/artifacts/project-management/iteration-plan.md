@@ -3,22 +3,18 @@
 - Status: Draft — Inception iteration 2
 - Milestone Target: Lifecycle Objectives (LCO)
 ## Iteration Objectives
-
-**Inception, iteration 1.** Establish the project baseline the LCO milestone is judged against: the declared scope fixed as eleven use cases traced 1:1 to FR-001..FR-011, the risk register scored and answered, the candidate architecture named, the development environment stood up, and the coarse roadmap that carries the project to the Product Release baselined.
+**Inception, iteration 2 — the correction iteration.** The stakeholder withheld the sanction to advance past the LCO with two Major findings open on the Software Architecture Document (Software Architecture Document#F1, Software Architecture Document#F2) and two Minors recorded on other artifacts. This iteration closes those findings and returns the corrected baseline to the LCO review; it adds no scope.
 
 | # | Objective | Evidence that closes it |
 |---|---|---|
-| O1 | The declared scope is baselined as a named set of use cases, none paraphrased | Use-Case Model — UC-001..UC-011, Traceability table, 3 specified and 8 outlined |
-| O2 | The cross-cutting mechanisms the use cases depend on are stated once, outside the use-case boundary | Supplementary Specification — SS-01..SS-11 |
-| O3 | Every risk of the register is scored on the IARI scale, carries a strategy, and names the elements its mechanism threatens | Risk List — R001..R010 with 30 DependsOn edges |
-| O4 | The coarse roadmap and this iteration's fine plan are baselined, built on the IARI DEVELOPMENT PROCESS for this project | Iteration Plan — Plan and Milestones, Resources |
-| O5 | The candidate architecture is named, within the recorded version policy | Software Architecture Document (Software Architect, Analysis & Design — Medium) |
-| O6 | The build environment exists and produces the project's executable build | Implementation Model in the SCM (Integrator, Implementation — Medium) |
-| O7 | The development environment's process, contribution, deployment and branching rules are recorded | Development Case, `docs/CONTRIBUTING.md`, `docs/DEPLOYMENT_STRATEGY.md`, `docs/BRANCHING_STRATEGY.md` |
-| O8 | Scope, risk and viability are in a state the stakeholder can confirm at the LCO gate | this plan's Evaluation Criteria, and the LCO milestone review |
+| O1 | Every finding open on the Inception baseline is corrected: the two Major findings on the Software Architecture Document and the two Minor findings on the Development Case and the Use-Case Model | Software Architecture Document#F1, #F2 corrected; Development Case#F1 corrected; Use-Case Model#F1 corrected |
+| O2 | The register is re-scored against what the SCM observes now — the project build at the head of `main` is green | Risk List — R011 re-scored; the head-of-main run state recorded |
+| O3 | The roadmap carries the second Inception iteration and the gate that ordered it; the current and next iteration plans are rebaselined on the measured actual of a closed iteration | Iteration Plan — Plan and Milestones, Resources |
+| O4 | The corrected baseline is in a state the stakeholder can confirm at the LCO gate | Evaluation Criteria, and the LCO milestone review |
 
-**Out of these objectives this iteration:** no functional behaviour is implemented in Inception. The Implementation discipline runs at Medium intensity here for what the process names — Build Environment Setup — and not for component implementation, which is Construction's stage. No acceptance criterion is verified by test this iteration; each is bound to the iteration whose exit criteria will name it (see Evaluation Criteria).
+**Out of these objectives this iteration.** No functional behaviour is implemented in Inception, in either iteration. The Implementation discipline runs here for the build state at the head of `main` only, not for component implementation, which is Construction's stage. No acceptance criterion is verified by test this iteration; each is bound to the iteration whose exit criteria will name it (see Evaluation Criteria).
 
+**What this iteration does not do.** It does not re-open the declared scope, which the stakeholder confirmed, and it does not re-run the Inception stages that closed without a finding — the Vision, the Supplementary Specification, the use-case survey and the architecture decomposition stand as baselined.
 ## Plan and Milestones
 
 ### Coarse Roadmap
