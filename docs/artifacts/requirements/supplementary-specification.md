@@ -190,7 +190,6 @@ UC009 ..> SS07 : <<include>>
 | Browser → portal | Employee / HR → portal | Internal corporate network only (NFR-007); current Chrome and Edge (NFR-006); no offline mode beyond the clocking retry (AC-005) |
 
 ## Applicable Standards
-
 - **Closed value lists** — worker category: Full-time, Part-time, Contractor, Intern (CON-005); news category: General, HR, IT, Events (CON-021).
 - **Date and time representation** — dates ISO 8601 (`2026-06-22`) in the CSV export; times 24-hour `HH:mm` without seconds; hours as a two-decimal decimal number; storage in UTC, display and export in Europe/Madrid (FR-009, CON-008).
 - **UI accessibility** — at least AA contrast, visible focus, interaction targets of at least 40px, full keyboard-only operability (NFR-008).
@@ -199,4 +198,3 @@ UC009 ..> SS07 : <<include>>
 - **Technology baseline** — .NET 10, Razor Pages, REST API, PostgreSQL 18 (CON-011, CON-012, CON-013).
 - No external regulatory or compliance standard is declared as applying; NFR-003 states that no external compliance regime applies and no retention period is mandated.
 
-[OMITTED: Glossary — trigger not fired per get_optional_artifact_triggers (DC §5.2: specialist vocabulary requiring stakeholder-validated definitions is not declared; the two closed value lists are constraints CON-005 and CON-021, not glossary terms)]
