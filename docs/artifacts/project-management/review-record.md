@@ -56,23 +56,24 @@
 **Trace tree (S1, this milestone):** 69 Business roots, 199 nodes. The tree resolves the iteration-1 gate: NFR-002 → COMP-011 and NFR-007 → COMP-012 now Derives (closed SAD#F2). One «SUSPECT → System Analyst» edge stands — COMP-002 → UC-001 — the exact target of UCM#F2. The one «LEAF» declared requirement (NFR-006) is legally a leaf (its single edge is R009's DependsOn): SAD#F3 withdrawn on that rule; the substance is SAD#F5 (Info). The UCM's declared rows and the Risk List's DependsOn rows were verified against the tree — all carried.
 
 ### Management Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-**Milestone:** LCO — Inception iteration 1. **Review point:** Lifecycle Milestone — exit criteria, not iteration completion. **Lens:** Management Reviewer; the Project Approval Review is held inside this milestone as the sanction question, never verified earlier.
+**Milestone:** LCO — Inception iteration 2, the correction iteration the iteration-1 refusal ordered. **Review point:** Lifecycle Milestone — exit criteria, not iteration completion; the Project Approval and Project Planning reviews are held inside the LCO review, so no absence of an earlier approval is ever a finding. **Lens:** Management Reviewer, Project Management discipline.
 
-**Inspections recorded** (each point of the artifact's inspection list answered from the artifact, the declared input, the trace tree and the tool results):
+**Inspected set:** Vision, Risk List, Iteration Plan — the three artifacts the Work Order names. Every applicable point of each artifact's `get_inspection_checklist` list was answered from the artifact, the Use-Case Model and Iteration Assessment it builds on, the declared input, the trace-tree projection (69 Business roots, 199 nodes) and the build observation carried with the Risk List.
 
-| Artifact | Points | Pass | Fail | NotApplicable | Findings of this lens |
-|---|---|---|---|---|---|
-| Vision | 11 | 11 | 0 | 0 | none |
-| Risk List | 10 | 10 | 0 | 0 | none |
-| Iteration Plan | 12 | 12 | 0 | 0 | none |
+**LCO criteria applied by this lens** — the four the baseline names, evaluated on evidence:
 
-Thirty-three points, thirty-three Pass, zero failing points, zero findings. Full point-by-point evidence is in the recorded inspections; the disposition below states what the four LCO criteria rest on.
+| Criterion | Question answered | Where verified |
+|---|---|---|
+| Scope agreement | Do the stakeholders agree on what is in/out of scope? | Vision boundary verbatim with CON-001..CON-021; UC-001..UC-011 trace 1:1 to FR-001..FR-011 in the tree; the cycle's one open question (news categories) settled as CON-021; the stakeholder confirmed scope and objectives at Gate A (iteration 1) — confirmation stands |
+| Risk identification and answering | Have key risks been identified with magnitude ratings? | R001–R012 scored on the IARI scale, magnitude the band of the exposure product; every Significant-accepted risk cites the STK-001 pre-grant and its class; R011 (the build-state risk) re-scored upward on an SCM observation, its avoid stage named (Integrator, Architecture Build, Elaboration E-1) |
+| Feasibility of approach and initial plan | Can it be done? | Corrected candidate architecture inside the pinned version policy; the build gap at the head of main carried as R011 at Significant with the remedy stage named in Elaboration E-1, before anything rests on it; the roadmap carries I-2 and the gate that ordered it |
+| Plan against the IARI development process | Is the plan process-true? | 12 of 12 Iteration Plan points Pass; no work item, role at work, or exit criterion names work the process does not run in Inception; two currencies reported apart; no unit this system cannot measure; ACs cited by identifier and bound, none claimed verified this iteration |
 
-**LCO exit criteria as assessed by this lens:** scope agreement — Pass; risk identification and answering — Pass; feasibility of approach and initial plan — Pass; plan is process-true under the IARI DEVELOPMENT PROCESS — Pass. Basis in Disposition.
+**What the refusal of iteration 1 changes here.** The sanction refusal mints no finding and imposes no artifact work: it is a Gate answer — and its consequence (a correction iteration) is underway. What it changes for this lens is cadence: the ask happens again at the close of this iteration, once, after the Review Coordinator's moderation of THIS review is satisfactory. This turn records the inspection, the findings and the disposition; the ask is not made now — the work order names the gate, not the sanction, as this turn's target. The iteration-1 precedent stands: confirmation and sanction are independent gate answers, asked once, re-asked next review.
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->
