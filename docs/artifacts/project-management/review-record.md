@@ -739,13 +739,44 @@ title LCO milestone review, iteration 3 - Reviewer lens: reconcile, inspect, rec
 What this review hands forward: no Critical and no Major stands of this lens; the single Minor (TES#F3) rides its owner's next turn and the gate question proceeds. The Review Record is complete on my lens; the ask is the Management Reviewer's, after the Review Coordinator is satisfied.
 
 ### Business Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
+
+<!-- review: Inception I3 -->
 
 **Verdict: [BR-OK-INACTIVE] — Discipline NOT APPLICABLE per DC §4**
 
-DC §4 classification recorded by the Process Engineer: the project is not business-process-led (business-process-led = false: Cuba Corp does not ask the portal to model, document or redesign a business process. The declared goals (FR-001, FR-002, FR-007 and their derived companions) are system use cases the portal supports by recording clockings, publishing news and reading Active Directory (CON-006); the declared rules (CON-001 to CON-005, CON-021) are constraints carried by the Supplementary Specification. The Business Modeling discipline is inactive and the Business Process Analyst takes no turn. Classification recorded 2026-12-19T18:06:28Z).
+DC §4 classification recorded by the Process Engineer: the project is not business-process-led (business-process-led = false — Cuba Corp does not ask the portal to model, document or redesign a business process. The three declared goals (FR-001 clocking, FR-002 news, FR-007 directory) are system use cases the portal supports by recording clockings, publishing news and reading AD (CON-006); the declared rules (CON-001..CON-005, CON-021) are constraints and NFRs carried by the Supplementary Specification, not a business-rule set. The Business Modeling discipline is therefore inactive and the Business Process Analyst takes no turn. No hard deadline and no concurrent event-driven or reactive behaviour is declared: NFR-001 response-time thresholds and the AC-005 5-minute browser retry are request/response requirements of the declared Razor Pages application (CON-012, CON-014; UC-011), not a real-time system — the Capsule Designer does not take a turn. The current milestone's classification record was re-recorded 2026-12-19T19:25:36Z).
 
 Conclusion: BPA + BR are correctly INACTIVE for this engagement. No findings, no recommendations. Downstream reviewers (MR, RC) may treat the BM discipline as out-of-scope for the LCO milestone.
+
+```plantuml
+@startuml
+title Business Reviewer lens - LCO milestone review iteration 3 - disposition gate
+
+state "S1 inventory: DC classification + BM coverage" as S1
+S1 : get_dc_classification -> isBusinessProcessLed = false
+S1 : list_artifacts -> 10 artifacts, none from the BPA
+S1 : no business section exists to count
+
+state choice <<choice>>
+
+state "S_INACTIVE: BR-OK-INACTIVE per DC section 4" as SIN
+SIN : BPA + BR correctly INACTIVE for this engagement
+SIN : no findings, no recommendations
+SIN : BM discipline out-of-scope for the LCO milestone
+
+[*] --> S1
+S1 --> choice
+choice --> SIN : [isBusinessProcessLed is not true - recorded 2026-12-19T19:25:36Z]
+SIN --> [*]
+
+note bottom of SIN
+  Governance effect downstream: MR and RC treat BM as
+  out-of-scope; zero business sections in the Use-Case Model
+  is the classification's consequence, never a defect
+end note
+@enduml
+```
 
 ### Management Reviewer lens
 <!-- review: Inception I2 -->
