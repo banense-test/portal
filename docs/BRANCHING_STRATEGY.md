@@ -110,6 +110,67 @@ end note
 @enduml
 ```
 
+## Per-phase branching model
+
+```plantuml
+@startuml
+title Portal — per-phase branching model (activity view)
+
+start
+
+partition "Inception" {
+  :documentation and configuration only;
+  :no product code branch, no baseline tag;
+}
+
+partition "Elaboration — evolutionary architectural mechanism" {
+  :Integrator opens iteration/E<n> from main;
+  :Software Architect records the risk decision
+  (analysis-only | single-mechanism | candidates);
+  if (mechanism built ?) then (yes)
+    :feature/E<n>-<risk-id>[-<mechanism>]
+    from iteration/E<n> — production code in src/;
+    :Code Reviewer reviews the mechanism PR as production;
+    :Integrator merges APPROVED into iteration/E<n>;
+  else (analysis-only)
+    :no branch — the decision is the record;
+  endif
+  :iteration-close PR iteration/E<n> -> main;
+  :Software Architect approves + CI green;
+  :Integrator merges at the iteration's end;
+  :Integrator tags baseline-elaboration-E<n>-v<x>;
+}
+
+partition "Construction — feature branches" {
+  :Integrator opens iteration/C<n> from main;
+  :feature/C<n>-<uc-id>-<subject> from iteration/C<n>;
+  :Code Reviewer reviews; Integrator merges APPROVED;
+  :iteration-close PR iteration/C<n> -> main;
+  :Software Architect approves + CI green;
+  :Integrator merges at the iteration's end;
+  :Integrator tags baseline-construction-C<n>-v<x>;
+}
+
+partition "Transition — hotfixes and release" {
+  :hotfix/T<n>-<subject> from main, express review;
+  :Integrator merges to main;
+  :Integrator tags baseline-transition-T<n>-v<x>;
+  :Configuration Manager creates the SCM release
+  on that baseline, with the Deployment Manager's Release Notes;
+}
+
+stop
+
+note right
+  No samples/poc/ directory and no ephemeral poc/* branch:
+  the Elaboration mechanism is the Construction baseline.
+  A baseline is never tagged mid-iteration.
+end note
+@enduml
+```
+
+Competing `candidates` in Elaboration: the Software Architect selects the winner and the Integrator closes the loser's PR per the recorded decision.
+
 ## Approval chain and merge rules
 
 | Merge | Who approves | Who merges | Condition |
@@ -120,16 +181,6 @@ end note
 | `chore/*` -> `main` | none | Author role | Config-as-code; direct commit, no PR |
 
 The baseline tag is written by the Integrator on the merge commit only. The Configuration Manager publishes the scheme and reports configuration status against it; it does not merge, tag or authorize a merge.
-
-## Per-phase branching model
-
-**Inception — documentation and configuration only.** No product code branch exists. Changes to `docs/BRANCHING_STRATEGY.md` are `chore/` config-as-code commits direct to `main`. No baseline is tagged.
-
-**Elaboration — evolutionary architectural mechanism, mirroring Construction.** The architectural prototype becomes the Construction baseline, not throwaway sample code. A technical risk is retired by analysis (the Software Architect records the decision) or by building the real mechanism in `src/` on `feature/E{n}-{risk-id}[-{mechanism}]` based on `iteration/E{n}`. The Software Architect records the decision as a process fact (`analysis-only` | `single-mechanism` | `candidates`). The Code Reviewer opens and reviews each mechanism PR as production; the Integrator merges the APPROVED mechanism into `iteration/E{n}`. For competing `candidates` the Architect selects the winner and the Integrator closes the loser's PR per the recorded decision. At each iteration's close the Integrator opens `iteration/E{n} -> main`; once the Software Architect approves it, the Integrator merges it at the iteration's end and tags `baseline-elaboration-E{n}-v<x>`. There is no `samples/poc/` and no ephemeral `poc/*` branch.
-
-**Construction — feature branches.** Use-case realizations on `feature/C{n}-{uc-id}-{subject}` based on `iteration/C{n}`; the Code Reviewer reviews, the Integrator merges APPROVED into `iteration/C{n}` and opens `iteration/C{n} -> main` at each iteration's close; once the Software Architect approves it, the Integrator merges it at the iteration's end and tags `baseline-construction-C{n}-v<x>`.
-
-**Transition — hotfixes and the release.** `hotfix/T{n}-{subject}` from `main`, express review; the Integrator merges to `main` and tags `baseline-transition-T{n}-v<x>`. The Configuration Manager creates the SCM release on that release baseline, with the Release Notes the Deployment Manager wrote. No release baseline, no release.
 
 ## Cross-phase invariants
 
