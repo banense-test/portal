@@ -1,0 +1,202 @@
+## Document Control
+
+- Phase: Inception
+- Status: Draft — Inception iteration 1
+- Milestone Target: Lifecycle Objectives (LCO)
+
+## Functionality
+
+**SS-01 Corporate SSO authentication — NFR-004, CON-010, CON-014, CON-017.** The portal is an OIDC client of the existing Keycloak, which federates Active Directory. Every use case requires an authenticated session; the employee signs in with corporate AD credentials and no separate portal credential exists. Keycloak runs inside the corporate network, so the OIDC redirect is an intra-network call and login keeps working with no internet link. The client is already registered and its credentials are with the team. No Keycloak work of any kind is in scope — no realm design, no client provisioning, no hosting. Development uses placeholder issuer, client id and client secret held in configuration, never in code.
+
+**SS-02 AD-group authorization — NFR-005.** Two authorization levels, both from Active Directory group membership: members of the HR AD group may publish, edit, unpublish and feature news, manage worker categories, view all clockings, correct or insert clockings, and export the CSV; everybody else is an employee with read access to news and the directory plus their own clockings. That is the whole model: no role matrix, no permission screen, no per-category rule, and the worker category never drives access control. Authorization is enforced server-side on every request, not by hiding navigation.
+
+**SS-03 Mandatory audit traceability — NFR-003.** Written for compliance and read directly from the database by whoever needs it; there is no in-portal audit view and building one is out of scope. No external compliance regime applies and no retention period is mandated. Audited events and their required content:
+
+| Audited event | Recorded content |
+|---|---|
+| Publish a news item (UC-003) | author, timestamp |
+| Edit a published news item (UC-004) | author, timestamp |
+| Unpublish a news item (UC-005) | author, timestamp |
+| Change a worker category (UC-008) | author, timestamp |
+| Correct or insert a clocking (UC-011) | who, when, previous value, free-text reason — the only case that also carries a previous value and a reason |
+
+Employee fields are read-only from AD, so there is nothing to audit there. The audit record is append-only and is never removed by an unpublish: unpublishing hides, it never deletes (CON-004).
+
+**SS-04 Clocking day rule — CON-001.** At most one clocking pair per employee per calendar day; a pair never crosses midnight because Cuba Corp runs no shift spanning a date boundary. A clocking still open at midnight is an incomplete day. Every export row is keyed by that single calendar date, evaluated in Europe/Madrid.
+
+**SS-05 Closed value lists — CON-005, CON-021.** Two closed lists, both fixed for this project, neither configurable, no screen to create or rename a value, no additional value without a Change Request:
+
+- **Worker category** — Full-time, Part-time, Contractor, Intern. A worker has at most one category and it may be empty; employees without a category still appear in the directory and the export with the field blank, and no default value may be invented. Descriptive only: used in the directory column that also filters it and in the CSV export column.
+- **News category** — General, HR, IT, Events. HR selects the value when publishing or editing an item; employees filter the news by it.
+
+**SS-06 Featured-at-most-one invariant — CON-003.** At most one news item is featured at any moment. The invariant must hold wherever the change comes from, not only in the form HR happens to use. Featuring is a manual flag HR sets when publishing or editing — never automatic, no criteria, dates or rules that promote an item. Featuring one un-features the previous; HR may un-feature and leave none, in which case the banner does not appear; unpublishing the featured item un-features it and never promotes another.
+
+**SS-07 CSV export contract — FR-009, CON-009, CON-008.**
+
+- Columns, in this order, exactly: `EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected`
+- `EmployeeId` is the AD sAMAccountName, read from the authenticated session and written as-is; no mapping table.
+- Scope: one calendar month in Europe/Madrid, 00:00 on the first day to 23:59:59 on the last day, timestamps written in Madrid local time.
+- `Date` ISO 8601 (`2026-06-22`); `ClockIn` and `ClockOut` 24-hour `HH:mm` without seconds (`08:02`, `17:03`); `HoursWorked` decimal hours with two decimals (`8.25`) computed from the recorded clocking times — not from the minute-rounded values shown; `Corrected` is `Y` when HR corrected or inserted any clocking of that day, `N` otherwise.
+- A day with a clock-out missing exports with `ClockOut` and `HoursWorked` empty — a zero would assert the employee worked no hours; the row is still exported so the incident stays visible to whoever fixes it.
+- One row per employee per day that has at least one clocking; a day with no clocking produces no row.
+
+**SS-08 Clocking retry and idempotency — AC-005.** Where a clocking press is held, declared: the clocking page keeps the press in browser localStorage and retries the POST for up to 5 minutes. The server accepts the timestamp the client sends — the time the employee pressed, not the time the server received it — and rejects duplicates by an idempotency key. One action, one queue, one entity: two presses by the same employee cannot conflict, so there is nothing to reconcile. Applies to clocking only; the directory and the news need the network and show a no-connection message, caching nothing. Beyond 5 minutes the employee reports the clocking to HR.
+
+**SS-09 No local copy of employee data — CON-006, CON-007.** The six non-category fields (name, job title, department, office, email, extension) live in Active Directory, are read over LDAP and are read-only in the portal: no edit form, no local copy, no synchronisation, no reconciliation screen, no conflict resolution. The portal's own person record is the two-column link AD user id → category and nothing else; the portal goes to AD by id and reads the rest.
+
+**SS-10 No data migration — CON-018.** The portal starts empty and records clockings from go-live onwards. The historical Excel sheets stay on the shared drive as a read-only archive and are not imported.
+
+```plantuml
+@startuml
+title Portal — how use cases depend on the Supplementary Specification mechanisms
+
+left to right direction
+skinparam packageStyle rectangle
+
+package "Use cases (Use-Case Model)" as UCS {
+  usecase "UC-001 Clock In / Clock Out" as UC001
+  usecase "UC-002 Read Internal News" as UC002
+  usecase "UC-003 Publish News Item" as UC003
+  usecase "UC-004 Edit Published News Item" as UC004
+  usecase "UC-005 Unpublish News Item" as UC005
+  usecase "UC-006 Feature News Item" as UC006
+  usecase "UC-007 Search Directory" as UC007
+  usecase "UC-008 Assign Worker Category" as UC008
+  usecase "UC-009 Export Monthly CSV" as UC009
+  usecase "UC-010 View All Clockings" as UC010
+  usecase "UC-011 Correct / Insert Clocking" as UC011
+}
+
+package "Supplementary Specification — cross-cutting mechanisms, NOT use cases" as SS {
+  rectangle "SS-01 Corporate SSO\nNFR-004 - OIDC via Keycloak\nfederating AD" as SS01
+  rectangle "SS-02 AD-group authorization\nNFR-005 - HR / employee only" as SS02
+  rectangle "SS-03 Audit recording\nNFR-003 - who, when\nplus previous value, reason" as SS03
+  rectangle "SS-04 Clocking day rule\nCON-001 - one pair per day" as SS04
+  rectangle "SS-05 Closed value lists\nCON-005 worker - CON-021 news" as SS05
+  rectangle "SS-06 Featured-at-most-one\nCON-003" as SS06
+  rectangle "SS-07 CSV contract\nFR-009 - CON-009" as SS07
+}
+
+UC001 ..> SS01 : <<include>>
+UC002 ..> SS01 : <<include>>
+UC003 ..> SS01 : <<include>>
+UC004 ..> SS01 : <<include>>
+UC005 ..> SS01 : <<include>>
+UC006 ..> SS01 : <<include>>
+UC007 ..> SS01 : <<include>>
+UC008 ..> SS01 : <<include>>
+UC009 ..> SS01 : <<include>>
+UC010 ..> SS01 : <<include>>
+UC011 ..> SS01 : <<include>>
+
+UC003 ..> SS02 : <<include>>
+UC004 ..> SS02 : <<include>>
+UC005 ..> SS02 : <<include>>
+UC006 ..> SS02 : <<include>>
+UC008 ..> SS02 : <<include>>
+UC009 ..> SS02 : <<include>>
+UC010 ..> SS02 : <<include>>
+UC011 ..> SS02 : <<include>>
+
+UC003 ..> SS03 : <<include>>
+UC004 ..> SS03 : <<include>>
+UC005 ..> SS03 : <<include>>
+UC008 ..> SS03 : <<include>>
+UC011 ..> SS03 : <<include>>
+
+UC001 ..> SS04 : <<include>>
+UC009 ..> SS04 : <<include>>
+UC010 ..> SS04 : <<include>>
+UC011 ..> SS04 : <<include>>
+
+UC002 ..> SS05 : <<include>>
+UC003 ..> SS05 : <<include>>
+UC004 ..> SS05 : <<include>>
+UC007 ..> SS05 : <<include>>
+UC008 ..> SS05 : <<include>>
+UC009 ..> SS05 : <<include>>
+
+UC002 ..> SS06 : <<include>>
+UC003 ..> SS06 : <<include>>
+UC005 ..> SS06 : <<include>>
+UC006 ..> SS06 : <<include>>
+
+UC009 ..> SS07 : <<include>>
+@enduml
+```
+
+## Usability
+
+- **NFR-009** — the UI language is English, with two actors addressed on screen: Employee and HR Administrator.
+- **NFR-008** — accessibility baseline: at least AA contrast, visible focus, interaction targets of at least 40px, full keyboard-only operability, as declared in the design-system header of the authoritative design reference.
+- **CON-019** — `docs/inputs/employee-portal-design.html` is mandatory and authoritative for the UI visual layer, not only for its structure; the portal implements it.
+- **AC-003** — any employee finds a colleague's phone or email in under 10 seconds: one search field over name, department or office, results showing the six AD fields plus category.
+- **AC-004** — 80% of employees complete at least one clocking with no prior training: the clocking page presents the one button matching the employee's current status.
+- Every user-facing flow is reachable and completable by keyboard alone; the clocking confirmation and the no-connection message are announced so they are perceivable without a pointer.
+- The clocking page carries one page-level script for the retry criterion; Razor Pages with no client-side framework and no client-side router otherwise (CON-012).
+
+## Reliability
+
+- **NFR-002** — availability during extended working hours, Monday to Friday 07:00–19:00, with fault tolerance within the corporate network. 24/7 operation is not required.
+- **SS-08 / AC-005** — a clocking press survives a corporate-network outage of up to 5 minutes: the press is held in localStorage and the POST retried; the server accepts the client timestamp and rejects duplicates by an idempotency key. Beyond 5 minutes the employee reports the clocking to HR.
+- **AC-005 failure behaviour** — the directory and the news require the network and show a no-connection message; nothing is copied locally, so there is nothing to cache or sync.
+- **CON-001 failure behaviour** — a clocking still open at midnight is fixed as an incomplete day for that calendar date; it is not carried into the next day. It surfaces in UC-010 and is resolved by HR under UC-011.
+- **CON-004** — unpublishing hides and never deletes, so no user action can destroy the audit trail.
+- **CON-020** — backup and restore of the PostgreSQL instance are Infrastructure's existing practice, confirmed in writing with a verified restore test; no backup design, tooling or restore procedure is part of this project.
+- No recovery-time or recovery-point objective is declared; NFR-002's fault tolerance inside the corporate network is the declared availability statement.
+
+## Performance
+
+- **NFR-001** — pages load in under 3 seconds on the corporate network, measured as the employee experiences it: from the browser's request to the page displayed and usable, including the clocking page's script. Server response time is the engineering target that makes this achievable, not a substitute for the measure.
+- **NFR-001** — the clock in/out operation responds in under 1 second.
+- **NFR-001** — the export of one calendar month (200 employees, at most one row per employee per day) is bounded by the same page-response expectation for the request that produces the file.
+- No throughput, concurrency or resource-usage threshold is declared beyond these response times. The load basis is the declared population: 200 employees across 3 offices.
+
+## Supportability
+
+- **CON-011** — backend is .NET 10 with a REST API.
+- **CON-012** — frontend is Razor Pages, intranet, no SPA: no client-side framework, no client-side router. A page-level script on an already-rendered page is Razor Pages as normal, and the clocking page needs one for the retry criterion.
+- **CON-013** — PostgreSQL 18; the major is pinned, the patch level floats.
+- **CON-017** — the OIDC client and the LDAP connection are configured with placeholder values (issuer, client id, client secret, LDAP host, bind account, base DN) held in configuration and never in code; Infrastructure puts the real values in at deployment. Development and test run against stand-ins the team controls: a test OIDC issuer and a test directory carrying the declared attributes, including entries whose job title or extension is empty.
+- **SS-03** — the audit is read directly from the database; no in-portal audit view is built and none is maintained.
+- **CON-005, CON-021** — the two closed value lists are fixed data with no administration screen; changing either requires a Change Request, which keeps the configuration surface small.
+- **CON-010** — the portal is a .NET application on the existing internal Windows Server estate operated by Infrastructure; no new platform kind is introduced for them.
+
+## Design Constraints
+
+| Constraint | Constraint on the design |
+|---|---|
+| CON-006 | The six non-category employee fields are read from Active Directory over LDAP and are read-only in the portal; no edit form, no local copy |
+| CON-007 | The portal's only person record is the two-column link AD user id → category; no synchronisation, no reconciliation, no conflict resolution |
+| CON-008 | All three offices are in Europe/Madrid; clockings are stored in UTC and displayed in Europe/Madrid; no multi-timezone case, no normalisation to design |
+| CON-009 | CSV EmployeeId is the AD sAMAccountName, taken from the authenticated session, written as-is; no mapping table |
+| CON-014 | Keycloak runs inside the corporate network; the OIDC redirect is an intra-network call; no cloud node for Keycloak in any deployment view |
+| CON-015 | Build and test run on the hosted CI of the configured SCM provider; CI holds no production data or credentials and never deploys — deployment is done by Infrastructure |
+| CON-016 | No token budget or cap exists and none is to be set; declared scope is never cut or deferred to fit an estimate |
+| CON-019 | The UI visual layer is fixed by `docs/inputs/employee-portal-design.html` and is mandatory |
+| CON-012 | No SPA: no client-side framework and no client-side router; page-level script permitted and required on the clocking page |
+| CON-013 | PostgreSQL 18 major pinned; installed by Infrastructure on the existing estate |
+| CON-011 | .NET 10 backend exposing a REST API |
+
+## Interfaces
+
+| Interface | Direction | Contract |
+|---|---|---|
+| Keycloak — OIDC | Portal → Keycloak (internal network) | OIDC authorization-code sign-in federating AD; the client is already registered, credentials in configuration (NFR-004, CON-010, CON-014, CON-017). No Keycloak deployment, provisioning or realm design |
+| Active Directory — LDAP | Portal → AD (read only) | Reads the six employee fields (name, job title, department, office, email, extension) and AD group membership for the HR/employee authorization level (CON-006, NFR-005). No write to AD anywhere; AD is not modified by this project. Development against a stand-in directory including entries with an empty job title or extension (CON-017, R001) |
+| CSV export file | Portal → HR (download) | The contract of SS-07: eight columns in the declared order, one calendar month in Europe/Madrid, ISO 8601 date, 24-hour HH:mm without seconds, two-decimal hours, `Corrected` Y/N, one row per employee per day with at least one clocking (FR-009, CON-009) |
+| REST API | Razor Pages client → backend | The portal's own API between its pages and its backend (CON-011); the clocking POST carries the client timestamp and the idempotency key (AC-005) |
+| PostgreSQL | Backend → database | The portal's own store: clockings, news items, the worker-category link, audit records (CON-013) |
+| Browser → portal | Employee / HR → portal | Internal corporate network only (NFR-007); current Chrome and Edge (NFR-006); no offline mode beyond the clocking retry (AC-005) |
+
+## Applicable Standards
+
+- **Closed value lists** — worker category: Full-time, Part-time, Contractor, Intern (CON-005); news category: General, HR, IT, Events (CON-021).
+- **Date and time representation** — dates ISO 8601 (`2026-06-22`) in the CSV export; times 24-hour `HH:mm` without seconds; hours as a two-decimal decimal number; storage in UTC, display and export in Europe/Madrid (FR-009, CON-008).
+- **UI accessibility** — at least AA contrast, visible focus, interaction targets of at least 40px, full keyboard-only operability (NFR-008).
+- **UI language** — English; actor labels on screen are Employee and HR Administrator (NFR-009).
+- **Browser support** — current versions of Chrome and Edge (NFR-006).
+- **Technology baseline** — .NET 10, Razor Pages, REST API, PostgreSQL 18 (CON-011, CON-012, CON-013).
+- No external regulatory or compliance standard is declared as applying; NFR-003 states that no external compliance regime applies and no retention period is mandated.
+
+[OMITTED: Glossary — trigger not fired per get_optional_artifact_triggers (DC §5.2: specialist vocabulary requiring stakeholder-validated definitions is not declared; the two closed value lists are constraints CON-005 and CON-021, not glossary terms)]
