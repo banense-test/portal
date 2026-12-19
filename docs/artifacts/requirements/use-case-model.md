@@ -114,7 +114,6 @@ Volatility notes, for the architect's decomposition: **UC-001 is High** — the 
 Priority is MoSCoW. Every use case is **Must**: the declared scope contains no lower priority, and declared scope is never cut or deferred (CON-016).
 
 ## Use-Case Specifications
-
 ### UC-001 Clock In and Clock Out
 
 **Primary actor:** Employee. **Priority:** Must. **Volatility:** High.
@@ -138,12 +137,27 @@ Priority is MoSCoW. Every use case is **Must**: the declared scope contains no l
 
 ```plantuml
 @startuml
-title UC-001 Clock In and Clock Out — main flow and AC-005 network-outage path
+title UC-001 Clock In and Clock Out — main flow, alternative A1 and the AC-005 network-outage path
 
 |Employee|
 start
 :Open the clocking page (already signed in via Keycloak — NFR-004);
-:Shown the one button matching current status\n(Clock In when no open clocking, Clock Out when one is open);
+
+|Portal|
+:Read the employee's clocking status for today\n(calendar day in Europe/Madrid — CON-001);
+
+if (Has a complete pair for today?) then (yes — A1)
+  |Portal|
+  :Refuse a new press — the button shows the completed day\n(CON-001: at most one pair per employee per calendar day);
+  |Employee|
+  :Sees the completed day; no clocking is stored;
+  stop
+else (no)
+  |Employee|
+  :Shown the one button matching current status\n(Clock In when no open clocking, Clock Out when one is open);
+endif
+
+|Employee|
 :Press the button, capturing the time of the press;
 note right
   AC-005: the timestamp is the moment the
