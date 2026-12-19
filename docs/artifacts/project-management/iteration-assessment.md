@@ -570,13 +570,13 @@ No test has been executed, in this iteration or in Inception at all, and none wa
 ## External Changes
 **No change request was raised this iteration.** No Change Request artifact exists in the project; the Change Control Manager's work item records its absence rather than an omission. Every open change request is therefore zero, and there is no N+1 adjustment to schedule from one.
 
-**No stakeholder answer changed the baseline during the iteration.** Thirteen human interactions were recorded as taken; the measured waiting time for them is 0:00:00 of queue time. The one pending stakeholder act is the LCO confirmation gate, which follows this assessment.
+**The one stakeholder order this iteration ran on.** At the LCO re-review of iteration 2 the stakeholder withheld the sanction a second time and ordered the team to fix the current findings. That order is not a change request and changes no declared scope: the iteration added no use case, dropped none and cut none.
 
-**What moved, and it moved outside the baseline.** One fact of observable state: the project build's run at the head of `main` — 50524126436 on commit 33b0ec20 — ended cancelled, while the declared build of record stands at the earlier commit 0c1a5bab. Registered as variance C and carried as R011 at Significant. It changes no declared requirement or constraint and it is not a change request.
+**What moved, and it moved outside the baseline.** One fact of observable state: the project build's run at the head of `main` — 50531663753 at commit 47818c55, success — sits ahead of the declared build of record, run 50516901981 at commit 0c1a5bab. Registered as variance D and carried as R011 at Moderate. It changes no declared requirement or constraint and it is not a change request.
 
-**No finding changed the declared scope.** The four findings the LCO review recorded are corrections inside the baseline, not scope changes: two Major on the Software Architecture Document and two Minor on the Development Case and the Use-Case Model. Their corrections are in the artifacts; their closure is the Reviewer lens's act at the review that follows.
+**No finding changed the declared scope.** Every finding the LCO re-review left open is a correction inside the baseline — one Major on the Use-Case Model and six Minors across the Vision, the Use-Case Model, the Software Architecture Document, the Risk List and the Test Evaluation Summary. Each correction is in its artifact; each finding's closure is the Reviewer lens's act at the review that follows.
 
-**Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. All six OPTIONAL triggers were re-read this iteration via the oracle and remain `fired = false`. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands and binds the Elaboration architecture baseline. The declared scope, the eleven use cases and the five acceptance criteria are unchanged.
+**Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. All six OPTIONAL triggers were re-read this iteration through the oracle and remain `fired = false`. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands and binds the Elaboration architecture baseline. The declared scope, the eleven use cases and the five acceptance criteria are unchanged.
 
 ### Inception iteration 1 — external changes as recorded
 
@@ -589,6 +589,18 @@ No test has been executed, in this iteration or in Inception at all, and none wa
 **What moved outside the baseline in iteration 1.** Two facts of state, both from the SCM: the project build's head-of-branch run was cancelled (R011), and the Test Evaluation Summary existed where the plan did not expect a document yet (variance B). Neither changed a declared requirement or constraint.
 
 **Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stood; the Business Process Analyst and the Capsule Designer took no turn. All six OPTIONAL triggers evaluated `fired = false`. The version policy stood.
+
+### Inception iteration 2 — external changes as recorded
+
+**No change request was raised that iteration.** No Change Request artifact exists in the project.
+
+**No stakeholder answer changed the baseline during the iteration.** Thirteen human interactions were recorded as taken; the measured waiting time for them is 0:00:00 of queue time. The one pending stakeholder act was the LCO confirmation gate, which followed that assessment.
+
+**What moved, and it moved outside the baseline.** One fact of observable state: the project build's run at the head of `main` — 50524126436 on commit 33b0ec20 — ended cancelled, while the declared build of record stands at the earlier commit 0c1a5bab. Registered as variance C and carried as R011 at Significant. It changed no declared requirement or constraint and it is not a change request.
+
+**No finding changed the declared scope.** The four findings the LCO review recorded in that iteration are corrections inside the baseline: two Major on the Software Architecture Document and two Minor on the Development Case and the Use-Case Model. Their corrections landed in the artifacts; their closure is the Reviewer lens's act at the review that followed.
+
+**Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stood; the Business Process Analyst and the Capsule Designer took no turn. All six OPTIONAL triggers were re-read that iteration via the oracle and remained `fired = false`. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stood and binds the Elaboration architecture baseline. The declared scope, the eleven use cases and the five acceptance criteria were unchanged.
 
 ## Rework Required
 **The findings open at this assessment.** Four findings stand open in the findings ledger as this assessment is written. The milestone review that follows re-inspects every one. The corrections they order are already in the artifacts; whether the defect is gone is the Reviewer lens's verdict, not this record's.
