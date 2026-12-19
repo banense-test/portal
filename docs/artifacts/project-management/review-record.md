@@ -22,13 +22,14 @@
 - Inspected set at this milestone: Vision, Risk List, Iteration Plan — all three carry this lens's inspection of this milestone, 33 of 33 points answered (31 Pass, 2 Fail, each Fail carrying its findingKey)
 
 ### Review Coordinator lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
+#### Document Control
 - Phase: Inception
-- Status: Draft — LCO milestone review, Inception iteration 1, round-1 moderation complete
-- Milestone Target: Lifecycle Objectives (LCO) — not achieved; the sanction question is not yet asked
+- Status: Draft — LCO milestone review, Inception iteration 2, round-1 moderation complete
+- Milestone Target: Lifecycle Objectives (LCO) — not achieved; the sanction question is asked by the Management Reviewer once, after this moderation closes satisfactory
 - Lens: Review Coordinator, Project Management discipline — Work Order 2026-12-19
-- Moderation round: 1 of at most 3 — this block holds only this milestone's coordination
+- Moderation round: 1 of at most 3 — this block holds only this milestone's coordination; the I-1 block survives with the same titles (Document Control, Review Scope and Criteria, Findings, Resolutions and Actions, Disposition).
 
 ## Review Scope and Criteria
 ### Reviewer lens
