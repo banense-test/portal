@@ -1,0 +1,199 @@
+## Document Control
+
+- Phase: Inception
+- Status: Draft — Inception iteration 1
+- Milestone Target: Lifecycle Objectives (LCO)
+
+## Risk Classification
+
+Every risk is scored on the IARI risk scale (Development Case §9.10). This register defines no scale of its own. Magnitude is the band its exposure (probability × impact) falls in — read off, never chosen.
+
+| Probability | Level | Means |
+|---|---|---|
+| 1 | Very low | 10 % or less |
+| 2 | Low | 11 % to 30 % |
+| 3 | Medium | 31 % to 50 % |
+| 4 | High | 51 % to 70 % |
+| 5 | Very high | More than 70 % |
+
+| Impact | Level | Means |
+|---|---|---|
+| 1 | Very low | No deviation from the plan worth recording |
+| 2 | Low | Extra work inside the current iteration; its objectives are still met |
+| 3 | Medium | An iteration objective slips to a later iteration the phase already plans |
+| 4 | High | The milestone slips: the phase needs an iteration it did not plan |
+| 5 | Very high | Success is endangered: a declared requirement or constraint can no longer be met as declared |
+
+| Magnitude | Exposure | Acceptance |
+|---|---|---|
+| High | 15–25 | Stakeholder's grant |
+| Significant | 9–12 | Stakeholder's grant |
+| Moderate | 5–8 | Project Manager |
+| Minor | 3–4 | Project Manager |
+| Low | 1–2 | Project Manager |
+
+**Granting instrument for the accepted risks of this register.** STK-001 pre-grants risk acceptance for R001, R002 and every team-identified risk whose mechanism is set by the declared constraints or lies outside the team's control (Infrastructure, HR, stakeholders) and that cannot be transferred, provided the treatment never cuts or defers declared scope; team-identified risks are adopted as first-class risks in the same numbering series (R003 onwards, in the order raised) so each carries a trace edge into the design. Each risk below states the class it falls in. No risk in this register is accepted on the Project Manager's authority alone; none requires a grant beyond the recorded policy.
+
+**Risks needing a development organization.** None. Every mechanism named below has an actor inside this project's declared constraints — the team working against the stand-ins of CON-017, the hosted CI, the human gates, or the declared data quality. No risk was retired as not applicable.
+
+**Scale of the register.** Both declared risks (R001, R002) are scored below, together with eight team-identified risks (R003–R010), raised in the order they were identified.
+
+```plantuml
+@startuml
+title Portal — Risk List structure: scoring, magnitude band and response
+
+class "Risk" as RISK {
+  +id : RNNN
+  +description : text
+  +probability : 1..5
+  +impact : 1..5
+  +exposure : probability x impact
+  +magnitude : Magnitude
+  +strategy : avoid | transfer | accept
+  +owner : role
+  +mitigationAction : text
+  +contingency : text
+  +stakeholderGrant : text
+  +status : Open | Accepted | Retired
+}
+
+class "ProbabilityLevel" as P {
+  +1 Very low  : 10% or less
+  +2 Low       : 11-30%
+  +3 Medium    : 31-50%
+  +4 High      : 51-70%
+  +5 Very high : more than 70%
+}
+
+class "ImpactLevel" as I {
+  +1 Very low  : no deviation worth recording
+  +2 Low       : extra work inside the iteration
+  +3 Medium    : an iteration objective slips
+  +4 High      : the milestone slips
+  +5 Very high : success is endangered
+}
+
+class "MagnitudeBand" as M {
+  +High         : exposure 15-25
+  +Significant  : exposure 9-12
+  +Moderate     : exposure 5-8
+  +Minor        : exposure 3-4
+  +Low          : exposure 1-2
+}
+
+class "ThreatenedElement" as T {
+  +element : FR / NFR / CON / AC / UC
+}
+
+RISK --> P : scored on
+RISK --> I : scored on
+RISK --> M : exposure = P x I\nband read off
+RISK --> T : DependsOn (Traces To)
+
+note right of RISK
+  Scale is the IARI baseline (Development Case §9.10).
+  This register defines none of its own.
+  A declared risk with no stated probability or impact
+  is unscored until the Project Manager scores it.
+end note
+note right of M
+  accept on High or Significant is the stakeholder's grant.
+  Here it is exercised through the recorded pre-granted
+  risk acceptance policy of STK-001, whose class each such
+  risk names — never self-granted.
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title Portal — how each risk in this register is answered
+
+start
+
+:Risk identified — declared input or team-identified;
+
+if (does its mechanism need a development organization —
+staffing, skills, morale, friction between people?) then (yes)
+  :RETIRE as not applicable — record the reason;
+else (no — every mechanism has an actor in this project)
+  :score probability 1..5 and impact 1..5 on the IARI scale;
+  :magnitude = the band of the product — never chosen;
+
+  if (strategy is avoid?) then (yes)
+    :name the stage whose work removes the cause —
+    its phase, its role and what it produces there;
+  elseif (strategy is transfer?) then (yes)
+    :name who bears the risk instead;
+  else (accept)
+    :state the mitigation action and the contingency plan;
+    if (magnitude is High or Significant?) then (yes)
+      :the stakeholder's grant, cited verbatim;
+      if (the recorded risk acceptance policy covers its class?) then (yes)
+        :the pre-grant is the granting answer — cite the class;
+      else (no)
+        :ask the stakeholder in the round the risk is raised;
+        :stays OPEN until answered — never self-granted;
+      endif
+    else (no — Moderate, Minor, Low)
+      :acceptance is the Project Manager's;
+    endif
+  endif
+endif
+
+:numbered in the declared series — R001, R002 declared;
+R003 onwards in the order raised;
+
+:model_add_trace DependsOn — RNNN to each element
+its mechanism threatens;
+
+stop
+@enduml
+```
+
+## Risk Register
+
+| ID | Risk | P | I | Exposure | Magnitude | Strategy | Traces To |
+|---|---|---|---|---|---|---|---|
+| R001 | Active Directory integration: the LDAP attributes the directory reads (job title, extension) may not be filled consistently across the three offices; if not tested early the directory shows gaps | 3 | 3 | 9 | Significant | accept — pre-granted, mechanism set by declared constraints (CON-006, CON-017) | CON-006, CON-017, FR-007, UC-007 |
+| R002 | Digital clocking adoption: some employees may keep using Excel out of habit if the change is not communicated well | 3 | 2 | 6 | Moderate | accept | BG-003, AC-004, FR-001, UC-001 |
+| R003 | The human validation of the real Keycloak and Active Directory, which Infrastructure performs with HR and which must reach the team before Elaboration closes (CON-017), arrives late — the stand-in configuration is not confirmed against the real systems and an Elaboration objective cannot close | 3 | 4 | 12 | Significant | accept — pre-granted, mechanism outside the team's control (STK-003, STK-001) and not transferable | CON-017, NFR-004, UC-007 |
+| R004 | A milestone confirmation gate: the stakeholder's answer to the milestone review is a queue of days, not a working stretch, and the phase closes only after it arrives | 3 | 3 | 9 | Significant | accept — pre-granted, mechanism outside the team's control (STK-001) | — |
+| R005 | Placeholder configuration (CON-017) is breached: a real OIDC client secret or a real LDAP bind credential reaches the repository or a CI log, which is the boundary CON-015 states CI must never cross | 2 | 4 | 8 | Moderate | accept | CON-015, CON-017 |
+| R006 | The clocking page's page-level script (AC-005 retry, client timestamp, idempotency key) inside Razor Pages with no SPA (CON-012) cannot hold NFR-001's two thresholds — page under 3 s including that script, clocking operation under 1 s | 2 | 4 | 8 | Moderate | accept — mechanism set by declared constraints (CON-012, AC-005, NFR-001) | AC-005, NFR-001, CON-012, UC-001 |
+| R007 | Measured spend rises without the milestone passing: the iteration re-reads the accumulated artifact surface and never closes, which is the schedule slip this process has instead of a calendar | 3 | 4 | 12 | Significant | accept — pre-granted, mechanism set by declared constraints (CON-016: no token cap, no scope cut) | CON-016 |
+| R008 | A clocking POST retried on the AC-005 path is accepted twice: the idempotency key is not enforced in the store and the day carries a duplicate clocking | 2 | 3 | 6 | Moderate | accept — mechanism set by a declared constraint (AC-005; CON-001 one pair per day) | AC-005, CON-001, UC-001 |
+| R009 | The recorded version policy (.NET 10, PostgreSQL 18 major pinned, CON-011, CON-013) cannot be honoured by the hosted CI build or the Infrastructure-managed estate, and the pinned major is not available without a deviation | 2 | 4 | 8 | Moderate | accept | CON-011, CON-013, NFR-006 |
+| R010 | The acceptance criteria AC-001 to AC-005 are conditions on people using the portal on the corporate network (a real outage, 200 employees, three months of adoption): the phase whose exit criteria name them cannot close on CI evidence alone, and a human validation round adds queue time the plan did not count as working time | 3 | 4 | 12 | Significant | accept — pre-granted, mechanism outside the team's control (STK-004, STK-001) | AC-001, AC-002, AC-003, AC-004, AC-005 |
+
+## Risk Mitigation and Contingency
+
+Every risk below is accepted; each carries a mitigation action and a contingency.
+
+| ID | Owner | Mitigation action | Contingency if it materialises | Status |
+|---|---|---|---|---|
+| R001 | Software Architect | The stand-in directory of CON-017 carries entries whose job title or extension is empty, so the empty-field path of UC-007 is designed and exercised against the stand-in in Elaboration instead of being discovered against real AD; an empty field renders empty and no default is invented | The affected field renders empty in the directory; a gap in the real data is corrected inside AD by Infrastructure (STK-003), outside the portal and outside this project — no portal-side workaround and no local copy | Accepted — pre-granted, STK-001 |
+| R002 | Project Manager | Adoption is measured by the declared goals (BG-003, AC-004); the product surface is fixed to require no training (one press for clocking, NFR-009 English UI, CON-019 authoritative design) | If adoption lags BG-003 after go-live, the response is a stakeholder decision: the portal's declared scope is unchanged and no declared scope is cut to chase adoption | Accepted — pre-granted, STK-001 |
+| R003 | Software Architect | Every directory and sign-in path is built and tested against the CON-017 stand-ins with placeholder values held in configuration, so no stage of Elaboration waits for Infrastructure; the human validation is named a risk in the plan rather than scheduled as work | The milestone is not closed before the validation arrives; the remedy the policy names is another iteration, never a scope cut | Accepted — pre-granted, STK-001 |
+| R004 | Project Manager | Each gate is asked once, with its question stated in the risk it bounds, so the queue is opened once; the gate is carried in the Iteration Plan as days of queue time and never as a forecast | Measured queue time is reported apart from agent time; the ceiling is 14 days, after which the process suspends and nothing is auto-filled; remedy is another iteration | Accepted — pre-granted, STK-001 |
+| R005 | Integrator | Every OIDC and LDAP setting is a placeholder held in configuration and never in code (CON-017); the CI workflow holds no production data or credentials and never deploys (CON-015); the real values are written by Infrastructure at deployment | A real credential that reaches the repository or a CI log is rotated by its owner — Infrastructure for Keycloak and AD; the configuration is corrected under a Change Request | Accepted |
+| R006 | Software Architect | The clocking page script is designed and exercised in Elaboration against the AC-005 path, and NFR-001's two thresholds — full page load including the script, and the clocking operation — are the measurements that decide it | A deviation from CON-012 or AC-005 is raised as a Change Request for the stakeholder to decide; the team does not self-grant it and declared scope is not cut to fit | Accepted — pre-granted, STK-001 |
+| R007 | Project Manager | Spend is measured at the first phase close and every later forecast is rebuilt from that measured actual; no token box exists and none is set (CON-016); the plan sizes no work item in a unit this system does not measure, and the next iteration is built from measurement, not assumption | A phase whose spend keeps rising without passing its milestone does not close early: the remedy is another iteration, never cutting or deferring declared scope | Accepted — pre-granted, STK-001 |
+| R008 | Designer | The idempotency key is a unique key on the stored clocking submission and the stored time is the client timestamp; the duplicate path is a test case that verifies UC-001 | A duplicate row on a day is corrected by HR under UC-011 — audited with who, when, previous value and reason; the employee has no self-service path (CON-002) | Accepted |
+| R009 | Software Architect | The version policy is recorded and anchored before implementation starts, and the Architecture Baseline stage of Elaboration resolves it against the registry; the build targets the pinned major (CON-011, CON-013) | An unavailable pinned major is a Change Request against the constraint — the team does not float the major; the estate is Infrastructure's and is not re-platformed for this project | Accepted |
+| R010 | Test Manager | Each acceptance criterion is bound to the iteration whose exit criteria name it and to the evidence that closes it (Iteration Plan, Evaluation Criteria); the AC-005 outage path is exercised at the 5-minute boundary against the stand-in; human validation is recorded as queue time, not as agent work | A human validation round that does not complete inside the phase does not let the phase close early; the remedy is another iteration | Accepted — pre-granted, STK-001 |
+
+## Traceability
+
+| Element | Traces From | Link Type | Traces To |
+|---|---|---|---|
+| R001 | — | DependsOn | CON-006, CON-017, FR-007, UC-007 |
+| R002 | — | DependsOn | BG-003, AC-004, FR-001, UC-001 |
+| R003 | — | DependsOn | CON-017, NFR-004, UC-007 |
+| R004 | — | DependsOn | — |
+| R005 | — | DependsOn | CON-015, CON-017 |
+| R006 | — | DependsOn | AC-005, NFR-001, CON-012, UC-001 |
+| R007 | — | DependsOn | CON-016 |
+| R008 | — | DependsOn | AC-005, CON-001, UC-001 |
+| R009 | — | DependsOn | CON-011, CON-013, NFR-006 |
+| R010 | — | DependsOn | AC-001, AC-002, AC-003, AC-004, AC-005 |
