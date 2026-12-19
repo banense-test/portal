@@ -157,7 +157,6 @@ The Architectural Proof-of-Concept optional artifact is not produced — its tri
 Two declared risks carry no architectural mitigation and are not answered by design: R002 (adoption habits) and the human-gate risks R004, R007, R010 are process risks owned by the Project Manager in the Risk List. R005 (a placeholder credential reaching the repository or a CI log) is answered by the configuration rule in ADR-006 and by CON-015's CI boundary, and is owned by the Integrator.
 
 ## Use-Case View
-
 ### Use cases prioritised by architectural significance
 
 Priority for the Project Manager's iteration planning: risk carried, structural coverage, and declared criticality. All eleven are Must; the ranking is about architectural attention, not business priority.
@@ -178,13 +177,12 @@ Priority for the Project Manager's iteration planning: risk carried, structural 
 
 ```plantuml
 @startuml
-title UC-001 Clock In and Clock Out — candidate architecture exercised (Use-Case view, Inception iteration 1)
+title UC-001 Clock In and Clock Out — candidate architecture exercised (Use-Case view)
 
 actor "Employee\nSTK-004" as EMP
 participant "COMP-001\nPortal Pages\n+ page script" as PAGES
 participant "COMP-008\nIdentity and\nAuthorisation" as AUTH
 participant "COMP-002\nClocking\nService" as CLK
-participant "COMP-009\nAudit Trail" as AUD
 database "COMP-011\nPortal Data Store" as DB
 
 EMP -> PAGES : press the Clock In / Clock Out button
@@ -202,10 +200,6 @@ alt network available
   activate DB
   DB --> CLK : stored / duplicate-ignored
   deactivate DB
-  CLK -> AUD : append clocking record\n(NFR-003 — who, when, previous value, reason)
-  activate AUD
-  AUD -> DB : write append-only audit row
-  deactivate AUD
   CLK --> PAGES : recorded time in UTC (CON-008)
   deactivate CLK
   PAGES --> EMP : confirmation, time in Europe/Madrid
@@ -225,8 +219,17 @@ note over DB
   the unique idempotency key is what makes a retried POST a no-op.
   At most one clocking pair per calendar day in Europe/Madrid (CON-001).
 end note
+note over CLK
+  No audit row is written on this path. SS-03 is the audited-event
+  authority: news publish, edit and unpublish, worker-category change,
+  and HR clocking correction or insertion — the employee's own press
+  is not an audited event. The stored clocking row already carries who
+  (sAMAccountName, CON-009) and when (the client timestamp, in UTC).
+end note
 @enduml
 ```
+
+The clocking press is one insert into the clocking family and nothing else: the stored row carries the identity and the client timestamp, so no audit append rides the 1-second path (NFR-001, SS-03). The audit append belongs to the correction path (UC-011) and to the news and category paths (SS-03).
 
 ### UC-007 Search Employee Directory — candidate architecture exercised
 
