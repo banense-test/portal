@@ -171,6 +171,113 @@ endlegend
 @enduml
 ```
 
+### Inception iteration 3 — the four phase objectives
+
+Judged against the exit criteria this iteration's plan carried (EC-20..EC-28) and the Test Evaluation Summary. A criterion is judged on its own evidence — the artifact section or observation named beside it. The findings of the LCO re-review stand open in the findings ledger at this assessment; their closure is the Reviewer lens's act in the review that follows this record.
+
+| Phase objective | Outcome | Basis |
+|---|---|---|
+| Define Project Scope | Met | This iteration added no use case and dropped none: UC-001..UC-011 still trace 1:1 to FR-001..FR-011 (Iteration Plan, Use Cases and Scenarios Addressed); no change request exists — EC-27 |
+| Identify Critical Risks | Met | R011 re-read on the observation the SCM reports now — run 50531663753 at commit 47818c55, success, against the declared build of record run 50516901981 at 0c1a5bab: Moderate (P2 × I3 = 6), strategy avoid, avoid stage the Integrator's Architecture Build in Elaboration E-1; R012 stands at High on the withheld sanction; no risk retired (Risk List) — EC-25 |
+| Tailor Development Process | Met | Development Case preserved as baselined — no finding open on it; all six OPTIONAL triggers re-read this iteration through the oracle, `fired = false` for all six |
+| Establish Feasibility | Met — variance D on the build state | The candidate architecture stands inside the pinned version policy and its diagram titles carry no superseded stamp (Software Architecture Document). The head of `main` is green at commit 47818c55 while the declared build of record names commit 0c1a5bab — R011 |
+
+**The iteration's own objectives, against EC-20..EC-28.**
+
+| # | Objective | Outcome | Evidence |
+|---|---|---|---|
+| O1 | The one open Major finding is resolved: the suspect edge COMP-002 → UC-001 is reviewed against the corrected UC-001 and cleared or re-registered by formal trace registration | Met | Trace tree, UC-001: the COMP-002 → UC-001 Realizes edge reads OK with no SUSPECT marker. Use-Case Model#F2 cited |
+| O2 | Every open Minor finding on the Inception baseline is corrected | Met — six corrections verified in the artifacts; the findings stay open in the ledger until the Reviewer lens resolves them at the review that follows | Vision#F1, Use-Case Model#F3, Software Architecture Document#F4, Risk List#F1, Test Evaluation Summary#F1 and #F2 corrected in their artifacts |
+| O3 | The register is re-read against what the SCM observes now and against what the withheld sanction proved | Met | Risk List — Risk Classification, Risk Register (R011 Moderate on run 50531663753 at 47818c55; R012 High on the withheld sanction), Risk Mitigation and Contingency; no risk retired |
+| O4 | The roadmap carries the third Inception iteration and the gate that ordered it; current and next plans stand on the measured actuals of the closed iterations | Met | Iteration Plan — Plan and Milestones (Coarse Roadmap, Current Iteration Plan, Next Iteration Plan), Resources |
+| O5 | The corrected baseline is in a state the stakeholder can confirm at the LCO gate | Not this iteration's to declare — the milestone review runs after this assessment | Evaluation Criteria; the LCO milestone review that follows |
+
+**Exit criteria results.**
+
+| # | Exit criterion | Result | Evidence |
+|---|---|---|---|
+| EC-20 | Use-Case Model#F2 resolved — the edge COMP-002 → UC-001 is reviewed against the corrected UC-001 and reads OK in the trace tree | Met | Trace tree under UC-001: `COMP-002 (Logical/Component) [Realizes]` with no SUSPECT marker. Use-Case Model#F2 cited; closure is the Reviewer lens's act |
+| EC-21 | Vision#F1 and Use-Case Model#F3 corrected — the Product Overview and use-case diagram titles drop the iteration stamp | Met | Vision — Product Overview, diagram title "Portal — system boundary, actors and use cases"; Use-Case Model — Use-Case Diagram, title "Portal — Use-Case Model (system boundary, actors, use cases)". Vision#F1, Use-Case Model#F3 cited |
+| EC-22 | Software Architecture Document#F4 corrected — the UC-007 sequence, UC-009 sequence and Data view titles drop the iteration stamp | Met | Software Architecture Document — Use-Case View, titles "UC-007 Search Employee Directory — candidate architecture exercised (Use-Case view)" and "UC-009 Export Monthly Clocking CSV — candidate architecture exercised (Use-Case view)"; Data View, title "Portal — Data view: the record families the portal owns". Software Architecture Document#F4 cited |
+| EC-23 | Risk List#F1 corrected — the Risk Classification cites the risk-magnitude scale of the IARI baseline and carries no pointer to a section the Development Case does not have | Met | Risk List — Risk Classification, first line: "scored on the risk-magnitude scale of the IARI baseline — probability 1–5 and impact 1–5, with the magnitude being the band the exposure falls in"; no pointer to a Development Case section. Risk List#F1 cited |
+| EC-24 | Test Evaluation Summary#F1 and #F2 corrected — the per-iteration surface refreshed from the SCM and the enumeration reading the twelve components | Met | Test Evaluation Summary — Document Control "Draft — Inception iteration 3"; Test Summary build rows read from the SCM this iteration; Test Scope: "the twelve components COMP-001..COMP-012" with COMP-012's PortalEndpoint carried as inspection of the record. The observation of record has since moved again — variance D. Test Evaluation Summary#F1, #F2 cited |
+| EC-25 | R011 re-read against the build state the SCM observes now; no risk retired without the artifact, result or observation that removes its cause | Met | `scm_get_build_status`: declared build of record run 50516901981 at 0c1a5bab, success; latest main-branch run 50531663753 at 47818c55, success, completed 2026-12-19 19:47:26Z. Risk List — R011 Moderate (P2 × I3 = 6), strategy avoid, avoid stage unchanged; no risk retired |
+| EC-26 | The roadmap carries the third Inception iteration and the gate that ordered it; the current plan is this iteration's and the next plan is Elaboration E-1's; no work item carries a size in a unit this system does not measure; the measured actuals are recorded in both currencies, apart | Met | Iteration Plan — Plan and Milestones (Coarse Roadmap names I-3 and the withheld gate; Current Iteration Plan is I-3's 16 items with no size; Next Iteration Plan is E-1's); the I-1 and I-2 actuals are carried apart from queue time and never summed |
+| EC-27 | No declared scope is cut or deferred, and no agent role is added to recover the withheld sanction | Met | Iteration Plan — Use Cases and Scenarios Addressed (eleven use cases, none dropped); Resources ("no role is added to recover the withheld sanction"; the same role profile as I-1 and I-2) |
+| EC-28 | The Iteration Assessment records the objectives met or missed against these exit criteria before the milestone review reads it | Met | this artifact, written before the LCO milestone review |
+
+**No objective was missed and none slipped.** O5 is not this iteration's to declare: the milestone review runs after this record.
+
+**Variance D — the head of `main` moved again after the plan was written.** Root cause: a commit, 47818c55, landed at the head of `main` with run 50531663753, success (completed 2026-12-19 19:47:26Z), while the declared build of record remains run 50516901981 at commit 0c1a5bab and the plan's work item 8 named run 50524225789 at ab5379b. Adjustment: R011 is re-read on the observation the SCM makes now — it stays Moderate (P2 × I3 = 6), strategy `avoid`, its avoid stage unchanged: the Integrator's Architecture Build in Elaboration E-1 re-establishes a successful run at the then-head before any component build rests on it (Iteration Plan, Next Iteration Plan work item 14; R011's mitigation row). No declared requirement or constraint is touched and no scope is cut.
+
+```plantuml
+@startuml
+title Portal — Inception I-3 as executed: the critical chain, the variance, and where the adjustment lands
+
+start
+
+:Process Engineer — Development Case stage
+Environment — High
+no finding open on the Development Case — preserved as baselined;
+
+:System Analyst — Vision and Use-Case Model corrections
+Requirements — Critical
+Vision#F1 and Use-Case Model#F3 — the iteration stamps come off both diagram titles
+Use-Case Model#F2 Major — the COMP-002 to UC-001 Realizes edge is cleared in the trace tree
+and reads OK, no SUSPECT marker;
+
+:Project Manager — Risk List and Iteration Plan
+Project Management — High
+Risk List#F1 — the scoring scale cites the risk-magnitude scale of the IARI baseline
+R011 re-read on the observation the SCM reports now; R012 re-scored High on the withheld sanction;
+
+:Software Architect — Candidate Architecture
+Analysis & Design — Medium
+Software Architecture Document#F4 — the UC-007 sequence, UC-009 sequence and Data view
+titles drop the iteration stamp;
+
+:Integrator — build state at the head of main
+Implementation — Medium
+run 50531663753 at commit 47818c55 on main, success, completed 2026-12-19 19:47:26Z
+the declared build of record is run 50516901981 at 0c1a5bab;
+
+if (did the head of main move after the plan was written?) then (yes)
+  :VARIANCE D — a commit 47818c55 landed at the head with run 50531663753, success;
+  note right
+    Adjustment: R011 re-read on the observation now —
+    Moderate (P2 x I3 = 6), strategy avoid, avoid stage unchanged:
+    the Integrator's Architecture Build in Elaboration E-1.
+  end note
+else (no)
+  :the observation of record held;
+endif
+
+:Test Manager — Test Plan stage
+Test — Low
+Test Evaluation Summary#F1 and #F2 — Document Control, the Test Summary build row from the SCM
+and the twelve components COMP-001..COMP-012 restated from the SAD;
+
+:Deployment Manager, Configuration Manager, Change Control Manager
+no change requested — no change request exists, the ledger is not opened;
+
+:Project Manager — Iteration Assessment
+this artifact, written before the milestone review reads it;
+
+:LCO milestone review — follows this assessment;
+:Stakeholder LCO confirmation gate — asked once, human queue time;
+
+stop
+
+legend right
+  No declared scope was cut or deferred, and no agent role was added.
+  Tokens and elapsed time are agent work; the gate is days of queue time —
+  reported apart, never summed. No token cap exists (CON-016).
+  Business Modeling is inactive (business-process-led = false);
+  Capsule Designer — real-time-system = false.
+endlegend
+@enduml
+```
+
 ## Adherence to Plan
 Fourteen of the sixteen planned work items had run when this assessment was written; items 15 and 16 — the LCO milestone review and the stakeholder confirmation gate — follow it. Twelve of the fourteen ran as the plan carried them. Two showed variance: one produced more than the plan expected for it (variance B), one exit condition held only at an earlier commit than the head of the branch (variance A).
 
