@@ -325,3 +325,141 @@ DC §4 classification recorded by the Process Engineer: the project is not busin
 Conclusion: BPA + BR are correctly INACTIVE for this engagement. No findings, no
 recommendations. Downstream reviewers (MR, RC) may treat the BM discipline as
 out-of-scope for the LCO milestone.
+
+### Management Reviewer lens
+<!-- review: Inception I1 -->
+
+<!-- review: Inception I1 -->
+
+**Disposition of the Management Reviewer — Recommendation to advance: YES, conditional.** The LCO criteria are met on this lens's evidence; the advance to Elaboration is recommended under two conditions, both already owned: the two SAD findings (SAD#F1, SAD#F2) closed by the Reviewer lens before any role consumes that artifact again, and this milestone's sanction asked once of STK-001 after the Review Coordinator finds the review satisfactory — the answer is the project's approval, and this record holds the ask.
+
+**LCO compliance** (exit criteria × inspected artifacts):
+
+```plantuml
+@startuml
+title LCO milestone — Management Reviewer compliance: exit criteria and inspected artifacts
+
+skinparam classAttributeIconSize 0
+
+class "LCO exit criteria" as LCO {
+  scope_agreement : stakeholders agree in/out — PASS
+  risk_identification : 11 risks IARI-scored and banded — PASS
+  approach_feasibility : pinned versions, stand-ins, green declared run — PASS
+  initial_plan : 16 items are process stages, no invented unit — PASS
+  approval_readiness : no Critical; question asked at Gate A only
+}
+
+class "Vision (11 points)" as VIS {
+  Pass : 11
+  Fail : 0
+  NotApplicable : 0
+}
+class "Risk List (10 points)" as RSK {
+  Pass : 10
+  Fail : 0
+  NotApplicable : 0
+}
+class "Iteration Plan (12 points)" as ITP {
+  Pass : 12
+  Fail : 0
+  NotApplicable : 0
+}
+class "Management-lens findings, open" as MFO {
+  Critical : 0
+  Major : 0
+  Minor : 0
+  state : none on the inspected artifacts
+}
+
+LCO --> VIS : judged from
+LCO --> RSK : judged from
+LCO --> ITP : judged from
+MFO ..> LCO : does not hold the gate
+
+note bottom of MFO
+  The two open Majors on the SAD belong to the
+  Reviewer lens (SAD#F1, SAD#F2): rework before any
+  role consumes the SAD again, closed by that lens.
+  This lens found no defect on Vision, Risk List or
+  Iteration Plan; their inspections are the record.
+end note
+@enduml
+```
+
+**Project health state machine at this review:**
+
+```plantuml
+@startuml
+title LCO milestone — project health state machine as of this review
+
+[*] --> Healthy
+
+state "Healthy — scope agreed, risks answered, plan process-true" as Healthy {
+  Healthy : Vision 11/11; Risk List 10/10; Iteration Plan 12/12
+  Healthy : no management-lens finding on any inspected artifact
+  Healthy : two SAD Majors belong to the Reviewer lens
+}
+
+state "At-Risk — open Major holds the sanction" as AtRisk {
+  AtRisk : any Major open on an artifact a later role consumes
+  AtRisk : rework before consumption; milestone not sanctioned
+  AtRisk : current holders: SAD#F1, SAD#F2 (Reviewer lens)
+}
+
+state "No-Go — open Critical suspends everything" as NoGo {
+  NoGo : stakeholder answer required before any advance
+  NoGo : record_milestone_auto_iterate(false) is rejected
+}
+
+Healthy --> AtRisk : Reviewer lens records a Major
+AtRisk --> Healthy : that lens resolves its finding
+Healthy --> NoGo : a Critical is recorded
+AtRisk --> NoGo : a Critical is recorded
+NoGo --> Healthy : stakeholder answers REQUIRES_USER_INPUT
+
+Healthy --> [*] : Gate A — sanction asked once,\nreview found satisfactory by the Review Coordinator
+
+note bottom of AtRisk
+  This milestone: the phase does not advance while the
+  SAD Majors stand. They are concrete and confined to one
+  artifact; their remediation is stated in the Reviewer's
+  record. No declared scope is touched by their correction.
+end note
+
+note right of NoGo
+  Empty this milestone. No Critical finding exists on
+  any artifact; nothing requires a stakeholder decision
+  to unblock the review itself.
+end note
+@enduml
+```
+
+**Where the gate stands:**
+
+```plantuml
+@startgantt
+title LCO milestone — where the gate stands (unanchored: no calendar date)
+
+[I-1 baseline] lasts 1 days
+[LCO milestone review] lasts 1 days
+[Reviewer lens - two SAD Majors open] lasts 1 days
+[Management lens - 0 findings on inspected set] lasts 1 days
+[Review Coordinator moderation] lasts 1 days
+[Gate A - stakeholder confirmation] lasts 1 days
+
+[LCO milestone review] starts at [I-1 baseline]'s end
+[Reviewer lens - two SAD Majors open] starts at [LCO milestone review]'s end
+[Review Coordinator moderation] starts at [Reviewer lens - two SAD Majors open]'s end
+[Gate A - stakeholder confirmation] happens at [Review Coordinator moderation]'s end
+
+@endgantt
+```
+
+**Basis of the recommendation:**
+1. Scope agreement is genuine: eleven use cases refine the eleven declared requirements one-to-one, the exclusion list is carried verbatim and policed, and CON-021's settled answer sits in the constraint it settles. Nothing on the boundary is ambiguous enough to need a stakeholder decision this round.
+2. The risk register answers the LCO question, not just lists it: scores, bands, strategies, owners, mitigations and contingencies; Significant acceptances cite the pre-granted policy of STK-001; R011's stale-build gap carries its own removal stage in Elaboration. No risk on this register awaits an answer only the stakeholder can give.
+3. Feasibility holds: the candidate architecture stays inside the pinned technology policy, the CON-017 stand-in strategy leaves no stage waiting on Infrastructure, and the budget discipline (CON-016, two currencies apart, no forecast before a phase close) is kept in both the plan and the assessment. The build state at the head of main is the one open operational gap and is already managed as R011.
+4. The plan is process-true: every work item is a stage the process runs in Inception, sizes are absent rather than invented, and no exit criterion names work the process does not run here.
+5. Nothing in the reviewed set creates a Critical decision for the stakeholder: the gate question will be whether STK-001 confirms what the LCO reviews and sanctions advancing — asked once, at Gate A, not before.
+
+[BUDGET: 8/56] — states complete; awaiting Review Coordinator moderation; on re-call, this lens answers concerns and then asks the sanction question at Gate A.
