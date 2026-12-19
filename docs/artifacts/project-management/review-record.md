@@ -811,7 +811,7 @@ partition "Moderation — round 1 of 3" {
 if (an open Critical finding?) then (yes)
   :the gate holds without asking anyone;
 else (no)
-  :ask STK-01 once at Gate A — confirm the LCO
+  :ask STK-001 once at Gate A — confirm the LCO
   and sanction advancing, with the open Major
   inside the question (lean: Conditional Go);
   if (sanction given?) then (yes)
