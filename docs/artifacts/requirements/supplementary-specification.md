@@ -5,7 +5,6 @@
 - Milestone Target: Lifecycle Objectives (LCO)
 
 ## Functionality
-
 **SS-01 Corporate SSO authentication — NFR-004, CON-010, CON-014, CON-017.** The portal is an OIDC client of the existing Keycloak, which federates Active Directory. Every use case requires an authenticated session; the employee signs in with corporate AD credentials and no separate portal credential exists. Keycloak runs inside the corporate network, so the OIDC redirect is an intra-network call and login keeps working with no internet link. The client is already registered and its credentials are with the team. No Keycloak work of any kind is in scope — no realm design, no client provisioning, no hosting. Development uses placeholder issuer, client id and client secret held in configuration, never in code.
 
 **SS-02 AD-group authorization — NFR-005.** Two authorization levels, both from Active Directory group membership: members of the HR AD group may publish, edit, unpublish and feature news, manage worker categories, view all clockings, correct or insert clockings, and export the CSV; everybody else is an employee with read access to news and the directory plus their own clockings. That is the whole model: no role matrix, no permission screen, no per-category rule, and the worker category never drives access control. Authorization is enforced server-side on every request, not by hiding navigation.
@@ -46,6 +45,8 @@ Employee fields are read-only from AD, so there is nothing to audit there. The a
 
 **SS-10 No data migration — CON-018.** The portal starts empty and records clockings from go-live onwards. The historical Excel sheets stay on the shared drive as a read-only archive and are not imported.
 
+**SS-11 Internal-network-only reachability — NFR-007.** The portal is reachable only from the internal corporate network. It is not published outside it and no hosted or cloud endpoint serves it. This is the runtime reachability of the portal only: the build and test toolchain runs on the hosted CI of the configured SCM provider and never deploys (CON-015). No offline mode exists beyond SS-08 — no PWA, no service worker, no installable app, and no client cache of the directory or the news.
+
 ```plantuml
 @startuml
 title Portal — how use cases depend on the Supplementary Specification mechanisms
@@ -75,6 +76,9 @@ package "Supplementary Specification — cross-cutting mechanisms, NOT use cases
   rectangle "SS-05 Closed value lists\nCON-005 worker - CON-021 news" as SS05
   rectangle "SS-06 Featured-at-most-one\nCON-003" as SS06
   rectangle "SS-07 CSV contract\nFR-009 - CON-009" as SS07
+  rectangle "SS-08 Clocking retry and idempotency\nAC-005 - localStorage, client\ntimestamp, idempotency key" as SS08
+  rectangle "SS-09 No local copy of employee data\nCON-006 - CON-007 - LDAP read\nonly, two-column category link" as SS09
+  rectangle "SS-11 Internal-network-only access\nNFR-007 - no offline mode\nbeyond SS-08" as SS11
 }
 
 UC001 ..> SS01 : <<include>>
@@ -122,9 +126,27 @@ UC005 ..> SS06 : <<include>>
 UC006 ..> SS06 : <<include>>
 
 UC009 ..> SS07 : <<include>>
+
+UC001 ..> SS08 : <<include>>
+UC007 ..> SS09 : <<include>>
+UC008 ..> SS09 : <<include>>
+UC009 ..> SS09 : <<include>>
+
+UC002 ..> SS11 : <<include>>
+UC007 ..> SS11 : <<include>>
+
+note bottom of SS11
+  SS-11 holds for every use case: the portal is reachable only
+  from the internal corporate network (NFR-007). Drawn once for
+  the two use cases whose failure path names the no-connection
+  message, to keep the diagram readable.
+end note
+note bottom of SS09
+  SS-10 No data migration (CON-018) is a project-level constraint:
+  the portal starts empty, so no use case includes it.
+end note
 @enduml
 ```
-
 ## Usability
 
 - **NFR-009** — the UI language is English, with two actors addressed on screen: Employee and HR Administrator.
