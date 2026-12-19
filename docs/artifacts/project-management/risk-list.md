@@ -1,9 +1,7 @@
 ## Document Control
-
 - Phase: Inception
-- Status: Draft — Inception iteration 1
+- Status: Draft — Inception iteration 2
 - Milestone Target: Lifecycle Objectives (LCO)
-
 ## Risk Classification
 Every risk is scored on the IARI risk scale (Development Case §9.10). This register defines no scale of its own. Magnitude is the band its exposure (probability × impact) falls in — read off, never chosen.
 
