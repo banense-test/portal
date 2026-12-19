@@ -91,8 +91,9 @@ rectangle "Architectural decisions (ADRs)" as ADRS {
   rectangle "ADR-004\nOne PostgreSQL 18 store;\ninvariants enforced in the store" as D4
   rectangle "ADR-005\nClocking: client timestamp +\nidempotency key + browser retry" as D5
   rectangle "ADR-006\nOIDC to the existing Keycloak;\ntwo AD-group levels, server-side" as D6
-  rectangle "ADR-007\nAppend-only audit in the same\ntransaction; read from the database" as D7
+  rectangle "ADR-007\nAppend-only audit of the events\nSS-03 names; read from the database" as D7
   rectangle "ADR-008\nCSV export isolated in its own\ncomponent, streamed" as D8
+  rectangle "ADR-009\nReachability as a named element:\nCOMP-012 publication boundary" as D9
 }
 
 rectangle "Declared constraints" as CONS {
@@ -102,8 +103,9 @@ rectangle "Declared constraints" as CONS {
   rectangle "CON-013 PostgreSQL 18 major pinned" as C4
   rectangle "AC-005 5-minute retry,\nclient timestamp, idempotency key" as C5
   rectangle "NFR-004 CON-014 existing Keycloak\nNFR-005 two AD-group levels" as C6
-  rectangle "NFR-003 audit of the events SS-03 names,\nno in-portal view" as C7
+  rectangle "NFR-003 SS-03 audited events,\nno in-portal view" as C7
   rectangle "FR-009 CSV contract" as C8
+  rectangle "NFR-007 internal network only" as C9
 }
 
 C1 ..> D1 : forces
@@ -114,6 +116,7 @@ C5 ..> D5 : forces
 C6 ..> D6 : forces
 C7 ..> D7 : forces
 C8 ..> D8 : forces
+C9 ..> D9 : forces
 
 note bottom of ADRS
   Every decision above is a consequence of a constraint the
