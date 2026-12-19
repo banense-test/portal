@@ -511,10 +511,9 @@ end note
 - COMP-012 is the only publication boundary: every request enters through it and nothing outside the internal network can reach it (NFR-007).
 
 ## Process View
-
 ```plantuml
 @startuml
-title Portal — Process view: one deployable, request-scoped, no background work (Inception iteration 1)
+title Portal — Process view: one deployable, request-scoped, no background work
 
 skinparam componentStyle rectangle
 
@@ -530,7 +529,7 @@ database "PostgreSQL 18\nconnection pool" as PG
 REQ --> RP
 REQ --> API
 API --> LDAPCALL
-API --> PG : transaction\n(clocking + its audit row)
+API --> PG : transaction per request —\nclocking press: one insert, no audit row;\nHR correction: new row + its audit row (SS-03)
 LDAPCALL --> PG : category join by AD user id
 
 note right of PROC
@@ -553,8 +552,9 @@ end note
 - **One deployable process.** The Razor Pages UI and the REST API share one ASP.NET Core application. Nothing is scheduled: the CSV export is HR-initiated, and no rule promotes a news item by itself (CON-003).
 - **The only concurrency that matters is a retried clocking POST.** Two copies of one press can arrive together on the AC-005 path; the store's unique idempotency key makes one insert win and the other a no-op (R008).
 - **Shared-state invariants are enforced in the store.** The featured-at-most-one rule (CON-003) and the one-pair-per-day rule (CON-001) are properties of the data, so they hold for every write path and not only for the form HR happens to use.
+- **A clocking press is one insert with no audit write on its path.** SS-03 is the audited-event authority — news publish, edit and unpublish, worker-category change, and HR clocking correction or insertion. The ordinary press stores its own row, which already carries who (sAMAccountName) and when (the client timestamp in UTC); the append-only audit insert sits on the HR correction path (UC-011) and on the news and category paths.
 - **No server-side cache of employee data.** A cache of the six AD fields would be the local copy CON-006 forbids; the directory read is per request.
-
+- **Reachability is a process-level property too.** The process listens on the internal estate only, behind COMP-012's publication boundary; there is no other serving surface (NFR-007).
 ## Deployment View
 
 The Deployment Model optional artifact is not produced — its trigger has not fired; the deployment topology is this section.
