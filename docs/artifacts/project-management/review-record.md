@@ -440,28 +440,27 @@ No finding of this lens was closed as Rejected or Deferred. The one defect that 
 Actions carried on other-lens findings (not this lens's to close): Use-Case Model#F2 (Reviewer, Major) — this lens verified the underlying edge itself in the trace tree this review; the closure/disposition is the Reviewer lens's act. The six Minors the Reviewer lens recorded at pass 2 are in the same position: the corrections are in the artifacts this review inspected, and their dispositions are the Reviewer lens's.
 
 ### Review Coordinator lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-#### Resolutions and Actions — LCO milestone review, iteration 2 (moderation round 1)
+**Concerns raised by this moderation this round (round 1, LCO at the I-3 boundary): 2** — both on the Reviewer lens, both kind CopiesMatchTheirOwner, each asking the lens to answer:
 
-**Concerns raised by this moderation this round: none.** Every recorded verdict of every executed lens was read against its artifact, its inspection checklist and the trace tree, and each held: every Fail verdict matches its artifact text verbatim (the Vision and Use-Case Model dating stamps, the SAD's three dated titles, the TES's stale iteration-1 surface and eleven-component enumeration, the Risk List's dangling §9.10 citation), every Pass verdict checked held, and the trace-tree basis of the Rejected SAD#F3 is real in the tree. An inspection that holds raises no concern; a round that raises none leaves the review satisfactory.
+| Concern | Lens · Artifact · point | Concern |
+|---|---|---|
+| Iteration Plan (concernId 1) | Reviewer · IARI-COPY Pass | Work item 5 (and work item 8, and the I-3 critical-chain legend) of the Iteration Plan restates "latest main run 50524225789 at ab5379b" as the SCM observation **now**, while the artifact that owns the fact — the Risk List's R011 row — reports it superseded by run 50531663753 at 47818c55 (success, completed 2026-12-19 19:47:26Z). The Pass does not hold; this is the defect recorded as Iteration Plan#F1 (Management Reviewer). |
+| Test Evaluation Summary (concernId 1) | Reviewer · IARI-SCM Pass | The Test Summary row states the latest main-branch run as 50524225789 at ab5389b-class source, while the owner (the Risk List's R011 row) carries 50531663753 at 47818c55 — and the TES's own R011-deferral row defers the build-state question to the Risk List. The IARI-SCM evidence claiming a live read matched the rows does not hold. |
 
-**Earlier-round concerns and their answers: none exist.** All `concerns` arrays in the recorded inspections are empty; this is round 1 of this milestone's moderation.
+**Earlier-round concerns and their answers: none exist.** All `concerns` arrays in the recorded inspections at this milestone are empty; concerns array entries begin when the lens answers — round 2 reads them.
 
 **The follow-up of this review — every open record, its owner, its deadline and what closes it.**
 
 | Finding | Owner | Deadline | What closes it |
 |---|---|---|---|
-| **Use-Case Model#F2 (Major, trace-gap)** — suspect edge COMP-002 → UC-001 | System Analyst | Before the phase closes, in the System Analyst's next turn | Formal Trace Registration: the System Analyst reviews the corrected UC-001 and its diagrams against the registered edge, then clears or re-registers COMP-002 → UC-001. Until it stands verified, the Use-Case Model is not consumed by any downstream role; with it cleared and re-verified, the LCO recommendation's single condition falls. |
-| Vision#F1 (both lenses' copies) | System Analyst | The System Analyst's next turn, after the Major | Retitle the Product Overview diagram — drop the iteration stamp; Document Control carries the dating. One edit re-titles the diagram and closes both lenses' records. |
-| Use-Case Model#F3 | System Analyst | The System Analyst's next turn, after the Major | Retitle the Use-Case Diagram — drop the iteration stamp. |
-| Software Architecture Document#F4 | Software Architect | The Software Architect's next turn, after the Major | Drop the "(Inception iteration 1)" stamp from the UC-007 sequence, UC-009 sequence and Data view titles. |
-| Risk List#F1 (both lenses' copies) | Project Manager | The Project Manager's next turn, after the Major | Replace the "Development Case §9.10" pointer with the IARI baseline's risk-magnitude scales as the cited authority. One edit closes both lenses' records. |
-| Test Evaluation Summary#F1, #F2 | Test Manager | The Test Manager's next turn, after the Major | Refresh the Document Control, the Test Summary build row from the SCM, and the Test Scope enumeration — "the twelve components COMP-001..COMP-012". |
-| Risk List#F2 (Info) | Project Manager | Elaboration planning | At Elaboration planning, re-read R011 against the then-current build state before the Architecture Build executes. No Inception rework. |
-| SAD#F5 (Info) | Software Architect | Elaboration Architecture Baseline | At the Architecture Baseline, register the asserted `COMP-001 → NFR-006 Derives` edge with its matching Quality-table row. No Inception rework. |
-
-**Closure mechanics.** Closure is the recording lens's act (`resolve_artifact_finding`), in the cycle where the defect is addressed — the Reviewer lens closes the records it recorded. The milestone-gate invariant stands as recorded: the system records `requiresIteration=false` only once every open record's closure is registered, and an open Major holds the gate. What is never permitted to answer a gate: cutting or deferring declared scope (CON-016).
+| Review Record#F1 (Major, exit-criterion-unmet — the gate record) | Management Reviewer | the Gate A ask, once this review is satisfactory | The re-asked Gate A question is granted — confirmation and sanction each as its own answer; if refused again, re-records and iterates (R012) |
+| Test Evaluation Summary#F3 (Minor, contained-defect — SS-01..SS-11 stated, twelve declared) | Test Manager | the Test Manager's next turn | Restate the enumeration as "the twelve cross-cutting mechanisms SS-01..SS-12 of the Supplementary Specification" in Test Scope |
+| Iteration Plan#F1 (Minor, contained-defect — the superseded build observation restated in work items 5 and 8 and the I-3 critical-chain legend) | Project Manager | the Project Manager's next turn | Cite the Risk List's R011 row where the plan repeats the observation, or refresh to 50531663753 at 47818c55 — the plan states no build fact of its own |
+| Software Architecture Document#F5 (Info) | Software Architect | Elaboration Architecture Baseline | Register the asserted COMP-001 → NFR-006 Derives edge with its matching Quality row at the baseline; no Inception rework |
+| Concern 1 — Iteration Plan | Reviewer lens | round 2 of this review | The lens answers: it corrects the verdict or withdraws the finding it recorded there, or says why the verdict holds with the defect visible |
+| Concern 2 — Test Evaluation Summary | Reviewer lens | round 2 of this review | The lens answers the same way on the IARI-SCM verdict |
 
 ## Disposition
 ### Reviewer lens
