@@ -16,7 +16,7 @@
 
 **How the gate answered.** The stakeholder confirmed the declared scope and objectives and withheld the sanction to advance past the LCO, with two Major findings open on the Software Architecture Document. The phase therefore takes a second Inception iteration — the correction iteration — whose exit criteria are EC-12..EC-19 (Iteration Plan, Evaluation Criteria); its obligations are recorded in Rework Required below.
 ## Adherence to Plan
-Fourteen of the sixteen planned work items had run when this assessment was written; items 15 and 16 — the LCO milestone review and the stakeholder confirmation gate — follow it and are not this iteration's to close. Twelve of the fourteen ran as the plan carried them. Two showed variance: one produced more than the plan expected for it (variance B), one exit condition holds only at an earlier commit than the head of the branch (variance A).
+Fourteen of the sixteen planned work items had run when this assessment was written; items 15 and 16 — the LCO milestone review and the stakeholder confirmation gate — follow it. Twelve of the fourteen ran as the plan carried them. Two showed variance: one produced more than the plan expected for it (variance B), one exit condition held only at an earlier commit than the head of the branch (variance A).
 
 | Planned work item | Owner | As executed | Variance |
 |---|---|---|---|
@@ -34,12 +34,12 @@ Fourteen of the sixteen planned work items had run when this assessment was writ
 | 12 Change Request Management | Change Control Manager | No change request exists; the ledger is not opened | None |
 | 13 Iteration close — merge and tag | Integrator | Iteration-close handling ran before this assessment | None |
 | 14 Iteration close — Iteration Assessment | Project Manager | this artifact | None |
-| 15 LCO milestone review | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | Not yet run — it reads this assessment | Not an open item |
-| 16 LCO confirmation gate | stakeholder (STK-001) | Not yet asked; queued after a satisfactory review | Not an open item — bounded by R004 |
+| 15 LCO milestone review | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | Ran after this assessment; recorded four findings (2 Major, 2 Minor) and no Critical | Not an open item |
+| 16 LCO confirmation gate | stakeholder (STK-001) | Asked once by the Management Reviewer: scope and objectives confirmed, sanction to advance past the LCO withheld | Not an open item — bounded by R004 |
 
-**Two variances, each with its root cause and the adjustment it forces in Elaboration E-1.**
+**Two variances, each with its root cause and the adjustment it forces.**
 
-- **Variance A — the build's green state describes an earlier commit than the head of `main`.** Root cause: the declared run, 50516470407, succeeded at commit 7737fb2f, while a later run at commit d72c5431 ended cancelled; nobody has observed a successful run at the head, so a build resting on the green state would rest on a commit that is no longer the branch head. Adjustment: **R011 registered** (P=3, I=3, exposure 9, Significant, strategy `avoid`) and its cause is assigned to the Integrator's Architecture Build stage in Elaboration, which re-runs the project build at the head of `main` and establishes a successful run there before any component build rests on it. No declared scope is touched by this adjustment.
+- **Variance A — the build's green state described an earlier commit than the head of `main`.** Root cause: the declared run, 50516470407, succeeded at commit 7737fb2f, while a later run at commit d72c5431 ended cancelled. Adjustment at this assessment: **R011 registered** (P=3, I=3, exposure 9, Significant, strategy `avoid`), its cause assigned to the Integrator's Architecture Build stage in Elaboration. The SCM then observed run 50516901981 on commit `0c1a5bab` at the head of `main`, success; the Risk List carries R011 re-scored on that observation (Moderate), the avoid stage unchanged — the mechanism returns for any later commit. No declared scope is touched by this adjustment.
 - **Variance B — the Test Evaluation Summary exists where the plan expected nothing written.** Root cause: the plan's work item 9 assumed the Test discipline's Inception stage would produce no document; the Test Manager judged that the evaluation mission, the evidence source of every declared item and the testing risks had to be fixed before any behaviour exists, and wrote them. The judgment is sound and the artifact does not exceed the process — the Test Evaluation Summary is a CORE artifact whose section set carries the mission. Adjustment: **Elaboration E-1's Test Manager work item states that the summary is evolved from this mission, not re-created**, its mission and testability basis preserved and its Test Summary section recording the first executed results. The one consequence to watch is that the summary now carries a body of Inception content into every later iteration's re-read (R007).
 
 **Spend, in the two currencies, never summed.** No figure was quoted at planning because no phase had closed. The measured actual now exists and is the basis of the Elaboration forecast; no assumed share survives it.
@@ -49,7 +49,7 @@ Fourteen of the sixteen planned work items had run when this assessment was writ
 {
   {+ <b>Metric goal - the decision the measurement enables</b> | <b>Metric</b> | <b>Primitive measure, Inception iteration 1</b>
    What forecast base the Elaboration plan has | Token spend of agent work | 8,301,832 tokens
-   Whether the iteration's clock was held by agent work or by a human queue | Elapsed time, the two clocks apart | agent 0:27:53; stakeholder queue 0:00:00 - never summed; the queue figure excludes the end-of-iteration approval gate, which is not measured
+   Whether the iteration's clock was held by agent work or by a human queue | Elapsed time, the two clocks apart | agent 0:27:53; stakeholder queue 0:00:00 - never summed; the queue figure excludes the end-of-iteration approval gate, whose queue time is not measured here
    Whether the live artifact surface grows without a milestone passing (R007) | Artifact count and surface | 8 artifacts, 195,747 characters
    Whether a stage had to be re-invoked inside the iteration | Agent invocations | 13
    Whether a human answered inside the iteration | User interactions | 13
@@ -69,8 +69,7 @@ Fourteen of the sixteen planned work items had run when this assessment was writ
 | Test Evaluation Summary | 15,188 | Test |
 | Risk List | 14,567 | Project Management |
 
-**What the two clocks say.** Agent time 0:27:53, stakeholder queue time 0:00:00 — reported apart and never added. The queue figure covers the questions answered inside the iteration; it does **not** cover the end-of-iteration confirmation gate, which has not been asked, is not measured, and is bounded by R004 at a ceiling of 14 days. No token cap exists and none is set (CON-016): the token figure is a measured spend, not a budget, and no declared scope was cut or deferred to fit it. No calendar date is projected from either figure.
-
+**What the two clocks say.** Agent time 0:27:53, stakeholder queue time 0:00:00 — reported apart and never added. The queue figure covers the questions answered inside the iteration; the end-of-iteration confirmation gate was asked after this assessment and its queue time is not measured here — it is the queue R004 bounds at a ceiling of 14 days. No token cap exists and none is set (CON-016): the token figure is a measured spend, not a budget, and no declared scope was cut or deferred to fit it. No calendar date is projected from either figure.
 ## Use Cases and Scenarios Implemented
 
 No functional behaviour is implemented in Inception; the Implementation discipline runs here for Build Environment Setup only. What the iteration delivers is the use-case baseline, three use cases carried far enough to drive the candidate architecture and the risks scored against them, and the scenarios named there — none implemented, none executed.
