@@ -190,6 +190,12 @@ endif
 
 |Employee|
 :View own clocking history for the current month\n(times displayed in Europe/Madrid — CON-008);
+note right
+  A3: a clock-out never made leaves the day open
+  and incomplete at midnight (no pair crosses midnight,
+  CON-001); the employee asks HR — the fix is UC-011,
+  not this flow
+end note
 stop
 
 legend right
