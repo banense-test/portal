@@ -821,4 +821,5 @@ No throughput, concurrency or resource-usage threshold is invented. The one cach
 | COMP-009 | NFR-003, CON-002 | Derives | — |
 | COMP-010 | CON-006, CON-017 | Derives | — |
 | COMP-011 | CON-013, CON-007, R009 | Derives | — |
-
+| COMP-011 | NFR-002 | Derives | — |
+| COMP-012 | NFR-007 | Derives | — |
