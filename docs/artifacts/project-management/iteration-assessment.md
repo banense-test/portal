@@ -3,7 +3,6 @@
 - Status: Draft — Inception iteration 1 record closed; iteration 2 in progress
 - Milestone Target: Lifecycle Objectives (LCO)
 ## Iteration Objectives Reached
-
 **Inception iteration 1 — the four phase objectives this iteration was planned against.** Judged against the exit criteria of the Iteration Plan (EC-1..EC-11) and the Test Evaluation Summary; the evidence for each is the artifact or test result named beside it.
 
 | Phase objective | Outcome | Basis |
@@ -11,77 +10,11 @@
 | Define Project Scope | Met | UC-001..UC-011 baselined 1:1 to FR-001..FR-011 (Use-Case Model, Traceability); SS-01..SS-11 state the cross-cutting mechanisms (Supplementary Specification) — EC-1, EC-2 |
 | Identify Critical Risks | Met | R001..R010 scored on the IARI scale with magnitude, strategy, mitigation and contingency, each tracing to the elements its mechanism threatens; R011 registered from the build state this iteration leaves (Risk List) — EC-3, EC-4 |
 | Tailor Development Process | Met | Development Case records `business-process-led = false`, `real-time-system = false`, all six OPTIONAL triggers evaluated `fired = false`, the version policy and the tool references — EC-9, EC-11 |
-| Establish Feasibility | Met, one exit criterion only partially | The candidate architecture is named inside the pinned version policy — COMP-001..COMP-011, ADR-001..ADR-008 (Software Architecture Document); the build environment ran green at the commit the Integrator declared, but the build state at the head of `main` is cancelled — EC-7 met, EC-8 partially (variance A) |
+| Establish Feasibility | Met | The candidate architecture is named inside the pinned version policy — COMP-001..COMP-011, ADR-001..ADR-008 (Software Architecture Document); the build environment ran green at the commit the Integrator declared — EC-7, EC-8. EC-8 carried variance A at the time of writing (a later run at the head ended cancelled); the SCM now observes run 50516901981 on commit `0c1a5bab` at the head of `main` as success, and R011 is re-scored on that observation |
 
 **Not this iteration's to declare.** The LCO milestone is answered by the milestone review that reads this assessment and then by the stakeholder's confirmation at Gate A. The phase is open; this record states the facts the review weighs.
 
-```plantuml
-@startuml
-title Portal — Inception I-1 as executed: the critical chain, the variances, and where each adjustment lands
-
-start
-
-:Process Engineer - Development Case, contribution rules
-Environment - High;
-
-:System Analyst - Vision, Use-Case Model, Supplementary Specification
-Requirements - Critical
-UC-001..UC-011 traced 1:1 to FR-001..FR-011; SS-01..SS-11;
-
-:Project Manager - Risk List, Iteration Plan
-R001..R010 scored and traced; roadmap and fine plan baselined;
-
-:Software Architect - candidate architecture
-COMP-001..COMP-011, ADR-001..ADR-008 inside the pinned technology baseline;
-
-:Integrator - Build Environment Setup
-run 50516470407, success, commit 7737fb2f, main;
-
-if (build state at the head of main) then (a later run was cancelled)
-  :VARIANCE A - run 50516869811 at commit d72c5431 was cancelled;
-  note right
-    Adjustment: R011 registered; the Integrator
-    re-establishes a successful run at the head of
-    main before any component work of E-1.
-  end note
-else (green)
-  :no variance on the build;
-endif
-
-:Test Manager - Test Evaluation Summary
-evaluation mission and testability basis, no result claimed;
-note right
-  VARIANCE B - the plan's work item 9 expected nothing
-  written. Adjustment: E-1 states the summary is evolved
-  from this mission, its Test Summary section recording
-  the first executed results.
-end note
-
-:Change Control Manager - no change request existed
-the ledger is not opened;
-
-:Project Manager - Iteration Assessment
-this artifact, written before the milestone review reads it;
-
-:LCO milestone review - not yet run;
-:Stakeholder LCO confirmation gate - not yet asked;
-note right
-  Measured stakeholder queue time this iteration: 0:00:00,
-  which excludes the end-of-iteration approval gate.
-end note
-
-stop
-
-legend right
-  No spend figure was quoted when this iteration's plan was written,
-  because no phase had closed. The measured actual now exists and is
-  the base of the Elaboration forecast.
-  No token cap exists (CON-016) and none is set.
-  No declared scope was cut or deferred.
-endlegend
-@enduml
-```
-
+**How the gate answered.** The stakeholder confirmed the declared scope and objectives and withheld the sanction to advance past the LCO, with two Major findings open on the Software Architecture Document. The phase therefore takes a second Inception iteration — the correction iteration — whose exit criteria are EC-12..EC-19 (Iteration Plan, Evaluation Criteria); its obligations are recorded in Rework Required below.
 ## Adherence to Plan
 Fourteen of the sixteen planned work items had run when this assessment was written; items 15 and 16 — the LCO milestone review and the stakeholder confirmation gate — follow it and are not this iteration's to close. Twelve of the fourteen ran as the plan carried them. Two showed variance: one produced more than the plan expected for it (variance B), one exit condition holds only at an earlier commit than the head of the branch (variance A).
 
