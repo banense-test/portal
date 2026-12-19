@@ -18,6 +18,15 @@
 - Inspected set at this milestone: Vision, Risk List, Iteration Plan — all three recorded, none previously inspected by this lens
 - Sanction: withheld until asked — this lens asks STK-001 once, after the Review Coordinator finds the review satisfactory and the conditions in Disposition hold
 
+### Review Coordinator lens
+<!-- review: Inception I1 -->
+
+- Phase: Inception
+- Status: Draft — LCO milestone review, Inception iteration 1, round-1 moderation complete
+- Milestone Target: Lifecycle Objectives (LCO) — not achieved; the sanction question is not yet asked
+- Lens: Review Coordinator, Project Management discipline — Work Order 2026-12-19
+- Moderation round: 1 of at most 3 — this block holds only this milestone's coordination
+
 ## Review Scope and Criteria
 ### Reviewer lens
 <!-- review: Inception I1 -->
