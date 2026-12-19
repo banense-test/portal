@@ -72,100 +72,85 @@
 **What the refusal of iteration 1 changes here.** The sanction refusal mints no finding and imposes no artifact work: it is a Gate answer — and its consequence (a correction iteration) is underway. What it changes for this lens is cadence: the ask happens again at the close of this iteration, once, after the Review Coordinator's moderation of THIS review is satisfactory. This turn records the inspection, the findings and the disposition; the ask is not made now — the work order names the gate, not the sanction, as this turn's target. The iteration-1 precedent stands: confirmation and sanction are independent gate answers, asked once, re-asked next review.
 
 ### Review Coordinator lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-#### Review Scope and Criteria — LCO re-review, iteration 2 (moderation round 1 of 3)
+**Milestone:** LCO — Inception iteration 3, the second correction iteration the twice-withheld Gate A sanction ordered (Review Record#F1). **Review point:** the phase-level milestone review; the Project Approval Review and the Project Planning Review are held inside it. **Lens:** Review Coordinator — I record no inspection, record no finding and ask the stakeholder nothing; I verify that each executed lens's inspection holds.
 
-**Lens participation in this review** (authoritative, from the Work Order of 2026-12-19 — not inferred from any artifact): Technical/Reviewer **EXECUTED**; Business/BusinessReviewer **EXECUTED** (nothing to inspect — Business Modeling inactive per Development Case, `business-process-led = false`); Management/ManagementReviewer **EXECUTED**. No lens is INACTIVE.
+**Lens participation in this review** (authoritative, from the Work Order of 2026-12-19 — not inferred from any artifact): Technical/Reviewer **EXECUTED**; Business/BusinessReviewer **EXECUTED** (nothing to inspect — Business Modeling inactive per the Development Case, `business-process-led = false`); Management/ManagementReviewer **EXECUTED**. No lens is INACTIVE.
 
 **Inspection coverage in this review** (authoritative, from the Work Order):
 
-| Lens | Coverage | Artifacts |
+| Lens | Coverage | Artifacts inspected |
 |---|---|---|
 | Technical/Reviewer | 8 of its 8 artifacts | Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary |
-| Business/BusinessReviewer | Nothing to inspect | — (Business Modeling inactive per Development Case: business-process-led = false) |
+| Business/BusinessReviewer | Nothing to inspect | — (Business Modeling inactive: business-process-led = false) |
 | Management/ManagementReviewer | 3 of its 3 artifacts | Vision, Risk List, Iteration Plan |
-| Review Coordinator (this lens) | Reviews the lenses | Records no inspection, records no finding, asks the stakeholder nothing |
+| Review Coordinator (this lens) | Reviews the lenses | Records no inspection, record no finding, asks the stakeholder nothing |
 
-**Review criteria applied.** Each executed lens answered its artifact's inspection list point by point as `get_inspection_checklist` returned it; this moderation read every recorded verdict against the artifact itself, against the checklist that names the point, and against the trace tree (69 Business roots, 199 nodes) — the source that confirms or refutes every trace claim a verdict rests on. The Project Approval Review (scope feasibility against the Vision and Risk List) and the Project Planning Review (Development Case tailoring and Iteration Plan feasibility) are held inside this LCO milestone review — never as separate events.
+**Review criteria applied.** Each executed lens answered its artifact's checklist point by point; this moderation read every recorded verdict against the artifact itself, the checklist that names the point, and the Business-level trace tree (69 roots, 199 nodes) — the source that confirms or refutes every trace claim a verdict rests on. Concern mechanism of the two concerns raised: a value an inspected artifact repeats that is not the one the artifact that declares it gives (CopiesMatchTheirOwner), each standing on quotes copied character for character.
 
-**How this review ran, and what follows it:**
+**Review schedule.** The event runs at the I-3 iteration boundary — work item 15 of the Iteration Plan; Gate A (work item 16) is held by the Management Reviewer until this moderation closes satisfactory. The forward calendar follows the iteration cadence on the recorded roadmap, never a fixed date: the LCA milestone review at the Elaboration E-2 boundary, the IOC review at the Construction C-3 boundary, the PR review at the Transition T-1 boundary.
 
 ```plantuml
 @startuml
-title LCO review, iteration 2 — moderation outcome and the gate that follows
+title Portal — LCO milestone review, Inception I-3: moderation round 1 and the gate that follows
 
 |#LightBlue|Reviewer|
-:8 of 8 work-order artifacts inspected —
-105 points answered (94 Pass, 7 Fail, 4 NotApplicable),
+:8 of 8 work-order artifacts inspected:
+105 points answered (97 Pass, 1 Fail, 7 NotApplicable),
 every Fail carrying its findingKey;
 
 |#LightGreen|Business Reviewer|
-:executed, nothing to inspect —
+:executed, nothing to inspect:
 Business Modeling inactive
 (business-process-led = false);
 
 |#LightYellow|Management Reviewer|
-:3 of 3 artifacts inspected — Vision, Risk List,
-Iteration Plan — 33 points answered
-(31 Pass, 2 Fail, both carrying their findingKey);
+:3 of 3 artifacts inspected (Vision, Risk List,
+Iteration Plan): 33 points answered
+(32 Pass, 1 Fail carrying its findingKey);
 
 |Review Coordinator|
-partition "Moderation — round 1 of 3" {
-  :read all 11 lens-artifact inspections against
-  the artifacts, their checklists and the trace tree;
-  if (a verdict defeated by the artifact's own text?) then (yes)
-    :concern raised to the lens that inspected —
-    it answers, called at most twice;
-  else (no)
-    #PaleGreen:review SATISFACTORY — 0 open Critical;
-    :consolidated ledger from the ten finding ledgers:
-    9 records stand — 1 Major (UCM#F2)
-    + 8 Minors (7 defects) + 2 Info;
-  endif
-}
-|Management Reviewer|
-if (an open Critical finding?) then (yes)
-  :the gate holds without asking anyone;
+:read the 11 recorded inspections against
+the artifacts, their checklists and the trace tree
+(69 Business roots, 199 nodes);
+
+if (a verdict defeated by the artifact's own text?) then (yes)
+  :raise a concern on the lens that inspected;
+note right
+  Round 1: 2 concerns raised on the Reviewer lens —
+  Iteration Plan (IARI-COPY), Test Evaluation
+  Summary (IARI-SCM). The lens answers each,
+  called at most twice.
+end note
 else (no)
-  :ask STK-001 once at Gate A — confirm the LCO
-  and sanction advancing, with the open Major
-  inside the question (lean: Conditional Go);
+  :the verdict stands;
+endif
+
+:consolidate the ledger:
+0 Critical, 1 Major (Review Record#F1,
+the gate record), 2 Minor, 1 Info;
+
+|Management Reviewer|
+if (review satisfactory, every concern answered?) then (yes)
+  :ask STK-001 once at Gate A:
+confirm the LCO and sanction advancing,
+with the open records inside the question;
   if (sanction given?) then (yes)
-    :LCO closes — Elaboration opens once
-    UCM#F2 is re-registered and re-verified;
+    :LCO closes, Elaboration opens;
   else (no)
-    :Inception iterates again (R012) —
-    declared scope is never cut;
+    :Inception iterates again (R012),
+    declared scope is never cut (CON-016);
   endif
+else (no)
+  :moderation round 2 — the concerns ride
+  the lens's answers, at most 3 rounds;
 endif
 stop
-
-legend right
-  Forward review calendar — one milestone review at each
-  phase-exiting iteration boundary, never a fixed date:
-  LCA review at the E-2 boundary; IOC review at C-3;
-  PR review at T-1. Each lens sequence recorded in the
-  Review Record in lens order.
-endlegend
 @enduml
 ```
 
-**Effectiveness metrics of this review event** (the second review event of the project; the first, iteration 1's LCO review, actually occurred, so the delta compares two real events only):
-
-| Metric | Iteration 2 value | Iteration 1 value | Basis |
-|---|---|---|---|
-| Coverage of assigned inspection sets | 100 % (Reviewer 8/8, Management Reviewer 3/3) | 100 % (Reviewer 8/8, Management Reviewer 3/3) | `read_artifact_inspections` — every assigned artifact carries this milestone's recorded inspection |
-| Points answered | 138 (105 Reviewer + 33 Management Reviewer): 125 Pass, 9 Fail, 4 NotApplicable | 138: 129 Pass, 3 Fail, 11 NotApplicable | recorded inspections; every Fail carries its findingKey |
-| Findings standing open at round-1 close | 9 records — 1 Major, 7 Minor defects (8 records), 2 Info | 4 — 2 Major, 2 Minor | ten finding ledgers read; resolutions as ledgers carry them |
-| Findings closed this gate | 5 (4 Resolved, 1 Rejected) | 0 (first review) | resolution objects in the ledgers |
-| Concerns raised on lens inspections | 0 | 0 | this moderation — every verdict read held |
-| Open Critical | 0 | 0 | the ledgers |
-| Defect density | 9 findings standing over 10 registered artifacts | 4 over 9 | Major count fell 2 to 1 across the two events; the defect class shifted from Major (consumed-defect, trace-gap) to Minor (contained-defect, stale observation surface) — the correction iteration worked on exactly what iteration 1's gate named |
-| Rework effort | not yet measured; it accrues as the owners' corrections land | not yet measured | tokens and elapsed time only — never units other than measured |
-| Findings without owner / without deadline / overdue | 0 / 0 / 0 | 0 / 0 / 0 | the ledger tables above and the Resolutions section |
-
-**Review schedule alignment.** This LCO milestone review ran at the I-2 iteration boundary, work item 15 of the Iteration Plan; Gate A (work item 16) is held by the Management Reviewer until this moderation closes satisfactory. The forward calendar follows the iteration cadence on the recorded roadmap, never a fixed date: the LCA milestone review at the Elaboration E-2 boundary, the IOC review at the Construction C-3 boundary, the PR review at the Transition T-1 boundary — each opens when the phase's iteration closes.
+The Build on green state (R011) is one fact with one owner — the Risk List's R011 row, which the two concerns of this round hold the inspected artifacts to.
 
 ## Findings
 ### Reviewer lens
