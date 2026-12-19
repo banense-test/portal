@@ -377,6 +377,17 @@ Both concerns stand on one mismatch — two examined artifacts restating a build
 
 The round-1 table had an empty "answer" slot for the Test Evaluation Summary row — the concern arrived after the Findings block was written — and the Iteration Plan row pointed at the Management Reviewer lens's record instead of this lens's own. This entry replaces those two rows with this lens's own keys (ITP#F1 of this lens, TES#F4) and fills the answer slots: both UPHELD, each with its key.
 
+#### Moderation round 2 — the Review Coordinator's two concerns on this lens's inspection, anti-iteration 3 (Reviewer lens — LCO milestone review)
+
+Both concerns stand on one mismatch — two examined artifacts restating a build observation their owning artifact supersedes. Both were examined from the artifacts and a live SCM read this round, never from memory; both answered as **upheld**, each with the finding recorded for it and the inspection of its artifact re-recorded. The review is now satisfactory for this lens — round 2 of at most 2.
+
+| Concern | Artifact | Point questioned | What the concern showed, and the verification behind the answer | Answer | Finding recorded | Point re-verdicted |
+|---|---|---|---|---|---|---|
+| 1 | Iteration Plan | IARI-COPY (my round-1 Pass) | Work items 5 and 8 and the I-3 critical-chain legend restate the build observation as the current SCM read ("latest main run 50524225789 at ab5379b, success"), while the Risk List — the R011 row's owner — re-reads against run 50531663753 at 47818c55, success (completed 2026-12-19 19:47:26Z); the live scm_get_build_status read this round confirms 47818c55 as the newest main-branch run. My round-1 Pass does not hold. | UPHELD | Iteration Plan#F1 — Minor, contained-defect (one defect, two lens records; the MR lens carries its own Iteration Plan#F1) | Fail, naming Iteration Plan#F1 |
+| 2 | Test Evaluation Summary | IARI-SCM (my round-1 Pass with evidence) | The Test Summary's per-iteration read names run 50524225789 at ab5379b, completed 18:34:53Z as the latest `main`-branch run; the SCM shows run 505317662753 at 47818c55, success, completed 19:47:26Z — already complete when this artifact's read was recorded (the TES#F1 resolution timestamped 19:56:04Z followed it). My round-1 Pass and its evidence that the live read matches the Test Summary rows do not hold. | UPHELD | Test Evaluation Summary#F4 — Minor, contained-defect | Fail, naming TES#F4 |
+
+One round-1 anomaly corrected in passing: my Findings block's concern-table (in the "new findings this milestone" — the TES#F3 entry) carried a stray "base" cell and one row without an answer slot — formatting slips of the round-1 write, not evidence of a missing round-1 finding: the round-1 record of TES#F3 stands as minted, `contained-defect`, Minor.
+
 ### Management Reviewer lens
 <!-- review: Inception I3 -->
 
