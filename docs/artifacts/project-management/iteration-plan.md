@@ -1,9 +1,7 @@
 ## Document Control
-
 - Phase: Inception
-- Status: Draft — Inception iteration 1
+- Status: Draft — Inception iteration 2
 - Milestone Target: Lifecycle Objectives (LCO)
-
 ## Iteration Objectives
 
 **Inception, iteration 1.** Establish the project baseline the LCO milestone is judged against: the declared scope fixed as eleven use cases traced 1:1 to FR-001..FR-011, the risk register scored and answered, the candidate architecture named, the development environment stood up, and the coarse roadmap that carries the project to the Product Release baselined.
