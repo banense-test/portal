@@ -490,21 +490,6 @@ Two layers kept apart: **(a)** every acceptance criterion the stakeholder declar
 
 No acceptance criterion is verified by test in Inception, in either iteration: the Implementation discipline runs here for the build state at the head of `main` only.
 
-### (b) Inception iteration 2 exit criteria
-
-| # | Exit criterion | Met by | Objective |
-|---|---|---|---|
-| EC-12 | Software Architecture Document#F1 is corrected — no audit append on the ordinary clocking press path, and the corrected path cites SS-03 as the audited-event authority; the append-only audit insert stays on the correction/insertion path and the news and category paths | Software Architecture Document — Process View, sequence diagram of UC-001, Traceability | O1 |
-| EC-13 | Software Architecture Document#F2 is corrected — NFR-002 and NFR-007 are registered in the Traceability table, each on the row that carries its realization | Software Architecture Document — Traceability | O1 |
-| EC-14 | Development Case#F1 is corrected — the trigger-activation diagram is embedded once and referenced from Disciplines and Intensity | Development Case | O1 |
-| EC-15 | Use-Case Model#F1 is corrected — the UC-001 activity diagram shows alternative A1 and agrees with its flow text | Use-Case Model | O1 |
-| EC-16 | R011 is re-scored against the build state the SCM observes at the head of `main` (run 50516901981, success, commit `0c1a5bab`); no risk is recorded as retired without the artifact, result or observation that removes its cause | Risk List — Risk Register, Risk Mitigation and Contingency | O2 |
-| EC-17 | The roadmap carries the second Inception iteration and the gate that ordered it; the current plan is I-2's and the next plan is E-1's; no work item carries a size in a unit this system does not measure; the one measured actual is recorded in both currencies, apart | this plan — Plan and Milestones, Resources | O3 |
-| EC-18 | No declared scope is cut or deferred, and no agent role is added to recover the withheld sanction | this plan — Use Cases and Scenarios Addressed, Resources | O3 |
-| EC-19 | The Iteration Assessment records the objectives met or missed against EC-12..EC-18 before the milestone review reads it | Iteration Assessment | O4 |
-
-**LCO readiness.** The milestone is not this iteration's to declare. Its exit question is answered by the LCO milestone review (Reviewer → Business Reviewer → Management Reviewer → Review Coordinator) and then by the stakeholder's confirmation at Gate A, asked once. Until that answer arrives the phase is open.
-
 ### (b) Iteration exit criteria
 
 | # | Exit criterion | Met by | Objective |
