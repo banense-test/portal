@@ -4,11 +4,11 @@
 
 - Phase: Inception
 - Status: Draft — LCO milestone review, Inception iteration 2 (Reviewer lens complete)
-- Milestone Target: Lifecycle Objectives (LCO) — iteration 1's refusal ordered this iteration's corrections; the gate question is asked again, once, after a satisfactory review
-- Lens: Reviewer, Project Management discipline — Work Order 2026-12-19
-- Inspected set: 8 artifacts — Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary
-- Prior-lens findings reconciled at the gate: 4 of 4 closed Resolved (Development Case#F1, Use-Case Model#F1, Software Architecture Document#F1, #F2) — iteration 1's holding Majors are corrected in the artifacts and closed by this lens; no Critical exists
-- New state of this lens at this milestone: 2 Major trace findings (Use-Case Model#F2; Software Architecture Document#F4 — see Findings), 6 Minor, 2 Info, and 1 finding withdrawn on re-assessment (SAD#F3, Rejected under the phase leaf rule)
+- Milestone Target: Lifecycle Objectives (LCO) — iteration 1's refusal ordered this iteration's corrections; the gate is asked again, once, after a satisfactory review
+- Lens: Reviewer — Work Order 2026-12-19
+- Inspected set: 8 artifacts (Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary)
+- Prior-lens findings reconciled: 4 of 4 closed Resolved (Development Case#F1, Use-Case Model#F1, Software Architecture Document#F1, #F2)
+- This milestone's findings of this lens: 1 Major open (Use-Case Model#F2, suspect trace COMP-002 → UC-001), 6 Minor (Vision#F1, UCM#F3, SAD#F4, Risk List#F1, TES#F1, TES#F2), 2 Info (SAD#F5, Risk List#F2), 1 withdrawn (SAD#F3, Rejected against the phase leaf rule)
 
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
