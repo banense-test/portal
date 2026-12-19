@@ -321,21 +321,60 @@ FIX ..> TECH : data in the portal store
 @enduml
 ```
 ## Design Constraints
-
 | Constraint | Constraint on the design |
 |---|---|
 | CON-006 | The six non-category employee fields are read from Active Directory over LDAP and are read-only in the portal; no edit form, no local copy |
 | CON-007 | The portal's only person record is the two-column link AD user id → category; no synchronisation, no reconciliation, no conflict resolution |
 | CON-008 | All three offices are in Europe/Madrid; clockings are stored in UTC and displayed in Europe/Madrid; no multi-timezone case, no normalisation to design |
 | CON-009 | CSV EmployeeId is the AD sAMAccountName, taken from the authenticated session, written as-is; no mapping table |
+| CON-010 | AD and Keycloak are operated by Infrastructure, who will not modify AD; the portal is a .NET application on the existing internal Windows Server estate — no new platform kind for them |
 | CON-014 | Keycloak runs inside the corporate network; the OIDC redirect is an intra-network call; no cloud node for Keycloak in any deployment view |
 | CON-015 | Build and test run on the hosted CI of the configured SCM provider; CI holds no production data or credentials and never deploys — deployment is done by Infrastructure |
 | CON-016 | No token budget or cap exists and none is to be set; declared scope is never cut or deferred to fit an estimate |
+| CON-018 | No data migration — the portal starts empty and records clockings from go-live; the historical Excel sheets stay on the shared drive as a read-only archive |
 | CON-019 | The UI visual layer is fixed by `docs/inputs/employee-portal-design.html` and is mandatory |
 | CON-012 | No SPA: no client-side framework and no client-side router; page-level script permitted and required on the clocking page |
 | CON-013 | PostgreSQL 18 major pinned; installed by Infrastructure on the existing estate |
 | CON-011 | .NET 10 backend exposing a REST API |
 
+```plantuml
+@startuml
+title Portal — design constraints and the boundary they draw
+
+rectangle "Portal (inside the boundary)" as IN {
+  rectangle "Razor Pages UI\nCON-012 - no SPA" as UI
+  rectangle ".NET 10 REST API\nCON-011" as API
+  rectangle "PostgreSQL 18\nCON-013" as DB
+  rectangle "Clockings\nnews items\ncategory link\nCON-007 - two columns only" as DATA
+}
+
+rectangle "Outside the boundary — never written, never copied" as OUT {
+  rectangle "Active Directory\nCON-006 - LDAP read only,\noperated by Infrastructure" as AD
+  rectangle "Keycloak\nCON-014 - internal, existing,\nnot deployed by this project" as KC
+  rectangle "Historical Excel sheets\nCON-018 - read-only archive,\nnot imported" as XL
+  rectangle "Payroll system\nout of scope" as PAY
+}
+
+UI ..> API : CON-011
+API ..> DB : CON-013
+DB ..> DATA
+API ..> AD : LDAP read\nno write, no local copy
+UI ..> KC : OIDC redirect\nintra-network call
+
+note right of AD
+  CON-006 - the six non-category fields live only in AD.
+  CON-007 - the portal's own person record is the
+  two-column link AD user id to category, and nothing else.
+end note
+note bottom of OUT
+  CON-015: the hosted CI builds and tests, holds no production
+  data or credentials and never deploys. Deployment is Infrastructure's.
+  CON-016: no token cap exists and none is to be set.
+  CON-019: the UI visual layer is fixed by
+  docs/inputs/employee-portal-design.html.
+end note
+@enduml
+```
 ## Interfaces
 | Interface | Direction | Contract |
 |---|---|---|
