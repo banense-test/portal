@@ -370,15 +370,28 @@ No test has been executed, in this iteration or in Inception at all, and none wa
 **What iteration 1 did establish about testability.** Every declared requirement, acceptance criterion and constraint has an assigned evidence source (Test Evaluation Summary — Testability): the portal's own behaviour closes on Test Cases against the CON-017 stand-ins and the hosted CI; NFR-001's two thresholds, NFR-002, NFR-007 and AC-001..AC-005 close only on human measurement on the corporate network and are bound to Transition T-1 (R010); the operational constraints close by inspection of the record. No declared item was found untestable for a reason the team could fix.
 
 ## External Changes
-**No change request was raised this iteration.** The Change Request ledger was not opened — no change request exists, and the Change Control Manager's work item is recorded as such rather than as an omission.
+**No change request was raised this iteration.** No Change Request artifact exists in the project; the Change Control Manager's work item records its absence rather than an omission. Every open change request is therefore zero, and there is no N+1 adjustment to schedule from one.
+
+**No stakeholder answer changed the baseline during the iteration.** Thirteen human interactions were recorded as taken; the measured waiting time for them is 0:00:00 of queue time. The one pending stakeholder act is the LCO confirmation gate, which follows this assessment.
+
+**What moved, and it moved outside the baseline.** One fact of observable state: the project build's run at the head of `main` — 50524126436 on commit 33b0ec20 — ended cancelled, while the declared build of record stands at the earlier commit 0c1a5bab. Registered as variance C and carried as R011 at Significant. It changes no declared requirement or constraint and it is not a change request.
+
+**No finding changed the declared scope.** The four findings the LCO review recorded are corrections inside the baseline, not scope changes: two Major on the Software Architecture Document and two Minor on the Development Case and the Use-Case Model. Their corrections are in the artifacts; their closure is the Reviewer lens's act at the review that follows.
+
+**Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. All six OPTIONAL triggers were re-read this iteration via the oracle and remain `fired = false`. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands and binds the Elaboration architecture baseline. The declared scope, the eleven use cases and the five acceptance criteria are unchanged.
+
+### Inception iteration 1 — external changes as recorded
+
+**No change request was raised in iteration 1.** The Change Request ledger was not opened — no change request exists.
 
 **No stakeholder answer changed the baseline during the iteration.** Thirteen human interactions were recorded as taken; the measured waiting time for them is 0:00:00 of queue time.
 
-**The end-of-iteration gate was asked once and its sanction was withheld.** The Management Reviewer put the LCO question to STK-001 after the review: the declared scope and objectives were confirmed, and the sanction to advance past the LCO into Elaboration was refused, with two Major findings open on the Software Architecture Document. The refusal states no condition and mints no finding; its consequence is that the phase takes a second Inception iteration (R012). The queue time of that gate is not measured in this record.
+**The end-of-iteration gate was asked once and its sanction was withheld.** The Management Reviewer put the LCO question to STK-001 after the review: the declared scope and objectives were confirmed, and the sanction to advance past the LCO into Elaboration was refused, with two Major findings open on the Software Architecture Document. The refusal states no condition and mints no finding; its consequence was that the phase took a second Inception iteration (R012). The queue time of that gate is not measured in this record.
 
-**What moved outside the baseline.** Two facts of state, both from the SCM rather than from an external actor: the project build's head-of-branch run is cancelled (R011), and the Test Evaluation Summary exists where the plan did not expect a document yet (variance B). Neither changes a declared requirement or constraint; neither is a change request.
+**What moved outside the baseline in iteration 1.** Two facts of state, both from the SCM: the project build's head-of-branch run was cancelled (R011), and the Test Evaluation Summary existed where the plan did not expect a document yet (variance B). Neither changed a declared requirement or constraint.
 
-**Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. The six OPTIONAL triggers were re-evaluated and remain `fired = false`. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands and binds the Elaboration architecture baseline.
+**Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stood; the Business Process Analyst and the Capsule Designer took no turn. All six OPTIONAL triggers evaluated `fired = false`. The version policy stood.
+
 ## Rework Required
 **The LCO milestone review ran after this assessment was written, and the stakeholder withheld the sanction.** The review recorded four findings and no Critical: two Major on the Software Architecture Document that hold the gate, and two Minor that do not.
 
