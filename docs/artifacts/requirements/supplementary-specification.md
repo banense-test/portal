@@ -201,16 +201,70 @@ end note
 | CON-011 | .NET 10 backend exposing a REST API |
 
 ## Interfaces
-
 | Interface | Direction | Contract |
 |---|---|---|
-| Keycloak — OIDC | Portal → Keycloak (internal network) | OIDC authorization-code sign-in federating AD; the client is already registered, credentials in configuration (NFR-004, CON-010, CON-014, CON-017). No Keycloak deployment, provisioning or realm design |
-| Active Directory — LDAP | Portal → AD (read only) | Reads the six employee fields (name, job title, department, office, email, extension) and AD group membership for the HR/employee authorization level (CON-006, NFR-005). No write to AD anywhere; AD is not modified by this project. Development against a stand-in directory including entries with an empty job title or extension (CON-017, R001) |
+| Keycloak — OIDC | Portal → Keycloak (inside the corporate network) | OIDC authorization-code sign-in federating AD; the client is already registered and its credentials are held in configuration (NFR-004, CON-010, CON-014, CON-017). No Keycloak deployment, provisioning or realm design belongs to this project |
+| Active Directory — LDAP | Portal → AD (read only) | Reads the six employee fields (name, job title, department, office, email, extension) and AD group membership for the HR/employee authorization level (CON-006, NFR-005). No write to AD anywhere. Development against a stand-in directory carrying empty job title and extension entries (CON-017, R001) |
 | CSV export file | Portal → HR (download) | The contract of SS-07: eight columns in the declared order, one calendar month in Europe/Madrid, ISO 8601 date, 24-hour HH:mm without seconds, two-decimal hours, `Corrected` Y/N, one row per employee per day with at least one clocking (FR-009, CON-009) |
-| REST API | Razor Pages client → backend | The portal's own API between its pages and its backend (CON-011); the clocking POST carries the client timestamp and the idempotency key (AC-005) |
-| PostgreSQL | Backend → database | The portal's own store: clockings, news items, the worker-category link, audit records (CON-013) |
-| Browser → portal | Employee / HR → portal | Internal corporate network only (NFR-007); current Chrome and Edge (NFR-006); no offline mode beyond the clocking retry (AC-005) |
+| REST API | Razor Pages client → backend | The portal's own API between its pages and its backend (CON-011); the clocking POST carries the client timestamp and the idempotency key (AC-005, SS-08) |
+| PostgreSQL | Backend → database | The portal's own store: clockings, news items, the worker-category link, audit records (CON-013). Its backup and restore are Infrastructure's existing practice (CON-020) |
+| Browser → portal | Employee / HR → portal | Internal corporate network only (NFR-007, SS-11); current Chrome and Edge (NFR-006); no offline mode beyond the clocking retry (AC-005, SS-08) |
 
+```plantuml
+@startuml
+title Portal — runtime interface interactions (Supplementary Specification, Interfaces)
+
+actor "Employee / HR Administrator\ncurrent Chrome or Edge — NFR-006" as USER
+boundary "Razor Pages UI\ninternal network only — NFR-007" as UI
+control "REST API\n.NET 10 — CON-011" as API
+database "PostgreSQL 18\nclockings, news items, category link, audit" as DB
+participant "Keycloak\nOIDC, inside the corporate network — CON-014" as KC
+participant "Active Directory\nLDAP read-only — CON-006" as AD
+
+USER -> UI : open the portal
+activate UI
+UI -> KC : OIDC authorization-code request
+KC --> UI : authenticated session and AD group membership\n(HR or employee — NFR-005)
+note right of KC
+  Internal to the network: the redirect is an
+  intra-network call and login needs no internet link.
+  Not deployed, provisioned or designed by this project
+  (CON-010, CON-014).
+end note
+
+UI -> API : request carrying the authenticated session
+activate API
+
+alt clocking (UC-001)
+  API -> DB : store the clocking with the client timestamp,\nrejecting a duplicate idempotency key (AC-005)
+  DB --> API : stored in UTC (CON-008)
+else directory search (UC-007)
+  API -> AD : LDAP read of the six AD-owned fields
+  AD --> API : entries — job title or extension may be empty (R001)
+  API -> DB : read the worker-category link by AD user id
+  DB --> API : AD user id to category (may be absent — CON-005)
+else news, category assignment, HR oversight, CSV export
+  API -> DB : read or write the portal's own store
+  DB --> API : result
+end
+
+alt the network or AD is unreachable
+  API --> UI : error
+  UI --> USER : the no-connection message — nothing is cached (AC-005)
+else success
+  API --> UI : response
+  UI --> USER : page displayed and usable (NFR-001)
+end
+
+deactivate API
+deactivate UI
+
+note over DB
+  The audit record of NFR-003 is written to this store and read
+  directly from the database; no in-portal audit view exists.
+end note
+@enduml
+```
 ## Applicable Standards
 - **Closed value lists** — worker category: Full-time, Part-time, Contractor, Intern (CON-005); news category: General, HR, IT, Events (CON-021).
 - **Date and time representation** — dates ISO 8601 (`2026-06-22`) in the CSV export; times 24-hour `HH:mm` without seconds; hours as a two-decimal decimal number; storage in UTC, display and export in Europe/Madrid (FR-009, CON-008).
