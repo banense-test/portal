@@ -159,15 +159,17 @@ Each risk below is already scored and owned in the Risk List; what is stated her
 **Out of the test effort's scope.** Validation of the real Keycloak and Active Directory, which Infrastructure performs with HR against CON-017's declaration that it reaches the team before Elaboration closes. The test effort proves behaviour against the team-controlled stand-in OIDC issuer and stand-in directory; the real-system validation is recorded as queue time under R003, not planned as test work. PostgreSQL backup and restore are Infrastructure's existing practice (CON-020).
 
 ## Test Summary
+**No test has been executed.** Nothing in the declared scope is implemented in Inception: the Implementation discipline runs in this phase for the build state at the head of `main` only, and the Iteration Plan states that no acceptance criterion is verified by test here. This section therefore records what is observed, and claims no pass or fail.
 
-**No test has been executed.** Nothing in the declared scope is implemented in Inception: the Implementation discipline runs this iteration for Build Environment Setup only, and the Iteration Plan states that no acceptance criterion is verified by test here. This section therefore records what is observed, and claims no pass or fail.
+Observation read from the SCM at this iteration (2026-12-19), not carried from an earlier iteration:
 
 | Signal | Observation | What it says about quality |
 |---|---|---|
-| Build of the project `.github/workflows/ci.yml`, run 50516470407, commit 7737fb2fcccfe03849943c249c5ea00ad69c1550, branch `main` | success, started 2026-12-19 17:19:30Z, completed 2026-12-19 17:20:27Z | The build environment stands up and produces the project's executable build. It says nothing about behaviour — no use case is exercised by it yet |
-| SCM issue tracker, all states | no issue recorded | No defect or change request has been raised |
+| Build of the project `.github/workflows/ci.yml`, declared build of record by the Integrator: run 50516901981, commit 0c1a5babc04e41802b38102c26e2170f5f071f13, branch `main` | success | The build environment stands up and produces the project's executable build. It says nothing about behaviour — no use case is exercised by it yet |
+| Latest `main`-branch run of the same workflow: run 50524225789, commit ab5379b38fd1d37dea802c1c860ba0e16a0b1d18 | success, started 2026-12-19 18:33:28Z, completed 2026-12-19 18:34:53Z | The head of `main` compiles and passes its pipeline; still no use case is exercised. The declared build of record remains run 50516901981 — the Integrator's Architecture Build in Elaboration E-1 re-establishes the build at the then-head of `main` (R011) |
+| SCM issue tracker, all states | no issue recorded | No defect and no change request exists; the defect ledger is empty |
 
-**Evidence state of the declared items.** Every item listed in Test Scope is at *planned* — its evidence source is assigned, none executed. AC-005 is the one criterion whose mechanism is stated this iteration (SS-08, specified in UC-001); it is still unexecuted, and binds to Elaboration E-1 for the retry and duplicate-rejection path and to Transition T-1 for the boundary measure.
+**Evidence state of the declared items.** Every item listed in Test Scope is at *planned* — its evidence source is assigned, none executed. AC-005 is the one criterion whose mechanism is stated (SS-08, specified in UC-001); it is still unexecuted, and binds to Elaboration E-1 for the retry and duplicate-rejection path and to Transition T-1 for the boundary measure.
 
 **What the mission does not claim.** That the portal works, that any requirement is met, or that any acceptance criterion is verified. The mission claims only the basis on which those will be judged.
 
