@@ -192,6 +192,21 @@ Inspected: all 8 artifacts the Work Order names. Prior findings of this lens rec
 
 Also recorded this milestone: SAD#F3 (trace-gap on NFR-006) was withdrawn as Rejected after re-assessment — NFR-006's single registered edge is R009's DependsOn, and a declared input only a risk points at is a leaf by nature, which the leaf rule does not judge.
 
+#### Per-artifact inspection entry, iteration 2 (Reviewer lens — LCO re-review, work order 2026-12-19)
+
+| Artifact | Points | Pass | Fail | NotApplicable | Failing points and their findings |
+|---|---|---|---|---|---|
+| Development Case | 12 | 12 | 0 | 0 | none — the DC baseline checks all hold and the prior DC#F1 duplicate-diagram defect is corrected; 12/12 Pass |
+| Vision | 11 | 10 | 1 | 0 | IARI-DOC — Vision#F1 (Minor, contained-defect): diagram self-dates iteration 1 |
+| Use-Case Model | 28 | 24 | 2 | 2 | IARI-DOC — UCM#F3 (Minor): diagram title self-dates iteration 1; IARI-TRACE — UCM#F2 (Major, trace-gap): the COMP-002 → UC-001 Realizes edge stands «SUSPECT → System Analyst» (UC-001 changed this iteration; the steward has not reviewed the edge). The 2 NotApplicable are BIZ-* points — Business Modeling inactive per Development Case |
+| Supplementary Specification | 9 | 8 | 0 | 1 | none — SSP-VERIFIABLE phase-gated to Elaboration (NotApplicable); 8/8 Pass on applicable points |
+| Risk List | 10 | 10 | 0 | 0 | none — the dangling §9.10 pointer is recorded as Risk List#F1 (Minor) outside the failing-point set; RSK-* and IARI-* all pass |
+| Iteration Plan | 12 | 12 | 0 | 0 | none — 12/12 Pass |
+| Software Architecture Document | 15 | 13 | 1 | 1 | IARI-DOC — SAD#F4 (Minor): three diagram titles self-date iteration 1. SAD-PROCESS phase-gated to Elaboration (NotApplicable). The retracted SAD#F3 held no point failing |
+| Test Evaluation Summary | 8 | 5 | 3 | 0 | IARI-DOC and IARI-SCM — TES#F1 (Minor): iteration-1 dating and superseded build row; IARI-COPY — TES#F2 (Minor): eleven-vs-twelve component enumeration |
+
+Compliance at a glance: 105 points answered across 8 artifacts — 90 Pass, 6 Fail, 9 NotApplicable (Business Modeling inactive, phase-gated points only). Every Fail carries its findingKey. 9 findings of this lens recorded this milestone: 8 new (1 Major, 6 Minor, 2 Info... of the 8 new findings: 1 Major, 6 Minor, 1 Info... 2 Info) and 1 withdrawn (SAD#F3, Rejected).
+
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
 
