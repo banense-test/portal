@@ -314,6 +314,11 @@ Closed **Rejected** this milestone (1 finding withdrawn):
 | TES#F1, TES#F2 | Test Manager | Refresh the per-iteration surface (Document Control, Test Summary build row, the twelve-component enumeration) at the next Test Manager turn — after the Major. |
 | SAD#F5, RSK#F2 (Info) | Software Architect / Project Manager | Carry both observations into the Elaboration baseline: register the asserted COMP-001|N|NFR-006 edge at the Architecture Baseline; re-read R011 against the then-current build state before the Architecture Build executes. No Inception rework. |
 
+#### Minor and Info findings, iteration 2 (Reviewer lens, index into the ledgers)
+
+| Key | Artifact | Criterion | Minor/Info summary | Where it is indexed |
+|---|---|---|---|---|
+
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
 
