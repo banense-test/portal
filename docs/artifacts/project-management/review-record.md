@@ -453,22 +453,19 @@ New finding this review: one — Iteration Plan#F1 (Minor, contained-defect). No
 | SAD#F5, RSK#F2 (Info) | Software Architect / Project Manager | Carry both observations into the Elaboration baseline: register the asserted COMP-001|NFR-006 Derives edge at the Architecture Baseline; re-read R011 against the then-current build state before the Architecture Build executes. No Inception rework. |
 
 ### Management Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-<!-- review: Inception I2 -->
+Closure acts of this lens at this LCO re-review, with the disposition of each open finding it owns. Tool calls first, narrative second: each resolution below was materialized by `resolve_artifact_finding` before this text was written.
 
-**Reconciliation of prior findings of this lens (S_RECONCILE):** none open. The finding ledgers of Vision, Risk List and Iteration Plan carried no Management-Reviewer finding at entry; iteration 1 recorded none on these artifacts; 0 closed, 0 deferred, 0 rejected, 0 re-recorded — Total: 0 of 0. Nothing of this lens's history carried into the gate question this iteration.
+| Finding | Lens | Criterion | Severity | Disposition | Basis |
+|---|---|---|---|---|---|
+| Vision#F1 — Product Overview diagram title dated itself to a superseded iteration | Management Reviewer | contained-defect | Minor | **Resolved** | The title reads "Portal — system boundary, actors and use cases" with no stamp; Document Control alone dates the artifact (Draft — Inception iteration 3). Evidence cited in the resolution record. |
+| Risk List#F1 — the scoring scale cited a Development Case §9.10 that does not exist | Management Reviewer | contained-defect | Minor | **Resolved** | Risk Classification now cites the risk-magnitude scale of the IARI baseline and states the register defines no scale of its own; the §9.10 pointer is gone. Evidence cited in the resolution record. |
+| Review Record#F1 — the Gate A sanction was withheld at iteration 2 | Management Reviewer | exit-criterion-unmet | Major | **Recorded again — stays open** | The gate it failed has not been passed: the sanction question is re-asked fresh once the Review Coordinator finds this review satisfactory, and the record closes only on the grant. Inception iteration 3 is the correction iteration that refusal ordered; the corrected baseline is what this review inspected. |
 
-**Actions riding the findings of this lens:**
+No finding of this lens was closed as Rejected or Deferred. The one defect that persists (the gate record) is not an artifact correction: its owner executes the gate, and the finding re-fires only if the sanction is refused again.
 
-| Finding | Owner | Action, and when it is due |
-|---|---|---|
-| Vision#F1 (this lens; Reviewer lens's same defect) | System Analyst | Retitle the Product Overview diagram to drop the iteration stamp — Document Control carries the dating. Due the SA's next turn, after the open Major |
-| Risk List#F1 (this lens; Reviewer lens's same defect) | Project Manager | Replace the "Development Case §9.10" pointer with the IARI baseline's risk-magnitude scales as the cited authority. Due the PM's next turn, after the open Major |
-
-**Project-wide condition carried into the gate (owned by the Reviewer lens's record, not re-recorded here):** Use-Case Model#F2 (Major, trace-gap) — the System Analyst reviews the corrected UC-001 and clears or re-registers the COMP-002 → UC-001 edge by formal trace registration before any downstream role consumes the Use-Case Model; it is the LCO recommendation's single condition. The review of the Use-Case Model in my inspected set is not owed by this lens — my work order inspects Vision, Risk List and Iteration Plan.
-
-**My next act on this milestone:** after the Review Coordinator moderates this review satisfactory, ask STK-001 the Gate A question once — confirm what the LCO milestone reviews, and sanction advancing into Elaboration — with the leaning (Conditional Go) and every open finding inside the question; no pre-filled sanction, and no ask was made this turn.
+Actions carried on other-lens findings (not this lens's to close): Use-Case Model#F2 (Reviewer, Major) — this lens verified the underlying edge itself in the trace tree this review; the closure/disposition is the Reviewer lens's act. The six Minors the Reviewer lens recorded at pass 2 are in the same position: the corrections are in the artifacts this review inspected, and their dispositions are the Reviewer lens's.
 
 ### Review Coordinator lens
 <!-- review: Inception I2 -->
