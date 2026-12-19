@@ -5,6 +5,7 @@
 - Milestone Target: Lifecycle Objectives (LCO)
 
 ## Use-Case Diagram
+
 ```plantuml
 @startuml
 title Portal — Use-Case Model (system boundary, actors, use cases)
@@ -78,8 +79,6 @@ end note
 ```
 
 **Scope of the boundary.** Eleven use cases, grouped in the three declared capability areas: clocking, internal news, corporate directory. Cross-cutting mechanisms — corporate SSO (NFR-004), AD-group authorization (NFR-005), audit recording (NFR-003), the CSV format, the closed category lists (CON-005, CON-021) — are constraints in the Supplementary Specification, not use cases. Each use case that depends on them carries an `<<include>>` to the corresponding supplementary entry there.
-
-
 ## Actors
 
 | Actor | Type | Who it is | Why it is on the boundary |
