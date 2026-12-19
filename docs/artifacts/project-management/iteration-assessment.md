@@ -87,6 +87,89 @@ legend right
 endlegend
 @enduml
 ```
+
+### Inception iteration 2 — the four phase objectives
+
+Judged against the exit criteria the Iteration Plan carried for this iteration (EC-12..EC-19) and the Test Evaluation Summary. A criterion is judged on its own evidence — the artifact section or observation named beside it. The four findings the LCO review recorded are open in the findings ledger at this assessment: Software Architecture Document#F1, Software Architecture Document#F2 (Major), Development Case#F1, Use-Case Model#F1 (Minor). Their closure is the Reviewer lens's act in the milestone review that follows this record; the corrections they order are in the artifacts.
+
+| Phase objective | Outcome | Basis |
+|---|---|---|
+| Define Project Scope | Met | This iteration added no use case and dropped none: UC-001..UC-011 still trace 1:1 to FR-001..FR-011 (Iteration Plan, Use Cases and Scenarios Addressed); the scope question was settled at the I-1 gate and no change request exists |
+| Identify Critical Risks | Met | R011 re-scored upward on the observation the SCM makes at this close — run 50524126436 on commit 33b0ec20 at the head of `main`, cancelled, while the declared build of record, run 50516901981, stands at commit 0c1a5bab — P=4, I=3, exposure 12, Significant, strategy avoid, remedy stage the Integrator's Architecture Build in Elaboration E-1; R001–R010 and R012 re-read with no change and none retired (Risk List) |
+| Tailor Development Process | Met | Development Case#F1 corrected — the trigger-activation diagram is embedded once under Optional Artifact Triggers and referenced from Disciplines and Intensity; no tailoring decision changed and all six OPTIONAL triggers re-evaluate `fired = false` |
+| Establish Feasibility | Met — variance C on the build state | The corrected candidate architecture holds inside the pinned version policy: no audit row on the ordinary clocking press path, NFR-002 registered on COMP-011 and NFR-007 on COMP-012 in the trace (Software Architecture Document — Process View, Use-Case View, Logical View, Traceability) |
+
+**The iteration's own objectives, against EC-12..EC-19.**
+
+| # | Objective | Outcome | Evidence |
+|---|---|---|---|
+| O1 | Every finding open on the Inception baseline is corrected | Met — four corrections in the artifacts; the findings stay open in the ledger until the Reviewer lens resolves them at the review that follows | Software Architecture Document#F1, #F2 corrected (SAD); Development Case#F1 corrected; Use-Case Model#F1 corrected |
+| O2 | The register is re-scored against what the SCM observes now | Met in the re-scoring; the green-at-head premise did not survive the iteration — variance C | Risk List — R011 re-scored P=4, I=3, Significant; the head-of-main run 50524126436 recorded as cancelled |
+| O3 | The roadmap carries the second Inception iteration and the gate that ordered it; current and next plans rebaselined on the measured actual of a closed iteration | Met | Iteration Plan — Plan and Milestones (Coarse Roadmap, Current Iteration Plan, Next Iteration Plan), Resources |
+| O4 | The corrected baseline is in a state the stakeholder can confirm at the LCO gate | Not this iteration's to declare — the milestone review runs after this assessment | Evaluation Criteria; the LCO milestone review that follows |
+
+**Variance C — the run at the head of `main` is cancelled.** Root cause: a commit landed at the head of `main` after this iteration's plan was written (33b0ec20), and its CI run, 50524126436, ended cancelled, while the declared build of record stands at the earlier commit 0c1a5bab. Adjustment: R011 is re-scored to Significant (P=4, I=3, exposure 12) and stays `avoid`; the Integrator's Architecture Build stage of Elaboration E-1 re-establishes a successful run at the head of `main` before any component build or architecture build rests on it (Iteration Plan, Next Iteration Plan work item 14; R011's mitigation row). No declared requirement or constraint is touched and no scope is cut.
+
+```plantuml
+@startuml
+title Portal — Inception I-2 as executed: the critical chain, the variance, and where the adjustment lands
+
+start
+
+:Process Engineer — Development Case correction
+Environment — High
+one copy of the trigger-activation diagram; Disciplines and Intensity references it;
+
+:System Analyst — Use-Case Model correction
+Requirements — Critical
+the UC-001 activity diagram carries alternative A1;
+
+:Project Manager — Risk List and Iteration Plan
+Project Management — High
+the roadmap carries I-2 and the gate that ordered it;
+
+:Software Architect — candidate architecture correction
+Analysis & Design — Medium
+Software Architecture Document F1 and F2 corrected: no audit append on the
+ordinary clocking press path; NFR-002 and NFR-007 registered in the trace;
+
+:Integrator — build state at the head of main
+Implementation — Medium
+run 50516901981 on 0c1a5bab, success — the run the plan was written against;
+
+if (a later commit at the head of main?) then (yes)
+  :VARIANCE C — run 50524126436 on commit 33b0ec20 at the head, cancelled;
+  note right
+    Adjustment: R011 re-scored P=4, I=3, exposure 12, Significant, avoid.
+    Remedy stage: Integrator, Architecture Build, Elaboration E-1 —
+    a successful run at the head of main before any component build rests on it.
+  end note
+else (no)
+  :no further variance on the build state;
+endif
+
+:Test Manager, Deployment Manager, Configuration Manager,
+Change Control Manager — no test executed, no change requested,
+no change request exists;
+
+:Project Manager — Iteration Assessment
+this artifact, written before the milestone review reads it;
+
+:LCO milestone review — follows this assessment;
+:Stakeholder LCO confirmation gate — asked once, human queue time;
+
+stop
+
+legend right
+  No declared scope was cut or deferred, and no agent role was added.
+  Tokens and elapsed time are agent work; the gate is days of queue time —
+  reported apart, never summed. No token cap exists (CON-016).
+  Business Modeling is inactive (business-process-led = false);
+  Capsule Designer — real-time-system = false.
+endlegend
+@enduml
+```
+
 ## Adherence to Plan
 Fourteen of the sixteen planned work items had run when this assessment was written; items 15 and 16 — the LCO milestone review and the stakeholder confirmation gate — follow it. Twelve of the fourteen ran as the plan carried them. Two showed variance: one produced more than the plan expected for it (variance B), one exit condition held only at an earlier commit than the head of the branch (variance A).
 
