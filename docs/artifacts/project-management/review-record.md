@@ -540,35 +540,37 @@ Actions carried on other-lens findings (not this lens's to close): Use-Case Mode
 
 #### Reviewer lens disposition — LCO milestone review, iteration 3
 
-**Verdict: APPROVED.**
+**Verdict: APPROVED** — unchanged by the moderation round: every open finding of this lens is contained (Minor, no rework), each examined artifact is approved by default with its findings recorded, and no exit criterion of the phase depends on any of them.
 
-All nine findings of my lens left open by the previous gate are disposed in this iteration: eight Resolved (Vision#F1; Use-Case Model#F2 — the milestone's one open Major; Use-Case Model#F3; Software Architecture Document#F4; Risk List#F1; Risk List#F2; Test Evaluation Summary#F1; Test Evaluation Summary#F2) and one re-recorded standing under its key (Software Architecture Document#F5, Info). Every artifact the Work Order names carries this milestone's inspection from this lens: 105 points — 97 Pass, 1 Fail (TES-UNCOVERED with its findingKey), 7 NotApplicable (the BIZ-* points, Business Modeling inactive).
+Post-moderation state of this lens:
 
-**Basis of the disposition:**
-
-1. **The corrections the stakeholder's "fix current findings" answer ordered are in the artifacts and verified.** The suspect edge COMP-002 → UC-001 reads clean in the trace tree and the milestone facts record "Trace links awaiting review: none" — the Major that held the last two gate rounds is gone. The Minors the answer ordered are fixed in place and closed: the diagram titles carry no iteration stamp; the scale citation names its real authority; the Test Evaluation Summary reads its build facts live and enumerates twelve components as the SAD declares.
-2. **This milestone's one new defect is Minor and holds no milestone.** Test Evaluation Summary#F3 (SS-01..SS-11 stated, twelve declared) stays inside its artifact: no role builds on the wrong part, no exit criterion depends on it, the artifact is approved by default. Owner: Test Manager, next Test Manager turn.
-3. **The trace structure is sound.** All eight inspected artifacts' declared elements hang in the tree against the exact edges their tables declare; no NO TRACE, no SUSPECT, no invented identifier. The only declared-input leaf (NFR-006) is leaf by rule and stands as SAD#F5's recorded observation for the Elaboration baseline.
-4. **The repository is clean and green.** scm_list_issues(all): no issue in any state. Build: declared run 50516901981 at 0c1a5bab success; latest main-branch run 50531663753 at 47818c55 success (completed 2026-12-19 19:47:26Z). No open pull request — the S1B disposition is vacuously complete.
-5. **Scope discipline unchanged.** Eleven use cases refine declared FR-001..FR-011 exactly; no component or mechanism serves an undeclared area; the two closed lists remain constraints in the Supplementary Specification; the sanction refusal ordered no scope change.
-6. **The exit criteria hold.** All four LCO exit criteria are assessed Pass on this milestone's read (Findings block, table of record).
+1. **Prior findings: all 9 disposed** — 8 Resolved (Vision#F1; Use-Case Model#F2 — the Major that held the last two gate rounds; Use-Case Model#F3; Software Architecture Document#F4; Risk List#F1; Risk List#F2; Test Evaluation Summary#F1; Test Evaluation Summary#F2) and 1 re-recorded standing under its key (Software Architecture Document#F5, Info, carried to the Elaboration Architecture Baseline).
+2. **Inspection: 105 points across the 8 artifacts the Work Order names — 95 Pass, 3 Fail, 7 NotApplicable (the BIZ-* points, Business Modeling inactive).** All three Fails are Minor, each naming its findingKey: TES-UNCOVERED (TES#F3), IARI-SCM (TES#F4) and IARI-COPY (ITP#F1). The last two were re-verdicted Pass → Fail on the Review Coordinator's round-2 concerns, both upheld, and the inspections of both artifacts were recorded again.
+3. **New findings this milestone: 3 Minor, all contained, none holding a milestone** — Test Evaluation Summary#F3 (SS-01..SS-11 stated, twelve declared; owner: Test Manager), Test Evaluation Summary#F4 (the latest-main-run row superseded by run 50531663753 at 47818c55; owner: Test Manager) and Iteration Plan#F1 (the same superseded observation restated in the plan; owner: Project Manager — one defect, two lens records with the Management Reviewer lens's Iteration Plan#F1).
+4. **The corrections the stakeholder's "fix current findings" answer ordered are in the artifacts and verified** — the suspect edge COMP-002 → UC-001 reads clean in the trace tree ("Trace links awaiting review: none"); the diagram titles carry no iteration stamp; the scale citation names its real authority; the Test Evaluation Summary enumerates twelve components as the SAD declares.
+5. **The trace structure is sound**: all eight inspected artifacts' declared elements hang in the tree against the exact edges their tables declare; no NO TRACE, no SUSPECT, no invented identifier; the only declared-input leaf (NFR-006) is leaf by rule and stands as SAD#F5.
+6. **The repository is clean and green** — scm_list_issues(all): no issue in any state; declared build of record run 50516901981 at 0c1a5bab, success; latest main-branch run 50531663753 at 47818c55, success (completed 2026-12-19 19:47:26Z); no open pull request.
+7. **Scope discipline unchanged** — eleven use cases refine declared FR-001..FR-011 exactly; no component or mechanism serves an undeclared area; the sanction refusal ordered no scope change.
+8. **The LCO exit criteria hold** — all four assessed Pass on this milestone's read (the exit-criteria table in the Findings section).
 
 ```plantuml
 @startgantt
-title LCO milestone review, iteration 3 - Reviewer lens: reconcile, inspect, record, dispose (unanchored)
+title LCO milestone review, iteration 3 - Reviewer lens: reconcile, inspect, record, moderate, dispose (unanchored)
 
 [S_RECONCILE - 9 prior findings disposed: 8 Resolved, 1 re-recorded] lasts 1 days
-[S2 - 8 artifacts inspected, 105 points answered (97 Pass, 1 Fail, 7 N/A)] lasts 1 days
-[S2 - 1 new Minor (TES#F3) and 1 Info re-recorded (SAD#F5)] lasts 1 days
+[S2 - 8 artifacts inspected, 105 points answered] lasts 1 days
+[S2 - new records: TES#F3 (round 1), TES#F4 and ITP#F1 (round 2, both Minor)] lasts 1 days
+[Moderation round 2 - both concerns upheld, both inspections recorded again] lasts 1 days
 [S3 - Review Record Findings and Disposition persisted] lasts 1 days
 
-[S2 - 8 artifacts inspected, 105 points answered (97 Pass, 1 Fail, 7 N/A)] starts at [S_RECONCILE - 9 prior findings disposed: 8 Resolved, 1 re-recorded]'s end
-[S2 - 1 new Minor (TES#F3) and 1 Info re-recorded (SAD#F5)] starts at [S2 - 8 artifacts inspected, 105 points answered (97 Pass, 1 Fail, 7 N/A)]'s end
-[S3 - Review Record Findings and Disposition persisted] starts at [S2 - 1 new Minor (TES#F3) and 1 Info re-recorded (SAD#F5)]'s end
+[S2 - 8 artifacts inspected, 105 points answered] starts at [S_RECONCILE - 9 prior findings disposed: 8 Resolved, 1 re-recorded]'s end
+[S2 - new records: TES#F3 (round 1), TES#F4 and ITP#F1 (round 2, both Minor)] starts at [S2 - 8 artifacts inspected, 105 points answered]'s end
+[Moderation round 2 - both concerns upheld, both inspections recorded again] starts at [S2 - new records: TES#F3 (round 1), TES#F4 and ITP#F1 (round 2, both Minor)]'s end
+[S3 - Review Record Findings and Disposition persisted] starts at [Moderation round 2 - both concerns upheld, both inspections recorded again]'s end
 @endgantt
 ```
 
-What this review hands forward: no Critical and no Major stands of this lens; the single Minor (TES#F3) rides its owner's next turn and the gate question proceeds. The Review Record is complete on my lens; the ask is the Management Reviewer's, after the Review Coordinator is satisfied.
+What this review hands forward: no Critical and no Major stands of this lens — the three Minors ride their owners' next turns (Test Manager ×2, Project Manager ×1), and the project's one open Major is the gate record Review Record#F1, which closes when Gate A is granted. The moderation of this lens's inspection closed satisfactory with round 2: both concerns answered upheld, each with its findingKey. The Review Record is complete on my lens; the ask is the Management Reviewer's, after the Review Coordinator is satisfied.
 
 ### Business Reviewer lens
 <!-- review: Inception I3 -->
