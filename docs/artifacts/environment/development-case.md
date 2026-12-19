@@ -83,52 +83,12 @@ stop
 @enduml
 ```
 ## Disciplines and Intensity
-
 Discipline intensity per phase is the canonical matrix, unchanged. This project states no deviation from it and none is granted.
 
 - **Inactive: Business Modeling** — `business-process-led = false` (§ Tailoring Overview). The Business Process Analyst takes no turn. The Glossary optional artifact, whose trigger is specialist vocabulary, is not fired.
 - **Discovery is not declared here**: this project is not built on an existing system, and its role does not work here.
 - **Active: Requirements, Analysis & Design, Implementation, Test, Deployment, Configuration & Change Management, Project Management, Environment** — the eight always-active disciplines, each at the canonical matrix intensity for the phase in progress.
-
-```plantuml
-@startuml
-title Portal — optional artifact triggers and discipline activation
-
-package "Inactive on Portal" {
-  class "Business Modeling discipline" as BM
-  class "SoftwareArchaeologist role" as SA
-}
-note bottom of BM : business-process-led = false
-note bottom of SA : Discovery inactive — not built on an existing system
-
-package "OPTIONAL artifacts — all NOT TRIGGERED" as OPT {
-  class "Glossary" as GL
-  class "Architectural Proof-of-Concept" as POC
-  class "Data Model" as DM
-  class "Deployment Model" as DEP
-  class "User-Interface Prototype" as UIP
-  class "Test Plan" as TP
-}
-note right of GL : no specialist vocabulary requiring\nstakeholder-validated definitions
-note right of POC : Inception — trigger is Elaboration\nplus a technical risk needing empirical validation
-note right of DM : CON-018 no migration; entity count\ntraced to the Design Model
-note right of DEP : trigger is Elaboration —\ntopology is a section of the SAD
-note right of UIP : CON-019 design is fixed and mandatory
-note right of TP : no formal delivery, regulatory\naudit or contractual test reporting
-
-package "Active disciplines — per canonical matrix" as ACT {
-  class "Requirements" as RQ
-  class "Analysis & Design" as AD
-  class "Implementation" as IM
-  class "Test" as TS
-  class "Deployment" as DP
-  class "Cfg & Change Mgmt" as CM
-  class "Project Management" as PM
-  class "Environment" as EN
-}
-@enduml
-```
-
+- **Trigger-conditional roles**: the Capsule Designer takes no turn because `real-time-system = false`; the role-activation and OPTIONAL-trigger picture is drawn once, in the diagram of § Optional Artifact Triggers.
 ## Artifacts and Templates
 
 All 16 CORE artifacts are produced, each with the baseline's primary owner. No CORE artifact is omitted, no ownership is reassigned, and no artifact outside the CORE + OPTIONAL universe is produced.
