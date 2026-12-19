@@ -5,7 +5,6 @@
 - Milestone Target: Lifecycle Objectives (LCO)
 
 ## Risk Classification
-
 Every risk is scored on the IARI risk scale (Development Case §9.10). This register defines no scale of its own. Magnitude is the band its exposure (probability × impact) falls in — read off, never chosen.
 
 | Probability | Level | Means |
@@ -36,7 +35,11 @@ Every risk is scored on the IARI risk scale (Development Case §9.10). This regi
 
 **Risks needing a development organization.** None. Every mechanism named below has an actor inside this project's declared constraints — the team working against the stand-ins of CON-017, the hosted CI, the human gates, or the declared data quality. No risk was retired as not applicable.
 
-**Scale of the register.** Both declared risks (R001, R002) are scored below, together with eight team-identified risks (R003–R010), raised in the order they were identified.
+**Risks retired by an Artifact, a test result or a section.** None. Every risk of the register stands open: no artifact of the Inception baseline cites the removal of its cause. Two causes are narrowed and neither closed — the empty-attribute path of R001 is carried by the stand-in directory the Supplementary Specification declares, not yet built; the version policy of R009 is anchored in the Software Architecture Document's technology baseline, not yet resolved against the registry.
+
+**Risks raised by this iteration.** R011, raised from the build state the iteration leaves: the run the Integrator declared succeeded at commit `7737fb2f` while a later run at the head of `main`, `d72c5431`, ended cancelled. Mechanism set by a declared constraint (CON-015), so it falls in the pre-granted class and carries strategy `avoid`.
+
+**Scale of the register.** Both declared risks (R001, R002) are scored below, together with nine team-identified risks (R003–R011), raised in the order they were identified.
 
 ```plantuml
 @startuml
