@@ -476,18 +476,19 @@ The scope of an iteration is a selected set of use cases, by identifier. Incepti
 | Construction C-3 | UC-008, UC-010, UC-011 | Category assignment and HR oversight implemented; User Documentation written |
 | Transition T-1 | UC-001..UC-011 | Acceptance tests over the whole declared scope; Release Notes |
 ## Evaluation Criteria
-
 Two layers kept apart: **(a)** every acceptance criterion the stakeholder declared, cited by identifier — each addressed this iteration or deferred to a named iteration, none absent; and **(b)** this iteration's own exit criteria.
 
 ### (a) Declared acceptance criteria — AC-001..AC-005
 
-| AC | The condition a reviewer verifies | Addressed in Inception I-1? | Bound to |
+| AC | The condition a reviewer verifies | Addressed in Inception I-2? | Bound to |
 |---|---|---|---|
 | AC-001 | An employee can clock in and out without help from HR or the development team | No — no behaviour is implemented in Inception | Deferred to Construction C-1 (UC-001 implemented, tested against the AC-005 path), then verified in Transition T-1 by acceptance test execution |
 | AC-002 | An HR Administrator can publish a news item without technical assistance | No | Deferred to Construction C-2 (UC-003 implemented and tested), verified in Transition T-1 |
 | AC-003 | Any employee finds a colleague's phone or email in under 10 seconds | No | Deferred to Construction C-1 (UC-007 implemented), verified in Transition T-1 |
 | AC-004 | 80 % of employees complete at least one clocking with no prior training | No — a condition on 200 employees using the live portal on the corporate network | Deferred to Transition T-1; its mechanism is risk R010 — it cannot close on CI evidence alone |
-| AC-005 | A clocking made while the corporate network is down for up to 5 minutes is not lost | Partly — the criterion is stated as SS-08 and specified in UC-001 this iteration; nothing is executed | Deferred to Elaboration E-1 (Architecture Test Execution of the retry and duplicate-rejection path), verified in Transition T-1 |
+| AC-005 | A clocking made while the corporate network is down for up to 5 minutes is not lost | Partly — the criterion is stated as SS-08 and specified in UC-001; nothing is executed | Deferred to Elaboration E-1 (Architecture Test Execution of the retry and duplicate-rejection path), verified in Transition T-1 |
+
+No acceptance criterion is verified by test in Inception, in either iteration: the Implementation discipline runs here for the build state at the head of `main` only.
 
 ### (b) Inception iteration 1 exit criteria
 
@@ -506,3 +507,19 @@ Two layers kept apart: **(a)** every acceptance criterion the stakeholder declar
 | EC-11 | Every OPTIONAL artifact whose trigger did not fire is omitted, and none is produced | Development Case — optional artifact triggers | O7 |
 
 **LCO readiness.** The milestone is not this iteration's to declare. Its exit question is answered by the LCO milestone review (Reviewer → Business Reviewer → Management Reviewer → Review Coordinator) and then by the stakeholder's confirmation at Gate A. Until that answer arrives the phase is open.
+
+### (b) Inception iteration 2 exit criteria
+
+| # | Exit criterion | Met by | Objective |
+|---|---|---|---|
+| EC-12 | Software Architecture Document#F1 is corrected — no audit append on the ordinary clocking press path, and the corrected path cites SS-03 as the audited-event authority; the append-only audit insert stays on the correction/insertion path and the news and category paths | Software Architecture Document — Process View, sequence diagram of UC-001, Traceability | O1 |
+| EC-13 | Software Architecture Document#F2 is corrected — NFR-002 and NFR-007 are registered in the Traceability table, each on the row that carries its realization | Software Architecture Document — Traceability | O1 |
+| EC-14 | Development Case#F1 is corrected — the trigger-activation diagram is embedded once and referenced from Disciplines and Intensity | Development Case | O1 |
+| EC-15 | Use-Case Model#F1 is corrected — the UC-001 activity diagram shows alternative A1 and agrees with its flow text | Use-Case Model | O1 |
+| EC-16 | R011 is re-scored against the build state the SCM observes at the head of `main` (run 50516901981, success, commit `0c1a5bab`); no risk is recorded as retired without the artifact, result or observation that removes its cause | Risk List — Risk Register, Risk Mitigation and Contingency | O2 |
+| EC-17 | The roadmap carries the second Inception iteration and the gate that ordered it; the current plan is I-2's and the next plan is E-1's; no work item carries a size in a unit this system does not measure; the one measured actual is recorded in both currencies, apart | this plan — Plan and Milestones, Resources | O3 |
+| EC-18 | No declared scope is cut or deferred, and no agent role is added to recover the withheld sanction | this plan — Use Cases and Scenarios Addressed, Resources | O3 |
+| EC-19 | The Iteration Assessment records the objectives met or missed against EC-12..EC-18 before the milestone review reads it | Iteration Assessment | O4 |
+
+**LCO readiness.** The milestone is not this iteration's to declare. Its exit question is answered by the LCO milestone review (Reviewer → Business Reviewer → Management Reviewer → Review Coordinator) and then by the stakeholder's confirmation at Gate A, asked once. Until that answer arrives the phase is open.
+
