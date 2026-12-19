@@ -19,7 +19,6 @@
 Component ids `COMP-NNN` are assigned here and stay stable across phases. Use-case, requirement, constraint, acceptance-criterion and risk ids are cited as they stand in the Use-Case Model, Supplementary Specification and Risk List.
 
 ## Architectural Goals and Constraints
-
 ### Architectural goals
 
 | Goal | Architectural response | Component |
@@ -77,6 +76,85 @@ No technology outside this table is selected. Where a declared mechanism needs a
 | Persistence | Store the portal's own record families | PostgreSQL 18; four families: clockings, news items, category link, audit records; invariants enforced in the store, not only in one code path | COMP-011 |
 | CSV export | Hand HR the monthly file in the declared contract | Column order fixed; Madrid month window; one row per employee per day with at least one clocking; empty rather than zero for an incomplete day; hours from recorded times | COMP-004 |
 | Featured-at-most-one invariant | Keep at most one featured news item at all times | Holds whichever code path writes; unpublishing the featured item un-features it and promotes nobody | COMP-005, COMP-011 |
+
+### Architectural decisions
+
+```plantuml
+@startuml
+title Portal — architectural decisions and the declared constraint that forces each (Inception iteration 1)
+
+skinparam componentStyle rectangle
+
+rectangle "Architectural decisions (ADRs)" as ADRS {
+  rectangle "ADR-001\nOne ASP.NET Core application:\nRazor Pages + REST API" as D1
+  rectangle "ADR-002\nDecomposition by area of change\n(11 components, interfaces only)" as D2
+  rectangle "ADR-003\nEmployee data read through from AD;\ncategory as a two-column link" as D3
+  rectangle "ADR-004\nOne PostgreSQL 18 store;\ninvariants enforced in the store" as D4
+  rectangle "ADR-005\nClocking: client timestamp +\nidempotency key + browser retry" as D5
+  rectangle "ADR-006\nOIDC to the existing Keycloak;\ntwo AD-group levels, server-side" as D6
+  rectangle "ADR-007\nAppend-only audit in the same\ntransaction; read from the database" as D7
+  rectangle "ADR-008\nCSV export isolated in its own\ncomponent, streamed" as D8
+}
+
+rectangle "Declared constraints" as CONS {
+  rectangle "CON-011 .NET 10 + REST API\nCON-012 Razor Pages, no SPA" as C1
+  rectangle "CON-005 CON-021 closed lists\nCON-019 mandatory design" as C2
+  rectangle "CON-006 CON-007 AD is the only home\nof the employee fields" as C3
+  rectangle "CON-013 PostgreSQL 18 major pinned" as C4
+  rectangle "AC-005 5-minute retry,\nclient timestamp, idempotency key" as C5
+  rectangle "NFR-004 CON-014 existing Keycloak\nNFR-005 two AD-group levels" as C6
+  rectangle "NFR-003 audit, no in-portal view" as C7
+  rectangle "FR-009 CSV contract" as C8
+}
+
+C1 ..> D1 : forces
+C2 ..> D2 : bounds
+C3 ..> D3 : forces
+C4 ..> D4 : forces
+C5 ..> D5 : forces
+C6 ..> D6 : forces
+C7 ..> D7 : forces
+C8 ..> D8 : forces
+
+note bottom of ADRS
+  Every decision above is a consequence of a constraint the
+  stakeholder declared. No technology is selected beyond the
+  recorded version policy: .NET 10, Razor Pages, PostgreSQL 18,
+  current Chrome and Edge.
+end note
+@enduml
+```
+
+**ADR-001 — One ASP.NET Core application serving both the Razor Pages UI and the REST API.**
+Context: CON-011 fixes .NET 10 with a REST API, CON-012 fixes Razor Pages, and CON-010 limits the estate to the existing Windows Server estate. Decision: one deployable process per the Logical and Implementation views, exposing the six application interfaces internally while presenting the REST API of CON-011. Alternatives considered: (a) a separate Node or SPA front-end — rejected, CON-012 forbids a client-side framework and router; (b) two separately deployed services, UI and API — rejected, it doubles the deployment surface on Infrastructure's estate for 200 employees and adds a network hop on the clocking path that NFR-001 measures under 1 s. Consequence: one build, one deployment unit, one connection pool; the pages and the API share the process but not the component boundary.
+**ADR-002 — Decompose by area of change, not by feature layer.**
+Context: the Use-Case Model flags three High-volatility areas (UC-001 clocking capture, UC-007 directory read, UC-009 CSV contract) and three Medium (UC-006 featured flag, UC-010 oversight view, UC-011 correction audit). Decision: components encapsulate the volatile decisions — clocking capture and de-duplication (COMP-002), the LDAP read shape (COMP-006), the CSV contract (COMP-004), the news lifecycle and featured invariant (COMP-005), the closed category list (COMP-007) — while the stable cross-cutting mechanisms (COMP-008, COMP-009) are their own components because every feature depends on them. Alternatives considered: (a) layer-only decomposition (pages / handlers / data access) — rejected, it spreads every rule change across all layers; (b) one component per use case — rejected, it would duplicate the featured invariant and the audit write. Consequence: eleven components, every boundary an interface, dependencies shown in the Logical view; the Implementer's project layout mirrors it.
+**ADR-003 — Employee data is read through from AD; the portal stores only the category link.**
+Context: CON-006 makes AD the only home of the six non-category fields and forbids a local copy; CON-007 fixes the portal's own person record to the two-column link AD user id → category. Decision: COMP-010 reads AD per request over LDAP behind an interface, and COMP-007 owns the link. Alternatives considered: (a) a cached projection of AD in the portal — rejected, it is the local copy CON-006 forbids and it would need the synchronisation CON-007 forbids; (b) a scheduled sync job — rejected, same; (c) writing the category back into an AD attribute — rejected, AD is never written and Infrastructure will not modify AD. Consequence: no employee table, no reconciliation, no conflict resolution; the directory read costs one LDAP query per request, which is accepted because R001 is scored and the LDAP read can be filtered server-side.
+**ADR-004 — One PostgreSQL 18 store; the invariants are enforced in the store.**
+Context: CON-013 pins the major; CON-003 requires featured-at-most-one "wherever the change comes from"; CON-001 requires at most one pair per employee per day; AC-005 requires a duplicate POST to be rejected. Decision: the four record families share one PostgreSQL 18 instance, and each invariant is a constraint of the store (unique idempotency key, partial unique index on the featured flag, the day key) rather than a check in one request handler. Alternatives considered: (a) enforcing the featured invariant only in COMP-005's code — rejected, CON-003 says it must hold wherever the change comes from; (b) an ORM-level rule — rejected for the same reason; (c) a document store — rejected, CON-013 pins the relation store and the data is relational. Consequence: a write path added later inherits the invariants; the cost is that a violation surfaces as a database constraint error, which the handler must translate.
+**ADR-005 — Clocking capture: client timestamp, idempotency key, browser-held retry.**
+Context: AC-005 requires that the recorded time is when the employee pressed the button and that a press survives a 5-minute outage; CON-012 permits one page-level script but no SPA; NFR-001 bounds the operation at 1 s. Decision: the clocking page's script captures the press time, holds the press in localStorage, and retries the POST with an idempotency key; the server accepts the client timestamp and de-duplicates on the key. Alternatives considered: (a) server receipt time — rejected, AC-005 declares it records something that did not happen; (b) a service worker or PWA queue — rejected, excluded by the declared scope; (c) server-side reconciliation of conflicting presses — rejected, there is one action, one queue, one entity, so there is nothing to reconcile. Consequence: the server trusts a client timestamp, so it must bound the acceptable skew; the retry window is a browser obligation and its exhaustion path (report to HR) is a declared process, not code.
+**ADR-006 — OIDC against the existing Keycloak; two AD-group authorisation levels, enforced server-side.**
+Context: NFR-004 makes the portal an OIDC client of the existing Keycloak; NFR-005 fixes exactly two levels from AD group membership; CON-014 puts Keycloak inside the corporate network; CON-010 excludes any Keycloak work. Decision: COMP-008 resolves the session identity and the HR/employee level at the request boundary and every HR operation checks it server-side. Alternatives considered: (a) a portal-managed role table — rejected, it is the permission model the scope excludes; (b) a per-category access rule — rejected, the worker category is descriptive only; (c) navigation hiding — rejected, SS-02 requires server-side enforcement. Consequence: authorisation is one component with one rule, and the worker category can never leak into access control.
+**ADR-007 — Append-only audit written in the same transaction; read from the database.**
+Context: NFR-003 mandates an audit of news publication, edit and unpublish, category changes, and clocking corrections — the last with a previous value and a free-text reason — and states that the audit is read directly from the database with no in-portal view. Decision: COMP-009 appends an audit row inside the same transaction as the audited change; no delete path exists; the clocking correction audit family alone carries previous value and reason. Alternatives considered: (a) an out-of-band audit stream — rejected, it can diverge from the change and there is no broker in the declared stack; (b) an in-portal audit screen — rejected, out of scope; (c) soft-delete on unpublish — rejected, CON-004 keeps the record and the audit. Consequence: a failed audit insert fails the change — the intended behaviour for a compliance record.
+**ADR-008 — The CSV export contract is isolated in one component and streamed.**
+Context: FR-009 fixes eight columns in order, a Madrid month window, and empty rather than zero for an incomplete day; the contract is an external interface likely to change with reporting needs. Decision: COMP-004 owns the whole contract and streams the file; it depends on the store, the category registry and the directory gateway. Alternatives considered: (a) export logic inside the HR view component — rejected, it would spread the contract across the oversight view and the CSV writer; (b) exporting from a database view — rejected, it would put the formatting contract in the schema and move it away from the one component that owns it. Consequence: a column change touches one component; no threshold is declared for the export and none is set.
+
+### Top technical risks and the Elaboration validation plan
+
+The Architectural Proof-of-Concept optional artifact is not produced — its trigger has not fired (Development Case, Optional Artifact Triggers): none of the risks below asks for a PoC competition or a candidate selection. Each is answered inside the normal Elaboration work against the CON-017 stand-ins.
+
+| Rank | Risk | Exposure | What the candidate architecture does about it | How Elaboration validates it |
+|---|---|---|---|---|
+| 1 | R001 — AD attributes may be empty across the three offices | 9, Significant | COMP-010 reads the six fields per request and renders an empty attribute empty; no default is invented; no local copy to drift | Build the LDAP adapter against the stand-in directory carrying entries with empty job title and extension; exercise the empty-field path of UC-007; the real-AD validation is Infrastructure's (R003) |
+| 2 | R003 — the human validation of real Keycloak and AD arrives late | 12, Significant | Every adapter is configured with placeholder values in configuration (CON-017) so no stage waits on Infrastructure | Prove the whole directory and sign-in path against the team's stand-ins; record the real-system validation as queue time, not as work |
+| 3 | R006 — the clocking page script inside Razor Pages cannot hold NFR-001's thresholds | 8, Moderate | One small page-level script on an already-rendered page; the clocking POST is one insert plus one audit insert with no external call | Measure the full page load including the script and the clocking operation against the declared thresholds |
+| 4 | R008 — a retried clocking POST is accepted twice | 6, Moderate | Unique idempotency key on the stored clocking; the stored time is the client timestamp (ADR-004, ADR-005) | Exercise the duplicate path against the store and verify one row per press |
+| 5 | R009 — the pinned major cannot be honoured by CI or the estate | 8, Moderate | The version policy is anchored in the Technology baseline above; nothing in the architecture requires a version beyond the pins | Resolve the pinned majors against the registry and the CI image in Elaboration; a mismatch is a Change Request, never a floated major |
+
+Two declared risks carry no architectural mitigation and are not answered by design: R002 (adoption habits) and the human-gate risks R004, R007, R010 are process risks owned by the Project Manager in the Risk List. R005 (a placeholder credential reaching the repository or a CI log) is answered by the configuration rule in ADR-006 and by CON-015's CI boundary, and is owned by the Integrator.
 
 ## Use-Case View
 
