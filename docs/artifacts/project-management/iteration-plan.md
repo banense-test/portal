@@ -16,30 +16,34 @@
 
 **What this iteration does not do.** It does not re-open the declared scope, which the stakeholder confirmed, and it does not re-run the Inception stages that closed without a finding — the Vision, the Supplementary Specification, the use-case survey and the architecture decomposition stand as baselined.
 ## Plan and Milestones
-
 ### Coarse Roadmap
 
-Seven iterations across four phases, seven milestone markers, four stakeholder confirmation gates. The rubber profile's starting point for iteration count is Inception 5 % / Elaboration 20 % / Construction 65 % / Transition 10 %; this roadmap bends it toward Elaboration and states why. Total count 7 sits inside the 6 ± 3 rule.
+Eight iterations across four phases, seven milestone markers, four stakeholder confirmation gates. The rubber profile's starting point for iteration count is Inception 5 % / Elaboration 20 % / Construction 65 % / Transition 10 %; this roadmap bends it toward Elaboration and toward a second Inception iteration, and states why. Total count 8 sits inside the 6 ± 3 rule.
 
 | Phase | Iterations | Milestone | Milestone exit question |
 |---|---|---|---|
-| Inception | I-1 | LCO | Do the stakeholders agree on the scope, is the project viable, are the initial risks identified and answered? |
+| Inception | I-1, I-2 | LCO | Do the stakeholders agree on the scope, is the project viable, are the initial risks identified and answered? |
 | Elaboration | E-1, E-2 | LCA | Is the architecture baselined and proven against the three architecturally significant use cases, and is the plan for Construction credible? |
 | Construction | C-1, C-2, C-3 | IOC | Is the system usable end to end by the declared actors in the test environment? |
 | Transition | T-1 | PR | Are the acceptance criteria met and is the product ready for Infrastructure to deploy? |
 
-**Why the profile bends.** Inception holds one iteration, not a fraction of one: its declared scope is fixed from the start (eleven use cases, the closed value lists of CON-005 and CON-021, the mandatory design of CON-019, the stand-ins of CON-017, no data migration of CON-018), so there is little scope to discover. Elaboration holds two iterations because the architectural risk concentrates there — three High-volatility use cases (UC-001, UC-007, UC-009) and the risks scored against them (R001, R003, R006, R009), including the one architecture-baseline gate the process runs. Construction holds three iterations rather than the profile's default share because the declared scope is eleven use cases over a fixed visual layer and a pinned stack: less behaviour to build, more integration to verify. Transition holds one iteration with no user-training cycle — the portal is declared to need no training (AC-004, NFR-009) and its deployment is Infrastructure's (CON-015).
+**Why the profile bends.**
 
-**Two currencies, never added.** Agent work is measured in tokens and in elapsed time. Human gates are measured in days of queue time — waiting, not working. The two are reported side by side and never summed. No spend figure in this plan is a forecast: no phase has closed, so no measured actual exists. Iteration spend is recorded at each phase close and replaces every assumed share from then on (CON-016 — no token cap exists and none is set; declared scope is never cut or deferred to fit an estimate).
+- **Inception holds two iterations.** I-1 produced the whole declared baseline, but the stakeholder withheld the sanction to advance past the LCO with two Major findings open on the Software Architecture Document (Software Architecture Document#F1, Software Architecture Document#F2) — an audit append on the ordinary clocking press path that the Designer would have built from, and two declared requirements left untraced in the tree. A Major finding is reworked before any role consumes the artifact again, and the milestone is not sanctioned while it is open; the gate's own answer is what orders I-2.
+- **Elaboration holds two iterations** because the architectural risk concentrates there — three High-volatility use cases (UC-001, UC-007, UC-009) and the risks scored against them (R001, R003, R006, R009), including the one architecture-baseline gate the process runs.
+- **Construction holds three iterations** rather than the profile's default share because the declared scope is eleven use cases over a fixed visual layer and a pinned stack: less behaviour to build, more integration to verify.
+- **Transition holds one iteration** with no user-training cycle — the portal is declared to need none (AC-004, NFR-009) and its deployment is Infrastructure's (CON-015).
+
+**Two currencies, never added.** Agent work is measured in tokens and in elapsed time; human gates are measured in days of queue time — waiting, not working. The two are reported side by side and never summed. One measured actual exists: Inception iteration 1 recorded 8,301,832 tokens of agent work, 0:27:53 of agent elapsed time and 0:00:00 of measured stakeholder queue time inside the iteration (Iteration Assessment). No forecast figure is quoted for I-2 or for any later iteration while the phase is open; the measured actual is recorded at each phase close and replaces every assumed share from then on (CON-016 — no token cap exists and none is set; declared scope is never cut or deferred to fit an estimate).
 
 **A human gate is a risk, not an estimate.** Each of the four gates above is bounded in the Risk List (R004): ceiling 14 days of queue time, after which the process suspends and nothing is auto-filled. Its measured queue time is reported apart. No gate is given a forecast, and no calendar date is projected from any figure in this plan — the diagrams below are unanchored.
 
 ```plantuml
 @startgantt
-title Portal — iteration sequence, phase milestones and human gates
-(unanchored: no project start date, no calendar date, no duration forecast)
+title Portal — iteration sequence, milestones and human gates (unanchored, no dates)
 
 [I-1 Inception] lasts 1 days
+[I-2 Inception] lasts 1 days
 [E-1 Elaboration] lasts 1 days
 [E-2 Elaboration] lasts 1 days
 [C-1 Construction] lasts 1 days
@@ -47,14 +51,15 @@ title Portal — iteration sequence, phase milestones and human gates
 [C-3 Construction] lasts 1 days
 [T-1 Transition] lasts 1 days
 
-[E-1 Elaboration] starts at [I-1 Inception]'s end
+[I-2 Inception] starts at [I-1 Inception]'s end
+[E-1 Elaboration] starts at [I-2 Inception]'s end
 [E-2 Elaboration] starts at [E-1 Elaboration]'s end
 [C-1 Construction] starts at [E-2 Elaboration]'s end
 [C-2 Construction] starts at [C-1 Construction]'s end
 [C-3 Construction] starts at [C-2 Construction]'s end
 [T-1 Transition] starts at [C-3 Construction]'s end
 
-[LCO] happens at [I-1 Inception]'s end
+[LCO] happens at [I-2 Inception]'s end
 [LCA] happens at [E-2 Elaboration]'s end
 [IOC] happens at [C-3 Construction]'s end
 [PR] happens at [T-1 Transition]'s end
@@ -70,7 +75,7 @@ Each bar is a sequencing token, not a duration. An iteration ends when its exit 
 
 ```plantuml
 @startuml
-title Portal — the coarse roadmap: milestone sequence and what each phase must answer
+title Portal — the coarse roadmap: milestone sequence, iteration boundaries, and the gate that ordered the second Inception iteration
 
 start
 
@@ -81,47 +86,41 @@ Implementation · Test · Deployment · Configuration & Change Management;
 note right
   Exit question: is the declared scope agreed, the project viable,
   and the initial risks identified and answered?
-  No spend figure: no phase has closed.
 end note
 
-if (Gate A — stakeholder confirms the LCO) then (yes)
-  :Elaboration — E-1, E-2;
-  :Architecture Baseline on UC-001, UC-007, UC-009;
-  :Executable Architecture, Architecture Baseline Gate;
-  :Test Cases and Architecture Test Execution;
-  :LCA — Lifecycle Architecture;
-  note right
-    Retires the architectural risk the profile bends toward:
-    R001, R003, R006, R009.
-  end note
-else (no)
-  :another iteration in the phase the policy names — never a scope cut;
-  stop
+if (Gate A — stakeholder confirms the LCO?) then (no — withheld)
+  :Inception — I-2, the correction iteration
+SAD F1 and F2 corrected; DC F1 and UCM F1 corrected;
+  :LCO — Lifecycle Objectives, re-reviewed on the corrected baseline;
+  :Gate A — asked again, once;
+else (yes)
+  :proceed to Elaboration;
 endif
 
-if (Gate B — stakeholder confirms the LCA) then (yes)
-  :Construction — C-1, C-2, C-3;
-  :Component Implementation of the eleven use cases;
-  :Test Cases, Test Execution, Test Evaluation Summary;
-  :User Documentation — Technical Writer;
+:Elaboration — E-1, E-2
+Architecture Baseline on UC-001, UC-007, UC-009; the other eight use cases detailed;
+:LCA — Lifecycle Architecture;
+
+if (Gate B — stakeholder confirms the LCA?) then (no)
+  :another iteration in the phase the policy names — never a scope cut;
+  stop
+else (yes)
+  :Construction — C-1, C-2, C-3
+the eleven use cases implemented, integrated and tested end to end;
   :IOC — Initial Operational Capability;
-else (no)
-  :another iteration in the phase the policy names — never a scope cut;
-  stop
 endif
 
-if (Gate C — stakeholder confirms the IOC) then (yes)
-  :Transition — T-1;
-  :Acceptance Test Design and Execution;
-  :Final Test Evaluation Summary, Release Notes;
+if (Gate C — stakeholder confirms the IOC?) then (no)
+  :another iteration in the phase the policy names — never a scope cut;
+  stop
+else (yes)
+  :Transition — T-1
+acceptance tests over the whole declared scope; Release Notes;
   :PR — Product Release;
-else (no)
-  :another iteration in the phase the policy names — never a scope cut;
-  stop
 endif
 
-if (Gate D — stakeholder confirms the Product Release) then (yes)
-  :close the cycle — Deployment is Infrastructure's (CON-015);
+if (Gate D — stakeholder confirms the PR?) then (yes)
+  :close the cycle — deployment is Infrastructure's (CON-015);
 else (no)
   :another iteration;
 endif
@@ -129,14 +128,16 @@ endif
 stop
 
 legend right
+  Eight iterations across four phases.
   The remedy for a phase that does not close is another iteration.
   Declared scope is never cut, and adding agent roles is never the remedy.
-  Business Modeling is inactive (business-process-led = false):
-  the Business Process Analyst takes no turn in any phase.
-  Capsule Designer — real-time-system = false: no turn in any phase.
+  Business Modeling is inactive (business-process-led = false);
+  Capsule Designer — real-time-system = false.
 endlegend
 @enduml
 ```
+
+The findings named in the diagram's second Inception block are Software Architecture Document#F1 (Major), Software Architecture Document#F2 (Major), Development Case#F1 (Minor) and Use-Case Model#F1 (Minor); their correction is the work of this iteration (see Current Iteration Plan).
 
 ### Current Iteration Plan
 
