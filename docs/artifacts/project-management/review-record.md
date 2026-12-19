@@ -202,10 +202,10 @@ Also recorded this milestone: SAD#F3 (trace-gap on NFR-006) was withdrawn as Rej
 | Supplementary Specification | 9 | 8 | 0 | 1 | none — SSP-VERIFIABLE phase-gated to Elaboration (NotApplicable); 8/8 Pass on applicable points |
 | Risk List | 10 | 10 | 0 | 0 | none — the dangling §9.10 pointer is recorded as Risk List#F1 (Minor) outside the failing-point set; RSK-* and IARI-* all pass |
 | Iteration Plan | 12 | 12 | 0 | 0 | none — 12/12 Pass |
-| Software Architecture Document | 15 | 13 | 1 | 1 | IARI-DOC — SAD#F4 (Minor): three diagram titles self-date iteration 1. SAD-PROCESS phase-gated to Elaboration (NotApplicable). The retracted SAD#F3 held no point failing |
+| Software Architecture Document | 15 | 13 | 1 | 1 | IARI-DOC — SAD#F4 (Minor): three diagram titles self-date iteration 1. SAD-PROCESS phase-gated to Elaboration (NotApplicable) |
 | Test Evaluation Summary | 8 | 5 | 3 | 0 | IARI-DOC and IARI-SCM — TES#F1 (Minor): iteration-1 dating and superseded build row; IARI-COPY — TES#F2 (Minor): eleven-vs-twelve component enumeration |
 
-Compliance at a glance: 105 points answered across 8 artifacts — 90 Pass, 6 Fail, 9 NotApplicable (Business Modeling inactive, phase-gated points only). Every Fail carries its findingKey. Findings of this lens at this milestone: 8 recorded (1 Major, 6 Minor, 2 Info — counted with the 2 Info among the 8) plus 1 withdrawn (SAD#F3, Rejected).
+Compliance at a glance: 105 points answered across the 8 artifacts of the Work Order — 94 Pass, 7 Fail, 4 NotApplicable (Business Modeling inactive, phase-gated points only); every Fail carries its findingKey. Findings of this lens at this milestone: 10 recorded (2 Major, 6 Minor, 2 Info) — 5 closed this gate (4 Resolved, 1 Rejected), 9 stand open (1 Major, 6 Minor, 2 Info). The Compliance Matrix and Defect Distribution diagrams above are the count of record.
 
 #### Compliance Matrix
 
