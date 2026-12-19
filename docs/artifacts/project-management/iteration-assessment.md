@@ -554,6 +554,19 @@ No test has been executed, in this iteration or in Inception at all, and none wa
 
 **What iteration 1 did establish about testability.** Every declared requirement, acceptance criterion and constraint has an assigned evidence source (Test Evaluation Summary — Testability): the portal's own behaviour closes on Test Cases against the CON-017 stand-ins and the hosted CI; NFR-001's two thresholds, NFR-002, NFR-007 and AC-001..AC-005 close only on human measurement on the corporate network and are bound to Transition T-1 (R010); the operational constraints close by inspection of the record. No declared item was found untestable for a reason the team could fix.
 
+### Inception iteration 3 — test results
+
+No test has been executed, in this iteration or in Inception at all, and none was planned for it. Nothing in the declared scope is implemented in Inception, so no Test Case exists to run. The Test Evaluation Summary stands with its mission, testability basis and testing risks, and claims no result for behaviour that does not exist.
+
+| Signal | Observation | What it says |
+|---|---|---|
+| Build of `.github/workflows/ci.yml`, declared build of record from the Integrator: run 50516901981 at 0c1a5bab on `main` | success | The build environment stands up and produces the project's executable build. Nothing about behaviour |
+| Build of `.github/workflows/ci.yml`, latest `main`-branch run: run 50531663753 at commit 47818c55 | success, started 2026-12-19 19:46:11Z, completed 2026-12-19 19:47:26Z | The head of `main` compiles and passes its pipeline; still no use case is exercised, so the run adds no behavioural evidence. The build-state question is carried by R011 (variance D) |
+| SCM issue tracker, all states | no issue recorded | No defect and no change request has been raised |
+| Test Evaluation Summary — Test Summary | every declared item at *planned*; its surface refreshed from the SCM this iteration | Every item has an evidence source assigned; none executed |
+
+**What this iteration established about testability.** Nothing new: the Testability assessment of the Test Evaluation Summary stands. What changed is its observation surface — Document Control and the Test Summary build rows read from the SCM, and the Test Scope enumeration restated as the twelve components COMP-001..COMP-012 the Software Architecture Document declares. The build observation it records is superseded by the run the SCM reports now — R011, not a test result.
+
 ## External Changes
 **No change request was raised this iteration.** No Change Request artifact exists in the project; the Change Control Manager's work item records its absence rather than an omission. Every open change request is therefore zero, and there is no N+1 adjustment to schedule from one.
 
