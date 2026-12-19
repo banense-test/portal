@@ -240,4 +240,19 @@ Inspection recorded: 8/8 points Pass. Repository facts verified against the SCM 
 **No Critical findings:** the milestone question can be asked once the two Major findings are corrected — no stakeholder escalation is required; the two Minors do not hold the gate.
 
 ## Disposition
+### Reviewer lens
+<!-- review: Inception I1 -->
 
+**Disposition: APPROVED WITH CHANGES.**
+
+The Inception iteration 1 baseline is approved by this lens with the two Major findings on the Software Architecture Document requiring correction before the LCO gate can close, and two Minor findings recorded for their owners' next turns. The milestone itself is not sanctioned by this record — it is sanctioned by the Review Coordinator's satisfactory review and the Management Reviewer's confirmation gate, which this finding set feeds.
+
+**Basis of the disposition:**
+1. **Scope discipline is intact.** The eleven use cases refine declared FR-001..FR-011 exactly; no use case, component or mechanism addresses an undeclared functional area; the declared exclusion list is carried verbatim by the Vision and policed by the boundary; the closed value lists are held as constraints, never as use cases; the Development Case redefines nothing of the IARI baseline.
+2. **Feasibility is supported.** The candidate architecture holds eleven components, each mapped to an area of change behind a declared volatile or mechanism-holding use case; the technology baseline contains only declared pins; the CON-017 stand-in strategy keeps no stage waiting on Infrastructure; the build is green at the head of main (run 50516901981 on commit 0c1a5bab) and the repository carries no open issue.
+3. **The gate is held only by the two Major findings (SAD#F1, SAD#F2).** Both are concrete, actionable and confined to one artifact; their remediation is stated in Resolutions and Actions. No Critical finding exists — nothing requires stakeholder escalation — and the two Minor findings hold no milestone.
+4. **The two currencies and the anti-fabrication discipline held.** The Iteration Plan carries no spend figure, no human unit and no projected date; the Risk List scores every risk on the declared scale and accepts nothing Significant without the pre-granted policy citation.
+
+**Compliance at a glance:** 8 of 8 artifacts of the Work Order inspected; 105 inspection points answered (94 Pass, 3 Fail, 10 NotApplicable — NotApplicable only where Business Modeling is inactive or a point is phase-gated); 4 findings (2 Major, 2 Minor); 0 Critical; 0 Info beyond the recorded criteria; no open pull request; no suspect trace.
+
+**What must be true before the LCO gate is asked:** SAD#F1 and SAD#F2 corrected and their artifacts re-consumable; this lens closes both findings in the review cycle where they are addressed. The Minors ride their owners' next turns but no gate waits on them.
