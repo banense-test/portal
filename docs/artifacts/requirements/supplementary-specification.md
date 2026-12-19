@@ -45,6 +45,8 @@ Those four news and category events and the HR correction or insertion are the o
 
 **SS-11 Internal-network-only reachability — NFR-007.** The portal is reachable only from the internal corporate network. It is not published outside it and no hosted or cloud endpoint serves it. This is the runtime reachability of the portal only: the build and test toolchain runs on the hosted CI of the configured SCM provider and never deploys (CON-015). No offline mode exists beyond SS-08 — no PWA, no service worker, no installable app, and no client cache of the directory or the news.
 
+**SS-12 Clocking correction rule — CON-002.** Only HR corrects or inserts a clocking; the employee who forgot to clock out asks HR. A correction is recorded as a new fact carrying who, when, the previous value and a free-text reason, and it never overwrites the original in place and never deletes it — the original stands for the audit trail and the export states the corrected times with `Corrected` = Y (SS-07). There is no self-service correction screen for employees: the employee's own path ends in SS-08's five-minute window, beyond which the clocking is reported to HR. Applies to clockings only — no other record in the portal is corrected by anyone.
+
 ```plantuml
 @startuml
 title Portal — how use cases depend on the Supplementary Specification mechanisms
@@ -77,6 +79,7 @@ package "Supplementary Specification — cross-cutting mechanisms, NOT use cases
   rectangle "SS-08 Clocking retry and idempotency\nAC-005 - localStorage, client\ntimestamp, idempotency key" as SS08
   rectangle "SS-09 No local copy of employee data\nCON-006 - CON-007 - LDAP read\nonly, two-column category link" as SS09
   rectangle "SS-11 Internal-network-only access\nNFR-007 - no offline mode\nbeyond SS-08" as SS11
+  rectangle "SS-12 Clocking correction rule\nCON-002 - HR only, original\nnever overwritten or deleted" as SS12
 }
 
 UC001 ..> SS01 : <<include>>
@@ -133,6 +136,8 @@ UC009 ..> SS09 : <<include>>
 UC002 ..> SS11 : <<include>>
 UC007 ..> SS11 : <<include>>
 
+UC011 ..> SS12 : <<include>>
+
 note bottom of SS11
   SS-11 holds for every use case: the portal is reachable only
   from the internal corporate network (NFR-007). Drawn once for
@@ -142,6 +147,11 @@ end note
 note bottom of SS09
   SS-10 No data migration (CON-018) is a project-level constraint:
   the portal starts empty, so no use case includes it.
+end note
+note bottom of SS12
+  UC-011 is the only use case that corrects or inserts a clocking.
+  The employee's own press (UC-001) never corrects anything, and
+  no self-service correction screen exists.
 end note
 @enduml
 ```
