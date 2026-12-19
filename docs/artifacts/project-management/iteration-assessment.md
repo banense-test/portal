@@ -196,58 +196,73 @@ One line per exit criterion the Iteration Plan carried. A criterion is judged on
 **Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. The six OPTIONAL triggers were re-evaluated and remain `fired = false`. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands and binds the Elaboration architecture baseline.
 
 ## Rework Required
+**The LCO milestone review ran after this assessment was written, and the stakeholder withheld the sanction.** The review recorded four findings and no Critical: two Major on the Software Architecture Document that hold the gate, and two Minor that do not.
 
-**No finding is open on any artifact at this assessment.** `read_artifact_findings` returned no entry in any state; the review that follows reads this record and inspects the baseline for the first time. There is therefore no finding to list with an owner as open here.
-
-| Item | State at this assessment | Owner | Where the remedy lands |
+| Finding | Severity | Owner | Where the remedy lands |
 |---|---|---|---|
-| No open finding | — | — | — |
-| Variance A — cancelled run at the head of `main` | Registered as R011 (Significant, avoid). Not a finding: no artifact is defective for it | Integrator | Elaboration E-1, Architecture Build stage — re-run the project build at the head of `main` and establish a successful run before any component build |
-| Variance B — Test Evaluation Summary exists where the plan expected nothing | Accepted; adjustment recorded in Adherence to Plan | Test Manager | Elaboration E-1, Test Plan stage — evolve the summary from this mission, the Test Summary section carrying the first executed results |
+| Software Architecture Document#F1 — the UC-001 sequence and the Process View put an audit append (who, when, previous value, reason) on the ordinary clocking press, contradicting NFR-003 / SS-03, which audit news publish/edit/unpublish, worker-category change and HR clocking correction or insertion only | Major | Software Architect | Inception I-2, Candidate Architecture stage — remove the audit append from the ordinary press path; the stored row already carries who and when; the append-only insert stays on the correction/insertion and news/category paths |
+| Software Architecture Document#F2 — NFR-002 and NFR-007 carry no trace in the tree; the SAD's Architectural Goals name the response for each but registers neither in its Traceability table | Major | Software Architect | Inception I-2, Candidate Architecture stage — register COMP-011 for NFR-002 and state the realization for NFR-007 on the row the table carries |
+| Development Case#F1 — the trigger-activation diagram is embedded verbatim twice | Minor | Process Engineer | Inception I-2, Prepare Environment for an Iteration — keep one copy, reference it |
+| Use-Case Model#F1 — the UC-001 activity diagram omits alternative A1 | Minor | System Analyst | Inception I-2, Use-Case Model stage — add the A1 branch |
+
+**Consequence for the plan.** A Major finding is reworked before any role consumes the artifact again and the milestone is not sanctioned while it is open. The next iteration is therefore **Inception I-2** — the correction iteration, not Elaboration E-1. The Iteration Plan carries it as the current iteration, with EC-12..EC-19 as its exit criteria; Elaboration E-1 moves to the next-iteration plan with the two adjustments recorded above. The sanctioned sequence to Elaboration resumes only after the LCO milestone review is re-run on the corrected baseline and Gate A is asked again.
+
+**Variance A — cancelled run at the head of `main`.** Registered at this assessment as R011 (Significant, avoid). Re-scored in Inception I-2 on the run the SCM now observes at the head of `main`, 50516901981 on commit `0c1a5bab`, success — the premise is superseded, the mechanism stands for any later commit, and the avoid stage (Integrator, Architecture Build, Elaboration) is unchanged. Not a finding: no artifact is defective for it.
+
+**Variance B — the Test Evaluation Summary exists where the plan expected nothing.** Accepted; adjustment recorded in Adherence to Plan. It lands in the Elaboration E-1 Test Plan work item, which evolves the summary from this mission.
+
+**No declared scope is cut or deferred to answer the withheld sanction, and no agent role is added.** The remedy the policy names for a phase that does not close is another iteration of the phase.
 
 ```plantuml
 @startuml
-title Portal - what this assessment hands to Elaboration E-1: each adjustment and the stage it lands in
+title Portal — Inception I-1 closing record: what the review left open and where each remedy lands
 
 start
 
-:This assessment closes with no finding open on any artifact;
+:The LCO milestone review ran after this assessment;
+:Four findings recorded — 0 Critical, 2 Major, 2 Minor;
+:Stakeholder withheld sanction to advance past the LCO;
 
-:Variance A - the build at the head of main is not green (R011);
-:Integrator - Architecture Build: re-run the project build at the head
-of main and establish a successful run before component work;
+:Software Architecture Document F1 and F2 — Major;
+note right
+  Software Architect — Inception I-2, Candidate Architecture
+end note
 
-:Variance B - the Test Evaluation Summary exists where the plan expected
-nothing written;
-:Test Manager - evolve the summary from this mission; its Test Summary
-section records the first executed results;
+:Development Case F1, Use-Case Model F1 — Minor;
+note right
+  Process Engineer — Inception I-2, Prepare Environment
+  System Analyst — Inception I-2, Use-Case Model
+end note
 
-:Measured spend - tokens 8,301,832; agent time 0:27:53; stakeholder queue 0:00:00;
-:Project Manager - Elaboration Planning: build the E-1 forecast from this
-measured base; no assumed share remains;
+:Inception I-2 — the correction iteration;
+:EC-12..EC-19 are its exit criteria;
 
-:R001 still open - the empty-attribute stand-in directory is built before
-the directory Test Cases;
-:Test Designer - the AC-005 retry and duplicate-rejection path is the
-first mandatory Test Case (R006, R008);
+:LCO milestone review re-run on the corrected baseline;
+:Gate A asked again, once;
 
-:R004, R007, R010 remain open - the human gates and the human-measured
-acceptance criteria stay bound to the iterations that close them;
+:Elaboration E-1 — next-iteration plan;
+note right
+  Carries the two adjustments: the Integrator re-establishes a green run
+  at the head of main (R011), and the Test Manager evolves the
+  Test Evaluation Summary from the Inception mission.
+end note
 
 stop
 
 legend right
-  The remedy for an objective that does not close is another iteration.
-  Adding agent roles is never the remedy; declared scope is never cut.
+  Declared scope is never cut and no agent role is added to recover
+  the withheld sanction. The remedy for a phase that does not close
+  is another iteration.
 endlegend
 @enduml
 ```
 
-**Scope and plan adjustments for iteration N+1 (Elaboration E-1), carried into the next Iteration Plan.**
+**Scope and plan adjustments for the next iteration — Inception I-2.**
 
-1. The Integrator's Architecture Build re-runs the project build at the head of `main` before component work rests on it (R011). No scope is cut and no work item is dropped to make room for it.
-2. The Test Manager's E-1 work item evolves the Test Evaluation Summary from this iteration's mission rather than creating it.
-3. The E-1 forecast is built from the measured actual recorded here — 8,301,832 tokens, agent 0:27:53 — and from no assumed share. No token cap is set (CON-016).
-4. R001 stays open and its mitigation is unchanged: the stand-in directory carries entries whose job title and extension are empty, built before the directory Test Cases are written. R006 and R008 stay open and unchanged: the AC-005 retry and duplicate-rejection path is the first mandatory Test Case.
-5. R003, R004, R007, R010 stay open with no change to their scoring: no artifact of this iteration cites the removal of any of their causes. The stakeholder's validation of the real Keycloak and AD (CON-017), the milestone confirmation gates, the measured-spend risk and the human-measured acceptance criteria are unchanged inputs to Elaboration.
-6. No agent role is added, and no declared scope is cut or deferred. Where Elaboration does not close on its exit criteria, the remedy is another iteration.
+1. Close Software Architecture Document#F1 and #F2 in the Candidate Architecture stage, and Development Case#F1 and Use-Case Model#F1 in theirs, before the LCO review is re-run (Iteration Plan, Current Iteration Plan work items 1, 3, 7).
+2. Re-score R011 against the run the SCM observes at the head of `main`; the register carries R012 for the withheld sanction.
+3. The roadmap carries the second Inception iteration and the gate that ordered it; the current plan is I-2's and the next plan is E-1's.
+4. The E-1 forecast is built from the measured actual recorded here — 8,301,832 tokens, agent 0:27:53, stakeholder queue 0:00:00 — and from no assumed share. No token cap is set (CON-016).
+5. R001 stays open with its mitigation unchanged: the stand-in directory carries entries whose job title and extension are empty, built before the directory Test Cases are written. R006 and R008 stay open and unchanged: the AC-005 retry and duplicate-rejection path is the first mandatory Test Case.
+6. R003, R004, R007, R010 stay open with no change to their scoring: no artifact of this iteration cites the removal of any of their causes.
+7. No agent role is added, and no declared scope is cut or deferred. Where a phase does not close on its exit criteria, the remedy is another iteration.
