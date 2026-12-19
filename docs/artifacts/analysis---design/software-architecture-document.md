@@ -703,6 +703,7 @@ end note
 
 The static organisation mirrors the Logical view: one web area, one API area, one domain area, one infrastructure area, and a test area that exercises every adapter against the CON-017 stand-ins. `Reconciliation` is drawn absent on purpose — there is no sync job and no conflict to resolve (CON-007). `AuditWriter` is an infrastructure dependency of the news, directory-category and HR-clocking areas only (SS-03): the ordinary clocking press reaches persistence through the domain rules without passing through it. The build environment the Integrator stands up owns the concrete project file layout; this is its candidate shape.
 ## Data View
+
 The Data Model optional artifact is not produced — its trigger has not fired; the record families are sketched here and refined in the Design Model.
 
 ```plantuml
