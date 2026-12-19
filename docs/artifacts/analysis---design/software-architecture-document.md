@@ -239,7 +239,7 @@ The clocking press is one insert into the clocking family and nothing else: the 
 
 ```plantuml
 @startuml
-title UC-007 Search Employee Directory — candidate architecture exercised (Use-Case view, Inception iteration 1)
+title UC-007 Search Employee Directory — candidate architecture exercised (Use-Case view)
 
 actor "Employee\nSTK-004" as EMP
 participant "COMP-001\nPortal Pages" as PAGES
