@@ -141,7 +141,7 @@ The findings named in the diagram's second Inception block are Software Architec
 
 ### Current Iteration Plan
 
-Inception iteration 2, work items in the order the IARI DEVELOPMENT PROCESS runs them. Every work item is a stage the process runs in this phase, owned by its role. No work item carries a size in hours, days, weeks or person-anything: this system measures tokens and elapsed time, and no phase has closed so no phase spend actual exists to forecast the phase from. The one measured actual is that of Inception iteration 1 — 8,301,832 tokens of agent work and 0:27:53 of agent elapsed time (Iteration Assessment) — and it is recorded here as the base the next phase's forecast will be built from, not as a per-iteration forecast for I-2.
+Inception iteration 2, work items in the order the IARI DEVELOPMENT PROCESS runs them. Every work item is a stage the process runs in this phase, owned by its role. No work item carries a size in hours, days, weeks or person-anything: this system measures tokens and elapsed time, and no phase has closed so no phase spend actual exists to forecast the phase from. The one measured actual of a closed iteration is that of Inception iteration 1 — 8,301,832 tokens of agent work and 0:27:53 of agent elapsed time (Iteration Assessment) — and it is recorded here as the base the next phase's forecast will be built from, not as a per-iteration forecast for I-2.
 
 | # | Work item (process stage) | Owner role | Discipline / intensity | Produces | Exit condition |
 |---|---|---|---|---|---|
@@ -149,10 +149,10 @@ Inception iteration 2, work items in the order the IARI DEVELOPMENT PROCESS runs
 | 2 | Vision & Glossary | System Analyst | Requirements — Critical | Vision | No finding on the Vision — preserved as baselined; the stage re-reads it and changes nothing |
 | 3 | Use-Case Model | System Analyst | Requirements — Critical | Use-Case Model | Use-Case Model#F1 corrected — the UC-001 activity diagram carries alternative A1 and agrees with its flow text |
 | 4 | Supplementary Specification | System Analyst | Requirements — Critical | Supplementary Specification | No finding on the Supplementary Specification — preserved as baselined; SS-03 stands as the audited-event authority the SAD correction cites |
-| 5 | Project Initiation | Project Manager | Project Management — High | Risk List | R011 re-scored against the build state the SCM observes at the head of `main` (run 50516901981, success); every other risk re-read against what the iteration proved |
+| 5 | Project Initiation | Project Manager | Project Management — High | Risk List | R011 re-scored against the build state the SCM observes at the head of `main` — the run at the head, 50524126436 on commit 33b0ec20, is cancelled while the declared run 50516901981 stands at commit `0c1a5bab`; every other risk re-read against what the iteration proved |
 | 6 | Project Initiation | Project Manager | Project Management — High | Iteration Plan | The roadmap carries I-2 and the gate that ordered it; the current plan is I-2's and the next plan is E-1's |
 | 7 | Candidate Architecture | Software Architect | Analysis & Design — Medium | Software Architecture Document | Software Architecture Document#F1 corrected — no audit append on the ordinary clocking press path, SS-03 cited as the audited-event authority; Software Architecture Document#F2 corrected — NFR-002 and NFR-007 registered in the Traceability table |
-| 8 | Build Environment Setup | Integrator | Implementation — Medium | Implementation Model (in the SCM) | The project build at the head of `main` is observed green at the commit the run names; the CI holds no credential and never deploys (CON-015) |
+| 8 | Build Environment Setup | Integrator | Implementation — Medium | Implementation Model (in the SCM) | The project build at the head of `main` is observed green at the commit the run names; the CI holds no credential and never deploys (CON-015). Observed at this close: the run at the head is cancelled — carried as R011 at Significant, its avoid stage the Integrator's Architecture Build in Elaboration E-1 |
 | 9 | Test Plan | Test Manager | Test — Low | — (Test Plan OPTIONAL, trigger not fired) | No test is executed in Inception; the Test Evaluation Summary stands as baselined and claims no result for behaviour that does not exist |
 | 10 | Deployment Strategy | Deployment Manager | Deployment — Low | `docs/DEPLOYMENT_STRATEGY.md` | No change requested — the document stands |
 | 11 | CM Strategy Setup | Configuration Manager | Configuration & Change Management — Medium | `docs/BRANCHING_STRATEGY.md` | No change requested — the document stands |
@@ -222,7 +222,8 @@ clocking press path, and NFR-002 and NFR-007 are registered;
 
 :Integrator — build state at the head of main
 Implementation — Medium
-run 50516901981, success, commit 0c1a5bab;
+the run at the head, 50524126436 on 33b0ec20, is cancelled;
+the declared run 50516901981 stands at the earlier 0c1a5bab — R011 at Significant;
 
 :Deployment Manager and Configuration Manager
 Deployment — Low · Configuration & Change Management — Medium
