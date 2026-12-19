@@ -189,7 +189,6 @@ AC4 ..> U1
 @enduml
 ```
 ## Reliability
-
 - **NFR-002** — availability during extended working hours, Monday to Friday 07:00–19:00, with fault tolerance within the corporate network. 24/7 operation is not required.
 - **SS-08 / AC-005** — a clocking press survives a corporate-network outage of up to 5 minutes: the press is held in localStorage and the POST retried; the server accepts the client timestamp and rejects duplicates by an idempotency key. Beyond 5 minutes the employee reports the clocking to HR.
 - **AC-005 failure behaviour** — the directory and the news require the network and show a no-connection message; nothing is copied locally, so there is nothing to cache or sync.
@@ -198,6 +197,47 @@ AC4 ..> U1
 - **CON-020** — backup and restore of the PostgreSQL instance are Infrastructure's existing practice, confirmed in writing with a verified restore test; no backup design, tooling or restore procedure is part of this project.
 - No recovery-time or recovery-point objective is declared; NFR-002's fault tolerance inside the corporate network is the declared availability statement.
 
+```plantuml
+@startuml
+title Portal — failure behaviour and the requirement that governs each path
+
+start
+
+:Employee or HR action;
+switch (which declared failure path?)
+case (clocking press, network down — AC-005)
+  :Hold the press in browser localStorage;
+  :Retry the POST for up to 5 minutes;
+  if (network back within 5 minutes?) then (yes)
+    :Server stores the client timestamp,\nduplicate rejected by idempotency key;
+    :The clocking is not lost;
+  else (no)
+    :Employee reports it to HR;
+    :HR corrects or inserts under UC-011 —\naudited with who, when, previous value, reason;
+  endif
+case (directory or news, network down — AC-005)
+  :Show the no-connection message;
+  :Nothing is cached locally — nothing to sync;
+case (clock-out never made — CON-001)
+  :Day stays open; at midnight it is an\nincomplete calendar day for that date only;
+  :Surfaces in UC-010; resolved by HR under UC-011;\nthe row still exports with ClockOut and HoursWorked empty;
+case (unpublish — CON-004)
+  :The item is hidden, never deleted;
+  :No user action can destroy the audit trail;
+case (PostgreSQL instance lost — CON-020)
+  :Infrastructure's existing backup and restore\npractice applies — outside this project;
+endswitch
+
+note right
+  NFR-002: availability is extended working hours,
+  Monday to Friday 07:00-19:00, with fault tolerance
+  inside the corporate network. 24/7 is not required,
+  and no recovery-time or recovery-point objective
+  is declared.
+end note
+stop
+@enduml
+```
 ## Performance
 - **NFR-001** — pages load in under 3 seconds on the corporate network, measured as the employee experiences it: from the browser's request to the page displayed and usable, including the clocking page's script. Server response time is the engineering target that makes this achievable, not a substitute for the measure.
 - **NFR-001** — the clock in/out operation responds in under 1 second.
