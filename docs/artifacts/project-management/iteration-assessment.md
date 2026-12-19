@@ -1,0 +1,257 @@
+## Document Control
+
+- Phase: Inception
+- Status: Draft — Inception iteration 1
+- Milestone Target: Lifecycle Objectives (LCO)
+
+## Iteration Objectives Reached
+
+**Inception iteration 1 — the four phase objectives this iteration was planned against.** Judged against the exit criteria of the Iteration Plan (EC-1..EC-11) and the Test Evaluation Summary; the evidence for each is the artifact or test result named beside it.
+
+| Phase objective | Outcome | Basis |
+|---|---|---|
+| Define Project Scope | Met | UC-001..UC-011 baselined 1:1 to FR-001..FR-011 (Use-Case Model, Traceability); SS-01..SS-11 state the cross-cutting mechanisms (Supplementary Specification) — EC-1, EC-2 |
+| Identify Critical Risks | Met | R001..R010 scored on the IARI scale with magnitude, strategy, mitigation and contingency, each tracing to the elements its mechanism threatens; R011 registered from the build state this iteration leaves (Risk List) — EC-3, EC-4 |
+| Tailor Development Process | Met | Development Case records `business-process-led = false`, `real-time-system = false`, all six OPTIONAL triggers evaluated `fired = false`, the version policy and the tool references — EC-9, EC-11 |
+| Establish Feasibility | Met, one exit criterion only partially | The candidate architecture is named inside the pinned version policy — COMP-001..COMP-011, ADR-001..ADR-008 (Software Architecture Document); the build environment ran green at the commit the Integrator declared, but the build state at the head of `main` is cancelled — EC-7 met, EC-8 partially (variance A) |
+
+**Not this iteration's to declare.** The LCO milestone is answered by the milestone review that reads this assessment and then by the stakeholder's confirmation at Gate A. The phase is open; this record states the facts the review weighs.
+
+```plantuml
+@startuml
+title Portal — Inception I-1 as executed: the critical chain, the variances, and where each adjustment lands
+
+start
+
+:Process Engineer - Development Case, contribution rules
+Environment - High;
+
+:System Analyst - Vision, Use-Case Model, Supplementary Specification
+Requirements - Critical
+UC-001..UC-011 traced 1:1 to FR-001..FR-011; SS-01..SS-11;
+
+:Project Manager - Risk List, Iteration Plan
+R001..R010 scored and traced; roadmap and fine plan baselined;
+
+:Software Architect - candidate architecture
+COMP-001..COMP-011, ADR-001..ADR-008 inside the pinned technology baseline;
+
+:Integrator - Build Environment Setup
+run 50516470407, success, commit 7737fb2f, main;
+
+if (build state at the head of main) then (a later run was cancelled)
+  :VARIANCE A - run 50516869811 at commit d72c5431 was cancelled;
+  note right
+    Adjustment: R011 registered; the Integrator
+    re-establishes a successful run at the head of
+    main before any component work of E-1.
+  end note
+else (green)
+  :no variance on the build;
+endif
+
+:Test Manager - Test Evaluation Summary
+evaluation mission and testability basis, no result claimed;
+note right
+  VARIANCE B - the plan's work item 9 expected nothing
+  written. Adjustment: E-1 states the summary is evolved
+  from this mission, its Test Summary section recording
+  the first executed results.
+end note
+
+:Change Control Manager - no change request existed
+the ledger is not opened;
+
+:Project Manager - Iteration Assessment
+this artifact, written before the milestone review reads it;
+
+:LCO milestone review - not yet run;
+:Stakeholder LCO confirmation gate - not yet asked;
+note right
+  Measured stakeholder queue time this iteration: 0:00:00,
+  which excludes the end-of-iteration approval gate.
+end note
+
+stop
+
+legend right
+  No spend figure was quoted when this iteration's plan was written,
+  because no phase had closed. The measured actual now exists and is
+  the base of the Elaboration forecast.
+  No token cap exists (CON-016) and none is set.
+  No declared scope was cut or deferred.
+endlegend
+@enduml
+```
+
+## Adherence to Plan
+
+Fifteen of the sixteen planned work items ran as the plan carried them, in the process order the IARI DEVELOPMENT PROCESS sets for Inception. One produced more than the plan expected for it (variance B); one exit condition holds only at an earlier commit than the head of the branch (variance A).
+
+| Planned work item | Owner | As executed | Variance |
+|---|---|---|---|
+| 1 Prepare Environment for an Iteration | Process Engineer | Development Case written — classification recorded, all six OPTIONAL triggers evaluated `fired = false`, version policy anchored, tool references named | None |
+| 2 Vision & Glossary | System Analyst | Vision written | None |
+| 3 Use-Case Model | System Analyst | UC-001..UC-011 traced 1:1 to FR-001..FR-011; UC-001, UC-007, UC-009 specified; eight outlined | None |
+| 4 Supplementary Specification | System Analyst | SS-01..SS-11 state the cross-cutting mechanisms; no mechanism is a use case | None |
+| 5 Project Initiation — Risk List | Project Manager | R001..R010 scored, strategied, traced; R011 added at iteration close | Variance A, carried in the Risk List |
+| 6 Project Initiation — Iteration Plan | Project Manager | Coarse roadmap, current plan and next plan baselined; no work item sized in a unit this system does not measure | None |
+| 7 Candidate Architecture | Software Architect | Software Architecture Document — eleven components, ten interfaces, ADR-001..ADR-008 inside the pinned technology baseline | None |
+| 8 Build Environment Setup | Integrator | `.github/workflows/ci.yml` declared as the project build; run 50516470407 green at commit 7737fb2f on `main` | Variance A — run 50516869811 at commit d72c5431 on `main` cancelled |
+| 9 Test Plan stage | Test Manager | Test Evaluation Summary written — evaluation mission, testability basis, testing risks, no result claimed | Variance B — the plan expected nothing written under this item |
+| 10 Deployment Strategy | Deployment Manager | `docs/DEPLOYMENT_STRATEGY.md` | None |
+| 11 CM Strategy Setup | Configuration Manager | `docs/BRANCHING_STRATEGY.md` | None |
+| 12 Change Request Management | Change Control Manager | No change request exists; the ledger is not opened | None |
+| 13 Iteration close — merge and tag | Integrator | Iteration-close handling ran before this assessment | None |
+| 14 Iteration close — Iteration Assessment | Project Manager | this artifact | None |
+| 15 LCO milestone review | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | Not yet run — it reads this assessment | Not an open item |
+| 16 LCO confirmation gate | stakeholder (STK-001) | Not yet asked; queued after a satisfactory review | Not an open item — bounded by R004 |
+
+**Two variances, each with its root cause and the adjustment it forces in Elaboration E-1.**
+
+- **Variance A — the build's green state describes an earlier commit than the head of `main`.** Root cause: the declared run, 50516470407, succeeded at commit 7737fb2f, while a later run at commit d72c5431 ended cancelled; nobody has observed a successful run at the head, so a build resting on the green state would rest on a commit that is no longer the branch head. Adjustment: **R011 registered** (P=3, I=3, exposure 9, Significant, strategy `avoid`) and its cause is assigned to the Integrator's Architecture Build stage in Elaboration, which re-runs the project build at the head of `main` and establishes a successful run there before any component build rests on it. No declared scope is touched by this adjustment.
+- **Variance B — the Test Evaluation Summary exists where the plan expected nothing written.** Root cause: the plan's work item 9 assumed the Test discipline's Inception stage would produce no document; the Test Manager judged that the evaluation mission, the evidence source of every declared item and the testing risks had to be fixed before any behaviour exists, and wrote them. The judgment is sound and the artifact does not exceed the process — the Test Evaluation Summary is a CORE artifact whose section set carries the mission. Adjustment: **Elaboration E-1's Test Manager work item states that the summary is evolved from this mission, not re-created**, its mission and testability basis preserved and its Test Summary section recording the first executed results. The one consequence to watch is that the summary now carries a body of Inception content into every later iteration's re-read (R007).
+
+**Spend, in the two currencies, never summed.** No figure was quoted at planning because no phase had closed. The measured actual now exists and is the basis of the Elaboration forecast; no assumed share survives it.
+
+```plantuml
+@startsalt
+{
+  {+ <b>Metric goal - the decision the measurement enables</b> | <b>Metric</b> | <b>Primitive measure, Inception iteration 1</b>
+   What forecast base the Elaboration plan has | Token spend of agent work | 8,301,832 tokens
+   Whether the iteration's clock was held by agent work or by a human queue | Elapsed time, the two clocks apart | agent 0:27:53; stakeholder queue 0:00:00 - never summed; the queue figure excludes the end-of-iteration approval gate, which is not measured
+   Whether the live artifact surface grows without a milestone passing (R007) | Artifact count and surface | 8 artifacts, 195,747 characters
+   Whether a stage had to be re-invoked inside the iteration | Agent invocations | 13
+   Whether a human answered inside the iteration | User interactions | 13
+  }
+}
+@endsalt
+```
+
+| Artifact | Characters | Owner discipline |
+|---|---|---|
+| Software Architecture Document | 49,286 | Analysis & Design |
+| Iteration Plan | 35,292 | Project Management |
+| Supplementary Specification | 28,789 | Requirements |
+| Vision | 19,331 | Requirements |
+| Use-Case Model | 17,081 | Requirements |
+| Development Case | 16,213 | Environment |
+| Test Evaluation Summary | 15,188 | Test |
+| Risk List | 14,567 | Project Management |
+
+**What the two clocks say.** Agent time 0:27:53, stakeholder queue time 0:00:00 — reported apart and never added. The queue figure covers the questions answered inside the iteration; it does **not** cover the end-of-iteration confirmation gate, which has not been asked, is not measured, and is bounded by R004 at a ceiling of 14 days. No token cap exists and none is set (CON-016): the token figure is a measured spend, not a budget, and no declared scope was cut or deferred to fit it. No calendar date is projected from either figure.
+
+## Use Cases and Scenarios Implemented
+
+No functional behaviour is implemented in Inception; the Implementation discipline runs here for Build Environment Setup only. What the iteration delivers is the use-case baseline, three use cases carried far enough to drive the candidate architecture and the risks scored against them, and the scenarios named there — none implemented, none executed.
+
+| UC | Traces to | Volatility | This iteration | Scenarios carried as specified or outlined |
+|---|---|---|---|---|
+| UC-001 | FR-001 | High | Specified | Main flow; A1 completed pair today; A2 network down at press time (AC-005); A3 clock-out never made (CON-001, CON-002) |
+| UC-007 | FR-007 | High | Specified | Main flow; A1 empty AD job title or extension (R001); A2 LDAP unreachable; A3 no category / category filter |
+| UC-009 | FR-009 | High | Specified | Main flow; A1 clock-in without clock-out; A2 day with no clocking; A3 no worker category; A4 corrected or inserted clocking |
+| UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011 | FR-002..FR-006, FR-008, FR-010, FR-011 | Low / Medium | Outlined — detailed in Elaboration E-1 | — |
+
+Bound to later iterations, not to this one: AC-001, AC-002, AC-003 to Construction C-1 / C-2 and verified in Transition T-1; AC-004 to Transition T-1; AC-005 partly stated here as SS-08 and specified in UC-001, executed from Elaboration E-1 (Iteration Plan, Evaluation Criteria).
+
+## Results Relative to Evaluation Criteria
+
+One line per exit criterion the Iteration Plan carried. A criterion is judged on its own evidence; no finding is open on any artifact at this assessment to be cited beside any line.
+
+| # | Exit criterion | Result | Evidence |
+|---|---|---|---|
+| EC-1 | Eleven use cases baselined, each tracing 1:1 to a declared requirement FR-001..FR-011 | Met | Use-Case Model — Use-Case Survey and Traceability table, rows UC-001..UC-011 |
+| EC-2 | Every cross-cutting mechanism the use cases depend on is stated once, outside the use-case boundary | Met | Supplementary Specification — SS-01..SS-11; its include diagram shows every use case including the mechanism it depends on |
+| EC-3 | Every risk carries probability, impact, the magnitude band of its exposure, a strategy, and a mitigation and contingency where accepted | Met | Risk List — Risk Register R001..R011; Risk Mitigation and Contingency R001..R011 |
+| EC-4 | No High or Significant risk is accepted without the stakeholder's grant; each names the class of the recorded pre-granted policy it falls in | Met | Risk List — Risk Classification, grant instrument of STK-001; R001, R003, R004, R007, R010 name their class; R011 is Significant and avoided, not accepted |
+| EC-5 | The coarse roadmap carries the milestone sequence, iteration boundaries and the agent role profile; the current and next plans are fine-grained and carry no size in a unit this system does not measure | Met | Iteration Plan — Plan and Milestones (Coarse Roadmap, Current Iteration Plan, Next Iteration Plan), Resources |
+| EC-6 | No spend figure appears before a phase has closed; the two currencies are reported apart and never summed; no calendar date is projected | Met | Iteration Plan — both gantt diagrams are unanchored and state no duration; Risk List R004, R007. This assessment is the first place a measured figure appears |
+| EC-7 | The candidate architecture is named inside the recorded version policy | Met | Software Architecture Document — Technology baseline (pinned), Logial view, COMP-001..COMP-011, ADR-001..ADR-008 |
+| EC-8 | The build environment runs and produces the executable build; the CI holds no credential and never deploys | Met at the declared commit; **not** met at the head of `main` | `scm_get_build_status`: run 50516470407 success at 7737fb2f; run 50516869811 at d72c5431 cancelled. CI holds no credential and never deploys (CON-015, Iteration Plan work item 8) — variance A, R011 |
+| EC-9 | The process, contribution, deployment and branching rules are recorded | Met | Development Case (classification, optional triggers, version policy, tool references); `docs/CONTRIBUTING.md`, `docs/DEPLOYMENT_STRATEGY.md`, `docs/BRANCHING_STRATEGY.md` |
+| EC-10 | The Iteration Assessment records objectives met or missed against EC-1..EC-9 before the milestone review reads it | Met | this artifact, written before the review |
+| EC-11 | Every OPTIONAL artifact whose trigger did not fire is omitted, and none is produced | Met | `get_optional_artifact_triggers` — six catalog entries, all `fired = false`; the artifact list carries none of the six |
+
+**Phase objectives, summarised.** Four planned, four addressed; three met outright, one (Establish Feasibility) met with EC-8 partially — the build's green state is at an earlier commit than the head of `main`. No objective was missed and none slipped.
+
+**A criterion that is partially met is not a criterion waved through.** EC-8's exit condition is a property of the build as it stands now, and what stands now is a cancelled run at the head. It is recorded as partial rather than met, its cause is registered as R011, and its remedy is the Integrator's first work in Elaboration.
+
+## Test Results
+
+**No test has been executed, and none was planned for this iteration.** Nothing in the declared scope is implemented in Inception, so no Test Case exists to run: the Implementation discipline runs here for Build Environment Setup only. The Test Evaluation Summary states this explicitly and claims no result for behaviour that does not exist.
+
+| Signal | Observation | What it says |
+|---|---|---|
+| Build of `.github/workflows/ci.yml`, run 50516470407 at 7737fb2f on `main` | success | The build environment stands up and produces the executable build. Nothing about behaviour — no use case is exercised by it |
+| Build of `.github/workflows/ci.yml`, run 50516869811 at d72c5431 on `main` | cancelled | The build state at the head of the branch is not observed green — R011 |
+| SCM issue tracker, all states | no issue recorded | No defect and no change request has been raised |
+| Test Evaluation Summary — Test Summary | evidence state of every declared item at *planned* | Every item has an evidence source assigned; none executed |
+
+**What this iteration did establish about testability.** Every declared requirement, acceptance criterion and constraint has an assigned evidence source (Test Evaluation Summary — Testability): the portal's own behaviour closes on Test Cases against the CON-017 stand-ins and the hosted CI; NFR-001's two thresholds, NFR-002, NFR-007 and AC-001..AC-005 close only on human measurement on the corporate network and are bound to Transition T-1 (R010); the operational constraints close by inspection of the record. No declared item was found untestable for a reason the team could fix.
+
+## External Changes
+
+**No change request was raised this iteration.** The Change Request ledger was not opened — no change request exists, and the Change Control Manager's work item is recorded as such rather than as an omission.
+
+**No stakeholder answer changed the baseline during the iteration.** Thirteen human interactions were recorded as taken; the measured waiting time for them is 0:00:00 of queue time. The end-of-iteration confirmation gate is not among them and is not measured; it is the queue R004 bounds.
+
+**What moved outside the baseline.** Two facts of state, both from the SCM rather than from an external actor: the project build's head-of-branch run is cancelled (R011), and the Test Evaluation Summary exists where the plan did not expect a document yet (variance B). Neither changes a declared requirement or constraint; neither is a change request.
+
+**Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. The six OPTIONAL triggers were re-evaluated and remain `fired = false`. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands and binds the Elaboration architecture baseline.
+
+## Rework Required
+
+**No finding is open on any artifact at this assessment.** `read_artifact_findings` returned no entry in any state; the review that follows reads this record and inspects the baseline for the first time. There is therefore no finding to list with an owner as open here.
+
+| Item | State at this assessment | Owner | Where the remedy lands |
+|---|---|---|---|
+| No open finding | — | — | — |
+| Variance A — cancelled run at the head of `main` | Registered as R011 (Significant, avoid). Not a finding: no artifact is defective for it | Integrator | Elaboration E-1, Architecture Build stage — re-run the project build at the head of `main` and establish a successful run before any component build |
+| Variance B — Test Evaluation Summary exists where the plan expected nothing | Accepted; adjustment recorded in Adherence to Plan | Test Manager | Elaboration E-1, Test Plan stage — evolve the summary from this mission, the Test Summary section carrying the first executed results |
+
+```plantuml
+@startuml
+title Portal - what this assessment hands to Elaboration E-1: each adjustment and the stage it lands in
+
+start
+
+:This assessment closes with no finding open on any artifact;
+
+:Variance A - the build at the head of main is not green (R011);
+:Integrator - Architecture Build: re-run the project build at the head
+of main and establish a successful run before component work;
+
+:Variance B - the Test Evaluation Summary exists where the plan expected
+nothing written;
+:Test Manager - evolve the summary from this mission; its Test Summary
+section records the first executed results;
+
+:Measured spend - tokens 8,301,832; agent time 0:27:53; stakeholder queue 0:00:00;
+:Project Manager - Elaboration Planning: build the E-1 forecast from this
+measured base; no assumed share remains;
+
+:R001 still open - the empty-attribute stand-in directory is built before
+the directory Test Cases;
+:Test Designer - the AC-005 retry and duplicate-rejection path is the
+first mandatory Test Case (R006, R008);
+
+:R004, R007, R010 remain open - the human gates and the human-measured
+acceptance criteria stay bound to the iterations that close them;
+
+stop
+
+legend right
+  The remedy for an objective that does not close is another iteration.
+  Adding agent roles is never the remedy; declared scope is never cut.
+endlegend
+@enduml
+```
+
+**Scope and plan adjustments for iteration N+1 (Elaboration E-1), carried into the next Iteration Plan.**
+
+1. The Integrator's Architecture Build re-runs the project build at the head of `main` before component work rests on it (R011). No scope is cut and no work item is dropped to make room for it.
+2. The Test Manager's E-1 work item evolves the Test Evaluation Summary from this iteration's mission rather than creating it.
+3. The E-1 forecast is built from the measured actual recorded here — 8,301,832 tokens, agent 0:27:53 — and from no assumed share. No token cap is set (CON-016).
+4. R001 stays open and its mitigation is unchanged: the stand-in directory carries entries whose job title and extension are empty, built before the directory Test Cases are written. R006 and R008 stay open and unchanged: the AC-005 retry and duplicate-rejection path is the first mandatory Test Case.
+5. R003, R004, R007, R010 stay open with no change to their scoring: no artifact of this iteration cites the removal of any of their causes. The stakeholder's validation of the real Keycloak and AD (CON-017), the milestone confirmation gates, the measured-spend risk and the human-measured acceptance criteria are unchanged inputs to Elaboration.
+6. No agent role is added, and no declared scope is cut or deferred. Where Elaboration does not close on its exit criteria, the remedy is another iteration.
