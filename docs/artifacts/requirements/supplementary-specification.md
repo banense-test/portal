@@ -19,7 +19,7 @@
 | Change a worker category (UC-008) | author, timestamp |
 | Correct or insert a clocking (UC-011) | who, when, previous value, free-text reason — the only case that also carries a previous value and a reason |
 
-Employee fields are read-only from AD, so there is nothing to audit there. The audit record is append-only and is never removed by an unpublish: unpublishing hides, it never deletes (CON-004).
+Those four news and category events and the HR correction or insertion are the only audited events. The employee's own clock-in or clock-out press is not one: the stored clocking row already carries who (the AD sAMAccountName from the authenticated session) and when (the client timestamp, stored in UTC) — no audit record is written on that path. Employee fields are read-only from AD, so there is nothing to audit there. The audit record is append-only and is never removed by an unpublish: unpublishing hides, it never deletes (CON-004).
 
 **SS-04 Clocking day rule — CON-001.** At most one clocking pair per employee per calendar day; a pair never crosses midnight because Cuba Corp runs no shift spanning a date boundary. A clocking still open at midnight is an incomplete day. Every export row is keyed by that single calendar date, evaluated in Europe/Madrid.
 
