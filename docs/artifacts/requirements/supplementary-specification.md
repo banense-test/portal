@@ -168,12 +168,42 @@ end note
 - No recovery-time or recovery-point objective is declared; NFR-002's fault tolerance inside the corporate network is the declared availability statement.
 
 ## Performance
-
 - **NFR-001** — pages load in under 3 seconds on the corporate network, measured as the employee experiences it: from the browser's request to the page displayed and usable, including the clocking page's script. Server response time is the engineering target that makes this achievable, not a substitute for the measure.
 - **NFR-001** — the clock in/out operation responds in under 1 second.
-- **NFR-001** — the export of one calendar month (200 employees, at most one row per employee per day) is bounded by the same page-response expectation for the request that produces the file.
-- No throughput, concurrency or resource-usage threshold is declared beyond these response times. The load basis is the declared population: 200 employees across 3 offices.
+- No throughput, concurrency or resource-usage threshold is declared beyond these two response times, and none is to be set: the export of one calendar month is not given a threshold of its own. The load basis is the declared population: 200 employees across 3 offices.
 
+```plantuml
+@startuml
+title Portal — declared performance thresholds and what each is measured against
+
+rectangle "NFR-001 - page response" as P1 {
+  rectangle "Employee's browser request" as A
+  rectangle "Page displayed and usable\nincluding the clocking page script" as B
+  rectangle "under 3 seconds" as T1
+}
+rectangle "NFR-001 - clocking operation" as P2 {
+  rectangle "Press of the Clock In / Clock Out button" as C
+  rectangle "Confirmation shown" as D
+  rectangle "under 1 second" as T2
+}
+
+A -right-> B : measured whole
+B ..> T1 : threshold
+C -right-> D : measured whole
+D ..> T2 : threshold
+
+note bottom of P1
+  Server response time is the engineering target that makes the
+  employee-experienced measure achievable — not a substitute for it.
+  Load basis: 200 employees, 3 offices.
+end note
+note bottom of P2
+  The clocking operation runs against a page-level script on an
+  already-rendered Razor Pages page (CON-012). Its retry path (AC-005)
+  does not change this threshold: the network is down in that path.
+end note
+@enduml
+```
 ## Supportability
 
 - **CON-011** — backend is .NET 10 with a REST API.
