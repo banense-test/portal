@@ -186,15 +186,15 @@ One line per exit criterion the Iteration Plan carried. A criterion is judged on
 **What this iteration did establish about testability.** Every declared requirement, acceptance criterion and constraint has an assigned evidence source (Test Evaluation Summary — Testability): the portal's own behaviour closes on Test Cases against the CON-017 stand-ins and the hosted CI; NFR-001's two thresholds, NFR-002, NFR-007 and AC-001..AC-005 close only on human measurement on the corporate network and are bound to Transition T-1 (R010); the operational constraints close by inspection of the record. No declared item was found untestable for a reason the team could fix.
 
 ## External Changes
-
 **No change request was raised this iteration.** The Change Request ledger was not opened — no change request exists, and the Change Control Manager's work item is recorded as such rather than as an omission.
 
-**No stakeholder answer changed the baseline during the iteration.** Thirteen human interactions were recorded as taken; the measured waiting time for them is 0:00:00 of queue time. The end-of-iteration confirmation gate is not among them and is not measured; it is the queue R004 bounds.
+**No stakeholder answer changed the baseline during the iteration.** Thirteen human interactions were recorded as taken; the measured waiting time for them is 0:00:00 of queue time.
+
+**The end-of-iteration gate was asked once and its sanction was withheld.** The Management Reviewer put the LCO question to STK-001 after the review: the declared scope and objectives were confirmed, and the sanction to advance past the LCO into Elaboration was refused, with two Major findings open on the Software Architecture Document. The refusal states no condition and mints no finding; its consequence is that the phase takes a second Inception iteration (R012). The queue time of that gate is not measured in this record.
 
 **What moved outside the baseline.** Two facts of state, both from the SCM rather than from an external actor: the project build's head-of-branch run is cancelled (R011), and the Test Evaluation Summary exists where the plan did not expect a document yet (variance B). Neither changes a declared requirement or constraint; neither is a change request.
 
 **Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. The six OPTIONAL triggers were re-evaluated and remain `fired = false`. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands and binds the Elaboration architecture baseline.
-
 ## Rework Required
 **The LCO milestone review ran after this assessment was written, and the stakeholder withheld the sanction.** The review recorded four findings and no Critical: two Major on the Software Architecture Document that hold the gate, and two Minor that do not.
 
