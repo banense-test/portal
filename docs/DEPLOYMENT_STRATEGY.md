@@ -1,7 +1,7 @@
 # Portal — Deployment Strategy
 
 - Phase: Inception
-- Status: Draft — Inception iteration 1
+- Status: Draft — Inception iteration 2
 - Milestone Target: Lifecycle Objectives (LCO)
 - Owner: Deployment Manager
 
@@ -43,22 +43,26 @@ Consequences of the mode that bind every later deployment decision:
 | Database | PostgreSQL 18, major pinned, patch floats, installed by Infrastructure (CON-013) |
 | Backup and restore | Infrastructure's existing server-backup practice, confirmed with a verified restore test (CON-020) — not a deliverable of this project |
 
-Two environments are named and no third one is planned at Inception:
+Two environments are named and no third one is planned:
 
 - **Development (stand-in) environment** — hosted CI (CON-015) plus the team's CON-017 stand-ins:
-a test OIDC issuer and a test directory carrying the declared attributes, including entries whose
-job title or extension is empty. This is where development and testing happen for the whole team.
+  a test OIDC issuer and a test directory carrying the declared attributes, including entries whose
+  job title or extension is empty. This is where development and testing happen for the whole team.
 - **Production estate** — the existing internal Windows Server estate, with the real Keycloak and
-Active Directory, operated by Infrastructure. The team does not install or configure it.
+  Active Directory, operated by Infrastructure. The team does not install or configure it.
 
 There is no test, staging or pre-production estate declared; acceptance at the install site is a
 human validation by Infrastructure with HR (CON-017), not a second environment the team operates.
 
 ## 3. Initial Deployment Topology
 
+The topology is the Deployment View of the Software Architecture Document, restated here as the
+nodes, artifacts and paths the deployment is executed against. COMP-012 is the one publication
+surface of the portal; COMP-011 is the one data store.
+
 ```plantuml
 @startuml
-title Portal — initial deployment topology sketch (Inception iteration 1)
+title Portal — deployment topology
 
 node "Development and build side — development toolchain (CON-015)" as DEV {
   node "Hosted CI of the configured SCM provider" as CI {
@@ -76,20 +80,23 @@ node "Production side — internal corporate network only (NFR-007)" as CORP {
   }
   node "Windows Server estate\nexisting, operated by Infrastructure (CON-010)" as ESTATE {
     node "Portal application host" as APPHOST {
-      artifact "Portal\nsingle .NET 10 deployable\nRazor Pages + REST API (CON-011, CON-012)" as PORTAL
+      artifact "COMP-012 Portal Host and Publication Boundary\nHTTPS endpoint bound to the internal network (NFR-007)" as BOUNDARY {
+        artifact "Portal\nsingle .NET 10 deployable\nRazor Pages + REST API (CON-011, CON-012)" as PORTAL
+      }
     }
     node "Database instance" as DBHOST {
-      artifact "PostgreSQL 18\nmajor pinned (CON-013)" as PG
+      artifact "COMP-011 Portal Data Store\nPostgreSQL 18, major pinned (CON-013)" as PG
     }
   }
   node "Keycloak\n«existing — not installed by this project» (CON-014)" as KC
-  node "Active Directory\n«existing — read only» (CON-006)" as AD
+  node "Active Directory domain controllers\n«existing — read only» (CON-006)" as AD
 }
 
 BUILT ..> PORTAL : SCM release handed to Infrastructure;\nCI never deploys (CON-015)
 PORTAL ..> TKC : development and test only
 PORTAL ..> TAD : development and test only
-BROWSER --> PORTAL : HTTPS, internal network only (NFR-007)
+BROWSER --> BOUNDARY : HTTPS, internal network only (NFR-007)
+BOUNDARY --> PORTAL
 PORTAL --> PG : SQL, same estate
 PORTAL --> KC : OIDC redirect, intra-network (CON-014)
 PORTAL --> AD : LDAP read only (CON-006)
@@ -100,39 +107,47 @@ note bottom of CORP
   Backup and restore of the PostgreSQL instance are Infrastructure's
   existing practice (CON-020).
 end note
+note right of BOUNDARY
+  COMP-012 is the only publication surface of the portal (NFR-007):
+  the one HTTPS endpoint published on the internal estate,
+  with no external endpoint and no second serving surface.
+end note
 @enduml
 ```
 
 | Node | Artifact deployed there | Deployed by | Constraints |
 |---|---|---|---|
 | Corporate workstation | No artifact; browser only, and the clocking page's script keeps one press in localStorage for up to 5 minutes | — | NFR-006, AC-005 |
-| Portal application host | The single .NET 10 portal deployable (Razor Pages + REST API) | Infrastructure (STK-003) | CON-010, CON-011, CON-012, NFR-002 |
-| Database instance | PostgreSQL 18 instance | Infrastructure (STK-003) | CON-013, CON-020 |
+| Portal application host | COMP-012 publishes the single .NET 10 portal deployable (Razor Pages + REST API) over one HTTPS endpoint bound to the internal network | Infrastructure (STK-003) | CON-010, CON-011, CON-012, NFR-002, NFR-007 |
+| Database instance | COMP-011 Portal Data Store — the PostgreSQL 18 instance | Infrastructure (STK-003) | CON-013, CON-020 |
 | Keycloak | Nothing — existing OIDC provider in the corporate network | not this project | CON-014, CON-010 |
-| Active Directory | Nothing — existing directory, read over LDAP | not this project | CON-006 |
+| Active Directory domain controllers | Nothing — existing directory, read over LDAP | not this project | CON-006 |
 | Hosted CI | The build/test pipeline declared at `.github/workflows` | Integrator | CON-015 — no production data or credential, never deploys |
 
 ### Communication paths
 
 | From → To | Protocol | Carries | Constraint |
 |---|---|---|---|
-| Workstation → portal host | HTTPS, internal network only | All page requests, clocking POST, the AC-005 retry | NFR-007, NFR-001 |
+| Workstation → COMP-012 publication surface | HTTPS, internal network only | All page requests, clocking POST, the AC-005 retry | NFR-007, NFR-001 |
+| COMP-012 → portal application | in-process | Every request enters through the one publication surface; no other surface exists | NFR-007 |
 | Portal → Keycloak | OIDC authorization-code redirect, intra-network | Sign-in; the redirect never leaves the corporate network | CON-014, NFR-004 |
 | Portal → Active Directory | LDAP read | Six directory fields, AD group membership | CON-006, NFR-005 |
-| Portal → database | SQL, same estate | Clockings, news, worker categories, audit records | CON-011, CON-013 |
+| Portal → COMP-011 database | SQL, same estate | Clockings, news, worker categories, audit records | CON-011, CON-013 |
 | Hosted CI → portal host | none | CI never deploys; the SCM release is handed over | CON-015 |
 
 ## 4. Deployment Path and Acceptance Points
 
-Two acceptance gates, in this order; a gate is a formal check, not a discovery exercise.
+Two acceptance gates, in this order; a gate is a formal check, not a discovery exercise. The
+release the gates act on is cut from a project build that is green at the head of `main` — a
+baseline is never tagged from a run state nobody has observed (R011).
 
 ```plantuml
 @startuml
-title Portal — deployment path sketch: build, release, two acceptance points (Inception iteration 1)
+title Portal — deployment path: build, release, two acceptance points
 
 start
 :Team builds and tests against the CON-017 stand-ins\non the hosted CI declared at .github/workflows (CON-015);
-:Integrator tags the release baseline;
+:Integrator tags the release baseline — the project build\nmust be green at the head of main the baseline is cut from;
 :ConfigurationManager creates the SCM release\nfrom the release baseline — the deployment unit;
 :SCM release handed to Infrastructure (STK-003) —\nCI never deploys (CON-015);
 :Infrastructure installs the portal host and PostgreSQL 18\non the existing Windows Server estate (CON-010, CON-013)\nand writes the real OIDC and LDAP values into configuration (CON-017);
@@ -197,7 +212,7 @@ Notes carry the summary.
 | CON-018 | No data migration; empty database at go-live |
 | CON-020 | Backup is Infrastructure's practice, not a project deliverable |
 | NFR-002 | Deployment and maintenance windows sit inside Monday–Friday 07:00–19:00 Europe/Madrid if they touch availability |
-| NFR-007 | Portal is reachable only from the internal corporate network |
+| NFR-007 | Portal is reachable only from the internal corporate network — one publication surface, COMP-012 |
 | CON-019 | The UI visual layer is `docs/inputs/employee-portal-design.html`; the deployed artifact carries it unchanged |
 
 ## 8. Deployment Risks
@@ -212,13 +227,15 @@ acceptance policy; the deployment view of each is stated here.
 | R005 | A real OIDC client secret or LDAP bind credential reaches the repository or a CI log | Placeholders only in the repository and CI (CON-017, CON-015); real values are written by Infrastructure at deployment; a leaked real credential is rotated by its owner |
 | R009 | The pinned .NET 10 or PostgreSQL 18 major is not available on the estate | Version policy is a deployment precondition checked at gate one; an unavailable pinned major is a Change Request, never a silent float |
 | R010 | Acceptance criteria AC-001 to AC-005 are measured on people using the live portal, not on CI evidence | The two gates above sequence the evidence: development-site gate on CI, install-site gate on the live portal; human validation time is queue time, not working time |
+| R011 | A baseline is tagged from a commit whose build run nobody has observed green at the head of `main` | The Integrator re-establishes a successful run of the project build at the head of `main` before any build rests on it; the release baseline is cut only from a commit with an observed green run |
 | R002 | Employees keep to Excel after go-live | Go-live includes the stakeholder's communication of the change; adoption is measured by BG-003 and AC-004 on the live portal |
 
 ## 9. Open Decisions Carried Forward
 
 - Detailed installation procedure, cutover steps and the go-live checklist are Elaboration and
-  Transition work; this Inception strategy fixes the mode, the environments, the topology and the
+  Transition work; this strategy fixes the mode, the environments, the topology and the
   two gates.
 - The Deployment Model optional artifact is NOT TRIGGERED (Development Case § Optional Artifact
-  Triggers); the topology stays in the Software Architecture Document's Deployment View and this
-  strategy. Re-evaluated in Elaboration.
+  Triggers, re-evaluated this iteration): the topology stays in the Software Architecture
+  Document's Deployment View and in this strategy. Re-evaluated in Elaboration.
+- Release Notes are drafted and evolved in Transition; none is produced in Inception.
