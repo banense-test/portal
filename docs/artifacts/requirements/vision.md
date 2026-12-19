@@ -1,9 +1,7 @@
 ## Document Control
-
 - Phase: Inception
-- Status: Draft — Inception iteration 2
+- Status: Draft — Inception iteration 3
 - Milestone Target: Lifecycle Objectives (LCO)
-
 ## Problem Statement
 
 Cuba Corp operates clocking, internal communication and the corporate phone list across three offices and 200 employees with no single system of record. Entry and exit times are written by hand into shared Excel sheets, news reaches staff by mass email, and the phone list is a dated PDF. None of the three is trustworthy at the moment someone needs it: an incomplete clocking row is invisible until HR rebuilds the month, an emailed announcement has no record of who published it, and a PDF cannot be searched or kept current.
