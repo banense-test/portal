@@ -141,40 +141,38 @@ The findings named in the diagram's second Inception block are Software Architec
 
 ### Current Iteration Plan
 
-Inception iteration 1, work items in the order the IARI DEVELOPMENT PROCESS runs them. Every work item is a stage the process runs in this phase, owned by its role. No work item carries a size in hours, days, weeks or person-anything: this system measures tokens and elapsed time, and no phase has closed so no measured actual exists to forecast from.
+Inception iteration 2, work items in the order the IARI DEVELOPMENT PROCESS runs them. Every work item is a stage the process runs in this phase, owned by its role. No work item carries a size in hours, days, weeks or person-anything: this system measures tokens and elapsed time, and no phase has closed so no phase spend actual exists to forecast the phase from. The one measured actual is that of Inception iteration 1 — 8,301,832 tokens of agent work and 0:27:53 of agent elapsed time (Iteration Assessment) — and it is recorded here as the base the next phase's forecast will be built from, not as a per-iteration forecast for I-2.
 
 | # | Work item (process stage) | Owner role | Discipline / intensity | Produces | Exit condition |
 |---|---|---|---|---|---|
-| 1 | Prepare Environment for an Iteration | Process Engineer | Environment — High | Development Case; `docs/CONTRIBUTING.md` | Development Case baselined with the classification and all six OPTIONAL triggers evaluated |
-| 2 | Vision & Glossary | System Analyst | Requirements — Critical | Vision | Problem, position, stakeholders, features, constraints and the out-of-scope boundary stated |
-| 3 | Use-Case Model | System Analyst | Requirements — Critical | Use-Case Model | UC-001..UC-011 traced 1:1 to FR-001..FR-011; UC-001, UC-007, UC-009 specified |
-| 4 | Supplementary Specification | System Analyst | Requirements — Critical | Supplementary Specification | SS-01..SS-11 state the cross-cutting mechanisms; no mechanism is a use case |
-| 5 | Project Initiation | Project Manager | Project Management — High | Risk List | R001..R010 scored, strategied, traced; no High or Significant risk accepted without a grant |
-| 6 | Project Initiation | Project Manager | Project Management — High | Iteration Plan | Coarse roadmap, this iteration's fine plan and the next iteration's plan baselined |
-| 7 | Candidate Architecture | Software Architect | Analysis & Design — Medium | Software Architecture Document | A candidate architecture named inside the version policy (.NET 10, PostgreSQL 18 major pinned) |
-| 8 | Build Environment Setup | Integrator | Implementation — Medium | Implementation Model (in the SCM) | Build environment stands up and produces the executable build; CI holds no credential and never deploys (CON-015) |
-| 9 | Test Plan | Test Manager | Test — Low | — (Test Plan OPTIONAL, trigger not fired; Test Evaluation Summary only once there is something to record) | No test has been executed — nothing to evaluate, so nothing is written |
-| 10 | Deployment Strategy | Deployment Manager | Deployment — Low | `docs/DEPLOYMENT_STRATEGY.md` | Deployment is Infrastructure's; the document records the estate, the stand-ins and the boundary |
-| 11 | CM Strategy Setup | Configuration Manager | Configuration & Change Management — Medium | `docs/BRANCHING_STRATEGY.md` | Branching and review rules recorded; `docs/CONTRIBUTING.md` holds the one authoritative contract |
-| 12 | Change Request Management | Change Control Manager | Configuration & Change Management — Medium | — (Change Request ledger only once a change request exists) | No change request exists this iteration — the ledger is not opened |
+| 1 | Prepare Environment for an Iteration | Process Engineer | Environment — High | Development Case | Development Case#F1 corrected — the trigger-activation diagram embedded once, referenced from Disciplines and Intensity |
+| 2 | Vision & Glossary | System Analyst | Requirements — Critical | Vision | No finding on the Vision — preserved as baselined; the stage re-reads it and changes nothing |
+| 3 | Use-Case Model | System Analyst | Requirements — Critical | Use-Case Model | Use-Case Model#F1 corrected — the UC-001 activity diagram carries alternative A1 and agrees with its flow text |
+| 4 | Supplementary Specification | System Analyst | Requirements — Critical | Supplementary Specification | No finding on the Supplementary Specification — preserved as baselined; SS-03 stands as the audited-event authority the SAD correction cites |
+| 5 | Project Initiation | Project Manager | Project Management — High | Risk List | R011 re-scored against the build state the SCM observes at the head of `main` (run 50516901981, success); every other risk re-read against what the iteration proved |
+| 6 | Project Initiation | Project Manager | Project Management — High | Iteration Plan | The roadmap carries I-2 and the gate that ordered it; the current plan is I-2's and the next plan is E-1's |
+| 7 | Candidate Architecture | Software Architect | Analysis & Design — Medium | Software Architecture Document | Software Architecture Document#F1 corrected — no audit append on the ordinary clocking press path, SS-03 cited as the audited-event authority; Software Architecture Document#F2 corrected — NFR-002 and NFR-007 registered in the Traceability table |
+| 8 | Build Environment Setup | Integrator | Implementation — Medium | Implementation Model (in the SCM) | The project build at the head of `main` is observed green at the commit the run names; the CI holds no credential and never deploys (CON-015) |
+| 9 | Test Plan | Test Manager | Test — Low | — (Test Plan OPTIONAL, trigger not fired) | No test is executed in Inception; the Test Evaluation Summary stands as baselined and claims no result for behaviour that does not exist |
+| 10 | Deployment Strategy | Deployment Manager | Deployment — Low | `docs/DEPLOYMENT_STRATEGY.md` | No change requested — the document stands |
+| 11 | CM Strategy Setup | Configuration Manager | Configuration & Change Management — Medium | `docs/BRANCHING_STRATEGY.md` | No change requested — the document stands |
+| 12 | Change Request Management | Change Control Manager | Configuration & Change Management — Medium | — (Change Request ledger only once a change request exists) | No change request exists — the ledger is not opened |
 | 13 | Iteration close | Integrator | Implementation — Medium | Implementation Model (in the SCM) | The approved iteration-close pull request is merged where one exists, and its baseline tagged |
 | 14 | Iteration close | Project Manager | Project Management — High | Iteration Assessment | Objectives met or missed against the Evaluation Criteria, recorded before the milestone review reads it |
 | 15 | LCO milestone review | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | — | Review Record | Every lens has inspected the artifacts its work order names; every concern answered |
 | 16 | LCO confirmation gate | stakeholder (STK-001) | — | — | Asked once, by the Management Reviewer, after a satisfactory review; days of queue time, bounded by R004 |
 
+Work items 1, 2, 3, 4, 5, 6, 7 and 8 are the stages where this iteration's findings and the new build observation land. Work items 9 to 12 are stages the process runs in the phase that this iteration does not change; item 12 records the absence of a change request rather than an omission.
+
 ```plantuml
 @startgantt
-title Portal — Inception I-1 work items in process order and the LCO gate
-(unanchored: no project start date, no calendar date; each bar is a sequencing token, not a duration forecast)
+title Portal — Inception I-2 work items in process order and the LCO gate (unanchored, no dates)
 
-[Process Engineer - Development Case and contribution guide] lasts 1 days
-[System Analyst - Vision] lasts 1 days
-[System Analyst - Use-Case Model] lasts 1 days
-[System Analyst - Supplementary Specification] lasts 1 days
-[Project Manager - Risk List] lasts 1 days
-[Project Manager - Iteration Plan] lasts 1 days
-[Software Architect - Candidate Architecture SAD] lasts 1 days
-[Integrator - Build Environment Setup] lasts 1 days
+[Process Engineer - Development Case correction] lasts 1 days
+[System Analyst - Use-Case Model correction] lasts 1 days
+[Project Manager - Iteration Plan and Risk List] lasts 1 days
+[Software Architect - SAD correction] lasts 1 days
+[Integrator - build state at head of main] lasts 1 days
 [Test Manager - Test Plan stage] lasts 1 days
 [Deployment Manager - Deployment Strategy] lasts 1 days
 [Configuration Manager - Branching Strategy] lasts 1 days
@@ -184,14 +182,11 @@ title Portal — Inception I-1 work items in process order and the LCO gate
 [LCO milestone review] lasts 1 days
 [Stakeholder LCO confirmation gate] lasts 1 days
 
-[System Analyst - Vision] starts at [Process Engineer - Development Case and contribution guide]'s end
-[System Analyst - Use-Case Model] starts at [System Analyst - Vision]'s end
-[System Analyst - Supplementary Specification] starts at [System Analyst - Use-Case Model]'s end
-[Project Manager - Risk List] starts at [System Analyst - Supplementary Specification]'s end
-[Project Manager - Iteration Plan] starts at [Project Manager - Risk List]'s end
-[Software Architect - Candidate Architecture SAD] starts at [Project Manager - Iteration Plan]'s end
-[Integrator - Build Environment Setup] starts at [Software Architect - Candidate Architecture SAD]'s end
-[Test Manager - Test Plan stage] starts at [Integrator - Build Environment Setup]'s end
+[System Analyst - Use-Case Model correction] starts at [Process Engineer - Development Case correction]'s end
+[Project Manager - Iteration Plan and Risk List] starts at [System Analyst - Use-Case Model correction]'s end
+[Software Architect - SAD correction] starts at [Project Manager - Iteration Plan and Risk List]'s end
+[Integrator - build state at head of main] starts at [Software Architect - SAD correction]'s end
+[Test Manager - Test Plan stage] starts at [Integrator - build state at head of main]'s end
 [Deployment Manager - Deployment Strategy] starts at [Test Manager - Test Plan stage]'s end
 [Configuration Manager - Branching Strategy] starts at [Deployment Manager - Deployment Strategy]'s end
 [Change Control Manager - Change Request Management] starts at [Configuration Manager - Branching Strategy]'s end
@@ -204,44 +199,38 @@ title Portal — Inception I-1 work items in process order and the LCO gate
 
 ```plantuml
 @startuml
-title Portal — Inception I-1 critical chain: sequential agent stretches from iteration start to the LCO gate
+title Portal — Inception I-2 critical chain: sequential agent stretches from iteration start to the LCO gate
 
 start
 
-:Process Engineer — Development Case and contribution guide
+:Process Engineer — Development Case correction
 Environment — High
-produces Development Case, docs/CONTRIBUTING.md;
+Development Case finding F1: one copy of the trigger diagram;
 
-:System Analyst — Vision, Use-Case Model, Supplementary Specification
+:System Analyst — Use-Case Model correction
 Requirements — Critical
-eleven use cases traced 1:1 to FR-001..FR-011;
+Use-Case Model finding F1: the UC-001 activity diagram shows A1;
 
 :Project Manager — Risk List and Iteration Plan
 Project Management — High
-R001..R010 scored and traced; roadmap and fine plan baselined;
+R011 re-scored against the observed build state; the roadmap carries I-2;
 
-:Software Architect — Candidate Architecture
+:Software Architect — candidate architecture correction
 Analysis & Design — Medium
-produces the Software Architecture Document;
+the two Major findings corrected: the audit append comes off the ordinary
+clocking press path, and NFR-002 and NFR-007 are registered;
 
-:Integrator — Build Environment Setup
+:Integrator — build state at the head of main
 Implementation — Medium
-produces the Implementation Model in the SCM;
+run 50516901981, success, commit 0c1a5bab;
 
-if (a change request exists in the ledger?) then (yes)
-  :Change Control Manager — Change Request Management
-  Configuration & Change Management — Medium;
-else (no)
-  :Change Request Management stage — no ledger entry yet;
-endif
+:Deployment Manager and Configuration Manager
+Deployment — Low · Configuration & Change Management — Medium
+no change requested; docs/DEPLOYMENT_STRATEGY.md and
+docs/BRANCHING_STRATEGY.md stand;
 
-:Deployment Manager — Deployment Strategy
-Deployment — Low
-produces docs/DEPLOYMENT_STRATEGY.md;
-
-:Configuration Manager — CM Strategy Setup
-Configuration & Change Management — Medium
-produces docs/BRANCHING_STRATEGY.md;
+:Change Control Manager — no change request exists
+the ledger is not opened;
 
 if (an iteration-close pull request exists?) then (yes)
   :Integrator — merge the approved iteration-close PR and tag the baseline;
@@ -250,7 +239,7 @@ else (no)
 endif
 
 :Project Manager — Iteration Assessment
-records objectives met or missed against the Evaluation Criteria;
+records the objectives met or missed against the Evaluation Criteria;
 
 :LCO milestone review
 Reviewer -> Business Reviewer -> Management Reviewer -> Review Coordinator;
@@ -261,13 +250,15 @@ human queue time — days of waiting, no estimate;
 stop
 
 legend right
-  No spend figure is quoted for any stretch above: no phase has closed,
-  so no measured actual exists. Token spend and elapsed time are recorded
-  at iteration close and forecast the next iteration from then on.
-  The human gate is risk R004 — ceiling 14 days of queue time, after which
-  the process suspends and nothing is auto-filled.
-  Business Modeling is inactive (business-process-led = false) and the
-  Capsule Designer has no turn (real-time-system = false).
+  Forecast base: the one measured actual — Inception I-1 recorded 8,301,832 tokens
+  of agent work and 0:27:53 of agent elapsed time, with 0:00:00 measured
+  stakeholder queue time inside that iteration. The two clocks are never summed,
+  and the end-of-iteration gate's own queue is not measured.
+  No token cap exists and none is set (CON-016).
+  The human gate is risk R004 — ceiling 14 days of queue time, after which the
+  process suspends and nothing is auto-filled.
+  Business Modeling is inactive (business-process-led = false);
+  Capsule Designer — real-time-system = false.
 endlegend
 @enduml
 ```
