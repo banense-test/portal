@@ -11,17 +11,15 @@
 - This milestone's findings of this lens: 1 Major open (Use-Case Model#F2, suspect trace COMP-002 → UC-001), 6 Minor (Vision#F1, UCM#F3, SAD#F4, Risk List#F1, TES#F1, TES#F2), 2 Info (SAD#F5, Risk List#F2), 1 withdrawn (SAD#F3, Rejected against the phase leaf rule)
 
 ### Management Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
 - Phase: Inception
-- Status: LCO milestone review, Inception iteration 1, cycle 1 — Gate A asked once and answered; verdict recorded
-- Milestone Target: Lifecycle Objectives (LCO) — not achieved: sanction REFUSED at Gate A; Inception iterates
+- Status: LCO milestone review, Inception iteration 2 — Management Reviewer lens complete; sanction not asked this turn
+- Milestone Target: Lifecycle Objectives (LCO) — working toward; Gate A is asked once, by this lens, after the Review Coordinator moderates the review satisfactory
 - Lens: Management Reviewer, Project Management discipline — Work Order 2026-12-19
-- Inspected set at this milestone: Vision, Risk List, Iteration Plan — 33/33 inspection points Pass
-- Gate A: STK-001 confirmation CONFIRMED (scope acceptance: Yes); sanction REFUSED (advance into Elaboration: No) — no reason given, none recorded
-- Disposition: Recommendation to advance — NO, under the refused sanction; basis and diagrams in Disposition
+- Inspected set at this milestone: Vision, Risk List, Iteration Plan — all three carry this lens's inspection of this milestone, 33 of 33 points answered (31 Pass, 2 Fail, each Fail carrying its findingKey)
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->
