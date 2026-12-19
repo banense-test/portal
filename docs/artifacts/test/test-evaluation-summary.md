@@ -3,26 +3,6 @@
 - Status: Draft — Inception iteration 3
 - Milestone Target: Lifecycle Objectives (LCO)
 ## Test Scope
-### Evaluation Mission — Inception iteration 1
-
-**Purpose.** Establish, before any behaviour exists, the basis on which the project will be judged ready: what the test effort exists to prove, what evidence closes each declared item, and what the test effort cannot close on its own.
-
-**Objectives.**
-
-| # | Objective | Met by |
-|---|---|---|
-| M1 | Every declared requirement, acceptance criterion and constraint carries a stated way of being proven | the Testability assessment below |
-| M2 | Each item is assigned to the evidence source that can actually close it — the team's own Test Cases, a human measurement on the corporate network, or inspection of a record | the Testability assessment below |
-| M3 | The testing risks of the register are named against the items they threaten, each with what is done if it comes true | Testing Risks below |
-| M4 | The defect ledger and its lifecycle are fixed, and the regression obligation is stated | Defects and Incidents |
-| M5 | No test result is claimed for behaviour that does not exist | Test Summary |
-
-**Scope of the test effort.** The whole declared boundary: UC-001..UC-011 traced 1:1 to FR-001..FR-011, the eleven cross-cutting mechanisms SS-01..SS-11 of the Supplementary Specification, NFR-001..NFR-009, AC-001..AC-005 and the business rules CON-001..CON-021. The eleven components COMP-001..COMP-011 are the units under test at the boundary; the interfaces named in the Software Architecture Document are the seams where an integration Test Case is possible.
-
-**Acceptable outcome of this iteration's mission.** Not a pass rate. The mission is met when this document states the mission, the evidence source of every declared item, and the testing risks — and when it claims no result it does not have.
-
-**Out of the test effort's scope.** Validation of the real Keycloak and Active Directory, which Infrastructure performs with HR against CON-017's declaration that it reaches the team before Elaboration closes. The test effort proves behaviour against the team-controlled stand-in OIDC issuer and stand-in directory; the real-system validation is recorded as queue time under R003, not planned as test work. PostgreSQL backup and restore are Infrastructure's existing practice (CON-020).
-
 ### Testability — whether each declared item can be proven
 
 ```plantuml
@@ -62,7 +42,7 @@ stop
 |---|---|---|
 | Test Case executed by the team, against the CON-017 stand-ins and on the hosted CI | FR-001..FR-011 the portal's own behaviour: clocking capture and de-duplication, news lifecycle and the featured-at-most-one invariant, the category link, the CSV contract, the audit rows, AD-group authorization, keyboard operability and the English UI. CON-001, CON-002, CON-003, CON-004, CON-005, CON-006, CON-007, CON-008, CON-009, CON-011, CON-012, CON-013, CON-017, CON-018, CON-021. NFR-003, NFR-004, NFR-005, NFR-006, NFR-008, NFR-009 | Test Designer (TC-NNN), Tester, on the CI run of the project build |
 | Human measurement on the corporate network | NFR-001's two thresholds as the employee experiences them, NFR-002, NFR-007, AC-001, AC-002, AC-003, AC-004, AC-005 at the 5-minute boundary | Infrastructure and HR on the estate (R010); the test effort supplies the procedure and the supporting Test Case |
-| Inspection of the record only | CON-010, CON-014, CON-015, CON-016, CON-019, CON-020, CON-017's real-system validation | No Test Case proves these; the evidence is the written record already named by the constraint |
+| Inspection of the record only | CON-010, CON-014, CON-015, CON-016, CON-019, CON-020, CON-017's real-system validation; COMP-012's PortalEndpoint binding (NFR-007) as the SAD declares it | No Test Case proves these; the evidence is the written record already named by the constraint |
 
 ### Test approach across the roadmap
 
@@ -72,7 +52,7 @@ title Portal — initial test workflow: the Evaluation Mission across the roadma
 
 start
 
-:Inception I-1 — Evaluation Mission fixed;
+:Inception — Evaluation Mission fixed;
 note right
   Every declared requirement and constraint
   carries a stated way of being proven.
@@ -146,6 +126,37 @@ Each risk below is already scored and owned in the Risk List; what is stated her
 | R008 — a retried clocking POST may be accepted twice | A duplicate on a day is a silent error the CSV would export as a fact | The duplicate path is a Test Case against the store from Elaboration E-1, verifying one stored row per press |
 | R010 — the acceptance criteria are conditions on people on the corporate network | AC-001..AC-005 cannot close on CI evidence alone | Each AC is bound to the iteration and the evidence that closes it; human validation is recorded as queue time, not as agent work |
 | R003 — the human validation of the real Keycloak and AD arrives late | Nothing in the team's own evidence substitutes for it | The team proves the whole path against the stand-ins; the gap stays named until the validation arrives |
+
+### Evaluation Mission
+
+**Purpose.** Establish, before any behaviour exists, the basis on which the project will be judged ready: what the test effort exists to prove, what evidence closes each declared item, and what the test effort cannot close on its own.
+
+**Objectives.**
+
+| # | Objective | Met by |
+|---|---|---|
+| M1 | Every declared requirement, acceptance criterion and constraint carries a stated way of being proven | the Testability assessment below |
+| M2 | Each item is assigned to the evidence source that can actually close it — the team's own Test Cases, a human measurement on the corporate network, or inspection of a record | the Testability assessment below |
+| M3 | The testing risks of the register are named against the items they threaten, each with what is done if it comes true | Testing Risks below |
+| M4 | The defect ledger and its lifecycle are fixed, and the regression obligation is stated | Defects and Incidents |
+| M5 | No test result is claimed for behaviour that does not exist | Test Summary |
+
+**Scope of the test effort.** The whole declared boundary: UC-001..UC-011 traced 1:1 to FR-001..FR-011, the eleven cross-cutting mechanisms SS-01..SS-11 of the Supplementary Specification, NFR-001..NFR-009, AC-001..AC-005 and the business rules CON-001..CON-021. The twelve components COMP-001..COMP-012 the Software Architecture Document declares are the units under test at the boundary — COMP-012 (Portal Host and Publication Boundary, deriving from NFR-007) included; the interfaces the Software Architecture Document names are the seams where an integration Test Case is possible.
+
+**Evidence seam by component family** (components as the Software Architecture Document declares them, COMP-001..COMP-012):
+
+| Component family | Components | Seam under test | Evidence source that closes it |
+|---|---|---|---|
+| Presentation | COMP-001 Portal Pages | The six application interfaces it consumes — Clocking, HRClocking, ClockingExport, News, DirectorySearch, CategoryRegistry — and the clocking page-level script | Test Case against the CON-017 stand-ins on the hosted CI; NFR-001's two thresholds as the employee experiences them are human-measured (R006) |
+| Application | COMP-002 Clocking Service, COMP-003 HR Clocking Operations, COMP-004 Clocking Report Export, COMP-005 News Service, COMP-006 Directory Search, COMP-007 Worker Category Registry | The interface each offers — Clocking, HRClocking, ClockingExport, News, DirectorySearch, CategoryRegistry — and the single decision each component encapsulates | Test Case against the CON-017 stand-ins on the hosted CI; COMP-006's empty-attribute path against the stand-in directory (R001) |
+| Cross-cutting | COMP-008 Identity and Authorisation, COMP-009 Audit Trail | Authorisation, AuditTrail | Test Case: the two AD-group levels refused and granted per operation (NFR-005); the audit rows read directly from the store (NFR-003 — no in-portal read path exists to exercise) |
+| Integration | COMP-010 AD Directory Gateway | ADDirectoryRead | Test Case against the stand-in directory, including entries whose job title and extension are empty (R001, CON-017); the real Keycloak/AD validation is Infrastructure's, not a Test Case |
+| Persistence | COMP-011 Portal Data Store | PortalStore | Test Case against the PostgreSQL 18 test store: the four record families and the invariants held in the store (CON-003 featured-at-most-one, AC-005 duplicate rejection) |
+| Hosting boundary | COMP-012 Portal Host and Publication Boundary | PortalEndpoint — the HTTPS endpoint bound to the internal network only | Inspection of the record for the bound endpoint (NFR-007), corroborated by human measurement of reachability on the corporate network (R010); no Test Case proves reachability |
+
+**Acceptable outcome of this iteration's mission.** Not a pass rate. The mission is met when this document states the mission, the evidence source of every declared item, and the testing risks — and when it claims no result it does not have.
+
+**Out of the test effort's scope.** Validation of the real Keycloak and Active Directory, which Infrastructure performs with HR against CON-017's declaration that it reaches the team before Elaboration closes. The test effort proves behaviour against the team-controlled stand-in OIDC issuer and stand-in directory; the real-system validation is recorded as queue time under R003, not planned as test work. PostgreSQL backup and restore are Infrastructure's existing practice (CON-020).
 
 ## Test Summary
 
