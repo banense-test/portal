@@ -113,6 +113,7 @@ end note
 - Any offline mode beyond the clocking retry — no PWA, no service worker, no installable app, no client cache of the directory or the news.
 - Any permission model beyond the two AD-group levels — no role matrix, no permission screen, no rule reading the worker category to decide access.
 - Any rule that features a news item by itself (no most-recent, no most-read, no expiry — HR flags it and HR unflags it).
+
 ## Features
 
 Every feature below delivers value to a named actor and traces to a declared requirement. Scope is a ceiling: a capability not listed here needs a Change Request.
