@@ -163,7 +163,7 @@ The Build on green state (R011) is one fact with one owner — the Risk List's R
 | Stakeholders agree on scope | Pass | The Vision carries the declared boundary verbatim (13 exclusions under Not in scope); CON-001..CON-021 all present; UC-001..UC-011 refine FR-001..FR-011 in the tree — no undeclared scope; the stakeholder confirmed scope at Gate A iteration 1 and that confirmation stands; the sanction refusal ordered only finding fixes, not scope changes |
 | Key risks identified with magnitude ratings | Pass | R001..R012 on the IARI scale with magnitude bands, re-read this iteration (R011 on the live SCM observation; R012 re-scored High on the materialised refusal); every Significant/High acceptance cites the STK-001 pre-granted policy and its class |
 | Feasibility of approach and plan | Pass | The candidate architecture inside the pinned versions with a clean trace tree; the build-head gap carried as R011 with its avoid stage the Integrator's Architecture Build in Elaboration E-1; measured actuals recorded in two currencies, never summed; scope never cut (CON-016) |
-| Plan aligned to the process | Pass | 12 of 12 plan points Pass: every work item, Resources role at work and exit criterion process-true for Inception I-3; objectives map to the exact findings this milestone closes |
+| Plan aligned to the process | Pass | 11 of 12 plan points Pass: every work item, Resources role at work and exit criterion process-true for Inception I-3; objectives map to the exact findings this milestone closes; the one Fail (IARI-COPY, Iteration Plan#F1) is the copied-value defect the moderation held, contained |
 
 #### Compliance Matrix (count of record)
 
@@ -368,6 +368,171 @@ Round-1 inspection recorded for all 8 artifacts (105 points); on the moderation 
 | Iteration Plan | 12 | 11 | 1 | 0 | IARI-COPY — Iteration Plan#F1 (Minor, contained-defect): the superseded build observation restated at work items 5 and 8 and the I-3 critical-chain legend; re-verdicted Pass → Fail at moderation round 2 |
 | Software Architecture Document | 15 | 15 | 0 | 0 | none — 15 of 15 Pass; prior SAD#F4 closed; SAD#F5 Info stands |
 | Test Evaluation Summary | 8 | 6 | 2 | 0 | TES-UNCOVERED — TES#F3 (Minor): SS-01..SS-11 stated, twelve declared; IARI-SCM — TES#F4 (Minor): the latest-main-run row names run 50524225789 at ab5379b, superseded by run 50531663753 at 47818c55. TES#F4 re-verdicted Pass → Fail at moderation round 2. Prior TES#F1/F2 closed this milestone |
+
+#### Compliance Matrix (count of record, after moderation round 2)
+
+```plantuml
+@startuml
+title LCO milestone review iteration 3 - Reviewer lens compliance matrix after moderation round 2: artifacts x inspection points
+
+skinparam classAttributeIconSize 0
+
+class "Development Case" as DC {
+  points : 12
+  Pass : 12
+  Fail : 0
+  NotApplicable : 0
+}
+
+class "Vision" as VIS {
+  points : 11
+  Pass : 11
+  Fail : 0
+  NotApplicable : 0
+}
+
+class "Use-Case Model" as UCM {
+  points : 28
+  Pass : 21
+  Fail : 0
+  NotApplicable : 7
+  note : 7 N/A are BIZ-* - Business Modeling inactive
+}
+
+class "Supplementary Specification" as SSS {
+  points : 9
+  Pass : 9
+  Fail : 0
+  NotApplicable : 0
+}
+
+class "Risk List" as RSK {
+  points : 10
+  Pass : 10
+  Fail : 0
+  NotApplicable : 0
+}
+
+class "Iteration Plan" as ITP {
+  points : 12
+  Pass : 11
+  Fail : 1
+  NotApplicable : 0
+  failing : IARI-COPY -> ITP#F1 (Minor)
+}
+
+class "Software Architecture Document" as SAD {
+  points : 15
+  Pass : 15
+  Fail : 0
+  NotApplicable : 0
+}
+
+class "Test Evaluation Summary" as TES {
+  points : 8
+  Pass : 6
+  Fail : 2
+  NotApplicable : 0
+  failing : IARI-SCM -> TES#F4 (Minor)
+  failing2 : TES-UNCOVERED -> TES#F3 (Minor)
+}
+
+class "Totals" as TOT {
+  artifacts : 8
+  points : 105
+  Pass : 95
+  Fail : 3 (all Minor, each with its findingKey)
+  NotApplicable : 7
+}
+
+DC -[norank]-> TOT
+VIS -[norank]-> TOT
+UCM -[norank]-> TOT
+SSS -[norank]-> TOT
+RSK -[norank]-> TOT
+ITP -[norank]-> TOT
+SAD -[norank]-> TOT
+TES -[norank]-> TOT
+
+note bottom of TOT
+  Moderation round 2 of the Review Coordinator re-verdicted
+  two points of this lens: IARI-COPY on the Iteration Plan and
+  IARI-SCM on the Test Evaluation Summary, each Pass -> Fail
+  with its findingKey; both inspections were recorded again.
+end note
+@enduml
+```
+
+#### Defect Distribution (count of record, after moderation round 2)
+
+```plantuml
+@startuml
+title LCO milestone review iteration 3 - Reviewer lens defect distribution after moderation round 2: records by severity x artifact
+
+skinparam classAttributeIconSize 0
+
+class "Development Case" as DCf {
+  findings : 0
+  note : prior DC#F1 closed Resolved in iteration 2
+}
+
+class "Vision" as VISf {
+  findings : 0
+  note : VIS#F1 closed Resolved at this milestone
+}
+
+class "Use-Case Model" as UCMf {
+  findings : 0
+  note : UCM#F1 Resolved iteration 2; UCM#F2 (Major) Resolved at this milestone; UCM#F3 Resolved at this milestone
+}
+
+class "Supplementary Specification" as SSSf {
+  findings : 0
+  note : no finding ever recorded on it
+}
+
+class "Risk List" as RSKf {
+  findings : 0
+  note : RSK#F1 and RSK#F2 both Resolved at this milestone
+}
+
+class "Iteration Plan" as ITPf {
+  Minor : 1
+  keys : ITP#F1 contained-defect, the superseded build observation restated at work items 5 and 8 and the I-3 critical-chain legend
+  note : recorded at moderation round 2, this lens's record of the defect the Management Reviewer lens carries under its own Iteration Plan#F1, one defect and two lens records, owner Project Manager
+}
+
+class "Software Architecture Document" as SADf {
+  Info : 1
+  keys : SAD#F5 observation
+  note : SAD#F4 closed Resolved at this milestone; SAD#F5 re-recorded standing, for the Elaboration baseline
+}
+
+class "Test Evaluation Summary" as TESf {
+  Minor : 2
+  keys : TES#F3 contained-defect (SS-01..SS-11 stated, twelve declared); TES#F4 contained-defect (the latest-main-run row names run 50524225789 at ab5379b, the SCM shows run 50531663753 at 47818c55)
+  note : TES#F3 recorded at the round-1 inspection; TES#F4 recorded at moderation round 2 on the upheld concern; owner Test Manager
+}
+
+class "Totals of this lens" as TOT {
+  open : 4 (3 Minor, 1 Info)
+  newly recorded this milestone : 3 (TES#F3 at round 1; TES#F4 and ITP#F1 at moderation round 2)
+  closed this milestone : 8 (8 Resolved)
+  re-recorded standing : 1 (SAD#F5)
+  open Critical : 0
+  open Major : 0 of this lens
+}
+
+DCf -[norank]-> TOT
+VISf -[norank]-> TOT
+UCMf -[norank]-> TOT
+SSSf -[norank]-> TOT
+RSKf -[norank]-> TOT
+ITPf -[norank]-> TOT
+SADf -[norank]-> TOT
+TESf -[norank]-> TOT
+@enduml
+```
 
 ### Management Reviewer lens
 <!-- review: Inception I3 -->
