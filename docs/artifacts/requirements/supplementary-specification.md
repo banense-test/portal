@@ -148,15 +148,46 @@ end note
 @enduml
 ```
 ## Usability
-
 - **NFR-009** — the UI language is English, with two actors addressed on screen: Employee and HR Administrator.
 - **NFR-008** — accessibility baseline: at least AA contrast, visible focus, interaction targets of at least 40px, full keyboard-only operability, as declared in the design-system header of the authoritative design reference.
 - **CON-019** — `docs/inputs/employee-portal-design.html` is mandatory and authoritative for the UI visual layer, not only for its structure; the portal implements it.
 - **AC-003** — any employee finds a colleague's phone or email in under 10 seconds: one search field over name, department or office, results showing the six AD fields plus category.
 - **AC-004** — 80% of employees complete at least one clocking with no prior training: the clocking page presents the one button matching the employee's current status.
-- Every user-facing flow is reachable and completable by keyboard alone; the clocking confirmation and the no-connection message are announced so they are perceivable without a pointer.
-- The clocking page carries one page-level script for the retry criterion; Razor Pages with no client-side framework and no client-side router otherwise (CON-012).
+- **NFR-008 applied** — every user-facing flow, including the clocking confirmation and the no-connection message, is reachable and completable by keyboard alone, with visible focus throughout.
+- **CON-012** — the clocking page carries one page-level script for the retry criterion (SS-08); Razor Pages with no client-side framework and no client-side router otherwise.
+- No assistive-technology or screen-reader conformance level beyond NFR-008's four stated points is declared, and none is added here.
 
+```plantuml
+@startuml
+title Portal — usability requirements and the flows they bind
+
+rectangle "NFR-009 language" as LANG
+rectangle "NFR-008 accessibility" as ACC
+rectangle "CON-019 authoritative design" as DES
+rectangle "AC-003 directory lookup\nunder 10 seconds" as AC3
+rectangle "AC-004 clocking with\nno prior training" as AC4
+
+rectangle "All employee flows" as EMP {
+  rectangle "Clock in / out (UC-001)" as U1
+  rectangle "Read news (UC-002)" as U2
+  rectangle "Search directory (UC-007)" as U7
+}
+rectangle "All HR flows" as HRF {
+  rectangle "Publish, edit, unpublish, feature news\n(UC-003, UC-004, UC-005, UC-006)" as U3
+  rectangle "Assign worker category (UC-008)" as U8
+  rectangle "View clockings, correct, export\n(UC-010, UC-011, UC-009)" as U9
+}
+
+LANG ..> EMP : UI labels\nEmployee / HR Administrator
+LANG ..> HRF
+ACC ..> EMP : AA contrast, visible focus,\n40px targets, keyboard alone
+ACC ..> HRF
+DES ..> EMP : visual layer fixed
+DES ..> HRF
+AC3 ..> U7
+AC4 ..> U1
+@enduml
+```
 ## Reliability
 
 - **NFR-002** — availability during extended working hours, Monday to Friday 07:00–19:00, with fault tolerance within the corporate network. 24/7 operation is not required.
