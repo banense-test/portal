@@ -2,8 +2,6 @@
 - Phase: Inception
 - Status: Draft — Inception iteration 3, candidate architecture
 - Milestone Target: Lifecycle Objectives (LCO)
-
-
 ## Architectural Representation
 
 | View | Primary diagram in this document | Depth this iteration |
