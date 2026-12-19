@@ -447,12 +447,11 @@ stop
 @enduml
 ```
 ## Use Cases and Scenarios Addressed
+The scope of an iteration is a selected set of use cases, by identifier. Inception iteration 2 selects the same declared baseline Iteration 1 baselined — eleven use cases traced 1:1 to FR-001..FR-011, three of them specified. It adds no use case and drops none: what it corrects is the diagram of UC-001 that Use-Case Model#F1 names, and the sequence of UC-001 that Software Architecture Document#F1 names.
 
-The scope of an iteration is a selected set of use cases, by identifier. Inception 1 addresses the whole declared baseline as a baseline: eleven use cases traced 1:1 to FR-001..FR-011, three of them specified far enough to drive the candidate architecture and the risks scored against them.
-
-| UC | Traces to | Volatility | Inception I-1 | Scenarios addressed this iteration |
+| UC | Traces to | Volatility | Inception I-2 | Scenarios addressed this iteration |
 |---|---|---|---|---|
-| UC-001 | FR-001 | High | Specified | Main flow; A1 completed pair today; A2 network down at press time (AC-005); A3 clock-out never made (CON-001, CON-002) |
+| UC-001 | FR-001 | High | Specified — corrected | Main flow; A1 completed pair today (Use-Case Model#F1 — shown in the activity diagram); A2 network down at press time (AC-005); A3 clock-out never made (CON-001, CON-002) |
 | UC-007 | FR-007 | High | Specified | Main flow; A1 empty AD job title or extension (R001); A2 LDAP unreachable; A3 no category / category filter |
 | UC-009 | FR-009 | High | Specified | Main flow; A1 clock-in without clock-out; A2 day with no clocking; A3 no worker category; A4 corrected or inserted clocking |
 | UC-002 | FR-002 | Low | Outlined — detailed in Elaboration E-1 | — |
@@ -464,18 +463,18 @@ The scope of an iteration is a selected set of use cases, by identifier. Incepti
 | UC-010 | FR-010 | Medium | Outlined — detailed in Elaboration E-1 | — |
 | UC-011 | FR-011 | Medium | Outlined — detailed in Elaboration E-1 | — |
 
-**Use-case allocation across the roadmap.** Each iteration selects its use cases by identifier. No use case is dropped: declared scope is a ceiling and is never cut to fit a plan.
+**Use-case allocation across the roadmap.** Each iteration selects its use cases by identifier. No use case is dropped: declared scope is a ceiling and is never cut to fit a plan, and a withheld gate is never answered by cutting one.
 
 | Iteration | Use cases selected | What the iteration adds to them |
 |---|---|---|
 | Inception I-1 | UC-001..UC-011 baselined; UC-001, UC-007, UC-009 specified | The boundary, the actors, the mechanisms each UC includes, and the risks scored against them |
+| Inception I-2 | UC-001 (activity diagram corrected), UC-007, UC-009 | The UC-001 activity diagram carries alternative A1; the UC-001 sequence carries no audit append on the ordinary press (Software Architecture Document#F1) |
 | Elaboration E-1 | UC-001, UC-007, UC-009 | Architecture Baseline on the three High-volatility use cases; the other eight detailed |
 | Elaboration E-2 | UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011 | Design Model for the news, category and HR-oversight use cases; executable architecture holds |
 | Construction C-1 | UC-001, UC-007, UC-009 | Implemented, integrated and tested end to end |
 | Construction C-2 | UC-002, UC-003, UC-004, UC-005, UC-006 | News implemented, integrated and tested; the featured-at-most-one invariant (CON-003) verified |
 | Construction C-3 | UC-008, UC-010, UC-011 | Category assignment and HR oversight implemented; User Documentation written |
 | Transition T-1 | UC-001..UC-011 | Acceptance tests over the whole declared scope; Release Notes |
-
 ## Evaluation Criteria
 
 Two layers kept apart: **(a)** every acceptance criterion the stakeholder declared, cited by identifier — each addressed this iteration or deferred to a named iteration, none absent; and **(b)** this iteration's own exit criteria.
