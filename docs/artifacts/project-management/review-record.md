@@ -361,6 +361,74 @@ The four questions the exit criteria turn on, each verified where it was answere
 ### Review Coordinator lens
 <!-- review: Inception I1 -->
 
+**Consolidated finding ledger of this milestone** — copied verbatim from the artifacts' finding records (`read_artifact_findings`, resolutions null); a finding is the lens's record, not mine; I count and track it.
+
+| Artifact | Key | Severity | Criterion | Finding verbatim | Lens that recorded it | Owner to correct | Deadline |
+|---|---|---|---|---|---|---|---|
+| Software Architecture Document | F1 | Major | `consumed-defect` | The UC-001 sequence diagram shows every ordinary clocking press appending an audit record with 'who, when, previous value, reason', and the Process View states the clocking transaction as 'clocking + its audit row'. This contradicts NFR-003 and SS-03: the audited events are publish, edit, unpublish, worker-category change, and clocking correction or insertion by HR — the employee's own press is not one, and only corrections keep a previous value and a reason. The Designer realizes UC-001 from this sequence and would build an audit write onto the 1-second clocking path. | Reviewer | Software Architect | Before any role consumes the SAD again |
+| Software Architecture Document | F2 | Major | `trace-gap` | Two declared requirements are untraced: NFR-002 (extended-hours availability) and NFR-007 (internal-network-only access). The SAD's own Architectural Goals table names the architectural response for each — COMP-011 for NFR-002 (one application process backed by the one PostgreSQL instance on the estate) and the deployment topology for NFR-007 — but neither appears in the document's Traceability table, so the trace tree carries both as NO TRACE. A requirement nothing derives from is silent at every later realization check. | Reviewer | Software Architect | Before any role consumes the SAD again |
+| Development Case | F1 | Minor | `contained-defect` | The same PlantUML diagram ("Portal — optional artifact triggers and discipline activation") is embedded twice verbatim: once under "Disciplines and Intensity" and once under "Optional Artifact Triggers". One fact stated in two places; a future trigger re-evaluation edited in only one copy would leave the artifact self-contradictory. | Reviewer | Process Engineer | Next Process Engineer turn (after Major) |
+| Use-Case Model | F1 | Minor | `contained-defect` | The UC-001 activity diagram does not show alternative A1 (employee already has a complete pair today — button reflects the completed day, a new press is refused). The text of A1 and the diagram disagree: UCM-DIAGRAM requires the diagram to show the same alternatives and exceptions as the text. | Reviewer | System Analyst | Next System Analyst turn (after Major) |
+
+**Round-1 counts line of this review:** [FINDINGS] read=Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Iteration Assessment, Review Record, unread=none, open Critical=0, open Major=2; open Minor=2 (Development Case#F1, Use-Case Model#F1). **No open Critical exists — nothing to list as CONFIRMED**; the milestone's holding findings are the two Majors above, which hold the gate while open. Management Reviewer findings: none on its three inspected artifacts. Business Reviewer findings: none (nothing to inspect).
+
+**Findings' premise verified at the source this round:** the trace-tree projection (66 Business roots, 190 nodes) shows NFR-002 and NFR-007 as its only two «NO TRACE» entries — the gap `Software Architecture Document#F2` records is real in the tree, not only in the document's table.
+
+**Reviewers' inspection compliance, as recorded** (points × verdicts per lens per artifact — no lens inspection unanswered):
+
+```plantuml
+@startuml
+title LCO review, round-1 moderation — inspection compliance: artifacts x inspection-list points
+
+skinparam classAttributeIconSize 0
+
+class "Development Case" as DC {
+  Reviewer : 12 Pass / 0 Fail / 0 N/A
+  holds : yes — 1 Minor stands (DC#F1)
+}
+class "Vision" as VIS {
+  Reviewer : 11 Pass / 0 Fail / 0 N/A
+  ManagementReviewer : 11 Pass / 0 Fail / 0 N/A
+  holds : yes
+}
+class "Use-Case Model" as UCM {
+  Reviewer : 18 Pass / 1 Fail / 9 N/A
+  holds : yes — Fail UCM-DIAGRAM carries UCM#F1
+}
+class "Supplementary Specification" as SSS {
+  Reviewer : 8 Pass / 0 Fail / 1 N/A
+  N : SSP-VERIFIABLE — phase-gated to Elaboration
+  holds : yes
+}
+class "Risk List" as RSK {
+  Reviewer : 10 Pass / 0 Fail / 0 N/A
+  ManagementReviewer : 10 Pass / 0 Fail / 0 N/A
+  holds : yes
+}
+class "Iteration Plan" as ITP {
+  Reviewer : 12 Pass / 0 Fail / 0 N/A
+  ManagementReviewer : 12 Pass / 0 Fail / 0 N/A
+  holds : yes
+}
+class "Software Architecture Document" as SAD {
+  Reviewer : 12 Pass / 2 Fail / 1 N/A
+  N : SAD-PROCESS — phase-gated to Elaboration
+  holds : yes — Fail IARI-COPY carries SAD#F1,
+  Fail IARI-TRACE carries SAD#F2
+}
+class "Test Evaluation Summary" as TES {
+  Reviewer : 8 Pass / 0 Fail / 0 N/A
+  holds : yes
+}
+
+note bottom of SAD
+  The two Major findings hold the gate:
+  rework before any role consumes the SAD again;
+  the milestone is not sanctioned while open.
+end note
+@enduml
+```
+
 **Two consolidation notes for the lenses' next pass** (narrative corrections, not point verdicts — they defeat no verdict and raise no concern):
 1. The Reviewer lens's Disposition line "105 inspection points answered (94 Pass, 3 Fail, 10 NotApplicable)" states the total correctly but the split incorrectly: the recorded inspections of its eight artifacts total 105 points = 91 Pass (12+11+18+8+10+12+12+8) + 3 Fail (1 UCM, 2 SAD) + 11 NotApplicable (9 UCM, 1 SS, 1 SAD). The per-artifact tables and the recorded inspections are the count of truth; the narrative line is corrected to them.
 2. The Reviewer lens's Test Evaluation Summary evidence observed the SCM build state at review time — run 50516901981 on commit `0c1a5bab` green at the head of `main`. That observation supersedes risk R011's stale-green premise materially without contradicting anything the Test Evaluation Summary claims; the registered avoid stage (the Integrator re-runs the build at the head of `main` as the first work of Elaboration) stands regardless and is unchanged.
