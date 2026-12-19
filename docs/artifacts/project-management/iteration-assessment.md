@@ -473,6 +473,19 @@ No functional behaviour is implemented in Inception, in either iteration. This i
 
 Bound to later iterations, not to this one: AC-001, AC-002, AC-003 to Construction C-1 / C-2 and verified in Transition T-1; AC-004 to Transition T-1; AC-005 partly stated as SS-08 and specified in UC-001, its retry and duplicate-rejection path executed from Elaboration E-1 (Iteration Plan, Evaluation Criteria).
 
+### Inception iteration 3 — use cases and scenarios
+
+No functional behaviour is implemented in Inception, in any of its three iterations. This iteration added no use case and dropped none: every correction it made is inside the baseline iteration 1 established.
+
+| UC | Traces to | Volatility | Inception I-3 | What this iteration changed for it |
+|---|---|---|---|---|
+| UC-001 | FR-001 | High | Specified — trace edge re-verified | Main flow; A1 completed pair today; A2 network down at press time (AC-005); A3 clock-out never made (CON-001, CON-002). The Realizes edge COMP-002 → UC-001 is reviewed against the corrected UC-001 and reads OK in the trace tree (Use-Case Model#F2). The use-case diagram title naming it drops the iteration stamp (Use-Case Model#F3) |
+| UC-007 | FR-007 | High | Specified — unchanged | Main flow; A1 empty AD job title or extension (R001); A2 LDAP unreachable; A3 no category / category filter. Its sequence diagram title on the SAD drops the iteration stamp (Software Architecture Document#F4) |
+| UC-009 | FR-009 | High | Specified — unchanged | Main flow; A1 clock-in without clock-out; A2 day with no clocking; A3 no worker category; A4 corrected or inserted clocking. Its sequence diagram title on the SAD drops the iteration stamp (Software Architecture Document#F4) |
+| UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011 | FR-002..FR-006, FR-008, FR-010, FR-011 | Low / Medium | Outlined — detailed in Elaboration E-1 | — |
+
+Bound to later iterations, not to this one: AC-001, AC-002, AC-003 to Construction C-1 / C-2 and verified in Transition T-1; AC-004 to Transition T-1; AC-005 partly stated as SS-08 and specified in UC-001, its retry and duplicate-rejection path executed from Elaboration E-1 (Iteration Plan, Evaluation Criteria). No acceptance criterion is verified by test in Inception, in any of its three iterations.
+
 ## Results Relative to Evaluation Criteria
 One line per exit criterion the Iteration Plan carried for this iteration (EC-12..EC-19). A criterion is judged on its own evidence — the artifact section or observation named beside it. The four findings the LCO review recorded (Software Architecture Document#F1, #F2 — Major; Development Case#F1, Use-Case Model#F1 — Minor) are open in the findings ledger at this assessment; each is cited beside the line it bears on. Their closure is the Reviewer lens's act in the milestone review that follows, and the corrections they order are already in the artifacts.
 
