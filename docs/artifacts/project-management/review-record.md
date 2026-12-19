@@ -171,14 +171,16 @@ stop
 
 #### In this milestone, iteration 2 (Reviewer lens — LCO re-review, work order 2026-12-19)
 
-Inspected: the 8 artifacts the Work Order names; prior-lens findings reconciled first: 4 of 4 closed Resolved in this gate (Development Case#F1, Use-Case Model#1 — see the entry below — Software Architecture Document#F1, #F2). New findings of this lens:
+Inspected: the 8 artifacts the Work Order names. Prior-lens findings reconciled first: 4 of 4 closed Resolved in this gate (Development Case#F1, Use-Case Model#F1, Software Architecture Document#F1, Software Architecture Document#F2) — iteration 1's holding Majors on the SAD are corrected in the artifacts and closed by this lens; no Critical exists.
+
+New findings of this lens at this milestone:
 
 | Key | Artifact | Criterion | Severity | Finding | Recommendation |
-|---|---|--- |---|---|---|
-| F2 (UCM) | Use-Case Model | `trace-gap` | Major | The Realizes edge COMP-002 → UC-001 stands «SUSPECT → System Analyst» in the trace tree, and the milestone facts name it ("Trace links awaiting review: COMP-002 → UC-001 (System Analyst)"). UC-001 changed this iteration (Use-Case Model#F1's A1 correction) and the System Analyst, steward of the trace, has not reviewed the edge since the change. A suspect trace left open at phase close is a Major trace gap. | In the System Analyst's next turn: review the corrected UC-001 against the registered edge, then clear or re-register COMP-002 → UC-001 (Formal Trace Registration); if the corrected UC-001 changes what COMP-002 realizes, update COMP-002's Realizes row in the SAD's Traceability table in the same pass. |
-| F4 (SAD) | Software Architecture Document | `trace-gap` | Major | Three diagrams self-date "(Inception iteration 1)" (UC-007 sequence, UC-009 sequence, Data view) on a document corrected to "Draft — Inception iteration 2, candidate architecture". A reader cannot tell from the diagrams that they are current iteration-2 content; the Dating lines have not told the truth since the corrections landed. | Drop the iteration stamp from the three diagram titles; Document Control carries the dating. Titles stay stable thereafter — no per-iteration retitling. |
-| F1 (Vision) | Vision | `contained-defect` | Minor | The Product Overview use-case diagram self-dates "(Inception iteration 1)" on an iteration-2 document. | Retitle without the iteration stamp; Document Control carries the dating. |
-| F3 (UCM) | Use-Case Model | `contained-defect UCM#F3's rec... [TRUNCATED]
+|---|---|---|---|---|---|
+| F2 | Use-Case Model | `trace-gap` | Major | The Realizes edge COMP-002 → UC-001 stands «SUSPECT → System Analyst» in the trace tree, and the milestone facts name it ("Trace links awaiting review: COMP-002 → UC-001 (System Analyst)"). UC-001 changed this iteration (Use-Model#F1's A1 correction) and the System Analyst, steward of the trace, has not reviewed the edge since the change. A suspect trace left open at phase close is a Major trace gap. | In the System Analyst's next turn: review the corrected UC-001 against the registered edge, then clear or re-register COMP-002 → UC-001 (Formal Trace Registration); if the corrected UC-001 changes what COMP-002 realizes, update COMP-002's Realizes row in the SAD's Traceability table in the same pass. |
+| F4 | Software Architecture Document | `contained-defect` | Minor | Three diagrams self-date "(Inception iteration 1)" (UC-007 sequence, UC-009 sequence, Data view) on a document corrected to "Draft — Inception Major..." | Drop the iteration stamps from the three diagram titles; Document Control carries the dating. |
+
+Two Info observations and one withdrawn finding are also recorded: SAD#F5 (Info — the asserted-but-unregistered COMP-001|NFR-006 Derives edge, legal as a leaf under the phase rule, noted for the Elaboration baseline), Risk List#F2 (Info — the newer run 50524225789 at ab5379b observed at review time; R011's avoid stage stands), and SAD#F3 (Rejected — the trace-gap I first recorded on NFR-006 does not hold; NFR-006's single edge is R009's DependsOn, and a declared input only a risk points at is a leaf by nature). The four Minor findings beyond SAD#F4 — Vision#F1, UCM#F3, Risk List#F1, TES#F1, TES#F2 — are in the artifacts' finding ledgers; their rows join this table in the Resolutions and Actions section.
 
 #### In this milestone, iteration 2 (Reviewer lens — LCO re-review, work order 202 message: 2026-12-19)
 
