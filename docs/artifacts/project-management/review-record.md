@@ -356,7 +356,37 @@ No action is assigned by this lens — remediation ownership is the recording le
 
 #### Reviewer lens disposition — LCO re-review, iteration 2
 
-**Verdict: APPROVED WITH CHANGES** — the iteration-1 holding Majors (Software Architecture Document#F1, #F2) are corrected in the artifacts and closed Resolved by this lens; no Critical exists. What remains is one Major trace-registration work item (UCM#F2 — the System Analyst's Formal Trace Registration of the COMP-002 → UC-001 edge), six Minors riding their owners' next turns, two Info observations carried into the Elaboration baseline, and one finding withdrawn (SAD# disposition-annotation: ... [TRUNCATED]
+**Verdict: APPROVED WITH CHANGES.**
+
+The iteration-1 holding Majors (Software Architecture Document#F1, #F2) are corrected in the artifacts and closed Resolved by this lens; no Critical exists. Findings remaining open of this lens: one Major (UCM#F2 — the System Analyst's Formal Trace Registration of the COMP-002 → UC-001 edge, process work, not an artifact-content defect), six Minors riding owners' next turns, two Info observations carried into the Elaboration baseline, and one withdrawn (SAD#F3, Rejected: NFR-006 leaf rule).
+
+**Basis of the disposition:**
+1. **Iteration 1's gate-holding defects are corrected and verified.** The audit append is off the ordinary clocking press path everywhere the SAD shows it (sequence note, Process View line, mechanisms table, Implementation view — SS-03 cited as the audited-event authority); NFR-002 and NFR-007 are registered on their carriers in the Traceability table and hang in the tree. Both closures were recorded via resolve_artifact_finding before this record.
+2. **Scope discipline unchanged.** The eleven use cases still refine declared FR-001..FR-011 exactly; no use case, component or mechanism serves an undeclared area; the two closed value lists remain constraints in the Supplementary Specification.
+3. **The repository is clean and green.** scm_list_issues(all): no issue in any state. Build: declared run 50516901981 at 0c1a5bab success; latest main run 50524225789 at ab5379b success (completed 2026-12-19 18:34:53Z). No open pull request — the open-PR disposition of S1B is vacuously complete.
+4. **Compliance:** 105 points answered across the 8 artifacts of the Work Order — 90 Pass, 6 Fail (each carrying its findingKey), 9 NotApplicable (Business Modeling inactive, phase-gated points only). 8 findings recorded (1 Major, 6 Minor, 2 Info — the 2 Info counted within the 8), 1 withdrawn.
+5. **The phase's questions to the stakeholder.** No Critical finding exists, so the gate question can be asked: the Management Reviewer asks STK-001 once, whether they confirm what the LCO reviews and sanction advancing, after the Review Coordinator is satisfied. R004 bounds the queue time; the ask is not mine to run and is not pre-filled by this disposition.
+
+```plantuml
+@startgantt
+title LCO re-review, iteration 2 - Reviewer lens: reconcile, inspect, record, dispose (unanchored)
+
+[S_RECONCILE - 4 prior findings of this lens closed Resolved] lasts 1 days
+[S2 - 8 artifacts inspected, 105 points answered (90 Pass, 6 Fail, 9 N/A)] lasts 1 days
+[S2 - findings: 1 Major (UCM#F2 suspect trace), 6 Minor, 2 Info recorded] lasts 1 days
+[S2 - SAD#F3 re-assessed against the leaf rule, withdrawn Rejected] lasts 1 days
+[S3 - Review Record: Findings, Resolutions and Actions, Disposition] lasts 1 days
+[LCO gate question to STK-001 - asked once, by the Management Reviewer] lasts 1 days
+
+[S2 - 8 artifacts inspected, 105 points answered (90 Pass, 6 Fail, 9 N/A)] starts at [S_RECONCILE - 4 prior findings of this lens closed Resolved]'s end
+[S2 - findings: 1 Major (UCM#F2 suspect trace), 6 Minor, 2 Info recorded] starts at [S2 - 8 artifacts inspected, 105 points answered (90 Pass, 6 Fail, 9 N/A)]'s end
+[S2 - SAD#F3 re-assessed against the leaf rule, withdrawn Rejected] starts at [S2 - findings: 1 Major (UCM#F2 suspect trace), 6 Minor, 2 Info recorded]'s end
+[S3 - Review Record: Findings, Resolutions and Actions, Disposition] starts at [S2 - SAD#F3 re-assessed against the leaf rule, withdrawn Rejected]'s end
+[LCO gate question to STK-001 - asked once, by the Management Reviewer] starts at [S3 - Review Record: Findings, Resolutions and Actions, Disposition]'s end
+@endgantt
+```
+
+What holds the gate at this review: the two iteration-1 Majors no longer do — they are closed. The one open Major of this lens (UCM#F2) is registration work the System Analyst owes before phase close; the six Minors hold no milestone but the one that closes this cycle.
 
 ### Business Reviewer lens
 <!-- review: Inception I1 -->
