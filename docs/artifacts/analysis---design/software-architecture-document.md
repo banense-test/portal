@@ -773,16 +773,14 @@ end note
 There is no employee table. The six non-category fields live only in AD (CON-006) and are read through COMP-010 by AD user id.
 
 ## Size and Performance
-
 | Measure | Declared threshold | Load basis | Architectural response |
 |---|---|---|---|
 | Full page load | Under 3 s, measured from the browser's request to the page displayed and usable, including the clocking page script (NFR-001) | 200 employees, 3 offices | Server-rendered pages; one small page-level script; no client-side framework (CON-012) |
-| Clock in/out operation | Under 1 s (NFR-001) | Up to 200 employees clocking near the same hour | One insert plus one audit insert in one transaction; no external call on this path |
+| Clock in/out operation | Under 1 s (NFR-001) | Up to 200 employees clocking near the same hour | One insert into the clocking family, with no audit write on this path (SS-03) and no external call — the stored row carries who and when |
 | Directory search | Under 3 s page load; AC-003 requires a colleague found in under 10 s | 200 employees | Criteria pushed into the LDAP filter; category joined by AD user id in one query — no per-row lookup |
 | Monthly CSV export | No threshold declared, and none is set | One calendar month, 200 employees | One month-window read of clockings, plus one name resolution per distinct AD user id; streamed to HR |
 
 No throughput, concurrency or resource-usage threshold is invented. The one cache question is settled by constraint: a server-side cache of directory data would be the local copy CON-006 forbids, so the read is per request.
-
 ## Quality
 
 | Quality attribute | Requirement | Architectural tactic |
