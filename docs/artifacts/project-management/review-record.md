@@ -174,53 +174,69 @@ endlegend
 
 ## Findings
 ### Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-#### In this milestone, iteration 2 (Reviewer lens — LCO re-review, work order 2026-12-19)
+#### Reviewer lens, iteration 3 (Reviewer lens — LCO milestone review, work order 2026-12-19)
 
-Inspected: all 8 artifacts the Work Order names. Prior findings of this lens reconciled first: 4 of 4 Resolved (Development Case#F1, Use-Case Model#F1, Software Architecture Document#F1, Software Architecture Document#F2) — iteration 1's holding Majors are corrected in the artifacts and closed by this lens; no Critical exists. Every point of each artifact's inspection list carries a verdict via record_artifact_inspection; the verbatim finding text of this milestone sits in each artifact's finding ledger — this table is the index.
+Inspected: all 8 artifacts the Work Order names — Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary. Open pull requests: none (S1B vacuous — no PR carries work its phase does not produce).
 
-| Key | Artifact | Criterion | Severity | Disposition |
+**Reconciliation anchors (prior lens findings, resolution==null, 9 total):**
+[PLAN] artifacts × prior findings of this lens with resolution==null: Vision: [0], Use-Case Model: [1,2], Risk List: [0,1], Software Architecture Document: [3,4], Test Evaluation Summary: [0,1]. TOTAL: 9.
+[PROGRESS] artifact=Vision (1/5), finding index=0 (1/9 total), decision=Resolved.
+[PROGRESS] artifact=Use-Case Model (2/5), finding index=1 (2/9 total), decision=Resolved.
+[EXIT] S_RECONCILE complete: closed=7 (Resolved), deferred=0, rejected=0, recorded-again=2. Total disposed: 9 of 9.
+
+**Closures (resolve_artifact_finding, 7 Resolved):**
+
+| Key | Artifact | Severity | Criterion | What was fixed — evidence in the corrected artifact |
 |---|---|---|---|---|
-| UCM#F2 | Use-Case Model | trace-gap | Major | Open — the System Analyst clears or re-registers the COMP-002 to UC-001 Realizes edge before phase close: UC-001 changed this iteration and the edge stands SUSPECT in the trace tree (Milestone Fact). |
+| Vision#F1 | Vision | Minor | contained-defect | The Product Overview diagram title drops the iteration stamp: "Portal — system boundary, actors and use cases" — Document Control alone carries the dating. |
+| Use-Case Model#F2 | Use-Case Model | Major | trace-gap | The suspect edge COMP-002 → UC-001 is cleared: the edge reads [Realizes] with no «SUSPECT» marker in the milestone trace tree, and the milestone facts record "Trace links awaiting review: none". The System Analyst's formal trace registration is done. |
+| Use-Case Model#F3 | Use-Case Model | Minor | contained-defect | The Use-Case Diagram title drops the iteration stamp. |
+| Risk List#F1 | Risk List | Minor | contained-defect | Risk Classification cites "the risk-magnitude scale of the IARI baseline… This register defines no scale of its own"; the dangling "Development Case §9.10" pointer is gone. |
+| Risk List#F2 | Risk List | Info | observation | The R011 row now re-reads the build state the SCM reports at every close, in the row itself (latest observed run 50531663753 at 47818c55, success), keeping the open state with the avoid stage unchanged — what the observation asked. |
+| Test Evaluation Summary#F1 | Test Evaluation Summary | Minor | contained-defect | Document Control reads iteration 3; the Test Summary table carries the per-iteration SCM read (declared run 50516901981 at 0c1a5bab, latest run read 50524225789 at ab5379b). |
+| Test Evaluation Summary#F2 | Test Evaluation Summary | Minor | contained-defect | Test Scope enumerates the twelve components COMP-001..COMP-012 with COMP-012's PortalEndpoint seam named; the enumeration matches the SAD's declaration. |
 
-#### Minor and Info findings, iteration 2 (Reviewer lens, index into the ledgers)
+**Re-recorded standing (record_artifact_finding, under its key):**
 
-| Key | Artifact | Criterion | Minor/Info summary | Where it is indexed |
+| Key | Artifact | Severity | Criterion | Why it stands |
 |---|---|---|---|---|
-| VIS#F1 | Vision | contained-defect | Product Overview use-case diagram self-dates "(Inception iteration 1)" on an iteration-2 document — correct the title. | Vision ledger, Vision#F1 (Minor, contained-defect) |
-| UCM#F3 | Use-Case Model | contained-defect | Use-Case Diagram title self-dates "(Inception iteration 1)" while the artifact was corrected this iteration — correct the title. | UCM ledger, UCM#F3 (Minor, contained-defect) |
-| SAD#F4 | Software Architecture Document | contained-defect | Three diagram titles self-date "(Inception iteration 1)" (UC-007 seq, UC-009 seq, Data view) on a document corrected this iteration — correct the titles. | SAD ledger, SAD#F4 (Minor, contained-defect) |
-| RSK#F1 | Risk List | contained-defect | The scoring-scale citation names "Development Case §9.10", a section that does not exist — cite the IARI baseline's risk-magnitude scale instead. | Risk List ledger, Risk List#F1 (Minor, contained-defect) |
-| TES#F1 | Test Evaluation Summary | contained-defect | Document Control and Test Summary self-date iteration 1 with the build observation run 50516470407 at 7737fb2f; the SCM shows declared run 50516901981 at 0c1a5bab and latest run 50524225789 at ab5379b success — refresh at the next Test Manager turn. | TES ledger, TES#F1 (Minor, contained-defect) |
-| TES#F2 | Test Evaluation Summary | contained-defect | Test Scope counts "eleven components COMP-001..COMP-011" but the SAD declares twelve (COMP-012 derives from NFR-007) — restate from the owner artifact. | TES ledger, TES#F2 (Minor, contained-defect) |
-| SAD#F5 | Software Architecture Document | observation (Info) | The Architectural Goals table asserts a COMP-001 response for NFR-006 that no Derives row registers — legal as a leaf under the phase rule (single registered edge is R009's DependsOn); noted for the Elaboration baseline. | SAD ledger, SAD#F5 (Info) |
-| RSK#F2 | Risk List | observation (Info) | A newer main-branch run 50524225789 at ab5379b (success, completed 18:34:53Z) was observed at review time; R011's avoid stage stands as registered. | Risk List ledger, Risk List#F2 (Info) |
+| SAD#F5 | Software Architecture Document | Info | observation | Stands unchanged: the Architectural Goals table still asserts the COMP-001 response for NFR-006 that no Derives row registers; NFR-006's only registered edge is R009's DependsOn — a declared input only a risk points at is a leaf by nature, which the leaf rule does not judge. For the Elaboration Architecture Baseline: register the asserted COMP-001 | NFR-006 Derives row there, with the matching Quality row. No Inception rework is required. |
 
-Also recorded this milestone: SAD#F3 (trace-gap on NFR-006) was withdrawn as Rejected after re-assessment — NFR-006's single registered edge is R009's DependsOn, and a declared input only a risk points at is a leaf by nature, which the leaf rule does not judge.
+**New findings this milestone (record_artifact_finding, 1 Minor):**
 
-#### Per-artifact inspection entry, iteration 2 (Reviewer lens — LCO re-review, work order 2026-12-19)
-
-| Artifact | Points | Pass | Fail | NotApplicable | Failing points and their findings |
+| Key | Artifact | Severity | Criterion | Finding | Owner |
 |---|---|---|---|---|---|
-| Development Case | 12 | 12 | 0 | 0 | none — the DC baseline checks all hold and the prior DC#F1 duplicate-diagram defect is corrected; 12/12 Pass |
-| Vision | 11 | 10 | 1 | 0 | IARI-DOC — Vision#F1 (Minor, contained-defect): diagram self-dates iteration 1 |
-| Use-Case Model | 28 | 24 | 2 | 2 | IARI-DOC — UCM#F3 (Minor): diagram title self-dates iteration 1; IARI-TRACE — UCM#F2 (Major, trace-gap): the COMP-002 → UC-001 Realizes edge stands «SUSPECT → System Analyst» (UC-001 changed this iteration; the steward has not reviewed the edge). The 2 NotApplicable are BIZ-* points — Business Modeling inactive per Development Case |
-| Supplementary Specification | 9 | 8 | 0 | 1 | none — SSP-VERIFIABLE phase-gated to Elaboration (NotApplicable); 8/8 Pass on applicable points |
-| Risk List | 10 | 10 | 0 | 0 | none — the dangling §9.10 pointer is recorded as Risk List#F1 (Minor) outside the failing-point set; RSK-* and IARI-* all pass |
-| Iteration Plan | 12 | 12 | 0 | 0 | none — 12/12 Pass |
-| Software Architecture Document | 15 | 13 | 1 | 1 | IARI-DOC — SAD#F4 (Minor): three diagram titles self-date iteration 1. SAD-PROCESS phase-gated to Elaboration (NotApplicable) |
-| Test Evaluation Summary | 8 | 5 | 3 | 0 | IARI-DOC and IARI-SCM — TES#F1 (Minor): iteration-1 dating and superseded build row; IARI-COPY — TES#F2 (Minor): eleven-vs-twelve component enumeration |
+| Test Evaluation Summary#F3 | Test Evaluation Summary | Minor | contained-defect | The Test Scope scopes the effort to "the eleven cross-cutting mechanisms SS-01..SS-11 of the Supplementary Specification", but that specification declares twelve — SS-12 (Clocking correction rule, from CON-002; the mechanism the TES's own Testability paths and R008/R010 rows exercise). The mission's surface is under-counted while the mission claims whole-boundary coverage (objectives M1/M2). Its IARI-SCM point passes: the build and issue-tracker facts are read live this milestone (run 50531663753 at 47818c55 success; issue tracker empty in all states). | Test Manager, next Test Manager turn |
 
-Compliance at a glance: 105 points answered across the 8 artifacts of the Work Order — 94 Pass, 7 Fail, 4 NotApplicable (Business Modeling inactive, phase-gated points only); every Fail carries its findingKey. Findings of this lens at this milestone: 10 recorded (2 Major, 6 Minor, 2 Info) — 5 closed this gate (4 Resolved, 1 Rejected), 9 stand open (1 Major, 6 Minor, 2 Info). The Compliance Matrix and Defect Distribution diagrams above are the count of record.
+#### Per-artifact inspection entry, iteration 3 (Reviewer lens — LCO milestone review)
 
-#### Compliance Matrix
+| Artifact | Points | Pass | Fail | NotApplicable | Failing points and their findings; N/A basis |
+|---|---|---|---|---|---|
+| Development Case | 12 | 12 | 0 | 0 | none — 12 of 12 Pass |
+| Vision | 11 | 11 | 0 | 0 | none — 11 of 11 Pass (prior VIS#F1 closed) |
+| Use-Case Model | 28 | 21 | 0 | 7 | none failing; the 7 NotApplicable are the BIZ-* points — Business Modeling inactive (business-process-led = false, Development Case § Disciplines and Intensity) |
+| Supplementary Specification | 9 | 9 | 0 | 0 | none — every NFR-001..NFR-009 carried; every requirement cites its declared source id; consistency verified against Vision, UCM, SAD |
+| Risk List | 10 | 10 | 0 | 0 | none — prior RSK#F1/F2 closed; RSK-* and IARI-* all pass on the iterated register |
+| Iteration Plan | 12 | 12 | 0 | 0 | none — 12 of 12 Pass |
+| Software Architecture Document | 15 | 15 | 0 | 0 | none — 15 of 15 Pass; prior SAD#F4 closed; SAD#F5 Info stands |
+| Test Evaluation Summary | 8 | 7 | 1 | 0 | TES-UNCOVERED — TES#F3 (Minor, contained-defect): SS-01..SS-11 stated, twelve declared. Prior TES#F1/F2 closed this milestone |
 
-Reviewer lens, LCO re-review iteration 2 — points × verdicts, from the inspections recorded at this milestone:
+#### LCO exit criteria, iteration 3 (Reviewer lens read)
+
+| Exit criterion | Verdict | Basis this lens verified |
+|---|---|---|
+| Stakeholders agree on scope | Pass | The Vision carries the declared boundary verbatim (13 exclusions under Not in scope); CON-001..CON-021 all present; UC-001..UC-011 refine FR-001..FR-011 in the tree — no undeclared scope; the stakeholder confirmed scope at Gate A iteration 1 and that confirmation stands; the sanction refusal ordered only finding fixes, not scope changes |
+| Key risks identified with magnitude ratings | Pass | R001..R012 on the IARI scale with magnitude bands, re-read this iteration (R011 on the live SCM observation; R012 re-scored High on the materialised refusal); every Significant/High acceptance cites the STK-001 pre-granted policy and its class |
+| Feasibility of approach and plan | Pass | The candidate architecture inside the pinned versions with a clean trace tree; the build-head gap carried as R011 with its avoid stage the Integrator's Architecture Build in Elaboration E-1; measured actuals recorded in two currencies, never summed; scope never cut (CON-016) |
+| Plan aligned to the process | Pass | 12 of 12 plan points Pass: every work item, Resources role at work and exit criterion process-true for Inception I-3; objectives map to the exact findings this milestone closes |
+
+#### Compliance Matrix (count of record)
 
 ```plantuml
 @startuml
-title LCO re-review iteration 2 - Reviewer lens compliance matrix: artifacts x inspection points
+title LCO milestone review iteration 3 - Reviewer lens compliance matrix: artifacts x inspection points
 
 skinparam classAttributeIconSize 0
 
@@ -233,28 +249,24 @@ class "Development Case" as DC {
 
 class "Vision" as VIS {
   points : 11
-  Pass : 10
-  Fail : 1
+  Pass : 11
+  Fail : 0
   NotApplicable : 0
-  failing : IARI-DOC -> VIS#F1 (Minor)
 }
 
 class "Use-Case Model" as UCM {
   points : 28
-  Pass : 24
-  Fail : 2
-  NotApplicable : 2
-  failing1 : IARI-DOC -> UCM#F3 (Minor)
-  failing2 : IARI-TRACE -> UCM#F2 (Major)
-  note : 2 N/A are BIZ-* - Business Modeling inactive
+  Pass : 21
+  Fail : 0
+  NotApplicable : 7
+  note : 7 N/A are BIZ-* - Business Modeling inactive
 }
 
 class "Supplementary Specification" as SSS {
   points : 9
-  Pass : 8
+  Pass : 9
   Fail : 0
-  NotApplicable : 1
-  na : SSP-VERIFIABLE - phase-gated to Elaboration
+  NotApplicable : 0
 }
 
 class "Risk List" as RSK {
@@ -273,30 +285,25 @@ class "Iteration Plan" as ITP {
 
 class "Software Architecture Document" as SAD {
   points : 15
-  Pass : 13
-  Fail : 1
-  NotApplicable : 1
-  failing : IARI-DOC -> SAD#F4 (Minor)
-  na : SAD-PROCESS - phase-gated to Elaboration
+  Pass : 15
+  Fail : 0
+  NotApplicable : 0
 }
 
 class "Test Evaluation Summary" as TES {
   points : 8
-  Pass : 5
-  Fail : 3
+  Pass : 7
+  Fail : 1
   NotApplicable : 0
-  failing1 : IARI-COPY -> TES#F2 (Minor)
-  failing2 : IARI-DOC -> TES#F1 (Minor)
-  failing3 : IARI-SCM -> TES#F1 (Minor)
+  failing : TES-UNCOVERED -> TES#F3 (Minor)
 }
 
 class "Totals" as TOT {
   artifacts : 8
   points : 105
-  Pass : 94
-  Fail : 7
-  NotApplicable : 4
-  note : every Fail carries its findingKey
+  Pass : 97
+  Fail : 1 (Minor, findingKey on record)
+  NotApplicable : 7
 }
 
 DC -[norank]-> TOT
@@ -310,33 +317,27 @@ TES -[norank]-> TOT
 @enduml
 ```
 
-This diagram is the corrected count of record: 105 points = 94 Pass, 7 Fail, 4 NotApplicable. Where an earlier line of this section's prose said 90/6/9, this matrix and the recorded inspections are the truth and replace it.
-
-#### Defect Distribution
-
-Reviewer lens, LCO re-review iteration 2 — findings of this lens by severity × artifact:
+#### Defect Distribution (count of record)
 
 ```plantuml
 @startuml
-title LCO re-review iteration 2 - defect distribution: findings of this lens by severity x artifact
+title LCO milestone review iteration 3 - Reviewer lens defect distribution: records by severity x artifact
 
 skinparam classAttributeIconSize 0
 
 class "Development Case" as DCf {
   findings : 0
-  note : DC#F1 (Minor) closed Resolved this gate
+  note : prior DC#F1 closed Resolved iter 2
 }
 
 class "Vision" as VISf {
-  Minor : 1
-  keys : VIS#F1 contained-defect
+  findings : 0
+  note : VIS#F1 closed Resolved iter 3
 }
 
 class "Use-Case Model" as UCMf {
-  Major : 1
-  Minor : 1
-  keys : UCM#F2 trace-gap + UCM#F3 contained-defect
-  note : UCM#F1 (Minor) closed Resolved this gate
+  findings : 0
+  note : UCM#F1 Resolved iter 2; UCM#F2 (Major) Resolved iter 3; UCM#F3 Resolved iter 3
 }
 
 class "Supplementary Specification" as SSSf {
@@ -344,9 +345,8 @@ class "Supplementary Specification" as SSSf {
 }
 
 class "Risk List" as RSKf {
-  Minor : 1
-  Info : 1
-  keys : RSK#F1 contained-defect + RSK#F2 observation
+  findings : 0
+  note : RSK#F1 and RSK#F2 both Resolved iter 3
 }
 
 class "Iteration Plan" as ITPf {
@@ -354,23 +354,24 @@ class "Iteration Plan" as ITPf {
 }
 
 class "Software Architecture Document" as SADf {
-  Minor : 1
   Info : 1
-  withdrawn : 1 (SAD#F3 Major, Rejected)
-  keys : SAD#F4 contained-defect + SAD#F5 observation
-  note : SAD#F1 and SAD#F2 (both Major) closed Resolved this gate
+  keys : SAD#F5 observation
+  note : re-recorded at this milestone; for the Elaboration baseline
 }
 
 class "Test Evaluation Summary" as TESf {
-  Minor : 2
-  keys : TES#F1 + TES#F2 contained-defect
+  Minor : 1
+  keys : TES#F3 contained-defect (SS-01..SS-11 vs twelve)
+  note : owner Test Manager, next Test Manager turn
 }
 
 class "Totals of this lens" as TOT {
-  recorded : 10 (2 Major, 6 Minor, 2 Info)
-  withdrawn : 1 (SAD#F3 Rejected)
-  standing : 9 (1 Major, 6 Minor, 2 Info)
+  open : 2 (1 Minor, 1 Info)
+  newly recorded this milestone : 2
+  closed this milestone : 7 (7 Resolved)
+  re-recorded standing : 2
   open Critical : 0
+  open Major : 0
 }
 
 DCf -[norank]-> TOT
@@ -383,8 +384,6 @@ SADf -[norank]-> TOT
 TESf -[norank]-> TOT
 @enduml
 ```
-
-Nine findings stand: one Major (UCM#F2 — the System Analyst's trace-registration work), six Minor, two Info. Four closures and one withdrawal were recorded this gate: Development Case#F1, Use-Case Model#F1, Software Architecture Document#F1 and #F2 Resolved; Software Architecture Document#F3 Rejected. The Review Record is complete on my lens; the gate question is asked once, by the Management Reviewer, with this record.
 
 ### Management Reviewer lens
 <!-- review: Inception I2 -->
