@@ -605,15 +605,15 @@ No test has been executed, in this iteration or in Inception at all, and none wa
 
 ### Inception iteration 2 — external changes as recorded
 
-**No change request was raised that iteration.** No Change Request artifact exists in the project.
+**No change request was raised this iteration.** No Change Request artifact exists in the project; the Change Control Manager's work item records its absence rather than an omission. Every open change request is therefore zero, and there is no N+1 adjustment to schedule from one.
 
-**No stakeholder answer changed the baseline during the iteration.** Thirteen human interactions were recorded as taken; the measured waiting time for them is 0:00:00 of queue time. The one pending stakeholder act was the LCO confirmation gate, which followed that assessment.
+**No stakeholder answer changed the baseline during the iteration.** Thirteen human interactions were recorded as taken; the measured waiting time for them is 0:00:00 of queue time. The one pending stakeholder act is the LCO confirmation gate, which follows this assessment.
 
-**What moved, and it moved outside the baseline.** One fact of observable state: the project build's run at the head of `main` — 50524126436 on commit 33b0ec20 — ended cancelled, while the declared build of record stands at the earlier commit 0c1a5bab. Registered as variance C and carried as R011 at Significant. It changed no declared requirement or constraint and it is not a change request.
+**What moved, and it moved outside the baseline.** One fact of observable state: the project build's run at the head of `main` — 50524126436 on commit 33b0ec20 — ended cancelled, while the declared build of record stands at the earlier commit 0c1a5bab. Registered as variance C and carried as R011 at Significant. It changes no declared requirement or constraint and it is not a change request.
 
-**No finding changed the declared scope.** The four findings the LCO review recorded in that iteration are corrections inside the baseline: two Major on the Software Architecture Document and two Minor on the Development Case and the Use-Case Model. Their corrections landed in the artifacts; their closure is the Reviewer lens's act at the review that followed.
+**No finding changed the declared scope.** The four findings the LCO review recorded are corrections inside the baseline, not scope changes: two Major on the Software Architecture Document and two Minor on the Development Case and the Use-Case Model. Their corrections are in the artifacts; their closure is the Reviewer lens's act at the review that follows.
 
-**Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stood; the Business Process Analyst and the Capsule Designer took no turn. All six OPTIONAL triggers were re-read that iteration via the oracle and remained `fired = false`. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stood and binds the Elaboration architecture baseline. The declared scope, the eleven use cases and the five acceptance criteria were unchanged.
+**Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. All six OPTIONAL triggers were re-read this iteration via the oracle and remain `fired = false`. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands and binds the Elaboration architecture baseline. The declared scope, the eleven use cases and the five acceptance criteria are unchanged.
 
 ## Rework Required
 **The findings open at this assessment.** Twelve finding records stand open in the findings ledger as this assessment is written; the milestone review that follows re-inspects every one. No Critical is open. Each finding's correction is in its artifact; whether the defect is gone is the recording lens's verdict, and closure is that lens's act in the review — never this record's.
