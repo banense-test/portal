@@ -1,0 +1,723 @@
+## Document Control
+
+- Phase: Inception
+- Status: Draft — Inception iteration 1, candidate architecture
+- Milestone Target: Lifecycle Objectives (LCO)
+
+## Architectural Representation
+
+| View | Primary diagram in this document | Depth this iteration |
+|---|---|---|
+| Use-Case | Sequence diagrams for UC-001, UC-007, UC-009 | Candidate — validates the decomposition against the three High-volatility use cases |
+| Logical | Component diagram — layers, components, interfaces | Candidate |
+| Process | Process view — request-scoped runtime, no background work | Candidate |
+| Deployment | Deployment diagram — internal-network topology | Candidate |
+| Implementation | Implementation view — static source organisation | Candidate |
+| Data | Class diagram — the four record families | Candidate sketch |
+| Physical / Performance | Folded into Size and Performance and Deployment | Candidate |
+
+Component ids `COMP-NNN` are assigned here and stay stable across phases. Use-case, requirement, constraint, acceptance-criterion and risk ids are cited as they stand in the Use-Case Model, Supplementary Specification and Risk List.
+
+## Architectural Goals and Constraints
+
+### Architectural goals
+
+| Goal | Architectural response | Component |
+|---|---|---|
+| NFR-001 — page under 3 s, clocking under 1 s | Server-rendered Razor Pages with one page-level script; the clocking POST is one row insert plus its audit insert; the directory search pushes the criteria into the LDAP filter and joins the category by AD user id rather than per row | COMP-001, COMP-002, COMP-006, COMP-011 |
+| NFR-002 — extended-hours availability, Mon–Fri 07:00–19:00 | One application process on the existing internal estate, backed by the one PostgreSQL instance on the same estate; no cluster or cross-node coordination is designed because none is declared | COMP-011 |
+| NFR-003 — mandatory audit traceability | Audit records are appended in the same transaction as the audited change, and are never written by an unpublish path that deletes; read directly from the database, no in-portal view | COMP-009 |
+| NFR-004 — corporate SSO | The portal is an OIDC client of the existing Keycloak; the session carries the identity, no portal credential exists | COMP-008 |
+| NFR-005 — two AD-group authorisation levels | Authorisation is resolved from AD group membership at the request boundary and enforced server-side on every request, not by hiding navigation | COMP-008 |
+| NFR-006, CON-012 — Chrome and Edge, Razor Pages, no SPA | Server-rendered pages plus one page-level script on the clocking page; no client-side framework, no client-side router | COMP-001 |
+| NFR-007 — internal network only | The portal is published on the internal estate only; no external endpoint and no internet node exists in the deployment topology | Topology |
+| CON-006, CON-007 — AD is the only home of the employee fields | Read-through LDAP adapter with no local store of the six fields; the portal's own person record is the two-column link AD user id → category | COMP-010, COMP-007 |
+| AC-005 — a clocking press survives a 5-minute outage | The browser captures the press time, holds the press in localStorage and retries; the server accepts the client timestamp and rejects a duplicate by idempotency key | COMP-001, COMP-002, COMP-011 |
+| BG-002 — 100 % of new clockings in the portal | Every clocking is written once against a real identity, at most one pair per employee per calendar day | COMP-002 |
+
+### Constraints that fix the architecture
+
+| Constraint | Effect on the structure |
+|---|---|
+| CON-011, CON-012 | One ASP.NET Core application on .NET 10 carrying both the Razor Pages UI and the REST API it calls |
+| CON-013 | One PostgreSQL 18 store; the major is pinned, the patch level floats |
+| CON-014 | Keycloak is an intra-network node that this project neither installs nor configures |
+| CON-006, CON-007 | No employee table exists; the six AD fields are read over LDAP per request, and the only person record stored is the two-column category link |
+| CON-010 | One `.NET` application on the existing internal Windows Server estate; no new platform kind for Infrastructure |
+| CON-017 | OIDC and LDAP settings are placeholder values held in configuration; every adapter is exercised against team-controlled stand-ins |
+| CON-015 | CI builds and tests only, holds no production credential and never deploys |
+| CON-020 | Backup and restore are Infrastructure's existing practice; nothing in this architecture designs them |
+| CON-021, CON-005 | Two closed value lists held as fixed data; no administration surface, no table that a user can extend |
+
+### Technology baseline (pinned)
+
+Versions are taken from the recorded enterprise version policy for this project and are not changed here.
+
+| Technology | Pin | Constraint | Where it sits |
+|---|---|---|---|
+| .NET | 10 | CON-011 | COMP-001, COMP-002 … COMP-010 |
+| Razor Pages | part of .NET 10 | CON-012 | COMP-001 |
+| REST API | part of .NET 10 | CON-011 | COMP-002 … COMP-007 |
+| PostgreSQL | 18 — major pinned, patch floats | CON-013 | COMP-011 |
+| Chrome, Edge | current versions | NFR-006 | Corporate workstation |
+| Keycloak (existing) | operated by Infrastructure | NFR-004, CON-014 | Deployment node, not built or installed here |
+| Active Directory (existing) | operated by Infrastructure | CON-006 | Deployment node, read over LDAP |
+
+No technology outside this table is selected. Where a declared mechanism needs a library inside the declared stack, the choice is Elaboration's and stays inside this baseline.
+
+### Architectural mechanisms
+
+| Mechanism | Capability it provides | Properties it must hold | Component |
+|---|---|---|---|
+| Corporate SSO | Establish the caller's identity from the corporate directory through the existing identity provider | OIDC of the existing Keycloak; session-bearing; no portal credential; settings from configuration (CON-017); intra-network (CON-014) | COMP-008 |
+| AD-group authorisation | Decide whether the caller is HR or an employee | Two levels from AD group membership only; enforced server-side on every request; the worker category never participates | COMP-008 |
+| Audit recording | Keep a permanent record of who did what and when | Append-only; written in the same transaction as the change; clocking corrections additionally carry the previous value and the free-text reason; read from the database, no in-portal view | COMP-009 |
+| LDAP directory read-through | Serve the six AD-owned fields without a local copy | Read only; never writes AD; fields rendered as they are, empty when empty; no cache; placeholders in configuration; stand-in directory in test with empty job title and extension | COMP-010 |
+| Clocking capture and de-duplication | Record the time the employee pressed the button, once | Client-supplied timestamp; unique idempotency key resolved in the store; at most one pair per employee per calendar day; stored in UTC, interpreted in Europe/Madrid | COMP-001, COMP-002, COMP-011 |
+| Persistence | Store the portal's own record families | PostgreSQL 18; four families: clockings, news items, category link, audit records; invariants enforced in the store, not only in one code path | COMP-011 |
+| CSV export | Hand HR the monthly file in the declared contract | Column order fixed; Madrid month window; one row per employee per day with at least one clocking; empty rather than zero for an incomplete day; hours from recorded times | COMP-004 |
+| Featured-at-most-one invariant | Keep at most one featured news item at all times | Holds whichever code path writes; unpublishing the featured item un-features it and promotes nobody | COMP-005, COMP-011 |
+
+## Use-Case View
+
+### Use cases prioritised by architectural significance
+
+Priority for the Project Manager's iteration planning: risk carried, structural coverage, and declared criticality. All eleven are Must; the ranking is about architectural attention, not business priority.
+
+| Rank | UC | Volatility | Why it is architecturally significant | Stresses |
+|---|---|---|---|---|
+| 1 | UC-001 Clock In and Clock Out | High | Only place where behaviour depends on a client-side script inside Razor Pages without an SPA; client timestamp, idempotency key and the 5-minute retry decide the component boundary between page and service | AC-005, CON-001, CON-012, NFR-001, R006, R008 |
+| 2 | UC-007 Search Employee Directory | High | The one use case that reaches AD; decides the read-through shape, the empty-attribute behaviour and the absence of any local copy | CON-006, CON-007, R001, NFR-001 |
+| 3 | UC-009 Export Monthly Clocking CSV | High | A fixed external contract (column set, month window, empty-vs-zero) that will change with reporting needs | FR-009, CON-008, CON-009 |
+| 4 | UC-011 Correct or Insert Clockings | Medium | Writes the audit record with a previous value and a reason; the original is never overwritten | CON-002, NFR-003 |
+| 5 | UC-010 View All Employees' Clockings | Medium | The HR oversight surface over every employee's clockings; read-only, but wide | FR-010, NFR-001 |
+| 6 | UC-006 Feature News Item | Medium | Carries the featured-at-most-one invariant that must hold wherever the write comes from | CON-003 |
+| 7 | UC-003 Publish News Item, UC-004 Edit Published News Item, UC-005 Unpublish News Item | Low | One news record family and one audit family; unpublish hides and never deletes | CON-004, NFR-003, CON-021 |
+| 8 | UC-008 Assign Worker Category | Low | The only write the portal makes about a person; two-column link only | CON-005, CON-007 |
+| 9 | UC-002 Read Internal News | Low | Settled by the closed category list and newest-first ordering | CON-021, CON-003 |
+
+### UC-001 Clock In and Clock Out — candidate architecture exercised
+
+```plantuml
+@startuml
+title UC-001 Clock In and Clock Out — candidate architecture exercised (Use-Case view, Inception iteration 1)
+
+actor "Employee\nSTK-004" as EMP
+participant "COMP-001\nPortal Pages\n+ page script" as PAGES
+participant "COMP-008\nIdentity and\nAuthorisation" as AUTH
+participant "COMP-002\nClocking\nService" as CLK
+participant "COMP-009\nAudit Trail" as AUD
+database "COMP-011\nPortal Data Store" as DB
+
+EMP -> PAGES : press the Clock In / Clock Out button
+activate PAGES
+PAGES -> PAGES : capture the time of the press;\ngenerate an idempotency key (AC-005)
+
+alt network available
+  PAGES -> AUTH : validate session + AD group\n(NFR-004, NFR-005)
+  activate AUTH
+  AUTH --> PAGES : authenticated employee\n(sAMAccountName — CON-009)
+  deactivate AUTH
+  PAGES -> CLK : POST clocking(clientTimestamp, idempotencyKey)
+  activate CLK
+  CLK -> DB : insert clocking if idempotency key is new,\nelse no-op (R008)
+  activate DB
+  DB --> CLK : stored / duplicate-ignored
+  deactivate DB
+  CLK -> AUD : append clocking record\n(NFR-003 — who, when, previous value, reason)
+  activate AUD
+  AUD -> DB : write append-only audit row
+  deactivate AUD
+  CLK --> PAGES : recorded time in UTC (CON-008)
+  deactivate CLK
+  PAGES --> EMP : confirmation, time in Europe/Madrid
+else network down
+  PAGES -> PAGES : hold the press in localStorage;\nretry the POST for up to 5 minutes
+  note right
+    One action, one queue, one entity.
+    Beyond 5 minutes the employee reports
+    the clocking to HR (CON-002).
+  end note
+end
+
+deactivate PAGES
+
+note over DB
+  The stored timestamp is the client timestamp, not the receipt time (AC-005);
+  the unique idempotency key is what makes a retried POST a no-op.
+  At most one clocking pair per calendar day in Europe/Madrid (CON-001).
+end note
+@enduml
+```
+
+### UC-007 Search Employee Directory — candidate architecture exercised
+
+```plantuml
+@startuml
+title UC-007 Search Employee Directory — candidate architecture exercised (Use-Case view, Inception iteration 1)
+
+actor "Employee\nSTK-004" as EMP
+participant "COMP-001\nPortal Pages" as PAGES
+participant "COMP-006\nDirectory\nSearch" as DIR
+participant "COMP-010\nAD Directory\nGateway" as GATE
+participant "COMP-007\nWorker Category\nRegistry" as CAT
+database "COMP-011\nPortal Data Store" as DB
+participant "Active Directory\nLDAP — external (CON-006)" as AD
+
+EMP -> PAGES : search (name | department | office)\n+ optional category filter
+activate PAGES
+PAGES -> DIR : search(criteria, categoryFilter)
+activate DIR
+
+DIR -> GATE : read the six AD-owned fields
+activate GATE
+GATE -> AD : LDAP query — placeholder host and base DN\n(CON-017)
+activate AD
+AD --> GATE : matching entries — job title or\nextension may be empty (R001)
+deactivate AD
+GATE --> DIR : entries keyed by AD user id
+deactivate GATE
+
+DIR -> CAT : read categories for the returned ids
+activate CAT
+CAT -> DB : select AD user id -> category
+activate DB
+DB --> CAT : link rows (may be absent — CON-005)
+deactivate DB
+CAT --> DIR : id -> category map
+deactivate CAT
+
+alt LDAP unreachable
+  DIR --> PAGES : error
+  PAGES --> EMP : no-connection message —\nnothing cached (AC-005)
+else success
+  DIR -> DIR : render empty attributes empty —\nno invented default (R001, CON-005); apply the filter
+  DIR --> PAGES : entries with the six AD fields + category
+  deactivate DIR
+  PAGES --> EMP : colleague list, category column
+  deactivate PAGES
+end
+
+note right of CAT
+  CON-007: the portal's own person record is the
+  two-column link AD user id -> category.
+  No employee table exists; the read is a join by id.
+end note
+note over AD
+  Read only, never written, never copied locally (CON-006).
+  No sync job, no reconciliation, no conflict (CON-007).
+end note
+@enduml
+```
+
+### UC-009 Export Monthly Clocking CSV — candidate architecture exercised
+
+```plantuml
+@startuml
+title UC-009 Export Monthly Clocking CSV — candidate architecture exercised (Use-Case view, Inception iteration 1)
+
+actor "HR Administrator\nHR AD group — NFR-005" as HR
+participant "COMP-001\nPortal Pages" as PAGES
+participant "COMP-008\nIdentity and\nAuthorisation" as AUTH
+participant "COMP-004\nClocking Report\nExport" as EXP
+participant "COMP-010\nAD Directory\nGateway" as GATE
+database "COMP-011\nPortal Data Store" as DB
+participant "Active Directory\nLDAP read only" as AD
+
+HR -> PAGES : select a calendar month to export
+activate PAGES
+PAGES -> AUTH : is the caller in the HR AD group?
+activate AUTH
+AUTH --> PAGES : yes / no (NFR-005 — server-side)
+deactivate AUTH
+
+alt HR group member
+  PAGES -> EXP : export(month)
+  activate EXP
+  EXP -> DB : read clockings of the month window\nin Europe/Madrid (CON-008)
+  activate DB
+  DB --> EXP : clockings — one per employee per date,\ncorrected flag, idempotency key
+  deactivate DB
+
+  EXP -> GATE : resolve full name for each AD user id
+  activate GATE
+  GATE -> AD : LDAP read — read only (CON-006)
+  AD --> GATE : full name (may be partially populated)
+  deactivate GATE
+  GATE --> EXP : id -> full name
+  deactivate GATE
+
+  EXP -> EXP : one row per employee per date with a clocking;\nempty ClockOut and HoursWorked on an incomplete day;\nCorrected Y/N; column order fixed (FR-009)
+  EXP --> PAGES : CSV stream
+  deactivate EXP
+  PAGES --> HR : the file
+else not an HR group member
+  PAGES --> HR : refused — no export (NFR-005)
+end
+
+deactivate PAGES
+
+note right of EXP
+  EmployeeId is the AD sAMAccountName from the authenticated
+  session, written as-is — no mapping table (CON-009).
+  A day with no clocking produces no row.
+  HoursWorked is computed from recorded times, not from the
+  minute-rounded display values (FR-009).
+end note
+@enduml
+```
+
+## Logical View
+
+### Component diagram — layers, components and interfaces
+
+```plantuml
+@startuml
+title Portal — candidate architecture: components, layers and interfaces (Logical view, Inception iteration 1)
+
+skinparam componentStyle rectangle
+
+package "Presentation — Razor Pages, no SPA (CON-012)" {
+  component "COMP-001\nPortal Pages\n+ clocking page-level script (AC-005)" as COMP001
+}
+
+package "Application — .NET 10 REST API, one deployable (CON-011)" {
+  component "COMP-002\nClocking Service" as COMP002
+  component "COMP-003\nHR Clocking Operations" as COMP003
+  component "COMP-004\nClocking Report Export" as COMP004
+  component "COMP-005\nNews Service" as COMP005
+  component "COMP-006\nDirectory Search" as COMP006
+  component "COMP-007\nWorker Category Registry" as COMP007
+}
+
+package "Cross-cutting mechanisms" {
+  component "COMP-008\nIdentity and Authorisation" as COMP008
+  component "COMP-009\nAudit Trail" as COMP009
+}
+
+package "Integration" {
+  component "COMP-010\nAD Directory Gateway\nLDAP read only" as COMP010
+}
+
+package "Persistence" {
+  component "COMP-011\nPortal Data Store\nPostgreSQL 18" as COMP011
+}
+
+interface "Clocking" as ICLK
+interface "HRClocking" as IHRC
+interface "ClockingExport" as IEXP
+interface "News" as INEWS
+interface "DirectorySearch" as IDIR
+interface "CategoryRegistry" as ICAT
+interface "Authorisation" as IAUTH
+interface "AuditTrail" as IAUD
+interface "ADDirectoryRead" as IAD
+interface "PortalStore" as ISTORE
+
+COMP002 -up- ICLK
+COMP003 -up- IHRC
+COMP004 -up- IEXP
+COMP005 -up- INEWS
+COMP006 -up- IDIR
+COMP007 -up- ICAT
+COMP008 -up- IAUTH
+COMP009 -up- IAUD
+COMP010 -up- IAD
+COMP011 -up- ISTORE
+
+COMP001 --> ICLK
+COMP001 --> IHRC
+COMP001 --> IEXP
+COMP001 --> INEWS
+COMP001 --> IDIR
+COMP001 --> ICAT
+
+COMP002 ..> IAUTH
+COMP003 ..> IAUTH
+COMP004 ..> IAUTH
+COMP005 ..> IAUTH
+COMP006 ..> IAUTH
+COMP007 ..> IAUTH
+
+COMP002 ..> IAUD
+COMP003 ..> IAUD
+COMP005 ..> IAUD
+COMP007 ..> IAUD
+
+COMP002 ..> ISTORE
+COMP003 ..> ISTORE
+COMP004 ..> ISTORE
+COMP005 ..> ISTORE
+COMP006 ..> ISTORE
+COMP007 ..> ISTORE
+
+COMP006 ..> IAD
+COMP004 ..> IAD
+COMP004 ..> ICAT
+
+note bottom of COMP010
+  CON-006, CON-017: the six AD-owned fields are read over LDAP
+  against configuration placeholder values; the team tests against a
+  stand-in directory carrying empty job title and extension (R001).
+end note
+note bottom of COMP009
+  NFR-003: append-only; written in the same transaction as the audited
+  change; read directly from the database. No in-portal view.
+end note
+note bottom of COMP005
+  CON-003: at most one featured item — enforced in the data store so it
+  holds wherever the change comes from, not only in one form.
+end note
+note bottom of COMP011
+  Four record families only: clockings, news items, the worker-category
+  link (CON-007), audit records. No employee table, no sync state.
+end note
+@enduml
+```
+
+### Components
+
+| Component | Responsibility | The single decision it encapsulates |
+|---|---|---|
+| COMP-001 Portal Pages | Renders every screen in the authoritative design (CON-019) and carries the one page-level script the clocking page needs (CON-012) | How a clocking press is captured in the browser — press time, idempotency key, localStorage retry (AC-005) |
+| COMP-002 Clocking Service | Records a clocking press and returns the employee's current-month history | How a clocking press is accepted and de-duplicated: client timestamp, unique idempotency key, one pair per calendar day (AC-005, CON-001) |
+| COMP-003 HR Clocking Operations | Lists all employees' clockings for a month; corrects or inserts a clocking without overwriting the original | How a correction is recorded as a new fact with a previous value and a reason (CON-002) |
+| COMP-004 Clocking Report Export | Produces the monthly CSV in the declared contract | The CSV contract itself — the one external interface whose column set will change with reporting needs (FR-009) |
+| COMP-005 News Service | Publishes, edits, unpublishes, features and lists news items | The news lifecycle and the featured-at-most-one invariant (CON-003, CON-004) |
+| COMP-006 Directory Search | Searches AD by name, department or office, joins the category by id, applies the category filter | The shape of the LDAP read and the behaviour on empty attributes (R001, CON-006) |
+| COMP-007 Worker Category Registry | Reads, assigns and clears the two-column category link | The one person field the portal owns and its closed list (CON-005, CON-007) |
+| COMP-008 Identity and Authorisation | Resolves session identity and the two AD-group authorisation levels; enforces them per request | The authorisation model — two AD-group levels and nothing more (NFR-005) |
+| COMP-009 Audit Trail | Appends audit records for every audited action | The audit record shape and its append-only, same-transaction property (NFR-003) |
+| COMP-010 AD Directory Gateway | Reads the six AD-owned fields and group membership over LDAP | The isolation of the AD integration: placeholders in configuration, stand-in in test, read-only always (CON-006, CON-017) |
+| COMP-011 Portal Data Store | Persists the four record families and enforces their invariants | Persistence on PostgreSQL 18 with invariants held in the store, not in one code path (CON-013, CON-003, AC-005) |
+
+### Interfaces
+
+| Interface | Offered by | Contract |
+|---|---|---|
+| Clocking | COMP-002 | Record a press from a client timestamp plus idempotency key; return the stored clocking; read the caller's own current-month history |
+| HRClocking | COMP-003 | List all employees' clockings for a month; correct or insert one with a previous value and a free-text reason |
+| ClockingExport | COMP-004 | Produce the CSV for one calendar month per the declared contract |
+| News | COMP-005 | List published items newest first, filter by category, return the featured item; publish, edit, unpublish, feature |
+| DirectorySearch | COMP-006 | Search by name, department or office; optional category filter; return the six AD fields plus category |
+| CategoryRegistry | COMP-007 | Read, assign or clear the category of an AD user id from the closed list |
+| Authorisation | COMP-008 | Resolve the caller's identity and the HR/employee level; refuse a non-HR caller on HR operations |
+| AuditTrail | COMP-009 | Append an audit record for an audited action; no read path is offered in the portal |
+| ADDirectoryRead | COMP-010 | Read the six AD-owned fields and group membership over LDAP; read only |
+| PortalStore | COMP-011 | Persist and query the four record families |
+
+### Dependency rules
+
+- A component depends only on the interfaces of the components it uses; no component holds a reference to another component's concrete types (the diagram shows interface dependencies only).
+- COMP-001 depends on the six application interfaces; it never reaches COMP-009, COMP-010 or COMP-011 directly.
+- COMP-010 is the only component that speaks to AD, and COMP-008 is the only component that resolves the authorisation level.
+- COMP-011 is the only component that speaks SQL; the audit write of COMP-009 and the clocking insert of COMP-002 share one transaction through it.
+
+## Process View
+
+```plantuml
+@startuml
+title Portal — Process view: one deployable, request-scoped, no background work (Inception iteration 1)
+
+skinparam componentStyle rectangle
+
+node "Portal process — ASP.NET Core on .NET 10 (CON-011)" as PROC {
+  component "Request pipeline\none request-scoped unit of work" as REQ
+  component "Razor Pages rendering\n+ one page-level script on the clocking page" as RP
+  component "REST API handlers\nCON-011" as API
+  component "LDAP read — synchronous, per request" as LDAPCALL
+}
+
+database "PostgreSQL 18\nconnection pool" as PG
+
+REQ --> RP
+REQ --> API
+API --> LDAPCALL
+API --> PG : transaction\n(clocking + its audit row)
+LDAPCALL --> PG : category join by AD user id
+
+note right of PROC
+  No background service, no scheduler, no sync job,
+  no queue consumer. Nothing runs when no request is
+  in flight: the CSV export is HR-initiated (UC-009) and
+  no automatic featuring rule exists (CON-003).
+  AC-005's retry lives in the browser, not on the server.
+end note
+note bottom of PG
+  Concurrency that matters: two retried POSTs of one clocking press
+  can arrive together (AC-005). The unique idempotency key resolves
+  them in the store — one insert wins, the other is a no-op (R008).
+  The featured-at-most-one invariant (CON-003) is likewise enforced by
+  the store, so it holds whichever code path writes it.
+end note
+@enduml
+```
+
+- **One deployable process.** The Razor Pages UI and the REST API share one ASP.NET Core application. Nothing is scheduled: the CSV export is HR-initiated, and no rule promotes a news item by itself (CON-003).
+- **The only concurrency that matters is a retried clocking POST.** Two copies of one press can arrive together on the AC-005 path; the store's unique idempotency key makes one insert win and the other a no-op (R008).
+- **Shared-state invariants are enforced in the store.** The featured-at-most-one rule (CON-003) and the one-pair-per-day rule (CON-001) are properties of the data, so they hold for every write path and not only for the form HR happens to use.
+- **No server-side cache of employee data.** A cache of the six AD fields would be the local copy CON-006 forbids; the directory read is per request.
+
+## Deployment View
+
+The Deployment Model optional artifact is not produced — its trigger has not fired; the deployment topology is this section.
+
+```plantuml
+@startuml
+title Portal — candidate deployment topology (Deployment view, Inception iteration 1)
+
+node "Corporate workstation\n«device» — 3 offices" as WS {
+  artifact "Chrome or Edge\ncurrent versions (NFR-006)" as BROWSER
+}
+
+node "Internal corporate network — reachable only from inside (NFR-007)" as LAN {
+  node "Windows Server estate\nexisting, operated by Infrastructure (CON-010)" as ESTATE {
+    node "Portal application host" as APPHOST {
+      artifact "Portal\nASP.NET Core on .NET 10\nRazor Pages + REST API (CON-011, CON-012)" as PORTAL
+    }
+    node "Database instance" as DBHOST {
+      artifact "PostgreSQL 18\nmajor pinned, patch floats (CON-013)" as PG
+    }
+  }
+  node "Keycloak\n«existing system» (CON-014)" as KC {
+    artifact "OIDC provider\nnot installed, not configured by this project" as KCSVC
+  }
+  node "Active Directory domain controllers\n«existing system» — 3 offices (CON-006)" as AD
+}
+
+node "Hosted CI — SCM provider (CON-015)" as CI
+
+BROWSER --> PORTAL : HTTPS, internal network only\n(NFR-007, NFR-001)
+PORTAL --> PG : SQL, same estate
+PORTAL --> KCSVC : OIDC authorization-code redirect\nintra-network (CON-014)
+PORTAL --> AD : LDAP read only (CON-006)
+CI ..> PORTAL : builds and tests the artifact;\nno production data or credential;\nnever deploys (CON-015)
+
+note bottom of LAN
+  No internet node exists in this topology. The OIDC redirect and the
+  LDAP read are both intra-network calls, so sign-in keeps working
+  with no internet link (CON-014). No cloud node holds Keycloak.
+end note
+note right of PG
+  Backup and restore are Infrastructure's existing practice,
+  confirmed with a verified restore test (CON-020).
+end note
+@enduml
+```
+
+| Node | What runs there | Owned by | Constraint |
+|---|---|---|---|
+| Corporate workstation | Current Chrome or Edge; the clocking page's script keeps a press in localStorage for up to 5 minutes | Cuba Corp employees (STK-004) | NFR-006, AC-005 |
+| Portal application host | The one ASP.NET Core application on .NET 10 | Infrastructure operates, the team deploys the artifact | CON-010, CON-011, CON-012 |
+| Database instance | PostgreSQL 18, major pinned; backup and restore are Infrastructure's existing practice | Infrastructure | CON-013, CON-020 |
+| Keycloak | The existing OIDC provider inside the corporate network | Infrastructure (STK-003) | CON-014 — no installation, provisioning or realm work by this project |
+| Active Directory domain controllers | The six employee fields and AD group membership | Infrastructure (STK-003) | CON-006 — read only, never written |
+| Hosted CI | Build and test of the artifact | Configured SCM provider | CON-015 — no production data or credential, never deploys |
+
+## Implementation View
+
+```plantuml
+@startuml
+title Portal — Implementation view: static source organisation (Inception iteration 1)
+
+skinparam componentStyle rectangle
+
+package "src/" {
+  package "Portal.Web\nRazor Pages — CON-012" {
+    component "Pages/Clocking" as P_CLK
+    component "Pages/News" as P_NEWS
+    component "Pages/Directory" as P_DIR
+    component "Pages/HrClocking" as P_HR
+    component "wwwroot/js/clocking-retry.js\npage-level script (AC-005)" as P_JS
+  }
+  package "Portal.Api\n.NET 10 REST API — CON-011" {
+    component "Clocking" as A_CLK
+    component "News" as A_NEWS
+    component "Directory" as A_DIR
+    component "Reconciliation? no sync (CON-007)" as A_NONE
+  }
+  package "Portal.Domain" {
+    component "Clocking\nNews\nDirectory rules" as DOM
+  }
+  package "Portal.Infrastructure" {
+    component "LdapDirectoryAdapter\n(CON-006, CON-017)" as INF_LDAP
+    component "OidcAuthentication\n(NFR-004)" as INF_OIDC
+    component "NpgsqlPersistence\n(CON-013)" as INF_DB
+    component "AuditWriter\n(NFR-003)" as INF_AUD
+  }
+}
+
+package "tests/" {
+  component "Unit — domain rules" as T_UNIT
+  component "Integration — persistence, LDAP stand-in, OIDC stand-in" as T_INT
+  component "Acceptance — AC-001..AC-005" as T_ACC
+}
+
+P_CLK --> A_CLK
+P_NEWS --> A_NEWS
+P_DIR --> A_DIR
+P_HR --> A_CLK
+P_JS ..> P_CLK : embedded on the page
+A_CLK --> DOM
+A_NEWS --> DOM
+A_DIR --> DOM
+DOM --> INF_DB
+A_DIR --> INF_LDAP
+A_CLK --> INF_OIDC
+INF_DB --> INF_AUD
+T_INT ..> INF_LDAP
+T_INT ..> INF_DB
+T_ACC ..> P_CLK
+
+note bottom of INF_LDAP
+  Configuration placeholders only — issuer, client id, client secret,
+  LDAP host, bind account, base DN (CON-017). Infrastructure writes
+  the real values at deployment.
+end note
+note bottom of T_INT
+  Every adapter is exercised against the team's stand-ins, never the
+  real Keycloak or AD (CON-017). CI builds and tests only; it never
+  deploys and holds no production credential (CON-015).
+end note
+@enduml
+```
+
+The static organisation mirrors the Logical view: one web area, one API area, one domain area, one infrastructure area, and a test area that exercises every adapter against the CON-017 stand-ins. `Reconciliation` is drawn absent on purpose — there is no sync job and no conflict to resolve (CON-007). The build environment the Integrator stands up owns the concrete project file layout; this is its candidate shape.
+
+## Data View
+
+The Data Model optional artifact is not produced — its trigger has not fired; the record families are sketched here and refined in the Design Model.
+
+```plantuml
+@startuml
+title Portal — Data view: the record families the portal owns (Inception iteration 1)
+
+skinparam classAttributeIconSize 0
+
+class "ClockingRecord" as CLK {
+  + ADUserAccountName : string
+  + CalendarDate : date
+  + ClockedAtUtc : timestamptz
+  + Kind : ClockIn | ClockOut
+  + IdempotencyKey : guid <<unique>>
+  + IsCorrected : bool
+}
+
+class "ClockingCorrectionAudit" as CAUD {
+  + ADUserAccountName : string
+  + ChangedBy : string
+  + ChangedAtUtc : timestamptz
+  + PreviousValue : text
+  + Reason : text
+}
+
+class "NewsItem" as NEWS {
+  + Title : string
+  + Body : text
+  + NewsCategory : enum
+  + PublishedAtUtc : timestamptz
+  + IsFeatured : bool <<at most one>>
+  + IsPublished : bool
+}
+
+class "NewsAudit" as NAUD {
+  + Action : Publish | Edit | Unpublish
+  + Author : string
+  + OccurredAtUtc : timestamptz
+}
+
+class "WorkerCategoryLink" as WCL {
+  + ADUserId : string <<key>>
+  + Category : enum | null
+}
+
+class "CategoryChangeAudit" as CCAUD {
+  + ADUserId : string
+  + ChangedBy : string
+  + ChangedAtUtc : timestamptz
+}
+
+CLK "1" --> "0..*" CAUD : corrections of
+NEWS "1" --> "0..*" NAUD : audited by
+WCL "1" --> "0..*" CCAUD : changes of
+
+note right of CLK
+  CON-001: at most one pair per CalendarDate per employee;
+  CON-008: stored in UTC, interpreted in Europe/Madrid.
+  CLOCK-OUT may be absent — the incomplete day still exports (FR-009).
+end note
+note right of NEWS
+  CON-004: unpublish sets IsPublished false; the row stays.
+  CON-003: a partial unique index on IsFeatured = true makes
+  "at most one featured" hold for every write path.
+  CON-021: NewsCategory from the closed list of four.
+end note
+note right of WCL
+  CON-007: exactly two columns — AD user id and category.
+  CON-005: category from the closed list of four or null.
+  No employee row exists: the six AD fields are not stored here.
+end note
+note bottom of CAUD
+  NFR-003: append only, read directly from the database;
+  no in-portal view. This is the only audit family carrying
+  a previous value and a reason.
+end note
+@enduml
+```
+
+| Record family | What it holds | Invariant held in the store |
+|---|---|---|
+| Clocking | One row per clocking event, keyed by employee AD user id and calendar date, with the client timestamp in UTC and idempotency key | Unique idempotency key (AC-005, R008); at most one pair per employee per calendar date (CON-001) |
+| News item | One row per news item with its category, featured flag and published flag; unpublish flips the flag and keeps the row | At most one row with the featured flag set (CON-003) |
+| Worker-category link | Exactly two columns: AD user id and category | One category per AD user id, from the closed list of four or null (CON-005, CON-007) |
+| Audit records | Append-only rows for publish, edit, unpublish, category change, and clocking correction or insertion | Never deleted; the clocking audit row alone carries a previous value and a reason (NFR-003, CON-002) |
+
+There is no employee table. The six non-category fields live only in AD (CON-006) and are read through COMP-010 by AD user id.
+
+## Size and Performance
+
+| Measure | Declared threshold | Load basis | Architectural response |
+|---|---|---|---|
+| Full page load | Under 3 s, measured from the browser's request to the page displayed and usable, including the clocking page script (NFR-001) | 200 employees, 3 offices | Server-rendered pages; one small page-level script; no client-side framework (CON-012) |
+| Clock in/out operation | Under 1 s (NFR-001) | Up to 200 employees clocking near the same hour | One insert plus one audit insert in one transaction; no external call on this path |
+| Directory search | Under 3 s page load; AC-003 requires a colleague found in under 10 s | 200 employees | Criteria pushed into the LDAP filter; category joined by AD user id in one query — no per-row lookup |
+| Monthly CSV export | No threshold declared, and none is set | One calendar month, 200 employees | One month-window read of clockings, plus one name resolution per distinct AD user id; streamed to HR |
+
+No throughput, concurrency or resource-usage threshold is invented. The one cache question is settled by constraint: a server-side cache of directory data would be the local copy CON-006 forbids, so the read is per request.
+
+## Quality
+
+| Quality attribute | Requirement | Architectural tactic |
+|---|---|---|
+| Performance | NFR-001 | Server rendering, one transaction per clocking, filtered LDAP read, batched name resolution in the export |
+| Availability | NFR-002 — Mon–Fri 07:00–19:00, fault tolerance inside the corporate network | Single internal application host and single PostgreSQL instance on the estate Infrastructure already operates; no cluster requirement is invented |
+| Auditability | NFR-003 | Append-only audit rows in the same transaction as the change; no delete path; no in-portal view |
+| Security | NFR-004, NFR-005, NFR-007 | OIDC of the existing Keycloak; authorisation enforced server-side on every request; portal reachable only from the internal network; secrets in configuration and never in code (CON-017) |
+| Reliability | AC-005, CON-001 | Client timestamp, localStorage retry, store-side idempotency; an incomplete day stays a visible row rather than a zero |
+| Usability | NFR-008, NFR-009, CON-019 | The authoritative design is implemented; one button matching the employee's status; English UI with the two actor labels |
+| Maintainability | CON-005, CON-021, CON-011 | Closed value lists as fixed data; components separated by area of change; interfaces between every pair of components |
+| Evolvability | FR-009 (CSV contract) | The export contract is isolated in COMP-004, so a change to the column set reaches one component |
+| Operability | CON-010, CON-020 | One .NET application and one PostgreSQL instance on the existing estate; no new platform kind for Infrastructure |
+
+## Traceability
+
+| Element | Traces From | Link Type | Traces To |
+|---|---|---|---|
+| COMP-001 | UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-010, UC-011 | Realizes | — |
+| COMP-001 | NFR-008, NFR-009, CON-012, CON-019, R006 | Derives | — |
+| COMP-002 | UC-001 | Realizes | — |
+| COMP-002 | AC-005, CON-001, R008 | Derives | — |
+| COMP-003 | UC-010, UC-011 | Realizes | — |
+| COMP-003 | CON-002, NFR-003 | Derives | — |
+| COMP-004 | UC-009 | Realizes | — |
+| COMP-004 | FR-009, CON-008, CON-009 | Derives | — |
+| COMP-005 | UC-002, UC-003, UC-004, UC-005, UC-006 | Realizes | — |
+| COMP-005 | CON-003, CON-004, CON-021 | Derives | — |
+| COMP-006 | UC-007 | Realizes | — |
+| COMP-006 | CON-006, R001 | Derives | — |
+| COMP-007 | UC-008 | Realizes | — |
+| COMP-007 | CON-005, CON-007 | Derives | — |
+| COMP-008 | NFR-004, NFR-005, CON-014 | Derives | — |
+| COMP-009 | NFR-003, CON-002 | Derives | — |
+| COMP-010 | CON-006, CON-017 | Derives | — |
+| COMP-011 | CON-013, CON-007, R009 | Derives | — |
