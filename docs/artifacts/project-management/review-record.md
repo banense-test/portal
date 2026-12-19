@@ -287,6 +287,16 @@ end note
 ### Reviewer lens
 <!-- review: Inception I2 -->
 
+#### Actions riding the open and Info findings (owners and stage)
+
+| Finding | Owner | Action, and when it is due |
+|---|---|---|
+| UCM#F2 (Major, trace-gap) — suspect edge COMP-002 → UC-001; the System Analyst has not reviewed the edge since UC-001 changed this iteration (UCM#F1's A1 correction) | System Analyst | Formal Trace Registration: review the corrected UC-001 and its sequence diagrams against the edge, then clear or re-register COMP-002 → UC-001 in the next SA turn, before phase close. |
+| Vision#F1, UCM#F3, SAD#F4 | System Analyst / Software Architect | Correct the diagram-title dating stamps (drop the iteration stamp; Document Control carries the dating). Due their owners' next turns — after the Major. |
+| RSK#F1 | Project Manager | Re-cite the IARI risk-magnitude scale (no dangling "Development Case §9.10" pointer). Due the PM's next turn — after the Major. |
+| TES#F1, TES#F2 | Test Manager | Refresh the per-iteration surface (Document Control, Test Summary build row, the twelve-component enumeration) at the next Test Manager turn — after the Major. |
+| SAD#F5, RSK#F2 (Info) | Software Architect / Project Manager | Carry both observations into the Elaboration baseline: register the asserted COMP-001|NFR-006 Derives edge at the Architecture Baseline; re-read R011 against the then-current build state before the Architecture Build executes. No Inception rework. |
+
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
 
