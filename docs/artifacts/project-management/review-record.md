@@ -74,6 +74,92 @@ Thirty-three points, thirty-three Pass, zero failing points, zero findings. Full
 
 **LCO exit criteria as assessed by this lens:** scope agreement — Pass; risk identification and answering — Pass; feasibility of approach and initial plan — Pass; plan is process-true under the IARI DEVELOPMENT PROCESS — Pass. Basis in Disposition.
 
+### Review Coordinator lens
+<!-- review: Inception I1 -->
+
+**Milestone:** LCO — Inception iteration 1, round-1 moderation of the recorded inspections. **Lens:** Review Coordinator.
+
+**Lens participation in this review** (as the Work Order states it, authoritative): Technical/Reviewer **EXECUTED**; Business/BusinessReviewer **EXECUTED**; Management/ManagementReviewer **EXECUTED**. A lens that did not execute would be recorded as INACTIVE — did not evaluate this review; none is.
+
+**Inspection coverage in this review** (as the Work Order states it, authoritative):
+
+| Lens | Coverage | Artifacts |
+|---|---|---|
+| Technical/Reviewer | 8 of its 8 artifacts | Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary |
+| Business/BusinessReviewer | Nothing to inspect | — (Business Modeling inactive per Development Case: business-process-led = false) |
+| Management/ManagementReviewer | 3 of its 3 artifacts | Vision, Risk List, Iteration Plan |
+| Review Coordinator (this lens) | 0 of 10 upserts before this block | Reviews the lenses; records no inspection, records no finding |
+
+**The review process this project runs** — review types and their triggering activities, the framework this milestone instantiated. The Project Approval Review (scope feasibility against Vision and Risk List) and the Project Planning Review (Development Case tailoring and Iteration Plan feasibility) are held inside the LCO milestone review — never as separate events, never as work items another role holds. The diagram is the calendar and the process specification; prose carries only what it cannot.
+
+```plantuml
+@startuml
+title Portal — review process framework and calendar: the LCO milestone review at the I-1 iteration boundary (unanchored)
+
+start
+:Iteration I-1 artifacts complete and inspected —
+entry criterion: artifacts in target state,
+lenses assigned and briefed, checklists distributed;
+:LCO milestone review opens at the iteration boundary
+(Project Approval and Project Planning reviews held
+inside the milestone — never as separate events);
+partition "Lens sequence, in Review Record order" {
+  :Reviewer — technical lens
+  inspects 8 of 8 artifacts its Work Order names;
+  :Business Reviewer — EXECUTED
+  nothing to inspect (Business Modeling inactive
+  per Development Case: business-process-led = false);
+  :Management Reviewer
+  inspects 3 of 3: Vision, Risk List, Iteration Plan;
+}
+:Finding ledger consolidated from every artifact
+before moderation (one read per artifact);
+#PaleGreen:Review Coordinator moderation — round 1 of 3:
+each recorded verdict read against its artifact
+and against the artifacts that declare its elements;
+if (a verdict does not hold against its artifact?) then (yes)
+  :concern raised to the lens that inspected it,
+  quoting the artifact verbatim — the lens answers,
+  called at most twice;
+else (no)
+endif
+if (round raised no unanswered concern?) then (yes)
+  :Management Reviewer asks STK-001 once at Gate A —
+  confirm the LCO and sanction advancing (human gate
+  risk R004, days of queue time, never a forecast);
+  if (sanction given?) then (yes)
+    :requiresIteration = false recorded;
+  else (no)
+    :another Inception iteration —
+    declared scope never cut;
+    stop
+  endif
+else (no)
+  :round 2: the lenses answer,
+  moderation repeats;
+  stop
+endif
+:LCO closes — Elaboration opens;
+:calendar continues — one milestone review per phase exit,
+driven by iteration closes: LCA at the E-2 boundary,
+IOC at the C-3 boundary, PR at the T-1 boundary;
+stop
+@enduml
+```
+
+**Review criteria applied:** each lens answered its artifact's inspection checklist point by point (the lists as `get_inspection_checklist` returns them — no lens writes its own); the finding ledger was consolidated from the artifacts themselves before moderation, a finding open unless it carries a resolution; this round verified every recorded verdict against the artifact text and the trace tree. **Effectiveness metrics of this review event — its first of the project, current metrics only; no prior review event exists to trend against:**
+
+| Metric | Value | Basis |
+|---|---|---|
+| Review coverage (registered artifacts formally inspected) | 9 of 9 registered project artifacts = 100 % | 8 inspected by the Reviewer, 3 by the Management Reviewer, 3 inspected by both, 1 (Test Evaluation Summary) by the Reviewer alone; the Review Record itself is the review's output |
+| Findings raised | 4 (2 Major, 2 Minor, 0 Critical) | the consolidated [FINDINGS] line of this round |
+| Open at round-1 close | 4 — `Software Architecture Document#F1` (Major), `Software Architecture Document#F2` (Major), `Development Case#F1` (Minor), `Use-Case Model#F1` (Minor) | `read_artifact_findings`, resolutions null |
+| Concerns raised on lens inspections (round 1) | 0 | every verdict read held; the two consolidation notes in Findings are narrative corrections, not verdict defeats |
+| Defect density | 2 Major per Major-bearing SAD (2/15 points failed); 4 findings across 9 artifacts | inspections + artifact reads |
+| Trend data | none — first review event | trend analysis begins with the second review |
+
+**Review schedule alignment:** the LCO milestone review ran at the I-1 iteration boundary with the Iteration Plan's work item 15; Gate A (work item 16, bounded by R004) is the sanction question the Management Reviewer holds until this review is satisfactory. The forward calendar follows the iteration cadence on the recorded roadmap: LCA review at the Elaboration E-2 boundary, IOC review at the Construction C-3 boundary, PR review at the Transition T-1 boundary — each opens when the phase's iteration closes, never on a fixed date.
+
 ## Findings
 ### Reviewer lens
 <!-- review: Inception I1 -->
