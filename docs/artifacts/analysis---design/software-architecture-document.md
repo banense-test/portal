@@ -557,12 +557,11 @@ end note
 - **No server-side cache of employee data.** A cache of the six AD fields would be the local copy CON-006 forbids; the directory read is per request.
 - **Reachability is a process-level property too.** The process listens on the internal estate only, behind COMP-012's publication boundary; there is no other serving surface (NFR-007).
 ## Deployment View
-
 The Deployment Model optional artifact is not produced — its trigger has not fired; the deployment topology is this section.
 
 ```plantuml
 @startuml
-title Portal — candidate deployment topology (Deployment view, Inception iteration 1)
+title Portal — candidate deployment topology (Deployment view)
 
 node "Corporate workstation\n«device» — 3 offices" as WS {
   artifact "Chrome or Edge\ncurrent versions (NFR-006)" as BROWSER
@@ -571,7 +570,9 @@ node "Corporate workstation\n«device» — 3 offices" as WS {
 node "Internal corporate network — reachable only from inside (NFR-007)" as LAN {
   node "Windows Server estate\nexisting, operated by Infrastructure (CON-010)" as ESTATE {
     node "Portal application host" as APPHOST {
-      artifact "Portal\nASP.NET Core on .NET 10\nRazor Pages + REST API (CON-011, CON-012)" as PORTAL
+      artifact "COMP-012\nPortal Host and Publication Boundary\nHTTPS endpoint bound to the internal network\n(NFR-007)" as BOUNDARY {
+        artifact "Portal\nASP.NET Core on .NET 10\nRazor Pages + REST API (CON-011, CON-012)" as PORTAL
+      }
     }
     node "Database instance" as DBHOST {
       artifact "PostgreSQL 18\nmajor pinned, patch floats (CON-013)" as PG
@@ -585,7 +586,8 @@ node "Internal corporate network — reachable only from inside (NFR-007)" as LA
 
 node "Hosted CI — SCM provider (CON-015)" as CI
 
-BROWSER --> PORTAL : HTTPS, internal network only\n(NFR-007, NFR-001)
+BROWSER --> BOUNDARY : HTTPS, internal network only\n(NFR-007, NFR-001)
+BOUNDARY --> PORTAL
 PORTAL --> PG : SQL, same estate
 PORTAL --> KCSVC : OIDC authorization-code redirect\nintra-network (CON-014)
 PORTAL --> AD : LDAP read only (CON-006)
@@ -595,6 +597,11 @@ note bottom of LAN
   No internet node exists in this topology. The OIDC redirect and the
   LDAP read are both intra-network calls, so sign-in keeps working
   with no internet link (CON-014). No cloud node holds Keycloak.
+end note
+note right of BOUNDARY
+  COMP-012 is the only publication surface of the portal (NFR-007):
+  the one endpoint published on the internal estate, with no external
+  endpoint and no second serving surface.
 end note
 note right of PG
   Backup and restore are Infrastructure's existing practice,
@@ -606,12 +613,13 @@ end note
 | Node | What runs there | Owned by | Constraint |
 |---|---|---|---|
 | Corporate workstation | Current Chrome or Edge; the clocking page's script keeps a press in localStorage for up to 5 minutes | Cuba Corp employees (STK-004) | NFR-006, AC-005 |
-| Portal application host | The one ASP.NET Core application on .NET 10 | Infrastructure operates, the team deploys the artifact | CON-010, CON-011, CON-012 |
+| Portal application host | COMP-012 publishes the one ASP.NET Core application on .NET 10 over an HTTPS endpoint bound to the internal network | Infrastructure operates, the team deploys the artifact | CON-010, CON-011, CON-012, NFR-007 |
 | Database instance | PostgreSQL 18, major pinned; backup and restore are Infrastructure's existing practice | Infrastructure | CON-013, CON-020 |
 | Keycloak | The existing OIDC provider inside the corporate network | Infrastructure (STK-003) | CON-014 — no installation, provisioning or realm work by this project |
 | Active Directory domain controllers | The six employee fields and AD group membership | Infrastructure (STK-003) | CON-006 — read only, never written |
 | Hosted CI | Build and test of the artifact | Configured SCM provider | CON-015 — no production data or credential, never deploys |
 
+NFR-007 is realized here at topology level and carried at component level by COMP-012: the portal has exactly one publication surface, bound to the internal corporate network, with no external endpoint and no internet node in the topology. No other node or path reaches the portal.
 ## Implementation View
 
 ```plantuml
