@@ -265,7 +265,7 @@ endlegend
 
 ### Next Iteration Plan
 
-Elaboration iteration 1 — built now because its dependencies are resolved by this iteration's baseline, and no further. Its fine plan carries work items only; no work item carries a size, because no phase has closed and there is no measured actual to build a forecast from.
+Elaboration iteration 1 — built now because its dependencies are resolved by this baseline, and no further. Its fine plan carries work items only; no work item carries a size, because no phase has closed and no phase-level measured actual exists to forecast from.
 
 | # | Work item (process stage) | Owner role | Discipline / intensity | Produces |
 |---|---|---|---|---|
@@ -282,15 +282,17 @@ Elaboration iteration 1 — built now because its dependencies are resolved by t
 | 11 | Executable Architecture | Implementer | Implementation — Medium | Implementation Model (in the SCM) |
 | 12 | Code Review (evolutionary architectural mechanism) | Code Reviewer | Implementation — Medium | Review Record |
 | 13 | PoC Winner Selection · Architecture Baseline Gate | Software Architect | Implementation — Medium | Software Architecture Document — the baseline gate on the architecture build |
-| 14 | Architecture Build | Integrator | Implementation — Medium | Implementation Model (in the SCM) |
+| 14 | Architecture Build | Integrator | Implementation — Medium | Implementation Model (in the SCM) — the project build re-established at the head of `main` before any component build rests on it (R011) |
 | 15 | Elaboration Planning | Project Manager | Project Management — Medium | Iteration Plan, Risk List |
-| 16 | Test Plan | Test Manager | Test — Medium | — (Test Plan OPTIONAL, trigger not fired; Test Evaluation Summary once there is something to record) |
+| 16 | Test Plan | Test Manager | Test — Medium | Test Evaluation Summary evolved from the Inception mission — its Test Summary section recording the first executed results |
 | 17 | Test Cases | Test Designer | Test — Medium | Test Case — the AC-005 retry and duplicate-rejection path is a mandatory test case |
 | 18 | Architecture Test Execution | Tester | Test — Medium | Test Case |
 | 19 | Test Ideas & Coverage Analysis | Test Analyst | Test — Medium | Test Case |
 | 20 | Deployment Topology | Deployment Manager | Deployment — Low | No standalone Deployment Model: the Deployment Model OPTIONAL trigger did not fire — topology is a section of the Software Architecture Document |
 | 21 | Baseline Identification Scheme | Configuration Manager | Configuration & Change Management — Medium | `docs/BRANCHING_STRATEGY.md` |
 | 22 | Change Control | Change Control Manager | Configuration & Change Management — Medium | Change Request ledger, once a change request exists |
+
+**Two adjustments carried in from the Inception iteration 1 assessment.** (a) Work item 14 re-runs the project build at the head of `main` before any component or architecture build rests on it — R011's avoid stage, unchanged in substance. (b) Work item 16 evolves the Test Evaluation Summary from the Inception mission rather than creating it, its mission and testability basis preserved and its Test Summary section recording the first executed results.
 
 **The one question Elaboration 1 must answer.** Whether the architecture baselined on UC-001, UC-007 and UC-009 holds the three things the register is scored against: the clocking page's page-level script inside Razor Pages without an SPA (R006, AC-005, NFR-001), the read-only LDAP read with empty AD attributes (R001, CON-006), and the CSV export contract (FR-009, CON-009). Its exit criteria are written when it becomes the current plan — this plan is not fine-grained beyond one iteration.
 
@@ -352,7 +354,7 @@ stop
 
 legend right
   No step above forecasts a token spend: no phase has closed yet,
-  so no measured actual exists to forecast from.
+  so no phase-level measured actual exists to forecast from.
   The Architecture Baseline stage resolves the recorded version
   policy (.NET 10, PostgreSQL 18 major pinned) against the registry (R009).
   The Architectural Proof-of-Concept, the Deployment Model and the
