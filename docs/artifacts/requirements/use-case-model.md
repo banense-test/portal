@@ -1,9 +1,7 @@
 ## Document Control
-
 - Phase: Inception
-- Status: Draft — Inception iteration 1
+- Status: Draft — Inception iteration 2
 - Milestone Target: Lifecycle Objectives (LCO)
-
 ## Use-Case Diagram
 
 ```plantuml
