@@ -490,24 +490,6 @@ Two layers kept apart: **(a)** every acceptance criterion the stakeholder declar
 
 No acceptance criterion is verified by test in Inception, in either iteration: the Implementation discipline runs here for the build state at the head of `main` only.
 
-### (b) Inception iteration 1 exit criteria
-
-| # | Exit criterion | Met by | Objective |
-|---|---|---|---|
-| EC-1 | Eleven use cases are baselined and each traces 1:1 to a declared requirement FR-001..FR-011 | Use-Case Model | O1 |
-| EC-2 | Every cross-cutting mechanism the use cases depend on is stated once, outside the use-case boundary | Supplementary Specification SS-01..SS-11 | O2 |
-| EC-3 | Every risk in the register carries probability, impact, the magnitude band of its exposure, a strategy, and a mitigation and contingency where accepted | Risk List R001..R010 | O3 |
-| EC-4 | No High or Significant risk is recorded as accepted without the stakeholder's grant; each such risk names the class of the recorded pre-granted acceptance policy it falls in, or is left open for the round's question | Risk List — Risk Classification, Risk Register | O3 |
-| EC-5 | The coarse roadmap carries the milestone sequence, the iteration boundaries and the agent role profile; the current and next iteration plans are fine-grained and carry no size in a unit this system does not measure | this plan — Plan and Milestones, Resources | O4 |
-| EC-6 | No spend figure appears before a phase has closed; the two currencies are reported apart and never summed; no calendar date is projected | this plan; Risk List R004, R007 | O4 |
-| EC-7 | The candidate architecture is named inside the recorded version policy | Software Architecture Document | O5 |
-| EC-8 | The build environment runs and produces the executable build; the CI holds no credential and never deploys | Implementation Model in the SCM; `.github/workflows/` | O6 |
-| EC-9 | The process, contribution, deployment and branching rules are recorded | Development Case, `docs/CONTRIBUTING.md`, `docs/DEPLOYMENT_STRATEGY.md`, `docs/BRANCHING_STRATEGY.md` | O7 |
-| EC-10 | The Iteration Assessment records objectives met or missed against EC-1..EC-9 before the milestone review reads it | Iteration Assessment | O8 |
-| EC-11 | Every OPTIONAL artifact whose trigger did not fire is omitted, and none is produced | Development Case — optional artifact triggers | O7 |
-
-**LCO readiness.** The milestone is not this iteration's to declare. Its exit question is answered by the LCO milestone review (Reviewer → Business Reviewer → Management Reviewer → Review Coordinator) and then by the stakeholder's confirmation at Gate A. Until that answer arrives the phase is open.
-
 ### (b) Inception iteration 2 exit criteria
 
 | # | Exit criterion | Met by | Objective |
