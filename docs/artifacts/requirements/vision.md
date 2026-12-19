@@ -34,7 +34,6 @@ Cuba Corp operates clocking, internal communication and the corporate phone list
 | STK-004 Cuba Corp Employees — 200 people, 3 offices | Medium influence; end users | Clock in/out and own current-month history (FR-001), read news and filter by category (FR-002), find a colleague's phone and email in under 10 seconds (FR-007, AC-003), with no training required (AC-004) |
 
 ## Product Overview
-
 **What the portal is.** One internal site with three surfaces behind a single corporate sign-in:
 
 - **Clocking** — an employee sees the one button that matches their current status, presses it, and the time is recorded and confirmed (FR-001). A clocking made while the corporate network is down for up to 5 minutes is not lost (AC-005).
@@ -46,7 +45,7 @@ Cuba Corp operates clocking, internal communication and the corporate phone list
 
 ```plantuml
 @startuml
-title Portal — system boundary, actors and use cases (Inception iteration 1)
+title Portal — system boundary, actors and use cases
 
 left to right direction
 skinparam packageStyle rectangle
@@ -113,7 +112,6 @@ end note
 - Any offline mode beyond the clocking retry — no PWA, no service worker, no installable app, no client cache of the directory or the news.
 - Any permission model beyond the two AD-group levels — no role matrix, no permission screen, no rule reading the worker category to decide access.
 - Any rule that features a news item by itself (no most-recent, no most-read, no expiry — HR flags it and HR unflags it).
-
 ## Features
 
 Every feature below delivers value to a named actor and traces to a declared requirement. Scope is a ceiling: a capability not listed here needs a Change Request.
