@@ -347,16 +347,28 @@ One line per exit criterion the Iteration Plan carried for this iteration (EC-12
 **EC-8's variance was closed by observation, not waived — and the observation has changed.** The cancelled run at the head was recorded as partial rather than met and registered as R011; the SCM then observed run 50516901981 green at the head of `main` and R011 was re-scored on it. At this iteration's close the head carries commit 33b0ec20 and its run 50524126436 is cancelled — R011 is re-scored upward on that observation (Risk List) and the avoid stage is unchanged.
 
 ## Test Results
-**No test has been executed, and none was planned for this iteration.** Nothing in the declared scope is implemented in Inception, so no Test Case exists to run: the Implementation discipline runs here for Build Environment Setup only. The Test Evaluation Summary states this explicitly and claims no result for behaviour that does not exist.
+No test has been executed, in this iteration or in Inception at all, and none was planned for it. Nothing in the declared scope is implemented in Inception, so no Test Case exists to run. The Test Evaluation Summary stands as baselined and claims no result for behaviour that does not exist.
+
+| Signal | Observation | What it says |
+|---|---|---|
+| Build of `.github/workflows/ci.yml`, declared from run 50516901981 at 0c1a5bab on `main` | success | The build environment stands up and produces the executable build. Nothing about behaviour |
+| Build of `.github/workflows/ci.yml`, run 50524126436 at 33b0ec20 at the head of `main` | cancelled | The head of the branch carries no successful run: R011 is re-scored to Significant (variance C) and its avoid stage — the Integrator's Architecture Build in Elaboration E-1 — stands |
+| SCM issue tracker, all states | no issue recorded | No defect and no change request has been raised |
+| Test Evaluation Summary — Test Summary | evidence state of every declared item at *planned* | Every item has an evidence source assigned; none executed |
+
+**What this iteration established about testability.** Nothing new: the Testability assessment of the Test Evaluation Summary stands unchanged. The one thing that changed is the build state the Elaboration architecture tests would run on — and that is R011, not a test result.
+
+### Inception iteration 1 — test results as recorded
 
 | Signal | Observation | What it says |
 |---|---|---|
 | Build of `.github/workflows/ci.yml`, run 50516470407 at 7737fb2f on `main` | success | The build environment stands up and produces the executable build. Nothing about behaviour — no use case is exercised by it |
-| Build of `.github/workflows/ci.yml`, run 50516901981 at `0c1a5bab` at the head of `main` | success | The premise registered as R011 at this assessment — no run observed at the head — is superseded; R011 is re-scored on this observation in the Risk List |
+| Build of `.github/workflows/ci.yml`, run 50516901981 at `0c1a5bab` at the head of `main` | success | The premise registered as R011 at that assessment — no run observed at the head — was superseded; R011 was re-scored on that observation |
 | SCM issue tracker, all states | no issue recorded | No defect and no change request has been raised |
 | Test Evaluation Summary — Test Summary | evidence state of every declared item at *planned* | Every item has an evidence source assigned; none executed |
 
-**What this iteration did establish about testability.** Every declared requirement, acceptance criterion and constraint has an assigned evidence source (Test Evaluation Summary — Testability): the portal's own behaviour closes on Test Cases against the CON-017 stand-ins and the hosted CI; NFR-001's two thresholds, NFR-002, NFR-007 and AC-001..AC-005 close only on human measurement on the corporate network and are bound to Transition T-1 (R010); the operational constraints close by inspection of the record. No declared item was found untestable for a reason the team could fix.
+**What iteration 1 did establish about testability.** Every declared requirement, acceptance criterion and constraint has an assigned evidence source (Test Evaluation Summary — Testability): the portal's own behaviour closes on Test Cases against the CON-017 stand-ins and the hosted CI; NFR-001's two thresholds, NFR-002, NFR-007 and AC-001..AC-005 close only on human measurement on the corporate network and are bound to Transition T-1 (R010); the operational constraints close by inspection of the record. No declared item was found untestable for a reason the team could fix.
+
 ## External Changes
 **No change request was raised this iteration.** The Change Request ledger was not opened — no change request exists, and the Change Control Manager's work item is recorded as such rather than as an omission.
 
