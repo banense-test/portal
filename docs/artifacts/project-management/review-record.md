@@ -680,22 +680,28 @@ end note
 **My next act on this milestone:** after the Review Coordinator moderates this review satisfactory, ask STK-001 the Gate A question once — confirm what the LCO milestone reviews, and sanction advancing into Elaboration — with the leaning (Conditional Go) and every open finding inside the question; no pre-filled sanction, and no ask was made this turn.
 
 ### Review Coordinator lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-**Concerns raised by this lens this round (round 1):** none — every recorded verdict of every executed lens was read against its artifact, its checklist and the trace tree, and each held: the three Fail verdicts match the artifact text exactly, the checked Pass and NotApplicable sets match their instruments, and the two lenses' equal treatment of the plan's pre-R011 register line is consistent with the Iteration Assessment's variance A. An inspection that holds raises no concern; a round that raises none leaves the review satisfactory.
+#### Resolutions and Actions — LCO milestone review, iteration 2 (moderation round 1)
 
-**Earlier-round concerns and their answers:** none exist — this milestone has had no earlier moderation round; all `concerns` arrays in the recorded inspections are empty.
+**Concerns raised by this moderation this round: none.** Every recorded verdict of every executed lens was read against its artifact, its inspection checklist and the trace tree, and each held: every Fail verdict matches its artifact text verbatim (the Vision and Use-Case Model dating stamps, the SAD's three dated titles, the TES's stale iteration-1 surface and eleven-component enumeration, the Risk List's dangling §9.10 citation), every Pass verdict checked held, and the trace-tree basis of the Rejected SAD#F3 is real in the tree. An inspection that holds raises no concern; a round that raises none leaves the review satisfactory.
 
-**Open-findings follow-up carried into this record** (owner · deadline · what closes it):
+**Earlier-round concerns and their answers: none exist.** All `concerns` arrays in the recorded inspections are empty; this is round 1 of this milestone's moderation.
 
-| Finding | Owner | Deadline | Closed by |
+**The follow-up of this review — every open record, its owner, its deadline and what closes it.**
+
+| Finding | Owner | Deadline | What closes it |
 |---|---|---|---|
-| Software Architecture Document#F1 (Major) | Software Architect | Before any role consumes the SAD again | the Reviewer lens, via `resolve_artifact_finding`, in the cycle where the defect is addressed; the Design Model must not be realized from the false sequence until F1 is closed |
-| Software Architecture Document#F2 (Major) | Software Architect | Before any role consumes the SAD again | same — register the two Derives edges the document already asserts in the SAD Traceability table |
-| Development Case#F1 (Minor) | Process Engineer | Next Process Engineer turn (after Major) | same; holds no milestone but the one that closes its cycle |
-| Use-Case Model#F1 (Minor) | System Analyst | Next System Analyst turn (after Major) | same |
+| **Use-Case Model#F2 (Major, trace-gap)** — suspect edge COMP-002 → UC-001 | System Analyst | Before the phase closes, in the System Analyst's next turn | Formal Trace Registration: the System Analyst reviews the corrected UC-001 and its diagrams against the registered edge, then clears or re-registers COMP-002 → UC-001. Until it stands verified, the Use-Case Model is not consumed by any downstream role; with it cleared and re-verified, the LCO recommendation's single condition falls. |
+| Vision#F1 (both lenses' copies) | System Analyst | The System Analyst's next turn, after the Major | Retitle the Product Overview diagram — drop the iteration stamp; Document Control carries the dating. One edit re-titles the diagram and closes both lenses' records. |
+| Use-Case Model#F3 | System Analyst | The System Analyst's next turn, after the Major | Retitle the Use-Case Diagram — drop the iteration stamp. |
+| Software Architecture Document#F4 | Software Architect | The Software Architect's next turn, after the Major | Drop the "(Inception iteration 1)" stamp from the UC-007 sequence, UC-009 sequence and Data view titles. |
+| Risk List#F1 (both lenses' copies) | Project Manager | The Project Manager's next turn, after the Major | Replace the "Development Case §9.10" pointer with the IARI baseline's risk-magnitude scales as the cited authority. One edit closes both lenses' records. |
+| Test Evaluation Summary#F1, #F2 | Test Manager | The Test Manager's next turn, after the Major | Refresh the Document Control, the Test Summary build row from the SCM, and the Test Scope enumeration — "the twelve components COMP-001..COMP-012". |
+| Risk List#F2 (Info) | Project Manager | Elaboration planning | At Elaboration planning, re-read R011 against the then-current build state before the Architecture Build executes. No Inception rework. |
+| SAD#F5 (Info) | Software Architect | Elaboration Architecture Baseline | At the Architecture Baseline, register the asserted COMP-001 | NFR-006 | Derives edge with its matching Quality-table row. No Inception rework. |
 
-No action is assigned by this lens — remediation ownership is the recording lens's statement, copied here untouched. No Critical exists, so this record confirms none as escalated and asks the stakeholder nothing.
+**Closure mechanics.** Closure is the recording lens's act (`resolve_artifact_finding`), in the cycle where the defect is addressed — the Reviewer lens closes the records it recorded. The milestone-gate invariant stands as recorded: the system records `requiresIteration=false` only once every open record's closure is registered, and an open Major holds the gate. What is never permitted to answer a gate: cutting or deferring declared scope (CON-016).
 
 ## Disposition
 ### Reviewer lens
