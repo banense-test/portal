@@ -367,10 +367,9 @@ endlegend
 ```
 
 ## Resources
-
 The agent role profile of the project: which role works in the iterations of which phase, and which role does not work at all. The IARI DEVELOPMENT PROCESS is the plan the engine runs, tailored by this project's Development Case.
 
-| Role | I-1 Inception | E-1, E-2 Elaboration | C-1 to C-3 Construction | T-1 Transition |
+| Role | I-1, I-2 Inception | E-1, E-2 Elaboration | C-1 to C-3 Construction | T-1 Transition |
 |---|---|---|---|---|
 | Process Engineer | at work — Environment, High | at work — Environment, Medium | at work — Environment, Low | at work — Environment, Low |
 | System Analyst | at work — Requirements, Critical | at work — Requirements, High | at work — Requirements, Medium | at work — Requirements, Low |
@@ -396,9 +395,11 @@ The agent role profile of the project: which role works in the iterations of whi
 | Project Manager | at work — Project Management, High | at work — Project Management, Medium | at work — Project Management, High | at work — Project Management, Medium |
 | Reviewer, Business Reviewer, Management Reviewer, Review Coordinator | milestone review — LCO | milestone review — LCA | milestone review — IOC | milestone review — PR |
 
-**Human gates — the only human-facing stretches.** The four milestone confirmation gates (A to D above) are the only places a human is awaited. Each is asked once, by the Management Reviewer, and is quoted in days of queue time — never as agent work, never added to it, and never forecast. Each is bounded by R004.
+**No role is added to recover the withheld sanction.** Inception I-2 runs the same role profile as I-1 — the roles the process runs in an Inception iteration, corrected where a finding names them. Twenty roles executing at once multiply spend and coordination overhead without shortening the stretch that holds the iteration open.
 
-**Parallelism.** The plan adds no agent role to recover a slipped iteration: twenty roles executing at once multiply spend and coordination overhead without shortening the stretch that holds the iteration open. Where a phase does not close, the remedy is another iteration.
+**Human gates — the only human-facing stretches.** The four milestone confirmation gates (A to D above) are the only places a human is awaited. Each is asked once, by the Management Reviewer, and is quoted in days of queue time — never as agent work, never added to it, and never forecast. Each is bounded by R004. The LCO gate was asked once at the end of I-1 and its sanction was withheld; the question is asked again at the end of I-2, once.
+
+**Parallelism.** The plan adds no agent role to recover a slipped iteration. Where a phase does not close, the remedy is another iteration.
 
 ```plantuml
 @startuml
@@ -406,7 +407,7 @@ title Portal — agent role profile across the phase roadmap
 
 start
 
-:Inception I-1;
+:Inception — I-1 and I-2;
 note right
   at work: Process Engineer, System Analyst, Project Manager,
   Software Architect, Integrator, Test Manager, Deployment Manager,
@@ -415,20 +416,20 @@ note right
   Management Reviewer, Review Coordinator
 end note
 
-:Elaboration E-1 and E-2;
+:Elaboration — E-1 and E-2;
 note right
   joined by: Requirements Specifier, User Interface Designer,
   Designer, Database Designer, Implementer, Code Reviewer,
   Test Designer, Tester, Test Analyst
 end note
 
-:Construction C-1 to C-3;
+:Construction — C-1 to C-3;
 note right
   joined by: Technical Writer (User Documentation);
   Test Manager writes the Test Evaluation Summary
 end note
 
-:Transition T-1;
+:Transition — T-1;
 note right
   Deployment Manager — Production Deployment;
   Technical Writer — User Documentation Finalization;
@@ -445,7 +446,6 @@ end note
 stop
 @enduml
 ```
-
 ## Use Cases and Scenarios Addressed
 
 The scope of an iteration is a selected set of use cases, by identifier. Inception 1 addresses the whole declared baseline as a baseline: eleven use cases traced 1:1 to FR-001..FR-011, three of them specified far enough to drive the candidate architecture and the risks scored against them.
