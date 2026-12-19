@@ -5,7 +5,6 @@
 - Milestone Target: Lifecycle Objectives (LCO)
 
 ## Test Scope
-
 ### Evaluation Mission — Inception iteration 1
 
 **Purpose.** Establish, before any behaviour exists, the basis on which the project will be judged ready: what the test effort exists to prove, what evidence closes each declared item, and what the test effort cannot close on its own.
@@ -136,7 +135,7 @@ stop
 - **Roles.** Test Manager (this Evaluation Mission, the verdict per iteration), Test Designer (TC-NNN, each with a `Tests` link), Tester (execution on the hosted CI and against the stand-ins), Test Analyst (coverage against the use-case boundary). The Development Case's intensity matrix sets their level per phase — Low here, Medium in Elaboration, Critical in Construction, High in Transition.
 - **Environments.** The project build on the hosted CI (`.github/workflows/ci.yml`, CON-015, which never deploys and holds no production credential), the CON-017 stand-in OIDC issuer, and the CON-017 stand-in directory including entries whose job title and extension are empty. No environment is planned for the real Keycloak or AD: that validation is Infrastructure's.
 - **Monitoring.** The CI run of the project build is the quality signal of the build; the SCM issue tracker is the only defect record. Both are read per iteration, not summarised from memory.
-- **Size.** No test effort is estimated in hours, days or person-weeks — this project measures tokens and elapsed time, and no phase has closed so no measured actual exists. The first measured spend is recorded at the Inception close and forecance is built from it thereafter (CON-016).
+- **Size.** No test effort is estimated in hours, days or person-weeks — this project measures tokens and elapsed time, and no phase has closed so no measured actual exists. The first measured spend is recorded at the Inception close, and every later forecast is built from that measurement (CON-016).
 
 ### Testing Risks
 
