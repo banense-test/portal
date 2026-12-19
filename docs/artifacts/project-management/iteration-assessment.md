@@ -284,7 +284,6 @@ Fourteen of the sixteen planned work items had run when this assessment was writ
 **What the surface says.** Ten artifacts and 284,020 characters against the 8 artifacts and 195,747 characters of iteration 1: this iteration added no artifact and no scope — it corrected four artifacts and registered one observation. The rise is the content the corrections and the re-scoring carried, not a growth of the declared boundary (R007 is the risk this measures).
 
 ## Use Cases and Scenarios Implemented
-
 No functional behaviour is implemented in Inception; the Implementation discipline runs here for Build Environment Setup only. What the iteration delivers is the use-case baseline, three use cases carried far enough to drive the candidate architecture and the risks scored against them, and the scenarios named there — none implemented, none executed.
 
 | UC | Traces to | Volatility | This iteration | Scenarios carried as specified or outlined |
@@ -295,6 +294,19 @@ No functional behaviour is implemented in Inception; the Implementation discipli
 | UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011 | FR-002..FR-006, FR-008, FR-010, FR-011 | Low / Medium | Outlined — detailed in Elaboration E-1 | — |
 
 Bound to later iterations, not to this one: AC-001, AC-002, AC-003 to Construction C-1 / C-2 and verified in Transition T-1; AC-004 to Transition T-1; AC-005 partly stated here as SS-08 and specified in UC-001, executed from Elaboration E-1 (Iteration Plan, Evaluation Criteria).
+
+### Inception iteration 2 — use cases and scenarios
+
+No functional behaviour is implemented in Inception, in either iteration. This iteration added no use case and dropped none: it corrected the diagram and the sequence of UC-001 that the two findings named.
+
+| UC | Traces to | Volatility | This iteration | What was corrected |
+|---|---|---|---|---|
+| UC-001 | FR-001 | High | Specified — diagram and sequence corrected | Main flow; A1 completed pair today now shown in the activity diagram (Use-Case Model#F1); A2 network down at press time (AC-005); A3 clock-out never made (CON-001, CON-002). Candidate sequence carries no audit append on the ordinary press (Software Architecture Document#F1) |
+| UC-007 | FR-007 | High | Specified — unchanged | Main flow; A1 empty AD job title or extension (R001); A2 LDAP unreachable; A3 no category / category filter |
+| UC-009 | FR-009 | High | Specified — unchanged | Main flow; A1 clock-in without clock-out; A2 day with no clocking; A3 no worker category; A4 corrected or inserted clocking |
+| UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011 | FR-002..FR-006, FR-008, FR-010, FR-011 | Low / Medium | Outlined — detailed in Elaboration E-1 | — |
+
+Bound to later iterations, not to this one: AC-001, AC-002, AC-003 to Construction C-1 / C-2 and verified in Transition T-1; AC-004 to Transition T-1; AC-005 partly stated as SS-08 and specified in UC-001, its retry and duplicate-rejection path executed from Elaboration E-1 (Iteration Plan, Evaluation Criteria).
 
 ## Results Relative to Evaluation Criteria
 One line per exit criterion the Iteration Plan carried. A criterion is judged on its own evidence; no finding is open on any artifact at this assessment to be cited beside any line.
