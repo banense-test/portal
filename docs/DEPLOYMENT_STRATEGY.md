@@ -56,8 +56,10 @@ human validation by Infrastructure with HR (CON-017), not a second environment t
 
 ## 3. Initial Deployment Topology
 
-The topology is the Deployment View of the Software Architecture Document, restated here as the
-nodes, artifacts and paths the deployment is executed against. COMP-012 is the one publication
+The production side of the topology below is the Deployment View of the Software Architecture
+Document, restated as the nodes, artifacts and paths the deployment is executed against. The
+development side is the team's toolchain — the hosted CI and the CON-017 stand-ins — and is not a
+deployment target: no node of it exists on the production estate. COMP-012 is the one publication
 surface of the portal; COMP-011 is the one data store.
 
 ```plantuml
