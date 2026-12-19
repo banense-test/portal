@@ -177,6 +177,21 @@ Inspected: all 8 artifacts the Work Order names. Prior findings of this lens rec
 |---|---|---|---|---|
 | UCM#F2 | Use-Case Model | trace-gap | Major | Open — the System Analyst clears or re-registers the COMP-002 to UC-001 Realizes edge before phase close: UC-001 changed this iteration and the edge stands SUSPECT in the trace tree (Milestone Fact). |
 
+#### Minor and Info findings, iteration 2 (Reviewer lens, index into the ledgers)
+
+| Key | Artifact | Criterion | Minor/Info summary | Where it is indexed |
+|---|---|---|---|---|
+| VIS#F1 | Vision | contained-defect | Product Overview use-case diagram self-dates "(Inception iteration 1)" on an iteration-2 document — correct the title. | Vision ledger, Vision#F1 (Minor, contained-defect) |
+| UCM#F3 | Use-Case Model | contained-defect | Use-Case Diagram title self-dates "(Inception iteration 1)" while the artifact was corrected this iteration — correct the title. | UCM ledger, UCM#F3 (Minor, contained-defect) |
+| SAD#F4 | Software Architecture Document | contained-defect | Three diagram titles self-date "(Inception iteration 1)" (UC-007 seq, UC-009 seq, Data view) on a document corrected this iteration — correct the titles. | SAD ledger, SAD#F4 (Minor, contained-defect) |
+| RSK#F1 | Risk List | contained-defect | The scoring-scale citation names "Development Case §9.10", a section that does not exist — cite the IARI baseline's risk-magnitude scale instead. | Risk List ledger, Risk List#F1 (Minor, contained-defect) |
+| TES#F1 | Test Evaluation Summary | contained-defect | Document Control and Test Summary self-date iteration 1 with the build observation run 50516470407 at 7737fb2f; the SCM shows declared run 50516901981 at 0c1a5bab and latest run 50524225789 at ab5379b success — refresh at the next Test Manager turn. | TES ledger, TES#F1 (Minor, contained-defect) |
+| TES#F2 | Test Evaluation Summary | contained-defect | Test Scope counts "eleven components COMP-001..COMP-011" but the SAD declares twelve (COMP-012 derives from NFR-007) — restate from the owner artifact. | TES ledger, TES#F2 (Minor, contained-defect) |
+| SAD#F5 | Software Architecture Document | observation (Info) | The Architectural Goals table asserts a COMP-001 response for NFR-006 that no Derives row registers — legal as a leaf under the phase rule (single registered edge is R009's DependsOn); noted for the Elaboration baseline. | SAD ledger, SAD#F5 (Info) |
+| RSK#F2 | Risk List | observation (Info) | A newer main-branch run 50524225789 at ab5379b (success, completed 18:34:53Z) was observed at review time; R011's avoid stage stands as registered. | Risk List ledger, Risk List#F2 (Info) |
+
+Also recorded this milestone: SAD#F3 (trace-gap on NFR-006) was withdrawn as Rejected after re-assessment — NFR-006's single registered edge is R009's DependsOn, and a declared input only a risk points at is a leaf by nature, which the leaf rule does not judge.
+
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
 
