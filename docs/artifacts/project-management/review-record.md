@@ -285,26 +285,34 @@ end note
 
 ## Resolutions and Actions
 ### Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-**Prior findings of this lens:** none existed (`read_artifact_findings` returned the empty set at review entry) — there was nothing to close, defer or re-record; S_RECONCILE closed zero findings.
+#### Closures of this milestone (Reviewer lens — LCO re-review)
 
-**Findings recorded this milestone and their owners:**
+Closed **Resolved** this milestone (4 of 4 prior open findings of this lens):
 
-| Finding | Key | Severity | Owner to correct | By when |
-|---|---|---|---|---:|
-| Duplicate trigger-activation diagram | Development Case#F1 | Minor | Process Engineer | Next Process Engineer turn (after Major) |
-| UC-001 activity diagram omits A1 | Use-Case Model#F1 | Minor | System Analyst | Next System Analyst turn (after Major) |
-| False audit row on the ordinary clocking press | Software Architecture Document#F1 | Major | Software Architect | Before any role consumes the SAD again |
-| NFR-002 and NFR-007 unregistered | Software Architecture Document#F2 | Major | Software Architect | Before any role consumes the SAD again |
+| Finding | Status | Closure rationale |
+|---|---|
+| Development Case#F1 (Minor, `contained-defect`) | Resolved | The duplicate embedded diagram is gone: 'Disciplines and Intensity' references the single diagram of § Optional Artifact Triggers instead of re-embedding it. Verified against the current Development Case content this review. |
+| Use-Case Model#F1 (Minor, `contained-defect`) | Resolved | The UC-001 activity diagram now carries the A1 refusal branch ("Has a complete pair for today?" → refuse, CON-001) and agrees with the flow text — the diagram and text agree again. |
+| Software Architecture Document#F1 (Major, `consumed-defect`) | Resolved | The audit append is off the ordinary clocking press path everywhere: no AUD participant in the UC-001 sequence (its note states the stored row already carries who and when, SS-03 the audited-event authority), the Process View line reads "clocking press: one insert, no audit row", the Architectural Mechanisms table lists COMP-009's consumers as COMP-003/005/007 only, and the Implementation view excludes COMP-002's path from AuditWriter. SS-03, the mechanisms table, sequence, process, data and implementation view now agree. |
+| Software Architecture Document#F2 (Major, `trace-gap`) | Resolved | The Traceability table registers COMP-011 | NFR-002 | Derives and COMP-012 | NFR-007 | Derives; the trace tree carries both edges; ADR-009 documents COMP-012 as the named element for NFR-007's realization. The tree no longer prints NFR-002 or NFR-007 as NO TRACE. |
 
-**Actions:**
-1. **Software Architect** — correct the SAD for both Major findings: remove the audit append from the ordinary-press path (cite SS-03 as the audited-event authority; the stored clocking row already carries who and when) and register the two untraced declared requirements in the Traceability table. The Design Model must not be realized from the false sequence until F1 is closed.
-2. **System Analyst** — add the A1 branch to the UC-001 activity diagram (Elaboration E-1 specification turn or a correction before it).
-3. **Process Engineer** — remove the duplicate diagram from the Development Case at its next turn.
-4. **Reviewer** — closes each of these four findings via `resolve_artifact_finding` in the review cycle where the defect is addressed; a defect that still stands at the next milestone review is re-recorded under its findingKey and stays open.
+Closed **Rejected** this milestone (1 finding withdrawn):
 
-**No Critical findings:** the milestone question can be asked once the two Major findings are corrected — no stakeholder escalation is required; the two Minors do not hold the gate.
+| Finding | Status | Closure rationale |
+|---|---|---|
+| Software Architecture Document#F3 (trace-gap on NFR-006, Major) | Rejected | Withdrawn on re-assessment against the phase leaf rule: NFR-006's single registered edge is R009's DependsOn — a declared input only a risk points at is a leaf by nature, which the leaf rule does not judge. The underlying substance is kept as SAD#F5 (Info) for the Elaboration baseline. |
+
+#### Actions riding the open and Info findings (owners and stage)
+
+| Finding | Owner | Action, and when it is due |
+|---|---|---|
+| UCM#F2 (Major, trace-gap) — suspect edge COMP-002 → UC-001; the System Analyst has not reviewed the edge since UC-001 changed this iteration (UCM#F1's A1 correction) | System Analyst | Formal Trace Registration: review the corrected UC-001 and its sequence diagrams against the edge, then clear or re-register COMP-002 → UC-001 in the next SA turn, before phase close. |
+| VIS#F1, UCM#F3, SAD#R4, SAD#F4 | System Analyst / Software Architect | Correct the diagram-title dating stamps to iteration-2 truth... or drop them. Due their owners' next turns — after the Major. |
+| RSK#F1 | Project Manager | Re-cite the IARI risk-magnitude scale (no dangling "Development Case §9.10" pointer). Due the PM's next turn — after the Major. |
+| TES#F1, TES#F2 | Test Manager | Refresh the per-iteration surface (Document Control, Test Summary build row, the twelve-component enumeration) at the next Test Manager turn — after the Major. |
+| SAD#F5, RSK#F2 (Info) | Software Architect / Project Manager | Carry both observations into the Elaboration baseline: register the asserted COMP-001|N|NFR-006 edge at the Architecture Baseline; re-read R011 against the then-current build state before the Architecture Build executes. No Inception rework. |
 
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
