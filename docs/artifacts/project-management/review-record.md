@@ -632,93 +632,69 @@ end note
 **Disposition — verdict: Go.** All four LCO exit criteria are Pass on the evidence this review records. The conditions of the two prior Conditional verdicts are resolved and verified: the suspect COMP-002 → UC-001 edge was checked in the trace tree this review and reads OK, and the Minors the previous pass recorded are corrected in the artifacts inspected. Project-wide open at this verdict: 0 Critical, 1 Major — the gate record `Review Record#F1` itself, which closes when the gate it failed is passed — 2 Minor (`Iteration Plan#F1` of this lens and `Test Evaluation Summary#F3` of the Reviewer lens, each contained, each with a named owner, neither holding a milestone) and 1 Info standing (`Software Architecture Document#F5`, carried to the Elaboration baseline). **Recommendation on advancing: sanction the advance past the Lifecycle Objectives (LCO) milestone into Elaboration**, with the contained Minors and the Info carried to their owners' next turns. The sanction question is put to STK-001 once, after the Review Coordinator finds this review satisfactory — confirmation and sanction each carried as its own answer, per R004; this lens asks nothing in this turn.
 
 ### Review Coordinator lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-#### Disposition — LCO milestone review, iteration 2 (moderation round 1)
+**Verdict on the review (mine, not the phase's): round-1 moderation complete — 2 concerns raised, and the review is not yet satisfactory until the Reviewer lens answers both.**
 
-**Verdict on the review (mine, not the phase's): SATISFACTORY — round 1, no concern raised.**
+Both concerns stand on the same mismatch — two inspected artifacts repeating a build observation the Risk List (the R011 row's owner) has superseded — and both go to the lens that inspected them; the lens answers each, called at most twice. Until its answers land, the ask to the stakeholder is not made: the gate question is put once, by the Management Reviewer, only after this moderation closes satisfactory with every concern answered.
 
-Every executed lens's inspection of this milestone holds: the Reviewer's eight inspections (105 points — 94 Pass, 7 Fail, each Fail's findingKey verified verbatim against its artifact), the Management Reviewer's three inspections (33 points — 31 Pass, 2 Fail, each Fail's findingKey verified verbatim), and the Business Reviewer's executed-but-nothing-to-inspect state, justified by the Development Case's `business-process-led = false` classification. The review is conducted to a satisfactory standard: entry criteria held (artifacts in target state, checklists distributed, participants matched to artifact domain), exit criteria held (every open record carries owner, severity and deadline in Resolutions and Actions; every inspection carries a recorded verdict), and no concern of this moderation stands unanswered.
+**Effectiveness metrics of this review event** (the third review event of the project; the trend compares only events that actually occurred):
 
-**The governance state this moderation hands the gate:**
+| Metric | Iteration 3 | Iteration 2 | Iteration 1 | Basis |
+|---|---:|---:|---:|---|
+| Coverage of assigned inspection sets | 100 % (Reviewer 8/8; Business Reviewer 0 by classification; Management Reviewer 3/3) | 100 % | 100 % | `read_artifact_inspections` — every assigned artifact carries this milestone's recorded inspection |
+| Points answered by the executed lenses | 138 (127 Pass, 2 Fail, 9 NotApplicable) | 138 (125 Pass, 9 Fail, 4 N/A) | 138 (129 Pass, 3 Fail, 11 N/A) | recorded inspections; every Fail carries its findingKey |
+| Findings standing open at round-1 close | 4 records — 1 Major (the gate record), 2 Minor (1 each on the Test Evaluation Summary and the Iteration Plan), 1 Info (SAD#F5) | 9 records — 1 Major (UCM#F2), 8 Minor records, 2 Info | 4 — 2 Major, 2 Minor | the ten finding ledgers, resolutions as they carry them |
+| Findings resolved by their lenses this gate | 8 Resolved + 1 Rejected, verified in the artifacts and the trace tree before this record was written | 5 (4 Resolved, 1 Rejected) | 0 (first review) | the ledger resolution objects |
+| Concerns raised on lens inspections | 2 (both Reviewer lens; both CopiesMatchTheirOwner) | 0 | 0 | this moderation |
+| Open Critical | 0 | 0 | 0 | the ledgers |
+| Defect density (open records over registered artifacts) | 4 over 10 | 9 over 10 | 4 over 9 | the ledger tables in Findings |
+| Rework effort | not measured in any unit other than tokens and elapsed time; it accrues as the owners' corrections land | not yet measured | not yet measured | two currencies, never summed |
+| Findings without owner / without deadline / overdue | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | the follow-up tables above |
+
+**Interpretation (what the trend says, on three real events only).** Defect severity has fallen a band per event — 2 Major at I-1, 1 Major at I-2, 0 new Major at I-3 — while the open-record count rose to 9 at I-2 on Minors the stakeholders' refusal ordered, and fell to 4 at I-3 as the correction iteration landed: the process is converging, not drifting. The two Fail verdicts of I-3 (one per lens) are both in the contained-defect class and both carry their findingKey; the two concerns this round raised are both the same mismatch class (a restated value superseded by its owning artifact), which says the remaining defect pressure is concentration, not spread — one fact, one place, the Risk List. Review coverage has held at 100 % across all three events; no iteration closed without its acceptance review. The escalation table stays empty: no overdue finding exists.
+
+**Governance state this moderation hands the gate:**
+
+- **Open Critical: 0** — nothing holds the phase without asking anyone.
+- **Open Major: 1 — Review Record#F1**, the gate record itself: it closes when the re-asked Gate A question is granted, not through an artifact correction; it re-records if the sanction is refused again.
+- **Open Minor: 2** (Test Evaluation Summary#F3 — Test Manager, next turn; Iteration Plan#F1 — Project Manager, next turn) — contained, with owners and deadlines; they hold no milestone but the one that closes this cycle.
+- **Open Info: 1** (Software Architecture Document#F5) — carried to the Elaboration Architecture Baseline; no Inception rework.
+- **Pending concerns: 2** — on the Reviewer lens, round 2 answers them.
 
 ```plantuml
 @startuml
-title LCO review, iteration 2 — moderation outcome and the gate that follows
-
-|#LightBlue|Reviewer|
-:8 of 8 work-order artifacts inspected —
-105 points answered (94 Pass, 7 Fail, 4 NotApplicable),
-every Fail carrying its findingKey;
-
-|#LightGreen|Business Reviewer|
-:executed, nothing to inspect —
-Business Modeling inactive
-(business-process-led = false);
-
-|#LightYellow|Management Reviewer|
-:3 of 3 artifacts inspected — Vision, Risk List,
-Iteration Plan — 33 points answered
-(31 Pass, 2 Fail, both carrying their findingKey);
+title LCO review, iteration 3 — round-1 outcome and the gate that waits on the lens's answers
 
 |Review Coordinator|
-partition "Moderation — round 1 of 3" {
-  :read all 11 lens-artifact inspections against
-  the artifacts, their checklists and the trace tree;
-  if (a verdict defeated by the artifact's own text?) then (yes)
-    :concern raised to the lens that inspected —
-    it answers, called at most twice;
-  else (no)
-    #PaleGreen:review SATISFACTORY — 0 open Critical;
-    :consolidated ledger: 9 records — 1 Major (UCM#F2),
-    8 Minors (7 defects), 2 Info;
-  endif
-}
+if (every concern answered and holding?) then (no)
+  :moderation round 2 —
+  read the lens's two answers;
+else (yes)
+  :review satisfactory;
+endif
+
 |Management Reviewer|
-if (an open Critical finding?) then (yes)
-  :the gate holds without asking anyone;
+:re-ask Gate A once — STK-001 confirms
+and sanctions, each its own answer,
+Review Record#F1 inside the question;
+if (sanction given?) then (yes)
+  :LCO closes — Elaboration opens;
 else (no)
-  :ask STK-001 once at Gate A — confirm the LCO
-  and sanction advancing, with the open Major
-  inside the question (lean: Conditional Go);
-  if (sanction given?) then (yes)
-    :LCO closes — Elaboration opens once
-    UCM#F2 is re-registered and re-verified;
-  else (no)
-    :Inception iterates again (R012) —
-    declared scope is never cut;
-  endif
+  :Review Record#F1 re-records;
+  :Inception iterates (R012),
+  declared scope is never cut (CON-016);
 endif
 stop
 
 legend right
   Forward review calendar — one milestone review at each
   phase-exiting iteration boundary, never a fixed date:
-  LCA review at the E-2 boundary; IOC review at C-3;
-  PR review at T-1. Each lens sequence recorded in the
-  Review Record in lens order.
+  LCA review at the Elaboration E-2 boundary, IOC review at
+  Construction C-3, PR review at Transition T-1. Each lens
+  sequence recorded in the Review Record in lens order.
 endlegend
 @enduml
 ```
 
-**What the finding state means for the gate:**
-
-- **Open Critical: 0.** The Critical-escalation invariant is not exercised; nothing blocks asking the stakeholder. No finding is confirmed as escalated because none exists.
-- **Open Major: 1 — Use-Case Model#F2** (trace-gap, suspect edge COMP-002 → UC-001), owned by the System Analyst, deadline before phase close; its remedy is Formal Trace Registration, and it is the LCO recommendation's single condition (Management Reviewer, Conditional Go).
-- **Open Minor: 8 records / 7 defects** — Vision#F1, Use-Case Model#F3, SAD#F4, Risk List#F1, TES#F1, TES#F2 (Reviewer) plus the same two shared defects' Management Reviewer copies; owners and deadlines in Resolutions and Actions. They hold no milestone but the one that closes this cycle.
-- **Open Info: 2** (Risk List#F2, SAD#F5) — carried into the Elaboration baseline; no Inception rework.
-- **Closed this gate: 5** (4 Resolved, 1 Rejected), each verified in the artifact and the trace tree before this record was written.
-
-**Effectiveness of this review event** (second review event of the project; the trend compares two real events only):
-
-| Metric | Iteration 2 | Iteration 1 | Basis |
-|---|---:|---:|---|
-| Coverage of assigned inspection sets | 100 % (8/8, 3/3) | 100 % (8/8, 3/3) | the recorded inspections |
-| Points answered | 138 (125 Pass, 9 Fail, 4 NotApplicable) | 138 (129 Pass, 3 Fail, 11 NotApplicable) | recorded inspections |
-| Findings standing open at round-1 close | 9 records — 1 Major, 8 Minor records (7 defects), 2 Info | 4 — 2 Major, 2 Minor | the finding ledgers |
-| Findings closed this gate | 5 (4 Resolved, 1 Rejected) | 0 (first review) | resolution objects in the ledgers |
-| Concerns raised | 0 | 0 | this moderation |
-| Findings without owner / without deadline / overdue | 0 / 0 / 0 | 0 / 0 / 0 | the ledger tables |
-| Rework effort | not yet measured — accrues as the owners' corrections land | not yet measured | tokens and elapsed time only |
-
-**Disposition of the milestone question, as coordinated.** This moderation is round 1 of at most 3. It raised no concern, so the review holds; the Management Reviewer now asks STK-001 once at Gate A — whether they confirm what the LCO milestone reviews and whether they sanction advancing into Elaboration — with the Conditional Go leaning and the open Major (Use-Case Model#F2, trace-gap, suspect edge COMP-002 → UC-001) inside the question. The ask is never mine; no sanction is pre-filled. If the sanction is withheld again (R012), the phase takes another iteration and the question is re-asked fresh at the next LCO review; the open Major's registration work (Formal Trace Registration, the System Analyst's turn) proceeds regardless — no gate answer is required for a trace edge to be reviewed by its steward.
+**Disposition of the milestone question, as coordinated.** Round 1 raised 2 concerns; their answers are the round-2 work of this moderation. The ask is the Management Reviewer's, once Review Record#F1 is the only record the gate waits on. What is never permitted to answer a gate: cutting or deferring declared scope (CON-016).
