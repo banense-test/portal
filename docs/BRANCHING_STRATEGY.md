@@ -1,8 +1,8 @@
 # Portal — Branching Strategy
 
-This file is the authoritative statement of the branching model, the naming conventions and the baseline identification scheme for Portal. It is configuration-as-code, owned by the Configuration Manager, committed direct to `main`. Conventions and policies only — configuration status (CI state, build result, tag existence) is read from the repository tools.
+This file is the authoritative statement of the branching model, the naming conventions, the configuration item identification scheme and the baseline identification scheme for Portal. It is configuration-as-code, owned by the Configuration Manager, committed direct to `main`. Conventions and policies only — configuration status (CI state, build result, tag existence) is read from the repository tools.
 
-Where this file and `docs/CONTRIBUTING.md` could differ, `docs/CONTRIBUTING.md` holds on how a change is requested, labelled and reviewed; this file holds on branching, branch naming and baseline identification.
+Where this file and `docs/CONTRIBUTING.md` could differ, `docs/CONTRIBUTING.md` holds on how a change is requested, labelled and reviewed; this file holds on branching, branch naming, configuration items and baseline identification.
 
 ## Workspace hierarchy
 
@@ -40,6 +40,84 @@ note bottom of FE1
   an evolutionary architectural mechanism, based on iteration/E<n>.
   There is no samples/poc/ directory and no ephemeral poc/* branch.
 end note
+@enduml
+```
+
+## Configuration item identification
+
+Every configuration item is identified by its repository path; at a baseline tag the identity of an item is `<path>@baseline-<phase>-<E|C|T><n>-v<x>`. An item has exactly one home.
+
+| Configuration item | Identifier | Home |
+|---|---|---|
+| Backend and UI source | repository path | `src/` |
+| Automated tests and test data | repository path; test cases by `TC-NNN` | `tests/` |
+| Install configuration (placeholder OIDC and LDAP values, per CON-017) | repository path | `deploy/` |
+| CI pipeline as code | repository path | `.github/workflows/ci.yml` |
+| Branching, naming, baseline scheme | repository path | `docs/BRANCHING_STRATEGY.md` |
+| Contribution contract | repository path | `docs/CONTRIBUTING.md` |
+| Mandatory UI design reference (CON-019) | repository path | `docs/inputs/employee-portal-design.html` |
+| RUP artifacts | canonical artifact name, and section name within it | artifact store |
+| Change Requests | the GitHub issue number, with its `cr:*` labels | issue tracker |
+| Baselines | the tag name `baseline-<phase>-<E|C|T><n>-v<x>` | `main` merge commit |
+
+```plantuml
+@startuml
+title Portal — configuration items and their identification (component view)
+
+skinparam componentStyle rectangle
+
+package "Product configuration items" {
+  component "src/\n.NET 10 backend, Razor Pages UI\nidentified by repository path" as SRC
+  component "tests/\nautomated tests and test data\nidentified by repository path; TC-NNN" as TST
+  component "deploy/\ninstall configuration, placeholder-only\nOIDC and LDAP settings (CON-017)" as DEP
+}
+package "Repository configuration" {
+  component ".github/workflows/ci.yml\nCI pipeline as code" as CIP
+  component "docs/BRANCHING_STRATEGY.md\nbranching, naming, baseline scheme" as BS
+  component "docs/CONTRIBUTING.md\ncontribution contract" as CT
+  component "docs/inputs/employee-portal-design.html\nmandatory UI design reference (CON-019)" as DES
+}
+package "Process configuration items" {
+  component "RUP artifacts\ncanonical artifact name + section" as ART
+  component "Change Request\nGitHub issue, cr:* labels" as CR
+}
+
+CIP --> SRC : builds and tests
+CT --> SRC : governs the change
+DES --> SRC : authoritative visual layer
+DEP --> SRC : install-time values
+ART ..> SRC : UC-NNN realized in
+CR ..> SRC : approved change authorises
+
+note bottom of SRC
+  Every configuration item is identified by its repository path at
+  a baseline tag: <path>@baseline-<phase>-<E|C|T><n>-v<x>.
+  Real secrets and production connection values never enter the repository.
+end note
+@enduml
+```
+
+### Configuration item lifecycle
+
+An item reaches a baseline only through the approval chain; once tagged, it is immutable and changes through a new Change Request.
+
+```plantuml
+@startuml
+title Portal — configuration item lifecycle from branch to baseline
+
+[*] --> ON_BRANCH : authored on feature/E<n>-* or feature/C<n>-*
+ON_BRANCH --> IN_REVIEW : branch labelled ready-for-review
+IN_REVIEW --> HELD : changes requested
+HELD --> IN_REVIEW : reworked
+IN_REVIEW --> INTEGRATED : Code Reviewer APPROVED;\nIntegrator merges into iteration/{E,C}<n>
+INTEGRATED --> CLOSE_PR : Integrator opens iteration/{E,C}<n> -> main
+CLOSE_PR --> INTEGRATED : changes requested on the close PR
+CLOSE_PR --> BASELINED : Software Architect APPROVED + CI green;\nIntegrator merges at the iteration end and tags the baseline
+[*] --> ON_MAIN : chore/* or docs/BRANCHING_STRATEGY.md\ndirect commit to main, no PR
+ON_MAIN --> BASELINED : carried into the next iteration-close baseline
+BASELINED --> RELEASED : Transition only — Configuration Manager\ncreates the SCM release on the release baseline
+BASELINED --> [*] : immutable at the tag; a later change is a new Change Request
+RELEASED --> [*]
 @enduml
 ```
 
@@ -181,6 +259,22 @@ Competing `candidates` in Elaboration: the Software Architect selects the winner
 | `chore/*` -> `main` | none | Author role | Config-as-code; direct commit, no PR |
 
 The baseline tag is written by the Integrator on the merge commit only. The Configuration Manager publishes the scheme and reports configuration status against it; it does not merge, tag or authorize a merge.
+
+## Configuration management policies
+
+| Policy | Rule |
+|---|---|
+| Commit message | `<type>(<scope>): <summary>` — types `feat`, `fix`, `chore`, `docs`, `test`, `refactor`; scope is the area of change (e.g. `cm`, `clocking`, `directory`) |
+| CI gate | A feature branch merges only after the pipeline `.github/workflows/ci.yml` is green on it; an iteration-close PR merges only when APPROVED and CI green |
+| CI scope | CI builds and tests only — it never deploys and never holds production data or credentials (CON-015) |
+| Secrets | No real credential, secret or production connection value in the repository; placeholder OIDC and LDAP values live in configuration files (CON-017) |
+| Direct commits | Only `chore/*` and `docs/BRANCHING_STRATEGY.md` go direct to `main`, without a PR |
+| Baseline immutability | A tag is never moved or deleted; a re-baseline is a new tag with `x` incremented after an explicit rollback |
+| No mid-iteration baseline | Exactly one baseline per iteration close, on the merge commit of the approved iteration-close PR |
+| Change control | A change to a baselined item goes through a Change Request (GitHub issue, `cr:*` labels), triaged by the Change Control Manager |
+| Naming violations | A non-conforming branch or tag is escalated as an SCM issue `severity:minor` + `nature:defect` + `naming-violation`; never renamed in place |
+| Status accounting | Configuration status is read from the branch, PR, tag and issue graph and the dashboards over it — never written into this file |
+| Releases | The Configuration Manager creates the SCM release on a Transition release baseline tagged by the Integrator; no release baseline, no release |
 
 ## Cross-phase invariants
 
