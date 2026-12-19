@@ -650,8 +650,9 @@ class "Exit criterion 4\nPlan aligned to the process" as EC4 {
 }
 
 class "Gate A sanction\n(stakeholder, STK-001)" as GATE {
-  record : Review Record#F1 - Major, open\nconfirmation granted at I-1 and I-2\nsanction refused twice; the refusals ordered\nthe corrections this baseline carries
-  state : pending - asked once, after moderation
+  record : Review Record#F1 - RESOLVED on the grant\n(occurrence 2, closed 2026-12-19T21:34:59Z)
+  answer : confirmation Yes, sanction Yes - asked once,\nafter the moderation closed satisfactory at round 2
+  state : GRANTED - the gate it failed is passed
 }
 
 EC1 --> GATE : warrants the question
@@ -660,56 +661,94 @@ EC3 --> GATE
 EC4 --> GATE
 
 note bottom of GATE
-  Verdict this review: Go - recommend sanctioning the advance.
-  The open Major is the gate record itself; it closes when the
-  re-asked question is granted. Open Minors hold no milestone.
-end note
-@enduml
-```
-
-```plantuml
-@startuml
-title Portal - project health state machine at the LCO re-review, Inception iteration 3
-
-[*] --> Green
-
-state "Green - all four LCO exit criteria Pass" as Green
-state "At Risk - head of main ahead of the build of record (R011, Moderate)" as AtRisk
-state "Refused - Gate A sanction withheld, corrections ordered (I-1, I-2)" as Refused
-state "Sanctioned - confirmed and sanctioned at Gate A" as Sanctioned
-
-Green --> AtRisk : a commit lands at the head of main with no\nsuccessful run observed there (variances A..D)
-AtRisk --> Green : Integrator re-establishes a green run at the then-head\n(Elaboration E-1 Architecture Build - R011 avoid stage)
-Green --> Refused : Gate A refusal - lets try to fix current findings
-Refused --> Green : the ordered corrections land in the artifacts\n(I-3 baseline, reviewed here)
-Green --> Sanctioned : stakeholder confirms what the milestone\nreviews and sanctions the advance
-Sanctioned --> [*] : phase closes - LCO passed, Elaboration opens
-
-note right of AtRisk
-  R011 Moderate (P2 x I3 = 6), strategy avoid.
-  Declared build of record: run 50516901981 at 0c1a5bab, success.
-  Latest main run: 50531663753 at 47818c55, success.
-  The premise narrows; the cause is removed only when the
-  Integrator establishes the run at the Elaboration head.
-end note
-
-note bottom of Sanctioned
-  Project-wide open at this review: 0 Critical, 1 Major (the gate
-  record - Review Record#F1, closes on the grant), 2 Minor
-  (Iteration Plan#F1 of this lens; Test Evaluation Summary#F3 of
-  the Reviewer lens) and 1 Info standing (SAD#F5). None of them
-  holds the milestone but the gate record.
+  Verdict this review: Go - the sanction was granted in the
+  same ask: all four exit criteria Pass, 0 Critical open
+  before the ask, and the open Major was the gate record
+  itself. The re-ask was fresh - each prior refusal ordered
+  the corrections this baseline carries, and Use-Case
+  Model#F2 was resolved and verified clean in the trace
+  graph before the ask.
 end note
 @enduml
 ```
 
 **LCO compliance table** — the four exit criteria, each assessed Pass on the evidence named in the first diagram: scope agreement (UC-001..UC-011 trace 1:1 to FR-001..FR-011; no change request exists; CON-021 settled by the stakeholder's answer carried in CON-021 itself); risks identified with magnitude ratings (all twelve scored, magnitudes verified band-for-band this review, every High/Significant acceptance standing on the recorded STK-001 pre-grant); feasibility (the candidate architecture holds inside the pinned version policy; the head of `main` carries a green run — `run 50531663753` at `47818c55` — with R011 at Moderate and its avoid stage intact in Elaboration E-1); plan aligned to the process (every work item of the I-3 plan is a stage the IARI process runs in Inception, inactive roles take no turn, and no exit criterion names later-phase work).
 
-**Risk retirement status.** No risk is retired without its evidence — the register carries none retired. R011's premise narrowed this iteration (the head of `main` is green at `47818c55`) and its cause is removed only by the Elaboration E-1 Architecture Build, which is its avoid action; R012 stands High (P4×I4=16) on the materialised mechanism, the withheld sanction, whose remedy this baseline is; every other risk stands at its recorded band with mitigation and contingency. Trend direction since the previous review: R011 improving (Significant → Moderate), R012 worsening (Significant → High, on the demonstrated refusal), the rest stable.
+**Risk retirement status.** No risk is retired without its evidence — the register carries none retired. R011's premise narrowed this iteration (the head of `main` is green at `47818c55`) and its cause is removed only by the Elaboration E-1 Architecture Build, which is its avoid action; R012 stands High (P4×I4=16) on the materialised mechanism, the withheld sanction, whose remedy this baseline was. Trend direction since the previous review: R011 improving (Significant → Moderate), R012 worsening (Significant → High, on the demonstrated refusal) with its premise — the withheld sanction — resolved at this grant, the rest stable.
 
-**Project health.** Four dimensions read from the artifacts under inspection: scope — no change request, no use case added or dropped, CON-021 settled, scope confirmed at both prior gates (green); schedule — nine-iteration roadmap intact, the withheld sanction consumed the third Inception iteration exactly as R012 bounded it, the gate risk R004 carried in the plan (amber: one unplanned iteration consumed, bounded); cost — measured actuals recorded in both currencies apart, no token cap, the plan carries no invented figure (green); quality — no test executed and none planned in Inception, build green at the head, the Minors open at this review are contained with named owners and none holds a milestone, zero Critical (green). The state machine above is the assessment.
+**Project health.** Four dimensions read from the artifacts under inspection: scope — no change request, no use case added or dropped, CON-021 settled, scope confirmed at both prior gates (green); schedule — nine-iteration roadmap intact, the withheld sanction consumed the third Inception iteration exactly as R012 bounded it, the gate risk R004 carried in the plan (amber: one unplanned iteration consumed, bounded); cost — measured actuals recorded in both currencies apart, no token cap, the plan carries no invented figure (green); quality — no test executed and none planned in Inception, build green at the head, the Minors open at this review are contained with named owners and none holds a milestone, zero Critical (green). The state machine below is the assessment.
 
-**Disposition — verdict: Go.** All four LCO exit criteria are Pass on the evidence this review records. The conditions of the two prior Conditional verdicts are resolved and verified: the suspect COMP-002 → UC-001 edge was checked in the trace tree this review and reads OK, and the Minors the previous pass recorded are corrected in the artifacts inspected. Project-wide open at this verdict: 0 Critical, 1 Major — the gate record `Review Record#F1` itself, which closes when the gate it failed is passed — 2 Minor (`Iteration Plan#F1` of this lens and `Test Evaluation Summary#F3` of the Reviewer lens, each contained, each with a named owner, neither holding a milestone) and 1 Info standing (`Software Architecture Document#F5`, carried to the Elaboration baseline). **Recommendation on advancing: sanction the advance past the Lifecycle Objectives (LCO) milestone into Elaboration**, with the contained Minors and the Info carried to their owners' next turns. The sanction question is put to STK-001 once, after the Review Coordinator finds this review satisfactory — confirmation and sanction each carried as its own answer, per R004; this lens asks nothing in this turn.
+```plantuml
+@startuml
+title Portal - project health state machine at the LCO re-review close, Inception iteration 3
+
+[*] --> Green
+
+state "Green - all four LCO exit criteria Pass" as Green
+state "At Risk - head of main ahead of the build of record (R011, Moderate)" as AtRisk
+state "Refused - Gate A sanction withheld, corrections ordered (I-1, I-2)" as Refused
+state "Sanctioned - confirmed and sanctioned at Gate A (2026-12-19)" as Sanctioned
+
+Green --> AtRisk : a commit lands at the head of main with no\nsuccessful run observed there (variances A..D)
+AtRisk --> Green : Integrator re-establishes a green run at the then-head\n(Elaboration E-1 Architecture Build - R011 avoid stage)
+Green --> Refused : the two prior asks - lets try to fix current findings
+Refused --> Green : the ordered corrections land in the artifacts\n(I-3 baseline, reviewed here)
+Green --> Sanctioned : the fresh ask, after moderation round 2 closed\nsatisfactory - stakeholder confirmed and sanctioned
+
+Sanctioned --> [*] : phase closes - LCO passed, Elaboration opens
+
+note right of AtRisk
+  R011 Moderate (P2 x I3 = 6), strategy avoid.
+  Declared build of record: run 50516901981 at 0c1a5bab, success.
+  Latest main run: 50531663753 at 47818c55, success.
+  The cause is removed only when the Integrator establishes
+  the run at the Elaboration head - carried forward.
+end note
+
+note bottom of Sanctioned
+  Residuals carried forward, none holding the milestone:
+  3 Minor (Iteration Plan#F1 - Project Manager,
+  next Project Manager turn; Test Evaluation Summary#F3
+  and #F4 - Test Manager, next Test Manager turn) and
+  1 Info standing (SAD#F5, the Elaboration baseline).
+  Open at close: 0 Critical, 0 Major.
+end note
+@enduml
+```
+
+**Sanction — the gate, asked and granted (2026-12-19).** The Review Coordinator found this review satisfactory at moderation round 2 (both round-1 concerns answered upheld, each with its findingKey, and none outstanding); per R004 and the process, STK-001 was asked once, fresh — confirmation and sanction each carried as its own answer, the open record set inside the question's context, and nothing else put to the stakeholder: no further stakeholder-only decision surfaced in this review (scope confirmed and unchanged, the risk-acceptance policy pre-granted, no token cap declared, and declared scope is never cut or deferred to recover a gate answer — CON-016). The question carried this review's verdict (Go), the open defects at the milestone (0 Critical, 1 Major — the gate record itself) and the residual Minors and Info standing. The stakeholder (Laura Gómez, project sponsor) answered: Yes — what the milestone reviews is confirmed; Yes — the advance is sanctioned. The gate record `Review Record#F1` was resolved on that grant at 2026-12-19T21:34:59.7922524Z, per the closure act its own finding text declared.
+
+Token lines, recorded:
+
+- Stakeholder confirmation: CONFIRMED
+- Stakeholder sanction: GRANTED
+- Stakeholder acceptance: confirmation = "Yes" (do you confirm what this LCO milestone reviews); sanction = "Yes" (do you sanction advancing past the LCO milestone into Elaboration) — the stakeholder's answers, verbatim; no free-text reason accompanied them.
+
+```plantuml
+@startuml
+title Portal - Gate A re-ask and grant, LCO milestone, Inception iteration 3
+
+actor "STK-001\nLaura Gómez\n(project sponsor)" as STK
+participant "Management Reviewer\n(this lens)" as MR
+participant "Review Coordinator" as RC
+participant "Finding ledger" as LEDGER
+
+RC -> MR : review satisfactory - moderation\nclosed at round 2, 0 open concerns
+MR -> LEDGER : Review Record#F1 stands open\n(occurrence 2 - the two refusals)
+MR -> STK : re-ask Gate A once - confirmation\nand sanction as separate answers\n(0 Critical, 1 Major in the question)
+STK --> MR : Yes - what the milestone reviews confirmed
+STK --> MR : Yes - the advance sanctioned
+MR -> LEDGER : Review Record#F1 RESOLVED\n(2026-12-19T21:34:59Z) - closed on the grant
+
+note over LEDGER
+  One defect, one key, one closure: the resolution object
+  carries status Resolved, not re-recorded - the refusal
+  occurrence count does not rise.
+end note
+@enduml
+```
+
+**Disposition — verdict: Go; the sanction is granted and the LCO milestone passes.** All four LCO exit criteria are Pass on the evidence this review records (the compliance matrix above; the moderation of the review closed satisfactory at round 2 with both upheld concerns carrying their findings to their owners). The conditions of the two prior refused sanctions are resolved and verified: the suspect COMP-002 → UC-001 edge was checked clean in the trace tree, the ordered Minors were corrected in the artifacts inspected, and the gate record closed on the grant. Project-wide at close: **0 Critical, 0 Major**; 3 Minor carried to their owners' next turns (`Iteration Plan#F1` — Project Manager, next Project Manager turn; `Test Evaluation Summary#F3` and `Test Evaluation Summary#F4` — Test Manager, next Test Manager turn; each contained, none holding a milestone) and 1 Info standing (`Software Architecture Document#F5` — the Elaboration Architecture Baseline). **The advance past the Lifecycle Objectives (LCO) milestone into Elaboration is sanctioned by the project's sponsor; the LCO gate is passed on this review.**
 
 ### Review Coordinator lens
 <!-- review: Inception I3 -->
