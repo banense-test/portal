@@ -449,3 +449,39 @@ end note
 - **Technology baseline** — .NET 10, Razor Pages, REST API, PostgreSQL 18 (CON-011, CON-012, CON-013).
 - No external regulatory or compliance standard is declared as applying; NFR-003 states that no external compliance regime applies and no retention period is mandated.
 
+```plantuml
+@startuml
+title Portal — applicable standards and where each one binds
+
+rectangle "Declared standards — no external compliance regime applies (NFR-003)" as STD {
+  rectangle "Closed value lists\nCON-005 - CON-021" as S1
+  rectangle "Date and time format\nFR-009 - CON-008" as S2
+  rectangle "UI accessibility\nNFR-008" as S3
+  rectangle "UI language\nNFR-009" as S4
+  rectangle "Browser support\nNFR-006" as S5
+  rectangle "Technology baseline\nCON-011 - CON-012 - CON-013" as S6
+}
+
+rectangle "Where each one binds" as WHERE {
+  rectangle "Directory filter, CSV column,\nnews filter" as W1
+  rectangle "CSV export file,\nstorage in UTC, display Madrid" as W2
+  rectangle "Every screen" as W3
+  rectangle "Every screen label" as W4
+  rectangle "Every page load" as W5
+  rectangle "Every build" as W6
+}
+
+S1 ..> W1
+S2 ..> W2
+S3 ..> W3
+S4 ..> W4
+S5 ..> W5
+S6 ..> W6
+
+note bottom of STD
+  The four news categories and four worker categories are the
+  only enumerated standards fixed for this project; a fifth value
+  needs a Change Request.
+end note
+@enduml
+```
