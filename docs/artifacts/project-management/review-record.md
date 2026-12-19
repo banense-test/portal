@@ -556,15 +556,13 @@ title LCO re-review, iteration 2 - Reviewer lens: reconcile, inspect, record, di
 What holds the gate at this review: the two iteration-1 Majors no longer do — they are closed. The one open Major of this lens (UCM#F2) is registration work the System Analyst owes before phase close; the six Minors hold no milestone but the one that closes this cycle.
 
 ### Business Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
 **Verdict: [BR-OK-INACTIVE] — Discipline NOT APPLICABLE per DC §4**
 
-DC §4 classification recorded by the Process Engineer: the project is not business-process-led ("business-process-led = false: Cuba Corp does not ask the portal to model, document or redesign a business process. The three declared goals (FR-001, FR-002, FR-007) and their derived companions are system use cases the portal supports by recording clockings, publishing news and reading Active Directory over LDAP (CON-006); there is no business-rule set, no business vocabulary and no to-be process for the Business Process Analyst to assess, so Business Modeling is inactive and the Business Process Analyst does not take a turn." — classification recorded 2026-12-19T16:58Z; criteria triggered: no business process assessed, redesigned or documented; no business-rule set, business vocabulary or to-be process declared, the declared rules CON-001 to CON-005 and CON-021 being constraints carried by the Supplementary Specification).
+DC §4 classification recorded by the Process Engineer: the project is not business-process-led (business-process-led = false: Cuba Corp does not ask the portal to model, document or redesign a business process. The declared goals (FR-001, FR-002, FR-007 and their derived companions) are system use cases the portal supports by recording clockings, publishing news and reading Active Directory (CON-006); the declared rules (CON-001 to CON-005, CON-021) are constraints carried by the Supplementary Specification. The Business Modeling discipline is inactive and the Business Process Analyst takes no turn. Classification recorded 2026-12-19T18:06:28Z).
 
-Conclusion: BPA + BR are correctly INACTIVE for this engagement. No findings, no
-recommendations. Downstream reviewers (MR, RC) may treat the BM discipline as
-out-of-scope for the LCO milestone.
+Conclusion: BPA + BR are correctly INACTIVE for this engagement. No findings, no recommendations. Downstream reviewers (MR, RC) may treat the BM discipline as out-of-scope for the LCO milestone.
 
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
