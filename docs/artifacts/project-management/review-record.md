@@ -764,6 +764,60 @@ Conclusion: BPA + BR are correctly INACTIVE for this engagement. No findings, no
 
 The gate protocol, unchanged by this record: once the Review Coordinator moderates this review satisfactory, this lens asks STK-001 at Gate A once — whether they confirm what the LCO milestone reviews and whether they sanction advancing into Elaboration — with the leaning above and every open finding inside the question; no pre-filled sanction. Confirmation and sanction are recorded as the two independent answers they are; a withheld sanction iterates the phase (R012), and the ask is re-asked fresh at the next LCO review. This turn makes no ask: the work order names the sanction question, not this lens's turn to put it.
 
+#### Gate A round 2 — sanction ask, iteration 2 (Management Reviewer)
+
+The ask was made once, after the Review Coordinator moderated this review satisfactory, with the Conditional Go leaning and every open Critical/Major defect inside the question. The stakeholder answered every item.
+
+**Stakeholder confirmation: CONFIRMED** — the stakeholder confirmed what this LCO milestone reviews: the project scope and objectives confirmed at the previous gate, standing without reopening, and the four exit criteria assessed this round (scope agreement, risks identified with magnitude ratings, feasibility of approach and plan, plan aligned to the process), each assessed Pass.
+
+**Stakeholder sanction: REFUSED** — on the sanction question, whose context carried the verdict (Conditional), the defect counts (0 Critical, 1 Major) and the open Major verbatim, the stakeholder declined to sanction advancing past the LCO into Elaboration.
+
+**Stakeholder acceptance: CONFIRMED what the milestone reviews — Yes; sanction advancing into Elaboration — No.**
+
+**The reason the stakeholder gave, verbatim: lets try to fix current findings.** Recorded as the gate-failure record of this ask — Review Record#F1 (Major, exit-criterion-unmet), open until the failed gate is passed. The reason repeats as its order the open findings the review already tracks: Use-Case Model#F2 (Major, trace-gap, suspect edge COMP-002 → UC-001, System Analyst, Formal Trace Registration before phase close) first, then the open Minors on Vision, Use-Case Model, Software Architecture Document, Risk List and Test Evaluation Summary, whose fixes are due their owners' next turns. The mark orders no rework beyond them; their owners proceed without waiting on a change request.
+
+```plantuml
+@startuml
+title Gate A round 2 - the stakeholder's answers and the gate they leave
+
+state "Confirmation received" as C1
+C1 : answer: Yes
+state "Stakeholder confirmation - CONFIRMED" as C2
+
+state "Sanction received" as S1
+S1 : answer: No
+state "Stakeholder sanction - REFUSED" as S2
+
+state "Reason given" as R1
+R1 : lets try to fix current findings
+
+state "Gate outcome" as OUT {
+  OUT : Review Record#F1 - Major - exit-criterion-unmet
+  OUT : milestone verdict requiresIteration=true
+  OUT : Inception iterates - recorded fixes proceed
+  OUT : no change request from the sanction answer
+  OUT : declared scope never cut or deferred (CON-016)
+}
+
+[*] --> C1 : Gate A asked once, after a satisfactory moderation
+C1 --> C2
+C2 --> S1
+S1 --> S2
+S2 --> R1
+R1 --> OUT
+
+OUT --> [*] : next LCO review - Gate A re-asked fresh, then-open findings inside the question
+
+note bottom of OUT
+  R012 (stakeholder withholds sanction) materialised a second
+  time - acceptance record, verbatim: confirmation Yes,
+  sanction No, reason lets try to fix current findings
+end note
+@enduml
+```
+
+**Milestone verdict (this lens), recorded via record_milestone_auto_iterate: requiresIteration = true.** Confirmation was given and sanction was refused: the two answers are recorded independently, and the sanction's refusal holds the phase in Inception for another iteration. The gate was passed at neither round of this milestone — iteration 1's sanction was refused on 2 open Majors, iteration 2's on the 1 Major the recorded fixes close; the ask is re-asked fresh at the next LCO review, with confirmation and sanction each carried as its own answer and the then-open findings inside the question.
+
 ### Review Coordinator lens
 <!-- review: Inception I2 -->
 
