@@ -699,7 +699,7 @@ end note
 | Risk List#F1 (both lenses' copies) | Project Manager | The Project Manager's next turn, after the Major | Replace the "Development Case §9.10" pointer with the IARI baseline's risk-magnitude scales as the cited authority. One edit closes both lenses' records. |
 | Test Evaluation Summary#F1, #F2 | Test Manager | The Test Manager's next turn, after the Major | Refresh the Document Control, the Test Summary build row from the SCM, and the Test Scope enumeration — "the twelve components COMP-001..COMP-012". |
 | Risk List#F2 (Info) | Project Manager | Elaboration planning | At Elaboration planning, re-read R011 against the then-current build state before the Architecture Build executes. No Inception rework. |
-| SAD#F5 (Info) | Software Architect | Elaboration Architecture Baseline | At the Architecture Baseline, register the asserted COMP-001 | NFR-006 | Derives edge with its matching Quality-table row. No Inception rework. |
+| SAD#F5 (Info) | Software Architect | Elaboration Architecture Baseline | At the Architecture Baseline, register the asserted `COMP-001 → NFR-006 Derives` edge with its matching Quality-table row. No Inception rework. |
 
 **Closure mechanics.** Closure is the recording lens's act (`resolve_artifact_finding`), in the cycle where the defect is addressed — the Reviewer lens closes the records it recorded. The milestone-gate invariant stands as recorded: the system records `requiresIteration=false` only once every open record's closure is registered, and an open Major holds the gate. What is never permitted to answer a gate: cutting or deferring declared scope (CON-016).
 
