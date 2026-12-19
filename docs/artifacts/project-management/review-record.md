@@ -680,24 +680,22 @@ end note
 | SAD#F5, RSK#F2 (Info) | Software Architect / Project Manager | Carry both observations into the Elaboration baseline: register the asserted COMP-001|NFR-006 Derives edge at the Architecture Baseline; re-read R011 against the then-current build state before the Architecture Build executes. No Inception rework. |
 
 ### Management Reviewer lens
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-<!-- review: Inception I1 -->
+<!-- review: Inception I2 -->
 
-<!-- review: Inception I1 -->
+**Reconciliation of prior findings of this lens (S_RECONCILE):** none open. The finding ledgers of Vision, Risk List and Iteration Plan carried no Management-Reviewer finding at entry; iteration 1 recorded none on these artifacts; 0 closed, 0 deferred, 0 rejected, 0 re-recorded — Total: 0 of 0. Nothing of this lens's history carried into the gate question this iteration.
 
-**Gate A — the ask, run once, run complete.** As the state machine required, this lens asked STK-001 (Laura Gómez, project sponsor and sole sanctioning authority) once, after the Review Coordinator found the review satisfactory and with the leaning and every open Major inside the question — no pre-filled sanction, no recommendation attached. The three answers arrived: (1) scope and objectives acceptance — **Yes**; (2) sanction to advance past the LCO into Elaboration, knowing the verdict was Conditional with 0 Critical and 2 Major open — **No**; (3) free-text for the team — none given. The sanction is captured, not flagged; no condition, limit or prohibition was stated with either answer, and none is recorded. What the refusal starts is the process's act: the system holds `requiresIteration = true` while the two open Majors stand, so Inception iterates and the next LCO milestone review re-runs its inspections — this lens answers what it is called to answer then — and asks the sanction question at Gate A once more, fresh.
+**Actions riding the findings of this lens:**
 
-**Stakeholder confirmation: CONFIRMED**
-**Stakeholder sanction: REFUSED**
+| Finding | Owner | Action, and when it is due |
+|---|---|---|
+| Vision#F1 (this lens; Reviewer lens's same defect) | System Analyst | Retitle the Product Overview diagram to drop the iteration stamp — Document Control carries the dating. Due the SA's next turn, after the open Major |
+| Risk List#F1 (this lens; Reviewer lens's same defect) | Project Manager | Replace the "Development Case §9.10" pointer with the IARI baseline's risk-magnitude scales as the cited authority. Due the PM's next turn, after the open Major |
 
-`record_milestone_auto_iterate` — recorded after these lines, in this state: `requiresIteration = true` (the stakeholder withheld the sanction). On an overridden result carrying blocking findings (the two open SAD Majors), that result's action is obeyed and the tool is not called again this milestone.
+**Project-wide condition carried into the gate (owned by the Reviewer lens's record, not re-recorded here):** Use-Case Model#F2 (Major, trace-gap) — the System Analyst reviews the corrected UC-001 and clears or re-registers the COMP-002 → UC-001 edge by formal trace registration before any downstream role consumes the Use-Case Model; it is the LCO recommendation's single condition. The review of the Use-Case Model in my inspected set is not owed by this lens — my work order inspects Vision, Risk List and Iteration Plan.
 
-**Prior findings of this lens:** none existed — the findings ledgers of Vision, Risk List and Iteration Plan returned empty at review entry, so there was nothing of this lens to close, defer or re-record. Reconciliation of this lens's ledger: 0 closed, 0 deferred, 0 re-recorded; Total: 0 of 0.
-
-**Findings recorded this milestone:** none — and the stakeholder's refusal states no reason, names no defect and imposes no condition, so it mints no finding on any artifact: it is the gate's answer, not a defect report. The four open findings of this milestone (SAD#F1, SAD#F2 Major; Development Case#F1, Use-Case Model#F1 Minor) belong to the Reviewer lens's record with their owners; they are not restated here. The refusal's consequence is process-level, not artifact-level: the next LCO milestone review is held by the same state machine that held this one.
-
-**Actions:** The sanction question is closed by definition — asked once, answered; the ask runs again only as part of the NEXT LCO milestone review, never as an open work item of this one. No action is newly assigned by this lens; the open findings' remediation owners (Software Architect, Process Engineer, System Analyst) are named in the Reviewer lens's record and unchanged by the refusal. The re-inspection the state machine runs after a refused sanction re-answers this lens's checklist on Vision, Risk List and Iteration Plan whenever the records direct it.
+**My next act on this milestone:** after the Review Coordinator moderates this review satisfactory, ask STK-001 the Gate A question once — confirm what the LCO milestone reviews, and sanction advancing into Elaboration — with the leaning (Conditional Go) and every open finding inside the question; no pre-filled sanction, and no ask was made this turn.
 
 ### Review Coordinator lens
 <!-- review: Inception I1 -->
