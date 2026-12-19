@@ -18,14 +18,13 @@
 - Milestone Target: Lifecycle Objectives (LCO)
 
 ### Review Coordinator lens
-<!-- review: Inception I2 -->
+<!-- review: Inception I3 -->
 
-#### Document Control
 - Phase: Inception
-- Status: Draft — LCO milestone review, Inception iteration 2, round-1 moderation complete
-- Milestone Target: Lifecycle Objectives (LCO) — not achieved; the sanction question is asked by the Management Reviewer once, after this moderation closes satisfactory
+- Status: Draft — LCO milestone review, Inception iteration 3, round-1 moderation complete (2 concerns pending the Reviewer lens's answers)
+- Milestone Target: Lifecycle Objectives (LCO) — not achieved; the sanction ask is the Management Reviewer's, once, after this moderation closes satisfactory
 - Lens: Review Coordinator, Project Management discipline — Work Order 2026-12-19
-- Moderation round: 1 of at most 3 — this block holds this milestone's current-round coordination in every section; the iteration-1 moderation blocks it supersedes live in the repository history and the finding ledgers, not here.
+- Moderation round: 1 of at most 3. This block holds THIS milestone's review (LCO at the Inception I-3 boundary) in every section; the I-1 and I-2 moderation blocks it supersedes live in the repository history and the finding ledgers, not here.
 
 ## Review Scope and Criteria
 ### Reviewer lens
