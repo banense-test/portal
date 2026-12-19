@@ -276,7 +276,6 @@ end note
 @enduml
 ```
 ## Supportability
-
 - **CON-011** — backend is .NET 10 with a REST API.
 - **CON-012** — frontend is Razor Pages, intranet, no SPA: no client-side framework, no client-side router. A page-level script on an already-rendered page is Razor Pages as normal, and the clocking page needs one for the retry criterion.
 - **CON-013** — PostgreSQL 18; the major is pinned, the patch level floats.
@@ -285,6 +284,42 @@ end note
 - **CON-005, CON-021** — the two closed value lists are fixed data with no administration screen; changing either requires a Change Request, which keeps the configuration surface small.
 - **CON-010** — the portal is a .NET application on the existing internal Windows Server estate operated by Infrastructure; no new platform kind is introduced for them.
 
+```plantuml
+@startuml
+title Portal — what is configuration and what is fixed data
+
+package "Configuration — placeholder values, never in code (CON-017)" as CFG {
+  rectangle "OIDC: issuer, client id,\nclient secret" as OIDC
+  rectangle "LDAP: host, bind account,\nbase DN" as LDAP
+}
+note bottom of CFG
+  Infrastructure writes the real values at deployment.
+  Development and test point the same settings at
+  stand-ins the team controls — a test OIDC issuer
+  and a test directory carrying empty job title and
+  extension entries (CON-017, R001).
+end note
+
+package "Fixed data — no administration screen (CON-005, CON-021)" as FIX {
+  rectangle "Worker category\nFull-time | Part-time |\nContractor | Intern" as WC
+  rectangle "News category\nGeneral | HR | IT | Events" as NC
+}
+note bottom of FIX
+  A fifth value or a rename needs a Change Request.
+  No screen creates, renames or deletes a value.
+end note
+
+package "Technology baseline — pinned (CON-011, CON-012, CON-013, NFR-006)" as TECH {
+  rectangle ".NET 10\nREST API" as NET
+  rectangle "Razor Pages\nno client-side framework,\nno client-side router" as RP
+  rectangle "PostgreSQL 18\nmajor pinned, patch floats" as PG
+  rectangle "Current Chrome and Edge" as BR
+}
+
+CFG ..> TECH : consumed by
+FIX ..> TECH : data in the portal store
+@enduml
+```
 ## Design Constraints
 
 | Constraint | Constraint on the design |
