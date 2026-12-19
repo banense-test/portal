@@ -1,7 +1,7 @@
 # Portal — Deployment Strategy
 
 - Phase: Inception
-- Status: Draft — Inception iteration 2
+- Status: Draft — Inception iteration 3
 - Milestone Target: Lifecycle Objectives (LCO)
 - Owner: Deployment Manager
 
@@ -101,6 +101,12 @@ PORTAL --> PG : SQL, same estate
 PORTAL --> KC : OIDC redirect, intra-network (CON-014)
 PORTAL --> AD : LDAP read only (CON-006)
 
+note bottom of DEV
+  The development side is the team's toolchain, not a production
+  node. The Deployment View of the Software Architecture Document
+  carries the production side; these nodes exist for build and test
+  only (CON-015, CON-017).
+end note
 note bottom of CORP
   No internet node and no cloud node exist on the production side.
   Sign-in and directory search are intra-network calls (CON-014, CON-006).
@@ -177,6 +183,12 @@ stop
 A failed gate returns the SCM release with the failing criterion; it does not open a new deployment
 path. Gate verdicts and any lessons learned are recorded in the Release Notes from Transition onwards.
 
+Both gates are stretches of human validation, not agent work: their queue time is reported apart,
+never added to agent time, and bounded by R004 (ceiling 14 days, after which the process suspends
+and nothing is auto-filled). The install-site gate turns on the real Keycloak and AD values, whose
+arrival is R003 — the deployment never waits on them, because every stand-in path is exercised at
+the development-site gate.
+
 ## 5. Packaging and Bill of Materials
 
 | Deliverable | Form | Owner |
@@ -217,18 +229,25 @@ Notes carry the summary.
 
 ## 8. Deployment Risks
 
-All risks below are in the Risk List and are accepted under the stakeholder's pre-granted risk
-acceptance policy; the deployment view of each is stated here.
+The deployment view of each risk the Risk List registers, with the response as the register
+states it: R001, R002, R003, R004, R006, R007, R010 and R012 are accepted under STK-001's
+pre-granted risk acceptance policy, in the class each names; R005, R008 and R009 are accepted on
+the Project Manager's authority inside Moderate; R011 is avoided, not accepted.
 
 | Risk | Effect on deployment | Deployment response |
 |---|---|---|
 | R001 | Directory shows empty job title or extension after install | The stand-in directory carries empty-attribute entries (CON-017); the empty-field path is exercised at the development-site gate; gaps in real data are corrected in AD by Infrastructure, outside the portal |
+| R002 | Employees keep to Excel after go-live | Go-live includes the stakeholder's communication of the change; adoption is measured by BG-003 and AC-004 on the live portal |
 | R003 | Validation against real Keycloak and AD arrives late and the install-site gate cannot be scheduled | Deployment never waits on the real values: placeholders in configuration, the whole of build and test runs against the stand-ins; the gate is a scheduled human validation, and its delay is answered by another iteration, never by a scope cut |
+| R004 | The install-site gate and the milestone gates are queues of days of human waiting, not working time, and the go-live date moves with the queue | Gate queue time is reported apart from agent time and never summed into it; the ceiling is 14 days, after which the process suspends and nothing is auto-filled |
 | R005 | A real OIDC client secret or LDAP bind credential reaches the repository or a CI log | Placeholders only in the repository and CI (CON-017, CON-015); real values are written by Infrastructure at deployment; a leaked real credential is rotated by its owner |
+| R006 | The clocking page's script, and with it the AC-005 retry path, breaches NFR-001's two thresholds on the deployed estate | The thresholds are measured at the development-site gate; a deviation from CON-012 or AC-005 is a Change Request, never a silent scope cut |
+| R007 | Spend rises across the deployment stages without the milestone passing | The remedy is another iteration of the phase, never cutting or deferring declared scope (CON-016) |
+| R008 | A retried clocking POST is accepted twice and the day carries a duplicate clocking | The duplicate path is exercised at the development-site gate at the 5-minute boundary; a duplicate on a day is corrected by HR under UC-011, audited with who, when, previous value and reason |
 | R009 | The pinned .NET 10 or PostgreSQL 18 major is not available on the estate | Version policy is a deployment precondition checked at gate one; an unavailable pinned major is a Change Request, never a silent float |
 | R010 | Acceptance criteria AC-001 to AC-005 are measured on people using the live portal, not on CI evidence | The two gates above sequence the evidence: development-site gate on CI, install-site gate on the live portal; human validation time is queue time, not working time |
 | R011 | A baseline is tagged from a commit whose build run nobody has observed green at the head of `main` | The Integrator re-establishes a successful run of the project build at the head of `main` before any build rests on it; the release baseline is cut only from a commit with an observed green run |
-| R002 | Employees keep to Excel after go-live | Go-live includes the stakeholder's communication of the change; adoption is measured by BG-003 and AC-004 on the live portal |
+| R012 | A withheld milestone sanction sends the phase into an iteration the roadmap did not plan | The remedy the policy names is another iteration; a gate is asked once per milestone review and no role is added to recover a refusal |
 
 ## 9. Open Decisions Carried Forward
 
@@ -236,6 +255,6 @@ acceptance policy; the deployment view of each is stated here.
   Transition work; this strategy fixes the mode, the environments, the topology and the
   two gates.
 - The Deployment Model optional artifact is NOT TRIGGERED (Development Case § Optional Artifact
-  Triggers, re-evaluated this iteration): the topology stays in the Software Architecture
+  Triggers, re-evaluated every iteration): the topology stays in the Software Architecture
   Document's Deployment View and in this strategy. Re-evaluated in Elaboration.
 - Release Notes are drafted and evolved in Transition; none is produced in Inception.
