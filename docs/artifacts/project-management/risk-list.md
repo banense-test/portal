@@ -194,4 +194,5 @@ stop
 | R008 | — | DependsOn | AC-005, CON-001, UC-001 |
 | R009 | — | DependsOn | CON-011, CON-013, NFR-006 |
 | R010 | — | DependsOn | AC-001, AC-002, AC-003, AC-004, AC-005 |
+| R011 | — | DependsOn | CON-015 |
 
