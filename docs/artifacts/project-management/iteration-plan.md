@@ -3,18 +3,19 @@
 - Status: Draft — Inception iteration 3
 - Milestone Target: Lifecycle Objectives (LCO)
 ## Iteration Objectives
-**Inception, iteration 2 — the correction iteration.** The stakeholder withheld the sanction to advance past the LCO with two Major findings open on the Software Architecture Document (Software Architecture Document#F1, Software Architecture Document#F2) and two Minors recorded on other artifacts. This iteration closes those findings and returns the corrected baseline to the LCO review; it adds no scope.
+**Inception, iteration 3 — the second correction iteration.** The stakeholder withheld the sanction to advance past the LCO a second time, with one Major finding open on the Use-Case Model (Use-Case Model#F2 — the suspect edge COMP-002 → UC-001) and six Minor findings open across four artifacts, and ordered the team to fix the current findings. This iteration closes every finding open on the Inception baseline and returns the corrected baseline to the LCO review; it adds no scope.
 
 | # | Objective | Evidence that closes it |
 |---|---|---|
-| O1 | Every finding open on the Inception baseline is corrected: the two Major findings on the Software Architecture Document and the two Minor findings on the Development Case and the Use-Case Model | Software Architecture Document#F1, #F2 corrected; Development Case#F1 corrected; Use-Case Model#F1 corrected |
-| O2 | The register is re-scored against what the SCM observes now — the project build at the head of `main` is green | Risk List — R011 re-scored; the head-of-main run state recorded |
-| O3 | The roadmap carries the second Inception iteration and the gate that ordered it; the current and next iteration plans are rebaselined on the measured actual of a closed iteration | Iteration Plan — Plan and Milestones, Resources |
-| O4 | The corrected baseline is in a state the stakeholder can confirm at the LCO gate | Evaluation Criteria, and the LCO milestone review |
+| O1 | The one open Major finding is resolved: the suspect edge COMP-002 → UC-001 is reviewed against the corrected UC-001 and cleared or re-registered by formal trace registration | Use-Case Model#F2 released in the trace tree — the edge reads OK, not SUSPECT |
+| O2 | Every open Minor finding on the Inception baseline is corrected — the iteration-dated diagram titles on the Vision, the Use-Case Model and the Software Architecture Document, the dangling scale citation on the Risk List, and the stale per-iteration surface and component enumeration on the Test Evaluation Summary | Vision#F1, Use-Case Model#F3, Software Architecture Document#F4, Risk List#F1, Test Evaluation Summary#F1 and #F2 corrected in their artifacts |
+| O3 | The register is re-read against what the SCM observes now and against what the withheld sanction proved | Risk List — R011 re-read on the current build observation; R012 re-scored on the materialised mechanism; every other risk re-read |
+| O4 | The roadmap carries the third Inception iteration and the gate that ordered it; the current and next iteration plans stand on the measured actuals of the closed iterations | Iteration Plan — Plan and Milestones, Resources |
+| O5 | The corrected baseline is in a state the stakeholder can confirm at the LCO gate | Evaluation Criteria, and the LCO milestone review |
 
-**Out of these objectives this iteration.** No functional behaviour is implemented in Inception, in either iteration. The Implementation discipline runs here for the build state at the head of `main` only, not for component implementation, which is Construction's stage. No acceptance criterion is verified by test this iteration; each is bound to the iteration whose exit criteria will name it (see Evaluation Criteria).
+**Out of these objectives this iteration.** No functional behaviour is implemented in Inception, in any of its three iterations. The Implementation discipline runs here for the build state at the head of `main` only, not for component implementation, which is Construction's stage. No acceptance criterion is verified by test this iteration; each is bound to the iteration whose exit criteria will name it (see Evaluation Criteria).
 
-**What this iteration does not do.** It does not re-open the declared scope, which the stakeholder confirmed, and it does not re-run the Inception stages that closed without a finding — the Vision, the Supplementary Specification, the use-case survey and the architecture decomposition stand as baselined.
+**What this iteration does not do.** It does not re-open the declared scope, which the stakeholder confirmed, and it does not re-run the Inception stages that carry no open finding — the Development Case, the Supplementary Specification, the use-case survey and the architecture decomposition stand as baselined.
 ## Plan and Milestones
 ### Coarse Roadmap
 
