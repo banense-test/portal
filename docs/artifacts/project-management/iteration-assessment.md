@@ -155,7 +155,6 @@ No functional behaviour is implemented in Inception; the Implementation discipli
 Bound to later iterations, not to this one: AC-001, AC-002, AC-003 to Construction C-1 / C-2 and verified in Transition T-1; AC-004 to Transition T-1; AC-005 partly stated here as SS-08 and specified in UC-001, executed from Elaboration E-1 (Iteration Plan, Evaluation Criteria).
 
 ## Results Relative to Evaluation Criteria
-
 One line per exit criterion the Iteration Plan carried. A criterion is judged on its own evidence; no finding is open on any artifact at this assessment to be cited beside any line.
 
 | # | Exit criterion | Result | Evidence |
@@ -166,7 +165,7 @@ One line per exit criterion the Iteration Plan carried. A criterion is judged on
 | EC-4 | No High or Significant risk is accepted without the stakeholder's grant; each names the class of the recorded pre-granted policy it falls in | Met | Risk List — Risk Classification, grant instrument of STK-001; R001, R003, R004, R007, R010 name their class; R011 is Significant and avoided, not accepted |
 | EC-5 | The coarse roadmap carries the milestone sequence, iteration boundaries and the agent role profile; the current and next plans are fine-grained and carry no size in a unit this system does not measure | Met | Iteration Plan — Plan and Milestones (Coarse Roadmap, Current Iteration Plan, Next Iteration Plan), Resources |
 | EC-6 | No spend figure appears before a phase has closed; the two currencies are reported apart and never summed; no calendar date is projected | Met | Iteration Plan — both gantt diagrams are unanchored and state no duration; Risk List R004, R007. This assessment is the first place a measured figure appears |
-| EC-7 | The candidate architecture is named inside the recorded version policy | Met | Software Architecture Document — Technology baseline (pinned), Logial view, COMP-001..COMP-011, ADR-001..ADR-008 |
+| EC-7 | The candidate architecture is named inside the recorded version policy | Met | Software Architecture Document — Technology baseline (pinned), Logical View, COMP-001..COMP-011, ADR-001..ADR-008 |
 | EC-8 | The build environment runs and produces the executable build; the CI holds no credential and never deploys | Met at the declared commit; **not** met at the head of `main` | `scm_get_build_status`: run 50516470407 success at 7737fb2f; run 50516869811 at d72c5431 cancelled. CI holds no credential and never deploys (CON-015, Iteration Plan work item 8) — variance A, R011 |
 | EC-9 | The process, contribution, deployment and branching rules are recorded | Met | Development Case (classification, optional triggers, version policy, tool references); `docs/CONTRIBUTING.md`, `docs/DEPLOYMENT_STRATEGY.md`, `docs/BRANCHING_STRATEGY.md` |
 | EC-10 | The Iteration Assessment records objectives met or missed against EC-1..EC-9 before the milestone review reads it | Met | this artifact, written before the review |
