@@ -305,6 +305,80 @@ TES -[norank]-> TOT
 
 This diagram is the corrected count of record: 105 points = 94 Pass, 7 Fail, 4 NotApplicable. Where an earlier line of this section's prose said 90/6/9, this matrix and the recorded inspections are the truth and replace it.
 
+#### Defect Distribution
+
+Reviewer lens, LCO re-review iteration 2 — findings of this lens by severity × artifact:
+
+```plantuml
+@startuml
+title LCO re-review iteration 2 - defect distribution: findings of this lens by severity x artifact
+
+skinparam classAttributeIconSize 0
+
+class "Development Case" as DCf {
+  findings : 0
+  note : DC#F1 (Minor) closed Resolved this gate
+}
+
+class "Vision" as VISf {
+  Minor : 1
+  keys : VIS#F1 contained-defect
+}
+
+class "Use-Case Model" as UCMf {
+  Major : 1
+  Minor : 1
+  keys : UCM#F2 trace-gap + UCM#F3 contained-defect
+  note : UCM#F1 (Minor) closed Resolved this gate
+}
+
+class "Supplementary Specification" as SSSf {
+  findings : 0
+}
+
+class "Risk List" as RSKf {
+  Minor : 1
+  Info : 1
+  keys : RSK#F1 contained-defect + RSK#F2 observation
+}
+
+class "Iteration Plan" as ITPf {
+  findings : 0
+}
+
+class "Software Architecture Document" as SADf {
+  Minor : 1
+  Info : 1
+  withdrawn : 1 (SAD#F3 Major, Rejected)
+  keys : SAD#F4 contained-defect + SAD#F5 observation
+  note : SAD#F1 and SAD#F2 (both Major) closed Resolved this gate
+}
+
+class "Test Evaluation Summary" as TESf {
+  Minor : 2
+  keys : TES#F1 + TES#F2 contained-defect
+}
+
+class "Totals of this lens" as TOT {
+  recorded : 10 (2 Major, 6 Minor, 2 Info)
+  withdrawn : 1 (SAD#F3 Rejected)
+  standing : 9 (1 Major, 6 Minor, 2 Info)
+  open Critical : 0
+}
+
+DCf -[norank]-> TOT
+VISf -[norank]-> TOT
+UCMf -[norank]-> TOT
+SSSf -[norank]-> TOT
+RSKf -[norank]-> TOT
+ITPf -[norank]-> TOT
+SADf -[norank]-> TOT
+TESf -[norank]-> TOT
+@enduml
+```
+
+Nine findings stand: one Major (UCM#F2 — the System Analyst's trace-registration work), six Minor, two Info. Four closures and one withdrawal were recorded this gate: Development Case#F1, Use-Case Model#F1, Software Architecture Document#F1 and #F2 Resolved; Software Architecture Document#F3 Rejected. The Review Record is complete on my lens; the gate question is asked once, by the Management Reviewer, with this record.
+
 ### Management Reviewer lens
 <!-- review: Inception I1 -->
 
