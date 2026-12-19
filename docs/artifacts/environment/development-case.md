@@ -5,7 +5,6 @@
 - Milestone Target: Lifecycle Objectives (LCO)
 
 ## Tailoring Overview
-
 Portal is an internal web portal for Cuba Corp: clocking (FR-001, FR-010, FR-011), internal news (FR-002 to FR-006), corporate directory (FR-007, FR-008) and the monthly CSV export (FR-009). This document holds only the project's deltas from the IARI Development Case baseline; the baseline holds the roster, the CORE catalog, the canonical intensity matrix and the ownership map, and is not restated here.
 
 **Organization assessment (S1).** The development organization is the engine's 26-role roster, one agent per role, every role invoked once per stage of the iteration sequence. No human developer is on the team: the technical roles build and test against the stand-ins named in CON-017, and the real Keycloak and AD are validated by Infrastructure and HR, not by the team. There is no budget cap on token spend (CON-016) — iteration spend is measured and forecast, never used to cut scope. Process maturity: the baseline's discipline ordering, exit criteria and milestone reviews hold unchanged; no discipline is added, no milestone criterion is added.
@@ -47,7 +46,7 @@ DC ..> CI : references by path and owner
 
 ```plantuml
 @startuml
-title Portal — departures from the IARI baseline, Inception iteration 1
+title Portal — departures from the IARI baseline
 
 start
 :Process Engineer — Development Case;
@@ -83,7 +82,6 @@ end note
 stop
 @enduml
 ```
-
 ## Disciplines and Intensity
 
 Discipline intensity per phase is the canonical matrix, unchanged. This project states no deviation from it and none is granted.
