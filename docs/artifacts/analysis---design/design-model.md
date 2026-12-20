@@ -1,11 +1,13 @@
+## Document Control
 - Phase: Elaboration
 - Status: Draft — Elaboration iteration 1
 - Milestone Target: Lifecycle Architecture (LCA)
 
 ## Boundary Classes and Navigation Map
+
 ### Boundary classes per screen
 
-Eleven boundary classes, one per screen or client-side control, all inside COMP-001 Portal Pages. The screen-to-use-case mapping and the navigation model live in the Use-Case Model, Interaction storyboards — the state machine there is the navigation map; this section names the class that renders each state.
+Eleven boundary classes, one per screen or client-side control, all inside COMP-001 Portal Pages. The screen-to-use-case mapping and the navigation model live in the Use-Case Model, Interaction storyboards — the state machine there is the navigation map; this section names the class that renders each state. The UI Designer opened the Design Class numbering with CLS-001..CLS-011; the Designer continues from CLS-012.
 
 ```plantuml
 @startuml
@@ -102,3 +104,18 @@ The conventions every screen follows. The visual layer is fixed by `docs/inputs/
 | Language and actor names | English only; the two actors are addressed on screen as Employee and HR Administrator | NFR-009 |
 | Absence of screens | No archive, no delete, no audit view, no permission screen, no category administration, no employee edit form, no self-service clocking correction. These screens do not exist; none is stubbed | CON-004, CON-005, CON-006, CON-002, NFR-003, CON-021 |
 
+## Traceability
+
+| Element | Traces From | Link Type | Traces To |
+|---|---|---|---|
+| CLS-001 | UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-010, UC-011 | Realizes | — |
+| CLS-002 | UC-001, UC-002, UC-009 | Realizes | — |
+| CLS-003 | UC-002 | Realizes | — |
+| CLS-004 | UC-007, UC-008 | Realizes | — |
+| CLS-005 | UC-004, UC-005, UC-006 | Realizes | — |
+| CLS-006 | UC-003, UC-004, UC-006 | Realizes | — |
+| CLS-007 | UC-009, UC-010 | Realizes | — |
+| CLS-008 | UC-011 | Realizes | — |
+| CLS-009 | UC-002, UC-007 | Realizes | — |
+| CLS-010 | UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-010, UC-011 | Realizes | — |
+| CLS-011 | UC-001 | Realizes | — |
