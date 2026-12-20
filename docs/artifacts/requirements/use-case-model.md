@@ -298,19 +298,6 @@ end note
 - **A3 — the employee has no worker category.** The `WorkerCategory` cell is empty (CON-005).
 - **A4 — the day's clocking was corrected or inserted by HR.** `Corrected` is Y and the corrected times are the values exported; the audit record holds who, when, previous value and reason (CON-002, NFR-003).
 
-### Use cases outlined for Elaboration
-
-| UC | Actor goal, one line | Key declared rules it must honour |
-|---|---|---|
-| UC-002 Read Internal News | Employee reads news newest first, filters by General / HR / IT / Events, sees the featured item as a banner | FR-002, CON-021, CON-003, NFR-006; reading is one-way — no comments, no reactions; no archive screen (CON-004) |
-| UC-003 Publish News Item | HR publishes an item with title, body, date and category so employees see it | FR-003, CON-021, NFR-003 — the publication is audited with who and when |
-| UC-004 Edit Published News Item | HR corrects an already-published item so a typo needs no republish | FR-004, NFR-003 — the edit is audited exactly like the publication |
-| UC-005 Unpublish News Item | HR hides an item without deleting it; if it was featured it is un-featured and no other item is promoted | FR-005, CON-004, CON-003, NFR-003 |
-| UC-006 Feature News Item | HR sets or clears the featured flag, at publish or edit; featuring one un-features the previous; HR may leave none | FR-006, CON-003 |
-| UC-008 Assign Worker Category | HR assigns or clears a worker's category from the directory screen — the only write the portal makes about a person | FR-008, CON-005, CON-007, NFR-003, CON-006 — never writes to AD |
-| UC-010 View All Employees' Clockings | HR sees all employees' clockings for a month and spots the incomplete day; the view changes nothing | FR-010, NFR-001, NFR-002 — acting on what it shows is UC-011 |
-| UC-011 Correct or Insert Clockings | HR corrects a clocking (typically the forgotten clock-out an employee reports) or inserts one never recorded | FR-011, CON-002, CON-001, NFR-003 — HR-only, original never overwritten or deleted, audited with who, when, previous value, reason |
-
 ### UC-002 Read Internal News
 
 **Primary actor:** Employee (the HR Administrator performs the same use case). **Priority:** Must. **Volatility:** Low.
