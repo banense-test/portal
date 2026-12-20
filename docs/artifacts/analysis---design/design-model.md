@@ -20,7 +20,6 @@ The analysis model resolves the eleven use cases of the Use-Case Model into sixt
 
 ACL-016 AdDirectoryGateway is a boundary participant on the external-system edge: it is the one analysis class that reaches Active Directory (CON-006), and it is shared by UC-007 and UC-009 — read only, never written.
 ## Use-Case Realizations
-
 Eight realizations, SEQ-001..SEQ-008, covering all eleven use cases. Each is a collaboration of the boundary classes CLS-001..CLS-011 and the analysis classes ACL-001..ACL-016. A participant's message signature fixes the operation the class diagram declares.
 
 | SEQ | UC | Scope of the realization |
@@ -583,6 +582,76 @@ else HR level
   end note
 end
 deactivate PAGE
+@enduml
+```
+
+### Resolution of the realizations to design-class operations
+
+SEQ-001..SEQ-008 above are analysis-level collaborations: they fix the order of responsibilities, the alternative paths and the invariants each path must hold. This table resolves every participant and every message of those diagrams to the design class that carries it and the interface operation the Implementer codes against — the signatures are those of the class diagrams below and of the Interface Contracts section. No message in a realization reaches a class other than the ones named here.
+
+| SEQ | Boundary lifeline | Control lifeline → design class and interface operation | Entity lifeline → design class and repository call |
+|---|---|---|---|
+| SEQ-001 UC-001 | CLS-002 ClockingView, CLS-011 ClockingPressScript | ACL-001 → CLS-012 ClockingService · INT-001 `TodayStatusAsync`, `RecordPressAsync`, `CurrentMonthHistoryAsync`; ACL-015 → CLS-023 PortalAuthorizer · INT-007 `ResolveCallerAsync` | ACL-002 → CLS-013 ClockingRecord · `IClockingRepository.FindEffectiveAsync`, `FindByIdempotencyKeyAsync`, `InsertAsync`, `FindByAccountMonthAsync` |
+| SEQ-002 UC-007 | CLS-004 DirectoryView | ACL-003 → CLS-019 DirectorySearchService · INT-005 `SearchAsync(DirectoryCriteria)`; ACL-015 → CLS-023 · INT-007 `ResolveCallerAsync` | ACL-004 → CLS-020 DirectoryEntry (value, never stored); ACL-005 → CLS-021 WorkerCategoryService · INT-006 `ReadAsync`; ACL-016 → CLS-026 LdapDirectoryGateway · INT-009 `ReadEmployeesAsync` |
+| SEQ-003 UC-009 | CLS-007 ClockingReportPage | ACL-009 → CLS-015 ClockingReportExporter · INT-003 `ExportMonthAsync(year, month)`; ACL-015 → CLS-023 · INT-007 `RequireHrAsync` | ACL-002 → CLS-013 · `IClockingRepository.FindByMadridMonthAsync`; ACL-005 → INT-006 `ReadAsync`; ACL-010 → CLS-016 ExportRow · `ToCsvLine()`; ACL-016 → CLS-026 · INT-009 `ReadEmployeesAsync` |
+| SEQ-004 UC-011 | CLS-008 CorrectionFormPage | ACL-008 → CLS-014 HrClockingService · INT-002 `CorrectAsync(ClockingCorrection)` / `InsertAsync(ClockingCorrection)`; ACL-015 → CLS-023 · INT-007 `RequireHrAsync`; ACL-013 → CLS-024 AuditTrailWriter · INT-008 `AppendAsync(AuditEntry, tx)` | ACL-002 → CLS-013 · `IClockingRepository.FindEffectiveAsync`, `InsertAsync`; ACL-014 → CLS-025 AuditRecord · `IAuditRepository.InsertAsync` |
+| SEQ-005 UC-003..UC-006 | CLS-006 NewsFormPage, CLS-005 NewsAdminView | ACL-011 → CLS-017 NewsService · INT-004 `PublishAsync`, `EditAsync`, `UnpublishAsync`, `SetFeaturedAsync`; ACL-015 → CLS-023 · INT-007 `RequireHrAsync`; ACL-013 → CLS-024 · INT-008 `AppendAsync` | ACL-012 → CLS-018 NewsItem · `INewsRepository.UpsertAsync`, `FindByIdAsync`, `ClearFeaturedExceptAsync`; ACL-014 → CLS-025 · `IAuditRepository.InsertAsync` |
+| SEQ-006 UC-002 | CLS-003 NewsView, CLS-002 (featured banner) | ACL-011 → CLS-017 NewsService · INT-004 `ListPublishedAsync(category)`; ACL-015 → CLS-023 · INT-007 `ResolveCallerAsync` | ACL-012 → CLS-018 NewsItem · `INewsRepository.ListPublishedAsync`, `FindFeaturedAsync` |
+| SEQ-007 UC-008 | CLS-004 DirectoryView | ACL-006 → CLS-021 WorkerCategoryService · INT-006 `AssignAsync`, `ClearAsync`; ACL-015 → CLS-023 · INT-007 `RequireHrAsync`; ACL-013 → CLS-024 · INT-008 `AppendAsync` | ACL-005 → CLS-022 WorkerCategoryLink · `ICategoryRepository.UpsertAsync`, `RemoveAsync`; ACL-014 → CLS-025 · `IAuditRepository.InsertAsync` |
+| SEQ-008 UC-010 | CLS-007 ClockingReportPage | ACL-007 → CLS-014 HrClockingService · INT-002 `MonthOverviewAsync(year, month)`; ACL-015 → CLS-023 · INT-007 `RequireHrAsync` | ACL-002 → CLS-013 ClockingRecord · `IClockingRepository.FindByMadridMonthAsync` |
+
+Every write path that appends an audit record passes the open transaction from `CLS-027 PortalStore.BeginTransactionAsync()` into `INT-008 AppendAsync(entry, tx)` — the audited change and its audit row commit or roll back together (NFR-003, SS-03). `INT-001 RecordPressAsync` is the one control operation that never calls `INT-008`.
+
+```plantuml
+@startuml
+title UC-001 Clock In and Clock Out — design-level realization: the design classes, interface operations and store calls the Implementer codes
+
+actor "Employee\nSTK-004" as EMP
+boundary "CLS-002 ClockingView\nCOMP-001" as VIEW
+boundary "CLS-011 ClockingPressScript\nCOMP-001" as SCRIPT
+control "CLS-012 ClockingService\nCOMP-002" as SVC
+control "CLS-023 PortalAuthorizer\nCOMP-008" as AUTH
+entity "CLS-013 ClockingRecord\nCOMP-002" as REC
+database "CLS-027 PortalStore\nCOMP-011" as STORE
+
+EMP -> VIEW : GET Clocking page
+VIEW -> AUTH : INT-007 ResolveCallerAsync(principal)
+AUTH --> VIEW : Caller(SamAccountName, IsHrAdministrator)
+VIEW -> SVC : INT-001 TodayStatusAsync(account)
+SVC -> STORE : IClockingRepository\nFindEffectiveAsync(account, MadridToday, ClockIn|ClockOut)
+STORE --> SVC : effective rows
+SVC --> VIEW : ClockingStatus(ClockInAtUtc?, ClockOutAtUtc?, IsComplete)
+VIEW --> EMP : Clock In or Clock Out button — the one matching the status
+
+EMP -> SCRIPT : press the button
+SCRIPT -> SCRIPT : pressedAtUtc = now();\nidempotencyKey = crypto.randomUUID() (AC-005)
+SCRIPT -> AUTH : INT-007 ResolveCallerAsync(principal)
+AUTH --> SCRIPT : Caller(SamAccountName)
+SCRIPT -> SVC : INT-001 RecordPressAsync(account, kind,\npressedAtUtc, idempotencyKey)
+
+alt key not seen before
+  SVC -> SVC : ResolveCalendarDate(pressedAtUtc) — Europe/Madrid date
+  SVC -> STORE : FindByIdempotencyKeyAsync(key) — none
+  SVC -> STORE : InsertAsync(ClockingRecord)
+  STORE --> SVC : new Id
+  SVC --> SCRIPT : RecordedClocking(Id, pressedAtUtc, CalendarDate, WasDuplicate = false)
+else key already seen — a retry or a double submit
+  SVC -> STORE : FindByIdempotencyKeyAsync(key)
+  STORE --> SVC : the row that key produced
+  SVC --> SCRIPT : RecordedClocking(…, WasDuplicate = true) — nothing written
+end
+
+SCRIPT --> EMP : confirmation — the recorded time in Europe/Madrid
+note right of SVC
+  No call to INT-008 IAuditTrail on this path (SS-03):
+  the row already carries who (EmployeeAccount) and
+  when (PressedAtUtc).
+end note
+note right of STORE
+  Unique index on IdempotencyKey resolves two concurrent
+  copies of one press: one insert wins, the other is a
+  no-op (AC-005, R008).
+end note
 @enduml
 ```
 
