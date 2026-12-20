@@ -308,3 +308,4 @@ endlegend
 | R011 | — | DependsOn | CON-015 |
 | R012 | — | DependsOn | BG-001, BG-002, BG-003, AC-004 |
 | R013 | — | DependsOn | NFR-003, CON-002, UC-003, UC-008, UC-011 |
+| R014 | — | DependsOn | CON-011, CON-015, UC-001, UC-007 |
