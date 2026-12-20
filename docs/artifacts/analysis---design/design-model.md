@@ -3197,10 +3197,10 @@ NewsAdmin --> Dir : sidebar Directory
 NewsAdmin --> Report : sidebar Clocking report — guard: HR AD group
 NewsAdmin --> NewsForm : Publish new item — guard: HR AD group
 NewsAdmin --> NewsForm : Edit — guard: HR AD group; the item is published (CON-004)
-NewsAdmin --> NewsAdmin : Unpublish — INT-004 UnpublishAsync, hidden and never deleted (CON-004)
-NewsAdmin --> NewsAdmin : Feature or Unfeature — INT-004 SetFeaturedAsync (CON-003)
+NewsAdmin --> NewsAdmin : Unpublish — INT-004 UnpublishAsync, hidden and never deleted; audit row appended (CON-004, SS-03)
+NewsAdmin --> NewsAdmin : Feature or Unfeature — INT-004 SetFeaturedAsync (CON-003); no audit row of its own (SS-03)
 
-NewsForm --> NewsAdmin : saved — INT-004 PublishAsync / EditAsync answered, audit appended (SS-03)
+NewsForm --> NewsAdmin : saved — INT-004 PublishAsync / EditAsync answered, audit row appended (SS-03)
 NewsForm --> NewsAdmin : Cancel — nothing written
 NewsForm --> NewsForm : refused — required field missing or category outside the four values (CON-021)
 
@@ -3213,7 +3213,7 @@ Report --> Report : Export CSV — guard: HR AD group, INT-003 ExportMonthAsync 
 Report --> Report : Export CSV refused — directory unreachable, no file produced (UC-009 A7)
 Report --> Corr : Correct or insert clocking — guard: HR AD group
 
-Corr --> Report : saved — INT-002 CorrectAsync / InsertAsync answered, audit appended (SS-07)
+Corr --> Report : saved — INT-002 CorrectAsync / InsertAsync answered; audit row appended with previous value and reason (SS-03); the day exports Corrected = Y (SS-07)
 Corr --> Report : Cancel — nothing written
 Corr --> Corr : refused — second pair that day, a time across midnight, an empty reason, or a correction with no original to supersede (CON-001, CON-002)
 
