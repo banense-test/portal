@@ -114,158 +114,174 @@ Volatility notes, for the architect's decomposition: **UC-001 is High** — the 
 
 Priority is MoSCoW. Every use case is **Must**: the declared scope contains no lower priority, and declared scope is never cut or deferred (CON-016).
 ## Use-Case Specifications
-#### UC-007 Search Employee Directory
+#### UC-009 Export Monthly Clocking CSV
 
-**Primary actor:** Employee (the HR Administrator performs the same use case; the category write is UC-008).
-**Priority:** Must. **Volatility:** High.
-**Trigger:** the employee enters a name, department or office, optionally picks a worker category.
-**Precondition:** the employee is authenticated (SS-01); Active Directory is reachable over LDAP.
-**Postcondition:** the employee sees the matching colleagues with name, job title, department, office, email, extension and worker category. Nothing is written and nothing is cached — the portal holds no local copy of the six AD fields (CON-006).
+**Primary actor:** HR Administrator. **Priority:** Must. **Volatility:** High.
+**Trigger:** HR asks for the export of one calendar month.
+**Precondition:** the caller is a member of the HR AD group (SS-02); the month is identified.
+**Postcondition:** a CSV is produced with the declared contract of SS-07; nothing in the store is modified — the export reads.
 
 **Main flow**
 
-1. The employee submits a search — a name, a department or an office — optionally with a worker category filter (FR-007).
-2. The portal reads the six AD-owned fields over LDAP and matches the entries on the submitted criteria (CON-006).
-3. The portal joins each entry by AD user id to the portal's own worker-category link (CON-007).
-4. The portal applies the category filter when one was given — an entry with no category never matches a filter (CON-005).
-5. The portal renders the list; each entry carries the six fields and its category, the category column also acting as the filter (FR-007).
+1. HR selects the calendar month to export.
+2. The portal evaluates the window in Europe/Madrid — 00:00 on the first day to 23:59:59 on the last day — and reads every clocking inside it (SS-07, CON-008).
+3. The portal resolves each employee's `FullName` from Active Directory over LDAP (CON-006) and the `WorkerCategory` from its own two-column link (CON-007); `EmployeeId` is the AD sAMAccountName already recorded on the clocking, which the portal read from that employee's authenticated session at press time and writes as-is (CON-009).
+4. The portal groups by employee and calendar date — one row per employee per day that has at least one clocking (FR-009).
+5. The portal writes the eight columns in the declared order — `EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected` — with `Date` ISO 8601, times 24-hour `HH:mm` without seconds, `HoursWorked` two-decimal hours computed from the recorded times rather than from the minute-rounded values shown, and `Corrected` = `Y` when HR corrected or inserted any clocking of that day.
+6. HR downloads the file.
 
 **Alternatives**
 
-- **A1 — an AD entry has an empty job title or extension (R001).** The field renders empty; no default is invented. The same holds for a worker with no category: the entry appears with the column blank (CON-005).
-- **A2 — LDAP is unreachable, or the corporate network is down.** The page shows the no-connection message; nothing is cached locally, so there is nothing to serve from a stale copy (AC-005).
-- **A3 — the category filter is applied and a colleague has no category.** That entry is excluded from the filtered result; unfiltered it appears with a blank category column (CON-005).
-- **A4 — the criteria match no entry.** The empty result list is shown; the four category values remain the only filter values.
-- **A5 — the criteria are empty and no filter is chosen.** The directory is not a full dump: an empty search shows no result list until a criterion or a filter is given.
+- **A1 — a day has a clock-in but no clock-out.** The row is still exported with `ClockOut` and `HoursWorked` empty — a zero would assert the employee worked no hours; the row stays so the incident stays visible to whoever fixes it (SS-07).
+- **A2 — a day has no clocking at all.** No row is produced; the portal records clockings, not absences (FR-009).
+- **A3 — the employee has no worker category.** The `WorkerCategory` cell is empty — no default value is invented (CON-005).
+- **A4 — the day's clocking was corrected or inserted by HR.** `Corrected` is `Y` and the corrected times are what the row carries; the audit record holds who, when, previous value and reason (CON-002, SS-03).
+- **A5 — the selected month holds no clocking.** The file is a header row and no data rows.
+- **A6 — an employee has only an inserted clocking and no recorded pair.** The day has a clocking, so it produces its row, with `Corrected` = `Y`.
+- **A7 — Active Directory is unreachable at export time.** The portal reports the no-connection state and produces no file — `FullName` cannot be resolved and the portal keeps no local copy of it (CON-006, AC-005).
 
 **Exception paths**
 
 | Path | Portal response | Nothing left behind |
 |---|---|---|
-| LDAP read times out or fails | the no-connection message; a retry re-reads AD (AC-005) | no cached directory page, no partial list |
-| The session is no longer authenticated (SS-01) | the request is refused; the page asks to sign in again | no directory data rendered |
-| An AD entry carries an attribute the portal does not map | the entry shows the six declared fields only — no extra attribute of AD is surfaced | no employee field beyond the declared six plus category |
+| The caller is not in the HR AD group (SS-02) | refused server-side; nothing is read and nothing is exported | no file, no partial download |
+| LDAP fails mid-export | the no-connection state; no partial file is produced | no half-written file |
+| The month window is entirely in the future or the past with no data | the header-row-only file (A5) | nothing modified |
+| A clocking of the window was corrected more than once | `Corrected` = `Y`; the row carries the current corrected times | the audit trail keeps every correction (SS-03) |
 
 **Scenario walk — concrete cases**
 
-| # | Employee searching | Situation | Expected outcome |
+| # | Month | Situation | Expected row |
 |---|---|---|---|
-| 1 | Ana, office Madrid | Searches "Bermúdez" by name | Entry shows name, job title, department, office, email, extension and category; phone and email found well inside 10 seconds (AC-003) |
-| 2 | Ana | Filters by worker category "Contractor" with no text criterion | Only entries whose category is Contractor; interns and uncategorised colleagues are not listed |
-| 3 | Luis, office Valencia | Searches by department "Finance" | Entries of that department across all three offices; an entry with an empty extension shows the field blank (R001) |
-| 4 | Marta, office Sevilla | Searches while the network is down | The no-connection message; no cached list is shown (AC-005) |
-| 5 | Ana | Searches a colleague with no worker category assigned | The entry appears with the category column blank — no default invented (CON-005) |
+| 1 | June 2026 | Ana, Full-time, clocks 08:02 in and 17:03 out on 22 June | `a.gomez, Ana Gómez, Full-time, 2026-06-22, 08:02, 17:03, 8.25, N` |
+| 2 | June 2026 | Ana clocks in 08:02 on 23 June and never clocks out | `..., 23 June, 08:02, , , N` — `ClockOut` and `HoursWorked` empty, row still present |
+| 3 | June 2026 | Luis has no category, clocks 08:10–16:40 on 24 June | `..., Luis Ruiz, , 2026-06-24, 08:10, 16:40, 8.50, N` — `WorkerCategory` empty |
+| 4 | June 2026 | HR corrected Ana's 23 June clock-out to 17:03 | `..., 23 June, 08:02, 17:03, 8.25, Y` |
+| 5 | June 2026 | Ana was on leave 25–26 June, no clockings | no rows for those dates — the portal records clockings, not absences |
+| 6 | June 2026 | A clocking recorded 23:59:30 on 30 June Madrid time | inside the window (23:59:59 on the last day) — one row dated 2026-06-30 |
 
 **Quantified acceptance points**
 
 | Point | Threshold | Source |
 |---|---|---|
-| Time to find a colleague's phone or email | under 10 seconds, from the directory page | AC-003 |
-| Page load for a directory search | under 3 seconds, full page as the employee experiences it | NFR-001 |
-| Fields shown per entry | exactly the six AD fields plus the worker category — no private personal information | FR-007, CON-006 |
-| Employee fields editable in the portal | none — read-only from AD | CON-006 |
-| Cached copy of the directory | none | AC-005, SS-11 |
+| Columns and their order | exactly `EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected` | FR-009, SS-07 |
+| Month window | 00:00 on the first day to 23:59:59 on the last, Europe/Madrid | SS-07, CON-008 |
+| `Date` format | ISO 8601, e.g. `2026-06-22` | SS-07 |
+| `ClockIn`, `ClockOut` format | 24-hour `HH:mm` without seconds, e.g. `08:02` | SS-07 |
+| `HoursWorked` format | two decimals, e.g. `8.25`, computed from the recorded times | SS-07 |
+| `Corrected` values | `Y` or `N` only, per employee-day | SS-07 |
+| Rows per employee-day | exactly 1 when the day has at least one clocking; 0 when it has none | FR-009 |
+| Missing clock-out | `ClockOut` and `HoursWorked` empty — never a zero | SS-07 |
+| `EmployeeId` | the AD sAMAccountName, no mapping table | CON-009 |
+| Store writes | none — the export is a read | FR-010 (the view changes nothing) |
 
 ```plantuml
 @startuml
-title UC-007 Search Employee Directory — read-only LDAP lookup with the portal's category link
+title UC-009 Export Monthly Clocking CSV — month window, column contract and the empty-value rules
 
-actor "Employee\nSTK-004" as EMP
-boundary "Directory page\nRazor Pages — CON-012" as UI
-control "Directory service" as SVC
-entity "Active Directory\nLDAP, read-only — CON-006" as AD
-entity "Worker category link\nAD user id -> category — CON-007" as DB
+|HR Administrator|
+start
+:Pick the calendar month to export\n(HR AD group — SS-02);
 
-EMP -> UI : submit search (name | department | office)\nand optional category filter
-activate UI
-UI -> SVC : search(criteria, categoryFilter)
-activate SVC
+|Portal|
+if (Caller in the HR AD group?) then (no)
+  :Refuse server-side — nothing is read, nothing is exported (SS-02);
+  stop
+else (yes)
+endif
 
-SVC -> AD : LDAP query — six AD-owned fields\n(name, job title, department, office, email, extension)
-activate AD
-AD --> SVC : matching entries
-deactivate AD
+:Evaluate the month in Europe/Madrid —\n00:00 on the first day to 23:59:59 on the last day (SS-07);
+:Read every clocking of the window —\neach carries the employee's own sAMAccountName,\nrecorded from that employee's session at press time (CON-009);
 
-SVC -> DB : read categories by AD user id
-activate DB
-DB --> SVC : AD user id -> category (may be absent)
-deactivate DB
+if (Active Directory reachable for FullName?) then (no)
+  :Show the no-connection state —\nthe portal keeps no local copy of FullName (CON-006),
+so no partial file is produced;
+  stop
+else (yes)
+endif
 
-alt category filter applied
-  SVC -> SVC : keep entries whose category matches;\nentries with no category never match a filter (CON-005)
-end
+:Read FullName over LDAP (CON-006)\nand the worker category from the portal's own link (CON-007);
+:Group by employee and calendar date —\none row per employee per day with at least one clocking (FR-009);
 
-alt AD entry has an empty job title or extension
-  SVC -> SVC : render the field empty — no invented default (R001, CON-017)
-end
+if (Does the month hold at least one clocking?) then (no)
+  :Produce the file with the eight-column header row\nand no data row;
+  |HR Administrator|
+  :Downloads an empty month — the file still states its columns;
+  stop
+else (yes)
+endif
 
-alt LDAP unreachable
-  SVC --> UI : error
-  UI --> EMP : show the no-connection message — nothing is cached (AC-005)
-else success
-  SVC --> UI : entries with the six AD fields + category
-  deactivate SVC
-  UI --> EMP : list of colleagues, category column filterable
-  deactivate UI
-end
-
-note right of DB
-  The portal owns exactly one person field.
-  No local copy of the six AD fields exists,
-  so nothing here can drift (CON-006, CON-007).
+|Portal|
+:Write the eight columns in the declared order —\nEmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected;
+note right
+  Date ISO 8601. ClockIn and ClockOut 24-hour HH:mm without seconds.
+  HoursWorked two decimals, computed from the recorded times,
+  not from the minute-rounded values shown.
+  Corrected = Y when HR corrected or inserted a clocking of that day.
 end note
+
+if (A day has a clock-in but no clock-out?) then (yes)
+  :Export ClockOut and HoursWorked EMPTY —\na zero would assert the employee worked no hours.\nThe row is still exported so the incident stays visible;
+else (no)
+  :Export the recorded ClockOut and the computed HoursWorked;
+endif
+
+if (The employee has no worker category?) then (yes)
+  :Export WorkerCategory empty — no default invented (CON-005);
+else (no)
+  :Export WorkerCategory as the link holds it;
+endif
+
+|HR Administrator|
+:Download the file — nothing in the store was modified;
+stop
+
+legend right
+  FR-009 the CSV contract
+  SS-07 column order, formats, Madrid month window
+  CON-009 EmployeeId is the sAMAccountName, no mapping table
+  CON-005 worker category may be empty
+  CON-006 FullName lives in AD — no local copy
+endlegend
 @enduml
 ```
 
 ```plantuml
 @startuml
-title UC-007 Search Employee Directory — criteria, the LDAP read and the category link
+title UC-009 — the export read path and its one external dependency
 
-|Employee|
-start
-:Open the directory page (already signed in — SS-01);
+actor "HR Administrator" as HR
+boundary "Clocking overview page\nRazor Pages (CON-012)" as PAGE
+control "Export endpoint\nREST API (CON-011)" as API
+database "PostgreSQL 18\nclockings, category link (CON-013)" as DB
+participant "Active Directory\nLDAP, read-only (CON-006)" as AD
 
-if (LDAP reachable and portal reachable?) then (no — AC-005)
-  |Portal|
-  :Show the no-connection message —\nnothing is cached locally (AC-005);
-  stop
-else (yes)
-endif
+HR -> PAGE : choose the calendar month, ask for the export
+PAGE -> API : GET monthly export (month)
+API -> API : check the HR AD group claim of the session (SS-02)
 
-|Employee|
-:Enter a name, department or office,\nand optionally pick a worker category;
+alt not an HR AD group member
+  API --> PAGE : refused — nothing read, nothing exported
+  PAGE --> HR : refused
+else HR AD group member
+  API -> DB : read the clockings whose Madrid calendar date lies in the month window (SS-07)
+  DB --> API : clockings, each carrying the sAMAccountName recorded on it (CON-009)
+  API -> DB : read the worker-category link by AD user id (CON-007)
+  DB --> API : AD user id to category, absent for some
+  API -> AD : resolve FullName for the distinct sAMAccountNames (CON-006)
 
-|Portal|
-:Read the six AD-owned fields over LDAP —\nname, job title, department, office, email, extension (CON-006);
-:Join each entry by AD user id to the portal's own\nworker-category link (CON-007);
-
-if (A category filter was applied?) then (yes)
-  :Keep only entries whose category matches —\nan entry with no category never matches (CON-005);
-else (no)
-  :Apply no category filter;
-endif
-
-if (Any entry matches?) then (no)
-  :Show the empty result list — no match for these criteria;
-  stop
-else (yes)
-endif
-
-:Render each entry with the six fields and its category —\nan empty job title or extension renders empty, no default invented (R001, CON-005);
-|Employee|
-:Find the colleague's phone and email (AC-003 — under 10 seconds);
-note right
-  Nothing is written and nothing is cached:
-  the portal keeps no local copy of the six fields (CON-006)
-end note
-stop
-
-legend right
-  FR-007 search by name, department or office, six READ-ONLY AD fields plus category
-  CON-005 the category column also filters the directory
-  R001 AD job title or extension may be empty
-  AC-003 find a colleague's phone or email in under 10 seconds
-endlegend
+  alt the directory is unreachable
+    API --> PAGE : no-connection state — no partial file is produced
+    PAGE --> HR : the no-connection message
+  else the directory answers
+    AD --> API : FullName per account
+    API -> API : group by employee and calendar date —\none row per employee per day with at least one clocking
+    API -> API : write the eight columns in the declared order (SS-07);
+    API -> API : ClockOut and HoursWorked empty where no clock-out exists
+    API --> PAGE : the CSV
+    PAGE --> HR : the file — nothing in the store was modified
+  end
+end
 @enduml
 ```
 ## Traceability
