@@ -3,6 +3,20 @@
 - Status: Draft — Elaboration iteration 1
 - Milestone Target: Lifecycle Architecture (LCA)
 
+## Design Overview
+
+The design resolves the sixteen analysis classes ACL-001..ACL-016 into sixteen design classes CLS-012..CLS-027 carried by the eleven components COMP-002..COMP-012 of the Software Architecture Document, behind eleven interfaces INT-001..INT-011. The eleven boundary classes CLS-001..CLS-011 the UI Designer authored stay unchanged; every one of them reaches the application layer through an interface and none of them reaches COMP-009, COMP-010 or COMP-011 directly.
+
+| Section | What it fixes |
+|---|---|
+| Domain Model | The analysis classes ACL-001..ACL-016 and the component each resolves into |
+| Use-Case Realizations | SEQ-001..SEQ-008 — one sequence diagram per architecturally significant collaboration, covering all eleven use cases |
+| Design Packages and Classes | The design classes per package with full signatures, the package organisation and the two state machines |
+| Interface Contracts | INT-001..INT-011 — operation signatures with preconditions and postconditions |
+| Boundary Classes and Navigation Map | The boundary classes CLS-001..CLS-011 and the UI patterns (UI Designer's section) |
+| Capsules, Protocols and Signals | Not applicable — the Portal has no capsule design; the Development Case records Capsule Design inactive |
+| Persistent Data Classes | The Database Designer's section — the record families this design depends on are stated per entity below |
+
 ## Domain Model
 
 The analysis model resolves the eleven use cases of the Use-Case Model into sixteen analysis classes — boundary participants already realized as CLS-001..CLS-011, eight control classes and six entity classes. Every analysis class is carried by a component of the Software Architecture Document; no analysis class sits outside the component baseline. Analysis class ids run ACL-001..ACL-016.
@@ -425,7 +439,7 @@ deactivate VIEW
 @enduml
 ```
 
-Alternative A1 (a complete pair already exists today) is the first `alt` arm's precondition: `todayStatus` returns Complete and the view renders the completed day rather than a button — no message of SEQ-001 stores a second pair.
+Alternative A1 (a complete pair already exists today) is carried by `todayStatus`: it returns Complete and the view renders the completed day rather than a button — no message of SEQ-001 stores a second pair.
 
 ### SEQ-002 — UC-007 Search Employee Directory
 
@@ -734,7 +748,7 @@ deactivate ADMIN
 @enduml
 ```
 
-UC-004 Edit Published News Item is the same collaboration with a different operation: `CLS-006` calls `ACL-011.edit(itemId, title, body, date, category, featureFlag)`; `edit()` validates the category against CON-021, refuses when the item is not published (CON-004), clears the previously featured item when the flag is newly set, updates `ACL-012` and appends `NewsEdited` through `ACL-013` in the same transaction. The audited content is author and timestamp, as for publication (NFR-003).
+UC-004 Edit Published News Item is the same collaboration with a different operation: CLS-006 calls `INews.EditAsync(id, NewsDraft)`; `NewsService` validates the category against CON-021, refuses when the item is not published (CON-004), clears the previously featured item when the flag is newly set, updates `NewsItem` and appends `NewsEdited` through `IAuditTrail` in the same transaction. The audited content is author and timestamp, as for publication (NFR-003).
 
 ### SEQ-006 — UC-002 Read Internal News
 
@@ -890,6 +904,785 @@ deactivate PAGE
 @enduml
 ```
 
+## Design Packages and Classes
+
+### Package organisation and dependency direction
+
+```plantuml
+@startuml
+title Design Model organisation — packages, components and the dependency direction between them
+
+skinparam componentStyle rectangle
+
+package "Presentation — COMP-001 Portal Pages (Razor Pages, CON-012)" {
+  class "CLS-001..CLS-010\nviews — one per screen" as VIEWS <<view>>
+  class "CLS-011 ClockingPressScript" as SCRIPT <<control>>
+}
+
+package "Application — .NET 10 REST API (CON-011)" {
+  package "Clocking" {
+    class "CLS-012 ClockingService\nCOMP-002" as S_CLK
+    class "CLS-014 HrClockingService\nCOMP-003" as S_HROPS
+    class "CLS-015 ClockingReportExporter\nCOMP-004" as S_EXP
+  }
+  package "News" {
+    class "CLS-017 NewsService\nCOMP-005" as S_NEWS
+  }
+  package "Directory" {
+    class "CLS-019 DirectorySearchService\nCOMP-006" as S_DIR
+    class "CLS-021 WorkerCategoryService\nCOMP-007" as S_CAT
+  }
+}
+
+package "Cross-cutting mechanisms" {
+  class "CLS-023 PortalAuthorizer\nCOMP-008" as S_AUTH
+  class "CLS-024 AuditTrailWriter\nCOMP-009" as S_AUD
+}
+
+package "Integration" {
+  class "CLS-026 LdapDirectoryGateway\nCOMP-010" as S_AD
+}
+
+package "Persistence" {
+  class "CLS-027 PortalStore\nCOMP-011" as S_STORE
+}
+
+VIEWS --> S_CLK
+VIEWS --> S_HROPS
+VIEWS --> S_EXP
+VIEWS --> S_NEWS
+VIEWS --> S_DIR
+VIEWS --> S_CAT
+SCRIPT --> S_CLK
+
+S_CLK ..> S_STORE
+S_HROPS ..> S_STORE
+S_HROPS ..> S_AUD
+S_EXP ..> S_STORE
+S_EXP ..> S_AD
+S_EXP ..> S_CAT
+S_NEWS ..> S_STORE
+S_NEWS ..> S_AUD
+S_DIR ..> S_AD
+S_DIR ..> S_CAT
+S_CAT ..> S_STORE
+S_CAT ..> S_AUD
+
+S_CLK ..> S_AUTH
+S_HROPS ..> S_AUTH
+S_EXP ..> S_AUTH
+S_NEWS ..> S_AUTH
+S_DIR ..> S_AUTH
+S_CAT ..> S_AUTH
+
+S_AUD ..> S_STORE
+
+note bottom of VIEWS
+  Every view reaches the application layer through an interface
+  (INT-001..INT-010); no view references a service class and no view
+  reaches COMP-009, COMP-010 or COMP-011 directly.
+end note
+note bottom of S_CLK
+  The one service that never calls COMP-009: the ordinary clocking
+  press is not an audited event (SS-03).
+end note
+note bottom of S_STORE
+  The only package that speaks SQL. Four record families, no
+  employee table (CON-006, CON-013).
+end note
+@enduml
+```
+
+### Design classes — inventory
+
+Sixteen design classes CLS-012..CLS-027, one per analysis class ACL-001..ACL-016. Supporting value objects, enums, configuration classes and repository interfaces carry no CLS label: they are part of the contract of the class that declares them and are not independent trace endpoints.
+
+| Design class | Analysis class | Component | Kind |
+|---|---|---|---|
+| CLS-012 ClockingService | ACL-001 | COMP-002 | service — implements INT-001 |
+| CLS-013 ClockingRecord | ACL-002 | COMP-002 | entity |
+| CLS-014 HrClockingService | ACL-007, ACL-008 | COMP-003 | service — implements INT-002 |
+| CLS-015 ClockingReportExporter | ACL-009 | COMP-004 | service — implements INT-003 |
+| CLS-016 ExportRow | ACL-010 | COMP-004 | value object |
+| CLS-017 NewsService | ACL-011 | COMP-005 | service — implements INT-004 |
+| CLS-018 NewsItem | ACL-012 | COMP-005 | entity |
+| CLS-019 DirectorySearchService | ACL-003 | COMP-006 | service — implements INT-005 |
+| CLS-020 DirectoryEntry | ACL-004 | COMP-006 | value object — never persisted |
+| CLS-021 WorkerCategoryService | ACL-006 | COMP-007 | service — implements INT-006 |
+| CLS-022 WorkerCategoryLink | ACL-005 | COMP-007 | entity — the two-column link |
+| CLS-023 PortalAuthorizer | ACL-015 | COMP-008 | service — implements INT-007 |
+| CLS-024 AuditTrailWriter | ACL-013 | COMP-009 | service — implements INT-008 |
+| CLS-025 AuditRecord | ACL-014 | COMP-009 | entity — append only |
+| CLS-026 LdapDirectoryGateway | ACL-016 | COMP-010 | adapter — implements INT-009 |
+| CLS-027 PortalStore | — | COMP-011 | repository — implements INT-010 |
+
+### Design classes — Clocking Service, HR Clocking Operations, Clocking Report Export
+
+```plantuml
+@startuml
+title Design classes — COMP-002 Clocking Service, COMP-003 HR Clocking Operations, COMP-004 Clocking Report Export
+
+skinparam classAttributeIconSize 0
+
+package "COMP-002 Clocking Service" {
+  interface "IClocking\nINT-001" as ICLK {
+    + TodayStatusAsync(account : string) : Task<ClockingStatus>
+    + RecordPressAsync(account : string, kind : ClockingKind, pressedAtUtc : DateTimeOffset, idempotencyKey : Guid) : Task<RecordedClocking>
+    + CurrentMonthHistoryAsync(account : string, year : int, month : int) : Task<IReadOnlyList<ClockingRecord>>
+  }
+
+  class "CLS-012 ClockingService" as ClockingService <<service>> {
+    - _store : IPortalStore
+    - _time : TimeProvider
+    + TodayStatusAsync(account : string) : Task<ClockingStatus>
+    + RecordPressAsync(account : string, kind : ClockingKind, pressedAtUtc : DateTimeOffset, idempotencyKey : Guid) : Task<RecordedClocking>
+    + CurrentMonthHistoryAsync(account : string, year : int, month : int) : Task<IReadOnlyList<ClockingRecord>>
+    - ResolveCalendarDate(pressedAtUtc : DateTimeOffset) : DateOnly
+  }
+
+  class "CLS-013 ClockingRecord" as ClockingRecord <<entity>> {
+    + Id : long
+    + EmployeeAccount : string
+    + CalendarDate : DateOnly
+    + Kind : ClockingKind
+    + PressedAtUtc : DateTimeOffset
+    + IdempotencyKey : Guid?
+    + IsCorrection : bool
+    + SupersedesClockingId : long?
+    + IsEffective() : bool
+  }
+
+  enum "ClockingKind" as CK {
+    ClockIn
+    ClockOut
+  }
+
+  class "ClockingStatus" as ClockingStatus <<value>> {
+    + ClockInAtUtc : DateTimeOffset?
+    + ClockOutAtUtc : DateTimeOffset?
+    + IsComplete : bool
+  }
+
+  class "RecordedClocking" as RecordedClocking <<value>> {
+    + Id : long
+    + PressedAtUtc : DateTimeOffset
+    + CalendarDate : DateOnly
+    + WasDuplicate : bool
+  }
+}
+
+package "COMP-003 HR Clocking Operations" {
+  interface "IHRClocking\nINT-002" as IHR {
+    + MonthOverviewAsync(year : int, month : int) : Task<IReadOnlyList<ClockingOverviewRow>>
+    + CorrectAsync(command : ClockingCorrection) : Task<CorrectionResult>
+    + InsertAsync(command : ClockingCorrection) : Task<CorrectionResult>
+  }
+
+  class "CLS-014 HrClockingService" as HrClockingService <<service>> {
+    - _store : IPortalStore
+    - _audit : IAuditTrail
+    + MonthOverviewAsync(year : int, month : int) : Task<IReadOnlyList<ClockingOverviewRow>>
+    + CorrectAsync(command : ClockingCorrection) : Task<CorrectionResult>
+    + InsertAsync(command : ClockingCorrection) : Task<CorrectionResult>
+    - ValidateDay(command : ClockingCorrection, effective : ClockingRecord?) : ValidationResult
+  }
+
+  class "ClockingCorrection" as ClockingCorrection <<command>> {
+    + EmployeeAccount : string
+    + CalendarDate : DateOnly
+    + Kind : ClockingKind
+    + TimeLocal : TimeOnly
+    + Reason : string
+  }
+
+  class "ClockingOverviewRow" as ClockingOverviewRow <<value>> {
+    + EmployeeAccount : string
+    + CalendarDate : DateOnly
+    + ClockInLocal : TimeOnly?
+    + ClockOutLocal : TimeOnly?
+    + IsComplete : bool
+    + IsCorrected : bool
+  }
+
+  class "CorrectionResult" as CorrectionResult <<value>> {
+    + Succeeded : bool
+    + Refusal : string?
+    + ClockingId : long?
+  }
+}
+
+package "COMP-004 Clocking Report Export" {
+  interface "IClockingExport\nINT-003" as IEXP {
+    + ExportMonthAsync(year : int, month : int) : Task<ExportResult>
+  }
+
+  class "CLS-015 ClockingReportExporter" as ClockingReportExporter <<service>> {
+    - _store : IPortalStore
+    - _categories : ICategoryRegistry
+    - _directory : IADDirectoryRead
+    + ExportMonthAsync(year : int, month : int) : Task<ExportResult>
+    - GroupByEmployeeDay(clockings : IReadOnlyList<ClockingRecord>) : IReadOnlyList<EmployeeDay>
+    - ResolveNames(accounts : IReadOnlySet<string>) : Task<IReadOnlyDictionary<string, AdUserRecord>>
+  }
+
+  class "CLS-016 ExportRow" as ExportRow <<value>> {
+    + EmployeeId : string
+    + FullName : string
+    + WorkerCategory : string?
+    + Date : DateOnly
+    + ClockIn : TimeOnly?
+    + ClockOut : TimeOnly?
+    + HoursWorked : decimal?
+    + Corrected : bool
+    + ToCsvLine() : string
+  }
+
+  class "ExportResult" as ExportResult <<value>> {
+    + FileName : string
+    + RowCount : int
+    + Csv : Stream
+  }
+}
+
+ICLK <|.. ClockingService
+ClockingService --> ClockingRecord : reads, appends
+ClockingService ..> ClockingStatus : returns
+ClockingService ..> RecordedClocking : returns
+ClockingService ..> CK
+
+IHR <|.. HrClockingService
+HrClockingService --> ClockingRecord : appends a superseding row
+HrClockingService --> IAuditTrail : append in the same transaction
+HrClockingService ..> ClockingCorrection : takes
+HrClockingService ..> ClockingOverviewRow : returns
+HrClockingService ..> CorrectionResult : returns
+
+IEXP <|.. ClockingReportExporter
+ClockingReportExporter ..> ExportRow : builds
+ClockingReportExporter ..> ExportResult : returns
+ClockingReportExporter --> ICategoryRegistry : reads category by AD user id
+ClockingReportExporter --> IADDirectoryRead : reads FullName
+
+note bottom of ClockingService
+  NFR-001: RecordPressAsync is one insert and no external call.
+  SS-03: it never calls IAuditTrail — the stored row already carries
+  who (EmployeeAccount) and when (PressedAtUtc).
+  AC-005: a repeated IdempotencyKey returns the stored row with
+  WasDuplicate = true and writes nothing.
+end note
+note bottom of HrClockingService
+  SS-12: a correction appends a new row with IsCorrection = true and
+  SupersedesClockingId = the effective row; the original row is never
+  updated and never deleted. The correction and its audit row share
+  one transaction through IPortalStore.
+end note
+note bottom of ExportRow
+  FR-009 / SS-07: the eight columns in the declared order. ClockOut and
+  HoursWorked stay null (empty in the CSV) where no clock-out exists.
+  ToCsvLine formats with InvariantCulture.
+end note
+@enduml
+```
+
+### Design classes — News Service, Directory Search, Worker Category Registry
+
+```plantuml
+@startuml
+title Design classes — COMP-005 News Service, COMP-006 Directory Search, COMP-007 Worker Category Registry
+
+skinparam classAttributeIconSize 0
+
+package "COMP-005 News Service" {
+  interface "INews\nINT-004" as INEWS {
+    + ListPublishedAsync(category : NewsCategory?) : Task<NewsList>
+    + PublishAsync(item : NewsDraft) : Task<NewsItem>
+    + EditAsync(id : long, item : NewsDraft) : Task<NewsItem>
+    + UnpublishAsync(id : long) : Task<NewsItem>
+    + SetFeaturedAsync(id : long, featured : bool) : Task<NewsItem>
+  }
+
+  class "CLS-017 NewsService" as NewsService <<service>> {
+    - _store : IPortalStore
+    - _audit : IAuditTrail
+    + ListPublishedAsync(category : NewsCategory?) : Task<NewsList>
+    + PublishAsync(item : NewsDraft) : Task<NewsItem>
+    + EditAsync(id : long, item : NewsDraft) : Task<NewsItem>
+    + UnpublishAsync(id : long) : Task<NewsItem>
+    + SetFeaturedAsync(id : long, featured : bool) : Task<NewsItem>
+    - ClearFeaturedExcept(id : long?) : Task
+  }
+
+  class "CLS-018 NewsItem" as NewsItem <<entity>> {
+    + Id : long
+    + Title : string
+    + Body : string
+    + Category : NewsCategory
+    + PublishedAtUtc : DateTimeOffset
+    + IsPublished : bool
+    + IsFeatured : bool
+  }
+
+  class "NewsDraft" as NewsDraft <<command>> {
+    + Title : string
+    + Body : string
+    + Date : DateOnly
+    + Category : NewsCategory
+    + Feature : bool
+  }
+
+  class "NewsList" as NewsList <<value>> {
+    + Items : IReadOnlyList<NewsItem>
+    + Featured : NewsItem?
+  }
+
+  enum "NewsCategory" as NC {
+    General
+    HR
+    IT
+    Events
+  }
+}
+
+package "COMP-006 Directory Search" {
+  interface "IDirectorySearch\nINT-005" as IDIR {
+    + SearchAsync(criteria : DirectoryCriteria) : Task<IReadOnlyList<DirectoryEntry>>
+  }
+
+  class "CLS-019 DirectorySearchService" as DirectorySearchService <<service>> {
+    - _directory : IADDirectoryRead
+    - _categories : ICategoryRegistry
+    + SearchAsync(criteria : DirectoryCriteria) : Task<IReadOnlyList<DirectoryEntry>>
+  }
+
+  class "DirectoryCriteria" as DirectoryCriteria <<value>> {
+    + Name : string?
+    + Department : string?
+    + Office : string?
+    + Category : WorkerCategory?
+  }
+
+  class "CLS-020 DirectoryEntry" as DirectoryEntry <<value>> {
+    + Name : string
+    + JobTitle : string?
+    + Department : string?
+    + Office : string?
+    + Email : string?
+    + Extension : string?
+    + Category : WorkerCategory?
+  }
+}
+
+package "COMP-007 Worker Category Registry" {
+  interface "ICategoryRegistry\nINT-006" as ICAT {
+    + ReadAsync(adUserIds : IReadOnlySet<string>) : Task<IReadOnlyDictionary<string, WorkerCategory>>
+    + AssignAsync(adUserId : string, category : WorkerCategory) : Task<CategoryResult>
+    + ClearAsync(adUserId : string) : Task<CategoryResult>
+  }
+
+  class "CLS-021 WorkerCategoryService" as WorkerCategoryService <<service>> {
+    - _store : IPortalStore
+    - _audit : IAuditTrail
+    + ReadAsync(adUserIds : IReadOnlySet<string>) : Task<IReadOnlyDictionary<string, WorkerCategory>>
+    + AssignAsync(adUserId : string, category : WorkerCategory) : Task<CategoryResult>
+    + ClearAsync(adUserId : string) : Task<CategoryResult>
+  }
+
+  class "CLS-022 WorkerCategoryLink" as WorkerCategoryLink <<entity>> {
+    + AdUserId : string
+    + Category : WorkerCategory
+  }
+
+  enum "WorkerCategory" as WC {
+    FullTime
+    PartTime
+    Contractor
+    Intern
+  }
+}
+
+INEWS <|.. NewsService
+NewsService --> NewsItem : reads, writes
+NewsService --> IAuditTrail : append in the same transaction
+NewsService ..> NewsDraft : takes
+NewsService ..> NewsList : returns
+NewsItem ..> NC
+
+IDIR <|.. DirectorySearchService
+DirectorySearchService --> IADDirectoryRead : reads the six AD fields
+DirectorySearchService --> ICategoryRegistry : joins by AD user id
+DirectorySearchService ..> DirectoryCriteria : takes
+DirectorySearchService ..> DirectoryEntry : returns
+
+ICAT <|.. WorkerCategoryService
+WorkerCategoryService --> WorkerCategoryLink : writes
+WorkerCategoryService --> IAuditTrail : append in the same transaction
+WorkerCategoryLink ..> WC
+
+note bottom of NewsService
+  CON-003: SetFeaturedAsync and the Feature flag of Publish/Edit clear the
+  currently featured item inside the same transaction; the store holds a
+  partial unique index as the backstop for any write path.
+  CON-004: UnpublishAsync sets IsPublished = false and, when it was featured,
+  IsFeatured = false. No delete operation exists.
+  CON-021: Category validated against the four enum values.
+end note
+note top of DirectoryEntry
+  CON-006: a value object, never a persisted row.
+  An absent attribute stays null — no default (R001, CON-005).
+end note
+note bottom of WorkerCategoryLink
+  CON-007: exactly two columns. CON-005: may be absent; ClearAsync removes
+  the link and the employee still appears in the directory and the export.
+end note
+@enduml
+```
+
+### Design classes — Identity, Audit Trail, AD Directory Gateway, Portal Data Store
+
+```plantuml
+@startuml
+title Design classes — COMP-008 Identity and Authorisation, COMP-009 Audit Trail, COMP-010 AD Directory Gateway, COMP-011 Portal Data Store
+
+skinparam classAttributeIconSize 0
+
+package "COMP-008 Identity and Authorisation" {
+  interface "IAuthorisation\nINT-007" as IAUTH {
+    + ResolveCallerAsync(principal : ClaimsPrincipal) : Task<Caller>
+    + RequireHrAsync(principal : ClaimsPrincipal) : Task<Caller>
+  }
+
+  class "CLS-023 PortalAuthorizer" as PortalAuthorizer <<service>> {
+    - _options : IOptions<PortalIdentityOptions>
+    + ResolveCallerAsync(principal : ClaimsPrincipal) : Task<Caller>
+    + RequireHrAsync(principal : ClaimsPrincipal) : Task<Caller>
+    - IsHrAdministrator(principal : ClaimsPrincipal) : bool
+  }
+
+  class "Caller" as Caller <<value>> {
+    + SamAccountName : string
+    + DisplayName : string
+    + IsHrAdministrator : bool
+  }
+
+  class "PortalIdentityOptions" as PortalIdentityOptions <<configuration>> {
+    + Issuer : string
+    + ClientId : string
+    + ClientSecret : string
+    + HrGroupClaimValue : string
+  }
+}
+
+package "COMP-009 Audit Trail" {
+  interface "IAuditTrail\nINT-008" as IAUD {
+    + AppendAsync(entry : AuditEntry, tx : IDbTransaction) : Task
+  }
+
+  class "CLS-024 AuditTrailWriter" as AuditTrailWriter <<service>> {
+    - _store : IPortalStore
+    + AppendAsync(entry : AuditEntry, tx : IDbTransaction) : Task
+  }
+
+  class "AuditEntry" as AuditEntry <<command>> {
+    + Event : AuditedEvent
+    + ActorAccount : string
+    + OccurredAtUtc : DateTimeOffset
+    + PreviousValue : string?
+    + Reason : string?
+  }
+
+  class "CLS-025 AuditRecord" as AuditRecord <<entity>> {
+    + Id : long
+    + Event : AuditedEvent
+    + ActorAccount : string
+    + OccurredAtUtc : DateTimeOffset
+    + PreviousValue : string?
+    + Reason : string?
+  }
+
+  enum "AuditedEvent" as AE {
+    NewsPublished
+    NewsEdited
+    NewsUnpublished
+    CategoryChanged
+    ClockingCorrected
+  }
+}
+
+package "COMP-010 AD Directory Gateway" {
+  interface "IADDirectoryRead\nINT-009" as IAD {
+    + ReadEmployeesAsync(query : AdSearchQuery) : Task<IReadOnlyList<AdUserRecord>>
+    + ReadGroupMembershipAsync(account : string) : Task<IReadOnlySet<string>>
+  }
+
+  class "CLS-026 LdapDirectoryGateway" as LdapDirectoryGateway <<adapter>> {
+    - _options : IOptions<LdapDirectoryOptions>
+    + ReadEmployeesAsync(query : AdSearchQuery) : Task<IReadOnlyList<AdUserRecord>>
+    + ReadGroupMembershipAsync(account : string) : Task<IReadOnlySet<string>>
+    - BuildFilter(query : AdSearchQuery) : string
+  }
+
+  class "AdUserRecord" as AdUserRecord <<value>> {
+    + AdUserId : string
+    + SamAccountName : string
+    + DisplayName : string
+    + JobTitle : string?
+    + Department : string?
+    + Office : string?
+    + Email : string?
+    + Extension : string?
+  }
+
+  class "LdapDirectoryOptions" as LdapDirectoryOptions <<configuration>> {
+    + Host : string
+    + BindAccount : string
+    + BindPassword : string
+    + BaseDn : string
+  }
+}
+
+package "COMP-011 Portal Data Store" {
+  interface "IPortalStore\nINT-010" as ISTORE {
+    + BeginTransactionAsync() : Task<IDbTransaction>
+  }
+
+  class "CLS-027 PortalStore" as PortalStore <<repository>> {
+    + Clockings : IClockingRepository
+    + News : INewsRepository
+    + Categories : ICategoryRepository
+    + Audits : IAuditRepository
+    + BeginTransactionAsync() : Task<IDbTransaction>
+  }
+
+  interface "IClockingRepository" as ICR {
+    + FindEffectiveAsync(account : string, date : DateOnly, kind : ClockingKind) : Task<ClockingRecord?>
+    + FindByIdempotencyKeyAsync(key : Guid) : Task<ClockingRecord?>
+    + FindByAccountMonthAsync(account : string, year : int, month : int) : Task<IReadOnlyList<ClockingRecord>>
+    + FindByMadridMonthAsync(year : int, month : int) : Task<IReadOnlyList<ClockingRecord>>
+    + InsertAsync(record : ClockingRecord) : Task<long>
+  }
+
+  interface "INewsRepository" as INR {
+    + ListPublishedAsync(category : NewsCategory?) : Task<IReadOnlyList<NewsItem>>
+    + FindFeaturedAsync() : Task<NewsItem?>
+    + FindByIdAsync(id : long) : Task<NewsItem?>
+    + ClearFeaturedExceptAsync(id : long?) : Task
+    + UpsertAsync(item : NewsItem) : Task<long>
+  }
+
+  interface "ICategoryRepository" as IKR {
+    + ReadAsync(adUserIds : IReadOnlySet<string>) : Task<IReadOnlyDictionary<string, WorkerCategory>>
+    + UpsertAsync(adUserId : string, category : WorkerCategory) : Task
+    + RemoveAsync(adUserId : string) : Task
+  }
+
+  interface "IAuditRepository" as IAR {
+    + InsertAsync(record : AuditRecord) : Task
+  }
+}
+
+IAUTH <|.. PortalAuthorizer
+PortalAuthorizer ..> PortalIdentityOptions : reads from configuration
+PortalAuthorizer ..> Caller : returns
+
+IAUD <|.. AuditTrailWriter
+AuditTrailWriter ..> AuditEntry : takes
+AuditTrailWriter --> AuditRecord : appends
+AuditRecord ..> AE
+
+IAD <|.. LdapDirectoryGateway
+LdapDirectoryGateway ..> LdapDirectoryOptions : reads from configuration
+LdapDirectoryGateway ..> AdUserRecord : returns
+
+ISTORE <|.. PortalStore
+PortalStore --> ICR
+PortalStore --> INR
+PortalStore --> IKR
+PortalStore --> IAR
+
+note bottom of PortalAuthorizer
+  NFR-005: two levels only, from the AD group claim of the session.
+  The worker category never participates in this decision.
+  CON-017: identity settings are placeholders read from configuration.
+end note
+note bottom of AuditTrailWriter
+  NFR-003 / SS-03: append only; no update, no delete, no read API.
+  Written inside the caller's transaction — a failed audit insert
+  fails the change it records.
+end note
+note bottom of LdapDirectoryGateway
+  CON-006, CON-017: read only, never writes to Active Directory;
+  bind host, account and base DN come from configuration.
+  R001: an absent attribute returns null and is stored nowhere.
+end note
+note bottom of PortalStore
+  CON-013: PostgreSQL 18, Npgsql 10.0.0. Four record families only —
+  clockings, news items, the category link, audit records.
+  No employee table exists (CON-006).
+end note
+@enduml
+```
+
+### State machines
+
+```plantuml
+@startuml
+title State machines — NewsItem (CON-003, CON-004) and the employee clocking day (CON-001, CON-002, SS-12)
+
+state "NewsItem — lifecycle of a news item (CLS-018)" as NEWS {
+  state "Published, not featured" as PublishedNotFeatured
+  state "Published, featured" as PublishedFeatured
+  state "Unpublished — hidden, kept" as Unpublished
+
+  [*] --> PublishedNotFeatured : PublishAsync(item, Feature = false) — audit NewsPublished
+  [*] --> PublishedFeatured : PublishAsync(item, Feature = true) — audit NewsPublished
+
+  PublishedNotFeatured --> PublishedFeatured : SetFeaturedAsync(id, true) or EditAsync(Feature = true) — previously featured item cleared in the same transaction
+  PublishedFeatured --> PublishedNotFeatured : SetFeaturedAsync(id, false) or EditAsync(Feature = false) — no replacement chosen
+
+  PublishedNotFeatured --> PublishedNotFeatured : EditAsync(title, body, date, category) — audit NewsEdited
+  PublishedFeatured --> PublishedFeatured : EditAsync(title, body, date, category) — audit NewsEdited
+
+  PublishedNotFeatured --> Unpublished : UnpublishAsync(id) — audit NewsUnpublished
+  PublishedFeatured --> Unpublished : UnpublishAsync(id) — isFeatured cleared, no other item promoted — audit NewsUnpublished
+
+  Unpublished --> Unpublished : nothing — no edit, no republish, no delete
+
+  note bottom of PublishedFeatured
+    CON-003, SS-06: entering this state clears the previously featured item
+    inside the same transaction; the store's partial unique index makes the
+    invariant hold for every write path.
+  end note
+  note bottom of Unpublished
+    CON-004: the row stays. There is no delete state, no delete operation
+    and no archive screen. The audit records are kept.
+  end note
+}
+
+state "Clocking day — effective rows of one employee on one CalendarDate (CLS-013)" as DAY {
+  state "Open — clock-in recorded, no clock-out" as Open
+  state "Complete — clock-in and clock-out" as Complete
+  state "Incomplete at midnight" as Incomplete
+  state "Corrected — a superseding row exists" as Corrected
+
+  [*] --> Open : RecordPressAsync(kind = ClockIn) — one effective clock-in (CON-001)
+  Open --> Complete : RecordPressAsync(kind = ClockOut) — same CalendarDate only
+  Open --> Incomplete : the calendar date ends with no clock-out
+  Complete --> Complete : a read (CurrentMonthHistory, MonthOverview) changes nothing
+  Incomplete --> Corrected : CorrectAsync — new row supersedes the effective row, audit ClockingCorrected
+  Complete --> Corrected : CorrectAsync — new row supersedes the effective row, audit ClockingCorrected
+  Open --> Corrected : InsertAsync(kind = ClockOut) — new row supersedes the effective row, audit ClockingCorrected
+  Corrected --> Corrected : a further CorrectAsync — another row superseding the last effective row
+
+  note right of Incomplete
+    CON-001: a clocking still open at midnight is an incomplete day
+    for that date. It never carries into the next day.
+  end note
+  note bottom of Corrected
+    SS-12, CON-002: the original row is never updated and never deleted —
+    each change appends a row and the effective row is the one no other row
+    supersedes. The day then exports Corrected = Y (FR-009).
+  end note
+}
+@enduml
+```
+
+## Interface Contracts
+
+Eleven interfaces, one per component boundary the Software Architecture Document defines. INT-001..INT-010 are the class-diagram interfaces above; INT-011 is the publication boundary of COMP-012.
+
+| Interface | Offered by | Design class implementing it |
+|---|---|---|
+| INT-001 IClocking | COMP-002 | CLS-012 ClockingService |
+| INT-002 IHRClocking | COMP-003 | CLS-014 HrClockingService |
+| INT-003 IClockingExport | COMP-004 | CLS-015 ClockingReportExporter |
+| INT-004 INews | COMP-005 | CLS-017 NewsService |
+| INT-005 IDirectorySearch | COMP-006 | CLS-019 DirectorySearchService |
+| INT-006 ICategoryRegistry | COMP-007 | CLS-021 WorkerCategoryService |
+| INT-007 IAuthorisation | COMP-008 | CLS-023 PortalAuthorizer |
+| INT-008 IAuditTrail | COMP-009 | CLS-024 AuditTrailWriter |
+| INT-009 IADDirectoryRead | COMP-010 | CLS-026 LdapDirectoryGateway |
+| INT-010 IPortalStore | COMP-011 | CLS-027 PortalStore |
+| INT-011 PortalEndpoint | COMP-012 | the ASP.NET Core host and its one internal HTTPS endpoint |
+
+### INT-001 IClocking — COMP-002
+
+| Operation | Precondition | Postcondition |
+|---|---|---|
+| `TodayStatusAsync(account : string) : Task<ClockingStatus>` | the caller is authenticated (SS-01); `account` is the sAMAccountName from the session | returns the effective clock-in and clock-out of the Madrid calendar date of now for that account; `IsComplete` is true only when both exist |
+| `RecordPressAsync(account : string, kind : ClockingKind, pressedAtUtc : DateTimeOffset, idempotencyKey : Guid) : Task<RecordedClocking>` | `idempotencyKey` is a non-empty GUID generated at the press; `pressedAtUtc` is the client timestamp; the caller is authenticated | exactly one clocking row exists for that key; a repeated key returns the row it produced with `WasDuplicate = true` and writes nothing (AC-005); `CalendarDate` is the Madrid date of `pressedAtUtc`; no audit row is written (SS-03); a Clock Out with no effective clock-in on that date is refused (CON-001) |
+| `CurrentMonthHistoryAsync(account : string, year : int, month : int) : Task<IReadOnlyList<ClockingRecord>>` | the caller is authenticated; `account` is the caller's own account | returns only the caller's own clockings of the month, effective rows and corrections; no other employee's row is reachable through this operation |
+
+### INT-002 IHRClocking — COMP-003
+
+| Operation | Precondition | Postcondition |
+|---|---|---|
+| `MonthOverviewAsync(year : int, month : int) : Task<IReadOnlyList<ClockingOverviewRow>>` | `RequireHrAsync` succeeded (INT-007) | one row per employee per Madrid calendar date with at least one clocking inside the month; a day with no clocking produces no row; nothing in the store is written |
+| `CorrectAsync(command : ClockingCorrection) : Task<CorrectionResult>` | HR level; `command.Reason` is non-empty; the times belong to `command.CalendarDate` in Europe/Madrid | a new clocking row is appended with `IsCorrection = true` and `SupersedesClockingId` = the effective row; the original row is unchanged; exactly one `ClockingCorrected` audit row is appended in the same transaction; the day then exports `Corrected = Y`; a refusal returns `Succeeded = false` and writes nothing |
+| `InsertAsync(command : ClockingCorrection) : Task<CorrectionResult>` | HR level; `command.Reason` is non-empty; the date holds no effective row of that kind | as `CorrectAsync` with `SupersedesClockingId = null`; a day that had no clocking at all now has a row in the export |
+
+### INT-003 IClockingExport — COMP-004
+
+| Operation | Precondition | Postcondition |
+|---|---|---|
+| `ExportMonthAsync(year : int, month : int) : Task<ExportResult>` | HR level (INT-007); the month is identified | returns a CSV whose header is exactly `EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected`; one row per employee per Madrid calendar date with at least one clocking in the month window; `ClockOut` and `HoursWorked` empty where no clock-out exists; `WorkerCategory` empty where no link exists; `Corrected = Y` where a correction row exists for that employee and date; no store write; when AD is unreachable the call fails and no partial file is produced |
+
+### INT-004 INews — COMP-005
+
+| Operation | Precondition | Postcondition |
+|---|---|---|
+| `ListPublishedAsync(category : NewsCategory?) : Task<NewsList>` | the caller is authenticated | returns published items newest first, filtered by the category when given; `Featured` is the one featured item or null; an unpublished item is never returned (CON-004) |
+| `PublishAsync(item : NewsDraft) : Task<NewsItem>` | HR level; `item.Category` is one of the four declared values; title and body are non-empty | the item is stored with `IsPublished = true`; when `item.Feature` is set, any previously featured item is cleared in the same transaction (CON-003); one `NewsPublished` audit row is appended in the same transaction (NFR-003) |
+| `EditAsync(id : long, item : NewsDraft) : Task<NewsItem>` | HR level; the item exists and is published; `item.Category` is one of the four declared values | the item carries the edited values; the featured flag is applied under the same at-most-one rule; one `NewsEdited` audit row is appended in the same transaction; an unpublished item is refused (CON-004) |
+| `UnpublishAsync(id : long) : Task<NewsItem>` | HR level; the item exists and is published | `IsPublished = false`; when it was featured, `IsFeatured = false` and no other item is promoted; the row and its audit records remain; one `NewsUnpublished` audit row is appended in the same transaction |
+| `SetFeaturedAsync(id : long, featured : bool) : Task<NewsItem>` | HR level; the item exists and is published | `IsFeatured` equals `featured`; when set, any other featured item is cleared in the same transaction; when cleared, no replacement is chosen; at most one item is featured afterwards (CON-003) |
+
+### INT-005 IDirectorySearch — COMP-006
+
+| Operation | Precondition | Postcondition |
+|---|---|---|
+| `SearchAsync(criteria : DirectoryCriteria) : Task<IReadOnlyList<DirectoryEntry>>` | the caller is authenticated; AD is reachable over LDAP | returns the matching entries with the six AD-owned fields plus the category; an absent attribute is null — no default (R001); when a category filter is given, entries with no category are excluded (CON-005); nothing is written and nothing is cached (CON-006, AC-005) |
+
+### INT-006 ICategoryRegistry — COMP-007
+
+| Operation | Precondition | Postcondition |
+|---|---|---|
+| `ReadAsync(adUserIds : IReadOnlySet<string>) : Task<IReadOnlyDictionary<string, WorkerCategory>>` | the caller is authenticated | returns the category link per AD user id; an id with no link is absent from the map, never defaulted |
+| `AssignAsync(adUserId : string, category : WorkerCategory) : Task<CategoryResult>` | HR level; `category` is one of the four declared values | the two-column link holds that category; one `CategoryChanged` audit row is appended in the same transaction; nothing is written to AD (CON-006) |
+| `ClearAsync(adUserId : string) : Task<CategoryResult>` | HR level; a link may exist | the link is removed; the employee still appears in the directory and the export with a blank category; one `CategoryChanged` audit row is appended in the same transaction |
+
+### INT-007 IAuthorisation — COMP-008
+
+| Operation | Precondition | Postcondition |
+|---|---|---|
+| `ResolveCallerAsync(principal : ClaimsPrincipal) : Task<Caller>` | the request carries an authenticated OIDC session established against the existing Keycloak (NFR-004) | returns the caller's sAMAccountName and AD-group level; the worker category is never read (NFR-005) |
+| `RequireHrAsync(principal : ClaimsPrincipal) : Task<Caller>` | as above | returns the caller when the session's AD group claim grants the HR level; otherwise the call fails and the operation behind it does not run (SS-02) |
+
+### INT-008 IAuditTrail — COMP-009
+
+| Operation | Precondition | Postcondition |
+|---|---|---|
+| `AppendAsync(entry : AuditEntry, tx : IDbTransaction) : Task` | `tx` is the open transaction of the audited change; `entry.ActorAccount` is the caller's sAMAccountName | one append-only audit row is inserted inside `tx`; `PreviousValue` and `Reason` are populated for `ClockingCorrected` and null for the four other events; no update or delete operation exists; the call fails when the insert fails — the audited change does not commit |
+
+### INT-009 IADDirectoryRead — COMP-010
+
+| Operation | Precondition | Postcondition |
+|---|---|---|
+| `ReadEmployeesAsync(query : AdSearchQuery) : Task<IReadOnlyList<AdUserRecord>>` | LDAP settings are bound from configuration (CON-017) | returns the six AD-owned fields per matching entry; an absent attribute is null; the portal writes nothing to AD (CON-006) |
+| `ReadGroupMembershipAsync(account : string) : Task<IReadOnlySet<string>>` | as above | returns the AD group names of the account — the input to the two-level authorisation model (NFR-005) |
+
+### INT-010 IPortalStore — COMP-011
+
+| Operation | Precondition | Postcondition |
+|---|---|---|
+| `BeginTransactionAsync() : Task<IDbTransaction>` | a connection to the PostgreSQL 18 instance is available (CON-013) | an open transaction that the caller commits or rolls back; the clocking correction and its audit row, the news write and its audit row, and the category change and its audit row each run inside one such transaction |
+| `Clockings` / `News` / `Categories` / `Audits` repositories | — | the four record families and nothing else: no employee table exists (CON-006); the store enforces the unique idempotency key, the unique supersession and the partial unique index on the featured flag (ADR-004) |
+
+### INT-011 PortalEndpoint — COMP-012
+
+| Contract | Precondition | Postcondition |
+|---|---|---|
+| HTTPS to the corporate browser, bound to the internal corporate network | the request originates inside the corporate network (NFR-007) | every request enters the one ASP.NET Core process through this endpoint; no second listener and no external binding exists; the OIDC redirect to the internal Keycloak and the LDAP read are intra-network calls (CON-014) |
+
 ## Boundary Classes and Navigation Map
 
 ### Boundary classes per screen
@@ -1006,6 +1799,44 @@ The conventions every screen follows. The visual layer is fixed by `docs/inputs/
 | CLS-009 | UC-002, UC-007 | Realizes | — |
 | CLS-010 | UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-010, UC-011 | Realizes | — |
 | CLS-011 | UC-001 | Realizes | — |
+| CLS-012 | UC-001 | Realizes | — |
+| CLS-012 | AC-005, NFR-001 | Derives | — |
+| CLS-012 | — | DependsOn | CLS-027, CLS-023 |
+| CLS-013 | UC-001, UC-011 | Realizes | — |
+| CLS-013 | CON-001, CON-008 | Derives | — |
+| CLS-014 | UC-010, UC-011 | Realizes | — |
+| CLS-014 | CON-002, NFR-003 | Derives | — |
+| CLS-014 | — | DependsOn | CLS-027, CLS-024, CLS-023 |
+| CLS-015 | UC-009 | Realizes | — |
+| CLS-015 | FR-009 | Derives | — |
+| CLS-015 | — | DependsOn | CLS-027, CLS-026, CLS-021 |
+| CLS-016 | UC-009 | Realizes | — |
+| CLS-016 | FR-009 | Derives | — |
+| CLS-017 | UC-002, UC-003, UC-004, UC-005, UC-006 | Realizes | — |
+| CLS-017 | CON-003, CON-021, CON-004 | Derives | — |
+| CLS-017 | — | DependsOn | CLS-027, CLS-024, CLS-023 |
+| CLS-018 | UC-002, UC-003, UC-004, UC-005, UC-006 | Realizes | — |
+| CLS-018 | CON-004, CON-021 | Derives | — |
+| CLS-019 | UC-007 | Realizes | — |
+| CLS-019 | CON-006, R001 | Derives | — |
+| CLS-019 | — | DependsOn | CLS-026, CLS-021 |
+| CLS-020 | UC-007 | Realizes | — |
+| CLS-020 | CON-006 | Derives | — |
+| CLS-021 | UC-008 | Realizes | — |
+| CLS-021 | CON-005, CON-007, NFR-003 | Derives | — |
+| CLS-021 | — | DependsOn | CLS-027, CLS-024 |
+| CLS-022 | UC-007, UC-008 | Realizes | — |
+| CLS-022 | CON-005, CON-007 | Derives | — |
+| CLS-023 | UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-010, UC-011 | Realizes | — |
+| CLS-023 | NFR-004, NFR-005, CON-017 | Derives | — |
+| CLS-024 | UC-003, UC-004, UC-005, UC-008, UC-011 | Realizes | — |
+| CLS-024 | NFR-003 | Derives | — |
+| CLS-024 | — | DependsOn | CLS-027 |
+| CLS-025 | UC-003, UC-004, UC-005, UC-008, UC-011 | Realizes | — |
+| CLS-025 | NFR-003, CON-002 | Derives | — |
+| CLS-026 | UC-007, UC-009 | Realizes | — |
+| CLS-026 | CON-006, CON-017, R001 | Derives | — |
+| CLS-027 | — | Derives | CON-013 |
 | ACL-001 | UC-001 | Realizes | — |
 | ACL-001 | AC-005, CON-001 | Derives | — |
 | ACL-002 | UC-001, UC-011 | Realizes | — |
@@ -1046,3 +1877,24 @@ The conventions every screen follows. The visual layer is fixed by `docs/inputs/
 | SEQ-006 | UC-002 | Realizes | — |
 | SEQ-007 | UC-008 | Realizes | — |
 | SEQ-008 | UC-010 | Realizes | — |
+| INT-001 | UC-001 | Realizes | — |
+| INT-001 | AC-005, NFR-001 | Derives | — |
+| INT-002 | UC-010, UC-011 | Realizes | — |
+| INT-002 | CON-001, CON-002 | Derives | — |
+| INT-003 | UC-009 | Realizes | — |
+| INT-003 | FR-009 | Derives | — |
+| INT-004 | UC-002, UC-003, UC-004, UC-005, UC-006 | Realizes | — |
+| INT-004 | CON-003, CON-004, CON-021 | Derives | — |
+| INT-005 | UC-007 | Realizes | — |
+| INT-005 | CON-006, R001 | Derives | — |
+| INT-006 | UC-008 | Realizes | — |
+| INT-006 | CON-005, CON-007 | Derives | — |
+| INT-007 | UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-010, UC-011 | Realizes | — |
+| INT-007 | NFR-004, NFR-005 | Derives | — |
+| INT-008 | UC-003, UC-004, UC-005, UC-008, UC-011 | Realizes | — |
+| INT-008 | NFR-003 | Derives | — |
+| INT-009 | UC-007, UC-009 | Realizes | — |
+| INT-009 | CON-006, CON-017 | Derives | — |
+| INT-010 | UC-001, UC-003, UC-004, UC-005, UC-008, UC-009, UC-010, UC-011 | Realizes | — |
+| INT-010 | CON-013 | Derives | — |
+| INT-011 | — | Derives | NFR-007 |
