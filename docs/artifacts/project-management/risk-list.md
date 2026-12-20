@@ -201,3 +201,4 @@ Each risk carries a mitigation action and a contingency. Two risks are avoided b
 | R010 | — | DependsOn | AC-001, AC-002, AC-003, AC-004, AC-005 |
 | R011 | — | DependsOn | CON-015 |
 | R012 | — | DependsOn | BG-001, BG-002, BG-003, AC-004 |
+| R013 | — | DependsOn | NFR-003, CON-002, UC-003, UC-008, UC-011 |
