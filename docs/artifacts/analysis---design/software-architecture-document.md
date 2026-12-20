@@ -1045,8 +1045,9 @@ No throughput, concurrency or resource-usage threshold is invented. The one cach
 | Availability | NFR-002 — Mon–Fri 07:00–19:00, fault tolerance inside the corporate network | Single internal application host and single PostgreSQL instance on the estate Infrastructure already operates (COMP-011); no cluster requirement is invented |
 | Auditability | NFR-003 | Append-only audit rows in the same transaction as the audited change, for the events SS-03 names — news publish, edit and unpublish, worker-category change, HR clocking correction or insertion; no delete path; no in-portal view |
 | Security | NFR-004, NFR-005, NFR-007 | OIDC of the existing Keycloak; authorisation enforced server-side on every request; one publication boundary bound to the internal network (COMP-012); secrets in configuration and never in code (CON-017) |
-| Reliability | AC-005, CON-001 | Client timestamp, localStorage retry, store-side idempotency; an incomplete day stays a visible row rather than a zero |
+| Reliability | AC-005, CON-001 | Client timestamp, localStorage retry, store-side idempotency; an incomplete day stays a visible row rather than a zero; a correction supersedes rather than overwrites |
 | Usability | NFR-008, NFR-009, CON-019 | The authoritative design is implemented; one button matching the employee's status; English UI with the two actor labels |
+| Browser compatibility | NFR-006, CON-012 — current Chrome and Edge | Server-rendered Razor Pages with no client-side framework and no client-side router; the only client-side code is one page-level script on the clocking page, plain browser APIs (localStorage, fetch) that both supported browsers provide (COMP-001) |
 | Maintainability | CON-005, CON-021, CON-011 | Closed value lists as fixed data; components separated by area of change; interfaces between every pair of components |
 | Evolvability | FR-009 (CSV contract) | The export contract is isolated in COMP-004, so a change to the column set reaches one component |
 | Operability | CON-010, CON-020 | One .NET application and one PostgreSQL instance on the existing estate; no new platform kind for Infrastructure |
