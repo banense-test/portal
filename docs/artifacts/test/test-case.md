@@ -675,6 +675,69 @@ stop
 
 **What is not on the ref.** PR #12 (LDAP adapter and directory search, R001), PR #13 (clocking page script, R006) and PR #10 (UC-009 CSV export, COMP-004) were refused by the SCM with a merge conflict on the shared composition root `src/Portal.Web/Program.cs` — Issue #15. `iteration/E2` therefore carries no directory code (INT-009 `ReadEmployeesAsync`, COMP-006, COMP-010), no `clocking-retry.js` (CLS-011), no CSV export (COMP-004, INT-003), no identity or OIDC wiring (COMP-008, INT-007, INT-011), no correction service (INT-002) and no audit writer (INT-008).
 
+**Verdict — per architectural mechanism.**
+
+```plantuml
+@startuml
+title Portal — Elaboration E-2 architecture test execution: verdict per mechanism under test
+
+skinparam classAttributeIconSize 0
+
+class "R008 — store invariants\nCOMP-011 Portal Data Store, INT-010\nPostgreSQL 18, 0001_baseline applied" as R8 {
+  test cases : TC-002, TC-005, TC-008, TC-033, TC-037
+  executed : PostgresStoreIntegrationTests — five assertions
+  over a live PostgreSQL 18, each in its own schema
+  verdict : Pass in part — TC-033 Pass, TC-002 a and
+  TC-037 part Pass
+  still open : the concurrent duplicate race is exercised
+  only against an in-process stand-in; ux_clocking_supersedes,
+  ux_news_item_featured and ck_audit_subject never fire
+}
+
+class "R001 — LDAP read over the wire\nCOMP-010, INT-009" as R1 {
+  test cases : TC-012 to TC-019, TC-051
+  state : no directory code on the ref — the PR refused
+  with a merge conflict (Issue #15)
+  verdict : Blocked
+}
+
+class "R006 — clocking page script\nCLS-011, CON-012" as R6 {
+  test cases : TC-001, TC-003, TC-047, TC-048, TC-050
+  state : no clocking-retry.js on the ref — the PR refused
+  with a merge conflict (Issue #15)
+  verdict : Blocked
+}
+
+class "UC-009 — CSV export contract\nCOMP-004, INT-003" as R9 {
+  test cases : TC-020 to TC-032, TC-052, TC-053
+  state : COMP-004 on no ref — the PR refused with a
+  merge conflict (Issue #15)
+  verdict : Blocked
+}
+
+class "Build state read" as B {
+  head of main : the condition is owned by the Risk List R011 row
+  iteration/E2 : run 50629635262 at 83712f0e — success —
+  carries the store, not the other three
+  feature branches : approved, refused at merge (Issue #15)
+}
+
+R8 --> B
+R1 --> B
+R6 --> B
+R9 --> B
+
+note bottom of B
+  The smoke gate passed: the build is green on the ref read.
+  A green run of ci.yml is usually not a test result — this
+  iteration it is one, because the workflow provisions
+  postgres:18, applies 0001_baseline.sql and the integration
+  suite asserts against it. TC-033 is the first Test Case of
+  this catalog to reach Pass.
+end note
+@enduml
+```
+
 **Verdict — per Test Case group.**
 
 | Test Cases | What it verifies | Verdict | What decides it | Defect |
