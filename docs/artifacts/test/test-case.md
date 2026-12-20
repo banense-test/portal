@@ -3,6 +3,31 @@
 - Status: Draft — Elaboration iteration 3
 - Milestone Target: Lifecycle Architecture (LCA)
 ## Test Scope
+**What this catalog holds.** Sixty-five Test Cases, TC-001..TC-065, each with a precondition, input data, an expected outcome, a pass/fail criterion, the interface point the outcome is observed at and its automation or evidence source. TC-047..TC-055 were designed in Elaboration iteration 2 out of the Test Analyst's Coverage Gaps enumeration. TC-056..TC-065 were designed in Elaboration iteration 3: TC-056 and TC-057 out of two gap rows on the HR report page, TC-058..TC-065 out of the constraints `deploy/sql/0001_baseline.sql` declares and no Test Case fired.
+
+**The verdicts after the Elaboration iteration 2 Architecture Test Execution.** One case **Pass** (TC-033 — `ux_clocking_root` fired against the ephemeral PostgreSQL 18), two **Partial** (TC-002, TC-037 — a sub-assertion passed at the store, the rest blocked), forty-nine **Blocked**, three **Not run** (the human-measured thresholds, TC-043, TC-044, TC-054). No Fail is claimed and no regression set exists: no mechanism of UC-001 beyond the store invariants, of UC-007 or of UC-009 has ever been exercised on a ref. The per-case verdicts, the deciding cause and the change request behind each are in **Architecture Test Execution Findings** under Test Case Catalog. TC-056..TC-065 are designed and not yet executed.
+
+**The use cases this iteration selects.** Elaboration E-3 proves the three High-volatility use cases of the Use-Case Model by execution: UC-001 Clock In and Clock Out (FR-001), UC-007 Search Employee Directory (FR-007), UC-009 Export Monthly Clocking CSV (FR-009). The store invariants, the two AD-group authorisation levels and the audit attribution that these rest on are covered at the boundary the Software Architecture Document names, and the UI baseline is covered by the accessibility and language cases.
+
+**The mandatory Test Case.** TC-001 — a clocking press held in localStorage and retried for up to 5 minutes, stored with the client timestamp — with TC-002 (a repeated idempotency key stores no second clocking) and TC-003 (the window expires at 5 minutes) are the Development Case's mandatory Test Case for AC-005. TC-047 and TC-048 extend the same path to the two failures the first three cannot see: the session expiring inside the hold, and the page reloading during it.
+
+**Out of this catalog.** End-to-end verification of product behaviour, which is Construction's (Construction C-1 to C-3). Test Cases for UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010 and UC-011 land with the iterations that build them — except where a mechanism of one of them is a store invariant, a baseline constraint or an audit row this iteration already exercises (TC-035, TC-036, TC-040, TC-058, TC-059, TC-061, TC-062, TC-063, TC-064, TC-065). Validation of the real Keycloak and Active Directory is Infrastructure's with HR and is not a Test Case of this effort; every case runs against the CON-017 stand-ins.
+
+**Declared requirements that carry no Test Case here.** NFR-002 (availability Mon–Fri 07:00–19:00) and NFR-007 (internal-network-only reachability) are observations on the corporate estate, not CI-testable behaviour; the Test Evaluation Summary assigns each to human measurement or inspection of the record. No Test Case in this catalog claims either.
+
+**Two evidence sources, kept apart.**
+
+| Evidence source | Cases | What it can close |
+|---|---|---|
+| Hosted CI of the SCM provider, against the CON-017 stand-ins and an ephemeral PostgreSQL 18 (CON-015, CON-013) | TC-001..TC-042, TC-045..TC-053, TC-055..TC-065 | the portal's own behaviour — capture and de-duplication, the LDAP read, the CSV contract, the store invariants and baseline constraints, the correction path, authorisation, audit rows, the UI baseline, the report page's month reference |
+| Human measurement on the corporate network (R010) | TC-043, TC-044, TC-054 | NFR-001's two thresholds as the employee experiences them, on the clocking page and on the directory page; a deviation is a Change Request, never self-granted |
+
+A case whose outcome needs a build run cites the Risk List's R011 row for the condition that the run must describe the then-head of `main`; this catalog restates neither the observation nor a run id.
+
+**[OMITTED: Test Plan — trigger not fired (Development Case § Optional Artifact Triggers: no formal delivery, regulatory audit or contractual test reporting). The Iteration Plan defines this iteration's testing scope; the Test Evaluation Summary carries the mission and its verdict.]**
+
+### Coverage Gaps
+
 **What this enumeration is.** The ranked test ideas derived from the declared boundary — every use case scenario (main, alternative, exception), the twelve supplementary mechanisms SS-01..SS-12, the nine NFRs, the twenty-one constraints and the five acceptance criteria — scored by probability of failure times impact on stakeholder value. An idea that a registered TC-NNN already hunts is recorded in the `Ideas` block of the Test Case group that carries the case, with its boundary values and expected results. An idea whose rank is 1 or 2 and that no TC-NNN hunts stands below as a gap for the Test Designer to turn into a TC-NNN. A gap is a finding, not a waiver.
 
 **Ranking scale.** Rank 1 — the failure silently corrupts a record the export, the audit trail or the directory reports as fact, or lets a declared invariant break where no one sees it. Rank 2 — the failure breaks a declared invariant or refuses a path a stakeholder relies on, visibly. Rank 3 — a visible deviation the employee or HR notices on screen. Rank 4 — cosmetic. Rank 3 and rank 4 ideas stand in the `Ideas` blocks and are not listed as gaps.
@@ -151,7 +176,7 @@ class "CON-021 news category closed list" as CON21 {
 
 class "Coverage Gaps — the ranked rows" as GAPS {
   rows still open : 12 — rows 2, 3, 4, 6, 8, 10, 11, 13, 14, 15, 16, 17
-  converted in Elaboration iteration 3 : 7 rows became TC-056 to TC-059, TC-062, TC-064, TC-065
+  converted in Elaboration iteration 3 : 7 gap rows plus 3 constraint cases became TC-056 to TC-065
   converted in Elaboration iteration 2 : 9 ideas became TC-047 to TC-055
   owner of the remedy : Test Designer — mints the TC-NNN
 }
@@ -197,10 +222,6 @@ end note
 @enduml
 ```
 
-#### The correction chain — TC-064
-
-The correction-chain scenario stands as the sequence diagram of TC-064 in the Test Case Catalog: a day corrected twice, the export and the employee's own history reading the effective row — the correction row no row supersedes — and never the intermediate one.
-
 #### Declared items that carry no test idea
 
 A declared item with no test idea is a finding unless the evidence that decides it is not a test. Each row names what decides it instead, and none is waived silently.
@@ -221,6 +242,150 @@ A declared item with no test idea is a finding unless the evidence that decides 
 | SS-11 internal-network-only | the portal's reachability outside the corporate network | inspection of the record; no Test Case proves reachability, as the Test Evaluation Summary records |
 
 **Ideas for the eight use cases the Iteration Plan does not select this iteration.** UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010 and UC-011 carry no end-to-end Test Case at Elaboration E-3 — they are designed against the baseline and built in Construction C-2 and C-3. Their rank 1 and rank 2 ideas stand above as gap rows, so the Test Designer finds them before the iteration that builds them. The rank 3 and rank 4 ideas for those use cases are not yet enumerated; they are derived when those use cases enter an iteration's test scope, from the Use-Case Model's alternatives and exception paths, and are held here in no other form.
+
+### Test automation architecture
+
+```plantuml
+@startuml
+title Portal — test automation architecture: drivers, the system under test, the stand-ins and the CI boundary
+
+skinparam componentStyle rectangle
+
+package "Test automation — tests/ area of the Implementation View" {
+  component "Test Cases TC-001..TC-065\none automated assertion per case" as CASES
+  component "Driver — clocking press driver\nPOSTs client timestamp + idempotency key" as DRV_CLK
+  component "Driver — clocking page script harness\nlocalStorage queue + retry timer, 5-minute window" as DRV_JS
+  component "Driver — HR page driver\nCLS-002 and CLS-007 month reference and default month" as DRV_PAGE
+  component "Driver — CSV export reader\nparses the header and the eight fields" as DRV_CSV
+  component "Driver — audit reader\nreads TBL-004 directly from the store" as DRV_AUD
+  component "Harness — schema migrator\napplies deploy/sql/0001_baseline.sql" as HAR_MIG
+  component "Harness — constraint prober\ndirect INSERT and DELETE against PostgreSQL 18" as HAR_CHK
+  component "Harness — stand-in LDAP directory\nentries with empty job title and extension" as HAR_LDAP
+  component "Harness — stand-in OIDC issuer\nplaceholder client id and secret" as HAR_OIDC
+}
+
+package "System under test" {
+  component "COMP-001 Portal Pages\n+ CLS-011 clocking page script" as SUT_PAGES
+  component "COMP-002 Clocking Service — INT-001" as SUT_CLK
+  component "COMP-003 HR Clocking Operations — INT-002" as SUT_HR
+  component "COMP-004 Clocking Report Export — INT-003" as SUT_EXP
+  component "COMP-006 Directory Search — INT-005" as SUT_DIR
+  component "COMP-010 AD Directory Gateway — INT-009" as SUT_LDAP
+  component "COMP-008 Authorisation — INT-007" as SUT_AUTH
+  component "COMP-009 Audit Trail — INT-008" as SUT_AUDIT
+  component "COMP-011 Portal Data Store — PostgreSQL 18" as SUT_DB
+}
+
+CASES --> DRV_CLK
+CASES --> DRV_JS
+CASES --> DRV_PAGE
+CASES --> DRV_CSV
+CASES --> DRV_AUD
+CASES --> HAR_MIG
+CASES --> HAR_CHK
+CASES --> HAR_LDAP
+CASES --> HAR_OIDC
+
+DRV_CLK --> SUT_CLK
+DRV_JS --> SUT_PAGES
+DRV_PAGE --> SUT_PAGES
+DRV_CSV --> SUT_EXP
+DRV_AUD --> SUT_DB
+HAR_MIG --> SUT_DB : migration applied, constraints fire
+HAR_CHK --> SUT_DB : the CHECKs, the keys and the trigger fire
+HAR_LDAP --> SUT_LDAP : LDAP bind and search over the wire
+HAR_OIDC --> SUT_AUTH : OIDC sign-in and the HR group claim
+SUT_DIR --> SUT_LDAP
+SUT_EXP --> SUT_LDAP : resolves FullName
+SUT_EXP --> SUT_DB
+SUT_HR --> SUT_DB
+SUT_HR --> SUT_AUDIT
+SUT_AUDIT --> SUT_DB
+
+note bottom of HAR_LDAP
+  A directory the gateway binds to — not an object that implements
+  IADDirectoryRead in process: an impersonating stand-in exercises
+  nothing (R001).
+end note
+note bottom of SUT_DB
+  Ephemeral PostgreSQL 18 with 0001_baseline applied. The unique
+  indexes, CHECKs and triggers fire rather than being read as SQL
+  text (R008, CON-013).
+end note
+note bottom of HAR_OIDC
+  Placeholder issuer, client id and secret from configuration —
+  never the real Keycloak (CON-017). A second claim set without the
+  HR group is the employee session TC-038 and TC-039 use, and a
+  short-expiry session is what TC-047 needs.
+end note
+note bottom of CASES
+  Hosted CI of the SCM provider builds and tests only, holds no
+  production credential and never deploys (CON-015).
+end note
+@enduml
+```
+
+### Test design workflow
+
+```plantuml
+@startuml
+title Portal — test design workflow: from a selected use case to a Test Case handed to the Tester
+
+start
+:Use case selected for this iteration —\nUC-001, UC-007, UC-009 (Iteration Plan);
+
+repeat
+  :Take one scenario — main flow, alternative or exception path;
+  if (does the scenario name a failure the portal could show?) then (no)
+    :Drop it — a test that cannot fail proves nothing;
+  else (yes)
+    :Assign TC-NNN;
+    :Write the preconditions, the input data,\nthe expected outcome and the pass/fail criterion;
+    :Name the observable interface point — INT-NNN,\nscreen or table — the outcome is read from;
+    if (is the evidence a human measurement\non the corporate network?) then (yes)
+      :Name the human round as the evidence source (R010);
+    else (no)
+      :Name the driver, the stand-in and the store\nthe case runs against (CON-017);
+    endif
+    :Register the Tests edge to the use case and to\nthe declared FR, NFR, AC, CON or R it verifies;
+  endif
+repeat while (another scenario of this use case?) is (yes) not (no)
+
+:Hand the catalog to the Tester —\nthe case is Designed, not executed and not passed;
+stop
+@enduml
+```
+
+### Test Case lifecycle
+
+```plantuml
+@startuml
+title Portal — Test Case lifecycle: Designed, Scripted, Executed, Passed | Failed | Blocked
+
+[*] --> Designed
+Designed : Test Designer writes TC-NNN — preconditions,\ninput data, expected outcome and the pass/fail criterion
+Designed --> Scripted : Tester automates the case against a driver\nand the CON-017 stand-ins, or binds it to a human round
+Scripted --> Blocked : no build run describes the then-head of main\n(the condition the Risk List's R011 row owns)
+Blocked --> Executed : a build run at the then-head exists and the case is run
+Scripted --> Executed : run against the build at the then-head of main
+Executed --> Passed : every step produced the expected outcome
+Executed --> Failed : an expected outcome was not produced
+Executed --> Blocked : the mechanism was never exercised —\na stand-in impersonated the adapter, or a constraint\nwas read as SQL text instead of fired
+Failed --> Reported : change request raised in the SCM issue tracker
+Reported --> Executed : the fix is integrated — the failing case\nand the iteration's regression set re-run
+Passed --> Executed : regression in every later iteration
+
+note right of Blocked
+  A case leaves Blocked only when the mechanism is actually run:
+  the LDAP gateway bound to a directory (R001), the migration
+  applied to PostgreSQL 18 (R008).
+end note
+note right of Failed
+  The defect ledger is the SCM issue tracker — one record
+  per defect, no second ledger.
+end note
+@enduml
+```
 
 ## Test Case Catalog
 Every case below states the failure it is built to find, its precondition, its input data, the expected outcome read at a named interface point, and the criterion that decides pass or fail.
