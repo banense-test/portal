@@ -275,29 +275,29 @@ end note
 ## Performance
 Two performance thresholds are declared, and both are quantified. No other performance threshold is declared and none is set here.
 
-| ID | Requirement | Threshold | Measured span | Verification |
-|---|---|---|---|---|
-| PT-01 | **NFR-001** — page load on the corporate network | under 3 seconds | from the browser's request to the page displayed and usable, including the clocking page's page-level script | timed at the browser on the corporate network; the employee-experienced span is the measure |
-| PT-02 | **NFR-001** — the clock in / clock out operation | under 1 second | from the press of the Clock In / Clock Out button to the confirmation shown | timed at the browser on the corporate network |
+| Declared source | Threshold | Measured span | Verification |
+|---|---|---|---|
+| **NFR-001** — page load on the corporate network | under 3 seconds | from the browser's request to the page displayed and usable, including the clocking page's page-level script | timed at the browser on the corporate network; the employee-experienced span is the measure |
+| **NFR-001** — the clock in / clock out operation | under 1 second | from the press of the Clock In / Clock Out button to the confirmation shown | timed at the browser on the corporate network |
 
-**PT-01's measure is the whole page load, not the server's share of it.** Server response time is the engineering target that makes the 3-second span achievable; it is not a substitute for the measure. A server that answers in 200 ms while the page takes 4 seconds to become usable fails PT-01.
+**The page-load measure is the whole page load, not the server's share of it.** Server response time is the engineering target that makes the 3-second span achievable; it is not a substitute for the measure. A server that answers in 200 ms while the page takes 4 seconds to become usable fails NFR-001.
 
 **Load basis.** The declared population: 200 employees across 3 offices (STK-004). No concurrent-user profile, no throughput figure, no percentile, and no resource-usage ceiling is declared — and none is to be set here. Any such figure entering later enters as `[RECOMMENDATION — requires CR]`.
 
 **The monthly CSV export carries no threshold of its own.** No export duration or file-size threshold is declared (UC-009); nothing is set here.
 
-**What PT-02 does not cover.** The AC-005 retry path (SS-08) does not carry this threshold: in that path the network is down and the confirmation is not shown until the network returns. PT-02 governs the press while the corporate network answers; the operation runs against one page-level script on an already-rendered Razor Pages page (CON-012).
+**What the clocking threshold does not cover.** The retry path of AC-005 (SS-08) does not carry it: in that path the network is down and the confirmation is not shown until the network returns. The under-1-second threshold governs the press while the corporate network answers; the operation runs against one page-level script on an already-rendered Razor Pages page (CON-012).
 
 ```plantuml
 @startuml
-title Portal — NFR-001 thresholds, the measure each one names and the verification each requires
+title Portal — performance thresholds, the measure each names and the verification each requires
 
-rectangle "PT-01 page load" as PT01 {
+rectangle "NFR-001 — page load" as PT01 {
   rectangle "Start: the browser's request" as S1
   rectangle "End: page displayed and usable,\nincluding the clocking page's script" as E1
   rectangle "Threshold: under 3 seconds" as T1
 }
-rectangle "PT-02 clocking operation" as PT02 {
+rectangle "NFR-001 — clocking operation" as PT02 {
   rectangle "Start: the press of the\nClock In / Clock Out button" as S2
   rectangle "End: the confirmation shown" as E2
   rectangle "Threshold: under 1 second" as T3
@@ -320,7 +320,7 @@ note bottom of V
   No throughput, concurrency or resource-usage threshold is declared,
   and none is set here. A percentile or a concurrent-user profile is
   not a declared value — it would enter only as a Recommendation.
-  The monthly CSV export is likewise given no threshold of its own.
+  The monthly CSV export (UC-009) is likewise given no threshold of its own.
 end note
 @enduml
 ```
