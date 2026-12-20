@@ -751,6 +751,69 @@ One line per exit criterion the Iteration Plan carried for this iteration (EC-20
 
 **No objective was missed and none slipped.** O5 — the corrected baseline in a state the stakeholder can confirm at the LCO gate — is not this iteration's to declare; the milestone review runs after this record.
 
+### Elaboration iteration 1 — results relative to evaluation criteria
+
+One line per exit criterion the Iteration Plan carried for this iteration (EC-29..EC-38). A criterion is judged on its own evidence — the artifact section or observation named beside it. The findings open at this assessment are cited beside the line they bear on; their closure is the recording lens's act in the milestone review that follows this record.
+
+| # | Exit criterion | Result | Evidence |
+|---|---|---|---|
+| EC-29 | The architecture is baselined and proven on UC-001, UC-007, UC-009 — the three realizations hold in the Design Model and the SAD carries the baseline, with the `COMP-001 → NFR-006 Derives` edge registered | Met | Design Model — Use-Case Realizations SEQ-001, SEQ-002, SEQ-003 and the resolution table to design-class operations; Software Architecture Document — Logical View, Use-Case View, Traceability; the trace graph returns `NFR-006 --[Derives]--> COMP-001`. `COMP-001`'s Derives row now reads `NFR-001, NFR-006, NFR-008, NFR-009, CON-012, CON-019, R006`. Software Architecture Document#F5 cited |
+| EC-30 | The executable architecture is in `src/` and the Integrator's Architecture Build establishes a successful run of `.github/workflows/ci.yml` at the then-head of `main` — R011's avoid stage executed | **Not met — variance F** | `scm_get_build_status(main)`: run 50531663753 at commit 47818c55, success — carrying the web scaffold only. The three mechanisms exist on `feature/E1-R006`, `feature/E1-R008`, `feature/E1-R001`, each in REQUEST CHANGES (Implementation Model#F1..#F5). R011's avoid stage did not execute; the Risk List's R011 row moves it to Elaboration E-2 |
+| EC-31 | Architecture Test Execution produces the first executed results against the CON-017 stand-ins — the AC-005 retry and duplicate-rejection path, the empty AD attribute path, the CSV export contract — and the Test Evaluation Summary records them | **Not met — variance E** | Test Case § Architecture Test Execution Findings: 46 of 46 Blocked, no Pass, no Fail, no result recorded against any build. Issues #4, #5, #6, #7, #8, all approved as Change Requests. Test Evaluation Summary records the observed evidence state |
+| EC-32 | The physical schema TBL-001..TBL-004 is stated inside the Design Model (design classes, interfaces, invariants, column-level design, indexes, triggers, privileges) and the navigation map binds every state to its boundary class, interface operation and guard | Met | Design Model — Physical schema (TBL-001..TBL-004, indexes, `trg_clocking_record_guard`, `trg_news_item_featured_clear`, the privileges table, the baseline migration); Index strategy; Boundary Classes and Navigation Map plus the state-to-boundary-class verification table |
+| EC-33 | R013 is avoided — CLS-025 AuditRecord, the AuditEntry command and INT-008 carry the subject columns so an audit row attributes a change to its news item, worker or day; R013 is re-read against the Design Model | **Not met — variance G** | TBL-004 carries `subject_news_item_id`, `subject_ad_user_id`, `subject_calendar_date` under `ck_audit_subject`, but CLS-025 and the AuditEntry command carry none of the three and INT-008 `AppendAsync(entry, tx)` requires none. R013 stays open at Significant, strategy `avoid`, its stage moved to Elaboration E-2 (Risk List) |
+| EC-34 | The eight outlined use cases are detailed, the NFR thresholds fixed in the Supplementary Specification, and the screen storyboards drawn against the CON-019 design — no screen for an excluded capability | Met | Use-Case Model — Use-Case Specifications: UC-002..UC-006, UC-008, UC-010, UC-011 each carry main flow, alternatives, a diagram; Interaction storyboards (screen inventory, navigation topology, wireframes) and the acceptance-criteria table. Supplementary Specification — Usability, Reliability, Performance, Supportability thresholds. The `Absence of screens` UI pattern names the seven screens that do not exist |
+| EC-35 | The risk register is re-read against what Elaboration E-1 proved — no risk retired without the artifact, test result or observation that removes its cause; R001, R006, R008, R009 re-read against the executable architecture and the first executed results | Met | Risk List — Risk Classification, Risk Register, Risk Mitigation and Contingency: thirteen re-read, none retired; R001, R006, R008 re-read against the branches and their five Major findings; R009 re-read unchanged. The first executed results the criterion names do not exist, which is why those risks stay open |
+| EC-36 | The Code Reviewer's findings are recorded against the mechanisms the Implementer built, and the Software Architect's Architecture Baseline Gate accepts the architecture build or raises a departure as a Change Request | Partly met | First half met: Review Record § Code Reviewer lens carries Implementation Model#F1..#F5, three design-divergence Majors, one untested-delivery Major, each with remediation, PR #1..#3 in REQUEST CHANGES. Second half not evidenced: no verdict of the Architecture Baseline Gate on an architecture build is recorded, and no architecture build exists on the head for it to accept. The five Change Requests in the ledger are the defects the Tester raised, not a departure the Software Architect raised |
+| EC-37 | The roadmap carries Elaboration E-1 as the current plan and E-2 as the next; no work item carries a size in a unit this system does not measure; the measured Inception actual is the forecast base in both currencies, apart; no declared scope is cut or deferred and no agent role is added | Met | Iteration Plan — Plan and Milestones (Coarse Roadmap, Current Iteration Plan E-1, Next Iteration Plan E-2), Resources. No work item carries hours, days, weeks or person-anything. The measured Inception actual — 21,539,828 tokens, 1.2 h agent time, 60 min queue — is carried apart and never summed. Use Cases and Scenarios Addressed: eleven use cases, none dropped; Resources: no role added |
+| EC-38 | The Iteration Assessment records the objectives met or missed against these exit criteria before the milestone review reads it | Met | this record, written before the LCA milestone review |
+
+**Six met, one partly met, three not met.** No criterion was waived, reworded or deferred out of the iteration without a recorded variance: EC-30, EC-31 and EC-33 carry into Elaboration E-2 with their wording intact, and each has the adjustment recorded against it above.
+
+**On EC-35 — a criterion judged on the evidence that exists.** EC-35 asks that the register be re-read against the executable architecture and the first executed results. The register was re-read against everything the iteration produced, and it names, per risk, what is missing rather than treating the absence as a pass. The criterion is met in what it asks of the Project Manager; the evidence it assumes does not exist, and that gap is variance E.
+
+### Elaboration iteration 1 — exit criteria verdict
+
+```plantuml
+@startuml
+title Portal — Elaboration E-1 exit criteria: verdict per criterion and the evidence that decides it
+
+skinparam classAttributeIconSize 0
+
+package "Met — 6" {
+  class "EC-29 — the baseline carried\nSEQ-001, SEQ-002, SEQ-003 hold in the Design Model;\nCOMP-001 to NFR-006 Derives registered in the trace graph" as E29
+  class "EC-32 — physical schema and navigation map\nTBL-001..TBL-004 with indexes, triggers, privileges;\nevery state bound to its class, operation and guard" as E32
+  class "EC-34 — requirements detailed\nUC-002..UC-006, UC-008, UC-010, UC-011 with flows and alternatives;\nNFR thresholds fixed; storyboards against the CON-019 design" as E34
+  class "EC-35 — register re-read\nall thirteen re-read against the branches and the five Majors;\nnone retired" as E35
+  class "EC-37 — the plan\nE-1 current, E-2 next; no work item sized; the Inception actual\nas base in both currencies, apart; no scope cut; no role added" as E37
+  class "EC-38 — this record\nwritten before the LCA milestone review reads it" as E38
+}
+
+package "Partly met — 1" {
+  class "EC-36 — findings recorded, no gate verdict\nthe Code Reviewer's five Majors are recorded against\nImplementation Model F1..F5; no acceptance of the\narchitecture build is recorded" as E36
+}
+
+package "Not met — 3" {
+  class "EC-30 — executable architecture\nThe three mechanisms sit on three unmerged branches\nin REQUEST CHANGES; the head of main carries the scaffold only;\nthe avoid stage of R011 did not execute" as E30
+  class "EC-31 — first executed results\n46 Test Cases, every one Blocked; Issues 4..8" as E31
+  class "EC-33 — R013 avoided\nTBL-004 carries the three subject columns and ck_audit_subject;\nCLS-025 and AuditEntry carry none, INT-008 requires none" as E33
+}
+
+note bottom of E31
+  No Pass and no Fail is recorded: no mechanism under test was exercised.
+  A green run on a feature branch is not a test result.
+end note
+note bottom of E30
+  The LCA milestone is the milestone review's and the stakeholder's to declare.
+  This record states the verdict on each criterion the plan carried.
+end note
+note bottom of E36
+  EC-36 asks for two things: the findings recorded, and a gate verdict.
+  The first is evidenced; the second is not recorded anywhere read.
+end note
+@enduml
+```
+
 ## Test Results
 No test has been executed, in this iteration or in Inception at all, and none was planned for it. Nothing in the declared scope is implemented in Inception, so no Test Case exists to run. The Test Evaluation Summary stands as baselined and claims no result for behaviour that does not exist.
 
