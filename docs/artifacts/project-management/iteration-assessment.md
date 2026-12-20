@@ -1472,6 +1472,24 @@ The executed evidence state and the per-case verdicts are the **Test Evaluation 
 
 **Bound to later iterations, not verified here.** AC-001, AC-002 and AC-003 stay bound to Construction C-1 and C-2 and verified in Transition T-1; AC-004 to Transition T-1; AC-005's mechanism is designed, its store half applied, and its execution carries into the next Elaboration iteration with EC-31's wording intact.
 
+### Elaboration iteration 3 — test results
+
+The executed evidence state and the per-case verdicts are the **Test Evaluation Summary's Test Summary section's** and the **Test Case artifact's** record; this block cites them and restates no count, no pass and no fail of its own. What this block states is what that evidence means for the iteration.
+
+| Signal | Observation | What it says about the iteration |
+|---|---|---|
+| Architecture Test Execution, this iteration | The per-case verdicts are the Test Case artifact's record — read at CI run 50650173709 on the composed candidate ref at e94517a2 and, for the store cases, at run 50634013952 on the head of `main` at 4734ab45 | An execution ran and produced verdicts, and it ran on a candidate ref that is not merged. A verdict on a candidate ref is not a result on the head of `main` |
+| The one failing case | TC-056 fails — **Issue #27** approved by the CCB, `priority:high`, executor Implementer | The HR report page defaults a malformed month pair instead of refusing it. A payroll input CSV is produced for a month nobody asked for |
+| **Issue #28** — twelve designed boundaries | approved `priority:high`, executor Tester | Twelve designed boundaries carry no executed assertion at the composed candidate ref: six no verdict, six an unexercised remainder |
+| Build of `.github/workflows/ci.yml` at the head of `main` | Cited from the Risk List's R011 row, the observation's owner — not restated here | A green run that carries no architectural mechanism is not a result for any Test Case. The condition that a run must describe the then-head is R011's |
+| Issue #26 — the E-3 integration blocker | PR #24 `CHANGES_REQUESTED` on Implementation Model#F7; `iteration/E3` carries no commit | The three subsystems the blocker holds are UC-001, UC-007 and UC-009. No mechanism reached the head, so no result exists there |
+| SCM issue tracker, all states | The registry the Change Request artifact publishes: the change requests #5, #6, #7, #8, #15, #17, #18, #19, #20, #26, #27, #28 and the closed #4; the self-audit process defects | Priority is the Change Control Manager's; the live state machine is the tracker |
+| Test Evaluation Summary — mission verdict | **MISSION NOT YET MET** | R008 is partially proven at the store; R001 and R006 are unproven; the CSV export contract has no executed evidence |
+
+**What the iteration established about testability.** Nothing new — the Testability basis stands. What it established is where the residual sits: the composed candidate ref exists, its CI run is green on its head, and an execution produced verdicts against it. What it did not establish is a result on the head of `main`, because the merge was refused on a Major finding about how the composition root is written. The twelve unasserted boundaries Issue #28 names and the failing report-page case Issue #27 names are the two test-side findings the iteration leaves.
+
+**Bound to later iterations, not verified here.** AC-001, AC-002 and AC-003 stay bound to Construction C-1 and C-2 and verified in Transition T-1; AC-004 to Transition T-1; AC-005's mechanism is composed and its client half is not exercised — it carries into the next Elaboration iteration with EC-31's wording intact.
+
 ## External Changes
 **No change request was raised this iteration.** No Change Request artifact exists in the project; the Change Control Manager's work item records its absence rather than an omission. Every open change request is therefore zero, and there is no N+1 adjustment to schedule from one.
 
