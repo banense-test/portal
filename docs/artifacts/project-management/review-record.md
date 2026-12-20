@@ -621,17 +621,27 @@ All five Major findings above are recorded against the Implementation Model (art
 
 ## Resolutions and Actions
 ### Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Elaboration I1 -->
 
-#### Actions riding the open and Info findings (owners and stage)
+Closures this lens materialized at this milestone, tool calls first (4 × `resolve_artifact_finding` in the reconciliation state), narrative second:
 
-| Finding | Owner | Action, and when it is due |
+| Finding | Disposition | Basis |
 |---|---|---|
-| UCM#F2 (Major, trace-gap) — suspect edge COMP-002 → UC-001; the System Analyst has not reviewed the edge since UC-001 changed this iteration (UCM#F1's A1 correction) | System Analyst | Formal Trace Registration: review the corrected UC-001 and its sequence diagrams against the edge, then clear or re-register COMP-002 → UC-001 in the next SA turn, before phase close. |
-| Vision#F1, UCM#F3, SAD#F4 | System Analyst / Software Architect | Correct the diagram-title dating stamps (drop the iteration stamp; Document Control carries the dating). Due their owners' next turns — after the Major. |
-| RSK#F1 | Project Manager | Re-cite the IARI risk-magnitude scale (no dangling "Development Case §9.10" pointer). Due the PM's next turn — after the Major. |
-| TES#F1, TES#F2 | Test Manager | Refresh the per-iteration surface (Document Control, Test Summary build row, the twelve-component enumeration) at the next Test Manager turn — after the Major. |
-| SAD#F5, RSK#F2 (Info) | Software Architect / Project Manager | Carry both observations into the Elaboration baseline: register the asserted COMP-001|NFR-006 Derives edge at the Architecture Baseline; re-read R011 against the then-current build state before the Architecture Build executes. No Inception rework. |
+| Iteration Plan#F1 (Minor, contained-defect, this lens's second record of the one defect) | **Resolved** | The defect is fixed: the plan removed every restated build observation — work items 14–15 and the critical-chain legend now cite the Risk List's R011 row; neither "50524225789" nor "ab5379b" occurs anywhere in the current Iteration Plan content. One fact, one place. |
+| Software Architecture Document#F5 (Info observation — the asserted COMP-001 → NFR-006 Derives edge) | **Resolved** | The observation's recommendation was executed at the Architecture Baseline exactly as it ordered: the Traceability table's COMP-001 Derives row now reads "NFR-001, NFR-006, NFR-008, NFR-009, CON-012, CON-019, R006", the Quality table carries the browser-compatibility row, and the trace tree returns NFR-006 → COMP-001 [Derives]. |
+| Test Evaluation Summary#F3 (Minor, contained-defect) | **Resolved** | Test Scope now scopes "the twelve cross-cutting mechanisms SS-01..SS-12 of the Supplementary Specification" (M1, Scope, and Conclusions all carry it) — the boundary matches the twelve the specification declares. |
+| Test Evaluation Summary#F4 (Minor, contained-defect) | **Resolved** | The head-of-main row no longer restates a run id — it cites "the Risk List's R011 row, the observation's owner — not restated here"; the declared build-of-record row remains current. |
+
+Actions this review orders, by owner and deadline:
+
+| Finding | Owner | Deadline | What closes it |
+|---|---|---|---|
+| Use-Case Model#F4 (Major, trace-gap) | System Analyst | next System Analyst turn — before the LCA gate is asked | Formal Trace Registration of the two COMP-003 Realizes edges against the SAD's current row, so the tree reads them clean |
+| Iteration Plan#F2 (Major, consumed-defect) | Project Manager | at the E-2 plan, when it becomes the current plan | Remove the quoted per-iteration figures; the E-2 forecast base is the closed-phase actual (Inception: 21,539,828 tokens) or the Elaboration phase actual recorded at phase close; cite the Iteration Assessment and R007 by id instead |
+| Design Model#F1 (Minor, contained-defect) | Database Designer | next Database Designer turn | Delete the stale "section does not exist yet" sentence and the relocation instruction from the Feed-back block; keep the subject-column content and the section map's correct statement |
+| The five Code Reviewer Majors (Implementation Model#F1..#F5) | Implementer | first Implementation work of E-2 | Not this lens's findings; recorded in the Code Reviewer lens's ledger and re-reviewed there |
+
+Findings from other lenses on the same artifacts are that lens's to close — none touched here. No finding of this lens was closed as Rejected or Deferred at this milestone.
 
 ### Management Reviewer lens
 <!-- review: Inception I3 -->
