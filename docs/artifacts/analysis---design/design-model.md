@@ -1,0 +1,3 @@
+- Phase: Elaboration
+- Status: Draft — Elaboration iteration 1
+- Milestone Target: Lifecycle Architecture (LCA)
