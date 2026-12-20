@@ -2485,7 +2485,6 @@ Eleven interfaces, one per component boundary the Software Architecture Document
 | HTTPS to the corporate browser, bound to the internal corporate network | the request originates inside the corporate network (NFR-007) | every request enters the one ASP.NET Core process through this endpoint; no second listener and no external binding exists; the OIDC redirect to the internal Keycloak and the LDAP read are intra-network calls (CON-014) |
 
 ## Boundary Classes and Navigation Map
-
 ### Boundary classes per screen
 
 Eleven boundary classes, one per screen or client-side control, all inside COMP-001 Portal Pages. The screen-to-use-case mapping and the navigation model live in the Use-Case Model, Interaction storyboards — the state machine there is the navigation map; this section names the class that renders each state. The UI Designer opened the Design Class numbering with CLS-001..CLS-011; the Designer continues from CLS-012.
@@ -2584,6 +2583,164 @@ The conventions every screen follows. The visual layer is fixed by `docs/inputs/
 | Accessibility | AA contrast, a visible focus indicator, targets of at least 40px, full keyboard operability including the confirmation and the no-connection message | NFR-008 |
 | Language and actor names | English only; the two actors are addressed on screen as Employee and HR Administrator | NFR-009 |
 | Absence of screens | No archive, no delete, no audit view, no permission screen, no category administration, no employee edit form, no self-service clocking correction. These screens do not exist; none is stubbed | CON-004, CON-005, CON-006, CON-002, NFR-003, CON-021 |
+
+### Navigation map
+
+The navigation map of the Portal at design level: every state is a boundary class of COMP-001 Portal Pages, every transition names the interface operation the screen calls and the guard that admits it. The screen-level topology is in the Use-Case Model, Interaction storyboards; this map binds each screen to its boundary class and each transition to the operation behind it — the two are one model at two levels of detail.
+
+```plantuml
+@startuml
+title Portal — navigation map: boundary classes as states, the interface operation called on each transition, and the guards
+
+[*] --> SignIn : request without an authenticated session (SS-01)
+
+state "CLS-001 SignInPage\nKeycloak OIDC redirect — SS-01" as SignIn
+state "CLS-002 ClockingView — Home\ntoday's clocking · featured banner · own history" as Home
+state "CLS-002 ClockingView + CLS-011 ClockingPressScript\npress held in localStorage — retry up to 5 min" as Held
+state "CLS-002 ClockingView\npress not recorded — report it to HR" as ToHR
+state "CLS-003 NewsView" as News
+state "CLS-004 DirectoryView" as Dir
+state "CLS-005 NewsAdminView" as NewsAdmin
+state "CLS-006 NewsFormPage" as NewsForm
+state "CLS-007 ClockingReportPage" as Report
+state "CLS-008 CorrectionFormPage" as Corr
+state "CLS-009 NoConnectionView\nentered from NewsView" as OffNews
+state "CLS-009 NoConnectionView\nentered from DirectoryView" as OffDir
+state "CLS-010 SessionExpiredPage" as Expired
+state "Signed out — terminal" as Out
+
+SignIn --> Home : session established — INT-007 ResolveCallerAsync\nEmployee level (NFR-005)
+SignIn --> SignIn : authentication refused (SS-01)
+
+Home --> News : sidebar News — INT-004 ListPublishedAsync
+Home --> Dir : sidebar Directory — INT-005 SearchAsync
+Home --> NewsAdmin : sidebar Publish news — guard: HR AD group, INT-007 RequireHrAsync
+Home --> Report : sidebar Clocking report — guard: HR AD group, INT-007 RequireHrAsync
+Home --> Home : press the one button matching the status — INT-001 RecordPressAsync returns the time (NFR-001 under 1 s)
+Home --> Home : complete pair today — no second pair exists (CON-001)
+Home --> Held : INT-001 RecordPressAsync not answered — network down (AC-005)
+Home --> Home : Export CSV — guard: HR AD group, INT-003 ExportMonthAsync returns the CSV
+Home --> Home : Export CSV refused — directory unreachable, no file produced (UC-009 A7)
+
+Held --> Home : INT-001 RecordPressAsync answered within 5 min (WasDuplicate true or false — SS-08)
+Held --> Held : retry — same client timestamp, same idempotency key (SS-08)
+Held --> ToHR : 5 minutes elapsed with no answer (AC-005)
+ToHR --> Home : notice dismissed
+ToHR --> Out : the employee reports the clocking to HR (SS-12)
+
+News --> Home : sidebar Home
+News --> Dir : sidebar Directory
+News --> NewsAdmin : sidebar Publish news — guard: HR AD group
+News --> Report : sidebar Clocking report — guard: HR AD group
+News --> News : category filter applied or cleared — INT-004 ListPublishedAsync(category) (CON-021)
+News --> OffNews : INT-004 fails — corporate network down (AC-005)
+OffNews --> News : Try again — network returns
+OffNews --> Expired : session lost (SS-01)
+
+Dir --> Home : sidebar Home
+Dir --> News : sidebar News
+Dir --> NewsAdmin : sidebar Publish news — guard: HR AD group
+Dir --> Report : sidebar Clocking report — guard: HR AD group
+Dir --> Dir : search or category filter — INT-005 SearchAsync
+Dir --> Dir : assign or clear a category — INT-006 AssignAsync / ClearAsync, guard: HR AD group
+Dir --> OffDir : INT-005 fails, or the LDAP read fails (AC-005)
+OffDir --> Dir : Try again — network returns
+OffDir --> Expired : session lost (SS-01)
+
+NewsAdmin --> Home : sidebar Home
+NewsAdmin --> News : sidebar News
+NewsAdmin --> Dir : sidebar Directory
+NewsAdmin --> Report : sidebar Clocking report — guard: HR AD group
+NewsAdmin --> NewsForm : Publish new item or Edit — guard: HR AD group
+NewsAdmin --> NewsAdmin : Unpublish — INT-004 UnpublishAsync, hidden and never deleted (CON-004)
+NewsAdmin --> NewsAdmin : Feature or Unfeature — INT-004 SetFeaturedAsync (CON-003)
+
+NewsForm --> NewsAdmin : saved — INT-004 PublishAsync / EditAsync answered, audit appended (SS-03)
+NewsForm --> NewsAdmin : Cancel — nothing written
+NewsForm --> NewsForm : refused — required field missing or category outside the four values (CON-021)
+
+Report --> Home : sidebar Home
+Report --> News : sidebar News
+Report --> Dir : sidebar Directory
+Report --> NewsAdmin : sidebar Publish news — guard: HR AD group
+Report --> Report : change the calendar month — INT-002 MonthOverviewAsync
+Report --> Report : Export CSV — guard: HR AD group, INT-003 ExportMonthAsync returns the CSV
+Report --> Report : Export CSV refused — directory unreachable, no file produced (UC-009 A7)
+Report --> Corr : Correct or insert clocking — guard: HR AD group
+
+Corr --> Report : saved — INT-002 CorrectAsync / InsertAsync answered, audit appended (SS-07)
+Corr --> Report : Cancel — nothing written
+Corr --> Corr : refused — second pair that day, a time across midnight, or an empty reason (CON-001, CON-002)
+
+Home --> Expired : session lost (SS-01)
+News --> Expired : session lost (SS-01)
+Dir --> Expired : session lost (SS-01)
+NewsAdmin --> Expired : session lost (SS-01)
+NewsForm --> Expired : session lost (SS-01)
+Report --> Expired : session lost (SS-01)
+Corr --> Expired : session lost (SS-01)
+Expired --> SignIn : re-authenticate (SS-01)
+Expired --> Out : abandon
+Home --> Out : Sign out in the topbar
+Out --> [*]
+
+note right of Held
+  The only client-side state of the portal (CON-012).
+  The recorded time is the press time, never the retry
+  time (AC-005). No sidebar navigation while held.
+end note
+note bottom of Report
+  The export refusal is an inline state: the page stays
+  rendered and shows the no-connection message — no
+  separate screen is entered, no partial file is produced
+  (UC-009 A7). The Export CSV control is reachable from
+  two screens — this page and the clocking view's history
+  card — both call INT-003 ExportMonthAsync (CLS-002, CLS-007).
+end note
+note bottom of SignIn
+  The clocking view is the first screen after sign-in —
+  AC-004: one button, no training.
+end note
+note bottom of OffDir
+  CLS-009 renders two states, one per screen that raised
+  it: each returns to that screen and nothing is cached
+  (AC-005).
+end note
+@enduml
+```
+
+### State-to-boundary-class verification
+
+Every state of the map is reached, exits, and names its boundary class and the interfaces it may call. CLS-009 carries two states because it returns to the screen that raised it; every other boundary class carries one.
+
+| State | Boundary class | Reached from | Exits to | Interfaces it may call |
+|---|---|---|---|---|
+| SignIn | CLS-001 SignInPage | entry point | Home; itself on a refused authentication | Keycloak OIDC redirect — no Portal interface |
+| Home | CLS-002 ClockingView | SignIn; Held; ToHR; every screen's sidebar | News, Dir, NewsAdmin, Report, Held, Expired, Out; itself on a press, on a completed pair, on Export CSV | INT-001, INT-004 (featured banner), INT-003 (Export CSV, HR only), INT-007 |
+| Held | CLS-002 + CLS-011 ClockingPressScript | Home — a press the network could not carry | Home; itself on a retry; ToHR | INT-001 only |
+| ToHR | CLS-002 ClockingView — expired-retry notice | Held — 5 minutes elapsed | Home; Out | none |
+| News | CLS-003 NewsView | Home, Dir, NewsAdmin, Report, OffNews | Home, Dir, NewsAdmin, Report, OffNews, Expired; itself on the category filter | INT-004, INT-007 |
+| Dir | CLS-004 DirectoryView | Home, News, NewsAdmin, Report, OffDir | Home, News, NewsAdmin, Report, OffDir, Expired; itself on a search, a filter or a category write | INT-005, INT-006 (HR only), INT-007 |
+| NewsAdmin | CLS-005 NewsAdminView | Home, News, Dir, Report, NewsForm | Home, News, Dir, Report, NewsForm, Expired; itself on unpublish and feature | INT-004, INT-007 |
+| NewsForm | CLS-006 NewsFormPage | NewsAdmin | NewsAdmin; itself on a refusal | INT-004, INT-007 |
+| Report | CLS-007 ClockingReportPage | Home, News, Dir, NewsAdmin, Corr | Home, News, Dir, NewsAdmin, Corr, Expired; itself on a month change and on Export CSV | INT-002, INT-003, INT-007 |
+| Corr | CLS-008 CorrectionFormPage | Report | Report; itself on a refusal | INT-002, INT-007 |
+| OffNews | CLS-009 NoConnectionView | News | News; Expired | none — no call is made |
+| OffDir | CLS-009 NoConnectionView | Dir | Dir; Expired | none — no call is made |
+| Expired | CLS-010 SessionExpiredPage | every authenticated screen | SignIn; Out | none — re-authentication goes to Keycloak (SS-01) |
+| Out | no boundary class — terminal | Home (Sign out), ToHR, Expired | — | none |
+
+**What the map establishes.** Every state is reachable from the entry point; the only terminal state is Out; no state lacks an exit; every refusal and every failure path returns to the state that raised it. Every HR-only transition is guarded twice — the control is not rendered for an Employee, and INT-007 `RequireHrAsync` refuses the call server-side (SS-02, NFR-005); no transition is guarded by the worker category. The screens the declared exclusions forbid — archive, delete, audit view, permission screen, category administration, employee edit, self-service correction — have no state in this map, and the UI Patterns section names them as absent.
+
+### Reachability and guard rules the diagram depends on
+
+| Rule | Where it is held | Why the map depends on it |
+|---|---|---|
+| A screen is entered only through an authenticated session | INT-007 `ResolveCallerAsync` on every request (SS-01) | SignIn is the only entry point; Expired is reached from every state and returns only to SignIn |
+| HR-only controls render only for the HR AD group and their call is refused server-side | INT-007 `RequireHrAsync` (SS-02, NFR-005) | the eight HR-guarded transitions — Publish news, Clocking report, category write, unpublish, feature, publish/edit, export, correction — hold for the Employee actor |
+| The clocking screen holds one client-side state only | CLS-011 ClockingPressScript, localStorage, 5-minute retry (AC-005, CON-012) | Held keeps the press and offers no navigation; a duplicate key is a no-op, so Held → Home is one arrival either way |
+| The export entry appears on two screens | CLS-002 history card and CLS-007 report page, both calling INT-003 | two self-transitions — Home → Home and Report → Report — on the same interface operation |
+| No screen exists for an excluded capability | UI Patterns, "Absence of screens" | the map has no state for an archive, an audit view, a permission screen, a category administration, an employee edit or a self-service correction |
 
 ## Capsules, Protocols and Signals
 
