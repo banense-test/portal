@@ -12,7 +12,9 @@ Portal is an internal web portal for Cuba Corp: clocking (FR-001, FR-010, FR-011
 - **A finding is closed before the next gate is asked, not answered in prose.** The refusal ordered the correction iteration, and the correction iteration's exit criteria were written from the finding ledger — that is what the Iteration Plan's evaluation criteria carry in Elaboration too.
 - **One fact, one place is a review criterion here.** Two of the Inception findings were the same defect class: an artifact restating a build observation its owner in the Risk List had superseded. No artifact of this project restates another artifact's observed state; it cites the owner.
 
-**What this project changes.** Three thin plug-ins, one structural classification, and project references. No structural plug-in alters the process shape beyond the classification recorded in § Disciplines and Intensity.
+**What Elaboration showed, and what it moved in this process.** Elaboration ran two iterations and its milestone is not passed. The architecture baseline is designed and refined; its proof by execution is not on the head of `main`: three approved mechanism branches rewrote one composition root and the SCM refused all three (Issue #15, R014), a run without the store reported green while asserting nothing (Issue #18), and three store invariants were asserted as SQL text (Issues #17, #19). One iteration recorded 56,800,968 tokens over a live surface of 1,073,258 characters and closed one of its six objectives. Four rules came out of it, each a departure this document declares and each in § Guidelines and Procedures — Process findings of Elaboration E-2: one component registers itself through one module file; an assertion whose precondition is absent fails or is reported skipped; a reviewer disposes every pull request it reads in the turn its diff is read; a branch name is measured against the published patterns before the handoff. The remedy for the unmet exit criteria is another iteration of the phase — never a scope cut (CON-016), never a new role.
+
+**What this project changes.** Three thin plug-ins, one structural classification, four E-2 process rules, and project references. No structural plug-in alters the process shape beyond the classification recorded in § Disciplines and Intensity.
 
 ```plantuml
 @startuml
@@ -64,8 +66,9 @@ Environment — Medium;
 note right
   docs/CONTRIBUTING.md takes the conventions the Software
   Architecture Document and the Design Model now fix:
-  Implementation View layout, dependency rules, design
-  guidelines, pinned libraries, physical schema naming
+  Implementation View layout, the composition root, dependency
+  rules, design guidelines, pinned libraries, physical schema naming,
+  and the evidence and review rules set from the E-2 findings
 end note
 
 :Requirements — High
@@ -92,9 +95,8 @@ note right
 end note
 
 :Implementation — Medium
-Implementer — Executable Architecture (R001, R006, R008 mechanisms
-in src/ — the mechanism is the Construction baseline)
-Code Reviewer — code review
+Implementer — Executable Architecture, one component per module file
+Code Reviewer — code review, a terminal decision per pull request read
 Integrator — Architecture Build (R011 avoid stage first);
 
 :Project Management — Medium
@@ -108,6 +110,8 @@ Test Manager — Test Evaluation Summary, evolved from the Inception mission;
 note right
   Test Plan skipped — no formal delivery, audit or
   contractual test reporting
+  An assertion whose precondition is absent fails or is reported
+  skipped — never a silent return
 end note
 
 :Deployment — Low
