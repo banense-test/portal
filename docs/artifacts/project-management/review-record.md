@@ -182,24 +182,94 @@ None. No open Critical finding exists at this milestone — there is no CONFIRME
 | Two-lens convergence | Risk List, Iteration Plan and Iteration Assessment each inspected by both lenses; the contained-defect class converged across the Reviewer and Management Reviewer lenses with one owner act per artifact — the citation fix the Project Manager's next PM turn holds |
 
 ### Code Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-**Review type:** Code review — per-PR terminal dispositions on the implementation discipline (RUP Implementation, Code Reviewer lens). **Date on the work order:** 2026-12-20. **Reviewers:** Code Reviewer (this lens, one SCM identity). **Artifacts inspected:** four pull requests (#10, #11, #12, #13) against the SAD's Implementation View modules (COMP-002, COMP-004, COMP-006, COMP-007, COMP-008, COMP-010, COMP-001, COMP-012), the Design Model's class inventory (CLS-011..CLS-027) and INT-001..INT-011 contracts, docs/CONTRIBUTING.md §3, the declared scope FR-009/FR-010, and the finding ledger through `read_artifact_findings`.
+Review scope: the Code Review lens of the Elaboration E-3 milestone review — one evolutionary architectural mechanism PR (PR #24, feature/E3-R014-composition-root → iteration/E3, opened by this reviewer as the round's review vehicle), inspected module by module against docs/CONTRIBUTING.md §3 (the repository's coding rules), the Software Architecture Document § Implementation View, the Design Model inventory and interface contracts, and the dual-coverage rule (black-box contract + white-box branches, every element the product runs).
 
-**Checklist applied per module (each PASS unless named):**
-1. Programming-guidelines conformance (docs/CONTRIBUTING.md §3 — pinned stack, source layout, dependencies only through interfaces, class inventory, audit rules, store access, column mapping, UI patterns).
-2. Dual coverage — black-box contract + white-box execution paths, every adapter exercised against the CON-017 stand-ins.
-3. SAD/Design Model conformance — component placement, INT contracts, no parallel contract, no dead code, no unowned write path, invariants store-side.
-4. Traceability trailer — `Implements: UC-NNN` present in each PR body.
-5. Build-tree coverage — every changed file under src/ + tests/; deploy/sql verified as the one permitted source artefact outside that tree (Design Model, Baseline migration).
-6. Delivered element — each test names the element it exercises; the product builds it and calls it on its scenario's path.
-7. CI-green hard gate before any code-quality reading (runs 50611871635, 50627436733, 50626948883, 50628360390 — all success).
+Checklist applied per module — programming guidelines, dual coverage, SAD/Design Model conformance, traceability trailer, build-tree coverage, delivered-element verification (a test covers an element only when the product builds it and calls it on its scenario's path). Verdict per state: Pass = conforming on evidence; Part = partially conforming with the finding keyed; Fail = finding keyed.
 
-**Findings recorded this milestone (all carried in the finding ledger, artifact Implementation Model):** one new Minor — Implementation Model#F6 (criterion `contained-defect`): PR #10's ReportModel.DefaultMonth() guards only Month; a GET binding Year=0 reaches ClockingDay.MonthWindow and throws ArgumentOutOfRangeException — an unhandled 500 on the HR report page instead of the declared inline refusal pattern. **Remediation:** default both fields together when either falls outside 1..9999 / 1..12 before any exporter or repository call. Non-blocking; the artifact is approved by default.
+```plantuml
+@startuml
+title PR #24 compliance matrix — module x CONTRIBUTING S3 checklist
 
-**Prior findings of THIS lens reconciled (S_RECONCILE, all five re-verified against the reworked heads before closure):** Implementation Model#F1, #F2, #F3, #F4, #F5 — all RESOLVED this iteration with evidence citations (see Resolutions and Actions). One drafted Major (a 'corrected derivation divergence' reading of PR #10's Corrected logic) was re-examined against the exporter diff and was FALSE — `rows.Any(r => r.IsCorrection)` per (account, date) IS the declared rule; it was NOT recorded, per execution-integrity rule 4.
+skinparam objectAttributeIconSize 0
 
-**What was NOT inspected (stated, not hidden):** the E-1 handoff PRs #1–#3 as merge vehicles (superseded by #11–#13, comment-marked; their content IS the approved heads); the Integrator's merge (work item 14) and the Architecture Build at the then-head (EC-30, R011, CR #8's CI services) — work that consumes my dispositions, not work my lens performs.
+object "Legend" as legend
+legend : scope = eight Implementation View modules of PR 24
+legend : verdict scale = PASS, PARTIAL, FAIL
+legend : keys cite the Implementation Model finding ledger
+
+object "Composition root" as m1
+m1 : guidelines = FAIL F7
+m1 : dual_coverage = PASS
+m1 : design_conformance = FAIL F7
+m1 : traceability = PASS UC-001 R014
+m1 : build_tree = PASS
+m1 : executed_elements = PASS
+
+object "Clocking POST" as m2
+m2 : guidelines = PASS
+m2 : dual_coverage = PARTIAL F8 F9
+m2 : design_conformance = PASS
+m2 : traceability = PASS UC-001 AC-005
+m2 : build_tree = PASS
+m2 : executed_elements = PARTIAL F9
+
+object "Directory" as m3
+m3 : guidelines = PASS
+m3 : dual_coverage = PASS
+m3 : design_conformance = PASS
+m3 : traceability = PASS UC-007 R001
+m3 : build_tree = PASS
+m3 : executed_elements = PASS
+
+object "Category read side" as m4
+m4 : guidelines = PASS
+m4 : dual_coverage = PASS
+m4 : design_conformance = PASS
+m4 : traceability = PASS CON-005 CON-007
+m4 : build_tree = PASS
+m4 : executed_elements = PASS
+
+object "Export and HR Report" as m5
+m5 : guidelines = PASS
+m5 : dual_coverage = PASS
+m5 : design_conformance = PASS
+m5 : traceability = PASS FR-009 UC-009
+m5 : build_tree = PASS
+m5 : executed_elements = PASS
+
+object "Identity" as m6
+m6 : guidelines = PASS
+m6 : dual_coverage = PASS
+m6 : design_conformance = PASS
+m6 : traceability = PASS NFR-004 NFR-005
+m6 : build_tree = PASS
+m6 : executed_elements = PASS
+
+object "Domain closed lists" as m7
+m7 : guidelines = PASS
+m7 : dual_coverage = PASS
+m7 : design_conformance = PASS
+m7 : traceability = PASS CON-005 CON-021
+m7 : build_tree = PASS
+m7 : executed_elements = PASS
+
+object "Test stand-ins" as m8
+m8 : guidelines = PASS
+m8 : dual_coverage = PASS
+m8 : design_conformance = PASS
+m8 : traceability = PASS CON-017
+m8 : build_tree = PASS
+m8 : executed_elements = PASS
+
+object "CI run 50650173709" as ci
+ci : branch = feature E3 R014 composition root
+ci : status = success
+@enduml
+```
+
+Review type and lens: Code Review (source-code artifacts), Implementation discipline, gate enforcement per feature. Reviewers: Code Reviewer lens (this). Findings enter the Implementation Model ledger keyed F1..F9; the disposition and open actions live in the Disposition section of this block.
 
 ## Findings
 ### Reviewer lens
