@@ -1425,6 +1425,23 @@ Entry B is the R001 case: it is the entry TC-015 reads, and it is returned with 
 **No case in this catalog runs against the real Keycloak or Active Directory.** That validation is Infrastructure's with HR.
 
 **Test data rules the cases depend on.** No fixture value is an invented default: an absent category is an absent link row, an absent extension is absent in the directory, a missing clock-out has no row. Order matters in one place — TC-024 reads 2026-06-23 before F7 exists, and TC-026 applies F7 and reads the same day after it; a run that applies F7 first turns TC-024 into a false failure. The fixture is the only source of `HoursWorked` expectations, so a change to it changes TC-022 first, and TC-053 for the two DST dates.
+
+### Fixture rows for the Elaboration iteration 3 Test Cases
+
+Four rows the Elaboration iteration 3 cases read, and one injection. TC-058, TC-059, TC-060, TC-061, TC-062, TC-063 and TC-065 seed their own single row for the constraint under test and read the base seed only where a date is named; F14 and F15 are applied by TC-064's own steps, never seeded — a seeded F15 would let TC-064 read a chain it did not build.
+
+| Fixture row | What it puts in the store | Which cases read it |
+|---|---|---|
+| F14 | **not seeded** — applied inside TC-064: `a.gomez`, 2026-06-25, a correction row superseding the root ClockOut with `17:03:05 Madrid` (15:03:05Z), `is_correction = true`, one `ClockingCorrected` audit row | TC-064 |
+| F15 | **not seeded** — applied inside TC-064: `a.gomez`, 2026-06-25, a second correction superseding F14 with `17:10:00 Madrid` (15:10:00Z), `is_correction = true` — the effective row of the chain | TC-064 |
+| F16 | **not seeded** — applied inside TC-064: the root pair for `a.gomez` on 2026-06-25, ClockIn 06:02:50Z and ClockOut 15:00:00Z, `is_correction = false`, both with idempotency keys — the two rows the chain starts from | TC-064 |
+| the injected clock | the test host's clock, not a store row: fixed at 2026-06-30 22:30:00Z (00:30 on 1 July Madrid) for TC-057, at 2026-06-30 23:59:00Z (01:59 on 1 July Madrid) for its second reading, and at 09:00 on 2026-06-22 Madrid for TC-056 so the default month is unambiguous | TC-056, TC-057 |
+| the HR page driver's session | an authenticated HR session on the stand-in OIDC issuer, carrying the HR AD-group claim — the same claim set TC-038 uses | TC-056, TC-057 |
+
+**Expected 2026-06-25 export row after the TC-064 chain.** `a.gomez,Ana Gómez,Full-time,2026-06-25,08:02,17:10,9.12,Y` — HoursWorked computed from the recorded 08:02:50 to 17:10:00 = 9 h 7 m 10 s = 9.12 h. The intermediate correction F14 would give `17:03, 9.00`; the superseded root F16 would give `17:00, 8.95`. Both are wrong answers the case fails on.
+
+**Test data rules these rows depend on.** An invented value is never a fixture value: the constraint cases submit an out-of-list value intending refusal, and the refusal itself is the expected outcome. TC-056's four malformed references and TC-057's two clock readings are inputs, not data — the same seeded rows are read whatever the month reference. TC-061 deletes the news item its audit row names: the delete is refused, so the fixture is unchanged whether the case runs before or after any other.
+
 ## Traceability
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
