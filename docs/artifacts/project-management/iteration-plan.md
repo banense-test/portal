@@ -24,27 +24,29 @@ The measured base behind this plan is the one closed phase: Inception, 21,539,82
 ## Plan and Milestones
 ### Coarse Roadmap
 
-Nine iterations across four phases, seven milestone markers, four stakeholder confirmation gates. Inception closed in three iterations; Elaboration stands at its second and last planned iteration, E-2. The rubber profile's starting point for iteration count is Inception 5 % / Elaboration 20 % / Construction 65 % / Transition 10 %; this roadmap bends it toward Elaboration and keeps Construction at three iterations; it states why. Total count 9 sits inside the 6 ± 3 rule.
+Ten iterations across four phases, seven milestone markers, four stakeholder confirmation gates. Inception closed in three iterations; Elaboration has run E-1 and E-2 and now enters **E-3 — an iteration this roadmap did not plan**, ordered by the LCA milestone review's Not Accepted verdict. Construction holds three iterations and Transition one. The rubber profile's starting point for iteration count is Inception 5 % / Elaboration 20 % / Construction 65 % / Transition 10 %; this roadmap bends it toward Elaboration and keeps Construction at three iterations; it states why. Ten iterations sits at the upper edge of the 6 ± 3 rule and each added Elaboration iteration is a cost the profile warns of.
 
 | Phase | Iterations | State | Milestone | Milestone exit question |
 |---|---|---|---|---|
 | Inception | I-1, I-2, I-3 | Closed — measured actual recorded | LCO | Do the stakeholders agree on the scope, is the project viable, are the initial risks identified and answered? — asked and granted at Gate A |
-| Elaboration | E-1, E-2 | In progress — E-2 is the current iteration | LCA | Is the architecture baselined and proven against the three architecturally significant use cases, and is the plan for Construction credible? |
+| Elaboration | E-1, E-2, E-3 | In progress — E-3 is the current iteration | LCA | Is the architecture baselined and proven against the three architecturally significant use cases, and is the plan for Construction credible? |
 | Construction | C-1, C-2, C-3 | Planned — schedule baselined in this section | IOC | Is the system usable end to end by the declared actors in the test environment? |
 | Transition | T-1 | Planned | PR | Are the acceptance criteria met and is the product ready for Infrastructure to deploy? |
 
 **Why the profile bends.**
 
 - **Inception took three iterations.** I-1 produced the declared baseline; the stakeholder withheld the sanction at Gate A with two Major findings open on the Software Architecture Document. I-2 corrected those; the LCO re-review withheld the sanction again with one Major finding open on the Use-Case Model and six Minors recorded. I-3 corrected every finding the review left open, and the LCO was granted at the third ask.
-- **Elaboration holds two iterations** because the architectural risk concentrates there — three High-volatility use cases (UC-001, UC-007, UC-009) and the risks scored against them (R001, R006, R008, R009), plus the one Architecture Baseline Gate the process runs. E-1 designed the baseline; E-2 proves it by execution.
+- **Elaboration holds three iterations, two planned and one ordered.** E-1 designed the baseline; E-2 closed the design gap (R013's avoid stage, EC-33), recorded the Architecture Baseline Gate's verdict on the E-2 close vehicle `PR #16` (EC-36) and closed the five Code Reviewer Majors (EC-39) — and did not prove the baseline, because the three approved mechanism vehicles could not merge over one composition root (Issue #15, R014 materialised, EC-30, EC-41 and EC-42 not met). E-3 is the convergence iteration the LCA milestone review's Not Accepted verdict ordered: the same four criteria with their wording intact.
 - **Construction holds three iterations** rather than the profile's default share because the declared scope is eleven use cases over a fixed visual layer and a pinned stack: less behaviour to build, more integration to verify.
 - **Transition holds one iteration** with no user-training cycle — the portal is declared to need none (AC-004, NFR-009) and its deployment is Infrastructure's (CON-015).
+
+**Why a third Elaboration iteration and not another remedy.** The three variables are scope, schedule and agent parallelism. Declared scope is a ceiling and is never cut to fit a plan; adding agent roles increases coordination overhead and is the very contention the composition-root blocker records. The lever the policy names is iteration count: another iteration of the phase protects the declared scope at the cost of schedule. The milestone review's verdict is carried verbatim: convergence in one more iteration of the phase, carrying EC-30, EC-31, EC-41 and EC-42 with their wording intact — never a scope cut (CON-016).
 
 **The Construction schedule, baselined here.** Three iterations, each ending in its own Test Execution and its own iteration close; the IOC milestone review follows C-3. The schedule is use-case driven, as the process is: each iteration selects its use cases by identifier and delivers working, integrated, tested behaviour — not a phase of a waterfall.
 
 | Construction iteration | Use cases selected | The increment it delivers | Its own exit condition |
 |---|---|---|---|
-| C-1 | UC-001, UC-007, UC-009 | The three mechanisms E-2 proved become the declared behaviour: a clocking press that records, shows own current-month history and survives a 5-minute outage (AC-005); the directory search over the read-only LDAP read with the category filter; the HR monthly CSV export to the eight-column contract | The three use cases implemented, integrated and tested end to end; a Test Case per scenario, executed against the CON-017 stand-ins; the build green at the then-head |
+| C-1 | UC-001, UC-007, UC-009 | The three mechanisms E-3 proved become the declared behaviour: a clocking press that records, shows own current-month history and survives a 5-minute outage (AC-005); the directory search over the read-only LDAP read with the category filter; the HR monthly CSV export to the eight-column contract | The three use cases implemented, integrated and tested end to end; a Test Case per scenario, executed against the CON-017 stand-ins; the build green at the then-head |
 | C-2 | UC-002, UC-003, UC-004, UC-005, UC-006 | The news family: employees read and filter; HR publishes, edits, unpublishes and features; the featured-at-most-one invariant (CON-003) verified wherever the change comes from | The five use cases implemented, integrated and tested; the audit row written for each publish, edit and unpublish (NFR-003); the invariant verified at the store |
 | C-3 | UC-008, UC-010, UC-011 | Category assignment from the directory screen; the HR oversight view; HR correction and insertion of clockings with the audit trail; User Documentation written by the Technical Writer | The three use cases implemented, integrated and tested; User Documentation; the IOC milestone review |
 
@@ -54,9 +56,9 @@ Nine iterations across four phases, seven milestone markers, four stakeholder co
 
 **The forecast basis, stated plainly.** The Inception actual is the base: one closed phase cost 21.5 M tokens of agent work and 1.2 h of agent time over three iterations for one phase, and every added iteration re-read the live artifact surface (R007). Elaboration differs in what it exercises — Analysis & Design is Critical here and the Implementation and Test disciplines join — so a phase-sized figure for Elaboration is **not** derived from the Inception share; the measured actual of Elaboration replaces it at the phase close, exactly as the Inception actual replaced the assumed share. **No Elaboration phase actual exists yet — the phase has not closed — so no Elaboration figure is quoted as a forecast base anywhere in this plan.** The measured spend of the live Elaboration spell is recorded in the Iteration Assessment and carried by the Risk List's R007 row; this plan cites them by id and restates neither (Iteration Plan#F2).
 
-**A human gate is a risk, not an estimate.** Each of the four gates above is bounded in the Risk List (R004): ceiling 14 days of queue time, after which the process suspends and nothing is auto-filled. Gate A took three asks; its measured queue time is the phase figure of 60 min recorded at the Inception close. No gate is given a forecast, and no calendar date is projected from any figure in this plan — the diagrams below are unanchored.
+**A human gate is a risk, not an estimate.** Each of the four gates above is bounded in the Risk List (R004): ceiling 14 days of queue time, after which the process suspends and nothing is auto-filled. Gate A took three asks; its measured queue time is the phase figure of 60 min recorded at the Inception close. Gate B has been put once — at the E-1 close, refused — and was not put at the E-2 close, where the review ended Not Accepted. No gate is given a forecast, and no calendar date is projected from any figure in this plan — the diagrams below are unanchored.
 
-**What the register looks like entering E-2.** R012 stands at High (P4 × I4 = 16) on a mechanism that was withheld twice at the LCO gate, granted only at the third ask, and withheld again at the LCA gate; it lies ahead at LCA, IOC and PR. Two risks carry a stage rather than a mitigation: R011's avoid stage is this iteration's Architecture Build and R013's avoid stage is this iteration's Designer stage. R014 — the first merge of the three architectural mechanism branches — was raised at the E-1 close and is this iteration's first Integration risk.
+**What the register looks like entering E-3.** R012 stands at High (P4 × I4 = 16) on a mechanism withheld at the LCO gate twice and refused at the LCA gate once; it lies ahead at the close of E-3. R014 stands at High after its materialisation as Issue #15, and R011 at Moderate, both avoided by stages that did not execute: the Implementer's rebase and then the Integrator's Architecture Build. R007 stands High: the phase enters an iteration its roadmap did not plan with its milestone still not passed. R013 is retired. The register states the per-risk evidence; the per-case verdicts belong to the Test Case artifact and the evidence state to the Test Evaluation Summary's Test Summary section.
 
 ```plantuml
 @startgantt
@@ -67,6 +69,7 @@ title Portal — iteration sequence, milestones and human gates (unanchored, no 
 [I-3 Inception] lasts 1 days
 [E-1 Elaboration] lasts 1 days
 [E-2 Elaboration] lasts 1 days
+[E-3 Elaboration] lasts 1 days
 [C-1 Construction] lasts 1 days
 [C-2 Construction] lasts 1 days
 [C-3 Construction] lasts 1 days
@@ -76,13 +79,14 @@ title Portal — iteration sequence, milestones and human gates (unanchored, no 
 [I-3 Inception] starts at [I-2 Inception]'s end
 [E-1 Elaboration] starts at [I-3 Inception]'s end
 [E-2 Elaboration] starts at [E-1 Elaboration]'s end
-[C-1 Construction] starts at [E-2 Elaboration]'s end
+[E-3 Elaboration] starts at [E-2 Elaboration]'s end
+[C-1 Construction] starts at [E-3 Elaboration]'s end
 [C-2 Construction] starts at [C-1 Construction]'s end
 [C-3 Construction] starts at [C-2 Construction]'s end
 [T-1 Transition] starts at [C-3 Construction]'s end
 
 [LCO] happens at [I-3 Inception]'s end
-[LCA] happens at [E-2 Elaboration]'s end
+[LCA] happens at [E-3 Elaboration]'s end
 [IOC] happens at [C-3 Construction]'s end
 [PR] happens at [T-1 Transition]'s end
 
@@ -93,7 +97,7 @@ title Portal — iteration sequence, milestones and human gates (unanchored, no 
 @endgantt
 ```
 
-Each bar is a sequencing token, not a duration. An iteration ends when its exit criteria pass, not when a span elapses. The four gates are the only places the roadmap waits on a human, and each is bounded by R004. Gate B was put to the stakeholder at the E-1 close and refused; E-2 is the iteration the refusal orders, and the gate is re-asked once at the close of E-2, after a satisfactory review.
+Each bar is a sequencing token, not a duration. An iteration ends when its exit criteria pass, not when a span elapses. The four gates are the only places the roadmap waits on a human, and each is bounded by R004. Gate B was put to the stakeholder at the E-1 close and refused; the LCA milestone review at the E-2 close returned Not Accepted and the gate was not put again. E-3 is the iteration that refusal and that verdict order, and the gate is asked once at the close of E-3, after a satisfactory review.
 
 ```plantuml
 @startuml
@@ -102,8 +106,8 @@ title Portal — the coarse roadmap: milestone sequence, iteration boundaries, a
 start
 
 :Inception — I-1, I-2, I-3 — closed
-Environment · Requirements · Project Management · Analysis & Design ·
-Implementation · Test · Deployment · Configuration & Change Management;
+Environment, Requirements, Project Management, Analysis & Design,
+Implementation, Test, Deployment, Configuration & Change Management;
 note right
   I-1 baselined the declared scope.
   I-2 and I-3 corrected the findings the LCO review left open.
@@ -115,16 +119,18 @@ end note
 :LCO — Lifecycle Objectives — granted at Gate A
 the stakeholder confirmed the declared scope and sanctioned advancing into Elaboration;
 
-:Elaboration — E-1, E-2 — in progress, E-2 current
+:Elaboration — E-1, E-2 closed, E-3 current
 Architecture Baseline on UC-001, UC-007, UC-009; the other eight use cases detailed;
 note right
-  E-1 — the architecture designed: baseline, design model, physical schema,
-  the executable architecture on three unmerged branches, the Architecture
-  Baseline Gate not reached. The LCA sanction was withheld at Gate B.
-  E-2 — THIS ITERATION: the baseline proved by execution. The five Code
-  Reviewer Majors reworked, the five approved change requests executed,
-  the three branches merged (R014), the Architecture Build at the then-head
-  (R011's avoid stage), R013's avoid stage landed, the first executed results.
+  E-1 — the architecture designed. The LCA sanction was withheld at Gate B.
+  E-2 — the baseline refined, the Architecture Baseline Gate verdict recorded
+  accepted on PR #16, the five Code Reviewer Majors closed, R013 retired.
+  The three approved mechanism vehicles were held on one composition root
+  (Issue #15, R014 materialised). The milestone review returned NOT ACCEPTED
+  on EC-30, EC-41 and EC-42.
+  E-3 — THIS ITERATION: the convergence iteration. The Issue #15 rebase, the merge,
+  the Architecture Build at the then-head, the Architecture Baseline Gate verdict
+  on the merged build, and the first executed results.
 end note
 
 :LCA — Lifecycle Architecture;
@@ -142,7 +148,7 @@ endif
 
 if (Gate C — does the stakeholder confirm the IOC?) then (yes)
   :Transition — T-1
-acceptance tests over the whole declared scope; Release Notes;
+acceptance tests over the whole declared scope, Release Notes;
   :PR — Product Release;
 else (no)
   :another iteration in the phase the policy names — never a scope cut;
@@ -158,7 +164,7 @@ endif
 stop
 
 legend right
-  Nine iterations across four phases; Inception closed in three.
+  Ten iterations across four phases; Inception closed in three.
   The remedy for a phase that does not close is another iteration.
   Declared scope is never cut, and adding agent roles is never the remedy.
   Business Modeling is inactive (business-process-led = false);
