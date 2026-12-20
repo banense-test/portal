@@ -523,6 +523,141 @@ New finding this review: one — Iteration Plan#F1 (Minor, contained-defect). No
 
 **The gate record (Review Record#F1).** The two prior refusals ordered the corrections this baseline carries; Use-Case Model#F2 — the Major both refusals turned on — is resolved and verified clean in the trace graph above. What remains open of the refusal's reason is the answer to its remaining records: 2 Minor records on the Test Evaluation Summary (#F3, #F4), 1 Minor on the Iteration Plan (#F1), 1 Info standing (Software Architecture Document#F5), and the gate record itself, which closes on the grant, not on an artifact correction. The review now being satisfactory, the Management Reviewer asks STK-001 once — confirmation and sanction each carried as its own answer, this record set inside the question's context; it re-records Review Record#F1 if the sanction is refused again. Declared scope is never cut or deferred to recover a gate answer (CON-016).
 
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+```plantuml
+@startuml
+title Code Review - Defect Distribution (severity x criterion), Implementation Model, Elaboration E-1
+
+skinparam objectAttributeIconSize 0
+
+object "PR1 review 6429602543" as PR1
+object "PR2 review 6429602623" as PR2
+object "PR3 review 6429602721" as PR3
+object "F1 design-divergence Major" as F1
+object "F2 design-divergence Major" as F2
+object "F3 untested-delivery Major" as F3
+object "F4 design-divergence Major" as F4
+object "F5 design-divergence Major" as F5
+object "I1 Info observation deploy-sql placement" as I1
+
+PR1 --> F1 : carries
+PR2 --> F2 : carries
+PR2 --> I1 : carries
+PR3 --> F3 : carries
+PR3 --> F4 : carries
+PR3 --> F5 : carries
+
+F1 : disposition = REQUEST CHANGES
+F1 : needsRework = true
+F2 : disposition = REQUEST CHANGES
+F2 : needsRework = true
+F3 : disposition = REQUEST CHANGES
+F3 : needsRework = true
+F4 : disposition = REQUEST CHANGES
+F4 : needsRework = true
+F5 : disposition = REQUEST CHANGES
+F5 : needsRework = true
+I1 : disposition = informational
+I1 : owner = Software Architect SAD Implementation View
+
+note bottom of PR3 : PR3 carries three of the five Majors -\nthe store contract, the gateway and the category write
+@enduml
+```
+
+#### PR #1 — Implement R006 mechanism: clocking page script — retry, client timestamp (UC-001)
+
+- Disposition: **REQUEST CHANGES** (review 6429602543). CI success (run 50611468805, commit b04a6524).
+- Implementer's copy of the R006/R008 branch of the mechanism: the clocking POST path per SS-08/ADR-005.
+
+| Finding | Severity / criterion | Description and location | Remediation |
+|---|---|---|---|
+| F1 | Major / design-divergence | The PR adds `src/Portal.Api/News/{INews,NewsService,NewsItem,AuditEntry}.cs` implementing INT-004 (INews) and calling INT-008 (IAuditTrail) with no consumer anywhere in the tree (no page model, no handler, no test calls PublishAsync/EditAsync/UnpublishAsync/ListPublishedAsync; IAuditTrail/IInternalAuditEntry have no live implementation in the PR; the append call compiles only because the interface is declared in the same module). The Design Model binds CLS-017 NewsService to UC-002, UC-003, UC-004, UC-005, UC-006, which the Iteration Plan schedules for Elaboration E-2; the E-1 plan out-of-scopes the news behaviour ("no product behaviour is implemented beyond the architectural mechanisms"). Also, the `RecordPressAsync` catch block catches a Portal.Api exception token, not the `Portal.Domain.Clocking.DuplicateIdempotencyKeyException` that `Portal.Infrastructure.Persistence` and PR #2's copy of the service throw — will surface at the merge when the PRs are reconciled on the integration line. | Remove `src/Portal.Api/News/` from the PR — E-2 builds it against the boundary classes (CLS-003, CLS-005, CLS-006) and audit classes that call it; OR keep it and make it live by shipping a test that exercises the interface operations the mechanism serves and the news record family of TBL-002. The catch-block fix rides the same rebase as the store's domain exception, which PR #2 carries. |
+
+```plantuml
+@startuml
+title Code Review - Compliance Matrix (checklist item x disposition), Elaboration E-1
+
+skinparam objectAttributeIconSize 0
+
+object "C1 Pinned stack .NET10 OIDC Npgsql DSL" as C1
+object "C2 Dependencies through interfaces only" as C2
+object "C3 Class inventory CLS INT named" as C3
+object "C4 Store access INT-010 transaction" as C4
+object "C5 Config never code placeholders" as C5
+object "C6 Closed lists enum plus constraint" as C6
+object "C7 Empty is empty R001 null" as C7
+object "C8 Time UTC stored Madrid shown" as C8
+object "C9 Press writes no audit row SS-03" as C9
+object "C10 Dual coverage black-box" as C10
+object "C11 Dual coverage white-box" as C11
+object "C12 R008 executed constraint fires" as C12
+object "C13 R001 executed gateway over wire" as C13
+object "C14 Traceability UC trailer" as C14
+object "C15 Build-tree coverage" as C15
+object "C16 Delivered element product calls it" as C16
+
+C1 --> C2
+C2 --> C3
+C3 --> C4
+C4 --> C5
+C5 --> C6
+C6 --> C7
+C7 --> C8
+C8 --> C9
+C9 --> C10
+C10 --> C11
+C11 --> C12
+C12 --> C13
+C13 --> C14
+C14 --> C15
+C15 --> C16
+
+C1 : disposition = PASS
+C2 : disposition = PASS
+C3 : disposition = FAIL
+C4 : disposition = FAIL
+C5 : disposition = PASS
+C6 : disposition = PASS
+C7 : disposition = PASS
+C8 : disposition = PASS
+C9 : disposition = PASS
+C10 : disposition = PASS
+C11 : disposition = PASS
+C12 : disposition = FAIL
+C13 : disposition = FAIL
+C14 : disposition = PASS
+C15 : disposition = PASS
+C16 : disposition = FAIL
+@enduml
+```
+
+#### PR #2 — Implement R008 mechanism: store-side idempotency key — duplicate clocking rejected (UC-001)
+
+- Disposition: **REQUEST CHANGES** (review 6429602623). CI success (run 50611024558, commit bf1b3884).
+- The store-side half of the same R008/R006 mechanism pair: TBL-001 + unique idempotency key.
+
+| Finding | Severity / criterion | Description and location | Remediation |
+|---|---|---|---|
+| F2 | Major / design-divergence | The migration `deploy/sql/0001_baseline.sql` matches the Design Model physical schema verbatim, but no test applies it: `BaselineSchemaTests` greps the SQL text for `CREATE UNIQUE INDEX ux_clocking_idempotency_key`; `ClockingServiceTests` proves the duplicate branch only through `StandInClockingRepository`, a C# mock that re-implements the store's invariants in application code — the exact pattern ADR-004 forbids ("the invariants are enforced in the store, not a check in one handler"). R008's acceptance criterion — "two POSTs carrying the same idempotency key leave exactly one clocking row in the store" — is unmet: the firing of ux_clocking_idempotency_key was never observed anywhere. | Apply the migration to an ephemeral PostgreSQL 18 instance inside CI (CON-015 permits it — the hosted CI is the toolchain, not the runtime estate), insert two rows with the same idempotency key through NpgsqlClockingRepository, assert the second raises 23505 mapped to DuplicateIdempotencyKeyException; likewise ux_clocking_root for a second effective row of a day. The constraint translation path already exists — the firing is what is unproven. |
+| Info | observation | The baseline migration lives at `deploy/sql/` — outside the `src/` + `tests/` build tree the SAD Implementation View names. It is inside the repo the CI clones (not silently disconnected), but the placement should be carried as the convention in the SAD Implementation View. | SAD Implementation View states `deploy/sql/` as the schema-migration location. Owner: Software Architect, next SAD turn. |
+
+#### PR #3 — Implement R001 mechanism: LDAP adapter + directory search, empty-attribute path (UC-007)
+
+- Disposition: **REQUEST CHANGES** (review 6429602721). CI success (run 50611875992, commit 28470cf0).
+- The CON-017/R001 mechanism: CLS-026 LdapDirectoryGateway (INT-009), CLS-019 DirectorySearchService (INT-005), the read side of COMP-007 (INT-006).
+
+| Finding | Severity / criterion | Description and location | Remediation |
+|---|---|---|---|
+| F3 | Major / untested-delivery | The mechanism's executable unit — `LdapDirectoryGateway` — is never tested at runtime. `LdapDirectoryGatewayTests` proves only the pure functions (BuildFilter, EscapeAssertionValue, MapUser); `DirectorySearchServiceTests` exercise a stand-in that REPLACES the gateway in-process (it implements IADDirectoryRead and returns records directly) — no test opens a connection, sends the SearchRequest, reads attributes over the wire. R001's acceptance criterion ("the LDAP adapter and directory search built in src/ are exercised against the CON-017 stand-in directory carrying entries whose job title and extension are empty") is unmet by that stand-in substitution: the CON-017 stand-in must be a directory the gateway binds to, not an object that impersonates it. | Host an in-process stand-in LDAP server (testcontainers or an equivalent lightweight harness — the team-controlled "test directory" CON-017 names) and bind LdapDirectoryGateway to it: one entry with empty job title and extension, one populated; assert ReadEmployeesAsync over the wire maps the six attributes exactly as R001's criterion names and the category join still applies; register the integration test project in Portal.sln. |
+| F4 | Major / design-divergence | The diff adds a parallel, non-design store contract — `ITransactionalStore` + `ITransaction` + `DbProviderFactorySelector` (src/Portal.Domain/StoreSupport/) and `PortalStore` + `IPortalStore` options (src/Portal.Infrastructure/Store/) — none of which the Design Model inventory names. The inventory's store contract is CLS-027 PortalStore implementing INT-010 IPortalStore (`BeginTransactionAsync() : Task<IDbTransaction>` plus the four record-family repositories); the parallel contract duplicates that role with different names and semantics (a DbProviderFactory-selected transaction object instead of INT-010's IDbTransaction). Per CONTRIBUTING §3, a class the inventory does not name is a design change — and this one was never made. | Eliminate ITransactionalStore/ITransaction/DbProviderFactorySelector and the /Store/ PortalStore; bind the write paths E-2 will build to the Design Model's INT-010 IPortalStore / CLS-027 PortalStore. If the transaction object type genuinely needs to differ, raise it as an explicit Design Model amendment in the same PR chain — never a parallel name the next increment must reconcile. |
+| F5 | Major / design-divergence | The PR ships an unowned, untraced UC-008 write path: `ICategoryRepository.UpsertAsync` (INSERT ... ON CONFLICT (ad_user_id) DO UPDATE SET category = EXCLUDED.category) and `RemoveAsync` (DELETE FROM worker_category_link) on NpgsqlCategoryRepository, plus `ICategoryRegistry` names the AssignAsync/ClearAsync pair to come — a NFR-005/CON-007 audited, HR-level write whose owning coordinator (ACL-006 WorkerCategoryCoordinator) the SAD assigns to a use case the E-1 plan schedules for E-2. The write path has no consumer, no audit transaction through INT-010 (ADR-007: an audited change and its audit row share one transaction; the transaction mechanism itself is F4's parallel contract), and comments in the file reference "the audit-transaction test that exercises CategoryChanged audit insertion" — the audit class that owns that event ships in PR #1, which this review has found dead (F1). | Remove UpsertAsync/RemoveAsync/AssignAsync/ClearAsync from the E-1 PR, OR hold the write side as an E-1 deliverable with the Design Model amendment — it cannot stay as dead code. E-2 builds it against the audited transaction boundary through INT-010 (ADR-007) and the WorkerCategoryCoordinator the SAD names. |
+
+#### Findings
+
+All five Major findings above are recorded against the Implementation Model (artifactName=Implementation Model, keys F1–F5, emitted by this lens, Elaboration iteration 1) with criterion and recommendation cited. No Minor and no Info finding was recorded this pass except the `deploy/sql/` placement observation, which belongs to the SAD (Software Architect owner).
+
 ## Resolutions and Actions
 ### Reviewer lens
 <!-- review: Inception I2 -->
