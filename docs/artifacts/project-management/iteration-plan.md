@@ -457,9 +457,9 @@ endlegend
 ```
 
 ## Resources
-The agent role profile of the project: which role works in the iterations of which phase, and which role does not work at all. The IARI DEVELOPMENT PROCESS is the plan the engine runs, tailored by this project's Development Case. The profile below is the same roster that carried Inception — Elaboration activates the Analysis & Design, Requirements-detail, Implementation and Test roles the process runs there; it adds none beyond them, and it adds none at E-2 to shorten the iteration.
+The agent role profile of the project: which role works in the iterations of which phase, and which role does not work at all. The IARI DEVELOPMENT PROCESS is the plan the engine runs, tailored by this project's Development Case. The profile below is the same roster that carried Inception and E-1, E-2 — Elaboration E-3 activates no role beyond them; a third iteration of the phase does not widen the roster, and no role is added to shorten it.
 
-| Role | I-1, I-2, I-3 Inception | E-1, E-2 Elaboration | C-1 to C-3 Construction | T-1 Transition |
+| Role | I-1, I-2, I-3 Inception | E-1, E-2, E-3 Elaboration | C-1 to C-3 Construction | T-1 Transition |
 |---|---|---|---|---|
 | Process Engineer | at work — Environment, High | at work — Environment, Medium | at work — Environment, Low | at work — Environment, Low |
 | System Analyst | at work — Requirements, Critical | at work — Requirements, High | at work — Requirements, Medium | at work — Requirements, Low |
@@ -485,11 +485,11 @@ The agent role profile of the project: which role works in the iterations of whi
 | Project Manager | at work — Project Management, High | at work — Project Management, Medium | at work — Project Management, High | at work — Project Management, Medium |
 | Reviewer, Business Reviewer, Management Reviewer, Review Coordinator | milestone review — LCO | milestone review — LCA | milestone review — IOC | milestone review — PR |
 
-**No role is added to shorten a phase.** Elaboration runs the roster the process names for it; the roles of the phase execute in sequence and no role is added in parallel to compress a stretch the phase holds open. Parallelism buys clock and pays in spend and coordination overhead; where a phase does not close, the remedy is another iteration.
+**No role is added to shorten a phase — and this iteration is where that rule was tested.** Elaboration E-3 is the consequence of a composition-root collision between three branches built in parallel against one file. Adding roles in parallel buys clock and pays in spend and coordination overhead; the remedy the policy names for a phase that does not close is another iteration, and that is what E-3 is. The roster of E-3 is E-2's roster unchanged.
 
-**Human gates — the only human-facing stretches.** Gate B (LCA confirmation) is the one gate Elaboration asks; it is asked once, by the Management Reviewer, after a satisfactory milestone review. It is quoted in days of queue time — never as agent work, never added to it, and never forecast. It is bounded by R004 at a ceiling of 14 days, after which the process suspends and nothing is auto-filled. Gate A was asked three times and granted at the third: the measured stakeholder queue time for the Inception phase is 60 min (Iteration Assessment). Gate B was asked once at the E-1 close and the sanction was withheld — the withholding is R012, and E-2 is the iteration that answer orders. It is re-asked once at the E-2 close, after a satisfactory review.
+**Human gates — the only human-facing stretches.** Gate B (LCA confirmation) is the one gate Elaboration asks; it is asked once, by the Management Reviewer, after a satisfactory milestone review. It is quoted in days of queue time — never as agent work, never added to it, and never forecast. It is bounded by R004 at a ceiling of 14 days, after which the process suspends and nothing is auto-filled. Gate A was asked three times and granted at the third: the measured stakeholder queue time for the Inception phase is 60 min (Iteration Assessment). Gate B was asked once at the E-1 close and the sanction was withheld; at the E-2 close the LCA milestone review returned Not Accepted and the gate was not put. E-3 is the iteration that verdict orders, and the gate is asked once at the close of E-3, after a satisfactory review.
 
-**Where the register's avoid stages sit in this iteration.** Two risks are avoided by a stage, both in Elaboration E-2 because neither executed in E-1: R011's avoid stage is the Integrator's Architecture Build (work item 14), which re-establishes a successful run of the project build at the then-head of `main` after the three mechanism branches merge; R013's avoid stage is the Designer's Design Model stage (work item 6), which adds the audit row's subject attributes to CLS-025 and the AuditEntry command. Every other risk is accepted and carries a mitigation and a contingency in the Risk List.
+**Where the register's avoid stages sit in this iteration.** Two risks are avoided by a stage, in dependency order: R014's avoid stage is the Implementer's rebase Issue #15 orders (work item 11), which composes the three approved mechanism vehicles over one composition root, and R011's avoid stage is the Integrator's Architecture Build (work item 14), which re-establishes a successful run of the project build at the then-head of `main` once the merge lands. Every other risk is accepted and carries a mitigation and a contingency in the Risk List; R013 is retired.
 
 ```plantuml
 @startuml
@@ -506,11 +506,12 @@ note right
   Management Reviewer, Review Coordinator
 end note
 
-:Elaboration — E-1 closed its design; E-2 is the current iteration;
+:Elaboration — E-1 and E-2 closed; E-3 is the current iteration;
 note right
   joined by: Requirements Specifier, User Interface Designer,
   Designer, Database Designer, Implementer, Code Reviewer,
   Test Designer, Tester, Test Analyst
+  E-3 activates no role beyond E-2 and adds none in parallel
 end note
 
 :Construction — C-1 to C-3 — schedule baselined;
