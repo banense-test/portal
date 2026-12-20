@@ -1099,7 +1099,59 @@ end note
 ### Review Coordinator lens
 <!-- review: Elaboration I1 -->
 
-- **Disposition: The review moderation round 1 CLOSES INCOMPLETE — the review is NOT yet satisfactory.** Basis in this Document Control block: two reads of lens-inspected artifacts were refused by the platform (Supplementary Specification, Change Request), so the Reviewer lens's inspections of them are still unverified; two concerns (Test Evaluation Summary · concern 1 · concern 2) stand unanswered by the Reviewer lens. Nine Major finding records / eight distinct defects stand open project-wide, 0 Critical. I ask the stakeholder nothing — the sanction ask is the Management Reviewer's, made only once the review is satisfactory. Gate B is not ripe this round.
+**Disposition: the moderation round 2 CLOSES the review SATISFACTORY — it is now ripe for the Gate B sanction ask the Management Reviewer owns.**
+
+The verified basis, carried from the blocks above:
+
+- **Lens participation and coverage:** Technical/Reviewer EXECUTED, 11 of 11; Business/BusinessReviewer EXECUTED with nothing to inspect; Management/ManagementReviewer EXECUTED, 3 of 3. No lens is INACTIVE.
+- **Moderation concerns over both rounds:** round 1 raised 2 on the Reviewer lens, round 2 raised 0; upholds 2, dismissals 0, unanswered 0. Every executed lens's inspection holds against its artifact, its checklist and the live trace reads.
+- **Open ledger at close (the [FINDINGS] line verbatim):** `read=13 registered artifacts + Implementation Model; unread=none, open Critical=0, open Major=10 records over 9 distinct defects, open Minor=2`. Every open Major carries its owner and deadline in Resolutions and Actions; a Major holds the milestone while it is open, and the milestone is not sanctioned while it stands — the sanction question carries them as context, never as cleared.
+
+```plantuml
+@startmindmap
+title Portal — LCA milestone review: the review, its verdict and the gate (Review Coordinator, Elaboration E-1)
+
+* LCA milestone review — Elaboration E-1
+** Executed lenses
+*** Reviewer — 11 of 11 artifacts inspected
+**** 149 points; every Fail carries its findingKey
+**** 4 of its prior findings closed Resolved
+**** 2 Major + 1 Minor open of its own this milestone
+*** Business Reviewer — EXECUTED, nothing to inspect
+**** Business Modeling inactive (business-process-led = false)
+*** Management Reviewer — 3 of 3 artifacts inspected
+**** 29 points; 2 Major open (Iteration Plan#F2, Iteration Assessment#F1)
+*** Code Reviewer lens — 5 Majors on the Implementation Model
+**** PRs #1..#3 REQUEST CHANGES, open in its ledger
+*** Review Coordinator — records no inspection, no finding, asks nothing
+** Moderation, rounds 1–2 of at most 3
+*** Round 1 — 2 concerns raised on the Reviewer lens
+*** Round 2 — both answered UPHELD with their findingKeys
+**** Test Evaluation Summary#F5 (Minor, contained-defect)
+**** Test Evaluation Summary#F6 (Major, consumed-defect)
+*** Round 2 raised none — every verdict holds
+** Review is SATISFACTORY — the gate may be asked
+** Open ledger at close
+*** Critical — 0 (nothing held without asking anyone)
+*** Major — 10 records over 9 distinct defects open
+**** Implementation Model#F1..#F5 (Code Reviewer lens)
+**** Use-Case Model#F4 — the two COMP-003 SUSPECT edges, verified live
+**** Iteration Plan#F2 (two lens records, one defect)
+**** Iteration Assessment#F1
+**** Test Evaluation Summary#F6
+*** Minor — Test Evaluation Summary#F5, Design Model#F1
+** Gate B — the Management Reviewer's ask, once
+*** STK-001 confirms what the LCA reviews and sanctions advancing
+*** An open Critical would hold the phase — none exists
+*** Refusal — Elaboration iterates (R012), no scope cut (CON-016)
+** Unmet exit criteria carry into E-2 — wording intact, never waived
+*** EC-30 — the executable architecture not on the head of main
+*** EC-31 — no executed result: 46 of 46 Test Cases Blocked
+*** EC-33 — R013's avoid stage unlanded in the class
+@endmindmap
+```
+
+Nothing is asked of the stakeholder by this lens; the sanction ask is the Management Reviewer's, and it stands once this block is read. This milestone's review record here is closed; what the gate answers is carried in the ledger and the project memory, not restated by this lens.
 
 ### Code Reviewer lens
 <!-- review: Elaboration I1 -->
