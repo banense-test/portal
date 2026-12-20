@@ -811,17 +811,21 @@ Reconciliation at this milestone is the recording lenses' act, and they recorded
 Not findings, carried by their owners with the schedule above: the two avoid stages R011 (Integrator's Architecture Build, E-2, after the branches merge in the order R008, R001, R006 — R014) and R013 (the Designer's Design Model stage, E-2, the three subject attributes onto CLS-025 and AuditEntry with INT-008 requiring them) are risks of the Risk List, not finding records; the five approved change requests Issues #4..#8 close in their assigned executors' turns through the CR state machine, none through this review.
 
 ### Code Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-The findings of this lens are recorded in the findings ledger (`read_artifact_findings`, Implementation Model, keys F1–F5, this lens, all open) and quoted in full in the Findings section above. Reconciliation happens in the ledger; this section carries no restatement of them.
+**Closure (S_RECONCILE) — the five prior Majors of this lens, resolved on the reworked heads (tool call first, narrative second; every resolution carries its citation in the ledger):**
 
-Actions this round ordered by this lens (terminal dispositions on the three ready-for-review branches):
+| Finding | PR | Resolved | Evidence |
+|---|---|---|---|
+| Implementation Model#F1 (News dead code) | #1 → rework head on #13 | yes — resolved | src/Portal.Api/News/ absent from the reworked head; the news paths are built in their scheduled increment (E-2 work item 11, Construction C-2) |
+| Implementation Model#F2 (store mechanism never executed) | #2 → rework head on #11 | yes — resolved | tests/Portal.Tests/Integration/PostgresStoreIntegrationTests.cs applies deploy/sql/0001_baseline.sql and fires ux_clocking_idempotency_key and ux_clocking_root against a live PostgreSQL 18; privilege refusals proven |
+| Implementation Model#F3 (LDAP gateway untested at runtime) | #3 → rework head on #12 | yes — resolved | tests/Portal.Tests/StandIns/StandInLdapServer.cs (LDAP v3 on loopback TCP) + LdapDirectoryGatewayWireTests: bind, filter, base DN, attributes over the wire; empty-attribute entry maps null, no default |
+| Implementation Model#F4 (parallel store contract) | #3 → rework head on #12 | yes — resolved | no src/Portal.Domain/StoreSupport/, no src/Portal.Infrastructure/Store/; repositories named as CLS-027's record families (INT-010) |
+| Implementation Model#F5 (unowned UC-008 write path) | #3 → rework head on #12 | yes — resolved | ICategoryRepository/ICategoryRegistry read-only; the audited write is left to the increment that builds it through INT-010 BeginTransactionAsync + INT-008 AppendAsync |
 
-1. PR #1 (feature/E1-R006 → iteration/E1, review 6429602543): changes requested — resolve F1, then re-review.
-2. PR #2 (feature/E1-R008 → iteration/E1, review 6429602623): changes requested — resolve F2, then re-review; the deploy/sql placement observation is the Software Architect's.
-3. PR #3 (feature/E1-R001 → iteration/E1, review 6429602721): changes requested — resolve F3, F4, F5, then re-review.
+**Actions still open on this lens (none):** no Critical and no Major finding of this lens is open. One Minor (Implementation Model#F6) stands with its remediation directions recorded; it does not hold the milestone.
 
-No stakeholder decision is asked this round by this lens; every finding names its Implementer action. The reconciliation state of prior lens findings was read at the start of the round: this lens had no open prior findings (TOTAL: 0) — nothing to close, nothing carried.
+**[EXIT] S_RECONCILE complete: closed=5, deferred=0, rejected=0, left-open=0. Total: 5 of 5.**
 
 ## Disposition
 ### Reviewer lens
