@@ -566,6 +566,75 @@ Fourteen of the sixteen planned work items had run when this assessment was writ
 
 **What the surface says.** Ten artifacts and 331,018 characters against the 10 artifacts and 284,020 characters of iteration 2 and the 8 artifacts and 195,747 characters of iteration 1: this iteration added no artifact and no scope — it corrected six findings, cleared one trace edge and re-read three risks. The rise is re-read surface, not a growth of the declared boundary — the risk R007 measures. Its remedy in the plan is the gate this iteration returns to: a phase that closes stops adding to the live surface.
 
+### Elaboration iteration 1 — adherence to the plan
+
+Twenty-two of the twenty-six planned work items had run when this assessment was written; items 24, 25 and 26 are this record, the LCA milestone review and the stakeholder gate. Of the twenty-two, thirteen ran as the plan carried them and nine showed variance: five exit conditions were not reached (variance E, F, G), one produced on a branch instead of on the head (variance F), one carried its stage into the next iteration (R011's avoid stage), and one measured far above the phase base it forecast from (variance H).
+
+| Planned work item | Owner | As executed | Variance |
+|---|---|---|---|
+| 1 Development Case · Contribution Guide | Process Engineer | Development Case re-recorded for Elaboration; `docs/CONTRIBUTING.md` carries the design-class inventory and test-area conventions the Architecture Baseline fixes | None |
+| 2 Use-Case Specification | System Analyst | The eight outlined use cases detailed — UC-002..UC-006, UC-008, UC-010, UC-011, each with main flow, alternatives and a diagram; UC-001, UC-007, UC-009 unchanged | None |
+| 3 Use-Case Detail & NFR Thresholds | Requirements Specifier | NFR-001's two thresholds, NFR-002's window and the SS-07 export contract stated once in the Supplementary Specification; no mechanism restated as a use case | None |
+| 4 Use-Case Storyboard | User Interface Designer | The screen-level storyboards and Salt wireframes drawn against `docs/inputs/employee-portal-design.html`; no screen for an excluded capability | None |
+| 5 Architecture Baseline | Software Architect | Software Architecture Document re-baselined on UC-001, UC-007, UC-009; the `COMP-001 → NFR-006 Derives` edge registered (Software Architecture Document#F5 closed in the trace graph) | None |
+| 6 Analysis Classes · Design Model | Designer | ACL-001..ACL-016 resolved to CLS-012..CLS-027 behind INT-001..INT-011; SEQ-001..SEQ-008 — **R013's avoid stage did not land**: CLS-025 AuditRecord and AuditEntry carry no subject columns | Variance G |
+| 7 Capsules, Protocols and Signals | Capsule Designer | No turn — `real-time-system = false` | Not an omission |
+| 8 Data Model | Database Designer | TBL-001..TBL-004 with indexes, triggers, privileges and the baseline migration stated inside the Design Model (the Data Model OPTIONAL trigger did not fire); TBL-004 carries the three subject columns under `ck_audit_subject` | None |
+| 9 Boundary Classes and Navigation Map | User Interface Designer | CLS-001..CLS-011 per screen and the navigation map binding every state to its class, operation and guard | None |
+| 10 Detailed Business Process Analysis | Business Process Analyst | No turn — `business-process-led = false` | Not an omission |
+| 11 Executable Architecture | Implementer | PR #1 (R006), PR #2 (R008), PR #3 (R001) carry the three mechanisms — on three feature branches, none merged | Variance F |
+| 12 Code Review | Code Reviewer | Five Major findings recorded against the Implementation Model (Implementation Model#F1..#F5); all three PRs under REQUEST CHANGES | Variance F |
+| 13 PoC Winner Selection · Architecture Baseline Gate | Software Architect | No gate verdict on an architecture build is recorded: the build under it does not exist on the head | Variance F |
+| 14 Architecture Build | Integrator | **R011's avoid stage did not execute** — the head of `main` carries the web scaffold only, the mechanisms are unmerged, so no successful run at the then-head covers the architecture | Variance F |
+| 15 Elaboration Planning | Project Manager | Iteration Plan and Risk List evolved: the plan carries E-2 as the next plan; the register re-read, two risks re-scored upward, one raised | Variance H |
+| 16 Test Plan | Test Manager | Test Evaluation Summary evolved from the Inception mission — mission, testability basis and testing risks preserved; Test Summary records the observed evidence state | None |
+| 17 Test Cases | Test Designer | TC-001..TC-046 designed with the AC-005 retry and duplicate-rejection path as the mandatory case; each carries its `Tests` edge | None |
+| 18 Architecture Test Execution | Tester | Executed against the three feature branches: **46 of 46 Blocked**, no Pass, no Fail, no result recorded against any build; five defects raised as Issues #4..#8 | Variance E |
+| 19 Test Ideas & Coverage Analysis | Test Analyst | Coverage over the three architecturally significant use cases analysed; 25 ranked gap rows recorded as gaps, not waivers | None |
+| 20 Deployment Topology | Deployment Manager | Topology stays a section of the Software Architecture Document — one internal estate, Keycloak internal to the corporate network (CON-014, NFR-007); the OPTIONAL trigger did not fire | None |
+| 21 Baseline Identification Scheme | Configuration Manager | `docs/BRANCHING_STRATEGY.md` carries the baseline identification scheme for the architecture baseline | None |
+| 22 Change Control | Change Control Manager | Five change requests exist (Issues #4..#8), all approved by the CCB on 2026-12-20 with an executor named each; none closed | None |
+| 23 Iteration close — merge and tag | Integrator | The iteration line `iteration/E1` carries the web scaffold only; the three mechanism branches are unmerged | Variance F |
+| 24 Iteration close — Iteration Assessment | Project Manager | this artifact | Follows |
+| 25 LCA milestone review | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | Runs after this assessment; re-inspects every finding the ledger carries open | Follows |
+| 26 LCA confirmation gate | stakeholder (STK-001) | Asked once by the Management Reviewer after a satisfactory review; days of queue time, bounded by R004 | Follows |
+
+**Spend, in the two currencies, never summed.** Agent work is tokens and elapsed time; the stakeholder gate is days of queue time. The two are reported side by side and never added.
+
+```plantuml
+@startsalt
+{
+  {+ <b>Metric goal - the decision the measurement enables</b> | <b>Metric</b> | <b>Primitive measure, Elaboration iteration 1</b>
+   What forecast base the Elaboration E-2 plan and the phase close have | Token spend of agent work | 59,110,372 tokens in one iteration - against 21,539,828 tokens for the three closed Inception iterations
+   Whether the iteration's clock was held by agent work or by a human queue | Elapsed time, the two clocks apart | agent 1:55:33.6178182; stakeholder queue 0:00:00 - never summed; the queue figure excludes the end-of-iteration approval gate, whose queue time is not measured here
+   Whether the live artifact surface grows without a milestone passing (R007) | Artifact count and surface | 13 artifacts, 773,296 characters - against 10 artifacts and 331,018 characters at the Inception close
+   Whether a stage had to be re-invoked inside the iteration | Agent invocations | 26
+   Whether a human answered inside the iteration | User interactions | 23
+  }
+}
+@endsalt
+```
+
+| Artifact | Characters | Owner discipline |
+|---|---|---|
+| Design Model | 140,181 | Analysis & Design |
+| Test Case | 93,208 | Test |
+| Review Record | 87,002 | Project Management |
+| Iteration Assessment | 82,843 | Project Management |
+| Software Architecture Document | 80,843 | Analysis & Design |
+| Use-Case Model | 79,092 | Requirements |
+| Iteration Plan | 48,480 | Project Management |
+| Test Evaluation Summary | 36,676 | Test |
+| Supplementary Specification | 35,713 | Requirements |
+| Development Case | 29,614 | Environment |
+| Risk List | 22,758 | Project Management |
+| Vision | 19,307 | Requirements |
+| Change Request | 17,579 | Configuration & Change Management |
+
+**What the two clocks say.** Agent time 1:55:33.6178182 across the iteration; measured stakeholder queue time 0:00:00, reported apart and never added — the figure covers the questions answered inside the iteration, and the end-of-iteration confirmation gate was asked after this assessment, its queue time not measured here. That gate is the queue R004 bounds at a ceiling of 14 days. No token cap exists and none is set (CON-016): the token figure is a measured spend, not a budget, and no declared scope was cut or deferred to fit it. No calendar date is projected from either figure.
+
+**What the surface says — and what it forces on the forecast.** Thirteen artifacts and 773,296 characters against ten artifacts and 331,018 characters at the Inception close: this iteration added three artifacts (Design Model, Test Case, Change Request), none of them out of declared scope, and more than doubled the live surface the next phase must re-read. Its token spend — 59,110,372 — is 2.7 times the 21,539,828 tokens of the three closed Inception iterations combined, and it closed none of the three exit criteria that require execution. That is R007, and it is the one number in this record that changes a decision: the E-2 plan and every later forecast are rebuilt from this measurement, R007 is re-scored to High, and the remedy for the phase is convergence on the three unmet exit criteria rather than another parallel track.
+
 ## Use Cases and Scenarios Implemented
 No functional behaviour is implemented in Inception; the Implementation discipline runs here for Build Environment Setup only. What the iteration delivers is the use-case baseline, three use cases carried far enough to drive the candidate architecture and the risks scored against them, and the scenarios named there — none implemented, none executed.
 
