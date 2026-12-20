@@ -114,185 +114,158 @@ Volatility notes, for the architect's decomposition: **UC-001 is High** — the 
 
 Priority is MoSCoW. Every use case is **Must**: the declared scope contains no lower priority, and declared scope is never cut or deferred (CON-016).
 ## Use-Case Specifications
-#### UC-001 Clock In and Clock Out
+#### UC-007 Search Employee Directory
 
-**Primary actor:** Employee. **Priority:** Must. **Volatility:** High.
-**Trigger:** the employee opens the clocking page and presses the button for their current status.
-**Precondition:** the employee is authenticated through Keycloak (SS-01) and identified by AD sAMAccountName in the session.
-**Postcondition:** exactly one clocking for the press exists for the employee's calendar day in Europe/Madrid; the employee has seen a confirmation carrying the recorded time; a duplicate of the same press produced no second clocking.
+**Primary actor:** Employee (the HR Administrator performs the same use case; the category write is UC-008).
+**Priority:** Must. **Volatility:** High.
+**Trigger:** the employee enters a name, department or office, optionally picks a worker category.
+**Precondition:** the employee is authenticated (SS-01); Active Directory is reachable over LDAP.
+**Postcondition:** the employee sees the matching colleagues with name, job title, department, office, email, extension and worker category. Nothing is written and nothing is cached — the portal holds no local copy of the six AD fields (CON-006).
 
 **Main flow**
 
-1. The portal reads the employee's clocking status for today — calendar day in Europe/Madrid (SS-04, CON-008) — and shows the one button matching it: Clock In when no pair is open, Clock Out when one is open (CON-001).
-2. The employee presses it; the page-level script stamps the moment of the press and generates one idempotency key for that press (SS-08, AC-005, CON-012).
-3. The script POSTs the clocking with the client timestamp and the key.
-4. The portal stores the clocking in UTC against that employee's Madrid calendar day and answers with the recorded time.
-5. The employee sees the confirmation with the time displayed in Europe/Madrid — within 1 second of the press (NFR-001).
-6. The employee opens their current-month history and sees the month's clockings, including any day HR corrected (UC-011).
+1. The employee submits a search — a name, a department or an office — optionally with a worker category filter (FR-007).
+2. The portal reads the six AD-owned fields over LDAP and matches the entries on the submitted criteria (CON-006).
+3. The portal joins each entry by AD user id to the portal's own worker-category link (CON-007).
+4. The portal applies the category filter when one was given — an entry with no category never matches a filter (CON-005).
+5. The portal renders the list; each entry carries the six fields and its category, the category column also acting as the filter (FR-007).
 
 **Alternatives**
 
-- **A1 — the employee already has a complete pair today.** No second pair can exist (CON-001); the button shows the completed day and a press is refused — no second clocking is stored.
-- **A2 — the corporate network is down at press time (AC-005).** The press is held in localStorage and the POST retried for up to 5 minutes with the original client timestamp; a retry carrying a key already seen returns the time the first attempt produced and stores nothing further. Beyond 5 minutes the employee reports the clocking to HR (SS-12).
-- **A3 — the clock-out is never made.** The day stays open; at midnight it is fixed as an incomplete day for that calendar date — no pair crosses midnight (CON-001). It surfaces in UC-010 and is resolved by HR under UC-011; the employee has no self-service correction screen (CON-002, SS-12).
-- **A4 — the employee presses twice in a row (double submit or retry).** The two presses carry one idempotency key: the second POST returns the first recorded time and writes no second clocking (SS-08).
-- **A5 — the session is no longer authenticated.** The request is refused by SS-01; no clocking is stored.
+- **A1 — an AD entry has an empty job title or extension (R001).** The field renders empty; no default is invented. The same holds for a worker with no category: the entry appears with the column blank (CON-005).
+- **A2 — LDAP is unreachable, or the corporate network is down.** The page shows the no-connection message; nothing is cached locally, so there is nothing to serve from a stale copy (AC-005).
+- **A3 — the category filter is applied and a colleague has no category.** That entry is excluded from the filtered result; unfiltered it appears with a blank category column (CON-005).
+- **A4 — the criteria match no entry.** The empty result list is shown; the four category values remain the only filter values.
+- **A5 — the criteria are empty and no filter is chosen.** The directory is not a full dump: an empty search shows no result list until a criterion or a filter is given.
 
 **Exception paths**
 
 | Path | Portal response | Nothing left behind |
 |---|---|---|
-| The clocking POST is refused by authorization (SS-01, SS-02) | the press is not stored; the employee is asked to sign in again | no clocking, no audit record |
-| A Clock Out press arrives when no clock-in exists for today | refused — there is no open pair to close (CON-001) | no clocking |
-| The retry window of 5 minutes expires | the browser stops retrying and tells the employee to report the clocking to HR (AC-005) | the browser holds no stale press |
+| LDAP read times out or fails | the no-connection message; a retry re-reads AD (AC-005) | no cached directory page, no partial list |
+| The session is no longer authenticated (SS-01) | the request is refused; the page asks to sign in again | no directory data rendered |
+| An AD entry carries an attribute the portal does not map | the entry shows the six declared fields only — no extra attribute of AD is surfaced | no employee field beyond the declared six plus category |
 
 **Scenario walk — concrete cases**
 
-| # | Employee | Situation | Expected outcome |
+| # | Employee searching | Situation | Expected outcome |
 |---|---|---|---|
-| 1 | Ana, office Madrid, 08:02 | First press of the day; network healthy | Clock-in stored at 08:02 (UTC stored, 08:02 shown); confirmation within 1 s |
-| 2 | Ana, 17:03 | Second press; network dropped for 90 s at 17:03 | Press held in localStorage; POST retried at 17:04:30 with the 17:03 timestamp; stored as 17:03, not 17:04 |
-| 3 | Ana, 17:03 | The retry is submitted twice (browser redelivery) | One clocking row; both responses carry 17:03 |
-| 4 | Luis, office Valencia | Clocks in 08:10, leaves without clocking out | Day stays open, fixed incomplete at midnight for that date; HR sees it in UC-010 and corrects under UC-011 with a reason |
-| 5 | Marta, office Sevilla, 23:58 | Presses Clock Out at 23:58 after a 23:55 clock-in | Both belong to that one calendar date; the pair never crosses midnight (CON-001) |
+| 1 | Ana, office Madrid | Searches "Bermúdez" by name | Entry shows name, job title, department, office, email, extension and category; phone and email found well inside 10 seconds (AC-003) |
+| 2 | Ana | Filters by worker category "Contractor" with no text criterion | Only entries whose category is Contractor; interns and uncategorised colleagues are not listed |
+| 3 | Luis, office Valencia | Searches by department "Finance" | Entries of that department across all three offices; an entry with an empty extension shows the field blank (R001) |
+| 4 | Marta, office Sevilla | Searches while the network is down | The no-connection message; no cached list is shown (AC-005) |
+| 5 | Ana | Searches a colleague with no worker category assigned | The entry appears with the category column blank — no default invented (CON-005) |
 
 **Quantified acceptance points**
 
 | Point | Threshold | Source |
 |---|---|---|
-| Clocking press to confirmation | under 1 second | NFR-001 |
-| Retry window after a network loss | up to 5 minutes, the recorded time being the press time | AC-005, SS-08 |
-| Duplicate rejection | a repeated idempotency key stores no second clocking | AC-005, SS-08 |
-| Pairs per employee per calendar day | at most 1; none crossing midnight | CON-001 |
-| Audit record written on the ordinary press | none — the stored clocking row already carries who and when | SS-03 |
+| Time to find a colleague's phone or email | under 10 seconds, from the directory page | AC-003 |
+| Page load for a directory search | under 3 seconds, full page as the employee experiences it | NFR-001 |
+| Fields shown per entry | exactly the six AD fields plus the worker category — no private personal information | FR-007, CON-006 |
+| Employee fields editable in the portal | none — read-only from AD | CON-006 |
+| Cached copy of the directory | none | AC-005, SS-11 |
 
 ```plantuml
 @startuml
-title UC-001 Clock In and Clock Out — main flow, alternative A1 and the AC-005 network-outage path
+title UC-007 Search Employee Directory — read-only LDAP lookup with the portal's category link
 
-|Employee|
-start
-:Open the clocking page (already signed in via Keycloak — NFR-004);
+actor "Employee\nSTK-004" as EMP
+boundary "Directory page\nRazor Pages — CON-012" as UI
+control "Directory service" as SVC
+entity "Active Directory\nLDAP, read-only — CON-006" as AD
+entity "Worker category link\nAD user id -> category — CON-007" as DB
 
-|Portal|
-:Read the employee's clocking status for today\n(calendar day in Europe/Madrid — CON-001);
+EMP -> UI : submit search (name | department | office)\nand optional category filter
+activate UI
+UI -> SVC : search(criteria, categoryFilter)
+activate SVC
 
-if (Has a complete pair for today?) then (yes — A1)
-  |Portal|
-  :Refuse a new press — the button shows the completed day\n(CON-001: at most one pair per employee per calendar day);
-  |Employee|
-  :Sees the completed day; no clocking is stored;
-  stop
-else (no)
-  |Employee|
-  :Shown the one button matching current status\n(Clock In when no open clocking, Clock Out when one is open);
-endif
+SVC -> AD : LDAP query — six AD-owned fields\n(name, job title, department, office, email, extension)
+activate AD
+AD --> SVC : matching entries
+deactivate AD
 
-|Employee|
-:Press the button, capturing the time of the press;
-note right
-  AC-005: the timestamp is the moment the
-  employee pressed, not when the server
-  receives it
+SVC -> DB : read categories by AD user id
+activate DB
+DB --> SVC : AD user id -> category (may be absent)
+deactivate DB
+
+alt category filter applied
+  SVC -> SVC : keep entries whose category matches;\nentries with no category never match a filter (CON-005)
+end
+
+alt AD entry has an empty job title or extension
+  SVC -> SVC : render the field empty — no invented default (R001, CON-017)
+end
+
+alt LDAP unreachable
+  SVC --> UI : error
+  UI --> EMP : show the no-connection message — nothing is cached (AC-005)
+else success
+  SVC --> UI : entries with the six AD fields + category
+  deactivate SVC
+  UI --> EMP : list of colleagues, category column filterable
+  deactivate UI
+end
+
+note right of DB
+  The portal owns exactly one person field.
+  No local copy of the six AD fields exists,
+  so nothing here can drift (CON-006, CON-007).
 end note
-
-|Portal|
-:POST the clocking with its client timestamp\nand an idempotency key;
-
-if (Server reached?) then (yes)
-  |Portal|
-  :Reject a duplicate idempotency key as a no-op (AC-005);
-  :Store the clocking in UTC (CON-008);
-  |Employee|
-  :Show the confirmation with the recorded time;
-else (no — corporate network down)
-  |Employee|
-  :Hold the press in browser localStorage\nand retry the POST for up to 5 minutes;
-  if (Network back within 5 minutes?) then (yes)
-    |Portal|
-    :Accept the retried clocking with the original timestamp;
-    |Employee|
-    :Show the confirmation;
-  else (no)
-    |Employee|
-    :Report the clocking to HR —\nthe employee has no self-service correction (FR-001, CON-002);
-  endif
-endif
-
-|Employee|
-:View own clocking history for the current month\n(times displayed in Europe/Madrid — CON-008);
-note right
-  A3: a clock-out never made leaves the day open
-  and incomplete at midnight (no pair crosses midnight,
-  CON-001); the employee asks HR — the fix is UC-011,
-  not this flow
-end note
-stop
-
-legend right
-  FR-001 clock in/out with own current-month history
-  AC-005 one action, one queue, one entity
-  CON-001 at most one pair per day, a pair never crosses midnight
-  CON-002 only HR corrects or inserts
-  NFR-001 clocking operation under 1 second
-endlegend
 @enduml
 ```
 
 ```plantuml
 @startuml
-title UC-001 — the clocking press, the AC-005 retry and the idempotency boundary
+title UC-007 Search Employee Directory — criteria, the LDAP read and the category link
 
-actor "Employee" as EMP
-boundary "Clocking page\nRazor Pages + one page-level script (CON-012)" as PAGE
-control "Clocking endpoint\nREST API, .NET 10 (CON-011)" as API
-database "PostgreSQL 18\nclockings (CON-013)" as DB
+|Employee|
+start
+:Open the directory page (already signed in — SS-01);
 
-EMP -> PAGE : open the clocking page
-PAGE -> API : GET today's clocking status
-API -> DB : read today's record for the sAMAccountName in the session
-DB --> API : none | clock-in only | complete pair
-API --> PAGE : status
-PAGE --> EMP : the one button matching the status (CON-001)
+if (LDAP reachable and portal reachable?) then (no — AC-005)
+  |Portal|
+  :Show the no-connection message —\nnothing is cached locally (AC-005);
+  stop
+else (yes)
+endif
 
-EMP -> PAGE : press the button
-note right of PAGE
-  The script stamps the moment of the press and generates
-  one idempotency key for THIS press (SS-08). The press stays
-  in localStorage until the server answers.
+|Employee|
+:Enter a name, department or office,\nand optionally pick a worker category;
+
+|Portal|
+:Read the six AD-owned fields over LDAP —\nname, job title, department, office, email, extension (CON-006);
+:Join each entry by AD user id to the portal's own\nworker-category link (CON-007);
+
+if (A category filter was applied?) then (yes)
+  :Keep only entries whose category matches —\nan entry with no category never matches (CON-005);
+else (no)
+  :Apply no category filter;
+endif
+
+if (Any entry matches?) then (no)
+  :Show the empty result list — no match for these criteria;
+  stop
+else (yes)
+endif
+
+:Render each entry with the six fields and its category —\nan empty job title or extension renders empty, no default invented (R001, CON-005);
+|Employee|
+:Find the colleague's phone and email (AC-003 — under 10 seconds);
+note right
+  Nothing is written and nothing is cached:
+  the portal keeps no local copy of the six fields (CON-006)
 end note
-PAGE -> API : POST clocking { clientTimestamp, idempotencyKey }
+stop
 
-alt server reachable, key not seen before
-  API -> DB : store the clocking in UTC against the employee's\nMadrid calendar day (CON-008, SS-04)
-  DB --> API : stored
-  API --> PAGE : created — the recorded time
-  PAGE --> EMP : confirmation, time in Europe/Madrid (NFR-001 under 1 s)
-else server reachable, key already seen — a retry or a double submit
-  API -> DB : look the key up
-  DB --> API : the record that key produced
-  API --> PAGE : the same recorded time — no second clocking
-  note right of API
-    AC-005: a duplicate press is a no-op. One action, one queue,
-    one entity — there is nothing to reconcile.
-  end note
-  PAGE --> EMP : confirmation — the same time as the first answer
-else server unreachable — corporate network down
-  PAGE -> PAGE : keep the press in localStorage,\nretry the POST for up to 5 minutes
-  note right of PAGE
-    The timestamp is never rewritten on retry: the recorded time stays
-    the moment the employee pressed the button. Beyond 5 minutes the
-    employee reports it to HR (SS-12).
-  end note
-  PAGE --> EMP : no confirmation until the POST answers
-end
-
-EMP -> PAGE : open own current-month history
-PAGE -> API : GET own clockings for the current month
-API -> DB : read this employee's month
-DB --> API : clockings, stored in UTC
-API --> PAGE : times in Europe/Madrid (CON-008)
-PAGE --> EMP : the month's clockings, including any HR correction
+legend right
+  FR-007 search by name, department or office, six READ-ONLY AD fields plus category
+  CON-005 the category column also filters the directory
+  R001 AD job title or extension may be empty
+  AC-003 find a colleague's phone or email in under 10 seconds
+endlegend
 @enduml
 ```
 ## Traceability
