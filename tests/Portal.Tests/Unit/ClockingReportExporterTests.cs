@@ -390,12 +390,13 @@ public class ClockingReportExporterTests
     }
 
     [Fact]
-    public void A_year_outside_1_to_9999_defaults_year_and_month_together_even_when_the_month_is_valid()
+    public async Task A_year_outside_1_to_9999_defaults_year_and_month_together_even_when_the_month_is_valid()
     {
         var export = Create(Array.Empty<ClockingRecord>());
-        var page = Report(export, hr: true, year: 0, month: 6);
+        // Month 3 is in range, but Year 0 is not: the pair is defaulted together, so Month moves to 6.
+        var page = Report(export, hr: true, year: 0, month: 3);
 
-        page.OnGetAsync(CancellationToken.None).GetAwaiter().GetResult();
+        await page.OnGetAsync(CancellationToken.None);
 
         Assert.Equal(2026, page.Year);
         Assert.Equal(6, page.Month);
