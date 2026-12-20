@@ -1063,7 +1063,25 @@ Milestone reading (for the review, not for this record to decide): the compositi
 ### Reviewer lens
 <!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I3 — Disposition after the concern round, with the defect distribution restored -->
+<!-- review: Elaboration I3 — Disposition after the concern round (both concerns answered and upheld against Test Evaluation Summary#F9) -->
+
+**Per-artifact dispositions at this LCA milestone review, at the close of the concern round:**
+
+| Artifact | Disposition | Basis |
+|---|---|---|
+| Software Architecture Document | Approved with Changes | 14 of 15 points hold; SAD#F6 (Minor, contained-defect) — the rank-6 risk row's stale "9, Significant" for a retired risk |
+| Design Model | Approved with Changes | Three contained defects (DM#F3, #F4, #F5, all Minor); the 16 other points all hold |
+| Use-Case Model | Approved | 19 applicable points all pass, 9 NotApplicable at `business-process-led = false`. F5 closed |
+| Development Case | Approved | All 12 points pass |
+| Vision | Approved | All 11 points pass |
+| Supplementary Specification | Approved | All 9 points pass |
+| Risk List | Approved | All 10 points pass (F3 closed) |
+| Iteration Plan | Approved | All 12 points pass |
+| Test Case | Approved | All 13 points pass (F1 closed) |
+| Test Evaluation Summary | Approved with Changes | The concern round re-recorded its inspection: 4 of 8 points Fail on the one defect TES#F9 (Minor, occurrence 2) — IARI-COPY, IARI-SCM, TES-EVIDENCE, TES-DEFECTS; the mission verdict is the owner's and is unaffected by the defect |
+| Change Request | Approved | All 10 applicable points pass (1 NotApplicable); F1 closed this pass |
+
+**Overall LCA milestone disposition — this lens's verdict: Approved with Changes.** Zero Critical, zero Major open by this lens; four Minors open (SAD#F6; DM#F3/F4/F5; TES#F9 — all contained, each with its owner and remedy on the ledger); the prior ledger fully closed, every closure live-verified; the SCM state names no artifact-level blocker. The Minors are the owners' next-turn corrections and hold no milestone for this lens: none is content another role must consume before its next stage, and none stands between an exit criterion and its evidence.
 
 ```plantuml
 @startuml
@@ -1110,6 +1128,20 @@ note bottom of S4BOX
 end note
 @enduml
 ```
+
+**What holds the phase release is not an artifact defect this lens found — it is the unmet executed-evidence chain.** The SCM facts this lens verified live are the input the Implementation discipline's owners consume: `iteration/E3` carries no commit (Issue #26), PR #24 is held CHANGES_REQUESTED pending the composition-root rework the CCB ordered, and the three mechanism PRs (#10, #12, #13) wait on Issue #15's rebase. EC-30 (the Architecture Build at the then-head of `main`), EC-31 and EC-42 (executed results on wire/script/export paths), and EC-41 (R014 re-read after the merge) are the criteria these owners close on that chain. The composed candidate ref is green (run 50650173709), proving the composed modules function — the head lacks the merge, not the mechanism. No defect of any inspected artifact blocks that chain, and no disposition this lens emits can deliver it: the Implementer's rework, the Implementer's rebase and the Integrator's Architecture Build are the remedies the Iteration Plan's work items already sequence.
+
+**Open action items (owners' next turns, in priority order).**
+
+1. **Test Evaluation Summary** owner (Test Manager): TES#F9 — re-read both owners and restate the Test Summary over the E-3 execution (65 cases; 19 Pass / 1 Fail — TC-056 on Issue #27 — / 18 Partial / 24 Blocked / 3 Not run) and Defects and Incidents from a fresh tracker read (the tracker now carries 21 issues, 18+ open — adding #27, #28 and the self-audit defects #29/#30), keeping the owner-pointer form and the mission verdict unchanged.
+2. **Design Model** owner (Designer): DM#F3 (rewrite the CLS-027 Traceability row per the registered edge CON-013 → CLS-027), DM#F4 (remove `ReadGroupMembershipAsync` from INT-009/CLS-026 or name its consuming realization and carry it through the contracts in the same pass), DM#F5 (change the Open→Corrected `InsertAsync` annotation to the null-supersedes form INT-002 states; keep `CorrectAsync`'s superseding wording where the effective row exists).
+3. **Software Architecture Document** owner (Software Architect): SAD#F6 — replace the R013 row's stale "9, Significant" with the owner-recorded retired standing (E-2 close, exposure 3, Minor) or a citation to the Risk List's R013 row; keep the analysis-only mode and the acceptance criterion.
+
+No action item gates the review's satisfactory state for this lens: each is a Minor the artifact owner corrects and this lens closes at the next lens pass, per the closure invariant the Development Case carries.
+
+**SCM facts this lens verified live this milestone (recorded, judged by their owners).** Build: run 50654403330 at commit 8118d0ca on `main`, success. Composed candidate ref: green at run 50650173709 at e94517a2; `iteration/E3` carries no commit beyond `main` (Issue #26); PR #24 held CHANGES_REQUESTED per the live review-state read. Tracker: 21 issues read live at the concern round, 18+ open, one closed (Issue #4, `cr:complete`, verified). No iteration-close PR to `main` is open. The current run 50654403330 is the declared build of record; the Risk List's R011 row owns the head-of-`main` build observation and its avoid stage is the Integrator's Architecture Build, which has not executed — no approved composition sits on the head for it to build (Issue #26). These facts are the Implementation chain's work order, not defects of the inspected artifacts.
+
+**The stakeholder gate.** Not asked by this lens. Gate B is the stakeholder's decision put by the Management Reviewer once the Review Coordinator finds this review satisfactory — every lens's inspection recorded, every concern answered and holding. This lens's inspection of all 11 artifacts is recorded; the concern round's two concerns are answered and upheld; TES#F9 stays open with its owner's remedy on the ledger.
 
 ### Business Reviewer lens
 <!-- review: Elaboration I3 -->
