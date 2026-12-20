@@ -1,6 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
+using Portal.Web.Composition;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
+builder.Services.AddIdentityModule(builder.Configuration);
+builder.Services.AddDirectoryModule(builder.Configuration);
 
 var app = builder.Build();
 
@@ -11,8 +16,10 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStaticFiles();
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 
-app.MapRazorPages();
+app.MapRazorPages().RequireAuthorization();
 
 app.Run();
 
