@@ -1,15 +1,10 @@
 ## Document Control
 ### Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
 - Phase: Elaboration
-- Status: Draft — LCA milestone review, Elaboration iteration 1 (Reviewer lens inspection complete)
-- Milestone Target: Lifecycle Architecture (LCA) — not achieved; three exit criteria unmet (EC-30, EC-31, EC-33), five Major findings of the Code Reviewer lens open on the Implementation Model, and this lens's two Majors open; the sanction ask is the Management Reviewer's once
-- Lens: Reviewer, Project Management discipline — Work Order 2026-12-20
-- Inspected set: 11 artifacts (Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Design Model, Test Case, Change Request) — every one carries this lens's inspection of this milestone
-- Prior-lens findings reconciled: 4 of 4 closed Resolved (Iteration Plan#F1, Software Architecture Document#F5, Test Evaluation Summary#F3, #F4)
-- This milestone's findings of this lens: 2 Major open (Use-Case Model#F4 trace-gap; Iteration Plan#F2 consumed-defect), 1 Minor open (Design Model#F1 contained-defect)
-- SCM state read this milestone: 5 change-request issues (#4..#8) open and assigned; build of record success (run 50531663753 at 47818c55 on main); 3 open feature PRs in-flight Elaboration mechanism work, reviewed by the Code Reviewer lens, no sanction from this lens
+- Status: Draft — Elaboration iteration 2, round-2 moderation consolidated
+- Milestone Target: Lifecycle Architecture (LCA)
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
