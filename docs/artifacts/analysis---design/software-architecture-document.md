@@ -64,17 +64,84 @@ No technology outside this table is selected. Where a declared mechanism needs a
 
 ### Architectural mechanisms
 
-| Mechanism | Capability it provides | Properties it must hold | Component |
-|---|---|---|---|
-| Corporate SSO | Establish the caller's identity from the corporate directory through the existing identity provider | OIDC of the existing Keycloak; session-bearing; no portal credential; settings from configuration (CON-017); intra-network (CON-014) | COMP-008 |
-| AD-group authorisation | Decide whether the caller is HR or an employee | Two levels from AD group membership only; enforced server-side on every request; the worker category never participates | COMP-008 |
-| Audit recording | Keep a permanent record of who did what and when for the events SS-03 names | Append-only; written in the same transaction as the audited change; the audited events are news publish, edit and unpublish, worker-category change, and HR clocking correction or insertion — the employee's own clocking press is not one, and the clocking row already carries who and when; only clocking corrections carry the previous value and the free-text reason; read from the database, no in-portal view | COMP-009 |
-| LDAP directory read-through | Serve the six AD-owned fields without a local copy | Read only; never writes AD; fields rendered as they are, empty when empty; no cache; placeholders in configuration; stand-in directory in test with empty job title and extension | COMP-010 |
-| Clocking capture and de-duplication | Record the time the employee pressed the button, once | Client-supplied timestamp; unique idempotency key resolved in the store; at most one pair per employee per calendar day; stored in UTC, interpreted in Europe/Madrid | COMP-001, COMP-002, COMP-011 |
-| Persistence | Store the portal's own record families | PostgreSQL 18; four families: clockings, news items, category link, audit records; invariants enforced in the store, not only in one code path | COMP-011 |
-| CSV export | Hand HR the monthly file in the declared contract | Column order fixed; Madrid month window; one row per employee per day with at least one clocking; empty rather than zero for an incomplete day; hours from recorded times | COMP-004 |
-| Featured-at-most-one invariant | Keep at most one featured news item at all times | Holds whichever code path writes; unpublishing the featured item un-features it and promotes nobody | COMP-005, COMP-011 |
-| Internal-only publication | Serve the portal to the corporate browser and to nobody else | One endpoint bound to the internal corporate network; no external endpoint, no cloud node, no second serving surface; the OIDC redirect and the LDAP read are both intra-network calls (NFR-007, CON-014) | COMP-012 |
+Each analysis mechanism below is resolved to the concrete solution that provides it inside the pinned stack. The capability and the properties are what the mechanism must hold; the resolution is what the Implementer builds.
+
+```plantuml
+@startuml
+title Design mechanisms — each Supplementary Specification mechanism resolved to a concrete solution, and the component that carries it
+
+skinparam componentStyle rectangle
+
+package "Design mechanisms — concrete solution inside the pinned .NET 10 / PostgreSQL 18 stack" {
+  rectangle "SS-01 Corporate SSO\nOIDC authorization-code client\nOpenIdConnect 10.0.0 · cookie session\nclaims: sAMAccountName + AD group" as M01
+  rectangle "SS-02 AD-group authorisation\nHrAdministrator policy evaluated\nserver-side on every HR endpoint" as M02
+  rectangle "SS-03 Audit recording\nappend-only rows written in the same\nDbTransaction as the audited change" as M03
+  rectangle "SS-04 Clocking day rule\nCalendarDate in Europe/Madrid stored\nas a date column; one pair per day\nfor every write path" as M04
+  rectangle "SS-05 Closed value lists\ndomain constants + store check\nconstraint; no administration surface" as M05
+  rectangle "SS-06 Featured-at-most-one\npartial unique index in the store;\nprevious item cleared in the same\ntransaction" as M06
+  rectangle "SS-07 CSV export contract\nstreaming CSV writer, eight columns\nin fixed order, invariant-culture numbers,\nMadrid month window in the query" as M07
+  rectangle "SS-08 Clocking retry\npage script: UUID v4 key at press time,\nlocalStorage queue, retry up to 5 min;\nserver unique index on the key" as M08
+  rectangle "SS-09 No local copy\nLDAP read through DirectoryServices\n.Protocols 10.0.0, criteria in the filter;\ncategory joined by AD user id" as M09
+  rectangle "SS-11 Internal-only access\none HTTPS endpoint on the internal\nestate; no other listener" as M10
+  rectangle "SS-12 Clocking correction\ncorrection is a new row superseding the\neffective row of its kind; the original\nrow is never updated or deleted" as M11
+}
+
+package "Carrier components (Logical view)" {
+  component "COMP-001 Portal Pages" as C01
+  component "COMP-002 Clocking Service" as C02
+  component "COMP-003 HR Clocking Operations" as C03
+  component "COMP-004 Clocking Report Export" as C04
+  component "COMP-005 News Service" as C05
+  component "COMP-006 Directory Search" as C06
+  component "COMP-007 Worker Category Registry" as C07
+  component "COMP-008 Identity and Authorisation" as C08
+  component "COMP-009 Audit Trail" as C09
+  component "COMP-010 AD Directory Gateway" as C10
+  component "COMP-011 Portal Data Store" as C11
+  component "COMP-012 Portal Host and Publication Boundary" as C12
+}
+
+M01 --> C08
+M02 --> C08
+M03 --> C09
+M04 --> C02
+M04 --> C11
+M05 --> C05
+M05 --> C07
+M06 --> C05
+M06 --> C11
+M07 --> C04
+M08 --> C01
+M08 --> C02
+M09 --> C10
+M10 --> C12
+M11 --> C03
+M11 --> C11
+
+note bottom of M11
+  SS-10 (no data migration, CON-018) is a project-level statement:
+  the store starts empty and no component carries it as a mechanism.
+end note
+@enduml
+```
+
+| Mechanism | Capability it provides | Properties it must hold | Concrete resolution | Component |
+|---|---|---|---|---|
+| SS-01 Corporate SSO | Establish the caller's identity from the corporate directory through the existing identity provider | OIDC of the existing Keycloak; session-bearing; no portal credential; settings from configuration; intra-network | OIDC authorization-code client on `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0; cookie session; the identity claim is the AD sAMAccountName, the group claim the HR AD group | COMP-008 |
+| SS-02 AD-group authorisation | Decide whether the caller is HR or an employee | Two levels from AD group membership only; enforced server-side on every request; the worker category never participates | One `HrAdministrator` authorization policy on every HR endpoint; the level is read from the session's AD group claim; no role table | COMP-008 |
+| SS-03 Audit recording | Keep a permanent record of who did what and when for the events SS-03 names | Append-only; written in the same transaction as the audited change; only the clocking correction carries a previous value and a reason; read from the database | Append-only audit rows inserted through the same `DbTransaction` as the audited change; no update or delete path exists for the audit families; no read API | COMP-009 |
+| SS-04 Clocking day rule | Key every clocking and every export row to one calendar date | One pair per employee per calendar day; no pair crosses midnight; evaluated in Europe/Madrid | `CalendarDate` resolved in Europe/Madrid when the clocking is accepted and **stored as a date column** — the day is a stored fact, not a query expression; at most one clock-in and one clock-out effective per employee per date | COMP-002, COMP-011 |
+| SS-05 Closed value lists | Hold the two fixed enumerations | Four worker categories; four news categories; no administration surface; no default | Enum constants in the domain plus a store check constraint on both columns; the value select is rendered from the enum; no table, no administration endpoint | COMP-007, COMP-005, COMP-011 |
+| SS-06 Featured-at-most-one invariant | Keep at most one featured news item at all times | Holds wherever the write comes from; unpublishing un-features and promotes nobody | Partial unique index on the featured flag in the store — the invariant holds for any write path — plus clearing the previously featured item inside the same transaction as the write | COMP-005, COMP-011 |
+| SS-07 CSV export contract | Hand HR the monthly file in the declared contract | Column order fixed; Madrid month window; one row per employee per day with a clocking; empty rather than zero; hours from recorded times | One streaming CSV writer over a single month-window query; columns emitted in the declared order; numeric formatting with the invariant culture; empty cells written as empty, never as zero | COMP-004 |
+| SS-08 Clocking retry and idempotency | Record the time the employee pressed the button, once | Client-supplied timestamp; duplicate rejected by idempotency key; retry up to 5 minutes; stored in UTC | Page-level script generates a UUID v4 key and the press time on the button press, keeps the press in localStorage, retries the POST with the same pair; the store holds a unique index on the key and the first stored row answers every repeat | COMP-001, COMP-002, COMP-011 |
+| SS-09 No local copy of employee data | Serve the six AD-owned fields without a local copy | Read only; never writes AD; empty stays empty; no cache; placeholders in configuration; stand-in directory in test | LDAP read on `System.DirectoryServices.Protocols` 10.0.0 with the search criteria pushed into the LDAP filter; the category joined by AD user id in one query; bind host, account and base DN read from configuration | COMP-010, COMP-006 |
+| SS-11 Internal-network-only access | Serve the portal to the corporate browser and to nobody else | One endpoint bound to the internal corporate network; no external endpoint; the OIDC redirect and the LDAP read are intra-network calls | The process listens on one internal HTTPS endpoint on the existing estate; no second listener, no external binding | COMP-012 |
+| SS-12 Clocking correction | Correct or insert a clocking without destroying the original | HR only; original never overwritten in place or deleted; audited with previous value and reason; day exports Corrected = Y | A correction or insertion is a new clocking row carrying `IsCorrection` and, when it replaces an effective row, `SupersedesClockingId`; the effective row of a date and kind is the row no other row supersedes; the original row is never updated or deleted; the corrected day is derived from the presence of a correction row | COMP-003, COMP-011 |
+
+**The clocking day is stored, not computed.** `CalendarDate` is resolved in Europe/Madrid at the moment the clocking is accepted and written as a column beside the UTC timestamp. The one-pair-per-day rule (CON-001), the export's month window and the correction's day key all read the same stored column, so the rule holds for every write path and the window never depends on how a query happens to format a timestamp.
+
+**A correction supersedes; it never overwrites.** The effective row of an employee, calendar date and kind is the row no other row supersedes. A correction inserts one new row pointing at the effective row it replaces (`SupersedesClockingId`, unique so a row is superseded at most once); an insertion adds a row with no predecessor. The original stays exactly as written, so the audit trail's previous value is still a row anyone can read.
 
 ### Architectural decisions
 
