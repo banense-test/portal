@@ -701,27 +701,31 @@ No stakeholder decision is asked this round by this lens; every finding names it
 ### Reviewer lens
 <!-- review: Elaboration I1 -->
 
-**Overall disposition of the technical-lens LCA milestone review: NOT READY — Approved with Changes is withheld; the artifacts as a set do not yet satisfy the LCA exit criteria, and the review records why.**
+```plantuml
+@startmindmap
+title LCA milestone review - Reviewer lens disposition, Elaboration E1
 
-Per-artifact verdicts:
-
-| Artifact | Disposition | Basis |
-|---|---|---|
-| Development Case | **Approved** | Deltas-only document, baseline-conformant (DCS-* 12/12), all six optional triggers verified not-fired against the project's real facts, ownership and intensity untouched |
-| Vision | **Approved** | Full declared boundary and exclusion list, all 21 constraints, all 11 FRs answered by features, honest dating under the E-1 preserve rule |
-| Use-Case Model | **Approved with changes** — Must fix | One Major: the two COMP-003 Realizes edges stand SUSPECT; the System Analyst must register the trace before the gate. The use-case content itself is clean (19/19 substantive points Pass) |
-| Supplementary Specification | **Approved** | All nine NFRs sourced and quantified, no design leakage, no open question, consistent with Vision and Use-Case Model |
-| Risk List | **Approved** | 14 risks correctly scored and banded, honest re-read with none retired without evidence, both avoid stages named with their phase, role and product, live-trace verified |
-| Iteration Plan | **Approved with changes** — Must fix | One Major: the E-2 forecast quotes per-iteration figures of an unclosed iteration. Planning content otherwise conformant (exit criteria, acceptance-criteria binding, two diagrams, no human units in work items) |
-| Software Architecture Document | **Approved** | The architecture baseline passes this lens clean: views consistent, partition by area of change, interface-only boundaries, mechanisms fully resolved, decisions complete, every quality tactic present — including the NFR-006 edge the prior Info finding ordered registered |
-| Test Evaluation Summary | **Approved** | Honest mission verdict, correct defect accounting, live-verified build citation, scope matches the twelve components and twelve mechanisms |
-| Design Model | **Approved with changes** — Minor fix | One Minor: the stale self-contradiction in the Feed-back block. The realization set, signatures, contracts, physical schema and navigation map pass in full |
-| Test Case | **Approved** | 46 designed cases honestly recorded Blocked with runs and issues cited; the AC-005 mandatory triad present; coverage gaps enumerated as gaps, not waivers |
-| Change Request | **Approved** | Registry live-accurate: five CRs, states, severities, priorities, owners and the blocking relation all match the issue tracker |
-
-**LCA phase disposition.** The LCA milestone is NOT sanctioned by this lens's review. Three of the ten exit criteria the iteration plan records (EC-30, EC-31, EC-33) are unmet — the executable architecture is unmerged, no test reached Executed, the R013 avoid stage did not land — the Iteration Assessment already records them honestly, and five Code Reviewer Majors plus this lens's two Majors stand open. What the review does certify: the architecture baseline, the design model, the specifications, the risk register, the test design and the change-control registry are sound and conform to the declared scope — the gap is execution, not design. The remedy the process names is the second Elaboration iteration the plan already carries (E-2: the five CRs first in Implementation, the avoid stages, the trace registration, the forecast correction), not a scope cut.
-
-**Open findings standing at the close of this review (this lens):** Use-Case Model#F4 (Major), Iteration Plan#F2 (Major), Design Model#F1 (Minor). No Critical finding exists. The five Implementation Model Majors are the Code Reviewer lens's and remain in its ledger. The Management Reviewer asks the stakeholder only after a satisfactory review, per the process.
+* Review Record\nDispositions
+** The architecture gate holds on design
+*** Software Architecture Document\nApproved - 15/15 points
+*** Design Model\nApproved with one Minor fix - 19/20
+*** Use-Case Model\nApproved with one Major fix - trace registration
+*** Supplementary Specification\nApproved - 9/9
+*** Vision\nApproved - 11/11
+** Planning and control honest
+*** Risk List\nApproved - 10/10, live-trace verified
+*** Iteration Plan\nApproved with one Major fix - forecast source
+*** Test Evaluation Summary\nApproved - 8/8, prior defects closed
+*** Development Case\nApproved - 12/12
+*** Test Case\nApproved - 46 honest Blocked verdicts
+*** Change Request\nApproved - live registry match
+** LCA milestone not sanctioned
+*** Three exit criteria unmet\nEC-30 unmerged mechanisms
+*** EC-31 no executed result\nEC-33 R013 avoid stage not landed
+*** Two Major findings of this lens open\nplus five Code Reviewer Majors
+*** No Critical finding exists\nRemedy is Elaboration E2, never a scope cut
+@endmindmap
+```
 
 ### Business Reviewer lens
 <!-- review: Inception I3 -->
