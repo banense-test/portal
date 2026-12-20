@@ -321,31 +321,32 @@ endlegend
 
 ### Next Iteration Plan
 
-Elaboration iteration 2 — built now because its dependencies are resolved by this baseline, and no further. It carries work items only; no work item carries a size, and its exit criteria are written when it becomes the current plan.
+Elaboration iteration 2 — built now because its dependencies are resolved by this baseline, and no further. Every work item is a stage the IARI DEVELOPMENT PROCESS runs in Elaboration, owned by its role; no work item carries a size, and E-2's own exit criteria are written when it becomes the current plan.
 
 | # | Work item (process stage) | Owner role | Discipline / intensity | Produces |
 |---|---|---|---|---|
-| 1 | Development Case | Process Engineer | Environment — Medium | Development Case |
-| 2 | Use-Case Specification | System Analyst | Requirements — Medium | Use-Case Model, Supplementary Specification, Vision |
-| 3 | Requirements Update | Requirements Specifier | Requirements — Medium | Supplementary Specification, Use-Case Model |
-| 4 | Boundary Classes and Navigation Map | User Interface Designer | Analysis & Design — High | Design Model, Supplementary Specification, Use-Case Model |
-| 5 | Design Model | Designer | Analysis & Design — High | Design Model — UC-002..UC-006, UC-008, UC-010, UC-011 designed against the baseline E-1 proved |
-| 6 | Data Model | Database Designer | Analysis & Design — High | Design Model (data model inline — the OPTIONAL trigger did not fire) |
+| 1 | Development Case · Contribution Guide | Process Engineer | Environment — Medium | Development Case, `docs/CONTRIBUTING.md` |
+| 2 | Use-Case Specification | System Analyst | Requirements — High | Use-Case Model, Supplementary Specification, Vision |
+| 3 | Use-Case Detail & NFR Thresholds | Requirements Specifier | Requirements — High | Supplementary Specification, Use-Case Model |
+| 4 | Use-Case Storyboard | User Interface Designer | Requirements — High | Supplementary Specification, Use-Case Model |
+| 5 | Architecture Baseline | Software Architect | Analysis & Design — Critical | Software Architecture Document — the baseline E-1 proved, refined for the news, category and HR-oversight use cases |
+| 6 | Analysis Classes · Design Model | Designer | Analysis & Design — Critical | Design Model — UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011 designed against the baseline |
 | 7 | Capsules, Protocols and Signals | Capsule Designer | — | No turn: `real-time-system = false` |
-| 8 | Architecture Refinement | Software Architect | Analysis & Design — High | Software Architecture Document — the baseline holds; a departure is a Change Request |
-| 9 | Component Implementation | Implementer | Implementation — Medium | Implementation Model (in the SCM) — no new mechanism in this phase unless a finding names one |
-| 10 | Code Review (iteration PRs) | Code Reviewer | Implementation — Medium | Review Record |
-| 11 | Iteration Build | Integrator | Implementation — Medium | Implementation Model (in the SCM) |
-| 12 | Iteration Baseline Review | Software Architect | Implementation — Medium | — (the gate on the iteration-close PR) |
-| 13 | Construction Iteration Planning | Project Manager | Project Management — Medium | Iteration Plan, Risk List — the first Construction iteration built from the measured Elaboration actual |
-| 14 | Test Cases & Automated Coverage | Test Designer | Test — Medium | Test Case |
-| 15 | Test Execution | Tester | Test — Medium | Test Case |
-| 16 | Test Results Analysis | Test Analyst | Test — Medium | Test Case |
-| 17 | Test Evaluation Summary | Test Manager | Test — Medium | Test Evaluation Summary |
-| 18 | Business Model Validation | Business Process Analyst | — | No turn: `business-process-led = false` |
-| 19 | User Documentation | Technical Writer | Deployment — Medium | — (User Documentation is a Construction artifact; no user-training cycle is declared) |
-| 20 | Configuration Status | Configuration Manager | Configuration & Change Management — Medium | `docs/BRANCHING_STRATEGY.md` |
-| 21 | Change Request Management | Change Control Manager | Configuration & Change Management — Medium | Change Request ledger, once a change request exists |
+| 8 | Data Model | Database Designer | Analysis & Design — Critical | Design Model (data model inline — the Data Model OPTIONAL trigger did not fire) |
+| 9 | Boundary Classes and Navigation Map | User Interface Designer | Analysis & Design — Critical | Design Model |
+| 10 | Detailed Business Process Analysis | Business Process Analyst | — | No turn: `business-process-led = false` |
+| 11 | Executable Architecture | Implementer | Implementation — Medium | Implementation Model (in the SCM) — the architecture baseline holds; any new mechanism a finding names is built on it |
+| 12 | Code Review (evolutionary architectural mechanism) | Code Reviewer | Implementation — Medium | Review Record |
+| 13 | PoC Winner Selection · Architecture Baseline Gate | Software Architect | Implementation — Medium | Software Architecture Document — the baseline gate on the architecture build |
+| 14 | Architecture Build | Integrator | Implementation — Medium | Implementation Model (in the SCM) |
+| 15 | Elaboration Planning | Project Manager | Project Management — Medium | Iteration Plan, Risk List — the first Construction iteration built from the measured Elaboration actual |
+| 16 | Test Plan | Test Manager | Test — Medium | Test Evaluation Summary |
+| 17 | Test Cases | Test Designer | Test — Medium | Test Case |
+| 18 | Architecture Test Execution | Tester | Test — Medium | Test Case |
+| 19 | Test Ideas & Coverage Analysis | Test Analyst | Test — Medium | Test Case |
+| 20 | Deployment Topology | Deployment Manager | Deployment — Low | — (no standalone Deployment Model: the OPTIONAL trigger did not fire — topology stays a section of the Software Architecture Document) |
+| 21 | Baseline Identification Scheme | Configuration Manager | Configuration & Change Management — Medium | `docs/BRANCHING_STRATEGY.md` |
+| 22 | Change Control | Change Control Manager | Configuration & Change Management — Medium | Change Request ledger, once a change request exists |
 
 **What E-2 is not yet.** It is not fine-grained: its exit criteria, its critical chain and its risk re-read are written when it becomes the current plan, from the measured Elaboration E-1 actual. One thing is fixed now — E-2 closes the declared scope E-1 does not reach, and it cuts none of it: eleven use cases stand, none deferred.
 
@@ -355,43 +356,41 @@ title Portal — Elaboration E-2 stage sequence, owned by the roles the process 
 
 start
 
-:Process Engineer — Development Case
+:Process Engineer — Development Case · Contribution Guide
 Environment — Medium;
 
 :System Analyst — Use-Case Specification
-:Requirements Specifier — Requirements Update
+:Requirements Specifier — Use-Case Detail and NFR Thresholds
 :User Interface Designer — Use-Case Storyboard
-Requirements — Medium
+Requirements — High
 the news, category and HR-oversight use cases closed against the baseline;
 
-:Designer — Design Model
-:Database Designer — data model inside the Design Model
+:Software Architect — Architecture Baseline
+:Designer — Analysis Classes · Design Model
+:Database Designer — Data Model inside the Design Model
 :User Interface Designer — Boundary Classes and Navigation Map
-Analysis & Design — High
-UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011 designed against
-the architecture baseline E-1 established;
+Analysis & Design — Critical
+UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011 designed
+against the architecture baseline E-1 proved;
 
-:Software Architect — Architecture Refinement
-Analysis & Design — High
-the baseline E-1 proved holds; any departure is a Change Request;
-
-:Implementer — the architecture baseline holds
-Implementation — Medium
-no new mechanism required in this phase unless a finding names one;
+:Implementer — Executable Architecture
+:Code Reviewer — Code Review
+:Software Architect — Architecture Baseline Gate
+:Integrator — Architecture Build
+Implementation — Medium;
 
 :Project Manager — Elaboration Planning
 Iteration Plan, Risk List;
 
-:Test — Test Cases, execution and analysis
-:Test Manager — Test Evaluation Summary
-Test — Medium
-the design-level tests for the eight use cases the baseline did not yet cover;
+:Test Manager — Test Plan; Test Designer — Test Cases
+:Tester — Architecture Test Execution; Test Analyst — Test Ideas and Coverage Analysis
+Test — Medium;
 
 :Deployment Manager — Deployment Topology
 Deployment — Low;
 
 :Configuration Manager — Baseline Identification Scheme
-:Change Control Manager — Change Request Management
+:Change Control Manager — Change Control
 Configuration & Change Management — Medium;
 
 :Integrator — merge the approved iteration-close PR and tag the baseline;
