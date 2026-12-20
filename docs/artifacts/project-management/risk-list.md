@@ -39,7 +39,7 @@ Every risk is scored on the risk-magnitude scale of the IARI baseline — probab
 - **The audit subject columns reached the table and not the class.** TBL-004 carries `subject_news_item_id`, `subject_ad_user_id` and `subject_calendar_date` under `ck_audit_subject`; CLS-025 AuditRecord and the AuditEntry command carry no matching attribute and INT-008 requires none. R013's avoid stage did not land; the risk is open and the stage moves to Elaboration E-2.
 - **The architecture was not merged and built at the head.** The three mechanisms sit on three feature branches under REQUEST CHANGES (Implementation Model#F1..#F5); the head of `main` carries the web scaffold only. R011's avoid stage did not execute; it moves to Elaboration E-2, and the first merge of the three branches is registered as R014.
 
-**What the iteration proved about spend and about the gate.** One Elaboration iteration cost 59,110,372 tokens of agent work and 1:55:33 of agent elapsed time — 2.7 times the token spend of the three closed Inception iterations combined — and took the live artifact surface from 331,018 to 773,296 characters, while closing none of the three exit criteria that require execution. R007 is re-scored to High on that measured observation. R012 is re-scored to High as well: the LCA gate is asked with ten exit criteria of which three are unmet, five Major findings stand against the Implementation Model, and the mechanism was withheld twice at the LCO gate before it was granted. Neither re-scoring retires a risk and neither cuts declared scope.
+**What the iteration proved about spend and about the gate.** One Elaboration iteration cost 59,110,372 tokens of agent work and 1:55:33 of agent elapsed time — 2.7 times the token spend of the three closed Inception iterations combined — and took the live artifact surface from 331,018 to 773,296 characters, while closing none of the three exit criteria that require execution. R007 is re-scored to High (P4 × I4 = 16) on that measured observation. R012 is re-scored to High (P4 × I4 = 16) as well: the LCA gate is asked with ten exit criteria of which three are unmet, five Major findings stand against the Implementation Model, and the mechanism was withheld twice at the LCO gate before it was granted. Neither re-scoring retires a risk and neither cuts declared scope.
 
 **Suspect trace cleared.** None is open at this close.
 
@@ -120,15 +120,16 @@ title Portal — Risk List re-read at the Elaboration E-1 close: what the iterat
 skinparam classAttributeIconSize 0
 
 class "R007 — spend rises without the milestone passing" as R7 {
-  scoring : P3 x I4 = 12, Significant, accepted (pre-grant STK-001)
+  scoring : P4 x I4 = 16, High, accepted under the pre-grant of STK-001
   proved this iteration : one Elaboration iteration cost 59,110,372 tokens
   and 1:55:33 of agent time, against 21,539,828 tokens and 1.2 h for the
-  three closed Inception iterations
-  verdict : OPEN — stays open, mitigation and contingency unchanged
+  three closed Inception iterations, and closed none of the three exit
+  criteria that require execution
+  verdict : OPEN — re-scored upward, mitigation and contingency unchanged
 }
 
 class "R001 — empty AD attribute" as R1 {
-  scoring : P3 x I3 = 9, Significant, accepted (pre-grant STK-001)
+  scoring : P3 x I3 = 9, Significant, accepted under the pre-grant of STK-001
   proved this iteration : the gateway was never bound over the wire,
   the stand-in replaces it in process (Implementation Model F3, Issue 7)
   verdict : OPEN — the cause is not removed
@@ -143,9 +144,9 @@ class "R008 — retried POST accepted twice" as R8 {
 
 class "R013 — the audit row cannot name its subject" as R13 {
   scoring : P3 x I3 = 9, Significant, avoid
-  proved this iteration : TBL-004 carries the three subject columns;
+  proved this iteration : TBL-004 carries the three subject columns,
   CLS-025 and AuditEntry carry none and INT-008 requires none
-  verdict : OPEN — the avoid stage did not land, it moves to E-2
+  verdict : OPEN — the avoid stage did not land, it moves to Elaboration E-2
 }
 
 class "R011 — green state describes an earlier commit" as R11 {
@@ -155,9 +156,23 @@ class "R011 — green state describes an earlier commit" as R11 {
   verdict : OPEN — the avoid stage moves to Elaboration E-2
 }
 
-class "R003, R004, R010, R012 — the human gates and validations" as R3 {
-  scoring : Significant, accepted (pre-grant STK-001)
-  proved this iteration : nothing retires them — the human validation has not
+class "R012 — the stakeholder withholds the sanction" as R12 {
+  scoring : P4 x I4 = 16, High, accepted under the pre-grant of STK-001
+  proved this iteration : the LCA gate is asked with three of ten exit
+  criteria unmet and five Major findings standing against the Implementation Model
+  verdict : OPEN — re-scored upward on the evidence of the iteration
+}
+
+class "R014 — the three branches merge for the first time" as R14 {
+  scoring : P2 x I3 = 6, Moderate, accepted, raised this iteration
+  proved this iteration : PR 1 catches a Portal.Api exception token, not
+  the Portal.Domain DuplicateIdempotencyKeyException that PR 2 throws
+  verdict : OPEN — new risk, traces to CON-011, CON-015, UC-001, UC-007
+}
+
+class "R003, R004, R010 — the human gates and validations" as R3 {
+  scoring : Significant, accepted under the pre-grant of STK-001
+  proved this iteration : nothing retires them, the human validation has not
   arrived and the LCA gate lies ahead
   verdict : OPEN — unchanged
 }
@@ -172,7 +187,9 @@ R7 --> R1
 R1 --> R8
 R8 --> R13
 R13 --> R11
-R11 --> R3
+R11 --> R12
+R12 --> R14
+R14 --> R3
 R3 --> R2
 
 note bottom of R13
