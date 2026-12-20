@@ -1172,6 +1172,165 @@ UC-010 carries no Test Case in this catalog; its ideas stand as gap rows under C
 
 **Boundary values this group owns.** The overview's read set: a day with a complete pair, a day with a clock-in only, a day with no clocking. The month the overview and the report page open on at the Europe/Madrid month boundary — 00:30 on 1 July Madrid is 22:30Z on 30 June (gap row 19).
 
+### TC-056 to TC-057 — UC-009 A8 and UC-010 A6: the HR report page month reference
+
+| TC | The failure it targets | Precondition | Input data | Expected outcome | Pass/fail criterion | Interface point | Automation / evidence |
+|---|---|---|---|---|---|---|---|
+| TC-056 | A month reference that is not a calendar month — the year absent or 0, the month 13 or 0 — reaches `ClockingDay.MonthWindow` and surfaces as an unhandled server error instead of the page's inline refusal | HR session on the stand-in OIDC issuer; `0001_baseline` applied; base seed F1..F6; an injected clock fixed at 09:00 on 2026-06-22 Madrid | On CLS-007 ClockingReportPage: (a) no `year` parameter, `month = 6`; (b) `year = 0, month = 6`; (c) `year = 2026, month = 13`; (d) `year = 2026, month = 0`. The same four on the export entry of CLS-002 ClockingView | Every request returns the rendered page with its inline refusal; neither INT-002 `MonthOverviewAsync` nor INT-003 `ExportMonthAsync` is called; nothing is read; no file is produced; no unhandled error | Pass: all four pairs return the rendered page with the inline refusal and neither interface operation is called. Fail: a 500, a stack trace, or a call that reaches `MonthWindow` for any of the four | CLS-007 ClockingReportPage; CLS-002 ClockingView; INT-002; INT-003 | CI — HR page driver against the stand-in issuer |
+| TC-057 | The report page's default month resolved from the UTC date instead of the Europe/Madrid date — HR opening the report at 00:30 on 1 July Madrid (22:30Z on 30 June) gets June preselected, and the default export files June as fact | HR session on the stand-in OIDC issuer; base seed F1..F6; the injected clock reading 2026-06-30 22:30:00Z | GET the report page with no `year` and no `month` parameter, and read the month the page preselects and the arguments of the call it makes | The page preselects July 2026 and calls INT-002 `MonthOverviewAsync(2026, 7)`; the same at 23:59Z on 30 June (01:59 Madrid on 1 July) | Pass: the month preselected is July 2026 and the call carries (2026, 7). Fail: June 2026 — the UTC date — or a call carrying 2026-06 | CLS-007 ClockingReportPage; INT-002 `MonthOverviewAsync`; the injected clock | CI — HR page driver |
+
+#### TC-056 and TC-057 — the month reference the report page receives and the month it preselects
+
+```plantuml
+@startuml
+title TC-056 and TC-057 — the HR report page month reference: the page's own guard and the Madrid default month (UC-009 A8, UC-010 A6, CON-008)
+
+participant "Driver — HR session\nHR page driver, stand-in OIDC issuer" as HR
+participant "CLS-007 ClockingReportPage\nCLS-002 ClockingView" as PAGE
+participant "INT-002 IHRClocking\nMonthOverviewAsync" as HRC
+participant "INT-003 IClockingExport\nExportMonthAsync" as EXP
+
+== TC-056 — a month reference that is not a calendar month ==
+HR -> PAGE : GET the report with year absent; then year 0, month 6;\nthen month 13; then month 0
+PAGE -> PAGE : parameter check before any call —\nthe year a four-digit year and the month within 1..12
+PAGE --> HR : the page stays rendered with its inline refusal —\nnothing is read, no file is produced, never an unhandled error
+note over PAGE
+  Pass: every malformed pair returns the rendered page with its
+  inline refusal and neither MonthOverviewAsync nor ExportMonthAsync
+  is called.
+  Fail: an unhandled 500 from ClockingDay.MonthWindow — Implementation
+  Model F6 records that failure on the report page.
+end note
+
+== TC-057 — the default month resolved from the Europe/Madrid date ==
+HR -> PAGE : GET the report with no month reference —\nat 00:30 on 1 July Madrid = 22:30Z on 30 June
+PAGE -> PAGE : resolve the default month from the Europe/Madrid\ndate of now, not from the UTC date
+PAGE --> HR : July 2026 preselected
+PAGE -> HRC : MonthOverviewAsync(2026, 7)
+note over PAGE
+  Pass: the month preselected is July 2026.
+  Fail: June 2026 — the UTC date on 30 June — and the default
+  export files June as fact (FR-009, CON-008).
+end note
+@enduml
+```
+
+### TC-058 to TC-065 — the baseline constraints and the correction chain
+
+These six cases verify constraints that `deploy/sql/0001_baseline.sql` declares at the store and that no earlier Test Case fired: the two closed-list CHECKs, the three clocking row-shape CHECKs, the two foreign keys, the trigger's two correction branches, the correction reason, and the effective row of a two-deep supersession chain. Each seeds its own row; none reads the base seed. They are the Test Designer's half of Issues #17 and #19 — the Tester's assertion fires each against the ephemeral PostgreSQL 18.
+
+| TC | The failure it targets | Precondition | Input data | Expected outcome | Pass/fail criterion | Interface point | Automation / evidence |
+|---|---|---|---|---|---|---|---|
+| TC-058 | A news item carrying a category outside the four declared values is stored — the closed list held only in the form HR happens to use | `0001_baseline` applied to the ephemeral PostgreSQL 18 | Insert a `news_item` with `news_category = 'Finance'`, and again with `''` | Both inserts are refused with 23514 (`ck_news_item_category`); the row count is unchanged | Pass: each insert fails and no row is stored. Fail: a row stored with a value outside General, HR, IT, Events | TBL-002 `ck_news_item_category` | CI — integration project against PostgreSQL 18 |
+| TC-059 | A worker category outside the four declared values is accepted and stored | `0001_baseline` applied | Insert `worker_category_link` with `category = 'FullTime'`, and again with `''` | Both inserts are refused with 23514 (`ck_worker_category_link_category`); the row count is unchanged | Pass: each insert fails and no row is stored. Fail: a fifth value or a blank stored as a category | TBL-003 `ck_worker_category_link_category` | CI — integration project against PostgreSQL 18 |
+| TC-060 | A clocking row whose shape the baseline forbids is stored: a kind other than ClockIn/ClockOut, a correction carrying an idempotency key, an ordinary press carrying none, a row naming itself as its own predecessor | `0001_baseline` applied; one effective ClockIn for `a.gomez` on 2026-06-22 | (a) `kind = 'Break'`; (b) `is_correction = true` with an `idempotency_key` present; (c) `is_correction = false` with `idempotency_key = NULL`; (d) `supersedes_clocking_id` set to the row's own `clocking_id` | Every insert is refused with 23514 — `ck_clocking_kind`, `ck_clocking_key_matches_origin`, `ck_clocking_no_self_supersede` respectively; no row is stored | Pass: all four inserts fail and the row count is unchanged. Fail: any of the four stored | TBL-001 `ck_clocking_kind`, `ck_clocking_key_matches_origin`, `ck_clocking_no_self_supersede` | CI — integration project against PostgreSQL 18 |
+| TC-061 | A row whose reference names no existing row is stored — the supersession chain or the audit subject loses its target — or the referenced news item is deleted from under its audit rows | `0001_baseline` applied; one published news item and its `NewsPublished` audit row | (a) a clocking row with `supersedes_clocking_id = 999999`; (b) an `audit_record` with `event = 'NewsPublished'` and `subject_news_item_id = 999999`; (c) `DELETE` of the news item row the audit row names | (a) and (b) are refused with 23503 (`fk_clocking_supersedes`, `fk_audit_news_item`); (c) is refused by `ON DELETE RESTRICT`; the audit row and its subject both remain | Pass: all three statements fail and no orphan row is stored. Fail: an orphan reference stored, or the referenced news row deleted | TBL-001 `fk_clocking_supersedes`; TBL-004 `fk_audit_news_item` | CI — integration project against PostgreSQL 18 |
+| TC-062 | A correction whose time falls on another Europe/Madrid calendar date is stored — the pair spans midnight through the correction path, CON-001 not held there | `0001_baseline` applied; `trg_clocking_record_guard` present | An HR correction row for `a.gomez` with `calendar_date = 2026-06-25`, `kind = 'ClockOut'`, `is_correction = true`, `pressed_at_utc = 2026-06-25 22:30:00Z` (00:30 Madrid on 26 June) — through INT-002 `CorrectAsync` and again as a direct insert | Both attempts are refused with 23514 by the trigger's date branch; no row is stored | Pass: the correction is refused and zero rows exist for it. Fail: a correction row whose `calendar_date` is not the Europe/Madrid date of its `pressed_at_utc` | TBL-001 `trg_clocking_record_guard`; INT-002 `CorrectAsync` | CI — integration project against PostgreSQL 18 |
+| TC-063 | A correction superseding a row of another employee, another date or another kind is stored — the supersession chain attaches to a row it cannot correct | `0001_baseline` applied; an effective ClockIn and an effective ClockOut for `a.gomez` on 2026-06-25, and a ClockIn for `l.ruiz` on the same date | (a) a correction for `l.ruiz` on 2026-06-25 with `supersedes_clocking_id` = `a.gomez`'s ClockIn row; (b) a correction with `kind = 'ClockOut'` superseding `a.gomez`'s ClockIn row of the same date | Both inserts are refused with 23514 by the trigger's supersession branch; no row is stored | Pass: both refused and zero rows stored. Fail: a correction row superseding a row of another employee, date or kind | TBL-001 `trg_clocking_record_guard`; INT-002 `CorrectAsync` | CI — integration project against PostgreSQL 18 |
+| TC-064 | A day corrected twice: the supersession chain resolves to the intermediate correction row, so the export and the employee's own history report a value HR already replaced | Base seed; `0001_baseline` applied; HR session on the stand-in OIDC issuer; seed applied by this case — `a.gomez` on 2026-06-25: ClockIn 06:02:50Z, ClockOut root 15:00:00Z | INT-002 `CorrectAsync` twice on 2026-06-25: (1) supersedes the root ClockOut with 17:03:05 Madrid (15:03:05Z), reason `employee forgot to clock out` → row F14; (2) supersedes F14 with 17:10:00 Madrid (15:10:00Z), reason `time was transcribed from the paper slip` → row F15. Then `ExportMonthAsync(2026, 6)` and `CurrentMonthHistoryAsync('a.gomez', 2026, 6)` | The export row reads `a.gomez, Ana Gómez, Full-time, 2026-06-25, 08:02, 17:10, 9.12, Y` — HoursWorked from the recorded 08:02:50 to 17:10:00; the history shows 17:10; neither 17:03 nor 17:00 appears in either surface | Pass: both surfaces show the effective row F15 and `Corrected = Y`; two `ClockingCorrected` audit rows exist, one per correction. Fail: the intermediate F14 (17:03, 9.00) or the superseded root (17:00) is read | TBL-001 effective-row derivation; INT-002; INT-003 `ExportMonthAsync`; INT-001 `CurrentMonthHistoryAsync`; INT-008 | CI — HR and employee drivers, CSV export reader |
+| TC-065 | A clocking correction with an empty free-text reason is stored, leaving an audit row that cannot be explained | `0001_baseline` applied; an effective ClockIn for `a.gomez` on 2026-06-25; HR session | (a) INT-002 `CorrectAsync` on that row with `reason = ""` and again with `reason = "   "`; (b) a direct `audit_record` insert with `event = 'ClockingCorrected'`, `subject_ad_user_id` and `subject_calendar_date` populated, and `reason = NULL`, and again with `previous_value = NULL` | (a) the service refuses the blank reason; no clocking row and no audit row is written for the attempt; (b) each insert is refused with 23514 (`ck_audit_clocking_carries_value_and_reason`) | Pass: every attempt is refused and the store is unchanged — no correction row and no audit row for the refused attempts. Fail: a correction stored with a blank reason, or an audit row without its previous value | INT-002 `CorrectAsync`; TBL-004 `ck_audit_clocking_carries_value_and_reason` | CI — integration project against PostgreSQL 18 |
+
+#### TC-058 to TC-064 — the constraint or guard that must fire for each
+
+```plantuml
+@startuml
+title TC-058 to TC-064 — the baseline constraints and the guard that must fire for each: a constraint read as SQL text is not proven
+
+start
+
+partition "TC-058, TC-059, TC-060 — the closed-value CHECKs and the clocking row-shape CHECKs" {
+  if (news_category outside General, HR, IT, Events\n  or category outside Full-time, Part-time, Contractor, Intern\n  or kind outside ClockIn, ClockOut\n  or a correction carrying a key or a press carrying none\n  or a row naming itself as its predecessor?) then (yes)
+    :TC-058 ck_news_item_category (CON-021);
+    :TC-059 ck_worker_category_link_category (CON-005);
+    :TC-060 ck_clocking_kind, ck_clocking_key_matches_origin,\nck_clocking_no_self_supersede;
+    :each insert is refused with 23514 and the row count is unchanged;
+  else (no)
+    :the insert is accepted — the CHECK never fired;
+  endif
+}
+
+partition "TC-061 — the two foreign keys" {
+  if (supersedes_clocking_id or subject_news_item_id\n  names no existing row, or a referenced news item is deleted?) then (yes)
+    :TC-061 fk_clocking_supersedes, fk_audit_news_item —\n23503 on the insert, ON DELETE RESTRICT on the delete;
+  else (no)
+    :the orphan row is stored — the trail loses its subject;
+  endif
+}
+
+partition "TC-062, TC-063 — trg_clocking_record_guard on the correction path" {
+  if (the correction's pressed_at_utc is on another\nEurope/Madrid calendar date?) then (yes)
+    :TC-062 — the trigger raises 23514 (CON-001);
+  else (no)
+    if (the superseded row belongs to another employee,\n  another date or another kind?) then (yes)
+      :TC-063 — the trigger raises 23514 (CON-002);
+    else (no)
+      :the correction row is stored;
+    endif
+  endif
+}
+
+partition "TC-064 — the correction chain two deep" {
+  :a second correction supersedes the first correction row;
+  :the export and the employee's own history read\nthe effective row — the one no row supersedes;
+  if (the intermediate correction row is read instead?) then (yes)
+    :FAIL — the export reports a value HR already replaced;
+  else (no)
+    :PASS — Corrected = Y with the latest corrected times;
+  endif
+}
+
+stop
+@enduml
+```
+
+#### TC-064 — the correction chain two deep
+
+```plantuml
+@startuml
+title TC-064 — the correction chain two deep: the export and the employee's own history read the effective row (CON-002, SS-12, FR-009)
+
+participant "Driver — HR correction driver\nHR session on the stand-in OIDC issuer" as DRV
+participant "INT-002 HRClocking\nCOMP-003" as HRC
+database "TBL-001 clocking_record\nPostgreSQL 18" as DB
+participant "INT-008 AuditTrail\nCOMP-009" as AUD
+database "TBL-004 audit_record" as AUDB
+participant "INT-003 ClockingExport\nCOMP-004" as EXP
+participant "INT-001 Clocking\nCOMP-002" as CLK
+
+== Seed — 2026-06-25 for a.gomez: ClockIn 06:02:50Z, ClockOut root 15:00:00Z ==
+DRV -> HRC : CorrectAsync(a.gomez, 2026-06-25, ClockOut = 17:03,\nreason, supersedes = the root ClockOut)
+HRC -> DB : insert F14 — is_correction = true, supersedes_clocking_id = the root
+HRC -> AUD : AppendAsync(ClockingCorrected, actor, occurred_at, day, 17:00, reason)
+AUD -> AUDB : one row, same transaction
+
+== The second correction of the same day — the chain two deep ==
+DRV -> HRC : CorrectAsync(a.gomez, 2026-06-25, ClockOut = 17:10,\nreason, supersedes = F14)
+HRC -> DB : insert F15 — is_correction = true, supersedes_clocking_id = F14
+note over DB
+  ux_clocking_supersedes rejects a second correction naming the
+  same predecessor (TC-034); ux_clocking_root keeps one effective
+  row per kind per day (TC-033). The effective row is the one no
+  row supersedes — F15.
+end note
+
+== The export reads the effective row ==
+DRV -> EXP : ExportMonthAsync(2026, 6) as an HR session
+EXP -> DB : read the effective clocking rows of the Madrid month window
+DB --> EXP : F15 — ClockOut 15:10:00Z
+EXP --> DRV : a.gomez, Ana Gómez, Full-time, 2026-06-25, 08:02, 17:10, 9.12, Y
+
+== The employee's own current-month history ==
+DRV -> CLK : CurrentMonthHistoryAsync(a.gomez, 2026, 6) as the employee session
+CLK -> DB : read the effective rows of the month
+CLK --> DRV : 17:10 — never the intermediate 17:03 and never the root 17:00
+
+note over EXP
+  Pass: the export and the history show the effective row. Fail: the
+  intermediate correction (17:03, 9.00) or the superseded root (17:00).
+end note
+@enduml
+```
+
 ## Test Data
 **The fixture.** One seed set, reused by TC-004 to TC-011 (UC-001), TC-016 and TC-019 (UC-007) and TC-020 to TC-032 (UC-009), so a case result is comparable across the three use cases. It is seeded into `TBL-001 clocking_record`, `TBL-003 worker_category_link` and the stand-in directory; it holds no employee row anywhere, because no employee table exists (CON-006). The seed stops at F6: **F7 is applied by TC-026's own step**, because TC-024 reads the same day before the correction exists.
 
