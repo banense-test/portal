@@ -639,35 +639,34 @@ Not findings, carried by their owners with the schedule above: the two avoid sta
 
 ## Disposition
 ### Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-```plantuml
-@startmindmap
-title LCA milestone review - Reviewer lens disposition, Elaboration E1
+<!-- review: Elaboration I2, LCA milestone review — Disposition -->
 
-* Review Record\nDispositions
-** The architecture gate holds on design
-*** Software Architecture Document\nApproved - 15/15 points
-*** Design Model\nApproved with one Minor fix - 19/20
-*** Use-Case Model\nApproved with one Major fix - trace registration
-*** Supplementary Specification\nApproved - 9/9
-*** Vision\nApproved - 11/11
-** Planning and control honest
-*** Risk List\nApproved - 10/10, live-trace verified
-*** Iteration Plan\nApproved with one Major fix - forecast source
-*** Test Evaluation Summary\nApproved with rework - 6/8 after the concern round\n(TES#F5 Minor contained, TES#F6 Major consumed-defect)
-*** Development Case\nApproved - 12/12
-*** Test Case\nApproved - 46 honest Blocked verdicts
-*** Change Request\nApproved - live registry match
-** LCA milestone not sanctioned
-*** Three exit criteria unmet\nEC-30 unmerged mechanisms
-*** EC-31 no executed result
-*** EC-33 R013 avoid stage not landed
-*** Three Major records of this lens open\nUCM#F4, ITP#F2, TES#F6
-*** Five Code Reviewer records open\nIM#F1..IM#F5
-*** No Critical finding exists\nRemedy is Elaboration E2, never a scope cut
-@endmindmap
-```
+**Per-artifact verdicts (this lens, this milestone):**
+
+| Artifact | Verdict | Basis |
+|---|---|---|
+| Development Case | Approved | 12/12 — deltas-only, classification and triggers honest, process rules carry the E-1 findings |
+| Vision | Approved | 11/11 — boundary, stakeholders, constraints, exclusions all carried as declared |
+| Use-Case Model | Approved with Changes | 27/28 Pass, 1 Fail — Use-Case Model#F5 (Major, trace-gap): the 15 suspect audit-class edges await the System Analyst's registration |
+| Supplementary Specification | Approved | 9/9 — all seven categories, every declared NFR sourced and verifiable |
+| Risk List | Approved | 10/10 — 14 risks scored, R013 retired on verified evidence, no self-grant |
+| Iteration Plan | Approved | 12/12 — the E-1 forecast defect resolved; process-staged work items; two currencies, two diagrams |
+| Software Architecture Document | Approved | 15/15 — the baseline complete and internally consistent across all seven views; the gate amendment recorded in place |
+| Test Evaluation Summary | Approved | 8/8 — mission verdict honest (MISSION NOT YET MET), repository facts live-verified |
+| Design Model | Approved | 18/20 Pass, 2 N/A — R013's avoid stage landed in the classes, full signatures, state machines agree |
+| Test Case | Approved | 12/13 Pass, 1 N/A — 55 cases honestly verdict-ed (1 Pass, 2 Partial, 49 Blocked, 3 not run), gaps enumerated and converted, not waived |
+| Change Request | Approved | 10/11, 1 N/A — ledger live-verified against the tracker; the one closed CR correctly verified |
+
+**Overall LCA disposition, technical lens: Approved with Changes — the milestone is reviewable but not yet deliverable.**
+
+- The artifact surface this lens inspects is sound: 11 of 11 artifacts carry this lens's inspection of the milestone; 148 of 149 points passed or did not apply; the E-1 defect load on these artifacts is fully dispositionsed (5 of 5 closed, verified in the corrected artifacts).
+- The one open Major — Use-Case Model#F5 — is narrow and precise: a trace-registration act, not a content defect. It holds the LCA gate until the System Analyst performs it (in scope before the phase-close rule: no suspect edge may remain).
+- The two unmet exit criteria (EC-30 executable architecture on the head, EC-31's wire/script/export execution halves) were carried into E-2 by the stakeholder's confirmed assessment and stand where their owners recorded them — the Risk List's R011/R014 rows and the Issue #15 blocker — not re-recorded by this lens. The store half of execution has begun passing (TC-033), which is the first executed result of the project.
+- The stakeholder's refused sanction at the E-1 close is answered by this iteration's artifact work; whether it is enough is the stakeholder's next answer, asked once after a satisfactory review — not this lens's ask.
+
+**Budget and convergence note.** No defect of this lens requires rework of any artifact beyond the registration act. The two remaining E-2 blockers (Issue #15's rebase, then the Architecture Build) are owned by the Implementer and the Integrator per the Change Request ledger.
 
 ### Business Reviewer lens
 <!-- review: Elaboration I1 -->
