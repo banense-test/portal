@@ -1209,6 +1209,10 @@ endlegend
 - **A4 — the worker has no category yet.** The link is created on the first assignment; at most one category exists per worker.
 - **A5 — the worker is not found in Active Directory.** No assignment is possible: the portal creates no person record of its own — the link is keyed by an AD user id that must exist (CON-007).
 
+**Rules this use case must not break**
+
+This is the only write the portal makes about a person, and it writes only to the portal's own link — nothing is written to Active Directory (CON-006). The category is descriptive only: it never drives access control (CON-005, NFR-005); it is used in the directory column that filters it and in the CSV export column, and nowhere else.
+
 **Exception paths**
 
 | Path | Portal response | Left behind |
