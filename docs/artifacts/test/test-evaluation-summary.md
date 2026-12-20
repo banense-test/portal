@@ -1,7 +1,7 @@
 ## Document Control
-- Phase: Inception
-- Status: Draft — Inception iteration 3
-- Milestone Target: Lifecycle Objectives (LCO)
+- Phase: Elaboration
+- Status: Draft — Elaboration iteration 1
+- Milestone Target: Lifecycle Architecture (LCA)
 ## Test Scope
 ### Evaluation Mission
 
