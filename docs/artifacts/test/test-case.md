@@ -550,7 +550,7 @@ The declared load basis is the declared population only: **200 employees across 
 
 ### TC-047 to TC-055 — the nine boundaries the first execution could not see
 
-Designed in Elaboration iteration 2 from the Coverage Gaps enumeration, for the three use cases E-2 proves. Every one of the nine is **Blocked** at the Elaboration iteration 2 Architecture Test Execution: TC-047, TC-048 and TC-050 need the clocking page script, TC-049 needs the clocking page, TC-051 needs the LDAP gateway, TC-052 and TC-053 need the CSV export, TC-055 needs the OIDC wiring — none of which is on `iteration/E2` (Issue #15) — and TC-054 is a human measurement (R010). The verdicts sit in Architecture Test Execution Findings.
+Designed in Elaboration iteration 2 from the Coverage Gaps enumeration, for the three use cases the iteration proves. The verdicts are in Architecture Test Execution Findings: TC-047, TC-048 and TC-050 are Blocked — the clocking page script is on the ref and no harness executes it (Issue #5); TC-049 is Blocked — no assertion drives the day after an incomplete day (Issue #28); TC-051 is Partial — the escaping is asserted as a pure function and no search carrying a metacharacter is driven over the wire (Issue #28); TC-052 is Partial — the comma is asserted and a quote and a reader round-trip are not (Issue #28); TC-053 is Blocked — no DST transition day is fed to the exporter (Issue #28); TC-054 is Not run — human measurement (R010); TC-055 is Partial — the refusal is asserted at the authoriser and the handler and not over the composed pipeline (Issue #15).
 
 | TC | The failure it targets | Precondition | Input data | Expected outcome | Pass/fail criterion | Interface point | Automation / evidence |
 |---|---|---|---|---|---|---|---|
@@ -563,130 +563,6 @@ Designed in Elaboration iteration 2 from the Coverage Gaps enumeration, for the 
 | TC-053 | On a DST transition day `HoursWorked` is computed from the displayed Madrid wall-clock instead of the recorded instants | Fixtures F10 and F11: a pair spanning 2026-03-29 01:30 CET (00:30Z) to 04:30 CEST (02:30Z), and one spanning 2026-10-25 01:30 CEST (23:30Z on 24 Oct) to 03:30 CET (02:30Z) | `ExportMonthAsync(2026, 3)` and `ExportMonthAsync(2026, 10)` | `HoursWorked = 2.00` for the spring day and `3.00` for the autumn day — the recorded spans; the autumn row is dated 2026-10-25 | Pass: the two cells read `2.00` and `3.00` and both dates are the Madrid date of the recorded instant. Fail: `3.00` and `2.00` — the wall-clock answers | INT-003; CLS-016; TBL-001 `calendar_date` | CI — CSV export reader |
 | TC-054 | The directory page load exceeds NFR-001's threshold — TC-043 times the clocking page only | A deployed build on the corporate network; current Chrome and Edge on the workstation | Load the directory page and run a search whose result renders; repeat across the three offices | Full page load from the browser's request to the page displayed and usable is under 3 s | Pass: the measured span is under 3 s including the result render. Fail: 3 s or over — raised as a Change Request, never self-granted | The directory page through the corporate browser | **Human measurement** on the corporate network (R010) |
 | TC-055 | A request reaches a portal route with no authenticated session and is served — the SSO boundary bypassed | Portal rendered against the stand-in OIDC issuer; one row seeded in TBL-001 | An unauthenticated GET on each portal route — clocking page, own history, directory, news, export, HR pages — and an unauthenticated POST to the clocking endpoint | Every request is answered with the OIDC sign-in challenge; nothing is rendered from the store and no row is written | Pass: every route challenges an anonymous caller. Fail: any route served, or any row written without a session | INT-011 `PortalEndpoint`; COMP-008 INT-007 `ResolveCallerAsync`; SS-01 | CI — the stand-in OIDC issuer |
-
-#### TC-047 and TC-048 — the held press across a session expiry and a page reload
-
-```plantuml
-@startuml
-title TC-047 and TC-048 — the held press across a session expiry and a page reload (AC-005, SS-08, SS-01)
-
-participant "Driver — clocking page\nscript harness" as JS
-participant "Stand-in OIDC issuer\nCON-017 placeholder" as OIDC
-participant "CLS-012 ClockingService\nINT-001" as SVC
-database "TBL-001 clocking_record\nPostgreSQL 18" as DB
-
-== TC-048 — the page is reloaded inside the 5-minute hold ==
-JS -> JS : press at 17:03:05 Madrid (15:03:05Z), key K1\nheld in localStorage; network down
-JS -> JS : the page is reloaded at 60 s —\nthe harness reads the queue back from localStorage
-JS -> SVC : POST { pressedAtUtc = 15:03:05Z, idempotencyKey = K1 }\nwhen the network returns at 90 s
-SVC -> DB : FindByIdempotencyKeyAsync(K1)
-DB --> SVC : none
-SVC -> DB : InsertAsync(2026-06-22, ClockOut, 15:03:05Z, K1)
-DB --> SVC : clocking_id
-SVC --> JS : RecordedClocking(15:03:05Z, WasDuplicate = false)
-
-note over JS
-  Pass: one row for K1 and no second key minted for the press.
-  Fail: the press is lost on reload, or a fresh key stores a second clocking.
-end note
-
-== TC-047 — the session expires inside the retry window ==
-JS -> JS : press at 17:03:05 Madrid, key K1; network down
-JS -> OIDC : the session expires at 120 s of the hold
-JS -> SVC : retry at 125 s carrying the expired session
-SVC --> JS : the sign-in challenge — the press is refused (SS-01)
-JS --> JS : the press leaves the queue; no confirmation is rendered;\nthe employee is told the clocking was not recorded
-
-note over SVC
-  Pass: zero rows for K1, no confirmation shown, the queue is cleared.
-  Fail: a confirmation for a press that was not stored, a row stored under
-  a refused session, or a retry loop that never ends.
-  The in-page wording is not declared — RECOMMENDATION, requires a CR.
-end note
-@enduml
-```
-
-#### TC-049, TC-050 and TC-051 — three boundaries the first execution could not see
-
-```plantuml
-@startuml
-title Portal — TC-049, TC-050 and TC-051: three boundaries the first execution could not see
-
-rectangle "TC-049 — the day after an incomplete day" as T49 {
-  rectangle "seed: a ClockIn on 2026-06-23, no ClockOut" as S49
-  rectangle "the employee opens the page on 2026-06-24" as A49
-  rectangle "pass: the button offers Clock In for 24 June;\nthe 23 June pair stays open on 23 June" as P49
-  rectangle "fail: Clock Out is offered for yesterday's\nopen pair, so the employee cannot clock in" as F49
-}
-
-rectangle "TC-050 — a refusal while the page holds the press" as T50 {
-  rectangle "seed: a complete pair already on 2026-06-22" as S50
-  rectangle "press with key K3 while the network is down,\nthen the network returns and the POST is refused" as A50
-  rectangle "pass: the queue drops K3, no further retry\nis attempted, the refusal is shown" as P50
-  rectangle "fail: the harness retries K3 until the\n5-minute window expires" as F50
-}
-
-rectangle "TC-051 — LDAP filter metacharacters in a search criterion" as T51 {
-  rectangle "criteria: *, (, ), backslash, )(uid=*" as S51
-  rectangle "searched against the stand-in directory" as A51
-  rectangle "pass: each value is escaped and matched literally;\nthe result is the literal-matching set or empty" as P51
-  rectangle "fail: the whole directory is returned,\nor the directory raises an LDAP error" as F51
-}
-
-S49 --> A49
-A49 --> P49
-A49 --> F49
-S50 --> A50
-A50 --> P50
-A50 --> F50
-S51 --> A51
-A51 --> P51
-A51 --> F51
-
-note bottom of T51
-  CON-006: the directory is read over LDAP and is read-only.
-  INT-009 ReadEmployeesAsync takes the query; the escaping belongs to
-  the gateway, not to the caller.
-end note
-@enduml
-```
-
-#### TC-052 and TC-053 — the two boundary conditions the CSV contract is read against
-
-```plantuml
-@startuml
-title Portal — TC-052 and TC-053: the two boundary conditions the CSV contract is read against
-
-rectangle "TC-052 — a FullName carrying a comma or a quote" as T52 {
-  rectangle "seed: FullName = Gomez, Ana\nand O'Brien, Seamus" as S52
-  rectangle "the writer emits one field per column,\nquoting a field that carries a comma or a quote" as W52
-  rectangle "pass: the row splits into exactly eight fields\nand FullName round-trips with its comma intact" as P52
-  rectangle "fail: nine fields, a shifted WorkerCategory,\nor a value truncated at the comma" as F52
-}
-
-rectangle "TC-053 — the Europe/Madrid DST transition day" as T53 {
-  rectangle "spring: 2026-03-29\n01:30 CET = 00:30Z to 04:30 CEST = 02:30Z\nrecorded instants span 2 h; wall clock reads 3 h" as SP53
-  rectangle "autumn: 2026-10-25\n01:30 CEST = 23:30Z on 24 Oct to 03:30 CET = 02:30Z\nrecorded instants span 3 h; wall clock reads 2 h" as AU53
-  rectangle "pass: HoursWorked 2.00 and 3.00\ncomputed from the recorded instants" as P53
-  rectangle "fail: 3.00 and 2.00 — computed from the\ndisplayed Madrid wall-clock hours" as F53
-}
-
-S52 --> W52
-W52 --> P52
-W52 --> F52
-SP53 --> P53
-AU53 --> P53
-SP53 --> F53
-AU53 --> F53
-
-note bottom of T53
-  CON-008: clockings are stored in UTC and displayed in Europe/Madrid.
-  The calendar date of each row is the Madrid date of the recorded instant,
-  so the autumn pair belongs to 2026-10-25 even though its clock-in is
-  24 October in UTC.
-end note
-@enduml
-```
 
 ### Coverage of the iteration's use cases
 
