@@ -467,43 +467,44 @@ end note
 
 | Key | Artifact | Severity | Disposition | What was verified |
 |---|---|---|---|---|
-| Iteration Plan#F2 (Major, consumed-defect) | Iteration Plan | Major | **Resolved** | The Next Iteration Plan (Construction C-1) and the Coarse Roadmap quote no per-iteration figure of the open iteration. Verified in the Plan-and-Milestones read this turn: "No Elaboration phase actual exists yet — the phase has not closed — so no Elaboration figure is quoted as a forecast base anywhere in this plan"; the measured Elaboration spend is cited by id (the Iteration Assessment and the Risk List's R007 row); the only forecast base is the closed Inception actual (21,539,828 tokens / 1.2 h / 60 min). Neither 59,110,372 nor 1:55:33 nor 773,296 occurs in the loaded content. The Reviewer lens's twin record of the same defect was verified Resolved before this closure. |
+| Iteration Plan#F2 (Major, consumed-defect) | Iteration Plan | Major | **Resolved** | The Next Iteration Plan (Construction C-1) and the Coarse Roadmap quote no per-iteration figure of the open iteration. Verified in the Plan-and-Milestones read this turn: "No Elaboration phase actual exists yet - the phase has not closed - so no Elaboration figure is quoted as a forecast base anywhere in this plan"; the measured Elaboration spend is cited by id (the Iteration Assessment and the Risk List's R007 row); the only forecast base is the closed Inception actual (21,539,828 tokens / 1.2 h / 60 min). Neither 59,110,372 nor 1:55:33 nor 773,296 occurs in the loaded content. The Reviewer lens's twin record of the same defect was verified Resolved before this closure. |
 | Iteration Assessment#F1 (Major, consumed-defect) | Iteration Assessment | Major | **Resolved** | The record now reconciles its figure sets in the section "Reconciliation of the recorded spend and invocation figures": the per-iteration rows (31,314,560 tokens / 39 invocations across I-1..I-3) named as per-iteration observations only, never additive, never a velocity; the closed-phase actual of record (21,539,828 tokens / 1.2 h / 60 min queue / 20 agent runs / 3 iterations) named **Authoritative** with "Where they differ, the phase actual of record governs"; the live Elaboration readings (E-1 59,110,372; E-2 56,800,968) recorded as per-iteration observations quoted nowhere as a forecast base. |
-| Review Record#F2 (Major, exit-criterion-unmet — the Gate B progression record) | Review Record | Major | **Re-recorded under its key** — it stays open | The gate the record failed is not passed: at this E-2 close the Gate B question has not been re-asked and not granted. This lens's verdict on the milestone criteria it owns remains No-Go (0 Critical; EC-30 not met — the three approved mechanism vehicles are unmerged, held by the composition-root blocker Issue #15; EC-31 partly met — the store half executed, the wire, script and export halves Blocked behind it; EC-33 met on the design half, its prove case TC-040 Blocked). The record closes when the Gate B question, re-asked fresh once the Review Coordinator finds this review satisfactory, is granted; it re-records if refused again. |
+| Review Record#F2 (Major, exit-criterion-unmet - the Gate B progression record) | Review Record | Major | **Re-recorded under its key** - it stays open | The gate the record failed is not passed: at this E-2 close the Gate B question has not been re-asked and not granted. This lens's verdict on the milestone criteria it owns remains No-Go (0 Critical; EC-30 not met - the three approved mechanism vehicles are unmerged, held by the composition-root blocker Issue #15; EC-31 partly met - the store half executed, the wire, script and export halves Blocked behind it; EC-33 met on the design half, its prove case TC-040 Blocked). The record closes when the Gate B question, re-asked fresh once the Review Coordinator finds this review satisfactory, is granted; it re-records if refused again. |
 
 Prior MR records on Risk List: none open before this review. Nothing disposed as Deferred or Rejected.
 
-**The LCA milestone's records in the open-project ledger this lens weighed** (read live this turn — `read_artifact_findings` with no artifact name, plus the per-artifact reads): 0 Critical; the Review Record#F2 gate-progression record (this lens, re-recorded above); Use-Case Model#F5 (Major, trace-gap — the 15 suspect audit-class Realizes edges await the System Analyst's registration, the Reviewer lens's record); Implementation Model#F6 (the Code Reviewer lens's Minor, non-blocking). The five prior Code Reviewer Majors IM#F1..#F5 read closed; the five approved change requests dispositions read in the Change Request ledger; PRs #12, #13, #10 APPROVED by the Code Reviewer lens and held by Issue #15's merge conflicts; PR #16 (the E-2-close vehicle) closed; the build of record at the head of `main` is run 50531663753 at commit 47818c55, success, carrying the web scaffold only.
+**The LCA milestone's records in the open-project ledger this lens weighed** (read live this turn - `read_artifact_findings` with no artifact name, plus the per-artifact reads): 0 Critical; the Review Record#F2 gate-progression record (this lens, re-recorded above); Use-Case Model#F5 (Major, trace-gap - the 15 suspect audit-class Realizes edges await the System Analyst's registration, the Reviewer lens's record); Implementation Model#F6 (the Code Reviewer lens's Minor, non-blocking). The five prior Code Reviewer Majors IM#F1..#F5 read closed; the five approved change request dispositions read in the Change Request ledger; PRs #12, #13, #10 APPROVED by the Code Reviewer lens and held by Issue #15's merge conflicts; PR #16 (the E-2-close vehicle) closed; the build of record at the head of `main` is run 50531663753 at commit 47818c55, success, carrying the web scaffold only.
 
-**Inspection of the three artifacts this Work Order names** — each against the inspection list its `get_inspection_checklist` returned, every point answered, the failing points citing the findings recorded before the inspections that name them:
+**Inspection of the three artifacts this Work Order names** - each against the inspection list its `get_inspection_checklist` returned, every point answered, the failing points citing the findings recorded before the inspections that name them:
 
 | Artifact | Points | Pass | Fail | NotApplicable | Failing point and its finding |
 |---|---|---|---|---|---|
-| Risk List | 10 | 9 | 1 | 0 | IARI-COPY — Risk List#F2 (Minor, contained-defect): the R008 row restates per-case outcomes the owner register supersedes. |
-| Iteration Plan | 12 | 12 | 0 | 0 | none — the E-2 forecast-base defect verified resolved. |
-| Work Order inspection universe: 3 of 3 | 29 | 28 | 1 | 0 | Iteration Assessment#F2 (Minor, contained-defect): three E-2 verdict cells quote the superseded suite count. |
+| Risk List | 10 | 9 | 1 | 0 | IARI-COPY - Risk List#F2 (Minor, contained-defect): the R008 row restates per-case outcomes the owner register supersedes (Risk List#F3 carries the same class in the classification narrative and the R013 guard paragraph). |
+| Iteration Plan | 12 | 12 | 0 | 0 | none - the E-2 forecast-base defect verified resolved. |
+| Iteration Assessment | 7 | 6 | 1 | 0 | IARI-COPY - Iteration Assessment#F2 (Minor, contained-defect): three E-2 verdict cells quote the superseded suite count. |
+| Totals | 29 | 27 | 2 | 0 | 3 Minor findings of this lens, each with its findingKey |
 
-**New findings of this lens this milestone** — three, each recorded before the inspections that cite them (each a Minor; none holds the milestone, none re-orders an owner beyond the artifact's own next turn):
+**New findings of this lens this milestone** - three, each recorded before the inspections that cite them (each a Minor; none holds the milestone, none re-orders an owner beyond the artifact's own next turn):
 
 | Key | Artifact | Severity | Criterion | Finding | Owner |
 |---|---|---|---|---|---|
-| Risk List#F2 | Risk List | Minor | contained-defect | The R008 row of the Risk Register restates per-case outcomes the owner surfaces supersede: "TC-005, TC-033 and TC-034 remain Blocked" against the live owner reads this milestone — Test Case artifact 55 designed cases TC-001..TC-055 with the store half executed (TC-033 Pass, TC-002 and TC-037 Partial). | Project Manager, its next PM turn |
+| Risk List#F2 | Risk List | Minor | contained-defect | The R008 row of the Risk Register restates per-case outcomes the owner surfaces supersede: "TC-005, TC-033 and TC-034 remain Blocked" against the live owner reads this milestone - Test Case artifact 55 designed cases TC-001..TC-055 with the store half executed (TC-033 Pass, TC-002 and TC-037 Partial). | Project Manager, its next PM turn |
 | Risk List#F3 | Risk List | Minor | contained-defect | The Risk Classification narrative restates the suite-level count the owner register supersedes ("All 46 Test Cases are Blocked") and the R013 row's guard paragraph repeats it; the R013 retirement itself is verified correct (its Design Model section citation is sound). | Project Manager, its next PM turn |
 | Iteration Assessment#F2 | Iteration Assessment | Minor | contained-defect | The EC-31, EC-40 and EC-42 evidence cells quote the superseded suite count; the verdicts themselves rest on live SCM and tracker observations and do not move (EC-31 partly met, EC-40 partly met, EC-42 not met). | Project Manager, its next PM turn |
 
-**The LCA exit criteria of this lens, verdict per criterion — the compliance matrix carries it:**
+**The LCA exit criteria of this lens, verdict per criterion - the compliance matrix carries it:**
 
 | Criterion | Verdict | Basis |
 |---|---|---|
 | EC-29, EC-32, EC-34, EC-37, EC-38 | Met | The SAD's 15/15, the Design Model's classes/schema/map (its 20 points, 18 Pass, 2 N/A on the realtime rule), the eleven use cases 1:1, the plan shape, the assessment before the review |
-| EC-33 | Met | R013's avoid stage landed in the classes — CLS-025, AuditEntry, INT-008 carry the three subject attributes per `ck_audit_subject`, verified in the Design Model and Risk List reads; TC-040, the prove case, stays Blocked — a defect in the tracker, not a reopening of the risk |
+| EC-33 | Met | R013's avoid stage landed in the classes - CLS-025, AuditEntry, INT-008 carry the three subject attributes per `ck_audit_subject`, verified in the Design Model and Risk List reads; TC-040, the prove case, stays Blocked - a defect in the tracker, not a reopening of the risk |
 | EC-39, EC-43, EC-44, EC-45, EC-46 | Met | The five rework Majors closed; every change request dispositioned with none deferred, none rejected without reason; the Construction plan credible on the sanctioned base; the register re-read with one verified retirement and one materialisation; the assessment recorded before the review |
-| EC-31 | Partly met | The store half executed (the migration applies and the constraints fire; TC-033 Pass, TC-002 and TC-037 Partial); the three named paths — the AC-005 retry, the LDAP wire, the CSV export — carry no Executed verdict, held by Issue #15 |
-| EC-36 | Partly met | Findings reworked to acceptance; no Architecture Baseline Gate verdict — no architecture build exists on the head for it to accept |
+| EC-31 | Partly met | The store half executed (the migration applies and the constraints fire; TC-033 Pass, TC-002 and TC-037 Partial); the three named paths - the AC-005 retry, the LDAP wire, the CSV export - carry no Executed verdict, held by Issue #15 |
+| EC-36 | Partly met | Findings reworked to acceptance; no Architecture Baseline Gate verdict - no architecture build exists on the head for it to accept |
 | EC-40 | Partly met | Issue #4 closed `cr:complete` on its verification row; Issues #5, #6, #7, #8 open, each held by Issue #15 |
-| EC-30, EC-41, EC-42 | Not met | The three approved mechanism branches held by the composition-root blocker Issue #15; the head of `main` carries the scaffold only; R014 materialised — no re-read after a merge that has not happened; the wire, script and export cases carry no Executed verdict |
+| EC-30, EC-41, EC-42 | Not met | The three approved mechanism branches held by the composition-root blocker Issue #15; the head of `main` carries the scaffold only; R014 materialised - no re-read after a merge that has not happened; the wire, script and export cases carry no Executed verdict |
 
-**Verdict: Not Accepted** — the three approved mechanism branches must merge over one composition root (Issue #15, the CCB-approved rebase the Implementer executes), the Architecture Build must establish the successful run at the then-head (R011's avoid stage), and executed results are required for the wire, script and export paths. The remedy is convergence in one more iteration of the phase, carrying EC-30, EC-31, EC-41, EC-42 with their wording intact — never a scope cut (CON-016). The Gate B ask is ordered once, after satisfactory moderation, with the then-open records inside its context.
+**Verdict: Not Accepted** - the three approved mechanism branches must merge over one composition root (Issue #15, the CCB-approved rebase the Implementer executes), the Architecture Build must establish the successful run at the then-head (R011's avoid stage), and executed results are required for the wire, script and export paths. The remedy is convergence in one more iteration of the phase, carrying EC-30, EC-31, EC-41, EC-42 with their wording intact - never a scope cut (CON-016). The Gate B ask is ordered once, after satisfactory moderation, with the then-open records inside its context.
 
 ```plantuml
 @startuml
@@ -550,7 +551,7 @@ package "Met - 11" {
   }
   class "EC-45 Register re-read on evidence" as E45 {
     verdict : Met
-    evidence : R013 retired on the section that removed its cause; R014 re-scored High on its materialisation - the quoted test-state staleness is Risk List#F1/#F2/#F3, the re-read act itself is done
+    evidence : R013 retired on the section that removed its cause; R014 re-scored High on its materialisation - the quoted test-state staleness is Risk List#F2/#F3, the re-read act itself is done
   }
   class "EC-46 Assessment recorded" as E46 {
     verdict : Met
@@ -591,12 +592,12 @@ package "Not met - 3" {
 package "Follows this review - 1" {
   class "EC-47 Review complete and Gate B asked once" as E47 {
     verdict : Follows
-    evidence : every lens inspects and answers the Review Coordinator's concerns; the Gate B ask runs once, after satisfactory moderation
+    evidence : every lens inspects its artifacts and answers the Review Coordinator's concerns; the Gate B ask runs once, after satisfactory moderation
   }
 }
 
 class "VERDICT - Not Accepted" as VERD {
-    open : 0 Critical, 3 Major records project-wide, 2 Minor of this lens
+    open : 0 Critical, 2 Major records open project-wide, 3 Minor of this lens
     unmet : EC-30, EC-41, EC-42
     recommendation : another iteration of the phase - convergence, never a scope cut (CON-016)
 }
@@ -630,7 +631,7 @@ end note
 @enduml
 ```
 
-**Project health, four dimensions at this gate** — a red dimension requires explicit attention, not a verdict that averages it away:
+**Project health, four dimensions at this gate** - a red dimension requires explicit attention, not a verdict that averages it away:
 
 ```plantuml
 @startuml
@@ -671,9 +672,18 @@ class "QUALITY" as QUAL {
   finding : this lens recorded only contained-defect Minors
 }
 
-R --> V
+class "VERDICT" as VERDICT {
+  disposition : Conditional with conditions
+  milestone : NOT sanctioned at this ask
+  gate : Gate B re-asked once, after satisfactory moderation
+}
 
-note bottom of V
+SCOPE --> VERDICT
+SCHED --> VERDICT
+COST --> VERDICT
+QUAL --> VERDICT
+
+note bottom of VERDICT
   A project red on one dimension is not a green project:
   the red schedule dimension requires explicit attention
   and the convergence remedy carries it. No dimension
@@ -683,7 +693,7 @@ end note
 @enduml
 ```
 
-**Risk retirement, this milestone read** — one retirement verified, one materialisation recorded, the state machine carries the pattern:
+**Risk retirement, this milestone read** - one retirement verified, one materialisation recorded, the state machine carries the pattern:
 
 ```plantuml
 @startuml
@@ -730,17 +740,17 @@ end note
 @enduml
 ```
 
-**Recommendation on advancing** (this lens's block order): **No-Go — Not Accepted at this ask.** Convergence, not scope: the CCB-approved rebase Issue #15 orders composes the three approved mechanism branches over one composition root; the Integrator's Architecture Build then establishes the successful run at the then-head of `main` (R011's avoid stage) and the wire, script and export paths execute their first cases (Issues #5, #7, #6 after the rebase clears). The plan's own E-2 convergence statement carries this; the next iteration is the same phase's next iteration, never a cut or deferral of declared scope (CON-016). The Gate B ask is this lens's once, after the Review Coordinator finds the review satisfactory — the stakeholder's confirmation and sanction each its own answer, with the open records inside the question's context.
+**Recommendation on advancing** (this lens's block order): **No-Go - Not Accepted at this ask.** Convergence, not scope: the CCB-approved rebase Issue #15 orders composes the three approved mechanism branches over one composition root; the Integrator's Architecture Build then establishes the successful run at the then-head of `main` (R011's avoid stage) and the wire, script and export paths execute their first cases (Issues #5, #7, #6 after the rebase clears). The plan's own E-2 convergence statement carries this; the next iteration is the same phase's next iteration, never a cut or deferral of declared scope (CON-016). The Gate B ask is this lens's once, after the Review Coordinator finds the review satisfactory - the stakeholder's confirmation and sanction each its own answer, with the open records inside the question's context.
 
 **Actions this review orders, by owner:**
 
 | Finding | Owner | Deadline | What closes it |
 |---|---|---|---|
-| Use-Case Model#F5 (Major, trace-gap) | System Analyst | its next turn — before the Gate B ask | Formal Trace Registration of the review of the amended audit classes against the 15 audit-class Realizes edges (the Inception precedent UCM#F2 and the E-1 precedent UCM#F4 are the same class, cleared the same way) |
+| Use-Case Model#F5 (Major, trace-gap) | System Analyst | its next turn - before the Gate B ask | Formal Trace Registration of the review of the amended audit classes against the 15 audit-class Realizes edges (the Inception precedent UCM#F2 and the E-1 precedent UCM#F4 are the same class, cleared the same way) |
 | Issue #15 rebase (the CR blocker) | Implementer | its next Implementation turn | Rebase the three approved branches onto the iteration/E2 head over one composition root; PR #10's branch reissued under a conforming name in the same rebase (Issue #20) |
 | R014 (High, materialised) / R011 (Moderate, avoid open) | Integrator | after the rebase | The merge in the register's order, then the Architecture Build's successful run at the then-head |
 | Risk List#F2, #F3; Iteration Assessment#F2 (Minors, this lens) | Project Manager | its next PM turn | Replace each restated suite/outcome quote with a citation to the owner register (the Test Evaluation Summary's Test Summary section, the Test Case artifact), the risk rows' own facts stated without the restated counts |
-| Review Record#F2 (this lens's Gate B record, re-recorded open) | this lens at the next ask | the re-asked Gate B question | Close only on the stakeholder's grant; re-records on a refusal — never an artifact correction |
+| Review Record#F2 (this lens's Gate B record, re-recorded open) | this lens at the next ask | the re-asked Gate B question | Close only on the stakeholder's grant; re-records on a refusal - never an artifact correction |
 
 No Critical exists project-wide and this lens raises no Critical-escalation ask. The sanction question is this lens's once, after the Review Coordinator finds the review satisfactory.
 
