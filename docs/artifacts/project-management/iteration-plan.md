@@ -523,21 +523,21 @@ stop
 @enduml
 ```
 ## Use Cases and Scenarios Addressed
-The scope of an iteration is a selected set of use cases, by identifier. Elaboration E-1 selects the three High-volatility use cases — the ones the architecture is baselined and proven against — and details the other eight. It drops none: eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011.
+The scope of an iteration is a selected set of use cases, by identifier. Elaboration E-2 selects the three High-volatility use cases it must PROVE by execution — UC-001, UC-007, UC-009 — and designs the other eight against the baseline. It drops none: eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011.
 
-| UC | Traces to | Volatility | Elaboration E-1 | Scenarios addressed this iteration |
+| UC | Traces to | Volatility | Elaboration E-2 | Scenarios the iteration carries |
 |---|---|---|---|---|
-| UC-001 | FR-001 | High | Architecture baseline — proven | Main flow; A1 completed pair today; A2 network down at press time (AC-005); A3 clock-out never made (CON-001, CON-002); A4 double submit. The clocking page's page-level script inside Razor Pages (R006), the idempotency key (R008) and the supersession chain (CON-002) are the mechanisms built in `src/` and tested |
-| UC-007 | FR-007 | High | Architecture baseline — proven | Main flow; A1 empty AD job title or extension (R001); A2 LDAP unreachable; A3 no category / category filter. The read-only LDAP read (CON-006) and the category join are the mechanism built and tested |
-| UC-009 | FR-009 | High | Architecture baseline — proven | Main flow; A1 clock-in without clock-out; A2 day with no clocking; A3 no worker category; A4 corrected or inserted clocking. The CSV export contract (FR-009, CON-009) is the mechanism built and tested |
-| UC-002 | FR-002 | Low | Detailed | — |
-| UC-003 | FR-003 | Low | Detailed | — |
-| UC-004 | FR-004 | Low | Detailed | — |
-| UC-005 | FR-005 | Low | Detailed | — |
-| UC-006 | FR-006 | Medium | Detailed | — |
-| UC-008 | FR-008 | Low | Detailed | — |
-| UC-010 | FR-010 | Medium | Detailed | — |
-| UC-011 | FR-011 | Medium | Detailed | — |
+| UC-001 | FR-001 | High | Architecture baseline — PROVED by execution | Main flow; A1 completed pair today; A2 network down at press time (AC-005); A3 clock-out never made (CON-001, CON-002); A4 double submit. The clocking page's page-level script (R006), the idempotency key (R008) and the supersession chain (CON-002) are exercised: TC-001, TC-003 executed after Issue #5 lands |
+| UC-007 | FR-007 | High | Architecture baseline — PROVED by execution | Main flow; A1 empty AD job title or extension (R001); A2 LDAP unreachable; A3 no category / category filter. The LDAP read is exercised over the wire against the stand-in directory: TC-014, TC-015, TC-019 after Issue #7 lands |
+| UC-009 | FR-009 | High | Architecture baseline — PROVED by execution | Main flow; A1 clock-in without clock-out; A2 day with no clocking; A3 no worker category; A4 corrected or inserted clocking. COMP-004 is built to the contract (Issue #6) and TC-020..TC-032 executed |
+| UC-002 | FR-002 | Low | Designed against the baseline | Main flow, alternatives A1..A4 |
+| UC-003 | FR-003 | Low | Designed against the baseline — the audited publish path, the R013 avoid stage | Main flow, alternatives A1..A4 |
+| UC-004 | FR-004 | Low | Designed against the baseline | Main flow, alternatives A1..A4 |
+| UC-005 | FR-005 | Low | Designed against the baseline | Main flow, alternatives A1..A3 |
+| UC-006 | FR-006 | Medium | Designed against the baseline — the featured-at-most-one invariant (CON-003) | Main flow, alternatives A1..A4 |
+| UC-008 | FR-008 | Low | Designed against the baseline — the audited category write, the unowned write path removed (Implementation Model#F5) | Main flow, alternatives A1..A4 |
+| UC-010 | FR-010 | Medium | Designed against the baseline | Main flow, alternatives A1..A4 |
+| UC-011 | FR-011 | Medium | Designed against the baseline — the audited correction path, the R013 avoid stage | Main flow, alternatives A1..A6 |
 
 **Use-case allocation across the roadmap.** Each iteration selects its use cases by identifier. No use case is dropped: declared scope is a ceiling and is never cut to fit a plan.
 
@@ -545,9 +545,9 @@ The scope of an iteration is a selected set of use cases, by identifier. Elabora
 |---|---|---|
 | Inception I-1 | UC-001..UC-011 baselined; UC-001, UC-007, UC-009 specified | The boundary, the actors, the mechanisms each UC includes, the risks scored against them |
 | Inception I-2, I-3 | UC-001, UC-007, UC-009 | The corrections the LCO review ordered — finding by finding, none on scope |
-| Elaboration E-1 | UC-001, UC-007, UC-009 | Architecture baseline, executable architecture and the architecture test execution; the other eight detailed |
-| Elaboration E-2 | UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011 | Design Model for the news, category and HR-oversight use cases; the executable architecture holds |
-| Construction C-1 | UC-001, UC-007, UC-009 | Implemented, integrated and tested end to end |
+| Elaboration E-1 (closed its design) | UC-001, UC-007, UC-009 | Architecture baseline, design model, physical schema; the executable architecture on three unmerged branches; no executed result |
+| Elaboration E-2 (CURRENT) | UC-001, UC-007, UC-009 | **The architecture proved by execution**: the five Majors reworked, the five CRs executed, the branches merged, the Architecture Build green at the then-head, the first executed results; the other eight designed against the baseline |
+| Construction C-1 | UC-001, UC-007, UC-009 | **Implemented, integrated and tested end to end** — the mechanisms become the declared behaviour |
 | Construction C-2 | UC-002, UC-003, UC-004, UC-005, UC-006 | News implemented, integrated and tested; the featured-at-most-one invariant (CON-003) verified |
 | Construction C-3 | UC-008, UC-010, UC-011 | Category assignment and HR oversight implemented; User Documentation written |
 | Transition T-1 | UC-001..UC-011 | Acceptance tests over the whole declared scope; Release Notes |
