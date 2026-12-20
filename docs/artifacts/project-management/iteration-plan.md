@@ -1,7 +1,7 @@
 ## Document Control
-- Phase: Inception
-- Status: Draft — Inception iteration 3
-- Milestone Target: Lifecycle Objectives (LCO)
+- Phase: Elaboration
+- Status: Draft — Elaboration iteration 1
+- Milestone Target: Lifecycle Architecture (LCA)
 ## Iteration Objectives
 **Inception, iteration 3 — the second correction iteration.** The stakeholder withheld the sanction to advance past the LCO a second time, with one Major finding open on the Use-Case Model (Use-Case Model#F2 — the suspect edge COMP-002 → UC-001) and six Minor findings open across five artifacts, and ordered the team to fix the current findings. This iteration closes every finding open on the Inception baseline and returns the corrected baseline to the LCO review; it adds no scope.
 
