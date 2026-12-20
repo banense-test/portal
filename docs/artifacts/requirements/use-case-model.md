@@ -1327,6 +1327,10 @@ endlegend
 - **A4 — the month is empty.** HR sees an empty overview; the CSV export of that month produces a header row and no data rows.
 - **A5 — a day was corrected or inserted by HR.** The row states `Corrected` = Y and shows the corrected times; the audit record holds who, when, previous value and reason (UC-011, SS-03, SS-12).
 
+**Rules this use case must not break**
+
+The view changes nothing: it is the surface from which HR runs the export (UC-009) and the correction (UC-011), each of which is its own use case. No correction is reachable from this screen without UC-011's audited path (CON-002).
+
 **Exception paths**
 
 | Path | Portal response | Left behind |
