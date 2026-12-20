@@ -1252,7 +1252,7 @@ Observations carried, not blocking: the clocking service binds the clocking reco
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
 | COMP-001 | UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-010, UC-011 | Realizes | — |
-| COMP-001 | NFR-001, NFR-006, NFR-008, NFR-009, CON-012, CON-019, R006 | Derives | — |
+| COMP-001 | NFR-001, NFR-006, NFR-008, NFR-009, CON-012, CON-019, R006, R014 | Derives | — |
 | COMP-001 | — | DependsOn | COMP-008 |
 | COMP-002 | UC-001 | Realizes | — |
 | COMP-002 | NFR-001, AC-005, CON-001, R008 | Derives | — |
@@ -1273,3 +1273,5 @@ Observations carried, not blocking: the clocking service binds the clocking reco
 | COMP-010 | CON-006, CON-017 | Derives | — |
 | COMP-011 | CON-013, CON-007, R009, NFR-002 | Derives | — |
 | COMP-012 | NFR-007 | Derives | — |
+
+R014 derives to COMP-001 because the composition root that retires it sits in `src/Portal.Web/Composition/` — the source area of COMP-001 (Implementation View, Composition root).
