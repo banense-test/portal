@@ -967,208 +967,36 @@ end note
 No finding is recorded and none is reconciled: the ledger carries no open finding of this lens on any of the 13 registered artifacts, so there is nothing to close, re-record, defer or reject. Zero BM sections in a non-business-process-led project is the classification's own consequence — never the defect the zero-BUC rule names, because that rule binds only a project recorded `business-process-led = true`.
 
 ### Management Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-[EXIT] S4 complete: records emitted=2, LCA verdict=No-Go.
+<!-- review: Elaboration I2, LCA milestone review - Management Reviewer lens -->
 
-[EXIT] S_SANCTION complete: the gate asked once this milestone — confirmation CONFIRMED, sanction REFUSED; `record_milestone_auto_iterate` returned `ok:true` with `requiresIteration: true` (not overridden).
+**Verdict on advancing past the Lifecycle Architecture milestone: Not Accepted (No-Go).**
 
-Verdict: **No-Go — the LCA gate is not sanctioned.**
+- The milestone cannot be sanctioned at this ask: EC-30 (executable architecture on the head of main), EC-41 (R014 after the merge) and EC-42 (an executed result per architecturally significant path) stand unmet, each behind the composition-root blocker Issue #15; EC-31, EC-36 and EC-40 stand partly met on the same hold. The three approved mechanism branches (PRs #12, #13, #10, each carrying the Code Reviewer lens's APPROVED) cannot compose because they rewrite one composition root — `src/Portal.Web/Program.cs` — and the head of `main` carries the web scaffold only (run 50531663753 at 47818c55).
+- **The conditions this verdict orders** (each verified next gate):
+  1. The CCB-approved rebase Issue #15 orders composes the three branches over one composition root (Implementer, `priority:critical`), the merge in the register's order — store contract, then LDAP read, then page script — and the Integrator's Architecture Build establishes the successful run at the then-head (R011's avoid stage, R014 retired on the evidence).
+  2. Executed results for the wire, script and export paths (Issues #7, #5, #6 after the rebase clears the hold) and for TC-040 — an Executed verdict stands where a Blocked verdict stood in for execution (EC-42).
+  3. The System Analyst's Formal Trace Registration clears the 15 suspect audit-class edges (Use-Case Model#F5) before the Gate B ask.
+  4. The Minors of this lens (Risk List#F2, #F3; Iteration Assessment#F2) close in the Project Manager's next turns - replace each restated suite/outcome quote with a citation to the owner register.
+- **The remedy is convergence in one more iteration of the phase** — never a scope cut (CON-016), never a deferral of declared scope, never an added agent role. The plan's own E-2 convergence statement carries this; the next iteration is the same phase's next iteration.
+- **Not this ask's question:** the Gate B ask is this lens's once, after the Review Coordinator finds the review satisfactory — the stakeholder's confirmation and sanction each its own answer, the open records inside the question's context. No Critical exists project-wide; the escalation invariant is not exercised.
 
-The three validated diagrams below carry the assessment: the LCA compliance matrix (ten exit criteria, verdict per criterion with evidence), the defect-load diagram (this lens's inspected set and the open defect records project-wide), and the project-health state machine.
+**The review's evidence base, stated so it is auditable:**
 
-```plantuml
-@startuml
-title LCA compliance matrix - ten exit criteria, verdicts and evidence (Management Reviewer lens, Elaboration E-1)
+| Evidence read live this milestone | What it decided |
+|---|---|
+| `read_artifact_findings` (whole-ledger read) | 0 Critical; this lens's three disposals; the open Major UCM#F5; the Code Reviewer's Minor IM#F6; every prior record of this lens verified against the corrected artifacts before closure |
+| Risk List (all sections) | 14 risks, band-verified scoring, the R013 retirement verified on its cited section, the two avoid stages named (stage, role, phase), the acceptances citing the STK-001 pre-grant; the stale test-state quotes in R008 and the classification narrative recorded as Risk List#F2/#F3 |
+| Iteration Plan (all sections) | Roadmap, E-2 work items, objectives, scope allocation, AC binding, evaluation criteria, unanchored diagrams; the forecast base clean (Iteration Plan#F2 resolved and verified) |
+| Iteration Assessment (all sections) | Objectives met/missed per iteration, one line per EC with evidence, variances with root cause and adjustment, the reconciliation section; the stale quotes in the EC-31/EC-40/EC-42 cells recorded as Iteration Assessment#F2 |
+| Review Record sections (lens blocks) | The Reviewer lens's 11-artifact inspection table, the Code Reviewer lens's 4-PR disposition, the RC's moderation; the five Code Reviewer Majors read closed |
+| Change Request ledger (Decisions and Status) | The CCB dispositions: #15/#17/#18/#19/#20 approved with executors; #4 closed `cr:complete`; #5/#6/#7/#8 open on recorded verification criteria; none deferred, none rejected; PR #16 closed; the three approved vehicles held by Issue #15 |
+| Trace chain read (R013 subtree) | The register's declared edges hang where its Traceability row names them; no NO TRACE and no SUSPECT on any risk end; the 15 suspect audit-class edges are the Use-Case Model's steward act (#F5), not the register's |
 
-skinparam classAttributeIconSize 0
-
-package "Met - 6" {
-  class "EC-29 architecture baselined on UC-001, UC-007, UC-009" as EC29 {
-    verdict : Met
-    evidence : SAD carries the baseline (12 components, 11 interfaces, 4+1 views); Design Model SEQ-001, SEQ-002, SEQ-003; trace returns NFR-006 -> COMP-001
-  }
-  class "EC-32 physical schema and navigation map" as EC32 {
-    verdict : Met
-    evidence : Design Model TBL-001..TBL-004 with indexes, triggers, privileges, baseline migration; navigation map verifies every state against its boundary class and guard
-  }
-  class "EC-34 requirements detailed" as EC34 {
-    verdict : Met
-    evidence : UC-002..UC-006, UC-008, UC-010, UC-011 detailed (flows, alternatives, diagrams); NFR thresholds fixed in SS; storyboards against CON-019; AC-001..AC-005 cited by identifier
-  }
-  class "EC-35 register re-read" as EC35 {
-    verdict : Met
-    evidence : Risk List re-read 13 risks, R014 raised; none retired - no artifact, test result or observation removes any cause; 14 risks verified in the trace tree
-  }
-  class "EC-37 plan shape" as EC37 {
-    verdict : Met
-    evidence : E-1 current and E-2 next; no work item carries a sizing unit; no scope cut; no agent role added; the one plan Major (F2) rides the forecast base
-  }
-  class "EC-38 assessment before review" as EC38 {
-    verdict : Met
-    evidence : Iteration Assessment written before this review reads it
-  }
-}
-
-package "Partly met - 1" {
-  class "EC-36 findings recorded + gate verdict" as EC36 {
-    verdict : Partly met
-    evidence : Code Reviewer findings recorded (IM#F1..IM#F5; three PRs REQUEST CHANGES); no Architecture Baseline Gate verdict - no build of the architecture exists on the head for it to accept
-  }
-}
-
-package "Not met - 3 (why this lens withholds the milestone)" {
-  class "EC-30 executable architecture on the head" as EC30 {
-    verdict : Not met
-    evidence : the three mechanisms sit on feature/E1-R006, feature/E1-R008, feature/E1-R001, all REQUEST CHANGES (IM#F1..IM#F5); the head of main carries the web scaffold only; R011's avoid stage did not execute
-  }
-  class "EC-31 first executed results" as EC31 {
-    verdict : Not met
-    evidence : 46 of 46 Test Cases Blocked; no executed result recorded against any build; Issues #4..#8 approved as CRs, none closed
-  }
-  class "EC-33 R013 avoided in the class" as EC33 {
-    verdict : Not met
-    evidence : the three subject columns land in TBL-004 under ck_audit_subject; CLS-025 AuditRecord, AuditEntry and INT-008 carry and require none
-  }
-}
-
-class "LCA exit question" as Q {
-  question : architecture baselined AND proven, Construction plan credible?
-  baselined : Yes - EC-29 and EC-34
-  proven : No - EC-30, EC-31, EC-33
-  lens verdict : No-Go
-}
-
-class "Declared AC layer AC-001..AC-005" as AC {
-  AC-001..AC-004 : bound to Construction and Transition
-  AC-005 : mechanism specified and designed (SS-08, INT-001, CLS-011); not executed at E-1; carries into E-2
-  verified this iteration : none - the iteration tests architectural mechanisms, not the product
-}
-
-class "Carries into Elaboration E-2, wording intact" as E2 {
-  criteria : EC-30, EC-31, EC-33
-  CRs : #4 and #8 priority critical (store half, CI services); #5, #6, #7 high (retry harness, CSV export, TCP stand-in)
-  avoids : R011 after merge in the order R008, R001, R006 (R014); R013 in the Design Model
-  findings reworked : IM#F1..IM#F5 before any build rests on the head
-}
-
-EC30 --> E2
-EC31 --> E2
-EC33 --> E2
-EC36 ..> Q
-EC30 ..> Q
-EC31 ..> Q
-EC33 ..> Q
-Q ..> AC
-
-note bottom of Q
-  Every verdict above agrees verdict-for-verdict with the Iteration
-  Assessment's own EC table (EC-29..EC-38) - the assessment and this
-  lens read the same criteria from the same evidence.
-end note
-@enduml
-```
-
-```plantuml
-@startuml
-title LCA milestone review - Management Reviewer lens defect distribution: findings by severity x artifact (Elaboration E1)
-
-skinparam classAttributeIconSize 0
-
-class "Iteration Plan\n12 points: 11 Pass, 1 Fail" as ITP {
-  finding : F2 (Major, consumed-defect)
-  defect : the E-2 forecast base is a per-iteration figure of the open iteration
-  owner : Project Manager, at E-2 planning
-  prior : F1 (this lens, LCO) Resolved; the Reviewer lens mirrors F2 - one defect, two lens records
-}
-
-class "Iteration Assessment\n7 points: 6 Pass, 1 Fail" as ITA {
-  finding : F1 (Major, consumed-defect)
-  defect : three Inception metric tables sum to 31,314,560 tokens / 39 invocations\nwhile the record asserts 21,539,828 / 20 as the base
-  owner : Project Manager, next turn
-}
-
-class "Risk List - 10/10 Pass, 0 findings" as RSK {
-  fourteen risks hang in the trace tree with their declared edges
-  magnitudes verified band-for-band
-  both avoids name stage, role and phase (E-2)
-  High and Significant accepts cite the STK-001 pre-grant
-  none retired - the honest record of variances E, F, G
-}
-
-class "Open defect records at close - all lenses" as OPEN {
-  Critical : 0
-  Major : 9 records / 8 distinct defects -\nIM#F1..IM#F5 (Code Reviewer lens);\nUse-Case Model#F4 (Reviewer lens);\nIteration Plan#F2 (Reviewer lens + this lens);\nIteration Assessment#F1 (this lens)
-  Minor : 1 (Design Model#F1, Reviewer lens)
-  rule : a Major is reworked before any role consumes\nthe artifact again; the milestone is not sanctioned while it is open
-}
-
-ITP --> OPEN
-ITA --> OPEN
-RSK --> OPEN
-
-note bottom of OPEN
-  This lens's inspected set: 3 of 3 work-order artifacts, 29 points,
-  27 Pass / 2 Fail, every Fail naming its findingKey.
-  The five Implementation-Model Majors and the suspect COMP-003
-  edges belong to the Code Reviewer and Reviewer lenses -
-  verified by this lens, not re-recorded.
-end note
-@enduml
-```
-
-```plantuml
-@startuml
-title Project health state machine at the LCA gate (Management Reviewer lens, Elaboration E1)
-
-[*] --> AtRisk
-
-state "At Risk - the LCA gate at this close" as AtRisk {
-  AtRisk : scope - healthy (11/11 UCs addressed, none cut)
-  AtRisk : plan shape - sound (11/12 and 6/7 checklist points)
-  AtRisk : quality carries the load - no executed evidence (variance E);\nthe executable architecture not on the head (variance F);\nR013's avoid stage unlanded (variance G)
-}
-
-state "Healthy - reached at the next gate, not this one" as Healthy {
-  Healthy : EC-30, EC-31, EC-33 closed by executed evidence;
-  Healthy : the five Implementation-Model Majors reworked and re-reviewed;
-  Healthy : the two Majors of this lens corrected by the Project Manager
-}
-
-state "Stop - Gate B withheld or not reached; the phase iterates" as Stop {
-  Stop : remedy is another phase iteration, never a scope cut - CON-016
-}
-
-AtRisk --> Healthy : the three unmet criteria close with executed evidence\nand the open Majors are reworked - then Gate B is asked once
-AtRisk --> Stop : the unmet criteria remain at the gate
-Stop --> AtRisk : the next E-iteration re-runs EC-30, EC-31, EC-33\n- wording intact, never waived
-
-note right of AtRisk
-  Four dimensions at this close:
-  Scope - green. Schedule - shape sound, two Majors on the spend ledger.
-  Cost - no cap (CON-016); R007 recorded High - a number, not a blocker.
-  Quality - red: no executed evidence (46/46 Blocked);
-  no architecture build on the head; R013 unlanded.
-  The red dimension is the one that holds the verdict.
-end note
-@enduml
-```
-
-**What the diagrams carry and the verdict rests on** — the architecture is baselined (EC-29, EC-32, EC-34, EC-35, EC-37, EC-38 all Met; EC-36 Partly met) and not proven (EC-30, EC-31, EC-33 Not met). No Critical is open by this lens and none project-wide. Eleven Major finding-records stand open project-wide at this close — ten consolidated by this milestone's ledger over nine distinct defects (the enumeration with owners and deadlines is in Resolutions and Actions), plus the gate record Review Record#F2 this sanction raised; a Major holds the milestone while it is open, and the three unmet criteria carry into Elaboration E-2 with their wording intact — never waived, never reworded. Every verdict above agrees verdict-for-verdict with the Iteration Assessment's own EC table — this lens and the assessment read the same criteria from the same evidence.
-
-**Gate B — asked once, at the close of the satisfactory review.** The Review Coordinator's moderation closed the review satisfactory (round 2 of at most 3, no concern standing) and no Critical finding is open anywhere in the ledger, so nothing held the phase without asking anyone. The sanction questionnaire went out once, carrying this lens's No-Go verdict and all ten open Major records over nine distinct defects inside the question's context verbatim; no item carried a recommendation and none was pre-filled. The stakeholder answered, and the answers are recorded here as received:
-
-Stakeholder confirmation: CONFIRMED
-
-Stakeholder sanction: REFUSED
-
-Stakeholder acceptance: Q1 — confirm what this LCA milestone reviews (the scope and objectives confirmed at the LCO gates standing without reopening; EC-29/EC-32/EC-34/EC-35/EC-37/EC-38 met, EC-36 partly met, EC-30/EC-31/EC-33 unmet and carried into Elaboration E-2 with their wording intact): **Yes**. Q2 — sanction advancing past the Lifecycle Architecture milestone, knowing the No-Go verdict and the defect load (0 Critical, 10 Major records over 9 distinct defects, 2 Minor): **No**. Q3 — anything the team must know (a decision, a correction, a priority): **no answer given.**
-
-The record: the refusal is Review Record#F2 (Major, criterion `exit-criterion-unmet`, this lens's record in the ledger), recorded before the verdict was materialized — the gate progression failed at the sanction while everything the milestone reviews stands confirmed. No condition, limit or prohibition was stated with the answers, and none is carried beyond them; nothing the team must do is inferred past the two answers and the criteria already assessed.
-
-The consequence, as the process records it: `record_milestone_auto_iterate` returned `ok:true, requiresIteration: true`, not overridden — **the LCA milestone is not sanctioned and Elaboration iterates into E-2.** The carry into E-2 is the assessment above, unchanged: the three unmet exit criteria EC-30, EC-31 and EC-33 re-run with executed evidence; the ten consolidated Major records reworked in their owners' turns (Implementation Model#F1..#F5 by the Implementer with the Code Reviewer's re-review, Use-Case Model#F4 by the System Analyst's trace registration, Iteration Plan#F2 and Iteration Assessment#F1 by the Project Manager, Test Evaluation Summary#F6 by the Test Manager) before anything consumes them anew; the five approved change requests (Issues #4..#8) close with their assigned executors; the two avoid stages run where the plan places them (R011 in the Integrator's Architecture Build after the branch merges, R013 in theDesigner's Design Model stage). The remedy is another iteration of the phase, never a cut or deferral of declared scope (CON-016). The gate re-opens at the close of E-2: this lens — after reconciling its own open records, this gate record included — asks Gate B once more, fresh, with the then-defect load inside the question; until then no sanction question is asked. An open Critical would hold the phase without asking anyone — none exists at this close.
+**The one Major this lens re-recorded:** Review Record#F2 — the Gate B progression record stays open; it closes on the stakeholder's grant at the re-asked Gate B question, never on an artifact correction.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I1 -->
