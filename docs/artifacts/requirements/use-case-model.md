@@ -1618,17 +1618,19 @@ Every use case includes SS-01 corporate SSO (NFR-004); the mechanism dependencie
 
 Screen inventory, navigation topology and Salt wireframes for the eleven use cases. The visual layer is fixed by `docs/inputs/employee-portal-design.html` — CON-019 — and every wireframe below follows the layout, components, states, palette and tokens that file declares: topbar with the user chip, sidebar navigation, cards, the clocking status chip, the featured banner, category chips, the person cards and the 40px control geometry.
 
+Two refusal states are inline states of the page that raised them and enter no separate screen: the directory unreachable at export time (UC-009 A7) and a month that is not a calendar month (UC-009 A8, UC-010 A6). Both render on the page that raised the request with the page still standing, nothing read and no partial file produced.
+
 #### Screen inventory
 
 | Screen | Serves | Actor | Design reference section |
 |---|---|---|---|
 | Sign-in — Keycloak OIDC | every use case (SS-01) | Employee, HR Administrator | not in the reference — the portal's own screens begin after the OIDC redirect |
-| Clocking view (Home) | UC-001, the featured banner of UC-002, the HR export entry of UC-009 | Employee; HR Administrator sees the same view plus the Export CSV button | Home · Today's clocking · My clocking history |
+| Clocking view (Home) | UC-001, the featured banner of UC-002, the HR export entry of UC-009, the malformed-month refusal of UC-009 A8 | Employee; HR Administrator sees the same view plus the Export CSV button | Home · Today's clocking · My clocking history |
 | News view | UC-002 | Employee, HR Administrator | News and announcements |
 | Directory view | UC-007, and the category control of UC-008 | Employee; HR Administrator sees the same view plus the category control | Employee directory |
 | News view — HR | UC-004, UC-005, UC-006 | HR Administrator | HR Administrator actions |
 | News form — HR | UC-003, UC-004, UC-006 | HR Administrator | HR Administrator actions |
-| Clocking report — HR | UC-010, UC-009 | HR Administrator | HR Administrator actions |
+| Clocking report — HR | UC-010, UC-009, and the inline refusals of UC-009 A7 / A8 and UC-010 A6 | HR Administrator | HR Administrator actions |
 | Correction form — HR | UC-011 | HR Administrator | HR Administrator actions |
 | No connection — News | UC-002 A3 | Employee, HR Administrator | none — the reference carries no failure state |
 | No connection — Directory | UC-007 A2 | Employee, HR Administrator | none — the reference carries no failure state |
@@ -1672,6 +1674,7 @@ Home --> Home : press confirmed — the button flips to the new status (NFR-001 
 Home --> Home : completed pair today — no second pair can exist (CON-001)
 Home --> Home : Export CSV — HR AD group — the month's file is produced (UC-009)
 Home --> Home : Export CSV refused — directory unreachable, no file produced (UC-009 A7)
+Home --> Home : Export CSV refused — the month is not a calendar month, inline, nothing read (UC-009 A8)
 Home --> Out : sign out
 Home --> Expired : session lost (SS-01)
 
@@ -1719,6 +1722,7 @@ Report --> Corr : Correct or insert a clocking (HR AD group)
 Report --> Report : choose another calendar month
 Report --> Report : Export CSV — HR AD group — the month's file is produced (UC-009)
 Report --> Report : Export CSV refused — directory unreachable, no file produced (UC-009 A7)
+Report --> Report : chosen month is not a calendar month — refused inline, nothing read, no file (UC-009 A8, UC-010 A6)
 Report --> News : open News (sidebar)
 Report --> Dir : open Directory (sidebar)
 Report --> NewsAdmin : open Publish news (sidebar)
@@ -1762,9 +1766,11 @@ note bottom of Dir
   only (UC-008, NFR-005). The sidebar entry "Worker categories" opens this view.
 end note
 note bottom of Report
-  Export CSV produces the month's file and enters no screen: the refusal of
-  UC-009 A7 (directory unreachable) is an inline state of the screen that
-  raised it — the page stays rendered and no partial file is produced.
+  Export CSV produces the month's file and enters no screen. Both refusals —
+  the directory unreachable (UC-009 A7) and the month not a calendar month
+  (UC-009 A8, UC-010 A6) — are inline states of the screen that raised the
+  request: the page stays rendered, nothing is read, no partial file is
+  produced, never an unhandled error.
 end note
 note bottom of OffDir
   The clocking view has no no-connection state: a clocking press while the
@@ -1775,7 +1781,7 @@ end note
 @enduml
 ```
 
-**What the topology establishes.** Fourteen screens. Every one is reachable from Sign-in; the only terminal states are Signed out and the sign-in refusal loop; every non-terminal screen carries the sidebar exits — Home, News, Directory, and for the HR AD group Publish news and Clocking report — back to a peer screen; every transition carries the use-case step and the constraint that guards it. The export action appears on two screens (the clocking view's history card and the report page), both as a self-transition that enters no new screen. There is no screen for a news archive (CON-004), none for an audit view (NFR-003), none for role or category administration (CON-005, CON-021, NFR-005), and none for a self-service clocking correction (CON-002) — the declared exclusions hold structurally, not by convention.
+**What the topology establishes.** Fourteen screens. Every one is reachable from Sign-in; the only terminal states are Signed out and the sign-in refusal loop; every non-terminal screen carries the sidebar exits — Home, News, Directory, and for the HR AD group Publish news and Clocking report — back to a peer screen; every transition carries the use-case step and the constraint that guards it. The export action appears on two screens (the clocking view's history card and the report page), both as a self-transition that enters no new screen, and so do its two inline refusals — the directory unreachable (UC-009 A7) and a month that is not a calendar month (UC-009 A8, UC-010 A6) — which leave the page standing, read nothing and produce no file. There is no screen for a news archive (CON-004), none for an audit view (NFR-003), none for role or category administration (CON-005, CON-021, NFR-005), and none for a self-service clocking correction (CON-002) — the declared exclusions hold structurally, not by convention.
 
 #### Wireframes — employee surfaces
 
@@ -2181,6 +2187,35 @@ end note
 ```plantuml
 @startsalt
 {
+  { CC Employee Portal · Cuba Corp | HR Administrator · HR AD group | Sign out }
+  ==
+  {
+    * Home
+    * Clock In/Out
+    * News
+    * Directory
+    .
+    -- HR Administrator --
+    * Publish news
+    * Clocking report
+    * Worker categories
+  } | {
+    { <b>Clocking report</b> | Month [June 2026] | [Export CSV] }
+    .
+    <b>This month cannot be read</b>
+    .
+    Choose a month from January to December with a four-digit year.
+    Nothing was read and no file was produced.
+  }
+}
+@endsalt
+```
+
+The last wireframe is the inline refusal of UC-009 A8 and UC-010 A6 — the same pattern as UC-009 A7 (directory unreachable): it is an inline state of the page that raised the request, not a screen of its own. The Clocking view's export control raises the same refusal in the same way.
+
+```plantuml
+@startsalt
+{
   <b>Correct or insert clocking</b>
   .
   Employee  Ana Gómez (a.gomez)
@@ -2241,7 +2276,7 @@ end note
 @endsalt
 ```
 
-#### Storyboard walks — the screen path of the E-2 use cases
+#### Storyboard walks
 
 Two walks draw the screen path across screens, naming the boundary class of the Design Model on each step: the HR oversight walk (UC-010 → UC-011 → UC-009) and the news lifecycle (UC-003 → UC-002 → UC-004 → UC-005).
 
@@ -2251,10 +2286,18 @@ title Storyboard walk — HR oversight: spot the incomplete day, correct it, exp
 
 |HR Administrator|
 start
-:Sidebar "Clocking report";
-|Portal|
-:CLS-007 Clocking report — the chosen month;
-:One row per employee per calendar day with a clocking;
+:Sidebar "Clocking report" — CLS-007 Clocking report;
+
+if (Is the chosen month a calendar month?) then (no — UC-010 A6, UC-009 A8)
+  |Portal|
+  :Inline refusal on this same screen — the page stays
+rendered, nothing is read, no file is produced;
+  stop
+else (yes)
+  |Portal|
+  :CLS-007 Clocking report — the chosen month;
+  :One row per employee per calendar day with a clocking;
+endif
 
 |HR Administrator|
 :Sees a row: Tue Jun 23 · 08:02 · — · Incomplete · Corrected N;
@@ -2295,6 +2338,8 @@ legend right
   FR-011 one pair per day, original never overwritten, reason mandatory
   FR-009 ClockOut and HoursWorked empty where no clock-out exists — never a zero
   UC-009 A7 directory unreachable — the export is refused inline, no partial file
+  UC-009 A8 and UC-010 A6 — a month that is not a calendar month is refused inline
+  on the screen that raised the request, never as an unhandled error
 endlegend
 @enduml
 ```
