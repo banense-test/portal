@@ -825,21 +825,23 @@ title LCA milestone review - Reviewer lens disposition, Elaboration E1
 * Review Record\nDispositions
 ** The architecture gate holds on design
 *** Software Architecture Document\nApproved - 15/15 points
-*** Design Model\nApproved with one Minor fix - 19/20
+*** Design Model
 *** Use-Case Model\nApproved with one Major fix - trace registration
-*** Supplementary Specification\nApproved - 9/9
+*** Supplementary Specification
 *** Vision\nApproved - 11/11
 ** Planning and control honest
 *** Risk List\nApproved - 10/10, live-trace verified
 *** Iteration Plan\nApproved with one Major fix - forecast source
-*** Test Evaluation Summary\nApproved - 8/8, prior defects closed
-*** Development Case\nApproved - 12/12
-*** Test Case\nApproved - 46 honest Blocked verdicts
+*** Test Evaluation Summary\nApproved with rework - 6/8 after the concern round\n(TES#F5 Minor contained, TES#F6 Major consumed-defect)
+*** Development Case
+*** Test Case\nApproved -  46 honest Blocked verdicts
+*** 11 artifacts inspected by this lens
 *** Change Request\nApproved - live registry match
 ** LCA milestone not sanctioned
 *** Three exit criteria unmet\nEC-30 unmerged mechanisms
-*** EC-31 no executed result\nEC-33 R013 avoid stage not landed
-*** Two Major findings of this lens open\nplus five Code Reviewer Majors
+*** Open Major records of this lens: 3\nUCM#F4, ITP#F2, TES#F6
+*** Five Code Reviewer records open\nIM#F1..IM#F8
+*** Five Code Reviewer records open
 *** No Critical finding exists\nRemedy is Elaboration E2, never a scope cut
 @endmindmap
 ```
