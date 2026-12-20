@@ -193,7 +193,7 @@ Scope of this review (per PR): the SAD Implementation View modules each PR touch
 ### Reviewer lens
 <!-- review: Elaboration I1 -->
 
-Technical-lens LCA milestone review of the four phases' artifacts as they stand at the close of Elaboration iteration 1. Review type: exit-criteria verification for the LCA architecture gate, plus the per-artifact inspections the Work Order names. Date of work order: 2026-12-20. Entry criteria verified before inspection: all 11 inspected artifacts registered and readable (list_artifacts); the trace tree loaded (get_trace_chain, rootLevel Business); the issue tracker and build state read live before any verdict that states a repository fact.
+Technical-lens LCA milestone review of the artifacts as they stand at the close of Elaboration iteration 1. Review type: exit-criteria verification for the LCA architecture gate, plus the per-artifact inspections the Work Order names. Date of work order: 2026-12-20. Entry criteria verified before inspection: all 11 inspected artifacts registered and readable (list_artifacts); the trace tree loaded (get_trace_chain, rootLevel Business); the issue tracker and build state read live before any verdict that states a repository fact.
 
 [PLAN] artifacts still without inspection: Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Design Model, Test Case, Change Request. TOTAL: 11 (order: SAD first, then Design Model, then Use-Case Model, then the rest).
 
@@ -207,7 +207,7 @@ Technical-lens LCA milestone review of the four phases' artifacts as they stand 
 | Key | Artifact | Severity | What was fixed, verified in the current artifact |
 |---|---|---|---|
 | Iteration Plan#F1 | Iteration Plan | Minor | The plan states no build observation of its own any more: work items 14–15 cite the Risk List's R011 row by id; neither run id nor commit sha appears anywhere in it. |
-| Software Architecture Document#F5 | Software Architecture Document | Info | TheCOMP-001 Derives row registered the NFR-006 edge at the baseline as ordered; the trace tree returns NFR-006 → COMP-001 [Derives] and the Quality table carries the browser row. |
+| Software Architecture Document#F5 | Software Architecture Document | Info | The COMP-001 Derives row registered the NFR-006 edge at the baseline as ordered; the trace tree returns NFR-006 → COMP-001 [Derives] and the Quality table carries the browser row. |
 | Test Evaluation Summary#F3 | Test Evaluation Summary | Minor | Test Scope scopes "the twelve cross-cutting mechanisms SS-01..SS-12"; M1 and Conclusions carry the same enumeration. |
 | Test Evaluation Summary#F4 | Test Evaluation Summary | Minor | The head-of-main row cites the Risk List's R011 row instead of restating a run id; the declared build of record row remains and is current. |
 
