@@ -158,17 +158,17 @@ end note
 ## Usability
 Each declared usability requirement with its quantified threshold and how it is checked.
 
-| ID | Requirement | Threshold | Verification |
-|---|---|---|---|
-| US-01 | **NFR-009** — UI language | English throughout; the two actors are addressed on screen as Employee and HR Administrator | every screen label read against the two addresses named in NFR-009 |
-| US-02 | **NFR-008** — contrast | at least AA contrast | contrast ratio measured on every foreground/background pair in the implemented UI |
-| US-03 | **NFR-008** — visible focus | a visible focus indicator on every focusable element | keyboard traversal of every screen; the focused element is always visible |
-| US-04 | **NFR-008** — target size | interaction targets of at least 40px | every clickable control measured in the rendered UI |
-| US-05 | **NFR-008** — keyboard operability | every user-facing flow completable by keyboard alone, including the clocking confirmation and the no-connection message | a keyboard-only pass of every flow |
-| US-06 | **AC-003** — directory lookup | a colleague's phone or email found in under 10 seconds | timed from the directory page to the colleague's entry on screen; one search field over name, department or office, results showing the six AD fields plus category |
-| US-07 | **AC-004** — clocking with no training | 80% of the 200 employees complete at least one clocking with no prior training | measured on the live portal with the declared population — not on CI evidence (R010) |
+| Declared source | Threshold | Verification |
+|---|---|---|
+| **NFR-009** — UI language | English throughout; the two actors are addressed on screen as Employee and HR Administrator | every screen label read against the two addresses NFR-009 names |
+| **NFR-008** — contrast | at least AA contrast | contrast ratio measured on every foreground/background pair in the implemented UI |
+| **NFR-008** — visible focus | a visible focus indicator on every focusable element | keyboard traversal of every screen; the focused element is always visible |
+| **NFR-008** — target size | interaction targets of at least 40px | every clickable control measured in the rendered UI |
+| **NFR-008** — keyboard operability | every user-facing flow completable by keyboard alone, including the clocking confirmation and the no-connection message | a keyboard-only pass of every flow |
+| **AC-003** — directory lookup | a colleague's phone or email found in under 10 seconds | timed from the directory page to the colleague's entry on screen; one search field over name, department or office, results showing the six AD fields plus category |
+| **AC-004** — clocking with no training | 80% of the 200 employees complete at least one clocking with no prior training | measured on the live portal with the declared population — not on CI evidence (R010) |
 
-**The visual layer is fixed, not a matter of taste.** CON-019 makes `docs/inputs/employee-portal-design.html` mandatory and authoritative for the UI visual layer, not only for its structure; the portal implements it, and US-02..US-04 are checked against the design-system header it declares. A deviation from that reference is a defect against CON-019, not a design choice.
+**The visual layer is fixed, not a matter of taste.** CON-019 makes `docs/inputs/employee-portal-design.html` mandatory and authoritative for the UI visual layer, not only for its structure; the portal implements it, and the NFR-008 thresholds are checked against the design-system header it declares. A deviation from that reference is a defect against CON-019, not a design choice.
 
 **One page-level script, on one page (CON-012).** The clocking page carries the page-level script for the retry criterion (SS-08); every other page is Razor Pages with no client-side framework and no client-side router.
 
@@ -180,29 +180,29 @@ Each declared usability requirement with its quantified threshold and how it is 
 @startuml
 title Portal — usability thresholds and how each one is measured
 
-rectangle "US-06 / AC-003" as AC3 {
+rectangle "AC-003" as AC3 {
   rectangle "Find a colleague's phone or email" as A1
   rectangle "under 10 seconds" as A2
 }
-rectangle "US-07 / AC-004" as AC4 {
+rectangle "AC-004" as AC4 {
   rectangle "80% of 200 employees complete\nat least one clocking" as B1
   rectangle "with no prior training" as B2
 }
-rectangle "US-02..US-05 / NFR-008 accessibility" as ACC {
+rectangle "NFR-008 accessibility" as ACC {
   rectangle "at least AA contrast" as C1
   rectangle "visible focus" as C2
   rectangle "interaction targets at least 40px" as C3
   rectangle "full keyboard-only operability" as C4
 }
-rectangle "US-01 / NFR-009 language" as LANG {
+rectangle "NFR-009 language" as LANG {
   rectangle "UI language: English" as L1
   rectangle "actors addressed: Employee,\nHR Administrator" as L2
 }
 rectangle "Measure" as M {
-  rectangle "US-06: timed from the directory\npage to the colleague's entry on screen" as M1
-  rectangle "US-07: adoption measured on the\nlive portal, not on CI evidence" as M2
-  rectangle "US-02..US-05: contrast ratio, focus\nindicator, target size, keyboard-only pass" as M3
-  rectangle "US-01: every screen label" as M4
+  rectangle "AC-003: timed from the directory\npage to the colleague's entry on screen" as M1
+  rectangle "AC-004: measured on the live portal\nwith the 200 employees, not on CI evidence" as M2
+  rectangle "NFR-008: contrast ratio, focus indicator,\ntarget size, keyboard-only pass" as M3
+  rectangle "NFR-009: every screen label" as M4
 }
 
 A1 --> A2
