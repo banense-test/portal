@@ -1236,6 +1236,34 @@ end note
 
 **Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. The OPTIONAL artifacts whose triggers did not fire stay omitted. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands. The declared scope, the eleven use cases and the five acceptance criteria are unchanged: no use case was cut, deferred or added.
 
+### Elaboration iteration 2 — external changes
+
+**Nine change requests were dispositioned by the CCB this iteration and one was closed.** Every open change request is an N+1 adjustment for its Owner role; the ledger is the Change Request artifact and the live state machine is the SCM issue tracker.
+
+| Issue | Owner role | Priority | Change required | N+1 adjustment it forces |
+|---|---|---|---|---|
+| #15 | Implementer | critical | Rebase the three head branches (PRs #10, #12, #13) onto the iteration/E2 head so they compose over one composition root: `Program.cs` registering the identity, directory, clocking and export modules, `appsettings.json` keeping Identity, Ldap and Store together; PR #10's branch reissued under a conforming name in the same rebase (Issue #20) | **The first work item of the next iteration's Implementation line.** Nothing else executes until it lands: it holds UC-001, UC-007 and UC-009 |
+| #18 | Tester | critical | Replace the silent `return` when the test store is absent with an explicit failure | The store evidence the LCA gate reads is sound only if a run without the store fails |
+| #17 | Tester | high | Assertions that make `ux_clocking_supersedes`, `ux_news_item_featured`, `trg_news_item_featured_clear` and `ck_audit_subject` fire on the live PostgreSQL 18 | The store invariants of CON-003 and SS-12 are unproven until these fire |
+| #19 | Tester | high | Assertions that fire `trg_clocking_record_guard` in its three branches, the CHECKs, the two foreign keys and the audit privilege half | CON-001's day rule is unproven at the store until these fire |
+| #20 | Implementer | low | Reissue `feature/E2-uc009-clocking-report-export` under a name conforming to a published pattern at the Issue #15 rebase — never renamed in place | Non-blocking; rides the same rebase |
+| #5 | Tester | high | Executed evidence for the AC-005 retry path — a harness that runs `clocking-retry.js` for TC-001 and TC-003. Vehicle PR #13 (Issue #15) | Still open — EC-31 cannot close without it |
+| #6 | Implementer | high | Build COMP-004 Clocking Report Export to its baselined contract (FR-009, SS-07) and produce TC-020..TC-032. Vehicle PR #10 (Issue #15) | Still open — the UC-009 mechanism exists on no ref the head carries |
+| #7 | Tester | high | Stand-in directory the gateway binds to over TCP (CON-017) and TC-014, TC-015, TC-019 over the wire. Vehicle PR #12 (Issue #15) | Still open — the R001 mechanism is still never exercised |
+| #8 | Integrator | critical | The directory half of the CI verification: a stand-in directory the gateway binds to over TCP on the build | Still open — the store half landed, the directory half did not |
+
+**#4 is closed `cr:complete`** — the migration applies on a fresh PostgreSQL 18 in one transaction and two unique indexes fire (PR #11 merged into iteration/E2). **#5, #6, #7 and #8 are left open on their verification criterion**, not deferred and not rejected: each names the merged PR that would close it and none exists.
+
+**Two self-audit process defects were raised.** Issues #9 (Reviewer, Elaboration iteration 1) and #14 (Code Reviewer, Elaboration iteration 2) are process-defect records; the Change Control Manager triaged them as not change requests and minted no CR from them.
+
+**What moved outside the baseline, and it is not a scope change.** Two facts of observable state, each registered as a risk rather than as a change request: R014 materialised as Issue #15 — the three mechanism branches refused on one composition root — and the head of `main` therefore still carries the web scaffold only (R011's avoid stage outstanding). Neither changes a declared requirement or constraint.
+
+**No stakeholder answer changed the baseline during the iteration.** Twenty-three human interactions were recorded as taken; the measured waiting time for them is 0:00:00 of queue time. The one pending stakeholder act is the LCA confirmation gate, which follows this assessment.
+
+**No finding changed the declared scope.** Every finding open at this close is a correction inside the baseline — six Major and three Minor records listed in Rework Required below. None names a scope change.
+
+**Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` were re-recorded this iteration; the Business Process Analyst and the Capsule Designer took no turn. All six OPTIONAL triggers were re-read through the oracle and reported not fired; none of the six optional artifacts is produced. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands. The declared scope, the eleven use cases and the five acceptance criteria are unchanged: no use case was cut, deferred or added, and no agent role was added.
+
 ## Rework Required
 **The findings open at the E-1 close.** Ten finding records stood open in the findings ledger as the E-1 assessment was written; the LCA milestone review that followed re-inspected every one. No Critical was open. Five were Major and held the milestone; one was Info.
 
