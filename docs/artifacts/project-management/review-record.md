@@ -924,61 +924,93 @@ No finding is recorded and none is reconciled: the ledger carries no open findin
 **The one Major this lens re-recorded:** Review Record#F2 — the Gate B progression record stays open; it closes on the stakeholder's grant at the re-asked Gate B question, never on an artifact correction.
 
 ### Review Coordinator lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-**Disposition: the moderation round 2 CLOSES the review SATISFACTORY — it is now ripe for the Gate B sanction ask the Management Reviewer owns.**
+#### Lens dispositions
 
-The verified basis, carried from the blocks above:
+| Lens | Disposition | Basis |
+|---|---|---|
+| Technical / Reviewer | Review conducted to this point to standard, 2 verdicts questioned this round | 11/11 artifacts inspected against its checklists; 1 Fail point correctly carrying Use-Case Model#F5; two Test Evaluation Summary verdicts (TES-DEFECTS, TES-EVIDENCE) raised to the lens this round — concerns 1 and 2 |
+| Business / BusinessReviewer | Nothing to inspect — no verdict | Business Modeling inactive (business-process-led = false); no business-modeled artifact exists at this milestone: coverage 0 of 0 is complete, not a gap |
+| Management / ManagementReviewer | No-Go on the phase criteria it owns | EC-30, EC-41, EC-42 not met and EC-31, EC-36, EC-40 partly met, held by Issue #15; Gate B re-ask ordered once, after satisfactory moderation |
 
-- **Lens participation and coverage:** Technical/Reviewer EXECUTED, 11 of 11; Business/BusinessReviewer EXECUTED with nothing to inspect; Management/ManagementReviewer EXECUTED, 3 of 3. No lens is INACTIVE.
-- **Moderation concerns over both rounds:** round 1 raised 2 on the Reviewer lens, round 2 raised 0; upholds 2, dismissals 0, unanswered 0. Every executed lens's inspection holds against its artifact, its checklist and the live trace reads.
-- **Open ledger at close (the [FINDINGS] line verbatim):** `read=13 registered artifacts + Implementation Model; unread=none, open Critical=0, open Major=10 records over 9 distinct defects, open Minor=2`. Every open Major carries its owner and deadline in Resolutions and Actions; a Major holds the milestone while it is open, and the milestone is not sanctioned while it stands — the sanction question carries them as context, never as cleared.
+#### Moderation of this review — round 1
+
+| # | Lens · artifact · point | Concern | Status |
+|---|---|---|---|
+| 1 | Reviewer · Test Evaluation Summary · TES-DEFECTS | AgreesWithItsSources: the artifact's Defects and Incidents states an eight-issue/none-closed read while the Change Request registry (the owner of CR state, passed by the same lens under CRQ-OPEN) carries nine open CR Issues including #17, #18, #19, #20 and records #4 closed `cr:complete` | Raised (concernId 1) — the Reviewer answers |
+| 2 | Reviewer · Test Evaluation Summary · TES-EVIDENCE | CopiesMatchTheirOwner: the Test Summary states 46 cases, zero executed results, while the Test Case artifact — the owner of per-case verdicts, passed under TCS-VERDICTS — records 55 designed cases, TC-033 Pass, TC-002 and TC-037 Partial | Raised (concernId 2) — the Reviewer answers |
+
+No concern of an earlier round stands on this milestone — this is round 1 of a new milestone's moderation, and every other verdict of every executed lens was read against its artifact this round and holds: the Vision, Development Case, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Design Model, Test Case and Change Request verdicts of the Technical lens, and all 29 points of the Management lens's three artifacts, verified directly against the artifacts and against the INT-008 trace query that corroborates Use-Case Model#F5.
+
+#### Round-1 moderation outcome
 
 ```plantuml
-@startmindmap
-title Portal — LCA milestone review: the review, its verdict and the gate (Review Coordinator, Elaboration E-1)
+@startuml
+title LCA milestone review, Elaboration E-2 close — moderation round 1 and the gate path
 
-* LCA milestone review — Elaboration E-1
-** Executed lenses
-*** Reviewer — 11 of 11 artifacts inspected
-**** 149 points; every Fail carries its findingKey
-**** 4 of its prior findings closed Resolved
-**** 2 Major + 1 Minor open of its own this milestone
-*** Business Reviewer — EXECUTED, nothing to inspect
-**** Business Modeling inactive (business-process-led = false)
-*** Management Reviewer — 3 of 3 artifacts inspected
-**** 29 points; 2 Major open (Iteration Plan#F2, Iteration Assessment#F1)
-*** Code Reviewer lens — 5 Majors on the Implementation Model
-**** PRs #1..#3 REQUEST CHANGES, open in its ledger
-*** Review Coordinator — records no inspection, no finding, asks nothing
-** Moderation, rounds 1–2 of at most 3
-*** Round 1 — 2 concerns raised on the Reviewer lens
-*** Round 2 — both answered UPHELD with their findingKeys
-**** Test Evaluation Summary#F5 (Minor, contained-defect)
-**** Test Evaluation Summary#F6 (Major, consumed-defect)
-*** Round 2 raised none — every verdict holds
-** Review is SATISFACTORY — the gate may be asked
-** Open ledger at close
-*** Critical — 0 (nothing held without asking anyone)
-*** Major — 10 records over 9 distinct defects open
-**** Implementation Model#F1..#F5 (Code Reviewer lens)
-**** Use-Case Model#F4 — the two COMP-003 SUSPECT edges, verified live
-**** Iteration Plan#F2 (two lens records, one defect)
-**** Iteration Assessment#F1
-**** Test Evaluation Summary#F6
-*** Minor — Test Evaluation Summary#F5, Design Model#F1
-** Gate B — the Management Reviewer's ask, once
-*** STK-001 confirms what the LCA reviews and sanctions advancing
-*** An open Critical would hold the phase — none exists
-*** Refusal — Elaboration iterates (R012), no scope cut (CON-016)
-** Unmet exit criteria carry into E-2 — wording intact, never waived
-*** EC-30 — the executable architecture not on the head of main
-*** EC-31 — no executed result: 46 of 46 Test Cases Blocked
-*** EC-33 — R013's avoid stage unlanded in the class
-@endmindmap
+[*] --> R1
+
+state "Round 1 — every executed lens's inspection read against its artifact" as R1 {
+  R1 : Reviewer 11/11, Business Reviewer 0/0 (nothing to inspect),
+  R1 : Management Reviewer 3/3 — verified this round
+  R1 : 2 verdicts defeated by the artifact's own text
+}
+
+state "Test Evaluation Summary — 2 concerns raised" as TES {
+  TES : TES-DEFECTS — AgreesWithItsSources, against Change Request
+  TES : TES-EVIDENCE — CopiesMatchTheirOwner, against Test Case
+}
+
+state "Reviewer answers" as ANSWER
+state "Verdicts hold — findings re-recorded" as UPHELD
+state "Verdicts withdrawn — findings rejected, inspection recorded again" as WITHDRAWN
+state "Round 2 — verification of the answers" as R2
+state "Satisfactory — no unanswered concern" as SAT
+state "Gate B asked once, by the Management Reviewer" as GATEB
+state "Concern unresolved after the second call" as FAIL
+
+R1 --> TES
+TES --> ANSWER
+ANSWER --> UPHELD
+ANSWER --> WITHDRAWN
+UPHELD --> R2
+WITHDRAWN --> R2
+R2 --> SAT : every concern answered and holding
+R2 --> FAIL : still without an answer
+SAT --> GATEB
+FAIL --> [*]
+
+note bottom of GATEB
+  The ask carries the then-open Major records inside its
+  context — Review Record#F2 closes on the grant, re-records
+  on a refusal. Asked once per satisfactory review.
+end note
+note right of FAIL
+  A concern still without an answer after the second call
+  leaves the review unsatisfactory and the phase iterates
+  without asking the stakeholder.
+end note
+@enduml
 ```
 
-Nothing is asked of the stakeholder by this lens; the sanction ask is the Management Reviewer's, and it stands once this block is read. This milestone's review record here is closed; what the gate answers is carried in the ledger and the project memory, not restated by this lens.
+#### Open Critical findings
+
+None. No open Critical finding exists at this milestone — there is no CONFIRMED list to carry, and no Critical-escalation ask is raised.
+
+#### Effectiveness of this review
+
+| Metric | This milestone's value, from the review events that ran |
+|---|---|
+| Review coverage | 100% — 11 of 11 artifacts of the Technical lens's inspection universe and 3 of 3 of the Management lens's, each against its checklist; no artifact uninspected |
+| Inspection points recorded | 178 (149 Technical + 29 Management); 1 Fail point (carrying Use-Case Model#F5), 14 NotApplicable (each naming why), the rest Pass — before this round's 2 concerns |
+| Findings this milestone | 4 new recorded by the lenses (1 Major, 3 Minor) + 1 Minor from the Code Reviewer lens + 1 Major gate record re-recorded; no Critical |
+| Reconciliation | 8 of the lenses' prior open records disposed this milestone, verified in the lens blocks |
+| Two-lens convergence | Risk List and Iteration Plan were inspected by both lenses; the Management lens's Fail points (IARI-COPY) are the contained-defects its reads found — no conflict between the two lenses' verdicts on those artifacts |
+
+#### Milestone verdict record
+
+The LCA milestone review's round-1 moderation is complete; 2 concerns await the Reviewer lens's answers, no Critical is open, and 2 Major records plus 4 Minor records stand open with owners and stages in the ledger above. The phase's convergence obligations (EC-30, EC-31, EC-41, EC-42) are unmet and carried with their wording intact. The verdict on whether the process must iterate the phase is recorded by `record_milestone_auto_iterate` beside this block; Gate B is asked once, by the Management Reviewer, only after satisfactory moderation, and never before the unmet criteria carry executed evidence in the artifacts (Review Record#F2's recommendation). Declared scope is never cut or deferred to recover a gate answer (CON-016).
 
 ### Code Reviewer lens
 <!-- review: Elaboration I2 -->
