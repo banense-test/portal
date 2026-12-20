@@ -1,6 +1,6 @@
 ## Document Control
 - Phase: Elaboration
-- Status: Draft — Elaboration iteration 3
+- Status: Draft — Elaboration iteration 3; verdicts recorded from Architecture Test Execution at CI run 50650173709 (composed candidate ref) and run 50634013952 (head of `main`)
 - Milestone Target: Lifecycle Architecture (LCA)
 ## Test Scope
 **What this catalog holds.** Sixty-five Test Cases, TC-001..TC-065, each with a precondition, input data, an expected outcome, a pass/fail criterion, the interface point the outcome is observed at and its automation or evidence source. TC-047..TC-055 were designed in Elaboration iteration 2 out of the Coverage Gaps enumeration. TC-056..TC-065 were designed in Elaboration iteration 3: TC-056 and TC-057 out of two gap rows on the HR report page, TC-058..TC-065 out of the constraints `deploy/sql/0001_baseline.sql` declares and no Test Case fired.
