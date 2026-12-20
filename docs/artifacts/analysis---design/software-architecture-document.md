@@ -920,9 +920,15 @@ package "src/" {
   }
 }
 
+package "deploy/sql" {
+  component "0001_baseline.sql\nschema-migration convention:\none numbered file per migration,\napplied in order" as SQL_BASE
+}
+
 package "tests/" {
   component "Unit — domain rules" as T_UNIT
-  component "Integration — persistence, LDAP stand-in, OIDC stand-in" as T_INT
+  component "Integration — persistence constraints on\nan ephemeral PostgreSQL 18 (CON-013, CON-015)" as T_INT
+  component "Stand-ins — CON-017: a directory the gateway\nbinds to over TCP, a test OIDC issuer" as T_STAND
+  component "Script harness — executes the page script\n(AC-005)" as T_JS
   component "Acceptance — AC-001..AC-005" as T_ACC
 }
 
@@ -955,10 +961,20 @@ A_CAT --> INF_AUD
 A_HR --> INF_AUD
 INF_AUD --> INF_DB
 INF_HOST ..> INF_OIDC : hosts the one process
-T_INT ..> INF_LDAP
+SQL_BASE ..> INF_DB : creates TBL-001..TBL-004,\ntheir constraints and GRANTs
 T_INT ..> INF_DB
+T_INT ..> SQL_BASE : applies the migration
+T_INT ..> INF_LDAP
+T_STAND ..> T_INT
+T_JS ..> P_JS
 T_ACC ..> P_CLK
 
+note bottom of SQL_BASE
+  Schema migrations live in deploy/sql/, outside the src/ + tests/ build
+  tree — the only source artefacts there. Infrastructure applies them to
+  the estate's PostgreSQL 18 at deployment; CI applies them to the
+  ephemeral PostgreSQL 18 the constraint tests run on (CON-015).
+end note
 note bottom of INF_LDAP
   Configuration placeholders only — issuer, client id, client secret,
   LDAP host, bind account, base DN (CON-017). Infrastructure writes
@@ -978,7 +994,19 @@ end note
 @enduml
 ```
 
-The static organisation mirrors the Logical view: one web area, one API area, one domain area, one infrastructure area, and a test area that exercises every adapter against the CON-017 stand-ins. There is no sync area and no reconciliation module — nothing to synchronise, nothing to reconcile (CON-007). `AuditWriter` is an infrastructure dependency of the news, category and HR-clocking areas only (SS-03): the ordinary clocking press reaches persistence through the domain rules without passing through it. The Integrator's build environment owns the concrete project file layout; this is its baseline shape.
+The static organisation mirrors the Logical view: one web area, one API area, one domain area, one infrastructure area, a schema-migration area, and a test area that exercises every adapter against the CON-017 stand-ins. There is no sync area and no reconciliation module — nothing to synchronise, nothing to reconcile (CON-007). `AuditWriter` is an infrastructure dependency of the news, category and HR-clocking areas only (SS-03): the ordinary clocking press reaches persistence through the domain rules without passing through it. The Integrator's build environment owns the concrete project file layout; this is its baseline shape.
+
+### Source-tree conventions
+
+| Path | What lives there | Rule |
+|---|---|---|
+| `src/Portal.Web/` | Razor Pages and `wwwroot/js/clocking-retry.js` | Server-rendered; the one page-level script is the only client-side code (CON-012) |
+| `src/Portal.Api/` | One area per application component: `Clocking`, `HRClocking`, `Export`, `News`, `Directory`, `Category`, `Identity` | An area exposes its component's interface and nothing else |
+| `src/Portal.Domain/` | Domain rules and the two closed value lists | No persistence, no HTTP, no LDAP type |
+| `src/Portal.Infrastructure/` | `LdapDirectoryAdapter`, `OidcAuthentication`, `NpgsqlPersistence`, `AuditWriter`, `PortalHost` | The only area holding a technology dependency; placeholders come from configuration, never from code (CON-017) |
+| `deploy/sql/` | Schema migrations — `0001_baseline.sql` today | **A schema migration is placed in `deploy/sql/`**, one numbered file per migration, applied in order; this directory sits outside the `src/` + `tests/` build tree and is the only source artefact kept there. Infrastructure applies it to the estate's PostgreSQL 18 at deployment; the constraint tests apply it to an ephemeral PostgreSQL 18 on CI (CON-015) |
+| `tests/` | Unit tests, integration tests against an ephemeral PostgreSQL 18, the CON-017 stand-ins (a directory the gateway binds to over TCP, a test OIDC issuer), the page-script harness, and the acceptance tests | A stand-in is a service the real adapter binds to, never an in-process object that replaces the adapter |
+
 ## Data View
 The Data Model optional artifact is not produced — its trigger has not fired; the record families are shown here and refined in the Design Model.
 
