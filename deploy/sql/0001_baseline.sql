@@ -167,7 +167,7 @@ CREATE TRIGGER trg_news_item_featured_clear
 INSERT INTO schema_migration (version) VALUES ('0001_baseline');
 
 -- Least privilege: the application role cannot do what the constraints forbid (CON-002, CON-004, NFR-003).
--- CON-017: the role exists before the GRANTs; its login password comes from configuration —
+-- CON-017: the role exists before the GRANTs. Its login credential comes from configuration —
 -- Infrastructure at deployment, the CI runner on the ephemeral PostgreSQL 18 (Issue #8, CON-015) —
 -- and is never written in this file. Creating the role is idempotent so a re-run is a no-op.
 DO $$
