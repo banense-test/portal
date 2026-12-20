@@ -197,53 +197,55 @@ AC4 ..> U1
 @enduml
 ```
 ## Reliability
-- **NFR-002** — availability during extended working hours, Monday to Friday 07:00–19:00, with fault tolerance within the corporate network. 24/7 operation is not required.
-- **SS-08 / AC-005** — a clocking press survives a corporate-network outage of up to 5 minutes: the press is held in localStorage and the POST retried; the server accepts the client timestamp and rejects duplicates by an idempotency key. Beyond 5 minutes the employee reports the clocking to HR.
-- **AC-005 failure behaviour** — the directory and the news require the network and show a no-connection message; nothing is copied locally, so there is nothing to cache or sync.
-- **CON-001 failure behaviour** — a clocking still open at midnight is fixed as an incomplete day for that calendar date; it is not carried into the next day. It surfaces in UC-010 and is resolved by HR under UC-011.
-- **CON-004** — unpublishing hides and never deletes, so no user action can destroy the audit trail.
-- **CON-020** — backup and restore of the PostgreSQL instance are Infrastructure's existing practice, confirmed in writing with a verified restore test; no backup design, tooling or restore procedure is part of this project.
-- No recovery-time or recovery-point objective is declared; NFR-002's fault tolerance inside the corporate network is the declared availability statement.
+Each declared reliability threshold, with the failure event it bounds and the evidence that verifies it.
+
+| ID | Requirement | Threshold | Failing event it bounds | Verification |
+|---|---|---|---|---|
+| RL-01 | **NFR-002** — availability during extended working hours | Monday–Friday, 07:00–19:00 Europe/Madrid, with fault tolerance inside the corporate network | unavailability inside that window | the portal answers requests throughout the window on the corporate network |
+| RL-02 | **AC-005 / SS-08** — a clocking press survives a network outage | up to 5 minutes; the recorded time is the moment of the press, never the moment the server received it | a clocking lost, or recorded at a time the employee did not press | the retry path exercised end to end: network dropped at press, POST retried, the stored timestamp equal to the press time |
+| RL-03 | **AC-005 / SS-08** — a duplicate press stores no second clocking | one clocking row per idempotency key | two clockings from one press | the same idempotency key submitted twice returns the first recorded time and stores nothing further |
+| RL-04 | **CON-001** — a clocking still open at midnight | fixed as an incomplete day for that calendar date only; never carried to the next day | a pair spanning a date boundary | a clock-in with no clock-out on day N appears as incomplete on N, absent on N+1 |
+| RL-05 | **CON-004** — unpublishing | hides the item; the record is never deleted | loss of the audit trail through a user action | no delete path exists; an unpublish leaves the item and its audit record in place |
+| RL-06 | **CON-020** — the PostgreSQL instance | Infrastructure's existing backup and restore practice, confirmed in writing with a verified restore test | loss of the store | outside this project — no backup design, tooling or restore procedure is built here |
+
+**Outside the declared availability window.** 24/7 operation is not required, and no availability percentage is declared for any period. No recovery-time objective and no recovery-point objective is declared; RL-06 states the declared position — the restore practice is Infrastructure's, verified by them, not designed here.
+
+**The 5-minute boundary is where the portal's responsibility ends.** Beyond 5 minutes the browser stops retrying and the employee reports the clocking to HR (SS-12); the day is corrected under UC-011 with who, when, previous value and reason. No longer queue, no offline submission, and no client cache of anything else exists (SS-11).
+
+**Failure behaviour of the other surfaces.** The directory and the news require the network and show the no-connection message; nothing is copied locally, so there is nothing to cache or synchronise (AC-005).
 
 ```plantuml
 @startuml
-title Portal — failure behaviour and the requirement that governs each path
+title Portal — NFR-002 availability window and the reliability thresholds that bind each failure path
 
-start
+rectangle "NFR-002 declared window" as WIN {
+  rectangle "Monday to Friday" as D
+  rectangle "07:00 to 19:00 Europe/Madrid" as H
+  rectangle "Fault tolerance within the\ncorporate network" as FT
+}
+rectangle "Outside the window" as OUT {
+  rectangle "24/7 operation is NOT required" as N247
+}
+rectangle "Declared reliability thresholds" as TH {
+  rectangle "RL-02: clocking press survives a\nnetwork outage of up to 5 minutes\n(AC-005, SS-08)" as R1
+  rectangle "RL-03: a duplicate press stores\nno second clocking\n(AC-005, idempotency key)" as R2
+  rectangle "RL-04: a clocking open at midnight is\nan incomplete day for that date only\n(CON-001)" as R3
+  rectangle "RL-05: unpublish hides, never deletes —\nno user action destroys the audit trail\n(CON-004)" as R4
+  rectangle "RL-06: backup and restore is\nInfrastructure's existing practice\n(CON-020, outside this project)" as R5
+}
+rectangle "Not declared" as ND {
+  rectangle "No availability percentage" as N1
+  rectangle "No recovery-time or\nrecovery-point objective" as N2
+}
 
-:Employee or HR action;
-switch (which declared failure path?)
-case (clocking press, network down — AC-005)
-  :Hold the press in browser localStorage;
-  :Retry the POST for up to 5 minutes;
-  if (network back within 5 minutes?) then (yes)
-    :Server stores the client timestamp,\nduplicate rejected by idempotency key;
-    :The clocking is not lost;
-  else (no)
-    :Employee reports it to HR;
-    :HR corrects or inserts under UC-011 —\naudited with who, when, previous value, reason;
-  endif
-case (directory or news, network down — AC-005)
-  :Show the no-connection message;
-  :Nothing is cached locally — nothing to sync;
-case (clock-out never made — CON-001)
-  :Day stays open; at midnight it is an\nincomplete calendar day for that date only;
-  :Surfaces in UC-010; resolved by HR under UC-011;\nthe row still exports with ClockOut and HoursWorked empty;
-case (unpublish — CON-004)
-  :The item is hidden, never deleted;
-  :No user action can destroy the audit trail;
-case (PostgreSQL instance lost — CON-020)
-  :Infrastructure's existing backup and restore\npractice applies — outside this project;
-endswitch
+WIN --> TH : thresholds apply here
+OUT --> ND : no threshold binds
 
-note right
-  NFR-002: availability is extended working hours,
-  Monday to Friday 07:00-19:00, with fault tolerance
-  inside the corporate network. 24/7 is not required,
-  and no recovery-time or recovery-point objective
-  is declared.
+note bottom of TH
+  Each threshold is stated with the event that fails it: a clocking lost
+  inside the 5-minute window, a duplicate clocking stored, a pair carried
+  across midnight, or a deleted news item.
 end note
-stop
 @enduml
 ```
 ## Performance
