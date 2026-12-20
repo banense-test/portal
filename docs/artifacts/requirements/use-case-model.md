@@ -1072,14 +1072,14 @@ endlegend
 **Primary actor:** HR Administrator. **Priority:** Must. **Volatility:** Medium.
 **Trigger:** HR sets or clears the featured flag, when publishing (UC-003) or when editing (UC-004).
 **Precondition:** the caller is a member of the HR AD group (SS-02); the item is being published or edited.
-**Postcondition:** the flag has the value HR chose, at most one item is featured, and no item was promoted by any rule of the portal's own.
+**Postcondition:** the flag has the value HR chose, at most one item is featured, and no item was promoted by any rule of the portal's own. Featuring rides the publish (UC-003) or the edit (UC-004); that action writes the audit record — a stand-alone feature toggle is not one of the five audited events SS-03 declares.
 
 **Main flow**
 
 1. HR sets or clears the featured flag on the item's form.
 2. The portal reads the currently featured item.
 3. When the flag is set and another item is featured, the portal un-features that item in the same action so the at-most-one invariant holds (CON-003).
-4. The portal stores the flag on the item.
+4. The portal persists the flag with the publish or the edit it rode.
 5. Employees see the item as the banner at the top of the news list (UC-002, FR-002).
 
 **Alternatives**
@@ -1088,10 +1088,37 @@ endlegend
 - **A2 — no item is featured at all.** A valid state: the news list renders without a banner.
 - **A3 — the caller is not in the HR AD group.** The portal refuses server-side (SS-02).
 - **A4 — the item is unpublished while featured.** Unpublishing un-features it and promotes nothing (UC-005, CON-003).
+- **A5 — the flag is set on an item that is being saved as a draft-less publish with a validation error.** The whole action is refused: the flag does not change and no item is un-featured (CON-003, CON-021).
 
-**Rules this use case must not break**
+**Exception paths**
 
-Featuring is a manual flag only — no criterion, date or rule promotes an item by itself (CON-003). The invariant is enforced where the change is made, not only in the form HR happens to use, so two concurrent featuring actions cannot leave two items featured.
+| Path | Portal response | Left behind |
+|---|---|---|
+| The session is no longer authenticated at save (SS-01) | the request is refused; the flag does not change | no featured state change |
+| Two featured actions commit at the same moment (CON-003) | the invariant is enforced where the change is made, not only in the form, so the store ends with exactly one item featured | at most one featured item — never two |
+| A featured action collides with the unpublish of the featured item (UC-005) | the unpublish wins: the item is hidden and un-featured, no other item is promoted | featured items = 0; banner absent |
+| The store write fails | the item is not saved and the flag does not change — the change and its audit row share one transaction (SS-03) | no partial state |
+
+**Scenario walk — concrete cases**
+
+| # | HR user | Situation | Expected outcome |
+|---|---|---|---|
+| 1 | Laura, HR Director | Sets the featured flag while publishing a new item, with "Open house" currently featured | The new item becomes the banner; "Open house" is un-featured in the same action; exactly one featured item (CON-003) |
+| 2 | Laura | Clears the featured flag on the featured item during an edit | No item is featured; the news list renders with no banner (CON-003); the edit is audited with author and timestamp (SS-03) |
+| 3 | Laura | Leaves the featured flag unset when publishing | The item publishes without a banner; no criterion, date or rule promotes it later (CON-003) |
+| 4 | Laura | Unpublishes the featured item (UC-005) | The item is hidden and un-featured; no other item is promoted; the banner is absent |
+| 5 | Laura | Sets a featured flag on an edit that fails the category validation | Nothing changes: the previously featured item stays featured, the edited item keeps its content (CON-021) |
+
+**Quantified acceptance points**
+
+| Point | Threshold | Source |
+|---|---|---|
+| Featured items at any moment | at most 1 across the whole store — wherever the change comes from | CON-003 |
+| Featured items when HR clears the flag | 0 is a valid state, rendering no banner | CON-003 |
+| Rules that promote an item by itself | 0 — featuring is a manual flag only | CON-003 |
+| Items un-featured by one featuring action | exactly 1 (the previously featured one), 0 if none was featured | CON-003 |
+| Audit records for the flag change | 0 of its own — the publish (UC-003) or edit (UC-004) writes it | NFR-003, SS-03 |
+| Actors who can set or clear the flag | HR AD group members only — enforced server-side | NFR-005, SS-02 |
 
 ```plantuml
 @startuml
@@ -1099,23 +1126,34 @@ title UC-006 Feature News Item — the manual flag, the at-most-one invariant an
 
 |HR Administrator|
 start
-:Set or clear the featured flag —\nwhen publishing (UC-003) or editing (UC-004)\n(HR AD group — SS-02);
+:Set or clear the featured flag on the form —
+when publishing (UC-003) or editing (UC-004),
+HR AD group only (SS-02);
 
 |Portal|
-:Read the current featured item;
+if (Caller in the HR AD group?) then (no — SS-02)
+  :Refuse server-side — the flag does not change;
+  stop
+else (yes)
+endif
+
+:Read the currently featured item;
 note right
   CON-003: featuring is manual only.
-  No criterion, date or rule promotes an item by itself
+  No criterion, date or rule promotes an item by itself.
+  The flag rides the publish (UC-003) or the edit (UC-004):
+  that action writes the audit record — featuring alone
+  is not one of the five audited events of SS-03
 end note
 
 if (Is the flag being set or cleared?) then (set)
   if (Another item is currently featured?) then (yes)
-    :Un-feature that item in the same action\n(CON-003 — at most one featured at any moment);
+    :Un-feature that item and set this one\nin the same action (CON-003 — at most one featured);
   else (no)
+    :Set the flag — no other item was featured;
   endif
-  :Set the flag on this item, in the same transaction\nas the un-feature — the invariant holds\nwherever the change comes from;
   |Employee|
-  :Sees this item as the banner at the top of the\nnews list (UC-002, FR-002);
+  :Sees this item as the banner at the top of\nthe news list (UC-002, FR-002);
 else (clear)
   |Portal|
   :Clear the flag — no replacement is chosen (CON-003);
@@ -1123,14 +1161,18 @@ else (clear)
   :Sees no banner — HR may leave none featured;
 endif
 
+|Portal|
+:Persist the flag with the publish or the edit it rode —
+the change and its audit row share one transaction (SS-03);
 stop
 
 legend right
-  FR-006 HR sets or clears the featured flag manually
-  CON-003 at most one featured item at any moment;
-          featuring one un-features the previous;
-          unpublishing the featured item un-features it
+  FR-006 HR sets or clears the featured flag manually, when publishing or editing
+  CON-003 at most one featured item at any moment; featuring one un-features
+          the previous; unpublishing the featured item un-features it and
+          promotes nothing; HR may leave none
   FR-002 the featured item appears with a banner at the top
+  SS-03 the five audited events do not include a stand-alone feature toggle
 endlegend
 @enduml
 ```
