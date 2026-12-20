@@ -12,6 +12,8 @@
 
 **Out of this catalog.** End-to-end verification of product behaviour, which is Construction's (Construction C-1 to C-3). Test Cases for UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010 and UC-011 land with the iterations that build them — except where a mechanism of one of them is a store invariant this iteration already exercises (TC-035, TC-036). Validation of the real Keycloak and Active Directory is Infrastructure's with HR and is not a Test Case of this effort; every case runs against the CON-017 stand-ins.
 
+**Declared requirements that carry no Test Case here.** NFR-002 (availability Mon–Fri 07:00–19:00) and NFR-007 (internal-network-only reachability) are observations on the corporate estate, not CI-testable behaviour; the Test Evaluation Summary assigns each to human measurement or inspection of the record. No Test Case in this catalog claims either.
+
 **Two evidence sources, kept apart.**
 
 | Evidence source | Cases | What it can close |
@@ -184,7 +186,7 @@ package "The risk or threshold each group answers" as RSK {
   rectangle "R001 — empty AD attribute\nCON-006, CON-017" as R1
   rectangle "FR-009, CON-008, CON-009" as R9C
   rectangle "R013 — the audit row cannot name its subject\nCON-002, CON-003, NFR-003, NFR-005" as R13
-  rectangle "R006 — the clocking script in Razor Pages\nNFR-001, NFR-002, NFR-008, NFR-009, CON-012" as R6
+  rectangle "R006 — the clocking script in Razor Pages\nNFR-001, NFR-008, NFR-009, CON-012" as R6
 }
 
 package "Evidence source" as EV {
@@ -218,7 +220,8 @@ end note
 note bottom of EV
   Every Test Case in this catalog is Designed. No result is claimed, and none is
   recorded against a build that does not describe the then-head of main — that
-  condition is the Risk List's R011 row.
+  condition is the Risk List's R011 row. NFR-002 and NFR-007 carry no Test Case:
+  both are observations on the corporate estate (Test Evaluation Summary).
 end note
 @enduml
 ```
