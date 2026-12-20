@@ -1314,9 +1314,37 @@ endlegend
 - **A4 — the month is empty.** HR sees an empty overview; the CSV export of that month produces a header row and no data rows.
 - **A5 — a day was corrected or inserted by HR.** The row states `Corrected` = Y and shows the corrected times; the audit record holds who, when, previous value and reason (UC-011, SS-03, SS-12).
 
-**Rules this use case must not break**
+**Exception paths**
 
-The view changes nothing: it is the surface from which HR runs the export (UC-009) and the correction (UC-011), each of which is its own use case. No correction is reachable from this screen without UC-011's audited path (CON-002).
+| Path | Portal response | Left behind |
+|---|---|---|
+| The session is no longer authenticated (SS-01) | the request is refused; HR is asked to sign in again | no clocking data rendered |
+| The store read fails | the overview is not rendered; no partial list is presented as complete | nothing modified |
+| An employee recorded a clocking in an earlier or later month (CON-008, SS-07) | the row belongs to the month whose Madrid calendar date it falls in, not to the month of the UTC timestamp | the month view stays consistent with the export window (SS-07) |
+| An employee has no AD account resolvable for a clocking of the month | the row still appears keyed by the sAMAccountName recorded on the clocking (CON-009) | no row is dropped |
+
+**Scenario walk — concrete cases**
+
+| # | Month | Situation | Expected outcome |
+|---|---|---|---|
+| 1 | June 2026 | Ana, office Madrid, clocks 08:02–17:03 on 22 June | One row: 08:02, 17:03, complete, `Corrected` = N |
+| 2 | June 2026 | Ana clocks in 08:02 on 23 June and never clocks out | One row showing a missing clock-out, incomplete for 23 June only; it never carries into 24 June (CON-001) |
+| 3 | June 2026 | Luis was on leave 25–26 June | No rows for those dates — the portal records clockings, not absences (FR-009) |
+| 4 | June 2026 | HR corrected Ana's 23 June clock-out to 17:03 under UC-011 | The row shows 08:02–17:03, complete, `Corrected` = Y (SS-07) |
+| 5 | June 2026 | A colleague of the Santiago office has no worker category | The row appears; the overview states no worker category at all — the category is a directory and export field (CON-005) |
+| 6 | June 2026 | HR opens the overview and only reads | Nothing in the store changed; the view is a read (FR-010) |
+
+**Quantified acceptance points**
+
+| Point | Threshold | Source |
+|---|---|---|
+| Store writes made by the view | 0 — the view changes nothing | FR-010 |
+| Rows per employee-day | at most 1 per employee per calendar date, produced only when the day has at least one clocking | CON-001, FR-009 |
+| Day window | one calendar day in Europe/Madrid — 00:00 to 23:59:59, never crossing midnight | CON-001, CON-008 |
+| `Corrected` state shown per day | `Y` or `N`, matching the export's column | SS-07 |
+| Employees visible | every employee with at least one clocking in the month — no filter by category, office or department | FR-010, CON-005 |
+| Actors who can view | HR AD group members only — enforced server-side | NFR-005, SS-02 |
+| Page load | under 3 seconds, full page as HR experiences it | NFR-001 |
 
 ```plantuml
 @startuml
@@ -1324,20 +1352,30 @@ title UC-010 View All Employees' Clockings — the oversight surface that change
 
 |HR Administrator|
 start
-:Open the clocking overview and choose the month\n(HR AD group — SS-02);
+:Open the clocking overview and choose the month (HR AD group — SS-02);
 
 |Portal|
-if (Caller in the HR AD group?) then (no)
-  :Refuse server-side (SS-02);
+if (Caller in the HR AD group?) then (no — SS-02)
+  :Refuse server-side — nothing is read for this caller;
   stop
 else (yes)
 endif
 
-:Read every employee's clockings for the chosen month,\ncalendar days evaluated in Europe/Madrid (CON-008);
-:Group by employee and calendar date —\none pair per employee per day (CON-001);
+:Read every employee's clockings for the chosen month,
+calendar days evaluated in Europe/Madrid (CON-008);
+:Group by employee and calendar date —
+one pair per employee per day (CON-001);
+
+if (Does the month hold any clocking?) then (no — A4)
+  :Show an empty overview — no row exists for any employee;
+  stop
+else (yes)
+endif
 
 |HR Administrator|
-:See, per employee per day, the clock-in and clock-out\ntimes, whether the day is complete, and whether the day\ncarries a correction (Corrected — SS-07);
+:See, per employee per day, the clock-in and clock-out times,
+whether the day is complete, and whether the day carries a
+correction (Corrected — SS-07);
 note right
   A day with no clocking shows no row —
   the portal records clockings, not absences (FR-009)
