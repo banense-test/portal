@@ -1442,8 +1442,8 @@ endlegend
 | The session is no longer authenticated at save (SS-01) | the request is refused; HR is asked to sign in again | no correction recorded, no audit row |
 | The store write fails | the correction is not recorded and no audit row is written — the correction, its supersession of the original and its audit row share one transaction (SS-03) | the original stands untouched, no orphan audit row |
 | Two HR users correct the same employee-day at the same moment (CON-002) | both corrections are recorded as new facts in sequence; the later one is the effective value, the earlier one remains in the trail | the original still present; both audit rows carry their own who, when, previous value and reason |
-| A correction is submitted for a date in a future month (SS-07, CON-001) | refused — one calendar day is still one date, and the row would sit outside every export window evaluated to date | nothing recorded |
-| The employee has no clocking at all and HR corrects rather than inserts | refused as a correction with no original — HR inserts instead (A6) | nothing recorded |
+| The employee has no clocking at all and HR submits a correction rather than an insertion | refused as a correction with no original to supersede — HR inserts instead (A6) | nothing recorded |
+| The times submitted span two calendar dates (CON-001) | refused — the pair belongs to one calendar day in Europe/Madrid | nothing recorded |
 
 **Scenario walk — concrete cases**
 
@@ -1452,7 +1452,7 @@ endlegend
 | 1 | Laura, HR Director | Ana reported she forgot to clock out on 23 June; her clock-in 08:02 is stored | HR inserts the clock-out 17:03 with reason "Employee forgot to clock out — reported to HR". A new fact is recorded; the original clock-in is untouched; one audit row: Laura, timestamp, previous value (empty clock-out), the reason, the worker and 2026-06-23; the day exports with `Corrected` = Y |
 | 2 | Laura | Ana's clock-out on 24 June was recorded 17:50 and is wrong — the real time was 17:03 | HR corrects it: the original 17:50 stays in the record, the correction is a new fact carrying the previous value 17:50 (CON-002); the row exports 17:03 with `Corrected` = Y |
 | 3 | Laura | Tries to save a correction with the reason field empty | Refused — the free-text reason is part of the audit record (CON-002, NFR-003); nothing recorded |
-| 4 | Laura | Enters 00:15 as a clock-out for 23 June | Refused — no pair crosses midnight (CON-001); the correction belongs to 23 June and must lie within it |
+| 4 | Laura | Enters a clock-out of 00:15 on 24 June for a clock-in of 23:55 on 23 June | Refused — no pair crosses midnight (CON-001); the pair belongs to one calendar date |
 | 5 | Laura | Ana already has a complete 08:02–17:03 pair on 26 June; HR tries to add a second pair | Refused (CON-001); a change to the existing pair is made as a correction that keeps the original (A3) |
 | 6 | Luis, office Valencia | Asks HR to fix a forgotten clock-out through the portal himself | No self-service correction screen exists (CON-002, SS-12); the request reaches HR and HR performs it under this use case (A1) |
 | 7 | Laura | Corrects the same employee-day twice in a day | Two audit rows, each carrying its own previous value and reason; the second correction's previous value is the first correction's value; the original is still present |
