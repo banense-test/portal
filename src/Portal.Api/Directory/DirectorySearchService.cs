@@ -1,3 +1,4 @@
+using Portal.Api.Category;
 using Portal.Domain.Directory;
 using Portal.Infrastructure.AdDirectory;
 
