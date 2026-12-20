@@ -120,6 +120,17 @@ Exit criteria assessed this milestone: EC-29..EC-47 of the Iteration Plan, carri
 
 <!-- review: Elaboration I2, round-2 consolidated -->
 
+**New records of this lens this milestone:**
+
+- Test Evaluation Summary#F7 — Major, consumed-defect: the "eight issues, none closed" tracker read in Defects and Incidents, superseded by the live registry (nine open CRs; Issue #4 closed cr:complete).
+- Test Evaluation Summary#F8 — Minor, contained-defect: the "46 cases, every one Blocked" execution surface in Test Summary and Conclusions, superseded by the owner's 55-case verdicts (TC-033 Pass, TC-002 and TC-037 Partial, run 50629635262).
+- Reviewer·Risk List#F3 — Minor, contained-defect: the R008 row's restated per-case outcomes — recorded on the Review Coordinator's round-2 concern 1, upheld.
+- Reviewer·Change Request#F1 — Major, consumed-defect: the ledger's Closure line "PR #16 … is open" against the live reads (PR #16 closed, review state APPROVED) — recorded on the Review Coordinator's round-2 concern 3, upheld.
+
+**Carried open of this milestone's trio (recorded earlier this milestone, still open):** Use-Case Model#F5, Design Model#F2, Test Case#F1 — Major trace-gap registrations of one defect (the 15 suspect audit-class Realizes edges, CLS-025/INT-008/ACL-014 → UC-003/004/005/008/011), one owner act (the System Analyst's Formal Trace Registration).
+
+**Reconciliations of this lens:** the five round-1 closures are in the ledger (Use-Case Model#F4, Iteration Plan#F2, Test Evaluation Summary#F5 and #F6, Design Model#F1 — five of five Resolved); no prior finding of this lens stands open except Use-Case Model#F5.
+
 ```plantuml
 @startuml
 title Reviewer lens, round-2 consolidated: artifacts x verdicts with the re-records
