@@ -33,9 +33,11 @@ Every risk is scored on the risk-magnitude scale of the IARI baseline — probab
 
 **Risks needing a development organization.** None. Every mechanism named below has an actor inside this project's declared constraints — the team working against the stand-ins of CON-017, the hosted CI, the human gates, or the declared data quality. No risk was retired as not applicable.
 
-**Risks retired by an artifact, a test result or an observation.** None. Every risk of the register stands open. R011 is re-read against the build state the SCM reports now: the latest observed main-branch run is 50531663753 at commit 47818c55, success (completed 2026-12-19 19:47:26Z), while the declared build of record is run 50516901981 at commit 0c1a5bab — the gap the row names is narrower than at the last close and its cause is not removed, so the row stands at Moderate (P2 × I3 = 6) with its avoid stage unchanged: the Integrator's Architecture Build in Elaboration E-1 re-establishes a successful run of the project build at the then-head before any component build rests on it. R012's mechanism materialised at the LCO re-review — the stakeholder withheld the sanction with one Major finding open (Use-Case Model#F2) — and R012 is re-scored upward to High (P4 × I4 = 16) on that answer; the remedy the policy names, another iteration of the phase, is the iteration this plan carries. R001's empty-attribute path is carried by the stand-in directory the Supplementary Specification declares, not yet built; R009's version policy is anchored in the Software Architecture Document's technology baseline, not yet resolved against the registry. R006 and R008 stay open at their scoring: the corrected UC-001 sequence keeps the idempotency key on the store and writes no audit row on the ordinary press, which is the design those two mitigations rely on and removes neither cause.
+**Risks retired by an artifact, a test result or an observation.** None. Every risk of the register stands open at the scoring below. The register was re-read at the Elaboration baseline against three facts the Inception close produced: the LCO gate was **granted** at the third ask (Gate A), which was R012's materialised mechanism; Inception closed with a measured spend of 21,539,828 tokens of agent work, 1.2 h of agent elapsed time and 60 min of stakeholder queue time over three iterations (Iteration Assessment); and the Design Model now carries the physical schema TBL-001..TBL-004 on PostgreSQL 18 inside the pinned major, which is the resolution R009's mitigation names. None of the three removes the cause of any risk: the version pin has still not been exercised by a build target other than the hosted CI runner (R009 stays open), the token spend per phase stands as measured (R007 stays open), and the gates still lie ahead at LCA, IOC and PR (R012 stays open, re-scored below).
 
-**Risks raised this iteration.** None. Twelve risks stand in the series R001–R012: both declared inputs and ten team-identified risks raised in the order they were identified.
+**Suspect trace cleared.** R009 → COMP-011 was flagged SUSPECT when the Software Architect restated the store's clocking invariant as a supersession chain (a unique `SupersedesClockingId`, a unique `IdempotencyKey`, a stored Europe/Madrid `CalendarDate`). The edge still holds: that change is the CON-001 / AC-005 mechanism, not the pinned major R009 threatens, and the same Design Model states the physical schema on PostgreSQL 18. The suspect is cleared with that resolution.
+
+**Risks raised this iteration.** One — R013, from the Database Designer's feedback block: the audit record cannot name its subject. Twelve others stand from Inception: the two declared inputs R001 and R002 and the ten team-identified risks R003–R012.
 
 ```plantuml
 @startuml
@@ -150,7 +152,6 @@ its mechanism threatens;
 stop
 @enduml
 ```
-
 ## Risk Register
 | ID | Risk | P | I | Exposure | Magnitude | Strategy | Traces To |
 |---|---|---|---|---|---|---|---|
