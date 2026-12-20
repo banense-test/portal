@@ -1044,7 +1044,62 @@ None. No open Critical finding exists at this milestone — there is no CONFIRME
 
 #### Milestone verdict record
 
-The LCA milestone review's round-1 moderation is complete; 2 concerns await the Reviewer lens's answers, no Critical is open, and 2 Major records plus 4 Minor records stand open with owners and stages in the ledger above. The phase's convergence obligations (EC-30, EC-31, EC-41, EC-42) are unmet and carried with their wording intact. The verdict on whether the process must iterate the phase is recorded by `record_milestone_auto_iterate` beside this block; Gate B is asked once, by the Management Reviewer, only after satisfactory moderation, and never before the unmet criteria carry executed evidence in the artifacts (Review Record#F2's recommendation). Declared scope is never cut or deferred to recover a gate answer (CON-016).
+The round-2 moderation is raised and stands raised: the review is NOT yet satisfactory — three concerns await their lenses' answers, and no phase-iteration verdict is recorded until the moderation closes. When all three are answered and hold, the review is satisfactory and the Management Reviewer asks Gate B once, with the then-open Major records (Review Record#F2 and the trace-gap trio) inside the question's context. No Critical is open, so no Critical-escalation ask is raised; `record_milestone_auto_iterate` stands recorded beside this block. Declared scope is never cut or deferred (CON-016); the remedy for the unmet exit criteria is another iteration of the phase, never a scope cut.
+
+#### Moderation round 2 of the LCA milestone review (Elaboration iteration 2 close)
+
+**[FINDINGS] read=Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Iteration Assessment, Review Record, Design Model, Test Case, Change Request, Implementation Model; unread=none; open Critical=0; open Major=5 [Review Record#F2 · Test Evaluation Summary#F7 · Use-Case Model#F5 · Design Model#F2 · Test Case#F1]; open Minor=5 [Risk List#F2 · Risk List#F3 · Test Evaluation Summary#F8 · Implementation Model#F6 · Iteration Assessment#10]**
+
+#### All concerns of this review — rounds 1 and 2
+
+| Round | # | Lens · artifact · point | Concern kind, and what it said | Outcome |
+|---|---|---|---| round-1 table already carries round-1 outcome |
+| 2 | 1 | Reviewer · Risk List · IARI-COPY | CopiesMatchTheirOwner against Test Case: the R008 row states "TC-005, TC-033 and TC-034 remain Blocked" while the owner records TC-033 Pass, TC-002/TC-037 Partial on run 50629635262 (upheld at round 1 for TES#F7/F8 class) — the R008 row repeats a state its owner has superseded; the same defect class stands recorded as Risk List#F2/#F3 (Management Reviewer, Minors) | Raised — Reviewer to answer |
+| 2 | 2 | Management Reviewer · Iteration Assessment · ITA-CRITERIA | AgreesWithItsSources against the SAD: the EC-36 evidence cell states "no verdict of the Architecture Baseline Gate … is recorded" while the SAD — the artifact that declares the gate verdict — records "Verdict: accepted — architectural conformance on `PR #16`", so the second half of EC-36 IS evidenced as recorded; the verdict cell of the assessment contradicts the artifact it cites | Raised — Management Reviewer to answer |
+| 2 | 3 | Reviewer · Change Request · IARI-SCM | AgreesWithItsSources against the Reviewer lens's own Review Record block: the lens's own block states "The E2-close vehicle #16 is closed" while the Change Request artifact it inspected — passed this milestone under IARI-SCM Pass — states "PR #16 … is open"; the discrepancy is resolved on the live tool state, and the answer decides the Integrator's iteration-close merge (work item 23) and the EC-30/EC-40 evidence | Raised — Reviewer to two answers: the PR state and the inspection verdict |
+| 1 | 1 | Reviewer · Test Evaluation Summary · TES-DEFECTS | AgreesWithItsSources against Change Request: the superseded "eight issues, none closed" read against the registry's nine open CRs and Issue #4 closed `cr:complete` | Answered, upheld — Test Evaluation Summary#F7 (Major, consumed-defect) |
+| 1 | 2 | Reviewer · Test Evaluation Summary · TSE-EVIDENCE | CopiesMatchTheirOwner against Test Case: the "46 cases every one Blocked" copy against the owner's 55 cases with TC-033 Pass, TC-002/TC-037 Partial | Answered, upheld — Test Evaluation Summary#F8 (Minor, contained-defect) |
+
+#### Reviewer's round-1 answers — the two upheld answers carried in full
+
+The Reviewer's round-1 answers are carried in the Findings table above as TES#F7 and TES#F8; the lens's own Findings and Disposition blocks re-recorded its inspection with the failing points carrying the findings (IARI-SCM + TES-DEFECTS → TES#F7; IARI-RISK + TES-EVIDENCE → TES# round-1 upheld class).
+
+#### Round-2 open concerns — what answers them
+
+| Concern | Goes to | What closes it |
+|---|---|---|
+| Risk List R008 row (concernId 1) | Reviewer lens | The lens re-verdicts the IARI-COPY point on the R008 row against the Test Case owner's verdicts — Pass withdrawn or Fail with the finding risked Risk List#F2/#F3 class — and re-records its inspection of the point; my earlier round-1 TES#F8-class defect at the Risk List is the same defect class, so the answer aligns the two lenses' convergence on one defect, one owner correction |
+| Iteration Assessment EC-36 cell (concernId 1) | Management Reviewer | The lens re-verdicts ITA-CRITERIA on the EC-36 cell against the SAD's recorded gate verdict (accepted on PR #16): the cell is corrected by its owner (the Project Manager, its next PM turn) and the criterion's verdict re-read and re-recorded; if the SAD's gate verdict does not hold as recorded, the lens re-reads it and re-records; the EC-36 verdict may move from Partly met to Met on the gate-verdict half, the finding is corrected by its owner; the finding Iteration Assessment#F2 and #10 (EC-31/EC-40/EC-42 cells) remain on their own cells, not this one |
+| Change Request PR #16 state (concern concernId  scm_list_pull_requests |
+| Change Request PR # citing the state, citing the tool state as read this milestone; the integrator's merge of the iteration-close vehicle is work item  true |
+
+#### Open ledger this round closes the round on
+
+| Artifact | Key | Lens | Severity | Criterion |
+---|---|---|---|---|
+| Review Record#F2 (Major, exit-criterion-unmet, Management Reviewer) | OPEN — occurrence 2, re-recorded under its key; closes on the re-asked Gate B question's grant, re-records on a refusal |
+| Use-Case Coordinator-side verification this round: the live tree carries the 15 suspec edges (CLS-025/INT-008/ACL-014 → UC-005/UC-004/UC-005/UC-008/UC-011) standing SUSPECT → System Analyst — the finding holds | OPEN |
+| Design Model#F2 (Major, trace-gap, Reviewer) | OPEN — the class ends of the 15 suspect audit-class Realizes edges; the same registration act closes it |
+| Test Case#F1 (Major, trace-gap, Reviewer) | OPEN — the tested ends of the  suspect edges; same registration act |
+| Test Evaluation Summary#F7 (Major, consumed-defect, Reviewer) | OPEN — Test Manager's next turn |
+| Test Evaluation Summary#F8 (Minor, contained-defect, Reviewer 3 minors) | OPEN — Test Manager's next turn |
+| Risk List#F2, #F3 (Minor ×2, Management Reviewer) | OPEN — Project Manager's next PM turn |
+| Iteration Assessment#F2 (Minor, Management Reviewer) | OPEN — Project Manager's next PM turn |
+| Implementation Model#F6 (Minor, Code Reviewer) | OPEN — Implementer's next turn; rides the Issue #15 rebase |
+
+**Open Critical: 0.** No open Critical finding exists — the Critical-escalation invariant is not exercised.
+
+#### Effectiveness of this review, with round-2 numbers
+
+| Metric | Value, from the review events that ran |
+|---|---|
+| Review coverage | 100% — 11 of 11 artifacts of the Technical lens's inspection universe and 3 of 3 of the Management lens's; 100% of the inspection universe inspected |
+| Inspection points recorded | 178 inspection points (149 Technical + 29 Management) before this round's 3 new concerns |
+| Findings this milestone | 5 new lens records over 4 defects (UCM#F5/DM#F2/TC#F1 = one defect, 3 registrations; TES#F7; TES#F8; Risk List#F2/#F3; Iteration Assessment#F2; IM#F6) + this lens's Gate B record (Review Record#F2) re-recorded open |
+| Moderation rounds | 2 rounds: round 1 raised 2 concerns, both upheld with findings recorded (TES#F7, TES#A8); round 2 read every executed lens's inspection against its artifact and raised 3 concerns — the review stays open until all three are answered |
+| Reconciliation | The Technical lens closed 5 prior open records (UCM#F4, IP#F2, TES#F5, TES#F6, DM#F1); the Management Reviewer disposed 3 of its own (2 Resolved, 1 re-recorded Review Record#F2 open); the Code Reviewer closed 5 prior Majors (IM#F1..#F5); 0 deferred, 0 rejected |
+| Two-lens convergence resolved by moderation | Risk List inspected by both lenses at the same milestone: the Management Reviewer's F2/F3 (Minors) name the same defect class round-2 concern 1 names; the moderation aligns the two lenses on one defect, one owner correction |
+| Critical findings | 0 — no Critical-escalation ask. The gate is held by five open Major records and the four unmet/partly-met exit criteria (EC-30, EC-31, EC-41, EC-42), not by a Critical |
 
 ### Code Reviewer lens
 <!-- review: Elaboration I2 -->
