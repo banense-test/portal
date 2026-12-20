@@ -29,15 +29,21 @@ Every risk is scored on the risk-magnitude scale of the IARI baseline — probab
 | Minor | 3–4 | Project Manager |
 | Low | 1–2 | Project Manager |
 
-**Granting instrument for the accepted risks of this register.** STK-001 pre-grants risk acceptance for R001, R002 and every team-identified risk whose mechanism is set by the declared constraints or lies outside the team's control (Infrastructure, HR, stakeholders) and that cannot be transferred, provided the treatment never cuts or defers declared scope; team-identified risks are adopted as first-class risks in the same numbering series (R003 onwards, in the order raised) so each carries a trace edge into the design. Each risk below states the class it falls in. No risk in this register is accepted on the Project Manager's authority alone; none requires a grant beyond the recorded policy.
+**Granting instrument for the accepted risks of this register.** STK-001 pre-grants risk acceptance for R001, R002 and every team-identified risk whose mechanism is set by the declared constraints or lies outside the team's control (Infrastructure, HR, stakeholders) and that cannot be transferred, provided the treatment never cuts or defers declared scope; team-identified risks are adopted as first-class risks in the same numbering series (R003 onwards, in the order raised) so each carries a trace edge into the design. Each risk below states the class it falls in. No risk in this register is accepted on the Project Manager's authority alone; none requires a grant beyond the recorded policy. Two risks stand at High at this close — R007 and R012 — and each names the class of the pre-grant it falls in.
 
 **Risks needing a development organization.** None. Every mechanism named below has an actor inside this project's declared constraints — the team working against the stand-ins of CON-017, the hosted CI, the human gates, or the declared data quality. No risk was retired as not applicable.
 
-**Risks retired by an artifact, a test result or an observation.** None. Every risk of the register stands open at the scoring below. The register was re-read at the Elaboration baseline against three facts the Inception close produced: the LCO gate was **granted** at the third ask (Gate A), which was R012's materialised mechanism; Inception closed with a measured spend of 21,539,828 tokens of agent work, 1.2 h of agent elapsed time and 60 min of stakeholder queue time over three iterations (Iteration Assessment); and the Design Model now carries the physical schema TBL-001..TBL-004 on PostgreSQL 18 inside the pinned major, which is the resolution R009's mitigation names. None of the three removes the cause of any risk: the version pin has still not been exercised by a build target other than the hosted CI runner (R009 stays open), the token spend per phase stands as measured (R007 stays open), and the gates still lie ahead at LCA, IOC and PR (R012 stays open, re-scored below).
+**Risks retired by an artifact, a test result or an observation.** None. Thirteen risks were re-read at the Elaboration E-1 close against three facts the iteration produced, and no artifact, test result or observation removes the cause of any of them.
 
-**Suspect trace cleared.** R009 → COMP-011 was flagged SUSPECT when the Software Architect restated the store's clocking invariant as a supersession chain (a unique `SupersedesClockingId`, a unique `IdempotencyKey`, a stored Europe/Madrid `CalendarDate`). The edge still holds: that change is the CON-001 / AC-005 mechanism, not the pinned major R009 threatens, and the same Design Model states the physical schema on PostgreSQL 18. The suspect is cleared with that resolution.
+- **The iteration produced no executed evidence.** All 46 Test Cases are Blocked: the migration was never applied to a PostgreSQL 18 instance (Implementation Model#F2, Issues #4 and #8), the LDAP gateway was never bound over the wire (Implementation Model#F3, Issue #7), the clocking page script was never executed (Issue #5), the CSV export exists on no ref (Issue #6). R001, R006, R008 and R010 therefore stay open on the evidence rather than on the assumption.
+- **The audit subject columns reached the table and not the class.** TBL-004 carries `subject_news_item_id`, `subject_ad_user_id` and `subject_calendar_date` under `ck_audit_subject`; CLS-025 AuditRecord and the AuditEntry command carry no matching attribute and INT-008 requires none. R013's avoid stage did not land; the risk is open and the stage moves to Elaboration E-2.
+- **The architecture was not merged and built at the head.** The three mechanisms sit on three feature branches under REQUEST CHANGES (Implementation Model#F1..#F5); the head of `main` carries the web scaffold only. R011's avoid stage did not execute; it moves to Elaboration E-2, and the first merge of the three branches is registered as R014.
 
-**Risks raised this iteration.** One — R013, from the Database Designer's feedback block: the audit record cannot name its subject. Twelve others stand from Inception: the two declared inputs R001 and R002 and the ten team-identified risks R003–R012.
+**What the iteration proved about spend and about the gate.** One Elaboration iteration cost 59,110,372 tokens of agent work and 1:55:33 of agent elapsed time — 2.7 times the token spend of the three closed Inception iterations combined — and took the live artifact surface from 331,018 to 773,296 characters, while closing none of the three exit criteria that require execution. R007 is re-scored to High on that measured observation. R012 is re-scored to High as well: the LCA gate is asked with ten exit criteria of which three are unmet, five Major findings stand against the Implementation Model, and the mechanism was withheld twice at the LCO gate before it was granted. Neither re-scoring retires a risk and neither cuts declared scope.
+
+**Suspect trace cleared.** None is open at this close.
+
+**Risks raised this iteration.** One — R014, the first merge of the three architectural mechanism branches. Thirteen others stand: the two declared inputs R001 and R002 and the eleven team-identified risks R003–R013.
 
 ```plantuml
 @startuml
@@ -109,47 +115,70 @@ end note
 
 ```plantuml
 @startuml
-title Portal — how each risk in this register is answered
+title Portal — Risk List re-read at the Elaboration E-1 close: what the iteration proved against each risk
 
-start
+skinparam classAttributeIconSize 0
 
-:Risk identified — declared input or team-identified;
+class "R007 — spend rises without the milestone passing" as R7 {
+  scoring : P3 x I4 = 12, Significant, accepted (pre-grant STK-001)
+  proved this iteration : one Elaboration iteration cost 59,110,372 tokens
+  and 1:55:33 of agent time, against 21,539,828 tokens and 1.2 h for the
+  three closed Inception iterations
+  verdict : OPEN — stays open, mitigation and contingency unchanged
+}
 
-if (does its mechanism need a development organization —
-staffing, skills, morale, friction between people?) then (yes)
-  :RETIRE as not applicable — record the reason;
-else (no — every mechanism has an actor in this project)
-  :score probability 1..5 and impact 1..5 on the IARI baseline's scale;
-  :magnitude = the band of the product — never chosen;
+class "R001 — empty AD attribute" as R1 {
+  scoring : P3 x I3 = 9, Significant, accepted (pre-grant STK-001)
+  proved this iteration : the gateway was never bound over the wire,
+  the stand-in replaces it in process (Implementation Model F3, Issue 7)
+  verdict : OPEN — the cause is not removed
+}
 
-  if (strategy is avoid?) then (yes)
-    :name the stage whose work removes the cause —
-    its phase, its role and what it produces there;
-  elseif (strategy is transfer?) then (yes)
-    :name who bears the risk instead;
-  else (accept)
-    :state the mitigation action and the contingency plan;
-    if (magnitude is High or Significant?) then (yes)
-      :the stakeholder's grant, cited verbatim;
-      if (the recorded risk acceptance policy covers its class?) then (yes)
-        :the pre-grant is the granting answer — cite the class;
-      else (no)
-        :ask the stakeholder in the round the risk is raised;
-        :stays OPEN until answered — never self-granted;
-      endif
-    else (no — Moderate, Minor, Low)
-      :acceptance is the Project Manager's;
-    endif
-  endif
-endif
+class "R008 — retried POST accepted twice" as R8 {
+  scoring : P2 x I3 = 6, Moderate, accepted
+  proved this iteration : ux_clocking_idempotency_key never fired, the
+  migration never applied to PostgreSQL 18 (Implementation Model F2, Issues 4 and 8)
+  verdict : OPEN — the cause is not removed
+}
 
-:numbered in the declared series — R001, R002 declared
-and R003 onwards in the order raised;
+class "R013 — the audit row cannot name its subject" as R13 {
+  scoring : P3 x I3 = 9, Significant, avoid
+  proved this iteration : TBL-004 carries the three subject columns;
+  CLS-025 and AuditEntry carry none and INT-008 requires none
+  verdict : OPEN — the avoid stage did not land, it moves to E-2
+}
 
-:model_add_trace DependsOn — RNNN to each element
-its mechanism threatens;
+class "R011 — green state describes an earlier commit" as R11 {
+  scoring : P2 x I3 = 6, Moderate, avoid
+  proved this iteration : the head of main carries the scaffold only,
+  the three mechanisms sit on unmerged branches, the avoid stage did not execute
+  verdict : OPEN — the avoid stage moves to Elaboration E-2
+}
 
-stop
+class "R003, R004, R010, R012 — the human gates and validations" as R3 {
+  scoring : Significant, accepted (pre-grant STK-001)
+  proved this iteration : nothing retires them — the human validation has not
+  arrived and the LCA gate lies ahead
+  verdict : OPEN — unchanged
+}
+
+class "R002, R005, R006, R009 — adoption, placeholders, script, version pin" as R2 {
+  scoring : Moderate, accepted
+  proved this iteration : no artifact cites the removal of any cause
+  verdict : OPEN — unchanged
+}
+
+R7 --> R1
+R1 --> R8
+R8 --> R13
+R13 --> R11
+R11 --> R3
+R3 --> R2
+
+note bottom of R13
+  No risk of the register was retired at this close: no artifact, test result
+  or observation removes the cause of any of the thirteen.
+end note
 @enduml
 ```
 ## Risk Register
