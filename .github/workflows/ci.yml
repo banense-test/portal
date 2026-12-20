@@ -75,11 +75,35 @@ jobs:
     name: test
     runs-on: ubuntu-latest
     needs: build
+    # Ephemeral, empty PostgreSQL 18 for the integration tests (CON-013, R009):
+    # the baseline migration is applied to this instance inside the run.
+    # Throwaway local credentials only - CI holds no production data or
+    # credentials and never deploys (CON-015).
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: portal
+          POSTGRES_PASSWORD: portal
+          POSTGRES_DB: portal_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U portal -d portal_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PORTAL_TEST_DB_CONNECTION: 'Host=localhost;Port=5432;Username=portal;Password=portal;Database=portal_test'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - name: Confirm PostgreSQL 18 on the CI image
+        run: |
+          set -euo pipefail
+          PGPASSWORD=portal psql -h localhost -p 5432 -U portal -d portal_test -tAc 'select version()'
       - name: Sync solution with src/ and tests/ projects
         run: |
           set -euo pipefail
