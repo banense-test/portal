@@ -695,10 +695,10 @@ Ranked by probability of failure times impact. Each idea names the TC-NNN that h
 | 1 | An overnight pair is recorded as two half-days, or the open day carries into the next date | Clock In 23:55, Clock Out 23:58, same date; then the date rolls with no press | both rows on that date; the next date holds no inherited clocking | TC-007, TC-011 |
 | 1 | The ordinary press writes an audit row, inflating the compliance record and adding a write to the 1-second path | a normal Clock In press | `audit_record` count unchanged | TC-010 |
 | 1 | The employee's own history leaks another employee's rows, or omits a day HR corrected | two employees with June rows, one corrected day | only the caller's rows, the corrected day showing the corrected times | TC-009 |
-| 2 | The held press is refused because the session expired inside the retry window and is then lost | session expires at 2 min of the 5-min hold | **gap row 12** — no TC-NNN |
-| 2 | Reloading the clocking page during the hold drops the press or resends it under a new key | reload at 60 s into the hold, network still down | **gap row 13** — no TC-NNN |
-| 2 | After an incomplete day the page still offers Clock Out for yesterday's open pair | Clock In on 23 June, next visit on 24 June | the 24 June page offers Clock In; the 23 June pair stays open on 23 June | **gap row 14** — no TC-NNN |
-| 2 | A press refused for a completed day keeps retrying from the held queue | refusal arrives while the page holds the press | **gap row 25** — no TC-NNN |
+| 2 | The held press is refused because the session expired inside the retry window and is then lost | session expires at 120 s of the 5-min hold | zero rows for the key, no confirmation shown, the queue cleared | TC-047 |
+| 2 | Reloading the clocking page during the hold drops the press or resends it under a new key | reload at 60 s into the hold, network still down | one row for the original key, no second key minted | TC-048 |
+| 2 | After an incomplete day the page still offers Clock Out for yesterday's open pair | Clock In on 23 June, next visit on 24 June | the 24 June page offers Clock In; the 23 June pair stays open on 23 June | TC-049 |
+| 2 | A press refused for a completed day keeps retrying from the held queue | refusal arrives while the page holds the press | the queue drops the key, no further retry, the refusal shown | TC-050 |
 | 2 | The clocking operation exceeds 1 s from press to confirmation while the network answers | press → confirmation | under 1 s, both presses | TC-044 |
 | 2 | The clocking page load exceeds 3 s including its page-level script | browser request → page usable | under 3 s | TC-043 |
 | 3 | A press made at the 5-minute limit is retried once more after the window closed | the 300th second | no retry after 300 s | TC-003 |
@@ -714,8 +714,8 @@ Ranked by probability of failure times impact. Each idea names the TC-NNN that h
 | 1 | The LDAP read never leaves the process — an in-process object impersonates the gateway | any search | one bind and one search request recorded by the stand-in directory | TC-014 |
 | 1 | An entry with an empty job title or extension throws, or invents a value | `jobTitle` and `extension` absent on an entry | both fields rendered empty; no `N/A`, no dash-string, no zero | TC-015 |
 | 1 | A local copy of the six AD fields drifts from AD | the directory attribute changed between two searches | the second search reads the new value | TC-019 |
-| 2 | A criterion carrying LDAP filter metacharacters returns the whole directory or raises an LDAP error | `*`, `(`, `)`, `\`, `)(uid=*` | **gap row 15** — no TC-NNN |
-| 2 | The directory page load exceeds 3 s as the employee experiences it | browser request → page usable | **gap row 16** — no TC-NNN |
+| 2 | A criterion carrying LDAP filter metacharacters returns the whole directory or raises an LDAP error | `*`, `(`, `)`, `\`, `)(uid=*` | each escaped and matched literally; the literal-matching set or an empty list | TC-051 |
+| 2 | The directory page load exceeds 3 s as the employee experiences it | browser request → page usable | under 3 s including the result render | TC-054 |
 | 2 | The category filter also lists the uncategorised, or hides them when no filter is applied | one worker with a link row, one with none | filtered: uncategorised excluded; unfiltered: present, column blank | TC-016, TC-017 |
 | 2 | A category filter applied with no text criterion is treated as a refinement needing a text term | filter `Contractor` alone | every Contractor entry listed | TC-017 |
 | 2 | LDAP unreachable renders an error page, or a cached list, rather than the no-connection message | directory stopped, then restarted | the message, no result rows, no cache | TC-019 |
@@ -737,16 +737,16 @@ Ranked by probability of failure times impact. Each idea names the TC-NNN that h
 | 1 | A clocking of another month inside the file, or a boundary clocking left out | 1 June 00:00:00 and 1 July 00:00:30 Madrid | 1 June present, 2026-07-01 absent | TC-028 |
 | 1 | A date in a display format, a time with seconds, or a time left in UTC | 06:02:50Z → 15:03:05Z | `2026-06-22`, `08:02`, `17:03` | TC-021 |
 | 1 | A default worker category is invented for a worker with no link row | a worker with no link row | `WorkerCategory` empty, `FullName` resolved | TC-025 |
-| 1 | The export writes an HoursWorked one hour wrong on a DST transition day | a date in late March or late October | **gap row 2** — no TC-NNN |
+| 1 | The export writes an HoursWorked one hour wrong on a DST transition day | 2026-03-29 and 2026-10-25 Europe/Madrid | `2.00` and `3.00` from the recorded instants; the wall-clock answers would give `3.00` and `2.00` | TC-053 |
 | 1 | An inserted clocking on a day that had no clocking produces no row | insert on a date with no seed clocking | row present, `Corrected = Y` | TC-031 |
 | 1 | `EmployeeId` is mapped to another identifier or transformed | account `a.gomez` | the cell equals the recorded account | TC-030 |
-| 2 | A `FullName` carrying a comma or a quote misaligns the eight columns | `Gómez, Ana` and `O'Brien` | **gap row 17** — no TC-NNN |
-| 2 | A clock-out preceding its clock-in exports a negative HoursWorked | a correction with an inverted pair | **gap row 18** — no TC-NNN |
+| 2 | A `FullName` carrying a comma or a quote misaligns the eight columns | `Gomez, Ana` and `O'Brien, Seamus` | eight fields per row, the quoted value round-tripped | TC-052 |
+| 2 | A clock-out preceding its clock-in exports a negative HoursWorked | a correction with an inverted pair | **gap row 10** — no TC-NNN |
 | 2 | AD unreachable at export time produces a partial or truncated file downloaded as complete | directory stopped mid-export | no download, no partial stream, the no-connection message | TC-032 |
 | 2 | A month with no clocking produces an error or a file with no header | a month with no rows | the header row and no data row | TC-029 |
 | 3 | `Corrected = Y` on every day, or on a day nobody touched | an untouched day | `Corrected = N` | TC-027 |
 
-**Boundary values this group owns.** The month window: 00:00:00 on the first day and 23:59:59 on the last, in Europe/Madrid (TC-028); one second after the last (TC-028); a press whose UTC date is the previous month (TC-028). Row cardinality: zero, one, two clockings on one employee-day (TC-023). The empty-versus-zero cell: absent clock-out, absent category (TC-024, TC-025). HoursWorked: a span whose rounded and recorded answers differ (TC-022); a span of exactly zero when clock-out equals clock-in.
+**Boundary values this group owns.** The month window: 00:00:00 on the first day and 23:59:59 on the last, in Europe/Madrid (TC-028); one second after the last (TC-028); a press whose UTC date is the previous month (TC-028). Row cardinality: zero, one, two clockings on one employee-day (TC-023). The empty-versus-zero cell: absent clock-out, absent category (TC-024, TC-025). HoursWorked: a span whose rounded and recorded answers differ (TC-022); a span of exactly zero when clock-out equals clock-in; a DST transition day whose recorded span and wall-clock span differ by an hour (TC-053). Field content: a `FullName` carrying a comma or a quote (TC-052).
 
 ### Test ideas — store invariants, authorisation and audit attribution
 
@@ -760,21 +760,22 @@ Ranked by probability of failure times impact. Each idea names the TC-NNN that h
 | 1 | The audit row cannot name its subject — who and when but not which item, worker or day | one of each audited event | every subject column populated; `previous_value` and `reason` on the correction row only | TC-040 |
 | 1 | A second correction names the same predecessor, forking the effective row | two corrections, one predecessor | the second insert refused | TC-034 |
 | 1 | Two featured flags exist at once after a direct update | a second item set featured | exactly one featured row after the write | TC-035 |
-| 2 | A correction is stored with an empty free-text reason | empty reason | **gap row 9** — no TC-NNN |
-| 2 | An HR-only read writes a row, or audits every page view | HR renders the clocking overview | **gap row 10** — no TC-NNN |
-| 2 | A correction whose time falls on another calendar date spans midnight | a time on the neighbouring date | **gap row 11** — no TC-NNN |
+| 1 | A request with no authenticated session is served — the SSO boundary bypassed | an unauthenticated GET on every route, and an unauthenticated POST to the clocking endpoint | the sign-in challenge on every route, nothing read, nothing written | TC-055 |
+| 2 | A correction is stored with an empty free-text reason | empty reason | **gap row 7** — no TC-NNN |
+| 2 | An HR-only read writes a row, or audits every page view | HR renders the clocking overview | **gap row 8** — no TC-NNN |
+| 2 | A correction whose time falls on another calendar date spans midnight | a time on the neighbouring date | **gap row 9** — no TC-NNN |
 
 ### Test ideas — UI baseline, absent screens and the response-time measure
 
 | Rank | The idea — the failure it hunts | Boundary value | Expected result | Where it lands |
 |---|---|---|---|---|
-| 1 | A clocking press with no authenticated session is served — the SSO boundary bypassed | an anonymous request to a portal route | **gap row 6** — no TC-NNN |
+| 1 | A clocking press with no authenticated session is served — the SSO boundary bypassed | an anonymous request to a portal route | the sign-in challenge; nothing rendered, nothing written | TC-055 |
 | 2 | A control below AA contrast, without a visible focus indicator, under 40px, or unreachable by keyboard | 40px; the AA ratio; a keyboard-only pass of every flow | all four thresholds hold on every screen | TC-041 |
 | 2 | A label in another language, or an actor addressed by a name other than the two declared | every screen label | English; Employee and HR Administrator only | TC-042 |
 | 2 | A screen that must not exist — archive, delete, audit view, permission screen, category administration, employee edit form, self-service correction | every route and rendered control, both sessions | none exists, none reachable by URL | TC-045 |
 | 2 | A client-side framework or client-side router in a page other than the clocking page's one script | every served page asset | one page-level script, nothing else | TC-046 |
-| 2 | A screen rendered outside the mandatory design reference | the palette, layout and component geometry of the rendered pages | **gap row 24** — no TC-NNN |
-| 2 | The directory page load exceeds 3 s | browser request → page usable | **gap row 16** — no TC-NNN |
+| 2 | A screen rendered outside the mandatory design reference | the palette, layout and component geometry of the rendered pages | **gap row 16** — no TC-NNN |
+| 2 | The directory page load exceeds 3 s | browser request → page usable | under 3 s including the result render | TC-054 |
 
 ### Workload basis for the response-time ideas
 
