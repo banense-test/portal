@@ -744,7 +744,7 @@ endlegend
 **Primary actor:** HR Administrator. **Priority:** Must. **Volatility:** Low.
 **Trigger:** HR opens the publish form and submits a new item.
 **Precondition:** the caller is a member of the HR AD group (NFR-005, SS-02).
-**Postcondition:** the item is stored as published, the audit record carries author and timestamp, and employees see it in UC-002.
+**Postcondition:** the item is stored as published, the audit record carries author, timestamp and the news item as subject, and employees see it in UC-002.
 
 **Main flow**
 
@@ -752,7 +752,7 @@ endlegend
 2. HR optionally sets the featured flag on the same form (UC-006).
 3. The portal validates the required fields and that the category is one of the four declared values.
 4. The portal stores the item as published.
-5. The portal writes the audit record — author, timestamp (NFR-003, SS-03).
+5. The portal writes the audit record — author, timestamp, subject the news item (NFR-003, SS-03).
 
 **Alternatives**
 
@@ -761,52 +761,91 @@ endlegend
 - **A3 — a required field is missing, or the category is not one of the four declared values.** The portal refuses; nothing is stored and nothing is audited — no fifth category value is possible without a Change Request (CON-021).
 - **A4 — the featured flag is left unset.** The item publishes without a banner; no criterion promotes it later (CON-003).
 
+**Exception paths**
+
+| Path | Portal response | Left behind |
+|---|---|---|
+| The session is no longer authenticated at submit (SS-01) | the request is refused; HR is asked to sign in again | nothing stored, no audit record |
+| Two HR users submit a featured publish at the same moment (CON-003) | both commits pass the invariant where the change is made, so the store ends with at most one item featured | at most one featured item; both items published |
+| The store write fails mid-publish | the item is not published and no audit record is written — the audit row and the change share one transaction (SS-03) | no partial item, no orphan audit row |
+| HR submits a category value absent from the four (CON-021) | refused; the item is not stored | nothing stored, nothing audited |
+
+**Scenario walk — concrete cases**
+
+| # | HR user | Situation | Expected outcome |
+|---|---|---|---|
+| 1 | Laura, HR Director, Havana | Publishes "New summer schedule starting July 1", category HR, no feature flag | Item stored as published; audit record author = Laura, timestamp; employees see it in UC-002 newest first |
+| 2 | Laura | Publishes an item with the featured flag set while "Open house" is featured | The item is published and featured; "Open house" is un-featured in the same action — exactly one featured item (CON-003) |
+| 3 | Laura | Submits the form with the category field left on a value outside the four | Refused; nothing stored and nothing audited (CON-021) |
+| 4 | Miguel, Engineering | Calls the publish endpoint directly while not in the HR AD group | Refused server-side; nothing stored, nothing audited (SS-02) |
+| 5 | Laura | Publishes an item and unpublishes it the same day (UC-005) | The publication audit row and the unpublish audit row both exist; the item is hidden, never deleted (CON-004) |
+
+**Quantified acceptance points**
+
+| Point | Threshold | Source |
+|---|---|---|
+| Fields required to publish | title, body, date, category — all four | FR-003 |
+| Category values accepted | exactly the 4 declared news categories — no fifth value | CON-021 |
+| Audit record written per publication | exactly 1, carrying author, timestamp and the news item as subject | NFR-003, SS-03 |
+| Featured items after the action | at most 1 across the whole store | CON-003 |
+| Actors who can publish | HR AD group members only — enforced server-side | NFR-005, SS-02 |
+| Publish without technical assistance | one form carrying title, body, date, category and the feature flag | AC-002 |
+
 ```plantuml
 @startuml
-title UC-003 Publish News Item — publish, audit and the featured invariant
+title UC-003 Publish News Item — publish, audit, the featured invariant and the refusal paths
 
 |HR Administrator|
 start
 :Open the publish form (already signed in — SS-01);
 
-if (Is the caller in the HR AD group?) then (no)
-  |Portal|
-  :Refuse server-side — only HR publishes (SS-02);
+|Portal|
+if (Is the caller in the HR AD group?) then (no — SS-02)
+  :Refuse server-side — only HR publishes;\nnothing stored, nothing audited;
   stop
 else (yes)
 endif
 
 |HR Administrator|
 :Enter title, body and date;
-:Pick the category from the closed list\n(General, HR, IT, Events — CON-021);
+:Pick the category from the closed list —\nGeneral, HR, IT, Events (CON-021);
 :Optionally set the featured flag (UC-006);
 
 |Portal|
 if (Title, body and category present,\nand the category is one of the four?) then (no)
-  |Portal|
-  :Refuse — nothing stored, nothing audited;
+  :Refuse — nothing stored, nothing audited (CON-021);
+  |HR Administrator|
+  :Correct the form and resubmit;
   stop
 else (yes)
 endif
 
+|Portal|
 if (Featured flag set?) then (yes)
-  |Portal|
   :Un-feature the previously featured item\nin the same action (CON-003);
 else (no)
+  :Publish with no banner — no criterion promotes it later;
 endif
 
 :Store the item as published;
-:Write the audit record — author, timestamp (SS-03);
+:Write the audit record — author, timestamp (SS-03),
+naming the news item as its subject (NFR-003);
+note right
+  The publication is audited: who and when.
+  The audit is read from the database —
+  there is no in-portal audit view (SS-03)
+end note
 
 |Employee|
-:See the item on the main page (UC-002);
+:See the item on the main page (UC-002) —\nnewest first, with banner if featured;
 stop
 
 legend right
   FR-003 publish a news item; publication is audited (who, when)
   CON-003 at most one item featured; featuring is manual only
   CON-021 news category closed list of four values
-  SS-03 audit record, read from the database — no in-portal audit view
+  SS-02 HR AD group only
+  SS-03 audit record, read from the database
 endlegend
 @enduml
 ```
