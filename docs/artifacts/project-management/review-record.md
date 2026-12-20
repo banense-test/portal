@@ -720,34 +720,19 @@ PR #10 was opened by this lens (the Implementer hands off a labelled branch; the
 ### Reviewer lens
 <!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I2 -->
-<!-- review: Elaboration I2, LCA milestone review — Resolutions and Actions, round-2 consolidated -->
+<!-- review: Elaboration I2, round-2 consolidated -->
 
-**Round-2 moderation, the disposition of this lens's findings and answers — tool calls first, narrative second.**
+**Round-1 closures of this lens (persisted in the finding ledger; verified against the corrected artifacts before each resolve call):** Use-Case Model#F4, Iteration Plan#F2, Test Evaluation Summary#F5, Test Evaluation Summary#F6, Design Model#F1 — five of five closed Resolved.
 
-[EXIT] S_RECONCILE complete: closed=0, deferred=0, R3 (Reviewer·Risk List#F3, Minor) and Reviewer·Change Request#F1 (Major, needsRework=true) are recorded this turn and stand open with their owners; no S_REC of this lens was owed on either artifact (this lens's prior records on Risk List read Resolved at the Inception I3 close; Change Request carries none of this lens's prior records) — so no resolution call is owed anywhere in this turn, and the [EXIT] line of the reconcile state is stated here because the state is exited with zero dispositions.
+**Round-2 moderation, this lens's disposition (tool calls first, narrative second):**
 
-**The three open Majors of this lens — one defect, three registrations, one owner act:**
+- Concern 1 — Risk List · IARI-COPY: upheld. Finding Reviewer · Risk List#F3 (Minor, contained-defect) recorded on the R008 row's restated per-case outcomes ("TC-005, TC-033 and TC-034 remain Blocked") against the owner's verdicts (Test Case artifact: TC-033 Pass, TC-002 and TC-037 Partial, run 50629635262 at 83712f0e on iteration/E2); the inspection re-recorded — 9 Pass, 1 Fail (IARI-COPY carrying F3), 0 Not applicable. One polarity note, stated once: the concern's first answer emission carried the upheld text inside the dismissal-shaped field, so the runtime's recorded polarity for that emission differs from the verdict this lens's re-recorded inspection carries; the inspection record and the open finding are the governing surface.
+- Concern 3 — Change Request · IARI-SCM: upheld. Finding Reviewer · Change Request#F1 (Major, consumed-defect) recorded on the Closure paragraph's "PR #16 … is open" against the live reads (`scm_list_pull_requests`: PR #16 closed; `scm_get_pull_request_review_state(16)`: APPROVED); the inspection re-recorded — 10 Pass, 1 Fail (IARI-SCM carrying F1), 1 Not applicable (CRQ-RELEASE, from Transition on).
+- Concern 2 — Iteration Assessment · ITA-CRITERIA: the Management Reviewer lens's to answer; not answered by this lens.
 
-| Key | Artifact | Severity | Criterion | Stands because |
-|---|---|--- |---|---|
-| Use-Case Model#F5 | Use-Case inspections | Use-Case Model | Major | trace-gap | the 15 suspect audit-class Realizes UCM#F5 and the 15 suspect audit-class Realizes edges: CLS-0 row| Use-Case Model | Major | trace-gap | the 15 suspect audit-class Realizes edges: CLS-025, INT-00 table row | Use-Case Content | Major | trace-gap | the 15 suspect audit-class corruption
-| Reviewer·Change Request#F1 | Change Request | Major | consumed-defect | the stale "PR #16 … is open" line in the Closure paragraph — live reads: PR #16 closed, review state APPROVED (scm_list_pull_requests, scm_get_pull_request_review_state(16), read this turn) — the Integrator's work item 23 and the EC- F1 (Major, consumed-defect) table row | Change Request | Major | Change Request#F1 (Major, corruption
-| Reviewer·Risk List#F3 | Risk List | Minor | contained-defect | the R table row | Risk List | Minor | contained-def | Reviewer·Risk List#F3 — the R008 row restates per-case outcomes (TC-005/TC-033/TC-034 Blocked) the Test Case owner has superseded (TC- inspections and open records of this lens, per-artifact verdicts of the three artifacts whose verdicts my turn changed (Risk List 9/1/0, Change Request 10/1/1, then per-artifact verdicts of the other artifacts carry forward unchanged
+**Open records of this lens:** Use-Case Model#F5, Design Model#F2, Test Case#F1 (one defect — the 15 suspect audit-class Realizes edges; one owner act closes all three: the System Analyst's Formal Trace Registration), Test Evaluation Summary#F7, Test Evaluation Summary#F8, Reviewer · Risk List#F3, Reviewer · Change Request#F1. No Critical is open project-wide.
 
-**Actions this review orders, by owner (round-2 consolidated):**
-
-| Finding | Owner | Deadline | What closes it |
-|---|---|---|---|
-| Use-Case Model#F5 (Major, trace-gap) | System Analyst | before the Gate B ask | Formal Trace Registration of the amended audit classes against the 15 audit-class Realizes edges — the Inception precedent UCM#F2 and the E-1 precedent UCM#F4, the same defect class, cleared the same way |
-| Design Model#F2, Test Case#F1 (Majors, trace-gap) | System Analyst — one act clears all three | before the UCM#F5 | the same single registration act — it clears DM#F2 and TC#F1 and UCM trace registration; the class ends hang in the Design Model, the tested ends in the table of the Test Case artifact, use-case ends in the Use-Case Model |
-| Reviewer·Change Request#F1 (Major, consumed-defect) | Change Control Manager | the ledger's next republish | Correct the Closure paragraph: PR #16 closed, review state APPROVED per the pull-request tools (read live); the CCB's CR-closure-on-verification-row rule in the same paragraph is correct and unaffected; the Integrator's work-item-23 merge is a no-op on a closed vehicle |
-| Reviewer·Risk List#F3 | Project Manager, next PM turn | next PM turn | Replace the R008 row's restated per-case outcomes with a citation to the owner register (Test Evaluation Summary's Test Summary and the Test Case artifact); the risk's own fact stated without restating case-level results — the same single act the Management Reviewer lens's Risk List#F2/#F3 order, one act clears both lenses' records |
-| Test Evaluation Summary#F7/#F8 (Major + Minor, round-1) | Test Manager, next turn | next turn | Restate § Defects and Incidents from the live tracker read (nine open CRs; Issue #4 closed cr:complete) and § Test Summary and § Conclusions from the Test Case owner's verdicts (55 cases, TC-033 Pass, TC-002/TC-037 Partial) |
-| Implementation Model#F6 (Minor, Code Reviewer lens) | Implementer, next Implementation turn | rides the Issue #15 rebase | Default `Year` and `Month` together in `DefaultMonth()` before any exporter or repository call |
-| Risk List#F2/#F3 (MR lens), Iteration Assessment#F2 (MR lens) | Project Manager, next PM turn | next PM turn | Same replacement in the EC-31/EC-40/EC-42 cells; the verdicts do not move |
-
-**Answer polarity — the one formal-polarity note, stated once:** concern 1 (Risk List) was answered with the finding key but the emission carried the dismissal-shaped field with an upheld text, so the runtime recorded the emission's polarity as dismissing the concern; the re-answer was refused ("already answered"). The formal polarity of that runtime record differs from the verdict the re-recorded inspection carries (IARI-COPY Fail carrying Reviewer·Risk List#F3) and from the open finding — the verdict surface and the open finding govern; this note states the correction once and is not repeated.
+**Actions this round orders, by owner:** System Analyst — the Formral Trace Registration before the Gate B ask (clears the three trace-gap Majors). Change Control Manager — correct the ledger's Closure paragraph to the live PR #16 state (closed, APPROVED). Project Manager, its next PM turn — replace the R008 row's restated outcomes with a citation to the owner register; the same act clears the Management Reviewer lens's Risk List#F2 and #F3. Test Manager, its next turn — restate the Test Evaluation Summary's tracker and verdict surfaces from their owners (TES#F7, TES#F8). Implementer — Implementation Model#F6 rides the Issue #15 rebase.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
