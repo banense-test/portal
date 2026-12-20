@@ -189,31 +189,24 @@ stop
 **Moderation round count consumed: 2 of at most 3. No round 3 is needed — the review holds.** The Management Reviewer now asks STK-001 once (Gate B): whether they confirm what this LCA milestone reviews and sanction advancing past the Lifecycle Architecture milestone into Construction, the ten open Major records carried inside the question's context. I ask the stakeholder nothing; an open Critical would hold the phase without asking anyone — none is open. If the sanction is refused, Elaboration iterates (R012) and no declared scope is cut, deferred or reworded (CON-016); the three unmet exit criteria EC-30, EC-31, EC-33 carry into E-2 with their wording intact.
 
 ### Code Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-Review performed against `docs/CONTRIBUTING.md` §3 (the conventions the architecture baseline fixes — every finding below cites its rule), the SAD (Top technical risks acceptance criteria, ADR-002/ADR-004/ADR-007, Design guidelines), the Design Model class inventory (CLS-012..CLS-027, INT-001..INT-011, the physical schema TBL-001..TBL-004), the Use-Case Model (UC-001, UC-007, UC-009) and the Iteration Plan (E-1 scope: mechanisms only, the eleven UCs implemented in Construction).
+**Review type:** Code review — per-PR terminal dispositions on the implementation discipline (RUP Implementation, Code Reviewer lens). **Date on the work order:** 2026-12-20. **Reviewers:** Code Reviewer (this lens, one SCM identity). **Artifacts inspected:** four pull requests (#10, #11, #12, #13) against the SAD's Implementation View modules (COMP-002, COMP-004, COMP-006, COMP-007, COMP-008, COMP-010, COMP-001, COMP-012), the Design Model's class inventory (CLS-011..CLS-027) and INT-001..INT-011 contracts, docs/CONTRIBUTING.md §3, the declared scope FR-009/FR-010, and the finding ledger through `read_artifact_findings`.
 
-Scope of this review (per PR): the SAD Implementation View modules each PR touches, the RUP Ch.11 dual coverage test (black-box + white-box), the R008 and R001 mechanism acceptance criteria the SAD records for the risks these branches were cut for, the traceability trailer of each PR body, and the build tree.
+**Checklist applied per module (each PASS unless named):**
+1. Programming-guidelines conformance (docs/CONTRIBUTING.md §3 — pinned stack, source layout, dependencies only through interfaces, class inventory, audit rules, store access, column mapping, UI patterns).
+2. Dual coverage — black-box contract + white-box execution paths, every adapter exercised against the CON-017 stand-ins.
+3. SAD/Design Model conformance — component placement, INT contracts, no parallel contract, no dead code, no unowned write path, invariants store-side.
+4. Traceability trailer — `Implements: UC-NNN` present in each PR body.
+5. Build-tree coverage — every changed file under src/ + tests/; deploy/sql verified as the one permitted source artefact outside that tree (Design Model, Baseline migration).
+6. Delivered element — each test names the element it exercises; the product builds it and calls it on its scenario's path.
+7. CI-green hard gate before any code-quality reading (runs 50611871635, 50627436733, 50626948883, 50628360390 — all success).
 
-| Checklist item | #1 | #2 | #3 | Basis |
-|---|---|---|---|---|
-| C1 pinned stack | Pass | Pass | Pass | .NET 10 target, OpenIdConnect 10.0.0, Npgsql 10.0.0, DirectoryServices.Protocols 10.0.0 |
-| C2 interface-only dependencies | Pass | Pass | Pass | pages/handlers bind IClocking, IDirectorySearch, IAuthorisation, ICategoryRegistry, IADDirectoryRead, never concrete types |
-| C3 class inventory | Fail | Pass | Fail | F1 (News added), F4 (ITransactionalStore) |
-| C4 store access through INT-010 | N/A | N/A | Fail | F5 (UC-008 write outside an INT-010 transaction) |
-| C5 configuration, never code | Pass | Pass | Pass | appsettings.json placeholders only; no secret in source |
-| C6 closed lists enums + constraints | Pass | Pass | Pass | ClockingKind/WorkerCategory mapped to the exact stored text of ck_* constraints |
-| C7 empty is empty | Pass | Pass | Pass | R001 path null-safe both layers |
-| C8 time rules | Pass | Pass | Pass | UTC stored; CalendarDate resolved in Europe/Madrid at accept time and stored |
-| C9 press writes no audit row | Pass | Pass | N/A | verified on COMP-002 path both PRs |
-| C10/C11 dual coverage | Pass | Pass | Pass* | black-box + white-box per module; *with the C16 caveat |
-| C12 R008 criterion executed | — | Fail | — | F2 |
-| C13 R001 criterion executed | — | — | Fail | F3 |
-| C14 traceability trailer | Pass | Pass | Pass | Implements: UC-001 / UC-001 / UC-007 |
-| C15 build-tree coverage | Pass | Pass | Pass | all changed files in src/ + tests/; deploy/sql/ is out-of-tree coverage — see Info |
-| C16 delivered element tested | Fail | N/A | Fail | covered via F1, F3 |
+**Findings recorded this milestone (all carried in the finding ledger, artifact Implementation Model):** one new Minor — Implementation Model#F6 (criterion `contained-defect`): PR #10's ReportModel.DefaultMonth() guards only Month; a GET binding Year=0 reaches ClockingDay.MonthWindow and throws ArgumentOutOfRangeException — an unhandled 500 on the HR report page instead of the declared inline refusal pattern. **Remediation:** default both fields together when either falls outside 1..9999 / 1..12 before any exporter or repository call. Non-blocking; the artifact is approved by default.
 
-[PROGRESS] PR #1 modules inspected: COMP-001, COMP-002, COMP-008, COMP-011 (k=4/4). [PROGRESS] PR #2: COMP-011 + migration, COMP-002, COMP-008 (k=3/3). [PROGRESS] PR #3: COMP-010, COMP-006, COMP-007 read/write, COMP-011, COMP-001 (k=5/5). [EXIT] 3 of 3 PRs inspected, 12 of 12 modules.
+**Prior findings of THIS lens reconciled (S_RECONCILE, all five re-verified against the reworked heads before closure):** Implementation Model#F1, #F2, #F3, #F4, #F5 — all RESOLVED this iteration with evidence citations (see Resolutions and Actions). One drafted Major (a 'corrected derivation divergence' reading of PR #10's Corrected logic) was re-examined against the exporter diff and was FALSE — `rows.Any(r => r.IsCorrection)` per (account, date) IS the declared rule; it was NOT recorded, per execution-integrity rule 4.
+
+**What was NOT inspected (stated, not hidden):** the E-1 handoff PRs #1–#3 as merge vehicles (superseded by #11–#13, comment-marked; their content IS the approved heads); the Integrator's merge (work item 14) and the Architecture Build at the then-head (EC-30, R011, CR #8's CI services) — work that consumes my dispositions, not work my lens performs.
 
 ## Findings
 ### Reviewer lens
