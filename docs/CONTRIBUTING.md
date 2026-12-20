@@ -52,7 +52,7 @@ The labels in use in this repository:
 
 ### 2. Branching and deployment
 
-The branching rules are the Branching Strategy, `docs/BRANCHING_STRATEGY.md`, owned by the Configuration Manager. The deployment rules are the Deployment Strategy, `docs/DEPLOYMENT_STRATEGY.md`, owned by the Deployment Manager. This file states neither; read them there.
+The branching rules are the Branching Strategy, `docs/BRANCHING_STRATEGY.md`, owned by the Configuration Manager. The deployment rules are the Deployment Strategy, `docs/DEPLOYMENT_STRATEGY.md`, owned by the Deployment Manager. This file states neither; read them there. A branch name is measured against the patterns that document publishes before the handoff — this file publishes none.
 
 ### 3. Code and test conventions
 
@@ -78,11 +78,14 @@ The conventions the architecture baseline fixes. Each names the section it comes
 - **Time** — timestamps stored in UTC and displayed in Europe/Madrid (CON-008); the calendar date is a stored column. Source: Software Architecture Document, § Architectural Goals and Constraints — SS-04.
 - **Tests** — a test case traces to the use case it verifies and covers that use case's alternative flows; every adapter is exercised against the team's stand-ins (CON-017), never the real Keycloak or AD; the 5-minute clocking retry and duplicate rejection of AC-005 is covered by a test case; a test lives in one of the test areas the Implementation View names — unit over the domain rules, integration over the store on an ephemeral PostgreSQL 18, the CON-017 stand-ins, the page-script harness, acceptance over AC-001..AC-005. A threshold a human measures on the corporate network names that human round as its evidence source rather than claiming it from CI. Source: Development Case, § Artifacts and Templates; Software Architecture Document, § Implementation View.
 - **Stand-ins are services the adapter binds to** — a stand-in is a service the real adapter binds to over its own protocol (a directory reachable over TCP, a test OIDC issuer, an ephemeral PostgreSQL 18), never an in-process object that replaces the adapter; the implementation the tests exercise is the one that ships. Source: Software Architecture Document, § Implementation View — Source-tree conventions; Development Case, § Guidelines and Procedures.
+- **A missing precondition fails the run** — an assertion whose precondition is absent (a store connection string unset, a stand-in service not provisioned) fails the run or is reported by the test runner as skipped, never a silent return that a green build reads as an executed assertion. A store precondition is provisioned by the build, never by the workstation (CON-015). A constraint is evidenced by the store refusing the write, not by a match on the migration's text. Source: Development Case, § Process findings of Elaboration E-2.
 - **Configuration, never code** — the OIDC client and LDAP connection values (issuer, client id, client secret, LDAP host, bind account, base DN) are placeholders held in configuration (CON-017). No secret and no real corporate endpoint appears in source or in a CI log.
 
 ### 4. What a review checks
 
-A review checks the change against the artifact it serves and against the conventions in §3. It checks that a change request carries its `change-request` label and its `cr:` state, that an `impact:architectural` change was decided by the Software Architect, and that a branch handed off for review carries `ready-for-review`. It checks traceability: every element the change introduces cites the upstream identifier it comes from, and a derived element is not presented as declared scope.
+A review checks the change against the artifact it serves and against the conventions in §3. It checks that a change request carries its `change-request` label and its `cr:` state, that an `impact:architectural` change was decided by the Software Architect, and that a branch handed off for review carries `ready-for-review`. It checks traceability: every element the change introduces cites the upstream identifier it comes from, and a derived element is not presented as declared scope. It checks the composition root rule of §3: a change that touches a file more than one component claims adds that component's module instead of rewriting the shared file.
+
+Every pull request a reviewer reads in scope receives its terminal decision — approve or request changes — in the same turn its diff is read. A verdict that is not emitted does not exist: downstream reads the silence as nothing to dispose of. A verdict that cannot be given yet is recorded as a request for changes, never left unwritten. Source: Development Case, § Process findings of Elaboration E-2.
 
 ### 5. The process that governs this repository
 
