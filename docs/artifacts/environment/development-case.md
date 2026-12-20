@@ -202,18 +202,21 @@ note bottom of ACT : Elaboration intensities, canonical matrix
 @enduml
 ```
 ## Roles and Ownership
-
 The 26-role roster and the fixed primary ownership per artifact are the baseline's; this project neither merges nor reassigns them.
 
 Role deltas:
 
 - **Business Process Analyst — no turn.** Inactive discipline (`business-process-led = false`).
 - **SoftwareArchaeologist — no turn.** Discovery is inactive.
-- **Capsule Designer — no turn.** `real-time-system = false`: no capsule, protocol or signal is designed.
-- **Project Manager** scores R001 and R002 and numbers every team-identified risk from R003 onwards, as the risk acceptance policy requires.
-- **ChangeControlManager** owns the Change Request ledger from Inception onwards and is the only role that assigns priority; a `[DERIVED]` element carries its marker until the stakeholder confirms it — no CCB approval retires the marker.
-- **SoftwareArchitect** anchors the recorded version policy (.NET 10, PostgreSQL 18) in the Software Architecture Document; the Process Engineer records the policy, the SoftwareArchitect resolves it against the registry.
+- **Capsule Designer — no turn.** `real-time-system = false`: no capsule, protocol or signal is designed. The Design Model states under Capsules, Protocols and Signals that there is none to design.
+- **Project Manager** scores R001 and R002 and numbers every team-identified risk from R003 onwards, as the risk acceptance policy requires; the Risk List row owns any observed build state a plan needs, and the Iteration Plan cites that row.
+- **ChangeControlManager** owns the Change Request ledger and is the only role that assigns priority; a `[DERIVED]` element carries its marker until the stakeholder confirms it — no CCB approval retires the marker. The ledger is opened when the first change request exists: no change request exists at this point of the project.
+- **SoftwareArchitect** anchors the recorded version policy (.NET 10, PostgreSQL 18) in the Software Architecture Document and resolves against the registry the libraries the mechanisms need inside that pin; the Process Engineer records the policy, the Software Architect resolves it. A library the policy does not pin is the Software Architect's to resolve inside the pinned major, never a licence to move the major (R009).
+- **DatabaseDesigner** states the column-level physical design inside the Design Model — this project has no separate Data Model artifact (§ Optional Artifact Triggers); the Designer's and the Database Designer's blocks of the Design Model are co-owned and each edits only its own section.
+- **UserInterfaceDesigner** owns the boundary classes, the navigation map and the UI patterns in the Design Model; the screen-level storyboards stay in the Use-Case Model.
+- **CodeReviewer** reviews the mechanisms the Implementer builds in this phase and records findings against the Review Record; a finding owned by another role is that role's to correct in its next turn, the lens's to close.
 
+**Who reads the Development Case.** Every role reads this document before its stage — the classification, the optional triggers and the tool references are the process it runs. A role that finds the process silent on its stage emits the question in its turn rather than inventing a rule; a role that finds a rule it cannot keep reports it to the Process Engineer in the iteration it occurs.
 ## Guidelines and Procedures
 
 **Measurement policy for this project.** Two quantities are tracked — tokens consumed, and elapsed time split into agent time and human queue time. This project's use of them, since no budget cap or cap on spend exists (CON-016):
