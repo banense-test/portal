@@ -21,17 +21,18 @@
 - Milestone Target: Lifecycle Architecture (LCA) — not achieved; the review is not yet satisfactory while the round-3 concern (SAD IARI-COPY) awaits its first answer, and EC-30/EC-31/EC-41/EC-42 stand unmet or partly met on the Issue #15 merge hold; the gate is asked once, after a satisfactory review
 
 ### Code Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-- Review type: Code Review (evolutionary architectural mechanism) — re-review of the reworked mechanisms plus the UC-009 export
-- Reviewer: Code Reviewer (Implementation Discipline) — this lens
+<!-- review: Elaboration I3 -->
+
+- Review type: Code Review (evolutionary architectural mechanism), Implementation discipline — gate enforcement per feature PR
+- Reviewer: Code Reviewer (Implementation Discipline) — this lens, one SCM identity
 - Review date: 2026-12-20 (Work Order)
-- Subject: PRs #10, #11, #12, #13 of Elaboration E-2, all against `iteration/E2`: #10 opened by this lens from the ready-for-review branch `feature/E2-uc009-clocking-report-export` (UC-009 CSV export); #11–#13 opened by this lens as the correctly-targeted re-review vehicles for the three mechanism branches whose E-1 PRs (#1–#3) carried the stale base — the base is the reviewer's to set, never an Implementer finding. The stale handoff PRs are comment-superseded.
-- Disposition: **APPROVED all four** — 0 Critical, 0 Major open; 1 Minor recorded (Implementation Model#F6). CI green on every reviewed head: runs 50611871635, 50627436733, 50626948883, 50628360390.
-- Prior-lens findings reconciled: 5 of 5 RESOLVED (Implementation Model#F1..#F5 — re-verified against the reworked heads before closure)
-- This milestone's findings: 1 Minor (Implementation Model#F6, contained-defect — PR #10 DefaultMonth() guards only Month; remediation recorded)
-- Merge order handed to the Integrator's work item 14 (R014): #11 store contract → #12 LDAP read → #13 page script; the dispositions gate the merge, they do not replace it (the Architecture Build at the then-head is the Integrator's, EC-30/CR #8)
-- Not this milestone's: the five approved CRs #4..#8 close on their own Verification evidence (executor roles: Implementer, Tester, Integrator); the Architecture Baseline Gate verdict is the Software Architect's (work item 13)
+- Subject: PR #24 (feature/E3-R014-composition-root → iteration/E3), the R014 composition-root mechanism — opened by this lens from the ready-for-review branch, base `iteration/E3` set by the reviewer per BRANCHING_STRATEGY. 52 files, +4134/−6, CI green on the head (run 50650173709). Inspected module by module: composition root, clocking POST, directory, category read side, export + HR report page, identity, domain closed lists, test stand-ins
+- Disposition: **CHANGES REQUESTED** (review 6431265244) — 1 Major (F7 composition-root inline endpoint in Program.cs) + 3 Minor (F8 page-script refusal branch, F9 script-harness test area absent, F6 persisting on PR #10's head). Findings keyed in the Implementation Model ledger: F1–F5 resolved (iteration 2), F6–F9 this milestone
+- Prior-lens findings reconciled (S_RECONCILE): 1 of 1 open prior finding re-verified — F6 persists on PR #10's head; F1–F5 already carry their iteration-2 resolutions
+- Terminal state per PR: PR #24 CHANGES REQUESTED; the 5 open E2 PRs hold their re-review queue (base iteration/E2, not this turn's base) — their rework orders are the Change Request registry's (Issue #15 rebase; verification criteria of Issues #5, #6, #7, #8)
+- What this turn did NOT dispose: the E2 vehicle merges (work item 14 chain, Integrator), the Architecture Build at the then-head (EC-30, CR #8), the Architecture Baseline Gate verdict (Software Architect) — outside this lens
 
 ## Review Scope and Criteria
 ### Reviewer lens
