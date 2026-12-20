@@ -656,7 +656,6 @@ end note
 ```
 
 ## Design Packages and Classes
-
 ### Package organisation and dependency direction
 
 ```plantuml
@@ -1336,6 +1335,117 @@ state "Clocking day — effective rows of one employee on one CalendarDate (CLS-
 }
 @enduml
 ```
+
+### Design entity classes and the record family each persists in
+
+Four of the sixteen design classes are persisted entities, each in one record family of COMP-011 Portal Data Store (PostgreSQL 18, CON-013). Two further classes look like entities and are not: CLS-020 DirectoryEntry is a read-through projection of Active Directory and is never stored (CON-006), and CLS-016 ExportRow is built per export row and discarded. No employee table exists anywhere in the store.
+
+| Design class | Record family | Key and invariants held in the store | Owner of the write |
+|---|---|---|---|
+| CLS-013 ClockingRecord | Clocking — an append-only chain | `Id` key; unique `IdempotencyKey` (null on a correction, AC-005); unique `SupersedesClockingId` (SS-12); one effective row per `EmployeeAccount`, `CalendarDate`, `Kind` (CON-001); no update, no delete (CON-002) | CLS-012, CLS-014 |
+| CLS-018 NewsItem | News item | `Id` key; partial unique index on `IsFeatured` — at most one featured row for every write path (CON-003); `IsPublished` false hides, the row stays (CON-004) | CLS-017 |
+| CLS-022 WorkerCategoryLink | Worker-category link — two columns | `AdUserId` key; `Category` from the four declared values or null (CON-005, CON-007) | CLS-021 |
+| CLS-025 AuditRecord | Audit records — append only | `Id` key; no update, no delete; `PreviousValue` and `Reason` populated for `ClockingCorrected` only (NFR-003, SS-03) | CLS-024 |
+
+```plantuml
+@startuml
+title Design entity classes and the record families they persist in — COMP-011 Portal Data Store
+
+skinparam classAttributeIconSize 0
+
+package "COMP-011 Portal Data Store — PostgreSQL 18 (CON-013)" {
+  class "CLS-013 ClockingRecord" as CLK <<entity>> {
+    + Id : long
+    + EmployeeAccount : string
+    + CalendarDate : DateOnly
+    + Kind : ClockingKind
+    + PressedAtUtc : DateTimeOffset
+    + IdempotencyKey : Guid?
+    + IsCorrection : bool
+    + SupersedesClockingId : long?
+  }
+
+  class "CLS-018 NewsItem" as NEWS <<entity>> {
+    + Id : long
+    + Title : string
+    + Body : string
+    + Category : NewsCategory
+    + PublishedAtUtc : DateTimeOffset
+    + IsPublished : bool
+    + IsFeatured : bool
+  }
+
+  class "CLS-022 WorkerCategoryLink" as WCL <<entity>> {
+    + AdUserId : string
+    + Category : WorkerCategory
+  }
+
+  class "CLS-025 AuditRecord" as AUD <<entity>> {
+    + Id : long
+    + Event : AuditedEvent
+    + ActorAccount : string
+    + OccurredAtUtc : DateTimeOffset
+    + PreviousValue : string?
+    + Reason : string?
+  }
+}
+
+class "CLS-016 ExportRow" as ROW <<value>> {
+  + EmployeeId : string
+  + FullName : string
+  + WorkerCategory : string?
+  + Date : DateOnly
+  + ClockIn : TimeOnly?
+  + ClockOut : TimeOnly?
+  + HoursWorked : decimal?
+  + Corrected : bool
+}
+
+class "CLS-020 DirectoryEntry" as ENTRY <<value>> {
+  + Name : string
+  + JobTitle : string?
+  + Department : string?
+  + Office : string?
+  + Email : string?
+  + Extension : string?
+  + Category : WorkerCategory?
+}
+
+CLK "0..1" --> "0..1" CLK : SupersedesClockingId
+CLK "1" --> "0..*" AUD : ClockingCorrected
+NEWS "1" --> "1..*" AUD : Published, Edited, Unpublished
+WCL "1" --> "1..*" AUD : CategoryChanged
+
+note bottom of ROW
+  Not persisted: built per export row from CLS-013, CLS-022 and the AD read.
+end note
+note bottom of ENTRY
+  Not persisted: read through from Active Directory (CON-006).
+  No employee table exists.
+end note
+note right of CLK
+  Unique IdempotencyKey (null on a correction): a repeated press writes nothing (AC-005).
+  Unique SupersedesClockingId: a row is superseded at most once (SS-12).
+  One effective row per EmployeeAccount, CalendarDate and Kind (CON-001).
+  The original row is never updated and never deleted (CON-002).
+end note
+note right of NEWS
+  Partial unique index on IsFeatured: at most one featured row, for every write path (CON-003).
+  IsPublished false hides the item; the row stays (CON-004).
+end note
+note right of WCL
+  Two columns only, AdUserId the key; Category null when absent (CON-005, CON-007).
+end note
+note bottom of AUD
+  Append only: no update, no delete. PreviousValue and Reason are populated
+  for ClockingCorrected only (NFR-003, SS-03).
+end note
+@enduml
+```
+
+Derived values are not stored columns: the effective clocking row is the row no other row supersedes; `Corrected` = `Y` is the presence of an `IsCorrection` row for that employee and calendar date; `HoursWorked` is computed from the effective recorded times, never the minute-rounded display values (FR-009).
+
+`CalendarDate` is a stored column, not a query expression: resolved in Europe/Madrid at accept time (SS-04). `PressedAtUtc` is stored in UTC and rendered in Europe/Madrid (CON-008). The column-level physical design — table names, column types, index definitions, the ORM mapping — is the Database Designer's Persistent Data Classes section; this block fixes which design class owns which record family and the invariant the store holds for it.
 
 ## Interface Contracts
 
