@@ -1,6 +1,6 @@
 ## Document Control
 - Phase: Elaboration
-- Status: Draft — Elaboration iteration 1
+- Status: Draft — Elaboration iteration 2
 - Milestone Target: Lifecycle Architecture (LCA)
 ## Test Scope
 ### Evaluation Mission
