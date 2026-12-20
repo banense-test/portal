@@ -1639,6 +1639,8 @@ Home --> Report : open Clocking report (sidebar — HR AD group, SS-02)
 Home --> Held : press the one button matching current status, network down (AC-005)
 Home --> Home : press confirmed — the button flips to the new status (NFR-001 under 1 s)
 Home --> Home : completed pair today — no second pair can exist (CON-001)
+Home --> Home : Export CSV — HR AD group — the month's file is produced (UC-009)
+Home --> Home : Export CSV refused — directory unreachable, no file produced (UC-009 A7)
 Home --> Out : sign out
 Home --> Expired : session lost (SS-01)
 
@@ -1671,6 +1673,8 @@ NewsAdmin --> NewsForm : Publish new item (HR AD group)
 NewsAdmin --> NewsForm : Edit a published item (HR AD group)
 NewsAdmin --> NewsAdmin : Unpublish — hidden from employees, never deleted (CON-004)
 NewsAdmin --> NewsAdmin : Feature or unfeature — the item featured now is un-featured (CON-003)
+NewsAdmin --> News : open News (sidebar)
+NewsAdmin --> Dir : open Directory (sidebar)
 NewsAdmin --> Report : open Clocking report (sidebar)
 NewsAdmin --> Home : open Home (sidebar)
 NewsAdmin --> Expired : session lost (SS-01)
@@ -1682,6 +1686,10 @@ NewsForm --> Expired : session lost (SS-01)
 
 Report --> Corr : Correct or insert a clocking (HR AD group)
 Report --> Report : choose another calendar month
+Report --> Report : Export CSV — HR AD group — the month's file is produced (UC-009)
+Report --> Report : Export CSV refused — directory unreachable, no file produced (UC-009 A7)
+Report --> News : open News (sidebar)
+Report --> Dir : open Directory (sidebar)
 Report --> NewsAdmin : open Publish news (sidebar)
 Report --> Home : open Home (sidebar)
 Report --> Expired : session lost (SS-01)
@@ -1722,6 +1730,11 @@ note bottom of Dir
   One screen for both roles: the category control renders for the HR AD group
   only (UC-008, NFR-005). The sidebar entry "Worker categories" opens this view.
 end note
+note bottom of Report
+  Export CSV produces the month's file and enters no screen: the refusal of
+  UC-009 A7 (directory unreachable) is an inline state of the screen that
+  raised it — the page stays rendered and no partial file is produced.
+end note
 note bottom of OffDir
   The clocking view has no no-connection state: a clocking press while the
   network is down goes to Held instead — the press is kept, nothing else is
@@ -1731,7 +1744,7 @@ end note
 @enduml
 ```
 
-**What the topology establishes.** Fourteen screens. Every one is reachable from Sign-in; the only terminal states are Signed out and the sign-in refusal loop; every non-terminal screen has an exit back to the clocking view; every transition carries the use-case step and the constraint that guards it. There is no screen for a news archive (CON-004), none for an audit view (NFR-003), none for role or category administration (CON-005, CON-021, NFR-005), and none for a self-service clocking correction (CON-002) — the declared exclusions hold structurally, not by convention.
+**What the topology establishes.** Fourteen screens. Every one is reachable from Sign-in; the only terminal states are Signed out and the sign-in refusal loop; every non-terminal screen carries the sidebar exits — Home, News, Directory, and for the HR AD group Publish news and Clocking report — back to a peer screen; every transition carries the use-case step and the constraint that guards it. The export action appears on two screens (the clocking view's history card and the report page), both as a self-transition that enters no new screen. There is no screen for a news archive (CON-004), none for an audit view (NFR-003), none for role or category administration (CON-005, CON-021, NFR-005), and none for a self-service clocking correction (CON-002) — the declared exclusions hold structurally, not by convention.
 
 #### Wireframes — employee surfaces
 
@@ -1923,6 +1936,31 @@ end note
     * News
     * Directory
   } | {
+    <b>Today's clocking</b>
+    .
+    The 5-minute retry window has expired. This press was not recorded.
+    .
+    { Pressed at 17:03 | Not recorded }
+    .
+    Report the clocking to HR — HR corrects or inserts it for you.
+    .
+    [Dismiss]
+  }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  { CC Employee Portal · Cuba Corp | MT Miguel Torres · Engineering · Havana | Sign out }
+  ==
+  {
+    * Home
+    * Clock In/Out
+    * News
+    * Directory
+  } | {
     <b>News and announcements</b>
     .
     No connection. News needs the corporate network.
@@ -1952,6 +1990,18 @@ end note
     .
     [Try again]
   }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  <b>Your session has expired</b>
+  .
+  Sign in again to continue. Any unsaved action was not recorded.
+  .
+  [Sign in again]
 }
 @endsalt
 ```
@@ -1988,6 +2038,42 @@ end note
     Category is one of General, HR, IT, Events — no other value
     Featuring this un-features the item featured now
     The publication is audited: author, timestamp
+  }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  { CC Employee Portal · Cuba Corp | HR Administrator · HR AD group | Sign out }
+  ==
+  {
+    * Home
+    * Clock In/Out
+    * News
+    * Directory
+    .
+    -- HR Administrator --
+    * Publish news
+    * Clocking report
+    * Worker categories
+  } | {
+    <b>Edit news item</b>
+    .
+    Title  [New summer schedule starting July 2   ]
+    Body   [Compressed hours 7:00-15:00 Mon-Fri  ]
+    Date   [2026-06-20]
+    Category  ^IT        ^
+    .
+    Feature this item on the news banner
+    .
+    [Save changes]  [Cancel]
+    .
+    The same item keeps its identity — no new publication is created
+    Category is one of General, HR, IT, Events — no other value
+    Saving is audited: author, timestamp — exactly like the publication
+    Featuring this item un-features the item featured now
   }
 }
 @endsalt
@@ -2124,6 +2210,114 @@ end note
 @endsalt
 ```
 
+#### Storyboard walks — the screen path of the E-2 use cases
+
+Two walks draw the screen path across screens, naming the boundary class of the Design Model on each step: the HR oversight walk (UC-010 → UC-011 → UC-009) and the news lifecycle (UC-003 → UC-002 → UC-004 → UC-005).
+
+```plantuml
+@startuml
+title Storyboard walk — HR oversight: spot the incomplete day, correct it, export the month (UC-010, UC-011, UC-009)
+
+|HR Administrator|
+start
+:Sidebar "Clocking report";
+|Portal|
+:CLS-007 Clocking report — the chosen month;
+:One row per employee per calendar day with a clocking;
+
+|HR Administrator|
+:Sees a row: Tue Jun 23 · 08:02 · — · Incomplete · Corrected N;
+
+if (Act on it now?) then (no)
+  |HR Administrator|
+  :Press [Export CSV] — the file carries the same rows;
+  stop
+else (yes)
+  |HR Administrator|
+  :Press [Correct or insert clocking];
+  |Portal|
+  :CLS-008 Correction form — employee and date carried over;
+endif
+
+|HR Administrator|
+:Choose Insert or Correct, enter the times, enter the reason;
+|Portal|
+if (Valid: one Madrid day, no second pair, reason present?) then (no)
+  :Inline refusal — form stays open, nothing recorded;
+  |HR Administrator|
+  :Correct the form and resubmit;
+  stop
+else (yes)
+  :Record the correction as a new fact — the original is kept;
+  :Write the audit record — who, when, previous value, reason;
+  :Mark the day Corrected = Y;
+  |HR Administrator|
+  :Back on Clocking report — the row reads 08:02 · 17:03 · 8.25 · Complete · Corrected Y;
+  :Press [Export CSV];
+  |Portal|
+  :The month's file is produced — eight columns in the declared order;
+  stop
+endif
+
+legend right
+  FR-010 the view changes nothing — the correction is UC-011's
+  FR-011 one pair per day, original never overwritten, reason mandatory
+  FR-009 ClockOut and HoursWorked empty where no clock-out exists — never a zero
+  UC-009 A7 directory unreachable — the export is refused inline, no partial file
+endlegend
+@enduml
+```
+
+```plantuml
+@startuml
+title Storyboard walk — the news lifecycle across the HR screens and the employee view (UC-002, UC-003, UC-004, UC-005, UC-006)
+
+|HR Administrator|
+start
+:Sidebar "Publish news" — CLS-005 News view (HR);
+:Press [Publish new item] — CLS-006 News form;
+:Title, body, date, category from the four declared values;
+if (Featured flag set on the same form?) then (yes)
+  :The item featured now is un-featured in the same action (CON-003);
+else (no)
+endif
+:Press [Publish] — audited: author, timestamp;
+
+|Employee|
+:CLS-003 News view — the item at the top, newest first;
+if (Item flagged featured?) then (yes)
+  :Shown as the banner at the top — the only banner;
+else (no)
+  :Listed without a banner;
+endif
+
+|HR Administrator|
+:Correct a typo — the same item, same identity, no republish (FR-004);
+:Saving writes one audit row — author, timestamp;
+
+|HR Administrator|
+if (Unpublish the item?) then (yes)
+  :Item hidden from employees — never deleted (CON-004);
+  if (Was it the featured one?) then (yes)
+    :Un-featured in the same action — no other item is promoted;
+  else (no)
+  endif
+  |Employee|
+  :The item is gone from the list — no archive screen exists;
+else (no)
+endif
+stop
+
+legend right
+  FR-003 publish — CON-021 category closed list of four
+  FR-004 edit — audited exactly like the publication
+  FR-005 unpublish — hides, never deletes; un-features, promotes nothing
+  FR-006 featured flag — manual only, at most one at any moment
+  CON-003 the invariant holds wherever the change comes from
+endlegend
+@enduml
+```
+
 #### Acceptance criteria the storyboards carry
 
 | Criterion | What the storyboard shows |
@@ -2132,7 +2326,7 @@ end note
 | AC-002 — HR publishes a news item without technical assistance | The News form holds title, body, date and category on one screen; the category is a select over the four declared values (CON-021); the feature flag sits on the same form |
 | AC-003 — a colleague's phone or email found in under 10 seconds | One search field over name, department or office, a category filter, and one person card per colleague carrying the six AD fields plus the category (FR-007) |
 | AC-004 — 80% of employees complete one clocking with no prior training | The same single-button clocking view, reached immediately after sign-in — no instruction, no help page, no second control |
-| AC-005 — a clocking made during a 5-minute network outage is not lost | The Held state keeps the press in the browser, shows the pressed time and retries; the directory and news show the no-connection message and cache nothing |
+| AC-005 — a clocking made during a 5-minute network outage is not lost | The Held state keeps the press in the browser, shows the pressed time and retries; the press reported to HR state follows the expired window; the directory and news show the no-connection message and cache nothing |
 
 ## Traceability
 
