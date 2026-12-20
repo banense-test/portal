@@ -244,63 +244,6 @@ Priority for the Project Manager's iteration planning: risk carried, structural 
 | 8 | UC-008 Assign Worker Category | Low | The only write the portal makes about a person; two-column link only | CON-005, CON-007 |
 | 9 | UC-002 Read Internal News | Low | Settled by the closed category list and newest-first ordering | CON-021, CON-003 |
 
-### UC-009 Export Monthly Clocking CSV — candidate architecture exercised
-
-```plantuml
-@startuml
-title UC-009 Export Monthly Clocking CSV — candidate architecture exercised (Use-Case view)
-
-actor "HR Administrator\nHR AD group — NFR-005" as HR
-participant "COMP-001\nPortal Pages" as PAGES
-participant "COMP-008\nIdentity and\nAuthorisation" as AUTH
-participant "COMP-004\nClocking Report\nExport" as EXP
-participant "COMP-010\nAD Directory\nGateway" as GATE
-database "COMP-011\nPortal Data Store" as DB
-participant "Active Directory\nLDAP read only" as AD
-
-HR -> PAGES : select a calendar month to export
-activate PAGES
-PAGES -> AUTH : is the caller in the HR AD group?
-activate AUTH
-AUTH --> PAGES : yes / no (NFR-005 — server-side)
-deactivate AUTH
-
-alt HR group member
-  PAGES -> EXP : export(month)
-  activate EXP
-  EXP -> DB : read clockings of the month window\nin Europe/Madrid (CON-008)
-  activate DB
-  DB --> EXP : clockings — one per employee per date,\ncorrected flag, idempotency key
-  deactivate DB
-
-  EXP -> GATE : resolve full name for each AD user id
-  activate GATE
-  GATE -> AD : LDAP read — read only (CON-006)
-  AD --> GATE : full name (may be partially populated)
-  deactivate GATE
-  GATE --> EXP : id -> full name
-  deactivate GATE
-
-  EXP -> EXP : one row per employee per date with a clocking;\nempty ClockOut and HoursWorked on an incomplete day;\nCorrected Y/N; column order fixed (FR-009)
-  EXP --> PAGES : CSV stream
-  deactivate EXP
-  PAGES --> HR : the file
-else not an HR group member
-  PAGES --> HR : refused — no export (NFR-005)
-end
-
-deactivate PAGES
-
-note right of EXP
-  EmployeeId is the AD sAMAccountName from the authenticated
-  session, written as-is — no mapping table (CON-009).
-  A day with no clocking produces no row.
-  HoursWorked is computed from recorded times, not from the
-  minute-rounded display values (FR-009).
-end note
-@enduml
-```
-
 ### UC-011 Correct or Insert Clockings — the audited correction path exercised
 
 ```plantuml
