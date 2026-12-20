@@ -419,6 +419,66 @@ end note
 @enduml
 ```
 
+### UC-011 Correct or Insert Clockings — the audited correction path exercised
+
+```plantuml
+@startuml
+title UC-011 Correct or Insert Clockings — the correction recorded as a new fact, with its audit row in the same transaction
+
+actor "HR Administrator\nHR AD group — NFR-005" as HR
+participant "COMP-001\nPortal Pages" as PAGES
+participant "COMP-008\nIdentity and\nAuthorisation" as AUTH
+participant "COMP-003\nHR Clocking\nOperations" as HROP
+participant "COMP-009\nAudit Trail" as AUDIT
+database "COMP-011\nPortal Data Store" as DB
+
+HR -> PAGES : pick the employee and the calendar date,\nenter the times and the free-text reason
+activate PAGES
+PAGES -> AUTH : validate session and HR AD group (NFR-005)
+activate AUTH
+AUTH --> PAGES : HR level, or refused
+deactivate AUTH
+
+alt not in the HR AD group
+  PAGES --> HR : refused server-side — no self-service correction path (CON-002)
+else HR level
+  PAGES -> HROP : correctOrInsert(employee, date, times, reason)
+  activate HROP
+  HROP -> HROP : validate — one calendar day in Europe/Madrid (CON-001);\nreason present (CON-002)
+  HROP -> DB : begin transaction
+  activate DB
+  DB -> DB : insert the correction as a NEW clocking row superseding the\neffective row of its kind — the original row is never updated\nand never deleted (CON-002)
+  HROP -> AUDIT : append(who, when, previous value, reason)
+  activate AUDIT
+  AUDIT -> DB : insert the audit row — same transaction (NFR-003)
+  DB --> AUDIT : ok
+  deactivate AUDIT
+  DB --> HROP : commit
+  deactivate DB
+  HROP --> PAGES : correction stored, day marked corrected
+  deactivate HROP
+  PAGES --> HR : confirmation — the day now exports Corrected = Y (FR-009)
+end
+
+deactivate PAGES
+
+note over DB
+  A failed audit insert fails the whole correction: a correction
+  without its audit record never commits.
+end note
+note over AUDIT
+  The only audit family that carries a previous value
+  and a free-text reason (SS-03).
+end note
+@enduml
+```
+
+The correction path is the only place where three components write together: COMP-003 writes the correcting row, COMP-009 the audit row, and both commit through COMP-011 in one transaction. The original clocking row is never updated and never deleted — the correction is a new row that supersedes the effective one, so the previous value in the audit record is still a readable row.
+
+### Which component answers which use case
+
+The Realizes edges from this document: COMP-001 to all eleven (it renders every screen); COMP-002 to UC-001; COMP-003 to UC-010 and UC-011; COMP-004 to UC-009; COMP-005 to UC-002, UC-003, UC-004, UC-005, UC-006; COMP-006 to UC-007; COMP-007 to UC-008. COMP-008, COMP-009, COMP-010, COMP-011 and COMP-012 are mechanism and boundary carriers: they derive from the requirements and constraints they answer and are depended on by the components above, rather than realizing a use case of their own.
+
 ## Logical View
 ### Component diagram — layers, components and interfaces
 
