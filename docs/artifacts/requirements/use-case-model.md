@@ -2346,6 +2346,60 @@ endlegend
 | AC-004 — 80% of employees complete one clocking with no prior training | The same single-button clocking view, reached immediately after sign-in — no instruction, no help page, no second control |
 | AC-005 — a clocking made during a 5-minute network outage is not lost | The Held state keeps the press in the browser, shows the pressed time and retries; the press reported to HR state follows the expired window; the directory and news show the no-connection message and cache nothing |
 
+### Audit subject required per audited use case
+
+Five use cases oblige the audit record of SS-03 and NFR-003 to name a subject: the thing the row attests. The requirement each states — the row must carry the subject, not only who and when — is what a design element that realizes these use cases has to satisfy.
+
+| USE CASE | Audited event | Recorded content | Subject the row must name |
+|---|---|---|---|
+| UC-003 | Publish a news item | author, timestamp | the news item published |
+| UC-004 | Edit a published news item | author, timestamp | the news item edited |
+| UC-005 | Unpublish a news item | author, timestamp | the news item unpublished |
+| UC-008 | Assign or clear a worker category | author, timestamp | the worker whose category changed |
+| UC-011 | Correct or insert a clocking | who, when, previous value, free-text reason | the worker AND the calendar date |
+
+A row naming only who and when cannot answer which item, whose category, or whose day the event touched — the event plus the actor do not identify its subject. UC-011 is the only audited event that also carries a previous value and a free-text reason (CON-002); the other four carry author and timestamp.
+
+The employee's own clock-in or clock-out press (UC-001) is not an audited event: the stored clocking row already carries who (the AD sAMAccountName from the session) and when (the client timestamp, in UTC). An unpublish never removes an audit row — unpublishing hides, it never deletes (CON-004).
+
+```plantuml
+@startuml
+title Portal — the audit subject each audited use case requires (NFR-003, SS-03)
+
+skinparam classAttributeIconSize 0
+
+package "The requirement — Use-Case Model" as REQ {
+  class "UC-003 Publish News Item" as UC003
+  class "UC-004 Edit Published News Item" as UC004
+  class "UC-005 Unpublish News Item" as UC005
+  class "UC-008 Assign Worker Category" as UC008
+  class "UC-011 Correct or Insert Clockings" as UC011
+}
+
+class "The audit record the row must be attributed to\n(CLS-025 AuditRecord, INT-008 IAuditTrail — Design Model)" as AUD {
+  author
+  timestamp
+  subject (news item | worker | worker + calendar date)
+  previous value and free-text reason — UC-011 only
+}
+
+UC003 --> AUD : names the news item
+UC004 --> AUD : names the news item
+UC005 --> AUD : names the news item
+UC008 --> AUD : names the worker
+UC011 --> AUD : names the worker and the calendar date
+
+note bottom of AUD
+  NFR-003: a reader of the database must be able to tell which
+  news item, whose worker category, and whose calendar day a row
+  attests. The subject is part of the record, not a join the
+  reader performs (SS-03).
+  UC-011 is the only audited event that also carries a previous
+  value and a free-text reason (CON-002).
+end note
+@enduml
+```
+
 ## Traceability
 
 | Element | Traces From | Link Type | Traces To |
