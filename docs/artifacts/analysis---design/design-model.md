@@ -1709,7 +1709,7 @@ Four of the sixteen design classes are persisted entities, each in one record fa
 |---|---|---|---|
 | CLS-013 ClockingRecord | Clocking — an append-only chain | `Id` key; unique `IdempotencyKey` (null on a correction, AC-005); unique `SupersedesClockingId` (SS-12); one effective row per `EmployeeAccount`, `CalendarDate`, `Kind` (CON-001); no update, no delete (CON-002) | CLS-012, CLS-014 |
 | CLS-018 NewsItem | News item | `Id` key; partial unique index on `IsFeatured` — at most one featured row for every write path (CON-003); `IsPublished` false hides, the row stays (CON-004) | CLS-017 |
-| CLS-022 WorkerCategoryLink | Worker-category link — two columns | `AdUserId` key; `Category` from the four declared values or null (CON-005, CON-007) | CLS-022 row written by CLS-021 |
+| CLS-022 WorkerCategoryLink | Worker-category link — two columns | `AdUserId` key; `Category` from the four declared values or null (CON-005, CON-007) | CLS-021 |
 | CLS-025 AuditRecord | Audit records — append only | `Id` key; no update, no delete; exactly the subject attributes of its event are set — `SubjectNewsItemId` for the three news events, `SubjectAdUserId` for `CategoryChanged`, `SubjectAdUserId` and `SubjectCalendarDate` for `ClockingCorrected` (NFR-003); `PreviousValue` and `Reason` populated for `ClockingCorrected` only (NFR-003, SS-03) | CLS-024 |
 
 ```plantuml
