@@ -2,23 +2,23 @@
 ### Reviewer lens
 <!-- review: Elaboration I3 -->
 
-**Review executed.** LCA milestone review of Elaboration iteration 3. 11 artifacts inspected against their IARI inspection lists (132 points: 112 Pass, 7 Fail, 13 NotApplicable). 5 new findings recorded, all Minor. 7 prior findings of this lens closed. 7 open PRs classified; none carries a phase-discipline violation.
+**Review executed.** LCA milestone review of Elaboration iteration 3, disposition pass. 11 artifacts carry this lens's inspection of the milestone (132 points). 5 new findings recorded, all Minor, all contained. The prior findings ledger of this lens is **fully closed** — every one of the work order's 7 named findings now reads Resolved in its ledger: UCM#F5, Risk List#F3, TES#F7, TES#F8, Design Model#F2, Test Case#F1 closed in the prior pass, and Change Request#F1 closed this pass after the ledger verification proved the artifact's correction live. One of this lens's findings remains open and was re-recorded under its key this pass: TES#F9.
 
-| Artifact | Points: Pass / Fail / n.a. | New findings |
-|---|---|---|
-| Software Architecture Document | 14 / 1 / 0 | F6 Minor |
-| Design Model | 16 / 4 / 0 | F3, F4, F5 (3 Minor) |
-| Use-Case Model | 19 / 0 / 9 | — |
-| Development Case | 12 / 0 / 0 | — |
-| Vision | 11 / 0 / 0 | — |
-| Supplementary Specification | 9 / 0 / 0 | — |
-| Risk List | 10 / 0 / 0 | — |
-| Iteration Plan | 12 / 0 / 0 | — |
-| Test Case | 13 / 0 / 0 | — |
-| Test Evaluation Summary | 6 / 2 / 0 | F9 Minor |
-| Change Request | 10 / 0 / 1 | — |
+| Artifact | Points: Pass / Fail / n.a. | New findings | Open now |
+|---|---|---|---|
+| Software Architecture Document | 14 / 1 / 0 | F6 Minor | 1 (F6, owner: Software Architect) |
+| Design Model | 16 / 4 / 0 | F3, F4, F5 (3 Minor) | 3 (F3/F4/F5, owner: Designer) |
+| Use-Case Model | 19 / 0 / 9 | — | 0 — F5 Resolved |
+| Development Case | 12 / 0 / 0 | — | 0 |
+| Vision | 11 / 0 / 0 | — | 0 |
+| Supplementary Specification | 9 / 0 / 0 | — | 0 |
+| Risk List | 10 / 0 / 0 | — | 0 — F3 Resolved |
+| Iteration Plan | 12 / 0 / 0 | — | 0 |
+| Test Case | 13 / 0 / 0 | — | 0 — F1 Resolved |
+| Test Evaluation Summary | 6 / 2 / 0 | F9 Minor (recorded-again, occurrence 2) | 1 (F9, owner: Test Manager) |
+| Change Request | 10 / 0 / 1 | — | 0 — F1 Resolved this pass |
 
-**State at entry.** Build: run 50634013952 at 4734ab45 on `main`, success. Tracker: 19 issues read live, 18 open and 1 closed (Issue #4). The 7 open pull requests are classification objects, not review objects — each was disposed in S1 before anything else read an artifact.
+**State at entry.** Build: run 50654403330 at 8118d0ca on `main`, success. Tracker: 19 issues, 18 open, one closed (Issue #4). PRs: 7 open, all head `feature/*` → base `iteration/*` — none a phase-discipline violation; PR #24 held CHANGES_REQUESTED on the composition-root rework the CCB ordered; no open iteration-close PR to `main` exists (#16 closed). The 7 open pull requests are classification objects, not review objects.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
