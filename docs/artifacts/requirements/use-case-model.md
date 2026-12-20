@@ -986,6 +986,11 @@ endlegend
 - **A2 — the caller is not in the HR AD group.** The portal refuses server-side (SS-02).
 - **A3 — the item is already unpublished.** Nothing changes and no second audit record is written.
 
+**Rules this use case must not break**
+
+- The record is never deleted — deletion would destroy the audit trail (CON-004). There is no hard delete and no archive screen.
+- At most one item is featured wherever the change comes from, not only in the form HR happens to use (CON-003).
+
 **Exception paths**
 
 | Path | Portal response | Left behind |
