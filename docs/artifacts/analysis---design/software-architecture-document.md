@@ -1027,8 +1027,8 @@ class "ClockingRecord" as CLK {
 }
 
 class "ClockingCorrectionAudit" as CAUD {
-  + ADUserAccountName : string
-  + CalendarDate : date
+  + SubjectAdUserId : string
+  + SubjectCalendarDate : date
   + ChangedBy : string
   + ChangedAtUtc : timestamptz
   + PreviousValue : text
@@ -1045,6 +1045,7 @@ class "NewsItem" as NEWS {
 }
 
 class "NewsAudit" as NAUD {
+  + SubjectNewsItemId : bigint
   + Action : Publish | Edit | Unpublish
   + Author : string
   + OccurredAtUtc : timestamptz
@@ -1056,7 +1057,7 @@ class "WorkerCategoryLink" as WCL {
 }
 
 class "CategoryChangeAudit" as CCAUD {
-  + ADUserId : string
+  + SubjectAdUserId : string
   + ChangedBy : string
   + ChangedAtUtc : timestamptz
 }
@@ -1093,7 +1094,15 @@ end note
 note bottom of CAUD
   NFR-003: append only, read directly from the database; no in-portal view.
   This is the only audit family carrying a previous value and a reason (SS-03).
-  CalendarDate is the day the correction applies to, in Europe/Madrid (CON-008).
+  SubjectCalendarDate is the day the correction applies to, in Europe/Madrid (CON-008).
+end note
+note bottom of NAUD
+  Every audit record names its subject: R013 — a row carrying only actor
+  and time cannot say which news item was published, edited or
+  unpublished, whose category changed, or whose day was corrected, so
+  NFR-003's attribution cannot be read from the row alone. All three
+  families carry the subject id and the store refuses a row without one
+  (ck_audit_subject).
 end note
 @enduml
 ```
@@ -1103,7 +1112,7 @@ end note
 | Clocking | An append-only chain of rows keyed by employee AD user id, calendar date and kind; the clocking press carries the client timestamp in UTC and its idempotency key, a correction carries `IsCorrection` and the `SupersedesClockingId` of the row it replaces | Unique idempotency key (AC-005, R008); unique supersession on `SupersedesClockingId` (SS-12); at most one effective row of each kind per employee per calendar date (CON-001) |
 | News item | One row per news item with its category, featured flag and published flag; unpublish flips the flag and keeps the row | At most one row with the featured flag set (CON-003) |
 | Worker-category link | Exactly two columns: AD user id and category | One category per AD user id, from the closed list of four or null (CON-005, CON-007) |
-| Audit records | Append-only rows for publish, edit, unpublish, category change, and clocking correction or insertion | Never deleted; the clocking correction audit row alone carries a previous value and a reason (NFR-003, CON-002) |
+| Audit records | Append-only rows for publish, edit, unpublish, category change, and clocking correction or insertion; each row names its subject — the news item, the AD user id, or the AD user id and calendar date | Never deleted; every row carries a subject (NFR-003, R013); the clocking correction audit row alone carries a previous value and a reason (NFR-003, CON-002) |
 
 | Derived value | How it is derived | Enforces |
 |---|---|---|
@@ -1112,6 +1121,19 @@ end note
 | Hours worked | from the effective recorded times, not from the minute-rounded values shown | FR-009 |
 
 There is no employee table. The six non-category fields live only in AD (CON-006) and are read through COMP-010 by AD user id.
+
+### Audit record attribution
+
+NFR-003 requires the audit to record who published, edited and unpublished each news item, who changed a worker's category, and who corrected or inserted a clocking. A row carrying only actor and timestamp cannot be read back to the thing it audited — the defect R013 records. The subject is therefore part of every audit row, in the store and in the append contract:
+
+| Audit event | Subject carried by the row |
+|---|---|
+| News publish, edit, unpublish | the news item id |
+| Worker-category change | the AD user id whose category changed |
+| Clocking correction or insertion | the AD user id and the calendar date of the day corrected |
+
+The subject columns are on the store side already (TBL-004). The design classes that write them and the append contract that requires them are the Designer's R013 avoid stage in the Design Model.
+
 ## Size and Performance
 | Measure | Declared threshold | Load basis | Architectural response |
 |---|---|---|---|
