@@ -371,7 +371,7 @@ endlegend
 
 ### Next Iteration Plan
 
-Construction iteration 1 — the first Construction iteration, built now as a stage sequence only. Its fine plan, exit criteria and critical chain are written when E-2 closes and it becomes the current plan, from the measured actual of the Elaboration phase if that phase closes. No work item carries a size.
+Construction iteration 1 — the first Construction iteration, built now as a stage sequence only. Its fine plan, exit criteria and critical chain are written when E-3 closes and it becomes the current plan, from the measured actual of the Elaboration phase if that phase closes. No work item carries a size.
 
 | # | Work item (process stage) | Owner role | Discipline / intensity | Produces |
 |---|---|---|---|---|
@@ -397,7 +397,7 @@ Construction iteration 1 — the first Construction iteration, built now as a st
 | 20 | Configuration Status | Configuration Manager | Configuration & Change Management — High | `docs/BRANCHING_STRATEGY.md` |
 | 21 | Change Request Management | Change Control Manager | Configuration & Change Management — High | Change Request ledger |
 
-**What C-1 is not yet.** It is not fine-grained: its use cases are selected (UC-001, UC-007, UC-009 — Use Cases and Scenarios Addressed), the stages the Construction discipline order runs are named, and nothing is sized. One thing is fixed: no declared scope is cut or deferred, and no agent role is added.
+**What C-1 is not yet.** It is not fine-grained: its use cases are selected (UC-001, UC-007, UC-009 — Use Cases and Scenarios Addressed), the stages the Construction discipline order runs are named, and nothing is sized. One thing is fixed: no declared scope is cut or deferred, and no agent role is added. Its entry condition is the LCA milestone granted at Gate B; until then it is the plan behind that gate, not a commitment to advance.
 
 ```plantuml
 @startuml
@@ -447,7 +447,7 @@ Configuration & Change Management — High;
 stop
 
 legend right
-  C-1 builds the three mechanisms E-2 proved into the declared behaviour.
+  C-1 builds the three mechanisms E-3 proved into the declared behaviour.
   No work item is sized: the forecast base is the closed-phase actual of
   Inception (21,539,828 tokens, 1.2 h agent time, 60 min queue) or, when
   Elaboration closes, the Elaboration phase actual the system records.
