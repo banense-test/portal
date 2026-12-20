@@ -820,25 +820,34 @@ PR #10 was opened by this lens (the Implementer hands off a labelled branch; the
 **No new action item beyond the finding:** the one open Major names its owner and the precise act (Formal Trace Registration) that closes it.
 
 ### Management Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-Closure acts of this lens at this LCA milestone, tool call first, narrative second:
+<!-- review: Elaboration I2 -->
 
-| Finding | Disposition | What was verified (tool result backing it) |
-|---|---|---|
-| Iteration Plan#F1 (Minor, contained-defect, Inception I3) | **Resolved** | The plan removed every restated build observation: the plan states no build observation of its own; work items 14–15 and the critical-chain legend cite the Risk List's R011 row by id; neither `50524225789` nor `ab5379b` occurs anywhere in the current Iteration Plan content. Resolution materialized via `resolve_artifact_finding` (index 0, Resolved) before this text. |
+<!-- review: Elaboration I2, LCA milestone review - Management Reviewer lens -->
 
-Prior MR findings on Risk List and Iteration Assessment: none open (`read_artifact_findings` returned empty for both; Risk List#F1 was closed at the LCO re-review). Nothing carried as Deferred or Rejected. The one defect found persisting was re-recorded under its own key: none.
+**Closure acts of this lens at this LCA milestone, tool call first, narrative second** — the disposals the Work Order ordered, each verified against the corrected artifact before the resolve call:
+
+| Key | Artifact | Severity | Resolved because |
+|---|---|---|---|
+| Iteration Plan#F2 (Major, consumed-defect) | Iteration Plan | Major | Verified by the read this turn: the plan quotes no per-iteration figure of the open iteration anywhere; the only forecast base is the closed Inception actual (21,539,828 tokens / 1.2 h / 60 min); the Iteration Assessment and R007 are cited by id. The Reviewer lens's twin record of the same defect read Resolved before this closure; one defect, two lens records, both closed. |
+| Iteration Assessment#F1 (Major, consumed-defect) | Iteration Assessment | Major | Verified by the read this turn: the section "Reconciliation of the recorded spend and invocation figures" names the per-iteration rows (31,314,560 tokens / 39 invocations across I-1..I-3) as per-iteration observations only, never additive, never a velocity, and the closed-phase actual of record (21,539,828 tokens / 1.2 h / 60 min / 20 agent runs) as Authoritative with "Where they differ, the phase actual of record governs". One quantity, one governing figure. |
+| Review Record#F2 (Major, exit-criterion-unmet - the Gate B progression record) | Review Record | Major | **Stays open, re-recorded under its key.** The gate it failed is not passed: no re-ask and no grant at this E-2 close. This lens's verdict is No-Go (0 Critical; EC-30 not met behind Issue #15; EC-31 partly met; EC-33 met on the design half). It closes when the re-asked Gate B question is granted; it re-records on a refusal. Never an artifact correction and never a scope cut (CON-016). |
+
+Nothing disposed as Deferred or Rejected; prior MR records on Risk List: none open before this review.
 
 **Actions this review orders, by owner and deadline:**
 
 | Finding | Owner | Deadline | What closes it |
 |---|---|---|---|
-| Iteration Plan#F2 (Major, consumed-defect) | Project Manager | at E-2 planning, when E-2 becomes the current plan | Remove the quoted per-iteration figures (59,110,372 tokens / 1:55:33 / 773,296 characters) from the Next Iteration Plan; the E-2 forecast base is the closed Inception phase actual (21,539,828 tokens / 1.2 h / 60 min queue) or the Elaboration phase actual recorded at the phase close; cite the Iteration Assessment and the Risk List's R007 row by id instead of restating the E-1 measurement |
-| Iteration Assessment#F1 (Major, consumed-defect) | Project Manager | its next Project Manager turn | Reconcile the three Inception metric tables with the closed-phase actual of record in both currencies: either reconcile by naming which figures are the per-iteration recorded ledger and which is the closed-phase total the system keeps, or restates the comparison base to the figures its own tables carry (31,314,560 tokens / 39 invocations) |
-| All other findings open project-wide (5 Code Reviewer Majors IM#F1..#F5; Use-Case Model#F4 trace-gap; Design Model#F1 Minor) | their lenses' owners | per those lenses' blocks | Not this lens's to close or re-order; they belong to the Code Reviewer and Reviewer lenses' ledgers |
+| Use-Case Model#F5 (Major, trace-gap) | System Analyst | its next turn, before the Gate B ask | Formal Trace Registration of the amended audit classes against the 15 audit-class Realizes edges; the Inception precedent (UCM#F2) and the E-1 precedent (UCM#F4) cleared the same defect class the same way |
+| The Issue #15 rebase (the CR blocker) | Implementer | its next Implementation turn | Rebase the three approved branches onto the iteration/E2 head over one composition root; PR #10's branch reissued under a conforming name in the same rebase (Issue #20) |
+| R014 materialised (High) and R011 avoid open (Moderate) | Integrator | after the rebase | The merge in the register's order (store contract, then LDAP read, then page script), then the Architecture Build's successful run at the then-head of main |
+| The wire, script and export path executions (Issues #5, #7, #6) | Tester / Implementer / Integrator | after the rebase clears the hold | Executed results for TC-014, TC-015, TC-019, TC-020..TC-032 and the AC-005 retry path - no Blocked verdict standing in for execution (EC-42) |
+| Risk List#F2, #F3 and Iteration Assessment#F2 (Minors, this lens) | Project Manager | its next PM turn | Replace each restated suite/outcome quote with a citation to the owner register; the register's own facts stated without the restated counts |
+| Review Record#F2 (the Gate B progression record) | this lens at the next ask | the re-asked Gate B question | Closes on the stakeholder's grant only; re-records on a refusal |
 
-No Critical exists and no Critical-escalation ask is raised by this lens. Gate B (the LCA confirmation ask to STK-001) is NOT asked at this gate — three exit criteria are unmet and eleven Major finding-records stand open project-wide; the record states the sanction question is this lens's once, at the next gate-relevant ask, once the Review Coordinator finds the review satisfactory.
+No Critical exists project-wide; this lens raises no Critical-escalation ask. The Gate B ask is this lens's once, after the Review Coordinator finds the review satisfactory - the stakeholder's confirmation and sanction each carried as its own answer, the open records inside the question's context.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I1 -->
