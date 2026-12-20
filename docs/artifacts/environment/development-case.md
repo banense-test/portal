@@ -135,17 +135,18 @@ Discipline intensity per phase is the canonical matrix, unchanged. This project 
 
 **No intensity deviation is requested.** The Inception actuals (21,539,828 tokens over three iterations for one phase) are evidence about the cost of re-reading the artifact surface (R007), not about a discipline needing more or less ceremony: the phases' review criteria, milestone reviews and exit criteria are those of the baseline and are applied as written.
 ## Artifacts and Templates
-
 All 16 CORE artifacts are produced, each with the baseline's primary owner. No CORE artifact is omitted, no ownership is reassigned, and no artifact outside the CORE + OPTIONAL universe is produced.
 
-Project-specific templates and forms:
+Project-specific templates and forms — each is a departure the discipline experts set at the Elaboration baseline, not a restatement of the baseline's artifact catalog:
 
-- **Employee data is AD-owned** (CON-006, CON-007). Where the Design Model or the Supplementary Specification describes the directory, the six non-category fields are read-only projections of AD and the portal's own person record is the two-column link `AD user id → category`. No local employee entity, no synchronisation, no reconciliation is modelled.
-- **CSV export contract** (FR-009, CON-009): column order `EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected`; the contract is stated once, in the Supplementary Specification.
-- **UI visual layer** (CON-019): `docs/inputs/employee-portal-design.html` is the mandatory authoritative design. UI artifacts reference it rather than re-deriving a visual language.
-- **Test Cases**: each traces to the UC it verifies (`Tests`) and covers its alternative flow; AC-005's 5-minute retry and duplicate rejection is a mandatory test case.
-- **Traceability** is written once, in the row of the more concrete element's author (§6.2 of the baseline). This document carries none.
-
+- **Employee data is AD-owned** (CON-006, CON-007). Where the Design Model or the Supplementary Specification describes the directory, the six non-category fields are read-only projections of AD and the portal's own person record is the two-column link `AD user id → category`. No local employee entity, no synchronisation, no reconciliation is modelled. The Design Model carries this as a value object that is never persisted, not as a record family.
+- **The store is four record families** — clocking, news item, worker-category link, audit. The column-level physical design (table names, column types, index, constraint, trigger, privilege) is the Database Designer's, stated inside the Design Model; the Design Model is where the persistence model lives because the Data Model optional artifact is not triggered. Record families, invariants and derived values are stated once there and referenced by id elsewhere.
+- **The CSV export contract** (FR-009, CON-009) is stated once, in the Supplementary Specification; the Design Model's export row repeats none of it — it cites FR-009.
+- **The UI visual layer** (CON-019): `docs/inputs/employee-portal-design.html` is the mandatory authoritative design. UI artifacts, the boundary-class patterns and the navigation map reference it rather than re-deriving a visual language; no screen may exist that the declared exclusions forbid (archive, delete, audit view, permission screen, category administration, employee edit, self-service correction).
+- **The UI and the application meet at an interface.** A boundary class calls a component interface of the Software Architecture Document's Logical view and never a design class, and none reaches the Audit Trail, AD Directory Gateway or Portal Store directly. A UI section that describes a screen without naming the interface operation it calls is incomplete.
+- **Test Cases**: each traces to the UC it verifies (`Tests`) and covers its alternative flows; AC-005's 5-minute retry and duplicate rejection is a mandatory test case. A test case whose evidence is a human measurement on the corporate network (NFR-001, NFR-002, NFR-007, AC-001..AC-005) names the human round as its evidence source rather than claiming it from CI.
+- **One fact, one place.** An artifact states the observed state it owns — the Risk List owns the build observation on its R011 row, the Test Evaluation Summary owns its build-of-record row — and every other artifact cites it by id. No artifact restates a value another artifact owns, and no diagram title carries an iteration stamp: Document Control alone carries the dating.
+- **Traceability** is written once, in the row of the more concrete element's author (§6.2 of the baseline); an owner's table never copies an edge into `Traces To` except `DependsOn`. This document carries none.
 ## Optional Artifact Triggers
 
 All six OPTIONAL artifacts were evaluated against this project's real facts; none fires. The trigger evaluation is re-run every iteration and recorded with the optional-artifact trigger record.
