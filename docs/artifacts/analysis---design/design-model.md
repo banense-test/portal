@@ -3165,6 +3165,7 @@ Home --> Home : complete pair today — no second pair exists (CON-001)
 Home --> Held : INT-001 RecordPressAsync not answered — network down (AC-005)
 Home --> Home : Export CSV — guard: HR AD group, INT-003 ExportMonthAsync returns the CSV
 Home --> Home : Export CSV refused — directory unreachable, no file produced (UC-009 A7)
+Home --> Home : Export CSV refused — month not a calendar month, inline, nothing read (UC-009 A8)
 
 Held --> Home : INT-001 RecordPressAsync answered within 5 min (WasDuplicate true or false — SS-08)
 Held --> Held : retry — same client timestamp, same idempotency key (SS-08)
@@ -3211,6 +3212,7 @@ Report --> NewsAdmin : sidebar Publish news — guard: HR AD group
 Report --> Report : change the calendar month — INT-002 MonthOverviewAsync
 Report --> Report : Export CSV — guard: HR AD group, INT-003 ExportMonthAsync returns the CSV
 Report --> Report : Export CSV refused — directory unreachable, no file produced (UC-009 A7)
+Report --> Report : month not a calendar month — refused inline, nothing read, no file (UC-009 A8, UC-010 A6)
 Report --> Corr : Correct or insert clocking — guard: HR AD group
 
 Corr --> Report : saved — INT-002 CorrectAsync / InsertAsync answered; audit row appended with previous value and reason (SS-03); the day exports Corrected = Y (SS-07)
@@ -3243,14 +3245,15 @@ note bottom of News
   state is drawn — the entry-to-state table below carries the rest.
 end note
 note bottom of Report
-  The export refusal is an inline state: the page stays
-  rendered and shows the no-connection message — no
-  separate screen is entered, no partial file is produced
-  (UC-009 A7). The Export CSV control is reachable from
-  two screens — this page and the clocking view's history
-  card — both call INT-003 ExportMonthAsync (CLS-002, CLS-007);
-  SEQ-003 draws the CLS-007 lifeline and the CLS-002 entry is
-  the same collaboration.
+  Both export refusals are inline states: the page stays rendered
+  and shows the refusal in place — the directory unreachable
+  (UC-009 A7) and the month not a calendar month (UC-009 A8,
+  UC-010 A6). No separate screen is entered, nothing is read,
+  no partial file is produced, never an unhandled error. The
+  Export CSV control is reachable from two screens — this page
+  and the clocking view's history card — both call INT-003
+  ExportMonthAsync (CLS-002, CLS-007); SEQ-003 draws the CLS-007
+  lifeline and the CLS-002 entry is the same collaboration.
 end note
 note bottom of SignIn
   The clocking view is the first screen after sign-in —
