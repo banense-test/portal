@@ -398,6 +398,107 @@ endlegend
 @enduml
 ```
 
+### Elaboration iteration 2 — the four phase objectives
+
+Judged against the exit criteria the Iteration Plan carried for this iteration (EC-30, EC-31, EC-33, EC-36, EC-39..EC-47) and the Test Evaluation Summary. A criterion is judged on its own evidence — the artifact section or observation named beside it. The findings open at this assessment are cited beside the line they bear on; their closure is the recording lens's act in the milestone review that follows this record.
+
+| Phase objective | Outcome | Basis |
+|---|---|---|
+| Establish Architecture Baseline | Partly met — variance J | The baseline is refined and its one design gap is closed: R013's avoid stage landed and the Design Model carries the three audit subject attributes on CLS-025, the AuditEntry command and INT-008 (EC-33). The baseline is still not PROVEN: the three mechanism branches did not merge (Issue #15), the head of `main` carries the web scaffold only, and 46 of 46 Test Cases are Blocked — EC-30, EC-31 and EC-41 not met |
+| Address High-Risk Elements | Partly met — variance J | R013 is retired on the Design Model section (the one risk this iteration retired). R001, R006 and R008 stay open on evidence rather than assumption: the migration applies and its unique index fires (Issue #4 closed), but Issues #5, #7, #17 and #19 are open and no Test Case has executed — EC-40 partly met, EC-42 not met |
+| Refine Requirements | Met | The requirements baseline stands with no scope added and none dropped: UC-001..UC-011 trace 1:1 to FR-001..FR-011, no change request names a scope change, and no screen was added for an excluded capability — EC-43, EC-44 |
+| Develop Detailed Plan | Met — variance K on the spend | The plan carries E-2 as the current plan and Construction C-1 as the next, the Construction schedule baselined, no work item sized in a unit this system does not measure, the closed Inception actual as its only forecast base in both currencies reported apart, no declared scope cut and no agent role added — EC-44 |
+
+**The iteration's own objectives, against EC-30..EC-47.**
+
+| # | Objective | Outcome | Evidence |
+|---|---|---|---|
+| O1 | The architecture is PROVEN by execution on UC-001, UC-007, UC-009 | **Not met** | `scm_get_build_status(main)`: run 50531663753 at commit 47818c55, success — the web scaffold only. Issue #15 records PRs #10, #12 and #13 refused with merge conflicts on `src/Portal.Web/Program.cs`. Test Case § Architecture Test Execution: 46 of 46 Blocked, no Pass, no Fail — EC-30 and EC-31 not met |
+| O2 | Every finding the LCA review left open on the Implementation Model is corrected and re-reviewed, and the five approved change requests are closed | **Partly met** | The five Code Reviewer Majors (Implementation Model#F1..#F5) are no longer open in the findings ledger; the Code Reviewer's iteration 2 record is Implementation Model#F6, a Minor. Of the five change requests, Issue #4 is closed `cr:complete`; Issues #5, #6, #7 and #8 are left open by the CCB because PRs #10, #12 and #13 are held by Issue #15 — EC-39 met, EC-40 partly met |
+| O3 | R013 is avoided — the audit row can name its subject in the class, not only in the table | **Met** | Design Model — Design Packages and Classes: CLS-025 AuditRecord and the AuditEntry command carry `SubjectNewsItemId`, `SubjectAdUserId` and `SubjectCalendarDate`; INT-008 `AppendAsync` requires the subject of the event per `ck_audit_subject`; `AuditTrailWriter.ValidateSubject` holds the same rule. Risk List — R013 retired on that section — EC-33 met, EC-45 met |
+| O4 | The Architecture Baseline Gate records its verdict on the architecture build | **Not met** | No verdict of the Architecture Baseline Gate on an architecture build is recorded, and no architecture build exists on the head for it to accept: the branches are unmerged (Issue #15) — EC-36 partly met |
+| O5 | The risk register is re-read against what execution proved | **Met** | Risk List re-read at this assessment: R013 retired on the Design Model section; R014 re-scored High (P4 × I4 = 16) on its materialisation as Issue #15; R011, R001, R006, R008, R010 and R012 re-read; no further risk retired — EC-45 |
+| O6 | The LCA milestone is put to the stakeholder on a proven baseline | **Not this iteration's to declare** — the milestone review runs after this assessment | Evaluation Criteria; the LCA milestone review that follows |
+
+**Three of six objectives missed, and the miss is the same gap in each.** O1, O2 and O4 all turn on one thing: the three mechanism branches are not merged, so no architecture build exists on the head and no Test Case can execute. Issues #5, #6, #7 and #8 do not fail on their own merits — each is held by Issue #15. That is variance J, recorded below with its root cause and its adjustment.
+
+**Variance J — the mechanism branches did not merge, and the architecture is not on the head.** Root cause: the three branches built in parallel against one composition root, and the Integrator's merge attempt recorded Issue #15 — PRs #10, #12 and #13 refused with merge conflicts on `src/Portal.Web/Program.cs` — naming the three subsystems it holds, UC-001, UC-007 and UC-009. This is R014 materialising. Adjustment: the CCB approved Issue #15 with the Implementer as executor (`priority:critical`) — rebase the three head branches onto the iteration/E2 head over one composition root, PR #10's branch reissued under a conforming name in the same rebase (Issue #20). R014 is re-scored High (P4 × I4 = 16) with that stage as its `avoid` stage; R011's `avoid` stage — the Integrator's Architecture Build — is outstanding behind it. **No declared scope is cut and no agent role is added:** the remedy is another iteration of the phase, carrying the same four exit criteria with their wording intact.
+
+**Variance K — the iteration measured above the base its plan was written against.** Root cause: the iteration re-read a live artifact surface of 1,073,258 characters across 13 artifacts and closed one of its six objectives. The measured spend of this iteration is recorded here as the Iteration Assessment's own observation — a per-iteration reading, not a phase actual: **no Elaboration phase actual exists, because the phase has not closed**, so it is quoted nowhere as a forecast base (this record, Reconciliation of the recorded spend and invocation figures; Iteration Plan#F2). Adjustment: R007 stays High, and the adjustment it forces is convergence on the three exit criteria the iteration did not close — the merge (Issue #15), the architecture build, and the executed results. No token cap is set and no declared scope is cut or deferred (CON-016).
+
+**No objective was declared met on an assertion.** O1, O2 and O4 are recorded not met or partly met, each with the artifact or observation that decides it and the adjustment it forces. The LCA milestone is not this record's to declare — the milestone review reads this assessment and Gate B is the stakeholder's answer.
+
+```plantuml
+@startuml
+title Portal — Elaboration E-2 as executed: the critical chain, the variances, and where each adjustment lands
+
+start
+
+:Process Engineer — Development Case · Contribution Guide
+Environment — Medium
+the Development Case re-recorded for this iteration, business-process-led false,
+real-time-system false, all six OPTIONAL triggers not fired;
+
+:Requirements — Use-Case Specification, thresholds, storyboard
+System Analyst, Requirements Specifier, User Interface Designer — High
+the requirements baseline stands, no scope added, none dropped;
+
+:Analysis and Design — the baseline refined
+Software Architect, Designer, Database Designer, User Interface Designer — Critical
+the avoid stage of R013 LANDED — CLS-025 AuditRecord, the AuditEntry command and INT-008
+carry SubjectNewsItemId, SubjectAdUserId and SubjectCalendarDate per ck_audit_subject;
+
+:Implementation — the five Code Reviewer Majors reworked
+Implementer — Medium
+Implementation Model F1 through F5 are no longer open in the findings ledger,
+and the Code Reviewer iteration 2 record is Implementation Model F6, a Minor;
+
+:Implementation — the merge of the three mechanism branches
+Integrator — Medium
+Issue #15 — PRs #10, #12 and #13 refused with merge conflicts on
+src/Portal.Web/Program.cs, the three branches rewriting one composition root;
+
+if (did the three branches merge onto one line?) then (no)
+  :VARIANCE I — R014 materialised, the architecture is not on the head;
+  note right
+    Adjustment: the CCB approved Issue #15 with the Implementer as executor —
+    rebase the three head branches onto iteration/E2 over one composition root.
+    R014 re-scored High, P4 x I4 = 16, strategy avoid, that stage named.
+    The Architecture Build, the avoid stage of R011, did not execute.
+  end note
+else (yes)
+  :the merged head builds at the then-head;
+endif
+
+:Test — Architecture Test Execution
+Test Manager, Test Designer, Tester, Test Analyst — Medium
+46 Test Cases, every one Blocked, Issues #17, #18, #19 and #20 raised,
+Issue #4 closed complete, Issues #5, #6, #7 and #8 left open by the CCB;
+
+:Change Control — the CCB dispositions
+Change Control Manager — Medium
+Issues 15, 17, 18, 19 and 20 approved with an executor named,
+Issue 4 closed, Issues 5 through 8 left open with a reason recorded;
+
+:Project Manager — Iteration Assessment and Risk List re-read
+R013 retired on the Design Model section, R014 re-scored High,
+R011, R001, R006, R008, R010 and R012 re-read, no further risk retired;
+
+:LCA milestone review — follows this assessment;
+:Stakeholder LCA confirmation gate — asked once, by the Management Reviewer;
+
+stop
+
+legend right
+  No declared scope was cut or deferred, and no agent role was added.
+  Tokens and elapsed time are agent work, the gate is days of queue time —
+  reported apart, never summed. No token cap exists, CON-016.
+  No Elaboration phase actual exists — the phase has not closed.
+  Business Modeling is inactive and the Capsule Designer does not work here.
+endlegend
+@enduml
+```
+
 ## Adherence to Plan
 Fourteen of the sixteen planned work items had run when this assessment was written; items 15 and 16 — the LCO milestone review and the stakeholder confirmation gate — follow it. Twelve of the fourteen ran as the plan carried them. Two showed variance: one produced more than the plan expected for it (variance B), one exit condition held only at an earlier commit than the head of the branch (variance A).
 
