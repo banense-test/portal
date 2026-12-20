@@ -2421,8 +2421,9 @@ note right of T_AUD
   ck_audit_clocking_carries_value_and_reason: previous_value and reason are
   NOT NULL for ClockingCorrected and NULL for the other four events — NFR-003
   Append only: the application role holds SELECT, INSERT only (NFR-003, SS-03).
-  The three subject columns realise the attribution NFR-003 requires;
-  CLS-025 must carry the matching attributes.
+  The three subject columns carry the attribution NFR-003 requires and match
+  CLS-025 AuditRecord / AuditEntry attribute for attribute; INT-008 AppendAsync
+  requires them per event.
 end note
 @enduml
 ```
