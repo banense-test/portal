@@ -124,12 +124,16 @@ stop
 @enduml
 ```
 ## Disciplines and Intensity
-Discipline intensity per phase is the canonical matrix, unchanged. This project states no deviation from it and none is granted.
+Discipline intensity per phase is the canonical matrix, unchanged. This project states no deviation from it and none is granted; the matrix is confirmed at the intensity of the phase in progress — **Elaboration: Requirements High, Analysis & Design Critical, Implementation Medium, Test Medium, Deployment Low, Configuration & Change Management Medium, Project Management Medium, Environment Medium** — and no other figure is assigned here.
 
-- **Inactive: Business Modeling** — `business-process-led = false` (§ Tailoring Overview). The Business Process Analyst takes no turn. The Glossary optional artifact, whose trigger is specialist vocabulary, is not fired.
-- **Discovery is not declared here**: this project is not built on an existing system, and its role does not work here.
+- **Inactive: Business Modeling** — `business-process-led = false` (§ Tailoring Overview). The Business Process Analyst takes no turn in any phase. The Glossary optional artifact, whose trigger is specialist vocabulary, is not fired.
+- **Inactive: Discovery** — not declared here; this project is not built on an existing system, and the SoftwareArchaeologist does not work here.
 - **Active: Requirements, Analysis & Design, Implementation, Test, Deployment, Configuration & Change Management, Project Management, Environment** — the eight always-active disciplines, each at the canonical matrix intensity for the phase in progress.
-- **Trigger-conditional roles**: the Capsule Designer takes no turn because `real-time-system = false`; the role-activation and OPTIONAL-trigger picture is drawn once, in the diagram of § Optional Artifact Triggers.
+- **Trigger-conditional role: the Capsule Designer takes no turn** — `real-time-system = false`. The role-activation and OPTIONAL-trigger picture is drawn once, in the diagram of § Optional Artifact Triggers.
+
+**Elaboration is Analysis & Design's phase (Critical).** The architecture baseline is the deliverable the phase is judged on, so the intensity the matrix already gives that discipline is applied where the process can carry it: the Software Architect and Designer stages precede the Implementer's executable architecture in the same iteration, and a component boundary, interface contract or design guideline is fixed in the Design Model or the Software Architecture Document before the Implementer codes against it. The Implementer's Elaboration work is the mechanisms the Software Architecture Document's top technical risks name — not a first slice of product features.
+
+**No intensity deviation is requested.** The Inception actuals (21,539,828 tokens over three iterations for one phase) are evidence about the cost of re-reading the artifact surface (R007), not about a discipline needing more or less ceremony: the phases' review criteria, milestone reviews and exit criteria are those of the baseline and are applied as written.
 ## Artifacts and Templates
 
 All 16 CORE artifacts are produced, each with the baseline's primary owner. No CORE artifact is omitted, no ownership is reassigned, and no artifact outside the CORE + OPTIONAL universe is produced.
