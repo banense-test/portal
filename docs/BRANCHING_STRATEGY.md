@@ -18,13 +18,15 @@ component "main\nintegration line — every closed iteration" as MAIN
 component "iteration/E1\nElaboration integration workspace" as IE1
 component "iteration/C1\nConstruction integration workspace" as IC1
 component "feature/E1-R001-ldap-gateway\nElaboration mechanism" as FE1
-component "feature/C1-uc001-clocking\nConstruction feature" as FC1
+component "feature/E2-UC-009-report-export\nElaboration use-case increment" as FE2
+component "feature/C1-UC-001-clocking\nConstruction feature" as FC1
 component "hotfix/T1-subject\nTransition hotfix" as HF
 component "chore/subject\nrepo maintenance (config-as-code)" as CHORE
 
 MAIN <-- IE1 : merged at iteration close
 MAIN <-- IC1 : merged at iteration close
 IE1 <-- FE1 : merged once APPROVED
+IE1 <-- FE2 : merged once APPROVED
 IC1 <-- FC1 : merged once APPROVED
 MAIN <-- HF : express review
 MAIN <-- CHORE : direct commit, no PR
@@ -39,6 +41,8 @@ note bottom of FE1
   Elaboration mechanisms are production code in src/ —
   an evolutionary architectural mechanism, based on iteration/E<n>.
   There is no samples/poc/ directory and no ephemeral poc/* branch.
+  A use-case-driven increment that retires no risk takes
+  feature/E<n>-{uc-id}-{subject} and merges the same way.
 end note
 @enduml
 ```
@@ -125,12 +129,53 @@ RELEASED --> [*]
 
 | Branch | Pattern | Base | Purpose |
 |---|---|---|---|
-| Elaboration mechanism | `feature/E{n}-{risk-id}[-{mechanism}]` | `iteration/E{n}` | Evolutionary architectural mechanism; production code in `src/`; integrated like a feature |
+| Elaboration mechanism | `feature/E{n}-{risk-id}[-{mechanism}]` | `iteration/E{n}` | Evolutionary architectural mechanism retiring a risk; production code in `src/`; integrated like a feature |
+| Elaboration use-case increment | `feature/E{n}-{uc-id}-{subject}` | `iteration/E{n}` | Elaboration work driven by a use case rather than a risk; production code in `src/`; integrated like a feature |
 | Construction feature | `feature/C{n}-{uc-id}-{subject}` | `iteration/C{n}` | Use-case realization on one or more `UC-NNN` |
 | Elaboration workspace | `iteration/E{n}` | `main` | Integration workspace for Elaboration iteration n |
 | Construction workspace | `iteration/C{n}` | `main` | Integration workspace for Construction iteration n |
 | Transition hotfix | `hotfix/T{n}-{subject}` | `main` | Express-review hotfix |
 | Repository maintenance | `chore/{subject}` | `main` | Config-as-code changes: `docs/BRANCHING_STRATEGY.md`, CI workflow files, repository configuration |
+
+Placeholders: `{n}` is the iteration number within the phase; `{risk-id}` is an `RNNN` identifier from the Risk List; `{uc-id}` is the canonical `UC-NNN` identifier; `{subject}` is a short kebab-case description.
+
+The segment after the iteration number decides the branch family. In Elaboration a risk id selects the mechanism pattern and a `UC-NNN` id selects the use-case increment pattern; in Construction every feature branch is a use-case feature. An Elaboration branch whose work retires no risk and carries a use case is reissued under `feature/E{n}-{uc-id}-{subject}` at its next rebase, with the canonical `UC-NNN` form in the use-case segment — never a lower-case abbreviation, and never renamed in place. Examples: `feature/E1-R001-ldap-gateway`, `feature/E2-UC-009-clocking-report-export`, `feature/C1-UC-001-clocking`, `hotfix/T1-clockout-retry`.
+
+```plantuml
+@startuml
+title Portal — branch family by phase and work type (state view)
+
+[*] --> SELECT
+
+state "Branch family selection" as SELECT
+SELECT : which phase the work belongs to
+SELECT : what the branch retires or delivers
+
+SELECT --> ELAB_RISK : Elaboration, a risk is retired\nby a built mechanism
+SELECT --> ELAB_UC : Elaboration, a use case is carried\ninto the proof, no risk retires
+SELECT --> CONS_UC : Construction, a use case\nis realized
+SELECT --> TRAN_HF : Transition, a hotfix
+SELECT --> CHORE_B : repository maintenance
+
+state "feature/E{n}-{risk-id}[-{mechanism}]\nbase iteration/E{n}" as ELAB_RISK
+state "feature/E{n}-{uc-id}-{subject}\nbase iteration/E{n}" as ELAB_UC
+state "feature/C{n}-{uc-id}-{subject}\nbase iteration/C{n}" as CONS_UC
+state "hotfix/T{n}-{subject}\nbase main" as TRAN_HF
+state "chore/{subject}\nbase main" as CHORE_B
+
+ELAB_RISK --> [*]
+ELAB_UC --> [*]
+CONS_UC --> [*]
+TRAN_HF --> [*]
+CHORE_B --> [*]
+
+note right of ELAB_UC
+  The segment after E{n} is a use-case id, not a risk id.
+  {uc-id} is the canonical UC-NNN identifier; {risk-id} is RNNN.
+  Example: feature/E2-UC-009-clocking-report-export on iteration/E2.
+end note
+@enduml
+```
 
 A branch whose name does not match its pattern is surfaced as an SCM issue carrying `severity:minor` + `nature:defect` + `naming-violation`. The branch is never renamed in place.
 
@@ -208,11 +253,12 @@ partition "Elaboration — evolutionary architectural mechanism" {
   if (mechanism built ?) then (yes)
     :feature/E<n>-<risk-id>[-<mechanism>]
     from iteration/E<n> — production code in src/;
-    :Code Reviewer reviews the mechanism PR as production;
-    :Integrator merges APPROVED into iteration/E<n>;
-  else (analysis-only)
-    :no branch — the decision is the record;
+  else (analysis-only or a use-case increment)
+    :feature/E<n>-<uc-id>-<subject> from iteration/E<n>
+    when a use case, not a risk, drives the increment — or no branch;
   endif
+  :Code Reviewer reviews the branch as production;
+  :Integrator merges APPROVED into iteration/E<n>;
   :iteration-close PR iteration/E<n> -> main;
   :Software Architect approves + CI green;
   :Integrator merges at the iteration's end;
@@ -282,6 +328,7 @@ The baseline tag is written by the Integrator on the merge commit only. The Conf
 - `ready-for-review` is the Implementer -> Code Reviewer handoff label on a branch.
 - Every baseline tag is created by the Integrator, on the merge commit of an APPROVED, CI-green iteration-close PR, never mid-iteration.
 - A feature branch is based on its iteration workspace, never directly on `main`.
+- The branch family is chosen by what the work retires: a risk (Elaboration mechanism), a use case (Elaboration increment or Construction feature).
 - `chore/*` and `docs/BRANCHING_STRATEGY.md` changes are config-as-code and go direct to `main` without a PR.
 
 ## Configuration management outputs and ownership
