@@ -3308,9 +3308,14 @@ Every state of the map is reached, exits, and names its boundary class and the i
 |---|---|---|
 | A screen is entered only through an authenticated session | INT-007 `ResolveCallerAsync` on every request (SS-01) | SignIn is the only entry point; Expired is reached from every state and returns only to SignIn |
 | HR-only controls render only for the HR AD group and their call is refused server-side | INT-007 `RequireHrAsync` (SS-02, NFR-005) | the HR-guarded transitions — Publish news, Clocking report, category write, unpublish, feature, publish/edit, export, correction — hold for the Employee actor |
-| The clocking screen holds one client-side state only | CLS-011 ClockingPressScript, localStorage, 5-minute retry (AC-005, CON-012) | Held keeps the press and offers no navigation; a duplicate key is a no-op, so Held → Home is one arrival either way |
+| An edit is offered only for a published item | INT-004 `EditAsync` preconditions (CON-004) | the `NewsAdmin → NewsForm` edit guard; an unpublished item keeps its `NewsAdmin` row with no edit control, and no edit republishes it |
+| The clocking screen holds one client-side state only | CLS-011 ClockingPressScript, localStorage, 5-minute retry (AC-005, CON-012) | Held keeps the press and offers no navigation; a duplicate key is a no-op (`WasDuplicate = true`), so Held → Home is one arrival either way |
 | The export entry appears on two screens | CLS-002 history card and CLS-007 report page, both calling INT-003 | two self-transitions — Home → Home and Report → Report — on the same interface operation |
+| A correction appends a superseding row and never edits the original | INT-002 `CorrectAsync` / `InsertAsync` (CON-002) | `Corr → Corr` on a refusal covers a correction with no original to supersede, a second pair that day, a time across midnight and an empty reason; none of them leaves the form |
+| The oversight view opens no write path | INT-002 `MonthOverviewAsync` is a read (FR-010) | every exit of Report that writes goes through Corr; the map carries no write self-transition on Report other than the export, which reads |
+| A category write is refused outside the four declared values | INT-006 `AssignAsync` precondition (CON-005) | `Dir → Dir` returns to the same state with the entry unchanged; no screen adds, renames or deletes a value |
 | No screen exists for an excluded capability | UI Patterns, "Absence of screens" | the map has no state for an archive, an audit view, a permission screen, a category administration, an employee edit or a self-service correction |
+| The sidebar carries seven entries over five destination states | CON-019 shell; the entry-to-state table above | the map draws one transition per destination state; no state is reached by an entry the map omits |
 
 ### UI Patterns
 
