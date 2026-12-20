@@ -890,11 +890,13 @@ E-1 selected the three High-volatility use cases to prove the architecture on an
 
 E-2 selected the same three High-volatility use cases to prove the architecture on and designed the other eight against the refined baseline. It dropped none: eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011. **No use case is implemented or verified end to end by test this iteration** — the object of the iteration was the proof of the architecture, and that proof did not arrive.
 
+The per-case verdicts and the evidence state each mechanism carries are the **Test Case artifact's** and the **Test Evaluation Summary's Test Summary section's** record; this table cites them and restates no verdict of its own.
+
 | UC | Traces to | Volatility | Elaboration E-2 | What the iteration delivered for it |
 |---|---|---|---|---|
-| UC-001 | FR-001 | High | Architecture baseline — designed, not executed | The mechanism stands: INT-001 `RecordPressAsync`, the idempotency key, the AC-005 retry path. TC-001 and TC-003 remain **Blocked** — PR #13 is refused by Issue #15 and Issue #5 is open |
-| UC-007 | FR-007 | High | Architecture baseline — designed, not executed | The read-through LDAP read over INT-009 and the category join. TC-014, TC-015 and TC-019 remain **Blocked** — Issue #7 is open, the gateway is never bound over the wire |
-| UC-009 | FR-009 | High | Architecture baseline — designed, not executed | The Madrid month window, the eight-column contract, the empty-vs-zero rule. TC-020..TC-032 remain **Blocked** — Issue #6 is open, its vehicle PR #10 refused by Issue #15 |
+| UC-001 | FR-001 | High | Architecture baseline — the mechanism is designed and the store half executed; the retry path has no Executed verdict | INT-001 `RecordPressAsync`, the idempotency key and the AC-005 retry path stand in the Design Model. The vehicle is held by Issue #15 and Issue #5 is open — the per-case verdict is the Test Case artifact's row for this use case |
+| UC-007 | FR-007 | High | Architecture baseline — the mechanism is designed; the LDAP read has no Executed verdict | The read-through LDAP read over INT-009 and the category join. Issue #7 is open — the gateway is never bound over the wire; the per-case verdicts are the Test Case artifact's |
+| UC-009 | FR-009 | High | Architecture baseline — the contract is designed; the export has no Executed verdict | The Madrid month window, the eight-column contract, the empty-vs-zero rule. Issue #6 is open and its vehicle is held by Issue #15; the per-case verdicts are the Test Case artifact's |
 | UC-002 | FR-002 | Low | Designed against the baseline | Main flow, alternatives A1..A4. No Test Case this iteration |
 | UC-003 | FR-003 | Low | Designed against the baseline — the audited publish path | R013's avoid stage landed: the audit row of a publish carries its subject (UC-003 traces from R013) |
 | UC-004 | FR-004 | Low | Designed against the baseline | Main flow, alternatives A1..A4 |
@@ -904,7 +906,7 @@ E-2 selected the same three High-volatility use cases to prove the architecture 
 | UC-010 | FR-010 | Medium | Designed against the baseline | Main flow, alternatives A1..A4 |
 | UC-011 | FR-011 | Medium | Designed against the baseline — the audited correction path | R013's avoid stage landed: the audit row of a correction carries `SubjectAdUserId` and `SubjectCalendarDate`, with previous value and reason |
 
-**Acceptance criteria — none verified, one mechanism still unexecuted.** AC-001, AC-002, AC-003 and AC-004 stay bound to Construction and Transition as the plan carried them. AC-005's mechanism is designed and its store half is applied (Issue #4 closed `cr:complete`), but the retry path, the client timestamp and the duplicate rejection were never executed — 46 of 46 Test Cases Blocked. No acceptance criterion was re-bound and none was waived.
+**Acceptance criteria — none verified, one mechanism still unexecuted.** AC-001, AC-002, AC-003 and AC-004 stay bound to Construction and Transition as the plan carried them. AC-005's mechanism is designed and its store half is applied (Issue #4 closed `cr:complete`), but the retry path, the client timestamp and the duplicate rejection carry no Executed verdict — the evidence state is the Test Evaluation Summary's Test Summary section. No acceptance criterion was re-bound and none was waived.
 
 **The three use cases the iteration exists to prove were the ones Issue #15 named.** The integration blocker records that its merge conflict holds exactly UC-001, UC-007 and UC-009 — the three architecturally significant use cases — which is why no executed result exists for any of them.
 
