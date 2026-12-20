@@ -231,7 +231,7 @@ Context: NFR-007 requires the portal reachable only from the internal corporate 
 
 The retirement mode of each architectural risk is recorded per risk (`record_poc_decision`) so the Implementer builds against a recorded disposition and not against silence. Two modes are in use: `single-mechanism` — one mechanism is decided in this document and is proven by the real mechanism built in `src/` (evolutionary: the code becomes the Construction baseline); `analysis-only` — the risk is retired by reasoning against the declared constraints, with no code and no branch.
 
-**What retires a `single-mechanism` risk is an observed result, not a file that names it.** A green build in which a constraint never fires, a gateway never binds and a script never runs retires nothing: the acceptance criterion of each of R001, R006 and R008 names the observation that decides it.
+**What retires a `single-mechanism` risk is an observed result, not a file that names it.** A green build in which a constraint never fires, a gateway never binds and a script never runs retires nothing: the acceptance criterion of each of R001, R006, R008 and R014 names the observation that decides it.
 
 ```plantuml
 @startuml
@@ -246,12 +246,14 @@ package "Architectural risks — Risk List" {
   rectangle "R008\na retried clocking POST is\naccepted twice" as R8
   rectangle "R009\nthe pinned major cannot be\nhonoured by CI or the estate" as R9
   rectangle "R013\nthe audit record cannot\nname its subject" as R13
+  rectangle "R014\nthe three mechanism branches\nmerge into one line" as R14
 }
 
 package "Mode — single-mechanism\nreal mechanism built in src/ — no branch" {
   rectangle "LDAP adapter + directory search (COMP-010, COMP-006)\nbound to the CON-017 stand-in directory over TCP;\none empty-attribute entry returned over the wire" as M1
   rectangle "Clocking page script + clocking POST\n(COMP-001, COMP-002) executed by a harness and\nmeasured: page under 3 s, operation under 1 s" as M6
   rectangle "Duplicate POST with one idempotency key leaves\nexactly one clocking row (COMP-011):\nux_clocking_idempotency_key fires on PostgreSQL 18" as M8
+  rectangle "One composition root: one module per component in\nsrc/Portal.Web/Composition/, Program.cs calling the\nmodule extensions only — the rebase Issue #15 builds" as M14
 }
 
 package "Mode — analysis-only\nreasoned, no code and no branch" {
@@ -263,6 +265,7 @@ package "Mode — analysis-only\nreasoned, no code and no branch" {
 R1 --> M1
 R6 --> M6
 R8 --> M8
+R14 --> M14
 R3 --> A3
 R9 --> A9
 R13 --> A13
@@ -273,6 +276,12 @@ note bottom of M1
   Retired only on observed evidence — the gateway binding over the wire,
   the index firing on a real store, the script executed by a harness.
   A text assertion on source or on a migration file retires nothing.
+end note
+note bottom of M14
+  R014 is the merge risk: its avoid stage is the Implementer's rebase
+  Issue #15 orders, and the mechanism that stage builds is the composition
+  root of the Implementation View — one module per component, Program.cs
+  calling the module extensions and nothing else.
 end note
 note bottom of A13
   The subject attributes are on CLS-025 AuditRecord, the AuditEntry
@@ -289,11 +298,12 @@ end note
 | 3 | R006 — the clocking page script inside Razor Pages cannot hold NFR-001's thresholds | 8, Moderate | `single-mechanism` | One small page-level script on an already-rendered page; the clocking POST is one insert with no audit write and no external call (SS-03, SS-08) | The clocking page script (COMP-001) and the clocking POST (COMP-002) built in `src/` are measured: full page load from the browser's request to the page displayed and usable, including the script, under 3 s; the clocking operation under 1 s (NFR-001). Observed evidence required: the script is executed by a harness — a press held in localStorage, retried for up to 5 minutes carrying the same client timestamp and idempotency key, the notice to report the clocking to HR shown after 300 s (AC-005, TC-001, TC-003) — never a substring assertion on its source text |
 | 4 | R008 — a retried clocking POST is accepted twice | 6, Moderate | `single-mechanism` | Unique idempotency key on the stored clocking; the stored time is the client timestamp (ADR-004, ADR-005, SS-08) | Two POSTs carrying the same idempotency key leave exactly one clocking row in the store; the repeated POST returns the stored row and writes nothing; the calendar day still carries at most one effective clock-in and one clock-out (AC-005, CON-001). Observed evidence required: `deploy/sql/0001_baseline.sql` applied to an ephemeral PostgreSQL 18 instance and the second insert raising 23505 on `ux_clocking_idempotency_key`, translated to the duplicate path — the index firing, never a repository stand-in that re-implements the rule in application code (TC-002, TC-005, TC-033) |
 | 5 | R009 — the pinned major cannot be honoured by CI or the estate | 8, Moderate | `analysis-only` | The version policy is anchored in the Technology baseline above and was re-read at this baseline; nothing in the architecture requires a version beyond the pins; the three libraries the mechanisms need sit on the 10.x line of the pinned stack (SS-01, SS-09) | Reasoned, no code and no branch: .NET 10 and PostgreSQL 18 are available, no pin is violated. What remains is the Integrator's Architecture Build confirming the CI image and the estate carry the pinned majors; a mismatch is a Change Request, never a floated major |
-| 6 | R013 — the audit record cannot name its subject | 9, Significant | `analysis-only` | The subject is part of every audit row and of the append contract: the news item id, the AD user id, or the AD user id with the calendar date corrected (SS-03, Logical view AuditTrail, Process view write paths, Data View). The store columns exist (TBL-004, `ck_audit_subject`), and the design carries them: CLS-025 AuditRecord, the AuditEntry command and INT-008 hold `SubjectNewsItemId`, `SubjectAdUserId` and `SubjectCalendarDate`, INT-008 requires the subject of the event, and `AuditTrailWriter.ValidateSubject` holds the same rule (Design Model, Design Packages and Classes) | Reasoned, no code and no branch: the defect was a contract, not an unknown mechanism, and the cause is removed — the subject attributes are on the design class, the command and the interface per `ck_audit_subject`. Observed evidence: an audit row written through INT-008 carries its subject for each of the five SS-03 events, and a row with no subject is refused by `ck_audit_subject` (TC-040) |
+| 6 | R013 — the audit record cannot name its subject | 3, Minor after retirement | `analysis-only` | The subject is part of every audit row and of the append contract: the news item id, the AD user id, or the AD user id with the calendar date corrected (SS-03, Logical view AuditTrail, Process view write paths, Data View). The store columns exist (TBL-004, `ck_audit_subject`), and the design carries them: CLS-025 AuditRecord, the AuditEntry command and INT-008 hold `SubjectNewsItemId`, `SubjectAdUserId` and `SubjectCalendarDate`, INT-008 requires the subject of the event, and `AuditTrailWriter.ValidateSubject` holds the same rule (Design Model, Design Packages and Classes) | Reasoned, no code and no branch: the defect was a contract, not an unknown mechanism, and the cause is removed — the subject attributes are on the design class, the command and the interface per `ck_audit_subject`. Observed evidence: an audit row written through INT-008 carries its subject for each of the five SS-03 events, and a row with no subject is refused by `ck_audit_subject` (TC-040) |
+| 7 | R014 — the three architectural mechanism branches merge into one line | 16, High | `single-mechanism` | One composition root: one module per component in `src/Portal.Web/Composition/`, each exposing `Add<Component>Module(IServiceCollection, IConfiguration)`, with `Program.cs` calling the module extensions and nothing else; configuration sections keyed per component and merged, never replaced. The three approved mechanism branches compose over that root at the rebase Issue #15 orders, instead of each rewriting `Program.cs`, `appsettings.json` and `Portal.Web.csproj` wholesale (ADR-002, Implementation View — Composition root) | One composition root built in `src/` and the three approved mechanism branches merged over it onto `iteration/E2`; observed evidence required: a CI-successful run at the resulting head with `AddIdentityModule`, `AddDirectoryModule`, `AddClockingModule` and `AddExportModule` registered together and `appsettings.json` carrying the Identity, Ldap and Store sections together (PR #10, PR #12, PR #13; Issue #15). A branch that adds a component by rewriting `Program.cs`, `appsettings.json` or `Portal.Web.csproj` wholesale is the defect the mechanism removes |
 
-No `candidates` disposition is recorded and no candidate feature branch is opened: no two mechanisms genuinely compete anywhere in this architecture — each volatile area has one decided mechanism. The three `single-mechanism` mechanisms are evolutionary and live in `src/` as the Construction baseline.
+No `candidates` disposition is recorded and no candidate feature branch is opened: no two mechanisms genuinely compete anywhere in this architecture — each volatile area has one decided mechanism. The four `single-mechanism` mechanisms are evolutionary and live in `src/` as the Construction baseline.
 
-Risks of the register that no architectural mechanism owns and for which no retirement mode is recorded: R002 (adoption habits), R004 and R012 (human gates), R007 (measured spend), R010 (acceptance criteria on people), R011 (build state at the head of `main`, avoided by the Integrator's Architecture Build) — process risks owned by the Project Manager in the Risk List — and R005 (placeholder credential reaching the repository or a CI log), owned by the Integrator, answered by the configuration rule of CON-017 and the CI boundary of CON-015. R014 (the three mechanism branches merging for the first time) is the Integrator's merge order, recorded in the Risk List and the Iteration Plan.
+Risks of the register that no architectural mechanism owns and for which no retirement mode is recorded: R002 (adoption habits), R004 and R012 (human gates), R007 (measured spend), R010 (acceptance criteria on people), R011 (build state at the head of `main`, avoided by the Integrator's Architecture Build) — process risks owned by the Project Manager in the Risk List — and R005 (placeholder credential reaching the repository or a CI log), owned by the Integrator, answered by the configuration rule of CON-017 and the CI boundary of CON-015.
 
 ## Use-Case View
 ### Use cases prioritised by architectural significance
