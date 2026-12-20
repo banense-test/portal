@@ -286,7 +286,7 @@ Judged against the exit criteria the Iteration Plan carried for this iteration (
 | Establish Architecture Baseline | Not met — variance F | The baseline is carried in the Software Architecture Document and resolved in the Design Model — SEQ-001, SEQ-002, SEQ-003, the eleven interfaces INT-001..INT-011, the physical schema TBL-001..TBL-004, the navigation map. It is not PROVEN: the three mechanisms sit on three unmerged feature branches under REQUEST CHANGES (Implementation Model#F1..#F5) and the head of `main` carries the web scaffold only — EC-29 met, EC-30 and EC-31 not met |
 | Address High-Risk Elements | Partly met — variance E, variance G | R001's empty-attribute path is designed at CLS-020 and INT-009 but never executed (Implementation Model#F3); R008's idempotency key is designed as `ux_clocking_idempotency_key` but has never fired (Implementation Model#F2); R006's script is written and asserted by substring, never run (Issue #5); R013's avoid stage landed its columns in TBL-004 and not in CLS-025 — EC-35 met, EC-31 and EC-33 not met |
 | Refine Requirements | Met | The eight outlined use cases are detailed (UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011), the NFR thresholds are fixed in the Supplementary Specification and the screen storyboards are drawn against the CON-019 design — EC-34 |
-| Develop Detailed Plan | Met — variance H on the forecast | The plan carries E-1 as the current plan and E-2 as the next, no work item sized in a unit this system does not measure, the measured Inception actual as its base in both currencies reported apart, no declared scope cut and no agent role added — EC-37, EC-38 |
+| Develop Detailed Plan | Met — variance H on the spend | The plan carries E-1 as the current plan and E-2 as the next, no work item sized in a unit this system does not measure, the measured Inception actual as its base in both currencies reported apart, no declared scope cut and no agent role added — EC-37, EC-38 |
 
 **The iteration's own objectives, against EC-29..EC-38.**
 
@@ -296,7 +296,7 @@ Judged against the exit criteria the Iteration Plan carried for this iteration (
 | O2 | The mechanisms the top technical risks name are built, not asserted | Not met — built and not exercised | Implementation Model in the SCM: R006 script, R008 migration, R001 gateway exist on three branches and on none of them was the mechanism run; all 46 Test Cases Blocked |
 | O3 | The remaining eight use cases are detailed and the NFR thresholds fixed | Met | Use-Case Model — UC-002..UC-006, UC-008, UC-010, UC-011 with main flow, alternatives and a diagram each; Supplementary Specification thresholds; Use-Case Model Interaction storyboards against `docs/inputs/employee-portal-design.html` |
 | O4 | The Design Model carries the analysis classes, design classes, interface contracts, physical schema and navigation map the Architecture Baseline Gate accepts | Not met — the artifacts exist, the gate verdict does not | Design Model complete; Review Record carries the Code Reviewer's five Major findings on the Implementation Model; no acceptance of the architecture build is recorded |
-| O5 | The risk register is re-read against what Elaboration proved; R011's avoid stage executed | Partly met | Risk List re-read — R001, R007, R008, R011, R012, R013 re-scored, R014 raised, none retired; R011's avoid stage did not execute (the mechanisms are unmerged) and its stage moves to Elaboration E-2 |
+| O5 | The risk register is re-read against what Elaboration proved; R011's avoid stage executed | Partly met | Risk List re-read — R001, R007, R008, R011, R012, R013 re-scored, R014 raised, none retired; R011's avoid stage did not execute (the mechanisms are unmerged) and its stage is the current iteration's work item 14 |
 
 **Variance E — the architecture test execution produced no executed result.** Root cause: the mechanisms exist on three feature branches that no build merges, and the CI pipeline provisions no PostgreSQL 18 and no stand-in directory, so no constraint can fire and no LDAP bind can happen (Issues #4, #6, #7, #8). Adjustment: the five approved change requests are the first Implementation and Test work of Elaboration E-2, and EC-31 carries into Elaboration E-2 with the same wording. No declared requirement or constraint is touched and no scope is cut.
 
@@ -304,7 +304,7 @@ Judged against the exit criteria the Iteration Plan carried for this iteration (
 
 **Variance G — R013's avoid stage did not land in the class.** Root cause: the physical schema added `subject_news_item_id`, `subject_ad_user_id`, `subject_calendar_date` and `ck_audit_subject` to TBL-004 and stated that CLS-025 "must carry the matching attributes", but CLS-025 AuditRecord, the AuditEntry command and INT-008 `AppendAsync` carry none of the three. Adjustment: the Designer's Design Model stage of Elaboration E-2 completes the avoid action; R013 stays open at Significant, strategy `avoid`, its stage moved.
 
-**Variance H — the Elaboration forecast no longer stands on the Inception base.** Root cause: one Elaboration iteration cost 59,110,372 tokens of agent work and 1:55:33 of agent elapsed time and closed none of the three exit criteria that require execution — 2.7 times the tokens of the three closed Inception iterations combined, on a live artifact surface that rose from 331,018 to 773,296 characters. Adjustment: R007 is re-scored to High (P4 × I4 = 16); the E-2 plan and every later forecast are rebuilt from the Elaboration E-1 measurement; no token cap is set and no declared scope is cut or deferred to fit either figure (CON-016).
+**Variance H — the iteration measured far above the base it was planned against.** Root cause: the iteration re-read a live artifact surface that had more than doubled, and closed none of the three exit criteria that require execution. This record holds the per-iteration measurement and R007's row carries it as that risk's re-scoring basis (Reconciliation of the recorded spend and invocation figures, above). Adjustment: R007 is re-scored to High (P4 × I4 = 16). **No Elaboration phase actual exists — the phase has not closed — so the measurement is a per-iteration observation and is quoted nowhere as a forecast base:** the E-2 plan stands on the closed Inception phase actual alone (Iteration Plan; Iteration Plan#F2). No token cap is set and no declared scope is cut or deferred (CON-016).
 
 **No objective was declared met on an assertion.** The three objectives that required execution (O1, O2, O4) are recorded not met and each carries its reason and its adjustment. The LCA milestone is not this record's to declare — the milestone review reads this assessment, and Gate B is the stakeholder's answer.
 
@@ -377,8 +377,9 @@ endif
 
 :Project Manager — Iteration Assessment and Risk List re-read
 thirteen risks re-read, none retired, R001, R007, R008, R011 and R013 re-scored on what the iteration proved;
-:VARIANCE H — one iteration cost 59,110,372 tokens and 1:55:33 of agent time;
-R007 re-scored to High, the E-2 forecast rebuilt from this measurement;
+:VARIANCE H — the iteration's measured spend and elapsed time are recorded in this
+assessment and carried by R007's row; R007 is re-scored to High. The figure is a
+per-iteration observation, not a closed-phase actual, and the plan quotes none;
 
 :LCA milestone review — follows this assessment;
 :Stakeholder LCA confirmation gate — asked once, by the Management Reviewer;
@@ -389,6 +390,8 @@ legend right
   No declared scope was cut or deferred, and no agent role was added.
   Tokens and elapsed time are agent work, the gate is days of queue time —
   reported apart, never summed. No token cap exists (CON-016).
+  The only forecast base is the closed Inception phase actual:
+  21,539,828 tokens of agent work, 1.2 h of agent elapsed time, 60 min queue.
   Business Modeling is inactive (business-process-led = false),
   Capsule Designer — real-time-system = false.
 endlegend
