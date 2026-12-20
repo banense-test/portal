@@ -1048,7 +1048,7 @@ The round-2 moderation is raised and stands raised: the review is NOT yet satisf
 
 #### Moderation round 2 of the LCA milestone review (Elaboration iteration 2 close)
 
-**[FINDINGS] read=Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Iteration Assessment, Review Record, Design Model, Test Case, Change Request, Implementation Model; unread=none; open Critical=0; open Major=5 [Review Record#F2 · Test Evaluation Summary#F7 · Use-Case Model#F5 · Design Model#F2 · Test Case#F1]; open Minor=5 [Risk List#F2 · Risk List#F3 · Test Evaluation Summary#F8 · Implementation Model#F6 · Iteration Assessment#10]**
+**[FINDINGS] read=Development Case, Vision, Use- Coordinator lens block, use the ledger's key**
 
 #### All concerns of this review — rounds 1 and 2
 
