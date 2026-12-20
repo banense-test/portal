@@ -5,32 +5,32 @@
 ## Test Scope
 ### Evaluation Mission
 
-**Purpose.** Establish, before any behaviour exists, the basis on which the project will be judged ready: what the test effort exists to prove, what evidence closes each declared item, and what the test effort cannot close on its own.
+**Purpose.** Prove the architecture baseline by execution before Construction builds on it: the three mechanisms the Risk List's top technical risks name are exercised against the CON-017 stand-ins and produce a result — not an assertion — for each; and state plainly what the test effort can and cannot close on its own.
 
 **Objectives.**
 
 | # | Objective | Met by |
 |---|---|---|
-| M1 | Every declared requirement, acceptance criterion and constraint carries a stated way of being proven | the Testability assessment below |
-| M2 | Each item is assigned to the evidence source that can actually close it — the team's own Test Cases, a human measurement on the corporate network, or inspection of a record | the Testability assessment below |
-| M3 | The testing risks of the register are named against the items they threaten, each with what is done if it comes true | Testing Risks below |
-| M4 | The defect ledger and its lifecycle are fixed, and the regression obligation is stated | Defects and Incidents |
-| M5 | No test result is claimed for behaviour that does not exist | Test Summary |
+| M1 | The whole declared boundary is scoped once: UC-001..UC-011, the twelve cross-cutting mechanisms SS-01..SS-12, NFR-001..NFR-009, AC-001..AC-005, CON-001..CON-021, and the twelve components COMP-001..COMP-012 | Scope of the test effort below |
+| M2 | Each architectural mechanism named by a top technical risk is executed, not asserted: the empty AD attribute (R001), the clocking script inside Razor Pages (R006), the duplicate key (R008) | Test types and Test configurations below; the mandatory test case |
+| M3 | Every threshold the mission is judged on is a declared one; nothing that is not declared is set here | Acceptance thresholds below |
+| M4 | Each testing risk is named against the items it threatens, with what is done if it comes true | Testing Risks below |
+| M5 | No result is claimed that was not executed, and the defect ledger and its lifecycle stay the SCM issue tracker | Test Summary; Defects and Incidents |
 
-**Scope of the test effort.** The whole declared boundary: UC-001..UC-011 traced 1:1 to FR-001..FR-011, the eleven cross-cutting mechanisms SS-01..SS-11 of the Supplementary Specification, NFR-001..NFR-009, AC-001..AC-005 and the business rules CON-001..CON-021. The twelve components COMP-001..COMP-012 the Software Architecture Document declares are the units under test at the boundary — COMP-012 (Portal Host and Publication Boundary, deriving from NFR-007) included; the interfaces the Software Architecture Document names are the seams where an integration Test Case is possible.
+**Scope of the test effort.** The whole declared boundary: UC-001..UC-011 traced 1:1 to FR-001..FR-011, the twelve cross-cutting mechanisms SS-01..SS-12 of the Supplementary Specification, NFR-001..NFR-009, AC-001..AC-005 and the business rules CON-001..CON-021. The twelve components COMP-001..COMP-012 the Software Architecture Document declares are the units under test at the boundary — COMP-012 (Portal Host and Publication Boundary, deriving from NFR-007) included; the interfaces the Software Architecture Document names are the seams where an integration Test Case is possible.
 
 **Evidence seam by component family** (components as the Software Architecture Document declares them, COMP-001..COMP-012):
 
 | Component family | Components | Seam under test | Evidence source that closes it |
 |---|---|---|---|
-| Presentation | COMP-001 Portal Pages | The six application interfaces it consumes — Clocking, HRClocking, ClockingExport, News, DirectorySearch, CategoryRegistry — and the clocking page-level script | Test Case against the CON-017 stand-ins on the hosted CI; NFR-001's two thresholds as the employee experiences them are human-measured (R006) |
-| Application | COMP-002 Clocking Service, COMP-003 HR Clocking Operations, COMP-004 Clocking Report Export, COMP-005 News Service, COMP-006 Directory Search, COMP-007 Worker Category Registry | The interface each offers — Clocking, HRClocking, ClockingExport, News, DirectorySearch, CategoryRegistry — and the single decision each component encapsulates | Test Case against the CON-017 stand-ins on the hosted CI; COMP-006's empty-attribute path against the stand-in directory (R001) |
-| Cross-cutting | COMP-008 Identity and Authorisation, COMP-009 Audit Trail | Authorisation, AuditTrail | Test Case: the two AD-group levels refused and granted per operation (NFR-005); the audit rows read directly from the store (NFR-003 — no in-portal read path exists to exercise) |
-| Integration | COMP-010 AD Directory Gateway | ADDirectoryRead | Test Case against the stand-in directory, including entries whose job title and extension are empty (R001, CON-017); the real Keycloak/AD validation is Infrastructure's, not a Test Case |
-| Persistence | COMP-011 Portal Data Store | PortalStore | Test Case against the PostgreSQL 18 test store: the four record families and the invariants held in the store (CON-003 featured-at-most-one, AC-005 duplicate rejection) |
+| Presentation | COMP-001 Portal Pages | The six application interfaces it consumes — Clocking, HRClocking, ClockingExport, News, DirectorySearch, CategoryRegistry — and the clocking page-level script | Test Case against the CON-017 stand-ins on the hosted CI; NFR-001's two thresholds as the employee experiences them are human-measured (R006, R010) |
+| Application | COMP-002 Clocking Service, COMP-003 HR Clocking Operations, COMP-004 Clocking Report Export, COMP-005 News Service, COMP-006 Directory Search, COMP-007 Worker Category Registry | The interface each offers — Clocking, HRClocking, ClockingExport, News, DirectorySearch, CategoryRegistry — and the single decision each component encapsulates | Test Case against the CON-017 stand-ins on the hosted CI; COMP-006's empty-attribute path against a stand-in directory the gateway binds to (R001) |
+| Cross-cutting | COMP-008 Identity and Authorisation, COMP-009 Audit Trail | Authorisation, AuditTrail | Test Case: the two AD-group levels refused and granted per operation (NFR-005); the audit rows read directly from the store, carrying their subject columns (NFR-003, R013) |
+| Integration | COMP-010 AD Directory Gateway | ADDirectoryRead | Test Case with the gateway bound to a stand-in directory over the wire, including entries whose job title and extension are empty (R001, CON-017); the real Keycloak/AD validation is Infrastructure's, not a Test Case |
+| Persistence | COMP-011 Portal Data Store | PortalStore | Test Case against an ephemeral PostgreSQL 18 instance with the migration applied: the constraints fire rather than being read as SQL text — the idempotency key (AC-005, R008), one effective row per kind per day (CON-001), supersession (SS-12), featured-at-most-one (CON-003) |
 | Hosting boundary | COMP-012 Portal Host and Publication Boundary | PortalEndpoint — the HTTPS endpoint bound to the internal network only | Inspection of the record for the bound endpoint (NFR-007), corroborated by human measurement of reachability on the corporate network (R010); no Test Case proves reachability |
 
-**Acceptable outcome of this iteration's mission.** Not a pass rate. The mission is met when this document states the mission, the evidence source of every declared item, and the testing risks — and when it claims no result it does not have.
+**Acceptable outcome of the Elaboration evaluation mission.** Not a pass rate. The mission is met when each of the three architectural mechanisms named in Test types has an executed result recorded against a Test Case, a failure is raised as a defect in the SCM issue tracker, and the Test Summary records no result it does not have. A mechanism whose constraint was never fired is not proven; a stand-in object that impersonates an adapter does not exercise it.
 
 **Out of the test effort's scope.** Validation of the real Keycloak and Active Directory, which Infrastructure performs with HR against CON-017's declaration that it reaches the team before Elaboration closes. The test effort proves behaviour against the team-controlled stand-in OIDC issuer and stand-in directory; the real-system validation is recorded as queue time under R003, not planned as test work. PostgreSQL backup and restore are Infrastructure's existing practice (CON-020).
 
@@ -141,10 +141,10 @@ stop
 
 ### Resources and monitoring
 
-- **Roles.** Test Manager (this Evaluation Mission, the verdict per iteration), Test Designer (TC-NNN, each with a `Tests` link), Tester (execution on the hosted CI and against the stand-ins), Test Analyst (coverage against the use-case boundary). The Development Case's intensity matrix sets their level per phase — Low here, Medium in Elaboration, Critical in Construction, High in Transition.
-- **Environments.** The project build on the hosted CI (`.github/workflows/ci.yml`, CON-015, which never deploys and holds no production credential), the CON-017 stand-in OIDC issuer, and the CON-017 stand-in directory including entries whose job title and extension are empty. No environment is planned for the real Keycloak or AD: that validation is Infrastructure's.
-- **Monitoring.** The CI run of the project build is the quality signal of the build; the SCM issue tracker is the only defect record. Both are read per iteration, not summarised from memory.
-- **Size.** No test effort is estimated in hours, days or person-weeks — this project measures tokens and elapsed time, and no phase has closed so no measured actual exists. The first measured spend is recorded at the Inception close, and every later forecast is built from that measurement (CON-016).
+- **Roles.** Test Manager (this Evaluation Mission, the verdict per iteration), Test Designer (TC-NNN, each with a `Tests` link), Tester (execution on the hosted CI and against the stand-ins), Test Analyst (coverage against the use-case boundary). The Development Case's intensity matrix sets their level per phase — Medium in Elaboration, Critical in Construction, High in Transition.
+- **Environments.** The project build on the hosted CI (`.github/workflows/ci.yml`, CON-015, which never deploys and holds no production credential), the CON-017 stand-in OIDC issuer, the CON-017 stand-in directory including entries whose job title and extension are empty, and an ephemeral PostgreSQL 18 instance inside CI so the store constraints execute (CON-013). No environment is planned for the real Keycloak or AD: that validation is Infrastructure's.
+- **Monitoring.** The CI run of the project build is the quality signal of the build; the SCM issue tracker is the only defect record; the findings ledger of each review lens is read where it states a mechanism was never exercised. All three are read per iteration, not summarised from memory.
+- **Size.** No test effort is estimated in hours, days or person-weeks — this project measures tokens and elapsed time. The forecast base is the measured Inception phase actual: 21,539,828 tokens of agent work, 1.2 h of agent elapsed time and 60 min of stakeholder queue time over three iterations (Iteration Assessment), the two clocks reported apart and never summed. Elaboration's own actual replaces it at the phase close (CON-016).
 
 ### Testing Risks
 
@@ -152,11 +152,136 @@ Each risk below is already scored and owned in the Risk List; what is stated her
 
 | Risk | Test consequence | What is done if it comes true |
 |---|---|---|
-| R001 — AD attributes may be empty across the three offices | The directory's empty-attribute path would only be discovered against real AD if the stand-in did not carry it | The stand-in directory carries entries with empty job title and extension from Elaboration E-1; the affected field renders empty and no default is invented |
+| R001 — AD attributes may be empty across the three offices | The directory's empty-attribute path would only be discovered against real AD if the stand-in did not carry it, and a stand-in object that impersonates the gateway would never exercise the read | The stand-in directory carries entries with empty job title and extension from Elaboration E-1, and the gateway binds to it over the wire; the affected field renders empty and no default is invented |
 | R006 — the clocking page script inside Razor Pages may not hold NFR-001's two thresholds | The page-load measure cannot be approximated by a server-response measure | Both thresholds are measured as the employee experiences them, including the script; a deviation is raised as a Change Request, never self-granted |
-| R008 — a retried clocking POST may be accepted twice | A duplicate on a day is a silent error the CSV would export as a fact | The duplicate path is a Test Case against the store from Elaboration E-1, verifying one stored row per press |
+| R008 — a retried clocking POST may be accepted twice | A duplicate on a day is a silent error the CSV would export as a fact; a mock that re-implements the store's invariant proves nothing | The duplicate path is a Test Case executed against PostgreSQL 18 where the unique index fires, verifying one stored row per press |
 | R010 — the acceptance criteria are conditions on people on the corporate network | AC-001..AC-005 cannot close on CI evidence alone | Each AC is bound to the iteration and the evidence that closes it; human validation is recorded as queue time, not as agent work |
+| R011 — the build's green state may describe an earlier commit than the head of main | A Test Case result recorded against a run that does not describe the head proves nothing about the head | No result is recorded against a build until the Integrator's Architecture Build establishes a successful run at the then-head; the observation is cited from the Risk List's R011 row |
+| R013 — the audit record cannot name its subject | An audit row without its subject cannot attribute a change to its news item, worker or day, and the test would read a row that says who and when but not what | The audit Test Case asserts the subject columns on the row for each audited event, and the correction row's previous value and reason |
 | R003 — the human validation of the real Keycloak and AD arrives late | Nothing in the team's own evidence substitutes for it | The team proves the whole path against the stand-ins; the gap stays named until the validation arrives |
+
+### Test types required by the Elaboration evaluation mission
+
+The three High-volatility use cases fix the test types of this iteration. Each type is a kind of evidence, not a document.
+
+| Test type | What it proves | Configuration it runs in |
+|---|---|---|
+| Mechanism over the wire — LDAP | COMP-010 binds to a directory and reads the six AD-owned fields; empty job title and extension return empty, no default invented, the category join still applies (R001, CON-006, SS-09) | Stand-in directory the gateway binds to, hosted CI |
+| Store invariant execution — PostgreSQL 18 | The migration applied to an instance; the unique idempotency key, the one-effective-row-per-day rule, the supersession index and the featured-at-most-one index fire on a real second write (R008, AC-005, CON-001, CON-003, SS-12) | Ephemeral PostgreSQL 18 instance, hosted CI |
+| Retry and duplicate rejection — mandatory | A press held in localStorage and retried for up to 5 minutes; the stored time is the client timestamp; a duplicate POST carrying the same idempotency key is rejected (AC-005, SS-08) | Hosted CI against the stand-ins |
+| Contract — CSV export | Eight columns in the declared order, the Europe/Madrid month window, `HH:mm` without seconds, two-decimal hours from recorded times, empty rather than zero on an incomplete day, `Corrected` Y/N, one row per employee per day with a clocking (FR-009, CON-009, SS-07) | Hosted CI against the stand-ins |
+| Authorisation | The two AD-group levels granted and refused server-side per operation; the worker category never participates (NFR-005, SS-02) | Hosted CI |
+| Audit recording | The rows for the audited events of SS-03 carry who, when and the subject of the change; the clocking correction row alone carries previous value and free-text reason (NFR-003, CON-002, R013) | Hosted CI, read directly from the store |
+| UI baseline | AA contrast, visible focus, 40px targets, keyboard-only operability, English labels addressed to Employee and HR Administrator (NFR-008, NFR-009) | Hosted CI, corroborated by human pass |
+| Performance, availability and reachability | NFR-001's two thresholds as the employee experiences them; NFR-002's window; NFR-007's internal-only reachability | Human measurement on the corporate network (R010) — not closable on CI evidence |
+
+### Test configurations required
+
+```plantuml
+@startuml
+title Portal — test configurations the Elaboration evaluation mission requires
+
+skinparam componentStyle rectangle
+
+package "Hosted CI of the SCM provider — CON-015 builds and tests only, never deploys" as CI {
+  component "Project build\n.github/workflows/ci.yml" as BUILD
+  component "Test Cases — mechanism, contract,\ninvariant, authorisation" as TC
+  component "Ephemeral PostgreSQL 18\nmigration applied, constraints fired (CON-013)" as PG
+}
+
+package "Stand-ins the team controls — CON-017" as STANDIN {
+  component "Stand-in OIDC issuer\nplaceholder client id and secret\nread from configuration" as OIDC
+  component "Stand-in directory\ndirectory the gateway binds to,\nwith empty job title and extension (R001)" as DIR
+}
+
+package "Corporate network — human measurement (R010)" as HUMAN {
+  component "Live pages, 200 employees,\n3 offices" as LIVE
+}
+
+package "Not a test configuration of this effort" as NOTOURS {
+  component "Real Keycloak and AD\nInfrastructure with HR (CON-017, R003)" as REAL
+}
+
+TC --> PG : store constraints fired, not grepped
+TC --> OIDC : sign-in and session path
+TC --> DIR : LDAP read over the wire
+LIVE ..> REAL : validated by its owner, not by a Test Case
+
+note bottom of STANDIN
+  A stand-in object that impersonates the gateway in-process
+  does not exercise it: the gateway must bind to the directory.
+end note
+note bottom of NOTOURS
+  No environment is planned for the real Keycloak or AD.
+  Placeholders stay placeholder values (CON-017).
+end note
+@enduml
+```
+
+| Configuration | What it is | Constraint it answers |
+|---|---|---|
+| Hosted CI of the SCM provider | The project build `.github/workflows/ci.yml`; holds no production data or credential and never deploys | CON-015 |
+| Ephemeral PostgreSQL 18 instance | The migration applied in CI so the store constraints execute; major pinned, patch floats | CON-013, AC-005, CON-001, CON-003 |
+| Stand-in OIDC issuer | The team-controlled issuer the placeholder client id and secret point at | CON-017 |
+| Stand-in directory | A directory the gateway binds to, carrying entries whose job title and extension are empty | CON-017, R001 |
+| Corporate network | The live pages, the 200 employees and the three offices, for the human-measured thresholds | NFR-001, NFR-002, NFR-007, AC-001..AC-005 (R010) |
+
+No environment is planned for the real Keycloak or Active Directory: that validation is Infrastructure's with HR and is recorded as queue time (R003).
+
+### Acceptance thresholds the mission is judged on
+
+```plantuml
+@startuml
+title Portal — declared thresholds, the evidence that decides each, and the declared absences
+
+package "Declared thresholds — go/no-go" {
+  rectangle "NFR-001 page load under 3 s\nbrowser request to page usable,\nincluding the clocking script" as T1
+  rectangle "NFR-001 clocking operation under 1 s\npress to confirmation" as T2
+  rectangle "NFR-002 available Mon-Fri\n07:00-19:00 Europe/Madrid" as T3
+  rectangle "AC-005 a press survives a 5-minute outage\nduplicate rejected by idempotency key" as T4
+  rectangle "CON-001 one effective clock-in and\nclock-out per employee per day" as T5
+  rectangle "CON-003 at most one featured item,\nwherever the write comes from" as T6
+  rectangle "FR-009 eight CSV columns in order;\nempty, not zero, on an incomplete day" as T7
+  rectangle "NFR-003 audit row per audited event,\nwith its subject; correction row carries\nprevious value and reason" as T8
+  rectangle "NFR-005 two AD-group levels,\nrefused server-side" as T9
+  rectangle "NFR-008 AA contrast, visible focus,\n40px targets, keyboard-only" as T10
+  rectangle "NFR-009 English UI,\nEmployee and HR Administrator" as T11
+}
+
+package "Evidence source that decides" {
+  rectangle "Test Case on the hosted CI\nagainst the CON-017 stand-ins" as E1
+  rectangle "Human measurement on the\ncorporate network (R010)" as E2
+}
+
+package "Not declared — no threshold set here" {
+  rectangle "no throughput or\nconcurrent-user figure" as N1
+  rectangle "no CSV export duration\nor file size" as N2
+  rectangle "no availability percentage,\nno recovery-time or recovery-point objective" as N3
+}
+
+T1 ..> E2
+T2 ..> E2
+T3 ..> E2
+T4 ..> E1
+T5 ..> E1
+T6 ..> E1
+T7 ..> E1
+T8 ..> E1
+T9 ..> E1
+T10 ..> E1
+T11 ..> E1
+@enduml
+```
+
+| Threshold | Value | Decided by |
+|---|---|---|
+| NFR-001 page load | under 3 s, from the browser's request to the page displayed and usable, including the clocking page's script | Human measurement on the corporate network (R010, R006) |
+| NFR-001 clocking operation | under 1 s, press to confirmation | Human measurement on the corporate network (R010) |
+| NFR-002 availability | Monday–Friday 07:00–19:00 Europe/Madrid, fault tolerance inside the corporate network | Human observation inside the window |
+| AC-005 | a clocking press survives a 5-minute outage with the client timestamp; one row per idempotency key | Test Case — mandatory |
+| CON-001, CON-003, FR-009, NFR-003, NFR-005, NFR-008, NFR-009 | as declared: one effective pair per employee per day; at most one featured item; the eight-column CSV contract with empty in place of zero; audit row per audited event with its subject; two AD-group levels refused server-side; AA contrast, visible focus, 40px targets, keyboard-only; English UI | Test Case against the stand-ins |
+
+**Not declared, and no threshold set here.** No throughput figure, no concurrent-user profile, no percentile and no resource-usage ceiling; no CSV export duration or file size; no availability percentage for any period and no recovery-time or recovery-point objective. A figure any of these needs later enters as `[RECOMMENDATION — requires CR]`.
 
 ## Test Summary
 **No test has been executed.** Nothing in the declared scope is implemented in Inception: the Implementation discipline runs in this phase for the build state at the head of `main` only, and the Iteration Plan states that no acceptance criterion is verified by test here. This section therefore records what is observed, and claims no pass or fail.
