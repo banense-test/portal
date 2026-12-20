@@ -971,13 +971,13 @@ endlegend
 **Primary actor:** HR Administrator. **Priority:** Must. **Volatility:** Low.
 **Trigger:** HR unpublishes a published news item.
 **Precondition:** the caller is a member of the HR AD group (SS-02); the item is published.
-**Postcondition:** the item is hidden from employees and still exists — the record is never deleted; if it was featured it is un-featured and no other item is promoted; the unpublish is audited with author and timestamp.
+**Postcondition:** the item is hidden from employees and still exists — the record is never deleted; if it was featured it is un-featured and no other item is promoted; the unpublish is audited with author, timestamp and the news item as subject.
 
 **Main flow**
 
 1. HR chooses a published item and unpublishes it.
 2. The portal marks the item unpublished — it is hidden from the news list.
-3. The portal writes the audit record — author, timestamp (NFR-003, SS-03).
+3. The portal writes the audit record — author, timestamp, subject the news item (NFR-003, SS-03).
 4. Employees no longer see the item in UC-002.
 
 **Alternatives**
@@ -986,10 +986,34 @@ endlegend
 - **A2 — the caller is not in the HR AD group.** The portal refuses server-side (SS-02).
 - **A3 — the item is already unpublished.** Nothing changes and no second audit record is written.
 
-**Rules this use case must not break**
+**Exception paths**
 
-- The record is never deleted — deletion would destroy the audit trail (CON-004). There is no hard delete and no archive screen.
-- At most one item is featured wherever the change comes from, not only in the form HR happens to use (CON-003).
+| Path | Portal response | Left behind |
+|---|---|---|
+| The session is no longer authenticated at the unpublish (SS-01) | the request is refused; HR is asked to sign in again | the item stays published, no audit record |
+| The store write fails mid-unpublish | the item stays published and no audit record is written — the change and its audit row share one transaction (SS-03) | no hidden item without its audit row |
+| An unpublish and a feature of the same item collide (CON-003) | the invariant holds where the change is made: the store ends with the item hidden and not featured, and no other item featured | at most one featured item, never the hidden one |
+| An unpublish is requested for an item that does not exist | refused as an unknown item | nothing changed, nothing audited |
+
+**Scenario walk — concrete cases**
+
+| # | HR user | Situation | Expected outcome |
+|---|---|---|---|
+| 1 | Laura, HR Director | Unpublishes "Old parking notice" | The item disappears from the employee news list; the record and its audit rows stay in the store (CON-004); one new audit row: Laura, timestamp, the news item |
+| 2 | Laura | Unpublishes the item that is currently featured | The item is hidden and its featured flag cleared; no other item is promoted; the banner is absent (CON-003) |
+| 3 | Laura | Unpublishes the same item twice | The second attempt changes nothing and writes no second audit record (A3) |
+| 4 | Laura | Unpublishes an item whose publication was audited last month | Both audit rows exist — publication and unpublish — because nothing is ever deleted (NFR-003, CON-004) |
+| 5 | Miguel, Engineering | Calls the unpublish endpoint directly while not in the HR AD group | Refused server-side; the item stays published (SS-02) |
+
+**Quantified acceptance points**
+
+| Point | Threshold | Source |
+|---|---|---|
+| Items deleted by an unpublish | 0 — the record is never deleted | CON-004 |
+| Audit records written per unpublish | exactly 1 for a published item, 0 for an already-unpublished one | NFR-003, SS-03 |
+| Featured items after unpublishing the featured one | 0 — no other item is promoted | CON-003 |
+| Screens showing an unpublished item to an employee | 0 — there is no archive screen | CON-004 |
+| Actors who can unpublish | HR AD group members only — enforced server-side | NFR-005, SS-02 |
 
 ```plantuml
 @startuml
@@ -997,17 +1021,27 @@ title UC-005 Unpublish News Item — hide, never delete; the featured invariant 
 
 |HR Administrator|
 start
-:Choose a published news item and unpublish it\n(HR AD group — SS-02);
+:Choose a published news item and unpublish it (HR AD group — SS-02);
 
 |Portal|
-if (Caller in the HR AD group?) then (no)
-  :Refuse server-side (SS-02);
+if (Caller in the HR AD group?) then (no — SS-02)
+  :Refuse server-side — nothing changes, nothing audited;
   stop
 else (yes)
 endif
 
+if (Is the item already unpublished?) then (yes — A3)
+  :Nothing changes — no second audit record is written;
+  stop
+else (no)
+endif
+
 if (Was the item the featured one?) then (yes)
-  :Clear the featured flag —\nno other item is promoted (CON-003, FR-005);
+  :Clear the featured flag in the same action —\nno other item is promoted (CON-003);
+  note right
+    FR-005: the banner simply does not appear.
+    HR may leave none featured
+  end note
 else (no)
 endif
 
@@ -1018,14 +1052,10 @@ note right
   There is no archive screen and no hard delete
 end note
 
-:Write the audit record — author, timestamp (SS-03);
+:Write the audit record — author, timestamp,\nsubject the news item (SS-03);
 
 |Employee|
-:No longer sees the item in UC-002;
-note right
-  If the item was featured the banner
-  simply does not appear — HR may leave none (CON-003)
-end note
+:No longer sees the item in UC-002 —\nno screen shows it, and no archive exists;
 stop
 
 legend right
