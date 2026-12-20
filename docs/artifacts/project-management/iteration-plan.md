@@ -330,23 +330,31 @@ Elaboration iteration 2 — built now because its dependencies are resolved by t
 | 3 | Use-Case Detail & NFR Thresholds | Requirements Specifier | Requirements — High | Supplementary Specification, Use-Case Model |
 | 4 | Use-Case Storyboard | User Interface Designer | Requirements — High | Supplementary Specification, Use-Case Model |
 | 5 | Architecture Baseline | Software Architect | Analysis & Design — Critical | Software Architecture Document — the baseline E-1 proved, refined for the news, category and HR-oversight use cases |
-| 6 | Analysis Classes · Design Model | Designer | Analysis & Design — Critical | Design Model — UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011 designed against the baseline |
+| 6 | Analysis Classes · Design Model | Designer | Analysis & Design — Critical | Design Model — UC-002..UC-006, UC-008, UC-010, UC-011 designed against the baseline; **R013's avoid stage**: CLS-025 AuditRecord and the AuditEntry command carry the three subject attributes and INT-008 requires them per event |
 | 7 | Capsules, Protocols and Signals | Capsule Designer | — | No turn: `real-time-system = false` |
 | 8 | Data Model | Database Designer | Analysis & Design — Critical | Design Model (data model inline — the Data Model OPTIONAL trigger did not fire) |
 | 9 | Boundary Classes and Navigation Map | User Interface Designer | Analysis & Design — Critical | Design Model |
 | 10 | Detailed Business Process Analysis | Business Process Analyst | — | No turn: `business-process-led = false` |
-| 11 | Executable Architecture | Implementer | Implementation — Medium | Implementation Model (in the SCM) — the architecture baseline holds; any new mechanism a finding names is built on it |
-| 12 | Code Review (evolutionary architectural mechanism) | Code Reviewer | Implementation — Medium | Review Record |
-| 13 | PoC Winner Selection · Architecture Baseline Gate | Software Architect | Implementation — Medium | Software Architecture Document — the baseline gate on the architecture build |
-| 14 | Architecture Build | Integrator | Implementation — Medium | Implementation Model (in the SCM) |
+| 11 | Executable Architecture | Implementer | Implementation — Medium | Implementation Model (in the SCM) — **the five Major findings on the Implementation Model reworked**, and the five approved change requests #4, #6, #8 executed |
+| 12 | Code Review (evolutionary architectural mechanism) | Code Reviewer | Implementation — Medium | Review Record — every reworked mechanism re-reviewed |
+| 13 | PoC Winner Selection · Architecture Baseline Gate | Software Architect | Implementation — Medium | Software Architecture Document — the gate verdict on the architecture build E-1 did not reach |
+| 14 | Architecture Build | Integrator | Implementation — Medium | Implementation Model (in the SCM) — **R011's avoid stage**, executed after the three mechanism branches merge (R014); **CR #8**: the CI services the mission's Test configurations require |
 | 15 | Elaboration Planning | Project Manager | Project Management — Medium | Iteration Plan, Risk List — the first Construction iteration built from the measured Elaboration actual |
 | 16 | Test Plan | Test Manager | Test — Medium | Test Evaluation Summary |
-| 17 | Test Cases | Test Designer | Test — Medium | Test Case |
-| 18 | Architecture Test Execution | Tester | Test — Medium | Test Case |
+| 17 | Test Cases | Test Designer | Test — Medium | Test Case — **CR #5, #6, #7**: the executed evidence for TC-001, TC-003, TC-014, TC-015, TC-019, TC-020..TC-032 |
+| 18 | Architecture Test Execution | Tester | Test — Medium | Test Case — the first executed results, after CR #4, #5, #6, #7 and #8 have landed |
 | 19 | Test Ideas & Coverage Analysis | Test Analyst | Test — Medium | Test Case |
 | 20 | Deployment Topology | Deployment Manager | Deployment — Low | — (no standalone Deployment Model: the OPTIONAL trigger did not fire — topology stays a section of the Software Architecture Document) |
 | 21 | Baseline Identification Scheme | Configuration Manager | Configuration & Change Management — Medium | `docs/BRANCHING_STRATEGY.md` |
-| 22 | Change Control | Change Control Manager | Configuration & Change Management — Medium | Change Request ledger, once a change request exists |
+| 22 | Change Control | Change Control Manager | Configuration & Change Management — Medium | Change Request ledger — five approved CRs open at the E-1 close, none closed |
+
+**What Elaboration E-1's close moved into this plan.** Three exit criteria carried, two avoid stages moved, five change requests approved and open, one new risk:
+
+- **EC-30, EC-31 and EC-33 carry into E-2 with their wording intact** — no criterion reworded, none waived. EC-36's gate verdict is work items 13 and 14.
+- **The five approved change requests are the first Implementation and Test work of E-2** — #4 and #8 `priority:critical` and gate the other three; #5, #6 and #7 each unblock one of the executed results EC-31 names.
+- **R011's avoid stage moves to work item 14** and **R013's avoid stage to work item 6** — neither executed in E-1, and both are recorded open in the Risk List at their row.
+- **R014 is raised** — the three mechanism branches merge into one line for the first time; the store contract is merged first because the other two call it.
+- **The E-2 forecast is rebuilt from the Elaboration E-1 measurement** — 59,110,372 tokens of agent work and 1:55:33 of agent elapsed time for one iteration, the live surface at 773,296 characters. Stakeholder queue time is reported apart and never added. No token cap is set (CON-016); no declared scope is cut or deferred.
 
 **What E-2 is not yet.** It is not fine-grained: its exit criteria, its critical chain and its risk re-read are written when it becomes the current plan, from the measured Elaboration E-1 actual. One thing is fixed now — E-2 closes the declared scope E-1 does not reach, and it cuts none of it: eleven use cases stand, none deferred.
 
@@ -371,20 +379,23 @@ the news, category and HR-oversight use cases closed against the baseline;
 :User Interface Designer — Boundary Classes and Navigation Map
 Analysis & Design — Critical
 UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011 designed
-against the architecture baseline E-1 proved;
+against the architecture baseline E-1 proved, and R013's avoid stage landed;
 
 :Implementer — Executable Architecture
 :Code Reviewer — Code Review
 :Software Architect — Architecture Baseline Gate
 :Integrator — Architecture Build
-Implementation — Medium;
+Implementation — Medium
+the five Major findings reworked, the five approved change requests executed,
+the three branches merged and R011's avoid stage run at the then-head;
 
 :Project Manager — Elaboration Planning
 Iteration Plan, Risk List;
 
 :Test Manager — Test Plan; Test Designer — Test Cases
 :Tester — Architecture Test Execution; Test Analyst — Test Ideas and Coverage Analysis
-Test — Medium;
+Test — Medium
+the first executed results the mission is accountable for;
 
 :Deployment Manager — Deployment Topology
 Deployment — Low;
@@ -402,12 +413,12 @@ Reviewer -> Business Reviewer -> Management Reviewer -> Review Coordinator;
 stop
 
 legend right
-  Two iterations to the LCA. E-1 proves the architecture on the three
+  Two iterations to the LCA. E-1 proved the architecture on the three
   High-volatility use cases; E-2 closes the rest of the declared scope
   against it.
   No step above forecasts a token spend: the forecast base is the measured
-  Inception actual (21,539,828 tokens, 1.2 h agent time, 60 min queue),
-  reported in two currencies and never summed. No token cap exists (CON-016).
+  Elaboration E-1 actual and the closed Inception phase actual, reported in
+  two currencies and never summed. No token cap exists (CON-016).
 endlegend
 @enduml
 ```
