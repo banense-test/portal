@@ -1,14 +1,15 @@
 ## Document Control
 ### Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Elaboration I1 -->
 
-- Phase: Inception
-- Status: Draft — LCO milestone review, Inception iteration 2 (Reviewer lens complete)
-- Milestone Target: Lifecycle Objectives (LCO) — iteration 1's refusal ordered this iteration's corrections; the gate is asked again, once, after a satisfactory review
-- Lens: Reviewer — Work Order 2026-12-19
-- Inspected set: 8 artifacts (Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary)
-- Prior-lens findings reconciled: 4 of 4 closed Resolved (Development Case#F1, Use-Case Model#F1, Software Architecture Document#F1, #F2)
-- This milestone's findings of this lens: 1 Major open (Use-Case Model#F2, suspect trace COMP-002 → UC-001), 6 Minor (Vision#F1, UCM#F3, SAD#F4, Risk List#F1, TES#F1, TES#F2), 2 Info (SAD#F5, Risk List#F2), 1 withdrawn (SAD#F3, Rejected against the phase leaf rule)
+- Phase: Elaboration
+- Status: Draft — LCA milestone review, Elaboration iteration 1 (Reviewer lens inspection complete)
+- Milestone Target: Lifecycle Architecture (LCA) — not achieved; three exit criteria unmet (EC-30, EC-31, EC-33), five Major findings of the Code Reviewer lens open on the Implementation Model, and this lens's two Majors open; the sanction ask is the Management Reviewer's once
+- Lens: Reviewer, Project Management discipline — Work Order 2026-12-20
+- Inspected set: 11 artifacts (Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Design Model, Test Case, Change Request) — every one carries this lens's inspection of this milestone
+- Prior-lens findings reconciled: 4 of 4 closed Resolved (Iteration Plan#F1, Software Architecture Document#F5, Test Evaluation Summary#F3, #F4)
+- This milestone's findings of this lens: 2 Major open (Use-Case Model#F4 trace-gap; Iteration Plan#F2 consumed-defect), 1 Minor open (Design Model#F1 contained-defect)
+- SCM state read this milestone: 5 change-request issues (#4..#8) open and assigned; build of record success (run 50531663753 at 47818c55 on main); 3 open feature PRs in-flight Elaboration mechanism work, reviewed by the Code Reviewer lens, no sanction from this lens
 
 ### Management Reviewer lens
 <!-- review: Inception I3 -->
