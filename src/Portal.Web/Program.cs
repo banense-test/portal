@@ -1,6 +1,9 @@
+using Portal.Web.Composition;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
+builder.Services.AddDirectoryModule(builder.Configuration);
 
 var app = builder.Build();
 
