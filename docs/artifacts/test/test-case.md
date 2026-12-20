@@ -901,7 +901,7 @@ Ranked by probability of failure times impact. Each idea names the TC-NNN that h
 | 1 | An inserted clocking on a day that had no clocking produces no row | insert on a date with no seed clocking | row present, `Corrected = Y` | TC-031 |
 | 1 | `EmployeeId` is mapped to another identifier or transformed | account `a.gomez` | the cell equals the recorded account | TC-030 |
 | 2 | A `FullName` carrying a comma or a quote misaligns the eight columns | `Gomez, Ana` and `O'Brien, Seamus` | eight fields per row, the quoted value round-tripped | TC-052 |
-| 2 | A clock-out preceding its clock-in exports a negative HoursWorked | a correction with an inverted pair | **gap row 11** — no TC-NNN | — |
+| 2 | A clock-out preceding its clock-in exports a negative HoursWorked | a correction with an inverted pair | no negative value is written; the pair is refused | **gap row 11** — no TC-NNN |
 | 2 | AD unreachable at export time produces a partial or truncated file downloaded as complete | directory stopped mid-export | no download, no partial stream, the no-connection message | TC-032 |
 | 2 | A month with no clocking produces an error or a file with no header | a month with no rows | the header row and no data row | TC-029 |
 | 2 | A malformed month reference on the HR report page reaches the month window and an unhandled server error is returned instead of the page's inline refusal | no year, year 0, month 13 | the page renders the default month or its inline refusal | **gap row 18** — no TC-NNN |
