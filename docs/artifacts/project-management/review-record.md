@@ -860,7 +860,7 @@ class "EC-31 first executed results (AC-005, LDAP wire, CSV)" as EC31 {
   retry, wire and export paths no Executed verdict
 }
 class "EC-33 R013 avoided (CLS-025, INT-008 per ck_audit_subject)" as EC33 {
-  risk : R013 RETIRED — cause removed (Design Model, E-2 close)
+  result : MET
 }
 class "EC-36 gate verdict on a MERGED build" as EC36 {
   result : NOT MET
@@ -873,7 +873,7 @@ class "EC-40 CRs closed on their verification rows" as EC40 {
 }
 class "EC-41 R014 re-read after the merge" as EC41 {
   result : NOT MET — variance M
-  risk : R014 High (16), unretired
+  detail : R014 High (16), unretired
 }
 class "EC-42 Executed result per path (no Blocked standing in)" as EC42 {
   result : NOT MET
@@ -919,7 +919,6 @@ class "R012 — sanction withheld (accept, pre-grant STK-001)" as R12 {
 package "Health scorecard" {
   class "Scope" as SCOPE {
     status : GREEN — eleven UCs stand, none cut
-  Green, one line per dimension
   }
   class "Schedule" as SCHED {
     status : RED — third unplanned Elaboration iteration;
@@ -927,8 +926,6 @@ package "Health scorecard" {
   }
   class "Cost (tokens, CON-016 no cap)" as COST {
     status : RED — spend rising without the milestone passing
-  RED
-    spend rising without the milestone passing
   }
   class "Quality" as QUAL {
     status : AMBER — design and trace clean;
@@ -974,7 +971,10 @@ V2 ..> R14 : retires through the merge
 R13 --> V1
 R8 --> V1
 R7 --> V1
-SCOPE Green, SCHED Red, COST Red, QUAL Amber --> V1
+SCOPE --> V1
+SCHED --> V1
+COST --> V1
+QUAL --> V1
 R12 --> V1
 EC53 ..> V3 : gate follows
 
