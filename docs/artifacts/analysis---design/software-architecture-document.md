@@ -1,6 +1,6 @@
 ## Document Control
 - Phase: Elaboration
-- Status: Draft — Elaboration iteration 1, architecture baseline
+- Status: Draft — Elaboration iteration 2, architecture baseline
 - Milestone Target: Lifecycle Architecture (LCA)
 ## Architectural Representation
 | View | Primary diagram in this document | Depth at this baseline |
