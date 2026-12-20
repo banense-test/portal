@@ -3040,6 +3040,30 @@ The subject rule above is the same rule TBL-004 holds in the store as `ck_audit_
 
 ## Boundary Classes and Navigation Map
 Eleven boundary classes CLS-001..CLS-011, one per screen or client-side control, all inside COMP-001 Portal Pages. The section carries five blocks: the boundary classes per screen with the interfaces each one may call; the navigation map — boundary classes as states, the interface operation on each transition, the guard that admits it; the state-to-boundary-class verification, with the sidebar entry-to-state resolution and the transitions the Elaboration E-2 realizations fix; the reachability and guard rules the map depends on; and the UI Patterns every screen follows. The screen-level topology and the Salt wireframes are the interaction storyboards of the Use-Case Model; the navigation map here binds every state of that topology to its boundary class and every transition to the operation behind it. The UI Designer opened the Design Class numbering with CLS-001..CLS-011; the Designer continues from CLS-012.
+
+### UI Patterns
+
+The conventions every screen follows. The visual layer is fixed by `docs/inputs/employee-portal-design.html` (CON-019) — these patterns name what the Implementer, the Designer and the Technical Writer must keep consistent, not a second visual language alongside that file.
+
+| Pattern | Rule | Source |
+|---|---|---|
+| Shell | Topbar (brand, user chip, Sign out) and a sidebar of four employee entries; the HR Administrator entries appear below a role separator and only for the HR AD group | CON-019, NFR-005 |
+| Role visibility | An HR-only control (Export CSV, category control, the HR sidebar entries) renders only for the HR AD group, and the operation is refused server-side as well — hiding a control is never the authorization | NFR-005, SS-02 |
+| Action naming | Clock In / Clock Out for the clocking button; Publish / Edit / Unpublish / Feature for news; Export CSV for the report; Save correction for a correction. One verb per action, same word on the button and in any message | CON-019 |
+| Primary action placement | One primary action per screen, in the card header or the form footer; Cancel always to its left | CON-019 |
+| Confirmation | The clocking confirmation states the recorded time in Europe/Madrid; a news, category or correction confirmation states the audit-bearing outcome (published, hidden, featured, corrected, category saved) | NFR-001, CON-008, SS-03 |
+| Refusal stays inline | A refused submit never navigates: the form stays rendered with the entered values and the reason, and nothing is written or audited. The same holds for the export refusal (directory unreachable, no file produced) on both screens that offer it | CON-005, CON-021, UC-009 A7 |
+| Empty and blank values | An absent value renders as the em dash (—), never as a zero, a dash-string or an invented default — an employee with no category, an empty extension, a missing clock-out | CON-005, R001, SS-07 |
+| Category vocabulary | Worker category: Full-time, Part-time, Contractor, Intern; news category: General, HR, IT, Events. Never abridged, never reordered, never extended | CON-005, CON-021 |
+| Closed lists on screen | Categories appear as a select or filter chips over the four declared values; no screen adds, renames or deletes a value | CON-005, CON-021 |
+| Date and time on screen | Times 24-hour HH:mm, dates written out in English (Mon Jun 22); the CSV export keeps the ISO 8601 contract — screen format never leaks into the file | FR-009, CON-008, NFR-009 |
+| Failure states | Two distinct treatments: the clocking page keeps the press and retries (a held state), the news and directory pages show no-connection and cache nothing. No failure state offers an offline read | AC-005, SS-11 |
+| Original kept, correction appended | The correction form states that the original record is kept — never overwritten, never deleted; the reason field is marked required and the form refuses an empty one | CON-002, NFR-003 |
+| Featuring is a flag, not an event | The featured control sits on the publish and edit forms and is a checkbox, not a button with its own confirmation; the screen states that featuring an item un-features the one featured now, and that no item is promoted automatically | CON-003, SS-03 |
+| Accessibility | AA contrast, a visible focus indicator, targets of at least 40px, full keyboard operability including the confirmation and the no-connection message | NFR-008 |
+| Language and actor names | English only; the two actors are addressed on screen as Employee and HR Administrator | NFR-009 |
+| Absence of screens | No archive, no delete, no audit view, no permission screen, no category administration, no employee edit form, no self-service clocking correction. These screens do not exist; none is stubbed | CON-004, CON-005, CON-006, CON-002, NFR-003, CON-021 |
+
 ## Capsules, Protocols and Signals
 
 Not applicable. The Development Case records `real-time-system = false`, so the Capsule Designer takes no turn and no capsule, protocol or signal is designed for the Portal. Nothing in the design is concurrent or time-triggered: the clocking retry of AC-005 lives in the browser (SS-08, CLS-011) and nothing runs on the server between requests (SAD Process View).
