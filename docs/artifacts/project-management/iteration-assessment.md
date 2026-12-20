@@ -880,6 +880,28 @@ E-1 selected the three High-volatility use cases to prove the architecture on an
 
 **Acceptance criteria — none verified, one partly specified.** AC-001, AC-002, AC-003 and AC-004 stay bound to Construction and Transition as the plan carried them. AC-005's mechanism is specified in SS-08 and UC-001 and resolved in the Design Model at CLS-011 and INT-001, and the iteration built the script and the store constraint that carry it — but the retry path and the duplicate rejection were never executed, so AC-005 is no closer to verification than its specification. That is variance E, not a plan change: no acceptance criterion was re-bound and none was waived.
 
+### Elaboration iteration 2 — use cases and scenarios
+
+E-2 selected the same three High-volatility use cases to prove the architecture on and designed the other eight against the refined baseline. It dropped none: eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011. **No use case is implemented or verified end to end by test this iteration** — the object of the iteration was the proof of the architecture, and that proof did not arrive.
+
+| UC | Traces to | Volatility | Elaboration E-2 | What the iteration delivered for it |
+|---|---|---|---|---|
+| UC-001 | FR-001 | High | Architecture baseline — designed, not executed | The mechanism stands: INT-001 `RecordPressAsync`, the idempotency key, the AC-005 retry path. TC-001 and TC-003 remain **Blocked** — PR #13 is refused by Issue #15 and Issue #5 is open |
+| UC-007 | FR-007 | High | Architecture baseline — designed, not executed | The read-through LDAP read over INT-009 and the category join. TC-014, TC-015 and TC-019 remain **Blocked** — Issue #7 is open, the gateway is never bound over the wire |
+| UC-009 | FR-009 | High | Architecture baseline — designed, not executed | The Madrid month window, the eight-column contract, the empty-vs-zero rule. TC-020..TC-032 remain **Blocked** — Issue #6 is open, its vehicle PR #10 refused by Issue #15 |
+| UC-002 | FR-002 | Low | Designed against the baseline | Main flow, alternatives A1..A4. No Test Case this iteration |
+| UC-003 | FR-003 | Low | Designed against the baseline — the audited publish path | R013's avoid stage landed: the audit row of a publish carries its subject (UC-003 traces from R013) |
+| UC-004 | FR-004 | Low | Designed against the baseline | Main flow, alternatives A1..A4 |
+| UC-005 | FR-005 | Low | Designed against the baseline | Main flow, alternatives A1..A3 |
+| UC-006 | FR-006 | Medium | Designed against the baseline — the featured-at-most-one invariant (CON-003) | Main flow, alternatives A1..A4 |
+| UC-008 | FR-008 | Low | Designed against the baseline — the audited category write | R013's avoid stage landed: the audit row of a category change carries `SubjectAdUserId` |
+| UC-010 | FR-010 | Medium | Designed against the baseline | Main flow, alternatives A1..A4 |
+| UC-011 | FR-011 | Medium | Designed against the baseline — the audited correction path | R013's avoid stage landed: the audit row of a correction carries `SubjectAdUserId` and `SubjectCalendarDate`, with previous value and reason |
+
+**Acceptance criteria — none verified, one mechanism still unexecuted.** AC-001, AC-002, AC-003 and AC-004 stay bound to Construction and Transition as the plan carried them. AC-005's mechanism is designed and its store half is applied (Issue #4 closed `cr:complete`), but the retry path, the client timestamp and the duplicate rejection were never executed — 46 of 46 Test Cases Blocked. No acceptance criterion was re-bound and none was waived.
+
+**The three use cases the iteration exists to prove were the ones Issue #15 named.** The integration blocker records that its merge conflict holds exactly UC-001, UC-007 and UC-009 — the three architecturally significant use cases — which is why no executed result exists for any of them.
+
 ## Results Relative to Evaluation Criteria
 One line per exit criterion the Iteration Plan carried for this iteration (EC-12..EC-19). A criterion is judged on its own evidence — the artifact section or observation named beside it. The four findings the LCO review recorded (Software Architecture Document#F1, #F2 — Major; Development Case#F1, Use-Case Model#F1 — Minor) are open in the findings ledger at this assessment; each is cited beside the line it bears on. Their closure is the Reviewer lens's act in the milestone review that follows, and the corrections they order are already in the artifacts.
 
