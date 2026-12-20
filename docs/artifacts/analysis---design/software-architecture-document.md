@@ -3,19 +3,19 @@
 - Status: Draft — Elaboration iteration 1, architecture baseline
 - Milestone Target: Lifecycle Architecture (LCA)
 ## Architectural Representation
-
-| View | Primary diagram in this document | Depth this iteration |
+| View | Primary diagram in this document | Depth at this baseline |
 |---|---|---|
-| Use-Case | Sequence diagrams for UC-001, UC-007, UC-009 | Candidate — validates the decomposition against the three High-volatility use cases |
-| Logical | Component diagram — layers, components, interfaces | Candidate |
-| Process | Process view — request-scoped runtime, no background work | Candidate |
-| Deployment | Deployment diagram — internal-network topology | Candidate |
-| Implementation | Implementation view — static source organisation | Candidate |
-| Data | Class diagram — the four record families | Candidate sketch |
-| Physical / Performance | Folded into Size and Performance and Deployment | Candidate |
+| Use-Case | Sequence diagrams for UC-001, UC-007, UC-009, UC-011 | Baselined — the three High-volatility use cases plus the HR correction path that carries the audit |
+| Logical | Component diagram — twelve components, eleven interfaces | Baselined — boundaries, interfaces and dependency rules |
+| Process | Process view — one request-scoped process; the transaction boundary of every write path | Baselined |
+| Deployment | Deployment diagram — internal-network topology | Baselined |
+| Implementation | Implementation view — static source organisation | Baselined |
+| Data | Class diagram — the four record families and the clocking correction chain | Baselined |
+| Physical / Performance | Size and Performance | Baselined |
 
-Component ids `COMP-NNN` are assigned here and stay stable across phases. Use-case, requirement, constraint, acceptance-criterion and risk ids are cited as they stand in the Use-Case Model, Supplementary Specification and Risk List.
+Component ids `COMP-NNN` are assigned here and stay stable across phases. Use-case, requirement, constraint, acceptance-criterion and risk ids are cited as they stand in the Use-Case Model, Supplementary Specification, Risk List and Design Model. Design mechanisms are keyed by the Supplementary Specification mechanism id (SS-01 … SS-12) they resolve.
 
+The authoritative design for the UI visual layer is `docs/inputs/employee-portal-design.html` (CON-019); the Design Model's boundary classes CLS-001..CLS-011 render inside COMP-001.
 ## Architectural Goals and Constraints
 ### Architectural goals
 
