@@ -22,8 +22,8 @@
 <!-- review: Elaboration I2 -->
 
 - Phase: Elaboration
-- Status: Draft — LCA milestone review of the Elaboration iteration 2 close
-- Milestone Target: Lifecycle Architecture (LCA)
+- Status: Draft — LCA milestone review, Elaboration iteration 2 close (Review Coordinator lens — moderation round 2)
+- Milestone Target: Lifecycle Architecture (LCA) — not achieved; the review is not yet satisfactory while a round-2 concern stands unanswered, and EC-30/EC-31/EC-41/EC-42 stand unmet or partly met on the Issue #15 merge hold
 
 ### Code Reviewer lens
 <!-- review: Elaboration I2 -->
