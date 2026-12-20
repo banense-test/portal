@@ -1164,16 +1164,15 @@ end note
 
 ### Test ideas — the HR clocking oversight surface (UC-010)
 
-UC-010 carries no Test Case in this catalog; these ideas stand as gap rows under Coverage Gaps until the iteration that builds the overview takes them.
+UC-010 carries no Test Case in this catalog; these ideas stand as gap rows under Coverage Gaps until the iteration that builds the overview takes them. The rank 1 and rank 2 ideas of UC-008 and UC-011 stand there as gap rows 5, 6, 16 and 1, 7, 9, 11 and carry no Ideas block of their own.
 
 | Rank | The idea — the failure it hunts | Boundary value | Expected result | Where it lands |
 |---|---|---|---|---|
 | 1 | The overview writes — a read that inserts a row, or an audit row on every page view | HR renders the clocking overview | no clocking row and no audit row added; `audit_record` count unchanged | **gap row 8** — no TC-NNN |
 | 1 | The overview omits an incomplete day — a day carrying a ClockIn and no ClockOut does not appear, so HR never sees the incident the overview exists to surface | one employee-day with a ClockIn and no ClockOut (fixture F2) | the incomplete day is shown as incomplete for its date | **gap row 10** — no TC-NNN |
-| 2 | A worker category outside the four closed values is accepted and stored | a fifth value submitted | refused; nothing stored | **gap row 5** — no TC-NNN |
-| 2 | Clearing a worker's category leaves the link row behind, drops the person from the directory, or writes no audit row | a worker with an existing link row, cleared | link row gone, the worker still listed with a blank category, one audit row with its subject | **gap row 6** — no TC-NNN |
+| 2 | The overview reads the superseded original times of a corrected day instead of the effective row | a day corrected once by HR (fixture F7) | the overview shows the corrected times | **gap row 1** — no TC-NNN |
 
-**Boundary values this group owns.** The overview's read set: a day with a complete pair, a day with a clock-in only, a day with no clocking (gap rows 8, 10). The month the overview opens on: the Europe/Madrid month boundary (gap row 19, same instant).
+**Boundary values this group owns.** The overview's read set: a day with a complete pair, a day with a clock-in only, a day with no clocking (gap rows 8, 10). The month the overview and the report page open on at the Europe/Madrid month boundary — 00:30 on 1 July Madrid is 22:30Z on 30 June (gap row 19).
 
 ## Test Data
 **The fixture.** One seed set, reused by TC-004 to TC-011 (UC-001), TC-016 and TC-019 (UC-007) and TC-020 to TC-032 (UC-009), so a case result is comparable across the three use cases. It is seeded into `TBL-001 clocking_record`, `TBL-003 worker_category_link` and the stand-in directory; it holds no employee row anywhere, because no employee table exists (CON-006). The seed stops at F6: **F7 is applied by TC-026's own step**, because TC-024 reads the same day before the correction exists.
