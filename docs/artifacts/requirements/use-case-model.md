@@ -1182,7 +1182,7 @@ endlegend
 **Primary actor:** HR Administrator. **Priority:** Must. **Volatility:** Low.
 **Trigger:** HR assigns or clears a worker's category from the entry on the directory screen.
 **Precondition:** the caller is a member of the HR AD group (SS-02); the worker exists in Active Directory and was found through UC-007.
-**Postcondition:** the two-column link AD user id → category holds the chosen value or no link at all, the change is audited with author and timestamp, and nothing was written to Active Directory.
+**Postcondition:** the two-column link AD user id → category holds the chosen value or no link at all, the change is audited with author, timestamp and the worker as subject, and nothing was written to Active Directory.
 
 **Main flow**
 
@@ -1190,7 +1190,7 @@ endlegend
 2. HR chooses a category from the closed list or clears the current one.
 3. The portal validates the value against the four declared categories — Full-time, Part-time, Contractor, Intern (CON-005).
 4. The portal writes the two-column link AD user id → category, or removes the link on a clear (CON-007).
-5. The portal writes the audit record — author, timestamp (NFR-003, SS-03).
+5. The portal writes the audit record — author, timestamp, subject the worker (NFR-003, SS-03).
 
 **Alternatives**
 
@@ -1198,10 +1198,37 @@ endlegend
 - **A2 — the caller is not in the HR AD group.** The portal refuses server-side (SS-02).
 - **A3 — a value outside the four declared categories is submitted.** The portal refuses: there is no fifth value without a Change Request and no screen creates or renames one (CON-005).
 - **A4 — the worker has no category yet.** The link is created on the first assignment; at most one category exists per worker.
+- **A5 — the worker is not found in Active Directory.** No assignment is possible: the portal creates no person record of its own — the link is keyed by an AD user id that must exist (CON-007).
 
-**Rules this use case must not break**
+**Exception paths**
 
-This is the only write the portal makes about a person, and it writes only to the portal's own link — nothing is written to Active Directory (CON-006). The category is descriptive only: it never drives access control (CON-005, NFR-005); it is used in the directory column that filters it and in the CSV export column, and nowhere else.
+| Path | Portal response | Left behind |
+|---|---|---|
+| The session is no longer authenticated at save (SS-01) | the request is refused; HR is asked to sign in again | the link is unchanged, no audit record |
+| Active Directory is unreachable while the directory screen is open (AC-005) | the no-connection message; no category can be assigned because no worker can be found | nothing written, nothing audited |
+| Two HR users assign different categories to the same worker at the same moment (CON-007) | the store keeps exactly one link row per AD user id, so one value stands as the later write | at most one category per worker; both audit rows stand |
+| The store write fails | the link is unchanged and no audit record is written — the change and its audit row share one transaction (SS-03) | no partial change, no orphan audit row |
+
+**Scenario walk — concrete cases**
+
+| # | HR user | Situation | Expected outcome |
+|---|---|---|---|
+| 1 | Laura, HR Director | Assigns "Full-time" to Laura Gómez from her directory entry | The two-column link row holds a.gomez → Full-time; one audit row: Laura, timestamp, the worker; nothing written to AD (CON-006) |
+| 2 | Laura | Clears the category of Miguel Torres (currently blank) | No link row exists for m.torres; his directory entry and export row show the field blank; no default invented (CON-005) |
+| 3 | Laura | Assigns "Intern" to a worker who had "Contractor" | The link row is replaced with Intern — still one row per AD user id; one audit row records the change of that worker's category (NFR-003) |
+| 4 | Laura | Submits "Seasonal" as a category through the endpoint | Refused: no fifth value exists and no screen creates one (CON-005) |
+| 5 | Laura | Assigns a category to a worker in the Santiago office | The link is written by AD user id — the office does not enter the record (CON-007); the entry shows the category in UC-007 |
+
+**Quantified acceptance points**
+
+| Point | Threshold | Source |
+|---|---|---|
+| Category values accepted | exactly the 4 declared categories — no fifth, no rename | CON-005 |
+| Categories per worker | at most 1; empty is a valid state | CON-005 |
+| Person records the portal owns | exactly 1 link pair (AD user id → category) — no other employee field | CON-007 |
+| Fields written to Active Directory | 0 — the portal never writes to AD | CON-006 |
+| Audit records written per change | exactly 1, carrying author, timestamp and the worker as subject | NFR-003, SS-03 |
+| Access-control decisions the category drives | 0 — descriptive only, used in the directory filter and the export column | CON-005, NFR-005 |
 
 ```plantuml
 @startuml
@@ -1209,32 +1236,46 @@ title UC-008 Assign Worker Category — the one write the portal makes about a p
 
 |HR Administrator|
 start
-:Find the worker on the directory screen\n(UC-007 — HR uses the same search);
-:Choose a category from the closed list or clear it;
+:Find the worker on the directory screen
+(UC-007 — HR uses the same search);
+
+if (Worker found in Active Directory?) then (no)
+  |Portal|
+  :No such worker — nothing to assign;
+  stop
+else (yes)
+endif
+
+|HR Administrator|
+:Choose a category from the closed list or clear the current one;
 
 |Portal|
-if (Caller in the HR AD group?) then (no)
-  :Refuse server-side — only HR manages categories (SS-02, SS-03);
+if (Caller in the HR AD group?) then (no — SS-02)
+  :Refuse server-side — only HR manages categories;
   stop
 else (yes)
 endif
 
-if (Chosen value in {Full-time, Part-time, Contractor, Intern}\nor a clear?) then (no)
-  :Refuse — no fifth value, no invented default (CON-005);
+if (Chosen value in {Full-time, Part-time, Contractor, Intern}
+or a clear?) then (no — CON-005)
+  :Refuse — no fifth value, no invented default, no rename screen;
   stop
 else (yes)
 endif
 
-:Write the two-column link — AD user id to category —\nor remove the link on a clear (CON-007);
+:Write the two-column link — AD user id to category —
+or remove the link on a clear (CON-007);
 note right
   The portal owns exactly one person field.
   Nothing is written to Active Directory (CON-006)
 end note
 
-:Write the audit record — author, timestamp (SS-03);
+:Write the audit record — author, timestamp,
+subject the worker (SS-03);
 
 |Employee|
-:Sees the category in the directory entry (UC-007)\nand as the WorkerCategory column of the export (UC-009);
+:Sees the category in the directory entry (UC-007)
+and as the WorkerCategory column of the export (UC-009);
 note right
   Descriptive only — the category never drives
   access control (CON-005, NFR-005)
