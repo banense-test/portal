@@ -1188,7 +1188,7 @@ No throughput, concurrency or resource-usage threshold is invented. The one cach
 | COMP-002 | UC-001 | Realizes | — |
 | COMP-002 | NFR-001, AC-005, CON-001, R008 | Derives | — |
 | COMP-003 | UC-010, UC-011 | Realizes | — |
-| COMP-003 | CON-002, NFR-003 | Derives | — |
+| COMP-003 | CON-002, NFR-003, R013 | Derives | — |
 | COMP-004 | UC-009 | Realizes | — |
 | COMP-004 | FR-009, CON-008, CON-009 | Derives | — |
 | COMP-004 | — | DependsOn | COMP-007, COMP-010 |
@@ -1200,7 +1200,7 @@ No throughput, concurrency or resource-usage threshold is invented. The one cach
 | COMP-007 | UC-008 | Realizes | — |
 | COMP-007 | CON-005, CON-007 | Derives | — |
 | COMP-008 | NFR-004, NFR-005, CON-014 | Derives | — |
-| COMP-009 | NFR-003, CON-002 | Derives | — |
+| COMP-009 | NFR-003, CON-002, R013 | Derives | — |
 | COMP-010 | CON-006, CON-017 | Derives | — |
 | COMP-011 | CON-013, CON-007, R009, NFR-002 | Derives | — |
 | COMP-012 | NFR-007 | Derives | — |
