@@ -225,17 +225,64 @@ Context: NFR-007 requires the portal reachable only from the internal corporate 
 
 ### Top technical risks and the Elaboration validation plan
 
-The Architectural Proof-of-Concept optional artifact is not produced — its trigger has not fired (Development Case, Optional Artifact Triggers): none of the risks below asks for a PoC competition or a candidate selection. Each is answered inside the normal Elaboration work against the CON-017 stand-ins.
+The Architectural Proof-of-Concept optional artifact is not produced — its trigger has not fired (Development Case, Optional Artifact Triggers): no risk in the register asks for a candidate competition. The retirement mode of each architectural risk is recorded per risk so the Implementer builds against a recorded disposition and not against silence. Two modes are in use: `single-mechanism` — one mechanism is decided in this document and is proven by the real mechanism built in `src/` (evolutionary: the code becomes the Construction baseline); `analysis-only` — the risk is retired by reasoning against the declared constraints, with no code and no branch.
 
-| Rank | Risk | Exposure | What this architecture does about it | How Elaboration validates it |
-|---|---|---|---|---|
-| 1 | R001 — AD attributes may be empty across the three offices | 9, Significant | COMP-010 reads the six fields per request and renders an empty attribute empty; no default is invented; no local copy to drift | Build the LDAP adapter against the stand-in directory carrying entries with empty job title and extension; exercise the empty-field path of UC-007; the real-AD validation is Infrastructure's (R003) |
-| 2 | R003 — the human validation of real Keycloak and AD arrives late | 12, Significant | Every adapter is configured with placeholder values in configuration (CON-017) so no stage waits on Infrastructure | Prove the whole directory and sign-in path against the team's stand-ins; record the real-system validation as queue time, not as work |
-| 3 | R006 — the clocking page script inside Razor Pages cannot hold NFR-001's thresholds | 8, Moderate | One small page-level script on an already-rendered page; the clocking POST is one insert with no audit write and no external call (SS-03) | Measure the full page load including the script and the clocking operation against the declared thresholds |
-| 4 | R008 — a retried clocking POST is accepted twice | 6, Moderate | Unique idempotency key on the stored clocking; the stored time is the client timestamp (ADR-004, ADR-005) | Exercise the duplicate path against the store and verify one row per press |
-| 5 | R009 — the pinned major cannot be honoured by CI or the estate | 8, Moderate | The version policy is anchored in the Technology baseline above; nothing in the architecture requires a version beyond the pins; the three libraries the mechanisms need are held on the 10.x line of the pinned stack, not the registry's 11.x latest | Resolved against the registry at this baseline: .NET 10 and PostgreSQL 18 are still available and no pin was violated. What remains is the CI image and the estate carrying the pinned majors; a mismatch is a Change Request, never a floated major |
+```plantuml
+@startuml
+title Portal — how each architectural risk is retired at the Elaboration baseline
 
-Two declared risks carry no architectural mitigation and are not answered by design: R002 (adoption habits) and the human-gate risks R004, R007, R010 are process risks owned by the Project Manager in the Risk List. R005 (a placeholder credential reaching the repository or a CI log) is answered by the configuration rule in ADR-006 and by CON-015's CI boundary, and is owned by the Integrator.
+skinparam componentStyle rectangle
+
+package "Architectural risks — Risk List" {
+  rectangle "R001\nAD attributes may be empty\nacross the three offices" as R1
+  rectangle "R003\nhuman validation of real\nKeycloak and AD arrives late" as R3
+  rectangle "R006\nclocking script inside Razor Pages\ncannot hold NFR-001 thresholds" as R6
+  rectangle "R008\na retried clocking POST is\naccepted twice" as R8
+  rectangle "R009\nthe pinned major cannot be\nhonoured by CI or the estate" as R9
+}
+
+package "Retirement mode — analysis-only" {
+  rectangle "No PoC branch and no throwaway code.\nThe mechanism is decided in the SAD;\nthe evidence is normal Elaboration work." as MODE
+}
+
+package "Evidence stage that retires it — Elaboration E-1" {
+  rectangle "LDAP adapter exercised against the\nCON-017 stand-in carrying entries with\nempty job title and extension (UC-007)" as E1
+  rectangle "Whole sign-in and directory path proven\nagainst the team's stand-ins; the real-system\nvalidation is queue time, not agent work" as E3
+  rectangle "Architecture Test Execution measures the\nfull page load including the script and\nthe clocking operation (NFR-001)" as E6
+  rectangle "Duplicate-path test case: one stored row\nper press, unique idempotency key in\nthe store (AC-005, CON-001)" as E8
+  rectangle "Version policy anchored in the SAD;\nCI image and estate confirmed on the\npinned majors" as E9
+}
+
+R1 --> E1
+R3 --> E3
+R6 --> E6
+R8 --> E8
+R9 --> E9
+MODE ..> E1
+MODE ..> E3
+MODE ..> E6
+MODE ..> E8
+MODE ..> E9
+
+note bottom of MODE
+  The Architectural Proof-of-Concept optional artifact is not produced:
+  the Development Case trigger has not fired — no risk in the register asks
+  for a candidate competition or a mechanism chosen by prototype.
+end note
+@enduml
+```
+
+| Rank | Risk | Exposure | Mode | What this architecture does about it | Acceptance criteria that retire it |
+|---|---|---|---|---|---|
+| 1 | R001 — AD attributes may be empty across the three offices | 9, Significant | `single-mechanism` | COMP-010 reads the six fields per request and renders an empty attribute empty; no default is invented; no local copy to drift (SS-09) | The LDAP adapter and the directory search built in `src/` are exercised against the CON-017 stand-in directory carrying entries whose job title and extension are empty: those entries return with the two fields empty, no default is invented and no error is raised; the category filter still applies and the empty-field path of UC-007 passes |
+| 2 | R003 — the human validation of real Keycloak and AD arrives late | 12, Significant | `analysis-only` | Every adapter takes placeholder values from configuration (CON-017), so no stage waits on Infrastructure (SS-01, SS-09) | Reasoned, no code and no branch: a human queue cannot be retired by a prototype. The whole sign-in and directory path is proven against the team's own stand-ins; validation against the real Keycloak and AD is Infrastructure's with HR and is recorded as queue time, not agent work |
+| 3 | R006 — the clocking page script inside Razor Pages cannot hold NFR-001's thresholds | 8, Moderate | `single-mechanism` | One small page-level script on an already-rendered page; the clocking POST is one insert with no audit write and no external call (SS-03, SS-08) | The clocking page script (COMP-001) and the clocking POST (COMP-002) built in `src/` are measured: full page load from the browser's request to the page displayed and usable, including the script, under 3 s; the clocking operation under 1 s |
+| 4 | R008 — a retried clocking POST is accepted twice | 6, Moderate | `single-mechanism` | Unique idempotency key on the stored clocking; the stored time is the client timestamp (ADR-004, ADR-005, SS-08) | Two POSTs carrying the same idempotency key leave exactly one clocking row in the store; the repeated POST returns the stored row and writes nothing; the calendar day still carries at most one effective clock-in and one clock-out |
+| 5 | R009 — the pinned major cannot be honoured by CI or the estate | 8, Moderate | `analysis-only` | The version policy is anchored in the Technology baseline above; nothing in the architecture requires a version beyond the pins; the three libraries the mechanisms need sit on the 10.x line of the pinned stack (SS-09, SS-01) | Reasoned, no code and no branch: .NET 10 and PostgreSQL 18 are available, no pin is violated. What remains is the Integrator's Architecture Build confirming the CI image and the estate carry the pinned majors; a mismatch is a Change Request, never a floated major |
+
+No `candidates` disposition is recorded: no two mechanisms genuinely compete anywhere in this architecture — each volatile area has one decided mechanism. The three `single-mechanism` mechanisms are evolutionary and live in `src/` as the Construction baseline; they carry no throwaway branch.
+
+Risks of the register that no architectural mechanism owns and for which no retirement mode is recorded: R002 (adoption habits), R004 and R012 (human gates), R007 (measured spend), R010 (acceptance criteria on people), R011 (build state at the head of `main`, avoided by the Integrator's Architecture Build) — process risks owned by the Project Manager in the Risk List — and R005 (placeholder credential reaching the repository or a CI log), owned by the Integrator, answered by the configuration rule of CON-017 and the CI boundary of CON-015.
 
 ## Use-Case View
 ### Use cases prioritised by architectural significance
