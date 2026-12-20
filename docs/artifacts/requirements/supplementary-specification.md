@@ -1,7 +1,7 @@
 ## Document Control
-- Phase: Inception
-- Status: Draft — Inception iteration 3
-- Milestone Target: Lifecycle Objectives (LCO)
+- Phase: Elaboration
+- Status: Draft — Elaboration iteration 1
+- Milestone Target: Lifecycle Architecture (LCA)
 ## Functionality
 **SS-01 Corporate SSO authentication — NFR-004, CON-010, CON-014, CON-017.** The portal is an OIDC client of the existing Keycloak, which federates Active Directory. Every use case requires an authenticated session; the employee signs in with corporate AD credentials and no separate portal credential exists. Keycloak runs inside the corporate network, so the OIDC redirect is an intra-network call and login keeps working with no internet link. The client is already registered and its credentials are with the team. No Keycloak work of any kind is in scope — no realm design, no client provisioning, no hosting. Development uses placeholder issuer, client id and client secret held in configuration, never in code.
 
