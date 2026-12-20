@@ -327,16 +327,16 @@ end note
 ## Supportability
 Each declared supportability constraint with the check that proves it holds.
 
-| ID | Constraint | What it fixes | Verification |
-|---|---|---|---|
-| SU-01 | **CON-011** | backend is .NET 10 with a REST API | the built service targets .NET 10 and exposes the portal's REST API |
-| SU-02 | **CON-012** | frontend is Razor Pages, no client-side framework, no client-side router; one page-level script on the clocking page (SS-08) | no client-side framework or router in the delivered pages; the clocking page's script is the only page-level script |
-| SU-03 | **CON-013** | PostgreSQL 18 — major pinned, patch level floats | the instance the portal connects to reports major version 18 |
-| SU-04 | **CON-017** | OIDC and LDAP values are placeholder configuration (issuer, client id, client secret, LDAP host, bind account, base DN), never in code | a search of the source tree finds no real credential; the settings are read from configuration |
-| SU-05 | **CON-017, R001** | development and test run against stand-ins the team controls: a test OIDC issuer and a test directory carrying the declared attributes, including entries whose job title or extension is empty | the test directory holds such entries and the directory page renders the empty fields without a default |
-| SU-06 | **SS-03** | the audit is read directly from the database; no in-portal audit view is built | no audit screen exists in the delivered UI |
-| SU-07 | **CON-005, CON-021** | the two closed value lists are fixed data with no administration screen; a change needs a Change Request | no screen creates, renames or deletes a category value |
-| SU-08 | **CON-010** | the portal is a .NET application on the existing internal Windows Server estate; no new platform kind is introduced for Infrastructure | deployment is Infrastructure's, on the estate they already operate |
+| Declared source | What it fixes | Verification |
+|---|---|---|
+| **CON-011** | backend is .NET 10 with a REST API | the built service targets .NET 10 and exposes the portal's REST API |
+| **CON-012** | frontend is Razor Pages, no client-side framework, no client-side router; one page-level script on the clocking page (SS-08) | no client-side framework or router in the delivered pages; the clocking page's script is the only page-level script |
+| **CON-013** | PostgreSQL 18 — major pinned, patch level floats | the instance the portal connects to reports major version 18 |
+| **CON-017** | OIDC and LDAP values are placeholder configuration (issuer, client id, client secret, LDAP host, bind account, base DN), never in code | a search of the source tree finds no real credential; the settings are read from configuration |
+| **CON-017, R001** | development and test run against stand-ins the team controls: a test OIDC issuer and a test directory carrying the declared attributes, including entries whose job title or extension is empty | the test directory holds such entries and the directory page renders the empty fields without a default |
+| **SS-03** | the audit is read directly from the database; no in-portal audit view is built | no audit screen exists in the delivered UI |
+| **CON-005, CON-021** | the two closed value lists are fixed data with no administration screen; a change needs a Change Request | no screen creates, renames or deletes a category value |
+| **CON-010** | the portal is a .NET application on the existing internal Windows Server estate; no new platform kind is introduced for Infrastructure | deployment is Infrastructure's, on the estate they already operate |
 
 **Validation against the real Keycloak and AD is not team work to plan.** Infrastructure, with HR, validates against the real systems and the result reaches the team before Elaboration closes (CON-017). The team's obligation is that every use case works correctly against the stand-ins; the availability, configuration and ownership of Keycloak and AD are Infrastructure's, not risks of this project.
 
@@ -344,7 +344,7 @@ Each declared supportability constraint with the check that proves it holds.
 @startuml
 title Portal — what is configuration and what is fixed data
 
-package "Configuration — placeholder values, never in code (CON-017, SU-04)" as CFG {
+package "Configuration — placeholder values, never in code (CON-017)" as CFG {
   rectangle "OIDC: issuer, client id,\nclient secret" as OIDC
   rectangle "LDAP: host, bind account,\nbase DN" as LDAP
 }
@@ -353,10 +353,10 @@ note bottom of CFG
   Development and test point the same settings at
   stand-ins the team controls — a test OIDC issuer
   and a test directory carrying empty job title and
-  extension entries (CON-017, R001, SU-05).
+  extension entries (CON-017, R001).
 end note
 
-package "Fixed data — no administration screen (CON-005, CON-021, SU-07)" as FIX {
+package "Fixed data — no administration screen (CON-005, CON-021)" as FIX {
   rectangle "Worker category\nFull-time | Part-time |\nContractor | Intern" as WC
   rectangle "News category\nGeneral | HR | IT | Events" as NC
 }
@@ -366,9 +366,9 @@ note bottom of FIX
 end note
 
 package "Technology baseline — pinned (CON-011, CON-012, CON-013, NFR-006)" as TECH {
-  rectangle ".NET 10\nREST API (SU-01)" as NET
-  rectangle "Razor Pages\nno client-side framework,\nno client-side router (SU-02)" as RP
-  rectangle "PostgreSQL 18\nmajor pinned, patch floats (SU-03)" as PG
+  rectangle ".NET 10\nREST API" as NET
+  rectangle "Razor Pages\nno client-side framework,\nno client-side router" as RP
+  rectangle "PostgreSQL 18\nmajor pinned, patch floats" as PG
   rectangle "Current Chrome and Edge" as BR
 }
 
