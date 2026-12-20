@@ -223,16 +223,16 @@ end note
 ## Reliability
 Each declared reliability threshold, with the failure event it bounds and the evidence that verifies it.
 
-| ID | Requirement | Threshold | Failing event it bounds | Verification |
-|---|---|---|---|---|
-| RL-01 | **NFR-002** — availability during extended working hours | Monday–Friday, 07:00–19:00 Europe/Madrid, with fault tolerance inside the corporate network | unavailability inside that window | the portal answers requests throughout the window on the corporate network |
-| RL-02 | **AC-005 / SS-08** — a clocking press survives a network outage | up to 5 minutes; the recorded time is the moment of the press, never the moment the server received it | a clocking lost, or recorded at a time the employee did not press | the retry path exercised end to end: network dropped at press, POST retried, the stored timestamp equal to the press time |
-| RL-03 | **AC-005 / SS-08** — a duplicate press stores no second clocking | one clocking row per idempotency key | two clockings from one press | the same idempotency key submitted twice returns the first recorded time and stores nothing further |
-| RL-04 | **CON-001** — a clocking still open at midnight | fixed as an incomplete day for that calendar date only; never carried to the next day | a pair spanning a date boundary | a clock-in with no clock-out on day N appears as incomplete on N, absent on N+1 |
-| RL-05 | **CON-004** — unpublishing | hides the item; the record is never deleted | loss of the audit trail through a user action | no delete path exists; an unpublish leaves the item and its audit record in place |
-| RL-06 | **CON-020** — the PostgreSQL instance | Infrastructure's existing backup and restore practice, confirmed in writing with a verified restore test | loss of the store | outside this project — no backup design, tooling or restore procedure is built here |
+| Declared source | Threshold | Failing event it bounds | Verification |
+|---|---|---|---|
+| **NFR-002** — availability during extended working hours | Monday–Friday, 07:00–19:00 Europe/Madrid, with fault tolerance inside the corporate network | unavailability inside that window | the portal answers requests throughout the window on the corporate network |
+| **AC-005 / SS-08** — a clocking press survives a network outage | up to 5 minutes; the recorded time is the moment of the press, never the moment the server received it | a clocking lost, or recorded at a time the employee did not press | the retry path exercised end to end: network dropped at press, POST retried, the stored timestamp equal to the press time |
+| **AC-005 / SS-08** — a duplicate press stores no second clocking | one clocking row per idempotency key | two clockings from one press | the same idempotency key submitted twice returns the first recorded time and stores nothing further |
+| **CON-001** — a clocking still open at midnight | fixed as an incomplete day for that calendar date only; never carried to the next day | a pair spanning a date boundary | a clock-in with no clock-out on day N appears as incomplete on N, absent on N+1 |
+| **CON-004** — unpublishing | hides the item; the record is never deleted | loss of the audit trail through a user action | no delete path exists; an unpublish leaves the item and its audit record in place |
+| **CON-020** — the PostgreSQL instance | Infrastructure's existing backup and restore practice, confirmed in writing with a verified restore test | loss of the store | outside this project — no backup design, tooling or restore procedure is built here |
 
-**Outside the declared availability window.** 24/7 operation is not required, and no availability percentage is declared for any period. No recovery-time objective and no recovery-point objective is declared; RL-06 states the declared position — the restore practice is Infrastructure's, verified by them, not designed here.
+**Outside the declared availability window.** 24/7 operation is not required, and no availability percentage is declared for any period. No recovery-time objective and no recovery-point objective is declared; the CON-020 row states the declared position — the restore practice is Infrastructure's, verified by them, not designed here.
 
 **The 5-minute boundary is where the portal's responsibility ends.** Beyond 5 minutes the browser stops retrying and the employee reports the clocking to HR (SS-12); the day is corrected under UC-011 with who, when, previous value and reason. No longer queue, no offline submission, and no client cache of anything else exists (SS-11).
 
@@ -251,11 +251,11 @@ rectangle "Outside the window" as OUT {
   rectangle "24/7 operation is NOT required" as N247
 }
 rectangle "Declared reliability thresholds" as TH {
-  rectangle "RL-02: clocking press survives a\nnetwork outage of up to 5 minutes\n(AC-005, SS-08)" as R1
-  rectangle "RL-03: a duplicate press stores\nno second clocking\n(AC-005, idempotency key)" as R2
-  rectangle "RL-04: a clocking open at midnight is\nan incomplete day for that date only\n(CON-001)" as R3
-  rectangle "RL-05: unpublish hides, never deletes —\nno user action destroys the audit trail\n(CON-004)" as R4
-  rectangle "RL-06: backup and restore is\nInfrastructure's existing practice\n(CON-020, outside this project)" as R5
+  rectangle "AC-005 / SS-08: a clocking press survives\na network outage of up to 5 minutes" as R1
+  rectangle "AC-005 / SS-08: a duplicate press stores\nno second clocking — idempotency key" as R2
+  rectangle "CON-001: a clocking open at midnight is\nan incomplete day for that date only" as R3
+  rectangle "CON-004: unpublish hides, never deletes —\nno user action destroys the audit trail" as R4
+  rectangle "CON-020: backup and restore is\nInfrastructure's existing practice" as R5
 }
 rectangle "Not declared" as ND {
   rectangle "No availability percentage" as N1
