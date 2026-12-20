@@ -2936,7 +2936,9 @@ No partitioning, no non-default table space and no storage-parameter tuning is d
 
 NFR-003 requires traceability of who published, edited and unpublished each news item and who changed a worker's category — the audit row must name its subject.
 
-The physical design adds three nullable subject columns to TBL-004, constrained by `ck_audit_subject`: `subject_news_item_id` (the three news events), `subject_ad_user_id` (CategoryChanged, ClockingCorrected), `subject_calendar_date` (ClockingCorrected only). `CLS-025 AuditRecord` and the `AuditEntry` command carry the matching attributes — `SubjectNewsItemId : long?`, `SubjectAdUserId : string?`, `SubjectCalendarDate : DateOnly?` — and `INT-008 AppendAsync` requires them per event, refusing an entry whose subject does not match its event. The Design Overview section map places the persistence content under Design Packages and Classes, where the persisted-classes inventory, the record-family table, the O/R mapping and this physical schema all stand.
+TBL-004 carries three nullable subject columns constrained by `ck_audit_subject`: `subject_news_item_id` (the three news events), `subject_ad_user_id` (CategoryChanged, ClockingCorrected), `subject_calendar_date` (ClockingCorrected only). `CLS-025 AuditRecord` and the `AuditEntry` command carry the matching attributes — `SubjectNewsItemId : long?`, `SubjectAdUserId : string?`, `SubjectCalendarDate : DateOnly?` — and `INT-008 AppendAsync` requires them per event, refusing an entry whose subject does not match its event.
+
+The persistence content (persisted-classes inventory, record-family table, physical schema, index strategy, O/R mapping, migration and TBL traceability) lives in this section, under Design Packages and Classes, as the Design Overview section map states.
 
 ## Interface Contracts
 Eleven interfaces, one per component boundary the Software Architecture Document defines. INT-001..INT-010 are the class-diagram interfaces above; INT-011 is the publication boundary of COMP-012.
