@@ -443,6 +443,77 @@ end note
 @enduml
 ```
 
+#### Test Evaluation Summary
+
+**Concern round — call 1 of 2 — both concerns of the Review Coordinator on this artifact upheld.** Answered this round from the artifact and the live tools, never from memory: two findings recorded (index 4 and index 5 of the artifact's findings ledger), the inspection of the Test Evaluation Summary re-recorded (8 points, 6 Pass / 2 Fail, each Fail naming its findingKey), and both concerns answered — concern 1 with findingKey F5, concern 2 with findingKey F6; upheld, 2 of 2. TES#F5 re-records a prior pattern of this artifact (stale observation rows: TES#F1, TES#F4); the four prior findings of this lens on this artifact (F1..F4) remain Resolved and were untouched this round. The two findings:
+
+| Key | Severity | Criterion | Finding | Owner |
+|---|---|---|---|---|
+| Test Evaluation Summary#F5 | Minor | contained-defect | IARI-SCM, concern 1 upheld. The Test Summary's per-iteration observation row states "Test Case artifact \| does not exist yet \| No `TC-NNN` exists; the trace graph carries `Tests` edges from unit-test source files only", and Conclusions carries the same claim ("no Test Case artifact exists yet"). The Test Case artifact exists and carries 46 designed cases, TC-001..TC-046, every one Blocked at Architecture Test Execution — 46 honest verdicts, no Pass, no Fail, no constraint fired. The row was written before the Test Designer's stage ran and was never refreshed; nothing in the artifact says the Test Cases then landed. No role builds on the false row (every consumer reads the Test Case artifact's own verdict tables), so the defect stays inside the Test Evaluation Summary. | Test Manager, next Test Manager turn |
+| Test Evaluation Summary#F6 | Major — needs rework | consumed-defect | TES-DEFECTS, concern 2 upheld. "Defects and Incidents" opens "No defect and no incident is recorded in the SCM issue tracker. The tracker holds no issue in any state at this iteration." The live read contradicts it: six issues — the five major CRs #4..#8, each open, cr:approved with an assigned executor (Implementer ×2, Tester ×2, Integrator) and a priority (critical #4 and #8, high #5, #6 and #7), plus the self-audit process-defect issue #9. The TES's own defect-lifecycle section declares the SCM tracker the only defect ledger; the LCA gate's defect-posture read and the Change Control Manager's crosscheck consume this section as the test effort's posture statement, so a five-Major defect load erased from it is wrong content another role builds on. | Test Manager, next Test Manager turn |
+
+| Key | Remedy |
+|---|---|
+| Test Evaluation Summary#F5 remedy | At the next Test Manager turn, restate the Test Summary row from the registry and the Test Case artifact — "Test Case artifact exists: 46 cases TC-001..TC-046 designed, every one Blocked at Architecture Test Execution; no executed result, five major CRs raised (Issues #4..#8)" — and align the Conclusions clause ("no Test Case exists") with it. Keep the row a statement about the artifact surface, never about a run: the Block verdicts and their deciding conditions belong to the Test Case artifact, which the row should name as the fact's owner. |
+| Test Evaluation Summary#F6 remedy | At the next Test Manager turn, restate the "Defects and Incidents" lead from a live tracker read and list what the repository tracks: Issues #4..#8 each with its severity (major) and priority (critical #4, critical #8, high #5, high #6, high #7) and its assigned executor, and note issue #9 (self-audit process-defect, open). Keep the section pointed at the SCM tracker as the live ledger, and state the tracker was read at this iteration, not that it is empty. |
+
+**Test Evaluation Summary — inspection re-recorded after the two upholds** (8 points, 6 Pass / 2 Fail, each Fail naming its findingKey; both concerns upheld):
+
+```plantuml
+@startuml
+title Test Evaluation Summary - 8 points after the concern round (Reviewer lens, Elaboration I1)
+
+class "IARI-SCM" as P1 {
+  verdict : Fail
+  finding : TES#F5 - Minor, contained-defect
+  defect : the Test Summary row claims the Test Case artifact does not exist,
+  while 46 designed cases TC-001..TC-046 stand Blocked
+}
+class "TES-DEFECTS" as P8 {
+  verdict : Fail
+  finding : TES#F6 - Major, consumed-defect, needs rework
+  defect : the Defects and Incidents lead claims no issue in any state,
+  while the live tracker carries six issues (#4..#8 plus the self-audit #9)
+}
+class "6 Pass" as POK {
+  IARI-COPY : owner values agree - SS-01..SS-12, COMP-001..COMP-012, NFR-001 thresholds, R011 citation, NFR-003 labels
+  IARI-DOC : Phase Elaboration, iteration 1, milestone LCA
+  TES-MISSION : verdict MISSION NOT YET MET judged against M1..M5
+  TES-EVIDENCE : build of record run 50516901981 at 0c1a5bab verified live
+  TES-UNCOVERED : human measurement (R010) and Transition T-1 named
+  TES-RECOMMENDATION : sequence follows from the verdict
+}
+class "Test Case artifact" as TC {
+  46 designed cases TC-001..TC-046
+  verdict : 46 of 46 Blocked at Architecture Test Execution
+}
+
+P1 --> POK
+P8 --> POK
+P1 ..> TC : the row denies what TC records
+P8 ..> TC : cites no count
+
+note bottom of POK
+  Re-recorded inspection of the Test Evaluation Summary:
+  8 points, 6 Pass / 2 Fail, each Fail naming its findingKey;
+  both concerns of the Review Coordinator upheld (2 of 2).
+end note
+@enduml
+```
+
+**Per-point verdicts as re-recorded:**
+
+| Point | Verdict | Evidence |
+|---|---|---|
+| IARI-COPY | Pass | Every value the TES repeats matches its owner as read this turn: the twelve mechanisms SS-01..SS-12 and the twelve components COMP-001..COMP-012 match the Supplementary Specification and the SAD; the two NFR-001 thresholds echo the NFR-001 row; build facts are cited to the Risk List's R011 row by id, not restated; the defect-label narrative (who/when/previous value/reason for clocking corrections) matches the NFR-003 row. |
+| IARI-DOC | Pass | Document Control read this turn: Phase Elaboration, Status Draft — Elaboration iteration 1, Milestone Target Lifecycle Architecture (LCA); the per-iteration reads carry 2026-12-20, the work order's date; no other line dates the artifact to another iteration or milestone. |
+| IARI-SCM | Fail | The Test Summary observation row states the Test Case artifact does not exist and no TC-NNN exists, and Conclusions carries the same claim — the Test Case artifact exists with 46 designed cases TC-001..TC-046, every one Blocked (read_artifact this turn). Stale artifact-surface fact that no role builds on; recorded finding Test Evaluation Summary#F5 (Minor, contained-defect). |
+| TES-MISSION | Pass | The Conclusions state the iteration Evaluation Mission verdict MISSION NOT YET MET and judge the effort against the mission declared in Test Scope — objectives M1..M5, the whole declared boundary and the three mechanism groups — criterion by criterion. |
+| TES-EVIDENCE | Pass | Every result claim is sourced: the declared build of record cites its Integrator-declared run (verified live this turn: .github/workflows/ci.yml, run 50516901981 at 0c1a5bab on main, success); the state of every declared item is recorded planned; no pass rate or executed count is claimed — consistent with the Test Case artifact's 46 Blocked verdicts and no run recorded. |
+| TES-DEFECTS | Fail | The section opens "No defect and no incident is recorded in the SCM issue tracker. The tracker holds no issue in any state at this iteration", contradicting the live read: six issues (five major CRs Issues #4..#8, all open, cr:approved, assigned; priorities critical #4/#8 and high #5/#6/#7; plus self-audit process-defect Issue #9). Another role builds on this posture statement (the LCA defect-posture read and the Change Control Manager's crosscheck); recorded finding Test Evaluation Summary#F6 (Major, consumed-defect), needs rework. |
+| TES-UNCOVERED | Pass | Conclusions § Testability assessment and Test scope boundary: the human-measured items (NFR-001 both thresholds, NFR-002, NFR-007 and AC-001..AC-005) are stated as not closable on CI evidence and bound to human measurement (R010) and Transition T-1; operational constraints closed by record inspection; the residual gap of the pending real Keycloak/AD validation stays named (R003). |
+| TES-RECOMMENDATION | Pass | Conclusions state the mission verdict MISSION NOT YET MET and the recommendation that follows from the results: the remaining stages must produce the Test Designer's catalog for the three High-volatility use cases (the Test Case artifact now carries it — TC-001..TC-046), the Execution against the ephemeral PostgreSQL 18 and the bound stand-in directory, with no result recorded until a build run describes the then-head of main (the R011 row the TES cites). |
+
 ### Management Reviewer lens
 <!-- review: Elaboration I1 -->
 
