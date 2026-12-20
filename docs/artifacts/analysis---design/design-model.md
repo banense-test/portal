@@ -2629,7 +2629,9 @@ note bottom of T4
   Id -> audit_record_id · Event -> event (AuditedEvent.* as text)
   ActorAccount -> actor_account · OccurredAtUtc -> occurred_at_utc
   PreviousValue -> previous_value · Reason -> reason
-  The three subject columns carry the attribution NFR-003 requires.
+  SubjectNewsItemId -> subject_news_item_id (three news events only)
+  SubjectAdUserId -> subject_ad_user_id (CategoryChanged, ClockingCorrected)
+  SubjectCalendarDate -> subject_calendar_date (ClockingCorrected only)
 end note
 
 note bottom of C27
