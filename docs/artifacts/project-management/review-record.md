@@ -713,6 +713,19 @@ Moderation outcome: concerns raised 2, upheld 2, dismissed 0, without an answer 
 
 Concerns 1 and 2 are closed records of this moderation (answered upheld, findings recorded above) and are carried no further: their remedies are the owners' corrections their findings name.
 
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+The findings of this lens are recorded in the findings ledger (`read_artifact_findings`, Implementation Model, keys F1–F5, this lens, all open) and quoted in full in the Findings section above. Reconciliation happens in the ledger; this section carries no restatement of them.
+
+Actions this round ordered by this lens (terminal dispositions on the three ready-for-review branches):
+
+1. PR #1 (feature/E1-R006 → iteration/E1, review 6429602543): changes requested — resolve F1, then re-review.
+2. PR #2 (feature/E1-R008 → iteration/E1, review 6429602623): changes requested — resolve F2, then re-review; the deploy/sql placement observation is the Software Architect's.
+3. PR #3 (feature/E1-R001 → iteration/E1, review 6429602721): changes requested — resolve F3, F4, F5, then re-review.
+
+No stakeholder decision is asked this round by this lens; every finding names its Implementer action. The reconciliation state of prior lens findings was read at the start of the round: this lens had no open prior findings (TOTAL: 0) — nothing to close, nothing carried.
+
 ## Disposition
 ### Reviewer lens
 <!-- review: Inception I3 -->
