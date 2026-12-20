@@ -3,13 +3,13 @@
 - Status: Draft — Elaboration iteration 2
 - Milestone Target: Lifecycle Architecture (LCA)
 ## Test Scope
-**What this catalog holds.** Forty-six Test Cases, TC-001..TC-046, each with a precondition, input data, an expected outcome, a pass/fail criterion, the interface point the outcome is observed at and its automation or evidence source. Every case was attempted at Architecture Test Execution in Elaboration iteration 1 (see Findings under Test Case Catalog) and every one is **Blocked**: no mechanism under test was exercised, so no Pass and no Fail is claimed, and no result is recorded against any build.
+**What this catalog holds.** Fifty-five Test Cases, TC-001..TC-055, each with a precondition, input data, an expected outcome, a pass/fail criterion, the interface point the outcome is observed at and its automation or evidence source. TC-001..TC-046 were attempted at Architecture Test Execution in Elaboration iteration 1 and every one is **Blocked** — no mechanism under test was exercised, so no Pass and no Fail is claimed and no result is recorded against any build (see Findings under Test Case Catalog). TC-047..TC-055 are designed in Elaboration iteration 2 out of the Test Analyst's Coverage Gaps enumeration; they carry no execution verdict and the Architecture Test Execution that decides them is this iteration's Tester stage.
 
-**The use cases this iteration selects.** Elaboration E-1 selects the three High-volatility use cases of the Use-Case Model and measures the architecture on them: UC-001 Clock In and Clock Out (FR-001), UC-007 Search Employee Directory (FR-007), UC-009 Export Monthly Clocking CSV (FR-009). The store invariants, the two AD-group authorisation levels and the audit attribution that these rest on are covered at the boundary the Software Architecture Document names, and the UI baseline is covered by the accessibility and language cases.
+**The use cases this iteration selects.** Elaboration E-2 proves the three High-volatility use cases of the Use-Case Model by execution: UC-001 Clock In and Clock Out (FR-001), UC-007 Search Employee Directory (FR-007), UC-009 Export Monthly Clocking CSV (FR-009). The store invariants, the two AD-group authorisation levels and the audit attribution that these rest on are covered at the boundary the Software Architecture Document names, and the UI baseline is covered by the accessibility and language cases.
 
-**The mandatory Test Case.** TC-001 — a clocking press held in localStorage and retried for up to 5 minutes, stored with the client timestamp — with TC-002 (a repeated idempotency key stores no second clocking) and TC-003 (the window expires at 5 minutes) are the Development Case's mandatory Test Case for AC-005. It is executed from Elaboration E-1, not first in Transition; it is Blocked at this execution — TC-001 and TC-003 by Issue #5, TC-002 by Issue #4.
+**The mandatory Test Case.** TC-001 — a clocking press held in localStorage and retried for up to 5 minutes, stored with the client timestamp — with TC-002 (a repeated idempotency key stores no second clocking) and TC-003 (the window expires at 5 minutes) are the Development Case's mandatory Test Case for AC-005. TC-047 and TC-048 extend the same path to the two failures the first three cannot see: the session expiring inside the hold, and the page reloading during it.
 
-**Out of this catalog.** End-to-end verification of product behaviour, which is Construction's (Construction C-1 to C-3). Test Cases for UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010 and UC-011 land with the iterations that build them — except where a mechanism of one of them is a store invariant this iteration already exercises (TC-035, TC-036). Validation of the real Keycloak and Active Directory is Infrastructure's with HR and is not a Test Case of this effort; every case runs against the CON-017 stand-ins.
+**Out of this catalog.** End-to-end verification of product behaviour, which is Construction's (Construction C-1 to C-3). Test Cases for UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010 and UC-011 land with the iterations that build them — except where a mechanism of one of them is a store invariant or an audit row this iteration already exercises (TC-035, TC-036, TC-040). Validation of the real Keycloak and Active Directory is Infrastructure's with HR and is not a Test Case of this effort; every case runs against the CON-017 stand-ins.
 
 **Declared requirements that carry no Test Case here.** NFR-002 (availability Mon–Fri 07:00–19:00) and NFR-007 (internal-network-only reachability) are observations on the corporate estate, not CI-testable behaviour; the Test Evaluation Summary assigns each to human measurement or inspection of the record. No Test Case in this catalog claims either.
 
@@ -17,8 +17,8 @@
 
 | Evidence source | Cases | What it can close |
 |---|---|---|
-| Hosted CI of the SCM provider, against the CON-017 stand-ins and an ephemeral PostgreSQL 18 (CON-015, CON-013) | TC-001..TC-042, TC-045, TC-046 | the portal's own behaviour — capture and de-duplication, the LDAP read, the CSV contract, the store invariants, authorisation, audit rows, the UI baseline |
-| Human measurement on the corporate network (R010) | TC-043, TC-044 | NFR-001's two thresholds as the employee experiences them; a deviation is a Change Request, never self-granted |
+| Hosted CI of the SCM provider, against the CON-017 stand-ins and an ephemeral PostgreSQL 18 (CON-015, CON-013) | TC-001..TC-042, TC-045..TC-053, TC-055 | the portal's own behaviour — capture and de-duplication, the LDAP read, the CSV contract, the store invariants, authorisation, audit rows, the UI baseline |
+| Human measurement on the corporate network (R010) | TC-043, TC-044, TC-054 | NFR-001's two thresholds as the employee experiences them, on the clocking page and on the directory page; a deviation is a Change Request, never self-granted |
 
 A case whose outcome needs a build run cites the Risk List's R011 row for the condition that the run must describe the then-head of `main`; this catalog restates neither the observation nor a run id.
 
@@ -173,11 +173,11 @@ package "Use cases under test this iteration — High volatility" as UCS {
 }
 
 package "Test Case groups" as TCS {
-  rectangle "TC-001..TC-011\nUC-001 — the press, the idempotency key,\nthe day rule, own history, no audit on the press path" as G1
-  rectangle "TC-012..TC-019\nUC-007 — the LDAP read over the wire,\nempty attributes, the category filter, read-only" as G7
-  rectangle "TC-020..TC-032\nUC-009 — the eight-column contract,\nthe Madrid month window, empty rather than zero" as G9
+  rectangle "TC-001..TC-011, TC-047..TC-050\nUC-001 — the press, the idempotency key,\nthe day rule, own history, no audit on the press path,\nthe held press across a session expiry and a reload" as G1
+  rectangle "TC-012..TC-019, TC-051\nUC-007 — the LDAP read over the wire,\nempty attributes, the category filter, read-only,\nthe filter metacharacter boundary" as G7
+  rectangle "TC-020..TC-032, TC-052, TC-053\nUC-009 — the eight-column contract,\nthe Madrid month window, empty rather than zero,\na name carrying a comma, the DST transition day" as G9
   rectangle "TC-033..TC-040\nstore invariants, authorisation levels,\naudit subject attribution" as GM
-  rectangle "TC-041..TC-046\naccessibility, language, one page script,\nabsent screens, the two human-measured thresholds" as GN
+  rectangle "TC-041..TC-046, TC-054, TC-055\naccessibility, language, one page script,\nabsent screens, the anonymous route,\nthe human-measured thresholds" as GN
 }
 
 package "The risk or threshold each group answers" as RSK {
@@ -208,8 +208,8 @@ G1 --> E1
 G7 --> E1
 G9 --> E1
 GM --> E1
-GN --> E1 : TC-041, TC-042, TC-045, TC-046
-GN --> E2 : TC-043, TC-044
+GN --> E1 : TC-041, TC-042, TC-045, TC-046, TC-055
+GN --> E2 : TC-043, TC-044, TC-054
 
 note bottom of GM
   These verify the store invariants and the cross-cutting mechanisms at the boundary
@@ -217,10 +217,11 @@ note bottom of GM
   the product behaviour, which is Construction's.
 end note
 note bottom of EV
-  Every Test Case in this catalog is Blocked at this execution. No result is claimed,
-  and none is recorded against a build that does not describe the then-head of main —
-  that condition is the Risk List's R011 row. NFR-002 and NFR-007 carry no Test Case:
-  both are observations on the corporate estate (Test Evaluation Summary).
+  TC-001..TC-046 are Blocked at the Elaboration iteration 1 Architecture Test Execution.
+  TC-047..TC-055 are designed at Elaboration iteration 2 and carry no execution verdict
+  yet. No result is recorded against a build that does not describe the then-head of
+  main — that condition is the Risk List's R011 row. NFR-002 and NFR-007 carry no
+  Test Case: both are observations on the corporate estate (Test Evaluation Summary).
 end note
 @enduml
 ```
