@@ -457,36 +457,40 @@ These cases verify the cross-cutting mechanisms the three use cases rest on, at 
 | TC-046 | **CON-012.** A client-side framework or router in a page other than the clocking page's one script | Portal built | Inspect the served page assets for each screen | The only client-side script is the clocking page's page-level script; no framework bundle, no client-side router | Pass: one page-level script, nothing else. Fail: a framework bundle or a router | Served assets of COMP-001 | CI |
 
 ## Test Data
-**The fixture.** One seed set, reused by TC-004 to TC-011 (UC-001), TC-016 and TC-019 (UC-007) and TC-020 to TC-032 (UC-009), so a case result is comparable across the three use cases. It is seeded into `TBL-001 clocking_record`, `TBL-003 worker_category_link` and the stand-in directory; it holds no employee row anywhere, because no employee table exists (CON-006).
+**The fixture.** One seed set, reused by TC-004 to TC-011 (UC-001), TC-016 and TC-019 (UC-007) and TC-020 to TC-032 (UC-009), so a case result is comparable across the three use cases. It is seeded into `TBL-001 clocking_record`, `TBL-003 worker_category_link` and the stand-in directory; it holds no employee row anywhere, because no employee table exists (CON-006). The seed stops at F6: **F7 is applied by TC-026's own step**, because TC-024 reads the same day before the correction exists.
 
 ```plantuml
 @startuml
 title Portal — test data fixture and the export row each seeded day must produce (TC-020..TC-032)
 
-rectangle "Fixture — rows seeded in clocking_record, worker_category_link and the stand-in directory" as FIX {
+rectangle "Base seed — rows present before any case runs" as FIX {
   rectangle "F1 — a.gomez, Ana Gómez, Full-time\n2026-06-22  ClockIn  06:02:50Z  = 08:02:50 Madrid\n             ClockOut 15:03:05Z  = 17:03:05 Madrid" as F1
   rectangle "F2 — a.gomez, 2026-06-23\nClockIn 06:02:50Z = 08:02:50 Madrid — no ClockOut row" as F2
   rectangle "F3 — l.ruiz, Luis Ruiz, NO category link\n2026-06-24  ClockIn 06:10:00Z / ClockOut 14:40:00Z" as F3
   rectangle "F4 — a.gomez, 2026-06-30\nClockIn 21:59:30Z = 23:59:30 Madrid — no ClockOut" as F4
   rectangle "F5 — a.gomez, pressed 2026-06-30 22:00:30Z\n= 2026-07-01 00:00:30 Madrid — calendar_date 2026-07-01" as F5
   rectangle "F6 — a.gomez, 2026-06-01 00:00:00 Madrid\n= 2026-05-31 22:00:00Z — calendar_date 2026-06-01" as F6
-  rectangle "F7 — a.gomez, 2026-06-23 correction row inserted by HR\nkind ClockOut, pressed 15:03:05Z = 17:03:05 Madrid,\nis_correction = true, supersedes_clocking_id = null" as F7
 }
 
-rectangle "Expected export rows for June 2026 — in the declared column order" as EXP {
+rectangle "Applied by TC-026's own step, not seeded" as ACT {
+  rectangle "F7 — a.gomez, 2026-06-23, inserted by HR's correction\nkind ClockOut, pressed 15:03:05Z = 17:03:05 Madrid,\nis_correction = true, supersedes_clocking_id = null" as F7
+}
+
+rectangle "Expected June 2026 export rows — declared column order" as EXP {
   rectangle "a.gomez,Ana Gómez,Full-time,2026-06-01,00:00,,,N" as R6
   rectangle "a.gomez,Ana Gómez,Full-time,2026-06-22,08:02,17:03,9.00,N" as R1
-  rectangle "a.gomez,Ana Gómez,Full-time,2026-06-23,08:02,17:03,9.00,Y" as R2
+  rectangle "a.gomez,Ana Gómez,Full-time,2026-06-23,08:02,,,N   (TC-024, before F7)" as R2A
+  rectangle "a.gomez,Ana Gómez,Full-time,2026-06-23,08:02,17:03,9.00,Y   (TC-026, after F7)" as R2B
   rectangle "l.ruiz,Luis Ruiz,,2026-06-24,08:10,16:40,8.50,N" as R3
   rectangle "a.gomez,Ana Gómez,Full-time,2026-06-30,23:59,,,N" as R4
 }
 
 F1 --> R1
-F2 --> R2 : row present before the correction,\nwith ClockOut and HoursWorked empty
-F7 --> R2 : Corrected = Y and the times from the\ninserted correction row
-F3 --> R3 : WorkerCategory empty
-F4 --> R4 : ClockOut and HoursWorked empty
-F6 --> R6 : 00:00 on the first day is inside the window
+F2 --> R2A
+F7 --> R2B
+F3 --> R3
+F4 --> R4
+F6 --> R6
 F5 --> EXP : NOT in the June file — its Madrid date is 1 July
 
 note right of R1
@@ -495,13 +499,14 @@ note right of R1
   display values 08:02 and 17:03 would give 9.02 — the
   fixture is chosen so the two answers differ (FR-009).
 end note
-note right of R2
+note right of R2A
   ClockOut and HoursWorked are EMPTY — never 0, never 0.00.
   The row stays so the incomplete day remains visible.
 end note
-note bottom of R3
-  WorkerCategory is EMPTY — no default is invented for the
-  worker with no link in TBL-003 (CON-005).
+note right of R2B
+  The same day after HR's correction: Corrected = Y and the
+  corrected times. TC-024 and TC-026 are two states of one
+  day, so TC-026 applies F7 after TC-024 has read the seed.
 end note
 note bottom of EXP
   A day with no clocking produces no row at all. A month
@@ -513,15 +518,23 @@ end note
 
 | Fixture row | What it puts in the store | Which cases read it |
 |---|---|---|
-| F1 | a complete pair on 2026-06-22 for `a.gomez` (Full-time), recorded at second resolution | TC-012, TC-021, TC-022, TC-023, TC-027 |
+| F1 | a complete pair on 2026-06-22 for `a.gomez` (Full-time), recorded at second resolution | TC-021, TC-022, TC-023, TC-027 |
 | F2 | a ClockIn on 2026-06-23 with no ClockOut — an incomplete day | TC-011, TC-024 |
 | F3 | a complete pair on 2026-06-24 for `l.ruiz`, who has no row in `TBL-003` | TC-016, TC-025 |
 | F4 | a ClockIn at 23:59:30 Madrid on 2026-06-30 with no ClockOut | TC-023, TC-024, TC-028 |
 | F5 | a press whose Madrid date is 1 July but whose UTC date is 30 June | TC-008, TC-028 |
 | F6 | a press at 00:00:00 Madrid on 1 June — the first second of the window | TC-028 |
-| F7 | HR's inserted ClockOut on 2026-06-23, `is_correction = true`, no predecessor | TC-026, TC-031, TC-036, TC-040 |
+| F7 | applied by TC-026: HR's inserted ClockOut on 2026-06-23, `is_correction = true`, no predecessor | TC-026, TC-031, TC-036, TC-040 |
 
-**Stand-in directory data.** Entries across the three offices and several departments, of which two are load-bearing: **entry A** — `a.ramirez`, job title `Finance Analyst`, department `Finance`, office `Santiago`, email `a.ramirez@cubacorp.cu`, extension `2310`, category `Contractor`; **entry B** — department `Finance`, with `jobTitle` and `extension` **absent**, and no row in `TBL-003`. A third entry, `m.torres`, has a populated job title and extension but no category link. The directory stands in for AD and is never written by the portal (CON-006, CON-017).
+**Stand-in directory data.** Entries across the three offices and several departments, of which three are load-bearing:
+
+| Entry | Fields | Category link |
+|---|---|---|
+| **A** — `a.ramirez` | job title `Finance Analyst`, department `Finance`, office `Santiago`, email `a.ramirez@cubacorp.cu`, extension `2310` | `Contractor` |
+| **B** — `p.bermudez` | name `Pilar Bermúdez`, department `Finance`, `jobTitle` and `extension` **absent**, office `Havana`, email present | no row in `TBL-003` |
+| **C** — `m.torres` | job title `Software Engineer`, department `Engineering`, office `Havana`, extension `1450` | no row in `TBL-003` |
+
+Entry B is the R001 case: it is the entry TC-012 and TC-015 read, and it is returned with both fields empty. The directory stands in for AD and is never written by the portal (CON-006, CON-017).
 
 **Environment prerequisites, common to every CI case.**
 
@@ -535,7 +548,7 @@ end note
 
 **No case in this catalog runs against the real Keycloak or Active Directory.** That validation is Infrastructure's with HR.
 
-**Test data rules the cases depend on.** No fixture value is an invented default: an absent category is an absent link row, an absent extension is absent in the directory, a missing clock-out has no row. The fixture is the only source of `HoursWorked` expectations, so a change to it changes TC-022 first.
+**Test data rules the cases depend on.** No fixture value is an invented default: an absent category is an absent link row, an absent extension is absent in the directory, a missing clock-out has no row. Order matters in one place — TC-024 reads 2026-06-23 before F7 exists, and TC-026 applies F7 and reads the same day after it; a run that applies F7 first turns TC-024 into a false failure. The fixture is the only source of `HoursWorked` expectations, so a change to it changes TC-022 first.
 
 ## Traceability
 | Element | Traces From | Link Type | Traces To |
