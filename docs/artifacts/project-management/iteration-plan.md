@@ -494,31 +494,30 @@ stop
 @enduml
 ```
 ## Use Cases and Scenarios Addressed
-The scope of an iteration is a selected set of use cases, by identifier. Inception iteration 3 selects the same declared baseline iteration 1 baselined — eleven use cases traced 1:1 to FR-001..FR-011, three of them specified. It adds no use case and drops none: what it corrects is the trace edge UC-001 declares (Use-Case Model#F2) and the diagram titles that name it.
+The scope of an iteration is a selected set of use cases, by identifier. Elaboration E-1 selects the three High-volatility use cases — the ones the architecture is baselined and proven against — and details the other eight. It drops none: eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011.
 
-| UC | Traces to | Volatility | Inception I-3 | Scenarios addressed this iteration |
+| UC | Traces to | Volatility | Elaboration E-1 | Scenarios addressed this iteration |
 |---|---|---|---|---|
-| UC-001 | FR-001 | High | Specified — trace edge re-verified | Main flow; A1 completed pair today; A2 network down at press time (AC-005); A3 clock-out never made (CON-001, CON-002). The Realizes edge COMP-002 → UC-001 is reviewed against the corrected UC-001 and cleared or re-registered |
-| UC-007 | FR-007 | High | Specified | Main flow; A1 empty AD job title or extension (R001); A2 LDAP unreachable; A3 no category / category filter. Its sequence diagram title on the SAD drops the iteration stamp |
-| UC-009 | FR-009 | High | Specified | Main flow; A1 clock-in without clock-out; A2 day with no clocking; A3 no worker category; A4 corrected or inserted clocking. Its sequence diagram title on the SAD drops the iteration stamp |
-| UC-002 | FR-002 | Low | Outlined — detailed in Elaboration E-1 | — |
-| UC-003 | FR-003 | Low | Outlined — detailed in Elaboration E-1 | — |
-| UC-004 | FR-004 | Low | Outlined — detailed in Elaboration E-1 | — |
-| UC-005 | FR-005 | Low | Outlined — detailed in Elaboration E-1 | — |
-| UC-006 | FR-006 | Medium | Outlined — detailed in Elaboration E-1 | — |
-| UC-008 | FR-008 | Low | Outlined — detailed in Elaboration E-1 | — |
-| UC-010 | FR-010 | Medium | Outlined — detailed in Elaboration E-1 | — |
-| UC-011 | FR-011 | Medium | Outlined — detailed in Elaboration E-1 | — |
+| UC-001 | FR-001 | High | Architecture baseline — proven | Main flow; A1 completed pair today; A2 network down at press time (AC-005); A3 clock-out never made (CON-001, CON-002); A4 double submit. The clocking page's page-level script inside Razor Pages (R006), the idempotency key (R008) and the supersession chain (CON-002) are the mechanisms built in `src/` and tested |
+| UC-007 | FR-007 | High | Architecture baseline — proven | Main flow; A1 empty AD job title or extension (R001); A2 LDAP unreachable; A3 no category / category filter. The read-only LDAP read (CON-006) and the category join are the mechanism built and tested |
+| UC-009 | FR-009 | High | Architecture baseline — proven | Main flow; A1 clock-in without clock-out; A2 day with no clocking; A3 no worker category; A4 corrected or inserted clocking. The CSV export contract (FR-009, CON-009) is the mechanism built and tested |
+| UC-002 | FR-002 | Low | Detailed | — |
+| UC-003 | FR-003 | Low | Detailed | — |
+| UC-004 | FR-004 | Low | Detailed | — |
+| UC-005 | FR-005 | Low | Detailed | — |
+| UC-006 | FR-006 | Medium | Detailed | — |
+| UC-008 | FR-008 | Low | Detailed | — |
+| UC-010 | FR-010 | Medium | Detailed | — |
+| UC-011 | FR-011 | Medium | Detailed | — |
 
-**Use-case allocation across the roadmap.** Each iteration selects its use cases by identifier. No use case is dropped: declared scope is a ceiling and is never cut to fit a plan, and a withheld gate is never answered by cutting one.
+**Use-case allocation across the roadmap.** Each iteration selects its use cases by identifier. No use case is dropped: declared scope is a ceiling and is never cut to fit a plan.
 
 | Iteration | Use cases selected | What the iteration adds to them |
 |---|---|---|
-| Inception I-1 | UC-001..UC-011 baselined; UC-001, UC-007, UC-009 specified | The boundary, the actors, the mechanisms each UC includes, and the risks scored against them |
-| Inception I-2 | UC-001 (activity diagram corrected), UC-007, UC-009 | The UC-001 activity diagram carries alternative A1; the UC-001 sequence carries no audit append on the ordinary press (Software Architecture Document#F1) |
-| Inception I-3 | UC-001 (trace edge re-verified), UC-007, UC-009 | The COMP-002 → UC-001 Realizes edge is reviewed against the corrected UC-001 and cleared or re-registered (Use-Case Model#F2); the diagram titles naming the use cases drop the iteration stamp |
-| Elaboration E-1 | UC-001, UC-007, UC-009 | Architecture Baseline on the three High-volatility use cases; the other eight detailed |
-| Elaboration E-2 | UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011 | Design Model for the news, category and HR-oversight use cases; executable architecture holds |
+| Inception I-1 | UC-001..UC-011 baselined; UC-001, UC-007, UC-009 specified | The boundary, the actors, the mechanisms each UC includes, the risks scored against them |
+| Inception I-2, I-3 | UC-001, UC-007, UC-009 | The corrections the LCO review ordered — finding by finding, none on scope |
+| Elaboration E-1 | UC-001, UC-007, UC-009 | Architecture baseline, executable architecture and the architecture test execution; the other eight detailed |
+| Elaboration E-2 | UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011 | Design Model for the news, category and HR-oversight use cases; the executable architecture holds |
 | Construction C-1 | UC-001, UC-007, UC-009 | Implemented, integrated and tested end to end |
 | Construction C-2 | UC-002, UC-003, UC-004, UC-005, UC-006 | News implemented, integrated and tested; the featured-at-most-one invariant (CON-003) verified |
 | Construction C-3 | UC-008, UC-010, UC-011 | Category assignment and HR oversight implemented; User Documentation written |
