@@ -321,11 +321,6 @@ public class ClockingReportExporterTests
         return new ClaimsPrincipal(new ClaimsIdentity(claims, "oidc"));
     }
 
-    private static ReportModel Report(ClockingReportExporter export, bool hr, ClaimsPrincipal? principal = null)
-        => new(export, new PortalAuthorizer(new PortalIdentityOptions { HrGroupClaimValue = "Portal-HR" }))
-        {
-        };
-
     [Fact]
     public async Task The_export_action_returns_the_CSV_for_the_HR_administrator_for_the_requested_month()
     {
@@ -404,7 +399,8 @@ public class ClockingReportExporterTests
             => Task.FromResult(_rows.FirstOrDefault(r => r.IdempotencyKey == idempotencyKey));
 
         public Task<IReadOnlyList<ClockingRecord>> FindByAccountMonthAsync(string account, int year, int month, CancellationToken cancellationToken = default)
-            => Task.FromResult(MonthRows(year, month).Where(r => r.EmployeeAccount == account).ToList());
+            => Task.FromResult<IReadOnlyList<ClockingRecord>>(
+                MonthRows(year, month).Where(r => r.EmployeeAccount == account).ToList());
 
         public Task<IReadOnlyList<ClockingRecord>> FindByMadridMonthAsync(int year, int month, CancellationToken cancellationToken = default)
             => Task.FromResult<IReadOnlyList<ClockingRecord>>(MonthRows(year, month).ToList());
