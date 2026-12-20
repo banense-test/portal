@@ -247,39 +247,51 @@ stop
 @enduml
 ```
 ## Performance
-- **NFR-001** — pages load in under 3 seconds on the corporate network, measured as the employee experiences it: from the browser's request to the page displayed and usable, including the clocking page's script. Server response time is the engineering target that makes this achievable, not a substitute for the measure.
-- **NFR-001** — the clock in/out operation responds in under 1 second.
-- No throughput, concurrency or resource-usage threshold is declared beyond these two response times, and none is to be set: the export of one calendar month is not given a threshold of its own. The load basis is the declared population: 200 employees across 3 offices.
+Two performance thresholds are declared, and both are quantified. No other performance threshold is declared and none is set here.
+
+| ID | Requirement | Threshold | Measured span | Verification |
+|---|---|---|---|---|
+| PT-01 | **NFR-001** — page load on the corporate network | under 3 seconds | from the browser's request to the page displayed and usable, including the clocking page's page-level script | timed at the browser on the corporate network; the employee-experienced span is the measure |
+| PT-02 | **NFR-001** — the clock in / clock out operation | under 1 second | from the press of the Clock In / Clock Out button to the confirmation shown | timed at the browser on the corporate network |
+
+**PT-01's measure is the whole page load, not the server's share of it.** Server response time is the engineering target that makes the 3-second span achievable; it is not a substitute for the measure. A server that answers in 200 ms while the page takes 4 seconds to become usable fails PT-01.
+
+**Load basis.** The declared population: 200 employees across 3 offices (STK-004). No concurrent-user profile, no throughput figure, no percentile, and no resource-usage ceiling is declared — and none is to be set here. Any such figure entering later enters as `[RECOMMENDATION — requires CR]`.
+
+**What PT-02 does not cover.** The AC-005 retry path (SS-08) does not carry this threshold: in that path the network is down and the confirmation is not shown until the network returns. PT-02 governs the press while the corporate network answers.
 
 ```plantuml
 @startuml
-title Portal — declared performance thresholds and what each is measured against
+title Portal — NFR-001 thresholds, the measure each one names and the verification each requires
 
-rectangle "NFR-001 - page response" as P1 {
-  rectangle "Employee's browser request" as A
-  rectangle "Page displayed and usable\nincluding the clocking page script" as B
-  rectangle "under 3 seconds" as T1
+rectangle "PT-01 page load" as PT01 {
+  rectangle "Start: the browser's request" as S1
+  rectangle "End: page displayed and usable,\nincluding the clocking page's script" as E1
+  rectangle "Threshold: under 3 seconds" as T1
 }
-rectangle "NFR-001 - clocking operation" as P2 {
-  rectangle "Press of the Clock In / Clock Out button" as C
-  rectangle "Confirmation shown" as D
-  rectangle "under 1 second" as T2
+rectangle "PT-02 clocking operation" as PT02 {
+  rectangle "Start: the press of the\nClock In / Clock Out button" as S2
+  rectangle "End: the confirmation shown" as E2
+  rectangle "Threshold: under 1 second" as T3
+}
+rectangle "Verification" as V {
+  rectangle "Measured at the browser on the\ncorporate network — the employee's measure" as V1
+  rectangle "Server response time: an engineering\ntarget, NOT the measure" as V2
+  rectangle "Load basis: 200 employees, 3 offices\n(the declared population)" as V3
 }
 
-A -right-> B : measured whole
-B ..> T1 : threshold
-C -right-> D : measured whole
-D ..> T2 : threshold
+S1 --> E1 : whole span measured
+E1 ..> T1 : bounded by
+S2 --> E2 : whole span measured
+E2 ..> T3 : bounded by
+T1 ..> V1 : verified by
+T3 ..> V1 : verified by
+V2 ..> V1 : serves, does not replace
 
-note bottom of P1
-  Server response time is the engineering target that makes the
-  employee-experienced measure achievable — not a substitute for it.
-  Load basis: 200 employees, 3 offices.
-end note
-note bottom of P2
-  The clocking operation runs against a page-level script on an
-  already-rendered Razor Pages page (CON-012). Its retry path (AC-005)
-  does not change this threshold: the network is down in that path.
+note bottom of V
+  No throughput, concurrency or resource-usage threshold is declared,
+  and none is set here. A percentile or a concurrent-user profile is
+  not a declared value — it would enter only as a Recommendation.
 end note
 @enduml
 ```
