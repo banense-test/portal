@@ -439,39 +439,27 @@ end note
 ### Management Reviewer lens
 <!-- review: Elaboration I1 -->
 
-[PLAN] artifacts still without inspection: none — Risk List, Iteration Plan, Iteration Assessment each carry their recorded inspection of this milestone (Risk List 10/10 Pass; Iteration Plan 11 Pass / 1 Fail naming Iteration Plan#F2; Iteration Assessment 6 Pass / 1 Fail naming Iteration Assessment#F1). TOTAL: 0.
+[PLAN] artifacts still without inspection: none — Risk List (10/10 Pass), Iteration Plan (11 Pass / 1 Fail, findingKey F2), Iteration Assessment (6 Pass / 1 Fail, findingKey F1). TOTAL: 0.
 
-Technical-lens LCA milestone review of the three artifacts the Work Order names, each against the inspection list `get_inspection_checklist` returned for it, answered point by point from the artifact, the artifacts it derives from, the declared input and the trace-tree projection (rootLevel Business, 67 roots: all fourteen risks R001..R014 hang in the tree with exactly the edges their Traceability rows declare; no NO TRACE and no SUSPECT on any risk edge). Entry criteria verified first: all three artifacts registered and readable (list_artifacts); the ledger of open MR findings read before any closure; the inspection lists loaded before any verdict.
+[EXIT] S_RECONCILE complete: closed=1, deferred=0, rejected=0, recorded-again=0. Total disposed: 1 of 1.
 
-The LCA exit question is the plan's: **is the architecture baselined AND proven against the architecturally significant use cases, and is the plan for Construction credible?** — two halves. I ran the feasibility lens on the plan (S2) and the milestone lens on the criteria (S3) as one assessment; the results are in the Disposition block. The declared AC layer is cited by identifier and assessed in the Disposition block.
+[EXIT] S4 complete: records emitted=2, LCA verdict=No-Go.
 
-**Reconciliation of prior findings of this lens, before inspection** — read first, closed first:
+Technical-lens LCA milestone review of the three artifacts the Work Order names — Risk List, Iteration Plan, Iteration Assessment — each against the inspection list `get_inspection_checklist` returned for it, answered point by point from the artifact, the artifacts it derives from, the declared input and the trace-tree projection (rootLevel Business: all fourteen risks R001..R014 hang in the tree with exactly the edges their Traceability rows declare; no NO TRACE and no SUSPECT on any risk edge).
 
-[PLAN] artifacts × prior MR findings with resolution==null: Iteration Plan: [0] (Iteration Plan#F1, Minor, contained-defect, Inception I3). Review Record: none open (Review Record#F1 closed on the Gate A grant). Risk List: none open. TOTAL: 1.
+**Reconciliation of prior findings of this lens, before inspection** — tool call first, narrative second: one prior MR finding was open (Iteration Plan#F1, Minor, Inception I3); it is Resolved — the plan removed every restated build observation and cites the Risk List's R011 row by id; neither `50524225789` nor `ab5379b` occurs anywhere in the current Iteration Plan content. One fact, one place.
 
-[EXIT] S_RECONCILE complete: closed=1 (Resolved), deferred=0, rejected=0, recorded-again=0. Total disposed: 1 of 1.
-
-| Key | Artifact | Severity | What was fixed, verified in the current artifact |
-|---|---|-—|---|
-| Iteration Plan#F1 | Iteration Plan | Minor | One fact, one place: the plan removed every restated build observation — work items 14–15 and the critical-chain legend cite the Risk List's R011 row by id; neither `50524225789` nor `ab5379b` occurs anywhere in the current Iteration Plan content. |
-
-**New findings of this lens this milestone (recorded before the inspections that cite them):**
+**New findings of this lens this milestone** — recorded via `record_artifact_finding` before the inspections that cite them:
 
 | Key | Artifact | Severity | Criterion | Finding | Owner |
-|---|---|---|---|---| open, |
-| Iteration Plan#F2 (this lens's mirror of the Reviewer lens's same-key defect — one defect, two lens records per the LCO I3 precedent) | Iteration Plan | Major | consumed-defect | The "Next Iteration Plan" quotes a per-itera...tion figure of the iteration still under review as its forecast base — "The E-2 forecast is rebuilt from the Elaboration E-1 measurement — 5710,372 tokens ... 1:55:33 ... 773,296 characters"; 5710,372 is not even the assessment's own figure, and the only closed-phase actual is Inception (21,539,828 tokens / 1.2 h — the base the plan's own Coarse Roadmap uses correctly). The E-2 plan built on it would rest on a base the system does not sanction. |  Project Manager, at E-2 planning |
-| Iteration Assessment#F1 (this lens) | Iteration Assessment | Major | consumed-defect
- | The three Inception metric tables in Adherence to Plan record 8,301,832 +  findings table, 13+13+13 = 39 agent invocations across the three closed Inception iterations; the closed-phase actual of record is 21,5 typos...539,828 tokens / 20 agent runs. The record asserts "against 21,539,828 tokens ... for the three closed Inception objectives tables" while its own tables sum to 31,314,560 — one quantity, two contradictory totals, both currencies, inside one artifact. | Project Manager, next turn |
+|---|---|---|---|---|---|
+| Iteration Plan#F2 | Iteration Plan | Major — needs rework | consumed-defect | The "Next Iteration Plan" quotes a per-iteration figure of the iteration still under review as its forecast base — "The E-2 forecast is rebuilt from the Elaboration E-1 measurement — 59,110,372 tokens / 1:55:33 / 773,296 characters". Elaboration is ONE phase planned in two iterations; E-1's LCA gate is unpassed, no Elaboration phase actual is closed, and per-iteration figures are not recorded into a plan. The only sanctioned base is the closed Inception phase actual the plan's own Coarse Roadmap uses correctly (21,539,828 tokens, 1.2 h agent elapsed time, 60 min stakeholder queue — two currencies, apart). The E-2 plan built on the quoted base would rest on a base the system does not sanction. | Project Manager, at E-2 planning |
+| Iteration Assessment#F1 | Iteration Assessment | Major — needs rework | consumed-defect | The three Inception metric tables in "Adherence to Plan" record 8,301,832 + 13,030,511 + 9,982,217 = 31,314,560 tokens and 13+13+13 = 39 agent invocations across the three closed Inception iterations; the closed-phase actual of record is 21,539,828 tokens / 20 agent runs. The record asserts "against 21,539,828 tokens ... for the three closed Inception iterations" while its own tables sum to 31,314,560 — one quantity, two contradictory totals, in both currencies, inside one artifact. | Project Manager, next turn |
 
-**Inspection results per artifact (29 points across the three artifacts; every NonApplicable names why):**
+**Inspection results with the per-artifact table (29 points; every entry's outcome cites where it was checked):**
 
-| Artifact | Points | Pass | Fail | NotApplicable | Failing point |
-| inspection table |
-| Risk List (10 points) | 10 | 10 | 0 | 0 | none |
-| Iteration Plan (12 points) | 12 | 12 | 1 | 0 | ITP-SPEND → Iteration Counted Plan#F2 (Major) |
-| Iteration Assessment (7 points 6/7) |  inspections | 6 | 1 |  | ITA-METRICS → Iteration Assessment#F1 (Major) |
- second summary line
-| Totals | 29 | 27 Pass, 2 Fail, 0 NotApplicable | | | |
+| Artifact | Points | Pass | Fail | NotApplicable | Failing point and its findingKey |
+|---|---|---|---| narrative | |
 
 ### Review Coordinator lens
 <!-- review: Inception I3 -->
