@@ -351,64 +351,14 @@ end note
 
 | TC | The failure it targets | Precondition | Input data | Expected outcome | Pass/fail criterion | Interface point | Automation / evidence |
 |---|---|---|---|---|---|---|---|
-| TC-012 | The main flow: an entry missing one of the seven displayed fields, or showing a field that is not one of them | Employee session; stand-in directory populated; `TBL-003` holds a category for `a.ramirez` | Search by name `Bermúdez` | One entry carrying name, job title, department, office, email, extension and worker category — exactly those seven | Pass: all six AD fields plus the category present, no private field rendered. Fail: a missing field the directory holds, or a field outside the declared set | INT-005 `SearchAsync`; CLS-004 | CI |
+| TC-012 | The main flow: an entry missing one of the seven displayed fields, or showing a field that is not one of them | Employee session; stand-in directory seeded; `TBL-003` links `a.ramirez` to `Contractor` | Search by name `Ramírez` — entry A, all six AD fields populated | One entry carrying name, job title, department, office, email, extension and worker category — exactly those seven | Pass: all six AD fields plus the category present, no private field rendered. Fail: a missing field the directory holds, or a field outside the declared set | INT-005 `SearchAsync`; CLS-004 | CI |
 | TC-013 | A criterion that silently stops matching, e.g. the department filter only finding the Havana office | Stand-in directory with entries across the three offices and several departments | (a) department `Finance`; (b) office `Santiago` | (a) the Finance entries of every office; (b) every entry of that office only | Pass: each criterion returns its expected set. Fail: a missing office, or a superset | INT-005 `SearchAsync`; INT-009 `ReadEmployeesAsync` | CI |
 | TC-014 | **R001 mechanism.** The LDAP read never leaves the process: an in-process object impersonates the gateway and nothing about the wire is proven | Stand-in LDAP directory listening on a TCP port; the gateway's host, bind account and base DN read from configuration (CON-017) | Any search | The stand-in records one bind and one search request carrying the criteria in the LDAP filter | Pass: the directory's connection and search counters are 1 for the search and the wire log shows the filter. Fail: zero connections, or a result returned with no connection — the gateway was replaced in process | INT-009 `ReadEmployeesAsync`; the stand-in directory | CI — `tests/` integration project against the stand-in |
-| TC-015 | **R001 mechanism.** A directory entry with an empty job title or extension throws, renders a placeholder, or invents a value | Stand-in directory carries entry B with `jobTitle` and `extension` absent, and entry A fully populated | Search by department `Finance` | Entry B is returned with both fields empty; entry A carries its values | Pass: entry B present, neither field carries a value the directory does not hold — no `N/A`, no dash-string, no zero. Fail: an exception, or any invented value | INT-005 `SearchAsync`; INT-009; the stand-in directory | CI |
+| TC-015 | **R001 mechanism.** A directory entry with an empty job title or extension throws, renders a placeholder, or invents a value | Stand-in directory carries entry B (`p.bermudez`) with `jobTitle` and `extension` absent, and entry A fully populated | Search by department `Finance` | Entry B is returned with both fields empty; entry A carries its values | Pass: entry B present, neither field carries a value the directory does not hold — no `N/A`, no dash-string, no zero. Fail: an exception, or any invented value | INT-005 `SearchAsync`; INT-009; the stand-in directory | CI |
 | TC-016 | A category filter that also lists the uncategorised, or that hides an uncategorised colleague when no filter is applied | `a.ramirez` has `Contractor`; `m.torres` has no link row in `TBL-003` | (a) filter `Contractor`; (b) no filter | (a) only the Contractor entries — `m.torres` excluded; (b) `m.torres` present with a blank category | Pass: (a) excludes the uncategorised entry, (b) includes it with the category column blank. Fail: a default category invented for `m.torres` | INT-005; INT-006 `ReadAsync`; TBL-003 | CI |
-| TC-017 | A5 — the category filter is treated as a refinement that needs a text criterion | As TC-016 | Category filter `Intern` with no name, department or office | Every entry whose category is `Intern` is listed | Pass: the filtered set equals the Intern set. Fail: an empty result, or the whole directory | INT-005 `SearchAsync` | CI |
-| TC-018 | A4 — no match producing an error or a stale previous result instead of an empty list | Populated stand-in directory | A name matching no entry; and a category filter matching none | An empty result list; the four category values remain the only filter values offered | Pass: empty list, no exception, no previous result retained. Fail: an error page, or a partial list | INT-005 `SearchAsync`; CLS-004 | CI |
+| TC-017 | A5 — the category filter is treated as a refinement that needs a text criterion | As TC-016 | Category filter `Contractor` with no name, department or office | Every entry whose category is `Contractor` is listed — `a.ramirez` among them | Pass: the filtered set equals the Contractor set. Fail: an empty result, or the whole directory | INT-005 `SearchAsync` | CI |
+| TC-018 | A4 — no match producing an error or a stale previous result instead of an empty list | Populated stand-in directory | A name matching no entry; and a category filter whose value no entry holds | An empty result list; the four category values remain the only filter values offered | Pass: empty list, no exception, no previous result retained. Fail: an error page, or a partial list | INT-005 `SearchAsync`; CLS-004 | CI |
 | TC-019 | A2 — LDAP unreachable: an error page instead of the no-connection message, or a cached directory served; and a cached copy of the six AD fields that drifts from AD | Stand-in directory reachable, then stopped; `extension` of entry A changed in the directory between the two searches | (a) search with the directory stopped; (b) search, change `extension` in the directory, search again | (a) the no-connection message, nothing rendered as a result; (b) the second search returns the new extension | Pass: (a) no result rows and the message rendered; (b) the changed value appears — no local copy exists (CON-006). Fail: a cached list, or a stale value | INT-005; INT-009; CLS-009 `NoConnectionView` | CI |
-
-#### TC-015 and TC-016 — the LDAP read exercised over the wire
-
-```plantuml
-@startuml
-title TC-015 and TC-016 — the LDAP read exercised over the wire, with an empty job title and extension (R001)
-
-participant "Harness — stand-in LDAP directory\nlistening on a TCP port" as LDAP
-participant "CLS-026 LdapDirectoryGateway\nINT-009" as GATE
-participant "CLS-019 DirectorySearchService\nINT-005" as DIR
-database "TBL-003 worker_category_link\nPostgreSQL 18" as DB
-participant "Driver — directory search driver" as DRV
-
-== TC-015 — the empty-attribute entry renders empty, no default invented ==
-DRV -> DIR : SearchAsync(DirectoryCriteria { Department = 'Finance' })
-DIR -> GATE : ReadEmployeesAsync(query)
-GATE -> LDAP : LDAP bind with the configured base DN,\nthen SearchRequest with the criteria in the filter
-LDAP --> GATE : entry A — jobTitle 'Finance Analyst', extension '2310'\nentry B — jobTitle absent, extension absent
-GATE --> DIR : AdUserRecord[] — JobTitle = null, Extension = null for B
-DIR -> DB : read category by ad_user_id = ANY($1)
-DB --> DIR : A -> Contractor; B absent
-DIR --> DRV : DirectoryEntry[] — B carries JobTitle null, Extension null
-
-note over LDAP
-  Pass/fail: the search reaches the directory over the wire — the stand-in's
-  connection counter is 1, and the wire log shows the SearchRequest. An
-  in-process object that implements IADDirectoryRead and returns records
-  proves nothing (R001).
-end note
-note over DRV
-  Pass/fail: entry B is returned at all, and neither field carries a value
-  that was not in the directory — no 'N/A', no dash-string, no zero.
-  FAIL if the gateway throws on the absent attribute.
-end note
-
-== TC-016 — the category filter still applies to the uncategorised entry ==
-DRV -> DIR : SearchAsync(DirectoryCriteria { Category = Contractor })
-DIR -> GATE : ReadEmployeesAsync(query for all entries)
-GATE -> LDAP : SearchRequest
-LDAP --> GATE : the same entries
-DIR -> DB : read category by ad user id
-DB --> DIR : A -> Contractor; B absent
-DIR --> DRV : A only — B is excluded from the filtered result
-
-note over DRV
-  Pass/fail: the filtered result excludes the entry with no category; the
-  unfiltered result still shows it with a blank category (CON-005).
-end note
-@enduml
-```
 
 ### TC-020 to TC-032 — UC-009 Export Monthly Clocking CSV (FR-009)
 
