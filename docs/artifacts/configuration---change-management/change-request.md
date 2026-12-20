@@ -268,19 +268,19 @@ end note
 ## Decisions and Status
 ### CCB decisions taken
 
-| Issue | Artifact § section | Owner role | Change required |
+| Issue | Disposition | Basis | Priority rationale |
 |---|---|---|---|
-| #8 | `.github/workflows/ci.yml` (Development Case, Tool references) | Integrator | Add the CI services the evaluation mission's Test configurations require: an ephemeral PostgreSQL 18 container with 0001_baseline applied, a stand-in directory the gateway binds to over TCP, and the runtime a page-script harness needs |
-| #4 | `deploy/sql/0001_baseline.sql` — TBL-001..TBL-004, privileges (Design Model physical schema) | Implementer | Create role portal_app from configuration (CON-017) before the GRANTs so the baseline migration applies in one transaction on a fresh PostgreSQL 18 |
-| #5 | `src/Portal.Web/wwwroot/js/clocking-retry.js` — CLS-011, COMP-001 | Tester | Replace the substring assertion with executed evidence: a harness that runs the script and the Test Cases TC-001, TC-003 for the AC-005 retry path |
-| #7 | COMP-010 AD Directory Gateway — CLS-026, INT-009; `tests/Portal.Tests/StandIns` | Tester | Stand-in directory the gateway binds to over TCP (CON-017); the integration Test Cases TC-014, TC-015, TC-019 that drive the read over the wire, including the empty job title and extension entry |
-| #6 | COMP-004 Clocking Report Export — CLS-015, CLS-016, INT-003 | Implementer | Build the CSV export to its baselined contract (FR-009, SS-07) and produce the executed Test Cases TC-020..TC-032 |
+| #15 | Approved — Integrator blocker, executor Implementer, 2026-12-20 | three branches rewrite one composition root; productive code, no design change | critical: the branches cannot merge; gates #6, #7 and the R006 vehicle of #5 |
+| #18 | Approved — executor Tester, 2026-12-20 | a silent return turns a green build into evidence-free success | critical: the store evidence the LCA gate reads is sound only if a run without the store fails |
+| #17 | Approved — executor Tester, 2026-12-20 | constraints of 0001_baseline.sql read as SQL text only; no insert fires them | high: holds the LCA release; three store invariants unproven |
+| #19 | Approved — executor Tester, 2026-12-20 | only two unique indexes and the privilege trio asserted; trigger, CHECKs, FKs never fire | high: holds the LCA release; CON-001's day rule unproven at the store |
+| #20 | Approved — executor Implementer, 2026-12-20 | the branch matches neither published pattern in `docs/BRANCHING_STRATEGY.md` | low: non-blocking; reissued in the Issue #15 rebase |
+| #4 | Closed `cr:complete`, 2026-12-20 | the migration applies on a fresh PostgreSQL 18 and the two unique indexes fire (Issues #17, #19; PR #11 merged) | — |
+| #5, #6, #7, #8 | Left open — verification criterion not met, 2026-12-20 | PRs #10, #12, #13 open and held by Issue #15; no merged PR links any of them | unchanged |
 
-**Disposition.** All five CRs were approved by the Change Control Manager on 2026-12-20, each with its executor named in the same transition (`cr:approved` + `assigned:<role-kebab>`, minus `cr:logged`). No CR was deferred and none rejected: all five block exit criterion EC-31 of Elaboration E-1, and the two `priority:critical` items (#4, #8) hold the LCA release outright.
+**Priority is the CCB's alone; severity stayed as the submitter declared it in every case.** No CR was deferred and none rejected: #15 and #18 block the store evidence of EC-31, #17 and #19 hold it unproven, and #20 rides the rebase #15 already orders.
 
-**Priority rationale.** Priority is the CCB's alone. Two items are `critical` because they block the *store* half of every architectural mechanism and gate the other three (#8 provisions the services; #4 makes the migration apply at all). Three are `high` because each blocks one of the three executed results EC-31 names — the AC-005 retry (#5), the CSV contract (#6), the empty-attribute LDAP read (#7). Severity stayed exactly as the submitter declared it: `major` in all five.
-
-**Closure.** No approved CR is closed at this point. Verification guard applied: PRs #1, #2 and #3 are open and none references Issues #4–#8; no linked PR is merged, so no CR reaches `cr:complete`. Each will close on the evidence its Verification row names — the artifact read corrected, or every linked PR closed and merged — checked again next iteration.
+**Triage of the non-CR issues.** #9 and #14 are self-audit process-defect records; they are not change requests and carry no CR label. No CR was minted from them.
 
 ### CCB review workflow
 
@@ -319,3 +319,31 @@ the artifact read corrected, or every linked PR closed and merged;
 stop
 @enduml
 ```
+
+### Open change requests — owner role and change required
+
+| Issue | Artifact § section | Owner role | Change required |
+|---|---|---|---|
+| #15 | `src/Portal.Web/Program.cs`, `appsettings.json`, `Portal.Web.csproj` on PRs #10, #12, #13 | Implementer | Rebase the three head branches onto the iteration/E2 head so they compose over the R008 composition root: Program.cs registering AddIdentityModule, AddDirectoryModule, AddClockingModule and AddExportModule with UseAuthentication/UseAuthorization and the clocking POST mapped; appsettings.json keeping Identity, Ldap and Store together. PR #10's branch is reissued under a conforming name in the same rebase (Issue #20) |
+| #8 | `.github/workflows/ci.yml` (Development Case, Tool references) | Integrator | The directory half of the verification remains: a stand-in directory the gateway binds to over TCP on the build, so the verification criterion — a store constraint fires and a gateway binds — is met on the then-head of main |
+| #18 | `tests/Portal.Tests/Integration/PostgresStoreIntegrationTests.cs` | Tester | Replace the silent `return` when PORTAL_TEST_POSTGRES is absent with an explicit failure (or a runner-reported skip), so a run states whether the store assertions ran |
+| #5 | `src/Portal.Web/wwwroot/js/clocking-retry.js` — CLS-011, COMP-001; `tests/Portal.Tests/Unit/ClockingPageTests.cs` | Tester | Executed evidence for the AC-005 retry path — a harness that runs the script and Test Cases TC-001, TC-003: press held in localStorage, retried up to 5 minutes with the same client timestamp and idempotency key, the notice to report to HR after 300 s. The vehicle is PR #13 (Issue #15) |
+| #6 | COMP-004 Clocking Report Export — CLS-015, CLS-016, INT-003 | Implementer | Build the CSV export to its baselined contract (FR-009, SS-07) and produce the executed Test Cases TC-020..TC-032. The vehicle is PR #10 (Issue #15) |
+| #7 | COMP-010 AD Directory Gateway — CLS-026, INT-009; `tests/Portal.Tests/StandIns` | Tester | Stand-in directory the gateway binds to over TCP (CON-017) and the integration Test Cases TC-014, TC-015, TC-019, including the empty job title and extension entry. The vehicle is PR #12 (Issue #15) |
+| #17 | `tests/Portal.Tests/Integration/PostgresStoreIntegrationTests.cs` | Tester | Assertions that make ux_clocking_supersedes (TC-034), ux_news_item_featured and trg_news_item_featured_clear (TC-035) and ck_audit_subject with ck_audit_clocking_carries_value_and_reason (TC-040) fire on the live PostgreSQL 18 |
+| #19 | `tests/Portal.Tests/Integration/PostgresStoreIntegrationTests.cs` | Tester | Assertions that fire trg_clocking_record_guard in its three branches (TC-006, TC-008), ck_clocking_kind and ck_clocking_key_matches_origin (TC-007), the two closed-list CHECKs, fk_clocking_supersedes and fk_audit_news_item, and the audit_record privilege half (TC-037) |
+| #20 | `docs/BRANCHING_STRATEGY.md` — Branch naming conventions | Implementer | Reissue feature/E2-uc009-clocking-report-export under a name conforming to a published pattern at the Issue #15 rebase — never renamed in place; the Configuration Manager's stage states which pattern |
+
+### Closure — verification guard applied
+
+| Issue | Open linked PR | Merged PR | Outcome |
+|---|---|---|---|
+| #4 | #11 closed (merged into iteration/E2) | yes | closed `cr:complete` — the migration applies and the constraints fire |
+| #5 | #13 open | no | left open |
+| #6 | #10 open | no | left open |
+| #7 | #12 open | no | left open |
+| #8 | #12 open | no | left open — the directory half of its verification is unmet |
+| #15, #17, #18, #19, #20 | none | no | left open — the work is the executor's next turn |
+
+PR #16 (the Elaboration E2 close pull request, iteration/E2 → main) is open; no CR of this registry is closed on it — each closes on the verification row its Issue names.
+
