@@ -29,21 +29,22 @@ Every risk is scored on the risk-magnitude scale of the IARI baseline — probab
 | Minor | 3–4 | Project Manager |
 | Low | 1–2 | Project Manager |
 
-**Granting instrument for the accepted risks of this register.** STK-001 pre-grants risk acceptance for R001, R002 and every team-identified risk whose mechanism is set by the declared constraints or lies outside the team's control (Infrastructure, HR, stakeholders) and that cannot be transferred, provided the treatment never cuts or defers declared scope; team-identified risks are adopted as first-class risks in the same numbering series (R003 onwards, in the order raised) so each carries a trace edge into the design. Each risk below states the class it falls in. No risk in this register is accepted on the Project Manager's authority alone; none requires a grant beyond the recorded policy. Two risks stand at High at this close — R007 and R012 — and each names the class of the pre-grant it falls in.
+**Granting instrument for the accepted risks of this register.** STK-001 pre-grants risk acceptance for R001, R002 and every team-identified risk whose mechanism is set by the declared constraints or lies outside the team's control (Infrastructure, HR, stakeholders) and that cannot be transferred, provided the treatment never cuts or defers declared scope; team-identified risks are adopted as first-class risks in the same numbering series (R003 onwards, in the order raised) so each carries a trace edge into the design. Each risk below states the class it falls in. No risk in this register is accepted on the Project Manager's authority alone; none requires a grant beyond the recorded policy. Two risks stand at High — R007 and R012 — and each names the class of the pre-grant it falls in.
 
 **Risks needing a development organization.** None. Every mechanism named below has an actor inside this project's declared constraints — the team working against the stand-ins of CON-017, the hosted CI, the human gates, or the declared data quality. No risk was retired as not applicable.
 
-**Risks retired by an artifact, a test result or an observation.** None. Thirteen risks were re-read at the Elaboration E-1 close against three facts the iteration produced, and no artifact, test result or observation removes the cause of any of them.
+**Risks retired by an artifact, a test result or an observation.** None. Fourteen risks were re-read at the Elaboration E-2 planning stage; no artifact, test result or observation removes the cause of any of them.
 
-- **The iteration produced no executed evidence.** All 46 Test Cases are Blocked: the migration was never applied to a PostgreSQL 18 instance (Implementation Model#F2, Issues #4 and #8), the LDAP gateway was never bound over the wire (Implementation Model#F3, Issue #7), the clocking page script was never executed (Issue #5), the CSV export exists on no ref (Issue #6). R001, R006, R008 and R010 therefore stay open on the evidence rather than on the assumption.
-- **The audit subject columns reached the table and not the class.** TBL-004 carries `subject_news_item_id`, `subject_ad_user_id` and `subject_calendar_date` under `ck_audit_subject`; CLS-025 AuditRecord and the AuditEntry command carry no matching attribute and INT-008 requires none. R013's avoid stage did not land; the risk is open and the stage moves to Elaboration E-2.
-- **The architecture was not merged and built at the head.** The three mechanisms sit on three feature branches under REQUEST CHANGES (Implementation Model#F1..#F5); the head of `main` carries the web scaffold only. R011's avoid stage did not execute; it moves to Elaboration E-2, and the first merge of the three branches is registered as R014.
+- **The iteration E-1 produced no executed evidence.** All 46 Test Cases are Blocked: the migration was never applied to a PostgreSQL 18 instance (Implementation Model#F2, Issues #4 and #8), the LDAP gateway was never bound over the wire (Implementation Model#F3, Issue #7), the clocking page script was never executed (Issue #5), the CSV export exists on no ref (Issue #6). R001, R006, R008 and R010 stay open on the evidence rather than on the assumption.
+- **The audit subject columns reached the table and not the class.** TBL-004 carries `subject_news_item_id`, `subject_ad_user_id` and `subject_calendar_date` under `ck_audit_subject`; CLS-025 AuditRecord and the AuditEntry command carry no matching attribute and INT-008 requires none. R013's avoid stage did not land; the risk is open and its stage is the Designer's Design Model stage of the current iteration (work item 6).
+- **The architecture was not merged and built at the head.** The three mechanisms sit on three feature branches under REQUEST CHANGES (Implementation Model#F1..#F5); the head of `main` carries the web scaffold only. R011's avoid stage did not execute; it is the Integrator's Architecture Build in the current iteration (work item 14), and the first merge of the three branches is R014 (work item 14).
+- **The sanction was withheld at Gate B.** The stakeholder confirmed what the LCA milestone reviews and refused to sanction advancing past it (Review Record, Management Reviewer lens, Gate B). R012 materialised: the phase takes the second Elaboration iteration the roadmap planned, and a further refusal would need one it did not plan.
 
-**What the iteration proved about spend and about the gate.** One Elaboration iteration cost 59,110,372 tokens of agent work and 1:55:33 of agent elapsed time — 2.7 times the token spend of the three closed Inception iterations combined — and took the live artifact surface from 331,018 to 773,296 characters, while closing none of the three exit criteria that require execution. R007 is re-scored to High (P4 × I4 = 16) on that measured observation. R012 is re-scored to High (P4 × I4 = 16) as well: the LCA gate is asked with ten exit criteria of which three are unmet, five Major findings stand against the Implementation Model, and the mechanism was withheld twice at the LCO gate before it was granted. Neither re-scoring retires a risk and neither cuts declared scope.
+**What the E-1 close proved about spend and about the gate.** One Elaboration iteration cost 59,110,372 tokens of agent work and 1:55:33 of agent elapsed time — 2.7 times the token spend of the three closed Inception iterations combined — and took the live artifact surface from 331,018 to 773,296 characters, while closing none of the three exit criteria that require execution. This is the measured figure the Iteration Assessment records for E-1; the Iteration Plan cites this row by id and restates neither figure (Iteration Plan#F2). R007 is re-scored to High (P4 × I4 = 16) on that measured observation. R012 is High (P4 × I4 = 16): the mechanism was withheld twice at the LCO gate, granted only on the third ask, and withheld again at the LCA gate. Neither re-scoring retires a risk and neither cuts declared scope.
 
-**Suspect trace cleared.** None is open at this close.
+**Suspect trace cleared.** None is open at this re-read.
 
-**Risks raised this iteration.** One — R014, the first merge of the three architectural mechanism branches. Thirteen others stand: the two declared inputs R001 and R002 and the eleven team-identified risks R003–R013.
+**Risks raised before this iteration.** Fourteen: the two declared inputs R001 and R002, the eleven team-identified risks R003–R013, and R014 raised at the E-1 close.
 
 ```plantuml
 @startuml
@@ -115,71 +116,71 @@ end note
 
 ```plantuml
 @startuml
-title Portal — Risk List re-read at the Elaboration E-1 close: what the iteration proved against each risk
+title Portal — Risk List re-read at the Elaboration E-2 planning stage: what stands against each risk
 
 skinparam classAttributeIconSize 0
 
 class "R007 — spend rises without the milestone passing" as R7 {
   scoring : P4 x I4 = 16, High, accepted under the pre-grant of STK-001
-  proved this iteration : one Elaboration iteration cost 59,110,372 tokens
-  and 1:55:33 of agent time, against 21,539,828 tokens and 1.2 h for the
-  three closed Inception iterations, and closed none of the three exit
-  criteria that require execution
+  evidence : the E-1 close measurement recorded in the Iteration Assessment —
+  one Elaboration iteration cost 59,110,372 tokens and 1:55:33 of agent time,
+  the surface 331,018 to 773,296 characters, no execution exit criterion closed
   verdict : OPEN — re-scored upward, mitigation and contingency unchanged
 }
 
 class "R001 — empty AD attribute" as R1 {
   scoring : P3 x I3 = 9, Significant, accepted under the pre-grant of STK-001
-  proved this iteration : the gateway was never bound over the wire,
+  evidence : the gateway was never bound over the wire,
   the stand-in replaces it in process (Implementation Model F3, Issue 7)
   verdict : OPEN — the cause is not removed
 }
 
 class "R008 — retried POST accepted twice" as R8 {
   scoring : P2 x I3 = 6, Moderate, accepted
-  proved this iteration : ux_clocking_idempotency_key never fired, the
+  evidence : ux_clocking_idempotency_key never fired, the
   migration never applied to PostgreSQL 18 (Implementation Model F2, Issues 4 and 8)
   verdict : OPEN — the cause is not removed
 }
 
 class "R013 — the audit row cannot name its subject" as R13 {
   scoring : P3 x I3 = 9, Significant, avoid
-  proved this iteration : TBL-004 carries the three subject columns,
+  evidence : TBL-004 carries the three subject columns,
   CLS-025 and AuditEntry carry none and INT-008 requires none
-  verdict : OPEN — the avoid stage did not land, it moves to Elaboration E-2
+  verdict : OPEN — avoid stage is the Designer's Design Model stage, E-2 work item 6
 }
 
 class "R011 — green state describes an earlier commit" as R11 {
   scoring : P2 x I3 = 6, Moderate, avoid
-  proved this iteration : the head of main carries the scaffold only,
-  the three mechanisms sit on unmerged branches, the avoid stage did not execute
-  verdict : OPEN — the avoid stage moves to Elaboration E-2
+  evidence : the head of main carries the scaffold only,
+  the three mechanisms sit on unmerged branches
+  verdict : OPEN — avoid stage is the Integrator's Architecture Build, E-2 work item 14
 }
 
 class "R012 — the stakeholder withholds the sanction" as R12 {
   scoring : P4 x I4 = 16, High, accepted under the pre-grant of STK-001
-  proved this iteration : the LCA gate is asked with three of ten exit
-  criteria unmet and five Major findings standing against the Implementation Model
-  verdict : OPEN — re-scored upward on the evidence of the iteration
+  evidence : MATERIALISED at the E-1 close — the stakeholder confirmed what
+  the LCA milestone reviews and refused to sanction advancing past it;
+  E-2 is the iteration that refusal orders
+  verdict : OPEN — High, the mechanism recurred at every gate asked so far
 }
 
 class "R014 — the three branches merge for the first time" as R14 {
-  scoring : P2 x I3 = 6, Moderate, accepted, raised this iteration
-  proved this iteration : PR 1 catches a Portal.Api exception token, not
+  scoring : P2 x I3 = 6, Moderate, accepted, raised at the E-1 close
+  evidence : PR 1 catches a Portal.Api exception token, not
   the Portal.Domain DuplicateIdempotencyKeyException that PR 2 throws
-  verdict : OPEN — new risk, traces to CON-011, CON-015, UC-001, UC-007
+  verdict : OPEN — E-2 work item 14, merge order store then LDAP then script
 }
 
 class "R003, R004, R010 — the human gates and validations" as R3 {
   scoring : Significant, accepted under the pre-grant of STK-001
-  proved this iteration : nothing retires them, the human validation has not
-  arrived and the LCA gate lies ahead
+  evidence : nothing retires them; the human validation has not arrived and
+  the LCA gate lies ahead a second time
   verdict : OPEN — unchanged
 }
 
 class "R002, R005, R006, R009 — adoption, placeholders, script, version pin" as R2 {
   scoring : Moderate, accepted
-  proved this iteration : no artifact cites the removal of any cause
+  evidence : no artifact cites the removal of any cause
   verdict : OPEN — unchanged
 }
 
@@ -193,8 +194,8 @@ R14 --> R3
 R3 --> R2
 
 note bottom of R13
-  No risk of the register was retired at this close: no artifact, test result
-  or observation removes the cause of any of the thirteen.
+  No risk of the register was retired at this re-read: no artifact, test result
+  or observation removes the cause of any of the fourteen.
 end note
 @enduml
 ```
