@@ -682,7 +682,7 @@ stop
 | TC-033 | CON-001 at the store — a second effective row of a kind on one date | **Pass** | `A_second_effective_row_for_the_same_employee_date_and_kind_raises_from_the_store_ux_clocking_root` fired `ux_clocking_root` on the ephemeral PostgreSQL 18, raised 23505, translated it to `ClockingRuleViolationException`, and asserted the row count stays 1 | — |
 | TC-002 | AC-005 — a repeated or concurrent key stores no second clocking | **Partial** | (a) Pass: `A_second_row_with_the_same_idempotency_key_raises_from_the_store_ux_clocking_idempotency_key` and `Two_posts_carrying_the_same_idempotency_key_leave_exactly_one_row_and_return_it` fired `ux_clocking_idempotency_key` and asserted one row and the stored row returned with `WasDuplicate = true`. (b) Blocked: the concurrent race is exercised only against `RacingPressRepository`, an in-process stand-in, and no HTTP client POSTs the endpoint | — |
 | TC-037 | Append-only and least privilege for `portal_app` | **Partial** | Pass on `clocking_record`: `has_table_privilege('portal_app','clocking_record','UPDATE'/'DELETE')` false and `'INSERT'` true, read from the live server after the migration created the role. Blocked on `audit_record`: no assertion reads its privileges | Issue #19 |
-| TC-004, TC-005, TC-049 | UC-001 — the pair, the completed day refused, the day after an incomplete day offering Clock In | Blocked | the service behaviour is asserted only against the in-process `StandInClockingRepository`; no clocking page or endpoint exists on the ref to read the button or the confirmation from, and the completed-day store half is now proven by TC-033 | Issue #15 |
+| TC-004, TC-005, TC-049 | UC-001 — the pair, the completed day refused, the day after an incomplete day offering Clock In | Blocked | the service behaviour is asserted only against the in-process `StandInClockingRepository`, and no clocking page exists on the ref to read the button or the confirmation from; the completed-day store half is proven by TC-033 | Issue #15 |
 | TC-006, TC-007, TC-008 | UC-001 — Clock Out with no Clock In, the midnight pair, the Europe/Madrid calendar date | Blocked | `trg_clocking_record_guard` has never fired: the integration suite performs no insert that reaches its branches — the day rule is proven in the C# helper only | Issue #19 |
 | TC-009, TC-010, TC-011 | UC-001 — own history, no audit row on the press path, the incomplete day carrying over | Blocked | `FindByAccountMonthAsync` and `FindByMadridMonthAsync` are implemented over SQL but no integration assertion reads them; no `audit_record` row is ever written; no clocking page renders the history | Issue #19 |
 | TC-001, TC-003, TC-047, TC-048, TC-050 | UC-001 — the held press, the retry, the 5-minute window, a session expiry and a reload inside the hold, a refusal from the held queue | Blocked | `clocking-retry.js` is not on the ref (PR #13 refused, Issue #15); the CI sets up Node 22 but no script exists for it to run | Issue #5, Issue #15 |
@@ -721,16 +721,16 @@ class "Partial — 2" as PART {
 }
 
 class "Blocked — 49" as BLOCK {
-  by cause : no directory, script, export or identity code
-  on the ref (Issue #15) — TC-001, TC-003, TC-012..TC-032,
-  TC-047..TC-053, TC-055, TC-004..TC-006, TC-011, TC-036..TC-039,
-  TC-041, TC-042, TC-045, TC-046
-  by cause : constraint present but never fired
-  (Issue #17, Issue #19) — TC-034, TC-035, TC-040
-  by cause : no rendered UI to inspect — TC-041, TC-042,
-  TC-045, TC-046, TC-049
-  by cause : service path asserted only against the
-  in-process stand-in store — TC-004..TC-011
+  cause 1 — no directory, script, export, identity or UI code
+  on the ref (Issue #15) : 37 cases — TC-001, TC-003,
+  TC-012..TC-032, TC-036, TC-038, TC-039, TC-041, TC-042,
+  TC-045, TC-046, TC-047, TC-048, TC-050..TC-053, TC-055
+  cause 2 — trg_clocking_record_guard never fired
+  (Issue #19) : 6 cases — TC-006..TC-011
+  cause 3 — no clocking page to read the day status from :
+  3 cases — TC-004, TC-005, TC-049
+  cause 4 — constraint present, never fired
+  (Issue #17) : 3 cases — TC-034, TC-035, TC-040
 }
 
 class "Not run — 3" as NRUN {
@@ -744,9 +744,9 @@ PART -[norank]-> BLOCK
 NRUN -[norank]-> BLOCK
 
 note bottom of BLOCK
-  Every Blocked and Partial verdict names the change
-  request that carries its cause. A Partial never
-  counts as a Pass.
+  The four causes are disjoint and sum to 49. Every Blocked and
+  Partial verdict names the change request that carries its cause.
+  A Partial never counts as a Pass.
 end note
 @enduml
 ```
