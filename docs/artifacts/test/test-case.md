@@ -675,69 +675,6 @@ stop
 
 **What is not on the ref.** PR #12 (LDAP adapter and directory search, R001), PR #13 (clocking page script, R006) and PR #10 (UC-009 CSV export, COMP-004) were refused by the SCM with a merge conflict on the shared composition root `src/Portal.Web/Program.cs` — Issue #15. `iteration/E2` therefore carries no directory code (INT-009 `ReadEmployeesAsync`, COMP-006, COMP-010), no `clocking-retry.js` (CLS-011), no CSV export (COMP-004, INT-003), no identity or OIDC wiring (COMP-008, INT-007, INT-011), no correction service (INT-002) and no audit writer (INT-008).
 
-**Verdict — per architectural mechanism.**
-
-```plantuml
-@startuml
-title Portal — Elaboration E-2 architecture test execution: verdict per mechanism under test
-
-skinparam classAttributeIconSize 0
-
-class "R008 — store invariants\nCOMP-011 Portal Data Store, INT-010\nPostgreSQL 18, 0001_baseline applied" as R8 {
-  test cases : TC-002, TC-005, TC-008, TC-033, TC-037
-  executed : PostgresStoreIntegrationTests — five assertions
-  over a live PostgreSQL 18, each in its own schema
-  verdict : Pass in part — TC-033 Pass, TC-002 a and
-  TC-037 part Pass
-  still open : the concurrent duplicate race is exercised
-  only against an in-process stand-in; ux_clocking_supersedes,
-  ux_news_item_featured and ck_audit_subject never fire
-}
-
-class "R001 — LDAP read over the wire\nCOMP-010, INT-009" as R1 {
-  test cases : TC-012 to TC-019, TC-051
-  state : no directory code on the ref — the PR refused
-  with a merge conflict (Issue #15)
-  verdict : Blocked
-}
-
-class "R006 — clocking page script\nCLS-011, CON-012" as R6 {
-  test cases : TC-001, TC-003, TC-047, TC-048, TC-050
-  state : no clocking-retry.js on the ref — the PR refused
-  with a merge conflict (Issue #15)
-  verdict : Blocked
-}
-
-class "UC-009 — CSV export contract\nCOMP-004, INT-003" as R9 {
-  test cases : TC-020 to TC-032, TC-052, TC-053
-  state : COMP-004 on no ref — the PR refused with a
-  merge conflict (Issue #15)
-  verdict : Blocked
-}
-
-class "Build state read" as B {
-  head of main : the condition is owned by the Risk List R011 row
-  iteration/E2 : run 50629635262 at 83712f0e — success —
-  carries the store, not the other three
-  feature branches : approved, refused at merge (Issue #15)
-}
-
-R8 --> B
-R1 --> B
-R6 --> B
-R9 --> B
-
-note bottom of B
-  The smoke gate passed: the build is green on the ref read.
-  A green run of ci.yml is usually not a test result — this
-  iteration it is one, because the workflow provisions
-  postgres:18, applies 0001_baseline.sql and the integration
-  suite asserts against it. TC-033 is the first Test Case of
-  this catalog to reach Pass.
-end note
-@enduml
-```
-
 **Verdict — per Test Case group.**
 
 | Test Cases | What it verifies | Verdict | What decides it | Defect |
@@ -745,7 +682,7 @@ end note
 | TC-033 | CON-001 at the store — a second effective row of a kind on one date | **Pass** | `A_second_effective_row_for_the_same_employee_date_and_kind_raises_from_the_store_ux_clocking_root` fired `ux_clocking_root` on the ephemeral PostgreSQL 18, raised 23505, translated it to `ClockingRuleViolationException`, and asserted the row count stays 1 | — |
 | TC-002 | AC-005 — a repeated or concurrent key stores no second clocking | **Partial** | (a) Pass: `A_second_row_with_the_same_idempotency_key_raises_from_the_store_ux_clocking_idempotency_key` and `Two_posts_carrying_the_same_idempotency_key_leave_exactly_one_row_and_return_it` fired `ux_clocking_idempotency_key` and asserted one row and the stored row returned with `WasDuplicate = true`. (b) Blocked: the concurrent race is exercised only against `RacingPressRepository`, an in-process stand-in, and no HTTP client POSTs the endpoint | — |
 | TC-037 | Append-only and least privilege for `portal_app` | **Partial** | Pass on `clocking_record`: `has_table_privilege('portal_app','clocking_record','UPDATE'/'DELETE')` false and `'INSERT'` true, read from the live server after the migration created the role. Blocked on `audit_record`: no assertion reads its privileges | Issue #19 |
-| TC-004, TC-005 | UC-001 — the pair, the completed day refused | Blocked | the service behaviour is asserted only against the in-process `StandInClockingRepository`; no clocking page or endpoint exists on the ref to read the button or the confirmation from, and the completed-day store half is now proven by TC-033 | Issue #15 |
+| TC-004, TC-005, TC-049 | UC-001 — the pair, the completed day refused, the day after an incomplete day offering Clock In | Blocked | the service behaviour is asserted only against the in-process `StandInClockingRepository`; no clocking page or endpoint exists on the ref to read the button or the confirmation from, and the completed-day store half is now proven by TC-033 | Issue #15 |
 | TC-006, TC-007, TC-008 | UC-001 — Clock Out with no Clock In, the midnight pair, the Europe/Madrid calendar date | Blocked | `trg_clocking_record_guard` has never fired: the integration suite performs no insert that reaches its branches — the day rule is proven in the C# helper only | Issue #19 |
 | TC-009, TC-010, TC-011 | UC-001 — own history, no audit row on the press path, the incomplete day carrying over | Blocked | `FindByAccountMonthAsync` and `FindByMadridMonthAsync` are implemented over SQL but no integration assertion reads them; no `audit_record` row is ever written; no clocking page renders the history | Issue #19 |
 | TC-001, TC-003, TC-047, TC-048, TC-050 | UC-001 — the held press, the retry, the 5-minute window, a session expiry and a reload inside the hold, a refusal from the held queue | Blocked | `clocking-retry.js` is not on the ref (PR #13 refused, Issue #15); the CI sets up Node 22 but no script exists for it to run | Issue #5, Issue #15 |
@@ -753,7 +690,7 @@ end note
 | TC-020..TC-032, TC-052, TC-053 | UC-009 — the eight-column contract, the Madrid month window, empty rather than zero, the comma in a name, the DST day | Blocked | no export component on the ref: PR #10 refused; COMP-004, INT-003 and CLS-016 do not exist there | Issue #6, Issue #15 |
 | TC-034, TC-035, TC-040 | SS-12 single supersession, CON-003 one featured item, the audit subject and value constraints | Blocked | the constraints exist in `0001_baseline.sql` on the ref but no assertion fires them: they are matched as SQL text by `BaselineSchemaTests` only | Issue #17 |
 | TC-036 | CON-002 — a correction appends, never overwrites | Blocked | no correction service (INT-002) and no audit writer (INT-008) on any ref | Issue #15 |
-| TC-038, TC-039 | NFR-005 — the two AD-group levels, server-side, and the category not participating | Blocked | no authorisation component and no OIDC wiring on the ref; no stand-in OIDC issuer to drive a session from | Issue #15 |
+| TC-038, TC-039, TC-055 | NFR-005 — the two AD-group levels, server-side; the category not participating; the anonymous request challenged | Blocked | no authorisation component, no OIDC wiring and no stand-in OIDC issuer on the ref: there is no session to drive an HR call or an anonymous route from | Issue #15 |
 | TC-041, TC-042, TC-045, TC-046 | UI baseline, language, absent screens, one page script | Blocked | `src/Portal.Web/Pages` carries the scaffold `Index` only: there is no screen to measure, and a case that cannot fail proves nothing | Issue #15 |
 | TC-043, TC-044, TC-054 | NFR-001's thresholds as the employee experiences them | Not run | evidence source is human measurement on the corporate network (R010); no deployed build exists | — |
 
@@ -786,14 +723,12 @@ class "Partial — 2" as PART {
 class "Blocked — 49" as BLOCK {
   by cause : no directory, script, export or identity code
   on the ref (Issue #15) — TC-001, TC-003, TC-012..TC-032,
-  TC-047..TC-053, TC-055
+  TC-047..TC-053, TC-055, TC-004..TC-006, TC-011, TC-036..TC-039,
+  TC-041, TC-042, TC-045, TC-046
   by cause : constraint present but never fired
-  (Issue #17) — TC-034, TC-035, TC-040
-  by cause : no correction component — TC-036
-  by cause : no authorisation component, no stand-in
-  OIDC issuer — TC-038, TC-039
+  (Issue #17, Issue #19) — TC-034, TC-035, TC-040
   by cause : no rendered UI to inspect — TC-041, TC-042,
-  TC-045, TC-046
+  TC-045, TC-046, TC-049
   by cause : service path asserted only against the
   in-process stand-in store — TC-004..TC-011
 }
