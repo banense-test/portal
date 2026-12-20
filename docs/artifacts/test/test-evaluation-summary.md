@@ -297,7 +297,7 @@ Observation read at this iteration (2026-12-20), not carried from an earlier ite
 
 **What the trace graph shows at this iteration.** Every `TC-NNN` carries `Tests` edges to the use case and the declared requirement, constraint or risk it verifies — TC-001 to UC-001, FR-001, AC-005, CON-001, NFR-001 and R008; TC-014 to UC-007, CON-006, CON-017 and R001; the thirteen UC-009 cases TC-020..TC-032 to UC-009. The Implementer's unit-test source files also carry `Tests` edges — `tests/Portal.Tests/Unit/ClockingServiceTests.cs` and `ClockingPressHandlerTests.cs` to UC-001, `DirectorySearchServiceTests.cs` and `DirectoryPageTests.cs` to UC-007, `PortalAuthorizerTests.cs` to NFR-005, `ClockingPostLatencyTests.cs` to NFR-001 and R006. Those are unit tests, not Test Cases: they carry no `TC-NNN`.
 
-**Evidence state of the mechanisms this mission is accountable for.** No executed result exists for any of them. The condition that blocks each case, and the change request it names, are recorded in the Test Case artifact's Architecture Test Execution Findings; the change requests themselves are listed in Defects and Incidents.
+**Evidence state of the mechanisms this mission is accountable for.** No executed result exists for any of them. The condition that blocks each case, and the change request it names, are recorded in the Test Case artifact's Architecture Test Execution Findings; the change requests themselves are listed in Defects and Incidents. The Code Reviewer lens's findings on the Implementation Model — `Implementation Model#F1`..`#F5` — are the review records where the unexercised mechanisms were named, and `Implementation Model#F6` the one Minor that lens records.
 
 | Mechanism | Test Cases designed for it | Evidence state |
 |---|---|---|
