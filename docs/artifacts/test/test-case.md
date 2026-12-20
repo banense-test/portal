@@ -739,14 +739,16 @@ GN --> E2 : TC-043, TC-044, TC-054
 note bottom of GM
   These verify the store invariants and the cross-cutting mechanisms at the boundary
   the Software Architecture Document names. They are not end-to-end verification of
-  the product behaviour, which is Construction's.
+  the product behaviour, which is Construction's. TC-033 is the one Pass so far;
+  TC-002 and TC-037 are Partial.
 end note
 note bottom of EV
-  TC-001..TC-046 are Blocked at the Elaboration iteration 1 Architecture Test Execution.
-  TC-047..TC-055 are designed at Elaboration iteration 2 and carry no execution verdict
-  yet. No result is recorded against a build that does not describe the then-head of
-  main — that condition is the Risk List's R011 row. NFR-002 and NFR-007 carry no
-  Test Case: both are observations on the corporate estate (Test Evaluation Summary).
+  After the Elaboration iteration 2 Architecture Test Execution: TC-033 Pass;
+  TC-002 and TC-037 Partial; forty-nine Blocked; TC-043, TC-044 and TC-054 Not run.
+  The verdicts and their deciding causes are in Architecture Test Execution Findings
+  under Test Case Catalog. No result is recorded against a build that does not describe
+  the then-head of main — that condition is the Risk List's R011 row. NFR-002 and
+  NFR-007 carry no Test Case: both are observations on the corporate estate.
 end note
 @enduml
 ```
