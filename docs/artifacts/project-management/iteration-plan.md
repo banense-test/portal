@@ -412,7 +412,7 @@ Implementation — Critical
 UC-001, UC-007, UC-009 implemented, integrated and tested end to end;
 
 :Project Manager — Construction Iteration Planning
-Iterator: Iteration Plan, Risk List;
+Iteration Plan, Risk List;
 
 :Test Designer — Test Cases and Automated Coverage
 :Tester — Test Execution
