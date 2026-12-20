@@ -176,6 +176,8 @@ end note
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
 
+<!-- review: Elaboration I2 -->
+
 <!-- review: Elaboration I2, round-2 moderation concern 1 — answered; the milestone record restored and updated to the round-2 state -->
 
 **Round-2 records of this lens (the concern's answer):**
@@ -226,7 +228,7 @@ title LCA milestone at the Elaboration E-2 close - Management Reviewer lens comp
 
 skinparam classAttributeIconSize 0
 
-package "Met - 12" {
+package "Met - 11" {
   class "EC-29 Architecture baselined" as E29 {
     verdict : Met
     evidence : SAD 15 of 15 inspection points, Design Model SEQ-001..SEQ-008 and INT-001..INT-011 - the baseline refined this iteration; its five rework Majors closed (EC-39)
@@ -258,10 +260,6 @@ package "Met - 12" {
   class "EC-39 Rework Majors closed" as E39 {
     verdict : Met
     evidence : Implementation Model#F1..#F5 carry no open record; the E-2 re-review record is Implementation Model#F6, a Minor
-  }
-  class "EC-40 Five change requests closed" as E43x {
-    verdict : Partly met
-    evidence : placeholder-free - see EC-40 in the Partly met package
   }
   class "EC-43 Change requests dispositioned" as E43 {
     verdict : Met
