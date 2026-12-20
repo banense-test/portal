@@ -2438,9 +2438,9 @@ No partitioning, no non-default table space and no storage-parameter tuning is d
 
 ### Feed-back to the Designer — AuditRecord attribution columns
 
-NFR-003 requires traceability of who published, edited and unpublished each news item and who changed a worker's category — the audit row must name its subject. `CLS-025 AuditRecord` currently carries `Event, ActorAccount, OccurredAtUtc, PreviousValue, Reason` and no subject, so an audit row cannot tell which news item was published, which worker's category changed, or which employee's day was corrected.
+NFR-003 requires traceability of who published, edited and unpublished each news item and who changed a worker's category — the audit row must name its subject.
 
-The physical design adds three nullable subject columns to TBL-004, constrained by `ck_audit_subject`: `subject_news_item_id` (the three news events), `subject_ad_user_id` (CategoryChanged, ClockingCorrected), `subject_calendar_date` (ClockingCorrected only). `CLS-025 AuditRecord` and the `AuditEntry` command need the matching attributes — `SubjectNewsItemId : long?`, `SubjectAdUserId : string?`, `SubjectCalendarDate : DateOnly?` — and `INT-008 AppendAsync` must require them per event. The Designer owns those classes; this block does not redefine them.
+The physical design adds three nullable subject columns to TBL-004, constrained by `ck_audit_subject`: `subject_news_item_id` (the three news events), `subject_ad_user_id` (CategoryChanged, ClockingCorrected), `subject_calendar_date` (ClockingCorrected only). `CLS-025 AuditRecord` and the `AuditEntry` command carry the matching attributes — `SubjectNewsItemId : long?`, `SubjectAdUserId : string?`, `SubjectCalendarDate : DateOnly?` — and `INT-008 AppendAsync` requires them per event, refusing an entry whose subject does not match its event. The Designer owns those classes; this block does not redefine them.
 
 The Design Model's section skeleton names a `## Persistent Data Classes` section, which does not exist in the document yet — the persisted entity classes are stated above under Design Packages and Classes, and this block is the column-level physical design the Designer deferred to the Database Designer there. The Designer should open that section and move the persistence blocks into it.
 
