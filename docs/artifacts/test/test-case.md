@@ -1,0 +1,589 @@
+## Document Control
+- Phase: Elaboration
+- Status: Draft — Elaboration iteration 1
+- Milestone Target: Lifecycle Architecture (LCA)
+
+## Test Scope
+**What this catalog holds.** Forty-six Test Cases, TC-001..TC-046, each with a precondition, input data, an expected outcome, a pass/fail criterion, the interface point the outcome is observed at and its automation or evidence source. Every case is **Designed** — none is scripted, none is executed, and no pass or fail is claimed here.
+
+**The use cases this iteration selects.** Elaboration E-1 selects the three High-volatility use cases of the Use-Case Model and measures the architecture on them: UC-001 Clock In and Clock Out (FR-001), UC-007 Search Employee Directory (FR-007), UC-009 Export Monthly Clocking CSV (FR-009). The store invariants, the two AD-group authorisation levels and the audit attribution that these rest on are covered at the boundary the Software Architecture Document names, and the UI baseline is covered by the accessibility and language cases.
+
+**The mandatory Test Case.** TC-001 — a clocking press held in localStorage and retried for up to 5 minutes, stored with the client timestamp — with TC-002 (a repeated idempotency key stores no second clocking) and TC-003 (the window expires at 5 minutes) are the Development Case's mandatory Test Case for AC-005. It is executed from Elaboration E-1, not first in Transition.
+
+**Out of this catalog.** End-to-end verification of product behaviour, which is Construction's (Construction C-1 to C-3). Test Cases for UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010 and UC-011 land with the iterations that build them — except where a mechanism of one of them is a store invariant this iteration already exercises (TC-035, TC-036). Validation of the real Keycloak and Active Directory is Infrastructure's with HR and is not a Test Case of this effort; every case runs against the CON-017 stand-ins.
+
+**Two evidence sources, kept apart.**
+
+| Evidence source | Cases | What it can close |
+|---|---|---|
+| Hosted CI of the SCM provider, against the CON-017 stand-ins and an ephemeral PostgreSQL 18 (CON-015, CON-013) | TC-001..TC-042, TC-045, TC-046 | the portal's own behaviour — capture and de-duplication, the LDAP read, the CSV contract, the store invariants, authorisation, audit rows, the UI baseline |
+| Human measurement on the corporate network (R010) | TC-043, TC-044 | NFR-001's two thresholds as the employee experiences them; a deviation is a Change Request, never self-granted |
+
+A case whose outcome needs a build run cites the Risk List's R011 row for the condition that the run must describe the then-head of `main`; this catalog restates neither the observation nor a run id.
+
+**[OMITTED: Test Plan — trigger not fired (Development Case § Optional Artifact Triggers: no formal delivery, regulatory audit or contractual test reporting). The Iteration Plan defines this iteration's testing scope; the Test Evaluation Summary carries the mission and its verdict.]**
+
+### Test automation architecture
+
+```plantuml
+@startuml
+title Portal — test automation architecture: drivers, the system under test, the stand-ins and the CI boundary
+
+skinparam componentStyle rectangle
+
+package "Test automation — tests/ area of the Implementation View" {
+  component "Test Cases TC-001..TC-046\none automated assertion per case" as CASES
+  component "Driver — clocking press driver\nPOSTs client timestamp + idempotency key" as DRV_CLK
+  component "Driver — clocking page script harness\nlocalStorage queue + retry timer, 5-minute window" as DRV_JS
+  component "Driver — CSV export reader\nparses the header and the eight fields" as DRV_CSV
+  component "Driver — audit reader\nreads TBL-004 directly from the store" as DRV_AUD
+  component "Harness — schema migrator\napplies deploy/sql/0001_baseline.sql" as HAR_MIG
+  component "Harness — stand-in LDAP directory\nentries with empty job title and extension" as HAR_LDAP
+  component "Harness — stand-in OIDC issuer\nplaceholder client id and secret" as HAR_OIDC
+}
+
+package "System under test" {
+  component "COMP-001 Portal Pages\n+ CLS-011 clocking page script" as SUT_PAGES
+  component "COMP-002 Clocking Service — INT-001" as SUT_CLK
+  component "COMP-004 Clocking Report Export — INT-003" as SUT_EXP
+  component "COMP-006 Directory Search — INT-005" as SUT_DIR
+  component "COMP-010 AD Directory Gateway — INT-009" as SUT_LDAP
+  component "COMP-008 Authorisation — INT-007" as SUT_AUTH
+  component "COMP-009 Audit Trail — INT-008" as SUT_AUDIT
+  component "COMP-011 Portal Data Store — PostgreSQL 18" as SUT_DB
+}
+
+CASES --> DRV_CLK
+CASES --> DRV_JS
+CASES --> DRV_CSV
+CASES --> DRV_AUD
+CASES --> HAR_MIG
+CASES --> HAR_LDAP
+CASES --> HAR_OIDC
+
+DRV_CLK --> SUT_CLK
+DRV_JS --> SUT_PAGES
+DRV_CSV --> SUT_EXP
+DRV_AUD --> SUT_DB
+HAR_MIG --> SUT_DB : migration applied, constraints fire
+HAR_LDAP --> SUT_LDAP : LDAP bind and search over the wire
+HAR_OIDC --> SUT_AUTH : OIDC sign-in and the HR group claim
+SUT_DIR --> SUT_LDAP
+SUT_EXP --> SUT_LDAP : resolves FullName
+SUT_EXP --> SUT_DB
+SUT_AUDIT --> SUT_DB
+
+note bottom of HAR_LDAP
+  A directory the gateway binds to — not an object that implements
+  IADDirectoryRead in process: an impersonating stand-in exercises
+  nothing (R001).
+end note
+note bottom of SUT_DB
+  Ephemeral PostgreSQL 18 with 0001_baseline applied. The unique
+  indexes, CHECKs and triggers fire rather than being read as SQL
+  text (R008, CON-013).
+end note
+note bottom of HAR_OIDC
+  Placeholder issuer, client id and secret from configuration —
+  never the real Keycloak (CON-017). A second claim set without the
+  HR group is the employee session TC-038 and TC-039 use.
+end note
+note bottom of CASES
+  Hosted CI of the SCM provider builds and tests only, holds no
+  production credential and never deploys (CON-015).
+end note
+@enduml
+```
+
+### Test design workflow
+
+```plantuml
+@startuml
+title Portal — test design workflow: from a selected use case to a Test Case handed to the Tester
+
+start
+:Use case selected for this iteration —\nUC-001, UC-007, UC-009 (Iteration Plan);
+
+repeat
+  :Take one scenario — main flow, alternative or exception path;
+  if (does the scenario name a failure the portal could show?) then (no)
+    :Drop it — a test that cannot fail proves nothing;
+  else (yes)
+    :Assign TC-NNN;
+    :Write the preconditions, the input data,\nthe expected outcome and the pass/fail criterion;
+    :Name the observable interface point — INT-NNN,\nscreen or table — the outcome is read from;
+    if (is the evidence a human measurement\non the corporate network?) then (yes)
+      :Name the human round as the evidence source (R010);
+    else (no)
+      :Name the driver, the stand-in and the store\nthe case runs against (CON-017);
+    endif
+    :Register the Tests edge to the use case and to\nthe declared FR, NFR, AC, CON or R it verifies;
+  endif
+repeat while (another scenario of this use case?) is (yes) not (no)
+
+:Hand the catalog to the Tester —\nthe case is Designed, not executed and not passed;
+stop
+@enduml
+```
+
+### Test Case lifecycle
+
+```plantuml
+@startuml
+title Portal — Test Case lifecycle: Designed, Scripted, Executed, Passed | Failed | Blocked
+
+[*] --> Designed
+Designed : Test Designer writes TC-NNN — preconditions,\ninput data, expected outcome and the pass/fail criterion
+Designed --> Scripted : Tester automates the case against a driver\nand the CON-017 stand-ins, or binds it to a human round
+Scripted --> Blocked : no build run describes the then-head of main\n(the condition the Risk List's R011 row owns)
+Blocked --> Executed : a build run at the then-head exists and the case is run
+Scripted --> Executed : run against the build at the then-head of main
+Executed --> Passed : every step produced the expected outcome
+Executed --> Failed : an expected outcome was not produced
+Executed --> Blocked : the mechanism was never exercised —\na stand-in impersonated the adapter, or a constraint\nwas read as SQL text instead of fired
+Failed --> Reported : change request raised in the SCM issue tracker
+Reported --> Executed : the fix is integrated — the failing case\nand the iteration's regression set re-run
+Passed --> Executed : regression in every later iteration
+
+note right of Blocked
+  A case leaves Blocked only when the mechanism is actually run:
+  the LDAP gateway bound to a directory (R001), the migration
+  applied to PostgreSQL 18 (R008).
+end note
+note right of Failed
+  The defect ledger is the SCM issue tracker — one record
+  per defect, no second ledger.
+end note
+@enduml
+```
+
+### Coverage of the iteration's use cases
+
+```plantuml
+@startuml
+title Portal — Test Case coverage of the three architecturally significant use cases and the mechanisms that decide them
+
+skinparam componentStyle rectangle
+
+package "Use cases under test this iteration — High volatility" as UCS {
+  rectangle "UC-001 Clock In and Clock Out\nFR-001" as UC1
+  rectangle "UC-007 Search Employee Directory\nFR-007" as UC7
+  rectangle "UC-009 Export Monthly Clocking CSV\nFR-009" as UC9
+}
+
+package "Test Case groups" as TCS {
+  rectangle "TC-001..TC-011\nUC-001 — the press, the idempotency key,\nthe day rule, own history, no audit on the press path" as G1
+  rectangle "TC-012..TC-019\nUC-007 — the LDAP read over the wire,\nempty attributes, the category filter, read-only" as G7
+  rectangle "TC-020..TC-032\nUC-009 — the eight-column contract,\nthe Madrid month window, empty rather than zero" as G9
+  rectangle "TC-033..TC-040\nstore invariants, authorisation levels,\naudit subject attribution" as GM
+  rectangle "TC-041..TC-046\naccessibility, language, one page script,\nabsent screens, the two human-measured thresholds" as GN
+}
+
+package "The risk or threshold each group answers" as RSK {
+  rectangle "R008 — a retried POST accepted twice\nAC-005, CON-001" as R8
+  rectangle "R001 — empty AD attribute\nCON-006, CON-017" as R1
+  rectangle "FR-009, CON-008, CON-009" as R9C
+  rectangle "R013 — the audit row cannot name its subject\nCON-002, CON-003, NFR-003, NFR-005" as R13
+  rectangle "R006 — the clocking script in Razor Pages\nNFR-001, NFR-002, NFR-008, NFR-009, CON-012" as R6
+}
+
+package "Evidence source" as EV {
+  rectangle "Hosted CI against the CON-017 stand-ins\nand an ephemeral PostgreSQL 18" as E1
+  rectangle "Human measurement on the corporate network — R010" as E2
+}
+
+UC1 --> G1
+UC7 --> G7
+UC9 --> G9
+UC1 --> GM
+UC7 --> GM
+UC9 --> GM
+G1 --> R8
+G7 --> R1
+G9 --> R9C
+GM --> R13
+GN --> R6
+G1 --> E1
+G7 --> E1
+G9 --> E1
+GM --> E1
+GN --> E1 : TC-041, TC-042, TC-045, TC-046
+GN --> E2 : TC-043, TC-044
+
+note bottom of GM
+  These verify the store invariants and the cross-cutting mechanisms at the boundary
+  the Software Architecture Document names. They are not end-to-end verification of
+  the product behaviour, which is Construction's.
+end note
+note bottom of EV
+  Every Test Case in this catalog is Designed. No result is claimed, and none is
+  recorded against a build that does not describe the then-head of main — that
+  condition is the Risk List's R011 row.
+end note
+@enduml
+```
+
+## Test Case Catalog
+Every case below states the failure it is built to find, its precondition, its input data, the expected outcome read at a named interface point, and the criterion that decides pass or fail.
+
+### TC-001 to TC-011 — UC-001 Clock In and Clock Out (FR-001)
+
+| TC | The failure it targets | Precondition | Input data | Expected outcome | Pass/fail criterion | Interface point | Automation / evidence |
+|---|---|---|---|---|---|---|---|
+| TC-001 | **Mandatory AC-005.** A press made while the network is down is lost, or is stored at the time the server received it instead of the time the employee pressed | Employee session for `a.gomez`; no clocking for 2026-06-22; `0001_baseline` applied to an ephemeral PostgreSQL 18 | Press at 17:03:05 Madrid (15:03:05Z), key `K1`; the POST is unanswered for 90 s; the POST is delivered at 17:04:40 Madrid | One `clocking_record` row, `kind = ClockOut`, `pressed_at_utc = 15:03:05Z`, `idempotency_key = K1`, `calendar_date = 2026-06-22`; the confirmation reads 17:03 | Pass: exactly one row exists and `pressed_at_utc` equals the press time. Fail: no row, two rows, or a stored time equal to the receipt time | INT-001 `RecordPressAsync`; TBL-001 | CI — clocking page script harness, schema migrator |
+| TC-002 | **Mandatory AC-005.** A retried or double-submitted press is accepted twice, and the CSV later exports a duplicate as a fact | As TC-001, plus the row `K1` already stored | (a) the identical payload `{15:03:05Z, K1}` replayed; (b) two concurrent POSTs carrying a fresh key `K2` | (a) `WasDuplicate = true`, the first recorded time returned, no second row; (b) one insert wins, the loser resolves to the stored row | Pass: `count(idempotency_key = K1) = 1` and `count(idempotency_key = K2) = 1`. Fail: any count of 2, or a 23505 surfaced to the employee | INT-001 `RecordPressAsync`; TBL-001 `ux_clocking_idempotency_key` | CI — against PostgreSQL 18, not a repository stand-in (R008) |
+| TC-003 | The browser retries past the 5-minute window, or a stale press is left behind | As TC-001; the POST is never answered | Press at 17:03:05 Madrid; the harness runs the timer to 300 s | No retry after 300 s; no row exists for that key; the page shows the notice to report the clocking to HR | Pass: the last retry is at or before 300 s, the key has no row, the notice is rendered. Fail: a retry later than 300 s, or a row stored for the expired key | INT-001; the clocking page state `ToHR` (CLS-002) | CI — script harness |
+| TC-004 | The main flow: a pair is recorded, or the two presses land on different calendar days | Employee session; no clocking for 2026-06-22 | Press 08:02:50 Madrid, then press 17:03:05 Madrid, each carrying its own key | Two rows, both `calendar_date = 2026-06-22`, `kind` = ClockIn then ClockOut; the button reads Clock Out after the first press; the confirmation shows 08:02 then 17:03 | Pass: one effective row of each kind on that date, `TodayStatusAsync.IsComplete = true`, the displayed time equals the press time. Fail: a second pair, or a day assigned to the wrong date | INT-001 `TodayStatusAsync` / `RecordPressAsync`; CLS-002; TBL-001 | CI |
+| TC-005 | A1 — a second pair on a completed day, which CON-001 forbids | A complete pair already exists on 2026-06-22 for `a.gomez` | A third press on the same day with a fresh key | The press is refused; no new row; the view renders the completed day with no button | Pass: row count unchanged and the refusal is shown. Fail: a second ClockIn or ClockOut effective on that date | INT-001 `TodayStatusAsync`; TBL-001 `ux_clocking_root` | CI |
+| TC-006 | A Clock Out with no clock-in — a pair that would be incomplete by construction | No clocking for 2026-06-25 | A ClockOut press at 17:03 Madrid with a fresh key | The press is refused; no row exists; the store's `trg_clocking_record_guard` rejects the insert | Pass: refusal returned and zero rows. Fail: a ClockOut row with no ClockIn on that date | INT-001 `RecordPressAsync`; TBL-001 trigger | CI — against PostgreSQL 18 |
+| TC-007 | A pair crossing midnight — a shift recorded as two half-days, or as one impossible day | No clocking for 2026-06-26 | ClockIn 23:55 Madrid, ClockOut 23:58 Madrid, same date | Both rows carry `calendar_date = 2026-06-26`; the day is complete; nothing spills to 27 June | Pass: both rows on 2026-06-26 and zero rows on 2026-06-27. Fail: a row dated 27 June. A requested time on another date is refused | INT-001; TBL-001 trigger | CI |
+| TC-008 | The calendar day derived from the UTC date instead of the Madrid date | No clocking for 2026-07-01 | A press at 00:00:30 Madrid on 1 July, i.e. 22:00:30Z on 30 June, submitted with `calendar_date = 2026-07-01` | The row is accepted with `calendar_date = 2026-07-01`; a row submitted with `calendar_date = 2026-06-30` for that timestamp is rejected by the trigger | Pass: the accepted row carries 2026-07-01. Fail: the day differs from the Europe/Madrid date of `pressed_at_utc` | TBL-001 `trg_clocking_record_guard`; INT-001 | CI |
+| TC-009 | Own history leaking another employee's clockings, or omitting an HR correction | `a.gomez` and `l.ruiz` both have rows in June 2026; one `a.gomez` day carries a correction row | `CurrentMonthHistoryAsync('a.gomez', 2026, 6)` from an employee session | Only `a.gomez`'s rows for June, the corrected day showing the corrected times in Europe/Madrid; no `l.ruiz` row reachable | Pass: the result set contains no other account. Fail: any foreign row, or an empty view for a month that has rows | INT-001 `CurrentMonthHistoryAsync` | CI |
+| TC-010 | An audit row written on the ordinary press, which inflates the compliance record and adds a write to the 1-second path | The store's `audit_record` row count recorded | A normal ClockIn press | No `audit_record` row is added; the clocking row itself carries `employee_account` and `pressed_at_utc` | Pass: audit count unchanged. Fail: any new audit row | TBL-004; INT-001; INT-008 is never called on this path | CI — audit reader |
+| TC-011 | A3 — a clock-out never made carrying into the next day instead of staying an incomplete day | A ClockIn on 2026-06-23 with no ClockOut | The clock rolls to 24 June; no press is made | 23 June shows as incomplete for that date; 24 June has no inherited clocking; no row dated 24 June exists | Pass: the incomplete day stays on 23 June. Fail: a clocking dated 24 June, or a zero-filled clock-out | INT-001; TBL-001 | CI |
+
+#### TC-001, TC-002 and TC-003 — the mandatory AC-005 procedure
+
+```plantuml
+@startuml
+title TC-001, TC-002 and TC-003 — the mandatory AC-005 retry and duplicate-rejection test executed against PostgreSQL 18
+
+participant "Driver — clocking page\nscript harness" as JS
+participant "CLS-012 ClockingService\nINT-001" as SVC
+database "TBL-001 clocking_record\nPostgreSQL 18, 0001_baseline applied" as DB
+participant "Driver — audit reader\nreads TBL-004" as AUD
+
+== TC-001 — a press made while the network is down is not lost ==
+JS -> JS : employee presses at 17:03:05 Madrid (15:03:05Z);\nidempotencyKey = K1
+JS -> JS : network to the portal is cut for 90 s —\nthe POST cannot be answered
+JS -> JS : press held in localStorage;\nretry every 5 s, window 5 minutes
+
+JS -> SVC : POST { pressedAtUtc = 15:03:05Z, idempotencyKey = K1 }\nat 17:04:40 Madrid
+SVC -> DB : FindByIdempotencyKeyAsync(K1)
+DB --> SVC : none
+SVC -> DB : InsertAsync(a.gomez, calendar_date = 2026-06-22,\nkind = ClockOut, pressed_at_utc = 15:03:05Z, idempotency_key = K1)
+DB --> SVC : clocking_id
+SVC --> JS : RecordedClocking(15:03:05Z, WasDuplicate = false)
+JS --> JS : confirmation reads 17:03 — the press time,\nnot 17:04:40
+
+note over DB
+  Pass/fail: exactly one row, pressed_at_utc = 15:03:05Z.
+  FAIL if the stored time is the receipt time — the trail would
+  record something the employee did not do (AC-005).
+end note
+
+== TC-002 — the same key submitted twice stores no second clocking ==
+JS -> SVC : POST the same payload again { 15:03:05Z, K1 }
+SVC -> DB : FindByIdempotencyKeyAsync(K1)
+DB --> SVC : the row K1 produced
+SVC --> JS : RecordedClocking(15:03:05Z, WasDuplicate = true) — nothing written
+
+JS -> SVC : concurrent duplicate — two POSTs carrying K2 race
+SVC -> DB : InsertAsync(... K2) — both attempts
+DB --> SVC : 23505 on ux_clocking_idempotency_key for the loser
+SVC --> JS : the loser resolves to the stored row — no second row
+
+JS -> AUD : count audit_record rows before and after
+AUD --> JS : unchanged — the ordinary press is not an audited event (SS-03)
+
+note over DB
+  Pass/fail: count(clocking_record where idempotency_key = K1) = 1;
+  count for K2 = 1; audit_record count unchanged.
+  This runs against PostgreSQL 18 with 0001_baseline applied: a repository
+  stand-in that re-implements the invariant proves nothing (R008).
+end note
+
+== TC-003 — the retry window expires at 5 minutes ==
+JS -> JS : the POST is never answered for 5 minutes
+JS --> JS : the driver stops retrying at 300 s\nand the notice tells the employee to report to HR
+JS -> AUD : confirm no clocking row was created for the expired key
+
+note over JS
+  Pass/fail: no retry is attempted after 300 s; no row exists for that key.
+  The employee's escalation to HR is a declared process (SS-12), not code.
+end note
+@enduml
+```
+
+#### The clocking day as a test model
+
+```plantuml
+@startuml
+title Portal — the clocking day as a test model: each state, the transition that reaches it and the Test Case that covers it (CON-001, CON-002, SS-12)
+
+state "None — no clocking row for the date" as None
+state "Open — a clock-in recorded, no clock-out" as Open
+state "Complete — clock-in and clock-out" as Complete
+state "Incomplete at midnight" as Incomplete
+state "Corrected — a correction row exists for the date" as Corrected
+
+[*] --> None
+
+None --> Open : TC-004 press Clock In — one effective ClockIn row
+None --> None : TC-006 a ClockOut press with no ClockIn is refused
+Open --> Complete : TC-004 press Clock Out on the same calendar date
+Open --> Open : TC-001, TC-002 a retried or duplicated press — no second row
+Complete --> Complete : TC-005 a press on a completed day is refused
+Open --> Incomplete : TC-011 the calendar date ends with no clock-out
+Incomplete --> Corrected : TC-036 an HR correction supersedes the effective row
+Complete --> Corrected : TC-036 an HR correction supersedes the effective row
+None --> Corrected : TC-031 an HR insertion adds the missing clocking — no predecessor
+Corrected --> Corrected : TC-036 a further correction supersedes the last effective row
+
+note right of Open
+  The date boundary: TC-007 — a 23:58 clock-out after a 23:55 clock-in stays
+  on the same calendar date. TC-008 — calendar_date is the Europe/Madrid
+  date of pressed_at_utc, never the UTC date.
+end note
+note bottom of Incomplete
+  A clocking still open at midnight is an incomplete day for that date only
+  and never carries into the next day (CON-001). It exports with ClockOut
+  and HoursWorked empty — TC-024.
+end note
+note bottom of Corrected
+  The original row is never updated and never deleted; the effective row is the
+  one no other row supersedes (SS-12). The day exports Corrected = Y — TC-026.
+end note
+@enduml
+```
+
+### TC-012 to TC-019 — UC-007 Search Employee Directory (FR-007)
+
+| TC | The failure it targets | Precondition | Input data | Expected outcome | Pass/fail criterion | Interface point | Automation / evidence |
+|---|---|---|---|---|---|---|---|
+| TC-012 | The main flow: an entry missing one of the seven displayed fields, or showing a field that is not one of them | Employee session; stand-in directory populated; `TBL-003` holds a category for `a.ramirez` | Search by name `Bermúdez` | One entry carrying name, job title, department, office, email, extension and worker category — exactly those seven | Pass: all six AD fields plus the category present, no private field rendered. Fail: a missing field the directory holds, or a field outside the declared set | INT-005 `SearchAsync`; CLS-004 | CI |
+| TC-013 | A criterion that silently stops matching, e.g. the department filter only finding the Havana office | Stand-in directory with entries across the three offices and several departments | (a) department `Finance`; (b) office `Santiago` | (a) the Finance entries of every office; (b) every entry of that office only | Pass: each criterion returns its expected set. Fail: a missing office, or a superset | INT-005 `SearchAsync`; INT-009 `ReadEmployeesAsync` | CI |
+| TC-014 | **R001 mechanism.** The LDAP read never leaves the process: an in-process object impersonates the gateway and nothing about the wire is proven | Stand-in LDAP directory listening on a TCP port; the gateway's host, bind account and base DN read from configuration (CON-017) | Any search | The stand-in records one bind and one search request carrying the criteria in the LDAP filter | Pass: the directory's connection and search counters are 1 for the search and the wire log shows the filter. Fail: zero connections, or a result returned with no connection — the gateway was replaced in process | INT-009 `ReadEmployeesAsync`; the stand-in directory | CI — `tests/` integration project against the stand-in |
+| TC-015 | **R001 mechanism.** A directory entry with an empty job title or extension throws, renders a placeholder, or invents a value | Stand-in directory carries entry B with `jobTitle` and `extension` absent, and entry A fully populated | Search by department `Finance` | Entry B is returned with both fields empty; entry A carries its values | Pass: entry B present, neither field carries a value the directory does not hold — no `N/A`, no dash-string, no zero. Fail: an exception, or any invented value | INT-005 `SearchAsync`; INT-009; the stand-in directory | CI |
+| TC-016 | A category filter that also lists the uncategorised, or that hides an uncategorised colleague when no filter is applied | `a.ramirez` has `Contractor`; `m.torres` has no link row in `TBL-003` | (a) filter `Contractor`; (b) no filter | (a) only the Contractor entries — `m.torres` excluded; (b) `m.torres` present with a blank category | Pass: (a) excludes the uncategorised entry, (b) includes it with the category column blank. Fail: a default category invented for `m.torres` | INT-005; INT-006 `ReadAsync`; TBL-003 | CI |
+| TC-017 | A5 — the category filter is treated as a refinement that needs a text criterion | As TC-016 | Category filter `Intern` with no name, department or office | Every entry whose category is `Intern` is listed | Pass: the filtered set equals the Intern set. Fail: an empty result, or the whole directory | INT-005 `SearchAsync` | CI |
+| TC-018 | A4 — no match producing an error or a stale previous result instead of an empty list | Populated stand-in directory | A name matching no entry; and a category filter matching none | An empty result list; the four category values remain the only filter values offered | Pass: empty list, no exception, no previous result retained. Fail: an error page, or a partial list | INT-005 `SearchAsync`; CLS-004 | CI |
+| TC-019 | A2 — LDAP unreachable: an error page instead of the no-connection message, or a cached directory served; and a cached copy of the six AD fields that drifts from AD | Stand-in directory reachable, then stopped; `extension` of entry A changed in the directory between the two searches | (a) search with the directory stopped; (b) search, change `extension` in the directory, search again | (a) the no-connection message, nothing rendered as a result; (b) the second search returns the new extension | Pass: (a) no result rows and the message rendered; (b) the changed value appears — no local copy exists (CON-006). Fail: a cached list, or a stale value | INT-005; INT-009; CLS-009 `NoConnectionView` | CI |
+
+#### TC-015 and TC-016 — the LDAP read exercised over the wire
+
+```plantuml
+@startuml
+title TC-015 and TC-016 — the LDAP read exercised over the wire, with an empty job title and extension (R001)
+
+participant "Harness — stand-in LDAP directory\nlistening on a TCP port" as LDAP
+participant "CLS-026 LdapDirectoryGateway\nINT-009" as GATE
+participant "CLS-019 DirectorySearchService\nINT-005" as DIR
+database "TBL-003 worker_category_link\nPostgreSQL 18" as DB
+participant "Driver — directory search driver" as DRV
+
+== TC-015 — the empty-attribute entry renders empty, no default invented ==
+DRV -> DIR : SearchAsync(DirectoryCriteria { Department = 'Finance' })
+DIR -> GATE : ReadEmployeesAsync(query)
+GATE -> LDAP : LDAP bind with the configured base DN,\nthen SearchRequest with the criteria in the filter
+LDAP --> GATE : entry A — jobTitle 'Finance Analyst', extension '2310'\nentry B — jobTitle absent, extension absent
+GATE --> DIR : AdUserRecord[] — JobTitle = null, Extension = null for B
+DIR -> DB : read category by ad_user_id = ANY($1)
+DB --> DIR : A -> Contractor; B absent
+DIR --> DRV : DirectoryEntry[] — B carries JobTitle null, Extension null
+
+note over LDAP
+  Pass/fail: the search reaches the directory over the wire — the stand-in's
+  connection counter is 1, and the wire log shows the SearchRequest. An
+  in-process object that implements IADDirectoryRead and returns records
+  proves nothing (R001).
+end note
+note over DRV
+  Pass/fail: entry B is returned at all, and neither field carries a value
+  that was not in the directory — no 'N/A', no dash-string, no zero.
+  FAIL if the gateway throws on the absent attribute.
+end note
+
+== TC-016 — the category filter still applies to the uncategorised entry ==
+DRV -> DIR : SearchAsync(DirectoryCriteria { Category = Contractor })
+DIR -> GATE : ReadEmployeesAsync(query for all entries)
+GATE -> LDAP : SearchRequest
+LDAP --> GATE : the same entries
+DIR -> DB : read category by ad user id
+DB --> DIR : A -> Contractor; B absent
+DIR --> DRV : A only — B is excluded from the filtered result
+
+note over DRV
+  Pass/fail: the filtered result excludes the entry with no category; the
+  unfiltered result still shows it with a blank category (CON-005).
+end note
+@enduml
+```
+
+### TC-020 to TC-032 — UC-009 Export Monthly Clocking CSV (FR-009)
+
+The fixture these cases read is the one in **Test Data** below.
+
+| TC | The failure it targets | Precondition | Input data | Expected outcome | Pass/fail criterion | Interface point | Automation / evidence |
+|---|---|---|---|---|---|---|---|
+| TC-020 | A column missing, renamed, or reordered — the contract an external reader depends on | HR session; the June 2026 fixture seeded | `ExportMonthAsync(2026, 6)` | The header row reads exactly `EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected` | Pass: the header split on `,` equals the eight names in that order, and every data row carries eight fields. Fail: any difference of name, count or order | INT-003 `ExportMonthAsync`; CLS-016 `ToCsvLine` | CI — CSV export reader |
+| TC-021 | A date written in a display format, or a time with seconds or in 12-hour form — and a time in UTC instead of Madrid | The fixture's 2026-06-22 pair: 06:02:50Z and 15:03:05Z | The exported row for 2026-06-22 | `Date = 2026-06-22`; `ClockIn = 08:02`; `ClockOut = 17:03` — ISO 8601 date, 24-hour `HH:mm` without seconds, Madrid local | Pass: the three fields match those exact strings. Fail: a localized date, seconds, AM/PM, or the UTC time (06:02 / 15:03) | INT-003; CLS-016 | CI |
+| TC-022 | `HoursWorked` computed from the minute-rounded display values instead of the recorded times — a rounding error exported as a payroll fact | The fixture's 2026-06-22 pair, chosen so the two answers differ: 08:02:50 → 17:03:05 | The exported 2026-06-22 row | `HoursWorked = 9.00` — the recorded span is 9 h 0 m 15 s; the rounded 08:02 → 17:03 would give 9.02 | Pass: the cell reads `9.00`. Fail: `9.02`, or any value derived from the rounded times | INT-003; CLS-016 | CI |
+| TC-023 | A row per clocking instead of per employee-day; a row for a day with no clocking; a missing row for a day that has one | The fixture, plus a day (2026-06-29) with no clocking at all | `ExportMonthAsync(2026, 6)` | Exactly one row per employee per calendar date that has at least one clocking; 2026-06-29 produces no row | Pass: the row set equals the fixture's expected set, and no row exists for 2026-06-29. Fail: a duplicate employee-day row, an absence row, or a missing clocking day | INT-003 `ExportMonthAsync` | CI |
+| TC-024 | **A1 — the empty-versus-zero rule.** A missing clock-out exported as `0` or `0.00` (which asserts the employee worked no hours), or the row dropped (which hides the incident) | The fixture's 2026-06-23: one ClockIn, no ClockOut | The exported 2026-06-23 row | The row is present with `ClockOut` and `HoursWorked` both empty; `Corrected = N` | Pass: the row exists and both cells are the empty string. Fail: `0`, `0.00`, `-`, or the row absent | INT-003; CLS-016 | CI |
+| TC-025 | **A3 — a default worker category invented for a worker with no link row** | `l.ruiz` has no row in `TBL-003`; the fixture's 2026-06-24 pair | The exported 2026-06-24 row | `WorkerCategory` is empty; `FullName = Luis Ruiz` is still resolved | Pass: the cell is empty and the name is present. Fail: any category value not held in `TBL-003` | INT-003; INT-006 `ReadAsync` | CI |
+| TC-026 | **A4 — `Corrected` not set, or the superseded (original) times exported instead of the corrected ones** | The fixture's 2026-06-23 after HR inserted the missing ClockOut (F7) | The exported 2026-06-23 row | `ClockIn = 08:02`, `ClockOut = 17:03`, `HoursWorked = 9.00`, `Corrected = Y` | Pass: `Corrected` is `Y` and the times are the corrected ones. Fail: `N`, or an empty `ClockOut` | INT-003; TBL-001 effective-row derivation | CI |
+| TC-027 | `Corrected = Y` on every day, or on a day nobody touched | The fixture's 2026-06-22, untouched by HR | The exported 2026-06-22 row | `Corrected = N` | Pass: the cell is `N`. Fail: `Y`, or any other value than `Y`/`N` | INT-003; CLS-016 | CI |
+| TC-028 | **The Madrid month window.** A clocking of another month inside the file, or a boundary clocking left out | The fixture's F5 (1 July, 00:00:30 Madrid) and F6 (1 June, 00:00:00 Madrid = 31 May 22:00Z) | `ExportMonthAsync(2026, 6)` | 1 June is included and dated 2026-06-01; the 1 July clocking is absent from the June file | Pass: the June-01 row present and no July-01 row. Fail: a row dated 2026-07-01, or the absence of the 2026-06-01 row | INT-003; TBL-001 `ix_clocking_calendar_date` | CI |
+| TC-029 | **A5 — a month with no clocking producing an error or a file with no header** | No clocking rows in 2026-04 | `ExportMonthAsync(2026, 4)` | A file with the eight-column header row and no data row | Pass: one line, equal to the header. Fail: an exception, an empty file, or a stray blank line | INT-003 | CI |
+| TC-030 | `EmployeeId` mapped to another identifier, or transformed | A clocking row whose `employee_account` is `a.gomez` | The exported row | `EmployeeId = a.gomez` — the sAMAccountName written as-is, no mapping table | Pass: the cell equals the account recorded on the clocking row. Fail: a transformed or looked-up identifier | INT-003; TBL-001 `employee_account` | CI |
+| TC-031 | **A6 — an inserted clocking on a day that had no clocking at all** | HR inserted a ClockOut and a ClockIn for a day that had none (2026-06-26) | The exported 2026-06-26 row | The day now produces a row, with `Corrected = Y` | Pass: the row exists with `Corrected = Y`. Fail: no row, or `N` | INT-003; TBL-001 | CI |
+| TC-032 | **A7 — AD unreachable at export time: a partial or truncated file downloaded as if complete** | Stand-in directory stopped; June fixture seeded | `ExportMonthAsync(2026, 6)` | The call fails and no file is produced; the page stays rendered with the no-connection message | Pass: no download, no partial stream, the message shown. Fail: a file with empty `FullName` cells, or a truncated file | INT-003; INT-009; CLS-007 | CI |
+
+### TC-033 to TC-040 — store invariants, authorisation, audit attribution
+
+These cases verify the cross-cutting mechanisms the three use cases rest on, at the boundary the Software Architecture Document names. They are not end-to-end verification of product behaviour.
+
+| TC | The failure it targets | Precondition | Input data | Expected outcome | Pass/fail criterion | Interface point | Automation / evidence |
+|---|---|---|---|---|---|---|---|
+| TC-033 | **CON-001 in the store.** A second effective row of a kind on one date — the rule held only in one code path, not in the store | `0001_baseline` applied; an effective ClockIn for `a.gomez` on 2026-06-22 | A second `clocking_record` insert, `kind = ClockIn`, same account and date, `supersedes_clocking_id` null | The insert is rejected by `ux_clocking_root` with 23505 | Pass: the second insert fails; row count stays 1. Fail: the insert succeeds — the invariant is not held where every write path meets | TBL-001 `ux_clocking_root` | CI — against PostgreSQL 18 |
+| TC-034 | **SS-12 in the store.** One row superseded twice — two corrections claiming the same predecessor, which would fork the effective row | An effective row and one correction row superseding it | A second correction row naming the same `supersedes_clocking_id` | The insert is rejected by `ux_clocking_supersedes` | Pass: the insert fails. Fail: two rows superseding one predecessor | TBL-001 `ux_clocking_supersedes` | CI |
+| TC-035 | **CON-003 in the store.** Two items featured at once — the invariant held only in the form HR happens to use | `0001_baseline` applied; one published item featured | A second published item inserted with `is_featured = true`, and again as an update setting the flag | The store resolves it: exactly one row is featured after the write | Pass: `count(is_featured) = 1` after both a direct insert and a direct update. Fail: two featured rows, or an unhandled constraint error surfacing | TBL-002 `ux_news_item_featured`, `trg_news_item_featured_clear` | CI — the UC-006 screen path is E-2's case |
+| TC-036 | **CON-002.** A correction overwriting the original in place — the previous value destroyed and the audit trail with it | An effective ClockIn on 2026-06-23; HR session | `CorrectAsync` superseding that row with a corrected time and a reason | A new row is appended with `IsCorrection = true` and `SupersedesClockingId` = the effective row; the original row is byte-identical afterwards | Pass: original row unchanged, new row present, exactly one audit row `ClockingCorrected`. Fail: the original row updated or deleted | INT-002 `CorrectAsync`; TBL-001 | CI |
+| TC-037 | **Append-only broken.** The application role able to UPDATE or DELETE a clocking or an audit row | Migration applied; the application role connected | `UPDATE clocking_record SET …`; `DELETE FROM clocking_record`; the same on `audit_record` | All four statements are refused by privilege | Pass: every statement fails with a privilege error. Fail: any statement succeeds | TBL-001, TBL-004 privileges for `portal_app` | CI |
+| TC-038 | **NFR-005.** An HR-only operation reachable by an employee session — the check only in the navigation | Two sessions against the stand-in OIDC issuer: one carrying the HR group claim, one without | As the employee session: `ExportMonthAsync`, `AssignAsync`, `PublishAsync`, `CorrectAsync`, `MonthOverviewAsync` | Every call is refused server-side; nothing is read, written or audited | Pass: each call refuses and leaves the store unchanged. Fail: any call succeeds, or is refused only by hiding a control | INT-007 `RequireHrAsync` on INT-002, INT-003, INT-004, INT-006 | CI |
+| TC-039 | **NFR-005 / CON-005.** The worker category participating in an access decision | A worker with category `Intern` holding an employee session; a worker with `Full-time` holding an HR session | The HR-only operations as each session | The access decision depends only on the AD group claim: the Intern with the HR claim is granted, the Full-time without it is refused | Pass: both outcomes follow the group claim alone. Fail: the category changes any outcome | INT-007 `ResolveCallerAsync`; INT-006 | CI |
+| TC-040 | **R013 — the audit row cannot name its subject.** A row that says who and when but not which news item, which worker or which day; and a correction row without its previous value and reason | HR session; one publish, one edit, one unpublish, one category change, one clocking correction performed | Read `TBL-004` directly from the store after each event | Five rows, each with `event`, `actor_account`, `occurred_at_utc` and its own subject column populated (`subject_news_item_id` for the three news events, `subject_ad_user_id` for the category change, both it and `subject_calendar_date` for the correction); `previous_value` and `reason` non-null for `ClockingCorrected` only | Pass: every subject column matches the event and the correction row carries both value and reason. Fail: a subject column null, or a value/reason on the other four events | TBL-004 `ck_audit_subject`, `ck_audit_clocking_carries_value_and_reason`; INT-008 `AppendAsync` | CI — audit reader, read from the store (no in-portal view is built) |
+
+### TC-041 to TC-046 — UI baseline, absent screens and the human-measured thresholds
+
+| TC | The failure it targets | Precondition | Input data | Expected outcome | Pass/fail criterion | Interface point | Automation / evidence |
+|---|---|---|---|---|---|---|---|
+| TC-041 | **NFR-008.** A control below AA contrast, without a visible focus indicator, under 40px, or unreachable by keyboard | Portal rendered against the stand-in issuer | Keyboard traversal of every screen; contrast and target-size measurement on every interactive pair | Every focusable element shows a visible focus indicator; every foreground/background pair meets AA; every target is at least 40px; every flow completes by keyboard alone | Pass: all four hold on every screen, including the clocking confirmation and the no-connection message. Fail: any single element below any of the four | CLS-002, CLS-003, CLS-004, CLS-007 — rendered UI | CI, corroborated by a human pass |
+| TC-042 | **NFR-009.** A label in another language, or an actor addressed by a name other than the two declared | Portal rendered | Every screen label and actor address | All labels are English; the two actors are addressed as Employee and HR Administrator | Pass: no other language, no third actor name. Fail: any non-English string or other actor label | Rendered UI — every boundary class | CI |
+| TC-043 | **R006 / NFR-001.** The page load exceeding 3 s as the employee experiences it — a server-response measure is not the measure | A deployed build on the corporate network; current Chrome and Edge on the workstation | Load the clocking page including its page-level script; repeat across the three offices | Full page load from the browser's request to the page displayed and usable is under 3 s | Pass: the measured span is under 3 s including the script. Fail: 3 s or over — raised as a Change Request, never self-granted | The clocking page through the corporate browser | **Human measurement** on the corporate network (R010) |
+| TC-044 | **R006 / NFR-001.** The clocking operation exceeding 1 s from press to confirmation while the network answers | As TC-043; the network healthy | Press Clock In, then Clock Out; time from press to confirmation | Confirmation shown in under 1 s | Pass: under 1 s on both presses. Fail: 1 s or over. The AC-005 retry path does not carry this threshold | INT-001; the clocking page | **Human measurement** on the corporate network (R010) |
+| TC-045 | **A screen that must not exist.** An archive, a delete, an audit view, a permission screen, a category administration, an employee edit form or a self-service clocking correction reachable anywhere | Portal built | Enumerate every route, navigation entry and rendered control in employee and HR sessions | None of the seven exists; no route resolves to one | Pass: no such route or control in either session. Fail: any one present, even reachable only by URL — an excluded capability has no screen and none is stubbed | The route table and the rendered navigation of COMP-001 | CI |
+| TC-046 | **CON-012.** A client-side framework or router in a page other than the clocking page's one script | Portal built | Inspect the served page assets for each screen | The only client-side script is the clocking page's page-level script; no framework bundle, no client-side router | Pass: one page-level script, nothing else. Fail: a framework bundle or a router | Served assets of COMP-001 | CI |
+
+## Test Data
+**The fixture.** One seed set, reused by TC-004 to TC-011 (UC-001), TC-016 and TC-019 (UC-007) and TC-020 to TC-032 (UC-009), so a case result is comparable across the three use cases. It is seeded into `TBL-001 clocking_record`, `TBL-003 worker_category_link` and the stand-in directory; it holds no employee row anywhere, because no employee table exists (CON-006).
+
+```plantuml
+@startuml
+title Portal — test data fixture and the export row each seeded day must produce (TC-020..TC-032)
+
+rectangle "Fixture — rows seeded in clocking_record, worker_category_link and the stand-in directory" as FIX {
+  rectangle "F1 — a.gomez, Ana Gómez, Full-time\n2026-06-22  ClockIn  06:02:50Z  = 08:02:50 Madrid\n             ClockOut 15:03:05Z  = 17:03:05 Madrid" as F1
+  rectangle "F2 — a.gomez, 2026-06-23\nClockIn 06:02:50Z = 08:02:50 Madrid — no ClockOut row" as F2
+  rectangle "F3 — l.ruiz, Luis Ruiz, NO category link\n2026-06-24  ClockIn 06:10:00Z / ClockOut 14:40:00Z" as F3
+  rectangle "F4 — a.gomez, 2026-06-30\nClockIn 21:59:30Z = 23:59:30 Madrid — no ClockOut" as F4
+  rectangle "F5 — a.gomez, pressed 2026-06-30 22:00:30Z\n= 2026-07-01 00:00:30 Madrid — calendar_date 2026-07-01" as F5
+  rectangle "F6 — a.gomez, 2026-06-01 00:00:00 Madrid\n= 2026-05-31 22:00:00Z — calendar_date 2026-06-01" as F6
+  rectangle "F7 — a.gomez, 2026-06-23 correction row inserted by HR\nkind ClockOut, pressed 15:03:05Z = 17:03:05 Madrid,\nis_correction = true, supersedes_clocking_id = null" as F7
+}
+
+rectangle "Expected export rows for June 2026 — in the declared column order" as EXP {
+  rectangle "a.gomez,Ana Gómez,Full-time,2026-06-01,00:00,,,N" as R6
+  rectangle "a.gomez,Ana Gómez,Full-time,2026-06-22,08:02,17:03,9.00,N" as R1
+  rectangle "a.gomez,Ana Gómez,Full-time,2026-06-23,08:02,17:03,9.00,Y" as R2
+  rectangle "l.ruiz,Luis Ruiz,,2026-06-24,08:10,16:40,8.50,N" as R3
+  rectangle "a.gomez,Ana Gómez,Full-time,2026-06-30,23:59,,,N" as R4
+}
+
+F1 --> R1
+F2 --> R2 : row present before the correction,\nwith ClockOut and HoursWorked empty
+F7 --> R2 : Corrected = Y and the times from the\ninserted correction row
+F3 --> R3 : WorkerCategory empty
+F4 --> R4 : ClockOut and HoursWorked empty
+F6 --> R6 : 00:00 on the first day is inside the window
+F5 --> EXP : NOT in the June file — its Madrid date is 1 July
+
+note right of R1
+  HoursWorked 9.00 is computed from the recorded times
+  08:02:50 to 17:03:05 = 9 h 0 m 15 s. The minute-rounded
+  display values 08:02 and 17:03 would give 9.02 — the
+  fixture is chosen so the two answers differ (FR-009).
+end note
+note right of R2
+  ClockOut and HoursWorked are EMPTY — never 0, never 0.00.
+  The row stays so the incomplete day remains visible.
+end note
+note bottom of R3
+  WorkerCategory is EMPTY — no default is invented for the
+  worker with no link in TBL-003 (CON-005).
+end note
+note bottom of EXP
+  A day with no clocking produces no row at all. A month
+  with no clocking produces the header row and no data row.
+  EmployeeId is the sAMAccountName written as-is (CON-009).
+end note
+@enduml
+```
+
+| Fixture row | What it puts in the store | Which cases read it |
+|---|---|---|
+| F1 | a complete pair on 2026-06-22 for `a.gomez` (Full-time), recorded at second resolution | TC-012, TC-021, TC-022, TC-023, TC-027 |
+| F2 | a ClockIn on 2026-06-23 with no ClockOut — an incomplete day | TC-011, TC-024 |
+| F3 | a complete pair on 2026-06-24 for `l.ruiz`, who has no row in `TBL-003` | TC-016, TC-025 |
+| F4 | a ClockIn at 23:59:30 Madrid on 2026-06-30 with no ClockOut | TC-023, TC-024, TC-028 |
+| F5 | a press whose Madrid date is 1 July but whose UTC date is 30 June | TC-008, TC-028 |
+| F6 | a press at 00:00:00 Madrid on 1 June — the first second of the window | TC-028 |
+| F7 | HR's inserted ClockOut on 2026-06-23, `is_correction = true`, no predecessor | TC-026, TC-031, TC-036, TC-040 |
+
+**Stand-in directory data.** Entries across the three offices and several departments, of which two are load-bearing: **entry A** — `a.ramirez`, job title `Finance Analyst`, department `Finance`, office `Santiago`, email `a.ramirez@cubacorp.cu`, extension `2310`, category `Contractor`; **entry B** — department `Finance`, with `jobTitle` and `extension` **absent**, and no row in `TBL-003`. A third entry, `m.torres`, has a populated job title and extension but no category link. The directory stands in for AD and is never written by the portal (CON-006, CON-017).
+
+**Environment prerequisites, common to every CI case.**
+
+| Prerequisite | What it must be | Constraint |
+|---|---|---|
+| Hosted CI of the SCM provider | the project build; holds no production data or credential and never deploys | CON-015 |
+| PostgreSQL 18 instance, ephemeral | major 18, `deploy/sql/0001_baseline.sql` applied inside the run so the constraints fire | CON-013, R008 |
+| Stand-in OIDC issuer | the team-controlled issuer the placeholder client id and secret point at; two claim sets — with and without the HR group | CON-017 |
+| Stand-in directory | a directory the gateway binds to over TCP, carrying the entries above | CON-017, R001 |
+| Configuration | issuer, client id, client secret, LDAP host, bind account, base DN read from configuration, never from code | CON-017 |
+
+**No case in this catalog runs against the real Keycloak or Active Directory.** That validation is Infrastructure's with HR.
+
+**Test data rules the cases depend on.** No fixture value is an invented default: an absent category is an absent link row, an absent extension is absent in the directory, a missing clock-out has no row. The fixture is the only source of `HoursWorked` expectations, so a change to it changes TC-022 first.
+
+## Traceability
+
+| Element | Traces From | Link Type | Traces To |
+|---|---|---|---|
+| TC-001 | UC-001, FR-001, AC-005, CON-001, NFR-001, R008 | Tests | — |
+| TC-002 | UC-001, AC-005, CON-001, R008 | Tests | — |
+| TC-003 | UC-001, AC-005 | Tests | — |
+| TC-004 | UC-001, FR-001, CON-001, NFR-001, INT-001 | Tests | — |
+| TC-005 | UC-001, CON-001 | Tests | — |
+| TC-006 | UC-001, CON-001 | Tests | — |
+| TC-007 | UC-001, CON-001 | Tests | — |
+| TC-008 | UC-001, CON-008 | Tests | — |
+| TC-009 | UC-001, FR-001 | Tests | — |
+| TC-010 | UC-001, NFR-003 | Tests | — |
+| TC-011 | UC-001, CON-001, CON-002 | Tests | — |
+| TC-012 | UC-007, FR-007 | Tests | — |
+| TC-013 | UC-007, FR-007 | Tests | — |
+| TC-014 | UC-007, CON-006, CON-017, R001 | Tests | — |
+| TC-015 | UC-007, R001, CON-006 | Tests | — |
+| TC-016 | UC-007, CON-005 | Tests | — |
+| TC-017 | UC-007, FR-007, CON-005 | Tests | — |
+| TC-018 | UC-007, FR-007 | Tests | — |
+| TC-019 | UC-007, CON-006, AC-005 | Tests | — |
+| TC-020 | UC-009, FR-009 | Tests | — |
+| TC-021 | UC-009, FR-009, CON-008 | Tests | — |
+| TC-022 | UC-009, FR-009 | Tests | — |
+| TC-023 | UC-009, FR-009 | Tests | — |
+| TC-024 | UC-009, FR-009, CON-001 | Tests | — |
+| TC-025 | UC-009, CON-005 | Tests | — |
+| TC-026 | UC-009, FR-009, CON-002 | Tests | — |
+| TC-027 | UC-009, FR-009 | Tests | — |
+| TC-028 | UC-009, FR-009, CON-008 | Tests | — |
+| TC-029 | UC-009, FR-009 | Tests | — |
+| TC-030 | UC-009, CON-009 | Tests | — |
+| TC-031 | UC-009, FR-009, CON-002 | Tests | — |
+| TC-032 | UC-009, CON-006, AC-005 | Tests | — |
+| TC-033 | UC-001, CON-001, TBL-001 | Tests | — |
+| TC-034 | CON-002, TBL-001 | Tests | — |
+| TC-035 | CON-003, TBL-002 | Tests | — |
+| TC-036 | CON-002, TBL-001 | Tests | — |
+| TC-037 | CON-002, NFR-003 | Tests | — |
+| TC-038 | NFR-005, INT-007 | Tests | — |
+| TC-039 | NFR-005, CON-005 | Tests | — |
+| TC-040 | NFR-003, R013, TBL-004 | Tests | — |
+| TC-041 | NFR-008 | Tests | — |
+| TC-042 | NFR-009 | Tests | — |
+| TC-043 | NFR-001, R006 | Tests | — |
+| TC-044 | NFR-001, R006 | Tests | — |
+| TC-045 | CON-004, CON-005, CON-002, NFR-003 | Tests | — |
+| TC-046 | CON-012 | Tests | — |
