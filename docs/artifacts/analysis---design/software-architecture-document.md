@@ -654,6 +654,28 @@ end note
 - COMP-011 is the only component that speaks SQL. The audit append of COMP-009 and the change it records — including the HR correction of COMP-003 — share one transaction through it; a clocking press through COMP-002 is one insert with no audit write on its path (SS-03).
 - COMP-012 is the only publication boundary: every request enters through it and nothing outside the internal network can reach it (NFR-007).
 
+### Design guidelines
+
+Rules the Designer and the Implementer hold to when they refine this baseline. Each follows from a decision already stated above; none adds a mechanism.
+
+| Guideline | Rule | From |
+|---|---|---|
+| Interface only across a boundary | A component calls another component through the interface of the Logical view, never through its concrete types. A class the Designer places inside a component is not referenced from outside it | ADR-002, Dependency rules |
+| Identity and level resolved once | The caller's identity and HR/employee level are read from the session at the request boundary by COMP-008; no other component resolves identity, and no component reads the worker category to decide access | NFR-005, ADR-006 |
+| Authorisation is server-side | Hiding a control is presentation only; the operation is refused by the server for a non-HR caller | SS-02 |
+| No employee table, ever | Never add a local store, cache or projection of the six AD fields. A read of employee data goes to COMP-010 | CON-006, CON-007 |
+| Employee fields are read-only | No write path to Active Directory exists; the worker category is written to the portal's own two-column link and nowhere else | CON-006, CON-005 |
+| Invariants are store constraints | A rule that must hold for every write path is a constraint of the database, not a check in one handler: the featured flag, the idempotency key, the supersession, one effective clocking per kind per day | ADR-004, CON-001, CON-003 |
+| Never update or delete a clocking row or an audit row | Both families are append-only; a correction is a new row superseding the effective one; unpublishing flips a flag | CON-002, CON-004 |
+| An audited change and its audit row share one transaction | The three audited write paths — news, worker category, HR correction — call COMP-009 inside the same transaction that writes the change. The ordinary clocking press does not call COMP-009 at all | SS-03, ADR-007 |
+| The calendar date is resolved once, in Europe/Madrid | Resolve it at accept time and store it; never derive the day from a timestamp at query time. Timestamps are stored in UTC and displayed in Europe/Madrid | CON-008, SS-04 |
+| Closed lists are enums, not tables | The worker categories and the news categories are constants in the domain plus a store check constraint. No administration surface, no lookup table a user could extend | CON-005, CON-021 |
+| Empty is empty | An absent value — no category, empty extension, missing clock-out — is rendered or exported empty; never a zero, never a default, never an invented value | CON-005, R001, FR-009 |
+| No client-side framework, no client-side router | Pages are server-rendered; the only client-side script is the clocking page's retry script, using plain browser APIs | CON-012, AC-005 |
+| Configuration holds the placeholders | OIDC and LDAP settings come from configuration, never from code; the team's tests point them at the stand-ins | CON-017 |
+| No scheduler, no background worker, no queue | Nothing runs between requests; the export is HR-initiated, the clocking retry lives in the browser | Process View |
+| Do not add a technology | The stack is the Technology baseline above and the three libraries named there. A new dependency is a Change Request, not an implementation detail | Pinned baseline, R009 |
+
 ## Process View
 ```plantuml
 @startuml
