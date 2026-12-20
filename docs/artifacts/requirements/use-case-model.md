@@ -234,7 +234,7 @@ stop
 legend right
   FR-001 clock in/out with own current-month history
   AC-005 one action, one queue, one entity
-  CON-001 at most one pair per day, a pair never crosses midnight
+  CON-001 at most one pair per day; a pair never crosses midnight
   CON-002 only HR corrects or inserts
   NFR-001 clocking operation under 1 second
 endlegend
@@ -771,8 +771,8 @@ endif
 stop
 
 legend right
-  FR-003 publish a news item, publication is audited (who, when)
-  CON-003 at most one item featured, featuring is manual only
+  FR-003 publish a news item; publication is audited (who, when)
+  CON-003 at most one item featured; featuring is manual only
   CON-021 news category closed list of four values
   SS-03 audit record, read from the database — no in-portal audit view
 endlegend
@@ -854,8 +854,8 @@ end note
 stop
 
 legend right
-  FR-004 edit a published item, the edit is audited like the publication
-  CON-003 at most one featured item, manual only
+  FR-004 edit a published item; the edit is audited like the publication
+  CON-003 at most one featured item; manual only
   CON-004 unpublish hides, never deletes
   NFR-003 audit content: author and timestamp
 endlegend
@@ -1067,7 +1067,7 @@ stop
 
 legend right
   FR-008 HR assigns or clears a worker's category from the directory screen
-  CON-005 closed list of four, at most one category, may be empty, no default
+  CON-005 closed list of four; at most one category; may be empty; no default
   CON-007 stored as a two-column link AD user id to category
   NFR-003 who changed a worker's category, when
 endlegend
@@ -1144,7 +1144,7 @@ endif
 stop
 
 legend right
-  FR-010 HR views all employees' clockings, the view changes nothing
+  FR-010 HR views all employees' clockings; the view changes nothing
   CON-001 at most one clocking pair per employee per calendar day
   CON-008 clockings stored in UTC, displayed in Europe/Madrid
   NFR-002 viewed during extended working hours, Mon-Fri 07:00-19:00
@@ -1233,8 +1233,8 @@ stop
 
 legend right
   FR-011 HR corrects or inserts a clocking
-  CON-002 HR only, original never overwritten or deleted, audited with reason
-  CON-001 one pair per employee per calendar day, no pair crosses midnight
+  CON-002 HR only; original never overwritten or deleted; audited with reason
+  CON-001 one pair per employee per calendar day; no pair crosses midnight
   SS-07 Corrected = Y when HR corrected or inserted any clocking of that day
 endlegend
 @enduml
