@@ -7,15 +7,17 @@
 
 **SS-02 AD-group authorization — NFR-005.** Two authorization levels, both from Active Directory group membership: members of the HR AD group may publish, edit, unpublish and feature news, manage worker categories, view all clockings, correct or insert clockings, and export the CSV; everybody else is an employee with read access to news and the directory plus their own clockings. That is the whole model: no role matrix, no permission screen, no per-category rule, and the worker category never drives access control. Authorization is enforced server-side on every request, not by hiding navigation.
 
-**SS-03 Mandatory audit traceability — NFR-003.** Written for compliance and read directly from the database by whoever needs it; there is no in-portal audit view and building one is out of scope. No external compliance regime applies and no retention period is mandated. Audited events and their required content:
+**SS-03 Mandatory audit traceability — NFR-003.** Written for compliance and read directly from the database by whoever needs it; there is no in-portal audit view and building one is out of scope. No external compliance regime applies and no retention period is mandated. Audited events, the content each record carries, and the subject it must name:
 
-| Audited event | Recorded content |
-|---|---|
-| Publish a news item (UC-003) | author, timestamp |
-| Edit a published news item (UC-004) | author, timestamp |
-| Unpublish a news item (UC-005) | author, timestamp |
-| Change a worker category (UC-008) | author, timestamp |
-| Correct or insert a clocking (UC-011) | who, when, previous value, free-text reason — the only case that also carries a previous value and a reason |
+| Audited event | Recorded content | Subject the record must name |
+|---|---|---|
+| Publish a news item (UC-003) | author, timestamp | the news item |
+| Edit a published news item (UC-004) | author, timestamp | the news item |
+| Unpublish a news item (UC-005) | author, timestamp | the news item |
+| Change a worker category (UC-008) | author, timestamp | the worker |
+| Correct or insert a clocking (UC-011) | who, when, previous value, free-text reason — the only case that also carries a previous value and a reason | the worker and the calendar date |
+
+The subject column is what makes each row attributable to the thing it attests: NFR-003 requires that a reader of the database can tell which news item was published, edited or unpublished, whose worker category changed, and whose day was corrected — an audit row that names only who and when cannot answer that, and the event plus the actor do not identify the item, the worker or the day. The subject is part of the record, not a join the reader performs.
 
 Those four news and category events and the HR correction or insertion are the only audited events. The employee's own clock-in or clock-out press is not one: the stored clocking row already carries who (the AD sAMAccountName from the authenticated session) and when (the client timestamp, stored in UTC) — no audit record is written on that path. Employee fields are read-only from AD, so there is nothing to audit there. The audit record is append-only and is never removed by an unpublish: unpublishing hides, it never deletes (CON-004).
 
@@ -71,7 +73,7 @@ package "Use cases (Use-Case Model)" as UCS {
 package "Supplementary Specification — cross-cutting mechanisms, NOT use cases" as SS {
   rectangle "SS-01 Corporate SSO\nNFR-004 - OIDC via Keycloak\nfederating AD" as SS01
   rectangle "SS-02 AD-group authorization\nNFR-005 - HR / employee only" as SS02
-  rectangle "SS-03 Audit recording\nNFR-003 - who, when\nplus previous value, reason" as SS03
+  rectangle "SS-03 Audit recording\nNFR-003 - who, when, subject\nplus previous value, reason" as SS03
   rectangle "SS-04 Clocking day rule\nCON-001 - one pair per day" as SS04
   rectangle "SS-05 Closed value lists\nCON-005 worker - CON-021 news" as SS05
   rectangle "SS-06 Featured-at-most-one\nCON-003" as SS06
