@@ -850,6 +850,22 @@ No test has been executed, in this iteration or in Inception at all, and none wa
 
 **What this iteration established about testability.** Nothing new: the Testability assessment of the Test Evaluation Summary stands. What changed is its observation surface — Document Control and the Test Summary build rows read from the SCM, and the Test Scope enumeration restated as the twelve components COMP-001..COMP-012 the Software Architecture Document declares. The build observation it records is superseded by the run the SCM reports now — R011, not a test result.
 
+### Elaboration iteration 1 — test results
+
+No Test Case reached Executed. Forty-six were designed and attempted; every one is Blocked, so there is no Pass and no Fail to record and no regression set — this is the first execution the catalog has had. The Test Evaluation Summary's mission verdict for this iteration is MISSION NOT YET MET, on the same evidence.
+
+| Signal | Observation | What it says about the iteration |
+|---|---|---|
+| Build of `.github/workflows/ci.yml` at the head of `main` — `scm_get_build_status` | run 50531663753, commit 47818c55, success, completed 2026-12-19 19:47:26Z | The pipeline compiles the solution and passes its unit tests. The head build of record is run 50516901981 at commit 0c1a5bab; the condition that a run must describe the then-head is the Risk List's R011 row. A green run is not a test result for any Test Case |
+| The three mechanism branches | `feature/E1-R006` (run 50611871635), `feature/E1-R008` (run 50611874414), `feature/E1-R001` (run 50611875992) — each success | Each branch builds; none is merged and none carries a mechanism that was exercised |
+| Test Case § Architecture Test Execution Findings | 46 of 46 Blocked | No mechanism under test was exercised: the gateway never bound, the migration never applied, the script never run, the export never built |
+| SCM issue tracker | five issues — #4, #5, #6, #7, #8 — all approved as Change Requests | The defect ledger is no longer empty; all five block EC-31 |
+| Test Evaluation Summary — Test Summary | every declared item at *planned*; the Build of record row reads `run 50516901981, commit 0c1a5bab, success` | The evidence state of the iteration's mission is unchanged from planned |
+
+**What the iteration established about testability.** Nothing new; the Inception Testability basis stands. What it established is the cost side of the gap: the CON-017 stand-ins the plan relied on were not enough — a stand-in that impersonates the adapter exercises nothing (Implementation Model#F3), a migration read as text fires no constraint (Implementation Model#F2), and a pipeline that provisions neither PostgreSQL 18 nor a directory cannot execute either mechanism (Issue #8). That is the substance of the five change requests the next iteration carries.
+
+**Bound to later iterations, not verified here.** AC-001, AC-002 and AC-003 stay bound to Construction C-1 and C-2 and verified in Transition T-1; AC-004 to Transition T-1; AC-005's mechanism is specified and designed, was not exercised at E-1, and its execution carries into Elaboration E-2.
+
 ## External Changes
 **No change request was raised this iteration.** No Change Request artifact exists in the project; the Change Control Manager's work item records its absence rather than an omission. Every open change request is therefore zero, and there is no N+1 adjustment to schedule from one.
 
