@@ -35,13 +35,17 @@ Every risk is scored on the risk-magnitude scale of the IARI baseline — probab
 
 **Risks retired by an artifact, a test result or an observation.** One: **R013**, retired at the Elaboration E-2 close on the Design Model's Design Packages and Classes section — CLS-025 AuditRecord and the AuditEntry command carry `SubjectNewsItemId`, `SubjectAdUserId` and `SubjectCalendarDate`, and INT-008 requires the subject of the event per `ck_audit_subject`. The cause named in the risk — a class and a contract with no subject attribute — is gone from that section.
 
-- **The three architectural mechanisms are still not executed.** All 46 Test Cases are Blocked: the migration has been applied and its constraints fire on a fresh PostgreSQL 18 (Issue #4 closed `cr:complete`), but no assertion yet fires the supersession index, the featured trigger or the clocking guard (Issues #17 and #19), no directory bind crosses the wire (Issue #7) and the page script is still asserted on its source text (Issue #5). R001, R006 and R008 stay open on the evidence rather than on the assumption.
-- **The three mechanism branches are not merged.** R014 materialised: Issue #15 records PRs #10, #12 and #13 refused with merge conflicts on the shared composition root `src/Portal.Web/Program.cs`, and names the three subsystems it holds — UC-001, UC-007 and UC-009. Its avoid stage is the rebase Issue #15 orders with the Implementer as executor, followed by the Integrator's Architecture Build.
-- **The head of `main` carries the web scaffold only.** Run 50531663753 at commit 47818c55 is success and describes no architectural mechanism; the avoid stage of R011 — the Integrator's Architecture Build — did not execute, because there is nothing merged for it to build.
-- **The audit subject columns reached the class.** The Design Model now carries the three subject attributes on CLS-025 and the AuditEntry command and INT-008 requires them per event; `AuditTrailWriter.ValidateSubject` holds the same rule in code and TBL-004's `ck_audit_subject` in the store. TC-040, the case that proves the implementation honours it, is Blocked — a failure there is a defect in the tracker, not a reopening of this risk.
-- **The sanction was withheld at Gate B and the gate is not yet passed.** The stakeholder confirmed what the LCA milestone reviews and refused to sanction advancing past it (Review Record, Management Reviewer lens, Gate B). R012 stands open; Gate B is re-asked once, after the milestone review that reads this assessment.
+**The three architectural mechanisms are not proven.** The evidence state each carries is the owner register's record, cited and never restated: the **Test Evaluation Summary, Test Summary section** holds the executed evidence state of this mission, and the **Test Case artifact** holds the per-case verdict and the condition that decides it. This register states only its own fact: R001 (the empty AD attribute over the wire), R006 (the page script exercised) and R008 (the duplicate clocking POST rejected in the store) have no executed result behind them, and the change requests that hold that evidence — Issues #5, #7, #17 and #19 — are open. R001, R006 and R008 stay open on that evidence rather than on the assumption.
 
-**What the iteration proved about spend and about the gate.** Elaboration E-2's measured spend and elapsed time are the Iteration Assessment's own record; no Elaboration phase actual exists, because the phase has not closed, and this register quotes neither. R007 stays High: the phase has run its second planned iteration and its milestone is still not passed. No re-scoring here retires a risk, cuts declared scope or defers it.
+**The three mechanism branches are not merged.** R014 materialised: Issue #15 records PRs #10, #12 and #13 held on the shared composition root `src/Portal.Web/Program.cs`, and names the three subsystems it holds — UC-001, UC-007 and UC-009. Its avoid stage is the rebase Issue #15 orders with the Implementer as executor, followed by the Integrator's Architecture Build. The three approved vehicles are the merge candidates the Code Reviewer's record names; the stale E-1 handoff PRs are comment-superseded.
+
+**The head of `main` carries no architectural mechanism.** The build observation that decides this is the R011 row's — run 50634013952 at commit 4734ab45 on `main`, success, completed 2026-12-20 13:56:33Z, against the declared build of record run 50516901981 at 0c1a5bab. R011's avoid stage — the Integrator's Architecture Build — has not executed, because the mechanisms are still unmerged behind Issue #15.
+
+**The audit subject columns reached the class.** The Design Model now carries the three subject attributes on CLS-025 and the AuditEntry command and INT-008 requires them per event; `AuditTrailWriter.ValidateSubject` holds the same rule in code and TBL-004's `ck_audit_subject` in the store. TC-040, the case that proves the implementation honours it, is Blocked — a defect in the tracker, not a reopening of this risk.
+
+**The LCA milestone is not passed and the phase takes a third iteration.** The stakeholder's sanction was withheld at Gate B at the E-1 close; the LCA milestone review at the E-2 close returned Not Accepted on EC-30, EC-41 and EC-42, held by Issue #15. R012 stands open, and the remedy the policy names is another iteration of the phase. No re-scoring here retires a risk, cuts declared scope or defers it.
+
+**What the iteration proved about spend and about the gate.** Elaboration E-2's measured spend and elapsed time are the Iteration Assessment's own record; no Elaboration phase actual exists, because the phase has not closed, and this register quotes neither. R007 stays High: the phase enters a third iteration its roadmap did not plan and its milestone is still not passed.
 
 **Suspect trace cleared.** None is open at this re-read.
 
@@ -117,7 +121,7 @@ end note
 
 ```plantuml
 @startuml
-title Portal — Risk List re-read at the Elaboration E-2 close: what stands against each risk
+title Portal — Risk List re-read at the Elaboration iteration 3 planning: what stands against each risk
 
 skinparam classAttributeIconSize 0
 
@@ -125,44 +129,47 @@ class "R013 — the audit row cannot name its subject" as R13 {
   scoring : P3 x I3 = 9, Significant, avoid — landed
   evidence : Design Model, Design Packages and Classes — CLS-025 AuditRecord
   and the AuditEntry command carry SubjectNewsItemId, SubjectAdUserId and
-  SubjectCalendarDate, INT-008 requires them per event per ck_audit_subject
+  SubjectCalendarDate, INT-008 requires them per ck_audit_subject
   verdict : RETIRED on that section
 }
 
 class "R014 — the three branches merge for the first time" as R14 {
   scoring : P4 x I4 = 16, High, avoid
-  evidence : MATERIALISED — Issue #15: PRs #10, #12 and #13 refused with
-  merge conflicts on src/Portal.Web/Program.cs
-  verdict : OPEN — avoid stage is the Implementer rebase Issue #15 orders
-  and the Integrator Architecture Build
+  evidence : MATERIALISED — Issue #15 holds PRs #10, #12 and #13 on the
+  shared composition root src/Portal.Web/Program.cs
+  verdict : OPEN — avoid stage is the Implementer rebase Issue #15 orders,
+  then the Integrator Architecture Build behind it
 }
 
 class "R011 — green state describes an earlier commit" as R11 {
   scoring : P2 x I3 = 6, Moderate, avoid
-  evidence : run 50531663753 at 47818c55 on main, success, carries the
-  web scaffold only, the three mechanisms sitting on unmerged branches
-  verdict : OPEN — avoid stage is the Integrator Architecture Build
+  evidence : the observation is this row's own — latest main run at the
+  then-head against the declared build of record
+  verdict : OPEN — avoid stage is the Integrator Architecture Build at the
+  then-head after the merge
 }
 
 class "R001, R006, R008 — the three mechanisms" as R1 {
   scoring : Significant and Moderate, accepted
-  evidence : 46 of 46 Test Cases Blocked, no constraint fired,
-  no gateway bound, no page script executed
+  evidence : the Test Evaluation Summary Test Summary holds the executed
+  evidence state; the Test Case artifact holds the per-case verdicts —
+  no executed verdict on the wire, script and export paths;
+  Issues #5, #7, #17 and #19 open
   verdict : OPEN — the cause is not removed
 }
 
 class "R007 — spend rises without the milestone passing" as R7 {
   scoring : P4 x I4 = 16, High, accepted under the pre-grant of STK-001
-  evidence : the Iteration Assessment records the Elaboration E-2 spend and
-  states the phase has not closed, the milestone still not passed
+  evidence : the phase enters a third iteration its roadmap did not plan
+  and its milestone is still not passed
   verdict : OPEN
 }
 
 class "R012 — the stakeholder withholds the sanction" as R12 {
   scoring : P4 x I4 = 16, High, accepted under the pre-grant of STK-001
-  evidence : materialised at the E-1 close, Gate B is re-asked once at
-  this close after the milestone review
-  verdict : OPEN — the gate lies ahead a second time
+  evidence : Gate B asked once at the E-1 close and refused; the LCA review
+  at the E-2 close returned Not Accepted on EC-30, EC-41 and EC-42
+  verdict : OPEN — the gate lies ahead a further ask
 }
 
 class "R003, R004, R010 — the human gates and validations" as R3 {
