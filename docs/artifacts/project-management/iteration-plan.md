@@ -414,7 +414,7 @@ endlegend
 ```
 
 ## Resources
-The agent role profile of the project: which role works in the iterations of which phase, and which role does not work at all. The IARI DEVELOPMENT PROCESS is the plan the engine runs, tailored by this project's Development Case.
+The agent role profile of the project: which role works in the iterations of which phase, and which role does not work at all. The IARI DEVELOPMENT PROCESS is the plan the engine runs, tailored by this project's Development Case. The profile below is the same roster that carried Inception — Elaboration activates the Analysis & Design, Requirements-detail, Implementation and Test roles the process runs there; it adds none beyond them.
 
 | Role | I-1, I-2, I-3 Inception | E-1, E-2 Elaboration | C-1 to C-3 Construction | T-1 Transition |
 |---|---|---|---|---|
@@ -442,11 +442,11 @@ The agent role profile of the project: which role works in the iterations of whi
 | Project Manager | at work — Project Management, High | at work — Project Management, Medium | at work — Project Management, High | at work — Project Management, Medium |
 | Reviewer, Business Reviewer, Management Reviewer, Review Coordinator | milestone review — LCO | milestone review — LCA | milestone review — IOC | milestone review — PR |
 
-**No role is added to recover the withheld sanction.** Inception I-3 runs the same role profile as I-1 and I-2 — the roles the process runs in an Inception iteration, corrected where a finding names them. Twenty roles executing at once multiply spend and coordination overhead without shortening the stretch that holds the iteration open.
+**No role is added to shorten a phase.** Elaboration runs the roster the process names for it; the twenty-odd roles of the phase execute in sequence and no role is added in parallel to compress a stretch the phase holds open. Parallelism buys clock and pays in spend and coordination overhead; where a phase does not close, the remedy is another iteration.
 
-**Human gates — the only human-facing stretches.** The four milestone confirmation gates (A to D above) are the only places a human is awaited. Each is asked once, by the Management Reviewer, and is quoted in days of queue time — never as agent work, never added to it, and never forecast. Each is bounded by R004. The LCO gate has been asked twice and the sanction was withheld both times; the question is asked again at the end of I-3, once.
+**Human gates — the only human-facing stretches.** Gate B (LCA confirmation) is the one gate Elaboration asks; it is asked once, by the Management Reviewer, after a satisfactory milestone review. It is quoted in days of queue time — never as agent work, never added to it, and never forecast. It is bounded by R004 at a ceiling of 14 days, after which the process suspends and nothing is auto-filled. Gate A was asked three times and granted at the third: the measured stakeholder queue time for the Inception phase is 60 min (Iteration Assessment).
 
-**Parallelism.** The plan adds no agent role to recover a slipped iteration. Where a phase does not close, the remedy is another iteration.
+**Where the register's avoid stages sit in this iteration.** Two risks are avoided by a stage, both in Elaboration E-1: R011's avoid stage is the Integrator's Architecture Build (work item 14), which establishes a successful run of the project build at the then-head of `main`; R013's avoid stage is the Designer's Design Model stage (work item 6), which adds the audit row's subject columns. Every other risk is accepted and carries a mitigation and a contingency in the Risk List.
 
 ```plantuml
 @startuml
@@ -454,7 +454,7 @@ title Portal — agent role profile across the phase roadmap
 
 start
 
-:Inception — I-1, I-2 and I-3;
+:Inception — I-1, I-2 and I-3 — closed;
 note right
   at work: Process Engineer, System Analyst, Project Manager,
   Software Architect, Integrator, Test Manager, Deployment Manager,
@@ -463,7 +463,7 @@ note right
   Management Reviewer, Review Coordinator
 end note
 
-:Elaboration — E-1 and E-2;
+:Elaboration — E-1 and E-2 — in progress;
 note right
   joined by: Requirements Specifier, User Interface Designer,
   Designer, Database Designer, Implementer, Code Reviewer,
