@@ -919,6 +919,7 @@ package "src/" {
     component "Pages/Directory" as P_DIR
     component "Pages/HrClocking" as P_HR
     component "wwwroot/js/clocking-retry.js\npage-level script (AC-005)" as P_JS
+    component "Composition\ncomposition root: binds an interface\nof the Logical view to its implementation" as P_COMP
   }
   package "Portal.Api\n.NET 10 REST API — CON-011" {
     component "Clocking\nCOMP-002" as A_CLK
@@ -961,13 +962,16 @@ P_DIR --> A_CAT
 P_HR --> A_HR
 P_HR --> A_EXP
 P_JS ..> P_CLK : embedded on the page
+P_COMP ..> A_CLK : binds INT-001 to its implementation
+P_COMP ..> INF_DB : binds the store record family
 A_CLK --> DOM
 A_NEWS --> DOM
 A_DIR --> DOM
 A_CAT --> DOM
 A_HR --> DOM
 A_EXP --> DOM
-DOM --> INF_DB
+A_CLK ..> INF_DB : IClockingRepository — the clocking record family of INT-010
+INF_DB --> DOM : references the domain types only
 A_CLK --> A_AUTH
 A_NEWS --> A_AUTH
 A_DIR --> A_AUTH
@@ -982,7 +986,7 @@ A_CAT --> INF_AUD
 A_HR --> INF_AUD
 INF_AUD --> INF_DB
 INF_HOST ..> INF_OIDC : hosts the one process
-SQL_BASE ..> INF_DB : creates TBL-001..TBL-004,\ntheir constraints and GRANTs
+SQL_BASE ..> INF_DB : creates TBL-001..TBL-004, their constraints and GRANTs
 T_INT ..> INF_DB
 T_INT ..> SQL_BASE : applies the migration
 T_INT ..> INF_LDAP
@@ -1012,21 +1016,36 @@ note bottom of T_INT
   real Keycloak or AD (CON-017). CI builds and tests only; it never
   deploys and holds no production credential (CON-015).
 end note
+note bottom of P_COMP
+  The composition root is the only place where an interface of the
+  Logical view is bound to its implementation. A page of COMP-001
+  holds no concrete repository, adapter or authorizer type.
+end note
 @enduml
 ```
 
-The static organisation mirrors the Logical view: one web area, one API area, one domain area, one infrastructure area, a schema-migration area, and a test area that exercises every adapter against the CON-017 stand-ins. There is no sync area and no reconciliation module — nothing to synchronise, nothing to reconcile (CON-007). `AuditWriter` is an infrastructure dependency of the news, category and HR-clocking areas only (SS-03): the ordinary clocking press reaches persistence through the domain rules without passing through it. The Integrator's build environment owns the concrete project file layout; this is its baseline shape.
+The static organisation mirrors the Logical view: one web area, one API area, one domain area, one infrastructure area, a schema-migration area, and a test area that exercises every adapter against the CON-017 stand-ins. There is no sync area and no reconciliation module — nothing to synchronise, nothing to reconcile (CON-007). `AuditWriter` is an infrastructure dependency of the news, category and HR-clocking areas only (SS-03): the ordinary clocking press reaches persistence through the domain rules without passing through it. `Portal.Web/Composition` is the composition root — the one place an interface of the Logical view is bound to its implementation; the project dependency direction follows it: `Portal.Domain` references no other project, `Portal.Infrastructure` references the domain, `Portal.Api` references both, and `Portal.Web` references them at the composition root. The Integrator's build environment owns the concrete project file layout; this is its baseline shape.
 
 ### Source-tree conventions
 
 | Path | What lives there | Rule |
 |---|---|---|
 | `src/Portal.Web/` | Razor Pages and `wwwroot/js/clocking-retry.js` | Server-rendered; the one page-level script is the only client-side code (CON-012) |
+| `src/Portal.Web/Composition/` | One module per application component — `ClockingModule`, `IdentityModule`, `DirectoryModule`, `ExportModule` | The composition root. A module exposes `Add<Component>Module(IServiceCollection, IConfiguration)`; `Program.cs` calls the module extensions and does nothing else |
 | `src/Portal.Api/` | One area per application component: `Clocking`, `HRClocking`, `Export`, `News`, `Directory`, `Category`, `Identity` | An area exposes its component's interface and nothing else |
-| `src/Portal.Domain/` | Domain rules and the two closed value lists | No persistence, no HTTP, no LDAP type |
+| `src/Portal.Domain/` | Domain rules and the two closed value lists | No persistence, no HTTP, no LDAP type; references no other project |
 | `src/Portal.Infrastructure/` | `LdapDirectoryAdapter`, `OidcAuthentication`, `NpgsqlPersistence`, `AuditWriter`, `PortalHost` | The only area holding a technology dependency; placeholders come from configuration, never from code (CON-017) |
 | `deploy/sql/` | Schema migrations — `0001_baseline.sql` today | **A schema migration is placed in `deploy/sql/`**, one numbered file per migration, applied in order; this directory sits outside the `src/` + `tests/` build tree and is the only source artefact kept there. Infrastructure applies it to the estate's PostgreSQL 18 at deployment; the constraint tests apply it to an ephemeral PostgreSQL 18 on CI (CON-015) |
 | `tests/` | Unit tests, integration tests against an ephemeral PostgreSQL 18, the CON-017 stand-ins (a directory the gateway binds to over TCP, a test OIDC issuer), the page-script harness, and the acceptance tests | A stand-in is a service the real adapter binds to, never an in-process object that replaces the adapter |
+
+### Composition root
+
+`Program.cs` is one file that every component has a claim on, so the build breaks whenever two branches write it independently. The rule that keeps it stable:
+
+- One module per application component in `src/Portal.Web/Composition/`, named `<Component>Module.cs`, exposing `Add<Component>Module(IServiceCollection, IConfiguration)`.
+- `Program.cs` calls the module extensions and nothing else. A branch that adds a component adds its module file and one call line — it does not rewrite `Program.cs`, `appsettings.json` or `Portal.Web.csproj` wholesale. Configuration sections are keyed per component (`Portal:Ldap`, `Portal:Store`, `Portal:Identity`) and merged, never replaced.
+- The module is the only place an interface of the Logical view is bound to an implementation: `INT-001` → CLS-012, the `INT-010` record family → its Npgsql repository. A page of COMP-001 holds no concrete repository, adapter or authorizer type.
+- Each record family of COMP-011 is bound once, by the module of the component that owns its write path; the ordinary clocking press binds the clocking record family and the audit write is bound with the news, category and HR-clocking modules (SS-03).
 
 ## Data View
 The Data Model optional artifact is not produced — its trigger has not fired; the record families are shown here and refined in the Design Model.
