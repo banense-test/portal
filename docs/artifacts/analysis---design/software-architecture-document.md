@@ -796,23 +796,25 @@ elseif (news write — COMP-005) then (news)
     :clear the featured flag of the currently featured item\nin the same transaction (CON-003);
   else (no)
   endif
-  :append the audit row — author, timestamp (NFR-003);
+  :append the audit row — subject = the news item id,\nauthor, timestamp (NFR-003, R013);
   :COMMIT — the store's partial unique index holds at most one featured;
 elseif (worker category change — COMP-007) then (category)
   :BEGIN;
   :write the two-column link, or remove it on a clear (CON-007);
-  :append the audit row — author, timestamp;
+  :append the audit row — subject = the AD user id whose category\nchanged, author, timestamp (NFR-003, R013);
   :COMMIT;
 else (HR correction or insertion — COMP-003)
   :BEGIN;
   :insert the correction as a new clocking row superseding the\neffective row of its kind — the original is kept (CON-002);
-  :append the audit row — who, when, previous value, reason;
+  :append the audit row — subject = the employee id and the calendar\ndate, who, when, previous value, reason (NFR-003, R013);
   :COMMIT;
 endif
 
 note right
   The audited change and its audit row commit or fail together;
   no audited path writes without its audit record.
+  Every audit row names its subject — a row with actor and time
+  alone cannot say what it audited (NFR-003, R013).
 end note
 stop
 @enduml
@@ -822,6 +824,7 @@ stop
 - **The ordinary clocking press is one insert and no audit append.** It commits alone; a repeated idempotency key returns the stored row and writes nothing (AC-005, R008).
 - **The featured invariant is resolved inside the writing transaction.** The previous featured item is cleared and the new flag set in the same transaction, and the store's partial unique index is the backstop if two writes race.
 - **A correction supersedes rather than updates.** No write path updates or deletes an existing clocking row or an audit row.
+- **Every audit record names its subject.** Each of the three audited write paths appends a row carrying the news item id, the AD user id, or the employee id and calendar date it concerns — without it the row cannot be attributed to what it audited (NFR-003, R013).
 
 ## Deployment View
 The Deployment Model optional artifact is not produced — its trigger has not fired; the deployment topology is this section.
