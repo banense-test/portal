@@ -284,20 +284,87 @@ T11 ..> E1
 **Not declared, and no threshold set here.** No throughput figure, no concurrent-user profile, no percentile and no resource-usage ceiling; no CSV export duration or file size; no availability percentage for any period and no recovery-time or recovery-point objective. A figure any of these needs later enters as `[RECOMMENDATION — requires CR]`.
 
 ## Test Summary
-**No test has been executed.** Nothing in the declared scope is implemented in Inception: the Implementation discipline runs in this phase for the build state at the head of `main` only, and the Iteration Plan states that no acceptance criterion is verified by test here. This section therefore records what is observed, and claims no pass or fail.
+**No Test Case has been executed.** No Test Case artifact exists at this point of Elaboration iteration 1 — the Test Designer's stage follows this one, and the Tester's Architecture Test Execution follows that. This section records what is observed at this iteration and claims no pass and no fail.
 
-Observation read from the SCM at this iteration (2026-12-19), not carried from an earlier iteration:
+Observation read from the SCM at this iteration (2026-12-20), not carried from an earlier iteration:
 
 | Signal | Observation | What it says about quality |
 |---|---|---|
-| Build of the project `.github/workflows/ci.yml`, declared build of record by the Integrator: run 50516901981, commit 0c1a5babc04e41802b38102c26e2170f5f071f13, branch `main` | success | The build environment stands up and produces the project's executable build. It says nothing about behaviour — no use case is exercised by it yet |
-| Latest `main`-branch run of the same workflow: run 50524225789, commit ab5379b38fd1d37dea802c1c860ba0e16a0b1d18 | success, started 2026-12-19 18:33:28Z, completed 2026-12-19 18:34:53Z | The head of `main` compiles and passes its pipeline; still no use case is exercised, so the run adds no behavioural evidence. The build-state question is carried by R011 in the Risk List |
-| SCM issue tracker, all states | no issue recorded | No defect and no change request exists; the defect ledger is empty |
+| Build of the project `.github/workflows/ci.yml`, declared build of record by the Integrator | run 50516901981, commit 0c1a5bab, branch `main`, success | The build environment stands up and produces the project's executable build. It exercises no use case and no architectural mechanism |
+| Head-of-`main` build state | Cited from the Risk List's R011 row, the observation's owner — not restated here | The R011 row carries the current observation and its avoid stage is the Integrator's Architecture Build; no result of this effort is recorded against a build until that stage establishes a successful run at the then-head |
+| SCM issue tracker, all states | no issue recorded | No defect and no change request exist; the defect ledger is empty |
+| Test Case artifact | does not exist yet | No `TC-NNN` exists; the trace graph carries `Tests` edges from unit-test source files only |
 
-**Evidence state of the declared items.** Every item listed in Test Scope is at *planned* — its evidence source is assigned, none executed. AC-005 is the one criterion whose mechanism is stated (SS-08, specified in UC-001); it is still unexecuted, and binds to Elaboration E-1 for the retry and duplicate-rejection path and to Transition T-1 for the boundary measure.
+**What the trace graph shows at this iteration.** `tests/Portal.Tests/Unit/ClockingServiceTests.cs` and `ClockingPressHandlerTests.cs` carry `Tests` links to UC-001; `DirectorySearchServiceTests.cs` and `DirectoryPageTests.cs` to UC-007; `PortalAuthorizerTests.cs` to NFR-005; `ClockingPostLatencyTests.cs` to NFR-001 and R006. These are the Implementer's unit tests, not Test Cases: they carry no `TC-NNN` and no `Tests` link from a Test Case to the use case and requirement it verifies. No `Tests` link exists yet for UC-009.
 
-**What the mission does not claim.** That the portal works, that any requirement is met, or that any acceptance criterion is verified. The mission claims only the basis on which those will be judged.
+**What the findings ledger states about the mechanisms this mission is accountable for.** The Code Reviewer's findings on the Implementation Model are read here because they bear on the evidence state of the three architectural mechanisms and are not test results:
 
+| Finding | What it records about the evidence state |
+|---|---|
+| Implementation Model#F1 | COMP-005 News Service added in PR #1 with no caller and no live audit implementation; the news mechanism is not exercised |
+| Implementation Model#F2 | R008 — the migration is never applied to a PostgreSQL 18 instance and the duplicate branch is proven only against a stand-in repository that re-implements the store invariant; the firing of the idempotency key is unobserved |
+| Implementation Model#F3 | R001 — the LDAP gateway is never executed at runtime; the directory search is proven only against a stand-in that replaces the gateway in-process, so the read over the wire is unobserved |
+| Implementation Model#F4 | a parallel store contract not named in the Design Model's inventory |
+| Implementation Model#F5 | an unowned, untraced category write path with no consumer and no audit transaction |
+
+**Consequence for this Evaluation Mission.** The three mechanisms the mission is accountable for — R001, R006, R008 — have no executed evidence at this iteration. Per the Development Case's Elaboration obligation, a number in the Software Architecture Document is not a measurement until a test run produces it; and per Test Scope, a mechanism whose constraint was never fired is not proven, and a stand-in object that impersonates an adapter does not exercise it. The evidence state of every declared item in Test Scope remains *planned*.
+
+**Evidence state of the declared items.** Every item listed in Test Scope is at *planned* — its evidence source is assigned, none executed. AC-005 is the one criterion whose mechanism is specified (SS-08, specified in UC-001 and resolved in the SAD's SS-08 row); it is still unexecuted, and binds to Elaboration E-1 for the retry and duplicate-rejection path and to Transition T-1 for the boundary measure.
+
+**What the mission does not claim.** That the portal works, that any requirement is met, or that any acceptance criterion is verified. The mission claims only the basis on which those will be judged and the evidence state it has observed.
+
+```plantuml
+@startuml
+title Portal — Elaboration evidence state: the three architectural mechanisms and what decides each
+
+skinparam classAttributeIconSize 0
+
+class "R001 — empty AD attribute" as R1 {
+  mechanism : COMP-010 LDAP gateway + COMP-006 directory search
+  acceptance criterion : stand-in directory carrying empty
+  job title and extension, over the wire
+  evidence state : no Test Case exists yet, nothing executed
+}
+
+class "R006 — clocking script in Razor Pages" as R6 {
+  mechanism : COMP-001 clocking page script + COMP-002 clocking POST
+  acceptance criterion : page load under 3 s including the script,
+  operation under 1 s, measured as the employee experiences it
+  evidence state : no Test Case exists yet, nothing measured
+}
+
+class "R008 — duplicate clocking POST" as R8 {
+  mechanism : COMP-011 unique idempotency key, client timestamp
+  acceptance criterion : two POSTs with one key leave exactly
+  one clocking row in the store
+  evidence state : no Test Case exists yet, nothing executed
+}
+
+class "R013 — audit row names its subject" as R13 {
+  mechanism : COMP-009 audit row, CLS-025 subject columns
+  acceptance criterion : each audited event's row carries its subject,
+  the correction row its previous value and reason
+  evidence state : no Test Case exists yet, nothing executed
+}
+
+class "Test Case TC-NNN" as TC {
+  owner : Test Designer, next stage
+  link : Tests, to the use case it verifies
+}
+
+R1 --> TC : to be verified by
+R6 --> TC : to be verified by
+R8 --> TC : to be verified by
+R13 --> TC : to be verified by
+
+note bottom of TC
+  The AC-005 retry and duplicate-rejection path is the
+  Development Case's mandatory Test Case.
+  No result is recorded here until a Test Case is executed
+  on the hosted CI against the then-head build.
+end note
+@enduml
+```
 ## Defects and Incidents
 
 **No defect and no incident is recorded.** The SCM issue tracker holds no issue in any state.
