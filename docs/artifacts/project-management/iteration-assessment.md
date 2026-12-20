@@ -568,7 +568,7 @@ Fourteen of the sixteen planned work items had run when this assessment was writ
 
 ### Elaboration iteration 1 — adherence to the plan
 
-Twenty-two of the twenty-six planned work items had run when this assessment was written; items 24, 25 and 26 are this record, the LCA milestone review and the stakeholder gate. Of the twenty-two, thirteen ran as the plan carried them and nine showed variance: five exit conditions were not reached (variance E, F, G), one produced on a branch instead of on the head (variance F), one carried its stage into the next iteration (R011's avoid stage), and one measured far above the phase base it forecast from (variance H).
+Twenty-two of the twenty-six planned work items had run when this assessment was written; items 24, 25 and 26 are this record, the LCA milestone review and the stakeholder gate. Of the twenty-two, thirteen ran as the plan carried them and nine showed variance: five exit conditions were not reached (variance E, F, G), one produced on a branch instead of on the head (variance F), one carried its stage into the next iteration (R011's avoid stage), and one measured far above what the iteration planned it against (variance H).
 
 | Planned work item | Owner | As executed | Variance |
 |---|---|---|---|
@@ -605,10 +605,10 @@ Twenty-two of the twenty-six planned work items had run when this assessment was
 @startsalt
 {
   {+ <b>Metric goal - the decision the measurement enables</b> | <b>Metric</b> | <b>Primitive measure, Elaboration iteration 1</b>
-   What forecast base the Elaboration E-2 plan and the phase close have | Token spend of agent work | 59,110,372 tokens in one iteration - against 21,539,828 tokens for the three closed Inception iterations
+   The re-scoring basis for R007 | Token spend of agent work | 59,110,372 tokens for this iteration - a per-iteration observation, not a phase actual; the closed Inception phase actual of record stays 21,539,828 tokens and it is the only comparison base
    Whether the iteration's clock was held by agent work or by a human queue | Elapsed time, the two clocks apart | agent 1:55:33.6178182; stakeholder queue 0:00:00 - never summed; the queue figure excludes the end-of-iteration approval gate, whose queue time is not measured here
    Whether the live artifact surface grows without a milestone passing (R007) | Artifact count and surface | 13 artifacts, 773,296 characters - against 10 artifacts and 331,018 characters at the Inception close
-   Whether a stage had to be re-invoked inside the iteration | Agent invocations | 26
+   Whether a stage had to be re-invoked inside the iteration | Agent invocations | 26 - a per-iteration reading, not the closed Inception phase total of 20 agent runs
    Whether a human answered inside the iteration | User interactions | 23
   }
 }
@@ -633,7 +633,7 @@ Twenty-two of the twenty-six planned work items had run when this assessment was
 
 **What the two clocks say.** Agent time 1:55:33.6178182 across the iteration; measured stakeholder queue time 0:00:00, reported apart and never added — the figure covers the questions answered inside the iteration, and the end-of-iteration confirmation gate was asked after this assessment, its queue time not measured here. That gate is the queue R004 bounds at a ceiling of 14 days. No token cap exists and none is set (CON-016): the token figure is a measured spend, not a budget, and no declared scope was cut or deferred to fit it. No calendar date is projected from either figure.
 
-**What the surface says — and what it forces on the forecast.** Thirteen artifacts and 773,296 characters against ten artifacts and 331,018 characters at the Inception close: this iteration added three artifacts (Design Model, Test Case, Change Request), none of them out of declared scope, and more than doubled the live surface the next phase must re-read. Its token spend — 59,110,372 — is 2.7 times the 21,539,828 tokens of the three closed Inception iterations combined, and it closed none of the three exit criteria that require execution. That is R007, and it is the one number in this record that changes a decision: the E-2 plan and every later forecast are rebuilt from this measurement, R007 is re-scored to High, and the remedy for the phase is convergence on the three unmet exit criteria rather than another parallel track.
+**What the surface says — and what it forces on the forecast.** Thirteen artifacts and 773,296 characters against ten artifacts and 331,018 characters at the Inception close: this iteration added three artifacts (Design Model, Test Case, Change Request), none of them out of declared scope, and more than doubled the live surface the next iteration must re-read. Its token spend — 59,110,372 for one iteration — is the single largest measured reading this project has recorded, and it closed none of the three exit criteria that require execution. That is R007, and it is the one number in this record that changes a decision: R007 is re-scored to High, and the remedy for the phase is convergence on the three unmet exit criteria rather than another parallel track. The figure is a per-iteration observation, not a phase actual: no Elaboration phase actual exists while the phase is open, so it is recorded here and in the Risk List's R007 row and is quoted nowhere as a forecast base (this record, Reconciliation of the recorded spend and invocation figures).
 
 ### Reconciliation of the recorded spend and invocation figures
 
