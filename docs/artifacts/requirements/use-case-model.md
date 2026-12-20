@@ -1080,14 +1080,14 @@ endlegend
 **Primary actor:** HR Administrator. **Priority:** Must. **Volatility:** Medium.
 **Trigger:** HR opens the clocking overview and chooses a calendar month.
 **Precondition:** the caller is a member of the HR AD group (SS-02).
-**Postcondition:** HR has seen every employee's clockings for the chosen month, one row per employee per day that has at least one clocking; nothing in the database has been modified.
+**Postcondition:** HR has seen every employee's clockings for the chosen month, one row per employee per day that has at least one clocking, each row stating whether the day carries a correction (SS-07); nothing in the database has been modified.
 
 **Main flow**
 
 1. HR chooses the calendar month to view.
 2. The portal reads every employee's clockings for that month, calendar days evaluated in Europe/Madrid and times displayed in Europe/Madrid (CON-008).
 3. The portal groups by employee and calendar date — at most one clocking pair per employee per calendar day (CON-001).
-4. The portal shows, per employee per day, the clock-in and clock-out times and whether the day is complete.
+4. The portal shows, per employee per day, the clock-in and clock-out times, whether the day is complete, and whether HR corrected or inserted a clocking of that day (the `Corrected` state of SS-07).
 5. HR spots the incomplete day — the outcome of this view (FR-010).
 
 **Alternatives**
@@ -1096,6 +1096,7 @@ endlegend
 - **A2 — a day has no clocking at all.** No row appears for either the employee or the day — the portal records clockings, not absences (FR-009).
 - **A3 — the caller is not in the HR AD group.** The portal refuses server-side (SS-02).
 - **A4 — the month is empty.** HR sees an empty overview; the CSV export of that month produces a header row and no data rows.
+- **A5 — a day was corrected or inserted by HR.** The row states `Corrected` = Y and shows the corrected times; the audit record holds who, when, previous value and reason (UC-011, SS-03, SS-12).
 
 **Rules this use case must not break**
 
@@ -1120,7 +1121,7 @@ endif
 :Group by employee and calendar date —\none pair per employee per day (CON-001);
 
 |HR Administrator|
-:See, per employee per day, the clock-in and clock-out\ntimes and whether the day is complete;
+:See, per employee per day, the clock-in and clock-out\ntimes, whether the day is complete, and whether the day\ncarries a correction (Corrected — SS-07);
 note right
   A day with no clocking shows no row —
   the portal records clockings, not absences (FR-009)
@@ -1148,6 +1149,7 @@ legend right
   FR-010 HR views all employees' clockings; the view changes nothing
   CON-001 at most one clocking pair per employee per calendar day
   CON-008 clockings stored in UTC, displayed in Europe/Madrid
+  SS-07 the export's Corrected column — Y when HR corrected or inserted that day
   NFR-002 viewed during extended working hours, Mon-Fri 07:00-19:00
 endlegend
 @enduml
