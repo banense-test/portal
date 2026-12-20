@@ -1168,12 +1168,169 @@ title Portal — LCA milestone review: the review, its verdict and the gate (Rev
 Nothing is asked of the stakeholder by this lens; the sanction ask is the Management Reviewer's, and it stands once this block is read. This milestone's review record here is closed; what the gate answers is carried in the ledger and the project memory, not restated by this lens.
 
 ### Code Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-**Disposition: REQUEST CHANGES — all three PRs, 5 Major findings, needsRework=true.** The iteration cannot close its Implementation stretch until the Implementer reworks the mechanisms this round ordered reworked and the branches are re-handed off for a second review round.
+```plantuml
+@startuml
+title Code Reviewer lens — compliance matrix: checklist item x disposition (all queue PRs, Elaboration E-2)
 
-Per-criterion standing against the round's checklist: 11 of 16 checklist items Pass, 5 Fail — the failures cluster exactly where the risk retirement claims live (C12 R008 executed, C13 R001 executed, C16 delivered element tested in C11's stand-in shadow, C3 class inventory, C4 INT-010 transaction boundary). No Critical finding exists in this round's code review — the mechanisms that do exist are built on the pinned stack, carry the correct interface boundaries, respect the closed lists, the empty-is-empty rule, the time rules and the SS-03 no-audit-on-press rule; three CI runs are green; every PR body carries its traceability trailer; every changed file sits inside the build tree. This round's defects are about what the PRs assert versus what they execute, not about the shape of the design.
+skinparam objectAttributeDispositionIconSize 0
 
-What a re-review accepts: the Implementer pushing each branch's remediation (the findings name the exact files) and re-handing off under `ready-for-review`.
+object "PR #10 — UC-009 CSV export" as PR10
+object "COMP-004 exporter (CLS-015/016, INT-003)" as PR10_M1
+object "CLS-007 ReportModel + authorisation refusals" as PR10_M2
+object "COMP-002 month read (FindByMadridMonthAsync)" as PR10_M3
+object "COMP-010/006 reuse (AdSearchQuery.Accounts)" as PR10_M4
+object "Dual coverage (21 tests, stand-ins)" as PR10_M5
+object "Traceability: Implements UC-009" as PR10_T
 
-What a re-review does NOT accept: the News module (F1) or the category write path (F5) landing as dead code in the E-1 chain; the store mechanism (F2) resting on an unfired constraint; the gateway (F3) resting on a stand-in replacement; the parallel store contract (F4) carrying a name the design model never minted.
+object "PR #11 — R008 store idempotency" as PR11
+object "Migration + privileges (CR #4)" as PR11_M1
+object "ux_clocking_idempotency_key + ux_clocking_root fired" as PR11_M2
+object "Design Model conformance (F4/F5/F1 resolved)" as PR11_M3
+object "Dual coverage (PostgresStoreIntegrationTests)" as PR11_M4
+object "Traceability: Implements UC-001" as PR11_T
+
+object "PR #12 — R001 LDAP adapter" as PR12
+object "COMP-010 gateway, read-only, RFC4515 escaping" as PR12_M1
+object "Wire tests on StandInLdapServer (CR #7)" as PR12_M2
+object "No parallel store contract; no unowned write path" as PR12_M3
+object "Dual coverage (wire + pure-function + page)" as PR12_M4
+object "Traceability: Implements UC-007" as PR12_T
+
+object "PR #13 — R006 clocking page script" as PR13
+object "CLS-011 script: retry, client stamp, key (CR #5)" as PR13_M1
+object "CLS-012 service: idempotency, CON-001, no audit row (SS-03)" as PR13_M2
+object "CLS-023 authorisation (NFR-005, SS-02)" as PR13_M3
+object "Program.cs publication boundary (INT-011)" as PR13_M4
+object "Dual coverage (handler/authoriser/page/latency)" as PR13_M5
+object "Traceability: Implements UC-001 (R006)" as PR13_T
+
+PR10_M1 -- PR10
+PR10_M2 -- PR10
+PR10_M3 -- PR10
+PR10_M4 -- PR10
+PR10_M5 -- PR10
+PR10_T -- PR10
+PR11_M1 -- PR11
+PR11_M2 -- PR11
+PR11_M3 -- PR11
+PR11_M4 -- CR_Missing
+PR11_M5 -- PR11
+PR11_T -- PR11
+PR12_M1 -- PR12
+PR12_M2 -- PR12
+PR12_M3 -- PR12
+PR12_M4 -- PR12
+PR12_T -- PR12
+PR13_M1 -- PR13
+PR13_M2 -- PR13
+PR13_M3 -- CR_Missing
+PR13_M4 -- PR13
+PR13_M5 -- PR13
+PR13_T -- PR13
+
+object "PASS" as PASS_A
+object "PASS" as PASS_B
+object "PASS" as PASS_C
+object "PASS" as PASS_D
+object "PASS" as PASS_E
+object "PASS" as PASS_F
+object "PASS" as PASS_G
+object "PASS" as PASS_H
+object "PASS" as PASS_I
+object "PASS" as PASS_J
+object "PASS" as PASS_K
+object "PASS" as PASS_L
+object "PASS" as PASS_M
+object "PASS" as PASS_N
+object "PASS" as PASS_O
+object "PASS" as PASS_P
+object "PASS" as PASS_Q
+object "PASS" as PASS_R
+object "PASS" as PASS_S
+object "PASS" as PASS_T
+object "PASS" as PASS_U
+object "PASS" as PASS_V
+
+PR10_M1 . PASS_A
+PR10_M2 . PASS_B : Minor #F6, non-blocking
+PR10_M3 . PASS_C
+PR10_M4 . PASS_D
+PR10_M5 . PASS_E
+PR10_T . PASS_F
+PR11_M1 . PASS_G
+PR11_M2 . PASS_H
+PR11_M3 . PASS_I
+PR11_M4 . PASS_J
+PR11_M5 . PASS_JB
+PR11_T . PASS_K
+PR12_M1 . PASS_L
+PR12_M2 . PASS_M
+PR12_M3 . PASS_N
+PR12_M4 . PASS_O
+PR12_T . PASS_P
+PR13_M1 . PASS_Q
+PR13_M2 . PASS_R
+PR13_M3 . PASS_S
+PR13_M4 . PASS_T
+PR13_M5 . PASS_U
+PR13_T . PASS_V
+@enduml
+```
+
+**Defect distribution — severity x module, the E-2 PR queue (4 of 4 PRs terminal: APPROVED x 4, 0 Critical, 0 Major open, 1 Minor open):**
+
+```plantuml
+@startuml
+title Code Reviewer lens — defect distribution: severity x module, Elaboration E-2 PR queue
+
+skinparam rectangleAttributeDispositionIconSize 0
+
+rectangle "PR #10 — UC-009 CSV export" as PR10 {
+  rectangle "COMP-004 exporter" as PR10_A
+  rectangle "CLS-007 ReportModel" as PR10_B
+}
+
+rectangle "PR #11 — R008 store" as PR11 {
+  rectangle "Migration + privileges" as PR11_A
+  rectangle "Store mechanism" as PR11_B
+}
+
+rectangle "PR #12 — R001 LDAP adapter" as PR12 {
+  rectangle "COMP-010 gateway" as PR12_A
+  rectangle "COMP-006 search + join" as PR12_M
+}
+
+rectangle "PR #13 — R006 clocking page" as PR13 {
+  rectangle "CLS-011 script" as PR13_A
+  rectangle "CLS-012 service + CLS-023 auth" as PR13_B
+}
+
+rectangle "Implementation Model — finding ledger" as LEDGER {
+  rectangle "Resolved: #F1..#F5 (5 Majors, prior iteration)" as L1
+  rectangle "Open Minor: #F6 Year=0 500 (PR #10)" as L2
+}
+
+PR10_B ..> L2 : new Minor, recorded
+PR10_A ..> L1 : no opening defect
+PR11_A ..> L1 : F2 resolved
+PR11_B ..> L1 : F2 resolved
+PR12_A ..> L1 : F3/F4/F5 resolved
+PR12_M ..> L1 : F3/F4/F5 resolved
+PR13_A ..> L1 : F1 resolved
+PR13_B ..> L1 : F1 resolved (News removed)
+@enduml
+```
+
+**Summary disposition: APPROVED — all four PRs with CI-green heads carry the APPROVED terminal state.**
+
+PR review state confirms every queued PR closed the loop:
+- PR #10 (UC-009 CSV export): APPROVED, review 6430318058 — one Minor recorded (Implementation Model#F6, non-blocking), no C/M outstanding.
+- PR #11 (R008 store idempotency): APPROVED, review 6430321745 — 0 C/M/m outstanding.
+- PR #12 (R001 LDAP adapter): APPROVED, review 6430322150 — 0 C/M/m outstanding.
+- PR #13 (R006 clocking page script): APPROVED, review 6430322589 — 0 C/M/m outstanding.
+
+The stale E-1 handoff PRs #1–#3 are comment-superseded (their content is exactly the approved heads of #11–#13; the Integrator merges only PRs base=iteration/E2). The three reworked mechanism branches carry their merge order into work item 14 (R014): store contract (#11) first, then LDAP read (#12), then the page script (#13). The five prior Code Reviewer Majors are RESOLVED in the finding ledger; EC-39 and EC-36's half-criterion on my side is met for this milestone: findings recorded + terminal dispositions + re-review acceptances all persisted through the SCM review tools and the finding ledger.
+
+**What this milestone's review did NOT verify (stated, not hidden):** the Integrator's merge of #11/#12/#13 and the resulting Architecture Build at the head of iteration/E2 (R011's avoid stage, CR #8, EC-30) is work item 14 and not yet executed — my dispositions gate the merge; they do not replace it. The E-2 plan's EC-36 sentence for the Architecture Baseline Gate verdict names the Software Architect's role in Software Architecture Document (work item 13) — outside this lens.
