@@ -666,36 +666,38 @@ end note
 **[EXIT] S4 complete: records emitted=2 (F3, F4), LCA verdict=Not Accepted (No-Go), concern 1 answered and upheld by F3, errant F2 rejection recorded in its own resolution text, F4 is the live row for the standing EC-31/40/42 defect; the PM correction act covers four cells + O4 row + roll-up, one turn.**
 
 ### Review Coordinator lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-`[FINDINGS] read=Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Iteration Assessment, Review Record, Design Model, Test Case, Change Request; unread=none, open Critical=0, open Major=2 [Review Record#F2, Use-Case Model#F5], open Minor=4 [Risk List#F2, Risk List#F3, Iteration Assessment#F2, Implementation Model#F6]`
+<!-- review: Elaboration I3 — LCA milestone review, moderation round 1 -->
 
-#### Consolidated open ledger
+**LENS PARTICIPATION IN THIS REVIEW** (authoritative, copied from the Work Order, not from the artifact): Technical/Reviewer EXECUTED; Business/BusinessReviewer EXECUTED; Management/ManagementReviewer EXECUTED. A lens that did not execute is written below as INACTIVE — none is.
 
-| Artifact | Key | Lens | Severity | Criterion | Finding, as the ledger carries it | Status |
-|---|---|---|---|---|---|---|
-| Review Record | F2 | Management Reviewer | Major | exit-criterion-unmet | LCA Gate B progression failure: the stakeholder confirmed what the milestone reviews and refused to sanction advancing; at this close the gate has not been re-asked and not granted — this lens's verdict on the criteria it owns is No-Go (0 Critical; EC-30 unmet, EC-31 and EC-33 partly met per its block). Stays open until the gate it failed is passed; closes when the Gate B question, re-asked fresh once the review is satisfactory, is granted; re-records if refused again | OPEN — occurrence 2 |
-| Use-Case Model | F5 | Reviewer | Major | trace-gap | Fifteen declared Realizes edges stand «SUSPECT → System Analyst» in the milestone trace tree — CLS-025 AuditRecord, INT-008 IAuditTrail and ACL-014 against UC-003/UC-004/UC-005/UC-008/UC-011 each; the amended audit classes await the System Analyst's formal trace registration. Coordinatore-side verification this round: the INT-008 upstream query returns the five edges with the live SUSPECT markers — the finding holds | OPEN |
-| Risk List | F2 | Management Reviewer | Minor | contained-defect | The R008 row restates per-case outcomes its owner register superseded — "TC-005, TC-033 and TC-034 remain Blocked" against the owner's TC-033 Pass, TC-002 and TC-037 Partial | OPEN |
-| Risk List | F3 | Management Reviewer | Minor | contained-defect | The Risk Classification narrative and the R013 guard paragraph restate "All 46 Test Cases are Blocked" / "46 of 46 Test Cases Blocked" against the owner's 55-case executed state | OPEN |
-| Iteration Assessment | F2 | Management Reviewer | Minor | contained-defect | The EC-31, EC-40 and EC-42 evidence cells quote the superseded suite count; the verdicts themselves stand on live observations and do not move | OPEN |
-| Implementation Model | F6 | Code Reviewer | Minor | contained-defect | `ReportModel.DefaultMonth()` validates only `Month`; a request without `year` binds `Year = 0` and throws from `ClockingDay.MonthWindow` on the HR report page instead of the inline refusal pattern (UC-009 A7 family) | OPEN |
+**INSPECTION COVERAGE IN THIS REVIEW** (authoritative, copied from the Work Order): Technical/Reviewer inspected 11 of its 11 artifacts; Business/BusinessReviewer had nothing to inspect; Management/ManagementReviewer inspected 3 of its 3 artifacts.
 
-**Open Critical: 0.** No open Critical finding exists — there is nothing to CONFIRM, and the Critical-escalation invariant is not exercised.
+**[FINDINGS] read=Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, SoftwareArchitectureDocument, Test Evaluation Summary, Iteration Assessment, Review Record, Design Model, Test Case, Change Request; unread=none, open Critical=0, open Major=2 [Review Record#F2, Implementation Model#F7], open Minor=10 [Software Architecture Document#F6, Design Model#F3, Design Model#F4, Design Model#F5, Implementation Model#F6, Implementation Model#F8, Implementation Model#F9, Test Evaluation Summary#F9, Change Request#F1(closed), Test Case#F1(closed)]**
 
-#### Findings recorded this milestone (all by the lenses, none by the Coordinator)
+`FINDINGS` line corrected: the ledger read this turn returns 10 open, of which **open Critical=0, open Major=2 [Review Record#F2, Implementation Model#F7], open Minor=8 [Software Architecture Document#F6, Design Model#F3, Design Model#F4, Design Model#F5, Implementation Model#F6, Implementation Model#F8, Implementation Model#F9, Test Evaluation Summary#F9]** — none unread, none closed-mislabeled; Change Request#F1 and Test Case#F1 read closed in the ledger.
 
-| Key | Artifact | Lens | Severity | Criterion |
-|---|---|---|---|---|
-| Use-Case Model#F5 | Use-Case Model | Reviewer | Major | trace-gap |
-| Review Record#F2 | Review Record | Management Reviewer | Major | exit-criterion-unmet (re-recorded under its key) |
-| Risk List#F2, Risk List#F3 | Risk List | Management Reviewer | Minor ×2 | contained-defect |
-| Iteration Assessment#F2 | Iteration Assessment | Management Reviewer | Minor | contained-defect |
-| Implementation Model#F6 | Implementation Model | Code Reviewer | Minor | contained-defect |
+#### Moderation of this review — round 1
 
-#### Reconciliation of prior findings this milestone
+Every lens executed its inspection: the Reviewer over 11 artifacts and 132 answered points, the Management Reviewer over 3 artifacts and 29 points with its five prior findings reconciled and its three artifacts carried Pass, the Business Reviewer with nothing to inspect and no finding. I verified each inspection against the artifacts themselves and against the owner artifacts that declare the elements they cite; the S1 trace tree this round carries **zero SUSPECT, zero NO TRACE and zero UNKNOWN LABEL markers** — every IARI-TRACE verdict holds.
 
-5 of the Technical lens's open records closed as Resolved this milestone and verified by its block (Use-Case Model#F4, Iteration Plan#F2, Test Evaluation Summary#F5, Test Evaluation Summary#F6, Design Model#F1); the Management Reviewer disposed 3 of its own (2 Resolved, 1 re-recorded as the Gate B record). No finding was left dispositionless.
+**Verdicts that hold — no concern raised.** The Reviewer's Fails on SAD#F6, Design Model#F3/#F4/#F5 and TES#F9 (IARI-SCM on Defects and Incidents) are recorded in the ledger and hold. The Management Reviewer's 14 Pass verdicts on Risk List, Iteration Plan and Iteration Assessment hold against clean ledgers — every resolved finding of prior rounds reads closed (Risk List#F2, Risk List#F3, Iteration Assessment#F3, Iteration Assessment#F4) and its five prior Work-Order findings are reconciled.
+
+**Concerns I raised in this round — both on the Reviewer lens, both on the Test Evaluation Summary:**
+
+| # | Kind | Lens | Artifact · point | The quote the concern rests on | Why it defeats the verdict |
+|---|---|---|---|---|---|
+| 1 | VerdictsHold | Reviewer | Test Evaluation Summary · **TES-EVIDENCE** | "After the Elaboration iteration 2 Architecture Test Execution the catalog carries 55 designed cases, TC-001..TC-055 — one Pass, two Partial, forty-nine Blocked, three Not run." | The verdict asserts the owners are cited by id rather than restated as claims — but this sentence restates the owner-superseded E-2 execution surface as the summary's own record, including verdict-level counts the Test Case artifact owns and has superseded at E-3. A Pass verdict coexisting with the lens's own TES#F9 Fail on the same content cannot both hold. |
+| 2 | CopiesMatchTheirOwner | Reviewer | Test Evaluation Summary · Test Summary | (same sentence) | The owner's current record is the E-3 execution over 65 designed cases — nineteen Pass, one Fail (TC-056 — Issue #27), eighteen Partial, twenty-four Blocked, three Not run — which supersedes the repeated 55-case/one-Pass E-2 count. |
+
+**Concerns raised in earlier rounds of this review, and their answers:** none — this is round 1.
+
+**Open Critical findings — CONFIRMED, verbatim from the ledger.** None exists project-wide (open Critical=0); the Critical-escalation invariant is not exercised.
+
+**What the moderation leaves standing.** The review is **not yet satisfactory**: round 1 leaves both concerns with the Reviewer lens, whose answers the next round verifies. A lens it questioned is called again at most twice; a round that raises no concern leaves the review satisfactory. Until then the gate is not put to the stakeholder — the Management Reviewer asks Gate B once, only after satisfactory moderation.
+
+**The verdict this moderation yields for the phase** — the three lens verdicts at this milestone all read Not Accepted, the two open Majors (Review Record#F2 — the gate-progression record that closes only on the stakeholder's Gate B grant; Implementation Model#F7 — the Major the Code Reviewer holds PR #24 on) stand, and the convergence work is one further iteration of the phase (the F7 correction on PR #24, its merge in the register's order, the Integrator's Architecture Build at the then-head of `main`, the gate verdict on the merged build, and the executed results for the wire, script and export paths — Issues #5, #6, #7 — and the store assertions #17, #18, #19, #27, #28): the phase iterates, never a scope cut, never an added role (CON-016). The system records the iteration verdict at this milestone once the lens answers its concerns; no further round is put before the answer arrives.
 
 ### Code Reviewer lens
 <!-- review: Elaboration I3 -->
