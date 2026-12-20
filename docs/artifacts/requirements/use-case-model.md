@@ -1344,6 +1344,7 @@ endlegend
 - **A3 — the caller is not in the HR AD group.** The portal refuses server-side (SS-02).
 - **A4 — the month is empty.** HR sees an empty overview; the CSV export of that month produces a header row and no data rows.
 - **A5 — a day was corrected or inserted by HR.** The row states `Corrected` = Y and shows the corrected times; the audit record holds who, when, previous value and reason (UC-011, SS-03, SS-12).
+- **A6 — the request carries no month, or a month and year pair that is not a calendar month (a month outside 1–12, or a year that is absent or not a four-digit year).** The portal refuses inline on the screen that raised the request: nothing is read, the page stays rendered with the refusal in place. No new screen and never an unhandled error — the same inline refusal pattern the export states (UC-009 A8).
 
 **Rules this use case must not break**
 
@@ -1354,6 +1355,7 @@ The view changes nothing: it is the surface from which HR runs the export (UC-00
 | Path | Portal response | Left behind |
 |---|---|---|
 | The session is no longer authenticated (SS-01) | the request is refused; HR is asked to sign in again | no clocking data rendered |
+| The month parameter is absent, or is not a calendar month (A6) | refused inline on the screen that raised it; nothing is read | the page stays rendered; no unhandled error |
 | The store read fails | the overview is not rendered; no partial list is presented as complete | nothing modified |
 | An employee recorded a clocking in an earlier or later month (CON-008, SS-07) | the row belongs to the month whose Madrid calendar date it falls in, not to the month of the UTC timestamp | the month view stays consistent with the export window (SS-07) |
 | An employee has no AD account resolvable for a clocking of the month | the row still appears keyed by the sAMAccountName recorded on the clocking (CON-009) | no row is dropped |
@@ -1368,6 +1370,7 @@ The view changes nothing: it is the surface from which HR runs the export (UC-00
 | 4 | June 2026 | HR corrected Ana's 23 June clock-out to 17:03 under UC-011 | The row shows 08:02–17:03, complete, `Corrected` = Y (SS-07) |
 | 5 | June 2026 | A colleague of the Santiago office has no worker category | The row appears; the overview states no worker category at all — the category is a directory and export field (CON-005) |
 | 6 | June 2026 | HR opens the overview and only reads | Nothing in the store changed; the view is a read (FR-010) |
+| 7 | June 2026 | The overview is opened with a month and no year | Refused inline on the screen that raised it — nothing read, the page stays rendered; no unhandled error |
 
 **Quantified acceptance points**
 
@@ -1380,6 +1383,7 @@ The view changes nothing: it is the surface from which HR runs the export (UC-00
 | Employees visible | every employee with at least one clocking in the month — no filter by category, office or department | FR-010, CON-005 |
 | Actors who can view | HR AD group members only — enforced server-side | NFR-005, SS-02 |
 | Page load | under 3 seconds, full page as HR experiences it | NFR-001 |
+| Absent or invalid month parameter | refused inline on the screen that raised it — nothing read, never surfaced as an unhandled error | FR-010, SS-07 |
 
 ```plantuml
 @startuml
@@ -1392,6 +1396,13 @@ start
 |Portal|
 if (Caller in the HR AD group?) then (no — SS-02)
   :Refuse server-side — nothing is read for this caller;
+  stop
+else (yes)
+endif
+
+if (Is the month a valid calendar month?) then (no — A6)
+  :Refuse inline on the screen that raised it —
+the page stays rendered, nothing is read;
   stop
 else (yes)
 endif
@@ -1440,6 +1451,8 @@ legend right
   CON-008 clockings stored in UTC, displayed in Europe/Madrid
   SS-07 the export's Corrected column — Y when HR corrected or inserted that day
   NFR-002 viewed during extended working hours, Mon-Fri 07:00-19:00
+  A request without a valid calendar month is refused inline
+  on the screen that raised it
 endlegend
 @enduml
 ```
