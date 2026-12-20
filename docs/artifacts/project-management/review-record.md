@@ -1060,7 +1060,7 @@ Nothing is asked of the stakeholder by this lens; the sanction ask is the Manage
 @startuml
 title Code Reviewer lens — compliance matrix: checklist item x disposition (all queue PRs, Elaboration E-2)
 
-skinparam objectAttributeDispositionIconSize 0
+skinparam objectAttributeIconSize 0
 
 object "PR #10 — UC-009 CSV export" as PR10
 object "COMP-004 exporter (CLS-015/016, INT-003)" as PR10_M1
@@ -1101,8 +1101,7 @@ PR10_T -- PR10
 PR11_M1 -- PR11
 PR11_M2 -- PR11
 PR11_M3 -- PR11
-PR11_M4 -- CR_Missing
-PR11_M5 -- PR11
+PR11_M4 -- PR11
 PR11_T -- PR11
 PR12_M1 -- PR12
 PR12_M2 -- PR12
@@ -1111,7 +1110,7 @@ PR12_M4 -- PR12
 PR12_T -- PR12
 PR13_M1 -- PR13
 PR13_M2 -- PR13
-PR13_M3 -- CR_Missing
+PR13_M3 -- PR13
 PR13_M4 -- PR13
 PR13_M5 -- PR13
 PR13_T -- PR13
@@ -1149,7 +1148,6 @@ PR11_M1 . PASS_G
 PR11_M2 . PASS_H
 PR11_M3 . PASS_I
 PR11_M4 . PASS_J
-PR11_M5 . PASS_JB
 PR11_T . PASS_K
 PR12_M1 . PASS_L
 PR12_M2 . PASS_M
@@ -1171,7 +1169,7 @@ PR13_T . PASS_V
 @startuml
 title Code Reviewer lens — defect distribution: severity x module, Elaboration E-2 PR queue
 
-skinparam rectangleAttributeDispositionIconSize 0
+skinparam rectangleAttributeIconSize 0
 
 rectangle "PR #10 — UC-009 CSV export" as PR10 {
   rectangle "COMP-004 exporter" as PR10_A
@@ -1185,7 +1183,7 @@ rectangle "PR #11 — R008 store" as PR11 {
 
 rectangle "PR #12 — R001 LDAP adapter" as PR12 {
   rectangle "COMP-010 gateway" as PR12_A
-  rectangle "COMP-006 search + join" as PR12_M
+  rectangle "COMP-006 search + join" as PR12_B
 }
 
 rectangle "PR #13 — R006 clocking page" as PR13 {
@@ -1203,7 +1201,7 @@ PR10_A ..> L1 : no opening defect
 PR11_A ..> L1 : F2 resolved
 PR11_B ..> L1 : F2 resolved
 PR12_A ..> L1 : F3/F4/F5 resolved
-PR12_M ..> L1 : F3/F4/F5 resolved
+PR12_B ..> L1 : F3/F4/F5 resolved
 PR13_A ..> L1 : F1 resolved
 PR13_B ..> L1 : F1 resolved (News removed)
 @enduml
@@ -1217,6 +1215,6 @@ PR review state confirms every queued PR closed the loop:
 - PR #12 (R001 LDAP adapter): APPROVED, review 6430322150 — 0 C/M/m outstanding.
 - PR #13 (R006 clocking page script): APPROVED, review 6430322589 — 0 C/M/m outstanding.
 
-The stale E-1 handoff PRs #1–#3 are comment-superseded (their content is exactly the approved heads of #11–#13; the Integrator merges only PRs base=iteration/E2). The three reworked mechanism branches carry their merge order into work item 14 (R014): store contract (#11) first, then LDAP read (#12), then the page script (#13). The five prior Code Reviewer Majors are RESOLVED in the finding ledger; EC-39 and EC-36's half-criterion on my side is met for this milestone: findings recorded + terminal dispositions + re-review acceptances all persisted through the SCM review tools and the finding ledger.
+The stale E-1 handoff PRs #1–#3 are comment-superseded (their content is exactly the approved heads of #11–#13; the Integrator merges only PRs base=iteration/E2). The three reworked mechanism branches carry their merge order into work item 14 (R014): store contract (#11) first, then LDAP read (#12), then the page script (#13). The five prior Code Reviewer Majors are RESOLVED in the finding ledger; EC-36's half-criterion on my side is met for this milestone: findings recorded + terminal dispositions + re-review acceptances all persisted through the SCM review tools and the finding ledger.
 
 **What this milestone's review did NOT verify (stated, not hidden):** the Integrator's merge of #11/#12/#13 and the resulting Architecture Build at the head of iteration/E2 (R011's avoid stage, CR #8, EC-30) is work item 14 and not yet executed — my dispositions gate the merge; they do not replace it. The E-2 plan's EC-36 sentence for the Architecture Baseline Gate verdict names the Software Architect's role in Software Architecture Document (work item 13) — outside this lens.
