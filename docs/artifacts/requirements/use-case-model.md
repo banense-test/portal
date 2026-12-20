@@ -647,63 +647,94 @@ end
 - **A3 — the corporate network is unreachable.** The portal shows the no-connection message; nothing is cached locally (AC-005). The news requires the network.
 - **A4 — an item was unpublished.** It is absent from the list; there is no archive screen and no second place a reader could find it (CON-004).
 
+**Exception paths**
+
+| Path | Portal response | Left behind |
+|---|---|---|
+| The session is no longer authenticated (SS-01) | the request is refused; the page asks the employee to sign in again | no news content rendered, nothing cached |
+| The network drops between opening the list and filtering it | the no-connection message replaces the list; nothing is cached, so no stale copy is served (AC-005, SS-11) | no local copy of any item |
+| A category outside the four declared values is submitted (CON-021) | refused as a filter value; the list still renders over the four declared values | nothing written; no fifth filter value is accepted |
+| The employee attempts to write — a comment or a reaction (FR-002) | no such control exists on any screen | nothing written |
+
+**Scenario walk — concrete cases**
+
+| # | Reader | Situation | Expected outcome |
+|---|---|---|---|
+| 1 | Ana, office Madrid | Opens the news list on a normal working day | The featured item appears as a banner at the top; the list runs newest first; each item shows title, body, date and category |
+| 2 | Ana | Filters by category "Events" | Only Events items are listed; the banner still shows the featured item when one is flagged (FR-002) |
+| 3 | Luis, office Valencia | Filters by category "IT" while no item carries it | The empty list is shown; the four category values remain the only filter values |
+| 4 | Laura, HR Director, on a morning with nothing featured | Opens the news list | No banner appears — HR may un-feature and leave none (CON-003); no item is promoted by a rule of the portal's own |
+| 5 | Marta, office Sevilla | Opens the list while the corporate network is down | The no-connection message; no cached list is shown (AC-005) |
+| 6 | Ana | Looks for an item HR unpublished yesterday | It is absent from the list and from every other screen — no archive screen exists (CON-004) |
+
+**Quantified acceptance points**
+
+| Point | Threshold | Source |
+|---|---|---|
+| Page load for the news list | under 3 seconds, full page as the employee experiences it | NFR-001 |
+| Items shown | published items only — an unpublished item is never rendered | CON-004 |
+| Featured items at any moment | at most 1; 0 is a valid state and renders no banner | CON-003 |
+| Filter values offered | exactly the 4 declared news categories — no fifth value | CON-021 |
+| Sort order | newest first by date, as declared | FR-002 |
+| Writes an employee can make on news | none — no comment, no reaction, no edit | FR-002 |
+| Cached copy of the news | none | AC-005, SS-11 |
+
 ```plantuml
 @startuml
-title UC-002 Read Internal News — the news list, the featured banner and the category filter
+title UC-002 Read Internal News — featured banner, category filter and the failure paths
 
 |Employee|
 start
-:Open the news list from the main page\n(already signed in via Keycloak — SS-01);
+:Open the news list from the main page (already signed in — SS-01);
+
+|Portal|
+if (Session authenticated?) then (no — SS-01)
+  :Refuse the request — the page asks to sign in again;
+  stop
+else (yes)
+endif
 
 if (Corporate network reachable?) then (no — AC-005)
-  |Portal|
-  :Show the no-connection message —\nnothing is cached locally (AC-005);
+  :Show the no-connection message —\nnothing is cached locally (SS-11);
   |Employee|
   :News unavailable until the network returns;
   stop
 else (yes)
-  |Portal|
-  :Read the published news items;
 endif
 
+|Portal|
+:Read the published items only —\nan unpublished item never appears (CON-004);
+
 if (Is an item featured?) then (yes)
-  |Portal|
   :Show the featured item as a banner at the top (FR-002);
 else (no)
-  |Portal|
   :Show no banner — HR may leave none featured (CON-003);
 endif
 
-|Portal|
-:List the published items newest first,\neach with title, body, date and category;
-note right
-  CON-004: an unpublished item never appears.
-  There is no archive screen — the list newest
-  first plus the category filter is enough
-end note
+:List the items newest first, each with title,\nbody, date and category;
+:Offer the category filter over the four declared\nvalues only — General, HR, IT, Events (CON-021);
 
 |Employee|
-:Optionally filter by one news category\n(General, HR, IT, Events — CON-021);
-
-|Portal|
-if (Does any item match the filter?) then (yes)
-  :Show the matching items;
-  |Employee|
-  :Read an item — no comment and no reaction (FR-002);
-else (no)
+if (Filter by one category?) then (yes)
   |Portal|
-  :Show the empty list;
+  if (Any published item carries that category?) then (yes)
+    :Show the matching items;
+  else (no)
+    :Show the empty list;
+  endif
+else (no)
 endif
 
 |Employee|
-:Leave the page — nothing was written;
+:Read an item — reading is one-way,\nno comment and no reaction (FR-002);
 stop
 
 legend right
-  FR-002 read internal news, sorted by date, category filter, featured banner
-  CON-003 at most one item featured; featuring is manual only
-  CON-004 unpublishing hides, never deletes
-  CON-021 news category is a closed list of four values
+  FR-002 read internal news: newest first, category filter, featured banner
+  CON-003 at most one featured item; featuring is manual only
+  CON-004 unpublishing hides, never deletes; no archive screen
+  CON-021 news category closed list of four values
+  AC-005 the news needs the network; nothing is cached
 endlegend
 @enduml
 ```
