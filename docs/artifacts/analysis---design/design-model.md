@@ -10,9 +10,9 @@ The design resolves the sixteen analysis classes ACL-001..ACL-016 into sixteen d
 |---|---|
 | Domain Model | The analysis classes ACL-001..ACL-016 and the component each resolves into |
 | Use-Case Realizations | SEQ-001..SEQ-008 — one sequence diagram per architecturally significant collaboration, covering all eleven use cases, and the resolution of every analysis lifeline to its design class and interface operation |
-| Design Packages and Classes | The design classes per package with full signatures, the package organisation and the two state machines |
+| Design Packages and Classes | The design classes per package with full signatures, the package organisation, the two state machines, and the persisted entity classes with the record family each one holds |
 | Interface Contracts | INT-001..INT-011 — operation signatures with preconditions and postconditions |
-| Persistent Data Classes | The four persisted design entity classes, their record family and the store invariant each one depends on |
+| Persistent Data Classes | The four persisted design entity classes, their record family and the store invariant each one depends on — stated under Design Packages and Classes; the column-level physical design belongs to the Database Designer |
 | Boundary Classes and Navigation Map | The boundary classes CLS-001..CLS-011 and the UI patterns (UI Designer's section) |
 | Capsules, Protocols and Signals | Not applicable — no capsule design exists; the Development Case records `real-time-system = false` |
 ## Domain Model
