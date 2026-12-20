@@ -746,7 +746,7 @@ The Deployment Model optional artifact is not produced — its trigger has not f
 
 ```plantuml
 @startuml
-title Portal — candidate deployment topology (Deployment view)
+title Portal — deployment topology (Deployment view)
 
 node "Corporate workstation\n«device» — 3 offices" as WS {
   artifact "Chrome or Edge\ncurrent versions (NFR-006)" as BROWSER
@@ -805,6 +805,8 @@ end note
 | Hosted CI | Build and test of the artifact | Configured SCM provider | CON-015 — no production data or credential, never deploys |
 
 NFR-007 is realized here at topology level and carried at component level by COMP-012: the portal has exactly one publication surface, bound to the internal corporate network, with no external endpoint and no internet node in the topology. No other node or path reaches the portal.
+
+One deployment unit: the single ASP.NET Core application of ADR-001 is the only artifact deployed on the portal application host; there is no second service, no scheduled job and no queue consumer to place.
 ## Implementation View
 ```plantuml
 @startuml
