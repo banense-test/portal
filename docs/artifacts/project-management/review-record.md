@@ -605,50 +605,31 @@ The phase's convergence actions (Issue #15 rebase, the Integrator's Architecture
 
 <!-- review: Elaboration I2, round-2 consolidated -->
 
-```plantuml
-@startuml
-title Reviewer lens, round-2 consolidated: open records by defect class with their owners
+**Per-artifact verdicts after the round-2 moderation:**
 
-skinparam classAttributeIconSize 0
+- Development Case — Approved (12/12).
+- Vision — Approved (11/11).
+- Use-Case Model — Approved with Changes (27/28, 1 Fail on Use-Case Model#F5, the 15 suspect audit-class edges; 9 N/A BIZ-*).
+- Supplementary Specification — Approved (9/9).
+- Risk List — **Approved with Changes after round 2** (9/10, 1 Fail on Reviewer·Risk List#F3, the R008 row's restated outcomes; was 10/10 at round 1).
+- Iteration Plan — Approved (12/12).
+- Software Architecture Document — Approved (15/15).
+- Test Evaluation Summary — Approved with Changes (4/8; TES#F7 Major, TES#F8 Minor).
+- Design Model — Approved with Changes (18/20, 1 Fail on Design Model#F2; 2 N/A realtime).
+- Test Case — Approved with Changes (12/13, 1 Fail on Test Case#F1; 1 N/A TCS-COVERAGE from Construction on).
+- Change Request — **Approved with Changes after round 2** (10/11, 1 Fail on Reviewer·Change Request#F1, the stale PR-#16-open line; was 10/11 with 0 Fail at round 1; 1 N/A CRQ-RELEASE from Transition on).
 
-class "trace-gap trio\n(one defect, one owner act)" as TGRIO {
-  Use-Case Model#F5 : the use-case ends hang here
-  Design Model#F2 : the class ends hang here
-  Test Case#F1 : the tested ends hang here
-  owner : System Analyst
-  act : the Formal Trace Registration before the Gate B ask
-  precedent : UCM#F2 (Inception), UCM#F4 (E-1) - same class, same remedy
-}
+**Overall LCA disposition, technical lens: Approved with Changes — the milestone is reviewable but not yet deliverable.**
 
-class "consumed-defect class" as CONS {
-  Test Evaluation Summary#F7 : the superseded tracker read - Test Manager
-  Reviewer.Change Request#F1 : the stale PR-#16-open line, live tools read closed+APPROVED - Change Control Manager
-}
+- The artifact surface is sound: 11 of 11 artifacts carry this lens's inspection of the milestone, re-recorded where the moderation overturned a verdict. The one open Major defect class is narrow: the 15 suspect audit-class Realizes edges — one defect, three registrations (Use-Case Model#F5, Design Model#F2, Test Case#F1), one owner act (the System Analyst's Formal Trace Registration before the Gate B ask); the three artifacts carry Approved with Changes until the registration lands.
+- The round-2 upheld records of this lens sit with their owners: the Change Request ledger's Closure line (Change Control Manager, ledger's next republish) and the Risk List's R008 row (Project Manager, next PM turn — the same single act the Management Reviewer lens's Risk List#F2/#F3 order).
+- The unmet exit criteria (EC-30, EC-31's wire/script/export halves, EC-41, EC-42) were carried into E-2 by the stakeholder's confirmed assessment and stand where their owners recorded them — the Risk List's R011/R014 rows and the Issue #15 blocker. The store half of execution has begun passing (TC-033 on run 50629635262), the first executed result of the project.
+- The stakeholder's refused sanction at the E-1 close is answered by this iteration's artifact work; whether it is enough is the stakeholder's next answer, asked once after a satisfactory review. The remedy is convergence, never a scope cut (CON-016).
 
-class "contained-defect class" as CONT {
-  Test Evaluation Summary#F8 : the superseded execution surface - Test Manager
-  Reviewer.Risk List#F3 : the R008 row's restated outcomes - Project Manager, same act as MR Risk List#F2 and F3
-  Implementation Model#F6 : DefaultMonth Year guard - Implementer
-}
+**Open records of this lens and their owners:** Use-Case Model#F5, Design Model#F2, Test Case#F1 → System Analyst (one registration act); Test Evaluation Summary#F7/#F8 → Test Manager; Reviewer·Risk List#F3 → Project Manager; Reviewer·Change Request#F1 → Change Control Manager; Implementation Model#F6 (Code Reviewer lens) → Implementer. No Critical is open project-wide; the Gate B ask runs once after satisfactory moderation, by the Management Reviewer.
 
-class "Management Reviewer" as MR {
-  Review Record#F2 : the Gate B progression record - closes on the re-asked grant, re-records on a refusal
-  Iteration Assessment#F2 : the EC-31-40-42 cells' restated counts - Project Manager
-}
-
-class "Live SCM state this round" as SCM {
-  PR #16 : closed, review state APPROVED (two tool reads)
-  open CRs : nine (#15 8 18 5 6 7 17 19 20)
-  build : main green at 4734ab45
-  no Critical open : project-wide
-}
-
-TGRIO ..> SCM : verified against
-CONS ..> SCM : verified against
-CONT ..> SCM : verified against
-MR ..> SCM : sits with
-@enduml
-```
+**Convergence path:** the Implementer's rebase (Issue #15) composes the three approved mechanism vehicles over one composition root; the Integrator's Architecture Build establishes the successful run at the then-head of main (R011's avoid stage); the wire, script and export paths execute their first cases (Issues #5, #7, #6 after the rebase) and TC-040 executes; the System Analyst's registration clears the three trace-gap Majors; the Project Manager (Risk List, Iteration list) and the Test Manager (TES) restate their superseded quotes from their owners; the Change Control Manager corrects the ledger's PR-#16 line to the live state. When the open Majors close on their owners' acts, the three Approved-with-Changes artifacts re-inspect clean, the Review Coordinator verifies the review satisfactory, and Gate B is asked once.
+**[BUDGET_EXHAUSTED note — not final: the two validated diagrams were embedded in the Findings and Disposition sections this turn's second half; see the compare for the exact deltas.]**
 
 ### Business Reviewer lens
 <!-- review: Elaboration I2 -->
