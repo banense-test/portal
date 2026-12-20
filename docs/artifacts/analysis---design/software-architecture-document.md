@@ -1164,7 +1164,7 @@ There is no employee table. The six non-category fields live only in AD (CON-006
 
 ### Audit record attribution
 
-NFR-003 requires the audit to record who published, edited and unpublished each news item, who changed a worker's category, and who corrected or inserted a clocking. A row carrying only actor and timestamp cannot be read back to the thing it audited — the defect R013 records. The subject is therefore part of every audit row, in the store and in the append contract:
+NFR-003 requires the audit to record who published, edited and unpublished each news item, who changed a worker's category, and who corrected or inserted a clocking. A row carrying only actor and timestamp cannot be read back to the thing it audited — the defect R013 records. The subject is therefore part of every audit row, in the store, in the append contract and in the design classes:
 
 | Audit event | Subject carried by the row |
 |---|---|
@@ -1172,7 +1172,7 @@ NFR-003 requires the audit to record who published, edited and unpublished each 
 | Worker-category change | the AD user id whose category changed |
 | Clocking correction or insertion | the AD user id and the calendar date of the day corrected |
 
-The subject columns are on the store side already (TBL-004). The design classes that write them and the append contract that requires them are the Designer's R013 avoid stage in the Design Model.
+The store columns are TBL-004's three nullable subject columns under `ck_audit_subject` and `ck_audit_clocking_carries_value_and_reason`. The design carries them in matching form: CLS-025 AuditRecord and the `AuditEntry` command hold `SubjectNewsItemId`, `SubjectAdUserId` and `SubjectCalendarDate`; INT-008 `AppendAsync` requires the subject of the entry's event and refuses an entry whose subject does not match it; `AuditTrailWriter.ValidateSubject` holds the same rule (Design Model, Design Packages and Classes).
 
 ## Size and Performance
 | Measure | Declared threshold | Load basis | Architectural response |
