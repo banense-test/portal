@@ -1695,8 +1695,8 @@ Four of the sixteen design classes are persisted entities, each in one record fa
 |---|---|---|---|
 | CLS-013 ClockingRecord | Clocking — an append-only chain | `Id` key; unique `IdempotencyKey` (null on a correction, AC-005); unique `SupersedesClockingId` (SS-12); one effective row per `EmployeeAccount`, `CalendarDate`, `Kind` (CON-001); no update, no delete (CON-002) | CLS-012, CLS-014 |
 | CLS-018 NewsItem | News item | `Id` key; partial unique index on `IsFeatured` — at most one featured row for every write path (CON-003); `IsPublished` false hides, the row stays (CON-004) | CLS-017 |
-| CLS-022 WorkerCategoryLink | Worker-category link — two columns | `AdUserId` key; `Category` from the four declared values or null (CON-005, CON-007) | CLS-021 |
-| CLS-025 AuditRecord | Audit records — append only | `Id` key; no update, no delete; `PreviousValue` and `Reason` populated for `ClockingCorrected` only (NFR-003, SS-03) | CLS-024 |
+| CLS-022 WorkerCategoryLink | Worker-category link — two columns | `AdUserId` key; `Category` from the four declared values or null (CON-005, CON-007) | CLS-022 row written by CLS-021 |
+| CLS-025 AuditRecord | Audit records — append only | `Id` key; no update, no delete; exactly the subject attributes of its event are set — `SubjectNewsItemId` for the three news events, `SubjectAdUserId` for `CategoryChanged`, `SubjectAdUserId` and `SubjectCalendarDate` for `ClockingCorrected` (NFR-003); `PreviousValue` and `Reason` populated for `ClockingCorrected` only (NFR-003, SS-03) | CLS-024 |
 
 ```plantuml
 @startuml
@@ -1738,6 +1738,9 @@ package "COMP-011 Portal Data Store — PostgreSQL 18 (CON-013)" {
     + OccurredAtUtc : DateTimeOffset
     + PreviousValue : string?
     + Reason : string?
+    + SubjectNewsItemId : long?
+    + SubjectAdUserId : string?
+    + SubjectCalendarDate : DateOnly?
   }
 }
 
@@ -1763,9 +1766,9 @@ class "CLS-020 DirectoryEntry" as ENTRY <<value>> {
 }
 
 CLK "0..1" --> "0..1" CLK : SupersedesClockingId
-CLK "1" --> "0..*" AUD : ClockingCorrected
-NEWS "1" --> "0..*" AUD : Published, Edited, Unpublished
-WCL "1" --> "0..*" AUD : CategoryChanged
+NEWS "0..1" --> "0..*" AUD : subject of NewsPublished, NewsEdited, NewsUnpublished
+WCL "0..1" --> "0..*" AUD : subject of CategoryChanged
+CLK "0..*" --> "0..*" AUD : subject of ClockingCorrected — employee account + calendar date
 
 note bottom of ROW
   Not persisted: built per export row from CLS-013, CLS-022 and the AD read.
@@ -1790,6 +1793,10 @@ end note
 note bottom of AUD
   Append only: no update, no delete. PreviousValue and Reason are populated
   for ClockingCorrected only (NFR-003, SS-03).
+  NFR-003 attribution: the row names its subject — SubjectNewsItemId for the
+  three news events, SubjectAdUserId for CategoryChanged, SubjectAdUserId and
+  SubjectCalendarDate for ClockingCorrected. Exactly the subject attributes of
+  its event are set (ck_audit_subject, TBL-004).
 end note
 @enduml
 ```
