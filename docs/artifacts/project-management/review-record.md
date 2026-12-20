@@ -494,6 +494,14 @@ PR #10 was opened by this lens (the Implementer hands off a labelled branch; the
 
 **Round-1 closures:** five of five closed Resolved — Use-Case Model#F4, Iteration Plan#F2, Test Evaluation Summary#F5, Test Evaluation Summary#F6, Design Model#F1.
 
+**Round-2 disposition of this lens:**
+
+- Concern 1 — Risk List · IARI-COPY: upheld — finding Reviewer·Risk List#F3 (Minor, contained-defect) recorded; inspection re-recorded (9 Pass, 1 Fail, 0 N/A).
+- Concern 3 — Change Request · IARI-SCM: upheld — finding Reviewer·Change Request#F1 (Major, consumed-defect) recorded; inspection re-recorded (10 Pass, 1 Fail, 1 N/A CRQ-RELEASE).
+- Concern 2 — Iteration Assessment · ITA-CRITERIA: the Management Reviewer lens's to answer.
+- Open records of this lens: Use-Case Model#F5, Design Model#F2, Test Case#F1 — one defect (the 15 suspect audit-class Realizes edges), one owner act (the System Analyst's Formal Trace Registration before the Gate B ask). Plus TES#F7/#F8 (Test Manager), Reviewer·Risk List#F3 (Project Manager), Reviewer·Change Request#F1 (Change Control Manager). No Critical open project-wide.
+- Actions this round orders: System Analyst — the Formal Trace Registration; Change Control Manager — correct the ledger's PR-#16 line to the live state; Project Manager — the R008 row's restated outcomes replaced by a citation to the owner register; Test Manager — restate TES#F7/#F8 from their owners; Implementer — Implementation Model#F6 rides the Issue #15 rebase.
+
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
 
