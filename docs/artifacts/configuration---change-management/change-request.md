@@ -189,6 +189,9 @@ package "Change requests — SCM issues" {
   rectangle "Issue #18\nintegration suite reports green\nwithout asserting\npriority:critical · impact:local" as I18
   rectangle "Issue #19\ntrg_clocking_record_guard and\nremaining constraints never fire\npriority:high · impact:local" as I19
   rectangle "Issue #20\nbranch name matches no\npublished pattern\npriority:low · impact:local" as I20
+  rectangle "Issue #26\niteration/E3 carries no commit —\nPR #24 CHANGES_REQUESTED\npriority:critical · impact:local" as I26
+  rectangle "Issue #27\nHR report page defaults a\nmalformed month\npriority:high · impact:local" as I27
+  rectangle "Issue #28\ntwelve designed boundaries\ncarry no assertion\npriority:high · impact:local" as I28
 }
 
 package "Affected artifacts" {
@@ -200,6 +203,8 @@ package "Affected artifacts" {
   rectangle "tests/Portal.Tests/Integration\nPostgresStoreIntegrationTests.cs" as A7
   rectangle "deploy/sql/0001_baseline.sql\ntrigger, CHECKs, FKs, grants" as A8
   rectangle "docs/BRANCHING_STRATEGY.md\nbranch naming patterns" as A9
+  rectangle "Pages/HrClocking/Report.cshtml.cs\nCLS-007 — the month guard" as A10
+  rectangle "tests/Portal.Tests\nunit suites and integration project" as A11
 }
 
 package "Affected use cases, requirements and risks" {
@@ -221,6 +226,9 @@ I17 --> A7
 I18 --> A7
 I19 --> A7
 I20 --> A9
+I26 --> A6
+I27 --> A10
+I28 --> A11
 
 A2 --> U1
 A3 --> U3
@@ -242,6 +250,10 @@ A8 --> U4
 A8 --> U5
 A8 --> U3
 A9 --> U3
+A10 --> U3
+A11 --> U1
+A11 --> U2
+A11 --> U3
 
 note bottom of I15
   Issue #15 gates #6 and #7 and the R006 mechanism vehicle of #5:
@@ -252,14 +264,22 @@ note bottom of I18
   Issue #18 is a precondition on the evidence #17 and #19 produce:
   without it a run without the store reports green.
 end note
+note bottom of I26
+  Issue #26 precedes the #15 rebase: PR #24 closes
+  Implementation Model#F7 on iteration/E3, then the three
+  mechanism branches compose over the same composition root.
+end note
 @enduml
 ```
 
 | Issue | Affected artifact (section / path) | Affected use cases and Test Cases | Impact | Cost impact | Schedule impact | Verification that closes it |
 |---|---|---|---|---|---|---|
+| #26 | `src/Portal.Web/Program.cs` and the `src/Portal.Web/Composition/` module that should hold the `/api/clocking/press` mapping (PR #24 head) | UC-001 (FR-001, AC-005), UC-007 (FR-007, R001), UC-009 (FR-009) | local — one composition root and its module; SAD § Implementation View — Composition root already fixes the rule | [ASSUMPTION — requires validation] one PR rework on an existing branch; basis — PR #24 and its CI run exist | `iteration/E3` carries no commit and the Architecture Build cannot run at the then-head until PR #24 merges; EC-30, EC-41, EC-42 | PR #24 APPROVED and merged into `iteration/E3`; the post-merge CI run green; the iteration-close pull request `iteration/E3` → `main` exists |
+| #27 | `src/Portal.Web/Pages/HrClocking/Report.cshtml.cs` (CLS-007 `DefaultMonth()`); `tests/Portal.Tests/Unit/ClockingReportExporterTests.cs` | UC-009 (FR-009, CON-008). TC-056 | local — one page's month guard and its four tests; Design Model UC-009 A8 decides the wording | [ASSUMPTION — requires validation] one guard method and four test assertions; basis — one page file and one unit test file | TC-056 cannot pass and the refusal path stays unperformed; a payroll input CSV is produced for an unrequested month | TC-056 reaches Pass at the ref — all four malformed pairs render the inline refusal, no exporter or repository call |
+| #28 | `tests/Portal.Tests` — unit suites and the integration project; no production code implied | UC-001 (FR-001, CON-001, AC-005), UC-007 (FR-007, NFR-008, NFR-009), UC-009 (FR-009, CON-008). TC-011, TC-013, TC-019, TC-041, TC-042, TC-045, TC-046, TC-049, TC-051, TC-052, TC-053, TC-057 | local — assertions in the existing test projects | [ASSUMPTION — requires validation] assertions in the existing unit suites and integration project; basis — the projects and the CI run exist | six designed cases cannot reach a verdict and six more cannot reach Pass; EC-42's executed results read them | each of the twelve cases carries its assertion executing in the CI run at the ref and reaches a verdict its criterion decides |
 | #15 | `src/Portal.Web/Program.cs`, `appsettings.json`, `Portal.Web.csproj` on the three head branches (PRs #10, #12, #13) | UC-001 (FR-001, AC-005), UC-007 (FR-007, R001), UC-009 (FR-009). TC-001, TC-003, TC-014, TC-015, TC-019, TC-020..TC-032 | local — three branch rebases over one composition root; no design artifact changes | [ASSUMPTION — requires validation] three branch rebases plus the union registration of four modules; basis — three branches, one shared file each | EC-30 and EC-31's results for UC-007, the client half of UC-001 and UC-009 cannot be produced until the three merge; gates #6, #7 and the R006 vehicle of #5 | PRs #10, #12 and #13 merge onto iteration/E2 and the iteration branch is CI-green with the four modules registered together |
 | #8 | `.github/workflows/ci.yml` — the Integrator's path (Development Case, Tool references) | UC-001 (AC-005), UC-007 (R001), UC-009 (FR-009). TC-002, TC-014, TC-033 | cross-cutting — the pipeline every mechanism Test Case runs on; CON-015 permits it | [ASSUMPTION — requires validation] a services block plus the migration-apply step in one workflow file; basis — no application code | the store half is evidenced on iteration/E2; the directory half waits on the merge of PR #12 | a green run at the then-head of `main` in which a store constraint fires and a gateway binds to the stand-in directory |
-| #18 | `tests/Portal.Tests/Integration/PostgresStoreIntegrationTests.cs` | UC-001 (FR-001, AC-005, CON-001); every Test Case whose evidence depends on the store firing a constraint — TC-002(a), TC-033, TC-037 | local — one test class; no production code, no schema | [ASSUMPTION — requires validation] a precondition assertion in every `[Fact]` of one class; basis — one file, no new infrastructure | the store evidence the LCA gate reads is sound only if a run without the store fails | a run with PORTAL_TEST_POSTGRES unset fails; a run with it set executes the store assertions and reports them as executed |
+| #18 | `tests/Portal.Tests/Integration/PostgresStoreIntegrationTests.cs` | UC-001 (FR-001, AC-005, CON-001); every Test Case whose evidence depends on the store firing a constraint — TC-002(a), TC-033, TC-037 | local — one test class; no production code, no schema | [ASSUMPTION — requires validation] a precondition assertion in every `[Fact]` of one class; basis — one file, no new infrastructure | the store evidence the gate reads is sound only if a run without the store fails | a run with PORTAL_TEST_POSTGRES unset fails; a run with it set executes the store assertions and reports them as executed |
 | #17 | `tests/Portal.Tests/Integration/PostgresStoreIntegrationTests.cs`; constraints of `deploy/sql/0001_baseline.sql` (TBL-001..TBL-004, audit_record) | UC-001 (CON-001), UC-005 / UC-006 (CON-003), UC-011 (CON-002, SS-12); NFR-003, R013. TC-034, TC-035, TC-040 | local — assertions against a store the CI already provisions (#8); ADR-004 holds | [ASSUMPTION — requires validation] assertion methods in one integration test class; basis — the integration project runs on the CI that provisions postgres:18 | CON-003's one-featured rule, SS-12's single-supersession rule and NFR-003's audit subject stay unproven at the store until the assertions land | TC-034, TC-035 and TC-040 reach Pass on a run at the iteration head |
 | #19 | `tests/Portal.Tests/Integration/PostgresStoreIntegrationTests.cs`; `deploy/sql/0001_baseline.sql` (trigger, CHECKs, FKs, audit_record grant) | UC-001 (FR-001, CON-001, CON-008), UC-009 (FR-009, CON-021), UC-008 (CON-005); NFR-003. TC-006, TC-007, TC-008, TC-037 | local — assertions in one integration test class; ADR-004 holds, the invariants stay in the store | [ASSUMPTION — requires validation] assertion methods in one integration test class; basis — the integration project runs on the CI that provisions postgres:18 (#8) | the store-side half of the day rule and the closed-list constraints stay unexercised until the assertions land | TC-006, TC-007, TC-008 and TC-037 reach Pass on a run at the iteration head |
 | #5 | `src/Portal.Web/wwwroot/js/clocking-retry.js` (CLS-011, COMP-001); `tests/Portal.Tests/Unit/ClockingPageTests.cs`; `.github/workflows/ci.yml` | UC-001 (FR-001, AC-005, CON-012, R006). TC-001, TC-003 — the Development Case's mandatory Test Case | cross-cutting — script, harness and CI; ADR-005, SS-08 hold | [ASSUMPTION — requires validation] a script-executing harness and its CI step plus the Test Cases that drive it; basis — one script, one test project, one CI step | the client half of AC-005 has no executed evidence until it lands; rides PR #13, held by #15 | a press held in localStorage, retried up to 5 minutes with the same timestamp and idempotency key; the report-to-HR notice after 300 s |
