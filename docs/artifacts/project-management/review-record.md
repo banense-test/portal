@@ -131,24 +131,17 @@ Exit criteria assessed this milestone: EC-29..EC-47 of the Iteration Plan, carri
 
 **New records of this lens this milestone (each recorded before the inspection that fails on it):**
 
-| Key | Artifact | Severity | Criterion | What it records (one line) |
-|---|---| clean (each recorded before the inspection that fails on it): | | |
-| Use-Case Model#F5 | Use- round-1 | Major | trace-gap | the 15 suspect audit-class Realizes edges — CLS-025, INT-008, ACL-014 to UC-003/004/005/008/011 — await the System Analyst's registration |
-| Design Model#F2 | Design Model | Major | trace-gap | the class ends of the same 15 edges |
-| Test Case#F1 | Test Case | Major | table row
-| Test Case#F1 | Test Case | Major | trace-gap | the tested ends of the same 15 edges |
-| Test Evaluation Summary#F7 | Test Evaluation Summary | Major | consumed-defect | the superseded tracker read in Defects and Incidents |
-| Test Evaluation Summary# Findings — Reviewer lens | | | | |
-| Test Evaluation Summary#F8 | Test Evaluation Summary | Minor | contained-defect | the superseded execution surface in Test Summary and Conclusions |
-| Reviewer·Risk List#F3 | Risk List | Minor | corrupted row
-| Reviewer·Risk List#F3 | Risk | Minor | contained-defect | the R008 row's restated per-case outcomes (round-2 concern 1, upheld) |
-| Reviewer·Change Request#F1 | Change Request | Major | consumed-defect | the Closure paragraph's stale "PR ##16 … is open" line (round-2 concern 3, upheld; live-verified before the record) |
-| Design Model#F1 ... | ... | ... | ... | ... |
-| Design Model#F1 ... | (round-1 closure, resolved) | | | |
-| Design Model$F1 (resolved) | | | | |
-| Design Model$F1 (resolved) | | | | |
-| junk row | junk row | junk | junk | junk row
-| junk row | junk row | junk | junk | junk row
+- Use-Case Model#F5 — Major, trace-gap: the 15 suspect audit-class Realizes edges (CLS-025, INT-008, ACL-014 → UC-003/004/005/008/011) stand «SUSPECT → System Analyst»; one owner act, the System Analyst's registration, clears it.
+- Design Model#F2 — Major, trace-gap: the class ends of the same 15 edges; the same one registration act clears it.
+- Test Case#F1 — Major, trace-gap: the tested ends of the same 15 edges; the same one registration act clears it.
+- Test Evaluation Summary#F7 — Major, consumed-defect: the "eight issues, none closed" tracker read in Defects and Incidents, superseded by the live registry (nine open CRs; Issue #4 closed cr:complete).
+- Test Evaluation Summary#F8 — Minor, contained-defect: the "46 cases, every one Blocked" execution surface in Test Summary and Conclusions, superseded by the owner's 55-case verdicts (TC-033 Pass, TC-002 and TC-037 Partial, run 50629635262).
+- Reviewer·Risk List#F3 — Minor, contained-defect: the R008 row's restated per-case outcomes ("TC-005, TC-033 and TC-034 remain Blocked") against the owner's verdicts — recorded on the Review Coordinator's round-2 concern 1, upheld.
+- Reviewer·Change Request#F1 — Major, consumed-defect: the ledger's Closure line "PR #16 … is open" against the live reads (PR #16 closed, review state APPROVED) — recorded on the Review Coordinator's round-2 concern 3, upheld.
+
+**Reconciliations of this lens:** the five round-1 closures are in the ledger (Use-Case Model#F4, Iteration Plan#F2, Test Evaluation Summary#F5 and #F6, Design Model#F1 — five of five Resolved); no prior finding of this lens stands open except Use-Case Model#F5.
+
+**Moderation summary:** round 1 — 2 concerns, both answered and upheld (TES#F7, TES#F8); round 2 — this lens owed and answered 2 of 3 concerns (Risk List IARI-COPY; Change Request IARI-SCM), both upheld; concern 2 (Iteration Assessment · ITA-CRITERIA) is the Management Reviewer lens's to answer.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
