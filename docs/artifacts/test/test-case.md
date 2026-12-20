@@ -936,7 +936,7 @@ Ranked by probability of failure times impact. Each idea names the TC-NNN that h
 | 2 | A label in another language, or an actor addressed by a name other than the two declared | every screen label | English; Employee and HR Administrator only | TC-042 |
 | 2 | A screen that must not exist — archive, delete, audit view, permission screen, category administration, employee edit form, self-service correction | every route and rendered control, both sessions | none exists, none reachable by URL | TC-045 |
 | 2 | A client-side framework or client-side router in a page other than the clocking page's one script | every served page asset | one page-level script, nothing else | TC-046 |
-| 2 | A screen rendered outside the mandatory design reference | the palette, layout and component geometry of the rendered pages | **gap row 17** — no TC-NNN | — |
+| 2 | A screen rendered outside the mandatory design reference | the palette, layout and component geometry of the rendered pages | the palette, layout and component geometry match the design reference | **gap row 17** — no TC-NNN |
 | 2 | The directory page load exceeds 3 s | browser request → page usable | under 3 s including the result render | TC-054 |
 
 ### Workload basis for the response-time ideas
