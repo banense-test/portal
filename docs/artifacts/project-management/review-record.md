@@ -191,72 +191,72 @@ Scope of this review (per PR): the SAD Implementation View modules each PR touch
 
 ## Findings
 ### Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Elaboration I1 -->
 
-#### LCO exit criteria, iteration 3 (Reviewer lens read)
+Technical-lens LCA milestone review of the four phases' artifacts as they stand at the close of Elaboration iteration 1. Review type: exit-criteria verification for the LCA architecture gate, plus the per-artifact inspections the Work Order names. Date of work order: 2026-12-20. Entry criteria verified before inspection: all 11 inspected artifacts registered and readable (list_artifacts); the trace tree loaded (get_trace_chain, rootLevel Business); the issue tracker and build state read live before any verdict that states a repository fact.
+
+[PLAN] artifacts still without inspection: Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Design Model, Test Case, Change Request. TOTAL: 11 (order: SAD first, then Design Model, then Use-Case Model, then the rest).
+
+[EXIT] S2 complete: artifacts inspected=11 of 11, findings recorded=3.
+
+**Reconciliation of prior findings of this lens (all closed this milestone):**
+
+[PLAN] artifacts × prior findings of this lens with resolution==null: Iteration Plan: [1], Software Architecture Document: [4], Test Evaluation Summary: [2,3]. TOTAL: 4.
+[EXIT] S_RECONCILE complete: closed=4 (Resolved), deferred=0, rejected=0, recorded-again=0. Total disposed: 4 of 4.
+
+| Key | Artifact | Severity | What was fixed, verified in the current artifact |
+|---|---|---|---|
+| Iteration Plan#F1 | Iteration Plan | Minor | The plan states no build observation of its own any more: work items 14–15 cite the Risk List's R011 row by id; neither run id nor commit sha appears anywhere in it. |
+| Software Architecture Document#F5 | Software Architecture Document | Info | TheCOMP-001 Derives row registered the NFR-006 edge at the baseline as ordered; the trace tree returns NFR-006 → COMP-001 [Derives] and the Quality table carries the browser row. |
+| Test Evaluation Summary#F3 | Test Evaluation Summary | Minor | Test Scope scopes "the twelve cross-cutting mechanisms SS-01..SS-12"; M1 and Conclusions carry the same enumeration. |
+| Test Evaluation Summary#F4 | Test Evaluation Summary | Minor | The head-of-main row cites the Risk List's R011 row instead of restating a run id; the declared build of record row remains and is current. |
+
+**New findings this milestone (recorded before the inspections that cite them):**
+
+| Key | Artifact | Severity | Criterion | Finding | Owner |
+|---|---|---|---|---|---|
+| Use-Case Model#F4 | Use-Case Model | Major | trace-gap | The two Realizes edges COMP-003 → UC-010 and COMP-003 → UC-011 stand «SUSPECT → System Analyst» in the milestone trace tree (this milestone's facts name both as awaiting review): the SAD's COMP-003 row changed and the System Analyst, trace steward, has not registered the review. A suspect trace left open at phase close is a Major trace gap. | System Analyst, next turn |
+| Iteration Plan#F2 | Iteration Plan | Major | consumed-defect | The "Next Iteration Plan" quotes a per-iteration figure of the iteration still under review — "The E-2 forecast is rebuilt from the Elaboration E-1 measurement — 59,110,372 tokens ... 1:55:33 ... 773,296 characters" — as its forecast base. Measured actuals of closed phases are the only forecast numbers the process records; Elaboration is one phase with its LCA gate still unpassed, so no closed-phase actual exists for it and the plan restates a figure the Iteration Assessment and the Risk List (R007) already record. | Project Manager, at E-2 planning |
+| Design Model#F1 | Design Model | Minor | contained-defect | The physical-schema "Feed-back to the Designer" block claims the `## Persistent Data Classes` section "does not exist in the document yet" and orders the persistence blocks moved — while the same document's Design Overview section map states the content lives "under Design Packages and Classes", where it indeed stands. A self-contradiction inside one artifact; no role builds on the instruction (R013's avoid stage is specified independently in the Risk List and the Iteration Plan). | Database Designer, next turn |
+
+**Inspection results, per artifact (3 Fail points across 11 artifacts; every NotApplicable names why):** the complete point-by-point table and both summary diagrams are in the Findings and Disposition entries — the Compliance Matrix and Defect Distribution diagrams below carry the count of record.
+
+#### Per-artifact inspection table (Reviewer lens — LCA milestone review)
+
+| Artifact | Points | Pass | Fail | NotApplicable | Failing point and its finding |
+|---|---|---|---|---|---|
+| Development Case | 12 | 12 | 0 | 0 | none — deltas-only document, six triggers all verified not-fired, ownership intact |
+| Vision | 11 | 11 | 0 | 0 | none — all 21 constraints and 11 FRs carried; boundary verbatim; honest Inception dating (preserved in E-1, no finding targets it) |
+| Use-Case Model | 28 | 19 | 1 | 9 | IARI-TRACE — Use-Case Model#F4 (Major): the two COMP-003 edges stand SUSPECT; the 9 N/A are the BIZ-* points (Business Modeling inactive) |
+| Supplementary Specification | 9 | 9 | 0 | 0 | none — all nine NFRs with declared sources; all seven categories; no open question |
+| Risk List | 10 | 10 | 0 | 0 | none — 14 risks scored on the IARI bands; R013's and R014's trace rows verified in the tree |
+| Iteration Plan | 12 | 11 | 1 | 0 | ITP-SPEND — Iteration Plan#F2 (Major): the E-2 forecast quotes per-iteration figures of the open iteration |
+| Software Architecture Document | 15 | 15 | 0 | 0 | none — 12 components / 11 interfaces consistent across all views; ADR-001..009 complete; the NFR-006 edge registered |
+| Test Evaluation Summary | 8 | 8 | 0 | 0 | none — mission verdict MISSION NOT YET MET stated honestly; five defects listed; build citation matches the live read |
+| Design Model | 20 | 19 | 1 | 2 | IARI-COPY — Design Model#F1 (Minor): the stale "section does not exist yet" claim; the 2 N/A are the DSM-CAPSULES points (real-time-system = false) |
+| Test Case | 13 | 12 | 0 | 1 | none failing — 46 honest Blocked verdicts with runs cited and issues named (live-verified); TCS-COVERAGE N/A (applies from Construction on) |
+| Change Request | 11 | 10 | 0 | 1 | none — registry matches the live issue tracker exactly; CRQ-RELEASE N/A (applies from Transition on) |
+
+#### SCM verification behind this review
+
+- `scm_list_issues(all)`: five issues #4..#8, all open, `cr:approved` with assigned executors, priorities critical×2 / high×3, severities major — matching the Change Request artifact's registry and the Test Evaluation Summary's defect table exactly.
+- `scm_get_build_status`: run 50531663753 at commit 47818c55, success, `main` — the declared build of record cited in the Test Evaluation Summary stands, and the head-state condition remains owned by the Risk List's R011 row as the TES records.
+- 3 open pull requests (PR #1..#3, feature/E1-* → iteration/E1): in-flight Elaboration mechanism work retiring R006, R008, R001 — in scope, no phase-discipline finding, no verdict from this lens; their REQUEST CHANGES state is the Code Reviewer lens's record (Implementation Model#F1..#F5) and stands open in that lens's ledger.
+
+#### LCA exit criteria, Reviewer lens read
 
 | Exit criterion | Verdict | Basis this lens verified |
 |---|---|---|
-| Stakeholders agree on scope | Pass | The Vision carries the declared boundary verbatim (13 exclusions under Not in scope); CON-001..CON-021 all present; UC-001..UC-011 refine FR-001..FR-011 in the tree — no undeclared scope; the stakeholder confirmed scope at Gate A iteration 1 and that confirmation stands; the sanction refusal ordered only finding fixes, not scope changes |
-| Key risks identified with magnitude ratings | Pass | R001..R012 on the IARI scale with magnitude bands, re-read this iteration (R011 on the live SCM observation; R012 re-scored High on the materialised refusal); every Significant/High acceptance cites the STK-001 pre-granted policy and its class |
-| Feasibility of approach and plan | Pass | The candidate architecture inside the pinned versions with a clean trace tree; the build-head gap carried as R011 with its avoid stage the Integrator's Architecture Build in Elaboration E-1; measured actuals recorded in two currencies, never summed; scope never cut (CON-016) |
-| Plan aligned to the process | Pass | 11 of 12 plan points Pass: every work item, Resources role at work and exit criterion process-true for Inception I-3; objectives map to the exact findings this milestone closes; the one Fail (IARI-COPY, Iteration Plan#F1) is the copied-value defect the moderation held, contained |
+| The architecture baselined on UC-001, UC-007, UC-009 (EC-29, EC-32, EC-34, EC-36, EC-37, EC-38 family) | Pass on the artifacts | The SAD carries 12 components, 11 interfaces, ADR-001..009, the SS-01..SS-12 resolutions; the Design Model carries the realizations SEQ-001..SEQ-008, the physical schema TBL-001..TBL-004, the boundary classes and the navigation map; the eight outlined use cases are detailed; the register is re-read honestly |
+| Executable architecture proven (EC-30, EC-31) | Not met — honestly recorded | The Iteration Assessment, Test Case (46/46 Blocked), Test Evaluation Summary and Risk List all state the same fact: the three mechanisms sit on three unmerged feature branches, the CI provisions no store and no directory, and no test case reached Executed |
+| R013 avoided (EC-33) | Not met — honestly recorded | TBL-004 carries the subject columns; CLS-025, AuditEntry and INT-008 do not; the avoid stage moves to E-2 and the Risk List records it |
+| Suspect traces cleared (process obligation) | Fail (1 trace gap) | Use-Case Model#F4 — the two COMP-003 edges await the System Analyst's registration before the gate can be asked |
 
-#### Reviewer lens, iteration 3 (Reviewer lens — LCO milestone review, work order 2026-12-19)
-
-Inspected: all 8 artifacts the Work Order names — Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary. Open pull requests: none (S1B vacuous — no PR carries work its phase does not produce).
-
-**Reconciliation anchors (prior lens findings, resolution==null, 9 total):**
-[PLAN] artifacts × prior findings of this lens with resolution==null: Vision: [0], Use-Case Model: [1,2], Risk List: [0,1], Software Architecture Document: [3,4], Test Evaluation Summary: [0,1]. TOTAL: 9.
-[EXIT] S_RECONCILE complete: closed=8 (Resolved), deferred=0, rejected=0, re-recorded=1. Total disposed: 9 of 9.
-
-**Closures (resolve_artifact_finding, 8 Resolved):**
-
-| Key | Artifact | Severity | Criterion | What was fixed — evidence in the corrected artifact |
-|---|---|---|---|---|
-| Vision#F1 | Vision | Minor | contained-defect | The Product Overview diagram title drops the iteration stamp: "Portal — system boundary, actors and use cases" — Document Control alone carries the dating. |
-| Use-Case Model#F2 | Use-Case Model | Major | trace-gap | The suspect edge COMP-002 → UC-001 is cleared: the edge reads [Realizes] with no «SUSPECT» marker in the milestone trace tree, and the milestone facts record "Trace links awaiting review: none". The System Analyst's formal trace registration is done. |
-| Use-Case Model#F3 | Use-Case Model | Minor | contained-defect | The Use-Case Diagram title drops the iteration stamp. |
-| Software Architecture Document#F4 | Software Architecture Document | Minor | contained-defect | None of the SAD's diagrams carries an iteration stamp any more: the UC-007 and UC-009 sequence titles read "…— candidate architecture exercised (Use-Case view)" and the Data view "Portal — Data view: the record families the portal owns"; Document Control alone carries the dating. |
-| Risk List#F1 | Risk List | Minor | contained-defect | Risk Classification cites "the risk-magnitude scale of the IARI baseline… This register defines no scale of its own"; the dangling "Development Case §9.10" pointer is gone. |
-| Risk List#F2 | Risk List | Info | observation | The R011 row now re-reads the build state the SCM reports at every close, in the row itself (latest observed run 50531663753 at 47818c55, success), keeping the open state with the avoid stage unchanged — what the observation asked. |
-| Test Evaluation Summary#F1 | Test Evaluation Summary | Minor | contained-defect | Document Control reads iteration 3; the Test Summary table carries the per-iteration SCM read (declared run 50516901981 at 0c1a5bab, latest run read 50524225789 at ab5379b). |
-| Test Evaluation Summary#F2 | Test Evaluation Summary | Minor | contained-defect | Test Scope enumerates the twelve components COMP-001..COMP-012 with COMP-012's PortalEndpoint seam named; the enumeration matches the SAD's declaration. |
-
-**Re-recorded standing (record_artifact_finding, under its key, 1):**
-
-| Key | Artifact | Severity | Criterion | Why it stands |
-|---|---|---|---|---|
-| SAD#F5 | Software Architecture Document | Info | observation | Stands unchanged: the Architectural Goals table still asserts the COMP-001 response for NFR-006 that no Derives row registers; NFR-006's only registered edge is R009's DependsOn — a declared input only a risk points at is a leaf by nature, which the leaf rule does not judge. For the Elaboration Architecture Baseline: register the asserted COMP-001 — NFR-006 Derives row there, with the matching Quality row. No Inception rework is required. |
-
-**New findings this milestone (record_artifact_finding, 3 Minor — one at the round-1 inspection, two at the moderation round):**
-
-| Key | Artifact | Severity | Criterion | Recorded at | Finding | Owner |
-|---|---|---|---|---|---|---|
-| Test Evaluation Summary#F3 | Test Evaluation Summary | Minor | contained-defect | Round-1 inspection | Test Scope scopes the effort to "the eleven cross-cutting mechanisms SS-01..SS-11 of the Supplementary Specification", but that specification declares twelve — SS-12 (Clocking correction rule, CON-002, the mechanism the TES's own Testability paths and R008/R010 rows exercise). The mission's surface is under-counted while the mission claims whole-boundary coverage (objectives M1/M2). | Test Manager, next Test Manager turn |
-| Iteration Plan#F1 | Iteration Plan | Minor | contained-defect | Moderation round 2 (concern 1 upheld) | IARI-COPY — work items 5 and 8 and the I-3 critical-chain legend restate the build observation as the current SCM read ("latest main run 50524225789 at ab5379b, success"), while the Risk List — the R011 row's owner — re-reads against run 50531663753 at 47818c55, success (completed 2026-12-19 19:47:26Z), confirmed by the live scm_get_build_status read of this round. The plan repeats a fact its owning artifact has superseded. One defect, two lens records: the Management Reviewer lens carries its own Iteration Plan#F1 on the same defect. | Project Manager, next Project Manager turn |
-| Test Evaluation Summary#F4 | Test Evaluation Summary | Minor | contained-defect | Moderation round 2 (concern 2 upheld) | IARI-SCM — the Test Summary's per-iteration read names run 50524225789 at ab5379b, success, completed 2026-12-19 18:34:53Z as the latest `main`-branch run, while the SCM shows the latest main-branch run is 50531663753 at 47818c55, success (started 19:46:11Z, completed 19:47:26Z) — already complete when the artifact's read was recorded. A fact the artifact states about the repository does not match what the tools show now. The declared build-of-record row (run 50516901981 at 0c1a5bab, success) is still current. | Test Manager, next Test Manager turn |
-
-#### Per-artifact inspection entry, iteration 3 (Reviewer lens — LCO milestone review)
-
-Round-1 inspection recorded for all 8 artifacts (105 points); on the moderation round 2 the inspections of the Iteration Plan and the Test Evaluation Summary were recorded again after two points were re-verdicted Pass → Fail.
-
-| Artifact | Points | Pass | Fail | NotApplicable | Failing points and their findings; N/A basis |
-|---|---|---|---|---|---|
-| Development Case | 12 | 12 | 0 | 0 | none — 12 of 12 Pass |
-| Vision | 11 | 11 | 0 | 0 | none — 11 of 11 Pass (prior VIS#F1 closed) |
-| Use-Case Model | 28 | 21 | 0 | 7 | none failing; the 7 NotApplicable are the BIZ-* points — Business Modeling inactive (business-process-led = false, Development Case § Disciplines and Intensity) |
-| Supplementary Specification | 9 | 9 | 0 | 0 | none — every NFR-001..NFR-009 carried; every requirement cites its declared source id; consistency verified against Vision, UCM, SAD |
-| Risk List | 10 | 10 | 0 | 0 | none — prior RSK#F1/F2 closed; RSK-* and IARI-* all pass on the iterated register |
-| Iteration Plan | 12 | 11 | 1 | 0 | IARI-COPY — Iteration Plan#F1 (Minor, contained-defect): the superseded build observation restated at work items 5 and 8 and the I-3 critical-chain legend; re-verdicted Pass → Fail at moderation round 2 |
-| Software Architecture Document | 15 | 15 | 0 | 0 | none — 15 of 15 Pass; prior SAD#F4 closed; SAD#F5 Info stands |
-| Test Evaluation Summary | 8 | 6 | 2 | 0 | TES-UNCOVERED — TES#F3 (Minor): SS-01..SS-11 stated, twelve declared; IARI-SCM — TES#F4 (Minor): the latest-main-run row names run 50524225789 at ab5379b, superseded by run 50531663753 at 47818c55. TES#F4 re-verdicted Pass → Fail at moderation round 2. Prior TES#F1/F2 closed this milestone |
-
-#### Compliance Matrix (count of record, after moderation round 2)
+#### Compliance Matrix (count of record)
 
 ```plantuml
 @startuml
-title LCO milestone review iteration 3 - Reviewer lens compliance matrix after moderation round 2: artifacts x inspection points
+title LCA milestone review - Reviewer lens compliance matrix: artifacts x inspection points (Elaboration E1)
 
 skinparam classAttributeIconSize 0
 
@@ -276,10 +276,11 @@ class "Vision" as VIS {
 
 class "Use-Case Model" as UCM {
   points : 28
-  Pass : 21
-  Fail : 0
-  NotApplicable : 7
-  note : 7 N/A are BIZ-* - Business Modeling inactive
+  Pass : 19
+  Fail : 1
+  NotApplicable : 9
+  failing : IARI-TRACE -> UCM#F4 (Major)
+  note : 9 N/A are BIZ-* - Business Modeling inactive
 }
 
 class "Supplementary Specification" as SSS {
@@ -301,7 +302,7 @@ class "Iteration Plan" as ITP {
   Pass : 11
   Fail : 1
   NotApplicable : 0
-  failing : IARI-COPY -> ITP#F1 (Minor)
+  failing : ITP-SPEND -> ITP#F2 (Major)
 }
 
 class "Software Architecture Document" as SAD {
@@ -313,19 +314,43 @@ class "Software Architecture Document" as SAD {
 
 class "Test Evaluation Summary" as TES {
   points : 8
-  Pass : 6
-  Fail : 2
+  Pass : 8
+  Fail : 0
   NotApplicable : 0
-  failing : IARI-SCM -> TES#F4 (Minor)
-  failing2 : TES-UNCOVERED -> TES#F3 (Minor)
+}
+
+class "Design Model" as DM {
+  points : 20
+  Pass : 19
+  Fail : 1
+  NotApplicable : 2
+  failing : IARI-COPY -> DM#F1 (Minor)
+  note : 2 N/A are DSM-CAPSULES* - real-time-system = false
+}
+
+class "Test Case" as TC {
+  points : 13
+  Pass : 12
+  Fail : 0
+  NotApplicable : 1
+  note : TCS-COVERAGE N/A - the rule applies from Construction on
+}
+
+class "Change Request" as CR {
+  points : 11
+  Pass : 10
+  Fail : 0
+  NotApplicable : 1
+  note : CRQ-RELEASE N/A - applies from Transition on
 }
 
 class "Totals" as TOT {
-  artifacts : 8
-  points : 105
-  Pass : 95
-  Fail : 3 (all Minor, each with its findingKey)
-  NotApplicable : 7
+  artifacts : 11
+  points : 149
+  Pass : 134
+  Fail : 3
+  NotApplicable : 14
+  fails : 2 Major - 1 Minor, each with its findingKey
 }
 
 DC -[norank]-> TOT
@@ -336,140 +361,77 @@ RSK -[norank]-> TOT
 ITP -[norank]-> TOT
 SAD -[norank]-> TOT
 TES -[norank]-> TOT
+DM -[norank]-> TOT
+TC -[norank]-> TOT
+CR -[norank]-> TOT
 
 note bottom of TOT
-  Moderation round 2 of the Review Coordinator re-verdicted
-  two points of this lens: IARI-COPY on the Iteration Plan and
-  IARI-SCM on the Test Evaluation Summary, each Pass -> Fail
-  with its findingKey; both inspections were recorded again.
+  All 11 artifacts of the inspection universe carry this lens's
+  inspection of the LCA milestone; three Fail points, one per
+  recorded finding; every NotApplicable names why.
 end note
 @enduml
 ```
 
-#### Defect Distribution (count of record, after moderation round 2)
+#### Defect Distribution (count of record)
 
 ```plantuml
 @startuml
-title LCO milestone review iteration 3 - Reviewer lens defect distribution after moderation round 2: records by severity x artifact
+title LCA milestone review - Reviewer lens defect distribution: findings by severity x artifact (Elaboration E1)
 
 skinparam classAttributeIconSize 0
 
-class "Development Case" as DCf {
-  findings : 0
-  note : prior DC#F1 closed Resolved in iteration 2
-}
-
-class "Vision" as VISf {
-  findings : 0
-  note : VIS#F1 closed Resolved at this milestone
-}
-
 class "Use-Case Model" as UCMf {
-  findings : 0
-  note : UCM#F1 Resolved iteration 2; UCM#F2 (Major) Resolved at this milestone; UCM#F3 Resolved at this milestone
-}
-
-class "Supplementary Specification" as SSSf {
-  findings : 0
-  note : no finding ever recorded on it
-}
-
-class "Risk List" as RSKf {
-  findings : 0
-  note : RSK#F1 and RSK#F2 both Resolved at this milestone
+  Major : 1
+  keys : UCM#F4 trace-gap
+  open : the two COMP-003 Realizes edges to UC-010 and UC-011 stand SUSPECT - the System Analyst has not re-registered them since the SAD row changed
+  owner : System Analyst
+  prior : F1 F2 F3 all Resolved in Inception - no open prior finding of this lens
 }
 
 class "Iteration Plan" as ITPf {
+  Major : 1
+  keys : ITP#F2 consumed-defect
+  open : the E-2 forecast quotes per-iteration figures of the iteration still under review - the system records measured actuals of closed phases only
+  owner : Project Manager
+  prior : ITP#F1 (two lens records) Resolved this milestone - the build-observation copies are gone
+}
+
+class "Design Model" as DMf {
   Minor : 1
-  keys : ITP#F1 contained-defect, the superseded build observation restated at work items 5 and 8 and the I-3 critical-chain legend
-  note : recorded at moderation round 2, this lens's record of the defect the Management Reviewer lens carries under its own Iteration Plan#F1, one defect and two lens records, owner Project Manager
+  keys : DM#F1 contained-defect
+  open : the physical schema Feed-back block still says the Persistent Data Classes section does not exist while the same document's section map places the content under Design Packages and Classes
+  owner : Database Designer
+  prior : no prior finding of this lens
 }
 
 class "Software Architecture Document" as SADf {
-  Info : 1
-  keys : SAD#F5 observation
-  note : SAD#F4 closed Resolved at this milestone; SAD#F5 re-recorded standing, for the Elaboration baseline
+  open : 0
+  prior : F5 (Info observation, the NFR-006 edge) Resolved this milestone - the COMP-001 Derives row carries NFR-006 and the tree returns the edge
 }
 
 class "Test Evaluation Summary" as TESf {
-  Minor : 2
-  keys : TES#F3 contained-defect (SS-01..SS-11 stated, twelve declared); TES#F4 contained-defect (the latest-main-run row names run 50524225789 at ab5379b, the SCM shows run 50531663753 at 47818c55)
-  note : TES#F3 recorded at the round-1 inspection; TES#F4 recorded at moderation round 2 on the upheld concern; owner Test Manager
+  open : 0
+  prior : F3 F4 (both Minor) Resolved this milestone - the twelve mechanisms SS-01..SS-12 and the R011 citation
 }
 
-class "Totals of this lens" as TOT {
-  open : 4 (3 Minor, 1 Info)
-  newly recorded this milestone : 3 (TES#F3 at round 1; TES#F4 and ITP#F1 at moderation round 2)
-  closed this milestone : 8 (8 Resolved)
-  re-recorded standing : 1 (SAD#F5)
-  open Critical : 0
-  open Major : 0 of this lens
+class "Live-verified against the SCM" as SCM {
+  issues : 5 - all #4..#8 open, cr:approved, assigned
+  build : run 50531663753 at 47818c55 success on main
+  PRs : 3 open feature PRs to iteration-E1, in-flight Elaboration mechanism work - recorded by the Code Reviewer lens as REQUEST CHANGES (IM#F1..IM#F5), no verdict from this lens
 }
 
-DCf -[norank]-> TOT
-VISf -[norank]-> TOT
-UCMf -[norank]-> TOT
-SSSf -[norank]-> TOT
-RSKf -[norank]-> TOT
-ITPf -[norank]-> TOT
-SADf -[norank]-> TOT
-TESf -[norank]-> TOT
-@enduml
-```
+UCMf -[norank]-> SCM
+ITPf -[norank]-> SCM
+DMf -[norank]-> SCM
+SADf -[norank]-> SCM
+TESf -[norank]-> SCM
 
-#### Moderation round 2 — the Review Coordinator's two concerns on this lens's inspection, iteration 3 (Reviewer lens — LCO milestone review)
-
-The Review Coordinator questioned this lens's round-1 inspection on two concerns, both the same defect class: an examined artifact restating a build observation the artifact that owns it (the Risk List's R011 row) has superseded. Both concerns were examined from the artifacts and a live `scm_get_build_status` read this round, never from memory. Both concerns are answered **upheld** — where a concern shows a verdict of this lens was wrong, this lens records the finding and records the inspection of that artifact again; round 2 of at most 2 was consumed and the review of this lens is now satisfactory.
-
-| Concern | Artifact | Point questioned | What the concern showed, and the verification behind the answer | Answer | Finding recorded | Point re-verdicted |
-|---|---|---|---|---|---|---|
-| 1 | Iteration Plan | IARI-COPY (round-1 Pass) | Work items 5 and 8 and the I-3 critical-chain legend restate the build observation as the current SCM read ("latest main run 50524225789 at ab5379b, success") while the Risk List — the R011 row's owner — re-reads against run 50531663753 at 47818c55, success (completed 2026-12-19 19:47:26Z). Verified: the live SCM read of this round returns run 50531663753, commit 47818c55, success on `main` — the concern's premise holds and the round-1 Pass does not. | UPHELD | Iteration Plan#F1 — this lens's record, Minor, contained-defect (one defect, two lens records; the Management Reviewer lens carries its own Iteration Plan#F1 on the same defect) | Fail, naming Iteration Plan#F1 |
-| 2 | Test Evaluation Summary | IARI-SCM (round-1 Pass, with evidence that the live read matched the Test Summary rows) | The Test Summary's per-iteration read names "Latest `main`-branch run of the same workflow: run 50524225789 at ab5379b, success, completed 2026-12-19 18:34:53Z" while the Risk List's R011 row reports that observation superseded by run 50531663753 at 47818c55, success (completed 19:47:26Z). Verified against the same live SCM read — the newer run had already completed when this artifact's read was recorded (the TES#F1 resolution is timestamped 19:56:04Z), so the round-1 Pass and its evidence do not hold. | UPHELD | Test Evaluation Summary#F4 — Minor, contained-defect | Fail, naming TES#F4 |
-
-**What the round re-records and what it does not.** The inspections of the Iteration Plan and the Test Evaluation Summary were recorded again this round: the Iteration Plan now reads 11 Pass / 1 Fail and the Test Evaluation Summary 6 Pass / 2 Fail — all three Fails Minor, each naming its findingKey, none holding a milestone. All unaffected points and all other artifacts' inspections stand as recorded at the round-1 inspection. The declared build-of-record fact (run 50516901981 at 0c1a5bab, success) is current in both artifacts and was never the defect; only the latest-main-run observation copies a fact the Risk List's R011 row owns. The remediation each finding names is one fact, one place: the owning artifact (the Risk List's R011 row) carries the observation; the consumers cite it.
-
-```plantuml
-@startuml
-title Reviewer lens - moderation round 2 (LCO, Inception iteration 3): the two concerns and their answers
-
-class "Concern 1 - Iteration Plan" as C1 {
-  quote : work item 5, work item 8, I-3 chain legend
-  restated : latest main run 50524225789 at ab5379b
-  owning artifact : Risk List - R011 row
-  owner carries : run 50531663753 at 47818c55, success
-  scm read : run 50531663753 confirmed live
-  answer : UPHELD
-  finding : Iteration Plan#F1 - Minor, contained-defect
-  point re-verdicted : IARI-COPY Pass -> Fail
-  owner role : Project Manager
-}
-
-class "Concern 2 - Test Evaluation Summary" as C2 {
-  quote : latest main run 50524225789 at ab5379b
-  owning artifact : Risk List - R011 row
-  owner carries : run 50531663753 at 47818c55, success
-  scm read : run 50531663753 confirmed live
-  answer : UPHELD
-  finding : Test Evaluation Summary#F4 - Minor, contained-defect
-  point re-verdicted : IARI-SCM Pass -> Fail
-  owner role : Test Manager
-}
-
-class "Moderation outcome" as OUT {
-  rounds : 2 of at most 2
-  verdict on the review : satisfactory
-  open of this lens : 3 Minors - TES#F3, TES#F4, ITP#F1
-  open project Major : 1 - Review Record#F1, the gate record
-  ask : Management Reviewer re-asks Gate A once
-}
-
-C1 --> OUT : answered with its key
-C2 --> OUT : answered with its key
-
-note bottom of OUT
-  One fact, one place: both defects repeat the build
-  observation the Risk List owns. Remedies cite the R011
-  row instead of restating a run id.
+note bottom of SCM
+  No new finding is recorded against the five Code Reviewer Majors -
+  they belong to the Code Reviewer lens and stay in its ledger;
+  this lens verified their effect surfaces (Test Case verdicts,
+  the TES defect table, the Change Request registry).
 end note
 @enduml
 ```
