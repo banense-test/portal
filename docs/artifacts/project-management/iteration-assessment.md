@@ -278,6 +278,124 @@ endlegend
 @enduml
 ```
 
+### Elaboration iteration 1 — the four phase objectives
+
+Judged against the exit criteria the Iteration Plan carried for this iteration (EC-29..EC-38) and the Test Evaluation Summary. A criterion is judged on its own evidence — the artifact section or test result named beside it. The findings open at this assessment are cited beside the line they bear on; their closure is the recording lens's act in the milestone review that follows this record.
+
+| Phase objective | Outcome | Basis |
+|---|---|---|
+| Establish Architecture Baseline | Not met — variance F | The baseline is carried in the Software Architecture Document and resolved in the Design Model — SEQ-001, SEQ-002, SEQ-003, the eleven interfaces INT-001..INT-011, the physical schema TBL-001..TBL-004, the navigation map. It is not PROVEN: the three mechanisms sit on three unmerged feature branches under REQUEST CHANGES (Implementation Model#F1..#F5) and the head of `main` carries the web scaffold only — EC-29 met, EC-30 and EC-31 not met |
+| Address High-Risk Elements | Partly met — variance E, variance G | R001's empty-attribute path is designed at CLS-020 and INT-009 but never executed (Implementation Model#F3); R008's idempotency key is designed as `ux_clocking_idempotency_key` but has never fired (Implementation Model#F2); R006's script is written and asserted by substring, never run (Issue #5); R013's avoid stage landed its columns in TBL-004 and not in CLS-025 — EC-35 met, EC-31 and EC-33 not met |
+| Refine Requirements | Met | The eight outlined use cases are detailed (UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011), the NFR thresholds are fixed in the Supplementary Specification and the screen storyboards are drawn against the CON-019 design — EC-34 |
+| Develop Detailed Plan | Met — variance H on the forecast | The plan carries E-1 as the current plan and E-2 as the next, no work item sized in a unit this system does not measure, the measured Inception actual as its base in both currencies reported apart, no declared scope cut and no agent role added — EC-37, EC-38 |
+
+**The iteration's own objectives, against EC-29..EC-38.**
+
+| # | Objective | Outcome | Evidence |
+|---|---|---|---|
+| O1 | The architecture is baselined and PROVEN on UC-001, UC-007, UC-009 | Not met — the baseline holds, the proof does not exist | Software Architecture Document and Design Model carry the three realizations; the executable architecture is on three feature branches and the head build runs green on the scaffold only (Implementation Model#F1..#F5) — EC-29 met, EC-30 and EC-31 not met |
+| O2 | The mechanisms the top technical risks name are built, not asserted | Not met — built and not exercised | Implementation Model in the SCM: R006 script, R008 migration, R001 gateway exist on three branches and on none of them was the mechanism run; all 46 Test Cases Blocked |
+| O3 | The remaining eight use cases are detailed and the NFR thresholds fixed | Met | Use-Case Model — UC-002..UC-006, UC-008, UC-010, UC-011 with main flow, alternatives and a diagram each; Supplementary Specification thresholds; Use-Case Model Interaction storyboards against `docs/inputs/employee-portal-design.html` |
+| O4 | The Design Model carries the analysis classes, design classes, interface contracts, physical schema and navigation map the Architecture Baseline Gate accepts | Not met — the artifacts exist, the gate verdict does not | Design Model complete; Review Record carries the Code Reviewer's five Major findings on the Implementation Model; no acceptance of the architecture build is recorded |
+| O5 | The risk register is re-read against what Elaboration proved; R011's avoid stage executed | Partly met | Risk List re-read — R001, R007, R008, R011, R012, R013 re-scored, R014 raised, none retired; R011's avoid stage did not execute (the mechanisms are unmerged) and its stage moves to Elaboration E-2 |
+
+**Variance E — the architecture test execution produced no executed result.** Root cause: the mechanisms exist on three feature branches that no build merges, and the CI pipeline provisions no PostgreSQL 18 and no stand-in directory, so no constraint can fire and no LDAP bind can happen (Issues #4, #6, #7, #8). Adjustment: the five approved change requests are the first Implementation and Test work of Elaboration E-2, and EC-31 carries into Elaboration E-2 with the same wording. No declared requirement or constraint is touched and no scope is cut.
+
+**Variance F — the executable architecture is not on the head of `main`.** Root cause: PR #1, PR #2 and PR #3 each carry a mechanism and each is under REQUEST CHANGES — three design divergences and one untested delivery (Implementation Model#F1..#F5). Adjustment: the five Majors are reworked in Elaboration E-2 before the Architecture Build rests on the head; the first merge of the three branches is registered as R014; EC-30 and EC-36 carry into Elaboration E-2.
+
+**Variance G — R013's avoid stage did not land in the class.** Root cause: the physical schema added `subject_news_item_id`, `subject_ad_user_id`, `subject_calendar_date` and `ck_audit_subject` to TBL-004 and stated that CLS-025 "must carry the matching attributes", but CLS-025 AuditRecord, the AuditEntry command and INT-008 `AppendAsync` carry none of the three. Adjustment: the Designer's Design Model stage of Elaboration E-2 completes the avoid action; R013 stays open at Significant, strategy `avoid`, its stage moved.
+
+**Variance H — the Elaboration forecast no longer stands on the Inception base.** Root cause: one Elaboration iteration cost 59,110,372 tokens of agent work and 1:55:33 of agent elapsed time and closed none of the three exit criteria that require execution — 2.7 times the tokens of the three closed Inception iterations combined, on a live artifact surface that rose from 331,018 to 773,296 characters. Adjustment: R007 is re-scored to High (P4 × I4 = 16); the E-2 plan and every later forecast are rebuilt from the Elaboration E-1 measurement; no token cap is set and no declared scope is cut or deferred to fit either figure (CON-016).
+
+**No objective was declared met on an assertion.** The three objectives that required execution (O1, O2, O4) are recorded not met and each carries its reason and its adjustment. The LCA milestone is not this record's to declare — the milestone review reads this assessment, and Gate B is the stakeholder's answer.
+
+```plantuml
+@startuml
+title Portal — Elaboration E-1 as executed: the critical chain, the variances, and where each adjustment lands
+
+start
+
+:Process Engineer — Development Case · Contribution Guide
+Environment — Medium
+the Development Case for Elaboration, docs/CONTRIBUTING.md carries the code and test conventions;
+
+:Requirements — Use-Case Specification, thresholds, storyboards
+System Analyst, Requirements Specifier, User Interface Designer — High
+the eight outlined use cases detailed, the NFR thresholds fixed in the Supplementary Specification,
+the screen storyboards drawn against the CON-019 design;
+
+:Analysis & Design — Architecture Baseline, Design Model, physical schema, navigation map
+Software Architect, Designer, Database Designer, User Interface Designer — Critical
+ACL-001..ACL-016, CLS-012..CLS-027, INT-001..INT-011, SEQ-001..SEQ-008,
+TBL-001..TBL-004 with their indexes, triggers and privileges;
+
+if (does CLS-025 AuditRecord carry the subject columns?) then (no)
+  :VARIANCE G — the avoid stage of R013 did not land;
+  note right
+    TBL-004 carries subject_news_item_id, subject_ad_user_id,
+    subject_calendar_date and ck_audit_subject. CLS-025 and the
+    AuditEntry command carry none, and INT-008 requires none.
+    Adjustment: R013 stays open, avoid, its stage the Designer's
+    Design Model stage in Elaboration E-2.
+  end note
+else (yes)
+  :the audit class carries its subject columns;
+endif
+
+:Implementation — Executable Architecture on three feature branches
+Implementer, Code Reviewer — Medium
+PR #1 (R006), PR #2 (R008), PR #3 (R001) carry the three mechanisms;
+
+if (did the Code Reviewer accept the three PRs?) then (no — five Major findings)
+  :VARIANCE F — the mechanisms sit on three unmerged branches;
+  note right
+    the head of main carries the web scaffold only.
+    Code Reviewer: REQUEST CHANGES, Implementation Model F1..F5.
+    Adjustment: the five Majors are reworked in Elaboration E-2 before
+    the Architecture Build rests on the head, and the avoid stage of
+    R011 moves to Elaboration E-2.
+  end note
+else (yes)
+  :the architecture merges and the build rests on the head;
+endif
+
+:Test — 46 Test Cases designed, Architecture Test Execution
+Test Manager, Test Designer, Tester, Test Analyst — Medium
+TC-001..TC-003 the mandatory AC-005 path, TC-014 and TC-015 the empty-attribute read,
+TC-020..TC-032 the CSV contract;
+
+if (did any Test Case execute?) then (no — every case Blocked)
+  :VARIANCE E — 46 Test Cases, every one Blocked;
+  note right
+    no Pass, no Fail, no result recorded against any build.
+    Five defects raised: Issues 4..8, all approved as Change Requests.
+    Adjustment: the five CRs are Elaboration E-2's first Implementation
+    and Test work, EC-31 carries into Elaboration E-2.
+  end note
+else (yes)
+  :executed results recorded against the mission;
+endif
+
+:Project Manager — Iteration Assessment and Risk List re-read
+thirteen risks re-read, none retired, R001, R007, R008, R011 and R013 re-scored on what the iteration proved;
+:VARIANCE H — one iteration cost 59,110,372 tokens and 1:55:33 of agent time;
+R007 re-scored to High, the E-2 forecast rebuilt from this measurement;
+
+:LCA milestone review — follows this assessment;
+:Stakeholder LCA confirmation gate — asked once, by the Management Reviewer;
+
+stop
+
+legend right
+  No declared scope was cut or deferred, and no agent role was added.
+  Tokens and elapsed time are agent work, the gate is days of queue time —
+  reported apart, never summed. No token cap exists (CON-016).
+  Business Modeling is inactive (business-process-led = false),
+  Capsule Designer — real-time-system = false.
+endlegend
+@enduml
+```
+
 ## Adherence to Plan
 Fourteen of the sixteen planned work items had run when this assessment was written; items 15 and 16 — the LCO milestone review and the stakeholder confirmation gate — follow it. Twelve of the fourteen ran as the plan carried them. Two showed variance: one produced more than the plan expected for it (variance B), one exit condition held only at an earlier commit than the head of the branch (variance A).
 
