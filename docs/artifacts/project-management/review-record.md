@@ -1222,36 +1222,85 @@ end note
 No finding is recorded and none is reconciled: the ledger carries no open finding of this lens on any of the 13 registered artifacts, so there is nothing to close, re-record, defer or reject. The reconciliation state and the inspection state close vacuously — zero open lens findings, zero artifacts this Work Order hands this lens to inspect. This verdict is the gate read, not a review pass: it sustains the prior BR-OK-INACTIVE decisions and states the evidence each prior round's read produced.
 
 ### Management Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2, LCA milestone review - Management Reviewer lens -->
+**LCA milestone review — the lens's verdict on what the milestone reviews: Not Accepted.** With zero Critical open of this lens, the phase iterates: the remedy is convergence in one more iteration of the phase carrying EC-30, EC-31, EC-40, EC-41 and EC-42 with their wording intact — the F7 correction on PR #24 (Issue #26, priority:critical, executor Implementer), then the merge in the register's order, the Integrator's Architecture Build at the then-head of `main`, the Architecture Baseline Gate's verdict on the merged build, and executed results for the wire, script and export paths with the store assertions landing (Issues #5, #6, #7, #17, #18, #19, #27, #28) — never a scope cut (CON-016) and never an added agent role. The gate ask is asked once, by this lens, after the Review Coordinator finds the review satisfactory; Review Record#F2 keeps the gate-progression record open until the grant, and re-records on a refusal.
 
-**Verdict on advancing past the Lifecycle Architecture milestone: Not Accepted (No-Go).**
+**What the verdict rests on** — architecture stable, plan credible, requirements baseline untouched, and one convergence gap:
 
-- The milestone cannot be sanctioned at this ask: EC-30 (executable architecture on the head of main), EC-41 (R014 after the merge) and EC-42 (an executed result per architecturally significant path) stand unmet, each behind the composition-root blocker Issue #15; EC-31, EC-36 and EC-40 stand partly met on the same hold. The three approved mechanism branches (PRs #12, #13, #10, each carrying the Code Reviewer lens's APPROVED) cannot compose because they rewrite one composition root — `src/Portal.Web/Program.cs` — and the head of `main` carries the web scaffold only (run 50531663753 at 47818c55).
-- **The conditions this verdict orders** (each verified next gate):
-  1. The CCB-approved rebase Issue #15 orders composes the three branches over one composition root (Implementer, `priority:critical`), the merge in the register's order — store contract, then LDAP read, then page script — and the Integrator's Architecture Build establishes the successful run at the then-head (R011's avoid stage, R014 retired on the evidence).
-  2. Executed results for the wire, script and export paths (Issues #7, #5, #6 after the rebase clears the hold) and for TC-040 — an Executed verdict stands where a Blocked verdict stood in for execution (EC-42).
-  3. The System Analyst's Formal Trace Registration clears the 15 suspect audit-class edges (Use-Case Model#F5) before the Gate B ask.
-  4. The Minors of this lens (Risk List#F2, #F3; Iteration Assessment#F2) close in the Project Manager's next turns - replace each restated suite/outcome quote with a citation to the owner register.
-- **The remedy is convergence in one more iteration of the phase** — never a scope cut (CON-016), never a deferral of declared scope, never an added agent role. The plan's own E-2 convergence statement carries this; the next iteration is the same phase's next iteration.
-- **Not this ask's question:** the Gate B ask is this lens's once, after the Review Coordinator finds the review satisfactory — the stakeholder's confirmation and sanction each its own answer, the open records inside the question's context. No Critical exists project-wide; the escalation invariant is not exercised.
+| Lens verdict component | Standing | Evidence |
+|---|---|---|
+| Architecture baselined and formally reviewed | Met | SAD: all 4+1 views, mechanisms SS-01..SS-12 resolved in the pinned stack, gate verdict accepted on `PR #16` (EC-36's E-2 record, verified — Iteration Assessment#F3 closed on it); R013's amendment landed end to end (TBL-004 → CLS-025 → INT-008 → `AuditTrailWriter.ValidateSubject`); the composition amendment landed |
+| Elaboration risk retirement | Not met | R013 retired; R008 store-half executed (TC-033 Pass, run 50634013952); R001, R006, R014 and R011 carry no cause removal across E-1→E-3 — the top-4 risk trend is not decreasing |
+| Executable architecture on the head of `main` | Not met | Issue #26 holds PR #24 CHANGES REQUESTED on Implementation Model#F7; `iteration/E3` carries no commit; the head carries no architectural mechanism (Risk List's R011 row owns the build observation, cited by id) |
+| Executed results on the three paths | Not met | Store half executed (TC-033 Pass; TC-002/TC-037 Partial per the owner registers); the AC-005 client half awaits Issue #5's harness, the LDAP wire Issue #7, the CSV contract Issue #6 (TC-056 fails — Issue #27), Issue #28's twelve unasserted boundaries |
+| Change requests closed on verification rows | Not met | None closed this iteration; #5..#8, #17..#20, #26..#28 open, each behind the merge |
+| Requirements baseline + trace registration | Met | UC-001..UC-011 traced 1:1, none added or dropped; EC-48's fifteen Realizes edges clean (no SUSPECT) |
+| Construction plan credibility | Met | C-1/C-2/C-3 use-case-driven, grounded in the closed Inception actual alone; no scope cut, no added role (CON-016 held) |
 
-**The review's evidence base, stated so it is auditable:**
+```plantuml
+@startuml
+title Portal — the convergence path from this E-3 close to the LCA gate
 
-| Evidence read live this milestone | What it decided |
-|---|---|
-| `read_artifact_findings` (whole-ledger read) | 0 Critical; this lens's three disposals; the open Major UCM#F5; the Code Reviewer's Minor IM#F6; every prior record of this lens verified against the corrected artifacts before closure |
-| Risk List (all sections) | 14 risks, band-verified scoring, the R013 retirement verified on its cited section, the two avoid stages named (stage, role, phase), the acceptances citing the STK-001 pre-grant; the stale test-state quotes in R008 and the classification narrative recorded as Risk List#F2/#F3 |
-| Iteration Plan (all sections) | Roadmap, E-2 work items, objectives, scope allocation, AC binding, evaluation criteria, unanchored diagrams; the forecast base clean (Iteration Plan#F2 resolved and verified) |
-| Iteration Assessment (all sections) | Objectives met/missed per iteration, one line per EC with evidence, variances with root cause and adjustment, the reconciliation section; the stale quotes in the EC-31/EC-40/EC-42 cells recorded as Iteration Assessment#F2 |
-| Review Record sections (lens blocks) | The Reviewer lens's 11-artifact inspection table, the Code Reviewer lens's 4-PR disposition, the RC's moderation; the five Code Reviewer Majors read closed |
-| Change Request ledger (Decisions and Status) | The CCB dispositions: #15/#17/#18/#19/#20 approved with executors; #4 closed `cr:complete`; #5/#6/#7/#8 open on recorded verification criteria; none deferred, none rejected; PR #16 closed; the three approved vehicles held by Issue #15 |
-| Trace chain read (R013 subtree) | The register's declared edges hang where its Traceability row names them; no NO TRACE and no SUSPECT on any risk end; the 15 suspect audit-class edges are the Use-Case Model's steward act (#F5), not the register's |
+start
 
-**The one Major this lens re-recorded:** Review Record#F2 — the Gate B progression record stays open; it closes on the stakeholder's grant at the re-asked Gate B question, never on an artifact correction.
+:Issue #26 (priority:critical, executor Implementer)
+Implementation Model F7 corrected on PR 24
+— the clocking POST moved to a ClockingModule extension,
+the using directives dropped;
+
+:Code Reviewer re-review of PR 24 — the rework chain
+F8 (retry branch) and F9 (script harness) ride the same PR;
+
+:PR 24 merges into iteration/E3 — R014's avoid stage;
+
+:iteration/E3 to main iteration-close PR opened and merged
+— the head of main carries the architectural mechanisms;
+
+:Integrator — Architecture Build at the then-head of main
+— R011's avoid stage: a successful run of ci yml
+(observed from the Risk List R011 row, never restated);
+
+:Software Architect — Architecture Baseline Gate verdict
+on the merged build (accepted, or a departure raised) (EC-36);
+
+:Test — Issues #5 (retry harness), #7 (directory over TCP),
+#6 (export to contract) close on their verification rows;
+#17, #18, #19 land the store assertions;
+executed results for the three paths (EC-31, EC-42)
+— TC-056 (Issue #27) and the twelve boundaries (Issue #28);
+
+:Issue #26 closes on its verification row (EC-40);
+
+:Project Manager re-reads the register (EC-51);
+
+:LCA milestone review re-asks Gate B once,
+after satisfactory moderation (EC-53);
+
+if (stakeholder confirms the LCA and grants the sanction?) then (yes)
+  :Review Record F2 closes;
+  :LCA milestone passed — Construction C-1 starts;
+else (no)
+  :another iteration of the phase — never a scope cut;
+  stop
+endif
+
+stop
+
+legend right
+  Every step above is already a work item of the E-3 plan
+  carried into E-4 with its wording intact — no criterion
+  reworded, no scope cut, no added role (CON-016).
+  The gate is this lens's once, after a satisfactory review.
+endlegend
+@enduml
+```
+
+**Health scorecard:** Scope Green (eleven use cases stand, trace clean, none cut); Schedule Red (third unplanned iteration; the milestone returns Not Accepted; convergence on one blocker ahead); Cost Red (third consecutive reading above the only closed-phase base — R007 High, no token cap, CON-016 held); Quality Amber (design and trace clean, store half executed, the failing case recorded as a defect — but the wire, script, export paths carry no Executed verdict). Two red dimensions are the explicit convergence work.
+
+**The one open finding of this lens** (Review Record#F2, Major, occurrence 3): the gate-progression record stays open because the gate is not granted this turn — my Work Order put the review turn, not the gate ask; the ask runs after satisfactory moderation, when the process calls this lens again. When the Gate B question is granted, this finding closes; on a refusal it re-records. Nothing in this record makes a milestone claim, and the verdict is the review's — this lens's block is where the verdict is recorded. Nothing is left open of this lens's work order that its state machine names executable this turn: the five prior findings disposed in the ledger, the three inspections recorded across a full pass of every point, the convergence path diagrammed, the verdict stated.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I2 -->
