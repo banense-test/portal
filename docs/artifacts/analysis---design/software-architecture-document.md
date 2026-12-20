@@ -1113,14 +1113,14 @@ No throughput, concurrency or resource-usage threshold is invented. The one cach
 |---|---|---|
 | Vision of the product stable | Declared scope unchanged | the declared scope and its eleven use cases stand as confirmed at the LCO gate; this baseline refines UC-001..UC-011, it adds none and drops none |
 | Architecture stable | Baseline produced — for review | all 4+1 views baselined: Logical (12 components, 11 interfaces), Process (one request-scoped process; the transaction boundary of every write path), Deployment (internal-network topology, one deployment unit), Implementation (static source organisation), Data (four record families, clocking correction chain), Use-Case (UC-001, UC-007, UC-009, UC-011 realized); the mechanisms SS-01..SS-12 resolved to a concrete solution inside the pinned stack |
-| Major risks credibly resolved by an executable prototype | Open — mechanism designed, evidence not yet | R001, R003, R006, R008, R009 are answered by mechanism design in this document; none is yet evidenced by running code. The Implementer builds the mechanism; the measurement and the stand-in exercises named in the risk table are the evidence that closes them |
+| Major risks credibly resolved by an executable prototype | Open — retirement mode recorded per risk, evidence not yet | the retirement disposition of each architectural risk is recorded and stated in the Top technical risks table: R001, R006 and R008 `single-mechanism` (the mechanism built in `src/`, with its acceptance criteria), R003 and R009 `analysis-only` (reasoned against the declared constraints). No evidence exists yet: no number in this document is a measurement and no mechanism has been exercised |
 | Construction plan detailed and credibly estimated | Not this artifact | the Project Manager's Iteration Plan; the priority order of the architecture-significant use cases is recorded in the Use-Case View for that planning |
 | Stakeholder agreement that the vision is achievable with plan + architecture | Not this artifact | the LCA gate; nothing in this baseline reopens the confirmed scope |
 | Actual expenditure against planned acceptable | Not this artifact | the Project Manager's Iteration Assessment |
 
 **Open architecture items carried out of this baseline.**
 
-- Evidence for R001, R006, R008, R009: the mechanisms are designed (SS-09, SS-08, SS-07) but not yet measured or exercised; no number in this document is a measurement.
+- Evidence for R001, R006, R008: the mechanisms are designed (SS-09, SS-08) and their retirement mode is recorded as `single-mechanism` with acceptance criteria, but nothing is yet exercised or measured.
 - Two libraries the mechanisms resolve to — `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0 and `System.DirectoryServices.Protocols` 10.0.0 — are resolved against the registry inside the .NET 10 pin; the version policy holds no pin for them, and the registry's latest stable sits in an 11.x line beyond the pinned major. The Implementer honours the 10.x line, not the registry's latest.
 - The version policy was re-read this iteration and is unchanged (.NET 10, PostgreSQL 18); no version in the Technology baseline moved.
 
