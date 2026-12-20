@@ -27,6 +27,235 @@
 A case whose outcome needs a build run cites the Risk List's R011 row for the condition that the run must describe the then-head of `main`; this catalog restates neither the observation nor a run id. The audit-class Realizes edges this catalog's Tests edges reach through — CLS-025 AuditRecord, INT-008 IAuditTrail and ACL-014 against UC-003, UC-004, UC-005, UC-008 and UC-011 — stand formally registered by the System Analyst, so every Tests edge of this catalog ends on a use case whose realizing classes are trace-complete.
 
 **[OMITTED: Test Plan — trigger not fired (Development Case § Optional Artifact Triggers: no formal delivery, regulatory audit or contractual test reporting). The Iteration Plan defines this iteration's testing scope; the Test Evaluation Summary carries the mission and its verdict.]**
+
+### Coverage Gaps
+
+**What this enumeration is.** The ranked test ideas derived from the declared boundary — every use case scenario (main, alternative, exception), the twelve supplementary mechanisms SS-01..SS-12, the nine NFRs, the twenty-one constraints and the five acceptance criteria — scored by probability of failure times impact on stakeholder value. An idea that a registered TC-NNN already hunts is recorded in the `Ideas` block of the Test Case group that carries the case, with its boundary values and expected results. An idea whose rank is 1 or 2 and that no TC-NNN hunts stands below as a gap for the Test Designer to turn into a TC-NNN. A gap is a finding, not a waiver.
+
+**Ranking scale.** Rank 1 — the failure silently corrupts a record the export, the audit trail or the directory reports as fact, or lets a declared invariant break where no one sees it. Rank 2 — the failure breaks a declared invariant or refuses a path a stakeholder relies on, visibly. Rank 3 — a visible deviation the employee or HR notices on screen. Rank 4 — cosmetic. Rank 3 and rank 4 ideas stand in the `Ideas` blocks and are not listed as gaps.
+
+**Gaps converted into Test Cases in Elaboration iteration 2.** Nine ideas of the enumeration were turned into TC-047..TC-055, because each hunts a failure on one of the three use cases E-2 proves.
+
+| Idea | Now covered by | Targets |
+|---|---|---|
+| a session expiring inside the 5-minute retry hold | TC-047 | UC-001, AC-005, NFR-004, SS-01 |
+| a page reload inside the hold losing the press or minting a new key | TC-048 | UC-001, AC-005, SS-08 |
+| the day after an incomplete day offering Clock Out for yesterday | TC-049 | UC-001, CON-001 |
+| a refused press retrying from the held queue | TC-050 | UC-001, CON-001, AC-005 |
+| LDAP filter metacharacters in a search criterion | TC-051 | UC-007, CON-006 |
+| a `FullName` carrying a comma or a quote misaligning the CSV columns | TC-052 | UC-009, FR-009, SS-07 |
+| `HoursWorked` on a DST transition day computed from wall-clock | TC-053 | UC-009, FR-009, CON-008 |
+| the directory page load exceeding NFR-001's threshold | TC-054 | NFR-001, UC-007, R006 |
+| an anonymous request served — the SSO boundary bypassed | TC-055 | NFR-004, SS-01, every UC |
+
+**Gaps converted into Test Cases in Elaboration iteration 3.** Seven rank 1 and rank 2 rows of this ledger became TC-056..TC-059 and TC-062, TC-064, TC-065 — each hunts a failure on one of the three use cases E-3 proves (UC-001, UC-007, UC-009) or on the store constraint that decides its export. Three further cases, TC-060, TC-061 and TC-063, were minted from the baseline schema read for the constraint assertions Issue #19 names and no TC-NNN hunted; they carry no gap-row number.
+
+| Idea | Now covered by | Targets |
+|---|---|---|
+| a day corrected twice: the supersession chain resolves to an intermediate row | TC-064 | UC-011, UC-009, FR-009, CON-002, SS-12 |
+| a worker category outside the four closed values is accepted and stored | TC-059 | UC-008, CON-005 |
+| a clocking correction with an empty free-text reason is stored | TC-065 | UC-011, CON-002, NFR-003 |
+| a correction whose time falls on another calendar date is stored | TC-062 | UC-011, CON-001 |
+| a published news item carrying a category value outside the four is stored | TC-058 | UC-003, CON-021 |
+| a malformed month reference on the HR report page reaches the month window | TC-056 | UC-009, FR-010 |
+| the report page's default month resolved from the UTC date | TC-057 | UC-009, CON-008, FR-009 |
+| a clocking row whose shape the baseline forbids — kind, key origin, self-supersession | TC-060 | CON-001, CON-002, TBL-001 |
+| a reference naming no existing row, or a referenced news item deleted | TC-061 | CON-002, NFR-003, TBL-001, TBL-004 |
+| a correction superseding a row of another employee, date or kind | TC-063 | CON-002, TBL-001 |
+
+**The rows still open.** Fourteen ideas carry no TC-NNN, numbered by rank; no idea was dropped and every converted row keeps its number.
+
+| Idea | Now covered by | Targets |
+|---|---|---|
+| row 2 — an unpublished news item stays reachable by a direct identifier or URL | open — no TC-NNN | UC-002, FR-005, CON-004 |
+| row 3 — two HR sessions each feature a different item at the same moment | open — no TC-NNN | UC-006, FR-006, CON-003 |
+| row 4 — unpublishing the featured item leaves the flag on, or promotes another item | open — no TC-NNN | UC-005, FR-005, CON-003, CON-004 |
+| row 6 — clearing a worker's category leaves the link row, drops the person, or writes no audit row | open — no TC-NNN | UC-008, CON-005, CON-007, NFR-003 |
+| row 8 — the HR clocking overview writes — a read that inserts a row, or audits every page view | open — no TC-NNN | UC-010, FR-010 |
+| row 10 — the HR clocking overview omits an incomplete day | open — no TC-NNN | UC-010, FR-010, FR-009 |
+| row 11 — a correction whose clock-out precedes its clock-in is exported as a negative HoursWorked | open — no TC-NNN | UC-011, UC-009, FR-009 |
+| row 13 — an edit writes no audit row of its own, or an unpublished item is edited back into view | open — no TC-NNN | UC-004, NFR-003, CON-004 |
+| row 14 — an item is featured by a rule of the portal's own | open — no TC-NNN | UC-006, CON-003 |
+| row 15 — the news view shows a cached list while the corporate network is down | open — no TC-NNN | UC-002, AC-005 |
+| row 16 — a category assignment or a clear writes to Active Directory | open — no TC-NNN | UC-008, CON-006, CON-007 |
+| row 17 — a screen is rendered outside the mandatory design reference | open — no TC-NNN | CON-019, NFR-008 |
+| row 18 — a press held in localStorage on a shared workstation is delivered under the next employee's session | open — no TC-NNN | UC-001, FR-001, AC-005, NFR-004, CON-002 |
+| row 19 — the client timestamp the server accepts is taken as sent, so a workstation clock set wrong writes a time or a calendar date the export reports as fact | open — no TC-NNN | UC-001, UC-009, FR-009, CON-008, AC-005 |
+
+**Why rows 18 and 19 are new at Elaboration iteration 3.** AC-005's client mechanism is now on a ref and read: the press is held in localStorage with a key the browser mints, and the server accepts the timestamp the client sends. Those two properties are what makes the failure reachable — a held press outliving its session's owner, and a client-supplied time no threshold bounds. Both are rank 1: each silently attaches a false fact — an employee's clocking, or a date — to the record the CSV export hands HR as fact. Neither is hunted by a TC-NNN: TC-047 and TC-048 hold the session and the reload inside one employee's own hold, TC-001 and TC-002 hold the timestamp's origin and the duplicate key within one press, TC-008 holds the Madrid date of a server-accepted instant. TC-050 states the refusal branch a held press meets; it does not bound the key's uniqueness across distinct presses nor the skew of a client clock.
+
+```plantuml
+@startuml
+title Portal — coverage matrix: the declared boundary against the Test Cases registered in the catalog
+
+skinparam classAttributeIconSize 0
+
+class "UC-001 Clock In and Clock Out — FR-001" as UC1 {
+  registered : TC-001 to TC-011, TC-033, TC-047 to TC-050, TC-060
+  verdict : covered
+  gap rows naming this item : 18, 19
+}
+
+class "UC-007 Search Employee Directory — FR-007" as UC7 {
+  registered : TC-012 to TC-019, TC-051, TC-054
+  verdict : covered
+  gap rows naming this item : none
+}
+
+class "UC-009 Export Monthly Clocking CSV — FR-009" as UC9 {
+  registered : TC-020 to TC-032, TC-052, TC-053, TC-056, TC-057, TC-064
+  verdict : covered
+  gap rows naming this item : 19
+}
+
+class "UC-010 View All Employees Clockings — FR-010" as UC10 {
+  registered : none — TC-056 and TC-057 at the report page's month guard and default month only
+  verdict : no Test Case
+  gap rows naming this item : 8, 10
+}
+
+class "UC-011 Correct or Insert Clockings — FR-011" as UC11 {
+  registered : none — TC-062, TC-063, TC-064 at the correction path, TC-036 and TC-040 at mechanism level
+  verdict : no Test Case
+  gap rows naming this item : 11
+}
+
+class "UC-002 Read Internal News — FR-002" as UC2 {
+  registered : none
+  verdict : no Test Case
+  gap rows naming this item : 2, 15
+}
+
+class "UC-003 Publish News Item — FR-003" as UC3 {
+  registered : none — the audit mechanism TC-040, the category CHECK TC-058
+  verdict : no Test Case
+  gap rows naming this item : 12
+}
+
+class "UC-004 Edit Published News Item — FR-004" as UC4 {
+  registered : none — the audit mechanism only, TC-040
+  verdict : no Test Case
+  gap rows naming this item : 13
+}
+
+class "UC-005 Unpublish News Item — FR-005" as UC5 {
+  registered : none — the store invariant only, TC-035
+  verdict : no Test Case
+  gap rows naming this item : 2, 4
+}
+
+class "UC-006 Feature News Item — FR-006" as UC6 {
+  registered : none — the store invariant only, TC-035
+  verdict : no Test Case
+  gap rows naming this item : 3, 14
+}
+
+class "UC-008 Assign Worker Category — FR-008" as UC8 {
+  registered : none — the audit row TC-040, the category CHECK TC-059
+  verdict : no Test Case
+  gap rows naming this item : 5, 6, 16
+}
+
+class "NFR-001 response time" as NFR1 {
+  registered : TC-043, TC-044 — the clocking page and the press; TC-054 — the directory page load
+  verdict : partly covered
+  gap rows naming this item : none
+}
+
+class "NFR-004 corporate SSO" as NFR4 {
+  registered : TC-055 — the anonymous request; TC-047 — the session expiring inside the hold
+  verdict : covered at the anonymous boundary
+  gap rows naming this item : 18
+}
+
+class "AC-005 clocking held across a network outage" as AC5 {
+  registered : TC-001, TC-002, TC-003, TC-047, TC-048, TC-049, TC-050
+  verdict : server half executed; the client half awaits the harness Issue #5 names
+  gap rows naming this item : 18, 19
+}
+
+class "CON-019 design reference conformance" as CON19 {
+  registered : none — TC-041 checks the accessibility thresholds only
+  verdict : no Test Case
+  gap rows naming this item : 17
+}
+
+class "CON-021 news category closed list" as CON21 {
+  registered : TC-058 — the store CHECK; no screen path until UC-003 is built
+  verdict : covered at the store
+  gap rows naming this item : 12
+}
+
+class "Coverage Gaps — the ranked rows" as GAPS {
+  rows still open : 14 — the numbered rows under Coverage Gaps
+  converted in Elaboration iteration 3 : 7 gap rows plus 3 constraint cases became TC-056 to TC-065
+  converted in Elaboration iteration 2 : 9 ideas became TC-047 to TC-055
+  owner of the remedy : Test Designer — mints the TC-NNN
+}
+
+class "Mechanism coverage already registered" as MECH {
+  store invariants : TC-033, TC-034, TC-035, TC-037
+  baseline CHECKs and keys : TC-058, TC-059, TC-060, TC-061
+  correction path : TC-036, TC-062, TC-063, TC-064, TC-065
+  authorisation : TC-038, TC-039
+  audit subject columns : TC-040
+  UI baseline : TC-041, TC-042, TC-045, TC-046
+  anonymous route : TC-055
+  report page month reference : TC-056, TC-057
+}
+
+UC1 ..> GAPS
+UC7 ..> GAPS
+UC9 ..> GAPS
+UC10 ..> GAPS
+UC11 ..> GAPS
+UC2 ..> GAPS
+UC3 ..> GAPS
+UC4 ..> GAPS
+UC5 ..> GAPS
+UC6 ..> GAPS
+UC8 ..> GAPS
+NFR1 ..> GAPS
+NFR4 ..> GAPS
+AC5 ..> GAPS
+CON19 ..> GAPS
+CON21 ..> GAPS
+
+MECH ..> GAPS : covers the mechanism surface of the three use cases
+
+note bottom of GAPS
+  Sixty-five Test Cases are registered. Three use cases carry end-to-end
+  Test Cases: UC-001, UC-007 and UC-009 — the three the Iteration Plan
+  selects for Elaboration E-3. The other eight land with the iterations
+  that build them; until then a high-risk idea for one of them is a gap,
+  not a waiver. A gap is one numbered row: the failure, the UC-NNN or
+  NFR-NNN it targets, its rank. Row numbers are stable — a converted row
+  keeps its number in the converted table.
+end note
+@enduml
+```
+
+#### Declared items that carry no test idea
+
+A declared item with no test idea is a finding unless the evidence that decides it is not a test. Each row names what decides it instead, and none is waived silently.
+
+| Declared item | Why no test idea is stated | What decides it instead |
+|---|---|---|
+| NFR-002 availability Mon–Fri 07:00–19:00 | an observation of the portal answering throughout the window on the corporate network — not CI-testable behaviour | human observation inside the window (R010) |
+| NFR-007 internal-network-only reachability | reachability of the bound endpoint on the corporate estate | inspection of the record for the PortalEndpoint binding, corroborated by human measurement (R010) |
+| NFR-006 current Chrome and Edge | a condition on the workstations the employees use; no Test Case renders the portal in those two browsers beyond TC-043's named browser | the human-measured round TC-043 runs in current Chrome and Edge; a browser outside the two is a `[RECOMMENDATION — requires CR]`, not a test |
+| CON-010, CON-014 | Infrastructure's operating arrangement and the intra-network position of Keycloak — a property of the estate, not of the portal's behaviour | inspection of the record; the deployment view |
+| CON-015 | the hosted CI holding no production credential and never deploying | inspection of the CI workflow and the record |
+| CON-016 | no token cap exists and none is to be set | the Iteration Assessment's measured spend |
+| CON-018 | the portal starts empty and records clockings from go-live — a property of the first deployment, with no import path to exercise | inspection of the record; no migration exists to test |
+| CON-020 | PostgreSQL backup and restore is Infrastructure's existing practice | Infrastructure's written confirmation and verified restore test |
+| CON-011, CON-013 | the pinned stack — .NET 10 and PostgreSQL 18 major | the build the Test Cases run against reports both; the version is a property of the run, not a test idea |
+| AC-001, AC-002, AC-003, AC-004 | conditions on people using the live portal on the corporate network (200 employees, 3 offices) | human measurement bound to Transition T-1 as queue time (R010); AC-005's mechanism is covered by TC-001 to TC-003 and TC-047, TC-048, TC-050 |
+| SS-10 no data migration | a project-level constraint with no runtime path | inspection of the record; the store starts empty |
+| SS-11 internal-network-only | the portal's reachability outside the corporate network | inspection of the record; no Test Case proves reachability, as the Test Evaluation Summary records |
+
+**Ideas for the eight use cases the Iteration Plan does not select this iteration.** UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010 and UC-011 carry no end-to-end Test Case at Elaboration E-3 — they are designed against the baseline and built in Construction C-2 and C-3. Their rank 1 and rank 2 ideas stand above as gap rows, so the Test Designer finds them before the iteration that builds them. The rank 3 and rank 4 ideas for those use cases are not yet enumerated; they are derived when those use cases enter an iteration's test scope, from the Use-Case Model's alternatives and exception paths, and are held here in no other form.
+
 ## Test Case Catalog
 Every case below states the failure it is built to find, its precondition, its input data, the expected outcome read at a named interface point, and the criterion that decides pass or fail.
 
