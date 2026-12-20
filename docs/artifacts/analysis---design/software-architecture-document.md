@@ -478,6 +478,10 @@ end note
 
 The correction path is the only place where three components write together: COMP-003 writes the correcting row, COMP-009 the audit row, and both commit through COMP-011 in one transaction. The original clocking row is never updated and never deleted — the correction is a new row that supersedes the effective one, so the previous value in the audit record is still a readable row.
 
+### Which component answers which use case
+
+The Realizes edges from this document: COMP-001 to all eleven (it renders every screen); COMP-002 to UC-001; COMP-003 to UC-010 and UC-011; COMP-004 to UC-009; COMP-005 to UC-002, UC-003, UC-004, UC-005, UC-006; COMP-006 to UC-007; COMP-007 to UC-008. COMP-008, COMP-009, COMP-010, COMP-011 and COMP-012 are mechanism and boundary carriers: they derive from the requirements and constraints they answer and are depended on by the components above, rather than realizing a use case of their own.
+
 ## Logical View
 ### Component diagram — layers, components and interfaces
 
