@@ -163,6 +163,33 @@ stop
 
 The Build on green state (R011) is one fact with one owner — the Risk List's R011 row, which the two concerns of this round hold the inspected artifacts to.
 
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+Review performed against `docs/CONTRIBUTING.md` §3 (the conventions the architecture baseline fixes — every finding below cites its rule), the SAD (Top technical risks acceptance criteria, ADR-002/ADR-004/ADR-007, Design guidelines), the Design Model class inventory (CLS-012..CLS-027, INT-001..INT-011, the physical schema TBL-001..TBL-004), the Use-Case Model (UC-001, UC-007, UC-009) and the Iteration Plan (E-1 scope: mechanisms only, the eleven UCs implemented in Construction).
+
+Scope of this review (per PR): the SAD Implementation View modules each PR touches, the RUP Ch.11 dual coverage test (black-box + white-box), the R008 and R001 mechanism acceptance criteria the SAD records for the risks these branches were cut for, the traceability trailer of each PR body, and the build tree.
+
+| Checklist item | #1 | #2 | #3 | Basis |
+|---|---|---|---|---|
+| C1 pinned stack | Pass | Pass | Pass | .NET 10 target, OpenIdConnect 10.0.0, Npgsql 10.0.0, DirectoryServices.Protocols 10.0.0 |
+| C2 interface-only dependencies | Pass | Pass | Pass | pages/handlers bind IClocking, IDirectorySearch, IAuthorisation, ICategoryRegistry, IADDirectoryRead, never concrete types |
+| C3 class inventory | Fail | Pass | Fail | F1 (News added), F4 (ITransactionalStore) |
+| C4 store access through INT-010 | N/A | N/A | Fail | F5 (UC-008 write outside an INT-010 transaction) |
+| C5 configuration, never code | Pass | Pass | Pass | appsettings.json placeholders only; no secret in source |
+| C6 closed lists enums + constraints | Pass | Pass | Pass | ClockingKind/WorkerCategory mapped to the exact stored text of ck_* constraints |
+| C7 empty is empty | Pass | Pass | Pass | R001 path null-safe both layers |
+| C8 time rules | Pass | Pass | Pass | UTC stored; CalendarDate resolved in Europe/Madrid at accept time and stored |
+| C9 press writes no audit row | Pass | Pass | N/A | verified on COMP-002 path both PRs |
+| C10/C11 dual coverage | Pass | Pass | Pass* | black-box + white-box per module; *with the C16 caveat |
+| C12 R008 criterion executed | — | Fail | — | F2 |
+| C13 R001 criterion executed | — | — | Fail | F3 |
+| C14 traceability trailer | Pass | Pass | Pass | Implements: UC-001 / UC-001 / UC-007 |
+| C15 build-tree coverage | Pass | Pass | Pass | all changed files in src/ + tests/; deploy/sql/ is out-of-tree coverage — see Info |
+| C16 delivered element tested | Fail | N/A | Fail | covered via F1, F3 |
+
+[PROGRESS] PR #1 modules inspected: COMP-001, COMP-002, COMP-008, COMP-011 (k=4/4). [PROGRESS] PR #2: COMP-011 + migration, COMP-002, COMP-008 (k=3/3). [PROGRESS] PR #3: COMP-010, COMP-006, COMP-007 read/write, COMP-011, COMP-001 (k=5/5). [EXIT] 3 of 3 PRs inspected, 12 of 12 modules.
+
 ## Findings
 ### Reviewer lens
 <!-- review: Inception I3 -->
