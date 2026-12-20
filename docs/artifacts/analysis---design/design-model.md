@@ -3063,27 +3063,28 @@ package "Presentation — COMP-001 Portal Pages, Razor Pages, no SPA (CON-012)" 
   class "CLS-011 ClockingPressScript" as SCRIPT <<control>>
 }
 
-interface "Clocking\nCOMP-002" as ICLK
-interface "HRClocking\nCOMP-003" as IHRC
-interface "ClockingExport\nCOMP-004" as IEXP
-interface "News\nCOMP-005" as INEWS
-interface "DirectorySearch\nCOMP-006" as IDIR
-interface "CategoryRegistry\nCOMP-007" as ICAT
+interface "INT-001 IClocking\nCOMP-002" as ICLK
+interface "INT-002 IHRClocking\nCOMP-003" as IHRC
+interface "INT-003 IClockingExport\nCOMP-004" as IEXP
+interface "INT-004 INews\nCOMP-005" as INEWS
+interface "INT-005 IDirectorySearch\nCOMP-006" as IDIR
+interface "INT-006 ICategoryRegistry\nCOMP-007" as ICAT
 
-CLK --> ICLK : press; own current-month history
-CLK --> IEXP : Export CSV — HR AD group only
-CLK --> INEWS : featured banner on the landing view
+CLK --> ICLK : TodayStatusAsync; RecordPressAsync; CurrentMonthHistoryAsync
+CLK --> IEXP : ExportMonthAsync — HR AD group only
+CLK --> INEWS : ListPublishedAsync — featured banner on the landing view
 CLK ..> SCRIPT : the one page-level script (CON-012)
-SCRIPT --> ICLK : POST press + client timestamp + idempotency key
+SCRIPT --> ICLK : RecordPressAsync with the press time and the idempotency key
 
-NEWS --> INEWS : list; category filter
-DIR --> IDIR : search by name, department or office
-DIR --> ICAT : assign or clear — HR AD group only
-NADM --> INEWS : list all items; unpublish; feature
-NFORM --> INEWS : publish; edit
-REP --> IHRC : list a month; correction entry
-REP --> IEXP : the CSV download
-CORR --> IHRC : correct or insert with reason
+NEWS --> INEWS : ListPublishedAsync — list; category filter
+DIR --> IDIR : SearchAsync — name, department or office
+DIR --> ICAT : AssignAsync / ClearAsync — HR AD group only
+NADM --> INEWS : ListPublishedAsync; UnpublishAsync; SetFeaturedAsync
+NFORM --> INEWS : PublishAsync; EditAsync
+REP --> IHRC : MonthOverviewAsync — one month, every employee
+REP --> IEXP : ExportMonthAsync — the CSV download
+REP ..> CORR : navigates to the correction form (no call on this screen)
+CORR --> IHRC : CorrectAsync / InsertAsync with the reason
 OFF ..> OFF : no call — nothing is cached (AC-005)
 EXP ..> SignIn : re-authenticate (SS-01)
 
@@ -3096,10 +3097,17 @@ note bottom of DIR
   One view for both roles. The category control renders only for
   the HR AD group (NFR-005, UC-008).
 end note
+note bottom of REP
+  The ExportMonthAsync control is rendered on this page and on
+  CLS-002's history card; both call INT-003 and enter no screen —
+  the refusal of UC-009 A7 is an inline state of the page.
+end note
 note bottom of ICLK
   No boundary class reaches COMP-009 Audit Trail, COMP-010 AD
   Directory Gateway or COMP-011 Portal Data Store directly — the
   dependency rule of the SAD Logical View holds at the UI boundary.
+  Every screen that writes goes through INT-004, INT-002 or INT-006,
+  which append the audit row in the same transaction (NFR-003).
 end note
 @enduml
 ```
@@ -3107,16 +3115,18 @@ end note
 | Class | Screen | Serves | Calls |
 |---|---|---|---|
 | CLS-001 SignInPage | Sign-in | every use case (SS-01) | Keycloak OIDC redirect |
-| CLS-002 ClockingView | Clocking view (Home) | UC-001; the featured banner of UC-002; the HR export entry of UC-009 | Clocking, News, ClockingExport |
-| CLS-003 NewsView | News view | UC-002 | News |
-| CLS-004 DirectoryView | Directory view | UC-007; the category control of UC-008 | DirectorySearch, CategoryRegistry |
-| CLS-005 NewsAdminView | News view — HR | UC-004, UC-005, UC-006 | News |
-| CLS-006 NewsFormPage | News form — HR | UC-003, UC-004, UC-006 | News |
-| CLS-007 ClockingReportPage | Clocking report — HR | UC-010, UC-009 | HRClocking, ClockingExport |
-| CLS-008 CorrectionFormPage | Correction form — HR | UC-011 | HRClocking |
+| CLS-002 ClockingView | Clocking view (Home) | UC-001; the featured banner of UC-002; the HR export entry of UC-009 | INT-001 Clocking, INT-004 News, INT-003 ClockingExport |
+| CLS-003 NewsView | News view | UC-002 | INT-004 News |
+| CLS-004 DirectoryView | Directory view | UC-007; the category control of UC-008 | INT-005 DirectorySearch, INT-006 CategoryRegistry |
+| CLS-005 NewsAdminView | News view — HR | UC-004, UC-005, UC-006 | INT-004 News |
+| CLS-006 NewsFormPage | News form — HR | UC-003, UC-004, UC-006 | INT-004 News |
+| CLS-007 ClockingReportPage | Clocking report — HR | UC-010, UC-009 | INT-002 HRClocking, INT-003 ClockingExport |
+| CLS-008 CorrectionFormPage | Correction form — HR | UC-011 | INT-002 HRClocking |
 | CLS-009 NoConnectionView | No connection — News and Directory | UC-002 A3, UC-007 A2 | none — nothing is cached (AC-005) |
 | CLS-010 SessionExpiredPage | Session expired | every use case (SS-01) | re-authenticate |
-| CLS-011 ClockingPressScript | the clocking page's page-level script | UC-001 A2, UC-001 A4 | Clocking — POST press, client timestamp, idempotency key |
+| CLS-011 ClockingPressScript | the clocking page's page-level script | UC-001 A2, UC-001 A4 | INT-001 Clocking — POST press, client timestamp, idempotency key |
+
+Every screen that writes calls a control interface, never the store — `INT-004` for the news writes, `INT-006` for the category write, `INT-002` for the correction and insertion; each of them appends its audit row through `INT-008` in the same transaction (NFR-003). No boundary class reaches COMP-009, COMP-010 or COMP-011 directly.
 
 ### Navigation map
 
