@@ -805,6 +805,113 @@ end note
 
 **What this execution does not claim.** No requirement is met, no acceptance criterion verified, and no evidence is produced that would retire any risk.
 
+### Test ideas — UC-001 clocking press, retry and the day rule
+
+Ranked by probability of failure times impact. Each idea names the TC-NNN that hunts it; an idea no TC-NNN hunts is a gap row under Coverage Gaps.
+
+| Rank | The idea — the failure it hunts | Boundary value | Expected result | Where it lands |
+|---|---|---|---|---|
+| 1 | A retried POST is accepted twice and the CSV later exports the duplicate as fact | the same idempotency key, replayed 1 s and 240 s after the press, and twice concurrently | one `clocking_record` row per key; the second answer carries the first recorded time | TC-001, TC-002 |
+| 1 | The stored time is the receipt time, not the press time — the trail records what the employee did not do | press at 17:03:05 Madrid, POST delivered at 17:04:40 | `pressed_at_utc = 15:03:05Z`; the confirmation reads 17:03 | TC-001 |
+| 1 | The day the clocking belongs to is the UTC date, not the Europe/Madrid date | 00:00:30 Madrid on 1 July = 22:00:30Z on 30 June | `calendar_date = 2026-07-01`; a row submitted as 2026-06-30 is refused | TC-008 |
+| 1 | A pair is recorded twice on one day, or a Clock Out is stored with no clock-in | a third press on a completed day; a Clock Out on an empty day | refusal, no new row | TC-005, TC-006 |
+| 1 | An overnight pair is recorded as two half-days, or the open day carries into the next date | Clock In 23:55, Clock Out 23:58, same date; then the date rolls with no press | both rows on that date; the next date holds no inherited clocking | TC-007, TC-011 |
+| 1 | The ordinary press writes an audit row, inflating the compliance record and adding a write to the 1-second path | a normal Clock In press | `audit_record` count unchanged | TC-010 |
+| 1 | The employee's own history leaks another employee's rows, or omits a day HR corrected | two employees with June rows, one corrected day | only the caller's rows, the corrected day showing the corrected times | TC-009 |
+| 2 | The held press is refused because the session expired inside the retry window and is then lost | session expires at 2 min of the 5-min hold | **gap row 12** — no TC-NNN |
+| 2 | Reloading the clocking page during the hold drops the press or resends it under a new key | reload at 60 s into the hold, network still down | **gap row 13** — no TC-NNN |
+| 2 | After an incomplete day the page still offers Clock Out for yesterday's open pair | Clock In on 23 June, next visit on 24 June | the 24 June page offers Clock In; the 23 June pair stays open on 23 June | **gap row 14** — no TC-NNN |
+| 2 | A press refused for a completed day keeps retrying from the held queue | refusal arrives while the page holds the press | **gap row 25** — no TC-NNN |
+| 2 | The clocking operation exceeds 1 s from press to confirmation while the network answers | press → confirmation | under 1 s, both presses | TC-044 |
+| 2 | The clocking page load exceeds 3 s including its page-level script | browser request → page usable | under 3 s | TC-043 |
+| 3 | A press made at the 5-minute limit is retried once more after the window closed | the 300th second | no retry after 300 s | TC-003 |
+| 3 | The confirmation shows the server's clock, or a 12-hour format | a press at 17:03 Madrid | 17:03 displayed | TC-004 |
+| 3 | A clock-out with no clock-in is offered as the next button after an unsuccessful first press | Clock Out refused, page re-read | the button still offers Clock In | TC-006 |
+
+**Boundary values this group owns.** The clocking day: 00:00:00 and 23:59:59 Europe/Madrid on one date (TC-008, TC-007); one second either side of midnight (TC-007, TC-011). The retry window: 299 s, 300 s, 301 s (TC-003). The pair count: zero, one, two effective rows of a kind on one date (TC-004, TC-005, TC-006). The idempotency key: the same key at 1 s and at 240 s, and two keys racing (TC-002).
+
+### Test ideas — UC-007 directory read, categories and the empty attribute
+
+| Rank | The idea — the failure it hunts | Boundary value | Expected result | Where it lands |
+|---|---|---|---|---|
+| 1 | The LDAP read never leaves the process — an in-process object impersonates the gateway | any search | one bind and one search request recorded by the stand-in directory | TC-014 |
+| 1 | An entry with an empty job title or extension throws, or invents a value | `jobTitle` and `extension` absent on an entry | both fields rendered empty; no `N/A`, no dash-string, no zero | TC-015 |
+| 1 | A local copy of the six AD fields drifts from AD | the directory attribute changed between two searches | the second search reads the new value | TC-019 |
+| 2 | A criterion carrying LDAP filter metacharacters returns the whole directory or raises an LDAP error | `*`, `(`, `)`, `\`, `)(uid=*` | **gap row 15** — no TC-NNN |
+| 2 | The directory page load exceeds 3 s as the employee experiences it | browser request → page usable | **gap row 16** — no TC-NNN |
+| 2 | The category filter also lists the uncategorised, or hides them when no filter is applied | one worker with a link row, one with none | filtered: uncategorised excluded; unfiltered: present, column blank | TC-016, TC-017 |
+| 2 | A category filter applied with no text criterion is treated as a refinement needing a text term | filter `Contractor` alone | every Contractor entry listed | TC-017 |
+| 2 | LDAP unreachable renders an error page, or a cached list, rather than the no-connection message | directory stopped, then restarted | the message, no result rows, no cache | TC-019 |
+| 3 | A criterion silently stops matching one of the three offices | department `Finance`; office `Santiago` | the expected set per criterion | TC-013 |
+| 3 | An entry shows a field outside the declared six plus the category | a populated entry | exactly seven fields | TC-012 |
+| 3 | No match raises an error or retains a previous result | a name matching nothing | empty list | TC-018 |
+
+**Boundary values this group owns.** Field emptiness: an absent attribute, an attribute present with an empty value, an attribute with a single character (TC-015). The category column: no link row, one of the four values, a clear (TC-016, TC-017). The result set: zero matches, one match, every entry (TC-013, TC-018). AC-003's 10 seconds is a human-measured threshold and names no CI Test Case.
+
+### Test ideas — UC-009 the CSV contract and the month window
+
+| Rank | The idea — the failure it hunts | Boundary value | Expected result | Where it lands |
+|---|---|---|---|---|
+| 1 | `HoursWorked` is computed from the minute-rounded display values instead of the recorded times | 08:02:50 → 17:03:05 | `9.00`; the rounded values would give `9.02` | TC-022 |
+| 1 | A missing clock-out exports `0` or `0.00`, or the row is dropped | a Clock In with no Clock Out | `ClockOut` and `HoursWorked` empty, `Corrected = N`; the row present | TC-024 |
+| 1 | `Corrected` is not set, or the superseded times are exported instead of the corrected ones | HR inserts the missing Clock Out (F7) | `Corrected = Y`, the corrected times | TC-026 |
+| 1 | A row per clocking instead of per employee-day, or a row for a day with no clocking | 29 June with no clocking | one row per employee-day with a clocking; no row for 29 June | TC-023 |
+| 1 | A column missing, renamed or reordered | the header row | the eight names in the declared order | TC-020 |
+| 1 | A clocking of another month inside the file, or a boundary clocking left out | 1 June 00:00:00 and 1 July 00:00:30 Madrid | 1 June present, 2026-07-01 absent | TC-028 |
+| 1 | A date in a display format, a time with seconds, or a time left in UTC | 06:02:50Z → 15:03:05Z | `2026-06-22`, `08:02`, `17:03` | TC-021 |
+| 1 | A default worker category is invented for a worker with no link row | a worker with no link row | `WorkerCategory` empty, `FullName` resolved | TC-025 |
+| 1 | The export writes an HoursWorked one hour wrong on a DST transition day | a date in late March or late October | **gap row 2** — no TC-NNN |
+| 1 | An inserted clocking on a day that had no clocking produces no row | insert on a date with no seed clocking | row present, `Corrected = Y` | TC-031 |
+| 1 | `EmployeeId` is mapped to another identifier or transformed | account `a.gomez` | the cell equals the recorded account | TC-030 |
+| 2 | A `FullName` carrying a comma or a quote misaligns the eight columns | `Gómez, Ana` and `O'Brien` | **gap row 17** — no TC-NNN |
+| 2 | A clock-out preceding its clock-in exports a negative HoursWorked | a correction with an inverted pair | **gap row 18** — no TC-NNN |
+| 2 | AD unreachable at export time produces a partial or truncated file downloaded as complete | directory stopped mid-export | no download, no partial stream, the no-connection message | TC-032 |
+| 2 | A month with no clocking produces an error or a file with no header | a month with no rows | the header row and no data row | TC-029 |
+| 3 | `Corrected = Y` on every day, or on a day nobody touched | an untouched day | `Corrected = N` | TC-027 |
+
+**Boundary values this group owns.** The month window: 00:00:00 on the first day and 23:59:59 on the last, in Europe/Madrid (TC-028); one second after the last (TC-028); a press whose UTC date is the previous month (TC-028). Row cardinality: zero, one, two clockings on one employee-day (TC-023). The empty-versus-zero cell: absent clock-out, absent category (TC-024, TC-025). HoursWorked: a span whose rounded and recorded answers differ (TC-022); a span of exactly zero when clock-out equals clock-in.
+
+### Test ideas — store invariants, authorisation and audit attribution
+
+| Rank | The idea — the failure it hunts | Boundary value | Expected result | Where it lands |
+|---|---|---|---|---|
+| 1 | A rule held only in one code path rather than in the store, so a second write path breaks it | a direct second insert on a real PostgreSQL 18 instance | the unique index or trigger fires | TC-033, TC-034, TC-035 |
+| 1 | A correction overwrites the original in place, destroying the previous value and the trail | one correction superseding an effective row | a new row appended; the original row byte-identical | TC-036 |
+| 1 | The application role can UPDATE or DELETE a clocking or an audit row | UPDATE and DELETE on both tables | privilege refusal on all four statements | TC-037 |
+| 1 | An HR-only operation is reachable from an employee session, refused only by hiding the control | an employee session on five HR operations | every call refused server-side, store unchanged | TC-038 |
+| 1 | The worker category participates in an access decision | an Intern with the HR claim; a Full-time worker without it | the outcome follows the AD group claim alone | TC-039 |
+| 1 | The audit row cannot name its subject — who and when but not which item, worker or day | one of each audited event | every subject column populated; `previous_value` and `reason` on the correction row only | TC-040 |
+| 1 | A second correction names the same predecessor, forking the effective row | two corrections, one predecessor | the second insert refused | TC-034 |
+| 1 | Two featured flags exist at once after a direct update | a second item set featured | exactly one featured row after the write | TC-035 |
+| 2 | A correction is stored with an empty free-text reason | empty reason | **gap row 9** — no TC-NNN |
+| 2 | An HR-only read writes a row, or audits every page view | HR renders the clocking overview | **gap row 10** — no TC-NNN |
+| 2 | A correction whose time falls on another calendar date spans midnight | a time on the neighbouring date | **gap row 11** — no TC-NNN |
+
+### Test ideas — UI baseline, absent screens and the response-time measure
+
+| Rank | The idea — the failure it hunts | Boundary value | Expected result | Where it lands |
+|---|---|---|---|---|
+| 1 | A clocking press with no authenticated session is served — the SSO boundary bypassed | an anonymous request to a portal route | **gap row 6** — no TC-NNN |
+| 2 | A control below AA contrast, without a visible focus indicator, under 40px, or unreachable by keyboard | 40px; the AA ratio; a keyboard-only pass of every flow | all four thresholds hold on every screen | TC-041 |
+| 2 | A label in another language, or an actor addressed by a name other than the two declared | every screen label | English; Employee and HR Administrator only | TC-042 |
+| 2 | A screen that must not exist — archive, delete, audit view, permission screen, category administration, employee edit form, self-service correction | every route and rendered control, both sessions | none exists, none reachable by URL | TC-045 |
+| 2 | A client-side framework or client-side router in a page other than the clocking page's one script | every served page asset | one page-level script, nothing else | TC-046 |
+| 2 | A screen rendered outside the mandatory design reference | the palette, layout and component geometry of the rendered pages | **gap row 24** — no TC-NNN |
+| 2 | The directory page load exceeds 3 s | browser request → page usable | **gap row 16** — no TC-NNN |
+
+### Workload basis for the response-time ideas
+
+The declared load basis is the declared population only: **200 employees across 3 offices (STK-004)**. No concurrent-user profile, throughput figure, percentile or resource-usage ceiling is declared, and none is set here — a figure any of these needs enters as `[RECOMMENDATION — requires CR]`.
+
+| Threshold | Load variables the idea is measured against | Evidence source |
+|---|---|---|
+| NFR-001 page load — under 3 s | the whole span from the browser's request to the page displayed and usable, including the clocking page's page-level script; measured at the browser on the corporate network; the corporate population of 200 employees over 3 offices | human measurement (R010) — TC-043 |
+| NFR-001 clocking operation — under 1 s | the span from the press of the Clock In / Clock Out button to the confirmation shown, with the network answering; the 200-employee population | human measurement (R010) — TC-044 |
+| NFR-002 availability | the declared window Monday–Friday 07:00–19:00 Europe/Madrid, with fault tolerance inside the corporate network; 24/7 is not required | human observation inside the window — no Test Case |
+| the monthly CSV export | no threshold of its own is declared; the export is read for its contract, not its duration | TC-020 to TC-032 |
+
+**What the workload model does not cover.** The AC-005 retry path carries no response-time threshold: in that path the network is down and the confirmation is not shown until the network returns. The clocking press is measured while the network answers. The server response time is an engineering target that makes the 3-second span achievable and is not the measure. No availability percentage, recovery-time objective or recovery-point objective is declared; the CON-020 backup position is Infrastructure's.
+
 ## Test Data
 **The fixture.** One seed set, reused by TC-004 to TC-011 (UC-001), TC-016 and TC-019 (UC-007) and TC-020 to TC-032 (UC-009), so a case result is comparable across the three use cases. It is seeded into `TBL-001 clocking_record`, `TBL-003 worker_category_link` and the stand-in directory; it holds no employee row anywhere, because no employee table exists (CON-006). The seed stops at F6: **F7 is applied by TC-026's own step**, because TC-024 reads the same day before the correction exists.
 
