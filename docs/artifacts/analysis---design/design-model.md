@@ -3100,7 +3100,9 @@ end note
 note bottom of REP
   The ExportMonthAsync control is rendered on this page and on
   CLS-002's history card; both call INT-003 and enter no screen —
-  the refusal of UC-009 A7 is an inline state of the page.
+  the refusals of UC-009 A7 (directory unreachable) and of
+  UC-009 A8 / UC-010 A6 (month not a calendar month) are inline
+  states of the page.
 end note
 note bottom of ICLK
   No boundary class reaches COMP-009 Audit Trail, COMP-010 AD
@@ -3115,12 +3117,12 @@ end note
 | Class | Screen | Serves | Calls |
 |---|---|---|---|
 | CLS-001 SignInPage | Sign-in | every use case (SS-01) | Keycloak OIDC redirect |
-| CLS-002 ClockingView | Clocking view (Home) | UC-001; the featured banner of UC-002; the HR export entry of UC-009 | INT-001 Clocking, INT-004 News, INT-003 ClockingExport |
+| CLS-002 ClockingView | Clocking view (Home) | UC-001; the featured banner of UC-002; the HR export entry of UC-009 and its malformed-month refusal (UC-009 A8) | INT-001 Clocking, INT-004 News, INT-003 ClockingExport |
 | CLS-003 NewsView | News view | UC-002 | INT-004 News |
 | CLS-004 DirectoryView | Directory view | UC-007; the category control of UC-008 | INT-005 DirectorySearch, INT-006 CategoryRegistry |
 | CLS-005 NewsAdminView | News view — HR | UC-004, UC-005, UC-006 | INT-004 News |
 | CLS-006 NewsFormPage | News form — HR | UC-003, UC-004, UC-006 | INT-004 News |
-| CLS-007 ClockingReportPage | Clocking report — HR | UC-010, UC-009 | INT-002 HRClocking, INT-003 ClockingExport |
+| CLS-007 ClockingReportPage | Clocking report — HR | UC-010, UC-009, and the inline refusals of UC-009 A7 / A8 and UC-010 A6 | INT-002 HRClocking, INT-003 ClockingExport |
 | CLS-008 CorrectionFormPage | Correction form — HR | UC-011 | INT-002 HRClocking |
 | CLS-009 NoConnectionView | No connection — News and Directory | UC-002 A3, UC-007 A2 | none — nothing is cached (AC-005) |
 | CLS-010 SessionExpiredPage | Session expired | every use case (SS-01) | re-authenticate |
