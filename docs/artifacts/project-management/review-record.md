@@ -19,14 +19,11 @@
 - Milestone Target: Lifecycle Architecture (LCA)
 
 ### Review Coordinator lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-- **Lens participation:** Technical/Reviewer EXECUTED (11 of its 11 artifacts + the Code Reviewer lens's PR review of Implementer PRs #1..#3); Business/BusinessReviewer EXECUTED — had nothing to inspect (Business Modeling inactive per the Development Case, `business-process-led = false`); Management/ManagementReviewer EXECUTED (3 of its 3 artifacts — Risk List 10/10, Iteration Plan 11/12, Iteration Assessment 6/7). No lens is INACTIVE.
-- **Inspection coverage (authoritative, from the Work Order):** Reviewer inspected 11 of its 11 artifacts; BusinessReviewer inspected 0 (nothing to inspect); ManagementReviewer inspected 3 of 3. Every artifact an executed lens inspected carries its recorded inspection of this milestone. My moderation round 2 completed the two readings round 1 could not make (Supplementary Specification, Change Request).
 - Phase: Elaboration
-- Status: Draft — LCA milestone review, Elaboration iteration 1; Review Coordinator lens block updated by moderation round 2
-- Milestone Target: Lifecycle Architecture (LCA) — not achieved; the sanction ask is the Management Reviewer's, once the review is satisfactory — and it now is
-- Lens: Review Coordinator, Project Management discipline — Work Order 2026-12-20
+- Status: Draft — LCA milestone review of the Elaboration iteration 2 close
+- Milestone Target: Lifecycle Architecture (LCA)
 
 ### Code Reviewer lens
 <!-- review: Elaboration I2 -->
