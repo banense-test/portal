@@ -1009,3 +1009,14 @@ endlegend
 - **Concerns outstanding: 0.**
 
 **Disposition of the milestone question, as coordinated.** The moderation is closed satisfactory and the ask is now the Management Reviewer's — to STK-001, once, confirmation and sanction as separate answers, with the open record set inside the question. What is never permitted to answer a gate: cutting or deferring declared scope (CON-016). The forward review calendar follows the iteration cadence on the recorded roadmap, never a fixed date: the LCA milestone review at the Elaboration E-2 boundary (Reviewer → Management Reviewer → Review Coordinator order per phase table, the Business Reviewer included where its lens inspects), the IOC review at the Construction C-3 boundary, the PR review at the Transition T-1 boundary. This milestone's review is conducted to a satisfactory standard: every executed lens inspected its full assigned set, every concern raised was answered and verified, and the record is complete.
+
+### Code Reviewer lens
+<!-- review: Elaboration I1 -->
+
+**Disposition: REQUEST CHANGES — all three PRs, 5 Major findings, needsRework=true.** The iteration cannot close its Implementation stretch until the Implementer reworks the mechanisms this round ordered reworked and the branches are re-handed off for a second review round.
+
+Per-criterion standing against the round's checklist: 11 of 16 checklist items Pass, 5 Fail — the failures cluster exactly where the risk retirement claims live (C12 R008 executed, C13 R001 executed, C16 delivered element tested in C11's stand-in shadow, C3 class inventory, C4 INT-010 transaction boundary). No Critical finding exists in this round's code review — the mechanisms that do exist are built on the pinned stack, carry the correct interface boundaries, respect the closed lists, the empty-is-empty rule, the time rules and the SS-03 no-audit-on-press rule; three CI runs are green; every PR body carries its traceability trailer; every changed file sits inside the build tree. This round's defects are about what the PRs assert versus what they execute, not about the shape of the design.
+
+What a re-review accepts: the Implementer pushing each branch's remediation (the findings name the exact files) and re-handing off under `ready-for-review`.
+
+What a re-review does NOT accept: the News module (F1) or the category write path (F5) landing as dead code in the E-1 chain; the store mechanism (F2) resting on an unfired constraint; the gateway (F3) resting on a stand-in replacement; the parallel store contract (F4) carrying a name the design model never minted.
