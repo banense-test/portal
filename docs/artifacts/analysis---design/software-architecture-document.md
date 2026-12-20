@@ -686,6 +686,58 @@ end note
 - **A clocking press is one insert with no audit write on its path.** SS-03 is the audited-event authority — news publish, edit and unpublish, worker-category change, and HR clocking correction or insertion. The ordinary press stores its own row, which already carries who (sAMAccountName) and when (the client timestamp in UTC); the append-only audit insert sits on the HR correction path (UC-011) and on the news and category paths.
 - **No server-side cache of employee data.** A cache of the six AD fields would be the local copy CON-006 forbids; the directory read is per request.
 - **Reachability is a process-level property too.** The process listens on the internal estate only, behind COMP-012's publication boundary; there is no other serving surface (NFR-007).
+
+### The transaction boundary of each write path
+
+```plantuml
+@startuml
+title Process view — the transaction boundary of each write path
+
+|Request scope|
+start
+:the request enters the one ASP.NET Core process (ADR-001);
+
+if (which write path is this?) then (clocking press — COMP-002)
+  :one INSERT of the clocking row, carrying the client\ntimestamp and the idempotency key;
+  :commit — a repeated key returns the stored row and writes nothing (AC-005);
+  note right
+    No audit row on this path (SS-03): the stored
+    row already carries who and when.
+  end note
+elseif (news write — COMP-005) then (news)
+  :BEGIN — the news row and its audit row share one transaction;
+  :write the news item;
+  if (the featured flag is being set on this item?) then (yes)
+    :clear the featured flag of the currently featured item\nin the same transaction (CON-003);
+  else (no)
+  endif
+  :append the audit row — author, timestamp (NFR-003);
+  :COMMIT — the store's partial unique index holds at most one featured;
+elseif (worker category change — COMP-007) then (category)
+  :BEGIN;
+  :write the two-column link, or remove it on a clear (CON-007);
+  :append the audit row — author, timestamp;
+  :COMMIT;
+else (HR correction or insertion — COMP-003)
+  :BEGIN;
+  :insert the correction as a new clocking row superseding the\neffective row of its kind — the original is kept (CON-002);
+  :append the audit row — who, when, previous value, reason;
+  :COMMIT;
+endif
+
+note right
+  The audited change and its audit row commit or fail together;
+  no audited path writes without its audit record.
+end note
+stop
+@enduml
+```
+
+- **The audited change and its audit row are one transaction.** COMP-003, COMP-005 and COMP-007 each commit their change and its audit append through COMP-011 together. A failed audit insert fails the change — the intended behaviour for a compliance record (ADR-007).
+- **The ordinary clocking press is one insert and no audit append.** It commits alone; a repeated idempotency key returns the stored row and writes nothing (AC-005, R008).
+- **The featured invariant is resolved inside the writing transaction.** The previous featured item is cleared and the new flag set in the same transaction, and the store's partial unique index is the backstop if two writes race.
+- **A correction supersedes rather than updates.** No write path updates or deletes an existing clocking row or an audit row.
+
 ## Deployment View
 The Deployment Model optional artifact is not produced — its trigger has not fired; the deployment topology is this section.
 
