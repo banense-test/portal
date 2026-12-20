@@ -1259,6 +1259,557 @@ Every use case includes SS-01 corporate SSO (NFR-004); the mechanism dependencie
 | UC-010 | SS-01, SS-02, SS-04 |
 | UC-011 | SS-01, SS-02, SS-03, SS-04, SS-12 |
 
+### Interaction storyboards
+
+Screen inventory, navigation topology and Salt wireframes for the eleven use cases. The visual layer is fixed by `docs/inputs/employee-portal-design.html` — CON-019 — and every wireframe below follows the layout, components, states, palette and tokens that file declares: topbar with the user chip, sidebar navigation, cards, the clocking status chip, the featured banner, category chips, the person cards and the 40px control geometry.
+
+#### Screen inventory
+
+| Screen | Serves | Actor | Design reference section |
+|---|---|---|---|
+| Sign-in — Keycloak OIDC | every use case (SS-01) | Employee, HR Administrator | not in the reference — the portal's own screens begin after the OIDC redirect |
+| Clocking view (Home) | UC-001, the featured banner of UC-002, the HR export entry of UC-009 | Employee; HR Administrator sees the same view plus the Export CSV button | Home · Today's clocking · My clocking history |
+| News view | UC-002 | Employee, HR Administrator | News and announcements |
+| Directory view | UC-007, and the category control of UC-008 | Employee; HR Administrator sees the same view plus the category control | Employee directory |
+| News view — HR | UC-004, UC-005, UC-006 | HR Administrator | HR Administrator actions |
+| News form — HR | UC-003, UC-004, UC-006 | HR Administrator | HR Administrator actions |
+| Clocking report — HR | UC-010, UC-009 | HR Administrator | HR Administrator actions |
+| Correction form — HR | UC-011 | HR Administrator | HR Administrator actions |
+| No connection — News | UC-002 A3 | Employee, HR Administrator | none — the reference carries no failure state |
+| No connection — Directory | UC-007 A2 | Employee, HR Administrator | none — the reference carries no failure state |
+| Clocking press held | UC-001 A2 | Employee | none — page-level state of the clocking card (CON-012) |
+| Press reported to HR | UC-001 A2, retry window expired | Employee | none — page-level state of the clocking card |
+| Session expired | every use case (SS-01) | Employee, HR Administrator | none — SS-01 |
+| Signed out | — | Employee, HR Administrator | Sign out, topbar |
+
+#### Navigation topology
+
+```plantuml
+@startuml
+title Portal — navigation topology: every screen, the guard on each transition, and the terminal states
+
+[*] --> SignIn
+
+state "Sign-in\nKeycloak OIDC — SS-01" as SignIn
+state "Clocking view — Home\ntoday's clocking · featured banner · my clocking history" as Home
+state "News view\nlist newest first · category filter chips" as News
+state "Directory view\nsearch and results · HR-only category control" as Dir
+state "News view — HR\npublished and unpublished items · edit / unpublish / feature" as NewsAdmin
+state "News form — HR\npublish one item · edit a published item" as NewsForm
+state "Clocking report — HR\nevery employee per month · export · correction entry" as Report
+state "Correction form — HR\ncorrect or insert one clocking" as Corr
+state "No connection — News\nnothing cached — AC-005" as OffNews
+state "No connection — Directory\nnothing cached — AC-005" as OffDir
+state "Clocking press held\nlocalStorage retry up to 5 minutes — SS-08" as Held
+state "Press reported to HR\nretry window expired — AC-005" as ReportToHR
+state "Session expired\nre-authenticate — SS-01" as Expired
+state "Signed out" as Out
+
+SignIn --> Home : session established (employee level — NFR-005)
+SignIn --> SignIn : authentication refused (SS-01)
+
+Home --> News : open News (sidebar)
+Home --> Dir : open Directory (sidebar)
+Home --> NewsAdmin : open Publish news (sidebar — HR AD group, SS-02)
+Home --> Report : open Clocking report (sidebar — HR AD group, SS-02)
+Home --> Held : press the one button matching current status, network down (AC-005)
+Home --> Home : press confirmed — the button flips to the new status (NFR-001 under 1 s)
+Home --> Home : completed pair today — no second pair can exist (CON-001)
+Home --> Out : sign out
+Home --> Expired : session lost (SS-01)
+
+Held --> Home : POST answered within 5 minutes, press time recorded (SS-08)
+Held --> ReportToHR : 5 minutes elapsed with no answer (AC-005)
+Held --> Held : retry — same client timestamp, same idempotency key
+ReportToHR --> Home : employee dismisses the notice
+ReportToHR --> Out : employee reports the clocking to HR outside the portal (SS-12)
+
+News --> News : apply or clear a category filter (CON-021)
+News --> Dir : open Directory (sidebar)
+News --> Home : open Home (sidebar)
+News --> NewsAdmin : open Publish news (sidebar — HR AD group)
+News --> Report : open Clocking report (sidebar — HR AD group)
+News --> OffNews : the page cannot reach the portal (AC-005)
+News --> Expired : session lost (SS-01)
+OffNews --> News : retry, network returns
+
+Dir --> Dir : search by name, department or office; category filter (FR-007)
+Dir --> Dir : HR assigns or clears a category from the entry (UC-008, HR AD group)
+Dir --> News : open News (sidebar)
+Dir --> Home : open Home (sidebar)
+Dir --> NewsAdmin : open Publish news (sidebar — HR AD group)
+Dir --> Report : open Clocking report (sidebar — HR AD group)
+Dir --> OffDir : the page cannot reach the portal, or the LDAP read fails (AC-005)
+Dir --> Expired : session lost (SS-01)
+OffDir --> Dir : retry, network returns
+
+NewsAdmin --> NewsForm : Publish new item (HR AD group)
+NewsAdmin --> NewsForm : Edit a published item (HR AD group)
+NewsAdmin --> NewsAdmin : Unpublish — hidden from employees, never deleted (CON-004)
+NewsAdmin --> NewsAdmin : Feature or unfeature — the item featured now is un-featured (CON-003)
+NewsAdmin --> Report : open Clocking report (sidebar)
+NewsAdmin --> Home : open Home (sidebar)
+NewsAdmin --> Expired : session lost (SS-01)
+
+NewsForm --> NewsAdmin : saved — audited: author, timestamp (SS-03)
+NewsForm --> NewsAdmin : cancel
+NewsForm --> NewsForm : refused — required field missing, or category outside the four values (CON-021)
+NewsForm --> Expired : session lost (SS-01)
+
+Report --> Corr : Correct or insert a clocking (HR AD group)
+Report --> Report : choose another calendar month
+Report --> NewsAdmin : open Publish news (sidebar)
+Report --> Home : open Home (sidebar)
+Report --> Expired : session lost (SS-01)
+
+Corr --> Report : saved — reason present, the day marked Corrected (SS-07)
+Corr --> Report : cancel
+Corr --> Corr : refused — second pair that day, a time crossing midnight, empty reason (CON-001, CON-002)
+Corr --> Expired : session lost (SS-01)
+
+OffNews --> Expired : session lost (SS-01)
+OffDir --> Expired : session lost (SS-01)
+Expired --> SignIn : re-authenticate
+Expired --> Out : abandon
+
+Out --> [*]
+
+note right of SignIn
+  Every screen is reachable only through an authenticated session (SS-01).
+  The first screen after sign-in is the clocking view — AC-004: the one
+  button matching the employee's status, no training needed.
+end note
+note right of Home
+  Two sidebar entries render this one state: Home and Clock In/Out, as the
+  design reference (CON-019) draws the clocking card once on the landing view.
+  The button is the only clocking control: Clock In while no pair is open,
+  Clock Out while a pair is open (CON-001).
+end note
+note right of Held
+  The only client-side state in the portal (CON-012). The recorded time is
+  the press time, never the retry time (AC-005). One press, one idempotency
+  key — a duplicate is a no-op.
+end note
+note bottom of NewsAdmin
+  No archive screen and no delete screen exists (CON-004). An unpublished
+  item stays in this list and has no employee-facing screen that can show it.
+end note
+note bottom of Dir
+  One screen for both roles: the category control renders for the HR AD group
+  only (UC-008, NFR-005). The sidebar entry "Worker categories" opens this view.
+end note
+note bottom of OffDir
+  The clocking view has no no-connection state: a clocking press while the
+  network is down goes to Held instead — the press is kept, nothing else is
+  (AC-005). Two separate no-connection states keep the retry deterministic:
+  each returns to the screen that raised it.
+end note
+@enduml
+```
+
+**What the topology establishes.** Fourteen screens. Every one is reachable from Sign-in; the only terminal states are Signed out and the sign-in refusal loop; every non-terminal screen has an exit back to the clocking view; every transition carries the use-case step and the constraint that guards it. There is no screen for a news archive (CON-004), none for an audit view (NFR-003), none for role or category administration (CON-005, CON-021, NFR-005), and none for a self-service clocking correction (CON-002) — the declared exclusions hold structurally, not by convention.
+
+#### Wireframes — employee surfaces
+
+```plantuml
+@startsalt
+{
+  { CC Employee Portal · Cuba Corp | MT Miguel Torres · Engineering · Havana | Sign out }
+  ==
+  {
+    * Home
+    * Clock In/Out
+    * News
+    * Directory
+    .
+    -- HR Administrator --
+    * Publish news
+    * Clocking report
+    * Worker categories
+  } | {
+    <b>Good morning, Miguel</b>
+    Monday, June 22 · 08:14 · Corporate network
+    .
+    {
+      <b>Today's clocking</b> | (Present since 08:02)
+      .
+      <b>08:14</b> | [Clock Out]
+      .
+      Clock-in recorded today at <b>08:02</b>.
+      Press "Clock Out" when your shift ends.
+    }
+    .
+    {
+      <b>Featured</b>
+      .
+      HR — <b>New summer schedule starting July 1</b>
+      Compressed hours 7:00-15:00 Monday to Friday.
+      .
+      View all news ->
+    }
+    .
+    { <b>My clocking history — June 2026</b> | [Export CSV (HR only)] }
+    { | Date | Clock In | Clock Out | Hours | Status |
+      | Mon Jun 22 | 08:02 | — | — | In progress |
+      | Fri Jun 19 | 07:58 | 17:03 | 9h 05m | Complete |
+      | Thu Jun 18 | 08:10 | 17:00 | 8h 50m | Complete |
+    }
+  }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  <b>Today's clocking</b>
+  .
+  { <b>08:02</b> | (Clocking recorded · Present) }
+  .
+  Clock In recorded at <b>08:02</b> (Europe/Madrid).
+  .
+  The button now reads [Clock Out] — press it when your shift ends.
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  { CC Employee Portal · Cuba Corp | MT Miguel Torres · Engineering · Havana | Sign out }
+  ==
+  {
+    * Home
+    * Clock In/Out
+    * News
+    * Directory
+  } | {
+    <b>News and announcements</b>
+    .
+    [All] [General] [HR] [IT] [Events]
+    .
+    {
+      HR — <b>New summer schedule starting July 1</b> (featured)
+      Jun 20, 2026 · by Laura Gómez
+      Compressed hours 7:00-15:00 Monday to Friday during July and August.
+      .
+      IT — <b>Corporate email migration on Saturday</b>
+      Jun 18, 2026 · by IT Support
+      Email service will be unavailable on Saturday from 8:00 to 12:00.
+      .
+      Events — <b>Open house — Havana office</b>
+      Jun 15, 2026 · by Laura Gómez
+      We hold our annual open house on Friday the 27th.
+    }
+    .
+    Read-only for employees · no comments or reactions · sorted by date descending
+  }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  { CC Employee Portal · Cuba Corp | MT Miguel Torres · Engineering · Havana | Sign out }
+  ==
+  {
+    * Home
+    * Clock In/Out
+    * News
+    * Directory
+  } | {
+    <b>Employee directory</b>
+    .
+    { "Search by name" | "All departments" | "All offices" | "All categories" | [Search] }
+    .
+    {
+      { LG Laura Gómez | HR Director
+        .
+        Department  HR
+        Office  Havana
+        Email  l.gomez@cubacorp.cu
+        Extension  1201
+        Worker category  Full-time
+      } | {
+        MT Miguel Torres | Software Engineer
+        .
+        Department  Engineering
+        Office  Havana
+        Email  m.torres@cubacorp.cu
+        Extension  1450
+        Worker category  (blank)
+      } | {
+        AR Ana Ramírez | IT Analyst
+        .
+        Department  IT
+        Office  Santiago
+        Email  a.ramirez@cubacorp.cu
+        Extension  2310
+        Worker category  Contractor
+      }
+    }
+    .
+    Corporate data only · six fields read from Active Directory, read-only
+    .
+    HR Administrator only: [Worker category] [Save category]
+  }
+}
+@endsalt
+```
+
+#### Wireframes — the AC-005 failure states
+
+```plantuml
+@startsalt
+{
+  { CC Employee Portal · Cuba Corp | MT Miguel Torres · Engineering · Havana | Sign out }
+  ==
+  {
+    * Home
+    * Clock In/Out
+    * News
+    * Directory
+  } | {
+    <b>Today's clocking</b>
+    .
+    Network unavailable. Your clocking press is held on this
+    page and retried for up to 5 minutes. The time you pressed
+    is the time that will be recorded.
+    .
+    { Pressed at 17:03 | Retrying to reach the portal ... }
+    .
+    [Stop waiting]
+    .
+    After 5 minutes the portal stops retrying —
+    report the clocking to HR.
+  }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  { CC Employee Portal · Cuba Corp | MT Miguel Torres · Engineering · Havana | Sign out }
+  ==
+  {
+    * Home
+    * Clock In/Out
+    * News
+    * Directory
+  } | {
+    <b>News and announcements</b>
+    .
+    No connection. News needs the corporate network.
+    Nothing is kept on this device, so nothing is shown.
+    .
+    [Try again]
+  }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  { CC Employee Portal · Cuba Corp | MT Miguel Torres · Engineering · Havana | Sign out }
+  ==
+  {
+    * Home
+    * Clock In/Out
+    * News
+    * Directory
+  } | {
+    <b>Employee directory</b>
+    .
+    No connection. This page needs the corporate network.
+    Nothing is kept on this device — try again when it returns.
+    .
+    [Try again]
+  }
+}
+@endsalt
+```
+
+#### Wireframes — HR Administrator surfaces
+
+```plantuml
+@startsalt
+{
+  { CC Employee Portal · Cuba Corp | HR Administrator · HR AD group | Sign out }
+  ==
+  {
+    * Home
+    * Clock In/Out
+    * News
+    * Directory
+    .
+    -- HR Administrator --
+    * Publish news
+    * Clocking report
+    * Worker categories
+  } | {
+    <b>Publish news item</b>
+    .
+    Title  [New summer schedule starting July 1   ]
+    Body   [Compressed hours 7:00-15:00 Mon-Fri  ]
+    Date   [2026-06-20]
+    Category  ^HR        ^
+    .
+    Feature this item on the news banner
+    .
+    [Publish]  [Cancel]
+    .
+    Category is one of General, HR, IT, Events — no other value
+    Featuring this un-features the item featured now
+    The publication is audited: author, timestamp
+  }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  { CC Employee Portal · Cuba Corp | HR Administrator · HR AD group | Sign out }
+  ==
+  {
+    * Home
+    * Clock In/Out
+    * News
+    * Directory
+    .
+    -- HR Administrator --
+    * Publish news
+    * Clocking report
+    * Worker categories
+  } | {
+    { <b>News items — HR</b> | [Publish new item] }
+    .
+    { | Title | Category | Date | Status | Featured | Actions |
+      | New summer schedule starting July 1 | HR | Jun 20 | Published | Featured | [Edit] [Unpublish] [Unfeature] |
+      | Corporate email migration on Saturday | IT | Jun 18 | Published | — | [Edit] [Feature] |
+      | Open house — Havana office | Events | Jun 15 | Published | — | [Edit] [Feature] |
+      | Old parking notice | General | Jun 02 | Unpublished | — | (hidden from employees) |
+    }
+    .
+    [Unpublish] hides the item — it is never deleted
+    [Feature] un-features the item featured now
+    Every publish, edit and unpublish is audited: author, timestamp
+  }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  { CC Employee Portal · Cuba Corp | HR Administrator · HR AD group | Sign out }
+  ==
+  {
+    * Home
+    * Clock In/Out
+    * News
+    * Directory
+    .
+    -- HR Administrator --
+    * Publish news
+    * Clocking report
+    * Worker categories
+  } | {
+    { <b>Clocking report — June 2026</b> | [< May] [June 2026] [July >] [Export CSV] }
+    .
+    { | Employee | Date | Clock In | Clock Out | Hours | Status | Corrected |
+      | a.gomez — Ana Gómez | Mon Jun 22 | 08:02 | 17:03 | 8.25 | Complete | N |
+      | a.gomez — Ana Gómez | Tue Jun 23 | 08:02 | — | — | Incomplete | N |
+      | l.ruiz — Luis Ruiz | Wed Jun 24 | 08:10 | 16:40 | 8.50 | Complete | N |
+      | a.gomez — Ana Gómez | Thu Jun 25 | 08:01 | 17:05 | 9.07 | Complete | Y |
+    }
+    .
+    [Correct or insert clocking]  opens the correction form
+    .
+    A day with no clocking shows no row — the portal records clockings, not absences
+    Export CSV writes exactly: EmployeeId, FullName, WorkerCategory, Date,
+    ClockIn, ClockOut, HoursWorked, Corrected
+  }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  <b>Correct or insert clocking</b>
+  .
+  Employee  Ana Gómez (a.gomez)
+  Date      2026-06-23
+  .
+  ( ) Correct the existing clocking
+  ( ) Insert a clocking that was never recorded
+  .
+  Clock In    [08:02]
+  Clock Out   [17:03]
+  .
+  Reason (required)
+  [Employee forgot to clock out — reported to HR   ]
+  .
+  [Save correction]  [Cancel]
+  .
+  The original record is kept — never overwritten, never deleted
+  The correction is audited: who, when, previous value, reason
+  The day then exports with Corrected = Y
+  A clocking never crosses midnight
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  { <b>Employee directory — HR Administrator</b> }
+  .
+  { "Search by name" | "All departments" | "All offices" | "All categories" | [Search] }
+  .
+  {
+    { LG Laura Gómez | HR Director
+      .
+      Department  HR
+      Office  Havana
+      Email  l.gomez@cubacorp.cu
+      Extension  1201
+      Worker category  ^Full-time      ^
+    } | {
+      MT Miguel Torres | Software Engineer
+      .
+      Department  Engineering
+      Office  Havana
+      Email  m.torres@cubacorp.cu
+      Extension  1450
+      Worker category  ^(blank)        ^
+    }
+  }
+  .
+  [Save category]  [Clear category]
+  .
+  Worker category is the only field the portal owns — the other six are
+  read from Active Directory and cannot be edited here
+  Four values only: Full-time, Part-time, Contractor, Intern
+  Saving or clearing is audited: author, timestamp
+}
+@endsalt
+```
+
+#### Acceptance criteria the storyboards carry
+
+| Criterion | What the storyboard shows |
+|---|---|
+| AC-001 — clock in and out without help from HR or the development team | The clocking view is the landing screen after sign-in; one button, labelled Clock In or Clock Out by the employee's current status (CON-001); the confirmation carries the recorded time |
+| AC-002 — HR publishes a news item without technical assistance | The News form holds title, body, date and category on one screen; the category is a select over the four declared values (CON-021); the feature flag sits on the same form |
+| AC-003 — a colleague's phone or email found in under 10 seconds | One search field over name, department or office, a category filter, and one person card per colleague carrying the six AD fields plus the category (FR-007) |
+| AC-004 — 80% of employees complete one clocking with no prior training | The same single-button clocking view, reached immediately after sign-in — no instruction, no help page, no second control |
+| AC-005 — a clocking made during a 5-minute network outage is not lost | The Held state keeps the press in the browser, shows the pressed time and retries; the directory and news show the no-connection message and cache nothing |
+
 ## Traceability
 
 | Element | Traces From | Link Type | Traces To |
