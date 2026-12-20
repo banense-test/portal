@@ -445,21 +445,40 @@ end note
 
 [EXIT] S4 complete: records emitted=2, LCA verdict=No-Go.
 
-Technical-lens LCA milestone review of the three artifacts the Work Order names — Risk List, Iteration Plan, Iteration Assessment — each against the inspection list `get_inspection_checklist` returned for it, answered point by point from the artifact, the artifacts it derives from, the declared input and the trace-tree projection (rootLevel Business: all fourteen risks R001..R014 hang in the tree with exactly the edges their Traceability rows declare; no NO TRACE and no SUSPECT on any risk edge).
+Technical-lens LCA milestone review of the three artifacts the Work Order names — Risk List, Iteration Plan, Iteration Assessment — each against the inspection list `get_inspection_checklist` returned for it, answered point by point from the artifact, the artifacts it derives from, the declared input and the trace-tree projection (rootLevel Business: all fourteen risks R001..R014 hang in the tree with exactly the edges their Traceability rows declare; no NO TRACE and no SUSPECT on any risk edge). Entry criteria verified before inspection: all three artifacts registered and readable (`list_artifacts`); the ledger of open MR findings read (`read_artifact_findings`) before any closure act; the inspection lists loaded (`get_inspection_checklist`) before any verdict.
 
-**Reconciliation of prior findings of this lens, before inspection** — tool call first, narrative second: one prior MR finding was open (Iteration Plan#F1, Minor, Inception I3); it is Resolved — the plan removed every restated build observation and cites the Risk List's R011 row by id; neither `50524225789` nor `ab5379b` occurs anywhere in the current Iteration Plan content. One fact, one place.
+**Reconciliation of prior findings of this lens, before inspection** — tool call first (S_RECONCILE act: `resolve_artifact_finding`, Iteration Plan, index 0, Resolved), narrative second:
 
-**New findings of this lens this milestone** — recorded via `record_artifact_finding` before the inspections that cite them:
+| Prior finding | Disposition | What was verified |
+|---|---|---|
+| Iteration Plan#F1 (Minor, contained-defect, Inception I3) | **Resolved** | The plan removed every restated build observation: work items 14–15 and the critical-chain legend cite the Risk List's R011 row by id; neither `50524225789` nor `ab5379b` occurs anywhere in the current Iteration Plan content. One fact, one place. |
+
+**New findings of this lens this milestone** — both recorded via `record_artifact_finding` before the inspections that cite them:
 
 | Key | Artifact | Severity | Criterion | Finding | Owner |
 |---|---|---|---|---|---|
-| Iteration Plan#F2 | Iteration Plan | Major — needs rework | consumed-defect | The "Next Iteration Plan" quotes a per-iteration figure of the iteration still under review as its forecast base — "The E-2 forecast is rebuilt from the Elaboration E-1 measurement — 59,110,372 tokens / 1:55:33 / 773,296 characters". Elaboration is ONE phase planned in two iterations; E-1's LCA gate is unpassed, no Elaboration phase actual is closed, and per-iteration figures are not recorded into a plan. The only sanctioned base is the closed Inception phase actual the plan's own Coarse Roadmap uses correctly (21,539,828 tokens, 1.2 h agent elapsed time, 60 min stakeholder queue — two currencies, apart). The E-2 plan built on the quoted base would rest on a base the system does not sanction. | Project Manager, at E-2 planning |
+| Iteration Plan#F2 | Iteration Plan | Major — needs rework | consumed-defect | The "Next Iteration Plan" quotes a per-iteration figure of the iteration still under review as its forecast base: "The E-2 forecast is rebuilt from the Elaboration E-1 measurement — 59,110,372 tokens / 1:55:33 / 773,296 characters". Elaboration is ONE phase planned in two iterations; E-1's LCA gate is unpassed, so no Elaboration phase actual is closed, and per-iteration figures are not a plan's forecast numbers. The only sanctioned base is the closed Inception phase actual the plan's own Coarse Roadmap uses correctly (21,539,828 tokens, 1.2 h agent elapsed time, 60 min stakeholder queue — two currencies, apart). | Project Manager, at E-2 planning |
 | Iteration Assessment#F1 | Iteration Assessment | Major — needs rework | consumed-defect | The three Inception metric tables in "Adherence to Plan" record 8,301,832 + 13,030,511 + 9,982,217 = 31,314,560 tokens and 13+13+13 = 39 agent invocations across the three closed Inception iterations; the closed-phase actual of record is 21,539,828 tokens / 20 agent runs. The record asserts "against 21,539,828 tokens ... for the three closed Inception iterations" while its own tables sum to 31,314,560 — one quantity, two contradictory totals, in both currencies, inside one artifact. | Project Manager, next turn |
 
-**Inspection results with the per-artifact table (29 points; every entry's outcome cites where it was checked):**
+**Inspection results per artifact (29 points; every point answered; every NotApplicable names why — none arose):**
 
 | Artifact | Points | Pass | Fail | NotApplicable | Failing point and its findingKey |
-|---|---|---|---| narrative | |
+|---|---|---|---|---|---|
+| Risk List | 10 | 10 | 0 | 0 | none — all fourteen declared risks R001..R014 verified hanging in the trace tree with exactly the edges their Traceability rows declare; magnitudes verified band-for-band; both avoids name stage, role and phase (E-2); the four Significant and two High acceptances cite the recorded STK-001 pre-grant class; none retired |
+| Iteration Plan | 12 | 11 | 1 | 0 | ITP-SPEND — findingKey F2 (Major, consumed-defect): the E-2 forecast quotes the per-iteration Elaboration E-1 measurement as its base |
+| Iteration Assessment | 7 | 6 | 1 | 0 | ITA-METRICS — findingKey F1 (Major, consumed-defect): the three Inception metric tables carry 31,314,560 tokens / 39 invocations against the 21,539,828 / 20 the record asserts as its comparison base |
+| Totals | 29 | 27 | 2 | 0 | 2 Major findings, each with its findingKey |
+
+**Project health, this lens, at the LCA gate** — read from the three artifacts inspected and the Implementation-Model defect load the Code Reviewer lens carries open; the compliance matrix in the Disposition block carries the criterion verdicts.
+
+- **Scope** — untouched: eleven use cases addressed, none added, cut or deferred; ITP-SCOPE Pass.
+- **Schedule** — the plan shape is sound (ITP-ROADMAP, ITP-PROCESS, ITP-UNITS, ITP-DIAGRAMS all Pass); one Major on the forecast base (findingKey F2) rides on the defect the Reviewer lens mirrors.
+- **Cost** — no token cap exists (CON-016) and none is set; R007 is recorded High on the measured E-1 spend — recorded, not a gate blocker; the defect is the forecast base, not the spend itself.
+- **Quality** — this lens's finding is the record's arithmetic; the load that holds the phase is the Implementation Model's five open Major findings plus three unmet exit criteria — verified, not re-recorded: they belong to the Code Reviewer lens and the Iteration Assessment's own tables.
+
+**The LCA criteria, this lens's read** — the architecture: **baselined, not proven.** The SAD carries the baseline (12 components, 11 interfaces, the resolved mechanisms SS-01..SS-12, the constraint-deriving ADRs); the executable architecture that proves it does not exist on the head of `main` (variance F — the three mechanisms sit on three `feature/E1-*` branches, all REQUEST CHANGES, and the head build carries the scaffold only); the first executed result does not exist (variance E — 46 of 46 Test Cases Blocked); and R013's avoid stage landed its columns in TBL-004 and not in CLS-025 (variance G). The Construction plan is credible in shape and its E-2 convergence plan carries the five approved change requests and the two avoid stages — but the forecast base it quotes is a per-iteration figure (findingKey F2), so the credibility carries the same Major on the plan.
+
+**Verdict on the lens: No-Go.** The milestone cannot be sanctioned while the executable architecture does not exist on the head, the first execution result does not exist, and R013's avoid stage is unlanded — three unmet exit criteria (EC-30, EC-31, EC-33) carry into Elaboration E-2 with their wording intact. No Critical is open by this lens. Not this lens's ask: the sanction question is run once the Review Coordinator finds the review satisfactory.
 
 ### Review Coordinator lens
 <!-- review: Inception I3 -->
