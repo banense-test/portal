@@ -32,7 +32,7 @@ A case whose outcome needs a build run cites the Risk List's R011 row for the co
 
 **Ranking scale.** Rank 1 — the failure silently corrupts a record the export, the audit trail or the directory reports as fact, or lets a declared invariant break where no one sees it. Rank 2 — the failure breaks a declared invariant or refuses a path a stakeholder relies on, visibly. Rank 3 — a visible deviation the employee or HR notices on screen. Rank 4 — cosmetic. Rank 3 and rank 4 ideas stand in the `Ideas` blocks and are not listed as gaps.
 
-**Gaps converted into Test Cases in Elaboration iteration 2.** Nine ideas of the twenty-five the enumeration carried were turned into TC-047..TC-055, because each hunts a failure on one of the three use cases E-2 proves. The rows below are the sixteen ideas still carrying no TC-NNN, renumbered so the numbering is contiguous; no idea was dropped.
+**Gaps converted into Test Cases in Elaboration iteration 2.** Nine ideas of the enumeration were turned into TC-047..TC-055, because each hunts a failure on one of the three use cases E-2 proves. The rows below are the nineteen ideas still carrying no TC-NNN, numbered contiguously by rank; no idea was dropped.
 
 | Idea | Now covered by | Targets |
 |---|---|---|
@@ -67,25 +67,25 @@ class "UC-007 Search Employee Directory — FR-007" as UC7 {
 class "UC-009 Export Monthly Clocking CSV — FR-009" as UC9 {
   registered : TC-020 to TC-032, TC-052, TC-053
   verdict : covered
-  gap rows naming this item : 10
+  gap rows naming this item : 11, 18, 19
 }
 
 class "UC-002 Read Internal News — FR-002" as UC2 {
   registered : none
   verdict : no Test Case
-  gap rows naming this item : 2, 14
+  gap rows naming this item : 2, 15
 }
 
 class "UC-003 Publish News Item — FR-003" as UC3 {
   registered : none — the audit mechanism only, TC-040
   verdict : no Test Case
-  gap rows naming this item : 11
+  gap rows naming this item : 12
 }
 
 class "UC-004 Edit Published News Item — FR-004" as UC4 {
   registered : none — the audit mechanism only, TC-040
   verdict : no Test Case
-  gap rows naming this item : 12
+  gap rows naming this item : 13
 }
 
 class "UC-005 Unpublish News Item — FR-005" as UC5 {
@@ -97,25 +97,25 @@ class "UC-005 Unpublish News Item — FR-005" as UC5 {
 class "UC-006 Feature News Item — FR-006" as UC6 {
   registered : none — the store invariant only, TC-035
   verdict : no Test Case
-  gap rows naming this item : 3, 13
+  gap rows naming this item : 3, 14
 }
 
 class "UC-008 Assign Worker Category — FR-008" as UC8 {
   registered : none — the audit row only, TC-040
   verdict : no Test Case
-  gap rows naming this item : 5, 6, 15
+  gap rows naming this item : 5, 6, 16
 }
 
 class "UC-010 View All Employees Clockings — FR-010" as UC10 {
   registered : none
   verdict : no Test Case
-  gap rows naming this item : 8
+  gap rows naming this item : 8, 10
 }
 
 class "UC-011 Correct or Insert Clockings — FR-011" as UC11 {
   registered : none — TC-036 and TC-040 at mechanism level
   verdict : no Test Case
-  gap rows naming this item : 1, 7, 9, 10
+  gap rows naming this item : 1, 7, 9, 11
 }
 
 class "NFR-001 response time" as NFR1 {
@@ -133,17 +133,17 @@ class "NFR-004 corporate SSO — no anonymous route" as NFR4 {
 class "CON-019 design reference conformance" as CON19 {
   registered : none — TC-041 checks the accessibility thresholds only
   verdict : no Test Case
-  gap rows naming this item : 16
+  gap rows naming this item : 17
 }
 
 class "CON-021 news category closed list" as CON21 {
   registered : none
   verdict : no Test Case
-  gap rows naming this item : 11
+  gap rows naming this item : 12
 }
 
 class "Coverage Gaps — the ranked rows below" as GAPS {
-  rows : 16 — 9 rank 1, 7 rank 2
+  rows : 19 — 10 rank 1, 9 rank 2
   converted this iteration : 9 ideas became TC-047 to TC-055
   rank 3 and 4 ideas : in the Ideas blocks, not counted as gaps
   owner of the remedy : Test Designer — mints the TC-NNN
@@ -200,18 +200,21 @@ end note
 | 7 | A clocking correction with an empty free-text reason is stored, leaving an audit row that cannot be explained | Reliability | UC-011, CON-002, NFR-003 | TC-040 reads a complete correction row; no case submits a correction without a reason |
 | 8 | The HR clocking overview writes — a read that inserts a row, or an audit row on every page view | Reliability | UC-010, FR-010 | no Test Case is registered for UC-010 |
 | 9 | A correction whose time falls on another calendar date is stored and the pair spans midnight | Reliability | UC-011, CON-001 | TC-007 and TC-008 cover the employee press; no case covers the correction path |
+| 10 | The HR clocking overview omits an incomplete day — a day carrying a ClockIn and no ClockOut does not appear, so HR never sees the incident the overview exists to surface and the day exports with an empty `HoursWorked` for the rest of the month | Reliability | UC-010, FR-010, FR-009 | no Test Case is registered for UC-010; TC-024 proves the export keeps the row, not that the oversight screen shows it |
 
 #### Rank 2 gaps
 
 | Row | The idea — the failure it hunts | Dimension | Targets | Why no TC-NNN covers it |
 |---|---|---|---|---|
-| 10 | A correction whose clock-out precedes its clock-in is stored and exported as a negative HoursWorked | Reliability | UC-011, UC-009, FR-009 | TC-031 inserts a valid pair; no case submits an inverted one |
-| 11 | A published news item carrying a category value outside the four is stored | Functionality | UC-003, CON-021 | no Test Case is registered for UC-003; CON-021 carries no Tests edge |
-| 12 | An edit writes no audit row of its own, or an unpublished item is edited back into view | Functionality | UC-004, NFR-003, CON-004 | TC-040 reads one edit row written directly; the edit path is unexercised |
-| 13 | An item is featured by a rule of the portal's own — the newest, or the most recent by date — instead of only by HR's flag | Functionality | UC-006, CON-003 | no Test Case is registered for UC-006 |
-| 14 | The news view shows a cached list while the corporate network is down | Reliability | UC-002, AC-005 | TC-019 covers the directory's no-connection state; the news state has no case |
-| 15 | A category assignment or a clear writes to Active Directory | Functionality | UC-008, CON-006, CON-007 | no Test Case is registered for UC-008 |
-| 16 | A screen is rendered outside the mandatory design reference — a different palette, layout or component geometry | Usability | CON-019, NFR-008 | TC-041 measures four accessibility thresholds, not conformance to the design |
+| 11 | A correction whose clock-out precedes its clock-in is stored and exported as a negative HoursWorked | Reliability | UC-011, UC-009, FR-009 | TC-031 inserts a valid pair; no case submits an inverted one |
+| 12 | A published news item carrying a category value outside the four is stored | Functionality | UC-003, CON-021 | no Test Case is registered for UC-003; CON-021 carries no Tests edge |
+| 13 | An edit writes no audit row of its own, or an unpublished item is edited back into view | Functionality | UC-004, NFR-003, CON-004 | TC-040 reads one edit row written directly; the edit path is unexercised |
+| 14 | An item is featured by a rule of the portal's own — the newest, or the most recent by date — instead of only by HR's flag | Functionality | UC-006, CON-003 | no Test Case is registered for UC-006 |
+| 15 | The news view shows a cached list while the corporate network is down | Reliability | UC-002, AC-005 | TC-019 covers the directory's no-connection state; the news state has no case |
+| 16 | A category assignment or a clear writes to Active Directory | Functionality | UC-008, CON-006, CON-007 | no Test Case is registered for UC-008 |
+| 17 | A screen is rendered outside the mandatory design reference — a different palette, layout or component geometry | Usability | CON-019, NFR-008 | TC-041 measures four accessibility thresholds, not conformance to the design |
+| 18 | A malformed month reference on the HR report page — a request carrying no year, year 0 or month 13 reaches the month window and an unhandled server error is returned instead of the page's inline refusal | Reliability | UC-009, FR-010 | TC-029 covers a month with no clocking, not a malformed month reference; Implementation Model#F6 records the failure on the report page |
+| 19 | The report page's default month resolved from the UTC date instead of Europe/Madrid — HR opening the report at 00:30 on 1 July Madrid (22:30Z on 30 June) gets June preselected, and an export taken on the default files June as fact | Reliability | UC-009, CON-008, FR-009 | TC-028 covers the Madrid month window of the export; no case reads the month the page preselects at the boundary |
 
 #### The correction chain as a test scenario — gap row 1
 
