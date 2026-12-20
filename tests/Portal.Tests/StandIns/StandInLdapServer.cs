@@ -325,7 +325,7 @@ internal static class Ber
     public static Tlv ReadTlv(byte[] buffer, int offset)
     {
         var tag = buffer[offset];
-        var length = buffer[offset + 1];
+        int length = buffer[offset + 1];
         var headerLength = 2;
         if ((length & 0x80) != 0)
         {
@@ -431,10 +431,7 @@ internal static class Ber
                 else
                 {
                     text.Append(initial);
-                    if (anys.Count > 0 || final is not null)
-                    {
-                        text.Append('*');
-                    }
+                    text.Append('*');
                 }
 
                 foreach (var any in anys)
@@ -445,10 +442,6 @@ internal static class Ber
                 if (final is not null)
                 {
                     text.Append(final);
-                }
-                else if (anys.Count == 0 && initial is not null)
-                {
-                    text.Append('*');
                 }
 
                 return text.Append(')').ToString();
@@ -467,7 +460,7 @@ internal static class Ber
             return null;
         }
 
-        var length = (int)header[1];
+        int length = header[1];
         if ((length & 0x80) != 0)
         {
             var count = length & 0x7F;
