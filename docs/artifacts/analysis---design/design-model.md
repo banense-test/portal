@@ -1413,8 +1413,8 @@ class "CLS-020 DirectoryEntry" as ENTRY <<value>> {
 
 CLK "0..1" --> "0..1" CLK : SupersedesClockingId
 CLK "1" --> "0..*" AUD : ClockingCorrected
-NEWS "1" --> "1..*" AUD : Published, Edited, Unpublished
-WCL "1" --> "1..*" AUD : CategoryChanged
+NEWS "1" --> "0..*" AUD : Published, Edited, Unpublished
+WCL "1" --> "0..*" AUD : CategoryChanged
 
 note bottom of ROW
   Not persisted: built per export row from CLS-013, CLS-022 and the AD read.
@@ -1445,7 +1445,7 @@ end note
 
 Derived values are not stored columns: the effective clocking row is the row no other row supersedes; `Corrected` = `Y` is the presence of an `IsCorrection` row for that employee and calendar date; `HoursWorked` is computed from the effective recorded times, never the minute-rounded display values (FR-009).
 
-`CalendarDate` is a stored column, not a query expression: resolved in Europe/Madrid at accept time (SS-04). `PressedAtUtc` is stored in UTC and rendered in Europe/Madrid (CON-008). The column-level physical design — table names, column types, index definitions, the ORM mapping — is the Database Designer's Persistent Data Classes section; this block fixes which design class owns which record family and the invariant the store holds for it.
+`CalendarDate` is a stored column, not a query expression: resolved in Europe/Madrid at accept time (SS-04). `PressedAtUtc` is stored in UTC and rendered in Europe/Madrid (CON-008). The column-level physical design — table names, column types, index definitions, the ORM mapping — belongs to the Database Designer; this block fixes which design class owns which record family and the invariant the store holds for it.
 
 ## Interface Contracts
 
