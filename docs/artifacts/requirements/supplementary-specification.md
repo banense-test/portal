@@ -284,7 +284,9 @@ Two performance thresholds are declared, and both are quantified. No other perfo
 
 **Load basis.** The declared population: 200 employees across 3 offices (STK-004). No concurrent-user profile, no throughput figure, no percentile, and no resource-usage ceiling is declared — and none is to be set here. Any such figure entering later enters as `[RECOMMENDATION — requires CR]`.
 
-**What PT-02 does not cover.** The AC-005 retry path (SS-08) does not carry this threshold: in that path the network is down and the confirmation is not shown until the network returns. PT-02 governs the press while the corporate network answers.
+**The monthly CSV export carries no threshold of its own.** No export duration or file-size threshold is declared (UC-009); nothing is set here.
+
+**What PT-02 does not cover.** The AC-005 retry path (SS-08) does not carry this threshold: in that path the network is down and the confirmation is not shown until the network returns. PT-02 governs the press while the corporate network answers; the operation runs against one page-level script on an already-rendered Razor Pages page (CON-012).
 
 ```plantuml
 @startuml
@@ -318,6 +320,7 @@ note bottom of V
   No throughput, concurrency or resource-usage threshold is declared,
   and none is set here. A percentile or a concurrent-user profile is
   not a declared value — it would enter only as a Recommendation.
+  The monthly CSV export is likewise given no threshold of its own.
 end note
 @enduml
 ```
