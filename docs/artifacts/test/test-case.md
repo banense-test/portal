@@ -241,91 +241,97 @@ skinparam classAttributeIconSize 0
 class "UC-001 Clock In and Clock Out — FR-001" as UC1 {
   registered : TC-001 to TC-011, TC-033
   verdict : covered
-  rank 1 and 2 ideas with no Test Case : 4
+  gap rows naming this item : 12, 13, 14, 25
 }
 
 class "UC-007 Search Employee Directory — FR-007" as UC7 {
   registered : TC-012 to TC-019
   verdict : covered
-  rank 1 and 2 ideas with no Test Case : 2
+  gap rows naming this item : 15, 16
 }
 
 class "UC-009 Export Monthly Clocking CSV — FR-009" as UC9 {
   registered : TC-020 to TC-032
   verdict : covered
-  rank 1 and 2 ideas with no Test Case : 4
+  gap rows naming this item : 1, 2, 17, 18
 }
 
 class "UC-002 Read Internal News — FR-002" as UC2 {
   registered : none
   verdict : no Test Case
-  rank 1 and 2 ideas with no Test Case : 3
+  gap rows naming this item : 3, 22
 }
 
 class "UC-003 Publish News Item — FR-003" as UC3 {
   registered : none — the audit mechanism only, TC-040
   verdict : no Test Case
-  rank 1 and 2 ideas with no Test Case : 1
+  gap rows naming this item : 19
 }
 
 class "UC-004 Edit Published News Item — FR-004" as UC4 {
   registered : none — the audit mechanism only, TC-040
   verdict : no Test Case
-  rank 1 and 2 ideas with no Test Case : 1
+  gap rows naming this item : 20
 }
 
 class "UC-005 Unpublish News Item — FR-005" as UC5 {
   registered : none — the store invariant only, TC-035
   verdict : no Test Case
-  rank 1 and 2 ideas with no Test Case : 1
+  gap rows naming this item : 3, 5
 }
 
 class "UC-006 Feature News Item — FR-006" as UC6 {
   registered : none — the store invariant only, TC-035
   verdict : no Test Case
-  rank 1 and 2 ideas with no Test Case : 2
+  gap rows naming this item : 4, 21
 }
 
 class "UC-008 Assign Worker Category — FR-008" as UC8 {
   registered : none — the audit row only, TC-040
   verdict : no Test Case
-  rank 1 and 2 ideas with no Test Case : 3
+  gap rows naming this item : 7, 8, 23
 }
 
 class "UC-010 View All Employees Clockings — FR-010" as UC10 {
   registered : none
   verdict : no Test Case
-  rank 1 and 2 ideas with no Test Case : 1
+  gap rows naming this item : 10
 }
 
 class "UC-011 Correct or Insert Clockings — FR-011" as UC11 {
   registered : none — TC-036 and TC-040 at mechanism level
   verdict : no Test Case
-  rank 1 and 2 ideas with no Test Case : 5
+  gap rows naming this item : 1, 9, 11, 18
 }
 
-class "NFR-001 response time — directory and news pages" as NFR1 {
+class "NFR-001 response time — beyond the clocking page" as NFR1 {
   registered : TC-043, TC-044 — the clocking page and the press only
   verdict : partly covered
-  rank 1 and 2 ideas with no Test Case : 1
+  gap rows naming this item : 16
 }
 
 class "NFR-004 corporate SSO — no anonymous route" as NFR4 {
-  registered : none — TC-038 uses two authenticated sessions
+  registered : none — TC-038 and TC-039 use authenticated sessions
   verdict : no Test Case
-  rank 1 and 2 ideas with no Test Case : 1
+  gap rows naming this item : 6, 12
 }
 
 class "CON-019 design reference conformance" as CON19 {
   registered : none — TC-041 checks the accessibility thresholds only
   verdict : no Test Case
-  rank 1 and 2 ideas with no Test Case : 1
+  gap rows naming this item : 24
+}
+
+class "CON-021 news category closed list" as CON21 {
+  registered : none
+  verdict : no Test Case
+  gap rows naming this item : 19
 }
 
 class "Coverage Gaps — the ranked rows below" as GAPS {
-  rank 1 gaps : 11
-  rank 2 gaps : 14
-  rank 3 ideas : listed in the Ideas blocks, not counted as gaps
+  rows : 25 — 11 rank 1, 14 rank 2
+  a row naming two items : counted under each, 30 item references
+  rank 3 and 4 ideas : in the Ideas blocks, not counted as gaps
   owner of the remedy : Test Designer — mints the TC-NNN
 }
 
@@ -337,22 +343,23 @@ class "Mechanism coverage already registered" as MECH {
   UI baseline : TC-041, TC-042, TC-045, TC-046
 }
 
-UC1 ..> GAPS : 4
-UC7 ..> GAPS : 2
-UC9 ..> GAPS : 4
-UC2 ..> GAPS : 3
-UC3 ..> GAPS : 1
-UC4 ..> GAPS : 1
-UC5 ..> GAPS : 1
-UC6 ..> GAPS : 2
-UC8 ..> GAPS : 3
-UC10 ..> GAPS : 1
-UC11 ..> GAPS : 5
-NFR1 ..> GAPS : 1
-NFR4 ..> GAPS : 1
-CON19 ..> GAPS : 1
+UC1 ..> GAPS
+UC7 ..> GAPS
+UC9 ..> GAPS
+UC2 ..> GAPS
+UC3 ..> GAPS
+UC4 ..> GAPS
+UC5 ..> GAPS
+UC6 ..> GAPS
+UC8 ..> GAPS
+UC10 ..> GAPS
+UC11 ..> GAPS
+NFR1 ..> GAPS
+NFR4 ..> GAPS
+CON19 ..> GAPS
+CON21 ..> GAPS
 
-MECH ..> GAPS : covers 6 of the 11 use cases at mechanism level
+MECH ..> GAPS : covers six of the eleven use cases at mechanism level
 
 note bottom of GAPS
   Forty-six Test Cases are registered. Three use cases carry Test Cases:
