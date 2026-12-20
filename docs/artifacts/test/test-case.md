@@ -1121,4 +1121,12 @@ Entry B is the R001 case: it is the entry TC-015 reads, and it is returned with 
 | TC-044 | NFR-001, R006 | Tests | — |
 | TC-045 | CON-004, CON-005, CON-002, NFR-003 | Tests | — |
 | TC-046 | CON-012 | Tests | — |
-
+| TC-047 | UC-001, FR-001, AC-005, NFR-004 | Tests | — |
+| TC-048 | UC-001, FR-001, AC-005 | Tests | — |
+| TC-049 | UC-001, FR-001, CON-001 | Tests | — |
+| TC-050 | UC-001, CON-001, AC-005 | Tests | — |
+| TC-051 | UC-007, FR-007, CON-006 | Tests | — |
+| TC-052 | UC-009, FR-009 | Tests | — |
+| TC-053 | UC-009, FR-009, CON-008 | Tests | — |
+| TC-054 | NFR-001, R006, UC-007 | Tests | — |
+| TC-055 | NFR-004, INT-011 | Tests | — |
