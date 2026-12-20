@@ -134,37 +134,242 @@ Exit criteria assessed this milestone: EC-29..EC-47 of the Iteration Plan, carri
 
 <!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I2, LCA milestone review — Findings (round-1 moderation answered) -->
+<!-- review: Elaboration I2, LCA milestone review — technical lens -->
 
-**Round-1 moderation of this lens's inspection — both concerns upheld, both answered (answered before anything else, per the Work Order):**
+Technical-lens LCA milestone review of the artifacts as they stand at the close of Elaboration iteration 2. Review type: exit-criteria verification for the LCA architecture gate, plus the per-artifact inspections the Work Order names. Date of work order: 2026-12-20. Entry criteria verified before inspection: all 11 inspected artifacts registered and readable (list_artifacts); the trace tree loaded from the Work Order's Milestone Facts; the issue tracker, build state and all eight pull requests read live before any verdict that states a repository fact.
 
-| Concern | Point questioned | Evidence this lens read before answering | Disposition |
+**Reconciliation of prior findings of this lens — all five open findings closed this milestone, tool call first, then this narrative:**
+
+[PLAN] artifacts × prior findings of this lens with resolution==null: Use-Case Model: [3], Iteration Plan: [2], Test Evaluation Summary: [4,5], Design Model: [0]. TOTAL: 5.
+[EXIT] S_RECONCILE complete: closed=5 (Resolved), deferred=0, rejected=0, recorded-again=0. Total disposed: 5 of 5.
+
+| Key | Artifact | Severity | What was fixed, verified by reading the corrected artifact this turn |
 |---|---|---|---|
-| 1 — TES-DEFECTS | Test Evaluation Summary § Defects and Incidents | The artifact's own text ("the read returned eight issues, none closed", #4 listed open, #17/#18/#19/#20 absent); the Change Request registry read live at this date (§ Change Request Log: nine open CRs #15, #8, #18, #5, #6, #7, #17, #19, #20; Issue #4 closed `cr:complete` with its verification checkpoint); the live `scm_list_issues(state=all)` read this turn (13 issues — the nine open CRs, #4 closed, self-audits #9/#14/#21) | **Upheld** — `answer_inspection_concern(concernId=1, findingKey=F7)`; the defect is in the artifact. Recorded as **Test Evaluation Summary#F7** — Major, `consumed-defect` — and TES-DEFECTS + IARI-SCM re-verdicted Fail carrying it |
-| 2 — TES-EVIDENCE | Test Evaluation Summary § Test Summary / § Conclusions | The artifact's own text ("No Test Case has an executed result at this iteration"; "46 designed cases, TC-001..TC-046 — every one Blocked"; R008 "designed, no executed result"); the Test Case artifact, the owner of per-case verdicts this lens passed under TCS-VERDICTS (55 designed cases TC-001..TC-055; **one Pass — TC-033**, `ux_clocking_root` fired against the ephemeral PostgreSQL 18 in run 50629635262 at 83712f0e on `iteration/E2`; two **Partial** — TC-002, TC-037; 49 Blocked; 3 Not run), corroborated by CRs #17/#19 citing that same run | **Upheld** — `answer_inspection_concern(concernId=2, findingKey=F8)`; the defect is in the artifact. Recorded as **Test Evaluation Summary#F8** — Minor, `contained-defect` — and TES-EVIDENCE + IARI-COPY re-verdicted Fail carrying it |
+| Use-Case Model#F4 | Use-Case Model | Major | The two COMP-003 → UC-010/UC-011 edges are no longer suspect in the table; this milestone's suspect set names exactly the 15 audit-class edges, neither COMP-003 edge among them. The new suspect set of the audit classes is a distinct defect, recorded below as F5. |
+| Iteration Plan#F2 | Iteration Plan | Major | The plan quotes no Elaboration figure — "no Elaboration figure is quoted as a forecast base anywhere in this plan"; it cites the Iteration Assessment and the Risk List's R007 row by id. Neither 59,110,372 nor 1:55:33 nor 773,296 occurs in the loaded content. |
+| Test Evaluation Summary#F5 | Test Evaluation Summary | Minor | The Test Summary row now states the Test Case artifact exists with 46 designed cases Blocked (at the E-1 close) and names the Test Case artifact as the owner of per-case verdicts; the Conclusions clause is aligned. |
+| Test Evaluation Summary#F6 | Test Evaluation Summary | Major | "Defects and Incidents" opens with a live tracker read and lists the issue load with severity, priority and executor per row; live-verified against the tracker state this turn. |
+| Design Model#F1 | Design Model | Minor | The "Feed-back to the Designer" block no longer claims a missing section and no relocation instruction remains; it states the persistence content's home as the section map does. |
 
-No concern was dismissed and no finding withdrawn: the defects are in the artifact's own text against its two owners. The mission verdict MISSION NOT YET MET holds unchanged on the owner's current figures (R001 and R006 unproven, R008 partially proven) — a finding's remedy does not move it.
+[PLAN] artifacts still without inspection: Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Design Model, Test Case, Change Request. TOTAL: 11 (priority: SAD first, then Design Model, then Use-Case Model, then remaining).
+[EXIT] S2 complete: artifacts inspected=11 of 11, findings recorded=1.
 
-**New findings this round (recorded before the inspection records that fail on them — the recording order corrected from the first pass):**
+**New findings this milestone (recorded before the inspections that cite them):**
 
-| Key | Artifact | Severity | Criterion | Defect (one line) | Owner |
-|---|---|---|---|---|---|
-| Test Evaluation Summary#F7 | Test Evaluation Summary | Major | consumed-defect | § Defects and Incidents states a superseded tracker read ("eight issues, none closed", #4 shown open, #17/#18/#19/#20 erased) against the registry and the live read (nine open CRs; #4 closed cr:complete) — the defect-posture statement the LCA gate and the CCM consume | Test Manager, its next turn |
-| Test Evaluation Summary#F8 | Test Evaluation Summary | Minor | contained-defect | § Test Summary and § Conclusions state a superseded execution surface ("46 cases, every one Blocked", R008 "no executed result") against the Test Case owner (55 cases; TC-033 Pass, TC-002/TC-037 Partial, run 50629635262) — same class as TES#F5, re-fired on the owner's newer verdict surface | Test Manager, its next turn |
-| Use-Case Model#F5 (occ 2) | Use-Case Model | Major | trace-gap | The 15 Realizes edges of the amended audit classes (CLS-025, INT-008, ACL-014 → UC-003/004/005/008/011) stand «SUSPECT → System Analyst» in the milestone tree — re-recorded with the corrected order before this artifact's 28-point inspection | System Analyst, its next turn — before the Gate B ask |
-| Test Case#F1 | Test Case | Major | trace-gap | The same registration defect, registered on the artifact carrying the ends' surface: the catalog's three tested use cases (UC-001, UC-007, UC-009) are ends of the 15 SUSPECT audit-class edges | System Analyst (the same single registration act), before the Gate B ask |
-| Design Model#F2 | Design Model | Major | trace-gap | The same registration defect, registered on the artifact carrying the class ends: CLS-025 AuditRecord, the AuditEntry command, INT-008 IAuditTrail await the steward's review | System Analyst (the same single registration act), before the Gate B ask |
+| Key | Artifact | Severity | Criterion | Finding | Owner |
+|---|---|~1~|---|---|---|
+| Use-Case Model#F5 | Use-Case Model | Major | trace-gap | Fifteen declared Realizes edges stand «SUSPECT → System Analyst» in the milestone trace tree: CLS-025 AuditRecord → UC-003/UC-004/UC-005/UC-008/UC-011, INT-008 IAuditTrail → the same five, CLS-025 (ACL-014 family) → the same five. The ends that changed are the audit classes — R013's avoid stage (E-2 work item 6) gained SubjectNewsItemId, SubjectAdUserId and SubjectCalendarDate on CLS-025, the AuditEntry command and INT-008 — and the System Analyst, steward of the trace repository, has not registered the review of the changed element against its edges. A suspect trace left open at phase close is a Major trace gap. | System Analyst, next turn — register the review of the amended audit classes against the 15 edges (Formal Trace Registration); the Inception precedent (UCM#F2) and the E-1 precedent (UCM#F4) are the same defect class, cleared the same way |
+| Test Evaluation Summary#F7 | Test Evaluation Summary | Major | consumed-defect | § Defects and Incidents states a superseded tracker read ("eight issues, none closed", #4 shown open, #17/#18/#19/#20 erased) against the Change Request registry and the live tracker read this turn (nine open CRs; Issue #4 closed cr:complete) — the defect-posture statement the LCA gate and the CCM consume | Test Manager, its next turn |
+| Test Evaluation Summary#F8 | Test Evaluation Summary | Minor | contained-defect | § Test Summary and § Conclusions state a superseded execution surface ("46 cases, TC-001..TC-046 — every one Blocked", R008 "designed, no executed result") against the Test Case owner (55 designed cases TC-001..TC-055; TC-033 Pass, TC-002/TC-037 Partial, run 50629635262 at 83712f0e on iteration/E2) — same class as TES#F5, re-fired on the owner's newer verdict surface | Test Manager, its next turn |
+| Test Case#F1 | Test Case | Major | trace-gap | The suspect-edge registration defect, registered on the artifact carrying the ends' surface: the three tested use cases (UC-001, UC-007, UC-009) are ends of the 15 SUSPECT audit-class edges; this catalog's own 55 Tests edges hang clean | System Analyst (the same single registration act), before the Gate B ask |
+| Design Model#F2 | Design Model | Major | trace-gap | The suspect-edge registration defect, registered on the artifact carrying the class ends: CLS-025 AuditRecord, the AuditEntry command, INT-008 IAuditTrail await the steward's review against their 15 Realizes edges | System Analyst (the same single registration act), before the Gate B ask |
 
-**Inspection results, re-recorded per artifact** (the four corrections this round; the other seven artifacts' inspections of this milestone stand unchanged from the first pass — restated in Disposition):
+**Inspection results, per artifact (the four re-records carry the round-1 moderation's findings; every N/A names why):**
 
 | Artifact | Points | Pass | Fail | NotApplicable | Failing point and its finding |
 |---|---|---|---|---|---|
-| Use-Case Model | 28 | 27 | 1 | 9 | IARI-TRACE → Use-Case Model#F5 (Major): the 15 suspect audit-class edges; the 9 N/A are the BIZ-* points (Business Modeling inactive) |
-| Test Case | 13 | 12 | 1 | 1 | IARI-TRACE → Test Case#F1 (Major): the same registration defect; TCS-COVERAGE N/A (applies from Construction on) |
-| Design Model | 20 | 18 | 1 | 2 | IARI-TRACE → Design Model#F2 (Major): the same registration defect; the 2 N/A are the DSM-CAPSULES* points (real-time-system = false) |
-| Test Evaluation Summary | 8 | 4 | 4 | 0 | IARI-SCM + TES-DEFECTS → Test Evaluation Summary#F7 (Major); IARI-COPY + TES-EVIDENCE → Test Evaluation Summary#F8 (Minor) |
+| Development Case | 12 | 12 | 0 | 0 | none — deltas-only, six triggers not-fired on real project facts, ownership intact, intensity = the canonical matrix verbatim |
+| Vision | 11 | 11 | 0 | 0 | none — all 21 constraints and 11 FRs carried; the 13 exclusions verbatim; actors defined as the Use-Case Model defines them |
+| Use-Case Model | 28 | 27 | 1 | 9 | IARI-TRACE — UCM#F5 (Major): the 15 suspect audit-class edges; the 9 N/A are the BIZ-* points (Business Modeling inactive) |
+| Supplementary Specification | 9 | 9 | 0 | 0 | none — all seven categories; every declared NFR carried and sourced; thresholds carry units and verification |
+| Risk List | 10 | 10 | 0 | 0 | none — fourteen risks scored; R013's retirement cites the Design Model section verified to remove the cause; no self-granted acceptance |
+| Iteration Plan | 12 | 12 | 0 | 0 | none — forecast base clean; process-staged work items; the two currencies hold |
+| Software Architecture Document | 15 | 15 | 0 | 0 | none — 12 components/11 interfaces across seven views; ADR-001..009 complete |
+| Test Evaluation Summary | 8 | 4 | 4 | 0 | IARI-SCM + TES-DEFECTS → TES#F7 (Major); IARI-COPY + TES-EVIDENCE → TES#F8 (Minor) |
+| Design Model | 20 | 18 | 1 | 2 | IARI-TRACE — DM#F2 (Major); the 2 N/A are DSM-CAPSULES* (real-time-system = false) |
+| Test Case | 13 | 12 | 1 | 1 | IARI-TRACE — TC#F1 (Major); TCS-COVERAGE N/A (applies from Construction on) |
+| Change Request | 11 | 10 | 0 | 1 | none — ledger live-verified against the tracker; CRQ-RELEASE N/A (applies from Transition on) |
 
-**Reconciliation of prior findings of this lens, unchanged this round:** the five prior findings this lens closed (Use-Case Model#F4, Iteration Plan#F2, Test Evaluation Summary#F5, Test Evaluation Summary#F6, Design Model#F1) read Resolved in the ledger; they carry their closure records from the first pass of this milestone. No prior finding of this lens stands open except Use-Case Model#F5, re-recorded above.
+**SCM verification behind this review (read live this milestone and this round):**
+
+- `scm_list_issues(state=all)`: 13 issues — the nine open CRs #15, #8, #18, #5, #6, #7, #17, #19, #20 (blocker #15 priority critical; critical #8 and #18; high #5, #6, #7, #17, #19; low #20); **Issue #4 closed `cr:complete`** with its verification checkpoint (the migration applies on a fresh PostgreSQL 18, PR #11 merged, the two unique indexes fire); the self-audit process defects #9, #14, #21. Matches the Change Request ledger's registry table.
+- `scm_get_build_status`: the declared build of record run 50516901981 at 0c1a5bab (success, main); the latest main-branch run 50634013952 at 4734ab45, success — the head of the default branch is green.
+- `scm_list_pull_requests` (read this milestone): six open — #12, #13, #10 (the three in-scope mechanism vehicles → iteration/E2, APPROVED by the Code Reviewer lens, held by the merge conflicts Issue #15 records), and the three stale E1-line handoffs #1, #2, #3 (comment-superseded). PR #16 (the E2-close vehicle) closed. **No PR carries a verdict from this lens**: a verdict belongs to the Code Reviewer lens and the Integrator; nothing here is a phase-discipline violation — every open PR targets an iteration branch inside the Elaboration line.
+
+**LCA exit criteria, this lens's read (criteria carried unmet into E-2 per the stakeholder's confirmed assessment; re-read on what this iteration changed):**
+
+| Exit criterion | Verdict | Basis this lens verified |
+|---|---|---|
+| Architecture baselined (EC-29, EC-32, EC-34, EC-36, EC-37, EC-38 family) | Pass on artifacts | SAD 15/15 (12 components, 11 interfaces, ADR-001..009, mechanisms resolved); the R013-avoid stage's subject attributes verified present in the Design Model classes; the Code Reviewer lens's five E-1 Majors reworked and all four vehicles APPROVED per its Review Record block |
+| Executable architecture on the head of main (EC-30) | Not met — honestly recorded | PRs #12, #13, #10 cannot merge (Issue #15, severity blocker): the three approved mechanisms are not integrated; no Architecture Build evidence of a run describing them at the head exists. The Risk List carries R011/R014 with their owners — not re-recorded here |
+| First executed results (EC-31) | Partly met — honestly recorded | The store half ran: TC-033 Pass on the ephemeral PostgreSQL 18 (run 50629635262), TC-002 and TC-037 Partial — first executed results now exist. The wire, script and export halves stay Blocked (Issues #7, #5, #6, held by #15) — the Test Case artifact's verdicts are the owner |
+| R013 avoided in the classes (EC-33) | Met on the design half, execution half open | The subject attributes are in the Design Model classes (verified); TC-040, the case that proves the implementation honours it, is Blocked — its verdict is the Test Case artifact's |
+| Suspect traces cleared before phase close (process obligation) | Fail (findings: UCM#F5, TC#F1, DM#F2) | The 15 audit-class edges await the System Analyst's registration before the gate can be asked — one defect, three registrations, one owner act |
+
+```plantuml
+@startuml
+title LCA milestone review, Elaboration iteration 2 - Reviewer lens compliance matrix (round-1 moderation answered): artifacts x inspection points
+
+skinparam classAttributeIconSize 0
+
+class "Development Case" as DC {
+  points : 12
+  Pass : 12
+  Fail : 0
+  NotApplicable : 0
+}
+
+class "Vision" as VIS {
+  points : 11
+  Pass : 11
+  Fail : 0
+  NotApplicable : 0
+}
+
+class "Use-Case Model" as UCM {
+  points : 28
+  Pass : 27
+  Fail : 1
+  NotApplicable : 9
+  failing : IARI-TRACE -> UCM#F5 (Major, trace-gap)
+  note : the 15 SUSPECT audit-class Realizes edges - the R013-avoid change to CLS-025, INT-008, ACL-014 awaits the System Analyst's registration
+}
+
+class "Supplementary Specification" as SSS {
+  points : 9
+  Pass : 9
+  Fail : 0
+  NotApplicable : 0
+}
+
+class "Risk List" as RSK {
+  points : 13
+  Pass : 10
+  Fail : 0
+  NotApplicable : 0
+}
+
+class "Iteration Plan" as ITP {
+  points : 12
+  Pass : 12
+  Fail : 0
+  Not 0
+}
+
+class "Software Architecture Document" as SAD {
+  points : 15
+  NotApplicable : 0
+}
+
+class "Test Evaluation Summary" as TES {
+  points : 8
+  Pass : 4
+  fail : 4
+  failing : IARI-SCM + TES-DEFECTS -> F7 (Major, consumed-defect); IARI-COPY + TES-EVIDENCE -> F8 (Minor, contained-defect)
+  note : the two Test-Case-registry and tracker-state contradiction points of the round-1 moderation, both upheld
+}
+
+class "Design Model" as DM {
+  points : 20
+  Pass : 18
+  fail : 1
+  NotApplicable : 2
+  failing : IARI-TRACE -> DM#F2 (Major, trace-gap)
+  note : the class ends of the 15 SUSPECT edges; the 2 N/A are DSM-CAPSULES* (real-time-system = false)
+}
+
+class "Test Case" as TC {
+  points : 13
+  Pass : 12
+  fail : 1
+  NotApplicable : 1
+  failing : IARI-TRACE -> TC#F1 (Major, trace-gap)
+  note : the same R013-avoid registration gap entering through the three UCs its cases test; TCS-COVERAGE N/A (applies from Construction on)
+}
+
+class "Change Request" as CR {
+  points : 11
+  Pass : 10
+  fail : 0
+  NotApplicable : 1
+  note : CRQ-RELEASE N/A (applies from Transition on)
+}
+
+class "Totals" as TOT {
+  artifacts : 11
+  points : 149
+  Pass : 128
+  Fail : 7
+  NotApplicable :  Totals : 11 artifacts, 149 points, 128 Pass, 7 Fail (F7, F8, UCM#F5, TC#F1, DM#F2), 14 N/A
+  moderation round-1 : 2 concerns, both upheld, answered
+}
+
+DC -[norank]-> TOT
+VIS -[norank]-> TOT
+UCM -[norank]> TOT
+UCM <-[norank] TOT
+UCM -[norank]-> TOT
+UCM -[norank]-> TOT
+UCM -[artifact]-> TOT
+UCM -[norank]-> TSP
+UCM -[norank]-> TOT
+DC -[norank]-> TOT
+VIS -[norank]-> TOT
+SAD -[norank]-> TOT
+TES -[norank]-> TOT
+DM -[norank]-> TOT
+TC -[norank]-> TOT
+CR -[norank]-> TOT
+
+note bottom of TOT
+  All 11 artifacts of the inspection universe carry this lens's
+  inspection of this milestone with the round-1 concerns' 2 upheld
+  answers recorded and the corrected recording order: every finding
+  now precedes the inspection record that fails on it.
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title LCA milestone review, Elaboration iteration 2 - Reviewer lens defect distribution and moderation disposition
+
+skinparam classAttributeIconSize 0
+
+class "Test Evaluation Summary" as TESf {
+  open : 1 Major (F7) + 1 Minor (F8) - round-1 concerns 1 and 2, both upheld
+  F7 consumed-defect : Defects and Incidents states 'eight issues, none closed' - the registry carries nine open CRs and Issue #4 closed cr:complete; #17/#18/#19/#20 erased
+  F8 contained-def : Test Summary states '46 cases... every one Blocked' - the Test Case owner records 55 cases, TC-033 Pass, TC-002/TC-037 Partial on run 50629635262
+  owner : Test Manager, next turn
+}
+
+class "Use-Case Model / Test Case / Design Model - one defect, three registrations" as TRACEf {
+  open : 3 Major registrations of ONE defect - the R013-avoid trace-registration gap
+  defect : the 15 SUSPECT audit-class Realizes edges (CLS-025, INT-008, ACL-014 to UC-003/004/005/008/011)
+  owner : System Analyst - ONE remedy clears all three: the Formal Trace Registration before the Gate B ask
+  precedent : Inception UCM#F2 and E-1 UCM#F4 are the same defect class, cleared the same way
+}
+
+class "Moderation round 1 - disposition" as MOD {
+  concern 1 (TES-DEFECTS) : upheld - F7 recorded
+  concern 2 (TES-EVIDENCE) : upheld - F8 recorded
+  rejected or dismissed : 0 - both concerns stood on the artifacts' own text
+  answer mechanism : answer_inspection_concern x2 + the re-recorded inspection with the failing points carrying the findings
+}
+
+class "SCM state verified live" as SCM {
+  issues : 13 - nine open CRs (#15, #8, #18, #5, #6, #7, #17, #19, #20), Issue #4 closed cr:complete, self-audits #9/#14/#21
+  build : declared run 50516901981 at 0c1a5bab; latest main run 50634013952 at 4734ab45, success
+  PRs : six open - #12, #13, #10 in scope on iteration/E2 (3 APPROVED, held by #15's conflicts), 3 stale E1-line; PR #16 closed
+  gates : EC-30/31 carried unmet into E-2 per the stakeholder's confirmed assessment
+}
+
+TESf --> SCM
+TRACEf --> SCM
+MOD --> SCM
+
+note bottom of SCM
+  No PR carries a verdict from this lens: the three in-scope
+  vehicles were approved by the Code Reviewer lens before
+  holding on Issue #15's merge conflicts; the disposition
+  authority is theirs and the Integrator's. The three stale
+  E1-line PRs (#1..#3) are the Code Reviewer lens's
+  comment-superseded handoffs.
+end note
+@enduml
+```
+
+**Reconciliation of prior findings, unchanged this round:** the five prior findings this lens closed (Use-Case Model#F4, Iteration Plan#F2, TES#F5, TES#F6, Design Model#F1) read Resolved in the ledger; no prior finding of this lens stands open except UCM#F5, re-recorded above.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
