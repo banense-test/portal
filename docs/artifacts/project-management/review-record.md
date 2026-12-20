@@ -94,6 +94,93 @@ Moderation round 1 of at most 3 (this record). Each round: the Review Coordinato
 
 Exit criteria assessed this milestone: EC-29..EC-47 of the Iteration Plan, carried and verified by the lenses; each lens's verdict on the criteria it owns is recorded in its block. The Review Coordinator's verdict is on the review, never on the phase; phase advancement is the stakeholder's sanction at Gate B, asked once, by the Management Reviewer, after satisfactory moderation.
 
+#### Moderation round 3 of the LCA milestone review — the state of the review at this consolidation
+
+**Round scope.** This is round 3 of at most 3. The lenses' participation is per the Work Order's authoritative statement: Technical/Reviewer EXECUTED (11 of its 11 artifacts inspected); Business/BusinessReviewer EXECUTED with nothing to inspect (Business Modeling inactive — coverage 0 of 0 is complete, not a gap); Management/ManagementReviewer EXECUTED (3 of its 3 artifacts inspected). On the earlier rounds: I raised 4 concerns on the Reviewer's inspection (3 upheld, 1 dismissed by its recording lens, 0 without an answer) and 1 concern on the Management Reviewer's inspection (1 upheld, 0 dismissed, 0 without an answer). This round set out to verify that each lens conducted its inspection to a satisfactory standard.
+
+```plantuml
+@startuml
+title LCA milestone review — moderation state at round 3 of 3
+
+[*] --> R1
+
+state "Rounds 1 and 2 — five concerns raised and answered" as EARLIER {
+  EARLIER : TES-DEFECTS — answered, upheld: TES#F7 stands with its owner
+  EARLIER : TES-EVIDENCE — answered, upheld: TES#F8 stands with its owner
+  EARLIER : Risk List IARI-COPY — answered: the lens moved the point to
+  EARLIER : Fail carrying Reviewer-Risk List#F3; the concern stands dismissed
+  EARLIER : Iteration Assessment ITA-CRITERIA — answered, upheld: IA#F3 recorded
+  EARLIER : Change Request IARI-SCM — answered, upheld: Reviewer-CR#F1 recorded
+}
+
+state "Round 3 — every executed lens's inspection re-read against its artifact" as R3 {
+  R3 : Reviewer 11 of 11, Business Reviewer nothing to inspect,
+  R3 : Management Reviewer 3 of 3
+  R3 : live reads: the 15 audit-class Realizes edges still SUSPECT;
+  R3 : the five answered defects still stand in their artifacts' text
+}
+
+state "Round 3 — one concern raised" as C6 {
+  C6 : SAD IARI-COPY — CopiesMatchTheirOwner against Design Model
+  C6 : the stale subject-columns bullet - concernId 1
+  C6 : first call - the Reviewer answers at its next invocation
+}
+
+state "Satisfactory — no unanswered concern" as SAT
+state "Second call without an answer" as FAIL
+state "Gate B asked once, by the Management Reviewer" as GATEB
+
+R1 --> R3
+R3 --> C6
+C6 --> SAT : the answer holds
+C6 --> FAIL : still without an answer after the second call
+SAT --> GATEB
+
+note bottom of GATEB
+  The ask carries the then-open Major records in its context:
+  Review Record#F2 closes on the grant, re-records on a refusal.
+  Asked once per satisfactory review.
+end note
+
+note right of FAIL
+  A concern still without an answer after the second call leaves
+  the review unsatisfactory and the phase iterates without asking
+  the stakeholder.
+end note
+@enduml
+```
+
+**What round 3 verified, live.** Every executed lens's inspection re-read against the artifact it named: the Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Test Case, Change Request and — for the Management lens — the Iteration Assessment, each read against the verdicts its inspection recorded. The evidence facts the verdicts rest on were re-read live:
+
+- The 15 audit-class `Realizes` edges (CLS-025, INT-008, ACL-014 → UC-003/UC-004/UC-005/UC-008/UC-011) still stand «SUSPECT → System Analyst» in the trace graph (upstream projections of all three class ends read this round). The three Major trace-gap findings (Use-Case Model#F5, Design Model#F2, Test Case#F1) hold as recorded.
+- The five earlier-upheld defects still stand in their artifacts' text: the Test Evaluation Summary still states "the read returned eight issues, none closed" and "No Test Case has an executed result at this iteration"; the Change Request ledger's Closure paragraph still states "PR #16 … is open"; the Risk List's R008 row still restates "TC-005, TC-033 and TC-034 remain Blocked". The findings the upheld answers carry stand open with their owners — no re-raise is warranted; they are open findings, not unanswered verdicts.
+
+**The one verdict that does not hold.** The Reviewer's Pass on the Software Architecture Document's IARI-COPY is defeated by the artifact's own text: its "Open architecture items carried at this baseline" bullet states "CLS-025 AuditRecord, AuditEntry and INT-008 carry no matching attribute yet", while the Design Model — the owner of the design-class and interface-contract state, which the same lens passed at this milestone — records the R013-avoid amendment as landed (CLS-025, AuditEntry, INT-008 carry `SubjectNewsItemId`, `SubjectAdUserId`, `SubjectCalendarDate`; `INT-008 AppendAsync` requires them per event); the Risk List reads R013 retired on exactly that section; and the SAD's own criteria table in the same section reads "R013's architectural half landed — every audit row and the append contract now carry the subject". The bullet is a stale copy of the owner's superseded state. Concern raised this round (Review Coordinator · SAD IARI-COPY · CopiesMatchTheirOwner against Design Model), first call pending: the Reviewer answers at its next invocation. This round raises no other concern.
+
+**Lens participation and coverage, as the task states them (authoritative).**
+
+| Lens | Participation | Coverage | Concerns of the earlier rounds | This round's concerns |
+|---|---|---|---|---|
+| Technical / Reviewer | EXECUTED | 11 of its 11 artifacts inspected | 4 raised: 3 upheld, 1 dismissed, 0 without an answer | 1 raised (SAD IARI-COPY) — first call pending |
+| Business / BusinessReviewer | EXECUTED | Nothing to inspect — Business Modeling inactive (business-process-led = false); coverage 0 of 0 complete, not a gap | 0 | 0 |
+| Management / ManagementReviewer | EXECUTED | 3 of its 3 artifacts inspected | 1 raised: 1 upheld, 0 dismissed, 0 without an answer | 0 |
+
+The review stands **not yet satisfactory — one concern awaits its answer** (first of the two calls a lens is called for). When the answer holds, the review is satisfactory and the Management Reviewer asks Gate B once. No concern of this review stands without an answer beyond its first call, so the phase-iteration question moves forward inside the normal cadence; had a concern remained unanswered after its second call, the review would be unsatisfactory and the phase would iterate without asking the stakeholder.
+
+#### Open Critical findings
+
+None. No open Critical finding exists at this milestone — there is no CONFIRMED list to carry and no Critical-escalation ask is exercised this round.
+
+#### Effectiveness of this review, at the round-3 state
+
+| Metric | Value, from the review events that ran |
+|---|---|
+| Review coverage | 100% — 11 of 11 artifacts of the Technical lens's inspection universe and 3 of 3 of the Management lens's, each against its checklist |
+| Inspection points recorded | 178 (149 Technical + 29 Management), re-recorded where the moderation overturned an earlier verdict |
+| Findings this milestone | the records the three lenses carry — 1 Major trace-gap defect class in three registrations (Use-Case Model#F5, Design Model#F2, Test Case#F1), one gate-progress record (Review Record#F2, occurrence 2), the consumed/contained defects (TES#F7, TES#F8, Risk List#F2, #F3, Reviewer·Change Request#F1, Iteration Assessment#F3, #F4, Implementation Model#F6); 0 Critical |
+| Moderation rounds | 3 of at most 3: rounds 1–2 raised five concerns, all answered and closing in upheld findings or recording-again; round 3 re-read every executed lens's inspection against its artifact and raised 1 concern — the review stays open until it is answered |
+| Two-lens convergence | Risk List, Iteration Plan and Iteration Assessment each inspected by both lenses; the contained-defect class converged across the Reviewer and Management Reviewer lenses with one owner act per artifact — the citation fix the Project Manager's next PM turn holds |
+
 ### Code Reviewer lens
 <!-- review: Elaboration I2 -->
 
