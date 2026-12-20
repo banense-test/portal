@@ -3274,14 +3274,14 @@ Every state of the map is reached, exits, and names its boundary class and the i
 | State | Boundary class | Reached from | Exits to | Interfaces it may call |
 |---|---|---|---|---|
 | SignIn | CLS-001 SignInPage | entry point | Home; itself on a refused authentication | Keycloak OIDC redirect — no Portal interface |
-| Home | CLS-002 ClockingView | SignIn; Held; ToHR; every screen's sidebar | News, Dir, NewsAdmin, Report, Held, Expired, Out; itself on a press, on a completed pair, on Export CSV | INT-001, INT-004 (featured banner), INT-003 (Export CSV, HR only), INT-007 |
+| Home | CLS-002 ClockingView | SignIn; Held; ToHR; every screen's sidebar | News, Dir, NewsAdmin, Report, Held, Expired, Out; itself on a press, on a completed pair, on Export CSV and on its two inline refusals | INT-001, INT-004 (featured banner), INT-003 (Export CSV, HR only), INT-007 |
 | Held | CLS-002 + CLS-011 ClockingPressScript | Home — a press the network could not carry | Home; itself on a retry; ToHR | INT-001 only |
 | ToHR | CLS-002 ClockingView — expired-retry notice | Held — 5 minutes elapsed | Home; Out | none |
 | News | CLS-003 NewsView | Home, Dir, NewsAdmin, Report, OffNews | Home, Dir, NewsAdmin, Report, OffNews, Expired; itself on the category filter | INT-004, INT-007 |
 | Dir | CLS-004 DirectoryView | Home, News, NewsAdmin, Report, OffDir | Home, News, NewsAdmin, Report, OffDir, Expired; itself on a search, a filter or a category write | INT-005, INT-006 (HR only), INT-007 |
 | NewsAdmin | CLS-005 NewsAdminView | Home, News, Dir, Report, NewsForm | Home, News, Dir, Report, NewsForm, Expired; itself on unpublish and feature | INT-004, INT-007 |
 | NewsForm | CLS-006 NewsFormPage | NewsAdmin — publish or edit | NewsAdmin; itself on a refusal | INT-004, INT-007 |
-| Report | CLS-007 ClockingReportPage | Home, News, Dir, NewsAdmin, Corr | Home, News, Dir, NewsAdmin, Corr, Expired; itself on a month change and on Export CSV | INT-002, INT-003, INT-007 |
+| Report | CLS-007 ClockingReportPage | Home, News, Dir, NewsAdmin, Corr | Home, News, Dir, NewsAdmin, Corr, Expired; itself on a month change, on Export CSV and on both inline refusals — directory unreachable and month not a calendar month | INT-002, INT-003, INT-007 |
 | Corr | CLS-008 CorrectionFormPage | Report | Report; itself on a refusal | INT-002, INT-007 |
 | OffNews | CLS-009 NoConnectionView | News | News; Expired | none — no call is made |
 | OffDir | CLS-009 NoConnectionView | Dir | Dir; Expired | none — no call is made |
@@ -3310,6 +3310,7 @@ Every state of the map is reached, exits, and names its boundary class and the i
 | Report → Corr → Report | SEQ-004 design-level (UC-011) | INT-002 `CorrectAsync` / `InsertAsync`; one `ClockingCorrected` audit row with the worker and the calendar date as its subject, in the same transaction; the original row is never updated or deleted — the correction appends a superseding row (CON-002) |
 | Report → Report on a month change | SEQ-008 design-level (UC-010) | INT-002 `MonthOverviewAsync`; the view changes nothing — no write operation is reachable from this state (FR-010) |
 | Report → Report and Home → Home on Export CSV | SEQ-003 design-level (UC-009) | INT-003 `ExportMonthAsync`; a directory that cannot resolve `FullName` refuses inline with no partial file, on either screen |
+| Report → Report and Home → Home on a malformed month | the month validation of INT-002 `MonthOverviewAsync` and INT-003 `ExportMonthAsync` (UC-010 A6, UC-009 A8) | a month parameter that is absent or not a calendar month is refused inline before any read: the page stays rendered, nothing is read, no file is produced, and the refusal never surfaces as an unhandled error |
 | News → OffNews, Dir → OffDir | SEQ-006 and SEQ-002 design-level | the no-connection state caches nothing and returns only to the screen that raised it (AC-005) |
 | Home → Home on a press; Home → Held | SEQ-001 design-level (UC-001) | INT-001 `RecordPressAsync(account, kind, pressedAtUtc, idempotencyKey)`; a repeated key returns `WasDuplicate = true` and writes nothing — one arrival at Home either way, so the map draws no second return path |
 
