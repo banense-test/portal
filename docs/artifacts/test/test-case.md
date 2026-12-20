@@ -886,15 +886,15 @@ Designed in Elaboration iteration 2 from the Coverage Gaps enumeration, for the 
 
 | TC | The failure it targets | Precondition | Input data | Expected outcome | Pass/fail criterion | Interface point | Automation / evidence |
 |---|---|---|---|---|---|---|---|
-| TC-047 | Gap row 12. A press held in localStorage is refused when the session expires inside the retry window, and the employee never learns it was not recorded | Employee session for `a.gomez` with a short expiry; no clocking for 2026-06-22; `0001_baseline` applied | Press at 17:03:05 Madrid (15:03:05Z), key `K1`; the POST unanswered; the session expires at 120 s of the hold; the retry at 125 s carries the expired session | The retry is refused with the sign-in challenge; no `clocking_record` row exists for `K1`; the queue no longer holds the press and no confirmation is rendered | Pass: zero rows for `K1` and no confirmation shown. Fail: a confirmation for a press that was not stored, a row stored under a refused session, or a retry loop that survives the refusal | INT-001 `RecordPressAsync`; CLS-011 script; the stand-in OIDC issuer; TBL-001 | CI — clocking page script harness |
-| TC-048 | Gap row 13. A reload during the 5-minute hold loses the press, or resends it under a new idempotency key and stores a second clocking | As TC-001; the press is held and the network is down | Press at 17:03:05 Madrid, key `K1`; the page is reloaded at 60 s of the hold; the network returns at 90 s | The queue is read back from localStorage; the POST carries the original `K1` and the original `pressed_at_utc = 15:03:05Z`; exactly one row | Pass: one row for `K1`, no second key minted, the stored time is the press time. Fail: the press lost, or a second row under a fresh key | CLS-011 script; INT-001; TBL-001 `ux_clocking_idempotency_key` | CI — script harness |
-| TC-049 | Gap row 14. On the day after an incomplete day the page offers Clock Out for yesterday's open pair, so the employee cannot clock in | Fixture F2 seeded: one ClockIn on 2026-06-23, no ClockOut | The employee opens the clocking page on 2026-06-24 | `TodayStatusAsync` for 2026-06-24 reports not complete and the page offers Clock In; the 2026-06-23 pair stays open on 2026-06-23 | Pass: the 24 June page offers Clock In and no row dated 2026-06-24 exists. Fail: Clock Out offered for 23 June, or a 24 June row created | INT-001 `TodayStatusAsync`; CLS-002; TBL-001 | CI |
-| TC-050 | Gap row 25. A press refused because the day already holds a complete pair keeps retrying from the held queue until the window expires | Complete pair on 2026-06-22 (fixture F1); the clocking page holds a press | A press with fresh key `K3` made while the network is down; the network returns and the POST is refused as a completed day | The queue drops `K3` and no further retry is attempted; the refusal is shown to the employee | Pass: zero retries after the refusal and no row for `K3`. Fail: the harness retries `K3` to the 300 s limit | CLS-011 script; INT-001; TBL-001 `ux_clocking_root` | CI — script harness |
-| TC-051 | Gap row 15. A search criterion carrying LDAP filter metacharacters returns the whole directory or raises an LDAP error | Stand-in directory seeded with entries A, B and C; the gateway bound to it over TCP | Each of `*`, `(`, `)`, `\` and `)(uid=*` submitted as the name criterion | Each value is escaped and matched literally: the result is the literal-matching set or an empty list; no LDAP error; the stand-in log shows one escaped filter per search | Pass: every criterion returns the literal-matching set. Fail: the whole directory returned, or a directory error raised | INT-009 `ReadEmployeesAsync`; INT-005 `SearchAsync`; the stand-in directory | CI — integration project against the stand-in |
-| TC-052 | Gap row 17. A `FullName` carrying a comma or a quote misaligns the eight columns of the export | Base seed plus two entries whose directory `FullName` is `Gomez, Ana` and `O'Brien, Seamus`, each with a clocking in June 2026 | `ExportMonthAsync(2026, 6)` | Each row parses as exactly eight fields; the quoted field round-trips; `WorkerCategory` and every later column stay in place | Pass: a CSV reader returns eight fields per row and `FullName` equals the directory name. Fail: nine fields, a shifted column, or a value truncated at the comma | INT-003 `ExportMonthAsync`; CLS-016 `ToCsvLine` | CI — CSV export reader |
-| TC-053 | Gap row 2. On a DST transition day `HoursWorked` is computed from the displayed Madrid wall-clock instead of the recorded instants | Two seeded pairs: 2026-03-29 01:30 CET (00:30Z) to 04:30 CEST (02:30Z), and 2026-10-25 01:30 CEST (23:30Z on 24 Oct) to 03:30 CET (02:30Z) | `ExportMonthAsync(2026, 3)` and `ExportMonthAsync(2026, 10)` | `HoursWorked = 2.00` for the spring day and `3.00` for the autumn day — the recorded spans; the autumn row is dated 2026-10-25 | Pass: the two cells read `2.00` and `3.00` and both dates are the Madrid date of the recorded instant. Fail: `3.00` and `2.00` — the wall-clock answers | INT-003; CLS-016; TBL-001 `calendar_date` | CI — CSV export reader |
-| TC-054 | Gap row 16. The directory page load exceeds NFR-001's threshold — TC-043 times the clocking page only | A deployed build on the corporate network; current Chrome and Edge on the workstation | Load the directory page and run a search whose result renders; repeat across the three offices | Full page load from the browser's request to the page displayed and usable is under 3 s | Pass: the measured span is under 3 s including the result render. Fail: 3 s or over — raised as a Change Request, never self-granted | The directory page through the corporate browser | **Human measurement** on the corporate network (R010) |
-| TC-055 | Gap row 6. A request reaches a portal route with no authenticated session and is served — the SSO boundary bypassed | Portal rendered against the stand-in OIDC issuer; one row seeded in TBL-001 | An unauthenticated GET on each portal route — clocking page, own history, directory, news, export, HR pages — and an unauthenticated POST to the clocking endpoint | Every request is answered with the OIDC sign-in challenge; nothing is rendered from the store and no row is written | Pass: every route challenges an anonymous caller. Fail: any route served, or any row written without a session | INT-011 `PortalEndpoint`; COMP-008 INT-007 `ResolveCallerAsync`; SS-01 | CI — the stand-in OIDC issuer |
+| TC-047 | A press held in localStorage is refused when the session expires inside the retry window, and the employee never learns it was not recorded | Employee session for `a.gomez` with a short expiry; no clocking for 2026-06-22; `0001_baseline` applied | Press at 17:03:05 Madrid (15:03:05Z), key `K1`; the POST unanswered; the session expires at 120 s of the hold; the retry at 125 s carries the expired session | The retry is refused with the sign-in challenge; no `clocking_record` row exists for `K1`; the queue no longer holds the press and no confirmation is rendered | Pass: zero rows for `K1` and no confirmation shown. Fail: a confirmation for a press that was not stored, a row stored under a refused session, or a retry loop that survives the refusal | INT-001 `RecordPressAsync`; CLS-011 script; the stand-in OIDC issuer; TBL-001 | CI — clocking page script harness |
+| TC-048 | A reload during the 5-minute hold loses the press, or resends it under a new idempotency key and stores a second clocking | As TC-001; the press is held and the network is down | Press at 17:03:05 Madrid, key `K1`; the page is reloaded at 60 s of the hold; the network returns at 90 s | The queue is read back from localStorage; the POST carries the original `K1` and the original `pressed_at_utc = 15:03:05Z`; exactly one row | Pass: one row for `K1`, no second key minted, the stored time is the press time. Fail: the press lost, or a second row under a fresh key | CLS-011 script; INT-001; TBL-001 `ux_clocking_idempotency_key` | CI — script harness |
+| TC-049 | On the day after an incomplete day the page offers Clock Out for yesterday's open pair, so the employee cannot clock in | Fixture F2 seeded: one ClockIn on 2026-06-23, no ClockOut | The employee opens the clocking page on 2026-06-24 | `TodayStatusAsync` for 2026-06-24 reports not complete and the page offers Clock In; the 2026-06-23 pair stays open on 2026-06-23 | Pass: the 24 June page offers Clock In and no row dated 2026-06-24 exists. Fail: Clock Out offered for 23 June, or a 24 June row created | INT-001 `TodayStatusAsync`; CLS-002; TBL-001 | CI |
+| TC-050 | A press refused because the day already holds a complete pair keeps retrying from the held queue until the window expires | Complete pair on 2026-06-22 (fixture F1); the clocking page holds a press | A press with fresh key `K3` made while the network is down; the network returns and the POST is refused as a completed day | The queue drops `K3` and no further retry is attempted; the refusal is shown to the employee | Pass: zero retries after the refusal and no row for `K3`. Fail: the harness retries `K3` to the 300 s limit | CLS-011 script; INT-001; TBL-001 `ux_clocking_root` | CI — script harness |
+| TC-051 | A search criterion carrying LDAP filter metacharacters returns the whole directory or raises an LDAP error | Stand-in directory seeded with entries A, B and C; the gateway bound to it over TCP | Each of `*`, `(`, `)`, `\` and `)(uid=*` submitted as the name criterion | Each value is escaped and matched literally: the result is the literal-matching set or an empty list; no LDAP error; the stand-in log shows one escaped filter per search | Pass: every criterion returns the literal-matching set. Fail: the whole directory returned, or a directory error raised | INT-009 `ReadEmployeesAsync`; INT-005 `SearchAsync`; the stand-in directory | CI — integration project against the stand-in |
+| TC-052 | A `FullName` carrying a comma or a quote misaligns the eight columns of the export | Base seed plus directory entries F8 and F9 whose `FullName` is `Gomez, Ana` and `O'Brien, Seamus`, each with a clocking in June 2026 | `ExportMonthAsync(2026, 6)` | Each row parses as exactly eight fields; the quoted field round-trips; `WorkerCategory` and every later column stay in place | Pass: a CSV reader returns eight fields per row and `FullName` equals the directory name. Fail: nine fields, a shifted column, or a value truncated at the comma | INT-003 `ExportMonthAsync`; CLS-016 `ToCsvLine` | CI — CSV export reader |
+| TC-053 | On a DST transition day `HoursWorked` is computed from the displayed Madrid wall-clock instead of the recorded instants | Fixtures F10 and F11: a pair spanning 2026-03-29 01:30 CET (00:30Z) to 04:30 CEST (02:30Z), and one spanning 2026-10-25 01:30 CEST (23:30Z on 24 Oct) to 03:30 CET (02:30Z) | `ExportMonthAsync(2026, 3)` and `ExportMonthAsync(2026, 10)` | `HoursWorked = 2.00` for the spring day and `3.00` for the autumn day — the recorded spans; the autumn row is dated 2026-10-25 | Pass: the two cells read `2.00` and `3.00` and both dates are the Madrid date of the recorded instant. Fail: `3.00` and `2.00` — the wall-clock answers | INT-003; CLS-016; TBL-001 `calendar_date` | CI — CSV export reader |
+| TC-054 | The directory page load exceeds NFR-001's threshold — TC-043 times the clocking page only | A deployed build on the corporate network; current Chrome and Edge on the workstation | Load the directory page and run a search whose result renders; repeat across the three offices | Full page load from the browser's request to the page displayed and usable is under 3 s | Pass: the measured span is under 3 s including the result render. Fail: 3 s or over — raised as a Change Request, never self-granted | The directory page through the corporate browser | **Human measurement** on the corporate network (R010) |
+| TC-055 | A request reaches a portal route with no authenticated session and is served — the SSO boundary bypassed | Portal rendered against the stand-in OIDC issuer; one row seeded in TBL-001 | An unauthenticated GET on each portal route — clocking page, own history, directory, news, export, HR pages — and an unauthenticated POST to the clocking endpoint | Every request is answered with the OIDC sign-in challenge; nothing is rendered from the store and no row is written | Pass: every route challenges an anonymous caller. Fail: any route served, or any row written without a session | INT-011 `PortalEndpoint`; COMP-008 INT-007 `ResolveCallerAsync`; SS-01 | CI — the stand-in OIDC issuer |
 
 #### TC-047 and TC-048 — the held press across a session expiry and a page reload
 
@@ -1016,6 +1016,74 @@ note bottom of T53
   The calendar date of each row is the Madrid date of the recorded instant,
   so the autumn pair belongs to 2026-10-25 even though its clock-in is
   24 October in UTC.
+end note
+@enduml
+```
+
+### Coverage of the iteration's use cases
+
+```plantuml
+@startuml
+title Portal — Test Case coverage of the three architecturally significant use cases and the mechanisms that decide them
+
+skinparam componentStyle rectangle
+
+package "Use cases under test this iteration — High volatility" as UCS {
+  rectangle "UC-001 Clock In and Clock Out\nFR-001" as UC1
+  rectangle "UC-007 Search Employee Directory\nFR-007" as UC7
+  rectangle "UC-009 Export Monthly Clocking CSV\nFR-009" as UC9
+}
+
+package "Test Case groups" as TCS {
+  rectangle "TC-001..TC-011, TC-047..TC-050\nUC-001 — the press, the idempotency key,\nthe day rule, own history, no audit on the press path,\nthe held press across a session expiry and a reload" as G1
+  rectangle "TC-012..TC-019, TC-051\nUC-007 — the LDAP read over the wire,\nempty attributes, the category filter, read-only,\nthe filter metacharacter boundary" as G7
+  rectangle "TC-020..TC-032, TC-052, TC-053\nUC-009 — the eight-column contract,\nthe Madrid month window, empty rather than zero,\na name carrying a comma, the DST transition day" as G9
+  rectangle "TC-033..TC-040\nstore invariants, authorisation levels,\naudit subject attribution" as GM
+  rectangle "TC-041..TC-046, TC-054, TC-055\naccessibility, language, one page script,\nabsent screens, the anonymous route,\nthe human-measured thresholds" as GN
+}
+
+package "The risk or threshold each group answers" as RSK {
+  rectangle "R008 — a retried POST accepted twice\nAC-005, CON-001" as R8
+  rectangle "R001 — empty AD attribute\nCON-006, CON-017" as R1
+  rectangle "FR-009, CON-008, CON-009" as R9C
+  rectangle "R013 — the audit row cannot name its subject\nCON-002, CON-003, NFR-003, NFR-005" as R13
+  rectangle "R006 — the clocking script in Razor Pages\nNFR-001, NFR-008, NFR-009, CON-012" as R6
+}
+
+package "Evidence source" as EV {
+  rectangle "Hosted CI against the CON-017 stand-ins\nand an ephemeral PostgreSQL 18" as E1
+  rectangle "Human measurement on the corporate network — R010" as E2
+}
+
+UC1 --> G1
+UC7 --> G7
+UC9 --> G9
+UC1 --> GM
+UC7 --> GM
+UC9 --> GM
+G1 --> R8
+G7 --> R1
+G9 --> R9C
+GM --> R13
+GN --> R6
+G1 --> E1
+G7 --> E1
+G9 --> E1
+GM --> E1
+GN --> E1 : TC-041, TC-042, TC-045, TC-046, TC-055
+GN --> E2 : TC-043, TC-044, TC-054
+
+note bottom of GM
+  These verify the store invariants and the cross-cutting mechanisms at the boundary
+  the Software Architecture Document names. They are not end-to-end verification of
+  the product behaviour, which is Construction's.
+end note
+note bottom of EV
+  TC-001..TC-046 are Blocked at the Elaboration iteration 1 Architecture Test Execution.
+  TC-047..TC-055 are designed at Elaboration iteration 2 and carry no execution verdict
+  yet. No result is recorded against a build that does not describe the then-head of
+  main — that condition is the Risk List's R011 row. NFR-002 and NFR-007 carry no
+  Test Case: both are observations on the corporate estate (Test Evaluation Summary).
 end note
 @enduml
 ```
