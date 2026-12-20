@@ -10,18 +10,21 @@ The CR registry **is** the SCM issue tracker: one change request is one Issue fr
 | Issue | Title | State label | Severity | Priority | Nature | Impact | Owner role | Raised |
 |---|---|---|---|---|---|---|---|---|
 | #15 | Integration blocked: PRs #12, #13, #10 refused with merge conflicts on the composition root (src/Portal.Web/Program.cs) | cr:approved | blocker | critical | defect | local | Implementer | 2026-12-20 |
+| #26 | Elaboration E3 integration blocked: iteration/E3 carries no commit — PR #24 CHANGES_REQUESTED, iteration-close PR refused | cr:approved | blocker | critical | defect | local | Implementer | 2026-12-20 |
 | #8 | CI pipeline provisions no PostgreSQL 18 and no stand-in directory | cr:approved | major | critical | defect | cross-cutting | Integrator | 2026-12-20 |
 | #18 | PostgresStoreIntegrationTests returns without asserting when PORTAL_TEST_POSTGRES is absent — a run without the store reports green | cr:approved | major | critical | defect | local | Tester | 2026-12-20 |
 | #5 | AC-005 retry path has no executed evidence — clocking-retry.js is asserted by substring match, never executed | cr:approved | major | high | defect | cross-cutting | Tester | 2026-12-20 |
 | #6 | CSV export (UC-009, FR-009) has no implementation on any ref — TC-020..TC-032 cannot execute | cr:approved | major | high | defect | local | Implementer | 2026-12-20 |
 | #7 | LDAP gateway never binds to a directory — the read over the wire is unexercised (R001) | cr:approved | major | high | defect | local | Tester | 2026-12-20 |
+| #27 | HR report page defaults a malformed month instead of refusing it — TC-056 fails at the composed candidate ref | cr:approved | major | high | defect | local | Implementer | 2026-12-20 |
+| #28 | Twelve designed Test Case boundaries carry no assertion at the composed candidate ref | cr:approved | major | high | defect | local | Tester | 2026-12-20 |
 | #17 | three baseline constraints never fire — ux_clocking_supersedes, ux_news_item_featured and ck_audit_subject asserted as SQL text only | cr:approved | major | high | defect | local | Tester | 2026-12-20 |
 | #19 | trg_clocking_record_guard and the remaining baseline constraints never fire — the day rule is proven in C# only, not at the store | cr:approved | major | high | defect | local | Tester | 2026-12-20 |
 | #20 | Naming violation: branch feature/E2-uc009-clocking-report-export matches no published branch pattern | cr:approved | minor | low | defect | local | Implementer | 2026-12-20 |
 
-**Closed this iteration.** Issue #4 (`0001_baseline.sql` aborts on a fresh PostgreSQL 18) reached `cr:complete` and is closed: the correction is verified against the applied baseline migration and the constraints that now fire on the CI PostgreSQL 18 (Issues #17, #19; PR #11 merged, Issue #15).
+**Closed this registry.** Issue #4 (`0001_baseline.sql` aborts on a fresh PostgreSQL 18) reached `cr:complete` and is closed: the correction is verified against the applied baseline migration and the constraints that now fire on the CI PostgreSQL 18 (Issues #17, #19; PR #11 merged, Issue #15).
 
-**Not change requests.** Issues #9 and #14 are self-audit process-defect records; they stay in their own ledger and carry no CR label.
+**Not change requests.** Issues #9, #14, #21, #22, #23 and #25 are self-audit process-defect records; they stay in their own ledger and carry no CR label.
 
 **None carries `needs-architect-review`.** No open CR is `impact:architectural`: each corrects code, test code or a branch name against the design the Software Architecture Document and the Design Model already fix, so no component boundary, interface contract or architectural decision is reopened.
 
@@ -150,22 +153,22 @@ Computed on demand via the issue tracker; no metrics document is kept.
 
 | Measure | Value | Label filter that produces it |
 |---|---|---|
-| Open CRs | 9 | `change-request` + state open |
-| CRs in `cr:logged` | 0 | all four new CRs triaged and dispositioned this turn |
-| CRs in `cr:approved` | 9 | `cr:approved` |
+| Open CRs | 12 | `change-request` + state open |
+| CRs in `cr:logged` | 0 | all three new CRs (#26, #27, #28) triaged and dispositioned this turn |
+| CRs in `cr:approved` | 12 | `cr:approved` |
 | CRs `cr:deferred-next-iteration` | 0 | none deferred |
 | CRs `cr:rejected` | 0 | none rejected |
 | CRs completed | 1 (#4) | `cr:complete` |
 | Approved without an executor (illegal state) | 0 | `cr:approved` minus `assigned:*` |
 | Parked for the Architect | 0 | `needs-architect-review` |
-| By severity | blocker 1 (#15); major 7 (#5, #6, #7, #8, #17, #18, #19); minor 1 (#20) | `severity:*` |
-| By priority | critical 3 (#8, #15, #18); high 5 (#5, #6, #7, #17, #19); low 1 (#20) | `priority:*` |
-| By nature | defect 9 | `nature:defect` |
-| By impact | local 7 (#6, #7, #15, #17, #18, #19, #20); cross-cutting 2 (#5, #8); architectural 0 | `impact:*` |
-| By owner role | Tester 5 (#5, #7, #17, #18, #19); Implementer 3 (#6, #15, #20); Integrator 1 (#8) | `assigned:*` |
+| By severity | blocker 2 (#15, #26); major 9 (#5, #6, #7, #8, #17, #18, #19, #27, #28); minor 1 (#20) | `severity:*` |
+| By priority | critical 4 (#8, #15, #18, #26); high 7 (#5, #6, #7, #17, #19, #27, #28); low 1 (#20) | `priority:*` |
+| By nature | defect 12 | `nature:defect` |
+| By impact | local 10 (#6, #7, #15, #17, #18, #19, #20, #26, #27, #28); cross-cutting 2 (#5, #8); architectural 0 | `impact:*` |
+| By owner role | Tester 6 (#5, #7, #17, #18, #19, #28); Implementer 5 (#6, #15, #20, #26, #27); Integrator 1 (#8) | `assigned:*` |
 | Aging | none older than the iteration; all open CRs logged and dispositioned 2026-12-20 | age of open `cr:logged` and `cr:approved` issues |
 
-**Trend.** The registry held five open CRs at the end of Elaboration E-1; this iteration adds five (three new defects from Architecture Test Execution, one integration blocker, one naming violation) and closes one, leaving nine open. Every open CR carries an executor — none waits in `cr:logged` and none is approved without an `assigned:<role-kebab>` label. Blocking relationships carried by the open CRs: Issue #15 gates #6, #7 and the R006 vehicle of #5 (the three branches cannot merge onto iteration/E2 until they compose over one composition root); Issue #8 gates the directory half of #5 and #7; Issue #18 is the precondition on the evidence #17 and #19 produce.
+**Trend.** The registry held nine open CRs at the end of Elaboration E-2; this iteration adds three (#26 the E3 integration blocker, #27 the report page month guard, #28 the unasserted designed boundaries) and closes none, leaving twelve open. Every open CR carries an executor — none waits in `cr:logged` and none is approved without an `assigned:<role-kebab>` label. Blocking relationships carried by the open CRs: Issue #26 precedes Issue #15 — PR #24 closes Implementation Model#F7 on `iteration/E3`, then the three mechanism branches compose over the same composition root; Issue #15 gates #6, #7 and the R006 vehicle of #5 (PRs #10, #12, #13 cannot merge onto iteration/E2 until they compose over one composition root); Issue #8 gates the directory half of #5 and #7; Issue #18 is the precondition on the evidence #17 and #19 produce; Issues #27 and #28 are the rework orders on the composed candidate ref.
 
 ## Impact Analysis
 Impact of every open CR against the architecture baseline (Software Architecture Document: COMP-001..COMP-012, INT-001..INT-011, ADR-001..ADR-009; Design Model: CLS-012..CLS-027, TBL-001..TBL-004).
