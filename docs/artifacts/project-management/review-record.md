@@ -492,17 +492,7 @@ PR #10 was opened by this lens (the Implementer hands off a labelled branch; the
 
 <!-- review: Elaboration I2, round-2 consolidated -->
 
-**Round-1 closures:** five of five closed Resolved — Use-Case Model#F4, Iteration Plan#F2, Test Evaluation Summary#F5, Test Evaluation Summary# corrupted payload rejected. Re-emit identical to the last valid emission (the budget-22 lean emission), byte-for-byte, minus the diagram. The diagram emission failed on the unbalanced-fence rejection; the plain-bullet body without a fenced diagram is the next write to try.
-
-**Round-2 moderation, this lens's disposition (tool calls first, narrative second):**
-
-- Concern 1 — Risk List · IARI-COPY: **upheld**, in substance — finding Reviewer·Risk List#F3 (Minor, contained-defect) recorded; inspection re-recorded (9 Pass, 1 Fail IARI-COPY, 0 N/A); one polarity note stated once: the first answer emission carried the upheld text inside the dismissal-shaped field, so the runtime's recorded polarity differs from the verdict this lens's inspection record and open finding carry — the inspection record and open finding govern.
-- Concern 3 — Change Request · IARI-SCM: **upheld** — finding Reviewer·Change Request#F1 (Major, consumed-defect) recorded; inspection re-recorded (10 Pass, 1 Fail IARI-SCM, 1 N/A CRQ-RELEASE).
-- Concern 2 — Iteration Assessment · ITA-CRITERIA: the Management Reviewer's to answer; not this lens's.
-
-**Open records of this lens:** Use-Case Model#F5, Design Model#F2, Test Case#F1 — one defect (the 15 suspect audit-class Realizes edges, CLS-025/INT-008/ACL-014 → UC-003/004/005/008/011), one owner act (the System Analyst's Formal Trace Registration before the Gate B ask). Plus Test Evaluation Summary#F7/#F8 (Test Manager), Reviewer·Risk List#F3 (Project Manager), Reviewer·Change Request#F1 (Change Control Manager). No Critical open project-wide.
-
-**Actions this round orders:** System Analyst — the Formal Trace Registration (clears the three trace-gap Majors). Change Control Manager — correct the ledger's Closure paragraph to the live PR #16 state. Project Manager, next PM turn — the R008 row's restated outcomes replaced by a citation to the owner register (same act as MR's Risk List#F2/#F3). Test Manager — restate TES#F7/#F8 from their owners. Implementer — Implementation Model#F6 rides the Issue #15 rebase.
+**Round-1 closures:** five of five closed Resolved — Use-Case Model#F4, Iteration Plan#F2, Test Evaluation Summary#F5, Test Evaluation Summary#F6, Design Model#F1.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
