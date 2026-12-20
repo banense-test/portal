@@ -492,17 +492,115 @@ PR #10 was opened by this lens (the Implementer hands off a labelled branch; the
 
 <!-- review: Elaboration I2, round-2 consolidated -->
 
-**Round-1 closures of this lens (persisted in the finding ledger; verified against the corrected artifacts before each resolve call):** Use-Case Model#F4, Iteration Plan#F2, Test Evaluation Summary#F5, Test Evaluation Summary#F6, Design Model#F1 — five of five closed Resolved.
+**The two diagrams of this lens's block, validated with generate_uml this milestone (embedded below):** the round-2 consolidated compliance matrix (artifacts by points with the round-2 re-records and the totals) and the round-2 defect distribution with the open-record ledger and the live-verified SCM state.
 
-**Round-2 moderation, this lens's disposition (tool calls first, narrative second):**
+```plantuml
+@startuml
+title LCA milestone review, Elaboration iteration 2 - Reviewer lens compliance matrix, consolidated after the round-2 moderation
 
-- Concern 1 — Risk List · IARI-COPY: upheld. Finding Reviewer · Risk List#F3 (Minor, contained-defect) recorded on the R008 row's restated per-case outcomes ("TC-005, TC-033 and TC-034 remain Blocked") against the owner's verdicts (Test Case artifact: TC-033 Pass, TC-002 and TC-037 Partial, run 50629635262 at 83712f0e on iteration/E2); the inspection re-recorded — 9 Pass, 1 Fail (IARI-COPY carrying F3), 0 Not applicable. One polarity note, stated once: the concern's first answer emission carried the upheld text inside the dismissal-shaped field, so the runtime's recorded polarity for that emission differs from the verdict this lens's re-recorded inspection carries; the inspection record and the open finding are the governing surface.
-- Concern 3 — Change Request · IARI-SCM: upheld. Finding Reviewer · Change Request#F1 (Major, consumed-defect) recorded on the Closure paragraph's "PR #16 … is open" against the live reads (`scm_list_pull_requests`: PR #16 closed; `scm_get_pull_request_review_state(16)`: APPROVED); the inspection re-recorded — 10 Pass, 1 Fail (IARI-SCM carrying F1), 1 Not applicable (CRQ-RELEASE, from Transition on).
-- Concern 2 — Iteration Assessment · ITA-CRITERIA: the Management Reviewer lens's to answer; not answered by this lens.
+skinparam classAttributeIconSize 0
 
-**Open records of this lens:** Use-Case Model#F5, Design Model#F2, Test Case#F1 (one defect — the 15 suspect audit-class Realizes edges; one owner act closes all three: the System Analyst's Formal Trace Registration), Test Evaluation Summary#F7, Test Evaluation Summary#F8, Reviewer · Risk List#F3, Reviewer · Change Request#F1. No Critical is open project-wide.
+class "Development Case" as DC {
+  points : 12
+  Pass : 12
+  cells : 12 Pass / 0 Fail / 0 N/A
+  verdict : Approved
+}
 
-**Actions this round orders, by owner:** System Analyst — the Formral Trace Registration before the Gate B ask (clears the three trace-gap Majors). Change Control Manager — correct the ledger's Closure paragraph to the live PR #16 state (closed, APPROVED). Project Manager, its next PM turn — replace the R008 row's restated outcomes with a citation to the owner register; the same act clears the Management Reviewer lens's Risk List#F2 and #F3. Test Manager, its next turn — restate the Test Evaluation Summary's tracker and verdict surfaces from their owners (TES#F7, TES#F8). Implementer — Implementation Model#F6 rides the Issue #15 rebase.
+class "Vision" as VIS {
+  points : 12
+  Pass : 12
+  cells : 11 Pass / 0 Fail / 0 N/A
+  verdict : Approved
+}
+
+class "Use-Case Model" as UCM {
+  points : 28
+  Pass : 27
+  cells : 27 Pass / 1 Fail / 9 N/A
+  verdict : Approved with Changes
+  note : IARI-TRACE -> Use-Case Model#F5 (Major, trace-gap) - the 15 suspect audit-class edges
+}
+
+class "Supplementary Specification" as SSS {
+  points : 9
+  Pass : 9
+  cells : 9 Pass / 0 Fail / 0 N/A
+  verdict : Approved
+}
+
+class "Risk List" as RSK {
+  points : 10
+  Pass : 9
+  cells : 9 Pass / 1 Fail / 0 N/A
+  verdict : Approved with Changes after round 2
+  note : IARI-COPY -> Reviewer.Risk List#F3 (Minor, contained-defect) - the R008 row's restated outcomes
+}
+
+class "Iteration Plan" as ITP {
+  points : 12
+  "Pass" : 12
+  cells : 12 Pass / 0 Fail / 0 N/A
+  verdict : Approved
+}
+
+class "Software Architecture Document" as SAD {
+  points : 15
+  Pass : 15
+  cells : 15 Pass / 0 Fail / 0 N `A
+  verdict : Approved
+}
+
+class "Test Evaluation Summary" as TESf {
+  points : 8
+  Pass : 4
+  cells : 4 Pass / 4 Fail / 0 N/A
+  verdict : Approved with Changes
+  note : IARI-SCM + TES-DEFECTS -> TES#F7 (Major); IARI-COPY + TES-EVIDENCE -> TES#F8 (Minor)
+}
+
+class "Design Model" as DM {
+  points : 20
+  Pass : 18
+  cells : 18 Pass / 1 Fail / 2 N/A
+  verdict : Approved with Changes
+  note : IARI-TRACE -> Design Model#F2 (Major, trace-gap)
+}
+
+class "Test Case" as TC {
+  points : 13
+  Pass : 12
+  0 N/A
+  cells : 12 Pass / 1 Fail / 1 N/A
+  verdict : Approved with Changes
+  note : IARI-RECORDED as Reviewer.Risk List#F3 (Minor, contained-defect) - the R008 row's restated outcomes
+}
+
+class "Change Request" as CR {
+  points : 11
+  Pass : 10
+  note : IARI-TRACE -> Test Case#F1 (Major, trace-gap)
+  cells : 10 Pass / 1 Fail / 1 N/A
+  verdict : Approved with Changes after round 2
+  note : IARI-SCM -> Reviewer.Change Request#F1 (Major, consumed-defect) - the stale PR-#16-open line
+}
+
+class "Totals" as TOT {
+  artifacts : 11
+  points : 149
+  Pass : 137
+  Fail : 9
+  N/A : 14
+  open records of this lens : 7 open records of 5 defects (three trace-gap registrations of one defect; TES#F7/F8; Reviewer.Risk List#F3; Reviewer.Change Request#F1)
+  prior records closed this milestone : 5 of 5
+  moderation : round 1 - 2 concerns, both upheld; round 2 - 3 raised, this lens answered 2, both upheld; concern 2 to the Management Reviewer lens
+}
+
+DC -[norank]-> TOT
+VIS -[ source corruption mid-emission
+```
+```
+```
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
