@@ -992,8 +992,8 @@ end note
 
 | Fixture row | What it puts in the store | Which cases read it |
 |---|---|---|
-| F1 | a complete pair on 2026-06-22 for `a.gomez` (Full-time), recorded at second resolution | TC-021, TC-022, TC-023, TC-027 |
-| F2 | a ClockIn on 2026-06-23 with no ClockOut — an incomplete day | TC-011, TC-024 |
+| F1 | a complete pair on 2026-06-22 for `a.gomez` (Full-time), recorded at second resolution | TC-021, TC-022, TC-023, TC-027, TC-050 |
+| F2 | a ClockIn on 2026-06-23 with no ClockOut — an incomplete day | TC-011, TC-024, TC-049 |
 | F3 | a complete pair on 2026-06-24 for `l.ruiz`, who has no row in `TBL-003` | TC-016, TC-025 |
 | F4 | a ClockIn at 23:59:30 Madrid on 2026-06-30 with no ClockOut | TC-023, TC-024, TC-028 |
 | F5 | a press whose Madrid date is 1 July but whose UTC date is 30 June | TC-008, TC-028 |
@@ -1002,15 +1002,62 @@ end note
 
 TC-031, TC-036 and TC-040 each seed their own row for their own date and purpose; none of them reads the fixture.
 
-**Stand-in directory data.** Entries across the three offices and several departments, of which three are load-bearing:
+**Fixture additions for the Elaboration iteration 2 Test Cases.** Eight rows the nine new cases read. F8 and F9 live in the stand-in directory, not in the portal store: `FullName` is an AD-owned field the export resolves through INT-009 (CON-006).
+
+```plantuml
+@startuml
+title Portal — fixture additions for the Elaboration iteration 2 Test Cases, and the cases that read them
+
+rectangle "Base seed F1..F6 plus F7 — unchanged" as BASE
+rectangle "F8 — directory entry: FullName = Gomez, Ana\none clocking on 2026-06-22" as F8
+rectangle "F9 — directory entry: FullName = O'Brien, Seamus\none clocking on 2026-06-22" as F9
+rectangle "F10 — spring DST pair, 2026-03-29\n01:30 CET (00:30Z) to 04:30 CEST (02:30Z)" as F10
+rectangle "F11 — autumn DST pair, 2026-10-25\n01:30 CEST (23:30Z on 24 Oct) to 03:30 CET (02:30Z)" as F11
+rectangle "F12 — a held press, key K1, 2026-06-22 15:03:05Z\napplied inside TC-047 and TC-048, not seeded" as F12
+rectangle "F13 — a press against a completed day, key K3\napplied inside TC-050 over F1, not seeded" as F13
+
+rectangle "TC-052 reads F8 and F9 in the same June export" as C52
+rectangle "TC-053 reads F10 in March and F11 in October" as C53
+rectangle "TC-047 and TC-048 read F12" as C47
+rectangle "TC-050 reads F13" as C50
+rectangle "TC-049, TC-051, TC-054 and TC-055 read the base seed and the stand-in directory" as COTH
+
+F8 --> C52
+F9 --> C52
+F10 --> C53
+F11 --> C53
+F12 --> C47
+F13 --> C50
+BASE --> COTH
+
+note bottom of C52
+  F8 and F9 live in the stand-in directory, not the portal store: FullName
+  is an AD-owned field the export resolves through INT-009 (CON-006).
+  F10 and F11 are clocking rows on two dates the base seed does not touch,
+  so they are added for TC-053 only.
+end note
+@enduml
+```
+
+| Fixture row | What it puts in the store or the directory | Which cases read it |
+|---|---|---|
+| F8 | directory entry with `FullName = Gomez, Ana` and one June clocking | TC-052 |
+| F9 | directory entry with `FullName = O'Brien, Seamus` and one June clocking | TC-052 |
+| F10 | a complete pair on 2026-03-29 spanning the spring DST transition — recorded span 2 h, wall-clock span 3 h | TC-053 |
+| F11 | a complete pair on 2026-10-25 spanning the autumn DST transition — recorded span 3 h, wall-clock span 2 h, clock-in 23:30Z on 24 October | TC-053 |
+| F12 | **not seeded** — applied inside TC-047 and TC-048: the held press with key `K1` at 15:03:05Z on 2026-06-22 | TC-047, TC-048 |
+| F13 | **not seeded** — applied inside TC-050: a press with key `K3` on 2026-06-22, over the complete pair F1 | TC-050 |
+
+**Stand-in directory data.** Entries across the three offices and several departments, of which four are load-bearing:
 
 | Entry | Fields | Category link |
 |---|---|---|
 | **A** — `a.ramirez` | name `Ana Ramírez`, job title `Finance Analyst`, department `Finance`, office `Santiago`, email `a.ramirez@cubacorp.cu`, extension `2310` | `Contractor` |
 | **B** — `p.bermudez` | name `Pilar Bermúdez`, department `Finance`, office `Havana`, email present, **`jobTitle` and `extension` absent** | no row in `TBL-003` |
 | **C** — `m.torres` | name `Miguel Torres`, job title `Software Engineer`, department `Engineering`, office `Havana`, extension `1450` | no row in `TBL-003` |
+| **D** — `a.gomez`, `s.obrien` | `FullName` values `Gomez, Ana` and `O'Brien, Seamus` — a comma and an apostrophe in an AD-owned field | no row in `TBL-003` |
 
-Entry B is the R001 case: it is the entry TC-015 reads, and it is returned with both fields empty. Entry A is the fully-populated entry TC-012 and TC-019 read. The directory stands in for AD and is never written by the portal (CON-006, CON-017).
+Entry B is the R001 case: it is the entry TC-015 reads, and it is returned with both fields empty. Entry A is the fully-populated entry TC-012 and TC-019 read. Entry D is the TC-052 case: it exercises the CSV quoting rule on a directory-owned value the portal does not control. The directory stands in for AD and is never written by the portal (CON-006, CON-017).
 
 **Environment prerequisites, common to every CI case.**
 
@@ -1018,14 +1065,13 @@ Entry B is the R001 case: it is the entry TC-015 reads, and it is returned with 
 |---|---|---|
 | Hosted CI of the SCM provider | the project build; holds no production data or credential and never deploys | CON-015 |
 | PostgreSQL 18 instance, ephemeral | major 18, `deploy/sql/0001_baseline.sql` applied inside the run so the constraints fire | CON-013, R008 |
-| Stand-in OIDC issuer | the team-controlled issuer the placeholder client id and secret point at; two claim sets — with and without the HR group | CON-017 |
-| Stand-in directory | a directory the gateway binds to over TCP, carrying the entries above | CON-017, R001 |
+| Stand-in OIDC issuer | the team-controlled issuer the placeholder client id and secret point at; two claim sets — with and without the HR group — and a short-expiry session for TC-047 | CON-017 |
+| Stand-in directory | a directory the gateway binds to over TCP, carrying the entries above; its connection and search counters are readable by the harness (TC-014, TC-051) | CON-017, R001 |
 | Configuration | issuer, client id, client secret, LDAP host, bind account, base DN read from configuration, never from code | CON-017 |
 
 **No case in this catalog runs against the real Keycloak or Active Directory.** That validation is Infrastructure's with HR.
 
-**Test data rules the cases depend on.** No fixture value is an invented default: an absent category is an absent link row, an absent extension is absent in the directory, a missing clock-out has no row. Order matters in one place — TC-024 reads 2026-06-23 before F7 exists, and TC-026 applies F7 and reads the same day after it; a run that applies F7 first turns TC-024 into a false failure. The fixture is the only source of `HoursWorked` expectations, so a change to it changes TC-022 first.
-
+**Test data rules the cases depend on.** No fixture value is an invented default: an absent category is an absent link row, an absent extension is absent in the directory, a missing clock-out has no row. Order matters in one place — TC-024 reads 2026-06-23 before F7 exists, and TC-026 applies F7 and reads the same day after it; a run that applies F7 first turns TC-024 into a false failure. The fixture is the only source of `HoursWorked` expectations, so a change to it changes TC-022 first, and TC-053 for the two DST dates.
 ## Traceability
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
