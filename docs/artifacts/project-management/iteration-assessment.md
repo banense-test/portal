@@ -1603,6 +1603,34 @@ end note
 
 **Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` were re-recorded this iteration; the Business Process Analyst and the Capsule Designer took no turn. All six OPTIONAL triggers were re-read through the oracle and reported not fired; none of the six optional artifacts is produced. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands. The declared scope, the eleven use cases and the five acceptance criteria are unchanged: no use case was cut, deferred or added, and no agent role was added.
 
+### Elaboration iteration 3 — external changes
+
+**Nine change requests were dispositioned by the CCB this iteration; three is new and none closed.** Every open change request is an N+1 adjustment for its Owner role; the ledger is the Change Request artifact and the live state machine is the SCM issue tracker.
+
+| Issue | Owner role | Priority | Change required | N+1 adjustment it forces |
+|---|---|---|---|---|
+| #26 | Implementer | critical | Close Implementation Model#F7 on PR #24 — move the `/api/clocking/press` mapping out of `Program.cs` into a `ClockingModule` extension called as one line beside the other module calls, and drop the `using` directives; then PR #24 merges into `iteration/E3` and the iteration-close pull request is opened | **The first work item of the next iteration's Implementation line.** Nothing merges before it: EC-30, EC-41 and EC-42 cannot close until PR #24 merges |
+| #27 | Implementer | high | `DefaultMonth()` refuses every malformed month reference with the inline refusal of UC-009 A8; neither `MonthOverviewAsync` nor `ExportMonthAsync` is called | The HR report page must not produce a CSV for a month nobody asked for — TC-056's failing case is the evidence |
+| #28 | Tester | high | The assertion each of the twelve named cases needs to reach its verdict | Twelve designed boundaries have no executed assertion at the composed candidate ref; they close as assertions land |
+| #15 | Implementer | critical | Rebase the three approved branches over one composition root | Rides the same merge as #26 — #15's verification row is met by the merge #26 unblocks |
+| #18 | Tester | critical | Replace the silent `return` when the test store is absent with an explicit failure | A run without the store must fail, not report green |
+| #17 | Tester | high | Assertions that make `ux_clocking_supersedes`, `ux_news_item_featured`, `trg_news_item_featured_clear` and `ck_audit_subject` fire on the live PostgreSQL 18 | The store invariants of CON-003, CON-021 and NFR-003 stay unproven until these fire |
+| #19 | Tester | high | Assertions that fire `trg_clocking_record_guard` in its three branches, the CHECKs, the two foreign keys and the audit privilege half | CON-001's day rule is unproven at the store until these fire |
+| #20 | Implementer | low | Reissue the branch under a conforming name at the rebase — never renamed in place | Non-blocking; it rides the merge |
+| #5, #6, #7, #8 | Tester, Implementer, Tester, Integrator | high/medium | Executed evidence for the AC-005 retry path, the CSV export contract, the stand-in directory over TCP, the directory half of the CI verification | Each stays open on its verification row: no merged PR links any of them, held behind #26 |
+
+**#4 is closed `cr:complete`** — the migration applies on a fresh PostgreSQL 18 and the two unique indexes fire (PR #11 merged into `iteration/E2`). **None was deferred and none rejected**; every open one names the reason it stays open.
+
+**A process defect, not a change request.** The self-audit process defects the tracker carries are not change requests and the CCB minted no CR from them.
+
+**What moved outside the baseline, and it is not a scope change.** Two facts of observable state, each registered as a risk rather than as a change request: the composed candidate ref PR #24 exists with CI run 50650173709 green on its head and is held CHANGES REQUESTED by Issue #26, so `iteration/E3` carries no commit and the head of `main` still carries no architectural mechanism (R014 and R011); and TC-056 fails at the HR report page (Issue #27). Neither changes a declared requirement or constraint.
+
+**No stakeholder answer changed the baseline during the iteration.** Twenty-three human interactions were recorded as taken; the measured waiting time for them is 0:00:00 of queue time. The one pending stakeholder act is the LCA confirmation gate, which follows this assessment.
+
+**No finding changed the declared scope.** Every finding open at this close is a correction inside the baseline or a trace registration — none names a scope change.
+
+**Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. The OPTIONAL artifacts whose triggers did not fire stay omitted. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands. The declared scope, the eleven use cases and the five acceptance criteria are unchanged: no use case was cut, deferred or added, and no agent role was added.
+
 ## Rework Required
 **The findings open at the E-1 close.** Ten finding records stood open in the findings ledger as the E-1 assessment was written; the LCA milestone review that followed re-inspected every one. No Critical was open. Five were Major and held the milestone; one was Info.
 
