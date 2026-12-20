@@ -1414,7 +1414,7 @@ endlegend
 **Primary actor:** HR Administrator. **Priority:** Must. **Volatility:** Medium.
 **Trigger:** HR corrects a clocking — typically the clock-out an employee forgot and reported — or inserts a clocking that was never recorded.
 **Precondition:** the caller is a member of the HR AD group (SS-02, SS-12); the employee and the calendar date are identified.
-**Postcondition:** the incomplete day is a complete, true record for the monthly export; the original record is still present and never overwritten in place; the audit record holds who, when, the previous value and the free-text reason; the day exports with `Corrected` = Y.
+**Postcondition:** the incomplete day is a complete, true record for the monthly export; the original record is still present and never overwritten in place; the audit record holds who, when, the previous value, the free-text reason and the subject (the worker and the calendar date); the day exports with `Corrected` = Y.
 
 **Main flow**
 
@@ -1423,7 +1423,7 @@ endlegend
 3. The portal validates that the times belong to that single calendar day in Europe/Madrid and that the day would not hold a second pair (CON-001).
 4. HR enters the free-text reason that the audit record must carry (CON-002).
 5. The portal records the correction as a new fact — the original record is never overwritten in place and never deleted.
-6. The portal writes the audit record — who, when, previous value, free-text reason (NFR-003, SS-03).
+6. The portal writes the audit record — who, when, previous value, free-text reason, subject the worker and the calendar date (NFR-003, SS-03).
 7. The portal marks the day as corrected so the export states `Corrected` = Y (SS-07).
 
 **Alternatives**
@@ -1435,23 +1435,60 @@ endlegend
 - **A5 — the reason is empty.** The portal refuses — the free-text reason is part of the audit record (CON-002, NFR-003).
 - **A6 — an insertion for a day that had no clocking at all.** Allowed, and the day then has a row in the export; a day with no clocking at all still produces no row (SS-07).
 
+**Exception paths**
+
+| Path | Portal response | Left behind |
+|---|---|---|
+| The session is no longer authenticated at save (SS-01) | the request is refused; HR is asked to sign in again | no correction recorded, no audit row |
+| The store write fails | the correction is not recorded and no audit row is written — the correction, its supersession of the original and its audit row share one transaction (SS-03) | the original stands untouched, no orphan audit row |
+| Two HR users correct the same employee-day at the same moment (CON-002) | both corrections are recorded as new facts in sequence; the later one is the effective value, the earlier one remains in the trail | the original still present; both audit rows carry their own who, when, previous value and reason |
+| A correction is submitted for a date in a future month (SS-07, CON-001) | refused — one calendar day is still one date, and the row would sit outside every export window evaluated to date | nothing recorded |
+| The employee has no clocking at all and HR corrects rather than inserts | refused as a correction with no original — HR inserts instead (A6) | nothing recorded |
+
+**Scenario walk — concrete cases**
+
+| # | HR user | Situation | Expected outcome |
+|---|---|---|---|
+| 1 | Laura, HR Director | Ana reported she forgot to clock out on 23 June; her clock-in 08:02 is stored | HR inserts the clock-out 17:03 with reason "Employee forgot to clock out — reported to HR". A new fact is recorded; the original clock-in is untouched; one audit row: Laura, timestamp, previous value (empty clock-out), the reason, the worker and 2026-06-23; the day exports with `Corrected` = Y |
+| 2 | Laura | Ana's clock-out on 24 June was recorded 17:50 and is wrong — the real time was 17:03 | HR corrects it: the original 17:50 stays in the record, the correction is a new fact carrying the previous value 17:50 (CON-002); the row exports 17:03 with `Corrected` = Y |
+| 3 | Laura | Tries to save a correction with the reason field empty | Refused — the free-text reason is part of the audit record (CON-002, NFR-003); nothing recorded |
+| 4 | Laura | Enters 00:15 as a clock-out for 23 June | Refused — no pair crosses midnight (CON-001); the correction belongs to 23 June and must lie within it |
+| 5 | Laura | Ana already has a complete 08:02–17:03 pair on 26 June; HR tries to add a second pair | Refused (CON-001); a change to the existing pair is made as a correction that keeps the original (A3) |
+| 6 | Luis, office Valencia | Asks HR to fix a forgotten clock-out through the portal himself | No self-service correction screen exists (CON-002, SS-12); the request reaches HR and HR performs it under this use case (A1) |
+| 7 | Laura | Corrects the same employee-day twice in a day | Two audit rows, each carrying its own previous value and reason; the second correction's previous value is the first correction's value; the original is still present |
+
+**Quantified acceptance points**
+
+| Point | Threshold | Source |
+|---|---|---|
+| Originals overwritten in place or deleted | 0 — every correction is a new fact; the original stays | CON-002 |
+| Audit records written per correction or insertion | exactly 1, carrying who, when, previous value and free-text reason, subject the worker and the calendar date | NFR-003, SS-03 |
+| Empty reason accepted | 0 — the free-text reason is mandatory | CON-002, NFR-003 |
+| Pairs per employee per calendar day after the action | at most 1, contained within one date in Europe/Madrid | CON-001 |
+| `Corrected` value in the export for that day | `Y` from the moment HR corrected or inserted any clocking of it | SS-07 |
+| Self-service correction screens for employees | 0 | CON-002, SS-12 |
+| Actors who can correct or insert | HR AD group members only — enforced server-side | NFR-005, SS-02 |
+
 ```plantuml
 @startuml
 title UC-011 Correct or Insert Clockings — HR-only, original never overwritten, audited with previous value and reason
 
 |HR Administrator|
 start
-:Pick an employee and a calendar date\n(the incomplete day seen in UC-010, or the one an\nemployee reported — FR-001, CON-002);
+:Pick an employee and a calendar date —
+the incomplete day seen in UC-010, or the one an
+employee reported (FR-001, CON-002);
 
 |Portal|
-if (Caller in the HR AD group?) then (no)
-  :Refuse server-side — there is no self-service\ncorrection screen for employees (SS-02, SS-12);
+if (Caller in the HR AD group?) then (no — SS-02, SS-12)
+  :Refuse server-side — there is no self-service
+correction screen for employees;
   stop
 else (yes)
 endif
 
-if (Is the date a single calendar day in Europe/Madrid?) then (no)
-  :Refuse — no pair crosses midnight (CON-001);
+if (Is the date a single calendar day in Europe/Madrid?) then (no — CON-001)
+  :Refuse — no pair crosses midnight;
   stop
 else (yes)
 endif
@@ -1460,8 +1497,11 @@ endif
 :Choose correct or insert, and enter the times;
 
 |Portal|
-if (Times valid for that date,\nand the day would not hold a second pair?) then (no)
-  :Refuse — one pair per employee per day (CON-001);
+if (Times valid for that date, and the day would
+not hold a second pair?) then (no — CON-001)
+  :Refuse — one pair per employee per day;
+  |HR Administrator|
+  :Adjust the times or the date and resubmit;
   stop
 else (yes)
 endif
@@ -1474,8 +1514,17 @@ note right
 end note
 
 |Portal|
-:Record the correction as a NEW fact —\nthe original record is never overwritten in place\nand never deleted (CON-002);
-:Write the audit record — who, when,\nprevious value, free-text reason (SS-03);
+if (Is the reason empty?) then (yes — A5)
+  :Refuse — the free-text reason is part of the audit record;
+  stop
+else (no)
+endif
+
+:Record the correction as a NEW fact —
+the original record is never overwritten in place
+and never deleted (CON-002);
+:Write the audit record — who, when, previous value,
+free-text reason, subject the worker and the calendar date (SS-03);
 note right
   NFR-003: the only audited event that also
   carries a previous value and a reason
@@ -1485,7 +1534,8 @@ end note
 |Employee|
 :Sees the corrected day in own current-month history (UC-001);
 |HR Administrator|
-:Sees the corrected day in UC-010 and exports it with\nCorrected = Y under UC-009;
+:Sees the corrected day in UC-010 and exports it with
+Corrected = Y under UC-009;
 stop
 
 legend right
@@ -1493,6 +1543,7 @@ legend right
   CON-002 HR only; original never overwritten or deleted; audited with reason
   CON-001 one pair per employee per calendar day; no pair crosses midnight
   SS-07 Corrected = Y when HR corrected or inserted any clocking of that day
+  SS-12 the correction rule; no self-service correction for employees
 endlegend
 @enduml
 ```
