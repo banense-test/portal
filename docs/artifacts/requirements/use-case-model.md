@@ -458,7 +458,7 @@ endlegend
 
 **Primary actor:** HR Administrator. **Priority:** Must. **Volatility:** High.
 **Trigger:** HR asks for the export of one calendar month.
-**Precondition:** the caller is a member of the HR AD group (SS-02); the month is identified.
+**Precondition:** the caller is a member of the HR AD group (SS-02); the month is identified — a calendar month of a named year.
 **Postcondition:** a CSV is produced with the declared contract of SS-07; nothing in the store is modified — the export reads.
 
 **Main flow**
@@ -479,12 +479,14 @@ endlegend
 - **A5 — the selected month holds no clocking.** The file is a header row and no data rows.
 - **A6 — an employee has only an inserted clocking and no recorded pair.** The day has a clocking, so it produces its row, with `Corrected` = `Y`.
 - **A7 — Active Directory is unreachable at export time.** The portal reports the no-connection state and produces no file — `FullName` cannot be resolved and the portal keeps no local copy of it (CON-006, AC-005).
+- **A8 — the request carries no month, or a month and year pair that is not a calendar month (a month outside 1–12, or a year that is absent or not a four-digit year).** The portal refuses inline on the screen that raised the request: nothing is read and no file is produced, the page stays rendered with the refusal in place. This is the same inline refusal pattern as A7 — no new screen, no partial download, and never an unhandled error.
 
 **Exception paths**
 
 | Path | Portal response | Left behind |
 |---|---|---|
 | The caller is not in the HR AD group (SS-02) | refused server-side; nothing is read and nothing is exported | no file, no partial download |
+| The month parameter is absent, or is not a calendar month (A8) | refused inline on the screen that raised it; nothing is read, no file is produced | the page stays rendered; no partial download; no unhandled error |
 | LDAP fails mid-export | the no-connection state; no partial file is produced | no half-written file |
 | The month window holds no clocking | the header-row-only file (A5) | nothing modified |
 | A clocking of the window was corrected more than once | `Corrected` = `Y`; the row carries the current corrected times | the audit trail keeps every correction (SS-03) |
@@ -499,6 +501,7 @@ endlegend
 | 4 | June 2026 | HR corrected Ana's 23 June clock-out to 17:03 | `..., 23 June, 08:02, 17:03, 8.25, Y` |
 | 5 | June 2026 | Ana was on leave 25–26 June, no clockings | no rows for those dates — the portal records clockings, not absences |
 | 6 | June 2026 | A clocking recorded 23:59:30 on 30 June Madrid time | inside the window (23:59:59 on the last day) — one row dated 2026-06-30 |
+| 7 | June 2026 | An export is requested with a month and no year, or with month 13 | Refused inline on the screen that raised it — nothing read, no file produced, the page stays rendered; no unhandled error |
 
 **Quantified acceptance points**
 
@@ -514,6 +517,7 @@ endlegend
 | Missing clock-out | `ClockOut` and `HoursWorked` empty — never a zero | SS-07 |
 | `EmployeeId` | the AD sAMAccountName, no mapping table | CON-009 |
 | Store writes | none — the export is a read | FR-010 (the view changes nothing) |
+| Absent or invalid month parameter | refused inline on the screen that raised it — nothing read, no file produced, never surfaced as an unhandled error | FR-009, SS-07 |
 
 ```plantuml
 @startuml
@@ -526,6 +530,12 @@ start
 |Portal|
 if (Caller in the HR AD group?) then (no)
   :Refuse server-side — nothing is read, nothing is exported (SS-02);
+  stop
+else (yes)
+endif
+
+if (Is the month a valid calendar month?) then (no)
+  :Refuse inline on the screen that raised it —\nthe page stays rendered, nothing is read,\nno file is produced;
   stop
 else (yes)
 endif
@@ -577,11 +587,13 @@ endif
 stop
 
 legend right
-  FR-009 the CSV contract
+  FR-009 the CSV contract — one calendar month per export
   SS-07 column order, formats, Madrid month window
   CON-009 EmployeeId is the sAMAccountName, no mapping table
   CON-005 worker category may be empty
   CON-006 FullName lives in AD — no local copy
+  A request without a valid calendar month is refused inline
+  on the screen that raised it, like the no-connection state
 endlegend
 @enduml
 ```
@@ -604,6 +616,11 @@ alt not an HR AD group member
   API --> PAGE : refused — nothing read, nothing exported
   PAGE --> HR : refused
 else HR AD group member
+  API -> API : validate the month is a calendar month (A8)
+  alt month absent or not a calendar month
+    API --> PAGE : inline refusal — nothing read, no file produced
+    PAGE --> HR : the page stays rendered, refusal in place
+  else valid month
   API -> DB : read the clockings whose Madrid calendar date lies in the month window (SS-07)
   DB --> API : clockings, each carrying the sAMAccountName recorded on it (CON-009)
   API -> DB : read the worker-category link by AD user id (CON-007)
@@ -620,6 +637,7 @@ else HR AD group member
     API -> API : ClockOut and HoursWorked empty where no clock-out exists
     API --> PAGE : the CSV
     PAGE --> HR : the file — nothing in the store was modified
+  end
   end
 end
 @enduml
