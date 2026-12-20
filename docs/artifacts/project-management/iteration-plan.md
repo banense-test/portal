@@ -1,6 +1,6 @@
 ## Document Control
 - Phase: Elaboration
-- Status: Draft — Elaboration iteration 1
+- Status: Draft — Elaboration iteration 2 current plan; Construction schedule baselined in the Coarse Roadmap
 - Milestone Target: Lifecycle Architecture (LCA)
 ## Iteration Objectives
 **Elaboration, iteration 1 — the architecture baseline iteration.** The LCO milestone was granted at its third ask, with the declared scope confirmed and the findings that held the gate cleared. Elaboration opens with the declared baseline and a measured Inception actual behind it (21,539,828 tokens of agent work, 1.2 h of agent elapsed time, 60 min of stakeholder queue time over three iterations — Iteration Assessment). This iteration proves the candidate architecture on the three High-volatility use cases and turns it into an executable mechanism the Implementer builds; it opens no scope.
