@@ -527,29 +527,32 @@ Two layers kept apart: **(a)** every acceptance criterion the stakeholder declar
 
 ### (a) Declared acceptance criteria — AC-001..AC-005
 
-| AC | The condition a reviewer verifies | Addressed in Inception I-3? | Bound to |
+| AC | The condition a reviewer verifies | Addressed in Elaboration E-1? | Bound to |
 |---|---|---|---|
-| AC-001 | An employee can clock in and out without help from HR or the development team | No — no behaviour is implemented in Inception | Deferred to Construction C-1 (UC-001 implemented, tested against the AC-005 path), then verified in Transition T-1 by acceptance test execution |
-| AC-002 | An HR Administrator can publish a news item without technical assistance | No | Deferred to Construction C-2 (UC-003 implemented and tested), verified in Transition T-1 |
-| AC-003 | Any employee finds a colleague's phone or email in under 10 seconds | No | Deferred to Construction C-1 (UC-007 implemented), verified in Transition T-1 |
-| AC-004 | 80 % of employees complete at least one clocking with no prior training | No — a condition on 200 employees using the live portal on the corporate network | Deferred to Transition T-1; its mechanism is risk R010 — it cannot close on CI evidence alone |
-| AC-005 | A clocking made while the corporate network is down for up to 5 minutes is not lost | Partly — the criterion is stated as SS-08 and specified in UC-001; nothing is executed | Deferred to Elaboration E-1 (Architecture Test Execution of the retry and duplicate-rejection path), verified in Transition T-1 |
+| AC-001 | An employee can clock in and out without help from HR or the development team | No — the architecture is tested, not the product | Construction C-1 (UC-001 implemented, the AC-005 path tested), verified in Transition T-1 |
+| AC-002 | An HR Administrator can publish a news item without technical assistance | No | Construction C-2 (UC-003 implemented and tested), verified in Transition T-1 |
+| AC-003 | Any employee finds a colleague's phone or email in under 10 seconds | No — the directory read is tested as a mechanism, not as a timed task | Construction C-1 (UC-007 implemented), verified in Transition T-1 |
+| AC-004 | 80 % of employees complete at least one clocking with no prior training | No — a condition on 200 employees using the live portal on the corporate network | Transition T-1; its mechanism is risk R010 — it cannot close on CI evidence alone |
+| AC-005 | A clocking made while the corporate network is down for up to 5 minutes is not lost | Partly — the retry, client timestamp and idempotency-key path is the mechanism E-1 builds and Architecture Test Execution exercises against the stand-ins | Executed in Elaboration E-1 (work items 11, 17, 18); verified in Transition T-1 |
 
-No acceptance criterion is verified by test in Inception, in any of its three iterations: the Implementation discipline runs here for the build state at the head of `main` only.
+No acceptance criterion is verified by test in Elaboration E-1: the iteration tests architectural mechanisms, not product behaviour. AC-005 is the one whose mechanism is built and exercised here.
 
 ### (b) Iteration exit criteria
 
 | # | Exit criterion | Met by | Objective |
 |---|---|---|---|
-| EC-20 | Use-Case Model#F2 is resolved — the edge COMP-002 → UC-001 is reviewed against the corrected UC-001 and reads OK in the trace tree, cleared or re-registered by the System Analyst | Use-Case Model, Software Architecture Document — Traceability | O1 |
-| EC-21 | Vision#F1 and Use-Case Model#F3 are corrected — the Product Overview diagram and the use-case diagram titles drop the iteration stamp | Vision — Product Overview; Use-Case Model | O2 |
-| EC-22 | Software Architecture Document#F4 is corrected — the UC-007 sequence, UC-009 sequence and Data view titles drop the iteration stamp | Software Architecture Document | O2 |
-| EC-23 | Risk List#F1 is corrected — the Risk Classification cites the risk-magnitude scale of the IARI baseline and carries no pointer to a section the Development Case does not have | Risk List — Risk Classification | O2 |
-| EC-24 | Test Evaluation Summary#F1 and #F2 are corrected — Document Control and the Test Summary build row are refreshed from the SCM, and the enumeration reads the twelve components COMP-001..COMP-012 as the SAD declares them | Test Evaluation Summary | O2 |
-| EC-25 | R011 is re-read against the build state the SCM observes now, with no risk retired without the artifact, result or observation that removes its cause; R012 is re-scored on the withdrawn sanction | Risk List — Risk Register, Risk Mitigation and Contingency | O3 |
-| EC-26 | The roadmap carries the third Inception iteration and the gate that ordered it; the current plan is the current iteration's and the next plan is Elaboration E-1's; no work item carries a size in a unit this system does not measure; the measured actuals are recorded in both currencies, apart | this plan — Plan and Milestones, Resources | O4 |
-| EC-27 | No declared scope is cut or deferred, and no agent role is added to recover the withheld sanction | this plan — Use Cases and Scenarios Addressed, Resources | O4 |
-| EC-28 | The Iteration Assessment records the objectives met or missed against these exit criteria before the milestone review reads it | Iteration Assessment | O5 |
+| EC-29 | The architecture is baselined and proven on UC-001, UC-007, UC-009 — the three realizations hold in the Design Model and the Software Architecture Document carries the baseline, with the `COMP-001 → NFR-006 Derives` edge registered (Software Architecture Document#F5) | Software Architecture Document; Design Model | O1 |
+| EC-30 | The executable architecture is in `src/` and the Integrator's Architecture Build establishes a successful run of `.github/workflows/ci.yml` at the then-head of `main` — R011's avoid stage executed, its observation read from the Risk List's R011 row | Implementation Model (in the SCM); Risk List R011 row | O1, O5 |
+| EC-31 | Architecture Test Execution produces the first executed results against the CON-017 stand-ins — the AC-005 retry and duplicate-rejection path, the empty AD attribute path, the CSV export contract — and the Test Evaluation Summary records them in its Test Summary section, evolved from the Inception mission | Test Case; Test Evaluation Summary | O2 |
+| EC-32 | The physical schema TBL-001..TBL-004 is stated inside the Design Model (design classes, interfaces, invariants, column-level design, indexes, triggers, privileges) — the Data Model OPTIONAL trigger not fired; the navigation map binds every state to its boundary class, interface operation and guard | Design Model | O4 |
+| EC-33 | R013 is avoided — CLS-025 AuditRecord, the AuditEntry command and INT-008 carry the subject columns so an audit row attributes a change to its news item, worker or day; R013 is re-read against the Design Model | Design Model; Risk List R013 row | O2, O5 |
+| EC-34 | The eight outlined use cases are detailed, the NFR thresholds fixed in the Supplementary Specification, and the screen storyboards drawn against the CON-019 design — no screen for an excluded capability | Use-Case Model; Supplementary Specification | O3 |
+| EC-35 | The risk register is re-read against what Elaboration E-1 proved — no risk retired without the artifact, test result or observation that removes its cause; R001, R006, R008, R009 re-read against the executable architecture and the first executed results | Risk List — Risk Register, Risk Mitigation and Contingency | O5 |
+| EC-36 | The Code Reviewer's findings are recorded against the mechanisms the Implementer built, and the Software Architect's Architecture Baseline Gate accepts the architecture build or raises a departure as a Change Request | Review Record; Software Architecture Document | O4 |
+| EC-37 | The roadmap carries Elaboration E-1 as the current plan and E-2 as the next; no work item carries a size in a unit this system does not measure; the measured Inception actual is the forecast base in both currencies, apart; no declared scope is cut or deferred and no agent role is added | this plan — Plan and Milestones, Resources | O1–O5 |
+| EC-38 | The Iteration Assessment records the objectives met or missed against these exit criteria before the milestone review reads it | Iteration Assessment | O5 |
 
-**LCO readiness.** The milestone is not this iteration's to declare. Its exit question is answered by the LCO milestone review (Reviewer → Business Reviewer → Management Reviewer → Review Coordinator) and then by the stakeholder's confirmation at Gate A, asked once. Until that answer arrives the phase is open.
+**LCA milestone readiness — assessed at this planning stage: NOT YET READY.** The LCA exit question is whether the architecture is baselined and PROVEN and the plan for Construction is credible. At the moment this plan is written, the architecture is baselined and proven in the Design Model against the three architecturally significant use cases, but it is not yet proven by execution: the executable architecture is not built in `src/`, Architecture Test Execution has produced no result, and R011's avoid stage has not run — the Risk List's R011 row carries the observation and it is a green run at an earlier commit than the head. The Architectural Proof-of-Concept OPTIONAL trigger did not fire (the Development Case records no risk retired by a candidate comparison — one decided mechanism per risk, built in `src/` or reasoned), so there is no PoC separate from the executable architecture; the executable architecture IS the proof and it is what E-1 must produce.
+
+**The milestone is the milestone review's and the stakeholder's to declare, not this plan's.** Neither this iteration nor this plan marks it achieved; the LCA milestone review and Gate B decide afterwards.
 
