@@ -909,7 +909,11 @@ end note
 ### Management Reviewer lens
 <!-- review: Elaboration I1 -->
 
+<!-- review: Elaboration I1 -->
+
 [EXIT] S4 complete: records emitted=2, LCA verdict=No-Go.
+
+[EXIT] S_SANCTION complete: the gate asked once this milestone — confirmation CONFIRMED, sanction REFUSED; `record_milestone_auto_iterate` returned `ok:true` with `requiresIteration: true` (not overridden).
 
 Verdict: **No-Go — the LCA gate is not sanctioned.**
 
@@ -1092,9 +1096,19 @@ end note
 @enduml
 ```
 
-**What the diagrams carry and the verdict rests on** — the architecture is baselined (EC-29, EC-32, EC-34, EC-35, EC-37, EC-38 all Met; EC-36 Partly met) and not proven (EC-30, EC-31, EC-33 Not met). No Critical is open by this lens and none project-wide. Eleven Major finding-records stand open project-wide at this close; a Major holds the milestone while it is open, and the three unmet criteria carry into Elaboration E-2 with their wording intact — never waived, never reworded. Every verdict above agrees verdict-for-verdict with the Iteration Assessment's own EC table — this lens and the assessment read the same criteria from the same evidence.
+**What the diagrams carry and the verdict rests on** — the architecture is baselined (EC-29, EC-32, EC-34, EC-35, EC-37, EC-38 all Met; EC-36 Partly met) and not proven (EC-30, EC-31, EC-33 Not met). No Critical is open by this lens and none project-wide. Eleven Major finding-records stand open project-wide at this close — ten consolidated by this milestone's ledger over nine distinct defects (the enumeration with owners and deadlines is in Resolutions and Actions), plus the gate record Review Record#F2 this sanction raised; a Major holds the milestone while it is open, and the three unmet criteria carry into Elaboration E-2 with their wording intact — never waived, never reworded. Every verdict above agrees verdict-for-verdict with the Iteration Assessment's own EC table — this lens and the assessment read the same criteria from the same evidence.
 
-**Gate B is not asked at this gate.** The sanction question is this lens's once, after the Review Coordinator finds the review satisfactory — and it stands open to the next review, where the three unmet criteria must carry executed evidence first. Declared scope is never cut or deferred to recover the gate answer (CON-016); the remedy the roadmap states is the second Elaboration iteration, E-2, already planned with the five approved change requests and the two avoid stages riding it.
+**Gate B — asked once, at the close of the satisfactory review.** The Review Coordinator's moderation closed the review satisfactory (round 2 of at most 3, no concern standing) and no Critical finding is open anywhere in the ledger, so nothing held the phase without asking anyone. The sanction questionnaire went out once, carrying this lens's No-Go verdict and all ten open Major records over nine distinct defects inside the question's context verbatim; no item carried a recommendation and none was pre-filled. The stakeholder answered, and the answers are recorded here as received:
+
+Stakeholder confirmation: CONFIRMED
+
+Stakeholder sanction: REFUSED
+
+Stakeholder acceptance: Q1 — confirm what this LCA milestone reviews (the scope and objectives confirmed at the LCO gates standing without reopening; EC-29/EC-32/EC-34/EC-35/EC-37/EC-38 met, EC-36 partly met, EC-30/EC-31/EC-33 unmet and carried into Elaboration E-2 with their wording intact): **Yes**. Q2 — sanction advancing past the Lifecycle Architecture milestone, knowing the No-Go verdict and the defect load (0 Critical, 10 Major records over 9 distinct defects, 2 Minor): **No**. Q3 — anything the team must know (a decision, a correction, a priority): **no answer given.**
+
+The record: the refusal is Review Record#F2 (Major, criterion `exit-criterion-unmet`, this lens's record in the ledger), recorded before the verdict was materialized — the gate progression failed at the sanction while everything the milestone reviews stands confirmed. No condition, limit or prohibition was stated with the answers, and none is carried beyond them; nothing the team must do is inferred past the two answers and the criteria already assessed.
+
+The consequence, as the process records it: `record_milestone_auto_iterate` returned `ok:true, requiresIteration: true`, not overridden — **the LCA milestone is not sanctioned and Elaboration iterates into E-2.** The carry into E-2 is the assessment above, unchanged: the three unmet exit criteria EC-30, EC-31 and EC-33 re-run with executed evidence; the ten consolidated Major records reworked in their owners' turns (Implementation Model#F1..#F5 by the Implementer with the Code Reviewer's re-review, Use-Case Model#F4 by the System Analyst's trace registration, Iteration Plan#F2 and Iteration Assessment#F1 by the Project Manager, Test Evaluation Summary#F6 by the Test Manager) before anything consumes them anew; the five approved change requests (Issues #4..#8) close with their assigned executors; the two avoid stages run where the plan places them (R011 in the Integrator's Architecture Build after the branch merges, R013 in theDesigner's Design Model stage). The remedy is another iteration of the phase, never a cut or deferral of declared scope (CON-016). The gate re-opens at the close of E-2: this lens — after reconciling its own open records, this gate record included — asks Gate B once more, fresh, with the then-defect load inside the question; until then no sanction question is asked. An open Critical would hold the phase without asking anyone — none exists at this close.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I1 -->
