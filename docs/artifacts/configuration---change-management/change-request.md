@@ -1,6 +1,6 @@
 ## Document Control
 - Phase: Elaboration
-- Status: Draft — Elaboration iteration 2
+- Status: Draft — Elaboration iteration 3
 - Milestone Target: Lifecycle Architecture (LCA)
 ## Change Request Log
 The CR registry **is** the SCM issue tracker: one change request is one Issue from `cr:logged` to `cr:complete`. The Issue's labels are its live state; its body carries the submitter's record and every CCB decision appended to it. No second ledger exists.
