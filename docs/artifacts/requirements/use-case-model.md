@@ -1093,7 +1093,11 @@ endlegend
 - **A2 — no item is featured at all.** A valid state: the news list renders without a banner.
 - **A3 — the caller is not in the HR AD group.** The portal refuses server-side (SS-02).
 - **A4 — the item is unpublished while featured.** Unpublishing un-features it and promotes nothing (UC-005, CON-003).
-- **A5 — the flag is set on an item that is being saved as a draft-less publish with a validation error.** The whole action is refused: the flag does not change and no item is un-featured (CON-003, CON-021).
+- **A5 — the flag is set on an item whose publish edit fails validation.** The whole action is refused: the flag does not change and no item is un-featured (CON-003, CON-021).
+
+**Rules this use case must not break**
+
+Featuring is a manual flag only — no criterion, date or rule promotes an item by itself (CON-003). The invariant is enforced where the change is made, not only in the form HR happens to use, so two concurrent featuring actions cannot leave two items featured.
 
 **Exception paths**
 
