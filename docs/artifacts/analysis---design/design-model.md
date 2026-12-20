@@ -13,9 +13,9 @@ The design resolves the sixteen analysis classes ACL-001..ACL-016 into sixteen d
 | Use-Case Realizations | SEQ-001..SEQ-008 — one sequence diagram per architecturally significant collaboration, covering all eleven use cases |
 | Design Packages and Classes | The design classes per package with full signatures, the package organisation and the two state machines |
 | Interface Contracts | INT-001..INT-011 — operation signatures with preconditions and postconditions |
-| Boundary Classes and Navigation Map | The boundary classes CLS-001..CLS-011 and the UI patterns (UI Designer's section) |
-| Capsules, Protocols and Signals | Not applicable — the Portal has no capsule design; the Development Case records Capsule Design inactive |
 | Persistent Data Classes | The Database Designer's section — the record families this design depends on are stated per entity below |
+| Boundary Classes and Navigation Map | The boundary classes CLS-001..CLS-011 and the UI patterns (UI Designer's section) |
+| Capsules, Protocols and Signals | Not applicable — no capsule design exists; the Development Case records `real-time-system = false` |
 
 ## Domain Model
 
@@ -1784,6 +1784,12 @@ The conventions every screen follows. The visual layer is fixed by `docs/inputs/
 | Language and actor names | English only; the two actors are addressed on screen as Employee and HR Administrator | NFR-009 |
 | Absence of screens | No archive, no delete, no audit view, no permission screen, no category administration, no employee edit form, no self-service clocking correction. These screens do not exist; none is stubbed | CON-004, CON-005, CON-006, CON-002, NFR-003, CON-021 |
 
+## Capsules, Protocols and Signals
+
+Not applicable. The Development Case records `real-time-system = false`, so the Capsule Designer takes no turn and no capsule, protocol or signal is designed for the Portal. Nothing in the design is concurrent or time-triggered: the clocking retry of AC-005 lives in the browser (SS-08, CLS-011) and nothing runs on the server between requests (SAD Process View).
+
+The one message boundary that behaves like a protocol is the clocking press of SEQ-001: `RecordPressAsync(account : string, kind : ClockingKind, pressedAtUtc : DateTimeOffset, idempotencyKey : Guid)` on INT-001, where the client supplies both the event time and the de-duplication key and the server accepts the first key it sees. It is declared as an ordinary synchronous operation on a design interface, not as a signal.
+
 ## Traceability
 
 | Element | Traces From | Link Type | Traces To |
@@ -1897,4 +1903,4 @@ The conventions every screen follows. The visual layer is fixed by `docs/inputs/
 | INT-009 | CON-006, CON-017 | Derives | — |
 | INT-010 | UC-001, UC-003, UC-004, UC-005, UC-008, UC-009, UC-010, UC-011 | Realizes | — |
 | INT-010 | CON-013 | Derives | — |
-| INT-011 | — | Derives | NFR-007 |
+| INT-011 | NFR-007 | Derives | — |
