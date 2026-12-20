@@ -852,15 +852,16 @@ Ranked by probability of failure times impact. Each idea names the TC-NNN that h
 | 1 | The export writes an HoursWorked one hour wrong on a DST transition day | 2026-03-29 and 2026-10-25 Europe/Madrid | `2.00` and `3.00` from the recorded instants; the wall-clock answers would give `3.00` and `2.00` | TC-053 |
 | 1 | An inserted clocking on a day that had no clocking produces no row | insert on a date with no seed clocking | row present, `Corrected = Y` | TC-031 |
 | 1 | `EmployeeId` is mapped to another identifier or transformed | account `a.gomez` | the cell equals the recorded account | TC-030 |
+| 1 | A day corrected twice: the export reads the intermediate correction rather than the effective row | two corrections superseding one another, same day | the latest effective row, `Corrected = Y`, HoursWorked from the recorded times | TC-064 |
 | 2 | A `FullName` carrying a comma or a quote misaligns the eight columns | `Gomez, Ana` and `O'Brien, Seamus` | eight fields per row, the quoted value round-tripped | TC-052 |
 | 2 | A clock-out preceding its clock-in exports a negative HoursWorked | a correction with an inverted pair | no negative value is written; the pair is refused | **gap row 11** — no TC-NNN |
 | 2 | AD unreachable at export time produces a partial or truncated file downloaded as complete | directory stopped mid-export | no download, no partial stream, the no-connection message | TC-032 |
 | 2 | A month with no clocking produces an error or a file with no header | a month with no rows | the header row and no data row | TC-029 |
-| 2 | A malformed month reference on the HR report page reaches the month window and an unhandled server error is returned instead of the page's inline refusal | no year, year 0, month 13 | the page renders the default month or its inline refusal | **gap row 18** — no TC-NNN |
-| 2 | The report page's default month resolved from the UTC date instead of Europe/Madrid | 00:30 on 1 July Madrid = 22:30Z on 30 June | July 2026 preselected | **gap row 19** — no TC-NNN |
+| 2 | A malformed month reference on the HR report page reaches the month window and an unhandled server error is returned instead of the page's inline refusal | no year, year 0, month 13, month 0 | the page renders its inline refusal and calls neither interface operation | TC-056 |
+| 2 | The report page's default month resolved from the UTC date instead of Europe/Madrid | 00:30 on 1 July Madrid = 22:30Z on 30 June | July 2026 preselected | TC-057 |
 | 3 | `Corrected = Y` on every day, or on a day nobody touched | an untouched day | `Corrected = N` | TC-027 |
 
-**Boundary values this group owns.** The month window: 00:00:00 on the first day and 23:59:59 on the last, in Europe/Madrid (TC-028); one second after the last (TC-028); a press whose UTC date is the previous month (TC-028). The month reference the HR report page receives: absent, zero, thirteen (gap row 18); the instant the page preselects a month, on either side of the Madrid month boundary (gap row 19). Row cardinality: zero, one, two clockings on one employee-day (TC-023). The empty-versus-zero cell: absent clock-out, absent category (TC-024, TC-025). HoursWorked: a span whose rounded and recorded answers differ (TC-022); a span of exactly zero when clock-out equals clock-in; a DST transition day whose recorded span and wall-clock span differ by an hour (TC-053). Field content: a `FullName` carrying a comma or a quote (TC-052).
+**Boundary values this group owns.** The month window: 00:00:00 on the first day and 23:59:59 on the last, in Europe/Madrid (TC-028); one second after the last (TC-028); a press whose UTC date is the previous month (TC-028). The month reference the HR report page receives: absent, zero, thirteen (TC-056); the instant the page preselects a month, on either side of the Madrid month boundary (TC-057). Row cardinality: zero, one, two clockings on one employee-day (TC-023). The empty-versus-zero cell: absent clock-out, absent category (TC-024, TC-025). HoursWorked: a span whose rounded and recorded answers differ (TC-022); a span of exactly zero when clock-out equals clock-in; a DST transition day whose recorded span and wall-clock span differ by an hour (TC-053). Field content: a `FullName` carrying a comma or a quote (TC-052). Supersession depth: one correction (TC-026) and two (TC-064).
 
 ### Test ideas — store invariants, authorisation and audit attribution
 
@@ -875,9 +876,18 @@ Ranked by probability of failure times impact. Each idea names the TC-NNN that h
 | 1 | A second correction names the same predecessor, forking the effective row | two corrections, one predecessor | the second insert refused | TC-034 |
 | 1 | Two featured flags exist at once after a direct update | a second item set featured | exactly one featured row after the write | TC-035 |
 | 1 | A request with no authenticated session is served — the SSO boundary bypassed | an unauthenticated GET on every route, and an unauthenticated POST to the clocking endpoint | the sign-in challenge on every route, nothing read, nothing written | TC-055 |
-| 2 | A correction is stored with an empty free-text reason | empty reason | **gap row 7** — no TC-NNN |
+| 1 | A published news item carrying a category value outside the four is stored | `news_category` = `Finance`, and `''` | insert refused, no row stored | TC-058 |
+| 1 | A worker category outside the four closed values is accepted and stored | `category` = `FullTime`, and `''` | insert refused, no row stored | TC-059 |
+| 1 | A clocking row whose shape the baseline forbids is stored — an unknown kind, a correction carrying a key, an ordinary press carrying none, a row naming itself as its predecessor | each of the four shapes | insert refused with 23514, no row stored | TC-060 |
+| 1 | A reference naming no existing row is stored, or an audited news item is deleted from under its audit rows | `supersedes_clocking_id` / `subject_news_item_id` = 999999; DELETE of the news row | 23503 on the insert, `ON DELETE RESTRICT` on the delete | TC-061 |
+| 1 | A correction whose time falls on another calendar date is stored — the pair spans midnight through the correction path | a time on the neighbouring date | the trigger refuses the insert | TC-062 |
+| 1 | A correction superseding a row of another employee, another date or another kind is stored | a mismatched predecessor | the trigger refuses the insert | TC-063 |
+| 1 | A day corrected twice resolves to the intermediate correction row | two corrections superseding one another | the export and the employee's own history read the effective row | TC-064 |
+| 1 | A clocking correction with an empty free-text reason is stored, leaving an audit row that cannot be explained | `reason = ""`, `reason = "   "`, `reason = NULL` | the service refuses the blank reason; the CHECK refuses the audit insert | TC-065 |
 | 2 | An HR-only read writes a row, or audits every page view | HR renders the clocking overview | **gap row 8** — no TC-NNN |
-| 2 | A correction whose time falls on another calendar date spans midnight | a time on the neighbouring date | **gap row 9** — no TC-NNN |
+| 2 | The HR clocking overview omits an incomplete day | a day with a ClockIn and no ClockOut | **gap row 10** — no TC-NNN |
+
+**Boundary values this group owns.** The reason field: empty string, whitespace only, NULL (TC-065). The supersession predecessor: same employee and date and kind, a different employee, a different kind, a row that does not exist, the row itself (TC-060, TC-061, TC-063). The clocking row's origin: an ordinary press with a key and no predecessor, a correction with no key and a predecessor (TC-060). The chain depth: one correction (TC-036) and two (TC-064).
 
 ### Test ideas — UI baseline, absent screens and the response-time measure
 
@@ -1116,13 +1126,15 @@ end note
 
 ### Test ideas — the HR clocking oversight surface (UC-010)
 
-UC-010 carries no Test Case in this catalog; its ideas stand as gap rows under Coverage Gaps until the iteration that builds the overview takes them. Gap row 8 (the overview writes — a read that inserts a row or audits every page view) is carried in the store-invariants and audit block above and is not restated here.
+UC-010 carries no end-to-end Test Case in this catalog; its ideas stand as gap rows under Coverage Gaps until the iteration that builds the overview takes them. Gap row 8 (the overview writes — a read that inserts a row or audits every page view) is carried in the store-invariants and audit block above and is not restated here.
 
 | Rank | The idea — the failure it hunts | Boundary value | Expected result | Where it lands |
 |---|---|---|---|---|
 | 1 | The overview omits an incomplete day — a day carrying a ClockIn and no ClockOut does not appear, so HR never sees the incident the overview exists to surface | one employee-day with a ClockIn and no ClockOut (fixture F2) | the incomplete day is shown as incomplete for its date | **gap row 10** — no TC-NNN |
+| 2 | A month reference that is not a calendar month reaches the month window and an unhandled server error is returned instead of the page's inline refusal | no year, year 0, month 13, month 0 | the page renders its inline refusal and calls neither interface operation | TC-056 |
+| 2 | The report page's default month resolved from the UTC date instead of Europe/Madrid | 00:30 on 1 July Madrid = 22:30Z on 30 June | July 2026 preselected | TC-057 |
 
-**Boundary values this group owns.** The overview's read set: a day with a complete pair, a day with a clock-in only, a day with no clocking. The month the overview and the report page open on at the Europe/Madrid month boundary — 00:30 on 1 July Madrid is 22:30Z on 30 June (gap row 19).
+**Boundary values this group owns.** The overview's read set: a day with a complete pair, a day with a clock-in only, a day with no clocking. The month the overview and the report page open on at the Europe/Madrid month boundary — 00:30 on 1 July Madrid is 22:30Z on 30 June (TC-057).
 
 ### TC-056 to TC-057 — UC-009 A8 and UC-010 A6: the HR report page month reference
 
