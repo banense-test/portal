@@ -292,7 +292,7 @@ Priority for the Project Manager's iteration planning: risk carried, structural 
 | 1 | UC-001 Clock In and Clock Out | High | Only place where behaviour depends on a client-side script inside Razor Pages without an SPA; client timestamp, idempotency key and the 5-minute retry decide the component boundary between page and service | AC-005, CON-001, CON-012, NFR-001, R006, R008 |
 | 2 | UC-007 Search Employee Directory | High | The one use case that reaches AD; decides the read-through shape, the empty-attribute behaviour and the absence of any local copy | CON-006, CON-007, R001, NFR-001 |
 | 3 | UC-009 Export Monthly Clocking CSV | High | A fixed external contract (column set, month window, empty-vs-zero) that will change with reporting needs | FR-009, CON-008, CON-009 |
-| 4 | UC-011 Correct or Insert Clockings | Medium | Writes the audit record with a previous value and a reason; the original is never overwritten | CON-002, NFR-003 |
+| 4 | UC-011 Correct or Insert Clockings | Medium | Writes the audit record with a previous value and a reason; the original is never overwritten | CON-002, NFR-003, R013 |
 | 5 | UC-010 View All Employees' Clockings | Medium | The HR oversight surface over every employee's clockings; read-only, but wide | FR-010, NFR-001 |
 | 6 | UC-006 Feature News Item | Medium | Carries the featured-at-most-one invariant that must hold wherever the write comes from | CON-003 |
 | 7 | UC-003 Publish News Item, UC-004 Edit Published News Item, UC-005 Unpublish News Item | Low | One news record family and one audit family; unpublish hides and never deletes | CON-004, NFR-003, CON-021 |
@@ -506,7 +506,7 @@ else HR level
   HROP -> DB : begin transaction
   activate DB
   DB -> DB : insert the correction as a NEW clocking row superseding the\neffective row of its kind — the original row is never updated\nand never deleted (CON-002)
-  HROP -> AUDIT : append(who, when, previous value, reason)
+  HROP -> AUDIT : append(subject = employee id + calendar date,\nwho, when, previous value, reason)
   activate AUDIT
   AUDIT -> DB : insert the audit row — same transaction (NFR-003)
   DB --> AUDIT : ok
@@ -525,8 +525,10 @@ note over DB
   without its audit record never commits.
 end note
 note over AUDIT
-  The only audit family that carries a previous value
-  and a free-text reason (SS-03).
+  The audit row names its subject — the employee and the calendar
+  date corrected (R013), otherwise the row cannot say whose day it
+  was. It is also the only audit family that carries a previous
+  value and a free-text reason (SS-03).
 end note
 @enduml
 ```
