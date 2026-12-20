@@ -818,32 +818,23 @@ The phase's convergence actions (Issue #15 rebase, the Integrator's Architecture
 ### Reviewer lens
 <!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I2, LCA milestone review — Disposition -->
+**Per-defect registrations, this milestone (all preceded their inspections in the ledger):**
 
-**Per-artifact verdicts (this lens, this milestone):**
+| Key | Artifact | Severity | Criterion | Owner act that closes it |
+|---|---|---|---|---|
+| Use-Case Model#F5 (occ 2) | Use-Case Model | Major | trace-gap | System Analyst — Formal Trace Registration of the amended audit classes against the 15 Realizes edges, its next turn |
+| Test Case#F1 | Test Case | Major | trace-gap | the same registration act — the artifact carrying the use-case ends of the suspect edges |
+| Design Model#F2 | Design Model | Major | trace-gap | the same registration act — the artifact carrying the class ends of the suspect edges |
+| Test Evaluation Summary#F7 | Test Evaluation Summary | Major | consumed-defect | Test Manager — restate Defects and Incidents from the tracker (nine open CRs; #4 closed) at its next turn |
+| Test Evaluation Summary#F8 | Test Evaluation Summary | Minor | contained-defect | Test Manager — restate Test Summary/Conclusions from the Test Case owner (55 cases; TC-033 Pass, TC-002/TC-037 Partial) at its next turn |
 
-| Artifact | Verdict | Basis |
-|---|---|---|
-| Development Case | Approved | 12/12 — deltas-only, classification and triggers honest, process rules carry the E-1 findings |
-| Vision | Approved | 11/11 — boundary, stakeholders, constraints, exclusions all carried as declared |
-| Use-Case Model | Approved with Changes | 27/28 Pass, 1 Fail — Use-Case Model#F5 (Major, trace-gap): the 15 suspect audit-class edges await the System Analyst's registration |
-| Supplementary Specification | Approved | 9/9 — all seven categories, every declared NFR sourced and verifiable |
-| Risk List | Approved | 10/10 — 14 risks scored, R013 retired on verified evidence, no self-grant |
-| Iteration Plan | Approved | 12/12 — the E-1 forecast defect resolved; process-staged work items; two currencies, two diagrams |
-| Software Architecture Document | Approved | 15/15 — the baseline complete and internally consistent across all seven views; the gate amendment recorded in place |
-| Test Evaluation Summary | Approved | 8/8 — mission verdict honest (MISSION NOT YET MET), repository facts live-verified |
-| Design Model | Approved | 18/20 Pass, 2 N/A — R013's avoid stage landed in the classes, full signatures, state machines agree |
-| Test Case | Approved | 12/13 Pass, 1 N/A — 55 cases honestly verdict-ed (1 Pass, 2 Partial, 49 Blocked, 3 not run), gaps enumerated and converted, not waived |
-| Change Request | Approved | 10/11, 1 N/A — ledger live-verified against the tracker; the one closed CR correctly verified |
+**One defect, three registrations, one owner act.** The 15 suspect audit-class Realizes edges (CLS-025 AuditRecord, INT-008 IAuditTrail, ACL-014 → UC-003/UC-004/UC-005/UC-008/UC-011) are ONE defect: the R013-avoid amendment (E-2 work item 6) changed the audit classes and the trace steward's review registration did not land. The three registrations (UCM#F5, TC#F1, DM#F2) are that defect's registration on the three artifacts whose declared rows it contradicts — the use-case ends hang in the Use-Case Model, the ends' surface in the Test Case, the class ends in the Design Model. ONE remedy clears all three: the System Analyst's Formal Trace Registration at its next turn, before the Gate B ask — the same way the Inception precedent (UCM#F2) and the E-1 precedent (UCM#F4) were cleared. The milestone holds until it lands: a suspect trace left open at phase close is a Major trace gap, and no disposition of this lens approves an artifact with an open Major — the three artifacts stand **Approved with Changes** until then.
 
-**Overall LCA disposition, technical lens: Approved with Changes — the milestone is reviewable but not yet deliverable.**
+**Round-1 moderation — both concerns upheld, answered.** The two concerns of the Review Coordinator on this lens's inspection of the Test Evaluation Summary stood on the artifact's own text: its "eight issues, none closed" read and its "46 cases, every one Blocked" state contradicted the Change Request registry and the Test Case owner respectively. Both concerns upheld (concernId 1 → F7, concernId 2 → F8); no dismissal, no withdrawal; the inspection re-recorded with the four failing points carrying the findings and the recording order corrected (each finding precedes the inspection that fails on it).
 
-- The artifact surface this lens inspects is sound: 11 of 11 artifacts carry this lens's inspection of the milestone; 148 of 149 points passed or did not apply; the E-1 defect load on these artifacts is fully dispositionsed (5 of 5 closed, verified in the corrected artifacts).
-- The one open Major — Use-Case Model#F5 — is narrow and precise: a trace-registration act, not a content defect. It holds the LCA gate until the System Analyst performs it (in scope before the phase-close rule: no suspect edge may remain).
-- The two unmet exit criteria (EC-30 executable architecture on the head, EC-31's wire/script/export execution halves) were carried into E-2 by the stakeholder's confirmed assessment and stand where their owners recorded them — the Risk List's R011/R014 rows and the Issue #15 blocker — not re-recorded by this lens. The store half of execution has begun passing (TC-033), which is the first executed result of the project.
-- The stakeholder's refused sanction at the E-1 close is answered by this iteration's artifact work; whether it is enough is the stakeholder's next answer, asked once after a satisfactory review — not this lens's ask.
+**Open findings carried forward (from earlier in this milestone, unchanged):** Use-Case Model#F5 was recorded at the first pass and re-recorded with the corrected order; the five prior findings this lens closed (Use-Case Model#F4, Iteration Plan#F2, Test Evaluation Summary#F5/F6, Design Model#F1) read Resolved in the ledger — unchanged by this turn.
 
-**Budget and convergence note.** No defect of this lens requires rework of any artifact beyond the registration act. The two remaining E-2 blockers (Issue #15's rebase, then the Architecture Build) are owned by the Implementer and the Integrator per the Change Request ledger.
+**Budget and convergence note.** No defect of this lens requires rework of artifact content beyond the registration act (System Analyst) and the two section restatements (Test Manager). The two remaining E-2 blockers (the Issue #15 rebase, then the Architecture Build) are owned by the Implementer and the Integrator per the Change Request ledger; the convergence remedy is another iteration of the phase — never a scope cut (CON-016). The Gate B ask is asked once, after satisfactory moderation, by the Management Reviewer.
 
 ### Business Reviewer lens
 <!-- review: Elaboration I2 -->
