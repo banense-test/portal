@@ -26,8 +26,8 @@ The labels in use in this repository:
 | `severity:minor` | The function works; a minor annoyance. | Tester, Configuration Manager, Change Control Manager | nobody |
 | `severity:trivial` | Cosmetic: no function is affected. | Tester, Change Control Manager | nobody |
 | `priority:critical` | Urgent (resolve immediately). Holds the release. | Change Control Manager | Change Control Manager, Reviewer, Tester |
-| `priority:high` | High. Holds the release. | Change Control Manager | Reviewer, Change Control Manager, Tester |
-| `priority:medium` | Normal. Does not hold the release. | Change Control Manager | Change Control Manager |
+| `priority:high` | High. Holds the release. | Change Control Manager | Change Control Manager, Reviewer, Tester |
+| `priority:medium` | Normal. Does not hold the release. | Change Control Manager | Change Control Manager, Reviewer, Tester |
 | `priority:low` | Low. Does not hold the release. | Change Control Manager | Change Control Manager |
 | `nature:defect` | Nature of the change: a defect. | Tester, Configuration Manager, Integrator, Change Control Manager, IARI | Reviewer, Test Manager, Tester, Implementer |
 | `nature:enhancement` | Nature of the change: an enhancement. | Integrator, Change Control Manager | nobody |
