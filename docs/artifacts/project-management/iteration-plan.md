@@ -54,7 +54,7 @@ Nine iterations across four phases, seven milestone markers, four stakeholder co
 
 **A human gate is a risk, not an estimate.** Each of the four gates above is bounded in the Risk List (R004): ceiling 14 days of queue time, after which the process suspends and nothing is auto-filled. Gate A took three asks; its measured queue time is the phase figure of 60 min recorded at the Inception close. No gate is given a forecast, and no calendar date is projected from any figure in this plan — the diagrams below are unanchored.
 
-**What the register looks like entering E-2.** R012 is re-scored to High (P4 × I5 = 16 → 20 at this re-read, see the Risk List) on a mechanism that was withheld twice at the LCO gate and withheld again at the LCA gate; it lies ahead at LCA, IOC and PR. Two risks carry a stage rather than a mitigation: R011's avoid stage is this iteration's Architecture Build and R013's avoid stage is this iteration's Designer stage. R014 — the first merge of the three architectural mechanism branches — was raised at the E-1 close and is this iteration's first Integration risk.
+**What the register looks like entering E-2.** R012 stands at High (P4 × I4 = 16) on a mechanism that was withheld twice at the LCO gate, granted only at the third ask, and withheld again at the LCA gate; it lies ahead at LCA, IOC and PR. Two risks carry a stage rather than a mitigation: R011's avoid stage is this iteration's Architecture Build and R013's avoid stage is this iteration's Designer stage. R014 — the first merge of the three architectural mechanism branches — was raised at the E-1 close and is this iteration's first Integration risk.
 
 ```plantuml
 @startgantt
