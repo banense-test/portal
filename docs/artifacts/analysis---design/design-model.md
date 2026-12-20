@@ -1762,6 +1762,631 @@ Derived values are not stored columns: the effective clocking row is the row no 
 
 `CalendarDate` is a stored column, not a query expression: resolved in Europe/Madrid at accept time (SS-04). `PressedAtUtc` is stored in UTC and rendered in Europe/Madrid (CON-008). The column-level physical design — table names, column types, index definitions, the ORM mapping — belongs to the Database Designer; this block fixes which design class owns which record family and the invariant the store holds for it.
 
+### Physical schema — the four tables of COMP-011 Portal Data Store
+
+Column-level physical design of the four record families on PostgreSQL 18 (CON-013). Table ids TBL-001..TBL-004 are stable. Naming convention: singular snake_case table names; `<table>_pk` for primary key constraints; `ux_<table>_<what>` for unique indexes, `ix_<table>_<what>` for plain indexes, `ck_<table>_<rule>` for check constraints, `fk_<table>_<target>` for foreign keys. No employee table exists (CON-006).
+
+```plantuml
+@startuml
+title Portal — physical schema: the four tables of COMP-011 Portal Data Store (PostgreSQL 18, CON-013)
+
+skinparam classAttributeIconSize 0
+
+package "COMP-011 Portal Data Store — four tables, no employee table (CON-006)" {
+
+  class "clocking_record\nTBL-001" as T_CLK <<table>> {
+    clocking_id : bigint <<PK>> <<identity>>
+    --
+    employee_account : text <<NOT NULL>>
+    calendar_date : date <<NOT NULL>>
+    kind : text <<NOT NULL>>
+    pressed_at_utc : timestamptz <<NOT NULL>>
+    idempotency_key : uuid <<NULL>>
+    is_correction : boolean <<NOT NULL>>
+    supersedes_clocking_id : bigint <<NULL>> <<FK>>
+  }
+
+  class "news_item\nTBL-002" as T_NEWS <<table>> {
+    news_item_id : bigint <<PK>> <<identity>>
+    --
+    title : text <<NOT NULL>>
+    body : text <<NOT NULL>>
+    news_category : text <<NOT NULL>>
+    published_at_utc : timestamptz <<NOT NULL>>
+    is_published : boolean <<NOT NULL>>
+    is_featured : boolean <<NOT NULL>>
+  }
+
+  class "worker_category_link\nTBL-003" as T_CAT <<table>> {
+    ad_user_id : text <<PK>>
+    --
+    category : text <<NOT NULL>>
+  }
+
+  class "audit_record\nTBL-004" as T_AUD <<table>> {
+    audit_record_id : bigint <<PK>> <<identity>>
+    --
+    event : text <<NOT NULL>>
+    actor_account : text <<NOT NULL>>
+    occurred_at_utc : timestamptz <<NOT NULL>>
+    previous_value : text <<NULL>>
+    reason : text <<NULL>>
+    subject_news_item_id : bigint <<NULL>> <<FK>>
+    subject_ad_user_id : text <<NULL>>
+    subject_calendar_date : date <<NULL>>
+  }
+}
+
+T_CLK "0..1" --> "0..1" T_CLK : supersedes_clocking_id
+T_AUD "0..*" --> "0..1" T_NEWS : subject_news_item_id
+T_AUD ..> T_CAT : subject_ad_user_id — AD user id, not a foreign key
+T_AUD ..> T_CLK : subject_ad_user_id + subject_calendar_date — day key, not a foreign key
+
+note right of T_CLK
+  PK clocking_record_pk (clocking_id)
+  FK fk_clocking_supersedes -> clocking_record(clocking_id)
+     ON DELETE RESTRICT ON UPDATE RESTRICT
+  ck_clocking_kind: kind IN ('ClockIn','ClockOut')
+  ck_clocking_key_matches_origin:
+    (is_correction AND idempotency_key IS NULL)
+    OR (NOT is_correction AND idempotency_key IS NOT NULL)
+  ck_clocking_no_self_supersede
+  ux_clocking_idempotency_key UNIQUE (idempotency_key) WHERE NOT NULL — AC-005
+  ux_clocking_supersedes      UNIQUE (supersedes_clocking_id) WHERE NOT NULL — SS-12
+  ux_clocking_root            UNIQUE (employee_account, calendar_date, kind)
+                              WHERE supersedes_clocking_id IS NULL — CON-001
+  trg_clocking_record_guard BEFORE INSERT: calendar_date is the Europe/Madrid
+  date of pressed_at_utc; a correction keeps employee, date and kind of the row it
+  supersedes; an ordinary ClockOut needs a ClockIn on the same calendar date.
+  No UPDATE, no DELETE: the application role holds SELECT, INSERT only (CON-002).
+end note
+
+note right of T_NEWS
+  PK news_item_pk (news_item_id)
+  ck_news_item_title_not_blank, ck_news_item_body_not_blank
+  ck_news_item_category: news_category IN ('General','HR','IT','Events') — CON-021
+  ck_news_item_unpublished_not_featured: is_published OR NOT is_featured — CON-003
+  ux_news_item_featured UNIQUE (is_featured) WHERE is_featured — CON-003, SS-06
+  ix_news_item_published (published_at_utc DESC, news_item_id DESC) WHERE is_published
+  ix_news_item_published_category (news_category, published_at_utc DESC, news_item_id DESC)
+     WHERE is_published
+  No DELETE privilege: unpublish flips is_published and the row stays (CON-004).
+end note
+
+note bottom of T_CAT
+  CON-007: exactly two columns — ad_user_id is the primary key and there is no
+  surrogate id. ClearAsync removes the row; a worker with no category has no row.
+  ck_worker_category_link_category: category IN
+  ('Full-time','Part-time','Contractor','Intern') — CON-005.
+  No index beyond the primary key: every read is a PK lookup over = ANY($1).
+end note
+
+note right of T_AUD
+  PK audit_record_pk (audit_record_id)
+  FK fk_audit_news_item -> news_item(news_item_id)
+     ON DELETE RESTRICT ON UPDATE RESTRICT
+  ck_audit_event: event IN ('NewsPublished','NewsEdited','NewsUnpublished',
+                            'CategoryChanged','ClockingCorrected') — SS-03
+  ck_audit_subject: exactly the subject columns of its event are NOT NULL
+  ck_audit_clocking_carries_value_and_reason: previous_value and reason are
+  NOT NULL for ClockingCorrected and NULL for the other four events — NFR-003
+  Append only: the application role holds SELECT, INSERT only (NFR-003, SS-03).
+  The three subject columns realise the attribution NFR-003 requires;
+  CLS-025 must carry the matching attributes.
+end note
+@enduml
+```
+
+| Design Model type | Column type | Rule |
+|---|---|---|
+| `string` | `text` | no varchar length cap; length is a domain rule |
+| `DateOnly` | `date` | `calendar_date` is the stored Europe/Madrid day (SS-04) — never a query expression |
+| `DateTimeOffset` | `timestamptz` | written in UTC, read back as UTC (CON-008) |
+| `enum` (ClockingKind, NewsCategory, WorkerCategory, AuditedEvent) | `text` + CHECK | no PostgreSQL enum type and no lookup table — the CHECK is the closed list (CON-005, CON-021) |
+| `bool` | `boolean NOT NULL` | never nullable; absence of a category is a missing link row, not a null flag |
+| surrogate identity | `bigint GENERATED ALWAYS AS IDENTITY` | TBL-001, TBL-002, TBL-004 |
+| natural key | `text` | TBL-003 `ad_user_id` — the AD user id is the key (CON-007) |
+
+### Index strategy
+
+Every index exists for one named access path; nothing is indexed on speculation.
+
+```plantuml
+@startuml
+title Portal — index strategy: every index and the store access path it serves
+
+skinparam classAttributeIconSize 0
+
+package "TBL-001 clocking_record" as P1 {
+  class "clocking_record_pk\nPRIMARY KEY (clocking_id)" as K1 <<index>>
+  class "ux_clocking_idempotency_key\nUNIQUE (idempotency_key)\nWHERE idempotency_key IS NOT NULL" as K2 <<index>>
+  class "ux_clocking_supersedes\nUNIQUE (supersedes_clocking_id)\nWHERE supersedes_clocking_id IS NOT NULL" as K3 <<index>>
+  class "ux_clocking_root\nUNIQUE (employee_account, calendar_date, kind)\nWHERE supersedes_clocking_id IS NULL" as K4 <<index>>
+  class "ix_clocking_employee_date\n(employee_account, calendar_date)\nINCLUDE (kind, pressed_at_utc, is_correction, supersedes_clocking_id)" as K5 <<index>>
+  class "ix_clocking_calendar_date\n(calendar_date)\nINCLUDE (employee_account, kind, pressed_at_utc, is_correction, supersedes_clocking_id)" as K6 <<index>>
+}
+
+package "TBL-002 news_item" as P2 {
+  class "news_item_pk\nPRIMARY KEY (news_item_id)" as N1 <<index>>
+  class "ux_news_item_featured\nUNIQUE (is_featured)\nWHERE is_featured" as N2 <<index>>
+  class "ix_news_item_published\n(published_at_utc DESC, news_item_id DESC)\nWHERE is_published" as N3 <<index>>
+  class "ix_news_item_published_category\n(news_category, published_at_utc DESC, news_item_id DESC)\nWHERE is_published" as N4 <<index>>
+}
+
+package "TBL-003 worker_category_link" as P3 {
+  class "worker_category_link_pk\nPRIMARY KEY (ad_user_id)" as W1 <<index>>
+}
+
+package "TBL-004 audit_record" as P4 {
+  class "audit_record_pk\nPRIMARY KEY (audit_record_id)" as A1 <<index>>
+}
+
+package "Repository operations — CLS-027 PortalStore" as OPS {
+  interface "FindByIdempotencyKeyAsync" as O1
+  interface "FindEffectiveAsync / InsertAsync" as O2
+  interface "FindByAccountMonthAsync" as O3
+  interface "FindByMadridMonthAsync" as O4
+  interface "ListPublishedAsync / FindFeaturedAsync" as O5
+  interface "ICategoryRepository.ReadAsync / UpsertAsync" as O6
+  interface "INewsRepository.FindByIdAsync / UpsertAsync" as O7
+}
+
+O1 --> K2 : AC-005 unique key — one row per press
+O2 --> K4 : CON-001 the effective row of a day and kind
+O2 --> K3 : SS-12 a row is superseded at most once
+O3 --> K5 : UC-001 own current-month history
+O4 --> K6 : UC-009 export, UC-010 month overview
+O5 --> N3 : UC-002 newest-first list
+O5 --> N4 : UC-002 category filter
+O5 --> N2 : CON-003 the featured item
+O6 --> W1 : UC-007 join, UC-008 assign or clear
+O7 --> N1 : UC-004, UC-005, UC-006 by item id
+
+note right of K2
+  Written on every ordinary press. The store answers a
+  repeated key with the row it produced — AC-005, R008.
+end note
+note right of K5
+  Covering: the history read and TodayStatus need no
+  second lookup into the table.
+end note
+note right of K6
+  calendar_date is the stored Europe/Madrid date, so the
+  month window is a plain range on a date column — no
+  function on a timestamp, no expression index (SS-04).
+end note
+note bottom of A1
+  No secondary index on audit_record: no query on it is declared
+  (NFR-003 — compliance reads it directly from the database, no
+  in-portal screen). The FK column subject_news_item_id needs no
+  index either: DELETE on news_item is not a privilege the
+  application holds (CON-004).
+end note
+note bottom of W1
+  No index beyond the primary key: at most 200 rows are read by
+  ad_user_id = ANY($1) and written by ON CONFLICT (ad_user_id).
+end note
+@enduml
+```
+
+| Repository call (CLS-027) | Index used | Requirement served |
+|---|---|---|
+| `FindByIdempotencyKeyAsync` — press de-duplication | `ux_clocking_idempotency_key` | AC-005, R008 |
+| `FindEffectiveAsync(account, date, kind)` | `ux_clocking_root` | CON-001 |
+| `InsertAsync` of a correction (supersession) | `ux_clocking_supersedes` | SS-12 |
+| `FindByAccountMonthAsync` | `ix_clocking_employee_date` (covering) | UC-001 history, NFR-001 |
+| `FindByMadridMonthAsync` | `ix_clocking_calendar_date` (covering) | UC-009, UC-010 |
+| `ListPublishedAsync()` | `ix_news_item_published` | UC-002, NFR-001 |
+| `ListPublishedAsync(category)` | `ix_news_item_published_category` | UC-002 filter |
+| `FindFeaturedAsync()` | `ux_news_item_featured` | CON-003 |
+| `FindByIdAsync`, `UpsertAsync` | `news_item_pk` | UC-004, UC-005, UC-006 |
+| `ICategoryRepository.ReadAsync`, `UpsertAsync` | `worker_category_link_pk` | UC-007 join, UC-008, UC-009 |
+| `IAuditRepository.InsertAsync` | none | append only; no read query is declared (NFR-003) |
+
+### Triggers and privileges
+
+Two triggers hold invariants the application code alone cannot be trusted for: they fire on every write path, not only on the one the Designer's service happens to use.
+
+| Trigger | On | What it enforces | Source |
+|---|---|---|---|
+| `trg_clocking_record_guard` | BEFORE INSERT on `clocking_record` | `calendar_date` equals the Europe/Madrid date of `pressed_at_utc`; a superseding row keeps the employee, date and kind of the row it supersedes; an ordinary ClockOut requires a ClockIn on the same calendar date | CON-001, SS-04, SS-12 |
+| `trg_news_item_featured_clear` | BEFORE INSERT OR UPDATE on `news_item` | an unpublished item cannot be featured; on an item becoming featured, any other featured row is cleared in the same transaction | CON-003, SS-06 |
+
+| Role | Privilege | Why |
+|---|---|---|
+| `portal_app` on `clocking_record` | SELECT, INSERT only | CON-002 — the original row is never updated and never deleted |
+| `portal_app` on `audit_record` | SELECT, INSERT only | NFR-003, SS-03 — append only; no update, no delete |
+| `portal_app` on `news_item` | SELECT, INSERT, UPDATE; no DELETE | CON-004 — unpublish flips `is_published`; deletion is not a privilege the portal has |
+| `portal_app` on `worker_category_link` | SELECT, INSERT, UPDATE, DELETE | CON-005 — `ClearAsync` removes the link; the worker still appears, category blank |
+
+`ux_news_item_featured` is the last-line constraint behind `trg_news_item_featured_clear`: two concurrent writes that both set the flag resolve to one featured row, and the loser fails with a constraint error the handler translates into a transaction retry.
+
+### O/R mapping — identity strategy, column mapping and loading policy
+
+```plantuml
+@startuml
+title Portal — O/R mapping: each persisted design class to its table, identity strategy and loading policy
+
+skinparam classAttributeIconSize 0
+
+package "Design Model — persisted design classes (COMP-011)" as DM {
+  class "CLS-013 ClockingRecord" as C13 <<entity>>
+  class "CLS-018 NewsItem" as C18 <<entity>>
+  class "CLS-022 WorkerCategoryLink" as C22 <<entity>>
+  class "CLS-025 AuditRecord" as C25 <<entity>>
+  class "CLS-027 PortalStore" as C27 <<repository>>
+  class "CLS-016 ExportRow" as C16 <<value>>
+  class "CLS-020 DirectoryEntry" as C20 <<value>>
+}
+
+package "PostgreSQL 18 — physical tables (CON-013)" as PG {
+  class "TBL-001 clocking_record" as T1 <<table>> {
+    clocking_id : bigint identity <<PK>>
+  }
+  class "TBL-002 news_item" as T2 <<table>> {
+    news_item_id : bigint identity <<PK>>
+  }
+  class "TBL-003 worker_category_link" as T3 <<table>> {
+    ad_user_id : text <<PK — natural key>>
+  }
+  class "TBL-004 audit_record" as T4 <<table>> {
+    audit_record_id : bigint identity <<PK>>
+  }
+}
+
+C13 --> T1 : 1:1 · identity: clocking_id\nGENERATED ALWAYS AS IDENTITY
+C18 --> T2 : 1:1 · identity: news_item_id\nGENERATED ALWAYS AS IDENTITY
+C22 --> T3 : 1:1 · identity: ad_user_id\nnatural key, no surrogate — CON-007
+C25 --> T4 : 1:1 · identity: audit_record_id\nGENERATED ALWAYS AS IDENTITY
+
+C27 --> T1 : IClockingRepository
+C27 --> T2 : INewsRepository
+C27 --> T3 : ICategoryRepository
+C27 --> T4 : IAuditRepository
+
+C16 ..> C13 : DERIVED, never stored
+C16 ..> C22 : DERIVED, never stored
+C20 ..> T3 : AD fields read through —\nonly category joined by id
+
+note right of T1
+  Property to column (snake_case, no prefix):
+    Id -> clocking_id · EmployeeAccount -> employee_account
+    CalendarDate -> calendar_date · Kind -> kind (text)
+    PressedAtUtc -> pressed_at_utc (timestamptz, UTC)
+    IdempotencyKey -> idempotency_key (uuid, null on a correction)
+    IsCorrection -> is_correction · SupersedesClockingId -> supersedes_clocking_id
+  Enums stored as text, mapped explicitly in code (no Npgsql enum type):
+    ClockingKind.ClockIn/'ClockIn' · ClockingKind.ClockOut/'ClockOut'
+  Timestamps: DateTimeOffset converted to UTC on write, offset 0 on read.
+  CalendarDate: DateOnly, no time-zone conversion at the mapping layer.
+end note
+
+note right of T2
+  Id -> news_item_id · Title -> title · Body -> body
+  Category -> news_category (NewsCategory.* as text)
+  PublishedAtUtc -> published_at_utc (timestamptz, UTC)
+  IsPublished -> is_published · IsFeatured -> is_featured
+end note
+
+note bottom of T3
+  AdUserId is the key — there is no id column (CON-007: exactly two columns).
+  AssignAsync is INSERT ... ON CONFLICT (ad_user_id) DO UPDATE SET category = ...;
+  ClearAsync is a DELETE of the row.
+end note
+
+note bottom of T4
+  Id -> audit_record_id · Event -> event (AuditedEvent.* as text)
+  ActorAccount -> actor_account · OccurredAtUtc -> occurred_at_utc
+  PreviousValue -> previous_value · Reason -> reason
+  The three subject columns carry the attribution NFR-003 requires.
+end note
+
+note bottom of C27
+  Loading policy for all four families: explicit SQL through Npgsql
+  (no EF Core change tracker, no lazy proxies, no second-level cache).
+  Every read is per request and returns the rows it needs — no
+  collection is lazily loaded later. This keeps CON-006 airtight
+  (nothing about an employee is held between requests) and keeps
+  the clocking press to one round trip (NFR-001).
+end note
+
+note bottom of C16
+  Value objects are not mapped: CLS-016 is built per export row from
+  TBL-001 and TBL-003 plus the LDAP read; CLS-020 is read through
+  from Active Directory. No table backs either one.
+end note
+@enduml
+```
+
+| Design class | Table | Identity | Loading policy | Concurrency token |
+|---|---|---|---|---|
+| CLS-013 ClockingRecord | TBL-001 | `GENERATED ALWAYS AS IDENTITY`, returned on insert; `IdempotencyKey` is the caller-supplied alternate identity | append only: read by id, by key, by account-month, by calendar-date range — never lazily loaded | none — append-only rows are never updated, so lost updates cannot occur |
+| CLS-018 NewsItem | TBL-002 | `GENERATED ALWAYS AS IDENTITY` | read by id, published list, featured; whole row per item; no child collection | none — the at-most-one-featured rule is a store invariant, not an optimistic lock |
+| CLS-022 WorkerCategoryLink | TBL-003 | natural key `ad_user_id` | read as a dictionary over a set of ids; whole row | none — `ON CONFLICT (ad_user_id) DO UPDATE` is the assignment |
+| CLS-025 AuditRecord | TBL-004 | `GENERATED ALWAYS AS IDENTITY` | append only; no read path exists in the portal (NFR-003) | none — append only |
+| CLS-016 ExportRow | — | not mapped | built per export row, discarded | — |
+| CLS-020 DirectoryEntry | — | not mapped | read-through value from AD joined with TBL-003 | — |
+
+All four families are accessed through plain Npgsql 10.0.0 statements over one connection pool per process (the ADR-001 single ASP.NET Core application). There is no ORM change tracker across requests and no second-level cache: a cache of employee or directory data would be the local copy CON-006 forbids.
+
+### Baseline migration
+
+```plantuml
+@startuml
+title Portal — baseline migration: one forward script, four tables, least-privilege roles (CON-013, CON-018)
+
+skinparam componentStyle rectangle
+
+package "Baseline migration — 0001_baseline" as MIG {
+  rectangle "0001_baseline.sql\nBEGIN; ... COMMIT;" as S1
+  rectangle "0001_baseline_down.sql\nDROP TABLE in reverse FK order" as S2
+}
+
+package "What it creates" as OBJ {
+  rectangle "role portal_app — SELECT, INSERT on audit_record\nSELECT, INSERT, UPDATE on news_item\nSELECT, INSERT on clocking_record\nSELECT, INSERT, UPDATE, DELETE on worker_category_link" as R1
+  rectangle "tables — TBL-001 clocking_record\nTBL-002 news_item\nTBL-003 worker_category_link\nTBL-004 audit_record" as R2
+  rectangle "constraints — PKs, FKs, CHECKs,\nthree unique indexes, two query indexes" as R3
+  rectangle "functions and triggers\ntrg_clocking_record_guard\ntrg_news_item_featured_clear" as R4
+  rectangle "schema_migration\n(version text PK, applied_at_utc)" as R5
+}
+
+S1 --> R1
+S1 --> R2
+S1 --> R3
+S1 --> R4
+S1 --> R5
+S2 ..> S1 : inverse, same table list reversed
+
+note bottom of MIG
+  CON-018: there is no prior data and nothing to import —
+  the baseline is the FIRST and only migration before go-live.
+  Every later schema change is a numbered forward script
+  (0002_…, 0003_…) plus its inverse; schema_migration holds the
+  applied version so a re-run is a no-op.
+end note
+note bottom of R1
+  Privileges are the design, not an afterthought: CON-002 forbids
+  overwriting or deleting a clocking row and NFR-003 forbids editing
+  an audit row — so the application role simply does not hold
+  UPDATE or DELETE on those two tables.
+end note
+@enduml
+```
+
+Version sequence: `0001_baseline` is the only migration before go-live — CON-018 records that there is no data migration and the store starts empty. Every later change is a numbered forward script plus its inverse (`0002_<name>.sql` / `0002_<name>_down.sql`); an existing table is altered only by adding a nullable column or a column with a default, never by rewriting a record family in place.
+
+Idempotency: the migration runner opens the transaction, checks `schema_migration` for the version, applies the script and inserts the version row — all in one transaction. Re-applying an applied version is a no-op.
+
+```sql
+-- 0001_baseline.sql — Portal baseline schema. PostgreSQL 18 (CON-013). Run once, inside one transaction.
+BEGIN;
+
+CREATE TABLE worker_category_link (
+    ad_user_id  text NOT NULL,
+    category    text NOT NULL,
+    CONSTRAINT worker_category_link_pk PRIMARY KEY (ad_user_id),
+    CONSTRAINT ck_worker_category_link_category
+        CHECK (category IN ('Full-time', 'Part-time', 'Contractor', 'Intern'))
+);
+
+CREATE TABLE news_item (
+    news_item_id     bigint      GENERATED ALWAYS AS IDENTITY,
+    title            text        NOT NULL,
+    body             text        NOT NULL,
+    news_category    text        NOT NULL,
+    published_at_utc timestamptz NOT NULL,
+    is_published     boolean     NOT NULL DEFAULT false,
+    is_featured      boolean     NOT NULL DEFAULT false,
+    CONSTRAINT news_item_pk PRIMARY KEY (news_item_id),
+    CONSTRAINT ck_news_item_title_not_blank CHECK (btrim(title) <> ''),
+    CONSTRAINT ck_news_item_body_not_blank  CHECK (btrim(body) <> ''),
+    CONSTRAINT ck_news_item_category
+        CHECK (news_category IN ('General', 'HR', 'IT', 'Events')),
+    CONSTRAINT ck_news_item_unpublished_not_featured
+        CHECK (is_published OR NOT is_featured)
+);
+
+CREATE UNIQUE INDEX ux_news_item_featured
+    ON news_item (is_featured) WHERE is_featured;
+CREATE INDEX ix_news_item_published
+    ON news_item (published_at_utc DESC, news_item_id DESC) WHERE is_published;
+CREATE INDEX ix_news_item_published_category
+    ON news_item (news_category, published_at_utc DESC, news_item_id DESC) WHERE is_published;
+
+CREATE TABLE clocking_record (
+    clocking_id            bigint      GENERATED ALWAYS AS IDENTITY,
+    employee_account       text        NOT NULL,
+    calendar_date          date        NOT NULL,
+    kind                   text        NOT NULL,
+    pressed_at_utc         timestamptz NOT NULL,
+    idempotency_key        uuid        NULL,
+    is_correction          boolean     NOT NULL DEFAULT false,
+    supersedes_clocking_id bigint      NULL,
+    CONSTRAINT clocking_record_pk PRIMARY KEY (clocking_id),
+    CONSTRAINT fk_clocking_supersedes FOREIGN KEY (supersedes_clocking_id)
+        REFERENCES clocking_record (clocking_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT ck_clocking_kind CHECK (kind IN ('ClockIn', 'ClockOut')),
+    CONSTRAINT ck_clocking_key_matches_origin
+        CHECK ((is_correction AND idempotency_key IS NULL)
+            OR (NOT is_correction AND idempotency_key IS NOT NULL)),
+    CONSTRAINT ck_clocking_no_self_supersede
+        CHECK (supersedes_clocking_id IS DISTINCT FROM clocking_id)
+);
+
+CREATE UNIQUE INDEX ux_clocking_idempotency_key
+    ON clocking_record (idempotency_key) WHERE idempotency_key IS NOT NULL;
+CREATE UNIQUE INDEX ux_clocking_supersedes
+    ON clocking_record (supersedes_clocking_id) WHERE supersedes_clocking_id IS NOT NULL;
+CREATE UNIQUE INDEX ux_clocking_root
+    ON clocking_record (employee_account, calendar_date, kind)
+    WHERE supersedes_clocking_id IS NULL;
+CREATE INDEX ix_clocking_employee_date
+    ON clocking_record (employee_account, calendar_date)
+    INCLUDE (kind, pressed_at_utc, is_correction, supersedes_clocking_id);
+CREATE INDEX ix_clocking_calendar_date
+    ON clocking_record (calendar_date)
+    INCLUDE (employee_account, kind, pressed_at_utc, is_correction, supersedes_clocking_id);
+
+CREATE TABLE audit_record (
+    audit_record_id       bigint      GENERATED ALWAYS AS IDENTITY,
+    event                 text        NOT NULL,
+    actor_account         text        NOT NULL,
+    occurred_at_utc       timestamptz NOT NULL,
+    previous_value        text        NULL,
+    reason                text        NULL,
+    subject_news_item_id  bigint      NULL,
+    subject_ad_user_id    text        NULL,
+    subject_calendar_date date        NULL,
+    CONSTRAINT audit_record_pk PRIMARY KEY (audit_record_id),
+    CONSTRAINT fk_audit_news_item FOREIGN KEY (subject_news_item_id)
+        REFERENCES news_item (news_item_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT ck_audit_event CHECK (event IN
+        ('NewsPublished', 'NewsEdited', 'NewsUnpublished', 'CategoryChanged', 'ClockingCorrected')),
+    CONSTRAINT ck_audit_subject CHECK (
+           (event IN ('NewsPublished', 'NewsEdited', 'NewsUnpublished')
+              AND subject_news_item_id IS NOT NULL
+              AND subject_ad_user_id IS NULL AND subject_calendar_date IS NULL)
+        OR (event = 'CategoryChanged'
+              AND subject_ad_user_id IS NOT NULL
+              AND subject_news_item_id IS NULL AND subject_calendar_date IS NULL)
+        OR (event = 'ClockingCorrected'
+              AND subject_ad_user_id IS NOT NULL AND subject_calendar_date IS NOT NULL
+              AND subject_news_item_id IS NULL)),
+    CONSTRAINT ck_audit_clocking_carries_value_and_reason CHECK (
+        (event = 'ClockingCorrected' AND previous_value IS NOT NULL AND reason IS NOT NULL)
+     OR (event <> 'ClockingCorrected' AND previous_value IS NULL AND reason IS NULL))
+);
+
+CREATE TABLE schema_migration (
+    version        text PRIMARY KEY,
+    applied_at_utc timestamptz NOT NULL DEFAULT now()
+);
+
+-- The day rule and the supersession rule hold for every write path (CON-001, SS-04, SS-12).
+CREATE FUNCTION clocking_record_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    target clocking_record;
+BEGIN
+    IF NEW.calendar_date <> (NEW.pressed_at_utc AT TIME ZONE 'Europe/Madrid')::date THEN
+        RAISE EXCEPTION 'calendar_date % is not the Europe/Madrid date of %',
+            NEW.calendar_date, NEW.pressed_at_utc USING ERRCODE = '23514';
+    END IF;
+
+    IF NEW.supersedes_clocking_id IS NOT NULL THEN
+        SELECT * INTO target FROM clocking_record WHERE clocking_id = NEW.supersedes_clocking_id;
+        IF target.clocking_id IS NULL THEN
+            RAISE EXCEPTION 'superseded clocking % does not exist', NEW.supersedes_clocking_id
+                USING ERRCODE = '23503';
+        END IF;
+        IF target.employee_account <> NEW.employee_account
+           OR target.calendar_date <> NEW.calendar_date
+           OR target.kind <> NEW.kind THEN
+            RAISE EXCEPTION 'a correction must supersede a row of the same employee, date and kind'
+                USING ERRCODE = '23514';
+        END IF;
+    END IF;
+
+    IF NOT NEW.is_correction AND NEW.kind = 'ClockOut' THEN
+        IF NOT EXISTS (SELECT 1 FROM clocking_record c
+                        WHERE c.employee_account = NEW.employee_account
+                          AND c.calendar_date    = NEW.calendar_date
+                          AND c.kind             = 'ClockIn') THEN
+            RAISE EXCEPTION 'a ClockOut requires a ClockIn on the same calendar date (CON-001)'
+                USING ERRCODE = '23514';
+        END IF;
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_clocking_record_guard
+    BEFORE INSERT ON clocking_record
+    FOR EACH ROW EXECUTE FUNCTION clocking_record_guard();
+
+-- The at-most-one-featured rule holds for every write path (CON-003, SS-06).
+CREATE FUNCTION news_item_featured_clear() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF NEW.is_featured AND NOT NEW.is_published THEN
+        RAISE EXCEPTION 'an unpublished news item cannot be featured (CON-003)' USING ERRCODE = '23514';
+    END IF;
+
+    IF NEW.is_featured AND (TG_OP = 'INSERT' OR NOT OLD.is_featured) THEN
+        UPDATE news_item SET is_featured = false
+         WHERE is_featured AND news_item_id <> NEW.news_item_id;
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_news_item_featured_clear
+    BEFORE INSERT OR UPDATE ON news_item
+    FOR EACH ROW EXECUTE FUNCTION news_item_featured_clear();
+
+INSERT INTO schema_migration (version) VALUES ('0001_baseline');
+
+-- Least privilege: the application role cannot do what the constraints forbid (CON-002, CON-004, NFR-003).
+-- CREATE ROLE portal_app LOGIN PASSWORD '<from configuration — CON-017>';
+GRANT SELECT, INSERT                 ON clocking_record       TO portal_app;
+GRANT SELECT, INSERT, UPDATE         ON news_item            TO portal_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON worker_category_link TO portal_app;
+GRANT SELECT, INSERT                 ON audit_record         TO portal_app;
+
+COMMIT;
+```
+
+```sql
+-- 0001_baseline_down.sql — rollback of the baseline. Drops in reverse dependency order.
+BEGIN;
+DROP TRIGGER IF EXISTS trg_news_item_featured_clear ON news_item;
+DROP FUNCTION IF EXISTS news_item_featured_clear();
+DROP TRIGGER IF EXISTS trg_clocking_record_guard ON clocking_record;
+DROP FUNCTION IF EXISTS clocking_record_guard();
+DROP TABLE IF EXISTS audit_record;
+DROP TABLE IF EXISTS clocking_record;
+DROP TABLE IF EXISTS news_item;
+DROP TABLE IF EXISTS worker_category_link;
+DROP TABLE IF EXISTS schema_migration;
+COMMIT;
+```
+
+The rollback is a whole-store teardown only: it is the inverse of a baseline applied to an empty store before go-live (CON-018). Once clockings exist, a schema change is a new numbered forward migration — data is never dropped to undo a design mistake.
+
+### Performance baseline — the store access paths
+
+Row-count basis: 200 employees (STK-004) × 2 clockings × ~250 working days ≈ 100,000 `clocking_record` rows per year; `news_item` in the tens per year; `worker_category_link` at most 200 rows; `audit_record` a few tens per year.
+
+| Access path | Rows the plan touches | Expected plan | Requirement |
+|---|---|---|---|
+| Clocking press — `FindByIdempotencyKeyAsync` then `InsertAsync` | 1 | index probe on `ux_clocking_idempotency_key`, then one INSERT | NFR-001 clocking under 1 s — one probe and one insert in the store |
+| `TodayStatusAsync` — `FindEffectiveAsync` per kind | ≤ 2 | unique index probe on `ux_clocking_root` | NFR-001 page load under 3 s |
+| `CurrentMonthHistoryAsync` | ~40 rows | Index Scan on `ix_clocking_employee_date`, no heap fetch — the INCLUDE columns cover the projection | NFR-001 |
+| `MonthOverviewAsync` / `FindByMadridMonthAsync` | ~8,800 rows a month (200 × 22 × 2) | Index Scan on `ix_clocking_calendar_date` over the month's `calendar_date` range | UC-010, UC-009 |
+| `ListPublishedAsync()` | tens of rows | Index Scan on `ix_news_item_published`, already in output order — no sort node | NFR-001 |
+| `ListPublishedAsync(category)` | tens of rows | Index Scan on `ix_news_item_published_category` | UC-002 filter |
+| `FindFeaturedAsync()` | 0..1 | unique index probe on `ux_news_item_featured` | CON-003 |
+| `ICategoryRepository.ReadAsync` | ≤ 200 | index scan on `worker_category_link_pk` with `= ANY($1)` | NFR-001, AC-003 |
+
+No partitioning, no non-default table space and no storage-parameter tuning is designed: at ~100,000 rows a year the largest family stays one table well inside one index level, and CON-002 forbids the DELETE that partitioning would be sized for. Default `fillfactor` and default autovacuum stand.
+
+### Data model traceability — TBL-NNN
+
+| Table | Persists | Link type |
+|---|---|---|
+| TBL-001 clocking_record | CLS-013 ClockingRecord | Specifies |
+| TBL-002 news_item | CLS-018 NewsItem | Specifies |
+| TBL-003 worker_category_link | CLS-022 WorkerCategoryLink | Specifies |
+| TBL-004 audit_record | CLS-025 AuditRecord | Specifies |
+
+### Feed-back to the Designer — AuditRecord attribution columns
+
+NFR-003 requires traceability of who published, edited and unpublished each news item and who changed a worker's category — the audit row must name its subject. `CLS-025 AuditRecord` currently carries `Event, ActorAccount, OccurredAtUtc, PreviousValue, Reason` and no subject, so an audit row cannot tell which news item was published, which worker's category changed, or which employee's day was corrected.
+
+The physical design adds three nullable subject columns to TBL-004, constrained by `ck_audit_subject`: `subject_news_item_id` (the three news events), `subject_ad_user_id` (CategoryChanged, ClockingCorrected), `subject_calendar_date` (ClockingCorrected only). `CLS-025 AuditRecord` and the `AuditEntry` command need the matching attributes — `SubjectNewsItemId : long?`, `SubjectAdUserId : string?`, `SubjectCalendarDate : DateOnly?` — and `INT-008 AppendAsync` must require them per event. The Designer owns those classes; this block does not redefine them.
+
+The Design Model's section skeleton names a `## Persistent Data Classes` section, which does not exist in the document yet — the persisted entity classes are stated above under Design Packages and Classes, and this block is the column-level physical design the Designer deferred to the Database Designer there. The Designer should open that section and move the persistence blocks into it.
+
 ## Interface Contracts
 
 Eleven interfaces, one per component boundary the Software Architecture Document defines. INT-001..INT-010 are the class-diagram interfaces above; INT-011 is the publication boundary of COMP-012.
