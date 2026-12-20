@@ -635,7 +635,11 @@ else HR level
     REC --> CORR : the new row — the original row is never updated\nand never deleted (CON-002, SS-12)
     deactivate REC
 
-    CORR -> AUDIT : append(ClockingCorrected, actor, occurredAt,\npreviousValue = effective.time, reason)
+    CORR -> AUDIT : append(ClockingCorrected, actor, occurredAt,\npreviousValue = effective.time, reason,\nsubjectAdUserId = account, subjectCalendarDate = calendarDate)
+    note right of AUDIT
+      NFR-003: the row names the day it corrects — the worker and the
+      calendar date — and with them the previous value and the reason.
+    end note
     activate AUDIT
     AUDIT -> AUD : insert the audit row in the same transaction
     activate AUD
@@ -702,10 +706,10 @@ else HR level
     end
     NEWS -> ITEM : insert(title, body, newsCategory, publishedAt,\nisPublished = true, isFeatured = featureFlag)
     activate ITEM
-    ITEM --> NEWS : the published item
+    ITEM --> NEWS : the published item, with its id
     deactivate ITEM
 
-    NEWS -> AUDIT : append(NewsPublished, actor, occurredAt)
+    NEWS -> AUDIT : append(NewsPublished, actor, occurredAt,\nsubjectNewsItemId = item.id)
     activate AUDIT
     AUDIT -> AUD : insert in the same transaction (NFR-003)
     activate AUD
@@ -717,7 +721,7 @@ else HR level
     ITEM --> NEWS : commit
     NEWS --> FORM : Published(item)
     deactivate NEWS
-    FORM --> HR : confirmation — published, and audited
+    FORM --> HR : confirmation — published, and audited against the item
   end
 end
 deactivate FORM
@@ -733,7 +737,7 @@ note right of ITEM
 end note
 NEWS -> ITEM : update
 ITEM --> NEWS : updated
-NEWS -> AUDIT : append(NewsUnpublished, actor, occurredAt)
+NEWS -> AUDIT : append(NewsUnpublished, actor, occurredAt,\nsubjectNewsItemId = itemId)
 activate AUDIT
 AUDIT -> AUD : insert in the same transaction
 AUD --> AUDIT : appended
@@ -759,10 +763,16 @@ NEWS --> ADMIN : Featured(item)
 deactivate NEWS
 ADMIN --> HR : confirmation — at most one item is featured
 deactivate ADMIN
+
+note over AUDIT
+  NFR-003: every row names the news item it records — subjectNewsItemId
+  is the item published, edited or unpublished. Featuring is not an audited
+  event (SS-03).
+end note
 @enduml
 ```
 
-UC-004 Edit Published News Item is the same collaboration with a different operation: CLS-006 calls `INews.EditAsync(id, NewsDraft)`; `NewsService` validates the category against CON-021, refuses when the item is not published (CON-004), clears the previously featured item when the flag is newly set, updates `NewsItem` and appends `NewsEdited` through `IAuditTrail` in the same transaction. The audited content is author and timestamp, as for publication (NFR-003).
+UC-004 Edit Published News Item is the same collaboration with a different operation: CLS-006 calls `INews.EditAsync(id, NewsDraft)`; `NewsService` validates the category against CON-021, refuses when the item is not published (CON-004), clears the previously featured item when the flag is newly set, updates `NewsItem` and appends `NewsEdited` through `IAuditTrail` with `subjectNewsItemId = id` in the same transaction. The audited content is author and timestamp, as for publication (NFR-003).
 
 ### SEQ-006 — UC-002 Read Internal News
 
@@ -850,7 +860,12 @@ else HR level
     activate LINK
     LINK --> CAT : written
     deactivate LINK
-    CAT -> AUDIT : append(CategoryChanged, actor, occurredAt)
+    CAT -> AUDIT : append(CategoryChanged, actor, occurredAt,\nsubjectAdUserId = adUserId)
+    note right of AUDIT
+      NFR-003: the row names the worker whose category changed.
+      On a clear the subject is the same AD user id — the link row
+      is gone, the audit row keeps who it was about.
+    end note
     activate AUDIT
     AUDIT -> AUD : insert in the same transaction (NFR-003)
     activate AUD
@@ -864,7 +879,7 @@ else HR level
       category never drives access control (NFR-005).
     end note
     deactivate CAT
-    VIEW --> HR : confirmation — the author and the timestamp are recorded
+    VIEW --> HR : confirmation — the author, the timestamp and the worker are recorded
   end
 end
 deactivate VIEW
