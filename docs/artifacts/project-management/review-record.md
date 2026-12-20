@@ -35,28 +35,19 @@
 
 ## Review Scope and Criteria
 ### Reviewer lens
-<!-- review: Inception I2 -->
+<!-- review: Elaboration I2 -->
 
-**Milestone:** LCO — Inception iteration 2 (the correction iteration the refused Gate A sanction ordered). **Lens:** Reviewer, technical lens (Work Order 2026-12-19). **Phase:** Inception, cycle 1.
+<!-- review: Elaboration I2, round-2 consolidated -->
 
-**Dispositions summary by artifact** (inspection verdicts: Pass / Fail / NotApplicable per point, from the inspections recorded this milestone):
+**Review type:** LCA milestone review — exit-criteria verification for the Lifecycle Architecture gate, plus the per-artifact inspections of the inspection universe. **Work order:** 2026-12-20. **Lens:** Reviewer, Project Management discipline; this block states this milestone (Elaboration iteration 2) and no earlier one.
 
-| Artifact | Points | Pass | Fail | N/A | Findings of this lens |
-|---|---|---|---|---|---|
-| Development Case | 12 | 12 | 0 | 0 | none new (prior DC#F1 closed Resolved) |
-| Vision | 11 | 10 | 1 | 0 | Vision#F1 Minor (dated diagram) |
-| Use-Case Model | 28 | 24 | 2 | 2 | UCM#F2 Major (suspect trace), UCM#F3 Minor (dated diagram) |
-| Supplementary Specification | 9 | 8 | 0 | 1 | none |
-| Risk List | 10 | 10 | 0 | 0 | Risk List#F1 Minor (dangling citation), Risk List#F2 Info (newer build run) |
-| Iteration Plan | 12 | 12 | 0 | 0 | none |
-| Software Architecture Document | 15 | 13 | 1 | 1 | SAD#F4 Minor (dated diagrams), SAD#F5 Info; SAD#F3 Major withdrawn Rejected |
-| Test Evaluation Summary | 8 | 5 | 3 | 0 | TES#F1, TES#F2 Minor (stale observation surface, enumeration) |
+**Inspection universe (11):** Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Design Model, Test Case, Change Request — every one carries this lens's inspection of this milestone; the two verdicts the round-2 moderation overturned were re-recorded with every point answered.
 
-**Criteria applied:** each artifact's inspection list as `get_inspection_checklist` returned it, answered point by point from the artifact, its upstream artifacts, the declared input and tool results; severity is the criterion's — no level was felt. Feasibility lens: unchanged from iteration 1 and re-verified — the corrections did not move the boundary (UC-001..UC-011 still refine FR-001..FR-011 one-to-one) and did not add scope.
+**Criteria applied:** each artifact's inspection list exactly as `get_inspection_checklist` returns it, answered point by point from the artifact, its upstream artifacts, the declared input and the live tool results — never from opinion. Severity is the criterion's: every finding declares the criterion whose test it meets. Entry criteria verified before inspection: all artifacts registered and readable, the trace tree loaded, the issue tracker, build state and pull requests read live before any verdict that states a repository fact.
 
-**Open PRs:** none (verified again this milestone: `scm_list_pull_requests` empty; each PR disposition of S1B is vacuously complete).
+**Round-2 additions to scope:** the Review Coordinator's two concerns addressed to this lens, each answered from the artifacts and from the live SCM state — the Risk List's R008 row against the Test Case owner's per-case verdicts, and the Change Request ledger's PR-#16 line against `scm_list_pull_requests` and `scm_get_pull_request_review_state`. Concern 2 (Iteration Assessment · ITA-CRITERIA) belongs to the Management Reviewer lens.
 
-**Trace tree (S1, this milestone):** 69 Business roots, 199 nodes. The tree resolves the iteration-1 gate: NFR-002 → COMP-011 and NFR-007 → COMP-012 now Derives (closed SAD#F2). One «SUSPECT → System Analyst» edge stands — COMP-002 → UC-001 — the exact target of UCM#F2. The one «LEAF» declared requirement (NFR-006) is legally a leaf (its single edge is R009's DependsOn): SAD#F3 withdrawn on that rule; the substance is SAD#F5 (Info). The UCM's declared rows and the Risk List's DependsOn rows were verified against the tree — all carried.
+**Traceability compliance check:** the 15 suspect audit-class Realizes edges (CLS-025, INT-008, ACL-014 → UC-003/004/005/008/011) are recorded as Use-Case Model#F5, Design Model#F2 and Test Case#F1; every other declared row of the trace-chain artifacts hangs where its table names it. No artifact outside the trace chain was judged against the graph.
 
 ### Management Reviewer lens
 <!-- review: Inception I2 -->
