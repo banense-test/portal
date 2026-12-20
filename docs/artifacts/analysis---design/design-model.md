@@ -2446,7 +2446,6 @@ The physical design adds three nullable subject columns to TBL-004, constrained 
 The Design Model's section skeleton names a `## Persistent Data Classes` section, which does not exist in the document yet — the persisted entity classes are stated above under Design Packages and Classes, and this block is the column-level physical design the Designer deferred to the Database Designer there. The Designer should open that section and move the persistence blocks into it.
 
 ## Interface Contracts
-
 Eleven interfaces, one per component boundary the Software Architecture Document defines. INT-001..INT-010 are the class-diagram interfaces above; INT-011 is the publication boundary of COMP-012.
 
 | Interface | Offered by | Design class implementing it |
@@ -2520,7 +2519,9 @@ Eleven interfaces, one per component boundary the Software Architecture Document
 
 | Operation | Precondition | Postcondition |
 |---|---|---|
-| `AppendAsync(entry : AuditEntry, tx : IDbTransaction) : Task` | `tx` is the open transaction of the audited change; `entry.ActorAccount` is the caller's sAMAccountName | one append-only audit row is inserted inside `tx`; `PreviousValue` and `Reason` are populated for `ClockingCorrected` and null for the four other events; no update or delete operation exists; the call fails when the insert fails — the audited change does not commit |
+| `AppendAsync(entry : AuditEntry, tx : IDbTransaction) : Task` | `tx` is the open transaction of the audited change; `entry.ActorAccount` is the caller's sAMAccountName; `entry` carries the subject attributes of its event and no others — `SubjectNewsItemId` for `NewsPublished`, `NewsEdited` and `NewsUnpublished`; `SubjectAdUserId` for `CategoryChanged`; `SubjectAdUserId` and `SubjectCalendarDate` for `ClockingCorrected`; `PreviousValue` and `Reason` are populated for `ClockingCorrected` and null for the four other events | one append-only audit row is inserted inside `tx`, naming its subject — the news item, the worker, or the worker and the calendar date the event happened to (NFR-003); a call whose subject attributes do not match its event is refused and writes nothing; no update or delete operation exists; the call fails when the insert fails — the audited change does not commit |
+
+The subject rule above is the same rule TBL-004 holds in the store as `ck_audit_subject` and `ck_audit_clocking_carries_value_and_reason`; `CLS-024 AuditTrailWriter.ValidateSubject` checks it before the insert so a mis-built entry is refused at the boundary rather than at the constraint.
 
 ### INT-009 IADDirectoryRead — COMP-010
 
