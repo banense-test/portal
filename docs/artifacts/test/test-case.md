@@ -1,8 +1,7 @@
 ## Document Control
 - Phase: Elaboration
-- Status: Draft — Elaboration iteration 1
+- Status: Draft — Elaboration iteration 2
 - Milestone Target: Lifecycle Architecture (LCA)
-
 ## Test Scope
 **What this catalog holds.** Forty-six Test Cases, TC-001..TC-046, each with a precondition, input data, an expected outcome, a pass/fail criterion, the interface point the outcome is observed at and its automation or evidence source. Every case was attempted at Architecture Test Execution in Elaboration iteration 1 (see Findings under Test Case Catalog) and every one is **Blocked**: no mechanism under test was exercised, so no Pass and no Fail is claimed, and no result is recorded against any build.
 
