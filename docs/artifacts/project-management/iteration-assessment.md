@@ -505,6 +505,113 @@ endlegend
 @enduml
 ```
 
+### Elaboration iteration 3 — the four phase objectives
+
+Judged against the exit criteria the Iteration Plan carried for this iteration (EC-30, EC-31, EC-36, EC-40, EC-41, EC-42, EC-48..EC-53) and the Test Evaluation Summary. A criterion is judged on its own evidence — the artifact section or observation named beside it. Where the criterion turns on a per-case verdict or the executed evidence state, this record cites its owner — the Test Case artifact's Test Scope and Architecture Test Execution Findings and the Test Evaluation Summary's Test Summary section — and restates no count of its own. The findings the ledger carries at this assessment are listed in Rework Required below; their closure is the recording lens's act in the milestone review that follows this record.
+
+| Phase objective | Outcome | Basis |
+|---|---|---|
+| Establish Architecture Baseline | **Not met — variance M** | The three approved mechanism vehicles are composed over one composition root on the candidate ref `feature/E3-R014-composition-root` (PR #24, CI run 50650173709 green on its head) and the Code Reviewer's review is CHANGES REQUESTED on Implementation Model#F7 — the clocking POST mapped inline in `Program.cs`. The merge did not happen: Issue #26 records that `iteration/E3` carries no commit, and the head of `main` therefore carries no architectural mechanism. No Architecture Baseline Gate verdict on a merged build exists — the E-2 verdict on `PR #16` stands as its own record (EC-36 not met, EC-41 not met, EC-30 not met) |
+| Address High-Risk Elements | **Partly met** | No risk was retired this iteration: R001, R006, R007, R008, R010, R011, R012 and R014 are re-read on what E-3 proved (Risk List). The E-3 execution ran against the composed candidate ref and the store cases against the head — the per-case verdicts are the Test Case artifact's record — while the wire, script and export paths still carry Blocked verdicts, and Issues #5, #6, #7, #17, #18, #19, #26, #27 and #28 stand open (EC-31 partly met, EC-42 not met, EC-40 not met) |
+| Refine Requirements | **Met** | The requirements baseline stands with no scope added and none dropped: UC-001..UC-011 trace 1:1 to FR-001..FR-011, no change request names a scope change, and the System Analyst's Formal Trace Registration landed — the fifteen audit-class Realizes edges read in the trace graph with no SUSPECT marker (EC-48 met) |
+| Develop Detailed Plan | **Met — variance N on the spend** | The plan carries E-3 as the current plan and Construction C-1 as the next, the Construction schedule baselined, no work item sized in a unit this system does not measure, the closed Inception actual as its only forecast base in both currencies reported apart, no declared scope cut and no agent role added (EC-50 met, EC-44 met) |
+
+**The iteration's own objectives, against the exit criteria it carried.**
+
+| # | Objective | Outcome | Evidence |
+|---|---|---|---|
+| O1 | The three approved mechanism vehicles are composed over one composition root and merged onto the head — R014's avoid stage | **Not met — variance M** | The composition exists on PR #24 (CI run 50650173709 green on its head) and the merge did not happen: Issue #26, approved `priority:critical` with the Implementer as executor, holds PR #24 CHANGES REQUESTED on Implementation Model#F7 and records that `iteration/E3` carries no commit — EC-41 not met |
+| O2 | The executable architecture is on the head of `main` and the Architecture Build establishes a successful run there — R011's avoid stage | **Not met — variance M** | The head of `main` carries no architectural mechanism, because the composition is held by Issue #26; the build there is not a build of the mechanisms and R011's avoid stage did not execute — EC-30 not met |
+| O3 | The three architecturally significant paths carry their first executed results against the CON-017 stand-ins | **Partly met** | The Test Case artifact records the Elaboration iteration 3 Architecture Test Execution — read at CI run 50650173709 on the composed candidate ref at e94517a2 and, for the store cases, at run 50634013952 on the head of `main` at 4734ab45. Its verdicts are its own record: the per-case verdict, the assertion that decides it and the change request behind every Partial and Blocked case stay there. The wire, script and export paths still carry Blocked verdicts, Issue #28 names twelve designed boundaries with no executed assertion at the composed candidate ref, and Issue #27 carries the one failing case — EC-31 partly met, EC-42 not met |
+| O4 | The five approved change requests held by Issue #15 are closed on the evidence their Verification rows name | **Not met** | Change Request § Decisions and Status and its closure table: #4 was closed `cr:complete` in the previous iteration; #5, #6, #7 and #8 are left open on their verification criterion, #17, #19 and #20 left open, and #26, #27 and #28 approved this turn with an executor named and left open — EC-40 not met |
+| O5 | The Architecture Baseline Gate records its verdict on the architecture build of the merged head | **Not met** | No merged architecture build exists for the gate to accept, and no verdict on one is recorded; the E-2 verdict on `PR #16` stands as its own record. A departure is not raised either — there is no build to depart from — EC-36 not met |
+| O6 | The risk register is re-read against what the iteration proved, and the milestone is put to the stakeholder | **Met on the re-read** | Risk List re-read at this assessment: no risk retired, R001, R006, R007, R008, R010, R011, R012 and R014 re-read on the evidence the iteration produced (EC-51 met). The LCA milestone review and Gate B follow this record — EC-53 |
+
+**Four of six objectives missed or partly met, and they are one gap.** O1, O2, O4 and O5 all turn on the same fact: the composed candidate ref did not merge, so no architectural mechanism sits on the head of `main`, the Architecture Build has nothing to establish there, and no change request can close on a merged PR. That is variance M, recorded below with its root cause and its adjustment. The scope was not touched, no design change was ordered, and the execution this iteration did produce is real — it ran on the composed candidate ref, not on the head.
+
+**Variance M — the composition exists and the merge did not happen.** Root cause: the Implementer's rebase produced the composed candidate ref PR #24 over one composition root and the Code Reviewer's review is CHANGES REQUESTED on Implementation Model#F7 (the `/api/clocking/press` mapping written inline in `Program.cs`, the shared-file rewrite `docs/CONTRIBUTING.md` §3 forbids), with Implementation Model#F8 and #F9 recorded as Minors on the same head and Implementation Model#F6 persisting on the UC-009 vehicle. Issue #26 was raised and approved `priority:critical` with the Implementer as executor and records that `iteration/E3` carries no commit. Adjustment: the Implementer corrects F7 on PR #24 (the mapping moved to a `ClockingModule` extension called as one line beside the other module calls; the `using` directives dropped), the Code Reviewer re-reviews, PR #24 merges into `iteration/E3`, the post-merge CI run is verified, and the iteration-close pull request `iteration/E3` → `main` is opened — then the Integrator's Architecture Build establishes a successful run at the then-head (R011's avoid stage) and the Architecture Baseline Gate renders its verdict on that build. **No declared scope is cut and no agent role is added:** the remedy is another iteration of the phase carrying EC-30, EC-31, EC-40, EC-41 and EC-42 with their wording intact.
+
+**Variance N — the iteration measured above the base it was planned against.** Root cause: the iteration re-read a live artifact surface of 1,116,417 characters across 13 artifacts and closed none of the exit criteria that require the merge, because the merge was refused on a Major finding. The measured spend of this iteration is recorded here as this assessment's own observation — a per-iteration reading, not a phase actual: **no Elaboration phase actual exists, because the phase has not closed**, so it is quoted nowhere as a forecast base (this record, Reconciliation of the recorded spend and invocation figures; Iteration Plan#F2). Adjustment: R007 stays High, and the adjustment it forces is convergence on the one blocker — F7 corrected and PR #24 merged onto `iteration/E3`, then the merge onto the head and the Architecture Build. No token cap is set and no declared scope is cut or deferred (CON-016).
+
+**No objective was declared met on an assertion.** O1, O2, O4 and O5 are recorded not met, O3 partly met, each with the artifact or observation that decides it and the adjustment it forces. The LCA milestone is not this record's to declare — the milestone review reads this assessment and Gate B is the stakeholder's answer.
+
+```plantuml
+@startuml
+title Portal — Elaboration E-3 as executed: the critical chain, the variances, and where each adjustment lands
+
+start
+
+:Process Engineer — Development Case · Contribution Guide
+Environment — Medium
+the Development Case re-recorded for E-3, docs/CONTRIBUTING.md conventions held;
+
+:Requirements — Use-Case Specification
+System Analyst — High
+the amended audit classes are registered against the 15 Realizes edges —
+the trace read of CLS-025, INT-008 and ACL-014 returns them with no SUSPECT marker;
+
+:Analysis and Design — the baseline held
+Software Architect, Designer, Database Designer, User Interface Designer — Critical
+no design change is ordered: the baseline E-2 refined stands;
+
+:Implementation — the Issue #15 rebase as the composed candidate ref PR #24
+Implementer — Medium
+feature/E3-R014-composition-root composes the identity, directory, clocking and export
+modules over one composition root, CI run 50650173709 green on the head,
+Implementation Model F6 corrected in the rebase;
+
+:Code Review — PR #24
+Code Reviewer — Medium
+CHANGES REQUESTED — Implementation Model F7, Major, design-divergence:
+Program.cs maps the clocking POST inline, F8 and F9 Minor, F6 persists;
+
+:Change Control — Issue #26 raised and approved
+Change Control Manager — critical, executor Implementer;
+
+if (did the composed candidate ref merge onto the head?) then (no)
+  :VARIANCE M — the merge did not happen;
+  note right
+    Issue #26 holds PR #24 CHANGES_REQUESTED on Implementation Model F7,
+    iteration/E3 carries no commit.
+    Adjustment: F7 corrected on PR #24, re-reviewed and merged into iteration/E3,
+    then the iteration-close pull request opened.
+    R014's avoid stage and R011's avoid stage did not execute.
+  end note
+else (yes)
+  :the merged head builds at the then-head;
+endif
+
+:Architecture Baseline Gate
+Software Architect — no verdict on a merged architecture build, because the build does not exist,
+the E-2 verdict on PR #16 stands as its own record;
+
+:Test — Architecture Test Execution on the composed candidate ref
+Test Manager, Test Designer, Tester, Test Analyst — Medium
+the Test Case artifact records the Elaboration iteration 3 verdicts — read at CI run
+50650173709 on the composed candidate ref at e94517a2 and, for the store cases, at
+run 50634013952 on the head of main at 4734ab45, TC-056 fails on Issue #27,
+Issue #28 raised for twelve unasserted boundaries;
+
+:Project Manager — Iteration Assessment and Risk List re-read
+no risk retired this iteration, R001, R006, R007, R008, R010, R011, R012 and R014
+re-read on what E-3 proved, R007 stays High;
+
+:LCA milestone review — follows this assessment;
+:Stakeholder LCA confirmation gate — asked once, by the Management Reviewer, after a satisfactory review;
+
+stop
+
+legend right
+  No declared scope was cut or deferred, and no agent role was added.
+  Tokens and elapsed time are agent work, the gate is days of queue time —
+  reported apart, never summed. No token cap exists (CON-016).
+  No Elaboration phase actual exists — the phase has not closed.
+  Business Modeling is inactive (business-process-led = false);
+  Capsule Designer — real-time-system = false.
+endlegend
+@enduml
+```
+
 ## Adherence to Plan
 Fourteen of the sixteen planned work items had run when this assessment was written; items 15 and 16 — the LCO milestone review and the stakeholder confirmation gate — follow it. Twelve of the fourteen ran as the plan carried them. Two showed variance: one produced more than the plan expected for it (variance B), one exit condition held only at an earlier commit than the head of the branch (variance A).
 
