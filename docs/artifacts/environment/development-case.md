@@ -304,3 +304,93 @@ stop
 - **The human validation round (R003) is not team work to plan.** Validation of the real Keycloak and AD is Infrastructure's with HR; it arrives as queue time, and if it delays a milestone the remedy is another iteration — never a scope cut, never a stand-in promoted to the real system.
 - **R011's avoid stage runs first.** The Integrator's Architecture Build re-establishes a successful run of the project build at the then-head of `main` before any component build or architecture build rests on it; the Risk List's R011 row carries the observation and the plan cites it.
 - **Every component the architecture names carries an analysis-class and design-class trace**; a component with no design class is a boundary carrier only, and the Design Model says so.
+
+### Elaboration E-1 process findings, and the rules they set for E-2
+
+Source of the findings: the Iteration Assessment, the findings ledgers, the Change Request ledger and the Risk List. Each finding of the process is paired with the rule now in force, so the next iteration runs against the corrected process rather than the same one again.
+
+| What the iteration showed | Root cause in the process | Rule in force from Elaboration E-2 |
+|---|---|---|
+| Criteria that require an executed result were carried out of the iteration with their wording intact (Iteration Assessment — EC-30, EC-31, EC-33) | The iteration had no checkpoint between its plan and its milestone review: what the Test stage would run against, and whether a design attribute had reached its class, was left to each stage's judgment | The Elaboration gate-readiness checkpoint (diagram below): the substrate the executed results need is provisioned before the Test stage runs, and a design column and the class it serves change in one handoff |
+| A stand-in that replaced the adapter in process, a migration read as text, a page script asserted by substring (Issues #5, #6, #7, #8; Risk List rows R001, R008) | CON-017 was read as a rule about intent — "build and test against the stand-ins" — and not about mechanism | A stand-in is a **service the real adapter binds to over its own protocol**, never an in-process object that replaces it. An invariant is evidenced by its constraint firing in the store; a script by being executed. A criterion is met only by the evidence its own text names — a green build, a text match and a mock are none of them executed evidence |
+| A physical-schema column landed in the table and in no design class (Risk List row R013) | The Database Designer's and the Designer's handoffs were treated as independent deliveries | A schema column, constraint or trigger and the design class and interface contract it serves are **one handoff**: the physical-schema block and the design-class block move together, or the column is not yet in the table |
+| A branch carried a store contract the design inventory does not name and a write path with no consumer (Implementation Model#F1, #F4, #F5) | Nothing named the design inventory as the admission test for a branch | **The design inventory is the admission test**: a class the Design Model inventory does not name is a design change — raise the Design Model amendment in the same change, or do not add the class. No element without a consumer in the same increment: dead code is a review finding |
+| One iteration's spend rose above the closed-phase base on a live surface that had more than doubled (Risk List row R007; Iteration Assessment — Elaboration I-1) | No limit on what a stage reads and no discipline on when an artifact is written | A role reads its upstream artifact and the sections the iteration touches, not the whole live surface, and cites an owner's element id rather than re-reading the owner's document. **An artifact is not upserted without a finding, a change request or a suspect trace that demands it** — `PRESERVED:` is the normal outcome of an iteration, not an omission |
+
+**The Elaboration gate-readiness checkpoint — where it sits and who owns each step.** It sits inside the iteration, after the plan and before the milestone review; no new role, artifact or discipline is added, and each step is one the stages of this phase already own.
+
+```plantuml
+@startuml
+title Portal — the checkpoints an Elaboration iteration passes before its milestone gate is asked
+
+start
+
+:Process Engineer — iteration entry checkpoint
+the Development Case checkpoint and the conditions of this section;
+
+if (substrate provisioned before the Test stage?) then (yes)
+  :Test stage runs against it — an ephemeral PostgreSQL 18 carrying
+  the baseline migration, a directory the gateway binds to over TCP,
+  the runtime the page script needs;
+else (no)
+  :the criterion that needs an executed result cannot be met
+  in this pass — recorded as a variance, never asserted;
+endif
+
+:Designer, Database Designer, UI Designer — Design Model handoff
+a schema column, constraint or trigger and the design class and
+interface contract it serves change in the same handoff;
+
+:Implementer — mechanism delivery;
+
+if (named in the Design Model inventory and consumed in this increment?) then (yes)
+  :branch handed off ready-for-review;
+else (no)
+  :Design Model amendment in the same change —
+  a parallel contract or a dead element is a review finding;
+endif
+
+:Code Reviewer — review;
+:Tester — execution;
+
+if (every criterion that requires executed evidence has an executed result?) then (yes)
+  :milestone review — Reviewer, Business Reviewer,
+  Management Reviewer, Review Coordinator;
+  :stakeholder gate — asked once, by the Management Reviewer;
+else (no)
+  :criterion recorded not met with its variance;
+  :the phase takes another iteration — declared scope is never cut;
+endif
+
+stop
+
+legend right
+  The CI workflow (.github/workflows/) is the Integrator's;
+  this diagram names its owner, never its state.
+  No intensity deviates from the canonical matrix.
+endlegend
+@enduml
+```
+
+### Process assessment and improvement actions
+
+The assessment runs at every iteration close on four sources: the Iteration Assessment, the findings ledgers, the Change Request ledger and the Risk List. Its output is a decision per process area — keep, correct or drop — each with the evidence that decided it. A change is made here only where evidence names a defect of the process; a process that showed no defect is confirmed as it stands, not rewritten.
+
+| Process area | What the evidence showed | Decision this iteration |
+|---|---|---|
+| Entry criteria for an iteration | Every role's entry checkpoint ran; the open findings each had an owner and a stage, and no role worked around a missing upstream | Keep — the four conditions stand unchanged |
+| Exit criteria and checkpoints inside the iteration | Three criteria that require an executed result were carried forward (Iteration Assessment — EC-30, EC-31, EC-33); no checkpoint inside the iteration tied the substrate, the design handoff or the branch admission to them | Correct — the Elaboration gate-readiness checkpoint (above) |
+| Guideline coverage — test and design | Three failures shared one mechanism: an adapter stand-in that impersonated the adapter, an invariant read as text, a script never executed; a schema column with no design attribute | Correct — the stand-in, evidence and handoff rules (above), also carried into `docs/CONTRIBUTING.md` § Code and test conventions |
+| Artifact re-read cost | The live surface more than doubled in one iteration and the spend rose above the closed-phase base (Risk List row R007; Iteration Assessment — Elaboration I-1) | Correct — the re-read and preserve-by-default rule (above) |
+| Disciplines and intensity | No discipline failed to act at the intensity the matrix gives it; no stage was skipped | Keep — canonical matrix confirmed, Elaboration figures restated in § Disciplines and Intensity, no deviation requested |
+| Optional artifact triggers | Six evaluated against the artifacts now baselined; none met its trigger condition | Keep — all six NOT TRIGGERED, re-recorded this iteration through the trigger record |
+| Classification (`business-process-led`, `real-time-system`) | Neither classification changed between Inception and the Elaboration baseline: no business process to assess, no hard deadline or reactive behaviour | Keep — `false` / `false`, re-recorded this iteration |
+| Version policy | The architecture baselined inside the declared pin; no library was added outside it | Keep — `.NET 10`, `PostgreSQL 18` major pinned, current Chrome and Edge, re-recorded this iteration |
+| Guidelines and tool references | Every convention the Software Architecture Document and the Design Model fix is cited from `docs/CONTRIBUTING.md`; the guide is referenced, never duplicated here | Keep — and the Implementation View conventions the guide did not yet carry are added to the guide this iteration |
+| Process support | No blocking process question and no ambiguous template was raised in the iteration | Keep — the support path stands unused |
+| Roles and artifacts | No role was added, merged or reassigned; no artifact outside the CORE + OPTIONAL universe was produced; no declared scope was cut or deferred to close a criterion | Keep — ownership, the 16 CORE artifacts and the declared scope are unchanged |
+
+**What the assessment does not change, and why.** A criterion that failed is not a licence for ceremony: the remedy is a checkpoint and a rule of evidence, not a new artifact, a new role or a higher intensity. No intensity deviates from the canonical matrix; no CORE artifact is dropped or added; no OPTIONAL trigger is promoted; no declared scope is cut, deferred or added. The risk the assessment watches is the one the Risk List's R007 row owns, and its remedy is convergence on the unmet criteria in the next iteration rather than a wider surface.
+
+**What the next iteration's evidence would change the process for.** A checkpoint that does not hold would be re-stated as a rule in this document; a rule that a role cannot keep is reported to the Process Engineer in the iteration it occurs, and it is corrected here or in the guide the rule references.
+
