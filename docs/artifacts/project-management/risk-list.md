@@ -1,7 +1,8 @@
 ## Document Control
 - Phase: Elaboration
-- Status: Draft — Elaboration iteration 3 planning, re-read at the iteration 3 assessment
+- Status: Draft — re-read at the Elaboration iteration 3 close
 - Milestone Target: Lifecycle Architecture (LCA)
+
 ## Risk Classification
 Every risk is scored on the risk-magnitude scale of the IARI baseline — probability 1–5 and impact 1–5, with the magnitude being the band the exposure (probability × impact) falls in. This register defines no scale of its own; it restates the baseline's scale for readability only. Magnitude is read off the exposure, never chosen.
 
