@@ -1044,17 +1044,17 @@ No throughput, concurrency or resource-usage threshold is invented. The one cach
 
 | Criterion | Standing | Basis in this document |
 |---|---|---|
-| Vision of the product stable | Pass | Vision Approved; the declared scope and its eleven use cases are unchanged — this baseline refines UC-001..UC-011, it adds none and drops none |
-| Architecture stable | Pass — baseline produced | All 4+1 views baselined: Logical (12 components, 11 interfaces), Process (one request-scoped process; transaction boundary per write path), Deployment (internal-network topology, one deployment unit), Implementation (static source organisation), Data (four record families, correction chain), Use-Case (UC-001, UC-007, UC-009, UC-011 realized); the design mechanisms SS-01..SS-12 resolved to a concrete solution inside the pinned stack |
-| Major risks credibly resolved by an executable prototype | Open | R001, R003, R006, R008, R009 are answered by mechanism design in this document; none is yet evidenced by running code. The Implementer builds the mechanism; the measurement and the stand-in exercises named in the risk table are the evidence that closes them |
-| Construction plan detailed and credibly estimated | Not this artifact | Project Manager's Iteration Plan; the priority order of the architecture-significant use cases is recorded in the Use-Case View for that planning |
-| Stakeholder agreement that the vision is achievable with plan + architecture | Pending | the LCA gate; nothing in this baseline reopens the confirmed scope |
-| Actual expenditure against planned acceptable | Not this artifact | Project Manager's Iteration Assessment |
+| Vision of the product stable | Declared scope unchanged | the declared scope and its eleven use cases stand as confirmed at the LCO gate; this baseline refines UC-001..UC-011, it adds none and drops none |
+| Architecture stable | Baseline produced — for review | all 4+1 views baselined: Logical (12 components, 11 interfaces), Process (one request-scoped process; the transaction boundary of every write path), Deployment (internal-network topology, one deployment unit), Implementation (static source organisation), Data (four record families, clocking correction chain), Use-Case (UC-001, UC-007, UC-009, UC-011 realized); the mechanisms SS-01..SS-12 resolved to a concrete solution inside the pinned stack |
+| Major risks credibly resolved by an executable prototype | Open — mechanism designed, evidence not yet | R001, R003, R006, R008, R009 are answered by mechanism design in this document; none is yet evidenced by running code. The Implementer builds the mechanism; the measurement and the stand-in exercises named in the risk table are the evidence that closes them |
+| Construction plan detailed and credibly estimated | Not this artifact | the Project Manager's Iteration Plan; the priority order of the architecture-significant use cases is recorded in the Use-Case View for that planning |
+| Stakeholder agreement that the vision is achievable with plan + architecture | Not this artifact | the LCA gate; nothing in this baseline reopens the confirmed scope |
+| Actual expenditure against planned acceptable | Not this artifact | the Project Manager's Iteration Assessment |
 
 **Open architecture items carried out of this baseline.**
 
 - Evidence for R001, R006, R008, R009: the mechanisms are designed (SS-09, SS-08, SS-07) but not yet measured or exercised; no number in this document is a measurement.
-- The library pins the mechanisms name — `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0, `System.DirectoryServices.Protocols` 10.0.0 — are resolved against the registry inside the .NET 10 pin; the version policy holds no pin for them, and the registry's latest stable sits in an 11.x line beyond the pinned major.
+- Two libraries the mechanisms resolve to — `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0 and `System.DirectoryServices.Protocols` 10.0.0 — are resolved against the registry inside the .NET 10 pin; the version policy holds no pin for them, and the registry's latest stable sits in an 11.x line beyond the pinned major. The Implementer honours the 10.x line, not the registry's latest.
 - The version policy was re-read this iteration and is unchanged (.NET 10, PostgreSQL 18); no version in the Technology baseline moved.
 
 **Deliberately not produced this iteration.** `[OMITTED: Architectural Proof-of-Concept — trigger not fired (Development Case §5.2; no risk in the Risk List requires empirical validation by means of a PoC competition)]`. `[OMITTED: Deployment Model — trigger not fired (single-node, single-environment topology on the existing internal estate; deployment is the SAD Deployment View section)]`.
