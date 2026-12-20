@@ -1066,167 +1066,51 @@ Both round-1 concerns were answered and upheld by the Reviewer lens: the failing
 | Critical findings | 0 — no Critical-escalation ask; the gate is held by five open Major records and the four unmet or partly met exit criteria (EC-30, EC-31, EC-41, EC-42), not by a Critical |
 
 ### Code Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
 ```plantuml
 @startuml
-title Code Reviewer lens — compliance matrix: checklist item x disposition (all queue PRs, Elaboration E-2)
+title Disposition — the review decision chain of this turn
 
 skinparam objectAttributeIconSize 0
 
-object "PR #10 — UC-009 CSV export" as PR10
-object "COMP-004 exporter (CLS-015/016, INT-003)" as PR10_M1
-object "CLS-007 ReportModel + authorisation refusals" as PR10_M2
-object "COMP-002 month read (FindByMadridMonthAsync)" as PR10_M3
-object "COMP-010/006 reuse (AdSearchQuery.Accounts)" as PR10_M4
-object "Dual coverage (21 tests, stand-ins)" as PR10_M5
-object "Traceability: Implements UC-009" as PR10_T
+object "S_RECONCILE ledger" as ledger
+ledger : open = 1 (F6 on PR 10 head)
+ledger : resolved = 0 closed = 0 deferred = 0 rejected = 0
+ledger : F1..F5 already carry iteration-2 resolutions
 
-object "PR #11 — R008 store idempotency" as PR11
-object "Migration + privileges (CR #4)" as PR11_M1
-object "ux_clocking_idempotency_key + ux_clocking_root fired" as PR11_M2
-object "Design Model conformance (F4/F5/F1 resolved)" as PR11_M3
-object "Dual coverage (PostgresStoreIntegrationTests)" as PR11_M4
-object "Traceability: Implements UC-001" as PR11_T
+object "PR queue" as queue
+queue : ready-for-review branch = feature E3-R014-composition-root
+queue : PR 24 opened by this reviewer base iteration E3
+queue : 5 open PRs target iteration E2 - not this turn's base
 
-object "PR #12 — R001 LDAP adapter" as PR12
-object "COMP-010 gateway, read-only, RFC4515 escaping" as PR12_M1
-object "Wire tests on StandInLdapServer (CR #7)" as PR12_M2
-object "No parallel store contract; no unowned write path" as PR12_M3
-object "Dual coverage (wire + pure-function + page)" as PR12_M4
-object "Traceability: Implements UC-007" as PR12_T
+object "Verdict" as verdict
+verdict : PR 24 = CHANGES REQUESTED review 6431265244
+verdict : Major = 1 (F7 composition root inline endpoint)
+verdict : Minor = 3 (F8 retry branch, F9 script harness, F6 persisted)
+verdict : CI = green run 50650173709 - quality findings only
 
-object "PR #13 — R006 clocking page script" as PR13
-object "CLS-011 script: retry, client stamp, key (CR #5)" as PR13_M1
-object "CLS-012 service: idempotency, CON-001, no audit row (SS-03)" as PR13_M2
-object "CLS-023 authorisation (NFR-005, SS-02)" as PR13_M3
-object "Program.cs publication boundary (INT-011)" as PR13_M4
-object "Dual coverage (handler/authoriser/page/latency)" as PR13_M5
-object "Traceability: Implements UC-001 (R006)" as PR13_T
-
-PR10_M1 -- PR10
-PR10_M2 -- PR10
-PR10_M3 -- PR10
-PR10_M4 -- PR10
-PR10_M5 -- PR10
-PR10_T -- PR10
-PR11_M1 -- PR11
-PR11_M2 -- PR11
-PR11_M3 -- PR11
-PR11_M4 -- PR11
-PR11_T -- PR11
-PR12_M1 -- PR12
-PR12_M2 -- PR12
-PR12_M3 -- PR12
-PR12_M4 -- PR12
-PR12_T -- PR12
-PR13_M1 -- PR13
-PR13_M2 -- PR13
-PR13_M3 -- PR13
-PR13_M4 -- PR13
-PR13_M5 -- PR13
-PR13_T -- PR13
-
-object "PASS" as PASS_A
-object "PASS" as PASS_B
-object "PASS" as PASS_C
-object "PASS" as PASS_D
-object "PASS" as PASS_E
-object "PASS" as PASS_F
-object "PASS" as PASS_G
-object "PASS" as PASS_H
-object "PASS" as PASS_I
-object "PASS" as PASS_J
-object "PASS" as PASS_K
-object "PASS" as PASS_L
-object "PASS" as PASS_M
-object "PASS" as PASS_N
-object "PASS" as PASS_O
-object "PASS" as PASS_P
-object "PASS" as PASS_Q
-object "PASS" as PASS_R
-object "PASS" as PASS_S
-object "PASS" as PASS_T
-object "PASS" as PASS_U
-object "PASS" as PASS_V
-
-PR10_M1 . PASS_A
-PR10_M2 . PASS_B : Minor #F6, non-blocking
-PR10_M3 . PASS_C
-PR10_M4 . PASS_D
-PR10_M5 . PASS_E
-PR10_T . PASS_F
-PR11_M1 . PASS_G
-PR11_M2 . PASS_H
-PR11_M3 . PASS_I
-PR11_M4 . PASS_J
-PR11_T . PASS_K
-PR12_M1 . PASS_L
-PR12_M2 . PASS_M
-PR12_M3 . PASS_N
-PR12_M4 . PASS_O
-PR12_T . PASS_P
-PR13_M1 . PASS_Q
-PR13_M2 . PASS_R
-PR13_M3 . PASS_S
-PR13_M4 . PASS_T
-PR13_M5 . PASS_U
-PR13_T . PASS_V
+verdict --> ledger : F6 persists - owner told to carry the fix
+verdict --> queue : terminal state written - integrator unblocked
 @enduml
 ```
 
-**Defect distribution — severity x module, the E-2 PR queue (4 of 4 PRs terminal: APPROVED x 4, 0 Critical, 0 Major open, 1 Minor open):**
+Dispositions this review:
 
-```plantuml
-@startuml
-title Code Reviewer lens — defect distribution: severity x module, Elaboration E-2 PR queue
+| PR | Decision (terminal) | Gate |
+|---|---|---|
+| PR #24 | CHANGES REQUESTED — review 6431265244 | 1 Major (F7) must land before approval; 3 Minor may ride the same PR or the rework chain |
+| PRs #1, #2, #3, #10, #12, #13 | no terminal decision this turn — their base is iteration/E2, not the turn's base iteration/E3 | queue of the E2 re-review cycle; every one carries its review chain in the finding ledger and the Issue #15 rebase work order |
 
-skinparam rectangleAttributeIconSize 0
+The five E2 PRs are NOT abandoned: their defects live in the finding ledger (F1–F5 resolved in iteration 2; F6 re-recorded open this iteration) and the Change Request registry holds their rework orders (Issue #15 rebases all three; Issues #5, #6, #7, #8 name their verification criteria). Nothing in this turn weakens those chains; the re-review vehicles enter the S2 loop the turn their rebase lands on the E2 handoff.
 
-rectangle "PR #10 — UC-009 CSV export" as PR10 {
-  rectangle "COMP-004 exporter" as PR10_A
-  rectangle "CLS-007 ReportModel" as PR10_B
-}
+Open actions on the Implementation Model:
 
-rectangle "PR #11 — R008 store" as PR11 {
-  rectangle "Migration + privileges" as PR11_A
-  rectangle "Store mechanism" as PR11_B
-}
+| Finding | Owner | Where it must land |
+|---|---|---|
+| F7 | Implementer (PR #24 rework) | Program.cs — endpoint mapping moved to a ClockingModule extension; host file reduced to module call lines |
+| F8 | Implementer (PR #24 rework or the increment) | clocking-retry.js — response-class branch: 4xx terminal, network/5xx retried |
+| F9 | Implementer (PR #24 rework or the increment) | script-harness test area executing clocking-retry.js per the SAD test tree |
+| F6 | Implementer (PR #10 head, or supersede by PR #24) | DefaultMonth() defaulting Year and Month together, with its four regression tests |
 
-rectangle "PR #12 — R001 LDAP adapter" as PR12 {
-  rectangle "COMP-010 gateway" as PR12_A
-  rectangle "COMP-006 search + join" as PR12_B
-}
-
-rectangle "PR #13 — R006 clocking page" as PR13 {
-  rectangle "CLS-011 script" as PR13_A
-  rectangle "CLS-012 service + CLS-023 auth" as PR13_B
-}
-
-rectangle "Implementation Model — finding ledger" as LEDGER {
-  rectangle "Resolved: #F1..#F5 (5 Majors, prior iteration)" as L1
-  rectangle "Open Minor: #F6 Year=0 500 (PR #10)" as L2
-}
-
-PR10_B ..> L2 : new Minor, recorded
-PR10_A ..> L1 : no opening defect
-PR11_A ..> L1 : F2 resolved
-PR11_B ..> L1 : F2 resolved
-PR12_A ..> L1 : F3/F4/F5 resolved
-PR12_B ..> L1 : F3/F4/F5 resolved
-PR13_A ..> L1 : F1 resolved
-PR13_B ..> L1 : F1 resolved (News removed)
-@enduml
-```
-
-**Summary disposition: APPROVED — all four PRs with CI-green heads carry the APPROVED terminal state.**
-
-PR review state confirms every queued PR closed the loop:
-- PR #10 (UC-009 CSV export): APPROVED, review 6430318058 — one Minor recorded (Implementation Model#F6, non-blocking), no C/M outstanding.
-- PR #11 (R008 store idempotency): APPROVED, review 6430321745 — 0 C/M/m outstanding.
-- PR #12 (R001 LDAP adapter): APPROVED, review 6430322150 — 0 C/M/m outstanding.
-- PR #13 (R006 clocking page script): APPROVED, review 6430322589 — 0 C/M/m outstanding.
-
-The stale E-1 handoff PRs #1–#3 are comment-superseded (their content is exactly the approved heads of #11–#13; the Integrator merges only PRs base=iteration/E2). The three reworked mechanism branches carry their merge order into work item 14 (R014): store contract (#11) first, then LDAP read (#12), then the page script (#13). The five prior Code Reviewer Majors are RESOLVED in the finding ledger; EC-36's half-criterion on my side is met for this milestone: findings recorded + terminal dispositions + re-review acceptances all persisted through the SCM review tools and the finding ledger.
-
-**What this milestone's review did NOT verify (stated, not hidden):** the Integrator's merge of #11/#12/#13 and the resulting Architecture Build at the head of iteration/E2 (R011's avoid stage, CR #8, EC-30) is work item 14 and not yet executed — my dispositions gate the merge; they do not replace it. The E-2 plan's EC-36 sentence for the Architecture Baseline Gate verdict names the Software Architect's role in Software Architecture Document (work item 13) — outside this lens.
+Milestone reading (for the review, not for this record to decide): the composition-root mechanism is real and reviewed; the iteration closes only when F7 lands and the E2 vehicle chain re-enters review — the gates the Change Request registry already orders.
