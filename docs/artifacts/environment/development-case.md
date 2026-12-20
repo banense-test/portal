@@ -218,16 +218,35 @@ Role deltas:
 
 **Who reads the Development Case.** Every role reads this document before its stage — the classification, the optional triggers and the tool references are the process it runs. A role that finds the process silent on its stage emits the question in its turn rather than inventing a rule; a role that finds a rule it cannot keep reports it to the Process Engineer in the iteration it occurs.
 ## Guidelines and Procedures
-
 **Measurement policy for this project.** Two quantities are tracked — tokens consumed, and elapsed time split into agent time and human queue time. This project's use of them, since no budget cap or cap on spend exists (CON-016):
 
 | Quantity | What this project does with it | Who reads it |
 |---|---|---|
 | Tokens consumed per iteration | Recorded at iteration close; forecasts the next iteration's spend; never used to cut, defer or re-scope declared scope | Project Manager (Iteration Plan, Iteration Assessment) |
 | Elapsed time — agent time | Shows which discipline stage holds the iteration open | Project Manager, Process Engineer |
-| Elapsed time — human queue time | A human gate (stakeholder answer, Infrastructure validation per CON-017) measured in days of queue time; a human gate is a risk, bounded in the Risk List, never forecast | Project Manager (Risk List) |
+| Elapsed time — human queue time | A human gate (stakeholder answer, Infrastructure validation per CON-017) measured in days of queue time; a human gate is a risk, bounded in the Risk List (R004), never forecast | Project Manager (Risk List) |
 
-No metric is tracked for which a decision cannot be named.
+No metric is tracked for which a decision cannot be named. No per-iteration velocity is quoted: the only measured figure quoted is the phase actual of a closed phase.
+
+**Entry criteria for an iteration (checked before any stage of it runs).** Every iteration starts with the Development Case checkpoint, and the checkpoint is the Process Engineer's, on these four conditions:
+
+| Entry criterion | What satisfies it |
+|---|---|
+| Development Case current | Every finding, approved change request and suspect trace on it is dispositioned; its classification, optional triggers and version policy re-recorded this iteration |
+| Prior iteration's findings dispositioned | Each finding the prior milestone review left open has an owner and a stage in this iteration — a Critical or Major finding is reworked before any role consumes the artifact again |
+| Baseline exists to build on | The artifacts the phase's first stage consumes exist at their baseline; a mandatory upstream missing is reported as BLOCKED by the consuming role, never worked around |
+| Contribution guide current | `docs/CONTRIBUTING.md` carries the conventions the architecture now fixes (§ Artifacts and Templates) |
+
+**Exit criteria for an iteration (the milestone review's to judge, not the role's).** An iteration ends when its exit criteria pass, the Integrator merges the iteration-close pull request, the Project Manager writes the Iteration Assessment and the milestone review of the phase runs. No role declares an iteration, phase or milestone complete in its own output — the Management Reviewer asks the stakeholder, and the stakeholder's answer is the gate (R004, R012). A phase that does not close takes another iteration; declared scope is never cut or deferred to close it (CON-016).
+
+**Process rules Inception established, now standing for this project.**
+
+- **A finding is corrected in the artifact, not answered in prose.** The correction lands in the artifact, the recording lens verifies it and closes it by `resolve_artifact_finding`; "addressed" in a note closes nothing.
+- **One fact, one place.** An artifact states the observed state it owns and every other artifact cites the owner's row by id. The Risk List's R011 row owns the build observation; the Test Evaluation Summary owns its own build row. No artifact restates a value its owner supersedes.
+- **No diagram title carries an iteration stamp.** Document Control alone dates an artifact.
+- **A suspect trace is cleared in the iteration it is raised** — formal trace registration by the element's author, before phase close.
+- **A `[DERIVED]` marker survives only until the stakeholder answers;** the answer is written into the artifact in the stakeholder's own words and the marker deleted. A CCB decision does not retire it.
+- **Nothing outside the declared scope is produced.** Every capability the exclusions name has no screen, no state and no component; a `[RECOMMENDATION — requires CR]` is written in the artifact, not built.
 
 **Tool references (by path and owning role).**
 
@@ -239,35 +258,49 @@ No metric is tracked for which a decision cannot be named.
 | Deployment strategy | `docs/DEPLOYMENT_STRATEGY.md` | Deployment Manager |
 | Authoritative UI design | `docs/inputs/employee-portal-design.html` | Project input |
 
-**Version policy.** Recorded for this project and enforced over the registry's latest: `.NET 10` (CON-011), `PostgreSQL 18` — major pinned, patch level floats (CON-013), and the browser target current Chrome and Edge (NFR-006).
+**Version policy.** Recorded for this project and enforced over the registry's latest: `.NET 10` (CON-011), `PostgreSQL 18` — major pinned, patch level floats (CON-013), and the browser target current Chrome and Edge (NFR-006). The Software Architecture Document's Technology baseline anchors the policy and the three libraries the declared mechanisms resolve to inside it (OIDC authentication, LDAP read, PostgreSQL access) — the policy pins no library beyond the framework, so a library resolved inside the pinned major is the Software Architect's and never a licence to move the major (R009). A version outside the policy is a Change Request.
 
-**Contribution contract.** `docs/CONTRIBUTING.md` holds the one authoritative statement of how a change is requested, labelled, branched and reviewed in this repository. Its label vocabulary, branch rules and review checklist govern every role's handoff; where another guide in the repository differs, `docs/CONTRIBUTING.md` holds.
+**Contribution contract.** `docs/CONTRIBUTING.md` holds the one authoritative statement of how a change is requested, labelled, branched and reviewed in this repository and what the architecture fixes as code and test conventions. Its label vocabulary, branch rules and review checklist govern every role's handoff; where another guide in the repository differs, `docs/CONTRIBUTING.md` holds. Conventions that belong to a discipline (design guidelines, dependency rules, the physical-schema naming convention) are authored by that discipline in its own artifact and only cited by the Development Case — the Development Case does not restate them.
 
 **Iteration preparation (repeats every iteration).**
 
 ```plantuml
 @startuml
-title Portal — Prepare Environment for an Iteration (every iteration)
+title Portal — Prepare Environment for an Iteration (runs every iteration)
 
 start
-:Process Engineer reads the prior iteration findings;
-if (any finding, CR or suspect trace targets the Development Case?) then (yes)
-  :Evolve the Development Case — delta only;
+:Process Engineer reads the findings ledger, the change request ledger
+and the prior iteration's assessment;
+if (a finding, a CR or a suspect trace targets the Development Case?) then (yes)
+  :Evolve the Development Case — the departure it names, with its reason;
 else (no)
-  :PRESERVED: Development Case —\nno changes requested;
+  :PRESERVE: Development Case — no changes requested;
 endif
 
-:Re-evaluate all 6 OPTIONAL triggers;
-:record_optional_artifact_triggers;
-:Re-record record_dc_classification\n(business-process-led, real-time-system);
-:Re-record record_version_policy\n(.NET 10 · PostgreSQL 18);
+:Re-evaluate the six OPTIONAL triggers against the artifacts now baselined;
+:record_optional_artifact_triggers — the full list, it replaces the prior one;
+:Re-record record_dc_classification — business-process-led, real-time-system;
+:Re-record record_version_policy — .NET 10, PostgreSQL 18, current Chrome and Edge;
 
-:Confirm docs/CONTRIBUTING.md\nstill carries "Working with IARI";
-note right : a finding or a stakeholder order\nis the only reason to rewrite it
+:Check docs/CONTRIBUTING.md against the architecture —
+a convention the Software Architecture Document fixes and the guide does not carry;
+if (any such convention?) then (yes)
+  :Update the guide's code and test conventions;
+else (no)
+  :leave the guide unchanged;
+endif
 
-:Downstream roles read the Development Case\nbefore their own stage;
+:Downstream roles read the Development Case before their own stage;
 stop
 @enduml
 ```
 
-**Process support during the iteration.** Questions of how a guideline applies, a template that proves ambiguous, and tool misbehaviour are Process Engineer work within the iteration in which they arise; a blocking process question is escalated in the same turn it is raised, never carried to the next iteration.
+**Process support during the iteration.** Questions of how a guideline applies, a template that proves ambiguous, and tool misbehaviour are Process Engineer work within the iteration in which they arise; a blocking process question is escalated in the same turn it is raised, never carried to the next iteration. A role that cannot apply a tailoring decision reports it with the artifact and the section it tried to follow; the answer is a change to this document or to the guide it references, recorded in the iteration it arrives in.
+
+**Elaboration process obligations (this phase, not permanent).**
+
+- **Analysis & Design is Critical here.** A component boundary, interface contract or design guideline is fixed in the Software Architecture Document or the Design Model before the Implementer codes against it; a design decision left implicit is a finding at the LCA review.
+- **The architecture baseline is verified by evidence, not by assertion.** Each architectural risk the Software Architecture Document records as a retirement mode is closed by the Implementer's mechanism built in `src/` and the Tester's execution against the CON-017 stand-ins, or by recorded reasoning where the mode is analysis-only. A number in the Software Architecture Document is not a measurement until a test run produces it.
+- **The human validation round (R003) is not team work to plan.** Validation of the real Keycloak and AD is Infrastructure's with HR; it arrives as queue time, and if it delays a milestone the remedy is another iteration — never a scope cut, never a stand-in promoted to the real system.
+- **R011's avoid stage runs first.** The Integrator's Architecture Build re-establishes a successful run of the project build at the then-head of `main` before any component build or architecture build rests on it; the Risk List's R011 row carries the observation and the plan cites it.
+- **Every component the architecture names carries an analysis-class and design-class trace**; a component with no design class is a boundary carrier only, and the Design Model says so.
