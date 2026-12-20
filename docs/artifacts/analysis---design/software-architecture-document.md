@@ -244,64 +244,6 @@ Priority for the Project Manager's iteration planning: risk carried, structural 
 | 8 | UC-008 Assign Worker Category | Low | The only write the portal makes about a person; two-column link only | CON-005, CON-007 |
 | 9 | UC-002 Read Internal News | Low | Settled by the closed category list and newest-first ordering | CON-021, CON-003 |
 
-### UC-001 Clock In and Clock Out — candidate architecture exercised
-
-```plantuml
-@startuml
-title UC-001 Clock In and Clock Out — candidate architecture exercised (Use-Case view)
-
-actor "Employee\nSTK-004" as EMP
-participant "COMP-001\nPortal Pages\n+ page script" as PAGES
-participant "COMP-008\nIdentity and\nAuthorisation" as AUTH
-participant "COMP-002\nClocking\nService" as CLK
-database "COMP-011\nPortal Data Store" as DB
-
-EMP -> PAGES : press the Clock In / Clock Out button
-activate PAGES
-PAGES -> PAGES : capture the time of the press;\ngenerate an idempotency key (AC-005)
-
-alt network available
-  PAGES -> AUTH : validate session + AD group\n(NFR-004, NFR-005)
-  activate AUTH
-  AUTH --> PAGES : authenticated employee\n(sAMAccountName — CON-009)
-  deactivate AUTH
-  PAGES -> CLK : POST clocking(clientTimestamp, idempotencyKey)
-  activate CLK
-  CLK -> DB : insert clocking if idempotency key is new,\nelse no-op (R008)
-  activate DB
-  DB --> CLK : stored / duplicate-ignored
-  deactivate DB
-  CLK --> PAGES : recorded time in UTC (CON-008)
-  deactivate CLK
-  PAGES --> EMP : confirmation, time in Europe/Madrid
-else network down
-  PAGES -> PAGES : hold the press in localStorage;\nretry the POST for up to 5 minutes
-  note right
-    One action, one queue, one entity.
-    Beyond 5 minutes the employee reports
-    the clocking to HR (CON-002).
-  end note
-end
-
-deactivate PAGES
-
-note over DB
-  The stored timestamp is the client timestamp, not the receipt time (AC-005);
-  the unique idempotency key is what makes a retried POST a no-op.
-  At most one clocking pair per calendar day in Europe/Madrid (CON-001).
-end note
-note over CLK
-  No audit row is written on this path. SS-03 is the audited-event
-  authority: news publish, edit and unpublish, worker-category change,
-  and HR clocking correction or insertion — the employee's own press
-  is not an audited event. The stored clocking row already carries who
-  (sAMAccountName, CON-009) and when (the client timestamp, in UTC).
-end note
-@enduml
-```
-
-The clocking press is one insert into the clocking family and nothing else: the stored row carries the identity and the client timestamp, so no audit append rides the 1-second path (NFR-001, SS-03). The audit append belongs to the correction path (UC-011) and to the news and category paths (SS-03).
-
 ### UC-007 Search Employee Directory — candidate architecture exercised
 
 ```plantuml
