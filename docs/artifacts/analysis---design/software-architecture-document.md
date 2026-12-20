@@ -639,6 +639,8 @@ note bottom of COMP009
   audited change; read directly from the database. No in-portal view.
   Its consumers are COMP-003, COMP-005 and COMP-007 only — the
   employee's own clocking press (COMP-002) is not an audited event.
+  Every row names its subject: the news item id, the AD user id, or the
+  AD user id and calendar date (NFR-003, R013).
 end note
 note bottom of COMP005
   CON-003: at most one featured item — enforced in the data store so it
@@ -670,7 +672,7 @@ end note
 | COMP-006 Directory Search | Searches AD by name, department or office, joins the category by id, applies the category filter | The shape of the LDAP read and the behaviour on empty attributes (R001, CON-006) |
 | COMP-007 Worker Category Registry | Reads, assigns and clears the two-column category link | The one person field the portal owns and its closed list (CON-005, CON-007) |
 | COMP-008 Identity and Authorisation | Resolves session identity and the two AD-group authorisation levels; enforces them per request | The authorisation model — two AD-group levels and nothing more (NFR-005) |
-| COMP-009 Audit Trail | Appends audit records for the events SS-03 names — news publish, edit, unpublish, worker-category change, HR clocking correction or insertion | The audit record shape and its append-only, same-transaction property (NFR-003) |
+| COMP-009 Audit Trail | Appends audit records for the events SS-03 names — news publish, edit, unpublish, worker-category change, HR clocking correction or insertion — each naming its subject | The audit record shape and its append-only, same-transaction property (NFR-003, R013) |
 | COMP-010 AD Directory Gateway | Reads the six AD-owned fields and group membership over LDAP | The isolation of the AD integration: placeholders in configuration, stand-in in test, read-only always (CON-006, CON-017) |
 | COMP-011 Portal Data Store | Persists the four record families and enforces their invariants | Persistence on PostgreSQL 18 with invariants held in the store, not in one code path (CON-013, CON-003, AC-005) |
 | COMP-012 Portal Host and Publication Boundary | Publishes the one application process on the internal estate with no external endpoint | Where the portal is reachable from — the internal network only, with no other serving surface (NFR-007) |
@@ -686,7 +688,7 @@ end note
 | DirectorySearch | COMP-006 | Search by name, department or office; optional category filter; return the six AD fields plus category |
 | CategoryRegistry | COMP-007 | Read, assign or clear the category of an AD user id from the closed list |
 | Authorisation | COMP-008 | Resolve the caller's identity and the HR/employee level; refuse a non-HR caller on HR operations |
-| AuditTrail | COMP-009 | Append an audit record for an event SS-03 names; no read path is offered in the portal |
+| AuditTrail | COMP-009 | Append an audit record for an event SS-03 names, carrying the subject that event is about — the news item id, the AD user id, or the AD user id and calendar date — and the actor and the timestamp. A record without a subject is refused. No read path is offered in the portal |
 | ADDirectoryRead | COMP-010 | Read the six AD-owned fields and group membership over LDAP; read only |
 | PortalStore | COMP-011 | Persist and query the four record families |
 | PortalEndpoint | COMP-012 | Serve the portal over HTTPS to the corporate browser, bound to the internal network only (NFR-007) |
@@ -713,6 +715,7 @@ Rules the Designer and the Implementer hold to when they refine this baseline. E
 | Invariants are store constraints | A rule that must hold for every write path is a constraint of the database, not a check in one handler: the featured flag, the idempotency key, the supersession, one effective clocking per kind per day | ADR-004, CON-001, CON-003 |
 | Never update or delete a clocking row or an audit row | Both families are append-only; a correction is a new row superseding the effective one; unpublishing flips a flag | CON-002, CON-004 |
 | An audited change and its audit row share one transaction | The three audited write paths — news, worker category, HR correction — call COMP-009 inside the same transaction that writes the change. The ordinary clocking press does not call COMP-009 at all | SS-03, ADR-007 |
+| An audit record names its subject | Every audit append carries the subject the event is about — the news item id, the AD user id, or the AD user id and calendar date. Actor and time alone do not satisfy NFR-003 | NFR-003, R013 |
 | The calendar date is resolved once, in Europe/Madrid | Resolve it at accept time and store it; never derive the day from a timestamp at query time. Timestamps are stored in UTC and displayed in Europe/Madrid | CON-008, SS-04 |
 | Closed lists are enums, not tables | The worker categories and the news categories are constants in the domain plus a store check constraint. No administration surface, no lookup table a user could extend | CON-005, CON-021 |
 | Empty is empty | An absent value — no category, empty extension, missing clock-out — is rendered or exported empty; never a zero, never a default, never an invented value | CON-005, R001, FR-009 |
