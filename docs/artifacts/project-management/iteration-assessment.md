@@ -1135,6 +1135,22 @@ No Test Case reached Executed. Forty-six were designed and attempted; every one 
 
 **Bound to later iterations, not verified here.** AC-001, AC-002 and AC-003 stay bound to Construction C-1 and C-2 and verified in Transition T-1; AC-004 to Transition T-1; AC-005's mechanism is specified and designed, was not exercised at E-1, and its execution carries into Elaboration E-2.
 
+### Elaboration iteration 2 — test results
+
+No Test Case reached Executed. Forty-six were designed and every one is Blocked, so there is no Pass and no Fail to record and no regression set. The Test Evaluation Summary's mission verdict for this iteration is MISSION NOT YET MET, on the same evidence.
+
+| Signal | Observation | What it says about the iteration |
+|---|---|---|
+| Build of `.github/workflows/ci.yml` at the head of `main` — `scm_get_build_status` | run 50531663753, commit 47818c55, success, started 2026-12-19 19:46:11Z, completed 2026-12-19 19:47:26Z | The pipeline compiles the solution and passes its unit tests. The build of record is run 50516901981 at commit 0c1a5bab; the condition that a run describes the then-head is the Risk List's R011 row. A green run that carries the web scaffold only is not a result for any Test Case |
+| Issue #15 — the integration blocker | PRs #10 (Issue #6, UC-009), #12 (Issues #7 and #8, UC-007) and #13 (Issue #5, UC-001) refused with merge conflicts on `src/Portal.Web/Program.cs` | The three subsystems the blocker names are exactly the three architecturally significant use cases. No mechanism reached the head, so no mechanism could be executed |
+| Test Case — Architecture Test Execution | 46 of 46 Blocked | No Pass, no Fail, no result recorded against any build |
+| SCM issue tracker, all states — read live at this iteration | 8 issues returned, each open: the change requests #4..#8 and the integration blocker #15, plus the self-audit process defects #9 and #14. **Issue #4 was closed `cr:complete`** on PR #11 merged into iteration/E2 | The store half moved: the migration applies on a fresh PostgreSQL 18 and two unique indexes fire. The directory half and the page-script harness did not |
+| Test Evaluation Summary § Test Summary | every declared item at *planned*; the Test Case row corrected to record 46 designed cases; Defects and Incidents restated from a live tracker read | The evidence state of the mission is unchanged from planned; the defect posture is now stated from the tracker rather than as an empty ledger |
+
+**What the iteration established about testability.** The five change requests E-1 raised as the cost of the gap have been partly answered and the residual is now named precisely: the CI provisions the ephemeral PostgreSQL 18 and the migration applies (Issue #4 closed), but a run without the store would return silently (Issue #18), the assertion that fires the supersession index, the featured trigger and the audit CHECK is missing (Issue #17), and the clocking guard's three branches are asserted only as SQL text (Issue #19). A constraint read as text is not a constraint that fired — that is the test consequence the five new issues carry.
+
+**Bound to later iterations, not verified here.** AC-001, AC-002 and AC-003 stay bound to Construction C-1 and C-2 and verified in Transition T-1; AC-004 to Transition T-1; AC-005's mechanism is designed, its store half applied, and its execution carries into the next Elaboration iteration with EC-31's wording intact.
+
 ## External Changes
 **No change request was raised this iteration.** No Change Request artifact exists in the project; the Change Control Manager's work item records its absence rather than an omission. Every open change request is therefore zero, and there is no N+1 adjustment to schedule from one.
 
