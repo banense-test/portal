@@ -3267,13 +3267,38 @@ Every state of the map is reached, exits, and names its boundary class and the i
 | News | CLS-003 NewsView | Home, Dir, NewsAdmin, Report, OffNews | Home, Dir, NewsAdmin, Report, OffNews, Expired; itself on the category filter | INT-004, INT-007 |
 | Dir | CLS-004 DirectoryView | Home, News, NewsAdmin, Report, OffDir | Home, News, NewsAdmin, Report, OffDir, Expired; itself on a search, a filter or a category write | INT-005, INT-006 (HR only), INT-007 |
 | NewsAdmin | CLS-005 NewsAdminView | Home, News, Dir, Report, NewsForm | Home, News, Dir, Report, NewsForm, Expired; itself on unpublish and feature | INT-004, INT-007 |
-| NewsForm | CLS-006 NewsFormPage | NewsAdmin | NewsAdmin; itself on a refusal | INT-004, INT-007 |
+| NewsForm | CLS-006 NewsFormPage | NewsAdmin — publish or edit | NewsAdmin; itself on a refusal | INT-004, INT-007 |
 | Report | CLS-007 ClockingReportPage | Home, News, Dir, NewsAdmin, Corr | Home, News, Dir, NewsAdmin, Corr, Expired; itself on a month change and on Export CSV | INT-002, INT-003, INT-007 |
 | Corr | CLS-008 CorrectionFormPage | Report | Report; itself on a refusal | INT-002, INT-007 |
 | OffNews | CLS-009 NoConnectionView | News | News; Expired | none — no call is made |
 | OffDir | CLS-009 NoConnectionView | Dir | Dir; Expired | none — no call is made |
 | Expired | CLS-010 SessionExpiredPage | every authenticated screen | SignIn; Out | none — re-authentication goes to Keycloak (SS-01) |
 | Out | no boundary class — terminal | Home (Sign out), ToHR, Expired | — | none |
+
+**Sidebar entry to destination state.** The CON-019 shell carries seven sidebar entries over five destination states; the map draws one transition per destination state, not one per entry.
+
+| Sidebar entry | Destination state | Rendered for | Label |
+|---|---|---|---|
+| Home | Home (CLS-002) | Employee, HR Administrator | Home |
+| Clock In/Out | Home (CLS-002) | Employee, HR Administrator | the same view — the clocking card is drawn once on the landing screen | 
+| News | News (CLS-003) | Employee, HR Administrator | News |
+| Directory | Dir (CLS-004) | Employee, HR Administrator | Directory |
+| Worker categories | Dir (CLS-004) — the category control rendered | HR AD group only | the directory view, opened with the category control live (UC-008) |
+| Publish news | NewsAdmin (CLS-005) | HR AD group only | below the role separator |
+| Clocking report | Report (CLS-007) | HR AD group only | below the role separator |
+
+**Transitions the E-2 design fixes.** Each was verified against the design-level realization that implements it.
+
+| Transition | Design-level realization | What the map must carry |
+|---|---|---|
+| NewsForm → NewsAdmin on an edit | `SEQ-005` design-level (UC-004) | the save calls INT-004 `EditAsync(id, NewsDraft)`; the item keeps its identity and one `NewsEdited` audit row is appended in the same transaction — the edit is a guard on the `NewsAdmin → NewsForm` transition because an unpublished item is never edited (CON-004) |
+| NewsAdmin → NewsAdmin on feature or unfeature | `SEQ-005` design-level (UC-006) | INT-004 `SetFeaturedAsync(id, featured)`; the map carries no audit-append on this self-transition — featuring is not one of the five audited events of SS-03 |
+| Dir → Dir on a category write | `SEQ-007` design-level (UC-008) | INT-006 `AssignAsync` / `ClearAsync`; a refusal outside the four declared values returns to the same state with the entry unchanged (CON-005) |
+| Report → Corr → Report | `SEQ-004` design-level (UC-011) | INT-002 `CorrectAsync` / `InsertAsync`; one `ClockingCorrected` audit row with subject the worker and the calendar date, in the same transaction; the original row is never updated or deleted — the correction appends a superseding row (CON-002) |
+| Report → Report on month change | `SEQ-008` design-level (UC-010) | INT-002 `MonthOverviewAsync`; the view changes nothing — no write operation is reachable from this state (FR-010) |
+| Report → Report and Home → Home on Export CSV | `SEQ-003` design-level (UC-009) | INT-003 `ExportMonthAsync`; a directory that cannot resolve `FullName` refuses inline with no partial file, on either screen |
+| News → OffNews, Dir → OffDir | `SEQ-006` and `SEQ-002` design-level | the no-connection state caches nothing and returns only to the screen that raised it (AC-005) |
+| Home → Home on a press; Home → Held | `SEQ-001` design-level (UC-001) | INT-001 `RecordPressAsync(account, kind, pressedAtUtc, idempotencyKey)`; a repeated key returns `WasDuplicate = true` and writes nothing — one arrival at Home either way, so the map draws no second return path |
 
 **What the map establishes.** Every state is reachable from the entry point; the only terminal state is Out; no state lacks an exit; every refusal and every failure path returns to the state that raised it. Every HR-only transition is guarded twice — the control is not rendered for an Employee, and INT-007 `RequireHrAsync` refuses the call server-side (SS-02, NFR-005); no transition is guarded by the worker category. The screens the declared exclusions forbid — archive, delete, audit view, permission screen, category administration, employee edit, self-service correction — have no state in this map, and the UI Patterns section names them as absent.
 
