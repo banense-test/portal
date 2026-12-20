@@ -253,10 +253,7 @@ package "Mode — single-mechanism\nreal mechanism built in src/ — no branch" 
 package "Mode — analysis-only\nreasoned, no code and no branch" {
   rectangle "Sign-in and directory path proven against the\nteam's stand-ins; the real Keycloak and AD validation\nis Infrastructure's, recorded as queue time, not work" as A3
   rectangle "Version policy anchored and resolved against\nthe registry; the Integrator's Architecture Build\nconfirms CI image and estate on the pinned majors" as A9
-}
-
-package "Avoided by design in this baseline\nno prototype required" {
-  rectangle "Every audit row carries its subject — news item id,\nAD user id, or AD user id with calendar date —\nin the store schema and in the append contract (COMP-009)" as V13
+  rectangle "Every audit row carries its subject — news item id,\nAD user id, or AD user id with calendar date —\nin the store schema and in the append contract (COMP-009)" as A13
 }
 
 R1 --> M1
@@ -264,13 +261,13 @@ R6 --> M6
 R8 --> M8
 R3 --> A3
 R9 --> A9
-R13 --> V13
+R13 --> A13
 
 note bottom of M1
   A single-mechanism disposition is evolutionary: the mechanism built
   in src/ is the Construction baseline, never throwaway sample code.
 end note
-note bottom of V13
+note bottom of A13
   The avoid stage is the Designer's: CLS-025 AuditRecord, AuditEntry
   and INT-008 take the three subject attributes and the interface
   requires them per event (Risk List, R013 row).
@@ -285,7 +282,7 @@ end note
 | 3 | R006 — the clocking page script inside Razor Pages cannot hold NFR-001's thresholds | 8, Moderate | `single-mechanism` | One small page-level script on an already-rendered page; the clocking POST is one insert with no audit write and no external call (SS-03, SS-08) | The clocking page script (COMP-001) and the clocking POST (COMP-002) built in `src/` are measured: full page load from the browser's request to the page displayed and usable, including the script, under 3 s; the clocking operation under 1 s (NFR-001) |
 | 4 | R008 — a retried clocking POST is accepted twice | 6, Moderate | `single-mechanism` | Unique idempotency key on the stored clocking; the stored time is the client timestamp (ADR-004, ADR-005, SS-08) | Two POSTs carrying the same idempotency key leave exactly one clocking row in the store; the repeated POST returns the stored row and writes nothing; the calendar day still carries at most one effective clock-in and one clock-out (AC-005, CON-001) |
 | 5 | R009 — the pinned major cannot be honoured by CI or the estate | 8, Moderate | `analysis-only` | The version policy is anchored in the Technology baseline above; nothing in the architecture requires a version beyond the pins; the three libraries the mechanisms need sit on the 10.x line of the pinned stack (SS-01, SS-09) | Reasoned, no code and no branch: .NET 10 and PostgreSQL 18 are available, no pin is violated. What remains is the Integrator's Architecture Build confirming the CI image and the estate carry the pinned majors; a mismatch is a Change Request, never a floated major |
-| 6 | R013 — the audit record cannot name its subject | 9, Significant | avoided at this baseline | The subject is part of every audit row and of the append contract: the news item id, the AD user id, or the AD user id with the calendar date corrected (SS-03, Logical view AuditTrail, Process view write paths, Data View). The store columns exist (TBL-004, `ck_audit_subject`) | The avoid stage is the Designer's and is recorded in the Risk List's R013 row and the Iteration Plan: CLS-025 AuditRecord, AuditEntry and INT-008 take SubjectNewsItemId, SubjectAdUserId and SubjectCalendarDate, and INT-008 requires them per event. No prototype is required — the defect is a contract, not an unknown mechanism |
+| 6 | R013 — the audit record cannot name its subject | 9, Significant | `analysis-only` | The subject is part of every audit row and of the append contract: the news item id, the AD user id, or the AD user id with the calendar date corrected (SS-03, Logical view AuditTrail, Process view write paths, Data View). The store columns exist (TBL-004, `ck_audit_subject`) | Reasoned, no code and no branch: the defect is a contract, not an unknown mechanism. What remains is the avoid stage recorded in the Risk List's R013 row and the Iteration Plan — CLS-025 AuditRecord, AuditEntry and INT-008 take SubjectNewsItemId, SubjectAdUserId and SubjectCalendarDate, and INT-008 requires them per event |
 
 No `candidates` disposition is recorded and no candidate feature branch is opened: no two mechanisms genuinely compete anywhere in this architecture — each volatile area has one decided mechanism. The three `single-mechanism` mechanisms are evolutionary and live in `src/` as the Construction baseline.
 
