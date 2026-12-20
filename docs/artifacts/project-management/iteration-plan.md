@@ -175,54 +175,50 @@ endlegend
 
 ### Current Iteration Plan
 
-Elaboration iteration 2, work items in the order the IARI DEVELOPMENT PROCESS runs them in this phase. Every work item is a stage the process runs in Elaboration, owned by its role. No work item carries a size in hours, days, weeks or person-anything: this system measures tokens and elapsed time, and the only measured figure is the closed Inception phase actual in the Coarse Roadmap. **The plan states no build observation of its own** — the R011 row of the Risk List owns it and is cited by id wherever a work item depends on it.
+Elaboration iteration 3, work items in the order the IARI DEVELOPMENT PROCESS runs them in this phase. Every work item is a stage the process runs in Elaboration, owned by its role. No work item carries a size in hours, days, weeks or person-anything: this system measures tokens and elapsed time, and the only measured figure is the closed Inception phase actual in the Coarse Roadmap. **The plan states no build observation of its own** — the R011 row of the Risk List owns it and is cited by id wherever a work item depends on it.
 
-**What changed from the plan E-1 carried for this iteration.** The E-2 plan that stood as the Next Iteration Plan at the E-1 close is this table, its exit conditions written now that it is the current plan. Three exit criteria carried with their wording intact (EC-30, EC-31, EC-33 — Evaluation Criteria). The five approved change requests, the five Code Reviewer Majors, R011's avoid stage, R013's avoid stage and the new R014 all land in the work items below.
+**The iteration is one convergence act.** Five exit criteria carried from E-2 with their wording intact — EC-30, EC-31, EC-40, EC-41 and EC-42 (Evaluation Criteria) — each held by one blocker: Issue #15, the three approved mechanism vehicles composing over one composition root. Nothing else in the plan is the constraint; the order below puts that rebase first among the work that changes content and everything the milestone review named behind it.
 
 | # | Work item (process stage) | Owner role | Discipline / intensity | Produces | Exit condition |
 |---|---|---|---|---|---|
-| 1 | Development Case · Contribution Guide | Process Engineer | Environment — Medium | Development Case, `docs/CONTRIBUTING.md` | The Development Case checkpoint passes for E-2: classification re-recorded, the six OPTIONAL triggers re-read through the oracle, the version policy re-stated; the contribution guide's design-class inventory and test-area conventions hold |
-| 2 | Use-Case Specification | System Analyst | Requirements — High | Use-Case Model, Supplementary Specification, Vision | The news, category and HR-oversight use cases re-read against the baseline E-1 left; UC-002..UC-006, UC-008, UC-010, UC-011 unchanged in scope |
-| 3 | Use-Case Detail & NFR Thresholds | Requirements Specifier | Requirements — High | Supplementary Specification, Use-Case Model | Any threshold this iteration's execution touches stated once; no mechanism restated as a use case |
+| 1 | Development Case · Contribution Guide | Process Engineer | Environment — Medium | Development Case, `docs/CONTRIBUTING.md` | The Development Case re-recorded for E-3: classification re-recorded, the six OPTIONAL triggers re-read through the oracle, the version policy re-stated; the contribution guide's design-class inventory and test-area conventions hold |
+| 2 | Use-Case Specification | System Analyst | Requirements — High | Use-Case Model, Supplementary Specification, Vision | **Use-Case Model#F5** — the review of the amended audit classes (CLS-025, INT-008, ACL-014) against the 15 suspect Realizes edges registered, so no SUSPECT marker remains on UC-003, UC-004, UC-005, UC-008 or UC-011 before the Gate B ask; the requirements baseline otherwise stands — eleven use cases, none added or dropped |
+| 3 | Use-Case Detail & NFR Thresholds | Requirements Specifier | Requirements — High | Supplementary Specification, Use-Case Model | Thresholds stand as baselined; no mechanism restated as a use case |
 | 4 | Use-Case Storyboard | User Interface Designer | Requirements — High | Supplementary Specification, Use-Case Model | Storyboards held against the CON-019 design; no screen for an excluded capability |
-| 5 | Architecture Baseline | Software Architect | Analysis & Design — Critical | Software Architecture Document | The baseline refined for UC-002..UC-006, UC-008, UC-010, UC-011; the Architecture Baseline Gate verdict on the architecture build recorded (EC-36) |
-| 6 | Analysis Classes · Design Model | Designer | Analysis & Design — Critical | Design Model | **R013's avoid stage** — CLS-025 AuditRecord, the AuditEntry command and INT-008 carry `SubjectNewsItemId`, `SubjectAdUserId` and `SubjectCalendarDate` per `ck_audit_subject` (EC-33) |
+| 5 | Architecture Baseline | Software Architect | Analysis & Design — Critical | Software Architecture Document | The baseline stands as E-2 refined it; no design change is ordered by the review |
+| 6 | Analysis Classes · Design Model | Designer | Analysis & Design — Critical | Design Model | R013's cause stays removed — CLS-025, the AuditEntry command and INT-008 carry the three subject attributes per `ck_audit_subject`; no design change this iteration |
 | 7 | Capsules, Protocols and Signals | Capsule Designer | — | No turn: `real-time-system = false` | — |
-| 8 | Data Model | Database Designer | Analysis & Design — Critical | Design Model | TBL-004's subject columns held; the physical schema unchanged where this iteration's use cases require no change — the Data Model OPTIONAL trigger did not fire |
-| 9 | Boundary Classes and Navigation Map | User Interface Designer | Analysis & Design — Critical | Design Model | Boundary classes and the navigation map for the screens this iteration's use cases name |
+| 8 | Data Model | Database Designer | Analysis & Design — Critical | Design Model | TBL-001..TBL-004 held; the Data Model OPTIONAL trigger did not fire |
+| 9 | Boundary Classes and Navigation Map | User Interface Designer | Analysis & Design — Critical | Design Model | Boundary classes and the navigation map held |
 | 10 | Detailed Business Process Analysis | Business Process Analyst | — | No turn: `business-process-led = false` | — |
-| 11 | Executable Architecture | Implementer | Implementation — Medium | Implementation Model (in the SCM) | **Implementation Model#F1..#F5 reworked** — no dead code, no parallel store contract (INT-010 / CLS-027 bound), no unowned write path; **Issue #4** — role `portal_app` created from configuration before the GRANTs so `0001_baseline.sql` applies in one transaction; **Issue #6** — COMP-004 CSV export built to the declared contract (FR-009, SS-07) (EC-39, EC-40) |
-| 12 | Code Review (evolutionary architectural mechanism) | Code Reviewer | Implementation — Medium | Review Record | Every reworked mechanism re-reviewed and accepted; the three branches' interface use reconciled against INT-001..INT-011 (Implementation Model#F4) |
-| 13 | PoC Winner Selection · Architecture Baseline Gate | Software Architect | Implementation — Medium | Software Architecture Document | The Architecture Baseline Gate verdict on the architecture build — accepts the baseline as built, or raises a departure as a Change Request (EC-36) |
-| 14 | Architecture Build | Integrator | Implementation — Medium | Implementation Model (in the SCM) | **R014** — the three mechanism branches merged in the one order the register names: the store contract first, then the LDAP read, then the page script; **R011's avoid stage** — a successful run of `.github/workflows/ci.yml` at the then-head of `main`, its observation read from the Risk List's R011 row; **Issue #8** — the CI services the mission's Test configurations require: an ephemeral PostgreSQL 18 with `0001_baseline` applied, a stand-in directory the gateway binds to over TCP, the page-script runtime (EC-30, EC-41, EC-40) |
-| 15 | Elaboration Planning | Project Manager | Project Management — Medium | Iteration Plan, Risk List | R011, R013 and R014 re-read on what the iteration proved; the first Construction iteration planned from the closed Elaboration phase actual if the phase closes (EC-44, EC-45) |
-| 16 | Test Plan | Test Manager | Test — Medium | Test Evaluation Summary | The mission preserved; the Test Summary section records the first executed results and the build observation is read from the Risk List's R011 row |
-| 17 | Test Cases | Test Designer | Test — Medium | Test Case | **Issue #5, #6, #7** — the executed evidence for TC-001, TC-003, TC-014, TC-015, TC-019 and TC-020..TC-032 (EC-42) |
-| 18 | Architecture Test Execution | Tester | Test — Medium | Test Case | **EC-31** — the first executed results against the CON-017 stand-ins: the AC-005 retry and duplicate-rejection path, the empty AD attribute path, the CSV export contract; no case Blocked where the CI provisions what it needs (EC-42) |
+| 11 | Executable Architecture | Implementer | Implementation — Medium | Implementation Model (in the SCM) | **Issue #15 (`priority:critical`, executor Implementer) — the first content work item of the iteration** — the three approved head branches rebased onto the iteration/E2 head and composed over one composition root: `Program.cs` registering AddIdentityModule, AddDirectoryModule, AddClockingModule and AddExportModule with UseAuthentication, UseAuthorization and the clocking POST mapped, `appsettings.json` keeping Identity, Ldap and Store together; **Issue #20** — the branch reissued under a conforming name in the same rebase; **Implementation Model#F6** — `DefaultMonth()` defaults `Year` and `Month` together before any exporter or repository call |
+| 12 | Code Review (evolutionary architectural mechanism) | Code Reviewer | Implementation — Medium | Review Record | The composed heads re-reviewed and accepted; the merge order the store contract first, then the LDAP read, then the page script (R014's order); any behavioural divergence between the branches reconciled against INT-001..INT-011 |
+| 13 | PoC Winner Selection · Architecture Baseline Gate | Software Architect | Implementation — Medium | Software Architecture Document | **EC-36** — the Architecture Baseline Gate verdict recorded on the merged architecture build of the head: accepted, or a departure raised as a Change Request; the E-2 verdict on `PR #16` stands as its own record |
+| 14 | Architecture Build | Integrator | Implementation — Medium | Implementation Model (in the SCM) | **R014's avoid stage** — the three approved vehicles merged in the register's order (store contract, LDAP read, page script); **R011's avoid stage** — a successful run of `.github/workflows/ci.yml` at the then-head of `main`, its observation read from the Risk List's R011 row; **Issue #8** — the directory half of the CI verification: a stand-in directory the gateway binds to over TCP on the build (EC-30, EC-41) |
+| 15 | Elaboration Planning | Project Manager | Project Management — Medium | Iteration Plan, Risk List | R014, R011, R001, R006, R008, R010 and R012 re-read on what the iteration proved; the register carries no restated count of an owner's record; the next plan's forecast base is the closed Elaboration phase actual if the phase closes, the closed Inception actual otherwise (EC-44, EC-45) |
+| 16 | Test Plan | Test Manager | Test — Medium | Test Evaluation Summary | The Evaluation Mission is preserved; the Test Summary section records the executed results the iteration produces, read from its owners |
+| 17 | Test Cases | Test Designer | Test — Medium | Test Case | **Issue #18 (`priority:critical`)** — a run without the test store fails explicitly, never returns silently; **Issue #17** — assertions that make `ux_clocking_supersedes`, `ux_news_item_featured`, `trg_news_item_featured_clear` and `ck_audit_subject` fire on the live PostgreSQL 18; **Issue #19** — assertions that fire `trg_clocking_record_guard` in its three branches, the CHECKs, the two foreign keys and the audit privilege half |
+| 18 | Architecture Test Execution | Tester | Test — Medium | Test Case | **EC-31 and EC-42** — the first executed results against the CON-017 stand-ins for the three named paths: the AC-005 retry and duplicate-rejection path (Issue #5), the empty AD attribute path over the wire (Issue #7), the CSV export contract (Issue #6); each carries an Executed verdict — Pass or Fail, never a Blocked verdict standing in for execution |
 | 19 | Test Ideas & Coverage Analysis | Test Analyst | Test — Medium | Test Case | Coverage over UC-001, UC-007, UC-009 re-analysed on the executed results — a gap is a finding, not a waiver |
 | 20 | Deployment Topology | Deployment Manager | Deployment — Low | — (no standalone Deployment Model: the OPTIONAL trigger did not fire) | The topology stays a section of the Software Architecture Document: one internal estate, one PostgreSQL instance, Keycloak internal to the corporate network (CON-014, NFR-007) |
-| 21 | Baseline Identification Scheme | Configuration Manager | Configuration & Change Management — Medium | `docs/BRANCHING_STRATEGY.md` | The baseline identification for the merged architecture baseline |
-| 22 | Change Control | Change Control Manager | Configuration & Change Management — Medium | Change Request | Issues #4..#8 carried to closure on the evidence each Verification row names; none deferred, none rejected (EC-43) |
+| 21 | Baseline Identification Scheme | Configuration Manager | Configuration & Change Management — Medium | `docs/BRANCHING_STRATEGY.md` | The baseline identification for the merged architecture baseline; the pattern Issue #20's reissued branch conforms to is the published one |
+| 22 | Change Control | Change Control Manager | Configuration & Change Management — Medium | Change Request | **EC-40** — Issues #5, #6, #7 and #8 closed on the verification row each Issue names; #17, #19 and #20 closed on theirs; the ledger's PR #16 line corrected to the live state (Reviewer·Change Request#F1) |
 | 23 | Iteration close — merge and tag | Integrator | Implementation — Medium | Implementation Model (in the SCM) | The approved iteration-close pull request is merged where one exists, and its baseline tagged |
 | 24 | Iteration close — Iteration Assessment | Project Manager | Project Management — Medium | Iteration Assessment | Objectives met or missed against the Evaluation Criteria, recorded before the milestone review reads it (EC-46) |
-| 25 | LCA milestone review | Reviewer → Business Reviewer → Management Reviewer → Review Coordinator | — | Review Record | Every lens has inspected the artifacts its work order names; every concern answered (EC-47) |
+| 25 | LCA milestone review | Reviewer → Management Reviewer → Review Coordinator | — | Review Record | Every lens has inspected the artifacts its work order names; every concern answered; the open findings ledger is the review's input (EC-47) |
 | 26 | LCA confirmation gate | stakeholder (STK-001) | — | — | Asked once, by the Management Reviewer, after a satisfactory review; days of queue time, bounded by R004 (EC-47) |
 
-Work items 2, 3, 4, 5, 6, 8, 9, 11, 12, 13, 14, 16, 17, 18 and 19 are where this iteration's content lands. Items 7 and 10 record the two roles the process does not run on this project rather than an omission; items 20, 21 and 22 record stages the process runs that this iteration does not change (the OPTIONAL trigger of item 20 not fired, the ledger's work on item 22).
+Work items 2, 11, 12, 13, 14, 16, 17, 18, 19, 21 and 22 are where this iteration's content lands. Items 7 and 10 record the two roles the process does not run on this project rather than an omission; items 5, 6, 8, 9, 20 hold the baseline the review did not fault.
 
-**The five approved change requests are the first Implementation and Test work of this iteration.** #4 and #8 are `priority:critical` and gate the other three; #5, #6 and #7 each unblock one of the executed results EC-31 names. They are executed in work items 11, 14, 17 and 18 above (Change Request ledger).
+**What the milestone review named, and where each lands.** The LCA milestone review returned Not Accepted on EC-30, EC-41 and EC-42 and named the remedy in three parts: the CCB-approved rebase Issue #15 composes the three approved mechanism vehicles over one composition root (work item 11); the Integrator's Architecture Build then establishes the successful run at the then-head of `main` (work item 14); and the wire, script and export paths execute their first cases (work items 17 and 18). EC-31 and EC-40 are partly met and close on the same work.
 
-**The five Code Reviewer Majors on the Implementation Model are reworked in work item 11 and re-reviewed in work item 12** — one defect per finding, no deferral to Construction (Implementation Model#F1..#F5).
+**Two avoid stages, both outstanding, in dependency order.** R014's is work item 11 — the Implementer's rebase Issue #15 orders, executor named by the CCB — and it comes first because nothing merges before it. R011's is work item 14 — the Integrator's Architecture Build re-establishes a successful run of the project build at the then-head of `main` once the merge lands. The register holds both rows; the plan cites them and restates neither observation.
 
-**Three exit criteria carried from E-1 with their wording intact** — EC-30, EC-31 and EC-33 (Evaluation Criteria below). No criterion was reworded, none waived.
-
-**Two avoid stages.** R011's is work item 14 — the Integrator's Architecture Build re-establishes a successful run of the project build at the then-head of `main` after the branches merge. R013's is work item 6 — the Designer's Design Model stage adds the three subject attributes to CLS-025 and the AuditEntry command and makes INT-008 require them per event. Neither executed in E-1; both are recorded open at their row in the Risk List.
-
-**One new risk is this iteration's first Integration constraint.** R014 — the three architectural mechanism branches merge into one line for the first time. The merge order the register names is the store contract first (R008), then the LDAP read (R001), then the page script (R006), because the store contract the other two call is what they share.
+**No declared scope is cut or deferred, and no agent role is added.** Eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011. The remedy for a phase that does not close is another iteration of the phase; parallelism buys clock and pays in coordination overhead, which is exactly the contention Issue #15 records.
 
 ```plantuml
 @startgantt
-title Portal — Elaboration E-2 work items in process order and the LCA gate (unanchored, no dates)
+title Portal — Elaboration E-3 work items in process order and the LCA gate (unanchored, no dates)
 
 [Process Engineer - Development Case and Contribution Guide] lasts 1 days
 [System Analyst - Use-Case Specification] lasts 1 days
@@ -230,7 +226,7 @@ title Portal — Elaboration E-2 work items in process order and the LCA gate (u
 [UI Designer - Use-Case Storyboard] lasts 1 days
 [Software Architect - Architecture Baseline] lasts 1 days
 [Designer - Analysis Classes and Design Model] lasts 1 days
-[Database Designer - Data Model in the Design Model] lasts 1 days
+[Database Designer - Data Model] lasts 1 days
 [UI Designer - Boundary Classes and Navigation Map] lasts 1 days
 [Implementer - Executable Architecture] lasts 1 days
 [Code Reviewer - Code Review] lasts 1 days
@@ -254,8 +250,8 @@ title Portal — Elaboration E-2 work items in process order and the LCA gate (u
 [UI Designer - Use-Case Storyboard] starts at [Requirements Specifier - Use-Case Detail and NFR Thresholds]'s end
 [Software Architect - Architecture Baseline] starts at [UI Designer - Use-Case Storyboard]'s end
 [Designer - Analysis Classes and Design Model] starts at [Software Architect - Architecture Baseline]'s end
-[Database Designer - Data Model in the Design Model] starts at [Designer - Analysis Classes and Design Model]'s end
-[UI Designer - Boundary Classes and Navigation Map] starts at [Database Designer - Data Model in the Design Model]'s end
+[Database Designer - Data Model] starts at [Designer - Analysis Classes and Design Model]'s end
+[UI Designer - Boundary Classes and Navigation Map] starts at [Database Designer - Data Model]'s end
 [Implementer - Executable Architecture] starts at [UI Designer - Boundary Classes and Navigation Map]'s end
 [Code Reviewer - Code Review] starts at [Implementer - Executable Architecture]'s end
 [Software Architect - Architecture Baseline Gate] starts at [Code Reviewer - Code Review]'s end
@@ -277,48 +273,57 @@ title Portal — Elaboration E-2 work items in process order and the LCA gate (u
 
 ```plantuml
 @startuml
-title Portal — Elaboration E-2 critical chain: sequential agent stretches from iteration start to the LCA gate
+title Portal — Elaboration E-3 critical chain: sequential agent stretches from iteration start to the LCA gate
 
 start
 
 :Process Engineer — Development Case · Contribution Guide
 Environment — Medium
-the Development Case re-recorded for E-2; docs/CONTRIBUTING.md conventions held;
+the Development Case re-recorded for E-3, docs/CONTRIBUTING.md conventions held;
 
 :Requirements — Use-Case Specification, thresholds, storyboard
 System Analyst, Requirements Specifier, User Interface Designer — High
-the news, category and HR-oversight use cases re-read against the baseline E-1 left;
+the requirements baseline stands — UC-001..UC-011 trace 1:1 to FR-001..FR-011
+and the System Analyst registers the review of the amended audit classes against
+the 15 Realizes edges of the milestone trace tree (Use-Case Model F5);
 
-:Analysis & Design — the baseline refined for the remaining use cases
+:Analysis & Design — the baseline held
 Software Architect, Designer, Database Designer, User Interface Designer — Critical
-UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011 designed against it
-R013's avoid stage: CLS-025 AuditRecord, the AuditEntry command and INT-008
-carry SubjectNewsItemId, SubjectAdUserId and SubjectCalendarDate;
+no design change is ordered: the baseline E-2 refined stands;
 
-:Implementation — the five Majors reworked, the five CRs executed
+:Implementation — the Issue #15 rebase is the first work item
 Implementer — Medium
-Implementation Model#F1..#F5 reworked; Issue #4 (role portal_app before the GRANTs)
-Issue #6 (COMP-004 CSV export to the declared contract)
-Issue #5 (clocking-retry.js exercised by a harness);
+the three approved head branches composed over one composition root —
+Program.cs registering AddIdentityModule, AddDirectoryModule, AddClockingModule
+and AddExportModule, appsettings.json keeping Identity, Ldap and Store together,
+the branch Issue #20 names reissued under a conforming pattern and
+Implementation Model F6 corrected in the same rebase;
 
 :Implementation — Code Review
 Code Reviewer — Medium
-every reworked mechanism re-reviewed; the three branches' interface use reconciled
-against INT-001..INT-011 (Implementation Model#F4);
+the composed heads re-reviewed, the merge order the store contract first,
+then the LDAP read, then the page script;
 
-:Implementation — the three branches merge, then the Architecture Build
-Integrator and Software Architect — Medium
-R014: merge in the order the store contract first, then the LDAP read, then the page script
-R011's avoid stage: a successful run of the project build at the then-head of main
-Issue #8: the CI services the mission's Test configurations require;
+:Implementation — the merge and the Architecture Build
+Integrator — Medium
+R014's avoid stage, then R011's: the approved vehicles merged in the order
+the register names, then a successful run of the project build at the then-head
+of main — the observation read from the Risk List R011 row;
+
+:Implementation — the Architecture Baseline Gate
+Software Architect — the verdict on the architecture build: accepted, or a
+departure raised as a Change Request;
 
 :Project Management — Elaboration Planning
 Iteration Plan, Risk List — Medium;
 
-:Test — the first executed results
+:Test — the store assertions and the first executed results
 Test Manager, Test Designer, Tester, Test Analyst — Medium
-Issue #5, #6, #7: TC-001, TC-003, TC-014, TC-015, TC-019, TC-020..TC-032 executed
-against the CON-017 stand-ins provisioned by Issue #8;
+Issues #18, #17 and #19 — a run without the store fails, and the assertions that
+fire ux_clocking_supersedes, ux_news_item_featured, trg_news_item_featured_clear,
+ck_audit_subject, trg_clocking_record_guard, the CHECKs, the foreign keys and
+the privilege half
+Issues #5, #6 and #7 — the AC-005 retry, the LDAP wire, the CSV export;
 
 :Deployment — Deployment Topology
 Deployment Manager — Low
@@ -326,7 +331,8 @@ a section of the Software Architecture Document — no standalone Deployment Mod
 
 :Configuration & Change Management — two stages
 Configuration Manager — Baseline Identification Scheme
-Change Control Manager — Change Control;
+Change Control Manager — Change Control, the ledger corrected to the live state
+of PR #16 and every open CR closed on the verification row its Issue names;
 
 if (an iteration-close pull request exists?) then (yes)
   :Integrator — merge the approved iteration-close PR and tag the baseline;
@@ -338,7 +344,7 @@ endif
 records the objectives met or missed against the exit criteria;
 
 :LCA milestone review
-Reviewer -> Business Reviewer -> Management Reviewer -> Review Coordinator;
+Reviewer to Management Reviewer to Review Coordinator;
 
 :Stakeholder LCA confirmation gate
 human queue time — days of waiting, no estimate;
@@ -350,14 +356,14 @@ legend right
   3 iterations, 21,539,828 tokens of agent work, 1.2 h of agent elapsed time,
   60 min of stakeholder queue time. No Elaboration phase actual exists:
   the phase has not closed, so none is quoted and no per-iteration figure
-  is used as a base (Iteration Plan#F2). The measured spend of the live
+  is used as a base (Iteration Plan F2). The measured spend of the live
   Elaboration spell is recorded in the Iteration Assessment and carried
   by the Risk List's R007 row — cited by id, never restated here.
   No token cap exists (CON-016).
   Stakeholder queue time is reported apart and never summed into agent time.
   The human gate is risk R004 — ceiling 14 days of queue time, after which
   the process suspends and nothing is auto-filled.
-  Business Modeling is inactive (business-process-led = false);
+  Business Modeling is inactive (business-process-led = false),
   Capsule Designer — real-time-system = false.
 endlegend
 @enduml
