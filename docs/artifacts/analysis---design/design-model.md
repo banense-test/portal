@@ -1002,6 +1002,499 @@ end note
 @enduml
 ```
 
+### Design-level realizations — design classes, interface operations and store calls per use-case realization
+
+SEQ-001's design-level realization is the diagram that closes the resolution block above. The seven diagrams below give the same resolution for SEQ-002..SEQ-008 (UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-010, UC-011): the design class behind each analysis lifeline, the INT-NNN operation each message is coded as, the repository call on CLS-027 and the store invariant or constraint that holds the outcome.
+
+#### Design-level realization — SEQ-005, UC-003 / UC-004 / UC-005 / UC-006
+
+```plantuml
+@startuml
+title Design-level realization SEQ-005 — UC-003, UC-004, UC-005, UC-006: the news write path, the featured-at-most-one invariant and the audit row
+
+actor "HR Administrator\nHR AD group — NFR-005" as HR
+boundary "CLS-006 NewsFormPage\nCOMP-001" as FORM
+boundary "CLS-005 NewsAdminView\nCOMP-001" as ADMIN
+control "CLS-023 PortalAuthorizer\nCOMP-008" as AUTH
+control "CLS-017 NewsService\nCOMP-005" as NEWS
+control "CLS-024 AuditTrailWriter\nCOMP-009" as AUDIT
+entity "CLS-018 NewsItem\nTBL-002" as ITEM
+entity "CLS-025 AuditRecord\nTBL-004" as AUD
+database "CLS-027 PortalStore\nCOMP-011" as STORE
+
+== UC-003 Publish News Item ==
+HR -> FORM : title, body, date, category and the featured flag
+activate FORM
+FORM -> AUTH : INT-007 RequireHrAsync(principal)
+AUTH --> FORM : Caller(SamAccountName, IsHrAdministrator = true)
+FORM -> NEWS : INT-004 PublishAsync(NewsDraft)
+activate NEWS
+NEWS -> NEWS : validate title and body non-empty; Category one of the four declared values (CON-021)
+alt a required field is empty or the category is outside the closed list
+  NEWS --> FORM : refused — nothing stored, nothing audited
+else valid
+  NEWS -> STORE : INT-010 BeginTransactionAsync()
+  STORE --> NEWS : tx
+  opt item.Feature is set
+    NEWS -> STORE : INewsRepository.ClearFeaturedExceptAsync(null) — the item featured now is cleared (CON-003)
+    STORE --> NEWS : cleared
+  end
+  NEWS -> STORE : INewsRepository.UpsertAsync(NewsItem: IsPublished = true, IsFeatured = item.Feature)
+  STORE --> NEWS : Id
+  NEWS -> AUDIT : INT-008 AppendAsync(AuditEntry: NewsPublished, ActorAccount, OccurredAtUtc, SubjectNewsItemId = Id, tx)
+  activate AUDIT
+  AUDIT -> AUDIT : ValidateSubject(entry) — exactly the subject of its event
+  AUDIT -> STORE : IAuditRepository.InsertAsync(AuditRecord)
+  STORE --> AUDIT : AuditRecord inserted in tx
+  AUDIT --> NEWS : appended
+  deactivate AUDIT
+  NEWS -> STORE : tx.Commit()
+  NEWS --> FORM : NewsItem(Id)
+  deactivate NEWS
+  FORM --> HR : confirmation — published and audited against the item
+end
+deactivate FORM
+
+== UC-004 Edit Published News Item ==
+HR -> FORM : corrected title, body, date, category or featured flag
+FORM -> NEWS : INT-004 EditAsync(id, NewsDraft)
+activate NEWS
+NEWS -> STORE : INT-010 BeginTransactionAsync()
+NEWS -> STORE : INewsRepository.FindByIdAsync(id)
+alt the item is missing or IsPublished = false
+  STORE --> NEWS : the missing or unpublished row
+  NEWS --> FORM : refused — an unpublished item is never edited (CON-004)
+else the item is published
+  opt item.Feature is newly set
+    NEWS -> STORE : INewsRepository.ClearFeaturedExceptAsync(id)
+  end
+  NEWS -> STORE : INewsRepository.UpsertAsync(NewsItem with the edited values)
+  NEWS -> AUDIT : INT-008 AppendAsync(AuditEntry: NewsEdited, SubjectNewsItemId = id, tx)
+  AUDIT -> STORE : IAuditRepository.InsertAsync(AuditRecord)
+  NEWS -> STORE : tx.Commit()
+  NEWS --> FORM : NewsItem(id)
+end
+deactivate NEWS
+
+== UC-005 Unpublish News Item ==
+HR -> ADMIN : unpublish a published item
+activate ADMIN
+ADMIN -> NEWS : INT-004 UnpublishAsync(id)
+activate NEWS
+NEWS -> STORE : INT-010 BeginTransactionAsync()
+NEWS -> STORE : INewsRepository.UpsertAsync(NewsItem: IsPublished = false, IsFeatured = false)
+note right of STORE
+  CON-004: the row stays — no delete operation exists.
+  CON-003: when it was featured, IsFeatured is cleared and no
+  other item is promoted.
+end note
+NEWS -> AUDIT : INT-008 AppendAsync(AuditEntry: NewsUnpublished, SubjectNewsItemId = id, tx)
+AUDIT -> STORE : IAuditRepository.InsertAsync(AuditRecord)
+NEWS -> STORE : tx.Commit()
+NEWS --> ADMIN : NewsItem(id)
+deactivate NEWS
+ADMIN --> HR : confirmation — hidden from employees, the record kept
+deactivate ADMIN
+
+== UC-006 Feature News Item ==
+HR -> ADMIN : set or clear the featured flag
+ADMIN -> NEWS : INT-004 SetFeaturedAsync(id, featured)
+activate NEWS
+NEWS -> STORE : INT-010 BeginTransactionAsync()
+alt featured = true
+  NEWS -> STORE : INewsRepository.ClearFeaturedExceptAsync(id) — at most one featured (CON-003)
+  NEWS -> STORE : INewsRepository.UpsertAsync(NewsItem: IsFeatured = true)
+else featured = false
+  NEWS -> STORE : INewsRepository.UpsertAsync(NewsItem: IsFeatured = false) — no replacement chosen
+end
+NEWS -> STORE : tx.Commit()
+NEWS --> ADMIN : NewsItem(id)
+deactivate NEWS
+ADMIN --> HR : confirmation — the banner appears or none appears
+deactivate ADMIN
+
+note over AUDIT
+  NFR-003: NewsPublished, NewsEdited and NewsUnpublished each append one audit row
+  naming the item (SubjectNewsItemId) with ActorAccount and OccurredAtUtc, inside the
+  same transaction as the change. Featuring is not an audited event (SS-03).
+end note
+@enduml
+```
+
+#### Design-level realization — SEQ-007, UC-008
+
+```plantuml
+@startuml
+title Design-level realization SEQ-007 — UC-008 Assign Worker Category: the closed list, the two-column link write and its audit row in one transaction
+
+actor "HR Administrator\nHR AD group — NFR-005" as HR
+boundary "CLS-004 DirectoryView\ncategory control — COMP-001" as VIEW
+control "CLS-023 PortalAuthorizer\nCOMP-008" as AUTH
+control "CLS-021 WorkerCategoryService\nCOMP-007" as CAT
+control "CLS-024 AuditTrailWriter\nCOMP-009" as AUDIT
+entity "CLS-022 WorkerCategoryLink\nTBL-003" as LINK
+entity "CLS-025 AuditRecord\nTBL-004" as AUD
+database "CLS-027 PortalStore\nCOMP-011" as STORE
+
+HR -> VIEW : choose a category for the worker, or clear the current one
+activate VIEW
+VIEW -> AUTH : INT-007 RequireHrAsync(principal)
+AUTH --> VIEW : Caller(SamAccountName, IsHrAdministrator)
+alt the caller is not in the HR AD group
+  VIEW --> HR : refused server-side — the control is hidden and the call refused (SS-02)
+else HR level
+  VIEW -> CAT : INT-006 AssignAsync(adUserId, category) | ClearAsync(adUserId)
+  activate CAT
+
+  alt AssignAsync with a value outside the four declared categories
+    CAT --> VIEW : refused — no fifth value exists (CON-005)
+  else the value is one of Full-time, Part-time, Contractor, Intern, or the call is ClearAsync
+    CAT -> STORE : INT-010 BeginTransactionAsync()
+    STORE --> CAT : tx
+    alt AssignAsync
+      CAT -> STORE : ICategoryRepository.UpsertAsync(adUserId, category)
+      note right of STORE
+        INSERT ... ON CONFLICT (ad_user_id) DO UPDATE SET category = EXCLUDED.category —
+        the two-column link, ad_user_id the primary key (CON-007).
+      end note
+    else ClearAsync
+      CAT -> STORE : ICategoryRepository.RemoveAsync(adUserId)
+      note right of STORE
+        The link row is deleted; the employee still appears in the directory
+        and in the export with a blank category (CON-005).
+      end note
+    end
+    STORE --> CAT : written
+
+    CAT -> AUDIT : INT-008 AppendAsync(AuditEntry: CategoryChanged,\nActorAccount, OccurredAtUtc, SubjectAdUserId = adUserId, tx)
+    activate AUDIT
+    AUDIT -> AUDIT : ValidateSubject(entry) — SubjectAdUserId set, the other subject attributes null
+    AUDIT -> STORE : IAuditRepository.InsertAsync(AuditRecord)
+    STORE --> AUDIT : AuditRecord inserted in tx
+    alt the audit insert fails
+      AUDIT --> CAT : the insert failed
+      CAT -> STORE : tx.Rollback()
+      CAT --> VIEW : CategoryResult(Succeeded = false) — a change without its audit row never commits
+    else the audit row is appended
+      AUDIT --> CAT : appended
+      deactivate AUDIT
+      CAT -> STORE : tx.Commit()
+      CAT --> VIEW : CategoryResult(Succeeded = true)
+      note right of CAT
+        Nothing is written to Active Directory (CON-006).
+        The worker category never drives access control (NFR-005).
+        On a clear the subject is the same AD user id: the link row is
+        gone, the audit row keeps who it was about (NFR-003).
+      end note
+    end
+    deactivate CAT
+    VIEW --> HR : confirmation — the author, the timestamp and the worker are recorded
+  end
+end
+deactivate VIEW
+@enduml
+```
+
+#### Design-level realization — SEQ-004, UC-011
+
+```plantuml
+@startuml
+title Design-level realization SEQ-004 — UC-011 Correct or Insert Clockings: the superseding row and its audit row in one transaction
+
+actor "HR Administrator\nHR AD group — NFR-005" as HR
+boundary "CLS-008 CorrectionFormPage\nCOMP-001" as FORM
+control "CLS-023 PortalAuthorizer\nCOMP-008" as AUTH
+control "CLS-014 HrClockingService\nCOMP-003" as CORR
+control "CLS-024 AuditTrailWriter\nCOMP-009" as AUDIT
+entity "CLS-013 ClockingRecord\nTBL-001" as REC
+entity "CLS-025 AuditRecord\nTBL-004" as AUD
+database "CLS-027 PortalStore\nCOMP-011" as STORE
+
+HR -> FORM : employee, calendar date, correct or insert, the times and the reason
+activate FORM
+FORM -> AUTH : INT-007 RequireHrAsync(principal)
+AUTH --> FORM : Caller(SamAccountName, IsHrAdministrator)
+alt the caller is not in the HR AD group
+  FORM --> HR : refused server-side — there is no self-service path (CON-002)
+else HR level
+  FORM -> CORR : INT-002 CorrectAsync(ClockingCorrection) | InsertAsync(ClockingCorrection)
+  activate CORR
+
+  CORR -> CORR : ValidateDay(command, effective) — Reason non-empty; the times fall on command.CalendarDate in Europe/Madrid; no second effective pair that day (CON-001, CON-002)
+  alt validation fails — empty reason, a time across midnight, a second pair
+    CORR --> FORM : CorrectionResult(Succeeded = false, Refusal) — nothing stored, nothing audited
+  else validation holds
+    CORR -> STORE : INT-010 BeginTransactionAsync()
+    STORE --> CORR : tx
+    CORR -> STORE : IClockingRepository.FindEffectiveAsync(command.EmployeeAccount, command.CalendarDate, command.Kind)
+    STORE --> CORR : the effective row — absent on an insertion
+
+    CORR -> STORE : IClockingRepository.InsertAsync(ClockingRecord: IsCorrection = true, PressedAtUtc = Madrid time on CalendarDate, SupersedesClockingId = effective.Id)
+    note right of STORE
+      CON-002, SS-12: the original row is never updated and never deleted —
+      the correction appends a row and the effective row is the one no other
+      row supersedes. ux_clocking_supersedes makes a row superseded at most once.
+      CorrectAsync supersedes the effective row; InsertAsync supersedes nothing
+      (SupersedesClockingId = null) and appends the missing row.
+    end note
+    STORE --> CORR : ClockingId
+    note right of REC
+      trg_clocking_record_guard: calendar_date is the Europe/Madrid date of
+      pressed_at_utc; a superseding row keeps the employee, date and kind of
+      the row it supersedes.
+    end note
+
+    CORR -> AUDIT : INT-008 AppendAsync(AuditEntry: ClockingCorrected,\nActorAccount, OccurredAtUtc, SubjectAdUserId = command.EmployeeAccount,\nSubjectCalendarDate = command.CalendarDate,\nPreviousValue = the effective time, Reason = command.Reason, tx)
+    activate AUDIT
+    AUDIT -> AUDIT : ValidateSubject(entry) — worker and day set; previous value and reason present (NFR-003)
+    AUDIT -> STORE : IAuditRepository.InsertAsync(AuditRecord)
+    STORE --> AUDIT : AuditRecord inserted in tx
+    alt the audit insert fails
+      AUDIT --> CORR : the insert failed
+      CORR -> STORE : tx.Rollback()
+      CORR --> FORM : CorrectionResult(Succeeded = false) — a correction without its audit record never commits
+    else the audit row is appended
+      AUDIT --> CORR : appended
+      deactivate AUDIT
+      CORR -> STORE : tx.Commit()
+      CORR --> FORM : CorrectionResult(Succeeded = true, ClockingId) — the day then exports Corrected = Y (FR-009)
+    end
+    deactivate CORR
+    FORM --> HR : the confirmation, or the failure — nothing stored on a failure
+  end
+end
+deactivate FORM
+@enduml
+```
+
+#### Design-level realization — SEQ-003, UC-009
+
+```plantuml
+@startuml
+title Design-level realization SEQ-003 — UC-009 Export Monthly Clocking CSV: the Madrid month window and the eight-column contract
+
+actor "HR Administrator\nHR AD group — NFR-005" as HR
+boundary "CLS-007 ClockingReportPage\nCOMP-001" as PAGE
+control "CLS-023 PortalAuthorizer\nCOMP-008" as AUTH
+control "CLS-015 ClockingReportExporter\nCOMP-004" as EXP
+control "CLS-021 WorkerCategoryService\nCOMP-007" as CAT
+control "CLS-026 LdapDirectoryGateway\nCOMP-010" as GATE
+entity "CLS-016 ExportRow\nnot persisted" as ROW
+database "CLS-027 PortalStore\nCOMP-011" as STORE
+
+HR -> PAGE : choose the calendar month, ask for the export
+activate PAGE
+PAGE -> AUTH : INT-007 RequireHrAsync(principal)
+AUTH --> PAGE : Caller(SamAccountName, IsHrAdministrator)
+alt the caller is not in the HR AD group
+  PAGE --> HR : refused server-side — nothing read, nothing exported
+else HR level
+  PAGE -> EXP : INT-003 ExportMonthAsync(year, month)
+  activate EXP
+
+  EXP -> STORE : IClockingRepository.FindByMadridMonthAsync(year, month)
+  note right of STORE
+    Window: 00:00 on the first day to 23:59:59 on the last day, Europe/Madrid
+    (SS-07, CON-008). A plain range on the stored calendar_date column —
+    ix_clocking_calendar_date.
+  end note
+  STORE --> EXP : clocking rows — EmployeeAccount, CalendarDate, Kind,\nPressedAtUtc, IsCorrection, SupersedesClockingId
+
+  EXP -> EXP : GroupByEmployeeDay(rows) — one entry per employee per calendar date\nwith at least one clocking; a day with no clocking produces no row (FR-009)
+  EXP -> CAT : INT-006 ReadAsync(accounts)
+  CAT --> EXP : AD user id to category — an absent map entry is a blank category (CON-005)
+  EXP -> GATE : INT-009 ReadEmployeesAsync(query for the accounts)
+  activate GATE
+  GATE --> EXP : AdUserRecord per account (FullName) — or a read failure
+  deactivate GATE
+
+  alt Active Directory unreachable
+    EXP --> PAGE : ExportResult refusal — no partial file is produced
+    note right of EXP
+      FullName cannot be resolved and no local copy exists (CON-006, AC-005).
+    end note
+  else the directory answered
+    EXP -> ROW : ExportRow per employee-day
+    activate ROW
+    ROW -> ROW : ToCsvLine() — EmployeeId, FullName, WorkerCategory, Date,\nClockIn, ClockOut, HoursWorked, Corrected, in this order
+    note right of ROW
+      FR-009, SS-07: Date ISO 8601; ClockIn and ClockOut 24-hour HH:mm without
+      seconds, Madrid local; HoursWorked two decimals from the recorded times —
+      not from the minute-rounded display; Corrected = Y when an IsCorrection row
+      exists for that employee and date; ClockOut and HoursWorked EMPTY where no
+      clock-out exists — never a zero; WorkerCategory empty where no link exists.
+      ToCsvLine formats with InvariantCulture.
+    end note
+    ROW --> EXP : the CSV line
+    deactivate ROW
+    EXP --> PAGE : ExportResult(FileName, RowCount, Csv) — nothing in the store was modified
+    deactivate EXP
+    PAGE --> HR : the file
+  end
+end
+deactivate PAGE
+@enduml
+```
+
+#### Design-level realization — SEQ-006, UC-002
+
+```plantuml
+@startuml
+title Design-level realization SEQ-006 — UC-002 Read Internal News: the published list, the featured banner and the category filter
+
+actor "Employee\nSTK-004" as EMP
+boundary "CLS-003 NewsView\nCOMP-001" as VIEW
+control "CLS-023 PortalAuthorizer\nCOMP-008" as AUTH
+control "CLS-017 NewsService\nCOMP-005" as NEWS
+entity "CLS-018 NewsItem\nTBL-002" as ITEM
+database "CLS-027 PortalStore\nCOMP-011" as STORE
+
+EMP -> VIEW : open the news list
+activate VIEW
+VIEW -> AUTH : INT-007 ResolveCallerAsync(principal)
+AUTH --> VIEW : Caller(SamAccountName, IsHrAdministrator)
+VIEW -> NEWS : INT-004 ListPublishedAsync(category = null)
+activate NEWS
+alt the corporate network or the store is unreachable
+  NEWS --> VIEW : the call fails
+  VIEW --> EMP : the no-connection message — nothing is cached (AC-005)
+else the list answered
+  NEWS -> STORE : INewsRepository.ListPublishedAsync(null)
+  STORE --> NEWS : published items, newest first — an unpublished row is never returned (CON-004),\nix_news_item_published already in output order
+  NEWS -> STORE : INewsRepository.FindFeaturedAsync()
+  STORE --> NEWS : the featured item, or none — ux_news_item_featured
+  NEWS --> VIEW : NewsList(Items, Featured)
+  deactivate NEWS
+  VIEW --> EMP : the featured item as a banner at the top, or no banner when none is flagged (CON-003, FR-002)
+  deactivate VIEW
+end
+
+opt a category filter is applied (General, HR, IT, Events — CON-021)
+  EMP -> VIEW : choose one of the four categories
+  VIEW -> NEWS : INT-004 ListPublishedAsync(category)
+  activate NEWS
+  NEWS -> STORE : INewsRepository.ListPublishedAsync(category)
+  STORE --> NEWS : matching published items — ix_news_item_published_category
+  NEWS --> VIEW : NewsList(Items, Featured)
+  deactivate NEWS
+  VIEW --> EMP : the filtered list — reading stays one-way: no comment, no reaction (FR-002)
+end
+
+note over EMP, STORE
+  NFR-005: the employee level is read access only; no write operation of INT-004 is reachable
+  from this view. Nothing about the news is cached on the client: every open is a read (AC-005).
+end note
+@enduml
+```
+
+#### Design-level realization — SEQ-002, UC-007
+
+```plantuml
+@startuml
+title Design-level realization SEQ-002 — UC-007 Search Employee Directory: the read-through LDAP read and the category join
+
+actor "Employee\nSTK-004" as EMP
+boundary "CLS-004 DirectoryView\nCOMP-001" as VIEW
+control "CLS-023 PortalAuthorizer\nCOMP-008" as AUTH
+control "CLS-019 DirectorySearchService\nCOMP-006" as DIR
+control "CLS-026 LdapDirectoryGateway\nCOMP-010" as GATE
+control "CLS-021 WorkerCategoryService\nCOMP-007" as CAT
+entity "CLS-020 DirectoryEntry\nnot persisted" as ENTRY
+
+EMP -> VIEW : search by name, department or office\nwith an optional worker-category filter
+activate VIEW
+VIEW -> AUTH : INT-007 ResolveCallerAsync(principal)
+AUTH --> VIEW : Caller(SamAccountName, IsHrAdministrator)
+VIEW -> DIR : INT-005 SearchAsync(DirectoryCriteria)
+activate DIR
+
+DIR -> GATE : INT-009 ReadEmployeesAsync(AdSearchQuery)
+activate GATE
+GATE -> GATE : BuildFilter(query) — the criteria are pushed into the LDAP filter
+note right of GATE
+  CON-006: the six AD-owned fields are read per request over LDAP.
+  No local copy exists and nothing is cached.
+  R001: an absent attribute is null — no default invented.
+end note
+GATE --> DIR : AdUserRecord[] — JobTitle or Extension may be null
+deactivate GATE
+
+alt LDAP unreachable or the bind fails
+  DIR --> VIEW : the call fails
+  VIEW --> EMP : the no-connection message — nothing is cached (AC-005)
+else the directory answered
+  DIR -> CAT : INT-006 ReadAsync(adUserIds of the records)
+  activate CAT
+  CAT --> DIR : AD user id to category — an id with no link is absent from the map (CON-005)
+  deactivate CAT
+  DIR -> ENTRY : project each AdUserRecord plus its category
+  ENTRY --> DIR : DirectoryEntry(Name, JobTitle, Department, Office, Email, Extension, Category)
+  opt a category filter is given
+    DIR -> DIR : keep entries whose Category matches — an entry with no category never matches (CON-005)
+  end
+  opt no entry matches
+    DIR -> DIR : empty result list
+  end
+  DIR --> VIEW : DirectoryEntry[]
+  deactivate DIR
+  VIEW --> EMP : colleague list — an empty attribute renders empty, no default (R001)
+  deactivate VIEW
+end
+
+note over VIEW, DIR
+  CON-006: the six AD fields are read-only in the portal — no edit form exists.
+  CON-005: the category is descriptive only and never drives access control (NFR-005).
+end note
+@enduml
+```
+
+#### Design-level realization — SEQ-008, UC-010
+
+```plantuml
+@startuml
+title Design-level realization SEQ-008 — UC-010 View All Employees' Clockings: the read-only oversight surface
+
+actor "HR Administrator\nHR AD group — NFR-005" as HR
+boundary "CLS-007 ClockingReportPage\nCOMP-001" as PAGE
+control "CLS-023 PortalAuthorizer\nCOMP-008" as AUTH
+control "CLS-014 HrClockingService\nCOMP-003" as OVER
+database "CLS-027 PortalStore\nCOMP-011" as STORE
+
+HR -> PAGE : choose the calendar month to view
+activate PAGE
+PAGE -> AUTH : INT-007 RequireHrAsync(principal)
+AUTH --> PAGE : Caller(SamAccountName, IsHrAdministrator)
+alt the caller is not in the HR AD group
+  PAGE --> HR : refused server-side (SS-02)
+else HR level
+  PAGE -> OVER : INT-002 MonthOverviewAsync(year, month)
+  activate OVER
+  OVER -> STORE : IClockingRepository.FindByMadridMonthAsync(year, month)
+  note right of STORE
+    Window: the Madrid calendar month (SS-07, CON-008); ix_clocking_calendar_date.
+    Every employee's clockings — no account filter: this is the oversight read (FR-010).
+  end note
+  STORE --> OVER : clocking rows of the month
+  OVER -> OVER : group by EmployeeAccount and CalendarDate — the effective row of each kind (CON-001)
+  OVER -> OVER : mark IsComplete false where no clock-out exists; IsCorrected from IsCorrection
+  OVER --> PAGE : ClockingOverviewRow[]
+  deactivate OVER
+  PAGE --> HR : the month's overview — HR spots the incomplete day (FR-010)
+  note right of PAGE
+    FR-010: this view changes nothing. Acting on the incomplete day is UC-011
+    (SEQ-004); exporting the month is UC-009 (SEQ-003). No write path starts here
+    and no store operation other than the read is called.
+  end note
+end
+deactivate PAGE
+
+note over PAGE, STORE
+  FR-009: a day with no clocking produces no row — the portal records clockings, not absences.
+  CON-001: a clocking still open at midnight is an incomplete day for that date only.
+end note
+@enduml
+```
+
 ## Design Packages and Classes
 ### Package organisation and dependency direction
 
