@@ -652,6 +652,8 @@ end note
 ### Review Coordinator lens
 <!-- review: Elaboration I3 -->
 
+<!-- review: Elaboration I3 -->
+
 <!-- review: Elaboration I3 — LCA milestone review, moderation round 1 -->
 
 **LENS PARTICIPATION IN THIS REVIEW** (authoritative, copied from the Work Order, not from the artifact): Technical/Reviewer EXECUTED; Business/BusinessReviewer EXECUTED; Management/ManagementReviewer EXECUTED. A lens that did not execute is written below as INACTIVE — none is.
@@ -682,6 +684,111 @@ Every lens executed its inspection: the Reviewer over 11 artifacts and 132 answe
 **What the moderation leaves standing.** The review is **not yet satisfactory**: round 1 leaves both concerns with the Reviewer lens, whose answers the next round verifies. A lens it questioned is called again at most twice; a round that raises no concern leaves the review satisfactory. Until then the gate is not put to the stakeholder — the Management Reviewer asks Gate B once, only after satisfactory moderation.
 
 **The verdict this moderation yields for the phase** — the three lens verdicts at this milestone all read Not Accepted, the two open Majors (Review Record#F2 — the gate-progression record that closes only on the stakeholder's Gate B grant; Implementation Model#F7 — the Major the Code Reviewer holds PR #24 on) stand, and the convergence work is one further iteration of the phase (the F7 correction on PR #24, its merge in the register's order, the Integrator's Architecture Build at the then-head of `main`, the gate verdict on the merged build, and the executed results for the wire, script and export paths — Issues #5, #6, #7 — and the store assertions #17, #18, #19, #27, #28): the phase iterates, never a scope cut, never an added role (CON-016). The system records the iteration verdict at this milestone once the lens answers its concerns; no further round is put before the answer arrives.
+
+#### Moderation of this review — round 2 (the round that closes this review)
+
+**[FINDINGS] re-read this round: open Critical=0, open Major=2 [Review Record#F2 · Management Reviewer; Implementation Model#F7 · Code Reviewer], open Minor=8 [Software Architecture Document#F6 · Software Architect, Design Model#F3/#F4/#F5 · Designer, Implementation Model#F6/#F8/#F9 · Implementer, Test Evaluation Summary#F9 (occurrence 2) · Test Manager]. unread=none.**
+
+**Round-1 concerns and their answers (verified in this round):** 2 raised, 2 answered, 2 upheld with Test Evaluation Summary#F9 (Minor, contained-defect, occurrence 2 — the Test Summary's superseded E-2 execution-surface counts, both quotes verified against the Test Case artifact's E-3 record), 0 dismissed, 0 without an answer. The Reviewer lens is delivered: its inspection of all 11 artifacts carries its recorded re-inspection and every concern of the Review Coordinator is answered and holds.
+
+**What round 2 verified, live:**
+
+| Verified read | What it corroborated |
+|---|---|
+| Findings ledger (omnibus read, plus Implementation Model and Review Record by name) | 10 open findings, 0 Critical; Implementation Model#F1..#F5 read Resolved with their verification evidence; Review Record#F1 closed at the LCO grant; Change Request#F1 and Test Case#F1 read closed — the Work Order's two open Majors and eight open Minors stand |
+| Design Model — Traceability, Interface Contracts, Design Packages and Classes | The three lens Fails hold on the artifact's own text: the CLS-027 row reads "| CLS-027 | — | Derives | CON-013 |" (the registered inversion); `ReadGroupMembershipAsync` stands declared on INT-009 with the consuming realization named only in prose (CLS-023 resolves the level from the session claim per ADR-006); the Open → Corrected `InsertAsync` annotation still reads "new row supersedes the effective row" against INT-002's `SupersedesClockingId = null` postcondition |
+| Software Architecture Document — Deployment View | The SAD-DEPLOYMENT Pass holds against CON-014: no internet node exists in the topology, Keycloak sits inside the corporate network, the OIDC redirect and LDAP read are intra-network; COMP-012 is the one publication surface |
+| Risk List — Risk Register | Both lenses' Passes hold: R013 reads retired at the Elaboration E-2 close with its Design Model cause-removal citation; R014 reads materialised, re-scored High (P4×I4=16) on the held merge; R011 carries its Integrator avoid stage; the SAD#F6 quote ("9, Significant") is verified stale against this owner (retired, exposure 3, Minor) |
+| Iteration Assessment (full read) | ITA-VERDICT holds — the record explicitly leaves the milestone to this review and to Gate B ("The LCA milestone is not this record's to declare"); EC-30/EC-36/EC-40/EC-41/EC-42 read Not met and EC-31 Partly met on their owner evidence, variance M carrying the root cause and the adjustment |
+| Trace tree (Business roots, 800 nodes) | Zero SUSPECT, zero NO TRACE, zero UNKNOWN LABEL — the fifteen audit-class Realizes edges (CLS-025, INT-008, ACL-014 → UC-003/UC-004/UC-005/UC-008/UC-011) hang clean; the trace-gap trio's closures hold as registered |
+
+**Concerns raised this round: none.** Every verdict of every executed lens holds against the artifact it names and against the owner artifacts that declare the elements it cites. An inspection that holds gets no concern; a round that raises none leaves the review satisfactory.
+
+```plantuml
+@startuml
+title LCA milestone review (Elaboration iteration 3 close) - moderation round 2: the verification reads, the satisfactory close, and the gate that follows
+
+start
+
+:Round 1 of this review raised 2 concerns on the
+Reviewer lens (Test Evaluation Summary);
+note right
+  Both ANSWERED and both UPHELD with
+  Test Evaluation Summary#F9 (Minor, occurrence 2,
+  owner Test Manager) - 0 dismissed, 0 unanswered.
+end note
+
+:Round 2 - every executed lens's inspection re-read
+against its artifact and against the owner artifacts
+that declare the elements it cites;
+
+:Round-2 verification reads;
+note right
+  Open-findings ledger (omnibus, Implementation Model,
+  Review Record): 10 open, 0 Critical.
+  Design Model (Traceability, Interface Contracts,
+  Design Packages): DM#F3, DM#F4, DM#F5 hold as recorded.
+  Software Architecture Document (Deployment View):
+  CON-014 held, no internet node; SAD#F6 holds against
+  the owner Risk List (R013 retired, exposure 3, Minor).
+  Risk List (Risk Register): R014 High on its
+  materialisation; the R013 retirement citation sound.
+  Iteration Assessment: ITA-VERDICT holds - the record
+  declares no milestone verdict of its own.
+  Trace tree, 800 nodes: zero SUSPECT, zero NO TRACE.
+end note
+
+:Round-2 concerns raised: NONE -
+every verdict holds;
+:The review stands SATISFACTORY -
+no concern without an answer;
+
+:record_milestone_auto_iterate recorded
+(requiresIteration: false - no open Critical);
+
+:Gate B - asked ONCE, by the Management Reviewer,
+with the then-open records in context
+(Review Record#F2, Implementation Model#F7, 8 Minors);
+
+if (stakeholder grants the sanction?) then (yes)
+  :Review Record#F2 closes - the LCA milestone passes;
+else (no)
+  :Review Record#F2 re-records - the phase iterates on
+  the convergence chain: F7 on PR #24, the merge in the
+  register's order, the Integrator's Architecture Build,
+  executed results for wire, script and export paths;
+  :never a scope cut, never an added role (CON-016);
+  stop
+endif
+
+stop
+
+legend right
+  Coverage of this review (authoritative): Technical/Reviewer
+  11 of 11 artifacts; Business/BusinessReviewer nothing to
+  inspect (Business Modeling inactive - 0 of 0 complete);
+  Management/ManagementReviewer 3 of 3.
+  0 Critical confirmed; the Critical-escalation invariant
+  is not exercised this round.
+endlegend
+
+@enduml
+```
+
+**Open Critical findings — CONFIRMED, verbatim from the ledger.** None exists project-wide (open Critical=0); there is nothing to list.
+
+**Effectiveness of this review, at the satisfactory close:**
+
+| Metric | Value, from the review events that ran |
+|---|---|
+| Review coverage | 100% — 11 of 11 artifacts of the Technical lens's inspection universe, 3 of 3 of the Management lens's, Business lens 0 of 0 (Business Modeling inactive — complete, not a gap) |
+| Inspection points recorded | 178 + the re-inspection of the Test Evaluation Summary (4 of its 8 points re-recorded Fail under TES#F9) |
+| Findings this milestone | 5 new by the Reviewer lens (SAD#F6, DM#F3, DM#F4, DM#F5 — Minor, contained; TES#F9 recorded again, occurrence 2), 3 by the Code Reviewer lens (IM#F6 persists, IM#F7 Major, IM#F8/#F9 Minor), 2 by the lenses' closure acts on CR#F1 and TC#F1's trace-gap trio, 1 gate-progression record re-recorded (Review Record#F2, occurrence 3); 0 Critical |
+| Defect density over review events | 4 contained-defect Minors + 1 Major code-review record + 8 resolved prior records across 11 artifacts inspected in one pass — the concentration sits on the two artifacts the merge blocker names (Implementation Model, Test Evaluation Summary), not spread across the baseline |
+| Moderation | 2 of at most 3 rounds: round 1 raised 2 concerns (both answered and upheld with TES#F9), round 2 raised none — the review is satisfactory at round 2 |
+| Rework effort | the owners' next-turn corrections: 8 Minors + 1 Major across 6 owner roles, each with the remedy its ledger recommendation names; the phase-iterates remedy is the convergence chain, never a scope cut (CON-016) |
+
+**Milestone verdict this moderation yields.** The moderation of this review is complete and the review is **satisfactory** — every executed lens's inspection holds, every concern is answered and upheld, no concern stands without an answer. The Management Reviewer now asks Gate B once, with the then-open records inside the question's context: Review Record#F2 (Major — the gate-progression record that closes only on the stakeholder's grant), Implementation Model#F7 (Major — the composition-root blocker on PR #24), and the eight Minors with their owners. On a grant, Review Record#F2 closes and the LCA milestone passes; on a refusal, it re-records and the phase iterates — the remedy another convergence iteration carrying EC-30, EC-31, EC-40, EC-41 and EC-42 with their wording intact, never a scope cut, never an added role (CON-016). No open Critical exists, so the Critical-escalation invariant is not exercised.
 
 ### Code Reviewer lens
 <!-- review: Elaboration I3 -->
