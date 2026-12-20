@@ -673,6 +673,26 @@ No functional behaviour is implemented in Inception, in any of its three iterati
 
 Bound to later iterations, not to this one: AC-001, AC-002, AC-003 to Construction C-1 / C-2 and verified in Transition T-1; AC-004 to Transition T-1; AC-005 partly stated as SS-08 and specified in UC-001, its retry and duplicate-rejection path executed from Elaboration E-1 (Iteration Plan, Evaluation Criteria). No acceptance criterion is verified by test in Inception, in any of its three iterations.
 
+### Elaboration iteration 1 — use cases and scenarios
+
+E-1 selected the three High-volatility use cases to prove the architecture on and detailed the other eight. It dropped none: eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011. **No use case is implemented or verified end to end by test this iteration** — the architecture was the object of the iteration, and its execution produced no result.
+
+| UC | Traces to | Volatility | Elaboration E-1 | What the iteration delivered for it |
+|---|---|---|---|---|
+| UC-001 | FR-001 | High | Architecture baseline — designed, not executed | SEQ-001 and the design-level realization: the press, `RecordPressAsync`, the idempotency key, the AC-005 retry path, own current-month history. TC-001..TC-011 designed; **all Blocked** (Issues #4, #5, #8) |
+| UC-007 | FR-007 | High | Architecture baseline — designed, not executed | SEQ-002: the read-through LDAP read over INT-009 and the category join. TC-012..TC-019 designed; **all Blocked** — the gateway is never bound over the wire (Issue #7) |
+| UC-009 | FR-009 | High | Architecture baseline — designed, not executed | SEQ-003: the Madrid month window, the eight-column contract, the empty-vs-zero rule. TC-020..TC-032 designed; **all Blocked** — COMP-004 exists on no ref (Issue #6) |
+| UC-002 | FR-002 | Low | Detailed | Main flow, alternatives A1..A4, activity diagram, SEQ-006. No Test Case this iteration |
+| UC-003 | FR-003 | Low | Detailed | Main flow, alternatives A1..A4, activity diagram, SEQ-005. No Test Case this iteration |
+| UC-004 | FR-004 | Low | Detailed | Main flow, alternatives A1..A4, activity diagram, SEQ-005. No Test Case this iteration |
+| UC-005 | FR-005 | Low | Detailed | Main flow, alternatives A1..A3, activity diagram, SEQ-005. No Test Case this iteration |
+| UC-006 | FR-006 | Medium | Detailed | Main flow, alternatives A1..A4, activity diagram, SEQ-005. No Test Case this iteration |
+| UC-008 | FR-008 | Low | Detailed | Main flow, alternatives A1..A4, activity diagram, SEQ-007. No Test Case this iteration |
+| UC-010 | FR-010 | Medium | Detailed | Main flow, alternatives A1..A4, activity diagram, SEQ-008. No Test Case this iteration |
+| UC-011 | FR-011 | Medium | Detailed | Main flow, alternatives A1..A6, activity diagram, SEQ-004. No Test Case this iteration |
+
+**Acceptance criteria — none verified, one partly specified.** AC-001, AC-002, AC-003 and AC-004 stay bound to Construction and Transition as the plan carried them. AC-005's mechanism is specified in SS-08 and UC-001 and resolved in the Design Model at CLS-011 and INT-001, and the iteration built the script and the store constraint that carry it — but the retry path and the duplicate rejection were never executed, so AC-005 is no closer to verification than its specification. That is variance E, not a plan change: no acceptance criterion was re-bound and none was waived.
+
 ## Results Relative to Evaluation Criteria
 One line per exit criterion the Iteration Plan carried for this iteration (EC-12..EC-19). A criterion is judged on its own evidence — the artifact section or observation named beside it. The four findings the LCO review recorded (Software Architecture Document#F1, #F2 — Major; Development Case#F1, Use-Case Model#F1 — Minor) are open in the findings ledger at this assessment; each is cited beside the line it bears on. Their closure is the Reviewer lens's act in the milestone review that follows, and the corrections they order are already in the artifacts.
 
