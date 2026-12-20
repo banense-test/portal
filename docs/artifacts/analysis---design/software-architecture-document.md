@@ -487,7 +487,7 @@ The Realizes edges from this document: COMP-001 to all eleven (it renders every 
 
 ```plantuml
 @startuml
-title Portal — candidate architecture: components, layers and interfaces (Logical view)
+title Portal — architecture baseline: components, layers and interfaces (Logical view)
 
 skinparam componentStyle rectangle
 
