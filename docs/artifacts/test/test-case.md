@@ -211,130 +211,109 @@ These cases verify the cross-cutting mechanisms the three use cases rest on, at 
 
 ### Architecture Test Execution Findings
 
-**Smoke gate.** The project build is green on every ref read, so detailed testing proceeded.
+**Smoke gate.** The build is green on the ref read, so detailed testing proceeded.
 
 | Ref | Run | Commit | State |
 |---|---|---|---|
-| `main` | cited from the Risk List's R011 row — the observation's owner | — | — |
-| `iteration/E1` | 50612438308 | 2db55e7a | success |
-| `feature/E1-R006` | 50611871635 | b04a6524 | success |
-| `feature/E1-R008` | 50611874414 | bf1b3884 | success |
-| `feature/E1-R001` | 50611875992 | 28470cf0 | success |
+| `main` | the head-of-main condition is owned by the Risk List's R011 row | — | — |
+| `iteration/E2` | 50629635262 | 83712f0e | success |
 
-A green run of `.github/workflows/ci.yml` proves the solution compiles and the unit tests in `tests/` pass. It is not a test result for any Test Case: the workflow provisions no PostgreSQL 18 and no directory (Issue #8), so no constraint can fire and no LDAP bind can happen on this pipeline.
+The build of `iteration/E2` is the first one on which a green run is a test result: `.github/workflows/ci.yml` now provisions a `postgres:18` service, applies `deploy/sql/0001_baseline.sql` to it in one transaction and exports `PORTAL_TEST_POSTGRES` to the test job (Issue #8), and `tests/Portal.Tests/Integration` asserts against that server.
 
 ```plantuml
 @startuml
-title Portal — architecture test execution: the smoke gate and the testable-scope decision
+title Portal — Elaboration E-2 architecture test execution: smoke gate and verdict path
 
 start
 
-:Read the CI build of the project .github/workflows/ci.yml —
-iteration/E1, feature/E1-R006, feature/E1-R008, feature/E1-R001;
+:Read the build state — the head-of-main condition is owned by
+the Risk List R011 row; read iteration/E2 from the SCM;
 
-if (green on every ref read?) then (yes)
+if (green on the ref read?) then (yes)
   :Smoke passed — detailed testing may proceed;
 else (no)
-  :Stop — no detailed test runs;
-  :Raise a blocker change request in the SCM issue tracker;
+  :Stop — raise a blocker change request;
   stop
 endif
 
-:Read the tree at the head of iteration/E1
-to fix the testable scope;
+:Read the tree and .github/workflows/ci.yml at iteration/E2;
 
-if (does that build carry the mechanism the Test Case names?) then (yes)
-  :Execute the Test Case against the CON-017 stand-ins;
-  :Record Pass or Fail with the build id it ran at;
-else (no)
-  :Read the feature branch that carries the mechanism;
-  if (does a test there fire the constraint, bind the gateway\nor run the page script?) then (yes)
-    :Record Executed against that branch build;
+if (does the ref carry the mechanism, and does the build execute it?) then (yes)
+  :Run the assertion against the ephemeral PostgreSQL 18
+  or the stand-in the workflow provisions;
+  if (did the expected outcome hold?) then (yes)
+    :Record Pass against the build id;
   else (no)
-    :Record Blocked — the mechanism was never exercised;
-    :Raise the change request in the SCM issue tracker;
+    :Record Fail and raise a change request;
   endif
+else (no)
+  :Record Blocked — name the deciding cause: the PR refused at
+  merge (Issue #15), the constraint read as SQL text, the
+  script never executed, the component on no ref;
+  :Cite the change request that carries the cause;
 endif
 
-:Record the verdict in the Test Case artifact;
+if (a sub-assertion passed and the rest is blocked?) then (yes)
+  :Record Partial and its passed sub-assertions —
+  a Partial never counts as a Pass;
+else (no)
+  :Keep the single verdict recorded above;
+endif
+
+:Record every verdict in Architecture Test Execution Findings;
 stop
 @enduml
 ```
 
-**What the build carries.** `main` and `iteration/E1` carry the web scaffold only — `src/Portal.Web` with `Pages/Index`. The three mechanisms exist only on the three feature branches: `feature/E1-R006` (CLS-011 clocking page script, CLS-012 ClockingService, ClockingPressHandler), `feature/E1-R008` (TBL-001..TBL-004 and NpgsqlClockingRepository), `feature/E1-R001` (CLS-026 LdapDirectoryGateway, CLS-019 DirectorySearchService, CLS-023 PortalAuthorizer). No ref carries COMP-004 Clocking Report Export. The review state of those three branches is carried by Implementation Model#F1..#F5.
+**What the build carries.** `iteration/E2` carries the R008 store mechanism only: `src/Portal.Domain/Clocking` (CLS-012 domain types, `ClockingDay`), `src/Portal.Infrastructure/Persistence` (CLS-027 record family over Npgsql), `src/Portal.Api/Clocking` (`ClockingService` over INT-001), `src/Portal.Web/Composition/ClockingModule.cs` and `Program.cs` registering that module alone, `deploy/sql/0001_baseline.sql` (TBL-001..TBL-004), and the tests under `tests/Portal.Tests` — the integration suite against PostgreSQL 18, the schema text tests, the in-process `StandInClockingRepository`, `ClockingServiceTests` and `ScaffoldTests`. `src/Portal.Web/Pages` carries `Index` only: there is no clocking page, no directory page, no export page and no clocking HTTP endpoint on the ref.
 
-**Verdict — per Test Case group.**
-
-| Test Cases | What it verifies | Verdict | What decides it | Defect |
-|---|---|---|---|---|
-| TC-001, TC-003 | UC-001 — the press held in localStorage, the retry, the 5-minute window | Blocked | `clocking-retry.js` is asserted by substring on its source text (`ClockingPageTests.The_script_stamps_…`); no test executes the script and CI has no browser or Node harness | Issue #5 |
-| TC-002 | UC-001 — AC-005 duplicate rejection | Blocked | `ux_clocking_idempotency_key` has never fired. The duplicate branch is proven only against `StandInClockingRepository`, a C# stand-in that re-implements the index; `NpgsqlClockingRepository.Translate` is called with a hand-built `PostgresException` | Issue #4, Issue #8 |
-| TC-004, TC-006..TC-011 | UC-001 — the pair, the day rule, the Madrid date, own history, no audit on the press path | Blocked | every assertion runs against `StandInClockingRepository`; TBL-001 has never been created on a server | Issue #4 |
-| TC-005 | UC-001 — a second pair on a completed day is refused | Blocked | refused by the C# stand-in only; `ux_clocking_root` unexercised | Issue #4 |
-| TC-012, TC-015..TC-019 | UC-007 — the seven-field entry, the empty attribute, the category filter, no match, unreachable directory | Blocked | `StandInDirectory` implements `IADDirectoryRead` in process and returns canned records regardless of the query; the gateway is never in the call chain | Issue #7 |
-| TC-013, TC-014 | UC-007 — criteria pushed into the LDAP filter, the read over the wire | Blocked | `BuildFilter` is proven as a pure string function; no filter is ever sent to a directory and no bind occurs | Issue #7 |
-| TC-020..TC-032 | UC-009 — the CSV contract, the Madrid month window, empty rather than zero, `Corrected` Y/N | Blocked | COMP-004 and INT-003 exist on no ref; no export component, no export test, no export branch | Issue #6 |
-| TC-033, TC-034, TC-035, TC-037 | store invariants and least privilege | Blocked | `BaselineSchemaTests` reads `0001_baseline.sql` as text with `Assert.Contains`; the migration has never been applied to a server, and would abort if it were — the GRANTs name a role never created | Issue #4, Issue #8 |
-| TC-036 | CON-002 — a correction appends, never overwrites | Blocked | `CorrectAsync` (INT-002) does not exist on any ref; no audit row is written | — |
-| TC-038, TC-039 | NFR-005 — the two AD-group levels, server-side | Blocked | `PortalAuthorizer` is exercised in process against constructed `ClaimsPrincipal` objects; no OIDC issuer is contacted | Issue #8 |
-| TC-040 | NFR-003 — the audit row names its subject | Blocked | no `audit_record` row is ever produced; the table has never been created | Issue #4 |
-| TC-041, TC-042, TC-045, TC-046 | UI baseline, language, absent screens, one page script | Blocked | asserted on source text or not asserted at all; no rendered page is inspected | — |
-| TC-043, TC-044 | NFR-001 thresholds as the employee experiences them | Not run | evidence source is human measurement on the corporate network (R010); no deployed build exists in this iteration | — |
-
-No Test Case in this catalog reached **Executed**. There is therefore no Pass and no Fail to record, and no regression set — this is the first execution the catalog has had.
+**What is not on the ref.** PR #12 (LDAP adapter and directory search, R001), PR #13 (clocking page script, R006) and PR #10 (UC-009 CSV export, COMP-004) were refused by the SCM with a merge conflict on the shared composition root `src/Portal.Web/Program.cs` — Issue #15. `iteration/E2` therefore carries no directory code (INT-009 `ReadEmployeesAsync`, COMP-006, COMP-010), no `clocking-retry.js` (CLS-011), no CSV export (COMP-004, INT-003), no identity or OIDC wiring (COMP-008, INT-007, INT-011), no correction service (INT-002) and no audit writer (INT-008).
 
 **Verdict — per architectural mechanism.**
 
 ```plantuml
 @startuml
-title Portal — Elaboration E-1 architecture test execution: verdict per mechanism under test
+title Portal — Elaboration E-2 architecture test execution: verdict per mechanism under test
 
 skinparam classAttributeIconSize 0
 
-class "R008 — duplicate clocking POST\n(UUID idempotency key)" as R8 {
-  test cases : TC-002, TC-005, TC-033, TC-034
-  mechanism : NpgsqlClockingRepository over TBL-001
-  what the tests do : BaselineSchemaTests reads the SQL text;
-  StandInClockingRepository re-implements the invariant in C#
-  what is missing : no migration applied to PostgreSQL 18;
-  no 23505 observed
+class "R008 — store invariants\nCOMP-011 Portal Data Store, INT-010\nPostgreSQL 18, 0001_baseline applied" as R8 {
+  test cases : TC-002, TC-005, TC-008, TC-033, TC-037
+  executed : PostgresStoreIntegrationTests — five assertions
+  over a live PostgreSQL 18, each in its own schema
+  verdict : Pass in part — TC-033 Pass, TC-002 a and
+  TC-037 part Pass
+  still open : the concurrent duplicate race is exercised
+  only against an in-process stand-in; ux_clocking_supersedes,
+  ux_news_item_featured and ck_audit_subject never fire
+}
+
+class "R001 — LDAP read over the wire\nCOMP-010, INT-009" as R1 {
+  test cases : TC-012 to TC-019, TC-051
+  state : no directory code on the ref — the PR refused
+  with a merge conflict (Issue #15)
   verdict : Blocked
 }
 
-class "R001 — empty AD attribute\n(LDAP gateway over the wire)" as R1 {
-  test cases : TC-014, TC-015, TC-019
-  mechanism : LdapDirectoryGateway (INT-009) + DirectorySearchService
-  what the tests do : pure functions only — BuildFilter,
-  EscapeAssertionValue, MapUser; StandInDirectory implements
-  IADDirectoryRead in process
-  what is missing : no connection, no bind, no SearchRequest sent
+class "R006 — clocking page script\nCLS-011, CON-012" as R6 {
+  test cases : TC-001, TC-003, TC-047, TC-048, TC-050
+  state : no clocking-retry.js on the ref — the PR refused
+  with a merge conflict (Issue #15)
   verdict : Blocked
 }
 
-class "R006 — clocking page script\nin Razor Pages" as R6 {
-  test cases : TC-001, TC-003
-  mechanism : wwwroot/js/clocking-retry.js + ClockingPressHandler
-  what the tests do : ClockingPageTests asserts the file text
-  contains "5 * 60 * 1000", "randomUUID", "localStorage"
-  what is missing : the script is never executed; no press held,
-  no retry observed, no window expiry observed
-  verdict : Blocked
-}
-
-class "UC-009 — the CSV export contract" as R9 {
-  test cases : TC-020..TC-032
-  mechanism : COMP-004 Clocking Report Export, INT-003
-  what is present : nothing — no export component, no export test,
-  no branch carries it
+class "UC-009 — CSV export contract\nCOMP-004, INT-003" as R9 {
+  test cases : TC-020 to TC-032, TC-052, TC-053
+  state : COMP-004 on no ref — the PR refused with a
+  merge conflict (Issue #15)
   verdict : Blocked
 }
 
 class "Build state read" as B {
-  main : run 50531663753 @ 47818c55 - success - scaffold only
-  iteration/E1 : run 50612438308 @ 2db55e7a - success - scaffold only
-  feature/E1-R006 : run 50611871635 @ b04a6524 - success - carries the script
-  feature/E1-R008 : run 50611874414 @ bf1b3884 - success - carries the migration
-  feature/E1-R001 : run 50611875992 @ 28470cf0 - success - carries the gateway
+  head of main : the condition is owned by the Risk List R011 row
+  iteration/E2 : run 50629635262 at 83712f0e — success —
+  carries the store, not the other three
+  feature branches : approved, refused at merge (Issue #15)
 }
 
 R8 --> B
@@ -343,30 +322,118 @@ R6 --> B
 R9 --> B
 
 note bottom of B
-  The three mechanisms exist only on the three feature branches,
-  each under REQUEST CHANGES (Implementation Model#F1..F5). The
-  iteration line and main carry the web scaffold only.
-  No Test Case reaches Executed: none of the three was exercised.
-  A green CI run proves the solution builds — it is not a test result.
+  The smoke gate passed: the build is green on the ref read.
+  A green run of ci.yml is usually not a test result — this
+  iteration it is one, because the workflow provisions
+  postgres:18, applies 0001_baseline.sql and the integration
+  suite asserts against it. TC-033 is the first Test Case of
+  this catalog to reach Pass.
 end note
 @enduml
 ```
 
-**Defects raised.** Each carries the canonical labels (`change-request`, `cr:logged`, `nature:defect`, `severity:major`); priority is the Change Control Manager's.
+**Verdict — per Test Case group.**
+
+| Test Cases | What it verifies | Verdict | What decides it | Defect |
+|---|---|---|---|---|
+| TC-033 | CON-001 at the store — a second effective row of a kind on one date | **Pass** | `A_second_effective_row_for_the_same_employee_date_and_kind_raises_from_the_store_ux_clocking_root` fired `ux_clocking_root` on the ephemeral PostgreSQL 18, raised 23505, translated it to `ClockingRuleViolationException`, and asserted the row count stays 1 | — |
+| TC-002 | AC-005 — a repeated or concurrent key stores no second clocking | **Partial** | (a) Pass: `A_second_row_with_the_same_idempotency_key_raises_from_the_store_ux_clocking_idempotency_key` and `Two_posts_carrying_the_same_idempotency_key_leave_exactly_one_row_and_return_it` fired `ux_clocking_idempotency_key` and asserted one row and the stored row returned with `WasDuplicate = true`. (b) Blocked: the concurrent race is exercised only against `RacingPressRepository`, an in-process stand-in, and no HTTP client POSTs the endpoint | — |
+| TC-037 | Append-only and least privilege for `portal_app` | **Partial** | Pass on `clocking_record`: `has_table_privilege('portal_app','clocking_record','UPDATE'/'DELETE')` false and `'INSERT'` true, read from the live server after the migration created the role. Blocked on `audit_record`: no assertion reads its privileges | Issue #19 |
+| TC-004, TC-005 | UC-001 — the pair, the completed day refused | Blocked | the service behaviour is asserted only against the in-process `StandInClockingRepository`; no clocking page or endpoint exists on the ref to read the button or the confirmation from, and the completed-day store half is now proven by TC-033 | Issue #15 |
+| TC-006, TC-007, TC-008 | UC-001 — Clock Out with no Clock In, the midnight pair, the Europe/Madrid calendar date | Blocked | `trg_clocking_record_guard` has never fired: the integration suite performs no insert that reaches its branches — the day rule is proven in the C# helper only | Issue #19 |
+| TC-009, TC-010, TC-011 | UC-001 — own history, no audit row on the press path, the incomplete day carrying over | Blocked | `FindByAccountMonthAsync` and `FindByMadridMonthAsync` are implemented over SQL but no integration assertion reads them; no `audit_record` row is ever written; no clocking page renders the history | Issue #19 |
+| TC-001, TC-003, TC-047, TC-048, TC-050 | UC-001 — the held press, the retry, the 5-minute window, a session expiry and a reload inside the hold, a refusal from the held queue | Blocked | `clocking-retry.js` is not on the ref (PR #13 refused, Issue #15); the CI sets up Node 22 but no script exists for it to run | Issue #5, Issue #15 |
+| TC-012..TC-019, TC-051 | UC-007 — the LDAP read over the wire, the empty attribute, the category filter, the metacharacter boundary | Blocked | no directory code is on the ref: PR #12 refused, and no stand-in LDAP server is in the tree | Issue #7, Issue #15 |
+| TC-020..TC-032, TC-052, TC-053 | UC-009 — the eight-column contract, the Madrid month window, empty rather than zero, the comma in a name, the DST day | Blocked | no export component on the ref: PR #10 refused; COMP-004, INT-003 and CLS-016 do not exist there | Issue #6, Issue #15 |
+| TC-034, TC-035, TC-040 | SS-12 single supersession, CON-003 one featured item, the audit subject and value constraints | Blocked | the constraints exist in `0001_baseline.sql` on the ref but no assertion fires them: they are matched as SQL text by `BaselineSchemaTests` only | Issue #17 |
+| TC-036 | CON-002 — a correction appends, never overwrites | Blocked | no correction service (INT-002) and no audit writer (INT-008) on any ref | Issue #15 |
+| TC-038, TC-039 | NFR-005 — the two AD-group levels, server-side, and the category not participating | Blocked | no authorisation component and no OIDC wiring on the ref; no stand-in OIDC issuer to drive a session from | Issue #15 |
+| TC-041, TC-042, TC-045, TC-046 | UI baseline, language, absent screens, one page script | Blocked | `src/Portal.Web/Pages` carries the scaffold `Index` only: there is no screen to measure, and a case that cannot fail proves nothing | Issue #15 |
+| TC-043, TC-044, TC-054 | NFR-001's thresholds as the employee experiences them | Not run | evidence source is human measurement on the corporate network (R010); no deployed build exists | — |
+
+**No case in this catalog reached Fail.** No regression set exists: no case had reached Pass before this execution.
+
+**Verdict — distribution over the catalog.**
+
+```plantuml
+@startuml
+title Portal — Elaboration E-2 architecture test execution: verdict distribution over the 55 registered Test Cases
+
+skinparam classAttributeIconSize 0
+
+class "Pass — 1" as PASS {
+  cases : TC-033
+  evidence : ux_clocking_root fired against
+  postgres:18 in the CI run of iteration/E2
+}
+
+class "Partial — 2" as PART {
+  cases : TC-002, TC-037
+  pass sub-assertions : TC-002(a) repeated key leaves one row;
+  TC-037 the application role holds no UPDATE and no DELETE
+  on clocking_record
+  blocked sub-assertions : TC-002(b) the concurrent race
+  only against an in-process stand-in; TC-037 the two
+  audit_record statements unasserted
+}
+
+class "Blocked — 49" as BLOCK {
+  by cause : no directory, script, export or identity code
+  on the ref (Issue #15) — TC-001, TC-003, TC-012..TC-032,
+  TC-047..TC-053, TC-055
+  by cause : constraint present but never fired
+  (Issue #17) — TC-034, TC-035, TC-040
+  by cause : no correction component — TC-036
+  by cause : no authorisation component, no stand-in
+  OIDC issuer — TC-038, TC-039
+  by cause : no rendered UI to inspect — TC-041, TC-042,
+  TC-045, TC-046
+  by cause : service path asserted only against the
+  in-process stand-in store — TC-004..TC-011
+}
+
+class "Not run — 3" as NRUN {
+  cases : TC-043, TC-044, TC-054
+  evidence source : human measurement on the corporate
+  network — the Risk List R010 row
+}
+
+PASS -[norank]-> BLOCK : same build, different mechanism
+PART -[norank]-> BLOCK
+NRUN -[norank]-> BLOCK
+
+note bottom of BLOCK
+  Every Blocked and Partial verdict names the change
+  request that carries its cause. A Partial never
+  counts as a Pass.
+end note
+@enduml
+```
+
+**Defects raised in this execution.** Each carries the canonical labels (`change-request`, `cr:logged`, `nature:defect`, `severity:major`); priority is the Change Control Manager's.
 
 | Issue | Defect | Severity | Test Cases it blocks |
 |---|---|---|---|
-| Issue #4 | `0001_baseline.sql` aborts on a fresh PostgreSQL 18 — four GRANTs name role `portal_app` that the file never creates (the CREATE ROLE line is commented out) | major | TC-002, TC-004..TC-011, TC-033..TC-037, TC-040 |
-| Issue #5 | `clocking-retry.js` is asserted by substring on source text and never executed — the AC-005 retry path has no executed evidence | major | TC-001, TC-003 |
-| Issue #6 | CSV export (COMP-004, INT-003) has no implementation on any ref | major | TC-020..TC-032 |
-| Issue #7 | `StandInDirectory` implements `IADDirectoryRead` in process — the LDAP gateway never binds, so the read over the wire is unexercised | major | TC-012..TC-019 |
-| Issue #8 | `.github/workflows/ci.yml` provisions no PostgreSQL 18 and no stand-in directory — no constraint can fire and no LDAP bind can happen on the build | major | all three mechanism groups |
+| Issue #17 | `ux_clocking_supersedes`, `ux_news_item_featured`, `trg_news_item_featured_clear`, `ck_audit_subject` and `ck_audit_clocking_carries_value_and_reason` exist in `0001_baseline.sql` and are asserted as SQL text only — never fired against PostgreSQL 18 | major | TC-034, TC-035, TC-040 |
+| Issue #19 | `trg_clocking_record_guard` and the remaining baseline constraints (`ck_clocking_kind`, `ck_clocking_key_matches_origin`, `ck_news_item_category`, `ck_worker_category_link_category`, both foreign keys, the `audit_record` privilege grant) never fire — the day rule is proven in the C# helper only, not at the store | major | TC-006, TC-007, TC-008, TC-009, TC-010, TC-011, TC-037 |
+| Issue #18 | `PostgresStoreIntegrationTests` returns without asserting when `PORTAL_TEST_POSTGRES` is absent — a run without the store reports green and is indistinguishable from one that fired the constraints | major | the store evidence of TC-002, TC-033, TC-037 |
 
-**Observation for the next execution.** `DirectoryPageTests` renders an em dash where job title and extension are empty. TC-015's pass criterion names "no dash-string" among the invented values it forbids. Whether the em dash is the CON-019 design's declared empty-cell treatment or an invented display value is for adjudication against `docs/inputs/employee-portal-design.html` at the next execution; no defect is raised on it here.
+**Defects of the previous execution that persist on the ref read.** Each is cited by its issue; the state of the issue is the tracker's.
 
-**What moves a case out of Blocked.** Only the mechanism actually being run: the migration applied to a PostgreSQL 18 instance whose application role can be created (Issue #4, Issue #8), the gateway bound to a directory over the wire (Issue #7), the page script executed in a harness (Issue #5), the export built and read (Issue #6). The failing case is then re-executed and the iteration's regression set re-run.
+| Issue | Defect | Observation on `iteration/E2` |
+|---|---|---|
+| Issue #15 | PR #12 (R001), #13 (R006) and #10 (UC-009) refused with merge conflicts on `src/Portal.Web/Program.cs` | `iteration/E2` carries `ClockingModule` only; none of the three mechanisms is on the ref |
+| Issue #6 | COMP-004 CSV export has no implementation | persists — TC-020..TC-032 blocked |
+| Issue #5 | `clocking-retry.js` asserted by substring, never executed | persists — the script is not on the ref |
+| Issue #7 | `StandInDirectory` replaces the gateway in process | persists — no directory code is on the ref |
+| Issue #4 | `0001_baseline.sql` aborts on the GRANTs naming a never-created role | the defect no longer reproduces on this ref: the script creates `portal_app` before the grants, the migration applies in one transaction, `schema_migration` records `0001_baseline` and the four tables exist (asserted by `The_baseline_migration_applies_in_one_transaction_and_records_its_version` on the live server) |
+| Issue #8 | CI provisions no PostgreSQL 18 and no stand-in directory | the PostgreSQL half is remedied on this ref (a `postgres:18` service, the migration applied, `PORTAL_TEST_POSTGRES` exported, Node 22 set up); the LDAP stand-in server is not on the ref — its test lives on the refused PR #12 |
 
-**What this execution does not claim.** No requirement is met, no acceptance criterion verified, and no evidence is produced that would retire any risk.
+**Observation for the next execution.** Two gaps this run saw and did not raise a change request for, because the mechanism behind each is proven: TC-002(b) — the concurrent duplicate is asserted only against `RacingPressRepository`, so the losing-insert branch of `ClockingService.RecordPressAsync` is exercised in process while `ux_clocking_idempotency_key` itself is now fired by a sequential duplicate — a concurrency harness on the integration project would close it; and TC-004..TC-011 — the service paths are unit-tested against `StandInClockingRepository`, which re-implements the day rule in C#; once `trg_clocking_record_guard` fires (Issue #19) the store half is covered and the UI half waits on the clocking page.
+
+**What moves a case out of Blocked.** The mechanism actually being run: the merge of PR #12, #13 and #10 over the `iteration/E2` composition root (Issue #15), the remaining constraints fired in the integration suite (Issues #17, #19), and the assertions made to fail rather than return when the store is absent (Issue #18). The case is then re-executed and the iteration's regression set — TC-033, TC-002 and TC-037 — re-run.
+
+**What this execution claims.** One Test Case passes (TC-033), two partially: the store-level uniqueness of the idempotency key, one effective row per employee-date-kind, and the append-only privilege on `clocking_record` are proven against a live PostgreSQL 18 on the `iteration/E2` build run 50629635262. No other requirement is met, no acceptance criterion is verified, and no risk of the register is retired by this execution.
 
 ### Test ideas — UC-001 clocking press, retry and the day rule
 
