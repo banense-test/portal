@@ -699,41 +699,29 @@ No stakeholder decision is asked this round by this lens; every finding names it
 
 ## Disposition
 ### Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Elaboration I1 -->
 
-#### Reviewer lens disposition — LCO milestone review, iteration 3
+**Overall disposition of the technical-lens LCA milestone review: NOT READY — Approved with Changes is withheld; the artifacts as a set do not yet satisfy the LCA exit criteria, and the review records why.**
 
-**Verdict: APPROVED** — unchanged by the moderation round: every open finding of this lens is contained (Minor, no rework), each examined artifact is approved by default with its findings recorded, and no exit criterion of the phase depends on any of them.
+Per-artifact verdicts:
 
-Post-moderation state of this lens:
+| Artifact | Disposition | Basis |
+|---|---|---|
+| Development Case | **Approved** | Deltas-only document, baseline-conformant (DCS-* 12/12), all six optional triggers verified not-fired against the project's real facts, ownership and intensity untouched |
+| Vision | **Approved** | Full declared boundary and exclusion list, all 21 constraints, all 11 FRs answered by features, honest dating under the E-1 preserve rule |
+| Use-Case Model | **Approved with changes** — Must fix | One Major: the two COMP-003 Realizes edges stand SUSPECT; the System Analyst must register the trace before the gate. The use-case content itself is clean (19/19 substantive points Pass) |
+| Supplementary Specification | **Approved** | All nine NFRs sourced and quantified, no design leakage, no open question, consistent with Vision and Use-Case Model |
+| Risk List | **Approved** | 14 risks correctly scored and banded, honest re-read with none retired without evidence, both avoid stages named with their phase, role and product, live-trace verified |
+| Iteration Plan | **Approved with changes** — Must fix | One Major: the E-2 forecast quotes per-iteration figures of an unclosed iteration. Planning content otherwise conformant (exit criteria, acceptance-criteria binding, two diagrams, no human units in work items) |
+| Software Architecture Document | **Approved** | The architecture baseline passes this lens clean: views consistent, partition by area of change, interface-only boundaries, mechanisms fully resolved, decisions complete, every quality tactic present — including the NFR-006 edge the prior Info finding ordered registered |
+| Test Evaluation Summary | **Approved** | Honest mission verdict, correct defect accounting, live-verified build citation, scope matches the twelve components and twelve mechanisms |
+| Design Model | **Approved with changes** — Minor fix | One Minor: the stale self-contradiction in the Feed-back block. The realization set, signatures, contracts, physical schema and navigation map pass in full |
+| Test Case | **Approved** | 46 designed cases honestly recorded Blocked with runs and issues cited; the AC-005 mandatory triad present; coverage gaps enumerated as gaps, not waivers |
+| Change Request | **Approved** | Registry live-accurate: five CRs, states, severities, priorities, owners and the blocking relation all match the issue tracker |
 
-1. **Prior findings: all 9 disposed** — 8 Resolved (Vision#F1; Use-Case Model#F2 — the Major that held the last two gate rounds; Use-Case Model#F3; Software Architecture Document#F4; Risk List#F1; Risk List#F2; Test Evaluation Summary#F1; Test Evaluation Summary#F2) and 1 re-recorded standing under its key (Software Architecture Document#F5, Info, carried to the Elaboration Architecture Baseline).
-2. **Inspection: 105 points across the 8 artifacts the Work Order names — 95 Pass, 3 Fail, 7 NotApplicable (the BIZ-* points, Business Modeling inactive).** All three Fails are Minor, each naming its findingKey: TES-UNCOVERED (TES#F3), IARI-SCM (TES#F4) and IARI-COPY (ITP#F1). The last two were re-verdicted Pass → Fail on the Review Coordinator's round-2 concerns, both upheld, and the inspections of both artifacts were recorded again.
-3. **New findings this milestone: 3 Minor, all contained, none holding a milestone** — Test Evaluation Summary#F3 (SS-01..SS-11 stated, twelve declared; owner: Test Manager), Test Evaluation Summary#F4 (the latest-main-run row superseded by run 50531663753 at 47818c55; owner: Test Manager) and Iteration Plan#F1 (the same superseded observation restated in the plan; owner: Project Manager — one defect, two lens records with the Management Reviewer lens's Iteration Plan#F1).
-4. **The corrections the stakeholder's "fix current findings" answer ordered are in the artifacts and verified** — the suspect edge COMP-002 → UC-001 reads clean in the trace tree ("Trace links awaiting review: none"); the diagram titles carry no iteration stamp; the scale citation names its real authority; the Test Evaluation Summary enumerates twelve components as the SAD declares.
-5. **The trace structure is sound**: all eight inspected artifacts' declared elements hang in the tree against the exact edges their tables declare; no NO TRACE, no SUSPECT, no invented identifier; the only declared-input leaf (NFR-006) is leaf by rule and stands as SAD#F5.
-6. **The repository is clean and green** — scm_list_issues(all): no issue in any state; declared build of record run 50516901981 at 0c1a5bab, success; latest main-branch run 50531663753 at 47818c55, success (completed 2026-12-19 19:47:26Z); no open pull request.
-7. **Scope discipline unchanged** — eleven use cases refine declared FR-001..FR-011 exactly; no component or mechanism serves an undeclared area; the sanction refusal ordered no scope change.
-8. **The LCO exit criteria hold** — all four assessed Pass on this milestone's read (the exit-criteria table in the Findings section).
+**LCA phase disposition.** The LCA milestone is NOT sanctioned by this lens's review. Three of the ten exit criteria the iteration plan records (EC-30, EC-31, EC-33) are unmet — the executable architecture is unmerged, no test reached Executed, the R013 avoid stage did not land — the Iteration Assessment already records them honestly, and five Code Reviewer Majors plus this lens's two Majors stand open. What the review does certify: the architecture baseline, the design model, the specifications, the risk register, the test design and the change-control registry are sound and conform to the declared scope — the gap is execution, not design. The remedy the process names is the second Elaboration iteration the plan already carries (E-2: the five CRs first in Implementation, the avoid stages, the trace registration, the forecast correction), not a scope cut.
 
-```plantuml
-@startgantt
-title LCO milestone review, iteration 3 - Reviewer lens: reconcile, inspect, record, moderate, dispose (unanchored)
-
-[S_RECONCILE - 9 prior findings disposed: 8 Resolved, 1 re-recorded] lasts 1 days
-[S2 - 8 artifacts inspected, 105 points answered] lasts 1 days
-[S2 - new records: TES#F3 (round 1), TES#F4 and ITP#F1 (round 2, both Minor)] lasts 1 days
-[Moderation round 2 - both concerns upheld, both inspections recorded again] lasts 1 days
-[S3 - Review Record Findings and Disposition persisted] lasts 1 days
-
-[S2 - 8 artifacts inspected, 105 points answered] starts at [S_RECONCILE - 9 prior findings disposed: 8 Resolved, 1 re-recorded]'s end
-[S2 - new records: TES#F3 (round 1), TES#F4 and ITP#F1 (round 2, both Minor)] starts at [S2 - 8 artifacts inspected, 105 points answered]'s end
-[Moderation round 2 - both concerns upheld, both inspections recorded again] starts at [S2 - new records: TES#F3 (round 1), TES#F4 and ITP#F1 (round 2, both Minor)]'s end
-[S3 - Review Record Findings and Disposition persisted] starts at [Moderation round 2 - both concerns upheld, both inspections recorded again]'s end
-@endgantt
-```
-
-What this review hands forward: no Critical and no Major stands of this lens — the three Minors ride their owners' next turns (Test Manager ×2, Project Manager ×1), and the project's one open Major is the gate record Review Record#F1, which closes when Gate A is granted. The moderation of this lens's inspection closed satisfactory with round 2: both concerns answered upheld, each with its findingKey. The Review Record is complete on my lens; the ask is the Management Reviewer's, after the Review Coordinator is satisfied.
+**Open findings standing at the close of this review (this lens):** Use-Case Model#F4 (Major), Iteration Plan#F2 (Major), Design Model#F1 (Minor). No Critical finding exists. The five Implementation Model Majors are the Code Reviewer lens's and remain in its ledger. The Management Reviewer asks the stakeholder only after a satisfactory review, per the process.
 
 ### Business Reviewer lens
 <!-- review: Inception I3 -->
