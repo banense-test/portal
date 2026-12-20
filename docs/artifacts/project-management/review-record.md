@@ -290,26 +290,75 @@ Review type and lens: Code Review (source-code artifacts), Implementation discip
 ### Reviewer lens
 <!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I3 — concern round (moderation round 1 of this milestone review, answered) -->
+<!-- review: Elaboration I3 — S3 compliance matrix after the concern round (both concerns answered and upheld with Test Evaluation Summary#F9) -->
 
-**Both concerns of the Review Coordinator on my inspection of the Test Evaluation Summary — answered and upheld.** Each quotes the same sentence the Test Summary leads with ("After the Elaboration iteration 2 Architecture Test Execution the catalog carries 55 designed cases, TC-001..TC-055 — one Pass, two Partial, forty-nine Blocked, three Not run" / "No Fail is claimed"). I read every place the concerns cite from the tools this round — the Test Evaluation Summary whole, the Test Case artifact (the owner of per-case verdicts, read whole), the Test Evaluation Summary's findings ledger (both concerns' keys and indexes), its inspection list, my own milestone records — and the live tracker.
+```plantuml
+@startuml
+title Portal — S3: milestone compliance and closure state (Reviewer lens, Elaboration iteration 3, LCA — after the concern round)
 
-**The answer (concern 1 · TES-EVIDENCE — upheld with `Test Evaluation Summary#F9`; concern 2 · Test Summary copy-vs-owner — upheld with the same key).** The concerns corroborate the very defect my TES#F9 names: the Test Summary restates the owner's E-2 execution surface as its own record while the owner (Test Case artifact, read this round) records the E-3 execution — sixty-five designed cases TC-001..TC-065, **19 Pass** (the LDAP wire cases TC-012, TC-014..TC-18 over the TCP stand-in at run 50650173709; the CSV contract cases TC-020..TC-025, TC-027, TC-029, TC-030, TC-032 at the same run; TC-004, TC-005 and the store case TC-033 at run 50634013952), **1 Fail** (TC-056 — Issue #27), **18 Partial, 24 Blocked, 3 Not run** (the human-measured thresholds). The E-2 copy it carries — 55 cases, one Pass, no Fail claimed — is superseded on every count; the sentence the concerns quote IS the defect. The same stale surface falsifies the summary's tracker row: "17 issues — 16 open, one closed" against the live read this round (21 issues returned, 18+ open — #27 and #28 stand open, and the self-audit defects #29 and #30 were minted after that read). The sentence was passed as an owner-pointer; it was an owned restatement, so the TES-EVIDENCE verdict's deferral does not hold on the surface it passed.
+skinparam classAttributeIconSize 0
 
-**Tool calls this round (one-ledger-entry rule).** No new finding minted; no closure changed; TES#F9 (Minor, contained-defect, occurrence 2) is the defect — unchanged in the ledger. `record_artifact_inspection` re-executed on the Test Evaluation Summary this round (8 points, 4 Fail under F9: IARI-COPY, IARI-SCM, TES-EVIDENCE, TES-DEFECTS; 4 Pass). The two concerns were upheld with F9's key via `answer_inspection_concern` — concern 1 (TES-EVIDENCE), concern 2 (Test Summary copy vs owner).
+package "Milestone compliance" as M {
+  rectangle "Artifacts carrying this lens's\ninspection of the milestone: 11 / 11\n(no artifact left uninspected)" as INSPECTED
+  rectangle "Inspection lists answered point by point\n132 points across the 11 artifacts\n+ the concern round: TES re-inspected,\n8 points, 4 Fail under F9\n(IARI-COPY, IARI-SCM, TES-EVIDENCE, TES-DEFECTS)" as POINTS
+  rectangle "Concerns of the Review Coordinator:\n2 — both ANSWERED and UPHELD (TES, key F9)\nTES-EVIDENCE deferral and Test Summary\ncopy-vs-owner both defeated by the\nE-2 sentence the concerns quote" as CONC
+  rectangle "Critical: 0 / Major: 0 open by this lens" as SEV
+}
 
-**Prior findings of this lens at this milestone (unchanged by the concern round).** Seven closed Resolved in the ledger, each closure verified against the tool result that proves it (Use-Case Model#F5, Risk List#F3, Test Evaluation Summary#F7, Test Evaluation Summary#F8, Design Model#M2, Test Case#F1, Change Request#F1 — the last closed this pass). One open: **Test Evaluation Summary#F9** (Minor, contained-defect, occurrence 2) — the owner's (Test Manager's) correction is outstanding: the Test Summary must be restated over the E-3 execution and Defects and Incidents from a fresh tracker read, keeping the owner-pointer form and the mission verdict unchanged.
+package "Prior findings of this lens — live ledger state, verified" as CLOSE {
+  rectangle "Use-Case Model#F5 — Major — RESOLVED" as UCM5
+  rectangle "Risk List#F3 — Minor — RESOLVED" as RL3
+  rectangle "Test Evaluation Summary#F7 — Major — RESOLVED" as TES7
+  rectangle "Test Evaluation Summary#F8 — Minor — RESOLVED" as TES8
+  rectangle "Design Model#F2 — Major — RESOLVED" as DM2
+  rectangle "Test Case#F1 — Major — RESOLVED" as TC1
+  rectangle "Change Request#F1 — Major — RESOLVED (this pass)" as CR1
+}
 
-**Per-artifact dispositions this milestone, at the close of the concern round:**
+package "Open finding, recorded under its key" as OPEN {
+  rectangle "Test Evaluation Summary#F9 — Minor, contained-defect\noccurrence 2 — OPEN, owner Test Manager:\nrestate Test Summary over the E-3 execution\n(65 designed; 19 Pass; 1 Fail TC-056 on #27;\n18 Partial; 24 Blocked; 3 Not run) and\nDefects and Incidents from a fresh tracker read\n(21 issues live this round, 18+ open,\nadding #27, #28 and self-audit #29, #30)" as TES9
+}
 
-| Artifact | Disposition | Basis |
-|---|---|---|
-| Software Architecture Document | Approved with Changes | SAD#F6 (Minor, contained-defect) — stale R013 standing in the Top technical risks table |
-| Design Model | Approved with Changes | DM#F3/#F4/#F5 (Minors, contained-defect / trace-copied) |
-| Use-Case Model | Approved | F5 closed; 19 applicable points Pass |
-| Development Case, Vision, Supplementary Specification, Risk List, Iteration Plan, Test Case | Approved | all points of each list Pass |
-| Test Evaluation Summary | Approved with Changes | TES#F9 open, occurrence 2; the concern round re-verified the inspection: 4 of 8 points Fail under F9; the mission verdict MISSION NOT YET MET is the owner's and is unaffected |
-| Change Request | Approved | F1 closed this pass; all applicable points Pass |
+package "SCM state verified live" as SCM {
+  rectangle "main build — run 50654403330 success (8118d0ca)\ncomposed candidate ref green (run 50650173709, e94517a2)" as BUILD
+  rectangle "iteration/E3 carries no commit (Issue #26)\nPR #24 held CHANGES_REQUESTED\nno iteration-close PR to main" as PR24
+}
+
+INSPECTED --> POINTS
+POINTS --> CONC
+CONC --> TES9
+UCM5 --> TES9
+RL3 --> TES9
+TES7 --> TES9
+TES8 --> TES9
+DM2 --> TES9
+TC1 --> TES9
+CR1 --> TES9
+
+note bottom of TES9
+  Both concern-round answers re-verified the same defect against the
+  artifacts: the owner Test Case artifact records the E-3 execution;
+  the Test Summary's sentence restates the E-2 surface and the concerns'
+  quotes are that defect. One ledger entry per logical defect: TES#F9
+  unchanged in the ledger (occurrence 2), no new finding minted.
+end note
+note bottom of SCM
+  The Reviewer gives no verdict to a pull request: the sanction is the
+  stakeholder's at Gate B, after satisfactory moderation. No concern of
+  the Review Coordinator on this lens's inspection is outstanding.
+end note
+@enduml
+```
+
+**Findings recorded this milestone (5, all Minor), with their remediations:**
+
+- **Software Architecture Document#F6** — `contained-defect`: the Top technical risks table's rank-6 row restates R013 as "9, Significant" against the owner's retired standing (exposure 3, Minor). *Remediation:* state the retired standing or cite the Risk List's R013 row. Owner: Software Architect.
+- **Design Model#F3** — `trace-copied`: the CLS-027 Traceability row inverts the registered edge CON-013 → CLS-027. *Remediation:* rewrite as "| CLS-027 | CON-013 | Derives | — |". Owner: Designer.
+- **Design Model#F4** — `contained-defect` (DSM-USED): `INT-009 ReadGroupMembershipAsync` has no consuming realization. *Remediation:* remove it, or name the realization and carry it through the contracts in the same pass. Owner: Designer.
+- **Design Model#F5** — `contained-defect` (DSM-STATES): the Open→Corrected `InsertAsync` annotation contradicts INT-002's null-supersedes postcondition and SEQ-004. *Remediation:* change the annotation to the null-supersedes form. Owner: Designer.
+- **Test Evaluation Summary#F9** — `contained-defect` (IARI-SCM), occurrence 2, OPEN: the E-2 surface and the stale tracker read, both verified against the owners this round. *Remediation:* re-read the owners and restate over the E-3 execution and the fresh tracker read, keeping the owner-pointer form and the mission verdict unchanged. Owner: Test Manager.
+
+**No defect found on** Use-Case Model, Development Case, Vision, Supplementary Specification, Risk List, Iteration Plan, Test Case, Change Request at this milestone (each carrying its recorded inspection, every point answered).
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
