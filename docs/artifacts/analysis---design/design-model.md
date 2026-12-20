@@ -2666,7 +2666,7 @@ All four families are accessed through plain Npgsql 10.0.0 statements over one c
 
 ```plantuml
 @startuml
-title Portal — baseline migration: one forward script, four tables, least-privilege roles (CON-013, CON-018)
+title Portal — baseline migration: one forward script, four tables, least-privilege role (CON-013, CON-018)
 
 skinparam componentStyle rectangle
 
@@ -2676,7 +2676,7 @@ package "Baseline migration — 0001_baseline" as MIG {
 }
 
 package "What it creates" as OBJ {
-  rectangle "role portal_app — SELECT, INSERT on audit_record\nSELECT, INSERT, UPDATE on news_item\nSELECT, INSERT on clocking_record\nSELECT, INSERT, UPDATE, DELETE on worker_category_link" as R1
+  rectangle "role portal_app — created idempotently by a DO block\nBEFORE the GRANTs; login credential from configuration (CON-017)" as R1
   rectangle "tables — TBL-001 clocking_record\nTBL-002 news_item\nTBL-003 worker_category_link\nTBL-004 audit_record" as R2
   rectangle "constraints — PKs, FKs, CHECKs,\nthree unique indexes, two query indexes" as R3
   rectangle "functions and triggers\ntrg_clocking_record_guard\ntrg_news_item_featured_clear" as R4
@@ -2698,6 +2698,10 @@ note bottom of MIG
   applied version so a re-run is a no-op.
 end note
 note bottom of R1
+  The role exists before the GRANTs name it, in the same script and
+  the same transaction: a GRANT to a role that was never created
+  cannot execute. The DO block creates the role only when it is
+  absent, so a re-run is a no-op.
   Privileges are the design, not an afterthought: CON-002 forbids
   overwriting or deleting a clocking row and NFR-003 forbids editing
   an audit row — so the application role simply does not hold
@@ -2708,7 +2712,9 @@ end note
 
 Version sequence: `0001_baseline` is the only migration before go-live — CON-018 records that there is no data migration and the store starts empty. Every later change is a numbered forward script plus its inverse (`0002_<name>.sql` / `0002_<name>_down.sql`); an existing table is altered only by adding a nullable column or a column with a default, never by rewriting a record family in place.
 
-Idempotency: the migration runner opens the transaction, checks `schema_migration` for the version, applies the script and inserts the version row — all in one transaction. Re-applying an applied version is a no-op.
+Idempotency: the migration runner opens the transaction, checks `schema_migration` for the version, applies the script and inserts the version row — all in one transaction. Re-applying an applied version is a no-op. Inside the script the role creation is guarded by existence (`pg_roles`), so the privilege grant does not depend on a role an operator created out of band.
+
+This design is implemented by `deploy/sql/0001_baseline.sql` (TBL-001..TBL-004 → that file). The script must execute unchanged on a fresh PostgreSQL 18; a migration that names a role it never creates does not.
 
 ```sql
 -- 0001_baseline.sql — Portal baseline schema. PostgreSQL 18 (CON-013). Run once, inside one transaction.
@@ -2880,7 +2886,16 @@ CREATE TRIGGER trg_news_item_featured_clear
 INSERT INTO schema_migration (version) VALUES ('0001_baseline');
 
 -- Least privilege: the application role cannot do what the constraints forbid (CON-002, CON-004, NFR-003).
--- CREATE ROLE portal_app LOGIN PASSWORD '<from configuration — CON-017>';
+-- CON-017: the role exists before the GRANTs. Its login credential comes from configuration —
+-- Infrastructure at deployment, the CI runner on the ephemeral PostgreSQL 18 (Issue #8, CON-015) —
+-- and is never written in this file. Creating the role is idempotent so a re-run is a no-op.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'portal_app') THEN
+        CREATE ROLE portal_app LOGIN;
+    END IF;
+END
+$$;
 GRANT SELECT, INSERT                 ON clocking_record       TO portal_app;
 GRANT SELECT, INSERT, UPDATE         ON news_item            TO portal_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON worker_category_link TO portal_app;
