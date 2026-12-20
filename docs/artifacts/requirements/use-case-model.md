@@ -855,14 +855,14 @@ endlegend
 **Primary actor:** HR Administrator. **Priority:** Must. **Volatility:** Low.
 **Trigger:** HR opens a published item for editing and saves a correction.
 **Precondition:** the caller is a member of the HR AD group (SS-02); the item is published.
-**Postcondition:** the corrected content is stored and visible to employees, and the edit is audited with author and timestamp exactly like the publication.
+**Postcondition:** the corrected content is stored and visible to employees, and the edit is audited with author, timestamp and the news item as subject exactly like the publication.
 
 **Main flow**
 
 1. HR opens a published item and changes title, body, date, category or the featured flag (UC-006).
 2. The portal validates the edited values, including the category against the closed list (CON-021).
 3. The portal stores the corrected item.
-4. The portal writes the audit record — author, timestamp (NFR-003, SS-03).
+4. The portal writes the audit record — author, timestamp, subject the news item (NFR-003, SS-03).
 5. Employees see the corrected content in UC-002 — a typo never forces a republish (FR-004).
 
 **Alternatives**
@@ -871,6 +871,36 @@ endlegend
 - **A2 — the caller is not in the HR AD group.** The portal refuses server-side; nothing is stored and nothing is audited (SS-02).
 - **A3 — the edited category is not one of the four declared values, or a required field would become empty.** The portal refuses; the item keeps its previous content.
 - **A4 — the item is not published.** There is nothing to edit: an unpublished item is hidden, never deleted, and is not republished by an edit (CON-004).
+
+**Exception paths**
+
+| Path | Portal response | Left behind |
+|---|---|---|
+| The session is no longer authenticated at save (SS-01) | the request is refused; HR is asked to sign in again | the item keeps its previous content, no audit record |
+| Two HR users edit the same item concurrently | each save is stored and audited as its own edit record, so the trail shows both authors and both timestamps | the later save's content is what employees read; both audit rows stand |
+| The store write fails mid-edit | the item keeps its previous content and no audit record is written — the change and its audit row share one transaction (SS-03) | no partial edit, no orphan audit row |
+| A featured edit collides with a featured publish at the same moment (CON-003) | the invariant holds where the change is made; the store ends with at most one featured item | at most one featured item |
+
+**Scenario walk — concrete cases**
+
+| # | HR user | Situation | Expected outcome |
+|---|---|---|---|
+| 1 | Laura, HR Director | Corrects a typo in the title of a published item | The corrected title is shown to employees on the same item; one audit row: Laura, timestamp, the news item — no republish (FR-004) |
+| 2 | Laura | Sets the featured flag on an edit while another item is featured | This item becomes the banner; the previous item is un-featured in the same action; one audit row for this edit (CON-003) |
+| 3 | Laura | Saves an edit carrying a category outside the four | Refused; the item keeps its previous content; no audit row (CON-021) |
+| 4 | Laura | Opens an item she unpublished yesterday | It is not editable as published — it stays hidden and the edit does not republish it (CON-004) |
+| 5 | Laura | Edits the same item three times in a day | Three audit rows, one per edit, each with author and timestamp; employees read the third version; the trail holds all three (NFR-003) |
+
+**Quantified acceptance points**
+
+| Point | Threshold | Source |
+|---|---|---|
+| Audit records written per saved edit | exactly 1, carrying author, timestamp and the news item as subject | NFR-003, SS-03 |
+| Audit content for an edit | identical to the publication's — author and timestamp | FR-004, NFR-003 |
+| Category values accepted | exactly the 4 declared news categories — no fifth value | CON-021 |
+| Featured items after the edit | at most 1 across the whole store | CON-003 |
+| Edits that create a new item or a new publication | none — the item keeps its identity and its publication row | FR-004 |
+| Actors who can edit | HR AD group members only — enforced server-side | NFR-005, SS-02 |
 
 ```plantuml
 @startuml
@@ -881,15 +911,14 @@ start
 :Open a published news item for editing (HR AD group — SS-02);
 
 |Portal|
-if (Caller in the HR AD group?) then (no)
-  :Refuse server-side (SS-02);
+if (Caller in the HR AD group?) then (no — SS-02)
+  :Refuse server-side — nothing stored, nothing audited;
   stop
 else (yes)
 endif
 
-if (Is the item published?) then (no)
-  |Portal|
-  :Not editable as published —\nan unpublished item is hidden, not deleted (CON-004);
+if (Is the item published?) then (no — CON-004)
+  :Not editable as published — an unpublished item is\nhidden, never deleted, and no edit republishes it;
   stop
 else (yes)
 endif
@@ -901,19 +930,22 @@ note right
 end note
 
 |Portal|
-if (Edited value valid — category in the closed list?) then (no)
-  :Refuse — nothing stored, nothing audited (CON-021);
+if (Edited value valid — required fields present,\ncategory in the closed list?) then (no — CON-021)
+  :Refuse — the item keeps its previous content,\nnothing audited;
+  |HR Administrator|
+  :Correct the form and resubmit;
   stop
 else (yes)
 endif
 
+|Portal|
 if (Featured flag newly set?) then (yes)
   :Un-feature the previously featured item\nin the same action (CON-003);
 else (no)
 endif
 
 :Store the corrected item;
-:Write the audit record — author, timestamp (SS-03);
+:Write the audit record — author, timestamp,\nsubject the news item (SS-03);
 note right
   NFR-003: the edit is audited exactly like the
   publication, so the trail records what
@@ -921,13 +953,14 @@ note right
 end note
 
 |Employee|
-:See the corrected item (UC-002);
+:See the corrected item (UC-002) —\nthe same item, same date, corrected content;
 stop
 
 legend right
   FR-004 edit a published item; the edit is audited like the publication
   CON-003 at most one featured item; manual only
   CON-004 unpublish hides, never deletes
+  CON-021 news category closed list of four values
   NFR-003 audit content: author and timestamp
 endlegend
 @enduml
