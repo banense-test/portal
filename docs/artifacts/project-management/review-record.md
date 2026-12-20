@@ -1391,6 +1391,77 @@ endlegend
 
 **The one open finding of this lens** (Review Record#F2, Major, occurrence 3): the gate-progression record stays open because the gate is not granted this turn — my Work Order put the review turn, not the gate ask; the ask runs after satisfactory moderation, when the process calls this lens again. When the Gate B question is granted, this finding closes; on a refusal it re-records. Nothing in this record makes a milestone claim, and the verdict is the review's — this lens's block is where the verdict is recorded. Nothing is left open of this lens's work order that its state machine names executable this turn: the five prior findings disposed in the ledger, the three inspections recorded across a full pass of every point, the convergence path diagrammed, the verdict stated.
 
+#### Gate B sanction — outcome of the ask at the Elaboration iteration 3 close
+
+The Review Coordinator's moderation closed satisfactory before this ask: round 1 raised two concerns on the Reviewer lens, both answered and upheld with Test Evaluation Summary#F9 (Minor, contained-defect, occurrence 2 — owner: Test Manager); round 2 raised none. Every lens's inspection of this milestone holds, and no concern stands without an answer, so the gate was put to the stakeholder — once, as the state machine orders.
+
+**The ask, as emitted at this close (one ask per review round; not withdrawn, not re-minted, not restated here):**
+
+1. Confirmation of what this LCA milestone reviews — the project scope and objectives confirmed at the LCO gates, standing without reopening, plus the LCA exit criteria as assessed this round: 12 Met (EC-29, EC-32, EC-33, EC-34, EC-36, EC-37, EC-38, EC-39, EC-43, EC-44, EC-45, EC-46), 2 Partly met (EC-31 first executed results; EC-40 change requests closed on verification rows), 3 Not met (EC-30 executable architecture on the head of `main`; EC-41 R014 re-read after the merge; EC-42 executed result per path) and carried into the next iteration with their wording intact, never a scope cut (CON-016).
+2. Iteration Plan acceptance (scope, schedule, resource commitments).
+3. The sanction question, carrying the verdict and the open defects inside its context: **my verdict: No-Go (Not Accepted). Open defects at this milestone: 0 Critical, 2 Major** — Review Record#F2 (this lens's gate-progression record; closes on the grant, re-records open on a refusal) and Implementation Model#F7 (Code Reviewer: PR #24 CHANGES REQUESTED on the composition-root rule; CCB Issue #26, priority:critical, executor Implementer). The eight open Minors stand with their owners' next turns and hold no milestone.
+4. An open text question for anything the team must know — a decision, a correction, a priority.
+
+**Outcome recorded this round: no confirmation and no sanction arrived within it.** By the record rule — requiresIteration is false only when the stakeholder confirmed what the milestone reviews and sanctioned advancing, true otherwise — the verdict is recorded as `requiresIteration: true`, and no stakeholder confirmation or sanction token line is written into this record: none is fabricated, and an unanswered ask grants nothing. No open Critical finding exists project-wide, so the Critical-escalation invariant was not exercised and no override fired on the verdict.
+
+```plantuml
+@startuml
+title Gate B outcome at the Elaboration iteration 3 close - the ask, the round, and what the record holds
+
+start
+
+:Review Coordinator finds the review satisfactory
+- round 1: two concerns, both answered and upheld with
+Test Evaluation Summary#F9, round 2: none raised;
+
+:Gate B ask emitted ONCE at this close
+- what the milestone reviews: the scope and objectives
+confirmed at the LCO gates, plus the LCA exit criteria
+as assessed this round - 12 Met, 2 Partly met, 3 Not met
+- Iteration Plan acceptance
+- the sanction question carrying the verdict
+No-Go / Not Accepted and the open Major records
+in its context: Review Record#F2, Implementation Model#F7
+- CCB Issue #26, executor Implementer;
+note right
+  0 Critical project-wide.
+  One ask per review round.
+end note
+
+if (confirmation and sanction received within the round?) then (received)
+  :token lines written - confirmation CONFIRMED,
+  sanction GRANTED;
+  :Review Record#F2 closes;
+  :the LCA milestone passes;
+else (not received within the round)
+  :no confirmation and no sanction token line
+  is written - none is fabricated;
+  :requiresIteration recorded TRUE - the LCA milestone
+  is not sanctioned advancing in this round;
+  :Review Record#F2 stays open - closes on a grant of
+  the pending ask, an explicit refusal re-records it;
+  :the phase iterates on the convergence chain - the F7
+  correction on PR #24, the rebase and merge, the
+  Architecture Build at the then-head of main as
+  R011's avoid stage, executed results for the wire,
+  script and export paths - never a scope cut per
+  CON-016, never an added agent role;
+endif
+
+stop
+
+legend right
+  The pending ask is not withdrawn, not re-minted, not
+  restated: it stands as emitted at this close, and its
+  grant closes Review Record#F2 whenever the stakeholder
+  gives it.
+endlegend
+
+@enduml
+```
+
+**What the verdict orders, and what stays open.** The LCA milestone is not sanctioned advancing in this round: the phase iterates on the convergence chain — the Implementation Model#F7 correction on PR #24 (CCB Issue #26, executor Implementer, priority:critical), the Issue #15 rebase and merge in the Change Request register's order, the Integrator's Architecture Build establishing a successful run at the then-head of `main` (R011's avoid stage, observed from the Risk List's R011 row — never restated), executed results for the wire, script and export paths with the store assertions landing (Issues #5, #6, #7, #17, #18, #19, #27, #28), and the Project Manager's register re-read (EC-51) — before the next review re-asks Gate B once, after satisfactory moderation. EC-30, EC-31, EC-40, EC-41 and EC-42 carry into the next iteration with their wording intact: no criterion is reworded, no scope is cut (CON-016), no agent role is added. Review Record#F2 stays open at this close — it closes on a grant of the pending ask; on an explicit refusal it re-records under its key. The eight open Minors (SAD#F6; DM#F3, DM#F4, DM#F5; Implementation Model#F6, #F8, #F9; TES#F9) are their owners' next-turn corrections and hold no milestone.
+
 ### Review Coordinator lens
 <!-- review: Elaboration I2 -->
 
