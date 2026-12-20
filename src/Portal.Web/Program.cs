@@ -6,6 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages();
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddDirectoryModule(builder.Configuration);
+builder.Services.AddExportModule(builder.Configuration);
 
 var app = builder.Build();
 
