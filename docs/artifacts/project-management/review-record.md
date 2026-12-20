@@ -669,33 +669,33 @@ Not findings, carried by their owners with the schedule above: the two avoid sta
 **Budget and convergence note.** No defect of this lens requires rework of any artifact beyond the registration act. The two remaining E-2 blockers (Issue #15's rebase, then the Architecture Build) are owned by the Implementer and the Integrator per the Change Request ledger.
 
 ### Business Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2, LCA milestone review — Disposition -->
 
 **Verdict: [BR-OK-INACTIVE] — Discipline NOT APPLICABLE per DC §4**
 
-The DC §4 classification recorded by the Process Engineer at LCA (read 2026-12-20T09:48:08Z):
-`isBusinessProcessLed = false` — "Re-evaluated against the Elaboration baseline. business-process-led = false: the declared scope models no business process — FR-001, FR-002, FR-007 and their derived companions are system use cases the portal supports by recording clockings, publishing news and reading AD (CON-006); the declared rules (CON-001..CON-005, CON-021) are constraints and NFRs, not a to-be process." `real-time-system = false` on the same record.
+DC §4 classification recorded by the Process Engineer at this milestone (read 2026-12-20T12:28:28Z, re-evaluated at Elaboration iteration 2 against the architecture baseline): `isBusinessProcessLed = false` — "the portal records clockings, publishes news and reads the directory from Active Directory over LDAP (CON-006, FR-001, FR-002, FR-007); no business process is modelled, documented or redesigned, and the declared rules (CON-001..CON-005, CON-021) are constraints and NFRs carried by the Supplementary Specification." `real-time-system = false` on the same record.
 
-The Inception verdict (BR-OK-INACTIVE, LCO iteration 3) is sustained: Elaboration re-evaluated the classification and it did not flip. The BPA takes no turn at LCA — no Detailed Business Process Analysis was run, and the Use-Case Model correctly carries no business use case, business worker or business entity: its eleven UCs refine FR-001..FR-011 under the Requirements discipline.
+The prior verdicts are sustained: BR-OK-INACTIVE at LCO (iteration 3) and at the LCA milestone review of iteration 1. At iteration 2 the classification was re-evaluated and did not flip. The Business Process Analyst takes no turn on the E-2 business-modeling stages — no business use case, business worker or business entity was added to the Use-Case Model, and none was expected: its UCs refine FR-001..FR-011 under the Requirements discipline, and CON-001..CON-005 / CON-021 remain constraints governed by NFR-005 and the Supplementary Specification.
 
-Conclusion: BM discipline remains correctly INACTIVE. No findings, no recommendations. The LCA milestone may proceed without BM contributions; the Review Coordinator and Management Reviewer treat Business Modeling as out-of-scope at this milestone.
+Conclusion: BM discipline remains correctly INACTIVE at this milestone. No findings, no recommendations — my Work Order hands this lens no artifacts to inspect ("Artifacts you inspect: none"), no open finding of this lens stands on any artifact, and the Change Request ledger's open items are owned by the Implementer, Integrator, System Analyst and Project Manager, not by Business Modeling. The milestone may proceed through the remaining lenses without BM contributions.
 
 ```plantuml
 @startuml
-title Business Reviewer lens — LCA milestone (Elaboration E1): classification gate, verdict BR-OK-INACTIVE
+title Business Reviewer lens — LCA milestone (Elaboration E-2): classification gate, verdict BR-OK-INACTIVE
 
-state "S1 inventory at LCA" as S1
+state "S1 inventory at the E-2 close" as S1
 S1 : Process Engineer DC §4 record — get_dc_classification
-S1 : isBusinessProcessLed = false (re-evaluated at the Elaboration baseline)
+S1 : isBusinessProcessLed = false (re-evaluated 2026-12-20T12:28Z, iteration 2)
+S1 : isRealTimeSystem = false — the Capsule Designer likewise takes no turn
 
 state choice <<choice>>
 
 state "S_INACTIVE: BM discipline NOT APPLICABLE" as SIN
-SIN : BPA takes no turn at LCA — Detailed Business Process Analysis not run
+SIN : BPA takes no turn at LCA in E-2 — Detailed Business Process Analysis not run
 SIN : no BUC, no business worker, no business entity in the Use-Case Model
-SIN : eleven system-level UCs refining FR-001..FR-011 stand under Requirements
+SIN : eleven system UCs refining FR-001..FR-011 stand under Requirements
 SIN : zero business sections = the classification's consequence, never a defect
 SIN : no findings, no recommendations
 
@@ -705,12 +705,14 @@ choice --> SIN : [isBusinessProcessLed is not true]
 SIN --> [*]
 
 note bottom of SIN
-  Inception verdict sustained: BR-OK-INACTIVE (LCO, iteration 3).
-  MR and RC may treat Business Modeling as out-of-scope at LCA;
-  the LCA milestone may proceed without BM contributions.
+  Prior verdict sustained: BR-OK-INACTIVE (Elaboration I1, LCA).
+  The classification was re-evaluated at iteration 2 and did not flip.
+  MR and RC treat Business Modeling as out-of-scope at this milestone.
 end note
 @enduml
 ```
+
+No finding is recorded and none is reconciled: the ledger carries no open finding of this lens on any of the 13 registered artifacts, so there is nothing to close, re-record, defer or reject. Zero BM sections in a non-business-process-led project is the classification's own consequence — never the defect the zero-BUC rule names, because that rule binds only a project recorded `business-process-led = true`.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I1 -->
