@@ -244,10 +244,6 @@ Priority for the Project Manager's iteration planning: risk carried, structural 
 | 8 | UC-008 Assign Worker Category | Low | The only write the portal makes about a person; two-column link only | CON-005, CON-007 |
 | 9 | UC-002 Read Internal News | Low | Settled by the closed category list and newest-first ordering | CON-021, CON-003 |
 
-### Which component answers which use case
-
-The Realizes edges from this document: COMP-001 to all eleven (it renders every screen); COMP-002 to UC-001; COMP-003 to UC-010 and UC-011; COMP-004 to UC-009; COMP-005 to UC-002, UC-003, UC-004, UC-005, UC-006; COMP-006 to UC-007; COMP-007 to UC-008. COMP-008, COMP-009, COMP-010, COMP-011 and COMP-012 are mechanism and boundary carriers: they derive from the requirements and constraints they answer and are depended on by the components above, rather than realizing a use case of their own.
-
 ## Logical View
 ### Component diagram — layers, components and interfaces
 
