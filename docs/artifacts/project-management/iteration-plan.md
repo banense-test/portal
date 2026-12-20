@@ -1,6 +1,6 @@
 ## Document Control
 - Phase: Elaboration
-- Status: Draft — Elaboration iteration 2 current plan; Construction schedule baselined in the Coarse Roadmap
+- Status: Draft — Elaboration iteration 3 current plan; Construction schedule baselined in the Coarse Roadmap
 - Milestone Target: Lifecycle Architecture (LCA)
 ## Iteration Objectives
 **Elaboration, iteration 2 — the architecture proof iteration.** E-1 designed the baseline: the Software Architecture Document and the Design Model carry it against the three High-volatility use cases, the design model holds the physical schema and the navigation map. E-1 did not prove it: none of the three mechanisms was executed, the executable architecture sits on three unmerged branches, and the stakeholder withheld the sanction at Gate B with three of ten exit criteria unmet. E-2 exists to close that gap by execution — it opens no scope and cuts none.
