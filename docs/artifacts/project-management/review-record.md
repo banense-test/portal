@@ -290,131 +290,91 @@ Review type and lens: Code Review (source-code artifacts), Implementation discip
 ### Reviewer lens
 <!-- review: Elaboration I3 -->
 
-No new Critical or Major defect was found on any of the 11 inspected artifacts. The 5 findings below are all Minor.
+**The findings ledger of this lens at the close of this pass — live state, each closure verified against the tool result that proves it.**
 
 ```plantuml
 @startuml
-title Portal — LCA milestone review, Reviewer lens: compliance matrix
+title Portal — S3: milestone compliance and closure state (Reviewer lens, Elaboration iteration 3, LCA)
 
-skinparam componentStyle rectangle
+skinparam classAttributeIconSize 0
 
-package "Inspected artifacts — points passed / failed / n.a." as COMPL {
-  rectangle "Software Architecture Document\n15 points: 14 Pass, 1 Fail (IARI-COPY)" as SAD
-  rectangle "Design Model\n20 points: 16 Pass, 4 Fail (DSM-USED, DSM-STATES, DSM-SIGNATURES, IARI-COPY)" as DM
-  rectangle "Use-Case Model\n28 points: 19 Pass, 9 NotApplicable (Business Modeling inactive)" as UCM
-  rectangle "Development Case\n12 points: 12 Pass" as DC
-  rectangle "Vision\n11 points: 11 Pass" as VIS
-  rectangle "Supplementary Specification\n9 points: 9 Pass" as SS
-  rectangle "Risk List\n10 points: 10 Pass" as RL
-  rectangle "Iteration Plan\n12 points: 12 Pass" as ITP
-  rectangle "Test Case\n13 points: 13 Pass" as TC
-  rectangle "Test Evaluation Summary\n8 points: 6 Pass, 2 Fail (IARI-SCM, TES-DEFECTS — one defect, F9)" as TES
-  rectangle "Change Request\n11 points: 10 Pass, 1 NotApplicable (no release gate)" as CR
+package "Milestone compliance" as M {
+  rectangle "Artifacts carrying this lens's\ninspection of the milestone: 11 / 11\n(no artifact left uninspected)" as INSPECTED
+  rectangle "Inspection lists answered point by point\n132 points recorded across the 11 artifacts\n(SAD 15 · Design Model 21 · UCM 28 · Supp Spec 9\nRisk List 10 · Iteration Plan 12 · Test Case 13\nTES 8 · Change Request 11 · Dev Case 12 · Vision 11)" as POINTS
+  rectangle "New defects recorded by this lens at\nthis milestone: 5 — all Minor, all contained\n(deviation classes: IARI-COPY ×2, trace-copied,\nDSM-USED, DSM-STATES, IARI-SCM)" as DEFECTS
+  rectangle "Critical: 0 / Major: 0 open by this lens\n(this pass)" as SEV
 }
 
-rectangle "Reviewer lens verdict — LCA milestone" as VERDICT {
-  rectangle "inspected : 11 artifacts,\n132 points" as V1
-  rectangle "points passed : 112" as V2
-  rectangle "points failed : 7\n(defects: 5 finding records)" as V3
-  rectangle "points n.a. : 13" as V4
-  rectangle "defects recorded : 5 — Minor only\nCritical 0 · Major 0 · Minor 5" as V5
+package "Prior findings of this lens — live ledger state, verified this pass" as CLOSE {
+  rectangle "Use-Case Model#F5 — Major, trace-gap\nRESOLVED (audit-class edges clean in the trace tree;\n'trace links awaiting review: none')" as UCM5
+  rectangle "Risk List#F3 — Minor, IARI-COPY in the R008 row\nRESOLVED (row states the risk's own gap,\ncites the owner registers)" as RL3
+  rectangle "Test Evaluation Summary#F7 — Major\nRESOLVED (defects table rebuilt from a live tracker read)" as TES7
+  rectangle "Test Evaluation Summary#F8 — Minor\nRESOLVED (Test Summary is an owner citation)" as TES8
+  rectangle "Design Model#F2 — Major, trace-gap\nRESOLVED (no SUSPECT marker in the tree)" as DM2
+  rectangle "Test Case#F1 — Major, trace-gap\nRESOLVED (registration landed; edges clean)" as TC1
+  rectangle "Change Request#F1 — Major, consumed-defect\nRESOLVED this pass (the corrected ledger\nlive-verified against the PR tools)" as CR1
 }
 
-SAD --> VERDICT
-DM --> VERDICT
-UCM --> VERDICT
-DC --> VERDICT
-VIS --> VERDICT
-SS --> VERDICT
-RL --> VERDICT
-ITP --> VERDICT
-TC --> VERDICT
-TES --> VERDICT
-CR --> VERDICT
+package "One finding still open, recorded again under its key this pass" as OPEN {
+  rectangle "Test Evaluation Summary#F9 — Minor, IARI-SCM —\nrecorded-again (occurrence 2), stays open:\nthe Test Summary still carries the E-2 execution surface\n(55 Cases, 1 Pass) while the owner Test Case artifact\nrecords the E-3 execution (65 Cases, 19 Pass, 1 Fail)\nand #27/#28 stand in the tracker —\nre-read of owners ordered by the finding" as TES9
+}
 
-note bottom of VERDICT
-  LCA disposition (this lens's input to the review): APPROVED WITH CHANGES.
-  The architecture baseline is coherent, traceable and internally consistent.
-  The 5 Minors are contained defects that no other role builds on and no
-  exit criterion depends on; every prior finding this lens's ledger carried
-  (7 of them, incl. 3 Major) is closed Resolved. No exit criterion of the
-  milestone fails on this lens's evidence; EC-30/31/41/42 remain on the
-  Implementation chain (Issue #26, PR #24 held) — CodeReviewer's and the
-  Integrator's lane.
+package "SCM state verified live this pass" as SCM {
+  rectangle "PR #24 — R014 mechanism, held\nCHANGES_REQUESTED on the composition-root rework\nthe CCB ordered (the review verdict's own items 1–4)\nno iteration-close PR to main exists" as PR24
+  rectangle "7 open PRs, none a phase-discipline violation:\nall head feature/* → base iteration/*\ndisposed per the work order: none is a phase-escape;\nno iteration-close PR is open" as PRS
+  rectangle "main build — run 50654403330 success (commit 8118d0ca)\nthe composed candidate ref green (run 50650173709)" as BUILD
+}
+
+INSPECTED --> POINTS
+POINTS --> DEFECTS
+DEFECTS --> SEV
+UCM5 --> TES9
+RL3 --> TES9
+TES7 --> TES9
+TES8 --> TES9
+DM2 --> TES9
+TC1 --> TES9
+CR1 --> TES9
+
+note bottom of TES9
+  Every prior finding of this lens is RESOLVED in the ledger; the last
+  one (Change Request#F1) was materialized this pass after the ledger
+  verification proved the artifact's correction. The one open finding,
+  TES#F9, is the Test Manager's to correct; its occurrence count now
+  reads 2 on the ledger, its criterion and severity unchanged (Minor,
+  contained-defect / IARI-SCM): the artifact still states a count the
+  owner artifacts supersede.
 end note
-@enduml
-```
-
-**Findings recorded this milestone (5).**
-
-**Software Architecture Document#F6 — Minor — `contained-defect`.** The Top technical risks table's rank-6 row restates a superseded magnitude for R013: "R013 — the audit record cannot name its subject | 9, Significant", while the risk's owner register — the Risk List read live this milestone — records R013 retired at the Elaboration E-2 close with exposure 3 and magnitude Minor ("retired — cause removed by the Design Model, Design Packages and Classes section"). The row's mode (analysis-only) and acceptance criterion already match the retirement; only the restated exposure/magnitude pair is stale. A gate reader of this row sees an open Significant risk the owner has retired. *Remediation:* state the risk's current owner-recorded standing in the rank-6 row — retired at the E-2 close, exposure 3, Minor, cause removed by the section the row's verdict already cites — or replace the restated "9, Significant" with a citation to the Risk List's R013 row. Keep the analysis-only mode and the acceptance criterion unchanged.
-
-**Design Model#F3 — Minor — `trace-copied`.** The Traceability table's CLS-027 row reads "| CLS-027 | — | Derives | CON-013 |" — a `Traces To` other than DependsOn on a Derives edge. The registered form (S1 tree, under CON-013) is CLS-027 [Derives] CON-013, CON-013 as the Traces-From end; the row writes it in Traces To, inverting the edge. Every other non-DependsOn row of the table is correctly written. *Remediation:* rewrite the row as "| CLS-027 | CON-013 | Derives | — |" — the concrete end carries the edge with the declared input in Traces From, matching the registered tree edge CON-013 → CLS-027.
-
-**Design Model#F4 — Minor — `contained-defect` (DSM-USED).** The Interface Contracts section declares `INT-009 ReadGroupMembershipAsync(account) : Task<IReadOnlySet<string>>` on CLS-026, described in its postcondition as "the input to the two-level authorisation model — NFR-005", but no use-case realization calls it: the resolution table of SEQ-001..SEQ-008 names INT-009 `ReadEmployeesAsync` only (SEQ-002, SEQ-003), and CLS-023 PortalAuthorizer resolves the HR level from the session's AD group claim per its own note, never via the gateway. The operation is unrealized design surface the Implementer would have to build to no declared consumer. *Remediation:* remove `ReadGroupMembershipAsync` from INT-009 and CLS-026 — the HR level comes from the session claim per ADR-006 and the SAD's SS-01 resolution — or name the realization that calls it and add it to the resolution table, the class diagram and INT-007's contract in the same pass. Do not leave an operation in the contract whose only consumer is a prose sentence.
-
-**Design Model#F5 — Minor — `contained-defect` (DSM-STATES).** The clocking-day state machine's transition "Open → Corrected : InsertAsync(kind = ClockOut)" is annotated "new row supersedes the effective row, audit ClockingCorrected", which contradicts the same artifact's INT-002 postcondition — `InsertAsync` runs "as `CorrectAsync` with `SupersedesClockingId = null`" — and SEQ-004's own note "InsertAsync supersedes nothing (SupersedesClockingId = null) and appends the missing row." The audit event (ClockingCorrected) is right; the supersession wording is not. *Remediation:* change the transition's annotation to match the operation: "InsertAsync(kind = ClockOut) — new row with SupersedesClockingId = null (the effective ClockOut is absent), audit ClockingCorrected". Keep `CorrectAsync`'s superseding wording for the Incomplete → Corrected and Complete → Corrected transitions, where the effective row exists and is superseded.
-
-**Test Evaluation Summary#F9 — Minor — `contained-defect` (IARI-SCM class).** The TES's per-iteration read lags the owners it names, at the same date it claims to be fresh: Test Summary leads with "After the Elaboration iteration 2 Architecture Test Execution the catalog carries 55 designed cases, TC-001..TC-055 — one Pass, two Partial, forty-nine Blocked, three Not run" and the per-mechanism table carries the same E-2 state; Defects and Incidents opens "17 issues returned, 16 open and one closed" with a CR table ending at Issues #15..#20 and #26. The owner (Test Case artifact, read this milestone) records the Elaboration iteration 3 execution: 65 designed cases TC-001..TC-065 — 19 Pass, 1 Fail (TC-056, Issue #27), 18 Partial, 24 Blocked, 3 Not run — and the tracker read live this milestone returns 19 issues, 18 open: #27 and #28 were minted by the same E-3 execution whose run ids the TES's own Document Control cites. The mission verdict MISSION NOT YET MET still stands on its own basis; only the repeated counts and the issue list are stale, and every per-case verdict owner the TES cites is correct. *Remediation:* at the Test Manager's next turn, re-read the owners and restate: Test Summary over the E-3 execution (65 cases; 19 Pass, 1 Fail — TC-056 on Issue #27 — 18 Partial, 24 Blocked, 3 Not run; the per-mechanism R001 row updated to "executed over the wire at the composed candidate ref, TC-014/TC-015 Pass; not merged"), Defects and Incidents from a fresh tracker read (19 issues, 18 open, adding #27 major/high and #28 major/high with their executors), keeping the per-case-verdict pointer to the Test Case artifact and the mission verdict unchanged.
-
-**No defect found on** Use-Case Model, Development Case, Vision, Supplementary Specification, Risk List, Iteration Plan, Test Case, or Change Request: each passed every applicable point of its inspection list — full verdicts in the Compliance Matrix above, per-point evidence in the recorded inspection.
-
-```plantuml
-@startuml
-title Portal — LCA milestone review, Reviewer lens: defect distribution and prior-finding closure
-
-skinparam componentStyle rectangle
-
-package "Defects recorded this review (5, all Minor)" as DEF {
-  rectangle "Software Architecture Document\n#F6 — IARI-COPY: R013 restated as open Significant,\nowner records it retired (exposure 3, Minor)" as D_SAD
-  rectangle "Design Model\n#F3 — trace-copied: Traces To CON-013 on a Derives edge,\ninverted against the registered edge\n#F4 — DSM-USED: INT-009 ReadGroupMembershipAsync\nhas no consuming realization\n#F5 — DSM-STATES: clocking-day Incomplete→Corrected (Open→Corrected)\nInsertAsync annotated 'supersedes', contradicting\nINT-002's null-supersedes postcondition" as D_DM
-  rectangle "Test Evaluation Summary\n#F9 — IARI-SCM: E-2 figures (55 cases, 17 issues)\nrepeated while the owners carry the E-3 execution\n(65 cases) and the tracker holds 19 issues" as D_TES
-}
-
-package "Prior findings of this lens, closed this milestone (7)" as CLOSE {
-  rectangle "Use-Case Model #F5 (Major) — Resolved:\n15 SUSPECT audit-class edges read clean;\n'awaiting review: none'" as C1
-  rectangle "Risk List #F3 (Minor) — Resolved:\nR008 row cites the owner registers,\nrestates no per-case verdict" as C2
-  rectangle "Test Evaluation Summary #F7 (Major) — Resolved:\ndefects table re-read from the live tracker" as C3
-  rectangle "Test Evaluation Summary #F8 (Minor) — Resolved:\nTest Summary is an owner citation" as C4
-  rectangle "Design Model #F2 (Major) — Resolved:\nno SUSPECT marker in the tree" as C5
-  rectangle "Test Case #F1 (Major) — Resolved:\nregistration landed; 55 Tests edges clean" as C6
-  rectangle "Change Request #F1 (Major) — Resolved:\nPR #16 live-read as closed/APPROVED,\nCR-closure rule intact" as C7
-}
-
-package "PR disposition this milestone (7 classified in S1, none defective)" as PRD {
-  rectangle "PR #24 — R014 composition root → iteration/E3:\nthe E3 architectural mechanism, in-flight, held by\nIssue #26 on Implementation Model#F7 — in scope\n(CodeReviewer's and the Integrator's lane)" as PR24
-  rectangle "PRs #1, #2, #3, #10, #12, #13 —\nvehicles and earlier mechanisms onto the iteration line,\nnone carrying Construction-scope feature work:\nnot a phase-discipline violation" as PROTH
-  rectangle "No open iteration-close PR to main exists —\n#16, the E2 close vehicle, is closed and merged" as PRNONE
-}
-
-package "Severity balance at this milestone" as BAL {
-  rectangle "Critical : 0\nMajor : 0\nMinor : 5" as BAL1
-  rectangle "LCA disposition:\nApproved with Changes" as BAL2
-}
-
-D_SAD --> BAL1
-D_DM --> BAL1
-D_TES --> BAL1
-BAL1 --> BAL2
-
-note bottom of PRD
-  Disposal: every PR classified in S1 per the GUARD —
-  #24 noted as the in-flight evolutionary mechanism, the other six as
-  iteration-line vehicles that hold no Construction-scope code.
+note bottom of SCM
   The Reviewer gives no verdict to a pull request: the sanction to
-  proceed is the stakeholder's, at Gate B, after the review.
+  proceed is the stakeholder's, at Gate B, after a satisfactory review.
+  This lens has no concern raised by the Review Coordinator outstanding.
 end note
-note bottom of BAL2
-  The open EC-30/EC-31/EC-41/EC-42 items are integration and execution
-  evidence belonging to the Implementation discipline — recorded by this
-  lens as SCM facts (Issue #26, PR #24 held), reworked before the phase
-  closes by their owners; they are not defects of the artifacts this
-  lens inspected, and no inspected artifact fails an exit criterion here.
+note right of BUILD
+  run 50516901981 at 0c1a5bab remains the declared build of record
+  (the Risk List's R011 row owns the observation; the avoid stage —
+  the Integrator's Architecture Build — has not executed:
+  no approved composition sits on the head for it to build,
+  Issue #26 records it).
 end note
 @enduml
 ```
 
-**SCM evidence read at this milestone (verified live, recorded not judged here).** Build: run 50634013952 at commit 4734ab45 on `main`, success — the head carries the store half only; the composed candidate ref (`feature/E3-R014-composition-root`, PR #24) is green at run 50650173709 at e94517a2 and carries the four modules composed over one host file; `iteration/E3` carries no commit beyond `main` (Issue #26). Tracker: 19 issues, 18 open and one closed (Issue #4, `cr:complete`, verified). No iteration-close PR to `main` is open; PR #16, the E-2 close vehicle, is closed and merged per the live read this milestone. These facts are the Implementation chain's work order, not defects of the inspected artifacts.
+**Findings recorded this milestone (5, all Minor).**
+
+**Software Architecture Document#F6 — Minor — `contained-defect`.** The Top technical risks table's rank-6 row restates R013 as "9, Significant" while the owner (Risk List, read live) records it retired at the Elaboration E-2 close, exposure 3, Minor. Only the exposure/magnitude pair is stale; the row's mode (analysis-only) and acceptance criterion match the retirement. *Remediation:* state the retired standing or cite the Risk List's R013 row.
+
+**Design Model#F3 — Minor — `trace-copied`.** The Traceability table's CLS-027 row writes CON-013 in `Traces To` on a Derives edge, inverting the registered edge CON-013 → CLS-027. *Remediation:* rewrite the row as "| CLS-027 | CON-013 | Derives | — |".
+
+**Design Model#F4 — Minor — `contained-defect` (DSM-USED).** `INT-009 ReadGroupMembershipAsync` is declared with no consuming realization: the resolution table names `ReadEmployeesAsync` only, and CLS-023 resolves the HR level from the session's AD group claim. *Remediation:* remove the operation, or name the realization that calls it and carry it through the contracts in the same pass.
+
+**Design Model#F5 — Minor — `contained-defect` (DSM-STATES).** The clocking-day state machine's "Open → Corrected : InsertAsync" transition is annotated "supersedes the effective row", contradicting INT-002's `SupersedesClockingId = null` postcondition and SEQ-004's note. *Remediation:* change the annotation to the null-supersedes form; keep `CorrectAsync`'s superseding wording where the effective row exists.
+
+**Test Evaluation Summary#F9 — Minor — `contained-defect` (IARI-SCM), recorded-again occurrence 2.** The Test Summary still leads with the E-2 execution surface — "55 designed cases, one Pass, two Partial, forty-nine Blocked, three Not run" — and Defects and Incidents still reads "17 issues — 16 open, one closed" ending at Issue #20. The owner (Test Case artifact, read this milestone) records the E-3 execution: 65 designed cases TC-001..TC-065 — 19 Pass (the LDAP wire cases TC-012/TC-014..TC-018 over the TCP stand-in; the CSV contract cases TC-020..TC-025/TC-027/TC-029/TC-030/TC-032 at run 50650173709), 1 Fail (TC-056, Issue #27), 18 Partial, 24 Blocked, 3 Not run. The tracker read this milestone returns 19 issues, 18 open — #27 and #28 were minted by that same E-3 execution. The mission verdict MISSION NOT YET MET stands on its own basis; only the repeated counts and the issue list are stale. *Remediation:* re-read the owners and restate Test Summary over the E-3 execution and Defects and Incidents from a fresh tracker read, keeping the owner-pointer form and the mission verdict unchanged.
+
+**No defect found on** Use-Case Model, Development Case, Vision, Supplementary Specification, Risk List, Iteration Plan, Test Case, Change Request at this milestone.
+
+**SCM evidence read live this pass (verified, recorded not judged here).** Build: run 50654403330 at commit 8118d0ca on `main`, success. Composed candidate ref: green at run 50650173709 at e94517a2; `iteration/E3` carries no commit beyond `main` (Issue #26); PR #24 held CHANGES_REQUESTED per the live review-state read. Tracker: 19 issues, 18 open, one closed (Issue #4, `cr:complete`, verified). No iteration-close PR to `main` is open. These facts are the Implementation chain's work order, not defects of the inspected artifacts.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
