@@ -3,10 +3,9 @@
 - Status: Draft — Elaboration iteration 1
 - Milestone Target: Lifecycle Architecture (LCA)
 ## Use-Case Diagram
-
 ```plantuml
 @startuml
-title Portal — Use-Case Model (system boundary, actors, use cases)
+title Portal — Use-Case Model: system boundary, actors, use cases and their volatility
 
 left to right direction
 skinparam packageStyle rectangle
@@ -21,23 +20,23 @@ HR --|> EMP
 rectangle "Cuba Corp Employee Portal" {
 
   package "Clocking" {
-    usecase "UC-001 Clock In and Clock Out" as UC001
-    usecase "UC-010 View All Employees' Clockings" as UC010
-    usecase "UC-011 Correct or Insert Clockings" as UC011
-    usecase "UC-009 Export Monthly Clocking CSV" as UC009
+    usecase "UC-001 Clock In and Clock Out\nVolatility: High" as UC001
+    usecase "UC-010 View All Employees' Clockings\nVolatility: Medium" as UC010
+    usecase "UC-011 Correct or Insert Clockings\nVolatility: Medium" as UC011
+    usecase "UC-009 Export Monthly Clocking CSV\nVolatility: High" as UC009
   }
 
   package "Internal news" {
-    usecase "UC-002 Read Internal News" as UC002
-    usecase "UC-003 Publish News Item" as UC003
-    usecase "UC-004 Edit Published News Item" as UC004
-    usecase "UC-005 Unpublish News Item" as UC005
-    usecase "UC-006 Feature News Item" as UC006
+    usecase "UC-002 Read Internal News\nVolatility: Low" as UC002
+    usecase "UC-003 Publish News Item\nVolatility: Low" as UC003
+    usecase "UC-004 Edit Published News Item\nVolatility: Low" as UC004
+    usecase "UC-005 Unpublish News Item\nVolatility: Low" as UC005
+    usecase "UC-006 Feature News Item\nVolatility: Medium" as UC006
   }
 
   package "Corporate directory" {
-    usecase "UC-007 Search Employee Directory" as UC007
-    usecase "UC-008 Assign Worker Category" as UC008
+    usecase "UC-007 Search Employee Directory\nVolatility: High" as UC007
+    usecase "UC-008 Assign Worker Category\nVolatility: Low" as UC008
   }
 }
 
@@ -57,27 +56,32 @@ AD --> UC007
 AD --> UC008
 
 note top of UC001
-  Architecturally significant: client timestamp,
-  idempotency key, 5-minute browser retry (AC-005)
+  High volatility: client timestamp, idempotency key,
+  5-minute browser retry (AC-005) — the one page-level
+  script inside Razor Pages (CON-012)
 end note
 note top of UC007
-  Architecturally significant: read-only LDAP over AD,
-  no local copy of the employee (CON-006, CON-007)
+  High volatility: read-only LDAP over AD, empty job title
+  or extension (R001), no local copy (CON-006, CON-007)
 end note
 note bottom of UC009
-  Architecturally significant: CSV contract stated once in
-  the Supplementary Specification; EmployeeId from the session (CON-009)
+  High volatility: the CSV contract of SS-07 is a fixed
+  external interface; EmployeeId from the session (CON-009)
 end note
 note bottom of KC
-  NFR-004: every use case authenticates through Keycloak.
-  Drawn once to keep the boundary readable — it is a
-  cross-cutting mechanism, not a use case.
+  NFR-004: every use case authenticates through Keycloak — a
+  cross-cutting mechanism (SS-01), not a use case. Drawn once
+  to keep the boundary readable.
+end note
+note bottom of UC006
+  Medium volatility: the at-most-one-featured invariant (CON-003)
+  and the audit fields of the corrections (CON-002) are the
+  business rules most likely to be tightened
 end note
 @enduml
 ```
 
-**Scope of the boundary.** Eleven use cases, grouped in the three declared capability areas: clocking, internal news, corporate directory. Cross-cutting mechanisms — corporate SSO (NFR-004), AD-group authorization (NFR-005), audit recording (NFR-003), the CSV format, the closed category lists (CON-005, CON-021) — are constraints in the Supplementary Specification, not use cases. Each use case that depends on them carries an `<<include>>` to the corresponding supplementary entry there.
-
+**Scope of the boundary.** Eleven use cases, grouped in the three declared capability areas: clocking, internal news, corporate directory. Cross-cutting mechanisms — corporate SSO (NFR-004), AD-group authorization (NFR-005), audit recording (NFR-003), the CSV format, the closed category lists (CON-005, CON-021) — are constraints in the Supplementary Specification, not use cases. Each use case that depends on them carries an `<<include>>` to the corresponding supplementary entry there; the include table is in Use-Case Specifications.
 ## Actors
 
 | Actor | Type | Who it is | Why it is on the boundary |
