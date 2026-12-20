@@ -463,6 +463,27 @@ end note
 @enduml
 ```
 
+### Declared items that carry no test idea
+
+A declared item with no test idea is a finding unless the evidence that decides it is not a test. Each row names what decides it instead, and none is waived silently.
+
+| Declared item | Why no test idea is stated | What decides it instead |
+|---|---|---|
+| NFR-002 availability Mon–Fri 07:00–19:00 | an observation of the portal answering throughout the window on the corporate network — not CI-testable behaviour | human observation inside the window (R010) |
+| NFR-007 internal-network-only reachability | reachability of the bound endpoint on the corporate estate | inspection of the record for the PortalEndpoint binding, corroborated by human measurement (R010) |
+| NFR-006 current Chrome and Edge | a condition on the workstations the employees use; no Test Case renders the portal in those two browsers beyond TC-043's named browser | the human-measured round TC-043 runs in current Chrome and Edge; a browser outside the two is a `[RECOMMENDATION — requires CR]`, not a test |
+| CON-010, CON-014 | Infrastructure's operating arrangement and the intra-network position of Keycloak — a property of the estate, not of the portal's behaviour | inspection of the record; the deployment view |
+| CON-015 | the hosted CI holding no production credential and never deploying | inspection of the CI workflow and the record |
+| CON-016 | no token cap exists and none is to be set | the Iteration Assessment's measured spend |
+| CON-018 | the portal starts empty and records clockings from go-live — a property of the first deployment, with no import path to exercise | inspection of the record; no migration exists to test |
+| CON-020 | PostgreSQL backup and restore is Infrastructure's existing practice | Infrastructure's written confirmation and verified restore test |
+| CON-011, CON-013 | the pinned stack — .NET 10 and PostgreSQL 18 major | the build the Test Cases run against reports both; the version is a property of the run, not a test idea |
+| AC-001, AC-002, AC-003, AC-004 | conditions on people using the live portal on the corporate network (200 employees, 3 offices) | human measurement bound to Transition T-1 as queue time (R010); AC-005's mechanism is covered by TC-001 to TC-003 at Elaboration E-1 |
+| SS-10 no data migration | a project-level constraint with no runtime path | inspection of the record; the store starts empty |
+| SS-11 internal-network-only | the portal's reachability outside the corporate network | inspection of the record; no Test Case proves reachability, as the Test Evaluation Summary records |
+
+**Ideas for the eight use cases the Iteration Plan does not select this iteration.** UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010 and UC-011 carry no Test Case at Elaboration E-1 — they are detailed here and built in Elaboration E-2 and Construction C-2, C-3. Their rank 1 and rank 2 ideas stand above as gap rows, so the Test Designer finds them before the iteration that builds them. The rank 3 and rank 4 ideas for those use cases are not yet enumerated; they are derived when those use cases enter an iteration's test scope, from the Use-Case Model's alternatives and exception paths, and are held here in no other form.
+
 ## Test Case Catalog
 Every case below states the failure it is built to find, its precondition, its input data, the expected outcome read at a named interface point, and the criterion that decides pass or fail.
 
