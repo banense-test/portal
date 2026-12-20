@@ -1507,3 +1507,80 @@ endlegend
 @enduml
 ```
 
+### Elaboration iteration 2 — rework required
+
+**The findings open at this assessment — nine records, no Critical.** They are listed as the findings ledger carries them now; the milestone review that follows re-inspects every one, and closure is the recording lens's act in that review, not this record's.
+
+| Finding | Severity | Criterion | Owner | Disposition at this assessment |
+|---|---|---|---|---|
+| Iteration Plan#F2 (Reviewer) — the Next Iteration Plan quoted a per-iteration figure as a forecast base rather than deriving from a closed-phase actual | Major | consumed-defect | Project Manager | **Corrected** — the plan quotes no per-iteration figure; the forecast base is the closed Inception phase actual alone (21,539,828 tokens, 1.2 h agent time, 60 min queue, reported apart and never summed), and the measured spend of the open phase is the Iteration Assessment's and the Risk List's R007 row's record, cited by id and never restated in the plan |
+| Iteration Plan#F2 (Management Reviewer) — the same defect, second lens record | Major | consumed-defect | Project Manager | **Corrected** — same correction; closure is each lens's act |
+| Review Record#F2 (Management Reviewer) — the LCA Gate B sanction was refused at the Elaboration E-1 close and the gate is not yet passed | Major | exit-criterion-unmet | Management Reviewer (lens record) | **Stays open.** Not a correction: it closes when the Gate B question, re-asked fresh at this close after a satisfactory review, is granted. The unmet criteria it named are carried in Results Relative to Evaluation Criteria above |
+| Test Evaluation Summary#F6 (Reviewer) — Defects and Incidents claimed the SCM tracker held no issue while the live tracker carried six | Major | consumed-defect | Test Manager | **Corrected** — the section is restated from a live tracker read (Issues #4..#8, #9, #15) with severity, priority and assigned executor per issue, and names the tracker as the live ledger |
+| Use-Case Model#F4 (Reviewer) — the COMP-003 → UC-010 and COMP-003 → UC-011 Realizes edges stood SUSPECT against the System Analyst | Major | trace-gap | System Analyst | **Open** — the System Analyst reviews the two edges against the Software Architecture Document's Traceability table and registers the review so both lose the SUSPECT marker. No SUSPECT may remain when Gate B is asked |
+| Iteration Assessment#F1 (Management Reviewer) — the three Inception metric tables contradicted the closed-phase actual of record in both currencies and in invocations | Major | consumed-defect | Project Manager | **Corrected** — the reconciliation block in Adherence to Plan names which figures are the per-iteration readings and which is the closed-phase actual of record, and the phase actual governs |
+| Test Evaluation Summary#F5 (Reviewer) — the Test Summary row and the Conclusions stated the Test Case artifact did not exist | Minor | contained-defect | Test Manager | **Corrected** — the row reads 46 cases TC-001..TC-046 designed, every one Blocked at Architecture Test Execution, and names the Test Case artifact as the owner of each verdict |
+| Implementation Model#F6 (Code Reviewer) — `ReportModel.DefaultMonth()` validates only `Month`, so a request without a `year` query value binds `Year = 0` and throws from `ClockingDay.MonthWindow` | Minor | contained-defect | Implementer | **Open** — default both fields together when either is out of range, before any exporter or repository call. Contained on the page; no exit criterion depends on it |
+| Design Model#F1 (Reviewer) — a Feed-back block claimed a `## Persistent Data Classes` section did not exist while the document's own section map states where that content lives | Minor | contained-defect | Database Designer | **Corrected** — the stale claim and the relocation instruction are gone; the block keeps the substantive content (TBL-004's subject columns and `ck_audit_subject`) and the Design Overview map states the correct organisation |
+
+**No Critical finding is open.** The five Major findings named by the Code Reviewer on the Implementation Model at the E-1 close (Implementation Model#F1..#F5) are no longer open in the ledger: they were reworked in the Implementer's Executable Architecture stage and re-reviewed — EC-39 met.
+
+**The three variances are registered as risks, not as findings.** Variance J (the mechanism branches did not merge; the architecture is not on the head; the four unmet exit criteria) and variance K (the spend) are each recorded with root cause and adjustment and each carries its trace into the Risk List — R014 re-scored High, R011's avoid stage outstanding, R007 High. No artifact is defective for either.
+
+```plantuml
+@startuml
+title Portal — the findings open at the Elaboration E-2 close, by owner, and the phase each closes in
+
+skinparam classAttributeIconSize 0
+
+package "Major — 6 records" as MAJ {
+  class "Iteration Plan F2  Reviewer\nconsumed-defect — the Next Iteration Plan quoted a per-iteration\nfigure as a forecast base" as IP1
+  class "Iteration Plan F2  Management Reviewer\nthe same defect, second lens record" as IP2
+  class "Review Record F2  Management Reviewer\nexit-criterion-unmet — Gate B sanction refused at the E-1 close,\ncloses when the gate re-asked at this close is granted" as RR2
+  class "Test Evaluation Summary F6  Reviewer\nconsumed-defect — Defects and Incidents claimed the tracker empty" as TES6
+  class "Use-Case Model F4  Reviewer\ntrace-gap — COMP-003 Realizes edges to UC-010 and UC-011 SUSPECT" as UCM4
+  class "Iteration Assessment F1  Management Reviewer\nconsumed-defect — the Inception metric tables contradicted\nthe closed-phase actual" as IA1
+}
+
+package "Minor — 3 records" as MIN {
+  class "Test Evaluation Summary F5  Reviewer\ncontained-defect — the Test Case row stated the artifact absent" as TES5
+  class "Implementation Model F6  Code Reviewer\ncontained-defect — DefaultMonth does not validate Year" as IM6
+  class "Design Model F1  Reviewer\ncontained-defect — a stale block claimed a section was missing" as DM1
+}
+
+class "Iteration Assessment — written before the milestone review" as IA {
+  status : the assessment records the findings open at this close,
+  never as closed, each closure being its recording lens act
+  critical : none open
+}
+
+IP1 --> IA
+IP2 --> IA
+RR2 --> IA
+TES6 --> IA
+UCM4 --> IA
+IA1 --> IA
+TES5 --> IA
+IM6 --> IA
+DM1 --> IA
+
+note bottom of IA
+  No Critical finding is open. The milestone review that follows
+  re-inspects every record above; this record states facts, not verdicts.
+end note
+@enduml
+```
+
+**Scope and plan adjustments for the next iteration — recorded now, scheduled in the plan.**
+
+1. **EC-30, EC-31, EC-40, EC-41 and EC-42 carry into the next Elaboration iteration with their wording intact** — no criterion reworded, none waived (Iteration Plan, Evaluation Criteria).
+2. **The Issue #15 rebase is the first Implementation work item** — `priority:critical`, executor Implementer: the three head branches composed over one composition root, PR #10's branch reissued under a conforming name in the same rebase (Issue #20). Nothing in the Integration or Test line executes before it lands.
+3. **R014's avoid stage is that rebase; R011's avoid stage is the Integrator's Architecture Build behind it** — the project build re-established at the then-head before any component build or test result rests on it (Risk List, R011 and R014 rows).
+4. **The store evidence items are the first Test work** — Issue #18 (a run without the store must fail, not return silently), Issue #17 (assertions firing the supersession index, the featured trigger and the audit CHECK) and Issue #19 (the clocking guard's branches, the CHECKs, the foreign keys and the privilege half), then Issues #5, #6 and #7 on their own vehicles once the rebase lands.
+5. **The Architecture Baseline Gate verdict is recorded on a build that exists** — the Software Architect's verdict on the architecture build, acceptance or a departure raised as a Change Request (EC-36's second half).
+6. **R013 is retired and is not re-read as an open risk**; R014 stands High; R007 stays High until the milestone passes (Risk List).
+7. **The E-2 measurement is recorded here and in the Risk List's R007 row and is quoted nowhere else** — a per-iteration observation, not a phase actual: no Elaboration phase actual exists while the phase is open. The next plan's forecast base is the closed Inception phase actual alone, or the Elaboration phase actual when the phase closes (this record, Reconciliation of the recorded spend and invocation figures; Iteration Plan#F2).
+8. **No declared scope is cut or deferred, and no agent role is added.** Eleven use cases stand; the remedy for a phase that does not close is another iteration of the phase, never a scope cut and never more parallel roles.
+
+**Whether the phase advances is not this record's to declare.** The LCA milestone review re-inspects every open finding record on this baseline, and the stakeholder is asked at Gate B, once, by the Management Reviewer after a satisfactory review. Four of the twelve exit criteria were unmet and two partly met at this close; this record states the facts the review weighs.
+
