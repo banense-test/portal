@@ -36,8 +36,6 @@
 ### Code Reviewer lens
 <!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I2 -->
-
 - Review type: Code Review (evolutionary architectural mechanism) — re-review of the reworked mechanisms plus the UC-009 export
 - Reviewer: Code Reviewer (Implementation Discipline) — this lens
 - Review date: 2026-12-20 (Work Order)
