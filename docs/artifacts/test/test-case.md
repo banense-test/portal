@@ -85,7 +85,7 @@ title Portal — coverage matrix: the declared boundary against the Test Cases r
 skinparam classAttributeIconSize 0
 
 class "UC-001 Clock In and Clock Out — FR-001" as UC1 {
-  registered : TC-001 to TC-011, TC-033, TC-047 to TC-050
+  registered : TC-001 to TC-011, TC-033, TC-047 to TC-050, TC-060
   verdict : covered
   gap rows naming this item : none
 }
@@ -103,7 +103,7 @@ class "UC-009 Export Monthly Clocking CSV — FR-009" as UC9 {
 }
 
 class "UC-010 View All Employees Clockings — FR-010" as UC10 {
-  registered : none — TC-056 at the report page's month guard only
+  registered : none — TC-056 and TC-057 at the report page's month guard and default month only
   verdict : no Test Case
   gap rows naming this item : 8, 10
 }
