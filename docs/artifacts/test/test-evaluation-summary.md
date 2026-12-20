@@ -377,11 +377,24 @@ end note
 @enduml
 ```
 ## Defects and Incidents
-**No defect and no incident is recorded in the SCM issue tracker.** The tracker holds no issue in any state at this iteration.
+**The SCM issue tracker is the defect ledger of this effort, and it was read live at this iteration (2026-12-20): the read returned eight issues, none closed.** What the repository tracks, as the tracker records it:
 
-**What the findings ledger holds is not a defect record.** The Code Reviewer's findings on the Implementation Model (`F1`–`F5`) record that three delivered mechanisms were never exercised — `#F2` (R008, the idempotency key's firing unobserved), `#F3` (R001, the LDAP gateway never executed at runtime), `#F1` (the news service with no caller) — plus two design divergences, `#F4` and `#F5`. Those are review findings against the Implementation Model, recorded by their lens; they are not test results and they are not defect records of this effort. A defect enters the ledger of this section only when a Test Case fails.
+| Issue | What the tracker records | Severity | Priority | Assigned executor |
+|---|---|---|---|---|
+| Issue #4 | `deploy/sql/0001_baseline.sql` aborts on a fresh PostgreSQL 18 — four GRANTs name role `portal_app` the file never creates | major | critical | Implementer |
+| Issue #5 | the AC-005 retry path has no executed evidence — `clocking-retry.js` is asserted by substring on source text | major | high | Tester |
+| Issue #6 | the CSV export (UC-009, FR-009) has no implementation on any ref | major | high | Implementer |
+| Issue #7 | the LDAP gateway never binds to a directory — the in-process stand-in replaces it (R001) | major | high | Tester |
+| Issue #8 | the CI pipeline provisions no PostgreSQL 18 and no stand-in directory | major | critical | Integrator |
+| Issue #15 | integration blocker: PRs #12, #13 and #10 refused with merge conflicts on the shared composition root `src/Portal.Web/Program.cs` | blocker | — | — (raised by the Integrator) |
+| Issue #9 | self-audit process defect — a process invariant broken by a role, Elaboration iteration 1, cycle 1 | — (`process-defect`) | — | — |
+| Issue #14 | self-audit process defect — a process invariant broken by a role, Elaboration iteration 2, cycle 1 | — (`process-defect`) | — | — |
 
-**The defect ledger is the SCM issue tracker** — one record per defect, carrying its state, its labels, the Test Case that showed it and the build run that proves the fix. No second defect ledger is kept. Priority is the Change Control Manager's; the test effort contributes the reproduction, the Test Case and the severity evidence.
+Issues #4..#8 are the change requests raised from Architecture Test Execution in Elaboration iteration 1 (`cr:approved`, `nature:defect`); the Change Request artifact is their registry and the SCM tracker carries their state, their priority and their assigned executor. Issue #15 is the Integrator's integration blocker of Elaboration iteration 2, and it names the three subsystems it holds — UC-001, UC-007 and UC-009. Issues #9 and #14 are process defects raised by IARI's self-audit.
+
+**What the findings ledger holds is not a defect record.** The Code Reviewer lens's findings on the Implementation Model (`Implementation Model#F1`..`#F5`) are a review record against that artifact: they are where the unexercised mechanisms were named, and the change requests that carry those mechanisms into this tracker are Issues #4..#8. They are not test results and not defect records of this effort.
+
+**A defect enters this ledger from a Test Case result** — a failure, or a case that cannot be executed because the mechanism it names is absent or unexercised. **The defect ledger is the SCM issue tracker** — one record per defect, carrying its state, its labels, the Test Case that showed it and the build run that proves the fix. No second defect ledger is kept. Priority is the Change Control Manager's; the test effort contributes the reproduction, the Test Case and the severity evidence.
 
 ```plantuml
 @startuml
@@ -447,6 +460,84 @@ endif
 
 :Outcome reported in the Test Evaluation Summary;
 stop
+@enduml
+```
+
+```plantuml
+@startuml
+title Portal — the defect ledger at Elaboration iteration 2: the SCM issue tracker, read live (2026-12-20)
+
+skinparam classAttributeIconSize 0
+
+package "Change requests — cr:approved, nature:defect" as CRS {
+  class "Issue #4" as I4 {
+    severity : major
+    priority : critical
+    executor : Implementer
+  }
+  class "Issue #5" as I5 {
+    severity : major
+    priority : high
+    executor : Tester
+  }
+  class "Issue #6" as I6 {
+    severity : major
+    priority : high
+    executor : Implementer
+  }
+  class "Issue #7" as I7 {
+    severity : major
+    priority : high
+    executor : Tester
+  }
+  class "Issue #8" as I8 {
+    severity : major
+    priority : critical
+    executor : Integrator
+  }
+}
+
+package "Integration blocker" as BLK {
+  class "Issue #15" as I15 {
+    label : integration-blocked
+    severity : blocker
+    nature : defect
+    records : PRs #12, #13 and #10 refused —
+    merge conflicts on src/Portal.Web/Program.cs
+  }
+}
+
+package "Self-audit process defects — process-defect, nature:defect" as SA {
+  class "Issue #9" as I9 {
+    role : Reviewer
+    iteration : Elaboration iteration 1, cycle 1
+  }
+  class "Issue #14" as I14 {
+    role : Code Reviewer
+    iteration : Elaboration iteration 2, cycle 1
+  }
+}
+
+class "SCM issue tracker — the only defect ledger" as LEDGER {
+  live read : 8 issues returned, each open
+  read : at this iteration, 2026-12-20
+  priority owner : Change Control Manager
+}
+
+I4 --> LEDGER
+I5 --> LEDGER
+I6 --> LEDGER
+I7 --> LEDGER
+I8 --> LEDGER
+I15 --> LEDGER
+I9 --> LEDGER
+I14 --> LEDGER
+
+note bottom of LEDGER
+  Priority is the Change Control Manager's; the executor named on each
+  change request is the assigned label the tracker carries.
+  No second defect ledger is kept.
+end note
 @enduml
 ```
 ## Conclusions
