@@ -167,7 +167,16 @@ CREATE TRIGGER trg_news_item_featured_clear
 INSERT INTO schema_migration (version) VALUES ('0001_baseline');
 
 -- Least privilege: the application role cannot do what the constraints forbid (CON-002, CON-004, NFR-003).
--- CREATE ROLE portal_app LOGIN PASSWORD '<from configuration — CON-017>';
+-- CON-017: the role exists before the GRANTs; its login password comes from configuration —
+-- Infrastructure at deployment, the CI runner on the ephemeral PostgreSQL 18 (Issue #8, CON-015) —
+-- and is never written in this file. Creating the role is idempotent so a re-run is a no-op.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'portal_app') THEN
+        CREATE ROLE portal_app LOGIN;
+    END IF;
+END
+$$;
 GRANT SELECT, INSERT                 ON clocking_record       TO portal_app;
 GRANT SELECT, INSERT, UPDATE         ON news_item            TO portal_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON worker_category_link TO portal_app;

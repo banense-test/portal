@@ -4,7 +4,8 @@ namespace Portal.Tests.Schema;
 
 /// <summary>
 /// The store invariants R008 and CON-001 rest on are constraints of the schema, not checks
-/// in one handler (ADR-004). These tests hold the baseline migration to them.
+/// in one handler (ADR-004). These tests hold the baseline migration to them; the constraints
+/// themselves are fired against a PostgreSQL 18 instance in Portal.Tests.Integration.
 /// </summary>
 public class BaselineSchemaTests
 {
@@ -62,5 +63,18 @@ public class BaselineSchemaTests
         Assert.Contains("SELECT, INSERT", grant);
         Assert.DoesNotContain("UPDATE", grant);
         Assert.DoesNotContain("DELETE", grant);
+    }
+
+    [Fact]
+    public void Baseline_creates_the_application_role_before_the_first_grant_that_names_it()
+    {
+        var lines = ReadBaseline().Split('\n');
+        var create = Array.FindIndex(lines, line => line.Contains("CREATE ROLE portal_app", StringComparison.Ordinal));
+        var firstGrant = Array.FindIndex(lines, line => line.StartsWith("GRANT", StringComparison.Ordinal));
+
+        Assert.True(create >= 0, "The script grants to portal_app but never creates the role (Issue #4).");
+        Assert.True(firstGrant >= 0);
+        Assert.True(create < firstGrant, "The role must exist before the GRANTs are executed.");
+        Assert.DoesNotContain("PASSWORD", ReadBaseline(), StringComparison.OrdinalIgnoreCase);
     }
 }
