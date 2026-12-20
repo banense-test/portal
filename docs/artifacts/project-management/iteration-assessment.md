@@ -635,6 +635,19 @@ Twenty-two of the twenty-six planned work items had run when this assessment was
 
 **What the surface says — and what it forces on the forecast.** Thirteen artifacts and 773,296 characters against ten artifacts and 331,018 characters at the Inception close: this iteration added three artifacts (Design Model, Test Case, Change Request), none of them out of declared scope, and more than doubled the live surface the next phase must re-read. Its token spend — 59,110,372 — is 2.7 times the 21,539,828 tokens of the three closed Inception iterations combined, and it closed none of the three exit criteria that require execution. That is R007, and it is the one number in this record that changes a decision: the E-2 plan and every later forecast are rebuilt from this measurement, R007 is re-scored to High, and the remedy for the phase is convergence on the three unmet exit criteria rather than another parallel track.
 
+### Reconciliation of the recorded spend and invocation figures
+
+Two sets of figures exist for the Inception phase and this record names which is which, so no consumer compares one against the other (Iteration Assessment#F1).
+
+| Figure | What it is | Status |
+|---|---|---|
+| 21,539,828 tokens of agent work; 1.2 h of agent elapsed time; 60 min of stakeholder queue time; 20 agent runs; 10 artifacts; 3 iterations | The closed-phase actual the system keeps — the measured actual of record for the closed Inception phase | **Authoritative.** The only comparison base and the only forecast base. Every forecast in the Iteration Plan stands on this figure, and on nothing else |
+| The per-iteration rows of the three tables below (I-1 8,301,832 tokens / 13 invocations; I-2 13,030,511 / 13; I-3 9,982,217 / 13 — summing to 31,314,560 tokens and 39 invocations) | The per-iteration readings each iteration's own assessment recorded when it was written, before the phase closed | **Per-iteration observations only.** Not a ledger the system keeps, not additive to the phase actual, and never a velocity: this system records no per-iteration figure and quotes none |
+
+The two do not sum to one another and no reconciling arithmetic exists between them: the per-iteration readings are what each iteration's turn observed on the live surface it read, and the phase actual is the closed-phase total the system records once the phase closes. **Where they differ, the phase actual of record governs** — it supersedes the per-iteration rows for every comparison, every forecast, and every statement about what Inception cost. This record asserts one fact about the cost of Inception: 21,539,828 tokens of agent work and 1.2 h of agent elapsed time over three iterations, with 60 min of stakeholder queue time reported apart and never summed.
+
+**The same rule for the live Elaboration spell.** The Elaboration E-1 measurement recorded below (59,110,372 tokens of agent work, 1:55:33 of agent elapsed time, surface 331,018 to 773,296 characters) is the same kind of per-iteration observation. It is recorded here, and the Risk List's R007 row carries it as that risk's re-scoring basis. **No Elaboration phase actual exists — the phase has not closed** — so no Elaboration figure is a forecast base anywhere: the Iteration Plan quotes none, cites this record and R007 by id, and stands on the closed Inception actual alone (Iteration Plan#F2).
+
 ## Use Cases and Scenarios Implemented
 No functional behaviour is implemented in Inception; the Implementation discipline runs here for Build Environment Setup only. What the iteration delivers is the use-case baseline, three use cases carried far enough to drive the candidate architecture and the risks scored against them, and the scenarios named there — none implemented, none executed.
 
