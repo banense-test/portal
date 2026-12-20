@@ -538,7 +538,6 @@ end note
 **Test data rules the cases depend on.** No fixture value is an invented default: an absent category is an absent link row, an absent extension is absent in the directory, a missing clock-out has no row. The fixture is the only source of `HoursWorked` expectations, so a change to it changes TC-022 first.
 
 ## Traceability
-
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
 | TC-001 | UC-001, FR-001, AC-005, CON-001, NFR-001, R008 | Tests | — |
@@ -576,7 +575,7 @@ end note
 | TC-033 | UC-001, CON-001, TBL-001 | Tests | — |
 | TC-034 | CON-002, TBL-001 | Tests | — |
 | TC-035 | CON-003, TBL-002 | Tests | — |
-| TC-036 | CON-002, TBL-001 | Tests | — |
+| TC-036 | CON-002, TBL-001, INT-002 | Tests | — |
 | TC-037 | CON-002, NFR-003 | Tests | — |
 | TC-038 | NFR-005, INT-007 | Tests | — |
 | TC-039 | NFR-005, CON-005 | Tests | — |
@@ -587,3 +586,4 @@ end note
 | TC-044 | NFR-001, R006 | Tests | — |
 | TC-045 | CON-004, CON-005, CON-002, NFR-003 | Tests | — |
 | TC-046 | CON-012 | Tests | — |
+
