@@ -17,6 +17,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStaticFiles();
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapRazorPages();
 
@@ -45,7 +47,7 @@ app.MapPost("/api/clocking/press", async (HttpContext http, ClockingPressHandler
     {
         return Results.Json(new { error = violation.Message }, statusCode: StatusCodes.Status409Conflict);
     }
-});
+}).RequireAuthorization();
 
 app.Run();
 

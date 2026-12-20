@@ -97,7 +97,7 @@ public class ClockingPageTests
 
         Assert.NotNull(page.Caller);
         Assert.Equal("lgomez", page.Caller!.SamAccountName);
-        Assert.Equal("lgomez", page.Status.CalendarDate == default ? "lgomez" : "lgomez");
+        Assert.Equal(new DateOnly(2026, 6, 22), page.Status.CalendarDate);
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public class ClockingPageTests
         var script = ReadRepoFile(Path.Combine("src", "Portal.Web", "wwwroot", "js", "clocking-retry.js"));
 
         Assert.Contains("new Date().toISOString()", script);            // the press time, not the receipt time
-        Assert.Contains("randomUUID", script);                            // a UUID key at press time
+        Assert.Contains("randomUUID", script);                            // a UUID v4 key at press time
         Assert.Contains("localStorage", script);                          // the press is held in the browser
         Assert.Contains("5 * 60 * 1000", script);                         // the 5-minute retry window (AC-005)
         Assert.Contains("idempotencyKey", script);                        // the same key on every retry
