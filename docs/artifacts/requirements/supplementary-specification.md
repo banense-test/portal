@@ -165,7 +165,7 @@ Each declared usability requirement with its quantified threshold and how it is 
 | **NFR-008** — visible focus | a visible focus indicator on every focusable element | keyboard traversal of every screen; the focused element is always visible |
 | **NFR-008** — target size | interaction targets of at least 40px | every clickable control measured in the rendered UI |
 | **NFR-008** — keyboard operability | every user-facing flow completable by keyboard alone, including the clocking confirmation and the no-connection message | a keyboard-only pass of every flow |
-| **AC-003** — directory lookup | a colleague's phone or email found in under 10 seconds | timed from the directory page to the colleague's entry on screen; one search field over name, department or office, results showing the six AD fields plus category |
+| **AC-003** — directory lookup | a colleague's phone or email found in under 10 seconds | timed from the directory page to the colleague's entry on screen; the search surface of the design reference — one name search input with department, office and worker-category selects (CON-019) — and results showing the six AD fields plus the category |
 | **AC-004** — clocking with no training | 80% of the 200 employees complete at least one clocking with no prior training | measured on the live portal with the declared population — not on CI evidence (R010) |
 
 **The visual layer is fixed, not a matter of taste.** CON-019 makes `docs/inputs/employee-portal-design.html` mandatory and authoritative for the UI visual layer, not only for its structure; the portal implements it, and the NFR-008 thresholds are checked against the design-system header it declares. A deviation from that reference is a defect against CON-019, not a design choice.
@@ -175,6 +175,8 @@ Each declared usability requirement with its quantified threshold and how it is 
 **What is not declared.** No screen-reader conformance level beyond NFR-008's four stated points is declared, and none is added here. No task-completion-time threshold exists for any flow other than AC-003's 10 seconds; none is set here.
 
 **The one button matching the employee's status.** AC-004's mechanism is the clocking page presenting the single button that matches the employee's current status (UC-001 main flow step 1) — no instruction, no training, no help page.
+
+**Where each threshold is observed.** The screen inventory, the navigation topology and the wireframes these checks are run against are the interaction storyboards in the Use-Case Model.
 
 ```plantuml
 @startuml
