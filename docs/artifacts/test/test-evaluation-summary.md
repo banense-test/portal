@@ -284,34 +284,48 @@ T11 ..> E1
 **Not declared, and no threshold set here.** No throughput figure, no concurrent-user profile, no percentile and no resource-usage ceiling; no CSV export duration or file size; no availability percentage for any period and no recovery-time or recovery-point objective. A figure any of these needs later enters as `[RECOMMENDATION — requires CR]`.
 
 ## Test Summary
-**No Test Case has an executed result at this iteration.** The Test Case artifact exists and carries 46 designed cases, TC-001..TC-046 — every one Blocked at Architecture Test Execution. No Pass and no Fail is claimed, and no result is recorded against any build. This section states the artifact surface and the observed state; the verdict of each individual case and the condition that decides it stay in the Test Case artifact, which owns them.
+**The Test Case artifact holds the verdicts; this section states the surface and does not restate a per-case verdict.** After the Elaboration iteration 2 Architecture Test Execution the catalog carries 55 designed cases, TC-001..TC-055 — one Pass, two Partial, forty-nine Blocked, three Not run. No Fail is claimed and no regression set exists: no mechanism of UC-007, of UC-009 or of UC-001 beyond the store invariants has ever been exercised on a merged ref. The verdict of each case, the sub-assertions behind each Partial and the change request that decides each Blocked case stay in the Test Case artifact's Architecture Test Execution Findings, which owns them.
 
 Observation read at this iteration (2026-12-20), not carried from an earlier iteration:
 
 | Signal | Observation | What it says about quality |
 |---|---|---|
-| Build of the project `.github/workflows/ci.yml` — the declared build of record | run 50516901981, commit 0c1a5bab, branch `main`, success, as the Integrator declared it | The build environment produces the project's executable build. It exercises no use case and no architectural mechanism |
+| Build of the project `.github/workflows/ci.yml` — the declared build of record | run 50516901981, commit 0c1a5bab, branch `main`, success, as the Integrator declared it; the pipeline run read live this turn is run 50634013952 at commit 4734ab45 on `main`, success (2026-12-20 13:56:33Z) | The build environment produces the project's executable build and its test job provisions a PostgreSQL 18 the integration suite asserts against |
 | Head-of-`main` build state | Cited from the Risk List's R011 row, the observation's owner — not restated here | The R011 row carries the current observation and its avoid stage is the Integrator's Architecture Build; no result of this effort is recorded against a build until that stage establishes a successful run at the then-head |
-| SCM issue tracker, all states | 8 issues returned, each open: the change requests #4..#8 (`cr:approved`), the integration blocker #15, and the self-audit process defects #9 and #14 | The defect ledger is not empty; its content is listed in Defects and Incidents below |
-| Test Case artifact | exists: 46 cases TC-001..TC-046 designed, every one Blocked at Architecture Test Execution in Elaboration iteration 1; no executed result | The Test Cases are designed and were attempted once; the verdict of each and the condition deciding it are owned by the Test Case artifact |
+| SCM issue tracker, all states | 17 issues — 16 open, one closed: nine open change requests, the E-3 integration blocker #26, and six self-audit process defects | The defect ledger is not empty; its content is listed in Defects and Incidents below |
+| Test Case artifact | exists: 55 designed cases TC-001..TC-055, the Elaboration iteration 2 execution recorded — TC-033 Pass, TC-002 and TC-037 Partial, 49 Blocked, TC-043, TC-044 and TC-054 Not run | The test cases are designed and one mechanism has executed; the verdict of each and the condition deciding it are owned by the Test Case artifact |
+
+**The one executed result.** TC-033 **Pass** — `ux_clocking_root` fired against the ephemeral PostgreSQL 18, raised 23505, and the row count stayed 1: the one-effective-clock-in-and-clock-out-per-employee-per-day rule (CON-001) holds at the store. Two cases are **Partial**: TC-002 — the repeated idempotency key is proven at the store (`ux_clocking_idempotency_key` fired, one row, `WasDuplicate = true`), the concurrent race is asserted only against an in-process stand-in; TC-037 — `portal_app` holds no UPDATE and no DELETE on `clocking_record`, the `audit_record` privilege statements are unasserted (Issue #19). The evidence run is 50629635262 at commit 83712f0e on `iteration/E2`, cited from the Test Case artifact.
+
+**The forty-nine Blocked and their four causes**, as the Test Case artifact names them, disjoint and summing to 49:
+
+| Cause | Cases | Change request it names |
+|---|---|---|
+| No directory, page-script, export, identity or UI code on `iteration/E2` | 37 — TC-001, TC-003, TC-012..TC-032, TC-036, TC-038, TC-039, TC-041, TC-042, TC-045, TC-046, TC-047, TC-048, TC-050..TC-053, TC-055 | Issue #15 |
+| `trg_clocking_record_guard` has never fired — the day rule is proven in the C# helper only | 6 — TC-006..TC-011 | Issue #19 |
+| No clocking page on the ref to read the day status from | 3 — TC-004, TC-005, TC-049 | Issue #15 |
+| The constraint exists in `0001_baseline.sql` and is matched as SQL text only | 3 — TC-034, TC-035, TC-040 | Issue #17 |
+
+**The three Not run** — TC-043, TC-044, TC-054 — are the human-measured thresholds: their evidence source is human measurement on the corporate network (R010), and no deployed build exists.
 
 **What the trace graph shows at this iteration.** Every `TC-NNN` carries `Tests` edges to the use case and the declared requirement, constraint or risk it verifies — TC-001 to UC-001, FR-001, AC-005, CON-001, NFR-001 and R008; TC-014 to UC-007, CON-006, CON-017 and R001; the thirteen UC-009 cases TC-020..TC-032 to UC-009. The Implementer's unit-test source files also carry `Tests` edges — `tests/Portal.Tests/Unit/ClockingServiceTests.cs` and `ClockingPressHandlerTests.cs` to UC-001, `DirectorySearchServiceTests.cs` and `DirectoryPageTests.cs` to UC-007, `PortalAuthorizerTests.cs` to NFR-005, `ClockingPostLatencyTests.cs` to NFR-001 and R006. Those are unit tests, not Test Cases: they carry no `TC-NNN`.
 
-**Evidence state of the mechanisms this mission is accountable for.** No executed result exists for any of them. The condition that blocks each case, and the change request it names, are recorded in the Test Case artifact's Architecture Test Execution Findings; the change requests themselves are listed in Defects and Incidents. The Code Reviewer lens's findings on the Implementation Model (`Implementation Model#F1`..`#F5`) are the review records that name the unexercised mechanisms; the review record itself is the lens's record, not a test result.
+**Evidence state of the mechanisms this mission is accountable for.** R008 is partially proven at the store. R001 and R006 have no executed evidence — no directory code, no page script and no export component is on a merged ref. The condition that blocks each case and the change request it names are recorded in the Test Case artifact's Architecture Test Execution Findings; the change requests themselves are listed in Defects and Incidents.
 
 | Mechanism | Test Cases designed for it | Evidence state |
 |---|---|---|
-| R001 — the empty AD attribute | TC-014, TC-015, TC-019 | designed, no executed result |
-| R006 — the clocking script inside Razor Pages | TC-001, TC-003, TC-043, TC-044 | designed, no executed result |
-| R008 — the duplicate clocking POST | TC-002, TC-005, TC-033, TC-034 | designed, no executed result |
-| UC-009 — the CSV export contract | TC-020..TC-032 | designed, no executed result |
-| R013 — the audit row names its subject | TC-040 | designed, no executed result |
+| R001 — the empty AD attribute | TC-014, TC-015, TC-019, TC-051 | Blocked — no directory code on the merged ref (Issue #7, Issue #15) |
+| R006 — the clocking script inside Razor Pages | TC-001, TC-003, TC-047, TC-048, TC-050; TC-043, TC-044 | Blocked — the script is on no merged ref (Issue #5, Issue #15); TC-043 and TC-044 Not run — human measurement on the corporate network (R010) |
+| R008 — the duplicate clocking POST | TC-002, TC-005, TC-033, TC-034 | TC-033 **Pass** — `ux_clocking_root` fired against the ephemeral PostgreSQL 18 (run 50629635262, commit 83712f0e, `iteration/E2`); TC-002 **Partial** — the repeated key proven at the store, the concurrent race asserted only against an in-process stand-in; TC-005 Blocked — no clocking page on the ref (Issue #15); TC-034 Blocked — `ux_clocking_supersedes` never fired (Issue #17) |
+| UC-009 — the CSV export contract | TC-020..TC-032, TC-052, TC-053 | Blocked — no export component on any merged ref (Issue #6, Issue #15) |
+| R013 — the audit row names its subject | TC-040 | Blocked — `ck_audit_subject` never fired (Issue #17) |
+| Append-only privilege (NFR-003) | TC-037 | **Partial** — `clocking_record` privilege proven on the live server; the `audit_record` half unasserted (Issue #19) |
 
-**Consequence for this Evaluation Mission.** The three architectural mechanisms the mission is accountable for — R001, R006, R008 — have no executed evidence at this iteration. Per the Development Case's Elaboration obligation, a number in the Software Architecture Document is not a measurement until a test run produces it; and per Test Scope, a mechanism whose constraint was never fired is not proven, and a stand-in object that impersonates an adapter does not exercise it. The evidence state of every declared item in Test Scope remains *planned*.
+**Consequence for this Evaluation Mission.** R008 has an executed result and is partially proven; R001 and R006 have none. Per the Development Case's Elaboration obligation, a number in the Software Architecture Document is not a measurement until a test run produces it; and per Test Scope, a mechanism whose constraint was never fired is not proven, and a stand-in object that impersonates an adapter does not exercise it. The evidence state of every other declared item in Test Scope remains *planned*.
 
-**Evidence state of the declared items.** Every item listed in Test Scope is at *planned* — its evidence source is assigned, none executed. AC-005 is the one criterion whose mechanism is specified (SS-08, specified in UC-001 and resolved in the Software Architecture Document's SS-08 row); it is still unexecuted, and binds to the retry and duplicate-rejection path at Elaboration E-2 and to Transition T-1 for the boundary measure.
+**Evidence state of the declared items.** The store invariants of CON-001 and the idempotency key of AC-005 are executed in part; the append-only privilege on `clocking_record` is executed in part. Every other item listed in Test Scope is at *planned* — its evidence source is assigned, none executed. AC-005's client half — the held press and the 5-minute retry — is unexecuted, and binds to the retry and duplicate-rejection path and to Transition T-1 for the boundary measure.
 
-**What the mission does not claim.** That the portal works, that any requirement is met, or that any acceptance criterion is verified. The mission claims only the basis on which those will be judged and the evidence state it has observed.
+**What the mission does not claim.** That the portal works, that any requirement is met beyond the store invariants named above, or that any acceptance criterion is verified. It claims the basis on which those will be judged, the one executed result, and the evidence state it has observed.
 
 ```plantuml
 @startuml
@@ -323,42 +337,50 @@ class "R001 — empty AD attribute" as R1 {
   mechanism : COMP-010 LDAP gateway + COMP-006 directory search
   acceptance criterion : stand-in directory carrying empty
   job title and extension, over the wire
-  evidence state : TC-014, TC-015, TC-019 designed — Blocked
+  evidence state : TC-014, TC-015, TC-019 Blocked —
+  no directory code on iteration/E2 (Issue #15)
 }
 
 class "R006 — clocking script in Razor Pages" as R6 {
   mechanism : COMP-001 clocking page script + COMP-002 clocking POST
   acceptance criterion : page load under 3 s including the script,
   operation under 1 s, measured as the employee experiences it
-  evidence state : TC-001, TC-003 Blocked; TC-043, TC-044 not run
+  evidence state : TC-001, TC-003 Blocked (Issue #5, Issue #15);
+  TC-043, TC-044 Not run — human measurement (R010)
 }
 
 class "R008 — duplicate clocking POST" as R8 {
   mechanism : COMP-011 unique idempotency key, client timestamp
   acceptance criterion : two POSTs with one key leave exactly
   one clocking row in the store
-  evidence state : TC-002, TC-005, TC-033, TC-034 designed — Blocked
+  evidence state : TC-033 Pass — ux_clocking_root fired against
+  the ephemeral PostgreSQL 18; TC-002 Partial — the repeated key
+  proven, the concurrent race asserted only against an in-process
+  stand-in; TC-005 Blocked, no clocking page; TC-034 Blocked (Issue #17)
 }
 
 class "UC-009 — the CSV export contract" as R9 {
   mechanism : COMP-004 Clocking Report Export, INT-003
   acceptance criterion : the eight-column contract, the Europe/Madrid
   month window, empty not zero on an incomplete day
-  evidence state : TC-020..TC-032 designed — Blocked
+  evidence state : TC-020..TC-032 Blocked —
+  no export component on the ref (Issue #6, Issue #15)
 }
 
 class "R013 — audit row names its subject" as R13 {
   mechanism : COMP-009 audit row, CLS-025 subject columns
   acceptance criterion : each audited event's row carries its subject,
   the correction row its previous value and reason
-  evidence state : TC-040 designed — Blocked
+  evidence state : TC-040 Blocked — ck_audit_subject never fired
+  (Issue #17)
 }
 
-class "Test Case artifact — TC-001..TC-046" as TC {
+class "Test Case artifact — TC-001..TC-055" as TC {
   owner : Test Designer
   verdict per case : recorded in the Test Case artifact,
   not restated here
-  executed : none
+  verdicts after the Elaboration iteration 2 execution :
+  1 Pass, 2 Partial, 49 Blocked, 3 Not run
   change requests : cited in Defects and Incidents,
   owned by the SCM issue tracker
 }
@@ -371,8 +393,10 @@ R13 --> TC : verdict recorded in
 
 note bottom of TC
   The AC-005 retry and duplicate-rejection path is the Development Case's
-  mandatory Test Case. No result is recorded here until a Test Case is
-  executed on the hosted CI against a build at the then-head of main.
+  mandatory Test Case. The verdicts are those of the Elaboration iteration 2
+  Architecture Test Execution on iteration/E2 (run 50629635262, commit 83712f0e).
+  A result is recorded only against a run that describes the then-head of main —
+  that condition is owned by the Risk List's R011 row.
 end note
 @enduml
 ```
