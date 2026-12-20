@@ -164,11 +164,13 @@ Each declared usability requirement with its quantified threshold and how it is 
 | US-02 | **NFR-008** — contrast | at least AA contrast | contrast ratio measured on every foreground/background pair in the implemented UI |
 | US-03 | **NFR-008** — visible focus | a visible focus indicator on every focusable element | keyboard traversal of every screen; the focused element is always visible |
 | US-04 | **NFR-008** — target size | interaction targets of at least 40px | every clickable control measured in the rendered UI |
-| US-05 | **NFR-008** — keyboard operability | every user-facing flow completable by keyboard alone | a keyboard-only pass of every flow, including the clocking confirmation and the no-connection message |
-| US-06 | **AC-003** — directory lookup | a colleague's phone or email found in under 10 seconds | timed from the directory page to the colleague's entry on screen |
+| US-05 | **NFR-008** — keyboard operability | every user-facing flow completable by keyboard alone, including the clocking confirmation and the no-connection message | a keyboard-only pass of every flow |
+| US-06 | **AC-003** — directory lookup | a colleague's phone or email found in under 10 seconds | timed from the directory page to the colleague's entry on screen; one search field over name, department or office, results showing the six AD fields plus category |
 | US-07 | **AC-004** — clocking with no training | 80% of the 200 employees complete at least one clocking with no prior training | measured on the live portal with the declared population — not on CI evidence (R010) |
 
-**The visual layer is fixed, not a matter of taste.** CON-019 makes `docs/inputs/employee-portal-design.html` authoritative for the UI visual layer, not only for its structure; the portal implements it, and US-02..US-04 are checked against the design-system header it declares. A deviation from that reference is a defect against CON-019, not a design choice.
+**The visual layer is fixed, not a matter of taste.** CON-019 makes `docs/inputs/employee-portal-design.html` mandatory and authoritative for the UI visual layer, not only for its structure; the portal implements it, and US-02..US-04 are checked against the design-system header it declares. A deviation from that reference is a defect against CON-019, not a design choice.
+
+**One page-level script, on one page (CON-012).** The clocking page carries the page-level script for the retry criterion (SS-08); every other page is Razor Pages with no client-side framework and no client-side router.
 
 **What is not declared.** No screen-reader conformance level beyond NFR-008's four stated points is declared, and none is added here. No task-completion-time threshold exists for any flow other than AC-003's 10 seconds; none is set here.
 
@@ -213,6 +215,8 @@ LANG ..> M4
 note bottom of M
   CON-019: docs/inputs/employee-portal-design.html is authoritative for the
   UI visual layer and is the reference the NFR-008 thresholds are checked against.
+  CON-012: one page-level script on the clocking page — no client-side framework,
+  no client-side router anywhere.
 end note
 @enduml
 ```
