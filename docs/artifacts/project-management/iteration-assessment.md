@@ -1606,7 +1606,7 @@ end note
 
 ### Elaboration iteration 3 — external changes
 
-**Nine change requests were dispositioned by the CCB this iteration; three is new and none closed.** Every open change request is an N+1 adjustment for its Owner role; the ledger is the Change Request artifact and the live state machine is the SCM issue tracker.
+**The CCB dispositioned this iteration's change requests and closed none.** Every open change request is an N+1 adjustment for its Owner role; the ledger is the Change Request artifact and the live state machine is the SCM issue tracker.
 
 | Issue | Owner role | Priority | Change required | N+1 adjustment it forces |
 |---|---|---|---|---|
@@ -1618,11 +1618,11 @@ end note
 | #17 | Tester | high | Assertions that make `ux_clocking_supersedes`, `ux_news_item_featured`, `trg_news_item_featured_clear` and `ck_audit_subject` fire on the live PostgreSQL 18 | The store invariants of CON-003, CON-021 and NFR-003 stay unproven until these fire |
 | #19 | Tester | high | Assertions that fire `trg_clocking_record_guard` in its three branches, the CHECKs, the two foreign keys and the audit privilege half | CON-001's day rule is unproven at the store until these fire |
 | #20 | Implementer | low | Reissue the branch under a conforming name at the rebase — never renamed in place | Non-blocking; it rides the merge |
-| #5, #6, #7, #8 | Tester, Implementer, Tester, Integrator | high/medium | Executed evidence for the AC-005 retry path, the CSV export contract, the stand-in directory over TCP, the directory half of the CI verification | Each stays open on its verification row: no merged PR links any of them, held behind #26 |
+| #5, #6, #7, #8 | Tester, Implementer, Tester, Integrator | high | Executed evidence for the AC-005 retry path, the CSV export contract, the stand-in directory over TCP, the directory half of the CI verification | Each stays open on its verification row: no merged PR links any of them, held behind #26 |
 
 **#4 is closed `cr:complete`** — the migration applies on a fresh PostgreSQL 18 and the two unique indexes fire (PR #11 merged into `iteration/E2`). **None was deferred and none rejected**; every open one names the reason it stays open.
 
-**A process defect, not a change request.** The self-audit process defects the tracker carries are not change requests and the CCB minted no CR from them.
+**The self-audit process defects the tracker carries are not change requests**, and the CCB minted no CR from them.
 
 **What moved outside the baseline, and it is not a scope change.** Two facts of observable state, each registered as a risk rather than as a change request: the composed candidate ref PR #24 exists with CI run 50650173709 green on its head and is held CHANGES REQUESTED by Issue #26, so `iteration/E3` carries no commit and the head of `main` still carries no architectural mechanism (R014 and R011); and TC-056 fails at the HR report page (Issue #27). Neither changes a declared requirement or constraint.
 
