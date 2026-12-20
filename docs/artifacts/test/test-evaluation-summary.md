@@ -366,10 +366,37 @@ end note
 @enduml
 ```
 ## Defects and Incidents
+**No defect and no incident is recorded in the SCM issue tracker.** The tracker holds no issue in any state at this iteration.
 
-**No defect and no incident is recorded.** The SCM issue tracker holds no issue in any state.
+**What the findings ledger holds is not a defect record.** The Code Reviewer's findings on the Implementation Model (`F1`–`F5`) record that three delivered mechanisms were never exercised — `#F2` (R008, the idempotency key's firing unobserved), `#F3` (R001, the LDAP gateway never executed at runtime), `#F1` (the news service with no caller) — plus two design divergences, `#F4` and `#F5`. Those are review findings against the Implementation Model, recorded by their lens; they are not test results and they are not defect records of this effort. A defect enters the ledger of this section only when a Test Case fails.
 
 **The defect ledger is the SCM issue tracker** — one record per defect, carrying its state, its labels, the Test Case that showed it and the build run that proves the fix. No second defect ledger is kept. Priority is the Change Control Manager's; the test effort contributes the reproduction, the Test Case and the severity evidence.
+
+```plantuml
+@startuml
+title Portal — defect lifecycle: a change request in the SCM issue tracker
+
+[*] --> New : a Test Case fails and the expected behaviour is a\nstated requirement or constraint
+New --> Assigned : Change Control Manager assigns priority
+Assigned --> Fixed : fix implemented and integrated
+Fixed --> Verified : the failing Test Case and the iteration's\nregression set re-run and pass
+Verified --> Closed : the run that proves the fix is cited
+Verified --> Assigned : the regression set fails
+Assigned --> Rejected : not a defect — the behaviour is declared
+Rejected --> [*]
+Closed --> [*]
+
+note right of New
+  One record per defect in the SCM issue tracker.
+  No second defect ledger exists.
+end note
+note right of Assigned
+  Priority is the Change Control Manager's;
+  the test effort contributes the reproduction,
+  the Test Case and the severity evidence.
+end note
+@enduml
+```
 
 ```plantuml
 @startuml
@@ -411,7 +438,6 @@ endif
 stop
 @enduml
 ```
-
 ## Conclusions
 **Mission verdict — Inception: MISSION MET for the planning scope.** The Evaluation Mission is fixed, every declared requirement, acceptance criterion and constraint carries an evidence source it can actually be closed by, the testing risks are named against the items they threaten, and the defect ledger and regression obligation are stated. No result is claimed for behaviour that does not exist — and that is the correct outcome for Inception, in any of its iterations.
 
