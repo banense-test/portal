@@ -320,7 +320,8 @@ PAGE --> EMP : the month's clockings, including any HR correction
 - **A2 — LDAP is unreachable, or the corporate network is down.** The page shows the no-connection message; nothing is cached locally, so there is no stale copy to serve (AC-005).
 - **A3 — the category filter is applied and a colleague has no category.** That entry is excluded from the filtered result; unfiltered it appears with a blank category column (CON-005).
 - **A4 — the criteria match no entry.** The empty result list is shown; the four category values remain the only filter values.
-- **A5 — no criterion and no filter are given.** No result list is rendered until a criterion or a category filter is supplied.
+- **A5 — a category filter is applied with no text criterion.** The filter alone is a search: every entry whose category matches is listed (FR-007 — the category also filters the directory).
+- **A6 — no criterion and no filter are given.** `[RECOMMENDATION — requires CR]` The declared scope settles only the three search criteria and the category filter; what an empty search returns — the whole directory or nothing — is a stakeholder decision, not one this specification takes.
 
 **Exception paths**
 
@@ -335,10 +336,10 @@ PAGE --> EMP : the month's clockings, including any HR correction
 | # | Employee searching | Situation | Expected outcome |
 |---|---|---|---|
 | 1 | Ana, office Madrid | Searches "Bermúdez" by name | Entry shows name, job title, department, office, email, extension and category; phone and email found inside 10 seconds (AC-003) |
-| 2 | Ana | Filters by worker category "Contractor" with no text criterion | Only entries whose category is Contractor; interns and uncategorised colleagues are not listed |
+| 2 | Ana | Filters by worker category "Contractor" with no text criterion | Every entry whose category is Contractor; interns and uncategorised colleagues are not listed |
 | 3 | Luis, office Valencia | Searches by department "Finance" | Entries of that department across all three offices; an entry with an empty extension shows the field blank (R001) |
 | 4 | Marta, office Sevilla | Searches while the network is down | The no-connection message; no cached list is shown (AC-005) |
-| 5 | Ana | Opens an entry for a colleague with no worker category | The entry appears with the category column blank — no default invented (CON-005) |
+| 5 | Ana | Searches a colleague with no worker category | The entry appears with the category column blank — no default invented (CON-005) |
 
 **Quantified acceptance points**
 
