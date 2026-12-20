@@ -842,19 +842,21 @@ Scope and traceability verdict: the PR body traces to R014 (the parallel-composi
 
 ## Resolutions and Actions
 ### Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I2, round-2 consolidated -->
+Seven open findings of this lens from Elaboration iteration 2 were disposed this milestone — every one closed **Resolved** against the corrected artifact content and the live SCM reads. The tool calls are the state transition; this section records the materialized rationale for each.
 
-**Round-1 closures:** five of five closed Resolved — Use-Case Model#F4, Iteration Plan#F2, Test Evaluation Summary#F5, Test Evaluation Summary#F6, Design Model#F1.
+| Finding (artifact, key, severity, criterion) | Disposition | What the corrected content shows | Evidence |
+|---|---|---|---|
+| Use-Case Model#F5 (Major, trace-gap) | Resolved | The 15 SUSPECT markers the finding recorded no longer stand: this milestone's S1 trace tree carries every audit-class Realizes edge — CLS-025, INT-008, ACL-014 to UC-003/UC-004/UC-005/UC-008/UC-011 — reading clean with no «SUSPECT» marker, and the Work Order's milestone facts record "Trace links awaiting review: none". The Formal Trace Registration of the R013-avoid amendment the finding ordered has executed | S1 `get_trace_chain(rootLevel=Business, 800 nodes)`: FR-003..FR-008 subtrees carry the CLS-025/INT-008/ACL-014 [Realizes] edges with no SUSPECT marker |
+| Risk List#F3 (Minor, contained-defect) | Resolved | The R008 row no longer restates per-case Test Case outcomes: it states only the risk's own remaining gap (Issue #17 — the `ux_clocking_supersedes` assertion still not written) and cites the owner registers — "the per-case verdicts are the Test Case artifact's record and the executed evidence state is the Test Evaluation Summary's Test Summary section". The two lens records of this defect class (the Management Reviewer's Risk List#F2 at index 2, this lens's Risk List#F3 at index 5) converge on this one correction act | Risk List § Risk Register, R008 row, read this milestone; Issue #17 confirmed open from the live tracker read |
+| Test Evaluation Summary#F7 (Major, consumed-defect) | Resolved | The Defects and Incidents section was rebuilt from a live tracker read and now names all the open CRs by issue with severity, priority and executor (Issues #15, #8, #18, #5, #6, #7, #17, #19, #20), records Issue #4's verified closure, and triages the self-audit process defects as non-CRs | TES § Defects and Incidents, opening line and nine-issue table — read this milestone, cross-checked against the SCM tracker |
+| Test Evaluation Summary#F8 (Minor, contained-defect) | Resolved | The Test Summary is now an owner-register citation: the lead defers per-case verdicts to the Test Case artifact ("the verdict of each case ... stay in the Test Case artifact's Architecture Test Execution Findings, which owns them") and states the counts the owner held at its recorded execution; no "no executed result" claim remains | TES § Test Summary lead, read this milestone |
+| Design Model#F2 (Major, trace-gap) | Resolved | The 15 SUSPECT markers are cleared in the trace tree; the milestone facts record "Trace links awaiting review: none". The Formal Trace Registration the finding ordered has executed | S1 tree: zero SUSPECT markers across all subtrees; Work Order Milestone Facts |
+| Test Case#F1 (Major, trace-gap) | Resolved | The registration the finding ordered has executed: the S1 trace tree carries no «SUSPECT → System Analyst» marker on any edge, the artifact's own Tests edges hang clean, and the milestone facts record "Trace links awaiting review: none" | S1 tree: zero SUSPECT markers; Test Case § Traceability (65 rows), read this milestone |
+| Change Request#F1 (Major, consumed-defect) | Resolved | The Closure paragraph no longer states a stale PR state: "PR #16 (the Elaboration E2 close pull request, iteration/E2 → main) is closed, review state APPROVED — read live from the pull-request tools this turn. No CR of this registry is closed on it: each CR closes on the verification row its Issue names." Both reads this lens made agree with the tools; the CR-closure rule is intact | Change Request § Decisions and Status → Closure paragraph, read this milestone; scm_list_pull_requests: #16 closed |
 
-**Round-2 disposition of this lens:**
-
-- Concern 1 — Risk List · IARI-COPY: upheld — finding Reviewer·Risk List#F3 (Minor, contained-defect) recorded; inspection re-recorded (9 Pass, 1 Fail, 0 N/A).
-- Concern 3 — Change Request · IARI-SCM: upheld — finding Reviewer·Change Request#F1 (Major, consumed-defect) recorded; inspection re-recorded (10 Pass, 1 Fail, 1 N/A CRQ-RELEASE).
-- Concern 2 — Iteration Assessment · ITA-CRITERIA: the Management Reviewer lens's to answer.
-- Open records of this lens: Use-Case Model#F5, Design Model#F2, Test Case#F1 — one defect (the 15 suspect audit-class Realizes edges), one owner act (the System Analyst's Formal Trace Registration before the Gate B ask). Plus TES#F7/#F8 (Test Manager), Reviewer·Risk List#F3 (Project Manager), Reviewer·Change Request#F1 (Change Control Manager). No Critical open project-wide.
-- Actions this round orders: System Analyst — the Formal Trace Registration; Change Control Manager — correct the ledger's PR-#16 line to the live state; Project Manager — the R008 row's restated outcomes replaced by a citation to the owner register; Test Manager — restate TES#F7/#F8 from their owners; Implementer — Implementation Model#F6 rides the Issue #15 rebase.
+**Disposition note.** Two of the first resolve batch were rejected by the ownership invariant — Risk List indices 2 and 4 belong to the Management Reviewer lens (its #F2 and #F3), not this lens's records — and were re-executed at the correct index (5) for this lens's own #F3. No cross-lens resolution was applied; the ownership invariant held. Nothing remains open of this lens's prior ledger: 7 of 7 disposed, 0 re-recorded, 0 deferred, 0 rejected.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
