@@ -156,44 +156,64 @@ end note
 @enduml
 ```
 ## Usability
-- **NFR-009** — the UI language is English, with two actors addressed on screen: Employee and HR Administrator.
-- **NFR-008** — accessibility baseline: at least AA contrast, visible focus, interaction targets of at least 40px, full keyboard-only operability, as declared in the design-system header of the authoritative design reference.
-- **CON-019** — `docs/inputs/employee-portal-design.html` is mandatory and authoritative for the UI visual layer, not only for its structure; the portal implements it.
-- **AC-003** — any employee finds a colleague's phone or email in under 10 seconds: one search field over name, department or office, results showing the six AD fields plus category.
-- **AC-004** — 80% of employees complete at least one clocking with no prior training: the clocking page presents the one button matching the employee's current status.
-- **NFR-008 applied** — every user-facing flow, including the clocking confirmation and the no-connection message, is reachable and completable by keyboard alone, with visible focus throughout.
-- **CON-012** — the clocking page carries one page-level script for the retry criterion (SS-08); Razor Pages with no client-side framework and no client-side router otherwise.
-- No assistive-technology or screen-reader conformance level beyond NFR-008's four stated points is declared, and none is added here.
+Each declared usability requirement with its quantified threshold and how it is checked.
+
+| ID | Requirement | Threshold | Verification |
+|---|---|---|---|
+| US-01 | **NFR-009** — UI language | English throughout; the two actors are addressed on screen as Employee and HR Administrator | every screen label read against the two addresses named in NFR-009 |
+| US-02 | **NFR-008** — contrast | at least AA contrast | contrast ratio measured on every foreground/background pair in the implemented UI |
+| US-03 | **NFR-008** — visible focus | a visible focus indicator on every focusable element | keyboard traversal of every screen; the focused element is always visible |
+| US-04 | **NFR-008** — target size | interaction targets of at least 40px | every clickable control measured in the rendered UI |
+| US-05 | **NFR-008** — keyboard operability | every user-facing flow completable by keyboard alone | a keyboard-only pass of every flow, including the clocking confirmation and the no-connection message |
+| US-06 | **AC-003** — directory lookup | a colleague's phone or email found in under 10 seconds | timed from the directory page to the colleague's entry on screen |
+| US-07 | **AC-004** — clocking with no training | 80% of the 200 employees complete at least one clocking with no prior training | measured on the live portal with the declared population — not on CI evidence (R010) |
+
+**The visual layer is fixed, not a matter of taste.** CON-019 makes `docs/inputs/employee-portal-design.html` authoritative for the UI visual layer, not only for its structure; the portal implements it, and US-02..US-04 are checked against the design-system header it declares. A deviation from that reference is a defect against CON-019, not a design choice.
+
+**What is not declared.** No screen-reader conformance level beyond NFR-008's four stated points is declared, and none is added here. No task-completion-time threshold exists for any flow other than AC-003's 10 seconds; none is set here.
+
+**The one button matching the employee's status.** AC-004's mechanism is the clocking page presenting the single button that matches the employee's current status (UC-001 main flow step 1) — no instruction, no training, no help page.
 
 ```plantuml
 @startuml
-title Portal — usability requirements and the flows they bind
+title Portal — usability thresholds and how each one is measured
 
-rectangle "NFR-009 language" as LANG
-rectangle "NFR-008 accessibility" as ACC
-rectangle "CON-019 authoritative design" as DES
-rectangle "AC-003 directory lookup\nunder 10 seconds" as AC3
-rectangle "AC-004 clocking with\nno prior training" as AC4
-
-rectangle "All employee flows" as EMP {
-  rectangle "Clock in / out (UC-001)" as U1
-  rectangle "Read news (UC-002)" as U2
-  rectangle "Search directory (UC-007)" as U7
+rectangle "US-06 / AC-003" as AC3 {
+  rectangle "Find a colleague's phone or email" as A1
+  rectangle "under 10 seconds" as A2
 }
-rectangle "All HR flows" as HRF {
-  rectangle "Publish, edit, unpublish, feature news\n(UC-003, UC-004, UC-005, UC-006)" as U3
-  rectangle "Assign worker category (UC-008)" as U8
-  rectangle "View clockings, correct, export\n(UC-010, UC-011, UC-009)" as U9
+rectangle "US-07 / AC-004" as AC4 {
+  rectangle "80% of 200 employees complete\nat least one clocking" as B1
+  rectangle "with no prior training" as B2
+}
+rectangle "US-02..US-05 / NFR-008 accessibility" as ACC {
+  rectangle "at least AA contrast" as C1
+  rectangle "visible focus" as C2
+  rectangle "interaction targets at least 40px" as C3
+  rectangle "full keyboard-only operability" as C4
+}
+rectangle "US-01 / NFR-009 language" as LANG {
+  rectangle "UI language: English" as L1
+  rectangle "actors addressed: Employee,\nHR Administrator" as L2
+}
+rectangle "Measure" as M {
+  rectangle "US-06: timed from the directory\npage to the colleague's entry on screen" as M1
+  rectangle "US-07: adoption measured on the\nlive portal, not on CI evidence" as M2
+  rectangle "US-02..US-05: contrast ratio, focus\nindicator, target size, keyboard-only pass" as M3
+  rectangle "US-01: every screen label" as M4
 }
 
-LANG ..> EMP : UI labels\nEmployee / HR Administrator
-LANG ..> HRF
-ACC ..> EMP : AA contrast, visible focus,\n40px targets, keyboard alone
-ACC ..> HRF
-DES ..> EMP : visual layer fixed
-DES ..> HRF
-AC3 ..> U7
-AC4 ..> U1
+A1 --> A2
+B1 --> B2
+AC3 ..> M1
+AC4 ..> M2
+ACC ..> M3
+LANG ..> M4
+
+note bottom of M
+  CON-019: docs/inputs/employee-portal-design.html is authoritative for the
+  UI visual layer and is the reference the NFR-008 thresholds are checked against.
+end note
 @enduml
 ```
 ## Reliability
