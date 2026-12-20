@@ -32,16 +32,4 @@ public sealed class StandInCategoryRepository : ICategoryRepository
 
         return Task.FromResult<IReadOnlyDictionary<string, WorkerCategory>>(result);
     }
-
-    public Task UpsertAsync(string adUserId, WorkerCategory category, CancellationToken cancellationToken = default)
-    {
-        _links[adUserId] = category;
-        return Task.CompletedTask;
-    }
-
-    public Task RemoveAsync(string adUserId, CancellationToken cancellationToken = default)
-    {
-        _links.Remove(adUserId);
-        return Task.CompletedTask;
-    }
 }

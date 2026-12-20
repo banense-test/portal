@@ -4,9 +4,10 @@ using Portal.Domain.Directory;
 namespace Portal.Infrastructure.Persistence;
 
 /// <summary>
-/// The worker-category link repository on PostgreSQL 18 (CON-013), table worker_category_link.
-/// Two columns only: ad_user_id and category (CON-007). Explicit SQL through Npgsql — no ORM,
-/// no cache: a cached copy of anything about an employee is what CON-006 forbids.
+/// The read side of TBL-003 worker_category_link on PostgreSQL 18 (CON-013). Two columns
+/// only: ad_user_id and category (CON-007). Explicit SQL through Npgsql — no ORM, no cache:
+/// a cached copy of anything about an employee is what CON-006 forbids. The write path
+/// (UC-008) is not part of this increment (Implementation Model#F5).
 /// </summary>
 public sealed class NpgsqlCategoryRepository : ICategoryRepository
 {
@@ -43,29 +44,5 @@ public sealed class NpgsqlCategoryRepository : ICategoryRepository
         }
 
         return result;
-    }
-
-    public async Task UpsertAsync(string adUserId, WorkerCategory category, CancellationToken cancellationToken = default)
-    {
-        await using var connection = new NpgsqlConnection(_options.ConnectionString);
-        await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
-
-        await using var command = new NpgsqlCommand(
-            "INSERT INTO worker_category_link (ad_user_id, category) VALUES (@id, @category) " +
-            "ON CONFLICT (ad_user_id) DO UPDATE SET category = EXCLUDED.category", connection);
-        command.Parameters.AddWithValue("id", adUserId);
-        command.Parameters.AddWithValue("category", WorkerCategoryList.ToStoredValue(category));
-        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
-    }
-
-    public async Task RemoveAsync(string adUserId, CancellationToken cancellationToken = default)
-    {
-        await using var connection = new NpgsqlConnection(_options.ConnectionString);
-        await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
-
-        await using var command = new NpgsqlCommand(
-            "DELETE FROM worker_category_link WHERE ad_user_id = @id", connection);
-        command.Parameters.AddWithValue("id", adUserId);
-        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 }
