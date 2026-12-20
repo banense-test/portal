@@ -439,13 +439,55 @@ stop
 @enduml
 ```
 ## Conclusions
-**Mission verdict — Inception: MISSION MET for the planning scope.** The Evaluation Mission is fixed, every declared requirement, acceptance criterion and constraint carries an evidence source it can actually be closed by, the testing risks are named against the items they threaten, and the defect ledger and regression obligation are stated. No result is claimed for behaviour that does not exist — and that is the correct outcome for Inception, in any of its iterations.
+**Mission verdict — Elaboration iteration 1: MISSION NOT YET MET.** The Evaluation Mission for this iteration is declared, the boundary is scoped once, and the test types, configurations and thresholds the architecture milestone is judged on are stated. What is missing is the evidence itself: no Test Case exists, no mechanism has been executed, and the three architectural mechanisms the mission is accountable for — R001, R006, R008 — stand unproven. This is the expected state at the Test Manager's stage of the iteration; the Test Designer's Test Cases, the Tester's Architecture Test Execution and the Test Analyst's coverage analysis follow it.
 
-**Observation of this iteration.** The SCM read at this iteration records the declared build of record as run 50516901981 at commit 0c1a5bab (`main`, success), the latest `main`-branch run as 50524225789 at commit ab5379b (success, completed 2026-12-19 18:34:53Z), and the issue tracker empty. Neither run exercises a use case; no acceptance criterion is verified, and no acceptance criterion is bound to a CI observation.
+**Observation of this iteration.** The declared build of record is run 50516901981 at commit 0c1a5bab (`main`, success). The head-of-`main` build state is cited from the Risk List's R011 row rather than restated here — the row owns the observation, and its avoid stage is the Integrator's Architecture Build. The SCM issue tracker is empty, and no Test Case artifact exists yet.
+
+**Evidence state.** Every declared item in Test Scope is at *planned*. The Code Reviewer's findings on the Implementation Model record that the store's idempotency constraint was never fired against PostgreSQL 18 (`Implementation Model#F2`), that the LDAP gateway was never executed at runtime (`Implementation Model#F3`), and that the news service has no caller (`Implementation Model#F1`); a stand-in that impersonates an adapter does not exercise it, and a constraint that was never fired is not proven.
 
 **Testability assessment.** Of the declared items, the portal's own behaviour — clocking, news, directory, category link, CSV contract, audit rows, authorization, UI baseline — is closable by the team's Test Cases against the CON-017 stand-ins and the hosted CI. The response-time thresholds, network reachability and the five acceptance criteria tied to 200 employees are closable only by human measurement on Infrastructure's estate, and are bound to Transition T-1. The operational constraints (CON-010, CON-014, CON-015, CON-016, CON-020) and COMP-012's PortalEndpoint binding (NFR-007) are verified by inspection of the record and get no Test Case. No declared item was found untestable for a reason the team could fix.
 
-**Test scope boundary.** The twelve components COMP-001..COMP-012 the Software Architecture Document declares are the units under test; the evidence seam is named per component family in Test Scope, including COMP-012's PortalEndpoint closed by inspection of the record.
+**Test scope boundary.** The twelve components COMP-001..COMP-012 the Software Architecture Document declares are the units under test; the evidence seam is named per component family in Test Scope, including COMP-012's PortalEndpoint closed by inspection of the record. The twelve mechanisms SS-01..SS-12 of the Supplementary Specification are the cross-cutting surface the mission scopes, SS-12 (Clocking correction rule, CON-002) included.
 
-**Recommendation for Elaboration E-1.** Open the Test Designer's turn with the three High-volatility use cases — UC-001, UC-007, UC-009 — and make the AC-005 retry and duplicate-rejection path the first mandatory Test Case (R006, R008). Build the stand-in directory with empty job title and extension entries before the directory Test Cases are written (R001). Measure NFR-001's two thresholds as the employee experiences them from the first executable architecture so a deviation surfaces in Elaboration and not in Transition (R006). Keep AC-001..AC-005 bound to the human measurement that closes them and record that measurement as queue time (R010). Re-read R011 against the build state the SCM shows at the Architecture Build before any Test Case result is recorded against a build.
+**What the remaining stages of this iteration must produce.** The Test Designer opens with the three High-volatility use cases — UC-001, UC-007, UC-009 — and makes the AC-005 retry and duplicate-rejection path the first mandatory Test Case. The Tester executes against a stand-in directory the gateway actually binds to (not an object that replaces it), against an ephemeral PostgreSQL 18 instance with the migration applied so the unique constraints fire, and against the stand-in OIDC issuer; no result is recorded until the Integrator's Architecture Build establishes a successful run at the then-head. NFR-001's two thresholds stay bound to the human measurement that closes them (R010), and AC-001..AC-005 stay bound to Transition T-1. A failing Test Case is raised as a defect in the SCM issue tracker, with the Change Control Manager assigning priority.
 
+```plantuml
+@startuml
+title Portal — Elaboration Evaluation Mission: from the architecture baseline to executed evidence
+
+start
+
+:Architecture baseline — the mechanisms of the three High-volatility
+use cases resolved to a concrete solution inside the pinned stack;
+
+:Test Manager — Evaluation Mission declared, thresholds and
+test configurations named;
+
+:Test Designer — TC-NNN for the architectural mechanisms of
+UC-001, UC-007 and UC-009, each case Tests the use case it verifies;
+note right
+  AC-005 retry and duplicate rejection is the mandatory Test Case:
+  a press held and retried for up to 5 minutes, stored with the
+  client timestamp, a duplicate rejected by its idempotency key.
+end note
+
+:Tester — Architecture Test Execution against the CON-017 stand-ins
+on the hosted CI, a stand-in OIDC issuer, a stand-in directory over the wire,
+an ephemeral PostgreSQL 18 instance;
+
+if (does the mechanism hold?) then (yes)
+  :Result recorded against the Evaluation Mission;
+else (no)
+  :Defect raised in the SCM issue tracker;
+  :Change Control Manager assigns priority;
+endif
+
+:Test Analyst — coverage over the three architecturally significant use cases,
+a gap is a finding and not a waiver;
+
+:LCA milestone review — the mission verdict is the review's and the
+stakeholder's, not the test effort's;
+
+stop
+@enduml
+```
