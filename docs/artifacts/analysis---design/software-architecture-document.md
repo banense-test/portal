@@ -887,25 +887,27 @@ end note
 
 The static organisation mirrors the Logical view: one web area, one API area, one domain area, one infrastructure area, and a test area that exercises every adapter against the CON-017 stand-ins. `Reconciliation` is drawn absent on purpose — there is no sync job and no conflict to resolve (CON-007). `AuditWriter` is an infrastructure dependency of the news, directory-category and HR-clocking areas only (SS-03): the ordinary clocking press reaches persistence through the domain rules without passing through it. The build environment the Integrator stands up owns the concrete project file layout; this is its candidate shape.
 ## Data View
-The Data Model optional artifact is not produced — its trigger has not fired; the record families are sketched here and refined in the Design Model.
+The Data Model optional artifact is not produced — its trigger has not fired; the record families are shown here and refined in the Design Model.
 
 ```plantuml
 @startuml
-title Portal — Data view: the record families the portal owns
+title Portal — Data view: the record families the portal owns and the clocking correction chain
 
 skinparam classAttributeIconSize 0
 
 class "ClockingRecord" as CLK {
   + ADUserAccountName : string
   + CalendarDate : date
-  + ClockedAtUtc : timestamptz
   + Kind : ClockIn | ClockOut
-  + IdempotencyKey : guid <<unique>>
-  + IsCorrected : bool
+  + ClockedAtUtc : timestamptz
+  + IdempotencyKey : uuid <<unique; null for a correction>>
+  + IsCorrection : bool
+  + SupersedesClockingId : bigint <<unique; null>>
 }
 
 class "ClockingCorrectionAudit" as CAUD {
   + ADUserAccountName : string
+  + CalendarDate : date
   + ChangedBy : string
   + ChangedAtUtc : timestamptz
   + PreviousValue : text
@@ -938,18 +940,27 @@ class "CategoryChangeAudit" as CCAUD {
   + ChangedAtUtc : timestamptz
 }
 
-CLK "1" --> "0..*" CAUD : corrections of
+CLK "0..1" --> "0..1" CLK : supersedes
+CLK "1" --> "0..*" CAUD : audited by
 NEWS "1" --> "0..*" NAUD : audited by
 WCL "1" --> "0..*" CCAUD : changes of
 
 note right of CLK
-  CON-001: at most one pair per CalendarDate per employee;
-  CON-008: stored in UTC, interpreted in Europe/Madrid.
-  CLOCK-OUT may be absent — the incomplete day still exports (FR-009).
+  The effective row of an employee, calendar date and kind is the row no
+  other row supersedes. A correction or insertion appends a NEW row; the
+  original row is never updated and never deleted (CON-002).
+
+  CON-001: at most one effective clock-in and clock-out per employee per
+  CalendarDate; no pair crosses midnight.
+  CON-008: ClockedAtUtc stored in UTC; CalendarDate resolved in Europe/Madrid
+  at accept time and stored — the day is a stored fact.
+  AC-005: unique index on IdempotencyKey — an ordinary press carries a key,
+  a correction carries none.
+  SS-12: unique index on SupersedesClockingId — a row is superseded at most once.
 end note
 note right of NEWS
   CON-004: unpublish sets IsPublished false; the row stays.
-  CON-003: a partial unique index on IsFeatured = true makes
+  CON-003: a partial unique index on the featured flag makes
   "at most one featured" hold for every write path.
   CON-021: NewsCategory from the closed list of four.
 end note
@@ -959,81 +970,27 @@ note right of WCL
   No employee row exists: the six AD fields are not stored here.
 end note
 note bottom of CAUD
-  NFR-003: append only, read directly from the database;
-  no in-portal view. This is the only audit family carrying
-  a previous value and a reason.
+  NFR-003: append only, read directly from the database; no in-portal view.
+  This is the only audit family carrying a previous value and a reason (SS-03).
+  CalendarDate is the day the correction applies to, in Europe/Madrid (CON-008).
 end note
 @enduml
 ```
 
 | Record family | What it holds | Invariant held in the store |
 |---|---|---|
-| Clocking | One row per clocking event, keyed by employee AD user id and calendar date, with the client timestamp in UTC and idempotency key | Unique idempotency key (AC-005, R008); at most one pair per employee per calendar date (CON-001) |
+| Clocking | An append-only chain of rows keyed by employee AD user id, calendar date and kind; the clocking press carries the client timestamp in UTC and its idempotency key, a correction carries `IsCorrection` and the `SupersedesClockingId` of the row it replaces | Unique idempotency key (AC-005, R008); unique supersession on `SupersedesClockingId` (SS-12); at most one effective row of each kind per employee per calendar date (CON-001) |
 | News item | One row per news item with its category, featured flag and published flag; unpublish flips the flag and keeps the row | At most one row with the featured flag set (CON-003) |
 | Worker-category link | Exactly two columns: AD user id and category | One category per AD user id, from the closed list of four or null (CON-005, CON-007) |
-| Audit records | Append-only rows for publish, edit, unpublish, category change, and clocking correction or insertion | Never deleted; the clocking audit row alone carries a previous value and a reason (NFR-003, CON-002) |
+| Audit records | Append-only rows for publish, edit, unpublish, category change, and clocking correction or insertion | Never deleted; the clocking correction audit row alone carries a previous value and a reason (NFR-003, CON-002) |
+
+| Derived value | How it is derived | Enforces |
+|---|---|---|
+| Effective clocking row | the row of a date and kind that no other row supersedes | CON-001, SS-12 |
+| `Corrected` = Y for a day | the presence of an `IsCorrection` row for that employee and calendar date | FR-009, SS-07 |
+| Hours worked | from the effective recorded times, not from the minute-rounded values shown | FR-009 |
 
 There is no employee table. The six non-category fields live only in AD (CON-006) and are read through COMP-010 by AD user id.
-
-### The clocking record and its correction chain
-
-```plantuml
-@startuml
-title Data view — the clocking correction chain and the invariants the store holds
-
-skinparam classAttributeIconSize 0
-
-class "ClockingRecord" as CLK {
-  + ADUserAccountName : string
-  + CalendarDate : date
-  + Kind : ClockIn | ClockOut
-  + ClockedAtUtc : timestamptz
-  + IdempotencyKey : uuid <<unique, null for a correction>>
-  + IsCorrection : bool
-  + SupersedesClockingId : bigint <<unique, null>>
-}
-
-class "ClockingCorrectionAudit" as CAUD {
-  + ADUserAccountName : string
-  + CalendarDate : date
-  + ChangedBy : string
-  + ChangedAtUtc : timestamptz
-  + PreviousValue : text
-  + Reason : text
-}
-
-CLK "0..1" --> "0..1" CLK : supersedes
-CLK "1" --> "0..*" CAUD : audited by
-
-note right of CLK
-  The effective row of a date and kind is the row no other row supersedes.
-  A correction or insertion is a NEW row; the original row is never updated
-  and never deleted (CON-002).
-
-  SS-12: SupersedesClockingId is unique — a row is superseded at most once.
-  SS-04: a constraint trigger refuses an insert that would leave two effective
-  rows of the same kind for one employee and one calendar date (CON-001).
-  AC-005: unique index on IdempotencyKey — an ordinary press carries a key,
-  a correction carries none.
-end note
-note bottom of CAUD
-  The only audit family carrying a previous value and a reason (SS-03).
-  CalendarDate is the day the correction applies to, in Europe/Madrid (CON-008).
-end note
-@enduml
-```
-
-| Invariant | Where it is held | Enforces |
-|---|---|---|
-| `IdempotencyKey` unique | ClockingRecord, unique index | AC-005, R008 — a repeated press writes no second row |
-| One effective clock-in and one effective clock-out per employee per calendar date | ClockingRecord, constraint on the supersession chain | CON-001 — no second pair, no pair crossing midnight |
-| `SupersedesClockingId` unique | ClockingRecord, unique index on the self-reference | SS-12 — a row is superseded at most once, so the chain is linear and the effective row is unambiguous |
-| A correction row is appended, never an update in place | no update or delete path exists for ClockingRecord | CON-002 — the original row and its value remain readable |
-| `Corrected` = Y for a day | derived from the presence of an `IsCorrection` row for that employee and calendar date | FR-009, SS-07 |
-| `CalendarDate` in Europe/Madrid | stored date column, resolved at accept time | CON-008 — the day is a stored fact, not a query expression |
-
-The six non-category employee fields are not records of this store: they are read from AD by AD user id (CON-006), and the worker-category link of the Data view above remains exactly two columns (CON-007).
-
 ## Size and Performance
 | Measure | Declared threshold | Load basis | Architectural response |
 |---|---|---|---|
