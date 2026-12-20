@@ -5,23 +5,31 @@
 ## Tailoring Overview
 Portal is an internal web portal for Cuba Corp: clocking (FR-001, FR-010, FR-011), internal news (FR-002 to FR-006), corporate directory (FR-007, FR-008) and the monthly CSV export (FR-009). This document holds only the project's deltas from the IARI Development Case baseline; the baseline holds the roster, the CORE catalog, the canonical intensity matrix and the ownership map, and is not restated here.
 
-**Organization assessment (S1).** The development organization is the engine's 26-role roster, one agent per role, every role invoked once per stage of the iteration sequence. No human developer is on the team: the technical roles build and test against the stand-ins named in CON-017, and the real Keycloak and AD are validated by Infrastructure and HR, not by the team. There is no budget cap on token spend (CON-016) — iteration spend is measured and forecast, never used to cut scope. Process maturity: the baseline's discipline ordering, exit criteria and milestone reviews hold unchanged; no discipline is added, no milestone criterion is added.
+**Organization assessment.** The development organization is the engine's 26-role roster, one agent per role, every role invoked once per stage of the iteration sequence. No human developer is on the team: the technical roles build and test against the stand-ins named in CON-017, and the real Keycloak and AD are validated by Infrastructure and HR, not by the team. There is no budget cap on token spend (CON-016) — iteration spend is measured and forecast, never used to cut scope. Process maturity: the baseline's discipline ordering, exit criteria and milestone reviews hold unchanged; no discipline is added, no milestone criterion is added.
+
+**What Inception showed, and what it moved in this process.** Three Inception iterations closed for one phase. The first LCO gate confirmed the scope and withheld the sanction with two Major findings open; the second did the same with one Major open; the third was granted. Measured Inception actual: 21,539,828 tokens, agent time 1.2 h, stakeholder queue 60 min — the same phase cost more than twice in agent time than the two iterations the plan first carried, and every added iteration re-read the whole live artifact surface (R007). Two consequences are now process for this project:
+
+- **A finding is closed before the next gate is asked, not answered in prose.** The refusal ordered the correction iteration, and the correction iteration's exit criteria were written from the finding ledger — that is what the Iteration Plan's evaluation criteria carry in Elaboration too.
+- **One fact, one place is a review criterion here.** Two of the Inception findings were the same defect class: an artifact restating a build observation its owner in the Risk List had superseded. No artifact of this project restates another artifact's observed state; it cites the owner.
 
 **What this project changes.** Three thin plug-ins, one structural classification, and project references. No structural plug-in alters the process shape beyond the classification recorded in § Disciplines and Intensity.
 
 ```plantuml
 @startuml
-title Portal — process configuration: baseline, thin plug-ins, project configuration
+title Portal — process configuration: baseline, thin plug-ins, project record, references
 
 component "RUP Library" as LIB
 component "IARI DC baseline\n26 roles · 16 CORE artifacts · 6 OPTIONAL artifacts\ncanonical intensity matrix" as BASE
 component "Thin plug-in A\nbusiness-process-led = false" as PA
 component "Thin plug-in B\nreal-time-system = false" as PB
-component "Thin plug-in C\nno OPTIONAL artifact trigger fires" as PC
+component "Thin plug-in C\nsix OPTIONAL triggers evaluated — none fired" as PC
 component "Project record\nversion policy: .NET 10 · PostgreSQL 18" as PD
 component "Portal Development Case\n(delta only — this document)" as DC
 component "docs/CONTRIBUTING.md\ncontribution guide" as CG
 component ".github/workflows\nCI workflow — owned by Integrator" as CI
+component "docs/BRANCHING_STRATEGY.md\nConfiguration Manager" as BS
+component "docs/DEPLOYMENT_STRATEGY.md\nDeployment Manager" as DS
+component "docs/inputs/employee-portal-design.html\nproject input (CON-019)" as DES
 
 LIB --> BASE : instantiated by
 BASE --> PA
@@ -34,6 +42,9 @@ PC --> DC
 PD --> DC
 DC ..> CG : references
 DC ..> CI : references by path and owner
+DC ..> BS : references
+DC ..> DS : references
+DC ..> DES : references
 @enduml
 ```
 
@@ -44,39 +55,71 @@ DC ..> CI : references by path and owner
 
 ```plantuml
 @startuml
-title Portal — departures from the IARI baseline
+title Portal — the Elaboration process as this project runs it, and where it departs from the baseline
 
 start
-:Process Engineer — Development Case;
+
+:Process Engineer — Development Case, contribution guide
+Environment — Medium;
 note right
-  S1 organization assessment:
-  26-role roster all assigned by the engine;
-  no human developer on the team —
-  technical roles work against stand-ins (CON-017)
+  docs/CONTRIBUTING.md takes the conventions the Software
+  Architecture Document and the Design Model now fix:
+  Implementation View layout, dependency rules, design
+  guidelines, pinned libraries, physical schema naming
 end note
 
-:Business Modeling discipline;
-if (business-process-led ?) then (false — no BUC, no OBJ, no BR)
-  :SKIP: Business Process Analyst\nBusiness Context Assessment;
-  :SKIP: Glossary (trigger not fired);
-else (true)
-  :run baseline;
-endif
-
-:Optional artifact triggers — evaluated for all 6;
+:Requirements — High
+System Analyst — Use-Case Specification
+Requirements Specifier — Use-Case Detail and NFR thresholds
+User Interface Designer — Use-Case Storyboard;
 note right
-  Data Model NOT TRIGGERED: no data migration (CON-018),
-  below the >10-entity threshold
-  User-Interface Prototype NOT TRIGGERED:
-  design is fixed and mandatory (CON-019)
-  Test Plan NOT TRIGGERED: no formal delivery/audit
-  reporting is declared (NFR-003)
+  Glossary skipped — trigger not fired
+  User-Interface Prototype skipped — CON-019 design is mandatory
 end note
 
-:Reference .github/workflows by path,\nowner Integrator — not its state;
-:Publish docs/CONTRIBUTING.md\n"Working with IARI" section;
+:Analysis and Design — Critical
+Software Architect — Architecture Baseline (COMP-001..COMP-012,
+INT-001..INT-011, ADR-001..ADR-009, SS-01..SS-12 resolved)
+Designer — Analysis Classes, Design Model
+Database Designer — physical schema, a section of the Design Model
+User Interface Designer — boundary classes, navigation map;
+note right
+  Architectural Proof-of-Concept skipped — one retirement mode
+  recorded per architectural risk; no two mechanisms compete
+  Capsule Designer takes no turn — real-time-system = false
+  Data Model skipped — 4 record families, no data migration (CON-018)
+  Deployment Model skipped — one host, one instance, one environment
+end note
 
-:Requirements discipline — baseline stages run unchanged;
+:Implementation — Medium
+Implementer — Executable Architecture (R001, R006, R008 mechanisms
+in src/ — the mechanism is the Construction baseline)
+Code Reviewer — code review
+Integrator — Architecture Build (R011 avoid stage first);
+
+:Project Management — Medium
+Iteration Plan, Risk List;
+
+:Test — Medium
+Test Designer — Test Case (AC-005 retry and duplicate rejection mandatory)
+Tester — Architecture Test Execution
+Test Analyst — Test Ideas and Coverage Analysis
+Test Manager — Test Evaluation Summary, evolved from the Inception mission;
+note right
+  Test Plan skipped — no formal delivery, audit or
+  contractual test reporting
+end note
+
+:Deployment — Low
+Deployment Manager — Deployment Topology, a section of the SAD;
+
+:Configuration and Change Management — Medium
+Configuration Manager — Baseline Identification Scheme
+Change Control Manager — Change Request ledger, opened when a change request exists;
+
+:LCA milestone review — Reviewer, Business Reviewer,
+Management Reviewer, Review Coordinator;
+
 stop
 @enduml
 ```
