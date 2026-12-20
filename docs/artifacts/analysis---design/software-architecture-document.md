@@ -303,6 +303,66 @@ end note
 
 The clocking press is one insert into the clocking family and nothing else: the stored row carries the identity, the client timestamp and the calendar date, so no audit append rides the 1-second path (NFR-001, SS-03).
 
+### UC-007 Search Employee Directory — the LDAP read path exercised
+
+```plantuml
+@startuml
+title UC-007 Search Employee Directory — architecture baseline exercised (Use-Case view)
+
+actor "Employee\nSTK-004" as EMP
+participant "COMP-001\nPortal Pages" as PAGES
+participant "COMP-006\nDirectory\nSearch" as DIR
+participant "COMP-010\nAD Directory\nGateway" as GATE
+participant "COMP-007\nWorker Category\nRegistry" as CAT
+database "COMP-011\nPortal Data Store" as DB
+participant "Active Directory\nLDAP — external (CON-006)" as AD
+
+EMP -> PAGES : search (name | department | office)\n+ optional category filter
+activate PAGES
+PAGES -> DIR : search(criteria, categoryFilter)
+activate DIR
+
+DIR -> GATE : read the six AD-owned fields
+activate GATE
+GATE -> AD : LDAP query — placeholder host and base DN\n(CON-017)
+activate AD
+AD --> GATE : matching entries — job title or\nextension may be empty (R001)
+deactivate AD
+GATE --> DIR : entries keyed by AD user id
+deactivate GATE
+
+DIR -> CAT : read categories for the returned ids
+activate CAT
+CAT -> DB : select AD user id -> category
+activate DB
+DB --> CAT : link rows (may be absent — CON-005)
+deactivate DB
+CAT --> DIR : id -> category map
+deactivate CAT
+
+alt LDAP unreachable
+  DIR --> PAGES : error
+  PAGES --> EMP : no-connection message —\nnothing cached (AC-005)
+else success
+  DIR -> DIR : render empty attributes empty —\nno invented default (R001, CON-005); apply the filter
+  DIR --> PAGES : entries with the six AD fields + category
+  deactivate DIR
+  PAGES --> EMP : colleague list, category column
+  deactivate PAGES
+end
+
+note right of CAT
+  CON-007: the portal's own person record is the
+  two-column link AD user id -> category.
+  No employee table exists; the read is a join by id.
+end note
+note over AD
+  Read only, never written, never copied locally (CON-006).
+  No sync job, no reconciliation, no conflict (CON-007).
+end note
+@enduml
+```
+
 ## Logical View
 ### Component diagram — layers, components and interfaces
 
