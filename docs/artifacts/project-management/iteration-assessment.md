@@ -901,6 +901,56 @@ No Test Case reached Executed. Forty-six were designed and attempted; every one 
 
 **Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. All six OPTIONAL triggers were re-read this iteration via the oracle and remain `fired = false`. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands and binds the Elaboration architecture baseline. The declared scope, the eleven use cases and the five acceptance criteria are unchanged.
 
+### Elaboration iteration 1 — external changes
+
+**Five change requests were raised, all approved by the Change Control Manager on 2026-12-20, none closed.** Each blocks exit criterion EC-31 and each is an N+1 adjustment for its Owner role.
+
+| Issue | Owner role | Priority | Severity | Change required | N+1 adjustment it forces |
+|---|---|---|---|---|---|
+| #4 | Implementer | critical | major | Create role `portal_app` from configuration (CON-017) before the GRANTs so `0001_baseline.sql` applies in one transaction on a fresh PostgreSQL 18 | First work item of Implementation in E-2: the migration must apply before any store constraint can fire |
+| #8 | Integrator | critical | major | Add the CI services the evaluation mission's Test configurations require: an ephemeral PostgreSQL 18 container with `0001_baseline` applied, a stand-in directory the gateway binds to over TCP, and the runtime a page-script harness needs | First work item of the Integration line in E-2: no executed result is possible until the pipeline provisions them |
+| #5 | Tester | high | major | Replace the substring assertion on `clocking-retry.js` with executed evidence — a harness that runs the script for TC-001 and TC-003 | E-2 Test work: the AC-005 retry path cannot leave Blocked without it |
+| #7 | Tester | high | major | A stand-in directory the gateway binds to over TCP (CON-017) and the integration Test Cases TC-014, TC-015, TC-019 driving the read over the wire | E-2 Test work: the empty job title and extension entry is the R001 mechanism |
+| #6 | Implementer | high | major | Build the CSV export to its baselined contract (FR-009, SS-07) and produce the executed Test Cases TC-020..TC-032 | E-2 Implementation work: COMP-004 exists on no ref and is the UC-009 mechanism |
+
+**Priority is the CCB's, severity the submitter's.** Two items are `critical` because they block the store half of every architectural mechanism and gate the other three (#8 provisions the services, #4 makes the migration apply at all); three are `high` because each blocks one of the three executed results EC-31 names. Severity stayed `major` in all five, as declared. No CR was deferred and none rejected. No approved CR is closed at this point: PRs #1, #2 and #3 are open and reference no issue, so none of the five reaches `cr:complete`.
+
+```plantuml
+@startuml
+title Portal — the five approved change requests and the exit criterion each unblocks (Elaboration E-1)
+
+skinparam classAttributeIconSize 0
+
+class "EC-31 — first executed results\nfor the AC-005 retry, the empty AD attribute\nand the CSV contract" as EC31
+
+class "#4 Implementer — priority:critical\nrole portal_app created before the GRANTs,\nso 0001_baseline applies in one transaction" as C4
+class "#8 Integrator — priority:critical\nCI services: ephemeral PostgreSQL 18,\nstand-in directory, script runtime" as C8
+class "#5 Tester — priority:high\nclocking-retry.js exercised by a harness\nfor TC-001 and TC-003" as C5
+class "#7 Tester — priority:high\nstand-in directory over TCP;\nTC-014, TC-015, TC-019 over the wire" as C7
+class "#6 Implementer — priority:high\nCOMP-004 CSV export to the declared\ncontract; TC-020..TC-032" as C6
+
+C4 --> EC31 : the store half of every mechanism
+C8 --> EC31 : the CI services all three rest on
+C5 --> EC31 : the AC-005 retry path
+C7 --> EC31 : the empty-attribute LDAP read
+C6 --> EC31 : the CSV contract
+
+note bottom of EC31
+  All five CRs were approved by the Change Control Manager on 2026-12-20,
+  each with its executor named. None is closed: PRs #1, #2 and #3 are open
+  and reference no issue.
+end note
+@enduml
+```
+
+**What moved outside the baseline, and it is not a change request.** Two facts of observable state, both registered as risks rather than as scope changes: the head of `main` carries the web scaffold only while the three mechanisms sit on unmerged branches (R011's avoid stage did not execute; the first merge is R014); and the audit subject columns reached TBL-004 and not CLS-025 (R013's avoid stage did not land). Neither changes a declared requirement or constraint.
+
+**No stakeholder answer changed the baseline during the iteration.** Twenty-three human interactions were recorded as taken; the measured waiting time for them is 0:00:00 of queue time. The one pending stakeholder act is the LCA confirmation gate, which follows this assessment.
+
+**No finding changed the declared scope.** Every finding open at this close is a correction inside the baseline — five Major findings on the Implementation Model and four Minor/Info records on the Iteration Plan and the Test Evaluation Summary. None names a scope change.
+
+**Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. The OPTIONAL artifacts whose triggers did not fire stay omitted. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands. The declared scope, the eleven use cases and the five acceptance criteria are unchanged: no use case was cut, deferred or added.
+
 ## Rework Required
 **The findings open at this assessment.** Twelve finding records stand open in the findings ledger as this assessment is written; the milestone review that follows re-inspects every one. No Critical is open. Each finding's correction is in its artifact; whether the defect is gone is the recording lens's verdict, and closure is that lens's act in the review — never this record's.
 
