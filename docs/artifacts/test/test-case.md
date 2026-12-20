@@ -226,6 +226,243 @@ end note
 @enduml
 ```
 
+### Coverage Gaps
+
+**What this enumeration is.** The ranked test ideas derived from the declared boundary — every use case scenario (main, alternative, exception), the twelve supplementary mechanisms SS-01..SS-12, the nine NFRs, the twenty-one constraints and the five acceptance criteria — scored by probability of failure times impact on stakeholder value. An idea that a registered TC-NNN already hunts is recorded in the `Ideas` block of the Test Case group that carries the case, with its boundary values and expected results. An idea whose rank is 1 or 2 and that no TC-NNN hunts stands below as a gap for the Test Designer to turn into a TC-NNN. A gap is a finding, not a waiver. No TC-NNN is minted here.
+
+**Ranking scale.** Rank 1 — the failure silently corrupts a record the export, the audit trail or the directory reports as fact, or lets a declared invariant break where no one sees it. Rank 2 — the failure breaks a declared invariant or refuses a path a stakeholder relies on, visibly. Rank 3 — a visible deviation the employee or HR notices on screen. Rank 4 — cosmetic. Rank 3 and rank 4 ideas stand in the `Ideas` blocks and are not listed as gaps.
+
+```plantuml
+@startuml
+title Portal — coverage matrix: the declared boundary against the Test Cases registered in the catalog
+
+skinparam classAttributeIconSize 0
+
+class "UC-001 Clock In and Clock Out — FR-001" as UC1 {
+  registered : TC-001 to TC-011, TC-033
+  verdict : covered
+  rank 1 and 2 ideas with no Test Case : 4
+}
+
+class "UC-007 Search Employee Directory — FR-007" as UC7 {
+  registered : TC-012 to TC-019
+  verdict : covered
+  rank 1 and 2 ideas with no Test Case : 2
+}
+
+class "UC-009 Export Monthly Clocking CSV — FR-009" as UC9 {
+  registered : TC-020 to TC-032
+  verdict : covered
+  rank 1 and 2 ideas with no Test Case : 4
+}
+
+class "UC-002 Read Internal News — FR-002" as UC2 {
+  registered : none
+  verdict : no Test Case
+  rank 1 and 2 ideas with no Test Case : 3
+}
+
+class "UC-003 Publish News Item — FR-003" as UC3 {
+  registered : none — the audit mechanism only, TC-040
+  verdict : no Test Case
+  rank 1 and 2 ideas with no Test Case : 1
+}
+
+class "UC-004 Edit Published News Item — FR-004" as UC4 {
+  registered : none — the audit mechanism only, TC-040
+  verdict : no Test Case
+  rank 1 and 2 ideas with no Test Case : 1
+}
+
+class "UC-005 Unpublish News Item — FR-005" as UC5 {
+  registered : none — the store invariant only, TC-035
+  verdict : no Test Case
+  rank 1 and 2 ideas with no Test Case : 1
+}
+
+class "UC-006 Feature News Item — FR-006" as UC6 {
+  registered : none — the store invariant only, TC-035
+  verdict : no Test Case
+  rank 1 and 2 ideas with no Test Case : 2
+}
+
+class "UC-008 Assign Worker Category — FR-008" as UC8 {
+  registered : none — the audit row only, TC-040
+  verdict : no Test Case
+  rank 1 and 2 ideas with no Test Case : 3
+}
+
+class "UC-010 View All Employees Clockings — FR-010" as UC10 {
+  registered : none
+  verdict : no Test Case
+  rank 1 and 2 ideas with no Test Case : 1
+}
+
+class "UC-011 Correct or Insert Clockings — FR-011" as UC11 {
+  registered : none — TC-036 and TC-040 at mechanism level
+  verdict : no Test Case
+  rank 1 and 2 ideas with no Test Case : 5
+}
+
+class "NFR-001 response time — directory and news pages" as NFR1 {
+  registered : TC-043, TC-044 — the clocking page and the press only
+  verdict : partly covered
+  rank 1 and 2 ideas with no Test Case : 1
+}
+
+class "NFR-004 corporate SSO — no anonymous route" as NFR4 {
+  registered : none — TC-038 uses two authenticated sessions
+  verdict : no Test Case
+  rank 1 and 2 ideas with no Test Case : 1
+}
+
+class "CON-019 design reference conformance" as CON19 {
+  registered : none — TC-041 checks the accessibility thresholds only
+  verdict : no Test Case
+  rank 1 and 2 ideas with no Test Case : 1
+}
+
+class "Coverage Gaps — the ranked rows below" as GAPS {
+  rank 1 gaps : 11
+  rank 2 gaps : 14
+  rank 3 ideas : listed in the Ideas blocks, not counted as gaps
+  owner of the remedy : Test Designer — mints the TC-NNN
+}
+
+class "Mechanism coverage already registered" as MECH {
+  store invariants : TC-033, TC-034, TC-035, TC-037
+  correction append : TC-036
+  authorisation : TC-038, TC-039
+  audit subject columns : TC-040
+  UI baseline : TC-041, TC-042, TC-045, TC-046
+}
+
+UC1 ..> GAPS : 4
+UC7 ..> GAPS : 2
+UC9 ..> GAPS : 4
+UC2 ..> GAPS : 3
+UC3 ..> GAPS : 1
+UC4 ..> GAPS : 1
+UC5 ..> GAPS : 1
+UC6 ..> GAPS : 2
+UC8 ..> GAPS : 3
+UC10 ..> GAPS : 1
+UC11 ..> GAPS : 5
+NFR1 ..> GAPS : 1
+NFR4 ..> GAPS : 1
+CON19 ..> GAPS : 1
+
+MECH ..> GAPS : covers 6 of the 11 use cases at mechanism level
+
+note bottom of GAPS
+  Forty-six Test Cases are registered. Three use cases carry Test Cases:
+  UC-001, UC-007 and UC-009 — the three the Iteration Plan selects for
+  Elaboration E-1. The other eight land with the iterations that build
+  them; until then a high-risk idea for one of them is a gap, not a waiver.
+  A gap is one numbered row below: the failure, the UC-NNN or
+  NFR-NNN it targets, its rank. No TC-NNN is minted here.
+end note
+@enduml
+```
+
+#### Rank 1 gaps
+
+| Row | The idea — the failure it hunts | Dimension | Targets | Why no TC-NNN covers it |
+|---|---|---|---|---|
+| 1 | A day corrected twice: the supersession chain resolves to the intermediate correction row, so the export and the employee's own history report a value HR already replaced | Reliability | UC-011, FR-009, CON-002, SS-12 | TC-036 corrects once; TC-034 rejects two rows naming one predecessor; nothing asserts which row of a two-deep chain is the effective one |
+| 2 | On a DST transition day HoursWorked is computed from the displayed Madrid wall-clock instead of the recorded instants, so a 23-hour or 25-hour day exports one hour wrong | Reliability | UC-009, FR-009, CON-008 | the fixture holds no date in late March or late October; TC-021 to TC-028 read summer dates only |
+| 3 | An unpublished news item stays reachable by a direct identifier or URL — hidden from the list only | Functionality | UC-002, FR-005, CON-004 | TC-045 asserts no archive screen exists; no case reads an unpublished item's route |
+| 4 | Two HR sessions each feature a different item at the same moment: both writes succeed and one featured flag is lost, or two items end up featured | Reliability | UC-006, FR-006, CON-003 | TC-035 fires the store invariant on two direct writes in one connection; no case runs two concurrent sessions |
+| 5 | Unpublishing the featured item leaves the flag on the hidden item, or promotes another item into the banner | Functionality | UC-005, FR-005, CON-003, CON-004 | TC-035 exercises the featured index, not the unpublish path; no case reads the banner state after an unpublish |
+| 6 | A request reaches a portal route with no authenticated session and is served — the SSO boundary bypassed | Functionality | NFR-004, SS-01, every UC | TC-038 and TC-039 both use authenticated sessions; no case sends an anonymous request |
+| 7 | A worker category outside the four closed values is accepted and stored | Functionality | UC-008, CON-005 | TC-016, TC-017 and TC-025 prove the filter and the blank cell; none submits a fifth value |
+| 8 | Clearing a worker's category leaves the link row behind, drops the person from the directory, or writes no audit row | Functionality | UC-008, CON-005, CON-007, NFR-003 | TC-025 reads a worker who never had a link row; no case clears an existing one |
+| 9 | A clocking correction with an empty free-text reason is stored, leaving an audit row that cannot be explained | Reliability | UC-011, CON-002, NFR-003 | TC-040 reads a complete correction row; no case submits a correction without a reason |
+| 10 | The HR clocking overview writes — a read that inserts a row, or an audit row on every page view | Reliability | UC-010, FR-010 | no Test Case is registered for UC-010 |
+| 11 | A correction whose time falls on another calendar date is stored and the pair spans midnight | Reliability | UC-011, CON-001 | TC-007 and TC-008 cover the employee press; no case covers the correction path |
+
+#### Rank 2 gaps
+
+| Row | The idea — the failure it hunts | Dimension | Targets | Why no TC-NNN covers it |
+|---|---|---|---|---|
+| 12 | A press is held in localStorage and the session expires inside the retry window: the held press is refused by SS-01 and silently lost | Reliability | UC-001, AC-005, NFR-004 | TC-001 and TC-003 hold a valid session throughout |
+| 13 | A reload of the clocking page during the 5-minute hold loses the press, or resends it under a new idempotency key | Reliability | UC-001, AC-005, SS-08 | TC-001, TC-002 and TC-003 never reload the page |
+| 14 | On the day after an incomplete day the page offers Clock Out for yesterday's open pair, so the employee cannot clock in | Functionality | UC-001, CON-001 | TC-011 reads the date roll with no press after it |
+| 15 | A search criterion carrying LDAP filter metacharacters (`*`, `(`, `)`, `\`) returns the whole directory or raises an LDAP error | Functionality | UC-007, CON-006 | TC-013 and TC-018 submit plain criteria only |
+| 16 | The directory page load exceeds NFR-001's threshold — TC-043 times the clocking page only | Performance | NFR-001, UC-007, R006 | TC-043 and TC-044 name the clocking page |
+| 17 | A FullName carrying a comma or a quote misaligns the eight columns of the export | Functionality | UC-009, FR-009, SS-07 | the fixture's names carry no comma and no quote |
+| 18 | A correction whose clock-out precedes its clock-in is stored and exported as a negative HoursWorked | Reliability | UC-011, UC-009, FR-009 | TC-031 inserts a valid pair; no case submits an inverted one |
+| 19 | A published news item carrying a category value outside the four is stored | Functionality | UC-003, CON-021 | no Test Case is registered for UC-003; CON-021 carries no Tests edge |
+| 20 | An edit writes no audit row of its own, or an unpublished item is edited back into view | Functionality | UC-004, NFR-003, CON-004 | TC-040 reads one edit row written directly; the edit path is unexercised |
+| 21 | An item is featured by a rule of the portal's own — the newest, or the most recent by date — instead of only by HR's flag | Functionality | UC-006, CON-003 | no Test Case is registered for UC-006 |
+| 22 | The news view shows a cached list while the corporate network is down | Reliability | UC-002, AC-005 | TC-019 covers the directory's no-connection state; the news state has no case |
+| 23 | A category assignment or a clear writes to Active Directory | Functionality | UC-008, CON-006, CON-007 | no Test Case is registered for UC-008 |
+| 24 | A screen is rendered outside the mandatory design reference — a different palette, layout or component geometry | Usability | CON-019, NFR-008 | TC-041 measures four accessibility thresholds, not conformance to the design |
+| 25 | A press refused because the day already holds a complete pair keeps retrying from the held queue | Reliability | UC-001, CON-001, AC-005 | TC-005 asserts the refusal, not the browser's state after it |
+
+#### The correction chain as a test scenario — gap row 1
+
+```plantuml
+@startuml
+title Portal — test scenario for the correction chain: a day corrected twice must resolve the effective clocking for the audit row, the export and the employee's own history alike
+
+participant "Driver — HR correction driver\nHR session on the stand-in OIDC issuer" as DRV
+participant "INT-002 HRClocking\nCOMP-003" as HRC
+database "TBL-001 clocking_record\nPostgreSQL 18" as DB
+participant "INT-008 AuditTrail\nCOMP-009" as AUD
+database "TBL-004 audit_record" as AUDB
+participant "INT-003 ClockingExport\nCOMP-004" as EXP
+participant "INT-001 Clocking\nCOMP-002" as CLK
+
+== A correction of a recorded clock-out, the clock-in left intact ==
+DRV -> HRC : CorrectAsync(a.gomez, 2026-06-22, ClockOut = 17:03,\nreason = employee forgot to clock out, supersedes = the effective row)
+HRC -> DB : insert a NEW row, is_correction = true,\nsupersedes_clocking_id = the effective row
+DB --> HRC : clocking_id of the new row
+HRC -> AUD : AppendAsync(ClockingCorrected, actor, occurred_at,\nthe clocking day, previous value, reason)
+AUD -> AUDB : one row, in the same transaction as the insert
+AUDB --> HRC : appended
+HRC --> DRV : saved
+
+note over DB
+  CON-002: the original row is never updated and never deleted.
+  ux_clocking_supersedes rejects a second correction naming the same
+  predecessor (TC-034); ux_clocking_root keeps one effective row per
+  kind per day (TC-033).
+end note
+note over DRV
+  Not covered — a correction of an ALREADY RECORDED clock-out.
+  TC-026 covers an inserted clock-out only (the day had no ClockOut row).
+end note
+
+== The second correction of the same day — the chain two deep ==
+DRV -> HRC : a second correction of the same day
+HRC -> DB : insert a new row superseding the FIRST correction row
+DB --> HRC : clocking_id
+
+note over DB
+  Not covered — TC-036 covers one correction. Nothing asserts the
+  chain resolving to the latest effective row, nor the export and the
+  history reading that row rather than an intermediate one.
+end note
+
+== The export reads the effective row ==
+DRV -> EXP : ExportMonthAsync(2026, 6) as an HR session
+EXP -> DB : read the effective clocking rows of the Europe/Madrid month window
+DB --> EXP : the latest row of each supersession chain
+EXP --> DRV : a.gomez, Ana Gomez, Full-time, 2026-06-22, 08:02, 17:03,\nHoursWorked recomputed from the recorded seconds, Corrected = Y
+
+== The employee's own current-month history ==
+DRV -> CLK : CurrentMonthHistoryAsync(a.gomez, 2026, 6) as the employee session
+CLK -> DB : read the effective rows of the month
+CLK --> DRV : the corrected times — never the superseded original
+note over CLK
+  TC-009 asserts that a corrected day shows the corrected times.
+  The chain two deep and the recomputed HoursWorked are the part
+  it does not reach.
+end note
+@enduml
+```
+
 ## Test Case Catalog
 Every case below states the failure it is built to find, its precondition, its input data, the expected outcome read at a named interface point, and the criterion that decides pass or fail.
 
