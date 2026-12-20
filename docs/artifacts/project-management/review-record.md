@@ -558,27 +558,23 @@ PR #10 was opened by this lens (the Implementer hands off a labelled branch; the
 
 ## Resolutions and Actions
 ### Reviewer lens
-<!-- review: Elaboration I1 -->
+<!-- review: Elaboration I2 -->
 
-Closures this lens materialized at this milestone, tool calls first (4 × `resolve_artifact_finding` in the reconciliation state), narrative second:
+<!-- review: Elaboration I2, LCA milestone review — Resolutions and Actions -->
 
-| Finding | Disposition | Basis |
-|---|---|---|
-| Iteration Plan#F1 (Minor, contained-defect, this lens's second record of the one defect) | **Resolved** | The defect is fixed: the plan removed every restated build observation — work items 14–15 and the critical-chain legend now cite the Risk List's R011 row; neither "50524225789" nor "ab5379b" occurs anywhere in the current Iteration Plan content. One fact, one place. |
-| Software Architecture Document#F5 (Info observation — the asserted COMP-001 → NFR-006 Derives edge) | **Resolved** | The observation's recommendation was executed at the Architecture Baseline exactly as it ordered: the Traceability table's COMP-001 Derives row now reads "NFR-001, NFR-006, NFR-008, NFR-009, CON-012, CON-019, R006", the Quality table carries the browser-compatibility row, and the trace tree returns NFR-006 → COMP-001 [Derives]. |
-| Test Evaluation Summary#F3 (Minor, contained-defect) | **Resolved** | Test Scope now scopes "the twelve cross-cutting mechanisms SS-01..SS-12 of the Supplementary Specification" (M1, Scope, and Conclusions all carry it) — the boundary matches the twelve the specification declares. |
-| Test Evaluation Summary#F4 (Minor, contained-defect) | **Resolved** | The head-of-main row no longer restates a run id — it cites "the Risk List's R011 row, the observation's owner — not restated here"; the declared build-of-record row remains current. |
+**Closed this milestone (tool call first, narrative second):** five prior findings of this lens, each verified as fixed in the corrected artifact by reading it this turn before the `resolve_artifact_finding` call.
 
-Actions this review orders, by owner and deadline:
-
-| Finding | Owner | Deadline | What closes it |
+| Key | Artifact | Severity | Resolved because |
 |---|---|---|---|
-| Use-Case Model#F4 (Major, trace-gap) | System Analyst | next System Analyst turn — before the LCA gate is asked | Formal Trace Registration of the two COMP-003 Realizes edges against the SAD's current row, so the tree reads them clean |
-| Iteration Plan#F2 (Major, consumed-defect) | Project Manager | at the E-2 plan, when it becomes the current plan | Remove the quoted per-iteration figures; the E-2 forecast base is the closed-phase actual (Inception: 21,539,828 tokens) or the Elaboration phase actual recorded at phase close; cite the Iteration Assessment and R007 by id instead |
-| Design Model#F1 (Minor, contained-defect) | Database Designer | next Database Designer turn | Delete the stale "section does not exist yet" sentence and the relocation instruction from the Feed-back block; keep the subject-column content and the section map's correct statement |
-| The five Code Reviewer Majors (Implementation Model#F1..#F5) | Implementer | first Implementation work of E-2 | Not this lens's findings; recorded in the Code Reviewer lens's ledger and re-reviewed there |
+| Use-Case Model#F4 | Use-Case Model | Major | The two COMP-003 → UC-010/UC-011 edges no longer stand suspect in the tree; this milestone's awaiting-review record names exactly the 15 audit-class edges and neither COMP-003 edge. |
+| Iteration Plan#F2 | Iteration Plan | Major | The plan quotes no per-iteration figure of the open iteration; the only forecast base is the closed Inception phase actual; the Iteration Assessment and R007 are cited by id. |
+| Test Evaluation Summary#F5 | Test Evaluation Summary | Minor | The Test Summary row states the Test Case artifact exists (46 designed cases Blocked at the I-1 close) and names the Test Case artifact as the verdict owner; Conclusions aligns. |
+| Test Evaluation Summary#F6 | Test Evaluation Summary | Major | The "Defects and Incidents" lead states a live tracker read returning eight issues at that write and carries the issue table with severity, priority and executor per row; verified against the live read this turn. |
+| Design Model#F1 | Design Model | Minor | The "Feed-back to the Designer" block no longer carries the stale "section does not exist" claim nor the relocation instruction; it states the persistence content's home as the section map does. |
 
-Findings from other lenses on the same artifacts are that lens's to close — none touched here. No finding of this lens was closed as Rejected or Deferred at this milestone.
+**Open finding carried to its owner:** Use-Case Model#F5 (Major, trace-gap) — the 15 suspect audit-class Realizes edges await the System Analyst's registration; recorded in the Findings entry with its remediation. No disposition of this lens approves an artifact with an open Major: the Use-Case Model stands **Approved with Changes** on this lens's verdict until the registration lands.
+
+**No new action item beyond the finding:** the one open Major names its owner and the precise act (Formal Trace Registration) that closes it.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I1 -->
