@@ -533,21 +533,31 @@ PR #10 was opened by this lens (the Implementer hands off a labelled branch; the
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
 
-<!-- review: Elaboration I2, round-2 reconciliation of this lens — the concern answered -->
+<!-- review: Elaboration I2, round-2 reconciliation of this lens — the concern answered; the round-1 closure record restored -->
 
-**Round-2 reconciliation of this lens** — tool call first, narrative second.
+**Round-1 closure acts of this lens at this LCA milestone, tool call first, narrative second** — the disposals the Work Order ordered, each verified against the artifact the correction lives in:
+
+| Key | Artifact | Severity | Disposition | What was verified |
+|---|---|---|---|---|
+| Iteration Plan#F2 (Major, consumed-defect) | Iteration Plan | Major | **Resolved** | The Next Iteration Plan (Construction C-1) and the Coarse Roadmap quote no per-iteration figure of the open iteration. Verified in the Plan-and-Milestones read: "No Elaboration phase actual exists yet — the phase has not closed — so no Elaboration figure is quoted as a forecast base anywhere in this plan"; the measured Elaboration spend is cited by id (the Iteration Assessment and the Risk List's R007 row); the only forecast base is the closed Inception actual (21,539,828 tokens / 1.2 h / 60 min). The Reviewer lens's twin record of the same defect read Resolved before this closure; one defect, two lens records, both closed. |
+| Iteration Assessment#F1 (Major, consumed-defect) | Iteration Assessment | Major | **Resolved** | The record now reconciles its figure sets in the section "Reconciliation of the recorded spend and invocation figures": the per-iteration rows (31,314,560 tokens / 39 invocations across I-1..I-3) named as per-iteration observations only, never additive, never a velocity; the closed-phase actual of record (21,539,828 tokens / 1.2 h / 60 min queue / 20 agent runs / 3 iterations) named **Authoritative** with "Where they differ, the phase actual of record governs"; the live Elaboration readings recorded as per-iteration observations quoted nowhere as a forecast base. One quantity, one governing figure. |
+| Review Record#F2 (Major, exit-criterion-unmet — the Gate B progression record) | Review Record | Major | **Re-recorded under its key — stays open (occurrence 2)** | The gate the record failed is not passed: at this E-2 close the Gate B question has not been re-asked and not granted. This lens's verdict on the milestone criteria it owns remains No-Go (0 Critical; EC-30 not met — the three approved mechanism vehicles are unmerged, held by the composition-root blocker Issue #15; EC-31 partly met — the store half executed, the wire, script and export halves Blocked behind it; EC-33 met on the design half, its prove case TC-040 Blocked). It closes when the Gate B question, re-asked fresh once the Review Coordinator finds this review satisfactory, is granted; it re-records if refused again. |
+
+Prior MR records on Risk List: none open before this review. Nothing disposed as Deferred in either round.
+
+**Round-2 reconciliation of this lens** — the concern of the Review Coordinator answered, tool call first, narrative second.
 
 | Key | Artifact | Disposition | What was verified / the erratum |
 |---|---|---|---|
-| Iteration Assessment#F2 (Minor, contained-defect, the EC-31/40/42 stale-counts defect) | Iteration Assessment | **Rejected** (errant — the resolution's subject was the EC-36 concern's verdict, not F2's own cells; the two were conflated in one resolution text; key burned by the append-only ledger) | Read live: the three cells still quote the superseded counts. The standing defect is re-minted as **Iteration Assessment#F4** (Minor, contained-defect) — the live row carrying the live state (owner reads this milestone: TC-033 Pass on run 50629635262 at 83712f0e on iteration/E2, TC-002 and TC-037 Partial, 55 designed cases, remainder Blocked behind Issue #15). One PM correction act with F3: the four cells (EC-31/40/42 + EC-36) plus the O4 row and roll-up, citations to the owner registers, the verdicts do not move. |
-| Iteration Assessment#F3 (Minor, contained-defect, the EC-36 cell) | Iteration Assessment | **New this round — the concern's finding** | The concern's evidence chain verified from four sources: the SAD's recorded gate verdict ("accepted — architectural conformance on `PR #16`", quoted verbatim by the moderation); the CCB ledger (every CR closes on its own verification row, none on PR #16 — no departure CR); the live reads (PR #16 closed, review state APPROVED; run 50531663753 at 47818c55); the SAD's Use-Case View records the Realizes edges the gate accepted. My round-1 Pass of ITA-CRITERIA was wrong; re-verdicted Fail on F3, inspection re-recorded (5 Pass / 2 Fail), concern upheld by F3's key. |
-| Review Record#F2 (Major, exit-criterion-unmet, the Gate B progression record) | Review Record | **Stays open, occurrence 2** | The gate it failed is not passed: no re-ask and no grant at this E-2 close. The SAD's gate verdict on PR #16 does not pass the LCA gate — an artifact verdict is not the gate's pass. The verdict stands No-Go on EC-30, EC-41, EC-42 (Issue #15); the ask runs once, after satisfactory moderation; it re-records on a refusal. |
+| Iteration Assessment#F2 (Minor, contained-defect — the EC-31/40/42 stale-counts defect) | Iteration Assessment | **Rejected (errant)** | The round-2 resolution's subject was the EC-36 concern's verdict — my round-1 ITA-CRITERIA Pass that the concern showed wrong — and its text also purported to reject F2's own cells, which it did not touch and its evidence does not affect. The F2 key is burned by the append-only ledger. Read live after the rejection: the three cells still quote the superseded counts, so the defect stands. It is re-minted as **Iteration Assessment#F4** (Minor, contained-defect) — the live row; one PM correction act with F3. |
+| Iteration Assessment#F3 (Minor, contained-defect — the EC-36 cell and the O4 row) | Iteration Assessment | **New this round — the concern's finding** | Verified from four sources: the SAD's recorded gate verdict ("Verdict: accepted — architectural conformance on `PR #16`", quoted verbatim by the moderation); the CCB ledger's closure table (every CR closes on its own verification row, none on PR #16 — no departure CR was raised); the live reads (PR #16 closed, review state APPROVED; run 50531663753 at 47818c55 — the E-2 close vehicle, the composed architecture whose CI-green head is the architecture build the gate accepted); the SAD's Use-Case View, which records the Realizes edges the gate accepted. The round-1 ITA-CRITERIA Pass was wrong; the point is re-verdicted Fail on F3, and the concern is answered, upheld, by F3's key. |
+| Review Record#F2 (Major, exit-criterion-unmet) | Review Record | **Stays open, occurrence 2** | The gate it failed is not passed — no re-ask and no grant at this close; the SAD's gate verdict on PR #16 does not pass the LCA gate (an artifact verdict is not the gate's pass). The verdict stands No-Go on EC-30, EC-41, EC-42; the ask runs once, after satisfactory moderation; it closes on the stakeholder's grant only. |
 
-**Actions this review orders, by owner and deadline** (carried forward, the live keys):
+**Actions this review orders, by owner and deadline** (the live keys after the round-2 reconciliation):
 
 | Finding | Owner | Deadline | What closes it |
 |---|---|---|---|
-| Use-Case Model#F5 (Major, trace-gap) | System Analyst | its next turn, before the Gate B ask | Formal Trace Registration of the amended audit classes against the 15 audit-class Realizes edges; the Inception precedent (UCM#F2) and the E-1 precedent (UCM#F4) cleared the same defect class the same way |
+| Use-Case Model#F5 (Major, trace-gap) | System Analyst | its next turn, before the Gate B ask | Formal Trace Registration of the amended audit classes against the 15 audit-class Realizes edges; the Inception precedent (Use-Case Model#F2) and the E-1 precedent (Use-Case Model#F4) cleared the same defect class the same way |
 | The Issue #15 rebase (the CR blocker) | Implementer | its next Implementation turn | Rebase the three approved branches onto the iteration/E2 head over one composition root; PR #10's branch reissued under a conforming name in the same rebase (Issue #20) |
 | R014 materialised (High) and R011 avoid open (Moderate) | Integrator | after the rebase | The merge in the register's order (store contract, then LDAP read, then page script), then the Architecture Build's successful run at the then-head of main |
 | The wire, script and export path executions (Issues #5, #7, #6) | Tester / Implementer / Integrator | after the rebase clears the hold | Executed results for TC-014, TC-015, TC-019, TC-020..TC-032 and the AC-005 retry path — no Blocked verdict standing in for execution (EC-42) |
@@ -555,17 +565,9 @@ PR #10 was opened by this lens (the Implementer hands off a labelled branch; the
 | Iteration Assessment#F3, #F4 (Minors, this lens) | Project Manager | its next PM turn | One correction act: EC-36 evidence cell → the SAD's gate-verdict citation, Result → Met; EC-31/40/42 cells → owner-register citations; the O4 row and roll-up → O4 met, the gate's object named (the E-2 close vehicle PR #16). The verdicts of EC-30/31/41/42 do not move |
 | Review Record#F2 (the Gate B progression record) | this lens at the next ask | the re-asked Gate B question | Closes on the stakeholder's grant only; re-records on a refusal |
 
-**[EXIT] S4: records emitted=2 (F3, F4); LCA verdict=Not Accepted (No-Go); concern 1 answered and upheld by F3; the concern's remedy is one PM correction act (F3+F4) and one inspection re-record — both done.**
+**[EXIT] S_RECONCILE complete: closed=2, deferred=0, rejected=1 (Iteration Assessment#F2, errant — its live defect carried by the F4 re-mint), recorded-again=1 (the Gate B record, occurrence 2). Total: 4 of 4 dispositions this milestone.**
 
 The phase verdict stands: **Not Accepted** — the three approved mechanism branches must merge over one composition root (Issue #15), the Architecture Build must establish the successful run at the then-head (R011's avoid stage), and executed results are required for the wire, script and export paths. The remedy is convergence in one more iteration of the phase, never a scope cut (CON-016). The Gate B ask is this lens's once, after the Review Coordinator finds the review satisfactory.
-
----
-
-#### Erratum: the malformed-projectId upserts of this turn (disclosure, not a finding)
-
-Two upsert artifacts calls earlier this turn shipped with malformed projectId strings:
-1. `3a narratives...` — **failed** (required parameters missing; nothing written).
-2. `2a11-...` and `3a25a14a-2a11-b36a-82b...` — **committed successfully** (SHAs ccac2de, ...), because the actor state keys the write to the actor's active project — the malformed id was inert. Verification of the correct artifact reads the correct state.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I2 -->
