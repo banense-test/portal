@@ -158,7 +158,8 @@ package "COMP-008 Identity and Authorisation" as AUTH {
 
 package "COMP-009 Audit Trail" as AUDIT {
   class "ACL-013 AuditRecorder" as ACL013 <<control>> {
-    append()
+    append(event, actor, occurredAt)
+    appendSubjectOfEvent()
   }
   class "ACL-014 AuditRecord" as ACL014 <<entity>> {
     event
@@ -166,6 +167,9 @@ package "COMP-009 Audit Trail" as AUDIT {
     occurredAt
     previousValue
     reason
+    subjectNewsItemId
+    subjectAdUserId
+    subjectCalendarDate
   }
 }
 
@@ -199,9 +203,9 @@ B_NEWS --> ACL011 : list published
 B_NADM --> ACL011 : unpublish; feature
 B_NFORM --> ACL011 : publish; edit
 ACL011 --> ACL012 : reads, writes
-ACL011 --> ACL013 : append audit
-ACL006 --> ACL013 : append audit
-ACL008 --> ACL013 : append audit
+ACL011 --> ACL013 : append audit with the news item as subject
+ACL006 --> ACL013 : append audit with the worker as subject
+ACL008 --> ACL013 : append audit with the worker and the day as subject
 ACL013 --> ACL014 : appends
 
 ACL001 ..> ACL015 : caller identity
@@ -224,6 +228,13 @@ note bottom of ACL016
   The only analysis class that reaches Active Directory; read only,
   placeholders in configuration (CON-006, CON-017).
 end note
+note bottom of ACL014
+  NFR-003: the row names its subject. Exactly the subject attributes of
+  its event are present — the news item for the three news events, the
+  worker for CategoryChanged, the worker and the calendar date for
+  ClockingCorrected. previousValue and reason are carried for
+  ClockingCorrected only.
+end note
 @enduml
 ```
 
@@ -236,15 +247,15 @@ end note
 | ACL-003 DirectorySearchCoordinator | control | Match AD entries on the submitted criteria, join the category link by AD user id, apply the category filter | `search()`, `joinCategoryByAdUserId()` | COMP-006 |
 | ACL-004 DirectoryEntry | entity | The read-through projection of one colleague: six AD-owned fields plus the category; never stored | `name`, `jobTitle`, `department`, `office`, `email`, `extension`, `category` | COMP-006 |
 | ACL-005 WorkerCategoryLink | entity | The portal's only person record — the two-column link AD user id to category | `adUserId`, `category` | COMP-007 |
-| ACL-006 WorkerCategoryCoordinator | control | Assign or clear a worker's category from the closed list and record the change | `assign()`, `clear()` | COMP-007 |
+| ACL-006 WorkerCategoryCoordinator | control | Assign or clear a worker's category from the closed list and record the change against that worker | `assign()`, `clear()` | COMP-007 |
 | ACL-007 ClockingOverviewCoordinator | control | Read every employee's clockings for one calendar month, grouped by employee and date; changes nothing | `monthOverview()` | COMP-003 |
-| ACL-008 ClockingCorrectionCoordinator | control | Correct or insert a clocking as a new row superseding the effective one, with the mandatory reason, in the same transaction as its audit row | `correct()`, `insert()`, `validateDay()` | COMP-003 |
+| ACL-008 ClockingCorrectionCoordinator | control | Correct or insert a clocking as a new row superseding the effective one, with the mandatory reason, in the same transaction as its audit row, which names the worker and the day | `correct()`, `insert()`, `validateDay()` | COMP-003 |
 | ACL-009 ClockingReportExporter | control | Produce the CSV of one calendar month: one row per employee per day with a clocking, eight columns in the declared order, empty for a missing clock-out | `exportMonth()`, `resolveNames()`, `groupByEmployeeDay()` | COMP-004 |
 | ACL-010 ExportRow | entity | The CSV row contract itself — the eight declared columns in order | `employeeId`, `fullName`, `workerCategory`, `date`, `clockIn`, `clockOut`, `hoursWorked`, `corrected` | COMP-004 |
-| ACL-011 NewsCoordinator | control | List published items newest first, return the featured item, publish, edit, unpublish, set the featured flag under the at-most-one invariant | `listPublished()`, `featured()`, `publish()`, `edit()`, `unpublish()`, `setFeatured()` | COMP-005 |
+| ACL-011 NewsCoordinator | control | List published items newest first, return the featured item, publish, edit, unpublish, set the featured flag under the at-most-one invariant, recording each of the three recorded events against the item it happened to | `listPublished()`, `featured()`, `publish()`, `edit()`, `unpublish()`, `setFeatured()` | COMP-005 |
 | ACL-012 NewsItem | entity | One news item with its category from the closed list, its published flag and its featured flag | `title`, `body`, `newsCategory`, `publishedAt`, `isPublished`, `isFeatured` | COMP-005 |
-| ACL-013 AuditRecorder | control | Append an audit record for the events SS-03 names, in the transaction of the change it records | `append()` | COMP-009 |
-| ACL-014 AuditRecord | entity | One append-only audit row: the event, who, when, and — for a clocking correction only — the previous value and the reason | `event`, `actor`, `occurredAt`, `previousValue`, `reason` | COMP-009 |
+| ACL-013 AuditRecorder | control | Append an audit record for the events SS-03 names, in the transaction of the change it records, carrying the subject the event names | `append()`, `appendSubjectOfEvent()` | COMP-009 |
+| ACL-014 AuditRecord | entity | One append-only audit row: the event, who, when, the subject the event happened to, and — for a clocking correction only — the previous value and the reason | `event`, `actor`, `occurredAt`, `previousValue`, `reason`, `subjectNewsItemId`, `subjectAdUserId`, `subjectCalendarDate` | COMP-009 |
 | ACL-015 SessionAuthorizer | control | Resolve the caller's identity and AD-group level from the authenticated session and refuse a non-HR caller on an HR operation | `resolveCaller()`, `isHrAdministrator()`, `requireHr()` | COMP-008 |
 | ACL-016 AdDirectoryGateway | boundary | Read the six AD-owned fields and AD group membership over LDAP; read only; placeholders from configuration | `readEmployeeFields()`, `readGroupMembership()` | COMP-010 |
 
@@ -314,6 +325,13 @@ note bottom of A10
   FR-009 / SS-07: the eight columns of the CSV contract are
   ACL-010's attributes and nothing else.
 end note
+note bottom of A14
+  NFR-003: the subject attributes are the audit row's attribution —
+  subjectNewsItemId for the three news events, subjectAdUserId for
+  CategoryChanged and ClockingCorrected, subjectCalendarDate for
+  ClockingCorrected only. The subject columns of TBL-004 are the
+  store-side carrying of exactly these attributes.
+end note
 @enduml
 ```
 
@@ -330,7 +348,7 @@ end note
 | CON-005, CON-021 — closed value lists | ACL-005, ACL-006, ACL-011, ACL-012 | `category` and `newsCategory` take only the four declared values; `clear()` removes the link; no default is invented |
 | CON-006, CON-007 — AD is the only home | ACL-004, ACL-005, ACL-016 | ACL-004 is never persisted; ACL-005 has exactly two attributes; ACL-016 never writes |
 | R001 — empty AD attributes | ACL-003, ACL-004, ACL-009 | An absent attribute stays absent — never a zero, never a default |
-| CON-002, NFR-003 — correction and audit | ACL-008, ACL-013, ACL-014 | The correction is a new row superseding the effective one; the audit row commits in the same transaction; only the clocking audit carries `previousValue` and `reason` |
+| CON-002, NFR-003 — correction, attribution and audit | ACL-008, ACL-013, ACL-014 | The correction is a new row superseding the effective one; the audit row commits in the same transaction and names its subject — the news item for the three news events, the worker for `CategoryChanged`, the worker and the calendar date for `ClockingCorrected`; only the clocking audit carries `previousValue` and `reason` |
 | NFR-005 — two AD-group levels | ACL-015 | Two levels only, resolved from the session; the worker category never participates |
 | NFR-002, NFR-007 | ACL-001 … ACL-016 | No scheduler, no background worker, no client cache: every class is request-scoped and serves one request only |
 
