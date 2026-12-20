@@ -3354,21 +3354,6 @@ The conventions every screen follows. The visual layer is fixed by `docs/inputs/
 | Language and actor names | English only; the two actors are addressed on screen as Employee and HR Administrator | NFR-009 |
 | Absence of screens | No archive, no delete, no audit view, no permission screen, no category administration, no employee edit form, no self-service clocking correction. These screens do not exist; none is stubbed | CON-004, CON-005, CON-006, CON-002, NFR-003, CON-021 |
 
-### Transitions the Elaboration E-2 design-level realizations fix
-
-Each was verified against the realization that implements it.
-
-| Transition | Design-level realization | What the map must carry |
-|---|---|---|
-| NewsAdmin → NewsForm on an edit, and NewsForm → NewsAdmin on a save | SEQ-005 design-level (UC-004) | the save calls INT-004 `EditAsync(id, NewsDraft)`; the item keeps its identity and one `NewsEdited` audit row is appended in the same transaction; the edit guard is the item being published — an unpublished item is never edited (CON-004) |
-| NewsAdmin → NewsAdmin on feature or unfeature | SEQ-005 design-level (UC-006) | INT-004 `SetFeaturedAsync(id, featured)`; the map carries no audit append on this self-transition — featuring is not one of the five audited events of SS-03 |
-| Dir → Dir on a category write | SEQ-007 design-level (UC-008) | INT-006 `AssignAsync` / `ClearAsync`; a refusal outside the four declared values returns to the same state with the entry unchanged (CON-005) |
-| Report → Corr → Report | SEQ-004 design-level (UC-011) | INT-002 `CorrectAsync` / `InsertAsync`; one `ClockingCorrected` audit row with the worker and the calendar date as its subject, in the same transaction; the original row is never updated or deleted — the correction appends a superseding row (CON-002) |
-| Report → Report on a month change | SEQ-008 design-level (UC-010) | INT-002 `MonthOverviewAsync`; the view changes nothing — no write operation is reachable from this state (FR-010); a month parameter that is absent or not a calendar month is refused inline before this call is made — nothing is read (UC-010 A6, UC-009 A8) |
-| Report → Report and Home → Home on Export CSV | SEQ-003 design-level (UC-009) | INT-003 `ExportMonthAsync`; two inline refusals on either screen — a directory that cannot resolve `FullName` produces no partial file (A7), and a month that is not a calendar month reads nothing and produces no file (A8); neither enters a screen and neither surfaces as an unhandled error |
-| News → OffNews, Dir → OffDir | SEQ-006 and SEQ-002 design-level | the no-connection state caches nothing and returns only to the screen that raised it (AC-005) |
-| Home → Home on a press; Home → Held | SEQ-001 design-level (UC-001) | INT-001 `RecordPressAsync(account, kind, pressedAtUtc, idempotencyKey)`; a repeated key returns `WasDuplicate = true` and writes nothing — one arrival at Home either way, so the map draws no second return path |
-
 ## Capsules, Protocols and Signals
 
 Not applicable. The Development Case records `real-time-system = false`, so the Capsule Designer takes no turn and no capsule, protocol or signal is designed for the Portal. Nothing in the design is concurrent or time-triggered: the clocking retry of AC-005 lives in the browser (SS-08, CLS-011) and nothing runs on the server between requests (SAD Process View).
