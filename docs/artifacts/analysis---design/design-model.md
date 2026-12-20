@@ -3185,7 +3185,8 @@ NewsAdmin --> Home : sidebar Home
 NewsAdmin --> News : sidebar News
 NewsAdmin --> Dir : sidebar Directory
 NewsAdmin --> Report : sidebar Clocking report — guard: HR AD group
-NewsAdmin --> NewsForm : Publish new item or Edit — guard: HR AD group
+NewsAdmin --> NewsForm : Publish new item — guard: HR AD group
+NewsAdmin --> NewsForm : Edit — guard: HR AD group; the item is published (CON-004)
 NewsAdmin --> NewsAdmin : Unpublish — INT-004 UnpublishAsync, hidden and never deleted (CON-004)
 NewsAdmin --> NewsAdmin : Feature or Unfeature — INT-004 SetFeaturedAsync (CON-003)
 
@@ -3204,7 +3205,7 @@ Report --> Corr : Correct or insert clocking — guard: HR AD group
 
 Corr --> Report : saved — INT-002 CorrectAsync / InsertAsync answered, audit appended (SS-07)
 Corr --> Report : Cancel — nothing written
-Corr --> Corr : refused — second pair that day, a time across midnight, or an empty reason (CON-001, CON-002)
+Corr --> Corr : refused — second pair that day, a time across midnight, an empty reason, or a correction with no original to supersede (CON-001, CON-002)
 
 Home --> Expired : session lost (SS-01)
 News --> Expired : session lost (SS-01)
@@ -3223,13 +3224,23 @@ note right of Held
   The recorded time is the press time, never the retry
   time (AC-005). No sidebar navigation while held.
 end note
+note bottom of News
+  The seven sidebar entries of the CON-019 shell resolve to five
+  destination states: Home and Clock In/Out open the clocking view;
+  News opens this view; Directory and Worker categories open the
+  directory view; Publish news and Clocking report are the HR
+  Administrator entries. One sidebar transition per destination
+  state is drawn — the entry-to-state table below carries the rest.
+end note
 note bottom of Report
   The export refusal is an inline state: the page stays
   rendered and shows the no-connection message — no
   separate screen is entered, no partial file is produced
   (UC-009 A7). The Export CSV control is reachable from
   two screens — this page and the clocking view's history
-  card — both call INT-003 ExportMonthAsync (CLS-002, CLS-007).
+  card — both call INT-003 ExportMonthAsync (CLS-002, CLS-007);
+  SEQ-003 draws the CLS-007 lifeline and the CLS-002 entry is
+  the same collaboration.
 end note
 note bottom of SignIn
   The clocking view is the first screen after sign-in —
