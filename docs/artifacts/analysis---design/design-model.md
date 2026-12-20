@@ -4,19 +4,17 @@
 - Milestone Target: Lifecycle Architecture (LCA)
 
 ## Design Overview
-
-The design resolves the sixteen analysis classes ACL-001..ACL-016 into sixteen design classes CLS-012..CLS-027 carried by the eleven components COMP-002..COMP-012 of the Software Architecture Document, behind eleven interfaces INT-001..INT-011. The eleven boundary classes CLS-001..CLS-011 the UI Designer authored stay unchanged; every one of them reaches the application layer through an interface and none of them reaches COMP-009, COMP-010 or COMP-011 directly.
+The design resolves the sixteen analysis classes ACL-001..ACL-016 into sixteen design classes CLS-012..CLS-027 carried by the ten components COMP-002..COMP-011 of the Software Architecture Document, behind eleven interfaces INT-001..INT-011. Fifteen design classes resolve an analysis class one-to-one; ACL-007 and ACL-008 are carried together by CLS-014 HrClockingService, and CLS-027 PortalStore is the persistence class with no analysis-class counterpart. COMP-012 Portal Host and Publication Boundary offers INT-011 and carries no design class. The eleven boundary classes CLS-001..CLS-011 the UI Designer authored stay unchanged; every one of them reaches the application layer through an interface and none of them reaches COMP-009, COMP-010 or COMP-011 directly.
 
 | Section | What it fixes |
 |---|---|
 | Domain Model | The analysis classes ACL-001..ACL-016 and the component each resolves into |
-| Use-Case Realizations | SEQ-001..SEQ-008 — one sequence diagram per architecturally significant collaboration, covering all eleven use cases |
+| Use-Case Realizations | SEQ-001..SEQ-008 — one sequence diagram per architecturally significant collaboration, covering all eleven use cases, and the resolution of every analysis lifeline to its design class and interface operation |
 | Design Packages and Classes | The design classes per package with full signatures, the package organisation and the two state machines |
 | Interface Contracts | INT-001..INT-011 — operation signatures with preconditions and postconditions |
-| Persistent Data Classes | The Database Designer's section — the record families this design depends on are stated per entity below |
+| Persistent Data Classes | The four persisted design entity classes, their record family and the store invariant each one depends on |
 | Boundary Classes and Navigation Map | The boundary classes CLS-001..CLS-011 and the UI patterns (UI Designer's section) |
 | Capsules, Protocols and Signals | Not applicable — no capsule design exists; the Development Case records `real-time-system = false` |
-
 ## Domain Model
 The analysis model resolves the eleven use cases of the Use-Case Model into sixteen analysis classes — boundary participants already realized as CLS-001..CLS-011, eight control classes and six entity classes. Every analysis class is carried by a component of the Software Architecture Document; no analysis class sits outside the component baseline. Analysis class ids run ACL-001..ACL-016.
 
