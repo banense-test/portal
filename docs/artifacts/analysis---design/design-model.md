@@ -323,6 +323,573 @@ end note
 | NFR-005 — two AD-group levels | ACL-015 | Two levels only, resolved from the session; the worker category never participates |
 | NFR-002, NFR-007 | ACL-001 … ACL-016 | No scheduler, no background worker, no client cache: every class is request-scoped and serves one request only |
 
+## Use-Case Realizations
+
+Eight realizations, SEQ-001..SEQ-008, covering all eleven use cases. Each is a collaboration of the boundary classes CLS-001..CLS-011 and the analysis classes ACL-001..ACL-016. A participant's message signature fixes the operation the class diagram declares.
+
+| SEQ | UC | Scope of the realization |
+|---|---|---|
+| SEQ-001 | UC-001 Clock In and Clock Out | Main flow, alternative A4 (double submit), the AC-005 network outage path, own current-month history |
+| SEQ-002 | UC-007 Search Employee Directory | Main flow, empty AD attribute (R001), the category filter, the LDAP-unreachable path |
+| SEQ-003 | UC-009 Export Monthly Clocking CSV | The Madrid month window, the eight-column contract, the empty-vs-zero rule, the directory-unreachable path |
+| SEQ-004 | UC-011 Correct or Insert Clockings | The superseding row, the same-transaction audit row, the validation refusals and the rollback |
+| SEQ-005 | UC-003, UC-004, UC-005, UC-006 | The four news write paths and the featured-at-most-one invariant |
+| SEQ-006 | UC-002 Read Internal News | The published list, the featured banner or none, the category filter, the no-connection path |
+| SEQ-007 | UC-008 Assign Worker Category | The closed list validation, the two-column link write, the same-transaction audit row |
+| SEQ-008 | UC-010 View All Employees' Clockings | The read-only oversight surface; no write path starts here |
+
+### SEQ-001 — UC-001 Clock In and Clock Out
+
+```plantuml
+@startuml
+title SEQ-001 UC-001 Clock In and Clock Out — realization: the press, the idempotency key and the AC-005 retry
+
+actor "Employee\nSTK-004" as EMP
+boundary "CLS-002\nClockingView" as VIEW
+boundary "CLS-011\nClockingPressScript" as SCRIPT
+control "ACL-015\nSessionAuthorizer" as AUTH
+control "ACL-001\nClockingCoordinator" as COORD
+entity "ACL-002\nClockingRecord" as REC
+
+EMP -> VIEW : open the clocking page
+activate VIEW
+VIEW -> AUTH : resolveCaller()
+activate AUTH
+AUTH --> VIEW : Caller(account, level)
+deactivate AUTH
+VIEW -> COORD : todayStatus(caller.account)
+activate COORD
+COORD -> REC : findEffective(account, calendarDate = Madrid today)
+activate REC
+REC --> COORD : effective clock-in and clock-out, or none
+deactivate REC
+COORD --> VIEW : ClockingStatus (Open | Complete)
+deactivate COORD
+VIEW --> EMP : the one button matching the status (CON-001)
+deactivate VIEW
+
+EMP -> SCRIPT : press the button
+activate SCRIPT
+SCRIPT -> SCRIPT : stamp = now()\nkey = uuid()
+note right of SCRIPT
+  AC-005: the press time is the moment of the press,
+  never the moment the server receives it.
+end note
+SCRIPT -> AUTH : resolveCaller()
+AUTH --> SCRIPT : Caller(account, level)
+SCRIPT -> COORD : recordPress(account, kind, pressedAtUtc, idempotencyKey)
+activate COORD
+
+alt server reachable — key not seen before
+  COORD -> COORD : calendarDate = Madrid date of pressedAtUtc
+  COORD -> REC : insert(account, calendarDate, kind, pressedAtUtc, idempotencyKey)
+  activate REC
+  REC --> COORD : stored row
+  deactivate REC
+  COORD --> SCRIPT : RecordedTime(pressedAtUtc)
+  SCRIPT --> EMP : confirmation, time in Europe/Madrid (under 1 s — NFR-001)
+else key already seen — a retry or a double submit
+  COORD -> REC : findByKey(idempotencyKey)
+  activate REC
+  REC --> COORD : the row that key produced
+  deactivate REC
+  COORD --> SCRIPT : RecordedTime — the same time as the first answer
+  note right of COORD
+    AC-005: one action, one queue, one entity.
+    A duplicate press is a no-op and writes nothing.
+  end note
+  SCRIPT --> EMP : confirmation — the same time
+else server unreachable — corporate network down
+  SCRIPT -> SCRIPT : hold the press in localStorage;\nretry the POST for up to 5 minutes\nwith the same stamp and key
+  note right of SCRIPT
+    Beyond 5 minutes the browser stops retrying and
+    the employee reports the clocking to HR (SS-12).
+    No audit row is written on this path (SS-03).
+  end note
+end
+deactivate COORD
+deactivate SCRIPT
+
+EMP -> VIEW : open own current-month history
+activate VIEW
+VIEW -> COORD : currentMonthHistory(account, month)
+activate COORD
+COORD -> REC : findByAccountAndMonth(account, month)
+activate REC
+REC --> COORD : clocking rows, stored in UTC
+deactivate REC
+COORD --> VIEW : the month's clockings, times in Europe/Madrid (CON-008)
+deactivate COORD
+VIEW --> EMP : the month's history, including any HR correction
+deactivate VIEW
+@enduml
+```
+
+Alternative A1 (a complete pair already exists today) is the first `alt` arm's precondition: `todayStatus` returns Complete and the view renders the completed day rather than a button — no message of SEQ-001 stores a second pair.
+
+### SEQ-002 — UC-007 Search Employee Directory
+
+```plantuml
+@startuml
+title SEQ-002 UC-007 Search Employee Directory — realization: the read-through LDAP read and the category join
+
+actor "Employee\nSTK-004" as EMP
+boundary "CLS-004\nDirectoryView" as VIEW
+control "ACL-015\nSessionAuthorizer" as AUTH
+control "ACL-003\nDirectorySearchCoordinator" as COORD
+entity "ACL-004\nDirectoryEntry" as ENTRY
+entity "ACL-005\nWorkerCategoryLink" as LINK
+boundary "ACL-016\nAdDirectoryGateway" as GATE
+
+EMP -> VIEW : submit search (name | department | office)\n+ optional worker-category filter
+activate VIEW
+VIEW -> AUTH : resolveCaller()
+activate AUTH
+AUTH --> VIEW : Caller(account, level)
+deactivate AUTH
+VIEW -> COORD : search(criteria, categoryFilter)
+activate COORD
+
+COORD -> GATE : readEmployeeFields(criteria)
+activate GATE
+note right of GATE
+  The criteria are pushed into the LDAP filter; the six
+  AD-owned fields are read per request. No local copy exists
+  (CON-006, CON-007).
+end note
+GATE --> COORD : AdUserRecord[] — jobTitle or extension may be empty (R001)
+deactivate GATE
+
+COORD -> ENTRY : project each AdUserRecord
+COORD -> LINK : findByAdUserIds(ids)
+activate LINK
+LINK --> COORD : AD user id to category, absent for some (CON-005)
+deactivate LINK
+
+alt LDAP unreachable or fails
+  COORD --> VIEW : DirectoryReadUnavailable
+  VIEW --> EMP : the no-connection message — nothing is cached (AC-005)
+else the read answered
+  opt categoryFilter given
+    COORD -> COORD : keep entries whose category matches;\nan entry with no category never matches (CON-005)
+  end
+  opt a criterion or a filter matches no entry
+    COORD -> COORD : empty result list
+  end
+  COORD --> VIEW : DirectoryEntry[] (six AD fields + category)
+  deactivate COORD
+  VIEW --> EMP : colleague list — an empty attribute renders empty,\nno default invented (R001)
+  deactivate VIEW
+end
+@enduml
+```
+
+### SEQ-003 — UC-009 Export Monthly Clocking CSV
+
+```plantuml
+@startuml
+title SEQ-003 UC-009 Export Monthly Clocking CSV — realization: the month window and the eight-column contract
+
+actor "HR Administrator\nHR AD group — NFR-005" as HR
+boundary "CLS-007\nClockingReportPage" as PAGE
+control "ACL-015\nSessionAuthorizer" as AUTH
+control "ACL-009\nClockingReportExporter" as EXP
+entity "ACL-002\nClockingRecord" as REC
+entity "ACL-005\nWorkerCategoryLink" as LINK
+entity "ACL-010\nExportRow" as ROW
+boundary "ACL-016\nAdDirectoryGateway" as GATE
+
+HR -> PAGE : choose the calendar month, ask for the export
+activate PAGE
+PAGE -> AUTH : requireHr()
+activate AUTH
+AUTH --> PAGE : HrAdministrator, or refused
+deactivate AUTH
+
+alt caller is not in the HR AD group
+  PAGE --> HR : refused server-side — nothing read, nothing exported
+else HR level
+  PAGE -> EXP : exportMonth(month)
+  activate EXP
+
+  EXP -> REC : findByMadridMonth(month)
+  activate REC
+  note right of REC
+    Window: 00:00 on the first day to 23:59:59 on the last day,
+    Europe/Madrid (SS-07, CON-008). Each row carries the
+    employee account recorded from their own session (CON-009).
+  end note
+  REC --> EXP : clockings with calendarDate, kind, pressedAtUtc,\nidempotencyKey, isCorrection, supersedes
+  deactivate REC
+
+  EXP -> LINK : findByAdUserIds(accounts)
+  LINK --> EXP : AD user id to category or absent
+  EXP -> GATE : readEmployeeFields(accounts)
+  activate GATE
+  GATE --> EXP : FullName per account — or a read failure
+  deactivate GATE
+
+  alt Active Directory unreachable
+    EXP --> PAGE : DirectoryReadUnavailable
+    PAGE --> HR : the no-connection state — no partial file is produced
+    note right of EXP
+      FullName cannot be resolved and no local copy
+      exists (CON-006, AC-005).
+    end note
+  else the directory answered
+    EXP -> EXP : groupByEmployeeDay(clockings) —\none row per employee per calendar date with at least one clocking
+    EXP -> ROW : build one ExportRow per employee-day
+    activate ROW
+    ROW --> EXP : ExportRow(employeeId, fullName, workerCategory,\ndate, clockIn, clockOut, hoursWorked, corrected)
+    note right of ROW
+      FR-009, SS-07: Date ISO 8601; ClockIn and ClockOut 24-hour
+      HH:mm without seconds, Madrid local; HoursWorked two decimals
+      from the recorded times; Corrected Y when a correction row
+      exists for that employee and date; ClockOut and HoursWorked
+      EMPTY where no clock-out exists — never a zero; WorkerCategory
+      empty where no link exists.
+    end note
+    deactivate ROW
+    EXP -> EXP : write the eight columns in the declared order
+    EXP --> PAGE : the CSV stream
+    deactivate EXP
+    PAGE --> HR : the file — nothing in the store was modified
+  end
+end
+deactivate PAGE
+@enduml
+```
+
+### SEQ-004 — UC-011 Correct or Insert Clockings
+
+```plantuml
+@startuml
+title SEQ-004 UC-011 Correct or Insert Clockings — realization: the superseding row and its audit row in one transaction
+
+actor "HR Administrator\nHR AD group — NFR-005" as HR
+boundary "CLS-008\nCorrectionFormPage" as FORM
+control "ACL-015\nSessionAuthorizer" as AUTH
+control "ACL-008\nClockingCorrectionCoordinator" as CORR
+control "ACL-013\nAuditRecorder" as AUDIT
+entity "ACL-002\nClockingRecord" as REC
+entity "ACL-014\nAuditRecord" as AUD
+
+HR -> FORM : pick employee and calendar date, choose\ncorrect or insert, enter the times and the reason
+activate FORM
+FORM -> AUTH : requireHr()
+activate AUTH
+AUTH --> FORM : HrAdministrator, or refused
+deactivate AUTH
+
+alt caller is not in the HR AD group
+  FORM --> HR : refused server-side — no self-service path exists (CON-002)
+else HR level
+  FORM -> CORR : correct(account, calendarDate, kind, time, reason)\n| insert(account, calendarDate, kind, time, reason)
+  activate CORR
+
+  CORR -> CORR : validateDay(calendarDate, times, kind)
+  note right of CORR
+    CON-001: the times belong to that single calendar day in
+    Europe/Madrid; no pair crosses midnight; the day would not
+    hold a second effective pair. CON-002: the reason is present.
+  end note
+
+  alt validation fails — a second pair, a time across midnight, or an empty reason
+    CORR --> FORM : Refused(reasonCode)
+    FORM --> HR : the refusal — nothing stored, nothing audited
+  else validation holds
+    CORR -> REC : findEffective(account, calendarDate, kind)
+    REC --> CORR : the effective row (may be absent on an insertion)
+
+    CORR -> REC : begin transaction
+    CORR -> REC : insert(account, calendarDate, kind, time,\nisCorrection = true, supersedes = effective.id)
+    activate REC
+    REC --> CORR : the new row — the original row is never updated\nand never deleted (CON-002, SS-12)
+    deactivate REC
+
+    CORR -> AUDIT : append(ClockingCorrected, actor, occurredAt,\npreviousValue = effective.time, reason)
+    activate AUDIT
+    AUDIT -> AUD : insert the audit row in the same transaction
+    activate AUD
+    AUD --> AUDIT : appended
+    deactivate AUD
+    AUDIT --> CORR : appended
+    deactivate AUDIT
+
+    alt the audit insert fails
+      CORR -> REC : rollback
+      CORR --> FORM : Failed — a correction without its audit record never commits
+      FORM --> HR : the failure — nothing stored
+    else the transaction commits
+      CORR --> FORM : Corrected(calendarDate) — the day now exports Corrected = Y
+      FORM --> HR : confirmation
+    end
+  end
+  deactivate CORR
+end
+deactivate FORM
+@enduml
+```
+
+### SEQ-005 — the news write paths: UC-003, UC-004, UC-005, UC-006
+
+```plantuml
+@startuml
+title SEQ-005 UC-003, UC-004, UC-005, UC-006 — realization: the news write path and the featured-at-most-one invariant
+
+actor "HR Administrator\nHR AD group — NFR-005" as HR
+boundary "CLS-006\nNewsFormPage" as FORM
+boundary "CLS-005\nNewsAdminView" as ADMIN
+control "ACL-015\nSessionAuthorizer" as AUTH
+control "ACL-011\nNewsCoordinator" as NEWS
+entity "ACL-012\nNewsItem" as ITEM
+control "ACL-013\nAuditRecorder" as AUDIT
+entity "ACL-014\nAuditRecord" as AUD
+
+HR -> FORM : enter title, body, date, category from the closed list,\nand optionally the featured flag (UC-003 publish)
+activate FORM
+FORM -> AUTH : requireHr()
+activate AUTH
+AUTH --> FORM : HrAdministrator, or refused
+deactivate AUTH
+
+alt caller is not in the HR AD group
+  FORM --> HR : refused server-side — nothing stored, nothing audited
+else HR level
+  FORM -> NEWS : publish(title, body, date, category, featureFlag)
+  activate NEWS
+  NEWS -> NEWS : validate — the category is one of General, HR, IT, Events (CON-021)
+
+  alt a required field is missing or the category is outside the closed list
+    NEWS --> FORM : Refused(validation)
+    FORM --> HR : the refusal — nothing stored, nothing audited
+  else valid
+    NEWS -> ITEM : begin transaction
+    opt featureFlag is set
+      NEWS -> ITEM : clearFeatured() — the item featured now is un-featured\nin the same transaction (CON-003, SS-06)
+      note right of ITEM
+        The at-most-one invariant is a store constraint, so it holds
+        wherever the write comes from, not only in this form.
+      end note
+    end
+    NEWS -> ITEM : insert(title, body, newsCategory, publishedAt,\nisPublished = true, isFeatured = featureFlag)
+    activate ITEM
+    ITEM --> NEWS : the published item
+    deactivate ITEM
+
+    NEWS -> AUDIT : append(NewsPublished, actor, occurredAt)
+    activate AUDIT
+    AUDIT -> AUD : insert in the same transaction (NFR-003)
+    activate AUD
+    AUD --> AUDIT : appended
+    deactivate AUD
+    AUDIT --> NEWS : appended
+    deactivate AUDIT
+
+    ITEM --> NEWS : commit
+    NEWS --> FORM : Published(item)
+    deactivate NEWS
+    FORM --> HR : confirmation — published, and audited
+  end
+end
+deactivate FORM
+
+HR -> ADMIN : unpublish a published item (UC-005)
+activate ADMIN
+ADMIN -> NEWS : unpublish(itemId)
+activate NEWS
+NEWS -> ITEM : set isPublished = false and, when it was featured,\nisFeatured = false — no other item is promoted (CON-003)
+note right of ITEM
+  CON-004: the row stays. There is no delete operation
+  and no archive screen.
+end note
+NEWS -> ITEM : update
+ITEM --> NEWS : updated
+NEWS -> AUDIT : append(NewsUnpublished, actor, occurredAt)
+activate AUDIT
+AUDIT -> AUD : insert in the same transaction
+AUD --> AUDIT : appended
+deactivate AUD
+AUDIT --> NEWS : appended
+deactivate AUDIT
+NEWS --> ADMIN : Unpublished(item)
+deactivate NEWS
+ADMIN --> HR : confirmation — hidden from employees, the record kept
+deactivate ADMIN
+
+HR -> ADMIN : feature or unfeature an item (UC-006)
+activate ADMIN
+ADMIN -> NEWS : setFeatured(itemId, flag)
+activate NEWS
+alt flag is set
+  NEWS -> ITEM : clearFeatured() on any currently featured item,\nthen set the flag on this one — one transaction (CON-003)
+else flag is cleared
+  NEWS -> ITEM : clear the flag — no replacement chosen; the banner does not appear
+end
+ITEM --> NEWS : updated
+NEWS --> ADMIN : Featured(item)
+deactivate NEWS
+ADMIN --> HR : confirmation — at most one item is featured
+deactivate ADMIN
+@enduml
+```
+
+UC-004 Edit Published News Item is the same collaboration with a different operation: `CLS-006` calls `ACL-011.edit(itemId, title, body, date, category, featureFlag)`; `edit()` validates the category against CON-021, refuses when the item is not published (CON-004), clears the previously featured item when the flag is newly set, updates `ACL-012` and appends `NewsEdited` through `ACL-013` in the same transaction. The audited content is author and timestamp, as for publication (NFR-003).
+
+### SEQ-006 — UC-002 Read Internal News
+
+```plantuml
+@startuml
+title SEQ-006 UC-002 Read Internal News — realization: the published list, the featured banner and the category filter
+
+actor "Employee\nSTK-004" as EMP
+boundary "CLS-003 NewsView\n+ CLS-002 featured banner" as VIEW
+control "ACL-015\nSessionAuthorizer" as AUTH
+control "ACL-011\nNewsCoordinator" as NEWS
+entity "ACL-012\nNewsItem" as ITEM
+
+EMP -> VIEW : open the news list
+activate VIEW
+VIEW -> AUTH : resolveCaller()
+AUTH --> VIEW : Caller(account, level)
+VIEW -> NEWS : listPublished(categoryFilter)
+activate NEWS
+
+alt the corporate network is unreachable
+  NEWS --> VIEW : NewsUnavailable
+  VIEW --> EMP : the no-connection message — nothing is cached (AC-005)
+else the list answered
+  NEWS -> ITEM : findPublished(filter) — newest first
+  activate ITEM
+  ITEM --> NEWS : published items; an unpublished item is never returned (CON-004)
+  deactivate ITEM
+  NEWS -> ITEM : findFeatured()
+  activate ITEM
+  ITEM --> NEWS : the featured item, or none
+  deactivate ITEM
+  NEWS --> VIEW : NewsList(items) + Featured(item or none)
+  deactivate NEWS
+  VIEW --> EMP : the featured item as a banner at the top, or no banner\nwhen none is flagged (CON-003, FR-002)
+  deactivate VIEW
+end
+
+opt a category filter is applied (General, HR, IT, Events — CON-021)
+  EMP -> VIEW : choose one of the four categories
+  VIEW -> NEWS : listPublished(categoryFilter)
+  NEWS --> VIEW : matching items, or the empty list
+  VIEW --> EMP : the filtered list — reading stays one-way, no comment, no reaction
+end
+@enduml
+```
+
+### SEQ-007 — UC-008 Assign Worker Category
+
+```plantuml
+@startuml
+title SEQ-007 UC-008 Assign Worker Category — realization: the one write the portal makes about a person
+
+actor "HR Administrator\nHR AD group — NFR-005" as HR
+boundary "CLS-004\nDirectoryView — category control" as VIEW
+control "ACL-015\nSessionAuthorizer" as AUTH
+control "ACL-006\nWorkerCategoryCoordinator" as CAT
+entity "ACL-005\nWorkerCategoryLink" as LINK
+control "ACL-013\nAuditRecorder" as AUDIT
+entity "ACL-014\nAuditRecord" as AUD
+
+HR -> VIEW : choose a category for the worker on the directory entry,\nor clear the current one
+activate VIEW
+VIEW -> AUTH : requireHr()
+activate AUTH
+AUTH --> VIEW : HrAdministrator, or refused
+deactivate AUTH
+
+alt caller is not in the HR AD group
+  VIEW --> HR : refused server-side — the control is hidden AND the call refused (SS-02)
+else HR level
+  VIEW -> CAT : assign(adUserId, category) | clear(adUserId)
+  activate CAT
+  CAT -> CAT : validate — the value is one of Full-time, Part-time,\nContractor, Intern, or the operation is a clear (CON-005)
+
+  alt the value is outside the four declared categories
+    CAT --> VIEW : Refused(validation)
+    VIEW --> HR : the refusal — no fifth value exists (CON-005)
+  else valid
+    alt assign
+      CAT -> LINK : upsert(adUserId, category) — the two-column link (CON-007)
+    else clear
+      CAT -> LINK : remove(adUserId) — the employee still appears, category blank
+    end
+    activate LINK
+    LINK --> CAT : written
+    deactivate LINK
+    CAT -> AUDIT : append(CategoryChanged, actor, occurredAt)
+    activate AUDIT
+    AUDIT -> AUD : insert in the same transaction (NFR-003)
+    activate AUD
+    AUD --> AUDIT : appended
+    deactivate AUD
+    AUDIT --> CAT : appended
+    deactivate AUDIT
+    CAT --> VIEW : CategoryAssigned(adUserId, category or none)
+    note right of LINK
+      Nothing is written to Active Directory (CON-006), and the
+      category never drives access control (NFR-005).
+    end note
+    deactivate CAT
+    VIEW --> HR : confirmation — the author and the timestamp are recorded
+  end
+end
+deactivate VIEW
+@enduml
+```
+
+### SEQ-008 — UC-010 View All Employees' Clockings
+
+```plantuml
+@startuml
+title SEQ-008 UC-010 View All Employees' Clockings — realization: the read-only oversight surface
+
+actor "HR Administrator\nHR AD group — NFR-005" as HR
+boundary "CLS-007\nClockingReportPage" as PAGE
+control "ACL-015\nSessionAuthorizer" as AUTH
+control "ACL-007\nClockingOverviewCoordinator" as OVER
+entity "ACL-002\nClockingRecord" as REC
+
+HR -> PAGE : choose the calendar month to view
+activate PAGE
+PAGE -> AUTH : requireHr()
+activate AUTH
+AUTH --> PAGE : HrAdministrator, or refused
+deactivate AUTH
+
+alt caller is not in the HR AD group
+  PAGE --> HR : refused server-side (SS-02)
+else HR level
+  PAGE -> OVER : monthOverview(month)
+  activate OVER
+  OVER -> REC : findByMadridMonth(month)
+  activate REC
+  REC --> OVER : every employee's clockings inside the month window
+  deactivate REC
+  OVER -> OVER : group by employee and calendar date —\none effective clock-in and clock-out per day (CON-001)
+  OVER -> OVER : mark a day incomplete where the clock-out is absent
+  note right of OVER
+    A day with no clocking produces no row: the portal records
+    clockings, not absences. A clocking still open at midnight is
+    an incomplete day for that date only. This view changes nothing.
+  end note
+  OVER --> PAGE : OverviewRow[] (employee, date, clockIn, clockOut, complete, corrected)
+  deactivate OVER
+  PAGE --> HR : the month's overview — HR spots the incomplete day
+  note right of PAGE
+    Acting on the incomplete day is UC-011 (SEQ-004); exporting
+    the month is UC-009 (SEQ-003). No write path starts here.
+  end note
+end
+deactivate PAGE
+@enduml
+```
+
 ## Boundary Classes and Navigation Map
 
 ### Boundary classes per screen
@@ -460,7 +1027,7 @@ The conventions every screen follows. The visual layer is fixed by `docs/inputs/
 | ACL-010 | UC-009 | Realizes | — |
 | ACL-010 | FR-009 | Derives | — |
 | ACL-011 | UC-002, UC-003, UC-004, UC-005, UC-006 | Realizes | — |
-| ACL-011 | CON-003, CON-021 | Derives | — |
+| ACL-011 | CON-003, CON-021, CON-004 | Derives | — |
 | ACL-012 | UC-002, UC-003, UC-004, UC-005, UC-006 | Realizes | — |
 | ACL-012 | CON-004, CON-021 | Derives | — |
 | ACL-013 | UC-003, UC-004, UC-005, UC-008, UC-011 | Realizes | — |
@@ -471,3 +1038,11 @@ The conventions every screen follows. The visual layer is fixed by `docs/inputs/
 | ACL-015 | NFR-004, NFR-005 | Derives | — |
 | ACL-016 | UC-007, UC-009 | Realizes | — |
 | ACL-016 | CON-006, CON-017 | Derives | — |
+| SEQ-001 | UC-001 | Realizes | — |
+| SEQ-002 | UC-007 | Realizes | — |
+| SEQ-003 | UC-009 | Realizes | — |
+| SEQ-004 | UC-011 | Realizes | — |
+| SEQ-005 | UC-003, UC-004, UC-005, UC-006 | Realizes | — |
+| SEQ-006 | UC-002 | Realizes | — |
+| SEQ-007 | UC-008 | Realizes | — |
+| SEQ-008 | UC-010 | Realizes | — |
