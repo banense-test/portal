@@ -474,17 +474,19 @@ end note
 | F4 | a ClockIn at 23:59:30 Madrid on 2026-06-30 with no ClockOut | TC-023, TC-024, TC-028 |
 | F5 | a press whose Madrid date is 1 July but whose UTC date is 30 June | TC-008, TC-028 |
 | F6 | a press at 00:00:00 Madrid on 1 June — the first second of the window | TC-028 |
-| F7 | applied by TC-026: HR's inserted ClockOut on 2026-06-23, `is_correction = true`, no predecessor | TC-026, TC-031, TC-036, TC-040 |
+| F7 | **not seeded** — applied inside TC-026: HR's inserted ClockOut on 2026-06-23, `is_correction = true`, no predecessor | TC-026 |
+
+TC-031, TC-036 and TC-040 each seed their own row for their own date and purpose; none of them reads the fixture.
 
 **Stand-in directory data.** Entries across the three offices and several departments, of which three are load-bearing:
 
 | Entry | Fields | Category link |
 |---|---|---|
-| **A** — `a.ramirez` | job title `Finance Analyst`, department `Finance`, office `Santiago`, email `a.ramirez@cubacorp.cu`, extension `2310` | `Contractor` |
-| **B** — `p.bermudez` | name `Pilar Bermúdez`, department `Finance`, `jobTitle` and `extension` **absent**, office `Havana`, email present | no row in `TBL-003` |
-| **C** — `m.torres` | job title `Software Engineer`, department `Engineering`, office `Havana`, extension `1450` | no row in `TBL-003` |
+| **A** — `a.ramirez` | name `Ana Ramírez`, job title `Finance Analyst`, department `Finance`, office `Santiago`, email `a.ramirez@cubacorp.cu`, extension `2310` | `Contractor` |
+| **B** — `p.bermudez` | name `Pilar Bermúdez`, department `Finance`, office `Havana`, email present, **`jobTitle` and `extension` absent** | no row in `TBL-003` |
+| **C** — `m.torres` | name `Miguel Torres`, job title `Software Engineer`, department `Engineering`, office `Havana`, extension `1450` | no row in `TBL-003` |
 
-Entry B is the R001 case: it is the entry TC-012 and TC-015 read, and it is returned with both fields empty. The directory stands in for AD and is never written by the portal (CON-006, CON-017).
+Entry B is the R001 case: it is the entry TC-015 reads, and it is returned with both fields empty. Entry A is the fully-populated entry TC-012 and TC-019 read. The directory stands in for AD and is never written by the portal (CON-006, CON-017).
 
 **Environment prerequisites, common to every CI case.**
 
