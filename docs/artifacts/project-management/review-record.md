@@ -1063,21 +1063,53 @@ Milestone reading (for the review, not for this record to decide): the compositi
 ### Reviewer lens
 <!-- review: Elaboration I3 -->
 
-<!-- review: Elaboration I3 — Disposition after the concern round (both concerns answered and upheld) -->
+<!-- review: Elaboration I3 — Disposition after the concern round, with the defect distribution restored -->
 
-**Overall LCA milestone disposition — this lens's verdict after the concern round: Approved with Changes.** Unchanged from the prior pass in kind: zero Critical, zero Major open by this lens; the one open finding is Minor and contained. What the round changed is the Test Evaluation Summary's state: its inspection was re-recorded this round (8 points — 4 Fail under `Test Evaluation Summary#F9`: IARI-COPY, IARI-SCM, TES-EVIDENCE, TES-DEFECTS; 4 Pass), so the artifact reads **Approved with Changes** on the same single defect, occurrence 2, with its owner's correction outstanding.
+```plantuml
+@startuml
+title Portal — S3: defect distribution (severity × artifact) and the open-findings panel after the concern round
 
-**Open action items (owners' next turns, in priority order):**
+skinparam classAttributeIconSize 0
 
-1. **Test Evaluation Summary** owner (Test Manager): **TES#F9** (occurrence 2) — re-read both owners and restate: Test Summary over the E-3 execution (65 designed cases TC-001..TC-065; 19 Pass; 1 Fail — TC-056 on Issue #27; 18 Partial; 24 Blocked; 3 Not run) and Defects and Incidents from a fresh tracker read (the tracker now carries 21 issues, 18+ open — adding #27, #28, and the self-audit defects #29/#30), keeping the section an owner-pointer for per-case verdicts and the mission verdict MISSION NOT YET MET unchanged.
-2. **Design Model** owner (Designer): DM#F3 (rewrite the CLS-027 Traceability row per the registered edge CON-013 → CLS-027), DM#F4 (remove `ReadGroupMembershipAsync` from INT-009/CLS-026 or name its consuming realization and carry it through the contracts in the same pass), DM#F5 (change the Open→Corrected `InsertAsync` annotation to the null-supersedes form INT-002 states; keep `CorrectAsync`'s superseding wording where the effective row exists).
-3. **Software Architecture Document** owner (Software Architect): SAD#F6 — replace the R013 row's stale "9, Significant" with the owner-recorded retired standing (E-2 close, exposure 3, Minor) or a citation to the Risk List's R013 row; keep the analysis-only mode and the acceptance criterion.
+package "Defects recorded at this milestone — by artifact and severity" as DIST {
+  rectangle "Use-Case Model\nnew Minor: 0\nopen prior: 0 (F5 Resolved)" as A1
+  rectangle "Risk List\nnew Minor: 0\nopen prior: 0 (F3 Resolved)" as A2
+  rectangle "Test Evaluation Summary\nnew Minor: 0 (F9 reused as the\nconcern key; occurrence 2 stays)\nOPEN under F9 — 4 of 8 points Fail\nafter the inspection re-record" as A3
+  rectangle "Design Model\nnew Minor: 0\nopen prior: 0 (F2 Resolved;\nF3/F4/F5 stay open with the Designer)" as A4
+  rectangle "Test Case\nnew Minor: 0\nopen prior: 0 (F1 Resolved)" as A5
+  rectangle "Change Request\nnew Minor: 0\nopen prior: 0 (F1 Resolved this pass)" as A6
+  rectangle "Development Case · Vision ·\nSupplementary Specification ·\nIteration Plan\nnew: 0 — open: 0" as A7
+}
 
-None of the three is content another role must consume before its next stage; none gates this lens's review. The prior ledger of this lens is fully closed (7 Resolved, 1 open re-recorded under its key), every closure live-verified.
+package "Severity balance" as SEV {
+  rectangle "Critical: 0" as S1BOX
+  rectangle "Major: 0 open by this lens" as S2BOX
+  rectangle "Minor: 4 open (TES#F9 occurrence 2,\nowner Test Manager; DM#F3/F4/F5,\nowner Designer) + SAD#F6 (owner\nSoftware Architect)" as S3BOX
+  rectangle "LCA milestone disposition —\nthis lens: Approved with Changes" as S4BOX
+}
 
-**SCM facts this lens verified live (recorded, judged by their owners):** main build run 50654403330 (success, commit 8118d0ca) — the declared build of record per the Risk List's R011 row; composed candidate ref green at run 50650173709 (commit e94517a2); `iteration/E3` carries no commit beyond `main` (Issue #26); PR #24 held CHANGES_REQUESTED. Tracker: 21 issues returned live this round — 18+ open, one closed (Issue #4). No iteration-close PR to `main` exists. These remain the Implementation chain's work order, not defects of the inspected artifacts.
+A1 --> S1BOX
+A2 --> S1BOX
+A3 --> S3BOX
+A4 --> S2BOX
+A5 --> S1BOX
+A6 --> S1BOX
+A7 --> S1BOX
+S1BOX --> S2BOX
+S2BOX --> S3BOX
+S3BOX --> S4BOX
 
-**The stakeholder gate.** Not asked by this lens. Gate B is the stakeholder's decision put by the Management Reviewer once the Review Coordinator finds this review satisfactory — every lens's inspection recorded, every concern answered and holding. This lens's inspection of all 11 artifacts is recorded; the concern round's two concerns are answered and upheld; TES#F9 stays open with its owner's remedy on the ledger.
+note bottom of S4BOX
+  The concern round answered and upheld both concerns with TES#F9's key:
+  the same defect the prior pass had already re-recorded, so no new
+  finding was minted and the ledger holds one row per logical defect.
+  11/11 artifacts carry the lens's inspection of this milestone; every
+  prior finding closed Resolved and verified; the one open finding's
+  remedy is the owner's restatement over the E-3 execution and a fresh
+  tracker read.
+end note
+@enduml
+```
 
 ### Business Reviewer lens
 <!-- review: Elaboration I3 -->
