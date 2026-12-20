@@ -48,7 +48,7 @@ The authoritative design for the UI visual layer is `docs/inputs/employee-portal
 
 ### Technology baseline (pinned)
 
-Versions are taken from the recorded enterprise version policy for this project and are not changed here.
+Versions are taken from the recorded enterprise version policy for this project and are not changed here; the policy was re-read at this baseline and is unchanged.
 
 | Technology | Pin | Constraint | Where it sits |
 |---|---|---|---|
@@ -61,6 +61,16 @@ Versions are taken from the recorded enterprise version policy for this project 
 | Active Directory (existing) | operated by Infrastructure | CON-006 | Deployment node, read over LDAP |
 
 No technology outside this table is selected. Where a declared mechanism needs a library inside the declared stack, the choice is Elaboration's and stays inside this baseline.
+
+**Libraries the mechanisms resolve to**, each resolved against the registry and held inside the .NET 10 pin — the policy pins neither of them, and the registry's latest stable sits in an 11.x line beyond the pinned major, so the 10.x line is the one that matches the declared stack:
+
+| Library | Version | Mechanism | Component |
+|---|---|---|---|
+| `Microsoft.AspNetCore.Authentication.OpenIdConnect` | 10.0.0 | SS-01 corporate SSO — the OIDC client | COMP-008 |
+| `System.DirectoryServices.Protocols` | 10.0.0 | SS-09 LDAP read of the six AD-owned fields, criteria in the filter | COMP-010 |
+| Npgsql (with `Microsoft.Extensions.Configuration`) | 10.0.0 | persistence to PostgreSQL 18 for the four record families | COMP-011 |
+
+Nothing else is added to the stack; the persistence access and the clocking page script use the .NET 10 framework and plain browser APIs respectively.
 
 ### Architectural mechanisms
 
