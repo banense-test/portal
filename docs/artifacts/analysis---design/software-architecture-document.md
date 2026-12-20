@@ -823,20 +823,23 @@ package "src/" {
     component "wwwroot/js/clocking-retry.js\npage-level script (AC-005)" as P_JS
   }
   package "Portal.Api\n.NET 10 REST API — CON-011" {
-    component "Clocking" as A_CLK
-    component "News" as A_NEWS
-    component "Directory" as A_DIR
-    component "HRClocking" as A_HR
-    component "Reconciliation? no sync (CON-007)" as A_NONE
+    component "Clocking\nCOMP-002" as A_CLK
+    component "News\nCOMP-005" as A_NEWS
+    component "Directory\nCOMP-006" as A_DIR
+    component "Category\nCOMP-007" as A_CAT
+    component "HRClocking\nCOMP-003" as A_HR
+    component "Export\nCOMP-004" as A_EXP
+    component "Identity\nCOMP-008" as A_AUTH
   }
   package "Portal.Domain" {
-    component "Clocking\nNews\nDirectory rules" as DOM
+    component "Clocking rules\nNews rules\nDirectory rules\nClosed value lists" as DOM
   }
   package "Portal.Infrastructure" {
-    component "LdapDirectoryAdapter\n(CON-006, CON-017)" as INF_LDAP
-    component "OidcAuthentication\n(NFR-004)" as INF_OIDC
-    component "NpgsqlPersistence\n(CON-013)" as INF_DB
-    component "AuditWriter\n(NFR-003, SS-03)" as INF_AUD
+    component "LdapDirectoryAdapter\nCOMP-010 — CON-006, CON-017" as INF_LDAP
+    component "OidcAuthentication\nNFR-004" as INF_OIDC
+    component "NpgsqlPersistence\nCOMP-011 — CON-013" as INF_DB
+    component "AuditWriter\nCOMP-009 — NFR-003, SS-03" as INF_AUD
+    component "PortalHost\nCOMP-012 — NFR-007" as INF_HOST
   }
 }
 
@@ -847,21 +850,34 @@ package "tests/" {
 }
 
 P_CLK --> A_CLK
+P_CLK --> A_EXP
 P_NEWS --> A_NEWS
 P_DIR --> A_DIR
+P_DIR --> A_CAT
 P_HR --> A_HR
+P_HR --> A_EXP
 P_JS ..> P_CLK : embedded on the page
 A_CLK --> DOM
 A_NEWS --> DOM
 A_DIR --> DOM
+A_CAT --> DOM
 A_HR --> DOM
+A_EXP --> DOM
 DOM --> INF_DB
+A_CLK --> A_AUTH
+A_NEWS --> A_AUTH
+A_DIR --> A_AUTH
+A_CAT --> A_AUTH
+A_HR --> A_AUTH
+A_EXP --> A_AUTH
 A_DIR --> INF_LDAP
+A_EXP --> INF_LDAP
 A_CLK --> INF_OIDC
 A_NEWS --> INF_AUD
-A_DIR --> INF_AUD
+A_CAT --> INF_AUD
 A_HR --> INF_AUD
 INF_AUD --> INF_DB
+INF_HOST ..> INF_OIDC : hosts the one process
 T_INT ..> INF_LDAP
 T_INT ..> INF_DB
 T_ACC ..> P_CLK
@@ -885,7 +901,7 @@ end note
 @enduml
 ```
 
-The static organisation mirrors the Logical view: one web area, one API area, one domain area, one infrastructure area, and a test area that exercises every adapter against the CON-017 stand-ins. `Reconciliation` is drawn absent on purpose — there is no sync job and no conflict to resolve (CON-007). `AuditWriter` is an infrastructure dependency of the news, directory-category and HR-clocking areas only (SS-03): the ordinary clocking press reaches persistence through the domain rules without passing through it. The build environment the Integrator stands up owns the concrete project file layout; this is its candidate shape.
+The static organisation mirrors the Logical view: one web area, one API area, one domain area, one infrastructure area, and a test area that exercises every adapter against the CON-017 stand-ins. There is no sync area and no reconciliation module — nothing to synchronise, nothing to reconcile (CON-007). `AuditWriter` is an infrastructure dependency of the news, category and HR-clocking areas only (SS-03): the ordinary clocking press reaches persistence through the domain rules without passing through it. The Integrator's build environment owns the concrete project file layout; this is its baseline shape.
 ## Data View
 The Data Model optional artifact is not produced — its trigger has not fired; the record families are shown here and refined in the Design Model.
 
