@@ -682,19 +682,25 @@ Actions this review orders, by owner and deadline:
 Findings from other lenses on the same artifacts are that lens's to close — none touched here. No finding of this lens was closed as Rejected or Deferred at this milestone.
 
 ### Management Reviewer lens
-<!-- review: Inception I3 -->
+<!-- review: Elaboration I1 -->
 
-Closure acts of this lens at this LCO re-review, with the disposition of each open finding it owns. Tool calls first, narrative second: each resolution below was materialized by `resolve_artifact_finding` before this text was written.
+Closure acts of this lens at this LCA milestone, tool call first, narrative second:
 
-| Finding | Lens | Criterion | Severity | Disposition | Basis |
-|---|---|---|---|---|---|
-| Vision#F1 — Product Overview diagram title dated itself to a superseded iteration | Management Reviewer | contained-defect | Minor | **Resolved** | The title reads "Portal — system boundary, actors and use cases" with no stamp; Document Control alone dates the artifact (Draft — Inception iteration 3). Evidence cited in the resolution record. |
-| Risk List#F1 — the scoring scale cited a Development Case §9.10 that does not exist | Management Reviewer | contained-defect | Minor | **Resolved** | Risk Classification now cites the risk-magnitude scale of the IARI baseline and states the register defines no scale of its own; the §9.10 pointer is gone. Evidence cited in the resolution record. |
-| Review Record#F1 — the Gate A sanction was withheld at iteration 2 | Management Reviewer | exit-criterion-unmet | Major | **Recorded again — stays open** | The gate it failed has not been passed: the sanction question is re-asked fresh once the Review Coordinator finds this review satisfactory, and the record closes only on the grant. Inception iteration 3 is the correction iteration that refusal ordered; the corrected baseline is what this review inspected. |
+| Finding | Disposition | What was verified (tool result backing it) |
+|---|---|---|
+| Iteration Plan#F1 (Minor, contained-defect, Inception I3) | **Resolved** | The plan removed every restated build observation: the plan states no build observation of its own; work items 14–15 and the critical-chain legend cite the Risk List's R011 row by id; neither `50524225789` nor `ab5379b` occurs anywhere in the current Iteration Plan content. Resolution materialized via `resolve_artifact_finding` (index 0, Resolved) before this text. |
 
-No finding of this lens was closed as Rejected or Deferred. The one defect that persists (the gate record) is not an artifact correction: its owner executes the gate, and the finding re-fires only if the sanction is refused again.
+Prior MR findings on Risk List and Iteration Assessment: none open (`read_artifact_findings` returned empty for both; Risk List#F1 was closed at the LCO re-review). Nothing carried as Deferred or Rejected. The one defect found persisting was re-recorded under its own key: none.
 
-Actions carried on other-lens findings (not this lens's to close): Use-Case Model#F2 (Reviewer, Major) — this lens verified the underlying edge itself in the trace tree this review; the closure/disposition is the Reviewer lens's act. The six Minors the Reviewer lens recorded at pass 2 are in the same position: the corrections are in the artifacts this review inspected, and their dispositions are the Reviewer lens's.
+**Actions this review orders, by owner and deadline:**
+
+| Finding | Owner | Deadline | What closes it |
+|---|---|---|---|
+| Iteration Plan#F2 (Major, consumed-defect) | Project Manager | at E-2 planning, when E-2 becomes the current plan | Remove the quoted per-iteration figures (59,110,372 tokens / 1:55:33 / 773,296 characters) from the Next Iteration Plan; the E-2 forecast base is the closed Inception phase actual (21,539,828 tokens / 1.2 h / 60 min queue) or the Elaboration phase actual recorded at the phase close; cite the Iteration Assessment and the Risk List's R007 row by id instead of restating the E-1 measurement |
+| Iteration Assessment#F1 (Major, consumed-defect) | Project Manager | its next Project Manager turn | Reconcile the three Inception metric tables with the closed-phase actual of record in both currencies: either reconcile by naming which figures are the per-iteration recorded ledger and which is the closed-phase total the system keeps, or restates the comparison base to the figures its own tables carry (31,314,560 tokens / 39 invocations) |
+| All other findings open project-wide (5 Code Reviewer Majors IM#F1..#F5; Use-Case Model#F4 trace-gap; Design Model#F1 Minor) | their lenses' owners | per those lenses' blocks | Not this lens's to close or re-order; they belong to the Code Reviewer and Reviewer lenses' ledgers |
+
+No Critical exists and no Critical-escalation ask is raised by this lens. Gate B (the LCA confirmation ask to STK-001) is NOT asked at this gate — three exit criteria are unmet and eleven Major finding-records stand open project-wide; the record states the sanction question is this lens's once, at the next gate-relevant ask, once the Review Coordinator finds the review satisfactory.
 
 ### Review Coordinator lens
 <!-- review: Inception I3 -->
