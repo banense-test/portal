@@ -1463,6 +1463,7 @@ package "COMP-009 Audit Trail" {
   class "CLS-024 AuditTrailWriter" as AuditTrailWriter <<service>> {
     - _store : IPortalStore
     + AppendAsync(entry : AuditEntry, tx : IDbTransaction) : Task
+    - ValidateSubject(entry : AuditEntry) : void
   }
 
   class "AuditEntry" as AuditEntry <<command>> {
@@ -1471,6 +1472,9 @@ package "COMP-009 Audit Trail" {
     + OccurredAtUtc : DateTimeOffset
     + PreviousValue : string?
     + Reason : string?
+    + SubjectNewsItemId : long?
+    + SubjectAdUserId : string?
+    + SubjectCalendarDate : DateOnly?
   }
 
   class "CLS-025 AuditRecord" as AuditRecord <<entity>> {
@@ -1480,6 +1484,9 @@ package "COMP-009 Audit Trail" {
     + OccurredAtUtc : DateTimeOffset
     + PreviousValue : string?
     + Reason : string?
+    + SubjectNewsItemId : long?
+    + SubjectAdUserId : string?
+    + SubjectCalendarDate : DateOnly?
   }
 
   enum "AuditedEvent" as AE {
@@ -1570,6 +1577,7 @@ PortalAuthorizer ..> Caller : returns
 IAUD <|.. AuditTrailWriter
 AuditTrailWriter ..> AuditEntry : takes
 AuditTrailWriter --> AuditRecord : appends
+AuditEntry ..> AE
 AuditRecord ..> AE
 
 IAD <|.. LdapDirectoryGateway
@@ -1591,6 +1599,16 @@ note bottom of AuditTrailWriter
   NFR-003 / SS-03: append only; no update, no delete, no read API.
   Written inside the caller's transaction — a failed audit insert
   fails the change it records.
+  ValidateSubject: exactly the subject attribute of the entry's event is
+  set and the others are null, PreviousValue and Reason are set for
+  ClockingCorrected only — the same rule the store's ck_audit_subject
+  and ck_audit_clocking_carries_value_and_reason hold (TBL-004).
+end note
+note bottom of AuditEntry
+  NFR-003: a row that cannot name its subject is not a trace. The subject
+  is the news item for NewsPublished, NewsEdited and NewsUnpublished, the
+  AD user id of the worker for CategoryChanged, and the AD user id plus the
+  calendar date for ClockingCorrected.
 end note
 note bottom of LdapDirectoryGateway
   CON-006, CON-017: read only, never writes to Active Directory;
