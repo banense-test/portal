@@ -246,112 +246,11 @@ stop
 **SCM evidence at this milestone** — CI on `main` green at run 50854079421 (f119910b, 2026-12-21 17:09:07Z); iteration/C1 green at run 50843845889 (766a61b2); iteration/C2 carries no commit and no run; 15 open change-request/defect issues, Issues #44 (blocker/critical) and #45 (major/critical) this iteration's own; PR #39 open CHANGES_REQUESTED and six stale vehicle PRs open.
 
 ### Management Reviewer lens
-<!-- review: Construction I1 -->
+<!-- review: Construction I2 -->
 
-<!-- review: Construction I1 -->
-
-**The IOC exit criteria, read through the plan's EC-62..EC-72 and the assessment's recorded objectives.**
-
-**EC-62 and EC-63 — the one remediation and the merge. Not met.** The Iteration Baseline Review returned **changes requested on build structure** on `PR #39`: the pull request adds `github/workflows/ci.yml`, a second copy of the declared pipeline at a path the SCM provider does not read, already diverged from it. The remediation named — delete the duplicate file and its directory — did not execute inside the iteration; the re-verdict was never rendered. `PR #39` (iteration/C1 → main) is open, so nothing was merged, no baseline is tagged, and no successful run of the declared build establishes the increment at the then-head of `main`. R015 — this exact mechanism, materialised — stands re-scored High (P4×I4=16), avoid, its stage the same three-act chain (Implementer → Integrator → Architect re-verdict), which C-2's carry-over work owns.
-
-**EC-64, EC-65 — the increment and its executed results. Partly met.** The three use cases (UC-001, UC-007, UC-009) are implemented, integrated and tested end to end — at the iteration ref: run 50816295162 at e546217c on `iteration/C1`, success. The per-case verdicts are the Test Case artifact's record (25 Pass, 0 Fail, 19 Partial, 23 Blocked, 3 Not run, 24 designed and not executed; the Regression set read at this ref with no case that had passed having regressed); the mission verdict is the Test Evaluation Summary's — **MISSION NOT YET MET**. No verdict was read on the head of `main` because no verdict can be read there: the head is 9dd742cb (run 50782130326, success) and carries the E-4 composition, not the increment. A verdict read at an iteration ref is not a verdict on the head; the criterion names the head. Behind the partial set nine issues carry their gaps: #18, #17, #19 (the store constraints never fired, the silent return), #28, #35, #40, #41 (the unasserted boundaries), #6, #15 (the store-side month read; the correction service, audit writer and HR overview). This is R016 — Significant, P3×I4=12, avoid, raised at the close on exactly this mechanism.
-
-**EC-66 — every change request dispositioned. Met.** 20 of 27 in cr:approved each with a CCB disposition and an executor; 7 closed cr:complete on the verification row each's issue names; none deferred, none rejected without a reason; the ledger states the live pull-request state only. The three newly raised (Issues #34, #35, #40, #41) ride the chain as executors' work.
-
-**EC-67 — the six directory-area Realizes edges.** Met on its six-edge test — ACL-016, CLS-026, INT-009 to UC-007 and UC-009 hang with no marker — with the repo-wide cleanliness claim restated under Iteration Assessment#F7 (the awaiting set is seven links, not three: the assessment's O5 exception list and Rework Required paragraph carried the three TC-057 links only; the record cites, never restates, the others through the Reviewer lens's records).
-
-**EC-68 — findings corrected and the two architecture items. Partly met — variance S.** Design Model#F3+#F4+#F5 and Software Architecture Document#F6 corrected and closed in the ledger; Implementation Model#F10 delivered on PR #36 (the 401 translation at the clocking POST with its white-box test), the record riding to its lens's reconcile pass; Test Evaluation Summary#F10 and Vision#F2 corrected in-place. Not landed: the two Design Model contract rows — `INT-005`'s refusal contract and `API-001`'s 401 answer for the SS-01 refusal. The designer's next-pass work; no criterion moves on either until the merge lands and the rows are amended where the review reads them.
-
-**EC-69, EC-70, EC-71 — the register, the plan shape, the record. Met (one caveat on the register).** The register re-read at the close: R011, R013 and R014 retired on the citations their rows name, each verified against its owning artifact; R015 re-scored High on the materialisation; R016 raised on the residual evidence state; RSK-RETIRED pass. The caveat: R014's three trace edges (`R014 → COMP-001, UC-001, UC-007`) stand SUSPECT in the trace tree — the record rides the two steward acts the Reviewer lens's SAD#F7 and UCM#F7 order, not the register's content, which carries the correct retirement citations. EC-70: no sized item, the two closed-phase actuals carried apart, no cap (CON-016). EC-71: the assessment written before this review reads it, never as the milestone's own act.
-
-**EC-72 — the review and the gate. Ahead.** The inspection of the three artifacts is recorded this milestone; the moderation and the Gate C ask follow this record and are not mine to declare.
-
-```plantuml
-@startuml
-title Portal - Construction C-1: iteration objectives against the plan (forward-looking) and against the close record (backward-looking)
-
-skinparam classAttributeIconSize 0
-
-package "Iteration Plan C-1 - seven objectives, what each planned" as PLAN {
-  class "O1 R015 avoidance chain" as PO1 {
-    plan : implementer deletes the duplicate, integrator
-    merges and tags, architect re-verdicts PR 39
-  }
-  class "O2 the three use cases on the head" as PO2 {
-    plan : EC-63 and EC-64 - merge, green build at the
-    then-head, every class named in the inventory
-  }
-  class "O3 executed results on the head" as PO3 {
-    plan : EC-65 - Pass or Fail never Blocked on the
-    three named paths
-  }
-  class "O4 every CR dispositioned" as PO4 {
-    plan : EC-66 - closed on verification rows or open
-    with a reason; live PR state only
-  }
-  class "O5 trace repository clean" as PO5 {
-    plan : EC-67 - six Realizes edges cleared
-  }
-  class "O6 remaining findings corrected" as PO6 {
-    plan : EC-68 - eight listed plus two architecture
-    items as the designer work
-  }
-  class "O7 register re-read and milestone put" as PO7 {
-    plan : EC-69 and EC-70
-  }
-}
-
-package "Iteration Assessment C-1 - seven rows, what the close recorded" as ASSESS {
-  class "A-O1" as AO1 {
-    as recorded : Not met - remediation not executed
-    chain : EC-62 EC-63 carry into C-2
-  }
-  class "A-O2" as AO2 {
-    as recorded : Not met - PR 39 open
-    chain : EC-63 EC-64 carry into C-2
-  }
-  class "A-O3" as AO3 {
-    as recorded : Partly met - executed verdicts at
-    the ref, none on the head; TES reads
-    MISSION NOT YET MET
-  }
-  class "A-O4" as AO4 {
-    as recorded : Met - EC-66 met; 20 in cr-approved
-    none deferred none rejected without a reason
-  }
-  class "A-O5" as AO5 {
-    as recorded : Met with one new suspect pair found -
-    repo-wide claim restated at review - MR F7
-  }
-  class "A-O6" as AO6 {
-    as recorded : Partly met - variance S, the two
-    designer items not landed
-  }
-  class "A-O7" as AO7 {
-    as recorded : Met on the re-read - R015 High,
-    R016 raised, R011 R013 R014 retired
-  }
-}
-
-PO1 --> AO1 : matches
-PO2 --> AO2 : matches
-PO3 --> AO3 : matches
-PO4 --> AO4 : matches
-PO5 --> AO5 : matches
-PO6 --> AO6 : matches
-PO7 --> AO7 : matches
-
-note bottom of AO1
-  Every planned objective lands in the assessed record, and each
-  recorded verdict is evidence-anchored to the artifact that owns
-  it. No verdict is invented and none is dropped: the assessment
-  is complete and internally consistent as a record. Three of the
-  seven recorded objectives are Not met, three Partly met, one Met -
-  the same one merge holds the chain of variance Q, carried
-  verbatim by the close record with wording intact.
-end note
-@enduml
-```
+- Phase: Construction
+- Status: Draft — the Management Reviewer lens records the Construction iteration 2 IOC review; the other lenses' blocks are not this lens's
+- Milestone Target: Initial Operational Capability (IOC) — not achieved
 
 ### Review Coordinator lens
 <!-- review: Construction I1 -->
