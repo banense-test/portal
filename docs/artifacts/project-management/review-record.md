@@ -220,68 +220,32 @@ stop
 
 ## Findings
 ### Reviewer lens
-<!-- review: Construction I1 -->
+<!-- review: Construction I2 -->
 
-<!-- review: Construction I1 — concern round of the moderation -->
+#### Technical (Reviewer) lens — findings, Construction iteration 2
 
-#### Design Model
+**New findings of this lens at this milestone.**
 
-IARI-TRACE Major trace-gap — finding **Design Model#F7**, criterion `trace-gap`, recorded this milestone (S2); **concern round, upheld**: the Review Coordinator's concern 1 of this round questions exactly this point, and it is answered upheld with this finding's key.
+| Finding | Severity & criterion | Statement | Remediation |
+|---|---|---|---|
+| Implementation Model#F3 | Major — `exit-criterion-unmet` | The Construction C-2 increment is on no ref: no branch `iteration/C2` exists, no pull request open or closed has that head, `src/Portal.Api` carries five areas (Category, Clocking, Directory, Export, Identity) with no `News` area — COMP-005 News Service (INT-004) and COMP-009 Audit Trail (INT-008) do not exist in code, the TBL-002 news_item and TBL-004 audit_record repositories are absent, `src/Portal.Web/Pages` carries no employee news view and no HR publish/edit/unpublish/feature pages, and `tests/` carries no news suite or audit test. The trace chain confirms CLS-017/CLS-018/CLS-025 carry no `[Implements]` child. 23 news-family Test Cases plus mechanism cases TC-035, TC-040, TC-058, TC-072 are Blocked. Approved CR Issue #45 (owner Implementer, priority critical) records the same defect; the C-1 carried set stands evidenced at iteration/C1 766a61b2 (run 50843845889, success). | Execute Issue #45: build COMP-005/COMP-009, the two repositories, the employee news view and the HR news pages, and the news/audit suites, on a branch of its own through iteration/C2; then the Integrator merges and the iteration-close PR carries it to main with a green run so TC-071..TC-103 reach an executed verdict. No scope change (CON-016). |
+| Implementation Model#F4 | Major — `trace-gap` | Source files under `src/` carry no [Tests] child (S1 tree marks): `src/Portal.Api/Category/WorkerCategoryService.cs`, `src/Portal.Infrastructure/Persistence/NpgsqlCategoryRepository.cs`, `src/Portal.Domain/Clocking/ClockingRecord.cs`, `src/Portal.Api/Directory/DirectoryEntry.cs`, and the interface files `src/Portal.Api/Clocking/IClocking.cs`, `src/Portal.Api/Identity/IAuthorisation.cs`, `src/Portal.Api/Directory/IDirectorySearch.cs`, `src/Portal.Infrastructure/AdDirectory/IADDirectoryRead.cs`, `src/Portal.Api/Category/ICategoryRegistry.cs` — code nothing tests (or, for pure interface files, coverage hanging on consumer suites with no edge registered on the file). The category write path untested is the substantive half: a wrong closed-list value or an unaudited category change would ship green. | The Tester registers the missing [Tests] edges: unit assertions on WorkerCategoryService (CON-005 list, NFR-005 HR-only) and an integration test on NpgsqlCategoryRepository against the PostgreSQL 18 the CI already provisions; consumer suites register the edge on the interface files they exercise. |
+| Design Model#F8 | Minor — `contained-defect` | Two renderings of the same classes disagree in one artifact: the Construction API-001 block declares CLS-012's store field as `IClockingRepository` while the baseline block declares `IPortalStore`, and carries only 200/400/409 in its API-001 rows while the Interface Contracts section (and the implemented code on iteration/C1) declare 401 (SS-01) and 403 as terminal answers. | Align both renderings: the store field per the composition seam (IClockingRepository), and all four terminal answers (200/400/409/401/403) in the API-001 interface block — or merge the two renderings into one. |
 
-The edge `TC-057 → CLS-007` stands SUSPECT in the milestone trace tree, and the CLS-007 end changed this cycle: the Construction design amendment added to CLS-007 ClockingReportPage the HR export control and its two inline refusals (UC-009 A7 and A8, UC-010 A6), confirmed by the Design Overview supporting-classes paragraph, the navigation map's Report entry and the SEQ-003 amendment block. The restated edge's steward review at the changed class end is unregistered in the trace repository; this milestone's Work Order facts carry `TC-057 → CLS-007` as awaiting Designer review. The catalog's other Tests rows and every Realizes/Derives/Specifies row of this artifact hang clean.
+**Reconciliations of this lens's prior findings at this milestone — 8 of 8 disposed.**
 
-The initial inspection's IARI-TRACE verdict ("no SUSPECT and no NO TRACE marker across the 1094-node tree") contradicted this lens's own open finding and is withdrawn: the inspection was re-recorded this round with the point Failed on this finding. The artifact stands on **17 Pass, 2 NotApplicable** (the two capsule points — the Development Case records `real-time-system = false`), **1 Fail** (IARI-TRACE on DM#F7).
+| Prior finding | Disposition | Evidence |
+|---|---|---|
+| Use-Case Model#F7 (Major, trace-gap, iter 1) | **Closed Resolved** | The five ends (SEQ-001→UC-001, R014→UC-001, R014→UC-007, TC-057→UC-009, TC-057→UC-010) hang unmarked this milestone: S1 tree zero SUSPECT across 500 nodes; Work Order facts 'Trace links awaiting review: none'; the artifact's own steward-registration block documents the five reviews |
+| Risk List#F5 (Minor, contained-defect, iter 1) | **Closed Resolved** | The Mitigation and Contingency lead now names R015 and R016 as the only two avoided risks, with R001/R003 in the accepted remainder; the trace-graph paragraph restated to the seven links, each with its steward, no 'pair' wording |
+| Software Architecture Document#F7 (Major, trace-gap, iter 1) | **Closed Resolved** | The gate verdict on PR #39 reads 'The suspect edge R014 → COMP-001 was reviewed against the changed COMP-001 this pass... no SUSPECT marker'; the tree reads clean |
+| Test Evaluation Summary#F10 (Minor, contained-defect, iter 4) | **Closed Resolved** | The Defects and Incidents lead reads '32 issues — 28 open, 4 closed'; Issue #34 sits in the closed table with its verification citation; #40/#41 carry their live cr:approved state |
+| Design Model#F7 (Major, trace-gap, iter 1) | **Closed Resolved** | The changed ends TC-057→CLS-007 and SEQ-001→UC-001 hang unmarked; the artifact's own steward block covers the Designer's registration |
+| Test Case#F3 (Major, trace-gap, iter 1) | **Closed Resolved** | The three TC-057 ends read clean in the S1 tree; no change to the catalog's rows needed, as the finding itself ordered |
+| Implementation Model#F1 (Major, iter 1) | **Re-recorded under its key — defect stands** | PR #39 still CHANGES_REQUESTED (read this milestone); the remediation is unchanged (the dead-path deletion the Software Architect's gate names); Issue #44 (blocker/critical, Implementer) stands with the two SCM refusals recorded |
+| Implementation Model#F2 (Major, iter 1) | **Re-recorded under its key — defect stands** | All six vehicle PRs (#1, #2, #3, #10, #12, #13) still open in the S1 pull-request read; the CCM's closure guards on Issues #5/#6/#7 hold solely on them |
 
-Remediation: the Designer performs the Formal Trace Registration of its review of the changed CLS-007 against TC-057's restated Tests edge at its next turn, registering the SEQ-001 amendment's UC-001 end together with the System Analyst's act; the tree re-read carries the edge unmarked.
-
-#### Use-Case Model
-
-IARI-TRACE Major trace-gap — finding **Use-Case Model#F7**, criterion `trace-gap`, recorded this milestone (S2).
-
-Five edges whose UC ends this artifact declares stand SUSPECT in the S1 tree: `SEQ-001 → UC-001`, `R014 → UC-001`, `R014 → UC-007`, `TC-057 → UC-009`, `TC-057 → UC-010`. Each UC end changed this cycle — SEQ-001's realization was amended for the API-001 401 refusal, R014 was retired at the C-1 planning, TC-057 was restated under approved Issue #34 — so the System Analyst's steward review of the changed ends is unregistered. The Milestone Facts carry exactly those five links as awaiting System Analyst review. The artifact's eleven UC→FR Refines rows and the other Realizes edges hang clean.
-
-Remediation: the System Analyst performs the Formal Trace Registration of its review of the five changed ends at its next turn, before the milestone is declared; the tree re-read carries them unmarked. One steward act, five edges.
-
-#### Software Architecture Document
-
-IARI-TRACE Major trace-gap — finding **Software Architecture Document#F7**, criterion `trace-gap`, recorded this milestone (S2).
-
-The edge `R014 → COMP-001` stands SUSPECT in the S1 tree, and the COMP-001 end changed this cycle: the Construction Architecture Refinement amendment added COMP-001's page-level script (AC-005, CON-012) and the export control to the component's responsibility, confirmed by the Logical View's COMP-001 component row and the Implementation View's module structure. The Software Architect's steward review of the changed component against the re-registered edge is unregistered; the Work Order facts carry the link as awaiting Software Architect review. Every COMP-to-UC Realizes row and the interfaces hang clean.
-
-Remediation: the Software Architect performs the Formal Trace Registration of its review of the changed COMP-001 against the re-registered edge at its next turn; the tree re-read carries it unmarked.
-
-#### Test Case
-
-IARI-TRACE Major trace-gap — finding **Test Case#F3**, criterion `trace-gap`, recorded this milestone (S2).
-
-The catalog restated TC-057 under approved Issue #34 (the case now asserts the UC-009 A8 inline refusal; Pass at run 50816295162), and one end of its Tests links changed accordingly. The S1 tree marks three of the five edges TC-057 declares SUSPECT: `TC-057 → UC-009`, `TC-057 → UC-010` (System Analyst ends, carried by UCM#F7) and `TC-057 → CLS-007` (Designer end, carried by DM#F7). The catalog's other 94-minus-one rows hang clean; the verdicts themselves are clean — 25 Pass, 0 Fail, 19 Partial, 23 Blocked, 3 Not run, 24 Designed at the C-1 ref, each citing its defect issue.
-
-Remediation: the two steward registrations UCM#F7 and DM#F7 order clear the three edges; no change to this catalog's rows. This artifact's entry stands on 15 Pass verdicts and this one Fail.
-
-#### Test Evaluation Summary
-
-IARI-SCM Minor (contained-defect), occurrence 2 — finding **Test Evaluation Summary#F10**, re-recorded under its key in S_RECONCILE this milestone; both IARI-SCM and TES-DEFECTS Fail on it.
-
-The Defects and Incidents lead cites a superseded tracker read on the day it claims freshness — "28 issues — 25 open, 3 closed" — and lists Issues #40 and #41 as open `cr:logged` with unassigned priority, while the live read this turn returns 13 open change requests and 4 closed, shows #34 closed `cr:complete`, and carries #40 and #41 as `cr:approved` with priority high and medium and executor Tester. The per-case verdicts and the mission verdict are owner-pointer forms and stand.
-
-Remediation: one fresh tracker read and one upsert of the section: the lead counts 13 open change requests and 4 closed; #40 and #41 carry their live `cr:approved` state, priority and executor; the owner-pointer and mission-verdict rules hold.
-
-#### Implementation Model (the SCM surface, not read as a document)
-
-Two Major findings, criterion `exit-criterion-unmet`, recorded this milestone (S1):
-
-- **Implementation Model#F1** — the iteration is NOT delivered: the iteration-close pull request PR #39 (`iteration/C1` → `main`) is open with review state CHANGES_REQUESTED. The requested change, word for word: remove `github/workflows/ci.yml` (no leading dot) and the `github/` directory — a second copy of the declared pipeline at a path GitHub Actions does not read, already diverged (cancel-in-progress false against true). Every other check of the PR's review conforms (boundaries, mechanics, composition root, productive code integrated). The C-1 exit criterion "merged, baseline tagged, green run at the then-head" fails while #39 is open. Remediation: the Implementer deletes the duplicate, the Integrator re-runs the baseline review on PR #39, merges APPROVED and tags the C-1 baseline; EC-30 and EC-63 close on that run.
-- **Implementation Model#F2** — six stale Elaboration vehicle PRs still open although their content is on the mainline via the E3/E-2 merges: #1, #2, #3 (→ iteration/E1), #10, #12, #13 (→ iteration/E2). The open-PR list is the surface the open-PR gate and the closure guard read; CCM guards hold Issues #5, #6, #7 open on exactly these stale PRs ("closed when every linked pull request is closed"), so three approved CRs cannot close until they do. Remediation: the branch owners close the six stale PRs without merging; the open-PR list then reads the truth (only #39 open) and the CCM closes #5, #6, #7 on their satisfied evidence clauses.
-
-#### Risk List
-
-IARI-COPY — the concern-round record, Reviewer lens: finding **Risk List#F5**, criterion `contained-defect` (Minor), recorded this round, **convergent** with the Management Reviewer lens's open Risk List#F5 — one logical defect, two lens records, one owner correction (the same two-lens pattern Risk List#F4's class carried at the prior close).
-
-The Risk Mitigation and Contingency lead paragraph names R001 and R003 stage-avoided — "R015, R016, R001 and R003 are avoided by a stage …" — while the register's own strategy column and the mitigation table's Status column carry both as **accept — pre-granted** (R001 on the declared constraints CON-006 and CON-017; R003 on the mechanism outside the team's control, STK-003 and STK-001), and the paragraph's next sentence lists R001 and R003 again among the accepted. No stage the team runs removes either mechanism — the empty AD attributes are Infrastructure's data and the real Keycloak/AD validation is Infrastructure's with HR per CON-017 — so acceptance with its mitigation and contingency is the correct strategy and the avoided framing is also substantively wrong. The same paragraph's trace-graph block states "one suspect pair" over the three TC-057 links, while this milestone's trace facts carry **seven** links awaiting steward review (SEQ-001 → UC-001; R014 → COMP-001, UC-001, UC-007; TC-057 → CLS-007, UC-009, UC-010) — and a three-link set is not a pair. The artifact's other nine points re-verified Pass on this round's re-read (scale, scoring, strategy table, owners, pre-grant citations, retirement records, actor rule, Document Control, trace rows).
-
-Remediation: the Project Manager's one register re-read pass — the same act the Management Reviewer lens's Risk List#F5 already orders — restates the avoided set to R015 and R016 only and the trace-graph paragraph to the seven awaiting links, each with its steward. No magnitude, no acceptance posture, no trace row and no exit criterion moves; the disposition stands.
-
-`Design Model#F7`, `Use-Case Model#F7`, `Software Architecture Document#F7`, `Test Case#F3`, `Test Evaluation Summary#F10`, `Implementation Model#F1`, `Implementation Model#F2`, `Risk List#F5` (concern round, convergent record).
+**SCM evidence at this milestone** — CI on `main` green at run 50854079421 (f119910b, 2026-12-21 17:09:07Z); iteration/C1 green at run 50843845889 (766a61b2); iteration/C2 carries no commit and no run; 15 open change-request/defect issues, Issues #44 (blocker/critical) and #45 (major/critical) this iteration's own; PR #39 open CHANGES_REQUESTED and six stale vehicle PRs open.
 
 ### Management Reviewer lens
 <!-- review: Construction I1 -->
