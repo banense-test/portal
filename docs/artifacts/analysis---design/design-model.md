@@ -2521,7 +2521,7 @@ end note
 
 ### Index strategy
 
-Every index exists for one named access path; nothing is indexed on speculation.
+Every index exists for one named access path; nothing is indexed on speculation. The probe each call makes is read from the store access path as implemented (`NpgsqlClockingRepository` on the integration line), so the index named for each call is the one the plan uses — no index was added or dropped for this.
 
 ```plantuml
 @startuml
@@ -2564,8 +2564,9 @@ package "Repository operations — CLS-027 PortalStore" as OPS {
 }
 
 O1 --> K2 : AC-005 unique key — one row per press
-O2 --> K4 : CON-001 the effective row of a day and kind
-O2 --> K3 : SS-12 a row is superseded at most once
+O2 --> K5 : the effective-row probe — account + date prefix
+O2 --> K3 : the NOT EXISTS anti-join on the superseding row
+O2 --> K4 : CON-001 integrity backstop on insert
 O3 --> K5 : UC-001 own current-month history
 O4 --> K6 : UC-009 export, UC-010 month overview
 O5 --> N3 : UC-002 newest-first list
@@ -2580,7 +2581,9 @@ note right of K2
 end note
 note right of K5
   Covering: the history read and TodayStatus need no
-  second lookup into the table.
+  second lookup into the table. FindEffectiveAsync reads the
+  account + date prefix here; ux_clocking_root is not probeable
+  by that query — it enforces CON-001 on insert.
 end note
 note right of K6
   calendar_date is the stored Europe/Madrid date, so the
@@ -2604,8 +2607,10 @@ end note
 | Repository call (CLS-027) | Index used | Requirement served |
 |---|---|---|
 | `FindByIdempotencyKeyAsync` — press de-duplication | `ux_clocking_idempotency_key` | AC-005, R008 |
-| `FindEffectiveAsync(account, date, kind)` | `ux_clocking_root` | CON-001 |
-| `InsertAsync` of a correction (supersession) | `ux_clocking_supersedes` | SS-12 |
+| `FindEffectiveAsync(account, date, kind)` — outer probe | `ix_clocking_employee_date`, account + date prefix | CON-001, NFR-001 |
+| `FindEffectiveAsync` — the `NOT EXISTS` anti-join on the superseding row | `ux_clocking_supersedes` | SS-12 |
+| `InsertAsync` — one effective row per employee, date and kind | `ux_clocking_root` — unique backstop at insert, not a probe of the read query | CON-001 |
+| `InsertAsync` of a correction (supersession) | `ux_clocking_supersedes` — unique backstop | SS-12 |
 | `FindByAccountMonthAsync` | `ix_clocking_employee_date` (covering) | UC-001 history, NFR-001 |
 | `FindByMadridMonthAsync` | `ix_clocking_calendar_date` (covering) | UC-009, UC-010 |
 | `ListPublishedAsync()` | `ix_news_item_published` | UC-002, NFR-001 |
@@ -2613,7 +2618,7 @@ end note
 | `FindFeaturedAsync()` | `ux_news_item_featured` | CON-003 |
 | `FindByIdAsync`, `UpsertAsync` | `news_item_pk` | UC-004, UC-005, UC-006 |
 | `ICategoryRepository.ReadAsync`, `UpsertAsync` | `worker_category_link_pk` | UC-007 join, UC-008, UC-009 |
-| `IAuditRepository.InsertAsync` | none | append only; no read query is declared (NFR-003) |
+| `IAuditRepository.InsertAsync` | none — append only, no read query is declared | NFR-003 |
 
 ### Triggers and privileges
 
