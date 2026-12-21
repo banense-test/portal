@@ -1924,6 +1924,7 @@ package "COMP-006 Directory Search" {
   }
 
   class "CLS-020 DirectoryEntry" as DirectoryEntry <<value>> {
+    + AdUserId : string
     + Name : string
     + JobTitle : string?
     + Department : string?
@@ -1991,6 +1992,8 @@ end note
 note top of DirectoryEntry
   CON-006: a value object, never a persisted row.
   An absent attribute stays null — no default (R001, CON-005).
+  AdUserId is the join key the category is read by and the key UC-008's
+  category control is addressed to (CON-007) — not a displayed field.
 end note
 note bottom of WorkerCategoryLink
   CON-007: exactly two columns. CON-005: may be absent; ClearAsync removes
