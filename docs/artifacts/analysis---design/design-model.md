@@ -12,7 +12,7 @@ One contract sits beside INT-001..INT-011: **API-001 `POST /api/clocking/press`*
 | Domain Model | The analysis classes ACL-001..ACL-016 and the component each resolves into |
 | Use-Case Realizations | SEQ-001..SEQ-008 — for each collaboration the analysis-level sequence diagram, the resolution of every lifeline to its design class and interface operation, and a design-level sequence diagram in design classes, INT-NNN operations and CLS-027 repository calls covering all eleven use cases; SEQ-001 resolved over API-001 and the UC-009 month-refusal amendment |
 | Design Packages and Classes | The design classes per package with full signatures, the package organisation, the two state machines, the persisted entity classes with the record family each one holds, API-001 and the two supporting classes, and the composition root with the testability seams |
-| Interface Contracts | INT-001..INT-011 and API-001 — operation signatures with preconditions and postconditions |
+| Interface Contracts | INT-001..INT-011 and API-001 — operation signatures with preconditions and postconditions; and the refusal contract — the typed refusal each operation raises and the inline state that answers it |
 | Persistent Data Classes | The four persisted design entity classes, their record family and the store invariant each one depends on — stated under Design Packages and Classes; the column-level physical design belongs to the Database Designer |
 | Boundary Classes and Navigation Map | The boundary classes CLS-001..CLS-011 and the UI patterns (UI Designer's section) |
 | Capsules, Protocols and Signals | Not applicable — no capsule design exists; the Development Case records `real-time-system = false` |
