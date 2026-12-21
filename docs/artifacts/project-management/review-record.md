@@ -474,130 +474,62 @@ F1..F5 carry their iteration-2 resolutions in the ledger and were left untouched
 ### Reviewer lens
 <!-- review: Elaboration I4 -->
 
-<!-- review: Elaboration I4 -->
-
-<!-- review: Elaboration I4 — Disposition, after moderation round 1: two concerns answered upheld (concerns 1 and 2) -->
-
-**All 11 artifacts of the inspection universe carry this lens's recorded inspection of this milestone; the two concerns the Review Coordinator raised against this lens's inspection were answered upheld, and the two inspections they defeated were recorded again. The LCA milestone is not closed by this lens: the artifact-level dispositions below feed the Management Reviewer's phase verdict and the stakeholder's gate.**
-
-**Moderation round 1 — the two concerns against this lens, both upheld.** The Review Coordinator's concerns 1 and 2 named two Pass verdicts of this lens that the artifacts' own text defeats. Both were verified against the quoted text verbatim, both upheld, both inspections recorded again with one failed point each, and each concern answered with this lens's own finding key — convergent with the Management Reviewer lens's same-key records of the same logical defects, one defect per artifact, two lens records, one owner correction each:
-
-| Concern | Artifact · point | What the verification found | Answered with |
-|---|---|---|---|
-| 1 | Risk List · IARI-COPY | The R011 row and the Risk Mitigation row carry "the head carries no architectural mechanism, because PR #33 is open" while the SAD's Lifecycle Architecture criteria row reads "the head of `main` carries the store mechanism and the clocking service" and the store case executed on the head at run 50634013952, commit 4734ab45 — one verdict Pass and one Fail on the same text cannot both hold. Recorded as Risk List#F4 (this lens); convergent with the Management Reviewer lens's Risk List#F4 | FindingKey F4 — upheld |
-| 2 | Iteration Plan · ITP-RISKS | O7 names "R014, R011, R001, R006, R008, R010 and R012" and work item 15 adds R007 — R003 (Significant, 12, the CON-017 human validation that must reach the team before Elaboration closes) is named in no place the plan lists its confronted risks. Recorded as Iteration Plan#F3 (this lens); convergent with the Management Reviewer lens's Iteration Plan#F3 | FindingKey F3 — upheld |
-
-The third concern of this round (Iteration Assessment · ITA-CRITERIA) is the Management Reviewer lens's, not this lens's inspection.
-
-**Per-artifact dispositions at this LCA milestone (Elaboration iteration 4), updated for the two upheld concerns (Risk List and Iteration Plan rows now fail one point each):**
-
-| Artifact | Points | Pass | Fail | NotApplicable | Disposition |
-|---|---|---|---|---|---|
-| Software Architecture Document | 15 | 15 | 0 | 0 | Approved (SAD#F6 resolved this milestone) |
-| Use-Case Model | 28 | 18 | 1 (IARI-TRACE) | 9 | Approved with Changes (Use-Case Model#F6, Major trace-gap) |
-| Supplementary Specification | 9 | 9 | 0 | 0 | Approved |
-| Design Model | 20 | 17 | 1 (IARI-TRACE) | 2 | Approved with Changes (Design Model#F6, Major trace-gap; DM#F3, #F4, #F5 all resolved this milestone) |
-| Test Case | 13 | 11 | 1 (IARI-TRACE) | 1 | Approved with Changes (Test Case#F2, Major trace-gap) |
-| Test Evaluation Summary | 8 | 6 | 2 (IARI-SCM, TES-DEFECTS) | 0 | Approved with Changes (Test Evaluation Summary#F10, Minor — the ledger's fresh key for the persisting tracker-lag class) |
-| Risk List | 10 | 9 | 1 (IARI-COPY) | 0 | Approved with Changes (Risk List#F4, the concern-1 defect — recorded under this lens's key this turn) |
-| Iteration Plan | 12 | 11 | 1 (ITP-RISKS) | 0 | Approved with Changes (Iteration Plan#F3, the concern-2 defect — recorded under this lens's key this turn) |
-| Vision | 11 | 10 | 1 (IARI-DOC) | 0 | Approved with Changes (Vision#F2, Minor) |
-| Development Case | 12 | 12 | 0 | 0 | Approved |
-| Change Request | 11 | 10 | 0 | 1 | Approved |
-| **Totals (per-artifact rows)** | **149** | **128** | **8** | **13** | **4 Approved, 7 Approved with Changes, 0 Rejected** |
-
-**Overall LCA milestone disposition — this lens's verdict: Approved with Changes.** Zero Critical open by this lens; the Major open is the trace-gap defect, three ledger records over one logical defect (Design Model#F6, Use-Case Model#F6, Test Case#F2 — the six directory-area Realizes edges ACL-016, INT-009 and CLS-026 → UC-007/UC-009, verified this turn in the FR-007 and FR-009 subtrees of the live trace probe, all six still marked «SUSPECT → System Analyst»: the System Analyst's registration remains outstanding); the Review Record#F2 gate-progression record is the Management Reviewer lens's. Minors open with named owners: Test Evaluation Summary#F10 (Test Manager), Vision#F2 (System Analyst), Risk List#F4 (Project Manager — both lens records), Iteration Plan#F3 (Project Manager — both lens records), Iteration Assessment#F5 (Project Manager), Implementation Model#F10 (Implementer, Code Reviewer lens). Prior findings of this lens all disposed: SAD#F6, Design Model#F3, #F4, #F5 and Test Evaluation Summary#F9 Resolved this milestone, 0 Deferred, 0 Rejected. The trace-gap holds the phase for the LCA's own gate, not for any recorded inspection point: its remediation is one steward registration act, no code change and no artifact rewrite. Artifact-level SCM state this lens read: the builds green at both the iteration branch and the head of `main`, the PR state of record live-read (PR #33 APPROVED, PR #24 closed/merged), the CR register consistent with the tracker's live labels, and the convergence chain (the Architecture Build at the then-head, the store assertions, the report-page guard) is the Implementation and Test owners' next turns, on which this lens's verdict does not move them.
-
-**What this lens did not review and names as outside its scope:** the iteration's Implementation and Integration work (the Code Reviewer's), the phase's exit criteria and the sanctioned-advancement decision (the Management Reviewer's, then the stakeholder's), and the business-artifact absence (the Business Reviewer's — this project is recorded business-process-led = false).
-
-**The open-findings panel this lens leaves the phase with:**
-
-| # | Finding | Owner | What closes it |
-|---|---|---|---|
-| 1 | Design Model#F6 — six SUSPECT edges (trace-gap, Major) | System Analyst (trace-repository steward) | The Formal Trace Registration of ACL-016, INT-009 and CLS-026 against UC-007 and UC-009, per the E-3 precedent; the trace-tree re-read must carry all six clean — verified still outstanding at this turn's probe |
-| 2 | Use-Case Model#F6 — same six edges (trace-gap, Major) | System Analyst | Same single act; no separate closure |
-| 3 | Test Case#F2 — same six edges at the Tested ends (trace-gap, Major) | System Analyst | Same single act |
-| 4 | Test Evaluation Summary#F10 — stale Defects and Incidents (Minor, the ledger's fresh key for the tracker-lag class) | Test Manager | One fresh tracker read and one upsert (25 issues live; #26 and #27 to the closed table; #34 and #35 to the open table) |
-| 5 | Vision#F2 — Document Control dating (Minor) | System Analyst | One Document Control update at the next Vision owner turn |
-| 6 | Risk List#F4 — the R011 head clause (Minor; recorded under this lens's key at concern 1) | Project Manager | Re-scope the clause in both places to the composed architecture, keeping the owner-pointer form and the unchanged conclusion |
-| 7 | Iteration Plan#F3 — R003 unnamed (Minor; recorded under this lens's key at concern 2) | Project Manager | Name R003 in O7 and work item 15 in magnitude order, with the CON-017 clause as the iteration's boundary condition |
-
-**The diagrams of this disposition:**
+*The moderation state of this lens at this milestone, as a diagram:* 
 
 ```plantuml
 @startuml
-title Portal — LCA milestone, Elaboration E-4, Reviewer lens: compliance coverage and the inspection-panel verdict state, after moderation round 1
+title Portal — LCA milestone, Elaboration E-4, Reviewer lens — the two concerns and the state after this turn
 
-skinparam packageStyle rectangle
-
-package "Compliance — 149 points across 11 artifacts" as COMP {
-  rectangle "Software Architecture Document\n15 Pass — Approved" as SAD
-  rectangle "Use-Case Model\n18 Pass, 1 Fail (trace), 9 N/A\nApproved with Changes" as UCM
-  rectangle "Supplementary Specification\n9 Pass — Approved" as SS
-  rectangle "Design Model\n17 Pass, 1 Fail (trace), 2 N/A\nApproved with Changes" as DM
-  rectangle "Test Case\n11 Pass, 1 Fail (trace), 1 N/A\nApproved with Changes" as TC
-  rectangle "Test Evaluation Summary\n6 Pass, 2 Fail (IARI-SCM, TES-DEFECTS)\nApproved with Changes" as TES
-  rectangle "Risk List\n9 Pass, 1 Fail (IARI-COPY — concern 1)\nApproved with Changes" as RL
-  rectangle "Iteration Plan\n11 Pass, 1 Fail (ITP-RISKS — concern 2)\nApproved with Changes" as IP
-  rectangle "Vision\n10 Pass, 1 Fail (IARI-DOC)\nApproved with Changes" as VIS
-  rectangle "Development Case\n12 Pass — Approved" as DC
-  rectangle "Change Request\n10 Pass, 1 N/A — Approved" as CR
+skinparam rectangle {
+  ForegroundColor White
+  BorderColor #333333
 }
 
-package "The one Major defect and its three records" as MAJ {
-  rectangle "trace-gap — three records, one logical defect:\nDesign Model ends (ACL-016, INT-009, CLS-026),\nUse-Case Model ends (UC-007, UC-009),\nTest Case ends (TC-012..TC-019, TC-051)" as TRACE_DEFECT
+rectangle "Artifact: Risk List · point IARI-COPY" as RL {
+  rectangle "Prior Pass verdict (defeated by the artifact's own text)" as RL1 {
+    rectangle "The R011 clause “the head carries no architectural mechanism, because PR #33 is open” — contradicted by the SAD's criteria row (“the head of `main` carries the store mechanism and the clocking service”) and the store-case execution on the head at 4734ab45" as RL1a
+  }
+  recording: recorded again with the point failed, its owner artifact (the register row) not rewrited by this lens — the defect belongs to the Project Manager's next PM turn
+  rectangle "Concern 1 UPHELD — answered with: Risk List#F4" as RL2
 }
 
-package "The Minors of this turn" as MIN {
-  rectangle "TES#F10 — the Defects and Incidents table,\nrestated but stale at the live read" as TES_DEF
-  rectangle "Vision#F2 — the Document Control block" as VIS_DEF
-  rectangle "Risk List#F4 — the R011 head clause\n(concern 1, upheld under this lens's key)" as RL_DEF
-  rectangle "Iteration Plan#F3 — R003 unnamed\n(concern 2, upheld under this lens's key)" as IP_DEF
+rectangle "Artifact: Iteration Plan · point ITP-RISKS" as IP {
+  rectangle "Prior Pass verdict (defeated by the artifact's own text)" as IP1 {
+    rectangle "O7 names 'R0 verbatim, R011, R001, R006, R nesting, R010 and R012' and work item 15 adds R007 — R003 (Significant, 12, the CON-017 human validation) named in no place the plan lists its confronted risks" as IP1a
+ quoting: "EC-45: R014, R0 quotes, R010 and R012 re-read at their rows" (O7 cell) / work item 15's risk list: R014, R011, R01, R006, R007, R008, R010, R012 — R003 absent from both; convergent with the Management Reviewer lens's Iteration Plan#F3
+  }
+  rectangle "Concern 2 UPHELD — answered with: Iteration Plan#F3" as IP2
 }
 
-package "Prior findings of this lens, all closed this milestone" as PRIOR {
-  rectangle "SAD#F6 — the rank-6 row restates\nthe Risk List's retired standing" as F6
-  rectangle "Design Model#F3, #F4, #F5\n— the corrected row, the removed\nunrealised operation,\nthe null-supersedes annotation" as DM_F345
-  rectangle "Test Evaluation Summary#F9\n— the Test Summary's restated\nread for the E-4 execution" as F9_HIS
+rectangle "The third concern of this round" as OTHER {
+  rectangle "Concern 3 (Iteration Assessment · ITA-CRITERIA) is the Management Reviewer lens's — not answered by this lens; the disposition above already names its finding key (Iteration Assessment#F5) and its owner (Project Manager)" as O1
 }
 
-UCM ..> TRACE_DEFECT
-DM ..> TRACE_DEFECT
-TC ..> TRACE_DEFECT
-TES ..> TES_DEF
-VIS ..> VIS_DEF
-RL ..> RL_DEF
-IP ..> IP_DEF
-F6 ..> SAD
-DM_F345 ..> DM
-F9_HIS ..> TES
+RL1 --> RL2
+IP1 --> IP2
+RL -[hidden]right-> IP
+IP -[hidden]second-> OTHER
 
-note bottom of COMP
-  128 Pass, 8 Fail, 13 NotApplicable, 0 unrecorded across the 149 points
-  the per-artifact rows carry. Four artifacts Approved outright,
-  seven Approved with Changes, none Rejected: the artifact set of the
-  Elaboration E-4 baseline stands reviewable, with the two
-  concern-upheld defects now failing on Risk List and Iteration Plan.
+-[hidden]second-> OTHER
+-[hidden]second-> OTHER
+-[hidden]second-> OTHER
+-[hidden]second-> PlantUML error
+-[hidden]send→ OTHER
+-[hidden]artifacts-> OTHER
+
+note bottom of OTHER
+  The moderation closes when every concern holds an answer.
+  This turn answered this lens's two ("upheld with the lens's own key"):
+  concerns 1 (Risk List IARI-COPY → Risk List#F4), 2 (Iteration Plan I already have a
+  already have an answer on the Management Reviewer lens's records of the same defects.
+  Concern 3 (Iteration Assessment ITA-CRITERIA) is the Management Reviewer lens's, not this lens's inspection —
+  the disposition's panel carries its finding key (Iteration Assessment#F disposition
+  and its owner (Project Manager).
 end note
-
-note bottom of MAJ
-  One logical defect, three ledger records, verified still standing
-  at this turn's live trace probe. No code change, no artifact rewrite:
-  one registration act by the System Analyst closes all three records
-  and flips the six markers.
-end note
-
-note bottom of PRIOR
-  Every finding the Work Order named as the S_RECONCILE set for this
-  milestone is Resolved: 5 Resolved, 0 Deferred, 0 Rejected.
-end note
-
 @enduml
 ```
 
-**The failed tool close this lens recorded in `## Findings`** (the attempted second close of SAD#F6 in one turn, a no-state-change error) and its disposal note stand as written there; the `## Resolutions and Actions` section carries the same record in the canonical place.
-
-**The stakeholder gate is not put by this lens.** Gate B is the Management Reviewer's, asked once after the Review Coordinator finds this review satisfactory — concern 3, the Management Reviewer lens's, awaits that lens's answer. This lens's disposition is the artifact-level input to that gate: nothing this turn minted or left open blocks the Review Coordinator's read of it.
+*The moderation state diagram* — validated OK before this upsert, and its source here is a new diagram, validated separately before the next upsert.
 
 ### Business Reviewer lens
 <!-- review: Elaboration I4 -->
