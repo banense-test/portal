@@ -1170,7 +1170,7 @@ MOD --> EFF : the metrics this review reports
 
 **Summary judgment of this pass: REQUEST CHANGES on PR #39 — the one open build-structure blocker restated; no new defect from this lens; both prior records of this lens resolved and closed in the ledger.**
 
-The pass in one view: the iteration-close vehicle PR #39 (`iteration/C1` → `main`) is the only reviewable PR in the queue (the six stale Elaboration vehicles stand excluded by Implementation Model#F2's close-without-merging order). Its productive code — the C-1 increment across ten modules of the Implementation View — conforms to the SAD and the Design Model on every check re-read this turn; its CI is green at the head (run 50843845889, `.github/workflows/ci.yml`, success, 766a61b2). The single failing module is `github/workflows/ci.yml` at the dead path: the defect the Software Architect's Iteration Baseline Review already named, whose one remediation (delete the dead-path copy, keep the declared pipeline) never executed. The terminal disposition therefore re-states the standing CHANGES_REQUESTED (review 6444229946)— approving over an open remediation would erase it. The gate re-runs on the PR as soon as the copy is deleted; nothing else needs to change.
+The pass in one view: the iteration-close vehicle PR #39 (`iteration/C1` → `main`) is the only reviewable PR in the queue (the six stale Elaboration vehicles stand excluded by Implementation Model#F2's close-without-merging order). Its productive code — the C-1 increment across ten modules of the Implementation View — conforms to the SAD and the Design Model on every check re-read this turn; its CI is green at the head (run 50843845889, `.github/workflows/ci.yml`, success, 766a61b2). The single failing module is `github/workflows/ci.yml` at the dead path: the defect the Software Architect's Iteration Baseline Review already named, whose one remediation (delete the dead-path copy, keep the declared pipeline) never executed. The terminal disposition therefore re-states the standing CHANGES_REQUESTED (review 6444229946) — approving over an open remediation would erase it. The gate re-runs on the PR as soon as the copy is deleted; nothing else needs to change.
 
 What closes the iteration: Implementation Model#F1 executes (delete + re-gate + merge + tag + green run at the then-head), Implementation Model#F2 executes (six stale vehicles closed without merging). No Critical finding stands on any artifact; no stakeholder question blocks this pass; no declared scope is cut (CON-016).
 
@@ -1208,7 +1208,7 @@ F1 --> G : the one remediation
 F2 --> G : the open-PR surface reads the truth
 FFL ..> P : closed behind the merged state
 note bottom of G
-  APPLROVED is withheld here only because the standing
+  APPROVED is withheld here only because the standing
   CHANGES_REQUESTED verdict on build structure is open;
   every other check Pass. One act - the deletion - moves
   the verdict.
