@@ -4,7 +4,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Portal.Api.Clocking;
-using Portal.Domain.Clocking;
 using Portal.Infrastructure.Persistence;
 
 namespace Portal.Web.Composition;
@@ -39,8 +38,9 @@ public static class ClockingModule
 
     /// <summary>
     /// The clocking POST of COMP-002 (INT-001). The account comes from the session (CON-009).
-    /// The body is parsed by ClockingPressHandler.TryParseRequest and the caller is resolved
-    /// by the handler through INT-007; this extension only carries the two HTTP answers.
+    /// The body is parsed, the caller is resolved through INT-007 and every typed refusal is
+    /// translated inside ClockingPressHandler.AnswerAsync (400, 401 SS-01, 409 CON-001, 200);
+    /// this extension carries the route and the two HTTP answers only.
     /// </summary>
     public static WebApplication MapClockingEndpoints(this WebApplication app)
     {
@@ -51,25 +51,19 @@ public static class ClockingModule
             using var reader = new StreamReader(http.Request.Body);
             var body = await reader.ReadToEndAsync(cancellationToken);
 
-            if (!ClockingPressHandler.TryParseRequest(body, out var request, out var parseError))
-            {
-                return Results.BadRequest(new { error = parseError });
-            }
+            var answer = await handler.AnswerAsync(http.User, body, cancellationToken);
 
-            try
+            if (answer.Recorded is { } recorded)
             {
-                var outcome = await handler.HandleAsync(http.User, request!, cancellationToken);
                 return Results.Ok(new
                 {
-                    recordedAtUtc = outcome.Recorded!.PressedAtUtc,
-                    calendarDate = outcome.Recorded.CalendarDate,
-                    wasDuplicate = outcome.Recorded.WasDuplicate
+                    recordedAtUtc = recorded.PressedAtUtc,
+                    calendarDate = recorded.CalendarDate,
+                    wasDuplicate = recorded.WasDuplicate
                 });
             }
-            catch (ClockingRuleViolationException violation)
-            {
-                return Results.Json(new { error = violation.Message }, statusCode: StatusCodes.Status409Conflict);
-            }
+
+            return Results.Json(new { error = answer.Error }, statusCode: answer.StatusCode);
         }).RequireAuthorization();
 
         return app;

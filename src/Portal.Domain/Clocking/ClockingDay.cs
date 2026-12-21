@@ -34,4 +34,12 @@ public static class ClockingDay
         var first = new DateOnly(year, month, 1);
         return (first, first.AddMonths(1).AddDays(-1));
     }
+
+    /// <summary>
+    /// UC-009 A8, UC-010 A6: a year 1..9999 with a month 1..12 is a calendar month. A month
+    /// reference that fails this check is refused inline by the screen that received it —
+    /// nothing is read and no file is produced.
+    /// </summary>
+    public static bool IsCalendarMonth(int year, int month)
+        => year is >= 1 and <= 9999 && month is >= 1 and <= 12;
 }

@@ -1,7 +1,14 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Portal.Api.Category;
 using Portal.Api.Clocking;
+using Portal.Api.Export;
 using Portal.Api.Identity;
 using Portal.Domain.Clocking;
+using Portal.Domain.Directory;
+using Portal.Infrastructure.AdDirectory;
 using Portal.Tests.StandIns;
 using Portal.Web.Pages;
 using Xunit;
@@ -10,21 +17,40 @@ namespace Portal.Tests.Unit;
 
 /// <summary>
 /// CLS-002 ClockingView — the clocking page model renders the one button matching the
-/// employee's status (FR-001, CON-001) and the employee's own current-month history, and
-/// the page markup carries exactly one page-level script and one clocking button.
+/// employee's status (FR-001, CON-001) and the employee's own current-month history, the
+/// Export CSV control of UC-009 with its two inline refusals, and the SS-01 session-expired
+/// state; the page markup carries exactly one page-level script and one clocking button.
 /// </summary>
 public class ClockingPageTests
 {
     private static readonly DateTimeOffset Now = new(2026, 6, 22, 12, 0, 0, TimeSpan.Zero);
 
-    private static ClaimsPrincipal Employee(string account) => new(new ClaimsIdentity(
-        new[] { new Claim("sAMAccountName", account), new Claim("name", account) }, "oidc"));
+    private static ClaimsPrincipal Employee(string account, bool hr = false)
+    {
+        var claims = new List<Claim> { new("sAMAccountName", account), new("name", account) };
+        if (hr)
+        {
+            claims.Add(new Claim("groups", "Portal-HR"));
+        }
 
-    private static ClockingModel CreateModel(StandInClockingRepository store)
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, "oidc"));
+    }
+
+    private static ClockingModel CreateModel(StandInClockingRepository store, IClockingExport? export = null)
     {
         var clocking = new ClockingService(store, new FixedTimeProvider(Now));
-        var authorisation = new PortalAuthorizer(new PortalIdentityOptions { AccountClaimType = "sAMAccountName" });
-        return new ClockingModel(clocking, authorisation, new FixedTimeProvider(Now));
+        var authorisation = new PortalAuthorizer(new PortalIdentityOptions
+        {
+            AccountClaimType = "sAMAccountName",
+            HrGroupClaimValue = "Portal-HR"
+        });
+        return new ClockingModel(clocking, authorisation, export ?? new SpyClockingExport(), new FixedTimeProvider(Now));
+    }
+
+    private static ClockingModel WithCaller(ClockingModel page, ClaimsPrincipal principal)
+    {
+        page.PageContext = new PageContext { HttpContext = new DefaultHttpContext { User = principal } };
+        return page;
     }
 
     [Fact]
@@ -100,6 +126,128 @@ public class ClockingPageTests
         Assert.Equal(new DateOnly(2026, 6, 22), page.Status.CalendarDate);
     }
 
+    // --- SS-01: the session-expired inline state (refusal contract; Implementation Model#F10) ---
+
+    [Fact]
+    public async Task A_page_load_from_a_session_with_no_account_claim_renders_the_session_expired_state_and_reads_nothing()
+    {
+        var store = new StandInClockingRepository();
+        var page = CreateModel(store);
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim("name", "Nobody") }, "oidc"));
+
+        await page.LoadAsync(principal);
+
+        Assert.True(page.SessionExpired);
+        Assert.Null(page.Caller);
+        Assert.Null(page.ButtonLabel);
+        Assert.Empty(page.History);
+        Assert.Equal(0, store.RowCount);
+    }
+
+    [Fact]
+    public async Task The_export_action_renders_the_session_expired_state_and_calls_no_exporter()
+    {
+        var export = new SpyClockingExport();
+        var page = WithCaller(
+            CreateModel(new StandInClockingRepository(), export),
+            new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim("name", "Nobody") }, "oidc")));
+        page.Year = 2026;
+        page.Month = 6;
+
+        var result = await page.OnGetExportAsync(CancellationToken.None);
+
+        Assert.IsType<PageResult>(result);
+        Assert.True(page.SessionExpired);
+        Assert.False(page.ExportRefused);
+        Assert.Equal(0, export.Calls);
+    }
+
+    // --- CLS-002 export entry: INT-003 and its two inline refusals (UC-009) ---
+
+    [Fact]
+    public async Task The_export_action_returns_the_CSV_for_the_HR_administrator()
+    {
+        var export = new SpyClockingExport();
+        var page = WithCaller(CreateModel(new StandInClockingRepository(), export), Employee("lgomez", hr: true));
+        page.Year = 2026;
+        page.Month = 6;
+
+        var result = await page.OnGetExportAsync(CancellationToken.None);
+
+        var file = Assert.IsType<FileStreamResult>(result);
+        Assert.Equal("text/csv", file.ContentType);
+        Assert.Equal("clocking-2026-06.csv", file.FileDownloadName);
+        Assert.Equal(1, export.Calls);
+    }
+
+    [Fact]
+    public async Task The_export_action_refuses_an_employee_inline_and_calls_no_exporter()
+    {
+        var export = new SpyClockingExport();
+        var page = WithCaller(CreateModel(new StandInClockingRepository(), export), Employee("mtorres"));
+        page.Year = 2026;
+        page.Month = 6;
+
+        var result = await page.OnGetExportAsync(CancellationToken.None);
+
+        Assert.IsType<PageResult>(result);
+        Assert.True(page.ExportRefused);
+        Assert.Equal(0, export.Calls);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(2026, 0)]
+    [InlineData(2026, 13)]
+    public async Task The_export_action_refuses_a_malformed_month_inline_and_calls_no_exporter(int year, int month)
+    {
+        var export = new SpyClockingExport();
+        var page = WithCaller(CreateModel(new StandInClockingRepository(), export), Employee("lgomez", hr: true));
+        page.Year = year;
+        page.Month = month;
+
+        var result = await page.OnGetExportAsync(CancellationToken.None);
+
+        Assert.IsType<PageResult>(result);
+        Assert.True(page.MonthRefused);
+        Assert.Equal(0, export.Calls);
+    }
+
+    [Fact]
+    public async Task The_export_action_stays_inline_with_no_file_when_the_directory_is_unreachable()
+    {
+        var directory = StandInDirectory.WithDeclaredFixture();
+        directory.Failure = new DirectoryReadUnavailableException("The Active Directory read failed.");
+        var store = new StandInClockingRepository();
+        var exporter = new ClockingReportExporter(
+            store,
+            new WorkerCategoryService(new StandInCategoryRepository()),
+            directory);
+        var page = WithCaller(CreateModel(store, exporter), Employee("lgomez", hr: true));
+        page.Year = 2026;
+        page.Month = 6;
+
+        var result = await page.OnGetExportAsync(CancellationToken.None);
+
+        Assert.IsType<PageResult>(result);
+        Assert.True(page.NoConnection);
+    }
+
+    [Fact]
+    public async Task The_HR_controls_are_rendered_for_the_HR_administrator_only()
+    {
+        var employee = CreateModel(new StandInClockingRepository());
+        var hr = CreateModel(new StandInClockingRepository());
+
+        await employee.LoadAsync(Employee("mtorres"));
+        await hr.LoadAsync(Employee("lgomez", hr: true));
+
+        Assert.False(employee.IsHrAdministrator);
+        Assert.True(hr.IsHrAdministrator);
+    }
+
+    // --- The markup ---
+
     [Fact]
     public void The_page_markup_references_one_script_and_one_clocking_button()
     {
@@ -109,6 +257,8 @@ public class ClockingPageTests
         Assert.Equal(1, CountOccurrences(markup, "<script"));
         Assert.Contains("id=\"clocking-button\"", markup);
         Assert.Contains("data-clocking-kind=\"@Model.ButtonKind\"", markup);
+        Assert.Contains("handler=Export", markup);
+        Assert.Contains("Model.SessionExpired", markup);
     }
 
     [Fact]
@@ -160,6 +310,22 @@ public class ClockingPageTests
         }
 
         return count;
+    }
+
+    private sealed class SpyClockingExport : IClockingExport
+    {
+        public int Calls { get; private set; }
+
+        public Task<ExportResult> ExportMonthAsync(int year, int month, CancellationToken cancellationToken = default)
+        {
+            Calls++;
+            return Task.FromResult(new ExportResult
+            {
+                FileName = $"clocking-{year:D4}-{month:D2}.csv",
+                RowCount = 0,
+                Csv = new MemoryStream()
+            });
+        }
     }
 
     private sealed class FixedTimeProvider : TimeProvider
