@@ -2645,6 +2645,24 @@ The rows TC-069..TC-093 read. None is added to the shared base seed: each is app
 
 **Test data rules these rows depend on.** An invented value is never a fixture value: a fifth category, an empty title, a malformed month reference and a refused pair are inputs whose expected outcome is the refusal. The news fixture dates are declared, not derived from a clock — TC-078 injects the clock instead, so a rule of the portal's own cannot be hidden by the test's own date. The directory write counter stands at 0 before TC-080 and TC-090 read it: the assertion is the count, not the absence of a code path.
 
+### Fixture rows for the Construction iteration 2 Test Cases
+
+The rows TC-095..TC-103 read. None is added to the shared news seed the Construction iteration 1 cases use (F22..F25): each case arranges its own datum on its own identifiers, so no earlier case's expectation moves and TC-082's list, TC-088's row counts and TC-089's featured state stay exactly as designed.
+
+| Fixture row | What it puts in the store, the directory or the session | Which cases read it |
+|---|---|---|
+| F31 | **not seeded** — applied inside TC-095: the news driver's audit-insert fault hook, armed to make the `AppendAsync` call fail inside the transaction a news change opens, and disarmed for the control re-run | TC-095 |
+| F32 | **not seeded** — applied inside TC-096: a request body carrying `actorAccount = m.torres` and a header `X-Actor: m.torres`, issued under the `l.gomez` HR session | TC-096 |
+| F33 | one published item A, featured — the banner state the three refusal cases read | TC-097, TC-099 |
+| F34 | **not seeded** — applied inside TC-098: `UnpublishAsync(999999)`, an identifier naming no `news_item` row | TC-098 |
+| F35 | **not seeded** — applied inside TC-099: item B, published and not featured, edited with a fifth category and the feature flag newly set | TC-099 |
+| F36 | three published items dated 2026-06-15 (General), 2026-06-18 (Events) and 2026-06-20 (HR, featured) — the banner under a filter that excludes it | TC-100 |
+| F37 | **not seeded** — applied inside TC-101: the `audit_record` event histogram read before and after the three refused or no-op calls | TC-101 |
+| F38 | **not seeded** — applied inside TC-102: an employee session without the HR group claim, and a short-expiry HR session whose expiry elapses between page load and submit | TC-102 |
+| F39 | **not seeded** — applied inside TC-103: a second HR user `c.mendez` holding an HR session beside `l.gomez` | TC-103 |
+
+**Test data rules these rows depend on.** A fifth category (`Finance`), an empty title, a request-supplied actor and an unknown identifier are inputs whose expected outcome is a refusal — never seeded as valid data. The audit-insert fault hook of TC-095 is a harness facility, not a store row: it exists because SS-03's one-transaction rule can only be proven by making the audit insert fail. The `audit_record` histogram is read before and after, because a count alone cannot tell an appended row from a replaced one.
+
 ## Traceability
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
