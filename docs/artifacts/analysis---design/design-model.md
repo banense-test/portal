@@ -3364,6 +3364,26 @@ The gateway reads the six AD-owned employee fields and nothing else. Group membe
 |---|---|---|
 | HTTPS to the corporate browser, bound to the internal corporate network | the request originates inside the corporate network (NFR-007) | every request enters the one ASP.NET Core process through this endpoint; no second listener and no external binding exists; the OIDC redirect to the internal Keycloak and the LDAP read are intra-network calls (CON-014) |
 
+### API-001 POST /api/clocking/press — COMP-002
+
+The one HTTP endpoint the portal takes a browser write on: the clocking press of CLS-011 cannot call INT-001 in process (CON-012 — a page-level script, no SPA). It is not a component boundary — it is the HTTP entry of COMP-002, mapped by the component's own module file under `src/Portal.Web/Composition/` and handled by `ClockingPressHandler` before INT-001.
+
+| Field | Rule |
+|---|---|
+| Request body | exactly `{ kind : "ClockIn" \| "ClockOut", pressedAtUtc : ISO 8601 instant, idempotencyKey : uuid }` — the three fields are read and no others; the employee account is never a field (CON-009) |
+| `pressedAtUtc` | the instant the employee pressed the button, as the browser stamped it — the server accepts it and never substitutes its receipt time (AC-005) |
+| `idempotencyKey` | a non-empty GUID generated at the press; the same key on a retry answers with the row the first press produced |
+| 200 | `{ recordedAtUtc, calendarDate, wasDuplicate }` — the recorded time in UTC, the Madrid calendar date it belongs to, and whether this answer is a duplicate |
+| 400 | `{ error }` — the body is malformed: an unknown kind, an unparseable instant, a missing or empty key, invalid JSON. Terminal: the script clears the pending press and retries nothing |
+| 409 | `{ error }` — the day rule of CON-001 refuses the press: a second effective Clock In on that date, or a Clock Out with no effective Clock In. Terminal: the script clears the pending press and retries nothing |
+| 401 / 403 | the session is not authenticated, or expired inside the 5-minute hold — the press is refused and no row is written |
+| 5xx, or the network is unavailable | the answer class the script retries for up to five minutes with the same `pressedAtUtc` and the same `idempotencyKey` (AC-005, SS-12) |
+| authentication | the session established against the existing Keycloak (NFR-004); the caller is resolved by INT-007 `ResolveCallerAsync`, and the account written is that caller's sAMAccountName |
+| audit | no audit row is written on this path (SS-03) — the stored row carries who and when |
+| latency | under 1 second: one key lookup and one insert, no external call (NFR-001) |
+
+`ClockingPressHandler.TryParseRequest` validates the body before any application call, so a malformed request never reaches INT-001; `ClockingPressHandler.HandleAsync` resolves the caller through INT-007 and calls INT-001 `RecordPressAsync`. `ClockingRuleViolationException` from INT-001 is the 409 above.
+
 ## Boundary Classes and Navigation Map
 Eleven boundary classes CLS-001..CLS-011, one per screen or client-side control, all inside COMP-001 Portal Pages. The section carries five blocks: the boundary classes per screen with the interfaces each one may call; the navigation map — boundary classes as states, the interface operation on each transition, the guard that admits it; the state-to-boundary-class verification, with the sidebar entry-to-state resolution and the transitions the Elaboration E-2 design-level realizations fix; the reachability and guard rules the map depends on; and the UI Patterns every screen follows. The screen-level topology and the Salt wireframes are the Interaction storyboards block of the Use-Case Model's Use-Case Specifications section; the navigation map here binds every state of that topology to its boundary class and every transition to the operation behind it. The UI Designer opened the Design Class numbering with CLS-001..CLS-011; the Designer continues from CLS-012.
 
