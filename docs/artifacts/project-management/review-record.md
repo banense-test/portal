@@ -1534,51 +1534,11 @@ Both round-1 concerns were answered and upheld by the Reviewer lens: the failing
 | Critical findings | 0 — no Critical-escalation ask; the gate is held by five open Major records and the four unmet or partly met exit criteria (EC-30, EC-31, EC-41, EC-42), not by a Critical |
 
 ### Code Reviewer lens
-<!-- review: Elaboration I3 -->
+<!-- review: Elaboration I4 -->
 
-```plantuml
-@startuml
-title Disposition — the review decision chain of this turn
+Disposition: **Approved with recorded follow-up** — the gate this lens enforces is per-PR and it has now released its blocker: PR #24, the R014 composition-root mechanism, carries terminal disposition APPROVED (review 6437835951), superseding this lens's own earlier CHANGES REQUESTED (review 6431265244) after every requested fix was verified on the reworked head.
 
-skinparam objectAttributeIconSize 0
-
-object "S_RECONCILE ledger" as ledger
-ledger : open = 1 (F6 on PR 10 head)
-ledger : resolved = 0 closed = 0 deferred = 0 rejected = 0
-ledger : F1..F5 already carry iteration-2 resolutions
-
-object "PR queue" as queue
-queue : ready-for-review branch = feature E3-R014-composition-root
-queue : PR 24 opened by this reviewer base iteration E3
-queue : 5 open PRs target iteration E2 - not this turn's base
-
-object "Verdict" as verdict
-verdict : PR 24 = CHANGES REQUESTED review 6431265244
-verdict : Major = 1 (F7 composition root inline endpoint)
-verdict : Minor = 3 (F8 retry branch, F9 script harness, F6 persisted)
-verdict : CI = green run 50650173709 - quality findings only
-
-verdict --> ledger : F6 persists - owner told to carry the fix
-verdict --> queue : terminal state written - integrator unblocked
-@enduml
-```
-
-Dispositions this review:
-
-| PR | Decision (terminal) | Gate |
-|---|---|---|
-| PR #24 | CHANGES REQUESTED — review 6431265244 | 1 Major (F7) must land before approval; 3 Minor may ride the same PR or the rework chain |
-| PRs #1, #2, #3, #10, #12, #13 | no terminal decision this turn — their base is iteration/E2, not the turn's base iteration/E3 | queue of the E2 re-review cycle; every one carries its review chain in the finding ledger and the Issue #15 rebase work order |
-
-The five E2 PRs are NOT abandoned: their defects live in the finding ledger (F1–F5 resolved in iteration 2; F6 re-recorded open this iteration) and the Change Request registry holds their rework orders (Issue #15 rebases all three; Issues #5, #6, #7, #8 name their verification criteria). Nothing in this turn weakens those chains; the re-review vehicles enter the S2 loop the turn their rebase lands on the E2 handoff.
-
-Open actions on the Implementation Model:
-
-| Finding | Owner | Where it must land |
-|---|---|---|
-| F7 | Implementer (PR #24 rework) | Program.cs — endpoint mapping moved to a ClockingModule extension; host file reduced to module call lines |
-| F8 | Implementer (PR #24 rework or the increment) | clocking-retry.js — response-class branch: 4xx terminal, network/5xx retried |
-| F9 | Implementer (PR #24 rework or the increment) | script-harness test area executing clocking-retry.js per the SAD test tree |
-| F6 | Implementer (PR #10 head, or supersede by PR #24) | DefaultMonth() defaulting Year and Month together, with its four regression tests |
-
-Milestone reading (for the review, not for this record to decide): the composition-root mechanism is real and reviewed; the iteration closes only when F7 lands and the E2 vehicle chain re-enters review — the gates the Change Request registry already orders.
+- 0 Critical, 0 Major open of this lens; 1 Minor open (#F10, `contained-defect`, owner Implementer, rides the next Implementer turn; it does not reopen the R014 verdict and holds no milestone by itself).
+- What the approval releases: the register's integration order can proceed past its head element — the merge into `iteration/E3`, the post-merge CI verification, and the iteration-close pull request to `main` that EC-30/EC-41/EC-42 wait on. Those acts belong to the Integrator; the E-2 vehicle re-reviews (PR #13, #12, #10 and the E-1 originals) hold their rework orders on the approved change requests (#15, #5, #6, #7, #8) and remain pending by design until their rebased heads return.
+- What this disposition is NOT: it is not the LCA milestone sanction. The milestone exit criteria (EC-30 executable architecture on the head of `main`, EC-31 first executed results, EC-36 the architecture-build gate verdict, EC-40/41/42) remain unmet while nothing is merged and no Architecture Build has run; the gate question is asked after a satisfactory moderation, not now.
+- Follow-up register: Implementation Model#F10 (Implementer); the pending vehicle dispositions listed on the defect-distribution and PR-disposition diagrams above; the E-2 chain re-review is the next reviewer turn on those vehicles.
