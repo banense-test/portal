@@ -260,11 +260,13 @@ Impact of every open CR against the architecture baseline (Software Architecture
 
 ```plantuml
 @startuml
-title Portal — change requests open against the architecture baseline, Construction iteration 1: CR Issue to affected artifact to affected use case
+title Portal — change requests open against the architecture baseline, Construction iteration 2: CR Issue to affected artifact to affected use case
 
 skinparam componentStyle rectangle
 
-package "Change requests — SCM issues, 13 open" {
+package "Change requests — SCM issues, 15 open" {
+  rectangle "Issue #44\nPR #39 refused on build structure;\nthe dead-path pipeline copy\ncritical · local" as I44
+  rectangle "Issue #45\nC-2 news increment on no ref —\nno News area, no news page,\nno news test\ncritical · cross-cutting" as I45
   rectangle "Issue #5\nAC-005 client half executes;\nvehicle PR #13 not merged\nhigh · cross-cutting" as I5
   rectangle "Issue #6\nCSV export store-side month read\nunasserted\nhigh · local" as I6
   rectangle "Issue #7\nLDAP wire read executes;\nvehicle PR #12 not merged\nhigh · local" as I7
@@ -281,6 +283,8 @@ package "Change requests — SCM issues, 13 open" {
 }
 
 package "Affected artifacts" {
+  rectangle "github/workflows/ci.yml and github/\non iteration/C1" as A44
+  rectangle "COMP-005 News Service (INT-004),\nCOMP-009 Audit Trail (INT-008),\nTBL-002, TBL-004, Pages/News\nand the news test suite" as A45
   rectangle "tests/scripts/clocking-retry.harness.mjs\nand its [Fact] suite" as A12
   rectangle "tests/Portal.Tests/Unit/ClockingPageTests.cs" as A40
   rectangle "COMP-004 Clocking Report Export\nCLS-015, CLS-016, INT-003" as A3
@@ -296,13 +300,16 @@ package "Affected use cases, requirements and risks" {
   rectangle "UC-001\nFR-001, AC-005, CON-001, CON-008" as U1
   rectangle "UC-007\nFR-007, CON-006, R001" as U2
   rectangle "UC-009\nFR-009, CON-008, CON-009, CON-021" as U3
+  rectangle "UC-002..UC-006\nFR-002..FR-006, CON-003, CON-021" as U9
   rectangle "UC-005, UC-006\nCON-003" as U4
   rectangle "UC-011\nCON-002, SS-12" as U5
   rectangle "UC-008\nCON-005" as U6
   rectangle "UC-010\nFR-010, FR-009" as U8
-  rectangle "NFR-003\nR013" as U7
+  rectangle "NFR-003\nNFR-005" as U7
 }
 
+I44 --> A44
+I45 --> A45
 I5 --> A12
 I35 --> A12
 I41 --> A12
@@ -317,6 +324,11 @@ I19 --> A7
 I20 --> A9
 I28 --> A11
 
+A44 --> U1
+A44 --> U2
+A44 --> U3
+A45 --> U9
+A45 --> U3
 A12 --> U1
 A40 --> U1
 A3 --> U3
@@ -338,6 +350,14 @@ A11 --> U1
 A11 --> U2
 A11 --> U3
 
+note bottom of I44
+  Issue #44 holds the merge of the iteration-close PR #39, the baseline
+  tag and the declared build run at the then-head of main (EC-62, EC-63).
+end note
+note bottom of I45
+  Issue #45 is the whole planned C-2 increment: UC-002..UC-006 have no
+  executable behaviour on any ref.
+end note
 note bottom of I15
   Issue #15 gates #6 and #20 and the mechanism residual the merged
   iteration branch does not carry: the correction service (INT-002),
@@ -345,19 +365,13 @@ note bottom of I15
   assignment path. It also holds the merge of the vehicles that
   carry #5 and #7.
 end note
-note bottom of I18
-  Issue #18 is a precondition on the evidence #17 and #19 produce:
-  a run without the store reports green.
-end note
-note bottom of I28
-  TC-057 left this CR's list when Issue #34 restated it; the CR
-  still names the eleven cases it carries.
-end note
 @enduml
 ```
 
 | Issue | Affected artifact (section / path) | Affected use cases and Test Cases | Impact | Cost impact | Schedule impact | Verification that closes it |
 |---|---|---|---|---|---|---|
+| #44 | `github/workflows/ci.yml` and the `github/` directory on `iteration/C1`; the iteration-close pull request PR #39 | UC-001 (FR-001), UC-007 (FR-007), UC-009 (FR-009) — the increment the pull request carries. EC-62, EC-63 | local — one file at a dead path; no source file, no component boundary, no interface contract, no architectural decision reopened | [ASSUMPTION — requires validation] one file removal from the iteration branch plus the gate re-run; basis — the tree already carries the sole declared pipeline at `.github/workflows/ci.yml` and the branch is CI-green at 766a61b2 (run 50843845889) | EC-62 (merged, baseline tagged) and EC-63 (green run at the then-head of `main`) cannot close while PR #39 is `CHANGES_REQUESTED`; the C-1 baseline cannot be tagged | the Iteration Baseline Review re-verdicts PR #39 APPROVED on a tree that carries no `github/` directory; PR #39 merges and the C-1 baseline is tagged; the declared build runs green at the then-head of `main` |
+| #45 | `src/Portal.Api/News` (COMP-005, INT-004); `src/Portal.Api/Audit` (COMP-009, INT-008); `src/Portal.Infrastructure` repositories for TBL-002 `news_item` and TBL-004 `audit_record`; `src/Portal.Web/Pages/News` and the HR news pages; `tests/Portal.Tests` | UC-002 (FR-002), UC-003 (FR-003), UC-004 (FR-004), UC-005 (FR-005), UC-006 (FR-006); CON-003, CON-021, NFR-003, NFR-005. TC-071..TC-073, TC-077..TC-079, TC-082..TC-089, TC-095..TC-103, and TC-035, TC-040, TC-058, TC-072 | cross-cutting — two designed components, their store repositories, the employee and HR web pages and the news test suite; the baseline is not amended | [ASSUMPTION — requires validation] the largest work item of Construction C-2 — two components and their interfaces, two store repositories, the employee and HR news pages and the news suite; basis — the Design Model inventory fixes the components and the C-1 execution measured no comparable build | EC-75 (UC-002..UC-006 implemented, integrated and tested on the head of `main`) and EC-76 (the assertions reach a verdict) cannot be met; five of the eleven declared use cases have no executable behaviour on any ref | UC-002..UC-006 are implemented, integrated and tested on the head of `main` with the increment's build green, and TC-071..TC-073, TC-077..TC-079, TC-082..TC-089, TC-095..TC-103 and TC-035, TC-040, TC-058, TC-072 carry an executed verdict at that head |
 | #40 | `tests/Portal.Tests/Unit/ClockingPageTests.cs` | UC-001 (FR-001, CON-008). TC-070 | local — one assertion in an existing unit suite; no production code, no component boundary | [ASSUMPTION — requires validation] one assertion at an injected boundary clock; basis — the suite and its injected clock already run on CI at run 50816295162 | TC-070 stays Partial until the boundary assertion lands | TC-070 carries its boundary assertion executing in the CI run at the ref and reaches a verdict its own criterion decides |
 | #41 | `tests/scripts/clocking-retry.harness.mjs`; `tests/Portal.Tests/Script/ClockingRetryScriptHarnessTests.cs` | UC-001 (FR-001, NFR-004, NFR-005, AC-005). TC-069 | local — one harness scenario and one `[Fact]`; the harness already provides the stub DOM, localStorage, fetch and virtual clock | [ASSUMPTION — requires validation] one scenario and one `[Fact]`; basis — the harness and its suite execute on CI at run 50816295162 with Node 22 provisioned | TC-069 cannot reach Pass on its own criterion until the scenario exists | TC-069 carries its 401 harness scenario executing in the CI run at the ref and reaches a verdict its own criterion decides |
 | #35 | `tests/scripts/clocking-retry.harness.mjs`; `tests/Portal.Tests/Script/ClockingRetryScriptHarnessTests.cs` | UC-001 (FR-001, AC-005, NFR-004, CON-002), UC-009 (FR-009, CON-008). TC-047, TC-067, TC-068 | local — three assertions in the existing script-harness suite | [ASSUMPTION — requires validation] three harness scenarios and their `[Fact]`s; basis — the harness runs on CI at run 50816295162 | TC-047 stays Partial and TC-067 and TC-068 stay Blocked until the scenarios land | each of the three cases carries its assertion executing in the CI run at the ref and reaches a verdict its own criterion decides |
@@ -372,9 +386,7 @@ end note
 | #6 | `src/Portal.Api` Export area — COMP-004: CLS-015, CLS-016, INT-003; the store-side month read behind `ExportMonthAsync` | UC-009 (FR-009, CON-008, CON-009). TC-028, TC-053, TC-064 | local — one component's store-side read; ADR-008 isolates the contract in COMP-004 as designed | [ASSUMPTION — requires validation] an assertion over `NpgsqlClockingRepository`'s month window; basis — the exporter and its contract tests execute at run 50816295162 | the Madrid month window is asserted over a fixture repository only; TC-028 stays Partial and TC-053 and TC-064 stay Blocked | the CSV contract Test Cases execute on a run at the iteration head — the month window read against PostgreSQL 18, the DST day and the two-deep chain included |
 | #20 | `docs/BRANCHING_STRATEGY.md` — Branch naming conventions (Configuration Manager's document) | UC-009 (FR-009) — the branch carries PR #10's change | local — one branch name; no code, no design artifact, no baseline | [ASSUMPTION — requires validation] a branch reissue folded into the rebase #15 already requires; basis — no separate handoff | none — the violation holds no merge, no baseline and no exit criterion | the reissued branch name matches a pattern published in `docs/BRANCHING_STRATEGY.md`, and PR #10 is opened from it onto the iteration branch |
 
-**No architectural CR.** None of the open CRs is `impact:architectural`; the Software Architecture Document and the Design Model are not amended by any of them. Cost figures are tagged because no time or token figure for a correction has been measured; the basis named is the artifact count, not an hours estimate.
-
-**The one CR closed this iteration.** #34 — TC-057 restated to the declared UC-009 A8 refusal, reaching Pass at CI run 50816295162 on `iteration/C1` at e546217c. Its impact row left this table with it. Issue #28's row now names the eleven cases it still carries: TC-057 left that list when #34 restated it.
+**No architectural CR.** None of the fifteen open CRs is `impact:architectural`; the Software Architecture Document and the Design Model are not amended by any of them. #45 builds COMP-005 and COMP-009 to the inventory the Design Model already declares and to rules the declared contract already fixes (CON-003, CON-021, NFR-003, NFR-005). Cost figures are tagged because no time or token figure for a correction has been measured; the basis named is the artifact count, not an hours estimate.
 ## Decisions and Status
 ### CCB decisions taken
 
