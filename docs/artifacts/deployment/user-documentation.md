@@ -780,13 +780,18 @@ stop
 | The portal answers on the HTTPS endpoint from a corporate workstation | the sign-in redirect to Keycloak, not a certificate or connection error |
 | Sign in with a corporate account | you land on the clocking card; the sidebar shows the entries for your AD group |
 | Sign in with an account in the HR AD group | the sidebar additionally shows the HR Administrator entries |
+| Open the News page | the published items newest first, each with title, body, date and category; a banner at the top when one item is featured, and no banner when none is |
 | Open the Directory and search for a colleague | the colleague's entry shows the six AD fields plus the worker category; an empty AD field shows an em dash |
 | Record a test clocking | the card confirms the recorded time in Madrid local time |
 | Open Clocking report as an HR Administrator and export the month | a CSV with the eight columns `EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected`, in that order |
 | Export as a non-HR account | refused — nothing read, no file produced |
-| Stop the network path to Active Directory and open the Directory | the no-connection message, and no cached data |
+| Publish a test news item as an HR Administrator, then open the News page | the item appears newest first; a second item published with the featured flag un-features the first — at most one banner |
+| Unpublish the test item | it disappears from the News page and stays in the HR news list; nothing is deleted |
+| Open the publish form as a non-HR account | the entry is not shown, and the call is refused server-side |
+| Read the `TBL-004 audit_record` table after those actions | one row per publish, edit and unpublish, carrying the actor, the timestamp and the news item as its subject |
+| Stop the network path to Active Directory and open the Directory, then the News page | the no-connection message on each, and no cached data |
 
-After verification, the test clocking and the test CSV are ordinary records in the portal: a clocking is corrected or inserted by HR through the portal's correction form, never by writing to the database.
+After verification, the test clocking, the test CSV and the test news item are ordinary records in the portal: a clocking is corrected or inserted by HR through the portal's correction form, and a news item is edited or unpublished through the portal's HR news screens — never by writing to the database.
 
 ### Configuration reference
 
