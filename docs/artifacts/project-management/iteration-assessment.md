@@ -1892,6 +1892,32 @@ end note
 
 **Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. The OPTIONAL artifacts whose triggers did not fire stay omitted. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands. The declared scope, the eleven use cases and the five acceptance criteria are unchanged: no use case was cut, deferred or added, and no agent role was added.
 
+### Elaboration iteration 4 — external changes
+
+**The CCB dispositioned this iteration's change requests and closed two.** Every open change request is an N+1 adjustment for its Owner role; the ledger is the Change Request artifact and the live state machine is the SCM issue tracker.
+
+| Issue | Owner role | Priority | Change required | N+1 adjustment it forces |
+|---|---|---|---|---|
+| #35 | Tester | high | Three further harness scenarios and their facts: TC-047 a session expiring at 120 s of the hold; TC-067 a held press delivered under the next employee's session; TC-068 a client timestamp away from the server's clock | The script harness executes the page script and does not drive these three; they close as the Tester's next turn |
+| #34 | Test Designer | medium | Restate TC-057 to the declared UC-009 A8 refusal and the inline-refusal state the page renders, or retire it as covered by TC-056 | The one failing case is a case-design defect, not an implementation defect; no release is held |
+| #28 | Tester | high | The assertion each of the named cases needs to reach its verdict | A designed boundary with no assertion cannot fail |
+| #5, #7 | Tester | high | The executed evidence is satisfied at CI run 50773104620; what remains is the merge of PR #13 and PR #12 | Each closes when its linked pull request merges — the closure guard refuses while one is open |
+| #6 | Implementer | high | The store-side half of the month read: `NpgsqlClockingRepository`'s Europe/Madrid month window asserted against PostgreSQL 18 | Verification criterion not met; the export contract executes and the store-side read is unasserted |
+| #8 | Integrator | high | The criterion requires a green run at the then-head of `main` in which a store constraint fires and a gateway binds | PR #33 is open; the merged iteration branch is not merged to `main` yet |
+| #15, #17, #18, #19, #20 | Implementer, Tester | critical / high / low | The rebase over one composition root; the assertions that fire the store constraints; the explicit failure when the store is absent; the guard branches and CHECKs; the branch name | Each stands open on its own criterion and closes as its executor's next turn lands it |
+
+**#26 and #27 are closed `cr:complete`** — #26 on the composition of the four modules over one composition root on the merged iteration branch (PR #24 merged; PR #33 open), #27 on TC-056 reaching Pass at CI run 50773104620. **None was deferred and none rejected**; every open one names the reason it stays open.
+
+**The self-audit process defects the tracker carries are not change requests**, and the CCB minted no CR from them.
+
+**What moved outside the baseline, and it is not a scope change.** One fact of observable state, registered as a risk rather than as a change request: the composition merged into `iteration/E3` and the iteration-close pull request PR #33 (`iteration/E3` → `main`) is open, so the head of `main` still carries no architectural mechanism (R014 re-scored Moderate on the merge, R011's avoid stage outstanding). It changes no declared requirement or constraint.
+
+**No stakeholder answer changed the baseline during the iteration.** Twenty-four human interactions were recorded as taken; the measured waiting time for them is 0:00:00 of queue time. The one pending stakeholder act is the LCA confirmation gate, which follows this assessment.
+
+**No finding changed the declared scope.** Every finding open at this close is a correction inside the baseline — the Reviewer lens's four contained findings on the Software Architecture Document and the Design Model, the Test Manager's Test Evaluation Summary#F9, and the Code Reviewer's Implementation Model#F10 newly recorded. None names a scope change.
+
+**Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. The OPTIONAL artifacts whose triggers did not fire stay omitted. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands. The declared scope, the eleven use cases and the five acceptance criteria are unchanged: no use case was cut, deferred or added, and no agent role was added.
+
 ## Rework Required
 **The findings open at the E-1 close.** Ten finding records stood open in the findings ledger as the E-1 assessment was written; the LCA milestone review that followed re-inspected every one. No Critical was open. Five were Major and held the milestone; one was Info.
 
