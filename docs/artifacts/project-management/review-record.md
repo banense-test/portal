@@ -1214,64 +1214,75 @@ end note
 **The stakeholder gate is not put by this lens.** Gate B is the Management Reviewer's, asked once after the Review Coordinator finds this review satisfactory. This lens's disposition is the artifact-level input to that gate: nothing this turn minted or left open blocks the Review Coordinator's read of it.
 
 ### Business Reviewer lens
-<!-- review: Elaboration I3 -->
+<!-- review: Elaboration I4 -->
+
+<!-- review: Elaboration I4 -->
 
 **Verdict: [BR-OK-INACTIVE] — Discipline NOT APPLICABLE per DC §4**
 
-The DC §4 classification recorded by the Process Engineer at this milestone, read via get_dc_classification at this LCA milestone review: `isBusinessProcessLed = false` — "Cuba Corp does not ask the portal to model, document or redesign a business process. The declared goals (FR-001..FR-011) are system use cases the portal supports by recording clockings, publishing news and reading AD (CON-006), and the declared business rules (CON-001..CON-005, CON-021) are constraints carried by the Supplementary Specification. There is no business-rule set, no business vocabulary and no to-be process for the Business Process Analyst to assess, so the Business Modeling discipline is inactive and the Business Process Analyst takes no turn." The same record classifies `real-time-system = false` — the Capsule Designer likewise takes no turn.
+The DC §4 classification recorded by the Process Engineer, read via get_dc_classification at this LCA milestone review: `isBusinessProcessLed = false` — "the portal is an internal web application for 200 Cuba Corp employees whose three declared processes (clocking, news, directory) are HR-administered internal tasks, not a business process the portal models or re-engineers; the Business Process Analyst does not take a turn" (classifiedAtUtc 2026-12-21T09:23:15Z; criteriaTriggered — DC §4 and §10 re-evaluated per the iteration entry checkpoint, no criterion triggered, both verdicts unchanged from the Development Case). The same record classifies `real-time-system = false` — the Capsule Designer likewise takes no turn.
 
-**Tool-verified coverage ascertainment at Elaboration iteration 3 (no re-reading of whole artifacts; the Use-Case Model was loaded once this milestone and read top to bottom):**
+**Tool-verified coverage ascertainment at Elaboration iteration 4 (targeted reads only; the Review Record was never read whole):**
 
 | Check | Result |
 |---|---|
-| Business use cases / business workers / business entities in the Use-Case Model | None present — zero business sections; eleven system UCs (UC-001..UC-011) refine FR-001..FR-011 under the Requirements discipline |
-| Glossary | Not registered — the specialist-vocabulary trigger never fired; nothing to count |
-| Business-process-led classification | false (classifiedAtUtc 2026-12-20T15:55:59.9344400Z; criteriaTriggered — four DC §4 evaluations, both verdicts false, no criterion triggered) |
-| Findings ledger (read this milestone) | Zero findings of the BusinessReviewer lens on any registered artifact — open or resolved, any phase |
-| Change Request ledger (read this milestone) | Open CRs #26, #27, #28, #15, #18, #17, #19, #20, #5-#8 — owners: Implementer, Integrator, Tester; none owned by Business Modeling or by this lens |
+| Business use cases / business workers / business entities in the Use-Case Model | None present — the model carries no business sections at all; eleven system UCs (UC-001..UC-011) refine FR-001..FR-011 under the Requirements discipline |
+| Glossary | Not registered among the 13 project artifacts — the specialist-vocabulary trigger never fired; nothing to count |
+| Business-process-led classification | false (classifiedAtUtc 2026-12-21T09:23:15.8368600Z; rationale cited above) |
+| Findings ledger (read this milestone) | Zero findings of the BusinessReviewer lens on any registered artifact — open or resolved, any phase; the open entries belong to the Reviewer (six over two logical defects), the Code Reviewer (#F10) and the Management Reviewer (#F2) |
+| Change Request ledger (read this milestone) | 12 open CRs (#15, #5, #6, #7, #8, #17, #18, #19, #20, #28, #34, #35) — owners Tester, Implementer, Test Designer, Integrator; none owned by Business Modeling or by this lens |
 
-The sustained verdict chain stands: BR-OK-INACTIVE at LCO (Inception iteration 3) and at the LCA milestone reviews of Elaboration iterations 1 and 2; re-evaluated at every round, never flipped. The E-3 business-modeling stages (a Detailed Business Process Analysis by the BPA) were not run — and were not owed: no BUC, business worker or business entity was added to the Use-Case Model, and none was expected.
+The sustained verdict chain stands: BR-OK-INACTIVE at LCO (Inception iteration 3) and at the LCA milestone reviews of Elaboration iterations 1, 2 and 3; re-evaluated against a fresh classification read at every round, never flipped. The I-3 business-modeling stage of this iteration (a Detailed Business Process Analysis by the BPA) was not run — and was not owed: no BUC, business worker or business entity was added to the Use-Case Model, and none was expected.
 
-**Conclusion:** BM discipline remains correctly INACTIVE at this milestone. No findings and no recommendations are recorded — my Work Order hands this lens no artifacts to inspect ("Artifacts you inspect: none" and "Still without your inspection of this milestone: none"), no open finding of this lens exists on any of the 13 registered artifacts, and no open change request targets this discipline. Zero business sections in a project recorded business-process-led = false is the classification's own consequence, never the defect the zero-BUC rule names — that rule binds only a project recorded business-process-led = true. The LCA milestone may proceed through the remaining lenses without BM contributions.
+**Conclusion:** BM discipline remains correctly INACTIVE at this milestone. No findings and no recommendations are recorded — my Work Order hands this lens no artifacts to inspect ("Artifacts you inspect: none" and "Still without your inspection of this milestone: none"), no open finding of this lens exists on any of the 13 registered artifacts, and no open change request targets this discipline. Zero business sections in a project recorded business-process-led = false is the classification's own consequence, never the defect the zero-BUC rule names — that rule binds only a project recorded business-process-led = true. The reconciliation and inspection states of my state machine close vacuously. The LCA milestone may proceed through the remaining lenses without BM contributions.
 
 ```plantuml
 @startuml
-title Business Reviewer lens — LCA milestone (Elaboration iteration 3): the DC §4 gate read at this milestone
+title Portal - LCA milestone, Elaboration iteration 4 - Business Reviewer lens - the DC 4 gate read at this milestone
 
-state "S1 inventory at the E-3 close" as S1
-S1 : get_dc_classification — Process Engineer record
-S1 : isBusinessProcessLed = false (classifiedAtUtc 2026-12-20T15:55:59Z)
-S1 : isRealTimeSystem = false (same record)
-S1 : criteriaTriggered — four evaluations, both verdicts false,
-S1 : no criterion triggered
+state "S1 inventory at the E-4 close" as S1
+S1 : get_dc_classification - the Process Engineer record, read this milestone
+S1 : isBusinessProcessLed = false (classifiedAtUtc 2026-12-21T09:23:15Z)
+S1 : isRealTimeSystem = false (same record - Capsule Designer likewise off)
+S1 : criteriaTriggered - DC 4 and DC 10 re-evaluated, no criterion triggered
+S1 : Use-Case Model - business sections read for: none found
+S1 : Vision business context read - three system surfaces, rules as CON constraints
+S1 : Glossary absent from the 13-artifact registry
 
 state gate0 <<choice>>
 
-state "S_INACTIVE — BM discipline NOT APPLICABLE" as SIN
-SIN : BPA takes no turn: Detailed Business Process Analysis not run
-SIN : Use-Case Model at E-3 carries zero business sections — verified
-SIN : no BUC, no business worker, no business entity declared or found
-SIN : Glossary absent — the specialist-vocabulary trigger never fired
-SIN : eleven system UCs refine FR-001..FR-011 under Requirements
-SIN : zero business sections = the classification's consequence, never a defect
-SIN : no finding recorded, no finding open, no change request owned by this lens
+state "S_INACTIVE - BM discipline NOT APPLICABLE" as SIN
+SIN : BPA takes no turn - no Detailed Business Process Analysis was run
+SIN : eleven system UCs (UC-001..UC-011) refine FR-001..FR-011 under Requirements
+SIN : declared business rules ride the Supplementary Spec as CON-001..CON-005, CON-021
+SIN : findings ledger - zero BusinessReviewer finding on any registered artifact
+SIN : 12 open CRs - owners Tester, Implementer, Test Designer, Integrator - none BM
+SIN : Work Order - zero artifacts handed to this lens for inspection
 
 [*] --> S1
 S1 --> gate0
-gate0 --> SIN : [isBusinessProcessLed is not true — recorded false]
+gate0 --> SIN : [isBusinessProcessLed is not true - recorded false]
 SIN --> [*]
 
 note bottom of SIN
-  Sustained chain: BR-OK-INACTIVE at LCO (Inception I3),
-  then at the LCA milestone reviews of E-1 and E-2 —
-  the classification re-evaluated at every round, never flipped.
-  The findings ledger carries no BusinessReviewer entry at all —
-  nothing to close, nothing to re-record, nothing to defer, nothing to reject.
+  Sustained chain: BR-OK-INACTIVE at LCO (Inception iteration 3), then at the
+  LCA milestone reviews of Elaboration iterations 1, 2 and 3 - re-evaluated at
+  every round against a fresh classification read, never flipped. Zero business
+  sections in a project recorded business-process-led = false is the
+  classification's own consequence, never the zero-BUC defect: that rule
+  binds only a project recorded business-process-led = true. The findings
+  ledger carries no BusinessReviewer entry - nothing to close, re-record,
+  defer or reject; the reconciliation and inspection states close vacuously.
+end note
+
+note bottom of gate0
+  The recorded classification governs: S2, S3, S4 and the S_RECONCILE and
+  S_INSPECT states are not entered on this path.
 end note
 @enduml
 ```
 
-No finding is recorded and none is reconciled: the ledger carries no open finding of this lens on any of the 13 registered artifacts, so there is nothing to close, re-record, defer or reject. The reconciliation state and the inspection state close vacuously — zero open lens findings, zero artifacts this Work Order hands this lens to inspect. This verdict is the gate read, not a review pass: it sustains the prior BR-OK-INACTIVE decisions and states the evidence each prior round's read produced.
+No finding is recorded and none is reconciled: the ledger carries no open finding of this lens on any registered artifact, so there is nothing to close, re-record, defer or reject. This verdict is the gate read, not a review pass: it sustains the prior BR-OK-INACTIVE decisions and states the evidence this round's read produced.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I3 -->
