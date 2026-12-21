@@ -2216,7 +2216,7 @@ end note
 
 Construction C-2 delivers the news family — UC-002..UC-006. Each case below converts one numbered row of the Coverage Gaps ledger and keeps its number; rows 22 to 30 were exposed by the Construction C-1 test execution. Each hunts a failure no registered case hunts: the one-transaction rule that binds a news change to its audit row and the actor that row must name, the featured invariant on the refusal paths of CON-003, the banner under an active filter, the second and the unknown-item unpublish, the audit row a refusal must not write, the employee session and the ended session on a news write, and the trail of one item across two HR authors. None reads the base seed: each arranges its own datum.
 
-Every case is **Designed, not executed** — it lands with Construction C-2. The assertion each case names is the Tester's to write in the iteration that lands the screen.
+**The verdict of this family is the Test Execution Findings' to state** — Construction iteration 2 read it against the refs that exist (Issue #45). The assertion each case names is the Tester's to write in the iteration that lands the screen.
 
 | TC | The failure it targets | Precondition | Input data | Expected outcome | Pass/fail criterion | Interface point | Automation / evidence |
 |---|---|---|---|---|---|---|---|
