@@ -119,10 +119,10 @@ Sections map to tasks, not to screens or to the software's internal parts. Each 
 |---|---|
 | sign in for the first time | Getting Started |
 | clock in or out, and see your month | User Guide — Clock in and clock out |
-| read the internal news | User Guide — Read the internal news |
-| publish, edit, unpublish or feature a news item | User Guide — News items as HR Administrator |
 | find a colleague's phone or email | User Guide — Search the employee directory |
 | export the month's clockings | User Guide — Export the monthly clocking CSV |
+| read the internal news | User Guide — Read the internal news |
+| publish, edit, unpublish or feature a news item | User Guide — News items as HR Administrator |
 | install, configure or operate the portal | Operations Guide |
 | get a quick answer to a common question | FAQ and Support |
 
