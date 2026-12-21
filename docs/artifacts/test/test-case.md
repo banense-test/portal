@@ -3,17 +3,17 @@
 - Status: Draft — Elaboration iteration 4; TC-001..TC-065 carry the Elaboration iteration 3 execution verdicts (CI run 50650173709 on the composed candidate ref, run 50634013952 on the head of `main`); TC-066..TC-068 designed this iteration, no verdict yet
 - Milestone Target: Lifecycle Architecture (LCA)
 ## Test Scope
-**What this catalog holds.** Sixty-five Test Cases, TC-001..TC-065, each with a precondition, input data, an expected outcome, a pass/fail criterion, the interface point the outcome is observed at and its automation or evidence source. TC-047..TC-055 were designed in Elaboration iteration 2 out of the Coverage Gaps enumeration. TC-056..TC-065 were designed in Elaboration iteration 3: TC-056 and TC-057 out of two gap rows on the HR report page, TC-058..TC-065 out of the constraints `deploy/sql/0001_baseline.sql` declares and no Test Case fired.
+**What this catalog holds.** Sixty-eight Test Cases, TC-001..TC-068, each with a precondition, input data, an expected outcome, a pass/fail criterion, the interface point the outcome is observed at and its automation or evidence source. TC-047..TC-055 were designed in Elaboration iteration 2 out of the Coverage Gaps enumeration. TC-056..TC-065 were designed in Elaboration iteration 3: TC-056 and TC-057 out of two gap rows on the HR report page, TC-058..TC-065 out of the constraints `deploy/sql/0001_baseline.sql` declares and no Test Case fired. TC-066..TC-068 were designed in Elaboration iteration 4 out of three gap rows that hunt the two paths this iteration proves on the head — the clocking press and its export row.
 
-**The verdicts after the Elaboration iteration 3 Architecture Test Execution**, read at CI run 50650173709 on the composed candidate ref `feature/E3-R014-composition-root` at e94517a2, and for the store cases at run 50634013952 on the head of `main` at 4734ab45. Nineteen **Pass**, one **Fail** (TC-056 — Issue #27), eighteen **Partial**, twenty-four **Blocked**, three **Not run** (the human-measured thresholds, TC-043, TC-044, TC-054). The per-case verdict, the assertion that decides it and the change request behind every Partial and Blocked case are in **Architecture Test Execution Findings** under Test Case Catalog.
+**The verdicts after the Elaboration iteration 3 Architecture Test Execution**, read at CI run 50650173709 on the composed candidate ref `feature/E3-R014-composition-root` at e94517a2, and for the store cases at run 50634013952 on the head of `main` at 4734ab45. Nineteen **Pass**, one **Fail** (TC-056 — Issue #27), eighteen **Partial**, twenty-four **Blocked**, three **Not run** (the human-measured thresholds, TC-043, TC-044, TC-054). TC-066..TC-068 carry no verdict: designed and not yet scripted. The per-case verdict, the assertion that decides it and the change request behind every Partial and Blocked case are in **Architecture Test Execution Findings** under Test Case Catalog.
 
 **The regression set this execution re-runs.** The cases that had reached Pass or Partial at the E-2 execution — TC-033 Pass, TC-002 and TC-037 Partial — are re-executed on the ref read: TC-033 repeats as Pass, TC-002 and TC-037 repeat as Partial with a further sub-assertion each. No case that had passed before regressed.
 
-**The use cases this iteration selects.** Elaboration E-3 proves the three High-volatility use cases of the Use-Case Model by execution: UC-001 Clock In and Clock Out (FR-001), UC-007 Search Employee Directory (FR-007), UC-009 Export Monthly Clocking CSV (FR-009). The store invariants, the two AD-group authorisation levels and the audit attribution that these rest on are covered at the boundary the Software Architecture Document names, and the UI baseline is covered by the accessibility and language cases.
+**The use cases this iteration selects.** Elaboration E-4 proves the three High-volatility use cases of the Use-Case Model **on the head of `main`**: UC-001 Clock In and Clock Out (FR-001), UC-007 Search Employee Directory (FR-007), UC-009 Export Monthly Clocking CSV (FR-009). The store invariants, the two AD-group authorisation levels and the audit attribution that these rest on are covered at the boundary the Software Architecture Document names, and the UI baseline is covered by the accessibility and language cases.
 
-**The mandatory Test Case.** TC-001 — a clocking press held in localStorage and retried for up to 5 minutes, stored with the client timestamp — with TC-002 (a repeated idempotency key stores no second clocking) and TC-003 (the window expires at 5 minutes) are the Development Case's mandatory Test Case for AC-005. TC-047 and TC-048 extend the same path to the two failures the first three cannot see: the session expiring inside the hold, and the page reloading during it. TC-001 and TC-002 are Partial and TC-003 is Blocked at this execution: the server half executes, the client half awaits the harness Issue #5 names.
+**The mandatory Test Case.** TC-001 — a clocking press held in localStorage and retried for up to 5 minutes, stored with the client timestamp — with TC-002 (a repeated idempotency key stores no second clocking) and TC-003 (the window expires at 5 minutes) are the Development Case's mandatory Test Case for AC-005. TC-047 and TC-048 extend the same path to the two failures the first three cannot see: the session expiring inside the hold, and the page reloading during it. TC-067 and TC-068 extend it to two further rank 1 failures: the held press delivered under another employee's session, and the client timestamp the server accepts as sent. TC-001 and TC-002 are Partial and TC-003 is Blocked at the recorded execution: the server half executes, the client half awaits the harness Issue #5 names.
 
-**Out of this catalog.** End-to-end verification of product behaviour, which is Construction's (Construction C-1 to C-3). Test Cases for UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010 and UC-011 land with the iterations that build them — except where a mechanism of one of them is a store invariant, a baseline constraint or an audit row this iteration already exercises (TC-035, TC-036, TC-040, TC-058, TC-059, TC-061, TC-062, TC-063, TC-064, TC-065). Validation of the real Keycloak and Active Directory is Infrastructure's with HR and is not a Test Case of this effort; every case runs against the CON-017 stand-ins.
+**Out of this catalog.** End-to-end verification of product behaviour, which is Construction's (Construction C-1 to C-3). Test Cases for UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010 and UC-011 land with the iterations that build them — except where a mechanism of one of them is a store invariant, a baseline constraint or an audit row this iteration already exercises (TC-035, TC-036, TC-040, TC-058, TC-059, TC-061, TC-062, TC-063, TC-064, TC-065, TC-066). Validation of the real Keycloak and Active Directory is Infrastructure's with HR and is not a Test Case of this effort; every case runs against the CON-017 stand-ins.
 
 **Declared requirements that carry no Test Case here.** NFR-002 (availability Mon–Fri 07:00–19:00) and NFR-007 (internal-network-only reachability) are observations on the corporate estate, not CI-testable behaviour; the Test Evaluation Summary assigns each to human measurement or inspection of the record. No Test Case in this catalog claims either.
 
@@ -21,7 +21,7 @@
 
 | Evidence source | Cases | What it can close |
 |---|---|---|
-| Hosted CI of the SCM provider, against the CON-017 stand-ins and an ephemeral PostgreSQL 18 (CON-015, CON-013) | TC-001..TC-042, TC-045..TC-053, TC-055..TC-065 | the portal's own behaviour — capture and de-duplication, the LDAP read, the CSV contract, the store invariants and baseline constraints, the correction path, authorisation, audit rows, the UI baseline, the report page's month reference |
+| Hosted CI of the SCM provider, against the CON-017 stand-ins and an ephemeral PostgreSQL 18 (CON-015, CON-013) | TC-001..TC-042, TC-045..TC-053, TC-055..TC-068 | the portal's own behaviour — capture and de-duplication, the LDAP read, the CSV contract, the store invariants and baseline constraints, the correction path, authorisation, audit rows, the UI baseline, the report page's month reference, the held press's owner and the accepted client timestamp |
 | Human measurement on the corporate network (R010) | TC-043, TC-044, TC-054 | NFR-001's two thresholds as the employee experiences them, on the clocking page and on the directory page; a deviation is a Change Request, never self-granted |
 
 A case whose outcome needs a build run cites the Risk List's R011 row for the condition that the run must describe the then-head of `main`; this catalog restates neither the observation nor a run id. Each Tests edge this catalog registers is written in its own `## Traceability` row; the audit classes that realize the use cases some of those rows end on — CLS-025 AuditRecord, INT-008 IAuditTrail, ACL-014 — declare their Realizes edges to UC-003, UC-004, UC-005, UC-008 and UC-011 in the Design Model and the Use-Case Model, and those edges are read in the trace graph rather than restated here.
@@ -87,7 +87,7 @@ A case whose outcome needs a build run cites the Risk List's R011 row for the co
 | row 16 — a category assignment or a clear writes to Active Directory | open — no TC-NNN | UC-008, CON-006, CON-007 |
 | row 17 — a screen is rendered outside the mandatory design reference | open — no TC-NNN | CON-019, NFR-008 |
 
-**Why rows 18 and 19 existed, and what closes them.** AC-005's client mechanism is on the ref and read: the press is held in localStorage with a key the browser mints, and the server accepts the timestamp the client sends. Those two properties are what make the failure reachable — a held press outliving its session's owner, and a client-supplied time no threshold bounds. Both are rank 1: each silently attaches a false fact — an employee's clocking, or a date — to the record the CSV export hands HR as fact. TC-047 and TC-048 hold the session and the reload inside one employee's own hold, TC-001 and TC-002 hold the timestamp's origin and the duplicate key within one press, TC-008 holds the Madrid date of a server-accepted instant, and TC-050 states the refusal branch a held press meets; none of them holds the key's owner across sessions (TC-067) nor the accepted client instant against a wrong workstation clock (TC-068). Row 11 stays open only as a coverage gap until TC-066, which reads the export row a corrected inverted pair would produce.
+**Why rows 18 and 19 existed, and what closes them.** AC-005's client mechanism is on the ref and read: the press is held in localStorage with a key the browser mints, and the server accepts the timestamp the client sends. Those two properties are what make the failure reachable — a held press outliving its session's owner, and a client-supplied time no threshold bounds. Both are rank 1: each silently attaches a false fact — an employee's clocking, or a date — to the record the CSV export hands HR as fact. TC-047 and TC-048 hold the session and the reload inside one employee's own hold, TC-001 and TC-002 hold the timestamp's origin and the duplicate key within one press, TC-008 holds the Madrid date of a server-accepted instant, and TC-050 states the refusal branch a held press meets; none of them holds the key's owner across sessions (TC-067) nor the accepted client instant against a wrong workstation clock (TC-068). Row 11 closes with TC-066, which reads the export row a corrected inverted pair would produce.
 
 ```plantuml
 @startuml
@@ -242,6 +242,27 @@ end note
 @enduml
 ```
 
+#### Declared items that carry no test idea
+
+A declared item with no test idea is a finding unless the evidence that decides it is not a test. Each row names what decides it instead, and none is waived silently.
+
+| Declared item | Why no test idea is stated | What decides it instead |
+|---|---|---|
+| NFR-002 availability Mon–Fri 07:00–19:00 | an observation of the portal answering throughout the window on the corporate network — not CI-testable behaviour | human observation inside the window (R010) |
+| NFR-007 internal-network-only reachability | reachability of the bound endpoint on the corporate estate | inspection of the record for the PortalEndpoint binding, corroborated by human measurement (R010) |
+| NFR-006 current Chrome and Edge | a condition on the workstations the employees use; no Test Case renders the portal in those two browsers beyond TC-043's named browser | the human-measured round TC-043 runs in current Chrome and Edge; a browser outside the two is a `[RECOMMENDATION — requires CR]`, not a test |
+| CON-010, CON-014 | Infrastructure's operating arrangement and the intra-network position of Keycloak — a property of the estate, not of the portal's behaviour | inspection of the record; the deployment view |
+| CON-015 | the hosted CI holding no production credential and never deploying | inspection of the CI workflow and the record |
+| CON-016 | no token cap exists and none is to be set | the Iteration Assessment's measured spend |
+| CON-018 | the portal starts empty and records clockings from go-live — a property of the first deployment, with no import path to exercise | inspection of the record; no migration exists to test |
+| CON-020 | PostgreSQL backup and restore is Infrastructure's existing practice | Infrastructure's written confirmation and verified restore test |
+| CON-011, CON-013 | the pinned stack — .NET 10 and PostgreSQL 18 major | the build the Test Cases run against reports both; the version is a property of the run, not a test idea |
+| AC-001, AC-002, AC-003, AC-004 | conditions on people using the live portal on the corporate network (200 employees, 3 offices) | human measurement bound to Transition T-1 as queue time (R010); AC-005's mechanism is covered by TC-001 to TC-003, TC-047, TC-048, TC-050, TC-067, TC-068 |
+| SS-10 no data migration | a project-level constraint with no runtime path | inspection of the record; the store starts empty |
+| SS-11 internal-network-only | the portal's reachability outside the corporate network | inspection of the record; no Test Case proves reachability, as the Test Evaluation Summary records |
+
+**Ideas for the eight use cases the Iteration Plan does not select this iteration.** UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010 and UC-011 carry no end-to-end Test Case at Elaboration E-4 — they are designed against the baseline and built in Construction C-2 and C-3. Their rank 1 and rank 2 ideas stand above as gap rows, so the Test Designer finds them before the iteration that builds them. The rank 3 and rank 4 ideas for those use cases are not yet enumerated; they are derived when those use cases enter an iteration's test scope, from the Use-Case Model's alternatives and exception paths, and are held here in no other form.
+
 ### Test automation architecture
 
 ```plantuml
@@ -251,10 +272,11 @@ title Portal — test automation architecture: drivers, the system under test, t
 skinparam componentStyle rectangle
 
 package "Test automation — tests/ area of the Implementation View" {
-  component "Test Cases TC-001..TC-065\none automated assertion per case" as CASES
+  component "Test Cases TC-001..TC-068\none automated assertion per case" as CASES
   component "Driver — clocking press driver\nPOSTs client timestamp + idempotency key" as DRV_CLK
   component "Driver — clocking page script harness\nlocalStorage queue + retry timer, 5-minute window" as DRV_JS
   component "Driver — HR page driver\nCLS-002 and CLS-007 month reference and default month" as DRV_PAGE
+  component "Driver — HR correction driver\nINT-002 CorrectAsync and InsertAsync" as DRV_HRC
   component "Driver — CSV export reader\nparses the header and the eight fields" as DRV_CSV
   component "Driver — audit reader\nreads TBL-004 directly from the store" as DRV_AUD
   component "Harness — schema migrator\napplies deploy/sql/0001_baseline.sql" as HAR_MIG
@@ -278,6 +300,7 @@ package "System under test" {
 CASES --> DRV_CLK
 CASES --> DRV_JS
 CASES --> DRV_PAGE
+CASES --> DRV_HRC
 CASES --> DRV_CSV
 CASES --> DRV_AUD
 CASES --> HAR_MIG
@@ -288,6 +311,7 @@ CASES --> HAR_OIDC
 DRV_CLK --> SUT_CLK
 DRV_JS --> SUT_PAGES
 DRV_PAGE --> SUT_PAGES
+DRV_HRC --> SUT_HR
 DRV_CSV --> SUT_EXP
 DRV_AUD --> SUT_DB
 HAR_MIG --> SUT_DB : migration applied, constraints fire
@@ -315,7 +339,7 @@ note bottom of HAR_OIDC
   Placeholder issuer, client id and secret from configuration —
   never the real Keycloak (CON-017). A second claim set without the
   HR group is the employee session TC-038 and TC-039 use, and a
-  short-expiry session is what TC-047 needs.
+  short-expiry session is what TC-047 and TC-067 need.
 end note
 note bottom of CASES
   Hosted CI of the SCM provider builds and tests only, holds no
