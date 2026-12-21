@@ -103,6 +103,8 @@ public class ClockingPressHandlerTests
         Assert.Equal(ClockingPressHandler.SessionEndedMessage, answer.Error);
         Assert.Contains("Sign in again", answer.Error);
         Assert.Contains("not recorded", answer.Error);
+        // SS-01 (F11): the employee-facing copy carries the cause and the act, never the internal mechanism id.
+        Assert.DoesNotContain("SS-01", answer.Error);
         Assert.Null(answer.Recorded);
         Assert.Equal(0, store.RowCount);
     }

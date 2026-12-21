@@ -40,9 +40,11 @@ public sealed class ClockingPressHandler
     /// <summary>
     /// The employee-facing reason of the SS-01 answer: the notice names the cause and the act —
     /// re-authenticate; the press was not recorded (Design Model, UI Patterns — failure notice
-    /// names its cause).
+    /// names its cause). The mechanism id SS-01 stays in this contract comment and in the
+    /// white-box assertion, never in the copy the employee reads (NFR-009 — the two on-screen
+    /// actors are Employee and HR Administrator).
     /// </summary>
-    public const string SessionEndedMessage = "SS-01: your session ended. Sign in again — the clocking was not recorded.";
+    public const string SessionEndedMessage = "Your session ended. Sign in again — the clocking was not recorded.";
 
     private readonly IClocking _clocking;
     private readonly IAuthorisation _authorisation;
