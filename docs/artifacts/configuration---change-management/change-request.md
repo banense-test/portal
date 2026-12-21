@@ -172,6 +172,79 @@ end note
 
 **This iteration's transitions.** #40 and #41 went `cr:logged → cr:triaged → cr:approved` in one pass, each with an executor named before the approval label was applied. #34 went `cr:approved → cr:complete` on the verification its own criterion names; no linked pull request stood open against it. The other twelve stayed `cr:approved` — three (5, 7, and 34's peers) with an evidence clause satisfied but a linked pull request open, the rest with the criterion unmet. No CR entered `cr:deferred-next-iteration`, `cr:rejected` or `needs-architect-review`.
 
+### CR data model — one Issue, its mandatory attributes, its labels, its owner
+
+```plantuml
+@startuml
+title Change request — the data model of one CR Issue: mandatory attributes, labels, owner
+
+skinparam classAttributeIconSize 0
+
+class "Change Request — one SCM Issue" as CR {
+  number : int <<the Issue number — the CR identifier>>
+  title : string
+  state : open | closed <<the Issue state>>
+  originator : string <<who raised it>>
+  rootCause : string <<the cause, not the symptom>>
+  affectedArtifacts : string <<artifact and section, or file path>>
+  affectedUseCases : string <<the UC-NNN it touches>>
+  costImpact : string <<tokens and elapsed time; tagged when unmeasured>>
+  scheduleImpact : string <<the iteration the work runs in; no projection>>
+  verification : string <<what the executor produces>>
+}
+
+class "Axis labels" as AXIS {
+  severity : blocker | major | minor | trivial <<submitter declares>>
+  priority : critical | high | medium | low <<CCB alone assigns>>
+  nature : defect | enhancement | new-feature | refactoring
+  impact : architectural | local | cross-cutting
+}
+
+class "State label" as STATE {
+  cr:logged
+  cr:approved
+  cr:deferred-next-iteration
+  cr:rejected
+  cr:complete
+}
+
+class "Assignment label" as ASSIGN {
+  assigned:role-kebab <<the executor — one role>>
+}
+
+class "Architect decision label" as ARCH {
+  needs-architect-review
+  architect:concurs
+  architect:rejects
+}
+
+class "Issue body" as BODY {
+  what the submitter wrote <<never replaced>>
+  CCB decision appendix : who decided, when, rationale, owner role
+  verification appendix : what closed it
+}
+
+CR --> AXIS : carries
+CR --> STATE : carries exactly one
+CR --> ASSIGN : cr:approved carries exactly one
+CR --> ARCH : impact:architectural parks on one
+CR --> BODY : carries
+
+note right of AXIS
+  Severity and priority are two independent axes:
+  severity is the consequence, priority is the urgency.
+  The submitter declares severity; the CCB alone assigns priority.
+end note
+note bottom of ASSIGN
+  cr:approved without assigned:role is an illegal state:
+  the executor filters by that label and the change is
+  invisible to the only role that can implement it.
+end note
+@enduml
+```
+
+**Every open CR carries all nine attributes and all four axis labels.** This iteration's two — #40 and #41 — each have an originator, a root cause stated as the cause and not the symptom, the affected artifact and use case, a cost figure tagged `[ASSUMPTION — requires validation]` with its basis, a schedule statement, and the verification that closes them.
+
 ## Impact Analysis
 Impact of every open CR against the architecture baseline (Software Architecture Document: COMP-001..COMP-012, INT-001..INT-011, ADR-001..ADR-009; Design Model: CLS-012..CLS-027, TBL-001..TBL-004).
 
