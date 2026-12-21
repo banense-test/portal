@@ -114,6 +114,8 @@ note right of RISK
   Scale is the risk-magnitude scale of the IARI baseline
   (probability 1-5 x impact 1-5; magnitude is the band of the product).
   This register defines none of its own.
+  A declared risk with no stated probability or impact
+  is unscored until the Project Manager scores it.
 end note
 note right of M
   accept on High or Significant is the stakeholder's grant.
