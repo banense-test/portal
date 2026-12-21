@@ -67,7 +67,7 @@ This edition describes the tasks the Construction iteration 2 build delivers: **
 
 The HR clocking oversight screen and the HR correction form are named in this edition where the clocking and export tasks lead to them, and their step-by-step procedures are documented in the edition that delivers them. The worker-category assignment control on the directory entry is likewise named only.
 
-Capabilities that do not exist in the portal are not documented here — each is absent by the stakeholder's declaration, not by omission: an employee edit form (change the value in Active Directory); a self-service clocking correction screen; an audit view screen (the audit is read from the database); a permission screen or role matrix; a newsletter archive; a delete for a news item; comments or reactions on news; any rule that features a news item by itself; any offline mode beyond the clocking retry; private personal information in the directory; a mobile app.
+Capabilities that do not exist in the portal are not documented here — each is absent by the stakeholder's declaration, not by omission: an employee edit form (change the value in Active Directory); a self-service clocking correction screen; an audit view screen (the audit is read from the database); a permission screen or role matrix; a news archive; a delete for a news item; comments or reactions on news; any rule that features a news item by itself; any offline mode beyond the clocking retry; private personal information in the directory; a mobile app.
 
 ### Who this documentation addresses
 
