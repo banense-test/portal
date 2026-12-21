@@ -613,3 +613,78 @@ endlegend
 @enduml
 ```
 
+### Process findings of Construction C-1, and the rules they set
+
+Source: the Construction iteration 1 close record — the Iteration Assessment, the findings ledgers, the Change Request ledger and the Risk List. Each rule sits inside a stage the process already runs; none adds a role, an artifact or an intensity.
+
+| What the iteration showed | Root cause in the process | Rule in force | Source the rule is read from |
+|---|---|---|---|
+| Six vehicle pull requests of Elaboration merges stayed open after their content was on the mainline, and the closure guard held two approved CRs on them (Implementation Model#F2; Change Request ledger, Issues #5 and #7) | The process named the iteration-close merge and its tag; it said nothing about a vehicle whose content lands by another merge. An open vehicle therefore reads as unlanded work to the guard that reads the open-PR surface | **A vehicle merged through another line is closed without merging.** A branch owner closes its vehicle as soon as the content it carried is on the mainline, and the open-PR list then reads the truth | `docs/BRANCHING_STRATEGY.md` — the branch owner's closure; Change Request ledger, Issues #5 and #7 |
+| The iteration-close pull request carried a second copy of the declared pipeline at a path the SCM provider does not read, already diverged from the declared one, and the Iteration Baseline Review returned changes requested on build structure (Implementation Model#F1) | The composition-root rule made one file two components never rewrite. Nothing made the build configuration a single-path artifact the way a component module is one handoff | **The build is declared at one path.** A pipeline file anywhere other than the path the Integrator owns is a second copy, not a backup — it is deleted, never reconciled. The Iteration Baseline Review reads the build tree for a duplicate before it renders its verdict | Software Architecture Document, § Implementation View — Composition root; `docs/CONTRIBUTING.md` § Code and test conventions |
+| The Defects and Incidents lead cited a tracker read its owner had superseded on the day it claimed freshness (Test Evaluation Summary#F10, occurrence 2) | The one-fact-one-place rule said a summary cites its owner and restates no tally; it did not bind the moment an observed-state lead is read. A lead read at an earlier turn is stale by the turn it is written | **An observed state written into an artifact is read in the turn the section is written.** A tracker count, a pull-request state and a build state are read live in the turn of the write, never carried from an earlier turn's read | `docs/CONTRIBUTING.md` § What a review checks; Change Request ledger — Closure |
+
+**Assessment of this close on the process areas the iteration touched.**
+
+| Process area | What the evidence showed | Decision |
+|---|---|---|
+| Trace stewardship at a changed element | Four trace-gap records, one steward act each (Design Model#F7, Use-Case Model#F7, Software Architecture Document#F7, Test Case#F3): an element that changed this cycle left its edge SUSPECT | Keep the rule as it stands and confirm its timing — the steward registration is due in the iteration that changed the end, not at the close of the phase. What the milestone records is its absence |
+| Iteration close and the baseline | EC-62 and EC-63 unmet behind one open iteration-close pull request; one remediation named by the baseline review was not executed and the re-verdict never rendered (Implementation Model#F1) | Correct — the build is declared at one path, reviewed for a duplicate before the verdict; the blocker goes first as the E-3 rule already orders |
+| Open pull-request surface | Six stale vehicles held two approved CRs (Implementation Model#F2) | Correct — a vehicle merged through another line is closed without merging |
+| Observed-state leads | A tracker lead restated a superseded read on the day it claimed freshness (Test Evaluation Summary#F10, occurrence 2) | Correct — the state is read in the turn the section is written |
+| Evidence read on a branch | Executed verdicts existed at the iteration ref and none on the head of `main` (EC-64, EC-65 partly met) | Keep — the rule that a verdict counts only on the head already holds; the merge, not the verdict, is the gap |
+| Disciplines, intensity, roles, artifacts | No stage was skipped, no intensity deviated, no role added, no artifact outside the CORE + OPTIONAL universe produced, no declared scope cut (CON-016) | Keep — canonical matrix confirmed, ownership unchanged |
+| Classification, optional triggers, version policy | Re-recorded this iteration: `business-process-led = false`, `real-time-system = false`, six OPTIONAL triggers none fired, `.NET 10` and `PostgreSQL 18` pinned | Keep — no change |
+
+```plantuml
+@startuml
+title Portal — the two rules the Construction C-1 close set, and the stage each one sits inside
+
+start
+
+:Change Control Manager evaluates an approved CR's evidence clause;
+
+if (is the evidence satisfied while a linked vehicle PR is still open?) then (yes)
+  :the branch owner closes that vehicle without merging
+   where its content is on the mainline through another merge;
+  :the open-PR surface then reads the truth and the
+   closure guard refuses nothing it need not hold;
+else (no)
+  :the CR rides its vehicle PR — the guard holds as written;
+endif
+note right
+  Implementation Model F2 — vehicle PRs of the
+  Elaboration merges stayed open after their content
+  landed, and the closure guard held approved CRs
+  on them
+end note
+
+:Implementer prepares a branch that carries a build or pipeline file;
+
+if (does the file sit at the path the Integrator owns, declared once?) then (yes)
+  :the build is declared once, at that path;
+else (no)
+  :delete it — a second copy of the build elsewhere in the
+   repository is a divergence, never a backup;
+endif
+note right
+  Implementation Model F1 — the iteration-close pull
+  request carried a second copy of the declared
+  pipeline at a path the SCM provider does not read,
+  and the baseline review returned changes requested
+  on build structure
+end note
+
+:Software Architect — Iteration Baseline Review reads the build tree
+for either mechanism before the iteration-close verdict;
+
+stop
+
+legend right
+  Source of each rule: the Construction C-1 close record.
+  No new role, no new artifact, no intensity deviation.
+  The CI workflow's path and state stay the Integrator's;
+  this document names the path and its owner only.
+endlegend
+@enduml
+```
+
