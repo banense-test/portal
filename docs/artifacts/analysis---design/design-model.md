@@ -3388,7 +3388,14 @@ Eleven interfaces, one per component boundary the Software Architecture Document
 
 | Operation | Precondition | Postcondition |
 |---|---|---|
-| `SearchAsync(criteria : DirectoryCriteria) : Task<IReadOnlyList<DirectoryEntry>>` | the caller is authenticated; AD is reachable over LDAP | returns the matching entries with the six AD-owned fields plus the category; an absent attribute is null — no default (R001); when a category filter is given, entries with no category are excluded (CON-005); nothing is written and nothing is cached (CON-006, AC-005) |
+| `SearchAsync(criteria : DirectoryCriteria) : Task<IReadOnlyList<DirectoryEntry>>` | the caller is authenticated (SS-01); AD is reachable over LDAP | returns the matching entries with the six AD-owned fields plus the category; an absent attribute is null — no default (R001); when a category filter is given, entries with no category are excluded (CON-005); nothing is written and nothing is cached (CON-006, AC-005) |
+
+| Refusal this operation raises | When | Answered inline by |
+|---|---|---|
+| `DirectoryReadUnavailableException` | the LDAP bind or read fails, or the directory is unreachable (raised through INT-009 `ReadEmployeesAsync`) | CLS-004 DirectoryView renders the no-connection state — nothing cached, no partial entry list, no retry loop (AC-005) |
+| `UnauthenticatedCallerException` (SS-01) | raised by INT-007 before this operation is called — the session carries no AD account claim | CLS-004 renders the session-expired state; `SearchAsync` is never reached |
+
+`SearchAsync` writes nothing, so neither refusal leaves a partial result behind. A refusal is not a cacheable answer: the next search re-reads the directory.
 
 ### INT-006 ICategoryRegistry — COMP-007
 
