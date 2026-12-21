@@ -21,11 +21,13 @@
 **State at entry.** Build: run 50654403330 at 8118d0ca on `main`, success. Tracker: 19 issues, 18 open, one closed (Issue #4). PRs: 7 open, all head `feature/*` → base `iteration/*` — none a phase-discipline violation; PR #24 held CHANGES_REQUESTED on the composition-root rework the CCB ordered; no open iteration-close PR to `main` exists (#16 closed). The 7 open pull requests are classification objects, not review objects.
 
 ### Management Reviewer lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I4 -->
+
+<!-- review: Management Reviewer — Elaboration iteration 4 (LCA milestone re-review; Gate B pending re-ask after satisfactory moderation) -->
 
 - Phase: Elaboration
-- Status: Draft — Elaboration iteration 2 record
-- Milestone Target: Lifecycle Architecture (LCA)
+- Status: Draft — Elaboration iteration 4 record (Management Reviewer lens; the LCA milestone reviews at the E-2 and E-3 closes returned Not Accepted; this E-4 verdict: Not Accepted, one merge remaining)
+- Milestone Target: Lifecycle Architecture (LCA) — not achieved; Gate B re-asked fresh by this lens only after the Review Coordinator finds this review satisfactory, per the process
 
 ### Review Coordinator lens
 <!-- review: Elaboration I2 -->
