@@ -2314,6 +2314,37 @@ end note
 
 **Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. The OPTIONAL artifacts whose triggers did not fire stay omitted. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands. The declared scope, the eleven use cases and the five acceptance criteria are unchanged: no use case was cut, deferred or added, and no agent role was added.
 
+### Construction iteration 1 — external changes
+
+**The CCB dispositioned this iteration's change requests and closed one.** Every open change request is an N+1 adjustment for its Owner role; the ledger is the Change Request artifact and the live state machine is the SCM issue tracker.
+
+| Issue | Owner role | Priority | Change required | N+1 adjustment it forces |
+|---|---|---|---|---|
+| #40 | Tester | high | One assertion at the injected clock 2026-06-30T22:30:00Z reading the `(year, month)` pair the page passes to INT-001 `CurrentMonthHistoryAsync` and the rendered next-month history row | The page's month resolution is exercised at a mid-month instant only; a regression to the UTC month would ship green |
+| #41 | Tester | medium | One further harness scenario answering a 401 and one fact reading it — the 4xx class terminal, pending press cleared, zero timers, no retry, no report-to-HR notice | The 401 answer on the clocking POST has no script-harness scenario; it rides the same harness file Issue #35 orders |
+| #35 | Tester | high | Three further harness scenarios — TC-047 a session expiring at 120 s of the hold; TC-067 a held press under the next employee's session; TC-068 a client timestamp away from the server's clock | Three AC-005 client boundaries are not driven; a defect on any of them would ship green |
+| #28 | Tester | high | The assertion each of the eleven named cases needs to reach its verdict | A designed boundary with no executed assertion cannot fail |
+| #15 | Implementer | critical | Rebase the three head branches onto the current iteration head so they compose over the composition root — no branch rewrites `Program.cs`; the correction service, the audit writer, the HR overview and the category assignment path | The branches cannot merge as they stand; they hold the merge of the vehicles of #5 and #7 and gate #6 and #20 |
+| #18 | Tester | critical | Replace the silent `return` when `PORTAL_TEST_POSTGRES` is absent with an explicit failure | A green build becomes indistinguishable from a build in which no store assertion executed |
+| #17 | Tester | high | Assertions that make `ux_clocking_supersedes`, `ux_news_item_featured`, `trg_news_item_featured_clear` and `ck_audit_subject` fire on the live PostgreSQL 18 | Three store invariants of the news and audit families stay unproven |
+| #19 | Tester | high | Assertions that fire `trg_clocking_record_guard` in its branches, the two closed-list CHECKs, the two foreign keys and the audit privilege half | CON-001's day rule stays unproven at the store — the half of R008 that a test result has not reached |
+| #20 | Implementer | low | Reissue `feature/E2-uc009-clocking-report-export` under a name conforming to a published pattern at the Issue #15 rebase — never renamed in place | Non-blocking; rides the same rebase |
+| #6 | Implementer | high | The store-side half of the month read — `NpgsqlClockingRepository`'s Europe/Madrid month window asserted against PostgreSQL 18 | The CSV contract executes; the store-side month read is unasserted. Vehicle PR #10 (Issue #15) |
+| #8 | Integrator | critical | The criterion requires a green run at the then-head of `main` in which a store constraint fires and a gateway binds | `PR #39` is open; the C-1 increment is not on `main` |
+| #5, #7 | Tester | high | The executed evidence is satisfied at CI run 50816295162; what remains is the merge of PR #13 and PR #12 | Each closes when its linked pull request merges — the closure guard refuses while one is open |
+
+**#34 is closed `cr:complete`** — TC-057 restated to the declared UC-009 A8 refusal and reaching Pass at CI run 50816295162. **None was deferred and none rejected**; every open one names the reason it stays open.
+
+**The self-audit process defects the tracker carries are not change requests**, and the CCB minted no CR from them.
+
+**What moved outside the baseline, and it is not a scope change.** One fact of observable state, registered as a risk rather than as a change request: the Iteration Baseline Review on the iteration-close pull request `PR #39` returned **changes requested on build structure** for a duplicate `github/workflows/ci.yml`, so the pull request did not merge and the head of `main` carries the E-4 composition only (R015 re-scored High; R016 raised on the residual evidence state). It changes no declared requirement or constraint.
+
+**No stakeholder answer changed the baseline during the iteration.** Nineteen human interactions were recorded as taken; the measured waiting time for them is 0:00:00 of queue time. The one pending stakeholder act is the IOC confirmation gate, which follows this assessment.
+
+**No finding changed the declared scope.** Every finding open at this close is a correction inside the baseline — the Reviewer lens's Minor records on the Iteration Assessment's own Elaboration E-4 block (Iteration Assessment#F5 and #F6), the two lens records on the Iteration Plan (Iteration Plan#F3) and on the Risk List (Risk List#F4), the Code Reviewer's Info record (Implementation Model#F11) and the Implementation Model#F10 record pending the Code Reviewer's reconcile pass. None names a scope change.
+
+**Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. The OPTIONAL artifacts whose triggers did not fire stay omitted. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands. The declared scope, the eleven use cases and the five acceptance criteria are unchanged: no use case was cut, deferred or added, and no agent role was added.
+
 ## Rework Required
 The findings open at each iteration's close, as recorded, listed against their owners. Closure is the recording lens's act in the milestone review that follows each record; a record here states facts, not verdicts.
 
