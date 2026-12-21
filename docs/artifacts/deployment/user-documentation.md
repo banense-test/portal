@@ -789,7 +789,7 @@ stop
 | Publish a test news item as an HR Administrator, then open the News page | the item appears newest first; a second item published with the featured flag un-features the first — at most one banner |
 | Unpublish the test item | it disappears from the News page and stays in the HR news list; nothing is deleted |
 | Open the publish form as a non-HR account | the entry is not shown, and the call is refused server-side |
-| Read the `TBL-004 audit_record` table after those actions | one row per publish, edit and unpublish, carrying the actor, the timestamp and the news item as its subject |
+| Read the `audit_record` table after those actions | one row per publish, edit and unpublish, carrying the actor, the timestamp and the news item as its subject |
 | Stop the network path to Active Directory and open the Directory, then the News page | the no-connection message on each, and no cached data |
 
 After verification, the test clocking, the test CSV and the test news item are ordinary records in the portal: a clocking is corrected or inserted by HR through the portal's correction form, and a news item is edited or unpublished through the portal's HR news screens — never by writing to the database.
