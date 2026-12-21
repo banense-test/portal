@@ -851,7 +851,214 @@ No finding is recorded and none is reconciled: the ledger carries no open findin
 ### Management Reviewer lens
 <!-- review: Elaboration I4 -->
 
-The three Minor defects this lens records (Risk List#F4, Iteration Plan#F3, Iteration Assessment#F5) are copy-scope corrections inside their artifacts — none of them blocks the merge, none holds any exit criterion the merge does not already hold. Twelve change requests stand open in the tracker at this close (Issues #5, #6, #8, #15, #17, #18, #19, #20, #28, #34, #35 with #7's vehicle on the superseded base), each dispositioned by the CCB with its executor and none deferred or rejected; they close as the iteration-close merge and the Architecture Build put their vehicles on the head.
+<!-- review: Management Reviewer — Elaboration iteration 4 -->
+
+**Verdict on the LCA exit criteria this lens reviews (planning feasibility, register honesty, iteration objectives and change control, milestone readiness): Not Accepted — the phase must iterate.**
+
+The gate hold at this close is one merge: `PR #33` (`iteration/E3` → `main`) carries the composed architecture — merged at the E-4 close, `Issue #26` closed `cr:complete`, CI run 50773104620 green on the merged branch at a67c82ca, the Architecture Baseline Gate's verdict recorded accepted on the iteration-close build (CI run 50772864445) — and the head of `main` still carries no architectural mechanism. Nothing else holds the phase: no Critical finding is open; the register is honestly read (one risk retired in six iterations, on the section that removed its cause; no cause removed without evidence); the plan is feasible and carries no scope cut (declared scope is a ceiling the project never pulled); the change-control disposition is clean (none deferred, none rejected without a recorded reason). Twelve change requests stand open in the tracker at this close (Issues #5, #6, #8, #15, #17, #18, #19, #20, #28, #34, #35 with #7's vehicle on the superseded base), each dispositioned by the CCB with its executor and none deferred or rejected; they close as the iteration-close merge and the Architecture Build put their vehicles on the head. The three Minor defects this lens records (Risk List#F4, Iteration Plan#F3, Iteration Assessment#F5) are copy-scope corrections inside their artifacts — none of them blocks the merge, none holds any exit criterion the merge does not already hold.
+
+```plantuml
+@startuml
+title LCA milestone (Elaboration iteration 4 close) — exit-criteria compliance matrix, Management Reviewer lens
+skinparam classAttributeIconSize 0
+
+package "Met at this close" {
+  class "EC-41\nR014 re-read after the merge\nPR #24 merged into iteration/E3 over one\ncomposition root — CI 50773104620 green" as M41
+  class "EC-54\nImplementation Model#F7 corrected on PR #24\nCode Reviewer terminal decision APPROVED\nIssue #26 closed cr:complete" as M54
+  class "EC-36\nArchitecture Baseline Gate verdict recorded\nSAD: accepted — architectural conformance\non PR #33 (CI 50772864445)" as M36
+  class "EC-57 / EC-59 / EC-60\nplan, CR disposition, this record\nno size in a unit the system does not measure\ntwo closed-phase actuals, no token cap (CON-016)" as M57
+}
+
+package "Partly met at this close" {
+  class "EC-31\nfirst executed results — read at CI 50773104620\non iteration/E3; Test Evaluation Summary#F11 open\nno restatement over this execution" as P31
+  class "EC-40\nchange requests closed on verification rows\n#26, #27 closed cr:complete; #5, #7 evidence\nsatisfied on open linked PRs; #6, #8, #15,\n#17, #18, #19, #20 open" as P40
+  class "EC-42\nexecuted result per path — three named paths\ncarry verdicts on the branch; designed cases\nstay Blocked (Issue #28, Issue #35)" as P42
+  class "EC-55\nE-3 findings corrected — Implementation Model\n#F6, #F8, #F9 resolved; the six SUSPECT\ntrace edges stand (Design Model#F6,\nUse-Case Model#F6, Test Case#F2)" as P55
+  class "EC-56\nIssue #27 closed — TC-056 Fail to Pass;\nIssue #28 open; Issue #34 approved" as P56
+}
+
+package "Not met at this close" {
+  class "EC-30\nexecutable architecture on the head of main\nthe head carries no architectural mechanism\nR011 avoid stage not executed — PR #33 open" as N30
+}
+
+M57 ..> P55 : findings open
+P55 ..> P31 : Test Evaluation Summary#F11
+N30 ..> P40 : closes when the head carries the architecture
+N30 ..> P42 : execution expected on the head
+
+note bottom of N30
+  One blocker: the iteration-close pull request PR #33
+  (iteration/E3 -> main) is open. Its merge puts the composed
+  mechanisms on the head; the Architecture Build (R011) and the
+  executed results follow. No criterion was waived or reworded.
+  EC-61 (this review inspected every artifact its Work Order
+  names; the Gate B ask follows satisfactory moderation) is
+  in progress — inspections of this milestone are complete.
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title Project health scorecard — LCA milestone review, Elaboration iteration 4 close (RAG per dimension)
+skinparam classAttributeIconSize 0
+
+class "SCOPE" as SCOPE {
+  status : GREEN — Amber watch
+  basis : eleven use cases stand, traced 1:1 to\nFR-001..FR-011; none added, cut, deferred\nor re-bound through six iterations
+  watch : the live artifact surface grows with no\nmilestone passing (R007) — 1,265,261 characters
+}
+
+class "SCHEDULE" as SCHED {
+  status : RED
+  basis : the phase planned two iterations and ran four\n(E-1..E-4); the LCA milestone is still not passed\n— Gate B was asked once (refused) and the reviews\nat the E-2, E-3 and E-4 closes returned Not Accepted
+  basis2 : R012 materialised (High, 16): a withheld\nsanction sends the phase into an iteration the\nroadmap did not plan — E-3, E-4 are exactly that
+}
+
+class "COST" as COST {
+  status : RED — measured, capped by policy
+  basis : the only closed-phase actuals: Inception\n21,539,828 tokens; Elaboration 62,357,309 tokens\nover three iterations — roughly 2.9x Inception
+  basis2 : the E-4 reading, 60,393,045 tokens per\niteration, is the fourth consecutive reading above\nthe only closed-phase actual the project has\nR007 High (16, pre-granted): the remedy is\nconvergence, and no token cap exists (CON-016)
+}
+
+class "QUALITY" as QUAL {
+  status : AMBER
+  basis : the composed architecture merged onto the\niteration branch green (CI 50773104620, a67c82ca),\nPR #24 re-reviewed APPROVED, TC-056 Fail to Pass,\nthe Architecture Baseline Gate verdict recorded
+  basis2 : the head of main still carries no\narchitectural mechanism (R011 avoid stage not\nexecuted); no executed result exists on the head;\n12 open change requests; the store assertions\n(Issues #17, #19, #28) stay unproven
+}
+
+SCOPE --> SCHED : the milestone gate holds\nthe schedule
+COST --> SCHED : spend rises while the gate holds
+QUAL ..> SCHED : one merge away
+
+note bottom of SCOPE
+  Declared scope is a ceiling and was never cut —
+  the one red lever the policy forbids is the one
+  the project never pulled. All growth is re-read cost.
+end note
+note bottom of QUAL
+  Green evidence exists — on the iteration branch.
+  The record treats it as unproven until it sits on
+  the head of main. That is the honest reading.
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title Risk retirement — Inception baseline to the Elaboration iteration 4 close (magnitude transitions)
+[*] --> Declared : I-1 baseline
+
+state "Declared (P×I 3–9)" as Declared {
+  R001 : P3×I3 = 9 — Significant
+  R002 : P3×I2 = 6 — Moderate
+}
+
+R001 --> R001_open : I-1..E-1 no executed evidence
+state "R001 open (9, Significant, accepted)" as R001_open
+
+R002 --> R002_b : risk steady
+state "R002 unchanged (6, Moderate, accepted)" as R002_b
+
+[*] --> TeamRaised : R003..R010 raised, R011..R012 process risks
+
+state "R011 path" as R11 {
+  [*] --> R11_S : registered I-1, cancelled run at head
+  R11_S --> R11_M : run 50531663753 green at head (I-3)
+  R11_M --> R11_P : head moved again (E-1 scaffold only)
+  R11_P --> R11_M : E-4 close — store mechanism on head\n(run 50634013952 at 4734ab45)
+}
+
+state "R014 path" as R14 {
+  [*] --> R14_H : raised E-1, unmerged branches
+  R14_H --> R14_Mat : materialised E-2 as Issue #15\nre-scored High 16
+  R14_Mat --> R14_Cand : E-3 — composed candidate PR #24,\nmerge refused on Implementation Model#F7
+  R14_Cand --> R14_M : E-4 — F7 corrected, PR #24 merged into\niteration/E3, Issue #26 closed cr:complete\nre-scored P2×I4 = 8 Moderate
+}
+
+state "R007 path" as R7 {
+  [*] --> R7_H : I-2 re-scored High (P4×I4 = 16)
+  R7_H --> R7_H2 : E-1/E-2/E-3/E-4 — four consecutive\niterations above the only closed-phase actual\nmilestone still not passed
+}
+
+state "R012 — materialised" as R12 {
+  [*] --> R12_H : I-2 High (P4×I4 = 16, pre-granted)
+  R12_H --> R12_Mat : materialised — Gate B refused E-1,\nreviews Not Accepted E-2/E-3/E-4
+}
+
+state "R013 — the one retirement" as R13 {
+  [*] --> R13_open : I-1 Significant, avoid, stage the\nDesigner's Design Model stage
+  R13_open --> R13_ret : E-2 retired on the Design Model —\nCLS-025, AuditEntry, INT-008 carry the three\nsubject attributes per ck_audit_subject
+  R13_ret --> R13_hold : E-3/E-4 cause stays removed
+}
+
+note bottom of R7
+  Spend rises without the milestone passing —
+  measured: Inception 21,539,828 tokens; Elaboration
+  62,357,309 tokens over three iterations; the E-4
+  reading 60,393,045 tokens is a per-iteration
+  observation, recorded and quoted as no forecast base.
+end note
+
+note bottom of R13_ret
+  One risk retired in the whole record, on the section
+  that removed its cause. No other risk is honestly
+  retired at this close — the register states so.
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title The one-merge convergence — what the iteration-close PR #33 unblocks, in order
+actor "Project Manager\n(variance O owner)" as PM
+participant "Integrator" as INT
+participant "Architecture\nBuild (R011)" as AB
+participant "Architecture\nBaseline Gate" as GATE
+participant "Tester" as TEST
+participant "Change Control" as CCB
+
+PM -> INT : merge PR #33 (iteration/E3 -> main)
+activate INT
+INT -> INT : tag the baseline
+INT --> PM : head of main carries the composed mechanisms
+deactivate INT
+
+PM -> AB : Architecture Build at the then-head of main
+activate AB
+AB -> AB : successful run of .github/workflows/ci.yml
+AB --> PM : EC-30 met — R011 avoid stage executed
+deactivate AB
+
+PM -> GATE : verdict on the merged build
+activate GATE
+GATE --> PM : EC-36 evidenced on the build (recorded\naccepted on PR #33 run 50772864445)
+deactivate GATE
+
+PM -> TEST : Architecture Test Execution on the head
+activate TEST
+TEST -> TEST : store assertions fire (Issues #17, #19, #28)\nthree paths carry Executed verdicts on the head
+TEST --> PM : EC-31, EC-42 met — Issues #5, #6, #7, #8, #28,\n#34, #35 close on their linked vehicles
+deactivate TEST
+
+PM -> CCB : close the linked change requests
+activate CCB
+CCB --> PM : EC-40 met — #15, #18, #20 close with them
+deactivate CCB
+
+note over PM, CCB
+  One merge, five exit criteria. No scope is cut, no role is
+  added; the remedy the policy names is another iteration of
+  the phase carrying EC-30, EC-31, EC-36, EC-40, EC-42
+  unchanged (CON-016). R003's human validation must arrive
+  before Elaboration closes (CON-017).
+end note
+@enduml
+```
+
+**Recommendation on advancing.** The remedy is one more iteration of Elaboration carrying EC-30, EC-31, EC-36, EC-40, EC-41 and EC-42 with their wording intact — one merge and its proof — and, inside that same iteration: the R003 human validation arrival as the iteration's own boundary condition, the owners' open findings corrected (the six-edge trace registration, Test Evaluation Summary#F11, Implementation Model#F10, and this lens's three Minors), and the Test Evaluation Summary's Defects-and-Incidents restated over a fresh tracker read. No declared scope is cut, no agent role is added, and no token cap is set (CON-016); the forecast base stays the two closed-phase actuals, in both currencies, apart.
+
+**Sanction pending.** When the Review Coordinator finds this review satisfactory, this lens asks the stakeholder once at Gate B: (confirmation) whether they confirm what this LCA milestone reviews — the scope and objectives confirmed at Gate A and standing, and the LCA exit criteria as assessed this round (EC-41, EC-54, EC-36 and the plan/register/CR/record criteria met; EC-30 unmet on the open iteration-close merge with EC-31, EC-40, EC-42 partly met behind it); (sanction) whether, that verdict being Not Accepted, they sanction advancing past the Lifecycle Architecture milestone. If refused again, the record F2 re-records and the phase iterates on the same convergence terms.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I2 -->
