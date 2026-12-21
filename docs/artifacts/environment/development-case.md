@@ -429,7 +429,7 @@ The assessment runs at every iteration close on four sources: the Iteration Asse
 | Optional artifact triggers | Six evaluated against the artifacts now baselined; none met its trigger condition | Keep — all six NOT TRIGGERED, re-recorded every iteration through the trigger record |
 | Classification (`business-process-led`, `real-time-system`) | Neither classification changed: no business process to assess, no hard deadline or reactive behaviour | Keep — `false` / `false`, re-recorded every iteration |
 | Version policy | The architecture baselined inside the declared pin; no library was added outside it | Keep — `.NET 10`, `PostgreSQL 18` major pinned, current Chrome and Edge, re-recorded every iteration |
-| Guidelines and tool references | Every convention the Software Architecture Document and the Design Model fix is already carried by `docs/CONTRIBUTING.md`; the guide is referenced, never duplicated here | Keep — the guide is not rewritten this iteration: no convention it lacks is newly fixed by the architecture, and the composition-root rule the Code Reviewer's finding cites is the one it already carries |
+| Guidelines and tool references | Every convention the Software Architecture Document and the Design Model fix is carried by `docs/CONTRIBUTING.md`; the guide is referenced, never duplicated here | Correct — the two conventions the E-3 findings set are carried into the guide's code and test conventions and its review checklist, each citing its source |
 | Process support | No blocking process question and no ambiguous template was raised in the iteration | Keep — the support path stands unused |
 | Roles and artifacts | No role was added, merged or reassigned; no artifact outside the CORE + OPTIONAL universe was produced; no declared scope was cut or deferred to close a criterion | Keep — ownership, the 16 CORE artifacts and the declared scope are unchanged |
 
@@ -451,7 +451,7 @@ Source: the Iteration Assessment, the findings ledgers, the Change Request ledge
 
 ```plantuml
 @startuml
-title Portal — the rules an Elaboration iteration applies before a branch, an assertion or a design is called done
+title Portal — the rules an Elaboration iteration applies before a branch, an assertion or a review is called done
 
 start
 
@@ -475,24 +475,83 @@ else (no)
   :the assertion runs and its result names the constraint that fired;
 endif
 
-:Test Designer designs a case against a boundary;
-
-if (does the assertion that decides its verdict exist?) then (yes)
-  :the case counts as designed;
-else (no)
-  :recorded as a gap against the case it belongs to -
-   no coverage claim counts it;
-endif
-
 :Code Reviewer and Reviewer dispose every pull request read in scope -
 approve or request changes, in the turn its diff is read;
 
 stop
 
 legend right
-  Source of each rule: the Elaboration E-2 and E-3 process findings.
+  Source of each rule: the Elaboration E-2 process findings.
   No new role, no new artifact and no intensity change follows from
-  any of the rules - each sits inside a stage the process already runs.
+  any of the three rules - each sits inside a stage the process
+  already runs.
+endlegend
+@enduml
+```
+
+### Process findings of Elaboration E-1, and the rules they set
+
+Source of the findings: the Iteration Assessment, the findings ledgers, the Change Request ledger and the Risk List. Each finding of the process is paired with the rule it set, so the next iteration runs against the corrected process rather than the same one again.
+
+| What the iteration showed | Root cause in the process | Rule in force |
+|---|---|---|
+| Criteria that require an executed result were carried out of the iteration with their wording intact (Iteration Assessment — EC-30, EC-31, EC-33) | The iteration had no checkpoint between its plan and its milestone review: what the Test stage would run against, and whether a design attribute had reached its class, was left to each stage's judgment | The Elaboration gate-readiness checkpoint (diagram below): the substrate the executed results need is provisioned before the Test stage runs, and a design column and the class it serves change in one handoff |
+| A stand-in that replaced the adapter in process, a migration read as text, a page script asserted by substring (Issues #5, #6, #7, #8; Risk List rows R001, R008) | CON-017 was read as a rule about intent — "build and test against the stand-ins" — and not about mechanism | A stand-in is a **service the real adapter binds to over its own protocol**, never an in-process object that replaces it. An invariant is evidenced by its constraint firing in the store; a script by being executed. A criterion is met only by the evidence its own text names — a green build, a text match and a mock are none of them executed evidence |
+| A physical-schema column landed in the table and in no design class (Risk List row R013) | The Database Designer's and the Designer's handoffs were treated as independent deliveries | A schema column, constraint or trigger and the design class and interface contract it serves are **one handoff**: the physical-schema block and the design-class block move together, or the column is not yet in the table |
+| A branch carried a store contract the design inventory does not name and a write path with no consumer (Implementation Model#F1, #F4, #F5) | Nothing named the design inventory as the admission test for a branch | **The design inventory is the admission test**: a class the Design Model inventory does not name is a design change — raise the Design Model amendment in the same change, or do not add the class. No element without a consumer in the same increment: dead code is a review finding |
+| One iteration's spend rose above the closed-phase base on a live surface that had more than doubled (Risk List row R007; Iteration Assessment — Elaboration I-1) | No limit on what a stage reads and no discipline on when an artifact is written | A role reads its upstream artifact and the sections the iteration touches, not the whole live surface, and cites an owner's element id rather than re-reading the owner's document. **An artifact is not upserted without a finding, a change request or a suspect trace that demands it** — `PRESERVED:` is the normal outcome of an iteration, not an omission |
+
+**The Elaboration gate-readiness checkpoint — where it sits and who owns each step.** It sits inside the iteration, after the plan and before the milestone review; no new role, artifact or discipline is added, and each step is one the stages of this phase already own.
+
+```plantuml
+@startuml
+title Portal — the checkpoints an Elaboration iteration passes before its milestone gate is asked
+
+start
+
+:Process Engineer — iteration entry checkpoint
+the Development Case checkpoint and the conditions of this section;
+
+if (substrate provisioned before the Test stage?) then (yes)
+  :Test stage runs against it — an ephemeral PostgreSQL 18 carrying
+  the baseline migration, a directory the gateway binds to over TCP,
+  the runtime the page script needs;
+else (no)
+  :the criterion that needs an executed result cannot be met
+  in this pass — recorded as a variance, never asserted;
+endif
+
+:Designer, Database Designer, UI Designer — Design Model handoff
+a schema column, constraint or trigger and the design class and
+interface contract it serves change in the same handoff;
+
+:Implementer — mechanism delivery;
+
+if (named in the Design Model inventory and consumed in this increment?) then (yes)
+  :branch handed off ready-for-review;
+else (no)
+  :Design Model amendment in the same change —
+  a parallel contract or a dead element is a review finding;
+endif
+
+:Code Reviewer — review;
+:Tester — execution;
+
+if (every criterion that requires executed evidence has an executed result?) then (yes)
+  :milestone review — Reviewer, Business Reviewer,
+  Management Reviewer, Review Coordinator;
+  :stakeholder gate — asked once, by the Management Reviewer;
+else (no)
+  :criterion recorded not met with its variance;
+  :the phase takes another iteration — declared scope is never cut;
+endif
+
+stop
+
+legend right
+  The CI workflow (.github/workflows/) is the Integrator's;
+  this diagram names its owner, never its state.
+  No intensity deviates from the canonical matrix.
 endlegend
 @enduml
 ```
