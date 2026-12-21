@@ -75,7 +75,7 @@ class "ProbabilityLevel" as P {
   +1 Very low  : 10% or less
   +2 Low       : 11-30%
   +3 Medium    : 31-50%
-  +4 High      : 70% or less over 50%
+  +4 High      : 51-70%
   +5 Very high : more than 70%
 }
 
