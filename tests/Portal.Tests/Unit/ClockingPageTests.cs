@@ -219,6 +219,9 @@ public class ClockingPageTests
         var directory = StandInDirectory.WithDeclaredFixture();
         directory.Failure = new DirectoryReadUnavailableException("The Active Directory read failed.");
         var store = new StandInClockingRepository();
+        // A clocking row makes the export resolve a name: the directory is read and its failure surfaces.
+        await new ClockingService(store, new FixedTimeProvider(Now))
+            .RecordPressAsync("lgomez", ClockingKind.ClockIn, new DateTimeOffset(2026, 6, 22, 6, 2, 0, TimeSpan.Zero), Guid.NewGuid());
         var exporter = new ClockingReportExporter(
             store,
             new WorkerCategoryService(new StandInCategoryRepository()),
