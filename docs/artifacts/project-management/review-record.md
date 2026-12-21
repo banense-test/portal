@@ -1048,6 +1048,70 @@ No lens answered anything this round — this is round 1's close, every concern 
 
 `record_milestone_auto_iterate` was executed this round with `requiresIteration: false`: 11 findings are open, none Critical, and no lens inspection fails to hold on unresolved Critical grounds — the iteration decision is NOT overridden and no Critical-escalation ask is exercised this round. The verdict on whether the phase actually iterates is the stakeholder's sanction at Gate C, which the Management Reviewer asks once the moderation rounds complete satisfactorily (after the answers of round 2).
 
+#### Review effectiveness of this review, at the round-1 state
+
+```plantuml
+@startuml
+title Portal — IOC milestone review: review effectiveness at the round-1 state, Construction I1
+
+skinparam classAttributeIconSize 0
+
+object "Review coverage" as COV {
+  Reviewer : 12 of 12 artifacts inspected
+  Management Reviewer : 3 of 3 inspected
+  Business Reviewer : INACTIVE - 0 due, 0 inspected
+  coverage : 100 percent of the inspection universe
+}
+
+object "Open findings (ledger, this round)" as FND {
+  0 Critical
+  6 Major : the four trace-gap records + F1 F2 of the Implementation Model
+  4 Minor : Risk List F5, Iteration Assessment F7, TES F10 occ 2, IM F10 occ 2
+  1 Info : IM F11
+  0 deferred, 0 rejected without a reason
+}
+
+object "Resolution act (this milestone)" as RES {
+  11 records resolved and verified live :
+  DM F3 F4 F5, SAD F6, UCM F6, DM F6, TC F2,
+  Vision F2, Iteration Plan F3, Risk List F4,
+  Iteration Assessment F5 F6, Review Record F2, IM F10 occ 1
+}
+
+object "Moderation" as MOD {
+  round 1 of 3
+  2 concerns raised : Design Model IARI-TRACE, Risk List IARI-COPY
+  0 answered yet, 0 dismissed
+  1 count corrected in moderation : the 15 the earlier read stated is 11
+}
+
+object "Effectiveness" as EFF {
+  review coverage 100 percent
+  defect removal efficiency - pending - the execution of the next
+  iteration closes F1 F2 behind the merge
+  rework - each finding's owner names one act, none invents one
+  trend - the second sighting of the TES tracker lag
+  (F10 occurrence 2) is tracked, the first was F10 occurrence 1
+}
+
+COV --> FND : the universe the coverage measures
+FND --> RES : the records the prior milestone left open
+FND --> MOD : the verdicts the lens inspection reads against
+MOD --> EFF : the metrics this review reports
+
+note bottom of MOD
+  A concern the lens dismisses still needs its round-2 verification;
+  a concern upheld by the lens re-records and the owner closes it
+  - the same act the ledger already carries on the finding it rides.
+end note
+note bottom of EFF
+  Deteriorating-trend watch: the TES tracker lag is on its second
+  occurence in two milestones - the Test Manager's next close carries it,
+  and a third occurrence is the escalation the Project Manager reads.
+end note
+@enduml
+```
+
 ### Code Reviewer lens
 <!-- review: Construction I1 -->
 
