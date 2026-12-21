@@ -170,7 +170,7 @@ end note
 @enduml
 ```
 
-**This iteration's transitions.** #40 and #41 went `cr:logged → cr:triaged → cr:approved` in one pass, each with an executor named before the approval label was applied. #34 went `cr:approved → cr:complete` on the verification its own criterion names; no linked pull request stood open against it. The other twelve stayed `cr:approved` — three (5, 7, and 34's peers) with an evidence clause satisfied but a linked pull request open, the rest with the criterion unmet. No CR entered `cr:deferred-next-iteration`, `cr:rejected` or `needs-architect-review`.
+**This iteration's transitions.** #40 and #41 went `cr:logged → cr:triaged → cr:approved` in one pass, each with an executor named before the approval label was applied. #34 went `cr:approved → cr:complete` on the verification its own criterion names; no linked pull request stood open against it. The other twelve stayed `cr:approved`: #5 and #7 with their evidence clause satisfied but a linked pull request open, the remaining ten with the criterion unmet. No CR entered `cr:deferred-next-iteration`, `cr:rejected` or `needs-architect-review`.
 
 ### CR data model — one Issue, its mandatory attributes, its labels, its owner
 
