@@ -524,75 +524,93 @@ end note
 Ten closed at Construction I1 — Vision#F2, Use-Case Model#F6, Design Model#F6, Test Case#F2, Risk List#F4 (two lens records), Iteration Plan#F3 (two lens records), Iteration Assessment#F5, Iteration Assessment#F6 — and five of the E-3/E-4 generation verified with their closures: Design Model#F3, #F4, #F5 (resolved at the E-4 close), Software Architecture Document#F6 (resolved at the E-4 close), Review Record#F2 (Gate B progression, closed at the E-4 grant), Implementation Model#F1–#F9 of the prior E-1/E-2/E-3 generations resolved by their lenses. The Implementation Model#F10 record is NOT among them: its occurrence 2 stands open on the ledger, and the open set above carries it. Nothing is closed by prose.
 
 ### Code Reviewer lens
-<!-- review: Construction I1 -->
+<!-- review: Construction I2 -->
 
-#### PR approval loop (Construction iteration 1) — findings, evidence and the verdict carried on each PR
+#### PR approval loop (Construction iteration 2) — the disposition on PR #39
 
-<!-- review: Construction C-1 -->
+<!-- review: Construction I2 — Code Review (iteration PRs) -->
 
-**S_RECONCILE (prior findings of this lens): one open record at entry.** Implementation Model#F10 (Minor, contained-defect, PR #24 origin): its file read on the integration line `iteration/C1` (ClockingModule.cs, sha eb96b72f) still carries the single-catch translation — the SS-01 half of the refusal contract is still untranslated at the POST endpoint. **Decision: leave open** — the defect persists in the integration line; re-recorded under its key before the verdicts (occurrence 2, updated in place). State update recorded in that entry: the remediation is delivered on PR #36 of this queue and the closure rides its merge, to be verified at the next reconcile pass. Closed=0, deferred=0, rejected=0, left-open=1.
+**Queue (S1):** zero branches carry `ready-for-review`; seven open PRs read from SCM. Six are the stale Elaboration vehicles (#1, #2, #3 → iteration/E1; #10, #12, #13 → iteration/E2) — the Review Record carries Implementation Model#F2 ordering their owners to close them **without merging**; this pass joins that order and emits no verdict on them. The seventh, **PR #39 (`iteration/C1` → `main`)**, is the iteration-close vehicle the stakeholder gate named ("EC-62 and EC-63 Not met behind the open iteration-close pull request PR #39") — it joins the queue on that order. CI green at the head (run 50843845889, `.github/workflows/ci.yml`, success, 766a61b2) — not the CI-red gate; the blocker is the standing CHANGES_REQUESTED.
 
-**Re-recording the persisting defect (in place, under key F10):**
+**S_RECONCILE at entry: 2 prior records, both now Resolved.**
+`Implementation Model#F10` (occurrence 2, Minor — the clocking POST answering 5xx on the SS-01 refusal): verified on the integration line `iteration/C1` — `src/Portal.Api/Clocking/ClockingPressHandler.cs` (sha f9509e4c) carries `AnswerAsync` catching `UnauthenticatedCallerException` → 401 with `SessionEndedMessage` ("Your session ended. Sign in again — the clocking was not recorded."), and `src/Portal.Web/Composition/ClockingModule.cs` (sha bbf7d0fb) delegates `MapClockingEndpoints` to `handler.AnswerAsync`. CI green at the head (run 50843845889, 766a61b2). `Implementation Model#F11` (Info — the "SS-01: " prefix in employee copy): verified at the same shas — the prefix is stripped from the employee copy; it survives only in the contract comment and in the white-box assertion (`DoesNotContain("SS-01")`).
 
-| Finding | Key (occurrence) | Criterion | Evidence read this turn | Remediation |
-|---|---|---|---|---|
-| The clocking POST endpoint's SS-01 half is unanswered on the integration line | Implementation Model#F10 (occurrence 2) | contained-defect (Minor) | `src/Portal.Web/Composition/ClockingModule.cs` on `iteration/C1` (sha eb96b72f): `MapClockingEndpoints` catches `ClockingRuleViolationException` only; the claimless-authenticated session still answers 5xx and the page script retries it for five minutes | Delivered on PR #36 — `ClockingPressHandler.AnswerAsync` catches `UnauthenticatedCallerException` → 401 with the session-ended reason; module delegates; the white-box test asserts a claimless principal is answered 401 and writes no row. Close on the merge; verify the 401 translation on the integration line at the next reconcile pass |
+**[EXIT] S_RECONCILE complete: closed=2 (F10, F11), deferred=0, rejected=0, left-open=0. TOTAL: 2 of 2.**
 
-**New record this pass (Info — no action required):**
+**S2 per-module inspection (SAD Implementation View), PR #39 — 10 of 10 modules:**
 
-| Finding | Key | Criterion | Evidence | Recommendation |
-|---|---|---|---|---|
-| The employee-facing SS-01 notice embeds the internal mechanism id | Implementation Model#F11 | observation (Info) | PR #36 `SessionEndedMessage` reads "SS-01: your session ended. Sign in again — the clocking was not recorded." — content conformant (cause + act, one message per answer); the "SS-01: " prefix leaks the internal identifier into employee copy | Strip the prefix ("Your session ended. Sign in again — the clocking was not recorded."); keep the id in test assertions. Optional polish, no rework gate |
+[PROGRESS] PR #39 module `github/workflows/ci.yml` (1/10): findings=1 — FAIL (build structure).
+[PROGRESS] PR #39 modules `src/Portal.Api/Clocking` (2/10), `src/Portal.Domain/Clocking` (3/10), `src/Portal.Web/Composition` (4/10), `Pages/Clocking` (5/10), `Pages/Directory` (6/10), `Pages/HrClocking/Report` (7/10), `Pages/Index` (8/10), `tests/Portal.Tests/Unit` (9/10), `tests/Portal.web.Tests` (10/10): findings=0 each — PASS.
 
-**Per-PR terminal dispositions (both emitted the same turn the diff was read):**
+Conformance evidence per module: `ClockingPressHandler.AnswerAsync` answers the API-001 table verbatim (400 malformed / 401 SS-01 / 409 CON-001 / 200 with the recorded row) translated inside COMP-002's own area; `ClockingDay.IsCalendarMonth` (UC-009 A8, UC-010 A6) is the shared domain guard, the page-local `IsMonthInRange` gone; `ClockingModule.MapClockingEndpoints` carries the route and the two Results answers only, `Program.cs` untouched — the composition-root rule holds; CLS-002's export entry matches the boundary table (INT-001, INT-004, INT-003) with both inline refusals (UC-009 A7/A8) plus the SS-01 state that reads and writes nothing; CLS-004's SS-01 state reads nothing and caches nothing; CLS-007 separates SS-01 from the SS-02 HR-only refusal, one message per answer; the landing redirect to `/Clocking` matches the navigation map (AC-004); dual coverage with store evidence on every refusal branch (`RowCount == 0` / `spy.Calls == 0`), the 401 path's white-box tests present; every changed file inside `src/` + `tests/` (build tree `src/` + `tests/`); trailer `Implements: UC-001, UC-007, UC-009`.
 
-| PR | Modules inspected (SAD Implementation View areas) | CI | Criteria outcome | Verdict |
-|---|---|---|---|---|
-| **PR #36** — UC-001 clocking (review 6441394007) | 7 of 7: `src/Portal.Api/Clocking` (API-001 handler) · `src/Portal.Domain/Clocking` (day guard) · `src/Portal.Web/Composition` · `Pages/Clocking` (CLS-002) · `Pages/HrClocking` (CLS-007) · `Pages/Index` · `tests/` (unit + web) | run 50814417024 green, head daff9bb0 | 0 Critical, 0 Major; 1 Info (F11) | **APPROVED** |
-| **PR #37** — UC-007 directory (review 6441397756) | 2 of 2: `Pages/Directory` (CLS-004) · `tests/Portal.Tests/Unit` | run 50814085785 green, head b0339e36 | 0 Critical, 0 Major | **APPROVED** |
+**The single failing module:** `github/workflows/ci.yml` — a second copy of the declared pipeline at the dead path (no leading dot), already diverged in content; the exact defect the Software Architect's one-remediation named and never executed. This lens restates the blocker in its terminal disposition — it does not approve over an open CHANGES_REQUESTED state, and it does not duplicate the ledger row: **Implementation Model#F1** (Reviewer lens, open Major, criterion `exit-criterion-unmet` / build-structure design-divergence) carries the defect, with its owner (Implementer + Integrator) and the same single remediation.
 
-Key conformance evidence per PR: PR #36 — `AnswerAsync` implements the API-001 answer table verbatim (400 malformed / 401 SS-01 / 409 CON-001 / 200 record-duplicate), the SS-01 refusal is translated in the component's own area; CLS-002's export entry matches the boundary table (INT-001, INT-004, INT-003) with both inline export refusals (UC-009 A7/A8, UC-010 A6); the day guard carries no CLS label; `Program.cs` untouched (composition-root rule); `IsCalendarMonth` runs in the page handlers before INT-002/INT-003; press path writes no audit row (SS-03); every refusal branch asserts store.RowCount == 0 or spy.Calls == 0 (dual coverage: black-box on the endpoint statuses, white-box on the branches). PR #37 — the SS-01 inline state on CLS-004 reads/caches nothing; the white-box proof asserts `directory.ReadCount == 0` with the stand-in loaded; R001's empty-empty path and one-message-per-answer rule intact; no composition-root or store change. Both PRs: every changed file inside `src/` + `tests/`; UC trailers present (`Implements: UC-001` / `Implements: UC-007`); builds green at the head.
-
-**Defect distribution of this pass:** 0 Critical · 0 Major · 0 new Minor · 1 Info; 1 prior Minor re-recorded with its remediation delivered in the queue.
+**Defect distribution of this pass:** 0 Critical, 0 new Major/minor/Info recorded by this lens; 0 prior records left open (2 resolved at entry); 1 standing blocker restated on the queue's only PR, carried by the ledger.
 
 ```plantuml
 @startuml
-title Compliance matrix — Construction C-1 PR approval loop
+title Compliance: PR #39 (iteration C1 close) — code-review checklist x Pass/Fail
 
-object "PR #36 — UC-001 (review 6441394007)" as P36
-P36 : CI run 50814417024 green (daff9bb0)
-P36 : base iteration/C1 — correct
-P36 : trailer Implements: UC-001
-P36 : modules inspected 7 of 7
-P36 : API-001 table conformance — Pass
-P36 : F10 remediation delivered — Pass
-P36 : dual coverage + no-row asserts — Pass
-P36 : build tree src/+tests/ — Pass
-P36 : disposition APPROVED
+object "PR #39 - iteration/C1 -> main\nUC-001, UC-007, UC-009" as P39 {
+  CI = green (run 50843845889, head 766a61b2)
+  trailer = Implements: UC-001, UC-007, UC-009
+  base = iteration close to main - correct
+  disposition = REQUEST CHANGES
+}
+object "M1 github/workflows/workflows ci.yml (dead path)\nbuild definition" as M1 {
+  state = FAIL - second copy at the dead path
+  criterion = design-divergence (Major)
+}
+object "M2 src/Portal.Api/Clocking\nAPI-001 answer table" as M2 {
+  state = PASS
+  note = refusals translated in the component area
+}
+object "M3 src/Portal.Domain/Clocking\nIsCalendarMonth" as M3 {
+  state = PASS
+}
+object "M4 Composition/ClockingModule\ncomposition-root rule" as M4 {
+  state = PASS
+}
+object "M5 Pages/Clocking\nCLS-002 + UC-009 export" as M5 {
+  state = PASS
+  note = two inline refusals + SS-01 state
+}
+object "M6 Pages/Directory\nCLS-004" as M6 {
+  state = PASS
+  note = SS-01 state reads nothing
+}
+object "M7 Pages/HrClocking/Report\nCLS-007" as M7 {
+  state = PASS
+  note = SS-01 split from the HR-only refusal
+}
+object "M8 Pages/Index\nlanding redirect" as M8 {
+  state = state = PASS
+}
+object "M9 tests/Portal.Tests/Unit\ndual coverage" as M9 {
+  state = PASS
+}
+object "M10 tests/Portal.Web.Tests\nlanding route" as M10 {
+  state = PASS
+}
+object "Implementation Model#F1\nReviewer lens, open Major\nowner: Implementer + Integrator" as F1 {
+  defect = the same build-structure defect
+  remediation = delete github/ and its ci.yml;
+  keep .github/workflows/ci.yml sole
+}
 
-object "PR #37 — UC-007 (review 6441397756)" as P37
-P37 : CI run 50814085785 green (b0339e36)
-P37 : base iteration/C1 — correct
-P37 : trailer Implements: UC-007
-P37 : modules inspected 2 of 2
-P37 : SS-01 inline state reads nothing — Pass
-P37 : dual coverage (ReadCount == 0) — Pass
-P37 : R001 empty-empty intact — Pass
-P37 : build tree src/+tests/ — Pass
-P37 : disposition APPROVED
-
-object "Implementation Model#F10 (occ 2)" as F10
-F10 : defect persists on iteration/C1
-F10 : remediation rides PR #36
-F10 : close at the next reconcile pass
-
-F10 ..> P36 : the fix is in
-
-note bottom of F10
-  One prior Minor re-recorded in place, not duplicated.
+P39 --> M1 : the one failing module
+M1 --> F1 : convergent record
+note bottom of F1
+  One logical defect, one ledger row; this lens restates
+  the blocker instead of approving over an open verdict.
+  The gate re-runs after the dead-path copy is deleted.
 end note
+
 @enduml
 ```
+
+**Terminal disposition:** REQUEST CHANGES (review 6444229946) — the one build-structure blocker restated, everything else re-read and conformant; the gate re-runs as soon as the dead-path copy is deleted.
 
 ## Resolutions and Actions
 ### Reviewer lens
