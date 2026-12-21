@@ -143,17 +143,63 @@ end note
 ### Review Coordinator lens
 <!-- review: Construction I1 -->
 
-<!-- review: Construction I1 -->
+```plantuml
+@startuml
+title Portal — IOC milestone review (Construction iteration 1): the moderation protocol, round 1 of at most 3
 
-#### The five focal entry criteria of the IOC milestone (verified against the artifacts read this round)
+start
 
-| Criterion | Verdict | Basis |
-|---|---|---|
-| All planned UCs implemented | Met on the plan's declared 11 UCs | The plan's three selected UCs (UC-001, UC-007, UC-009 — the Iteration Plan's Use Cases and Scenarios Addressed) are implemented and integrated at CI run 50816295162 on `iteration/C1`; the other eight are scheduled to C-2 and C-3 by the plan's own wording |
-| Beta-test evidence available | Available | The Test Evaluation Summary's executed verdicts at CI run 50816295162 (25 Pass, 0 Fail, 19 Partial, 23 Blocked, 3 Not run, 24 Designed), its mission verdict MISSION NOT YET MET, and the regression set with no case that had passed regressing — the evidence the gate reads exists |
-| Review package complete | Yes | Inspection coverage per the Work Order: Reviewer 12 of 12 inspected; Management Reviewer 3 of 3 inspected; Business Reviewer INACTIVE — did not evaluate this review (recorded, never a verdict) |
-| Open findings resolved or formally deferred | NOT met of the entry criteria | 15 records read (omnibus + Implementation Model by name): 0 Critical, 6 Major, 4 Minor, 1 Info, 0 deferred, 0 rejected-without-reason. No Critical stands, so no Critical-escalation ask is exercised; every open record rides into its owner's next turn |
-| Findings consolidated in my block | Done | The 15-record ledger is consolidated below in Findings with each record's owner and closer |
+:Round 1 — every executed lens's inspection read
+against its artifact, its checklist points and the live owners;
+note right
+  Reviewer: 12 of 12 artifacts verified.
+  Management Reviewer: 3 of 3 verified.
+  Business Reviewer: INACTIVE - did not evaluate
+  this review (recorded, never a verdict).
+end note
+
+if (does every verdict hold against the artifact,
+the checklist and the findings ledger?) then (no - 2 do not)
+  :Concern raised, quote copied character for character:
+  Reviewer - Design Model · IARI-TRACE;
+  :Concern raised: Reviewer · Risk List · IARI-COPY;
+  note right
+    Each concern goes to the lens that inspected;
+    the lens answers every concern at its next
+    invocation, at most twice.
+  end note
+else (a round that raises none)
+  :the review is satisfactory;
+endif
+
+:Round 2 — every answer verified against the live read
+and the artifact the concern quotes;
+
+if (every concern answered and no new verdict defeated?) then (yes)
+  :the review is satisfactory — the moderation is done,
+  record_milestone_auto_iterate recorded;
+else (no)
+  :Round 3 — the second call;
+  if (every concern answered?) then (yes)
+    :the review is satisfactory;
+  else (no)
+    :the review stays unsatisfactory —
+    the phase iterates without asking the stakeholder;
+    stop;
+  endif;
+endif;
+
+:Gate C — asked once, by the Management Reviewer:
+confirmation of what the milestone reviews and the sanction
+to advance, each as its own answer of the stakeholder;
+note right
+  Open Critical of this milestone: 0.
+  Nothing here sanctions the phase in the Coordinator's name.
+end note
+
+stop
+@enduml
+```
 
 ### Code Reviewer lens
 <!-- review: Construction I1 -->
