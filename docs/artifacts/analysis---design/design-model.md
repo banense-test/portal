@@ -3166,6 +3166,7 @@ state "CLS-001 SignInPage\nKeycloak OIDC redirect — SS-01" as SignIn
 state "CLS-002 ClockingView — Home\ntoday's clocking · featured banner · own history" as Home
 state "CLS-002 ClockingView + CLS-011 ClockingPressScript\npress held in localStorage — retry up to 5 min" as Held
 state "CLS-002 ClockingView\npress not recorded — report it to HR" as ToHR
+state "CLS-002 ClockingView\npress refused — inline notice, no retry" as Refused
 state "CLS-003 NewsView" as News
 state "CLS-004 DirectoryView" as Dir
 state "CLS-005 NewsAdminView" as NewsAdmin
@@ -3185,7 +3186,7 @@ Home --> Dir : sidebar Directory — INT-005 SearchAsync
 Home --> NewsAdmin : sidebar Publish news — guard: HR AD group, INT-007 RequireHrAsync
 Home --> Report : sidebar Clocking report — guard: HR AD group, INT-007 RequireHrAsync
 Home --> Home : press the one button matching the status — INT-001 RecordPressAsync returns the time (NFR-001 under 1 s)
-Home --> Home : complete pair today — no second pair exists (CON-001)
+Home --> Refused : press refused — a complete pair already exists today, or Clock Out with no open pair (CON-001, INT-001 precondition)
 Home --> Held : INT-001 RecordPressAsync not answered — network down (AC-005)
 Home --> Home : Export CSV — guard: HR AD group, INT-003 ExportMonthAsync returns the CSV
 Home --> Home : Export CSV refused — directory unreachable, no file produced (UC-009 A7)
@@ -3194,8 +3195,10 @@ Home --> Home : Export CSV refused — month not a calendar month, inline, nothi
 Held --> Home : INT-001 RecordPressAsync answered within 5 min (WasDuplicate true or false — SS-08)
 Held --> Held : retry — same client timestamp, same idempotency key (SS-08)
 Held --> ToHR : 5 minutes elapsed with no answer (AC-005)
+Held --> Refused : INT-001 RecordPressAsync answered with a refusal — not a retry (CON-001)
 ToHR --> Home : notice dismissed
 ToHR --> Out : the employee reports the clocking to HR (SS-12)
+Refused --> Home : notice dismissed — the view shows the current status and its one button
 
 News --> Home : sidebar Home
 News --> Dir : sidebar Directory
@@ -3259,6 +3262,14 @@ note right of Held
   The only client-side state of the portal (CON-012).
   The recorded time is the press time, never the retry
   time (AC-005). No sidebar navigation while held.
+  A press the portal refuses leaves this state for
+  Refused and the pending press is cleared.
+end note
+note right of Refused
+  An inline state of CLS-002, not a screen: the view stays
+  rendered, the notice states the server's reason once, and the
+  pending press is cleared. No retry, and never the "report it to
+  HR" notice — that belongs to ToHR and the expired window.
 end note
 note bottom of News
   The seven sidebar entries of the CON-019 shell resolve to five
