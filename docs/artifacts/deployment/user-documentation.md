@@ -859,7 +859,7 @@ The only time-driven behaviour in the system runs in the employee's browser: the
 
 ### Backup and restore
 
-**What is backed up.** One store holds all portal data: the PostgreSQL 18 database instance on the corporate estate, carrying four record families — `TBL-001` clockings, `TBL-002` news items, `TBL-003` the worker-category link, `TBL-004` audit records. Nothing else is portal data: there is no local employee copy to protect (the six AD fields live in Active Directory, which Infrastructure already protects) and no file store.
+**What is backed up.** One store holds all portal data: the PostgreSQL 18 database instance on the corporate estate, carrying four tables — `clocking_record`, `news_item`, `worker_category_link` and `audit_record`. Nothing else is portal data: there is no local employee copy to protect (the six AD fields live in Active Directory, which Infrastructure already protects) and no file store.
 
 **Who does it.** The Infrastructure team's existing server-backup practice already covers this PostgreSQL instance in restorable form, confirmed in writing with a verified restore test (CON-020). **No backup design, no backup tooling and no restore procedure is built by this project** — the portal adds none and configures none. An operator restores the instance by the estate's existing practice.
 
@@ -869,11 +869,11 @@ The only time-driven behaviour in the system runs in the employee's browser: the
 
 - the frequency of the backup of this PostgreSQL instance (how often a restore point is taken);
 - how long a restore takes, and how far back a restore returns;
-- whether the backup covers the four record families only or the whole instance.
+- whether the backup covers the four tables only or the whole instance.
 
 | Backup fact | Value | Source |
 |---|---|---|
-| What is backed up | the PostgreSQL 18 instance carrying the four record families | CON-020, Data store schema |
+| What is backed up | the PostgreSQL 18 instance carrying the four tables: clockings, news items, the worker-category link, audit records | CON-020, deploy/sql/0001_baseline.sql |
 | Who backs up | Infrastructure, by their existing practice | CON-020 |
 | Restore test | confirmed in writing, by Infrastructure | CON-020 |
 | Backup frequency | **not established** — not stated in any project source | put to Infrastructure |
@@ -998,7 +998,7 @@ stop
 - **Access is reachable from the internal network only.** There is one publication surface and no external endpoint (NFR-007). Do not publish the portal outside the corporate network.
 - **The portal writes nothing to Active Directory and nothing to Keycloak.** It needs a read-only bind account and no directory change (CON-006, CON-014).
 - **Do not change rows by hand to fix data.** A clocking is corrected or inserted by HR through the portal, which records who, when, the previous value and a reason; a news item is edited or unpublished by HR through the portal, which records who and when (NFR-003). The `portal_app` role itself cannot update or delete a clocking row or an audit row — a manual change as a privileged user bypasses the audit trail the compliance record depends on (CON-002, NFR-003).
-- **The audit records are read directly from the database.** There is no audit screen and none is built (NFR-003). Read `TBL-004 audit_record`; each row names its subject. The five event values are `NewsPublished`, `NewsEdited`, `NewsUnpublished`, `CategoryChanged` and `ClockingCorrected`.
+- **The audit records are read directly from the database.** There is no audit screen and none is built (NFR-003). Read `audit_record`; each row names its subject. The five event values are `NewsPublished`, `NewsEdited`, `NewsUnpublished`, `CategoryChanged` and `ClockingCorrected`.
 - **The application role cannot delete.** `portal_app` holds no DELETE privilege on `news_item`; a news item is hidden, never removed (CON-004). It holds DELETE on `worker_category_link` only, because clearing a category removes its one link row (CON-005).
 - **Do not import the historical Excel sheets.** The portal starts empty and records clockings from go-live (CON-018).
 
