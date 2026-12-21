@@ -1390,43 +1390,6 @@ end note
 @enduml
 ```
 
-### TC-057 — the report page's month reference
-
-At the Elaboration E-4 execution TC-057 is the one Fail, and the cause is the case design, not the page. `Report.cshtml.cs` on `iteration/E3` carries no default month: `IsMonthInRange()` refuses an absent or zero month reference inline (`MonthRefused = true`, zero exporter calls), which is what Use-Case Model UC-009 A8 and UC-010 A6 declare and what TC-056 asserts. TC-057's expected outcome — July 2026 preselected and `MonthOverviewAsync(2026, 7)` called — presumes a default-month mechanism the declared authority forbids.
-
-Issue #34 carries the correction for the Test Designer: restate TC-057 to the A8 inline refusal and the state it renders (the absent-month input is already inside TC-056's `[InlineData(0, 0)]` theory), or retire the case as covered by TC-056. No production change is implied — reverting the page to a default month would contradict UC-009 A8.
-
-```plantuml
-@startuml
-title TC-056 and TC-057 — the HR report page month reference: the page's own guard and what an absent month resolves to (UC-009 A8, UC-010 A6, CON-008)
-
-participant "Driver — HR session\nHR page driver, stand-in OIDC issuer" as HR
-participant "CLS-007 ClockingReportPage\nCLS-002 ClockingView" as PAGE
-participant "INT-003 IClockingExport\nExportMonthAsync" as EXP
-
-== TC-056 — a month reference that is not a calendar month ==
-HR -> PAGE : GET the report with year absent; then year 0, month 6;\nthen month 13; then month 0
-PAGE -> PAGE : IsMonthInRange() — the year in 1..9999 and the month in 1..12
-PAGE --> HR : the page stays rendered with its inline refusal —\nnothing is read, no file is produced, never an unhandled error
-note over PAGE
-  Pass: every malformed pair returns the rendered page with its inline
-  refusal and the exporter is never called.
-  Fail: an unhandled 500, a file produced for a month nobody asked for.
-end note
-
-== TC-057 — the request carries no month at all ==
-HR -> PAGE : GET the report with no year and no month —\nat 22:30Z on 30 June (00:30 on 1 July Madrid)
-PAGE -> PAGE : the same guard refuses the pair inline —\nMonthRefused = true, nothing read
-PAGE --> HR : the inline refusal, not a preselected month
-note over PAGE
-  The case, as designed, expected July 2026 preselected and
-  MonthOverviewAsync(2026, 7) called. UC-009 A8 refuses an absent
-  month instead, so the page carries no default month to get wrong.
-  Issue 34 restates the case to the declared refusal.
-end note
-@enduml
-```
-
 ## Test Data
 **The fixture.** One seed set, reused by TC-004 to TC-011 (UC-001), TC-016 and TC-019 (UC-007) and TC-020 to TC-032 (UC-009), so a case result is comparable across the three use cases. It is seeded into `TBL-001 clocking_record`, `TBL-003 worker_category_link` and the stand-in directory; it holds no employee row anywhere, because no employee table exists (CON-006). The seed stops at F6: **F7 is applied by TC-026's own step**, because TC-024 reads the same day before the correction exists.
 
