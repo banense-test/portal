@@ -556,21 +556,21 @@ stop
 @enduml
 ```
 ## Use Cases and Scenarios Addressed
-The scope of an iteration is a selected set of use cases, by identifier. Elaboration E-3 selects the three High-volatility use cases it must PROVE by execution — UC-001, UC-007, UC-009 — the same selection E-1 and E-2 carried, and designs the other eight against the baseline. It drops none: eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011.
+The scope of an iteration is a selected set of use cases, by identifier. Elaboration E-4 selects the three High-volatility use cases it must PROVE by execution **on the head of `main`** — UC-001, UC-007, UC-009 — the same selection E-1, E-2 and E-3 carried, and designs the other eight against the baseline. It drops none: eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011.
 
-| UC | Traces to | Volatility | Elaboration E-3 | Scenarios the iteration carries |
+| UC | Traces to | Volatility | Elaboration E-4 | Scenarios the iteration carries |
 |---|---|---|---|---|
-| UC-001 | FR-001 | High | Architecture baseline — PROVED by execution | Main flow; A1 completed pair today; A2 network down at press time (AC-005); A3 clock-out never made (CON-001, CON-002); A4 double submit. The clocking page's page-level script (R006), the idempotency key (R008) and the supersession chain (CON-002) are exercised once the rebase Issue #15 orders lands: Issue #5 — a harness that runs the script — and Issues #17 and #19 — the assertions that fire `ux_clocking_supersedes` and `trg_clocking_record_guard` |
-| UC-007 | FR-007 | High | Architecture baseline — PROVED by execution | Main flow; A1 empty AD job title or extension (R001); A2 LDAP unreachable; A3 no category / category filter. The LDAP read is exercised over the wire against the stand-in directory: Issue #7 — the stand-in the gateway binds to over TCP — and Issue #8 — its directory half in the CI |
-| UC-009 | FR-009 | High | Architecture baseline — PROVED by execution | Main flow; A1 clock-in without clock-out; A2 day with no clocking; A3 no worker category; A4 corrected or inserted clocking. COMP-004 built to the contract (Issue #6, its approved vehicle released by the rebase) and its cases executed |
+| UC-001 | FR-001 | High | Architecture baseline — PROVED by execution on the head | Main flow; A1 completed pair today; A2 network down at press time (AC-005); A3 clock-out never made (CON-001, CON-002); A4 double submit. The clocking page's page-level script (R006), the idempotency key (R008) and the supersession chain (CON-002) are exercised once the merge lands: Issue #5 — the harness that runs the script (Implementation Model#F9) — and Issues #17 and #19 — the assertions that fire `ux_clocking_supersedes` and `trg_clocking_record_guard` |
+| UC-007 | FR-007 | High | Architecture baseline — PROVED by execution on the head | Main flow; A1 empty AD job title or extension (R001); A2 LDAP unreachable; A3 no category / category filter. The LDAP read is exercised over the wire against the stand-in directory: Issue #7 — the stand-in the gateway binds to over TCP — and Issue #8 — its directory half in the CI |
+| UC-009 | FR-009 | High | Architecture baseline — PROVED by execution on the head | Main flow; A1 clock-in without clock-out; A2 day with no clocking; A3 no worker category; A4 corrected or inserted clocking. COMP-004's contract (Issue #6), its HR report page refusal of a malformed month (Issue #27) and the twelve unasserted boundaries (Issue #28) |
 | UC-002 | FR-002 | Low | Designed against the baseline | Main flow, alternatives A1..A4 |
-| UC-003 | FR-003 | Low | Designed against the baseline — the audited publish path | Main flow, alternatives A1..A4. The System Analyst's Formal Trace Registration of the amended audit class against this Realizes edge closes before the Gate B ask (Use-Case Model#F5) |
+| UC-003 | FR-003 | Low | Designed against the baseline — the audited publish path | Main flow, alternatives A1..A4. The audit-class Realizes edges read clean in the trace graph |
 | UC-004 | FR-004 | Low | Designed against the baseline | Main flow, alternatives A1..A4 |
 | UC-005 | FR-005 | Low | Designed against the baseline | Main flow, alternatives A1..A3 |
-| UC-006 | FR-006 | Medium | Designed against the baseline — the featured-at-most-one invariant (CON-003) | Main flow, alternatives A1..A4 |
+| UC-006 | FR-006 | Medium | Designed against the baseline — the featured-at-most-one invariant (CON-003) | Main flow, alternatives A1..A4; Issue #17's assertions make the featured trigger fire |
 | UC-008 | FR-008 | Low | Designed against the baseline — the audited category write | Main flow, alternatives A1..A4 |
 | UC-010 | FR-010 | Medium | Designed against the baseline | Main flow, alternatives A1..A4 |
-| UC-011 | FR-011 | Medium | Designed against the baseline — the audited correction path | Main flow, alternatives A1..A6 |
+| UC-011 | FR-011 | Medium | Designed against the baseline — the audited correction path | Main flow, alternatives A1..A6; Issue #17's `ck_audit_subject` assertion |
 
 **Use-case allocation across the roadmap.** Each iteration selects its use cases by identifier. No use case is dropped: declared scope is a ceiling and is never cut to fit a plan.
 
@@ -578,9 +578,10 @@ The scope of an iteration is a selected set of use cases, by identifier. Elabora
 |---|---|---|
 | Inception I-1 | UC-001..UC-011 baselined; UC-001, UC-007, UC-009 specified | The boundary, the actors, the mechanisms each UC includes, the risks scored against them |
 | Inception I-2, I-3 | UC-001, UC-007, UC-009 | The corrections the LCO review ordered — finding by finding, none on scope |
-| Elaboration E-1 (closed its design) | UC-001, UC-007, UC-009 | Architecture baseline, design model, physical schema; the executable architecture on three unmerged branches; no executed result |
-| Elaboration E-2 (closed) | UC-001, UC-007, UC-009 | The baseline refined, R013's avoid stage landed, the Architecture Baseline Gate verdict recorded, the five Code Reviewer Majors closed; the three approved vehicles held on one composition root — no executed result on the wire, script or export path |
-| Elaboration E-3 (CURRENT) | UC-001, UC-007, UC-009 | **The architecture proved by execution**: the Issue #15 rebase, the merge in the register's order, the Architecture Build at the then-head, the Architecture Baseline Gate verdict on the merged build, and the first executed results on the three named paths; the other eight designed against the baseline |
+| Elaboration E-1 (closed) | UC-001, UC-007, UC-009 | Architecture baseline, design model, physical schema; the executable architecture on three unmerged branches; no executed result |
+| Elaboration E-2 (closed) | UC-001, UC-007, UC-009 | The baseline refined, R013's avoid stage landed, the Architecture Baseline Gate verdict recorded on `PR #16`, the five Code Reviewer Majors closed; the three approved vehicles held on one composition root |
+| Elaboration E-3 (closed) | UC-001, UC-007, UC-009 | The composition over one composition root on the candidate ref PR #24; the audit-class trace registration; an Architecture Test Execution against that candidate ref; the merge refused on Implementation Model#F7 |
+| Elaboration E-4 (CURRENT) | UC-001, UC-007, UC-009 | **The architecture proved by execution on the head**: F7 corrected on PR #24, the merge into `iteration/E3` and onto `main`, the Architecture Build at the then-head, the Architecture Baseline Gate verdict on the merged build, and the first executed results on the three named paths; the other eight designed against the baseline |
 | Construction C-1 | UC-001, UC-007, UC-009 | **Implemented, integrated and tested end to end** — the mechanisms become the declared behaviour |
 | Construction C-2 | UC-002, UC-003, UC-004, UC-005, UC-006 | News implemented, integrated and tested; the featured-at-most-one invariant (CON-003) verified |
 | Construction C-3 | UC-008, UC-010, UC-011 | Category assignment and HR oversight implemented; User Documentation written |
