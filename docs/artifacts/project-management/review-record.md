@@ -1075,18 +1075,18 @@ object "Open findings (ledger, this round)" as FND {
   0 deferred, 0 rejected without a reason
 }
 
-object "Resolution act (this milestone)" as RES {
-  11 records resolved and verified live :
-  DM F3 F4 F5, SAD F6, UCM F6, DM F6, TC F2,
-  Vision F2, Iteration Plan F3, Risk List F4,
-  Iteration Assessment F5 F6, Review Record F2, IM F10 occ 1
+object "Resolutions read live this round" as RES {
+  10 closed at Construction I1 : Vision F2, UCM F6, DM F6, TC F2,
+  Risk List F4 x2, Iteration Plan F3 x2, Iteration Assessment F5 F6
+  5 earlier-generation records verified : DM F3 F4 F5, SAD F6, Review Record F2
+  IM F10 NOT closed - its occurrence 2 stands open
 }
 
 object "Moderation" as MOD {
   round 1 of 3
   2 concerns raised : Design Model IARI-TRACE, Risk List IARI-COPY
   0 answered yet, 0 dismissed
-  1 count corrected in moderation : the 15 the earlier read stated is 11
+  0 count unresolved : every count in this block is the ledger's own line
 }
 
 object "Effectiveness" as EFF {
@@ -1099,7 +1099,7 @@ object "Effectiveness" as EFF {
 }
 
 COV --> FND : the universe the coverage measures
-FND --> RES : the records the prior milestone left open
+FND --> RES : the records the prior milestones left open
 FND --> MOD : the verdicts the lens inspection reads against
 MOD --> EFF : the metrics this review reports
 
