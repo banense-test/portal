@@ -653,6 +653,7 @@ COMP006 ..> ISTORE
 COMP007 ..> ISTORE
 
 COMP006 ..> IAD
+COMP006 ..> ICAT
 COMP004 ..> IAD
 COMP004 ..> ICAT
 
@@ -660,6 +661,9 @@ note bottom of COMP010
   CON-006, CON-017: the six AD-owned fields are read over LDAP
   against configuration placeholder values; the team tests against a
   stand-in directory carrying empty job title and extension (R001).
+  Group membership is not an operation of this interface — the HR
+  level comes from the AD group claim of the authenticated session
+  (NFR-005, ADR-006).
 end note
 note bottom of COMP009
   NFR-003, SS-03: append-only; written in the same transaction as the
@@ -700,7 +704,7 @@ end note
 | COMP-007 Worker Category Registry | Reads, assigns and clears the two-column category link | The one person field the portal owns and its closed list (CON-005, CON-007) |
 | COMP-008 Identity and Authorisation | Resolves session identity and the two AD-group authorisation levels; enforces them per request | The authorisation model — two AD-group levels and nothing more (NFR-005) |
 | COMP-009 Audit Trail | Appends audit records for the events SS-03 names — news publish, edit, unpublish, worker-category change, HR clocking correction or insertion — each naming its subject | The audit record shape and its append-only, same-transaction property (NFR-003, R013) |
-| COMP-010 AD Directory Gateway | Reads the six AD-owned fields and group membership over LDAP | The isolation of the AD integration: placeholders in configuration, stand-in in test, read-only always (CON-006, CON-017) |
+| COMP-010 AD Directory Gateway | Reads the six AD-owned fields over LDAP | The isolation of the AD integration: placeholders in configuration, stand-in in test, read-only always (CON-006, CON-017) |
 | COMP-011 Portal Data Store | Persists the four record families and enforces their invariants | Persistence on PostgreSQL 18 with invariants held in the store, not in one code path (CON-013, CON-003, AC-005) |
 | COMP-012 Portal Host and Publication Boundary | Publishes the one application process on the internal estate with no external endpoint | Where the portal is reachable from — the internal network only, with no other serving surface (NFR-007) |
 
@@ -716,15 +720,16 @@ end note
 | CategoryRegistry | COMP-007 | Read, assign or clear the category of an AD user id from the closed list |
 | Authorisation | COMP-008 | Resolve the caller's identity and the HR/employee level; refuse a non-HR caller on HR operations |
 | AuditTrail | COMP-009 | Append an audit record for an event SS-03 names, carrying the subject that event is about — the news item id, the AD user id, or the AD user id and calendar date — and the actor and the timestamp. A record without a subject is refused. No read path is offered in the portal |
-| ADDirectoryRead | COMP-010 | Read the six AD-owned fields and group membership over LDAP; read only |
+| ADDirectoryRead | COMP-010 | Read the six AD-owned fields over LDAP; read only |
 | PortalStore | COMP-011 | Persist and query the four record families |
 | PortalEndpoint | COMP-012 | Serve the portal over HTTPS to the corporate browser, bound to the internal network only (NFR-007) |
 
 ### Dependency rules
 
 - A component depends only on the interfaces of the components it uses; no component holds a reference to another component's concrete types (the diagram shows interface dependencies only).
-- COMP-001 depends on the six application interfaces; it never reaches COMP-009, COMP-010 or COMP-011 directly.
-- COMP-010 is the only component that speaks to AD, and COMP-008 is the only component that resolves the authorisation level.
+- COMP-001 depends on the six application interfaces; it never reaches COMP-009, COMP-010 or COMP-011 directly. A failure the interface raises crosses the boundary as the application component's contract, not as a type declared by the adapter's project.
+- COMP-010 is the only component that speaks to AD, and COMP-008 is the only component that resolves the authorisation level. Group membership is not read through COMP-010: the HR level comes from the AD group claim of the authenticated session (NFR-005, ADR-006).
+- COMP-006 and COMP-004 join the worker category through CategoryRegistry (COMP-007) by AD user id; neither reads the category link itself.
 - COMP-011 is the only component that speaks SQL. The audit append of COMP-009 and the change it records — including the HR correction of COMP-003 — share one transaction through it; a clocking press through COMP-002 is one insert with no audit write on its path (SS-03).
 - COMP-012 is the only publication boundary: every request enters through it and nothing outside the internal network can reach it (NFR-007).
 
