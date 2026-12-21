@@ -727,7 +727,7 @@ end note
 ### Dependency rules
 
 - A component depends only on the interfaces of the components it uses; no component holds a reference to another component's concrete types (the diagram shows interface dependencies only).
-- COMP-001 depends on the six application interfaces; it never reaches COMP-009, COMP-010 or COMP-011 directly. A failure the interface raises crosses the boundary as the application component's contract, not as a type declared by the adapter's project.
+- COMP-001 depends on the six application interfaces; it never reaches COMP-009, COMP-010 or COMP-011 directly.
 - COMP-010 is the only component that speaks to AD, and COMP-008 is the only component that resolves the authorisation level. Group membership is not read through COMP-010: the HR level comes from the AD group claim of the authenticated session (NFR-005, ADR-006).
 - COMP-006 and COMP-004 join the worker category through CategoryRegistry (COMP-007) by AD user id; neither reads the category link itself.
 - COMP-011 is the only component that speaks SQL. The audit append of COMP-009 and the change it records — including the HR correction of COMP-003 — share one transaction through it; a clocking press through COMP-002 is one insert with no audit write on its path (SS-03).
