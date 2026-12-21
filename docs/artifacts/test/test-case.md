@@ -599,23 +599,26 @@ These cases verify the cross-cutting mechanisms the three use cases rest on, at 
 
 | Ref | Run | Commit | State |
 |---|---|---|---|
-| `main` (head) | 50634013952 | 4734ab45 | success — the store half only: `AddClockingModule` alone, no directory, no export, no identity, no page script |
-| `feature/E3-R014-composition-root` — the composed candidate | 50650173709 | e94517a2 | success — the four modules composed over one host file; the directory, export, identity and script suites execute |
-| `iteration/E3` | no run | — | carries no commit beyond `main` — Issue #26 |
+| `iteration/E3` — the merged iteration branch | 50773104620 | a67c82ca | success — the four modules composed over one host file; the unit suites, the store-integration suite, the LDAP-wire suite and the Node script harness all execute |
+| `main` (head) | 50775995499 | 87bd5502 | success — the store half only: `AddClockingModule` alone, no directory, no export, no identity, no page script |
+| `feature/E3-R014-composition-root` — the composed candidate | 50770928471 | 4d963235 | success — the same four modules over one composition root |
 
-**Which ref the verdicts are read at.** The head of `main` carries the store only, so the three paths of EC-31 and EC-42 are read at the composed candidate ref, run 50650173709 at e94517a2, which is green. The store verdicts of TC-002, TC-033 and TC-037 repeat on `main` at run 50634013952. No verdict below is recorded against a build that does not describe the ref its assertion was read at.
+**Which ref the verdicts are read at.** The head of `main` carries the store half only, so every verdict below is read at the merged iteration branch, run 50773104620 at a67c82ca, which is green and carries the composed architecture.
 
 ```plantuml
 @startuml
-title Portal — Elaboration E-3 architecture test execution: smoke gate, ref selection and verdict path
+title Portal — Elaboration E-4 architecture test execution: smoke gate, ref selection and verdict path
 
 start
 
-:Read the build state of main — run 50634013952 at 4734ab45, success;
+:Read the build state of main — run 50775995499 at 87bd5502, success;
 note right
-  The build of record: the head of main carries the store half only.
-  iteration/E3 carries no commit beyond main — Issue 26.
+  The head of main carries the store half only — the condition
+  the Risk List R011 row owns.
 end note
+
+:Read the build state of the merged iteration branch —
+iteration/E3, run 50773104620 at a67c82ca, success;
 
 if (green on the ref read?) then (yes)
   :Smoke passed — detailed testing proceeds;
@@ -625,20 +628,22 @@ else (no)
 endif
 
 :Read the composed candidate — feature/E3-R014-composition-root,
-run 50650173709 at e94517a2, success;
+run 50770928471 at 4d963235, success;
+:Read the test tree at iteration/E3 — the unit suites, the store
+integration suite, the LDAP wire suite and the Node script harness;
 
 if (does the ref carry the mechanism and does the run execute it?) then (yes)
   :Read the executed assertion from the test tree at that ref;
   if (the expected outcome holds in the CI-green run?) then (yes)
-    :Record Pass against run 50650173709;
+    :Record Pass against run 50773104620;
   else (no)
-    :Record Fail and raise a change request;
+    :Record Fail — and raise a change request for the cause;
   endif
 else (no)
   :Record Blocked — name the cause and the change request that carries it;
 endif
 
-if (a sub-assertion passed and the rest is blocked?) then (yes)
+if (a sub-assertion passed and the rest is blocked or unasserted?) then (yes)
   :Record Partial and its passed sub-assertions — a Partial never counts as a Pass;
 else (no)
   :Keep the verdict recorded above;
@@ -649,42 +654,53 @@ stop
 @enduml
 ```
 
-**What the composed candidate carries.** The union over one composition root — `src/Portal.Web/Program.cs` registering `AddIdentityModule`, `AddDirectoryModule`, `AddClockingModule` and `AddExportModule` with `UseAuthentication`/`UseAuthorization`, the clocking POST mapped and `MapRazorPages().RequireAuthorization()`; `src/Portal.Infrastructure/AdDirectory` (CLS-026 `LdapDirectoryGateway`, `AdSearchQuery`, `AdUserRecord`); `src/Portal.Api/Directory`, `/Export`, `/Identity`, `/Category`; `src/Portal.Web/Pages/Clocking`, `Directory`, `HrClocking/Report`; `src/Portal.Web/wwwroot/js/clocking-retry.js` (CLS-011); and the test tree: the integration suite against PostgreSQL 18, `LdapDirectoryGatewayWireTests` over `StandInLdapServer`, the exporter, page, authoriser, handler, service and latency suites.
+**What the merged ref carries.** The four modules over one composition root — `src/Portal.Web/Program.cs` calling `AddIdentityModule`, `AddDirectoryModule`, `AddClockingModule` and `AddExportModule` with `UseAuthentication`/`UseAuthorization`, `MapRazorPages().RequireAuthorization()` and `MapClockingEndpoints()`; `src/Portal.Infrastructure/AdDirectory` (CLS-026 `LdapDirectoryGateway`); `src/Portal.Api/Directory`, `/Export`, `/Identity`, `/Category`; `src/Portal.Web/Pages/Clocking`, `Directory`, `HrClocking/Report`; `src/Portal.Web/wwwroot/js/clocking-retry.js` (CLS-011). The test tree: the store-integration suite against PostgreSQL 18, `LdapDirectoryGatewayWireTests` over `StandInLdapServer`, the exporter, page, authoriser, handler, service and latency suites, and `tests/Portal.Tests/Script/ClockingRetryScriptHarnessTests.cs` executing the page script through `tests/scripts/clocking-retry.harness.mjs` (Node 22, provisioned by `.github/workflows/ci.yml`).
 
-**What is not on the ref.** No correction service (INT-002), no audit writer (INT-008), no category assignment path (UC-008), no news path (UC-002..UC-006), no HR overview (INT-002 `MonthOverviewAsync`), no client-side script harness — the CI sets up Node 22 and no test executes `clocking-retry.js`, which is asserted by substring only.
+**What is not on the ref.** No correction service (INT-002), no audit writer (INT-008), no category assignment path (UC-008), no news path (UC-002..UC-006), no HR overview (INT-002 `MonthOverviewAsync`).
 
 **Verdict — per architectural mechanism.**
 
 ```plantuml
 @startuml
-title Portal — Elaboration E-3: the three architecturally significant paths and the ref that evidences each
+title Portal — Elaboration E-4: the three architecturally significant paths and the ref that evidences each
 
 skinparam componentStyle rectangle
 
-package "Executed at run 50650173709 — feature/E3-R014-composition-root" {
+package "Executed at run 50773104620 — iteration/E3, a67c82ca (the merged composed ref)" {
   component "UC-007 — LDAP read over TCP\nStandInLdapServer + LdapDirectoryGatewayWireTests\nPass: TC-012, TC-014 to TC-018\nPartial: TC-013, TC-019, TC-051" as P7
-  component "UC-009 — CSV export contract\nClockingReportExporterTests + four report-page month tests\nPass: TC-020 to TC-025, TC-027, TC-029, TC-030, TC-032\nFail: TC-056 — Issue 27\nPartial: TC-026, TC-028, TC-052, TC-057; Blocked: TC-053" as P9
-  component "UC-001 — clocking POST and clocking page\nClockingServiceTests, ClockingPressHandlerTests,\nClockingPageTests, ClockingPostLatencyTests\nPass: TC-004, TC-005; Partial: TC-001, TC-002, TC-006 to TC-010" as P1
+  component "UC-009 — CSV export contract\nClockingReportExporterTests + the report page month guard\nPass: TC-020 to TC-025, TC-027, TC-029, TC-030, TC-032, TC-056\nFail: TC-057 — Issue 34; Partial: TC-026, TC-028, TC-052\nBlocked: TC-053" as P9
+  component "UC-001 — clocking POST, clocking page and the page script\nClockingServiceTests, ClockingPressHandlerTests,\nClockingPageTests, ClockingPostLatencyTests,\nClockingRetryScriptHarnessTests (Node)\nPass: TC-001, TC-004, TC-005, TC-048, TC-050\nPartial: TC-002, TC-003, TC-006 to TC-010, TC-047" as P1
 }
 
-package "Executed at run 50634013952 — main, repeated at 50650173709" {
+package "Executed at run 50773104620 — the store integration suite on the same ref" {
   component "Store invariants — PostgreSQL 18, 0001_baseline applied\nux_clocking_idempotency_key, ux_clocking_root, clocking_record privileges\nTC-033 Pass; TC-002 and TC-037 Partial" as ST
 }
 
 package "Not executed on any ref" {
-  component "AC-005 client retry — clocking-retry.js\nno harness executes the script — Issue 5\nTC-003, TC-047, TC-048, TC-050" as R6
-  component "Store guard and remaining constraints\ntrg_clocking_record_guard, CHECKs, foreign keys — Issues 17, 19\nTC-034, TC-035, TC-040, TC-058 to TC-065" as ST2
-  component "Correction service and audit writer\nINT-002 and INT-008 absent on the ref — Issue 15\nTC-031, TC-036, TC-039, TC-064, TC-065" as CORR
-  component "Designed boundaries with no assertion — Issue 28\nTC-011, TC-041, TC-042, TC-045, TC-049, TC-053" as GAP
+  component "Store guard and remaining constraints\ntrg_clocking_record_guard, CHECKs, foreign keys — Issues 17, 19\nTC-034, TC-035, TC-040, TC-058 to TC-065; TC-006 to TC-008 Partial" as ST2
+  component "Correction service, audit writer, HR overview and category write\nINT-002 and INT-008 absent on the ref — Issue 15\nTC-031, TC-036, TC-039; TC-009, TC-010, TC-026, TC-038 Partial" as CORR
+  component "Designed boundaries with no assertion — Issues 28, 35\nTC-011, TC-013, TC-019, TC-041, TC-042, TC-045,\nTC-046, TC-049, TC-051, TC-052, TC-053, TC-066 to TC-068" as GAP
 }
 
 P1 --> ST : ClockingService over the store, proven separately
-P9 ..> ST2 : the month-window read FindByMadridMonthAsync is asserted only over an in-process fixture
+P9 ..> ST2 : the month-window read is asserted over an in-process fixture
 CORR ..> ST2
 
+note bottom of P1
+  The Node script harness executes CLS-011 through a stub DOM, stub
+  localStorage, stub fetch and a virtual clock: the client half of
+  AC-005 now carries executed evidence (TC-001, TC-003, TC-048, TC-050).
+end note
 note bottom of P9
-  The exporter's contract is asserted over a fixture repository that re-implements
-  the month window; the SQL read is not asserted against PostgreSQL 18 — Issue 6.
+  TC-056 passes on the Issue 27 correction: IsMonthInRange refuses all
+  four malformed pairs inline before any exporter call.
+  TC-057 fails on Issue 34: its designed expectation presumes a default
+  month the page no longer has — UC-009 A8 refuses it inline.
+end note
+note bottom of GAP
+  Issue 28 carries the designed boundaries with a passed sub-assertion
+  and an unexercised remainder, or no assertion at all; Issue 35 carries
+  the three AC-005 client boundaries the script harness does not drive.
 end note
 @enduml
 ```
@@ -693,59 +709,63 @@ end note
 
 | Test Cases | What the run executed | Verdict | What decides it | Defect |
 |---|---|---|---|---|
-| TC-033 | CON-001 at the store — one effective row per employee, date and kind | **Pass** | `A_second_effective_row_for_the_same_employee_date_and_kind_raises_from_the_store_ux_clocking_root` fired `ux_clocking_root` on the ephemeral PostgreSQL 18, translated the 23505 to `ClockingRuleViolationException` and asserted the row count stays 1 — on `main` run 50634013952 and repeated at run 50650173709 | — |
-| TC-004, TC-005 | The main flow pair; a press on a completed day refused | **Pass** | `A_clock_out_after_a_clock_in_is_stored_and_completes_the_day` and `Today_status_reports_an_open_day_before_the_clock_out` assert both rows on the Madrid date, `TodayStatusAsync.IsComplete`, the two recorded instants; `A_second_clock_in_on_the_same_calendar_date_is_refused_and_writes_nothing` asserts the refusal and the unchanged row count; `A_day_with_no_clocking_renders_the_Clock_In_button`, `An_open_day_renders_the_Clock_Out_button` and `A_completed_day_renders_no_button_at_all` assert the button; `A_press_is_recorded_against_the_account_in_the_session` asserts the session account. The store half of the day rule is TC-033 | — |
-| TC-012, TC-014, TC-015, TC-016, TC-017, TC-018 | UC-007 — the read over the wire, the empty attribute, the category join and filter, no match | **Pass** | `LdapDirectoryGatewayWireTests` binds the gateway to `StandInLdapServer` over TCP (`server.BindCount >= 1`, `LastBindAccount`, `LastBaseDn`), returns the populated entry and the entry whose `title` and `telephoneNumber` are absent with both fields null and no default invented; `DirectorySearch_over_the_gateway_joins_the_category_and_keeps_the_empty_attributes_empty`, `Search_with_a_category_filter_excludes_an_entry_that_has_no_category`, `Search_with_a_category_filter_that_matches_nothing_returns_an_empty_list`, `The_directory_markup_renders_the_seven_columns_of_the_colleague_row` assert the join, the filter with no text criterion, the empty result and the seven columns | — |
-| TC-020, TC-021, TC-022, TC-023, TC-024, TC-025, TC-027, TC-029, TC-030, TC-032 | UC-009 — the eight-column contract, Madrid `HH:mm`, hours from the recorded times, one row per employee-day, empty-never-zero, `Corrected` N on an untouched day, the header-only file, `EmployeeId` as-is, the unreachable directory | **Pass** | `The_header_is_the_eight_declared_columns_in_order`, `ClockIn_and_ClockOut_are_Madrid_local_HH_mm_without_seconds`, `Date_is_written_ISO_8601`, `HoursWorked_is_two_decimals_from_the_recorded_times_not_the_minute_rounded_values` (9.03 against the rounded 9.02), `One_row_per_employee_per_day_with_at_least_one_clocking_and_none_for_a_day_without_one`, `A_missing_clock_out_exports_empty_ClockOut_and_HoursWorked_and_the_row_is_still_exported`, `WorkerCategory_is_empty_when_no_link_exists_and_the_declared_text_when_it_does`, `An_empty_month_returns_the_header_only_and_reads_no_directory`, `When_the_directory_is_unreachable_the_export_fails_and_produces_no_file` and `The_export_action_stays_inline_with_no_file_when_the_directory_is_unreachable` | — |
-| TC-056 | The malformed month reference on the HR report page | **Fail** | `A_report_request_with_a_month_outside_1_to_12_defaults_the_pair_before_any_export_call` asserts that `OnGetExportAsync` with Month 13 returns a `FileStreamResult` named `clocking-2026-06.csv`; `A_year_outside_1_to_9999_defaults_year_and_month_together_even_when_the_month_is_valid` asserts `Refused = false` for Year 0, Month 3. No refusal is produced for any of the four malformed pairs — the case's expected outcome is the rendered inline refusal with neither interface operation called | Issue #27 |
-| TC-001 | The press made while the network is down; the stored time is the press time | **Partial** | Pass: `First_press_is_stored_with_the_client_timestamp_and_the_key` and `A_retry_with_a_later_receipt_time_still_reports_the_press_time_and_writes_nothing` assert the server stores the client timestamp and answers the stored row on a retry; `A_press_is_recorded_against_the_account_in_the_session` asserts the account from the session. Blocked: the client half — the press held in localStorage and retried for 5 minutes — is never executed; `The_script_stamps_the_press_time_generates_a_key_holds_it_locally_and_retries_five_minutes` matches the script's source text | Issue #5 |
-| TC-002 | The repeated and concurrent key stores no second clocking | **Partial** | Pass: `A_second_row_with_the_same_idempotency_key_raises_from_the_store_ux_clocking_idempotency_key` and `Two_posts_carrying_the_same_idempotency_key_leave_exactly_one_row_and_return_it` fired `ux_clocking_idempotency_key` on PostgreSQL 18 and asserted one row and the stored row returned with `WasDuplicate = true`; `A_repeated_key_answers_the_stored_row_and_writes_nothing` at the handler. Blocked: the concurrent race runs only against `RacingPressRepository`, an in-process stand-in; no HTTP client POSTs the endpoint | — |
-| TC-006, TC-007, TC-008 | Clock Out with no Clock In; the midnight pair; the Europe/Madrid calendar date | **Partial** | Pass at the service: `A_clock_out_without_a_clock_in_on_that_date_is_refused`, `The_calendar_date_is_the_Madrid_date_of_the_press_not_the_UTC_date` (23:30Z on 21 June → `calendar_date = 2026-06-22`), `Today_status_reports_a_day_with_no_clocking_as_open`. Blocked: `trg_clocking_record_guard` has never fired — no insert reaches its branches, so the store-side half of the day rule and the refusal of a wrong-date row are unexercised | Issue #19 |
-| TC-009 | Own history: the caller's rows only, the corrected day in Madrid time | **Partial** | Pass: `Current_month_history_returns_only_the_callers_own_rows_of_that_month` asserts only the caller's June rows; `The_history_shows_the_callers_own_clockings_with_Madrid_times` asserts `08:02` local and no foreign row. Blocked: the HR-corrected day is not asserted — no correction service exists on the ref | Issue #15 |
-| TC-010 | No audit row written on an ordinary press | **Partial** | Pass: `The_press_path_touches_only_the_clocking_family_and_writes_no_audit_row` asserts one clocking row with `IsCorrection = false`, no predecessor and a key. Blocked: no audit row count is read from `TBL-004` — no audit writer exists on the ref to write one | Issue #15 |
-| TC-013 | Department and office criteria find the right set | **Partial** | Pass: `ReadEmployeesAsync_sends_the_department_and_office_criteria_in_the_LDAP_filter_over_the_wire` asserts both clauses in the filter on the wire; `BuildFilter_with_department_and_office_pushes_both_into_the_filter`. Blocked: no assertion compares the returned set with the expected set per criterion | Issue #28 |
-| TC-019 | LDAP unreachable: the message, no cache, no local copy | **Partial** | Pass: `ReadEmployeesAsync_when_the_directory_is_unreachable_raises_DirectoryReadUnavailableException`, `Search_when_the_directory_is_unreachable_raises_DirectoryReadUnavailable_and_caches_nothing`, `A_failed_directory_read_shows_no_connection_and_returns_no_entries` assert the refusal and the no-connection state with no entries. Blocked: no test changes a directory attribute between two reads, so the absence of a local copy is unasserted | Issue #28 |
-| TC-026 | `Corrected = Y` and the corrected times on the day HR touched | **Partial** | Pass over a fixture: `Corrected_is_Y_when_HR_corrected_or_inserted_a_clocking_of_the_day_and_N_otherwise` and `The_effective_row_of_a_supersession_chain_is_exported_and_the_original_is_not`. Blocked: the case's input is HR's insertion through INT-002, which does not exist on the ref; the rows are constructed in process | Issue #15 |
-| TC-028 | The Madrid month window | **Partial** | Pass over a fixture: `The_month_window_includes_the_first_and_the_last_day_and_excludes_another_month` excludes 2026-05-31 and 2026-07-01 and includes 2026-06-01 and 2026-06-30. Blocked: the window is applied by the fixture repository; `NpgsqlClockingRepository.ReadMonthAsync` — the SQL that actually applies it — is not asserted against PostgreSQL 18 | Issue #6 |
-| TC-037 | Append-only and least privilege for the application role | **Partial** | Pass on `clocking_record`: `has_table_privilege('portal_app','clocking_record','UPDATE'/'DELETE')` false and `'INSERT'` true, read from the live server after the migration created the role. Blocked on `audit_record`: no assertion reads its privileges | Issue #19 |
+| TC-056 | The malformed month reference on the HR report page | **Pass** | `Report.cshtml.cs` refuses a year outside 1..9999 or a month outside 1..12 inline before any exporter call; `A_report_request_with_a_malformed_month_reference_refuses_inline_and_reads_nothing` (six `[InlineData]` pairs: 0/0, 0/3, 2026/0, 2026/13, -1/6, 10000/6) asserts `MonthRefused = true`, `Refused = false`, `spy.Calls == 0`; `The_export_action_refuses_a_malformed_month_reference_inline_and_never_calls_the_exporter` asserts the same on the export action with a `SpyClockingExport`. The case's expected outcome — the rendered inline refusal, neither interface operation called — is produced | — |
+| TC-001 | The press made while the network is down; the stored time is the press time | **Pass** | Client half: `a press is held in localStorage and confirmed with the Madrid time` asserts the press is held with `pressedAtUtc = the press time`, a 36-character key, and the confirmation `Recorded at 08:02 (Europe/Madrid)`; `an offline press is retried with the same key and the same press timestamp` asserts one key and one timestamp across three attempts. Server half: `First_press_is_stored_with_the_client_timestamp_and_the_key` and `A_retry_with_a_later_receipt_time_still_reports_the_press_time_and_writes_nothing` assert one row and a stored `pressed_at_utc` equal to the press time, not the receipt time; `Two_posts_carrying_the_same_idempotency_key_leave_exactly_one_row_and_return_it` asserts one row on PostgreSQL 18 | — |
+| TC-003 | The retry window expires at 5 minutes | **Pass** | `the retry window expires to the report it to HR message` runs the virtual clock to 300 s and asserts the message `The clocking could not be sent within 5 minutes. Report it to HR.`, the pending press cleared, zero timers remaining and no further fetch | — |
+| TC-048 | A reload during the hold loses the press or mints a new key | **Pass** | `a pending press restored on the next page load is delivered with the same key and timestamp` seeds the held press, reloads the page and asserts exactly one fetch carrying the original key and the original `pressedAtUtc`, the queue cleared and the confirmation shown | — |
+| TC-050 | A refused press keeps retrying from the held queue | **Pass** | `a permanent 4xx refusal is not retried and clears the pending press` answers 409 and asserts one fetch only, zero timers, the pending press cleared and the server's message shown once; `a 5xx answer is retried like a network failure` asserts the opposite class for 503 | — |
+| TC-004, TC-005 | The main flow pair; a press on a completed day refused | **Pass** | `A_clock_out_after_a_clock_in_is_stored_and_completes_the_day`, `Today_status_reports_an_open_day_before_the_clock_out`, `A_second_clock_in_on_the_same_calendar_date_is_refused_and_writes_nothing`, `A_day_with_no_clocking_renders_the_Clock_In_button`, `An_open_day_renders_the_Clock_Out_button`, `A_completed_day_renders_no_button_at_all`, `A_press_is_recorded_against_the_account_in_the_session`; the store half of the day rule is TC-033 | — |
+| TC-012, TC-014, TC-015, TC-016, TC-017, TC-018 | UC-007 — the read over the wire, the empty attribute, the category join and filter, no match | **Pass** | `LdapDirectoryGatewayWireTests` binds the gateway to `StandInLdapServer` over TCP (`server.BindCount >= 1`, `LastBindAccount`, `LastBaseDn`), returns the populated entry and the entry whose `title` and `telephoneNumber` are absent with both fields null and no default invented; `DirectorySearch_over_the_gateway_joins_the_category_and_keeps_the_empty_attributes_empty`, `Search_with_a_category_filter_excludes_an_entry_that_has_no_category`, `Search_with_a_category_filter_that_matches_nothing_returns_an_empty_list`, `The_directory_markup_renders_the_seven_columns_of_the_colleague_row` | — |
+| TC-020, TC-021, TC-022, TC-023, TC-024, TC-025, TC-027, TC-029, TC-030, TC-032 | UC-009 — the eight-column contract, Madrid `HH:mm`, hours from the recorded times, one row per employee-day, empty-never-zero, `Corrected` N on an untouched day, the header-only file, `EmployeeId` as-is, the unreachable directory | **Pass** | `The_header_is_the_eight_declared_columns_in_order`, `ClockIn_and_ClockOut_are_Madrid_local_HH_mm_without_seconds`, `Date_is_written_ISO_8601`, `HoursWorked_is_two_decimals_from_the_recorded_times_not_the_minute_rounded_values` (9.03 against the rounded 9.02), `One_row_per_employee_per_day_with_at_least_one_clocking_and_none_for_a_day_without_one`, `A_missing_clock_out_exports_empty_ClockOut_and_HoursWorked_and_the_row_is_still_exported`, `WorkerCategory_is_empty_when_no_link_exists_and_the_declared_text_when_it_does`, `An_empty_month_returns_the_header_only_and_reads_no_directory`, `When_the_directory_is_unreachable_the_export_fails_and_produces_no_file`, `The_export_action_stays_inline_with_no_file_when_the_directory_is_unreachable` | — |
+| TC-033 | CON-001 at the store — one effective row per employee, date and kind | **Pass** | `A_second_effective_row_for_the_same_employee_date_and_kind_raises_from_the_store_ux_clocking_root` fired `ux_clocking_root` on the ephemeral PostgreSQL 18, translated the 23505 to `ClockingRuleViolationException` and asserted the row count stays 1 | — |
+| TC-057 | The report page's default month resolved from the Europe/Madrid date | **Fail** | The page carries no default month: `IsMonthInRange()` refuses an absent or zero month reference inline (`MonthRefused = true`, zero exporter calls), which is the UC-009 A8 and UC-010 A6 behaviour TC-056 asserts. The case's expected outcome — July 2026 preselected and `MonthOverviewAsync(2026, 7)` called — is not produced, and the authority it was designed against forbids it. The failure the case hunts no longer exists in the mechanism | Issue #34 |
+| TC-002 | The repeated and concurrent key stores no second clocking | **Partial** | Pass: `A_second_row_with_the_same_idempotency_key_raises_from_the_store_ux_clocking_idempotency_key` and `Two_posts_carrying_the_same_idempotency_key_leave_exactly_one_row_and_return_it` fired `ux_clocking_idempotency_key` on PostgreSQL 18 and asserted one row and the stored row returned with `WasDuplicate = true`; `A_repeated_key_answers_the_stored_row_and_writes_nothing` at the handler. Blocked: the concurrent race runs only against `RacingPressRepository`, an in-process stand-in; no HTTP client POSTs the endpoint | Issue #15 |
+| TC-006, TC-007, TC-008 | Clock Out with no Clock In; the midnight pair; the Europe/Madrid calendar date | **Partial** | Pass at the service: `A_clock_out_without_a_clock_in_on_that_date_is_refused`, `The_calendar_date_is_the_Madrid_date_of_the_press_not_the_UTC_date`, `Today_status_reports_a_day_with_no_clocking_as_open`. Blocked: `trg_clocking_record_guard` has never fired — no insert reaches its branches | Issue #19 |
+| TC-009 | Own history: the caller's rows only, the corrected day in Madrid time | **Partial** | Pass: `Current_month_history_returns_only_the_callers_own_rows_of_that_month`, `The_history_shows_the_callers_own_clockings_with_Madrid_times`. Blocked: the HR-corrected day is not asserted — no correction service exists on the ref | Issue #15 |
+| TC-010 | No audit row written on an ordinary press | **Partial** | Pass: `The_press_path_touches_only_the_clocking_family_and_writes_no_audit_row`. Blocked: no audit row count is read from `TBL-004` — no audit writer exists on the ref | Issue #15 |
+| TC-013 | Department and office criteria find the right set | **Partial** | Pass: `ReadEmployeesAsync_sends_the_department_and_office_criteria_in_the_LDAP_filter_over_the_wire`, `BuildFilter_with_department_and_office_pushes_both_into_the_filter`. Blocked: no assertion compares the returned set with the expected set per criterion | Issue #28 |
+| TC-019 | LDAP unreachable: the message, no cache, no local copy | **Partial** | Pass: `ReadEmployeesAsync_when_the_directory_is_unreachable_raises_DirectoryReadUnavailableException`, `Search_when_the_directory_is_unreachable_raises_DirectoryReadUnavailable_and_caches_nothing`, `A_failed_directory_read_shows_no_connection_and_returns_no_entries`. Blocked: no test changes a directory attribute between two reads | Issue #28 |
+| TC-026 | `Corrected = Y` and the corrected times on the day HR touched | **Partial** | Pass over a fixture: `Corrected_is_Y_when_HR_corrected_or_inserted_a_clocking_of_the_day_and_N_otherwise`, `The_effective_row_of_a_supersession_chain_is_exported_and_the_original_is_not`. Blocked: the case's input is HR's insertion through INT-002, which does not exist on the ref | Issue #15 |
+| TC-028 | The Madrid month window | **Partial** | Pass over a fixture: `The_month_window_includes_the_first_and_the_last_day_and_excludes_another_month`. Blocked: the window is applied by the fixture repository; `NpgsqlClockingRepository`'s month read is not asserted against PostgreSQL 18 | Issue #6 |
+| TC-037 | Append-only and least privilege for the application role | **Partial** | Pass on `clocking_record`: `The_application_role_holds_no_UPDATE_and_no_DELETE_on_clocking_record`. Blocked on `audit_record`: no assertion reads its privileges | Issue #19 |
 | TC-038 | An HR-only operation refused server-side for an employee session | **Partial** | Pass: `RequireHr_refuses_a_non_HR_caller_server_side`, `The_export_action_is_refused_for_an_employee_and_writes_no_file`, `A_press_with_no_authenticated_session_is_refused`. Blocked: four of the five named operations do not exist on the ref, and no route-level check exercises the HTTP pipeline | Issue #15 |
 | TC-046 | One page-level script, no client framework | **Partial** | Pass: `The_page_markup_references_one_script_and_one_clocking_button` asserts one `<script` in `Clocking.cshtml`; `The_script_is_a_page_level_script_with_no_client_framework` asserts no `import`, `require(`, framework name or `pushState` in the script. Blocked: `Directory.cshtml`, `Report.cshtml` and `Index.cshtml` are not enumerated | Issue #28 |
-| TC-051 | LDAP filter metacharacters in a search criterion | **Partial** | Pass as a pure function: `EscapeAssertionValue_escapes_the_RFC4515_special_characters` for parentheses, asterisk and backslash; `BuildFilter_with_a_single_account_emits_one_equality_clause`. Blocked: no search carrying a metacharacter is driven over the wire, so the stand-in's recorded filter is not read for an escaped value | Issue #28 |
-| TC-052 | A `FullName` carrying a comma or a quote | **Partial** | Pass: `A_full_name_carrying_a_comma_is_quoted` asserts the quoted field. Blocked: a quote inside a name and a CSV-reader round-trip of the eight fields are not asserted | Issue #28 |
-| TC-055 | An unauthenticated request refused — no route served | **Partial** | Pass at the component: `A_press_with_no_authenticated_session_is_refused` and `ResolveCaller_refuses_an_unauthenticated_principal` assert the refusal. Blocked: no assertion drives an unauthenticated GET over the composed HTTP pipeline | Issue #15 |
-| TC-057 | The report page's default month is the Europe/Madrid month | **Partial** | Pass in part: `A_report_request_without_a_year_or_month_renders_the_current_Madrid_month_instead_of_throwing` asserts the default pair with the clock fixed at 2026-06-22T10:00Z. Blocked: that instant discriminates neither the Madrid date from the UTC date nor the 00:30-on-1-July boundary | Issue #28 |
-| TC-003, TC-047, TC-048, TC-050 | The retry window, a session expiry inside it, a reload inside it, a refusal from the held queue | **Blocked** | `clocking-retry.js` is on the ref (CLS-011) but is never run: no harness executes it, the CI sets up Node 22 and no step invokes it; the only assertions are substring matches on the source text | Issue #5 |
-| TC-011, TC-041, TC-042, TC-045, TC-049, TC-053 | The day after an incomplete day; the accessibility baseline; the UI language; the absent screens; the day after an incomplete day on the page; the DST transition day | **Blocked** | No assertion exists at the ref for any of these six boundaries — the mechanisms are present (`Clocking.cshtml`, `Directory.cshtml`, `Report.cshtml` render; the exporter formats hours) and no test drives them | Issue #28 |
-| TC-031, TC-036, TC-039 | An inserted clocking; a correction that appends; the category not driving access | **Blocked** | No correction service (INT-002), no audit writer (INT-008) and no category assignment path on the ref; the authorizer consults the AD group claim only but no test drives a category-carrying caller | Issue #15 |
-| TC-034, TC-035, TC-040 | Single supersession, one featured item, the audit subject and value constraints | **Blocked** | The constraints exist in `0001_baseline.sql` and no assertion fires them; `BaselineSchemaTests` matches them as SQL text | Issues #17, #19 |
-| TC-058 to TC-065 | The closed-list CHECKs, the clocking row-shape CHECKs, the two foreign keys, the trigger's correction branches, the blank reason, the two-deep supersession chain | **Blocked** | No insert reaches any of these constraints at the ref; the integration suite performs the same five assertions `main` carries. TC-064 and TC-065 also need the correction service | Issues #17, #19 |
+| TC-047 | A session expiring inside the retry window | **Partial** | Pass: the harness executes the 4xx refusal class — `a permanent 4xx refusal is not retried and clears the pending press` asserts one fetch, zero timers, the queue cleared and the server's message shown. Blocked: no scenario drives a 401 session expiry and none asserts zero rows for the key after it | Issue #35 |
+| TC-051 | LDAP filter metacharacters in a search criterion | **Partial** | Pass as a pure function: `EscapeAssertionValue_escapes_the_RFC4515_special_characters` for parentheses, asterisk and backslash. Blocked: no search carrying a metacharacter is driven over the wire | Issue #28 |
+| TC-052 | A `FullName` carrying a comma or a quote | **Partial** | Pass: `A_full_name_carrying_a_comma_is_quoted`. Blocked: a quote inside a name and a CSV-reader round-trip of the eight fields are not asserted | Issue #28 |
+| TC-055 | An unauthenticated request refused — no route served | **Partial** | Pass at the component: `A_press_with_no_authenticated_session_is_refused`, `ResolveCaller_refuses_an_unauthenticated_principal`, `ResolveCaller_refuses_a_session_without_an_account_claim`. Blocked: no assertion drives an unauthenticated GET over the composed HTTP pipeline | Issue #15 |
+| TC-011, TC-041, TC-042, TC-045, TC-049, TC-053 | The day after an incomplete day; the accessibility baseline; the UI language; the absent screens; the day after an incomplete day on the page; the DST transition day | **Blocked** | No assertion exists at the ref for any of these six boundaries — the mechanisms are present and no test drives them | Issue #28 |
+| TC-031, TC-036, TC-039, TC-066 | An inserted clocking; a correction that appends; the category not driving access; a correction inverting the pair | **Blocked** | No correction service (INT-002), no audit writer (INT-008) and no category assignment path on the ref | Issue #15 |
+| TC-034, TC-035, TC-040, TC-058 to TC-065 | Single supersession, one featured item, the audit subject and value constraints, the closed-list CHECKs, the clocking row-shape CHECKs, the two foreign keys, the trigger's correction branches, the blank reason, the two-deep chain | **Blocked** | No insert reaches any of these constraints at the ref; `BaselineSchemaTests` matches them as SQL text only | Issues #17, #19 |
+| TC-067, TC-068 | The held press under another employee's session; the client timestamp accepted as sent | **Blocked** | Designed in Elaboration iteration 4 and not scripted: the harness carries no scenario that signs a second employee in on the held press, nor one that submits a client clock away from the server's own | Issue #35 |
 | TC-043, TC-044, TC-054 | NFR-001's thresholds as the employee experiences them | **Not run** | Evidence source is human measurement on the corporate network (R010); no deployed build exists. `Clocking_press_answers_within_the_NFR001_one_second_budget` measures the server-side engineering target against a stand-in store and is not NFR-001's measure | — |
-| TC-066, TC-067, TC-068 | The inverted corrected pair, the held press under another employee's session, the client timestamp accepted as sent | **Designed, no verdict** | Converted from Coverage Gaps rows 11, 18 and 19 in Elaboration iteration 4 and not yet scripted; a case with no run has no verdict | — |
 
-**Defects raised in this execution.** Each carries the canonical labels (`change-request`, `cr:logged`, `nature:defect`, `severity:major`); priority is the Change Control Manager's.
+**Defects raised in this execution.** Each carries the canonical labels (`change-request`, `cr:logged`, `nature:defect`, and its severity); priority is the Change Control Manager's.
 
 | Issue | Defect | Severity | Test Cases it decides |
 |---|---|---|---|
-| Issue #27 | The HR report page defaults a malformed month reference to the current Madrid month and proceeds — no inline refusal, and the export action returns a CSV for a month nobody asked for | major | TC-056 (Fail) |
-| Issue #28 | Twelve designed boundaries carry no assertion at the ref: TC-011, TC-013, TC-019, TC-041, TC-042, TC-045, TC-046, TC-049, TC-051, TC-052, TC-053, TC-057 — six cannot reach a verdict at all and six cannot reach Pass | major | TC-011, TC-013, TC-019, TC-041, TC-042, TC-045, TC-046, TC-049, TC-051, TC-052, TC-053, TC-057 |
+| Issue #34 | TC-057's designed expectation is superseded by UC-009 A8 — the HR report page refuses an absent month inline and carries no default month, so the case's expected outcome is one the declared authority forbids | minor | TC-057 (Fail) |
+| Issue #35 | Three AC-005 client boundaries the script harness does not drive: a session expiring inside the hold (TC-047), a held press delivered under the next employee's session (TC-067), the accepted client timestamp against a wrong workstation clock (TC-068) | major | TC-047 (Partial), TC-067, TC-068 (Blocked) |
 
-**Defects of earlier executions that persist on the ref read.** Each is cited by its issue; the state of the issue is the tracker's.
+**Defects of earlier executions — what the ref shows this round.**
 
-| Issue | Defect | Observation on the composed candidate |
+| Issue | Defect | Observation on the merged ref |
 |---|---|---|
-| Issue #15 | The three approved mechanism vehicles refused at merge on the shared composition root | the composed candidate ref carries the union over one `Program.cs`; `iteration/E3` carries no commit beyond `main` — Issue #26 records the integration outcome |
-| Issue #26 | `iteration/E3` carries no commit: PR #24 is held at CHANGES_REQUESTED on Implementation Model#F7 | the ref that evidences this execution is the composition-root branch, not the iteration branch and not `main` |
-| Issue #5 | `clocking-retry.js` asserted by substring, never executed | persists — the script is on the ref, no harness runs it |
-| Issue #6 | COMP-004 CSV export contract | the component and its contract tests are on the ref; the store-side month read is still unasserted against PostgreSQL 18 |
-| Issue #7 | The LDAP gateway never binds to a directory | the wire read now binds to `StandInLdapServer` over TCP and the empty-attribute entry is returned — TC-014 and TC-015 reach Pass |
-| Issue #8 | CI provisions no PostgreSQL 18 and no stand-in directory | the PostgreSQL 18 service and migration step are on the workflow; the stand-in directory is started in-process by the test suite on loopback |
-| Issue #17, Issue #19 | The remaining baseline constraints never fire | persists — the integration suite performs the same five assertions as on `main` |
+| Issue #27 | The HR report page defaulted a malformed month instead of refusing it | corrected — `IsMonthInRange()` refuses all four malformed pairs inline before any exporter call; TC-056 reaches Pass |
+| Issue #5 | `clocking-retry.js` asserted by substring, never executed | the Node harness `tests/scripts/clocking-retry.harness.mjs` executes the script through a stub DOM, stub localStorage, stub fetch and a virtual clock, and CI provisions Node 22 — TC-001, TC-003, TC-048, TC-050 reach Pass |
+| Issue #28 | Twelve designed boundaries carry no assertion | persists — TC-013, TC-019, TC-046, TC-051, TC-052 remain Partial; TC-011, TC-041, TC-042, TC-045, TC-049, TC-053 remain Blocked |
+| Issue #15 | The three approved mechanism vehicles refused at merge on the shared composition root | the three subsystems are on `iteration/E3`; the correction service, the audit writer and the HR overview are still absent |
+| Issue #6 | COMP-004 CSV export contract | the contract tests execute; the store-side month read is still unasserted against PostgreSQL 18 |
+| Issue #7 | The LDAP gateway never binds to a directory | the wire read binds over TCP and the empty-attribute entry returns empty — TC-014 and TC-015 reach Pass |
+| Issue #8 | CI provisions no PostgreSQL 18 and no stand-in directory | the PostgreSQL 18 service and the migration step are on the workflow; the stand-in directory is started in-process on loopback by the test suite; Node 22 is provisioned |
+| Issue #17, Issue #19 | The remaining baseline constraints never fire | persists — `PostgresStoreIntegrationTests` performs the same five assertions and still returns when `PORTAL_TEST_POSTGRES` is absent (Issue #18) |
+| Issue #18 | A run without the store reports green | persists — `if (admin is null) return;` stands in every `[Fact]` of `PostgresStoreIntegrationTests` |
 
-**Observation for the next execution.** Three gaps were seen and not raised separately because the mechanism behind each is proven: TC-002(b) — the concurrent duplicate race runs only against `RacingPressRepository`; TC-028 — the exporter's month window is applied by the fixture repository rather than by the SQL the ref ships; and TC-055 — the anonymous boundary is asserted at the authoriser and the handler, not over the composed HTTP pipeline.
+**Observation for the next execution.** Three gaps were seen and not raised separately because the mechanism behind each is proven: TC-002(b) — the concurrent duplicate race runs only against `RacingPressRepository`; TC-028 — the exporter's month window is applied by the fixture repository rather than by the SQL the ref ships; TC-055 — the anonymous boundary is asserted at the authoriser and the handler, not over the composed HTTP pipeline.
 
-**What moves a case out of Blocked or Partial.** TC-003, TC-047, TC-048 and TC-050 need the script harness (Issue #5). TC-006, TC-007, TC-008, TC-034, TC-035, TC-037, TC-040 and TC-058 to TC-065 need the store constraints fired (Issues #17, #19). TC-009, TC-010, TC-026, TC-031, TC-036, TC-038, TC-039 and TC-055 need the correction service, the audit writer and the composed HTTP pipeline (Issue #15, Issue #26). TC-011, TC-013, TC-019, TC-041, TC-042, TC-045, TC-046, TC-049, TC-051, TC-052, TC-053 and TC-057 need the assertions Issue #28 names. TC-056 returns to Pass when the report page refuses a malformed month instead of defaulting it (Issue #27). TC-066, TC-067 and TC-068 need to be scripted before any of them can carry a verdict.
+**What moves a case out of Blocked or Partial.** TC-067 and TC-068 need harness scenarios (Issue #35); TC-047 needs the 401 scenario (Issue #35). TC-006, TC-007, TC-008, TC-034, TC-035, TC-037, TC-040 and TC-058 to TC-065 need the store constraints fired (Issues #17, #19). TC-009, TC-010, TC-026, TC-031, TC-036, TC-038, TC-039, TC-055 and TC-066 need the correction service, the audit writer and the composed HTTP pipeline (Issue #15). TC-011, TC-013, TC-019, TC-041, TC-042, TC-045, TC-046, TC-049, TC-051, TC-052 and TC-053 need the assertions Issue #28 names. TC-028 needs the month read asserted against PostgreSQL 18 (Issue #6). TC-057 returns to a Pass only when the case is restated to the UC-009 A8 refusal its authority declares (Issue #34).
 
-**What this execution claims.** Nineteen Test Cases pass at run 50650173709 at e94517a2: the LDAP read over the wire with the empty-attribute entry, the CSV export contract in its eight columns with Madrid times and empty-never-zero, the clocking day's pair and its refusal of a second effective row, the category join and filter, and `ux_clocking_root` on a live PostgreSQL 18. One fails: the HR report page's month guard (Issue #27). Every other case is Partial or Blocked, each naming the change request that carries its cause. No acceptance criterion is verified by this execution and no risk of the register is retired by it. The verdict distribution and the three cases carrying none stand in **Verdicts** below.
+**What this execution claims.** Twenty-four Test Cases pass at run 50773104620 at a67c82ca: the LDAP read over the wire with the empty-attribute entry, the CSV export contract in its eight columns with Madrid times and empty-never-zero, the report page's inline refusal of a malformed month, the clocking day's pair and its refusal of a second effective row, the AC-005 page script held in localStorage and retried for five minutes with the same key and timestamp, the category join and filter, and `ux_clocking_root` on a live PostgreSQL 18. One fails: TC-057, on the supersession of its designed expectation by UC-009 A8 (Issue #34). Every other case is Partial or Blocked, each naming the change request that carries its cause. The verdict distribution stands in **Verdicts** below.
 
 ### Test ideas — UC-001 clocking press, retry and the day rule
 
