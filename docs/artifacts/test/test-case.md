@@ -2529,6 +2529,8 @@ end note
 - `tests/Portal.Tests/Unit/ClockingPageTests.cs` (sha 2f2dd100) fixes the injected clock at 2026-06-22T12:00:00Z and reads no `(year, month)` argument → TC-070 Partial (Issue #40);
 - the eleven designed boundaries of Issue #28 stand as that Issue records them.
 
+**What this execution could not change.** The change requests whose executor is the Tester — Issues #17, #18, #19, #28, #35, #40 and #41 — order assertions under `tests/`. This execution's tool surface reads the repository and the CI state, and files change requests; it writes no file into the repository, so those assertions are not materialized in this turn and the verdicts they would move stand as each Issue records them.
+
 **The verdicts of this execution.** No case changes from Fail to Pass and none regresses: no new Fail is recorded. The C-1 verdicts stand — twenty-five Pass, none Fail, nineteen Partial, twenty-three Blocked, three Not run — and this execution adds twenty-three Blocked verdicts for the news family. Remaining designed and not executed: ten cases (nine for the use cases Construction C-3 builds, one for the human round).
 
 ```plantuml
