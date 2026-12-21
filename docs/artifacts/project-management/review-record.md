@@ -659,25 +659,70 @@ PM -> PM : Iteration Assessment before the re-run
 ### Review Coordinator lens
 <!-- review: Construction I1 -->
 
-<!-- review: Construction I1 -->
+```plantuml
+@startuml
+title Portal — IOC milestone review: entry criteria verified from the artifacts read this round, and what each gate reads next
 
-#### Actions on the open findings — owners and the closer for each
+start
 
-Every open record of this milestone's ledger is the next-turn work of its named owner inside this phase. The remedy is another iteration of Construction if the gap needs one (CON-016), never a scope cut and never an added role:
+:Focal entry criterion 1 — all planned UCs implemented;
+note right
+  Met on the plan's declared 11 UCs: the
+  3 selected UCs (UC-001, UC-007, UC-009)
+  implemented and integrated on iteration/C1;
+  the other 8 are scheduled to C-2 and C-3.
+  A criterion is met on what the plan declares,
+  never on the schedule's speed.
+end note
 
-| Finding | Owner | What closes it |
-|---|---|---|
-| Design Model#F7 | Designer | The Formal Trace Registration of its review of the changed CLS-007 against TC-057's restated edge; the S1 tree re-read carries TC-057 → CLS-007 unmarked |
-| Use-Case Model#F7 | System Analyst | One steward act over the five changed UC ends (SEQ-001 → UC-001; R014 → UC-001, UC-007; TC-057 → UC-009, UC-010) |
-| Software Architecture Document#F7 | Software Architect | The Formal Trace Registration of its review of the changed COMP-001 against the re-registered R014 edge (the retirement's avoid statement is the changed context); the tree re-read carries it unmarked |
-| Test Case#F3 | System Analyst + Designer | One registration per steward on TC-057's three suspect edges; no change to the catalog's rows |
-| Implementation Model#F1 | Implementer (+ Integrator) | Delete `github/workflows/ci.yml` and the `github/` directory from `iteration/C1`, push; the Software Architect's Iteration Baseline Review re-verdicts PR #39 on build structure; the Integrator merges when APPROVED, tags the C-1 baseline and runs the declared build at the then-head (R015's avoid stage — EC-62, EC-63) |
-| Implementation Model#F2 | Branch owners | Close the six stale feature-vehicle PRs (#1, #2, #3, #10, #12, #13) without merging; Issues #5, #6, #7 then close on their satisfied evidence clauses and the open-PR surface reads as the truth |
-| Risk List#F5 | Project Manager | One register re-read pass: the Mitigation lead's avoided restated to R015 and R016 only, R001 and R003 back in the accepted remainder; the trace-graph paragraph restated to the seven awaiting links with each link's steward, the "pair" wording dropped |
-| Iteration Assessment#F7 | Project Manager | O5's exception list, EC-67's cleanliness claim and the Rework Required paragraph restated to the seven awaiting links with each link's steward; EC-67 stays Met on its own six-edge test |
-| Test Evaluation Summary#F10 (occurrence 2) | Test Manager | One fresh tracker read and one section write: the lead 28 issues, 24 open, 4 closed, dated to the read; Issue #34 to the closed table with its verification citation (TC-057 restated to the UC-009 A8 refusal, Pass at run 50816295162); Issues #40 and #41 carrying their live cr:approved state, priority and executor |
-| Implementation Model#F10 (occurrence 2) | Implementer | The remediation is delivered on PR #36 (approved this milestone); the Code Reviewer lens verifies the 401 translation on the integration line at its next reconcile pass and closes citing the file state |
-| Implementation Model#F11 | Implementer | Optional polish: strip the "SS-01: " prefix from the employee notice, keep the id in test assertions and comments; no rework gate |
+:Focal entry criterion 2 — beta-test evidence available;
+note right
+  Available: the Test Evaluation Summary's
+  executed verdicts at CI run 50816295162
+  (25 Pass, 0 Fail, 19 Partial, 23 Blocked,
+  3 Not run, 24 Designed), its mission verdict
+  MISSION NOT YET MET, and the regression set
+  with no regressing case.
+end note
+
+:Focal entry criterion 3 — the review package complete;
+note right
+  The inspection coverage is complete:
+  Reviewer 12 of 12; Management Reviewer 3 of 3;
+  Business Reviewer INACTIVE - nothing of its list
+  is due this milestone.
+end note
+
+:Focal entry criterion 4 — open findings resolved or formally deferred;
+note right
+  NOT met of the entry criteria: 11 open records, including
+  the 6 Majors (4 trace-gaps + Implementation Model F1/F2
+  the unmerged iteration) and the 2 Minors. No Critical stands,
+  so no escalation is exercised; deferred records: 0.
+  The gate verdict is never mine — the Management Reviewer's
+  entry-criteria verdict is.
+end note
+
+:Reviewer and Management Reviewer verdicts verified this round
+(2 concerns raised on the failed verdicts of two inspected artifacts);
+
+:record_milestone_auto_iterate — requiresIteration: false;
+note right
+  The system records true while a Critical stands open;
+  0 Critical open means it stands as recorded.
+end note
+
+:Gate C — the Management Reviewer's ask once, after
+a satisfactory moderation: confirmation and sanction,
+each as its own answer;
+
+stop
+legend right
+  No verdict is invented and none is dropped: every open record
+  rides into the next turn with its owner, never into the gate.
+endlegend
+@enduml
+```
 
 ### Code Reviewer lens
 <!-- review: Construction I1 -->
