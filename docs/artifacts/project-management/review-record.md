@@ -956,7 +956,7 @@ end note
 
 #### Open Critical findings — CONFIRMED
 
-None exists project-wide (open Critical = 0 in the ledger read this round; the FINDINGS line above states it). The Critical-escalation invariant is not exercised; there is no CONFIRMED list to carry and no ask is put to the stakeholder on a finding.
+**None exists project-wide** (open Critical = 0 in the ledger read this round, restated from the [FINDINGS] line of the Findings section). The Critical-escalation invariant is not exercised; there is no ask to the stakeholder on any finding; the Gate B ask carries only the milestone's confirmation and sanction.
 
 #### Effectiveness of this review, at the round-1 state
 
@@ -976,6 +976,63 @@ The gate question is not put by this record: the Management Reviewer asks Gate B
 #### Milestone verdict this moderation yields
 
 The moderation is not closed: three concerns await their lenses' answers (first of the two calls). On a satisfactory close — every answer holds — the review hands to the Management Reviewer for the Gate B ask with the then-open records in context (Review Record#F2, the trace-gap trio, and the six Minors with their owners). On a grant, Review Record#F2 closes and the LCA milestone passes; on a refusal, it re-records and the phase iterates on the convergence chain already recorded, never a scope cut and never an added role (CON-016). No unresolved Critical finding exists at this milestone, and with the moderation itself still open — three concerns awaiting answers — no phase-level iteration verdict is recorded by this state: the verdict is recorded when the moderation closes satisfactorily or the review is found unsatisfactory on a second unanswered call, whichever happens first.
+
+#### Moderation state of this review — the review is SATISFACTORY at round 2
+
+Round 1 raised 3 concerns, each with its verbatim quote, each upheld by its lens with its own key (0 dismissed, 0 unanswered). Round 2 verified the answers against live reads (the omnibus ledger, the re-recorded inspections, the trace re-probes of UC-007 and UC-009) and raised 0 new concerns. **The review is satisfactory: no concern the lenses have unanswered remains.** The Management Reviewer asks Gate B once — confirmation and sanction, each its own answer. Review Record#F2 closes on the grant; on a refusal it re-records and the phase iterates on the convergence chain, never a scope cut and never an added role (CON-016).
+
+```plantuml
+@startuml
+title LCA milestone review (Elaboration iteration 4 close) - moderation closed at round 2
+
+[*] --> R1
+
+state "Round 1 - every executed lens's inspection read against its artifact" as R1 {
+  R1 : Reviewer inspected 11 of 11 - 2 verdicts defeated
+  R1 : Management Reviewer inspected 3 of 3 - 1 verdict defeated
+  R1 : Business Reviewer inspected 0 of 0 - Business Modeling inactive
+  R1 : 3 concerns raised, each with its verbatim quote
+}
+state "The lenses answer - 3 of 3 upheld, 0 dismissed, none unanswered" as ANS {
+  ANS : Risk List IARI-COPY - carried Risk List#F4, convergent
+  ANS : Iteration Plan ITP-RISKS - carried Iteration Plan#F3, convergent
+  ANS : Iteration Assessment ITA-CRITERIA - carried Iteration Assessment#F6
+  ANS : the round-1 Pass withdrawn on the questioned point
+}
+state "Round 2 - the answers verified against live reads" as R2 {
+  R2 : the omnibus ledger: 13 open records, 0 Critical
+  R2 : re-recorded inspections - Fail on the questioned points only
+  R2 : trace re-probe - the six SUSPECT edges stand, nothing remediated
+}
+state "Gate B - asked once by the Management Reviewer" as GB
+
+R1 --> ANS
+ANS --> R2
+R2 --> GB
+
+note bottom of GB
+  Confirmation and sanction, each its own answer.
+  Review Record#F2 closes on the grant, re-records on a refusal.
+  The Review Coordinator asks the stakeholder nothing - asked
+  once per satisfactory moderation, by the Management Reviewer.
+end note
+@enduml
+```
+
+#### Review effectiveness at the satisfactory close
+
+| Metric | Value, from the review events that ran |
+|---|---|
+| Review coverage | 100% — Reviewer inspected 11 of 11 artifacts of its inspection universe; Management Reviewer inspected 3 of 3; Business Reviewer 0 of 0 (Business Modeling inactive — complete, not a gap); no artifact of the inspection universe uninspected |
+| Inspection points | 178 answered points across the 14 artifacts at this milestone, each carrying its evidence; the re-recorded inspections after round 1 restate the per-artifact totals with the three questioned points moved to Fail (8 Fail of the lens's 149-point surface) |
+| Findings at the close | 13 open records — 0 Critical, 4 Major (Review Record#F2; the trace-gap trio over one logical defect), 9 Minor (7 logical: TES tracker-lag per two keys; Risk List#F4 and Iteration Plan#F3 each per two convergent lenses; Iteration Assessment#F5/#F6; Vision#F2; Implementation Model#F10); the E-3 generation reads Resolved with verification evidence; 0 deferred, 0 rejected |
+| Moderation | 2 rounds — round 1: 3 concerns; round 2: 3 answers verified, 0 upheld-dismissals, 0 unanswered; none beyond first call |
+| Two-lens convergence | Risk List, Iteration Plan and Iteration Assessment each inspected by both lenses; both lenses' records converge on one correction act per defect — one defect, one owner, two lens records |
+| Rework effort | The owners' next-turn corrections: the System Analyst's one trace registration act closing the trace-gap trio; the Test Manager's one tracker restatement; the System Analyst's one Document Control update and Vision bullet; the Project Manager's copy-scope corrections (one act per convergent pair; Iteration Assessment's four sites one act); the Implementer's one exception translation — none blocks the merge |
+
+#### The phase-iteration verdict this review carries
+
+The review is satisfactory and no Critical is open — the verdict is this round's to record: **requiresIteration = false**, the moderation of the review being complete, the coordination of this review closing. The remediation remains with the finding owners inside the next iteration as the convergence chain already stands in the ledger: `PR #33` merged onto `main` and the baseline tagged; the Integrator's Architecture Build at the then-head of `main` (R011's avoid stage, EC-30); Architecture Test Execution on that head so the three named paths carry Executed results (EC-31, EC-42); the linked change requests closing on their verification rows as their vehicles merge (#5, #6, #7, #8, #15, #17, #18, #19, #20, #28, #34, #35 — EC-40); and R003's human validation of the real Keycloak and AD arriving before the phase closes, per CON-017. The Gate B question goes to the stakeholder once, by the Management Reviewer, with the verdict as the lenses leave it: confirmation and sanction, each its own answer — Review Record#F2 closes on a grant, re-records on a refusal.
 
 ### Code Reviewer lens
 <!-- review: Elaboration I4 -->
