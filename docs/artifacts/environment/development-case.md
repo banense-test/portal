@@ -247,7 +247,7 @@ No metric is tracked for which a decision cannot be named. No per-iteration velo
 | Development Case current | Every finding, approved change request and suspect trace on it is dispositioned; its classification, optional triggers and version policy re-recorded this iteration |
 | Prior iteration's findings dispositioned | Each finding the prior milestone review left open has an owner and a stage in this iteration — a Critical or Major finding is reworked before any role consumes the artifact again |
 | Baseline exists to build on | The artifacts the phase's first stage consumes exist at their baseline; a mandatory upstream missing is reported as BLOCKED by the consuming role, never worked around |
-| Contribution guide current | `docs/CONTRIBUTING.md` carries the conventions the architecture now fixes (§ Artifacts and Templates) |
+| Contribution guide current | `docs/CONTRIBUTING.md` carries the conventions the architecture and the design now fix (§ Artifacts and Templates) |
 
 **Exit criteria for an iteration (the milestone review's to judge, not the role's).** An iteration ends when its exit criteria pass, the Integrator merges the iteration-close pull request, the Project Manager writes the Iteration Assessment and the milestone review of the phase runs. No role declares an iteration, phase or milestone complete in its own output — the Management Reviewer asks the stakeholder, and the stakeholder's answer is the gate (R004, R012). A phase that does not close takes another iteration; declared scope is never cut or deferred to close it (CON-016).
 
@@ -255,7 +255,7 @@ Four conditions hold on any exit criterion that requires executed evidence:
 
 - **A criterion is met only by the evidence its own text names.** A green build, a match on source text, an in-process stand-in and a design decision in an artifact are none of them an executed result. Where a criterion names an executed result, only a run's own verdict satisfies it.
 - **A criterion that carries forward keeps its wording.** An unmet criterion is carried into the next iteration of the phase as written — never reworded to what the iteration achieved, never waived, never converted into a variance note that reads as a pass.
-- **A criterion one blocker held is carried, not re-scoped.** Where one unmet blocker explains several unmet criteria — as Issue #26 does for EC-30, EC-41 and EC-42 — the criteria stand as written and the blocker's correction is the next iteration's first work item, ahead of every other work item the plan names.
+- **A criterion one blocker held is carried, not re-scoped.** Where one unmet blocker explains several unmet criteria, the criteria stand as written and the blocker's correction is the next iteration's first work item, ahead of every other work item the plan names.
 - **A process rule that an iteration showed not to hold is corrected before the next iteration runs.** The correction lands in this document in the iteration that showed it.
 
 **Process rules Inception established, now standing for this project.**
@@ -317,15 +317,6 @@ stop
 ```
 
 **Process support during the iteration.** Questions of how a guideline applies, a template that proves ambiguous, and tool misbehaviour are Process Engineer work within the iteration in which they arise; a blocking process question is escalated in the same turn it is raised, never carried to the next iteration. A role that cannot apply a tailoring decision reports it with the artifact and the section it tried to follow; the answer is a change to this document or to the guide it references, recorded in the iteration it arrives in.
-
-**Elaboration process obligations (this phase, not permanent).**
-
-- **Analysis & Design is Critical here.** A component boundary, interface contract or design guideline is fixed in the Software Architecture Document or the Design Model before the Implementer codes against it; a design decision left implicit is a finding at the LCA review.
-- **The architecture baseline is verified by evidence, not by assertion.** Each architectural risk the Software Architecture Document records as a retirement mode is closed by the Implementer's mechanism built in `src/` and the Tester's execution against the CON-017 stand-ins, or by recorded reasoning where the mode is analysis-only. A number in the Software Architecture Document is not a measurement until a test run produces it.
-- **The human validation round (R003) is not team work to plan.** Validation of the real Keycloak and AD is Infrastructure's with HR; it arrives as queue time, and if it delays a milestone the remedy is another iteration — never a scope cut, never a stand-in promoted to the real system.
-- **R011's avoid stage runs first.** The Integrator's Architecture Build re-establishes a successful run of the project build at the then-head of `main` before any component build or architecture build rests on it; the Risk List's R011 row carries the observation and the plan cites it.
-- **Every component the architecture names carries an analysis-class and design-class trace**; a component with no design class is a boundary carrier only, and the Design Model says so.
-- **An executed verdict on an unmerged ref is not a result on the head of `main`.** A run against a candidate ref is evidence about that ref; the exit criterion that asks for an executed result on the head is met by a run on the head.
 
 ### Process findings of Elaboration E-3, and the rules they set
 
@@ -564,7 +555,7 @@ endlegend
 - **The blocker goes first.** Where one blocker holds the milestone, its correction is the iteration's first work item and the plan names what it gates; an iteration that repeats a blocker without that correction as its first work item is re-planned rather than re-run (R007).
 - **Every requirement the phase's increments carry is traced by element, not by document.** A component, class, interface, table or test case added in this phase carries its trace edge in the row of its own author; a suspect trace is cleared in the iteration it is raised, by the element's author, before the milestone is asked.
 - **A test case whose evidence is a human measurement names the human round.** NFR-001, NFR-002, NFR-007 and AC-001..AC-005 are measured on the corporate network by people; a case claims from CI only what CI executed, and states its evidence source otherwise.
-- **The human validation still owes the phase is not team work to plan.** Validation of the real Keycloak and AD is Infrastructure's with HR (CON-017); it arrives as queue time. A stand-in is never promoted to the real system, and a delay it causes is answered by another iteration.
+- **The human validation still owed to the phase is not team work to plan.** Validation of the real Keycloak and AD is Infrastructure's with HR (CON-017); it arrives as queue time. A stand-in is never promoted to the real system, and a delay it causes is answered by another iteration.
 
 ```plantuml
 @startuml
