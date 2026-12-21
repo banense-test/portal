@@ -1887,3 +1887,29 @@ The rows TC-069..TC-093 read. None is added to the shared base seed: each is app
 | TC-066 | UC-011, UC-009, FR-009, CON-002, INT-002 | Tests | — |
 | TC-067 | UC-001, FR-001, AC-005, NFR-004, CON-002 | Tests | — |
 | TC-068 | UC-001, UC-009, FR-009, CON-008, AC-005 | Tests | — |
+| TC-069 | UC-001, FR-001, NFR-004, NFR-005, AC-005, INT-007 | Tests | — |
+| TC-070 | UC-001, FR-001, CON-008, CLS-002, INT-001 | Tests | — |
+| TC-071 | UC-002, FR-005, CON-004, INT-004 | Tests | — |
+| TC-072 | UC-006, FR-006, CON-003, TBL-002 | Tests | — |
+| TC-073 | UC-005, FR-005, CON-003, CON-004, INT-004 | Tests | — |
+| TC-074 | UC-008, CON-005, CON-007, NFR-003, INT-006 | Tests | — |
+| TC-075 | UC-010, FR-010, INT-002 | Tests | — |
+| TC-076 | UC-010, FR-010, FR-009, INT-002 | Tests | — |
+| TC-077 | UC-004, NFR-003, CON-004, INT-004 | Tests | — |
+| TC-078 | UC-006, CON-003, INT-004 | Tests | — |
+| TC-079 | UC-002, AC-005, CLS-003 | Tests | — |
+| TC-080 | UC-008, CON-006, CON-007, INT-006 | Tests | — |
+| TC-081 | CON-019, NFR-008 | Tests | — |
+| TC-082 | UC-002, FR-002, CON-003, CON-004, CON-021 | Tests | — |
+| TC-083 | UC-002, FR-002, CON-021 | Tests | — |
+| TC-084 | UC-003, FR-003, NFR-003, CON-021, INT-004 | Tests | — |
+| TC-085 | UC-003, FR-006, CON-003, INT-004 | Tests | — |
+| TC-086 | UC-004, FR-004, NFR-003, CON-004, INT-004 | Tests | — |
+| TC-087 | UC-004, FR-004, CON-021, INT-004 | Tests | — |
+| TC-088 | UC-005, FR-005, NFR-003, CON-004, INT-004 | Tests | — |
+| TC-089 | UC-006, FR-006, CON-003, INT-004 | Tests | — |
+| TC-090 | UC-008, FR-008, NFR-003, CON-005, CON-007, INT-006 | Tests | — |
+| TC-091 | UC-010, FR-010, CON-008, INT-002 | Tests | — |
+| TC-092 | UC-011, FR-011, CON-002, NFR-003, INT-002 | Tests | — |
+| TC-093 | UC-011, FR-011, CON-001, CON-002, INT-002 | Tests | — |
+| TC-094 | NFR-001, UC-002, R006 | Tests | — |
