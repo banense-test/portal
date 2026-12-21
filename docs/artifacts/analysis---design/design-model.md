@@ -3547,6 +3547,87 @@ end note
 @enduml
 ```
 
+### INT-009 query contract — AdSearchQuery and the attribute mapping rule
+
+`ReadEmployeesAsync(query)` carries the whole criteria of one LDAP read. Each criterion is pushed into the LDAP filter so the directory — not the portal — does the matching (SS-09, NFR-001): the read never enumerates the directory and filters in memory.
+
+| Criterion | Matches | Used by |
+|---|---|---|
+| `Name` | `displayName`, `cn` or `sAMAccountName`, substring | UC-007 search |
+| `Department` | `department`, exact | UC-007 search |
+| `Office` | `physicalDeliveryOfficeName`, exact | UC-007 search |
+| `Accounts` | the `sAMAccountName` set given, as one OR of equality clauses | UC-009 FullName resolution |
+
+An absent criterion contributes no clause; the filter always requires `objectCategory=person` and `objectClass=user`. Every assertion value is escaped per RFC 4515 before it enters the filter (`\`, `*`, `(`, `)`, NUL) — an LDAP filter is never assembled from raw input.
+
+The attribute mapping rule (R001): an absent or blank `JobTitle`, `Department`, `Office`, `Email` or `Extension` maps to null and is never defaulted. `DisplayName` falls back to the `sAMAccountName` — the account is the identifier the row is already keyed by, not an invented value — so the CSV `FullName` column always states something the record can name. `AdUserId` is the `sAMAccountName` (CON-009). A directory failure raises `DirectoryReadUnavailableException`; nothing is cached (CON-006, AC-005).
+
+```plantuml
+@startuml
+title INT-009 IADDirectoryRead — the query contract and the attribute mapping rule (CON-006, R001, SS-09)
+
+skinparam classAttributeIconSize 0
+
+package "The query — AdSearchQuery, the one parameter of ReadEmployeesAsync" as Q {
+  class "AdSearchQuery" as QUERY <<value>> {
+    + Name : string?
+    + Department : string?
+    + Office : string?
+    + Accounts : IReadOnlyCollection<string>?
+  }
+}
+
+class "CLS-026 LdapDirectoryGateway" as GATE <<adapter>> {
+  + ReadEmployeesAsync(query : AdSearchQuery) : Task<IReadOnlyList<AdUserRecord>>
+  + BuildFilter(query : AdSearchQuery) : string
+  + EscapeAssertionValue(value : string) : string
+  + MapUser(account, displayName, jobTitle, department, office, email, extension) : AdUserRecord
+}
+
+class "AdUserRecord" as REC <<value>> {
+  + AdUserId : string
+  + SamAccountName : string
+  + DisplayName : string
+  + JobTitle : string?
+  + Department : string?
+  + Office : string?
+  + Email : string?
+  + Extension : string?
+}
+
+QUERY --> GATE : the criteria of one read
+GATE --> REC : one per directory entry
+GATE ..> QUERY : BuildFilter pushes every criterion\ninto the LDAP filter — the directory\nmatches, never the portal (SS-09)
+
+note right of QUERY
+  Name — matches displayName, cn or sAMAccountName.
+  Department — exact match.
+  Office — exact match.
+  Accounts — resolve a known set of accounts by sAMAccountName;
+  used by the CSV export (UC-009) to resolve FullName for the
+  employees of the month. Each criterion is optional; an empty
+  query is a filter over every person entry.
+end note
+
+note right of GATE
+  RFC 4515 assertion-value escaping: an LDAP filter is never assembled
+  from raw input — backslash, asterisk, parenthesis, NUL are escaped (TC-051).
+  Every attribute is requested read-only; nothing is written to AD (CON-006).
+  A directory failure raises DirectoryReadUnavailableException.
+end note
+
+note bottom of REC
+  R001 — the mapping rule, and its one deliberate fallback:
+  an absent or blank jobTitle, department, office, email or extension
+  stays null and is never defaulted.
+  DisplayName falls back to the sAMAccountName — the account is the
+  identifier the row is already keyed by, not an invented value — so the
+  CSV FullName column always states something the record can name.
+  AdUserId is the sAMAccountName (CON-009).
+end note
+@enduml
+```
+
 ## Boundary Classes and Navigation Map
 Eleven boundary classes CLS-001..CLS-011, one per screen or client-side control, all inside COMP-001 Portal Pages. The section carries five blocks: the boundary classes per screen with the interfaces each one may call; the navigation map — boundary classes as states, the interface operation on each transition, the guard that admits it; the state-to-boundary-class verification, with the sidebar entry-to-state resolution and the transitions the Elaboration E-2 design-level realizations fix; the reachability and guard rules the map depends on; and the UI Patterns every screen follows. The screen-level topology and the Salt wireframes are the Interaction storyboards block of the Use-Case Model's Use-Case Specifications section; the navigation map here binds every state of that topology to its boundary class and every transition to the operation behind it. The UI Designer opened the Design Class numbering with CLS-001..CLS-011; the Designer continues from CLS-012.
 
