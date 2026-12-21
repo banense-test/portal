@@ -35,6 +35,226 @@ The CR registry **is** the SCM issue tracker: one change request is one Issue fr
 
 - **#45** came from the Construction C-2 Test Execution read: the news family is on no ref — no `iteration/C2` branch, no `News` area in `src/Portal.Api`, no news page in `src/Portal.Web/Pages`, no news suite under `tests/`. Severity kept as the submitter declared it (major — five declared use cases unperformed, the product and its build usable, so not blocker). Priority assigned **critical**: it is the whole planned C-2 increment and no other work this iteration closes the milestone.
 - **#44** came from the Integrator's integration-blocker record and was promoted to the CR registry in the same series as Issue #15 (`change-request`, `cr:logged`), then triaged and approved. Severity kept (blocker — the merge line is held). Priority assigned **critical**. Owner role Implementer: the removal is productive-tree work, the Integrator's lane being scaffold and CI config only.
+
+### Metrics — computed from the issue registry by label filter
+
+Computed on demand via the issue tracker; no metrics document is kept. Read 2026-12-21, Construction iteration 2.
+
+| Measure | Value | Label filter that produces it |
+|---|---|---|
+| Open CRs | 15 | `change-request` + state open |
+| CRs in `cr:logged` | 0 | every open CR carries a disposition |
+| CRs in `cr:approved` | 15 | `cr:approved` |
+| CRs `cr:deferred-next-iteration` | 0 | none deferred |
+| CRs `cr:rejected` | 0 | none rejected |
+| CRs completed | 4 (#4, #26, #27, #34) | `cr:complete` |
+| Approved without an executor (illegal state) | 0 | `cr:approved` minus `assigned:*` |
+| Parked for the Architect | 0 | `needs-architect-review` |
+| By severity | blocker 2 (#44, #15); major 11 (#45, #5, #6, #7, #8, #17, #18, #19, #28, #35, #40); minor 2 (#20, #41) | `severity:*` |
+| By priority | critical 5 (#44, #45, #8, #15, #18); high 8 (#5, #6, #7, #17, #19, #28, #35, #40); medium 1 (#41); low 1 (#20) | `priority:*` |
+| By nature | defect 15 | `nature:defect` |
+| By impact | local 12 (#44, #6, #7, #15, #17, #18, #19, #20, #28, #35, #40, #41); cross-cutting 3 (#5, #8, #45); architectural 0 | `impact:*` |
+| By owner role | Tester 9 (#5, #7, #17, #18, #19, #28, #35, #40, #41); Implementer 5 (#6, #15, #20, #44, #45); Integrator 1 (#8) | `assigned:*` |
+| Aging | none older than two iterations; every open CR was logged, triaged and dispositioned 2026-12-20 or 2026-12-21 | age of open `cr:approved` issues |
+| Closure rate vs open rate this iteration | 0 closed, 2 raised (#44, #45), 15 open | `cr:complete` vs `change-request` + open |
+
+```plantuml
+@startuml
+title Portal — CR portfolio state distribution, Construction iteration 2 (SCM issue tracker read live 2026-12-21)
+
+skinparam classAttributeIconSize 0
+
+package "Open change requests — 15" as OPEN {
+  class "cr:approved — 15" as APPROVED {
+    15 open, each carrying assigned:<role-kebab>
+    cr:approved with no executor : 0
+    blocker 2 — #44, #15
+    major 11 — #5, #6, #7, #8, #17, #18, #19, #28, #35, #40, #45
+    minor 2 — #20, #41
+    critical 5 — #8, #15, #18, #44, #45
+    high 8 — #5, #6, #7, #17, #19, #28, #35, #40
+    medium 1 — #41
+    low 1 — #20
+    local 12 ; cross-cutting 3 — #5, #8, #45 ; architectural 0
+    Tester 9 ; Implementer 5 ; Integrator 1
+  }
+  class "cr:logged — 0" as LOGGED {
+    #45 was logged, triaged and approved in one pass this iteration
+  }
+  class "cr:deferred-next-iteration — 0" as DEFERRED {
+    none deferred
+  }
+  class "needs-architect-review — 0" as PARKED {
+    no open CR carries impact:architectural
+  }
+}
+
+package "Closed change requests — 4" as CLOSED {
+  class "cr:complete — 4" as COMPLETE {
+    #4, #26, #27, #34
+  }
+  class "cr:rejected — 0" as REJECTED {
+    none rejected
+  }
+}
+
+package "Not change requests — 13 self-audit process-defect records" as SA {
+  class "process-defect — 13" as SA1 {
+    #9, #14, #21, #22, #23, #25, #29, #30
+    #31, #32, #38, #42, #43
+    no CR label and no CCB disposition
+  }
+}
+
+class "Raised this iteration — 2" as NEW {
+  issue #44 : blocker, critical, Implementer — the dead-path pipeline copy on iteration/C1 holds PR #39
+  issue #45 : major, critical, Implementer — the C-2 news increment is on no ref
+}
+
+OPEN --> SA : 15 open + 13 process-defect + 4 complete = 32 issues
+COMPLETE --> OPEN : #34 closed in Construction iteration 1
+
+note bottom of APPROVED
+  No CR was deferred and none rejected this iteration: #44 holds the
+  iteration-close merge; #45 is the iteration's own declared increment.
+end note
+note bottom of NEW
+  Both raised in Construction iteration 2 and disposed this turn —
+  #44 promoted from the integrator's integration-blocker record to the
+  CR registry; #45 from this iteration's Test Execution.
+end note
+@enduml
+```
+
+**Trend.** Entering this iteration the registry held 13 open CRs and 4 complete; this iteration raises two (#44 — the iteration-close merge held on a dead-path pipeline copy; #45 — the C-2 news increment on no ref), closes none, leaving 15 open and 4 complete. Every open CR carries an executor; none waits in `cr:logged` and none is approved without an `assigned:<role-kebab>` label. Blocking relationships among the open CRs: #44 holds the merge of the iteration-close pull request PR #39, the baseline tag and the declared build run at the then-head of `main` (EC-62, EC-63), and #8's criterion is worded on that same head; #45 is the whole planned C-2 increment (UC-002..UC-006); #15 gates #6, #20 and the mechanism residual the merged iteration branch does not carry (the correction service INT-002, the audit writer INT-008, the HR overview and the category assignment path) and holds the merge of the vehicles that carry #5 and #7; #18 is the precondition on the evidence #17 and #19 produce; #28, #35, #40 and #41 are the rework orders for the designed boundaries the C-1 execution could not assert.
+
+**What moved, and what did not.** Nothing closed, two raised. Twelve of the fifteen stand exactly as their last verification checkpoint recorded them: #5 and #7 carry their evidence clause satisfied at the run but each has an open linked pull request (#13, #12); #6, #8, #15 and #20 wait on a merge the iteration-close PR #39 has not yet carried onto the head of `main`; #17, #18, #19, #28, #35, #40 and #41 wait on executor work no iteration of this phase has yet delivered. #44 and #45 are the two this iteration adds, each approved with its executor named before the approval label was applied.
+
+### CR state machine — the label transitions every issue follows
+
+```plantuml
+@startuml
+title Change request lifecycle — the label state machine every CR Issue follows
+
+[*] --> Logged
+
+state "cr:logged" as Logged {
+  Logged : registered once as an SCM Issue
+  Logged : carries change-request, cr:logged, and the
+  Logged : submitter's severity and nature
+}
+state "cr:triaged" as Triaged {
+  Triaged : carries the four axis labels —
+  Triaged : priority, severity, nature, impact
+}
+state "needs-architect-review" as ArchReview
+state "cr:approved" as Approved {
+  Approved : carries assigned:<role-kebab>
+}
+state "cr:deferred-next-iteration" as Deferred
+state "cr:rejected" as Rejected
+state "cr:complete" as Complete
+
+Logged --> Triaged : impact analysis and the four axis labels applied
+Triaged --> ArchReview : impact:architectural and no Architect decision on the Issue
+ArchReview --> Triaged : architect:concurs or architect:rejects recorded
+Triaged --> Approved : CCB approval — executor named first, then cr:approved + assigned:role, minus cr:logged
+Triaged --> Deferred : priority medium or low, or priority high with no capacity this iteration
+Triaged --> Rejected : out of scope, duplicate, invalid, or architect:rejects
+Deferred --> Triaged : re-decided at the next iteration triage
+Approved --> Complete : implementation verified — artifact read corrected, and every linked PR closed and merged
+Rejected --> [*]
+Complete --> [*]
+
+note right of Approved
+  Illegal state: cr:approved without assigned:<role-kebab>.
+  The executor filters by that label, so approved work without
+  it is invisible to the only role that can implement it.
+end note
+note bottom of Complete
+  The Issue is closed with the verification cited in its body.
+  Never closed while a linked pull request is still open.
+end note
+@enduml
+```
+
+**This iteration's transitions.** #44 and #45 went `cr:logged → cr:triaged → cr:approved` in one pass, each with an executor named before the approval label was applied: Implementer for both. No CR entered `cr:deferred-next-iteration`, `cr:rejected`, `needs-architect-review` or `cr:complete`. The other thirteen stayed `cr:approved`.
+
+**No closure this iteration, and why.** The closure guard requires every linked pull request closed and merged. PR #39 (`iteration/C1` → `main`) is open and reads `CHANGES_REQUESTED`; PRs #12, #13 and #10 (on `iteration/E2`) and #1, #2, #3 (on `iteration/E1`) are open. No approved CR's verification criterion was met since its last checkpoint, and no pull request merged since the C-1 close, so nothing moved to `cr:complete`.
+
+### CR data model — one Issue, its mandatory attributes, its labels, its owner
+
+```plantuml
+@startuml
+title Change request — the data model of one CR Issue: mandatory attributes, labels, owner
+
+skinparam classAttributeIconSize 0
+
+class "Change Request — one SCM Issue" as CR {
+  number : int <<the Issue number — the CR identifier>>
+  title : string
+  state : open | closed <<the Issue state>>
+  originator : string <<who raised it>>
+  rootCause : string <<the cause, not the symptom>>
+  affectedArtifacts : string <<artifact and section, or file path>>
+  affectedUseCases : string <<the UC-NNN it touches>>
+  costImpact : string <<tokens and elapsed time; tagged when unmeasured>>
+  scheduleImpact : string <<the iteration the work runs in; no projection>>
+  verification : string <<what the executor produces>>
+}
+
+class "Axis labels" as AXIS {
+  severity : blocker | major | minor | trivial <<submitter declares>>
+  priority : critical | high | medium | low <<CCB alone assigns>>
+  nature : defect | enhancement | new-feature | refactoring
+  impact : architectural | local | cross-cutting
+}
+
+class "State label" as STATE {
+  cr:logged
+  cr:approved
+  cr:deferred-next-iteration
+  cr:rejected
+  cr:complete
+}
+
+class "Assignment label" as ASSIGN {
+  assigned:role-kebab <<the executor — one role>>
+}
+
+class "Architect decision label" as ARCH {
+  needs-architect-review
+  architect:concurs
+  architect:rejects
+}
+
+class "Issue body" as BODY {
+  what the submitter wrote <<never replaced>>
+  CCB decision appendix : who decided, when, rationale, owner role
+  verification appendix : what closed it
+}
+
+CR --> AXIS : carries
+CR --> STATE : carries exactly one
+CR --> ASSIGN : cr:approved carries exactly one
+CR --> ARCH : impact:architectural parks on one
+CR --> BODY : carries
+
+note right of AXIS
+  Severity and priority are two independent axes:
+  severity is the consequence, priority is the urgency.
+  The submitter declares severity; the CCB alone assigns priority.
+end note
+note bottom of ASSIGN
+  cr:approved without assigned:role is an illegal state:
+  the executor filters by that label and the change is
+  invisible to the only role that can implement it.
+end note
+@enduml
+```
+
+All fifteen open CRs carry every mandatory attribute and all four axis labels, each with a cost figure tagged because no time or token figure for a correction has been measured, and a schedule statement that names the iteration the work runs in.
+
 ## Impact Analysis
 Impact of every open CR against the architecture baseline (Software Architecture Document: COMP-001..COMP-012, INT-001..INT-011, ADR-001..ADR-009; Design Model: CLS-012..CLS-027, TBL-001..TBL-004).
 
