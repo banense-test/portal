@@ -1172,11 +1172,11 @@ note bottom of GM
   the product behaviour, which is Construction's.
 end note
 note bottom of EV
-  Every verdict is in Architecture Test Execution Findings under Test Case Catalog,
-  with the run and the ref it was read at. No result is recorded against a build that
-  does not describe the ref read — the head-of-main condition is the Risk List's R011
-  row. NFR-002 and NFR-007 carry no Test Case: both are observations on the corporate
-  estate.
+  Every per-case verdict is the Test Execution Findings' to state — the
+  Construction iteration 1 and Construction iteration 2 records — with the run
+  and the ref it was read at. No result is recorded against a build that does not
+  describe the ref read — the head-of-main condition is the Risk List's R011 row.
+  NFR-002 and NFR-007 carry no Test Case: both are observations on the corporate estate.
 end note
 @enduml
 ```
