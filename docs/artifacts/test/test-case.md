@@ -1677,7 +1677,7 @@ endlegend
 
 ### Test procedures and suite membership
 
-**The procedure every case above follows.** Each case is written Arrange-Act-Assert against the interface point it names: arrange the fixture the case states and the stand-in bindings (an ephemeral PostgreSQL 18 with `deploy/sql/0001_baseline.sql` applied, the stand-in directory the gateway binds to over TCP, the stand-in OIDC issuer with the two claim sets and the short-expiry session, the Node 22 page-script harness); act through the named interface operation, endpoint or injected clock; assert the expected outcome at the named interface point, and assert that a refused path wrote nothing. **A refusal branch asserts the store is unchanged as well as the answer** — TC-095, TC-097, TC-098, TC-099 and TC-101 exist for exactly that. A case whose precondition is absent fails the run or is reported skipped — never a silent return (Development Case, Issue #18). Where the case is human-measured (TC-043, TC-044, TC-054, TC-094) the procedure is the human round on the corporate network and no CI suite claims it.
+**The procedure every case follows.** Each case is written Arrange-Act-Assert against the interface point it names: arrange the fixture the case states and the stand-in bindings (an ephemeral PostgreSQL 18 with `deploy/sql/0001_baseline.sql` applied, the stand-in directory the gateway binds to over TCP, the stand-in OIDC issuer with the two claim sets and the short-expiry session, the Node 22 page-script harness); act through the named interface operation, endpoint or injected clock; assert the expected outcome at the named interface point, and assert that a refused path wrote nothing. **A refusal branch asserts the store is unchanged as well as the answer** — TC-095, TC-097, TC-098, TC-099 and TC-101 exist for exactly that. A case whose precondition is absent fails the run or is reported skipped — never a silent return (Development Case, Issue #18). Where the case is human-measured (TC-043, TC-044, TC-054, TC-094) the procedure is the human round on the corporate network and no CI suite claims it.
 
 ```plantuml
 @startuml
@@ -1758,6 +1758,68 @@ end note
 @enduml
 ```
 
+**Suite and level of each case designed in Construction iteration 1.** Regression is mandatory for every case from its creation: each is tagged with the suite it belongs to, its level, and the component under test.
+
+| TC | Suite | Level | Component under test | Regression |
+|---|---|---|---|---|
+| TC-069 | CLOCK-SYS | System | COMP-002, CLS-011, COMP-008 | yes — re-runs every iteration build |
+| TC-070 | CLOCK-SYS | System | CLS-002, COMP-002 | yes |
+| TC-071 | NEWS-SYS | System | COMP-005, CLS-003 | yes — lands with C-2 |
+| TC-072 | NEWS-STORE | Integration | COMP-005, TBL-002 | yes — lands with C-2 |
+| TC-073 | NEWS-SYS | System | COMP-005, TBL-002 | yes — lands with C-2 |
+| TC-074 | CAT-SYS | System | COMP-007, COMP-009 | yes — lands with C-3 |
+| TC-075 | HR-SYS | System | COMP-003 | yes — lands with C-3 |
+| TC-076 | HR-SYS | System | COMP-003, CLS-007 | yes — lands with C-3 |
+| TC-077 | NEWS-SYS | System | COMP-005, COMP-009 | yes — lands with C-2 |
+| TC-078 | NEWS-SYS | System | COMP-005 | yes — lands with C-2 |
+| TC-079 | NEWS-SYS | System | CLS-003 | yes — lands with C-2 |
+| TC-080 | CAT-SYS | System | COMP-007, COMP-010 | yes — lands with C-3 |
+| TC-081 | UI-UNIT | Unit | CLS-002..CLS-008 | yes |
+| TC-082 | NEWS-SYS | System | COMP-005, CLS-003 | yes — lands with C-2 |
+| TC-083 | NEWS-SYS | System | COMP-005, CLS-003 | yes — lands with C-2 |
+| TC-084 | NEWS-SYS | System | COMP-005, COMP-009 | yes — lands with C-2 |
+| TC-085 | NEWS-SYS | System | COMP-005, TBL-002 | yes — lands with C-2 |
+| TC-086 | NEWS-SYS | System | COMP-005, COMP-009 | yes — lands with C-2 |
+| TC-087 | NEWS-SYS | System | COMP-005 | yes — lands with C-2 |
+| TC-088 | NEWS-SYS | System | COMP-005, COMP-009 | yes — lands with C-2 |
+| TC-089 | NEWS-SYS | System | COMP-005, TBL-002 | yes — lands with C-2 |
+| TC-090 | CAT-SYS | System | COMP-007, COMP-004 | yes — lands with C-3 |
+| TC-091 | HR-SYS | System | COMP-003, CLS-007 | yes — lands with C-3 |
+| TC-092 | HR-SYS | System | COMP-003, COMP-009, COMP-004 | yes — lands with C-3 |
+| TC-093 | HR-SYS | System | COMP-003, TBL-001 | yes — lands with C-3 |
+| TC-094 | ACC-HUMAN | Acceptance | CLS-003 | re-measured per release |
+
+**The assertions the Tester writes for the Construction iteration 1 cases.** Each case names the assertion that decides its verdict; this is the list the Tester materializes under `tests/`, one assertion per case, and no coverage claim counts a case whose assertion does not exist.
+
+| TC | The assertion to write |
+|---|---|
+| TC-069 | `POST /api/clocking/press` under an authenticated principal with no sAMAccountName claim answers 401 with the session-ended message and writes no row; the page-script harness answers the 401 with a cleared pending press, zero timers and no report-to-HR notice |
+| TC-070 | `ClockingModel.LoadAsync` at an injected clock of 2026-06-30 22:30:00Z calls `CurrentMonthHistoryAsync('a.gomez', 2026, 7)` — the Europe/Madrid month — and renders the 1 July clocking |
+| TC-071 | `ListPublishedAsync` never returns the unpublished item; a direct read by its identifier returns nothing or refuses |
+| TC-072 | Two concurrent `SetFeaturedAsync` on the ephemeral PostgreSQL 18 leave `count(is_featured) = 1` |
+| TC-073 | `UnpublishAsync` on the featured item leaves zero featured rows, promotes nothing, and keeps the row and its audit rows |
+| TC-074 | `ClearAsync` removes the link row, keeps the directory entry and the export row with a blank category, and appends one `CategoryChanged` row naming the worker |
+| TC-075 | Three `MonthOverviewAsync` reads leave TBL-001 and TBL-004 row counts unchanged |
+| TC-076 | `MonthOverviewAsync(2026, 6)` lists 2026-06-23 as incomplete for its own date |
+| TC-077 | `EditAsync` on a published item appends one `NewsEdited` row naming it; `EditAsync` on an unpublished item is refused with zero rows |
+| TC-078 | At an injected clock past every item's date, `ListPublishedAsync` returns `Featured = null` with no HR flag set |
+| TC-079 | With the portal unreachable the news view renders the no-connection state, shows zero items and writes nothing local |
+| TC-080 | After `AssignAsync` and `ClearAsync`, the stand-in directory's write counter is 0 |
+| TC-081 | Every rendered screen's tokens, layout and 40px control geometry equal the declaration in `docs/inputs/employee-portal-design.html` |
+| TC-082 | `ListPublishedAsync(null)` returns the published items newest first with the featured one as the banner and the unpublished one absent, and no write control renders |
+| TC-083 | A category filter matching nothing returns the empty list over exactly the four declared values; a fifth value is refused as a filter |
+| TC-084 | `PublishAsync` stores the item and appends one `NewsPublished` row carrying the actor, the timestamp and `subject_news_item_id`; a fifth category is refused with no row and no audit row |
+| TC-085 | A featured `PublishAsync` leaves `count(is_featured) = 1` with the new item featured |
+| TC-086 | `EditAsync` keeps the item identity, appends one `NewsEdited` row, and refuses an unpublished item |
+| TC-087 | `EditAsync` with a fifth category or an empty title is refused, leaves the content unchanged and appends no audit row |
+| TC-088 | `UnpublishAsync` hides the item, keeps its row and its `NewsPublished` row, appends one `NewsUnpublished` row; a repeat writes none |
+| TC-089 | `SetFeaturedAsync` clears the previous item in the same action; clearing the flag leaves zero featured and no banner |
+| TC-090 | `AssignAsync` writes the link, the directory filter and the export cell, appends one `CategoryChanged` row, and issues zero directory writes |
+| TC-091 | `MonthOverviewAsync` returns one row per employee-day, lists the incomplete day, shows `Corrected = Y` for the corrected day, and writes nothing |
+| TC-092 | `InsertAsync` appends a correction row, leaves the original byte-identical, appends one `ClockingCorrected` row with value and reason, and the export reads `Corrected = Y` |
+| TC-093 | A second pair, a pair across midnight and a correction with no original are each refused with `Succeeded = false`, zero clocking rows and zero audit rows |
+| TC-094 | Human round: the news view loads in under 3 s including the rendered list and the banner, in current Chrome and Edge, across the three offices |
+
 **Suite and level of each case designed in Construction iteration 2.** Regression is mandatory for every case from its creation: each is tagged with the suite it belongs to, its level, and the component under test.
 
 | TC | Suite | Level | Component under test | Regression |
@@ -1772,7 +1834,7 @@ end note
 | TC-102 | NEWS-SYS | System | COMP-005, COMP-008 | yes — lands with C-2 |
 | TC-103 | NEWS-SYS | System | COMP-005, COMP-009 | yes — lands with C-2 |
 
-**The assertions the Tester writes for these nine cases.**
+**The assertions the Tester writes for the Construction iteration 2 cases.**
 
 | TC | The assertion to write |
 |---|---|
@@ -1786,7 +1848,7 @@ end note
 | TC-102 | All four news writes are refused for an employee session and the unpublish is refused for an ended session, with the store byte-identical afterwards |
 | TC-103 | Filtering TBL-004 by `subject_news_item_id` for one item returns three rows — `NewsPublished` by `l.gomez`, `NewsEdited` by `c.mendez`, `NewsUnpublished` by `l.gomez` — each with its own timestamp and subject |
 
-**Suite membership of the earlier cases** — carried unchanged, restated here so the Tester has one place to read it: CLOCK-SYS holds TC-001..TC-005, TC-009, TC-047..TC-050, TC-067..TC-070; DIR-SYS holds TC-012, TC-013, TC-016..TC-019; EXPORT-SYS holds TC-020..TC-032, TC-056, TC-057; NEWS-SYS holds TC-071, TC-077, TC-078, TC-079, TC-082..TC-089; CAT-SYS holds TC-074, TC-080, TC-090; HR-SYS holds TC-075, TC-076, TC-091..TC-093; CLOCK-STORE holds TC-006..TC-008, TC-033, TC-034, TC-036, TC-037, TC-060..TC-066; DIR-WIRE holds TC-014, TC-015, TC-051; NEWS-STORE holds TC-035, TC-040, TC-058, TC-072, TC-073; CLOCK-UNIT holds TC-010, TC-011; EXPORT-UNIT holds TC-021, TC-022, TC-052, TC-053; AUTH-UNIT holds TC-038, TC-039, TC-055; UI-UNIT holds TC-041, TC-042, TC-046, TC-081; NAV-SYS holds TC-045; ACC-HUMAN holds TC-043, TC-044, TC-054, TC-094; CAT-STORE holds TC-059.
+**Suite membership of the earlier cases** — carried unchanged, restated here so the Tester has one place to read it: CLOCK-SYS holds TC-001..TC-005, TC-009, TC-047..TC-050, TC-067..TC-070; DIR-SYS holds TC-012, TC-013, TC-016..TC-019; EXPORT-SYS holds TC-020..TC-032, TC-056, TC-057; NEWS-SYS holds TC-071, TC-077, TC-078, TC-079, TC-082..TC-089, TC-095..TC-103; CAT-SYS holds TC-074, TC-080, TC-090; HR-SYS holds TC-075, TC-076, TC-091..TC-093; CLOCK-STORE holds TC-006..TC-008, TC-033, TC-034, TC-036, TC-037, TC-060..TC-066; DIR-WIRE holds TC-014, TC-015, TC-051; NEWS-STORE holds TC-035, TC-040, TC-058, TC-072, TC-073; CLOCK-UNIT holds TC-010, TC-011; EXPORT-UNIT holds TC-021, TC-022, TC-052, TC-053; AUTH-UNIT holds TC-038, TC-039, TC-055; UI-UNIT holds TC-041, TC-042, TC-046, TC-081; NAV-SYS holds TC-045; ACC-HUMAN holds TC-043, TC-044, TC-054, TC-094; CAT-STORE holds TC-059.
 
 ### Test Execution Findings — Construction iteration 1
 
