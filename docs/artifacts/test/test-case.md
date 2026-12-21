@@ -1302,6 +1302,63 @@ end note
 @enduml
 ```
 
+### TC-066 to TC-068 — three Coverage Gaps rows converted into Test Cases
+
+Each of these three cases converts a numbered row of the Coverage Gaps ledger: row 11 (rank 2), row 18 (rank 1) and row 19 (rank 1). All three hunt a failure on a use case this iteration proves — UC-001 and UC-009 — and none reads the base seed: each arranges its own datum. They carry no verdict: they are designed and not yet scripted.
+
+| TC | The failure it targets | Precondition | Input data | Expected outcome | Pass/fail criterion | Interface point | Automation / evidence |
+|---|---|---|---|---|---|---|---|
+| TC-066 | **Gap row 11.** A correction whose clock-out precedes its clock-in is stored and exported, so `HoursWorked` carries a negative number — an export row asserting an employee worked less than no hours | An effective pair for `a.gomez` on 2026-06-25 — ClockIn 06:02:50Z (08:02:50 Madrid), ClockOut 15:03:05Z (17:03:05 Madrid); HR session on the stand-in OIDC issuer; `0001_baseline` applied | INT-002 `CorrectAsync` superseding the effective ClockOut with a ClockOut of `07:30` Madrid (05:30Z) on the same date, reason non-empty; then `ExportMonthAsync(2026, 6)` | The correction is refused — no clocking row and no `ClockingCorrected` audit row is appended, and the 2026-06-25 export row still reads `08:02, 17:03, 9.00, N`. If the implementation stores the pair instead, the `HoursWorked` cell is computed as a span of time and is never negative | Pass: the 2026-06-25 `HoursWorked` cell is never a negative number, and no correction row exists that inverts the pair. Fail: a negative `HoursWorked` on any export row | INT-002 `CorrectAsync`; INT-003 `ExportMonthAsync`; TBL-001; TBL-004 | CI — HR correction driver, CSV export reader |
+| TC-067 | **Gap row 18.** A press held in localStorage outlives its owner's session on a shared workstation: the held POST is delivered under the next employee's session, so the clocking is stored against whoever signed in next | `a.gomez` presses at 17:03:05 Madrid (15:03:05Z) with key `K1` while the network is down and the press is held in localStorage; the `a.gomez` session then ends with the hold still open; no clocking for 2026-06-22 for either employee | `l.ruiz` signs in on the same browser inside the 5-minute window; the held POST carrying `K1` and 15:03:05Z is delivered under that session | No `clocking_record` row is attributed to `l.ruiz` for that date; the press is either refused or discarded with the session that made it, and the confirmation is not shown under `l.ruiz` | Pass: zero rows for `l.ruiz`. Fail: a row for `l.ruiz` carrying 15:03:05Z — a clocking the employee never made, exported to HR as fact | INT-001 `RecordPressAsync`; CLS-011 script; TBL-001 | CI — clocking page script harness, against the stand-in OIDC issuer |
+| TC-068 | **Gap row 19.** The client timestamp the server accepts is taken as sent, so a workstation clock set wrong writes a time, or a whole calendar date, that the export reports as fact | No clocking for the client's own date; the server's clock reads the receipt time; `0001_baseline` applied; TBL-001 unique indexes in place | (a) a press whose client timestamp is 3 h ahead of the receipt; (b) a press whose client timestamp falls on the previous calendar day (23:59:30 Madrid = 21:59:30Z); (c) the same press submitted on a date that already holds a complete effective pair | (a) and (b) `pressed_at_utc` equals the client timestamp sent, never the receipt time, and `calendar_date` is the Europe/Madrid date of it; (c) refused — CON-001 holds one effective pair per employee per date however the pair was produced | Pass: the stored instant equals the sent instant and the date equals its Madrid date; (c) leaves the row count unchanged. Fail: a stored time equal to the receipt time, or (c) storing a second effective pair | INT-001 `RecordPressAsync`; TBL-001 `trx_clocking_record_guard` — `trg_clocking_record_guard`; `ux_clocking_root` | CI — clocking driver against PostgreSQL 18 |
+
+#### TC-066, TC-067 and TC-068 — what each case reads and the answer it fails on
+
+```plantuml
+@startuml
+title TC-066, TC-067 and TC-068 — the three Coverage Gaps rows converted into Test Cases
+
+rectangle "TC-066 — gap row 11: a correction whose clock-out precedes its clock-in" as T66 {
+  rectangle "precondition: an effective ClockIn 08:02:50 Madrid on 2026-06-25 for a.gomez;\nHR session on the stand-in OIDC issuer; 0001_baseline applied" as S66
+  rectangle "input: INT-002 CorrectAsync superseding the effective pair with a\nClockOut of 07:30 Madrid on the same date and a non-empty reason" as A66
+  rectangle "pass: the export of 2026-06-25 carries a non-negative HoursWorked in every\nreading — either the correction is refused with no row and no audit row,\nor the pair it stores computes to a span of time" as P66
+  rectangle "fail: the cell carries a negative number — a payroll input row\nstating an employee worked less than no hours" as F66
+}
+
+rectangle "TC-067 — gap row 18: a held press delivered under the next employee's session" as T67 {
+  rectangle "precondition: a.gomez presses at 17:03:05 Madrid with key K1 while the\nnetwork is down; the press is held in localStorage; the session ends" as S67
+  rectangle "input: l.ruiz signs in on the same browser inside the 5-minute window\nand the held POST carrying K1 is delivered under that session" as A67
+  rectangle "pass: zero clocking rows for l.ruiz — no clocking is attributed to an\nemployee who did not press the button" as P67
+  rectangle "fail: a row for l.ruiz carrying 15:03:05Z — a clocking nobody made,\nexported to HR as a fact" as F67
+}
+
+rectangle "TC-068 — gap row 19: the client timestamp the server accepts as sent" as T68 {
+  rectangle "precondition: no clocking for the client date; the server's own clock\nreads otherwise; TBL-001 unique indexes applied" as S68
+  rectangle "input: (a) a press whose client timestamp is 3 h ahead of the receipt;\n(b) a press whose client timestamp falls on the previous calendar day;\n(c) that second press on a date that already holds a complete pair" as A68
+  rectangle "pass: pressed_at_utc equals the client timestamp sent and calendar_date\nis the Europe/Madrid date of it — never the receipt time; (c) is refused\nby CON-001 with no second effective row" as P68
+  rectangle "fail: the server substitutes its own clock, so the stored time or the\ndate is one the employee did not clock, or a second pair is stored" as F68
+}
+
+S66 --> A66
+A66 --> P66
+A66 --> F66
+S67 --> A67
+A67 --> P67
+A67 --> F67
+S68 --> A68
+A68 --> P68
+A68 --> F68
+
+note bottom of T68
+  No bound on client clock skew is declared: SS-08 states that the server accepts
+  the timestamp the client sends. TC-068 asserts only what is declared — the stored
+  time is the client's and the calendar date is the Madrid date of it. Refusing a
+  press outside a skew bound would be a RECOMMENDATION requiring a Change Request,
+  not a pass/fail criterion of this case.
+end note
+@enduml
+```
+
 ## Test Data
 **The fixture.** One seed set, reused by TC-004 to TC-011 (UC-001), TC-016 and TC-019 (UC-007) and TC-020 to TC-032 (UC-009), so a case result is comparable across the three use cases. It is seeded into `TBL-001 clocking_record`, `TBL-003 worker_category_link` and the stand-in directory; it holds no employee row anywhere, because no employee table exists (CON-006). The seed stops at F6: **F7 is applied by TC-026's own step**, because TC-024 reads the same day before the correction exists.
 
