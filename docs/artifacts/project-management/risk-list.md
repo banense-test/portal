@@ -29,25 +29,25 @@ Every risk is scored on the risk-magnitude scale of the IARI baseline — probab
 | Minor | 3–4 | Project Manager |
 | Low | 1–2 | Project Manager |
 
-**Granting instrument for the accepted risks of this register.** STK-001 pre-grants risk acceptance for R001, R002 and every team-identified risk whose mechanism is set by the declared constraints or lies outside the team's control (Infrastructure, HR, stakeholders) and that cannot be transferred, provided the treatment never cuts or defers declared scope; team-identified risks are adopted as first-class risks in the same numbering series (R003 onwards, in the order raised) so each carries a trace edge into the design. Each risk below states the class it falls in. No risk in this register is accepted on the Project Manager's authority alone; none requires a grant beyond the recorded policy. Two risks stand at High and accepted — R012 and R007, both under the recorded pre-grant — and R014 stands at High, avoided by a stage.
+**Granting instrument for the accepted risks of this register.** STK-001 pre-grants risk acceptance for R001, R002 and every team-identified risk whose mechanism is set by the declared constraints or lies outside the team's control (Infrastructure, HR, stakeholders) and that cannot be transferred, provided the treatment never cuts or defers declared scope; team-identified risks are adopted as first-class risks in the same numbering series (R003 onwards, in the order raised) so each carries a trace edge into the design. Each risk below states the class it falls in. No risk in this register is accepted on the Project Manager's authority alone; none requires a grant beyond the recorded policy. Two risks stand at High and accepted — R012 and R007, both under the recorded pre-grant — and R014 stands at Moderate, avoided by a stage.
 
 **Risks needing a development organization.** None. Every mechanism named below has an actor inside this project's declared constraints — the team working against the stand-ins of CON-017, the hosted CI, the human gates, or the declared data quality. No risk was retired as not applicable.
 
 **Risks retired by an artifact, a test result or an observation.** One: **R013**, retired at the Elaboration E-2 close on the Design Model's Design Packages and Classes section — CLS-025 AuditRecord and the AuditEntry command carry `SubjectNewsItemId`, `SubjectAdUserId` and `SubjectCalendarDate`, and INT-008 requires the subject of the event per `ck_audit_subject`. The cause named in the risk — a class and a contract with no subject attribute — is gone from that section, and nothing since restores it. **No risk is retired at this re-read** — no artifact, test result or observation removed the cause of any open risk.
 
-**The three architectural mechanisms are not proven on the head.** The evidence state each carries is the owner register's record, cited and never restated: the **Test Evaluation Summary, Test Summary section** holds the executed evidence state of this mission, and the **Test Case artifact** holds the per-case verdict and the condition that decides it. This register states only its own fact: R001 (the empty AD attribute over the wire), R006 (the page script exercised) and R008 (the duplicate clocking POST rejected in the store) have no executed result behind them on the head of `main`. Issues #5, #6, #7, #17, #18, #19, #27 and #28 stand open. R001, R006 and R008 stay open on that evidence rather than on the assumption.
+**The composition merged; the head does not carry it yet.** R014 was re-scored at this close and the re-scoring follows the same evidence discipline as the rest of the register: Issue #26 is closed `cr:complete` and PR #24 is merged into `iteration/E3` with its CI run green on the merged branch, so the three modules are composed over one composition root on the iteration branch; the iteration-close pull request PR #33 is open, and PRs #10, #12 #13 stand open on the superseded `iteration/E2` base. R014 therefore reads P2 × I4 = 8, Moderate, strategy `avoid`, its stage now PR #33 merged and the Integrator's Architecture Build behind it.
 
-**The composition exists; the merge did not happen.** R014 did not resolve. The composed candidate ref `feature/E3-R014-composition-root` (PR #24) carries the modules over one composition root and its CI run is green on its head; the Code Reviewer's review is CHANGES REQUESTED on Implementation Model#F7, and **Issue #26** — approved `priority:critical`, executor Implementer — records that the composition is held and that `iteration/E3` carries no commit. The avoid stage Issue #15 orders is executed up to the review and not past it; the merge and the Architecture Build behind it have not run. The iteration the E-3 close ordered therefore opens on that same blocker.
+**The three architectural mechanisms are not proven on the head.** The evidence state each carries is the owner register's record, cited and never restated: the **Test Evaluation Summary, Test Summary section** holds the executed evidence state of this mission, and the **Test Case artifact** holds the per-case verdict and the condition that decides it. This register states only its own fact: R001 (the empty AD attribute over the wire), R006 (the page script exercised) and R008 (the duplicate clocking POST rejected in the store) have no executed result behind them on the head of `main`. Issues #5, #6, #7, #17, #19, #28 and #35 stand open. R001, R006 and R008 stay open on that evidence rather than on the assumption.
 
 **The head of `main` carries no architectural mechanism.** The build observation that decides this is the R011 row's — the latest `main` run at the then-head against the declared build of record. R011's avoid stage — the Integrator's Architecture Build — has not executed, because no approved composition sits on the head for it to build.
 
-**What the E-3 milestone review left open on the design baseline.** Four contained findings the review recorded bear on the design and architecture artifacts the next iteration's stages own: Software Architecture Document#F6 (the rank-6 technical-risk row states R013 at a superseded standing), Design Model#F3 (the CLS-027 Traceability row inverts the registered edge), Design Model#F4 (INT-009 `ReadGroupMembershipAsync` has no consuming realization) and Design Model#F5 (the Open → Corrected `InsertAsync` annotation contradicts INT-002's null-supersedes postcondition). None names a scope change and none raises a risk; they are the design work the E-4 plan carries.
+**What the E-3 milestone review left open on the design baseline.** The Reviewer lens's four contained findings — Software Architecture Document#F6, Design Model#F3, Design Model#F4 and Design Model#F5 — read closed in the findings ledger; the Code Reviewer's Implementation Model#F10 (a Minor, the clocking POST endpoint missing the claim-absent half of SS-01) stands open against the Implementer and is the Test Designer's gap row 20. None names a scope change and none raises a risk.
 
-**The audit subject edges are clean in the trace graph.** The fifteen Realizes edges of CLS-025, INT-008 and ACL-014 to UC-003, UC-004, UC-005, UC-008 and UC-011 read in the trace graph with no SUSPECT marker. No SUSPECT trace is open at this re-read: the R001 → CLS-026 edge was flagged when the Designer removed `ReadGroupMembershipAsync` from the adapter and is cleared here — that method belongs to the HR authorization level (NFR-005), resolved from the session's AD group claim by CLS-023, and is not part of R001's cause; the adapter keeps `ReadEmployeesAsync` and `BuildFilter`, which is the whole path R001's mechanism traverses.
+**The audit subject edges are clean in the trace graph.** The fifteen Realizes edges of CLS-025, INT-008 and ACL-014 to UC-003, UC-004, UC-005, UC-008 and UC-011 read in the trace graph with no SUSPECT marker. No SUSPECT trace is open at this re-read.
 
-**The LCA milestone is not passed and the phase takes a fourth iteration.** Gate B was asked once and refused at the E-1 close; the LCA milestone review at the E-2 close returned Not Accepted on EC-30, EC-41 and EC-42, held by Issue #15; the review at the E-3 close returned Not Accepted on EC-30, EC-36, EC-40, EC-41 and EC-42, held by Issue #26. R012 stands open, and the remedy the policy names is another iteration of the phase. No re-scoring here retires a risk, cuts declared scope or defers it.
+**The LCA milestone is not passed and the phase takes a fourth iteration.** Gate B was asked once and refused at the E-1 close; the LCA milestone review at the E-2 close returned Not Accepted; the review at the E-3 close returned Not Accepted; the review at this E-4 close has not yet run. R012 stands open, and the remedy the policy names is another iteration of the phase. No re-scoring here retires a risk, cuts declared scope or defers it.
 
-**What the measured actuals say about spend and about the gate.** The system records the measured actual of each phase to date in two currencies, reported apart and never summed: **Inception** — 3 iterations, 21,539,828 tokens of agent work, 1.2 h of agent elapsed time, 60 min of stakeholder queue time; **Elaboration** — 3 iterations, 62,357,309 tokens of agent work, 2.7 h of agent elapsed time, 0 s of stakeholder queue time. No per-iteration figure is recorded and none is quoted. R007 stays High: three Elaboration iterations have spent more than twice the whole Inception phase, and the milestone is still not passed. No token cap exists (CON-016) and none is set.
+**What the measured actuals say about spend and about the gate.** The system records the measured actual of each phase to date in two currencies, reported apart and never summed: **Inception** — 3 iterations, 21,539,828 tokens of agent work, 1.2 h of agent elapsed time, 60 min of stakeholder queue time; **Elaboration** — 3 iterations, 62,357,309 tokens of agent work, 2.7 h of agent elapsed time, 0 s of stakeholder queue time. No per-iteration figure is recorded and none is quoted. R007 stays High: the phase's three recorded iterations spent roughly three times the whole Inception phase, the phase has run a fourth, and the milestone is still not passed. No token cap exists (CON-016) and none is set.
 
 **Risks raised across the project.** Fourteen: the two declared inputs R001 and R002, and the twelve team-identified risks R003–R014.
 
@@ -121,37 +121,40 @@ end note
 
 ```plantuml
 @startuml
-title Portal — Risk List re-read at the Elaboration E-4 planning stage: what stands against each risk
+title Portal — Risk List re-read at the Elaboration E-4 close: what stands against each risk
 
 skinparam classAttributeIconSize 0
 
 class "R014 — the three branches merge into one line" as R14 {
   scoring : P4 x I4 = 16, High, avoid
-  evidence : the composed candidate ref PR 24 exists and is held
-  CHANGES REQUESTED on Implementation Model F7 by Issue 26;
-  iteration/E3 carries no commit
-  verdict : OPEN — avoid stage did not execute
+  evidence : PR 24 merged into iteration/E3 over one composition root,
+  Issue 26 closed cr:complete; PR 33 (iteration/E3 to main) is open;
+  PRs 10, 12 and 13 stand open on the superseded iteration/E2 base
+  verdict : OPEN — the avoid stage executed on the iteration branch and not on the head
 }
 
 class "R011 — the green state describes an earlier commit" as R11 {
   scoring : P2 x I3 = 6, Moderate, avoid
-  evidence : the head of main carries no architectural mechanism,
-  so the build there is not a build of the mechanisms
-  verdict : OPEN — avoid stage did not execute
+  evidence : the latest main run read at this re-read is run 50780729466
+  at commit 005c4a2e, success; the head carries no architectural mechanism,
+  because PR 33 is open
+  verdict : OPEN — the avoid stage has not executed
 }
 
 class "R001, R006, R008 — the three mechanisms" as R1 {
   scoring : Significant and Moderate, accepted
-  evidence : the executed evidence state is the Test Evaluation Summary
-  Test Summary section's and the per-case verdicts the Test Case
-  artifact's; Issues 5, 6, 7, 17, 18, 19, 27 and 28 stand open
+  evidence : executed verdicts on the merged iteration branch at CI run
+  50773104620 — the per-case verdicts are the Test Case artifact's,
+  the evidence state the Test Evaluation Summary's; Issues 5, 6, 7, 17,
+  19 and 28 stand open
   verdict : OPEN — no cause removed
 }
 
 class "R007 — spend rises without the milestone passing" as R7 {
   scoring : P4 x I4 = 16, High, accepted under the pre-grant of STK-001
-  evidence : a fourth Elaboration iteration follows; the measured actual
-  of the three closed iterations is recorded and the milestone is not passed
+  evidence : the Elaboration phase actual recorded for its three closed
+  iterations is 62,357,309 tokens and 2.7 h of agent elapsed time;
+  the phase has run a fourth iteration and the milestone is not passed
   verdict : OPEN — stays High
 }
 
@@ -164,14 +167,15 @@ class "R012 — the stakeholder withholds the sanction" as R12 {
 
 class "R003, R004, R010 — the human gates and validations" as R3 {
   scoring : Significant, accepted under the pre-grant of STK-001
-  evidence : the human validation has still not arrived and the gate
-  is ahead; no artifact cites the removal of any cause
+  evidence : the human validation has not arrived and the gate is ahead;
+  no artifact cites the removal of any cause
   verdict : OPEN — unchanged
 }
 
 class "R002, R005, R009 — adoption, placeholders, version pin" as R2 {
   scoring : Moderate, accepted
-  evidence : no artifact of this iteration cites the removal of any cause
+  evidence : no artifact, test result or observation of this iteration
+  names the removal of any cause
   verdict : OPEN — unchanged
 }
 
@@ -191,7 +195,7 @@ R3 --> R2
 note bottom of R13
   Thirteen risks stand open and one is retired.
   This re-read retires none: no artifact, test result or observation
-  removed the cause of any risk.
+  removed the cause of any open risk.
 end note
 @enduml
 ```
