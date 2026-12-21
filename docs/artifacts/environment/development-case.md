@@ -553,3 +553,70 @@ endlegend
 @enduml
 ```
 
+### Phase process obligations (this phase, not permanent)
+
+**Construction process obligations.**
+
+- **Implementation and Test are Critical here.** A component is delivered with the assertion that decides its verdict, or the boundary is recorded as a gap against the case it belongs to — no coverage claim counts it. A component the Design Model's inventory does not name is a design change raised in the same change, not code added on the way past.
+- **A route, its request parsing and its status translation stay in the component's own area.** One component, one module file under `src/Portal.Web/Composition/`; `Program.cs` adds one call line per module, reads no request, maps no route and imports no other area's namespace. A refusal the architecture defines is answered inline at every entry that can reach it — a page handler's branch and a POST endpoint's branch are one obligation, and an exception left untranslated is a finding on the pull request that adds it.
+- **The head of `main` is the only line a result counts on.** A verdict executed on a branch, a candidate ref or an in-process stand-in is evidence about that ref and nothing else; the criterion that asks for an executed result on the head is met by a run on the head, after the merge. A branch that is not merged delivers nothing the milestone can count.
+- **An unmet criterion is carried with its wording intact.** What the Elaboration milestone left unmet is carried into Construction as written — never reworded to what an iteration achieved, never waived, never converted into a variance note that reads as a pass. Declared scope is never cut or deferred to close a criterion (CON-016), and the remedy for a criterion the phase has not met is another iteration of the phase.
+- **The blocker goes first.** Where one blocker holds the milestone, its correction is the iteration's first work item and the plan names what it gates; an iteration that repeats a blocker without that correction as its first work item is re-planned rather than re-run (R007).
+- **Every requirement the phase's increments carry is traced by element, not by document.** A component, class, interface, table or test case added in this phase carries its trace edge in the row of its own author; a suspect trace is cleared in the iteration it is raised, by the element's author, before the milestone is asked.
+- **A test case whose evidence is a human measurement names the human round.** NFR-001, NFR-002, NFR-007 and AC-001..AC-005 are measured on the corporate network by people; a case claims from CI only what CI executed, and states its evidence source otherwise.
+- **The human validation still owes the phase is not team work to plan.** Validation of the real Keycloak and AD is Infrastructure's with HR (CON-017); it arrives as queue time. A stand-in is never promoted to the real system, and a delay it causes is answered by another iteration.
+
+```plantuml
+@startuml
+title Portal — the order a Construction iteration runs in, and what each step is decided by
+
+start
+
+:Process Engineer — iteration entry checkpoint
+Document Control dated to this phase and iteration;
+classification, six OPTIONAL triggers and version policy re-recorded;
+
+if (a finding, an approved CR or a suspect trace names the Development Case?) then (yes)
+  :Correct the named section — and nothing else;
+else (no)
+  :PRESERVED — Environment is Low in this phase;
+endif
+
+:Requirements — Use-Case Refinement, Requirements Update
+only what the criteria the Elaboration milestone carried need;
+
+:Analysis and Design — Design Model, physical schema,
+boundary classes and navigation map, architecture refinement;
+
+if (is the element in the Design Model inventory and consumed by this increment?) then (yes)
+  :Implementer — component implementation, its module filing
+   its own registrations and its own routes;
+else (no)
+  :Design Model amendment in the same change —
+   a dead element is a review finding;
+endif
+
+:Code Reviewer — a terminal decision on every pull request read;
+:Integrator — merge, then the Iteration Build at the then-head of main;
+
+if (did the executed result run on the head of main?) then (yes)
+  :Tester — execution; Test Analyst — analysis;
+   Test Manager — Test Evaluation Summary, owner-pointer form;
+  :the criterion is met on its own evidence;
+else (no)
+  :the criterion is carried with its wording intact —
+   never reworded to what the branch achieved;
+endif
+
+:Configuration Manager — configuration status; Change Control Manager — CR ledger;
+:IOC milestone review — Reviewer, Management Reviewer, Review Coordinator;
+
+stop
+
+legend right
+  Each step sits inside a stage the Construction sequence already runs.
+  No new role, no new artifact, no intensity deviation.
+endlegend
+@enduml
+```
+
