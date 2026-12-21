@@ -908,10 +908,10 @@ end note
 | 1 | A correction superseding a row of another employee, another date or another kind is stored | a mismatched predecessor | the trigger refuses the insert | TC-063 |
 | 1 | A day corrected twice resolves to the intermediate correction row | two corrections superseding one another | the export and the employee's own history read the effective row | TC-064 |
 | 1 | A clocking correction with an empty free-text reason is stored, leaving an audit row that cannot be explained | `reason = ""`, `reason = "   "`, `reason = NULL` | the service refuses the blank reason; the CHECK refuses the audit insert | TC-065 |
-| 2 | An HR-only read writes a row, or audits every page view | HR renders the clocking overview | **gap row 8** — no TC-NNN |
-| 2 | The HR clocking overview omits an incomplete day | a day with a ClockIn and no ClockOut | **gap row 10** — no TC-NNN |
+| 2 | An HR-only read writes a row, or audits every page view | HR renders the clocking overview three times | TBL-001 and TBL-004 row counts unchanged | TC-075 |
+| 2 | The HR clocking overview omits an incomplete day | a day with a ClockIn and no ClockOut | the incomplete day is listed as incomplete for its own date | TC-076 |
 
-**Boundary values this group owns.** The reason field: empty string, whitespace only, NULL (TC-065). The supersession predecessor: same employee and date and kind, a different employee, a different kind, a row that does not exist, the row itself (TC-060, TC-061, TC-063). The clocking row's origin: an ordinary press with a key and no predecessor, a correction with no key and a predecessor (TC-060). The chain depth: one correction (TC-036) and two (TC-064).
+**Boundary values this group owns.** The reason field: empty string, whitespace only, NULL (TC-065). The supersession predecessor: same employee and date and kind, a different employee, a different kind, a row that does not exist, the row itself (TC-060, TC-061, TC-063). The clocking row's origin: an ordinary press with a key and no predecessor, a correction with no key and a predecessor (TC-060). The chain depth: one correction (TC-036) and two (TC-064). The read that must write nothing: zero rows before and after (TC-075).
 
 ### Test ideas — UI baseline, absent screens and the response-time measure
 
@@ -922,8 +922,9 @@ end note
 | 2 | A label in another language, or an actor addressed by a name other than the two declared | every screen label | English; Employee and HR Administrator only | TC-042 |
 | 2 | A screen that must not exist — archive, delete, audit view, permission screen, category administration, employee edit form, self-service correction | every route and rendered control, both sessions | none exists, none reachable by URL | TC-045 |
 | 2 | A client-side framework or client-side router in a page other than the clocking page's one script | every served page asset | one page-level script, nothing else | TC-046 |
-| 2 | A screen rendered outside the mandatory design reference | the palette, layout and component geometry of the rendered pages | the palette, layout and component geometry match the design reference | **gap row 17** — no TC-NNN |
+| 2 | A screen rendered outside the mandatory design reference | the palette, layout and component geometry of the rendered pages | the palette, layout and component geometry match the design reference | TC-081 |
 | 2 | The directory page load exceeds 3 s | browser request → page usable | under 3 s including the result render | TC-054 |
+| 2 | The news view load exceeds 3 s | browser request → page usable | under 3 s including the rendered list and the banner | TC-094 |
 
 ### Workload basis for the response-time ideas
 
@@ -1148,15 +1149,17 @@ end note
 
 ### Test ideas — the HR clocking oversight surface (UC-010)
 
-UC-010 carries no end-to-end Test Case in this catalog; its ideas stand as gap rows under Coverage Gaps until the iteration that builds the overview takes them. Gap row 8 (the overview writes — a read that inserts a row or audits every page view) is carried in the store-invariants and audit block above and is not restated here.
+UC-010's main flow is TC-091; its two gap-row ideas are converted to TC-075 (the overview is a read and writes nothing) and TC-076 (the incomplete day is surfaced), and the two month-reference ideas already carry TC-056 and TC-057.
 
 | Rank | The idea — the failure it hunts | Boundary value | Expected result | Where it lands |
 |---|---|---|---|---|
-| 1 | The overview omits an incomplete day — a day carrying a ClockIn and no ClockOut does not appear, so HR never sees the incident the overview exists to surface | one employee-day with a ClockIn and no ClockOut (fixture F2) | the incomplete day is shown as incomplete for its date | **gap row 10** — no TC-NNN |
+| 1 | The overview omits an incomplete day — a day carrying a ClockIn and no ClockOut does not appear, so HR never sees the incident the overview exists to surface | one employee-day with a ClockIn and no ClockOut (fixture F2) | the incomplete day is shown as incomplete for its date | TC-076 |
+| 1 | The overview writes — a read that inserts a row, or audits every page view | three consecutive reads of one month | TBL-001 and TBL-004 row counts unchanged | TC-075 |
+| 1 | The overview omits an employee, drops a day, or shows a `Corrected` state that disagrees with the export | a month with a complete day, an incomplete day and a corrected day | one row per employee-day, `Corrected` agreeing with the export | TC-091 |
 | 2 | A month reference that is not a calendar month reaches the month window and an unhandled server error is returned instead of the page's inline refusal | no year, year 0, month 13, month 0 | the page renders its inline refusal and calls neither interface operation | TC-056 |
-| 2 | The report page's default month resolved from the UTC date instead of Europe/Madrid | 00:30 on 1 July Madrid = 22:30Z on 30 June | July 2026 preselected | TC-057 |
+| 2 | A default month resolved from a clock on the report page | no year and no month at 00:30 on 1 July Madrid | the inline refusal, no month preselected, no interface call | TC-057 |
 
-**Boundary values this group owns.** The overview's read set: a day with a complete pair, a day with a clock-in only, a day with no clocking. The month the overview and the report page open on at the Europe/Madrid month boundary — 00:30 on 1 July Madrid is 22:30Z on 30 June (TC-057).
+**Boundary values this group owns.** The overview's read set: a day with a complete pair, a day with a clock-in only, a day with no clocking (TC-091, TC-076). The store writes a read may make: zero (TC-075). The absent month reference at the Europe/Madrid month boundary — 00:30 on 1 July Madrid is 22:30Z on 30 June (TC-057).
 
 ### TC-056 to TC-057 — UC-009 A8 and UC-010 A6: the HR report page month reference
 
