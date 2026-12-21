@@ -909,6 +909,28 @@ endlegend
 
 **Next-pass work of this lens, in order:** (1) re-read PR #39's diff after the dead-path copy is deleted — if the remediation executed, the terminal disposition may become APPROVED on the re-gate; (2) at the next reconcile pass, keep the ledger consistent: both of this lens's records closed, nothing re-opened by new code on the integration line; (3) review any further ready-for-review branches the Implementer hands off in the cycle, with terminal dispositions in the same turn the diffs are read. No scope cut, no added role, no token cap (CON-016).
 
+#### PR approval loop (Construction iteration 2, pass 2) — resolutions, actions and next-pass work
+
+**Resolutions this pass (correct per-artifact indices, applied in state):**
+
+| Finding | Index | Level · criterion | Evidence the closure cites | Status |
+|---|---|---|---|---|
+| The clocking POST answers 5xx on the SS-01 refusal | Implementation Model#F10 (occ 2) | Minor · contained-defect | `AnswerAsync` catching `UnauthenticatedCallerException` → 401 with the session-ended notice at sha f9509e4c, and `MapClockingEndpoints` delegating to `AnswerAsync` at sha bbf7d0fb on `iteration/C1`; CI green (run 50843845889) | **Resolved** (applied: "Resolution applied.") |
+| The "SS-01: " prefix in the employee notice | Implementation Model#F11 | Info · observation | `SessionEndedMessage` at sha f9509e4c carries no prefix; the white-box assertion asserts `DoesNotContain("SS-01")` | **Resolved** (applied) |
+
+Ledger-consistency note (next-pass work order item (2) discharged): the pass-1 resolve calls had fired as idempotent no-ops on already-closed indices — markdown claimed Resolved while the two per-artifact entries still carried `resolution: null`. This pass's calls at indices 9 and 10 landed; state and record now agree, nothing re-recorded as new, no duplicate row.
+
+**Open surface after this pass:** 0 records of this lens open on the Implementation Model. The one blocking defect on the queue's PR is **Implementation Model#F1** (Reviewer lens, Major — the dead-path pipeline copy, now an emptied-but-present file), restated by this lens in the PR #39 verdict re-emitted this pass.
+
+**Owners and the closer for each open item:**
+
+| Finding | Owner | What closes it |
+|---|---|---|
+| Implementation Model#F1 (the dead-path pipeline copy) — the one blocker on PR #39 | Implementer + Integrator | Delete `github/workflows/ci.yml` (and the `github/` directory) from `iteration/C1` — a true file deletion, not an emptying; the Software Architect's Iteration Baseline Review re-verdicts PR #39 on build structure; the Integrator merges when APPROVED, tags the C-1 baseline and runs the declared build at the then-head (R015's avoid stage) |
+| Implementation Model#F2 (the six stale vehicles) | The six branch owners | Close PRs #1, #2, #3, #10, #12, #13 without merging; Issues #5, #6, #7 unblock and the open-PR surface reads the truth |
+
+**Next-pass work of this lens, in order:** (1) re-read PR #39 after the true deletion — if the dead-path file is gone from the tree, this lens's disposition can become APPROVED on the re-gate; (2) review any further ready-for-review branches the Implementer hands off, one terminal verdict per diff in the same turn it is read; (3) keep the ledger consistent: 0 records of this lens open. No scope cut, no added role, no token cap (CON-016).
+
 ## Disposition
 ### Reviewer lens
 <!-- review: Construction I1 -->
