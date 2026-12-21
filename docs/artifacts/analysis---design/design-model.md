@@ -3455,13 +3455,14 @@ The one HTTP endpoint the portal takes a browser write on: the clocking press of
 | 200 | `{ recordedAtUtc, calendarDate, wasDuplicate }` — the recorded time in UTC, the Madrid calendar date it belongs to, and whether this answer is a duplicate |
 | 400 | `{ error }` — the body is malformed: an unknown kind, an unparseable instant, a missing or empty key, invalid JSON. Terminal: the script clears the pending press and retries nothing |
 | 409 | `{ error }` — the day rule of CON-001 refuses the press: a second effective Clock In on that date, or a Clock Out with no effective Clock In. Terminal: the script clears the pending press and retries nothing |
-| 401 / 403 | the session is not authenticated, or expired inside the 5-minute hold — the press is refused and no row is written |
-| 5xx, or the network is unavailable | the answer class the script retries for up to five minutes with the same `pressedAtUtc` and the same `idempotencyKey` (AC-005, SS-12) |
+| 401 | `{ error }` — the session carries no AD account claim, or it expired inside the 5-minute hold: INT-007 `ResolveCallerAsync` raises `UnauthenticatedCallerException` and `ClockingPressHandler.AnswerAsync` translates it into this answer with the session-ended reason. No row is written. Terminal: the script clears the pending press, stops every timer and shows the session-ended notice once |
+| 403 | `{ error }` — HR-only control reached without the HR level. Terminal, as 401 |
+| 5xx, or the network is unavailable | the answer class the script retries for up to five minutes with the same `pressedAtUtc` and the same `idempotencyKey` (AC-005, SS-12). A 401 is never one of them |
 | authentication | the session established against the existing Keycloak (NFR-004); the caller is resolved by INT-007 `ResolveCallerAsync`, and the account written is that caller's sAMAccountName |
 | audit | no audit row is written on this path (SS-03) — the stored row carries who and when |
 | latency | under 1 second: one key lookup and one insert, no external call (NFR-001) |
 
-`ClockingPressHandler.TryParseRequest` validates the body before any application call, so a malformed request never reaches INT-001; `ClockingPressHandler.HandleAsync` resolves the caller through INT-007 and calls INT-001 `RecordPressAsync`. `ClockingRuleViolationException` from INT-001 is the 409 above.
+`ClockingPressHandler.TryParseRequest` validates the body before any application call, so a malformed request never reaches INT-001. `ClockingPressHandler.HandleAsync` resolves the caller through INT-007 and calls INT-001 `RecordPressAsync`. The three refusals are translated in the handler's own `AnswerAsync`, each to the answer above: `ClockingRuleViolationException` from INT-001 → 409, `UnauthenticatedCallerException` from INT-007 → 401, `HrAuthorisationException` from INT-007 → 403. An untranslated refusal that reaches the transport as 5xx is a defect on the path that added it — the script reads 5xx as transient and would retry it for five minutes.
 
 ### Refusal contract — the typed refusals each operation raises and the inline state that answers them
 
@@ -3634,6 +3635,49 @@ note bottom of REC
 end note
 @enduml
 ```
+
+### API-001 answer handling — the pending press of CLS-011 ClockingPressScript
+
+CLS-011 keeps exactly one pending press in `localStorage` and classifies every answer into one of two classes: terminal (clear the press, retry nothing) or transient (retry the same `pressedAtUtc` and the same `idempotencyKey`, up to 300 s).
+
+```plantuml
+@startuml
+title API-001 — the clocking press script's answer handling: one pending press, one terminal answer (CLS-011, AC-005, SS-01, SS-12)
+
+state "No pending press" as Idle
+state "Pending press — held in localStorage\n(pressedAtUtc, idempotencyKey)" as Pending
+state "Awaiting the API-001 answer" as Awaiting
+state "Confirmed — recorded time shown in Europe/Madrid" as Confirmed
+state "Refused — terminal" as Refused
+state "Abandoned at 300 s" as Abandoned
+
+[*] --> Idle
+Idle --> Pending : press the button — pressedAtUtc = now(), idempotencyKey = uuid()
+Pending --> Awaiting : POST /api/clocking/press { kind, pressedAtUtc, idempotencyKey }
+Awaiting --> Confirmed : 200 — recordedAtUtc shown as Europe/Madrid time, clearPending()\n(wasDuplicate = true answers from the row the first press produced)
+Awaiting --> Refused : 400 malformed · 409 CON-001 day rule · 401 SS-01 session ended · 403\n— clearPending(), retry nothing
+Awaiting --> Awaiting : 5xx or the network unavailable — retry with the same\npressedAtUtc and the same idempotencyKey, up to 300 s
+Awaiting --> Abandoned : 300 s elapsed — clearPending(),\nthe notice to report the clocking to HR
+Confirmed --> Idle
+Refused --> Idle : the session-ended notice — sign in again,\nthe clocking was not recorded
+Abandoned --> Idle
+
+note right of Refused
+  Every 4xx answer is terminal: one message per answer, the pending press
+  cleared, no timer left running. 401 is raised by INT-007 ResolveCallerAsync
+  and translated at ClockingPressHandler.AnswerAsync (SS-01); a 5xx is never
+  the answer to an unauthenticated session — that was the defect the
+  translation removes.
+end note
+note bottom of Abandoned
+  AC-005: the retry window is five minutes from the press. Beyond it the
+  browser stops retrying and the employee reports the clocking to HR (SS-12).
+  No audit row is written on this path (SS-03).
+end note
+@enduml
+```
+
+A held press belongs to the session that made it: the pending press is keyed by the employee account, and a different account signing in on the same browser inside the window neither sends it nor inherits it (TC-067). A client timestamp away from the server's clock is sent as stamped: the row's `pressed_at_utc` equals the sent instant and `calendar_date` is its Europe/Madrid date (TC-068, SS-04).
 
 ## Boundary Classes and Navigation Map
 Eleven boundary classes CLS-001..CLS-011, one per screen or client-side control, all inside COMP-001 Portal Pages. The section carries five blocks: the boundary classes per screen with the interfaces each one may call; the navigation map — boundary classes as states, the interface operation on each transition, the guard that admits it; the state-to-boundary-class verification, with the sidebar entry-to-state resolution and the transitions the Elaboration E-2 design-level realizations fix; the reachability and guard rules the map depends on; and the UI Patterns every screen follows. The screen-level topology and the Salt wireframes are the Interaction storyboards block of the Use-Case Model's Use-Case Specifications section; the navigation map here binds every state of that topology to its boundary class and every transition to the operation behind it. The UI Designer opened the Design Class numbering with CLS-001..CLS-011; the Designer continues from CLS-012.
