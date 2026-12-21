@@ -1384,40 +1384,39 @@ end note
 
 ### Verdicts — the catalog distribution
 
-**What is carried into Construction iteration 1.** The Elaboration iteration 4 execution read at CI run 50773104620 on `iteration/E3` at a67c82ca covered TC-001..TC-068: twenty-four Pass, one Fail (TC-057), seventeen Partial, twenty-three Blocked, three Not run. Each per-case verdict, the assertion that decides it and the change request behind every Partial and Blocked case stand in **Architecture Test Execution Findings** above; that table is unchanged.
-
-**What Construction iteration 1 changes in the distribution.** TC-057's Fail is withdrawn with the restatement on Issue #34: the case's designed expectation presumed a default month UC-009 A8 forbids, and the page correctly refuses an absent month inline. TC-057 is now **Designed, not executed**. TC-069..TC-094 are **Designed, not executed** — twenty-six new cases; the Tester executes them against the Construction build of `iteration/C1`, and their verdicts are recorded in this artifact at that stage.
+**The distribution at Construction iteration 1 test execution.** Read at CI run 50816295162 on `iteration/C1` at e546217c: twenty-five Pass, none Fail, nineteen Partial, twenty-three Blocked, three Not run, and twenty-four designed for the use cases Construction C-2 and C-3 build. The per-case verdict, the assertion that decides it, the ref it was read at and the change request behind every Partial and Blocked case stand in **Test Execution Findings — Construction iteration 1** above.
 
 ```plantuml
 @startuml
-title Portal — verdict distribution over the catalog at the Construction iteration 1 design: 94 cases
+title Portal — verdict distribution over the catalog at Construction iteration 1 test execution: 94 cases at run 50816295162
 
 skinparam classAttributeIconSize 0
 
-class "Pass — 24" as PASS {
+class "Pass — 25" as PASS {
   cases : TC-001, TC-003, TC-004, TC-005, TC-012, TC-014, TC-015, TC-016,
-  TC-017, TC-018, TC-020, TC-021, TC-022, TC-023, TC-024, TC-025, TC-027,
-  TC-029, TC-030, TC-032, TC-033, TC-048, TC-050, TC-056
-  ref : CI run 50773104620 at iteration/E3 a67c82ca — carried
+  TC-017, TC-018, TC-020 to TC-025, TC-027, TC-029, TC-030, TC-032, TC-033,
+  TC-048, TC-050, TC-056, TC-057
+  ref : iteration/C1 at e546217c — CI run 50816295162
 }
 
 class "Fail — 0" as FAIL {
-  case : TC-057
-  state : withdrawn with the restatement on Issue 34 —
-  Designed, not executed
+  cases : none
+  note : TC-057's superseded expectation withdrew with the restatement
+  on Issue 34 — the absent month is refused inline
 }
 
-class "Partial — 17" as PART {
+class "Partial — 19" as PART {
   cases : TC-002, TC-006, TC-007, TC-008, TC-009, TC-010, TC-013, TC-019,
-  TC-026, TC-028, TC-037, TC-038, TC-046, TC-047, TC-051, TC-052, TC-055
-  why : a sub-assertion executed and passed; the remainder is blocked or
-  was never asserted — a Partial never counts as a Pass
+  TC-026, TC-028, TC-037, TC-038, TC-046, TC-047, TC-051, TC-052, TC-055,
+  TC-069, TC-070
+  why : a sub-assertion executed and passed at the ref; the remainder is
+  blocked or was never asserted
 }
 
 class "Blocked — 23" as BLOCK {
   cases : TC-011, TC-031, TC-034, TC-035, TC-036, TC-039, TC-040, TC-041,
   TC-042, TC-045, TC-049, TC-053, TC-058 to TC-065, TC-066, TC-067, TC-068
-  cause 1 — no correction service or audit writer on the ref : Issue 15
+  cause 1 — no correction service, audit writer or overview on the ref : Issue 15
   cause 2 — constraint present, never fired : Issues 17, 19
   cause 3 — designed boundary with no assertion at all : Issue 28
   cause 4 — AC-005 client boundaries the harness does not drive : Issue 35
@@ -1428,24 +1427,25 @@ class "Not run — 3" as NRUN {
   source : human measurement on the corporate network — Risk List R010
 }
 
-class "Designed, not executed — 27" as DESIGNED {
-  cases : TC-057 restated, TC-069 to TC-094
-  lands : TC-069 and TC-070 with Construction C-1;
-  TC-071 to TC-089 with C-2; TC-090 to TC-093 with C-3;
-  TC-081 at the rendered UI; TC-094 in the human round
-  owner : Tester — executes against the Construction build
-  of iteration/C1 and records the verdict
+class "Designed, not executed — 24" as DESIGNED {
+  cases : TC-071 to TC-081, TC-082 to TC-093, TC-094
+  lands : the eight use cases Construction C-2 and C-3 build;
+  TC-094 in the human round
+  owner : Tester — executes in the iteration that lands the screen
 }
 
-PASS --> DESIGNED : re-run as C-1 regression
-PART --> DESIGNED : re-run as C-1 regression
-BLOCK --> DESIGNED : re-run as C-1 regression
+PASS --> DESIGNED : re-run as the C-1 regression set
 FAIL --> DESIGNED
+PART --> DESIGNED : TC-069 and TC-070 close in C-1 (Issues 41, 40)
+BLOCK --> DESIGNED : re-run as regression where the cause clears
 
+note bottom of PART
+  No case reached Fail at this execution; two new defects were raised —
+  Issue 40, TC-070's Madrid month-boundary assertion is not driven;
+  Issue 41, the 401 answer has no script-harness scenario.
+end note
 note bottom of DESIGNED
-  24 + 0 + 17 + 23 + 3 + 27 = 94 of the 94 registered cases.
-  Every carried verdict names the run and the ref it was read at;
-  every Designed case names the assertion that decides it.
+  25 + 0 + 19 + 23 + 3 + 24 = 94 of the 94 registered cases.
 end note
 @enduml
 ```
