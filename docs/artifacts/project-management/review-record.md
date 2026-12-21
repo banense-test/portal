@@ -220,13 +220,17 @@ stop
 ### Reviewer lens
 <!-- review: Construction I1 -->
 
+<!-- review: Construction I1 — concern round of the moderation -->
+
 #### Design Model
 
-IARI-TRACE Major trace-gap — finding **Design Model#F7**, criterion `trace-gap`, recorded this milestone (S2).
+IARI-TRACE Major trace-gap — finding **Design Model#F7**, criterion `trace-gap`, recorded this milestone (S2); **concern round, upheld**: the Review Coordinator's concern 1 of this round questions exactly this point, and it is answered upheld with this finding's key.
 
-The edge `TC-057 → CLS-007` stands SUSPECT in the S1 trace tree read this milestone, and the CLS-007 end changed this cycle: the Construction design amendment added to CLS-007 ClockingReportPage the HR export control and its two inline refusals (UC-009 A7 and A8, UC-010 A6), confirmed by the Design Overview supporting-classes paragraph, the navigation map's Report entry and the SEQ-003 amendment block. The restated edge's steward review at the changed class end is unregistered in the trace repository; this milestone's Work Order facts carry `TC-057 → CLS-007` as awaiting Designer review. The catalog's 94 other Tests rows and every Realizes/Derives/Specifies row of this artifact hang clean.
+The edge `TC-057 → CLS-007` stands SUSPECT in the milestone trace tree, and the CLS-007 end changed this cycle: the Construction design amendment added to CLS-007 ClockingReportPage the HR export control and its two inline refusals (UC-009 A7 and A8, UC-010 A6), confirmed by the Design Overview supporting-classes paragraph, the navigation map's Report entry and the SEQ-003 amendment block. The restated edge's steward review at the changed class end is unregistered in the trace repository; this milestone's Work Order facts carry `TC-057 → CLS-007` as awaiting Designer review. The catalog's other Tests rows and every Realizes/Derives/Specifies row of this artifact hang clean.
 
-Remediation: the Designer performs the Formal Trace Registration of its review of the changed CLS-007 against TC-057's restated Tests edge at its next turn, registering the SEQ-001 amendment's UC-001 end together with the System Analyst's act; the tree re-read carries the edge unmarked. Until then the artifact stands: 23 Pass verdicts, one Fail.
+The initial inspection's IARI-TRACE verdict ("no SUSPECT and no NO TRACE marker across the 1094-node tree") contradicted this lens's own open finding and is withdrawn: the inspection was re-recorded this round with the point Failed on this finding. The artifact stands on **17 Pass, 2 NotApplicable** (the two capsule points — the Development Case records `real-time-system = false`), **1 Fail** (IARI-TRACE on DM#F7).
+
+Remediation: the Designer performs the Formal Trace Registration of its review of the changed CLS-007 against TC-057's restated Tests edge at its next turn, registering the SEQ-001 amendment's UC-001 end together with the System Analyst's act; the tree re-read carries the edge unmarked.
 
 #### Use-Case Model
 
@@ -267,7 +271,15 @@ Two Major findings, criterion `exit-criterion-unmet`, recorded this milestone (S
 - **Implementation Model#F1** — the iteration is NOT delivered: the iteration-close pull request PR #39 (`iteration/C1` → `main`) is open with review state CHANGES_REQUESTED. The requested change, word for word: remove `github/workflows/ci.yml` (no leading dot) and the `github/` directory — a second copy of the declared pipeline at a path GitHub Actions does not read, already diverged (cancel-in-progress false against true). Every other check of the PR's review conforms (boundaries, mechanics, composition root, productive code integrated). The C-1 exit criterion "merged, baseline tagged, green run at the then-head" fails while #39 is open. Remediation: the Implementer deletes the duplicate, the Integrator re-runs the baseline review on PR #39, merges APPROVED and tags the C-1 baseline; EC-30 and EC-63 close on that run.
 - **Implementation Model#F2** — six stale Elaboration vehicle PRs still open although their content is on the mainline via the E3/E-2 merges: #1, #2, #3 (→ iteration/E1), #10, #12, #13 (→ iteration/E2). The open-PR list is the surface the open-PR gate and the closure guard read; CCM guards hold Issues #5, #6, #7 open on exactly these stale PRs ("closed when every linked pull request is closed"), so three approved CRs cannot close until they do. Remediation: the branch owners close the six stale PRs without merging; the open-PR list then reads the truth (only #39 open) and the CCM closes #5, #6, #7 on their satisfied evidence clauses.
 
-`Design Model#F7`, `Use-Case Model#F7`, `Software Architecture Document#F7`, `Test Case#F3`, `Test Evaluation Summary#F10`, `Implementation Model#F1`, `Implementation Model#F2`.
+#### Risk List
+
+IARI-COPY — the concern-round record, Reviewer lens: finding **Risk List#F5**, criterion `contained-defect` (Minor), recorded this round, **convergent** with the Management Reviewer lens's open Risk List#F5 — one logical defect, two lens records, one owner correction (the same two-lens pattern Risk List#F4's class carried at the prior close).
+
+The Risk Mitigation and Contingency lead paragraph names R001 and R003 stage-avoided — "R015, R016, R001 and R003 are avoided by a stage …" — while the register's own strategy column and the mitigation table's Status column carry both as **accept — pre-granted** (R001 on the declared constraints CON-006 and CON-017; R003 on the mechanism outside the team's control, STK-003 and STK-001), and the paragraph's next sentence lists R001 and R003 again among the accepted. No stage the team runs removes either mechanism — the empty AD attributes are Infrastructure's data and the real Keycloak/AD validation is Infrastructure's with HR per CON-017 — so acceptance with its mitigation and contingency is the correct strategy and the avoided framing is also substantively wrong. The same paragraph's trace-graph block states "one suspect pair" over the three TC-057 links, while this milestone's trace facts carry **seven** links awaiting steward review (SEQ-001 → UC-001; R014 → COMP-001, UC-001, UC-007; TC-057 → CLS-007, UC-009, UC-010) — and a three-link set is not a pair. The artifact's other nine points re-verified Pass on this round's re-read (scale, scoring, strategy table, owners, pre-grant citations, retirement records, actor rule, Document Control, trace rows).
+
+Remediation: the Project Manager's one register re-read pass — the same act the Management Reviewer lens's Risk List#F5 already orders — restates the avoided set to R015 and R016 only and the trace-graph paragraph to the seven awaiting links, each with its steward. No magnitude, no acceptance posture, no trace row and no exit criterion moves; the disposition stands.
+
+`Design Model#F7`, `Use-Case Model#F7`, `Software Architecture Document#F7`, `Test Case#F3`, `Test Evaluation Summary#F10`, `Implementation Model#F1`, `Implementation Model#F2`, `Risk List#F5` (concern round, convergent record).
 
 ### Management Reviewer lens
 <!-- review: Construction I1 -->
