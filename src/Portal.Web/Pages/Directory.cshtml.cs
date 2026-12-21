@@ -30,7 +30,8 @@ public sealed record DirectoryRow(
 /// <summary>
 /// CLS-004 DirectoryView — the directory screen. Searches through INT-005 only; an absent
 /// attribute renders empty, and a failed directory read shows the no-connection message
-/// with nothing cached (R001, AC-005, CON-006).
+/// with nothing cached (R001, AC-005, CON-006). The session-expired refusal (SS-01) is an
+/// inline state of this view: nothing is read and nothing is rendered (refusal contract).
 /// </summary>
 public class DirectoryModel : PageModel
 {
@@ -52,6 +53,9 @@ public class DirectoryModel : PageModel
 
     public bool NoConnection { get; private set; }
 
+    /// <summary>SS-01: the session carries no authenticated AD account — re-authenticate, nothing read.</summary>
+    public bool SessionExpired { get; private set; }
+
     [BindProperty(SupportsGet = true)] public string? Name { get; set; }
 
     [BindProperty(SupportsGet = true)] public string? Department { get; set; }
@@ -64,7 +68,16 @@ public class DirectoryModel : PageModel
 
     public async Task LoadAsync(ClaimsPrincipal principal, CancellationToken cancellationToken = default)
     {
-        Caller = await _authorisation.ResolveCallerAsync(principal, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            Caller = await _authorisation.ResolveCallerAsync(principal, cancellationToken).ConfigureAwait(false);
+        }
+        catch (UnauthenticatedCallerException)
+        {
+            // SS-01: the refusal contract's session-expired state — nothing is read, nothing is cached.
+            SessionExpired = true;
+            return;
+        }
 
         WorkerCategory? categoryFilter = null;
         if (!string.IsNullOrWhiteSpace(Category) && WorkerCategoryList.TryParse(Category, out var parsed))
