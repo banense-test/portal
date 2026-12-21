@@ -9,6 +9,7 @@ namespace Portal.Infrastructure.AdDirectory;
 /// The only code in the portal that speaks to Active Directory: read only, never writes
 /// (CON-006), criteria pushed into the LDAP filter (SS-09), settings from configuration
 /// placeholders (CON-017). An absent attribute maps to null, never to a default (R001).
+/// One operation only — ReadEmployeesAsync; group membership is not read here (NFR-005).
 /// </summary>
 public sealed class LdapDirectoryGateway : IADDirectoryRead
 {
@@ -19,7 +20,6 @@ public sealed class LdapDirectoryGateway : IADDirectoryRead
     internal const string AttrOffice = "physicalDeliveryOfficeName";
     internal const string AttrEmail = "mail";
     internal const string AttrExtension = "telephoneNumber";
-    internal const string AttrMemberOf = "memberOf";
 
     private static readonly string[] EmployeeAttributes =
     {
@@ -38,16 +38,6 @@ public sealed class LdapDirectoryGateway : IADDirectoryRead
     {
         ArgumentNullException.ThrowIfNull(query);
         return Task.Run<IReadOnlyList<AdUserRecord>>(() => ReadEmployees(query), cancellationToken);
-    }
-
-    public Task<IReadOnlySet<string>> ReadGroupMembershipAsync(string account, CancellationToken cancellationToken = default)
-    {
-        if (string.IsNullOrWhiteSpace(account))
-        {
-            throw new ArgumentException("An account is required.", nameof(account));
-        }
-
-        return Task.Run<IReadOnlySet<string>>(() => ReadGroups(account), cancellationToken);
     }
 
     /// <summary>
@@ -171,32 +161,6 @@ public sealed class LdapDirectoryGateway : IADDirectoryRead
         catch (DirectoryException exception)
         {
             throw new DirectoryReadUnavailableException("The Active Directory read failed.", exception);
-        }
-    }
-
-    private IReadOnlySet<string> ReadGroups(string account)
-    {
-        try
-        {
-            using var connection = OpenConnection();
-            var filter = $"(&(objectCategory=person)(objectClass=user)({AttrAccount}={EscapeAssertionValue(account)}))";
-            var request = new SearchRequest(_options.BaseDn, filter, SearchScope.Subtree, AttrMemberOf);
-            var response = (SearchResponse)connection.SendRequest(request);
-
-            var groups = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (SearchResultEntry entry in response.Entries)
-            {
-                foreach (var value in ReadAttributes(entry, AttrMemberOf))
-                {
-                    groups.Add(value);
-                }
-            }
-
-            return groups;
-        }
-        catch (DirectoryException exception)
-        {
-            throw new DirectoryReadUnavailableException("The Active Directory group read failed.", exception);
         }
     }
 

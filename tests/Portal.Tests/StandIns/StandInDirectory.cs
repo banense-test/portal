@@ -4,7 +4,8 @@ namespace Portal.Tests.StandIns;
 
 /// <summary>
 /// CON-017 stand-in directory: the team controls it and it carries the declared attributes,
-/// including entries whose job title or extension is empty (R001).
+/// including entries whose job title or extension is empty (R001). One operation only —
+/// INT-009 ReadEmployeesAsync; no group-membership read exists (NFR-005).
 /// </summary>
 public sealed class StandInDirectory : IADDirectoryRead
 {
@@ -31,16 +32,6 @@ public sealed class StandInDirectory : IADDirectoryRead
         }
 
         return Task.FromResult(_records);
-    }
-
-    public Task<IReadOnlySet<string>> ReadGroupMembershipAsync(string account, CancellationToken cancellationToken = default)
-    {
-        if (Failure is not null)
-        {
-            throw Failure;
-        }
-
-        return Task.FromResult<IReadOnlySet<string>>(new HashSet<string>(StringComparer.Ordinal));
     }
 
     public static StandInDirectory WithDeclaredFixture()

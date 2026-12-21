@@ -24,8 +24,7 @@ public class LdapDirectoryGatewayWireTests
         StandInLdapEntry.User("lgomez",
             ("sAMAccountName", "lgomez"), ("displayName", "Laura Gomez"), ("title", "HR Director"),
             ("department", "Human Resources"), ("physicalDeliveryOfficeName", "Madrid"),
-            ("mail", "laura.gomez@cubacorp.example"), ("telephoneNumber", "4101"),
-            ("memberOf", "CN=Portal-HR,OU=Groups,DC=cubacorp,DC=example")),
+            ("mail", "laura.gomez@cubacorp.example"), ("telephoneNumber", "4101")),
         StandInLdapEntry.User("mtorres",
             ("sAMAccountName", "mtorres"), ("displayName", "Miguel Torres"), ("title", null),
             ("department", "IT"), ("physicalDeliveryOfficeName", "Madrid"),
@@ -74,6 +73,18 @@ public class LdapDirectoryGatewayWireTests
     }
 
     [Fact]
+    public async Task ReadEmployeesAsync_reads_only_the_six_AD_owned_fields_and_never_a_group_attribute()
+    {
+        using var server = StartDirectory();
+        var gateway = Gateway(server);
+
+        await gateway.ReadEmployeesAsync(new AdSearchQuery());
+
+        Assert.DoesNotContain("memberOf", server.LastAttributes, StringComparer.OrdinalIgnoreCase);
+        Assert.Equal(7, server.LastAttributes.Count);
+    }
+
+    [Fact]
     public async Task ReadEmployeesAsync_sends_the_name_criterion_in_the_LDAP_filter_over_the_wire()
     {
         using var server = StartDirectory();
@@ -97,19 +108,6 @@ public class LdapDirectoryGatewayWireTests
         Assert.Equal(
             "(&(objectCategory=person)(objectClass=user)(department=IT)(physicalDeliveryOfficeName=Madrid))",
             server.LastFilter);
-    }
-
-    [Fact]
-    public async Task ReadGroupMembershipAsync_reads_memberOf_over_the_wire()
-    {
-        using var server = StartDirectory();
-        var gateway = Gateway(server);
-
-        var groups = await gateway.ReadGroupMembershipAsync("lgomez");
-
-        Assert.Contains("CN=Portal-HR,OU=Groups,DC=cubacorp,DC=example", groups);
-        Assert.Equal("(&(objectCategory=person)(objectClass=user)(sAMAccountName=lgomez))", server.LastFilter);
-        Assert.Contains("memberOf", server.LastAttributes);
     }
 
     [Fact]

@@ -6,6 +6,11 @@
  * the press in localStorage and retries the POST for up to 5 minutes with the same timestamp
  * and the same key. The server accepts the client timestamp and rejects a duplicate by key,
  * so a retry never records a second clocking (AC-005, CON-001, R008).
+ *
+ * The answer is branched by its class (Implementation Model#F8): a 4xx answer is the server's
+ * decision on this press and is permanent — the pending press is cleared, the server message
+ * is shown once and nothing is retried; only a network failure or a 5xx answer enters the
+ * five-minute retry window that ends with the notice to report the clocking to HR.
  */
 (function () {
     'use strict';
@@ -74,6 +79,18 @@
         });
     }
 
+    function readServerMessage(response) {
+        try {
+            return response.json().then(function (body) {
+                return body && typeof body.error === 'string' && body.error ? body.error : null;
+            }, function () {
+                return null;
+            });
+        } catch (error) {
+            return Promise.resolve(null);
+        }
+    }
+
     function postPress(press) {
         return window.fetch(press.endpoint, {
             method: 'POST',
@@ -84,19 +101,43 @@
                 idempotencyKey: press.idempotencyKey
             })
         }).then(function (response) {
-            if (!response.ok) {
-                throw new Error('clocking POST answered ' + response.status);
+            if (response.ok) {
+                return response.json().then(function (recorded) {
+                    return { outcome: 'recorded', recorded: recorded };
+                });
             }
-            return response.json();
+
+            /** 4xx: the server refused this press (400 malformed, 403, 409 CON-001) — permanent. */
+            if (response.status >= 400 && response.status < 500) {
+                return readServerMessage(response).then(function (message) {
+                    return { outcome: 'refused', status: response.status, message: message };
+                });
+            }
+
+            /** 5xx: the server could not answer — the retry window applies. */
+            return { outcome: 'transient', status: response.status };
+        }, function () {
+            /** the corporate network is down — the retry window applies (AC-005). */
+            return { outcome: 'transient', offline: true };
         });
     }
 
     function deliver(press, onDone) {
-        postPress(press).then(function (recorded) {
-            clearPending();
-            showMessage('Recorded at ' + formatMadrid(recorded.recordedAtUtc) + ' (Europe/Madrid)');
-            onDone();
-        }).catch(function () {
+        postPress(press).then(function (answer) {
+            if (answer.outcome === 'recorded') {
+                clearPending();
+                showMessage('Recorded at ' + formatMadrid(answer.recorded.recordedAtUtc) + ' (Europe/Madrid)');
+                onDone();
+                return;
+            }
+
+            if (answer.outcome === 'refused') {
+                clearPending();
+                showMessage(answer.message || 'The clocking was refused by the server.');
+                onDone();
+                return;
+            }
+
             if (Date.now() - press.firstAttemptUtc >= RETRY_WINDOW_MS) {
                 clearPending();
                 showMessage('The clocking could not be sent within 5 minutes. Report it to HR.');
