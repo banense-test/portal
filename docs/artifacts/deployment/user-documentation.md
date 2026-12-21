@@ -748,3 +748,59 @@ stop
 
 **Where the audit trail is.** `TBL-004 audit_record` holds one row per audited event — a news item published, edited or unpublished, a worker category changed, a clocking corrected or inserted. Every row carries who and when; the clocking correction additionally carries the previous value and the reason. Row-level evidence of the audit is read with ordinary SQL; no report, view or screen is provided for it.
 
+## FAQ and Support
+### Frequently asked questions
+
+**"The portal does not open at all."** You are on a machine outside the corporate network, or your browser is not Chrome or Edge. The portal is reachable only from the internal network (NFR-007) and supports current Chrome and Edge (NFR-006).
+
+**"I sign in with my corporate password and it is refused."** The portal keeps no password of its own: sign-in is your Active Directory account through the corporate sign-in page. Check the password with your normal corporate sign-in; if it works there and not here, contact Infrastructure.
+
+**"I cannot see the Clocking report or the Publish news entries."** Your account is not in the HR AD group. Access is defined by AD group membership alone (NFR-005); ask Infrastructure and HR about the group, not about a portal permission.
+
+**"The clocking card has no button today."** Today's clocking is already complete — a clock-in and a clock-out are both recorded. The portal allows one pair per calendar day (CON-001) and will not offer a second.
+
+**"I pressed the button and the network was down."** The page keeps your press and retries for up to 5 minutes, with the time you pressed rather than the time the retry arrived. If it arrives, the card confirms the time you pressed. If five minutes pass without an answer, the page says to report the clocking to HR.
+
+**"I forgot to clock out yesterday."** Ask HR. Only HR corrects or inserts a clocking; there is no self-service correction screen (CON-002). Do not expect to fix it yourself in the portal.
+
+**"My history shows a time I did not press."** HR corrected that day. A correction is recorded as a new fact — the original is never overwritten or deleted — and the corrected day exports with `Corrected` = `Y`.
+
+**"A colleague's extension is a dash."** Active Directory holds no extension for that colleague. The portal shows an em dash and invents nothing. Change the value in Active Directory (CON-006); the portal is read-only.
+
+**"I want to correct a colleague's job title in the portal."** You cannot. The six directory fields come from Active Directory and are read-only in the portal. Change them in Active Directory and the portal shows the new value the next time you search.
+
+**"I filtered by worker category and a colleague disappeared."** A colleague with no category is not returned when a category filter is applied. Clear the filter to see them. The four categories are fixed — Full-time, Part-time, Contractor, Intern (CON-005).
+
+**"The CSV has an empty ClockOut cell."** No clock-out was recorded for that employee that day. The row is exported on purpose so the incident stays visible; `HoursWorked` is empty too. A zero would assert the employee worked no hours. HR resolves it.
+
+**"A day is missing from the CSV."** The portal records clockings, not absences: a day with no clocking produces no row. Do not read a missing row as an absence.
+
+**"Why is HoursWorked 8.25 rather than 8 hours 15 minutes?"** `HoursWorked` is decimal hours with two decimals, computed from the recorded clocking times — not from the minute-rounded values shown on screen. 8.25 means 8 hours and 15 minutes.
+
+**"Can I export the month again?"** Yes. The export only reads; nothing changes.
+
+**"The export gives me a no-connection message."** Active Directory could not be reached to resolve the employees' names. No partial file is produced. Try again when the network is back.
+
+**"Where is the audit view?"** There is none, and none is built. The audit records are read directly from the database by whoever needs them for compliance (NFR-003).
+
+**"Can a news item be deleted?"** No. Unpublishing hides it and the record stays; deletion would destroy the audit trail (CON-004).
+
+**"Can a worker category be added or renamed?"** No. The four categories are fixed and there is no administration screen (CON-005). A fifth value would need a change request.
+
+**"Is there a mobile app?"** No. The portal is a responsive website, used from the corporate browser (Chrome or Edge). There is no installable app, no service worker and no offline mode beyond the 5-minute clocking retry.
+
+### Support
+
+| You have a question about | Ask | How |
+|---|---|---|
+| your sign-in, the corporate network, or the portal's address | Infrastructure (STK-003) | your internal IT channel |
+| a clocking you missed, or a wrong time in your history | HR | your normal HR contact — only HR corrects or inserts a clocking |
+| the portal's features and priorities | HR (the portal's business owner) | through HR |
+| a suspected defect in the portal | Infrastructure first, then the team | Infrastructure triages and reports |
+
+**What to include in a report.** The screen you were on, the time in Europe/Madrid, exactly what you did, and the message the screen showed. For a clocking problem, include the date and whether the clocking was refused, retried, or reported to HR — the notice tells you which.
+
+### A note for the reviewer of this edition
+
+This edition documents the Construction iteration 1 build — the clocking task with its current-month history, the directory search with the category filter and the HR monthly CSV export (UC-001, UC-007, UC-009). The news screens (UC-002..UC-006) and the HR clocking oversight, correction and category-assignment screens (UC-008, UC-010, UC-011) are documented in the editions that deliver them: the document tracks the iteration release, and an edition never describes behaviour the build does not have.
+
