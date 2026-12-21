@@ -5,7 +5,7 @@
 ## Change Request Log
 The CR registry **is** the SCM issue tracker: one change request is one Issue from `cr:logged` to `cr:complete`. The Issue's labels are its live state; its body carries the submitter's record and every CCB decision appended to it. No second ledger exists.
 
-**Registry as read from the issue tracker, 2026-12-21.**
+**Registry as read from the issue tracker, 2026-12-21.** 28 issues: 13 open change requests, 4 complete, 11 self-audit process-defect records that are not change requests.
 
 | Issue | Title | State label | Severity | Priority | Nature | Impact | Owner role | Raised |
 |---|---|---|---|---|---|---|---|---|
@@ -17,161 +17,19 @@ The CR registry **is** the SCM issue tracker: one change request is one Issue fr
 | #7 | LDAP gateway — the wire read executes; the vehicle PR #12 has not merged | cr:approved | major | high | defect | local | Tester | 2026-12-20 |
 | #17 | three baseline constraints never fire — ux_clocking_supersedes, ux_news_item_featured and ck_audit_subject asserted as SQL text only | cr:approved | major | high | defect | local | Tester | 2026-12-20 |
 | #19 | trg_clocking_record_guard and the remaining baseline constraints never fire — the day rule is proven in C# only, not at the store | cr:approved | major | high | defect | local | Tester | 2026-12-20 |
-| #28 | Twelve designed Test Case boundaries carry no assertion at the composed candidate ref | cr:approved | major | high | defect | local | Tester | 2026-12-20 |
+| #28 | Eleven designed Test Case boundaries carry no assertion — TC-011, TC-013, TC-019, TC-041, TC-042, TC-045, TC-046, TC-049, TC-051, TC-052, TC-053 | cr:approved | major | high | defect | local | Tester | 2026-12-20 |
 | #35 | Three AC-005 client boundaries the script harness does not drive — TC-047, TC-067, TC-068 | cr:approved | major | high | defect | local | Tester | 2026-12-21 |
-| #34 | TC-057's designed expectation is superseded by UC-009 A8 — the HR report page refuses an absent month inline and carries no default month | cr:approved | minor | medium | defect | local | Test Designer | 2026-12-21 |
+| #40 | TC-070's Madrid month-boundary assertion is not driven — the employee's own history month resolves untested | cr:approved | major | high | defect | local | Tester | 2026-12-21 |
+| #41 | The 401 answer on the clocking POST has no script-harness scenario — TC-069's client half unasserted | cr:approved | minor | medium | defect | local | Tester | 2026-12-21 |
 | #20 | Naming violation: branch feature/E2-uc009-clocking-report-export matches no published branch pattern | cr:approved | minor | low | defect | local | Implementer | 2026-12-20 |
 
-**Closed this registry.** Three CRs reached `cr:complete`. Issue #4 (`0001_baseline.sql` aborts on a fresh PostgreSQL 18) closed at the Elaboration E-2 close. Issues #26 and #27 closed this iteration on the verification their own criteria name, read at CI run 50773104620 on the merged iteration branch `iteration/E3` at a67c82ca.
+**Closed this registry.** Four CRs reached `cr:complete`. Issue #4 (`0001_baseline.sql` aborts on a fresh PostgreSQL 18) closed at the Elaboration E-2 close; Issues #26 and #27 at the Elaboration close on the verification their own criteria name, read at CI run 50773104620 on `iteration/E3` at a67c82ca; Issue #34 at this iteration's CCB close — TC-057 restated to the declared UC-009 A8 refusal and reaching Pass at CI run 50816295162 on `iteration/C1` at e546217c.
 
-**Not change requests.** Issues #9, #14, #21, #22, #23, #25, #29, #30, #31 and #32 are self-audit process-defect records; they stay in their own ledger and carry no CR label. No CR was minted from them.
+**Not change requests.** Issues #9, #14, #21, #22, #23, #25, #29, #30, #31, #32 and #38 are self-audit process-defect records; they stay in their own ledger and carry no CR label. No CR was minted from them.
 
 **None carries `needs-architect-review`.** No open CR is `impact:architectural`: each corrects code, test code or a branch name against the design the Software Architecture Document and the Design Model already fix, so no component boundary, interface contract or architectural decision is reopened.
 
-### CR state machine — the label transitions every issue follows
-
-```plantuml
-@startuml
-title Change request lifecycle — the label state machine every CR Issue follows
-
-[*] --> Logged
-
-state "cr:logged" as Logged {
-  Logged : registered once as an SCM Issue
-  Logged : carries change-request, cr:logged, and the
-  Logged : submitter's severity and nature
-}
-state "cr:triaged" as Triaged {
-  Triaged : carries the four axis labels —
-  Triaged : priority, severity, nature, impact
-}
-state "needs-architect-review" as ArchReview
-state "cr:approved" as Approved {
-  Approved : carries assigned:<role-kebab>
-}
-state "cr:deferred-next-iteration" as Deferred
-state "cr:rejected" as Rejected
-state "cr:complete" as Complete
-
-Logged --> Triaged : impact analysis and the four axis labels applied
-Triaged --> ArchReview : impact:architectural and no Architect decision on the Issue
-ArchReview --> Triaged : architect:concurs or architect:rejects recorded
-Triaged --> Approved : CCB approval — executor named first, then cr:approved + assigned:role, minus cr:logged
-Triaged --> Deferred : priority medium or low, or priority high with no capacity this iteration
-Triaged --> Rejected : out of scope, duplicate, invalid, or architect:rejects
-Deferred --> Triaged : re-decided at the next iteration triage
-Approved --> Complete : implementation verified — artifact read corrected, and every linked PR closed and merged
-Rejected --> [*]
-Complete --> [*]
-
-note right of Approved
-  Illegal state: cr:approved without assigned:<role-kebab>.
-  The executor filters by that label, so approved work without
-  it is invisible to the only role that can implement it.
-end note
-note bottom of Complete
-  The Issue is closed with the verification cited in its body.
-  Never closed while a linked pull request is still open.
-end note
-@enduml
-```
-
-### CR data model — one Issue, its mandatory attributes, its labels, its owner
-
-```plantuml
-@startuml
-title Change request — the data model of one CR Issue: mandatory attributes, labels, owner
-
-skinparam classAttributeIconSize 0
-
-class "Change Request — one SCM Issue" as CR {
-  number : int <<the Issue number — the CR identifier>>
-  title : string
-  state : open | closed <<the Issue state>>
-  originator : string <<who raised it>>
-  rootCause : string <<the cause, not the symptom>>
-  affectedArtifacts : string <<artifact and section, or file path>>
-  affectedUseCases : string <<the UC-NNN it touches>>
-  costImpact : string <<tokens and elapsed time; tagged when unmeasured>>
-  scheduleImpact : string <<the iteration the work runs in; no projection>>
-  verification : string <<what the executor produces>>
-}
-
-class "Axis labels" as AXIS {
-  severity : blocker | major | minor | trivial <<submitter declares>>
-  priority : critical | high | medium | low <<CCB alone assigns>>
-  nature : defect | enhancement | new-feature | refactoring
-  impact : architectural | local | cross-cutting
-}
-
-class "State label" as STATE {
-  cr:logged
-  cr:approved
-  cr:deferred-next-iteration
-  cr:rejected
-  cr:complete
-}
-
-class "Assignment label" as ASSIGN {
-  assigned:role-kebab <<the executor — one role>>
-}
-
-class "Architect decision label" as ARCH {
-  needs-architect-review
-  architect:concurs
-  architect:rejects
-}
-
-class "Issue body" as BODY {
-  what the submitter wrote <<never replaced>>
-  CCB decision appendix : who decided, when, rationale, owner role
-  verification appendix : what closed it
-}
-
-CR --> AXIS : carries
-CR --> STATE : carries exactly one
-CR --> ASSIGN : cr:approved carries exactly one
-CR --> ARCH : impact:architectural parks on one
-CR --> BODY : carries
-
-note right of AXIS
-  Severity and priority are two independent axes:
-  severity is the consequence, priority is the urgency.
-  The submitter declares severity; the CCB alone assigns priority.
-end note
-note bottom of ASSIGN
-  cr:approved without assigned:role is an illegal state:
-  the executor filters by that label and the change is
-  invisible to the only role that can implement it.
-end note
-@enduml
-```
-
-### Metrics — computed from the issue registry by label filter
-
-Computed on demand via the issue tracker; no metrics document is kept.
-
-| Measure | Value | Label filter that produces it |
-|---|---|---|
-| Open CRs | 12 | `change-request` + state open |
-| CRs in `cr:logged` | 0 | every open CR carries a disposition |
-| CRs in `cr:approved` | 12 | `cr:approved` |
-| CRs `cr:deferred-next-iteration` | 0 | none deferred |
-| CRs `cr:rejected` | 0 | none rejected |
-| CRs completed | 3 (#4, #26, #27) | `cr:complete` |
-| Approved without an executor (illegal state) | 0 | `cr:approved` minus `assigned:*` |
-| Parked for the Architect | 0 | `needs-architect-review` |
-| By severity | blocker 1 (#15); major 9 (#5, #6, #7, #8, #17, #18, #19, #28, #35); minor 2 (#20, #34) | `severity:*` |
-| By priority | critical 3 (#8, #15, #18); high 7 (#5, #6, #7, #17, #19, #28, #35); medium 1 (#34); low 1 (#20) | `priority:*` |
-| By nature | defect 12 | `nature:defect` |
-| By impact | local 10 (#6, #7, #15, #17, #18, #19, #20, #28, #34, #35); cross-cutting 2 (#5, #8); architectural 0 | `impact:*` |
-| By owner role | Tester 7 (#5, #7, #17, #18, #19, #28, #35); Implementer 3 (#6, #15, #20); Integrator 1 (#8); Test Designer 1 (#34) | `assigned:*` |
-| Aging | none older than the iteration; every open CR was logged, triaged and dispositioned 2026-12-20 or 2026-12-21 | age of open `cr:approved` issues |
-
-**Trend.** The registry held twelve open CRs and one closed at the Elaboration E-3 close; this iteration adds two (#34 the stale TC-057 expectation, #35 the three AC-005 client boundaries) and closes two (#26 the E3 integration blocker, #27 the report page month guard), leaving twelve open and three complete. Every open CR carries an executor; none waits in `cr:logged` and none is approved without an `assigned:<role-kebab>` label. Blocking relationships among the open CRs: Issue #15 gates #6, #20 and the residual of the mechanisms the merged branch does not carry (the correction service, the audit writer, the HR overview, the category assignment path); Issue #15 also holds the merge of the vehicles that carry #5 and #7, whose evidence clauses are satisfied; Issue #18 is the precondition on the evidence #17 and #19 produce; Issue #28 and Issue #35 are the rework orders for the designed boundaries the E-4 execution could not assert; Issue #34 is a case-design restatement only and holds nothing.
-
-**What moved, and what did not.** The executed evidence for two more CRs now exists at a run — #5's Node harness executing the page script with the client half of AC-005 and #7's gateway bound to a stand-in directory over TCP — but each of those two CRs has an open linked pull request (#13, #12), so both stay open: the verification is recorded on the Issue and the CR is not closed on an open pull request. #26 and #27 closed because their criteria name a merged composition and a passing case, both read at run 50773104620. The remaining twelve wait on work no iteration of this phase has yet produced.
-
+**The two CRs this iteration raised.** Both came out of the Construction C-1 Test Execution read at CI run 50816295162 on `iteration/C1` at e546217c, both from the Tester, both on the UC-001 path. #40 holds the boundary TC-070 names undriven; #41 holds the 401 scenario TC-069 names. Both were triaged and approved in the same turn: severity kept as the submitter declared it, priority the CCB's — high and medium.
 ## Impact Analysis
 Impact of every open CR against the architecture baseline (Software Architecture Document: COMP-001..COMP-012, INT-001..INT-011, ADR-001..ADR-009; Design Model: CLS-012..CLS-027, TBL-001..TBL-004).
 
