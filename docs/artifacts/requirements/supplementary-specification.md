@@ -438,8 +438,8 @@ end note
 ## Interfaces
 | Interface | Direction | Contract |
 |---|---|---|
-| Keycloak — OIDC | Portal → Keycloak (inside the corporate network) | OIDC authorization-code sign-in federating AD; the client is already registered and its credentials are held in configuration (NFR-004, CON-010, CON-014, CON-017). No Keycloak deployment, provisioning or realm design belongs to this project |
-| Active Directory — LDAP | Portal → AD (read only) | Reads the six employee fields (name, job title, department, office, email, extension) and AD group membership for the HR/employee authorization level (CON-006, NFR-005). No write to AD anywhere. Development against a stand-in directory carrying empty job title and extension entries (CON-017, R001) |
+| Keycloak — OIDC | Portal → Keycloak (inside the corporate network) | OIDC authorization-code sign-in federating AD; the client is already registered and its credentials are held in configuration (NFR-004, CON-010, CON-014, CON-017). No Keycloak deployment, provisioning or realm design belongs to this project. The AD group claim carried in the resulting session is the only source of the HR/employee authorization level (NFR-005) |
+| Active Directory — LDAP | Portal → AD (read only) | Reads the six employee fields only: name, job title, department, office, email, extension (CON-006). The portal performs no LDAP group-membership read — the authorization level comes from the session's AD group claim, not from a directory query (NFR-005, NFR-004). No write to AD anywhere. Development against a stand-in directory carrying empty job title and extension entries (CON-017, R001) |
 | CSV export file | Portal → HR (download) | The contract of SS-07: eight columns in the declared order, one calendar month in Europe/Madrid, ISO 8601 date, 24-hour HH:mm without seconds, two-decimal hours, `Corrected` Y/N, one row per employee per day with at least one clocking (FR-009, CON-009) |
 | REST API | Razor Pages client → backend | The portal's own API between its pages and its backend (CON-011); the clocking POST carries the client timestamp and the idempotency key (AC-005, SS-08) |
 | PostgreSQL | Backend → database | The portal's own store: clockings, news items, the worker-category link, audit records (CON-013). Its backup and restore are Infrastructure's existing practice (CON-020) |
@@ -465,6 +465,9 @@ note right of KC
   intra-network call and login needs no internet link.
   Not deployed, provisioned or designed by this project
   (CON-010, CON-014).
+  The AD group claim in this session is the only
+  source of the HR/employee level — the portal
+  performs no LDAP group-membership read.
 end note
 
 UI -> API : request carrying the authenticated session
