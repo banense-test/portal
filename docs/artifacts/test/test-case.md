@@ -1796,6 +1796,26 @@ Three rows the three new cases read. None is seeded into the shared base: each i
 
 **Test data rule these rows depend on.** No skew bound is invented: TC-068 does not require the server to refuse a wrong client clock, because SS-08 states that the server accepts the timestamp the client sends and no constraint bounds it. The case asserts the recorded instant equals the sent instant. A bound would be a `[RECOMMENDATION — requires CR]`, not a fixture value.
 
+### Fixture rows for the Construction iteration 1 Test Cases
+
+The rows TC-069..TC-093 read. None is added to the shared base seed: each is applied by the case that names it, on a date or an item the base seed does not touch, so no earlier case's expectation moves. The news and category rows carry no date the clocking fixture uses.
+
+| Fixture row | What it puts in the store, the directory or the session | Which cases read it |
+|---|---|---|
+| F20 | **not seeded** — applied inside TC-069: an authenticated session carrying no sAMAccountName claim, and a press with key `K1` at 2026-06-22 15:03:05Z | TC-069 |
+| F21 | **not seeded** — applied inside TC-070: an injected clock reading 2026-06-30 22:30:00Z, and one clocking for `a.gomez` at that instant (Madrid 2026-07-01 00:30) | TC-070 |
+| F22 | three published news items dated 2026-06-15 (General), 2026-06-18 (IT), 2026-06-20 (HR, featured), and one unpublished item (General) | TC-071, TC-079, TC-082, TC-083 |
+| F23 | two published items A and B, neither featured | TC-072, TC-073, TC-089 |
+| F24 | one published item P with a `NewsPublished` audit row, and one unpublished item U | TC-077, TC-086, TC-087, TC-088 |
+| F25 | three published items dated 2026-06-01, 06-10 and 06-20, none featured, with an injected clock reading 2026-07-30 | TC-078 |
+| F26 | `a.ramirez` in the stand-in directory with a `Contractor` link row, the directory write counter at 0, and one June clocking for her | TC-074, TC-080, TC-090 |
+| F27 | the base seed F1..F6 plus one corrected day (F7 applied) for the overview | TC-075, TC-076, TC-091 |
+| F28 | a lone ClockIn on 2026-06-22 for `a.gomez` with no clock-out, and a complete pair on 2026-06-26 | TC-092, TC-093 |
+| F29 | a page-script harness scenario answering a 401 to a held press, with the virtual clock at the press instant | TC-069 |
+| F30 | 40 published items in one category, for the news view load measurement | TC-094 |
+
+**Test data rules these rows depend on.** An invented value is never a fixture value: a fifth category, an empty title, a malformed month reference and a refused pair are inputs whose expected outcome is the refusal. The news fixture dates are declared, not derived from a clock — TC-078 injects the clock instead, so a rule of the portal's own cannot be hidden by the test's own date. The directory write counter stands at 0 before TC-080 and TC-090 read it: the assertion is the count, not the absence of a code path.
+
 ## Traceability
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
