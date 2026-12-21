@@ -3681,7 +3681,11 @@ EXP ..> SignIn : re-authenticate (SS-01)
 note right of SCRIPT
   The only client-side state in the portal. It holds a press in
   localStorage and retries for up to 5 minutes, sending the same
-  client timestamp and idempotency key (AC-005, SS-08).
+  client timestamp and idempotency key (AC-005, SS-08). It branches
+  the answer by class: a 4xx answer — a rule refusal or an ended
+  session — is permanent and clears the held press; only a failed
+  fetch and a 5xx answer stay in the retry window. The held press
+  belongs to the session that made it and is discarded at sign-in.
 end note
 note bottom of DIR
   One view for both roles. The category control renders only for
@@ -3716,7 +3720,7 @@ end note
 | CLS-008 CorrectionFormPage | Correction form — HR | UC-011 | INT-002 HRClocking |
 | CLS-009 NoConnectionView | No connection — News and Directory | UC-002 A3, UC-007 A2 | none — nothing is cached (AC-005) |
 | CLS-010 SessionExpiredPage | Session expired | every use case (SS-01) | re-authenticate |
-| CLS-011 ClockingPressScript | the clocking page's page-level script | UC-001 A2, UC-001 A4 | INT-001 Clocking — POST press, client timestamp, idempotency key |
+| CLS-011 ClockingPressScript | the clocking page's page-level script | UC-001 A2, UC-001 A4, UC-001 A5 | INT-001 Clocking — POST press, client timestamp, idempotency key |
 
 Every screen that writes calls a control interface, never the store — `INT-004` for the news writes, `INT-006` for the category write, `INT-002` for the correction and insertion; each of them appends its audit row through `INT-008` in the same transaction (NFR-003). No boundary class reaches COMP-009, COMP-010 or COMP-011 directly.
 
