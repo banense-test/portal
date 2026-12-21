@@ -252,6 +252,126 @@ stop
 - Status: Draft — the Management Reviewer lens records the Construction iteration 2 IOC review; the other lenses' blocks are not this lens's
 - Milestone Target: Initial Operational Capability (IOC) — not achieved
 
+#### Iteration Plan
+
+Reviewed at the Construction iteration 2 IOC milestone; content of record read in the S1 load (Draft, Construction iteration 2 plan of record).
+
+| Inspection point | Verdict | Evidence |
+|---|---|---|
+| IARI-COPY | Pass | Measured base matches the Work Order's Measured Actuals to the digit (Inception 21,539,828 tokens / 1.2 h / 60 min / 20 runs / 10 artifacts; Elaboration 95,516,963 / 3.2 h / 60 min / 34 runs / 13 artifacts); R015 (16, High, avoid), R016 (12, Significant, avoid), R003/R010 (12), R001/R004 (9), R005/R006/R009 (8), R002/R008 (6) match the Risk List's Risk Register; the build observation is cited to the Risk List's R011 row by id. |
+| IARI-DOC | Pass | 'Phase: Construction / Status: Draft — Construction iteration 2 is the current plan / Milestone Target: IOC — not achieved'; the Coarse Roadmap reads 'In progress at C-2'. |
+| ITP-OBJECTIVES | Pass | The four phase objectives and O1..O8, each with the evidence that closes it; the eleven use cases stand as the scope's ceiling. |
+| ITP-ROADMAP | Pass | Coarse Roadmap (LCO/LCA/IOC/PR, four gates) and the current plan's 25 work items, each with owner role and exit condition. |
+| ITP-PROCESS | Pass | Every work item is a stage the IARI DEVELOPMENT PROCESS runs in Construction; Capsule Designer and Business Process Analyst recorded 'not an omission' by their DC triggers; no exit criterion names later-phase work. |
+| ITP-SCOPE | Pass | UC-002..UC-006 the increment, UC-001/UC-007/UC-009 carried to the head through the merge chain, UC-008/UC-010/UC-011 C-3's; eleven stand, none dropped. |
+| ITP-RISKS | Pass | All thirteen open risks named by identifier in band order; R011/R013/R014 retired on their records. |
+| ITP-ACCEPTANCE | Pass | Evaluation Criteria part (a) cites AC-001..AC-005 by identifier, each addressed or deferred to a named iteration. |
+| ITP-EXIT | Pass | Two layers kept apart: (a) the five declared criteria, (b) EC-62..EC-81; none mislabelled. |
+| ITP-SPEND | Pass | Every figure is a closed-phase actual; 'no per-iteration figure is quoted and none derived by arithmetic'; no token cap (CON-016). |
+| ITP-UNITS | Pass | No work item sized in a unit this system does not measure; both gantts 'unanchored, no dates'. |
+| ITP-DIAGRAMS | Pass | The iteration-sequence gantt with Gates A–D and the critical-chain activity diagram, plus a work-item gantt and role-profile diagram. |
+
+**Finding of this review on the Iteration Plan: none.** Its inspection is recorded with every point Pass.
+
+#### Risk List
+
+Reviewed at the Construction iteration 2 IOC milestone; content of record read in the S1 load (Draft, re-read at the Construction iteration 2 close).
+
+| Inspection point | Verdict | Evidence |
+|---|---|---|
+| IARI-COPY | Fail — Risk List#F6 | The ledger-summary sentence names six open Major records (Design Model#F7, Use-Case Model#F7, Software Architecture Document#F7, Test Case#F3, Implementation Model#F1, #F2) while the live ledger at this review carries Implementation Model#F3 and #F4 open and that trace-stewardship class resolved. Same IARI-COPY class this register has five resolved records of. |
+| IARI-DOC | Pass | 'Phase: Construction / Status: Draft — re-read at the Construction iteration 2 close / Milestone Target: IOC — not achieved'. |
+| IARI-TRACE | Pass | R001..R016 hang in the tree; the seven awaiting links read unmarked (the register's own trace paragraph); the Traceability table carries one DependsOn row per risk. |
+| RSK-SCALE | Pass | 'Every risk is scored on the risk-magnitude scale of the IARI baseline — ... This register defines no scale of its own'. |
+| RSK-SCORED | Pass | All sixteen rows carry P, I, exposure and the band of the product (R001 9 Sig, R002 6, R003 12 Sig, R004 9, R005 8, R006 8, R007 16 High, R008 6, R009 8, R010 12 Sig, R011 6 Ret, R012 16 High, R013 3 Ret, R014 8 Ret, R015 16 High, R016 12 Sig). |
+| RSK-STRATEGY | Pass | R015 avoid names the deletion, the merge, the tag, the declared build at the then-head and the re-verdict (Issue #44); R016 avoid names the Tester's assertions and the Test Designer's explicit-failure fix (Issue #18); every accepted risk carries mitigation and contingency. |
+| RSK-OWNER | Pass | Thirteen open rows name their owner in the mitigation table. |
+| RSK-ACCEPTED | Pass | R007 and R012 at High cite the recorded pre-grant of STK-001 with the class each falls in; R001/R003/R004/R010 at Significant likewise. |
+| RSK-RETIRED | Pass | R013 on the Design Model's subject attributes; R011 on run 50854079421 at f119910b (success, the head it reads against); R014 on the SAD's Architecture standing. |
+| RSK-ACTOR | Pass | Every open mechanism names an actor this project has; none needs staffing, skills or morale. |
+
+```plantuml
+@startuml
+title Review Record — Management Reviewer lens: the Risk List's inspection, one Failing point
+
+skinparam classAttributeIconSize 0
+
+class "IARI-COPY" as COPY {
+  verdict : Fail — Risk List#F6
+  defect : the ledger-summary sentence enumerates
+  an open-Major set the live ledger no longer carries
+  the citation form this register has five
+  resolved records converging on it
+  recommendation : one fact, one place —
+  the register states its own claim only and
+  reads the ledger live at every close
+}
+class "The nine passing points" as PASS {
+  IARI-DOC, IARI-TRACE, RSK-SCALE, RSK-SCORED,
+  RSK-STRATEGY, RSK-OWNER, RSK-ACCEPTED,
+  RSK-RETIRED, RSK-ACTOR — all Pass,
+  each with its evidence cited in the inspection record
+}
+COPY --> PASS : the F6 defect changes no verdict of the nine
+
+note bottom of COPY
+  Severity: Minor (contained-defect). The register's risk facts,
+  magnitudes, strategies and acceptance postures are its own
+  and correct; the defect is one sentence carrying enumerated
+  state where the citation form was owed. No magnitude, no
+  acceptance posture and no exit criterion moves.
+end note
+@enduml
+```
+
+#### Iteration Assessment
+
+Reviewed at the Construction iteration 2 IOC milestone; content of record read in the S1 load (Draft, Construction iteration 2 assessed).
+
+| Inspection point | Verdict | Evidence |
+|---|---|---|
+| IARI-COPY | Pass | Per-case verdicts and evidence state handed to their owners by citation ('the Test Case artifact's and the Test Evaluation Summary's record ... restates no verdict of its own'); the mission verdict cited from the TES; the gate-verdict half of EC-36 cites the Software Architecture Document by the E-2 precedent; the spend reconciliation block names which figure set governs. |
+| IARI-DOC | Pass | 'Phase: Construction / Status: Draft — Construction iteration 2 assessed / Milestone Target: IOC — not achieved'. |
+| ITA-OBJECTIVES | Pass | The C-2 block judges each objective Not met or Met with the artifact or observation that decides it; O1, O2, O3, O4, O6 Not met; O5, O7 and the O8 re-read Met. |
+| ITA-CRITERIA | Pass | One row per criterion the C-2 plan carried (EC-62..EC-65, EC-68, EC-73..EC-81), 6 Met, 7 Not met, EC-81 'follows this record'; the exit-criteria class diagram carries the same verdicts. |
+| ITA-VARIANCE | Pass | Variance T carries both halves of its root cause (the file emptied, not deleted; the news family not started) and its adjustment (Issues #44 and #45, priority:critical, the re-verdict/merge/tag/build chain); variance U carries its cause and adjustment. Both record 'no declared scope cut, no agent role added'. |
+| ITA-METRICS | Pass | The measuresalt table opens with 'Metric goal — the decision the measurement enables'; the spend is recorded as a per-iteration observation under the reconciliation rule, quoted nowhere as a forecast base. |
+| ITA-VERDICT | Pass | 'The IOC milestone is not this record's to declare — the milestone review reads this assessment and Gate C is the stakeholder's answer'; no verdict of its own anywhere. |
+
+**Finding of this review on the Iteration Assessment: one — Iteration Assessment#F8 (Minor, contained-defect).** The C-2 close's live-reads are stale against the owner surfaces: (a) the C-2 table's head-of-main read records run 50854079421 at f119910b while the Test Evaluation Summary observed the head at 9dd742cb (run 50782130326) — the two artifacts disagree on the head's identity; (b) the External Changes closure paragraph restates the pull-request states as a carried list while the Change Request ledger's closure section owns that state and this review is resolving records while it runs. Both are citation-form corrections, one reading pass, no owner artifact touched.
+
+```plantuml
+@startuml
+title Review Record — Management Reviewer lens: the Iteration Assessment's inspection and its one finding
+
+skinparam classAttributeIconSize 0
+
+class "The seven passing points" as PASS {
+  IARI-COPY, IARI-DOC, ITA-OBJECTIVES, ITA-CRITERIA,
+  ITA-VARIANCE, ITA-METRICS, ITA-VERDICT — all Pass,
+  each with its evidence cited in the inspection record
+}
+class "IARI-COPY second read" as FIND {
+  verdict : Fail — Iteration Assessment#F8
+  defect (a) : the head-of-main read records run
+  50854079421 at f119910b while the Test
+  Evaluation Summary records run 50782130326
+  at 9dd742cb - the two artifacts disagree on
+  the head's identity
+  defect (b) : the closure paragraph restates
+  the PR states as a carried list its ledger owns
+  recommendation : one fresh live-read pass,
+  both sites taking the citation form
+}
+PASS --> FIND : the F8 defect is the same class
+note bottom of FIND
+  Severity: Minor (contained-defect). No exit criterion of the
+  assessment moves on either stale read; the verdicts EC-62..EC-80
+  rest on the owner surfaces, cited.
+end note
+@enduml
+```
+
 ### Review Coordinator lens
 <!-- review: Construction I1 -->
 
