@@ -2577,7 +2577,6 @@ end note
 ```
 
 ## Traceability
-
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
 | UC-001 | FR-001 | Refines | — |
@@ -2591,3 +2590,55 @@ end note
 | UC-009 | FR-009 | Refines | — |
 | UC-010 | FR-010 | Refines | — |
 | UC-011 | FR-011 | Refines | — |
+
+### Steward review of the use-case ends of traced edges
+
+Formal Trace Registration by the System Analyst — the five edges whose use-case end is declared in this artifact and whose other end changed this cycle. Each changed end was read against the use case it lands on; the use-case specification stands as written.
+
+| Edge | End that changed | What the review reads at the use-case end |
+|---|---|---|
+| SEQ-001 → UC-001 | the realization amended for the API-001 answer table — the 401 refusal at the clocking POST | UC-001 states the refusal of a press by SS-01: the exception path (the press is not stored, the employee is asked to sign in again) and the inline refused-press state of the clocking card carry it, with no retry and no report-to-HR notice |
+| R014 → UC-001 | the retirement the Risk List records | UC-001 A2 and its AC-005 acceptance points hold the press in localStorage and retry it — the use case claims nothing the retirement withdraws |
+| R014 → UC-007 | the retirement the Risk List records | UC-007 reads the six AD fields over LDAP by id (CON-006, CON-007) with A1 for an empty job title or extension (R001) — no local copy is claimed |
+| TC-057 → UC-009 | the Issue #34 restatement the Test Case records | UC-009 A8 and the exception path carry the inline refusal of an absent or non-calendar month: nothing read, no file produced, the page stays rendered |
+| TC-057 → UC-010 | the Issue #34 restatement the Test Case records | UC-010 A6 carries the same inline refusal on the overview screen, matching UC-009 A8 |
+
+This registration covers the use-case ends of these five edges. The opposite ends are registered by the owners of the artifacts that declare them.
+
+```plantuml
+@startuml
+title Portal — Use-Case Model: steward registration of the five changed use-case ends
+
+skinparam classAttributeIconSize 0
+
+package "Source ends changed this cycle" as SRC {
+  class "SEQ-001\n(Design Model)" as SEQ
+  class "R014\n(Risk List)" as R014
+  class "TC-057\n(Test Case)" as TC057
+}
+
+package "Use-case ends — this artifact" as UCE {
+  class "UC-001 Clock In and Clock Out" as UC001
+  class "UC-007 Search Employee Directory" as UC007
+  class "UC-009 Export Monthly Clocking CSV" as UC009
+  class "UC-010 View All Employees' Clockings" as UC010
+}
+
+SEQ --> UC001 : Realizes — reviewed
+R014 --> UC001 : DependsOn — reviewed
+R014 --> UC007 : DependsOn — reviewed
+TC057 --> UC009 : Tests — reviewed
+TC057 --> UC010 : Tests — reviewed
+
+note bottom of UCE
+  Formal Trace Registration, System Analyst.
+  Each changed source end was read against the use case it lands on, and the
+  use-case specification stands as written: UC-001 states the refusal of the
+  press (exception path and A5 — SS-01); UC-009 A8 and UC-010 A6 state the
+  inline month refusal; UC-007 reads the directory under CON-006 and CON-007.
+  This registration covers the use-case ends only; the other ends of these
+  edges are registered by their own stewards.
+end note
+@enduml
+```
+
