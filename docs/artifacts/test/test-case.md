@@ -71,7 +71,7 @@ A case whose outcome needs a build run cites the Risk List's R011 row for the co
 | row 18 — a press held in localStorage on a shared workstation is delivered under the next employee's session | TC-067 | UC-001, FR-001, AC-005, NFR-004, CON-002 |
 | row 19 — the client timestamp the server accepts is taken as sent, so a workstation clock set wrong writes a time or a calendar date the export reports as fact | TC-068 | UC-001, UC-009, FR-009, CON-008, AC-005 |
 
-**The rows still open.** Twelve ideas carry no TC-NNN, numbered by rank; no idea was dropped and every converted row keeps its number. Ten hunt a failure on one of the eight use cases this iteration does not select, or on a declared constraint those use cases carry. Rows 20 and 21 are new this iteration: both hunt the UC-001 path E-4 executes, and neither is hunted by any TC-NNN registered so far.
+**The rows still open.** Thirteen ideas carry no TC-NNN, numbered by rank; no idea was dropped and every converted row keeps its number. Eleven hunt a failure on one of the eight use cases this iteration does not select, or on a declared constraint those use cases carry. Rows 20 and 21 are new this iteration: both hunt the UC-001 path E-4 executes, and neither is hunted by any TC-NNN registered so far.
 
 | Idea | Now covered by | Targets |
 |---|---|---|
@@ -86,16 +86,16 @@ A case whose outcome needs a build run cites the Risk List's R011 row for the co
 | row 15 — the news view shows a cached list while the corporate network is down | open — no TC-NNN | UC-002, AC-005 |
 | row 16 — a category assignment or a clear writes to Active Directory | open — no TC-NNN | UC-008, CON-006, CON-007 |
 | row 17 — a screen is rendered outside the mandatory design reference | open — no TC-NNN | CON-019, NFR-008 |
-| row 20 — an authenticated session carrying no AD account claim presses Clock In, the endpoint answers an unhandled server error, the page script classifies it as transient and retries to the 5-minute window: no clocking is recorded and the employee is told to report to HR | open — no TC-NNN | UC-001, FR-001, NFR-004, NFR-005, AC-005, SS-01 |
+| row 20 — an authenticated session carrying no AD account claim presses Clock In: the endpoint answers an unhandled server error, the page script reads the 5xx as transient and retries to the 300-second window, and the employee is told to report a clocking the product lost | open — no TC-NNN | UC-001, FR-001, NFR-004, NFR-005, AC-005, SS-01 |
 | row 21 — the employee's own current-month history is resolved from the UTC month instead of the Europe/Madrid month, so a clocking made just after midnight on the first of the month is absent from the month the page shows | open — no TC-NNN | UC-001, FR-001, CON-008 |
 
 **Why rows 18 and 19 existed, and what closed them.** AC-005's client mechanism is on the ref and read: the press is held in localStorage with a key the browser mints, and the server accepts the timestamp the client sends. Those two properties are what make the failure reachable — a held press outliving its session's owner, and a client-supplied time no threshold bounds. Both were rank 1: each silently attaches a false fact — an employee's clocking, or a date — to the record the CSV export hands HR as fact. TC-047 and TC-048 hold the session and the reload inside one employee's own hold, TC-001 and TC-002 hold the timestamp's origin and the duplicate key within one press, TC-008 holds the Madrid date of a server-accepted instant, and TC-050 states the refusal branch a held press meets; none of them held the key's owner across sessions (TC-067) nor the accepted client instant against a wrong workstation clock (TC-068). Row 11 closed with TC-066, which reads the export row a corrected inverted pair would produce.
 
 **Why rows 20 and 21 existed, and what closes them.** Both were exposed by the E-4 execution evidence on the two halves of the UC-001 path it proves — the clocking POST endpoint and the employee's own history read — and no earlier idea hunted either.
 
-Row 20 is the second half of SS-01. TC-055 hunts an *unauthenticated* caller on every route; TC-038 and TC-039 hunt an employee session on the HR-only operations. Neither reaches an authenticated session that carries no AD account claim, which is the branch Implementation Model#F10 records on the clocking POST endpoint: the page handlers answer that branch with the inline refusal, the POST entry point does not. The consequence is one step worse than a wrong status code — the page script's response-class branch (TC-050) classifies a 5xx as transient, so the press is retried to the 300-second window and the employee is then told to report the clocking to HR for a loss that was the product's to prevent. Rank 2: the clocking is never stored and the employee acts on a false instruction, visibly. It closes when the Test Designer mints the case — an authenticated principal with no account claim POSTing the clocking endpoint, expected answer the inline SS-01 refusal with no retry and no row written, the same assertion the page handlers carry.
+Row 20 is the second half of SS-01. TC-055 hunts an *unauthenticated* caller on every route; TC-038 and TC-039 hunt an employee session on the HR-only operations. Neither reaches an authenticated session that carries no AD account claim — the branch Implementation Model#F10 records on the clocking POST endpoint, where the page handlers answer with the inline refusal and the POST entry point does not. The consequence is one step worse than a wrong status code: the page script's response-class branch (TC-050) classifies a 5xx as transient, so the press is retried to the 300-second window and the employee is then told to report to HR for a loss the product caused. Rank 2: the clocking is never stored and the employee acts on a false instruction, visibly. It closes when the Test Designer mints the case — an authenticated principal with no account claim POSTing the clocking endpoint, expected answer the inline SS-01 refusal with no retry and no row written, the same assertion the page handlers carry.
 
-Row 21 is CON-008 on the employee's own surface. TC-057 hunts the UTC-derived month on the *HR report page*; TC-008 hunts the UTC-derived `calendar_date` of a stored clocking; TC-028 hunts the Madrid month window of the *export*. The employee's own current-month read — the surface FR-001 grants and TC-009 reads — has no case carrying a clock reference on either side of the Madrid month boundary. A history resolved from the UTC month at 00:30 on 1 July Madrid (22:30Z on 30 June) shows June and hides the clocking just made; the employee reads a true record as empty. Rank 2: a path the employee relies on is refused, visibly, on a boundary the constraint declares. It closes when the Test Designer mints the case — the injected clock at 2026-06-30 22:30:00Z against `CurrentMonthHistoryAsync`, expected month 2026-07 with the 1 July clocking in it.
+Row 21 is CON-008 on the employee's own surface. TC-057 hunts the UTC-derived month on the *HR report page*; TC-008 hunts the UTC-derived `calendar_date` of a stored clocking; TC-028 hunts the Madrid month window of the *export*. The employee's own current-month read — the surface FR-001 grants and TC-009 reads — has no case carrying a clock reference on either side of the Madrid month boundary. A history resolved from the UTC month at 00:30 on 1 July Madrid (22:30Z on 30 June) shows June and hides the clocking just made: the employee reads a true record as empty. Rank 2: a path the employee relies on is refused, visibly, on a boundary the constraint declares. It closes when the Test Designer mints the case — the injected clock at 2026-06-30 22:30:00Z against `CurrentMonthHistoryAsync`, expected month 2026-07 carrying the 1 July clocking.
 
 Both rows are the Test Designer's to convert. Until then they stand as findings: a rank 2 failure no TC-NNN hunts is not a waiver.
 
@@ -183,6 +183,12 @@ class "NFR-004 corporate SSO" as NFR4 {
   gap rows naming this item : 20
 }
 
+class "CON-008 Europe/Madrid clocking timezone" as CON8 {
+  registered : TC-008 the stored calendar date; TC-021 and TC-028 the export; TC-053 the DST day; TC-057 the HR report month
+  verdict : partly covered
+  gap rows naming this item : 21
+}
+
 class "AC-005 clocking held across a network outage" as AC5 {
   registered : TC-001, TC-002, TC-003, TC-047, TC-048, TC-049, TC-050, TC-067, TC-068
   verdict : the server half and the page script execute; TC-047, TC-067 and TC-068
@@ -203,8 +209,8 @@ class "CON-021 news category closed list" as CON21 {
 }
 
 class "Coverage Gaps — the ranked rows" as GAPS {
-  rows still open : 12 — rows 2, 3, 4, 6, 8, 10, 13, 14, 15, 16, 17, 20
-  added by the E-4 execution coverage analysis : row 20
+  rows still open : 13 — rows 2, 3, 4, 6, 8, 10, 13, 14, 15, 16, 17, 20, 21
+  added by the E-4 execution coverage analysis : rows 20 and 21
   converted in Elaboration iteration 4 : 3 gap rows became TC-066 to TC-068
   converted in Elaboration iteration 3 : 7 gap rows plus 3 constraint cases became TC-056 to TC-065
   converted in Elaboration iteration 2 : 9 ideas became TC-047 to TC-055
@@ -221,6 +227,8 @@ class "Mechanism coverage already registered" as MECH {
   anonymous route : TC-055
   report page month reference : TC-056, TC-057
   held press and client timestamp : TC-067, TC-068
+  claim-absent session on the clocking POST : gap row 20 — no TC-NNN
+  Madrid month of the employee's own history : gap row 21 — no TC-NNN
 }
 
 UC1 ..> GAPS
@@ -236,6 +244,7 @@ UC6 ..> GAPS
 UC8 ..> GAPS
 NFR1 ..> GAPS
 NFR4 ..> GAPS
+CON8 ..> GAPS
 AC5 ..> GAPS
 CON19 ..> GAPS
 CON21 ..> GAPS
