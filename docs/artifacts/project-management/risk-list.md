@@ -1,7 +1,8 @@
 ## Document Control
-- Phase: Elaboration
-- Status: Draft — re-read at the Elaboration iteration 4 close
-- Milestone Target: Lifecycle Architecture (LCA)
+- Phase: Construction
+- Status: Draft — re-read at Construction iteration 1 planning
+- Milestone Target: Initial Operational Capability (IOC)
+
 ## Risk Classification
 Every risk is scored on the risk-magnitude scale of the IARI baseline — probability 1–5 and impact 1–5, with the magnitude being the band the exposure (probability × impact) falls in. This register defines no scale of its own; it restates the baseline's scale for readability only. Magnitude is read off the exposure, never chosen.
 
@@ -29,27 +30,33 @@ Every risk is scored on the risk-magnitude scale of the IARI baseline — probab
 | Minor | 3–4 | Project Manager |
 | Low | 1–2 | Project Manager |
 
-**Granting instrument for the accepted risks of this register.** STK-001 pre-grants risk acceptance for R001, R002 and every team-identified risk whose mechanism is set by the declared constraints or lies outside the team's control (Infrastructure, HR, stakeholders) and that cannot be transferred, provided the treatment never cuts or defers declared scope; team-identified risks are adopted as first-class risks in the same numbering series (R003 onwards, in the order raised) so each carries a trace edge into the design. Each risk below states the class it falls in. No risk in this register is accepted on the Project Manager's authority alone; none requires a grant beyond the recorded policy. Two risks stand at High and accepted — R012 and R007, both under the recorded pre-grant — and R014 stands at Moderate, avoided by a stage.
+**Granting instrument for the accepted risks of this register.** STK-001 pre-grants risk acceptance for R001, R002 and every team-identified risk whose mechanism is set by the declared constraints or lies outside the team's control (Infrastructure, HR, stakeholders) and that cannot be transferred, provided the treatment never cuts or defers declared scope; team-identified risks are adopted as first-class risks in the same numbering series (R003 onwards, in the order raised) so each carries a trace edge into the design. Each risk below states the class it falls in. No risk in this register is accepted on the Project Manager's authority alone; none requires a grant beyond the recorded policy. Two risks stand at High and accepted — R012 and R007, both under the recorded pre-grant. R015 is Moderate and avoided by a stage, so no grant is involved.
 
 **Risks needing a development organization.** None. Every mechanism named below has an actor inside this project's declared constraints — the team working against the stand-ins of CON-017, the hosted CI, the human gates, or the declared data quality. No risk was retired as not applicable.
 
-**Risks retired by an artifact, a test result or an observation.** One: **R013**, retired at the Elaboration E-2 close on the Design Model's Design Packages and Classes section — CLS-025 AuditRecord and the AuditEntry command carry `SubjectNewsItemId`, `SubjectAdUserId` and `SubjectCalendarDate`, and INT-008 requires the subject of the event per `ck_audit_subject`. The cause named in the risk — a class and a contract with no subject attribute — is gone from that section, and nothing since restores it. **No risk is retired at this re-read** — no artifact, test result or observation removed the cause of any open risk.
+**Risks retired by an artifact, a test result or an observation.** Three:
 
-**The composition merged onto the iteration branch; the head does not carry it yet.** R014 was re-scored at this close: Issue #26 is closed `cr:complete` and PR #24 is merged into `iteration/E3` with CI run 50773104620 green on the merged branch, so the identity, directory, clocking and export modules are composed over one composition root on the iteration branch; the iteration-close pull request PR #33 (`iteration/E3` → `main`) is open, and PRs #10, #12 and #13 stand open on the superseded `iteration/E2` base. R014 therefore reads P2 × I4 = 8, Moderate, strategy `avoid`, its stage now PR #33 merged and the Integrator's Architecture Build behind it.
+- **R013**, retired at the Elaboration E-2 close on the Design Model's Design Packages and Classes section — CLS-025 AuditRecord and the AuditEntry command carry `SubjectNewsItemId`, `SubjectAdUserId` and `SubjectCalendarDate`, and INT-008 requires the subject of the event per `ck_audit_subject`.
+- **R011**, retired at this re-read on the build observation this row owns: the declared build's latest `main` run is **50782130326 at commit 9dd742cb, success** — a run that describes the then-head — and the Software Architecture Document's Architecture standing section states that the composed architecture is on that head. The cause the risk names — a green state describing an earlier commit than the head — is gone for that head.
+- **R014**, retired at this re-read: the composition over one composition root is on the head of `main` at that same commit — the four composition modules and the composition root, per the Software Architecture Document's Architecture standing section — so the three mechanism branches are one line and no branch holds the composition.
 
-**The three architectural mechanisms are not proven on the head.** The evidence state each carries is the owner register's record, cited and never restated: the **Test Evaluation Summary, Test Summary section** holds the executed evidence state of this mission, and the **Test Case artifact** holds the per-case verdict and the condition that decides it. This register states only its own fact: R001 (the empty AD attribute over the wire), R006 (the page script exercised) and R008 (the duplicate clocking POST rejected in the store) have no executed result behind them on the head of `main`. Issues #5, #6, #7, #17, #19, #28 and #35 stand open. R001, R006 and R008 stay open on that evidence rather than on the assumption.
+No other risk is retired at this re-read: no artifact, test result or observation removed the cause of any other open risk.
 
-**The head of `main` carries no architectural mechanism.** The build observation that decides this is the R011 row's — the latest `main` run at the then-head against the declared build of record. R011's avoid stage — the Integrator's Architecture Build — has not executed, because the composition is not merged onto the head yet.
+**The risk this re-read raises.** **R015** — a second pipeline file sits at a path the SCM provider does not read and has already diverged from the declared build. The Iteration Baseline Review on the iteration-close pull request `PR #39` returned **changes requested on build structure** for it (Software Architecture Document, Architecture Baseline Gate — verdict). It is scored P2 × I3 = 6, Moderate, strategy `avoid`, its avoid stage the Integrator's Iteration Build stage of this phase.
 
-**The findings the ledger carries open on the baseline.** The Reviewer lens's four contained findings — Software Architecture Document#F6, Design Model#F3, Design Model#F4 and Design Model#F5 — and the Test Manager's Test Evaluation Summary#F9 stand open at this re-read; the Code Reviewer's Implementation Model#F10 (Minor — the clocking POST endpoint misses the claim-absent half of SS-01) is the finding that closes with the clocking POST refusal, and it is the Test Designer's gap row 20. None names a scope change and none raises a risk; they are the owners' next-turn corrections.
+**The Construction phase is open, and the phase it follows closed.** Elaboration closed on the stakeholder's sanction at Gate B; its measured actual is recorded in the Iteration Plan's Coarse Roadmap, in both currencies, apart. The IOC milestone is not passed and Gate C lies ahead: R012 stands open at High on the gate that has not been asked, and its mechanism has materialised at every previous gate.
 
-**The audit subject edges are clean in the trace graph.** The fifteen Realizes edges of CLS-025, INT-008 and ACL-014 to UC-003, UC-004, UC-005, UC-008 and UC-011 read in the trace graph with no SUSPECT marker. No SUSPECT trace is open at this re-read.
+**The head of `main` carries the composed architecture.** The build observation that decides this is the R011 row's own, above; the head's architecture content is the Software Architecture Document's record. The C-1 increment is on the iteration branch and not on the head: the iteration-close pull request `PR #39` is open, and its one remediation is outstanding.
 
-**The LCA milestone is not passed.** Gate B was asked once and refused at the E-1 close; the LCA milestone review at the E-2 close returned Not Accepted; the review at the E-3 close returned Not Accepted; the review at this E-4 close has not yet run. R012 stands open, and the remedy the policy names is another iteration of the phase. No re-scoring here retires a risk, cuts declared scope or defers it.
+**The executed evidence state is its owners' record.** The per-case verdicts belong to the **Test Case artifact**; the mission verdict and the executed evidence state belong to the **Test Evaluation Summary's Test Summary section**. This register states only its own fact per risk: whether an artifact, a test result or an observation has removed the cause named. None has, for R001, R006 or R008.
 
-**What the measured actuals say about spend and about the gate.** The system records the measured actual of each phase to date in two currencies, reported apart and never summed: **Inception** — 3 iterations, 21,539,828 tokens of agent work, 1.2 h of agent elapsed time, 60 min of stakeholder queue time; **Elaboration** — 3 iterations, 62,357,309 tokens of agent work, 2.7 h of agent elapsed time, 0 s of stakeholder queue time. No per-iteration figure is recorded and none is quoted. R007 stays High: the phase's three recorded iterations spent roughly three times the whole Inception phase, the phase has run a fourth, and the milestone is still not passed. No token cap exists (CON-016) and none is set.
+**The findings the ledger carries open on the baseline.** The Reviewer lens's three Major trace-gap records name one logical defect — the six directory-area Realizes edges (ACL-016, CLS-026, INT-009 → UC-007, UC-009) stand SUSPECT pending the System Analyst's review: Design Model#F6, Use-Case Model#F6 and Test Case#F2. The remainder are contained Minors: Implementation Model#F10, Implementation Model#F11, Test Evaluation Summary#F10, Vision#F2. None names a scope change and none raises a risk; they are the owners' next-turn corrections.
 
-**Risks raised across the project.** Fourteen: the two declared inputs R001 and R002, and the twelve team-identified risks R003–R014.
+**The audit subject edges are clean in the trace graph** for the fifteen E-3 edges; no SUSPECT trace other than the six named above is open at this re-read.
+
+**What the measured actuals say about spend.** The system records the closed phase in two currencies, reported apart and never summed: **Inception** — 3 iterations, 21,539,828 tokens of agent work, 1.2 h of agent elapsed time, 60 min of stakeholder queue time; **Elaboration** — 4 iterations, 95,516,963 tokens of agent work, 3.2 h of agent elapsed time, 60 min of stakeholder queue time. No per-iteration figure is recorded and none is quoted. R007 stays High: the phase that closed spent more than four times the whole Inception actual and took four iterations, and the milestone it closed on was granted on the stakeholder's sanction rather than passed at the first ask. No token cap exists (CON-016) and none is set.
+
+**Risks raised across the project.** Fifteen: the two declared inputs R001 and R002, and the thirteen team-identified risks R003–R015.
 
 ```plantuml
 @startuml
@@ -107,8 +114,6 @@ note right of RISK
   Scale is the risk-magnitude scale of the IARI baseline
   (probability 1-5 x impact 1-5; magnitude is the band of the product).
   This register defines none of its own.
-  A declared risk with no stated probability or impact
-  is unscored until the Project Manager scores it.
 end note
 note right of M
   accept on High or Significant is the stakeholder's grant.
@@ -121,84 +126,61 @@ end note
 
 ```plantuml
 @startuml
-title Portal — Risk List re-read at the Elaboration E-4 close: what stands against each risk
+title Portal — Risk List re-read at Construction iteration 1 planning: what stands against each risk
 
 skinparam classAttributeIconSize 0
 
-class "R014 — the three branches merge into one line" as R14 {
-  scoring : P2 x I4 = 8, Moderate, avoid — re-scored at this close
-  evidence : PR 24 merged into iteration/E3 over one composition root,
-  Issue 26 closed complete, CI run 50773104620 green on the merged branch;
-  PR 33 (iteration/E3 to main) is open; PRs 10, 12 and 13 stand open on the
-  superseded iteration/E2 base
-  verdict : OPEN — the avoid stage executed on the iteration branch and not on the head
-}
-
-class "R011 — the green state describes an earlier commit" as R11 {
+class "R015 — a second pipeline file at a path the provider does not read" as R15 {
   scoring : P2 x I3 = 6, Moderate, avoid
-  evidence : the latest main run read at this re-read is run 50780729466
-  at commit 005c4a2e, success; the head carries no architectural mechanism,
-  because PR 33 is open
-  verdict : OPEN — the avoid stage has not executed
+  evidence : the Iteration Baseline Review on PR 39 returns
+  changes requested on build structure
+  verdict : OPEN — the avoid stage is the Integrator's Iteration Build
 }
 
-class "R001, R006, R008 — the three mechanisms" as R1 {
-  scoring : Significant and Moderate, accepted
-  evidence : executed verdicts on the merged iteration branch at CI run
-  50773104620 — the per-case verdicts are the Test Case artifact's,
-  the evidence state the Test Evaluation Summary's; Issues 5, 6, 7, 17,
-  19 and 28 stand open
+class "R012, R007 — High, accepted under the pre-grant" as HIGH {
+  R012 : P4 x I4 = 16 — the stakeholder withholds the sanction at a gate
+  R007 : P4 x I4 = 16 — spend rises without the milestone passing
+  verdict : both OPEN — Gate C lies ahead and the phase is open
+}
+
+class "R001, R003, R004, R010 — Significant, accepted" as SIG {
+  R003 : P3 x I4 = 12 — the human validation of the real Keycloak and AD
+  R010 : P3 x I4 = 12 — the acceptance criteria are conditions on people
+  R001 : P3 x I3 = 9 — AD attributes may be empty across the three offices
+  R004 : P3 x I3 = 9 — a milestone confirmation gate is a queue of days
   verdict : OPEN — no cause removed
 }
 
-class "R007 — spend rises without the milestone passing" as R7 {
-  scoring : P4 x I4 = 16, High, accepted under the pre-grant of STK-001
-  evidence : the Elaboration actual the system records for three closed
-  iterations is 62,357,309 tokens and 2.7 h of agent elapsed time;
-  the phase has run a fourth iteration and the milestone is not passed
-  verdict : OPEN — stays High
+class "R002, R005, R006, R008, R009 — Moderate, accepted" as MOD {
+  R005 8 / R006 8 / R009 8 / R002 6 / R008 6
+  verdict : OPEN — no artifact, test result or observation
+  of this re-read names the removal of any cause
 }
 
-class "R012 — the stakeholder withholds the sanction" as R12 {
-  scoring : P4 x I4 = 16, High, accepted under the pre-grant of STK-001
-  evidence : Gate B put once and refused; the LCA review at the E-3 close
-  returned Not Accepted and the gate was not put; it lies ahead again
-  verdict : OPEN
+class "R011 — the green state describes an earlier commit" as R11 {
+  status : RETIRED at this re-read
+  evidence : the declared build's latest main run is 50782130326
+  at commit 9dd742cb, success
 }
 
-class "R003, R004, R010 — the human gates and validations" as R3 {
-  scoring : Significant, accepted under the pre-grant of STK-001
-  evidence : the human validation has not arrived and the gate is ahead;
-  no artifact cites the removal of any cause
-  verdict : OPEN — unchanged
-}
-
-class "R002, R005, R009 — adoption, placeholders, version pin" as R2 {
-  scoring : Moderate, accepted
-  evidence : no artifact, test result or observation of this iteration
-  names the removal of any cause
-  verdict : OPEN — unchanged
+class "R014 — the three branches merge into one line" as R14 {
+  status : RETIRED at this re-read
+  evidence : the composed architecture is on the head at that commit,
+  per the Software Architecture Document
 }
 
 class "R013 — the audit row cannot name its subject" as R13 {
-  scoring : P1 x I3 = 3, Minor — retired at the E-2 close
-  evidence : the Design Model section that removed its cause stands
-  verdict : RETIRED — not re-opened
+  status : RETIRED at the Elaboration E-2 close
 }
 
-R14 --> R11
-R11 --> R1
-R1 --> R7
-R7 --> R12
-R12 --> R3
-R3 --> R2
+R15 --> HIGH
+HIGH --> SIG
+SIG --> MOD
 
 note bottom of R13
-  Thirteen risks stand open and one is retired.
-  This re-read retires none: no artifact, test result or observation
-  removed the cause of any open risk.
-  R014 is the one re-scoring this close: the composition merged onto the
-  iteration branch and the merge to the head is open.
+  Twelve risks stand open and three are retired.
+  R011 and R014 are the two retirements of this re-read; R013 stays retired.
+  No other risk is retired.
 end note
 @enduml
 ```
@@ -254,78 +236,67 @@ stop
 ## Risk Register
 | ID | Risk | P | I | Exposure | Magnitude | Strategy | Traces To |
 |---|---|---|---|---|---|---|---|
-| R001 | Active Directory integration: the LDAP attributes the directory reads (job title, extension) may not be filled consistently across the three offices; if not tested early the directory shows gaps. Re-read at the Elaboration E-4 close: the directory read is composed over the composition root merged into `iteration/E3` and the execution there read CI run 50773104620 — the executed evidence state is the Test Evaluation Summary's Test Summary section and the per-case verdicts the Test Case artifact's. Issue #7 is open and PR #12 stands on the superseded `iteration/E2` base; no result exists on the head of `main` | 3 | 3 | 9 | Significant | accept — pre-granted, mechanism set by declared constraints (CON-006, CON-017) | CON-006, CON-017, FR-007, UC-007 |
+| R001 | Active Directory integration: the LDAP attributes the directory reads (job title, extension) may not be filled consistently across the three offices; if not tested early the directory shows gaps. Re-read at Construction iteration 1 planning: the directory read is on the head of `main` with the composed architecture, and the executed evidence state and the per-case verdicts are the Test Evaluation Summary's and the Test Case artifact's record — no cause is removed by this re-read | 3 | 3 | 9 | Significant | accept — pre-granted, mechanism set by declared constraints (CON-006, CON-017) | CON-006, CON-017, FR-007, UC-007 |
 | R002 | Digital clocking adoption: some employees may keep using Excel out of habit if the change is not communicated well | 3 | 2 | 6 | Moderate | accept | BG-003, AC-004, FR-001, UC-001 |
-| R003 | The human validation of the real Keycloak and Active Directory, which Infrastructure performs with HR and which must reach the team before Elaboration closes (CON-017), arrives late — the stand-in configuration is not confirmed against the real systems and an Elaboration objective cannot close. Re-read at the Elaboration E-4 close: nothing has arrived and the phase enters a further iteration | 3 | 4 | 12 | Significant | accept — pre-granted, mechanism outside the team's control (STK-003, STK-001) and not transferable | CON-017, NFR-004, UC-007 |
-| R004 | A milestone confirmation gate: the stakeholder's answer to the milestone review is a queue of days, not a working stretch, and the phase closes only after it arrives — so launch, and with it the three-month adoption window, moves with the queue. Re-read at the Elaboration E-4 close: Gate B was asked once at the E-1 close and the sanction withheld; the LCA review at the E-2 close and the E-3 close returned Not Accepted and the gate was not put; it lies ahead of this close again | 3 | 3 | 9 | Significant | accept — pre-granted, mechanism outside the team's control (STK-001) | BG-003, AC-004 |
-| R005 | Placeholder configuration (CON-017) is breached: a real OIDC client secret or a real LDAP bind credential reaches the repository or a CI log, which is the boundary CON-015 states CI must never cross. Re-read at the Elaboration E-4 close: no artifact, test result or observation of the iteration names the breach | 2 | 4 | 8 | Moderate | accept | CON-015, CON-017 |
-| R006 | The clocking page's page-level script (AC-005 retry, client timestamp, idempotency key) inside Razor Pages with no SPA (CON-012) cannot hold NFR-001's two thresholds — page under 3 s including that script, clocking operation under 1 s. Re-read at the Elaboration E-4 close: the script is composed over the composition root merged into `iteration/E3` and the execution there read CI run 50773104620 — the executed evidence state is the Test Evaluation Summary's Test Summary section. Issue #5 is open and PR #13 stands on the superseded `iteration/E2` base; neither threshold is measured, and the human-measured cases await the corporate-network round (R010) | 2 | 4 | 8 | Moderate | accept — mechanism set by declared constraints (CON-012, AC-005, NFR-001) | AC-005, NFR-001, CON-012, UC-001 |
-| R007 | Measured spend rises without the milestone passing: the iteration re-reads the accumulated artifact surface and never closes, which is the schedule slip this process has instead of a calendar. Re-read at the Elaboration E-4 close: the measured spend of this iteration is 60,393,045 tokens of agent work and 1:49:27 of agent elapsed time against an Elaboration actual of 62,357,309 tokens and 2.7 h for its three earlier iterations, and the milestone is not passed — the phase has run a fourth iteration | 4 | 4 | 16 | High | accept — pre-granted, mechanism set by declared constraints (CON-016: no token cap, no scope cut) | CON-016 |
-| R008 | A clocking POST retried on the AC-005 path is accepted twice: the idempotency key is not enforced in the store and the day carries a duplicate clocking. Re-read at the Elaboration E-4 close: this risk's own remaining gap is Issue #17 — the assertion that fires `ux_clocking_supersedes` is not written; the per-case verdicts are the Test Case artifact's record and the executed evidence state is the Test Evaluation Summary's Test Summary section | 2 | 3 | 6 | Moderate | accept — mechanism set by a declared constraint (AC-005; CON-001 one pair per day) | AC-005, CON-001, UC-001 |
-| R009 | The recorded version policy (.NET 10, PostgreSQL 18 major pinned, CON-011, CON-013) cannot be honoured by the hosted CI build or the Infrastructure-managed estate, and the pinned major is not available without a deviation. Re-read at the Elaboration E-4 close: the build carries the pinned pair and no artifact names a deviation | 2 | 4 | 8 | Moderate | accept | CON-011, CON-013, NFR-006 |
-| R010 | The acceptance criteria AC-001 to AC-005 are conditions on people using the portal on the corporate network (a real outage, 200 employees, three months of adoption): the phase whose exit criteria name them cannot close on CI evidence alone, and a human validation round adds queue time the plan did not count as working time. Re-read at the Elaboration E-4 close: AC-005's mechanism is executed on the merged iteration branch and its human-measured thresholds are not — the evidence state is the Test Evaluation Summary's Test Summary section and the per-case verdicts are the Test Case artifact's | 3 | 4 | 12 | Significant | accept — pre-granted, mechanism outside the team's control (STK-004, STK-001) | AC-001, AC-002, AC-003, AC-004, AC-005 |
-| R011 | The project build's green state describes an earlier commit than the head of main — a commit lands at the head with no successful run observed there, and an Elaboration build rests on a run state nobody has observed. Re-read at the Elaboration E-4 close: the observation is this row's own — the latest `main` run read at the then-head against the declared build of record; the head carries no architectural mechanism, because PR #33 (`iteration/E3` → `main`) is open and the composition sits on the iteration branch, so the avoid stage has not executed | 2 | 3 | 6 | Moderate | avoid — the Integrator's Architecture Build re-establishes a successful run of the project build at the then-head of main once PR #33 merges, before any component build or test result rests on it (CON-015) | CON-015 |
-| R012 | The stakeholder withholds the sanction at a milestone review: the answer is the stakeholder's alone, and a withheld sanction sends the phase into an iteration the roadmap did not plan. Re-read at the Elaboration E-4 close: MATERIALISED at the E-1 close — the stakeholder confirmed what the LCA milestone reviews and refused to sanction advancing past it; the LCA reviews at the E-2 and E-3 closes returned Not Accepted; the phase took a fourth iteration, and the gate lies ahead of this close | 4 | 4 | 16 | High | accept — pre-granted, mechanism outside the team's control (STK-001) | BG-001, BG-002, BG-003, AC-004 |
-| R013 | The audit record cannot name its subject: CLS-025 AuditRecord and the AuditEntry command carried Event, ActorAccount, OccurredAtUtc, PreviousValue and Reason and no subject, so a row could not tell which news item was published, edited or unpublished, whose worker category changed, or whose day was corrected. **Retired at the Elaboration E-2 close** — the Design Model's Design Packages and Classes section carries `SubjectNewsItemId`, `SubjectAdUserId` and `SubjectCalendarDate` on CLS-025 AuditRecord and on the AuditEntry command, makes INT-008 require the subject of the event per `ck_audit_subject`, and holds the same rule in `AuditTrailWriter.ValidateSubject`; the cause the risk names is gone from that section | 1 | 3 | 3 | Minor | retired — cause removed by the Design Model, Design Packages and Classes section | NFR-003, CON-002, UC-003, UC-008, UC-011 |
-| R014 | The three architectural mechanism branches merge into one line: the branches were built in parallel against the same interfaces and one concrete divergence was already recorded (PR #1's catch block catches a Portal.Api exception token, not the Portal.Domain `DuplicateIdempotencyKeyException` PR #2 throws). **Materialised at the Elaboration E-2 close** as Issue #15 — three branches rewriting `src/Portal.Web/Program.cs`, holding UC-001, UC-007 and UC-009. **The composition merged at the Elaboration E-4 close**: Issue #26 is closed `cr:complete` — the identity, directory, clocking and export modules are composed over one composition root and PR #24 is merged into `iteration/E3`, its CI run green on the merged branch. What remains is the iteration-close pull request PR #33 (`iteration/E3` → `main`), open; PRs #10, #12 and #13 stand open on the superseded `iteration/E2` base | 2 | 4 | 8 | Moderate | avoid — PR #33 merged onto the head of main, then the Integrator's Architecture Build at the then-head; the merge order is the store contract first, then the LDAP read, then the page script | CON-011, CON-015, UC-001, UC-007 |
+| R003 | The human validation of the real Keycloak and Active Directory, which Infrastructure performs with HR (CON-017), arrives late — the stand-in configuration is not confirmed against the real systems. Re-read at Construction iteration 1 planning: Elaboration closed on the stakeholder's sanction at Gate B and no artifact read at this re-read records the validation arriving; the risk stands open and its mechanism now bears on the milestone this phase closes | 3 | 4 | 12 | Significant | accept — pre-granted, mechanism outside the team's control (STK-003, STK-001) and not transferable | CON-017, NFR-004, UC-007 |
+| R004 | A milestone confirmation gate: the stakeholder's answer to the milestone review is a queue of days, not a working stretch, and the phase closes only after it arrives — so launch, and with it the three-month adoption window, moves with the queue. Re-read at Construction iteration 1 planning: Gate B was granted at the Elaboration E-4 close on the stakeholder's sanction; Gate C — the IOC confirmation — lies ahead of this phase | 3 | 3 | 9 | Significant | accept — pre-granted, mechanism outside the team's control (STK-001) | BG-003, AC-004 |
+| R005 | Placeholder configuration (CON-017) is breached: a real OIDC client secret or a real LDAP bind credential reaches the repository or a CI log, which is the boundary CON-015 states CI must never cross. Re-read at Construction iteration 1 planning: no artifact, test result or observation names the breach | 2 | 4 | 8 | Moderate | accept | CON-015, CON-017 |
+| R006 | The clocking page's page-level script (AC-005 retry, client timestamp, idempotency key) inside Razor Pages with no SPA (CON-012) cannot hold NFR-001's two thresholds — page under 3 s including that script, clocking operation under 1 s. Re-read at Construction iteration 1 planning: the script is on the head of `main` with the composed architecture; neither threshold is measured, and the human-measured cases await the corporate-network round (R010) | 2 | 4 | 8 | Moderate | accept — mechanism set by declared constraints (CON-012, AC-005, NFR-001) | AC-005, NFR-001, CON-012, UC-001 |
+| R007 | Measured spend rises without the milestone passing: the iteration re-reads the accumulated artifact surface and never closes, which is the schedule slip this process has instead of a calendar. Re-read at Construction iteration 1 planning: the Elaboration phase closed on its fourth iteration with a recorded actual of 95,516,963 tokens of agent work and 3.2 h of agent elapsed time against a stakeholder queue of 60 min, and the Construction phase opens with its milestone not passed | 4 | 4 | 16 | High | accept — pre-granted, mechanism set by declared constraints (CON-016: no token cap, no scope cut) | CON-016 |
+| R008 | A clocking POST retried on the AC-005 path is accepted twice: the idempotency key is not enforced in the store and the day carries a duplicate clocking. Re-read at Construction iteration 1 planning: the store constraint is on the head with the composed architecture; the per-case verdicts are the Test Case artifact's record and the executed evidence state is the Test Evaluation Summary's — no cause is removed by this re-read | 2 | 3 | 6 | Moderate | accept — mechanism set by a declared constraint (AC-005; CON-001 one pair per day) | AC-005, CON-001, UC-001 |
+| R009 | The recorded version policy (.NET 10, PostgreSQL 18 major pinned, CON-011, CON-013) cannot be honoured by the hosted CI build or the Infrastructure-managed estate, and the pinned major is not available without a deviation. Re-read at Construction iteration 1 planning: the declared build carries the pinned pair and no artifact names a deviation | 2 | 4 | 8 | Moderate | accept | CON-011, CON-013, NFR-006 |
+| R010 | The acceptance criteria AC-001 to AC-005 are conditions on people using the portal on the corporate network (a real outage, 200 employees, three months of adoption): the phase whose exit criteria name them cannot close on CI evidence alone, and a human validation round adds queue time the plan did not count as working time. Re-read at Construction iteration 1 planning: AC-001, AC-003 and AC-005 have their mechanisms on the head of `main` and their human-measured boundaries still outstanding — the evidence state is the Test Evaluation Summary's record and the per-case verdicts are the Test Case artifact's | 3 | 4 | 12 | Significant | accept — pre-granted, mechanism outside the team's control (STK-004, STK-001) | AC-001, AC-002, AC-003, AC-004, AC-005 |
+| R011 | The project build's green state describes an earlier commit than the head of `main` — a commit lands at the head with no successful run observed there, and a build rests on a run state nobody has observed. **Retired at the Construction iteration 1 planning**: the declared build's latest `main` run is 50782130326 at commit 9dd742cb, success — a run that describes the then-head — and the Software Architecture Document's Architecture standing section states that the composed architecture sits on that head. The avoid stage the Elaboration record named — the Integrator's Iteration Build at the then-head — has executed | 2 | 3 | 6 | Moderate | retired — cause removed by the Integrator's Iteration Build at the then-head of `main` | CON-015 |
+| R012 | The stakeholder withholds the sanction at a milestone review: the answer is the stakeholder's alone, and a withheld sanction sends the phase into an iteration the roadmap did not plan. Re-read at Construction iteration 1 planning: it materialised at the E-1 close and the LCA reviews at the E-2 and E-3 closes returned Not Accepted, so Elaboration took a fourth iteration it had not planned; the sanction was granted at the Elaboration E-4 close. Gate C and Gate D lie ahead and the mechanism is unchanged | 4 | 4 | 16 | High | accept — pre-granted, mechanism outside the team's control (STK-001) | BG-001, BG-002, BG-003, AC-004 |
+| R013 | The audit record cannot name its subject: CLS-025 AuditRecord and the AuditEntry command carried Event, ActorAccount, OccurredAtUtc, PreviousValue and Reason and no subject, so a row could not tell which news item was published, edited or unpublished, whose worker category changed, or whose day was corrected. **Retired at the Elaboration E-2 close** — the Design Model's Design Packages and Classes section carries `SubjectNewsItemId`, `SubjectAdUserId` and `SubjectCalendarDate` on CLS-025 AuditRecord and on the AuditEntry command, makes INT-008 require the subject of the event per `ck_audit_subject`, and holds the same rule in `AuditTrailWriter.ValidateSubject` | 1 | 3 | 3 | Minor | retired — cause removed by the Design Model, Design Packages and Classes section | NFR-003, CON-002, UC-003, UC-008, UC-011 |
+| R014 | The three architectural mechanism branches merge into one line: the branches were built in parallel against the same interfaces and one concrete divergence was already recorded. **Materialised at the Elaboration E-2 close** as Issue #15, and held EC-30, EC-31, EC-41 and EC-42 open through two iterations. **Retired at the Construction iteration 1 planning**: the composition over one composition root — the four composition modules and the composition root — is on the head of `main` at commit 9dd742cb, per the Software Architecture Document's Architecture standing section, so the three mechanisms are one line and no branch holds the composition | 2 | 4 | 8 | Moderate | retired — the merge of the composition over one composition root removed the cause | CON-011, CON-015, UC-001, UC-007 |
+| R015 | A second pipeline file sits at a path the SCM provider does not read and has already diverged from the declared build — a green run of the declared build can cease to describe what CI actually executes, and the build state the milestone reads rests on a pipeline nobody runs. Raised at the Construction iteration 1 planning on the Iteration Baseline Review's verdict on the iteration-close pull request `PR #39` — changes requested on build structure | 2 | 3 | 6 | Moderate | avoid — the Integrator's Iteration Build stage of this phase deletes the duplicate workflow and its directory before the iteration-close pull request merges; the declared build is the one pipeline | CON-015 |
 ## Risk Mitigation and Contingency
-Thirteen risks stand open and one is retired. R013's cause is removed by the Design Model's Design Packages and Classes section; every other risk of the register is answered. Two risks are avoided by a stage — R011 by the Integrator's Architecture Build, R014 by the merge of the iteration branch onto the head (PR #33) — and both stages are outstanding at this re-read: the composition is on `iteration/E3` and the iteration-close pull request is open. The remainder are accepted: R001, R003, R004, R007, R010 and R012 under the pre-grant of STK-001 and the class each names — the four Significant acceptances R001, R003, R004 and R010 and the two High acceptances R007 and R012 all fall in the pre-granted class of risks whose mechanism is set by the declared constraints or lies outside the team's control and cannot be transferred — and R002, R005, R006, R008 and R009 on the Project Manager's authority inside Moderate.
+Twelve risks stand open and three are retired. R013's cause was removed at the Elaboration E-2 close; R011's and R014's causes are removed at this re-read, each on the record the row names. R015 is avoided by a stage — the Integrator's Iteration Build — and is the only risk this re-read raises. The remainder are accepted: R001, R003, R004, R007, R010 and R012 under the pre-grant of STK-001 and the class each names — the four Significant acceptances R001, R003, R004 and R010 and the two High acceptances R007 and R012 all fall in the pre-granted class of risks whose mechanism is set by the declared constraints or lies outside the team's control and cannot be transferred — and R002, R005, R006, R008 and R009 on the Project Manager's authority inside Moderate.
 
 The per-case verdicts and the executed evidence state are the **Test Case artifact's** and the **Test Evaluation Summary's Test Summary section's** record; this table cites them and never restates them. What each row states is the risk's own fact: which mechanism is proved, which is not, and which change request holds it.
 
 | ID | Owner | Mitigation action | Contingency if it materialises | Status |
 |---|---|---|---|---|
-| R001 | Software Architect | The stand-in directory of CON-017 carries entries whose job title or extension is empty, so the empty-field path of UC-007 is designed and exercised against the stand-in instead of being discovered against real AD; an empty field renders empty and no default is invented. The Design Model fixes this at CLS-020 and INT-009: an absent attribute is null and is stored nowhere. At the Elaboration E-4 close the directory read is composed over the composition root merged into `iteration/E3` and executed there at CI run 50773104620; Issue #7 is open and PR #12 stands on the superseded `iteration/E2` base, and no result exists on the head of `main` | The affected field renders empty in the directory; a gap in the real data is corrected inside AD by Infrastructure (STK-003), outside the portal and outside this project — no portal-side workaround and no local copy | Open — accepted, pre-granted (STK-001) |
+| R001 | Software Architect | The stand-in directory of CON-017 carries entries whose job title or extension is empty, so the empty-field path of UC-007 is exercised against the stand-in instead of being discovered against real AD; an empty field renders empty and no default is invented. The Design Model fixes this at CLS-020 and INT-009: an absent attribute is null and is stored nowhere. At the Construction iteration 1 planning the directory read is on the head of `main` with the composed architecture; the per-case verdict is the Test Case artifact's record and the evidence state the Test Evaluation Summary's | The affected field renders empty in the directory; a gap in the real data is corrected inside AD by Infrastructure (STK-003), outside the portal and outside this project — no portal-side workaround and no local copy | Open — accepted, pre-granted (STK-001) |
 | R002 | Project Manager | Adoption is measured by the declared goals (BG-003, AC-004); the product surface is fixed to require no training (one press for clocking, NFR-009 English UI, CON-019 authoritative design) | If adoption lags BG-003 after go-live, the response is a stakeholder decision: the portal's declared scope is unchanged and no declared scope is cut to chase adoption | Open — accepted, pre-granted (STK-001) |
-| R003 | Software Architect | Every directory and sign-in path is built and tested against the CON-017 stand-ins with placeholder values held in configuration, so no stage of Elaboration waits for Infrastructure; the human validation is named a risk in the plan rather than scheduled as work. The Design Model states the placeholders on PortalIdentityOptions and LdapDirectoryOptions. At the Elaboration E-4 close the validation has still not arrived | The milestone is not closed before the validation arrives; the remedy the policy names is another iteration, never a scope cut | Open — accepted, pre-granted (STK-001) |
-| R004 | Project Manager | Each gate is asked once, with its question stated in the risk it bounds, so the queue is opened once; the gate is carried in the Iteration Plan as days of queue time and never as a forecast. Gate A was granted at the third ask; Gate B was asked once at the E-1 close and the sanction withheld; the LCA reviews at the E-2 and E-3 closes returned Not Accepted and the gate was not put; it lies ahead of the E-4 close again | Measured queue time is reported apart from agent time; the ceiling is 14 days, after which the process suspends and nothing is auto-filled; remedy is another iteration | Open — accepted, pre-granted (STK-001) |
+| R003 | Software Architect | Every directory and sign-in path is built and tested against the CON-017 stand-ins with placeholder values held in configuration, so no stage waits for Infrastructure; the human validation is named a risk in the plan rather than scheduled as work. The Design Model states the placeholders on PortalIdentityOptions and LdapDirectoryOptions. At the Construction iteration 1 planning no artifact read records the validation arriving, and the plan carries R003 in every place risks are named | The milestone is not closed before the validation arrives; the remedy the policy names is another iteration, never a scope cut | Open — accepted, pre-granted (STK-001); Significant (P3 × I4 = 12) |
+| R004 | Project Manager | Each gate is asked once, with its question stated in the risk it bounds, so the queue is opened once; the gate is carried in the Iteration Plan as days of queue time and never as a forecast. Gate A was granted at the third ask; Gate B was granted at the Elaboration E-4 close; Gate C — the IOC confirmation — lies ahead | Measured queue time is reported apart from agent time; the ceiling is 14 days, after which the process suspends and nothing is auto-filled; remedy is another iteration | Open — accepted, pre-granted (STK-001) |
 | R005 | Integrator | Every OIDC and LDAP setting is a placeholder held in configuration and never in code (CON-017); the CI workflow holds no production data or credentials and never deploys (CON-015); the real values are written by Infrastructure at deployment | A real credential that reaches the repository or a CI log is rotated by its owner — Infrastructure for Keycloak and AD; the configuration is corrected under a Change Request | Open — accepted |
-| R006 | Software Architect | The clocking page script is designed and exercised in Elaboration against the AC-005 path, and NFR-001's two thresholds — full page load including the script, and the clocking operation — are the measurements that decide it. The Design Model fixes the path at INT-001 `RecordPressAsync`: one insert, no audit call, a unique index on the idempotency key; CLS-011 is the one client-side script (CON-012). At the Elaboration E-4 close the script is composed over the merged composition root and its harness executes it at CI run 50773104620; Issue #5 is open and PR #13 stands on the superseded `iteration/E2` base; neither threshold is measured, and the human-measured cases await the corporate-network round (R010) | A deviation from CON-012 or AC-005 is raised as a Change Request for the stakeholder to decide; the team does not self-grant it and declared scope is not cut to fit | Open — accepted |
-| R007 | Project Manager | Spend is measured at the phase close and every later forecast is rebuilt from that measured actual; no token box exists and none is set (CON-016); the plan sizes no work item in a unit this system does not measure. The measured actuals the system records — Inception, 3 iterations, 21,539,828 tokens, 1.2 h agent elapsed time, 60 min queue; Elaboration, 3 iterations, 62,357,309 tokens, 2.7 h agent elapsed time, 0 s queue — are carried in both currencies apart and are the only base the plan quotes | A phase whose spend keeps rising without passing its milestone does not close early: the remedy is another iteration, never cutting or deferring declared scope. What breaks the rise is landing the composed architecture on the head — PR #33 merged, the Architecture Build behind it | Open — High (P4 × I4 = 16), accepted, pre-granted (STK-001) |
-| R008 | Designer | The idempotency key is a unique key on the stored clocking submission and the stored time is the client timestamp; the duplicate path is a test case that verifies UC-001. The Design Model realises this as `ux_clocking_idempotency_key` and INT-001 returning the stored row with `WasDuplicate = true` without writing. At the Elaboration E-4 close the supersession index `ux_clocking_supersedes` still has no assertion that fires it — Issue #17 is open — and the per-case verdict for the duplicate-rejection path is the Test Case artifact's record | A duplicate row on a day is corrected by HR under UC-011 — audited with who, when, previous value and reason; the employee has no self-service path (CON-002) | Open — accepted |
-| R009 | Software Architect | The version policy is recorded and anchored before implementation starts, and the Architecture Baseline stage of Elaboration resolves it against the registry; the build targets the pinned major (CON-011, CON-013). The Design Model fixes the physical schema on PostgreSQL 18 with Npgsql 10.0.0 inside the pin — the resolution the mitigation names; the pin has been exercised in CI on the ephemeral PostgreSQL 18 the build provisions | An unavailable pinned major is a Change Request against the constraint — the team does not float the major; the estate is Infrastructure's and is not re-platformed for this project | Open — accepted |
-| R010 | Test Manager | Each acceptance criterion is bound to the iteration whose exit criteria name it and to the evidence that closes it (Iteration Plan, Evaluation Criteria); the AC-005 outage path is exercised at the 5-minute boundary against the stand-in; human validation is recorded as queue time, not as agent work. At the Elaboration E-4 close AC-005's mechanism is executed on the merged iteration branch and its human-measured thresholds are not — the evidence state is the one the Test Evaluation Summary's Test Summary section records | A human validation round that does not complete inside the phase does not let the phase close early; the remedy is another iteration | Open — accepted, pre-granted (STK-001) |
-| R011 | Integrator | The Integrator re-runs the project build `.github/workflows/ci.yml` at the then-head of `main` as the Architecture Build stage and establishes a successful run there before any component build or architecture build rests on it; the declared build of record is only ever a run whose commit is the head it is read against. The observation is carried by this row and cited, never restated, by the Iteration Plan. At the Elaboration E-4 close the avoid stage has not executed: the head of `main` carries no architectural mechanism, because PR #33 is open | If the run at the head does not go green, the Integrator fixes the build before Architecture Test Execution starts: a red or cancelled run at the head is a defect in the build, not a risk to the architecture, and no Test Case is executed against it | Open — avoid; the avoid stage is the Integrator's Architecture Build, after PR #33 merges; Moderate (P2 × I3 = 6) |
-| R012 | Project Manager | Every finding a withheld sanction turns on is corrected before the milestone review is re-run, so the question is put to a corrected baseline; the declared scope is unchanged by a refusal and no role is added to recover it. The LCO gate was granted at the third ask once the findings were cleared. At the Elaboration E-4 close the mechanism stands open and un-retired: the stakeholder confirmed what the LCA milestone reviews and refused to sanction advancing at the E-1 close; the LCA reviews at the E-2 and E-3 closes returned Not Accepted | Measured queue time is reported apart and never added to agent time; the ceiling is 14 days, after which the process suspends and nothing is auto-filled. A further refusal is answered by another iteration of the phase, never by cutting or deferring declared scope | Open — High (P4 × I4 = 16), accepted, pre-granted (STK-001); materialised at Gate B |
-| R013 | Designer | **Retired at the Elaboration E-2 close.** The Designer's Design Model stage landed the avoid action: `SubjectNewsItemId : long?`, `SubjectAdUserId : string?` and `SubjectCalendarDate : DateOnly?` are on CLS-025 AuditRecord and on the AuditEntry command, INT-008 `AppendAsync` requires the subject of the event per `ck_audit_subject`, and `AuditTrailWriter.ValidateSubject` holds the same rule in code. The cause named in the risk — a class and a contract carrying no subject attribute — is gone from the Design Model's Design Packages and Classes section | Closed with the cause. A failure of TC-040 against the implementation is a defect raised in the SCM issue tracker, not a reopening of this register row | Retired — cause removed by the Design Model, Design Packages and Classes section |
-| R014 | Integrator | The three mechanism branches are composed over one composition root before any build or test result is recorded against the head. At the Elaboration E-4 close the composition has MERGED onto the iteration branch: Issue #26 is closed `cr:complete` — the identity, directory, clocking and export modules composed over one composition root and PR #24 merged into `iteration/E3`, CI run 50773104620 green on the merged branch — and PR #33 (`iteration/E3` → `main`) is open. The avoid stage left is PR #33 merged onto the head, then the Integrator's Architecture Build. The merge order is the store contract first, then the LDAP read, then the page script | A merge conflict or a behavioural divergence between the branches is a defect in the build, fixed before Architecture Test Execution starts; a branch whose contract diverges is reconciled against INT-001..INT-011 in the same rebase and a divergent design is raised as a Change Request | Open — Moderate (P2 × I4 = 8), re-scored at this close; materialised as Issue #15 at the E-2 close, composed on `iteration/E3` at the E-4 close |
+| R006 | Software Architect | The clocking page script is exercised by a harness against the AC-005 path, and NFR-001's two thresholds — full page load including the script, and the clocking operation — are the measurements that decide it. The Design Model fixes the path at INT-001 `RecordPressAsync`: one insert, no audit call, a unique index on the idempotency key; CLS-011 is the one client-side script (CON-012). At the Construction iteration 1 planning the script is on the head of `main`; neither threshold is measured, and the human-measured cases await the corporate-network round (R010) | A deviation from CON-012 or AC-005 is raised as a Change Request for the stakeholder to decide; the team does not self-grant it and declared scope is not cut to fit | Open — accepted |
+| R007 | Project Manager | Spend is measured at the phase close and every later forecast is rebuilt from that measured actual; no token box exists and none is set (CON-016); the plan sizes no work item in a unit this system does not measure. The measured actuals the system records — Inception, 3 iterations, 21,539,828 tokens, 1.2 h agent elapsed time, 60 min queue; Elaboration, 4 iterations, 95,516,963 tokens, 3.2 h agent elapsed time, 60 min queue — are carried in both currencies apart and are the only base the plan quotes | A phase whose spend keeps rising without passing its milestone does not close early: the remedy is another iteration, never cutting or deferring declared scope. What breaks the rise is landing the increment on the head — the iteration-close pull request merged and its baseline tagged — and the iteration scoped to the exit criteria it can actually close | Open — High (P4 × I4 = 16), accepted, pre-granted (STK-001) |
+| R008 | Designer | The idempotency key is a unique key on the stored clocking submission and the stored time is the client timestamp; the duplicate path is a test case that verifies UC-001. The Design Model realises this as `ux_clocking_idempotency_key` and INT-001 returning the stored row with `WasDuplicate = true` without writing. At the Construction iteration 1 planning the store constraint is on the head of `main`; the per-case verdict is the Test Case artifact's record | A duplicate row on a day is corrected by HR under UC-011 — audited with who, when, previous value and reason; the employee has no self-service path (CON-002) | Open — accepted |
+| R009 | Software Architect | The version policy is recorded and anchored before implementation starts; the build targets the pinned major (CON-011, CON-013). The Design Model fixes the physical schema on PostgreSQL 18 with Npgsql 10.0.0 inside the pin; the pin has been exercised in CI on the ephemeral PostgreSQL 18 the build provisions | An unavailable pinned major is a Change Request against the constraint — the team does not float the major; the estate is Infrastructure's and is not re-platformed for this project | Open — accepted |
+| R010 | Test Manager | Each acceptance criterion is bound to the iteration whose exit criteria name it and to the evidence that closes it (Iteration Plan, Evaluation Criteria); the AC-005 outage path is exercised at the 5-minute boundary against the stand-in; human validation is recorded as queue time, not as agent work. At the Construction iteration 1 planning AC-001, AC-003 and AC-005 have their mechanisms on the head and their human-measured boundaries outstanding — the evidence state is the one the Test Evaluation Summary's Test Summary section records | A human validation round that does not complete inside the phase does not let the phase close early; the remedy is another iteration | Open — accepted, pre-granted (STK-001) |
+| R011 | Integrator | **Retired at the Construction iteration 1 planning.** The declared build's latest `main` run is 50782130326 at commit 9dd742cb, success — a run whose commit is the head it is read against — and the Software Architecture Document's Architecture standing section states the composed architecture is on that head. The mechanism returns for any later commit that lands at the head without a successful run observed there: the plan's Iteration Build work item re-runs the declared build at the then-head after the iteration-close pull request merges, before any component build or test result rests on it | If the run at the head does not go green, the Integrator fixes the build before Test Execution starts: a red or cancelled run at the head is a defect in the build, not a risk to the architecture, and no Test Case is executed against it | Retired — cause removed by the Integrator's Iteration Build at the then-head of `main` |
+| R012 | Project Manager | Every finding a withheld sanction turns on is corrected before the milestone review is re-run, so the question is put to a corrected baseline; the declared scope is unchanged by a refusal and no role is added to recover it. The LCO gate was granted at the third ask and the LCA gate at the Elaboration E-4 close, both once the findings were cleared | Measured queue time is reported apart and never added to agent time; the ceiling is 14 days, after which the process suspends and nothing is auto-filled. A further refusal is answered by another iteration of the phase, never by cutting or deferring declared scope | Open — High (P4 × I4 = 16), accepted, pre-granted (STK-001); materialised at every gate so far |
+| R013 | Designer | **Retired at the Elaboration E-2 close.** The Designer's Design Model stage landed the avoid action: `SubjectNewsItemId : long?`, `SubjectAdUserId : string?` and `SubjectCalendarDate : DateOnly?` are on CLS-025 AuditRecord and on the AuditEntry command, INT-008 `AppendAsync` requires the subject of the event per `ck_audit_subject`, and `AuditTrailWriter.ValidateSubject` holds the same rule in code | Closed with the cause. A failure of TC-040 against the implementation is a defect raised in the SCM issue tracker, not a reopening of this register row | Retired — cause removed by the Design Model, Design Packages and Classes section |
+| R014 | Integrator | **Retired at the Construction iteration 1 planning.** The composition over one composition root — the four composition modules and the composition root — is on the head of `main` at commit 9dd742cb, per the Software Architecture Document's Architecture standing section; the three mechanisms are one line and no branch holds the composition. For the component work that follows, the composition-root rule of the Implementation View holds: one module per component, `Program.cs` calling the module extensions and nothing else | A behavioural divergence between the branches is a defect in the build, fixed before Test Execution starts; a branch whose contract diverges is reconciled against INT-001..INT-011 in the same rebase and a divergent design is raised as a Change Request | Retired — the merge of the composition over one composition root removed the cause |
+| R015 | Integrator | The declared build is one pipeline, `.github/workflows/ci.yml`, held by path by the Integrator. The Integrator's Iteration Build stage deletes the duplicate workflow file and its directory before the iteration-close pull request merges, so the run the milestone reads is the run of the one declared build; the Software Architecture Document's Iteration Baseline Review re-verdicts the pull request on that correction | A build state read from a pipeline the provider does not execute is a defect in the build; the Integrator corrects the pipeline before any test result or gate verdict rests on it, and the milestone review is not asked on a run the declared build did not produce | Open — avoid; Moderate (P2 × I3 = 6) |
 
 ```plantuml
 @startuml
-title Portal — where each avoid stage sits at the Elaboration E-4 close
+title Portal — where each avoid stage sits at the Construction iteration 1 planning
 
 start
 
-:Risk of the register — fourteen raised, one retired, thirteen open;
+:Risk of the register — fifteen raised, three retired, twelve open;
 
 if (is the strategy avoid?) then (yes)
   :name the stage whose work removes the cause;
 
-  if (R013 — the audit row cannot name its subject) then (yes)
-    :RETIRED — the Designer's Design Model stage landed it;
+  if (R015 — a second pipeline file) then (yes)
+    :the Integrator's Iteration Build stage of this phase;
     note right
-      CLS-025 AuditRecord and the AuditEntry command carry
-      SubjectNewsItemId, SubjectAdUserId and SubjectCalendarDate;
-      INT-008 requires the subject of the event per ck_audit_subject.
-      Nothing since restores the cause.
+      Deletes the duplicate workflow file and its directory before
+      the iteration-close pull request merges; the declared build is
+      the one pipeline. The gate verdict on PR 39 is changes
+      requested on build structure only.
     end note
-  elseif (R014 — the three branches merge into one line) then (yes)
-    :PR 33 merged onto the head, then the Integrator's Architecture Build;
-    note right
-      The composition MERGED onto iteration/E3 at this close —
-      Issue 26 closed cr:complete, PR 24 merged, CI run 50773104620 green.
-      The iteration-close pull request PR 33 is open, so the head of main
-      still carries no architectural mechanism. Re-scored P2 x I4 = 8,
-      Moderate — the merge onto the head is the stage left.
-    end note
-  elseif (R011 — the green state describes an earlier commit) then (yes)
-    :the Integrator's Architecture Build;
-    note right
-      Not executed — the head of main carries no architectural mechanism,
-      because PR 33 is open.
-    end note
+  else (no other avoid stage stands open)
+    :no other risk of the register is avoided by a stage;
   endif
-else (accept)
+else (accept or retired)
   :mitigation and contingency stated in the table above;
   if (magnitude is High or Significant?) then (yes)
     :the stakeholder's grant is the recorded pre-grant of STK-001,
@@ -335,28 +306,26 @@ else (accept)
   endif
 endif
 
+:Retired on the record that removed the cause;
+note right
+  R013  Elaboration E-2 close — the Design Model section that carries
+        the audit subject attributes
+  R011  this re-read — run 50782130326 at 9dd742cb on main, success
+  R014  this re-read — the composed architecture on the head at that commit
+end note
+
 :Open change requests carrying the execution gap;
 note right
-  Issue 15  Implementer  critical  rebase the three branches over one composition root
-  Issue 35  Tester       high      three AC-005 client boundaries the harness does not drive
-  Issue 28  Tester       high      designed boundaries still without an executed assertion
-  Issue 18  Tester       critical  fail, never return silently, when the store is absent
-  Issue 17  Tester       high      fire ux_clocking_supersedes, ux_news_item_featured, ck_audit_subject
-  Issue 19  Tester       high      fire trg_clocking_record_guard and the CHECKs
-  Issue 34  Test Designer medium   restate TC-057 to the declared UC-009 A8 refusal
-  Issue 20  Implementer  low       reissue the branch under a conforming name
-  Issue 5   Tester       high      clocking-retry.js executed by a harness
-  Issue 6   Implementer  high      COMP-004 CSV export: the store-side month read
-  Issue 7   Tester       high      stand-in directory the gateway binds to over TCP
-  Issue 8   Integrator   high      CI services: the directory half still unmet
+  the Change Request ledger is the authority on the live state of
+  every one of them, and it is read there; this register cites no
+  count of an open issue.
 end note
 
 stop
 
 legend right
   No declared scope is cut or deferred to recover an iteration.
-  R012 stands open — the LCA milestone reviews at the E-2 and E-3 closes
-  returned Not Accepted; the review at this close has not yet run.
+  R012 stands open — the IOC milestone is not passed and Gate C lies ahead.
 endlegend
 @enduml
 ```
@@ -377,3 +346,4 @@ endlegend
 | R012 | — | DependsOn | BG-001, BG-002, BG-003, AC-004 |
 | R013 | — | DependsOn | NFR-003, CON-002, UC-003, UC-008, UC-011 |
 | R014 | — | DependsOn | CON-011, CON-015, UC-001, UC-007 |
+| R015 | — | DependsOn | CON-015 |
