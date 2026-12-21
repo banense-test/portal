@@ -1006,7 +1006,6 @@ stop
 **A later release.** Same path as the first install: hand over is by the team, install is by Infrastructure, the pinned majors (.NET 10, PostgreSQL 18) are checked, any new schema script is applied, the configuration values are re-confirmed, the application is restarted, and the verification table above is run again.
 
 ## FAQ and Support
-
 ### Frequently asked questions
 
 **"The portal does not open at all."** You are on a machine outside the corporate network, or your browser is not Chrome or Edge. The portal is reachable only from the internal network (NFR-007) and supports current Chrome and Edge (NFR-006).
@@ -1022,6 +1021,26 @@ stop
 **"I forgot to clock out yesterday."** Ask HR. Only HR corrects or inserts a clocking; there is no self-service correction screen (CON-002). Do not expect to fix it yourself in the portal.
 
 **"My history shows a time I did not press."** HR corrected that day. A correction is recorded as a new fact — the original is never overwritten or deleted — and the corrected day exports with `Corrected` = `Y`.
+
+**"There is no banner on the news list."** No item is featured. HR sets the featured flag manually when publishing or editing, and may leave none featured (CON-003). Nothing promotes an item by itself — not its date, not how many people read it.
+
+**"Two news items show the banner, or an old one still does."** That should not happen: at most one item is featured at any moment (CON-003). Report it to HR and Infrastructure. Do not clear a flag in the database — an edit made outside the portal bypasses the audit record.
+
+**"I cannot comment on or react to a news item."** Reading the news is one-way. The declared scope has no comments and no reactions, for employees and for HR alike (FR-002).
+
+**"How do I correct a typo in a news item?"** HR opens the published item from the HR news list, fixes it and saves. The item keeps its identity — no republish — and the edit is audited exactly like the publication (FR-004).
+
+**"I unpublished a news item and now cannot find it."** It is hidden from employees, not deleted (CON-004). It stays in the HR news list. There is no archive screen and no way to restore it to employees from the portal: an unpublished item is not republished by an edit.
+
+**"Can I delete a news item permanently?"** No. Deletion would destroy the audit trail; unpublishing hides the record and keeps it (CON-004). The application role holds no DELETE privilege on the news table.
+
+**"Can we add a fifth news category?"** No. The four are fixed — General, HR, IT, Events — and no screen creates or renames one (CON-021). A fifth value needs a change request.
+
+**"Can we set a news item to expire, or to be featured automatically?"** No. Featuring is a manual flag only: no most-recent, no most-read, no expiry rule exists (CON-003). HR flags an item and HR unflags it.
+
+**"I see an unpublished item in the HR news list. Do employees see it?"** No. An unpublished item appears on no employee-facing screen and in no archive (CON-004).
+
+**"Where do the audit records live?"** In the database, in `TBL-004 audit_record`. There is no audit screen in the portal and none is built (NFR-003). Publishing, editing and unpublishing a news item each write one row carrying the actor, the timestamp and the news item as its subject.
 
 **"A colleague's extension is a dash."** Active Directory holds no extension for that colleague. The portal shows an em dash and invents nothing. Change the value in Active Directory (CON-006); the portal is read-only.
 
@@ -1039,12 +1058,6 @@ stop
 
 **"The export gives me a no-connection message."** Active Directory could not be reached to resolve the employees' names. No partial file is produced. Try again when the network is back.
 
-**"Where is the audit view?"** There is none, and none is built. The audit records are read directly from the database by whoever needs them for compliance (NFR-003).
-
-**"Can a news item be deleted?"** No. Unpublishing hides it and the record stays; deletion would destroy the audit trail (CON-004).
-
-**"Can a worker category be added or renamed?"** No. The four categories are fixed and there is no administration screen (CON-005). A fifth value would need a change request.
-
 **"Is there a mobile app?"** No. The portal is a responsive website, used from the corporate browser (Chrome or Edge). There is no installable app, no service worker and no offline mode beyond the 5-minute clocking retry.
 
 ### Support
@@ -1053,7 +1066,9 @@ stop
 |---|---|---|
 | your sign-in, the corporate network, or the portal's address | Infrastructure (STK-003) | your internal IT channel |
 | a clocking you missed, or a wrong time in your history | HR | your normal HR contact — only HR corrects or inserts a clocking |
+| a news item — publishing, editing, unpublishing, featuring | HR (the portal's business owner) | through HR — only the HR AD group publishes |
 | the portal's features and priorities | HR (the portal's business owner) | through HR |
 | a suspected defect in the portal | Infrastructure first, then the team | Infrastructure triages and reports |
 
-**What to include in a report.** The screen you were on, the time in Europe/Madrid, exactly what you did, and the message the screen showed. For a clocking problem, include the date and whether the clocking was refused, retried, or reported to HR — the notice tells you which.
+**What to include in a report.** The screen you were on, the time in Europe/Madrid, exactly what you did, and the message the screen showed. For a clocking problem, include the date and whether the clocking was refused, retried, or reported to HR — the notice tells you which. For a news problem, include the item's title and the action you were taking.
+
