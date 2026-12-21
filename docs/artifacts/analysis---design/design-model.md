@@ -3787,9 +3787,12 @@ The conventions every screen follows. The visual layer is fixed by `docs/inputs/
 | Absence of screens | No archive, no delete, no audit view, no permission screen, no category administration, no employee edit form, no self-service clocking correction. These screens do not exist; none is stubbed | CON-004, CON-005, CON-006, CON-002, NFR-003, CON-021 |
 
 ## Capsules, Protocols and Signals
+
 Not applicable. The Development Case records `real-time-system = false`, so the Capsule Designer takes no turn and no capsule, protocol or signal is designed for the Portal. Nothing in the design is concurrent or time-triggered: the clocking retry of AC-005 lives in the browser (SS-08, CLS-011) and nothing runs on the server between requests (SAD Process View).
 
 The one message boundary that behaves like a protocol is the clocking press of SEQ-001: `POST /api/clocking/press` (API-001) from the page-level script CLS-011, carrying `{ kind, pressedAtUtc, idempotencyKey }` and answered 200 / 400 / 409, which lands on `RecordPressAsync(account : string, kind : ClockingKind, pressedAtUtc : DateTimeOffset, idempotencyKey : Guid)` on INT-001. The client supplies both the event time and the de-duplication key and the server accepts the first key it sees. Both are declared as ordinary synchronous request and operation contracts on a design interface, not as signals.
+
+
 ## Traceability
 
 | Element | Traces From | Link Type | Traces To |
