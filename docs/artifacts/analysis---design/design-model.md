@@ -17,7 +17,7 @@ The design resolves the sixteen analysis classes ACL-001..ACL-016 into sixteen d
 ## Domain Model
 The analysis model resolves the eleven use cases of the Use-Case Model into sixteen analysis classes — boundary participants already realized as CLS-001..CLS-011, nine control classes, six entity classes and one boundary participant on the external-system edge. Every analysis class is carried by a component of the Software Architecture Document; no analysis class sits outside the component baseline. Analysis class ids run ACL-001..ACL-016.
 
-ACL-016 AdDirectoryGateway is a boundary participant on the external-system edge: it is the one analysis class that reaches Active Directory (CON-006), and it is shared by UC-007 and UC-009 — read only, never written.
+ACL-016 AdDirectoryGateway is a boundary participant on the external-system edge: it is the one analysis class that reaches Active Directory (CON-006), and it is shared by UC-007 and UC-009 — read only, never written. It carries one responsibility only, the six AD-owned employee fields; the HR level is resolved from the AD group claim of the authenticated session by ACL-015 SessionAuthorizer (NFR-005, SS-02).
 
 ### Analysis classes per use case
 
@@ -175,7 +175,6 @@ package "COMP-009 Audit Trail" as AUDIT {
 package "COMP-010 AD Directory Gateway" as ADGATE {
   class "ACL-016 AdDirectoryGateway" as ACL016 <<boundary>> {
     readEmployeeFields()
-    readGroupMembership()
   }
 }
 
@@ -218,7 +217,8 @@ note bottom of ACL002
 end note
 note bottom of ACL015
   Every control resolves the caller through ACL-015; drawn only on the
-  controls that read or change state.
+  controls that read or change state. The HR level comes from the AD
+  group claim of the authenticated session (NFR-005, SS-02).
 end note
 note bottom of ACL004
   Read-through: the six AD-owned fields are never stored (CON-006, CON-007).
@@ -226,6 +226,9 @@ end note
 note bottom of ACL016
   The only analysis class that reaches Active Directory; read only,
   placeholders in configuration (CON-006, CON-017).
+  One responsibility only: the six AD-owned employee fields. Group
+  membership is not read here — the HR level is resolved from the AD
+  group claim of the authenticated session by ACL-015 (NFR-005, SS-02).
 end note
 note bottom of ACL014
   NFR-003: the row names its subject. Exactly the subject attributes of
@@ -256,7 +259,7 @@ end note
 | ACL-013 AuditRecorder | control | Append an audit record for the events SS-03 names, in the transaction of the change it records, carrying the subject the event names | `append()`, `appendSubjectOfEvent()` | COMP-009 |
 | ACL-014 AuditRecord | entity | One append-only audit row: the event, who, when, the subject the event happened to, and — for a clocking correction only — the previous value and the reason | `event`, `actor`, `occurredAt`, `previousValue`, `reason`, `subjectNewsItemId`, `subjectAdUserId`, `subjectCalendarDate` | COMP-009 |
 | ACL-015 SessionAuthorizer | control | Resolve the caller's identity and AD-group level from the authenticated session and refuse a non-HR caller on an HR operation | `resolveCaller()`, `isHrAdministrator()`, `requireHr()` | COMP-008 |
-| ACL-016 AdDirectoryGateway | boundary | Read the six AD-owned fields and AD group membership over LDAP; read only; placeholders from configuration | `readEmployeeFields()`, `readGroupMembership()` | COMP-010 |
+| ACL-016 AdDirectoryGateway | boundary | Read the six AD-owned employee fields over LDAP; read only; placeholders from configuration. Group membership is not its responsibility — the HR level comes from the AD group claim of the session (ACL-015) | `readEmployeeFields()` | COMP-010 |
 
 ### Analysis to design: the component that carries each analysis class
 
@@ -348,7 +351,7 @@ end note
 | CON-006, CON-007 — AD is the only home | ACL-004, ACL-005, ACL-016 | ACL-004 is never persisted; ACL-005 has exactly two attributes; ACL-016 never writes |
 | R001 — empty AD attributes | ACL-003, ACL-004, ACL-009 | An absent attribute stays absent — never a zero, never a default |
 | CON-002, NFR-003 — correction, attribution and audit | ACL-008, ACL-013, ACL-014 | The correction is a new row superseding the effective one; the audit row commits in the same transaction and names its subject — the news item for the three news events, the worker for `CategoryChanged`, the worker and the calendar date for `ClockingCorrected`; only the clocking audit carries `previousValue` and `reason` |
-| NFR-005 — two AD-group levels | ACL-015 | Two levels only, resolved from the session; the worker category never participates |
+| NFR-005 — two AD-group levels | ACL-015 | Two levels only, resolved from the session; the worker category never participates; ACL-016 reads no group membership |
 | NFR-002, NFR-007 | ACL-001 … ACL-016 | No scheduler, no background worker, no client cache: every class is request-scoped and serves one request only |
 
 ## Use-Case Realizations
