@@ -1088,9 +1088,9 @@ package "Use cases under test this iteration — High volatility" as UCS {
 }
 
 package "Test Case groups" as TCS {
-  rectangle "TC-001..TC-011, TC-047..TC-050, TC-060\nUC-001 — the press, the idempotency key,\nthe day rule, own history, no audit on the press path,\nthe held press across a session expiry and a reload,\nthe clocking row-shape CHECKs" as G1
+  rectangle "TC-001..TC-011, TC-047..TC-050, TC-060,\nTC-067, TC-068\nUC-001 — the press, the idempotency key,\nthe day rule, own history, no audit on the press path,\nthe held press across a session expiry and a reload,\nthe clocking row-shape CHECKs, the held press under\nanother employee's session, the client timestamp" as G1
   rectangle "TC-012..TC-019, TC-051\nUC-007 — the LDAP read over the wire,\nempty attributes, the category filter, read-only,\nthe filter metacharacter boundary" as G7
-  rectangle "TC-020..TC-032, TC-052, TC-053,\nTC-056, TC-057, TC-064\nUC-009 — the eight-column contract,\nthe Madrid month window, empty rather than zero,\na name carrying a comma, the DST transition day,\nthe report page's month guard and default month,\nthe correction chain two deep" as G9
+  rectangle "TC-020..TC-032, TC-052, TC-053,\nTC-056, TC-057, TC-064, TC-066\nUC-009 — the eight-column contract,\nthe Madrid month window, empty rather than zero,\na name carrying a comma, the DST transition day,\nthe report page's month guard and default month,\nthe correction chain two deep, an inverted corrected pair" as G9
   rectangle "TC-033..TC-040, TC-058, TC-059, TC-061,\nTC-062, TC-063, TC-065\nstore invariants, baseline CHECKs and keys,\ncorrection path, authorisation levels,\naudit subject attribution" as GM
   rectangle "TC-041..TC-046, TC-054, TC-055\naccessibility, language, one page script,\nabsent screens, the anonymous route,\nthe human-measured thresholds" as GN
 }
@@ -1136,7 +1136,7 @@ note bottom of EV
   with the run and the ref it was read at. No result is recorded against a build that
   does not describe the ref read — the head-of-main condition is the Risk List's R011
   row. NFR-002 and NFR-007 carry no Test Case: both are observations on the corporate
-  estate.
+  estate. TC-066, TC-067 and TC-068 carry no verdict yet.
 end note
 @enduml
 ```
