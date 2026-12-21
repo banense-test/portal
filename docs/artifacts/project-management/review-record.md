@@ -1278,53 +1278,56 @@ MOD --> EFF : the metrics this review reports
 ### Code Reviewer lens
 <!-- review: Construction I2 -->
 
-**Summary judgment of this pass: REQUEST CHANGES on PR #39 — the one open build-structure blocker restated; no new defect from this lens; both prior records of this lens resolved and closed in the ledger.**
+**Summary judgment of this pass: REQUEST CHANGES re-emitted on PR #39 (review 6444334914) — the remediation half-executed (the dead-path file emptied, not deleted); no new defect from this lens; both prior records of this lens resolved in state (the pass-1 no-op closures repaired at the correct indices).**
 
-The pass in one view: the iteration-close vehicle PR #39 (`iteration/C1` → `main`) is the only reviewable PR in the queue (the six stale Elaboration vehicles stand excluded by Implementation Model#F2's close-without-merging order). Its productive code — the C-1 increment across ten modules of the Implementation View — conforms to the SAD and the Design Model on every check re-read this turn; its CI is green at the head (run 50843845889, `.github/workflows/ci.yml`, success, 766a61b2). The single failing module is `github/workflows/ci.yml` at the dead path: the defect the Software Architect's Iteration Baseline Review already named, whose one remediation (delete the dead-path copy, keep the declared pipeline) never executed. The terminal disposition therefore re-states the standing CHANGES_REQUESTED (review 6444229946) — approving over an open remediation would erase it. The gate re-runs on the PR as soon as the copy is deleted; nothing else needs to change.
+The pass in one view: the queue holds PR #39 alone. Its re-read found one change since review 6444229946: `github/workflows/ci.yml` on `iteration/C1` is now an **empty file (0 bytes, sha e69de29b)** — the diverged pipeline content is gone, but the file and its `github/` directory remain at the path the CI provider does not read: still a second pipeline definition in the tree, still the build-structure defect Implementation Model#F1 carries. The true remediation (delete the file and the directory, keep `.github/workflows/ci.yml` as the one pipeline definition) is unchanged, and the verdict stays REQUEST CHANGES — an empty file is not a deletion. The other nine modules re-verified conformant; CI green at the head (run 50843845889, success, 766a61b2).
 
-What closes the iteration: Implementation Model#F1 executes (delete + re-gate + merge + tag + green run at the then-head), Implementation Model#F2 executes (six stale vehicles closed without merging). No Critical finding stands on any artifact; no stakeholder question blocks this pass; no declared scope is cut (CON-016).
+Ledger integrity this pass: the two prior records of this lens (Implementation Model#F10 occurrence 2, Implementation Model#F11) now carry verified Resolutions in the per-artifact ledger — the pass-1 resolve calls had missed (idempotent no-ops on already-closed indices) and were repaired here with fresh evidence at shas f9509e4c / bbf7d0fb.
 
-**Defect distribution of this pass:** 0 Critical, 0 Major, 0 Minor, 0 Info recorded as new; 2 prior records resolved (F10 occurrence 2, F11); 1 standing Major restated through its ledger row.
+What closes the iteration: the Implementer deletes the dead-path file and its directory (true deletion), the Software Architect's Iteration Baseline Review re-verdicts, the Integrator merges when APPROVED, tags the C-1 baseline and runs the declared build at the then-head; the six stale vehicles close without merging. No Critical finding stands; no stakeholder question blocks this pass; no declared scope is cut (CON-016).
+
+**Defect distribution of this pass:** 0 Critical, 0 Major, 0 Minor, 0 Info recorded as new (the standing blocker converges with the open Reviewer-lens record, one ledger row); 2 prior records resolved with applied resolutions (F10 occ 2, F11); 1 standing Major restated through its ledger row.
 
 ```plantuml
 @startuml
-title Disposition — Construction iteration 2, Code Review pass: the path to the approval verdict
+title Disposition — Construction iteration 2 pass 2: from half-remediation to the approval path
 
-object "PR #39 - iteration C1 close" as P {
+object "PR #39 - iteration C1 close\n(UC-001, UC-007, UC-009)" as P {
   productive code = 10 of 10 modules conformant
   CI = green (run 50843845889)
-  verdict = REQUEST CHANGES (review 6444229946)
+  verdict = REQUEST CHANGES (review 6444334914)
 }
-object "Blocker: Implementation Model#F1\ndead-path pipeline copy" as F1 {
+object "The half-remediation\nM1 dead-path file" as M1 {
+  as found this pass = empty file, 0 bytes,
+  sha e69de29b - content gone, file present
+}
+object "The one remediation\nImplementation Model#F1" as F1 {
   owner = Implementer + Integrator
-  act = delete github/ dir, keep .github
+  act = DELETE the file and the github/
+  directory; keep .github/workflows/ci.yml
 }
-object "Secondary: Implementation Model#F2\nsix stale vehicles" as F2 {
-  owner = the six branch owners
-  act = close without merging
-}
-object "Ledger: F10 and F11" as FFL {
-  status = both Resolved - verified at
-  shas f9509e4c / bbf7d0fb
+object "Ledger repairs this pass" as L {
+  F10 occ 2 = Resolved, applied
+  F11 = Resolved, applied
+  verified at shas f9509e4c / bbf7d0fb
 }
 object "Gate re-run" as G {
-  after F1 = Architect re-verdicts,
-  Integrator merges, tags, runs green
-  approval verdict = this lens next pass
+  after the true deletion = Architect re-verdicts,
+  Integrator merges, tags C-1, runs green
+  then = this lens APPROVES on the re-read
 }
 
-P --> F1 : restated in the disposition
-F1 --> G : the one remediation
-F2 --> G : the open-PR surface reads the truth
-FFL ..> P : closed behind the merged state
+P --> M1 : re-read this pass
+M1 --> F1 : still a second definition
+F1 --> G : one true deletion
+L ..> P : closed in state, record agrees
 note bottom of G
-  APPROVED is withheld here only because the standing
-  CHANGES_REQUESTED verdict on build structure is open;
-  every other check Pass. One act - the deletion - moves
-  the verdict.
+  An empty file is not a deletion: the verdict cannot
+  move while the dead-path file exists. Every other
+  check Pass. One act moves the verdict.
 end note
 
 @enduml
 ```
 
-**Entry criteria of this pass, recorded:** the review package read before the verdict (work-order artifacts, the ledger, the change-request state, the diff and the two integration-line files); the checklist applied module by module (10 of 10, each recorded Pass/Fail above); every prior record of this lens reconciled before new verdicts; the terminal disposition emitted in the same turn the diff was read.
+**Entry criteria of this pass, recorded:** the review package read before the verdict (the S1 surface reads, the ledger, the PR diff file-by-file and the dead-path file read from the branch); the checklist applied module by module (10 of 10, each recorded Pass/Fail); every prior record of this lens reconciled before the verdict (the two pass-1 no-ops repaired at the correct indices); the terminal disposition emitted in the same turn the diff was read.
