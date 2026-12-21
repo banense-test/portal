@@ -10,7 +10,8 @@ namespace Portal.Tests.Unit;
 /// <summary>
 /// The clocking POST of COMP-002: CLS-012 ClockingService through INT-001 behind the
 /// handler that resolves the caller through INT-007. Black-box on the contract, white-box
-/// on every refusal branch.
+/// on every refusal branch — including the SS-01 branch Implementation Model#F10 named: an
+/// authenticated session carrying no AD account claim is answered 401 and writes no row.
 /// </summary>
 public class ClockingPressHandlerTests
 {
@@ -26,6 +27,9 @@ public class ClockingPressHandlerTests
 
         return new ClaimsPrincipal(new ClaimsIdentity(claims, "oidc"));
     }
+
+    private static string Body(ClockingKind kind, DateTimeOffset pressedAtUtc, Guid key)
+        => $"{{\"kind\":\"{ClockingKindList.ToStoredValue(kind)}\",\"pressedAtUtc\":\"{pressedAtUtc:O}\",\"idempotencyKey\":\"{key}\"}}";
 
     private static ClockingPressHandler CreateHandler(StandInClockingRepository store)
     {
@@ -84,11 +88,106 @@ public class ClockingPressHandlerTests
         Assert.Equal(0, store.RowCount);
     }
 
+    // --- API-001 AnswerAsync: every answer the contract table declares, in one place (F10) ---
+
+    [Fact]
+    public async Task An_authenticated_session_with_no_account_claim_is_answered_401_and_writes_no_row()
+    {
+        var store = new StandInClockingRepository();
+        var handler = CreateHandler(store);
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim("name", "Nobody") }, "oidc"));
+
+        var answer = await handler.AnswerAsync(principal, Body(ClockingKind.ClockIn, PressTime, Guid.NewGuid()));
+
+        Assert.Equal(ClockingPressHandler.UnauthenticatedStatus, answer.StatusCode);
+        Assert.Equal(ClockingPressHandler.SessionEndedMessage, answer.Error);
+        Assert.Contains("Sign in again", answer.Error);
+        Assert.Contains("not recorded", answer.Error);
+        // SS-01 (F11): the employee-facing copy carries the cause and the act, never the internal mechanism id.
+        Assert.DoesNotContain("SS-01", answer.Error);
+        Assert.Null(answer.Recorded);
+        Assert.Equal(0, store.RowCount);
+    }
+
+    [Fact]
+    public async Task An_unauthenticated_principal_is_answered_401_and_writes_no_row()
+    {
+        var store = new StandInClockingRepository();
+        var handler = CreateHandler(store);
+        var anonymous = new ClaimsPrincipal(new ClaimsIdentity());
+
+        var answer = await handler.AnswerAsync(anonymous, Body(ClockingKind.ClockIn, PressTime, Guid.NewGuid()));
+
+        Assert.Equal(ClockingPressHandler.UnauthenticatedStatus, answer.StatusCode);
+        Assert.Null(answer.Recorded);
+        Assert.Equal(0, store.RowCount);
+    }
+
+    [Fact]
+    public async Task A_valid_press_is_answered_200_with_the_recorded_row()
+    {
+        var store = new StandInClockingRepository();
+        var handler = CreateHandler(store);
+
+        var answer = await handler.AnswerAsync(Employee("lgomez"), Body(ClockingKind.ClockIn, PressTime, Guid.NewGuid()));
+
+        Assert.Equal(ClockingPressHandler.OkStatus, answer.StatusCode);
+        Assert.NotNull(answer.Recorded);
+        Assert.False(answer.Recorded!.WasDuplicate);
+        Assert.Equal(PressTime, answer.Recorded.PressedAtUtc);
+        Assert.Null(answer.Error);
+        Assert.Equal(1, store.RowCount);
+    }
+
+    [Fact]
+    public async Task A_retry_with_the_same_key_is_answered_200_as_a_duplicate_and_writes_nothing()
+    {
+        var store = new StandInClockingRepository();
+        var handler = CreateHandler(store);
+        var body = Body(ClockingKind.ClockIn, PressTime, Guid.NewGuid());
+
+        await handler.AnswerAsync(Employee("lgomez"), body);
+        var second = await handler.AnswerAsync(Employee("lgomez"), body);
+
+        Assert.Equal(ClockingPressHandler.OkStatus, second.StatusCode);
+        Assert.True(second.Recorded!.WasDuplicate);
+        Assert.Equal(1, store.RowCount);
+    }
+
+    [Fact]
+    public async Task A_malformed_body_is_answered_400_and_writes_nothing()
+    {
+        var store = new StandInClockingRepository();
+        var handler = CreateHandler(store);
+
+        var answer = await handler.AnswerAsync(Employee("lgomez"), "not json");
+
+        Assert.Equal(ClockingPressHandler.BadRequestStatus, answer.StatusCode);
+        Assert.NotNull(answer.Error);
+        Assert.Null(answer.Recorded);
+        Assert.Equal(0, store.RowCount);
+    }
+
+    [Fact]
+    public async Task A_second_clock_in_on_the_same_day_is_answered_409_and_writes_no_second_row()
+    {
+        var store = new StandInClockingRepository();
+        var handler = CreateHandler(store);
+
+        var first = await handler.AnswerAsync(Employee("lgomez"), Body(ClockingKind.ClockIn, PressTime, Guid.NewGuid()));
+        var second = await handler.AnswerAsync(Employee("lgomez"), Body(ClockingKind.ClockIn, PressTime, Guid.NewGuid()));
+
+        Assert.Equal(ClockingPressHandler.OkStatus, first.StatusCode);
+        Assert.Equal(ClockingPressHandler.RuleViolationStatus, second.StatusCode);
+        Assert.Contains("CON-001", second.Error);
+        Assert.Equal(1, store.RowCount);
+    }
+
     [Fact]
     public void TryParseRequest_reads_kind_pressed_time_and_key()
     {
         var key = Guid.NewGuid();
-        var json = "{\"kind\":\"ClockIn\",\"pressedAtUtc\":\"2026-06-22T06:02:00Z\",\"idempotencyKey\":\"" + key + "\"}";
+        var json = $"{{\"kind\":\"ClockIn\",\"pressedAtUtc\":\"2026-06-22T06:02:00Z\",\"idempotencyKey\":\"{key}\"}}";
 
         var parsed = ClockingPressHandler.TryParseRequest(json, out var request, out var error);
 

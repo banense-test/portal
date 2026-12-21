@@ -13,12 +13,16 @@ namespace Portal.Tests.Unit;
 /// <summary>
 /// CLS-004 DirectoryView — the directory screen over INT-005. Retires R001's visible path:
 /// an entry whose job title and extension are empty renders empty (the em dash), no default
-/// is invented, and the category filter still applies.
+/// is invented, and the category filter still applies. The SS-01 refusal renders the
+/// session-expired state inline and reads nothing (refusal contract).
 /// </summary>
 public class DirectoryPageTests
 {
     private static ClaimsPrincipal Employee() => new(new ClaimsIdentity(
         new[] { new Claim("sAMAccountName", "lgomez"), new Claim("name", "Laura Gomez") }, "oidc"));
+
+    private static ClaimsPrincipal NoAccountClaim() => new(new ClaimsIdentity(
+        new[] { new Claim("name", "Nobody") }, "oidc"));
 
     private static DirectoryModel CreateModel(StandInDirectory? directory = null, IDictionary<string, WorkerCategory>? links = null)
     {
@@ -117,6 +121,23 @@ public class DirectoryPageTests
         Assert.Equal("lgomez", page.Caller!.SamAccountName);
     }
 
+    // --- SS-01: the session-expired inline state (refusal contract) ---
+
+    [Fact]
+    public async Task A_session_with_no_account_claim_renders_the_session_expired_state_and_reads_nothing()
+    {
+        var directory = StandInDirectory.WithDeclaredFixture();
+        var page = CreateModel(directory);
+
+        await page.LoadAsync(NoAccountClaim());
+
+        Assert.True(page.SessionExpired);
+        Assert.Null(page.Caller);
+        Assert.Empty(page.Entries);
+        Assert.False(page.NoConnection);
+        Assert.Equal(0, directory.ReadCount);
+    }
+
     [Fact]
     public void The_category_options_are_the_four_declared_values_in_order()
     {
@@ -140,5 +161,7 @@ public class DirectoryPageTests
         {
             Assert.Contains(column, markup);
         }
+
+        Assert.Contains("Model.SessionExpired", markup);
     }
 }
