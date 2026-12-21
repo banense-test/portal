@@ -657,24 +657,27 @@ PM -> PM : Iteration Assessment before the re-run
 ```
 
 ### Review Coordinator lens
-<!-- review: Elaboration I4 -->
+<!-- review: Construction I1 -->
 
-#### Actions on the open findings
+<!-- review: Construction I1 -->
+
+#### Actions on the open findings — owners and the closer for each
+
+Every open record of this milestone's ledger is the next-turn work of its named owner inside this phase. The remedy is another iteration of Construction if the gap needs one (CON-016), never a scope cut and never an added role:
 
 | Finding | Owner | What closes it |
 |---|---|---|
-| Review Record#F2 (Major, gate progression) | Management Reviewer | Closes only on the stakeholder's Gate B grant, re-asked fresh by the Management Reviewer after a satisfactory moderation; re-records on a refusal — never an artifact correction. The unmet criteria must carry executed evidence before that ask: the iteration-close merge, the Architecture Build at the then-head of `main`, the executed results per path (Issues #5, #6, #7, #8), the store assertions (Issues #17, #19, #28, #35), and R003's human validation arriving before the phase closes (CON-017) |
-| Design Model#F6, Use-Case Model#F6, Test Case#F2 (Major trace-gap — one logical defect, the six SUSPECT edges ACL-016, INT-009, CLS-026 → UC-007/UC-009) | System Analyst (trace-repository steward) | One Formal Trace Registration act closes all three records; clearance test: the S1 trace-tree re-read carries all six edges with no marker — the E-3 precedent (DM#F2/UCM#F5/TC#F1) cleared the same defect class the same way |
-| Test Evaluation Summary#F10 (Minor, stale tracker lag in Defects and Incidents) | Test Manager | One fresh tracker read and one upsert: 25 issues — 24 open, 1 closed; #26 and #27 to the closed table with their verification citations (composition on the merged iteration branch at a67c82ca, run 50773104620; TC-056 Pass); #34 and #35 into the open table with their severities, priorities and executors |
-| Vision#F2 (Minor, Document Control dating) | System Analyst | One Document Control update at the next Vision owner turn — Phase: Elaboration; Status carries the current iteration's dating; Milestone Target: Lifecycle Architecture (LCA); plus the interface-obligations bullet corrected to the resolved decision (the session's AD group claim, NFR-005) |
-| Risk List#F4 (Minor, R011 clause overstating the head's emptiness) | Project Manager | Re-scope the R011 clause in both places (Risk Register and Risk Mitigation) to the composed architecture; keep the owner-pointer form and the unchanged conclusion |
-| Iteration Plan#F3 (Minor, R003 unnamed in the plan's risk set) | Project Manager | Name R003 in the objectives table as a named risk of the iteration in magnitude order (R012 16, R007 16, R003 12, R001 9), with the CON-017 clause as the iteration's boundary condition |
-| Iteration Assessment#F5 (Minor, the superseded EC-36 gate-verdict negation) | Project Manager | Restate O2/O5/phase-objective and the EC-36 cell on the record the SAD holds — "EC-36 met — the Architecture Baseline Gate verdict is recorded in the Software Architecture Document, accepted architectural conformance on `PR #33`"; keep the unmet half on EC-30 |
-| Implementation Model#F10 (Minor, the POST endpoint's missing SS-01 refusal half) | Implementer | Catch `UnauthenticatedCallerException` in the clocking POST endpoint and answer the SS-01 refusal inline as the page handlers do, plus the white-box test; rides the next Implementer turn on the approved PR chain — it does not reopen the R014 verdict |
-
-#### The phase-iteration remedy this review's verdict carries (CON-016)
-
-The remedy is another iteration of the phase, never a scope cut, never an added role. The convergence chain inside it, in dependency order: merge `PR #33` (`iteration/E3` → `main`) and tag the baseline; the Integrator's Architecture Build establishes a successful run of `.github/workflows/ci.yml` at the then-head of `main` (R011's avoid stage, EC-30); Architecture Test Execution on that head so the three named paths carry Executed results there (EC-31, EC-42); the linked change requests close on the verification rows their Issues name as their vehicles merge (#5, #6, #7, #8, #15, #17, #18, #19, #20, #28, #34, #35 — EC-40); and R003's human validation of the real Keycloak and AD reaches the team before the phase closes, per CON-017. Nothing blocks the merge: none of the open findings is a merge blocker, and all are the next turn's work of their owners.
+| Design Model#F7 | Designer | The Formal Trace Registration of its review of the changed CLS-007 against TC-057's restated edge; the S1 tree re-read carries TC-057 → CLS-007 unmarked |
+| Use-Case Model#F7 | System Analyst | One steward act over the five changed UC ends (SEQ-001 → UC-001; R014 → UC-001, UC-007; TC-057 → UC-009, UC-010) |
+| Software Architecture Document#F7 | Software Architect | The Formal Trace Registration of its review of the changed COMP-001 against the re-registered R014 edge (the retirement's avoid statement is the changed context); the tree re-read carries it unmarked |
+| Test Case#F3 | System Analyst + Designer | One registration per steward on TC-057's three suspect edges; no change to the catalog's rows |
+| Implementation Model#F1 | Implementer (+ Integrator) | Delete `github/workflows/ci.yml` and the `github/` directory from `iteration/C1`, push; the Software Architect's Iteration Baseline Review re-verdicts PR #39 on build structure; the Integrator merges when APPROVED, tags the C-1 baseline and runs the declared build at the then-head (R015's avoid stage — EC-62, EC-63) |
+| Implementation Model#F2 | Branch owners | Close the six stale feature-vehicle PRs (#1, #2, #3, #10, #12, #13) without merging; Issues #5, #6, #7 then close on their satisfied evidence clauses and the open-PR surface reads as the truth |
+| Risk List#F5 | Project Manager | One register re-read pass: the Mitigation lead's avoided restated to R015 and R016 only, R001 and R003 back in the accepted remainder; the trace-graph paragraph restated to the seven awaiting links with each link's steward, the "pair" wording dropped |
+| Iteration Assessment#F7 | Project Manager | O5's exception list, EC-67's cleanliness claim and the Rework Required paragraph restated to the seven awaiting links with each link's steward; EC-67 stays Met on its own six-edge test |
+| Test Evaluation Summary#F10 (occurrence 2) | Test Manager | One fresh tracker read and one section write: the lead 28 issues, 24 open, 4 closed, dated to the read; Issue #34 to the closed table with its verification citation (TC-057 restated to the UC-009 A8 refusal, Pass at run 50816295162); Issues #40 and #41 carrying their live cr:approved state, priority and executor |
+| Implementation Model#F10 (occurrence 2) | Implementer | The remediation is delivered on PR #36 (approved this milestone); the Code Reviewer lens verifies the 401 translation on the integration line at its next reconcile pass and closes citing the file state |
+| Implementation Model#F11 | Implementer | Optional polish: strip the "SS-01: " prefix from the employee notice, keep the id in test assertions and comments; no rework gate |
 
 ### Code Reviewer lens
 <!-- review: Construction I1 -->
