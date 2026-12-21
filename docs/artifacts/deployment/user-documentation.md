@@ -6,14 +6,13 @@
 - Edition: covers the Construction iteration 2 build — UC-001 Clock In and Clock Out, UC-002 Read Internal News, UC-003 Publish News Item, UC-004 Edit Published News Item, UC-005 Unpublish News Item, UC-006 Feature News Item, UC-007 Search the Employee Directory, UC-009 Export Monthly Clocking CSV
 - Audience: Employee (STK-004), HR Administrator (member of the HR AD group), Infrastructure (STK-003)
 ## Overview
-
-The Portal is Cuba Corp's internal website. It replaces the shared Excel clocking sheets, the mass e-mails and the outdated PDF phone list with one site reachable from the corporate browser on the internal network. 200 employees across 3 offices use it; HR Administrators use it to run the clocking month.
+The Portal is Cuba Corp's internal website. It replaces the shared Excel clocking sheets, the mass e-mails and the outdated PDF phone list with one site reachable from the corporate browser on the internal network. 200 employees across 3 offices use it; HR Administrators use it to run the clocking month and to publish the company's internal news.
 
 ### What the portal does in this edition
 
 ```plantuml
 @startuml
-title Portal — what the two actors can do in this edition (UC-001, UC-007, UC-009)
+title Portal — what the two actors can do in this edition (UC-001, UC-002..UC-007, UC-009)
 
 left to right direction
 
@@ -22,31 +21,41 @@ actor "HR Administrator\nmember of the HR AD group — NFR-005" as HR
 
 rectangle "Portal — internal website, corporate network only (NFR-007)" as PORTAL {
   usecase "UC-001\nClock in or clock out\nand view your current month" as UC001
+  usecase "UC-002\nRead internal news" as UC002
   usecase "UC-007\nSearch the employee directory\nand filter by worker category" as UC007
   usecase "UC-009\nExport the monthly\nclocking CSV" as UC009
+  usecase "UC-003\nPublish a news item" as UC003
+  usecase "UC-004\nEdit a published news item" as UC004
+  usecase "UC-005\nUnpublish a news item" as UC005
+  usecase "UC-006\nFeature a news item" as UC006
   usecase "Sign in with your\ncorporate account (SS-01)" as SS01
 }
 
+HR --|> EMP
 EMP --> UC001
+EMP --> UC002
 EMP --> UC007
-HR --> UC001
-HR --> UC007
 HR --> UC009
+HR --> UC003
+HR --> UC004
+HR --> UC005
+HR --> UC006
 
 UC001 ..> SS01 : <<include>>
+UC002 ..> SS01 : <<include>>
 UC007 ..> SS01 : <<include>>
 UC009 ..> SS01 : <<include>>
 
-note right of UC009
-  HR Administrator only: the export control is shown
-  to the HR AD group only, and the export is refused
-  for every other account on the server side.
+note right of UC006
+  HR Administrator only: the news tasks are shown to the
+  HR AD group only, and the server refuses them for every
+  other account.
 end note
 note bottom of PORTAL
-  This edition documents the three tasks the Construction
-  iteration 1 build delivers. The news screens and the HR
-  clocking oversight and correction screens arrive in
-  later iterations and are documented in the edition
+  This edition documents the Construction iteration 2 build:
+  the news family (UC-002..UC-006) beside clocking, the directory
+  and the monthly export. The HR clocking oversight and correction
+  screens are not in this build and are documented in the edition
   that delivers them.
 end note
 @enduml
@@ -54,11 +63,11 @@ end note
 
 ### What this edition covers, and what it does not
 
-This edition describes the tasks the Construction iteration 1 build delivers: **clocking** (sign in, press the one button, read your own current-month history), **the employee directory** (search and filter) and **the monthly clocking CSV export** for HR.
+This edition describes the tasks the Construction iteration 2 build delivers: **clocking** (sign in, press the one button, read your own current-month history), **the internal news** (read the news list; publish, edit, unpublish and feature a news item as an HR Administrator), **the employee directory** (search and filter) and **the monthly clocking CSV export** for HR.
 
-The HR clocking oversight screen and the HR correction form are named in this edition where the clocking and export tasks lead to them, and their step-by-step procedures are documented in the edition that delivers them. The news screens are not in this build.
+The HR clocking oversight screen and the HR correction form are named in this edition where the clocking and export tasks lead to them, and their step-by-step procedures are documented in the edition that delivers them. The worker-category assignment control on the directory entry is likewise named only.
 
-Capabilities that do not exist in the portal are not documented here — each is absent by the stakeholder's declaration, not by omission: an employee edit form (change the value in Active Directory); a self-service clocking correction screen; an audit view screen (the audit is read from the database); a permission screen or role matrix; a news archive; a delete for a news item; any offline mode beyond the clocking retry; private personal information in the directory.
+Capabilities that do not exist in the portal are not documented here — each is absent by the stakeholder's declaration, not by omission: an employee edit form (change the value in Active Directory); a self-service clocking correction screen; an audit view screen (the audit is read from the database); a permission screen or role matrix; a newsletter archive; a delete for a news item; comments or reactions on news; any rule that features a news item by itself; any offline mode beyond the clocking retry; private personal information in the directory; a mobile app.
 
 ### Who this documentation addresses
 
@@ -66,15 +75,15 @@ The portal has exactly two on-screen actors (NFR-009), and one more reader off-s
 
 | Reader | Address on screen | Who it is | What you will use in this document |
 |---|---|---|---|
-| Employee (STK-004) | Employee | The 200 Cuba Corp employees across the 3 offices | Getting Started; the clocking task, the directory task; the FAQ |
-| HR Administrator | HR Administrator | A member of the HR AD group | Everything the Employee uses, plus the monthly CSV export |
+| Employee (STK-004) | Employee | The 200 Cuba Corp employees across the 3 offices | Getting Started; the clocking task, the news reading task, the directory task; the FAQ |
+| HR Administrator | HR Administrator | A member of the HR AD group | Everything the Employee uses, plus the news publishing tasks and the monthly CSV export |
 | Infrastructure (STK-003) | (not an on-screen actor) | The team that operates Active Directory, Keycloak and the Windows Server estate | Operations Guide — installation, configuration, routine operations |
 
-No other actor exists. Access is decided by Active Directory group membership alone: a member of the HR AD group is an HR Administrator; everybody else is an Employee with read access to the directory plus their own clockings (NFR-005).
+No other actor exists. Access is decided by Active Directory group membership alone: a member of the HR AD group is an HR Administrator; everybody else is an Employee with read access to the directory and the news plus their own clockings (NFR-005).
 
 ### Terminology
 
-One word for one thing, throughout this document. Where a screen label and these terms differ, the screen label is quoted in double quotes ("Clock In").
+One word for one thing, throughout this document. Where a screen label and these terms differ, the screen label is quoted in double quotes ("Publish").
 
 | Term | Means | Not to be confused with |
 |---|---|---|
@@ -83,8 +92,13 @@ One word for one thing, throughout this document. Where a screen label and these
 | **clock-in / clock-out** | The two kinds of clocking | "clock in" as a verb: use "press Clock In" |
 | **Clocking card** | The card on the portal's first screen that holds the one clocking button and your history | the Clocking report screen (HR only) |
 | **Clocking report** | The HR screen that lists every employee's clockings for a calendar month and offers "Export CSV" | the employee's own history |
+| **news item** | One internal news publication: title, body, date and category | an e-mail, a notice on a board — the portal's news is the internal site's own list |
+| **published** | A news item employees can see in the news list | "posted", "sent" — the portal does not send anything |
+| **unpublished** | A news item hidden from employees and kept in the record | deleted — the record is never deleted (CON-004) |
+| **featured** | A news item shown as a banner at the top of the news list, set or cleared by HR | automatic, "promoted", "pinned" — featuring is a manual flag only (CON-003) |
+| **news category** | One of four fixed values — General, HR, IT, Events | the worker category, which classifies a person (CON-021) |
 | **directory** | The colleague list, read from Active Directory | the worker category, which the portal owns |
-| **worker category** | One of four fixed values — Full-time, Part-time, Contractor, Intern | the news category (not in this edition); the AD group, which decides access |
+| **worker category** | One of four fixed values — Full-time, Part-time, Contractor, Intern | the news category; the AD group, which decides access |
 | **HR Administrator** | A member of the HR AD group | a senior employee; a worker category |
 | **Employee** | Everyone else who signs in | "user" — the portal has two actors, and "user" names neither |
 | **calendar month** | The Madrid month, 00:00 on the first day to 23:59:59 on the last | a 4-week period, a payroll period |
@@ -94,8 +108,8 @@ One word for one thing, throughout this document. Where a screen label and these
 
 **Two rules this document keeps, and asks you to keep when you quote it.**
 
-- A worker category is one of exactly four values — **Full-time, Part-time, Contractor, Intern** — never abridged, never reordered, never extended. There is no fifth value.
-- A blank field is **not** zero and **not** "unknown". An empty field in the directory means Active Directory holds no value for it; an empty `ClockOut` in the CSV means no clock-out was recorded for that day.
+- A closed list is exactly four values, never extended: worker categories **Full-time, Part-time, Contractor, Intern**; news categories **General, HR, IT, Events**. There is no fifth value in either list.
+- A blank field is **not** zero and **not** "unknown". An empty field in the directory means Active Directory holds no value for it; an empty `ClockOut` in the CSV means no clock-out was recorded for that day; a blank worker category means the colleague has no category.
 
 ### How to read this document
 
@@ -105,6 +119,8 @@ Sections map to tasks, not to screens or to the software's internal parts. Each 
 |---|---|
 | sign in for the first time | Getting Started |
 | clock in or out, and see your month | User Guide — Clock in and clock out |
+| read the internal news | User Guide — Read the internal news |
+| publish, edit, unpublish or feature a news item | User Guide — News items as HR Administrator |
 | find a colleague's phone or email | User Guide — Search the employee directory |
 | export the month's clockings | User Guide — Export the monthly clocking CSV |
 | install, configure or operate the portal | Operations Guide |
