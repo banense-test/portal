@@ -269,25 +269,7 @@ end note
 ### Management Reviewer lens
 <!-- review: Elaboration I4 -->
 
-<!-- review: Management Reviewer — Elaboration iteration 4 -->
-
-This milestone's findings of this lens. Prior-finding reconciliation happened in S_RECONCILE (F2 re-recorded under its key); the three records below are this review's new defects, all Minor, all recorded from the inspections.
-
-#### Risk List — Finding F4 (Minor, contained-defect)
-
-The R011 row's clause "the head carries no architectural mechanism, because PR #33 is open" (Risk Register and Risk Mitigation tables) overstates the head's state: the Software Architecture Document's Lifecycle Architecture criteria read "the head of `main` carries the store mechanism and the clocking service", and the store-case execution the register's own R008 context cites ran at CI run 50634013952 on the head of `main` at 4734ab45. The store mechanism has been on `main` since the E-2 close vehicle `PR #16` merged; what is not on the head is the composed architecture (the four mechanism modules and the composition root), which sits on the open `iteration/E3` branch (PR #33). R011's conclusion stands on the corrected scope — the Architecture Build of the composed architecture at the then-head has never been established — but the register contradicts its sibling owner record in E-1/E-2-era phrasing. Remediation: re-scope the clause in both places to the composed architecture; keep the owner-pointer form and the unchanged conclusion.
-
-#### Iteration Plan — Finding F3 (Minor, contained-defect)
-
-The objectives table (O7) names R001, R006, R008, R010, R011, R012, R014 and R007 and carries R003 only inside an EC-45 citation, while the plan's own narrative and the Risk List record that R003 — the human validation of the real Keycloak and AD Infrastructure owes the phase before it closes (CON-017), Significant at 12 — is the one risk this iteration's objective set leaves unaddressed, its validation not arrived. An iteration plan for the phase's closing iteration that names its risks without naming the one whose arrival is this phase's own closing condition understates the register's highest remaining unmet exposure. Remediation: name R003 as a named risk of the iteration, in magnitude order (R012 16, R007 16, R003 12, R001 9), with the CON-017 clause as this iteration's boundary condition.
-
-#### Iteration Assessment — Finding F5 (Minor, contained-defect)
-
-The O2, O5 and phase-objective rows carry a negated verdict its owner artifact supersedes: "no Architecture Baseline Gate verdict on the merged architecture build is recorded in a section this assessment read". The Software Architecture Document's Architecture Baseline Gate section records the verdict — accepted, architectural conformance on `PR #33` at CI run 50772864445, head a67c82ca — and by the project's own E-2 precedent (the gate renders its verdict on the iteration-close vehicle, which this assessment itself established) that record meets EC-36. The correct state: EC-36 met on the SAD's recorded verdict on `PR #33`; the remaining gap is the merged-build head EC-30 names — the Architecture Build at the then-head of `main` after the iteration-close merge, R011's avoid stage, still outstanding. Remediation: restate O2/O5/phase-objective on the SAD's record, keep the unmet half on EC-30, drop the superseded negations.
-
-#### The persisting Gate B progression record (Review Record#F2, Major, re-recorded under its key)
-
-The gate the record failed is still not passed: Gate B was asked once (E-1 close) and refused; the LCA reviews at the E-2, E-3 and this E-4 close return Not Accepted and the gate was not put (this turn orders asking nothing until moderation). The record closes when the Gate B question, re-asked fresh after a satisfactory review, is granted. The verdict beneath it at this close: **Not Accepted on one remaining blocker** — the head of `main` carries no architectural mechanism (R011's avoid stage not executed, PR #33 open), so EC-30 is unmet and EC-31, EC-40 and EC-42 stay partly met behind the same merge, while EC-36 stands met on the SAD's recorded gate verdict on `PR #33` and EC-41/EC-54 are met. Open Minors of the owners' lenses (Implementation Model#F10, Software Architecture Document#F6, Design Model#F3/#F4/#F5, Test Evaluation Summary#F9) are their owners' next-turn corrections; none of them blocks the merge.
+Open Minors of the owners' lenses are their owners' next-turn corrections; none of them blocks the merge, and none is this lens's record: Implementation Model#F10 (Code Reviewer), Test Evaluation Summary#F11 (Test Manager, fresh key for the persisting IARI-SCM defect), and the two trace-gap Majors Design Model#F6 and Use-Case Model#F6 (Reviewer lens — the six SUSPECT edges await the System Analyst's formal trace registration, the one steward act that closes both).
 
 ### Review Coordinator lens
 <!-- review: Elaboration I3 -->
