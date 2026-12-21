@@ -720,6 +720,7 @@ end note
 | TC-034, TC-035, TC-040 | Single supersession, one featured item, the audit subject and value constraints | **Blocked** | The constraints exist in `0001_baseline.sql` and no assertion fires them; `BaselineSchemaTests` matches them as SQL text | Issues #17, #19 |
 | TC-058 to TC-065 | The closed-list CHECKs, the clocking row-shape CHECKs, the two foreign keys, the trigger's correction branches, the blank reason, the two-deep supersession chain | **Blocked** | No insert reaches any of these constraints at the ref; the integration suite performs the same five assertions `main` carries. TC-064 and TC-065 also need the correction service | Issues #17, #19 |
 | TC-043, TC-044, TC-054 | NFR-001's thresholds as the employee experiences them | **Not run** | Evidence source is human measurement on the corporate network (R010); no deployed build exists. `Clocking_press_answers_within_the_NFR001_one_second_budget` measures the server-side engineering target against a stand-in store and is not NFR-001's measure | — |
+| TC-066, TC-067, TC-068 | The inverted corrected pair, the held press under another employee's session, the client timestamp accepted as sent | **Designed, no verdict** | Converted from Coverage Gaps rows 11, 18 and 19 in Elaboration iteration 4 and not yet scripted; a case with no run has no verdict | — |
 
 **Defects raised in this execution.** Each carries the canonical labels (`change-request`, `cr:logged`, `nature:defect`, `severity:major`); priority is the Change Control Manager's.
 
@@ -742,74 +743,9 @@ end note
 
 **Observation for the next execution.** Three gaps were seen and not raised separately because the mechanism behind each is proven: TC-002(b) — the concurrent duplicate race runs only against `RacingPressRepository`; TC-028 — the exporter's month window is applied by the fixture repository rather than by the SQL the ref ships; and TC-055 — the anonymous boundary is asserted at the authoriser and the handler, not over the composed HTTP pipeline.
 
-**What moves a case out of Blocked or Partial.** TC-003, TC-047, TC-048 and TC-050 need the script harness (Issue #5). TC-006, TC-007, TC-008, TC-034, TC-035, TC-037, TC-040 and TC-058 to TC-065 need the store constraints fired (Issues #17, #19). TC-009, TC-010, TC-026, TC-031, TC-036, TC-038, TC-039 and TC-055 need the correction service, the audit writer and the composed HTTP pipeline (Issue #15, Issue #26). TC-011, TC-013, TC-019, TC-041, TC-042, TC-045, TC-046, TC-049, TC-051, TC-052, TC-053 and TC-057 need the assertions Issue #28 names. TC-056 returns to Pass when the report page refuses a malformed month instead of defaulting it (Issue #27).
+**What moves a case out of Blocked or Partial.** TC-003, TC-047, TC-048 and TC-050 need the script harness (Issue #5). TC-006, TC-007, TC-008, TC-034, TC-035, TC-037, TC-040 and TC-058 to TC-065 need the store constraints fired (Issues #17, #19). TC-009, TC-010, TC-026, TC-031, TC-036, TC-038, TC-039 and TC-055 need the correction service, the audit writer and the composed HTTP pipeline (Issue #15, Issue #26). TC-011, TC-013, TC-019, TC-041, TC-042, TC-045, TC-046, TC-049, TC-051, TC-052, TC-053 and TC-057 need the assertions Issue #28 names. TC-056 returns to Pass when the report page refuses a malformed month instead of defaulting it (Issue #27). TC-066, TC-067 and TC-068 need to be scripted before any of them can carry a verdict.
 
-**What this execution claims.** Nineteen Test Cases pass at run 50650173709 at e94517a2: the LDAP read over the wire with the empty-attribute entry, the CSV export contract in its eight columns with Madrid times and empty-never-zero, the clocking day's pair and its refusal of a second effective row, the category join and filter, and `ux_clocking_root` on a live PostgreSQL 18. One fails: the HR report page's month guard (Issue #27). Every other case is Partial or Blocked, each naming the change request that carries its cause. No acceptance criterion is verified by this execution and no risk of the register is retired by it.
-
-**Verdict — distribution over the catalog.**
-
-```plantuml
-@startuml
-title Portal — Elaboration E-3 architecture test execution: verdict distribution over the 65 registered Test Cases
-
-skinparam classAttributeIconSize 0
-
-class "Build state read" as B {
-  main : run 50634013952 at 4734ab45 — success — store half only
-  iteration/E3 : no commit beyond main, no run — Issue 26
-  feature/E3-R014-composition-root : run 50650173709 at e94517a2 — success
-  candidate : the composition-root ref is NOT the head of main
-}
-
-class "Pass — 19" as PASS {
-  cases : TC-004, TC-005, TC-012, TC-014, TC-015, TC-016, TC-017, TC-018,
-  TC-020, TC-021, TC-022, TC-023, TC-024, TC-025, TC-027, TC-029, TC-030,
-  TC-032, TC-033
-  ref : run 50650173709 at e94517a2; TC-033 repeats on main at 50634013952
-}
-
-class "Fail — 1" as FAIL {
-  cases : TC-056
-  actual : a malformed month is defaulted to the current Madrid month
-  and the export proceeds — no refusal
-  defect : Issue 27
-}
-
-class "Partial — 18" as PART {
-  cases : TC-001, TC-002, TC-006, TC-007, TC-008, TC-009, TC-010, TC-013,
-  TC-019, TC-026, TC-028, TC-037, TC-038, TC-046, TC-051, TC-052, TC-055, TC-057
-  why : a sub-assertion executed and passed; the remainder is blocked or
-  was never asserted — a Partial never counts as a Pass
-}
-
-class "Blocked — 24" as BLOCK {
-  cases : TC-003, TC-011, TC-031, TC-034, TC-035, TC-036, TC-039, TC-040,
-  TC-041, TC-042, TC-045, TC-047, TC-048, TC-049, TC-050, TC-053,
-  TC-058 to TC-065
-  cause 1 — no script harness executes clocking-retry.js : Issue 5
-  cause 2 — constraint present, never fired : Issues 17, 19
-  cause 3 — no correction service or audit writer on the ref : Issue 15
-  cause 4 — designed boundary with no assertion at all : Issue 28
-}
-
-class "Not run — 3" as NRUN {
-  cases : TC-043, TC-044, TC-054
-  source : human measurement on the corporate network — Risk List R010
-}
-
-PASS --> B
-FAIL --> B
-PART --> B
-BLOCK --> B
-NRUN --> B
-
-note bottom of B
-  19 + 1 + 18 + 24 + 3 = 65. Every verdict names the run and the ref it was
-  read at. No verdict is recorded against a build that does not describe the
-  ref read, and none of these verdicts is read from the head of main.
-end note
-@enduml
-```
+**What this execution claims.** Nineteen Test Cases pass at run 50650173709 at e94517a2: the LDAP read over the wire with the empty-attribute entry, the CSV export contract in its eight columns with Madrid times and empty-never-zero, the clocking day's pair and its refusal of a second effective row, the category join and filter, and `ux_clocking_root` on a live PostgreSQL 18. One fails: the HR report page's month guard (Issue #27). Every other case is Partial or Blocked, each naming the change request that carries its cause. No acceptance criterion is verified by this execution and no risk of the register is retired by it. The verdict distribution and the three cases carrying none stand in **Verdicts** below.
 
 ### Test ideas — UC-001 clocking press, retry and the day rule
 
