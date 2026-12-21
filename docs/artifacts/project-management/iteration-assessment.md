@@ -1,8 +1,7 @@
 ## Document Control
 - Phase: Elaboration
-- Status: Draft — Elaboration iteration 3 record, written before the LCA milestone review reads it
+- Status: Draft — Elaboration iteration 4 record, written before the LCA milestone review reads it
 - Milestone Target: Lifecycle Architecture (LCA)
-
 ## Iteration Objectives Reached
 **Inception iteration 1 — the four phase objectives this iteration was planned against.** Judged against the exit criteria of the Iteration Plan (EC-1..EC-11) and the Test Evaluation Summary; the evidence for each is the artifact or test result named beside it.
 
