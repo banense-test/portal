@@ -2336,3 +2336,77 @@ end note
 
 **Whether the phase advances is not this record's to declare.** The LCA milestone review re-inspects every open finding record on this baseline, and the stakeholder is asked at Gate B, once, by the Management Reviewer after a satisfactory review. Five of the twelve exit criteria were not met and one partly met at this close; this record states the facts the review weighs.
 
+### Elaboration iteration 4 — rework required
+
+**The findings open at this assessment — seven records, no Critical.** They are listed as the findings ledger carries them now; the milestone review that follows re-inspects every one, and closure is the recording lens's act in that review, not this record's.
+
+| Finding | Severity | Criterion | Owner | Disposition at this assessment |
+|---|---|---|---|---|
+| Review Record#F2 (Management Reviewer) — the LCA Gate B progression record: Gate B was asked once at the E-1 close and refused, and the LCA reviews at the E-2 and E-3 closes returned Not Accepted | Major | exit-criterion-unmet | Management Reviewer (lens record) | **Open.** Not a correction: it closes when the Gate B question, re-asked fresh at this close after a satisfactory review, is granted |
+| Implementation Model#F10 (Code Reviewer) — the clocking POST endpoint in `ClockingModule.MapClockingEndpoints` catches only `ClockingRuleViolationException`; an authenticated session carrying no AD account claim reaches `PortalAuthorizer.ResolveCallerAsync`, throws `UnauthenticatedCallerException`, and nothing translates it, so the employee receives an unhandled 500 and the page script retries for five minutes before a self-inflicted report-to-HR | Minor | contained-defect | Implementer | **Open.** Catch `UnauthenticatedCallerException` in the POST endpoint and answer the SS-01 refusal inline as the page handlers do, with its white-box test. The Test Designer's gap row 20 is its case |
+| Software Architecture Document#F6 (Reviewer) — the Top technical risks table's rank-6 row restates R013 at a superseded magnitude against the owner's retired standing (exposure 3, Minor) | Minor | contained-defect | Software Architect | **Open.** State the retired standing or cite the Risk List's R013 row |
+| Design Model#F3 (Reviewer) — the CLS-027 Traceability row inverts the registered edge CON-013 → CLS-027 | Minor | trace-copied | Designer | **Open.** Rewrite the row as `\| CLS-027 \| CON-013 \| Derives \| — \|` |
+| Design Model#F4 (Reviewer) — `INT-009 ReadGroupMembershipAsync` has no consuming realization | Minor | contained-defect | Designer | **Open.** Remove it, or name the realization and carry it through the contracts in the same pass |
+| Design Model#F5 (Reviewer) — the Open → Corrected `InsertAsync` annotation contradicts INT-002's null-supersedes postcondition and SEQ-004 | Minor | contained-defect | Designer | **Open.** Change the annotation to the null-supersedes form |
+| Test Evaluation Summary#F9 (Reviewer) — the Test Summary and Defects and Incidents still carry the E-3 execution surface and the stale tracker read, at occurrence 2 | Minor | IARI-SCM | Test Manager | **Open.** Re-read the owners and restate over the E-4 execution and the fresh tracker read, keeping the owner-pointer form and the mission verdict unchanged |
+
+**No Critical finding is open.** No finding was recorded as closed by this iteration: closure belongs to the recording lens, in the review that follows.
+
+**Resolved this iteration** — each closure the recording lens's act in the E-4 code review: Implementation Model#F6 (vehicle decision on PR #24 — the corrected `IsMonthInRange()` form rides the reworked head), Implementation Model#F7 (the endpoint mapping is a `ClockingModule` extension called as one line; `Program.cs` carries module call lines only), Implementation Model#F8 (the response-class branch in `postPress`/`deliver`), Implementation Model#F9 (the script-harness test area landed and executed by CI), Change Request#F1, Test Case#F1 and the earlier trace-gap trio.
+
+**The two variances are registered as risks, not as findings.** Variance O (the composition merged onto the iteration branch; PR #33 is open; EC-30, EC-31, EC-36, EC-40 and EC-42 read partly met) and variance P (the spend) are recorded above with root cause and adjustment and each carries its trace into the Risk List — R014 re-scored Moderate, R011's avoid stage outstanding, R007 High. No artifact is defective for either.
+
+```plantuml
+@startuml
+title Portal — the findings open at the Elaboration E-4 close, by owner, and what closes each
+
+skinparam classAttributeIconSize 0
+
+package "Major — 1 record" as MAJ {
+  class "Review Record F2  Management Reviewer\nexit-criterion-unmet — the LCA Gate B progression:\ncloses on the stakeholder grant at the re-asked Gate B" as RR2
+}
+
+package "Minor — 6 records" as MIN {
+  class "Implementation Model F10  Code Reviewer\ncontained-defect — the clocking POST endpoint misses\nthe claim-absent half of SS-01" as IM10
+  class "Software Architecture Document F6  Software Architect\ncontained-defect — the rank-6 risks row restates R013\nat a superseded standing" as SAD6
+  class "Design Model F3  Designer\ntrace-copied — the CLS-027 row inverts the registered edge" as DM3
+  class "Design Model F4  Designer\ncontained-defect — INT-009 ReadGroupMembershipAsync\nhas no consuming realization" as DM4
+  class "Design Model F5  Designer\ncontained-defect — the InsertAsync annotation contradicts\nINT-002 null-supersedes" as DM5
+  class "Test Evaluation Summary F9  Test Manager\nIARI-SCM — the Test Summary and Defects and Incidents\ncarry the E-3 surface and tracker read" as TES9
+}
+
+class "Iteration Assessment — written before the milestone review" as REC {
+  status : the seven records open at this close are listed,
+  never as closed — each closure is its recording lens act
+  critical : none open
+}
+
+RR2 --> REC
+IM10 --> REC
+SAD6 --> REC
+DM3 --> REC
+DM4 --> REC
+DM5 --> REC
+TES9 --> REC
+
+note bottom of REC
+  No Critical finding is open. The milestone review that follows
+  re-inspects every record above; this record states facts, not verdicts.
+end note
+@enduml
+```
+
+**Scope and plan adjustments for the next iteration — recorded now, scheduled in the plan.**
+
+1. **EC-30, EC-31, EC-36, EC-40 and EC-42 carry into the next Elaboration iteration with their wording intact** — no criterion reworded, none waived (Iteration Plan, Evaluation Criteria).
+2. **The merge of PR #33 (`iteration/E3` → `main`) is the first Integrator work item** — its baseline tagged, then the Integrator's Architecture Build establishes a successful run of `.github/workflows/ci.yml` at the then-head of `main` (R011's avoid stage). Nothing in the Test line records a result on the head before it lands.
+3. **The Architecture Baseline Gate verdict is recorded on the merged build that will exist** — acceptance, or a departure raised as a Change Request (EC-36).
+4. **The Test Manager restates the Test Summary over the E-4 execution and a fresh tracker read** — Test Evaluation Summary#F9, the second half of EC-31 (work item 16).
+5. **Issues #5, #6, #7, #8, #15, #17, #18, #19, #20, #28, #34 and #35 are the executor work that follows** — each closes on the verification row its Issue names; the closure guard refuses #5 and #7 while their linked pull requests are open.
+6. **The two gap rows the E-4 execution exposed — rows 20 and 21 — are the Test Designer's to convert**, and Implementation Model#F10 is the defect gap row 20 hunts.
+7. **No risk is retired this iteration and none is upgraded on a guess** — R001, R006, R007, R008, R010, R011, R012 and R014 re-read; R014 re-scored Moderate (P2 × I4 = 8) on the composition merge; R007 stays High; R013 stays retired (Risk List).
+8. **The E-4 measurement is recorded here and in the Risk List's R007 row and is quoted nowhere else** — a per-iteration observation, not a phase actual: the only Elaboration actual the system records covers its three closed iterations (62,357,309 tokens, 2.7 h, 0 s queue). The next plan's forecast base is the measured actuals the system records, in both currencies, apart (this record, Reconciliation of the recorded spend and invocation figures; Iteration Plan#F2).
+9. **No declared scope is cut or deferred, and no agent role is added.** Eleven use cases stand; the remedy for a phase that does not close is another iteration of the phase, never a scope cut and never more parallel roles.
+
+**Whether the phase advances is not this record's to declare.** The LCA milestone review re-inspects every open finding record on this baseline, and the stakeholder is asked at Gate B, once, by the Management Reviewer after a satisfactory review. Five of the twelve exit criteria stood partly met and one was not met at this close; this record states the facts the review weighs.
+
