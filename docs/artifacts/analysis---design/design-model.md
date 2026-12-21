@@ -2964,6 +2964,305 @@ TBL-004 carries three nullable subject columns constrained by `ck_audit_subject`
 
 The persistence content (persisted-classes inventory, record-family table, physical schema, index strategy, O/R mapping, migration and TBL traceability) lives in this section, under Design Packages and Classes, as the Design Overview section map states.
 
+### Construction design classes — API-001 the clocking press endpoint
+
+The clocking press is the one write the browser itself makes, so it does not travel from CLS-011 directly to INT-001: a page-level script cannot call an interface. The path is CLS-011 → `POST /api/clocking/press` (API-001) → `ClockingPressHandler` → INT-001 `RecordPressAsync` → CLS-013. API-001 and the handler are the design of that path; the handler and `ClockingDay` carry no CLS label, as the model's value objects and helpers do not — they are part of the contract of the class that declares them.
+
+```plantuml
+@startuml
+title Design classes — COMP-002 Clocking Service, COMP-003 HR Clocking Operations, COMP-004 Clocking Report Export
+
+skinparam classAttributeIconSize 0
+
+package "COMP-002 Clocking Service" {
+  interface "IClocking\nINT-001" as ICLK {
+    + TodayStatusAsync(account : string) : Task<ClockingStatus>
+    + RecordPressAsync(account : string, kind : ClockingKind, pressedAtUtc : DateTimeOffset, idempotencyKey : Guid) : Task<RecordedClocking>
+    + CurrentMonthHistoryAsync(account : string, year : int, month : int) : Task<IReadOnlyList<ClockingRecord>>
+  }
+
+  interface "API-001 POST /api/clocking/press\nCOMP-002" as API1 {
+    + request body: kind, pressedAtUtc, idempotencyKey
+    + 200: recordedAtUtc, calendarDate, wasDuplicate
+    + 400: error — body malformed
+    + 409: error — CON-001 day rule violated
+  }
+
+  class "ClockingPressHandler\nsupporting class — no CLS label" as HANDLER <<control>> {
+    - _clocking : IClocking
+    - _authorisation : IAuthorisation
+    + HandleAsync(principal : ClaimsPrincipal, request : ClockingPressRequest) : Task<ClockingPressOutcome>
+    + TryParseRequest(json : string, out request, out error) : bool
+  }
+
+  class "CLS-012 ClockingService" as ClockingService <<service>> {
+    - _store : IClockingRepository
+    - _time : TimeProvider
+    + TodayStatusAsync(account : string) : Task<ClockingStatus>
+    + RecordPressAsync(account : string, kind : ClockingKind, pressedAtUtc : DateTimeOffset, idempotencyKey : Guid) : Task<RecordedClocking>
+    + CurrentMonthHistoryAsync(account : string, year : int, month : int) : Task<IReadOnlyList<ClockingRecord>>
+  }
+
+  class "CLS-013 ClockingRecord" as ClockingRecord <<entity>> {
+    + Id : long
+    + EmployeeAccount : string
+    + CalendarDate : DateOnly
+    + Kind : ClockingKind
+    + PressedAtUtc : DateTimeOffset
+    + IdempotencyKey : Guid?
+    + IsCorrection : bool
+    + SupersedesClockingId : long?
+    + IsEffective() : bool
+  }
+
+  enum "ClockingKind" as CK {
+    ClockIn
+    ClockOut
+  }
+
+  class "ClockingStatus" as ClockingStatus <<value>> {
+    + CalendarDate : DateOnly
+    + ClockInAtUtc : DateTimeOffset?
+    + ClockOutAtUtc : DateTimeOffset?
+    + IsComplete : bool
+  }
+
+  class "RecordedClocking" as RecordedClocking <<value>> {
+    + Id : long
+    + PressedAtUtc : DateTimeOffset
+    + CalendarDate : DateOnly
+    + WasDuplicate : bool
+  }
+}
+
+package "COMP-003 HR Clocking Operations" {
+  interface "IHRClocking\nINT-002" as IHR {
+    + MonthOverviewAsync(year : int, month : int) : Task<IReadOnlyList<ClockingOverviewRow>>
+    + CorrectAsync(command : ClockingCorrection) : Task<CorrectionResult>
+    + InsertAsync(command : ClockingCorrection) : Task<CorrectionResult>
+  }
+
+  class "CLS-014 HrClockingService" as HrClockingService <<service>> {
+    - _store : IPortalStore
+    - _audit : IAuditTrail
+    + MonthOverviewAsync(year : int, month : int) : Task<IReadOnlyList<ClockingOverviewRow>>
+    + CorrectAsync(command : ClockingCorrection) : Task<CorrectionResult>
+    + InsertAsync(command : ClockingCorrection) : Task<CorrectionResult>
+    - ValidateDay(command : ClockingCorrection, effective : ClockingRecord?) : ValidationResult
+  }
+
+  class "ClockingCorrection" as ClockingCorrection <<command>> {
+    + EmployeeAccount : string
+    + CalendarDate : DateOnly
+    + Kind : ClockingKind
+    + TimeLocal : TimeOnly
+    + Reason : string
+  }
+
+  class "ClockingOverviewRow" as ClockingOverviewRow <<value>> {
+    + EmployeeAccount : string
+    + CalendarDate : DateOnly
+    + ClockInLocal : TimeOnly?
+    + ClockOutLocal : TimeOnly?
+    + IsComplete : bool
+    + IsCorrected : bool
+  }
+
+  class "CorrectionResult" as CorrectionResult <<value>> {
+    + Succeeded : bool
+    + Refusal : string?
+    + ClockingId : long?
+  }
+}
+
+package "COMP-004 Clocking Report Export" {
+  interface "IClockingExport\nINT-003" as IEXP {
+    + ExportMonthAsync(year : int, month : int) : Task<ExportResult>
+  }
+
+  class "CLS-015 ClockingReportExporter" as ClockingReportExporter <<service>> {
+    - _store : IPortalStore
+    - _categories : ICategoryRegistry
+    - _directory : IADDirectoryRead
+    + ExportMonthAsync(year : int, month : int) : Task<ExportResult>
+    - GroupByEmployeeDay(clockings : IReadOnlyList<ClockingRecord>) : IReadOnlyList<EmployeeDay>
+    - ResolveNames(accounts : IReadOnlySet<string>) : Task<IReadOnlyDictionary<string, AdUserRecord>>
+  }
+
+  class "CLS-016 ExportRow" as ExportRow <<value>> {
+    + EmployeeId : string
+    + FullName : string
+    + WorkerCategory : string?
+    + Date : DateOnly
+    + ClockIn : TimeOnly?
+    + ClockOut : TimeOnly?
+    + HoursWorked : decimal?
+    + Corrected : bool
+    + ToCsvLine() : string
+  }
+
+  class "ExportResult" as ExportResult <<value>> {
+    + FileName : string
+    + RowCount : int
+    + Csv : Stream
+  }
+}
+
+API1 --> HANDLER : the mapped request
+HANDLER --> ICLK : INT-001 RecordPressAsync
+ICLK <|.. ClockingService
+ClockingService --> ClockingRecord : reads, appends
+ClockingService ..> ClockingStatus : returns
+ClockingService ..> RecordedClocking : returns
+ClockingService ..> CK
+
+IHR <|.. HrClockingService
+HrClockingService --> ClockingRecord : appends a superseding row
+HrClockingService --> IAuditTrail : append in the same transaction
+HrClockingService ..> ClockingCorrection : takes
+HrClockingService ..> ClockingOverviewRow : returns
+HrClockingService ..> CorrectionResult : returns
+
+IEXP <|.. ClockingReportExporter
+ClockingReportExporter ..> ExportRow : builds
+ClockingReportExporter ..> ExportResult : returns
+ClockingReportExporter --> ICategoryRegistry : reads category by AD user id
+ClockingReportExporter --> IADDirectoryRead : reads FullName
+
+note bottom of ClockingService
+  NFR-001: RecordPressAsync is one insert and no external call.
+  SS-03: it never calls IAuditTrail — the stored row already carries
+  who (EmployeeAccount) and when (PressedAtUtc).
+  AC-005: a repeated IdempotencyKey returns the stored row with
+  WasDuplicate = true and writes nothing.
+end note
+note bottom of HANDLER
+  The one HTTP entry the portal takes a browser write on (CON-012).
+  The account comes from the session through INT-007 — never from the
+  request body (CON-009). The module file of COMP-002 maps API-001 and
+  the host file adds one call line (SAD — Composition root).
+end note
+note bottom of HrClockingService
+  SS-12: a correction appends a new row with IsCorrection = true and
+  SupersedesClockingId = the effective row; the original row is never
+  updated and never deleted. The correction and its audit row share
+  one transaction through IPortalStore.
+end note
+note bottom of ExportRow
+  FR-009 / SS-07: the eight columns in the declared order. ClockOut and
+  HoursWorked stay null (empty in the CSV) where no clock-out exists.
+  ToCsvLine formats with InvariantCulture.
+end note
+@enduml
+```
+
+### Construction design classes — ClockingDay, the one home of the Europe/Madrid day rule
+
+A stored `CalendarDate` is resolved once, at accept time, in Europe/Madrid (SS-04). Four classes need the same resolution; a single helper holds it so no class re-implements the time-zone rule and no two of them can disagree.
+
+```plantuml
+@startuml
+title Design classes — ClockingDay: the one home of the Europe/Madrid day rule and the month window (CON-001, CON-008, SS-04)
+
+skinparam classAttributeIconSize 0
+
+class "ClockingDay\nsupporting class — no CLS label" as DAY <<static helper>> {
+  + ResolveCalendarDate(pressedAtUtc : DateTimeOffset) : DateOnly
+  + ResolveMadrid(instant : DateTimeOffset) : DateTimeOffset
+  + ToMadrid(pressedAtUtc : DateTimeOffset) : TimeOnly
+  + MonthWindow(year : int, month : int) : (From : DateOnly, To : DateOnly)
+}
+
+class "CLS-012 ClockingService" as SVC
+class "CLS-014 HrClockingService" as HROPS
+class "CLS-015 ClockingReportExporter" as EXP
+class "CLS-002 ClockingView" as VIEW
+class "CLS-007 ClockingReportPage" as PAGE
+
+SVC ..> DAY : ResolveCalendarDate — the CalendarDate it stores
+VIEW ..> DAY : ResolveCalendarDate — today for the button and the history
+HROPS ..> DAY : MonthWindow — the month the overview reads
+EXP ..> DAY : ToMadrid — the HH:mm the CSV writes
+PAGE ..> DAY : ResolveCalendarDate — the month the page opens on
+
+note right of DAY
+  CON-008: every instant is stored in UTC and resolved to a day in
+  Europe/Madrid. MonthWindow is the Madrid month: 00:00 on the first
+  day to 23:59:59 on the last (SS-07).
+  CON-001: a calendar date is never a query expression — it is resolved
+  here once at accept time and stored (SS-04).
+  One home for the rule: no class re-implements it.
+end note
+@enduml
+```
+
+### Construction design classes — composition root and testability seams
+
+Each component registers itself and maps its own routes through one module file under `src/Portal.Web/Composition/`; the host file adds one call line per module and reads no request (Software Architecture Document — Implementation View, Composition root). Every seam a test substitutes is an interface the component already exposes — no seam crosses a subsystem boundary.
+
+```plantuml
+@startuml
+title Portal — composition root and testability seams: the modules of the C-1 slice and the interface each seam substitutes
+
+skinparam componentStyle rectangle
+
+package "src/Portal.Web/Composition — one module file per component" {
+  class "ClockingModule.cs\nAddClockingModule · MapClockingEndpoints" as M_CLK <<module>>
+  class "DirectoryModule.cs\nAddDirectoryModule" as M_DIR <<module>>
+  class "ExportModule.cs\nAddExportModule" as M_EXP <<module>>
+  class "IdentityModule.cs\nAddIdentityModule" as M_IDN <<module>>
+}
+
+class "src/Portal.Web/Program.cs\none call line per module — no route, no request body" as PROG <<host>>
+
+PROG --> M_IDN : AddIdentityModule
+PROG --> M_CLK : AddClockingModule
+PROG --> M_CLK : MapClockingEndpoints
+PROG --> M_DIR : AddDirectoryModule
+PROG --> M_EXP : AddExportModule
+
+note right of PROG
+  TryAddSingleton makes the store options and the clocking repository one
+  instance across the modules that need them, so no module rewrites
+  another module's registration.
+end note
+note bottom of M_CLK
+  API-001 POST /api/clocking/press is mapped here, in the module of the
+  component that owns it — the host file maps no route and imports no
+  area's namespace.
+end note
+
+package "Testability entry points — the interface each seam substitutes" {
+  interface "IClocking — INT-001" as T1
+  interface "IAuthorisation — INT-007" as T2
+  interface "IClockingRepository" as T3
+  interface "IADDirectoryRead — INT-009" as T4
+  interface "ICategoryRegistry — INT-006" as T5
+  interface "IClockingExport — INT-003" as T6
+  interface "TimeProvider — the clock seam of INT-001 and the clocking page" as T7
+}
+
+M_CLK --> T1 : CLS-012 ClockingService
+M_CLK --> T3 : NpgsqlClockingRepository
+M_CLK --> T7 : TimeProvider.System
+M_IDN --> T2 : CLS-023 PortalAuthorizer
+M_DIR --> T4 : CLS-026 LdapDirectoryGateway
+M_DIR --> T5 : CLS-021 WorkerCategoryService
+M_EXP --> T6 : CLS-015 ClockingReportExporter
+
+note bottom of T7
+  Observable state a test reads without a private accessor:
+  ClockingStatus.CalendarDate and IsComplete (INT-001 TodayStatusAsync);
+  RecordedClocking.WasDuplicate (the AC-005 duplicate answer);
+  ClockingPressOutcome.Accepted and Refusal (the 400 and 409 answers);
+  ExportResult.RowCount and Csv (the eight-column contract);
+  DirectoryEntry fields left null where AD returned nothing (R001).
+  The clock seam makes the Madrid-midnight boundary a driven case, not a
+  wait: the same instant on two sides of midnight resolves two dates.
+end note
+@enduml
+```
+
 ## Interface Contracts
 Eleven interfaces, one per component boundary the Software Architecture Document defines. INT-001..INT-010 are the class-diagram interfaces above; INT-011 is the publication boundary of COMP-012.
 
