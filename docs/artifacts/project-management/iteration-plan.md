@@ -544,18 +544,18 @@ endlegend
 @enduml
 ```
 ## Use Cases and Scenarios Addressed
-The scope of an iteration is a selected set of use cases, by identifier. Construction C-1 selects the three High-volatility use cases — UC-001, UC-007, UC-009 — and builds them into the declared behaviour: implemented, integrated and tested end to end on the head of `main`. It drops none: eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011.
+The scope of an iteration is a selected set of use cases, by identifier. Construction C-2 selects the five news use cases — UC-002, UC-003, UC-004, UC-005, UC-006 — and carries the three C-1 use cases forward to the head of `main`: UC-001, UC-007 and UC-009 are built and tested at the iteration ref and reach the head only through the merge chain this iteration holds. It drops none: eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011.
 
-| UC | Traces to | Volatility | Construction C-1 | Scenarios the iteration carries |
+| UC | Traces to | Volatility | Construction C-2 | Scenarios the iteration carries |
 |---|---|---|---|---|
-| UC-001 | FR-001 | High | Implemented, integrated, tested end to end | Main flow; A1 completed pair today; A2 network down at press time (AC-005 — the localStorage hold, the client timestamp and the idempotency key); A3 clock-out never made (CON-001, CON-002); A4 double submit. The clocking page's page-level script (CON-012), the idempotency key (`ux_clocking_idempotency_key`) and the supersession chain are exercised by the script harness and the store assertions |
-| UC-007 | FR-007 | High | Implemented, integrated, tested end to end | Main flow; A1 empty AD job title or extension (R001); A2 LDAP unreachable and the no-connection state (AC-005); A3 no category / category filter. The LDAP read is exercised over the wire against the stand-in directory the gateway binds to over TCP |
-| UC-009 | FR-009 | High | Implemented, integrated, tested end to end | Main flow; A1 clock-in without clock-out (empty ClockOut and HoursWorked, the row still exported); A2 day with no clocking (no row); A3 no worker category (empty); A4 corrected or inserted clocking (Corrected = Y); A7 directory unreachable; A8 the malformed month reference refused inline (UC-009 A8, TC-056) |
-| UC-002 | FR-002 | Low | Not this iteration — C-2 | Main flow, alternatives A1..A4 |
-| UC-003 | FR-003 | Low | Not this iteration — C-2 | Main flow, alternatives A1..A4; the audited publish path |
-| UC-004 | FR-004 | Low | Not this iteration — C-2 | Main flow, alternatives A1..A4 |
-| UC-005 | FR-005 | Low | Not this iteration — C-2 | Main flow, alternatives A1..A3 |
-| UC-006 | FR-006 | Medium | Not this iteration — C-2 | Main flow, alternatives A1..A4; the featured-at-most-one invariant (CON-003) |
+| UC-002 | FR-002 | Low | Implemented, integrated, tested end to end — this iteration's increment | Main flow; A1..A4. The news list sorted by date, the category filter over the four closed values (CON-021), the featured banner where HR has set the flag; one-way reading for employees — no comments, no reactions; no news archive screen (CON-004) |
+| UC-003 | FR-003 | Low | Implemented, integrated, tested end to end | Main flow; A1..A4. HR publishes title, body, date and category; the publication audited with author and timestamp (NFR-003) on CLS-025 AuditRecord with its subject per `ck_audit_subject` |
+| UC-004 | FR-004 | Low | Implemented, integrated, tested end to end | Main flow; A1..A4. HR edits a published item — a typo never forces a republish — and the edit is audited exactly like the publication |
+| UC-005 | FR-005 | Low | Implemented, integrated, tested end to end | Main flow; A1..A3. Unpublishing hides and never deletes (CON-004); an unpublished featured item is un-featured and no other item is promoted (CON-003) |
+| UC-006 | FR-006 | Medium | Implemented, integrated, tested end to end | Main flow; A1..A4. HR sets or clears the featured flag manually; featuring one un-features the previous (`trg_news_item_featured_clear`); HR may leave none and the banner does not appear; no rule features an item by itself (CON-003) |
+| UC-001 | FR-001 | High | Carried — implemented and tested at the iteration ref; reaches the head through the merge chain | Main flow; A1 completed pair today; A2 network down at press time (AC-005 — the localStorage hold, the client timestamp and the idempotency key); A3 clock-out never made (CON-001, CON-002); A4 double submit |
+| UC-007 | FR-007 | High | Carried — implemented and tested at the iteration ref; reaches the head through the merge chain | Main flow; A1 empty AD job title or extension (R001); A2 LDAP unreachable and the no-connection state; A3 no category / category filter |
+| UC-009 | FR-009 | High | Carried — implemented and tested at the iteration ref; reaches the head through the merge chain | Main flow; A1 clock-in without clock-out (empty ClockOut and HoursWorked, the row still exported); A2 day with no clocking (no row); A3 no worker category (empty); A4 corrected or inserted clocking (Corrected = Y); A7 directory unreachable; A8 the malformed month reference refused inline (TC-056, TC-057) |
 | UC-008 | FR-008 | Low | Not this iteration — C-3 | Main flow, alternatives A1..A4; the audited category write |
 | UC-010 | FR-010 | Medium | Not this iteration — C-3 | Main flow, alternatives A1..A4 |
 | UC-011 | FR-011 | Medium | Not this iteration — C-3 | Main flow, alternatives A1..A6; the audited correction path |
@@ -566,9 +566,10 @@ The scope of an iteration is a selected set of use cases, by identifier. Constru
 |---|---|---|
 | Inception I-1 to I-3 (closed) | UC-001..UC-011 baselined; UC-001, UC-007, UC-009 specified | The boundary, the actors, the mechanisms each UC includes, the risks scored against them |
 | Elaboration E-1 to E-4 (closed) | UC-001, UC-007, UC-009 | The architecture baselined and proved on the head of `main`; the other eight detailed against the baseline |
-| Construction C-1 (CURRENT) | UC-001, UC-007, UC-009 | **Implemented, integrated and tested end to end** — the mechanisms become the declared behaviour on the head |
-| Construction C-2 (NEXT) | UC-002, UC-003, UC-004, UC-005, UC-006 | News implemented, integrated and tested; the featured-at-most-one invariant (CON-003) verified at the store; the audit row per publish, edit and unpublish (NFR-003) |
+| Construction C-1 (closed — IOC not passed) | UC-001, UC-007, UC-009 | Implemented, integrated and tested at the iteration ref; the iteration-close pull request `PR #39` open on one build-structure remediation, so the increment is not on the head of `main` |
+| Construction C-2 (CURRENT) | UC-002, UC-003, UC-004, UC-005, UC-006 (increment); UC-001, UC-007, UC-009 carried | News implemented, integrated and tested; the featured-at-most-one invariant (CON-003) verified at the store; the audit row per publish, edit and unpublish (NFR-003); the C-1 increment landed on the head by the merge chain |
 | Construction C-3 | UC-008, UC-010, UC-011 | Category assignment and HR clocking operations implemented; User Documentation written; the IOC milestone review |
+| Construction C-4 | Carried scope, re-selected at the C-3 close | The iteration the Construction C-1 close proved necessary — scope not yet executable on the head of `main` |
 | Transition T-1 | UC-001..UC-011 | Acceptance tests over the whole declared scope; Release Notes |
 ## Evaluation Criteria
 Two layers kept apart: **(a)** every acceptance criterion the stakeholder declared, cited by identifier — each addressed this iteration or deferred to a named iteration, none absent; and **(b)** this iteration's own exit criteria.
