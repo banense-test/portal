@@ -2,6 +2,7 @@
 - Phase: Construction
 - Status: Draft — Construction iteration 2
 - Milestone Target: Initial Operational Capability (IOC)
+
 ## Tailoring Overview
 Portal is an internal web portal for Cuba Corp: clocking (FR-001, FR-010, FR-011), internal news (FR-002 to FR-006), corporate directory (FR-007, FR-008) and the monthly CSV export (FR-009). This document holds only the project's deltas from the IARI Development Case baseline; the baseline holds the roster, the CORE catalog, the canonical intensity matrix and the ownership map, and is not restated here.
 
