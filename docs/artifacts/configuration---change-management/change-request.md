@@ -365,6 +365,14 @@ note bottom of I15
   assignment path. It also holds the merge of the vehicles that
   carry #5 and #7.
 end note
+note bottom of I18
+  Issue #18 is a precondition on the evidence #17 and #19 produce:
+  a run without the store reports green.
+end note
+note bottom of I28
+  Issue #28 carries the eleven cases it names: TC-057 left its list
+  when Issue #34 restated it.
+end note
 @enduml
 ```
 
