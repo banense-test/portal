@@ -785,6 +785,8 @@ end note
 
 ### Test ideas — UC-001 clocking press, retry and the day rule
 
+Ranked by probability of failure times impact. Each idea names the TC-NNN that hunts it; an idea no TC-NNN hunts is a gap row under Coverage Gaps.
+
 | Rank | The idea — the failure it hunts | Boundary value | Expected result | Where it lands |
 |---|---|---|---|---|
 | 1 | A retried POST is accepted twice and the CSV later exports the duplicate as fact | the same idempotency key, replayed 1 s and 240 s after the press, and twice concurrently | one `clocking_record` row per key; the second answer carries the first recorded time | TC-001, TC-002 |
@@ -810,6 +812,37 @@ end note
 | 3 | A clock-out with no clock-in is offered as the next button after an unsuccessful first press | Clock Out refused, page re-read | the button still offers Clock In | TC-006 |
 
 **Boundary values this group owns.** The clocking day: 00:00:00 and 23:59:59 Europe/Madrid on one date (TC-008, TC-007); one second either side of midnight (TC-007, TC-011). The retry window: 299 s, 300 s, 301 s (TC-003). The pair count: zero, one, two effective rows of a kind on one date (TC-004, TC-005, TC-006). The idempotency key: the same key at 1 s and at 240 s, and two keys racing (TC-002). The held press's owner: the session that created it against the session that delivers it (TC-067). The accepted client time: the server's own instant against a client instant minutes, hours and one day away from it (TC-068). The session's claim set: a session carrying the AD account claim against one carrying none (TC-069; TC-055 covers the anonymous caller and TC-038 the employee on an HR-only operation). The month the employee's own history resolves: 00:30 Madrid on 1 July against 22:30Z on 30 June (TC-070). The store's precondition: the connection variable present against absent (Issue #18 — the run states whether the store assertions executed).
+
+```plantuml
+@startuml
+title Portal — TC-069 and TC-070: the two rank 2 failures on the UC-001 path, converted from gap rows 20 and 21
+
+participant "Employee browser\nCLS-011 clocking page script" as JS
+participant "Clocking endpoint\nClockingModule MapClockingEndpoints" as EP
+participant "CLS-023 PortalAuthorizer\nINT-007 ResolveCallerAsync" as AUTH
+database "TBL-001 clocking_record" as DB
+
+== TC-069 — an authenticated session carrying no AD account claim presses Clock In ==
+JS -> EP : POST { pressedAtUtc, idempotencyKey } — session authenticated,\nno sAMAccountName claim
+EP -> AUTH : ResolveCallerAsync(principal)
+AUTH --> EP : UnauthenticatedCallerException
+EP --> JS : 401 session-ended refusal — the terminal 4xx class\n(TC-050 asserts the class; TC-069 asserts the status)
+JS --> JS : pending press cleared, zero timers, no report-to-HR notice
+note over DB
+  Row count 0 — no clocking is lost and nobody is sent to HR.
+end note
+
+== TC-070 — the employee's own current-month history resolved from the Madrid month ==
+JS -> EP : the employee clocks in at 00:30 Madrid on 1 July (22:30Z on 30 June)
+EP --> JS : the clocking stored against calendar_date 2026-07-01
+JS -> EP : open own current-month history at the same instant
+note over JS
+  Resolved from the UTC date the month is June and the clocking just made
+  is absent. Resolved from the Europe/Madrid date the month is July and the
+  clocking is in the history the page renders.
+end note
+@enduml
+```
 
 ### Test ideas — UC-007 directory read, categories and the empty attribute
 
