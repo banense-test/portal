@@ -573,7 +573,7 @@ note bottom of EV
   with the run and the ref it was read at. No result is recorded against a build that
   does not describe the ref read — the head-of-main condition is the Risk List's R011
   row. NFR-002 and NFR-007 carry no Test Case: both are observations on the corporate
-  estate. TC-066, TC-067 and TC-068 carry no verdict yet.
+  estate.
 end note
 @enduml
 ```
