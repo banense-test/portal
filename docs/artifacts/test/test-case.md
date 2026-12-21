@@ -1282,6 +1282,144 @@ end note
 @enduml
 ```
 
+### TC-069 to TC-081 — the thirteen Coverage Gaps rows converted into Test Cases
+
+Each case converts one numbered row of the Coverage Gaps ledger and keeps its number. TC-069 and TC-070 hunt the UC-001 path Construction C-1 delivers; the other eleven hunt a failure on one of the eight use cases whose screens C-2 and C-3 build, and are designed now so the assertion exists before the screen does. None reads the base seed: each arranges its own datum.
+
+| TC | The failure it targets | Precondition | Input data | Expected outcome | Pass/fail criterion | Interface point | Automation / evidence |
+|---|---|---|---|---|---|---|---|
+| TC-069 | **Gap row 20.** An authenticated session carrying no AD account claim presses Clock In: the endpoint answers an unhandled server error, the page script reads the 5xx as transient and retries to the 300-second window, and the employee is told to report a clocking the product lost | `0001_baseline` applied; an injected clock at 2026-06-22 15:03:05Z; no clocking for `a.gomez`; the session authenticated against the stand-in OIDC issuer with **no** sAMAccountName claim | `POST /api/clocking/press` with `{ kind: ClockIn, pressedAtUtc: 2026-06-22T15:03:05Z, idempotencyKey: K1 }` under that principal; then the same answer read by the page script harness | The endpoint answers **401** with the session-ended message; zero `clocking_record` rows exist for `K1`; the page script treats the 4xx as terminal — pending press cleared, zero timers, no retry, and no report-to-HR notice | Pass: status 401, zero rows for `K1`, no retry and no report-to-HR notice rendered. Fail: a 5xx, a row written, or a retry that runs to 300 s | API-001 `POST /api/clocking/press`; `ClockingPressHandler.AnswerAsync`; INT-007 `ResolveCallerAsync`; CLS-011 script; TBL-001 | CI — Suite CLOCK-SYS; `An_authenticated_session_with_no_account_claim_is_answered_401_and_writes_no_row` plus a harness scenario asserting the terminal 4xx class on a 401 answer |
+| TC-070 | **Gap row 21.** The employee's own current-month history is resolved from the UTC month instead of the Europe/Madrid month, so a clocking made just after midnight on the first of the month is absent from the month the page shows | `0001_baseline` applied; an injected clock reading 2026-06-30 22:30:00Z (00:30 on 1 July Madrid); `a.gomez` holds one clocking at 22:30:00Z | Load CLS-002 ClockingView as the `a.gomez` session and read the month the page resolves for its own history, and the arguments of the call it makes | The page resolves the month **July 2026** — the Europe/Madrid month of the instant — calls INT-001 `CurrentMonthHistoryAsync('a.gomez', 2026, 7)` and renders the 2026-07-01 clocking in its history | Pass: the month resolved is (2026, 7) and the clocking just made appears in the history. Fail: June 2026 with an empty history, or any call carrying (2026, 6) | CLS-002 `ClockingModel.LoadAsync`; INT-001 `CurrentMonthHistoryAsync`; `ClockingDay.ResolveCalendarDate`; the injected clock | CI — Suite CLOCK-SYS; the same assertion `The_history_shows_the_callers_own_clockings_with_Madrid_times` carries, at the injected instant, with the month argument asserted (2026, 7) |
+| TC-071 | **Gap row 2.** An unpublished news item stays reachable by a direct identifier or URL — the employee reads what HR hid | `0001_baseline` applied; one published item P and one unpublished item U for the same category; employee session | (a) `ListPublishedAsync(category)`; (b) a GET for item U by its identifier on every news route | (a) the returned list carries P and never U; (b) every direct read of U is refused or absent — no screen and no endpoint returns its title or body | Pass: U appears in no list and in no direct read. Fail: U returned by its identifier, or reachable through any route | INT-004 `ListPublishedAsync`; CLS-003 News view; TBL-002 | CI — Suite NEWS-SYS; `an unpublished item is absent from the list and from a direct read by its identifier` |
+| TC-072 | **Gap row 3.** Two HR sessions each feature a different item at the same moment — the at-most-one invariant held only in the form HR happens to use | `0001_baseline` applied; two published items A and B, neither featured; two HR sessions | Concurrent `SetFeaturedAsync(A, true)` and `SetFeaturedAsync(B, true)` issued on two connections | The store resolves one winner: after both commit, `count(is_featured) = 1`; the loser either waits and clears the other or is refused, and no exception escapes as an unhandled error | Pass: exactly one featured row after both complete. Fail: two featured rows, or a 500 surfaced to HR | TBL-002 `ux_news_item_featured`, `trg_news_item_featured_clear`; INT-004 `SetFeaturedAsync` | CI — Suite NEWS-STORE; two concurrent transactions on the ephemeral PostgreSQL 18 asserting `count(is_featured) = 1` |
+| TC-073 | **Gap row 4.** Unpublishing the featured item leaves the flag on, or promotes another item — the banner still appears, or an item nobody chose becomes the banner | `0001_baseline` applied; item A featured and published; item B published and not featured; HR session | `UnpublishAsync(A)` | A is `IsPublished = false` and `IsFeatured = false`; B stays `IsFeatured = false`; the news list renders with no banner; A's row and its audit rows remain | Pass: zero featured rows after the unpublish and the row still present. Fail: A still featured, or B featured | INT-004 `UnpublishAsync`; TBL-002; CLS-003 News view | CI — Suite NEWS-SYS; `unpublishing the featured item clears the flag, promotes nothing and keeps the row` |
+| TC-074 | **Gap row 6.** Clearing a worker's category leaves the link row, drops the person from the directory, or writes no audit row | `0001_baseline` applied; `a.ramirez` linked to `Contractor` in TBL-003; the stand-in directory carries her entry; HR session | `ClearAsync('a.ramirez')`; then read the directory entry, the export row and TBL-004 | No link row exists for `a.ramirez`; her directory entry is still returned with the category column blank; the export row carries an empty `WorkerCategory`; exactly one `CategoryChanged` audit row names her AD user id | Pass: link removed, entry and export row present with a blank category, one audit row. Fail: a default category, the person missing, or no audit row | INT-006 `ClearAsync`; INT-005 `SearchAsync`; INT-008 `AppendAsync`; TBL-003, TBL-004 | CI — Suite CAT-SYS; `clearing the category removes the link, keeps the person and appends one audit row` |
+| TC-075 | **Gap row 8.** The HR clocking overview writes — a read that inserts a row, or audits every page view | `0001_baseline` applied; base seed F1..F6; HR session | `MonthOverviewAsync(2026, 6)` called three times; the row counts of TBL-001 and TBL-004 read before and after | Every call returns the same rows; TBL-001 and TBL-004 row counts are unchanged; no audit row is appended for a page view | Pass: both counts unchanged after three reads. Fail: any row inserted or any audit row appended | INT-002 `MonthOverviewAsync`; TBL-001, TBL-004 | CI — Suite HR-SYS; `the overview is a read and changes nothing in either table` |
+| TC-076 | **Gap row 10.** The HR clocking overview omits an incomplete day — a day carrying a ClockIn and no ClockOut does not appear, so HR never sees the incident the overview exists to surface | `0001_baseline` applied; base seed F2 (`a.gomez`, 2026-06-23, ClockIn only) and F1 (complete pair, 2026-06-22); HR session | `MonthOverviewAsync(2026, 6)` | A row exists for 2026-06-23 marked incomplete, with the clock-in time and no clock-out; it belongs to 2026-06-23 only and never to 2026-06-24 | Pass: the incomplete day is present and marked incomplete for its own date. Fail: the day missing, or shown complete | INT-002 `MonthOverviewAsync`; CLS-007 ClockingReportPage | CI — Suite HR-SYS; `an incomplete day is listed as incomplete for its own calendar date` |
+| TC-077 | **Gap row 13.** An edit writes no audit row of its own, or an unpublished item is edited back into view | `0001_baseline` applied; one published item P and one unpublished item U; HR session | (a) `EditAsync(P, corrected title)`; (b) `EditAsync(U, new title)` | (a) the item keeps its identity and its publication row, and exactly one `NewsEdited` audit row naming P is appended; (b) the edit is refused — U stays unpublished and no audit row is written | Pass: one `NewsEdited` row for (a) and a refusal with zero rows for (b). Fail: no audit row for (a), or U republished by (b) | INT-004 `EditAsync`; INT-008 `AppendAsync`; TBL-004; `ck_audit_subject` | CI — Suite NEWS-SYS; `an edit appends its own audit row and an unpublished item is not edited back into view` |
+| TC-078 | **Gap row 14.** An item is featured by a rule of the portal's own — a most-recent, most-read or expiry criterion promotes it | `0001_baseline` applied; three published items, none featured, dated 2026-06-01, 06-10 and 06-20; an injected clock reading 2026-07-30 | `ListPublishedAsync(null)` at the injected instant, and again after a publish with `Feature = false` | No item is featured at any read: `Featured` is null and no banner is rendered; no code path sets `IsFeatured` except an HR command that sets it | Pass: zero featured rows and no banner with HR having set no flag. Fail: any item featured by the portal | INT-004 `ListPublishedAsync`; TBL-002; CLS-003 News view | CI — NEWS-SYS; `no item is featured unless HR set the flag, at an injected clock past every item's date` |
+| TC-079 | **Gap row 15.** The news view shows a cached list while the corporate network is down — a stale copy served as current | `0001_baseline` applied; two published items; the portal reachable, then the portal unreachable for the second read | (a) a news read with the portal reachable; (b) a news read with it unreachable | (b) renders the no-connection message and no item list; nothing is stored on the device between the two reads — the second read reads no local copy | Pass: the no-connection state rendered, zero items shown, no client-side store written. Fail: any item rendered from a local copy | CLS-003 News view; `NoConnectionView`; SS-11 | CI — Suite NEWS-SYS; `the news view caches nothing and shows the no-connection state` |
+| TC-080 | **Gap row 16.** A category assignment or a clear writes to Active Directory — the portal writes to a system Infrastructure owns | The stand-in directory's write counter at 0; HR session; the stand-in carries `a.ramirez` | `AssignAsync('a.ramirez', WorkerCategory.Intern)` then `ClearAsync('a.ramirez')` | Both succeed against TBL-003; the stand-in directory records **zero** write, modify or delete operations | Pass: the directory's write counter is 0 after both calls. Fail: any write reaching the directory | INT-006 `AssignAsync` / `ClearAsync`; INT-009; the stand-in directory's write counter | CI — Suite CAT-SYS; `assigning and clearing a category issue no write to the directory` |
+| TC-081 | **Gap row 17.** A screen is rendered outside the mandatory design reference — a palette token, layout or component geometry the reference does not declare | The portal rendered against the stand-in issuer; `docs/inputs/employee-portal-design.html` as the reference | Every rendered screen of both actors: palette, layout, the topbar and sidebar, the clocking status chip, the featured banner, category chips and the 40px control geometry | Every rendered screen carries the reference's declared tokens, layout and component geometry; no screen introduces a colour, spacing or control the reference does not declare | Pass: every screen matches the reference's declared tokens and geometry. Fail: any screen deviating from the declared visual layer | Rendered UI of CLS-002, CLS-003, CLS-004, CLS-005, CLS-006, CLS-007, CLS-008; CON-019 | CI, corroborated by a human pass — Suite UI-UNIT |
+
+#### TC-069 and TC-070 — the two UC-001 gap rows, as executed assertions
+
+```plantuml
+@startuml
+title TC-069 and TC-070 — the two rank 2 failures on the UC-001 path: the claim-absent session and the Madrid month of the employee's own history
+
+participant "CLS-011 clocking page script\n(Node harness, virtual clock)" as JS
+participant "API-001 endpoint\nClockingModule / ClockingPressHandler" as EP
+participant "CLS-023 PortalAuthorizer\nINT-007 ResolveCallerAsync" as AUTH
+participant "CLS-002 ClockingView\npage model + injected clock" as PAGE
+database "TBL-001 clocking_record\nPostgreSQL 18" as DB
+
+== TC-069 — an authenticated session carrying no AD account claim presses Clock In ==
+JS -> EP : POST { kind: ClockIn, pressedAtUtc: 15:03:05Z, idempotencyKey: K1 }\nsession authenticated, no sAMAccountName claim
+EP -> AUTH : ResolveCallerAsync(principal)
+AUTH --> EP : UnauthenticatedCallerException
+EP --> JS : 401 { error: session ended — sign in again, the clocking was not recorded }
+JS -> JS : the 4xx class is terminal — pending press cleared,\nzero timers, no retry (the branch TC-050 asserts)
+note over DB
+  Zero rows for K1.
+end note
+
+note over EP
+  Pass: 401, zero rows, no retry, no report-to-HR notice.
+  Fail: an unhandled 5xx — the script would retry it for 300 s
+  and then send the employee to HR for a clocking the product lost.
+end note
+
+== TC-070 — the employee's own current-month history resolved from the Madrid month ==
+PAGE -> PAGE : injected clock reads 2026-06-30 22:30:00Z\n= 00:30 on 1 July in Europe/Madrid
+PAGE -> DB : CurrentMonthHistoryAsync(a.gomez, 2026, 7)
+DB --> PAGE : the 2026-07-01 clocking made at 00:30 Madrid
+PAGE --> PAGE : history rendered for July 2026\ncarrying the clocking just made
+
+note over PAGE
+  Pass: the month resolved is July — the Madrid month.
+  Fail: June — the UTC month — with an empty history, so the
+  employee reads a true record as absent.
+end note
+@enduml
+```
+
+#### TC-071 to TC-081 — the eleven news, category and overview gap rows, by the invariant each must hold
+
+```plantuml
+@startuml
+title Portal — TC-071 to TC-081: the invariant each converted gap row asserts, and where it is read
+
+skinparam classAttributeIconSize 0
+
+package "News family — COMP-005 (Construction C-2)" as NF {
+  class "TC-071 — an unpublished item is unreachable" as T71 {
+    read at : INT-004 ListPublishedAsync, a direct read by id
+    asserts : the item appears in no list and in no direct read
+  }
+  class "TC-072 — two HR sessions feature two items at once" as T72 {
+    read at : TBL-002 ux_news_item_featured, trg_news_item_featured_clear
+    asserts : count(is_featured) = 1 after both commit
+  }
+  class "TC-073 — unpublish the featured item promotes nothing" as T73 {
+    read at : INT-004 UnpublishAsync, TBL-002
+    asserts : zero featured rows, the row and its audit rows remain
+  }
+  class "TC-077 — an edit audits itself, an unpublished item is not republished" as T77 {
+    read at : INT-004 EditAsync, INT-008 AppendAsync
+    asserts : one NewsEdited row; refusal and zero rows on an unpublished item
+  }
+  class "TC-078 — no rule of the portal features an item" as T78 {
+    read at : INT-004 ListPublishedAsync at an injected clock
+    asserts : Featured is null with HR having set no flag
+  }
+  class "TC-079 — the news view caches nothing" as T79 {
+    read at : CLS-003 News view, SS-11
+    asserts : the no-connection state, zero items, no local store written
+  }
+}
+
+package "Category write — COMP-007 (Construction C-3)" as CF {
+  class "TC-074 — a clear keeps the person and writes one audit row" as T74 {
+    read at : INT-006 ClearAsync, INT-005 SearchAsync, TBL-004
+    asserts : link removed, entry and export row present blank, one CategoryChanged row
+  }
+  class "TC-080 — the portal writes nothing to AD" as T80 {
+    read at : the stand-in directory's write counter
+    asserts : the counter is 0 after assign and clear
+  }
+}
+
+package "HR overview — COMP-003 (Construction C-3)" as HR {
+  class "TC-075 — the overview changes nothing" as T75 {
+    read at : TBL-001 and TBL-004 row counts before and after
+    asserts : both counts unchanged after three reads
+  }
+  class "TC-076 — the incomplete day is surfaced" as T76 {
+    read at : INT-002 MonthOverviewAsync, CLS-007
+    asserts : the incomplete day is listed as incomplete for its own date
+  }
+}
+
+package "Design reference — CON-019" as UI {
+  class "TC-081 — the rendered screens match the design reference" as T81 {
+    read at : the rendered UI of every screen
+    asserts : the declared tokens, layout and 40px geometry, no deviation
+  }
+}
+
+note bottom of NF
+  CON-003's invariant is asserted in the store (TC-035) and again at the
+  command boundary (TC-072, TC-073); where the change comes from is
+  the point of CON-003, so the assertion is not the form's.
+end note
+note bottom of CF
+  CON-006: the six AD fields are read-only and the portal never writes
+  to AD. The count of 0 is read from the stand-in the gateway binds to.
+end note
+@enduml
+```
+
 ## Test Data
 **The fixture.** One seed set, reused by TC-004 to TC-011 (UC-001), TC-016 and TC-019 (UC-007) and TC-020 to TC-032 (UC-009), so a case result is comparable across the three use cases. It is seeded into `TBL-001 clocking_record`, `TBL-003 worker_category_link` and the stand-in directory; it holds no employee row anywhere, because no employee table exists (CON-006). The seed stops at F6: **F7 is applied by TC-026's own step**, because TC-024 reads the same day before the correction exists.
 
