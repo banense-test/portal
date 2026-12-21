@@ -16,11 +16,13 @@
 - Milestone Target: Initial Operational Capability (IOC) — not achieved; the gate is asked once, by this lens, only after the Review Coordinator finds the review satisfactory. Nothing here marks the milestone achieved.
 
 ### Review Coordinator lens
-<!-- review: Elaboration I4 -->
+<!-- review: Construction I1 -->
 
-- Phase: Elaboration
-- Status: Draft — LCA milestone review, Elaboration iteration 4 close (Review Coordinator lens — moderation round 1)
-- Milestone Target: Lifecycle Architecture (LCA) — not achieved; the gate is asked once, only after a satisfactory moderation, by the Management Reviewer
+<!-- review: Construction I1 -->
+
+- Phase: Construction
+- Status: Draft — IOC milestone review, Construction iteration 1; moderation round 2 of at most 3 closed, both round-1 concerns answered upheld and verified — the moderation is satisfactory
+- Milestone Target: Initial Operational Capability (IOC) — NOT achieved; the gate is asked once, by the Management Reviewer, after a satisfactory moderation and the convergence chain's re-run
 
 ### Code Reviewer lens
 <!-- review: Elaboration I4 -->
