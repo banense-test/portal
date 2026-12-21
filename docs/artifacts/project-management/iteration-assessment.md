@@ -1437,6 +1437,67 @@ end note
 @enduml
 ```
 
+### Elaboration iteration 4 — results relative to evaluation criteria
+
+One line per exit criterion the Iteration Plan carried for this iteration (EC-30, EC-31, EC-36, EC-40, EC-41, EC-42, EC-54..EC-61). A criterion is judged on its own evidence — the artifact section or observation named beside it. Where the criterion turns on a per-case verdict or on the executed evidence state, this record cites its owner — the Test Case artifact and the Test Evaluation Summary's Test Summary section — and restates no count of its own. The findings the ledger carries at this assessment are cited beside the line they bear on; their closure is the recording lens's act in the milestone review that follows this record.
+
+| # | Exit criterion | Result | Evidence |
+|---|---|---|---|
+| EC-30 | The executable architecture is in `src/` and the Integrator's Architecture Build establishes a successful run of `.github/workflows/ci.yml` at the then-head of `main` — R011's avoid stage executed | **Partly met — variance O** | The architecture is on the merged iteration branch only: Issue #26 is closed `cr:complete` and PR #24 is merged into `iteration/E3` over one composition root, CI run 50773104620 green on the merged branch at a67c82ca. The iteration-close pull request PR #33 (`iteration/E3` → `main`) is open, so no run at the then-head of `main` carries the mechanisms. The build observation is the Risk List's R011 row's, cited and not restated. R011's avoid stage did not execute |
+| EC-31 | Architecture Test Execution produces the first executed results against the CON-017 stand-ins — the AC-005 retry and duplicate-rejection path, the empty AD attribute path, the CSV export contract — and the Test Evaluation Summary records them in its Test Summary section | **Partly met** | An Architecture Test Execution ran this iteration and its verdicts are the Test Case artifact's record, read at CI run 50773104620 on `iteration/E3` at a67c82ca. First half met. Second half not evidenced: the Test Evaluation Summary's Test Summary section states the E-3 execution surface and is the subject of the open finding Test Evaluation Summary#F9 — it has not been restated over this execution |
+| EC-36 | The Code Reviewer's findings are recorded against the mechanisms the Implementer built, and the Software Architect's Architecture Baseline Gate accepts the architecture build or raises a departure as a Change Request | **Partly met** | First half met: the Code Reviewer's lens records the terminal decision APPROVED on PR #24 — Implementation Model#F6, #F7, #8 and #9 verified fixed on the head, one new Minor recorded (Implementation Model#F10). Second half not evidenced: no Architecture Baseline Gate verdict on the merged architecture build is stated in a section this assessment read, and no departure change request was raised |
+| EC-40 | The five approved change requests are closed on the evidence their Verification rows name | **Partly met** | Change Request § Decisions and Status, with its closure table: **#26 and #27 closed `cr:complete`** on their verification rows; **#5 and #7 left open — the evidence clause is satisfied at CI run 50773104620 and the closure guard refuses closure while a linked pull request is open**; **#6 and #8 left open — verification criterion not met**; **#15, #17, #18, #19 and #20 stand open**; **#35, #34 and #28 approved with an executor named**. None deferred, none rejected |
+| EC-41 | R014 is re-read after the merge — the three architectural mechanism branches merged in the order the register names, the merged head compiling and behaving as each branch did alone | **Met** | PR #24 merged into `iteration/E3` over one composition root — Issue #26 closed `cr:complete`, CI run 50773104620 green on the merged branch at a67c82ca; the Test Case artifact records the regression set re-run on that ref with no case that had passed at the E-3 execution having regressed. R014 re-read on that merge: P2 × I4 = 8, Moderate, its stage now PR #33 merged and the Architecture Build behind it (Risk List) |
+| EC-42 | No Test Case is Blocked for want of a CI service or a stand-in; every one of the three architecturally significant paths carries an Executed result — a Pass or a Fail, never a Blocked verdict standing in for execution | **Partly met** | The three named paths carry executed verdicts at the merged iteration branch — the per-case verdicts are the Test Case artifact's record, which owns them. Not met in full: designed cases remain Blocked, Issue #28 records designed boundaries still without an executed assertion, and Issue #35 records three AC-005 client boundaries the script harness does not drive |
+| EC-54 | Implementation Model#F7 is corrected on PR #24, the Code Reviewer re-reviews to acceptance, and PR #24 merges into `iteration/E3` with the post-merge CI run verified (Issue #26) | **Met** | Code Reviewer lens, PR #24 re-review: Implementation Model#F7 FIXED — `Program.cs` calls the four module extensions and nothing else, the `/api/clocking/press` mapping lives in `ClockingModule.MapClockingEndpoints()`, the using directives dropped; terminal decision APPROVED; PR #24 merged into `iteration/E3`; Issue #26 closed `cr:complete`; CI run 50773104620 green on the merged branch |
+| EC-55 | Every other finding the E-3 milestone review left open is corrected in its artifact | **Partly met** | Resolved: Implementation Model#F6 (vehicle decision on PR #24), #F8 (response-class branch), #F9 (Node script harness) — the Code Reviewer's reconciliation. Open in the findings ledger at this assessment: Software Architecture Document#F6, Design Model#F3, Design Model#F4, Design Model#F5 (Reviewer lens) and Test Evaluation Summary#F9, occurrence 2 (Reviewer lens) |
+| EC-56 | Issue #27 is closed on its verification row and Issue #28 is closed with the assertion each of the twelve named boundaries needs to reach its verdict | **Partly met** | Issue #27 closed `cr:complete` — TC-056 reaches Pass at CI run 50773104620; its failing case moved from Fail to Pass in the regression set the Test Case artifact records. Issue #28 remains open — the assertions are the Tester's next turn — and Issue #34 was approved for TC-057's restatement |
+| EC-57 | No work item carries a size in a unit this system does not measure; the forecast base is the two closed-phase actuals in both currencies, apart, with no per-iteration figure quoted and none derived by arithmetic; no token cap is set (CON-016); no declared scope is cut or deferred and no agent role is added | **Met** | Iteration Plan — Plan and Milestones (Current Iteration Plan is E-4's 26 items with no size; Next Iteration Plan is C-1's), Resources (the roster of E-4 is E-3's unchanged; no role added). The measured Inception and Elaboration phase actuals are the only base, carried apart and never summed. No token cap exists (CON-016). Use Cases and Scenarios Addressed: eleven use cases, none dropped |
+| EC-58 | The risk register is re-read against what E-4 proved — no risk retired without the artifact, test result or observation that removes its cause; R001, R006, R007, R008, R010, R011, R012 and R014 re-read on the evidence the iteration produced, and no row restates a verdict, a pass, a fail or a count its owner artifact holds | **Met** | Risk List re-read at this assessment: **no risk retired**; R014 re-scored Moderate (P2 × I4 = 8) on the composition merge; R001, R006, R007, R008, R010, R011 and R012 re-read on the evidence the iteration produced, each row citing its owner artifact and restating no count |
+| EC-59 | Every change request the iteration raised or carried is dispositioned by the Change Control Manager; none is deferred and none rejected without a recorded reason, and the ledger states the live pull-request state only | **Met** | Change Request § Decisions and Status: #26, #27 closed `cr:complete`; #35, #34, #28 approved with an executor named; #5, #7 left open on their open linked pull requests with the reason recorded; #6, #8, #15, #17, #18, #19, #20 open on their own criteria. The ledger's Closure table states PR #24 merged, PR #33 open, PR #16 closed and PRs #10, #12 and #13 open on the superseded `iteration/E2` base — live reads. None deferred, none rejected |
+| EC-60 | The Iteration Assessment records the objectives met or missed against these exit criteria before the milestone review reads it | **Met** | this record, written before the LCA milestone review |
+| EC-61 | The LCA milestone review has inspected every artifact its work order names, and the stakeholder is asked at Gate B once, by the Management Reviewer, after a satisfactory review | **Follows this record** | The LCA milestone review and Gate B follow this assessment; the findings open now are recorded in Rework Required below |
+
+**Five met, six partly met, one follows this record.** No criterion was waived, reworded or deferred: EC-30, EC-31, EC-36, EC-40 and EC-42 carry into the next Elaboration iteration with their wording intact, and each has the adjustment recorded against it (variance O).
+
+**The partial results share one cause and it is one merge, not six defects.** EC-30, EC-31, EC-36, EC-40 and EC-42 all turn on the composition reaching the head of `main`. The blocker the E-3 review named is corrected — Implementation Model#F7 on PR #24, Issue #26 — and the composition merged onto the iteration branch with a green run there; the iteration-close pull request PR #33 is open, so no mechanism sits on the head, the Architecture Build has nothing to establish, the gate has no merged build to accept, and no change request can close on a merged pull request to `main`. What the iteration did close it closed on verification: #26 and #27 on their own rows, and the failing case TC-056 moved to Pass.
+
+```plantuml
+@startuml
+title Portal — Elaboration iteration 4 exit criteria: verdict per criterion and the evidence that decides it
+
+skinparam classAttributeIconSize 0
+
+package "Met — 5" {
+  class "EC-41 — R014 re-read after the merge\nPR 24 merged into iteration/E3 over one composition root,\nCI run 50773104620 green on the merged branch, the regression set\nre-run with no case that had passed before regressing" as E41
+  class "EC-54 — Implementation Model F7 corrected\nPR 24 re-reviewed APPROVED with F6, F7, F8 and F9 fixed on the head,\nmerged into iteration/E3, Issue 26 closed complete" as E54
+  class "EC-57 — the plan\nno work item sized in a unit this system does not measure,\nthe two closed-phase actuals as base apart, no token cap,\nno scope cut, no role added" as E57
+  class "EC-58 — the register re-read\nno risk retired, R001, R006, R007, R008, R010, R011, R012 and R014\nre-read on the evidence, no row restating a count its owner holds" as E58
+  class "EC-59 — every change request dispositioned\n26 and 27 closed complete, 35, 34 and 28 approved with an executor,\nnone deferred, none rejected without a reason" as E59
+}
+
+package "Partly met — 6" {
+  class "EC-30 — executable architecture on the head of main\nthe architecture is on the merged iteration branch only,\nPR 33 is open, so no run at the then-head of main carries it,\nR011 avoid stage did not execute" as E30
+  class "EC-31 — first executed results\nan execution ran at CI run 50773104620 and the Test Case artifact\nrecords the verdicts, while the Test Evaluation Summary Test Summary\nis the subject of the open finding F9 and is not restated" as E31
+  class "EC-36 — the gate verdict on the merged build\nthe Code Reviewer findings are recorded and PR 24 re-reviewed APPROVED,\nno Architecture Baseline Gate verdict on the merged architecture build\nis stated in a section this assessment read" as E36
+  class "EC-40 — the change requests closed\n26 and 27 closed complete, 5 and 7 evidence satisfied but open\non their linked pull requests, 6 and 8 verification criterion not met" as E40
+  class "EC-42 — an executed result per path\nthe three named paths carry executed verdicts, designed cases remain\nBlocked, Issue 28 open, Issues 17, 19 and 35 stand open" as E42
+  class "EC-55 — the review findings corrected\nImplementation Model F6, F8 and F9 read resolved, while Software\nArchitecture Document F6, Design Model F3, F4, F5 and Test Evaluation\nSummary F9 stand open in the findings ledger" as E55
+}
+
+package "Follows this record — 1" {
+  class "EC-61 — the review and Gate B\ninspected, moderated, and the gate asked once\nby the Management Reviewer" as E61
+}
+
+note bottom of E30
+  One blocker explains every partial: the composition merged onto the
+  iteration branch and the iteration-close pull request PR 33 is open,
+  so the head of main carries no architectural mechanism yet.
+  No criterion was waived, reworded or deferred out of the iteration.
+end note
+@enduml
+```
+
 ## Test Results
 No test has been executed, in this iteration or in Inception at all, and none was planned for it. Nothing in the declared scope is implemented in Inception, so no Test Case exists to run. The Test Evaluation Summary stands as baselined and claims no result for behaviour that does not exist.
 
