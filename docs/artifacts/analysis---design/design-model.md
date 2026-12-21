@@ -3400,6 +3400,7 @@ Not applicable. The Development Case records `real-time-system = false`, so the 
 The one message boundary that behaves like a protocol is the clocking press of SEQ-001: `RecordPressAsync(account : string, kind : ClockingKind, pressedAtUtc : DateTimeOffset, idempotencyKey : Guid)` on INT-001, where the client supplies both the event time and the de-duplication key and the server accepts the first key it sees. It is declared as an ordinary synchronous operation on a design interface, not as a signal.
 
 ## Traceability
+
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
 | CLS-001 | UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007, UC-008, UC-009, UC-010, UC-011 | Realizes | — |
