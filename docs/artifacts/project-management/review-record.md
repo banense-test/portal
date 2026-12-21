@@ -422,72 +422,31 @@ The remedy is another iteration of the phase, never a scope cut, never an added 
 
 ## Disposition
 ### Reviewer lens
-<!-- review: Elaboration I4 -->
+<!-- review: Construction I1 -->
 
-<!-- review: Elaboration I4 — Disposition after moderation round 1 -->
+Reviewer lens verdict on Construction iteration 1 — **NOT ACCEPTED at the IOC milestone review; objectives PARTIALLY MET**.
 
-This lens inspected 11 of 11 artifacts of its universe. Both concerns the Review Coordinator raised against this lens's inspection were answered upheld with this lens's own keys; the two inspections were recorded again, each with one failed point.
+Objectives read against the Iteration Plan (O1..O7):
+- O1 blocker removed — NO. PR #39 still open CHANGES_REQUESTED (Implementation Model#F1); the duplicate pipeline file stands.
+- O2, O3 increment implemented and executed on the head — NO. The C-1 slice code is on `iteration/C1` and conforms on the S3 sample; the head of `main` carries the E-4 composition, not the C-1 increment.
+- O4 CRs dispositioned — YES. All 13 open CRs carry a CCB disposition; #34 closed on its verification; none deferred or rejected without reason.
+- O5 trace clean — NO. Five suspect ends at four artifacts (UCM#F7, DM#F7, SAD#F7, TC#F3).
+- O6 other findings corrected — PARTLY. Six prior findings resolved in S_RECONCILE; TES#F10 occurrence 2 stands.
+- O7 register re-read honest — YES. R015 re-scored on the gate verdict, R016 raised, owners named.
 
-| Concern | Point | Verification | Answer |
-|---|---|---|---|
-| 1 | Risk List · IARI-COPY | R011's clause "the head carries no architectural mechanism" is contradicted by the SAD criteria row ("the head of `main` carries the store mechanism and the clocking service") and the store-case run 50634013952 at 4734ab45 | Upheld — Risk List#F4 (this lens), convergent with the Management Reviewer lens's Risk List#F4 |
-| 2 | Iteration Plan · ITP-RISKS | O7 and work item 15 name the confronted risks and never R003 (Significant, 12 — the CON-017 validation that must reach the team before Elaboration closes) | Upheld — Iteration Plan#F3 (this lens), convergent with the Management Reviewer lens's Iteration Plan#F3 |
+Iteration acceptance: the disposition is NOT ACCEPTED while the merge chain stands open — the same shape the LCA reviews took in Elaboration. No Critical finding stands; the Major set is the owners' convergence chain, all inside the phase's declared work, none a scope cut (CON-016), none an added role:
 
-Concern 3 (Iteration Assessment · ITA-CRITERIA) is the Management Reviewer lens's inspection, not this lens's.
+1. The Implementer deletes the duplicate workflow file and closes the six stale Elaboration vehicles (Implementation Model#F1, #F2).
+2. The Software Architect re-verdicts PR #39 on the corrected build structure; the Integrator merges APPROVED, tags the C-1 baseline and establishes the declared build at the then-head (R015's avoid stage, EC-30/EC-63).
+3. The System Analyst registers the five changed UC ends (UCM#F7); the Designer registers TC-057's CLS-007 end and the SEQ-001 amendment (DM#F7); the Software Architect registers COMP-001 (SAD#F7) — then TC#F3 closes on the tree re-read.
+4. The Test Manager refreshes the TES tracker lead (TES#F10 occurrence 2).
+5. The C-1 execution re-reads at the head of `main` and EC-65 closes there.
 
-Artifact dispositions (per-artifact rows; counts are Points / Pass / Fail / NonApplicable):
+After steps 1–2 the phase needs one test-execution re-read, and after 3–4 the five findings close. The milestone is then put to the stakeholder at Gate C by the Management Reviewer — asked once, after this lens's verdict is superseded by the corrections.
 
-- Software Architecture Document 15/15/0/0 — Approved (SAD#F6 resolved this milestone)
-- Use-Case Model 28/18/1/9 — Approved with Changes (Use-Case Model#F6, Major trace-gap)
-- Supplementary Specification 9/9/0/0 — Approved
-- Design Model 20/17/1/2 — Approved with Changes (Design Model#F6; F3, F4, F5 resolved this milestone)
-- Test Case 13/11/1/1 — Approved with Changes (Test Case#F2, Major trace-gap)
-- Test Evaluation Summary 8/6/2/0 — Approved with Changes (Test Evaluation Summary#F10, Minor)
-- Risk List 10/9/1/0 — Approved with Changes (Risk List#F4, concern 1)
-- Iteration Plan 12/11/1/0 — Approved with Changes (Iteration Plan#F3, concern 2)
-- Vision 11/10/1/0 — Approved with Changes (Vision#F2, Document Control dating)
-- Development Case 12/12/0/0 — Approved
-- Change Request 11/10/0/1 — Approved
-- Totals: 149 points, 128 Pass, 8 Fail, 13 NonApplicable — 4 Approved, 7 Approved with Changes, 0 Rejected
+SCM evidence (read live this milestone): CI on `main` — success, run 50782130326 at 9dd742cb (E-4 composition, not the C-1 increment); `iteration/C1` — success, run 50816295162 at e546217c (the C-1 increment, the C-1 execution ref). Open PRs: 7 of 13 (the 6 stale Elaboration vehicles + #39). Open defect CRs: 13 (1 blocker, 10 major, 2 minor), each with an executor. The declared pipeline (`ci.yml`) carries the Green build for both refs.
 
-Overall disposition: **Approved with Changes.** Zero Critical open. The open Major is the trace-gap over one logical defect — six directory-area Realizes edges (ACL-016, INT-009, CLS-026 to UC-007 and UC-009), three ledger records (Design Model#F6, Use-Case Model#F6, Test Case#F2), verified still marked as unregistered in this turn's live trace probe; its remediation is the System Analyst's one Formal Trace Registration act, no code change. Minors open with owners: Test Evaluation Summary#F10 (Test Manager), Vision#F2 (System Analyst), Risk List#F4 and Iteration Plan#F3 (Project Manager — both lens records), Iteration Assessment#F5 (Management Reviewer lens's record, Project Manager), Implementation Model#F10 (Implementer, Code Reviewer lens). Prior findings of this lens all disposed: 5 Resolved (SAD#F6, Design Model#F3, #F4, #F5, Test Evaluation Summary#F9), 0 Deferred, 0 Rejected. SCM evidence read: builds green at the iteration branch and the head of `main`; the register, the CR ledger and the live PR states consistent.
-
-Open-findings panel this lens leaves the phase:
-
-1. Design Model#F6 — the six SUSPECT edges (Major) — System Analyst: the Formal Trace Registration; the tree re-read must carry all six clean
-2. Use-Case Model#F6 — same edges, same single act — System Analyst
-3. Test Case#F2 — same edges at the Tested ends — System Analyst
-4. Test Evaluation Summary#F10 — stale Defects and Incidents (Minor) — Test Manager: one fresh tracker read and one upsert
-5. Vision#F2 — Document Control dating (Minor) — System Analyst
-6. Risk List#F4 — R011 clause rescope (Minor) — Project Manager
-7. Iteration Plan#F3 — name R003 in O7 and work item 15 (Minor) — Project Manager
-
-```plantuml
-@startuml
-title Reviewer lens — LCA E-4 disposition state after moderation round 1
-skinparam packageStyle rectangle
-package "Verdict" {
-  rectangle "149 points\n128 Pass · 8 Fail · 13 N/A" as V
-  rectangle "4 Approved\n7 Approved with Changes\n0 Rejected" as D
-  V --> D
-}
-package "One Major, three records" {
-  rectangle "trace-gap — Design Model#F6\nUse-Case Model#F6 · Test Case#F2" as T
-}
-package "Five Minors" {
-  rectangle "TES#F10 · Vision#F2\nRisk List#F4 · Iteration Plan#F3\n(Implementation Model#F10 — Code Reviewer)" as M
-}
-D ..> T : the Major holds the phase gate
-D ..> M : owners' next turns
-note bottom of D
-  Zero Critical. The trace-gap remediation is one
-  registration act by the System Analyst — no rewrite.
-  Gate B is not put by this lens.
-end note
-@enduml
-```
-
-This lens puts the stakeholder gate nowhere: the gate is the Management Reviewer's, asked once after a satisfactory moderation.
+Findings open at this disposition, by owner: Implementation Model#F1, #F2 — Implementer and Integrator; UCM#F7 — System Analyst; DM#F7 — Designer; SAD#F7 — Software Architect; TC#F3 — the two stewards of UCM#F7/DM#F7; TES#F10 — Test Manager. None gates the merge; all are the convergence chain above.
 
 ### Business Reviewer lens
 <!-- review: Elaboration I4 -->
