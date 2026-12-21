@@ -437,3 +437,63 @@ The assessment runs at every iteration close on four sources: the Iteration Asse
 
 **What the next iteration's evidence would change the process for.** A checkpoint that does not hold is re-stated as a rule in this document; a rule that a role cannot keep is reported to the Process Engineer in the iteration it occurs, and it is corrected here or in the guide the rule references. Where the Elaboration milestone turns again on the same merge, the plan is re-planned rather than re-run: no iteration of this phase repeats a blocker without that blocker's correction as its first work item.
 
+### Process findings of Elaboration E-2, and the rules they set
+
+Source: the Iteration Assessment, the findings ledgers, the Change Request ledger, the Risk List and the self-audit records. Each rule below sits inside a stage the process already runs; none adds a role, an artifact or an intensity. Convention text lives where its owner authored it — this table names the rule and cites the source, and does not restate it.
+
+| What the iteration showed | Root cause in the process | Rule in force | Source the rule is read from |
+|---|---|---|---|
+| Three approved mechanism branches rewrote one composition root independently and the SCM refused all three with merge conflicts — Issue #15; R014 materialised; EC-30, EC-31, EC-41 and EC-42 unmet | The process fixed *when* a component boundary is agreed — before the Implementer codes — and said nothing about the one file every component claims. Nothing made the composition root a per-component handoff the way a design class and its schema are one handoff | **One component, one module file.** A component registers itself through its own module; a branch that needs another component's module rebases on the branch that landed it and never rewrites the shared file | Software Architecture Document, § Implementation View — Composition root; `docs/CONTRIBUTING.md` § Code and test conventions |
+| A run without the store reported green while asserting nothing (Issue #18); the guard trigger, the CHECKs, the foreign keys and the audit privilege half asserted as SQL text and never fired (Issues #17, #19) | The E-1 evidence rule said what counts as evidence and said nothing about what an assertion does when its precondition is absent. A silent `return` is indistinguishable from an executed assertion in a green build | **An assertion whose precondition is absent fails the run or is reported by the runner as skipped** — never a silent return. A constraint is evidenced by the store refusing the write, not by a match on the migration's text. A store precondition is provisioned by the build (CON-015), never by the workstation | `docs/CONTRIBUTING.md` § Code and test conventions |
+| Four self-audit records of pull requests read and left without a terminal decision (Issues #9, #14, #21, #22) | The review rule named what a review checks and not that a verdict is emitted. A diff read without a verdict is read as "nothing to dispose of" by everything downstream | **Every pull request a reviewer reads in scope receives its terminal decision — approve or request changes — in the same turn its diff is read.** A verdict that is not emitted does not exist; a deferred verdict is recorded as a request for changes, never as silence | `docs/CONTRIBUTING.md` § What a review checks |
+| Issue #20: a branch name matched no published pattern — an Elaboration prefix carrying a use-case segment | The published branching strategy names the risk a branch retires on Elaboration and the use case on Construction; no pattern covered Elaboration work driven by a use case, and this document does not author the branching strategy | **A branch name is measured against the published patterns by its author before the handoff.** Whether a new pattern is added is the branch-strategy owner's decision in that document | `docs/BRANCHING_STRATEGY.md` — Branch naming conventions |
+| One iteration recorded 56,800,968 tokens and a live surface of 1,073,258 characters over 13 artifacts while closing one of its six objectives (Iteration Assessment, variance K; Risk List row R007) | The E-1 re-read rule was addressed to the working stages. The milestone review reads every artifact its Work Order names, and a lens that restates a value it read is reading a second time for a fact an owner already holds | A lens reads the artifacts its Work Order names and the sections the finding it records cites, and cites a value another artifact owns by its element id rather than restating it. The re-read limit binds the working stages and the review alike | Development Case, § Process findings of Elaboration E-1 — the re-read limit |
+
+```plantuml
+@startuml
+title Portal — the rules an Elaboration iteration applies before a branch, an assertion or a design is called done
+
+start
+
+:Implementer opens or reworks a branch;
+
+if (does the change need a file more than one component claims?) then (yes)
+  :add the component's own module in src/Portal.Web/Composition/
+   and one call line in Program.cs;
+  :one branch owns the composition change -
+   the next rebases on it, never rewrites it;
+else (no)
+  :the change stays inside its component's area;
+endif
+
+:Tester writes or runs an assertion against a stand-in, a store or a script;
+
+if (is the assertion's precondition absent?) then (yes)
+  :the run fails, or the runner reports it skipped -
+   never a silent return that reads as green;
+else (no)
+  :the assertion runs and its result names the constraint that fired;
+endif
+
+:Test Designer designs a case against a boundary;
+
+if (does the assertion that decides its verdict exist?) then (yes)
+  :the case counts as designed;
+else (no)
+  :recorded as a gap against the case it belongs to -
+   no coverage claim counts it;
+endif
+
+:Code Reviewer and Reviewer dispose every pull request read in scope -
+approve or request changes, in the turn its diff is read;
+
+stop
+
+legend right
+  Source of each rule: the Elaboration E-2 and E-3 process findings.
+  No new role, no new artifact and no intensity change follows from
+  any of the rules - each sits inside a stage the process already runs.
+endlegend
+@enduml
+```
+
