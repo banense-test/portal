@@ -461,7 +461,7 @@ endlegend
 ## Resources
 The agent role profile of the project: which role works in the iterations of which phase, and which role does not work at all. The IARI DEVELOPMENT PROCESS is the plan the engine runs, tailored by this project's Development Case. The profile below is the same roster that carried Inception and Elaboration; Construction activates no role beyond them and adds none in parallel.
 
-| Role | Inception | Elaboration | Construction (C-1 to C-3) | Transition |
+| Role | Inception | Elaboration | Construction (C-1 to C-4) | Transition |
 |---|---|---|---|---|
 | Process Engineer | at work — Environment, High | at work — Environment, Medium | at work — Environment, Low | at work — Environment, Low |
 | System Analyst | at work — Requirements, Critical | at work — Requirements, High | at work — Requirements, Medium | at work — Requirements, Low |
@@ -487,15 +487,15 @@ The agent role profile of the project: which role works in the iterations of whi
 | Project Manager | at work — Project Management, High | at work — Project Management, Medium | at work — Project Management, High | at work — Project Management, Medium |
 | Reviewer, Business Reviewer, Management Reviewer, Review Coordinator | milestone review — LCO | milestone review — LCA | milestone review — IOC | milestone review — PR |
 
-**No role is added to shorten an iteration.** The roster of C-1 is the roster of Elaboration unchanged, and the Technical Writer takes its first turn in this phase at work item 19. The remedy the policy names for an iteration that does not close is another iteration.
+**No role is added to shorten an iteration.** The roster of C-2 is the roster of Elaboration unchanged — the Technical Writer has taken its first turn in this phase at C-1 work item 19, and every other role at work here is the one that carried the earlier iterations. The remedy the policy names for an iteration that does not close is another iteration.
 
-**Human gates — the only human-facing stretches.** Gate C (IOC confirmation) is the one gate Construction asks; it is asked once, by the Management Reviewer, after a satisfactory milestone review. It is quoted in days of queue time — never as agent work, never added to it, and never forecast. It is bounded by R004 at a ceiling of 14 days, after which the process suspends and nothing is auto-filled. The measured stakeholder queue time of the closed phases is 60 min in Inception and 60 min in Elaboration (Measured Actuals).
+**Human gates — the only human-facing stretches.** Gate C (IOC confirmation) is the one gate Construction asks; it was asked at the Construction C-1 close and withheld, and is re-asked once at this iteration's close, by the Management Reviewer, after a satisfactory milestone review. It is quoted in days of queue time — never as agent work, never added to it, and never forecast. It is bounded by R004 at a ceiling of 14 days, after which the process suspends and nothing is auto-filled. The measured stakeholder queue time of the closed phases is 60 min in Inception and 60 min in Elaboration (Measured Actuals).
 
-**Where the register's avoid stage sits in this iteration.** One risk is avoided by a stage: R015 — the duplicate pipeline file at a path the SCM provider does not read — its avoid stage the Integrator's Iteration Build with the Implementer's correction of that file in front of it (work items 9, 11 and 12). Every other open risk is accepted and carries a mitigation and a contingency in the Risk List; R011, R013 and R014 are retired.
+**Where the register's avoid stages sit in this iteration.** Two risks are avoided by a stage, and both stages execute here. **R015** — the duplicate pipeline file at a path the SCM provider does not read, emptied on `PR #39` and not deleted — its avoid stage is the Implementer's Component Implementation stage deleting the file and its directory, behind which the Integrator's Iteration Build merges the pull request and runs the declared build at the then-head, and the Software Architect re-verdicts the pull request on build structure (work items 9, 11, 12). **R016** — the executed evidence reports green while the assertions never ran — its avoid stage is the Tester's Test Execution stage executing the assertions the seven issues name, with the Test Designer's Test Cases stage replacing the suite's silent return with an explicit failure (work items 14, 15). Every other open risk is accepted and carries a mitigation and a contingency in the Risk List; R011, R013 and R014 are retired.
 
 ```plantuml
 @startuml
-title Portal — agent role profile across the phase roadmap, Construction iteration 1
+title Portal — agent role profile across the phase roadmap, Construction iteration 2
 
 start
 
@@ -514,10 +514,10 @@ note right
   Test Designer, Tester, Test Analyst
 end note
 
-:Construction — C-1 current, C-2 and C-3 planned;
+:Construction — C-1 closed without the milestone, C-2 current, C-3 and C-4 planned;
 note right
   Implementation and Test are Critical here.
-  joined by: Technical Writer — User Documentation
+  Technical Writer took its first turn in this phase at C-1.
   no role is added, merged or reassigned
   Business Modeling is inactive (business-process-led = false)
   Capsule Designer — real-time-system = false
