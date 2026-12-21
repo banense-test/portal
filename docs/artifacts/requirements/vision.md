@@ -196,7 +196,6 @@ Every feature below delivers value to a named actor and traces to a declared req
 | CON-021 | News category is a closed list of exactly four values — General, HR, IT, Events; not configurable; HR selects from it when publishing or editing, employees filter the news by it |
 
 ## Other Product Requirements
-
 **Non-functional requirements** — outlined here, thresholds and their verification owned by the Supplementary Specification:
 
 - **NFR-001** Performance: page load under 3 seconds on the corporate network, measured as the employee experiences it; clock in/out operation under 1 second.
@@ -225,6 +224,41 @@ Every feature below delivers value to a named actor and traces to a declared req
 
 **Interface obligations stated as requirements**
 
+```plantuml
+@startuml
+title Portal — interface obligations: the three external edges the Vision commits to
+
+left to right direction
+skinparam componentStyle rectangle
+
+actor "Employee / HR Administrator" as USER
+actor "Keycloak\ninternal OIDC provider — CON-014" as KC
+actor "Active Directory\noperated by Infrastructure — CON-006" as AD
+actor "CSV consumer\nHR downloads the file" as CSV
+
+rectangle "Cuba Corp Employee Portal" as P {
+  component "Authentication boundary\nOIDC client — NFR-004" as AUTH
+  component "Directory read boundary\nLDAP — six AD-owned fields, read-only" as DIR
+  component "Clocking report export\nCSV contract of FR-009" as EXP
+}
+
+USER --> AUTH : corporate AD credentials
+AUTH --> KC : OIDC authorization code flow — intra-network
+KC --> AUTH : session carrying the AD group claim —\nHR / employee level (NFR-005)
+AUTH --> USER : authenticated session
+
+DIR --> AD : LDAP read — name, job title, department,\noffice, email, extension (CON-006)
+AD --> DIR : field values — job title or extension may be empty (R001)
+note bottom of DIR
+  READ-ONLY: the portal writes nothing to AD (CON-006).
+  No LDAP group-membership read exists — the authorization
+  level comes from the session's AD group claim (NFR-005)
+end note
+
+EXP --> CSV : EmployeeId, FullName, WorkerCategory, Date,\nClockIn, ClockOut, HoursWorked, Corrected (FR-009)
+@enduml
+```
+
 - The CSV export contract of FR-009 — column order `EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected`, one calendar month in Europe/Madrid, ISO 8601 date, 24-hour HH:mm times without seconds, HoursWorked two-decimal hours computed from recorded times and empty when the clock-out is missing, Corrected Y or N, one row per employee per day with at least one clocking.
-- LDAP read of the six AD-owned directory fields and of AD group membership (CON-006, NFR-005).
+- LDAP read of the six AD-owned directory fields (CON-006); the HR/employee authorization level comes from the session's AD group claim (NFR-005) — the portal performs no LDAP group-membership read.
 - OIDC authentication against the existing Keycloak (NFR-004, CON-014).
