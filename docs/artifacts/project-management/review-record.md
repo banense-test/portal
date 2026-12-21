@@ -234,29 +234,112 @@ Two Major findings, criterion `exit-criterion-unmet`, recorded this milestone (S
 `Design Model#F7`, `Use-Case Model#F7`, `Software Architecture Document#F7`, `Test Case#F3`, `Test Evaluation Summary#F10`, `Implementation Model#F1`, `Implementation Model#F2`.
 
 ### Management Reviewer lens
-<!-- review: Elaboration I4 -->
+<!-- review: Construction I1 -->
 
-<!-- review: Elaboration I4 -->
+<!-- review: Construction I1 -->
 
-<!-- review: Management Reviewer — Elaboration iteration 4 -->
+**The IOC exit criteria, read through the plan's EC-62..EC-72 and the assessment's recorded objectives.**
 
-This milestone's findings of this lens. Prior-finding reconciliation happened in S_RECONCILE (F2 re-recorded under its key); the three records below are this review's new defects, all Minor, all recorded from the inspections this turn.
+**EC-62 and EC-63 — the one remediation and the merge. Not met.** The Iteration Baseline Review returned **changes requested on build structure** on `PR #39`: the pull request adds `github/workflows/ci.yml`, a second copy of the declared pipeline at a path the SCM provider does not read, already diverged from it. The remediation named — delete the duplicate file and its directory — did not execute inside the iteration; the re-verdict was never rendered. `PR #39` (iteration/C1 → main) is open, so nothing was merged, no baseline is tagged, and no successful run of the declared build establishes the increment at the then-head of `main`. R015 — this exact mechanism, materialised — stands re-scored High (P4×I4=16), avoid, its stage the same three-act chain (Implementer → Integrator → Architect re-verdict), which C-2's carry-over work owns.
 
-#### Risk List — Finding F4 (Minor, contained-defect)
+**EC-64, EC-65 — the increment and its executed results. Partly met.** The three use cases (UC-001, UC-007, UC-009) are implemented, integrated and tested end to end — at the iteration ref: run 50816295162 at e546217c on `iteration/C1`, success. The per-case verdicts are the Test Case artifact's record (25 Pass, 0 Fail, 19 Partial, 23 Blocked, 3 Not run, 24 designed and not executed; the Regression set read at this ref with no case that had passed having regressed); the mission verdict is the Test Evaluation Summary's — **MISSION NOT YET MET**. No verdict was read on the head of `main` because no verdict can be read there: the head is 9dd742cb (run 50782130326, success) and carries the E-4 composition, not the increment. A verdict read at an iteration ref is not a verdict on the head; the criterion names the head. Behind the partial set nine issues carry their gaps: #18, #17, #19 (the store constraints never fired, the silent return), #28, #35, #40, #41 (the unasserted boundaries), #6, #15 (the store-side month read; the correction service, audit writer and HR overview). This is R016 — Significant, P3×I4=12, avoid, raised at the close on exactly this mechanism.
 
-The R011 row's clause "the head carries no architectural mechanism, because PR #33 is open" (Risk Register and Risk Mitigation tables) overstates the head's state: the Software Architecture Document's Lifecycle Architecture criteria read "the head of `main` carries the store mechanism and the clocking service", and the store-case execution the register's own R008 context cites ran at CI run 50634013952 on the head of `main` at 4734ab45. The store mechanism has been on `main` since the E-2 close vehicle `PR #16` merged; what is not on the head is the composed architecture (the four mechanism modules and the composition root), which sits on the open `iteration/E3` branch (PR #33). R011's conclusion stands on the corrected scope — the Architecture Build of the composed architecture at the then-head has never been established — but the register contradicts its sibling owner record in E-1/E-2-era phrasing. Remediation: re-scope the clause in both places to the composed architecture; keep the owner-pointer form and the unchanged conclusion.
+**EC-66 — every change request dispositioned. Met.** 20 of 27 in cr:approved each with a CCB disposition and an executor; 7 closed cr:complete on the verification row each's issue names; none deferred, none rejected without a reason; the ledger states the live pull-request state only. The three newly raised (Issues #34, #35, #40, #41) ride the chain as executors' work.
 
-#### Iteration Plan — Finding F3 (Minor, contained-defect)
+**EC-67 — the six directory-area Realizes edges.** Met on its six-edge test — ACL-016, CLS-026, INT-009 to UC-007 and UC-009 hang with no marker — with the repo-wide cleanliness claim restated under Iteration Assessment#F7 (the awaiting set is seven links, not three: the assessment's O5 exception list and Rework Required paragraph carried the three TC-057 links only; the record cites, never restates, the others through the Reviewer lens's records).
 
-The objectives table (O7) names R001, R006, R008, R010, R011, R012, R014 and R007 and carries R003 only inside an EC-45 citation, while the plan's own narrative and the Risk List record that R003 — the human validation of the real Keycloak and AD Infrastructure owes the phase before it closes (CON-017), Significant at 12 — is the one risk this iteration's objective set leaves unaddressed, its validation not arrived. An iteration plan for the phase's closing iteration that names its risks without naming the one whose arrival is this phase's own closing condition understates the register's highest remaining unmet exposure. Remediation: name R003 as a named risk of the iteration, in magnitude order (R012 16, R007 16, R003 12, R001 9), with the CON-017 clause as this iteration's boundary condition.
+**EC-68 — findings corrected and the two architecture items. Partly met — variance S.** Design Model#F3+#F4+#F5 and Software Architecture Document#F6 corrected and closed in the ledger; Implementation Model#F10 delivered on PR #36 (the 401 translation at the clocking POST with its white-box test), the record riding to its lens's reconcile pass; Test Evaluation Summary#F10 and Vision#F2 corrected in-place. Not landed: the two Design Model contract rows — `INT-005`'s refusal contract and `API-001`'s 401 answer for the SS-01 refusal. The designer's next-pass work; no criterion moves on either until the merge lands and the rows are amended where the review reads them.
 
-#### Iteration Assessment — Finding F5 (Minor, contained-defect)
+**EC-69, EC-70, EC-71 — the register, the plan shape, the record. Met (one caveat on the register).** The register re-read at the close: R011, R013 and R014 retired on the citations their rows name, each verified against its owning artifact; R015 re-scored High on the materialisation; R016 raised on the residual evidence state; RSK-RETIRED pass. The caveat: R014's three trace edges (`R014 → COMP-001, UC-001, UC-007`) stand SUSPECT in the trace tree — the record rides the two steward acts the Reviewer lens's SAD#F7 and UCM#F7 order, not the register's content, which carries the correct retirement citations. EC-70: no sized item, the two closed-phase actuals carried apart, no cap (CON-016). EC-71: the assessment written before this review reads it, never as the milestone's own act.
 
-The O2, O5 and phase-objective rows carry a negated verdict its owner artifact supersedes: "no Architecture Baseline Gate verdict on the merged architecture build is recorded in a section this assessment read". The Software Architecture Document's Architecture Baseline Gate section records the verdict — accepted, architectural conformance on `PR #33` at CI run 50772864445, head a67c82ca — and by the project's own E-2 precedent (the gate renders its verdict on the iteration-close vehicle, which this assessment itself established) that record meets EC-36. The correct state: EC-36 met on the SAD's recorded verdict on `PR #33`; the remaining gap is the merged-build head EC-30 names — the Architecture Build at the then-head of `main` after the iteration-close merge, R011's avoid stage, still outstanding. Remediation: restate O2/O5/phase-objective on the SAD's record, keep the unmet half on EC-30, drop the superseded negations.
+**EC-72 — the review and the gate. Ahead.** The inspection of the three artifacts is recorded this milestone; the moderation and the Gate C ask follow this record and are not mine to declare.
 
-#### The persisting Gate B progression record (Review Record#F2, Major, re-recorded under its key)
+```plantuml
+@startuml
+title Portal - Construction C-1: iteration objectives against the plan (forward-looking) and against the close record (backward-looking)
 
-The gate the record failed is still not passed: Gate B was asked once (E-1 close) and refused; the LCA reviews at the E-2, E-3 and this E-4 close return Not Accepted and the gate was not put (this turn orders asking nothing until moderation). The record closes when the Gate B question, re-asked fresh after a satisfactory review, is granted. The verdict beneath it at this close: **Not Accepted on one remaining blocker** — the head of `main` carries no architectural mechanism (R011's avoid stage not executed, PR #33 open), so EC-30 is unmet and EC-31, EC-40 and EC-42 stay partly met behind the same merge, while EC-36 stands met on the SAD's recorded gate verdict on `PR #33` and EC-41/EC-54 are met. The other lenses' findings open at this milestone are their owners' next-turn corrections, none of them blocks the merge, and none is this lens's record: Implementation Model#F10 (Code Reviewer), Test Evaluation Summary#F11 (Test Manager, fresh key for the persisting IARI-SCM defect), and the two trace-gap Majors Design Model#F6 and Use-Case Model#F6 (Reviewer lens — the six SUSPECT edges ACL-016, INT-009 and CLS-026 to UC-007 and UC-009 await the System Analyst's one formal trace registration act that closes both). The four E-3 Minors on the Software Architecture Document and Design Model, and Test Evaluation Summary#F9, read Resolved in the Reviewer lens's same-milestone reconciliation; their fresh records supersede them.
+skinparam classAttributeIconSize 0
+
+package "Iteration Plan C-1 - seven objectives, what each planned" as PLAN {
+  class "O1 R015 avoidance chain" as PO1 {
+    plan : implementer deletes the duplicate, integrator
+    merges and tags, architect re-verdicts PR 39
+  }
+  class "O2 the three use cases on the head" as PO2 {
+    plan : EC-63 and EC-64 - merge, green build at the
+    then-head, every class named in the inventory
+  }
+  class "O3 executed results on the head" as PO3 {
+    plan : EC-65 - Pass or Fail never Blocked on the
+    three named paths
+  }
+  class "O4 every CR dispositioned" as PO4 {
+    plan : EC-66 - closed on verification rows or open
+    with a reason; live PR state only
+  }
+  class "O5 trace repository clean" as PO5 {
+    plan : EC-67 - six Realizes edges cleared
+  }
+  class "O6 remaining findings corrected" as PO6 {
+    plan : EC-68 - eight listed plus two architecture
+    items as the designer work
+  }
+  class "O7 register re-read and milestone put" as PO7 {
+    plan : EC-69 and EC-70
+  }
+}
+
+package "Iteration Assessment C-1 - seven rows, what the close recorded" as ASSESS {
+  class "A-O1" as AO1 {
+    as recorded : Not met - remediation not executed
+    chain : EC-62 EC-63 carry into C-2
+  }
+  class "A-O2" as AO2 {
+    as recorded : Not met - PR 39 open
+    chain : EC-63 EC-64 carry into C-2
+  }
+  class "A-O3" as AO3 {
+    as recorded : Partly met - executed verdicts at
+    the ref, none on the head; TES reads
+    MISSION NOT YET MET
+  }
+  class "A-O4" as AO4 {
+    as recorded : Met - EC-66 met; 20 in cr-approved
+    none deferred none rejected without a reason
+  }
+  class "A-O5" as AO5 {
+    as recorded : Met with one new suspect pair found -
+    repo-wide claim restated at review - MR F7
+  }
+  class "A-O6" as AO6 {
+    as recorded : Partly met - variance S, the two
+    designer items not landed
+  }
+  class "A-O7" as AO7 {
+    as recorded : Met on the re-read - R015 High,
+    R016 raised, R011 R013 R014 retired
+  }
+}
+
+PO1 --> AO1 : matches
+PO2 --> AO2 : matches
+PO3 --> AO3 : matches
+PO4 --> AO4 : matches
+PO5 --> AO5 : matches
+PO6 --> AO6 : matches
+PO7 --> AO7 : matches
+
+note bottom of AO1
+  Every planned objective lands in the assessed record, and each
+  recorded verdict is evidence-anchored to the artifact that owns
+  it. No verdict is invented and none is dropped: the assessment
+  is complete and internally consistent as a record. Three of the
+  seven recorded objectives are Not met, three Partly met, one Met -
+  the same one merge holds the chain of variance Q, carried
+  verbatim by the close record with wording intact.
+end note
+@enduml
+```
 
 ### Review Coordinator lens
 <!-- review: Elaboration I4 -->
