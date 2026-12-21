@@ -198,77 +198,86 @@ Scope: one ready-for-review queue per the S1 discovery — zero branches carry t
 
 ## Findings
 ### Reviewer lens
-<!-- review: Elaboration I3 -->
+<!-- review: Elaboration I4 -->
 
-<!-- review: Elaboration I3 — S3 compliance matrix after the concern round (both concerns answered and upheld with Test Evaluation Summary#F9) -->
+<!-- review: Elaboration I4 — LCA milestone review, moderation round 1 -->
+
+**[DISPOSAL SUMMARY] Test Evaluation Summary#F10 closed Resolved at open; the same content's Defects-and-Incidents half re-recorded under the fresh key Test Evaluation Summary#F11 (occurrence 2). 10 inspections of the E-4 milestone carried Pass/NotApplicable-only verdicts: SAD 15 of 15; Use-Case Model 28 of 28; Supplementary Specification 9 of 9; Design Model 19 of 19 with the three prior Minors resolved against today's content; Test Case 12 of 12; Risk List 10 of 10; Iteration Plan 12 of 12; Vision 11 of 11; Development Case 12 of 12; Change Request 10 Pass plus 1 NotApplicable. The one persisting logical defect is the trace-gap: six edges stand SUSPECT pending the System Analyst's steward registration; Design Model#F6 (recorded fresh this milestone) and Use-Case Model#F6 (fresh key) name its two ends. No open finding gates Construction.**
+
+**Reconciliation record — the five prior findings of this lens (the Work Order's S_RECONCILE set):**
+
+| Finding | Evidence that decided it | Status |
+|---|---|---|
+| Software Architecture Document#F6 (Minor, contained-defect) | The rank-6 R013 row of the Top technical risks table reads, verbatim, "retired at the Elaboration E-2 close — exposure 3, Minor (Risk List, R013)" — the owner-recorded standing, not the stale "9, Significant" the finding recorded. | Resolved |
+| Design Model#F3 (Minor, trace-copied) | The CLS-027 Traceability row now reads the corrected form: element CLS-027, Traces From CON-013, Link Type Derives, Traces To none — the declared input moved to Traces From, the registered direction of the CON-013 to CLS-027 Derives edge. | Resolved |
+| Design Model#F4 (Minor, contained-defect, DSM-USED) | The Interface Contracts' INT-009 carries ReadEmployeesAsync alone; the prose names the resolution — the HR level is resolved from the AD group claim of the authenticated session by INT-007 ResolveCallerAsync and RequireHrAsync (NFR-005, SS-02, CLS-023); the class diagram's INT-009 carries one operation. | Resolved |
+| Design Model#F5 (Minor, contained-defect, DSM-STATES) | The state machine's Open to Corrected transition reads "InsertAsync(kind = ClockOut) — new row with SupersedesClockingId = null, audit ClockingCorrected"; the Corrected state note states the null-supersedes form citing INT-002's postcondition, and the Incomplete/Complete to Corrected transitions keep the superseding CorrectAsync wording — exactly the remediation's split. | Resolved |
+| Test Evaluation Summary#F9 (Minor, contained-defect, IARI-SCM, occurrence 2) | The Test Summary's per-iteration read is fresh and the Defects and Incidents was restated from a live read at the 2026-12-21 stamp. But the same section, re-checked live at this milestone, has aged behind the tracker again: the live scm_list_issues read this turn returns 25 issues (24 open, 1 closed) — Issues #26 and #27 closed cr:complete with the CCB Verification block recorded on the Issue body, and CRs #34 (TC-057's expectation superseded by UC-009 A8, minor, medium, Test Designer) and #35 (TC-047/TC-067/TC-068 client-boundary harness, major, high, Tester) present in the tracker and absent from the artifact's 23-issue list. | Resolved on the ledger entry; the same defect's fresher state is re-recorded below under the fresh key Test Evaluation Summary#F11 (the F9 key is closed and cannot be reopened). |
+
+**Disposal note — the one tool error this turn made and its state.** In the SAD inspection turn, a resolve call attempted a second close of SAD#F6 in one turn (the ledger had already resolved the entry at index 5). The tool returned an error and no state changed: nothing recorded, nothing broken, no finding named SAD#F11 exists in the ledger. This note records the failed call for the audit trail and takes no other action. The disposition section's panel carries the same correction.
+
+**The fresh findings record:**
+
+| Finding | Criterion | What it records | Owner | Remediation |
+|---|---|---|---|---|
+| Test Evaluation Summary#F11 | contained-defect (Minor, occurrence 2) | The Defects and Incidents section, re-checked live this turn, again cites a superseded tracker read: 23 issues (22 open, 1 closed) against the live 25 (24 open, 1 closed); Issues #26 and #27 stand as open cr:approved rows in the table and are closed cr:complete in the tracker (Verification blocks recorded on the Issues); CRs #34 and #35, minted 2026-12-21, are absent. The Test Summary itself is fresh — it fixed TES#F9's Test-Summary half. | Test Manager | One fresh tracker read and one upsert: replace the 23-issue lead and the closed rows' state, carry #26 and #27 to the closed table with their Verification citations, add #34 and #35 to the open table with their severities, priorities and executors, keep the owner-pointer rule and the mission verdict unchanged. |
+| Design Model#F6 | trace-gap (Major) | The S1 tree this turn carries six SUSPECT System-Analyst markers on the six edges of the Work Order's Milestone Facts — ACL-016, INT-009 and CLS-026 to UC-007 and UC-009. None of last milestone's facts carried these markers. The steward-end review of the changed elements is not registered in the trace repository. | System Analyst (trace-repository steward) | The Formal Trace Registration of the six edges against the changed UC-007 and UC-009 ends and the Design Model's CLS-026, INT-009 and ACL-016 rows, as the E-3 precedent cleared the same class; the trace-tree re-read must show the six clean. |
+| Use-Case Model#F6 | trace-gap (Major) | Same six-edge defect at the use-case ends the same S1 tree marks. | System Analyst | Same registration act; the tree re-read shows the six clean at the UC ends as at the class ends. |
 
 ```plantuml
 @startuml
-title Portal — S3: milestone compliance and closure state (Reviewer lens, Elaboration iteration 3, LCA — after the concern round)
+title Portal — LCA milestone, Elaboration E-4: the six suspect edges of the trace-gap defect
 
 skinparam classAttributeIconSize 0
 
-package "Milestone compliance" as M {
-  rectangle "Artifacts carrying this lens's\ninspection of the milestone: 11 / 11\n(no artifact left uninspected)" as INSPECTED
-  rectangle "Inspection lists answered point by point\n132 points across the 11 artifacts\n+ the concern round: TES re-inspected,\n8 points, 4 Fail under F9\n(IARI-COPY, IARI-SCM, TES-EVIDENCE, TES-DEFECTS)" as POINTS
-  rectangle "Concerns of the Review Coordinator:\n2 — both ANSWERED and UPHELD (TES, key F9)\nTES-EVIDENCE deferral and Test Summary\ncopy-vs-owner both defeated by the\nE-2 sentence the concerns quote" as CONC
-  rectangle "Critical: 0 / Major: 0 open by this lens" as SEV
+package "Design Model ends (CLS-NNN / INT-NNN)" as DM {
+  class "ACL-016" as ACL16
+  class "INT-009" as INT9
+  class "CLS-026 LdapDirectoryGateway" as CLS26
 }
 
-package "Prior findings of this lens — live ledger state, verified" as CLOSE {
-  rectangle "Use-Case Model#F5 — Major — RESOLVED" as UCM5
-  rectangle "Risk List#F3 — Minor — RESOLVED" as RL3
-  rectangle "Test Evaluation Summary#F7 — Major — RESOLVED" as TES7
-  rectangle "Test Evaluation Summary#F8 — Minor — RESOLVED" as TES8
-  rectangle "Design Model#F2 — Major — RESOLVED" as DM2
-  rectangle "Test Case#F1 — Major — RESOLVED" as TC1
-  rectangle "Change Request#F1 — Major — RESOLVED (this pass)" as CR1
+package "Use-Case Model ends (UC-NNN)" as UCM {
+  class "UC-007 Search Employee Directory" as UC7 {
+    volatility : High
+  }
+  class "UC-009 Export Monthly Clocking CSV" as UC9 {
+    volatility : High
+  }
 }
 
-package "Open finding, recorded under its key" as OPEN {
-  rectangle "Test Evaluation Summary#F9 — Minor, contained-defect\noccurrence 2 — OPEN, owner Test Manager:\nrestate Test Summary over the E-3 execution\n(65 designed; 19 Pass; 1 Fail TC-056 on #27;\n18 Partial; 24 Blocked; 3 Not run) and\nDefects and Incidents from a fresh tracker read\n(21 issues live this round, 18+ open,\nadding #27, #28 and self-audit #29, #30)" as TES9
+package "Trace tree state at this milestone (S1, live)" as TREE {
+  class "Registered edge (clean — the prior milestone's fact)" as CLEAN {
+    edge : e.g. NFR-006 -> COMP-001 [Derives]
+  }
+  class "SIX suspect edges — the finding" as SUSPECT {
+    ACL16 -> UC7 : Realizes
+    INT9 -> UC7 : Realizes
+    CLS26 -> UC7 : Realizes
+    ACL16 -> UC9 : Realizes
+    INT9 -> UC9 : Realizes
+    CLS26 -> UC9 : Realizes
+  }
 }
 
-package "SCM state verified live" as SCM {
-  rectangle "main build — run 50654403330 success (8118d0ca)\ncomposed candidate ref green (run 50650173709, e94517a2)" as BUILD
-  rectangle "iteration/E3 carries no commit (Issue #26)\nPR #24 held CHANGES_REQUESTED\nno iteration-close PR to main" as PR24
-}
+ACL16 ..> INT9
+INT9 ..> CLS26
+INT9 ..> ACL16
+CLS26 ..> UC7
+CLS26 ..> UC9
 
-INSPECTED --> POINTS
-POINTS --> CONC
-CONC --> TES9
-UCM5 --> TES9
-RL3 --> TES9
-TES7 --> TES9
-TES8 --> TES9
-DM2 --> TES9
-TC1 --> TES9
-CR1 --> TES9
-
-note bottom of TES9
-  Both concern-round answers re-verified the same defect against the
-  artifacts: the owner Test Case artifact records the E-3 execution;
-  the Test Summary's sentence restates the E-2 surface and the concerns'
-  quotes are that defect. One ledger entry per logical defect: TES#F9
-  unchanged in the ledger (occurrence 2), no new finding minted.
+note bottom of TREE
+  The six edges' ends changed this iteration (the UC-007 and UC-009
+  realization surfaces carry new realization lines) and the
+  System Analyst, the trace repository's steward, has not registered
+  the steward review the E-3 precedent requires. One registration
+  act closes all six markers and both this milestone's
+  Design Model#F6 and Use-Case Model#F6 records.
 end note
-note bottom of SCM
-  The Reviewer gives no verdict to a pull request: the sanction is the
-  stakeholder's at Gate B, after satisfactory moderation. No concern of
-  the Review Coordinator on this lens's inspection is outstanding.
-end note
+
 @enduml
 ```
 
-**Findings recorded this milestone (5, all Minor), with their remediations:**
-
-- **Software Architecture Document#F6** — `contained-defect`: the Top technical risks table's rank-6 row restates R013 as "9, Significant" against the owner's retired standing (exposure 3, Minor). *Remediation:* state the retired standing or cite the Risk List's R013 row. Owner: Software Architect.
-- **Design Model#F3** — `trace-copied`: the CLS-027 Traceability row inverts the registered edge CON-013 → CLS-027. *Remediation:* rewrite as "| CLS-027 | CON-013 | Derives | — |". Owner: Designer.
-- **Design Model#F4** — `contained-defect` (DSM-USED): `INT-009 ReadGroupMembershipAsync` has no consuming realization. *Remediation:* remove it, or name the realization and carry it through the contracts in the same pass. Owner: Designer.
-- **Design Model#F5** — `contained-defect` (DSM-STATES): the Open→Corrected `InsertAsync` annotation contradicts INT-002's null-supersedes postcondition and SEQ-004. *Remediation:* change the annotation to the null-supersedes form. Owner: Designer.
-- **Test Evaluation Summary#F9** — `contained-defect` (IARI-SCM), occurrence 2, OPEN: the E-2 surface and the stale tracker read, both verified against the owners this round. *Remediation:* re-read the owners and restate over the E-3 execution and the fresh tracker read, keeping the owner-pointer form and the mission verdict unchanged. Owner: Test Manager.
-
-**No defect found on** Use-Case Model, Development Case, Vision, Supplementary Specification, Risk List, Iteration Plan, Test Case, Change Request at this milestone (each carrying its recorded inspection, every point answered).
+**One defect, three records, one owner act.** The trace-gap is registered once per artifact that carries a declared end of the six edges — the Design Model (class ends) and the Use-Case Model (use-case ends); the Test Case catalog's Tests rows themselves hang clean in the S1 tree and carry no record. The E-3 precedent cleared the same defect class with one steward registration act recorded across three owner artifacts.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I2 -->
