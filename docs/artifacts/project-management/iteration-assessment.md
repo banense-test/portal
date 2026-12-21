@@ -645,6 +645,125 @@ This iteration is the convergence iteration the E-3 close ordered, and it moved 
 
 **No objective was declared met on an assertion.** O1, O3, O4 and O6 are recorded partly met, O2 not met, each with the artifact or observation that decides it and the adjustment it forces. O5 is met on the verdict the Software Architecture Document records for the E-4 close vehicle. The LCA milestone is not this record's to declare — the milestone review reads this assessment and Gate B is the stakeholder's answer.
 
+### Construction iteration 1 — the four phase objectives
+
+Judged against the exit criteria this iteration's plan carried (EC-62..EC-72) and the Test Evaluation Summary. A criterion is judged on its own evidence — the artifact section or observation named beside it. Where a criterion turns on a per-case verdict or on the executed evidence state, this record cites its owner — the Test Case artifact and the Test Evaluation Summary's Test Summary section — and restates no count of its own. The findings the ledger carries open at this assessment are listed in Rework Required; their closure is the recording lens's act in the milestone review that follows this record.
+
+| Phase objective | Outcome | Basis |
+|---|---|---|
+| Complete Component Development | **Partly met — variance Q** | UC-001, UC-007 and UC-009 are implemented, integrated and tested at CI run 50816295162 on `iteration/C1` at e546217c: the clocking press with its current-month history, the directory search with the category filter, the HR monthly CSV export to the eight-column contract. The head of `main`, read live, carries the E-4 composition only — run 50782130326 at 9dd742cb, success. The iteration-close pull request PR #39 is open and the Iteration Baseline Review returned **changes requested on build structure** on it — EC-62, EC-63 and EC-64 |
+| Perform Testing | **Partly met — variance Q** | A test execution ran and its per-case verdicts are the Test Case artifact's record; the mission verdict is the Test Evaluation Summary's — MISSION NOT YET MET. The three named paths carry executed verdicts at the iteration ref and none on the head — EC-65. Every change request the iteration raised or carried is dispositioned by the Change Control Manager, Issues #40 and #41 included — EC-66 |
+| Prepare Documentation | **Met** | User Documentation covers the C-1 screens for the two declared actors (NFR-009) — the clocking page with current-month history, the directory search, the HR monthly export; no screen the declared exclusions forbid. The requirements baseline stands: UC-001..UC-011 trace 1:1 to FR-001..FR-011 |
+| Ready for Deployment | **Not met — variance Q** | EC-62 and EC-63: the one remediation the Iteration Baseline Review named on PR #39 is not executed, PR #39 is not merged onto `main` and no baseline is tagged; the declared build at the head reads the E-4 composition |
+
+**The iteration's own objectives, against the exit criteria it carried.**
+
+| # | Objective | Outcome | Evidence |
+|---|---|---|---|
+| O1 | The blocker the Iteration Baseline Review named on the iteration-close pull request is corrected — R015's avoid stage | **Not met — variance Q** | The Iteration Baseline Review's verdict on `PR #39` is recorded in the Software Architecture Document's Architecture Baseline Gate — **changes requested on build structure**: the pull request adds `github/workflows/ci.yml`, a second copy of the declared `.github/workflows/ci.yml` at a path GitHub Actions does not read, already diverged from it. One remediation named: delete the duplicate workflow and its directory. The remediation is not executed — EC-62 not met |
+| O2 | UC-001, UC-007 and UC-009 are implemented, integrated and tested end to end on the head of `main` | **Not met — variance Q** | `PR #39` (`iteration/C1` → `main`) is open, so no baseline is tagged and no run at the then-head of `main` carries the increment. The head of `main` read live is run 50782130326 at 9dd742cb, success — the E-4 composition: `ClockingModule.cs` there carries the 409 catch only and the script harness carries six scenarios. `iteration/C1` read live is run 50816295162 at e546217c, success — EC-63, EC-64 |
+| O3 | The three architecturally significant paths carry executed results on the head against the CON-017 stand-ins | **Partly met — variance Q** | The execution read at CI run 50816295162 on `iteration/C1` produced executed verdicts for the AC-005 retry and duplicate-rejection path, the empty AD attribute over the wire and the CSV export contract — the per-case verdicts are the Test Case artifact's record, which owns them, and the mission verdict is the Test Evaluation Summary's — MISSION NOT YET MET. No verdict is read on the head, and cases remain Partial behind Issues #6, #15, #17, #18, #19, #28, #35, #40 and #41 — EC-65 partly met |
+| O4 | Every change request the iteration carries is dispositioned by the Change Control Manager | **Met** | Change Request § Decisions and Status and its closure table: #40 and #41 approved on their CCB decisions; #35, #34, #28, #15, #18, #17, #19 and #20 approved with an executor named; #34, #26, #27 and #4 closed `cr:complete` on the verification rows their Issues name; #5 and #7 left open on their open linked pull requests with the evidence clause satisfied; #6, #8, #15, #17, #18, #19 and #20 left open on their own criteria. None deferred, none rejected — EC-66 met |
+| O5 | The trace repository is clean before the milestone is asked — the six suspect directory-area edges cleared | **Met — with one new suspect pair recorded** | The trace tree read at this assessment returns ACL-016, CLS-026 and INT-009 against UC-007 and UC-009 with no SUSPECT marker (EC-67). The tree does carry a new suspect pair not named by this criterion or by any finding of the ledger: the `Tests` edges of TC-057 — to UC-009 and UC-010 (System Analyst) and to CLS-007 (Designer). It is recorded in Rework Required for the owners to clear before the milestone review |
+| O6 | Every finding the ledger carries open on the baseline is corrected in its artifact | **Partly met** | Design Model#F3, #F4, #F5 and Software Architecture Document#F6 no longer appear among the findings the ledger carries open — corrected; Vision#F2 corrected in the Vision (Document Control reads Construction iteration 1; the interface bullet reads no LDAP group-membership read, NFR-005); Test Evaluation Summary#F10 corrected — the Defects and Incidents table now reads the live tracker; Implementation Model#F10 delivered on PR #36, which the Change Request ledger records closed, and its record stands open in the ledger pending the Code Reviewer lens's reconcile pass. **Not landed**: the two open architecture items — the Software Architecture Document's Architecture standing carries the INT-005 refusal contract and API-001's 401 answer as the Designer's refinement — EC-68 partly met |
+| O7 | The risk register is re-read against what C-1 proved and the milestone is put to the stakeholder | **Met on the re-read; the gate follows this record** | Risk List re-read at this assessment: R008 re-scored on the test result the Test Evaluation Summary's Test Summary section records; R015 re-scored upward on its materialisation at the gate; R016 raised; R011, R013 and R014 stay retired; the register names the iteration's measured spend as its R007 re-scoring basis — EC-69, EC-70 met. EC-71 is this record; EC-72 follows it |
+
+**Five of the seven objectives missed or partly met, and the gap is one open pull request.** O1, O2, O3 and O6 turn on the same fact: the iteration-close pull request PR #39 is open because the Iteration Baseline Review returned changes requested on build structure — a duplicate workflow file — and the two open architecture items are the Designer's outstanding refinement. O4 and O5 are met; O5 carries the new suspect pair recorded above.
+
+**Variance Q — the iteration-close pull request is open on one build-structure remediation.** Root cause: the pull request adds `github/workflows/ci.yml`, a second copy of the declared `.github/workflows/ci.yml` at a path GitHub Actions does not read and already diverged from it. The Iteration Baseline Review returned **changes requested on build structure** on `PR #39`, naming one remediation: delete the duplicate workflow file and its directory. The pull request is not merged, so the head of `main` carries the E-4 composition and no executed result is read there. Adjustment: the duplicate is deleted, the Iteration Baseline Review re-verdicts the pull request on build structure (EC-62), `PR #39` is merged onto `main` and its baseline tagged, the declared build `.github/workflows/ci.yml` is run at the then-head (EC-63, R015's avoid stage), and the executed results are re-read there (EC-65). **No declared scope is cut and no agent role is added:** the remedy is another iteration of the phase carrying EC-62, EC-63, EC-64, EC-65 and EC-68 with their wording intact.
+
+**Variance R — the iteration measured above the base its plan was written against.** Root cause: the iteration re-read a live artifact surface of 14 artifacts and 1,187,431 characters and closed none of the exit criteria that require the head to carry the increment. Its measured spend is recorded here as this assessment's own observation — a per-iteration reading, not a phase actual: **the closed-phase actuals the system records are Inception (21,539,828 tokens, 1.2 h agent time, 60 min queue, 3 iterations) and Elaboration (95,516,963 tokens, 3.2 h agent time, 60 min queue, 4 iterations)**, and this iteration's reading is 71,406,311 tokens of agent work and 1:41:28 of agent elapsed time against 0s of stakeholder queue time — the two clocks apart and never summed. It is quoted nowhere as a forecast base (this record, Adherence to Plan; Risk List R007 row). Adjustment: R007 stays High, and what it forces is convergence on the one merge — the duplicate deleted, PR #39 merged, the build and the re-read behind it. No token cap is set (CON-016) and no declared scope is cut or deferred.
+
+**No objective was declared met on an assertion.** O1 and O2 are recorded not met, O3 and O6 partly met, each with the artifact or observation that decides it and the adjustment it forces. The IOC milestone is not this record's to declare — the milestone review reads this assessment and Gate C is the stakeholder's answer.
+
+```plantuml
+@startuml
+title Portal — Construction iteration C-1 as executed: the critical chain, the variances, and where each adjustment lands
+
+start
+
+:Process Engineer — Development Case and Contribution Guide
+Environment — Low
+the Development Case re-recorded for Construction iteration 1,
+the six OPTIONAL triggers re-read through the oracle;
+
+:Requirements — Use-Case Refinement and Requirements Update
+System Analyst, Requirements Specifier — Medium
+the requirements baseline stands — UC-001 to UC-011 trace 1:1 to FR-001 to FR-011
+the six directory-area Realizes edges read clean in the trace graph
+Vision F2 cleared in the findings ledger;
+
+:Analysis and Design — Design Model, physical schema, boundary classes, architecture refinement
+Designer, Database Designer, User Interface Designer, Software Architect — High
+the Design Model inventory admits every class the increment delivers
+Design Model F3, F4, F5 and Software Architecture Document F6 cleared in the ledger;
+
+:Implementation — the increment and its correction
+Implementer — Critical
+the C-1 slice — UC-001, UC-007, UC-009 — composed over one composition root on iteration/C1
+Implementation Model F10 — the SS-01 refusal at the clocking POST, delivered on PR 36;
+
+:Implementation — Code Review and Iteration Build
+Code Reviewer, Integrator — Critical
+PR 36 closed and PR 39 is the iteration-close pull request at head e546217c,
+CI run 50816295162 green on that ref;
+
+:Implementation — Iteration Baseline Review
+Software Architect — Critical
+verdict on PR 39: changes requested on build structure, one remediation —
+the duplicate github/workflows/ci.yml and its directory;
+
+if (did the iteration-close pull request reach the head of main?) then (no)
+  :VARIANCE Q — PR 39 is open, the head carries the E-4 composition only;
+  note right
+    Head of main read live: run 50782130326 at 9dd742cb, success.
+    Adjustment: the duplicate workflow deleted, the gate re-verdicts the
+    pull request, PR 39 merges onto main and its baseline is tagged, the
+    declared build runs at the then-head, and the executed results are
+    re-read there. No declared scope cut, no agent role added.
+  end note
+else (yes)
+  :the increment is on the head and the executed results are read there;
+endif
+
+:Project Management — Construction Iteration Planning
+Iteration Plan, Risk List — High
+the register re-read at the planning, and again at this close;
+
+:Test — the executed results
+Test Designer, Tester, Test Analyst, Test Manager — Critical
+the execution is read at CI run 50816295162 on iteration/C1 at e546217c
+the per-case verdicts belong to the Test Case artifact
+the mission verdict belongs to the Test Evaluation Summary — MISSION NOT YET MET;
+
+:Deployment — User Documentation
+Technical Writer — Medium
+the C-1 screens in the English UI, for the two declared actors (NFR-009);
+
+:Configuration and Change Management
+Configuration Manager — Configuration Status
+Change Control Manager — every change request dispositioned, Issues 40 and 41 among them;
+
+:Project Manager — Iteration Assessment
+this record, written before the IOC milestone review reads it;
+
+:IOC milestone review — follows this assessment;
+:Stakeholder IOC confirmation gate — days of queue time, no estimate;
+
+stop
+
+legend right
+  Measured actuals the system records: Inception — 3 iterations, 21,539,828 tokens,
+  1.2 h agent time, 60 min queue; Elaboration — 4 iterations, 95,516,963 tokens,
+  3.2 h agent time, 60 min queue. The two clocks are reported apart and never summed.
+  This iteration reading is recorded in Adherence to Plan and in the R007 row
+  of the Risk List, and is quoted nowhere as a forecast base.
+  No token cap exists (CON-016). Business Modeling is inactive;
+  Capsule Designer — real-time-system = false.
+endlegend
+@enduml
+```
+
 ## Adherence to Plan
 Fourteen of the sixteen planned work items had run when this assessment was written; items 15 and 16 — the LCO milestone review and the stakeholder confirmation gate — follow it. Twelve of the fourteen ran as the plan carried them. Two showed variance: one produced more than the plan expected for it (variance B), one exit condition held only at an earlier commit than the head of the branch (variance A).
 
