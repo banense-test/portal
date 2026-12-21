@@ -185,51 +185,51 @@ endlegend
 
 ### Current Iteration Plan
 
-Construction iteration 1, work items in the order the IARI DEVELOPMENT PROCESS runs them in this phase. Every work item is a stage the process runs in Construction, owned by its role. No work item carries a size in hours, days, weeks or person-anything: this system measures tokens and elapsed time, and the only measured figures are the two closed-phase actuals in the Coarse Roadmap. **The plan states no build observation of its own** — the R011 row of the Risk List owns it and is cited by id wherever a work item depends on it.
+Construction iteration 2, work items in the order the IARI DEVELOPMENT PROCESS runs them in this phase. Every work item is a stage the process runs in Construction, owned by its role. No work item carries a size in hours, days, weeks or person-anything: this system measures tokens and elapsed time, and the only measured figures are the two closed-phase actuals in the Coarse Roadmap. **The plan states no build observation of its own** — the R011 row of the Risk List owns it and is cited by id wherever a work item depends on it.
 
-**The iteration is one increment and one blocker.** The three High-volatility use cases — UC-001, UC-007, UC-009 — are the increment, and the Iteration Baseline Review's verdict on the iteration-close pull request `PR #39` is the blocker: **changes requested on build structure** — a second pipeline file at a path the SCM provider does not read, already diverged from the declared build (R015). Its correction is the first work item among the work that changes content; everything the milestone review named rides behind it.
+**The iteration carries the convergence chain and the news family.** Two open Major records hold the milestone: Implementation Model#F1 — `PR #39` open with the duplicate `github/workflows/ci.yml` emptied and not deleted, the Iteration Baseline Review's one remediation unexecuted — and Implementation Model#F2 — six stale Elaboration vehicle pull requests still open on content already on the mainline. Four open Major trace-gap records name seven links awaiting a steward's review. The news family — UC-002, UC-003, UC-004, UC-005, UC-006 — is this iteration's own increment. **The blocker goes first**: nothing merges before the duplicate is deleted.
 
 | # | Work item (process stage) | Owner role | Discipline / intensity | Produces | Exit condition |
 |---|---|---|---|---|---|
-| 1 | Development Case · Contribution Guide | Process Engineer | Environment — Low | Development Case, `docs/CONTRIBUTING.md` | The Development Case re-recorded for Construction iteration 1: classification re-recorded, the six OPTIONAL triggers re-read through the oracle, the version policy re-stated; Environment is Low, so `PRESERVED` is the normal outcome where no finding, CR or suspect trace names it |
-| 2 | Use-Case Refinement | System Analyst | Requirements — Medium | Use-Case Model, Supplementary Specification, Vision | **Design Model#F6, Use-Case Model#F6, Test Case#F2** — the six newly-registered directory-area Realizes edges (ACL-016, CLS-026, INT-009 → UC-007, UC-009) reviewed and registered by Formal Trace Registration; **Vision#F2** — Document Control dated to this phase and the interface bullet corrected to the resolved decision (no LDAP group-membership read; the level comes from the session's AD group claim, NFR-005). The requirements baseline stands — eleven use cases, none added or dropped |
-| 3 | Requirements Update | Requirements Specifier | Requirements — Medium | Supplementary Specification, Use-Case Model | Thresholds stand as baselined; no mechanism restated as a use case; a test case that claims a human measurement names the human round |
-| 4 | Design Model | Designer | Analysis & Design — High | Design Model | **Design Model#F3** — the CLS-027 Traceability row reads `\| CLS-027 \| CON-013 \| Derives \| — \|`; **Design Model#F4** — INT-009 `ReadGroupMembershipAsync` removed or its consuming realization named; **Design Model#F5** — the `InsertAsync` annotation states the null-supersedes form; the two open architecture items landed — the INT-005 refusal contract and API-001's 401 answer for the SS-01 refusal |
-| 5 | Data Model | Database Designer | Analysis & Design — High | Design Model | TBL-001..TBL-004 held; the Data Model OPTIONAL trigger did not fire — the physical schema stays a section of the Design Model |
-| 6 | Boundary Classes and Navigation Map | User Interface Designer | Analysis & Design — High | Design Model | Boundary classes CLS-001..CLS-011 and the navigation map held against the CON-019 design; no screen for an excluded capability |
+| 1 | Development Case | Process Engineer | Environment — Low | Development Case, `docs/CONTRIBUTING.md` | The Development Case re-read for Construction iteration 2: classification recorded (`business-process-led = false`, `real-time-system = false`), the six OPTIONAL triggers re-read through the oracle, the version policy re-stated; Environment is Low, so `PRESERVED` is the normal outcome where no finding, CR or suspect trace names it |
+| 2 | Use-Case Refinement | System Analyst | Requirements — Medium | Use-Case Model, Supplementary Specification, Vision | **Use-Case Model#F7** and **Test Case#F3** — the System Analyst's Formal Trace Registration of its review of the five changed UC ends: `SEQ-001 → UC-001`, `R014 → UC-001`, `R014 → UC-007`, `TC-057 → UC-009`, `TC-057 → UC-010`; the tree re-read carries all five unmarked. The requirements baseline stands — eleven use cases, none added or dropped |
+| 3 | Requirements Update | Requirements Specifier | Requirements — Medium | Supplementary Specification, Use-Case Model | The news family's thresholds stand as baselined (CON-021 the closed category list, CON-003 the featured invariant, NFR-003 the audit); no mechanism restated as a use case |
+| 4 | Design Model | Designer | Analysis & Design — High | Design Model | **Design Model#F7** — the Designer's Formal Trace Registration of its review of the changed CLS-007 against TC-057's restated `Tests` edge, the tree re-read carrying `TC-057 → CLS-007` unmarked; the two contract rows the C-1 close left unlanded — the `INT-005` refusal contract and `API-001`'s 401 answer for the SS-01 refusal (EC-68); COMP-005 News Service, COMP-009 Audit Trail and CLS-025's three subject attributes admitted to the inventory the news family builds against |
+| 5 | Data Model | Database Designer | Analysis & Design — High | Design Model | TBL-001..TBL-004 held; the news-item featured trigger `trg_news_item_featured_clear` and `ck_audit_subject` carried into the C-2 assertions; the Data Model OPTIONAL trigger did not fire — the schema stays a section of the Design Model |
+| 6 | Boundary Classes and Navigation Map | User Interface Designer | Analysis & Design — High | Design Model | Boundary classes for the five news screens against the CON-019 design — the employee news list with the category filter and the featured banner, the HR publish/edit/unpublish forms; no screen for an excluded capability, no news archive screen (CON-004) |
 | 7 | Capsules, Protocols and Signals | Capsule Designer | — | No turn: `real-time-system = false` | — |
-| 8 | Architecture Refinement | Software Architect | Analysis & Design — High | Software Architecture Document | **Software Architecture Document#F6** — the Top technical risks rank-6 row states R013 at its retired standing or cites the Risk List's R013 row; the two open architecture items recorded; no design change ordered beyond the findings |
-| 9 | Component Implementation | Implementer | Implementation — Critical | Implementation Model (in the SCM) | **R015's avoid stage, first among the work that changes content** — the duplicate workflow file and its directory deleted from `PR #39`, the declared build `.github/workflows/ci.yml` the only pipeline; **Implementation Model#F10** — `ClockingPressHandler.AnswerAsync` translates `UnauthenticatedCallerException` to the SS-01 refusal with its white-box test (PR #36); **Implementation Model#F11** (Info, optional) — the mechanism id stripped from employee-facing copy; UC-001, UC-007, UC-009 delivered in `src/` to the design inventory — no class the Design Model does not name |
-| 10 | Code Review (iteration PRs) | Code Reviewer | Implementation — Critical | Review Record | A terminal decision — approve or request changes — in the turn its diff is read, on every pull request read in scope; PR #36 merged; the `PR #39` re-review after the remediation |
+| 8 | Architecture Refinement | Software Architect | Analysis & Design — High | Software Architecture Document | **Software Architecture Document#F7** — the Software Architect's Formal Trace Registration of its review of the changed COMP-001 against the re-registered `R014` edge, the tree re-read carrying `R014 → COMP-001` unmarked; no design change ordered beyond the findings |
+| 9 | Component Implementation | Implementer | Implementation — Critical | Implementation Model (in the SCM) | **R015's avoid stage, first among the work that changes content** — the duplicate `github/workflows/ci.yml` and the `github/` directory **deleted** from `PR #39` (emptied is not deleted), the declared build `.github/workflows/ci.yml` the only pipeline; UC-002, UC-003, UC-004, UC-005, UC-006 implemented in `src/` — COMP-005 News Service and COMP-009 Audit Trail, one class per the Design Model inventory |
+| 10 | Code Review (iteration PRs) | Code Reviewer | Implementation — Critical | Review Record | A terminal decision — approve or request changes — in the turn its diff is read, on every pull request read in scope; the `PR #39` re-read after the deletion; **Implementation Model#F2** — the six stale vehicle pull requests (#1, #2, #3, #10, #12, #13) closed without merging by their branch owners, the open-PR surface then reading only the real integration vehicle |
 | 11 | Iteration Build | Integrator | Implementation — Critical | Implementation Model (in the SCM) | `PR #39` merged onto `main` and its baseline tagged; a successful run of the declared build `.github/workflows/ci.yml` at the then-head of `main` — the observation the Risk List's R011 row owns, its mechanism returning for any later commit |
-| 12 | Iteration Baseline Review | Software Architect | Implementation — Critical | Verdict on the iteration-close pull request | The gate re-verdicts `PR #39` on the corrected build structure and records its verdict in the Software Architecture Document's Architecture Baseline Gate — accepted, or a departure raised as a Change Request |
-| 13 | Construction Iteration Planning | Project Manager | Project Management — High | Iteration Plan, Risk List | This plan; the register re-read — R011 and R014 retired on the record that removes each cause, R015 raised with its avoid stage, R003 named in magnitude order beside R012, R007, R010, R001 and R004; the forecast base is the two closed-phase actuals in both currencies, apart (EC-69, EC-70) |
-| 14 | Test Cases & Automated Coverage | Test Designer | Test — Critical | Test Case | One case per scenario of UC-001, UC-007, UC-009 with the assertion that decides its verdict; **Issue #34** — TC-057 restated to the declared UC-009 A8 refusal or retired as covered by TC-056; a boundary with no assertion recorded as a gap against its case |
-| 15 | Test Execution | Tester | Test — Critical | Test Case | **EC-65** — executed results **on the head** against the CON-017 stand-ins for the three paths: the AC-005 retry and duplicate-rejection path, the empty AD attribute over the wire, the CSV export contract; **Issues #5, #6, #7, #8, #17, #18, #19, #28 and #35** — the assertions that fire the store constraints, the harness scenarios and the directory over TCP |
-| 16 | Test Results Analysis | Test Analyst | Test — Critical | Test Case | Coverage over UC-001, UC-007, UC-009 analysed on the executed results — a gap is a finding, not a waiver |
-| 17 | Test Evaluation Summary | Test Manager | Test — Critical | Test Evaluation Summary | **Test Evaluation Summary#F10** — the Defects and Incidents table restated from a live tracker read, keeping the owner-pointer form and the mission verdict; the Test Summary cites the Test Case artifact for every per-case verdict |
+| 12 | Iteration Baseline Review | Software Architect | Implementation — Critical | Verdict on the iteration-close pull request | **EC-62** — the gate re-verdicts `PR #39` on the corrected build structure and records its verdict in the Software Architecture Document's Architecture Baseline Gate: accepted, or a departure raised as a Change Request |
+| 13 | Construction Iteration Planning | Project Manager | Project Management — High | Iteration Plan, Risk List | This plan; the register re-read — R015 and R016 carried open at the scoring their rows name, R011, R013 and R014 retired on the record that removes each cause, R003 named in magnitude order beside R012, R007, R010, R001 and R004; the forecast base is the two closed-phase actuals in both currencies, apart |
+| 14 | Test Cases & Automated Coverage | Test Designer | Test — Critical | Test Case | One case per scenario of UC-002..UC-006 with the assertion that decides its verdict; the featured-at-most-one invariant (CON-003) asserted wherever the change comes from; **Issue #18** — the suite's silent return replaced by an explicit failure |
+| 15 | Test Execution | Tester | Test — Critical | Test Case | **R016's avoid stage** — the assertions Issues #17, #19, #28, #35, #40 and #41 name executed on a live PostgreSQL 18 and against the stand-ins; **EC-65** — the three named paths re-read on the then-head of `main`; the news family executed end to end; a Pass or a Fail, never a Blocked verdict standing in for execution |
+| 16 | Test Results Analysis | Test Analyst | Test — Critical | Test Case | Coverage over UC-002..UC-006 and the carried UC-001, UC-007, UC-009 analysed on the executed results — a gap is a finding, not a waiver |
+| 17 | Test Evaluation Summary | Test Manager | Test — Critical | Test Evaluation Summary | **Test Evaluation Summary#F10** — the Defects and Incidents table restated from a live tracker read; the Test Summary cites the Test Case artifact for every per-case verdict and restates no count; the mission verdict unchanged by this record |
 | 18 | Business Model Validation | Business Process Analyst | — | No turn: `business-process-led = false` | — |
-| 19 | User Documentation | Technical Writer | Deployment — Medium | User Documentation | The screens that exist for the two declared actors (NFR-009): the clocking page with current-month history, the directory search, the HR monthly export — never a screen the declared exclusions forbid |
-| 20 | Configuration Status | Configuration Manager | Configuration & Change Management — High | `docs/BRANCHING_STRATEGY.md` | Configuration status of the C-1 baseline; the baseline identification for the tagged C-1 baseline |
-| 21 | Change Request Management | Change Control Manager | Configuration & Change Management — High | Change Request | **EC-66** — every CR the iteration carries dispositioned, none deferred and none rejected without a reason; the ledger states the live pull-request state only; the closure guard applied per CR |
+| 19 | User Documentation | Technical Writer | Deployment — Medium | User Documentation | The news screens added to the C-1 set, in the English UI and for the two declared actors (NFR-009); no screen the declared exclusions forbid |
+| 20 | Configuration Status | Configuration Manager | Configuration & Change Management — High | `docs/BRANCHING_STRATEGY.md` | Configuration status of the C-2 baseline; the baseline identification for the tagged baseline |
+| 21 | Change Request Management | Change Control Manager | Configuration & Change Management — High | Change Request | Every CR the iteration carries dispositioned, none deferred and none rejected without a reason; **Issues #5, #6 and #7 closed on the evidence clause their Issues name once their vehicles merge**; the ledger states the live pull-request state only |
 | 22 | Iteration close — merge and tag | Integrator | Implementation — Critical | Implementation Model (in the SCM) | The approved iteration-close pull request is merged where one exists, and its baseline tagged |
-| 23 | Iteration close — Iteration Assessment | Project Manager | Project Management — High | Iteration Assessment | Objectives met or missed against the Evaluation Criteria, recorded before the milestone review reads it (EC-71) |
-| 24 | IOC milestone review | Reviewer → Management Reviewer → Review Coordinator | — | Review Record | Every lens has inspected the artifacts its work order names; every concern answered; the open findings ledger is the review's input (EC-72) |
-| 25 | IOC confirmation gate | stakeholder (STK-001) | — | — | Asked once, by the Management Reviewer, after a satisfactory review; days of queue time, bounded by R004 (EC-72) |
+| 23 | Iteration close — Iteration Assessment | Project Manager | Project Management — High | Iteration Assessment | Objectives met or missed against the Evaluation Criteria, recorded before the milestone review reads it |
+| 24 | IOC milestone review | Reviewer → Management Reviewer → Review Coordinator | — | Review Record | Every lens has inspected the artifacts its work order names; every concern answered; the open findings ledger is the review's input |
+| 25 | IOC confirmation gate | stakeholder (STK-001) | — | — | Gate C re-asked once, by the Management Reviewer, after a satisfactory review; days of queue time, bounded by R004 |
 
-Work items 2, 4, 8, 9, 10, 11, 12, 14, 15, 16, 17, 19 and 21 are where this iteration's content lands. Items 7 and 18 record the two roles the process does not run on this project rather than an omission; items 1, 3, 5, 6, 13, 20, 21 hold the baseline the review did not fault.
+Work items 2, 4, 5, 6, 8, 9, 10, 11, 12, 14, 15, 16, 17, 19 and 21 are where this iteration's content lands. Items 7 and 18 record the two roles the process does not run on this project rather than an omission; items 1, 3, 13, 20 hold the baseline the review did not fault.
 
-**What the Iteration Baseline Review named, and where it lands.** The gate returned **changes requested on build structure** for `PR #39`: the pull request adds `github/workflows/ci.yml` — no leading dot — a second copy of the declared `.github/workflows/ci.yml`, at a path GitHub Actions does not read, and already diverged from it. Its one remediation is work item 9 (Implementer), the merge and baseline tag are work item 11 (Integrator), and the re-verdict is work item 12 (Software Architect). **R015 is this iteration's one avoid stage**, and it comes first because nothing merges before it.
+**The two Major records the milestone left open, and where each lands.** Implementation Model#F1 is work items 9, 11 and 12 — the deletion, the merge with its baseline tag and the declared build at the then-head, the re-verdict. Implementation Model#F2 is work item 10 — the six stale vehicle pull requests closed without merging, which is what releases the CCB closures of Issues #5, #6 and #7. The four trace-gap records are work items 2, 4 and 8 — one steward registration per steward, no change to any catalog row.
 
-**One avoid stage, and it is the blocker's.** R015's avoid stage is the Integrator's Iteration Build with the Implementer's correction in front of it — work items 9, 11 and 12. Every other open risk is accepted and carries a mitigation and a contingency in the Risk List; R011 and R014 are retired at this planning.
+**Two avoid stages, and both execute here.** R015's avoid stage is the Implementer's deletion of the duplicate pipeline file with the Integrator's merge and the Software Architect's re-verdict behind it — work items 9, 11 and 12. R016's avoid stage is the Tester's Test Execution with the Test Designer's suite correction in front of it — work items 14 and 15. Every other open risk is accepted and carries its mitigation and a contingency in the Risk List; R011, R013 and R014 are retired at their recorded planning.
 
 **No declared scope is cut or deferred, and no agent role is added.** Eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011. The remedy for an iteration that does not close is another iteration of the phase; parallelism buys clock and pays in coordination overhead.
 
 ```plantuml
 @startgantt
-title Portal — Construction C-1 work items in process order and the milestone gate (unanchored, no dates)
+title Portal — Construction C-2 work items in process order and the milestone gate (unanchored, no dates)
 
-[Process Engineer - Development Case and Contribution Guide] lasts 1 days
+[Process Engineer - Development Case] lasts 1 days
 [System Analyst - Use-Case Refinement] lasts 1 days
 [Requirements Specifier - Requirements Update] lasts 1 days
 [Designer - Design Model] lasts 1 days
@@ -250,9 +250,9 @@ title Portal — Construction C-1 work items in process order and the milestone 
 [Change Control Manager - Change Request Management] lasts 1 days
 [Integrator - iteration close merge and baseline tag] lasts 1 days
 [Project Manager - Iteration Assessment] lasts 1 days
-[Milestone review and gate] lasts 1 days
+[Milestone review and Gate C] lasts 1 days
 
-[System Analyst - Use-Case Refinement] starts at [Process Engineer - Development Case and Contribution Guide]'s end
+[System Analyst - Use-Case Refinement] starts at [Process Engineer - Development Case]'s end
 [Requirements Specifier - Requirements Update] starts at [System Analyst - Use-Case Refinement]'s end
 [Designer - Design Model] starts at [Requirements Specifier - Requirements Update]'s end
 [Database Designer - Data Model inside the Design Model] starts at [Designer - Design Model]'s end
@@ -272,66 +272,70 @@ title Portal — Construction C-1 work items in process order and the milestone 
 [Change Control Manager - Change Request Management] starts at [Configuration Manager - Configuration Status]'s end
 [Integrator - iteration close merge and baseline tag] starts at [Change Control Manager - Change Request Management]'s end
 [Project Manager - Iteration Assessment] starts at [Integrator - iteration close merge and baseline tag]'s end
-[Milestone review and gate] starts at [Project Manager - Iteration Assessment]'s end
+[Milestone review and Gate C] starts at [Project Manager - Iteration Assessment]'s end
 @endgantt
 ```
 
 ```plantuml
 @startuml
-title Portal — Construction iteration C-1 critical chain: sequential agent stretches from iteration start to the IOC gate
+title Portal — Construction iteration C-2 critical chain: sequential agent stretches from iteration start to the IOC gate
 
 start
 
-:Process Engineer — Development Case · Contribution Guide
+:Process Engineer — Development Case
 Environment — Low
-the Development Case re-recorded for Construction iteration 1, the six OPTIONAL
-triggers re-read, the version policy re-stated;
+the Development Case re-read for Construction iteration 2, the six OPTIONAL
+triggers re-read through the oracle, the environment at Low intensity;
 
 :Requirements — Use-Case Refinement · Requirements Update
 System Analyst, Requirements Specifier — Medium
-the requirements baseline stands — UC-001 to UC-011 trace 1:1 to FR-001 to FR-011;
+the requirements baseline stands — UC-001 to UC-011 trace 1:1 to FR-001 to FR-011
+the System Analyst registers its steward review of the five changed UC ends —
+SEQ-001 to UC-001, R014 to UC-001 and UC-007, TC-057 to UC-009 and UC-010;
 
 :Analysis and Design — Design Model, physical schema, boundary classes, architecture refinement
 Designer, Database Designer, User Interface Designer, Software Architect — High
-the Design Model inventory admits every class the increment delivers;
+the Designer lands INT-005 refusal contract and API-001 401 answer, and registers
+its review of the changed CLS-007 against the TC-057 edge
+the Software Architect registers its review of the changed COMP-001 against R014;
 
-:Implementation — the blocker first
+:Implementation — the blocker first, then the news family
 Implementer — Critical
-the one remediation the Iteration Baseline Review named on PR 39 — delete the
-duplicate workflow file and its directory, the declared build staying the declared pipeline
-Implementation Model F10 — the clocking POST SS-01 refusal answered inline
-with its white-box test, delivered on PR 36;
+DELETE github/workflows/ci.yml and the github/ directory from PR 39 — R015 avoid stage
+UC-002, UC-003, UC-004, UC-005, UC-006 implemented in src/ — COMP-005 News Service,
+COMP-009 Audit Trail — no class the Design Model does not name;
 
 :Implementation — Code Review
 Code Reviewer — Critical
-a terminal decision on every pull request read in scope, in the turn its diff is read;
+a terminal decision on every pull request read in scope in the turn its diff is read;
 
 :Implementation — Iteration Build and Iteration Baseline Review
 Integrator, Software Architect — Critical
-PR 39 merged onto main with its baseline tagged, and a successful run of the declared
-build at the then-head of main — the observation the Risk List R011 row owns
-the gate verdict on the iteration-close pull request recorded in the
+PR 39 merged onto main with its baseline tagged and the declared build run at the
+then-head — the observation the Risk List R011 row owns
+the six stale vehicle PRs closed without merging
+the gate re-verdicts PR 39 on build structure and records its verdict in the
 Software Architecture Document;
 
 :Project Management — Construction Iteration Planning
 Iteration Plan, Risk List — High
-the register re-read — R011 and R014 retired on the record that removed each cause,
-R015 raised, the risks named in magnitude order with R003 among them;
+the register re-read — R015 and R016 confront this iteration, none retired on a guess;
 
 :Test — the executed results on the head of main
 Test Designer, Tester, Test Analyst, Test Manager — Critical
-UC-001, UC-007, UC-009 executed end to end on the head, the AC-005 retry path,
-the empty AD attribute over the wire, the CSV export contract — a Pass or a Fail,
-never a Blocked verdict, and the Test Summary restated in owner-pointer form;
+Test Designer replaces the suite silent return with an explicit failure (Issue 18)
+Tester executes the assertions Issues 17, 19, 28, 35, 40 and 41 name — R016 avoid stage
+the news family per-case verdicts, a Pass or a Fail, never Blocked
+the Test Summary cites the Test Case artifact for every verdict;
 
 :Deployment — User Documentation
 Technical Writer — Medium
-the C-1 screens in the English UI and the two actors (NFR-009);
+the news screens in the English UI for the two declared actors (NFR-009);
 
-:Configuration and Change Management — two stages
+:Configuration and Change Management
 Configuration Manager — Configuration Status
-Change Control Manager — Change Request Management, every CR dispositioned
-and the ledger stating the live pull-request state only;
+Change Control Manager — Change Request Management, every CR dispositioned,
+Issues 5, 6 and 7 closed on the evidence clause their Issues name;
 
 if (an approved iteration-close pull request exists?) then (yes)
   :Integrator — merge the approved iteration-close PR and tag the baseline;
@@ -345,24 +349,23 @@ records the objectives met or missed against the exit criteria;
 :IOC milestone review
 Reviewer to Management Reviewer to Review Coordinator;
 
-:Stakeholder IOC confirmation gate
-human queue time — days of waiting, no estimate;
+:Stakeholder IOC confirmation gate — Gate C
+human queue time — days of waiting, no estimate, bounded by R004;
 
 stop
 
 legend right
-  Forecast base: the measured actuals the system records — Inception,
-  3 iterations, 21,539,828 tokens of agent work, 1.2 h of agent elapsed time,
-  60 min of stakeholder queue time; Elaboration at its close, 4 iterations,
-  95,516,963 tokens of agent work, 3.2 h of agent elapsed time, 60 min of
-  stakeholder queue time, 34 agent runs, 13 artifacts.
-  The two clocks are reported apart and never summed.
+  Forecast base: the measured actuals the system records, in the two currencies,
+  apart and never summed — Inception, 3 iterations, 21,539,828 tokens of agent work,
+  1.2 h of agent elapsed time, 60 min of stakeholder queue time; Elaboration,
+  4 iterations, 95,516,963 tokens of agent work, 3.2 h of agent elapsed time,
+  60 min of stakeholder queue time, 34 agent runs, 13 artifacts.
   No per-iteration figure is quoted and none is derived from these actuals.
   No token cap exists (CON-016) and none is set.
-  The human gate is risk R004 — ceiling 14 days of queue time, after which
-  the process suspends and nothing is auto-filled.
-  Business Modeling is inactive (business-process-led = false),
-  Capsule Designer — real-time-system = false.
+  The human gate is risk R004 — ceiling 14 days of queue time, after which the
+  process suspends and nothing is auto-filled.
+  Business Modeling is inactive (business-process-led = false);
+  Capsule Designer takes no turn (real-time-system = false).
 endlegend
 @enduml
 ```
