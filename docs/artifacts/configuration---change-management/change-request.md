@@ -392,5 +392,5 @@ stop
 
 Each closure is taken on the verification its own Issue's criteria name and on the guard: #26's is a composition of four modules over one composition root on the iteration branch, #27's is TC-056 reaching Pass, both read at CI run 50773104620 on `iteration/E3` at a67c82ca; PR #24 is closed and PR #33 (`iteration/E3` → `main`) is open. PR #16 is closed, PRs #10, #12 and #13 remain open on the superseded `iteration/E2` base — all read live from the pull-request tools this turn.
 
-**Not closed, and why.** #5 and #7 carry their executed evidence at the same run but each has an open linked pull request: the closure guard forbids closing a CR on an open pull request, so the verification is recorded on the Issue and the CR stays `cr:approved` until the vehicle merges. The reverse error — treating a passing assertion as a merge — was corrected in this same turn.
+**Not closed, and why.** #5 and #7 carry their executed evidence at run 50773104620 but each has an open linked pull request (#13, #12). The closure guard refuses a closure while a linked pull request is open, so the verification is recorded on the Issue and the CR stays `cr:approved` until the vehicle merges: an executed result on a candidate ref is not a merge onto the mainline.
 
