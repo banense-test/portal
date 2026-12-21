@@ -1596,3 +1596,6 @@ Four rows the Elaboration iteration 3 cases read, and one injection. TC-058, TC-
 | TC-063 | UC-011, CON-002, TBL-001, INT-002 | Tests | — |
 | TC-064 | UC-011, UC-009, FR-009, CON-002, TBL-001, INT-002 | Tests | — |
 | TC-065 | UC-011, CON-002, NFR-003, INT-002, TBL-004 | Tests | — |
+| TC-066 | UC-011, UC-009, FR-009, CON-002, INT-002 | Tests | — |
+| TC-067 | UC-001, FR-001, AC-005, NFR-004, CON-002 | Tests | — |
+| TC-068 | UC-001, UC-009, FR-009, CON-008, AC-005 | Tests | — |
