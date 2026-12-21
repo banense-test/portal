@@ -18,7 +18,8 @@ namespace Portal.Tests.Unit;
 /// CLS-016) and the export action of CLS-007: the FR-009 eight-column contract, the
 /// Europe/Madrid month window, HH:mm without seconds, two-decimal hours from the recorded
 /// times, empty (never zero) on an incomplete day, Corrected Y/N, one row per employee per
-/// day with at least one clocking (TC-020..TC-032).
+/// day with at least one clocking (TC-020..TC-032), and the inline refusal of a malformed
+/// month reference (TC-056, CR #27).
 /// </summary>
 public class ClockingReportExporterTests
 {
@@ -303,7 +304,7 @@ public class ClockingReportExporterTests
         Assert.Contains("mtorres", directory.LastQuery!.Accounts!);
     }
 
-    // --- The CLS-007 export action and its malformed-month refusal ---
+    // --- The CLS-007 export action and its malformed-month refusal (CR #27, TC-056, UC-009 A8) ---
 
     private static ClaimsPrincipal Caller(bool hr)
     {
@@ -321,6 +322,20 @@ public class ClockingReportExporterTests
     }
 
     private static ReportModel Report(ClockingReportExporter export, bool hr, int year, int month)
+    {
+        var page = new ReportModel(export, new PortalAuthorizer(new PortalIdentityOptions { HrGroupClaimValue = "Portal-HR" }), new FixedTimeProvider())
+        {
+            Year = year,
+            Month = month
+        };
+        page.PageContext = new Microsoft.AspNetCore.Mvc.RazorPages.PageContext
+        {
+            HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext { User = Caller(hr) }
+        };
+        return page;
+    }
+
+    private static ReportModel Report(SpyClockingExport export, bool hr, int year, int month)
     {
         var page = new ReportModel(export, new PortalAuthorizer(new PortalIdentityOptions { HrGroupClaimValue = "Portal-HR" }), new FixedTimeProvider())
         {
@@ -373,33 +388,28 @@ public class ClockingReportExporterTests
         Assert.True(page.NoConnection);
     }
 
-    // --- Implementation Model#F6: a malformed month reference is refused inline, never thrown ---
+    // --- TC-056 / CR #27: every malformed month reference is refused inline, never defaulted ---
 
-    [Fact]
-    public async Task A_report_request_without_a_year_or_month_renders_the_current_Madrid_month_instead_of_throwing()
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0, 3)]
+    [InlineData(2026, 0)]
+    [InlineData(2026, 13)]
+    [InlineData(-1, 6)]
+    [InlineData(10000, 6)]
+    public async Task A_report_request_with_a_malformed_month_reference_refuses_inline_and_reads_nothing(int year, int month)
     {
-        var export = Create(Array.Empty<ClockingRecord>());
-        var page = Report(export, hr: true, year: 0, month: 0);
+        var spy = new SpyClockingExport();
+        var page = Report(spy, hr: true, year: year, month: month);
 
         var result = await page.OnGetAsync(CancellationToken.None);
 
         Assert.IsType<Microsoft.AspNetCore.Mvc.RazorPages.PageResult>(result);
-        Assert.Equal(2026, page.Year);
-        Assert.Equal(6, page.Month);
+        Assert.True(page.MonthRefused);
         Assert.False(page.Refused);
-    }
-
-    [Fact]
-    public async Task A_year_outside_1_to_9999_defaults_year_and_month_together_even_when_the_month_is_valid()
-    {
-        var export = Create(Array.Empty<ClockingRecord>());
-        // Month 3 is in range, but Year 0 is not: the pair is defaulted together, so Month moves to 6.
-        var page = Report(export, hr: true, year: 0, month: 3);
-
-        await page.OnGetAsync(CancellationToken.None);
-
-        Assert.Equal(2026, page.Year);
-        Assert.Equal(6, page.Month);
+        Assert.Equal(year, page.Year);
+        Assert.Equal(month, page.Month);
+        Assert.Equal(0, spy.Calls);
     }
 
     [Fact]
@@ -412,23 +422,47 @@ public class ClockingReportExporterTests
 
         Assert.Equal(2025, page.Year);
         Assert.Equal(12, page.Month);
+        Assert.False(page.MonthRefused);
+        Assert.False(page.Refused);
     }
 
-    [Fact]
-    public async Task A_report_request_with_a_month_outside_1_to_12_defaults_the_pair_before_any_export_call()
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0, 3)]
+    [InlineData(2026, 0)]
+    [InlineData(2026, 13)]
+    public async Task The_export_action_refuses_a_malformed_month_reference_inline_and_never_calls_the_exporter(int year, int month)
     {
-        var export = Create(new[] { Clock("lgomez", new DateOnly(2026, 6, 22), ClockingKind.ClockIn, Madrid(8, 2), id: 1) });
-        var page = Report(export, hr: true, year: 2026, month: 13);
+        var spy = new SpyClockingExport();
+        var page = Report(spy, hr: true, year: year, month: month);
 
         var result = await page.OnGetExportAsync(CancellationToken.None);
 
-        var file = Assert.IsType<Microsoft.AspNetCore.Mvc.FileStreamResult>(result);
-        Assert.Equal("clocking-2026-06.csv", file.FileDownloadName);
+        Assert.IsType<Microsoft.AspNetCore.Mvc.RazorPages.PageResult>(result);
+        Assert.True(page.MonthRefused);
+        Assert.Equal(0, spy.Calls);
     }
 
     private sealed class FixedTimeProvider : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => new(2026, 6, 22, 10, 0, 0, TimeSpan.Zero);
+    }
+
+    /// <summary>Records whether INT-003 was reached: a malformed month must never call it (TC-056).</summary>
+    private sealed class SpyClockingExport : IClockingExport
+    {
+        public int Calls { get; private set; }
+
+        public Task<ExportResult> ExportMonthAsync(int year, int month, CancellationToken cancellationToken = default)
+        {
+            Calls++;
+            return Task.FromResult(new ExportResult
+            {
+                FileName = $"clocking-{year:D4}-{month:D2}.csv",
+                RowCount = 0,
+                Csv = new MemoryStream()
+            });
+        }
     }
 
     /// <summary>Stand-in for TBL-001: holds rows and applies the Madrid month window the store applies.</summary>

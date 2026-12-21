@@ -18,6 +18,10 @@
         {
             <p role="status">This screen is for the HR Administrator.</p>
         }
+        else if (Model.MonthRefused)
+        {
+            <p role="status">Choose a calendar month between 1 and 12 and a year between 1 and 9999.</p>
+        }
         else
         {
             <form method="get">
@@ -33,7 +37,7 @@
                 <p role="status">No connection. Nothing was exported — try again when the network is available.</p>
             }
 
-            <a asp-page="/HrClocking/Report" asp-page-handler="Export" asp-route-year="@Model.Year" asp-route-month="@Model.Month">Export CSV</a>
+            <a asp-page="HrClocking/Report" asp-page-handler="Export" asp-route-year="@Model.Year" asp-route-month="@Model.Month">Export CSV</a>
         }
     </main>
 </body>
