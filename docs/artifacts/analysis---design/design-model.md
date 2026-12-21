@@ -3,7 +3,19 @@
 - Status: Draft — Construction iteration 2
 - Milestone Target: Initial Operational Capability (IOC)
 ## Design Overview
+The design resolves the sixteen analysis classes ACL-001..ACL-016 into sixteen design classes CLS-012..CLS-027 carried by the ten components COMP-002..COMP-011 of the Software Architecture Document, behind eleven interfaces INT-001..INT-011. Fifteen design classes carry an analysis class — fourteen resolving one-to-one, and ACL-007 and ACL-008 carried together by CLS-014 HrClockingService; CLS-027 PortalStore is the persistence class with no analysis-class counterpart. COMP-012 Portal Host and Publication Boundary offers INT-011 and carries no design class. The eleven boundary classes CLS-001..CLS-011 the UI Designer authored stay unchanged; every one of them reaches the application layer through an interface and none of them reaches COMP-009, COMP-010 or COMP-011 directly.
+
+One contract sits beside INT-001..INT-011: **API-001 `POST /api/clocking/press`**, the HTTP entry of COMP-002. The clocking press is the one write a browser makes itself, so its page-level script CLS-011 (CON-012) cannot call an interface in process — the press travels API-001, is handled by `ClockingPressHandler`, and only then reaches INT-001 `RecordPressAsync`. `ClockingDay` and `ClockingPressHandler` are the two supporting classes the C-1 slice added; each is part of the contract of the class that declares it and carries no CLS label.
+
+| Section | What it fixes |
+|---|---|
+| Domain Model | The analysis classes ACL-001..ACL-016 and the component each resolves into |
+| Use-Case Realizations | SEQ-001..SEQ-008 — for each collaboration the analysis-level sequence diagram, the resolution of every lifeline to its design class and interface operation, and a design-level sequence diagram in design classes, INT-NNN operations and CLS-027 repository calls covering all eleven use cases; SEQ-001 resolved over API-001 and the UC-009 month-refusal amendment |
+| Design Packages and Classes | The design classes per package with full signatures, the package organisation, the two state machines, the persisted entity classes with the record family each one holds, API-001 and the two supporting classes, and the composition root with the testability seams |
 | Interface Contracts | INT-001..INT-011 and API-001 — operation signatures with preconditions and postconditions; the refusal contract — the typed refusal each operation raises and the inline state that answers it; the INT-005 refusal table; the INT-009 query contract — AdSearchQuery's criteria and the AD attribute mapping rule; and API-001's answer handling — the pending-press state machine of CLS-011 and the 401 SS-01 translation |
+| Persistent Data Classes | The four persisted design entity classes, their record family and the store invariant each one depends on — stated under Design Packages and Classes; the column-level physical design belongs to the Database Designer |
+| Boundary Classes and Navigation Map | The boundary classes CLS-001..CLS-011 and the UI patterns (UI Designer's section) |
+| Capsules, Protocols and Signals | Not applicable — no capsule design exists; the Development Case records `real-time-system = false` |
 ## Domain Model
 The analysis model resolves the eleven use cases of the Use-Case Model into sixteen analysis classes — boundary participants already realized as CLS-001..CLS-011, nine control classes, six entity classes and one boundary participant on the external-system edge. Every analysis class is carried by a component of the Software Architecture Document; no analysis class sits outside the component baseline. Analysis class ids run ACL-001..ACL-016.
 
