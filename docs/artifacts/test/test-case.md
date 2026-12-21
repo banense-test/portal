@@ -1528,6 +1528,20 @@ Four rows the Elaboration iteration 3 cases read, and one injection. TC-058, TC-
 
 **Test data rules these rows depend on.** An invented value is never a fixture value: the constraint cases submit an out-of-list value intending refusal, and the refusal itself is the expected outcome. TC-056's four malformed references and TC-057's two clock readings are inputs, not data — the same seeded rows are read whatever the month reference. TC-061 deletes the news item its audit row names: the delete is refused, so the fixture is unchanged whether the case runs before or after any other.
 
+### Fixture rows for the Elaboration iteration 4 Test Cases
+
+Three rows the three new cases read. None is seeded into the shared base: each is applied by the case that names it, on a date the base seed does not touch, so no earlier case's expectation moves.
+
+| Fixture row | What it puts in the store or the session | Which cases read it |
+|---|---|---|
+| F17 | **not seeded** — applied inside TC-066: an effective pair for `a.gomez` on 2026-06-25 — ClockIn 06:02:50Z (08:02:50 Madrid), ClockOut 15:03:05Z (17:03:05 Madrid), `is_correction = false`, each with its idempotency key | TC-066 |
+| F18 | **not seeded** — applied inside TC-067: a press by `a.gomez` at 15:03:05Z on 2026-06-22 with key `K1`, held in the browser's localStorage, followed by the end of that session and the sign-in of `l.ruiz` on the same browser | TC-067 |
+| F19 | **not seeded** — applied inside TC-068: a client clock reading 3 h ahead of the server's own clock, and a second reading set to the previous calendar day (23:59:30 Madrid = 21:59:30Z), with the server's clock and the injected clock reading the receipt time | TC-068 |
+
+**Expected rows these cases read.** TC-066: the 2026-06-25 export row must read `a.gomez, Ana Gómez, Full-time, 2026-06-25, 08:02, 17:03, 9.00, N` — the inverted correction refused, the pair as it stood. TC-067: no row exists for `l.ruiz` on 2026-06-22. TC-068: `pressed_at_utc` equals the instant the client sent and `calendar_date` equals its Europe/Madrid date — for the 23:59:30 Madrid press that is the earlier date, not the server's date.
+
+**Test data rule these rows depend on.** No skew bound is invented: TC-068 does not require the server to refuse a wrong client clock, because SS-08 states that the server accepts the timestamp the client sends and no constraint bounds it. The case asserts the recorded instant equals the sent instant. A bound would be a `[RECOMMENDATION — requires CR]`, not a fixture value.
+
 ## Traceability
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
