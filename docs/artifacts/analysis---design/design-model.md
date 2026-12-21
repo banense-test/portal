@@ -2008,13 +2008,11 @@ package "COMP-009 Audit Trail" {
 package "COMP-010 AD Directory Gateway" {
   interface "IADDirectoryRead\nINT-009" as IAD {
     + ReadEmployeesAsync(query : AdSearchQuery) : Task<IReadOnlyList<AdUserRecord>>
-    + ReadGroupMembershipAsync(account : string) : Task<IReadOnlySet<string>>
   }
 
   class "CLS-026 LdapDirectoryGateway" as LdapDirectoryGateway <<adapter>> {
     - _options : IOptions<LdapDirectoryOptions>
     + ReadEmployeesAsync(query : AdSearchQuery) : Task<IReadOnlyList<AdUserRecord>>
-    + ReadGroupMembershipAsync(account : string) : Task<IReadOnlySet<string>>
     - BuildFilter(query : AdSearchQuery) : string
   }
 
@@ -2099,6 +2097,8 @@ PortalStore --> IAR
 
 note bottom of PortalAuthorizer
   NFR-005: two levels only, from the AD group claim of the session.
+  The HR level is resolved from the session claim alone — no LDAP group
+  read exists, here or in COMP-010.
   The worker category never participates in this decision.
   CON-017: identity settings are placeholders read from configuration.
 end note
@@ -2121,6 +2121,9 @@ note bottom of LdapDirectoryGateway
   CON-006, CON-017: read only, never writes to Active Directory;
   bind host, account and base DN come from configuration.
   R001: an absent attribute returns null and is stored nowhere.
+  One operation only: the six AD-owned employee fields. Group membership
+  is not read here — the HR level comes from the AD group claim of the
+  authenticated session (NFR-005, SS-02).
 end note
 note bottom of PortalStore
   CON-013: PostgreSQL 18, Npgsql 10.0.0. Four record families only —
@@ -2178,7 +2181,7 @@ state "Clocking day — effective rows of one employee on one CalendarDate (CLS-
   Complete --> Complete : a read (CurrentMonthHistory, MonthOverview) changes nothing
   Incomplete --> Corrected : CorrectAsync — new row supersedes the effective row, audit ClockingCorrected
   Complete --> Corrected : CorrectAsync — new row supersedes the effective row, audit ClockingCorrected
-  Open --> Corrected : InsertAsync(kind = ClockOut) — new row supersedes the effective row, audit ClockingCorrected
+  Open --> Corrected : InsertAsync(kind = ClockOut) — new row with SupersedesClockingId = null, audit ClockingCorrected
   Corrected --> Corrected : a further CorrectAsync — another row superseding the last effective row
 
   note right of Incomplete
@@ -2189,6 +2192,9 @@ state "Clocking day — effective rows of one employee on one CalendarDate (CLS-
     SS-12, CON-002: the original row is never updated and never deleted —
     each change appends a row and the effective row is the one no other row
     supersedes. The day then exports Corrected = Y (FR-009).
+    CorrectAsync supersedes the effective row; InsertAsync supersedes nothing
+    (SupersedesClockingId = null) because the effective row of that kind is
+    absent — INT-002's postcondition.
   end note
 }
 @enduml
