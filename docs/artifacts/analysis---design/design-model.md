@@ -3456,6 +3456,97 @@ The one HTTP endpoint the portal takes a browser write on: the clocking press of
 
 `ClockingPressHandler.TryParseRequest` validates the body before any application call, so a malformed request never reaches INT-001; `ClockingPressHandler.HandleAsync` resolves the caller through INT-007 and calls INT-001 `RecordPressAsync`. `ClockingRuleViolationException` from INT-001 is the 409 above.
 
+### Refusal contract — the typed refusals each operation raises and the inline state that answers them
+
+An interface contract that states a refusal in prose alone leaves the Implementer to invent the type, and an exception left untranslated becomes an unhandled error at the screen. Five refusal types cross the component boundaries of the C-1 slice; each is raised by a named operation and answered inline by the entry that can reach it.
+
+| Refusal | Raised by | Answered inline by | The state rendered |
+|---|---|---|---|
+| `UnauthenticatedCallerException` (SS-01) | INT-007 `ResolveCallerAsync`, `RequireHrAsync` | every page handler and API-001 | the session-expired state — re-authenticate, no data rendered, nothing written |
+| `HrAuthorisationException` (SS-02) | INT-007 `RequireHrAsync` | CLS-003, CLS-004, CLS-005, CLS-006, CLS-007, CLS-008, and the HR-only controls of CLS-002 | refused server-side — nothing read, nothing stored, nothing audited |
+| `ClockingRuleViolationException` (CON-001, CON-002) | INT-001 `RecordPressAsync`, INT-002 `CorrectAsync` / `InsertAsync` | API-001 (409) and CLS-008 | the clocking refusal on the clocking card — the pending press cleared, no retry; the correction form refusal — nothing stored |
+| `DirectoryReadUnavailableException` (CON-006, AC-005) | INT-005 `SearchAsync`, INT-009 `ReadEmployeesAsync`, INT-003 `ExportMonthAsync` | CLS-004, CLS-007 | the no-connection state — nothing cached, no partial file |
+| `DuplicateIdempotencyKeyException` (AC-005, R008) | INT-010 `InsertAsync` | caught inside CLS-012 — not surfaced to an entry | none: answered 200 with `WasDuplicate = true` from the stored row |
+
+`DuplicateIdempotencyKeyException` is the one that is not a refusal — it is the store's last-line guard for two concurrent copies of one press, resolved to the stored row (AC-005: one action, one queue, one entity). Every other type is an answer the employee or HR sees, and each maps to exactly one inline state of the screen that raised the request.
+
+```plantuml
+@startuml
+title Portal — the refusal contract: every typed refusal, the operation that raises it and the entry that answers it inline
+
+skinparam classAttributeIconSize 0
+
+package "Typed refusals — the four the C-1 slice declares" as REF {
+  class "UnauthenticatedCallerException\n(SS-01)" as UNAUTH <<exception>> {
+    + the request carries no authenticated session,\nor no AD account claim
+  }
+  class "HrAuthorisationException\n(SS-02)" as HRAUTH <<exception>> {
+    + the authenticated caller is not in the HR AD group
+  }
+  class "ClockingRuleViolationException\n(CON-001, CON-002)" as RULE <<exception>> {
+    + a clocking write refused by a declared rule —\na second pair that day, a pair across midnight,\nan HR-only correction without a reason
+  }
+  class "DirectoryReadUnavailableException\n(CON-006, AC-005)" as DIRDOWN <<exception>> {
+    + the directory could not be read;\nnothing is cached, no partial file exists
+  }
+  class "DuplicateIdempotencyKeyException\n(AC-005, R008)" as DUPKEY <<exception>> {
+    + the store refused a second row for a key it\nalready holds — the caller answers from the\nstored row, never a refusal to the employee
+  }
+}
+
+package "The operation that raises it" as OPS {
+  interface "INT-007 IAuthorisation\nResolveCallerAsync · RequireHrAsync" as I7
+  interface "INT-001 IClocking\nRecordPressAsync" as I1
+  interface "INT-002 IHRClocking\nCorrectAsync · InsertAsync" as I2
+  interface "INT-005 IDirectorySearch\nSearchAsync" as I5
+  interface "INT-009 IADDirectoryRead\nReadEmployeesAsync" as I9
+  interface "INT-003 IClockingExport\nExportMonthAsync" as I3
+}
+
+package "The entry that answers it inline — the page handler or the endpoint branch" as ENTRY {
+  class "CLS-002 ClockingView\n+ API-001 endpoint" as E2
+  class "CLS-004 DirectoryView" as E4
+  class "CLS-007 ClockingReportPage\n+ the export control of CLS-002" as E7
+  class "CLS-008 CorrectionFormPage" as E8
+  class "CLS-003 · CLS-005 · CLS-006\nnews views and form" as E3
+}
+
+I7 --> UNAUTH : raises
+I7 --> HRAUTH : raises
+I1 --> RULE : raises
+I1 --> DUPKEY : store races two copies of\none press — resolved to the\nstored row, not a refusal
+I2 --> RULE : raises
+I2 --> HRAUTH : through INT-007
+I5 --> DIRDOWN : raises, from INT-009
+I9 --> DIRDOWN : raises
+I3 --> DIRDOWN : raises, from INT-009
+
+E2 --> UNAUTH : refused inline — the press is answered 401 and\nnot retried; no row written
+E2 --> RULE : API-001 409 — the pending press is cleared,\nno retry, notice shown once
+E2 --> HRAUTH : HR-only action on the clocking view\nrefused server-side
+E4 --> DIRDOWN : the no-connection state —\nnothing cached (AC-005)
+E7 --> DIRDOWN : the no-connection state —\nno partial file produced (UC-009 A7)
+E7 --> HRAUTH : refused server-side —\nnothing read, nothing exported
+E8 --> RULE : the refusal — nothing stored,\nnothing audited
+E8 --> HRAUTH : refused server-side —\nno self-service path (CON-002)
+E3 --> HRAUTH : refused server-side —\nnothing stored, nothing audited
+E3 --> UNAUTH : session lost — re-authenticate (SS-01)
+
+note bottom of DUPKEY
+  The one exception that is NOT a refusal: it is caught inside
+  CLS-012 and answered 200 with WasDuplicate = true — one action,
+  one queue, one entity, nothing to reconcile (AC-005).
+end note
+note bottom of E7
+  Every entry that can reach a refusal answers it inline:
+  a page handler's branch and the POST endpoint's branch are
+  one obligation, and an exception left untranslated is a
+  finding on the pull request that adds it (Development Case —
+  Construction process obligations).
+end note
+@enduml
+```
+
 ## Boundary Classes and Navigation Map
 Eleven boundary classes CLS-001..CLS-011, one per screen or client-side control, all inside COMP-001 Portal Pages. The section carries five blocks: the boundary classes per screen with the interfaces each one may call; the navigation map — boundary classes as states, the interface operation on each transition, the guard that admits it; the state-to-boundary-class verification, with the sidebar entry-to-state resolution and the transitions the Elaboration E-2 design-level realizations fix; the reachability and guard rules the map depends on; and the UI Patterns every screen follows. The screen-level topology and the Salt wireframes are the Interaction storyboards block of the Use-Case Model's Use-Case Specifications section; the navigation map here binds every state of that topology to its boundary class and every transition to the operation behind it. The UI Designer opened the Design Class numbering with CLS-001..CLS-011; the Designer continues from CLS-012.
 
