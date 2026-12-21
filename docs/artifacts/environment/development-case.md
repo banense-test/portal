@@ -329,3 +329,85 @@ stop
 - **R011's avoid stage runs first.** The Integrator's Architecture Build re-establishes a successful run of the project build at the then-head of `main` before any component build or architecture build rests on it; the Risk List's R011 row carries the observation and the plan cites it.
 - **Every component the architecture names carries an analysis-class and design-class trace**; a component with no design class is a boundary carrier only, and the Design Model says so.
 - **An executed verdict on an unmerged ref is not a result on the head of `main`.** A run against a candidate ref is evidence about that ref; the exit criterion that asks for an executed result on the head is met by a run on the head.
+
+### Process findings of Elaboration E-3, and the rules they set
+
+Source: the Iteration Assessment, the findings ledgers, the Change Request ledger, the Risk List and the self-audit records. Each rule below sits inside a stage the process already runs; none adds a role, an artifact or an intensity. Convention text lives where its owner authored it — this table names the rule and cites the source, and does not restate it.
+
+| What the iteration showed | Root cause in the process | Rule in force | Source the rule is read from |
+|---|---|---|---|
+| The composed candidate ref PR #24 was held CHANGES REQUESTED on Implementation Model#F7 — the `/api/clocking/press` mapping written inline in `Program.cs` with the Api and Domain namespaces imported into the host file (Issue #26); `iteration/E3` carries no commit, so EC-30, EC-41 and EC-42 stand unmet | The E-2 rule named the module file a component registers itself through and the one call line `Program.cs` adds; it did not say what else the module carries. A route, its request parsing and its status translation are the component's, and writing them into the shared file is the same shared-file rewrite under another name | **One component, one module file — and the module carries the component's routes too.** `Program.cs` adds one call line per module, reads no request, maps no route and imports no other area's namespace; a route, the request parsing it needs and its status translation stay in the component's own area | Software Architecture Document, § Implementation View — Composition root; `docs/CONTRIBUTING.md` § Code and test conventions |
+| Issue #28 — twelve designed boundaries carried no executed assertion at the composed candidate ref (six no verdict, six an unexercised remainder) while the cases were counted as designed | The E-1 evidence rule said a criterion is met only by the evidence its own text names, and bound the Tester. It did not bind the moment a case is called designed: a case whose deciding assertion does not exist still read as coverage | **A case counts as designed only when the assertion that decides its verdict exists.** A boundary with no such assertion is recorded as a gap against the case it belongs to, and no coverage claim counts it | `docs/CONTRIBUTING.md` § Code and test conventions; Design Model § Interface Contracts |
+| Test Evaluation Summary#F9 recurred as a contained-defect occurrence, and Implementation Model#F6 to #F9 were re-recorded on a branch that had not merged through three iterations | The E-1 one-fact-one-place rule had no owner-side complement: a summary that keeps its own tally will always be superseded by the artifact that owns the verdicts. And nothing made the blocker a finding kept re-firing against the next iteration's first work item | **A summary cites its owner, never the tally.** The Test Evaluation Summary states the mission verdict, the meaning for the iteration and the pointer to the Test Case artifact for every per-case verdict and for the executed evidence state. **Where one blocker holds a milestone, its correction is the next iteration's first work item**, and the plan names what it gates — the merge, the architecture build behind it and the executed results behind that | `docs/CONTRIBUTING.md` § What a review checks; Iteration Plan — Evaluation Criteria |
+| One iteration recorded 47,039,754 tokens over a live surface of 1,116,417 characters while closing none of the criteria the merge held (Iteration Assessment, variance N; Risk List row R007) | The re-read limit binds the working stages and the review; it does not bind the plan. A plan can order its work items by role sequence and leave the one blocker that gates everything until every other item has re-read the surface | **The plan is ordered by what blocks it.** Before a work item that only re-reads an artifact, the plan names the work item that unblocks the milestone; an iteration that repeats a blocker without that blocker's correction as its first work item is re-planned in the next plan, not carried as written | Development Case, § Process findings of Elaboration E-1 — the re-read limit; Iteration Plan |
+
+```plantuml
+@startuml
+title Portal — the four rules Elaboration E-3 set, and the stage each one sits inside
+
+start
+
+:Implementer prepares a branch that touches a file more than one component claims;
+
+if (does the module carry both halves — registrations and endpoint mappings?) then (yes)
+  :Program.cs adds one call line per module and reads
+   no request body, maps no route, imports no other
+   area's namespace;
+else (no)
+  :the component's route, its request parsing and its
+   status translation stay in its own area -
+   the shared file is not rewritten;
+endif
+note right
+  Implementation Model F7, Issue 26 — the clocking POST
+  mapping inline in Program.cs held the composed ref
+  CHANGES REQUESTED and held EC-30, EC-41 and EC-42 open
+end note
+
+:Test Designer designs a case against a boundary;
+
+if (does the assertion that decides its verdict exist?) then (yes)
+  :the case counts as designed;
+else (no)
+  :recorded as a gap against the case it belongs to -
+   no coverage claim counts it;
+endif
+note right
+  Issue 28 — twelve designed boundaries at the composed
+  candidate ref carried six no verdict and six an
+  unexercised remainder
+end note
+
+:Test Manager writes the Test Summary;
+
+:the summary states the mission verdict, the meaning for the
+ iteration and the pointer to its owner — the Test Case artifact
+ for every per-case verdict — and no count, no tally,
+ no build or candidate ref of its own;
+
+:Process Engineer opens the next iteration;
+
+if (did the milestone turn on one blocker?) then (yes)
+  :that blocker's correction is the iteration's first
+   work item, and the plan names what it gates -
+   the merge, the architecture build behind it and
+   the executed results behind that;
+else (no)
+  :the plan carries its work items in the order
+   the risk register ranks them;
+endif
+note right
+  Variance M — five exit criteria unmet behind one
+  unmerged branch; the criteria carry with their
+  wording intact, never re-scoped
+end note
+
+stop
+
+legend right
+  Source of each rule: the Elaboration E-3 process findings.
+  No new role, no new artifact, no intensity deviation.
+endlegend
+@enduml
+```
+
