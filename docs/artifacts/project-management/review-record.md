@@ -437,26 +437,24 @@ Actions the verdict carries for the next iteration (all owners' work, none a sco
 6. The owners' open findings are corrected in their artifacts: Implementation Model#F10 (Implementer), Test Evaluation Summary#F11 (Test Manager), Design Model#F6 and Use-Case Model#F6 with Test Case#F2 (the System Analyst's one steward act — the Formal Trace Registration of the six edges against the changed UC-007 and UC-009 ends), and this lens's Risk List#F4, Iteration Plan#F3, Iteration Assessment#F5 (Project Manager). None blocks the merge; all are the next turn's work of their owners.
 
 ### Review Coordinator lens
-<!-- review: Elaboration I2 -->
+<!-- review: Elaboration I4 -->
 
 #### Actions on the open findings
 
-| Finding | Owner | Deadline | What closes it |
-|---|---|---|---|
-| Use-Case Model#F5 (Major, trace-gap) | System Analyst | its next turn — before the Gate B ask | Formal Trace Registration of the review of the amended audit classes (CLS-025, INT-008, ACL-014) against the 15 Realizes edges — the Inception precedent (Use-Case Model#F2) and the E-1 precedent (Use-Case Model#F4) are the same defect class, cleared the same way |
-| Review Record#F2 (Major, gate progression) | Management Reviewer | at the re-asked Gate B | Closes only on the stakeholder's grant; re-records on a refusal — never an artifact correction. The unmet exit criteria must carry executed evidence in the artifacts before that ask (Issue #15's rebase composing the three vehicles over one composition root; the merge in the register's order; the Architecture Build at the then-head of `main`; executed results for the wire, script and export halves and for TC-040) |
-| Risk List#F2, Risk List#F3 (Minor) | Project Manager | its next PM turn | Replace each restated suite/outcome quote with a citation to the owner register (Test Evaluation Summary's Test Summary, the Test Case artifact); state the risk rows' own facts without the restated case-level results |
-| Iteration Assessment#F2 (Minor) | Project Manager | its next PM turn | Same replacement in the EC-31, EC-40 and EC-42 cells; the verdicts do not move |
-| Implementation Model#F6 (Minor, Code Reviewer) | Implementer | its next Implementation turn | Default `Year` and `Month` together in `DefaultMonth()` before any exporter or repository call — the correction rides the Issue #15 rebase |
+| Finding | Owner | What closes it |
+|---|---|---|
+| Review Record#F2 (Major, gate progression) | Management Reviewer | Closes only on the stakeholder's Gate B grant, re-asked fresh by the Management Reviewer after a satisfactory moderation; re-records on a refusal — never an artifact correction. The unmet criteria must carry executed evidence before that ask: the iteration-close merge, the Architecture Build at the then-head of `main`, the executed results per path (Issues #5, #6, #7, #8), the store assertions (Issues #17, #19, #28, #35), and R003's human validation arriving before the phase closes (CON-017) |
+| Design Model#F6, Use-Case Model#F6, Test Case#F2 (Major trace-gap — one logical defect, the six SUSPECT edges ACL-016, INT-009, CLS-026 → UC-007/UC-009) | System Analyst (trace-repository steward) | One Formal Trace Registration act closes all three records; clearance test: the S1 trace-tree re-read carries all six edges with no marker — the E-3 precedent (DM#F2/UCM#F5/TC#F1) cleared the same defect class the same way |
+| Test Evaluation Summary#F10 (Minor, stale tracker lag in Defects and Incidents) | Test Manager | One fresh tracker read and one upsert: 25 issues — 24 open, 1 closed; #26 and #27 to the closed table with their verification citations (composition on the merged iteration branch at a67c82ca, run 50773104620; TC-056 Pass); #34 and #35 into the open table with their severities, priorities and executors |
+| Vision#F2 (Minor, Document Control dating) | System Analyst | One Document Control update at the next Vision owner turn — Phase: Elaboration; Status carries the current iteration's dating; Milestone Target: Lifecycle Architecture (LCA); plus the interface-obligations bullet corrected to the resolved decision (the session's AD group claim, NFR-005) |
+| Risk List#F4 (Minor, R011 clause overstating the head's emptiness) | Project Manager | Re-scope the R011 clause in both places (Risk Register and Risk Mitigation) to the composed architecture; keep the owner-pointer form and the unchanged conclusion |
+| Iteration Plan#F3 (Minor, R003 unnamed in the plan's risk set) | Project Manager | Name R003 in the objectives table as a named risk of the iteration in magnitude order (R012 16, R007 16, R003 12, R001 9), with the CON-017 clause as the iteration's boundary condition |
+| Iteration Assessment#F5 (Minor, the superseded EC-36 gate-verdict negation) | Project Manager | Restate O2/O5/phase-objective and the EC-36 cell on the record the SAD holds — "EC-36 met — the Architecture Baseline Gate verdict is recorded in the Software Architecture Document, accepted architectural conformance on `PR #33`"; keep the unmet half on EC-30 |
+| Implementation Model#F10 (Minor, the POST endpoint's missing SS-01 refusal half) | Implementer | Catch `UnauthenticatedCallerException` in the clocking POST endpoint and answer the SS-01 refusal inline as the page handlers do, plus the white-box test; rides the next Implementer turn on the approved PR chain — it does not reopen the R014 verdict |
 
-#### Actions this review orders on the moderation round
+#### The phase-iteration remedy this review's verdict carries (CON-016)
 
-| Concern | Raised on | Goes to | What answers it |
-|---|---|---|---|
-| AgreesWithItsSources on TES-DEFECTS (the eight-issue/none-closed read) | Test Evaluation Summary · Reviewer | Reviewer lens | Verify the Defects and Incidents table against a live tracker read; the owner registry carries nine open CR Issues and Issue #4 closed | 
-| CopiesMatchTheirOwner on TES-EVIDENCE (46-cases/zero-executed Test Summary) | Test Evaluation Summary · Reviewer | Reviewer lens | Restate the Test Summary and Conclusions figures from the Test Case artifact's verdicts (55 designed cases, TC-033 Pass, TC-002/TC-037 Partial) or correct the finding; the lens re-verdicts the questioned points and re-records its inspection |
-
-The phase's convergence actions (Issue #15 rebase, the Integrator's Architecture Build, the executed results) are recorded by the Management Reviewer lens's block and the Iteration Plan; this record orders no additional artifact action beyond the findings above. The remedy is another iteration of the phase, never a scope cut (CON-016).
+The remedy is another iteration of the phase, never a scope cut, never an added role. The convergence chain inside it, in dependency order: merge `PR #33` (`iteration/E3` → `main`) and tag the baseline; the Integrator's Architecture Build establishes a successful run of `.github/workflows/ci.yml` at the then-head of `main` (R011's avoid stage, EC-30); Architecture Test Execution on that head so the three named paths carry Executed results there (EC-31, EC-42); the linked change requests close on the verification rows their Issues name as their vehicles merge (#5, #6, #7, #8, #15, #17, #18, #19, #20, #28, #34, #35 — EC-40); and R003's human validation of the real Keycloak and AD reaches the team before the phase closes, per CON-017. Nothing blocks the merge: none of the open findings is a merge blocker, and all are the next turn's work of their owners.
 
 ### Code Reviewer lens
 <!-- review: Elaboration I4 -->
