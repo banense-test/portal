@@ -714,14 +714,10 @@ Six resolved, one re-recorded. No finding of this lens was closed on prose: ever
 ### Management Reviewer lens
 <!-- review: Construction I2 -->
 
-- Phase: Recording
+**Two records of this lens close Resolved at this review; two new Minors recorded; no Critical and no new Major of my lens.** The prior records, both from the previous milestone (Construction iteration 1): Risk List#F5 (Minor, IARI-COPY) and Iteration Assessment#F7 (Minor, IARI-corrupted PlantUML content in the previous upsert of this section must be replaced in its entirety by this content.
+- Phase: Construction
 - Status: Draft — Construction iteration 2 IOC review; the record ends at the three management artifacts' inspections
-- Milestone Target: Initial Operational Capability (IOC) — not achieved
+- Document Control fields are three: Phase, Status, Milestone Target — one line each, no paragraphs.
 
 ## Disposition
-**Verdict for my lens at this IOC gate.** No-Go (Not Accepted). A phase does not anti-pattern to advance because the calendar says the phase should end. The gate question at Gate C is the stakeholder's answer, asked ONCE after a satisfactory review; this turn asks nothing. Once the Review Coordinator confirms the review satisfactory, I run again for the milestone's sanction at Gate C.
-
-**What the gate rests on.** The four-axis health scorecard: Scope GREEN, Quality RED, one axis red means the project is not a green project; Schedule RED, Cost AMBER; one axis red means the project is not a green project; one axis red means the project is six open Major records. Six open Major records with the milestone review itself — one of them the merge line (Implementation Model#F1, #F2), two of them C-2's own increment (Implementation Model Exit #F3, # Reviewer lens records). The mission verdict is MISSION NOT MET, its owner the Test Evaluation Summary. R015 (High, 16) and R016 ( Disposition — what advances and what holds
-- Phase: Construction
-- Status: Draft — Construction iteration 2 IOC review
-- Document Control fields are three: Phase, Status, Document Control fields are three fields the skeleton names — Phase, Status, one line each, no paragraphs
+**Verdict for my lens at this IOC gate.** No-Go (Disposition) — the initial Operational Capability milestone is not reached. 0 Critical, 6 Major open records stand (Implementation Model#F1..#F4, the Reviewer lens's records); the mission verdict MISSION NOT MET, its owner the Test Evaluation Summary. Gate C is not asked this turn.
