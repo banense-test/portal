@@ -3722,7 +3722,7 @@ Every screen that writes calls a control interface, never the store — `INT-004
 
 ### Navigation map
 
-The navigation map of the Portal at design level: every state is a boundary class of COMP-001 Portal Pages, every transition names the interface operation the screen calls and the guard that admits it. The screen-level topology is in the Use-Case Model, Interaction storyboards; this map binds each state of that topology to its boundary class and each transition to the operation behind it. The held press has two exits that are neither a retry nor a rule refusal — the expired retry window (ToHR) and a session that ends with the hold open (Expired); the second is the boundary the CCB decision on Issue #35 puts under test (TC-047, TC-067).
+The navigation map of the Portal at design level: every state is a boundary class of COMP-001 Portal Pages, every transition names the interface operation the screen calls and the guard that admits it. The screen-level topology is in the Use-Case Model, Interaction storyboards; this map binds each state of that topology to its boundary class and each transition to the operation behind it. The held press has three exits that are not a retry: the expired window (ToHR), a rule refusal (Refused) and a session that ends with the hold open (Refused, SS-01) — the last two are the boundaries the CCB decision on Issue #35 puts under execution (TC-047, TC-067).
 
 ```plantuml
 @startuml
@@ -3746,7 +3746,7 @@ state "CLS-009 NoConnectionView\nentered from DirectoryView" as OffDir
 state "CLS-010 SessionExpiredPage" as Expired
 state "Signed out — terminal" as Out
 
-SignIn --> Home : session established — INT-007 ResolveCallerAsync\nEmployee level (NFR-005)
+SignIn --> Home : session established — INT-007 ResolveCallerAsync\nEmployee level (NFR-005); a pending press left on this\nbrowser by a previous session is discarded, never delivered
 SignIn --> SignIn : authentication refused (SS-01)
 
 Home --> News : sidebar News — INT-004 ListPublishedAsync
@@ -3763,8 +3763,7 @@ Home --> Home : Export CSV refused — month not a calendar month, inline, nothi
 Held --> Home : INT-001 RecordPressAsync answered within 5 min (WasDuplicate true or false — SS-08)
 Held --> Held : retry — same client timestamp, same idempotency key (SS-08)
 Held --> ToHR : 5 minutes elapsed with no answer (AC-005)
-Held --> Refused : INT-001 RecordPressAsync answered with a rule refusal — not a retry (CON-001)
-Held --> Expired : retry answered 401 — session no longer authenticated (SS-01) — pending press cleared, no retry
+Held --> Refused : INT-001 RecordPressAsync answered 4xx — a rule refusal (CON-001) or the session's answer (SS-01) — not a retry; pending press cleared
 ToHR --> Home : notice dismissed
 ToHR --> Out : the employee reports the clocking to HR (SS-12)
 Refused --> Home : notice dismissed — the view shows the current status and its one button
@@ -3830,21 +3829,26 @@ Out --> [*]
 note right of Held
   The only client-side state of the portal (CON-012).
   The recorded time is the press time, never the retry
-  time (AC-005). No sidebar navigation while held.
-  A press the portal refuses on a rule leaves this
-  state for Refused; the pending press is cleared.
-  A session that ends with the hold open leaves this
-  state for Expired — the pending press is cleared and
-  is never replayed under a later sign-in on the same
-  browser (SS-01, Issue #35 — TC-047, TC-067).
+  time (AC-005), and its calendar date is that press
+  time's Europe/Madrid date (CON-008).
+  No sidebar navigation while held. A 4xx answer —
+  a rule refusal or the session's answer — leaves this
+  state for Refused and the pending press is cleared.
+  The pending press belongs to the session that made
+  it: a press left on this browser is discarded at the
+  next sign-in, never delivered under another
+  employee's session (SS-01, Issue #35 — TC-047,
+  TC-067, TC-068).
 end note
 note right of Refused
   An inline state of CLS-002, not a screen: the view stays
   rendered, the notice states the server's reason once, and the
   pending press is cleared. No retry, and never the "report it to
   HR" notice — that belongs to ToHR and the expired window.
-  It carries rule refusals only (CON-001); a session that has
-  ended is the session's answer and goes to Expired instead.
+  Two answers land here and the notice names which one it is:
+  a rule refusal (CON-001) and a session that has ended (SS-01),
+  which directs the employee to sign in again. The press was
+  never recorded either way.
 end note
 note bottom of News
   The seven sidebar entries of the CON-019 shell resolve to five
@@ -3867,7 +3871,9 @@ note bottom of Report
 end note
 note bottom of SignIn
   The clocking view is the first screen after sign-in —
-  AC-004: one button, no training.
+  AC-004: one button, no training. A pending press left on
+  this browser by a previous session is discarded here and
+  never delivered under the new employee's session.
 end note
 note bottom of OffDir
   CLS-009 renders two states, one per screen that raised
