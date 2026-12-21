@@ -3,31 +3,7 @@
 - Status: Draft — Construction iteration 2; the verdicts of record for TC-001..TC-094 are read at CI run 50816295162 on `iteration/C1` at e546217c (25 Pass, 0 Fail, 19 Partial, 23 Blocked, 3 Not run); TC-095..TC-103 are designed for the news family Construction C-2 builds, TC-071..TC-093 for the use cases C-2 and C-3 build, TC-094 for the human round
 - Milestone Target: Initial Operational Capability (IOC)
 ## Test Scope
-**What this catalog holds.** One hundred and three Test Cases, TC-001..TC-103, each with a precondition, input data, an expected outcome, a pass/fail criterion, the interface point the outcome is observed at and its automation or evidence source. TC-047..TC-055 were designed in Elaboration iteration 2. TC-056..TC-065 in Elaboration iteration 3. TC-066..TC-068 in Elaboration iteration 4. TC-069..TC-094 were designed in Construction iteration 1. **TC-095..TC-103 are designed in Construction iteration 2**, which selects the news family — UC-002, UC-003, UC-004, UC-005, UC-006 — as its increment: they convert the nine Coverage Gaps rows rows 22 to 30 that the Construction C-1 test execution exposed, each hunting one failure no registered case reaches.
-
-**The verdicts of record.** The per-case verdicts of Construction iteration 1 stand in **Test Execution Findings — Construction iteration 1** — read at CI run 50816295162 on `iteration/C1` at e546217c: twenty-five Pass, none Fail, nineteen Partial, twenty-three Blocked, three Not run. The remaining thirty-three cases are **Designed, not executed** — TC-071..TC-093 for the eight use cases Construction C-2 and C-3 build, TC-094 for the human round, and TC-095..TC-103 for the news family Construction C-2 delivers: the screen of each lands with its iteration and the Tester runs them there. 25 + 19 + 23 + 3 + 33 = 103. The Elaboration verdicts read at CI run 50773104620 on `iteration/E3` at a67c82ca stand as the Elaboration record in **Architecture Test Execution Findings** and decide no case this iteration.
-
-**The use cases this iteration selects.** Construction C-2 delivers UC-002 Read Internal News (FR-002), UC-003 Publish News Item (FR-003), UC-004 Edit Published News Item (FR-004), UC-005 Unpublish News Item (FR-005) and UC-006 Feature News Item (FR-006) as declared behaviour — the featured-at-most-one invariant (CON-003) verified wherever the change comes from, and the audit row written for each publish, edit and unpublish (NFR-003). The cases of those five use cases are this iteration's regression set; the mechanism cases TC-035, TC-040, TC-058 and TC-072 re-run with them.
-
-**The mandatory Test Case.** TC-001 — a clocking press held in localStorage and retried for up to 5 minutes, stored with the client timestamp — with TC-002, TC-003, TC-047, TC-048 and TC-050 carrying the retry window, the duplicate key, the session expiry inside the hold and the terminal refusal; TC-069 extends the same path to the claim-absent session. That set is the Development Case's mandatory Test Case for AC-005 and re-runs as the C-1 regression set.
-
-**How a case is designed.** A case counts as designed only when the assertion that decides its verdict exists (Development Case § Artifacts and Templates): every case below names that assertion. Scripts and suites are code under `tests/` and are materialized there by the Tester and the Integrator; this artifact carries the design and the assertion each case needs, and the suite structure it belongs to.
-
-**Out of this catalog.** Human measurement on the corporate network (TC-043, TC-044, TC-054, TC-094) is the acceptance evidence source and names its human round (R010); no CI suite claims it. Validation of the real Keycloak and Active Directory is Infrastructure's with HR and is not a Test Case of this effort; every case runs against the CON-017 stand-ins.
-
-**Declared requirements that carry no Test Case here.** NFR-002 (availability Mon–Fri 07:00–19:00) and NFR-007 (internal-network-only reachability) are observations on the corporate estate, not CI-testable behaviour; the table under Coverage Gaps names what decides each. No Test Case in this catalog claims either.
-
-**Two evidence sources, kept apart.**
-
-| Evidence source | Cases | What it can close |
-|---|---|---|
-| Hosted CI of the SCM provider, against the CON-017 stand-ins and an ephemeral PostgreSQL 18 (CON-015, CON-013) | TC-001..TC-042, TC-045..TC-053, TC-055..TC-093, TC-095..TC-103 | the portal's own behaviour — capture and de-duplication, the LDAP read, the CSV contract, the store invariants and baseline constraints, the correction path, authorisation, audit rows, the UI baseline, the report page's month reference, the held press and its boundaries, the accepted client timestamp, the news family and the category write |
-| Human measurement on the corporate network (R010) | TC-043, TC-044, TC-054, TC-094 | NFR-001's two thresholds as the employee experiences them — the clocking page, the press, the directory page and the news view; a deviation is a Change Request, never self-granted |
-
-A case whose outcome needs a build run cites the Risk List's R011 row for the condition that the run must describe the then-head of `main`; this catalog restates neither the observation nor a run id. Each Tests edge this catalog registers is written in its own `## Traceability` row.
-
-**[OMITTED: Test Plan — trigger not fired (Development Case § Optional Artifact Triggers: no formal delivery, regulatory audit or contractual test reporting). The Iteration Plan defines this iteration's testing scope; the Test Evaluation Summary carries the mission and its verdict.]**
-
+they convert the nine Coverage Gaps rows 22 to 30 that the Construction C-1 test execution exposed, each hunting one failure no registered case reaches.
 ## Test Case Catalog
 Every case below states the failure it is built to find, its precondition, its input data, the expected outcome read at a named interface point, and the criterion that decides pass or fail.
 
