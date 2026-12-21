@@ -378,6 +378,116 @@ end note
 @enduml
 ```
 
+### Clock in and clock out
+
+**Who:** Employee, HR Administrator. **Use case:** UC-001 (FR-001).
+
+```plantuml
+@startuml
+title UC-001 — Clock in or clock out, and view your current month
+
+start
+:Sign in with your corporate account\n(SS-01 — you are returned to the portal automatically);
+:Open the portal — the clocking card is the first screen;
+
+if (Does today already have both a clock-in and a clock-out?) then (yes)
+  :The card shows today's day as complete —
+  there is no button to press;
+  stop
+else (no)
+  :The card shows ONE button —\nClock In, or Clock Out,\nmatching your current status;
+endif
+
+:Press the button;
+:Your browser stamps the moment of the press\nand a one-time key for this press;
+
+if (Does the server answer within a moment?) then (yes)
+  if (Was the press accepted?) then (yes — 200)
+    :The card shows the recorded time\nin Madrid local time;
+    :The confirmation states your clocking was recorded;
+  else (refused — 4xx)
+    if (Was the reason a clocking rule?) then (yes — 409)
+      :The card shows the server's reason once\n(a complete pair already exists today,\nor there is no open clock-in to close);
+    else (no — session ended)
+      :The card says your session ended\nand the clocking was not recorded;
+      :Sign in again — nothing was retried;
+    endif
+  endif
+else (no — network down, or the server failed)
+  :The page keeps your press in this browser\nand retries it for up to 5 minutes;
+  note right
+    The time recorded is the time you pressed,
+    not the time the retry arrived.
+    Pressing again is safe: one press is
+    recorded once.
+  end note
+  if (Did the press reach the server within 5 minutes?) then (yes)
+    :The card shows the recorded time —
+    the time you pressed;
+  else (no)
+    :The page stops retrying and tells you\nto report the clocking to HR;
+    :You ask HR to correct the day (HR action);
+  endif
+endif
+
+:Open your history for the current month;
+:The history lists your own clockings for this month,\ntimes in Madrid local time;
+stop
+@enduml
+```
+
+**The one button.** The card shows exactly one button — "Clock In" when you have no clock-in today, "Clock Out" when you have a clock-in and no clock-out. There is nothing to choose and nothing to configure. If today is already complete, the card shows the completed day and no button: a second pair on one day is not allowed (CON-001), and the portal will not offer it.
+
+**One pair per day.** A clocking day is one calendar date in Europe/Madrid. A clocking pair never crosses midnight: a clock-in at 23:58 belongs to that date, and a clock-out after midnight belongs to the next date. A day whose clock-out you never pressed stays open — it does not carry into the next day (CON-001).
+
+**Press once. Pressing again is safe.** Each press carries a one-time key. If the network drops or the server fails, the page keeps your press in this browser and retries it for up to 5 minutes — with the time you pressed, not the time the retry arrives. If you press again, or a retry arrives twice, one clocking is recorded and the second is ignored (AC-005).
+
+**What the card can tell you after a press.**
+
+| The card says | What happened | What you do |
+|---|---|---|
+| The recorded time, in Madrid local time | the clocking is recorded | nothing — it is saved |
+| The recorded time, after a short delay | the network was down; the press was held and then arrived; the time shown is the time you pressed | nothing — it is saved |
+| A rule refusal — "a complete pair already exists today" or "there is no open clock-in to close" | the press was refused; nothing was recorded | read your history; if the day is wrong, ask HR |
+| "Your session ended. Sign in again — the clocking was not recorded." | your sign-in had expired; the press was refused and nothing was recorded | sign in again; press the button again |
+| "Report this clocking to HR" | 5 minutes passed and the press never reached the server | ask HR to correct the day (CON-002) |
+
+A refused press is **never** something to report to HR: the portal answered it, and nothing was recorded. Only the message that tells you to report the clocking to HR means HR has to act.
+
+**If you forgot to clock out.** Ask HR. Only HR corrects or inserts a clocking; there is no self-service correction screen for employees (CON-002). The day stays incomplete until HR corrects it — and when HR does, the corrected day shows in your history and exports with `Corrected` = `Y`.
+
+**Your current month.** The clocking card lists your own clockings for the current calendar month in Madrid local time, including any correction HR has made. You see your own history and no other employee's.
+
+#### The states a clocking day can be in
+
+The same four states show up on your history card, in the HR report and in the CSV's `Corrected` column.
+
+```plantuml
+@startuml
+title The clocking day of one employee — the states you will see in the report and the export
+
+[*] --> Open : the employee presses Clock In\none clocking row, no clock-out yet
+Open --> Complete : the employee presses Clock Out\nsame calendar date (CON-001)
+Open --> Incomplete : the date ends with no clock-out
+Complete --> Complete : nobody writes — a read changes nothing
+Incomplete --> Corrected : HR corrects or inserts the missing clock-out\n(CON-002 — the original row is kept)
+Complete --> Corrected : HR corrects a time\n(CON-002 — the original row is kept)
+Corrected --> Corrected : HR corrects again\nanother superseding row
+
+note right of Incomplete
+  CON-001: a clocking still open at midnight is an
+  incomplete day for that date. It never carries into
+  the next day. In the CSV the row is exported with
+  ClockOut and HoursWorked EMPTY, and Corrected = N.
+end note
+note bottom of Corrected
+  After a correction the day exports Corrected = Y.
+  A day with no clocking at all produces no row —
+  the portal records clockings, not absences.
+end note
+@enduml
+```
+
 ## Operations Guide
 This section addresses Infrastructure (STK-003) — the team that operates the Windows Server estate, Active Directory and Keycloak — and whoever holds the HR Administrator account. It covers installation, configuration, scheduled jobs, backup and restore, monitoring and maintenance.
 
