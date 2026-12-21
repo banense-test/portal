@@ -122,6 +122,56 @@ end note
 
 **What moved, and what did not.** One CR closed: #34, because its criterion — the case restated and reaching a verdict — names an artifact and an executed verdict both read at this iteration, with no linked pull request. Twelve did not, and each for a recorded reason: #5 and #7 carry their evidence at the run but each has an open linked pull request (#13, #12); #6, #8, #15, #20 wait on a merge the iteration-close PR #39 has not yet carried onto the head of `main`; #17, #18, #19, #28, #35, #40 and #41 wait on work no iteration of this phase has yet produced.
 
+### CR state machine — the label transitions every issue follows
+
+```plantuml
+@startuml
+title Change request lifecycle — the label state machine every CR Issue follows
+
+[*] --> Logged
+
+state "cr:logged" as Logged {
+  Logged : registered once as an SCM Issue
+  Logged : carries change-request, cr:logged, and the
+  Logged : submitter's severity and nature
+}
+state "cr:triaged" as Triaged {
+  Triaged : carries the four axis labels —
+  Triaged : priority, severity, nature, impact
+}
+state "needs-architect-review" as ArchReview
+state "cr:approved" as Approved {
+  Approved : carries assigned:<role-kebab>
+}
+state "cr:deferred-next-iteration" as Deferred
+state "cr:rejected" as Rejected
+state "cr:complete" as Complete
+
+Logged --> Triaged : impact analysis and the four axis labels applied
+Triaged --> ArchReview : impact:architectural and no Architect decision on the Issue
+ArchReview --> Triaged : architect:concurs or architect:rejects recorded
+Triaged --> Approved : CCB approval — executor named first, then cr:approved + assigned:role, minus cr:logged
+Triaged --> Deferred : priority medium or low, or priority high with no capacity this iteration
+Triaged --> Rejected : out of scope, duplicate, invalid, or architect:rejects
+Deferred --> Triaged : re-decided at the next iteration triage
+Approved --> Complete : implementation verified — artifact read corrected, and every linked PR closed and merged
+Rejected --> [*]
+Complete --> [*]
+
+note right of Approved
+  Illegal state: cr:approved without assigned:<role-kebab>.
+  The executor filters by that label, so approved work without
+  it is invisible to the only role that can implement it.
+end note
+note bottom of Complete
+  The Issue is closed with the verification cited in its body.
+  Never closed while a linked pull request is still open.
+end note
+@enduml
+```
+
+**This iteration's transitions.** #40 and #41 went `cr:logged → cr:triaged → cr:approved` in one pass, each with an executor named before the approval label was applied. #34 went `cr:approved → cr:complete` on the verification its own criterion names; no linked pull request stood open against it. The other twelve stayed `cr:approved` — three (5, 7, and 34's peers) with an evidence clause satisfied but a linked pull request open, the rest with the criterion unmet. No CR entered `cr:deferred-next-iteration`, `cr:rejected` or `needs-architect-review`.
+
 ## Impact Analysis
 Impact of every open CR against the architecture baseline (Software Architecture Document: COMP-001..COMP-012, INT-001..INT-011, ADR-001..ADR-009; Design Model: CLS-012..CLS-027, TBL-001..TBL-004).
 
