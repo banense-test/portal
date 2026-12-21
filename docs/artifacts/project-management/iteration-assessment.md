@@ -1758,6 +1758,92 @@ end note
 @enduml
 ```
 
+### Construction iteration 2 — use cases and scenarios
+
+C-2 was planned to build the news family — UC-002, UC-003, UC-004, UC-005 and UC-006 — on the head of `main`, carrying the C-1 convergence chain behind it. **It built none of the five, and it landed neither the merge nor the executed results the C-1 chain ordered** (variance T). The iteration dropped no use case and added none: eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011.
+
+The per-case verdicts and the evidence state each mechanism carries are the **Test Case artifact's** and the **Test Evaluation Summary's Test Summary section's** record; this table cites them and restates no verdict of its own.
+
+| UC | Traces to | Volatility | Construction C-2 | What the iteration delivered for it |
+|---|---|---|---|---|
+| UC-002 Read Internal News | FR-002 | Low | **Not built** — on no ref | No news component, no employee news view, no category filter over the four closed values (CON-021), no featured banner (CON-003). Issue #45, `priority:critical`, executor Implementer |
+| UC-003 Publish News Item | FR-003 | Low | **Not built** — on no ref | COMP-005 News Service and the `news_item` repository are absent from `src/`; the audited publish path of NFR-003 has no implementation to audit. Issue #45 |
+| UC-004 Edit Published News Item | FR-004 | Low | **Not built** — on no ref | The edit path and its audit row are on no ref. Issue #45 |
+| UC-005 Unpublish News Item | FR-005 | Low | **Not built** — on no ref | The unpublish path, its hiding-never-deleting rule (CON-004) and its un-featuring of the featured item are on no ref. Issue #45 |
+| UC-006 Feature News Item | FR-006 | Medium | **Not built** — on no ref | The manual featured flag and the at-most-one-featured invariant (CON-003) asserted at the store per `trg_news_item_featured_clear` are on no ref. Issue #45 |
+| UC-001 Clock In and Clock Out | FR-001 | High | Carried from C-1; **not on the head** | Implemented, integrated and tested at `iteration/C1` (CI run 50843845889 at 766a61b2, success — a later head than the run first read, nothing having regressed on that movement); the increment is on the iteration branch and not on the head of `main`, because `PR #39` is open. Issue #44 holds the one remediation |
+| UC-007 Search Employee Directory | FR-007 | High | Carried from C-1; **not on the head** | As UC-001 — the directory page, the gateway bound over TCP and the category join stand on `iteration/C1` and await the merge |
+| UC-009 Export Monthly Clocking CSV | FR-009 | High | Carried from C-1; **not on the head** | As UC-001 — the eight-column export, the Madrid month window and the empty-never-zero rule stand on `iteration/C1` and await the merge |
+| UC-008, UC-010, UC-011 | FR-008, FR-010, FR-011 | Low / Medium | Not this increment — Construction C-3 | Designed against the baseline; the category write, the HR oversight view and the audited correction path are C-3's |
+
+**Acceptance criteria — none verified this iteration, and none re-bound.** AC-001, AC-002 and AC-003 have their use cases on the iteration branch and their acceptance condition is a human measurement on the corporate network (R010); AC-004 is a condition on 200 employees; AC-005's mechanism carries executed verdicts at the iteration ref and its human-measured boundary stays bound to Transition T-1. AC-002's increment — the news family — was not built, so the criterion is no closer to verification than its design. No acceptance criterion was waived and none was re-bound.
+
+**The increment the iteration was planned to deliver is on no ref, and that is a fact of the SCM, not a judgement.** The Test Evaluation Summary's live read records `iteration/C2` carrying no CI run and no commit, and Issue #45 — approved by the CCB, `priority:critical`, executor Implementer — names what is absent: COMP-005 News Service (INT-004), COMP-009 Audit Trail (INT-008), the `news_item` and `audit_record` repositories, the employee news view and the HR news pages, and the news suite.
+
+```plantuml
+@startuml
+title Portal — Construction C-2: the five news use cases, what ran, and what each awaits
+
+skinparam classAttributeIconSize 0
+
+package "The increment this iteration was planned to deliver — on no ref" as NEWS {
+  class "UC-002 Read Internal News — FR-002" as UC2 {
+    planned : employee news list, category filter over the
+    four closed values (CON-021), featured banner (CON-003)
+    delivered : nothing — on no ref
+    awaits : Issue 45, critical, executor Implementer
+  }
+  class "UC-003 Publish News Item — FR-003" as UC3 {
+    planned : HR publish with the audit row per NFR-003
+    delivered : nothing — COMP-005 and the news_item
+    repository are absent from src/
+    awaits : Issue 45
+  }
+  class "UC-004 Edit Published News Item — FR-004" as UC4 {
+    planned : the edit path audited exactly like publication
+    delivered : nothing — on no ref
+    awaits : Issue 45
+  }
+  class "UC-005 Unpublish News Item — FR-005" as UC5 {
+    planned : hides and never deletes (CON-004); un-features
+    the featured item and promotes no other
+    delivered : nothing — on no ref
+    awaits : Issue 45
+  }
+  class "UC-006 Feature News Item — FR-006" as UC6 {
+    planned : the manual flag only; at-most-one-featured
+    asserted at the store per trg_news_item_featured_clear
+    delivered : nothing — on no ref
+    awaits : Issue 45
+  }
+}
+
+package "Carried from C-1 — on the iteration branch, not on the head" as CARRIED {
+  class "UC-001, UC-007, UC-009 — FR-001, FR-007, FR-009" as OLD {
+    delivered : implemented, integrated and tested at
+    iteration/C1, CI run 50843845889 at 766a61b2, success
+    awaits : PR 39 merged onto main — Issue 44 holds the one
+    remediation, the deletion of the duplicate workflow file
+    verdicts : owned by the Test Case artifact, not restated here
+  }
+}
+
+class "UC-008, UC-010, UC-011 — Construction C-3" as NEXT {
+  planned : the category write, the HR oversight view
+  and the audited correction path
+  delivered : designed against the baseline
+}
+
+NEWS --> OLD : the same PR chain
+OLD --> NEXT : the next increment
+
+note bottom of NEWS
+  Eleven use cases stand, all eleven traced 1:1 to FR-001 to FR-011.
+  No use case was added, cut, deferred or re-bound this iteration.
+end note
+@enduml
+```
+
 ## Results Relative to Evaluation Criteria
 One line per exit criterion the Iteration Plan carried for this iteration (EC-12..EC-19). A criterion is judged on its own evidence — the artifact section or observation named beside it. The four findings the LCO review recorded (Software Architecture Document#F1, #F2 — Major; Development Case#F1, Use-Case Model#F1 — Minor) are open in the findings ledger at this assessment; each is cited beside the line it bears on. Their closure is the Reviewer lens's act in the milestone review that follows, and the corrections they order are already in the artifacts.
 
