@@ -3758,8 +3758,8 @@ Home --> Dir : sidebar Directory — INT-005 SearchAsync
 Home --> NewsAdmin : sidebar Publish news — guard: HR AD group, INT-007 RequireHrAsync
 Home --> Report : sidebar Clocking report — guard: HR AD group, INT-007 RequireHrAsync
 Home --> Home : press the one button matching the status — INT-001 RecordPressAsync returns the time (NFR-001 under 1 s)
-Home --> Refused : press refused — a complete pair already exists today, or Clock Out with no open pair (CON-001, INT-001 precondition)
-Home --> Held : INT-001 RecordPressAsync not answered — network down (AC-005)
+Home --> Refused : press answered 4xx — a rule refusal (CON-001: complete pair already exists, or no open pair) or the session's answer (SS-01)
+Home --> Held : INT-001 RecordPressAsync not answered — network down or 5xx (AC-005)
 Home --> Home : Export CSV — guard: HR AD group, INT-003 ExportMonthAsync returns the CSV
 Home --> Home : Export CSV refused — directory unreachable, no file produced (UC-009 A7)
 Home --> Home : Export CSV refused — month not a calendar month, inline, nothing read (UC-009 A8)
@@ -3767,10 +3767,11 @@ Home --> Home : Export CSV refused — month not a calendar month, inline, nothi
 Held --> Home : INT-001 RecordPressAsync answered within 5 min (WasDuplicate true or false — SS-08)
 Held --> Held : retry — same client timestamp, same idempotency key (SS-08)
 Held --> ToHR : 5 minutes elapsed with no answer (AC-005)
-Held --> Refused : INT-001 RecordPressAsync answered 4xx — a rule refusal (CON-001) or the session's answer (SS-01) — not a retry; pending press cleared
+Held --> Refused : INT-001 RecordPressAsync answered 4xx — a rule refusal (CON-001) or the session's answer (SS-01); pending press cleared, no retry
 ToHR --> Home : notice dismissed
 ToHR --> Out : the employee reports the clocking to HR (SS-12)
-Refused --> Home : notice dismissed — the view shows the current status and its one button
+Refused --> Home : rule refusal — notice dismissed; the view shows the status and its one button
+Refused --> Expired : session answer — Sign in again (SS-01); the pending press was already cleared
 
 News --> Home : sidebar Home
 News --> Dir : sidebar Directory
@@ -3849,10 +3850,11 @@ note right of Refused
   rendered, the notice states the server's reason once, and the
   pending press is cleared. No retry, and never the "report it to
   HR" notice — that belongs to ToHR and the expired window.
-  Two answers land here and the notice names which one it is:
-  a rule refusal (CON-001) and a session that has ended (SS-01),
-  which directs the employee to sign in again. The press was
-  never recorded either way.
+  Two answers land here and the notice names which one it is: a
+  rule refusal (CON-001) with the exit back to Home, and a session
+  that has ended (SS-01) with the exit to Sign in again — an
+  employee whose session ended cannot act on this page. The press
+  was never recorded either way.
 end note
 note bottom of News
   The seven sidebar entries of the CON-019 shell resolve to five
@@ -3893,11 +3895,11 @@ Every state of the map is reached, exits, and names its boundary class and the i
 
 | State | Boundary class | Reached from | Exits to | Interfaces it may call |
 |---|---|---|---|---|
-| SignIn | CLS-001 SignInPage | entry point | Home; itself on a refused authentication | Keycloak OIDC redirect — no Portal interface |
+| SignIn | CLS-001 SignInPage | entry point; Expired; Refused on a session answer | Home; itself on a refused authentication | Keycloak OIDC redirect — no Portal interface |
 | Home | CLS-002 ClockingView | SignIn; Held; ToHR; Refused; every screen's sidebar | News, Dir, NewsAdmin, Report, Held, Refused, Expired, Out; itself on a press, on Export CSV and on its two inline export refusals | INT-001, INT-004 (featured banner), INT-003 (Export CSV, HR only), INT-007 |
 | Held | CLS-002 + CLS-011 ClockingPressScript | Home — a press the network could not carry; itself on a reload with a pending press inside the window | Home; itself on a retry; ToHR; Refused | INT-001 only |
 | ToHR | CLS-002 ClockingView — expired-retry notice | Held — 5 minutes elapsed | Home; Out | none |
-| Refused | CLS-002 ClockingView — refused-press notice | Home on a press; Held on a retry answered 4xx | Home | none — no retry and no second call: the pending press is cleared and the view shows the status it now has |
+| Refused | CLS-002 ClockingView — refused-press notice | Home on a press answered 4xx; Held on a retry answered 4xx | Home on a rule refusal; Expired on a session answer | none — no retry and no second call: the pending press is cleared and the view shows the status it now has |
 | News | CLS-003 NewsView | Home, Dir, NewsAdmin, Report, OffNews | Home, Dir, NewsAdmin, Report, OffNews, Expired; itself on the category filter | INT-004, INT-007 |
 | Dir | CLS-004 DirectoryView | Home, News, NewsAdmin, Report, OffDir | Home, News, NewsAdmin, Report, OffDir, Expired; itself on a search, a filter or a category write | INT-005, INT-006 (HR only), INT-007 |
 | NewsAdmin | CLS-005 NewsAdminView | Home, News, Dir, Report, NewsForm | Home, News, Dir, Report, NewsForm, Expired; itself on unpublish and feature | INT-004, INT-007 |
@@ -3906,10 +3908,10 @@ Every state of the map is reached, exits, and names its boundary class and the i
 | Corr | CLS-008 CorrectionFormPage | Report | Report; itself on a refusal | INT-002, INT-007 |
 | OffNews | CLS-009 NoConnectionView | News | News; Expired | none — no call is made |
 | OffDir | CLS-009 NoConnectionView | Dir | Dir; Expired | none — no call is made |
-| Expired | CLS-010 SessionExpiredPage | every authenticated screen | SignIn; Out | none — re-authentication goes to Keycloak (SS-01) |
+| Expired | CLS-010 SessionExpiredPage | every authenticated screen; Refused on a session answer | SignIn; Out | none — re-authentication goes to Keycloak (SS-01) |
 | Out | no boundary class — terminal | Home (Sign out), ToHR, Expired | — | none |
 
-**Which answer the clocking card shows.** CLS-002's Refused state carries two answers that look alike and are not: the portal refused the press on a rule (CON-001 — a complete pair already exists, or a Clock Out with no open pair), and the session ended so the server refused the call (SS-01). Both clear the pending press and neither retries; the notice names the answer so the employee knows whether to fix the time or to sign in again. The expired retry window stays in ToHR, which is the only state that tells the employee to report the clocking to HR (AC-005) — a refused press is never reported to HR, because the portal answered it.
+**Which answer the clocking card shows.** CLS-002's Refused state carries two answers that look alike and are not: the portal refused the press on a rule (CON-001 — a complete pair already exists, or a Clock Out with no open pair), and the session ended so the server refused the call (SS-01). Both clear the pending press and neither retries. The notice names the answer, and the exit follows it: the rule refusal dismisses back to Home, which shows the status the page now has; the session answer leaves for Sign in again, because an employee whose session ended cannot act on the page. The expired retry window stays in ToHR, the only state that tells the employee to report the clocking to HR (AC-005) — a refused press is never reported to HR, because the portal answered it.
 
 **Sidebar entry to destination state.** The CON-019 shell carries seven sidebar entries over five destination states; the map draws one transition per destination state, not one per entry.
 
@@ -3940,7 +3942,7 @@ Every state of the map is reached, exits, and names its boundary class and the i
 | Held → ToHR, and Held → Held on a retry | `src/Portal.Web/wwwroot/js/clocking-retry.js`; AC-005 | the retry resends the same `pressedAtUtc` and the same idempotency key; the window runs from the first attempt and its expiry clears the pending press and states the report-to-HR notice. The recorded instant is the press instant even when it sits well away from the server's clock, and its calendar date is that instant's Europe/Madrid date (CON-008) — the server accepts the client timestamp and rejects duplicates by key (AC-005) |
 | SignIn → Home, and Held with a pending press left by an earlier session | `src/Portal.Web/wwwroot/js/clocking-retry.js` (the pending-read at page start); SS-01 | the pending press is held in localStorage under one key and belongs to the session that made it. A press left behind is never delivered under a later employee's session on the same browser: the pending press is discarded and no clocking row is written for either employee. One action, one queue, one entity — two employees' presses cannot conflict because a press never crosses a session (AC-005) |
 
-**What the map establishes.** Every state is reachable from the entry point; the only terminal state is Out; no state lacks an exit; every refusal and every failure path returns to the state that raised it. The clocking press has three outcomes and the map separates them: recorded (Home → Home), unanswered on a network that is down (Home → Held, retried for five minutes), and answered 4xx (Refused, inline, no retry — reached from Home directly and from Held when a retry is answered). A session that ends mid-hold is not a fourth outcome that retries: it is a 4xx answer and it lands on Refused with the pending press cleared, so no press is ever replayed under another employee's session. Every HR-only transition is guarded twice — the control is not rendered for an Employee, and INT-007 `RequireHrAsync` refuses the call server-side (SS-02, NFR-005); no transition is guarded by the worker category. The screens the declared exclusions forbid — archive, delete, audit view, permission screen, category administration, employee edit, self-service correction — have no state in this map, and the UI Patterns block names them as absent.
+**What the map establishes.** Every state is reachable from the entry point; the only terminal state is Out; no state lacks an exit; every refusal and every failure path returns to the state that raised it, or to Sign in again when the session itself is what ended. The clocking press has three outcomes and the map separates them: recorded (Home → Home), unanswered on a network that is down or a 5xx (Home → Held, retried for five minutes), and answered 4xx (Refused, inline, no retry — reached from Home directly and from Held when a retry is answered). A session that ends mid-hold is not a fourth outcome that retries: it is a 4xx answer and it lands on Refused with the pending press cleared, so no press is ever replayed under another employee's session. Every HR-only transition is guarded twice — the control is not rendered for an Employee, and INT-007 `RequireHrAsync` refuses the call server-side (SS-02, NFR-005); no transition is guarded by the worker category. The screens the declared exclusions forbid — archive, delete, audit view, permission screen, category administration, employee edit, self-service correction — have no state in this map, and the UI Patterns block names them as absent.
 
 ### Reachability and guard rules the diagram depends on
 
@@ -3951,6 +3953,7 @@ Every state of the map is reached, exits, and names its boundary class and the i
 | An edit is offered only for a published item | INT-004 `EditAsync` preconditions (CON-004) | the `NewsAdmin → NewsForm` edit guard; an unpublished item keeps its row with no edit control, and no edit republishes it |
 | The clocking screen holds one client-side state only | CLS-011 ClockingPressScript, localStorage, 5-minute retry (AC-005, CON-012) | Held keeps the press and offers no navigation; a duplicate key is a no-op (`WasDuplicate = true`), so Held → Home is one arrival either way |
 | A 4xx answer is permanent — a rule refusal and an ended session alike | `src/Portal.Web/wwwroot/js/clocking-retry.js` (the 4xx branch); INT-001 `RecordPressAsync` postcondition (CON-001); SS-01 | the `Home → Refused` and `Held → Refused` transitions; Refused is inline on CLS-002, the pending press is cleared, nothing retries, and the ToHR notice belongs to the expired retry window only (AC-005). A 5xx answer and a failed fetch stay transient in Held |
+| An employee whose session ended cannot act on the page | SS-01; the session answer that lands on Refused | the `Refused → Expired` transition: a rule refusal dismisses back to Home, a session answer leaves for Sign in again — the exit follows the answer the notice names |
 | A pending press belongs to the session that made it | CLS-011 single localStorage key, read at page start (SS-01, AC-005) | the `SignIn → Home` transition: a press left by a previous session is discarded at sign-in and never delivered under the new employee's session — no clocking row for either employee |
 | The recorded instant is the press instant, dated in Europe/Madrid | INT-001 `RecordPressAsync` accepts the client `pressedAtUtc`; the calendar date derives from it (CON-008, AC-005) | the `Held → Home` and `Held → Held` transitions: a press timestamped away from the server's clock is recorded as sent, and a press at 23:58 stays on its own calendar date (CON-001) |
 | The export entry appears on two screens, and so do its refusals | CLS-002 history card and CLS-007 report page, both calling INT-003 | two self-transitions — Home → Home and Report → Report — on the same interface operation and on both of its inline refusals |
