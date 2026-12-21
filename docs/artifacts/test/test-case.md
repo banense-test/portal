@@ -1,7 +1,7 @@
 ## Document Control
-- Phase: Elaboration
-- Status: Draft — Elaboration iteration 4; TC-001..TC-068 carry the Elaboration iteration 4 execution verdicts at CI run 50773104620 on `iteration/E3` at a67c82ca
-- Milestone Target: Lifecycle Architecture (LCA)
+- Phase: Construction
+- Status: Draft — Construction iteration 1; TC-001..TC-056 and TC-058..TC-068 carry the Elaboration iteration 4 execution verdicts at CI run 50773104620 on `iteration/E3` at a67c82ca; TC-069..TC-093 are designed for Construction C-1, not yet executed
+- Milestone Target: Initial Operational Capability (IOC)
 ## Test Scope
 **What this catalog holds.** Sixty-eight Test Cases, TC-001..TC-068, each with a precondition, input data, an expected outcome, a pass/fail criterion, the interface point the outcome is observed at and its automation or evidence source. TC-047..TC-055 were designed in Elaboration iteration 2 out of the Coverage Gaps enumeration. TC-056..TC-065 were designed in Elaboration iteration 3: TC-056 and TC-057 out of two gap rows on the HR report page, TC-058..TC-065 out of the constraints `deploy/sql/0001_baseline.sql` declares and no Test Case fired. TC-066..TC-068 were designed in Elaboration iteration 4 out of three gap rows that hunt the two paths this iteration proves on the head — the clocking press and its export row.
 
