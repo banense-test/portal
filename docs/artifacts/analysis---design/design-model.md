@@ -1,6 +1,6 @@
 ## Document Control
 - Phase: Elaboration
-- Status: Draft — Elaboration iteration 3
+- Status: Draft — Elaboration iteration 4
 - Milestone Target: Lifecycle Architecture (LCA)
 ## Design Overview
 The design resolves the sixteen analysis classes ACL-001..ACL-016 into sixteen design classes CLS-012..CLS-027 carried by the ten components COMP-002..COMP-011 of the Software Architecture Document, behind eleven interfaces INT-001..INT-011. Fifteen design classes carry an analysis class — fourteen resolving one-to-one, and ACL-007 and ACL-008 carried together by CLS-014 HrClockingService; CLS-027 PortalStore is the persistence class with no analysis-class counterpart. COMP-012 Portal Host and Publication Boundary offers INT-011 and carries no design class. The eleven boundary classes CLS-001..CLS-011 the UI Designer authored stay unchanged; every one of them reaches the application layer through an interface and none of them reaches COMP-009, COMP-010 or COMP-011 directly.
