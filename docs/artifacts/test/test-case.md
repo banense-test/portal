@@ -2516,6 +2516,99 @@ end note
 @enduml
 ```
 
+### Test Execution Findings — Construction iteration 2
+
+**Build read.** `iteration/C2` carries no commit and no CI run: `scm_get_build_status(projectId, "iteration/C2")` answers "No CI/CD runs found for branch 'iteration/C2'" and `scm_get_repo_tree(projectId, "iteration/C2")` answers Not Found. The refs that exist and were read this execution: `main` at 9dd742cb, CI run 50782130326, success; `iteration/C1` at 766a61b2, CI run 50843845889, success. The C-1 increment is on `iteration/C1` and not on `main` (Issue #44).
+
+**Entry check.** The iteration's increment — UC-002..UC-006 — has no code on either ref. On `main` (149 entries) and `iteration/C1` (151 entries) `src/Portal.Api/` carries five areas — Category, Clocking, Directory, Export, Identity — and no News area (no COMP-005, no COMP-009 audit writer); `src/Portal.Web/Pages/` carries Clocking, Directory, HrClocking/Report and Index, with no employee news view and no HR news page; `tests/` carries no news or audit suite. The iteration's 23 news-family Test Cases therefore have nothing to execute against and are **Blocked**: Issue #45.
+
+**The carried set, re-read at `iteration/C1` 766a61b2.** The three files that carry the open change requests' boundaries are unchanged in content from the Construction C-1 execution read:
+
+- `tests/scripts/clocking-retry.harness.mjs` (sha bad49819) drives six scenarios and none answers a 401 → TC-069 and TC-047 Partial, TC-067 and TC-068 Blocked (Issues #41, #35);
+- `tests/Portal.Tests/Integration/PostgresStoreIntegrationTests.cs` (sha fb394502) opens every `[Fact]` with `if (admin is null) return;` (Issue #18) and asserts only `ux_clocking_idempotency_key`, `ux_clocking_root` and the `clocking_record` privilege trio → TC-006, TC-007, TC-008, TC-037 Partial (Issues #17, #19);
+- `tests/Portal.Tests/Unit/ClockingPageTests.cs` (sha 2f2dd100) fixes the injected clock at 2026-06-22T12:00:00Z and reads no `(year, month)` argument → TC-070 Partial (Issue #40);
+- the eleven designed boundaries of Issue #28 stand as that Issue records them.
+
+**The verdicts of this execution.** No case changes from Fail to Pass and none regresses: no new Fail is recorded. The C-1 verdicts stand — twenty-five Pass, none Fail, nineteen Partial, twenty-three Blocked, three Not run — and this execution adds twenty-three Blocked verdicts for the news family. Remaining designed and not executed: ten cases (nine for the use cases Construction C-3 builds, one for the human round).
+
+```plantuml
+@startuml
+title Portal — Construction C-2 test execution: the entry check and the verdicts it yields
+
+start
+
+:Read the iteration scope (Iteration Plan, C-2)
+— the increment is UC-002..UC-006, carried UC-001, UC-007, UC-009
+— the catalog designs TC-071..TC-089 and TC-095..TC-103 for the news family;
+
+:S2 smoke — scm_get_build_status on iteration/C2
+— no CI/CD run found for branch iteration/C2
+— scm_get_repo_tree on iteration/C2 returned Not Found;
+
+if (does an iteration/C2 build exist?) then (no)
+  :Read the refs that do exist
+  main at 9dd742cb (run 50782130326, success)
+  iteration/C1 at 766a61b2 (run 50843845889, success);
+
+  :Enumerate both trees
+  Portal.Api areas: Category, Clocking, Directory, Export, Identity
+  Portal.Web pages: Clocking, Directory, HrClocking, Index
+  tests: no news suite;
+
+  :Verdict — the news family is Blocked
+  no COMP-005 News component, no news page, no news test exists
+  on either ref, so TC-071..TC-089, TC-095..TC-103 and the mechanism
+  cases TC-035, TC-040, TC-058, TC-072 carry no code to execute;
+
+  :File the change request — the C-2 increment is on no ref (Issue #45);
+else (yes)
+  :Run the news-family cases against the increment;
+endif
+
+:Read the assertions the open CRs order, at iteration/C1 766a61b2
+  clocking-retry.harness.mjs (sha bad49819): six scenarios, none answering 401
+   -> TC-069 Partial, TC-047 Partial, TC-067 and TC-068 Blocked (Issues #41, #35)
+  PostgresStoreIntegrationTests.cs (sha fb394502): five [Fact]s, each with
+  the silent return when PORTAL_TEST_POSTGRES is absent -> Issue #18
+  ClockingPageTests.cs (sha 2f2dd100): injected clock fixed at 2026-06-22T12:00Z,
+  no (year, month) assertion -> TC-070 Partial (Issue #40)
+  PostgresStoreIntegrationTests.cs: only ux_clocking_idempotency_key,
+  ux_clocking_root and the clocking_record trio asserted -> Issues #17, #19
+  TC-011, TC-013, TC-019, TC-041, TC-042, TC-045, TC-046, TC-049, TC-051,
+  TC-052, TC-053 still without their assertions -> Issue #28;
+
+:Record the carried verdicts unchanged and the news-family verdicts Blocked;
+
+:Regression — the carried C-1 set re-read at iteration/C1 766a61b2
+run 50843845889 success, the same harness scenarios as the C-1 read,
+no prior PASS case shows a regression at that ref;
+
+stop
+
+legend right
+  No FAIL verdict is recorded this execution — a case that cannot run
+  because its code does not exist is Blocked, not Failed.
+  The one defect filed is the missing increment itself.
+endlegend
+@enduml
+```
+
+| Test Cases | Use case | Verdict | Cause |
+|---|---|---|---|
+| TC-071, TC-079, TC-082, TC-083, TC-100 | UC-002 Read Internal News | Blocked | no employee news view, no COMP-005 on any ref — Issue #45 |
+| TC-084, TC-085 | UC-003 Publish News Item | Blocked | no publish screen, no news component, no audit writer — Issue #45 |
+| TC-077, TC-086, TC-087, TC-095, TC-096, TC-103 | UC-004 Edit Published News Item | Blocked | no edit path, no audit writer — Issue #45 |
+| TC-073, TC-088, TC-098 | UC-005 Unpublish News Item | Blocked | no unpublish path — Issue #45 |
+| TC-072, TC-078, TC-089, TC-097, TC-099 | UC-006 Feature News Item | Blocked | no feature operation in code, no featured invariant to fire — Issue #45 |
+| TC-101, TC-102 | UC-004, UC-005 | Blocked | no audit writer, no HR-only news write path — Issue #45 |
+| TC-035 | UC-005, UC-006 (CON-003) | Blocked | `ux_news_item_featured` and `trg_news_item_featured_clear` never fired — Issue #17 |
+| TC-040 | UC-003, UC-004 (NFR-003) | Blocked | `ck_audit_subject` never fired; no audit writer exists — Issues #17, #45 |
+| TC-058 | UC-003 (CON-021) | Blocked | `ck_news_item_category` never fired — Issue #19 |
+| TC-074, TC-075, TC-076, TC-080, TC-081, TC-090, TC-091, TC-092, TC-093 | UC-008, UC-010, UC-011 | Designed, not executed | Construction C-3's use cases — their screens do not exist |
+| TC-094 | NFR-001 news view | Bound to the human round (R010) | human measurement on the corporate network; no CI suite claims it |
+
+**Where each open verdict is tracked.** TC-069 → Issue #41; TC-047, TC-067, TC-068 → Issue #35; TC-070 → Issue #40; TC-006, TC-007, TC-008, TC-037 → Issues #17, #19 (and Issue #18 for the silent return); the eleven Issue #28 boundaries → Issue #28; the news family and the two audit rows above → Issue #45. TC-034 is Blocked on Issue #17 (the store case for the supersession chain, UC-011's, C-3).
+
 ## Test Data
 **The fixture.** One seed set, reused by TC-004 to TC-011 (UC-001), TC-016 and TC-019 (UC-007) and TC-020 to TC-032 (UC-009), so a case result is comparable across the three use cases. It is seeded into `TBL-001 clocking_record`, `TBL-003 worker_category_link` and the stand-in directory; it holds no employee row anywhere, because no employee table exists (CON-006). The seed stops at F6: **F7 is applied by TC-026's own step**, because TC-024 reads the same day before the correction exists.
 
