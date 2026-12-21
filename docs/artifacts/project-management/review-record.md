@@ -7,13 +7,13 @@
 - Milestone Target: Initial Operational Capability (IOC)
 
 ### Management Reviewer lens
-<!-- review: Elaboration I4 -->
+<!-- review: Construction I1 -->
 
-<!-- review: Management Reviewer — Elaboration iteration 4 (LCA milestone re-review; Gate B pending re-ask after satisfactory moderation) -->
+<!-- review: Construction I1 -->
 
-- Phase: Elaboration
-- Status: Draft — Elaboration iteration 4 record (Management Reviewer lens; the LCA milestone reviews at the E-2 and E-3 closes returned Not Accepted; this E-4 verdict: Not Accepted, one merge remaining)
-- Milestone Target: Lifecycle Architecture (LCA) — not achieved; Gate B re-asked fresh by this lens only after the Review Coordinator finds this review satisfactory, per the process
+- Phase: Construction
+- Status: Draft — IOC milestone review, Construction iteration 1 (Management Reviewer lens; prior-finding reconciliation executed, the three PM artifacts inspected, two new Minor records recorded)
+- Milestone Target: Initial Operational Capability (IOC) — not achieved; the gate is asked once, by this lens, only after the Review Coordinator finds the review satisfactory. Nothing here marks the milestone achieved.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I4 -->
