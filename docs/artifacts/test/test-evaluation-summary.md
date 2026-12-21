@@ -1,7 +1,7 @@
 ## Document Control
 - Phase: Construction
-- Status: Draft — Construction iteration 1
-- Milestone Target: Initial Operational Capability (IOC)
+- Status: Draft — Construction iteration 2 evaluation
+- Milestone Target: Initial Operational Capability (IOC) — not achieved
 ## Test Scope
 ### Evaluation Mission
 
