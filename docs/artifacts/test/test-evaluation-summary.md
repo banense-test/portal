@@ -269,6 +269,20 @@ The three High-volatility use cases fix the test types. Each type is a kind of e
 | Regression | Every case that carried a verdict at the Elaboration execution re-executed at this ref — no case counted as still passing because it passed before | Hosted CI |
 | Performance, availability and reachability | NFR-001's two thresholds as the employee experiences them; NFR-002's window; NFR-007's internal-only reachability | Human measurement on the corporate network (R010) — not closable on CI evidence |
 
+### Evidence seam by component family
+
+Components as the Software Architecture Document declares them, COMP-001..COMP-012; where the C-1 increment touches a component, the seam under test is named.
+
+| Component family | Components | Seam under test | Evidence source that closes it |
+|---|---|---|---|
+| Presentation | COMP-001 Portal Pages | The interfaces it consumes — Clocking, HRClocking, ClockingExport, DirectorySearch, CategoryRegistry — and the clocking page-level script | Test Case against the CON-017 stand-ins; NFR-001's two thresholds human-measured (R006, R010) |
+| Application | COMP-002 Clocking Service, COMP-004 Clocking Report Export, COMP-006 Directory Search, COMP-007 Worker Category Registry | The interface each offers and the single decision each encapsulates | Test Case against the CON-017 stand-ins on the hosted CI |
+| Application — not this increment | COMP-003 HR Clocking Operations, COMP-005 News Service | Their interfaces; the cases stand designed (TC-071..TC-093) and not executed against C-1 | Construction C-2 and C-3 |
+| Cross-cutting | COMP-008 Identity and Authorisation, COMP-009 Audit Trail | Authorisation, AuditTrail | Test Case: the two AD-group levels refused and granted (NFR-005); the audit rows read from the store with their subject columns (NFR-003, R013) |
+| Integration | COMP-010 AD Directory Gateway | ADDirectoryRead | Test Case with the gateway bound to a stand-in directory over TCP, including entries whose job title and extension are empty (R001, CON-017) |
+| Persistence | COMP-011 Portal Data Store | PortalStore | Test Case against an ephemeral PostgreSQL 18 with the migration applied: the constraints fire rather than being read as SQL text (AC-005, CON-001, CON-003, R008) |
+| Hosting boundary | COMP-012 Portal Host and Publication Boundary | PortalEndpoint — the HTTPS endpoint bound to the internal network only | Inspection of the record for the bound endpoint (NFR-007), corroborated by human measurement (R010) |
+
 ## Test Summary
 **The Test Case artifact owns every per-case verdict; this section states the surface and the ref it was read at, and restates no verdict.** At the Construction C-1 test execution, read at CI run 50816295162 on `iteration/C1` at e546217c: 25 Pass, no Fail, 19 Partial, 23 Blocked, 3 Not run, and 24 designed and not executed — TC-071..TC-093 for the use cases Construction C-2 and C-3 build, TC-094 for the human round. The verdict, the assertion that decides it and the change request behind every Partial and Blocked case stand in the Test Case artifact's **Test Execution Findings — Construction iteration 1** and **Verdicts**.
 
