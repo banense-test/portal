@@ -818,6 +818,12 @@ end note
 @enduml
 ```
 
+### TC-057 — the designed expectation superseded by UC-009 A8
+
+At the Elaboration E-4 execution TC-057 is the one Fail, and the cause is the case design, not the page. `Report.cshtml.cs` on `iteration/E3` carries no default month: `IsMonthInRange()` refuses an absent or zero month reference inline (`MonthRefused = true`, zero exporter calls), which is what Use-Case Model UC-009 A8 and UC-010 A6 declare and what TC-056 asserts. TC-057's expected outcome — July 2026 preselected and `MonthOverviewAsync(2026, 7)` called — presumes a default-month mechanism the declared authority forbids.
+
+Issue #34 carries the correction for the Test Designer: restate TC-057 to the A8 inline refusal and the state it renders (the absent-month input is already inside TC-056's `[InlineData(0, 0)]` theory), or retire the case as covered by TC-056. No production change is implied — reverting the page to a default month would contradict UC-009 A8.
+
 ## Test Data
 **The fixture.** One seed set, reused by TC-004 to TC-011 (UC-001), TC-016 and TC-019 (UC-007) and TC-020 to TC-032 (UC-009), so a case result is comparable across the three use cases. It is seeded into `TBL-001 clocking_record`, `TBL-003 worker_category_link` and the stand-in directory; it holds no employee row anywhere, because no employee table exists (CON-006). The seed stops at F6: **F7 is applied by TC-026's own step**, because TC-024 reads the same day before the correction exists.
 
