@@ -2224,7 +2224,7 @@ E63 ..> E65
 
 ### Construction iteration 2 — results relative to evaluation criteria
 
-One line per exit criterion the Iteration Plan carried for this iteration (EC-62..EC-81). A criterion is judged on its own evidence — the artifact section or observation named beside it. Where a criterion turns on a per-case verdict or on the executed evidence state, this record cites its owner — the Test Case artifact and the Test Evaluation Summary's Test Summary section — and restates no count of its own. The findings the ledger carries open at this assessment are listed in Rework Required below; their closure is the recording lens's act in the milestone review that follows this record.
+One line per exit criterion the Iteration Plan carried for this iteration (EC-62..EC-65, EC-68, EC-73..EC-81). A criterion is judged on its own evidence — the artifact section or observation named beside it. Where a criterion turns on a per-case verdict or on the executed evidence state, this record cites its owner — the Test Case artifact and the Test Evaluation Summary's Test Summary section — and restates no count of its own. The findings the ledger carries open at this assessment are listed in Rework Required below; their closure is the recording lens's act in the milestone review that follows this record.
 
 | # | Exit criterion | Result | Evidence |
 |---|---|---|---|
@@ -2243,7 +2243,7 @@ One line per exit criterion the Iteration Plan carried for this iteration (EC-62
 | EC-80 | The Iteration Assessment records the objectives met or missed against these exit criteria before the milestone review reads it | **Met** | this record, written before the IOC milestone review |
 | EC-81 | The IOC milestone review has inspected every artifact its work order names, and the stakeholder is asked at Gate C once, by the Management Reviewer, after a satisfactory review | **Follows this record** | The IOC milestone review and Gate C follow this assessment; the findings open now are recorded in Rework Required below |
 
-**Five met, seven not met, one follows this record.** No criterion was waived, reworded or deferred: EC-62, EC-63, EC-64, EC-65, EC-74, EC-75 and EC-76 carry into the next Construction iteration with their wording intact, and each has the adjustment recorded against it (variance T).
+**Six met, seven not met, one follows this record.** No criterion was waived, reworded or deferred: EC-62, EC-63, EC-64, EC-65, EC-74, EC-75 and EC-76 carry into the next Construction iteration with their wording intact, and each has the adjustment recorded against it (variance T).
 
 **The seven misses share two causes and neither is a defect of design.** EC-62, EC-63, EC-64, EC-65 and EC-74 all turn on the iteration-close pull request reaching the head of `main`: the Iteration Baseline Review's one remediation — the deletion of the duplicate workflow file — executed as an emptying, so the second pipeline definition is still in the tree and the pull request still cannot merge. EC-75 and EC-76 turn on the news family and its assertions: the increment was not started on any branch. What the iteration did land it landed on verification: the seven trace links cleared (EC-73), the two Design Model contract rows (EC-68), and every change request dispositioned (EC-77).
 
@@ -2255,12 +2255,13 @@ title Portal — Construction iteration 2 exit criteria: verdict per criterion a
 
 skinparam classAttributeIconSize 0
 
-package "Met — 5" {
+package "Met — 6" {
   class "EC-68 — the two architecture items landed\nInterface Contracts carries the INT-005 refusal table and\nAPI-001's answer handling with the 401 SS-01 translation;\nImplementation Model F10 and F11 resolved by the Code Reviewer" as E68
   class "EC-73 — the seven awaiting trace links cleared\nthe trace tree read at this assessment returns SEQ-001 to UC-001,\nR014 to UC-001 and UC-007, TC-057 to UC-009 and UC-010,\nTC-057 to CLS-007 and R014 to COMP-001 with no SUSPECT marker" as E73
   class "EC-77 — every change request dispositioned\nIssues 44 and 45 approved critical with the Implementer as executor,\n40, 41, 35, 28, 15, 18, 17, 19 and 20 approved, 34 closed complete;\nnone deferred, none rejected without a reason" as E77
   class "EC-78 — the register re-read\nno risk retired, R015 and R016 carried open at the scoring their rows name,\nR011 re-read live on run 50854079421 at f119910b" as E78
   class "EC-79 — the plan shape\nno work item sized in a unit this system does not measure,\nthe closed-phase actuals as base apart, no token cap,\nno declared scope cut, no agent role added" as E79
+  class "EC-80 — this record\nwritten before the IOC milestone review reads it" as E80
 }
 
 package "Not met — 7" {
@@ -2273,8 +2274,7 @@ package "Not met — 7" {
   class "EC-76 — the assertions executed\nIssues 17, 19, 28, 35, 40 and 41 name assertions that\nstill carry no executed verdict; Issue 18's silent return stands" as E76
 }
 
-package "This record and what follows — 2" {
-  class "EC-80 — this record\nwritten before the IOC milestone review reads it" as E80
+package "Follows this record — 1" {
   class "EC-81 — the review and Gate C\ninspected, moderated, and the gate asked once\nby the Management Reviewer" as E81
 }
 
