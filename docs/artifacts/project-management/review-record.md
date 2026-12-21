@@ -805,8 +805,8 @@ endlegend
 **Resolutions this pass (S_RECONCILE, tool-verified, nothing closed on prose):**
 
 | Finding | Key (occurrence) | Level · criterion | Evidence the closure cites | Status |
-|---|---|---|---| owners |
-| The clocking POST answers 5xx on the SS-01 refusal | Implementation Model#F10 (occ 2) | Minor · contained-defect | `ClockingPressHandler.AnswerAsync` catching `UnauthenticatedCallerException` -> 401 with the session-ended notice, and `ClockingModule.MapClockingEndpoints` delegating to `AnswerAsync`, at shas f9509e4c / bbf7d0fb on `iteration/C1`, CI green (run 50843845889) | **Resolved** |
+|---|---|---|---|---|
+| The clocking POST answers 5xx on the SS-01 refusal | Implementation Model#F10 (occ 2) | Minor · contained-defect | `ClockingPressHandler.AnswerAsync` catching `UnauthenticatedCallerException` → 401 with the session-ended notice, and `ClockingModule.MapClockingEndpoints` delegating to `AnswerAsync`, at shas f9509e4c / bbf7d0fb on `iteration/C1`, CI green (run 50843845889) | **Resolved** |
 | The "SS-01: " prefix in the employee notice | Implementation Model#F11 | Info · observation | `SessionEndedMessage` at sha f9509e4c carries no prefix; the white-box assertion asserts `DoesNotContain("SS-01")` | **Resolved** |
 
 **Open surface after this pass:** 0 records of this lens open. The one blocking defect on the queue's PR is **Implementation Model#F1** (Reviewer lens, Major — the dead-path pipeline copy), carried by that record with its owner (Implementer + Integrator), restated by this lens in the PR #39 verdict.
