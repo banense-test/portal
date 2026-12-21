@@ -1,11 +1,10 @@
 ## Document Control
 - Phase: Construction
-- Status: Draft — Construction iteration 1
+- Status: Draft — Construction iteration 2
 - Milestone Target: Initial Operational Capability (IOC)
 - Owner: Technical Writer
-- Edition: covers the Construction iteration 1 build — UC-001 Clock In and Clock Out, UC-007 Search the Employee Directory, UC-009 Export Monthly Clocking CSV
+- Edition: covers the Construction iteration 2 build — UC-001 Clock In and Clock Out, UC-002 Read Internal News, UC-003 Publish News Item, UC-004 Edit Published News Item, UC-005 Unpublish News Item, UC-006 Feature News Item, UC-007 Search the Employee Directory, UC-009 Export Monthly Clocking CSV
 - Audience: Employee (STK-004), HR Administrator (member of the HR AD group), Infrastructure (STK-003)
-
 ## Overview
 
 The Portal is Cuba Corp's internal website. It replaces the shared Excel clocking sheets, the mass e-mails and the outdated PDF phone list with one site reachable from the corporate browser on the internal network. 200 employees across 3 offices use it; HR Administrators use it to run the clocking month.
