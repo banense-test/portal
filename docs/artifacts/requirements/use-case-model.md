@@ -1621,7 +1621,7 @@ Every use case includes SS-01 corporate SSO (NFR-004); the mechanism dependencie
 
 Screen inventory, navigation topology and Salt wireframes for the eleven use cases. The visual layer is fixed by `docs/inputs/employee-portal-design.html` — CON-019 — and every wireframe below follows the layout, components, states, palette and tokens that file declares: topbar with the user chip, sidebar navigation, cards, the clocking status chip, the featured banner, category chips, the person cards and the 40px control geometry.
 
-Two refusal states are inline states of the page that raised them and enter no separate screen: the directory unreachable at export time (UC-009 A7) and a month that is not a calendar month (UC-009 A8, UC-010 A6). Both render on the page that raised the request with the page still standing, nothing read and no partial file produced.
+Two refusal states are inline states of the page that raised them and enter no separate screen: the directory unreachable at export time (UC-009 A7) and a month that is not a calendar month (UC-009 A8, UC-010 A6). Both render on the page that raised the request with the page still standing, nothing read and no partial file produced. A third inline state is the refused clocking press (UC-001 exception path — refused by CON-001): it renders on the clocking card, clears the pending press and never retries.
 
 #### Screen inventory
 
@@ -1639,6 +1639,7 @@ Two refusal states are inline states of the page that raised them and enter no s
 | No connection — Directory | UC-007 A2 | Employee, HR Administrator | none — the reference carries no failure state |
 | Clocking press held | UC-001 A2 | Employee | none — page-level state of the clocking card (CON-012) |
 | Press reported to HR | UC-001 A2, retry window expired | Employee | none — page-level state of the clocking card |
+| Clocking press refused | UC-001 exception path — refused by CON-001 | Employee | none — page-level state of the clocking card |
 | Session expired | every use case (SS-01) | Employee, HR Administrator | none — SS-01 |
 | Signed out | — | Employee, HR Administrator | Sign out, topbar |
 
@@ -1662,6 +1663,7 @@ state "No connection — News\nnothing cached — AC-005" as OffNews
 state "No connection — Directory\nnothing cached — AC-005" as OffDir
 state "Clocking press held\nlocalStorage retry up to 5 minutes — SS-08" as Held
 state "Press reported to HR\nretry window expired — AC-005" as ReportToHR
+state "Clocking press refused\ninline notice on the clocking card — CON-001" as Refused
 state "Session expired\nre-authenticate — SS-01" as Expired
 state "Signed out" as Out
 
@@ -1674,7 +1676,7 @@ Home --> NewsAdmin : open Publish news (sidebar — HR AD group, SS-02)
 Home --> Report : open Clocking report (sidebar — HR AD group, SS-02)
 Home --> Held : press the one button matching current status, network down (AC-005)
 Home --> Home : press confirmed — the button flips to the new status (NFR-001 under 1 s)
-Home --> Home : completed pair today — no second pair can exist (CON-001)
+Home --> Refused : press refused — a complete pair already exists today, or Clock Out with no open pair (CON-001)
 Home --> Home : Export CSV — HR AD group — the month's file is produced (UC-009)
 Home --> Home : Export CSV refused — directory unreachable, no file produced (UC-009 A7)
 Home --> Home : Export CSV refused — the month is not a calendar month, inline, nothing read (UC-009 A8)
@@ -1684,8 +1686,10 @@ Home --> Expired : session lost (SS-01)
 Held --> Home : POST answered within 5 minutes, press time recorded (SS-08)
 Held --> ReportToHR : 5 minutes elapsed with no answer (AC-005)
 Held --> Held : retry — same client timestamp, same idempotency key
+Held --> Refused : POST answered with a refusal — not a retry (CON-001)
 ReportToHR --> Home : employee dismisses the notice
 ReportToHR --> Out : employee reports the clocking to HR outside the portal (SS-12)
+Refused --> Home : notice dismissed — the page shows the current status and its one button
 
 News --> News : apply or clear a category filter (CON-021)
 News --> Dir : open Directory (sidebar)
@@ -1758,7 +1762,15 @@ end note
 note right of Held
   The only client-side state in the portal (CON-012). The recorded time is
   the press time, never the retry time (AC-005). One press, one idempotency
-  key — a duplicate is a no-op.
+  key — a duplicate is a no-op. A press the portal refuses is NOT retried:
+  it leaves this state for Refused and the pending press is cleared.
+end note
+note bottom of Refused
+  The refusal is inline on the clocking card: the page stays rendered, the
+  notice states the server's reason once, the pending press is cleared and
+  the button returns to the status the page now shows. No retry and no
+  "report it to HR" — that notice belongs to the expired retry window
+  (AC-005), never to a refusal the portal answered.
 end note
 note bottom of NewsAdmin
   No archive screen and no delete screen exists (CON-004). An unpublished
@@ -1784,7 +1796,7 @@ end note
 @enduml
 ```
 
-**What the topology establishes.** Fourteen screens. Every one is reachable from Sign-in; the only terminal states are Signed out and the sign-in refusal loop; every non-terminal screen carries the sidebar exits — Home, News, Directory, and for the HR AD group Publish news and Clocking report — back to a peer screen; every transition carries the use-case step and the constraint that guards it. The export action appears on two screens (the clocking view's history card and the report page), both as a self-transition that enters no new screen, and so do its two inline refusals — the directory unreachable (UC-009 A7) and a month that is not a calendar month (UC-009 A8, UC-010 A6) — which leave the page standing, read nothing and produce no file. There is no screen for a news archive (CON-004), none for an audit view (NFR-003), none for role or category administration (CON-005, CON-021, NFR-005), and none for a self-service clocking correction (CON-002) — the declared exclusions hold structurally, not by convention.
+**What the topology establishes.** Fifteen states. Every one is reachable from Sign-in; the only terminal states are Signed out and the sign-in refusal loop; every non-terminal screen carries the sidebar exits — Home, News, Directory, and for the HR AD group Publish news and Clocking report — back to a peer screen; every transition carries the use-case step and the constraint that guards it. The export action appears on two screens (the clocking view's history card and the report page), both as a self-transition that enters no new screen, and so do its two inline refusals — the directory unreachable (UC-009 A7) and a month that is not a calendar month (UC-009 A8, UC-010 A6) — which leave the page standing, read nothing and produce no file. The clocking press has three outcomes and the topology separates them: confirmed (Home → Home), unanswered on a network that is down (Home → Held, retried up to five minutes), and refused by the portal (Home → Refused, inline, no retry, and from Held → Refused when a retry is answered with a refusal). A refusal is an answer — it is never retried, never reported to HR, and never shares a screen state with the expired retry window. There is no screen for a news archive (CON-004), none for an audit view (NFR-003), none for role or category administration (CON-005, CON-021, NFR-005), and none for a self-service clocking correction (CON-002) — the declared exclusions hold structurally, not by convention.
 
 #### Wireframes — employee surfaces
 
@@ -1935,7 +1947,7 @@ end note
 @endsalt
 ```
 
-#### Wireframes — the AC-005 failure states
+#### Wireframes — the AC-005 failure states and the refused press
 
 ```plantuml
 @startsalt
@@ -1983,6 +1995,32 @@ end note
     { Pressed at 17:03 | Not recorded }
     .
     Report the clocking to HR — HR corrects or inserts it for you.
+    .
+    [Dismiss]
+  }
+}
+@endsalt
+```
+
+```plantuml
+@startsalt
+{
+  { CC Employee Portal · Cuba Corp | MT Miguel Torres · Engineering · Havana | Sign out }
+  ==
+  {
+    * Home
+    * Clock In/Out
+    * News
+    * Directory
+  } | {
+    <b>Today's clocking</b>
+    .
+    { <b>08:02</b> | (Present since 08:02) }
+    .
+    This press was not recorded: you already have a complete
+    clocking pair for today.
+    .
+    Clock In 08:02 · Clock Out 17:03 · Complete
     .
     [Dismiss]
   }
@@ -2397,6 +2435,51 @@ endlegend
 @enduml
 ```
 
+```plantuml
+@startuml
+title Storyboard walk — the clocking press: confirmed, held, refused (UC-001, AC-005, CON-001)
+
+|Employee|
+start
+:CLS-002 Clocking view — the one button matching the status;
+
+if (Press accepted?) then (yes)
+  |Portal|
+  :INT-001 RecordPressAsync answers with the recorded time;
+  |Employee|
+  :Confirmation — the time in Europe/Madrid, under 1 second (NFR-001);
+  stop
+else (no answer — network down)
+  |Portal|
+  :CLS-011 page script holds the press in localStorage
+and retries with the same timestamp and idempotency key (AC-005);
+  if (Answered within 5 minutes?) then (yes)
+    |Employee|
+    :Confirmation — the time the employee pressed;
+    stop
+  else (no)
+    |Employee|
+    :"Press reported to HR" — the clocking is reported outside the portal (SS-12);
+    stop
+  endif
+else (refused — the portal answered)
+  |Portal|
+  :Inline refusal on the clocking card — the pending press is cleared,
+no retry, no "report it to HR" notice (CON-001);
+  |Employee|
+  :Dismisses the notice — the card shows the status and its one button;
+  stop
+endif
+
+legend right
+  CON-001 at most one pair per employee per calendar day; a pair never crosses midnight
+  AC-005 the held press is the ONLY retried path — a refusal is never retried
+  SS-08 one press, one idempotency key; a duplicate is a no-op
+  NFR-001 the clocking operation answers in under 1 second
+endlegend
+@enduml
+```
+
 #### Acceptance criteria the storyboards carry
 
 | Criterion | What the storyboard shows |
@@ -2405,7 +2488,7 @@ endlegend
 | AC-002 — HR publishes a news item without technical assistance | The News form holds title, body, date and category on one screen; the category is a select over the four declared values (CON-021); the feature flag sits on the same form |
 | AC-003 — a colleague's phone or email found in under 10 seconds | One search field over name, department or office, a category filter, and one person card per colleague carrying the six AD fields plus the category (FR-007) |
 | AC-004 — 80% of employees complete one clocking with no prior training | The same single-button clocking view, reached immediately after sign-in — no instruction, no help page, no second control |
-| AC-005 — a clocking made during a 5-minute network outage is not lost | The Held state keeps the press in the browser, shows the pressed time and retries; the press reported to HR state follows the expired window; the directory and news show the no-connection message and cache nothing |
+| AC-005 — a clocking made during a 5-minute network outage is not lost | The Held state keeps the press in the browser, shows the pressed time and retries; the press reported to HR state follows the expired window; the refused press clears the pending press and does not retry; the directory and news show the no-connection message and cache nothing |
 
 ### Audit subject required per audited use case
 
