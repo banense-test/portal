@@ -1,1 +1,142 @@
-PLACEHOLDER_MARKER
+name: ci
+
+# Portal build pipeline - owned by the Integrator (Development Case, tool references).
+#
+# Subsystem dependency hierarchy (Software Architecture Document, Logical View).
+# Integration follows it bottom-up: leaf subsystems first, then upward.
+#
+# @startuml
+# title Portal - subsystem dependency order for integration
+# component "Directory (AD read over LDAP, worker category link)" as D
+# component "News (publish/edit/unpublish/feature)" as N
+# component "Clocking (clock in/out, HR oversight, correction, CSV export)" as C
+# component "Identity (OIDC client, AD-group authorization)" as I
+# I --> D
+# I --> N
+# I --> C
+# D --> N
+# D --> C
+# @enduml
+#
+# Build cadence: at least one CI-verified build per day toward iteration close;
+# every merge into iteration/Cn is followed by a run of this workflow.
+# CI holds no production data or credentials and never deploys (CON-015).
+#
+# Test services (Issue #8, CON-015, CON-017):
+#   - an ephemeral PostgreSQL 18 container, with deploy/sql/0001_baseline.sql applied
+#     in one transaction, so the store constraints fire (CON-013, R008); the suite reads
+#     its connection string from PORTAL_TEST_POSTGRES and applies the migration per schema;
+#   - the stand-in directory has no service block on purpose: it is a TCP server the test
+#     suite starts on loopback (StandInLdapServer), which CLS-026 LdapDirectoryGateway
+#     binds to over the wire - a service the gateway connects to, never an in-process
+#     object implementing the gateway's interface (CON-017, R001);
+#   - a Node runtime, the runtime a page-level script harness needs (CON-012, AC-005).
+
+on:
+  push:
+    branches:
+      - main
+      - 'iteration/**'
+      - 'feature/**'
+      - 'chore/**'
+      - 'hotfix/**'
+  pull_request:
+    branches:
+      - main
+      - 'iteration/**'
+      - 'feature/**'
+      - 'chore/**'
+      - 'hotfix/**'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Sync solution with src/ and tests/ projects
+        run: |
+          set -euo pipefail
+          dotnet sln Portal.sln list | sed 's|\\|/|g' > /tmp/sln-list.txt
+          while IFS= read -r -d '' proj; do
+            if ! grep -Fqx "$proj" /tmp/sln-list.txt; then
+              echo "Adding $proj to Portal.sln"
+              dotnet sln Portal.sln add "$proj"
+            fi
+          done < <(find src tests -name '*.csproj' -print0 | sort -z)
+      - name: Restore
+        run: dotnet restore Portal.sln
+      - name: Build
+        run: dotnet build Portal.sln --configuration Release --no-restore
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    needs: build
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: portal_ci_store
+          POSTGRES_DB: portal
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d portal"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      # CON-017: a stand-in store for the build only. No production credential (CON-015).
+      PORTAL_TEST_POSTGRES: 'Host=127.0.0.1;Port=5432;Database=portal;Username=postgres;Password=portal_ci_store'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Sync solution with src/ and tests/ projects
+        run: |
+          set -euo pipefail
+          dotnet sln Portal.sln list | sed 's|\\|/|g' > /tmp/sln-list.txt
+          while IFS= read -r -d '' proj; do
+            if ! grep -Fqx "$proj" /tmp/sln-list.txt; then
+              echo "Adding $proj to Portal.sln"
+              dotnet sln Portal.sln add "$proj"
+            fi
+          done < <(find src tests -name '*.csproj' -print0 | sort -z)
+      - name: Apply the baseline migration to the ephemeral PostgreSQL 18
+        run: |
+          set -euo pipefail
+          docker run --rm --network host \
+            -e PGPASSWORD=portal_ci_store \
+            -v "$PWD/deploy/sql:/sql:ro" \
+            postgres:18 \
+            psql -h 127.0.0.1 -U postgres -d portal -v ON_ERROR_STOP=1 -f /sql/0001_baseline.sql
+      - name: Test
+        run: |
+          set -euo pipefail
+          mapfile -d '' projects < <(find tests -name '*.csproj' -print0 | sort -z)
+          if [ ${#projects[@]} -eq 0 ]; then
+            echo "No test projects under tests/"
+            exit 0
+          fi
+          for p in "${projects[@]}"; do
+            echo "Running $p"
+            dotnet test "$p" --configuration Release
+          done
