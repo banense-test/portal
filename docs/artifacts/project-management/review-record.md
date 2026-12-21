@@ -714,10 +714,59 @@ Six resolved, one re-recorded. No finding of this lens was closed on prose: ever
 ### Management Reviewer lens
 <!-- review: Construction I2 -->
 
-**Two records of this lens close Resolved at this review; two new Minors recorded; no Critical and no new Major of my lens.** The prior records, both from the previous milestone (Construction iteration 1): Risk List#F5 (Minor, IARI-COPY) and Iteration Assessment#F7 (Minor, IARI-corrupted PlantUML content in the previous upsert of this section must be replaced in its entirety by this content.
-- Phase: Construction
-- Status: Draft — Construction iteration 2 IOC review; the record ends at the three management artifacts' inspections
-- Document Control fields are three: Phase, Status, Milestone Target — one line each, no paragraphs.
+<!-- review: Construction I2 -->
+
+**Two prior records of this lens close Resolved at this review; two new Minors recorded this milestone; no Critical and no new Major of this lens.**
+
+| Prior finding | Disposition | Evidence the closure cites |
+|---|---|---|
+| Risk List#F5 (Minor, contained-defect, iter 1) | **Resolved** | The register's Risk Mitigation and Contingency lead now names R015 and R016 as the only two risks the strategy column carries as avoid, with R001 and R003 in the accepted remainder naming the pre-grant classes they fall in; the trace-graph paragraph reads the seven previously-awaiting links, each with its steward, no "pair" wording. Cited evidence read in the S1 load this milestone. |
+| Iteration Assessment#F7 (Minor, contained-defect, iter 1) | **Resolved** | The C-1 block's O5 row, EC-67's evidence cell and Rework Required all name the seven awaiting-review links with each steward; the "clean before the milestone" claim is gone; EC-67 stands Met on its own six-edge test. Cited evidence read in the S1 load this milestone; the convergent Reviewer-lens record of the Risk List trace paragraph closed on the same corrections. |
+
+**New records of this lens at this milestone — two, both Minor, both `contained-defect`, both converging on the one-fact-one-place citation rule the two artifacts' own resolved IARI-COPY records converge on.**
+
+| Finding | Artifact#Key | Criterion | What it states |
+|---|---|---|---|
+| The register's ledger-summary sentence enumerates an open-Major set the ledger it cites no longer carries at the review the register feeds (four resolved trace-stewardship records named open; the open Implementation Model#F3/#F4 records unnamed) | Risk List#F6 | contained-defect | One register re-read pass: the sentence restated as the register's own claim only, the ledger read live at every close, never a named set repeated. Owner: Project Manager, its next PM turn. |
+| The C-2 close's live-reads stale against the owner surfaces — the head-commit read (run 50854079421 at f119910b) diverging from the Test Evaluation Summary's head observation (run 50782130326 at 9dd742cb), and the External Changes closure paragraph restating the pull-request states the Change Request ledger's closure section owns | Iteration Assessment#F8 | contained-defect | One fresh live-read pass taking the citation form at both sites. Owner: Project Manager, its next PM turn. |
+
+**Open MR-lens findings after this turn: none.** Both new Minors carry `needsRework = false` and hold no milestone (Minor records hold only the milestone that closes the cycle); the six open Major records at this IOC are the Reviewer lens's (Implementation Model#F1, #F2 re-recorded under their keys; #F3, #F4 new), closed by that lens's act.
+
+```plantuml
+@startuml
+title Review Record — Management Reviewer lens: Resolutions and Actions at the Construction iteration 2 IOC review
+
+skinparam classAttributeIconSize 0
+
+class "Closed Resolved — 2 prior records" as CLOSED {
+  Risk List#F5 — the Mitigation lead names R015
+  and R016 as the only two avoid rows; R001 and
+  R003 in the accepted remainder with their
+  pre-grant classes; the trace paragraph names
+  the seven links with each steward
+  Iteration Assessment#F7 — the C-1 block names
+  the seven awaiting links at O5, EC-67 and
+  Rework Required; EC-67 stays Met on its own test
+}
+class "Recorded this review — 2 (both Minor)" as NEW {
+  Risk List#F6 — the ledger-summary sentence
+  enumerates an open set the live ledger no
+  longer carries; one sentence to the citation form
+  Iteration Assessment#F8 — the C-2 live-reads
+  stale against the owner surfaces; one
+  reading pass to the citation form
+}
+NEW --> CLOSED : the same one-fact-one-place rule\nboth artifacts already converged on
+
+note bottom of NEW
+  No Critical and no new Major of this lens stands.
+  The six open Major records are the Reviewer lens's
+  (Implementation Model#F1..#F4); closures are that
+  lens's act. Both new Minors carry needsRework = false
+  and hold no milestone.
+end note
+@enduml
+```
 
 ## Disposition
 **Verdict for my lens at this IOC gate.** No-Go (Disposition) — the initial Operational Capability milestone is not reached. 0 Critical, 6 Major open records stand (Implementation Model#F1..#F4, the Reviewer lens's records); the mission verdict MISSION NOT MET, its owner the Test Evaluation Summary. Gate C is not asked this turn.
