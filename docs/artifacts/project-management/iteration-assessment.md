@@ -2468,6 +2468,79 @@ end note
 @enduml
 ```
 
+### Construction iteration 2 — test results
+
+The executed evidence state and the per-case verdicts are the **Test Evaluation Summary's Test Summary section's** and the **Test Case artifact's** record; this block cites them and restates no count, no pass and no fail of its own. What this block states is what that evidence means for the iteration — and this iteration executed nothing new.
+
+| Signal | Observation | What it says about the iteration |
+|---|---|---|
+| The planned execution | No execution ran on an increment of this iteration: the news family is on no ref (`iteration/C2` carries no commit and no CI run — the Test Evaluation Summary's live read) and the C-1 increment is on `iteration/C1`, not on the head | Nothing was delivered this iteration to execute. The per-case verdicts of record remain the Test Case artifact's Test Execution Findings for Construction iteration 1 |
+| `iteration/C1` | Read live: run 50843845889 at 766a61b2, success — a later head than the run first read, with nothing having regressed on that movement | The iteration ref the C-1 verdicts were read at is green at a later head. A green run on an iteration branch is not an executed verdict on the head of `main` |
+| `iteration/C2` | Read live: no CI run — the branch carries no commit | The C-2 increment is on no ref: no news component (COMP-005), no audit writer (COMP-009), no `news_item` or `audit_record` repository, no news page, no news suite — **Issue #45**, approved `priority:critical`, executor Implementer |
+| Build of `.github/workflows/ci.yml` at the head of `main` | Read live from the Risk List's R011 row, the observation's owner — run 50854079421 at commit f119910b, success, completed 2026-12-21 17:09:07Z, not restated | A green run that carries the E-4 composition is not a result for any Test Case. The head does not carry `ClockingModule.cs`'s 401 translation or the harness's newer scenarios |
+| Iteration-close pull request | `PR #39` (`iteration/C1` → `main`) is open; its gate verdict stands at changes requested on build structure; the duplicate file reads an emptied file and not a deletion | The increment has not reached the head, so no executed result exists there. No baseline is tagged |
+| The store constraints and the assertions | The evidence state is the Test Evaluation Summary's Test Summary section's record; Issue #18's silent return stands, and the assertions Issues #17, #19, #28, #35, #40 and #41 name carry no executed verdict | R016's avoid stage did not execute. A designed boundary with no assertion cannot fail, so a defect on any of them would still ship green |
+| SCM issue tracker, all states | The registry the Change Request artifact publishes: Issues #44 and #45 raised this iteration and approved `priority:critical` with the Implementer as executor; #40, #41, #35, #28, #15, #18, #17, #19 and #20 approved and open; #34 closed `cr:complete` | Priority is the Change Control Manager's; the live state machine is the tracker. The CCB raised the two blockers to critical in the same turn it was told of them |
+| Test Evaluation Summary — mission verdict | **MISSION NOT MET for Construction iteration 2** | The evidence that closes the mission is named in the summary's Conclusions: the merge onto the head, the three named paths read there, and the news family built and executed |
+
+**What the iteration established about testability — one thing, and it is negative.** Nothing new can be asserted about the mechanisms that was not already asserted at the C-1 close: the increment did not move. What the iteration established is that its own declared increment has no executable surface at all — the news family is on no ref, so the news cases are Blocked on absence of the component rather than on an unasserted boundary. That distinction matters for the next iteration: the news family's cases need no new assertion to leave Blocked, they need the component built.
+
+**The residual risk the open defects carry, and the risk that carries it.** The evidence state is unchanged from the C-1 close: the store constraints that have never fired (Issues #17, #19), the suite that returns silently when the store is absent (Issue #18), and the designed boundaries with no assertion (Issues #28, #35, #40, #41). R016 is re-read on that state at this close and stands open at Significant (P3 × I4 = 12), `avoid`, its stage unexecuted. The residual-risk statement is the Test Evaluation Summary's Conclusions; this block cites it and does not restate it.
+
+**Bound to later iterations, not verified here.** AC-001, AC-002 and AC-003 stay bound to the human round and to Transition T-1; AC-004 to Transition T-1; AC-005's mechanism carries executed verdicts at the iteration ref and its 5-minute boundary on the corporate network stays bound to Transition T-1 (R010). No acceptance criterion was re-bound and none was waived.
+
+```plantuml
+@startuml
+title Portal — Construction C-2 evidence state: the three refs, what each carries, and where the verdicts were read
+
+skinparam classAttributeIconSize 0
+
+package "iteration/C1 — the C-1 increment, the ref of record" as BR {
+  class "CI run 50843845889 · 766a61b2 · success" as RUN {
+    carries : the four modules over one composition root;
+    the clocking POST answering 401 for a claim-absent session;
+    the directory page; the HR monthly export and its month guard;
+    the six-scenario Node 22 script harness
+    verified this iteration : the 401 translation on the integration line
+    is in the file state (Implementation Model F10)
+    verdicts of record : the Test Case artifact —
+    Test Execution Findings, Construction iteration 1
+  }
+}
+
+package "iteration/C2 — the C-2 iteration branch" as C2 {
+  class "No branch, no CI run" as NONE {
+    state : scm_get_build_status returns no run for iteration/C2
+    reads this turn : no News area in src/Portal.Api, no news page,
+    no news test suite, no audit writer (Issue 45)
+    therefore : the news family's cases are Blocked on absence of the
+    component, not on an unasserted boundary
+  }
+}
+
+package "main — the head of main" as MAIN {
+  class "CI run 50854079421 · f119910b · success" as HEAD {
+    carries : the E-4 composition — four modules over one composition root
+    read live this turn : the C-1 increment is not merged to this ref
+  }
+}
+
+class "EC-65 — executed results on the head" as EC65 {
+  condition : a verdict read at a ref that is not the then-head of main
+  does not close the criterion
+}
+
+RUN --> EC65 : verdicts read here
+HEAD --> EC65 : no verdict read here
+C2 --> EC65 : the C-2 increment is on no ref
+
+note bottom of EC65
+  The head-of-main build observation is the Risk List's R011 row,
+  read live this turn at run 50854079421 on commit f119910b.
+end note
+@enduml
+```
+
 ## External Changes
 **No change request was raised this iteration.** No Change Request artifact exists in the project; the Change Control Manager's work item records its absence rather than an omission. Every open change request is therefore zero, and there is no N+1 adjustment to schedule from one.
 
