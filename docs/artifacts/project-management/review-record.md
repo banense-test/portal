@@ -1080,54 +1080,18 @@ end note
 The phase's convergence actions (Issue #15 rebase, the Integrator's Architecture Build, the executed results) are recorded by the Management Reviewer lens's block and the Iteration Plan; this record orders no additional artifact action beyond the findings above. The remedy is another iteration of the phase, never a scope cut (CON-016).
 
 ### Code Reviewer lens
-<!-- review: Elaboration I3 -->
+<!-- review: Elaboration I4 -->
 
-```plantuml
-@startuml
-title Disposition — the review decision chain of this turn
+Ledger reconciliation this pass (S_RECONCILE), executed before the re-review verdict — the prior findings of this lens on the Implementation Model, with the resolution each received and the evidence it was resolved against:
 
-skinparam objectAttributeIconSize 0
+| Finding (key) | Was | Closed this pass as | Evidence |
+|---|---|---|---|
+| #F6 | Minor, persisting (occurrence 2) | Resolved — vehicle decision | The corrected `IsMonthInRange` form rides PR #24's reworked head with the TC-056 suite; PR #10's head is unchanged (run 50628360390) and cannot merge — the approved change request #15 holds it. The throwing form never reaches the integration line |
+| #F7 | Major, design-divergence | Resolved | The endpoint mapping is a `ClockingModule` extension called as one line; `Program.cs` carries module call lines only; the using directives are dropped — the CR #26-ordered fix, verified on the head |
+| #F8 | Minor, contained-defect | Resolved | The response-class branch in `postPress`/`deliver`, asserted by execution in the harness |
+| #F9 | Minor, contained-defect | Resolved | The SAD's script-harness test area landed and is executed by CI (Node 22 provisioned; a missing runtime fails the run) |
 
-object "S_RECONCILE ledger" as ledger
-ledger : open = 1 (F6 on PR 10 head)
-ledger : resolved = 0 closed = 0 deferred = 0 rejected = 0
-ledger : F1..F5 already carry iteration-2 resolutions
-
-object "PR queue" as queue
-queue : ready-for-review branch = feature E3-R014-composition-root
-queue : PR 24 opened by this reviewer base iteration E3
-queue : 5 open PRs target iteration E2 - not this turn's base
-
-object "Verdict" as verdict
-verdict : PR 24 = CHANGES REQUESTED review 6431265244
-verdict : Major = 1 (F7 composition root inline endpoint)
-verdict : Minor = 3 (F8 retry branch, F9 script harness, F6 persisted)
-verdict : CI = green run 50650173709 - quality findings only
-
-verdict --> ledger : F6 persists - owner told to carry the fix
-verdict --> queue : terminal state written - integrator unblocked
-@enduml
-```
-
-Dispositions this review:
-
-| PR | Decision (terminal) | Gate |
-|---|---|---|
-| PR #24 | CHANGES REQUESTED — review 6431265244 | 1 Major (F7) must land before approval; 3 Minor may ride the same PR or the rework chain |
-| PRs #1, #2, #3, #10, #12, #13 | no terminal decision this turn — their base is iteration/E2, not the turn's base iteration/E3 | queue of the E2 re-review cycle; every one carries its review chain in the finding ledger and the Issue #15 rebase work order |
-
-The five E2 PRs are NOT abandoned: their defects live in the finding ledger (F1–F5 resolved in iteration 2; F6 re-recorded open this iteration) and the Change Request registry holds their rework orders (Issue #15 rebases all three; Issues #5, #6, #7, #8 name their verification criteria). Nothing in this turn weakens those chains; the re-review vehicles enter the S2 loop the turn their rebase lands on the E2 handoff.
-
-Open actions on the Implementation Model:
-
-| Finding | Owner | Where it must land |
-|---|---|---|
-| F7 | Implementer (PR #24 rework) | Program.cs — endpoint mapping moved to a ClockingModule extension; host file reduced to module call lines |
-| F8 | Implementer (PR #24 rework or the increment) | clocking-retry.js — response-class branch: 4xx terminal, network/5xx retried |
-| F9 | Implementer (PR #24 rework or the increment) | script-harness test area executing clocking-retry.js per the SAD test tree |
-| F6 | Implementer (PR #10 head, or supersede by PR #24) | DefaultMonth() defaulting Year and Month together, with its four regression tests |
-
-Milestone reading (for the review, not for this record to decide): the composition-root mechanism is real and reviewed; the iteration closes only when F7 lands and the E2 vehicle chain re-enters review — the gates the Change Request registry already orders.
+F1..F5 carry their iteration-2 resolutions in the ledger and were left untouched; the ledger tool is append-only on resolutions and only this lens's entries were read or closed. New finding #F10 is recorded open, owner: Implementer, riding the next Implementer turn.
 
 ## Disposition
 ### Reviewer lens
