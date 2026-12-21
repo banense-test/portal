@@ -3014,13 +3014,15 @@ Row-count basis: 200 employees (STK-004) × 2 clockings × ~250 working days ≈
 | Access path | Rows the plan touches | Expected plan | Requirement |
 |---|---|---|---|
 | Clocking press — `FindByIdempotencyKeyAsync` then `InsertAsync` | 1 | index probe on `ux_clocking_idempotency_key`, then one INSERT | NFR-001 clocking under 1 s — one probe and one insert in the store |
-| `TodayStatusAsync` — `FindEffectiveAsync` per kind | ≤ 2 | unique index probe on `ux_clocking_root` | NFR-001 page load under 3 s |
-| `CurrentMonthHistoryAsync` | ~40 rows | Index Scan on `ix_clocking_employee_date`, no heap fetch — the INCLUDE columns cover the projection | NFR-001 |
+| `TodayStatusAsync` — `FindEffectiveAsync` per kind | ≤ 2 | two probes on `ix_clocking_employee_date` for the account + date prefix, each with a `NOT EXISTS` anti-join served by `ux_clocking_supersedes`; covering, so no heap fetch | NFR-001 page load under 3 s |
+| `CurrentMonthHistoryAsync` | ~40 rows | Index Scan on `ix_clocking_employee_date` over the account, `calendar_date` range, no heap fetch — the INCLUDE columns cover the projection | NFR-001 |
 | `MonthOverviewAsync` / `FindByMadridMonthAsync` | ~8,800 rows a month (200 × 22 × 2) | Index Scan on `ix_clocking_calendar_date` over the month's `calendar_date` range | UC-010, UC-009 |
 | `ListPublishedAsync()` | tens of rows | Index Scan on `ix_news_item_published`, already in output order — no sort node | NFR-001 |
 | `ListPublishedAsync(category)` | tens of rows | Index Scan on `ix_news_item_published_category` | UC-002 filter |
 | `FindFeaturedAsync()` | 0..1 | unique index probe on `ux_news_item_featured` | CON-003 |
 | `ICategoryRepository.ReadAsync` | ≤ 200 | index scan on `worker_category_link_pk` with `= ANY($1)` | NFR-001, AC-003 |
+
+The integrity backstops fire on write, not on read: `ux_clocking_root` (CON-001) and `ux_clocking_supersedes` (SS-12) are probed by the INSERT itself, and a violation is translated to the domain answer the caller sees. No read path depends on either as its driving index.
 
 No partitioning, no non-default table space and no storage-parameter tuning is designed: at ~100,000 rows a year the largest family stays one table well inside one index level, and CON-002 forbids the DELETE that partitioning would be sized for. Default `fillfactor` and default autovacuum stand.
 
