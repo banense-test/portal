@@ -117,3 +117,88 @@ Sections map to tasks, not to screens or to the software's internal parts. Each 
 | install, configure or operate the portal | Operations Guide |
 | get a quick answer to a common question | FAQ and Support |
 
+## Getting Started
+### Before you start
+
+| You need | Why | Source |
+|---|---|---|
+| A corporate workstation on the internal network | the portal is reachable only from the corporate network (NFR-007) | your office |
+| Current Chrome or Edge | the supported browsers (NFR-006) | your workstation |
+| Your Active Directory username and password | sign-in is single sign-on against the corporate directory; the portal has no separate password (NFR-004) | your corporate account |
+| The portal's address | published by Infrastructure on the internal network | ask Infrastructure |
+| No training | the clocking card shows one button that matches your status (AC-004) | — |
+
+### Sign in for the first time
+
+```plantuml
+@startuml
+title Your first sign-in, and the two things that can go wrong
+
+start
+:Open current Chrome or Edge on a corporate workstation
+(an internal-network machine — NFR-006, NFR-007);
+
+:Go to the portal address published by Infrastructure;
+note right
+  Infrastructure publishes this address on the internal network.
+  No project source fixes it — ask Infrastructure for it.
+end note
+
+:You are redirected to the corporate sign-in page (Keycloak, SS-01);
+
+:Enter your corporate Active Directory username and password;
+note right
+  The portal keeps no separate password of its own.
+  It never sees or stores your AD password.
+end note
+
+if (Did the sign-in succeed?) then (yes)
+  :You land on the clocking card — the portal's first screen;
+  :The sidebar shows your entries:
+  Home · Clock In/Out · News · Directory
+  plus, for the HR Administrator only:
+  Worker categories · Publish news · Clocking report;
+else (no)
+  :You stay on the sign-in page — check your AD password
+  or contact Infrastructure;
+  stop
+endif
+
+:Choose a task from the sidebar, or press the one
+Clock In / Clock Out button on the clocking card;
+stop
+@enduml
+```
+
+The clocking card is the first screen after sign-in. What it shows, and why, is one thing: the single button that matches your status today. If today's clocking is already complete, the card shows the completed day and no button.
+
+### The screens in this edition
+
+| Screen | Who sees it | What you do there | Documented in |
+|---|---|---|---|
+| Clocking card (Home) | Employee, HR Administrator | press the one clocking button; read your current month | Clock in and clock out |
+| Directory | Employee, HR Administrator | search colleagues, filter by worker category | Search the employee directory |
+| Clocking report | HR Administrator | see the month, export the CSV | Export the monthly clocking CSV |
+| Session ended | anyone whose sign-in expired | sign in again | Session ended — below |
+| No connection | anyone when the network or a backing service fails | try again | No connection — below |
+
+### Your sidebar
+
+The sidebar carries your entries. The HR Administrator entries appear below a role separator, and only for the HR AD group — if you do not see them, your account is not in the HR AD group.
+
+| Sidebar entry | Opens | Visible to |
+|---|---|---|
+| Home | the clocking card | everyone |
+| Clock In/Out | the clocking card | everyone |
+| News | the news list — not in this build | everyone |
+| Directory | the directory search | everyone |
+| Worker categories | the directory with the category control — not in this build | HR Administrator |
+| Publish news | the news form — not in this build | HR Administrator |
+| Clocking report | the month's clockings and "Export CSV" | HR Administrator |
+
+### Two things that can interrupt you
+
+**Session ended.** Your sign-in expires after a period of inactivity. When it does, the page says so and offers "Sign in again". Nothing you had typed is submitted, and nothing is recorded. Sign in again and repeat the action. If you had just pressed the clocking button, read the notice on the clocking card: it tells you whether the press was recorded.
+
+**No connection.** The portal needs the network — the directory and the news pages show a no-connection message and hold nothing on your machine; use "Try again" when the network is back. The one exception is the clocking button: a press made while the network is down is kept in your browser and retried for up to 5 minutes. That is documented in Clock in and clock out.
+
