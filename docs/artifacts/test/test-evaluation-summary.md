@@ -299,99 +299,88 @@ Components as the Software Architecture Document declares them, COMP-001..COMP-0
 | Hosting boundary | COMP-012 Portal Host and Publication Boundary | PortalEndpoint — the HTTPS endpoint bound to the internal network only | Inspection of the record for the bound endpoint (NFR-007), corroborated by human measurement (R010) |
 
 ## Test Summary
-**The Test Case artifact owns every per-case verdict; this section states the surface and the ref it was read at, and restates no verdict.** At the Construction C-1 test execution, read at CI run 50816295162 on `iteration/C1` at e546217c: 25 Pass, no Fail, 19 Partial, 23 Blocked, 3 Not run, and 24 designed and not executed — TC-071..TC-093 for the use cases Construction C-2 and C-3 build, TC-094 for the human round. The verdict, the assertion that decides it and the change request behind every Partial and Blocked case stand in the Test Case artifact's **Test Execution Findings — Construction iteration 1** and **Verdicts**.
+**The Test Case artifact owns every per-case verdict; this section states the surface and the refs read live, and restates no count and no verdict.** The Test Case artifact's **Test Scope** carries the verdicts of record and the execution that produced them; its **Test Execution Findings — Construction iteration 1** carries each case's verdict, its deciding assertion and the change request behind every Partial and Blocked case. Construction iteration 2 added the news-family and gap-converted cases TC-095..TC-103 to the catalog; their verdicts are that artifact's record.
 
 Observation read live at this iteration (2026-12-21), not carried from an earlier turn:
 
 | Signal | Observation | What it says about quality |
 |---|---|---|
-| Declared build `.github/workflows/ci.yml` — build of record | declared by the Integrator from run 50516901981 at 0c1a5bab on `main`, success | The build of record predates the iteration; the criterion turns on the run the head now carries |
-| Head of `main`, read live | run 50782130326 at 9dd742cb, success, completed 2026-12-21 10:40:25Z | The head is green and carries the E-4 composition. It does not carry the C-1 increment: `ClockingModule.cs` on `main` translates only `ClockingRuleViolationException`, `ClockingPressHandler.cs` carries no claim-absent translation, and `tests/scripts/clocking-retry.harness.mjs` carries six scenarios |
-| `iteration/C1`, read live | run 50816295162 at e546217c, success, completed 2026-12-21 13:58:13Z | The ref the C-1 verdicts were read at is green; the two live reads of the run agree |
-| SCM issue tracker, all states | 28 issues — 25 open, 3 closed; listed in Defects and Incidents | The ledger carries two new change requests raised by this execution (Issues #40, #41) and two CRs closed since the Elaboration read (#26, #27) |
-| Test Case artifact | 94 designed cases TC-001..TC-094; the C-1 execution recorded; the regression set re-read at this ref with no case that had passed having regressed | The cases exist for the three use cases and the mechanism set; the artifact owns each verdict |
+| Declared build `.github/workflows/ci.yml` — build of record | declared by the Integrator from run 50516901981 at 0c1a5bab on `main`, success | The build of record predates the iteration; the criteria turn on the run the head now carries |
+| Head of `main` — build state | cited from the Risk List's R011 row, the observation's owner — not restated here | The head does not carry the C-1 increment; no criterion that names the head is closed |
+| `iteration/C1`, read live | run 50843845889 at 766a61b2, success, completed 2026-12-21 16:17:32Z | The iteration ref the C-1 verdicts were read at is green at a later head than the run first read; nothing regressed on that movement |
+| `iteration/C2`, read live | no CI run on this branch — the branch carries no commit | The C-2 increment is on no ref: no news component, no news page, no news test suite, no audit writer (Issue #45) |
+| SCM issue tracker, all states | 32 issues — 28 open, 4 closed; listed in Defects and Incidents | The ledger carries two change requests raised at this iteration (Issues #44, #45) and Issue #34 closed since the prior read on its verification row |
+| Test Case artifact | exists: the news-family and gap-converted cases registered; the verdicts of record are the artifact's own | The artifact owns each verdict; this summary cites it |
 
-**The criterion this iteration is judged on — EC-65.** Executed results **on the head of `main`** for the AC-005 retry and duplicate-rejection path, the empty AD attribute over the wire and the CSV export contract — each a Pass or a Fail, never a Blocked verdict standing in for execution. The head read live this turn does not carry the increment, so no verdict of this execution was read there.
+**The criteria this iteration is judged on — EC-65 and EC-76.** Executed results **on the head of `main`** for the AC-005 retry and duplicate-rejection path, the empty AD attribute over the wire and the CSV export contract — each a Pass or a Fail, never a Blocked verdict standing in for execution; and the assertions Issues #17, #19, #28, #35, #40 and #41 name executed on a live PostgreSQL 18 and against the stand-ins, with Issue #18's silent return replaced by an explicit failure. The head read live this turn does not carry the C-1 increment, and the C-2 increment is on no ref at all, so neither criterion closes.
 
-**What the execution read at `iteration/C1`.** A green run at the iteration ref — the four modules over one composition root, the clocking POST, the directory page, the HR monthly export and its month guard, and the Node 22 script harness. The execution's per-case verdicts are the Test Case artifact's record; what follows is the evidence state of the mechanisms this mission is accountable for.
+**What the execution surface reads at this iteration.** The Test Case artifact's record is the authority; the evidence state of the mechanisms this mission is accountable for is:
 
 ```plantuml
 @startuml
-title Portal — Construction C-1 evidence state: the increment, the ref its verdicts were read at, and the head of main
+title Portal — Construction C-2 evidence state: the three refs, what each carries, and where the verdicts were read
 
 skinparam classAttributeIconSize 0
 
-class "Test Case artifact — TC-001..TC-094" as TC {
-  owner : Test Designer
-  construction C-1 execution : read at CI run 50816295162 on iteration/C1 at e546217c
-  verdict per case : recorded in Test Execution Findings — Construction iteration 1,
-  not restated here
-  regression : the prior Pass set re-read at this ref — no case regressed
+package "iteration/C1 — the C-1 increment, the ref of record" as BR {
+  class "CI run 50843845889 · 766a61b2 · success" as RUN {
+    carries : the four modules over one composition root;
+    the clocking POST answering 401 for a claim-absent session;
+    the directory page; the HR monthly export and its month guard;
+    the six-scenario Node 22 script harness
+    verified this iteration : the 401 translation on the integration line
+    is in the file state (Implementation Model F10)
+    verdicts of record : the Test Case artifact —
+    Test Execution Findings, Construction iteration 1
+  }
 }
 
-class "R001 — the empty AD attribute" as R1 {
-  state : the LDAP read over the wire, the empty-attribute entry — Pass at the iteration ref
-  remainder : TC-013, TC-019, TC-051 Partial — Issue 28
+package "iteration/C2 — the C-2 iteration branch" as C2 {
+  class "No branch, no CI run" as NONE {
+    state : scm_get_build_status returns no run for iteration/C2
+    reads this turn : no News area in src/Portal.Api, no news page,
+    no news test suite, no audit writer (Issue #45)
+    therefore : the news family's cases are Blocked on absence of the
+    component, not on an unasserted boundary
+  }
 }
 
-class "R006 — the clocking script in Razor Pages" as R6 {
-  state : the mandatory AC-005 path Pass at the iteration ref — the held press,
-  the 5-minute window, the client timestamp, the idempotency key
-  remainder : TC-047, TC-067, TC-068 — Issue 35; TC-069 — Issue 41;
-  TC-070 — Issue 40; TC-043, TC-044 Not run — human measurement, R010
+package "main — the head of main" as MAIN {
+  class "CI run 50782130326 · 9dd742cb · success" as HEAD {
+    carries : the E-4 composition — four modules over one composition root
+    read live this turn : the C-1 increment is not merged to this ref
+  }
 }
 
-class "R008 — the duplicate clocking POST" as R8 {
-  state : ux_clocking_root and ux_clocking_idempotency_key fired on PostgreSQL 18
-  remainder : trg_clocking_record_guard never fired — Issue 19;
-  TC-002 Partial — the concurrent race against an in-process stand-in, Issue 15
+class "EC-65 — executed results on the head" as EC65 {
+  condition : a verdict read at a ref that is not the then-head of main
+  does not close the criterion
 }
 
-class "UC-009 — the CSV export contract" as R9 {
-  state : the eight-column contract, Madrid HH:mm, empty-never-zero, Corrected Y/N — Pass
-  remainder : the store-side month read unasserted — Issue 6; TC-053 Blocked, Issue 28
-}
+RUN --> EC65 : verdicts read here
+HEAD --> EC65 : no verdict read here
+C2 --> EC65 : the C-2 increment is on no ref
 
-class "R013 — the audit row names its subject" as R13 {
-  state : Blocked — no audit writer on the ref — Issue 15;
-  ck_audit_subject never fired — Issue 17
-}
-
-class "Head of main — CI run 50782130326 at 9dd742cb, success" as HEAD {
-  read live this turn : the E-4 composition; ClockingModule.cs on main carries the 409 catch
-  only and no 401 translation; the script harness carries six scenarios
-  therefore : the C-1 increment is not on this ref
-}
-
-R1 --> TC
-R6 --> TC
-R8 --> TC
-R9 --> TC
-R13 --> TC
-HEAD ..> TC : EC-65 reads the head of main
-
-note bottom of TC
-  No result is recorded against a build that does not describe the ref its assertion was read at.
-  The head-of-main observation is the Risk List R011 row's; it is read live this turn at 9dd742cb.
+note bottom of EC65
+  The head-of-main build observation is the Risk List's R011 row,
+  read live this turn at 9dd742cb.
 end note
 @enduml
 ```
 
-| Mechanism | Test Cases designed for it | Evidence state at `iteration/C1` |
+| Mechanism | Test Cases the catalog registers for it | Evidence state this iteration |
 |---|---|---|
-| R001 — the empty AD attribute | TC-012..TC-019, TC-051 | Executed over the wire at the iteration ref: the populated entry and the entry whose job title and extension are absent both read correctly; no default invented. TC-013, TC-019, TC-051 Partial — Issue #28 |
-| R006 — the clocking script inside Razor Pages | TC-001, TC-003, TC-047, TC-048, TC-050, TC-067..TC-070; TC-043, TC-044 | The AC-005 path is executed at the iteration ref — the held press, the 5-minute window to the report-to-HR notice, the client timestamp, the idempotency key, the reload inside the hold and the terminal 4xx class. TC-069, TC-070 Partial (Issues #41, #40); TC-047, TC-067, TC-068 Partial/Blocked (Issue #35); TC-043, TC-044 Not run — human measurement (R010) |
-| R008 — the duplicate clocking POST | TC-002, TC-005, TC-033, TC-006..TC-010 | `ux_clocking_idempotency_key` and `ux_clocking_root` fired on the ephemeral PostgreSQL 18 — TC-002 Partial, the concurrent race against an in-process stand-in (Issue #15); TC-033 Pass. `trg_clocking_record_guard` has never fired — TC-006, TC-007, TC-008 Partial (Issue #19) |
-| UC-009 — the CSV export contract | TC-020..TC-032, TC-052, TC-053, TC-056, TC-057, TC-064, TC-066 | The eight-column contract, Madrid `HH:mm`, two-decimal hours from the recorded times, empty-never-zero, `Corrected` Y/N and the report page's refusal of a malformed month execute at the iteration ref. TC-026, TC-028 Partial (Issues #15, #6); TC-053, TC-064 Blocked |
-| R013 — the audit row names its subject | TC-040 | Blocked — no audit writer (INT-008) on the ref and `ck_audit_subject` never fired (Issues #15, #17) |
+| R001 — the empty AD attribute | TC-012..TC-019, TC-051 | Read live at `iteration/C1`: the gateway binds to the stand-in directory over TCP and the entry whose job title and extension are absent returns both empty, no default invented. Designed boundaries remain unasserted — Issue #28 |
+| R006 — the clocking script inside Razor Pages | TC-001, TC-003, TC-047, TC-048, TC-050, TC-067..TC-070; TC-043, TC-044 | The mandatory AC-005 path executes in the six-scenario Node 22 harness at `iteration/C1`. The client boundaries Issue #35 names, the 401 scenario Issue #41 names and the Madrid month-boundary assertion Issue #40 names are not driven; TC-043 and TC-044 remain human-measured (R010) |
+| R008 — the duplicate clocking POST | TC-002, TC-005, TC-033, TC-006..TC-010 | `ux_clocking_idempotency_key` and `ux_clocking_root` fire on the ephemeral PostgreSQL 18. `trg_clocking_record_guard` has never fired — Issue #19; the concurrent race against an in-process stand-in stands — Issue #15 |
+| UC-009 — the CSV export contract | TC-020..TC-032, TC-052, TC-053, TC-056, TC-057, TC-064, TC-066 | The eight-column contract, Madrid `HH:mm`, two-decimal hours from the recorded times, empty-never-zero, `Corrected` Y/N and the month refusal execute at `iteration/C1`. The store-side month read is unasserted against PostgreSQL 18 — Issue #6; the DST transition day is unasserted — Issue #28 |
+| R013 — the audit row names its subject | TC-040, TC-095, TC-096, TC-101, TC-103 | Blocked — no audit writer (INT-008) on the ref (Issue #15) and `ck_audit_subject` never fired (Issue #17) |
+| The news family — UC-002..UC-006 | TC-071..TC-073, TC-077..TC-079, TC-082..TC-089, TC-095..TC-103; TC-035, TC-040, TC-058, TC-072 | Blocked — the component, the pages and the suites are on no ref (Issue #45); the featured-at-most-one invariant at the store (`trg_news_item_featured_clear`, `ux_news_item_featured`) is behind Issues #17 and #45 |
 | Authorisation, UI baseline, store constraints | TC-037..TC-042, TC-045, TC-046, TC-055, TC-058..TC-065 | Partial or Blocked — the mechanism exists and no assertion fires it (Issues #15, #17, #19, #28) |
 
-**The three named paths, as the mission reads them.** The AC-005 retry and duplicate-rejection path carries executed verdicts at the iteration ref, with three client boundaries the harness still does not drive (Issue #35), the 401 scenario missing (Issue #41) and the Madrid month boundary undriven (Issue #40). The empty AD attribute carries an executed verdict over the wire at the iteration ref, with three designed boundaries unasserted (Issue #28). The CSV export contract carries executed verdicts, with the store-side month read unasserted against PostgreSQL 18 (Issue #6) and the DST transition day without an assertion (Issue #28) — the last an assertion the store guard's own trigger has not fired behind (Issue #19).
+**What the mission does not claim.** That the increment is on the head of `main`; that the news family exists on any ref; that any acceptance criterion is verified; that a Partial is a Pass; or that a Blocked verdict is an executed result. A Pass read at an iteration branch is a result at that branch, not at the head EC-65 names.
 
-**What the mission does not claim.** That the increment is on the head of `main`; that any acceptance criterion is verified; that a Partial is a Pass; or that an executed result read at `iteration/C1` closes EC-65, which names the head. The regression set was re-read at this ref and no case that had passed regressed — a green result, and still a result at an iteration branch.
-
-**The mission verdict.** **MISSION NOT YET MET for Construction iteration 1.** The evidence that closes it is named in Conclusions.
-
+**The mission verdict.** **MISSION NOT MET for Construction iteration 2.** The evidence that closes it is named in Conclusions.
 ## Defects and Incidents
 **The SCM issue tracker is the defect ledger of this effort, and it was read live at this iteration (2026-12-21): 28 issues returned — 25 open and 3 closed.** What the repository tracks, as the tracker records it:
 
