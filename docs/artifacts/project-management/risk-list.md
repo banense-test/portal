@@ -202,6 +202,55 @@ note bottom of R13
 end note
 @enduml
 ```
+
+### How each risk in this register is answered
+
+```plantuml
+@startuml
+title Portal — how each risk in this register is answered
+
+start
+
+:Risk identified — declared input or team-identified;
+
+if (does its mechanism need a development organization —
+staffing, skills, morale, friction between people?) then (yes)
+  :RETIRE as not applicable — record the reason;
+else (no — every mechanism has an actor in this project)
+  :score probability 1..5 and impact 1..5 on the IARI baseline's scale;
+  :magnitude = the band of the product — never chosen;
+
+  if (strategy is avoid?) then (yes)
+    :name the stage whose work removes the cause —
+    its phase, its role and what it produces there;
+  elseif (strategy is transfer?) then (yes)
+    :name who bears the risk instead;
+  else (accept)
+    :state the mitigation action and the contingency plan;
+    if (magnitude is High or Significant?) then (yes)
+      :the stakeholder's grant, cited verbatim;
+      if (the recorded risk acceptance policy covers its class?) then (yes)
+        :the pre-grant is the granting answer — cite the class;
+      else (no)
+        :ask the stakeholder in the round the risk is raised;
+        :stays OPEN until answered — never self-granted;
+      endif
+    else (no — Moderate, Minor, Low)
+      :acceptance is the Project Manager's;
+    endif
+  endif
+endif
+
+:numbered in the declared series — R001, R002 declared
+and R003 onwards in the order raised;
+
+:model_add_trace DependsOn — RNNN to each element
+its mechanism threatens;
+
+stop
+@enduml
+```
+
 ## Risk Register
 | ID | Risk | P | I | Exposure | Magnitude | Strategy | Traces To |
 |---|---|---|---|---|---|---|---|
