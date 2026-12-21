@@ -442,11 +442,51 @@ Iteration acceptance: the disposition is NOT ACCEPTED while the merge chain stan
 4. The Test Manager refreshes the TES tracker lead (TES#F10 occurrence 2).
 5. The C-1 execution re-reads at the head of `main` and EC-65 closes there.
 
-After steps 1–2 the phase needs one test-execution re-read, and after 3–4 the five findings close. The milestone is then put to the stakeholder at Gate C by the Management Reviewer — asked once, after this lens's verdict is superseded by the corrections.
+After steps 1–2 the phase needs one test-execution re-read on the merged head. The milestone is then put to the stakeholder at Gate C by the Management Reviewer — asked once, after this lens's verdict is superseded by the corrections.
 
-SCM evidence (read live this milestone): CI on `main` — success, run 50782130326 at 9dd742cb (E-4 composition, not the C-1 increment); `iteration/C1` — success, run 50816295162 at e546217c (the C-1 increment, the C-1 execution ref). Open PRs: 7 of 13 (the 6 stale Elaboration vehicles + #39). Open defect CRs: 13 (1 blocker, 10 major, 2 minor), each with an executor. The declared pipeline (`ci.yml`) carries the Green build for both refs.
+SCM evidence (read live this milestone): CI on `main` — success, run 50782130326 at 9dd742cb (E-4 composition, not the C-1 increment); `iteration/C1` — success, run 50816295162 at e546217c (the C-1 increment, the C-1 execution ref). Open PRs: 7 of 13 (the 6 stale Elaboration vehicles + #39). Open defect CRs: 13 (1 blocker, 10 major, 2 minor), each with an executor. The declared pipeline (`.github/workflows/ci.yml`) carries the builds on both refs.
 
 Findings open at this disposition, by owner: Implementation Model#F1, #F2 — Implementer and Integrator; UCM#F7 — System Analyst; DM#F7 — Designer; SAD#F7 — Software Architect; TC#F3 — the two stewards of UCM#F7/DM#F7; TES#F10 — Test Manager. None gates the merge; all are the convergence chain above.
+
+```plantuml
+@startgantt
+title Reviewer disposition at the Construction iteration 1 milestone (IOC) - Reviewer lens, 2026-12-21
+
+printscale weekly
+
+[Reviewer lens S_RECONCILE: seven prior findings disposed] lasts 2 days
+[S2: twelve artifacts inspected at the milestone checklists, four Major findings recorded] lasts 3 days
+[S3: source conformance sample on iteration/C1] lasts 2 days
+[S4: disposition NOT ACCEPTED, objectives partially met] lasts 2 days
+@endgantt
+```
+
+```plantuml
+@startmindmap
+title Reviewer lens - Construction iteration 1 disposition: what holds the verdict
+
+* NOT ACCEPTED
+** objectives partially met
+*** O1 blocker not removed
+**** PR 39 open with changes requested
+**** the duplicate workflow file stands
+*** O2 and O3 behind the merge
+*** O5 trace clean not met
+**** five suspect edges at four artifacts
+*** O6 partly open
+**** TES#F10 occurrence 2
+** what passes
+*** the C-1 slice code conforms on S3 sampling
+*** twelve artifacts carry this lens inspection
+*** the register re-read honest on R015 and R016
+** the convergence chain
+*** the Implementer deletes the duplicate workflow and closes the stale vehicles
+*** the Architect re-verdicts PR 39 and the Integrator merges and tags
+*** the System Analyst, the Designer, the Architect register the five suspect ends
+*** the Test Manager refreshes the TES tracker lead
+*** the execution re-read at the head of main closes EC-65
+@endmindmap
+```
 
 ### Business Reviewer lens
 <!-- review: Elaboration I4 -->
