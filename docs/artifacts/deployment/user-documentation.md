@@ -1033,7 +1033,7 @@ stop
 
 **"I unpublished a news item and now cannot find it."** It is hidden from employees, not deleted (CON-004). It stays in the HR news list. There is no archive screen and no way to restore it to employees from the portal: an unpublished item is not republished by an edit.
 
-**"Can I delete a news item permanently?"** No. Deletion would destroy the audit trail; unpublishing hides the record and keeps it (CON-004). The application role holds no DELETE privilege on the news table.
+**"Can I delete a news item permanently?"** No. Unpublishing hides it and the record stays; deletion would destroy the audit trail (CON-004). The application role holds no DELETE privilege on the news table.
 
 **"Can we add a fifth news category?"** No. The four are fixed — General, HR, IT, Events — and no screen creates or renames one (CON-021). A fifth value needs a change request.
 
@@ -1041,13 +1041,15 @@ stop
 
 **"I see an unpublished item in the HR news list. Do employees see it?"** No. An unpublished item appears on no employee-facing screen and in no archive (CON-004).
 
-**"Where do the audit records live?"** In the database, in `TBL-004 audit_record`. There is no audit screen in the portal and none is built (NFR-003). Publishing, editing and unpublishing a news item each write one row carrying the actor, the timestamp and the news item as its subject.
+**"Where is the audit view?"** There is none, and none is built. The audit records are read directly from the database by whoever needs them for compliance (NFR-003) — from the `audit_record` table. Publishing, editing and unpublishing a news item each write one row there, carrying the actor, the timestamp and the news item as its subject.
 
 **"A colleague's extension is a dash."** Active Directory holds no extension for that colleague. The portal shows an em dash and invents nothing. Change the value in Active Directory (CON-006); the portal is read-only.
 
 **"I want to correct a colleague's job title in the portal."** You cannot. The six directory fields come from Active Directory and are read-only in the portal. Change them in Active Directory and the portal shows the new value the next time you search.
 
 **"I filtered by worker category and a colleague disappeared."** A colleague with no category is not returned when a category filter is applied. Clear the filter to see them. The four categories are fixed — Full-time, Part-time, Contractor, Intern (CON-005).
+
+**"Can a worker category be added or renamed?"** No. The four categories are fixed and there is no administration screen (CON-005). A fifth value would need a change request.
 
 **"The CSV has an empty ClockOut cell."** No clock-out was recorded for that employee that day. The row is exported on purpose so the incident stays visible; `HoursWorked` is empty too. A zero would assert the employee worked no hours. HR resolves it.
 
