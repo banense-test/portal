@@ -12,8 +12,8 @@ skinparam packageStyle rectangle
 
 actor "Employee\nSTK-004" as EMP
 actor "HR Administrator\nHR AD group — NFR-005" as HR
-actor "Keycloak\nOIDC identity provider\ninternal to the network — CON-014" as KC
-actor "Active Directory\nLDAP directory and AD groups — CON-006" as AD
+actor "Keycloak\nOIDC identity provider\nissues the session claim — CON-014" as KC
+actor "Active Directory\nLDAP read of the six fields — CON-006" as AD
 
 HR --|> EMP
 
@@ -72,6 +72,9 @@ note bottom of KC
   NFR-004: every use case authenticates through Keycloak — a
   cross-cutting mechanism (SS-01), not a use case. Drawn once
   to keep the boundary readable.
+  NFR-005: the AD group claim carried by this session is the
+  only source of the HR/employee level — the portal performs
+  no LDAP group-membership read (SS-02).
 end note
 note bottom of UC006
   Medium volatility: the at-most-one-featured invariant (CON-003)
