@@ -215,7 +215,6 @@ The sidebar carries your entries. The HR Administrator entries appear below a ro
 **No connection.** The portal needs the network — the directory and the news pages show a no-connection message and hold nothing on your machine; use "Try again" when the network is back. The one exception is the clocking button: a press made while the network is down is kept in your browser and retried for up to 5 minutes. That is documented in Clock in and clock out.
 
 ## User Guide
-
 Every task below is a task an actor performs, not a screen the software has. Each opens with the flow, then the points a diagram cannot carry.
 
 **One thing to know before any task.** The portal is reachable only from the corporate network (NFR-007). It keeps nothing on your computer while you work: what you see is read from the portal each time you open it. The single exception is the clocking button, described under Clock in and clock out.
@@ -470,6 +469,160 @@ stop
 **The export reads; it changes nothing.** Exporting the month writes nothing to the portal. You can export the same month again at any time.
 
 **If the directory cannot be reached,** the page shows a no-connection message and produces no file at all — never a partial file with missing names. Try again when the network is back.
+
+### Read the internal news
+
+**Who:** Employee, HR Administrator. **Use case:** UC-002 (FR-002).
+
+```plantuml
+@startuml
+title UC-002 — Read the internal news: the featured banner, the category filter and the failure paths
+
+start
+:Sign in with your corporate account\n(SS-01 — you are returned to the portal automatically);
+:Open News from the sidebar, or from the main page;
+
+if (Was the portal reached?) then (no — network down)
+  :The page shows a no-connection message —
+  nothing is kept on your machine;
+  stop
+else (yes)
+endif
+
+:The list shows published items only —\nan unpublished item never appears (CON-004);
+
+if (Is an item featured?) then (yes)
+  :The featured item appears as a banner at the top;
+else (no)
+  :No banner appears — HR may leave none featured;
+endif
+
+:The list runs newest first; each item shows title,\nbody, date and category;
+
+if (Do you want one category only?) then (yes)
+  :Choose General, HR, IT or Events (CON-021);
+  if (Does any published item carry that category?) then (yes)
+    :The matching items are listed;
+  else (no)
+    :The list is empty — clear the filter to see all;
+  endif
+else (no)
+endif
+
+:Read the item — reading is one-way:\nno comment and no reaction (FR-002);
+stop
+@enduml
+```
+
+**Newest first.** The list is sorted by date, most recent first. Each item shows its title, its body, its date and its category.
+
+**The banner.** When HR has flagged one item as featured, it appears as a banner at the top of the news list. When nothing is featured, no banner appears — a list with no banner is a normal state, not an error. At most one item is featured at any moment, and nothing promotes an item by itself (CON-003).
+
+**The category filter.** Choose one of the four news categories — General, HR, IT, Events. The four are fixed: no fifth value exists and no screen creates or renames one (CON-021). Clear the filter to see the whole list again.
+
+**Reading is one-way.** There is no comment and no reaction on a news item — not for employees and not for HR (FR-002). You cannot edit a news item unless your account is in the HR AD group.
+
+**An unpublished item is gone from every screen.** When HR unpublishes an item it disappears from the list, and there is no archive screen and no other place to find it (CON-004). The record is kept in the portal — it is hidden, never deleted — but nothing in the portal shows it to an employee.
+
+**No connection.** The news needs the corporate network. If the network is down the page shows a no-connection message and keeps nothing on your machine: use "Try again" when the network is back.
+
+### News items as HR Administrator
+
+**Who:** HR Administrator only. **Use cases:** UC-003 (FR-003), UC-004 (FR-004), UC-005 (FR-005), UC-006 (FR-006).
+
+```plantuml
+@startuml
+title UC-003 / UC-004 / UC-005 — HR publishes, edits and unpublishes a news item
+
+|HR Administrator|
+start
+:Sign in and open Publish news in the sidebar\n(HR AD group — NFR-005);
+
+if (Is your account in the HR AD group?) then (no)
+  :The entry is not shown to you,\nand the call is refused on the server;
+  stop
+else (yes)
+endif
+
+:Enter the title, the body and the date;
+:Pick the category from the four declared values —
+General, HR, IT, Events (CON-021);
+:Optionally set the featured flag on the same form (UC-006);
+
+if (Are the required fields present and the category\none of the four?) then (no)
+  :The form stays open with the refusal —
+  nothing is stored and nothing is audited;
+  stop
+else (yes)
+endif
+
+:Save the item — it is published and an audit record is\nwritten: who, when, and the news item it concerns;
+
+if (Is the item being edited later? — UC-004) then (yes)
+  :Open the published item and change its title, body,\ndate, category or featured flag;
+  :Save — the same item keeps its identity, no new publication;
+  :A second audit record is written: who, when, the item;
+else (no)
+endif
+
+if (Is the item being unpublished? — UC-005) then (yes)
+  :Choose Unpublish — the item is hidden from employees\nand never deleted (CON-004);
+  :If it was the featured one it is un-featured and\nno other item is promoted (CON-003);
+  :A third audit record is written: who, when, the item;
+else (no)
+endif
+
+|Employee|
+:Sees the published item newest first on the news list;\na published item that was edited shows the corrected text —\nan unpublished item appears nowhere;
+stop
+@enduml
+```
+
+**Publish a news item.** Open "Publish news". Enter the title, the body and the date, pick the category from the four declared values, and optionally set the featured flag on the same form. Press Publish. All four fields are required; a missing field or a category outside the four is refused and nothing is stored (CON-021, AC-002).
+
+**Edit a published item.** Open the item from the HR news list and change its title, body, date, category or featured flag, then save. The item keeps its identity — no new publication is created — so a typo never forces a republish (FR-004).
+
+**Unpublish an item.** Choose Unpublish on a published item. It is hidden from employees and its record is kept: the portal has no delete and no archive screen (CON-004). Unpublishing an item that is already unpublished changes nothing and writes no second audit record.
+
+**Feature an item.** Set the featured flag when publishing or when editing; clear it to remove the banner. Featuring one item un-features the item featured now, in the same action, so at most one is ever featured (CON-003). You may clear the flag and leave none — the banner simply does not appear. Nothing promotes an item by itself: no most-recent, no most-read, no expiry.
+
+**Every one of these actions is audited.** Publishing, editing and unpublishing each write an audit record carrying who did it, when, and the news item it concerns. You do not see that record: there is no audit screen in the portal, and the audit is read from the database by whoever needs it for compliance (NFR-003). If the save fails, nothing is stored and no audit record is written — the change and its audit record succeed or fail together.
+
+#### The states a news item can be in
+
+The three things HR does to an item — edit it, feature it, unpublish it — move it between these states.
+
+```plantuml
+@startuml
+title The life of a news item — the states HR manages, and the audit row each change writes
+
+[*] --> Drafted : HR fills the publish form\n(title, body, date, category)
+Drafted --> Published : HR presses Publish\none audit row — NewsPublished
+Drafted --> [*] : form cancelled — nothing stored
+
+Published --> Published : HR edits it (UC-004)\none audit row — NewsEdited\nsame item, same identity
+Published --> Featured : HR sets the featured flag\non publish or on edit (UC-006)
+Featured --> Published : HR clears the flag, or another item is featured\nthe previous one is un-featured — at most one
+Published --> Unpublished : HR unpublishes it (UC-005)\none audit row — NewsUnpublished
+Featured --> Unpublished : HR unpublishes the featured item\nun-featured in the same action, nothing promoted
+Unpublished --> Unpublished : HR unpublishes it again —\nnothing changes, no second audit row
+
+note right of Featured
+  CON-003: at most one item is featured at any moment,
+  wherever the change comes from. Featuring is a manual
+  flag only — no criterion, date or rule promotes an item
+  by itself. HR may leave none featured and the banner
+  simply does not appear.
+end note
+note bottom of Unpublished
+  CON-004: the record is never deleted — deletion would
+  destroy the audit trail. There is no archive screen, so an
+  unpublished item appears on no employee-facing screen.
+end note
+@enduml
+```
+
+**What the HR news list shows.** Every item, published and unpublished. An unpublished item stays in this list, marked as hidden from employees; it appears on no employee-facing screen (CON-004).
 
 ## Operations Guide
 
