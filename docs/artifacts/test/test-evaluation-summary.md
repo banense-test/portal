@@ -270,124 +270,99 @@ The three High-volatility use cases fix the test types. Each type is a kind of e
 | Performance, availability and reachability | NFR-001's two thresholds as the employee experiences them; NFR-002's window; NFR-007's internal-only reachability | Human measurement on the corporate network (R010) — not closable on CI evidence |
 
 ## Test Summary
-**The Test Case artifact holds the verdicts; this section states the surface and does not restate a per-case verdict.** After the Elaboration iteration 3 Architecture Test Execution the catalog carries 65 designed cases, TC-001..TC-065 — 19 Pass, one Fail (TC-056, Issue #27), 18 Partial, 24 Blocked, three Not run. The Fail is the single failing case the execution raised; every Blocked and Partial case is named with its cause in Architecture Test Execution Findings, which owns each verdict and each sub-assertion. No merged ref carries the mechanisms this execution measured: the verdicts were read at the composed candidate ref `feature/E3-R014-composition-root` — CI run 50650173709 at e94517a2, green — and the store cases at the head of `main`, run 50634013952 at 4734ab45. The integration the milestone waits on is held by Issue #26 and Issue #15.
+**The Test Case artifact owns every per-case verdict; this section states the surface and the ref it was read at, and restates no verdict.** At the Construction C-1 test execution, read at CI run 50816295162 on `iteration/C1` at e546217c: 25 Pass, no Fail, 19 Partial, 23 Blocked, 3 Not run, and 24 designed and not executed — TC-071..TC-093 for the use cases Construction C-2 and C-3 build, TC-094 for the human round. The verdict, the assertion that decides it and the change request behind every Partial and Blocked case stand in the Test Case artifact's **Test Execution Findings — Construction iteration 1** and **Verdicts**.
 
-Observation read at this iteration (2026-12-21), not carried from an earlier iteration:
+Observation read live at this iteration (2026-12-21), not carried from an earlier turn:
 
 | Signal | Observation | What it says about quality |
 |---|---|---|
-| Build of the project `.github/workflows/ci.yml` — the declared build of record | run 50516901981, commit 0c1a5bab, branch `main`, success, as the Integrator declared it; the pipeline run read live this turn is run 50654403330 at commit 8118d0ca on `main`, success (completed 2026-12-20 17:07:43Z) | The build environment produces the project's executable build and its test job provisions a PostgreSQL 18 and the Node 22 runtime the script harness needs |
-| Head-of-`main` build state | Cited from the Risk List's R011 row, the observation's owner — not restated here | The R011 row carries the current observation and its avoid stage is the Integrator's Architecture Build; no result of this effort is recorded against a build until that stage establishes a successful run at the then-head of `main` |
-| SCM issue tracker, all states | 23 issues — 22 open, one closed: twelve open change requests, and ten self-audit process defects triaged as non-CRs | The defect ledger is not empty; its content is listed in Defects and Incidents below |
-| Test Case artifact | exists: 65 designed cases TC-001..TC-065, the Elaboration iteration 3 execution recorded — 19 Pass, one Fail (TC-056, Issue #27), 18 Partial, 24 Blocked, TC-043, TC-044 and TC-054 Not run | The test cases are designed and the three architecturally significant paths have executed; the verdict of each and the condition deciding it are owned by the Test Case artifact |
+| Declared build `.github/workflows/ci.yml` — build of record | declared by the Integrator from run 50516901981 at 0c1a5bab on `main`, success | The build of record predates the iteration; the criterion turns on the run the head now carries |
+| Head of `main`, read live | run 50782130326 at 9dd742cb, success, completed 2026-12-21 10:40:25Z | The head is green and carries the E-4 composition. It does not carry the C-1 increment: `ClockingModule.cs` on `main` translates only `ClockingRuleViolationException`, `ClockingPressHandler.cs` carries no claim-absent translation, and `tests/scripts/clocking-retry.harness.mjs` carries six scenarios |
+| `iteration/C1`, read live | run 50816295162 at e546217c, success, completed 2026-12-21 13:58:13Z | The ref the C-1 verdicts were read at is green; the two live reads of the run agree |
+| SCM issue tracker, all states | 28 issues — 25 open, 3 closed; listed in Defects and Incidents | The ledger carries two new change requests raised by this execution (Issues #40, #41) and two CRs closed since the Elaboration read (#26, #27) |
+| Test Case artifact | 94 designed cases TC-001..TC-094; the C-1 execution recorded; the regression set re-read at this ref with no case that had passed having regressed | The cases exist for the three use cases and the mechanism set; the artifact owns each verdict |
 
-**The one failing result.** TC-056 **Fail** — the HR report page defaults a malformed month reference (year 0, month 13, month 0, a yearless request) to the current Europe/Madrid month and proceeds: the export action returns a CSV named for a month nobody asked for, with no inline refusal on the page. Raised as Issue #27. The fail is against the declared refusal path of UC-009 A8, and Issue #27 is its rework order.
+**The criterion this iteration is judged on — EC-65.** Executed results **on the head of `main`** for the AC-005 retry and duplicate-rejection path, the empty AD attribute over the wire and the CSV export contract — each a Pass or a Fail, never a Blocked verdict standing in for execution. The head read live this turn does not carry the increment, so no verdict of this execution was read there.
 
-**What the E-3 execution executed.** The LDAP read over the wire against the TCP stand-in (`StandInLdapServer`) including the entry whose job title and extension are empty — TC-012 and TC-014..TC-018 Pass; the CSV export contract in its eight columns, Madrid `HH:mm`, hours from the recorded times, empty-never-zero and `Corrected` Y/N — TC-020..TC-025, TC-027, TC-029, TC-030 and TC-032 Pass; the clocking day's pair and its refusal of a second effective row — TC-004 and TC-005 Pass; the one-effective-row-per-day rule at the store — TC-033 Pass. The evidence run is 50650173709 at e94517a2, cited from the Test Case artifact.
-
-**The 24 Blocked and their four causes**, as the Test Case artifact names them, disjoint and summing to 24:
-
-| Cause | Cases | Change request it names |
-|---|---|---|
-| No harness executes `clocking-retry.js` — the script is on the ref and no step runs it | 4 — TC-003, TC-047, TC-048, TC-050 | Issue #5 |
-| The constraint exists in `0001_baseline.sql` and no insert fires it | 11 — TC-034, TC-035, TC-040, TC-058..TC-065 | Issues #17, #19 |
-| No correction service (INT-002), no audit writer (INT-008) and no category assignment path on the ref | 3 — TC-031, TC-036, TC-039 | Issue #15 |
-| A designed boundary with no assertion at the ref | 6 — TC-011, TC-041, TC-042, TC-045, TC-049, TC-053 | Issue #28 |
-
-TC-064 and TC-065 sit under the constraint cause and additionally need the correction service: the chain two deep and the blank-reason refusal are asserted at the store first.
-
-**The three Not run** — TC-043, TC-044, TC-054 — are the human-measured thresholds: their evidence source is human measurement on the corporate network (R010), and no deployed build exists.
-
-**What the trace graph shows at this iteration.** Every `TC-NNN` carries `Tests` edges to the use case and the declared requirement, constraint or risk it verifies — TC-001 to UC-001, FR-001, AC-005, CON-001, NFR-001 and R008; TC-014 to UC-007, CON-006, CON-017 and R001; the UC-009 cases TC-020..TC-032 and TC-056, TC-057, TC-064 to UC-009. The Implementer's unit-test source files also carry `Tests` edges. Those are unit tests, not Test Cases: they carry no `TC-NNN`.
-
-**Evidence state of the mechanisms this mission is accountable for.** R001 is executed over the wire at the composed candidate ref (TC-014 and TC-015 Pass) and not merged. R008 is proven at the store for the unique index and partially proven for the rest. R006's client half has no executed evidence. The CSV export contract executes at the contract level and its store-side month read is unasserted. The change request behind every Partial and Blocked case is recorded in the Test Case artifact's Architecture Test Execution Findings; the change requests themselves are listed in Defects and Incidents.
-
-| Mechanism | Test Cases designed for it | Evidence state |
-|---|---|---|
-| R001 — the empty AD attribute | TC-012..TC-019, TC-051 | Executed over the wire at the composed candidate ref, TC-014 and TC-015 Pass; TC-013, TC-019, TC-051 Partial (Issue #28); not merged (Issue #26) |
-| R006 — the clocking script inside Razor Pages | TC-001, TC-003, TC-047, TC-048, TC-050; TC-043, TC-044 | TC-001 **Partial** — the server half executes, the client half awaits the harness Issue #5 names; TC-003, TC-047, TC-048, TC-050 Blocked (Issue #5); TC-043 and TC-044 Not run — human measurement on the corporate network (R010) |
-| R008 — the duplicate clocking POST | TC-002, TC-005, TC-033, TC-034 | TC-033 **Pass** — `ux_clocking_root` fired against the ephemeral PostgreSQL 18 (run 50650173709 at e94517a2, repeated at run 50634013952); TC-002 **Partial** — the repeated key proven at the store, the concurrent race asserted only against an in-process stand-in; TC-005 Pass; TC-034 Blocked — `ux_clocking_supersedes` never fired (Issue #17) |
-| UC-009 — the CSV export contract | TC-020..TC-032, TC-052, TC-053, TC-056, TC-057, TC-064 | TC-020..TC-025, TC-027, TC-029, TC-030, TC-032 **Pass**; TC-056 **Fail** (Issue #27); TC-026, TC-028, TC-052, TC-057 Partial; TC-053, TC-064 Blocked; TC-031 Blocked (Issue #15) |
-| R013 — the audit row names its subject | TC-040 | Blocked — `ck_audit_subject` never fired (Issue #17) |
-| Append-only privilege (NFR-003) | TC-037 | **Partial** — `clocking_record` privilege proven on the live server; the `audit_record` half unasserted (Issue #19) |
-
-**Consequence for this Evaluation Mission.** All three architecturally significant paths now carry executed results at the composed candidate ref, and one of them carries a Fail. Per Test Scope, a mechanism proven only on a candidate branch is not yet proven on the baseline: the verdicts are read at `feature/E3-R014-composition-root` because the head of `main` carries the store half only, and Issue #26 records that `iteration/E3` carries no commit. The evidence state of every other declared item in Test Scope remains *planned*.
-
-**Evidence state of the declared items.** Executed in part or in full: CON-001 and the idempotency key of AC-005 at the store; the FR-009 CSV contract; the LDAP read of CON-006; the append-only privilege on `clocking_record`. Every other item listed in Test Scope is at *planned* — its evidence source is assigned, none executed. AC-005's client half — the held press and the 5-minute retry — is not executed, and binds to the harness Issue #5 names and to Transition T-1 for the boundary measure.
-
-**What the mission does not claim.** That the portal works, that any requirement is met, or that any acceptance criterion is verified. It claims the basis on which those will be judged, the executed results it has observed at the refs they were read at, and the Fail the execution raised.
+**What the execution read at `iteration/C1`.** A green run at the iteration ref — the four modules over one composition root, the clocking POST, the directory page, the HR monthly export and its month guard, and the Node 22 script harness. The execution's per-case verdicts are the Test Case artifact's record; what follows is the evidence state of the mechanisms this mission is accountable for.
 
 ```plantuml
 @startuml
-title Portal — Elaboration evidence state: the architectural mechanisms and the Test Cases that decide each
+title Portal — Construction C-1 evidence state: the increment, the ref its verdicts were read at, and the head of main
 
 skinparam classAttributeIconSize 0
 
-class "R001 — empty AD attribute" as R1 {
-  mechanism : COMP-010 LDAP gateway, COMP-006 directory search
-  evidence state : executed over the wire at the composed candidate ref,
-  run 50650173709 — TC-012, TC-014, TC-015, TC-016, TC-017, TC-018 Pass
-  TC-013, TC-019, TC-051 Partial — Issue #28
-  not merged — Issue #26
+class "Test Case artifact — TC-001..TC-094" as TC {
+  owner : Test Designer
+  construction C-1 execution : read at CI run 50816295162 on iteration/C1 at e546217c
+  verdict per case : recorded in Test Execution Findings — Construction iteration 1,
+  not restated here
+  regression : the prior Pass set re-read at this ref — no case regressed
 }
 
-class "R006 — clocking script in Razor Pages" as R6 {
-  mechanism : COMP-001 clocking page script, COMP-002 clocking POST
-  criterion : page load under 3 s including the script,
-  operation under 1 s, measured as the employee experiences it
-  evidence state : TC-001 Partial — the server half executes,
-  the client half awaits the harness Issue #5 names;
-  TC-003, TC-047, TC-048, TC-050 Blocked — Issue #5;
-  TC-043, TC-044 Not run — human measurement (R010)
+class "R001 — the empty AD attribute" as R1 {
+  state : the LDAP read over the wire, the empty-attribute entry — Pass at the iteration ref
+  remainder : TC-013, TC-019, TC-051 Partial — Issue 28
 }
 
-class "R008 — duplicate clocking POST" as R8 {
-  mechanism : COMP-011 unique idempotency key, client timestamp
-  evidence state : TC-033 Pass — ux_clocking_root fired against the
-  ephemeral PostgreSQL 18 (run 50650173709, repeated at 50634013952);
-  TC-002 Partial — the repeated key proven at the store, the concurrent
-  race asserted only against an in-process stand-in;
-  TC-006, TC-007, TC-008, TC-009, TC-010 Partial;
-  TC-034 Blocked — ux_clocking_supersedes never fired (Issue #17)
+class "R006 — the clocking script in Razor Pages" as R6 {
+  state : the mandatory AC-005 path Pass at the iteration ref — the held press,
+  the 5-minute window, the client timestamp, the idempotency key
+  remainder : TC-047, TC-067, TC-068 — Issue 35; TC-069 — Issue 41;
+  TC-070 — Issue 40; TC-043, TC-044 Not run — human measurement, R010
+}
+
+class "R008 — the duplicate clocking POST" as R8 {
+  state : ux_clocking_root and ux_clocking_idempotency_key fired on PostgreSQL 18
+  remainder : trg_clocking_record_guard never fired — Issue 19;
+  TC-002 Partial — the concurrent race against an in-process stand-in, Issue 15
 }
 
 class "UC-009 — the CSV export contract" as R9 {
-  mechanism : COMP-004 Clocking Report Export, INT-003
-  evidence state : TC-020 to TC-025, TC-027, TC-029, TC-030, TC-032 Pass;
-  TC-056 Fail — the malformed month is defaulted, not refused (Issue #27);
-  TC-026, TC-028, TC-052, TC-057 Partial;
-  TC-053, TC-064 Blocked
+  state : the eight-column contract, Madrid HH:mm, empty-never-zero, Corrected Y/N — Pass
+  remainder : the store-side month read unasserted — Issue 6; TC-053 Blocked, Issue 28
 }
 
-class "R013 — audit row names its subject" as R13 {
-  mechanism : COMP-009 audit row, CLS-025 subject columns
-  evidence state : TC-040 Blocked — ck_audit_subject never fired (Issue #17)
+class "R013 — the audit row names its subject" as R13 {
+  state : Blocked — no audit writer on the ref — Issue 15;
+  ck_audit_subject never fired — Issue 17
 }
 
-class "Test Case artifact — TC-001 to TC-065" as TC {
-  owner : Test Designer
-  verdict per case : recorded in Architecture Test Execution Findings,
-  not restated here
-  verdicts after the Elaboration iteration 3 execution :
-  19 Pass, 1 Fail, 18 Partial, 24 Blocked, 3 Not run
-  change requests : cited in Defects and Incidents,
-  owned by the SCM issue tracker
+class "Head of main — CI run 50782130326 at 9dd742cb, success" as HEAD {
+  read live this turn : the E-4 composition; ClockingModule.cs on main carries the 409 catch
+  only and no 401 translation; the script harness carries six scenarios
+  therefore : the C-1 increment is not on this ref
 }
 
-R1 --> TC : verdict recorded in
-R6 --> TC : verdict recorded in
-R8 --> TC : verdict recorded in
-R9 --> TC : verdict recorded in
-R13 --> TC : verdict recorded in
+R1 --> TC
+R6 --> TC
+R8 --> TC
+R9 --> TC
+R13 --> TC
+HEAD ..> TC : EC-65 reads the head of main
 
 note bottom of TC
-  Read at CI run 50650173709 on feature/E3-R014-composition-root at e94517a2,
-  the composed candidate ref — not the head of main (Issue #26). A result is
-  recorded only against a run that describes the ref its assertion was read at;
-  the head-of-main condition is owned by the Risk List's R011 row.
+  No result is recorded against a build that does not describe the ref its assertion was read at.
+  The head-of-main observation is the Risk List R011 row's; it is read live this turn at 9dd742cb.
 end note
 @enduml
 ```
+
+| Mechanism | Test Cases designed for it | Evidence state at `iteration/C1` |
+|---|---|---|
+| R001 — the empty AD attribute | TC-012..TC-019, TC-051 | Executed over the wire at the iteration ref: the populated entry and the entry whose job title and extension are absent both read correctly; no default invented. TC-013, TC-019, TC-051 Partial — Issue #28 |
+| R006 — the clocking script inside Razor Pages | TC-001, TC-003, TC-047, TC-048, TC-050, TC-067..TC-070; TC-043, TC-044 | The AC-005 path is executed at the iteration ref — the held press, the 5-minute window to the report-to-HR notice, the client timestamp, the idempotency key, the reload inside the hold and the terminal 4xx class. TC-069, TC-070 Partial (Issues #41, #40); TC-047, TC-067, TC-068 Partial/Blocked (Issue #35); TC-043, TC-044 Not run — human measurement (R010) |
+| R008 — the duplicate clocking POST | TC-002, TC-005, TC-033, TC-006..TC-010 | `ux_clocking_idempotency_key` and `ux_clocking_root` fired on the ephemeral PostgreSQL 18 — TC-002 Partial, the concurrent race against an in-process stand-in (Issue #15); TC-033 Pass. `trg_clocking_record_guard` has never fired — TC-006, TC-007, TC-008 Partial (Issue #19) |
+| UC-009 — the CSV export contract | TC-020..TC-032, TC-052, TC-053, TC-056, TC-057, TC-064, TC-066 | The eight-column contract, Madrid `HH:mm`, two-decimal hours from the recorded times, empty-never-zero, `Corrected` Y/N and the report page's refusal of a malformed month execute at the iteration ref. TC-026, TC-028 Partial (Issues #15, #6); TC-053, TC-064 Blocked |
+| R013 — the audit row names its subject | TC-040 | Blocked — no audit writer (INT-008) on the ref and `ck_audit_subject` never fired (Issues #15, #17) |
+| Authorisation, UI baseline, store constraints | TC-037..TC-042, TC-045, TC-046, TC-055, TC-058..TC-065 | Partial or Blocked — the mechanism exists and no assertion fires it (Issues #15, #17, #19, #28) |
+
+**The three named paths, as the mission reads them.** The AC-005 retry and duplicate-rejection path carries executed verdicts at the iteration ref, with three client boundaries the harness still does not drive (Issue #35), the 401 scenario missing (Issue #41) and the Madrid month boundary undriven (Issue #40). The empty AD attribute carries an executed verdict over the wire at the iteration ref, with three designed boundaries unasserted (Issue #28). The CSV export contract carries executed verdicts, with the store-side month read unasserted against PostgreSQL 18 (Issue #6) and the DST transition day without an assertion (Issue #28) — the last an assertion the store guard's own trigger has not fired behind (Issue #19).
+
+**What the mission does not claim.** That the increment is on the head of `main`; that any acceptance criterion is verified; that a Partial is a Pass; or that an executed result read at `iteration/C1` closes EC-65, which names the head. The regression set was re-read at this ref and no case that had passed regressed — a green result, and still a result at an iteration branch.
+
+**The mission verdict.** **MISSION NOT YET MET for Construction iteration 1.** The evidence that closes it is named in Conclusions.
+
 ## Defects and Incidents
 **The SCM issue tracker is the defect ledger of this effort, and it was read live at this iteration (2026-12-21): 23 issues returned, 22 open and one closed.** What the repository tracks, as the tracker records it:
 
