@@ -3048,9 +3048,9 @@ The subject rule above is the same rule TBL-004 holds in the store as `ck_audit_
 |---|---|---|
 | `ReadEmployeesAsync(query : AdSearchQuery) : Task<IReadOnlyList<AdUserRecord>>` | LDAP settings are bound from configuration (CON-017) | returns the six AD-owned fields per matching entry; an absent attribute is null; the portal writes nothing to AD (CON-006) |
 
-The gateway reads the six AD-owned employee fields and nothing else. Group membership is not an operation of this interface: the HR level is resolved from the AD group claim of the authenticated session by `INT-007 ResolveCallerAsync` / `RequireHrAsync` (NFR-005, SS-02, CLS-023), so no LDAP group read exists and none is consumed by any realization (SEQ-002, SEQ-003).
+The gateway reads the six AD-owned employee fields and nothing else. Group membership is not an operation of this interface: the HR level is resolved from the AD group claim of the authenticated session by `INT-007 ResolveCallerAsync` / `RequireHrAsync` (NFR-005, SS-02, CLS-023), so no LDAP group read exists and no realization calls one (SEQ-002, SEQ-003).
 
-**Conflict with the Software Architecture Document — open, the Software Architect's to correct.** The SAD Logical View's Components table (COMP-010 row) and Interfaces table (ADDirectoryRead row) still describe the gateway as reading "the six AD-owned fields and group membership over LDAP". The contract of this interface is the six AD-owned employee fields only, per ADR-006, the SAD's SS-01/SS-02 resolution and NFR-005; the two SAD rows read stale against it and are corrected there, not here.
+**Conflict recorded — the Software Architecture Document, the Software Architect's to resolve.** The SAD Logical View's Components table (COMP-010 row) and Interfaces table (ADDirectoryRead row) describe the gateway as reading "the six AD-owned fields and group membership over LDAP". NFR-005, the SAD's own SS-01/SS-02 resolution and ADR-006 put the HR level on the session's AD group claim, and this interface carries no group-membership operation. The two SAD rows are corrected in the SAD; the contract above stands.
 
 ### INT-010 IPortalStore — COMP-011
 
