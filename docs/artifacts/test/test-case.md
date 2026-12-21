@@ -1417,7 +1417,7 @@ end note
 
 ### Verdicts — the catalog distribution
 
-**The distribution of record.** Read at CI run 50816295162 on `iteration/C1` at e546217c: twenty-five Pass, none Fail, nineteen Partial, forty-six Blocked, three Not run. Ten cases are Designed and not executed — TC-074, TC-075, TC-076, TC-080, TC-081, TC-090, TC-091, TC-092, TC-093 for the three use cases Construction C-3 builds, and TC-094 for the human round. The per-case verdict, the assertion that decides it, the ref it was read at and the change request behind every Partial and Blocked case stand in **Test Execution Findings — Construction iteration 1**; the verdicts of this iteration's increment stand in **Test Execution Findings — Construction iteration 2**.
+**The distribution of record.** The C-1 per-case verdicts were read at CI run 50816295162 on `iteration/C1` at e546217c — twenty-five Pass, none Fail, nineteen Partial, twenty-three Blocked, three Not run — and the Construction iteration 2 execution read this iteration's news-family increment as twenty-three further Blocked (Issue #45): **twenty-five Pass, none Fail, nineteen Partial, forty-six Blocked, three Not run, ten Designed**. The ten designed cases are TC-074, TC-075, TC-076, TC-080, TC-081, TC-090, TC-091, TC-092, TC-093 for the three use cases Construction C-3 builds, and TC-094 for the human round. The per-case verdict, the assertion that decides it, the ref it was read at and the change request behind every Partial and Blocked case stand in **Test Execution Findings — Construction iteration 1**; the verdicts of this iteration's increment stand in **Test Execution Findings — Construction iteration 2**.
 
 ```plantuml
 @startuml
@@ -1435,7 +1435,7 @@ class "Pass — 25" as PASS {
 class "Fail — 0" as FAIL {
   cases : none
   note : TC-057's superseded expectation withdrew with the restatement
-  on Issue 34; no Fail is recorded at C-2
+  on Issue 34; no Fail is recorded at the Construction iteration 2 read
 }
 
 class "Partial — 19" as PART {
