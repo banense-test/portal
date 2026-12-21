@@ -154,11 +154,11 @@ Project-specific templates and forms — each is a departure the discipline expe
 - **One fact, one place.** An artifact states the observed state it owns — the Risk List owns the build observation on its R011 row, the Test Case artifact owns every per-case verdict, the Test Evaluation Summary owns the mission verdict and the executed evidence state — and every other artifact cites it by id. No artifact restates a value another artifact owns: a summary carries the pointer, never the tally. No diagram title carries an iteration stamp: Document Control alone carries the dating.
 - **Traceability** is written once, in the row of the more concrete element's author (§6.2 of the baseline); an owner's table never copies an edge into `Traces To` except `DependsOn`. This document carries none.
 ## Optional Artifact Triggers
-All six OPTIONAL artifacts were re-evaluated for Construction iteration 1 against the artifacts now baselined — the Software Architecture Document, its twelve components, the four record families and the Design Model's physical schema. None fires. The evaluation is re-run every iteration and recorded with the optional-artifact trigger record; the roles that read it are the optional-generator roles.
+All six OPTIONAL artifacts are evaluated against the artifacts now baselined — the Software Architecture Document, its twelve components, the four record families and the Design Model's physical schema. None fires. The evaluation is re-run every iteration and recorded with the optional-artifact trigger record; the roles that read it are the optional-generator roles.
 
 **Glossary — NOT TRIGGERED.** No specialist vocabulary requiring stakeholder-validated definitions is declared. The closed value lists (CON-005 four worker categories, CON-021 four news categories) are constraints in the Supplementary Specification, not a glossary.
 
-**Architectural Proof-of-Concept — NOT TRIGGERED.** The condition names the Elaboration phase, and Elaboration is closed; on the register the retirement-mode question is settled as well — no risk's retirement mode in the Risk List is a candidate comparison. Each architectural risk has one decided mechanism, retired either by the real mechanism built in `src/` (R001, R006, R008 — *single-mechanism*) or by reasoning against the declared constraints (R003, R009 — *analysis-only*). No two mechanisms compete anywhere in this architecture, so there is no candidate set for a proof-of-concept artifact to carry. Should a later iteration introduce a competing set of mechanisms, the trigger re-evaluates on that Risk List.
+**Architectural Proof-of-Concept — NOT TRIGGERED.** The condition names the Elaboration phase, and Elaboration is closed; on the register the retirement-mode question is settled as well — no risk's retirement mode in the Risk List is a candidate comparison. Each architectural risk has one decided mechanism, retired either by the real mechanism built in `src/` (R001, R006, R008 — *single-mechanism*) or by reasoning against the declared constraints (R003, R009 — *analysis-only*). No two mechanisms compete anywhere in this architecture, so there is no candidate set for a proof-of-concept artifact to carry. Should a later iteration introduce a competing set of mechanisms, the trigger re-evaluates on that Risk List (R015, R016).
 
 **Data Model — NOT TRIGGERED.** No data migration is in scope (CON-018: the portal starts empty), and the entity count is four record families — not above ten: clocking, news item, worker-category link, audit. The column-level physical design is the Database Designer's and it is stated inside the Design Model (four tables TBL-001..TBL-004, constraints, indexes, triggers, privileges), which is where the persistence model lives when this trigger does not fire.
 
@@ -170,7 +170,7 @@ All six OPTIONAL artifacts were re-evaluated for Construction iteration 1 agains
 
 ```plantuml
 @startuml
-title Portal — optional artifact triggers (re-evaluated at Construction iteration 1) and discipline activation
+title Portal — optional artifact triggers and discipline activation
 
 package "Inactive on Portal" {
   class "Business Modeling discipline" as BM
@@ -207,7 +207,6 @@ package "Active disciplines — Construction, per canonical matrix" as ACT {
 note bottom of ACT : Construction intensities, canonical matrix
 @enduml
 ```
-
 ## Roles and Ownership
 The 26-role roster and the fixed primary ownership per artifact are the baseline's; this project neither merges nor reassigns them.
 
