@@ -1603,7 +1603,7 @@ One line per exit criterion the Iteration Plan carried for this iteration (EC-30
 | EC-60 | The Iteration Assessment records the objectives met or missed against these exit criteria before the milestone review reads it | **Met** | this record, written before the LCA milestone review |
 | EC-61 | The LCA milestone review has inspected every artifact its work order names, and the stakeholder is asked at Gate B once, by the Management Reviewer, after a satisfactory review | **Follows this record** | The LCA milestone review and Gate B follow this assessment; the findings open now are recorded in Rework Required below |
 
-**Five met, six partly met, one follows this record.** No criterion was waived, reworded or deferred: EC-30, EC-31, EC-36, EC-40 and EC-42 carry into the next Elaboration iteration with their wording intact, and each has the adjustment recorded against it (variance O).
+**Six met, seven partly met, one follows this record.** No criterion was waived, reworded or deferred: EC-30, EC-31, EC-36, EC-40 and EC-42 carry into the next Elaboration iteration with their wording intact, and each has the adjustment recorded against it (variance O).
 
 **The partial results share one cause and it is one merge, not six defects.** EC-30, EC-31, EC-36, EC-40 and EC-42 all turn on the composition reaching the head of `main`. The blocker the E-3 review named is corrected — Implementation Model#F7 on PR #24, Issue #26 — and the composition merged onto the iteration branch with a green run there; the iteration-close pull request PR #33 is open, so no mechanism sits on the head, the Architecture Build has nothing to establish, the gate has no merged build to accept, and no change request can close on a merged pull request to `main`. What the iteration did close it closed on verification: #26 and #27 on their own rows, and the failing case TC-056 moved to Pass.
 
@@ -1613,21 +1613,23 @@ title Portal — Elaboration iteration 4 exit criteria: verdict per criterion an
 
 skinparam classAttributeIconSize 0
 
-package "Met — 5" {
+package "Met — 6" {
   class "EC-41 — R014 re-read after the merge\nPR 24 merged into iteration/E3 over one composition root,\nCI run 50773104620 green on the merged branch, the regression set\nre-run with no case that had passed before regressing" as E41
   class "EC-54 — Implementation Model F7 corrected\nPR 24 re-reviewed APPROVED with F6, F7, F8 and F9 fixed on the head,\nmerged into iteration/E3, Issue 26 closed complete" as E54
   class "EC-57 — the plan\nno work item sized in a unit this system does not measure,\nthe two closed-phase actuals as base apart, no token cap,\nno scope cut, no role added" as E57
   class "EC-58 — the register re-read\nno risk retired, R001, R006, R007, R008, R010, R011, R012 and R014\nre-read on the evidence, no row restating a count its owner holds" as E58
   class "EC-59 — every change request dispositioned\n26 and 27 closed complete, 35, 34 and 28 approved with an executor,\nnone deferred, none rejected without a reason" as E59
+  class "EC-60 — this record\nwritten before the LCA milestone review reads it" as E60
 }
 
-package "Partly met — 6" {
+package "Partly met — 7" {
   class "EC-30 — executable architecture on the head of main\nthe architecture is on the merged iteration branch only,\nPR 33 is open, so no run at the then-head of main carries it,\nR011 avoid stage did not execute" as E30
   class "EC-31 — first executed results\nan execution ran at CI run 50773104620 and the Test Case artifact\nrecords the verdicts, while the Test Evaluation Summary Test Summary\nis the subject of the open finding F9 and is not restated" as E31
   class "EC-36 — the gate verdict on the merged build\nthe Code Reviewer findings are recorded and PR 24 re-reviewed APPROVED,\nno Architecture Baseline Gate verdict on the merged architecture build\nis stated in a section this assessment read" as E36
   class "EC-40 — the change requests closed\n26 and 27 closed complete, 5 and 7 evidence satisfied but open\non their linked pull requests, 6 and 8 verification criterion not met" as E40
   class "EC-42 — an executed result per path\nthe three named paths carry executed verdicts, designed cases remain\nBlocked, Issue 28 open, Issues 17, 19 and 35 stand open" as E42
   class "EC-55 — the review findings corrected\nImplementation Model F6, F8 and F9 read resolved, while Software\nArchitecture Document F6, Design Model F3, F4, F5 and Test Evaluation\nSummary F9 stand open in the findings ledger" as E55
+  class "EC-56 — Issues 27 and 28 closed\nIssue 27 closed complete and TC-056 to Pass, Issue 28 still open,\nIssue 34 approved for TC-057 restatement" as E56
 }
 
 package "Follows this record — 1" {
