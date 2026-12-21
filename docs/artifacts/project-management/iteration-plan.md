@@ -1,8 +1,7 @@
 ## Document Control
 - Phase: Construction
-- Status: Draft — Construction iteration 1 current plan; the Construction schedule baselined in the Coarse Roadmap
-- Milestone Target: Initial Operational Capability (IOC)
-
+- Status: Draft — Construction iteration 2 is the current plan; the Construction schedule baselined in the Coarse Roadmap
+- Milestone Target: Initial Operational Capability (IOC) — not achieved
 ## Iteration Objectives
 **Construction iteration 1 — the first Construction iteration.** Elaboration closed on the stakeholder's sanction at Gate B with the architecture baselined and on the head of `main`. Construction turns the mechanisms into the declared behaviour: the eleven use cases implemented, integrated and tested end to end, with the executable evidence that decides each one. Implementation and Test are Critical in this phase.
 
