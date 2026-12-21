@@ -35,18 +35,13 @@
 - Milestone Target: Lifecycle Architecture (LCA) — not achieved; the review is not yet satisfactory while the round-3 concern (SAD IARI-COPY) awaits its first answer, and EC-30/EC-31/EC-41/EC-42 stand unmet or partly met on the Issue #15 merge hold; the gate is asked once, after a satisfactory review
 
 ### Code Reviewer lens
-<!-- review: Elaboration I3 -->
+<!-- review: Elaboration I4 -->
 
-<!-- review: Elaboration I3 -->
-
-- Review type: Code Review (evolutionary architectural mechanism), Implementation discipline — gate enforcement per feature PR
-- Reviewer: Code Reviewer (Implementation Discipline) — this lens, one SCM identity
-- Review date: 2026-12-20 (Work Order)
-- Subject: PR #24 (feature/E3-R014-composition-root → iteration/E3), the R014 composition-root mechanism — opened by this lens from the ready-for-review branch, base `iteration/E3` set by the reviewer per BRANCHING_STRATEGY. 52 files, +4134/−6, CI green on the head (run 50650173709). Inspected module by module: composition root, clocking POST, directory, category read side, export + HR report page, identity, domain closed lists, test stand-ins
-- Disposition: **CHANGES REQUESTED** (review 6431265244) — 1 Major (F7 composition-root inline endpoint in Program.cs) + 3 Minor (F8 page-script refusal branch, F9 script-harness test area absent, F6 persisting on PR #10's head). Findings keyed in the Implementation Model ledger: F1–F5 resolved (iteration 2), F6–F9 this milestone
-- Prior-lens findings reconciled (S_RECONCILE): 1 of 1 open prior finding re-verified — F6 persists on PR #10's head; F1–F5 already carry their iteration-2 resolutions
-- Terminal state per PR: PR #24 CHANGES REQUESTED; the 5 open E2 PRs hold their re-review queue (base iteration/E2, not this turn's base) — their rework orders are the Change Request registry's (Issue #15 rebase; verification criteria of Issues #5, #6, #7, #8)
-- What this turn did NOT dispose: the E2 vehicle merges (work item 14 chain, Integrator), the Architecture Build at the then-head (EC-30, CR #8), the Architecture Baseline Gate verdict (Software Architect) — outside this lens
+- Review type: Code Review (evolutionary architectural mechanism), Implementation discipline — gate enforcement, PR #24 re-review per the CCB's approved change request #26
+- Reviewer: Code Reviewer (Implementation Discipline) — one SCM identity
+- Review date: 2026-12-21 (Work Order)
+- Milestone target: Lifecycle Architecture (LCA), Elaboration iteration 4 — NOT achieved. Do not read any Pass on this record as a milestone sanction.
+- Subject: PR #24, R014 composition-root mechanism, reworked head (54 files, +4604/−6), CI green (run 50770928471 at 4d963235ffeac1bd4615cc6411d8b01db8fd8873), re-review of the head that answers the requested changes of review 6431265244. Inspected module by module per the SAD Implementation View
 
 ## Review Scope and Criteria
 ### Reviewer lens
