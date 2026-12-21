@@ -1,7 +1,7 @@
 ## Document Control
 - Phase: Construction
-- Status: Draft — Construction iteration 1 assessed; the record ends at the Construction iteration 1 close
-- Milestone Target: Initial Operational Capability (IOC)
+- Status: Draft — Construction iteration 2 assessed; the record ends at the Construction iteration 2 close
+- Milestone Target: Initial Operational Capability (IOC) — not achieved
 ## Iteration Objectives Reached
 **Inception iteration 1 — the four phase objectives this iteration was planned against.** Judged against the exit criteria of the Iteration Plan (EC-1..EC-11) and the Test Evaluation Summary; the evidence for each is the artifact or test result named beside it.
 
