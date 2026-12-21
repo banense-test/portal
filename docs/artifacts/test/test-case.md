@@ -1417,11 +1417,11 @@ end note
 
 ### Verdicts — the catalog distribution
 
-**The distribution of record.** Read at CI run 50816295162 on `iteration/C1` at e546217c: twenty-five Pass, none Fail, nineteen Partial, twenty-three Blocked, three Not run. Thirty-three cases of the 103 are Designed and not executed — TC-071..TC-093 for the eight use cases Construction C-2 and C-3 build, TC-094 for the human round, and TC-095..TC-103 for the news family Construction C-2 delivers. The per-case verdict, the assertion that decides it, the ref it was read at and the change request behind every Partial and Blocked case stand in **Test Execution Findings — Construction iteration 1** above.
+**The distribution of record.** Read at CI run 50816295162 on `iteration/C1` at e546217c: twenty-five Pass, none Fail, nineteen Partial, forty-six Blocked, three Not run. Ten cases are Designed and not executed — TC-074, TC-075, TC-076, TC-080, TC-081, TC-090, TC-091, TC-092, TC-093 for the three use cases Construction C-3 builds, and TC-094 for the human round. The per-case verdict, the assertion that decides it, the ref it was read at and the change request behind every Partial and Blocked case stand in **Test Execution Findings — Construction iteration 1** above; the verdicts of this iteration's increment stand in **Test Execution Findings — Construction iteration 2**.
 
 ```plantuml
 @startuml
-title Portal — verdict distribution over the catalog: 103 cases, verdicts read at CI run 50816295162 and the designed remainder
+title Portal — verdict distribution over the catalog: 103 cases, the C-1 per-case verdicts and the news family read Blocked at C-2
 
 skinparam classAttributeIconSize 0
 
@@ -1429,13 +1429,13 @@ class "Pass — 25" as PASS {
   cases : TC-001, TC-003, TC-004, TC-005, TC-012, TC-014, TC-015, TC-016,
   TC-017, TC-018, TC-020 to TC-025, TC-027, TC-029, TC-030, TC-032, TC-033,
   TC-048, TC-050, TC-056, TC-057
-  ref : iteration/C1 at e546217c — CI run 50816295162
+  read at : CI run 50816295162 on iteration/C1 at e546217c
 }
 
 class "Fail — 0" as FAIL {
   cases : none
   note : TC-057's superseded expectation withdrew with the restatement
-  on Issue 34 — the absent month is refused inline
+  on Issue 34; no Fail is recorded at C-2
 }
 
 class "Partial — 19" as PART {
@@ -1446,13 +1446,17 @@ class "Partial — 19" as PART {
   blocked or was never asserted
 }
 
-class "Blocked — 23" as BLOCK {
-  cases : TC-011, TC-031, TC-034, TC-035, TC-036, TC-039, TC-040, TC-041,
-  TC-042, TC-045, TC-049, TC-053, TC-058 to TC-065, TC-066, TC-067, TC-068
-  cause 1 — no correction service, audit writer or overview on the ref : Issue 15
+class "Blocked — 46" as BLOCK {
+  cause 1 — no correction service, audit writer or overview on the build : Issue 15
+  cases : TC-031, TC-036, TC-039, TC-066
   cause 2 — constraint present, never fired : Issues 17, 19
+  cases : TC-034, TC-035, TC-040, TC-058 to TC-065
   cause 3 — designed boundary with no assertion at all : Issue 28
+  cases : TC-011, TC-041, TC-042, TC-045, TC-049, TC-053
   cause 4 — AC-005 client boundaries the harness does not drive : Issue 35
+  cases : TC-067, TC-068
+  cause 5 — the news increment is on no ref : Issue 45
+  cases : the 23 news-family cases
 }
 
 class "Not run — 3" as NRUN {
@@ -1460,25 +1464,25 @@ class "Not run — 3" as NRUN {
   source : human measurement on the corporate network — Risk List R010
 }
 
-class "Designed, not executed — 33" as DESIGNED {
-  cases : TC-071 to TC-081, TC-082 to TC-093, TC-094 (C-2 and C-3);
-  TC-095 to TC-103 (Construction iteration 2 — the news family, C-2)
+class "Designed, not executed — 10" as DESIGNED {
+  cases : TC-074, TC-075, TC-076, TC-080, TC-081, TC-090, TC-091,
+  TC-092, TC-093 — the three use cases Construction C-3 builds;
+  TC-094 — the human round on the news view
   owner : Tester — executes in the iteration that lands the screen
 }
 
-PASS --> DESIGNED : re-run as the C-1 regression set
-FAIL --> DESIGNED
-PART --> DESIGNED : TC-069 and TC-070 close in C-1 (Issues 41, 40)
+PASS --> DESIGNED : re-run as the regression set on every iteration build
+PART --> DESIGNED : TC-069 and TC-070 close on Issues 41, 40
 BLOCK --> DESIGNED : re-run as regression where the cause clears
 
-note bottom of PART
-  No case reached Fail at this execution; two new defects were raised —
-  Issue 40, TC-070's Madrid month-boundary assertion is not driven;
-  Issue 41, the 401 answer has no script-harness scenario.
+note bottom of BLOCK
+  The 23 news-family cases were Designed at the C-1 read and are read
+  Blocked at the Construction iteration 2 execution — the increment
+  has no component, page or test on any ref (Issue 45).
 end note
 note bottom of DESIGNED
-  25 + 0 + 19 + 23 + 3 + 33 = 103 of the 103 registered cases.
-  TC-095 to TC-103 land with Construction C-2; none is a verdict of C-1.
+  25 + 0 + 19 + 46 + 3 + 10 = 103 of the 103 registered cases.
+  A Partial never counts as a Pass; a Blocked case is not a Fail.
 end note
 @enduml
 ```
