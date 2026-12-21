@@ -516,6 +516,10 @@ Both concerns were raised via `raise_inspection_concern` this round and route to
 
 The following resolutions were read live this round with their verification evidence, and are closed in the ledger's own records: Design Model#F3/#F4/#F5, Software Architecture Document#F6 (E-3/E-4 generation), Use-Case Model#F6, Design Model#F6, Test Case#F2, Vision#F2, Iteration Plan#F3 (two lens records), Risk List#F4 (two lens records), Iteration Assessment#F5/#F6 (all 2026-12-21), Review Record#F2 (Gate B progression, closed at the E-4 grant), Implementation Model#F10 (occurrence 1, E-4). The current open set is the 11 records the ledger line above carries — nothing is closed by prose.
 
+#### The findings the ledger carries RESOLVED (read live this round with their verification evidence, not restated in prose)
+
+The ledger's resolution objects read live this round: **10 closed at Construction I1** — Vision#F2, Use-Case Model#F6, Design Model#F6, Test Case#F2, Risk List#F4 (two lens records), Iteration Plan#F3 (two lens records), Iteration Assessment#F5, Iteration Assessment#F6 — and **5 of the E-3/E-4 generation read with their verification evidence** — Design Model#F3, #F4, #F5, Software Architecture Document#F6, Review Record#F2 (Gate B progression, closed at the E-4 grant). The Implementation Model#F10 record is NOT among them: its occurrence 2 stands open on the ledger (the re-record the Code Reviewer lens took in place), and the open set above carries it. Nothing is closed by prose.
+
 ### Code Reviewer lens
 <!-- review: Construction I1 -->
 
