@@ -1,7 +1,7 @@
 ## Document Control
-- Phase: Elaboration
-- Status: Draft — Elaboration iteration 4
-- Milestone Target: Lifecycle Architecture (LCA)
+- Phase: Construction
+- Status: Draft — Construction iteration 1
+- Milestone Target: Initial Operational Capability (IOC)
 ## Test Scope
 ### Evaluation Mission
 
