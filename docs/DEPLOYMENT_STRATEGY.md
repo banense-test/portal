@@ -1,8 +1,8 @@
 # Portal — Deployment Strategy
 
-- Phase: Inception
-- Status: Draft — Inception iteration 3
-- Milestone Target: Lifecycle Objectives (LCO)
+- Phase: Elaboration
+- Status: Draft — Elaboration iteration 4
+- Milestone Target: Lifecycle Architecture (LCA)
 - Owner: Deployment Manager
 
 This document states how Portal is packaged, handed over and accepted. The target topology
@@ -60,7 +60,10 @@ The production side of the topology below is the Deployment View of the Software
 Document, restated as the nodes, artifacts and paths the deployment is executed against. The
 development side is the team's toolchain — the hosted CI and the CON-017 stand-ins — and is not a
 deployment target: no node of it exists on the production estate. COMP-012 is the one publication
-surface of the portal; COMP-011 is the one data store.
+surface of the portal; COMP-011 is the one data store. Two artifacts are placed on the production
+estate, one per node: the portal application on the portal application host and the schema
+migration on the database instance. One SCM release carries both, together with the configuration
+contract of placeholder keys.
 
 ```plantuml
 @startuml
@@ -88,6 +91,7 @@ node "Production side — internal corporate network only (NFR-007)" as CORP {
     }
     node "Database instance" as DBHOST {
       artifact "COMP-011 Portal Data Store\nPostgreSQL 18, major pinned (CON-013)" as PG
+      artifact "deploy/sql/0001_baseline.sql\nportal schema — TBL-001..TBL-004,\ntheir constraints and grants" as SCHEMA
     }
   }
   node "Keycloak\n«existing — not installed by this project» (CON-014)" as KC
@@ -102,6 +106,7 @@ BOUNDARY --> PORTAL
 PORTAL --> PG : SQL, same estate
 PORTAL --> KC : OIDC redirect, intra-network (CON-014)
 PORTAL --> AD : LDAP read only (CON-006)
+SCHEMA --> PG : applied in order by Infrastructure\nat deployment; the portal starts no migration
 
 note bottom of DEV
   The development side is the team's toolchain, not a production
@@ -127,7 +132,7 @@ end note
 |---|---|---|---|
 | Corporate workstation | No artifact; browser only, and the clocking page's script keeps one press in localStorage for up to 5 minutes | — | NFR-006, AC-005 |
 | Portal application host | COMP-012 publishes the single .NET 10 portal deployable (Razor Pages + REST API) over one HTTPS endpoint bound to the internal network | Infrastructure (STK-003) | CON-010, CON-011, CON-012, NFR-002, NFR-007 |
-| Database instance | COMP-011 Portal Data Store — the PostgreSQL 18 instance | Infrastructure (STK-003) | CON-013, CON-020 |
+| Database instance | COMP-011 Portal Data Store — the PostgreSQL 18 instance, carrying the portal schema `deploy/sql/0001_baseline.sql` (TBL-001..TBL-004 with their constraints and grants) | Infrastructure (STK-003) | CON-013, CON-020 |
 | Keycloak | Nothing — existing OIDC provider in the corporate network | not this project | CON-014, CON-010 |
 | Active Directory domain controllers | Nothing — existing directory, read over LDAP | not this project | CON-006 |
 | Hosted CI | The build/test pipeline declared at `.github/workflows` | Integrator | CON-015 — no production data or credential, never deploys |
@@ -141,7 +146,20 @@ end note
 | Portal → Keycloak | OIDC authorization-code redirect, intra-network | Sign-in; the redirect never leaves the corporate network | CON-014, NFR-004 |
 | Portal → Active Directory | LDAP read | Six directory fields, AD group membership | CON-006, NFR-005 |
 | Portal → COMP-011 database | SQL, same estate | Clockings, news, worker categories, audit records | CON-011, CON-013 |
+| Schema migration → PostgreSQL instance | one numbered file applied in order, at deployment | The four record families' schema, constraints and grants | CON-013, CON-018 |
 | Hosted CI → portal host | none | CI never deploys; the SCM release is handed over | CON-015 |
+
+The application starts no migration: the composition root registers the clocking module and maps
+Razor Pages only, and `deploy/sql/0001_baseline.sql` sits outside the `src/` + `tests/` build tree
+and is applied by Infrastructure to the estate's PostgreSQL 18 at deployment (Software Architecture
+Document § Implementation View — Source-tree conventions). The database is empty at go-live
+(CON-018).
+
+[RECOMMENDATION — requires CR] The Software Architecture Document's Deployment View node inventory
+places the portal application and names the database instance, but does not place the schema
+artifact on the database node; this document does. Aligning the SAD Deployment View with the
+Implementation View's `deploy/sql/` placement is the Software Architect's edit, raised here as a
+recommendation and not applied by this role.
 
 ## 4. Deployment Path and Acceptance Points
 
@@ -158,7 +176,7 @@ start
 :Integrator tags the release baseline — the project build\nmust be green at the head of main the baseline is cut from;
 :ConfigurationManager creates the SCM release\nfrom the release baseline — the deployment unit;
 :SCM release handed to Infrastructure (STK-003) —\nCI never deploys (CON-015);
-:Infrastructure installs the portal host and PostgreSQL 18\non the existing Windows Server estate (CON-010, CON-013)\nand writes the real OIDC and LDAP values into configuration (CON-017);
+:Infrastructure installs the portal host and PostgreSQL 18\non the existing Windows Server estate (CON-010, CON-013)\nand applies the schema migration in order (deploy/sql);\n:Infrastructure writes the real OIDC and LDAP values into configuration (CON-017);
 
 if (First acceptance point — development site,\nagainst the stand-ins) then (not met)
   :return with the failing criterion;
@@ -196,9 +214,9 @@ the development-site gate.
 | Deliverable | Form | Owner |
 |---|---|---|
 | Portal application | One .NET 10 build artifact — Razor Pages pages plus the REST API | Implementer |
-| Database schema | PostgreSQL 18 schema created by the portal's own startup/migrations on an empty database (CON-018: no data migration) | Implementer |
+| Database schema | `deploy/sql/0001_baseline.sql` — one numbered file per migration, applied in order by Infrastructure to the estate's PostgreSQL 18 at deployment; the application starts no migration (CON-018: no data migration) | Implementer |
 | Configuration contract | The list of placeholder configuration keys (CON-017): OIDC issuer, client id, client secret, LDAP host, bind account, base DN; real values written by Infrastructure | Team, at deployment handover |
-| SCM release | Tagged release baseline carrying the build artifact and the configuration contract; the deployment unit | ConfigurationManager |
+| SCM release | Tagged release baseline carrying the build artifact, the schema migration and the configuration contract; the deployment unit | ConfigurationManager |
 | Deployment procedure | Installation steps for the portal host and PostgreSQL 18 on the existing estate — authored by the team, executed by Infrastructure (CON-010) | Deployment Manager |
 | User documentation | Operations guide, authored by the Technical Writer; read by the Deployment Manager before the install-site gate | TechnicalWriter |
 | Release Notes | Features delivered, known issues, BOM summary, acceptance verdict — drafted and evolved in Transition | Deployment Manager |
@@ -253,10 +271,11 @@ the Project Manager's authority inside Moderate; R011 is avoided, not accepted.
 
 ## 9. Open Decisions Carried Forward
 
-- Detailed installation procedure, cutover steps and the go-live checklist are Elaboration and
-  Transition work; this strategy fixes the mode, the environments, the topology and the
-  two gates.
+- Detailed installation procedure, cutover steps and the go-live checklist are Transition work; this
+  strategy fixes the mode, the environments, the topology and the two gates.
 - The Deployment Model optional artifact is NOT TRIGGERED (Development Case § Optional Artifact
-  Triggers, re-evaluated every iteration): the topology stays in the Software Architecture
-  Document's Deployment View and in this strategy. Re-evaluated in Elaboration.
-- Release Notes are drafted and evolved in Transition; none is produced in Inception.
+  Triggers, re-evaluated every iteration through the optional-artifact trigger record): the topology
+  stays in the Software Architecture Document's Deployment View and in this strategy. Re-evaluated in
+  Elaboration iteration 4 — still not triggered.
+- Release Notes are drafted and evolved in Transition; none is produced in Elaboration (§ 5.1 of the
+  Development Case).
