@@ -5,11 +5,11 @@
 ## Test Scope
 **What this catalog holds.** Ninety-four Test Cases, TC-001..TC-094, each with a precondition, input data, an expected outcome, a pass/fail criterion, the interface point the outcome is observed at and its automation or evidence source. TC-047..TC-055 were designed in Elaboration iteration 2. TC-056..TC-065 in Elaboration iteration 3. TC-066..TC-068 in Elaboration iteration 4. **TC-069..TC-094 were designed in Construction iteration 1**, which selects UC-001, UC-007 and UC-009 as its increment and carries the eight remaining use cases into C-2 and C-3: TC-069..TC-081 convert the thirteen Coverage Gaps rows the Elaboration iterations left open, and TC-082..TC-094 carry an end-to-end scenario case for each of the eight use cases that had none (UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010, UC-011) plus NFR-001's threshold on the news view. **TC-057 is restated this iteration** to the declared UC-009 A8 refusal — the HR report page carries no default month — on Issue #34's verification row.
 
-**The verdicts carried into this iteration**, read at CI run 50773104620 on `iteration/E3` at a67c82ca: twenty-four Pass, one Fail (TC-057 — Issue #34), seventeen Partial, twenty-three Blocked, three Not run. They are stated per case in **Architecture Test Execution Findings**. TC-069..TC-094 are Designed and not yet executed: the Tester executes them against the Construction build of `iteration/C1`.
+**The verdicts carried into this iteration**, read at CI run 50773104620 on `iteration/E3` at a67c82ca: twenty-four Pass, one Fail (TC-057 — Issue #34), seventeen Partial, twenty-three Blocked, three Not run. They are stated per case in **Architecture Test Execution Findings**. TC-057's Fail is withdrawn with its restatement; TC-057 and TC-069..TC-094 are Designed and not yet executed — the Tester executes them against the Construction build of `iteration/C1`.
 
 **The use cases this iteration selects.** Construction C-1 delivers UC-001 Clock In and Clock Out (FR-001), UC-007 Search Employee Directory (FR-007) and UC-009 Export Monthly Clocking CSV (FR-009) as declared behaviour — implemented, integrated and tested end to end (Iteration Plan, Construction C-1). The cases of those three use cases re-run as this iteration's regression set; the mechanism cases TC-033..TC-046 and TC-058..TC-068 re-run with them.
 
-**The mandatory Test Case.** TC-001 — a clocking press held in localStorage and retried for up to 5 minutes, stored with the client timestamp — with TC-002, TC-003, TC-047, TC-048 and TC-050 carrying the retry window, the duplicate key, the session expiry inside the hold and the terminal refusal; TC-080 extends the same path to the claim-absent session that answers 5xx under the old code and makes the script retry to the 300-second window. That set is the Development Case's mandatory Test Case for AC-005.
+**The mandatory Test Case.** TC-001 — a clocking press held in localStorage and retried for up to 5 minutes, stored with the client timestamp — with TC-002, TC-003, TC-047, TC-048 and TC-050 carrying the retry window, the duplicate key, the session expiry inside the hold and the terminal refusal; TC-069 extends the same path to the claim-absent session, which answers 5xx under the old code and drives the script's retry to the 300-second window. That set is the Development Case's mandatory Test Case for AC-005.
 
 **How a case is designed.** A case counts as designed only when the assertion that decides its verdict exists (Development Case § Artifacts and Templates): every case below names that assertion. Scripts and suites are code under `tests/` and are materialized there by the Tester and the Integrator; this artifact carries the design and the assertion each case needs, and the suite structure it belongs to. **No code is committed by this discipline** — the `tests/` tree is written and committed by the Tester, whose execution of these cases is the next stage of this iteration.
 
@@ -58,7 +58,7 @@ A case whose outcome needs a build run cites the Risk List's R011 row for the co
 | a correction whose time falls on another calendar date is stored | TC-062 | UC-011, CON-001 |
 | a published news item carrying a category value outside the four is stored | TC-058 | UC-003, CON-021 |
 | a malformed month reference on the HR report page reaches the month window | TC-056 | UC-009, FR-010 |
-| the report page's default month resolved from the UTC date | TC-057 | UC-009, CON-008, FR-009 — restated to the UC-009 A8 refusal on Issue #34 |
+| a default month resolved from a clock on the HR report page | TC-057 | UC-009, CON-008, FR-009 — restated on Issue #34 to the UC-009 A8 refusal |
 | a clocking row whose shape the baseline forbids — kind, key origin, self-supersession | TC-060 | CON-001, CON-002, TBL-001 |
 | a reference naming no existing row, or a referenced news item deleted | TC-061 | CON-002, NFR-003, TBL-001, TBL-004 |
 | a correction superseding a row of another employee, date or kind | TC-063 | CON-002, TBL-001 |
@@ -71,7 +71,7 @@ A case whose outcome needs a build run cites the Risk List's R011 row for the co
 | row 18 — a press held in localStorage on a shared workstation is delivered under the next employee's session | TC-067 | UC-001, FR-001, AC-005, NFR-004, CON-002 |
 | row 19 — the client timestamp the server accepts is taken as sent, so a workstation clock set wrong writes a time or a calendar date the export reports as fact | TC-068 | UC-001, UC-009, FR-009, CON-008, AC-005 |
 
-**Gaps converted into Test Cases in Construction iteration 1 — TC-069..TC-081.** All thirteen open rows of the Elaboration enumeration converted. Each keeps its number. Two of them (rows 20 and 21) are the UC-001 path's two unasserted failures; the other eleven are the failures of the eight use cases whose screens Construction C-2 and C-3 build — the case is designed now, from the Use-Case Model's scenario and alternative flows, so the assertion exists before the screen does.
+**Gaps converted into Test Cases in Construction iteration 1 — TC-069..TC-081.** All thirteen open rows of the Elaboration enumeration converted. Each keeps its number. Rows 20 and 21 are the UC-001 path's two unasserted failures; the other eleven are the failures of the eight use cases whose screens Construction C-2 and C-3 build — the case is designed now, from the Use-Case Model's scenario and alternative flows, so the assertion exists before the screen does.
 
 | Idea | Now covered by | Targets |
 |---|---|---|
@@ -91,7 +91,7 @@ A case whose outcome needs a build run cites the Risk List's R011 row for the co
 
 **The rows still open: none.** Every row of the enumeration is converted; no idea was dropped and every converted row keeps its number. A new row enters this ledger only when a later execution exposes a failure no TC-NNN hunts.
 
-**Why rows 20 and 21 existed, and what closed them.** Both were exposed by the E-4 execution evidence on the two halves of the UC-001 path it proves — the clocking POST endpoint and the employee's own history read — and no earlier idea hunted either. Row 20 is the second half of SS-01: TC-055 hunts an unauthenticated caller and TC-038 and TC-039 hunt an employee session on the HR-only operations, and neither reaches an authenticated session carrying no AD account claim. Its consequence is one step worse than a wrong status code — the 5xx answer is the class the page script retries to the 300-second window (TC-050), so the employee is sent to HR for a loss the product caused. Row 21 is CON-008 on the employee's own surface: TC-057 hunts the UTC-derived month on the HR report page, TC-008 the UTC-derived calendar date of a stored clocking and TC-028 the export window; the employee's own current-month read carried no case. Both are now TC-069 and TC-070, and the assertion TC-069 names — `AnswerAsync` translating `UnauthenticatedCallerException` to 401 with the session-ended message and writing no row — exists on the integration line (Implementation Model#F10, PR #36).
+**Why rows 20 and 21 existed, and what closed them.** Both were exposed by the E-4 execution evidence on the two halves of the UC-001 path it proves — the clocking POST endpoint and the employee's own history read — and no earlier idea hunted either. Row 20 is the second half of SS-01: TC-055 hunts an unauthenticated caller and TC-038 and TC-039 hunt an employee session on the HR-only operations, and neither reaches an authenticated session carrying no AD account claim. Its consequence is one step worse than a wrong status code — the 5xx answer is the class the page script retries to the 300-second window (TC-050), so the employee is sent to HR for a loss the product caused. Row 21 is CON-008 on the employee's own surface: TC-008 hunts the UTC-derived calendar date of a stored clocking, TC-028 the export's month window and TC-070 the employee's own month read; the HR report page carries no default month at all (TC-057, restated), so it has no month for a clock to resolve. Both rows are now TC-069 and TC-070, and the assertion TC-069 names — `AnswerAsync` translating `UnauthenticatedCallerException` to 401 with the session-ended message and writing no row — exists on the integration line (Implementation Model#F10, PR #36).
 
 **Why the eleven remaining rows converted now rather than in C-2 and C-3.** Their use cases carry no screen until those iterations build them, and an idea with no TC-NNN is a finding whichever iteration builds the screen. The case for each is drawn from the Use-Case Model's main flow and alternatives, so the Tester has an assertion to write in the iteration that lands the screen — and no screen is designed that the declared exclusions forbid.
 
@@ -198,7 +198,7 @@ class "CON-019 design reference conformance" as CON19 {
 }
 
 class "CON-021 news category closed list" as CON21 {
-  registered : TC-058 the store CHECK; TC-082 the filter values; TC-083 the filter values offered
+  registered : TC-058 the store CHECK; TC-082 and TC-083 the filter values
   verdict : covered at the store and at the screen
   gap rows open : none
 }
@@ -207,7 +207,7 @@ class "Coverage Gaps — the ranked ledger" as GAPS {
   rows open : none — every rank 1 and rank 2 idea carries a TC-NNN
   converted in Construction iteration 1 : 13 rows became TC-069 to TC-081
   converted in Elaboration iteration 4 : 3 rows became TC-066 to TC-068
-  converted in Elaboration iteration 3 : 7 rows plus 3 constraint cases became TC-076 to TC-065
+  converted in Elaboration iteration 3 : 7 rows plus 3 constraint cases became TC-056 to TC-065
   converted in Elaboration iteration 2 : 9 ideas became TC-047 to TC-055
 }
 
@@ -258,7 +258,7 @@ A declared item with no test idea is a finding unless the evidence that decides 
 | SS-10 no data migration | a project-level constraint with no runtime path | inspection of the record; the store starts empty |
 | SS-11 internal-network-only | the portal's reachability outside the corporate network | inspection of the record; no Test Case proves reachability, as the Test Evaluation Summary records |
 
-**Test ideas for the eight use cases Construction C-2 and C-3 build.** UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010 and UC-011 now carry a designed end-to-end case each (TC-082..TC-093) plus the gap-converted cases TC-071..TC-080 and TC-081. Their rank 3 and rank 4 ideas are enumerated when the iteration that builds the screen runs its own test design, from the Use-Case Model's alternatives and exception paths, and are held here in no other form.
+**Test ideas for the eight use cases Construction C-2 and C-3 build.** UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010 and UC-011 now carry a designed end-to-end case each (TC-082..TC-093) plus the gap-converted cases TC-071..TC-081. Their rank 3 and rank 4 ideas are enumerated when the iteration that builds the screen runs its own test design, from the Use-Case Model's alternatives and exception paths, and are held here in no other form.
 
 ## Test Case Catalog
 Every case below states the failure it is built to find, its precondition, its input data, the expected outcome read at a named interface point, and the criterion that decides pass or fail.
