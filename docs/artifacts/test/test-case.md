@@ -254,10 +254,11 @@ MECH ..> GAPS : covers the mechanism surface of the three use cases
 note bottom of GAPS
   Sixty-eight Test Cases are registered. Three use cases carry end-to-end
   Test Cases: UC-001, UC-007 and UC-009 — the three the Iteration Plan
-  selects. The other eight land with the iterations that build them; until
-  then a high-risk idea for one of them is a gap, not a waiver. A gap is
-  one numbered row: the failure, the UC-NNN or NFR-NNN it targets, its
-  rank. Row numbers are stable — a converted row keeps its number.
+  selects for Elaboration E-4. The other eight land with the iterations
+  that build them; until then a high-risk idea for one of them is a gap,
+  not a waiver. A gap is one numbered row: the failure, the UC-NNN or
+  NFR-NNN it targets, its rank. Row numbers are stable — a converted row
+  keeps its number in the converted table.
 end note
 @enduml
 ```
