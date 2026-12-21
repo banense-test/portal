@@ -1,6 +1,6 @@
 ## Document Control
 - Phase: Construction
-- Status: Draft — Construction iteration 1
+- Status: Draft — Construction iteration 2
 - Milestone Target: Initial Operational Capability (IOC)
 ## Architectural Representation
 | View | Primary diagram in this document | Depth at this baseline |
