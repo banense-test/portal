@@ -13,12 +13,37 @@ public sealed record ClockingPressRequest(ClockingKind Kind, DateTimeOffset Pres
 public sealed record ClockingPressOutcome(bool Accepted, RecordedClocking? Recorded, string? Refusal);
 
 /// <summary>
+/// The answer API-001 carries: the HTTP status the contract declares (200, 400, 401, 409), the
+/// recorded row on 200 and the reason on every refusal.
+/// </summary>
+public sealed record ClockingPressAnswer(int StatusCode, RecordedClocking? Recorded = null, string? Error = null);
+
+/// <summary>
 /// The clocking POST of COMP-002 — resolves the caller through INT-007 and records the press
 /// through INT-001. The caller's account is the one the session carries (CON-009), never a
 /// value from the request body.
 /// </summary>
 public sealed class ClockingPressHandler
 {
+    /// <summary>API-001: the press was recorded, or it is a duplicate carrying the stored row (AC-005).</summary>
+    public const int OkStatus = 200;
+
+    /// <summary>API-001: the body is malformed — terminal, the script retries nothing.</summary>
+    public const int BadRequestStatus = 400;
+
+    /// <summary>API-001: SS-01 — the session carries no authenticated AD account claim.</summary>
+    public const int UnauthenticatedStatus = 401;
+
+    /// <summary>API-001: the day rule of CON-001 refuses the press — terminal, no retry.</summary>
+    public const int RuleViolationStatus = 409;
+
+    /// <summary>
+    /// The employee-facing reason of the SS-01 answer: the notice names the cause and the act —
+    /// re-authenticate; the press was not recorded (Design Model, UI Patterns — failure notice
+    /// names its cause).
+    /// </summary>
+    public const string SessionEndedMessage = "SS-01: your session ended. Sign in again — the clocking was not recorded.";
+
     private readonly IClocking _clocking;
     private readonly IAuthorisation _authorisation;
 
@@ -26,6 +51,38 @@ public sealed class ClockingPressHandler
     {
         _clocking = clocking ?? throw new ArgumentNullException(nameof(clocking));
         _authorisation = authorisation ?? throw new ArgumentNullException(nameof(authorisation));
+    }
+
+    /// <summary>
+    /// API-001 answered once: the body is parsed (400), the caller is resolved through INT-007
+    /// (SS-01 → 401, the session-expired refusal of the refusal contract) and the press is
+    /// recorded through INT-001 (CON-001 → 409; AC-005 → 200). Every typed refusal this entry
+    /// can reach is translated here, so none reaches the employee as an unhandled error and the
+    /// page script never classifies a session anomaly as a transient failure to retry.
+    /// </summary>
+    public async Task<ClockingPressAnswer> AnswerAsync(
+        ClaimsPrincipal principal, string json, CancellationToken cancellationToken = default)
+    {
+        if (!TryParseRequest(json, out var request, out var parseError))
+        {
+            return new ClockingPressAnswer(BadRequestStatus, Error: parseError);
+        }
+
+        try
+        {
+            var outcome = await HandleAsync(principal, request!, cancellationToken).ConfigureAwait(false);
+            return new ClockingPressAnswer(OkStatus, Recorded: outcome.Recorded);
+        }
+        catch (UnauthenticatedCallerException)
+        {
+            // SS-01: the request carries no authenticated AD account claim. Nothing was written.
+            return new ClockingPressAnswer(UnauthenticatedStatus, Error: SessionEndedMessage);
+        }
+        catch (ClockingRuleViolationException violation)
+        {
+            // CON-001: a second effective Clock In on that date, or a Clock Out with no Clock In.
+            return new ClockingPressAnswer(RuleViolationStatus, Error: violation.Message);
+        }
     }
 
     public async Task<ClockingPressOutcome> HandleAsync(

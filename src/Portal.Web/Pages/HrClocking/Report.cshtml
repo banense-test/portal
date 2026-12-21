@@ -14,7 +14,11 @@
     <main>
         <h1>Clocking report</h1>
 
-        @if (Model.Refused)
+        @if (Model.SessionExpired)
+        {
+            <p role="status">Your session ended. Sign in again.</p>
+        }
+        else if (Model.Refused)
         {
             <p role="status">This screen is for the HR Administrator.</p>
         }
@@ -37,7 +41,7 @@
                 <p role="status">No connection. Nothing was exported — try again when the network is available.</p>
             }
 
-            <a asp-page="HrClocking/Report" asp-page-handler="Export" asp-route-year="@Model.Year" asp-route-month="@Model.Month">Export CSV</a>
+            <a href="/HrClocking/Report?handler=Export&amp;year=@Model.Year&amp;month=@Model.Month">Export CSV</a>
         }
     </main>
 </body>

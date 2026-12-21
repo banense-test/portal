@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Portal.Api.Export;
 using Portal.Api.Identity;
+using Portal.Domain.Clocking;
 using Portal.Infrastructure.AdDirectory;
 
 namespace Portal.Web.Pages.HrClocking;
@@ -11,8 +12,9 @@ namespace Portal.Web.Pages.HrClocking;
 /// INT-003 (UC-009); the guard is the HR AD group rendered and INT-007 RequireHrAsync refused
 /// server-side (NFR-005, SS-02). A directory that cannot be read refuses inline with no
 /// partial file (UC-009 A7). A malformed month reference is refused inline as well — never
-/// defaulted, never thrown (CR #27, TC-056, UC-009 A8). The month overview of INT-002 is the
-/// UC-010 increment.
+/// defaulted, never thrown (CR #27, TC-056, UC-009 A8). The session-expired refusal (SS-01)
+/// is its own inline state, distinct from the HR-only refusal. The month overview of INT-002
+/// is the UC-010 increment.
 /// </summary>
 public class ReportModel : PageModel
 {
@@ -27,7 +29,11 @@ public class ReportModel : PageModel
 
     public Caller? Caller { get; private set; }
 
+    /// <summary>SS-02: the authenticated caller is not in the HR AD group.</summary>
     public bool Refused { get; private set; }
+
+    /// <summary>SS-01: the session carries no authenticated AD account — re-authenticate.</summary>
+    public bool SessionExpired { get; private set; }
 
     public bool NoConnection { get; private set; }
 
@@ -46,14 +52,14 @@ public class ReportModel : PageModel
         }
         catch (UnauthenticatedCallerException)
         {
-            Refused = true;
+            SessionExpired = true;
         }
         catch (HrAuthorisationException)
         {
             Refused = true;
         }
 
-        if (!Refused && !IsMonthInRange())
+        if (!Refused && !SessionExpired && !ClockingDay.IsCalendarMonth(Year, Month))
         {
             MonthRefused = true;
         }
@@ -70,7 +76,7 @@ public class ReportModel : PageModel
         }
         catch (UnauthenticatedCallerException)
         {
-            Refused = true;
+            SessionExpired = true;
             return Page();
         }
         catch (HrAuthorisationException)
@@ -81,7 +87,7 @@ public class ReportModel : PageModel
 
         // UC-009 A8, TC-056: a malformed month reference is refused inline before any exporter
         // call — nothing is read and no file is produced for a month nobody asked for.
-        if (!IsMonthInRange())
+        if (!ClockingDay.IsCalendarMonth(Year, Month))
         {
             MonthRefused = true;
             return Page();
@@ -99,12 +105,4 @@ public class ReportModel : PageModel
             return Page();
         }
     }
-
-    /// <summary>
-    /// A malformed month reference (year absent or outside 1..9999, month outside 1..12) is
-    /// refused inline: neither INT-002 nor INT-003 is called, nothing is read, no file is
-    /// produced (CR #27, TC-056, Design Model UC-009 A8).
-    /// </summary>
-    private bool IsMonthInRange()
-        => Year is >= 1 and <= 9999 && Month is >= 1 and <= 12;
 }
