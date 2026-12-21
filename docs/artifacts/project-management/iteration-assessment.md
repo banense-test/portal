@@ -2841,3 +2841,87 @@ end note
 
 **Whether the phase advances is not this record's to declare.** The LCA milestone review re-inspects every open finding record on this baseline, and the stakeholder is asked at Gate B, once, by the Management Reviewer after a satisfactory review. Six of the fourteen exit criteria the plan carried are met, seven partly met, one follows this record; this record states the facts the review weighs.
 
+### Construction iteration 1 — rework required
+
+**The findings the ledger carries open at this assessment — thirteen records, no Critical.** They are listed as the findings ledger carries them now; the milestone review that follows re-inspects every one, and closure is the recording lens's act in that review, not this record's.
+
+| Finding | Severity | Criterion | Owner | Disposition at this assessment |
+|---|---|---|---|---|
+| Design Model#F6, Use-Case Model#F6, Test Case#F2 (Reviewer, three records, one logical defect) — the six directory-area Realizes edges (ACL-016, CLS-026, INT-009 → UC-007, UC-009) stood SUSPECT | Major | trace-gap | System Analyst (trace-repository steward) | **Corrected** — the trace tree read at this assessment returns all six edges with no SUSPECT marker, at both the class and the use-case ends. Closure is the Reviewer lens's act |
+| Implementation Model#F10 (Code Reviewer) — the clocking POST endpoint missed the claim-absent half of SS-01 | Minor | contained-defect | Implementer | **Corrected** — the remediation is delivered on PR #36, which the Change Request ledger records closed; the Code Reviewer lens's record stands open until its next reconcile pass verifies the 401 translation on the integration line, its own stated condition. No rework outstanding from the owner |
+| Implementation Model#F11 (Code Reviewer) — the employee notice embeds the mechanism id "SS-01: " in copy the employee reads | Info | observation | Implementer | **Observation only** — optional polish, no gate; no action required |
+| Iteration Assessment#F5 and #F6 (Management Reviewer) — the Elaboration E-4 O2, O5 and phase-objective rows, and the EC-36 cell, carried a superseded negated gate verdict | Minor | contained-defect | Project Manager | **Corrected** — the Elaboration E-4 block now reads EC-36 met on the Architecture Baseline Gate verdict the Software Architecture Document records (accepted, architectural conformance on `PR #33`, the E-4 close vehicle), with the remaining half on EC-30. Closure is the Management Reviewer lens's act |
+| Iteration Plan#F3 (Management Reviewer and Reviewer — one defect, two lens records) — R003 was unnamed in the E-4 plan's risk set | Minor | contained-defect | Project Manager | **Corrected** — the Iteration Objectives section now carries the Construction C-1 objectives, where R003 is named among the risks the iteration confronts in magnitude order, with the CON-017 clause |
+| Risk List#F4 (Management Reviewer and Reviewer — one defect, two lens records) — the R011 clause overstated the emptiness of the head | Minor | contained-defect | Project Manager | **Corrected** — the R011 row now states the observation the run at the head supports and cites the Software Architecture Document's Architecture standing; the register was re-read in full at this close |
+| Test Evaluation Summary#F10 (Reviewer) — the Defects and Incidents table lagged the live tracker | Minor | contained-defect | Test Manager | **Corrected** — the section is restated from a live tracker read (28 issues — 25 open, 3 closed; #34 closed; #40 and #41 listed with their severities and priorities). Closure is the Reviewer lens's act |
+| Vision#F2 (Reviewer) — Document Control dated the Vision to Inception and the interface bullet claimed an LDAP group-membership read | Minor | contained-defect | System Analyst | **Corrected** — Document Control reads Phase: Construction, Status: Approved — Construction iteration 1, Milestone Target: IOC; the interface bullet reads no LDAP group-membership read (NFR-005). Closure is the Reviewer lens's act |
+
+**One trace-state defect this assessment found that no finding of the ledger yet names.** The trace tree records three links of the `Tests` edges of TC-057 as **SUSPECT**: `TC-057 → UC-009` and `TC-057 → UC-010` to the System Analyst, and `TC-057 → CLS-007` to the Designer — the ends that changed when the Test Designer restated the case under Issue #34. The owners clear them by reviewing the restatement against each end and recording the resolution; a suspect trace left open at the milestone is a Major trace gap by the precedent of the six directory-area edges. Not a scope question and not a risk of the register.
+
+**No Critical finding is open.** No finding was recorded as closed by this iteration: closure belongs to the recording lens, in the review that follows.
+
+**The two variances are registered as risks, not as findings.** Variance Q (the iteration-close pull request is open on one build-structure remediation; EC-62 and EC-63 not met, EC-64, EC-65 and EC-68 partly met) and variance R (the spend) are recorded above with root cause and adjustment and each carries its trace into the Risk List — R015 re-scored High, R016 raised, R007 High. No artifact is defective for either.
+
+```plantuml
+@startuml
+title Portal — the findings open at the Construction iteration 1 close, by severity, and what closes each
+
+skinparam classAttributeIconSize 0
+
+package "Major — 3 records, one logical defect" as MAJ {
+  class "Design Model F6 · Use-Case Model F6 · Test Case F2  Reviewer\ntrace-gap — the six directory-area Realizes edges stood SUSPECT\nstatus at this assessment : the trace tree returns them clean,\nclosure is the Reviewer lens act" as TR
+}
+
+package "Minor — 8 records" as MIN {
+  class "Implementation Model F10  Code Reviewer\nremediation delivered on PR 36 which the ledger records closed;\nthe lens reconciles at its next pass" as IM10
+  class "Iteration Assessment F5 and F6  Management Reviewer\nthe Elaboration E-4 rows and EC-36 cell — corrected in this artifact" as IA5
+  class "Iteration Plan F3  Management Reviewer and Reviewer\nR003 unnamed — corrected, the C-1 objectives name it" as IP3
+  class "Risk List F4  Management Reviewer and Reviewer\nthe R011 clause — corrected at this close re-read" as RL4
+  class "Test Evaluation Summary F10  Reviewer\nthe tracker lag — corrected from a live read" as TES10
+  class "Vision F2  Reviewer\nDocument Control and the interface bullet — corrected" as V2
+}
+
+package "Info — 1 record" as INFO {
+  class "Implementation Model F11  Code Reviewer\noptional polish on the employee notice — no gate" as IM11
+}
+
+package "Found by this assessment, not yet a recorded finding" as NEW {
+  class "the Tests edges of TC-057 stand SUSPECT\nTC-057 to UC-009 and UC-010 — System Analyst\nTC-057 to CLS-007 — Designer\nthe ends changed when Issue 34 restated the case" as SUSP
+}
+
+class "Iteration Assessment — written before the milestone review" as REC {
+  status : the thirteen ledger records are listed,
+  never as closed — closure is the recording lens act
+  critical : none open
+}
+
+TR --> REC
+IM10 --> REC
+IA5 --> REC
+IP3 --> REC
+RL4 --> REC
+TES10 --> REC
+V2 --> REC
+IM11 --> REC
+SUSP --> REC
+
+note bottom of REC
+  No Critical finding is open. The milestone review that follows
+  re-inspects every record above; this record states facts, not verdicts.
+end note
+@enduml
+```
+
+**Scope and plan adjustments for the next iteration — recorded now, scheduled in the plan.**
+
+1. **EC-62, EC-63, EC-64, EC-65 and EC-68 carry into the next Construction iteration with their wording intact** — no criterion reworded, none waived (Iteration Plan, Evaluation Criteria).
+2. **The duplicate workflow file is the first work item of Implementation** — the Implementer deletes `github/workflows/ci.yml` and the `github/` directory from `PR #39`; the Software Architect re-verdicts the pull request on build structure; the Integrator merges `PR #39` onto `main` and tags its baseline; the declared build `.github/workflows/ci.yml` runs at the then-head (R015's avoid stage, `priority:critical` by what it holds).
+3. **The executed results are re-read at the then-head of `main`** — the three named paths on the head, behind EC-65; and the assertions Issues #17, #18, #19, #28, #35, #40 and #41 name are the Tester's and the Test Designer's work behind R016's avoid stage.
+4. **The Designer lands the two Design Model contract rows** — `INT-005`'s refusal contract and `API-001`'s 401 answer for the SS-01 refusal — behind EC-68.
+5. **The owners review and clear the three SUSPECT `Tests` links of TC-057** before the milestone is asked.
+6. **No risk is retired this read and none is upgraded on a guess** — R008 kept open with the half a test result removed and the half it did not; R015 re-scored High on its materialisation; R016 raised; R011, R013 and R014 stand retired (Risk List).
+7. **This iteration's measurement is recorded here and in the Risk List's R007 row and is quoted nowhere else** — a per-iteration observation, not a phase actual: the measured actuals the system records cover the two closed phases (Inception 3 iterations, 21,539,828 tokens, 1.2 h agent time, 60 min queue; Elaboration 4 iterations, 95,516,963 tokens, 3.2 h agent time, 60 min queue). The next plan's forecast base is those actuals, in both currencies, apart (this record, Adherence to Plan; Iteration Plan).
+8. **No declared scope is cut or deferred, and no agent role is added.** Eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011; the remedy for a phase that does not close is another iteration, never a scope cut and never more parallel roles.
+
+**Whether the phase advances is not this record's to declare.** The IOC milestone review re-inspects every open finding record on this baseline, and the stakeholder is asked at Gate C, once, by the Management Reviewer after a satisfactory review. Four of the eleven exit criteria the plan carried are met, three partly met, two not met, one is this record and one follows it; this record states the facts the review weighs.
+
