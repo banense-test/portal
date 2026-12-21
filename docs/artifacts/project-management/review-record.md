@@ -384,11 +384,11 @@ end note
 
 **[FINDINGS] read=Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Iteration Assessment, Review Record, Design Model, Test Case, Change Request, User Documentation, Implementation Model; unread=none; open Critical=0, open Major=6 [Design Model#F7 · Reviewer; Use-Case Model#F7 · Reviewer; Software Architecture Document#F7 · Reviewer; Test Case#F3 · Reviewer; Implementation Model#F1 · Reviewer; Implementation Model#F2 · Reviewer], open Minor=4 [Risk List#F5 · Management Reviewer; Iteration Assessment#F7 · Management Reviewer; Test Evaluation Summary#F10 (occurrence 2) · Reviewer; Implementation Model#F10 (occurrence 2) · Code Reviewer], open Info=1 [Implementation Model#F11]**
 
-The counts are copied from the omnibus findings ledger read this round plus the Implementation Model read by name; no artifact unread. The 15 open records above are the full open surface AT THIS MILESTONE — nothing is closed by prose, and every count in this block is copied from the ledger line.
+The counts are copied from the omnibus findings ledger read this round plus the Implementation Model read by name; no artifact unread. The 11 open records above are the full open surface AT THIS MILESTONE (6 Major + 4 Minor + 1 Info) — nothing is closed by prose, and every count in this block is copied from the ledger line.
 
 ```plantuml
 @startuml
-title Portal — IOC milestone review: the 15 open findings of this milestone, each with its closer (0 Critical, 6 Major, 4 Minor, 1 Info)
+title Portal — IOC milestone review: the 11 open findings of this milestone, each with its closer (0 Critical, 6 Major, 4 Minor, 1 Info)
 
 skinparam classAttributeIconSize 0
 
@@ -424,7 +424,7 @@ package "6 Major records, 5 logical defects" as MAJ {
   }
 }
 
-package "4 Minor records, 3 logical defects" as MIN {
+package "4 Minor records, 4 logical defects" as MIN {
   class "Risk List#F5" as FRM {
     contained-defect — the avoided-set
     and suspect-pair wording (two prose sites)
@@ -514,7 +514,7 @@ Both concerns were raised via `raise_inspection_concern` this round and route to
 
 #### The findings the ledger carries RESOLVED this milestone (verified, not restated in prose)
 
-The following resolutions were read live this round with their verification evidence, and are closed in the ledger's own records: Design Model#F3/#F4/#F5, Software Architecture Document#F6 (E-3/E-4 generation), Use-Case Model#F6, Design Model#F6, Test Case#F2, Vision#F2, Iteration Plan#F3 (two lens records), Risk List#F4 (two lens records), Iteration Assessment#F5/#F6 (all 2026-12-21), Review Record#F2 (Gate B progression, closed at the E-4 grant), Implementation Model#F10 (occurrence 1, E-4). The current open set above is the full open surface AT THIS MILESTONE — nothing is closed by prose.
+The following resolutions were read live this round with their verification evidence, and are closed in the ledger's own records: Design Model#F3/#F4/#F5, Software Architecture Document#F6 (E-3/E-4 generation), Use-Case Model#F6, Design Model#F6, Test Case#F2, Vision#F2, Iteration Plan#F3 (two lens records), Risk List#F4 (two lens records), Iteration Assessment#F5/#F6 (all 2026-12-21), Review Record#F2 (Gate B progression, closed at the E-4 grant), Implementation Model#F10 (occurrence 1, E-4). The current open set is the 11 records the ledger line above carries — nothing is closed by prose.
 
 ### Code Reviewer lens
 <!-- review: Construction I1 -->
