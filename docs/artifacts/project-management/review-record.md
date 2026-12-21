@@ -322,158 +322,73 @@ The three round-1 concerns were answered, each upheld by its lens with its own k
 0 dismissed, 0 without an answer. Round 2 verified the answers against live reads: the omnibus ledger reads as the table above carries it; the re-recorded inspections carry the Fail on the questioned points only, every other verdict unchanged; the trace re-probes of UC-007 and UC-009 read 28 and 35 links with the six directory-area Realizes edges still marked «SUSPECT → System Analyst» and every TC row and other Realizes edge clean — nothing the answers depend on has moved beneath them, and nothing was remediated under them that would void a finding. **0 new concerns: the review is satisfactory.**
 
 ### Code Reviewer lens
-<!-- review: Elaboration I4 -->
+<!-- review: Construction I1 -->
 
-#### PR #24 (R014 composition root) — re-review, terminal decision APPROVED
+#### PR approval loop (Construction iteration 1) — findings, evidence and the verdict carried on each PR
 
-The diff answers the four requested changes of review 6431265244; each was verified on the head before the verdict:
+<!-- review: Construction C-1 -->
 
-| Finding | Criterion | Verified on the reworked head |
-|---|---|---|
-| Implementation Model#F7 (Major) | design-divergence | FIXED — `Program.cs` calls the four module extensions and nothing else (`AddIdentityModule`, `AddDirectoryModule`, `AddClockingModule`, `AddExportModule`, one line each); the `/api/clocking/press` mapping lives in `ClockingModule.MapClockingEndpoints()` in `src/Portal.Web/Composition/`, called as one line; the parse stays in `ClockingPressHandler.TryParseRequest`; the `Portal.Api.Clocking` / `Portal.Domain.Clocking` using directives are gone from the host file. The csproj and appsettings adjustments are additive, not wholesale rewrites — the composition-root rule of CONTRIBUTING §3 and the SAD Implementation View holds |
-| Implementation Model#F8 (Minor) | contained-defect | FIXED — `clocking-retry.js` branches by response class: a 4xx answer is the server's decision on the press and is permanent (pending press cleared, the server's message shown once, no retry, no HR referral); 5xx and network failures enter the five-minute window. Asserted by execution in the harness scenarios |
-| Implementation Model#F9 (Minor) | contained-defect | FIXED — the SAD's named script-harness test area has landed: `tests/Portal.Tests/Script/ClockingRetryScriptHarnessTests.cs` executes `clocking-retry.js` through Node (`tests/scripts/clocking-retry.harness.mjs`) against a staged clocking page — stub DOM, stub localStorage, stub fetch, virtual clock — and asserts the hold, the same-key/same-timestamp retry, the window expiry to the report-to-HR message, the pending restore, the 4xx refusal and the 5xx retry. CI provisions Node 22 (`setup-node`, `.github/workflows/ci.yml`) and a missing runtime fails the run rather than passing silently — the missing-precondition rule of the Development Case holds. AC-005's client branch is now CI-covered |
-| Implementation Model#F6 (Minor) | contained-defect | RETIRED by vehicle decision — the corrected `IsMonthInRange()` form (year 1..9999 and month 1..12, refused inline in both handlers before any exporter call, six-case TC-056 theory with `SpyClockingExport` proving `INT-003` is never called) rides this head; PR #10's head is unchanged (run 50628360390) and held from merge by the approved change request #15. PR #24 is the UC-009 review vehicle; the throwing form never reaches the integration line |
+**S_RECONCILE (prior findings of this lens): one open record at entry.** Implementation Model#F10 (Minor, contained-defect, PR #24 origin): its file read on the integration line `iteration/C1` (ClockingModule.cs, sha eb96b72f) still carries the single-catch translation — the SS-01 half of the refusal contract is still untranslated at the POST endpoint. **Decision: leave open** — the defect persists in the integration line; re-recorded under its key before the verdicts (occurrence 2, updated in place). State update recorded in that entry: the remediation is delivered on PR #36 of this queue and the closure rides its merge, to be verified at the next reconcile pass. Closed=0, deferred=0, rejected=0, left-open=1.
 
-Module inventory (8 of the SAD Implementation View's areas, all inspected): composition root; clocking POST + page script; directory (LDAP gateway `CLS-026` — criteria pushed into the RFC 4515 filter, wire-proven against the TCP stand-in including the empty job-title/extension entry, `DirectoryReadUnavailableException` on an unreachable directory, nothing cached); category read side (`CLS-021`/`INT-006` read-only, the audited UC-008 write path correctly deferred); export + HR report page (`CLS-015`/`CLS-016`/`INT-003` — the FR-009 eight-column contract, the Europe/Madrid month window, HH:mm without seconds, two-decimal hours from the recorded times not the minute-rounded display values, empty-never-zero on an incomplete day, `Corrected` Y/N, the supersession effective row, comma escaping, ISO 8601 date); identity (`CLS-023`/`INT-007` — two levels from the AD group claim only per NFR-005, the worker category never consulted, placeholders from configuration per CON-017); domain closed lists (CON-005's four values, an outside-list value refused); test stand-ins (`StandInLdapServer` is a loopback TCP service the gateway binds to — a service the adapter connects to, never an in-process object replacing the adapter). Dual coverage holds per module: black-box contract tests plus white-box branch tests, and the latency test states plainly that the 1-second budget it asserts is the server-side engineering target on the stand-in store while the full-page-load measure remains a human round on the corporate network. Build tree: every changed file lands under `src/` or `tests/`; the traceability trailer cites R014 and UC-001; the build-status gate is green on the head (run 50770928471).
+**Re-recording the persisting defect (in place, under key F10):**
 
-New defect this pass — one, Minor:
+| Finding | Key (occurrence) | Criterion | Evidence read this turn | Remediation |
+|---|---|---|---|---|
+| The clocking POST endpoint's SS-01 half is unanswered on the integration line | Implementation Model#F10 (occurrence 2) | contained-defect (Minor) | `src/Portal.Web/Composition/ClockingModule.cs` on `iteration/C1` (sha eb96b72f): `MapClockingEndpoints` catches `ClockingRuleViolationException` only; the claimless-authenticated session still answers 5xx and the page script retries it for five minutes | Delivered on PR #36 — `ClockingPressHandler.AnswerAsync` catches `UnauthenticatedCallerException` → 401 with the session-ended reason; module delegates; the white-box test asserts a claimless principal is answered 401 and writes no row. Close on the merge; verify the 401 translation on the integration line at the next reconcile pass |
 
-| Finding | Criterion | Description and remediation |
-|---|---|---|
-| Implementation Model#F10 (Minor) | contained-defect | The clocking POST endpoint in `ClockingModule.MapClockingEndpoints` catches only `ClockingRuleViolationException` → 409. SS-01 has two halves: no authenticated session (refused upstream by `RequireAuthorization`) and an authenticated session carrying no AD account claim — the second reaches `PortalAuthorizer.ResolveCallerAsync`, throws `UnauthenticatedCallerException`, and nothing translates it, so the employee receives an unhandled 500 while every page handler maps the same exception to an inline refusal. The page script then classifies the 5xx as transient and retries for five minutes before the report-to-HR message — a self-inflicted out-of-band HR report. Remediation: catch `UnauthenticatedCallerException` in the POST endpoint and answer the SS-01 refusal inline exactly as the page handlers do; add the white-box test (authenticated principal, absent account claim → refusal, no row written). Rides the next Implementer turn on the approved chain — it does not reopen the R014 verdict |
+**New record this pass (Info — no action required):**
 
-```plantuml
-@startuml
-title Code Review compliance matrix - PR #24 (R014) re-review, Elaboration E4
+| Finding | Key | Criterion | Evidence | Recommendation |
+|---|---|---|---|---|
+| The employee-facing SS-01 notice embeds the internal mechanism id | Implementation Model#F11 | observation (Info) | PR #36 `SessionEndedMessage` reads "SS-01: your session ended. Sign in again — the clocking was not recorded." — content conformant (cause + act, one message per answer); the "SS-01: " prefix leaks the internal identifier into employee copy | Strip the prefix ("Your session ended. Sign in again — the clocking was not recorded."); keep the id in test assertions. Optional polish, no rework gate |
 
-skinparam objectStyle rectangle
+**Per-PR terminal dispositions (both emitted the same turn the diff was read):**
 
-object "PR queue\nS1 discovery" as Q1
-Q1 : ready-for-review branches = 0
-Q1 : open PRs = 7 - classification objects
-Q1 : no stakeholder order names a PR
-object "Build-status gate" as Q2
-Q2 : Pass - run 50770928471 green
-Q2 : head 4d963235ffe, reworked head
-object "Programming guidelines\nCONTRIBUTING 3" as Q3
-Q3 : Pass - pinned stack, sources, composition
-Q3 : no new dependency (CR-gated)
-object "Design Model conformance" as Q4
-Q4 : Pass - INT-001..INT-009 contracts match
-Q4 : inventory classes CLS-002, 004, 007, 015, 016, 019, 021, 023, 026
-object "Dual coverage test" as Q5
-Q5 : Pass - black-box + white-box per module
-Q5 : script harness EXECUTES the page script
-object "Traceability trailer" as Q6
-Q6 : Pass - R014 / UC-001 in the PR title
-object "Build-tree coverage" as Q7
-Q7 : Pass - every changed file under src/ or tests/
-object "Stand-in pattern - CON-017" as Q8
-Q8 : Pass - TCP service the gateway binds to
-Q8 : not an in-process interface replacement
+| PR | Modules inspected (SAD Implementation View areas) | CI | Criteria outcome | Verdict |
+|---|---|---|---|---|
+| **PR #36** — UC-001 clocking (review 6441394007) | 7 of 7: `src/Portal.Api/Clocking` (API-001 handler) · `src/Portal.Domain/Clocking` (day guard) · `src/Portal.Web/Composition` · `Pages/Clocking` (CLS-002) · `Pages/HrClocking` (CLS-007) · `Pages/Index` · `tests/` (unit + web) | run 50814417024 green, head daff9bb0 | 0 Critical, 0 Major; 1 Info (F11) | **APPROVED** |
+| **PR #37** — UC-007 directory (review 6441397756) | 2 of 2: `Pages/Directory` (CLS-004) · `tests/Portal.Tests/Unit` | run 50814085785 green, head b0339e36 | 0 Critical, 0 Major | **APPROVED** |
 
-Q1 -[hidden]down-> Q2
-Q2 -[hidden]down-> Q3
-Q3 -[hidden]down-> Q4
-Q4 -[hidden]down-> Q5
-Q5 -[hidden]down-> Q6
-Q6 -[hidden]down-> Q7
-Q7 -[hidden]down-> Q8
-@enduml
-```
+Key conformance evidence per PR: PR #36 — `AnswerAsync` implements the API-001 answer table verbatim (400 malformed / 401 SS-01 / 409 CON-001 / 200 record-duplicate), the SS-01 refusal is translated in the component's own area; CLS-002's export entry matches the boundary table (INT-001, INT-004, INT-003) with both inline export refusals (UC-009 A7/A8, UC-010 A6); the day guard carries no CLS label; `Program.cs` untouched (composition-root rule); `IsCalendarMonth` runs in the page handlers before INT-002/INT-003; press path writes no audit row (SS-03); every refusal branch asserts store.RowCount == 0 or spy.Calls == 0 (dual coverage: black-box on the endpoint statuses, white-box on the branches). PR #37 — the SS-01 inline state on CLS-004 reads/caches nothing; the white-box proof asserts `directory.ReadCount == 0` with the stand-in loaded; R001's empty-empty path and one-message-per-answer rule intact; no composition-root or store change. Both PRs: every changed file inside `src/` + `tests/`; UC trailers present (`Implements: UC-001` / `Implements: UC-007`); builds green at the head.
+
+**Defect distribution of this pass:** 0 Critical · 0 Major · 0 new Minor · 1 Info; 1 prior Minor re-recorded with its remediation delivered in the queue.
 
 ```plantuml
 @startuml
-title Defect distribution - Implementation Model, Code Reviewer lens
+title Compliance matrix — Construction C-1 PR approval loop
 
-skinparam objectStyle rectangle
+object "PR #36 — UC-001 (review 6441394007)" as P36
+P36 : CI run 50814417024 green (daff9bb0)
+P36 : base iteration/C1 — correct
+P36 : trailer Implements: UC-001
+P36 : modules inspected 7 of 7
+P36 : API-001 table conformance — Pass
+P36 : F10 remediation delivered — Pass
+P36 : dual coverage + no-row asserts — Pass
+P36 : build tree src/+tests/ — Pass
+P36 : disposition APPROVED
 
-object "F1 - dead News module\nMajor - design-divergence" as F1
-F1 : Resolved E2
-F1 : PR #1 head reworked
-object "F2 - store asserted,\nnever executed" as F2
-F2 : Major - design-divergence
-F2 : Resolved E2 - PostgresStoreIntegrationTests
-object "F3 - LDAP gateway never\non the wire" as F3
-F3 : Major - untested-delivery
-F3 : Resolved E2 - wire tests
-object "F4 - parallel store\ncontract" as F4
-F4 : Major - design-divergence
-F4 : Resolved E2 - removed
-object "F5 - unowned UC-008\nwrite path" as F5
-F5 : Major - design-divergence
-F5 : Resolved E2 - read-only
-object "F6 - DefaultMonth Year=0" as F6
-F6 : Minor - contained-defect
-F6 : Resolved E4 - TC-056 vehicle on PR #24
-object "F7 - endpoint inline\nin Program.cs" as F7
-F7 : Major - design-divergence
-F7 : Resolved E4 - module extension
-object "F8 - 409 retried as\ntransient" as F8
-F8 : Minor - contained-defect
-F8 : Resolved E4 - response-class branch
-object "F9 - script only\ntext-asserted" as F9
-F9 : Minor - contained-defect
-F9 : Resolved E4 - Node harness
-object "F10 - POST misses the\nSS-01 claim half" as F10
-F10 : Minor - contained-defect
-F10 : OPEN - recorded E4, next Implementer turn
+object "PR #37 — UC-007 (review 6441397756)" as P37
+P37 : CI run 50814085785 green (b0339e36)
+P37 : base iteration/C1 — correct
+P37 : trailer Implements: UC-007
+P37 : modules inspected 2 of 2
+P37 : SS-01 inline state reads nothing — Pass
+P37 : dual coverage (ReadCount == 0) — Pass
+P37 : R001 empty-empty intact — Pass
+P37 : build tree src/+tests/ — Pass
+P37 : disposition APPROVED
 
-F1 -[hidden]right-> F2
-F2 -[hidden]right-> F3
-F3 -[hidden]right-> F4
-F4 -[hidden]right-> F5
-F5 -[hidden]right-> F6
-F6 -[hidden]right-> F7
-F7 -[hidden]right-> F8
-F8 -[hidden]right-> F9
-F9 -[hidden]right-> F10
-@enduml
-```
+object "Implementation Model#F10 (occ 2)" as F10
+F10 : defect persists on iteration/C1
+F10 : remediation rides PR #36
+F10 : close at the next reconcile pass
 
-```plantuml
-@startuml
-title Terminal-disposition state of the open pull requests - gate enforcement view
+F10 ..> P36 : the fix is in
 
-skinparam objectStyle rectangle
-
-object "PR #24 - R014 vehicle" as P24
-P24 : feature/E3-R014 -> iteration/E3
-P24 : disposition APPROVED
-P24 : review 6437835951
-P24 : F6-F9 verified resolved on the head
-object "PR #13 - R006 vehicle" as P13
-P13 : feature/E1-R006 -> iteration/E2
-P13 : disposition pending
-object "PR #12 - R001 vehicle" as P12
-P12 : feature/E1-R001 -> iteration/E2
-P12 : disposition pending
-object "PR #10 - UC-009 vehicle" as P10
-P10 : feature/E2-uc009 -> iteration/E2
-P10 : disposition pending
-object "PR #3 / #2 / #1 - E1 originals" as P3
-P3 : heads feature/E1-R001 and E1-R006
-P3 : disposition pending
-object "pending note" as HOLD
-HOLD : re-review vehicles hold their rework orders
-HOLD : on approved CRs 15, 5, 6, 7 and 8
-HOLD : the E-2 chain re-review is the next
-HOLD : reviewer turn on those vehicles
-
-P24 --> P13 : register order
-P13 --> P12 : then
-P12 --> P10 : then
-P10 --> P3 : then
-P3 --> P2 : then
-P2 --> P1 : then
-
-P13 ..> HOLD
-P12 ..> HOLD
-P10 ..> HOLD
-P3 ..> HOLD
-P2 ..> HOLD
-P1 ..> HOLD
+note bottom of F10
+  One prior Minor re-recorded in place, not duplicated.
+end note
 @enduml
 ```
 
