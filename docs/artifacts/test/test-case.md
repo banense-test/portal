@@ -1219,32 +1219,27 @@ end note
 
 ### Verdicts — the catalog distribution
 
-**Distribution over the 68 registered cases**, read at the Elaboration iteration 4 Architecture Test Execution — CI run 50773104620 on the merged iteration branch `iteration/E3` at a67c82ca (success). The per-case verdict, the assertion that decides it and the change request behind every Partial and Blocked case are stated in **Architecture Test Execution Findings** above. 24 + 1 + 17 + 23 + 3 = 68.
+**What is carried into Construction iteration 1.** The Elaboration iteration 4 execution read at CI run 50773104620 on `iteration/E3` at a67c82ca covered TC-001..TC-068: twenty-four Pass, one Fail (TC-057), seventeen Partial, twenty-three Blocked, three Not run. Each per-case verdict, the assertion that decides it and the change request behind every Partial and Blocked case stand in **Architecture Test Execution Findings** above; that table is unchanged.
+
+**What Construction iteration 1 changes in the distribution.** TC-057's Fail is withdrawn with the restatement on Issue #34: the case's designed expectation presumed a default month UC-009 A8 forbids, and the page correctly refuses an absent month inline. TC-057 is now **Designed, not executed**. TC-069..TC-094 are **Designed, not executed** — twenty-six new cases; the Tester executes them against the Construction build of `iteration/C1`, and their verdicts are recorded in this artifact at that stage.
 
 ```plantuml
 @startuml
-title Portal — verdict distribution over the catalog: Elaboration E-4 execution at iteration/E3, run 50773104620
+title Portal — verdict distribution over the catalog at the Construction iteration 1 design: 94 cases
 
 skinparam classAttributeIconSize 0
-
-class "Build state read" as B {
-  main head : run 50775995499 at 87bd5502 — success — store half only
-  iteration/E3 : run 50773104620 at a67c82ca — success — the merged composed ref
-  candidate : feature/E3-R014-composition-root, run 50770928471 at 4d963235 — success
-}
 
 class "Pass — 24" as PASS {
   cases : TC-001, TC-003, TC-004, TC-005, TC-012, TC-014, TC-015, TC-016,
   TC-017, TC-018, TC-020, TC-021, TC-022, TC-023, TC-024, TC-025, TC-027,
   TC-029, TC-030, TC-032, TC-033, TC-048, TC-050, TC-056
-  ref : run 50773104620 at a67c82ca
+  ref : CI run 50773104620 at iteration/E3 a67c82ca — carried
 }
 
-class "Fail — 1" as FAIL {
-  cases : TC-057
-  actual : the report page refuses an absent month inline and
-  carries no default month — UC-009 A8
-  defect : Issue 34
+class "Fail — 0" as FAIL {
+  case : TC-057
+  state : withdrawn with the restatement on Issue 34 —
+  Designed, not executed
 }
 
 class "Partial — 17" as PART {
@@ -1268,16 +1263,24 @@ class "Not run — 3" as NRUN {
   source : human measurement on the corporate network — Risk List R010
 }
 
-PASS --> B
-FAIL --> B
-PART --> B
-BLOCK --> B
-NRUN --> B
+class "Designed, not executed — 27" as DESIGNED {
+  cases : TC-057 restated, TC-069 to TC-094
+  lands : TC-069 and TC-070 with Construction C-1;
+  TC-071 to TC-089 with C-2; TC-090 to TC-093 with C-3;
+  TC-081 at the rendered UI; TC-094 in the human round
+  owner : Tester — executes against the Construction build
+  of iteration/C1 and records the verdict
+}
 
-note bottom of B
-  24 + 1 + 17 + 23 + 3 = 68 of the 68 registered cases. Every verdict names
-  the run and the ref it was read at. No verdict is recorded against a build
-  that does not describe the ref read.
+PASS --> DESIGNED : re-run as C-1 regression
+PART --> DESIGNED : re-run as C-1 regression
+BLOCK --> DESIGNED : re-run as C-1 regression
+FAIL --> DESIGNED
+
+note bottom of DESIGNED
+  24 + 0 + 17 + 23 + 3 + 27 = 94 of the 94 registered cases.
+  Every carried verdict names the run and the ref it was read at;
+  every Designed case names the assertion that decides it.
 end note
 @enduml
 ```
