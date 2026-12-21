@@ -30,6 +30,98 @@ The CR registry **is** the SCM issue tracker: one change request is one Issue fr
 **None carries `needs-architect-review`.** No open CR is `impact:architectural`: each corrects code, test code or a branch name against the design the Software Architecture Document and the Design Model already fix, so no component boundary, interface contract or architectural decision is reopened.
 
 **The two CRs this iteration raised.** Both came out of the Construction C-1 Test Execution read at CI run 50816295162 on `iteration/C1` at e546217c, both from the Tester, both on the UC-001 path. #40 holds the boundary TC-070 names undriven; #41 holds the 401 scenario TC-069 names. Both were triaged and approved in the same turn: severity kept as the submitter declared it, priority the CCB's — high and medium.
+
+### Metrics — computed from the issue registry by label filter
+
+Computed on demand via the issue tracker; no metrics document is kept. Read 2026-12-21, Construction iteration 1.
+
+| Measure | Value | Label filter that produces it |
+|---|---|---|
+| Open CRs | 13 | `change-request` + state open |
+| CRs in `cr:logged` | 0 | every open CR carries a disposition |
+| CRs in `cr:approved` | 13 | `cr:approved` |
+| CRs `cr:deferred-next-iteration` | 0 | none deferred |
+| CRs `cr:rejected` | 0 | none rejected |
+| CRs completed | 4 (#4, #26, #27, #34) | `cr:complete` |
+| Approved without an executor (illegal state) | 0 | `cr:approved` minus `assigned:*` |
+| Parked for the Architect | 0 | `needs-architect-review` |
+| By severity | blocker 1 (#15); major 10 (#5, #6, #7, #8, #17, #18, #19, #28, #35, #40); minor 2 (#20, #41) | `severity:*` |
+| By priority | critical 3 (#8, #15, #18); high 8 (#5, #6, #7, #17, #19, #28, #35, #40); medium 1 (#41); low 1 (#20) | `priority:*` |
+| By nature | defect 13 | `nature:defect` |
+| By impact | local 11 (#6, #7, #15, #17, #18, #19, #20, #28, #35, #40, #41); cross-cutting 2 (#5, #8); architectural 0 | `impact:*` |
+| By owner role | Tester 9 (#5, #7, #17, #18, #19, #28, #35, #40, #41); Implementer 3 (#6, #15, #20); Integrator 1 (#8) | `assigned:*` |
+| Aging | none older than the iteration; every open CR was logged, triaged and dispositioned 2026-12-20 or 2026-12-21 | age of open `cr:approved` issues |
+| Closure rate vs open rate this iteration | 1 closed (#34), 2 raised (#40, #41), 13 open | `cr:complete` vs `change-request` + open |
+
+```plantuml
+@startuml
+title Portal — CR portfolio state distribution, Construction iteration 1 (SCM issue tracker read live 2026-12-21)
+
+skinparam classAttributeIconSize 0
+
+package "Open change requests — 13" as OPEN {
+  class "cr:approved — 13" as APPROVED {
+    count : 13 — each carries assigned:<role-kebab>
+    illegal state, cr:approved with no executor : 0
+    by severity : blocker 1 (#15); major 10 (#5, #6, #7, #8, #17, #18, #19, #28, #35, #40); minor 2 (#20, #41)
+    by priority : critical 3 (#8, #15, #18); high 8 (#5, #6, #7, #17, #19, #28, #35, #40);
+    medium 1 (#41); low 1 (#20)
+    by impact : local 11; cross-cutting 2 (#5, #8); architectural 0
+    by owner : Tester 9 (#5, #7, #17, #18, #19, #28, #35, #40, #41);
+    Implementer 3 (#6, #15, #20); Integrator 1 (#8)
+  }
+  class "cr:logged — 0" as LOGGED {
+    count : 0 — #40 and #41 were logged, triaged and decided this turn
+  }
+  class "cr:deferred-next-iteration — 0" as DEFERRED {
+    count : 0 — none deferred
+  }
+  class "needs-architect-review — 0" as PARKED {
+    count : 0 — no open CR is impact:architectural
+  }
+}
+
+package "Closed change requests — 4" as CLOSED {
+  class "cr:complete — 4" as COMPLETE {
+    issues : #4, #26, #27, #34
+    closed this iteration : #34 — TC-057 restated on UC-009 A8, Pass at run 50816295162
+  }
+  class "cr:rejected — 0" as REJECTED {
+    count : 0
+  }
+}
+
+package "Not change requests — 11 self-audit process-defect records" as SA {
+  class "process-defect — 11" as SA1 {
+    issues : #9, #14, #21, #22, #23, #25, #29, #30, #31, #32, #38
+    disposition : no CR label and no CCB disposition; their own ledger
+  }
+}
+
+class "Raised this iteration — 2" as NEW {
+  issue #40 : major, high, Tester — TC-070 Madrid month-boundary assertion not driven
+  issue #41 : minor, medium, Tester — the 401 answer has no script-harness scenario
+}
+
+OPEN --> SA : 13 open + 4 complete + 11 self-audit = 28 issues, read live
+COMPLETE --> OPEN : #34 closed this turn
+
+note bottom of APPROVED
+  No CR deferred and none rejected this iteration: #40 holds a boundary
+  a designed case cannot fail at; #41 rides the harness file Issue #35
+  already orders.
+end note
+note bottom of NEW
+  Both raised by this iteration's Test Execution at CI run 50816295162
+  on iteration/C1 at e546217c; triaged and approved this turn.
+end note
+@enduml
+```
+
+**Trend.** Entering this iteration the registry held 12 open CRs and 3 complete; this iteration adds two (#40 the Madrid month-boundary assertion, #41 the 401 harness scenario) and closes one (#34, TC-057 restated to UC-009 A8 and reaching Pass at CI run 50816295162), leaving 13 open and 4 complete. Every open CR carries an executor; none waits in `cr:logged` and none is approved without an `assigned:<role-kebab>` label. Blocking relationships among the open CRs: Issue #15 gates #6, #20 and the mechanism residual the merged iteration branch does not carry (the correction service, the audit writer, the HR overview, the category assignment path) and holds the merge of the vehicles that carry #5 and #7; Issue #18 is the precondition on the evidence #17 and #19 produce; Issue #28, #35, #40 and #41 are the rework orders for the designed boundaries the C-1 execution could not assert.
+
+**What moved, and what did not.** One CR closed: #34, because its criterion — the case restated and reaching a verdict — names an artifact and an executed verdict both read at this iteration, with no linked pull request. Twelve did not, and each for a recorded reason: #5 and #7 carry their evidence at the run but each has an open linked pull request (#13, #12); #6, #8, #15, #20 wait on a merge the iteration-close PR #39 has not yet carried onto the head of `main`; #17, #18, #19, #28, #35, #40 and #41 wait on work no iteration of this phase has yet produced.
+
 ## Impact Analysis
 Impact of every open CR against the architecture baseline (Software Architecture Document: COMP-001..COMP-012, INT-001..INT-011, ADR-001..ADR-009; Design Model: CLS-012..CLS-027, TBL-001..TBL-004).
 
