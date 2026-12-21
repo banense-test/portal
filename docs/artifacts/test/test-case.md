@@ -2742,3 +2742,12 @@ The rows TC-069..TC-093 read. None is added to the shared base seed: each is app
 | TC-092 | UC-011, FR-011, CON-002, NFR-003, INT-002 | Tests | — |
 | TC-093 | UC-011, FR-011, CON-001, CON-002, INT-002 | Tests | — |
 | TC-094 | NFR-001, UC-002, R006 | Tests | — |
+| TC-095 | UC-003, UC-004, NFR-003, INT-004, INT-008, TBL-002, TBL-004 | Tests | — |
+| TC-096 | UC-004, NFR-003, NFR-005, INT-004, INT-008, INT-007 | Tests | — |
+| TC-097 | UC-006, CON-003, CON-021, INT-004, TBL-002 | Tests | — |
+| TC-098 | UC-005, CON-004, INT-004, TBL-002 | Tests | — |
+| TC-099 | UC-006, CON-003, CON-021, INT-004, TBL-002 | Tests | — |
+| TC-100 | UC-002, FR-002, CON-003, CLS-003 | Tests | — |
+| TC-101 | UC-004, UC-005, NFR-003, CON-004, TBL-004 | Tests | — |
+| TC-102 | UC-005, NFR-005, NFR-004, INT-007, INT-004 | Tests | — |
+| TC-103 | UC-003, UC-004, NFR-003, TBL-004, INT-008 | Tests | — |
