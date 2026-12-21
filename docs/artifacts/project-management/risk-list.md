@@ -50,6 +50,158 @@ Every risk is scored on the risk-magnitude scale of the IARI baseline — probab
 **What the measured actuals say about spend and about the gate.** The system records the measured actual of each phase to date in two currencies, reported apart and never summed: **Inception** — 3 iterations, 21,539,828 tokens of agent work, 1.2 h of agent elapsed time, 60 min of stakeholder queue time; **Elaboration** — 3 iterations, 62,357,309 tokens of agent work, 2.7 h of agent elapsed time, 0 s of stakeholder queue time. No per-iteration figure is recorded and none is quoted. R007 stays High: the phase's three recorded iterations spent roughly three times the whole Inception phase, the phase has run a fourth, and the milestone is still not passed. No token cap exists (CON-016) and none is set.
 
 **Risks raised across the project.** Fourteen: the two declared inputs R001 and R002, and the twelve team-identified risks R003–R014.
+
+```plantuml
+@startuml
+title Portal — Risk List structure: scoring, magnitude band and response
+
+class "Risk" as RISK {
+  +id : RNNN
+  +description : text
+  +probability : 1..5
+  +impact : 1..5
+  +exposure : probability x impact
+  +magnitude : Magnitude
+  +strategy : avoid | transfer | accept
+  +owner : role
+  +mitigationAction : text
+  +contingency : text
+  +stakeholderGrant : text
+  +status : Open | Accepted | Retired
+}
+
+class "ProbabilityLevel" as P {
+  +1 Very low  : 10% or less
+  +2 Low       : 11-30%
+  +3 Medium    : 31-50%
+  +4 High      : 51-70%
+  +5 Very high : more than 70%
+}
+
+class "ImpactLevel" as I {
+  +1 Very low  : no deviation worth recording
+  +2 Low       : extra work inside the iteration
+  +3 Medium    : an iteration objective slips
+  +4 High      : the milestone slips
+  +5 Very high : success is endangered
+}
+
+class "MagnitudeBand" as M {
+  +High         : exposure 15-25
+  +Significant  : exposure 9-12
+  +Moderate     : exposure 5-8
+  +Minor        : exposure 3-4
+  +Low          : exposure 1-2
+}
+
+class "ThreatenedElement" as T {
+  +element : FR / NFR / CON / AC / UC
+}
+
+RISK --> P : scored on
+RISK --> I : scored on
+RISK --> M : exposure = P x I\nband read off
+RISK --> T : DependsOn (Traces To)
+
+note right of RISK
+  Scale is the risk-magnitude scale of the IARI baseline
+  (probability 1-5 x impact 1-5; magnitude is the band of the product).
+  This register defines none of its own.
+  A declared risk with no stated probability or impact
+  is unscored until the Project Manager scores it.
+end note
+note right of M
+  accept on High or Significant is the stakeholder's grant.
+  Here it is exercised through the recorded pre-granted
+  risk acceptance policy of STK-001, whose class each such
+  risk names — never self-granted.
+end note
+@enduml
+```
+
+```plantuml
+@startuml
+title Portal — Risk List re-read at the Elaboration E-4 close: what stands against each risk
+
+skinparam classAttributeIconSize 0
+
+class "R014 — the three branches merge into one line" as R14 {
+  scoring : P2 x I4 = 8, Moderate, avoid — re-scored at this close
+  evidence : PR 24 merged into iteration/E3 over one composition root,
+  Issue 26 closed complete, CI run 50773104620 green on the merged branch;
+  PR 33 (iteration/E3 to main) is open; PRs 10, 12 and 13 stand open on the
+  superseded iteration/E2 base
+  verdict : OPEN — the avoid stage executed on the iteration branch and not on the head
+}
+
+class "R011 — the green state describes an earlier commit" as R11 {
+  scoring : P2 x I3 = 6, Moderate, avoid
+  evidence : the latest main run read at this re-read is run 50780729466
+  at commit 005c4a2e, success; the head carries no architectural mechanism,
+  because PR 33 is open
+  verdict : OPEN — the avoid stage has not executed
+}
+
+class "R001, R006, R008 — the three mechanisms" as R1 {
+  scoring : Significant and Moderate, accepted
+  evidence : executed verdicts on the merged iteration branch at CI run
+  50773104620 — the per-case verdicts are the Test Case artifact's,
+  the evidence state the Test Evaluation Summary's; Issues 5, 6, 7, 17,
+  19 and 28 stand open
+  verdict : OPEN — no cause removed
+}
+
+class "R007 — spend rises without the milestone passing" as R7 {
+  scoring : P4 x I4 = 16, High, accepted under the pre-grant of STK-001
+  evidence : the Elaboration actual the system records for three closed
+  iterations is 62,357,309 tokens and 2.7 h of agent elapsed time;
+  the phase has run a fourth iteration and the milestone is not passed
+  verdict : OPEN — stays High
+}
+
+class "R012 — the stakeholder withholds the sanction" as R12 {
+  scoring : P4 x I4 = 16, High, accepted under the pre-grant of STK-001
+  evidence : Gate B put once and refused; the LCA review at the E-3 close
+  returned Not Accepted and the gate was not put; it lies ahead again
+  verdict : OPEN
+}
+
+class "R003, R004, R010 — the human gates and validations" as R3 {
+  scoring : Significant, accepted under the pre-grant of STK-001
+  evidence : the human validation has not arrived and the gate is ahead;
+  no artifact cites the removal of any cause
+  verdict : OPEN — unchanged
+}
+
+class "R002, R005, R009 — adoption, placeholders, version pin" as R2 {
+  scoring : Moderate, accepted
+  evidence : no artifact, test result or observation of this iteration
+  names the removal of any cause
+  verdict : OPEN — unchanged
+}
+
+class "R013 — the audit row cannot name its subject" as R13 {
+  scoring : P1 x I3 = 3, Minor — retired at the E-2 close
+  evidence : the Design Model section that removed its cause stands
+  verdict : RETIRED — not re-opened
+}
+
+R14 --> R11
+R11 --> R1
+R1 --> R7
+R7 --> R12
+R12 --> R3
+R3 --> R2
+
+note bottom of R13
+  Thirteen risks stand open and one is retired.
+  This re-read retires none: no artifact, test result or observation
+  removed the cause of any open risk.
+  R014 is the one re-scoring this close: the composition merged onto the
+  iteration branch and the merge to the head is open.
+end note
+@enduml
+```
 ## Risk Register
 | ID | Risk | P | I | Exposure | Magnitude | Strategy | Traces To |
 |---|---|---|---|---|---|---|---|
