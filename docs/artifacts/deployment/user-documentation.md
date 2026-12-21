@@ -1,10 +1,3 @@
-- Phase: Construction
-- Status: Draft — Construction iteration 1
-- Milestone Target: Initial Operational Capability (IOC)
-- Owner: Technical Writer
-- Edition: covers the Construction iteration 1 build — UC-001 Clock In and Clock Out, UC-007 Search the Employee Directory, UC-009 Export Monthly Clocking CSV
-- Audience: Employee (STK-004), HR Administrator (member of the HR AD group), Infrastructure (STK-003)
-
 ## Document Control
 - Phase: Construction
 - Status: Draft — Construction iteration 1
@@ -14,6 +7,7 @@
 - Audience: Employee (STK-004), HR Administrator (member of the HR AD group), Infrastructure (STK-003)
 
 ## Overview
+
 The Portal is Cuba Corp's internal website. It replaces the shared Excel clocking sheets, the mass e-mails and the outdated PDF phone list with one site reachable from the corporate browser on the internal network. 200 employees across 3 offices use it; HR Administrators use it to run the clocking month.
 
 ### What the portal does in this edition
@@ -65,7 +59,7 @@ This edition describes the tasks the Construction iteration 1 build delivers: **
 
 The HR clocking oversight screen and the HR correction form are named in this edition where the clocking and export tasks lead to them, and their step-by-step procedures are documented in the edition that delivers them. The news screens are not in this build.
 
-Capabilities that do not exist in the portal, and are therefore not documented here — each is absent by the stakeholder's declaration, not by omission: an employee edit form (change the value in Active Directory); a self-service clocking correction screen; an audit view screen (the audit is read from the database); a permission screen or role matrix; a news archive; a delete for a news item; any offline mode beyond the clocking retry; an employee with no personal data beyond corporate data.
+Capabilities that do not exist in the portal are not documented here — each is absent by the stakeholder's declaration, not by omission: an employee edit form (change the value in Active Directory); a self-service clocking correction screen; an audit view screen (the audit is read from the database); a permission screen or role matrix; a news archive; a delete for a news item; any offline mode beyond the clocking retry; private personal information in the directory.
 
 ### Who this documentation addresses
 
@@ -118,6 +112,7 @@ Sections map to tasks, not to screens or to the software's internal parts. Each 
 | get a quick answer to a common question | FAQ and Support |
 
 ## Getting Started
+
 ### Before you start
 
 | You need | Why | Source |
@@ -203,9 +198,120 @@ The sidebar carries your entries. The HR Administrator entries appear below a ro
 **No connection.** The portal needs the network — the directory and the news pages show a no-connection message and hold nothing on your machine; use "Try again" when the network is back. The one exception is the clocking button: a press made while the network is down is kept in your browser and retried for up to 5 minutes. That is documented in Clock in and clock out.
 
 ## User Guide
+
 Every task below is a task an actor performs, not a screen the software has. Each opens with the flow, then the points a diagram cannot carry.
 
 **One thing to know before any task.** The portal is reachable only from the corporate network (NFR-007). It keeps nothing on your computer while you work: what you see is read from the portal each time you open it. The single exception is the clocking button, described under Clock in and clock out.
+
+### Clock in and clock out
+
+**Who:** Employee, HR Administrator. **Use case:** UC-001 (FR-001).
+
+```plantuml
+@startuml
+title UC-001 — Clock in or clock out, and view your current month
+
+start
+:Sign in with your corporate account\n(SS-01 — you are returned to the portal automatically);
+:Open the portal — the clocking card is the first screen;
+
+if (Does today already have both a clock-in and a clock-out?) then (yes)
+  :The card shows today's day as complete —
+  there is no button to press;
+  stop
+else (no)
+  :The card shows ONE button —\nClock In, or Clock Out,\nmatching your current status;
+endif
+
+:Press the button;
+:Your browser stamps the moment of the press\nand a one-time key for this press;
+
+if (Does the server answer within a moment?) then (yes)
+  if (Was the press accepted?) then (yes — 200)
+    :The card shows the recorded time\nin Madrid local time;
+    :The confirmation states your clocking was recorded;
+  else (refused — 4xx)
+    if (Was the reason a clocking rule?) then (yes — 409)
+      :The card shows the server's reason once\n(a complete pair already exists today,\nor there is no open clock-in to close);
+    else (no — session ended)
+      :The card says your session ended\nand the clocking was not recorded;
+      :Sign in again — nothing was retried;
+    endif
+  endif
+else (no — network down, or the server failed)
+  :The page keeps your press in this browser\nand retries it for up to 5 minutes;
+  note right
+    The time recorded is the time you pressed,
+    not the time the retry arrived.
+    Pressing again is safe: one press is
+    recorded once.
+  end note
+  if (Did the press reach the server within 5 minutes?) then (yes)
+    :The card shows the recorded time —
+    the time you pressed;
+  else (no)
+    :The page stops retrying and tells you\nto report the clocking to HR;
+    :You ask HR to correct the day (HR action);
+  endif
+endif
+
+:Open your history for the current month;
+:The history lists your own clockings for this month,\ntimes in Madrid local time;
+stop
+@enduml
+```
+
+**The one button.** The card shows exactly one button — "Clock In" when you have no clock-in today, "Clock Out" when you have a clock-in and no clock-out. There is nothing to choose and nothing to configure. If today is already complete, the card shows the completed day and no button: a second pair on one day is not allowed (CON-001), and the portal will not offer it.
+
+**One pair per day.** A clocking day is one calendar date in Europe/Madrid. A clocking pair never crosses midnight: a clock-in at 23:58 belongs to that date, and a clock-out after midnight belongs to the next date. A day whose clock-out you never pressed stays open — it does not carry into the next day (CON-001).
+
+**Press once. Pressing again is safe.** Each press carries a one-time key. If the network drops or the server fails, the page keeps your press in this browser and retries it for up to 5 minutes — with the time you pressed, not the time the retry arrives. If you press again, or a retry arrives twice, one clocking is recorded and the second is ignored (AC-005).
+
+**What the card can tell you after a press.**
+
+| The card says | What happened | What you do |
+|---|---|---|
+| The recorded time, in Madrid local time | the clocking is recorded | nothing — it is saved |
+| The recorded time, after a short delay | the network was down; the press was held and then arrived; the time shown is the time you pressed | nothing — it is saved |
+| A rule refusal — "a complete pair already exists today" or "there is no open clock-in to close" | the press was refused; nothing was recorded | read your history; if the day is wrong, ask HR |
+| "Your session ended. Sign in again — the clocking was not recorded." | your sign-in had expired; the press was refused and nothing was recorded | sign in again; press the button again |
+| "Report this clocking to HR" | 5 minutes passed and the press never reached the server | ask HR to correct the day (CON-002) |
+
+A refused press is **never** something to report to HR: the portal answered it, and nothing was recorded. Only the message that tells you to report the clocking to HR means HR has to act.
+
+**If you forgot to clock out.** Ask HR. Only HR corrects or inserts a clocking; there is no self-service correction screen for employees (CON-002). The day stays incomplete until HR corrects it — and when HR does, the corrected day shows in your history and exports with `Corrected` = `Y`.
+
+**Your current month.** The clocking card lists your own clockings for the current calendar month in Madrid local time, including any correction HR has made. You see your own history and no other employee's.
+
+#### The states a clocking day can be in
+
+The same four states show up on your history card, in the HR report and in the CSV's `Corrected` column.
+
+```plantuml
+@startuml
+title The clocking day of one employee — the states you will see in the report and the export
+
+[*] --> Open : the employee presses Clock In\none clocking row, no clock-out yet
+Open --> Complete : the employee presses Clock Out\nsame calendar date (CON-001)
+Open --> Incomplete : the date ends with no clock-out
+Complete --> Complete : nobody writes — a read changes nothing
+Incomplete --> Corrected : HR corrects or inserts the missing clock-out\n(CON-002 — the original row is kept)
+Complete --> Corrected : HR corrects a time\n(CON-002 — the original row is kept)
+Corrected --> Corrected : HR corrects again\nanother superseding row
+
+note right of Incomplete
+  CON-001: a clocking still open at midnight is an
+  incomplete day for that date. It never carries into
+  the next day. In the CSV the row is exported with
+  ClockOut and HoursWorked EMPTY, and Corrected = N.
+end note
+note bottom of Corrected
+  After a correction the day exports Corrected = Y.
+  A day with no clocking at all produces no row —
+  the portal records clockings, not absences.
+end note
+@enduml
+```
 
 ### Search the employee directory
 
@@ -348,147 +454,8 @@ stop
 
 **If the directory cannot be reached,** the page shows a no-connection message and produces no file at all — never a partial file with missing names. Try again when the network is back.
 
-### The states a clocking day can be in
-
-The same four states show up on your history card, in the HR report and in the CSV's `Corrected` column.
-
-```plantuml
-@startuml
-title The clocking day of one employee — the states you will see in the report and the export
-
-[*] --> Open : the employee presses Clock In\none clocking row, no clock-out yet
-Open --> Complete : the employee presses Clock Out\nsame calendar date (CON-001)
-Open --> Incomplete : the date ends with no clock-out
-Complete --> Complete : nobody writes — a read changes nothing
-Incomplete --> Corrected : HR corrects or inserts the missing clock-out\n(CON-002 — the original row is kept)
-Complete --> Corrected : HR corrects a time\n(CON-002 — the original row is kept)
-Corrected --> Corrected : HR corrects again\nanother superseding row
-
-note right of Incomplete
-  CON-001: a clocking still open at midnight is an
-  incomplete day for that date. It never carries into
-  the next day. In the CSV the row is exported with
-  ClockOut and HoursWorked EMPTY, and Corrected = N.
-end note
-note bottom of Corrected
-  After a correction the day exports Corrected = Y.
-  A day with no clocking at all produces no row —
-  the portal records clockings, not absences.
-end note
-@enduml
-```
-
-### Clock in and clock out
-
-**Who:** Employee, HR Administrator. **Use case:** UC-001 (FR-001).
-
-```plantuml
-@startuml
-title UC-001 — Clock in or clock out, and view your current month
-
-start
-:Sign in with your corporate account\n(SS-01 — you are returned to the portal automatically);
-:Open the portal — the clocking card is the first screen;
-
-if (Does today already have both a clock-in and a clock-out?) then (yes)
-  :The card shows today's day as complete —
-  there is no button to press;
-  stop
-else (no)
-  :The card shows ONE button —\nClock In, or Clock Out,\nmatching your current status;
-endif
-
-:Press the button;
-:Your browser stamps the moment of the press\nand a one-time key for this press;
-
-if (Does the server answer within a moment?) then (yes)
-  if (Was the press accepted?) then (yes — 200)
-    :The card shows the recorded time\nin Madrid local time;
-    :The confirmation states your clocking was recorded;
-  else (refused — 4xx)
-    if (Was the reason a clocking rule?) then (yes — 409)
-      :The card shows the server's reason once\n(a complete pair already exists today,\nor there is no open clock-in to close);
-    else (no — session ended)
-      :The card says your session ended\nand the clocking was not recorded;
-      :Sign in again — nothing was retried;
-    endif
-  endif
-else (no — network down, or the server failed)
-  :The page keeps your press in this browser\nand retries it for up to 5 minutes;
-  note right
-    The time recorded is the time you pressed,
-    not the time the retry arrived.
-    Pressing again is safe: one press is
-    recorded once.
-  end note
-  if (Did the press reach the server within 5 minutes?) then (yes)
-    :The card shows the recorded time —
-    the time you pressed;
-  else (no)
-    :The page stops retrying and tells you\nto report the clocking to HR;
-    :You ask HR to correct the day (HR action);
-  endif
-endif
-
-:Open your history for the current month;
-:The history lists your own clockings for this month,\ntimes in Madrid local time;
-stop
-@enduml
-```
-
-**The one button.** The card shows exactly one button — "Clock In" when you have no clock-in today, "Clock Out" when you have a clock-in and no clock-out. There is nothing to choose and nothing to configure. If today is already complete, the card shows the completed day and no button: a second pair on one day is not allowed (CON-001), and the portal will not offer it.
-
-**One pair per day.** A clocking day is one calendar date in Europe/Madrid. A clocking pair never crosses midnight: a clock-in at 23:58 belongs to that date, and a clock-out after midnight belongs to the next date. A day whose clock-out you never pressed stays open — it does not carry into the next day (CON-001).
-
-**Press once. Pressing again is safe.** Each press carries a one-time key. If the network drops or the server fails, the page keeps your press in this browser and retries it for up to 5 minutes — with the time you pressed, not the time the retry arrives. If you press again, or a retry arrives twice, one clocking is recorded and the second is ignored (AC-005).
-
-**What the card can tell you after a press.**
-
-| The card says | What happened | What you do |
-|---|---|---|
-| The recorded time, in Madrid local time | the clocking is recorded | nothing — it is saved |
-| The recorded time, after a short delay | the network was down; the press was held and then arrived; the time shown is the time you pressed | nothing — it is saved |
-| A rule refusal — "a complete pair already exists today" or "there is no open clock-in to close" | the press was refused; nothing was recorded | read your history; if the day is wrong, ask HR |
-| "Your session ended. Sign in again — the clocking was not recorded." | your sign-in had expired; the press was refused and nothing was recorded | sign in again; press the button again |
-| "Report this clocking to HR" | 5 minutes passed and the press never reached the server | ask HR to correct the day (CON-002) |
-
-A refused press is **never** something to report to HR: the portal answered it, and nothing was recorded. Only the message that tells you to report the clocking to HR means HR has to act.
-
-**If you forgot to clock out.** Ask HR. Only HR corrects or inserts a clocking; there is no self-service correction screen for employees (CON-002). The day stays incomplete until HR corrects it — and when HR does, the corrected day shows in your history and exports with `Corrected` = `Y`.
-
-**Your current month.** The clocking card lists your own clockings for the current calendar month in Madrid local time, including any correction HR has made. You see your own history and no other employee's.
-
-#### The states a clocking day can be in
-
-The same four states show up on your history card, in the HR report and in the CSV's `Corrected` column.
-
-```plantuml
-@startuml
-title The clocking day of one employee — the states you will see in the report and the export
-
-[*] --> Open : the employee presses Clock In\none clocking row, no clock-out yet
-Open --> Complete : the employee presses Clock Out\nsame calendar date (CON-001)
-Open --> Incomplete : the date ends with no clock-out
-Complete --> Complete : nobody writes — a read changes nothing
-Incomplete --> Corrected : HR corrects or inserts the missing clock-out\n(CON-002 — the original row is kept)
-Complete --> Corrected : HR corrects a time\n(CON-002 — the original row is kept)
-Corrected --> Corrected : HR corrects again\nanother superseding row
-
-note right of Incomplete
-  CON-001: a clocking still open at midnight is an
-  incomplete day for that date. It never carries into
-  the next day. In the CSV the row is exported with
-  ClockOut and HoursWorked EMPTY, and Corrected = N.
-end note
-note bottom of Corrected
-  After a correction the day exports Corrected = Y.
-  A day with no clocking at all produces no row —
-  the portal records clockings, not absences.
-end note
-@enduml
-```
-
 ## Operations Guide
+
 This section addresses Infrastructure (STK-003) — the team that operates the Windows Server estate, Active Directory and Keycloak — and whoever holds the HR Administrator account. It covers installation, configuration, scheduled jobs, backup and restore, monitoring and maintenance.
 
 **Deployment is Infrastructure's, not the team's.** The build and test pipeline runs on the hosted CI of the configured SCM provider; it never holds production data or credentials, and it never deploys (CON-015). The release is handed over and installed by Infrastructure on the existing internal Windows Server estate (CON-010).
@@ -650,7 +617,7 @@ stop
 | Export as a non-HR account | refused — nothing read, no file produced |
 | Stop the network path to Active Directory and open the Directory | the no-connection message, and no cached data |
 
-After verification, the test clocking and the test CSV are ordinary records in the portal: HR corrects or inserts a clocking through the portal's correction form, never by writing to the database.
+After verification, the test clocking and the test CSV are ordinary records in the portal: a clocking is corrected or inserted by HR through the portal's correction form, never by writing to the database.
 
 ### Configuration reference
 
@@ -723,7 +690,7 @@ The only time-driven behaviour in the system runs in the employee's browser: the
 
 **What the portal needs on a restore.** Two things must hold after a restore for the portal to work: the restored database carries the schema migration recorded in `schema_migration`, and the `portal_app` role and its privileges are present. A restore that reverts the database to a point before the migration was applied leaves the portal unable to read or write — re-apply the schema script and restart the application.
 
-**Not established, and asked this round.** The following figures are not stated in any project source, and are recorded here as not established rather than invented. They are the stakeholder's / Infrastructure's to state:
+**Not established.** The following facts are not stated in any project source. They are recorded here as not established rather than filled in, and they are put to Infrastructure as a question:
 
 - the frequency of the backup of this PostgreSQL instance (how often a restore point is taken);
 - how long a restore takes, and how far back a restore returns;
@@ -734,8 +701,8 @@ The only time-driven behaviour in the system runs in the employee's browser: the
 | What is backed up | the PostgreSQL 18 instance carrying the four record families | CON-020, Data store schema |
 | Who backs up | Infrastructure, by their existing practice | CON-020 |
 | Restore test | confirmed in writing, by Infrastructure | CON-020 |
-| Backup frequency | **not established** — not stated in any project source | asked this round |
-| Restore duration, and the point a restore returns to | **not established** — not stated in any project source | asked this round |
+| Backup frequency | **not established** — not stated in any project source | put to Infrastructure |
+| Restore duration, and the point a restore returns to | **not established** — not stated in any project source | put to Infrastructure |
 | Backup design, tooling or a restore procedure built by this project | none — out of scope | CON-020 |
 
 ### Monitoring and maintenance
@@ -791,24 +758,23 @@ stop
 | The Directory page shows a no-connection message | the browser | the LDAP path, the bind credential or the base DN is wrong, or Active Directory is unreachable |
 | The Clocking report or the export shows a no-connection message | the browser | Active Directory could not be reached to resolve full names — no partial file is produced |
 | A user reports an HR screen is missing | the browser | their account is not in the HR AD group, or `Portal:Identity:HrGroupClaimValue` does not match the claim |
-| The database refuses a write | the application log | a store constraint fired — a rule of the day (CON-001), the featured-at-most-one invariant (CON-003) or a privilege the role does not hold |
+| The database refuses a write | the application log | a store constraint fired — a rule of the day (CON-001), or a privilege the `portal_app` role does not hold |
 
 **The operating constraints you must keep.**
 
 - **Access is reachable from the internal network only.** There is one publication surface and no external endpoint (NFR-007). Do not publish the portal outside the corporate network.
 - **The portal writes nothing to Active Directory and nothing to Keycloak.** It needs a read-only bind account and no directory change (CON-006, CON-014).
 - **Do not change rows by hand to fix data.** A clocking is corrected or inserted by HR through the portal, which records who, when, the previous value and a reason. The `portal_app` role itself cannot update or delete a clocking row or an audit row — a manual change as a privileged user bypasses the audit trail the compliance record depends on (CON-002, NFR-003).
-- **The audit records are read directly from the database.** There is no audit screen and none is built (NFR-003). Read `TBL-004 audit_record`; each row names its subject — the news item, the worker, or the worker and the calendar date.
-- **Unpublishing never deletes.** `portal_app` holds no DELETE privilege on `news_item`; a news item is hidden, never removed (CON-004).
+- **The audit records are read directly from the database.** There is no audit screen and none is built (NFR-003). Read `TBL-004 audit_record`; each row names its subject.
+- **The application role cannot delete.** `portal_app` holds no DELETE privilege on `news_item`; a news item is hidden, never removed (CON-004).
 - **Do not import the historical Excel sheets.** The portal starts empty and records clockings from go-live (CON-018).
 
 **A later schema change.** Each migration is one numbered file under `deploy/sql/`, applied in order before the new application version starts. A schema change is applied by Infrastructure, never started by the application. `schema_migration` holds the applied versions, so a re-applied version is a no-op. Once clockings exist, a change is a new forward script — data is never dropped to undo a design mistake.
 
 **A later release.** Same path as the first install: hand over is by the team, install is by Infrastructure, the pinned majors (.NET 10, PostgreSQL 18) are checked, any new schema script is applied, the configuration values are re-confirmed, the application is restarted, and the verification table above is run again.
 
-**Where the audit trail is.** `TBL-004 audit_record` holds one row per audited event — a news item published, edited or unpublished, a worker category changed, a clocking corrected or inserted. Every row carries who and when; the clocking correction additionally carries the previous value and the reason. Row-level evidence of the audit is read with ordinary SQL; no report, view or screen is provided for it.
-
 ## FAQ and Support
+
 ### Frequently asked questions
 
 **"The portal does not open at all."** You are on a machine outside the corporate network, or your browser is not Chrome or Edge. The portal is reachable only from the internal network (NFR-007) and supports current Chrome and Edge (NFR-006).
@@ -859,4 +825,3 @@ stop
 | a suspected defect in the portal | Infrastructure first, then the team | Infrastructure triages and reports |
 
 **What to include in a report.** The screen you were on, the time in Europe/Madrid, exactly what you did, and the message the screen showed. For a clocking problem, include the date and whether the clocking was refused, retried, or reported to HR — the notice tells you which.
-
