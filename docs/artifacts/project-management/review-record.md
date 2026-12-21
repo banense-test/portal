@@ -346,23 +346,21 @@ end note
 
 ## Resolutions and Actions
 ### Reviewer lens
-<!-- review: Elaboration I3 -->
+<!-- review: Construction I1 -->
 
-Seven open findings of this lens from prior iterations were disposed — every one now carries **Resolved** in its ledger, each closure verified against the tool result that proves it. One is new open, re-recorded under its key at this pass.
+Reconciliation of the seven prior findings of this lens, executed in S_RECONCILE this milestone against the current artifact content and the S1 trace tree:
 
-| Finding (artifact, key, severity, criterion) | Disposition | What the corrected content shows | Evidence |
-|---|---|---|---|
-| Use-Case Model#F5 (Major, trace-gap) | Resolved | The 15 SUSPECT markers no longer stand: the S1 trace tree carries every audit-class Realizes edge — CLS-025, INT-008, ACL-014 to UC-003/UC-004/UC-005/UC-008/UC-011 — clean, and the milestone facts record "Trace links awaiting review: none". The Formal Trace Registration of the R013-avoid amendment ordered has executed | S1 `get_trace_chain(rootLevel=Business, 800)`: FR-003..FR-008 subtrees carry the edges with no SUSPECT marker |
-| Risk List#F3 (Minor, contained-defect) | Resolved | The R008 row no longer restates per-case outcomes: it states only the risk's own gap (Issue #17 — the `ux_clocking_supersedes` assertion still not written) and cites the owner registers. The Management Reviewer lens's convergent records of the same defect class share this single correction act | Risk List § Risk Register, R008 row, read live; Issue #17 confirmed open from the tracker read |
-| Test Evaluation Summary#F7 (Major, consumed-defect) | Resolved | Defects and Incidents re-read the tracker live and lists every open CR by issue with severity, priority and executor; Issue #4's verified closure carried; the self-audit process defects triaged as non-CRs | TES § Defects and Incidents, cross-checked against the live tracker |
-| Test Evaluation Summary#F8 (Minor, contained-defect) | Resolved | The Test Summary is an owner-register citation; per-case verdicts deferred to the Test Case artifact; no "no executed result" claim remains | TES § Test Summary lead |
-| Design Model#F2 (Major, trace-gap) | Resolved | The 15 SUSPECT markers are cleared in the tree; "Trace links awaiting review: none". The registration ordered has executed | S1 tree: zero SUSPECT markers; Work Order Milestone Facts |
-| Test Case#F1 (Major, trace-gap) | Resolved | The registration has executed; the tree carries no SUSPECT marker; the artifact's own Tests edges hang clean | S1 tree; Test Case § Traceability |
-| Change Request#F1 (Major, consumed-defect) | Resolved **this pass** | The ledger no longer carries any stale PR state: the corrected Decisions and Status surface names only live issues and PR states — the metrics table, the trend section and the blocking-relationships table all match the live reads (PR #24 held CHANGES_REQUESTED; #16 closed and absent from the open list; 12 open CRs, each verified row by row). The stale "PR #16 … is open" sentence is gone; the CR-closure-on-verification-row rule intact and is the exact rule Issue #4's closure states | Change Request § Change Request Log, read this pass; `scm_list_pull_requests` (7 open, none iteration-close; #16 absent) and `scm_get_pull_request_review_state(#24)` = CHANGES_REQUESTED, matching the ledger's Issue #26 line verbatim |
+| Finding | Disposition | What the corrected content shows |
+|---|---|---|
+| Design Model#F6 (Major, trace-gap, E-4) | Resolved | The six directory-area Realizes edges (ACL-016, CLS-026, INT-009 → UC-007/UC-009) hang with no SUSPECT marker in this milestone's S1 tree — the steward registration executed. Design Model#F7 is the new occurrence, on a different edge and end. |
+| Use-Case Model#F6 (Major, trace-gap, E-4) | Resolved | Same six edges unmarked at the UC ends; Use-Case Model#F7 is the new occurrence, on the five changed ends of this cycle. |
+| Test Case#F2 (Major, trace-gap, E-4) | Resolved | The catalog's rows hang clean; Test Case#F3 is the new occurrence, on TC-057's three restated edges. |
+| Vision#F2 (Minor, contained-defect, E-4) | Resolved | Document Control reads Phase Construction, Status Approved — Construction iteration 1, target IOC; the interface bullet carries the session-claim resolution; the group-membership phrase is gone. |
+| Risk List#F4 (Minor, contained-defect, E-4) | Resolved | The stale "head carries no architectural mechanism, because PR #33 is open" clause is gone; R011 is a retirement row on the head-run record, independently confirmed by this lens's S1 CI read. |
+| Iteration Plan#F3 (Minor, contained-defect, E-4) | Resolved | R003 named in O7's evidence cell, in the magnitude-order confronted paragraph and in the planning work item's exit cell. |
+| Test Evaluation Summary#F10 (Minor, contained-defect, E-4) | Recorded again under its key, occurrence 2 | The tracker lead is stale again on the day it claims freshness (13 open CRs / 4 closed live against "25 open, 3 closed"; #40 and #41 standing as open cr:logged where the tracker carries cr:approved). See Findings. |
 
-**Recorded again this pass (stays open).** Test Evaluation Summary#F9 (Minor, contained-defect / IARI-SCM) — the Test Management owner's correction is still outstanding: the Test Summary and Defects and Incidents still carry the E-2 execution surface and the stale tracker read, verified against the Test Case artifact's E-3 execution and the live 19-issue tracker this pass. Occurrence count now 2 on the ledger; criterion and severity unchanged; the finding re-recorded under its same key per the one-ledger-entry-per-defect rule.
-
-**Disposition note.** Two resolve calls in the earlier pass were rejected by the ownership invariant — Risk List indices 2 and 4 belong to the Management Reviewer lens — and were correctly re-executed at index 5, this lens's own record. No cross-lens resolution was applied. Nothing remains open of this lens's prior ledger: 7 of 7 work-order findings Resolved, 1 open finding re-recorded under its key (TES#F9), 0 deferred, 0 rejected.
+Six resolved, one re-recorded. No finding of this lens was closed on prose: every resolve cites the tool result that shows the correction.
 
 ### Management Reviewer lens
 <!-- review: Elaboration I4 -->
