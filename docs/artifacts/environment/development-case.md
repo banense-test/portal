@@ -10,12 +10,14 @@ Portal is an internal web portal for Cuba Corp: clocking (FR-001, FR-010, FR-011
 
 **What Inception showed, and what it moved in this process.** Three Inception iterations closed for one phase. The first LCO gate confirmed the scope and withheld the sanction with two Major findings open; the second did the same with one Major open; the third was granted. Measured Inception actual: 21,539,828 tokens, agent time 1.2 h, stakeholder queue 60 min — the same phase cost more than twice in agent time than the two iterations the plan first carried, and every added iteration re-read the whole live artifact surface (R007). Two consequences are now process for this project:
 
-- **A finding is closed before the next gate is asked, not answered in prose.** The refusal ordered the correction iteration, and the correction iteration's exit criteria were written from the finding ledger — that is what the Iteration Plan's evaluation criteria carry in Elaboration too.
+- **A finding is closed before the next gate is asked, not answered in prose.** The refusal ordered the correction iteration, and the correction iteration's exit criteria were written from the finding ledger — that is what the Iteration Plan's evaluation criteria carry.
 - **One fact, one place is a review criterion here.** Two of the Inception findings were the same defect class: an artifact restating a build observation its owner in the Risk List had superseded. No artifact of this project restates another artifact's observed state; it cites the owner.
 
-**What Elaboration showed, and what it moved in this process.** Elaboration ran three iterations and its milestone is not passed. The architecture baseline is designed and refined; its proof by execution is not on the head of `main`: three approved mechanism branches rewrote one composition root and the SCM refused all three (Issue #15, R014); a run without the store reported green while asserting nothing (Issue #18); three store invariants were asserted as SQL text (Issues #17, #19). Elaboration E-2 recorded 56,800,968 tokens over a live surface of 1,073,258 characters and closed one of its six objectives. Elaboration E-3 composed the three mechanisms over one composition root on a candidate ref whose CI run was green, and the merge was refused on one Major finding — the clocking POST mapped inline in `Program.cs`, the shared-file rewrite the composition-root rule forbids (Implementation Model#F7, Issue #26). `iteration/E3` therefore carries no commit, the head of `main` carries no architectural mechanism, and EC-30, EC-41 and EC-42 stand unmet with EC-31 and EC-40 partly met. That iteration recorded 47,039,754 tokens over a live surface of 1,116,417 characters, and twelve designed boundaries carried no executed assertion at the composed candidate ref (Issue #28) while the Test Summary restated counts its owner had superseded.
+**What Elaboration showed, and what it moved in this process.** Elaboration closed with its milestone granted after four iterations. It opened with the architecture baseline designed and unproved on the head of `main`: three approved mechanism branches rewrote one composition root and the SCM refused all three (Issue #15, R014); a run without the store reported green while asserting nothing (Issue #18); three store invariants were asserted as SQL text (Issues #17, #19). Elaboration E-2 recorded 56,800,968 tokens over a live surface of 1,073,258 characters and closed one of its six objectives. E-3 composed the three mechanisms over one composition root on a candidate ref whose CI run was green, and the merge was refused on one Major finding — the clocking POST mapped inline in `Program.cs`, the shared-file rewrite the composition-root rule forbids (Implementation Model#F7, Issue #26). E-4 recorded 47,039,754 tokens over a live surface of 1,116,417 characters, and twelve designed boundaries carried no executed assertion at the composed candidate ref (Issue #28) while the Test Summary restated counts its owner had superseded.
 
-Rules came out of those two iterations, each a departure this document declares in § Guidelines and Procedures — Process findings of Elaboration E-2 and Process findings of Elaboration E-3: a component registers itself and maps its own routes through one module file; an assertion whose precondition is absent fails or is reported skipped; a case counts as designed only when the assertion that decides its verdict exists; a reviewer disposes every pull request it reads in the turn its diff is read; a branch name is measured against the published patterns before the handoff; a summary cites its owner rather than restating counts; and where one blocker holds a milestone, its correction is the next iteration's first work item. The remedy for the unmet exit criteria is another iteration of the phase — never a scope cut (CON-016), never a new role.
+Rules came out of those iterations, each a departure this document declares in § Guidelines and Procedures — Process findings of Elaboration E-2 and Process findings of Elaboration E-3: a component registers itself and maps its own routes through one module file; an assertion whose precondition is absent fails or is reported skipped; a case counts as designed only when the assertion that decides its verdict exists; a reviewer disposes every pull request it reads in the turn its diff is read; a branch name is measured against the published patterns before the handoff; a summary cites its owner rather than restating counts; and where one blocker holds a milestone, its correction is the next iteration's first work item. The remedy for an unmet exit criterion is another iteration of the phase — never a scope cut (CON-016), never a new role.
+
+**What Construction inherits.** The criteria the Elaboration milestone carried forward are carried with their wording intact; nothing in this phase rewords them to what an iteration achieved. The criteria the phase's own exit names are the deliverable: the component implementations on the merged line with the assertion that decides each one's verdict, the test execution on the head of `main` and the Test Evaluation Summary over it. Implementation and Test are Critical here, and the process puts the one blocker ahead of everything that is not a blocker (R007).
 
 **What this project changes.** Three thin plug-ins, one structural classification, the process rules recorded in § Guidelines and Procedures (Process findings of Elaboration E-1, E-2 and E-3), and project references. No structural plug-in alters the process shape beyond the classification recorded in § Disciplines and Intensity.
 
@@ -60,79 +62,69 @@ DC ..> DES : references
 
 ```plantuml
 @startuml
-title Portal — the Elaboration process as this project runs it, and where it departs from the baseline
+title Portal — the Construction process as this project runs it, and where it departs from the baseline
 
 start
 
 :Process Engineer — Development Case, contribution guide
-Environment — Medium;
-note right
-  docs/CONTRIBUTING.md takes the conventions the Software
-  Architecture Document and the Design Model now fix:
-  Implementation View layout, the composition root, dependency
-  rules, design guidelines, pinned libraries, physical schema naming,
-  and the evidence and review rules set from the E-2 and E-3 findings
-end note
+Environment — Low;
 
-:Requirements — High
-System Analyst — Use-Case Specification
-Requirements Specifier — Use-Case Detail and NFR thresholds
-User Interface Designer — Use-Case Storyboard;
-note right
-  Glossary skipped — trigger not fired
-  User-Interface Prototype skipped — CON-019 design is mandatory
-end note
+:Requirements — Medium
+System Analyst — Use-Case Refinement
+Requirements Specifier — Requirements Update;
 
-:Analysis and Design — Critical
-Software Architect — Architecture Baseline (COMP-001..COMP-012,
-INT-001..INT-011, ADR-001..ADR-009, SS-01..SS-12 resolved)
-Designer — Analysis Classes, Design Model
+:Analysis and Design — High
+Designer — Design Model
 Database Designer — physical schema, a section of the Design Model
-User Interface Designer — boundary classes, navigation map;
+User Interface Designer — boundary classes, navigation map
+Software Architect — Architecture Refinement;
 note right
-  Architectural Proof-of-Concept skipped — one retirement mode
-  recorded per architectural risk; no two mechanisms compete
   Capsule Designer takes no turn — real-time-system = false
-  Data Model skipped — 4 record families, no data migration (CON-018)
+  Data Model skipped — four record families, no migration (CON-018)
+  User-Interface Prototype skipped — CON-019 design is mandatory
+  Architectural Proof-of-Concept skipped — its condition names Elaboration
   Deployment Model skipped — one host, one instance, one environment
 end note
 
-:Implementation — Medium
-Implementer — Executable Architecture, one component per module file,
-its module owning the component's registrations and its routes
-Code Reviewer — code review, a terminal decision per pull request read
-Integrator — Architecture Build (R011 avoid stage first);
+:Implementation — Critical
+Implementer — Component Implementation, one component per module file
+Code Reviewer — Code Review, a terminal decision per pull request read
+Integrator — Iteration Build
+Software Architect — Iteration Baseline Review, gate on the iteration-close PR;
 
-:Project Management — Medium
-Iteration Plan, Risk List;
+:Project Management — High
+Project Manager — Construction Iteration Planning;
 
-:Test — Medium
-Test Designer — Test Case (AC-005 retry and duplicate rejection mandatory)
-Tester — Architecture Test Execution
-Test Analyst — Test Ideas and Coverage Analysis
-Test Manager — Test Evaluation Summary, evolved from the Inception mission;
+:Test — Critical
+Test Designer — Test Cases and Automated Coverage
+Tester — Test Execution
+Test Analyst — Test Results Analysis
+Test Manager — Test Evaluation Summary;
 note right
+  A case counts as designed only when the assertion
+  that decides its verdict exists
   Test Plan skipped — no formal delivery, audit or
   contractual test reporting
-  An assertion whose precondition is absent fails or is reported
-  skipped — never a silent return
-  A case counts as designed only with the assertion
-  that decides its verdict
 end note
 
-:Deployment — Low
-Deployment Manager — Deployment Topology, a section of the SAD;
+:Deployment — Medium
+Technical Writer — User Documentation;
 
-:Configuration and Change Management — Medium
-Configuration Manager — Baseline Identification Scheme
-Change Control Manager — Change Request ledger, opened when a change request exists;
+:Configuration and Change Management — High
+Configuration Manager — Configuration Status
+Change Control Manager — Change Request Management;
+note right
+  Business Modeling — Low: no stage runs here —
+  business-process-led = false, so the Business Process
+  Analyst takes no turn and no Business Model Validation runs
+end note
 
-:LCA milestone review — Reviewer, Business Reviewer,
-Management Reviewer, Review Coordinator;
+:IOC milestone review — Reviewer, Management Reviewer, Review Coordinator;
 
 stop
 @enduml
 ```
+
 ## Disciplines and Intensity
 Discipline intensity per phase is the canonical matrix, unchanged. This project states no deviation from it and none is granted; the matrix is confirmed at the intensity of the phase in progress — **Construction: Requirements Medium, Analysis & Design High, Implementation Critical, Test Critical, Deployment Medium, Configuration & Change Management High, Project Management High, Environment Low** — and no other figure is assigned here.
 
