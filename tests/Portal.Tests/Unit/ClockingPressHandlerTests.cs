@@ -100,8 +100,9 @@ public class ClockingPressHandlerTests
         var answer = await handler.AnswerAsync(principal, Body(ClockingKind.ClockIn, PressTime, Guid.NewGuid()));
 
         Assert.Equal(ClockingPressHandler.UnauthenticatedStatus, answer.StatusCode);
-        Assert.NotNull(answer.Error);
-        Assert.Contains("SS-01", answer.Error);
+        Assert.Equal(ClockingPressHandler.SessionEndedMessage, answer.Error);
+        Assert.Contains("Sign in again", answer.Error);
+        Assert.Contains("not recorded", answer.Error);
         Assert.Null(answer.Recorded);
         Assert.Equal(0, store.RowCount);
     }

@@ -37,6 +37,13 @@ public sealed class ClockingPressHandler
     /// <summary>API-001: the day rule of CON-001 refuses the press — terminal, no retry.</summary>
     public const int RuleViolationStatus = 409;
 
+    /// <summary>
+    /// The employee-facing reason of the SS-01 answer: the notice names the cause and the act —
+    /// re-authenticate; the press was not recorded (Design Model, UI Patterns — failure notice
+    /// names its cause).
+    /// </summary>
+    public const string SessionEndedMessage = "SS-01: your session ended. Sign in again — the clocking was not recorded.";
+
     private readonly IClocking _clocking;
     private readonly IAuthorisation _authorisation;
 
@@ -66,10 +73,10 @@ public sealed class ClockingPressHandler
             var outcome = await HandleAsync(principal, request!, cancellationToken).ConfigureAwait(false);
             return new ClockingPressAnswer(OkStatus, Recorded: outcome.Recorded);
         }
-        catch (UnauthenticatedCallerException refusal)
+        catch (UnauthenticatedCallerException)
         {
             // SS-01: the request carries no authenticated AD account claim. Nothing was written.
-            return new ClockingPressAnswer(UnauthenticatedStatus, Error: refusal.Message);
+            return new ClockingPressAnswer(UnauthenticatedStatus, Error: SessionEndedMessage);
         }
         catch (ClockingRuleViolationException violation)
         {
