@@ -1387,7 +1387,7 @@ Twenty-two of the twenty-five planned work items had run when this assessment wa
 
 ### Construction iteration 2 — adherence to the plan
 
-Twenty-three of the twenty-five planned work items had run when this assessment was written; item 24 is this record and item 25 — the IOC milestone review and the stakeholder confirmation gate — follows it. Of the twenty-three, thirteen ran as the plan carried them and ten showed variance: nine on variance T — the two blockers the iteration did not move — and one (item 13) on variance U, the iteration measured below the base its plan was written against and closing none of its exit criteria.
+Twenty-two of the twenty-five planned work items had run when this assessment was written; item 23 is this record and items 24 and 25 — the IOC milestone review and the stakeholder confirmation gate — follow it. Of the twenty-two, thirteen ran as the plan carried them and nine showed variance: eight on variance T — the two blockers the iteration did not move — and one (item 13) on variance U, the iteration measured below the base its plan was written against and closing none of its exit criteria.
 
 | Planned work item | Owner | As executed | Variance |
 |---|---|---|---|
