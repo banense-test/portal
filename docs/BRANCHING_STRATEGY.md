@@ -189,10 +189,56 @@ One baseline per iteration close, never mid-iteration. The tag name states the p
 |---|---|---|
 | `phase` | `elaboration` \| `construction` \| `transition` | The phase whose iteration the baseline closes |
 | letter | `E` \| `C` \| `T` | Phase letter, matching `phase` |
-| `n` | integer, 1..n | The iteration number within that phase |
+| `n` | integer, 1 or greater | The iteration number, within that phase, of the iteration the baseline closes — the number the Iteration Plan and the Iteration Assessment give that iteration. It is never the suffix of the workspace branch that carried the work |
 | `x` | integer, starts at `1` | Patch version; increments only on a re-baseline after an explicit rollback |
 
 Examples: `baseline-elaboration-E1-v1`, `baseline-construction-C1-v1`, `baseline-transition-T1-v1`. No baseline is tagged in Inception — the architecture is not stable.
+
+`n` names the iteration closed, not the branch the work was integrated on. An iteration whose integration work is composed on a workspace branch whose suffix is an earlier iteration number still tags the iteration it closes, on the merge commit of that iteration-close PR; a workspace branch re-used across iteration closes never renames a baseline and never renumbers it.
+
+```plantuml
+@startuml
+title Portal — baseline tag identification (state view)
+
+[*] --> CLOSE_MERGED
+
+state "Iteration-close PR merged" as CLOSE_MERGED
+CLOSE_MERGED : APPROVED by the Software Architect, CI green
+CLOSE_MERGED : merged by the Integrator at the iteration's end
+
+state "Phase segment" as PHASE
+PHASE : elaboration -> letter E
+PHASE : construction -> letter C
+PHASE : transition -> letter T
+
+state "Iteration segment n" as N
+N : the iteration number being closed
+N : never the suffix of the workspace branch
+
+state "Patch segment x" as X
+X : 1 unless a rollback forces a re-baseline
+
+state "Tag written on the merge commit" as TAGGED
+TAGGED : baseline-<phase>-<E|C|T><n>-v<x>
+TAGGED : written by the Integrator only, never mid-iteration
+
+CLOSE_MERGED --> PHASE : merge commit fixed
+PHASE --> N
+N --> X
+X --> TAGGED
+TAGGED --> [*]
+
+note right of N
+  A workspace branch iteration/E<n'> carrying the work of
+  iteration n (n != n') does not rename the baseline:
+  the tag takes n, the iteration being closed.
+end note
+note right of X
+  A tag is never moved or deleted. A rollback re-baseline
+  is a new tag with x incremented, on a new merge commit.
+end note
+@enduml
+```
 
 ### Baseline pedigree
 
@@ -202,23 +248,14 @@ A baseline names exactly one merge commit of an APPROVED, CI-green iteration-clo
 @startuml
 title Portal — baseline pedigree: iteration work to a tagged baseline
 
-[*] --> ITERATION_OPEN : baseline of the prior iteration,
-iteration/E<n> or iteration/C<n> opened from main
-ITERATION_OPEN --> WORK_MERGED : Integrator merges an APPROVED
-feature PR into iteration/<phase><n>
-WORK_MERGED --> CLOSE_PR_OPEN : Integrator opens
-iteration/<phase><n> -> main
-CLOSE_PR_OPEN --> ARCHITECT_APPROVED : Software Architect approves
-the iteration-close PR
-ARCHITECT_APPROVED --> CI_GREEN : iteration-close PR
-CI green
-CI_GREEN --> MERGED : Integrator merges at
-the iteration's end
-MERGED --> TAGGED : Integrator tags
-baseline-<phase>-<E|C|T><n>-v<x>
-on the merge commit
-TAGGED --> RELEASED : Transition — Configuration Manager
-creates the SCM release on it
+[*] --> ITERATION_OPEN : baseline of the prior iteration,\niteration/E<n> or iteration/C<n> opened from main
+ITERATION_OPEN --> WORK_MERGED : Integrator merges an APPROVED\nfeature PR into iteration/<phase><n>
+WORK_MERGED --> CLOSE_PR_OPEN : Integrator opens\niteration/<phase><n> -> main
+CLOSE_PR_OPEN --> ARCHITECT_APPROVED : Software Architect approves\nthe iteration-close PR
+ARCHITECT_APPROVED --> CI_GREEN : iteration-close PR\nCI green
+CI_GREEN --> MERGED : Integrator merges at\nthe iteration's end
+MERGED --> TAGGED : Integrator tags\nbaseline-<phase>-<E|C|T><n>-v<x>\non the merge commit
+TAGGED --> RELEASED : Transition — Configuration Manager\ncreates the SCM release on it
 TAGGED --> [*]
 RELEASED --> [*]
 
