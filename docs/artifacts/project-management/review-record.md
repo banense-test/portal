@@ -786,20 +786,28 @@ endlegend
 ```
 
 ### Code Reviewer lens
-<!-- review: Construction I1 -->
+<!-- review: Construction I2 -->
 
-#### PR approval loop (Construction iteration 1) — resolutions, actions and the disposition
+#### PR approval loop (Construction iteration 2) — resolutions, actions and next-pass work
 
-<!-- review: Construction C-1 -->
+**Resolutions this pass (S_RECONCILE, tool-verified, nothing closed on prose):**
 
-**Resolutions and actions this pass.** No finding of this lens was closed this pass: the one prior record (Implementation Model#F10) persists by its own state — its remediation rides PR #36, and the defect resolves at that merge, to be verified and closed at this lens's next reconcile pass citing the integration line's file state. The new Info record (F11) carries optional polish, no rework gate. Owners at this pass's close:
+| Finding | Key (occurrence) | Level · criterion | Evidence the closure cites | Status |
+|---|---|---|---| owners |
+| The clocking POST answers 5xx on the SS-01 refusal | Implementation Model#F10 (occ 2) | Minor · contained-defect | `ClockingPressHandler.AnswerAsync` catching `UnauthenticatedCallerException` -> 401 with the session-ended notice, and `ClockingModule.MapClockingEndpoints` delegating to `AnswerAsync`, at shas f9509e4c / bbf7d0fb on `iteration/C1`, CI green (run 50843845889) | **Resolved** |
+| The "SS-01: " prefix in the employee notice | Implementation Model#F11 | Info · observation | `SessionEndedMessage` at sha f9509e4c carries no prefix; the white-box assertion asserts `DoesNotContain("SS-01")` | **Resolved** |
+
+**Open surface after this pass:** 0 records of this lens open. The one blocking defect on the queue's PR is **Implementation Model#F1** (Reviewer lens, Major — the dead-path pipeline copy), carried by that record with its owner (Implementer + Integrator), restated by this lens in the PR #39 verdict.
+
+**Owners and the closer for each open item this pass touches:**
 
 | Finding | Owner | What closes it |
 |---|---|---|
-| Implementation Model#F10 (occ 2, Minor) | Implementer | Merge PR #36 as approved; this lens verifies the 401 translation on the integration line next pass and closes citing the file state |
-| Implementation Model#F11 (Info) | Implementer | Optional strip of the "SS-01: " prefix from the employee notice; no gate |
+| Implementation Model#F1 (the dead-path pipeline copy) — the one blocker on PR #39 | Implementer + Integrator | Delete `github/workflows/ci.yml` and the `github/` directory from `iteration/C1`; the Software Architect's Iteration Baseline Review re-verdicts PR #39 on build structure; the Integrator merges when APPROVED, tags the C-1 baseline and runs the declared build at the then-head (R015's avoid stage) |
+| Implementation Model#F2 (the six stale vehicles) | The six branch owners | Close PRs #1, #2, #3, #10, #12, #13 without merging; the open-PR surface then reads the truth and Issues #5, #6, #7 unblock |
+| Implementation Model#F10 / #F11 | closed this pass | — |
 
-**Next-pass work of this lens, in order:** (1) reconcile F10 against the merged iteration/C1 (`src/Portal.Web/Composition/ClockingModule.cs` on the integration line carrying the `AnswerAsync` delegation and the 401 branch) and close it with that evidence; (2) review any further ready-for-review branches the Implementer hands off in the cycle; (3) record findings against any PR whose diff introduces a design divergence, an untested path or a build-tree violation, with terminal dispositions in the same turn the diffs are read. No scope cut, no added role, no token cap (CON-016).
+**Next-pass work of this lens, in order:** (1) re-read PR #39's diff after the dead-path copy is deleted — if the remediation executed, the terminal disposition may become APPROVED on the re-gate; (2) at the next reconcile pass, keep the ledger consistent: both of this lens's records closed, nothing re-opened by new code on the integration line; (3) review any further ready-for-review branches the Implementer hands off in the cycle, with terminal dispositions in the same turn the diffs are read. No scope cut, no added role, no token cap (CON-016).
 
 ## Disposition
 ### Reviewer lens
