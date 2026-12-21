@@ -538,26 +538,69 @@ Reconciliation of the seven prior findings of this lens, executed in S_RECONCILE
 Six resolved, one re-recorded. No finding of this lens was closed on prose: every resolve cites the tool result that shows the correction.
 
 ### Management Reviewer lens
-<!-- review: Elaboration I4 -->
+<!-- review: Construction I1 -->
 
-<!-- review: Management Reviewer — Elaboration iteration 4 -->
+<!-- review: Construction I1 -->
 
-| Finding | Key | Level | Disposition this pass |
+**Prior-finding reconciliation (S_RECONCILE), executed before inspection — [EXIT] closed=4, deferred=0, rejected=0, recorded-again=0; TOTAL: 4 of 4.**
+
+| Prior finding | Key | Level | Status before | Disposition | Evidence the closure cites |
+|---|---|---|---|---|---|
+| Risk List — the R011 clause overstated the head's emptiness ("no architectural mechanism, because PR #33 is open", E-1/E-2-era phrasing) | Risk List#F4 | Minor | Open (Elaboration I4) | **Resolved** | The clause appears nowhere in the re-read register: the R011 row is now a retirement row on the record that removes its cause — run 50782130326 at 9dd742cb, success, describing the then-head — and the Mitigation row carries the same retirement with its return-mechanism clause. The Reviewer lens's convergent twin resolved on the same rows. |
+| Iteration Plan — R003 unnamed in the plan's own risk set (O7, work item cells) | Iteration Plan#F3 | Minor | Open (Elaboration I4) | **Resolved** | R003 is named in every place risks are named: the risks-confronted paragraph carries it in magnitude order ((R012, R007) 16 → R003 12 → (R010 12) → R001, R004 9), O7's evidence cell carries 'R003 named in this plan', and the planning work item's exit cell names it beside the rest. |
+| Iteration Assessment — the E-4 O2, O5 and phase-objective rows carried a negated gate verdict its owner artifact supersedes | Iteration Assessment#F5 | Minor | Open (Elaboration I4) | **Resolved** | The rows now read on the Software Architecture Document's recorded verdict — accepted, architectural conformance on `PR #33`, the E-4 close vehicle, by the E-2 precedent the assessment itself established — with the unmet half stated strictly on EC-30 (the run at the then-head of `main` after the merge). No superseded negation stands. |
+| Iteration Assessment — the EC-36 evidence cell restated the same superseded negative ("Second half not evidenced: no Architecture Baseline Gate verdict... is stated") | Iteration Assessment#F6 | Minor | Open (Elaboration I4) | **Resolved** | The cell cites the SAD's recorded verdict and sets EC-36's Result to Met, with the unmet half on EC-30 — the verdict-on-vehicle and outstanding-build-work separation made explicit in one act with #F5. |
+
+**New findings of this lens at this milestone.** Two records, both Minor, both `contained-defect`, both from the S_INSPECT verdicts this turn; owners' next-turn work, none a scope cut:
+
+| Finding | Artifact#Key | Criterion | What it states |
 |---|---|---|---|
-| LCA Gate B progression (Inception/Elaboration, closes at the grant) | Review Record#F2 | Major | **Re-recorded under its key** — the gate remains unpassed (refused E-1; Not Accepted E-2, E-3; Not Accepted this E-4 close on the one-merge blocker; no gate ask this turn). Closes at the stakeholder grant at the re-asked Gate B. |
-| Risk List — R011 clause contradicts its sibling owner record on the head's state | Risk List#F4 | Minor | **Recorded this review** — open; owner Project Manager, next turn. |
-| Iteration Plan — R003 unnamed in the iteration's own risk set | Iteration Plan#F3 | Minor | **Recorded this review** — open; owner Project Manager, next turn. |
-| Iteration Assessment — superseded gate-verdict negation | Iteration Assessment#F5 | Minor | **Recorded this review** — open; owner Project Manager, next turn. |
+| The Risk Mitigation lead labels R001 and R003 as stage-avoided against the register's own strategy column (accept, pre-granted), and the trace-graph paragraph names one suspect "pair" where seven links await steward review | Risk List#F5 | contained-defect | Restate the avoided set to R015/R016 only and the awaiting-link paragraph to the seven links with each link's steward; the register's Magnitude, strategy and acceptance postures never moved. |
+| The C-1 O5 exception list and Rework Required paragraph name three awaiting links while the carrying trace facts count seven; EC-67's own six-edge test was unaffected | Iteration Assessment#F7 | contained-defect | Restate O5's exception list, EC-67's cleanliness claim and the Rework Required set to the seven links; EC-67 stays Met on its own test. |
 
-No finding of this lens was resolved, deferred or rejected this pass: the one prior record (F2) persists by its own closure definition, and the three new records belong to their owners' next turns. The other lenses' findings open at this milestone are not this lens's records; this lens re-inspects their artifacts at the next milestone review.
+**Open MR-lens findings after this turn.** The two records above; no earlier MR record remains open on any artifact my lens owns — Review Record#F2 (the LCA gate progression) closed at the E-4 grant, and the four records this turn closed were its sole prior open state. The records' owners: the Project Manager, at its next PM turn, in front of the merge work the chain orders — the two documents the reviewers read at the next gate re-run will read the corrected rows.
 
-Actions the verdict carries for the next iteration (all owners' work, none a scope cut, none an added role — CON-016):
-1. Merge the iteration-close pull request `PR #33` (`iteration/E3` → `main`); tag the baseline. First Integrator work item.
-2. The Integrator's Architecture Build: a successful run of `.github/workflows/ci.yml` at the then-head of `main` (R011's avoid stage; EC-30).
-3. Architecture Test Execution on the head: the three named paths carry Executed results there, and the store assertions fire (Issues #17, #19, #28, #35 — EC-31, EC-42).
-4. The linked change requests close on the verification rows their Issues name as their vehicles merge (#5, #6, #7, #8, #15, #18, #20, #34 — EC-40, EC-56).
-5. R003's human validation of the real Keycloak and AD reaches the team before Elaboration closes (CON-017; Iteration Plan#F3's correction names it).
-6. The owners' open findings are corrected in their artifacts: Implementation Model#F10 (Implementer), Test Evaluation Summary#F11 (Test Manager), Design Model#F6 and Use-Case Model#F6 with Test Case#F2 (the System Analyst's one steward act — the Formal Trace Registration of the six edges against the changed UC-007 and UC-009 ends), and this lens's Risk List#F4, Iteration Plan#F3, Iteration Assessment#F5 (Project Manager). None blocks the merge; all are the next turn's work of their owners.
+**Next-pass work of this lens.** (1) Re-inspect the two corrected artifacts at the next review — the records' closure test is one read per site, never a count. (2) Re-run the inspection if the Project Manager's rework changes content the inspection covered this milestone. (3) At the next re-run of the milestone, ask Gate C once: confirmation and sanction, each as its own answer, only after a satisfactory moderation — never before, never twice per review.
+
+```plantuml
+@startuml
+title Portal - the convergence chain C-2 orders, each item its process stage and owner; the R003 boundary named
+
+autonumber
+
+participant "Process Engineer" as PE
+participant "System Analyst\nRequirements Specifier" as SA
+participant "Designer" as DS
+participant "Implementer" as IM
+participant "Code Reviewer" as CR
+participant "Integrator" as IG
+participant "Software Architect" as SWA
+participant "Test Designer\nTester\nTest Manager" as TM
+participant "Infrastructure with HR (STK-003)" as INFR
+participant "Project Manager" as PM
+
+note over PE
+  R003 boundary condition - CON-017:
+  the human validation of the real Keycloak
+  and AD reaches the team before the phase
+  closes. No team stage can produce it.
+end note
+
+PE -> PE : Development Case re-recorded
+SA -> SA : steward registrations completed
+DS -> DS : Design Model rows amended
+IM -> IM : Component Implementation - R015 avoid
+CR -> CR : Code Review - terminal decision per diff
+IG -> IG : Iteration Build - merge and tag baseline
+SWA -> SWA : Iteration Baseline Review re-verdict
+TM -> TM : remaining assertions and executed results
+INFR --> TM : R003 validation arrives
+PM -> PM : plan and register re-read
+IG -> IG : iteration close - merge and tag
+PM -> PM : Iteration Assessment before the re-run
+
+@enduml
+```
 
 ### Review Coordinator lens
 <!-- review: Elaboration I4 -->
