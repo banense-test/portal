@@ -2055,68 +2055,73 @@ end note
 
 ### Defect pattern analysis
 
-**The 42 non-Pass verdicts of Construction iteration 1 group into three patterns and three single cases.** This catalog holds the analysis; the defect ledger stays the SCM issue tracker, and each pattern below is stated for the Tester or the Implementer to file against the component it names. A pattern is a root cause carrying more than one verdict; severity is the consequence the stakeholder bears, not the count of cases.
+**The 65 executed non-Pass verdicts of the catalog group into four patterns and three single cases.** The defect ledger is the SCM issue tracker; each pattern below is stated for the Tester or the Implementer to file against the component it names. A pattern is a root cause carrying more than one verdict; the severity is the consequence the stakeholder bears, not the count of cases.
 
 | Pattern | Severity | Cases it carries | Component it concentrates in | Triggering condition | What closes it |
 |---|---|---|---|---|---|
-| **P-1 — an invariant the store holds and no assertion has ever fired** | Major | 15 — 11 Blocked (TC-034, TC-035, TC-040, TC-058 to TC-065) and 4 Partial (TC-006, TC-007, TC-008, TC-037) | TBL-001..TBL-004; `deploy/sql/0001_baseline.sql` — the CHECKs, the two foreign keys, `ux_clocking_supersedes`, `ux_news_item_featured`, `trg_news_item_featured_clear` and `trg_clocking_record_guard` | any write path that reaches the store outside the one service that also checks the rule in C# — the correction and insertion path of UC-011, which Construction C-3 builds, is exactly such a path | Issues #17, #19 — the assertion that makes each constraint fire on the ephemeral PostgreSQL 18 |
+| **P-1 — an invariant the store holds and no assertion has ever fired** | Major | 15 — 11 Blocked (TC-034, TC-035, TC-040, TC-058 to TC-065) and 4 Partial (TC-006, TC-007, TC-008, TC-037) | TBL-001..TBL-004; `deploy/sql/0001_baseline.sql` — the CHECKs, the two foreign keys, `ux_clocking_supersedes`, `ux_news_item_featured`, `trg_news_item_featured_clear` and `trg_clocking_record_guard` | any write path that reaches the store outside the one service that also checks the rule in C# — the correction and insertion path of UC-011 and the news write path of UC-002..UC-006 are exactly such paths | Issues #17, #19 — the assertion that makes each constraint fire on the ephemeral PostgreSQL 18 |
 | **P-2 — a designed boundary with no assertion** | Major | 14 — 8 Blocked (TC-011, TC-041, TC-042, TC-045, TC-049, TC-053, TC-067, TC-068) and 6 Partial (TC-013, TC-019, TC-046, TC-047, TC-051, TC-052) | the unit suites, the integration project and the script harness | any of the named boundaries regresses and the run stays green, because nothing drives it — the accessibility baseline (NFR-008), the UI language (NFR-009), the absent screens, the DST transition day and the three AC-005 client boundaries among them | Issues #28, #35 |
-| **P-3 — a mechanism the ref does not carry** | Major | 10 — 4 Blocked (TC-031, TC-036, TC-039, TC-066) and 6 Partial (TC-002, TC-009, TC-010, TC-026, TC-038, TC-055) | COMP-003 HR Clocking Operations (INT-002), COMP-009 Audit Trail (INT-008), COMP-007 Worker Category (INT-006), and the composed HTTP pipeline | a use case outside this iteration's increment read as covered because its mechanism cases stand in the catalog and its screen is read as built; and the concurrent duplicate race, the anonymous route and the employee on an HR-only route asserted only at a component rather than over the composed pipeline | Issue #15 — the three branches merged over the one composition root |
+| **P-3 — a mechanism the build does not carry** | Major | 10 — 4 Blocked (TC-031, TC-036, TC-039, TC-066) and 6 Partial (TC-002, TC-009, TC-010, TC-026, TC-038, TC-055) | COMP-003 HR Clocking Operations (INT-002), COMP-009 Audit Trail (INT-008), COMP-007 Worker Category (INT-006), and the composed HTTP pipeline | a use case read as covered because its mechanism cases stand in the catalog and its screen is read as built; and the concurrent duplicate race, the anonymous route and the employee on an HR-only route asserted only at a component rather than over the composed pipeline | Issue #15 — the three branches merged over the one composition root |
+| **P-4 — the iteration's increment has no code on any ref** | Major — it holds EC-64 and EC-65 unmet on its own | 23 — the whole news family: TC-071, TC-072, TC-073, TC-077, TC-078, TC-079, TC-082, TC-083, TC-084, TC-085, TC-086, TC-087, TC-088, TC-089, TC-095, TC-096, TC-097, TC-098, TC-099, TC-100, TC-101, TC-102, TC-103 | COMP-005 News Service (INT-004), COMP-009 Audit Trail (INT-008), CLS-003 News view and the HR news page — none exists in `src/Portal.Api`, `src/Portal.Web/Pages` or `tests/` on the refs read | a case registered for a use case whose screen the iteration was to land is reported as coverage while no assertion can be run at all — five of the eleven declared use cases carry no executed evidence of any kind, and the featured-at-most-one invariant of CON-003 has no code path on which to hold | Issue #45 — the news increment landed on an iteration ref with a CI run at it |
 
-**Three single cases carry no pattern and are not waived for it.** TC-028 (Issue #6 — the store-side month read applied by a fixture repository rather than by the SQL the ref ships), TC-069 (Issue #41 — the 401 answer has no script-harness scenario) and TC-070 (Issue #40 — the Madrid month boundary is not driven). Each is one assertion away from its verdict and names its own change request.
+**Three single cases carry no pattern and are not waived for it.** TC-028 (Issue #6 — the store-side month read applied by a fixture repository rather than by the SQL the build ships), TC-069 (Issue #41 — the 401 answer has no script-harness scenario) and TC-070 (Issue #40 — the Madrid month boundary is not driven). Each is one assertion away from its verdict and names its own change request.
 
-**P-1 sits on a second exposure that decides whether a green run is evidence.** `tests/Portal.Tests/Integration/PostgresStoreIntegrationTests.cs`, read at the repository default branch, holds five `[Fact]`s: the migration applies and its four tables exist, `ux_clocking_idempotency_key` fires, `ux_clocking_root` fires, two posts carrying one key leave one row, and `portal_app` holds no UPDATE or DELETE on `clocking_record`. Those five are the whole store evidence the suite can produce, and each opens with `if (admin is null) return;` on `PORTAL_TEST_POSTGRES` (Issue #18). The consequence to weigh is not the count of unproven constraints — it is that the constraint set is the last place a rule can be true when every code path above it agrees, and no case in this catalog has yet made one of them fire.
+**The three Not run cases are not a defect.** TC-043, TC-044 and TC-054 are the human measurement on the corporate network (R010); no CI suite claims them. The ten designed cases belong to the three use cases Construction C-3 builds (TC-074, TC-075, TC-076, TC-080, TC-081, TC-090, TC-091, TC-092, TC-093) and to the human round (TC-094).
 
-**Why P-1 outranks P-2 and P-3 on this project's own values.** The stakeholder's export is a payroll input (FR-009) and the audit trail is the compliance record (NFR-003): a rule broken only in the store is a row exported as fact and read by HR as true, with no screen to show it. P-2 and P-3 fail visibly on a screen or refuse a path a stakeholder relies on; P-1 is the silent class.
+**P-1 sits on a second exposure that decides whether a green run is evidence.** `tests/Portal.Tests/Integration/PostgresStoreIntegrationTests.cs` holds five `[Fact]`s: the migration applies and its four tables exist, `ux_clocking_idempotency_key` fires, `ux_clocking_root` fires, two posts carrying one key leave one row, and `portal_app` holds no UPDATE or DELETE on `clocking_record`. Those five are the whole store evidence the suite can produce, and each opens with `if (admin is null) return;` on `PORTAL_TEST_POSTGRES` (Issue #18). The consequence to weigh is not the count of unproven constraints — it is that the constraint set is the last place a rule can be true when every code path above it agrees, and no case in this catalog has yet made one of them fire.
+
+**Why P-1 outranks P-2 and P-3 on this project's own values.** The stakeholder's export is a payroll input (FR-009) and the audit trail is the compliance record (NFR-003): a rule broken only in the store is a row exported as fact and read by HR as true, with no screen to show it. P-2 and P-3 fail visibly on a screen or refuse a path a stakeholder relies on; P-1 is the silent class. P-4 is the loudest of the four — a whole use case that cannot be exercised — and its consequence is bounded by visibility: nobody reads a news item the portal never rendered.
 
 ```plantuml
 @startuml
-title Portal — defect pattern analysis: from the verdict distribution to the pattern, its consequence and its owner
+title Portal — defect pattern analysis: from the verdicts of record to the pattern, its consequence and its closer
 
 start
 
-:Read the verdict distribution at CI run 50816295162 on iteration/C1 at e546217c
-— 25 Pass, 0 Fail, 19 Partial, 23 Blocked, 3 Not run;
+:Read the per-case verdicts — Test Execution Findings, Construction iteration 1
+and Construction iteration 2;
 
-:Group the 42 non-Pass verdicts by the change request that carries each cause;
+:Group the non-Pass verdicts by the change request that carries each cause;
 
 if (does one cause carry more than one case?) then (yes)
-  :Name it a pattern — P-1 to P-3 — and record every case it carries;
+  :Name it a pattern — P-1 to P-4 — and record every case it carries;
 else (no)
-  :Record the single case against its cause;
+  :Record the single case against its own cause —
+  TC-028, TC-069, TC-070;
 endif
 
-:Rank the patterns by the value each puts at stake —
-FR-009 the export fact, NFR-003 the audit record, CON-001 the day rule;
+if (does the pattern lie in code the iteration was to land?) then (yes)
+  :P-4 — the increment is on no ref;
+  :the five news use cases carry no executed evidence of any kind;
+  :Major — total and visible;
+else (no)
+  :P-1 to P-3 — the code exists and the proof does not;
+  :P-1 is the silent class — the store holds the rule
+  and no assertion has fired it;
+endif
 
 if (does a pattern touch a verdict already recorded Pass?) then (yes)
   :Re-read the Pass set for the same exposure;
-  :The 25 Pass verdicts stand — none withdrawn;
+  :no Pass verdict is withdrawn;
 else (no)
   :The Pass set is unaffected;
 endif
 
-if (does the trace tree carry a marker on an edge this catalog registers?) then (yes)
-  :Record the finding — TC-057's UC-009, UC-010 and CLS-007 Tests edges
-  stand SUSPECT after the restatement; the steward registers the review;
-else (no)
-  :The catalog's Tests edges hang clean;
-endif
+:Record the ideas the execution surfaced —
+the store suite's silent return, the constraint set
+a second write path will meet;
 
-:Record the new ideas this cycle surfaced in the Ideas block that owns each —
-the ClockOut half of ux_clocking_root, the store suite's silent return,
-the unexercised constraint set a second write path will meet;
-
-:Hand the findings to the Tester or the Implementer — the defect ledger
-is the SCM issue tracker and no second ledger is kept here;
+:Hand each pattern to the Tester or the Implementer —
+the defect ledger is the SCM issue tracker and
+no second ledger is kept here;
 
 stop
 
 legend right
   A pattern is a root cause carrying more than one Test Case verdict.
   Severity is the consequence the stakeholder bears, not the count of cases.
-  The catalog states the pattern; only the Tester and the Implementer hold
-  the tools that file the Issue.
+  The cases that are Not run — TC-043, TC-044, TC-054 — are the human round
+  on the corporate network (R010), not a defect.
 endlegend
 @enduml
 ```
@@ -2125,19 +2130,19 @@ endlegend
 
 ```plantuml
 @startuml
-title Portal — quality dimension assessment: the four dimensions against the evidence CI run 50816295162 executed
+title Portal — quality dimension assessment: the four dimensions against the executed evidence and the increment that is on no ref
 
 skinparam classAttributeIconSize 0
 
 package "The four dimensions, weighted by the stakeholder who owns the threshold" as DIM {
 
   class "Functionality" as FUNC {
-    declared : FR-001, FR-007, FR-009; CON-005, CON-006, CON-008, CON-009, CON-021
-    executed : 25 Pass — the press pair, the day rule at the service,
-    the LDAP read over the wire, the eight-column contract,
-    the month-reference refusal
-    not executed : 15 store-invariant cases, 14 assertion gaps,
-    10 cases whose mechanism the ref does not carry
+    declared : FR-001, FR-007, FR-009, FR-002 to FR-006;
+    CON-005, CON-006, CON-008, CON-009, CON-021
+    executed : the press pair, the day rule at the service, the LDAP read
+    over the wire, the eight-column contract, the month-reference refusal
+    not executed : the five news use cases have no component, page or test
+    on any ref; 15 store-invariant cases never fired; 14 assertion gaps
     standing : Partial
   }
 
@@ -2145,16 +2150,17 @@ package "The four dimensions, weighted by the stakeholder who owns the threshold
     declared : AC-005, CON-001, CON-002, CON-003, NFR-004, NFR-005
     executed : the hold, the client timestamp and the idempotency key;
     ux_clocking_root and ux_clocking_idempotency_key fired on PostgreSQL 18
-    not executed : trg_clocking_record_guard never fired;
-    the 5-minute window measured on a virtual clock only
+    not executed : trg_clocking_record_guard never fired; the 5-minute
+    window measured on a virtual clock only; the featured-at-most-one
+    invariant asserted in the store and never exercised in code
     standing : Partial
   }
 
   class "Performance" as PERF {
     declared : NFR-001, NFR-002
     executed : none — no deployed build exists
-    not executed : TC-043, TC-044, TC-054 Not run — human round, R010;
-    the server-side 1-second budget is not NFR-001's measure
+    not executed : TC-043, TC-044, TC-054 Not run — the human round (R010);
+    TC-094 designed for the news view
     standing : Not assessed
   }
 
@@ -2162,50 +2168,45 @@ package "The four dimensions, weighted by the stakeholder who owns the threshold
     declared : NFR-006, NFR-008, NFR-009, AC-003
     executed : none
     not executed : TC-041 and TC-042 Blocked — no assertion exists at the ref;
-    TC-081 not executed; the human round not run
+    TC-081 designed; the human round not run
     standing : Not assessed
   }
 }
 
-class "Assessment at CI run 50816295162\niteration/C1 at e546217c" as ASMT {
-  pass : 25
-  fail : 0
-  partial : 19
-  blocked : 23
-  not run : 3
-  designed : 24
+class "Assessment of record\nCI run 50816295162, iteration/C1 at e546217c" as ASMT {
+  verdicts : 25 Pass, 0 Fail, 19 Partial, 23 Blocked, 3 Not run
+  the increment of this iteration : the 23 news-family cases,
+  read Blocked by the Construction iteration 2 execution
+  per-case verdicts : Test Execution Findings
 }
 
-FUNC --> ASMT : 25 Pass carry the contract half
+FUNC --> ASMT : the contract half carries 25 Pass
 REL --> ASMT : the AC-005 mechanism is the strongest executed evidence
 PERF --> ASMT : no measurement exists to assess
 USA --> ASMT : zero executed coverage
 
+note bottom of REL
+  CON-001, CON-002 and CON-003 are proven in C# and not in the store. A second
+  write path — the correction service of UC-011, which C-3 builds — meets no
+  constraint that has ever fired (Issue 19), and the featured invariant has no
+  code path to hold on any ref (Issue 45).
+end note
 note bottom of USA
-  The weakest dimension. NFR-008 (AA contrast, visible focus, 40px
-  targets, keyboard operability) and NFR-009 (English UI, two actors)
-  are both declared and neither carries an assertion at the ref —
-  TC-041 and TC-042 are Blocked under Issue 28. Usability is the one
-  dimension a stakeholder weighs on first contact (STK-004) and it
-  has no executed evidence of any kind.
+  The weakest dimension. NFR-008 (AA contrast, visible focus, 40px targets,
+  keyboard operability) and NFR-009 (English UI, two actors) are both declared
+  and neither carries an assertion at the ref — TC-041 and TC-042 are Blocked
+  under Issue 28. Usability is the dimension a stakeholder weighs on first
+  contact (STK-004) and it has no executed evidence of any kind.
 end note
 note bottom of PERF
-  Not a defect: NFR-001's threshold is a human measurement on the
-  corporate network (R010) and no deployed build exists. It is
-  recorded Not assessed so no reader takes the server-side latency
-  suite as NFR-001's evidence.
-end note
-note bottom of REL
-  CON-001, CON-002 and CON-003 are proven in C# and not in the store.
-  A second write path — the correction service of UC-011, which C-3
-  builds — meets no constraint that has ever fired (Issue 19).
+  Not a defect: NFR-001's threshold is a human measurement on the corporate
+  network (R010) and no deployed build exists. It is recorded Not assessed so
+  no reader takes the server-side latency suite as NFR-001's evidence.
 end note
 @enduml
 ```
 
-**A trace marker this catalog's own restatement raised.** TC-057 was restated to the declared UC-009 A8 refusal. Its five upstream edges now read: `TC-057 → UC-009`, `TC-057 → UC-010` and `TC-057 → CLS-007` stand SUSPECT, and `TC-057 → FR-009` and `TC-057 → CON-008` stand clean. The three suspect edges are the ends whose coverage the restatement changed, and the review of that change belongs to the System Analyst as trace steward. The six directory-area edges that earlier stood suspect — ACL-016, CLS-026 and INT-009 to UC-007 and UC-009 — read clean at both use-case ends.
-
-**Regression risk for the next cycle.** The 24 cases that passed at the Elaboration ref were re-executed at this ref and all still pass; TC-057 moved from Fail to Pass on its restatement. What is at risk next is not what passed but the two changes coming: the Issue #18 remediation turns a silent return into a failure, so the store suite's five assertions become the only thing between a green run and a reported-skipped one the moment the store variable is absent; and the Issue #15 merge puts four modules over one composition root, which touches every case that reads an endpoint rather than a component. The C-1 execution set — TC-001..TC-040, TC-047..TC-057, TC-069 and TC-070 — re-runs in full on every iteration build, and the 24 designed cases enter it as the screens they name land.
+**Regression risk for the next cycle.** The 24 cases that passed at the Elaboration ref were re-executed at `iteration/C1` and all still pass; TC-057 moved from Fail to Pass on its restatement. Three changes drive the next cycle's risk. The Issue #18 remediation turns a silent return into a failure, so the store suite's five assertions become the only thing between a green run and a reported-skipped one the moment the store variable is absent. The Issue #15 merge puts four modules over one composition root, which touches every case that reads an endpoint rather than a component. And the news increment (Issue #45) adds a whole component family whose 23 cases have never executed: they can neither regress nor pass until a build carries them, so the first run of that family is a first execution, not a regression. The C-1 execution set — TC-001..TC-040, TC-047..TC-057, TC-069 and TC-070 — re-runs in full on every iteration build, and the ten designed cases enter it as the screens they name land.
 
 ### TC-095 to TC-103 — the nine news-family Coverage Gaps rows converted into Test Cases
 
