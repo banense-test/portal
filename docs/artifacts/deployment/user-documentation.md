@@ -651,7 +651,7 @@ node "Internal corporate network — reachable only from inside (NFR-007)" as LA
     }
 
     node "Database instance\nPostgreSQL 18 — major pinned (CON-013)" as DBHOST {
-      component "Database portal\nschema TBL-001..TBL-004\nrole portal_app — least privilege" as DB
+      component "Portal database\nclocking_record · news_item\nworker_category_link · audit_record\nrole portal_app — least privilege" as DB
       component "deploy/sql/0001_baseline.sql\napplied once, in order, by Infrastructure" as MIG
     }
   }
@@ -688,7 +688,7 @@ end note
 |---|---|---|---|
 | Corporate workstation | current Chrome or Edge; the clocking page's script keeps a press in browser localStorage for up to 5 minutes | no — browser only | NFR-006, AC-005 |
 | Portal application host | the one ASP.NET Core application on .NET 10 (Razor Pages + REST API), published over one HTTPS endpoint bound to the internal network | **yes** | CON-010, CON-011, CON-012, NFR-007 |
-| Database instance | PostgreSQL 18, carrying the portal schema `TBL-001`..`TBL-004` | **yes** — the schema script, not the database engine | CON-013 |
+| Database instance | PostgreSQL 18, carrying the four portal tables | **yes** — the schema script, not the database engine | CON-013 |
 | Keycloak | the existing OIDC provider inside the corporate network | **no** — the portal is a client of it | CON-014 |
 | Active Directory domain controllers | the six employee fields and the AD group membership | **no** — read only, never written to | CON-006 |
 | Hosted CI | build and test of the release | not a production node | CON-015 |
@@ -733,9 +733,9 @@ endif
 :Apply deploy/sql/0001_baseline.sql to the portal database,
 in order — it runs in one transaction;
 note right
-  It creates the four tables TBL-001..TBL-004,
-  their constraints, the two triggers, the schema_migration
-  table and the role portal_app with least privilege.
+  It creates the four tables, their constraints,
+  the two triggers, the schema_migration table and
+  the role portal_app with least privilege.
   The portal starts no migration of its own.
 end note
 
@@ -750,6 +750,7 @@ put that credential in Portal:Store:ConnectionString;
 
 if (Does the portal answer on the internal endpoint?) then (yes)
   :Sign in with a test corporate account (NFR-004);
+  :Open the News page and read the list (UC-002);
   :Open the Directory and search for a colleague (UC-007);
   :Record a test clocking, then check the Clocking report (UC-001, UC-009);
 else (no)
@@ -765,7 +766,7 @@ stop
 **The steps, in order.**
 
 1. **Check the two pinned majors.** .NET 10 on the application host and PostgreSQL 18 on the database instance. A pinned major that is not available on the estate is a change request, never a silent move to another major (R009).
-2. **Apply the schema script.** Run `deploy/sql/0001_baseline.sql` against the portal database, inside one transaction, as the role that can create tables, functions, triggers and roles. It creates `TBL-001 clocking_record`, `TBL-002 news_item`, `TBL-003 worker_category_link`, `TBL-004 audit_record`, their constraints and indexes, the two triggers, the `schema_migration` table, and the application role `portal_app` with its least-privilege grants. Re-running it is a no-op: the role creation is guarded and `schema_migration` records the applied version.
+2. **Apply the schema script.** Run `deploy/sql/0001_baseline.sql` against the portal database, inside one transaction, as the role that can create tables, functions, triggers and roles. It creates the four tables — `clocking_record`, `news_item`, `worker_category_link`, `audit_record` — with their constraints and indexes, the two triggers, the `schema_migration` table, and the application role `portal_app` with its least-privilege grants. Re-running it is a no-op: the role creation is guarded and `schema_migration` records the applied version.
 3. **Write the configuration values.** Set the keys of the configuration reference below in the portal's configuration — in the deployed configuration file or in environment variables. The release ships placeholders only; the real values are written here and are never committed to the source repository or a CI log (CON-017, R005).
 4. **Create the role credential.** Give the `portal_app` role a login password on the database instance and put that credential in `Portal:Store:ConnectionString`. The credential is not in the schema script.
 5. **Start the portal application** on the application host, bound to the HTTPS endpoint on the internal network.
