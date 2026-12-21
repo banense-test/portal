@@ -579,58 +579,167 @@ end note
 ```
 
 ## Conclusions
-**Mission verdict — Elaboration: MISSION NOT YET MET.** The Evaluation Mission is declared, the boundary is scoped once, and the test types, configurations and thresholds the architecture milestone is judged on are stated. The three architecturally significant paths now carry executed results at the composed candidate ref — the LDAP read over the wire, the CSV export contract, and the clocking day's pair with the store's one-effective-row rule — and one of them carries a Fail. None of those results is on a merged ref: the milestone's own condition, an executable architecture on the head of `main`, is not met (Issue #26, Issue #15). The Test Case artifact carries the 65 designed cases TC-001..TC-065 with the Elaboration iteration 3 execution recorded — 19 Pass, one Fail (TC-056, Issue #27), 18 Partial, 24 Blocked, three Not run — and it owns each verdict and the condition that decides it.
+**Mission verdict — Construction iteration 1: MISSION NOT YET MET.** The declared criterion of this iteration is EC-65: executed results **on the head of `main`** for the AC-005 retry and duplicate-rejection path, the empty AD attribute over the wire and the CSV export contract — each a Pass or a Fail, never a Blocked verdict standing in for execution. The execution ran and its per-case verdicts are the Test Case artifact's record, read at CI run 50816295162 on `iteration/C1` at e546217c. The head of `main`, read live this turn at run 50782130326 on 9dd742cb, does not carry the increment: `ClockingModule.cs` there translates only `ClockingRuleViolationException`, `ClockingPressHandler.cs` carries no claim-absent translation, and the script harness carries six scenarios. A verdict read at an iteration ref is not a verdict on the head, so EC-65 is not closed.
 
-**Observation of this iteration.** The declared build of record is run 50516901981 at commit 0c1a5bab (`main`, success), as the Integrator declared it; the pipeline run read live this turn is run 50654403330 at commit 8118d0ca on `main`, success (completed 2026-12-20 17:07:43Z). The head-of-`main` build state is cited from the Risk List's R011 row — the row owns the observation and its avoid stage is the Integrator's Architecture Build. The SCM issue tracker was read live at this iteration: 23 issues returned, 22 open and one closed (Issue #4, `cr:complete`), listed in Defects and Incidents.
+**Observation of this iteration.** Read live at 2026-12-21: the declared build of record is run 50516901981 at 0c1a5bab on `main`; the head of `main` reads run 50782130326 at 9dd742cb, success, completed 10:40:25Z; `iteration/C1` reads run 50816295162 at e546217c, success, completed 13:58:13Z. The head-of-`main` build observation is the Risk List's R011 row, which owns it. The SCM issue tracker returned 28 issues — 25 open, 3 closed — restated in Defects and Incidents.
 
-**Evidence state.** Executed at CI run 50650173709 on `feature/E3-R014-composition-root` at e94517a2, and for the store cases at run 50634013952 on `main` at 4734ab45: the LDAP read over the TCP stand-in with the empty-attribute entry (TC-014 and TC-015 Pass), the CSV export contract (TC-020..TC-025, TC-027, TC-029, TC-030 and TC-032 Pass, with TC-056 Failing on Issue #27), the clocking day's pair and the refusal of a second effective row (TC-004 and TC-005 Pass), and `ux_clocking_root` firing on the live PostgreSQL 18 (TC-033 Pass). R001 is executed over the wire and not merged; R008 is proven at the store for the unique index; R006's client half and the audit subject constraint have no executed evidence. The change requests carrying the unexercised mechanisms are Issues #5, #6, #7, #15, #17, #18, #19, #26, #27 and #28; the two integration blockers name the subsystems they hold. A stand-in that impersonates an adapter does not exercise it, and a constraint that was never fired is not proven.
+**Evidence state.** The execution at `iteration/C1` produced 25 Pass, no Fail, 19 Partial, 23 Blocked, 3 Not run, 24 designed and not executed; the per-case verdicts, the assertion that decides each and the change request behind every Partial and Blocked case are the Test Case artifact's record. The regression set was re-read at this ref and no case that had passed regressed; the prior Fail (TC-057) is withdrawn with the restatement Issue #34 ordered. On the three named paths: the AC-005 retry path executes at the iteration ref and three client boundaries remain undriven (Issue #35) with the 401 scenario missing (Issue #41) and the Madrid month boundary undriven (Issue #40); the empty AD attribute executes over the wire and three designed boundaries remain unasserted (Issue #28); the CSV export contract executes, the store-side month read is unasserted against PostgreSQL 18 (Issue #6) and the DST transition day has no assertion (Issue #28). R008 is proven at the store for the two unique indexes and `trg_clocking_record_guard` has never fired (Issue #19); R013's audit subject constraint never fired (Issue #17) and the audit writer is absent from the ref (Issue #15).
 
-**Testability assessment.** Of the declared items, the portal's own behaviour — clocking, news, directory, category link, CSV contract, audit rows, authorization, UI baseline — is closable by the team's Test Cases against the CON-017 stand-ins and the hosted CI. The response-time thresholds, network reachability and the five acceptance criteria tied to 200 employees are closable only by human measurement on Infrastructure's estate, and are bound to Transition T-1. The operational constraints (CON-010, CON-014, CON-015, CON-016, CON-020) and COMP-012's PortalEndpoint binding (NFR-007) are verified by inspection of the record and get no Test Case. No declared item was found untestable for a reason the team could fix.
+**Residual risk of the open defects.** Three defects carry the residual risk of this iteration and none of them is visible on a screen. `trg_clocking_record_guard`, `ux_clocking_supersedes`, `ck_audit_subject` and the closed-list CHECKs have never fired on a live PostgreSQL 18 (Issues #17, #19) — the correction and insertion path Construction C-3 builds is a second write path that meets a constraint which has never caught anything. `PostgresStoreIntegrationTests` returns silently when `PORTAL_TEST_POSTGRES` is absent (Issue #18): a green build becomes indistinguishable from a build in which no store assertion executed, and the store evidence this summary cites rests on that variable. Designed boundaries with no assertion (Issue #28) cannot fail: a DST error in `HoursWorked`, an unasserted accessibility baseline or an archive route left reachable would ship green. Against these stands a narrower exposure on the AC-005 client boundaries (Issue #35): the mechanism is proven at each end and the harness does not drive the three scenarios that would catch a regression between them. The defect ledger carries 25 open issues, 2 of them raised by this execution and 2 closed since the Elaboration read.
 
-**Test scope boundary.** The twelve components COMP-001..COMP-012 the Software Architecture Document declares are the units under test; the evidence seam is named per component family in Test Scope, including COMP-012's PortalEndpoint closed by inspection of the record. The twelve mechanisms SS-01..SS-12 of the Supplementary Specification are the cross-cutting surface the mission scopes, SS-12 (Clocking correction rule, CON-002) included.
+**Testability assessment.** The increment's own behaviour — the press and the day rule, the LDAP read, the CSV contract, the store constraints, the audit rows, authorisation, the UI baseline — is closable by the team's Test Cases against the CON-017 stand-ins and the hosted CI. NFR-001's two thresholds, NFR-002, NFR-007 and AC-001..AC-005 close only on human measurement on the corporate network (R010) and remain bound to that round. The operational constraints (CON-010, CON-014, CON-015, CON-016, CON-020) close by inspection of the record. No declared item was found untestable for a reason the team could fix.
 
-**What closes the gap this iteration.** The verdicts must be re-read at a merged ref: Issue #26's rework on PR #24, the merge into `iteration/E3`, the rebase Issue #15 orders so PRs #10, #12 and #13 compose over one composition root, the Integrator's Architecture Build at the then-head of `main`, and the re-execution of the 65 cases there. A Test Case result recorded against a run that does not describe the then-head of `main` does not close an exit criterion — the condition is the Risk List's R011 row. The Fail is carried by Issue #27, the unasserted boundaries by Issue #28, the script harness by Issue #5, the store constraint assertions by Issues #17 and #19, and the correction and audit paths by Issue #15. NFR-001's two thresholds stay bound to the human measurement that closes them (R010), and AC-001..AC-005 stay bound to Transition T-1. A failing Test Case is raised as a defect in the SCM issue tracker, with the Change Control Manager assigning priority.
+**Test scope boundary.** The increment is UC-001, UC-007 and UC-009 with the nine components COMP-001..COMP-012 the Software Architecture Document declares as the units under test where this increment touches them. The eight use cases Construction C-2 and C-3 build carry designed cases (TC-071..TC-093) that stand designed and not executed against this increment — not a gap, not a waiver, the increment of another iteration. The twelve cross-cutting mechanisms SS-01..SS-12 are the cross-cutting surface the mission scopes.
+
+**What closes the gap this iteration.** The iteration-close merge must reach the head of `main` and its baseline be tagged; the Integrator's build at the then-head, read live, then carries the increment. The executed results are then re-read there — the same cases at the same ref the head carries — and EC-65 closes on that read. Behind it the change requests the execution raised are the work: Issue #40 (the Madrid month boundary assertion) and Issue #41 (the 401 harness scenario) join Issue #35 (three AC-005 client boundaries), Issues #17, #19 and #18 (the store constraints fired, the silent return), Issue #28 (the designed boundaries with no assertion), Issue #6 (the store-side month read) and Issue #15 (the correction service, the audit writer and the HR overview). No declared scope is cut and no agent role is added; the remedy is the merge, then the re-read.
+
+**Test scope boundary — what this summary is not.** It is not the milestone verdict. The IOC milestone is the milestone review's and the stakeholder's to declare; this record states the mission verdict, the evidence it rests on, the residual risk and what would close it.
 
 ```plantuml
 @startuml
-title Portal — Elaboration Evaluation Mission: from the design baseline to executed evidence
+title Portal — Construction iteration 1 Evaluation Mission verdict: from the executed results to the recommendation
 
 start
 
-:Architecture baseline — the mechanisms of the three High-volatility
-use cases resolved to a concrete solution inside the pinned stack;
+:Evaluation Mission for Construction C-1 — EC-65:
+executed results on the head of main for the three named paths;
 
-:Test Manager — Evaluation Mission declared, thresholds and
-test configurations named;
+:Executed results read at CI run 50816295162 on iteration/C1 at e546217c —
+the AC-005 retry and duplicate-rejection path,
+the empty AD attribute over the wire,
+the CSV export contract;
 
-:Test Designer — TC-NNN for the architectural mechanisms of
-UC-001, UC-007 and UC-009, each case Tests the use case it verifies;
-note right
-  AC-005 retry and duplicate rejection is the mandatory Test Case:
-  a press held and retried for up to 5 minutes, stored with the
-  client timestamp, a duplicate rejected by its idempotency key.
-end note
-
-:Mechanisms merged onto the integration branch and built at the
-then-head of main — the Integrator's Architecture Build;
-
-:Tester — Architecture Test Execution against the CON-017 stand-ins
-on the hosted CI, a stand-in OIDC issuer, a stand-in directory over the wire,
-an ephemeral PostgreSQL 18 instance;
-
-if (does the mechanism hold?) then (yes)
-  :Result recorded against the Evaluation Mission in the Test Case artifact;
-else (no)
-  :Defect raised in the SCM issue tracker;
-  :Change Control Manager assigns priority;
+if (are those results on the head of main?) then (no)
+  :The head carries the E-4 composition —
+  the increment is not merged there, so the criterion is not closed;
+else (yes)
+  :The criterion closes on the head;
 endif
 
-:Test Analyst — coverage over the three architecturally significant use cases,
-a gap is a finding and not a waiver;
+if (does any Test Case fail?) then (yes)
+  :Raise the change request in the SCM issue tracker;
+else (no)
+  :No Fail at this execution —
+  the prior Fail is withdrawn with the restatement;
+endif
 
-:LCA milestone review — the mission verdict is the review's and the
-stakeholder's, not the test effort's;
+if (do Partial or Blocked cases hold a declared requirement?) then (yes)
+  :The residual risk stands — the store invariants never fired,
+  the unasserted boundaries, the AC-005 client boundaries;
+else (no)
+  :No residual risk;
+endif
+
+:MISSION NOT YET MET for Construction iteration 1;
+
+:Recommendation — the iteration-close merge reaches the head and
+the executed results are re-read there;
 
 stop
+
+legend right
+  The IOC milestone is the milestone review's and the stakeholder's to declare.
+  No declared scope is cut, no agent role is added.
+  The defect ledger is the SCM issue tracker.
+endlegend
 @enduml
 ```
+
+```plantuml
+@startuml
+title Portal — Construction iteration 1: the Evaluation Mission from the increment to the verdict
+
+start
+
+:Iteration Plan C-1 selects UC-001, UC-007 and UC-009
+and fixes EC-65 — executed results on the head of main;
+note right
+  The declared boundary is unchanged: FR-001, FR-007, FR-009,
+  AC-005, CON-001, CON-002, CON-005, CON-006, CON-008, CON-009,
+  NFR-001, NFR-003, NFR-005, NFR-008, NFR-009.
+end note
+
+:Test Designer — one case per scenario of the three use cases,
+each carrying its Tests edge in the Test Case artifact;
+
+:Test Execution reads the declared build .github/workflows/ci.yml —
+the iteration ref and the head of main, read live;
+
+if (do both refs carry the increment?) then (no)
+  :A verdict read at the iteration ref is not a verdict on
+  the head of main — the mission is not yet met;
+else (yes)
+  :The verdicts are read at the head;
+endif
+
+:Tester — executed results for the three named paths:
+the AC-005 retry and duplicate-rejection path,
+the empty AD attribute over the wire,
+the CSV export contract;
+
+if (does a case fail?) then (yes)
+  :Raise a change request in the SCM issue tracker —
+  the Change Control Manager assigns priority;
+else (no)
+  :Record the executed verdict against the mission;
+endif
+
+:Test Analyst — coverage over the three use cases,
+and a gap is a finding, never a waiver;
+
+:Test Manager — Test Evaluation Summary,
+the mission verdict, the evidence, the residual risk and the recommendation;
+
+stop
+
+legend right
+  A Blocked verdict never stands in for execution.
+  A Partial never counts as a Pass.
+  The per-case verdict is the Test Case artifact's record;
+  this mission judges it against the declared threshold.
+endlegend
+@enduml
+```
+
+```plantuml
+@startuml
+title Portal — Construction C-1 evidence state: the two refs, what each carries and where the verdicts were read
+
+skinparam classAttributeIconSize 0
+
+package "iteration/C1 — the iteration ref" as BR {
+  class "CI run 50816295162 · e546217c · success" as RUN {
+    carries : the four modules over one composition root;
+    the clocking POST answering 401 for a claim-absent session;
+    the directory page; the HR monthly export and its month guard;
+    the six-scenario Node 22 script harness
+    verdicts read here : recorded in the Test Case artifact —
+    Test Execution Findings, Construction iteration 1
+  }
+}
+
+package "main — the head of main" as MAIN {
+  class "CI run 50782130326 · 9dd742cb · success" as HEAD {
+    carries : the E-4 composition — four modules over one composition root
+    read live this turn : ClockingModule.cs carries the 409 catch only
+    and no 401 translation; the script harness carries six scenarios
+    therefore : the C-1 increment is not on this ref
+  }
+}
+
+class "EC-65 — executed results on the head" as EC65 {
+  condition : a verdict read at a ref that is not the then-head of main
+  does not close the criterion
+}
+
+RUN --> EC65 : verdicts read here
+HEAD --> EC65 : no verdict read here
+
+note bottom of EC65
+  The iteration-close merge and its baseline tag are the Iteration Plan's
+  EC-63 and EC-65; the head-of-main build observation is the Risk List's
+  R011 row, read live this turn at 9dd742cb.
+end note
+@enduml
+```
+
