@@ -925,132 +925,62 @@ No finding is recorded and none is reconciled: the ledger carries no open findin
 ### Management Reviewer lens
 <!-- review: Construction I1 -->
 
-<!-- review: Construction I1 -->
+**Gate C — asked once, after the satisfactory moderation (moderation round 2 closed: both round-1 concerns answered upheld and verified, no new concern raised).**
 
-**Verdict at this review: the IOC milestone is NOT reached at the C-1 close — a Conditional record, its conditions owned and named.** This lens records the state the gate question will be asked on; it sanctions nothing, and it asks nothing until the Review Coordinator finds the review satisfactory.
+**Outcome — the sanction is refused, the phase iterates:**
 
-**What holds the milestone: one open item behind every miss — `PR #39` not merged.** EC-62 and EC-63 are Not met and EC-64, EC-65 and EC-68 are Partly met on the same fact: the iteration-close pull request stands open on one build-structure remediation the Iteration Baseline Review named and the iteration did not execute. Four criteria Met, three Partly met, two Not met — and the two Not met plus the three Partly met all trace to the one remediation. No criterion was waived, reworded or carried without its wording intact into the chain C-2 re-plans; the remedy the policy names is another iteration of the phase, never a scope cut, never an added role (CON-016), and R003's validation is the boundary condition the chain names (CON-017).
+- Stakeholder confirmation: CONFIRMED
+- Stakeholder sanction: REFUSED
 
-**Gate C conditions — the convergence chain this verdict re-plans (verified live this review, all owned).** (1) The Implementer deletes the duplicate `github/workflows/ci.yml` and its directory from `PR #39` — R015's avoid stage, `priority:critical` by what it holds. (2) The Software Architect re-verdicts `PR #39` on build structure and records the verdict in the SAD's Gate table. (3) The Integrator merges `PR #39`, tags the baseline, and establishes the declared build's successful run at the then-head of `main` — R011's mechanism returning for any later commit. (4) The executed results re-read on that head behind EC-65, with R016's avoid stages (the assertions Issues #18, #17, #19, #28, #35, #40, #41 order) in the same loop, and the mission verdict restated from a fresh tracker read. (5) The Designer lands the INT-005 refusal contract and the API-001 401 answer in the Design Model, EC-68's unmet half. (6) The two steward acts — the Software Architect and the System Analyst's Formal Trace Registrations of the changed ends — clear the awaiting edges, R014's included, before the next review is asked. (7) R003's human validation (Infrastructure with HR, CON-017) reaches the team before the phase closes — a risk materialising, carried as a boundary condition inside the chain, never team work; the policy's answer when it delays the milestone is another iteration.
-
-**What was met, and what that says about the trajectory.** The increment works: at the iteration ref the three named paths carry executed verdicts — the AC-005 retry and duplicate-rejection path, the empty AD attribute over the wire, the CSV export contract to the eight-column declaration, the Madrid month guard, the idempotency and root indexes firing on the ephemeral PostgreSQL 18 — and the regression set re-read with no case that had passed having regressed. The change-request posture is healthy: no deferred, no rejected without reason, every new issue dispositioned in the turn it was raised. The risk posture is honest: R015 re-scored on the mechanism's materialisation, R016 raised on the evidence gap, three retirements each citing the record that removed their cause — no magnitude moved on a guess. The spend is recorded in the two currencies and forecast from no figure (CON-016; R007 stays High — the answer is convergence, not a cap).
-
-**The state the gate question will be asked on.** The convergence chain above has one blocker, no scope cut, and no owner without a name. Nothing in this verdict requires the stakeholder's decision this round: the conditions are all inside the process's own stages, the risk posture carries its recorded pre-grants, and the gate ask rides the satisfactory moderation per the baseline. When the chain lands, this lens re-runs the review on the corrected record and asks Gate C once — confirmation and sanction each as its own answer, the open findings' owners inside the context, never a demand that named persons clear them, never a second ask per review.
+**Stakeholder acceptance:** "Do you confirm what this Initial Operational Capability (IOC) milestone review reviews — the project scope and objectives you confirmed at the LCO and LCA gates, which stand without reopening, plus the Construction iteration 1 review as assessed this round: entry criteria read 3 met ... and 1 not met (11 open defect records, each with its named owner), and the ten assessed exit criteria EC-62..EC-71 read 5 Met, 3 Partly met, 2 Not met (EC-62 and EC-63 Not met behind the open iteration-close pull request PR #39), with EC-72 ... exercised this round?" — Answer: **Yes**. "IOC review — my verdict: No-Go (Not Accepted) — the Initial Operational Capability milestone is not reached at the Construction iteration 1 close. Open defects at this milestone: 0 Critical, 6 Major. Knowing this, do you sanction advancing past the Initial Operational Capability milestone? A refusal keeps Construction iterating on the recorded convergence chain and this gate is re-asked once when the review re-runs; a grant advances past the milestone with the same chain as the first work of the next phase — every finding closed by their owner's act, no declared scope cut (CON-016), no token cap set." — Answer: **No**.
 
 ```plantuml
 @startuml
-title Portal - project plan health state machine at the IOC review - one open merge behind every miss
+title Portal - Gate C at the IOC milestone review (Construction iteration 1: Construction I1): the ask and the stakeholder's answers
 
-[*] --> AtRisk
+[*] --> Asked
 
-state "At Risk - variance Q" as AtRisk {
-  AtRisk : one blocker - PR 39 open on the duplicate
-  AtRisk : github/workflows/ci.yml and its directory
-  AtRisk : R015 High avoid - R016 Significant avoid
-}
+state "Gate C asked once" as Asked
+Asked : confirmation and sanction, each its own
+Asked : answer, asked by the Management Reviewer
+Asked : after the satisfactory moderation, with
+Asked : the verdict No-Go and 0 Critical + 6 Major
+Asked : inside the questions
 
-[*] --> Critical
+Asked --> Confirmed : answer 1 - Yes
+Asked --> Refused : answer 2 - No
 
-state "Critical - the IOC verdict input" as Critical {
-  Critical : EC-62 and EC-63 Not met
-  Critical : EC-64, EC-65 and EC-68 Partly met
-  Critical : spend 71.4M tokens, R007 High
-}
+state "Stakeholder confirmation: CONFIRMED" as Confirmed
+Confirmed : what this milestone reviews stands -
+Confirmed : scope and objectives from the LCO and
+Confirmed : LCA gates, not reopened
 
-AtRisk --> Critical : the remediation did not execute inside C-1
+state "Stakeholder sanction: REFUSED" as Refused
+Refused : advancing past the IOC milestone is not
+Refused : sanctioned at the C-1 close
+Refused : no free-text answer received
 
-Critical --> Converging : C-2 orders the same chain
+Confirmed --> Iterate
+Refused --> Iterate
 
-state "Converging - the chain C-2 re-plans" as Converging {
-  Converging : implementer deletes the duplicate
-  Converging : architect re-verdicts PR 39 on build structure
-  Converging : integrator merges and tags the baseline
-  Converging : declared build runs at the then-head
-  Converging : executed results re-read there
-  Converging : designer lands INT-005 and the 401 answer
-  Converging : stewards register the seven awaiting edges
-}
+state "Construction iterates - C-2 on the convergence chain" as Iterate
+Iterate : requiresIteration true recorded
+Iterate : PR 39 merge chain (R015's avoid stage)
+Iterate : six stale vehicle PRs closed
+Iterate : four steward registrations
+Iterate : EC-62 and EC-63 close on the merged head
+Iterate : the gate re-asked once at the re-run
 
-Converging --> Healthy : the head carries the increment
-
-state "Healthy - the gate can be asked" as Healthy {
-  Healthy : EC-62 through EC-71 met
-  Healthy : Gate C asked once by this lens
-}
-
-Healthy --> Converging : a later commit lands with no observed run - the R011 mechanism returns
-
-note bottom of Converging
-  No scope cut, no role added, no token cap - the remedy
-  is another iteration carrying the criteria with wording
-  intact. The state machine has no escape lane that cuts
-  declared scope: the only transition out of Critical runs
-  through the convergence chain with R003 validation
-  named as the boundary condition - CON-017.
+note bottom of Refused
+  No free-text answer accompanied the answers; no
+  condition, limit or prohibition beyond the refusal
+  itself was stated. The refusal alone is what sets
+  requiresIteration true; the confirmation stands recorded.
 end note
-@enduml
-```
 
-```plantuml
-@startuml
-title Portal - risks before the IOC review - magnitudes, the re-score, the raise and what the three retirements rest on
-
-skinparam classAttributeIconSize 0
-
-class "R015 re-scored UP to High 16 (was 6 Moderate)" as R15 {
-  mechanism materialised : changes requested on build
-  structure on PR 39; the duplicate file stands; the
-  merge did not happen for exactly the reason the
-  avoid stage named
-  avoid stage re-named : implementer, integrator,
-  architect re-verdict
-}
-class "R016 RAISED at Significant 12, avoid" as R16 {
-  mechanism : evidence green while assertions never ran -
-  the silent return, four constraints never fired,
-  eleven boundaries unasserted
-  avoid stage : tester test execution,
-  test designer test cases
-}
-class "R007 stays High 16, R012 stands High 16, accepted" as HIGH {
-  R007 basis : C-1 spent 71.4M tokens and closed two of
-  eleven criteria; the remedy is the convergence chain
-  R012 basis : Gate C has not been asked; materialised at
-  every prior gate
-}
-class "Significant accepted - R003 12, R010 12, R001 9, R004 9" as SIG {
-  R003 unchanged : the validation has not arrived
-  no magnitudes moved
-}
-class "Moderate accepted - R002 R005 R006 R009 8 and R008 6" as MOD {
-  R008 half retired : the idempotency index fired on
-  PostgreSQL 18 at the ref; the day-rule trigger has
-  never fired - the row keeps its gap named
-}
-class "RETIRED - R011 R013 R014 - each on a cited record" as RET {
-  R011 : the head run 50782130326 at 9dd742cb, success,
-  describes the head - read live
-  R013 : the audit subject attributes landed -
-  Design Model, Elaboration E-2 close
-  R014 : the composition over one composition root is
-  on that head - the SAD Architecture standing
-}
-class "Caveat carried - R014 three trace edges stand SUSPECT" as EDGE {
-  steward acts : Software Architecture Document F7
-  and Use-Case Model F7
-  register rows : need no change
-}
-
-R15 --> R16 : one closure chain, no cause moved
-HIGH --> SIG : magnitude order carried
-SIG --> MOD
-RET --> EDGE : retirement record correct
-
-note bottom of R15
-  Retirement progress: three retirements each cite the artifact,
-  test result or observation that removed the cause - verified
-  against their owners this review. The retirement criterion
-  reads Pass. Thirteen risks stand open, three retired.
+note bottom of Iterate
+  No scope cut, no added role, no token cap (CON-016);
+  R003 validation stays a boundary condition (CON-017).
 end note
 @enduml
 ```
