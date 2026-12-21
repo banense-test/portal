@@ -325,17 +325,23 @@ stop
 
 ### Closure — verification guard applied
 
+Read live this turn: 13 pull requests — #39 (`iteration/C1` → `main`) open; #36 and #37 closed; #33, #24, #16 and #11 closed; #13, #12 and #10 open on `iteration/E2`; #3, #2 and #1 open on `iteration/E1`.
+
 | Issue | Open linked PR | Merged PR | Outcome |
 |---|---|---|---|
+| #34 | none | n/a | closed `cr:complete` — TC-057 restated to UC-009 A8 and passing at CI run 50816295162 |
 | #4 | #11 closed (merged) | yes | closed `cr:complete` — the migration applies and the constraints fire |
-| #26 | #33 open | #24 merged | closed `cr:complete` — the four modules are composed over one composition root on the merged iteration branch |
-| #27 | #33 open | #24 merged | closed `cr:complete` — TC-056 Pass at CI run 50773104620 |
-| #5 | #13 open | no | left open — the evidence clause is satisfied; the guard refuses closure while a linked pull request is open |
-| #7 | #12 open | no | left open — the evidence clause is satisfied; the guard refuses closure while a linked pull request is open |
-| #6, #8, #15, #20 | #10, #12 open | no | left open — verification criterion not met |
-| #17, #18, #19, #28, #34, #35 | none | no | left open — the work is the executor's next turn |
+| #26 | #33 closed | #24 merged | closed `cr:complete` — the four modules are composed over one composition root on the merged iteration branch |
+| #27 | #33 closed | #24 merged | closed `cr:complete` — TC-056 Pass at CI run 50773104620 |
+| #5 | #13 open | no | left open — the evidence clause is satisfied at run 50816295162; the guard refuses closure while a linked pull request is open |
+| #7 | #12 open | no | left open — the evidence clause is satisfied at run 50816295162; the guard refuses closure while a linked pull request is open |
+| #6, #20 | #10 open | no | left open — verification criterion not met |
+| #8, #15 | #39 open, #12/#13/#10 open | no | left open — verification criterion not met |
+| #17, #18, #19, #28, #35, #40, #41 | none | no | left open — the work is the executor's next turn |
 
-Each closure is taken on the verification its own Issue's criteria name and on the guard: #26's is a composition of four modules over one composition root on the iteration branch, #27's is TC-056 reaching Pass, both read at CI run 50773104620 on `iteration/E3` at a67c82ca; PR #24 is closed and PR #33 (`iteration/E3` → `main`) is open. PR #16 is closed, PRs #10, #12 and #13 remain open on the superseded `iteration/E2` base — all read live from the pull-request tools this turn.
+Each closure is taken on the verification its own Issue's criteria name and on the guard. #34's criterion is a Test Case artifact row restated and a verdict read at CI run 50816295162 on `iteration/C1` at e546217c — no pull request carries that change, so no merge stands between the correction and its closure. #4, #26 and #27 closed in Elaboration on the verification each Issue names.
 
-**Not closed, and why.** #5 and #7 carry their executed evidence at run 50773104620 but each has an open linked pull request (#13, #12). The closure guard refuses a closure while a linked pull request is open, so the verification is recorded on the Issue and the CR stays `cr:approved` until the vehicle merges: an executed result on a candidate ref is not a merge onto the mainline.
+**Not closed, and why.** #5 and #7 carry their executed evidence at run 50816295162 but each has an open linked pull request (#13, #12): the closure guard refuses a closure while a linked pull request is open, so the verification is recorded on the Issue and the CR stays `cr:approved` until the vehicle merges. An executed result on a candidate ref is not a merge onto the mainline. #6, #8, #15 and #20 each record a criterion whose work has not landed — the store-side month read unasserted, the head-of-`main` run absent behind PR #39, the three vehicles unmerged with the mechanism residual absent, and the branch name unchanged. #17, #18, #19, #28, #35, #40 and #41 carry no linked pull request and no work delivered yet.
+
+**No CR was closed on an open linked pull request, and no CR was deferred or rejected this iteration.**
 
