@@ -243,7 +243,7 @@ end note
 @enduml
 ```
 
-**Every open CR carries all nine attributes and all four axis labels.** This iteration's two — #40 and #41 — each have an originator, a root cause stated as the cause and not the symptom, the affected artifact and use case, a cost figure tagged `[ASSUMPTION — requires validation]` with its basis, a schedule statement, and the verification that closes them.
+**Every open CR carries its mandatory attributes and all four axis labels.** This iteration's two — #40 and #41 — each carry an originator, a root cause stated as the cause and not the symptom, the affected artifact and use case, a cost figure tagged `[ASSUMPTION — requires validation]` with its basis, a schedule statement, and the verification that closes them.
 
 ## Impact Analysis
 Impact of every open CR against the architecture baseline (Software Architecture Document: COMP-001..COMP-012, INT-001..INT-011, ADR-001..ADR-009; Design Model: CLS-012..CLS-027, TBL-001..TBL-004).
