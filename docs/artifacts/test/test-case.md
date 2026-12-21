@@ -892,6 +892,7 @@ end note
 | Rank | The idea — the failure it hunts | Boundary value | Expected result | Where it lands |
 |---|---|---|---|---|
 | 1 | A rule held only in one code path rather than in the store, so a second write path breaks it | a direct second insert on a real PostgreSQL 18 instance | the unique index or trigger fires | TC-033, TC-034, TC-035 |
+| 1 | A second effective **ClockOut** on a date that already holds one is accepted — `ux_clocking_root` is asserted for a repeated ClockIn only, while the key it constrains is (employee, date, kind) and a ClockOut is the kind the ordinary press inserts second | a second effective ClockOut insert for `a.gomez` on a date that already holds an effective ClockOut | the insert is rejected with 23505 on `ux_clocking_root`; the row count stays 1 | TC-033 |
 | 1 | A correction overwrites the original in place, destroying the previous value and the trail | one correction superseding an effective row | a new row appended; the original row byte-identical | TC-036 |
 | 1 | The application role can UPDATE or DELETE a clocking or an audit row | UPDATE and DELETE on both tables | privilege refusal on all four statements | TC-037 |
 | 1 | An HR-only operation is reachable from an employee session, refused only by hiding the control | an employee session on five HR operations | every call refused server-side, store unchanged | TC-038 |
@@ -911,7 +912,7 @@ end note
 | 2 | An HR-only read writes a row, or audits every page view | HR renders the clocking overview three times | TBL-001 and TBL-004 row counts unchanged | TC-075 |
 | 2 | The HR clocking overview omits an incomplete day | a day with a ClockIn and no ClockOut | the incomplete day is listed as incomplete for its own date | TC-076 |
 
-**Boundary values this group owns.** The reason field: empty string, whitespace only, NULL (TC-065). The supersession predecessor: same employee and date and kind, a different employee, a different kind, a row that does not exist, the row itself (TC-060, TC-061, TC-063). The clocking row's origin: an ordinary press with a key and no predecessor, a correction with no key and a predecessor (TC-060). The chain depth: one correction (TC-036) and two (TC-064). The read that must write nothing: zero rows before and after (TC-075).
+**Boundary values this group owns.** The reason field: empty string, whitespace only, NULL (TC-065). The supersession predecessor: same employee and date and kind, a different employee, a different kind, a row that does not exist, the row itself (TC-060, TC-061, TC-063). The clocking row's origin: an ordinary press with a key and no predecessor, a correction with no key and a predecessor (TC-060). The chain depth: one correction (TC-036) and two (TC-064). The read that must write nothing: zero rows before and after (TC-075). The effective row per kind: **both** kinds, a repeated ClockIn and a repeated ClockOut, since the index constrains the triple (employee, date, kind) and the ClockOut is the kind a completed day inserts second (TC-033).
 
 ### Test ideas — UI baseline, absent screens and the response-time measure
 
