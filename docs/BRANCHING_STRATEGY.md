@@ -179,6 +179,47 @@ end note
 
 A branch whose name does not match its pattern is surfaced as an SCM issue carrying `severity:minor` + `nature:defect` + `naming-violation`. The branch is never renamed in place.
 
+### Reissuing a non-conforming branch
+
+The reissued name follows the pattern the branch's WORK selects, not the pattern its mis-spelled prefix suggests: work that retires a risk takes `feature/E{n}-{risk-id}[-{mechanism}]`; Elaboration work that delivers a use case and retires no risk takes `feature/E{n}-{uc-id}-{subject}`; a use-case realization in Construction takes `feature/C{n}-{uc-id}-{subject}`. The `{uc-id}` segment is the canonical `UC-NNN` identifier; a lower-case or unhyphenated use-case segment matches no pattern. The reissue happens at the branch's next rebase; the branch is never renamed in place, and no strategy amendment is needed to reissue under a pattern this table already publishes.
+
+```plantuml
+@startuml
+title Portal — reissue of a non-conforming branch: the pattern its work selects
+
+[*] --> SURVEY
+state "Non-conforming branch name" as SURVEY
+SURVEY : escalated as an SCM issue
+SURVEY : severity:minor + nature:defect + naming-violation
+SURVEY : never renamed in place
+
+state "Which pattern does the work select?" as PICK
+SURVEY --> PICK
+
+state "Elaboration — retires a risk" as ELAB_RISK
+state "Elaboration — delivers a use case, retires no risk" as ELAB_UC
+state "Construction — use-case realization" as CONS_UC
+
+PICK --> ELAB_RISK : feature/E{n}-{risk-id}[-{mechanism}]
+PICK --> ELAB_UC : feature/E{n}-{uc-id}-{subject}
+PICK --> CONS_UC : feature/C{n}-{uc-id}-{subject}
+
+state "Reissued at the branch's next rebase" as REISSUE
+ELAB_RISK --> REISSUE
+ELAB_UC --> REISSUE
+CONS_UC --> REISSUE
+REISSUE --> [*]
+
+note right of ELAB_UC
+  {uc-id} is the canonical UC-NNN form. A lower-case or
+  unhyphenated abbreviation in the use-case segment matches
+  no pattern and is reissued in the canonical form.
+  This pattern is published in the naming table, so a reissue
+  needs no amendment to this strategy.
+end note
+@enduml
+```
+
 ## Baseline identification scheme
 
 One baseline per iteration close, never mid-iteration. The tag name states the phase and the iteration it closes:
