@@ -5,23 +5,23 @@
 ## Test Scope
 ### Evaluation Mission
 
-**Purpose.** Close EC-65: the three architecturally significant paths carry an executed result — a Pass or a Fail, never a Blocked verdict standing in for execution — **on the head of `main`**, against the CON-017 stand-ins, for the increment Construction C-1 delivers: UC-001, UC-007 and UC-009 implemented, integrated and tested end to end. And state what the iteration's evidence cannot close.
+**Purpose.** Two criteria decide this iteration: **EC-65** — executed results **on the head of `main`** for the AC-005 retry and duplicate-rejection path, the empty AD attribute over the wire and the CSV export contract, each a Pass or a Fail, never a Blocked verdict standing in for execution; and **EC-76** — the assertions Issues #17, #19, #28, #35, #40 and #41 name run on a live PostgreSQL 18 and against the CON-017 stand-ins, with Issue #18's silent return replaced by an explicit failure, so no designed boundary is left with no assertion. The C-2 increment — **the news family, UC-002..UC-006** — is the use-case scope the mission reads its evidence on.
 
 **Objectives.**
 
 | # | Objective | Met by |
 |---|---|---|
-| M1 | The increment's boundary is scoped once: UC-001, UC-007 and UC-009 with FR-001, FR-007, FR-009; AC-005; CON-001, CON-002, CON-005, CON-006, CON-008, CON-009; NFR-001, NFR-003, NFR-005, NFR-008, NFR-009 | Scope of the test effort below |
-| M2 | Every case the three use cases own carries its verdict, read at a named ref, and the prior verdicts are re-executed rather than carried forward | Test types; the Test Case artifact owns each verdict |
-| M3 | The mission is judged on declared thresholds only — EC-65 and the declared requirements — nothing set here | Acceptance thresholds below |
+| M1 | The increment's boundary is scoped once: the five news use cases UC-002..UC-006 with FR-002..FR-006, CON-003, CON-004, CON-021, NFR-003; and the carried UC-001, UC-007, UC-009 with FR-001, FR-007, FR-009, AC-005, CON-001, CON-002, CON-005, CON-006, CON-008, CON-009, NFR-001, NFR-005, NFR-008, NFR-009 | Scope of the test effort below |
+| M2 | Every case the eight use cases own carries its verdict, read at a named ref, and the prior verdicts are re-executed rather than carried forward | Test types; the Test Case artifact owns each verdict |
+| M3 | The mission is judged on declared thresholds only — EC-65, EC-75, EC-76 and the declared requirements — nothing set here | Acceptance thresholds below |
 | M4 | Each testing risk is cited to its owner row with the test consequence stated | Testing Risks below |
 | M5 | No result is claimed that was not executed, and the defect ledger stays the SCM issue tracker read live | Test Summary; Defects and Incidents |
 
-**Scope of the test effort.** The increment only: **UC-001 Clock In and Clock Out** (FR-001), **UC-007 Search Employee Directory** (FR-007) and **UC-009 Export Monthly Clocking CSV** (FR-009), the mechanism cases that decide them (TC-033..TC-046, TC-058..TC-068), and the regression set — every case that carried a verdict at the Elaboration execution, re-executed at the Construction ref.
+**Scope of the test effort.** The increment: **UC-002 Read Internal News** (FR-002), **UC-003 Publish News Item** (FR-003), **UC-004 Edit Published News Item** (FR-004), **UC-005 Unpublish News Item** (FR-005), **UC-006 Feature News Item** (FR-006) — the cases TC-071..TC-073, TC-077..TC-079, TC-082..TC-089 and TC-095..TC-103, plus the mechanism cases TC-035, TC-040, TC-058 and TC-072. Carried to the head of `main`: **UC-001 Clock In and Clock Out** (FR-001), **UC-007 Search Employee Directory** (FR-007) and **UC-009 Export Monthly Clocking CSV** (FR-009) — the mechanism cases TC-033..TC-046, TC-058..TC-068 — and the regression set, every case that carried a verdict at the Construction C-1 execution, re-executed at this ref.
 
-**Out of the test effort's scope.** The eight use cases Construction C-2 and C-3 build — UC-002..UC-006, UC-008, UC-010, UC-011 — whose cases TC-071..TC-093 stand designed and not executed against this iteration's increment. Human measurement on the corporate network (TC-043, TC-044, TC-054, TC-094) stays bound to the round that runs it (R010). Validation of the real Keycloak and Active Directory is Infrastructure's with HR (CON-017). PostgreSQL backup and restore is Infrastructure's existing practice (CON-020).
+**Out of the test effort's scope.** The three use cases Construction C-3 builds — UC-008 Assign Worker Category, UC-010 View All Employees' Clockings, UC-011 Correct or Insert Clockings — whose cases TC-074..TC-076, TC-080, TC-081, TC-090..TC-093 stand designed and not executed against this iteration's increment. Human measurement on the corporate network (TC-043, TC-044, TC-054, TC-094) stays bound to the round that runs it (R010). Validation of the real Keycloak and Active Directory is Infrastructure's with HR (CON-017). PostgreSQL backup and restore is Infrastructure's existing practice (CON-020).
 
-**Acceptable outcome of the Construction C-1 evaluation mission.** EC-65 met: a Pass or a Fail at the head of `main` for the AC-005 retry and duplicate-rejection path, the empty AD attribute over the wire, and the CSV export contract. A green build is not a result; a verdict read at an iteration ref is not a verdict on the head; a Blocked verdict never stands in for execution.
+**Acceptable outcome of the Construction C-2 evaluation mission.** EC-65 met: a Pass or a Fail at the head of `main` for the AC-005 retry and duplicate-rejection path, the empty AD attribute over the wire and the CSV export contract; EC-76 met: every assertion the gap issues name executed on a live PostgreSQL 18 and against the stand-ins, and Issue #18's silent return replaced by an explicit failure; EC-75 met: the news family implemented, integrated and tested on the head, with CON-003 asserted at the store so the invariant holds wherever the change comes from. A green build is not a result; a verdict read at an iteration ref is not a verdict on the head; a Blocked verdict never stands in for execution.
 
 ### Testability — whether each declared item can be proven
 
@@ -60,7 +60,7 @@ stop
 
 | Evidence source | Items it closes | Who produces the evidence |
 |---|---|---|
-| Test Case executed by the team, against the CON-017 stand-ins and on the hosted CI | FR-001..FR-011 the portal's own behaviour: clocking capture and de-duplication, news lifecycle and the featured-at-most-one invariant, the category link, the CSV contract, the audit rows, AD-group authorization, keyboard operability and the English UI. CON-001, CON-002, CON-003, CON-004, CON-005, CON-006, CON-007, CON-008, CON-009, CON-011, CON-012, CON-013, CON-017, CON-018, CON-021. NFR-003, NFR-004, NFR-005, NFR-006, NFR-008, NFR-009 | Test Designer (TC-NNN), Tester, on the CI run of the project build |
+| Test Case executed by the team, against the CON-017 stand-ins and on the hosted CI | FR-001..FR-011 the portal's own behaviour: clocking capture and de-duplication, the news lifecycle and the featured-at-most-one invariant, the category link, the CSV contract, the audit rows, AD-group authorization, keyboard operability and the English UI. CON-001, CON-002, CON-003, CON-004, CON-005, CON-006, CON-007, CON-008, CON-009, CON-011, CON-012, CON-013, CON-017, CON-018, CON-021. NFR-003, NFR-004, NFR-005, NFR-006, NFR-008, NFR-009 | Test Designer (TC-NNN), Tester, on the CI run of the project build |
 | Human measurement on the corporate network | NFR-001's two thresholds as the employee experiences them, NFR-002, NFR-007, AC-001, AC-002, AC-003, AC-004, AC-005 at the 5-minute boundary | Infrastructure and HR on the estate (R010); the test effort supplies the procedure and the supporting Test Case |
 | Inspection of the record only | CON-010, CON-014, CON-015, CON-016, CON-019, CON-020, CON-017's real-system validation; COMP-012's PortalEndpoint binding (NFR-007) as the SAD declares it | No Test Case proves these; the evidence is the written record already named by the constraint |
 
@@ -122,15 +122,15 @@ stop
 @enduml
 ```
 
-**Mandatory test case.** The AC-005 path — a clocking press held in localStorage, retried for up to 5 minutes, stored with the client timestamp, a duplicate POST rejected by its idempotency key — is the Development Case's mandatory Test Case. It is the evidence for AC-005, SS-08 and R008, and it is executed from Elaboration E-1, not first in Transition.
+**Mandatory test case.** The AC-005 path — a clocking press held in localStorage, retried for up to 5 minutes, stored with the client timestamp, a duplicate POST rejected by its idempotency key — is the Development Case's mandatory Test Case. It is the evidence for AC-005, SS-08 and R008, and it re-runs here as the carried regression set, with the three client boundaries Issue #35 names and the 401 scenario Issue #41 names.
 
 **Regression obligation.** Every iteration whose Construction work adds a use case re-executes the Test Cases of the use cases already built. A use case is not counted as still passing because it passed in an earlier iteration.
 
-**Coverage measure.** Coverage is counted against the use-case boundary: a use case is covered when a Test Case links to it and to the declared requirement it refines. All eleven use cases are Must, so a use case with no Test Case is a finding, not a deferred item. AC-005 is additionally covered at the Elaboration Architecture Test Execution, before its owning use case is fully built.
+**Coverage measure.** Coverage is counted against the use-case boundary: a use case is covered when a Test Case links to it and to the declared requirement it refines. All eleven use cases are Must, so a use case with no Test Case is a finding, not a deferred item.
 
 ### Resources and monitoring
 
-- **Roles at Construction intensity — Critical.** Test Designer (one case per scenario, each with its `Tests` edge), Tester (execution on the hosted CI against the CON-017 stand-ins), Test Analyst (coverage over the three use cases), Test Manager (this Evaluation Mission, the verdict and the summary). The Development Case's intensity matrix sets all four at Critical in this phase.
+- **Roles at Construction intensity — Critical.** Test Designer (one case per scenario, each with its `Tests` edge), Tester (execution on the hosted CI against the CON-017 stand-ins), Test Analyst (coverage over the news family and the carried three use cases), Test Manager (this Evaluation Mission, the verdict and the summary). The Development Case's intensity matrix sets all four at Critical in this phase.
 - **Monitoring.** The declared build at the head of `main` and at the iteration ref; the SCM issue tracker as the only defect record; the findings ledger read where it names a mechanism never exercised. Each read live per iteration, never from memory.
 - **Size.** No test effort is stated in hours, days or person-weeks — this system measures tokens and elapsed time. The forecast base is the measured actuals the system records: Inception 21,539,828 tokens / 1.2 h agent time / 60 min queue over 3 iterations; Elaboration 95,516,963 tokens / 3.2 h agent time / 60 min queue over 4 iterations — the two clocks apart, never summed. No per-iteration figure is quoted and none derived by arithmetic.
 
@@ -142,17 +142,18 @@ Each risk is scored and owned in the Risk List; what is stated here is the test 
 |---|---|---|
 | R001 — AD attributes may be empty across the three offices | A directory read proven only against an in-process stand-in would not exercise the wire | Stand-in directory over TCP carries entries with empty job title and extension; the affected field renders empty, no default invented |
 | R006 — the clocking script inside Razor Pages may not hold NFR-001's thresholds | The page load cannot be approximated by a server-response measure | Both thresholds measured as the employee experiences them; a deviation raised as a Change Request, never self-granted |
-| R008 — a retried clocking POST may be accepted twice | A duplicate on a day is a silent error the CSV exports as a fact | The duplicate path executed against PostgreSQL 18 where the unique index fires |
+| R008 — a retried clocking POST may be accepted twice | A duplicate on a day is a silent error the CSV exports as a fact | The duplicate path executed against PostgreSQL 18 where the unique index fires; the day-rule half at the store (Issue #19) |
 | R010 — the acceptance criteria are conditions on people on the corporate network | AC-001..AC-005 cannot close on CI evidence alone | Each AC bound to the evidence that closes it; human validation recorded as queue time |
+| R015 — the duplicate pipeline file at a path the provider does not read | A build definition that is not the declared one can pass review while the declared build never runs | The duplicate deleted, the declared build run at the then-head, the gate re-verdict; no result recorded against a build that does not describe the ref read |
+| R016 — the executed evidence reports green while the assertions never ran | A designed boundary with no assertion, or a suite that returns silently, reads as a pass | Each named assertion executed on a live PostgreSQL 18 and the stand-ins; Issue #18's silent return replaced by an explicit failure |
 | R011 — the build's green state may describe an earlier commit than the head of `main` | A result read at an iteration ref rather than at the then-head proves nothing about the head | No result recorded against a build that does not describe the ref read; the observation is the Risk List's R011 row, read live |
-| R014 — the composed mechanisms and the composition root are not on the head | The increment's cases would pass at a branch and never reach the head | The head read live each turn; the verdict states the ref it was read at |
 | R003 — the human validation of the real Keycloak and AD arrives late | Nothing in the team's own evidence substitutes for it | The team proves the whole path against the stand-ins; the gap stays named |
 
 ### Test configurations required
 
 ```plantuml
 @startuml
-title Portal — test configurations the Construction C-1 evaluation mission requires
+title Portal — test configurations the Construction C-2 evaluation mission requires
 
 skinparam componentStyle rectangle
 
@@ -192,9 +193,9 @@ end note
 | Configuration | What it is | Constraint it answers |
 |---|---|---|
 | Declared build `.github/workflows/ci.yml` | The one pipeline; holds no production credential and never deploys | CON-015 |
-| Ephemeral PostgreSQL 18 instance | The migration applied so the constraints fire | CON-013, AC-005, CON-001 |
+| Ephemeral PostgreSQL 18 instance | The migration applied so the constraints fire | CON-013, AC-005, CON-001, CON-003 |
 | Node 22 runtime and page-script harness | Executes `clocking-retry.js` against a stub DOM, localStorage, fetch and virtual clock | AC-005, CON-012 |
-| Stand-in OIDC issuer, two claim sets | The team-controlled issuer the placeholder client id and secret point at | CON-017 |
+| Stand-in OIDC issuer, two claim sets | The team-controlled issuer the placeholder client id and secret point at; a short-expiry session is what the 401 scenarios need | CON-017 |
 | Stand-in directory over TCP | A directory the gateway binds to, with entries whose job title and extension are empty | CON-017, R001 |
 | Corporate network | The live pages for the human-measured thresholds | NFR-001, NFR-002, NFR-007, AC-001..AC-005 (R010) |
 
@@ -202,11 +203,13 @@ end note
 
 ```plantuml
 @startuml
-title Portal — the Construction C-1 mission verdict: the criterion that decides it and the evidence source of each threshold
+title Portal — the Construction C-2 mission verdict: the criteria that decide it and the evidence source of each threshold
 
-package "EC-65 — the criterion of this iteration" as EC {
-  rectangle "Executed result on the head of main for\n— the AC-005 retry and duplicate-rejection path\n— the empty AD attribute over the wire\n— the CSV export contract\nPass or Fail, never a Blocked verdict" as C65
-  rectangle "Regression: every case that carried a verdict\nat the Elaboration execution, re-executed at this ref" as REG
+package "EC-65 and EC-76 — the criteria of this iteration" as EC {
+  rectangle "EC-65 — executed results on the head of main for\n— the AC-005 retry and duplicate-rejection path\n— the empty AD attribute over the wire\n— the CSV export contract\nPass or Fail, never a Blocked verdict" as C65
+  rectangle "EC-76 — the assertions Issues #17, #19, #28, #35, #40, #41\nname run on a live PostgreSQL 18 and the stand-ins;\nIssue #18's silent return replaced by an explicit failure;\nno designed boundary with no assertion" as C76
+  rectangle "EC-75 — the news family implemented, integrated and tested\non the head; CON-003 asserted at the store" as C75
+  rectangle "Regression — every case that carried a verdict at the\nprior execution, re-executed at this ref" as REG
 }
 
 package "Declared thresholds the cases decide" as DEC {
@@ -218,6 +221,9 @@ package "Declared thresholds the cases decide" as DEC {
   rectangle "NFR-008 AA contrast, visible focus,\n40px targets, keyboard-only" as T6
   rectangle "NFR-009 English UI, Employee and HR Administrator" as T7
   rectangle "AC-005 a press survives a 5-minute outage" as T8
+  rectangle "CON-021 news category closed list of four values" as T9
+  rectangle "CON-004 unpublishing hides and never deletes" as T10
+  rectangle "CON-008 Europe/Madrid month window and HH:mm" as T11
 }
 
 package "Evidence source" as EV {
@@ -232,6 +238,8 @@ package "Not declared — no threshold set here" as NONE {
 }
 
 C65 ..> E1
+C76 ..> E1
+C75 ..> E1
 REG ..> E1
 T1 ..> E1
 T2 ..> E1
@@ -240,6 +248,9 @@ T4 ..> E1
 T5 ..> E1
 T6 ..> E1
 T7 ..> E1
+T9 ..> E1
+T10 ..> E1
+T11 ..> E1
 T8 ..> E1
 T8 ..> E2 : the 5-minute boundary on the corporate network
 @enduml
@@ -248,39 +259,43 @@ T8 ..> E2 : the 5-minute boundary on the corporate network
 | Threshold | Value | Decided by |
 |---|---|---|
 | EC-65 — the mission's criterion | executed results on the head for the three named paths — Pass or Fail, never Blocked | Test Case artifact, per-case verdicts |
+| EC-76 — executed assertions | the assertions Issues #17, #19, #28, #35, #40 and #41 name run; Issue #18's silent return replaced by an explicit failure | Test Case artifact, per-case verdicts |
+| EC-75 — the news family on the head | implemented, integrated and tested on the head; CON-003 asserted at the store | Test Case artifact, per-case verdicts |
 | Regression | the prior verdict set re-executed; a case does not hold because it passed before | Test Case artifact, per-case verdicts |
-| CON-001, CON-003, FR-009, NFR-003, NFR-005, NFR-008, NFR-009, AC-005 | as declared | Test Case against the stand-ins |
+| CON-001, CON-003, CON-004, CON-021, FR-009, NFR-003, NFR-005, NFR-008, NFR-009, AC-005 | as declared | Test Case against the stand-ins |
 | NFR-001 page load, clocking operation; NFR-002; NFR-007 | as declared | Human measurement on the corporate network (R010) |
 
 **Not declared, and no threshold set here.** No throughput figure, no concurrent-user profile, no percentile, no CSV export duration or file size, no availability percentage and no recovery-time or recovery-point objective. A figure any of these needs enters as `[RECOMMENDATION — requires CR]`.
 
 ### Test types the evaluation mission requires
 
-The three High-volatility use cases fix the test types. Each type is a kind of evidence, not a document; the Test Case artifact carries the case and its verdict.
+The eight use cases fix the test types. Each type is a kind of evidence, not a document; the Test Case artifact carries the case and its verdict.
 
 | Test type | What it proves at this iteration | Configuration it runs in |
 |---|---|---|
 | Mechanism over the wire — LDAP | CLS-026 binds to a directory and reads the six AD-owned fields; an empty job title and extension return empty, no default invented (R001, CON-006) | Stand-in directory over TCP, hosted CI |
-| Store invariant execution — PostgreSQL 18 | The migration applied to an instance; the unique indexes, the CHECKs, the triggers and the foreign keys fire on a real second write (R008, CON-001, CON-003, SS-12) | Ephemeral PostgreSQL 18, hosted CI |
-| Retry and duplicate rejection — mandatory | The press held in localStorage, retried up to 5 minutes with the client timestamp and the same idempotency key; a duplicate POST rejected (AC-005, SS-08) | Hosted CI, Node 22 script harness, stand-in OIDC issuer |
+| Store invariant execution — PostgreSQL 18 | The migration applied to an instance; the unique indexes, the CHECKs, the triggers and the foreign keys fire on a real write, including `trg_news_item_featured_clear` (CON-003) and `ck_audit_subject` (NFR-003) | Ephemeral PostgreSQL 18, hosted CI |
+| News lifecycle and its audit row | Publish, edit, unpublish and feature each write their audit row with author, timestamp and subject in the one transaction; the featured-at-most-one invariant holds by insert and by update; unpublishing hides and never deletes; no rule features an item by itself (FR-002..FR-006, CON-003, CON-004, CON-021, NFR-003) | Hosted CI against the stand-ins and the store |
+| Retry and duplicate rejection — mandatory | The press held in localStorage, retried up to 5 minutes with the client timestamp and the same idempotency key; a duplicate POST rejected; the 401 session-expiry path terminal (AC-005, SS-08, Issues #35 and #41) | Hosted CI, Node 22 script harness, stand-in OIDC issuer |
 | Contract — CSV export | Eight columns in the declared order, the Europe/Madrid month window, `HH:mm` without seconds, two-decimal hours from the recorded times, empty rather than zero, `Corrected` Y/N (FR-009, CON-008, CON-009) | Hosted CI against the stand-ins |
 | Authorisation | The two AD-group levels granted and refused server-side; the worker category never participates (NFR-005) | Hosted CI, stand-in OIDC issuer with two claim sets |
 | Audit and UI baseline | The audit row carries its subject (NFR-003); AA contrast, visible focus, 40px targets, keyboard-only, English labels (NFR-008, NFR-009) | Hosted CI |
-| Regression | Every case that carried a verdict at the Elaboration execution re-executed at this ref — no case counted as still passing because it passed before | Hosted CI |
+| Regression | Every case that carried a verdict at the Construction C-1 execution re-executed at this ref — no case counted as still passing because it passed before | Hosted CI |
 | Performance, availability and reachability | NFR-001's two thresholds as the employee experiences them; NFR-002's window; NFR-007's internal-only reachability | Human measurement on the corporate network (R010) — not closable on CI evidence |
 
 ### Evidence seam by component family
 
-Components as the Software Architecture Document declares them, COMP-001..COMP-012; where the C-1 increment touches a component, the seam under test is named.
+Components as the Software Architecture Document declares them, COMP-001..COMP-012; where this iteration's increment touches a component, the seam under test is named.
 
 | Component family | Components | Seam under test | Evidence source that closes it |
 |---|---|---|---|
-| Presentation | COMP-001 Portal Pages | The interfaces it consumes — Clocking, HRClocking, ClockingExport, DirectorySearch, CategoryRegistry — and the clocking page-level script | Test Case against the CON-017 stand-ins; NFR-001's two thresholds human-measured (R006, R010) |
+| Presentation | COMP-001 Portal Pages | The interfaces it consumes — Clocking, HRClocking, ClockingExport, DirectorySearch, CategoryRegistry, News — and the clocking page-level script; the news list with the category filter and the featured banner | Test Case against the CON-017 stand-ins; NFR-001's two thresholds human-measured (R006, R010) |
+| Application — this increment | COMP-005 News Service | INT-004 publish, edit, unpublish and feature; the featured-at-most-one rule wherever the change comes from | Test Case against the CON-017 stand-ins on the hosted CI |
 | Application | COMP-002 Clocking Service, COMP-004 Clocking Report Export, COMP-006 Directory Search, COMP-007 Worker Category Registry | The interface each offers and the single decision each encapsulates | Test Case against the CON-017 stand-ins on the hosted CI |
-| Application — not this increment | COMP-003 HR Clocking Operations, COMP-005 News Service | Their interfaces; the cases stand designed (TC-071..TC-093) and not executed against C-1 | Construction C-2 and C-3 |
-| Cross-cutting | COMP-008 Identity and Authorisation, COMP-009 Audit Trail | Authorisation, AuditTrail | Test Case: the two AD-group levels refused and granted (NFR-005); the audit rows read from the store with their subject columns (NFR-003, R013) |
+| Application — not this increment | COMP-003 HR Clocking Operations | Its interface; the cases stand designed (TC-074..TC-076, TC-090..TC-093) and not executed against C-2 | Construction C-3 |
+| Cross-cutting | COMP-008 Identity and Authorisation, COMP-009 Audit Trail | Authorisation, AuditTrail — the audit row per news action with its subject columns, in the one transaction | Test Case: the two AD-group levels refused and granted (NFR-005); the audit rows read from the store with their subject columns (NFR-003, R013) |
 | Integration | COMP-010 AD Directory Gateway | ADDirectoryRead | Test Case with the gateway bound to a stand-in directory over TCP, including entries whose job title and extension are empty (R001, CON-017) |
-| Persistence | COMP-011 Portal Data Store | PortalStore | Test Case against an ephemeral PostgreSQL 18 with the migration applied: the constraints fire rather than being read as SQL text (AC-005, CON-001, CON-003, R008) |
+| Persistence | COMP-011 Portal Data Store | PortalStore — TBL-001..TBL-004, `trg_news_item_featured_clear`, `ux_news_item_featured`, `ck_audit_subject`, the closed-list CHECKs | Test Case against an ephemeral PostgreSQL 18 with the migration applied: the constraints fire rather than being read as SQL text (AC-005, CON-001, CON-003, CON-021, R008) |
 | Hosting boundary | COMP-012 Portal Host and Publication Boundary | PortalEndpoint — the HTTPS endpoint bound to the internal network only | Inspection of the record for the bound endpoint (NFR-007), corroborated by human measurement (R010) |
 
 ## Test Summary
