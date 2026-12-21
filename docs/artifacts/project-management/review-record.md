@@ -7,13 +7,11 @@
 - Milestone Target: Initial Operational Capability (IOC)
 
 ### Management Reviewer lens
-<!-- review: Construction I1 -->
-
-<!-- review: Construction I1 -->
+<!-- review: Construction I2 -->
 
 - Phase: Construction
-- Status: Draft — IOC milestone review, Construction iteration 1 (Management Reviewer lens; prior-finding reconciliation executed, the three PM artifacts inspected, two new Minor records recorded)
-- Milestone Target: Initial Operational Capability (IOC) — not achieved; the gate is asked once, by this lens, only after the Review Coordinator finds the review satisfactory. Nothing here marks the milestone achieved.
+- Status: Draft — the Management Reviewer lens records the Construction iteration 2 IOC review; the other lenses' blocks are not this lens's
+- Milestone Target: initial Operational Capability (IOC) — not achieved
 
 ### Review Coordinator lens
 <!-- review: Construction I1 -->
