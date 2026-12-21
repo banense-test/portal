@@ -372,7 +372,7 @@ endlegend
 
 ### Next Iteration Plan
 
-Construction iteration 2 — the news family. Built now as a stage sequence only: its fine plan, exit criteria and critical chain are written when C-1 closes and it becomes the current plan, from the measured actuals the system records. No work item carries a size.
+Construction iteration 3 — the HR clocking operations, the category write and User Documentation. Built now as a stage sequence only: its fine plan, exit criteria and critical chain are written when C-2 closes and it becomes the current plan, from the measured actuals the system records. No work item carries a size.
 
 | # | Work item (process stage) | Owner role | Discipline / intensity | Produces |
 |---|---|---|---|---|
@@ -384,25 +384,25 @@ Construction iteration 2 — the news family. Built now as a stage sequence only
 | 6 | Boundary Classes and Navigation Map | User Interface Designer | Analysis & Design — High | Design Model |
 | 7 | Capsules, Protocols and Signals | Capsule Designer | — | No turn: `real-time-system = false` |
 | 8 | Architecture Refinement | Software Architect | Analysis & Design — High | Software Architecture Document |
-| 9 | Component Implementation | Implementer | Implementation — Critical | Implementation Model (in the SCM) — UC-002, UC-003, UC-004, UC-005, UC-006 implemented; COMP-005 News Service and COMP-009 Audit Trail |
+| 9 | Component Implementation | Implementer | Implementation — Critical | Implementation Model (in the SCM) — UC-008, UC-010, UC-011 implemented; the audited correction and insertion path (CON-002) |
 | 10 | Code Review (iteration PRs) | Code Reviewer | Implementation — Critical | Review Record |
 | 11 | Iteration Build | Integrator | Implementation — Critical | Implementation Model (in the SCM) |
 | 12 | Iteration Baseline Review | Software Architect | Implementation — Critical | Verdict on the iteration-close pull request |
 | 13 | Construction Iteration Planning | Project Manager | Project Management — High | Iteration Plan, Risk List |
-| 14 | Test Cases & Automated Coverage | Test Designer | Test — Critical | Test Case — one case per scenario of the five use cases; the featured-at-most-one invariant (CON-003) at the store |
-| 15 | Test Execution | Tester | Test — Critical | Test Case — executed results on the head against the CON-017 stand-ins; the audit subject per `ck_audit_subject` (NFR-003) |
+| 14 | Test Cases & Automated Coverage | Test Designer | Test — Critical | Test Case — one case per scenario of the three use cases; the audit subject per `ck_audit_subject` and the correction's previous-value and reason (NFR-003) |
+| 15 | Test Execution | Tester | Test — Critical | Test Case — executed results on the head against the CON-017 stand-ins |
 | 16 | Test Results Analysis | Test Analyst | Test — Critical | Test Case |
 | 17 | Test Evaluation Summary | Test Manager | Test — Critical | Test Evaluation Summary |
 | 18 | Business Model Validation | Business Process Analyst | — | No turn: `business-process-led = false` |
-| 19 | User Documentation | Technical Writer | Deployment — Medium | User Documentation |
+| 19 | User Documentation | Technical Writer | Deployment — Medium | User Documentation — the HR clocking screens and the category assignment |
 | 20 | Configuration Status | Configuration Manager | Configuration & Change Management — High | `docs/BRANCHING_STRATEGY.md` |
 | 21 | Change Request Management | Change Control Manager | Configuration & Change Management — High | Change Request ledger |
 
-**What C-2 is not yet.** It is not fine-grained: its use cases are selected (UC-002, UC-003, UC-004, UC-005, UC-006 — Use Cases and Scenarios Addressed), the stages the Construction discipline order runs are named, and nothing is sized. One thing is fixed: no declared scope is cut or deferred, and no agent role is added. Its entry condition is the close of C-1; until then it is the plan behind that close, not a commitment to advance.
+**What C-3 is not yet.** It is not fine-grained: its use cases are selected (UC-008, UC-010, UC-011 — Use Cases and Scenarios Addressed), the stages the Construction discipline order runs are named, and nothing is sized. One thing is fixed: no declared scope is cut or deferred, and no agent role is added. Its entry condition is the close of C-2; until then it is the plan behind that close, not a commitment to advance.
 
 ```plantuml
 @startuml
-title Portal — Construction C-2 stage sequence, owned by the roles the process runs there
+title Portal — Construction C-3 stage sequence, owned by the roles the process runs there
 
 start
 
@@ -424,7 +424,7 @@ Analysis & Design — High;
 :Integrator — Iteration Build
 :Software Architect — Iteration Baseline Review
 Implementation — Critical
-UC-002, UC-003, UC-004, UC-005, UC-006 implemented, integrated and tested end to end;
+UC-008, UC-010, UC-011 implemented, integrated and tested end to end;
 
 :Project Manager — Construction Iteration Planning
 Iteration Plan, Risk List;
@@ -447,10 +447,10 @@ Configuration & Change Management — High;
 stop
 
 legend right
-  C-2 builds the news family: employees read and filter; HR publishes, edits,
-  unpublishes and features; the featured-at-most-one invariant (CON-003) verified
-  where the change comes from; the audit row written for each publish, edit and
-  unpublish (NFR-003).
+  C-3 builds the HR clocking operations and the category write: HR views every
+  employee's clockings, corrects or inserts one with its audit trail (CON-002),
+  assigns or clears a worker's category from the directory screen (CON-005, FR-008);
+  the IOC milestone review follows it.
   No work item is sized: the forecast base is the measured actuals the system
   records — Inception 21,539,828 tokens, Elaboration 95,516,963 tokens over its
   four closed iterations. No token cap exists (CON-016).
