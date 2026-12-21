@@ -141,29 +141,19 @@ end note
 ```
 
 ### Review Coordinator lens
-<!-- review: Elaboration I4 -->
+<!-- review: Construction I1 -->
 
-#### Review type and lifecycle point
+<!-- review: Construction I1 -->
 
-This is the LCA milestone review of Elaboration iteration 4 (Cycle 1) — the LCA milestone is NOT achieved; the verdicts recorded here feed the Management Reviewer's phase verdict and the stakeholder's Gate B ask, which follows once and only after a satisfactory moderation. The Review Coordinator's verdict is on the review, never on the phase.
+#### The five focal entry criteria of the IOC milestone (verified against the artifacts read this round)
 
-#### Entry criteria — verified this round
-
-All 13 artifacts are registered and readable (list_artifacts); the Read the Review Record instruction is honored with targeted section reads only (Document Control, Review Scope and Criteria, Findings, Resolutions and Actions — never whole); the findings ledger is read omnibus this round; the trace queries were run live (UC-007, UC-009, R014, R001 downstream projections); the other lenses' blocks were never read whole and are never touched. The Inspection Coverage and Lens Participation below are copied from the Work Order, never inferred from the artifact.
-
-#### Lens participation in this review (authoritative — copied from the Work Order)
-
-| Lens | Participation | Coverage |
+| Criterion | Verdict | Basis |
 |---|---|---|
-| Technical / Reviewer | EXECUTED | 11 of its 11 artifacts — Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Design Model, Test Case, Change Request |
-| Business / BusinessReviewer | EXECUTED | Nothing to inspect — Business Modeling inactive (business-process-led = false); coverage 0 of 0 is complete, not a gap |
-| Management / ManagementReviewer | EXECUTED | 3 of its 3 artifacts — Risk List, Iteration Plan, Iteration Assessment |
-
-Total inspection coverage: 11 distinct artifacts, all 11 carrying the Technical lens's inspection; 3 additionally carrying the Management lens's. No artifact of the inspection universe went uninspected.
-
-#### Evaluation criteria of the review
-
-Exit criteria EC-30..EC-61 of the Iteration Plan carried and verified by the lenses; the Reviewer lens's per-artifact dispositions feed the Management Reviewer's phase verdict; the sanction is the stakeholder's at Gate B, asked once by the Management Reviewer after satisfactory moderation. The remedy for unmet criteria is another iteration of the phase, never a scope cut, never an added role (CON-016). The Business Reviewer's verdict block reads BR-OK-INACTIVE (Business Modeling inactive per the Development Case's `isBusinessProcessLed = false` at classifiedAtUtc 2026-12-21T09:23:15Z) — verified this round, a gate read and not a review pass, no finding and none reconciled.
+| All planned UCs implemented | Met on the plan's declared 11 UCs | The plan's three selected UCs (UC-001, UC-007, UC-009 — the Iteration Plan's Use Cases and Scenarios Addressed) are implemented and integrated at CI run 50816295162 on `iteration/C1`; the other eight are scheduled to C-2 and C-3 by the plan's own wording |
+| Beta-test evidence available | Available | The Test Evaluation Summary's executed verdicts at CI run 50816295162 (25 Pass, 0 Fail, 19 Partial, 23 Blocked, 3 Not run, 24 Designed), its mission verdict MISSION NOT YET MET, and the regression set with no case that had passed regressing — the evidence the gate reads exists |
+| Review package complete | Yes | Inspection coverage per the Work Order: Reviewer 12 of 12 inspected; Management Reviewer 3 of 3 inspected; Business Reviewer INACTIVE — did not evaluate this review (recorded, never a verdict) |
+| Open findings resolved or formally deferred | NOT met of the entry criteria | 15 records read (omnibus + Implementation Model by name): 0 Critical, 6 Major, 4 Minor, 1 Info, 0 deferred, 0 rejected-without-reason. No Critical stands, so no Critical-escalation ask is exercised; every open record rides into its owner's next turn |
+| Findings consolidated in my block | Done | The 15-record ledger is consolidated below in Findings with each record's owner and closer |
 
 ### Code Reviewer lens
 <!-- review: Construction I1 -->
