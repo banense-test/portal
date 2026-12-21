@@ -382,7 +382,7 @@ end note
 
 **The mission verdict.** **MISSION NOT MET for Construction iteration 2.** The evidence that closes it is named in Conclusions.
 ## Defects and Incidents
-**The SCM issue tracker is the defect ledger of this effort, and it was read live at this iteration (2026-12-21): 28 issues returned — 25 open and 3 closed.** What the repository tracks, as the tracker records it:
+**The SCM issue tracker is the defect ledger of this effort, and it was read live at this iteration (2026-12-21): 32 issues returned — 28 open and 4 closed.** What the repository tracks, as the tracker records it:
 
 **Open change requests — `cr:approved`, each with a CCB disposition.**
 
@@ -398,27 +398,34 @@ end note
 | Issue #19 | `trg_clocking_record_guard` and the remaining baseline constraints never fire — the day rule proven in C# only, not at the store | major | high | Tester |
 | Issue #28 | designed Test Case boundaries carry no assertion at the ref — TC-011, TC-013, TC-019, TC-041, TC-042, TC-045, TC-046, TC-049, TC-051, TC-052, TC-053 | major | high | Tester |
 | Issue #35 | three AC-005 client boundaries the script harness does not drive — TC-047, TC-067, TC-068 | major | high | Tester |
-| Issue #34 | TC-057's designed expectation superseded by UC-009 A8 — the case restated or retired | minor | medium | Test Designer |
+| Issue #40 | TC-070's Madrid month-boundary assertion is not driven — the page's month resolution is exercised at a mid-month instant only | major | high | Tester |
+| Issue #41 | the 401 answer on the clocking POST has no script-harness scenario — TC-069's client half asserted only by the 4xx class a 409 exercises | minor | medium | Tester |
 | Issue #20 | branch `feature/E2-uc009-clocking-report-export` matches no published branch pattern | minor | low | Implementer |
 
-**Open change requests — `cr:logged`, raised by the Construction C-1 test execution.** Priority is the Change Control Manager's and stands unassigned while the CR is logged; the severity is the submitter's.
+**Open change request — `cr:logged`, raised by the Construction C-2 test execution.**
 
 | Issue | What the tracker records | Severity | Test Case it decides |
 |---|---|---|---|
-| Issue #40 | TC-070's Madrid month-boundary assertion is not driven — the page's month resolution is exercised at a mid-month instant only | major | TC-070 (Partial) |
-| Issue #41 | the 401 answer on the clocking POST has no script-harness scenario — TC-069's client half asserted only by the 4xx class a 409 exercises | minor | TC-069 (Partial) |
+| Issue #45 | the C-2 increment (UC-002..UC-006 news family) is on no ref — no `iteration/C2` branch, no news component, no news page, no news test suite; the news-family cases are Blocked on absence of the component, not on an unasserted boundary | major | TC-071..TC-073, TC-077..TC-079, TC-082..TC-089, TC-095..TC-103 |
+
+**Open integration blocker — `integration-blocked`, no CR label, raised by the Integrator.**
+
+| Issue | What the tracker records | Severity | What it holds |
+|---|---|---|---|
+| Issue #44 | PR #39 (`iteration/C1` → `main`) refused on build structure — the only accepted remediation is a file deletion the SCM tools cannot express; `github/workflows/ci.yml` reads an emptied 0-byte file at a path the CI provider does not read | blocker | the merge of PR #39, the baseline tag and the declared build run at the then-head (EC-62, EC-63) |
 
 **Closed — `cr:complete`.**
 
 | Issue | What the tracker records | Verification checkpoint the closure cites |
 |---|---|---|
 | Issue #4 | `deploy/sql/0001_baseline.sql` aborted on a fresh PostgreSQL 18 — four GRANTs named a role the file never creates | the migration applies on a fresh PostgreSQL 18 and the two unique indexes fire (PR #11 merged) |
-| Issue #26 | Elaboration E3 integration blocked — `iteration/E3` carried no commit; the iteration-close pull request refused | the composition over one composition root merged into the iteration branch at a67c82ca, CI run 50773104620 green; PR #24 merged, PR #33 open |
+| Issue #26 | Elaboration E3 integration blocked — `iteration/E3` carried no commit; the iteration-close pull request refused | the composition over one composition root merged into the iteration branch at a67c82ca, CI run 50773104620 green |
 | Issue #27 | the HR report page defaulted a malformed month reference instead of refusing it — TC-056 failed at the composed candidate ref | TC-056 reaches Pass at the ref — every malformed month reference is refused inline, no exporter call |
+| Issue #34 | TC-057's designed expectation superseded by UC-009 A8 — the HR report page refuses an absent month inline and carries no default month | TC-057 restated to the UC-009 A8 refusal and reaching Pass at CI run 50816295162 on `iteration/C1` at e546217c; the prior Fail withdrawn with the restatement |
 
-**Open self-audit process defects — `process-defect`, not change requests.** Issues #9, #14, #21, #22, #23, #25, #29, #30, #31, #32 and #38 were raised by IARI's self-audit of a role's recorded tool calls. They carry no CR label and no CCB disposition. #38 is a Construction iteration 1 record; #31 and #32 are Elaboration iteration 4 records.
+**Open self-audit process defects — `process-defect`, not change requests.** Issues #9, #14, #21, #22, #23, #25, #29, #30, #31, #32, #38, #42 and #43 were raised by IARI's self-audit of a role's recorded tool calls. They carry no CR label and no CCB disposition. #42 and #43 are Construction iteration 2 records; #38 is a Construction iteration 1 record; #31 and #32 are Elaboration iteration 4 records.
 
-**Reading of the ledger.** Issue #40 and Issue #41 were raised from this iteration's Test Execution. Issues #26 and #27 closed since the Elaboration read, each on the verification row its Issue names. Issues #5 and #7 stand approved with their evidence clause satisfied and stay open on the closure guard while their linked pull requests are open. Priority is the Change Control Manager's; the Change Request artifact is the registry of the CCB dispositions and the SCM tracker carries the live state, which is read per iteration rather than carried forward.
+**Reading of the ledger.** Issue #45 was raised from this iteration's Test Execution; Issue #44 is the Integrator's integration-blocked record on PR #39. Issue #34 closed since the prior read on the verification its Issue names. Issues #5 and #7 stand approved with their evidence clause satisfied and stay open on the closure guard while their linked pull requests are open. Priority is the Change Control Manager's; the Change Request artifact is the registry of the CCB dispositions and the SCM tracker carries the live state, which is read per iteration rather than carried forward.
 
 **What the findings ledger holds is not a defect record.** The review lenses' findings on the artifacts are a review record against those artifacts, not test results and not defect records of this effort. Findings on this artifact are corrected in its own sections; the defects above are the tracker's.
 
@@ -426,11 +433,11 @@ end note
 
 ```plantuml
 @startuml
-title Portal — the defect ledger at Construction iteration 1: the SCM issue tracker, read live (2026-12-21)
+title Portal — the defect ledger at Construction iteration 2: the SCM issue tracker, read live (2026-12-21)
 
 skinparam classAttributeIconSize 0
 
-package "Open change requests — cr:approved (12)" as APR {
+package "Open change requests — cr:approved (13)" as APR {
   class "Issue #15" as I15 {
     severity : blocker
     priority : critical
@@ -481,10 +488,15 @@ package "Open change requests — cr:approved (12)" as APR {
     priority : high
     executor : Tester
   }
-  class "Issue #34" as I34 {
+  class "Issue #40" as I40 {
+    severity : major
+    priority : high
+    executor : Tester
+  }
+  class "Issue #41" as I41 {
     severity : minor
     priority : medium
-    executor : Test Designer
+    executor : Tester
   }
   class "Issue #20" as I20 {
     severity : minor
@@ -493,35 +505,31 @@ package "Open change requests — cr:approved (12)" as APR {
   }
 }
 
-package "Open change requests — cr:logged, raised by Construction C-1 test execution (2)" as LOG {
-  class "Issue #40" as I40 {
+package "Raised at this iteration — not yet dispositioned (2)" as NEW {
+  class "Issue #45" as I45 {
+    state : cr:logged
     severity : major
-    priority : the Change Control Manager's
-    executor : not yet assigned
-    what : TC-070's Madrid month-boundary assertion is not driven
+    what : the C-2 news increment is on no ref —
+    TC-071..TC-103 news cases Blocked
   }
-  class "Issue #41" as I41 {
-    severity : minor
-    priority : the Change Control Manager's
-    executor : not yet assigned
-    what : the 401 answer has no script-harness scenario — TC-069's client half
+  class "Issue #44" as I44 {
+    state : integration-blocked — no CR label
+    severity : blocker
+    what : PR #39 refused on build structure;
+    the deletion the SCM tools cannot express
   }
 }
 
-package "Open self-audit process defects — not change requests (11)" as SA {
+package "Open self-audit process defects — not change requests (13)" as SA {
   class "Issues #9, #14, #21, #22, #23, #25, #29, #30" as SA1 {
     roles : Reviewer, Code Reviewer
   }
-  class "Issues #31, #32" as SA2 {
+  class "Issues #31, #32, #38, #42, #43" as SA2 {
     roles : Implementer, Code Reviewer
-  }
-  class "Issue #38" as SA3 {
-    role : Code Reviewer
-    raised : Construction iteration 1
   }
 }
 
-package "Closed — cr:complete (3)" as CL {
+package "Closed — cr:complete (4)" as CL {
   class "Issue #4" as I4 {
     verification : the migration applies on a fresh PostgreSQL 18
     and the two unique indexes fire
@@ -533,10 +541,14 @@ package "Closed — cr:complete (3)" as CL {
   class "Issue #27" as I27 {
     verification : TC-056 reaches Pass at the ref
   }
+  class "Issue #34" as I34 {
+    verification : TC-057 restated to the UC-009 A8 refusal,
+    Pass at CI run 50816295162
+  }
 }
 
 class "SCM issue tracker — the only defect ledger" as LEDGER {
-  live read : 28 issues — 25 open, 3 closed
+  live read : 32 issues — 28 open, 4 closed
   read : at this iteration, 2026-12-21
   priority owner : Change Control Manager
 }
@@ -551,16 +563,17 @@ I17 --> LEDGER
 I19 --> LEDGER
 I28 --> LEDGER
 I35 --> LEDGER
-I34 --> LEDGER
-I20 --> LEDGER
 I40 --> LEDGER
 I41 --> LEDGER
+I20 --> LEDGER
+I45 --> LEDGER
+I44 --> LEDGER
 SA1 --> LEDGER
 SA2 --> LEDGER
-SA3 --> LEDGER
 I4 --> LEDGER
 I26 --> LEDGER
 I27 --> LEDGER
+I34 --> LEDGER
 
 note bottom of LEDGER
   Priority is the Change Control Manager's; the executor named on each change request
@@ -571,7 +584,7 @@ end note
 
 ```plantuml
 @startuml
-title Portal — defect lifecycle: a change request in the SCM issue tracker at Construction iteration 1
+title Portal — defect lifecycle: a change request in the SCM issue tracker at Construction iteration 2
 
 [*] --> Logged : a Test Case result shows the expected behaviour is absent
 Logged --> Triaged : Change Control Manager assigns priority and executor
@@ -586,16 +599,18 @@ Rejected --> [*]
 Closed --> [*]
 
 note right of Verified
-  Issue #26 and Issue #27 closed cr:complete on 2026-12-21.
-  Issue #38 is a self-audit process defect — triaged, not a change request.
+  Issue #34 closed cr:complete on 2026-12-21 on the TC-057
+  restatement and its Pass at CI run 50816295162 — no linked
+  pull request stood against it.
 end note
 note right of Approved
   Issues #5 and #7 stand approved with their evidence satisfied
   and stay open while their linked pull requests are open.
+  Issues #44 and #45 were raised this iteration and await the
+  Change Control Manager's disposition.
 end note
 @enduml
 ```
-
 ## Conclusions
 **Mission verdict — Construction iteration 1: MISSION NOT YET MET.** The declared criterion of this iteration is EC-65: executed results **on the head of `main`** for the AC-005 retry and duplicate-rejection path, the empty AD attribute over the wire and the CSV export contract — each a Pass or a Fail, never a Blocked verdict standing in for execution. The execution ran and its per-case verdicts are the Test Case artifact's record, read at CI run 50816295162 on `iteration/C1` at e546217c. The head of `main`, read live this turn at run 50782130326 on 9dd742cb, does not carry the increment: `ClockingModule.cs` there translates only `ClockingRuleViolationException`, `ClockingPressHandler.cs` carries no claim-absent translation, and the script harness carries six scenarios. A verdict read at an iteration ref is not a verdict on the head, so EC-65 is not closed.
 
