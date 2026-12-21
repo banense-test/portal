@@ -1525,6 +1525,46 @@ end note
 @enduml
 ```
 
+### Construction amendment — SEQ-003, the month reference the page refuses inline (UC-009 A8)
+
+CLS-007 takes its month reference from the request, so the page — not the exporter — owns the refusal of a month that is not a calendar month. `IsMonthInRange()` is that guard: year 1..9999 and month 1..12. When it fails, INT-003 is never called, nothing is read and no file is produced; the page renders its inline refusal. No default month is resolved from the UTC date, from the Europe/Madrid date, or from any other instant — a default month would invent a month nobody asked for and hand HR a file for it.
+
+```plantuml
+@startuml
+title Construction amendment to SEQ-003 — UC-009 A8: the malformed month reference refused inline, before any read (CLS-007, INT-003)
+
+actor "HR Administrator\nHR AD group — NFR-005" as HR
+boundary "CLS-007 ClockingReportPage\nCOMP-001" as PAGE
+control "CLS-023 PortalAuthorizer\nCOMP-008" as AUTH
+control "CLS-015 ClockingReportExporter\nCOMP-004" as EXP
+
+HR -> PAGE : GET the report page or the export control\nwith year and month on the request
+activate PAGE
+PAGE -> AUTH : INT-007 RequireHrAsync(principal)
+AUTH --> PAGE : Caller(SamAccountName, IsHrAdministrator)
+
+alt the caller is not in the HR AD group
+  PAGE --> HR : refused server-side — nothing read, nothing exported
+else HR level
+  alt year is absent or outside 1..9999, or month is outside 1..12
+    PAGE -> PAGE : IsMonthInRange() — false
+    PAGE --> HR : refused inline — INT-003 is not called,\nnothing is read and no file is produced (UC-009 A8, UC-010 A6)
+    note right of PAGE
+      No default month exists on this page: not the UTC calendar month,
+      not the Europe/Madrid one. A month nobody asked for is never exported.
+    end note
+  else the month is a calendar month
+    PAGE -> EXP : INT-003 ExportMonthAsync(year, month)
+    EXP --> PAGE : ExportResult(FileName, RowCount, Csv)
+    PAGE --> HR : the file — the SEQ-003 realization above
+  end
+end
+deactivate PAGE
+@enduml
+```
+
+The same guard is what the report page applies before the UC-010 overview read: a malformed month reference refuses inline there too, and INT-002 `MonthOverviewAsync` is not called.
+
 ## Design Packages and Classes
 ### Package organisation and dependency direction
 
