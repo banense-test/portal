@@ -1405,8 +1405,9 @@ package "The two minor-local refinements" as REF {
 
 package "Open architectural items — next iteration" as OPEN {
   component "INT-005 refusal declaration\n— Designer" as O1
-  component "Implementation Model#F10\nSS-01 refusal at the POST — Implementer" as O2
+  component "API-001 contract row missing\nthe 401 SS-01 answer — Designer" as O2
   component "COMP-003 · COMP-005 · COMP-009\nno code yet — C-2, C-3" as O3
+  component "PR #39 build structure:\ngithub/workflows/ci.yml duplicate\n— Integrator" as O4
 }
 
 CR --> GOV
@@ -1416,11 +1417,16 @@ MAJ --> GOV
 O1 --> OPEN
 O2 --> OPEN
 O3 --> OPEN
+O4 --> OPEN
 
 note bottom of GOV
   The four views were compared against the Design Model and the source
   on the head of main. No bypassed interface, no cross-layer dependency,
   no added coupling between subsystems was found; no redesign is signalled.
+end note
+note bottom of O4
+  The gate verdict on PR #39 is changes requested on build structure only:
+  the declared build remains .github/workflows/ci.yml.
 end note
 @enduml
 ```
@@ -1433,11 +1439,12 @@ end note
 |---|---|---|---|
 | Minor-local | The refusal an interface declares is part of its contract. `DirectoryReadUnavailableException` is declared in the COMP-010 area and caught by `CLS-004` and `CLS-007`; no page calls an operation of COMP-010 and none holds an adapter, repository or store type | Logical view — Refusal types across a component boundary | Applied in the SAD this iteration |
 | Minor-local | The composition root is the host pipeline plus one call line per module, with a component's route-mapping extension on its own module (`MapClockingEndpoints`) | Implementation view — Composition root | Applied in the SAD this iteration |
+| Minor-local | The SS-01 refusal on the clocking press is translated inside `ClockingPressHandler.AnswerAsync`, so `ClockingModule.MapClockingEndpoints` carries the HTTP answers only | Logical view — Refusal types across a component boundary; Implementation view — Composition root | On `PR #39`, gated |
 | Major-flagged | None — no subsystem boundary, mechanism or layering is violated, no new coupling between subsystems, and no Elaboration-baseline departure to raise | — | — |
 
-**Open architectural items carried to the next iteration.** `INT-005`'s refusal contract (Designer); `Implementation Model#F10` (Implementer, on the approved chain); COMP-003, COMP-005 and COMP-009 unbuilt (Construction C-2 and C-3).
+**Open architectural items carried to the next iteration.** `INT-005`'s refusal contract and `API-001`'s 401 answer (Designer); the `github/workflows/ci.yml` duplicate on `PR #39` (Integrator — the gate verdict on that pull request is changes requested on build structure only); COMP-003, COMP-005 and COMP-009 unbuilt (Construction C-2 and C-3).
 
-**Version policy.** Re-read at this refinement: `.NET 10`, `PostgreSQL 18` major pinned — unchanged. The three libraries the mechanisms resolve to are unchanged: `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0, `System.DirectoryServices.Protocols` 10.0.0, `Npgsql` 10.0.0, each resolved against the registry inside the .NET 10 pin, none governed by a policy pin, none moved.
+**Version policy.** Re-read: `.NET 10`, `PostgreSQL 18` major pinned — unchanged. The three libraries the mechanisms resolve to are unchanged: `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0, `System.DirectoryServices.Protocols` 10.0.0, `Npgsql` 10.0.0, each resolved against the registry inside the .NET 10 pin, none governed by a policy pin, none moved.
 
 ## Traceability
 | Element | Traces From | Link Type | Traces To |
