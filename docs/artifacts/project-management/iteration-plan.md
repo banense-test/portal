@@ -28,7 +28,7 @@ The measured base behind this plan is **two closed phases**, in the two currenci
 ## Plan and Milestones
 ### Coarse Roadmap
 
-Eleven iterations across four phases, four milestone markers, four stakeholder confirmation gates. Inception closed in three iterations; Elaboration closed in four, its fourth iteration ordered by the LCA review's Not Accepted verdict at the E-3 close. Construction is **in progress at C-2** and holds four iterations; Transition holds one. The rubber profile's starting point for iteration count is Inception 5 % / Elaboration 20 % / Construction 65 % / Transition 10 %; this roadmap bends it toward Elaboration and expands Construction from three iterations to four, it states why. Twelve iterations sits above the upper edge of the 6 ± 3 rule — carried as R007.
+Twelve iterations across four phases, four milestone markers, four stakeholder confirmation gates. Inception closed in three iterations; Elaboration closed in four, its fourth iteration ordered by the LCA review's Not Accepted verdict at the E-3 close. Construction is **in progress at C-2** and holds four iterations; Transition holds one. The rubber profile's starting point for iteration count is Inception 5 % / Elaboration 20 % / Construction 65 % / Transition 10 %; this roadmap bends it toward Elaboration and expands Construction from three iterations to four, it states why. Twelve iterations sits above the upper edge of the 6 ± 3 rule — carried as R007.
 
 | Phase | Iterations | State | Milestone | Milestone exit question |
 |---|---|---|---|---|
