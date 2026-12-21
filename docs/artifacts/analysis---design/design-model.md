@@ -941,7 +941,7 @@ SEQ-001..SEQ-008 above are analysis-level collaborations: they fix the order of 
 
 | SEQ | Boundary lifeline | Control lifeline → design class and interface operation | Entity lifeline → design class and repository call |
 |---|---|---|---|
-| SEQ-001 UC-001 | CLS-002 ClockingView, CLS-011 ClockingPressScript | ACL-001 → CLS-012 ClockingService · INT-001 `TodayStatusAsync`, `RecordPressAsync`, `CurrentMonthHistoryAsync`; ACL-015 → CLS-023 PortalAuthorizer · INT-007 `ResolveCallerAsync` | ACL-002 → CLS-013 ClockingRecord · `IClockingRepository.FindEffectiveAsync`, `FindByIdempotencyKeyAsync`, `InsertAsync`, `FindByAccountMonthAsync` |
+| SEQ-001 UC-001 | CLS-002 ClockingView; CLS-011 ClockingPressScript → API-001 `POST /api/clocking/press`, handled by ClockingPressHandler | ACL-001 → CLS-012 ClockingService · INT-001 `TodayStatusAsync`, `RecordPressAsync`, `CurrentMonthHistoryAsync`; ACL-015 → CLS-023 PortalAuthorizer · INT-007 `ResolveCallerAsync` | ACL-002 → CLS-013 ClockingRecord · `IClockingRepository.FindEffectiveAsync`, `FindByIdempotencyKeyAsync`, `InsertAsync`, `FindByAccountMonthAsync` |
 | SEQ-002 UC-007 | CLS-004 DirectoryView | ACL-003 → CLS-019 DirectorySearchService · INT-005 `SearchAsync(DirectoryCriteria)`; ACL-015 → CLS-023 · INT-007 `ResolveCallerAsync` | ACL-004 → CLS-020 DirectoryEntry (value, never stored); ACL-005 → CLS-021 WorkerCategoryService · INT-006 `ReadAsync`; ACL-016 → CLS-026 LdapDirectoryGateway · INT-009 `ReadEmployeesAsync` |
 | SEQ-003 UC-009 | CLS-007 ClockingReportPage | ACL-009 → CLS-015 ClockingReportExporter · INT-003 `ExportMonthAsync(year, month)`; ACL-015 → CLS-023 · INT-007 `RequireHrAsync` | ACL-002 → CLS-013 · `IClockingRepository.FindByMadridMonthAsync`; ACL-005 → INT-006 `ReadAsync`; ACL-010 → CLS-016 ExportRow · `ToCsvLine()`; ACL-016 → CLS-026 · INT-009 `ReadEmployeesAsync` |
 | SEQ-004 UC-011 | CLS-008 CorrectionFormPage | ACL-008 → CLS-014 HrClockingService · INT-002 `CorrectAsync(ClockingCorrection)` / `InsertAsync(ClockingCorrection)`; ACL-015 → CLS-023 · INT-007 `RequireHrAsync`; ACL-013 → CLS-024 AuditTrailWriter · INT-008 `AppendAsync(AuditEntry, tx)` | ACL-002 → CLS-013 · `IClockingRepository.FindEffectiveAsync`, `InsertAsync`; ACL-014 → CLS-025 AuditRecord · `IAuditRepository.InsertAsync` |
@@ -952,55 +952,82 @@ SEQ-001..SEQ-008 above are analysis-level collaborations: they fix the order of 
 
 Every write path that appends an audit record passes the open transaction from `CLS-027 PortalStore.BeginTransactionAsync()` into `INT-008 AppendAsync(entry, tx)` — the audited change and its audit row commit or roll back together (NFR-003, SS-03). `INT-001 RecordPressAsync` is the one control operation that never calls `INT-008`.
 
+SEQ-001 is the one realization whose boundary lifeline does not reach the application layer in process: CLS-011 is a page-level script (CON-012), so the press travels `API-001` — the HTTP entry of COMP-002, handled by `ClockingPressHandler` — before INT-001. The other seven realizations reach their interface operation from a Razor Page handler on the server, and their boundary classes call the interface directly.
+
 ```plantuml
 @startuml
-title UC-001 Clock In and Clock Out — design-level realization: the design classes, interface operations and store calls the Implementer codes
+title Design-level realization SEQ-001 — UC-001 Clock In and Clock Out: the press over API-001 and the endpoint contract
 
 actor "Employee\nSTK-004" as EMP
 boundary "CLS-002 ClockingView\nCOMP-001" as VIEW
 boundary "CLS-011 ClockingPressScript\nCOMP-001" as SCRIPT
+control "API-001 ClockingPressHandler\nCOMP-002" as HANDLER
 control "CLS-012 ClockingService\nCOMP-002" as SVC
 control "CLS-023 PortalAuthorizer\nCOMP-008" as AUTH
-entity "CLS-013 ClockingRecord\nCOMP-002" as REC
 database "CLS-027 PortalStore\nCOMP-011" as STORE
 
-EMP -> VIEW : GET Clocking page
-VIEW -> AUTH : INT-007 ResolveCallerAsync(principal)
+EMP -> VIEW : GET the Clocking page — Razor Page handler (CON-012)
+VIEW -> AUTH : INT-007 ResolveCallerAsync(User)
 AUTH --> VIEW : Caller(SamAccountName, IsHrAdministrator)
 VIEW -> SVC : INT-001 TodayStatusAsync(account)
-SVC -> STORE : IClockingRepository\nFindEffectiveAsync(account, MadridToday, ClockIn|ClockOut)
+SVC -> STORE : IClockingRepository.FindEffectiveAsync(account, MadridToday, ClockIn | ClockOut)
 STORE --> SVC : effective rows
-SVC --> VIEW : ClockingStatus(ClockInAtUtc?, ClockOutAtUtc?, IsComplete)
-VIEW --> EMP : Clock In or Clock Out button — the one matching the status
+SVC --> VIEW : ClockingStatus(CalendarDate, ClockInAtUtc?, ClockOutAtUtc?, IsComplete)
+VIEW --> EMP : the one button matching the status — no button when the day is complete
 
 EMP -> SCRIPT : press the button
-SCRIPT -> SCRIPT : pressedAtUtc = now();\nidempotencyKey = crypto.randomUUID() (AC-005)
-SCRIPT -> AUTH : INT-007 ResolveCallerAsync(principal)
-AUTH --> SCRIPT : Caller(SamAccountName)
-SCRIPT -> SVC : INT-001 RecordPressAsync(account, kind,\npressedAtUtc, idempotencyKey)
+SCRIPT -> SCRIPT : pressedAtUtc = now(); idempotencyKey = uuid();\nwritePending(localStorage) — AC-005
+SCRIPT -> HANDLER : API-001 POST /api/clocking/press { kind, pressedAtUtc, idempotencyKey }
+activate HANDLER
+HANDLER -> HANDLER : TryParseRequest(json) — the three fields only
 
-alt key not seen before
-  SVC -> SVC : ResolveCalendarDate(pressedAtUtc) — Europe/Madrid date
-  SVC -> STORE : FindByIdempotencyKeyAsync(key) — none
-  SVC -> STORE : InsertAsync(ClockingRecord)
-  STORE --> SVC : new Id
-  SVC --> SCRIPT : RecordedClocking(Id, pressedAtUtc, CalendarDate, WasDuplicate = false)
-else key already seen — a retry or a double submit
-  SVC -> STORE : FindByIdempotencyKeyAsync(key)
-  STORE --> SVC : the row that key produced
-  SVC --> SCRIPT : RecordedClocking(…, WasDuplicate = true) — nothing written
+alt the body is malformed — unknown kind, unparseable instant, empty key
+  HANDLER --> SCRIPT : 400 { error }
+  SCRIPT -> SCRIPT : clearPending(); show the answer — no retry
+else the body parsed
+  HANDLER -> AUTH : INT-007 ResolveCallerAsync(principal)
+  AUTH --> HANDLER : Caller(SamAccountName) — the account is never read from the body (CON-009)
+  HANDLER -> SVC : INT-001 RecordPressAsync(account, kind, pressedAtUtc, idempotencyKey)
+
+  alt the key is not seen before and the day rule holds
+    SVC -> STORE : FindByIdempotencyKeyAsync(key) — none
+    SVC -> SVC : ResolveCalendarDate(pressedAtUtc) — the Europe/Madrid date (SS-04)
+    SVC -> STORE : FindEffectiveAsync(account, calendarDate, ClockIn) — the CON-001 guard
+    SVC -> STORE : InsertAsync(ClockingRecord: IdempotencyKey = key, IsCorrection = false)
+    STORE --> SVC : clocking_id
+    SVC --> HANDLER : RecordedClocking(Id, PressedAtUtc, CalendarDate, WasDuplicate = false)
+    HANDLER --> SCRIPT : 200 { recordedAtUtc, calendarDate, wasDuplicate }
+    SCRIPT -> SCRIPT : clearPending(); show the recorded time in Europe/Madrid
+  else the key was already seen — a retry or a double submit
+    SVC -> STORE : FindByIdempotencyKeyAsync(key)
+    STORE --> SVC : the row that key produced
+    SVC --> HANDLER : RecordedClocking(…, WasDuplicate = true) — nothing written
+    HANDLER --> SCRIPT : 200 { recordedAtUtc, calendarDate, wasDuplicate: true }
+  else the day rule fails — a second ClockIn, or a ClockOut with no ClockIn (CON-001)
+    SVC --> HANDLER : ClockingRuleViolationException
+    HANDLER --> SCRIPT : 409 { error }
+    SCRIPT -> SCRIPT : clearPending(); show the answer — no retry
+  end
 end
+deactivate HANDLER
 
-SCRIPT --> EMP : confirmation — the recorded time in Europe/Madrid
-note right of SVC
-  No call to INT-008 IAuditTrail on this path (SS-03):
-  the row already carries who (EmployeeAccount) and
-  when (PressedAtUtc).
+EMP -> VIEW : open own current-month history
+VIEW -> SVC : INT-001 CurrentMonthHistoryAsync(account, year, month)
+SVC -> STORE : IClockingRepository.FindByAccountMonthAsync(account, year, month)
+STORE --> SVC : the caller's own rows of that month
+SVC --> VIEW : clocking rows, stored in UTC
+VIEW --> EMP : the month's history, times in Europe/Madrid (CON-008)
+
+note right of SCRIPT
+  AC-005: a network failure or a 5xx answer enters the five-minute retry window
+  with the same pressedAtUtc and the same idempotencyKey; at 300 s the script
+  stops and shows the notice to report the clocking to HR (SS-12). A retry that
+  reaches the server with the same key answers 200 and writes nothing.
 end note
 note right of STORE
-  Unique index on IdempotencyKey resolves two concurrent
-  copies of one press: one insert wins, the other is a
-  no-op (AC-005, R008).
+  ux_clocking_idempotency_key: two concurrent copies of one press — one insert
+  wins, the loser is answered from the row that key produced (R008).
+  ux_clocking_root: at most one effective row per employee, date and kind (CON-001).
 end note
 @enduml
 ```
