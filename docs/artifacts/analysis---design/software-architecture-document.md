@@ -1,7 +1,7 @@
 ## Document Control
-- Phase: Elaboration
-- Status: Draft — Elaboration iteration 4, architecture baseline
-- Milestone Target: Lifecycle Architecture (LCA)
+- Phase: Construction
+- Status: Draft — Construction iteration 1
+- Milestone Target: Initial Operational Capability (IOC)
 ## Architectural Representation
 | View | Primary diagram in this document | Depth at this baseline |
 |---|---|---|
