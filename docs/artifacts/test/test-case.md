@@ -817,6 +817,41 @@ Ranked by probability of failure times impact. Each idea names the TC-NNN that h
 
 **Boundary values this group owns.** The clocking day: 00:00:00 and 23:59:59 Europe/Madrid on one date (TC-008, TC-007); one second either side of midnight (TC-007, TC-011). The retry window: 299 s, 300 s, 301 s (TC-003). The pair count: zero, one, two effective rows of a kind on one date (TC-004, TC-005, TC-006). The idempotency key: the same key at 1 s and at 240 s, and two keys racing (TC-002). The held press's owner: the session that created it against the session that delivers it (TC-067). The accepted client time: the server's own instant against a client instant minutes, hours and one day away from it (TC-068). The session's claim set: a session carrying the AD account claim against one carrying none (gap row 20; TC-055 covers the anonymous caller and TC-038 the employee on an HR-only operation). The month the employee's own history resolves: 00:30 Madrid on 1 July against 22:30Z on 30 June (gap row 21).
 
+```plantuml
+@startuml
+title Portal — gap rows 20 and 21: the two uncovered rank 2 failures on the UC-001 path
+
+participant "Employee browser\nCLS-011 clocking page script" as JS
+participant "Clocking endpoint\nClockingModule MapClockingEndpoints" as EP
+participant "CLS-023 PortalAuthorizer\nINT-007 ResolveCallerAsync" as AUTH
+database "TBL-001 clocking_record" as DB
+
+== gap row 20 — an authenticated session carrying no AD account claim presses Clock In ==
+JS -> EP : POST { pressedAtUtc, idempotencyKey } — session authenticated,\nno sAMAccountName claim
+EP -> AUTH : ResolveCallerAsync(principal)
+AUTH --> EP : throws UnauthenticatedCallerException
+EP --> JS : no handler for that exception — an unhandled 500
+JS -> JS : the response-class branch reads the 5xx as transient —\nretry every 5 s to the 300-second window (the rule TC-050 asserts)
+JS --> JS : at 300 s the notice tells the employee to report the clocking to HR
+note over DB
+  Row count 0 — the clocking is lost, and the employee is sent to a
+  manual HR correction for a failure the product caused.
+  What a TC must assert: the inline SS-01 refusal, no retry, no row
+  written — the branch every page handler already carries.
+end note
+
+== gap row 21 — the employee's own current-month history resolved from the UTC month ==
+JS -> EP : the employee clocks in at 00:30 Madrid on 1 July\n(22:30Z on 30 June)
+JS -> EP : opens own current-month history
+note over JS
+  Resolved from the UTC date the month is June: the clocking just made
+  is absent from the month the page shows. Resolved from the Europe/Madrid
+  date the month is July and the clocking is in it.
+  TC-057 hunts this boundary on the HR report page; no TC-NNN hunts it here.
+end note
+@enduml
+```
+
 ### Test ideas — UC-007 directory read, categories and the empty attribute
 
 | Rank | The idea — the failure it hunts | Boundary value | Expected result | Where it lands |
