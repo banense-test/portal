@@ -51,11 +51,11 @@ Every risk is scored on the risk-magnitude scale of the IARI baseline — probab
 
 **The executed evidence state is its owners' record.** The per-case verdicts belong to the **Test Case artifact**; the mission verdict and the executed evidence state belong to the **Test Evaluation Summary's Test Summary section**. This register states only its own fact per risk: whether an artifact, a test result or an observation has removed the cause named. None has, for R001, R002, R003, R004, R005, R006, R007, R009, R010, R012 or R015; R008 lost the half a test result removed and keeps the half that no result has reached.
 
-**The findings the ledger carries open on the baseline at this assessment.** The Reviewer lens's three Major trace-gap records — Design Model#F6, Use-Case Model#F6, Test Case#F2 — no longer stand open: the six directory-area Realizes edges (ACL-016, CLS-026, INT-009 → UC-007, UC-009) read clean in the trace tree. What the ledger carries open is: Implementation Model#F10 (Minor, the remediation delivered on `PR #36`, the closure the Code Reviewer lens's next reconcile pass); Implementation Model#F11 (Info, optional polish); Iteration Assessment#F5 and #F6 (Minor, the superseded gate-verdict negation on the Elaboration E-4 record); Iteration Plan#F3 (Minor, two lens records, R003 unnamed in the E-4 plan's risk set); Risk List#F4 (two lens records, the R011 clause that overstated the head's emptiness — corrected at this re-read, the row now states the head carries the store mechanism and the clocking service and that the composed architecture was on the iteration branch at that close); Test Evaluation Summary#F10 (Minor, the tracker lag — corrected in that artifact's Defects and Incidents table at this iteration). None names a scope change and none raises a risk; they are the owners' next-turn corrections.
+**The findings the ledger carries open on the baseline at this assessment.** The Reviewer lens's three Major trace-gap records — Design Model#F6, Use-Case Model#F6, Test Case#F2 — no longer stand open: the six directory-area Realizes edges (ACL-016, CLS-026, INT-009 → UC-007, UC-009) read clean in the trace tree. What the ledger carries open is: Implementation Model#F10 (Minor, the remediation delivered on `PR #36`, the closure the Code Reviewer lens's next reconcile pass); Implementation Model#F11 (Info, optional polish); Iteration Assessment#F5 and #F6 (Minor, the superseded gate-verdict negation on the Elaboration E-4 record); Iteration Plan#F3 (Minor, two lens records, R003 unnamed in the plan's risk set — corrected); Risk List#F4 (two lens records, the R011 clause that overstated the head's emptiness — corrected at this re-read, the row now states the head carries the store mechanism and the clocking service); Test Evaluation Summary#F10 (Minor, the tracker lag — corrected in that artifact's Defects and Incidents table at this iteration). None names a scope change and none raises a risk; they are the owners' next-turn corrections.
 
 **The trace graph carries one suspect pair this register names.** The tree records `TC-057 → UC-009` and `TC-057 → UC-010` as SUSPECT to the System Analyst and `TC-057 → CLS-007` as SUSPECT to the Designer — the Test Designer's restatement of that case under Issue #34 changed one end of those links. It is not a risk of this register; it is recorded in the Iteration Assessment's Rework Required for the owners to clear before the milestone review.
 
-**What the measured actuals say about spend.** The system records the closed phases in two currencies, reported apart and never summed: **Inception** — 3 iterations, 21,539,828 tokens of agent work, 1.2 h of agent elapsed time, 60 min of stakeholder queue time; **Elaboration** — 4 iterations, 95,516,963 tokens of agent work, 3.2 h of agent elapsed time, 60 min of stakeholder queue time. No per-iteration figure is recorded and none is quoted. This iteration's own reading — 71,406,311 tokens of agent work, 1:41:28.1785171 of agent elapsed time, 0:00:00 of stakeholder queue time, 22 agent invocations, 19 user interactions, 14 artifacts and 1,187,431 characters of live surface — is a per-iteration observation recorded in the Iteration Assessment's Adherence to Plan and here, and it is quoted nowhere as a forecast base. **R007 stays High**: this iteration spent three quarters of the whole Elaboration phase actual and closed two of its eleven exit criteria, and the milestone has not passed. No token cap exists (CON-016) and none is set.
+**What the measured actuals say about spend.** The system records the closed phases in two currencies, reported apart and never summed: **Inception** — 3 iterations, 21,539,828 tokens of agent work, 1.2 h of agent elapsed time, 60 min of stakeholder queue time; **Elaboration** — 4 iterations, 95,516,963 tokens of agent work, 3.2 h of agent elapsed time, 60 min of stakeholder queue time. No per-iteration figure is recorded and none is quoted. This iteration's own reading — 71,406,311 tokens of agent work, 1:41:28.1785171 of agent elapsed time, 0:00:00 of stakeholder queue time, 22 agent invocations, 19 user interactions, 14 artifacts and 1,470,541 characters of live surface — is a per-iteration observation recorded in the Iteration Assessment's Adherence to Plan and here, and it is quoted nowhere as a forecast base. **R007 stays High**: this iteration spent three quarters of the whole Elaboration phase actual and closed two of its eleven exit criteria, and the milestone has not passed. No token cap exists (CON-016) and none is set.
 
 **Risks raised across the project.** Sixteen: the two declared inputs R001 and R002, and the fourteen team-identified risks R003–R016. Thirteen stand open; three are retired.
 
@@ -115,12 +115,14 @@ note right of RISK
   Scale is the risk-magnitude scale of the IARI baseline
   (probability 1-5 x impact 1-5; magnitude is the band of the product).
   This register defines none of its own.
+  A declared risk with no stated probability or impact
+  is unscored until the Project Manager scores it.
 end note
 note right of M
   accept on High or Significant is the stakeholder grant.
-  Here it is exercised through the recorded pre-granted risk
-  acceptance policy of STK-001, whose class each such risk names.
-  A risk avoided by a stage needs no grant.
+  Here it is exercised through the recorded pre-granted
+  risk acceptance policy of STK-001, whose class each such
+  risk names — never self-granted.
 end note
 @enduml
 ```
@@ -193,6 +195,55 @@ note bottom of R13
 end note
 @enduml
 ```
+
+### How each risk in this register is answered
+
+```plantuml
+@startuml
+title Portal — how each risk in this register is answered
+
+start
+
+:Risk identified — declared input or team-identified;
+
+if (does its mechanism need a development organization —
+staffing, skills, morale, friction between people?) then (yes)
+  :RETIRE as not applicable — record the reason;
+else (no — every mechanism has an actor in this project)
+  :score probability 1..5 and impact 1..5 on the IARI baseline scale;
+  :magnitude = the band of the product — never chosen;
+
+  if (strategy is avoid?) then (yes)
+    :name the stage whose work removes the cause —
+    its phase, its role and what it produces there;
+  elseif (strategy is transfer?) then (yes)
+    :name who bears the risk instead;
+  else (accept)
+    :state the mitigation action and the contingency plan;
+    if (magnitude is High or Significant?) then (yes)
+      :the stakeholder grant, cited verbatim;
+      if (the recorded risk acceptance policy covers its class?) then (yes)
+        :the pre-grant is the granting answer — cite the class;
+      else (no)
+        :ask the stakeholder in the round the risk is raised;
+        :stays OPEN until answered — never self-granted;
+      endif
+    else (no — Moderate, Minor, Low)
+      :acceptance is the Project Manager authority;
+    endif
+  endif
+endif
+
+:numbered in the declared series — R001, R002 declared
+and R003 onwards in the order raised;
+
+:model_add_trace DependsOn — RNNN to each element
+its mechanism threatens;
+
+stop
+@enduml
+```
+
 ## Risk Register
 | ID | Risk | P | I | Exposure | Magnitude | Strategy | Traces To |
 |---|---|---|---|---|---|---|---|
