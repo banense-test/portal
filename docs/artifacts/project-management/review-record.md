@@ -455,18 +455,20 @@ Actions the verdict carries for the next iteration (all owners' work, none a sco
 The remedy is another iteration of the phase, never a scope cut, never an added role. The convergence chain inside it, in dependency order: merge `PR #33` (`iteration/E3` → `main`) and tag the baseline; the Integrator's Architecture Build establishes a successful run of `.github/workflows/ci.yml` at the then-head of `main` (R011's avoid stage, EC-30); Architecture Test Execution on that head so the three named paths carry Executed results there (EC-31, EC-42); the linked change requests close on the verification rows their Issues name as their vehicles merge (#5, #6, #7, #8, #15, #17, #18, #19, #20, #28, #34, #35 — EC-40); and R003's human validation of the real Keycloak and AD reaches the team before the phase closes, per CON-017. Nothing blocks the merge: none of the open findings is a merge blocker, and all are the next turn's work of their owners.
 
 ### Code Reviewer lens
-<!-- review: Elaboration I4 -->
+<!-- review: Construction I1 -->
 
-Ledger reconciliation this pass (S_RECONCILE), executed before the re-review verdict — the prior findings of this lens on the Implementation Model, with the resolution each received and the evidence it was resolved against:
+#### PR approval loop (Construction iteration 1) — resolutions, actions and the disposition
 
-| Finding (key) | Was | Closed this pass as | Evidence |
-|---|---|---|---|
-| #F6 | Minor, persisting (occurrence 2) | Resolved — vehicle decision | The corrected `IsMonthInRange` form rides PR #24's reworked head with the TC-056 suite; PR #10's head is unchanged (run 50628360390) and cannot merge — the approved change request #15 holds it. The throwing form never reaches the integration line |
-| #F7 | Major, design-divergence | Resolved | The endpoint mapping is a `ClockingModule` extension called as one line; `Program.cs` carries module call lines only; the using directives are dropped — the CR #26-ordered fix, verified on the head |
-| #F8 | Minor, contained-defect | Resolved | The response-class branch in `postPress`/`deliver`, asserted by execution in the harness |
-| #F9 | Minor, contained-defect | Resolved | The SAD's script-harness test area landed and is executed by CI (Node 22 provisioned; a missing runtime fails the run) |
+<!-- review: Construction C-1 -->
 
-F1..F5 carry their iteration-2 resolutions in the ledger and were left untouched; the ledger tool is append-only on resolutions and only this lens's entries were read or closed. New finding #F10 is recorded open, owner: Implementer, riding the next Implementer turn.
+**Resolutions and actions this pass.** No finding of this lens was closed this pass: the one prior record (Implementation Model#F10) persists by its own state — its remediation rides PR #36, and the defect resolves at that merge, to be verified and closed at this lens's next reconcile pass citing the integration line's file state. The new Info record (F11) carries optional polish, no rework gate. Owners at this pass's close:
+
+| Finding | Owner | What closes it |
+|---|---|---|
+| Implementation Model#F10 (occ 2, Minor) | Implementer | Merge PR #36 as approved; this lens verifies the 401 translation on the integration line next pass and closes citing the file state |
+| Implementation Model#F11 (Info) | Implementer | Optional strip of the "SS-01: " prefix from the employee notice; no gate |
+
+**Next-pass work of this lens, in order:** (1) reconcile F10 against the merged iteration/C1 (`src/Portal.Web/Composition/ClockingModule.cs` on the integration line carrying the `AnswerAsync` delegation and the 401 branch) and close it with that evidence; (2) review any further ready-for-review branches the Implementer hands off in the cycle; (3) record findings against any PR whose diff introduces a design divergence, an untested path or a build-tree violation, with terminal dispositions in the same turn the diffs are read. No scope cut, no added role, no token cap (CON-016).
 
 ## Disposition
 ### Reviewer lens
