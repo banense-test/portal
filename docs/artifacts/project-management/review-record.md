@@ -899,6 +899,241 @@ Ledger-consistency note (next-pass work order item (2) discharged): the pass-1 r
 ### Reviewer lens
 <!-- review: Construction I2 -->
 
+**Iteration acceptance: objectives PARTIALLY MET.** The iteration's own records (the Iteration Assessment; the plan's EC-62..EC-81) name the convergence chain and the news family: EC-73 (the seven trace links cleared) is **met** — this review's S1 tree carries zero SUSPECT markers and the six prior trace findings closed on that evidence; but EC-62/EC-63/EC-64/EC-65/EC-74/EC-75/EC-76 are **unmet**: PR #39 is open on the one build-structure remediation, the C-2 news increment is on no ref (Issue #45), and the assertions Issues #17/#19/#28/#35/#40/#41 name have no executed verdict. Every artifact of my Work Order's inspection list was inspected this milestone — all twelve lists recorded, 152 points answered, 4 Fail points carried by the four NEW findings below and 2 carried by the two re-recorded ones — and every prior finding of this lens is disposed (6 closed, 2 re-recorded under their keys). Gate C is not asked by this review; the Management Reviewer asks it once, after a satisfactory review.
+
+**Disposition: NOT ACCEPTED — the IOC milestone is not reached at the Construction iteration 2 close.** The convergence chain (one file deleted, one merge, six vehicle closures) and the news family are the two blocks between this iteration and a satisfactory review; the next iteration is the iteration the plan's R015/R016 avoid stages name.
+
+**Compliance matrix — the twelve artifacts inspected, every point of their lists answered:**
+
+```plantuml
+@startuml
+title Reviewer lens — Compliance matrix: the 12 artifacts inspected this milestone, against every point of their lists
+
+skinparam classAttributeIconSize 0
+
+class "Development Case — inspected" as DC {
+  points : 12 (IARI-COPY/DOC, DCS-DELTAS..RATIONALE)
+  verdicts : 12 Pass
+  failing : none
+}
+class "Vision — inspected" as VIS {
+  points : 11 (IARI + VIS-*)
+  verdicts : 11 Pass
+  failing : none
+}
+class "Use-Case Model — inspected" as UCM {
+  points : 28 (IARI, UCM-*, BIZ-*)
+  verdicts : 19 Pass, 9 NotApplicable (business-process-led = false)
+  failing : none
+}
+class "Supplementary Specification — inspected" as SSP {
+  points : 9 (IARI, SSP-*)
+  verdicts : 9 Pass
+  failing : none
+}
+class "Risk List — inspected" as RSK {
+  points : 10 (IARI, RSK-*)
+  verdicts : 10 Pass
+  failing : none
+}
+class "Iteration Plan — inspected" as ITP {
+  points : 12 (IARI, ITP-*)
+  verdicts : 12 Pass
+  failing : none
+}
+class "Software Architecture Document — inspected" as SAD {
+  points : 15 (IARI, SAD-*)
+  verdicts : 15 Pass
+  failing : none
+}
+class "Test Evaluation Summary — inspected" as TES {
+  points : 8 (IARI, TES-*)
+  verdicts : 8 Pass
+  failing : none
+}
+class "Design Model — inspected" as DM {
+  points : 20 (IARI, DSM-*)
+  verdicts : 18 Pass, 2 NotApplicable (real-time-system = false)
+  failures : IARI-COPY — F8 (two renderings of CLS-012 disagree)
+}
+class "Test Case — inspected" as TC {
+  points : 13 (IARI, TCS-*)
+  verdicts : 12 Pass, 1 NotApplicable (NFR-001 human-measured)
+  failing : none
+}
+class "Change Request — inspected" as CR {
+  points : 11 (IARI, CRQ-*)
+  verdicts : 10 Pass, 1 NotApplicable (CRQ-RELEASE — Transition)
+  failing : none
+}
+class "User Documentation — inspected" as USD {
+  points : 14 (IARI, USD-*)
+  verdicts : 12 Pass, 2 NotApplicable (USD-NAVIGATION/FEEDBACK — Transition-onward)
+  failing : none
+}
+
+note bottom of DM
+  F8 (Design Model, Minor, contained-defect): the Construction
+  API-001 rendering of CLS-012 declares the store field as
+  IClockingRepository while the baseline rendering declares
+  IPortalStore, and its API-001 block omits the 401 and 403
+  terminal answers the Interface Contracts section and the
+  implemented code carry.
+end note
+@enduml
+```
+
+**Test coverage matrix — use cases × the Test Cases that execute them:**
+
+```plantuml
+@startuml
+title Reviewer lens — Test coverage matrix: the 11 use cases and the NFR/AC surface x the Test Cases that execute them
+
+skinparam classAttributeIconSize 0
+
+class "UC-001 Clock In and Clock Out — FR-001" as UC1 {
+  cases : TC-001..TC-011, TC-033, TC-047..TC-050, TC-060, TC-067..TC-070
+  verdict this milestone : executed and regressed at iteration/C1 (run 50816295162)
+  gaps : TC-047/TC-067/TC-068/TC-070 boundaries behind Issues #35, #40
+}
+class "UC-007 Search Directory — FR-007" as UC7 {
+  cases : TC-012..TC-019, TC-051, TC-054
+  verdict : executed over the wire (TC-014/TC-015 Pass at iteration/C1)
+  gaps : TC-019(b)/TC-013 remainders behind Issue #28
+}
+class "UC-009 Export CSV — FR-009" as UC9 {
+  cases : TC-020..TC-032, TC-052, TC-053, TC-056, TC-057, TC-064, TC-066
+  verdict : the eight-column contract executes at iteration/C1
+  gaps : store-side month read unasserted (TC-028/Issue #6, TC-053/Issue #28)
+}
+class "UC-002 Read News — FR-002" as UC2 {
+  cases : TC-071, TC-079, TC-082, TC-083, TC-100
+  verdict : Blocked — the component is on no ref (Issue #45)
+}
+class "UC-003 Publish — FR-003" as UC3 {
+  cases : TC-040, TC-058, TC-084, TC-085, TC-095, TC-101, TC-102
+  verdict : Blocked — Issue #45
+}
+class "UC-004 Edit — FR-004" as UC4 {
+  cases : TC-040, TC-077, TC-086, TC-087, TC-096, TC-103
+  verdict : Blocked — Issue #45
+}
+class "UC-005 Unpublish — FR-005" as UC5 {
+  cases : TC-035, TC-071, TC-073, TC-088, TC-097, TC-098, TC-101
+  verdict : Blocked — Issue #45
+}
+class "UC-006 Feature — FR-006" as UC6 {
+  cases : TC-035, TC-072, TC-078, TC-089, TC-099
+  verdict : Blocked — Issue #45
+}
+class "UC-008 Category — FR-008" as UC8 {
+  cases : TC-040, TC-059, TC-074, TC-080, TC-090
+  verdict : Designed, not executed — the screens land with C-3
+}
+class "UC-010 Overview — FR-010" as UC10 {
+  cases : TC-056, TC-075, TC-076, TC-091
+  verdict : Designed, not executed — C-3
+}
+class "UC-011 Correct/Insert — FR-011" as UC11 {
+  cases : TC-036, TC-062..TC-066, TC-092, TC-093
+  verdict : Designed, not executed — C-3
+}
+class "NFR and AC surface" as NFA {
+  NFR-001 : TC-043/TC-044/TC-054/TC-094 human-measured (R010)
+  NFR-002 : not CI-testable — human observation
+  NFR-003 : TC-040 + TC-095/TC-096/TC-101/TC-103
+  NFR-004 : TC-055, TC-069, TC-047, TC-067, TC-102
+  NFR-005 : TC-038, TC-039 and every HR-only refusal path
+  NFR-006 and NFR-007 : inspection of the record
+  NFR-008 and NFR-009 : TC-041/TC-042/TC-045 (Issue #28)
+  AC-001..AC-005 : human conditions bound to Transition T-1 (R010); AC-005's mechanism TC-001..TC-050 series
+}
+class "Catalog state" as CS {
+  103 designed cases TC-001..TC-103
+  Construction C-1 verdicts : 25 Pass, 19 Partial, 23 Blocked, 3 Not run
+  C-2 news family : 23 Blocked on the component's absence
+  open gap rows : none — every rank 1/2 idea carries a TC-NNN
+}
+
+UC1 --> CS
+UC7 --> CS
+UC9 --> CS
+UC2 --> CS
+UC3 --> CS
+UC4 --> CS
+UC5 --> CS
+UC6 --> CS
+UC8 --> CS
+UC10 --> CS
+UC11 --> CS
+NFA --> CS
+
+note bottom of CS
+  No use case is delivered without a test case registered against it:
+  the five C-2 use cases carry their registered cases (Blocked on the
+  component's absence — Issue #45), and the three C-3 use cases carry
+  theirs, designed for the iteration that lands their screens.
+  The residual exposure is Implementation Model#F3 (the increment
+  absent), not a case-catalog gap.
+end note
+@enduml
+```
+
+**Defect distribution — severity × artifact, findings of this lens at this milestone:**
+
+```plantuml
+@startuml
+title Reviewer lens — Defect distribution at this milestone: severity x artifact (findings of this lens)
+
+skinparam objectAttributeIconSize 0
+
+object "Implementation Model" as IM {
+  F1 : Major, exit-criterion-unmet — PR #39 still CHANGES_REQUESTED, re-recorded
+  F2 : Major, exit-criterion-unmet — six stale vehicle PRs persist, re-recorded
+  F3 : Major, exit-criterion-unmet — NEW: the C-2 news increment is on no ref
+  F4 : Major, trace-gap — NEW: category write path and interface files carry no Tests edge
+}
+
+object "Design Model" as DMF {
+  F8 : Minor, contained-defect — NEW: two renderings of CLS-012 disagree
+}
+
+object "Closures of this lens this milestone" as CLOSED {
+  Use-Case Model F7 : resolved — five steward ends unmarked
+  SAD F7 : resolved — R014 to COMP-001 unmarked
+  Design Model F7 : resolved — TC-057 and SEQ-001 ends unmarked
+  Test Case F3 : resolved — the three TC-057 ends unmarked
+  Risk List F5 : resolved — R015/R016 are the only two avoided in the mitigation lead
+  Test Evaluation Summary F10 : resolved — the 32-issue lead and the live state
+}
+
+note bottom of CLOSED
+  All six closures verified against tool evidence read this milestone:
+  the S1 trace tree (zero SUSPECT markers across 500 nodes), the Work
+  Order's milestone facts ('Trace links awaiting review: none'), the
+  Software Architect's gate verdict on PR #39, and the risk and
+  defect-ledger artifacts' current content.
+end note
+
+note bottom of DMF
+  A Minor stays inside its artifact: the Interface Contracts section
+  carries the correct 401/403 answers and the composition-root section
+  carries the correct seam — no role reads the divergent rendering.
+end note
+
+note bottom of IM
+  The four Major findings name one integration chain and one evidence
+  chain: the iteration close (F1/F2/F3 — the merge and the increment)
+  and the untested write path (F4 — the category service, the category
+  repository and their interface files with no Tests edge). Both are
+  the next iteration's work order, carried also by EC-62/EC-63/EC-74/
+  EC-75/EC-76 and Issues #44, #45, #15, #5, #6, #7.
+end note
+@enduml
+```
+
+**SCM evidence this disposition stands on** — reported per the record, never a forecast: CI on `main` green (run 50854079421, f119910b, success); iteration/C1 green (run 50843845889, 766a61b2); iteration/C2 carrying no commit and no run; PR #39 open CHANGES_REQUESTED (Iteration Baseline review); the six stale Elaboration vehicle PRs open; 15 open change-request and defect issues (Issues #44 blocker/critical and #45 major/critical the two this iteration raised). One open Minor finding this lens carries on a document artifact (Design Model#F8) is recorded for its owner's next turn per the process — it holds no milestone.
+
 ### Business Reviewer lens
 <!-- review: Elaboration I4 -->
 
