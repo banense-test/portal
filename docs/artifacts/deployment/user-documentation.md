@@ -202,3 +202,229 @@ The sidebar carries your entries. The HR Administrator entries appear below a ro
 
 **No connection.** The portal needs the network — the directory and the news pages show a no-connection message and hold nothing on your machine; use "Try again" when the network is back. The one exception is the clocking button: a press made while the network is down is kept in your browser and retried for up to 5 minutes. That is documented in Clock in and clock out.
 
+## User Guide
+Every task below is a task an actor performs, not a screen the software has. Each opens with the flow, then the points a diagram cannot carry.
+
+**One thing to know before any task.** The portal is reachable only from the corporate network (NFR-007). It keeps nothing on your computer while you work: what you see is read from the portal each time you open it. The single exception is the clocking button, described under Clock in and clock out.
+
+### Clock in and clock out
+
+**Who:** Employee, HR Administrator. **Use case:** UC-001 (FR-001).
+
+```plantuml
+@startuml
+title UC-001 — Clock in or clock out, and view your current month
+
+start
+:Sign in with your corporate account\n(SS-01 — you are returned to the portal automatically);
+:Open the portal — the clocking card is the first screen;
+
+if (Does today already have both a clock-in and a clock-out?) then (yes)
+  :The card shows today's day as complete —
+  there is no button to press;
+  stop
+else (no)
+  :The card shows ONE button —\nClock In, or Clock Out,\nmatching your current status;
+endif
+
+:Press the button;
+:Your browser stamps the moment of the press\nand a one-time key for this press;
+
+if (Does the server answer within a moment?) then (yes)
+  if (Was the press accepted?) then (yes — 200)
+    :The card shows the recorded time\nin Madrid local time;
+    :The confirmation states your clocking was recorded;
+  else (refused — 4xx)
+    if (Was the reason a clocking rule?) then (yes — 409)
+      :The card shows the server's reason once\n(a complete pair already exists today,\nor there is no open clock-in to close);
+    else (no — session ended)
+      :The card says your session ended\nand the clocking was not recorded;
+      :Sign in again — nothing was retried;
+    endif
+  endif
+else (no — network down, or the server failed)
+  :The page keeps your press in this browser\nand retries it for up to 5 minutes;
+  note right
+    The time recorded is the time you pressed,
+    not the time the retry arrived.
+    Pressing again is safe: one press is
+    recorded once.
+  end note
+  if (Did the press reach the server within 5 minutes?) then (yes)
+    :The card shows the recorded time —
+    the time you pressed;
+  else (no)
+    :The page stops retrying and tells you\nto report the clocking to HR;
+    :You ask HR to correct the day (HR action);
+  endif
+endif
+
+:Open your history for the current month;
+:The history lists your own clockings for this month,\ntimes in Madrid local time;
+stop
+@enduml
+```
+
+**The one button.** The card shows exactly one button — "Clock In" when you have no clock-in today, "Clock Out" when you have a clock-in and no clock-out. There is nothing to choose and nothing to configure. If today is already complete, the card shows the completed day and no button: a second pair on one day is not allowed (CON-001), and the portal will not offer it.
+
+**One pair per day.** A clocking day is one calendar date in Europe/Madrid. A clocking pair never crosses midnight: a clock-in at 23:58 belongs to that date, and a clock-out after midnight belongs to the next date. A day whose clock-out you never pressed stays open — it does not carry into the next day (CON-001).
+
+**Press once. Pressing again is safe.** Each press carries a one-time key. If the network drops or the server fails, the page keeps your press in this browser and retries it for up to 5 minutes — with the time you pressed, not the time the retry arrives. If you press again, or a retry arrives twice, one clocking is recorded and the second is ignored (AC-005).
+
+**What the card can tell you after a press.**
+
+| The card says | What happened | What you do |
+|---|---|---|
+| The recorded time, in Madrid local time | the clocking is recorded | nothing — it is saved |
+| The recorded time, after a short delay | the network was down; the press was held and then arrived; the time shown is the time you pressed | nothing — it is saved |
+| A rule refusal — "a complete pair already exists today" or "there is no open clock-in to close" | the press was refused; nothing was recorded | read your history; if the day is wrong, ask HR |
+| "Your session ended. Sign in again — the clocking was not recorded." | your sign-in had expired; the press was refused and nothing was recorded | sign in again; press the button again |
+| "Report this clocking to HR" | 5 minutes passed and the press never reached the server | ask HR to correct the day (CON-002) |
+
+A refused press is **never** something to report to HR: the portal answered it, and nothing was recorded. Only the message that tells you to report the clocking to HR means HR has to act.
+
+**If you forgot to clock out.** Ask HR. Only HR corrects or inserts a clocking; there is no self-service correction screen for employees (CON-002). The day stays incomplete until HR corrects it — and when HR does, the corrected day shows in your history and exports with `Corrected` = `Y`.
+
+**Your current month.** The clocking card lists your own clockings for the current calendar month in Madrid local time, including any correction HR has made. You see your own history and no other employee's.
+
+### Search the employee directory
+
+**Who:** Employee, HR Administrator. **Use case:** UC-007 (FR-007).
+
+```plantuml
+@startuml
+title UC-007 — Find a colleague in the directory
+
+start
+:Open the portal and choose Directory in the sidebar;
+:Type a name — or choose a department or an office\n(any one of the three, or several together);
+if (Do you also want only one worker category?) then (yes)
+  :Choose Full-time, Part-time, Contractor or Intern;
+else (no)
+endif
+:Search;
+
+if (Was the directory reached?) then (yes)
+  :The results list the matching colleagues;
+  :Each entry shows name, job title, department, office,\nemail, extension and worker category;
+  note right
+    A field that is empty in Active Directory is shown
+    as an em dash — never a blank value invented by
+    the portal. Change the value in Active Directory;
+    the portal is read-only.
+  end note
+  if (Did anything match?) then (yes)
+    :Read the colleague's extension or email;
+  else (no)
+    :The list is empty — clear a filter and search again;
+  endif
+else (no)
+  :The page shows a no-connection message;
+  :Nothing is cached — try again when the network is back;
+  stop
+endif
+
+if (Did you filter by worker category?) then (yes)
+  note right
+    A colleague with no category is not returned
+    when a category filter is applied.
+  end note
+endif
+stop
+@enduml
+```
+
+**What each entry shows.** Name, job title, department, office, e-mail, extension phone number, and worker category. The six fields other than the category come from Active Directory. The category is the one thing the portal itself holds.
+
+**Read-only is read-only.** You cannot change a colleague's details in the portal — there is no edit form. To change a name, job title, department, office, e-mail or extension, the change is made in Active Directory, and the portal shows the new value the next time you search (CON-006).
+
+**An empty field is an empty field.** Where Active Directory holds no value for a field, the portal shows an em dash (—) and invents nothing: no zero, no "unknown", no default. An empty extension means Active Directory has no extension recorded for that colleague.
+
+**Filtering by worker category.** Choose one of the four categories — Full-time, Part-time, Contractor, Intern. The four are fixed and cannot be added to or renamed (CON-005). A colleague with no category is not returned when a category filter is applied; clear the filter to see them.
+
+**What the directory never shows.** Corporate data only — the same fields a printed phone list would carry. The portal is not a source of private personal information, and it holds no copy of any employee record.
+
+**The category control (HR Administrator).** A member of the HR AD group also sees the worker-category control on the directory entry, which assigns or clears a colleague's category. That task is not in this edition; no other account sees the control, and the server refuses the call for any account outside the HR AD group (NFR-005).
+
+**No connection.** If the directory cannot be reached, the page shows a no-connection message. Nothing is cached on your machine: use "Try again" when the network is back.
+
+### Export the monthly clocking CSV
+
+**Who:** HR Administrator only. **Use case:** UC-009 (FR-009).
+
+```plantuml
+@startuml
+title UC-009 — Export the monthly clocking CSV (HR Administrator)
+
+start
+:Sign in with your corporate account and open the portal;
+:Open Clocking report — or the Export CSV control\non the clocking card;
+
+if (Is your account in the HR AD group?) then (yes)
+else (no)
+  :The export control is not shown to you,\nand the export is refused if you request it;
+  stop
+endif
+
+:Choose the calendar month (year and month);
+
+if (Is the month a valid calendar month?) then (yes)
+else (no)
+  :The page stays open and shows the refusal —
+  no file is produced and nothing is read;
+  stop
+endif
+
+:Choose Export CSV;
+
+if (Was Active Directory reached?) then (yes)
+  :The download carries exactly these eight columns,\nin this order:
+  EmployeeId, FullName, WorkerCategory,
+  Date, ClockIn, ClockOut, HoursWorked, Corrected;
+  note right
+    One row per employee per day that has at
+    least one clocking. A day with no clocking
+    produces no row.
+    A day with no clock-out has ClockOut and
+    HoursWorked EMPTY — the row is still exported.
+    Corrected is Y where HR corrected or inserted
+    a clocking that day, N instead.
+    Dates are ISO 8601 (2026-06-22); times are
+    24-hour HH:mm Madrid local; HoursWorked has
+    two decimals (8.25).
+  end note
+else (no)
+  :The page shows a no-connection message —
+  no partial file is produced;
+  :Try again when the network is back;
+  stop
+endif
+stop
+@enduml
+```
+
+**The month you get.** One calendar month in Europe/Madrid — 00:00 on the first day to 23:59:59 on the last day — with every timestamp written in Madrid local time. Pick the month on the screen. A month that is not a calendar month (a month outside 1–12, or a missing year) is refused on the page: nothing is read and no file is produced. There is no default month — the portal never exports a month nobody asked for.
+
+**The eight columns, in this order.**
+
+| Column | Holds | Notes |
+|---|---|---|
+| `EmployeeId` | the colleague's Active Directory account name (sAMAccountName) | written as the account stands; no mapping table |
+| `FullName` | the colleague's display name from Active Directory | resolved from the directory at export time |
+| `WorkerCategory` | Full-time, Part-time, Contractor or Intern | empty where the colleague has no category |
+| `Date` | the clocking day, ISO 8601 — `2026-06-22` | the Madrid calendar date of the day's clockings |
+| `ClockIn` | 24-hour `HH:mm` without seconds — `08:02` | Madrid local time |
+| `ClockOut` | 24-hour `HH:mm` without seconds — `17:03` | **empty** where no clock-out was recorded |
+| `HoursWorked` | decimal hours, two decimals — `8.25` | computed from the recorded clocking times, not from the minute-rounded values shown; **empty** where no clock-out was recorded |
+| `Corrected` | `Y` or `N` | `Y` when HR corrected or inserted any clocking of that day, `N` otherwise |
+
+**One row per employee per day with at least one clocking.** A day with no clocking produces no row at all — the portal records clockings, not absences. Do not read a missing row as an absence.
+
+**An empty `ClockOut` is a to-do, not a zero.** A day whose clock-out was never recorded is exported with `ClockOut` and `HoursWorked` empty and the row is still present. A zero would say the employee worked no hours, which is false; an empty cell says the value is unknown, which is true. The row stays in the file on purpose — it keeps the incident visible to the people who fix it. Resolving it is HR's task outside the portal.
+
+**A corrected day says so.** After HR corrects or inserts a clocking for a day, that day's row carries `Corrected` = `Y` and the corrected times. The original record is never overwritten or deleted — the correction is recorded as a new fact (CON-002).
+
+**The export reads; it changes nothing.** Exporting the month writes nothing to the portal. You can export the same month again at any time.
+
+**If the directory cannot be reached,** the page shows a no-connection message and produces no file at all — never a partial file with missing names. Try again when the network is back.
+
