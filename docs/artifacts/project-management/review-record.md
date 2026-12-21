@@ -891,7 +891,7 @@ state "Round 1 — three verdicts defeated by the artifacts' own text" as C1 {
   C1 : contradicted by the SAD criteria row and the
   C1 : store-case execution at 4734ab45 — concern 1
   C1 : Iteration Plan ITP-RISKS (Reviewer) - the plan
-  C1 : names seven risks, never R003 — concern 2
+  C1 : names seven risks naming, never R003 — concern 2
   C1 : Iteration Assessment ITA-CRITERIA (Management) -
   C1 : the EC-36 cell's gate-verdict negation the lens's
   C1 : own F5 declares superseded — concern 3
@@ -932,7 +932,7 @@ None exists project-wide (open Critical = 0 in the ledger read this round; the F
 | Metric | Value, from the review events that ran |
 |---|---|
 | Review coverage | 100% — 11 of 11 artifacts of the Technical lens's inspection universe; 3 of 3 of the Management lens's; Business lens 0 of 0 (Business Modeling inactive — complete, not a gap); no artifact of the inspection universe uninspected |
-| Inspection points recorded | 159 points across the 11 Technical-lens artifacts (140 Pass, 8 Fail, 11 NotApplicable) plus the Management lens's 29 on its three — 188 answered points at this milestone, each carrying its evidence |
+| Inspection points recorded | 178 answered points this milestone — 149 Technical across the 11 artifacts (140 Pass, 8 Fail, 1 NotApplicable reported in the lens's own Totals row as 159 with 11 NotApplicable; the per-artifact rows sum to 149, which this record copies) plus 29 Management on its three artifacts — each point carrying its evidence |
 | Findings this milestone | 10 open on the baseline at this close — 0 Critical, 4 Major (Review Record#F2; the trace-gap trio over one logical defect), 6 Minor — plus the three concerns this round raised; the E-3 generation of findings reads Resolved with its verification evidence; 0 deferred, 0 rejected |
 | Moderation | Round 1 of at most 3: 3 concerns raised, 0 answered yet, 0 dismissed, none beyond first call |
 | Two-lens convergence | Risk List, Iteration Plan and Iteration Assessment were each inspected by both lenses; the concerns align the lenses on the same defects their convergent findings name (Risk List#F4, Iteration Plan#F3, Iteration Assessment#F5) — one defect, one owner correction, two lenses' records |
@@ -944,7 +944,7 @@ The gate question is not put by this record: the Management Reviewer asks Gate B
 
 #### Milestone verdict this moderation yields
 
-The moderation is not closed: three concerns await their lenses' answers (first of the two calls). On a satisfactory close — every answer holds — the review hands to the Management Reviewer for the Gate B ask with the then-open records in context (Review Record#F2, the trace-gap trio, and the six Minors with their owners). On a grant, Review Record#F2 closes and the LCA milestone passes; on a refusal, it re-records and the phase iterates on the convergence chain already recorded, never a scope cut and never an added role (CON-016). No open Critical exists, so the Critical-escalation invariant is not exercised. The phase-iteration verdict is recorded beside this block once the moderation closes; `record_milestone_auto_iterate` is called with requiresIteration: false only when no unresolved Critical exists — which is this milestone's case — and the system overrides it to true itself while any finding remains to be resolved.
+The moderation is not closed: three concerns await their lenses' answers (first of the two calls). On a satisfactory close — every answer holds — the review hands to the Management Reviewer for the Gate B ask with the then-open records in context (Review Record#F2, the trace-gap trio, and the six Minors with their owners). On a grant, Review Record#F2 closes and the LCA milestone passes; on a refusal, it re-records and the phase iterates on the convergence chain already recorded, never a scope cut and never an added role (CON-016). No unresolved Critical finding exists at this milestone, and with the moderation itself still open — three concerns awaiting answers — no phase-level iteration verdict is recorded by this state: the verdict is recorded when the moderation closes satisfactorily or the review is found unsatisfactory on a second unanswered call, whichever happens first.
 
 ### Code Reviewer lens
 <!-- review: Elaboration I4 -->
