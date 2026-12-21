@@ -1267,27 +1267,6 @@ No throughput, concurrency or resource-usage threshold is invented. The one cach
 | Evolvability | FR-009 (CSV contract) | The export contract is isolated in COMP-004, so a change to the column set reaches one component |
 | Operability | CON-010, CON-020 | One .NET application and one PostgreSQL instance on the existing estate; no new platform kind for Infrastructure |
 
-### Lifecycle Architecture criteria — architecture standing at this baseline
-
-| Criterion | Standing | Basis in this document |
-|---|---|---|
-| Vision of the product stable | Declared scope unchanged | the declared scope and its eleven use cases stand as confirmed at the LCO gate; this baseline refines UC-001..UC-011, it adds none and drops none |
-| Architecture stable | Baseline evolved — accepted at the Architecture Baseline Gate on `PR #33` | all 4+1 views baselined: Logical (12 components, 11 interfaces), Process (one request-scoped process; the transaction boundary of every write path), Deployment (internal-network topology, one deployment unit), Implementation (static source organisation, the composition root and the source-tree conventions, including the `deploy/sql/` migration convention), Data (four record families, clocking correction chain, audit-record attribution), Use-Case (UC-001, UC-007, UC-009, UC-011 realized); the mechanisms SS-01..SS-12 resolved to a concrete solution inside the pinned stack; the audit-subject contract landed end to end — TBL-004's subject columns under `ck_audit_subject`, CLS-025 AuditRecord, the AuditEntry command, INT-008 and `AuditTrailWriter.ValidateSubject` |
-| Major risks credibly resolved by an executable prototype | Composed architecture on the iteration-close head — the four `single-mechanism` mechanisms and the composition root are on `PR #33`; the head of `main` carries the store mechanism and the clocking service | the retirement disposition of each architectural risk is in the Top technical risks table, `record_poc_decision` per risk: four `single-mechanism` (R001, R006, R008, R014) and three `analysis-only` (R003, R009, R013). `PR #33` carries COMP-011 and COMP-002 with their constraint tests, COMP-010 and COMP-006 behind INT-005/INT-009, the COMP-001 clocking page script with its harness, COMP-004 with INT-003, COMP-008 with INT-007 and the one composition root over the four modules. The verdict on each Test Case is the Test Case artifact's; the milestone read is the Iteration Assessment's |
-| Construction plan detailed and credibly estimated | Not this artifact | the Project Manager's Iteration Plan; the priority order of the architecture-significant use cases is recorded in the Use-Case View for that planning |
-| Stakeholder agreement that the vision is achievable with plan + architecture | Not this artifact | the LCA gate; nothing in this baseline reopens the confirmed scope |
-| Actual expenditure against planned acceptable | Not this artifact | the Project Manager's Iteration Assessment |
-
-**Open architecture items carried at this baseline.**
-
-- R001, R006, R008 and R014: each mechanism is built in `src/` and carried by the iteration-close pull request `PR #33`: COMP-010 and COMP-006 (SS-09), the COMP-001 clocking page script and the COMP-002 POST (SS-08), the COMP-011 store constraints, and the one composition root (`src/Portal.Web/Composition/`, four modules, `Program.cs` calling the module extensions only). What retires each is the observed result its acceptance criterion names — the gateway binding to the stand-in directory over TCP, the harness executing the page script, the store index firing — which the Test Case artifact records; the merge alone retires none of them.
-- The three libraries the mechanisms resolve to — `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0, `System.DirectoryServices.Protocols` 10.0.0 and Npgsql 10.0.0 — are resolved against the registry inside the .NET 10 pin; the version policy holds no pin for them, and the registry's latest stable sits in an 11.x line beyond the pinned major. The Implementer honours the 10.x line, not the registry's latest.
-- The version policy was re-read at this gate and is unchanged (.NET 10, PostgreSQL 18, Chrome and Edge current); no version in the Technology baseline moved.
-- The R013 defect is closed on both halves: the store columns (TBL-004, `ck_audit_subject`) and the design contract (CLS-025, AuditEntry, INT-008, `AuditTrailWriter.ValidateSubject`) carry the subject for each SS-03 event.
-- COMP-003 (UC-010, UC-011), COMP-005 (UC-002..UC-006) and COMP-009 (the audited append paths) have no code in this increment; their boundaries, interfaces and mechanisms are baselined above and their implementation is the Construction increment.
-
-**Deliberately not produced this iteration.** `[OMITTED: Architectural Proof-of-Concept — trigger not fired (Development Case §5.2; no risk in the Risk List requires empirical validation by means of a PoC competition)]`. `[OMITTED: Deployment Model — trigger not fired (single-node, single-environment topology on the existing internal estate; deployment is the SAD Deployment View section)]`.
-
 ### Architecture Baseline Gate — verdict
 
 | Iteration-close pull request | Verdict |
@@ -1313,6 +1292,84 @@ Observations carried, not blocking:
 - The directory-unavailable condition crosses the COMP-006 boundary as `DirectoryReadUnavailableException`, a type declared in `Portal.Infrastructure.AdDirectory` (the COMP-010 area) and caught in `Pages/Directory` and `Pages/HrClocking/Report`. The page therefore names a class of the integration area, which the Implementation View does not draw as a page dependency, and INT-005's contract carries the exception in the code's doc comment where the Design Model's INT-005 row is silent. No runtime, deployment or mechanism consequence follows — the call path is the interface, the component boundary is unchanged. Recording the exception on INT-005 and moving its declaration to the component that offers the interface is the Designer's next refinement.
 - `Implementation Model#F10` — the clocking POST endpoint translates only `ClockingRuleViolationException` to a 409, and nothing translates the SS-01 refusal raised when an authenticated session carries no account claim. The page script then retries the 5xx for the five-minute window. The remediation and the white-box test are the Code Reviewer's recorded ask on the next Implementer turn.
 - COMP-003, COMP-005 and COMP-009 have no code in this increment: the UC-010, UC-011, UC-002..UC-006 and UC-008 screens and the audited append paths are the Construction increment; this verdict asserts nothing about them.
+
+### Architecture standing — Construction iteration 1
+
+The architecture baseline of the four views stands unchanged. The two refinements this iteration landed concern the contract of a refusal across a boundary and how the composition root is written in code; neither moves a component boundary, an interface operation set or a mechanism.
+
+| View | Standing on the head of `main` | Basis |
+|---|---|---|
+| Logical | 12 components, 11 interfaces — as baselined. The one refinement: a refusal an interface declares is part of its contract, and its type name in a consumer is the contract rather than a call into the component that declares it | Logical view — Refusal types across a component boundary |
+| Process | One request-scoped process, no background work, the transaction boundary of each write path — as baselined. No write path in the C-1 increment is an audited one (SS-03) | Process view; COMP-003, COMP-005, COMP-009 have no code yet |
+| Deployment | Internal-network topology, one deployment unit — unchanged: no new node, no new runtime dependency, the OIDC client points at the existing in-network Keycloak (CON-014) | Deployment view |
+| Implementation | `src/Portal.Web/Composition/` holds four modules and `Program.cs` holds the host pipeline plus one call line per module; `deploy/sql/0001_baseline.sql` holds the migration; `tests/` holds the unit, integration, schema, script-harness and stand-in areas | Implementation view — Composition root, Source-tree conventions |
+| Data | Four record families, the clocking correction chain, the audit-subject attribution — as baselined (TBL-001..TBL-004) | Data view |
+
+**What the head of `main` carries.** At commit `9dd742cb` (`.github/workflows/ci.yml` run 50782130326, success) the composed architecture is on the head: the four composition modules, the LDAP gateway and directory search (COMP-010, COMP-006), the clocking page, its page-level script and the clocking POST handler (COMP-001, COMP-002), the export and the HR report page (COMP-004), the identity module (COMP-008), the category registry's read side (COMP-007) and the store (COMP-011). COMP-003, COMP-005 and COMP-009 have no code in this increment: the HR oversight view, the correction path, the news family and the audited append paths are Construction C-3 and C-2.
+
+**Open architecture items carried.**
+
+- `INT-005`'s contract row in the Design Model is silent on `DirectoryReadUnavailableException`, the refusal `CLS-004` and `CLS-007` must catch; moving its declaration from the COMP-010 area to the component that offers the interface is the Designer's refinement.
+- `Implementation Model#F10` — the clocking POST answers a `ClockingRuleViolationException` with 409 and leaves the SS-01 refusal raised by an authenticated session without an account claim untranslated; the Implementer's, on the approved chain.
+- COMP-003 (UC-010, UC-011), COMP-005 (UC-002..UC-006) and COMP-009 (the audited append paths) have no code in this increment; their boundaries, interfaces and mechanisms are baselined above.
+- The Iteration Baseline Review verdict for Construction iteration 1 is not asserted here: the gate is applied to the iteration-close pull request and no such pull request exists at this stage.
+
+**Deliberately not produced.** `[OMITTED: Architectural Proof-of-Concept — trigger not fired (Development Case §5.2; no risk in the Risk List requires empirical validation by means of a PoC competition)]`. `[OMITTED: Deployment Model — trigger not fired (single-node, single-environment topology on the existing internal estate; deployment is the SAD Deployment View section)]`.
+
+### Construction governance record — iteration C-1
+
+```plantuml
+@startuml
+title Portal — Construction iteration C-1: what the architecture governance produced and what it leaves open
+
+skinparam componentStyle rectangle
+
+package "C-1 governance outcome" as GOV {
+  component "CR concurrence\n0 change requests parked\nneeds-architect-review" as CR
+  component "Refinement — minor-local\n2 applied to the SAD" as MIN
+  component "Refinement — major-flagged\nnone" as MAJ
+}
+
+package "The two minor-local refinements" as REF {
+  component "The declared refusal is part of\nthe interface contract" as R1
+  component "Composition root as the head\ncarries it: host pipeline plus one\ncall line per module" as R2
+}
+
+package "Open architectural items — next iteration" as OPEN {
+  component "INT-005 refusal declaration\n— Designer" as O1
+  component "Implementation Model#F10\nSS-01 refusal at the POST — Implementer" as O2
+  component "COMP-003 · COMP-005 · COMP-009\nno code yet — C-2, C-3" as O3
+}
+
+CR --> GOV
+MIN --> R1
+MIN --> R2
+MAJ --> GOV
+O1 --> OPEN
+O2 --> OPEN
+O3 --> OPEN
+
+note bottom of GOV
+  The four views were compared against the Design Model and the source
+  on the head of main. No bypassed interface, no cross-layer dependency,
+  no added coupling between subsystems was found; no redesign is signalled.
+end note
+@enduml
+```
+
+**Change-request concurrence.** No open change request carries `needs-architect-review` at this point: the open ledger is `cr:approved`, each with its owner assigned by the Change Control Manager. The architect emitted no concurrence and no rejection this iteration.
+
+**Refinement findings, by class.**
+
+| Class | Finding | Where it lands | Status |
+|---|---|---|---|
+| Minor-local | The refusal an interface declares is part of its contract. `DirectoryReadUnavailableException` is declared in the COMP-010 area and caught by `CLS-004` and `CLS-007`; no page calls an operation of COMP-010 and none holds an adapter, repository or store type | Logical view — Refusal types across a component boundary | Applied in the SAD this iteration |
+| Minor-local | The composition root is the host pipeline plus one call line per module, with a component's route-mapping extension on its own module (`MapClockingEndpoints`) | Implementation view — Composition root | Applied in the SAD this iteration |
+| Major-flagged | None — no subsystem boundary, mechanism or layering is violated, no new coupling between subsystems, and no Elaboration-baseline departure to raise | — | — |
+
+**Open architectural items carried to the next iteration.** `INT-005`'s refusal contract (Designer); `Implementation Model#F10` (Implementer, on the approved chain); COMP-003, COMP-005 and COMP-009 unbuilt (Construction C-2 and C-3).
+
+**Version policy.** Re-read at this refinement: `.NET 10`, `PostgreSQL 18` major pinned — unchanged. The three libraries the mechanisms resolve to are unchanged: `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0, `System.DirectoryServices.Protocols` 10.0.0, `Npgsql` 10.0.0, each resolved against the registry inside the .NET 10 pin, none governed by a policy pin, none moved.
 
 ## Traceability
 | Element | Traces From | Link Type | Traces To |
