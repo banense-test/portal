@@ -247,23 +247,25 @@ end note
 
 | Issue | Disposition | Basis | Priority rationale |
 |---|---|---|---|
+| #40 | Approved — executor Tester, 2026-12-21 | TC-070's Madrid month-boundary assertion is not driven — the page's month resolution is exercised at a mid-month instant only and the `(year, month)` pair is never read | high: holds the phase release; a regression to the UTC month would ship green |
+| #41 | Approved — executor Tester, 2026-12-21 | the 401 answer on the clocking POST has no script-harness scenario — TC-069's client half asserted only by the 4xx class a 409 exercises | medium: normal; the failure class is retired at both ends and the remedy rides the harness file Issue #35 orders |
 | #35 | Approved — executor Tester, 2026-12-21 | three AC-005 client boundaries the script harness does not drive — a 401 session expiry inside the hold, a held press under the next employee's session, a client timestamp away from the server's clock | high: holds the phase release; a defect on any of the three would ship green |
-| #34 | Approved — executor Test Designer, 2026-12-21 | TC-057's designed expectation presumes a default month the declared authority forbids — UC-009 A8 refuses an absent month inline | medium: normal; the Fail is recorded against the case design, no implementation change implied, no release held |
+| #34 | Closed `cr:complete`, 2026-12-21 | TC-057 restated to the declared UC-009 A8 refusal and reaching Pass at CI run 50816295162 — the absent month is refused inline, no month preselected | — |
 | #28 | Approved — executor Tester, 2026-12-20 | designed boundaries carry no executed assertion at the composed candidate ref — some no verdict, some an unexercised remainder | high: holds the phase release; a designed boundary with no assertion cannot fail |
 | #15 | Approved — executor Implementer, 2026-12-20 | three branches rewrite one composition root; productive code, no design change | critical: the branches cannot merge; holds the merge of the vehicles of #5 and #7 and gates #6 and #20 |
 | #18 | Approved — executor Tester, 2026-12-20 | a silent return turns a green build into evidence-free success | critical: the store evidence the gate reads is sound only if a run without the store fails |
 | #17 | Approved — executor Tester, 2026-12-20 | constraints of 0001_baseline.sql read as SQL text only; no insert fires them | high: three store invariants unproven |
 | #19 | Approved — executor Tester, 2026-12-20 | only two unique indexes and the privilege trio asserted; trigger, CHECKs, FKs never fire | high: CON-001's day rule unproven at the store |
 | #20 | Approved — executor Implementer, 2026-12-20 | the branch matches neither published pattern in `docs/BRANCHING_STRATEGY.md` | low: non-blocking; reissued in the Issue #15 rebase |
-| #26 | Closed `cr:complete`, 2026-12-21 | the four modules composed over one composition root on the merged iteration branch; PR #24 merged, PR #33 open | — |
+| #26 | Closed `cr:complete`, 2026-12-21 | the four modules composed over one composition root on the merged iteration branch; PR #24 merged | — |
 | #27 | Closed `cr:complete`, 2026-12-21 | the report page refuses every malformed month reference inline — TC-056 Pass at CI run 50773104620 | — |
 | #4 | Closed `cr:complete`, 2026-12-20 | the migration applies on a fresh PostgreSQL 18 and the two unique indexes fire | — |
-| #5, #7 | Left open — evidence satisfied, linked PR open, 2026-12-21 | the harness executes the page script and the gateway reads the stand-in directory over TCP at run 50773104620; PRs #13 and #12 are open, and no CR closes on an open linked pull request | unchanged |
-| #6, #8 | Left open — verification criterion not met, 2026-12-21 | the export contract executes and its store-side month read is unasserted (#6); the pipeline carries the store and the Node runtime and the criterion asks for both halves on the then-head of `main` (#8) | unchanged |
+| #5, #7 | Left open — evidence satisfied, linked PR open, 2026-12-21 | the harness executes the page script and the gateway reads the stand-in directory over TCP at run 50816295162; PRs #13 and #12 are open, and no CR closes on an open linked pull request | unchanged |
+| #6, #8, #15, #17, #18, #19, #20, #28, #35 | Left open — verification criterion not met, 2026-12-21 | each criterion re-read at CI run 50816295162 on `iteration/C1` at e546217c and against the live pull-request state; the work it names has not landed | unchanged |
 
-**Priority is the CCB's alone; severity stayed as the submitter declared it in every case.** No CR was deferred and none rejected: #35 and #28 carry the assertions the designed boundaries still lack; #34 restates one designed case; #15 and #18 gate the evidence the milestone reads; #17 and #19 hold the store invariants unproven; #20 rides the rebase #15 already orders.
+**Priority is the CCB's alone; severity stayed as the submitter declared it in every case.** No CR was deferred and none rejected: #40 holds a boundary a designed case cannot fail at; #41 rides the harness file #35 already orders; #28 carries the eleven boundaries that still lack an assertion; #15 and #18 gate the evidence the milestone reads; #17 and #19 hold the store invariants unproven; #20 rides the rebase #15 already orders.
 
-**Triage of the non-CR issues.** #9, #14, #21, #22, #23, #25, #29, #30, #31 and #32 are self-audit process-defect records; they are not change requests and carry no CR label. No CR was minted from them.
+**Triage of the non-CR issues.** #9, #14, #21, #22, #23, #25, #29, #30, #31, #32 and #38 are self-audit process-defect records; they are not change requests and carry no CR label. No CR was minted from them.
 
 ### CCB review workflow
 
