@@ -1117,38 +1117,37 @@ UC-010 carries no end-to-end Test Case in this catalog; its ideas stand as gap r
 | TC-056 | A month reference that is not a calendar month — the year absent or 0, the month 13 or 0 — reaches `ClockingDay.MonthWindow` and surfaces as an unhandled server error instead of the page's inline refusal | HR session on the stand-in OIDC issuer; `0001_baseline` applied; base seed F1..F6; an injected clock fixed at 09:00 on 2026-06-22 Madrid | On CLS-007 ClockingReportPage: (a) no `year` parameter, `month = 6`; (b) `year = 0, month = 6`; (c) `year = 2026, month = 13`; (d) `year = 2026, month = 0`. The same four on the export entry of CLS-002 ClockingView | Every request returns the rendered page with its inline refusal; neither INT-002 `MonthOverviewAsync` nor INT-003 `ExportMonthAsync` is called; nothing is read; no file is produced; no unhandled error | Pass: all four pairs return the rendered page with the inline refusal and neither interface operation is called. Fail: a 500, a stack trace, or a call that reaches `MonthWindow` for any of the four | CLS-007 ClockingReportPage; CLS-002 ClockingView; INT-002; INT-003 | CI — HR page driver against the stand-in issuer |
 | TC-057 | The report page's default month resolved from the UTC date instead of the Europe/Madrid date — HR opening the report at 00:30 on 1 July Madrid (22:30Z on 30 June) gets June preselected, and the default export files June as fact | HR session on the stand-in OIDC issuer; base seed F1..F6; the injected clock reading 2026-06-30 22:30:00Z | GET the report page with no `year` and no `month` parameter, and read the month the page preselects and the arguments of the call it makes | The page preselects July 2026 and calls INT-002 `MonthOverviewAsync(2026, 7)`; the same at 23:59Z on 30 June (01:59 Madrid on 1 July) | Pass: the month preselected is July 2026 and the call carries (2026, 7). Fail: June 2026 — the UTC date — or a call carrying 2026-06 | CLS-007 ClockingReportPage; INT-002 `MonthOverviewAsync`; the injected clock | CI — HR page driver |
 
-#### TC-056 and TC-057 — the month reference the report page receives and the month it preselects
+**TC-057 at the E-4 execution.** The page carries no default month: `IsMonthInRange()` refuses an absent or zero month reference inline, which is the UC-009 A8 and UC-010 A6 behaviour TC-056 asserts. TC-057's expected outcome presumesus a default-month mechanism the declared authority forbids, so the case is recorded Fail on the design, not the page — Issue #34 carries the restatement for the Test Designer.
+
+#### TC-056 and TC-057 — the month reference the report page receives
 
 ```plantuml
 @startuml
-title TC-056 and TC-057 — the HR report page month reference: the page's own guard and the Madrid default month (UC-009 A8, UC-010 A6, CON-008)
+title TC-056 and TC-057 — the HR report page month reference: the page's own guard and what an absent month resolves to (UC-009 A8, UC-010 A6, CON-008)
 
 participant "Driver — HR session\nHR page driver, stand-in OIDC issuer" as HR
 participant "CLS-007 ClockingReportPage\nCLS-002 ClockingView" as PAGE
-participant "INT-002 IHRClocking\nMonthOverviewAsync" as HRC
 participant "INT-003 IClockingExport\nExportMonthAsync" as EXP
 
 == TC-056 — a month reference that is not a calendar month ==
 HR -> PAGE : GET the report with year absent; then year 0, month 6;\nthen month 13; then month 0
-PAGE -> PAGE : parameter check before any call —\nthe year a four-digit year and the month within 1..12
+PAGE -> PAGE : IsMonthInRange() — the year in 1..9999 and the month in 1..12
 PAGE --> HR : the page stays rendered with its inline refusal —\nnothing is read, no file is produced, never an unhandled error
 note over PAGE
-  Pass: every malformed pair returns the rendered page with its
-  inline refusal and neither MonthOverviewAsync nor ExportMonthAsync
-  is called.
-  Fail: an unhandled 500 from ClockingDay.MonthWindow — Implementation
-  Model F6 records that failure on the report page.
+  Pass: every malformed pair returns the rendered page with its inline
+  refusal and the exporter is never called.
+  Fail: an unhandled 500, a file produced for a month nobody asked for.
 end note
 
-== TC-057 — the default month resolved from the Europe/Madrid date ==
-HR -> PAGE : GET the report with no month reference —\nat 00:30 on 1 July Madrid = 22:30Z on 30 June
-PAGE -> PAGE : resolve the default month from the Europe/Madrid\ndate of now, not from the UTC date
-PAGE --> HR : July 2026 preselected
-PAGE -> HRC : MonthOverviewAsync(2026, 7)
+== TC-057 — the request carries no month at all ==
+HR -> PAGE : GET the report with no year and no month —\nat 22:30Z on 30 June (00:30 on 1 July Madrid)
+PAGE -> PAGE : the same guard refuses the pair inline —\nMonthRefused = true, nothing read
+PAGE --> HR : the inline refusal, not a preselected month
 note over PAGE
-  Pass: the month preselected is July 2026.
-  Fail: June 2026 — the UTC date on 30 June — and the default
-  export files June as fact (FR-009, CON-008).
+  The case, as designed, expected July 2026 preselected and
+  MonthOverviewAsync(2026, 7) called. UC-009 A8 refuses an absent
+  month instead, so the page carries no default month to get wrong.
+  Issue 34 restates the case to the declared refusal.
 end note
 @enduml
 ```
