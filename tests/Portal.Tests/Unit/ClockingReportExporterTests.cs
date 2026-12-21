@@ -321,23 +321,9 @@ public class ClockingReportExporterTests
         return new ClaimsPrincipal(new ClaimsIdentity(claims, "oidc"));
     }
 
-    private static ReportModel Report(ClockingReportExporter export, bool hr, int year, int month)
+    private static ReportModel Report(IClockingExport export, bool hr, int year, int month)
     {
-        var page = new ReportModel(export, new PortalAuthorizer(new PortalIdentityOptions { HrGroupClaimValue = "Portal-HR" }), new FixedTimeProvider())
-        {
-            Year = year,
-            Month = month
-        };
-        page.PageContext = new Microsoft.AspNetCore.Mvc.RazorPages.PageContext
-        {
-            HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext { User = Caller(hr) }
-        };
-        return page;
-    }
-
-    private static ReportModel Report(SpyClockingExport export, bool hr, int year, int month)
-    {
-        var page = new ReportModel(export, new PortalAuthorizer(new PortalIdentityOptions { HrGroupClaimValue = "Portal-HR" }), new FixedTimeProvider())
+        var page = new ReportModel(export, new PortalAuthorizer(new PortalIdentityOptions { HrGroupClaimValue = "Portal-HR" }))
         {
             Year = year,
             Month = month
@@ -441,11 +427,6 @@ public class ClockingReportExporterTests
         Assert.IsType<Microsoft.AspNetCore.Mvc.RazorPages.PageResult>(result);
         Assert.True(page.MonthRefused);
         Assert.Equal(0, spy.Calls);
-    }
-
-    private sealed class FixedTimeProvider : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => new(2026, 6, 22, 10, 0, 0, TimeSpan.Zero);
     }
 
     /// <summary>Records whether INT-003 was reached: a malformed month must never call it (TC-056).</summary>

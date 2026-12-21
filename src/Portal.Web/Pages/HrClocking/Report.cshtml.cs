@@ -18,13 +18,11 @@ public class ReportModel : PageModel
 {
     private readonly IClockingExport _export;
     private readonly IAuthorisation _authorisation;
-    private readonly TimeProvider _time;
 
-    public ReportModel(IClockingExport export, IAuthorisation authorisation, TimeProvider? timeProvider = null)
+    public ReportModel(IClockingExport export, IAuthorisation authorisation)
     {
         _export = export ?? throw new ArgumentNullException(nameof(export));
         _authorisation = authorisation ?? throw new ArgumentNullException(nameof(authorisation));
-        _time = timeProvider ?? TimeProvider.System;
     }
 
     public Caller? Caller { get; private set; }
