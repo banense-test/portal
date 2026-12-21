@@ -400,6 +400,49 @@ The baseline tag is written by the Integrator on the merge commit only. The Conf
 | Status accounting | Configuration status is read from the branch, PR, tag and issue graph and the dashboards over it — never written into this file |
 | Releases | The Configuration Manager creates the SCM release on a Transition release baseline tagged by the Integrator; no release baseline, no release |
 
+### Test configurations and stand-ins
+
+A test configuration that needs an external service — a PostgreSQL 18 store or a directory — is satisfied by a stand-in in either of two forms: a service the pipeline provisions, or a process the test suite starts for the run on a loopback socket. Both conform, provided the adapter under test binds it over the wire and the suite asserts the bind and the response. An object that implements the adapter's own interface in process and replaces the adapter is not a stand-in: it leaves the adapter unexercised. A run states whether the assertion executed — a missing precondition fails the run; it never returns and reports success. CON-017 asks for a stand-in the team controls, not for a hosted service.
+
+```plantuml
+@startuml
+title Portal — CI test configurations: the two conforming stand-in forms and the one non-conforming substitute
+
+[*] --> REQ
+
+state "A test configuration requires an external service\n(a directory, a PostgreSQL 18 store)" as REQ
+REQ --> FORM
+
+state "Which form does the stand-in take?" as FORM
+
+state "CI service container\nprovisioned by the pipeline\n(PostgreSQL 18)" as SVC
+state "Process the test suite starts itself\non a loopback socket for the run\n(a stand-in directory)" as LOOP
+state "Object implementing the adapter's own interface\nin process — replaces the adapter" as SUB
+
+FORM --> SVC : conforming
+FORM --> LOOP : conforming
+FORM --> SUB : non-conforming
+
+state "The bind leaves the process over TCP;\nthe suite asserts the bind and the response" as BIND
+SVC --> BIND
+LOOP --> BIND
+BIND --> RUN
+
+state "The run states whether the assertion executed:\na missing precondition fails, never returns" as RUN
+RUN --> [*]
+
+SUB --> [*] : the adapter stays unexercised
+
+note bottom of LOOP
+  CON-017 asks for a stand-in the team controls, not for a hosted service.
+  Either form satisfies it provided the adapter is exercised over the wire.
+end note
+note bottom of RUN
+  A green run must mean the assertion ran (CI gate policy).
+end note
+@enduml
+```
+
 ## Cross-phase invariants
 
 - Only the Integrator writes `iteration/*` and `main`. No other role pushes there.
@@ -433,15 +476,12 @@ package "Change Control Manager" {
   component "Change Request\ncr: state machine" as CR
 }
 
-BS ..> SCMI : defines the convention
-the issue enforces
+BS ..> SCMI : defines the convention\nthe issue enforces
 BS ..> ITER : names the workspaces
 BS ..> CLOSE : names the approval chain
 BS ..> TAG : publishes the scheme
-TAG --> REL : the release is created
-on the release baseline
-CR ..> ITER : an approved CR authorises
-the branch that carries it
+TAG --> REL : the release is created\non the release baseline
+CR ..> ITER : an approved CR authorises\nthe branch that carries it
 
 note bottom of BS
   Committed direct to main via scm_commit_files —
