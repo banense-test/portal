@@ -1391,12 +1391,6 @@ end note
 @enduml
 ```
 
-### TC-057 — the designed expectation superseded by UC-009 A8
-
-At the Elaboration E-4 execution TC-057 is the one Fail, and the cause is the case design, not the page. `Report.cshtml.cs` on `iteration/E3` carries no default month: `IsMonthInRange()` refuses an absent or zero month reference inline (`MonthRefused = true`, zero exporter calls), which is what Use-Case Model UC-009 A8 and UC-010 A6 declare and what TC-056 asserts. TC-057's expected outcome — July 2026 preselected and `MonthOverviewAsync(2026, 7)` called — presumes a default-month mechanism the declared authority forbids.
-
-Issue #34 carries the correction for the Test Designer: restate TC-057 to the A8 inline refusal and the state it renders (the absent-month input is already inside TC-056's `[InlineData(0, 0)]` theory), or retire the case as covered by TC-056. No production change is implied — reverting the page to a default month would contradict UC-009 A8.
-
 ### TC-057 — the report page's month reference
 
 At the Elaboration E-4 execution TC-057 is the one Fail, and the cause is the case design, not the page. `Report.cshtml.cs` on `iteration/E3` carries no default month: `IsMonthInRange()` refuses an absent or zero month reference inline (`MonthRefused = true`, zero exporter calls), which is what Use-Case Model UC-009 A8 and UC-010 A6 declare and what TC-056 asserts. TC-057's expected outcome — July 2026 preselected and `MonthOverviewAsync(2026, 7)` called — presumes a default-month mechanism the declared authority forbids.
