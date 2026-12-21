@@ -44,9 +44,101 @@ Verdict per artifact: Pass on Development Case, Vision, Supplementary Specificat
 Disposition on the lens verdicts: 7 artifacts carry no open finding; 5 carry Fail verdicts whose findings name their owners' next acts; the SCM surface's two Majors name the Integrator's and the owners' next acts. Every finding carries the remediation that closes it: the merge chain of R015's avoid stage, the five steward registrations, the one fresh TES tracker read.
 
 ### Management Reviewer lens
-<!-- review: Elaboration I4 -->
+<!-- review: Construction I1 -->
 
-Lenses' findings open at this review (from the ledger at this milestone, including the Reviewer lens's same-milestone pass): Review Record#F2 (this lens, persistence re-record); Design Model#F6 and Use-Case Model#F6 (Reviewer lens, Major, trace-gap — the six Realizes edges ACL-016, INT-009 and CLS-026 to UC-007 and UC-009 the Milestone Facts name, SUSPECT pending the System Analyst's formal trace registration); Test Evaluation Summary#F11 (Reviewer lens, occurrence 2, fresh key — the Defects and Incidents surface re-aged behind the tracker); Implementation Model#F10 (Code Reviewer); and this lens's three Minors — Risk List#F4, Iteration Plan#F3, Iteration Assessment#F5. The four E-3 Minors on the Software Architecture Document and Design Model (Software Architecture Document#F6; Design Model#F3/#F4/#F5) and Test Evaluation Summary#F9 read Resolved in the Reviewer lens's same-milestone reconciliation against today's content; their fresh records supersede them. No Critical finding is open anywhere on this baseline.
+<!-- review: Construction I1 -->
+
+**Review scope.** The IOC milestone review of Construction iteration 1, held at the iteration close per the process — after the Integrator's iteration-close stage, before any gate ask. My lens reviews forward (Iteration Plan Review: is the C-1 plan as written applicable to the iteration that ran?) and backward (Iteration Acceptance Review: were the objectives met, per the Iteration Assessment written at the close), assesses the risk-position for the gate question I run after a satisfactory moderation, and inspects the Project Management artifacts the Work Order names: **Risk List, Iteration Plan, Iteration Assessment** — all three had my inspection recorded this milestone, none already inspected before this turn.
+
+**Criteria applied.** (a) The IOC exit question — is the system usable end to end by the declared actors in the test environment? — is read through the plan's eleven C-1 exit criteria (EC-62..EC-72), judged on the evidence each names and never from assertions. (b) The inspection lists `get_inspection_checklist` returned per artifact — no lens-made lists. (c) The backward-looking question uses the assessment's own seven-objective record, checked against the plan's objectives for the same iteration, each verdict traced to its owner artifact: the assessment, the Test Evaluation Summary, the Change Request ledger, the live CI observations the assessment's tables state, the trace facts this review's Work Order carries. (d) Risk retirement: every retirement and re-score verified against the record it cites; spend measured in the two currencies, never summed, never forecast.
+
+**Evidence base (S1 loads, read whole this turn).** Iteration Assessment — the Construction C-1 close record; Iteration Plan — Coarse Roadmap, Current Iteration Plan (25 items), Evaluation Criteria EC-62..EC-72, Resources; Risk List — read whole at the C-1 close re-read with RSK-RETIRED verified against its citations; Test Evaluation Summary — MISSION NOT YET MET with the two-ref evidence state; the findings ledger (read per artifact; the omnibus state from the record sections); the CCM's dispositions (20 in cr:approved, 7 closed cr:complete); the two live CI observations the assessment's tables carry — head of `main` run 50782130326 at 9dd742cb (success, E-4 composition); `iteration/C1` run 50816295162 at e546217c (success, the C-1 slice); the trace facts this Work Order carries (seven links awaiting steward review). Findings on the technical artifacts (Implementation Model, the Design Model and trace classes) are that lens's records — cited where my verdicts rest on their fact, never re-minted under mine.
+
+**Findings policy at this milestone.** My lens records only the defects I can find: prior MR findings reconciled first (four closed as Resolved this turn), then new records from the three inspections (Risk List#F5, Iteration Assessment#F7). Open Critical at this milestone: 0. No ask is put to the stakeholder by this record; the Gate C ask follows a satisfactory moderation, asked once by this lens.
+
+```plantuml
+@startuml
+title Portal - Construction iteration 1 exit criteria at the IOC review: verdict per criterion (EC-62..EC-71) and the evidence each verdict rests on
+
+skinparam classAttributeIconSize 0
+
+package "Not met - 2" {
+  class "EC-62 - the remediation the gate named, R015 avoid stage" as E62 {
+    verdict : Not met — changes requested on build structure
+    evidence : the duplicate github/workflows/ci.yml is still
+    on PR 39; the re-verdict was not rendered
+    consequence : R015 High, avoid — chain re-plans it
+  }
+  class "EC-63 - PR 39 merged onto main, baseline tagged" as E63 {
+    verdict : Not met
+    evidence : head of main is 9dd742cb (run 50782130326,
+    success) and carries the E-4 composition; none tagged
+  }
+}
+
+package "Partly met - 3" {
+  class "EC-64 - the three use cases end to end on the head (O2)" as E64 {
+    verdict : Partly met
+    evidence : implemented integrated and tested at
+    iteration C1 (run 50816295162, e546217c, success);
+    the head carries no increment
+  }
+  class "EC-65 - executed results on the head (O3)" as E65 {
+    verdict : Partly met
+    evidence : 25 Pass 0 Fail 19 Partial 23 Blocked
+    3 Not run at the ref; verdicts owned by the Test
+    Case artifact; no verdict read on the head;
+    nine issues behind the partial set
+  }
+  class "EC-68 - the remaining findings and two architecture items (O6)" as E68 {
+    verdict : Partly met — variance S
+    evidence : Design Model F3 F4 F5 and SAD F6 and
+    Vision F2 and TES F10 corrected and closed;
+    Implementation Model F10 delivered on PR 36;
+    INT-005 refusal contract and API-001 401 unlanded
+  }
+}
+
+package "Met - 4" {
+  class "EC-66 - every change request dispositioned (O4)" as E66 {
+    verdict : Met
+    evidence : 20 of 27 in cr-approved, 7 closed cr-complete;
+    none deferred, none rejected without a reason
+  }
+  class "EC-67 - the six directory-area Realizes edges (O5)" as E67 {
+    verdict : Met on its six-edge test
+    evidence : ACL-016 CLS-026 INT-009 to UC-007 and UC-009
+    carry no marker; the repo-wide cleanliness claim is
+    restated under Iteration Assessment F7
+  }
+  class "EC-69 - the register re-read (O7)" as E69 {
+    verdict : Met — one caveat
+    evidence : R011 R013 R014 retired on cited records;
+    R015 re-scored High; R016 raised; RSK-RETIRED Pass;
+    R014 three edges carry the Reviewer lens trace-gap
+    records (SAD F7, UCM F7) - two steward acts
+  }
+  class "EC-70 and EC-71 - plan shape and this record (O7)" as E70 {
+    verdict : both Met
+    evidence : no sized item; the two closed-phase actuals
+    apart, no cap - CON-016; the assessment written before
+    this review reads it
+  }
+}
+
+class "EC-72 - the review complete and the gate asked once - AHEAD" as E72 {
+  ahead : the inspection of the three PM artifacts is
+  recorded this milestone; the moderation and the Gate C
+  ask follow this record
+}
+
+note bottom of E72
+  EC-72 closes when every lens has inspected its artifacts, the
+  moderator finds the review satisfactory and the gate answer
+  arrives. This block is this lens part of it.
+end note
+@enduml
+```
 
 ### Review Coordinator lens
 <!-- review: Elaboration I4 -->
