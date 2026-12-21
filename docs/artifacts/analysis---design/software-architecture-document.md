@@ -756,6 +756,51 @@ Rules the Designer and the Implementer hold to when they refine this baseline. E
 | No scheduler, no background worker, no queue | Nothing runs between requests; the export is HR-initiated, the clocking retry lives in the browser | Process View |
 | Do not add a technology | The stack is the Technology baseline above and the three libraries named there. A new dependency is a Change Request, not an implementation detail | Pinned baseline, R009 |
 
+### Refusal types across a component boundary
+
+An interface contract includes the refusals its operations raise. A consumer that must answer a refusal inline names the refusal type to catch it — that name is the contract, not a call into the component that declares it.
+
+```plantuml
+@startuml
+title Portal — the refusal an interface declares is part of its contract and is answered inline by its consumer (Logical view)
+
+skinparam componentStyle rectangle
+
+component "COMP-001 Portal Pages\nCLS-004 DirectoryView · CLS-007 ClockingReportPage" as C001
+component "COMP-006 Directory Search" as C006
+component "COMP-004 Clocking Report Export" as C004
+component "COMP-010 AD Directory Gateway\nwhere DirectoryReadUnavailableException is declared" as C010
+
+interface "INT-005 DirectorySearch" as I005
+interface "INT-003 ClockingExport" as I003
+interface "INT-009 ADDirectoryRead" as I009
+
+component "DirectoryReadUnavailableException\n«refusal»" as EXC
+
+C001 --> I005 : SearchAsync — the interface
+C001 --> I003 : ExportMonthAsync — the interface
+C006 --> I009 : ReadEmployeesAsync — the interface
+C004 --> I009 : ReadEmployeesAsync — the interface
+
+I005 ..> EXC : declared refusal of the contract
+I003 ..> EXC : declared refusal of the contract
+I009 ..> EXC : declared refusal of the contract
+C001 ..> EXC : caught — answered inline as the no-connection state
+
+note bottom of EXC
+  Catching the declared refusal is the contract's answer, not a call into
+  COMP-010: no page invokes an operation of COMP-010 and no page holds an
+  adapter, repository or store type (Logical view — Dependency rules).
+  Relocating the declaration to the component that offers the interface is
+  the Designer's next refinement of INT-005.
+end note
+@enduml
+```
+
+`DirectoryReadUnavailableException` is declared in the COMP-010 area (`src/Portal.Infrastructure/AdDirectory`) and caught by `CLS-004 DirectoryView` and `CLS-007 ClockingReportPage` to render the no-connection state (AC-005, UC-009 A7). The names a page imports are therefore `Portal.Api.*` for the interfaces, `Portal.Api.Identity` for `INT-007`'s refusals, and this one declaration of the integration area.
+
+The boundary holds: no page calls an operation of COMP-010, and no page holds an adapter, repository or store type. What the Implementation View draws (COMP-001 → COMP-006, COMP-007, COMP-004, COMP-002, COMP-008 through their interfaces) is unchanged. The open item is the Design Model's: INT-005's contract row is silent on the refusal its consumer must catch, and moving the declaration to the component that offers the interface is the Designer's refinement.
+
 ## Process View
 ```plantuml
 @startuml
