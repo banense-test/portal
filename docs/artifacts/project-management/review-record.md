@@ -611,7 +611,24 @@ Seven open findings of this lens from prior iterations were disposed — every o
 ### Management Reviewer lens
 <!-- review: Elaboration I4 -->
 
-6. The owners' open findings are corrected in their artifacts: Implementation Model#F10 (Implementer), Test Evaluation Summary#F11 (Test Manager), Design Model#F6 and Use-Case Model#F6 (the System Analyst's one steward act — the Formal Trace Registration of the six edges against the changed UC-007 and UC-009 ends), and this lens's Risk List#F4, Iteration Plan#F3, Iteration Assessment#F5 (Project Manager). None blocks the merge; all are the next turn's work of their owners.
+<!-- review: Management Reviewer — Elaboration iteration 4 -->
+
+| Finding | Key | Level | Disposition this pass |
+|---|---|---|---|
+| LCA Gate B progression (Inception/Elaboration, closes at the grant) | Review Record#F2 | Major | **Re-recorded under its key** — the gate remains unpassed (refused E-1; Not Accepted E-2, E-3; Not Accepted this E-4 close on the one-merge blocker; no gate ask this turn). Closes at the stakeholder grant at the re-asked Gate B. |
+| Risk List — R011 clause contradicts its sibling owner record on the head's state | Risk List#F4 | Minor | **Recorded this review** — open; owner Project Manager, next turn. |
+| Iteration Plan — R003 unnamed in the iteration's own risk set | Iteration Plan#F3 | Minor | **Recorded this review** — open; owner Project Manager, next turn. |
+| Iteration Assessment — superseded gate-verdict negation | Iteration Assessment#F5 | Minor | **Recorded this review** — open; owner Project Manager, next turn. |
+
+No finding of this lens was resolved, deferred or rejected this pass: the one prior record (F2) persists by its own closure definition, and the three new records belong to their owners' next turns. The other lenses' findings open at this milestone are not this lens's records; this lens re-inspects their artifacts at the next milestone review.
+
+Actions the verdict carries for the next iteration (all owners' work, none a scope cut, none an added role — CON-016):
+1. Merge the iteration-close pull request `PR #33` (`iteration/E3` → `main`); tag the baseline. First Integrator work item.
+2. The Integrator's Architecture Build: a successful run of `.github/workflows/ci.yml` at the then-head of `main` (R011's avoid stage; EC-30).
+3. Architecture Test Execution on the head: the three named paths carry Executed results there, and the store assertions fire (Issues #17, #19, #28, #35 — EC-31, EC-42).
+4. The linked change requests close on the verification rows their Issues name as their vehicles merge (#5, #6, #7, #8, #15, #18, #20, #34 — EC-40, EC-56).
+5. R003's human validation of the real Keycloak and AD reaches the team before Elaboration closes (CON-017; Iteration Plan#F3's correction names it).
+6. The owners' open findings are corrected in their artifacts: Implementation Model#F10 (Implementer), Test Evaluation Summary#F11 (Test Manager), Design Model#F6 and Use-Case Model#F6 with Test Case#F2 (the System Analyst's one steward act — the Formal Trace Registration of the six edges against the changed UC-007 and UC-009 ends), and this lens's Risk List#F4, Iteration Plan#F3, Iteration Assessment#F5 (Project Manager). None blocks the merge; all are the next turn's work of their owners.
 
 ### Review Coordinator lens
 <!-- review: Elaboration I2 -->
