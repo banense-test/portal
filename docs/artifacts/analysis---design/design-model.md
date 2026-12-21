@@ -3044,7 +3044,8 @@ The subject rule above is the same rule TBL-004 holds in the store as `ck_audit_
 | Operation | Precondition | Postcondition |
 |---|---|---|
 | `ReadEmployeesAsync(query : AdSearchQuery) : Task<IReadOnlyList<AdUserRecord>>` | LDAP settings are bound from configuration (CON-017) | returns the six AD-owned fields per matching entry; an absent attribute is null; the portal writes nothing to AD (CON-006) |
-| `ReadGroupMembershipAsync(account : string) : Task<IReadOnlySet<string>>` | as above | returns the AD group names of the account — the input to the two-level authorisation model (NFR-005) |
+
+The gateway reads the six AD-owned employee fields and nothing else. Group membership is not an operation of this interface: the HR level is resolved from the AD group claim of the authenticated session by `INT-007 ResolveCallerAsync` / `RequireHrAsync` (NFR-005, SS-02, CLS-023), so no LDAP group read exists.
 
 ### INT-010 IPortalStore — COMP-011
 
