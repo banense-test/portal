@@ -307,17 +307,16 @@ end note
 |---|---|---|---|
 | #35 | Approved — executor Tester, 2026-12-21 | three AC-005 client boundaries the script harness does not drive — a 401 session expiry inside the hold, a held press under the next employee's session, a client timestamp away from the server's clock | high: holds the phase release; a defect on any of the three would ship green |
 | #34 | Approved — executor Test Designer, 2026-12-21 | TC-057's designed expectation presumes a default month the declared authority forbids — UC-009 A8 refuses an absent month inline | medium: normal; the Fail is recorded against the case design, no implementation change implied, no release held |
-| #28 | Approved — executor Tester, 2026-12-20 | twelve designed boundaries carry no executed assertion at the composed candidate ref — six no verdict, six an unexercised remainder | high: holds the phase release; a designed boundary with no assertion cannot fail |
-| #15 | Approved — executor Implementer, 2026-12-20 | three branches rewrite one composition root; productive code, no design change | critical: the branches cannot merge; gates #6, #20 and the mechanism residual of nine Test Cases |
+| #28 | Approved — executor Tester, 2026-12-20 | designed boundaries carry no executed assertion at the composed candidate ref — some no verdict, some an unexercised remainder | high: holds the phase release; a designed boundary with no assertion cannot fail |
+| #15 | Approved — executor Implementer, 2026-12-20 | three branches rewrite one composition root; productive code, no design change | critical: the branches cannot merge; holds the merge of the vehicles of #5 and #7 and gates #6 and #20 |
 | #18 | Approved — executor Tester, 2026-12-20 | a silent return turns a green build into evidence-free success | critical: the store evidence the gate reads is sound only if a run without the store fails |
 | #17 | Approved — executor Tester, 2026-12-20 | constraints of 0001_baseline.sql read as SQL text only; no insert fires them | high: three store invariants unproven |
 | #19 | Approved — executor Tester, 2026-12-20 | only two unique indexes and the privilege trio asserted; trigger, CHECKs, FKs never fire | high: CON-001's day rule unproven at the store |
 | #20 | Approved — executor Implementer, 2026-12-20 | the branch matches neither published pattern in `docs/BRANCHING_STRATEGY.md` | low: non-blocking; reissued in the Issue #15 rebase |
-| #5 | Closed `cr:complete`, 2026-12-21 | the Node harness executes the page script at run 50773104620 — TC-001, TC-003, TC-048, TC-050 Pass | — |
-| #7 | Closed `cr:complete`, 2026-12-21 | the gateway binds to the stand-in directory over TCP at that run — TC-014, TC-015 Pass, the empty-attribute entry returns empty | — |
-| #26 | Closed `cr:complete`, 2026-12-21 | the four modules composed over one composition root on the merged iteration branch; PR #24 closed, PR #33 open | — |
-| #27 | Closed `cr:complete`, 2026-12-21 | the report page refuses every malformed month reference inline — TC-056 Pass at that run | — |
+| #26 | Closed `cr:complete`, 2026-12-21 | the four modules composed over one composition root on the merged iteration branch; PR #24 merged, PR #33 open | — |
+| #27 | Closed `cr:complete`, 2026-12-21 | the report page refuses every malformed month reference inline — TC-056 Pass at CI run 50773104620 | — |
 | #4 | Closed `cr:complete`, 2026-12-20 | the migration applies on a fresh PostgreSQL 18 and the two unique indexes fire | — |
+| #5, #7 | Left open — evidence satisfied, linked PR open, 2026-12-21 | the harness executes the page script and the gateway reads the stand-in directory over TCP at run 50773104620; PRs #13 and #12 are open, and no CR closes on an open linked pull request | unchanged |
 | #6, #8 | Left open — verification criterion not met, 2026-12-21 | the export contract executes and its store-side month read is unasserted (#6); the pipeline carries the store and the Node runtime and the criterion asks for both halves on the then-head of `main` (#8) | unchanged |
 
 **Priority is the CCB's alone; severity stayed as the submitter declared it in every case.** No CR was deferred and none rejected: #35 and #28 carry the assertions the designed boundaries still lack; #34 restates one designed case; #15 and #18 gate the evidence the milestone reads; #17 and #19 hold the store invariants unproven; #20 rides the rebase #15 already orders.
@@ -357,7 +356,7 @@ of the artifact the CR targets;
 endwhile (no)
 
 :Close each approved CR whose implementation is verified —
-the artifact read corrected, or every linked PR closed and merged;
+every linked PR closed and merged, and the criterion its Issue names met;
 stop
 @enduml
 ```
@@ -366,14 +365,16 @@ stop
 
 | Issue | Artifact § section | Owner role | Change required |
 |---|---|---|---|
-| #15 | `src/Portal.Web/Program.cs`, `appsettings.json`, `Portal.Web.csproj` on PRs #10, #12, #13; the mechanism residual the merged branch lacks | Implementer | Rebase the three head branches onto the current iteration head so they compose over the composition root the merged branch now carries — no branch rewrites `Program.cs`. The branches carry the correction service (INT-002), the audit writer (INT-008), the HR overview and the category assignment path, which the ref does not carry. PR #10's branch is reissued under a conforming name in the same rebase (Issue #20) |
+| #15 | `src/Portal.Web/Program.cs`, `appsettings.json`, `Portal.Web.csproj` on PRs #10, #12, #13; the mechanism residual the merged branch lacks | Implementer | Rebase the three head branches onto the current iteration head so they compose over the composition root the merged branch now carries — no branch rewrites `Program.cs`. The branches carry the correction service (INT-002), the audit writer (INT-008), the HR overview and the category assignment path, which the ref does not carry, and their merge releases #5 and #7. PR #10's branch is reissued under a conforming name in the same rebase (Issue #20) |
 | #35 | `tests/scripts/clocking-retry.harness.mjs`; `tests/Portal.Tests/Script/ClockingRetryScriptHarnessTests.cs` | Tester | Three further harness scenarios and their `[Fact]`s: TC-047 a session expiring at 120 s of the hold with the retry at 125 s refused (zero rows for K1, queue cleared, no confirmation); TC-067 `a.gomez` presses, the session ends with the hold open, `l.ruiz` signs in on the same browser inside the window (zero rows for `l.ruiz`); TC-068 a client timestamp 3 h ahead of the receipt and one on the previous calendar day (`pressed_at_utc` equals the sent instant, `calendar_date` its Europe/Madrid date) |
 | #17 | `tests/Portal.Tests/Integration/PostgresStoreIntegrationTests.cs` | Tester | Assertions that make ux_clocking_supersedes (TC-034), ux_news_item_featured and trg_news_item_featured_clear (TC-035) and ck_audit_subject with ck_audit_clocking_carries_value_and_reason (TC-040) fire on the live PostgreSQL 18 |
 | #19 | `tests/Portal.Tests/Integration/PostgresStoreIntegrationTests.cs` | Tester | Assertions that fire trg_clocking_record_guard in its three branches (TC-006, TC-008), ck_clocking_kind and ck_clocking_key_matches_origin (TC-007), the two closed-list CHECKs, fk_clocking_supersedes and fk_audit_news_item, and the audit_record privilege half (TC-037) |
-| #28 | `tests/Portal.Tests` — unit suites and integration project | Tester | The assertion each of the twelve named cases needs to reach its verdict: TC-053 DST transitions, TC-011 and TC-049 the open prior day, TC-013 the returned set compared to the expected set, TC-019(b) a directory attribute changed between two reads, TC-041/042/045 contrast, focus, target size, keyboard, UI language and actor names and the routes that must not exist, TC-046 the one-script assertion over every page, TC-052 quote-in-name and CSV-reader round-trip, TC-051 a metacharacter search over the wire. TC-057's half of this CR is Issue #34's restatement |
+| #28 | `tests/Portal.Tests` — unit suites and integration project | Tester | The assertion each of the eleven cases still named needs to reach its verdict: TC-053 DST transitions, TC-011 and TC-049 the open prior day, TC-013 the returned set compared to the expected set, TC-019(b) a directory attribute changed between two reads, TC-041/042/045 contrast, focus, target size, keyboard, UI language and actor names and the routes that must not exist, TC-046 the one-script assertion over every page, TC-052 quote-in-name and CSV-reader round-trip, TC-051 a metacharacter search over the wire. TC-057's remainder is Issue #34's restatement |
 | #34 | Test Case artifact — TC-057 row, TC-056 to TC-057 group, Coverage Gaps and Test ideas entries | Test Designer | Restate TC-057 to the declared UC-009 A8 refusal and the inline-refusal state the page renders, or retire TC-057 as covered by TC-056. No production code change: reverting the page to a default month would contradict UC-009 A8 |
-| #6 | COMP-004 Clocking Report Export — CLS-015, CLS-016, INT-003; the store-side month read | Implementer | The CSV contract executes; what remains is the store-side half: `NpgsqlClockingRepository`'s Europe/Madrid month window asserted against PostgreSQL 18 (TC-028), with TC-053 and TC-064 reaching a verdict. The vehicle is PR #10 (Issue #15) |
 | #18 | `tests/Portal.Tests/Integration/PostgresStoreIntegrationTests.cs` | Tester | Replace the silent `return` when PORTAL_TEST_POSTGRES is absent with an explicit failure (or a runner-reported skip), so a run states whether the store assertions ran |
+| #6 | COMP-004 Clocking Report Export — CLS-015, CLS-016, INT-003; the store-side month read | Implementer | The CSV contract executes; what remains is the store-side half: `NpgsqlClockingRepository`'s Europe/Madrid month window asserted against PostgreSQL 18 (TC-028), with TC-053 and TC-064 reaching a verdict. The vehicle is PR #10 (Issue #15) |
+| #5 | `src/Portal.Web/wwwroot/js/clocking-retry.js`; `tests/scripts/clocking-retry.harness.mjs` — PR #13 head | Tester | The executed evidence is satisfied at run 50773104620 (TC-001, TC-003, TC-048, TC-050 Pass). What remains is the merge of PR #13, which Issue #15 holds: the script and its harness must be on the mainline with every linked pull request closed and merged before this CR closes |
+| #7 | COMP-010 AD Directory Gateway — CLS-026, INT-009 — PR #12 head | Tester | The wire read is satisfied at run 50773104620 (TC-014, TC-015 Pass — the gateway binds over TCP, the empty-attribute entry returns empty). What remains is the merge of PR #12, which Issue #15 holds |
 | #8 | `.github/workflows/ci.yml` (Development Case, Tool references) | Integrator | The workflow carries the PostgreSQL 18 service, the migration-apply step and Node 22; the stand-in directory is started in-process on loopback by the suite. The criterion as worded requires a green run at the then-head of `main` in which a store constraint fires and a gateway binds — the merged iteration branch is not merged to `main` yet (PR #33 open) |
 | #20 | `docs/BRANCHING_STRATEGY.md` — Branch naming conventions | Implementer | Reissue feature/E2-uc009-clocking-report-export under a name conforming to a published pattern at the Issue #15 rebase — never renamed in place; the Configuration Manager's stage states which pattern |
 
@@ -382,13 +383,14 @@ stop
 | Issue | Open linked PR | Merged PR | Outcome |
 |---|---|---|---|
 | #4 | #11 closed (merged) | yes | closed `cr:complete` — the migration applies and the constraints fire |
-| #5 | #13 open | — | closed `cr:complete` — the verification criterion is the executed evidence, and the Node harness executes the page script at CI run 50773104620 on the merged iteration branch; PR #13's open state is Issue #15's merge debt, not this CR's criterion |
-| #7 | #12 open | — | closed `cr:complete` — the gateway binds to the stand-in directory over TCP at that run; PR #12's open state is Issue #15's merge debt |
 | #26 | #33 open | #24 merged | closed `cr:complete` — the four modules are composed over one composition root on the merged iteration branch |
 | #27 | #33 open | #24 merged | closed `cr:complete` — TC-056 Pass at CI run 50773104620 |
-| #15, #20 | #10, #12, #13 open | no | left open — verification criterion not met |
-| #6, #8 | #10, #12 open | no | left open — verification criterion not met |
+| #5 | #13 open | no | left open — the evidence clause is satisfied; the guard refuses closure while a linked pull request is open |
+| #7 | #12 open | no | left open — the evidence clause is satisfied; the guard refuses closure while a linked pull request is open |
+| #6, #8, #15, #20 | #10, #12 open | no | left open — verification criterion not met |
 | #17, #18, #19, #28, #34, #35 | none | no | left open — the work is the executor's next turn |
 
-The four closures are taken on the verification each Issue's own criteria name, not on a merge event: for #5 the criterion is executed evidence for the retry path, for #7 a gateway bound over TCP to a stand-in directory, for #26 a composed composition root on the iteration branch with a green run behind it, and for #27 TC-056 passing. Each reads at CI run 50773104620 on `iteration/E3` at a67c82ca or at the pull-request read of this turn, never at a restatement. PR #33 (`iteration/E3` → `main`) is open, PR #24 and PR #16 are closed, and PRs #10, #12 and #13 remain open on the superseded `iteration/E2` base — read live from the pull-request tools this turn.
+Each closure is taken on the verification its own Issue's criteria name and on the guard: #26's is a composition of four modules over one composition root on the iteration branch, #27's is TC-056 reaching Pass, both read at CI run 50773104620 on `iteration/E3` at a67c82ca; PR #24 is closed and PR #33 (`iteration/E3` → `main`) is open. PR #16 is closed, PRs #10, #12 and #13 remain open on the superseded `iteration/E2` base — all read live from the pull-request tools this turn.
+
+**Not closed, and why.** #5 and #7 carry their executed evidence at the same run but each has an open linked pull request: the closure guard forbids closing a CR on an open pull request, so the verification is recorded on the Issue and the CR stays `cr:approved` until the vehicle merges. The reverse error — treating a passing assertion as a merge — was corrected in this same turn.
 
