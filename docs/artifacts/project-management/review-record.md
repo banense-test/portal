@@ -624,6 +624,94 @@ end note
 @enduml
 ```
 
+#### PR approval loop (Construction iteration 2, pass 2) — the re-read on PR #39
+
+<!-- review: Construction I2 — Code Review (iteration PRs), pass 2 -->
+
+**S2 entry:** the queue is PR #39 alone (the six stale Elaboration vehicles stand closed-without-merging by Implementation Model#F2's order, no verdict emitted on them). The prior ledger entries of this lens are now state-consistent.
+
+**S_RECONCILE — [PLAN] prior findings of this lens with resolution==null: [idx 9 Implementation Model#F10 (occ 2), idx 10 Implementation Model#F11] TOTAL: 2.** The previous stage's resolve calls had fired as idempotent no-ops on the wrong indices — markdown said Resolved while the per-artifact ledger still carried both open. This pass's calls at the correct indices applied:
+
+[PROGRESS] finding index=9 (1/2), Implementation Model#F10 (occ 2, Minor, contained-defect), decision=**Resolved** — verified fresh: `src/Portal.Api/Clocking/ClockingPressHandler.cs` on `iteration/C1` (sha f9509e4c) carries `AnswerAsync` catching `UnauthenticatedCallerException` → 401 with `SessionEndedMessage`; `src/Portal.Web/Composition/ClockingModule.cs` (sha bbf7d0fb) maps POST /api/clocking/press delegating to `handler.AnswerAsync` — the module carries the route and the two Results answers only; CI green (run 50843845889, success, 766a61b2). The endpoint no longer answers 5xx for a claimless authenticated session; nothing retriable exists to retry.
+
+[PROGRESS] finding index=10 (2/2), Implementation Model#F11 (Info, observation), decision=**Resolved** — `SessionEndedMessage` at sha f9509e4c reads "Your session ended. Sign in again — the clocking was not recorded." with no "SS-01:" prefix; the white-box assertion asserts `DoesNotContain("SS-01")`.
+
+**[EXIT] S_RECONCILE complete: closed=2 (F10 occ 2, F11), deferred=0, rejected=0, left-open=0. Total: 2 of 2 — both resolutions now applied in state.**
+
+**S2 — the PR #39 re-read (work-order item (1); the diff re-read after the remediation):**
+
+[PLAN] PR #39 — modules of the SAD's Implementation View it touches: M1 `github/workflows/ci.yml` (build definition), M2 `src/Portal.Api/Clocking`, M3 `src/Portal.Domain/Clocking`, M4 `src/Portal.Web/Composition`, M5 `Pages/Clocking`, M6 `Pages/Directory`, M7 `Pages/HrClocking/Report`, M8 `Pages/Index`, M9 `tests/Portal.Tests/Unit`, M10 `tests/Portal.Web.Tests`. TOTAL: 10.
+
+[PROGRESS] PR #39 module M1 (1/10): findings=1 — **UPDATED evidence, same defect class.** The dead-path `github/workflows/ci.yml` is now an **empty file (0 bytes, sha e69de29b)**: the diverged content is gone, but the file itself and the `github/` directory still sit on the iteration branch at a path the CI provider does not read — still a second pipeline definition in the tree; the defect is not cleared by an emptying. Major — criterion `design-divergence` (a second build manifest), carried by the open Reviewer-lens record Implementation Model#F1; this lens restates the verdict instead of duplicating the ledger row.
+
+[PROGRESS] PR #39 modules M2..M10 (2/10..10/10): findings=0 each — re-verified conformant: the API-001 answer table (400/401/409/200) translated inside COMP-002's own area; `ClockingDay.IsCalendarMonth` the shared domain guard; `MapClockingEndpoints` carrying the route and the two Results answers only, `Program.cs` untouched (composition-root rule); CLS-002/CLS-004/CLS-007 SS-01 inline states read and write nothing; the landing redirect per the navigation map; dual coverage with store evidence (`RowCount == 0` / `spy.Calls == 0`) on every refusal branch and the 401 white-box tests present; every changed file inside the build tree `src/` + `tests/`; trailer `Implements: UC-001, UC-007, UC-009`; CI green at the head.
+
+[EXIT] PR #39 inspected=10 of 10. New findings=0 (the one failing module converges with open Implementation Model#F1 on Implementer + Integrator). **Verdict re-emitted: REQUEST CHANGES (review 6444334914) — the evidence updated (emptied, not deleted), the single remediation stands: delete `github/workflows/ci.yml` and the `github/` directory; keep `.github/workflows/ci.yml` as the one pipeline definition. The gate re-runs on the true deletion.**
+
+```plantuml
+@startuml
+title Compliance: PR #39 re-read (iteration C1 close) — the half-remediation and the standing verdict
+
+object "PR #39 - iteration/C1 -> main\nUC-001, UC-007, UC-009" as P39 {
+  CI = green (run 50843845889, head 766a61b2)
+  trailer = Implements: UC-001, UC-007, UC-009
+  disposition = REQUEST CHANGES (review 6444334914)
+}
+object "M1 github/workflows/ci.yml (dead path)" as M1 {
+  state = EMPTY FILE (0 bytes, sha e69de29b)
+  evidence = emptied, not deleted
+  defect = second definition still in the tree
+  criterion = design-divergence (Major)
+}
+object "M2 src/Portal.Api/Clocking\nAPI-001 answer table" as M2 {
+  state = PASS
+}
+object "M3 src/Portal.Domain/Clocking\nIsCalendarMonth" as M3 {
+  state = PASS
+}
+object "M4 Composition/ClockingModule" as M4 {
+  state = PASS
+}
+object "M5 Pages/Clocking\nCLS-002" as M5 {
+  state = PASS
+}
+object "M6 Pages/Directory\nCLS-004" as M6 {
+  state = PASS
+}
+object "M7 Pages/HrClocking/Report\nCLS-007" as M7 {
+  state = PASS
+}
+object "M8 Pages/Index\nlanding redirect" as M8 {
+  state = PASS
+}
+object "M9 tests/Portal.Tests/Unit" as M9 {
+  state = PASS
+}
+object "M10 tests/Portal.Web.Tests" as M10 {
+  state = PASS
+}
+object "Implementation Model#F1\nReviewer lens, open Major\nowner: Implementer + Integrator" as F1 {
+  defect = the same build-structure defect
+  remediation = DELETE the file and the github/'
+  directory; keep .github/workflows/ci.yml sole
+}
+
+P39 --> M1 : the one failing module
+M1 --> F1 : convergent, one ledger row
+note right of M1
+  The emptying removed the diverged content but not the
+  dead-path file: a zero-byte pipeline definition at a
+  path the CI provider never reads is still a second
+  definition in the tree.
+end note
+note bottom of F1
+  This lens restates the verdict; it never approves over
+  an open remediation. One true deletion moves the gate.
+end note
+
+@enduml
+```
+
 ## Resolutions and Actions
 ### Reviewer lens
 <!-- review: Construction I1 -->
