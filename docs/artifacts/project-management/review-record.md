@@ -1061,7 +1061,9 @@ end note
 ### Review Coordinator lens
 <!-- review: Construction I1 -->
 
-<!-- review: Construction I1 -->
+- Phase: Construction
+- Status: Draft — IOC milestone review, Construction iteration 1, moderation round 2 of 3 closed
+- Milestone Target: Initial Operational Capability (IOC) — NOT achieved; the gate is asked once, by the Management Reviewer, after a satisfactory moderation
 
 #### The moderation outcome of round 1
 
@@ -1078,7 +1080,7 @@ No lens answered anything this round — this is round 1's close, every concern 
 
 #### The phase-iteration decision this review carries
 
-`record_milestone_auto_iterate` was executed this round with `requiresIteration: false`: 11 findings are open, none Critical, and no lens inspection fails to hold on unresolved Critical grounds — the iteration decision is NOT overridden and no Critical-escalation ask is exercised this round. The verdict on whether the phase actually iterates is the stakeholder's sanction at Gate C, which the Management Reviewer asks once the moderation rounds complete satisfactorily (after the answers of round 2).
+`record_milestone_auto_iterate` was executed this round with `requiresIteration: false`: 0 Critical open, no lens inspection fails to hold on Critical grounds, not overridden. The verdict on whether the phase actually iterates is the stakeholder's sanction at Gate C — asked once by the Management Reviewer after the convergence chain lands and the review is re-run on the corrected record; nothing in this block sanctions the phase in any lens's name, and nothing here marks the milestone achieved.
 
 #### Review effectiveness of this review, at the round-1 state
 
@@ -1141,6 +1143,60 @@ note bottom of EFF
   occurence in two milestones - the Test Manager's next close carries it,
   and a third occurrence is the escalation the Project Manager reads.
 end note
+@enduml
+```
+
+#### The moderation outcome of round 2
+
+Both round-1 concerns of this moderation were answered by the Reviewer lens, both **upheld**; round 2 verified each answer against the live inspection record and the finding the answer cites:
+
+| # | Lens · artifact · point | Answer | Verification |
+|---|---|---|---|
+| 1 | Reviewer · Design Model · IARI-TRACE (concernId 1) | **Upheld** — the inspection was re-recorded with the point Failed, the initial Pass withdrawn as contradicted by the lens's own finding | The re-recorded inspection carries the point Fail with Design Model#F7, the artifact standing at 17 Pass, 2 NotApplicable, 1 Fail; the verdict now matches the finding it rides; verified against the artifact's own text (the section map row the concern quoted) |
+| 2 | Reviewer · Risk List · IARI-COPY (concernId 1) | **Upheld** — the inspection was re-recorded with the point Failed, finding Risk List#F5 (Reviewer lens), convergent with the Management Reviewer lens's open Risk List#F5 | The re-recorded inspection carries the point Fail with Risk List#F5; the convergent records converge on one logical defect and one owner correction (the Project Manager's one register re-read pass); verified against the register rows and the mitigation table's Status column the concern quoted |
+
+The review is satisfactory at the close of round 2: every verdict the executed lenses gave is verified to hold against the artifacts they inspected, the checklists `get_inspection_checklist` returned, the findings ledger and the live owners; both raised concerns are answered and verified; no new verdict is defeated by any artifact text this round; no further concern is raised. The Business Reviewer is INACTIVE — did not evaluate this review (nothing of its list was due at this milestone).
+
+Coverage: Reviewer 12 of 12 artifacts inspected and verified; Management Reviewer 3 of 3 inspected and verified; Business Reviewer 0 of 0 (inactive). 2 concerns raised in round 1, 2 upheld, 0 dismissed, 0 without an answer; 0 concerns raised in round 2.
+
+#### Review effectiveness of this review, at the round-2 state
+
+```plantuml
+@startuml
+title Portal — IOC milestone review: review effectiveness at the round-2 state, Construction I1
+skinparam classAttributeIconSize 0
+object "Review coverage" as COV {
+  Reviewer : 12 of 12 artifacts inspected, verified this round
+  Management Reviewer : 3 of 3 inspected, verified this round
+  Business Reviewer : INACTIVE - 0 due
+  coverage : 100 percent of the inspection universe
+}
+object "Open findings (ledger, by name)" as FND {
+  0 Critical
+  6 Major : DM F7, UCM F7, SAD F7, TC F3 (trace stewardship) + IM F1 F2 (the unmerged iteration)
+  5 Minor records : Risk List F5 x2 lens records, Iteration Assessment F7, TES F10 occ 2, IM F10 occ 2
+  1 Info : IM F11
+  0 deferred, 0 rejected without a reason
+}
+object "Resolutions verified live" as RES {
+  10 closed at Construction I1 : Vision F2, UCM F6, DM F6, TC F2, Risk List F4 x2, Iteration Plan F3 x2, Iteration Assessment F5 F6
+  5 earlier-generation records verified : DM F3 F4 F5, SAD F6, Review Record F2
+}
+object "Moderation" as MOD {
+  round 1 : 2 concerns raised
+  round 2 : both answered upheld, verified; 0 new concerns
+  verdict : the review is satisfactory
+}
+object "Metrics" as EFF {
+  defect density this milestone : 13 findings over 12+3 inspected artifacts + the SCM surface
+  removal efficiency : 11 of 21 records closed, 10 of them this milestone - the trend rides the convergence chain
+  rework : each open record names one owner act, none invented
+  watch : TES tracker lag on its second occurrence - a third is escalation to the Project Manager
+}
+COV --> FND : the universe the coverage measures
+FND --> RES : the records the prior milestones left open
+FND --> MOD : the verdicts the lens inspection is read against
+MOD --> EFF : the metrics this review reports
 @enduml
 ```
 
