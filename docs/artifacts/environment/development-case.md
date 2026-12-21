@@ -207,6 +207,7 @@ package "Active disciplines — Construction, per canonical matrix" as ACT {
 note bottom of ACT : Construction intensities, canonical matrix
 @enduml
 ```
+
 ## Roles and Ownership
 The 26-role roster and the fixed primary ownership per artifact are the baseline's; this project neither merges nor reassigns them.
 
