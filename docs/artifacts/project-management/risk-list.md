@@ -29,33 +29,31 @@ Every risk is scored on the risk-magnitude scale of the IARI baseline — probab
 | Minor | 3–4 | Project Manager |
 | Low | 1–2 | Project Manager |
 
-**Granting instrument for the accepted risks of this register.** STK-001 pre-grants risk acceptance for R001, R002 and every team-identified risk whose mechanism is set by the declared constraints or lies outside the team's control (Infrastructure, HR, stakeholders) and that cannot be transferred, provided the treatment never cuts or defers declared scope; team-identified risks are adopted as first-class risks in the same numbering series (R003 onwards, in the order raised) so each carries a trace edge into the design. Each risk below states the class it falls in. No risk in this register is accepted on the Project Manager's authority alone; none requires a grant beyond the recorded policy. Two risks stand at High and accepted — R007 and R012, both under the recorded pre-grant. R015 and R016 stand at High and Significant and are **avoided by a stage**, so no grant is involved in either.
+**Granting instrument for the accepted risks of this register.** STK-001 pre-grants risk acceptance for R001, R002 and every team-identified risk whose mechanism is set by the declared constraints or lies outside the team's control (Infrastructure, HR, stakeholders) and that cannot be transferred, provided the treatment never cuts or defers declared scope; team-identified risks are adopted as first-class risks in the same numbering series (R003 onwards, in the order raised) so each carries a trace edge into the design. Each risk below states the class it falls in. No risk in this register is accepted on the Project Manager's authority alone; none requires a grant beyond the recorded policy. Two risks stand at High and accepted — R007 and R012, both under the recorded pre-grant; four stand at Significant and accepted — R001 and R004 at exposure 9, R003 and R010 at 12. R015 and R016 stand at High and Significant and are **avoided by a stage**, so no grant is involved in either.
 
 **Risks needing a development organization.** None. Every mechanism named below has an actor inside this project's declared constraints — the team working against the stand-ins of CON-017, the hosted CI, the human gates, or the declared data quality. No risk was retired as not applicable.
 
 **Risks retired by an artifact, a test result or an observation.** Three, none of them at this re-read:
 
 - **R013**, retired at the Elaboration E-2 close on the Design Model's Design Packages and Classes section — CLS-025 AuditRecord and the AuditEntry command carry `SubjectNewsItemId`, `SubjectAdUserId` and `SubjectCalendarDate`, and INT-008 requires the subject of the event per `ck_audit_subject`.
-- **R011**, retired at the Construction iteration 1 planning on the build observation this row owns: the declared build's latest `main` run is **50782130326 at commit 9dd742cb, success** — a run that describes the then-head. Re-read at this close, the head has not moved and the run still describes it.
+- **R011**, retired at the Construction iteration 1 planning on the build observation this row owns: the declared build's latest `main` run is **50782130326 at commit 9dd742cb, success**. Re-read at the Construction iteration 2 planning, the head has not moved and the run still describes it.
 - **R014**, retired at the Construction iteration 1 planning: the composition over one composition root — the four composition modules and the composition root — is on the head of `main` at that same commit, per the Software Architecture Document's Architecture standing section.
 
 **R008 is not retired at this re-read, and the half it lost is named.** R008's cause has two halves. The first — the store does not enforce the idempotency key — is removed by a test result: the unique index on the idempotency key fired on the ephemeral PostgreSQL 18, as the Test Evaluation Summary's Test Summary section records. The second — the day carries at most one effective clock-in and clock-out per employee per calendar date (CON-001) — is **not** removed: `trg_clocking_record_guard` has never fired on a live PostgreSQL 18 and Issue #19 carries the assertion. The concurrent race is Partial on Issue #15. R008 stays open at its recorded Moderate scoring.
 
-**The risk this re-read re-scores upward.** **R015** — a second pipeline file sits at a path the SCM provider does not read and has already diverged from the declared build. At the C-1 planning it stood at Moderate (P2 × I3 = 6) on a gate verdict that had just been rendered. The iteration proved the mechanism materialised: the Iteration Baseline Review on the iteration-close pull request `PR #39` returned **changes requested on build structure**, one remediation named — delete `github/workflows/ci.yml` and its directory — and the remediation did not execute, so the pull request did not merge and the phase needs an iteration it did not plan. **R015 is re-scored P4 × I4 = 16, High, strategy `avoid`**; its avoid stage is the Implementer's Component Implementation stage deleting the duplicate, behind which the Integrator's Iteration Build merges the pull request and runs the declared build at the then-head, and the Software Architect re-verdicts the pull request on build structure.
+**The two avoided risks this register carries, and what the next iteration owes them.** **R015** — a second pipeline file at a path the SCM provider does not read — was re-scored P4 × I4 = 16, High, strategy `avoid` at the Construction C-1 close, on the Iteration Baseline Review's verdict on the iteration-close pull request `PR #39`. At this planning the file stands **emptied on the pull request and not deleted**, so the second pipeline definition is still in the tree and the avoid stage has not executed: the Implementer deletes the file and its directory, the Integrator merges and runs the declared build at the then-head, and the Software Architect re-verdicts the pull request on build structure. **R016** — the executed evidence can report green while the assertions never ran — was raised at the C-1 close at P3 × I4 = 12, Significant, strategy `avoid`, its avoid stage the Tester's Test Execution and the Test Designer's Test Cases stages executing the assertions the seven issues name. Neither stage has executed; both risks stand open at the scoring their rows carry.
 
-**The risk this re-read raises.** **R016** — the executed evidence can report green while the assertions never ran. The mechanism is not hypothetical: the integration suite returns silently when the test store is absent and a run without the store reports green (Issue #18); the featured trigger, the supersession index, the audit CHECK and the clocking guard have never fired on a live PostgreSQL 18 (Issues #17, #19); twelve designed boundaries carry no executed assertion (Issue #28); three AC-005 client boundaries are not driven by the harness (Issue #35); the Madrid month boundary and the 401 scenario are undriven (Issues #40, #41). A designed boundary with no assertion cannot fail, so a defect on any of them ships green. It is scored **P3 × I4 = 12, Significant, strategy `avoid`**: the avoid stage is the Tester's Test Execution stage of this phase executing the assertions those seven issues name, with Issue #18's silent return replaced by an explicit failure in the Test Designer's Test Cases stage. R016 traces into the design — CON-015, NFR-003, FR-009, UC-001, UC-009.
-
-**The Construction phase is open and the IOC milestone is not passed.** The milestone review of Construction iteration 1 follows the Iteration Assessment it reads; Gate C lies ahead and has not been asked. R012 stands open at High on the gate that has not been asked, and its mechanism has materialised at every previous gate.
+**The Construction phase is open and the IOC milestone is not passed.** The IOC milestone review at the Construction C-1 close returned Not Accepted with six open Major records; Gate C was asked there and withheld. This is the Construction iteration 2 planning: the phase iterates on the convergence chain the review recorded, and Gate C is re-asked once at the close of this iteration, after a satisfactory review.
 
 **The head of `main` carries the E-4 composition.** The build observation that decides this is the R011 row's own; the head's architecture content is the Software Architecture Document's Architecture standing section. The C-1 increment is on the iteration branch and not on the head: the iteration-close pull request `PR #39` is open, and its one remediation is outstanding.
 
-**The executed evidence state is its owners' record.** The per-case verdicts belong to the **Test Case artifact**; the mission verdict and the executed evidence state belong to the **Test Evaluation Summary's Test Summary section**. This register states only its own fact per risk: whether an artifact, a test result or an observation has removed the cause named. None has, for R001, R002, R003, R004, R005, R006, R007, R009, R010, R012 or R015; R008 lost the half a test result removed and keeps the half that no result has reached.
+**The executed evidence state is its owners' record.** The per-case verdicts belong to the **Test Case artifact**; the mission verdict and the executed evidence state belong to the **Test Evaluation Summary's Test Summary section**. This register states only its own fact per risk: whether an artifact, a test result or an observation has removed the cause named. None has, for R001, R002, R003, R004, R005, R006, R007, R009, R010, R012, R015 or R016; R008 lost the half a test result removed and keeps the half that no result has reached.
 
-**The findings the ledger carries open at this assessment — thirteen records, no Critical.** The Reviewer lens's three Major trace-gap records stand open in the ledger and their evidence is now clean: Design Model#F6, Use-Case Model#F6 and Test Case#F2 name the six directory-area Realizes edges (ACL-016, CLS-026, INT-009 → UC-007, UC-009), and the trace tree read at this assessment returns all six with no SUSPECT marker — the closure remains the Reviewer lens's act. The contained Minors open are Iteration Assessment#F5 and #F6 (the superseded gate-verdict negation on the Elaboration E-4 record — corrected in that artifact), Iteration Plan#F3 (two lens records, R003 unnamed in the plan's risk set — corrected), Risk List#F4 (two lens records, the R011 clause that overstated the head's emptiness — corrected at this re-read), Implementation Model#F10 (the remediation delivered on `PR #36`, the closure the Code Reviewer lens's next reconcile pass), Test Evaluation Summary#F10 (the tracker lag — corrected from a live read) and Vision#F2 (Document Control and the interface bullet — corrected); Implementation Model#F11 is an Info observation. None names a scope change and none raises a risk.
+**The findings ledger carries the milestone's records; this register cites it and is not their authority.** The IOC milestone review at the Construction C-1 close recorded six open Major records — Design Model#F7, Use-Case Model#F7, Software Architecture Document#F7 and Test Case#F3 (the trace-stewardship class), Implementation Model#F1 and Implementation Model#F2 (the unmerged iteration) — and the open Minor records the ledger names, Risk List#F5, Iteration Assessment#F7 and Test Evaluation Summary#F10 among them. None names a scope change and none raises a risk of this register.
 
-**The trace graph carries one suspect pair this register names.** The tree records `TC-057 → UC-009` and `TC-057 → UC-010` as SUSPECT to the System Analyst and `TC-057 → CLS-007` as SUSPECT to the Designer — the Test Designer's restatement of that case under Issue #34 changed one end of those links. It is not a risk of this register; it is recorded in the Iteration Assessment's Rework Required for the owners to clear before the milestone review.
+**Seven trace links await a steward's review at this planning.** The trace facts of the Construction C-1 milestone name seven: `SEQ-001 → UC-001` (System Analyst), `R014 → COMP-001` (Software Architect), `R014 → UC-001` and `R014 → UC-007` (System Analyst), `TC-057 → CLS-007` (Designer), `TC-057 → UC-009` and `TC-057 → UC-010` (System Analyst). Each is cleared by its steward's Formal Trace Registration against the end that changed — the SEQ-001 amendment, the R014 retirement this register records, the TC-057 restatement under Issue #34, the CLS-007 and COMP-001 construction amendments. It is not a risk of this register; the Iteration Assessment's Rework Required and the findings ledger carry it.
 
-**What the measured actuals say about spend.** The system records the closed phases in two currencies, reported apart and never summed: **Inception** — 3 iterations, 21,539,828 tokens of agent work, 1.2 h of agent elapsed time, 60 min of stakeholder queue time; **Elaboration** — 4 iterations, 95,516,963 tokens of agent work, 3.2 h of agent elapsed time, 60 min of stakeholder queue time. No per-iteration figure is recorded and none is quoted. This iteration's own reading — 71,406,311 tokens of agent work, 1:41:28.1785171 of agent elapsed time, 0:00:00 of stakeholder queue time, 22 agent invocations, 19 user interactions, 14 artifacts and 1,470,541 characters of live surface — is a per-iteration observation recorded in the Iteration Assessment's Adherence to Plan and here, and it is quoted nowhere as a forecast base. **R007 stays High**: this iteration spent three quarters of the whole Elaboration phase actual and closed two of its eleven exit criteria, and the milestone has not passed. No token cap exists (CON-016) and none is set.
+**What the measured actuals say about spend.** The system records the closed phases in two currencies, reported apart and never summed: **Inception** — 3 iterations, 21,539,828 tokens of agent work, 1.2 h of agent elapsed time, 60 min of stakeholder queue time; **Elaboration** — 4 iterations, 95,516,963 tokens of agent work, 3.2 h of agent elapsed time, 60 min of stakeholder queue time. No per-iteration figure is recorded and none is quoted: the Construction phase has not closed. R007's row carries the Construction C-1 iteration's own reading as that risk's re-scoring basis, and it is quoted nowhere as a forecast base. **R007 stays High**: the milestone has not passed and the phase takes another iteration. No token cap exists (CON-016) and none is set.
 
 **Risks raised across the project.** Sixteen: the two declared inputs R001 and R002, and the fourteen team-identified risks R003–R016. Thirteen stand open; three are retired.
 
@@ -129,30 +127,28 @@ end note
 
 ```plantuml
 @startuml
-title Portal — Risk List re-read at the Construction iteration 1 close: what stands against each risk
+title Portal — Risk List re-read at the Construction iteration 2 planning: what stands against each risk
 
 skinparam classAttributeIconSize 0
 
 class "R015 — a second pipeline file at a path the provider does not read" as R15 {
   scoring : P4 x I4 = 16, High, avoid
   evidence : the Iteration Baseline Review on PR 39 returns changes
-  requested on build structure and the duplicate file still stands;
-  the iteration-close pull request did not merge
-  verdict : OPEN — the avoid stage did not execute
+  requested on build structure; the file stands emptied, not deleted
+  verdict : OPEN — the avoid stage has not executed
 }
 
 class "R016 — the executed evidence reports green while the assertions never ran" as R16 {
   scoring : P3 x I4 = 12, Significant, avoid
   evidence : the integration suite returns silently when the test store is
   absent (Issue 18), and designed boundaries carry no executed assertion
-  (Issues 17, 19, 28, 35, 40, 41)
-  verdict : OPEN — raised at this close
+  verdict : OPEN — the avoid stage has not executed
 }
 
 class "R007, R012 — High, accepted under the pre-grant" as HIGH {
   R012 : P4 x I4 = 16 — the stakeholder withholds the sanction at a gate
   R007 : P4 x I4 = 16 — spend rises without the milestone passing
-  verdict : both OPEN — this iteration closed two of its eleven exit criteria
+  verdict : both OPEN — the IOC milestone is not passed
 }
 
 class "R001, R003, R004, R010 — Significant, accepted" as SIG {
@@ -171,7 +167,7 @@ class "R002, R005, R006, R008, R009 — Moderate, accepted" as MOD {
 
 class "R011 — the green state describes an earlier commit" as R11 {
   status : RETIRED at the C-1 planning
-  evidence : run 50782130326 at 9dd742cb, success — the run describes the head
+  evidence : run 50782130326 at 9dd742cb, success — the head has not moved
 }
 
 class "R014 — the three branches merge into one line" as R14 {
@@ -190,8 +186,7 @@ SIG --> MOD
 
 note bottom of R13
   Thirteen risks stand open and three are retired.
-  No risk is retired at this re-read; R015 is re-scored upward on the gate
-  verdict and R016 is raised at this close.
+  No risk is retired at this re-read: neither avoid stage has executed.
 end note
 @enduml
 ```
