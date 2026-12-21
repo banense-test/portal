@@ -1,6 +1,6 @@
 ## Document Control
 - Phase: Construction
-- Status: Approved
+- Status: Approved — Construction iteration 1
 - Milestone Target: Initial Operational Capability (IOC)
 ## Problem Statement
 
