@@ -1264,6 +1264,82 @@ end note
 @enduml
 ```
 
+### Elaboration iteration 4 — use cases and scenarios
+
+E-4 selected the same three High-volatility use cases to prove the architecture on and designed the other eight against the baseline. It dropped none: eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011. **No use case is implemented or verified end to end by test this iteration** — the object of the iteration was to compose the three mechanisms over one composition root and land them on the head, and the composition merged onto the iteration branch while the iteration-close pull request PR #33 (`iteration/E3` → `main`) is open.
+
+The per-case verdicts and the evidence state each mechanism carries are the **Test Case artifact's** and the **Test Evaluation Summary's Test Summary section's** record; this table cites them and restates no verdict of its own.
+
+| UC | Traces to | Volatility | Elaboration E-4 | What the iteration delivered for it |
+|---|---|---|---|---|
+| UC-001 | FR-001 | High | Architecture baseline — the mechanism is composed over one composition root and merged into `iteration/E3`; the AC-005 retry, the client timestamp and the duplicate rejection carry executed verdicts on that branch; no result on the head | INT-001 `RecordPressAsync`, the idempotency key and the AC-005 retry path stand in the Design Model and are composed over the composition root; the Node script harness executes `clocking-retry.js`; issues #5 and #35 carry what the harness still does not drive; the per-case verdicts are the Test Case artifact's |
+| UC-007 | FR-007 | High | Architecture baseline — the mechanism is composed over one composition root and merged into `iteration/E3`; the LDAP read carries executed verdicts on that branch; no result on the head | The read-through LDAP read over INT-009 and the category join, composed over the composition root; Issue #7 is open on its linked pull request; the per-case verdicts are the Test Case artifact's |
+| UC-009 | FR-009 | High | Architecture baseline — the mechanism is composed over one composition root and merged into `iteration/E3`; the CSV export carries executed verdicts on that branch; no result on the head | The Madrid month window, the eight-column contract, the empty-vs-zero rule, composed over the composition root; Issue #27 closed and TC-056 moved to Pass; Issue #34 carries TC-057's restatement; Issue #6 stands open on the store-side month read; the per-case verdicts are the Test Case artifact's |
+| UC-002 | FR-002 | Low | Designed against the baseline — no change | Main flow, alternatives A1..A4. No Test Case this iteration |
+| UC-003 | FR-003 | Low | Designed against the baseline — the audited publish path, no change | The audit row of a publish carries its subject (UC-003 traces from R013) |
+| UC-004 | FR-004 | Low | Designed against the baseline — no change | Main flow, alternatives A1..A4 |
+| UC-005 | FR-005 | Low | Designed against the baseline — no change | Main flow, alternatives A1..A3 |
+| UC-006 | FR-006 | Medium | Designed against the baseline — the featured-at-most-one invariant (CON-003) | Main flow, alternatives A1..A4; Issue #17's assertions make the featured trigger fire |
+| UC-008 | FR-008 | Low | Designed against the baseline — the audited category write, no change | The audit row of a category change carries `SubjectAdUserId`; the category CHECK is covered at the store |
+| UC-010 | FR-010 | Medium | Designed against the baseline — no change | Main flow, alternatives A1..A4 |
+| UC-011 | FR-011 | Medium | Designed against the baseline — the audited correction path | The audit row of a correction carries `SubjectAdUserId` and `SubjectCalendarDate`, with previous value and reason; the correction-path cases are in the Test Case artifact |
+
+**Acceptance criteria — none verified, one mechanism executed on the iteration branch only.** AC-001, AC-002, AC-003 and AC-004 stay bound to Construction and Transition as the plan carried them. AC-005's mechanism is composed over one composition root and its client half is executed by the Node script harness at the merged iteration branch; its human-measured boundary and the three boundaries Issue #35 names are not, and no verdict exists on the head of `main` — the evidence state is the Test Evaluation Summary's Test Summary section. No acceptance criterion was re-bound and none was waived.
+
+**The three use cases the iteration exists to prove are the three the merge holds.** The composition carries exactly UC-001, UC-007 and UC-009 — the three architecturally significant use cases — and the iteration-close pull request PR #33 that would put them on the head is open.
+
+```plantuml
+@startuml
+title Portal — Elaboration E-4: the three selected use cases, what ran, and what each awaits
+
+skinparam classAttributeIconSize 0
+
+class "UC-001 Clock In and Clock Out — FR-001" as UC1 {
+  selected : yes — the architecture proof
+  proved : composed over one composition root and merged into iteration/E3
+  awaits : the merge of PR 33 onto the head; Issues 5 and 35
+  verdicts : owned by the Test Case artifact, not restated here
+}
+
+class "UC-007 Search Employee Directory — FR-007" as UC7 {
+  selected : yes
+  proved : the directory read is on the merged iteration branch
+  awaits : the merge of PR 33; Issue 7 on its linked pull request
+  verdicts : owned by the Test Case artifact, not restated here
+}
+
+class "UC-009 Export Monthly Clocking CSV — FR-009" as UC9 {
+  selected : yes
+  proved : the export contract is on the merged iteration branch, TC-056 to Pass
+  awaits : the merge of PR 33; Issue 6 on the store-side month read; Issue 34
+  verdicts : owned by the Test Case artifact, not restated here
+}
+
+class "UC-002 to UC-006, UC-008, UC-010, UC-011" as OTHERS {
+  selected : no — designed against the baseline
+  delivered : nothing built; the store invariants and audit rows
+  that decide them are exercised where the mechanism is shared
+  awaits : Construction C-2 and C-3
+}
+
+class "The one blocker" as BLOCK {
+  issue : PR 33 — iteration/E3 to main — is open
+  fact : the composition merged into iteration/E3 and not onto the head
+  consequence : the head of main carries no architectural mechanism,
+  so no executed result exists there
+}
+
+UC1 --> BLOCK
+UC7 --> BLOCK
+UC9 --> BLOCK
+
+note bottom of BLOCK
+  Eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011.
+  No use case was added, cut, deferred or re-bound.
+end note
+@enduml
+```
+
 ## Results Relative to Evaluation Criteria
 One line per exit criterion the Iteration Plan carried for this iteration (EC-12..EC-19). A criterion is judged on its own evidence — the artifact section or observation named beside it. The four findings the LCO review recorded (Software Architecture Document#F1, #F2 — Major; Development Case#F1, Use-Case Model#F1 — Minor) are open in the findings ledger at this assessment; each is cited beside the line it bears on. Their closure is the Reviewer lens's act in the milestone review that follows, and the corrections they order are already in the artifacts.
 
