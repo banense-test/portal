@@ -1273,8 +1273,78 @@ No throughput, concurrency or resource-usage threshold is invented. The one cach
 |---|---|
 | `PR #16` — `iteration/E2` → `main` | accepted — architectural conformance |
 | `PR #33` — `iteration/E3` → `main` | accepted — architectural conformance |
+| `PR #39` — `iteration/C1` → `main` | changes requested — build structure |
 
-The gate is applied to the iteration-close pull request `PR #33` against the Logical, Process, Deployment, Implementation and Data views of this document. Its head is commit `a67c82ca` on `iteration/E3` (CI run 50772864445).
+The gate is applied to the iteration-close pull request against the Logical, Process, Deployment, Implementation and Data views of this document. For `PR #33` its head was commit `a67c82ca` on `iteration/E3` (CI run 50772864445); for `PR #39` its head is on `iteration/C1` (CI run 50815927695, success).
+
+```plantuml
+@startuml
+title Portal — Architecture Baseline Gate: Construction iteration 1 close, PR #39 (iteration/C1 to main)
+
+start
+
+:enumerate the open pull requests
+PR #39 is the iteration-close PR (iteration/C1 -> main);
+note right
+  Feature PRs #1, #2, #3, #10, #12, #13 target iteration/* branches —
+  the Code Reviewer's, not gated here.
+end note
+
+:read the review state of PR #39 — NONE;
+
+:read the Software Architecture Document
+(Logical view; Implementation view — Composition root, Source-tree conventions);
+
+:read the diff of PR #39 — 17 files, 881 added, 145 removed;
+
+partition "architectural checklist" {
+  :component boundaries — conformant:
+    AnswerAsync and ClockingPressAnswer in COMP-002's area (src/Portal.Api/Clocking),
+    ClockingModule maps API-001 and carries Results only,
+    pages hold interfaces only;
+  :design mechanisms — conformant:
+    SS-01 refusal inline on CLS-002, CLS-004, CLS-007,
+    SS-02 HR guard server-side on the export action,
+    SS-04 / SS-07 month check in ClockingDay.IsCalendarMonth,
+    SS-03 no audit write on the clocking press;
+  :layer bypass — none;
+  :deployment view — unchanged, no new node and no new package;
+  :productive code — the C-1 slice (UC-001, UC-007, UC-009) with its tests;
+  :build structure — NOT conformant:
+    github/workflows/ci.yml duplicates the declared pipeline
+    .github/workflows/ci.yml at a path GitHub Actions does not read,
+    and has already diverged (cancel-in-progress);
+}
+
+:terminal decision — CHANGES REQUESTED on PR #39;
+note right
+  One remediation: delete github/workflows/ci.yml and the github/ directory.
+  The declared build stays .github/workflows/ci.yml.
+end note
+
+stop
+@enduml
+```
+
+**PR #39 — gate checks**
+
+| Check | Result | Basis |
+|---|---|---|
+| SAD compliance — component boundaries | Conformant | `ClockingPressAnswer` and `ClockingPressHandler.AnswerAsync` sit in `src/Portal.Api/Clocking` (COMP-002's area) and translate the typed refusals of the press path — 400 malformed body, 401 SS-01 (`UnauthenticatedCallerException`), 409 CON-001 (`ClockingRuleViolationException`), 200 recorded. `ClockingModule.MapClockingEndpoints` maps `POST /api/clocking/press` (API-001) and carries the `Results` answers only, the composition-root rule intact. `Pages/Clocking` takes `IClocking`, `IClockingExport` and `IAuthorisation`; `Pages/Directory` takes `IDirectorySearch` and `IAuthorisation`; no page holds a repository, adapter or authorizer type |
+| SAD compliance — build structure | Not conformant | the pull request adds `github/workflows/ci.yml` (no leading dot), a second copy of the declared `.github/workflows/ci.yml`, at a path GitHub Actions does not read, and already diverged from it (`cancel-in-progress: false` against `true`). The Implementation view defines one build — the declared CI pipeline |
+| Design mechanisms correctly applied | Conformant | SS-01: the session-ended refusal is an inline state on `CLS-002`, `CLS-004` and `CLS-007` that reads nothing and writes nothing. SS-02: the HR guard is server-side on the export action (`RequireHrAsync`), the export control renders for the HR AD group only. SS-04, SS-07: month validity is checked in `ClockingDay.IsCalendarMonth` (`src/Portal.Domain/Clocking`). SS-03: no audit path on the clocking press. SS-08: `clocking-retry.js` untouched |
+| Layer bypass or cross-cutting leakage | None | the composition modules remain the only binding place; no `Program.cs`, `appsettings.json` or `.csproj` change in the diff; the export action reaches COMP-004 through `IClockingExport` (INT-003) by constructor injection |
+| Deployment view still holds | Yes | no new node, no new runtime dependency, no package change; the OIDC client and the identity module are untouched |
+| Productive code integrated | Yes | the C-1 slice — clocking page with current-month history and the HR export control (UC-001, UC-009), the directory session-expired state (UC-007), the API-001 answer translation, the landing redirect — with its unit tests |
+
+**Verdict on `PR #39`: changes requested — one remediation.** Delete `github/workflows/ci.yml` and the `github/` directory; the declared build stays `.github/workflows/ci.yml`. The gate re-runs on the pull request once that is done; no other file of the diff needs to change. No SAD view other than the Implementation view's build structure is touched.
+
+Observations carried, not blocking:
+
+- `API-001`'s contract row in the Design Model lists 200, 400 and 409; the press path now also answers 401 for the SS-01 refusal — the Designer's refinement.
+- `tests/Portal.Web.Tests/ScaffoldTests.cs` keeps its file name while its class is now `LandingRouteTests`.
+
+**PR #33 — gate checks.** The gate is applied to the iteration-close pull request `PR #33` against the Logical, Process, Deployment, Implementation and Data views of this document. Its head is commit `a67c82ca` on `iteration/E3` (CI run 50772864445).
 
 | Check | Result | Basis |
 |---|---|---|
@@ -1285,12 +1355,11 @@ The gate is applied to the iteration-close pull request `PR #33` against the Log
 | Deployment view still holds | Yes | no new runtime dependency and no new node: the OpenIdConnect library is one of the three libraries of the Technology baseline inside the .NET 10 pin; the OIDC client points at the existing in-network Keycloak (CON-014); the Node runtime the script harness needs is the CI development toolchain (CON-015), not a node of the topology; nothing is installed on the estate |
 | Productive code integrated | Yes | the composed architecture: the four composition modules, the LDAP gateway and directory search, the clocking page, script and press handler, the export and the HR report page, identity and authorisation, with their unit, integration, schema and script-harness tests |
 
-**Verdict: accepted — architectural conformance on `PR #33`.** No SAD view is violated and no departure from the baseline is raised as a Change Request.
+**Verdict on `PR #33`: accepted — architectural conformance.** No SAD view is violated and no departure from the baseline is raised as a Change Request.
 
 Observations carried, not blocking:
 
 - The directory-unavailable condition crosses the COMP-006 boundary as `DirectoryReadUnavailableException`, a type declared in `Portal.Infrastructure.AdDirectory` (the COMP-010 area) and caught in `Pages/Directory` and `Pages/HrClocking/Report`. The page therefore names a class of the integration area, which the Implementation View does not draw as a page dependency, and INT-005's contract carries the exception in the code's doc comment where the Design Model's INT-005 row is silent. No runtime, deployment or mechanism consequence follows — the call path is the interface, the component boundary is unchanged. Recording the exception on INT-005 and moving its declaration to the component that offers the interface is the Designer's next refinement.
-- `Implementation Model#F10` — the clocking POST endpoint translates only `ClockingRuleViolationException` to a 409, and nothing translates the SS-01 refusal raised when an authenticated session carries no account claim. The page script then retries the 5xx for the five-minute window. The remediation and the white-box test are the Code Reviewer's recorded ask on the next Implementer turn.
 - COMP-003, COMP-005 and COMP-009 have no code in this increment: the UC-010, UC-011, UC-002..UC-006 and UC-008 screens and the audited append paths are the Construction increment; this verdict asserts nothing about them.
 
 ### Architecture standing — Construction iteration 1
@@ -1310,9 +1379,8 @@ The architecture baseline of the four views stands unchanged. The two refinement
 **Open architecture items carried.**
 
 - `INT-005`'s contract row in the Design Model is silent on `DirectoryReadUnavailableException`, the refusal `CLS-004` and `CLS-007` must catch; moving its declaration from the COMP-010 area to the component that offers the interface is the Designer's refinement.
-- `Implementation Model#F10` — the clocking POST answers a `ClockingRuleViolationException` with 409 and leaves the SS-01 refusal raised by an authenticated session without an account claim untranslated; the Implementer's, on the approved chain.
+- `API-001`'s contract row in the Design Model lists 200, 400 and 409; the press path also answers 401 for the SS-01 refusal — the Designer's refinement.
 - COMP-003 (UC-010, UC-011), COMP-005 (UC-002..UC-006) and COMP-009 (the audited append paths) have no code in this increment; their boundaries, interfaces and mechanisms are baselined above.
-- The Iteration Baseline Review verdict for Construction iteration 1 is not asserted here: the gate is applied to the iteration-close pull request and no such pull request exists at this stage.
 
 **Deliberately not produced.** `[OMITTED: Architectural Proof-of-Concept — trigger not fired (Development Case §5.2; no risk in the Risk List requires empirical validation by means of a PoC competition)]`. `[OMITTED: Deployment Model — trigger not fired (single-node, single-environment topology on the existing internal estate; deployment is the SAD Deployment View section)]`.
 
